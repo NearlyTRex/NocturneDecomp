@@ -319,6 +319,7 @@ struct SPoseData;
 struct SQuadVertices;
 struct SSceneInventory;
 struct SScriptScreen;
+struct SSetVehicle;
 struct SSimFrame;
 struct SSoundScene;
 struct STextureSet;

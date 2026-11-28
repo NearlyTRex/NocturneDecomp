@@ -8,8 +8,11 @@
 #include "shape/edittool/strlist.h"
 #include "sound/fwd.h"
 
+#include <array>
+#include <cstddef>
 #include <cstdint>
 #include <functional>
+#include <optional>
 #include <string>
 #include <string_view>
 
@@ -28,11 +31,12 @@ struct SSoundOwners {
     std::function<int(const common::CVector3f &)> room_size_at;
 };
 
-// What a session's sounds follow: the camera the listener is on, the set whose wind and water
-// play, and the square feet of its water that show.
+// What a session's sounds follow: the camera the listener is on, the set whose wind, water and
+// vehicle play, which the vehicle's cabin test is run through, and the square feet of its water
+// that show.
 struct SSoundScene {
     CDemonCamera &camera;
-    const CDemonSet &set;
+    CDemonSet &set;
     float water_area = 0.0F;
 };
 
@@ -63,6 +67,12 @@ public:
     void init(const SSoundScene &scene);
     // Every sound stopped and the output with them, until init.
     void shutdown();
+    // As the pause menu opens: every sound kept where it is, neither worked out nor heard, while
+    // the menu's own play.
+    void holdSounds();
+    // As it closes: the menu's own sounds stopped and the held ones going on; after a shutdown
+    // since the hold, init, as shipped.
+    void resumeSounds(const SSoundScene &scene);
     // A frame of the session's sounds, delta_time seconds long: the listener follows the camera,
     // and the wind and water move toward how loud the scene makes them.
     void process(const SSoundScene &scene, float delta_time);
@@ -83,8 +93,9 @@ public:
     // 0 when muted, unnamed, or when no file matches, which the console reports.
     std::uint32_t playSound(std::string_view sound_name);
     std::uint32_t playActorSound(CDemonActor *actor, char *sound_name, common::CVector3f *position);
-    std::uint32_t playTrackedActorSound(CDemonActor *actor, char *sound_name,
-                                        common::CVector3f *position_tracker);
+    // As playSound, positioned where the tracker points as it moves.
+    std::uint32_t playTrackedActorSound(std::string_view sound_name,
+                                        const common::CVector3f *position_tracker);
     std::uint32_t playActorPositionalSoundWithDelay(CDemonActor *actor, char *sound_name,
                                                     common::CVector3f *position, float delay);
     std::uint32_t playTrackedActorSoundWithDelay(CDemonActor *actor, char *sound_name,
@@ -101,9 +112,26 @@ public:
     [[nodiscard]] const std::string &getAmbientSoundName() const;
 
 private:
+    // A noise going by along the vehicle: where it is, and its sound.
+    struct SVehicleNoise {
+        common::CVector3f position;
+        std::uint32_t sfx_handle = 0;
+    };
+
     void reportMusic(float seconds) const;
+    // At position, or with a tracker, at the tracker's point offset by it.
     std::uint32_t playSfxInternal(std::string_view sound_name, const common::CVector3f &position,
-                                  std::uint32_t flags);
+                                  const common::CVector3f *position_tracker, std::uint32_t flags);
+    // The vehicle's sounds: inside or outside it, tested again as the camera changes, the outside
+    // heard only outside, its rumble louder outside, and a noise going by now and then.
+    void processVehicle(const SSoundScene &scene, float delta_time);
+    // The noises' run along the vehicle, and another started at the level once one may pass.
+    void processVehicleNoises(const SSetVehicle &vehicle, float level, float delta_time);
+    void startVehicleNoise(const SSetVehicle &vehicle, float level, SVehicleNoise &noise);
+    // The cabin test: whether the set stands over the listener within the vehicle's roof.
+    [[nodiscard]] bool isListenerInsideVehicle(const SSoundScene &scene, float roof) const;
+    void resetVehicle();
+    void stopVehicleSounds();
     // The first file the pattern's '!' finds as the room's size, then a size one more and one
     // less, out to four away.
     [[nodiscard]] std::string findRoomSoundFile(std::string_view pattern,
@@ -128,6 +156,22 @@ private:
     // Where the listener was put last; far off until updateListeners first moves it.
     common::CVector3f listener_previous_;
 
+    // The noises going by along the vehicle, as many as the vehicle's most and no more than the
+    // mixer has slots for, which keep a pointer to where each is.
+    static constexpr std::size_t kMostVehicleNoises = 64;
+    std::array<SVehicleNoise, kMostVehicleNoises> vehicle_noises_{};
+    // What the noises move with, which they keep a pointer to.
+    common::CVector3f vehicle_velocity_;
+    std::uint32_t vehicle_outside_handle_ = 0;
+    std::uint32_t vehicle_rumble_handle_ = 0;
+    // The camera the cabin test was last run for, -1 to run it again; whether the listener is
+    // inside, as the original started, and was in the frame before, unknown at first.
+    int vehicle_tested_camera_ = -1;
+    bool vehicle_inside_ = true;
+    std::optional<bool> vehicle_was_inside_;
+    // Seconds until another noise may pass.
+    float vehicle_noise_cooldown_ = 0.0F;
+
     sound::CSndMain &sound_main_;
     engine::CPod &pod_;
     platform::IFileSystem &file_system_;
@@ -141,6 +185,8 @@ private:
     std::uint32_t ambient_sfx_handle_ = 0;
     // The original's g_SoundAudioInitialized: init has run, and shutdown hasn't since.
     bool audio_initialized_ = false;
+    // The pause menu holds the sounds, and no shutdown has let them go.
+    bool sounds_held_ = false;
 };
 
 } // namespace nocturne::core

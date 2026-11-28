@@ -84,6 +84,11 @@ public:
     bool setSfxFade(std::uint32_t sfx_handle, float target_volume, float fade_duration,
                     bool stop_after_fade);
     void killAllSfx();
+    // Every sound playing kept where it is, neither worked out nor heard, until release; one
+    // killed meanwhile stays gone.
+    void holdAllSfx();
+    // Every sound started since the hold stopped, and the held ones go on from where they were.
+    void releaseHeldSfx();
     // Walks the playing sounds; 0 after the last.
     [[nodiscard]] std::uint32_t getFirstActiveSfx() const;
     [[nodiscard]] std::uint32_t getNextActiveSfx(std::uint32_t current_sfx_handle) const;

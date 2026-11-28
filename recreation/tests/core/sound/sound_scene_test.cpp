@@ -37,15 +37,40 @@ protected:
         ON_CALL(audio_device_, open).WillByDefault(Return(true));
         std::vector<platform::SFileInfo> files;
         for (const std::string_view name :
-             {"amb.wav", "rain1.wav", "wind-ctl.wav", "water-2.wav", "gust.wav", "drip.wav"}) {
+             {"amb.wav", "rain1.wav", "wind-ctl.wav", "water-2.wav", "gust.wav", "drip.wav",
+              "trainext.wav", "railnoiz.wav", "rail1int.wav"}) {
             givenFile(std::format("sound\\{}", name), sound::makeConstantWav(22050, 8192));
+            files.push_back({.name = std::string(name)});
+        }
+        // The noises that pass outside a train last longer than their run along it.
+        for (const std::string_view name : {"rail1ext.wav", "bump1.wav"}) {
+            givenFile(std::format("sound\\{}", name),
+                      sound::makeConstantWav(std::size_t{22050} * 40, 8192));
             files.push_back({.name = std::string(name)});
         }
         ON_CALL(file_system_, findFiles(std::string_view("sound\\*.wav")))
             .WillByDefault(Return(files));
         sound_.findAllSoundFiles();
+        // The ground a set aboard a moving vehicle runs over.
+        constexpr std::size_t kGroundCells = std::size_t{256} * 256;
+        givenFile("data\\junk.raw", std::string(kGroundCells, '\0'));
+        givenFile("data\\junk.clr", std::string(kGroundCells * 2, '\0'));
+        givenFile("data\\junk.tex", "1\nsand.raw\n");
+        givenFile("art\\SAND.RAW", std::string(std::size_t{32} * 32, '\x01'));
         givenSet("pier.geo", "");
     }
+
+    // A set aboard a moving vehicle with its default sounds, and so over the junk ground.
+    static constexpr std::string_view kVehicleTail = "\nvehicle\n\n";
+
+    // Frames for a noise to come by, each the longest wait between noises, and one long enough
+    // to take a noise 510 units off.
+    static constexpr int kGuardFrames = 50;
+    static constexpr float kNoiseWait = 5.0F;
+    static constexpr float kFarOff = 40.0F;
+    // A long run of half-second frames.
+    static constexpr int kLongRunFrames = 2000;
+    static constexpr float kShortFrame = 0.5F;
 
     // A depth buffer's value that puts a point as far off as anything drawn, and one that puts
     // it as near as can be.
@@ -75,17 +100,22 @@ protected:
         }
     }
 
-    // The set loaded over its one cube and its camera shown.
-    void givenSet(const std::string &geometry, const std::string &tail,
+    // The set loaded over its one cube and its camera shown. A set aboard a moving vehicle keeps
+    // the camera the last set showed, the same one: showing it would draw the vehicle's ground,
+    // which needs a frame these tests don't give.
+    void givenSet(const std::string &geometry, std::string_view tail,
                   const std::vector<SGeoCube> &cubes = {SGeoCube{}}) {
         givenFile("models\\one.set", SSetFile{.geometry = geometry,
                                               .cameras = "1\n" + cameraText("a"),
                                               .pvs = "1\n\t0\n",
-                                              .tail = tail}
+                                              .tail = std::string(tail)}
                                          .text());
         givenFile("data\\" + geometry,
                   geoFile(CDemonRaytrace::kGeoFileFormatVersion, {.x = 1, .y = 1, .z = 1}, cubes));
         set_.load("one.set");
+        if (set_.getVehicle()) {
+            return;
+        }
         camera().init(kHeight);
         set_.setCameraView(0);
     }
@@ -286,6 +316,147 @@ TEST_F(CSoundSceneTest, TheWaterLapsWhileItShows) {
     givenSet("pier.geo", "");
     sound_.process(scene(36.0F), 1.0F);
     EXPECT_TRUE(playing().empty());
+}
+
+// The number of the vehicle's sounds playing whose name starts so.
+[[nodiscard]] int countStartingWith(const std::vector<std::string> &names, std::string_view start) {
+    return static_cast<int>(std::ranges::count_if(
+        names, [start](const std::string &name) { return name.starts_with(start); }));
+}
+
+// Outside a train, nothing over the listener, its outside and its rumble play.
+TEST_F(CSoundSceneTest, OutsideATrainItsOutsideAndRumblePlay) {
+    givenSet("train.geo", kVehicleTail);
+    sound_.init(scene());
+    sound_.process(scene(), 0.0F);
+    EXPECT_TRUE(isPlaying("trainext.wav"));
+    EXPECT_TRUE(isPlaying("railnoiz.wav"));
+    sound_.process(scene(), 0.0F);
+    EXPECT_EQ(countStartingWith(playing(), "railnoiz"), 1);
+}
+
+// Under a roof within 20 units, inside the cabin, the outside isn't heard; a set without a
+// vehicle has none of it.
+TEST_F(CSoundSceneTest, InsideTheCabinTheOutsideIsntHeard) {
+    givenSet("cabin.geo", kVehicleTail, {ceilingCube()});
+    sound_.init(scene());
+    sound_.process(scene(), 0.0F);
+    EXPECT_FALSE(isPlaying("trainext.wav"));
+    EXPECT_TRUE(isPlaying("railnoiz.wav"));
+    // The rail noises heard inside are the inside ones.
+    for (int frame = 0; frame < kGuardFrames && !isPlaying("rail1int.wav"); ++frame) {
+        sound_.process(scene(), kNoiseWait);
+    }
+    EXPECT_TRUE(isPlaying("rail1int.wav"));
+    sound_.shutdown();
+    givenSet("pier.geo", "");
+    sound_.init(scene());
+    sound_.process(scene(), 0.0F);
+    EXPECT_TRUE(playing().empty());
+}
+
+// The cabin is tested again as the audio starts again: out of it, the outside starts and the
+// rumble already playing turns up.
+TEST_F(CSoundSceneTest, LeavingTheCabinBringsTheOutsideIn) {
+    givenSet("cabin.geo", kVehicleTail, {ceilingCube()});
+    sound_.init(scene());
+    sound_.process(scene(), 0.0F);
+    givenSet("open.geo", kVehicleTail);
+    sound_.init(scene());
+    sound_.process(scene(), 0.0F);
+    EXPECT_TRUE(isPlaying("trainext.wav"));
+    EXPECT_EQ(countStartingWith(playing(), "railnoiz"), 1);
+    sound_.shutdown();
+    EXPECT_TRUE(playing().empty());
+}
+
+// Noises pass now and then, and stop once 510 units off.
+TEST_F(CSoundSceneTest, NoisesPassAndStopFarOff) {
+    givenSet("train.geo", kVehicleTail);
+    sound_.init(scene());
+    for (int frame = 0; frame < kGuardFrames; ++frame) {
+        sound_.process(scene(), kNoiseWait);
+        const std::vector<std::string> names = playing();
+        if (countStartingWith(names, "rail1ext") + countStartingWith(names, "bump1") > 0) {
+            break;
+        }
+    }
+    std::vector<std::uint32_t> noises;
+    for (std::uint32_t handle = sound_main_.getFirstActiveSfx(); handle != 0;
+         handle = sound_main_.getNextActiveSfx(handle)) {
+        const std::string name =
+            sound_main_.getSfxSampleInfo(handle).value_or(sound::CSampleInfo{}).name;
+        if (name.starts_with("rail1ext") || name.starts_with("bump1")) {
+            noises.push_back(handle);
+        }
+    }
+    ASSERT_FALSE(noises.empty());
+    sound_.process(scene(), kFarOff);
+    for (const std::uint32_t handle : noises) {
+        EXPECT_FALSE(sound_main_.isSfxPlaying(handle));
+    }
+}
+
+// A vehicle has the outside and the rumble its set gives, and a roof too low for the cabin's
+// ceiling leaves the listener outside under it.
+TEST_F(CSoundSceneTest, AVehicleHasTheSoundsAndTheRoofItsSetGives) {
+    givenSet("cabin.geo", "\nvehicle\ndrip.wav,gust.wav\n", {ceilingCube()});
+    camera().setPosition({.x = 1, .y = 2, .z = 1});
+    sound_.init(scene());
+    sound_.process(scene(), 0.0F);
+    EXPECT_FALSE(isPlaying("drip.wav"));
+    EXPECT_TRUE(isPlaying("gust.wav"));
+    sound_.shutdown();
+    givenSet("cabin.geo", "\nvehicle\ndrip.wav,gust.wav,1\n", {ceilingCube()});
+    sound_.init(scene());
+    sound_.process(scene(), 0.0F);
+    EXPECT_TRUE(isPlaying("drip.wav"));
+    EXPECT_TRUE(isPlaying("gust.wav"));
+}
+
+// A train's noises as its set gives them: only bumps, of the set's own sound, one at a time.
+TEST_F(CSoundSceneTest, ATrainsNoisesAreTheOnesItsSetGives) {
+    givenSet("train.geo",
+             "\nvehicle noises\n,,,,1\nvehicle rail\n,0\nvehicle bump\nrail1ext.wav\n");
+    camera().setPosition({.x = 1, .y = 2, .z = -480});
+    sound_.init(scene());
+    int most = 0;
+    bool bumped = false;
+    for (int frame = 0; frame < kLongRunFrames; ++frame) {
+        sound_.process(scene(), kShortFrame);
+        const std::vector<std::string> names = playing();
+        most = std::max(most, countStartingWith(names, "rail1ext"));
+        bumped = bumped || countStartingWith(names, "bump1") > 0;
+    }
+    EXPECT_EQ(most, 1);
+    EXPECT_FALSE(bumped);
+}
+
+// With every chance 0, no noise passes.
+TEST_F(CSoundSceneTest, WithNoChancesNoNoisePasses) {
+    givenSet("train.geo", "\nvehicle noises\n,,,,,0\nvehicle rail\n,0\nvehicle bump\n,0\n");
+    sound_.init(scene());
+    for (int frame = 0; frame < kGuardFrames; ++frame) {
+        sound_.process(scene(), kNoiseWait);
+        const std::vector<std::string> names = playing();
+        ASSERT_EQ(countStartingWith(names, "rail1") + countStartingWith(names, "bump1"), 0);
+    }
+}
+
+// With every one of the ten noises still going by, no other starts.
+TEST_F(CSoundSceneTest, NoMoreThanTenNoisesPassAtOnce) {
+    givenSet("train.geo", kVehicleTail);
+    // Far back along the train, so the noises have the whole of it to run.
+    camera().setPosition({.x = 1, .y = 2, .z = -480});
+    sound_.init(scene());
+    int most = 0;
+    for (int frame = 0; frame < kLongRunFrames; ++frame) {
+        sound_.process(scene(), kShortFrame);
+        const std::vector<std::string> names = playing();
+        most = std::max(most,
+                        countStartingWith(names, "rail1ext") + countStartingWith(names, "bump1"));
+    }
+    EXPECT_EQ(most, 10);
 }
 
 } // namespace

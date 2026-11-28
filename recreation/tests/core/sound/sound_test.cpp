@@ -60,7 +60,7 @@ TEST(CSound, PublicInterface) {
                        std::uint32_t (CSound::*)(CDemonActor *, char *, common::CVector3f *)>);
     static_assert(
         std::is_same_v<decltype(&CSound::playTrackedActorSound),
-                       std::uint32_t (CSound::*)(CDemonActor *, char *, common::CVector3f *)>);
+                       std::uint32_t (CSound::*)(std::string_view, const common::CVector3f *)>);
     static_assert(std::is_same_v<decltype(&CSound::playActorPositionalSoundWithDelay),
                                  std::uint32_t (CSound::*)(CDemonActor *, char *,
                                                            common::CVector3f *, float)>);

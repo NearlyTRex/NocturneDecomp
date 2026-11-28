@@ -151,15 +151,13 @@ void CGame::setGameRes(const SGameSessionOwners &session) {
 //   the warps menu
 // deferred: BW1-3's iris put away as a cinematic is skipped (their resetIrisFade), with
 //   skipCinematic
-// deferred: the sound held while the pause menu shows (the decomp's PAUSE_SOUND), in place of
-//   the shipped shutdown and init, which lose a dialogue line and restart the music. The slots
-//   playing as it opens are held, neither computed nor heard, and written down with their
-//   sample, options, position and serial; the menu's own sounds play. Return, Save or Options
-//   lets them go from the same sample, after stopping the menu's sounds; one lost meanwhile (an
-//   output reopened, muting, its channel off and on) starts again where it was, in its own slot
-//   under its own serial, so the game's handle still finds it. Load, Warps, Skip cinematic and
-//   Quit shut the sound down and start it again as shipped. With a hold on CSndMain's slots and
-//   a stop on CSfxVoice that keeps its frame
+// The pause menu holds the sound where it is (the decomp's PAUSE_SOUND), in place of the
+// shipped shutdown and init, which lose a dialogue line and start the music again: Return, Save
+// or Options let the held sounds go after stopping the menu's own; Load, Warps, Skip cinematic
+// and Quit shut the sound down as they are picked, and it starts again as shipped.
+// deferred: a held sound the menu lost meanwhile (an output opened again, muting, its channel
+//   turned off and on) started again where it was, in its own slot under its own handle, so the
+//   game's handle still finds it, with the pause menu's Options
 // deferred: Escape closing the automap first (the decomp's AUTOMAP), with the automap
 // deferred: BW1-3's Escape putting the field notes or the puzzle away in place of the pause menu,
 //   with CFieldNotes and CPuzzle
@@ -348,10 +346,10 @@ CGame::EPauseMenu CGame::takePauseMenu(const SGameSessionOwners &session) {
     return showPauseMenu(session) ? EPauseMenu::Quit : EPauseMenu::Closed;
 }
 
-// The sound stops while it shows, and starts again as it closes, unless Quit ends the session.
+// The sound is held while it shows, and goes on as it closes, unless Quit ends the session.
 // Save game is greyed out under a letterbox, and a full letterbox's cinematic can be skipped.
 bool CGame::showPauseMenu(const SGameSessionOwners &session) {
-    session.sound.shutdown();
+    session.sound.holdSounds();
     const support::CNewMsg &messages = session.messages;
     shape::CPickList menu(session.pick_list);
     for (const std::string_view item : kPauseMenuItems) {
@@ -363,8 +361,12 @@ bool CGame::showPauseMenu(const SGameSessionOwners &session) {
     if (letterbox_mode != ELetterbox::Off) {
         menu.enableItem(kSaveGameItem, false);
     }
-    switch (menu.displayChoicesAndWaitForInput(messages.getLocalizedString("Game paused"),
-                                               kNoSelection)) {
+    const int choice = menu.displayChoicesAndWaitForInput(
+        messages.getLocalizedString("Game paused"), kNoSelection);
+    if (choice == kLoadGameItem || choice > kSaveGameItem) {
+        session.sound.shutdown();
+    }
+    switch (choice) {
     case kOptionsItem:
         quitNotPorted("CGame", "setScreenResolutionAndDisplayFangs");
     case kLoadGameItem:
@@ -383,7 +385,7 @@ bool CGame::showPauseMenu(const SGameSessionOwners &session) {
         break;
     }
     owners_.two_d.clearInputAndWait();
-    session.sound.init(getSoundScene(session));
+    session.sound.resumeSounds(getSoundScene(session));
     return false;
 }
 

@@ -229,13 +229,33 @@ int CSndMain::countActiveSfx() const {
     return static_cast<int>(std::ranges::count_if(sfx_slots_, isActive));
 }
 
-// The original's audio thread did this for every mix buffer; the game does it once a frame.
+// The original's audio thread did this for every mix buffer; the game does it once a frame. A
+// held sound is passed over (the decomp's PAUSE_SOUND).
 // nocedit 0x005acdb0
 void CSndMain::pollAllSfxSlots(float delta_time) {
     const float step = std::clamp(delta_time, 0.0F, kMaxPollStep);
     for (CSfxSlot &slot : sfx_slots_) {
-        if (slot.compute(step)) {
+        if (!slot.isHeld() && slot.compute(step)) {
             slot.pollHwHandle();
+        }
+    }
+}
+
+// The decomp's PAUSE_SOUND hold, which the original didn't have.
+void CSndMain::holdAllSfx() {
+    for (CSfxSlot &slot : sfx_slots_) {
+        if (isActive(slot)) {
+            slot.hold();
+        }
+    }
+}
+
+void CSndMain::releaseHeldSfx() {
+    for (CSfxSlot &slot : sfx_slots_) {
+        if (slot.isHeld()) {
+            slot.release();
+        } else if (isActive(slot)) {
+            slot.kill();
         }
     }
 }

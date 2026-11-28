@@ -405,6 +405,66 @@ TEST_F(CDemonSetLoadTest, AWaterBlockGivesTheWaterItsSoundAndLoudest) {
     EXPECT_FALSE(set_.getWater().has_value());
 }
 
+// Without the block, a train is aboard a moving vehicle with Nocturne's sounds; the block puts
+// any set aboard one, with its own sounds, or none aboard, off taking the train's moving ground
+// too.
+TEST_F(CDemonSetLoadTest, AVehicleBlockPutsTheSetAboardOrNot) {
+    givenFile("data\\junk.raw", std::string(4, '\x01'));
+    givenFile("data\\junk.clr", "");
+    givenFile("data\\junk.tex", "0\n");
+    load({});
+    EXPECT_FALSE(set_.getVehicle().has_value());
+    load({.geometry = "Train1.geo"});
+    EXPECT_EQ(set_.getVehicle(), SSetVehicle{});
+    EXPECT_TRUE(set_.isAboardMovingVehicle());
+    load({.tail = "\n Vehicle \n out.wav , hum.wav , 12 , 0.5 , 0.9 , 0.3 , 2 \n"});
+    SSetVehicle vehicle;
+    vehicle.outside = "out.wav";
+    vehicle.rumble = "hum.wav";
+    vehicle.roof = 12.0F;
+    vehicle.inside_level = 0.5F;
+    vehicle.outside_level = 0.9F;
+    vehicle.outside_volume = 0.3F;
+    vehicle.rumble_share = 2.0F;
+    EXPECT_EQ(set_.getVehicle(), vehicle);
+    // Left out, negative or not a number, a value takes its default.
+    load({.tail = "\nvehicle\n,hum.wav,-1,x\n"});
+    vehicle = SSetVehicle{};
+    vehicle.rumble = "hum.wav";
+    EXPECT_EQ(set_.getVehicle(), vehicle);
+    load({.geometry = "train.geo", .tail = "\nvehicle\nOFF\n"});
+    EXPECT_FALSE(set_.getVehicle().has_value());
+    EXPECT_FALSE(set_.isAboardMovingVehicle());
+}
+
+// The noises' blocks tune the noises of a set aboard, each value left out, negative or not a
+// number, or the most and the chances not whole, its default; they put no set aboard.
+TEST_F(CDemonSetLoadTest, TheNoisesBlocksGiveAVehiclesNoises) {
+    givenFile("data\\junk.raw", std::string(4, '\x01'));
+    givenFile("data\\junk.clr", "");
+    givenFile("data\\junk.tex", "0\n");
+    load({.geometry = "train.geo",
+          .tail = "\nvehicle noises\n-15,400,2,3,4,5,1.5,0.5\n"
+                  "Vehicle Rail\nclack?,3,0.25,10\nvehicle bump\nthud.wav,0,0.5,8\n"});
+    SSetVehicle vehicle;
+    vehicle.noises = {.speed = -15.0F,
+                      .reach = 400.0F,
+                      .soonest = 2.0F,
+                      .latest = 3.0F,
+                      .most = 4,
+                      .quiet_chance = 5,
+                      .behind = 1.5F,
+                      .ahead = 0.5F};
+    vehicle.rail = {.sound = "clack?", .chance = 3, .share = 0.25F, .spread = 10.0F};
+    vehicle.bump = {.sound = "thud.wav", .chance = 0, .share = 0.5F, .spread = 8.0F};
+    EXPECT_EQ(set_.getVehicle(), vehicle);
+    load({.geometry = "train.geo",
+          .tail = "\nvehicle noises\n,-1,x,,2.5,-1\nvehicle rail\n,-2\nvehicle bump\n,1.5,-1\n"});
+    EXPECT_EQ(set_.getVehicle(), SSetVehicle{});
+    load({.tail = "\nvehicle noises\n1\nvehicle rail\n\nvehicle bump\n\n"});
+    EXPECT_FALSE(set_.getVehicle().has_value());
+}
+
 TEST_F(CDemonSetLoadTest, TheEnviroModelIsLoadedWhenTheSetUsesOneAndFreedWithTheNext) {
     givenFile("models\\moon.kfm", std::string(kMoonModel));
     load({.enviro = "1,moon.kfm"});

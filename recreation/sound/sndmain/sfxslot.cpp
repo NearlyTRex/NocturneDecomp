@@ -162,6 +162,7 @@ void CSfxSlot::computeChannelVolumes() {
 // nocedit 0x005a7e60
 void CSfxSlot::kill() {
     voice_.reset();
+    held_ = false;
     playback_state = 0;
     if (sample == nullptr) {
         return;
@@ -237,6 +238,22 @@ bool CSfxSlot::pollHwPlaybackPos() {
     }
     updatePlaybackPos(static_cast<double>(voice_->getCursor()));
     return true;
+}
+
+// The decomp's PAUSE_SOUND hold, which the original didn't have. Only a playing slot, which
+// always has its voice, is held.
+void CSfxSlot::hold() {
+    voice_->hold();
+    held_ = true;
+}
+
+void CSfxSlot::release() {
+    voice_->release();
+    held_ = false;
+}
+
+bool CSfxSlot::isHeld() const {
+    return held_;
 }
 
 std::span<const float> CSfxSlot::getChannelVolumes() const {

@@ -274,10 +274,10 @@ ignoring case. They exist so the original sets load as they did.
 **Wind and water, every version:** without the `wind` block, a name starting `castle` blows the
 wind; without the `water` block, a name starting `ndun` laps the water (both below).
 
-**Moving vehicle, every version:** a geometry name starting `train` puts the set aboard a moving
-vehicle, as Nocturne's train is (the original's `player_on_train`): its rails are heard with the
-fog's drift, and it has a moving ground with the default terrain settings unless the file gives
-its own (below).
+**Moving vehicle, every version:** without the `vehicle` block, a geometry name starting `train`
+puts the set aboard a moving vehicle, as Nocturne's train is (the original's `player_on_train`).
+Its noises are heard going by, and it has a moving ground with the default terrain settings
+unless the file gives its own (below).
 
 ## Recreation extensions
 
@@ -387,12 +387,68 @@ or a `loudest` that is not a number 0 or more, takes its default. Without the bl
 geometry's name starts `ndun`, in any case, laps with the defaults, as the original did; any
 other is silent.
 
-### Planned
+### `vehicle`
 
-`vehicle` (the moving vehicle's noises, volumes and the inside/outside test, on or off for any
-set) will come with the sound code that plays it; its syntax is not settled. It will take `off`,
-as the other blocks do; a block always wins over the geometry-name fallbacks, which apply only to
-files without it.
+The set is aboard a moving vehicle, as Nocturne's train is: its sounds and how loud they are.
+
+```
+vehicle
+<outside>,<rumble>,<roof>,<inside level>,<outside level>,<outside volume>,<rumble share>
+```
+
+| Value | Meaning | Default |
+|---|---|---|
+| `outside` | The looping sound heard only outside the vehicle. | `trainext.wav` |
+| `rumble` | The vehicle's looping rumble. | `railnoiz.wav` |
+| `roof` | How far over the listener, in world units, a roof puts it inside. | 20 |
+| `inside level`, `outside level` | The vehicle's level inside and outside, which the rumble and the noises are shares of. | 0.4, 0.7 |
+| `outside volume` | The outside sound's own volume. | 0.4 |
+| `rumble share` | The rumble's share of the level. | 1.5 |
+
+The values line `off`, in any case, puts the set aboard nothing, even one whose geometry's name
+starts `train`. Without the block, a geometry name starting `train` puts the set aboard with the
+defaults. Aboard, the set also has a moving ground (the `terrain` block above, or its defaults).
+
+Each time the camera shown changes, the listener is tested for a roof over it:
+
+- **Under one, the listener is inside.** The outside sound stops, and the rumble plays at its
+  share of the inside level (0.6 by default).
+- **Otherwise it is outside.** The outside sound plays, and the rumble at its share of the
+  outside level (1.05).
+
+Three more blocks give the noises that pass along the vehicle. They tune a set aboard, by the
+`vehicle` block or its geometry's name; they don't put one aboard.
+
+```
+vehicle noises
+<speed>,<reach>,<soonest>,<latest>,<most>,<quiet chance>,<behind>,<ahead>
+vehicle rail
+<sound>,<chance>,<share>,<spread>
+vehicle bump
+<sound>,<chance>,<share>,<spread>
+```
+
+| Value | Meaning | Default |
+|---|---|---|
+| `speed` | How fast each noise runs along z, in world units a second; negative runs the other way. | 30 |
+| `reach` | How far from the set's origin along z a noise stops. | 510 |
+| `soonest`, `latest` | The seconds between one noise and the chance of the next, drawn between the two. | 1, 5 |
+| `most` | The most noises going by at once, up to 64. | 10 |
+| `quiet chance` | The chance that no noise passes, against the kinds' chances. | 1 |
+| `behind`, `ahead` | How far behind and ahead of the listener a noise starts, in its kind's spreads. | 3, 2 |
+| rail `sound` | The rail noise's stem: `int` or `ext` follows it, for inside or outside, then `.wav`. | `rail?` |
+| bump `sound` | The bump's sound. | `bump?.wav` |
+| `chance` | The kind's chance against the other's and the quiet's. | 2 for each |
+| `share` | The kind's share of the level. | 0.6 rail, 0.8 bump |
+| `spread` | The world units of the kind's spread. | 25 rail, 20 bump |
+
+In each of the four blocks, a value left out takes its default. Every number but `speed` must be
+0 or more, or it takes its default too, and `most` and the chances must be whole numbers.
+
+When the wait is up and fewer than `most` noises are going by, a noise is drawn: a rail noise,
+a bump or none, by their chances. Nocturne's train draws a rail noise two times in five and a
+bump two in five. A rail noise starts up to 75 units behind or 50 ahead of the listener, and a
+bump up to 60 behind or 40 ahead. When all three chances are 0, no noise passes.
 
 ## Example
 

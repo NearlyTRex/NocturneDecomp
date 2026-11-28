@@ -29,13 +29,16 @@
 #include "tests/mocks/core/overlayscreen.h"
 #include "tests/mocks/core/testhero.h"
 #include "tests/mocks/platform/mockrenderer.h"
+#include "tests/mocks/sound/wavfile.h"
 
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstddef>
+#include <cstdint>
 #include <memory>
 #include <optional>
 #include <string>
@@ -115,6 +118,19 @@ protected:
     void givenAnOutput() {
         ON_CALL(audio_device_, open).WillByDefault(Return(true));
         sound_main_.initializeSoundDevice();
+    }
+
+    // Frames mixed to listen for a sound.
+    static constexpr std::size_t kMixFrames = 64;
+
+    // A long tone playing on an output that runs; its handle.
+    std::uint32_t givenAToneOnAnOutput() {
+        givenAnOutput();
+        EXPECT_TRUE(sound_main_.enableSoundSystem());
+        givenFile("sound\\tone.wav", sound::makeConstantWav(std::size_t{22050} * 10, 8192));
+        const std::uint32_t tone = sound_main_.startSfx("tone.wav");
+        EXPECT_NE(tone, 0U);
+        return tone;
     }
 
     // Escape pressed for the session's next frame to take.
@@ -554,26 +570,38 @@ TEST_F(CGameSessionTest, TheAudioStartsAfterTheFirstFrameAndStopsAtTheEnd) {
     EXPECT_FALSE(sound_main_.isSoundBusy());
 }
 
-// The sound stops while the pause menu shows, and starts again as it closes.
-TEST_F(CGameSessionTest, ThePauseMenuStopsTheSoundWhileItShows) {
-    givenAnOutput();
-    ASSERT_TRUE(sound_main_.enableSoundSystem());
+// While the pause menu shows, a sound playing is held, silent, and Return lets it go on.
+TEST_F(CGameSessionTest, ThePauseMenuHoldsTheSoundWhileItShows) {
+    const std::uint32_t tone = givenAToneOnAnOutput();
     escape();
     pressInTurn({kReturn});
-    std::vector<bool> running;
+    float loudest = 0.0F;
     const auto press_keys = screen_.on_swap;
     screen_.on_swap = [&] {
-        running.push_back(sound_main_.isSoundBusy());
+        std::array<float, kMixFrames * 2> frames{};
+        sound_main_.readFrames(frames);
+        for (const float frame : frames) {
+            loudest = std::max(loudest, std::abs(frame));
+        }
         press_keys();
     };
-    bool running_after = false;
+    bool playing_after = false;
     ON_CALL(game_parts_.getRawInput(), processWindowMessages()).WillByDefault([&] {
-        running_after = sound_main_.isSoundBusy();
+        playing_after = sound_main_.isSfxPlaying(tone);
     });
     EXPECT_EQ(play(1), 0);
-    ASSERT_FALSE(running.empty());
-    EXPECT_TRUE(std::ranges::none_of(running, [](bool on) { return on; }));
-    EXPECT_TRUE(running_after);
+    EXPECT_EQ(loudest, 0.0F);
+    EXPECT_TRUE(playing_after);
+}
+
+// Quit shuts the sound down as it is picked, as shipped; not confirmed, the sound starts again
+// as shipped, the held sound gone.
+TEST_F(CGameSessionTest, QuitShutsTheSoundDown) {
+    const std::uint32_t tone = givenAToneOnAnOutput();
+    escape();
+    pressInTurn({kDown, kDown, kDown, kDown, kReturn, kDown, kReturn});
+    EXPECT_EQ(play(1), 0);
+    EXPECT_FALSE(sound_main_.isSfxPlaying(tone));
 }
 
 // An unpaused frame moves the sounds on, the ambient channel following the effects'; a paused

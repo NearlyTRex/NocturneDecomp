@@ -165,6 +165,37 @@ TEST_F(CSndMainSfxTest, APollEmptiesTheSlotsOfSoundsThatHavePlayedOut) {
     EXPECT_EQ(sound_.countActiveSfx(), 0);
 }
 
+// Held, a sound is neither heard nor moved on, nor its fade run, and it stays where it was; let
+// go, it goes on from there.
+TEST_F(CSndMainSfxTest, AHeldSoundStaysWhereItIsUntilLetGo) {
+    const std::uint32_t handle = sound_.startSfx("tone.wav");
+    EXPECT_TRUE(sound_.setSfxFade(handle, 0.0F, 0.25F, true));
+    sound_.holdAllSfx();
+    EXPECT_EQ(level(), 0.0F);
+    sound_.pollAllSfxSlots(0.25F);
+    EXPECT_TRUE(sound_.isSfxPlaying(handle));
+    sound_.releaseHeldSfx();
+    EXPECT_THAT(level(), FloatNear(0.5F, kTolerance));
+    sound_.pollAllSfxSlots(0.25F);
+    EXPECT_FALSE(sound_.isSfxPlaying(handle));
+}
+
+// The sounds started while others are held stop as they are let go; one killed while held stays
+// gone.
+TEST_F(CSndMainSfxTest, LettingGoStopsTheSoundsStartedSinceTheHold) {
+    const std::uint32_t held = sound_.startSfx("tone.wav");
+    const std::uint32_t killed = sound_.startSfx("tone.wav");
+    sound_.holdAllSfx();
+    const std::uint32_t since = sound_.startSfx("tone.wav");
+    EXPECT_THAT(level(), FloatNear(0.5F, kTolerance));
+    EXPECT_TRUE(sound_.killSfx(killed));
+    sound_.releaseHeldSfx();
+    EXPECT_TRUE(sound_.isSfxPlaying(held));
+    EXPECT_FALSE(sound_.isSfxPlaying(since));
+    EXPECT_FALSE(sound_.isSfxPlaying(killed));
+    EXPECT_EQ(sound_.countActiveSfx(), 1);
+}
+
 TEST_F(CSndMainSfxTest, WalksThePlayingSoundsInSlotOrder) {
     const std::uint32_t first = sound_.startSfx("tone.wav");
     const std::uint32_t second = sound_.startSfx("tone.wav");

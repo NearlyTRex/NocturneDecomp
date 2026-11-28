@@ -40,6 +40,10 @@ public:
     void pollHwHandle();
     // Brings the playback position up to the voice's cursor; false without a voice.
     bool pollHwPlaybackPos();
+    // A playing sound kept where it is, its voice unmixed, until release; a kill lets it go too.
+    void hold();
+    void release();
+    [[nodiscard]] bool isHeld() const;
     [[nodiscard]] std::span<const float> getChannelVolumes() const;
 
     CSfxOptions options;
@@ -72,6 +76,7 @@ private:
 
     CSndMain &sound_main_;
     std::unique_ptr<CSfxVoice> voice_;
+    bool held_ = false;
 };
 
 } // namespace nocturne::sound

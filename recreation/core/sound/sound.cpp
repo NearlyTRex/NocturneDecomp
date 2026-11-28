@@ -7,6 +7,7 @@
 #include "common/random/watcomrandom.h"
 #include "common/text/scanformat.h"
 #include "common/text/wildcard.h"
+#include "core/actor/actor.h"
 #include "core/dcamera/demoncamera.h"
 #include "core/set/demonset.h"
 #include "core/set/setsounds.h"
@@ -19,6 +20,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <cstdint>
 #include <format>
 #include <functional>
 #include <optional>
@@ -69,6 +71,8 @@ constexpr int kWindSampleDivisions = 32;
 constexpr float kWindPointLift = 0.2F;
 constexpr float kWindPointShare = 1.0F / 64.0F;
 constexpr float kWindLift = 0.3F;
+// The camera index that has the vehicle's cabin tested again.
+constexpr int kVehicleUntested = -1;
 // The depth screenToWorldCoord gives a point where nothing was drawn.
 constexpr int kNothingDrawnDepth = 0x7fffffff;
 // A drawn point is pulled this much nearer, in 24.8, before it is put back in the world, and
@@ -266,8 +270,6 @@ void CSound::playAmbientSound(std::string_view sound_name) {
 //   reverb
 // deferred: the volume fade's multipliers back to 1, with fadeAmbientSound
 // deferred: BW2's leaving the set's ambient sound unstarted, with a manifest key for it
-// deferred: a set aboard a moving vehicle's train velocity, against its fog's scroll, and its
-//   cabin test taken again, with the vehicle's sounds
 // deferred: the event list's looping sounds started again where they were, with the events'
 //   playSfx
 // nocedit 0x005b2dd0
@@ -291,11 +293,23 @@ void CSound::init(const SSoundScene &scene) {
     sound_main_.setNextSfxChannel(kAmbientChannel);
     ambient_sfx_handle_ = playSound(ambient_sound_name_);
     sound_main_.popSfxOptions();
+    if (scene.set.getVehicle()) {
+        resetVehicle();
+    }
     audio_initialized_ = true;
 }
 
-// deferred: the vehicle's rail noises, its rumble and its outside's sound stopped, with the
-//   vehicle's sounds
+// The cabin test is taken again. The original also set the noises' velocity from the fog's
+// drift, which the first frame sets again before any noise moves.
+// nocedit 0x005b26f0
+// nocturne 0x0052d710
+// bw1 0x0057c4e0
+// bw2 0x00559ab0
+// bw3 0x0055f610
+void CSound::resetVehicle() {
+    vehicle_tested_camera_ = kVehicleUntested;
+}
+
 // nocedit 0x005b2f70
 // nocturne 0x0052df90
 // bw1 0x0057cdb0
@@ -303,7 +317,25 @@ void CSound::init(const SSoundScene &scene) {
 // bw3 0x0055fee0
 void CSound::shutdown() {
     audio_initialized_ = false;
+    sounds_held_ = false;
+    stopVehicleSounds();
     sound_main_.resetSoundDevice();
+}
+
+// The decomp's PAUSE_SOUND, in place of the shutdown the original opened the pause menu with,
+// which lost a line of dialogue as it went and started the music again from its beginning.
+void CSound::holdSounds() {
+    sound_main_.holdAllSfx();
+    sounds_held_ = true;
+}
+
+void CSound::resumeSounds(const SSoundScene &scene) {
+    if (!sounds_held_) {
+        init(scene);
+        return;
+    }
+    sound_main_.releaseHeldSfx();
+    sounds_held_ = false;
 }
 
 // The sounds' volumes, positions and pitches are worked out here, once a frame, where the
@@ -313,8 +345,6 @@ void CSound::shutdown() {
 // unverified: the wind's and the water's volumes, worked in floats where the original kept the
 //   x87's precision, against a machine-code oracle
 // deferred: the ambient channel's volume faded to the event's target, with fadeAmbientSound
-// deferred: a set aboard a moving vehicle's rumble, outside sound and passing rail noises, with
-//   the vehicle's sounds and CDemonSet::testLineOcclusion
 // deferred: BW1's and BW3's streams polled at the frame's end, with the output's streams
 // nocedit 0x005b2fd0
 // nocturne 0x0052dff0
@@ -336,7 +366,140 @@ void CSound::process(const SSoundScene &scene, float delta_time) {
     stepLoopVolume(water_volume_, water_target, step, water_sfx_handle_,
                    water.value_or(SSetWater{}).sound);
     followEffectsChannel();
+    processVehicle(scene, delta_time);
     sound_main_.pollAllSfxSlots(delta_time);
+}
+
+// The vehicle's settings are the set's (docs/formats/set.md), Nocturne's train's by default.
+// deferred: the vehicle's cabin taken for outside and left untested while the goggles are on,
+//   with the goggles
+// nocedit 0x005b2770
+// nocturne 0x0052d790
+// bw1 0x0057c580
+// bw2 0x00559b50
+// bw3 0x0055f6b0
+void CSound::processVehicle(const SSoundScene &scene, float delta_time) {
+    const std::optional<SSetVehicle> &vehicle = scene.set.getVehicle();
+    if (!vehicle) {
+        return;
+    }
+    const int camera = scene.set.getSelectedCameraIndex();
+    if (vehicle_tested_camera_ != camera) {
+        vehicle_inside_ = isListenerInsideVehicle(scene, vehicle->roof);
+        vehicle_tested_camera_ = camera;
+    }
+    sound_main_.pushSfxOptions();
+    sound_main_.setNextSfxFlags(sound::kSfxNonPositional);
+    sound_main_.setNextSfxChannel(kAmbientChannel);
+    float level = vehicle->inside_level;
+    if (vehicle_inside_) {
+        killSound(vehicle_outside_handle_);
+    } else {
+        level = vehicle->outside_level;
+        if (!isSoundPlaying(vehicle_outside_handle_)) {
+            sound_main_.pushSfxOptions();
+            sound_main_.setNextSfxVolume(vehicle->outside_volume);
+            vehicle_outside_handle_ = sound_main_.startSfx(vehicle->outside);
+            sound_main_.popSfxOptions();
+        }
+    }
+    const float rumble = level * vehicle->rumble_share;
+    if (!isSoundPlaying(vehicle_rumble_handle_)) {
+        sound_main_.pushSfxOptions();
+        sound_main_.setNextSfxVolume(rumble);
+        vehicle_rumble_handle_ = sound_main_.startSfx(vehicle->rumble);
+        sound_main_.popSfxOptions();
+    } else if (vehicle_was_inside_ != vehicle_inside_) {
+        static_cast<void>(sound_main_.setSfxVolume(vehicle_rumble_handle_, rumble));
+    }
+    sound_main_.popSfxOptions();
+    vehicle_was_inside_ = vehicle_inside_;
+    processVehicleNoises(*vehicle, level, delta_time);
+}
+
+// Every noise playing runs along z and stops past the reach. One may follow after a wait while
+// one of the vehicle's most is free, the last free: a rail noise, a bump or nothing, by their
+// chances and in that order.
+// unverified: the vehicle's noises' positions, stepped in floats where the original kept the
+//   x87's precision, against a machine-code oracle
+void CSound::processVehicleNoises(const SSetVehicle &vehicle, float level, float delta_time) {
+    static_assert(kMostVehicleNoises == sound::CSndMain::kSlotCount);
+    const std::size_t most =
+        std::min(static_cast<std::size_t>(vehicle.noises.most), kMostVehicleNoises);
+    vehicle_velocity_ = {.x = 0.0F, .y = 0.0F, .z = vehicle.noises.speed};
+    SVehicleNoise *free_noise = nullptr;
+    for (std::size_t index = 0; index < kMostVehicleNoises; ++index) {
+        SVehicleNoise &noise = vehicle_noises_.at(index);
+        if (!isSoundPlaying(noise.sfx_handle)) {
+            free_noise = index < most ? &noise : free_noise;
+            continue;
+        }
+        noise.position.x += vehicle_velocity_.x * delta_time;
+        noise.position.y += vehicle_velocity_.y * delta_time;
+        noise.position.z += vehicle_velocity_.z * delta_time;
+        if (std::abs(noise.position.z) > vehicle.noises.reach) {
+            killSound(noise.sfx_handle);
+        }
+    }
+    vehicle_noise_cooldown_ -= delta_time;
+    if (vehicle_noise_cooldown_ > 0.0F || free_noise == nullptr) {
+        return;
+    }
+    vehicle_noise_cooldown_ =
+        drawCosmeticFloatFromRange(crt_random_, vehicle.noises.soonest, vehicle.noises.latest);
+    startVehicleNoise(vehicle, level, *free_noise);
+}
+
+// It starts -behind to ahead spreads off the listener along z.
+void CSound::startVehicleNoise(const SSetVehicle &vehicle, float level, SVehicleNoise &noise) {
+    const std::int64_t rail = vehicle.rail.chance;
+    const std::int64_t bump = rail + vehicle.bump.chance;
+    const std::int64_t chances = bump + vehicle.noises.quiet_chance;
+    if (chances == 0) {
+        return;
+    }
+    const std::int64_t draw = crt_random_.rand() % chances;
+    if (draw >= bump) {
+        return;
+    }
+    const SVehicleNoiseKind &kind = draw < rail ? vehicle.rail : vehicle.bump;
+    const std::string name =
+        draw < rail ? std::format("{}{}.wav", kind.sound, vehicle_inside_ ? "int" : "ext")
+                    : kind.sound;
+    noise.position = {.x = 0.0F,
+                      .y = 0.0F,
+                      .z = (drawCosmeticFloatFromRange(crt_random_, -vehicle.noises.behind,
+                                                       vehicle.noises.ahead) *
+                            kind.spread) +
+                           listener_previous_.z};
+    sound_main_.pushSfxOptions();
+    sound_main_.setNextSfxChannel(kAmbientChannel);
+    sound_main_.setNextSfxTrackedVelocity1(&vehicle_velocity_);
+    noise.sfx_handle = playTrackedActorSound(
+        std::format("{} @ {:g}", name, static_cast<double>(level * kind.share)), &noise.position);
+    sound_main_.popSfxOptions();
+}
+
+// The original took the occlusion test with the set's collisions reset, and rays through every
+// actor, then reset them again.
+bool CSound::isListenerInsideVehicle(const SSoundScene &scene, float roof) const {
+    scene.set.init();
+    scene.set.disableIgnore();
+    const common::CVector3f above{
+        .x = listener_previous_.x, .y = listener_previous_.y + roof, .z = listener_previous_.z};
+    const bool inside = scene.set.testLineOcclusion(listener_previous_, above);
+    scene.set.init();
+    return inside;
+}
+
+// nocedit 0x005b2ca0
+// nocturne 0x0052dcc0
+void CSound::stopVehicleSounds() {
+    for (const SVehicleNoise &noise : vehicle_noises_) {
+        killSound(noise.sfx_handle);
+    }
+    killSound(vehicle_rumble_handle_);
+    killSound(vehicle_outside_handle_);
 }
 
 void CSound::stepLoopVolume(float &volume, float target, float step, std::uint32_t &handle,
@@ -457,25 +620,43 @@ void CSound::followEffectsChannel() {
 // bw2 0x0055ae30
 // bw3 0x005609b0
 std::uint32_t CSound::playSound(std::string_view sound_name) {
-    return playSfxInternal(sound_name, common::CVector3f{}, sound::kSfxNonPositional);
+    return playSfxInternal(sound_name, common::CVector3f{}, nullptr, sound::kSfxNonPositional);
+}
+
+// deferred: the actor as the sound's user data, with the output's user data
+// nocedit 0x005b3a70
+// nocturne 0x0052ea90
+// bw1 0x0057d8d0
+// bw2 0x0055ae80
+// bw3 0x00560a00
+std::uint32_t CSound::playTrackedActorSound(std::string_view sound_name,
+                                            const common::CVector3f *position_tracker) {
+    return playSfxInternal(sound_name, common::CVector3f{}, position_tracker, 0);
 }
 
 // nocedit listed each missing sound and appended it, with the time and who ran the game, to
 // missingwavs.txt on Terminal Reality's network; retail only reports it on the console.
-// deferred: a tracked position, with playTrackedActorSound
 // nocedit 0x005b1fd0
 // nocturne 0x0052d120
 // bw1 0x0057bef0
 // bw2 0x005594c0
 // bw3 0x0055f020
 std::uint32_t CSound::playSfxInternal(std::string_view sound_name,
-                                      const common::CVector3f &position, std::uint32_t flags) {
+                                      const common::CVector3f &position,
+                                      const common::CVector3f *position_tracker,
+                                      std::uint32_t flags) {
     if (sound_main_.isSoundMuted() || sound_name.empty()) {
         return 0;
     }
     std::string_view rest;
     const std::string pattern = getFilePattern(sound_name, rest);
-    const std::string file = pattern.contains(kRoomSizeMark) ? findRoomSoundFile(pattern, position)
+    common::CVector3f where = position;
+    if (position_tracker != nullptr) {
+        where = {.x = position.x + position_tracker->x,
+                 .y = position.y + position_tracker->y,
+                 .z = position.z + position_tracker->z};
+    }
+    const std::string file = pattern.contains(kRoomSizeMark) ? findRoomSoundFile(pattern, where)
                                                              : findRandomSoundFile(pattern);
     if (file.empty()) {
         console_.printf(std::format("Can't find wav: {}\n", pattern));
@@ -485,7 +666,11 @@ std::uint32_t CSound::playSfxInternal(std::string_view sound_name,
     float pitch = 1.0F;
     readModifiers(sound_name, rest, volume, pitch);
     sound_main_.pushSfxOptions();
-    sound_main_.setNextSfxStaticPosition(position.x, position.y, position.z);
+    if (position_tracker == nullptr) {
+        sound_main_.setNextSfxStaticPosition(position.x, position.y, position.z);
+    } else {
+        sound_main_.setNextSfxTrackedFloatPosition(position_tracker);
+    }
     sound_main_.setNextSfxFlags(flags);
     sound_main_.setNextSfxVolume(volume);
     sound_main_.setNextSfxBaseFrequency(pitch);

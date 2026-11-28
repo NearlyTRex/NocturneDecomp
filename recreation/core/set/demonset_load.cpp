@@ -139,6 +139,10 @@ constexpr std::string_view kTerrainBlock = "terrain";
 constexpr std::string_view kAmbientBlock = "ambient";
 constexpr std::string_view kWindBlock = "wind";
 constexpr std::string_view kWaterBlock = "water";
+constexpr std::string_view kVehicleBlock = "vehicle";
+constexpr std::string_view kVehicleNoisesBlock = "vehicle noises";
+constexpr std::string_view kVehicleRailBlock = "vehicle rail";
+constexpr std::string_view kVehicleBumpBlock = "vehicle bump";
 // Without their blocks, sets whose geometry's name starts so blow the wind, as Nocturne's castle
 // does, or lap the water, as its dungeon does.
 constexpr std::string_view kWindPrefix = "castle";
@@ -236,13 +240,80 @@ SWaterBlock scanWaterBlock(std::string_view line) {
     return {.off = false, .sound = std::string(common::getValue(values, 0)), .loudest = loudest};
 }
 
-// What the recreation's blocks after the file's end asked for.
+// A number 0 or more, or nothing.
+template <typename T>
+std::optional<T> parseAmount(std::string_view text) {
+    std::optional<T> amount = common::parseNumber<T>(text);
+    if (amount && *amount < T{}) {
+        amount.reset();
+    }
+    return amount;
+}
+
+// A sound's name, or the default where it is left out.
+std::string nameOr(std::string_view value, std::string_view default_name) {
+    return std::string(value.empty() ? default_name : value);
+}
+
+// "outside,rumble,roof,inside level,outside level,outside volume,rumble share", sounds and
+// amounts 0 or more, any left out or not one for its default.
+void scanVehicleBlock(std::string_view line, SSetVehicle &vehicle) {
+    const SSetVehicle defaults;
+    const std::vector<std::string_view> values = common::splitValues(line);
+    const auto value = [&values](std::size_t index) { return common::getValue(values, index); };
+    vehicle.outside = nameOr(value(0), defaults.outside);
+    vehicle.rumble = nameOr(value(1), defaults.rumble);
+    vehicle.roof = parseAmount<float>(value(2)).value_or(defaults.roof);
+    vehicle.inside_level = parseAmount<float>(value(3)).value_or(defaults.inside_level);
+    vehicle.outside_level = parseAmount<float>(value(4)).value_or(defaults.outside_level);
+    vehicle.outside_volume = parseAmount<float>(value(5)).value_or(defaults.outside_volume);
+    vehicle.rumble_share = parseAmount<float>(value(6)).value_or(defaults.rumble_share);
+}
+
+// "speed,reach,soonest,latest,most,quiet chance,behind,ahead", the speed any number and the rest
+// 0 or more, the most and the chance whole, any left out or not one for its default.
+SVehicleNoises scanVehicleNoises(std::string_view line) {
+    const SVehicleNoises defaults;
+    const std::vector<std::string_view> values = common::splitValues(line);
+    const auto value = [&values](std::size_t index) { return common::getValue(values, index); };
+    return {.speed = common::parseNumber<float>(value(0)).value_or(defaults.speed),
+            .reach = parseAmount<float>(value(1)).value_or(defaults.reach),
+            .soonest = parseAmount<float>(value(2)).value_or(defaults.soonest),
+            .latest = parseAmount<float>(value(3)).value_or(defaults.latest),
+            .most = parseAmount<int>(value(4)).value_or(defaults.most),
+            .quiet_chance = parseAmount<int>(value(5)).value_or(defaults.quiet_chance),
+            .behind = parseAmount<float>(value(6)).value_or(defaults.behind),
+            .ahead = parseAmount<float>(value(7)).value_or(defaults.ahead)};
+}
+
+// "sound,chance,share,spread", the chance whole and every number 0 or more, any left out or not
+// one for the kind's default.
+SVehicleNoiseKind scanNoiseKind(std::string_view line, const SVehicleNoiseKind &defaults) {
+    const std::vector<std::string_view> values = common::splitValues(line);
+    const auto value = [&values](std::size_t index) { return common::getValue(values, index); };
+    return {.sound = nameOr(value(0), defaults.sound),
+            .chance = parseAmount<int>(value(1)).value_or(defaults.chance),
+            .share = parseAmount<float>(value(2)).value_or(defaults.share),
+            .spread = parseAmount<float>(value(3)).value_or(defaults.spread)};
+}
+
+// What the recreation's blocks after the file's end asked for: the vehicle's blocks each give
+// their part of it, and its own block, or "off" for none, whether the set is aboard.
 struct SSetBlocks {
     std::optional<STerrainSettings> terrain;
     std::optional<SAmbientBlock> ambient;
     std::optional<SWindBlock> wind;
     std::optional<SWaterBlock> water;
+    std::optional<bool> aboard_vehicle;
+    SSetVehicle vehicle;
 };
+
+void readVehicleBlock(std::string_view line, SSetBlocks &blocks) {
+    blocks.aboard_vehicle = !common::equalsIgnoringAsciiCase(common::trimSpaces(line), kOff);
+    if (*blocks.aboard_vehicle) {
+        scanVehicleBlock(line, blocks.vehicle);
+    }
+}
 
 // A block's wind, or without one, the default where the geometry's name says so.
 std::optional<SSetWind> resolveWind(const std::optional<SWindBlock> &block,
@@ -295,6 +366,14 @@ SSetBlocks readSetBlocks(CTextScanner &scanner) {
             blocks.wind = scanWindBlock(scanner.readLine());
         } else if (common::equalsIgnoringAsciiCase(label, kWaterBlock)) {
             blocks.water = scanWaterBlock(scanner.readLine());
+        } else if (common::equalsIgnoringAsciiCase(label, kVehicleBlock)) {
+            readVehicleBlock(scanner.readLine(), blocks);
+        } else if (common::equalsIgnoringAsciiCase(label, kVehicleNoisesBlock)) {
+            blocks.vehicle.noises = scanVehicleNoises(scanner.readLine());
+        } else if (common::equalsIgnoringAsciiCase(label, kVehicleRailBlock)) {
+            blocks.vehicle.rail = scanNoiseKind(scanner.readLine(), SSetVehicle{}.rail);
+        } else if (common::equalsIgnoringAsciiCase(label, kVehicleBumpBlock)) {
+            blocks.vehicle.bump = scanNoiseKind(scanner.readLine(), SSetVehicle{}.bump);
         }
     }
     return blocks;
@@ -537,6 +616,8 @@ void CDemonSet::loadExtensions(CTextScanner &scanner, std::string_view geometry_
     const SSetBlocks blocks = readSetBlocks(scanner);
     wind_ = resolveWind(blocks.wind, geometry_name);
     water_ = resolveWater(blocks.water, geometry_name);
+    aboard_moving_vehicle_ = blocks.aboard_vehicle.value_or(aboard_moving_vehicle_);
+    vehicle_ = aboard_moving_vehicle_ ? std::optional(blocks.vehicle) : std::nullopt;
     has_terrain_ = aboard_moving_vehicle_ || blocks.terrain.has_value();
     if (has_terrain_) {
         owners_.terrain.init(blocks.terrain.value_or(STerrainSettings{}));
@@ -572,6 +653,10 @@ const std::optional<SSetWind> &CDemonSet::getWind() const {
 
 const std::optional<SSetWater> &CDemonSet::getWater() const {
     return water_;
+}
+
+const std::optional<SSetVehicle> &CDemonSet::getVehicle() const {
+    return vehicle_;
 }
 
 void CDemonSet::showMissingGeometryWarning() {

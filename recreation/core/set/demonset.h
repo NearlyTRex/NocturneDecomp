@@ -317,6 +317,8 @@ public:
     // nothing for none.
     [[nodiscard]] const std::optional<SSetWind> &getWind() const;
     [[nodiscard]] const std::optional<SSetWater> &getWater() const;
+    // The sounds of the moving vehicle the set is aboard; nothing when it is aboard none.
+    [[nodiscard]] const std::optional<SSetVehicle> &getVehicle() const;
     // The camera's depth thumb, kThumbWidth * kThumbHeight depths.
     [[nodiscard]] std::span<const std::uint32_t> getThumb(std::size_t camera_index) const;
     // For each 16.16 intensity below one, its level after gamma, at least 0x100; empty until
@@ -410,9 +412,11 @@ private:
     std::string world_geometry_name_ = "none";
     EWeatherType weather_type_ = EWeatherType::WEATHER_TYPE_NONE;
     // The original's player_on_train: the set is aboard something that moves, as Nocturne's train
-    // is, which a geometry whose name starts "train" says. Its rails are heard going by with the
-    // fog's drift, and it has a moving ground of the defaults unless the file gives its own.
+    // is, which the file's vehicle block says, or without one a geometry whose name starts
+    // "train". Its noises are heard going by, and it has a moving ground of the defaults unless
+    // the file gives its own.
     bool aboard_moving_vehicle_ = false;
+    std::optional<SSetVehicle> vehicle_;
     // Whether the set has a moving ground to draw: aboard a moving vehicle, or a set whose file asks
     // for one.
     bool has_terrain_ = false;
