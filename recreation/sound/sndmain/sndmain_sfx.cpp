@@ -6,6 +6,8 @@
 
 #include <algorithm>
 #include <format>
+#include <utility>
+#include <vector>
 
 namespace nocturne::sound {
 namespace {
@@ -43,9 +45,18 @@ std::uint32_t CSndMain::startSfx(std::string_view filename) {
     while (index < kSlotCount && isActive(sfx_slots_.at(index))) {
         ++index;
     }
-    if (index == kSlotCount) {
+    if (index == kSlotCount || !loadSfx(index, filename, options)) {
         return 0;
     }
+    CSfxSlot &slot = sfx_slots_.at(index);
+    // From 1 up to the largest the handle holds, then round to 1 again.
+    sfx_playback_state_counter_ = (sfx_playback_state_counter_ % kMaxGeneration) + 1;
+    slot.playback_state = sfx_playback_state_counter_;
+    playSfx(slot);
+    return getSfxHandle(slot);
+}
+
+bool CSndMain::loadSfx(std::size_t index, std::string_view filename, const CSfxOptions &options) {
     CSfxSlot &slot = sfx_slots_.at(index);
     slot.options = options;
     const bool streamed = dos_io_.getFileSize("sound", filename) > kMaxHeldFileSize ||
@@ -53,7 +64,7 @@ std::uint32_t CSndMain::startSfx(std::string_view filename) {
     slot.sample = streamed ? openStreamingSample(filename, index) : getSfxSample(filename);
     if (slot.sample == nullptr) {
         logSoundError(std::format("startSfx - can't get sample {}", filename));
-        return 0;
+        return false;
     }
     ++slot.sample->ref_count;
     slot.seek();
@@ -64,12 +75,12 @@ std::uint32_t CSndMain::startSfx(std::string_view filename) {
     slot.reference_distance = info.reference_distance;
     slot.min_distance = info.reference_volume_distance;
     slot.max_distance = info.max_distance;
-    // From 1 up to the largest the handle holds, then round to 1 again.
-    sfx_playback_state_counter_ = (sfx_playback_state_counter_ % kMaxGeneration) + 1;
-    slot.playback_state = sfx_playback_state_counter_;
+    return true;
+}
+
+void CSndMain::playSfx(CSfxSlot &slot) {
     slot.compute(0.0F);
     slot.play(*mixer_);
-    return getSfxHandle(slot);
 }
 
 // A stale handle, or one whose voice has played out, finds nothing.
@@ -167,6 +178,8 @@ bool CSndMain::killSfx(std::uint32_t sfx_handle) {
     if (slot == nullptr) {
         return false;
     }
+    const auto index = static_cast<std::size_t>(slot - sfx_slots_.data());
+    std::erase_if(held_sfx_, [index](const SHeldSfx &held) { return held.index == index; });
     slot->kill();
     return true;
 }
@@ -241,23 +254,65 @@ void CSndMain::pollAllSfxSlots(float delta_time) {
     }
 }
 
-// The decomp's PAUSE_SOUND hold, which the original didn't have.
+// The decomp's PAUSE_SOUND hold, which the original didn't have. Each sound is written down
+// where it stands once it can't move.
 void CSndMain::holdAllSfx() {
-    for (CSfxSlot &slot : sfx_slots_) {
-        if (isActive(slot)) {
-            slot.hold();
+    held_sfx_.clear();
+    for (std::size_t index = 0; index < kSlotCount; ++index) {
+        CSfxSlot &slot = sfx_slots_.at(index);
+        if (!isActive(slot)) {
+            continue;
+        }
+        slot.hold();
+        static_cast<void>(slot.pollHwPlaybackPos());
+        held_sfx_.push_back({.index = index,
+                             .playback_state = slot.playback_state,
+                             .name = slot.sample->sample_info.name,
+                             .options = slot.options,
+                             .fade_target_volume = slot.fade_target_volume,
+                             .fade_time_remaining = slot.fade_time_remaining,
+                             .stop_after_fade = slot.stop_after_fade});
+    }
+}
+
+// A held slot is still its sound: a kill lets the hold go with the sound.
+void CSndMain::releaseHeldSfx() {
+    killUnheldSfx();
+    for (const SHeldSfx &held : std::exchange(held_sfx_, {})) {
+        CSfxSlot &slot = sfx_slots_.at(held.index);
+        if (slot.isHeld()) {
+            slot.release();
+        } else {
+            restartHeldSfx(held);
         }
     }
 }
 
-void CSndMain::releaseHeldSfx() {
+void CSndMain::killUnheldSfx() {
     for (CSfxSlot &slot : sfx_slots_) {
-        if (slot.isHeld()) {
-            slot.release();
-        } else if (isActive(slot)) {
+        if (isActive(slot) && !slot.isHeld()) {
             slot.kill();
         }
     }
+}
+
+// Its slot is free, every sound but the held ones stopped. It starts at once, its delay long
+// since waited out.
+void CSndMain::restartHeldSfx(const SHeldSfx &held) {
+    if (!isSoundBusy() || !isSfxChannelEnabled(held.options.channel_index)) {
+        return;
+    }
+    CSfxOptions options = held.options;
+    options.delay_remaining = 0.0;
+    if (!loadSfx(held.index, held.name, options)) {
+        return;
+    }
+    CSfxSlot &slot = sfx_slots_.at(held.index);
+    slot.playback_state = held.playback_state;
+    slot.fade_target_volume = held.fade_target_volume;
+    slot.fade_time_remaining = held.fade_time_remaining;
+    slot.stop_after_fade = held.stop_after_fade;
+    playSfx(slot);
 }
 
 void CSndMain::readFrames(std::span<float> frames) {

@@ -19,6 +19,7 @@
 
 #include <array>
 #include <cstdint>
+#include <functional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -92,6 +93,8 @@ struct SGameSessionOwners {
     CWater &water;
     CTerrain &terrain;
     CWeather &weather;
+    // The Options screen the pause menu opens, in the front end's mode.
+    std::function<void()> show_options;
 };
 
 // What chapter select reads the stories' unlock codes from, offers its lists with, and loads the
@@ -344,6 +347,9 @@ private:
     [[nodiscard]] EPauseMenu takePauseMenu(const SGameSessionOwners &session);
     // True when Quit was confirmed.
     [[nodiscard]] bool showPauseMenu(const SGameSessionOwners &session);
+    // The Options screen in the front end's mode, then the game's mode, camera and scene back
+    // for the pause menu to show over again.
+    void showPauseOptions(const SGameSessionOwners &session);
     // Shown again until Quit is picked, or the window closes.
     void showGameOverMenu(const SGameSessionOwners &session) const;
     void processKeyboardControls(const SGameSessionOwners &session, SPlayerInput &input);

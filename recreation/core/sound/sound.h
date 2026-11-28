@@ -78,11 +78,14 @@ public:
     void process(const SSoundScene &scene, float delta_time);
     // Turns the effects and music down to the menu's level and the dialog to full at most, then,
     // unless sound is muted, stops every sound, puts the listener at the origin and starts the
-    // menu music at the output's rate.
+    // menu music at the output's rate. Over the sounds the pause menu holds, only the menu's own
+    // sounds stop, and the levels and the listener stay as they are.
     void configure();
     // Given the length of the menu music configure starts, and 0 whenever none plays: muted, or
     // every sound stopped by reset.
     void setMusicHandler(std::function<void(float)> handler);
+    // Every sound stopped and the output closed; over the sounds the pause menu holds, only the
+    // menu's own sounds stopped.
     void reset();
     // Stops the ambient sound and makes the one named the set's ambient sound, playing it once
     // the session's audio is up.
@@ -119,6 +122,8 @@ private:
     };
 
     void reportMusic(float seconds) const;
+    // The menu music at the output's rate, the output opened for it.
+    void startMenuMusic();
     // At position, or with a tracker, at the tracker's point offset by it.
     std::uint32_t playSfxInternal(std::string_view sound_name, const common::CVector3f &position,
                                   const common::CVector3f *position_tracker, std::uint32_t flags);

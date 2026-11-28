@@ -25,6 +25,7 @@ inline constexpr int kTinyGlyphHeight = 3;
 inline void drawGameDrawingOnto(::testing::NiceMock<engine::MockScreenDevice> &device,
                                 engine::CMemoryScreen &screen) {
     ON_CALL(device, getScreenRows()).WillByDefault([&screen] { return screen.getScreenRows(); });
+    ON_CALL(device, getZBufferRows()).WillByDefault([&screen] { return screen.getZBufferRows(); });
     ON_CALL(device, getColorTable16()).WillByDefault([&screen] {
         return screen.getColorTable16();
     });

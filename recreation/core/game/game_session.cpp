@@ -48,6 +48,8 @@ constexpr int kFallbackWidth = 640;
 constexpr int kFallbackHeight = 480;
 // Below this many lines the editor's text is drawn in its small font.
 constexpr int kSmallFontHeight = 384;
+// Back from the pause menu's Options, the editor's text keeps its small font up to this many.
+constexpr int kSmallestMenuFontHeight = 240;
 // The sync stages a session waits on: every player loaded, then every player starting.
 constexpr int kSyncLoaded = 3;
 constexpr int kSyncStarting = 4;
@@ -173,10 +175,6 @@ void CGame::setScreenResolutionAndDisplayFangs(const SGameSessionOwners &session
 //   processHotkeys' goggles
 // deferred: a client leaving a game whose host stopped answering or ended it (the decomp's
 //   NETPLAY), with CNetGame::initializeNetworkToJoin
-// deferred: the pause menu's Options: the front end's mode and fangs, the options, then the
-//   game's mode, the input mask, the camera and the editor font back, and the menu shown again
-//   over the scene drawn anew (the decomp's OPTIONS_RESUMES_GAME, with its menu font), with
-//   showOptionsScreen
 // deferred: the pause menu's Load game, Save game and Skip cinematic, the skip's frames run
 //   unpresented after it, with promptLoadGame, saveGame and skipCinematic
 // deferred: the pause menu's Warps, greyed out under a letterbox (the decomp's CHEAT_MENU), with
@@ -186,10 +184,9 @@ void CGame::setScreenResolutionAndDisplayFangs(const SGameSessionOwners &session
 // The pause menu holds the sound where it is (the decomp's PAUSE_SOUND), in place of the
 // shipped shutdown and init, which lose a dialogue line and start the music again: Return, Save
 // or Options let the held sounds go after stopping the menu's own; Load, Warps, Skip cinematic
-// and Quit shut the sound down as they are picked, and it starts again as shipped.
-// deferred: a held sound the menu lost meanwhile (an output opened again, muting, its channel
-//   turned off and on) started again where it was, in its own slot under its own handle, so the
-//   game's handle still finds it, with the pause menu's Options
+// and Quit shut the sound down as they are picked, and it starts again as shipped. A held sound
+// Options lost (an output opened again, muting, its channel turned off and on) starts again
+// where it was, under the handle the game keeps.
 // deferred: Escape closing the automap first (the decomp's AUTOMAP), with the automap
 // deferred: BW1-3's Escape putting the field notes or the puzzle away in place of the pause menu,
 //   with CFieldNotes and CPuzzle
@@ -396,14 +393,19 @@ bool CGame::showPauseMenu(const SGameSessionOwners &session) {
     if (letterbox_mode != ELetterbox::Off) {
         menu.enableItem(kSaveGameItem, false);
     }
-    const int choice = menu.displayChoicesAndWaitForInput(
-        messages.getLocalizedString("Game paused"), kNoSelection);
+    int choice = kNoSelection;
+    while (true) {
+        choice =
+            menu.displayChoicesAndWaitForInput(messages.getLocalizedString("Game paused"), choice);
+        if (choice != kOptionsItem) {
+            break;
+        }
+        showPauseOptions(session);
+    }
     if (choice == kLoadGameItem || choice > kSaveGameItem) {
         session.sound.shutdown();
     }
     switch (choice) {
-    case kOptionsItem:
-        quitNotPorted("CGame", "showPauseMenu's Options");
     case kLoadGameItem:
         quitNotPorted("CGame", "promptLoadGame");
     case kSaveGameItem:
@@ -422,6 +424,24 @@ bool CGame::showPauseMenu(const SGameSessionOwners &session) {
     owners_.two_d.clearInputAndWait();
     session.sound.resumeSounds(getSoundScene(session));
     return false;
+}
+
+// The original resumed the game as Options closed; here the pause menu shows again over the
+// scene as it was (the decomp's OPTIONS_RESUMES_GAME), drawn anew, since the modes the screen
+// went through cleared it. Above 240 lines the editor tools take the menu's font, where the
+// original gave them the theme font.
+void CGame::showPauseOptions(const SGameSessionOwners &session) {
+    session.keys.toggleInputMask(false);
+    setScreenResolutionAndDisplayFangs(session);
+    session.show_options();
+    setGameRes(session);
+    session.keys.toggleInputMask(!is_paused);
+    session.set.setCameraView(session.set.getSelectedCameraIndex());
+    session.editor_tools.setEditorFont(owners_.screen.getWindowHeight() > kSmallestMenuFontHeight
+                                           ? owners_.fonts.getMenuFont()
+                                           : owners_.fonts.getSmallEditorFont());
+    session.set.renderScene();
+    session.set.renderStaticLights();
 }
 
 // Escape on it shows it again. It ends once the window closes, which the original's never did.

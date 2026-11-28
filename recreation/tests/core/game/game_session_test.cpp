@@ -55,6 +55,9 @@ using ::testing::ThrowsMessage;
 
 constexpr engine::EInputCodeType kReturn = engine::EInputCodeType::DIK_RETURN;
 constexpr engine::EInputCodeType kDown = engine::EInputCodeType::DIK_DOWN;
+constexpr engine::EInputCodeType kUp = engine::EInputCodeType::DIK_UP;
+// The pause menu's Options picked, then, shown again on Options, Options again, then Return.
+constexpr std::array kOptionsTwiceThenReturn = {kDown, kReturn, kReturn, kUp, kReturn};
 constexpr engine::EInputCodeType kEscape = engine::EInputCodeType::DIK_ESCAPE;
 // The Game Over menu's Quit, under its Load game.
 constexpr std::array kGameOverQuit = {kDown, kReturn};
@@ -69,7 +72,12 @@ protected:
     // Past this many frames a session that should have ended itself is stopped.
     static constexpr int kGuardFrames = 200;
 
-    CGameSessionTest() {
+    // The set draws on a screen as large as the game's, which the pause menu's Options sets it
+    // back to.
+    static constexpr int kSetWidth = 640;
+    static constexpr int kSetHeight = 480;
+
+    CGameSessionTest() : CMissionFixture(kSetWidth, kSetHeight) {
         ON_CALL(game_screen_, swapBuffers()).WillByDefault([this] {
             ++frames_;
             time_ += kFrameTicks;
@@ -557,9 +565,64 @@ TEST_F(CGameSessionTest, ThePauseMenusOtherItemsAreNotPortedYet) {
         pressInTurn(keys);
         static_cast<void>(play(kGuardFrames));
     };
-    expectEachQuitsNotPorted("CGame", {{"showPauseMenu's Options", [&] { pick(1); }},
-                                       {"promptLoadGame", [&] { pick(2); }},
-                                       {"saveGame", [&] { pick(3); }}});
+    expectEachQuitsNotPorted(
+        "CGame", {{"promptLoadGame", [&] { pick(2); }}, {"saveGame", [&] { pick(3); }}});
+}
+
+// Options shows in the front end's mode, and the pause menu shows again after it, in the game's
+// mode, on Options.
+TEST_F(CGameSessionTest, OptionsShowsInTheFrontEndAndThenThePauseMenuAgain) {
+    game_.game_pixx = 512;
+    game_.game_pixy = 384;
+    std::vector<int> options_heights;
+    show_options_ = [&] { options_heights.push_back(height_); };
+    int height_after = 0;
+    ON_CALL(game_parts_.getRawInput(), processWindowMessages()).WillByDefault([&] {
+        height_after = height_;
+    });
+    escape();
+    pressInTurn(kOptionsTwiceThenReturn);
+    EXPECT_EQ(play(2), 0);
+    EXPECT_EQ(options_heights, (std::vector<int>{480, 480}));
+    EXPECT_EQ(height_after, 384);
+    EXPECT_TRUE(keys_in_turn_.empty());
+}
+
+// Back from Options, the editor tools take the menu's font above 240 lines, and the small font at
+// 240 and below.
+TEST_F(CGameSessionTest, BackFromOptionsTheEditorToolsTakeTheMenusFontAbove240Lines) {
+    const auto font_after = [this](int width, int height) {
+        game_.game_pixx = width;
+        game_.game_pixy = height;
+        const engine::CBitFont *font = nullptr;
+        ON_CALL(game_parts_.getRawInput(), processWindowMessages()).WillByDefault([&] {
+            font = editor_tools_.getEditorFont();
+        });
+        escape();
+        pressInTurn({kDown, kReturn, kUp, kReturn});
+        static_cast<void>(play(2));
+        return font;
+    };
+    EXPECT_EQ(font_after(400, 300), game_parts_.getFonts().getMenuFont());
+    EXPECT_EQ(font_after(320, 240), game_parts_.getFonts().getSmallEditorFont());
+}
+
+// A held sound that Options lost, its output opened again, starts again under its handle as the
+// menu closes.
+TEST_F(CGameSessionTest, AHeldSoundOptionsLostStartsAgain) {
+    const std::uint32_t tone = givenAToneOnAnOutput();
+    show_options_ = [this] {
+        sound_main_.resetSoundDevice();
+        ASSERT_TRUE(sound_main_.enableSoundSystem());
+    };
+    bool playing_after = false;
+    ON_CALL(game_parts_.getRawInput(), processWindowMessages()).WillByDefault([&] {
+        playing_after = sound_main_.isSfxPlaying(tone);
+    });
+    escape();
+    pressInTurn({kDown, kReturn, kUp, kReturn});
+    EXPECT_EQ(play(1), 0);
+    EXPECT_TRUE(playing_after);
 }
 
 // A full letterbox's cinematic can be skipped from the menu.

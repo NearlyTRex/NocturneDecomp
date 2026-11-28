@@ -111,9 +111,7 @@ private:
 // they are the Gameplay page's.
 // deferred: the cheats, which nothing in the original lists (the decomp's cheats.h
 //   nocturne_cheats_menu), with the cheats menu
-// deferred: over the sound the pause menu holds, the menu music started without configure's
-//   reset, and only the menu's own sounds stopped after it in place of reset (the decomp's
-//   PAUSE_SOUND), with the pause menu's Options
+// Over the sound the pause menu holds, configure and reset leave the held sounds be.
 // nocedit 0x00512d30
 void CMenu::showOptionsScreen(int initialize_systems) {
     if (initialize_systems != 0) {

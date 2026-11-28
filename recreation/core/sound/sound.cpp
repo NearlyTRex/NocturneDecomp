@@ -187,8 +187,14 @@ void CSound::findAllSoundFiles() {
     sound_main_.initializeSoundDevice();
 }
 
+// The held sounds are the decomp's PAUSE_SOUND, which a reset would lose.
 // nocedit 0x005b39a0
 void CSound::reset() {
+    if (sounds_held_) {
+        sound_main_.killUnheldSfx();
+        reportMusic(0.0F);
+        return;
+    }
     sound_main_.resetSoundDevice();
     sound_main_.freeAllSamples();
     reportMusic(0.0F);
@@ -196,23 +202,33 @@ void CSound::reset() {
 
 // The original also pointed the listener's right at the origin, which only the DirectSound
 // device read. The music plays without a position, and is the game's: Nocturne's and BW1's
-// splash music, BW2's XBLAIRMENU.wav at either rate.
+// splash music, BW2's XBLAIRMENU.wav at either rate. Over the held sounds (the decomp's
+// PAUSE_SOUND), the game's levels and listener are theirs, and only the menu's own sounds stop,
+// so the music never plays twice.
 // nocedit 0x005b3830
 // bw1 0x0057d6a0
 // bw2 0x0055ac50
 // bw3 0x005607d0
 void CSound::configure() {
-    capChannelVolume(sound_main_, kMusicChannel, kMenuMusicVolume);
-    capChannelVolume(sound_main_, kEffectsChannel, kMenuEffectsVolume);
-    capChannelVolume(sound_main_, kDialogChannel, kMenuDialogVolume);
+    if (!sounds_held_) {
+        capChannelVolume(sound_main_, kMusicChannel, kMenuMusicVolume);
+        capChannelVolume(sound_main_, kEffectsChannel, kMenuEffectsVolume);
+        capChannelVolume(sound_main_, kDialogChannel, kMenuDialogVolume);
+    }
     if (sound_main_.isSoundMuted()) {
         reportMusic(0.0F);
         return;
     }
     reset();
-    sound_main_.set3DListenerPos(0.0, 0.0, 0.0);
-    sound_main_.set3DListenerOrient(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0);
-    sound_main_.set3DListenerVelocity(0.0, 0.0, 0.0);
+    if (!sounds_held_) {
+        sound_main_.set3DListenerPos(0.0, 0.0, 0.0);
+        sound_main_.set3DListenerOrient(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0);
+        sound_main_.set3DListenerVelocity(0.0, 0.0, 0.0);
+    }
+    startMenuMusic();
+}
+
+void CSound::startMenuMusic() {
     sound_main_.enableSoundSystem();
     sound_main_.pushSfxOptions();
     sound_main_.setNextSfxChannel(kMusicChannel);

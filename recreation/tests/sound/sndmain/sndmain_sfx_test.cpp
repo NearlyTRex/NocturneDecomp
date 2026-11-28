@@ -5,16 +5,23 @@
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
+#include <cstdint>
+#include <functional>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace nocturne::sound {
 namespace {
 
+using ::testing::_;
+using ::testing::AnyNumber;
 using ::testing::FloatNear;
 using ::testing::HasSubstr;
 
 constexpr float kTolerance = 1e-4F;
+// A handle's slot, below its generation.
+constexpr std::uint32_t kHandleSlotMask = 0x3f;
 
 class CSndMainSfxTest : public CSndMainFixture {
 protected:
@@ -194,6 +201,63 @@ TEST_F(CSndMainSfxTest, LettingGoStopsTheSoundsStartedSinceTheHold) {
     EXPECT_FALSE(sound_.isSfxPlaying(since));
     EXPECT_FALSE(sound_.isSfxPlaying(killed));
     EXPECT_EQ(sound_.countActiveSfx(), 1);
+}
+
+// One the output lost while held starts again where it was, under its handle and still fading,
+// the sound started in its slot since stopped.
+TEST_F(CSndMainSfxTest, AHeldSoundTheOutputLostStartsAgainWhereItWas) {
+    const std::uint32_t handle = sound_.startSfx("tone.wav");
+    (void)mix(100);
+    EXPECT_TRUE(sound_.setSfxFade(handle, 0.0F, 0.25F, true));
+    sound_.holdAllSfx();
+    const double held_at = sound_.getSfxPlaybackPosition(handle, EPlaybackPosType::Samples);
+    EXPECT_GT(held_at, 0.0);
+    sound_.resetSoundDevice();
+    ASSERT_TRUE(sound_.enableSoundSystem());
+    const std::uint32_t since = sound_.startSfx("click.wav");
+    EXPECT_EQ(since & kHandleSlotMask, handle & kHandleSlotMask);
+    sound_.releaseHeldSfx();
+    EXPECT_TRUE(sound_.isSfxPlaying(handle));
+    EXPECT_FALSE(sound_.isSfxPlaying(since));
+    EXPECT_EQ(sound_.getSfxPlaybackPosition(handle, EPlaybackPosType::Samples), held_at);
+    EXPECT_THAT(level(), FloatNear(0.5F, kTolerance));
+    sound_.pollAllSfxSlots(0.25F);
+    EXPECT_FALSE(sound_.isSfxPlaying(handle));
+}
+
+// Lost while held, a sound stays lost when its channel is still off, the output is, or its
+// sample can't be had again.
+TEST_F(CSndMainSfxTest, ALostSoundThatCantStartAgainStaysLost) {
+    const auto lost = [this](const std::function<void()> &meanwhile) {
+        const std::uint32_t handle = sound_.startSfx("tone.wav");
+        sound_.holdAllSfx();
+        meanwhile();
+        sound_.releaseHeldSfx();
+        return !sound_.isSfxPlaying(handle);
+    };
+    EXPECT_TRUE(lost([this] { sound_.enableSfxChannel(0, false); }));
+    sound_.enableSfxChannel(0, true);
+    EXPECT_TRUE(lost([this] { sound_.resetSoundDevice(); }));
+    ASSERT_TRUE(sound_.enableSoundSystem());
+    EXPECT_CALL(file_system_, appendFile(_, _)).Times(AnyNumber());
+    EXPECT_CALL(file_system_, appendFile(std::string_view("sounderr.txt"),
+                                         HasSubstr("can't get sample tone.wav")));
+    EXPECT_TRUE(lost([this] {
+        sound_.freeAllSamples();
+        givenSound("tone.wav", "gone");
+    }));
+    EXPECT_EQ(sound_.countActiveSfx(), 0);
+}
+
+// The sounds started since the hold stop, and the held ones stay held.
+TEST_F(CSndMainSfxTest, KillingTheUnheldSoundsLeavesTheHeldOnes) {
+    const std::uint32_t held = sound_.startSfx("tone.wav");
+    sound_.holdAllSfx();
+    const std::uint32_t since = sound_.startSfx("tone.wav");
+    sound_.killUnheldSfx();
+    EXPECT_TRUE(sound_.isSfxPlaying(held));
+    EXPECT_FALSE(sound_.isSfxPlaying(since));
+    EXPECT_EQ(level(), 0.0F);
 }
 
 TEST_F(CSndMainSfxTest, WalksThePlayingSoundsInSlotOrder) {

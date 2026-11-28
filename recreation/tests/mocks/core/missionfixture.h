@@ -50,6 +50,7 @@
 #include <cstddef>
 #include <ctime>
 #include <format>
+#include <functional>
 #include <span>
 #include <string>
 #include <string_view>
@@ -166,6 +167,8 @@ protected:
                         .mission = mission_}};
     // What the camera debug counts; the actors' models come from models_.
     CDeformableModelManager deformable_models_{dosio_, demon_renderer_};
+    // What the pause menu's Options does, nothing unless a test says.
+    std::function<void()> show_options_ = [] {};
     SGameSessionOwners session_{.console = console_,
                                 .camera = *set_parts_.camera,
                                 .flashlight = *set_parts_.flashlight,
@@ -193,7 +196,8 @@ protected:
                                 .actor = actor_,
                                 .water = set_parts_.water,
                                 .terrain = set_parts_.terrain,
-                                .weather = set_parts_.weather};
+                                .weather = set_parts_.weather,
+                                .show_options = [this] { show_options_(); }};
 
     // The game's fonts loaded, and its screen drawing on one as large as any mode a test sets, up
     // to 1024x768, so a session can end over the startup picture in the menu's font.
