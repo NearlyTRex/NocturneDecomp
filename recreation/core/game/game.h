@@ -1,11 +1,16 @@
 #pragma once
 
 #include "common/fwd.h"
+#include "common/video/presentation.h"
 #include "core/fwd.h"
 #include "core/game/aimmode.h"
 #include "core/game/controlbindings.h"
 #include "core/game/controlmode.h"
+#include "core/game/flashlightrange.h"
+#include "core/game/halomode.h"
 #include "core/game/herotype.h"
+#include "core/game/irisfade.h"
+#include "core/game/letterbox.h"
 #include "engine/fwd.h"
 #include "platform/fwd.h"
 #include "shape/fwd.h"
@@ -52,7 +57,7 @@ struct SGameSessionOwners {
     CDemonCamera &camera;
     CDemonLight &flashlight;
     CDemonSet &set;
-    const CScript &script;
+    CScript &script;
     shape::CEditorTools &editor_tools;
     std::string_view build_version;
     CFireEffect &fire;
@@ -61,7 +66,7 @@ struct SGameSessionOwners {
     CNetGame &net_game;
     CLevelLoader &level_loader;
     engine::CKeys &keys;
-    const CDemonMission &mission;
+    CDemonMission &mission;
     // Where developer mode is asked for.
     platform::IEnvironment &environment;
     // What the mute hotkey stops and starts.
@@ -70,6 +75,23 @@ struct SGameSessionOwners {
     const platform::IDisplay &display;
     // What each frame's 3D is drawn through.
     engine::CDemonRenderer &renderer;
+    // What the camera debug reports on: the textures and the skinned models loaded.
+    const engine::CTexture &textures;
+    const CDeformableModelManager &deformable_models;
+    // What the editor's memory line asks.
+    platform::IHeap &heap;
+    // What the keys help's, the death banner's, the inventory's and the menus' text is translated
+    // by.
+    const support::CNewMsg &messages;
+    // What the pause and Game Over menus are built from.
+    const shape::SPickListOwners &pick_list;
+    // What each sim frame's seed is drawn from, and what it seeds.
+    common::CWatcomRandom &crt_random;
+    CActor &actor;
+    // What each sim frame moves on besides the set.
+    CWater &water;
+    CTerrain &terrain;
+    CWeather &weather;
 };
 
 // What chapter select reads the stories' unlock codes from, offers its lists with, and loads the
@@ -85,6 +107,15 @@ struct SChapterSelectOwners {
     const SGameSessionOwners &session;
 };
 
+// What a debug movie records: its frames a second, how many before it stops (0 for no limit),
+// and each frame's size, which the screen is averaged down to.
+struct SMovieSettings {
+    float frames_per_second = 30.0F;
+    int max_frames = 0;
+    int width = 0;
+    int height = 0;
+};
+
 class CGame {
 public:
     explicit CGame(const SGameOwners &owners);
@@ -94,13 +125,15 @@ public:
     void updateDT();
     // updateDT's time, in 16.16 seconds and in seconds.
     [[nodiscard]] int getDeltaTimeInt() const;
+    // The packages' content.
+    [[nodiscard]] const engine::SGameContent &getContent() const;
     [[nodiscard]] float getDeltaTimeFloat() const;
     // A line centred above the bottom of the screen for duration seconds, fading in its last;
     // empty text takes the line down.
     void displayMessage(std::string_view message, float duration);
     void setFudgeTarget(common::CVector3f *fudge_target, float fudge_step);
     // Brings the game up for play at its resolution, with the scene and its lights set up, then
-    // plays until the session ends.
+    // plays until the session ends: 1 when the script ended the mission, otherwise 0.
     int runGameSession(const SGameSessionOwners &session);
     // The packages' control modes and bindings rows; without them, or with a mode, action or row
     // this build lacks, fatal.
@@ -119,9 +152,16 @@ public:
     void playerControls(const SGameSessionOwners &session);
     // The frame's hotkeys, the developers' in developer mode alone. Public as playerControls is.
     void processHotkeys(const SGameSessionOwners &session);
-    void beginFadeIn();
-    void beginFadeOut();
-    std::uint32_t fadeIn();
+    // An iris opening from black on the focus actor, or the middle of the screen while it is off
+    // it, and one closing from the screen's width onto it.
+    void beginFadeIn(CDemonActor *focus, CDemonCamera &camera);
+    void beginFadeOut(CDemonActor *focus, CDemonCamera &camera);
+    // A frame of the iris: widening or narrowing by a screen height every three seconds and a
+    // bit, opened when it is wider than the screen, closed at nothing.
+    void updateFadeTransition();
+    [[nodiscard]] EIrisFade getIrisFade() const;
+    // Whether the iris is done: put away, or closed to black.
+    [[nodiscard]] bool fadeIn() const;
     void resetWeaponSwitchTimers();
     void resetInventoryDisplayTimer();
     // A bar filled to value, 0 to 1, named and shown for duration seconds, or the bar of that name,
@@ -141,10 +181,16 @@ public:
     void showChapterSelect(const SChapterSelectOwners &owners, EChapterSelectMode select_mode);
     // The mission file last started; starting it again keeps its loaded models and textures.
     [[nodiscard]] const std::string &getCurrentSaveFile() const;
+    // In world units, as the player chose it.
+    [[nodiscard]] int getFlashlightRange() const;
     // Where the game reads its files from.
     [[nodiscard]] const engine::CDosIo &getDosIo() const;
     void displayBitmap(char *filename, int width, int height);
     void slamDT(float delta_time);
+    // What setupMovieRecording leaves once its prompts are answered: the movie armed, not yet
+    // recording, for the debug display's key to start and stop. The frame rate is above zero.
+    void armMovieRecording(const SMovieSettings &settings);
+    [[nodiscard]] bool isMovieRecording() const;
     void displayActStats();
     void finishAct();
     // data\credits.txt up the right of the stats image to the credits music, until the music ends
@@ -158,7 +204,8 @@ public:
     // 16.16 fixed point.
     int gamma = 0x10000;
     EHeroType hero_number = EHeroType::HERO_TYPE_GABRIELLA;
-    int halo_mode = 0;
+    EHaloMode halo_mode = EHaloMode::Off;
+    EFlashlightRange flashlight_range = EFlashlightRange::Original;
     // Set until startup has shown the first run's calibration.
     int first_time_flag = 0;
     int subtitle_mode = 1;
@@ -188,9 +235,7 @@ public:
     // The automap's zoom, in percent.
     int map_zoom = 320;
     // The puzzles' and the combat's difficulty, as a story's difficulty list or the options page
-    // sets them: 0 normal, 1 hard.
-    // deferred: reading and writing them as BW1's and BW2's puzzleDifficultyMode and
-    //   combatDifficultyMode, with each game's own ini file
+    // sets them: 0 normal, 1 hard. BW1 and BW2 keep them in their ini (readIniData).
     int puzzle_difficulty_mode = 0;
     int combat_difficulty_mode = 0;
     // Each frame's time is multiplied by it; 1 is real time.
@@ -201,6 +246,16 @@ public:
     bool is_loading = false;
     // The developers' hotkeys work, and Customize Keys lists them.
     bool developer_mode = false;
+    // The console shows over the frame.
+    bool console_enabled = false;
+    // The developers' lines on the camera, frame rate, hero and memory show over the frame.
+    bool camera_debug = false;
+    // The sound effects playing are listed down the frame's left.
+    bool sound_debug = false;
+    // The editor's line on the heap shows.
+    bool editor_tools_enabled = false;
+    // The keys help shows over the frame.
+    bool show_customizable_keys = false;
     // Off in edit mode, where the camera is the one picked rather than the director's.
     bool game_active = true;
     // The set's camera edit mode shows.
@@ -209,6 +264,8 @@ public:
     bool script_view = false;
     // The developers' pause: the game stands still and the slew keys fly the hero.
     bool is_paused = false;
+    // As the script last set it.
+    ELetterbox letterbox_mode = ELetterbox::Off;
 
     // The gamma a session plays at is held between a half and one, 16.16.
     static constexpr int kMinGamma = 0x8000;
@@ -223,23 +280,72 @@ private:
     };
 
     void clearOverlay();
+    // A sim frame: the game moved on by the frame's time.
+    void process(const SGameSessionOwners &session);
     void slewLocalHero(const SGameSessionOwners &session);
     void renderFrame(const SGameSessionOwners &session);
     // The frame is the scene's picture: its 4:3 column when pillarboxed, else the whole screen.
-    void renderMessageLine(const SGameSessionOwners &session, const common::SViewport &frame);
-    void renderChapterTitle(const common::SViewport &frame);
+    // The letterbox is its bars' height, which the line and the title rise above.
+    void renderMessageLine(const SGameSessionOwners &session, const common::SViewport &frame,
+                           int letterbox);
+    void renderChapterTitle(const common::SViewport &frame, int letterbox);
     void renderStatusBars(const SGameSessionOwners &session, const common::SViewport &frame);
+    void renderDeathBanner(const SGameSessionOwners &session);
+    void showCustomizableKeys(const SGameSessionOwners &session);
+    // Two black pixels round the screen's edge.
+    void drawScreenBorder();
+    [[nodiscard]] engine::SIris getIrisContent() const;
+    // The screen the script's letterbox and subtitles are measured on and drawn to.
+    [[nodiscard]] SScriptScreen getScriptScreen(const SGameSessionOwners &session) const;
+    // What the local hero's inventory is drawn with, in the scene's picture.
+    [[nodiscard]] SInventoryHud getInventoryHud(const SGameSessionOwners &session) const;
+    // The focus actor's middle where the screen shows it; nothing while it is off the screen.
+    void calculateIrisFadeCenter(CDemonActor *focus, CDemonCamera &camera);
+    // Black outside the iris's disc, or everywhere while it starts or once it has closed.
+    void renderIrisFade(const SGameSessionOwners &session);
+    void maskOutsideIris(int threshold);
     // A press of the action taken, unless another action of its context binds the same key with
     // more of the modifiers held, as Alt+Shift+A is ambient light down's and not up's too.
     [[nodiscard]] bool takeAction(EGameAction action);
     [[nodiscard]] bool isOutranked(const SKeyChord &chord, EGameAction action) const;
     void stepGamma(const SGameSessionOwners &session, int step);
+    // Edit mode's previous or next camera, as the keys ask.
+    void stepEditModeCamera(const SGameSessionOwners &session);
     void togglePause();
+    // demon1.png and on, counted from the run's first and over any left by an earlier run.
+    void saveScreenshot();
+    // Over the frame, scrolled by its own keys and the wheel.
+    void renderConsole(const SGameSessionOwners &session);
+    // While it is off, its averages start again.
+    void renderCameraDebug(const SGameSessionOwners &session);
+    void renderSoundDebug();
+    // An armed movie's key, and while it records the frame written and named over it.
+    void captureDebugMovieFrame();
     void seedCalibration();
     // The screen at the game's resolution, falling back to 640x480, its camera sized for it.
     void setGameRes(const SGameSessionOwners &session);
+    // Back to the front end: its mode, the menu's font for the editor tools', and the startup
+    // picture shown.
+    void setScreenResolutionAndDisplayFangs(const SGameSessionOwners &session) const;
     // The set's, the fire effects', the gore's and the inventory's textures, models and pictures.
     static void loadAssets(const SGameSessionOwners &session);
+    // The session's frames, until it ends; true when the script ended the mission.
+    [[nodiscard]] bool playSession(const SGameSessionOwners &session);
+    void directSession(const SGameSessionOwners &session);
+    // death_wait is the seconds the hero has been dead, negative once the screen is closing.
+    [[nodiscard]] bool isDeathWaitOver(const SGameSessionOwners &session, float &death_wait);
+    [[nodiscard]] static bool isLocalHeroDead(const SGameSessionOwners &session);
+    // The scene camera, the set and how much of its water shows, which the session's sounds
+    // follow.
+    [[nodiscard]] static SSoundScene getSoundScene(const SGameSessionOwners &session);
+    // What a frame's Escape did: nothing, the pause menu shown and put away, or Quit confirmed.
+    enum class EPauseMenu : std::uint8_t { None, Closed, Quit };
+    // Escape's pause menu, which a dead hero's Escape doesn't open.
+    [[nodiscard]] EPauseMenu takePauseMenu(const SGameSessionOwners &session);
+    // True when Quit was confirmed.
+    [[nodiscard]] bool showPauseMenu(const SGameSessionOwners &session);
+    // Shown again until Quit is picked, or the window closes.
+    void showGameOverMenu(const SGameSessionOwners &session) const;
     void processKeyboardControls(const SGameSessionOwners &session, SPlayerInput &input);
     // The keyboard's controls, then the mouse's movement from the screen's centre, where the
     // cursor is put back, turning or strafing and looking where it beats the keys.
@@ -272,6 +378,22 @@ private:
     std::string chapter_title_;
     float chapter_title_timer_ = 0.0F;
     std::vector<SStatusLine> status_lines_;
+    // The last screenshot's number.
+    int screenshot_index_ = 0;
+    // The frames and seconds the camera debug's average frame rate is over.
+    int debug_frames_ = 0;
+    double debug_seconds_ = 0.0;
+    SMovieSettings movie_;
+    bool movie_armed_ = false;
+    bool movie_recording_ = false;
+    EIrisFade iris_fade_ = EIrisFade::Idle;
+    // In screen pixels.
+    float iris_radius_ = 0.0F;
+    common::SPoint iris_center_;
+    // The frames an iris has started for.
+    int iris_black_frames_ = 0;
+    // The next frame's number, from noc00000.raw.
+    int movie_frame_ = 0;
 };
 
 } // namespace nocturne::core

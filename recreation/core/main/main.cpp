@@ -11,7 +11,6 @@
 #include "core/netgame/netgame.h"
 #include "core/sound/sound.h"
 #include "engine/2d/2d.h"
-#include "engine/alphabit/alphabitmap.h"
 #include "engine/dosio/dosio.h"
 #include "engine/dosio/foundfileinfo.h"
 #include "engine/dosio/gamefolders.h"
@@ -19,13 +18,18 @@
 #include "engine/ncursfx/mouse.h"
 #include "engine/package/gamecontent.h"
 #include "engine/pod/pod.h"
+#include "engine/rawinput.h"
 #include "engine/screendevice.h"
 #include "engine/special/special.h"
 #include "engine/texture/texture.h"
+#include "platform/clock.h"
 #include "platform/display.h"
 #include "support/newmsg/newmsg.h"
 
+#include <algorithm>
+#include <chrono>
 #include <cstddef>
+#include <cstdint>
 #include <format>
 #include <optional>
 #include <string>
@@ -42,12 +46,11 @@ constexpr int kPlayerFilterSize = 0x100;
 constexpr std::string_view kLoadingLabel = "loading";
 // The original measured the text's height by this character's.
 constexpr int kLoadingHeightChar = 'X';
+// A held loading screen handles the window's messages this often: a 60th of a second.
+constexpr double kHoldStepSeconds = 1.0 / 60.0;
 
 const engine::SStartup &getStartup(const SGameSystemOwners &owners) {
-    if (!owners.content.startup) {
-        displayErrorAndQuit("No package gives the startup screen");
-    }
-    return *owners.content.startup;
+    return requireStartup(owners.content);
 }
 
 common::SExtent getStartingFrontEndMode(const SGameSystemOwners &owners) {
@@ -55,20 +58,12 @@ common::SExtent getStartingFrontEndMode(const SGameSystemOwners &owners) {
     return getFrontEndMode(game.game_pixx, game.game_pixy, owners.special.getUseDirect3D());
 }
 
-// A mode the renderer refuses falls back to the layout's own, as setGameRes's does.
 bool setStartingFrontEndMode(const SGameSystemOwners &owners) {
-    const common::SExtent mode = getStartingFrontEndMode(owners);
-    return owners.screen.setScreenResolution(mode.width, mode.height, kBitsPerPixel) ||
-           owners.screen.setScreenResolution(kWidth, kHeight, kBitsPerPixel);
+    return setFrontEndMode(owners.screen, getStartingFrontEndMode(owners));
 }
 
 SFrontEndLayout getScreenLayout(const SGameSystemOwners &owners) {
     return getFrontEndLayout(owners.screen.getWindowWidth(), owners.screen.getWindowHeight());
-}
-
-SPictureArea getStartupPicture(const SGameSystemOwners &owners) {
-    return getPictureArea(owners.screen.getWindowWidth(), owners.screen.getWindowHeight(),
-                          getStartup(owners).fit);
 }
 
 // The first run starts in 640x480 without acceleration and shows the calibration screens once,
@@ -86,29 +81,48 @@ void showFirstRunCalibration(const SGameSystemOwners &owners) {
     owners.menu.showCalibrationTest();
 }
 
-void showFangs(const SGameSystemOwners &owners) {
+SStartupPlacement showFangs(const SGameSystemOwners &owners) {
     const engine::SStartup &startup = getStartup(owners);
-    owners.special.clearScreen();
-    engine::CAlphaBitmap loading(owners.dosio, owners.screen, owners.special);
-    loading.load(startup.picture, kWidth, kHeight);
-    displayInPicture(loading, getStartupPicture(owners),
-                     {.x = 0, .y = 0, .width = kWidth, .height = kHeight}, startup.picture_alpha,
-                     owners.ini_owners.display.getUpscaler());
+    return showStartupPicture({.dosio = owners.dosio,
+                               .screen = owners.screen,
+                               .special = owners.special,
+                               .upscaler = owners.ini_owners.display.getUpscaler()},
+                              startup, startup.picture_alpha);
 }
 
-// The original measured its "Loading..." to centre it, then never drew it; every game draws it.
+// The original measured its "Loading..." to centre it, then never drew it; every game draws it,
+// at the label's centre on the picture's version shown.
 void showLoadingScreen(const SGameSystemOwners &owners) {
-    showFangs(owners);
+    const SStartupPlacement placed = showFangs(owners);
     const engine::SStartup &startup = getStartup(owners);
     const std::string text = getLabel(owners.content, owners.messages, kLoadingLabel);
     engine::CBitFont &font = owners.ini_owners.fonts.findFont(startup.label_font);
-    const SPictureArea picture = getStartupPicture(owners);
-    const float scale = picture.getScale();
+    const engine::SStartupPicture &version = *placed.version;
+    const float scale = placed.area.getScale(version.height);
     font.drawTextScaled(
-        text, picture.getX(startup.label_x) - (font.getTextWidthScaled(text, scale) / 2),
-        picture.getY(startup.label_y) - (font.getCharHeightScaled(kLoadingHeightChar, scale) / 2),
+        text, placed.area.getX(version.label_x) - (font.getTextWidthScaled(text, scale) / 2),
+        placed.area.getY(version.label_y) -
+            (font.getCharHeightScaled(kLoadingHeightChar, scale) / 2),
         startup.label_colour, engine::CBitFont::kNoShadow, scale);
     owners.screen.swapBuffers();
+}
+
+// The loading screen shown at the clock's shown stays up until min_seconds have passed since, the
+// window's messages handled a frame at a time meanwhile; closing the window ends it.
+void holdLoadingScreen(const SGameSystemOwners &owners, std::uint64_t shown, double min_seconds) {
+    if (min_seconds <= 0.0) {
+        return;
+    }
+    const auto frequency = static_cast<double>(owners.clock.getCounterFrequency());
+    while (!owners.raw_input.getInputDisabled()) {
+        const double left =
+            min_seconds - (static_cast<double>(owners.clock.getCounter() - shown) / frequency);
+        if (left <= 0.0) {
+            return;
+        }
+        owners.raw_input.processWindowMessages();
+        owners.clock.sleep(std::chrono::duration<double>(std::min(left, kHoldStepSeconds)));
+    }
 }
 
 // Unpacking a large archive takes a while, so the fangs are up first, drawn from the packages
@@ -120,7 +134,11 @@ void unpackArchives(const SGameSystemOwners &owners) {
         return;
     }
     if (setStartingFrontEndMode(owners) &&
-        owners.dosio.readFile("art", std::format("{}.raw", getStartup(owners).picture))) {
+        owners.dosio.readFile(
+            "art", std::format("{}.raw", pickPictureVersion(getStartup(owners).pictures,
+                                                            owners.screen.getWindowWidth(),
+                                                            owners.screen.getWindowHeight())
+                                             .picture))) {
         showFangs(owners);
         owners.screen.swapBuffers();
     }
@@ -194,12 +212,14 @@ void initializeGameSystems(const SGameSystemOwners &owners) {
     const engine::SStartup &startup = getStartup(owners);
     owners.attract_movies.setOpeningPlayed(
         owners.play_movie(startup.movie_directory, startup.movie));
+    const std::uint64_t shown = owners.clock.getCounter();
     showLoadingScreen(owners);
     owners.sound.findAllSoundFiles();
     owners.mission.reset();
     initFilters(owners);
     owners.mouse.load();
     owners.net_game.init();
+    holdLoadingScreen(owners, shown, startup.min_seconds);
 }
 
 // A jump to showMainGameMenu in the original.

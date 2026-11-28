@@ -18,8 +18,9 @@ namespace {
 using ::testing::HasSubstr;
 
 // A story with one chapter, then whatever the case adds to it.
-constexpr std::string_view kStory = "[[story]]\nid = \"s\"\nname = \"S\"\ntitle = \"T\"\n";
-constexpr std::string_view kChapter = "[[story.chapter]]\nname = \"C\"\nmission = \"c.msn\"\n";
+constexpr std::string_view kStory = "[[stories.story]]\nid = \"s\"\nname = \"S\"\ntitle = \"T\"\n";
+constexpr std::string_view kChapter =
+    "[[stories.story.chapter]]\nname = \"C\"\nmission = \"c.msn\"\n";
 
 std::string storyWith(std::string_view keys) {
     return std::format("{}{}\n{}", kStory, keys, kChapter);
@@ -45,23 +46,97 @@ SGameContent fullContent() {
         {.label = "Easy", .puzzle = 0, .combat = 0},
         {.label = "Hard \"puzzles\"", .puzzle = 1, .combat = 0}};
     content.chapter_title = getShippedGameContent().chapter_title;
-    content.copyright = "Game \"1999\"";
-    content.copyright_os_font = "Game (c) 1999";
+    common::required(content.chapter_title).place = {.anchor = EHudAnchor::Top, .x = 3, .y = -2};
+    content.copyright = SCopyright{.bitmap_font = "Game \"1999\"", .os_font = "Game (c) 1999"};
+    common::required(content.startup).min_seconds = 2.5;
+    common::required(content.startup)
+        .pictures.push_back({.aspect = {.width = 21, .height = 9},
+                             .picture = "wide",
+                             .width = 1120,
+                             .height = 480,
+                             .label_x = 1119,
+                             .label_y = 479});
+    content.death_banner =
+        SDeathBanner{.text = "You're \"dead\".",
+                     .place = SHudPlace{.anchor = EHudAnchor::Centre, .x = -640, .y = 640}};
+    content.iris = SIris{.opens_session = false, .black_frames = 3};
+    content.battery = SBattery{.gauge = false};
+    content.battery_gauge =
+        SBatteryGauge{.place = {.anchor = EHudAnchor::TopRight, .x = 9, .y = 12}};
+    content.flashlight = SFlashlight{.options = false};
+    content.difficulty = SDifficulty{.options = true};
+    content.script = SScriptRun{.steps_per_frame = 1551};
+    content.death = SDeath{.fades = false};
+    content.health_bar = SHealthBar{.place = {.anchor = EHudAnchor::Left, .x = 639, .y = 479}};
+    content.inventory_panel =
+        SInventoryPanel{.place = {.anchor = EHudAnchor::TopLeft, .x = 1, .y = 2}};
+    content.inventory_views = {
+        {.id = "axe1.kfm",
+         .turn_x = -90.0,
+         .turn_y = {},
+         .turn_z = -90.5,
+         .distance = {},
+         .spin = {}},
+        {.id = "lamp.kfm",
+         .turn_x = {},
+         .turn_y = 45.0,
+         .turn_z = {},
+         .distance = 1.5,
+         .spin = false},
+        {.id = "rock.kfm", .turn_x = {}, .turn_y = {}, .turn_z = {}, .distance = {}, .spin = true}};
+    content.inventory_detail_view = true;
+    content.weapons = {{.id = "pistol",
+                        .class_name = "CGun",
+                        .model = {},
+                        .actor = {},
+                        .name = {},
+                        .description = {},
+                        .counted = {},
+                        .names_rounds = true},
+                       {.id = "colonel_sidearm",
+                        .class_name = "CGun",
+                        .model = "colt.kfm",
+                        .actor = "Sidearm",
+                        .name = "The Colonel's Sidearm",
+                        .description = "His own \"45\".",
+                        .counted = false,
+                        .names_rounds = {}}};
+    content.status_bars = SStatusBars{.place = {.anchor = EHudAnchor::Right, .x = 3, .y = -4}};
+    content.message_line = SMessageLine{.place = {.anchor = EHudAnchor::BottomLeft, .x = 5}};
     content.credits = getShippedGameContent().credits;
     common::required(content.credits).music = "m.mp3";
     content.menu = getShippedGameContent().menu;
     content.list = getShippedGameContent().list;
     content.dialog = getShippedGameContent().dialog;
-    content.loading = {{.id = "load1",
-                        .fit = {.fit = EPictureFit::KeepAspect, .anchor = EPictureAnchor::Right},
-                        .moon = SMoonWindow{.x = 120, .y = 130, .tint = {0x8200, 0xc800, 0xf400}},
-                        .random = true,
-                        .icon = "L_demon"},
-                       {.id = "plain",
-                        .fit = {.fit = EPictureFit::Stretch, .anchor = EPictureAnchor::Centre},
-                        .moon = {},
-                        .random = false,
-                        .icon = {}}};
+    content.loading = {
+        {.id = "load1",
+         .fit = {.fit = EPictureFit::KeepAspect, .anchor = EPictureAnchor::Right},
+         .random = true,
+         .pictures = {{.aspect = {.width = 4, .height = 3},
+                       .picture = "load1",
+                       .width = 640,
+                       .height = 480,
+                       .moon = SMoonWindow{.x = 120, .y = 130, .tint = {0x8200, 0xc800, 0xf400}},
+                       .icon = SLoadingIcon{.picture = "L_demon",
+                                            .x = 75,
+                                            .y = 298,
+                                            .width = 128,
+                                            .height = 128}},
+                      {.aspect = {.width = 16, .height = 9},
+                       .picture = "load1w",
+                       .width = 854,
+                       .height = 480,
+                       .moon = SMoonWindow{.x = 853, .y = 479, .tint = {0, 0, 0}},
+                       .icon = {}}}},
+        {.id = "plain",
+         .fit = {.fit = EPictureFit::Stretch, .anchor = EPictureAnchor::Centre},
+         .random = false,
+         .pictures = {{.aspect = {.width = 8, .height = 5},
+                       .picture = "plain",
+                       .width = 640,
+                       .height = 400,
+                       .moon = {},
+                       .icon = {}}}}};
     content.stories = {
         {.id = "volume1",
          .name = "Volume 1",
@@ -95,6 +170,71 @@ TEST(GameContentFile, WritesWhatItReadsBack) {
     EXPECT_EQ(parseGameContent(format(content)), content);
 }
 
+// A HUD element without a place goes where Nocturne's does.
+TEST(GameContentFile, AnElementWithoutAPlaceTakesNocturnes) {
+    const auto content =
+        parseGameContent("[hud.battery_gauge]\n[hud.health_bar]\n[hud.inventory]\n"
+                         "[hud.status_bars]\n[hud.message]\n[hud.death_banner]\ntext = 'Dead'\n"
+                         "[hud.chapter_title]\nseconds = 8\nformat = 'f'\ncolour = 0\nshadow = 0\n"
+                         "alpha = 0\n[[hud.chapter_title.font]]\n"
+                         "font = 'medium'\n");
+    ASSERT_TRUE(content.has_value()) << content.error();
+    EXPECT_EQ(common::required(content->battery_gauge).place,
+              (SHudPlace{.anchor = EHudAnchor::BottomLeft, .x = 4, .y = 4}));
+    EXPECT_EQ(common::required(content->health_bar).place,
+              (SHudPlace{.anchor = EHudAnchor::TopRight, .x = 4, .y = 4}));
+    // The inventory's table may only add views, so without a place it leaves the panels where an
+    // earlier package put them.
+    EXPECT_EQ(content->inventory_panel, std::nullopt);
+    EXPECT_EQ(common::required(content->status_bars).place,
+              (SHudPlace{.anchor = EHudAnchor::BottomLeft, .x = 8, .y = 6}));
+    EXPECT_EQ(common::required(content->message_line).place,
+              (SHudPlace{.anchor = EHudAnchor::Bottom, .x = 0, .y = 0}));
+    EXPECT_EQ(
+        content->death_banner,
+        (SDeathBanner{.text = "Dead", .place = {.anchor = EHudAnchor::Top, .x = 0, .y = 112}}));
+    EXPECT_EQ(common::required(content->chapter_title).place,
+              (SHudPlace{.anchor = EHudAnchor::BottomLeft, .x = 0, .y = 0}));
+}
+
+// A view's model is kept in lower case, which a later package's view of it in any case replaces;
+// an angle may be whole.
+TEST(GameContentFile, AViewsModelIsKeptInLowerCase) {
+    const auto content = parseGameContent(
+        "[[hud.inventory.view]]\nmodel = 'AXE1.KFM'\nturn = { x = -90, z = -90 }\n");
+    ASSERT_TRUE(content.has_value()) << content.error();
+    EXPECT_THAT(content->inventory_views,
+                ::testing::ElementsAre(SInventoryItemView{.id = "axe1.kfm",
+                                                          .turn_x = -90.0,
+                                                          .turn_y = {},
+                                                          .turn_z = -90.0,
+                                                          .distance = {},
+                                                          .spin = {}}));
+}
+
+// An inventory table of the description view alone leaves the panels' place as it was.
+TEST(GameContentFile, AnInventoryTableOfTheViewAloneLeavesThePlace) {
+    const auto content = parseGameContent("[hud.inventory]\ndetail_view = true\n");
+    ASSERT_TRUE(content.has_value()) << content.error();
+    EXPECT_EQ(content->inventory_detail_view, true);
+    EXPECT_EQ(content->inventory_panel, std::nullopt);
+    EXPECT_EQ(formatGameContentTables(*content), "\n[hud.inventory]\ndetail_view = true\n");
+}
+
+// A weapon needs only its id and class.
+TEST(GameContentFile, AWeaponNeedsOnlyItsIdAndClass) {
+    const auto content = parseGameContent("[[weapons.weapon]]\nid = 'rifle'\nclass = 'CRifle'\n");
+    ASSERT_TRUE(content.has_value()) << content.error();
+    EXPECT_THAT(content->weapons, ::testing::ElementsAre(SWeaponSpec{.id = "rifle",
+                                                                     .class_name = "CRifle",
+                                                                     .model = {},
+                                                                     .actor = {},
+                                                                     .name = {},
+                                                                     .description = {},
+                                                                     .counted = {},
+                                                                     .names_rounds = {}}));
+}
+
 TEST(GameContentFile, NoContentWritesNothing) {
     EXPECT_EQ(format({}), "");
     EXPECT_EQ(parseGameContent(""), SGameContent{});
@@ -112,7 +252,7 @@ TEST(GameContentFile, WritesOnlyWhatAStoryAndPictureHave) {
     content.menu = getShippedGameContent().menu;
     common::required(content.menu).trademark.reset();
     EXPECT_THAT(formatGameContentTables(content),
-                ::testing::StartsWith("\n[credits]\ntext = 'c.txt'\nfit = 'keep_aspect'\n"
+                ::testing::StartsWith("\n[menu.credits]\ntext = 'c.txt'\nfit = 'keep_aspect'\n"
                                       "image = 'i'\n\n[menu]\n"
                                       "left = 160\ntop = 250\ntitled_top = 225\n"
                                       "animate_titled_backdrop = true\n"
@@ -126,7 +266,7 @@ TEST(GameContentFile, WritesOnlyTheFrontEndPartsSet) {
     SGameContent content;
     content.front_end.loading_indicator = "progress_bar";
     EXPECT_EQ(formatGameContentTables(content),
-              "\n[front_end]\nloading_indicator = 'progress_bar'\n");
+              "\n[menu.styles]\nloading_indicator = 'progress_bar'\n");
     EXPECT_EQ(parseGameContent(formatGameContentTables(content)), content);
 }
 
@@ -161,37 +301,44 @@ INSTANTIATE_TEST_SUITE_P(
     TopLevel, CGameContentErrorTest,
     ::testing::Values(
         SBadCase{"id = \"a\"", "id: not a key this file takes"},
-        SBadCase{"front_end = 1", "front_end: not a [front_end] table"},
-        SBadCase{"front_end.title_backdrop = 1", "front_end: title_backdrop: not a string"},
-        SBadCase{"front_end.title_backdrop = \"\"", "front_end: title_backdrop: missing"},
-        SBadCase{"front_end.loading_indicator = \"\"", "front_end: loading_indicator: missing"},
-        SBadCase{"front_end.menus = \"nocturne\"", "front_end: menus: not a key this file takes"},
-        SBadCase{"title = 1", "title: not a string"},
+        SBadCase{"menu.styles = 1", "menu: styles: not a [styles] table"},
+        SBadCase{"menu.styles.backdrop = 1", "menu: styles: backdrop: not a string"},
+        SBadCase{"menu.styles.backdrop = \"\"", "menu: styles: backdrop: missing"},
+        SBadCase{"menu.styles.loading_indicator = \"\"",
+                 "menu: styles: loading_indicator: missing"},
+        SBadCase{"menu.styles.menus = \"nocturne\"",
+                 "menu: styles: menus: not a key this file takes"},
+        SBadCase{"hud = 1", "hud: not a [hud] table"}, SBadCase{"title = 1", "title: not a string"},
         SBadCase{"title = \"\"", "title: not a name a folder can have"},
         SBadCase{"title = \".game\"", "title: not a name a folder can have"},
         SBadCase{"title = \"game.\"", "title: not a name a folder can have"},
         SBadCase{"title = \"game \"", "title: not a name a folder can have"},
         SBadCase{"title = \"a/b\"", "title: not a name a folder can have"},
         SBadCase{"title = \"a:b\"", "title: not a name a folder can have"},
-        SBadCase{"credits = 1", "credits: not a [credits] table"},
+        SBadCase{"copyright = 'Game'", "copyright: not a [copyright] table"},
+        SBadCase{"copyright = { year = 1999 }", "copyright: year: not a key this file takes"},
+        SBadCase{"copyright = { os_font = 'Game (c)' }", "copyright: bitmap_font: missing"},
+        SBadCase{"copyright = { bitmap_font = 'Game' }", "copyright: os_font: missing"},
+        SBadCase{"menu.credits = 1", "menu: credits: not a [credits] table"},
         SBadCase{"menu = 1", "menu: not a [menu] table"},
-        SBadCase{"loading = 1", "loading: not a list of [[loading]] tables"},
-        SBadCase{"story = 1", "story: not a list of [[story]] tables"},
-        SBadCase{"translation = 1", "translation: not a [translation] table"},
+        SBadCase{"stories.loading = 1", "stories: loading: not a list of [[loading]] tables"},
+        SBadCase{"stories.story = 1", "stories: story: not a list of [[story]] tables"},
+        SBadCase{"text.translation = 1", "text: translation: not a [translation] table"},
         SBadCase{"controls = 1", "controls: not a [controls] table"}));
 
 // Each credits style's keys before its markers, all in range.
 constexpr std::string_view kColumnScrollKeys =
-    "[credits]\ntext = 't'\nimage = 'i'\n[credits.column_scroll]\nfont = 'theme'\n"
+    "[menu.credits]\ntext = 't'\nimage = 'i'\n[menu.credits.column_scroll]\nfont = 'theme'\n"
     "end_line = 'end'\ncolumn_left = 1\ntop_strip_bottom = 1\nbottom_strip_top = 1\n"
     "strip_colour = 0\ntext_colour = 0\nheading_colour = 0\nshadow_colour = 0\nscroll_speed = 1\n"
     "start_y = 1\n";
 constexpr std::string_view kFadeLoopKeys =
-    "[credits]\ntext = 't'\n[credits.fade_loop]\nfont = 'theme'\nend_line = 'end'\nimage_x = 10\n"
+    "[menu.credits]\ntext = 't'\n[menu.credits.fade_loop]\nfont = 'theme'\nend_line = "
+    "'end'\nimage_x = 10\n"
     "image_y = 7\ntext_colour = 0\nheading_colour = 0\nshadow_colour = 0\nscroll_speed = 32\n"
     "start_y = 480\nloop_below = -2500\nrestart_y = 500\nfade_centre = 240\nfade_reach = 240\n";
 constexpr std::string_view kTwoColumnKeys =
-    "[credits]\ntext = 't'\n[credits.two_column]\nfont = 'theme'\nend_line = 'end'\n"
+    "[menu.credits]\ntext = 't'\n[menu.credits.two_column]\nfont = 'theme'\nend_line = 'end'\n"
     "centre_left = 100\ncentre_right = 400\nleft_x = 100\nright_x = 300\ntop_strip_bottom = 30\n"
     "bottom_strip_top = 439\nstrip_colour = 0\ntext_colour = 0\nheading_colour = 0\n"
     "shadow_colour = 0\nscroll_speed = 32\nstart_y = 480\n";
@@ -199,105 +346,204 @@ constexpr std::string_view kTwoColumnKeys =
 INSTANTIATE_TEST_SUITE_P(
     Credits, CGameContentErrorTest,
     ::testing::Values(
-        SBadCase{"[credits]\nfont = 1", "credits: font: not a key this file takes"},
-        SBadCase{"[credits]\nimage = \"i\"", "credits: text: missing"},
-        SBadCase{"[credits]\ntext = \"t\"\nimage = 1", "credits: image: not a string"},
-        SBadCase{"[credits]\ntext = 't'\n[credits.two_column]\nfont = 'f'",
-                 "credits: two_column: end_line: missing"},
-        SBadCase{"[credits]\ntext = 't'\n[credits.two_column]\nwidth = 1",
-                 "credits: two_column: width: not a key this file takes"},
-        SBadCase{"[credits]\ntext = \"t\"\nimage = \"i\"\nmusic = 1",
-                 "credits: music: not a string"},
-        SBadCase{"[credits]\ntext = 't'\nimage = 'i'\ncolumn_scroll = 1",
-                 "credits: column_scroll: not a [column_scroll] table"},
-        SBadCase{"[credits]\ntext = 't'\nimage = 'i'\n[credits.column_scroll]\n"
+        SBadCase{"[menu.credits]\nfont = 1", "menu: credits: font: not a key this file takes"},
+        SBadCase{"[menu.credits]\nimage = \"i\"", "menu: credits: text: missing"},
+        SBadCase{"[menu.credits]\ntext = \"t\"\nimage = 1", "menu: credits: image: not a string"},
+        SBadCase{"[menu.credits]\ntext = 't'\n[menu.credits.two_column]\nfont = 'f'",
+                 "menu: credits: two_column: end_line: missing"},
+        SBadCase{"[menu.credits]\ntext = 't'\n[menu.credits.two_column]\nwidth = 1",
+                 "menu: credits: two_column: width: not a key this file takes"},
+        SBadCase{"[menu.credits]\ntext = \"t\"\nimage = \"i\"\nmusic = 1",
+                 "menu: credits: music: not a string"},
+        SBadCase{"[menu.credits]\ntext = 't'\nimage = 'i'\ncolumn_scroll = 1",
+                 "menu: credits: column_scroll: not a [column_scroll] table"},
+        SBadCase{"[menu.credits]\ntext = 't'\nimage = 'i'\n[menu.credits.column_scroll]\n"
                  "speed = 1",
-                 "credits: column_scroll: speed: not a key this file takes"},
-        SBadCase{"[credits]\ntext = 't'\nimage = 'i'\n[credits.column_scroll]\n"
+                 "menu: credits: column_scroll: speed: not a key this file takes"},
+        SBadCase{"[menu.credits]\ntext = 't'\nimage = 'i'\n[menu.credits.column_scroll]\n"
                  "end_line = 'end'",
-                 "credits: column_scroll: font: missing"},
-        SBadCase{"[credits]\ntext = 't'\nimage = 'i'\n[credits.column_scroll]\n"
+                 "menu: credits: column_scroll: font: missing"},
+        SBadCase{"[menu.credits]\ntext = 't'\nimage = 'i'\n[menu.credits.column_scroll]\n"
                  "font = 'theme'\nend_line = 'end'\ncolumn_left = 640",
-                 "credits: column_scroll: column_left: not from 0 to 639"},
-        SBadCase{"[credits]\ntext = 't'\nimage = 'i'\n[credits.column_scroll]\n"
+                 "menu: credits: column_scroll: column_left: not from 0 to 639"},
+        SBadCase{"[menu.credits]\ntext = 't'\nimage = 'i'\n[menu.credits.column_scroll]\n"
                  "font = 'theme'\nend_line = 'end'\ncolumn_left = 1\n"
                  "top_strip_bottom = 1\nbottom_strip_top = 1\nstrip_colour = 0\n"
                  "text_colour = 0\nheading_colour = 0\nshadow_colour = 0\n"
                  "scroll_speed = 1\nstart_y = 1\nmarker = 'ab'\nheading = 'b'",
-                 "credits: column_scroll: marker: not one character"},
-        SBadCase{std::string(kColumnScrollKeys), "credits: column_scroll: marker: missing"},
+                 "menu: credits: column_scroll: marker: not one character"},
+        SBadCase{std::string(kColumnScrollKeys), "menu: credits: column_scroll: marker: missing"},
         SBadCase{std::format("{}marker = 'a'\nheading = 'b'\n", kColumnScrollKeys),
-                 "credits: column_scroll: column_to_screen_edge: missing"},
-        SBadCase{"[credits]\ntext = 't'\nfade_loop = 1",
-                 "credits: fade_loop: not a [fade_loop] table"},
-        SBadCase{"[credits]\ntext = 't'\n[credits.fade_loop]\nsize = 1",
-                 "credits: fade_loop: size: not a key this file takes"},
-        SBadCase{"[credits]\ntext = 't'\n[credits.fade_loop]\nimage_x = 1",
-                 "credits: fade_loop: font: missing"},
-        SBadCase{"[credits]\ntext = 't'\n[credits.fade_loop]\nfont = 'theme'\n"
+                 "menu: credits: column_scroll: column_to_screen_edge: missing"},
+        SBadCase{"[menu.credits]\ntext = 't'\nfade_loop = 1",
+                 "menu: credits: fade_loop: not a [fade_loop] table"},
+        SBadCase{"[menu.credits]\ntext = 't'\n[menu.credits.fade_loop]\nsize = 1",
+                 "menu: credits: fade_loop: size: not a key this file takes"},
+        SBadCase{"[menu.credits]\ntext = 't'\n[menu.credits.fade_loop]\nimage_x = 1",
+                 "menu: credits: fade_loop: font: missing"},
+        SBadCase{"[menu.credits]\ntext = 't'\n[menu.credits.fade_loop]\nfont = 'theme'\n"
                  "end_line = 'end'\nimage_x = 640",
-                 "credits: fade_loop: image_x: not from 0 to 639"},
-        SBadCase{std::string(kFadeLoopKeys), "credits: fade_loop: marker: missing"},
-        SBadCase{"[credits]\ntext = 't'\ntwo_column = 1",
-                 "credits: two_column: not a [two_column] table"},
-        SBadCase{"[credits]\ntext = 't'\n[credits.two_column]\nfont = 'theme'\n"
+                 "menu: credits: fade_loop: image_x: not from 0 to 639"},
+        SBadCase{std::string(kFadeLoopKeys), "menu: credits: fade_loop: marker: missing"},
+        SBadCase{"[menu.credits]\ntext = 't'\ntwo_column = 1",
+                 "menu: credits: two_column: not a [two_column] table"},
+        SBadCase{"[menu.credits]\ntext = 't'\n[menu.credits.two_column]\nfont = 'theme'\n"
                  "end_line = 'end'\ncentre_left = 640",
-                 "credits: two_column: centre_left: not from 0 to 639"},
-        SBadCase{std::string(kTwoColumnKeys), "credits: two_column: marker: missing"},
-        SBadCase{"[credits]\ntext = 't'", "credits: fit: missing"},
-        SBadCase{"front_end.credits = ''", "front_end: credits: missing"}));
+                 "menu: credits: two_column: centre_left: not from 0 to 639"},
+        SBadCase{std::string(kTwoColumnKeys), "menu: credits: two_column: marker: missing"},
+        SBadCase{"[menu.credits]\ntext = 't'", "menu: credits: fit: missing"},
+        SBadCase{"menu.styles.credits = ''", "menu: styles: credits: missing"}));
 
 INSTANTIATE_TEST_SUITE_P(
     StorySelectAndChapterTitle, CGameContentErrorTest,
     ::testing::Values(
-        SBadCase{"story_select = 1", "story_select: not a [story_select] table"},
-        SBadCase{"[story_select]\nprobe = 1", "story_select: probe: not a key this file takes"},
-        SBadCase{"[story_select]", "story_select: missing a style's table"},
-        SBadCase{"[story_select.direct_start]\nframes = 1",
-                 "story_select: direct_start: frames: not a key this file takes"},
-        SBadCase{"[story_select.direct_start]",
-                 "story_select: direct_start: loading_frames: missing"},
-        SBadCase{"[story_select.story_list]\nprobe = 1",
-                 "story_select: story_list: probe: not a key this file takes"},
-        SBadCase{"[story_select.story_list]\nloading_frames = 10",
-                 "story_select: story_list: full_install_probe: missing"},
-        SBadCase{"[story_select.story_list]\nfull_install_probe = 'a.pod'\nloading_frames = 0",
-                 "story_select: story_list: loading_frames: not from 1 to 1000"},
-        SBadCase{"chapter_title = 1", "chapter_title: not a [chapter_title] table"},
-        SBadCase{"[chapter_title]\nsize = 1", "chapter_title: size: not a key this file takes"},
-        SBadCase{"[chapter_title]\nseconds = 8", "chapter_title: format: missing"},
-        SBadCase{"[chapter_title]\nformat = 'f'\nseconds = 0",
-                 "chapter_title: seconds: not from 1 to 600"},
-        SBadCase{"[chapter_title]\nformat = 'f'\nseconds = 8\ncolour = 0\nshadow = 0\n"
-                 "alpha = 0\ninset_across = 2\ninset_up = 1",
-                 "chapter_title: font: missing"},
-        SBadCase{"[chapter_title]\nformat = 'f'\nseconds = 8\ncolour = 0\nshadow = 0\n"
-                 "alpha = 0\ninset_across = 2\ninset_up = 1\n[[chapter_title.font]]\nsize = 1",
-                 "chapter_title: font 1: size: not a key this file takes"},
-        SBadCase{"[chapter_title]\nformat = 'f'\nseconds = 8\ncolour = 0\nshadow = 0\n"
-                 "alpha = 0\ninset_across = 2\ninset_up = 1\n[[chapter_title.font]]\n"
+        SBadCase{"stories.select = 1", "stories: select: not a [select] table"},
+        SBadCase{"[stories.select]\nprobe = 1",
+                 "stories: select: probe: not a key this file takes"},
+        SBadCase{"[stories.select]", "stories: select: missing a style's table"},
+        SBadCase{"[stories.select.direct_start]\nframes = 1",
+                 "stories: select: direct_start: frames: not a key this file takes"},
+        SBadCase{"[stories.select.direct_start]",
+                 "stories: select: direct_start: loading_frames: missing"},
+        SBadCase{"[stories.select.story_list]\nprobe = 1",
+                 "stories: select: story_list: probe: not a key this file takes"},
+        SBadCase{"[stories.select.story_list]\nloading_frames = 10",
+                 "stories: select: story_list: full_install_probe: missing"},
+        SBadCase{"[stories.select.story_list]\nfull_install_probe = 'a.pod'\nloading_frames = 0",
+                 "stories: select: story_list: loading_frames: not from 1 to 1000"},
+        SBadCase{"features.battery = 1", "features: battery: not a [battery] table"},
+        SBadCase{"[features.battery]\ndrain = 1",
+                 "features: battery: drain: not a key this file takes"},
+        SBadCase{"[features.battery]", "features: battery: gauge: missing"},
+        SBadCase{"[hud.battery_gauge]\nplace = 1",
+                 "hud: battery_gauge: place: not a [place] table"},
+        SBadCase{"[hud.battery_gauge]\nplace = { x = 1, y = 1 }",
+                 "hud: battery_gauge: place: anchor: missing"},
+        SBadCase{"[hud.battery_gauge]\nplace = { anchor = 'middle', x = 1, y = 1 }",
+                 "hud: battery_gauge: place: anchor: not one of top_left, top, top_right, left, "
+                 "centre, right, bottom_left, bottom, bottom_right"},
+        SBadCase{"[hud.battery_gauge]\nplace = { anchor = 'top_left', y = 1 }",
+                 "hud: battery_gauge: place: x: missing"},
+        SBadCase{"[hud.battery_gauge]\nplace = { anchor = 'top_left', x = 1, y = 641 }",
+                 "hud: battery_gauge: place: y: not from -640 to 640"},
+        SBadCase{"[hud.battery_gauge]\nplace = { anchor = 'top_left', x = 1, y = 1, z = 1 }",
+                 "hud: battery_gauge: place: z: not a key this file takes"},
+        SBadCase{"hud.health_bar = 1", "hud: health_bar: not a [health_bar] table"},
+        SBadCase{"[hud.health_bar]\nsize = 1", "hud: health_bar: size: not a key this file takes"},
+        SBadCase{"[hud.health_bar]\nplace = { anchor = 'top_left', x = -641, y = 1 }",
+                 "hud: health_bar: place: x: not from -640 to 640"},
+        SBadCase{"[hud.inventory]\nsize = 1", "hud: inventory: size: not a key this file takes"},
+        SBadCase{"hud.inventory = 1", "hud: inventory: not a [inventory] table"},
+        SBadCase{"[hud.inventory]\nplace = { y = 1 }", "hud: inventory: place: anchor: missing"},
+        SBadCase{"[hud.inventory]\nview = 1",
+                 "hud: inventory: view: not a list of [[view]] tables"},
+        SBadCase{"[[hud.inventory.view]]\nturn = { x = 1 }",
+                 "hud: inventory: view 1: model: missing"},
+        SBadCase{"[[hud.inventory.view]]\nmodel = 'a.kfm'\nzoom = 1",
+                 "hud: inventory: view 1: zoom: not a key this file takes"},
+        SBadCase{"[[hud.inventory.view]]\nmodel = 'a.kfm'\nturn = 1",
+                 "hud: inventory: view 1: turn: not a [turn] table"},
+        SBadCase{"[[hud.inventory.view]]\nmodel = 'a.kfm'\nturn = { w = 1 }",
+                 "hud: inventory: view 1: turn: w: not a key this file takes"},
+        SBadCase{"[[hud.inventory.view]]\nmodel = 'a.kfm'\nturn = { y = 'left' }",
+                 "hud: inventory: view 1: turn: y: not a number"},
+        SBadCase{"[[hud.inventory.view]]\nmodel = 'a.kfm'\ndistance = nan",
+                 "hud: inventory: view 1: distance: not a number"},
+        SBadCase{"[[hud.inventory.view]]\nmodel = 'a.kfm'\ndistance = 0",
+                 "hud: inventory: view 1: distance: not more than 0"},
+        SBadCase{"[[hud.inventory.view]]\nmodel = 'a.kfm'\nspin = 1",
+                 "hud: inventory: view 1: spin: not true or false"},
+        SBadCase{"[hud.inventory]\ndetail_view = 'yes'",
+                 "hud: inventory: detail_view: not true or false"},
+        SBadCase{"weapons = 1", "weapons: not a [weapons] table"},
+        SBadCase{"[weapons]\ngun = 1", "weapons: gun: not a key this file takes"},
+        SBadCase{"[weapons]\nweapon = 1", "weapons: weapon: not a list of [[weapon]] tables"},
+        SBadCase{"[[weapons.weapon]]\nclass = 'CGun'", "weapons: weapon 1: id: missing"},
+        SBadCase{"[[weapons.weapon]]\nid = 'a b'\nclass = 'CGun'",
+                 "weapons: weapon 1: id: only letters, digits, '.', '_' and '-'"},
+        SBadCase{"[[weapons.weapon]]\nid = 'gun'", "weapons: weapon 1: class: missing"},
+        SBadCase{"[[weapons.weapon]]\nid = 'gun'\nclass = 'CGun'\nammo = 1",
+                 "weapons: weapon 1: ammo: not a key this file takes"},
+        SBadCase{"[[weapons.weapon]]\nid = 'gun'\nclass = 'CGun'\nmodel = 1",
+                 "weapons: weapon 1: model: not a string"},
+        SBadCase{"[[weapons.weapon]]\nid = 'gun'\nclass = 'CGun'\nactor = 1",
+                 "weapons: weapon 1: actor: not a string"},
+        SBadCase{"[[weapons.weapon]]\nid = 'gun'\nclass = 'CGun'\nname = 1",
+                 "weapons: weapon 1: name: not a string"},
+        SBadCase{"[[weapons.weapon]]\nid = 'gun'\nclass = 'CGun'\ndescription = 1",
+                 "weapons: weapon 1: description: not a string"},
+        SBadCase{"[[weapons.weapon]]\nid = 'gun'\nclass = 'CGun'\ncounted = 0",
+                 "weapons: weapon 1: counted: not true or false"},
+        SBadCase{"[[weapons.weapon]]\nid = 'gun'\nclass = 'CGun'\nnames_rounds = 'yes'",
+                 "weapons: weapon 1: names_rounds: not true or false"},
+        SBadCase{"[hud.status_bars]\nplace = 1", "hud: status_bars: place: not a [place] table"},
+        SBadCase{"[hud.message]\nplace = { y = 1 }", "hud: message: place: anchor: missing"},
+        SBadCase{"hud.death_banner = 'Dead'", "hud: death_banner: not a [death_banner] table"},
+        SBadCase{"[hud.death_banner]", "hud: death_banner: text: missing"},
+        SBadCase{"[hud.death_banner]\ntext = 'a'\nfont = 1",
+                 "hud: death_banner: font: not a key this file takes"},
+        SBadCase{"[hud.death_banner]\ntext = 'a'\nplace = { anchor = 'top' }",
+                 "hud: death_banner: place: x: missing"},
+        SBadCase{"[hud.chapter_title]\nplace = { anchor = 'up', x = 0, y = 0 }\nformat = 'f'",
+                 "hud: chapter_title: place: anchor: not one of top_left, top, top_right, left, "
+                 "centre, right, bottom_left, bottom, bottom_right"},
+        SBadCase{"features.flashlight = 1", "features: flashlight: not a [flashlight] table"},
+        SBadCase{"[features.flashlight]\nrange = 1",
+                 "features: flashlight: range: not a key this file takes"},
+        SBadCase{"[features.flashlight]", "features: flashlight: options: missing"},
+        SBadCase{"[features.difficulty]\nlines = 1",
+                 "features: difficulty: lines: not a key this file takes"},
+        SBadCase{"[features.difficulty]", "features: difficulty: options: missing"},
+        SBadCase{"[features.script]\nsteps = 1",
+                 "features: script: steps: not a key this file takes"},
+        SBadCase{"[features.script]", "features: script: steps_per_frame: missing"},
+        SBadCase{"[features.script]\nsteps_per_frame = 0",
+                 "features: script: steps_per_frame: not from 1 to 100000"},
+        SBadCase{"[features.death]\nseconds = 4",
+                 "features: death: seconds: not a key this file takes"},
+        SBadCase{"[features.death]", "features: death: fades: missing"},
+        SBadCase{"looks.iris = 1", "looks: iris: not a [iris] table"},
+        SBadCase{"[looks.iris]\nspeed = 1", "looks: iris: speed: not a key this file takes"},
+        SBadCase{"[looks.iris]\nblack_frames = 1", "looks: iris: opens_session: missing"},
+        SBadCase{"[looks.iris]\nopens_session = true", "looks: iris: black_frames: missing"},
+        SBadCase{"[looks.iris]\nopens_session = true\nblack_frames = 0",
+                 "looks: iris: black_frames: not from 1 to 300"},
+        SBadCase{"hud.chapter_title = 1", "hud: chapter_title: not a [chapter_title] table"},
+        SBadCase{"[hud.chapter_title]\nsize = 1",
+                 "hud: chapter_title: size: not a key this file takes"},
+        SBadCase{"[hud.chapter_title]\nseconds = 8", "hud: chapter_title: format: missing"},
+        SBadCase{"[hud.chapter_title]\nformat = 'f'\nseconds = 0",
+                 "hud: chapter_title: seconds: not from 1 to 600"},
+        SBadCase{"[hud.chapter_title]\nformat = 'f'\nseconds = 8\ncolour = 0\nshadow = 0\n"
+                 "alpha = 0",
+                 "hud: chapter_title: font: missing"},
+        SBadCase{"[hud.chapter_title]\nformat = 'f'\nseconds = 8\ncolour = 0\nshadow = 0\n"
+                 "alpha = 0\n[[hud.chapter_title.font]]\nsize = 1",
+                 "hud: chapter_title: font 1: size: not a key this file takes"},
+        SBadCase{"[hud.chapter_title]\nformat = 'f'\nseconds = 8\ncolour = 0\nshadow = 0\n"
+                 "alpha = 0\n[[hud.chapter_title.font]]\n"
                  "below_height = 1",
-                 "chapter_title: font 1: font: missing"},
-        SBadCase{"[chapter_title]\nformat = 'f'\nseconds = 8\ncolour = 0\nshadow = 0\n"
-                 "alpha = 0\ninset_across = 2\ninset_up = 1\n[[chapter_title.font]]\n"
+                 "hud: chapter_title: font 1: font: missing"},
+        SBadCase{"[hud.chapter_title]\nformat = 'f'\nseconds = 8\ncolour = 0\nshadow = 0\n"
+                 "alpha = 0\n[[hud.chapter_title.font]]\n"
                  "font = 'tiny'\nbelow_height = 400",
-                 "chapter_title: font 1: below_height: the last font takes every height left"},
-        SBadCase{"[chapter_title]\nformat = 'f'\nseconds = 8\ncolour = 0\nshadow = 0\n"
-                 "alpha = 0\ninset_across = 2\ninset_up = 1\n[[chapter_title.font]]\n"
-                 "font = 'tiny'\n[[chapter_title.font]]\nfont = 'medium'",
-                 "chapter_title: font 1: below_height: missing"},
-        SBadCase{"[chapter_title]\nformat = 'f'\nseconds = 8\ncolour = 0\nshadow = 0\n"
-                 "alpha = 0\ninset_across = 2\ninset_up = 1\n[[chapter_title.font]]\n"
-                 "font = 'tiny'\nbelow_height = 5000\n[[chapter_title.font]]\nfont = 'medium'",
-                 "chapter_title: font 1: below_height: not from 1 to 2160"},
-        SBadCase{"[chapter_title]\nformat = 'f'\nseconds = 8\ncolour = 0\nshadow = 0\n"
-                 "alpha = 0\ninset_across = 2\ninset_up = 1\nfont = 1",
-                 "chapter_title: font: not a list of [[font]] tables"},
-        SBadCase{"[story_select]\nstory_list = 1",
-                 "story_select: story_list: not a [story_list] table"},
-        SBadCase{"[story_select]\ndirect_start = 1",
-                 "story_select: direct_start: not a [direct_start] table"},
-        SBadCase{"front_end.story_select = ''", "front_end: story_select: missing"}));
+                 "hud: chapter_title: font 1: below_height: the last font takes every height left"},
+        SBadCase{"[hud.chapter_title]\nformat = 'f'\nseconds = 8\ncolour = 0\nshadow = 0\n"
+                 "alpha = 0\n[[hud.chapter_title.font]]\n"
+                 "font = 'tiny'\n[[hud.chapter_title.font]]\nfont = 'medium'",
+                 "hud: chapter_title: font 1: below_height: missing"},
+        SBadCase{"[hud.chapter_title]\nformat = 'f'\nseconds = 8\ncolour = 0\nshadow = 0\n"
+                 "alpha = 0\n[[hud.chapter_title.font]]\n"
+                 "font = 'tiny'\nbelow_height = 5000\n[[hud.chapter_title.font]]\nfont = 'medium'",
+                 "hud: chapter_title: font 1: below_height: not from 1 to 2160"},
+        SBadCase{"[hud.chapter_title]\nformat = 'f'\nseconds = 8\ncolour = 0\nshadow = 0\n"
+                 "alpha = 0\nfont = 1",
+                 "hud: chapter_title: font: not a list of [[font]] tables"},
+        SBadCase{"[stories.select]\nstory_list = 1",
+                 "stories: select: story_list: not a [story_list] table"},
+        SBadCase{"[stories.select]\ndirect_start = 1",
+                 "stories: select: direct_start: not a [direct_start] table"},
+        SBadCase{"menu.styles.select = ''", "menu: styles: select: missing"}));
 
 INSTANTIATE_TEST_SUITE_P(
     Menu, CGameContentErrorTest,
@@ -350,9 +596,8 @@ constexpr std::string_view kMenuSlider =
     "[menu.slider]\nwidth_share = 3\nwidth_parts = 4\nheight = 44\nbar_colour = 4\n"
     "trough_colour = 0\nborder_colour = 255\ntext_colour = 255\ntext_shadow = 0\n";
 
-// With the music, the table read last.
+// The music, the table read last.
 constexpr std::string_view kMenuFeatures =
-    "[menu.features]\ndifficulty = false\n"
     "[menu.music]\nlow_rate = 'low.wav'\nhigh_rate = 'high.wav'\n";
 
 std::string menuWith(std::string_view title, std::string_view item, std::string_view glow,
@@ -414,64 +659,70 @@ TEST(GameContentFile, AMenusOptionalTablesAndPageTopsRead) {
     EXPECT_EQ(parseGameContent(formatGameContentTables(*content)), content);
 }
 
-// A [list] whole but for the part a case changes.
+// A [looks.list] whole but for the part a case changes.
 constexpr std::string_view kListTop =
-    "[list]\nitem_colour = 1\ndisabled_colour = 1\nselected_colour = 1\nconfirmed_colour = 1\n"
+    "[looks.list]\nitem_colour = 1\ndisabled_colour = 1\nselected_colour = 1\nconfirmed_colour = "
+    "1\n"
     "separator_colour = 1\nalpha = 1\nshadow = -1\ncolumn_padding = 8\nmargin_width = 8\n"
     "margin_height = 6\nfield_gap_divisor = 40\nrow_extra = 1\nreserved_lines = 4\n"
     "width_share = 7\nwidth_parts = 8\ndouble_click_ticks = 1\n";
 constexpr std::string_view kListPointer =
-    "[list.pointer]\ncube_colours = [0, 1, 2, 3]\nsize = 9\ndefault_height = 11\n";
+    "[looks.list.pointer]\ncube_colours = [0, 1, 2, 3]\nsize = 9\ndefault_height = 11\n";
 constexpr std::string_view kListScrollBar =
-    "[list.scroll_bar]\nfirst_repeat_ticks = 1\nrepeat_ticks = 1\ntrack_fill_colour = 0\n"
+    "[looks.list.scroll_bar]\nfirst_repeat_ticks = 1\nrepeat_ticks = 1\ntrack_fill_colour = 0\n"
     "track_border_colour = 7\n";
 
 INSTANTIATE_TEST_SUITE_P(
     ListAndDialog, CGameContentErrorTest,
     ::testing::Values(
-        SBadCase{"list = 1", "list: not a [list] table"},
-        SBadCase{"[list]\nsize = 1", "list: size: not a key this file takes"},
-        SBadCase{"[list]\nitem_colour = 256", "list: item_colour: not from 0 to 255"},
-        SBadCase{std::format("{}", kListTop), "list: pointer: missing"},
-        SBadCase{std::format("{}{}", kListTop, "[list.pointer]\nsize = 9\n"),
-                 "list: pointer: cube_colours: not a list of four"},
-        SBadCase{std::format("{}{}", kListTop, "[list.pointer]\ncube_colours = [0, 1, 2]\n"),
-                 "list: pointer: cube_colours: not a list of four"},
-        SBadCase{
-            std::format("{}{}", kListTop, "[list.pointer]\ncube_colours = [0, 1, 2, 0x8000]\n"),
-            "list: pointer: cube_colours: not from 0 to 0x7fff"},
-        SBadCase{
-            std::format("{}{}", kListTop, "[list.pointer]\npalette_colours = [0, 1, 2, 256]\n"),
-            "list: pointer: palette_colours: not from 0 to 0xff"},
-        SBadCase{std::format("{}{}", kListTop, "[list.pointer]\ncube_colours = [0, 1, 2, 'a']\n"),
-                 "list: pointer: cube_colours: not from 0 to 0x7fff"},
-        SBadCase{std::format("{}{}", kListTop, "[list.pointer]\ncube_colours = [-1, 1, 2, 3]\n"),
-                 "list: pointer: cube_colours: not from 0 to 0x7fff"},
-        SBadCase{std::format("{}pointer = 1\n", kListTop), "list: pointer: not a [pointer] table"},
+        SBadCase{"looks.list = 1", "looks: list: not a [list] table"},
+        SBadCase{"[looks.list]\nsize = 1", "looks: list: size: not a key this file takes"},
+        SBadCase{"[looks.list]\nitem_colour = 256", "looks: list: item_colour: not from 0 to 255"},
+        SBadCase{std::format("{}", kListTop), "looks: list: pointer: missing"},
+        SBadCase{std::format("{}{}", kListTop, "[looks.list.pointer]\nsize = 9\n"),
+                 "looks: list: pointer: cube_colours: not a list of four"},
+        SBadCase{std::format("{}{}", kListTop, "[looks.list.pointer]\ncube_colours = [0, 1, 2]\n"),
+                 "looks: list: pointer: cube_colours: not a list of four"},
         SBadCase{std::format("{}{}", kListTop,
-                             "[list.pointer]\npalette_colours = [0, 1, 2, 3]\n"
-                             "cube_colours = [0, 1, 2, 3]\n"),
-                 "list: pointer: palette_colours: cube_colours are given as well"},
-        SBadCase{std::format("{}{}", kListTop, "[list.pointer]\nwidth = 1\n"),
-                 "list: pointer: width: not a key this file takes"},
-        SBadCase{std::format("{}{}", kListTop, "[list.pointer]\ncube_colours = [0, 1, 2, 3]\n"),
-                 "list: pointer: size: missing"},
-        SBadCase{std::format("{}{}", kListTop, kListPointer), "list: scroll_bar: missing"},
-        SBadCase{std::format("{}{}[list.scroll_bar]\nspeed = 1\n", kListTop, kListPointer),
-                 "list: scroll_bar: speed: not a key this file takes"},
+                             "[looks.list.pointer]\ncube_colours = [0, 1, 2, 0x8000]\n"),
+                 "looks: list: pointer: cube_colours: not from 0 to 0x7fff"},
+        SBadCase{std::format("{}{}", kListTop,
+                             "[looks.list.pointer]\npalette_colours = [0, 1, 2, 256]\n"),
+                 "looks: list: pointer: palette_colours: not from 0 to 0xff"},
         SBadCase{
-            std::format("{}{}[list.scroll_bar]\nfirst_repeat_ticks = 0\n", kListTop, kListPointer),
-            "list: scroll_bar: first_repeat_ticks: not from 1 to 70778880"},
-        SBadCase{"[list]\nitem_colour = 1\ndisabled_colour = 1\nselected_colour = 1\n"
+            std::format("{}{}", kListTop, "[looks.list.pointer]\ncube_colours = [0, 1, 2, 'a']\n"),
+            "looks: list: pointer: cube_colours: not from 0 to 0x7fff"},
+        SBadCase{
+            std::format("{}{}", kListTop, "[looks.list.pointer]\ncube_colours = [-1, 1, 2, 3]\n"),
+            "looks: list: pointer: cube_colours: not from 0 to 0x7fff"},
+        SBadCase{std::format("{}pointer = 1\n", kListTop),
+                 "looks: list: pointer: not a [pointer] table"},
+        SBadCase{std::format("{}{}", kListTop,
+                             "[looks.list.pointer]\npalette_colours = [0, 1, 2, 3]\n"
+                             "cube_colours = [0, 1, 2, 3]\n"),
+                 "looks: list: pointer: palette_colours: cube_colours are given as well"},
+        SBadCase{std::format("{}{}", kListTop, "[looks.list.pointer]\nwidth = 1\n"),
+                 "looks: list: pointer: width: not a key this file takes"},
+        SBadCase{
+            std::format("{}{}", kListTop, "[looks.list.pointer]\ncube_colours = [0, 1, 2, 3]\n"),
+            "looks: list: pointer: size: missing"},
+        SBadCase{std::format("{}{}", kListTop, kListPointer), "looks: list: scroll_bar: missing"},
+        SBadCase{std::format("{}{}[looks.list.scroll_bar]\nspeed = 1\n", kListTop, kListPointer),
+                 "looks: list: scroll_bar: speed: not a key this file takes"},
+        SBadCase{std::format("{}{}[looks.list.scroll_bar]\nfirst_repeat_ticks = 0\n", kListTop,
+                             kListPointer),
+                 "looks: list: scroll_bar: first_repeat_ticks: not from 1 to 70778880"},
+        SBadCase{"[looks.list]\nitem_colour = 1\ndisabled_colour = 1\nselected_colour = 1\n"
                  "confirmed_colour = 1\nseparator_colour = 1\nalpha = 1\nshadow = -1\n"
                  "column_padding = 8\nmargin_width = 8\nmargin_height = 6\n"
                  "field_gap_divisor = 40\nrow_extra = 1\nreserved_lines = 4\nwidth_share = 9\n"
                  "width_parts = 8\ndouble_click_ticks = 1\n",
-                 "list: width_share: more than width_parts"},
-        SBadCase{"dialog = 1", "dialog: not a [dialog] table"},
-        SBadCase{"[dialog]\nsize = 1", "dialog: size: not a key this file takes"},
-        SBadCase{"[dialog]\ncontent_colour = 256", "dialog: content_colour: not from 0 to 255"},
-        SBadCase{"[dialog]\ncontent_colour = 0", "dialog: border_colour: missing"}));
+                 "looks: list: width_share: more than width_parts"},
+        SBadCase{"looks.dialog = 1", "looks: dialog: not a [dialog] table"},
+        SBadCase{"[looks.dialog]\nsize = 1", "looks: dialog: size: not a key this file takes"},
+        SBadCase{"[looks.dialog]\ncontent_colour = 256",
+                 "looks: dialog: content_colour: not from 0 to 255"},
+        SBadCase{"[looks.dialog]\ncontent_colour = 0", "looks: dialog: border_colour: missing"}));
 
 TEST(GameContentFile, AWholeListReads) {
     const std::expected<SGameContent, std::string> content =
@@ -543,19 +794,9 @@ INSTANTIATE_TEST_SUITE_P(
                                       kMenuOptions, kMenuSound, kMenuSlider)),
                  "menu: attract: movies: not a list"},
         SBadCase{menuThen(std::format("{}{}{}", kMenuOptions, kMenuSound, kMenuSlider)),
-                 "menu: features: missing"},
-        SBadCase{menuThen(std::format("{}{}{}[menu.features]\ncrosshair = true\n", kMenuOptions,
-                                      kMenuSound, kMenuSlider)),
-                 "menu: features: crosshair: not a key this file takes"},
-        SBadCase{
-            menuThen(std::format("{}{}{}[menu.features]\n", kMenuOptions, kMenuSound, kMenuSlider)),
-            "menu: features: difficulty: missing"},
-        SBadCase{menuThen(std::format("{}{}{}[menu.features]\ndifficulty = false\n", kMenuOptions,
-                                      kMenuSound, kMenuSlider)),
                  "menu: music: missing"},
-        SBadCase{menuThen(std::format("{}{}{}[menu.features]\ndifficulty = false\n"
-                                      "[menu.music]\nlow_rate = 'a.wav'\n",
-                                      kMenuOptions, kMenuSound, kMenuSlider)),
+        SBadCase{menuThen(std::format("{}{}{}[menu.music]\nlow_rate = 'a.wav'\n", kMenuOptions,
+                                      kMenuSound, kMenuSlider)),
                  "menu: music: high_rate: missing"},
         SBadCase{menuKeyed("align = 'right'"), "menu: align: not one of left, centre"},
         SBadCase{menuWith(kMenuTitle,
@@ -628,9 +869,8 @@ INSTANTIATE_TEST_SUITE_P(
                                       "height_percent = 25\nalpha = 1\nmirrored = 1\n",
                                       kMenuOptions, kMenuSound)),
                  "menu: sound: spectrum: mirrored: not true or false"},
-        SBadCase{menuThen(std::format("{}{}{}[menu.features]\ndifficulty = false\n"
-                                      "[menu.music]\ntempo = 1\n",
-                                      kMenuOptions, kMenuSound, kMenuSlider)),
+        SBadCase{menuThen(std::format("{}{}{}[menu.music]\ntempo = 1\n", kMenuOptions, kMenuSound,
+                                      kMenuSlider)),
                  "menu: music: tempo: not a key this file takes"},
         SBadCase{menuTopped(std::format("{}text_fonts = {{ large = 'a', small = 'b' }}\n",
                                         kMenuPosition)),
@@ -648,7 +888,7 @@ INSTANTIATE_TEST_SUITE_P(
 
 // The moon indicator's table whole but for what a case adds after its strings.
 constexpr std::string_view kMoonStrings =
-    "[loading_indicator.moon]\nmodel = 'moon.kfm'\nglow_texture = 'G.RAW'\n"
+    "[stories.loading_indicator.moon]\nmodel = 'moon.kfm'\nglow_texture = 'G.RAW'\n"
     "status_font = 'theme'\n";
 constexpr std::string_view kMoonIntegers =
     "window_size = 90\ncorner_x = 447\ncorner_y = 0\ncorner_size = 192\nfull_projection = 56\n"
@@ -695,70 +935,124 @@ INSTANTIATE_TEST_SUITE_P(
                  "controls: binding 1: z: not a key this file takes"},
         SBadCase{"[[controls.mode]]\nid = 'keyboard'\nlabel = 'K'\nmanual_aim = false\n"
                  "[controls.mode.defaults]\n[[controls.binding]]\naction = 'fire'",
-                 "controls: binding 1: label: missing"}));
+                 "controls: binding 1: label: missing"},
+        SBadCase{"[[controls.mode]]\nid = 'keyboard'\nlabel = 'K'\nmanual_aim = false\n"
+                 "[controls.mode.defaults]\n[[controls.binding]]\naction = 'fire'\nlabel = 'F'\n"
+                 "help = 1",
+                 "controls: binding 1: help: not a string"}));
 
 INSTANTIATE_TEST_SUITE_P(
     Fonts, CGameContentErrorTest,
     ::testing::Values(
-        SBadCase{"font = 1", "font: not a list of [[font]] tables"},
-        SBadCase{"[[font]]\nsize = 1", "font 1: size: not a key this file takes"},
-        SBadCase{"[[font]]\nfile = 'f.raw'", "font 1: id: missing"},
-        SBadCase{"[[font]]\nid = 'tiny'", "font 1: file: missing"},
-        SBadCase{"[[font]]\nid = 'tiny'\nfile = 'f.raw'\nwidth = 0",
-                 "font 1: width: not from 1 to 4096"},
-        SBadCase{"[[font]]\nid = 'tiny'\nfile = 'f.raw'\nwidth = 1\nheight = 1\ntransparent = 0\n"
-                 "space_width = 1\nshadow_x = 1",
-                 "font 1: own_colours: missing"},
-        SBadCase{"[[font]]\nid = 'tiny'\nfile = 'f.raw'\nwidth = 1\nheight = 1\ntransparent = 0\n"
-                 "space_width = 1\nshadow_x = 1\nown_colours = false",
-                 "font 1: y_offsets: not a list of offset tables"},
-        SBadCase{"[[font]]\nid = 'tiny'\nfile = 'f.raw'\nwidth = 1\nheight = 1\ntransparent = 0\n"
-                 "space_width = 1\nshadow_x = 1\nown_colours = false\ny_offsets = [1]",
-                 "font 1: y_offsets 1: not a table"},
-        SBadCase{"[[font]]\nid = 'tiny'\nfile = 'f.raw'\nwidth = 1\nheight = 1\ntransparent = 0\n"
-                 "space_width = 1\nshadow_x = 1\nown_colours = false\n"
-                 "y_offsets = [{ offset = 1, first = 0, last = 256 }]",
-                 "font 1: y_offsets 1: last: not from 0 to 255"},
-        SBadCase{"[[font]]\nid = 'tiny'\nfile = 'f.raw'\nwidth = 1\nheight = 1\ntransparent = 0\n"
-                 "space_width = 1\nshadow_x = 1\nown_colours = false\ny_offsets = []\n"
-                 "os_font = { height = 0 }",
-                 "font 1: os_font: height: not from 1 to 479"},
-        SBadCase{"[[font]]\nid = 'tiny'\nfile = 'f.raw'\nwidth = 1\nheight = 1\ntransparent = 0\n"
-                 "space_width = 1\nshadow_x = 1\nown_colours = false\ny_offsets = []\n"
-                 "[[font]]\nid = 'tiny'\nfile = 'g.raw'\nwidth = 1\nheight = 1\ntransparent = 0\n"
-                 "space_width = 1\nshadow_x = 1\nown_colours = false\ny_offsets = []",
-                 "font 2: id: tiny is another font's"},
-        SBadCase{"[[font]]\nid = 'tiny'\nfile = 'f.raw'\nwidth = 1\nheight = 1\ntransparent = 0\n"
-                 "space_width = 1\nshadow_x = 1\nown_colours = false\ny_offsets = [{ z = 1 }]",
-                 "font 1: y_offsets 1: z: not a key this file takes"},
-        SBadCase{"[[font]]\nid = 'tiny'\nfile = 'f.raw'\nwidth = 1\nheight = 1\ntransparent = 0\n"
-                 "space_width = 1\nshadow_x = 1\nown_colours = false\ny_offsets = []\nos_font = 1",
-                 "font 1: os_font: not a [os_font] table"},
-        SBadCase{"[[font]]\nid = 'tiny'\nfile = 'f.raw'\nwidth = 1\nheight = 1\ntransparent = 0\n"
-                 "space_width = 1\nshadow_x = 1\nown_colours = false\ny_offsets = []\n"
-                 "os_font = { z = 1 }",
-                 "font 1: os_font: z: not a key this file takes"}));
+        SBadCase{"looks.font = 1", "looks: font: not a list of [[font]] tables"},
+        SBadCase{"[[looks.font]]\nsize = 1", "looks: font 1: size: not a key this file takes"},
+        SBadCase{"[[looks.font]]\nfile = 'f.raw'", "looks: font 1: id: missing"},
+        SBadCase{"[[looks.font]]\nid = 'tiny'", "looks: font 1: file: missing"},
+        SBadCase{"[[looks.font]]\nid = 'tiny'\nfile = 'f.raw'\nwidth = 0",
+                 "looks: font 1: width: not from 1 to 4096"},
+        SBadCase{
+            "[[looks.font]]\nid = 'tiny'\nfile = 'f.raw'\nwidth = 1\nheight = 1\ntransparent = 0\n"
+            "space_width = 1\nshadow_x = 1",
+            "looks: font 1: own_colours: missing"},
+        SBadCase{
+            "[[looks.font]]\nid = 'tiny'\nfile = 'f.raw'\nwidth = 1\nheight = 1\ntransparent = 0\n"
+            "space_width = 1\nshadow_x = 1\nown_colours = false",
+            "looks: font 1: y_offsets: not a list of offset tables"},
+        SBadCase{
+            "[[looks.font]]\nid = 'tiny'\nfile = 'f.raw'\nwidth = 1\nheight = 1\ntransparent = 0\n"
+            "space_width = 1\nshadow_x = 1\nown_colours = false\ny_offsets = [1]",
+            "looks: font 1: y_offsets 1: not a table"},
+        SBadCase{
+            "[[looks.font]]\nid = 'tiny'\nfile = 'f.raw'\nwidth = 1\nheight = 1\ntransparent = 0\n"
+            "space_width = 1\nshadow_x = 1\nown_colours = false\n"
+            "y_offsets = [{ offset = 1, first = 0, last = 256 }]",
+            "looks: font 1: y_offsets 1: last: not from 0 to 255"},
+        SBadCase{
+            "[[looks.font]]\nid = 'tiny'\nfile = 'f.raw'\nwidth = 1\nheight = 1\ntransparent = 0\n"
+            "space_width = 1\nshadow_x = 1\nown_colours = false\ny_offsets = []\n"
+            "os_font = { height = 0 }",
+            "looks: font 1: os_font: height: not from 1 to 479"},
+        SBadCase{
+            "[[looks.font]]\nid = 'tiny'\nfile = 'f.raw'\nwidth = 1\nheight = 1\ntransparent = 0\n"
+            "space_width = 1\nshadow_x = 1\nown_colours = false\ny_offsets = []\n"
+            "[[looks.font]]\nid = 'tiny'\nfile = 'g.raw'\nwidth = 1\nheight = 1\ntransparent = 0\n"
+            "space_width = 1\nshadow_x = 1\nown_colours = false\ny_offsets = []",
+            "looks: font 2: id: tiny is another font's"},
+        SBadCase{
+            "[[looks.font]]\nid = 'tiny'\nfile = 'f.raw'\nwidth = 1\nheight = 1\ntransparent = 0\n"
+            "space_width = 1\nshadow_x = 1\nown_colours = false\ny_offsets = [{ z = 1 }]",
+            "looks: font 1: y_offsets 1: z: not a key this file takes"},
+        SBadCase{
+            "[[looks.font]]\nid = 'tiny'\nfile = 'f.raw'\nwidth = 1\nheight = 1\ntransparent = 0\n"
+            "space_width = 1\nshadow_x = 1\nown_colours = false\ny_offsets = []\nos_font = 1",
+            "looks: font 1: os_font: not a [os_font] table"},
+        SBadCase{
+            "[[looks.font]]\nid = 'tiny'\nfile = 'f.raw'\nwidth = 1\nheight = 1\ntransparent = 0\n"
+            "space_width = 1\nshadow_x = 1\nown_colours = false\ny_offsets = []\n"
+            "os_font = { z = 1 }",
+            "looks: font 1: os_font: z: not a key this file takes"}));
+
+// The startup table with its one picture, at its default 640x480.
+constexpr std::string_view kStartupPictures =
+    "[menu.startup]\npictures = [{ aspect = '4:3', picture = 'fangs', label_x = 320, "
+    "label_y = 240 }]\n";
+// The rest of what the startup table needs, all of it.
+constexpr std::string_view kStartupRest =
+    "label_font = 'theme'\nmovie_directory = 'video'\nmovie = 'opening.avi'\npicture_alpha = 0\n"
+    "return_alpha = 0\nlabel_colour = 0\nfit = 'stretch'\n";
 
 INSTANTIATE_TEST_SUITE_P(
     Startup, CGameContentErrorTest,
     ::testing::Values(
-        SBadCase{"startup = 1", "startup: not a [startup] table"},
-        SBadCase{"[startup]\nsplash = 1", "startup: splash: not a key this file takes"},
-        SBadCase{"[startup]\nlabel_font = 'theme'", "startup: picture: missing"},
-        SBadCase{"[startup]\npicture = 'fangs'\nlabel_font = 'theme'\nmovie_directory = 'video'\n"
-                 "movie = 'opening.avi'\npicture_alpha = 0x10000",
-                 "startup: picture_alpha: not from 0 to 65535"},
-        SBadCase{"[startup]\npicture = 'fangs'\nlabel_font = 'theme'\nmovie_directory = 'video'\n"
-                 "movie = 'opening.avi'\npicture_alpha = 0\nlabel_x = 0\nlabel_y = 0\n"
-                 "label_colour = 0",
-                 "startup: fit: missing"}));
+        SBadCase{"menu.startup = 1", "menu: startup: not a [startup] table"},
+        SBadCase{"[menu.startup]\nsplash = 1", "menu: startup: splash: not a key this file takes"},
+        SBadCase{"[menu.startup]\nlabel_font = 'theme'", "menu: startup: pictures: missing"},
+        SBadCase{"[menu.startup]\npictures = 'fangs'",
+                 "menu: startup: pictures: not a list of [[pictures]] tables"},
+        SBadCase{"[menu.startup]\npictures = [{ aspect = '4:3', picture = 'fangs', moon = 1 }]",
+                 "menu: startup: pictures 1: moon: not a key this file takes"},
+        SBadCase{"[menu.startup]\npictures = [{ aspect = '4', picture = 'fangs' }]",
+                 "menu: startup: pictures 1: aspect: not a width and height from 1 to 100, as "
+                 "\"16:9\""},
+        SBadCase{"[menu.startup]\npictures = [{ aspect = '4:3', picture = '' }]",
+                 "menu: startup: pictures 1: picture: missing"},
+        SBadCase{"[menu.startup]\npictures = [{ aspect = '4:3', picture = 'fangs', width = -1 }]",
+                 "menu: startup: pictures 1: width: not from 1 to 4096"},
+        SBadCase{"[menu.startup]\npictures = [{ aspect = '4:3', picture = 'fangs', label_x = 0 }]",
+                 "menu: startup: pictures 1: label_y: missing"},
+        SBadCase{"[menu.startup]\npictures = [{ aspect = '4:3', picture = 'fangs', width = 100, "
+                 "label_x = 100, label_y = 0 }]",
+                 "menu: startup: pictures 1: label_x: not from 0 to 99"},
+        SBadCase{"[menu.startup]\npictures = [{ aspect = '4:3', picture = 'fangs', label_x = 0, "
+                 "label_y = 480 }]",
+                 "menu: startup: pictures 1: label_y: not from 0 to 479"},
+        SBadCase{std::string(kStartupPictures), "menu: startup: label_font: missing"},
+        SBadCase{std::format("{}label_font = 'theme'\nmovie_directory = 'video'\n"
+                             "movie = 'opening.avi'\npicture_alpha = 0x10000",
+                             kStartupPictures),
+                 "menu: startup: picture_alpha: not from 0 to 65535"},
+        SBadCase{std::format("{}label_font = 'theme'\nmovie_directory = 'video'\n"
+                             "movie = 'opening.avi'\npicture_alpha = 0\nreturn_alpha = 0x10000",
+                             kStartupPictures),
+                 "menu: startup: return_alpha: not from 0 to 65535"},
+        SBadCase{std::format("{}label_font = 'theme'\nmovie_directory = 'video'\n"
+                             "movie = 'opening.avi'\npicture_alpha = 0\nreturn_alpha = 0\n"
+                             "label_colour = 0",
+                             kStartupPictures),
+                 "menu: startup: fit: missing"},
+        SBadCase{std::format("{}{}min_seconds = 'long'", kStartupPictures, kStartupRest),
+                 "menu: startup: min_seconds: not a number"},
+        SBadCase{std::format("{}{}min_seconds = -0.5", kStartupPictures, kStartupRest),
+                 "menu: startup: min_seconds: not from 0 to 60"},
+        SBadCase{std::format("{}{}min_seconds = 61", kStartupPictures, kStartupRest),
+                 "menu: startup: min_seconds: not from 0 to 60"}));
 
 // The sky scene's strings and whole numbers, before its real numbers.
 constexpr std::string_view kSkyStrings =
-    "[title_backdrop.sky_scene]\nmodel = 'moon.kfm'\ncheat_model = 'head.kfm'\n"
+    "[menu.backdrop.sky_scene]\nmodel = 'moon.kfm'\ncheat_model = 'head.kfm'\n"
     "bat_model = 'bat.kfm'\ncloud_image = 'cloud'\nframe_prefix = 'noc'\n";
 constexpr std::string_view kSkyWhole =
-    "[title_backdrop.sky_scene]\nmodel = 'moon.kfm'\ncheat_model = 'head.kfm'\n"
+    "[menu.backdrop.sky_scene]\nmodel = 'moon.kfm'\ncheat_model = 'head.kfm'\n"
     "bat_model = 'bat.kfm'\ncloud_image = 'cloud'\nframe_prefix = 'noc'\n"
     "bat_courses = ['menu1.pth']\ncheat_code = 666\nmoon_ambient = 640\nmoon_flat = 65536\n"
     "bat_count = 30\nbat_ambient = 8192\ncloud_size = 256\ncloud_shift_x = 5\n"
@@ -768,83 +1062,83 @@ constexpr std::string_view kSkyWhole =
 INSTANTIATE_TEST_SUITE_P(
     TitleBackdrop, CGameContentErrorTest,
     ::testing::Values(
-        SBadCase{"title_backdrop = 1", "title_backdrop: not a [title_backdrop] table"},
-        SBadCase{"[title_backdrop]\nno_such_style = 1",
-                 "title_backdrop: no_such_style: not a key this file takes"},
-        SBadCase{"[title_backdrop.figure_scene]\nmoon = 1",
-                 "title_backdrop: figure_scene: moon: not a key this file takes"},
-        SBadCase{"[title_backdrop.figure_scene]\nbackdrop = 'b'\ncheat_model = 'c'\n"
+        SBadCase{"menu.backdrop = 1", "menu: backdrop: not a [backdrop] table"},
+        SBadCase{"[menu.backdrop]\nno_such_style = 1",
+                 "menu: backdrop: no_such_style: not a key this file takes"},
+        SBadCase{"[menu.backdrop.figure_scene]\nmoon = 1",
+                 "menu: backdrop: figure_scene: moon: not a key this file takes"},
+        SBadCase{"[menu.backdrop.figure_scene]\nbackdrop = 'b'\ncheat_model = 'c'\n"
                  "frame_prefix = 'f'\nmodels = 1",
-                 "title_backdrop: figure_scene: models: not a list of model tables"},
-        SBadCase{"[title_backdrop.figure_scene]\nbackdrop = 'b'\nframe_prefix = 'f'",
-                 "title_backdrop: figure_scene: backdrop_alpha: missing"},
-        SBadCase{"[title_backdrop.figure_scene]\nframe_prefix = 'f'\nbackdrop_alpha = 1",
-                 "title_backdrop: figure_scene: backdrop_alpha: there is no backdrop"},
-        SBadCase{"[title_backdrop.figure_scene]\nbackdrop = 'b'",
-                 "title_backdrop: figure_scene: frame_prefix: missing"},
-        SBadCase{"[title_backdrop.figure_scene]\nbackdrop = 'b'\ncheat_model = 'c'\n"
+                 "menu: backdrop: figure_scene: models: not a list of model tables"},
+        SBadCase{"[menu.backdrop.figure_scene]\nbackdrop = 'b'\nframe_prefix = 'f'",
+                 "menu: backdrop: figure_scene: backdrop_alpha: missing"},
+        SBadCase{"[menu.backdrop.figure_scene]\nframe_prefix = 'f'\nbackdrop_alpha = 1",
+                 "menu: backdrop: figure_scene: backdrop_alpha: there is no backdrop"},
+        SBadCase{"[menu.backdrop.figure_scene]\nbackdrop = 'b'",
+                 "menu: backdrop: figure_scene: frame_prefix: missing"},
+        SBadCase{"[menu.backdrop.figure_scene]\nbackdrop = 'b'\ncheat_model = 'c'\n"
                  "frame_prefix = 'f'\nmodels = [{ file = 'a.kfm' }]",
-                 "title_backdrop: figure_scene: models 1: frame_wrap: missing"},
-        SBadCase{"[title_backdrop.figure_scene]\nbackdrop = 'b'\ncheat_model = 'c'\n"
+                 "menu: backdrop: figure_scene: models 1: frame_wrap: missing"},
+        SBadCase{"[menu.backdrop.figure_scene]\nbackdrop = 'b'\ncheat_model = 'c'\n"
                  "frame_prefix = 'f'\nmodels = [{ file = 'a.kfm', frame_wrap = 1 }]\n"
                  "steps_per_second = 1\n"
                  "backdrop_alpha = 0\ncheat_code = 0\nambient = 0\nframe_digits = 1\n"
                  "frame_count = 1\nframe_x = 0\nframe_y = 0\nframe_width = 1\nframe_height = 1\n"
                  "frame_alpha = 0\nprojection = 1\nframe_rate = 1\nframe_wrap = 1\n"
                  "camera_rotation = [2, 0, 0, 0, 0, 0, 0, 0, 0]",
-                 "title_backdrop: figure_scene: camera_rotation: not from -1 to 1"},
-        SBadCase{"[title_backdrop.figure_scene]\nbackdrop = 'b'\ncheat_model = 'c'\n"
+                 "menu: backdrop: figure_scene: camera_rotation: not from -1 to 1"},
+        SBadCase{"[menu.backdrop.figure_scene]\nbackdrop = 'b'\ncheat_model = 'c'\n"
                  "frame_prefix = 'f'\nmodels = [{ file = 'a.kfm', frame_wrap = 1 }]\n"
                  "steps_per_second = 1\n"
                  "backdrop_alpha = 0\ncheat_code = 0\nambient = 0\nframe_digits = 1\n"
                  "frame_count = 1\nframe_x = 0\nframe_y = 0\nframe_width = 1\nframe_height = 1\n"
                  "frame_alpha = 0\nprojection = 1\nframe_rate = 1\nframe_wrap = 1\n"
                  "camera_rotation = [nan, 0, 0, 0, 0, 0, 0, 0, 0]",
-                 "title_backdrop: figure_scene: camera_rotation: not from -1 to 1"},
-        SBadCase{"[title_backdrop.figure_scene]\nbackdrop = 'b'\ncheat_model = 'c'\n"
+                 "menu: backdrop: figure_scene: camera_rotation: not from -1 to 1"},
+        SBadCase{"[menu.backdrop.figure_scene]\nbackdrop = 'b'\ncheat_model = 'c'\n"
                  "frame_prefix = 'f'\nmodels = [{ file = 'a.kfm', frame_wrap = 1 }]\n"
                  "steps_per_second = 1\n"
                  "backdrop_alpha = 0\ncheat_code = 0\nambient = 0\nframe_digits = 1\n"
                  "frame_count = 1\nframe_x = 0\nframe_y = 0\nframe_width = 1\nframe_height = 1\n"
                  "frame_alpha = 0\nprojection = 1\nframe_rate = 1\nframe_wrap = 1\n"
                  "camera_rotation = [1, 0, 0, 0, 1, 0, 0, 0, 1]\ncamera_origin = [nan, 0, 0]",
-                 "title_backdrop: figure_scene: camera_origin: not from -65536 to 65536"},
-        SBadCase{"[title_backdrop.sky_scene]\nstars = 1",
-                 "title_backdrop: sky_scene: stars: not a key this file takes"},
-        SBadCase{"[title_backdrop.sky_scene]\ncheat_model = 'h'",
-                 "title_backdrop: sky_scene: model: missing"},
-        SBadCase{"[title_backdrop.sky_scene]\nmodel = 'm'\ncheat_model = 'h'\nbat_model = 'b'\n"
+                 "menu: backdrop: figure_scene: camera_origin: not from -65536 to 65536"},
+        SBadCase{"[menu.backdrop.sky_scene]\nstars = 1",
+                 "menu: backdrop: sky_scene: stars: not a key this file takes"},
+        SBadCase{"[menu.backdrop.sky_scene]\ncheat_model = 'h'",
+                 "menu: backdrop: sky_scene: model: missing"},
+        SBadCase{"[menu.backdrop.sky_scene]\nmodel = 'm'\ncheat_model = 'h'\nbat_model = 'b'\n"
                  "cloud_image = 'c'\nframe_prefix = 'n'",
-                 "title_backdrop: sky_scene: bat_courses: missing"},
-        SBadCase{std::format("{}", kSkyWhole), "title_backdrop: sky_scene: start_phase: missing"},
+                 "menu: backdrop: sky_scene: bat_courses: missing"},
+        SBadCase{std::format("{}", kSkyWhole), "menu: backdrop: sky_scene: start_phase: missing"},
         SBadCase{std::format("{}start_phase = 'a'\n", kSkyWhole),
-                 "title_backdrop: sky_scene: start_phase: not a number"},
+                 "menu: backdrop: sky_scene: start_phase: not a number"},
         SBadCase{std::format("{}start_phase = 1.5\n", kSkyWhole),
-                 "title_backdrop: sky_scene: start_phase: not from 0 to 1"},
+                 "menu: backdrop: sky_scene: start_phase: not from 0 to 1"},
         SBadCase{std::format("{}start_phase = nan\n", kSkyWhole),
-                 "title_backdrop: sky_scene: start_phase: not from 0 to 1"},
+                 "menu: backdrop: sky_scene: start_phase: not from 0 to 1"},
         SBadCase{std::format("{}start_phase = -0.5\n", kSkyWhole),
-                 "title_backdrop: sky_scene: start_phase: not from 0 to 1"},
+                 "menu: backdrop: sky_scene: start_phase: not from 0 to 1"},
         SBadCase{std::format("{}bat_courses = 1", kSkyStrings),
-                 "title_backdrop: sky_scene: bat_courses: not a list"},
+                 "menu: backdrop: sky_scene: bat_courses: not a list"},
         SBadCase{std::format("{}bat_courses = ['a']\ncheat_code = -1", kSkyStrings),
-                 "title_backdrop: sky_scene: cheat_code: not from 0 to 99999"},
+                 "menu: backdrop: sky_scene: cheat_code: not from 0 to 99999"},
         SBadCase{std::format("{}start_phase = 0.25\nturn_per_second = 0.0125\nrest_phase = 0.58\n"
                              "projection = 112\nswing = 48\ndepth = 72\nbat_speed = 20\n"
                              "bat_animation_speed = 30\nbat_scatter = 5\nframe_rate = 12\n"
                              "frame_wrap = 60\n",
                              kSkyWhole),
-                 "title_backdrop: sky_scene: moon_light: not a list of 3"},
-        SBadCase{"[title_backdrop]\ntiled_scroll = 1",
-                 "title_backdrop: tiled_scroll: not a [tiled_scroll] table"},
-        SBadCase{"[title_backdrop]\nsky_scene = 1",
-                 "title_backdrop: sky_scene: not a [sky_scene] table"},
-        SBadCase{"[title_backdrop]\nfigure_scene = 1",
-                 "title_backdrop: figure_scene: not a [figure_scene] table"}));
+                 "menu: backdrop: sky_scene: moon_light: not a list of 3"},
+        SBadCase{"[menu.backdrop]\ntiled_scroll = 1",
+                 "menu: backdrop: tiled_scroll: not a [tiled_scroll] table"},
+        SBadCase{"[menu.backdrop]\nsky_scene = 1",
+                 "menu: backdrop: sky_scene: not a [sky_scene] table"},
+        SBadCase{"[menu.backdrop]\nfigure_scene = 1",
+                 "menu: backdrop: figure_scene: not a [figure_scene] table"}));
 
 // A figure scene's keys in their read order, each part whole.
 constexpr std::string_view kFigureStrings =
-    "[title_backdrop.figure_scene]\nbackdrop = 'b'\ncheat_model = 'c'\nframe_prefix = 'f'\n";
+    "[menu.backdrop.figure_scene]\nbackdrop = 'b'\ncheat_model = 'c'\nframe_prefix = 'f'\n";
 constexpr std::string_view kFigureIntegers =
     "backdrop_alpha = 0\nsteps_per_second = 1\ncheat_code = 0\nambient = 0\nframe_digits = 1\n"
     "frame_count = 1\nframe_x = 0\nframe_y = 0\nframe_width = 1\nframe_height = 1\n"
@@ -862,44 +1156,44 @@ INSTANTIATE_TEST_SUITE_P(
     FigureScene, CGameContentErrorTest,
     ::testing::Values(
         SBadCase{std::format("{}models = [1]", kFigureStrings),
-                 "title_backdrop: figure_scene: models 1: not a table"},
+                 "menu: backdrop: figure_scene: models 1: not a table"},
         SBadCase{std::format("{}models = [{{ z = 1 }}]", kFigureStrings),
-                 "title_backdrop: figure_scene: models 1: z: not a key this file takes"},
+                 "menu: backdrop: figure_scene: models 1: z: not a key this file takes"},
         SBadCase{std::format("{}models = [{{ frame_wrap = 1 }}]", kFigureStrings),
-                 "title_backdrop: figure_scene: models 1: file: missing"},
-        SBadCase{"[title_backdrop.figure_scene]\nframe_prefix = 'f'\nbackdrop = 1",
-                 "title_backdrop: figure_scene: backdrop: not a string"},
+                 "menu: backdrop: figure_scene: models 1: file: missing"},
+        SBadCase{"[menu.backdrop.figure_scene]\nframe_prefix = 'f'\nbackdrop = 1",
+                 "menu: backdrop: figure_scene: backdrop: not a string"},
         SBadCase{std::format("{}backdrop_alpha = 0\nsteps_per_second = 0", kFigureStrings),
-                 "title_backdrop: figure_scene: steps_per_second: not from 1 to 1000"},
+                 "menu: backdrop: figure_scene: steps_per_second: not from 1 to 1000"},
         SBadCase{std::format("{}{}", kFigureStrings, kFigureIntegers),
-                 "title_backdrop: figure_scene: projection: missing"},
+                 "menu: backdrop: figure_scene: projection: missing"},
         SBadCase{figureCamera(""),
-                 "title_backdrop: figure_scene: camera_rotation: not a list of 9"},
+                 "menu: backdrop: figure_scene: camera_rotation: not a list of 9"},
         SBadCase{figureCamera("camera_rotation = [0]"),
-                 "title_backdrop: figure_scene: camera_rotation: not a list of 9"},
+                 "menu: backdrop: figure_scene: camera_rotation: not a list of 9"},
         SBadCase{figureCamera("camera_rotation = ['a', 0, 0, 0, 0, 0, 0, 0, 0]"),
-                 "title_backdrop: figure_scene: camera_rotation: not from -1 to 1"},
+                 "menu: backdrop: figure_scene: camera_rotation: not from -1 to 1"},
         SBadCase{figureCamera("camera_rotation = [-2, 0, 0, 0, 0, 0, 0, 0, 0]"),
-                 "title_backdrop: figure_scene: camera_rotation: not from -1 to 1"},
+                 "menu: backdrop: figure_scene: camera_rotation: not from -1 to 1"},
         SBadCase{figureCamera(kFigureRotation),
-                 "title_backdrop: figure_scene: camera_origin: not a list of 3"},
+                 "menu: backdrop: figure_scene: camera_origin: not a list of 3"},
         SBadCase{figureCamera(std::format("{}camera_origin = [0]", kFigureRotation)),
-                 "title_backdrop: figure_scene: camera_origin: not a list of 3"},
+                 "menu: backdrop: figure_scene: camera_origin: not a list of 3"},
         SBadCase{figureCamera(std::format("{}camera_origin = ['a', 0, 0]", kFigureRotation)),
-                 "title_backdrop: figure_scene: camera_origin: not from -65536 to 65536"},
+                 "menu: backdrop: figure_scene: camera_origin: not from -65536 to 65536"},
         SBadCase{figureCamera(std::format("{}camera_origin = [-70000, 0, 0]", kFigureRotation)),
-                 "title_backdrop: figure_scene: camera_origin: not from -65536 to 65536"},
+                 "menu: backdrop: figure_scene: camera_origin: not from -65536 to 65536"},
         SBadCase{figureCamera(std::format("{}camera_origin = [70000, 0, 0]", kFigureRotation)),
-                 "title_backdrop: figure_scene: camera_origin: not from -65536 to 65536"},
+                 "menu: backdrop: figure_scene: camera_origin: not from -65536 to 65536"},
         SBadCase{figureCamera(std::format("{}{}", kFigureRotation, kFigureOrigin)),
-                 "title_backdrop: figure_scene: light: not a list of 3"},
+                 "menu: backdrop: figure_scene: light: not a list of 3"},
         SBadCase{figureCamera(std::format("{}{}light = [0, 0, 0]\nflat = [0, 0, 0]\n",
                                           kFigureRotation, kFigureOrigin)),
-                 "title_backdrop: figure_scene: fit: missing"}));
+                 "menu: backdrop: figure_scene: fit: missing"}));
 
 // A tiled scroll's names and tile lists, then its whole numbers but the hand's alpha range.
 constexpr std::string_view kTiledNames =
-    "[title_backdrop.tiled_scroll]\ntile = 't'\nhand = 'h'\noverlay = 'o'\n";
+    "[menu.backdrop.tiled_scroll]\ntile = 't'\nhand = 'h'\noverlay = 'o'\n";
 constexpr std::string_view kTiledLists = "columns = [320, -320]\nrows = [0, 480]\n";
 constexpr std::string_view kTiledSteps =
     "step_x = 2\nstep_y = -1\nsteps_per_second = 60\nwrap_x_above = 639\nwrap_x_to = -640\n"
@@ -908,107 +1202,108 @@ constexpr std::string_view kTiledSteps =
 
 INSTANTIATE_TEST_SUITE_P(
     TiledScroll, CGameContentErrorTest,
-    ::testing::Values(SBadCase{"[title_backdrop.tiled_scroll]\nsize = 1",
-                               "title_backdrop: tiled_scroll: size: not a key this file takes"},
-                      SBadCase{"[title_backdrop.tiled_scroll]\nhand = 'h'",
-                               "title_backdrop: tiled_scroll: tile: missing"},
+    ::testing::Values(SBadCase{"[menu.backdrop.tiled_scroll]\nsize = 1",
+                               "menu: backdrop: tiled_scroll: size: not a key this file takes"},
+                      SBadCase{"[menu.backdrop.tiled_scroll]\nhand = 'h'",
+                               "menu: backdrop: tiled_scroll: tile: missing"},
                       SBadCase{std::string(kTiledNames),
-                               "title_backdrop: tiled_scroll: columns: not a list of 2"},
+                               "menu: backdrop: tiled_scroll: columns: not a list of 2"},
                       SBadCase{std::format("{}columns = [1]", kTiledNames),
-                               "title_backdrop: tiled_scroll: columns: not a list of 2"},
+                               "menu: backdrop: tiled_scroll: columns: not a list of 2"},
                       SBadCase{std::format("{}columns = ['a', 0]", kTiledNames),
-                               "title_backdrop: tiled_scroll: columns: not from -640 to 640"},
+                               "menu: backdrop: tiled_scroll: columns: not from -640 to 640"},
                       SBadCase{std::format("{}columns = [-641, 0]", kTiledNames),
-                               "title_backdrop: tiled_scroll: columns: not from -640 to 640"},
+                               "menu: backdrop: tiled_scroll: columns: not from -640 to 640"},
                       SBadCase{std::format("{}columns = [641, 0]", kTiledNames),
-                               "title_backdrop: tiled_scroll: columns: not from -640 to 640"},
+                               "menu: backdrop: tiled_scroll: columns: not from -640 to 640"},
                       SBadCase{std::format("{}{}step_x = 640", kTiledNames, kTiledLists),
-                               "title_backdrop: tiled_scroll: step_x: not from -639 to 639"},
+                               "menu: backdrop: tiled_scroll: step_x: not from -639 to 639"},
                       SBadCase{
                           std::format("{}{}{}hand_alpha_low = 2\nhand_alpha_high = 1", kTiledNames,
                                       kTiledLists, kTiledSteps),
-                          "title_backdrop: tiled_scroll: hand_alpha_low: above hand_alpha_high"},
+                          "menu: backdrop: tiled_scroll: hand_alpha_low: above hand_alpha_high"},
                       SBadCase{std::format("{}{}{}hand_alpha_low = 1\nhand_alpha_high = 2",
                                            kTiledNames, kTiledLists, kTiledSteps),
-                               "title_backdrop: tiled_scroll: fit: missing"}));
+                               "menu: backdrop: tiled_scroll: fit: missing"}));
 
 INSTANTIATE_TEST_SUITE_P(
     LoadingIndicator, CGameContentErrorTest,
     ::testing::Values(
-        SBadCase{"loading_indicator = 1", "loading_indicator: not a [loading_indicator] table"},
-        SBadCase{"[loading_indicator]\nbar = 1",
-                 "loading_indicator: bar: not a key this file takes"},
-        SBadCase{"[loading_indicator.icon]\nspin = 1",
-                 "loading_indicator: icon: spin: not a key this file takes"},
-        SBadCase{"[loading_indicator.icon]\nx = 75\ny = 298\nwidth = 128\nheight = 128\n"
-                 "alpha_start = 0\nalpha_end = 1\nframes = 0",
-                 "loading_indicator: icon: frames: not from 1 to 1000"},
-        SBadCase{"[loading_indicator.icon]\nx = 75\ny = 298\nwidth = 128\nheight = 128\n"
-                 "alpha_start = 0\nalpha_end = 1\nframes = 12",
-                 "loading_indicator: icon: always_random: missing"},
-        SBadCase{"[[loading]]\nid = \"a\"\nfit = 'stretch'\nicon = 1",
-                 "loading 1: icon: not a string"},
-        SBadCase{"[loading_indicator.progress_bar]\nwidth = 1",
-                 "loading_indicator: progress_bar: width: not a key this file takes"},
-        SBadCase{"[loading_indicator.progress_bar]\nheight = 3",
-                 "loading_indicator: progress_bar: height: not from 4 to 479"},
-        SBadCase{"[loading_indicator.progress_bar]\nheight = 20\nframe_colour = 0\n"
+        SBadCase{"stories.loading_indicator = 1",
+                 "stories: loading_indicator: not a [loading_indicator] table"},
+        SBadCase{"[stories.loading_indicator]\nbar = 1",
+                 "stories: loading_indicator: bar: not a key this file takes"},
+        SBadCase{"[stories.loading_indicator.icon]\nspin = 1",
+                 "stories: loading_indicator: icon: spin: not a key this file takes"},
+        SBadCase{"[stories.loading_indicator.icon]\nx = 75",
+                 "stories: loading_indicator: icon: x: not a key this file takes"},
+        SBadCase{"[stories.loading_indicator.icon]\nalpha_start = 0\nalpha_end = 1\nframes = 0",
+                 "stories: loading_indicator: icon: frames: not from 1 to 1000"},
+        SBadCase{"[stories.loading_indicator.icon]\nalpha_start = 0\nalpha_end = 1\nframes = 12",
+                 "stories: loading_indicator: icon: always_random: missing"},
+        SBadCase{"[stories.loading_indicator.progress_bar]\nwidth = 1",
+                 "stories: loading_indicator: progress_bar: width: not a key this file takes"},
+        SBadCase{"[stories.loading_indicator.progress_bar]\nheight = 3",
+                 "stories: loading_indicator: progress_bar: height: not from 4 to 479"},
+        SBadCase{"[stories.loading_indicator.progress_bar]\nheight = 20\nframe_colour = 0\n"
                  "trough_colour = 0\nbar_colour = 4",
-                 "loading_indicator: progress_bar: status_font: missing"},
-        SBadCase{"[loading_indicator.moon]\nspin = 1",
-                 "loading_indicator: moon: spin: not a key this file takes"},
-        SBadCase{"[loading_indicator.moon]\nglow_texture = 'G.RAW'",
-                 "loading_indicator: moon: model: missing"},
+                 "stories: loading_indicator: progress_bar: status_font: missing"},
+        SBadCase{"[stories.loading_indicator.moon]\nspin = 1",
+                 "stories: loading_indicator: moon: spin: not a key this file takes"},
+        SBadCase{"[stories.loading_indicator.moon]\nglow_texture = 'G.RAW'",
+                 "stories: loading_indicator: moon: model: missing"},
         SBadCase{std::format("{}window_size = 0\n", kMoonStrings),
-                 "loading_indicator: moon: window_size: not from 1 to 480"},
+                 "stories: loading_indicator: moon: window_size: not from 1 to 480"},
         SBadCase{std::format("{}{}", kMoonStrings, kMoonIntegers),
-                 "loading_indicator: moon: default_tint: not a list of 3"},
+                 "stories: loading_indicator: moon: default_tint: not a list of 3"},
         SBadCase{std::format("{}{}default_tint = [0, 0, 0x10000]\n", kMoonStrings, kMoonIntegers),
-                 "loading_indicator: moon: default_tint: not from 0 to 65280"},
+                 "stories: loading_indicator: moon: default_tint: not from 0 to 65280"},
         SBadCase{std::format("{}{}default_tint = [0, 0, 0]\nstatus_box = [1, 2, 3]\n", kMoonStrings,
                              kMoonIntegers),
-                 "loading_indicator: moon: status_box: not a list of 4"},
+                 "stories: loading_indicator: moon: status_box: not a list of 4"},
         SBadCase{std::format("{}{}default_tint = [0, 0]\n", kMoonStrings, kMoonIntegers),
-                 "loading_indicator: moon: default_tint: not a list of 3"},
+                 "stories: loading_indicator: moon: default_tint: not a list of 3"},
         SBadCase{std::format("{}{}default_tint = ['a', 0, 0]\n", kMoonStrings, kMoonIntegers),
-                 "loading_indicator: moon: default_tint: not from 0 to 65280"},
+                 "stories: loading_indicator: moon: default_tint: not from 0 to 65280"},
         SBadCase{std::format("{}{}default_tint = [-1, 0, 0]\n", kMoonStrings, kMoonIntegers),
-                 "loading_indicator: moon: default_tint: not from 0 to 65280"},
+                 "stories: loading_indicator: moon: default_tint: not from 0 to 65280"},
         SBadCase{std::format("{}{}default_tint = [0, 0, 0]\n", kMoonStrings, kMoonIntegers),
-                 "loading_indicator: moon: status_box: not a list of 4"},
+                 "stories: loading_indicator: moon: status_box: not a list of 4"},
         SBadCase{std::format("{}{}default_tint = [0, 0, 0]\nstatus_box = ['a', 0, 0, 0]\n",
                              kMoonStrings, kMoonIntegers),
-                 "loading_indicator: moon: status_box: not from 0 to 640"},
+                 "stories: loading_indicator: moon: status_box: not from 0 to 640"},
         SBadCase{std::format("{}{}default_tint = [0, 0, 0]\nstatus_box = [-1, 0, 0, 0]\n",
                              kMoonStrings, kMoonIntegers),
-                 "loading_indicator: moon: status_box: not from 0 to 640"},
+                 "stories: loading_indicator: moon: status_box: not from 0 to 640"},
         SBadCase{std::format("{}{}default_tint = [0, 0, 0]\nstatus_box = [641, 0, 0, 0]\n",
                              kMoonStrings, kMoonIntegers),
-                 "loading_indicator: moon: status_box: not from 0 to 640"},
-        SBadCase{"[loading_indicator.progress_bar]\nheight = 20\nframe_colour = 0\n"
+                 "stories: loading_indicator: moon: status_box: not from 0 to 640"},
+        SBadCase{"[stories.loading_indicator.progress_bar]\nheight = 20\nframe_colour = 0\n"
                  "trough_colour = 0\nbar_colour = 4\nstatus_font = 'theme'\n"
                  "status_box_colour = 256",
-                 "loading_indicator: progress_bar: status_box_colour: not from 0 to 255"},
-        SBadCase{"[loading_indicator]\nicon = 1", "loading_indicator: icon: not a [icon] table"},
-        SBadCase{"[loading_indicator]\nmoon = 1", "loading_indicator: moon: not a [moon] table"},
-        SBadCase{"[loading_indicator]\nprogress_bar = 1",
-                 "loading_indicator: progress_bar: not a [progress_bar] table"}));
+                 "stories: loading_indicator: progress_bar: status_box_colour: not from 0 to 255"},
+        SBadCase{"[stories.loading_indicator]\nicon = 1",
+                 "stories: loading_indicator: icon: not a [icon] table"},
+        SBadCase{"[stories.loading_indicator]\nmoon = 1",
+                 "stories: loading_indicator: moon: not a [moon] table"},
+        SBadCase{"[stories.loading_indicator]\nprogress_bar = 1",
+                 "stories: loading_indicator: progress_bar: not a [progress_bar] table"}));
 
 INSTANTIATE_TEST_SUITE_P(
     Difficulties, CGameContentErrorTest,
     ::testing::Values(
-        SBadCase{"[story_select.story_list]\nfull_install_probe = 'a.pod'\nloading_frames = 1\n"
+        SBadCase{"[stories.select.story_list]\nfull_install_probe = 'a.pod'\nloading_frames = 1\n"
                  "difficulty = 1",
-                 "story_select: story_list: difficulty: not a list of [[difficulty]] tables"},
-        SBadCase{"[story_select.story_list]\nfull_install_probe = 'a.pod'\nloading_frames = 1\n"
-                 "[[story_select.story_list.difficulty]]\nname = 'x'",
-                 "story_select: story_list: difficulty 1: name: not a key this file takes"},
-        SBadCase{"[story_select.story_list]\nfull_install_probe = 'a.pod'\nloading_frames = 1\n"
-                 "[[story_select.story_list.difficulty]]\npuzzle = 0",
-                 "story_select: story_list: difficulty 1: label: missing"},
-        SBadCase{"[story_select.story_list]\nfull_install_probe = 'a.pod'\nloading_frames = 1\n"
-                 "[[story_select.story_list.difficulty]]\nlabel = 'Hard'\npuzzle = 2",
-                 "story_select: story_list: difficulty 1: puzzle: not from 0 to 1"}));
+                 "stories: select: story_list: difficulty: not a list of [[difficulty]] tables"},
+        SBadCase{"[stories.select.story_list]\nfull_install_probe = 'a.pod'\nloading_frames = 1\n"
+                 "[[stories.select.story_list.difficulty]]\nname = 'x'",
+                 "stories: select: story_list: difficulty 1: name: not a key this file takes"},
+        SBadCase{"[stories.select.story_list]\nfull_install_probe = 'a.pod'\nloading_frames = 1\n"
+                 "[[stories.select.story_list.difficulty]]\npuzzle = 0",
+                 "stories: select: story_list: difficulty 1: label: missing"},
+        SBadCase{"[stories.select.story_list]\nfull_install_probe = 'a.pod'\nloading_frames = 1\n"
+                 "[[stories.select.story_list.difficulty]]\nlabel = 'Hard'\npuzzle = 2",
+                 "stories: select: story_list: difficulty 1: puzzle: not from 0 to 1"}));
 
 TEST(GameContentFile, BlairWitchOnesDifficultiesReadInOrder) {
     const auto games = getEmbeddedGames();
@@ -1036,12 +1331,13 @@ TEST(GameContentFile, BlairWitchOnesFrontEndReads) {
     EXPECT_EQ(content->menu->top, 50);
     EXPECT_EQ(content->menu->titled_top, 25);
     EXPECT_EQ(content->menu->page_tops.at("graphic"), 50);
-    EXPECT_TRUE(content->menu->features.difficulty);
+    EXPECT_EQ(content->difficulty, SDifficulty{.options = true});
+    EXPECT_EQ(content->script, SScriptRun{.steps_per_frame = 1551});
     EXPECT_FALSE(content->menu->attract.has_value());
     ASSERT_TRUE(content->controls.has_value());
     EXPECT_EQ(content->controls->modes.size(), 3U);
     EXPECT_EQ(content->controls->bindings.front(),
-              (SBindingRowSpec{.action = "fire", .label = "Fire / Action"}));
+              (SBindingRowSpec{.action = "fire", .label = "Fire / Action", .help = {}}));
     ASSERT_EQ(content->stories.size(), 1U);
     EXPECT_EQ(content->stories.front().year, 1941);
     EXPECT_EQ(content->stories.front().chapters.front().mission, "hq-bw1.msn");
@@ -1060,6 +1356,7 @@ TEST(GameContentFile, BlairWitchTwosFrontEndReads) {
     EXPECT_TRUE(content->figure_scene->models.empty());
     EXPECT_TRUE(content->figure_scene->cheat_model.empty());
     EXPECT_EQ(content->figure_scene->frame_count, 75);
+    EXPECT_EQ(content->death, SDeath{.fades = false});
     ASSERT_TRUE(content->menu.has_value());
     const SMenuLayout &menu = *content->menu;
     EXPECT_EQ(menu.align, EMenuAlign::Centre);
@@ -1239,84 +1536,161 @@ INSTANTIATE_TEST_SUITE_P(
                           "[menu.footer]\nfont = 'small_editor'\ncolour = 256\n", kMenuCalibration),
                  "menu: footer: colour: not from 0 to 255"}));
 
+// A stretched loading picture whose one version, 4:3 and 100 by 50, takes these keys too.
+std::string loadingWith(std::string_view keys) {
+    return std::format(
+        "[[stories.loading]]\nid = \"a\"\nfit = 'stretch'\n"
+        "pictures = [{{ aspect = '4:3', picture = 'p', width = 100, height = 50{} }}]",
+        keys);
+}
+
+// A version's aspect is "width:height", each a whole number from 1 to 100, and its art's sides
+// from 1 to 4096 pixels.
+INSTANTIATE_TEST_SUITE_P(
+    PictureVersion, CGameContentErrorTest,
+    ::testing::Values(
+        SBadCase{"[[stories.loading]]\nid = \"a\"\nfit = 'stretch'\n"
+                 "pictures = [{ aspect = 4, picture = 'p' }]",
+                 "stories: loading 1: pictures 1: aspect: not a string"},
+        SBadCase{"[[stories.loading]]\nid = \"a\"\nfit = 'stretch'\n"
+                 "pictures = [{ aspect = '4x3', picture = 'p' }]",
+                 "stories: loading 1: pictures 1: aspect: not a width and height from 1 to 100, "
+                 "as \"16:9\""},
+        SBadCase{"[[stories.loading]]\nid = \"a\"\nfit = 'stretch'\n"
+                 "pictures = [{ aspect = '0:3', picture = 'p' }]",
+                 "stories: loading 1: pictures 1: aspect: not a width and height from 1 to 100, "
+                 "as \"16:9\""},
+        SBadCase{"[[stories.loading]]\nid = \"a\"\nfit = 'stretch'\n"
+                 "pictures = [{ aspect = '4:101', picture = 'p' }]",
+                 "stories: loading 1: pictures 1: aspect: not a width and height from 1 to 100, "
+                 "as \"16:9\""},
+        SBadCase{"[[stories.loading]]\nid = \"a\"\nfit = 'stretch'\n"
+                 "pictures = [{ aspect = '4:', picture = 'p' }]",
+                 "stories: loading 1: pictures 1: aspect: not a width and height from 1 to 100, "
+                 "as \"16:9\""},
+        SBadCase{"[[stories.loading]]\nid = \"a\"\nfit = 'stretch'\n"
+                 "pictures = [{ aspect = '4:3', picture = 1 }]",
+                 "stories: loading 1: pictures 1: picture: not a string"},
+        SBadCase{"[[stories.loading]]\nid = \"a\"\nfit = 'stretch'\n"
+                 "pictures = [{ aspect = '4:3', picture = 'p', width = 0 }]",
+                 "stories: loading 1: pictures 1: width: not from 1 to 4096"},
+        SBadCase{"[[stories.loading]]\nid = \"a\"\nfit = 'stretch'\n"
+                 "pictures = [{ aspect = '4:3', picture = 'p', height = 4097 }]",
+                 "stories: loading 1: pictures 1: height: not from 1 to 4096"}));
+
 INSTANTIATE_TEST_SUITE_P(
     Loading, CGameContentErrorTest,
     ::testing::Values(
-        SBadCase{"[[loading]]\nx = 1", "loading 1: x: not a key this file takes"},
-        SBadCase{"[[loading]]\nid = \"a b\"",
-                 "loading 1: id: only letters, digits, '.', '_' and '-'"},
-        SBadCase{"[[loading]]\nid = \"a\"\nmoon = 1", "loading 1: moon: not a [moon] table"},
-        SBadCase{"[[loading]]\nid = \"a\"\nmoon = { z = 1 }",
-                 "loading 1: moon: z: not a key this file takes"},
-        SBadCase{"[[loading]]\nid = \"a\"\nmoon = { y = 1 }", "loading 1: moon: x: missing"},
-        SBadCase{"[[loading]]\nid = \"a\"\nmoon = { x = 1 }", "loading 1: moon: y: missing"},
-        SBadCase{"[[loading]]\nid = \"a\"\nmoon = { x = 1, y = 1 }",
-                 "loading 1: moon: tint: not a list of red, green and blue"},
-        SBadCase{"[[loading]]\nid = \"a\"\nmoon = { x = 1, y = 1, tint = [1, 2] }",
-                 "loading 1: moon: tint: not a list of red, green and blue"},
-        SBadCase{"[[loading]]\nid = \"a\"\nmoon = { x = 1, y = 1, tint = [1, 2, \"3\"] }",
-                 "loading 1: moon: tint: not from 0 to 0xff00"},
-        SBadCase{"[[loading]]\nid = \"a\"\nmoon = { x = 1, y = 1, tint = [1, -2, 3] }",
-                 "loading 1: moon: tint: not from 0 to 0xff00"},
-        SBadCase{"[[loading]]\nid = \"a\"\nmoon = { x = 1, y = 1, tint = [0xff01, 2, 3] }",
-                 "loading 1: moon: tint: not from 0 to 0xff00"},
-        SBadCase{"[[loading]]\nid = \"a\"\nrandom = 1", "loading 1: random: not true or false"},
-        SBadCase{"[[loading]]\nid = \"a\"\nfit = 'stretch'\n[[loading]]\nid = \"a\"\n"
-                 "fit = 'stretch'",
-                 "loading 2: id: a is another loading's"},
-        SBadCase{"[[loading]]\nid = \"a\"", "loading 1: fit: missing"},
-        SBadCase{"[[loading]]\nid = \"a\"\nfit = 'fill'",
-                 "loading 1: fit: not one of keep_aspect, stretch"},
-        SBadCase{"[[loading]]\nid = \"a\"\nfit = 'keep_aspect'\nanchor = 'top'",
-                 "loading 1: anchor: not one of centre, left, right"},
-        SBadCase{"[[loading]]\nid = \"a\"\nfit = 'stretch'\nanchor = 'left'",
-                 "loading 1: anchor: a stretched picture has none"},
-        SBadCase{"[[loading]]\nid = \"a\"\nfit = 1", "loading 1: fit: not a string"},
-        SBadCase{"[[loading]]\nid = \"a\"\nfit = 'keep_aspect'\nanchor = 1",
-                 "loading 1: anchor: not a string"}));
+        SBadCase{"[[stories.loading]]\nx = 1", "stories: loading 1: x: not a key this file takes"},
+        SBadCase{"[[stories.loading]]\nid = \"a b\"",
+                 "stories: loading 1: id: only letters, digits, '.', '_' and '-'"},
+        SBadCase{loadingWith(", moon = 1"),
+                 "stories: loading 1: pictures 1: moon: not a [moon] table"},
+        SBadCase{loadingWith(", moon = { z = 1 }"),
+                 "stories: loading 1: pictures 1: moon: z: not a key this file takes"},
+        SBadCase{loadingWith(", moon = { y = 1 }"),
+                 "stories: loading 1: pictures 1: moon: x: missing"},
+        SBadCase{loadingWith(", moon = { x = 1 }"),
+                 "stories: loading 1: pictures 1: moon: y: missing"},
+        SBadCase{loadingWith(", moon = { x = 100, y = 1 }"),
+                 "stories: loading 1: pictures 1: moon: x: not from 0 to 99"},
+        SBadCase{loadingWith(", moon = { x = 1, y = 50 }"),
+                 "stories: loading 1: pictures 1: moon: y: not from 0 to 49"},
+        SBadCase{loadingWith(", moon = { x = 1, y = 1 }"),
+                 "stories: loading 1: pictures 1: moon: tint: not a list of red, green and blue"},
+        SBadCase{loadingWith(", moon = { x = 1, y = 1, tint = [1, 2] }"),
+                 "stories: loading 1: pictures 1: moon: tint: not a list of red, green and blue"},
+        SBadCase{loadingWith(", moon = { x = 1, y = 1, tint = [1, 2, \"3\"] }"),
+                 "stories: loading 1: pictures 1: moon: tint: not from 0 to 0xff00"},
+        SBadCase{loadingWith(", moon = { x = 1, y = 1, tint = [1, -2, 3] }"),
+                 "stories: loading 1: pictures 1: moon: tint: not from 0 to 0xff00"},
+        SBadCase{loadingWith(", moon = { x = 1, y = 1, tint = [0xff01, 2, 3] }"),
+                 "stories: loading 1: pictures 1: moon: tint: not from 0 to 0xff00"},
+        SBadCase{loadingWith(", icon = 1"),
+                 "stories: loading 1: pictures 1: icon: not a [icon] table"},
+        SBadCase{loadingWith(", icon = { picture = 'i', z = 1 }"),
+                 "stories: loading 1: pictures 1: icon: z: not a key this file takes"},
+        SBadCase{loadingWith(", icon = { x = 0 }"),
+                 "stories: loading 1: pictures 1: icon: picture: missing"},
+        SBadCase{loadingWith(", icon = { picture = 'i', y = 0 }"),
+                 "stories: loading 1: pictures 1: icon: x: missing"},
+        SBadCase{loadingWith(", icon = { picture = 'i', x = 100, y = 0 }"),
+                 "stories: loading 1: pictures 1: icon: x: not from 0 to 99"},
+        SBadCase{loadingWith(", icon = { picture = 'i', x = 90, y = 0, width = 11 }"),
+                 "stories: loading 1: pictures 1: icon: width: not from 1 to 10"},
+        SBadCase{loadingWith(", icon = { picture = 'i', x = 0, y = 40, width = 1, height = 11 }"),
+                 "stories: loading 1: pictures 1: icon: height: not from 1 to 10"},
+        SBadCase{loadingWith(", spin = 1"),
+                 "stories: loading 1: pictures 1: spin: not a key this file takes"},
+        SBadCase{"[[stories.loading]]\nid = \"a\"\nrandom = 1",
+                 "stories: loading 1: random: not true or false"},
+        SBadCase{"[[stories.loading]]\nid = \"a\"\nfit = 'stretch'",
+                 "stories: loading 1: pictures: missing"},
+        SBadCase{"[[stories.loading]]\nid = \"a\"\nfit = 'stretch'\npictures = [1]",
+                 "stories: loading 1: pictures: not a list of [[pictures]] tables"},
+        SBadCase{"[[stories.loading]]\nid = \"a\"\nfit = 'stretch'\npictures = [{ picture = 'p' }]",
+                 "stories: loading 1: pictures 1: aspect: missing"},
+        SBadCase{
+            "[[stories.loading]]\nid = \"a\"\nfit = 'stretch'\npictures = [{ aspect = '4:3' }]",
+            "stories: loading 1: pictures 1: picture: missing"},
+        SBadCase{std::format("{}\n[[stories.loading]]\nid = \"a\"\nfit = 'stretch'\n"
+                             "pictures = [{{ aspect = '4:3', picture = 'p' }}]",
+                             loadingWith("")),
+                 "stories: loading 2: id: a is another loading's"},
+        SBadCase{"[[stories.loading]]\nid = \"a\"", "stories: loading 1: fit: missing"},
+        SBadCase{"[[stories.loading]]\nid = \"a\"\nfit = 'fill'",
+                 "stories: loading 1: fit: not one of keep_aspect, stretch"},
+        SBadCase{"[[stories.loading]]\nid = \"a\"\nfit = 'keep_aspect'\nanchor = 'top'",
+                 "stories: loading 1: anchor: not one of centre, left, right"},
+        SBadCase{"[[stories.loading]]\nid = \"a\"\nfit = 'stretch'\nanchor = 'left'",
+                 "stories: loading 1: anchor: a stretched picture has none"},
+        SBadCase{"[[stories.loading]]\nid = \"a\"\nfit = 1",
+                 "stories: loading 1: fit: not a string"},
+        SBadCase{"[[stories.loading]]\nid = \"a\"\nfit = 'keep_aspect'\nanchor = 1",
+                 "stories: loading 1: anchor: not a string"}));
 
 INSTANTIATE_TEST_SUITE_P(
     Story, CGameContentErrorTest,
-    ::testing::Values(SBadCase{storyWith("act = 1"), "story 1: act: not a key this file takes"},
-                      SBadCase{"[[story]]\nname = \"S\"", "story 1: id: missing"},
-                      SBadCase{"[[story]]\nid = \"s\"\ntitle = \"T\"", "story 1: name: missing"},
-                      SBadCase{"[[story]]\nid = \"s\"\nname = \"S\"", "story 1: title: missing"},
-                      SBadCase{storyWith("year = 10000"), "story 1: year: not from 0 to 9999"},
-                      SBadCase{storyWith("loading = 1"), "story 1: loading: not a string"},
-                      SBadCase{storyWith("unlock = 1"), "story 1: unlock: not a [unlock] table"},
-                      SBadCase{storyWith("unlock = { value = 1 }"),
-                               "story 1: unlock: value: not a key this file takes"},
-                      SBadCase{storyWith("unlock = { code = 1 }"), "story 1: unlock: key: missing"},
-                      SBadCase{storyWith("unlock = { key = \"K\" }"),
-                               "story 1: unlock: code: missing"},
-                      SBadCase{storyWith("unlock = { key = \"K\", code = -1 }"),
-                               "story 1: unlock: code: not from 0 to 2147483647"},
-                      SBadCase{storyWith("requires = \"a\""), "story 1: requires: not a list"},
-                      SBadCase{std::string(kStory), "story 1: chapter: a story needs one"},
-                      SBadCase{std::format("{}chapter = 1", kStory),
-                               "story 1: chapter: not a list of [[chapter]] tables"},
-                      SBadCase{std::format("{}[[story.chapter]]\nname = \"C\"\nlevel = 1", kStory),
-                               "story 1: chapter 1: level: not a key this file takes"},
-                      SBadCase{std::format("{}[[story.chapter]]\nmission = \"c.msn\"", kStory),
-                               "story 1: chapter 1: name: missing"},
-                      SBadCase{std::format("{}[[story.chapter]]\nname = \"C\"", kStory),
-                               "story 1: chapter 1: mission: missing"},
-                      SBadCase{std::format("{}{}needs_full_install = 1", kStory, kChapter),
-                               "story 1: chapter 1: needs_full_install: not true or false"},
-                      SBadCase{std::format("{}{}{}{}", kStory, kChapter, kStory, kChapter),
-                               "story 2: id: s is another story's"}));
+    ::testing::Values(
+        SBadCase{storyWith("act = 1"), "stories: story 1: act: not a key this file takes"},
+        SBadCase{"[[stories.story]]\nname = \"S\"", "stories: story 1: id: missing"},
+        SBadCase{"[[stories.story]]\nid = \"s\"\ntitle = \"T\"", "stories: story 1: name: missing"},
+        SBadCase{"[[stories.story]]\nid = \"s\"\nname = \"S\"", "stories: story 1: title: missing"},
+        SBadCase{storyWith("year = 10000"), "stories: story 1: year: not from 0 to 9999"},
+        SBadCase{storyWith("loading = 1"), "stories: story 1: loading: not a string"},
+        SBadCase{storyWith("unlock = 1"), "stories: story 1: unlock: not a [unlock] table"},
+        SBadCase{storyWith("unlock = { value = 1 }"),
+                 "stories: story 1: unlock: value: not a key this file takes"},
+        SBadCase{storyWith("unlock = { code = 1 }"), "stories: story 1: unlock: key: missing"},
+        SBadCase{storyWith("unlock = { key = \"K\" }"), "stories: story 1: unlock: code: missing"},
+        SBadCase{storyWith("unlock = { key = \"K\", code = -1 }"),
+                 "stories: story 1: unlock: code: not from 0 to 2147483647"},
+        SBadCase{storyWith("requires = \"a\""), "stories: story 1: requires: not a list"},
+        SBadCase{std::string(kStory), "stories: story 1: chapter: a story needs one"},
+        SBadCase{std::format("{}chapter = 1", kStory),
+                 "stories: story 1: chapter: not a list of [[chapter]] tables"},
+        SBadCase{std::format("{}[[stories.story.chapter]]\nname = \"C\"\nlevel = 1", kStory),
+                 "stories: story 1: chapter 1: level: not a key this file takes"},
+        SBadCase{std::format("{}[[stories.story.chapter]]\nmission = \"c.msn\"", kStory),
+                 "stories: story 1: chapter 1: name: missing"},
+        SBadCase{std::format("{}[[stories.story.chapter]]\nname = \"C\"", kStory),
+                 "stories: story 1: chapter 1: mission: missing"},
+        SBadCase{std::format("{}{}needs_full_install = 1", kStory, kChapter),
+                 "stories: story 1: chapter 1: needs_full_install: not true or false"},
+        SBadCase{std::format("{}{}{}{}", kStory, kChapter, kStory, kChapter),
+                 "stories: story 2: id: s is another story's"}));
 
 INSTANTIATE_TEST_SUITE_P(
     Translation, CGameContentErrorTest,
     ::testing::Values(
-        SBadCase{"[translation]\nde = 1", "translation.de: not a table of translations"},
-        SBadCase{"[translation.\"d e\"]", "translation.d e: not a language code of letters, "
-                                          "digits, '.', '_' and '-'"},
-        SBadCase{"[translation.\"\"]", "translation.: not a language code of letters, digits, "
-                                       "'.', '_' and '-'"},
-        SBadCase{"[translation.de]\nYes = 1", "translation.de: Yes: not a string"},
-        SBadCase{"labels = 1", "labels: not a [labels] table"},
-        SBadCase{"[labels]\nYes = 1", "labels: Yes: not a string"}));
+        SBadCase{"[text.translation]\nde = 1", "text: translation.de: not a table of translations"},
+        SBadCase{"[text.translation.\"d e\"]",
+                 "text: translation.d e: not a language code of letters, digits, '.', '_' and '-'"},
+        SBadCase{"[text.translation.\"\"]",
+                 "text: translation.: not a language code of letters, digits, '.', '_' and '-'"},
+        SBadCase{"[text.translation.de]\nYes = 1", "text: translation.de: Yes: not a string"},
+        SBadCase{"text.labels = 1", "text: labels: not a [labels] table"},
+        SBadCase{"[text.labels]\nYes = 1", "text: labels: Yes: not a string"}));
 
 TEST(GameContentFile, BadTomlNamesItsLine) {
     EXPECT_THAT(errorOf("title = "), HasSubstr("line 1: "));

@@ -30,6 +30,11 @@ public:
     // The INI's currentBoard: the graphics card the Graphics Options picked.
     [[nodiscard]] int getCurrentGraphicsBoard() const;
     void setCurrentGraphicsBoard(int board);
+    // The triangles drawn since the frame began, which the camera debug shows: the software
+    // rasterisers count each they fill, the hardware hand-offs each they pass on.
+    [[nodiscard]] int getRenderedTriangleCount() const;
+    void setRenderedTriangleCount(int count);
+    void addRenderedTriangles(int count);
 
     void clearScreen();
     void clearZBufferNative();
@@ -65,7 +70,9 @@ public:
     // clip flags instead, and inv_z and screen_y keep what they held.
     void transformAndProjectPoint(platform::SProjectedVertex &output,
                                   const common::CVector3i &input) const;
-    void transformPoint(platform::SProjectedVertex *output, common::CVector3i *input);
+    // The same for a world point in 24.8, from the camera's origin rather than the point it is
+    // drawn relative to.
+    void transformPoint(platform::SProjectedVertex &output, const common::CVector3i &input) const;
     int loadExternalRenderer();
     int kill();
     int lockFrame();
@@ -111,6 +118,9 @@ private:
                                                       std::uint8_t *);
 
     void fillBridge();
+    // The point into eye space from the origin, clip flags or its place on the screen.
+    void transformFrom(platform::SProjectedVertex &output, const common::CVector3i &input,
+                       const common::CVector3i &origin) const;
     int passCurrentTexture(TextureEntry entry, platform::SMRGLTextureBasic &texture,
                            std::span<std::uint8_t> palette);
     [[nodiscard]] std::optional<std::uint32_t>
@@ -141,6 +151,7 @@ private:
     int external_bits_per_pixel_ = 0;
     int card_index_ = 0;
     int current_graphics_board_ = 0;
+    int rendered_triangle_count_ = 0;
     // The renderer's processor type, 0 for its reciprocal-depth buffer as the software renderer
     // writes it. Both builds set 0 and never anything else.
     int processor_type_ = 0;

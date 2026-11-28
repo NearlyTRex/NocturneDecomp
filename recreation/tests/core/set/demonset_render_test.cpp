@@ -1,12 +1,21 @@
+#include "common/error/fatalerror.h"
 #include "common/math/vector3i.h"
 #include "common/render/renderstate.h"
 #include "core/actor/actorrenderowners.h"
 #include "core/actor/demonactor.h"
 #include "core/color3i.h"
+#include "core/dcamera/cameratables.h"
 #include "core/dcamera/demoncamera.h"
 #include "core/dskybox/dskybox.h"
 #include "core/dtrace/demonraytrace.h"
+#include "core/game/game.h"
+#include "core/location.h"
+#include "core/rect.h"
 #include "core/set/demonset.h"
+#include "core/water/water.h"
+#include "engine/console/console.h"
+#include "engine/drender/demonrenderer.h"
+#include "engine/special/special.h"
 #include "platform/mrglheaderprimitive.h"
 #include "platform/mrglprimitivequad.h"
 #include "platform/rendervertex.h"
@@ -19,7 +28,9 @@
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <format>
@@ -141,7 +152,9 @@ protected:
                   geoFile(CDemonRaytrace::kGeoFileFormatVersion, {.x = 1, .y = 1, .z = 1}, {{}}));
         set_.load("test.set");
         set_parts_.camera->init(kFrameHeight);
-        frame_rows_.fill(screen_row_.data());
+        for (std::size_t row = 0; row < frame_rows_.size(); ++row) {
+            frame_rows_.at(row) = frame_.at(row).data();
+        }
         depth_rows_.fill(depth_row_.data());
         ON_CALL(screen_, getScreenRows()).WillByDefault(Return(std::span<void *>(frame_rows_)));
         ON_CALL(screen_, getZBufferRows())
@@ -173,6 +186,7 @@ protected:
     }
 
     static constexpr int kFrameHeight = 48;
+    std::array<std::array<std::uint32_t, 64>, kFrameHeight> frame_{};
     std::array<void *, kFrameHeight> frame_rows_{};
     std::array<std::uint32_t, 64> depth_row_{};
     std::array<std::uint32_t *, kFrameHeight> depth_rows_{};
@@ -294,6 +308,262 @@ TEST_F(CDemonSetBackgroundTest, InHardwareTheGeometryAndActorsAreDrawnAgain) {
     showTheCamera();
     EXPECT_EQ(drawn, 4);
     EXPECT_FALSE(set_parts_.camera->isSceneOpen());
+}
+
+TEST_F(CDemonSetBackgroundTest, ASceneNeedsACameraShown) {
+    EXPECT_THAT([this] { set_.renderScene(); },
+                ::testing::ThrowsMessage<common::CFatalError>(
+                    ::testing::StrEq("CDemonSet::isCameraPanning - no camera selected")));
+}
+
+// The background test's set with its camera shown.
+class CDemonSetFrameTest : public CDemonSetBackgroundTest {
+protected:
+    CDemonSetFrameTest() {
+        showTheCamera();
+    }
+};
+
+// The coronas start over in the first scene after a camera is shown, and in every scene while
+// shadows are on.
+TEST_F(CDemonSetFrameTest, TheCoronasStartOverOnceACameraIsShownOrWithShadowsOn) {
+    CGame &game = set_parts_.classes.getGame();
+    game.shadow_flag = 0;
+    const int start = set_parts_.camera->getCoronaBlendFactor() / 0x400;
+    ASSERT_NE(start, 9);
+    std::vector<std::uint8_t> &light = set_parts_.tables.corona_light;
+    std::ranges::fill(light, 9);
+    set_.renderScene();
+    EXPECT_EQ(light[0], start);
+    std::ranges::fill(light, 9);
+    set_.renderScene();
+    EXPECT_EQ(light[0], 9);
+    game.shadow_flag = 1;
+    set_.renderScene();
+    EXPECT_EQ(light[0], start);
+}
+
+// Farthest first each renderable actor draws opaque, tinted by its scale and with the render
+// alpha full, then each transparent one draws tinted; the flat colour is left untinted, and the
+// camera's scene is closed again.
+TEST_F(CDemonSetFrameTest, TheActorsDrawOpaqueThenTintedFarthestFirst) {
+    near_.setTransparent(true);
+    far_.setTransparent(true);
+    std::vector<std::string> drawn;
+    const auto record = [this, &drawn](std::string_view name) {
+        return [this, &drawn, name] {
+            const CColor3i &tint = set_.getFlatColor();
+            drawn.push_back(std::format("{} {},{},{} {:#x}", name, tint.r, tint.g, tint.b,
+                                        three_d_.getCurrentAlphaValue()));
+            return 1;
+        };
+    };
+    near_.onRenderOpaque(record("near opaque"));
+    far_.onRenderOpaque(record("far opaque"));
+    near_.onRenderTransparent(record("near tinted"));
+    far_.onRenderTransparent(record("far tinted"));
+    static_cast<void>(demon_renderer_.setRenderAlpha(0x8000));
+    set_.renderScene();
+    EXPECT_THAT(drawn, ElementsAre("far opaque 65536,65536,65536 0xff", "near opaque 1,2,3 0xff",
+                                   "far tinted 65536,65536,65536 0xff", "near tinted 1,2,3 0xff"));
+    EXPECT_EQ(set_.getFlatColor(), (CColor3i{.r = 0x10000, .g = 0x10000, .b = 0x10000}));
+    EXPECT_FALSE(set_parts_.camera->isSceneOpen());
+}
+
+// A pass's bit stays on an actor while it drew something in it, and is cleared on one that drew
+// nothing or doesn't take the pass.
+TEST_F(CDemonSetFrameTest, EachPassKeepsItsBitWhileTheActorDrewInIt) {
+    near_.onRenderOpaque([] { return 1; });
+    far_.setRenderable(false);
+    far_.setTransparent(true);
+    far_.onRenderTransparent([] { return 1; });
+    set_.renderScene();
+    EXPECT_EQ(near_.getDrawnTransform().dirty_flags,
+              SDrawnTransform::kEveryPass & ~SDrawnTransform::kTransparentPass);
+    EXPECT_EQ(far_.getDrawnTransform().dirty_flags,
+              SDrawnTransform::kEveryPass & ~SDrawnTransform::kOpaquePass);
+}
+
+// An actor that drew nothing is left out of the frames after while it stays where it was drawn,
+// and drawn again once it moves.
+TEST_F(CDemonSetFrameTest, AnActorThatDrewNothingWaitsUntilItMoves) {
+    int drawn = 0;
+    far_.onRenderOpaque([&drawn] {
+        ++drawn;
+        return 0;
+    });
+    set_.renderScene();
+    set_.renderScene();
+    EXPECT_EQ(drawn, 1);
+    far_.setLocation({.position = {.x = 1.0F, .y = 0.0F, .z = 50.0F}, .area_id = 0});
+    set_.renderScene();
+    EXPECT_EQ(drawn, 2);
+}
+
+// Each actor is noted as drawn where it is now, its passes left as they drew.
+TEST_F(CDemonSetFrameTest, EachActorsPlaceIsNotedAsDrawn) {
+    near_.setLocation({.position = {.x = 5.0F, .y = 0.0F, .z = 0.0F}, .area_id = 0});
+    near_.onRenderOpaque([] { return 1; });
+    set_.renderScene();
+    EXPECT_EQ(near_.getDrawnTransform().position.x, 5.0F);
+    EXPECT_NE(near_.getDrawnTransform().dirty_flags & SDrawnTransform::kOpaquePass, 0U);
+}
+
+// An actor that turns face capture off leaves it on for the next.
+TEST_F(CDemonSetFrameTest, EachActorStartsWithFaceCaptureOn) {
+    far_.onRenderOpaque([this] {
+        demon_renderer_.enableFaceCapture(false);
+        return 1;
+    });
+    bool near_capturing = false;
+    near_.onRenderOpaque([this, &near_capturing] {
+        near_capturing = faceCaptureIsOn();
+        return 1;
+    });
+    set_.renderScene();
+    EXPECT_TRUE(near_capturing);
+}
+
+// The scene keeps the camera's buffers, so what its actors draw marks the camera, and the next
+// scene first puts back the depths under what was marked.
+TEST_F(CDemonSetFrameTest, TheDepthsUnderWhatWasMarkedComeBackFirst) {
+    near_.onRenderOpaque([this] {
+        EXPECT_EQ(set_parts_.tables.kept_camera, set_parts_.camera.get());
+        set_.pushScreenBoundsToCamera(0);
+        return 1;
+    });
+    set_.renderScene();
+    EXPECT_EQ(set_parts_.camera->getDirtyRects().size(), 1U);
+    const std::uint32_t kept = set_parts_.camera->getZBuffer()[0];
+    depth_row_[0] = kept + 1;
+    set_parts_.camera->pushRect({.x_min = 0, .x_max = 0, .y_min = 0, .y_max = 0});
+    set_.renderScene();
+    EXPECT_EQ(depth_row_[0], kept);
+}
+
+// The set with water two units up in tiles of 32, and a frame time that rolls its waves on: how
+// often it was drawn shows in its waves' phase.
+class CDemonSetWaterTest : public CDemonSetBackgroundTest {
+protected:
+    CDemonSetWaterTest() {
+        for (std::size_t frame = 0; frame < CWater::kTextureCount; ++frame) {
+            givenFile(std::format("art\\WATER{}.RAW", frame),
+                      std::string(std::size_t{32} * 32, '\x01'));
+        }
+        set_parts_.water.setLevel(2.0F, 32.0F);
+        set_parts_.water.setWaveAnimationEnabled(false);
+        set_parts_.classes.getGame().slamDT(kFrameTime);
+    }
+
+    [[nodiscard]] long draws() const {
+        return std::lround(static_cast<double>(set_parts_.water.getWavePhase()) /
+                           (kFrameTime * 3.1415926535));
+    }
+
+    [[nodiscard]] bool tilesReported() const {
+        for (int row = 0; row < set_parts_.console.getConsoleHeight(); ++row) {
+            if (set_parts_.console.getRow(row).starts_with("Vis water tiles")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    static constexpr float kFrameTime = 0.125F;
+};
+
+// The software geometry finds the water's tiles, and blends still water in; waving water waits
+// for the frame.
+TEST_F(CDemonSetWaterTest, TheGeometryFindsTheTilesAndBlendsStillWaterIn) {
+    set_.renderSceneGeometry(9999.9F, CDemonSet::kDrawReachedGeometry);
+    EXPECT_TRUE(tilesReported());
+    EXPECT_EQ(draws(), 1);
+    set_parts_.water.setWaveAnimationEnabled(true);
+    set_.renderSceneGeometry(9999.9F, CDemonSet::kDrawReachedGeometry);
+    EXPECT_EQ(draws(), 1);
+}
+
+TEST_F(CDemonSetWaterTest, TheShadowPassAndTheHardwareLeaveTheWaterOut) {
+    demon_renderer_.setShadowPass(1);
+    set_.renderSceneGeometry(9999.9F, CDemonSet::kDrawReachedGeometry);
+    demon_renderer_.setShadowPass(0);
+    special_.setUseExternalRenderer(true);
+    set_.renderSceneGeometry(9999.9F, CDemonSet::kDrawReachedGeometry);
+    EXPECT_FALSE(tilesReported());
+    EXPECT_EQ(draws(), 0);
+}
+
+// Showing a camera blends still water into its backdrop with the geometry and draws it into the
+// lit frame; in hardware it is drawn after the geometry too.
+TEST_F(CDemonSetWaterTest, ShowingACameraDrawsStillWaterIntoEachFrame) {
+    showTheCamera();
+    EXPECT_EQ(draws(), 2);
+    startRenderer();
+    special_.setUseExternalRenderer(true);
+    showTheCamera();
+    EXPECT_EQ(draws(), 5);
+}
+
+// In the frame, waving water is drawn between the opaque and the tinted actors, and still water
+// into the backdrop after them.
+TEST_F(CDemonSetWaterTest, TheFrameDrawsWavingWaterOverItAndStillWaterIntoTheBackdrop) {
+    showTheCamera();
+    near_.setTransparent(true);
+    long before_tinted = 0;
+    near_.onRenderTransparent([this, &before_tinted] {
+        before_tinted = draws();
+        return 1;
+    });
+    const long shown = draws();
+    set_.renderScene();
+    EXPECT_EQ(before_tinted, shown);
+    EXPECT_EQ(draws(), shown + 1);
+    set_parts_.water.setWaveAnimationEnabled(true);
+    set_.renderScene();
+    EXPECT_EQ(before_tinted, shown + 2);
+    EXPECT_EQ(draws(), shown + 2);
+}
+
+// The same set on the train: its geometry is train.geo, so the junk ground is loaded with it.
+class CDemonSetTrainTest : public CDemonSetBackgroundTest {
+protected:
+    CDemonSetTrainTest() {
+        constexpr std::size_t kCells = std::size_t{256} * 256;
+        givenFile("data\\junk.raw", std::string(kCells, '\0'));
+        givenFile("data\\junk.clr", std::string(kCells * 2, '\0'));
+        givenFile("data\\junk.tex", "1\nsand.raw\n");
+        givenFile("art\\SAND.RAW", std::string(std::size_t{32} * 32, '\x01'));
+        givenFile("data\\train.geo",
+                  geoFile(CDemonRaytrace::kGeoFileFormatVersion, {.x = 1, .y = 1, .z = 1}, {{}}));
+        givenFile("models\\train.set", SSetFile{.geometry = "train.geo",
+                                                .cameras = "1\n" + cameraText("cam"),
+                                                .pvs = "1\n\t0\n"}
+                                           .text());
+        set_.load("train.set");
+        set_parts_.camera->init(kFrameHeight);
+    }
+
+    // Whether the ground's grid has been drawn since its vertices were last cleared.
+    [[nodiscard]] bool groundDrawn() const {
+        return std::ranges::any_of(vertex_buffer_,
+                                   [](const SRenderVertex &vertex) { return vertex.r == 0x3fff; });
+    }
+
+    void clearVertices() {
+        for (SRenderVertex &vertex : vertex_buffer_) {
+            vertex.r = 0;
+        }
+    }
+};
+
+TEST_F(CDemonSetTrainTest, TheTrainsGroundIsDrawnWithTheGeometryAndInTheFrame) {
+    ASSERT_TRUE(set_.isAboardMovingVehicle());
+    set_.renderSceneGeometry(9999.9F, CDemonSet::kDrawReachedGeometry);
+    EXPECT_TRUE(groundDrawn());
+    showTheCamera();
+    clearVertices();
+    set_.renderScene();
+    EXPECT_TRUE(groundDrawn());
 }
 
 TEST_F(CDemonSetSceneGeometryTest, TheSceneIsLitFromAboveAndInFront) {

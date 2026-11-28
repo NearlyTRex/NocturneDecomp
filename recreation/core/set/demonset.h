@@ -8,6 +8,8 @@
 #include "core/dcamera/fog.h"
 #include "core/dlight/demonlight.h"
 #include "core/fwd.h"
+#include "core/rect.h"
+#include "core/set/setsounds.h"
 #include "core/setdir/vdbox.h"
 #include "core/setutil/3dscamera.h"
 #include "core/setutil/3dslight.h"
@@ -45,6 +47,13 @@ struct SSpotlight {
     std::size_t index = 0;
 };
 
+// A spotlight the shown camera sees: its master light, and the display rectangle the set gives
+// for its light in that camera's view.
+struct SShownSpotlight {
+    CDemonLight *light = nullptr;
+    CRect bounds;
+};
+
 // What a set loads with and into, and draws with.
 struct SDemonSetOwners {
     engine::CDemonRenderer &renderer;
@@ -73,6 +82,14 @@ struct SDemonSetOwners {
     CSkyDome &sky_dome;
     // What its actors ask of the events as they draw.
     IEventConditions &events;
+    // Where the water's visible tiles are reported.
+    engine::CConsole &console;
+};
+
+// The inventory whose item panels the scene draws, and the HUD they are laid out in.
+struct SSceneInventory {
+    CInventory &inventory;
+    const SInventoryHud &hud;
 };
 
 class CDemonSet {
@@ -107,13 +124,22 @@ public:
     // The camera sized for that many lines, and the camera shown again.
     void reinitCamera(int screen_height);
     void processActors();
+    // The actors' shadows: while shadows are on, the actors drawn into each shown spotlight's map
+    // that is on, which the next frame's scene lights the backdrop through, and its master depths
+    // put back after.
     void renderStaticLights();
-    void renderScene(int skip_prerender);
+    // The frame's scene over the shown camera's backdrop: the depths the actors drew over last
+    // frame put back, then the actors drawn opaque and then tinted, farthest first and the local
+    // hero last, the local inventory's item panels when given, and each one's place noted as
+    // drawn. A camera must be shown.
+    void renderScene(const SSceneInventory *local_inventory = nullptr);
     void renderGogglesView();
     void addDynamicLight(CDemonLight *light);
     void addCoronaGlobe(CDemonGlobe *globe);
     void addQueuedCoronaGlobe(CDemonGlobe *globe);
     void renderLightDebugView();
+    // As a session ends: the master lights gone, the lights' restore memory freed and the scene
+    // camera's buffers with it.
     void clearLights();
     void setLightingParameters(common::CVector3f *position, common::UOrientationVector *orientation,
                                common::CVector3f *aabb_min, common::CVector3f *aabb_max,
@@ -122,18 +148,32 @@ public:
                                  common::CVector3i *surface_normal);
     void computeLighting(common::CVector3i *world_position, common::CVector3i *surface_normal,
                          int start_vertex_index, int vertex_count);
-    void computeVertexOmniLighting(common::CVector3f *vertex_position,
-                                   common::CVector3f *position_offset, int vertex_index);
-    void pushScreenBoundsToCamera(int vertex_count);
+    // The renderer's vertex at the index lit by the omni lights at the point offset from the
+    // place, grey without any.
+    void computeVertexOmniLighting(const common::CVector3f &vertex_position,
+                                   const common::CVector3f &position_offset,
+                                   std::size_t vertex_index) const;
+    // Marks the screen box the renderer's first vertex_count vertices reach on the camera whose
+    // scene keeps its buffers, for its depths to be put back before the next scene.
+    void pushScreenBoundsToCamera(int vertex_count) const;
     // Puts each vertex into the renderer's buffer in eye space and on the screen, and turns face
-    // capture off when every one is in view.
+    // capture off when every one is in view, then marks the screen box they reach.
     void rotateVerticies(std::span<const common::CVector3i> input_vertices);
     // Gives the buffer's first vertex_count vertices their colour from the light direction, the
     // ambient level and the flat colour, by the given normals or by the polygons' faces.
     void lightVerticies(int vertex_count, std::span<const platform::SMRGLPrimitiveQuad> polygons,
                         std::span<const common::CVector3i> vertex_normals);
+    // A frame of the spotlights: each master light steps its filters and flicker, the shown
+    // ones' beams taking their filter frame; the events "<light>on" and "<light>off" switch it,
+    // and a light named moon... shows only from outside every virtual director box.
     void process();
-    int getReverbPresetAtPosition(common::CVector3f *position);
+    // The size of room a sound there sounds like.
+    [[nodiscard]] int getReverbPresetAtPosition(const common::CVector3f &position) const;
+    // The developer's switch that turns every spotlight off, on until flipped.
+    void toggleLights();
+    [[nodiscard]] bool getLightsOn() const;
+    // The spotlights the shown camera sees, as setCameraView last gathered them.
+    [[nodiscard]] std::span<const SShownSpotlight> getShownSpotlights() const;
     // Loads the lights' glow textures and the water's.
     void loadAssets();
     // A model's polygons, drawn as the renderer's quad batch.
@@ -166,8 +206,9 @@ public:
     void saveStateInfo(std::FILE *file_handle);
     void loadStateInfo(std::FILE *file_handle);
     float processCollisionTypes(common::CVector3f *position, float radius);
-    float rayVoxelHeightQuery(common::CVector3f *position);
-    int testLineOcclusion(common::CVector3f *start_pos, common::CVector3f *end_pos);
+    [[nodiscard]] float rayVoxelHeightQuery(const common::CVector3f &position) const;
+    [[nodiscard]] bool testLineOcclusion(const common::CVector3f &start_pos,
+                                         const common::CVector3f &end_pos) const;
     int testVoxelRaycast(common::CVector3f *start_pos, common::CVector3f *end_pos);
     float raycast(common::CVector3f *ray_origin, common::CVector3f *ray_target);
     float iterativeRaycast(common::CVector3f *start_pos, common::CVector3f *direction);
@@ -248,7 +289,7 @@ public:
     [[nodiscard]] bool getUseWorldGeometry() const;
     [[nodiscard]] const std::string &getWorldGeometryName() const;
     [[nodiscard]] EWeatherType getWeatherType() const;
-    [[nodiscard]] bool getPlayerOnTrain() const;
+    [[nodiscard]] bool isAboardMovingVehicle() const;
     [[nodiscard]] std::span<const C3DSLight> getLights() const;
     // The mission's actors in this set, which the mission owns.
     [[nodiscard]] std::span<CDemonActor *const> getActors() const;
@@ -271,6 +312,15 @@ public:
     [[nodiscard]] std::span<const SVDBox> getVdirBoxes() const;
     // The raytrace geometry's .GEO file, as the last load named it.
     [[nodiscard]] const std::string &getGeometryFilename() const;
+    // The sound the script's start plays as the set's ambient sound, with any volume as its '@'
+    // modifier; empty for none.
+    [[nodiscard]] const std::string &getAmbientSound() const;
+    // The wind the set blows and the water it laps, as its blocks or its geometry's name say;
+    // nothing for none.
+    [[nodiscard]] const std::optional<SSetWind> &getWind() const;
+    [[nodiscard]] const std::optional<SSetWater> &getWater() const;
+    // The sounds of the moving vehicle the set is aboard; nothing when it is aboard none.
+    [[nodiscard]] const std::optional<SSetVehicle> &getVehicle() const;
     // The camera's depth thumb, kThumbWidth * kThumbHeight depths.
     [[nodiscard]] std::span<const std::uint32_t> getThumb(std::size_t camera_index) const;
     // For each 16.16 intensity below one, its level after gamma, at least 0x100; empty until
@@ -286,6 +336,19 @@ private:
                           platform::SRenderVertex &vertex) const;
     // Each actor of the display list draws its background, opaque and tinted by its scale.
     void renderBackgroundActors(int layer_flag);
+    // Fatal unless a camera is shown.
+    void checkCameraSelected() const;
+    // The spotlights the camera sees, with their master lights.
+    void gatherSpotlights(std::size_t camera_index);
+    // The display list from its far end, each renderable or transparent actor drawing that pass,
+    // tinted by its scale, its bit for the pass kept while it drew something.
+    void renderOpaqueActors();
+    void renderTransparentActors();
+    // What the water is drawn with: the set's renderer, geometry and lights, the camera's tables,
+    // the game's frame time and the console.
+    [[nodiscard]] SWaterOwners getWaterOwners() const;
+    // What the train's terrain is drawn with: the set's renderer and transform.
+    [[nodiscard]] SGroundDrawOwners getGroundDrawOwners() const;
     // Frees the enviro model and the terrain.
     void clear();
     std::string loadHeader(common::CTextScanner &scanner);
@@ -295,6 +358,14 @@ private:
     void loadLightsAndCameras(common::CTextScanner &scanner);
     void loadRoomsAndGround(common::CTextScanner &scanner, std::string_view geometry_name);
     void loadVdirBoxesAndVisibility(common::CTextScanner &scanner);
+    // The recreation's own blocks after the file's end: the moving ground, with the defaults or
+    // what the terrain block asks for, and the ambient sound.
+    void loadExtensions(common::CTextScanner &scanner, std::string_view geometry_name);
+    // How far along the ray from origin to target, up to max_t, it first meets an actor past
+    // min_t.
+    [[nodiscard]] float raycastAgainstActors(float min_t, const common::CVector3f &ray_origin,
+                                             const common::CVector3f &ray_target,
+                                             float max_t) const;
     void showMissingGeometryWarning();
     static void skipDeprecatedVirtualDirectorData(common::CTextScanner &scanner);
     int findVdirBoxRoot(int box_index);
@@ -342,7 +413,20 @@ private:
     bool use_world_geometry_ = false;
     std::string world_geometry_name_ = "none";
     EWeatherType weather_type_ = EWeatherType::WEATHER_TYPE_NONE;
-    bool player_on_train_ = false;
+    // The original's player_on_train: the set is aboard something that moves, as Nocturne's train
+    // is, which the file's vehicle block says, or without one a geometry whose name starts
+    // "train". Its noises are heard going by, and it has a moving ground of the defaults unless
+    // the file gives its own.
+    bool aboard_moving_vehicle_ = false;
+    std::optional<SSetVehicle> vehicle_;
+    // Whether the set has a moving ground to draw: aboard a moving vehicle, or a set whose file asks
+    // for one.
+    bool has_terrain_ = false;
+    std::string ambient_sound_;
+    std::optional<SSetWind> wind_;
+    std::optional<SSetWater> water_;
+    // The original's ignore list count of -1, which disableIgnore sets: rays pass through actors.
+    bool rays_meet_actors_ = true;
     std::vector<C3DSLight> lights_;
     std::vector<CDemonActor *> actors_;
     std::vector<CDemonActor *> renderable_actors_;
@@ -373,6 +457,10 @@ private:
     std::vector<float> camera_scores_;
     CDemonActor *local_hero_ = nullptr;
     std::vector<CDemonActor *> sorted_render_actors_;
+    // A camera has been shown since the scene last started its coronas over.
+    bool corona_due_ = false;
+    std::vector<SShownSpotlight> spotlights_;
+    bool lights_on_ = true;
 };
 
 } // namespace nocturne::core

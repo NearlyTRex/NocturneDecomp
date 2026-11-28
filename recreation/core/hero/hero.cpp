@@ -1,10 +1,13 @@
 #include "core/hero/hero.h"
 
+#include "core/actor/actor.h"
 #include "core/actor/actorarchive.h"
 #include "core/actor/demonactortype.h"
 #include "core/charactr/healthbarmode.h"
+#include "core/game/game.h"
 #include "core/hero/herocontroltype.h"
 #include "core/hero/herotask.h"
+#include "engine/package/gamecontent.h"
 
 #include <format>
 #include <string>
@@ -71,10 +74,9 @@ constinit const CDemonActorType CHero::kType =
 //   hero_breath.h), with CCharacter::processSmoking, CColonel::process, CGabriella::process,
 //   CHaystack::process, CIcePick::process and CScat::process
 // deferred: what a player hero may hold by class (the Stranger anything, Gabriella guns, ammo,
-//   dynamite and the Baron, the rest health items, keys and plain items for all), the slot text
-//   of a hero's own item, weapons not in hand put back in the inventory each frame, and no ammo
-//   shown for the Baron weapon or a melee hero's shovel (the decomp's hero_weapon.h), with
-//   CInventory's items and display
+//   dynamite and the Baron, the rest health items, keys and plain items for all) and weapons not
+//   in hand put back in the inventory each frame (the decomp's hero_weapon.h), with CInventory's
+//   items
 // deferred: each network player's own flashlight switch, beam, lens glow, goggles flag and
 //   battery drain, another hero's beam giving way when the dynamic lights are full (the decomp's
 //   hero_light.h), with CNetGame and the weapons' lights
@@ -82,8 +84,12 @@ constinit const CDemonActorType CHero::kType =
 //   the Stranger's rules: only while the selected weapon takes a light, drawing it when switched
 //   on with the weapon away, and off with a click on holstering (the decomp's gun_flashlight.h),
 //   with CNetGame::applySimFrameHistory
+// The inventory starts in the description view where the game's [hud.inventory] says, as BW1's
+// and BW3's constructors set it.
 // nocedit 0x004f2340
-CHero::CHero(CActor &classes) : CCharacter(classes) {
+CHero::CHero(CActor &classes)
+    : CCharacter(classes),
+      inventory_(classes.getGame().getContent().inventory_detail_view.value_or(false)) {
     setHealthBarMode(EHealthBarMode::kWhenHurt);
 }
 
@@ -170,7 +176,7 @@ void CHero::archiveInteractionTargets(CActorArchive &actor_archive) {
     actor_archive.archiveActor(ladder_to_climb_, "ladderToClimb");
 }
 
-const CInventory &CHero::getInventory() const {
+CInventory &CHero::getInventory() {
     return inventory_;
 }
 

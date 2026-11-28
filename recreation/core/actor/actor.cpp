@@ -77,7 +77,12 @@ float CActor::getRandomFloatFromRange(float min_value, float max_value) {
 }
 
 float CActor::getCosmeticFloatFromRange(float min_value, float max_value) {
-    return scaleToRange(drawCrtUnitFloat(crt_random_), min_value, max_value);
+    return drawCosmeticFloatFromRange(crt_random_, min_value, max_value);
+}
+
+float drawCosmeticFloatFromRange(common::CWatcomRandom &crt_random, float min_value,
+                                 float max_value) {
+    return scaleToRange(drawCrtUnitFloat(crt_random), min_value, max_value);
 }
 
 int CActor::getCosmeticRand() {

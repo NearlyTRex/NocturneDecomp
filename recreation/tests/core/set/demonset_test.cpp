@@ -34,7 +34,8 @@ TEST(CDemonSet, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CDemonSet::reinitCamera), void (CDemonSet::*)(int)>);
     static_assert(std::is_same_v<decltype(&CDemonSet::processActors), void (CDemonSet::*)()>);
     static_assert(std::is_same_v<decltype(&CDemonSet::renderStaticLights), void (CDemonSet::*)()>);
-    static_assert(std::is_same_v<decltype(&CDemonSet::renderScene), void (CDemonSet::*)(int)>);
+    static_assert(std::is_same_v<decltype(&CDemonSet::renderScene),
+                                 void (CDemonSet::*)(const SSceneInventory *)>);
     static_assert(std::is_same_v<decltype(&CDemonSet::renderGogglesView), void (CDemonSet::*)()>);
     static_assert(
         std::is_same_v<decltype(&CDemonSet::addDynamicLight), void (CDemonSet::*)(CDemonLight *)>);
@@ -57,9 +58,10 @@ TEST(CDemonSet, PublicInterface) {
                        void (CDemonSet::*)(common::CVector3i *, common::CVector3i *, int, int)>);
     static_assert(
         std::is_same_v<decltype(&CDemonSet::computeVertexOmniLighting),
-                       void (CDemonSet::*)(common::CVector3f *, common::CVector3f *, int)>);
-    static_assert(
-        std::is_same_v<decltype(&CDemonSet::pushScreenBoundsToCamera), void (CDemonSet::*)(int)>);
+                       void (CDemonSet::*)(const common::CVector3f &, const common::CVector3f &,
+                                           std::size_t) const>);
+    static_assert(std::is_same_v<decltype(&CDemonSet::pushScreenBoundsToCamera),
+                                 void (CDemonSet::*)(int) const>);
     static_assert(std::is_same_v<decltype(&CDemonSet::rotateVerticies),
                                  void (CDemonSet::*)(std::span<const common::CVector3i>)>);
     static_assert(
@@ -72,7 +74,7 @@ TEST(CDemonSet, PublicInterface) {
         std::is_same_v<decltype(&CDemonSet::setAmbientBaseQuick), void (CDemonSet::*)(int)>);
     static_assert(std::is_same_v<decltype(&CDemonSet::process), void (CDemonSet::*)()>);
     static_assert(std::is_same_v<decltype(&CDemonSet::getReverbPresetAtPosition),
-                                 int (CDemonSet::*)(common::CVector3f *)>);
+                                 int (CDemonSet::*)(const common::CVector3f &) const>);
     static_assert(std::is_same_v<decltype(&CDemonSet::loadAssets), void (CDemonSet::*)()>);
     static_assert(
         std::is_same_v<decltype(&CDemonSet::renderPrimitiveBatch),
@@ -113,9 +115,10 @@ TEST(CDemonSet, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CDemonSet::processCollisionTypes),
                                  float (CDemonSet::*)(common::CVector3f *, float)>);
     static_assert(std::is_same_v<decltype(&CDemonSet::rayVoxelHeightQuery),
-                                 float (CDemonSet::*)(common::CVector3f *)>);
+                                 float (CDemonSet::*)(const common::CVector3f &) const>);
     static_assert(std::is_same_v<decltype(&CDemonSet::testLineOcclusion),
-                                 int (CDemonSet::*)(common::CVector3f *, common::CVector3f *)>);
+                                 bool (CDemonSet::*)(const common::CVector3f &,
+                                                     const common::CVector3f &) const>);
     static_assert(std::is_same_v<decltype(&CDemonSet::testVoxelRaycast),
                                  int (CDemonSet::*)(common::CVector3f *, common::CVector3f *)>);
     static_assert(std::is_same_v<decltype(&CDemonSet::raycast),

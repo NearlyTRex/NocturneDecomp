@@ -68,6 +68,11 @@ CInventoryAssets::CInventoryAssets(const SInventoryAssetsOwners &owners) : owner
 }
 
 // The square ends are read as tall as the inventory is, on both sides.
+// deferred: BW1's SPS picture sps100x82 and its 16 frames spsf, spsl, spsm and spss 1 to 4, and
+//   BW1's and BW2's compass_background, halved on a small screen, and compass_arrow.raw, the SPS
+//   state reset, with the SPS meter and the compass
+// deferred: BW3's health, frame and mana bars phb_h, phb_o and phb_m, its SPS picture dcb2 and its
+//   16 frames sps00 to sps15 in place of Nocturne's 14, with BW3's health bar and the SPS meter
 // nocedit 0x004fd220
 void CInventoryAssets::loadAssets() {
     screen_height_ = owners_.screen.getWindowHeight();
@@ -94,6 +99,18 @@ void CInventoryAssets::loadAssets() {
     loadItems();
 }
 
+// The original's freeInventory.
+// deferred: BW3's three pictures freed, with BW3's inventory
+// nocedit 0x004fd510
+// nocturne 0x004bf270
+// bw1 0x004f75a0
+// bw2 0x004dacc0
+void CInventoryAssets::freeAssets() {
+    for (engine::CAlphaBitmap &bitmap : bitmaps_) {
+        bitmap.free();
+    }
+}
+
 // Each a line of three quoted strings; the first line that isn't ends the list. The original's
 // list held 100 and ran past them. loadAssets' loop over the file, with loadItem reading each line.
 // nocedit 0x004fcfe0
@@ -115,6 +132,10 @@ void CInventoryAssets::loadItems() {
     }
 }
 
+platform::SMRGLTextureBasic &CInventoryAssets::getPanelTexture() {
+    return panel_texture_;
+}
+
 int CInventoryAssets::getScreenHeight() const {
     return screen_height_;
 }
@@ -128,6 +149,10 @@ int CInventoryAssets::getHeight() const {
 }
 
 const engine::CAlphaBitmap &CInventoryAssets::getBitmap(EInventoryBitmap bitmap) const {
+    return bitmaps_.at(static_cast<std::size_t>(bitmap));
+}
+
+engine::CAlphaBitmap &CInventoryAssets::getBitmap(EInventoryBitmap bitmap) {
     return bitmaps_.at(static_cast<std::size_t>(bitmap));
 }
 

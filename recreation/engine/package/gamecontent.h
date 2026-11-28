@@ -78,16 +78,53 @@ struct SMoonWindow {
     bool operator==(const SMoonWindow &) const = default;
 };
 
-// A 640x480 picture the loading screen shows.
+// A shape, width to height, as "16:9" gives it.
+struct SAspect {
+    int width = 4;
+    int height = 3;
+
+    bool operator==(const SAspect &) const = default;
+};
+
+// The icon the icon indicator fades in over a loading picture's version: its art, and its top
+// left and size on the version's art.
+struct SLoadingIcon {
+    std::string picture;
+    int x = 0;
+    int y = 0;
+    int width = 0;
+    int height = 0;
+
+    bool operator==(const SLoadingIcon &) const = default;
+};
+
+// The picture shown, by default, for an aspect: 640x480 art.
+inline constexpr int kDefaultPictureWidth = 640;
+inline constexpr int kDefaultPictureHeight = 480;
+
+// A loading picture as screens nearest its aspect show it: the art and its size, and what
+// stands on it, in its own pixels.
+struct SLoadingVersion {
+    SAspect aspect;
+    std::string picture;
+    int width = kDefaultPictureWidth;
+    int height = kDefaultPictureHeight;
+    // For the moon indicator; without it the moon is drawn as it is without a picture.
+    std::optional<SMoonWindow> moon;
+    // For the icon indicator, the icon it fades in over this one; none shows none.
+    std::optional<SLoadingIcon> icon;
+
+    bool operator==(const SLoadingVersion &) const = default;
+};
+
+// A picture the loading screen shows, in a version for each aspect it is drawn for.
 struct SLoadingPicture {
     std::string id;
     SPictureFit fit;
-    // For the moon indicator; without it the moon is drawn as it is without a picture.
-    std::optional<SMoonWindow> moon;
     // One of those a mission without a story picks from.
     bool random = false;
-    // For the icon indicator, the picture it fades in over this one; empty for none.
-    std::string icon;
+    // At least one.
+    std::vector<SLoadingVersion> pictures;
 
     bool operator==(const SLoadingPicture &) const = default;
 };
@@ -212,10 +249,11 @@ struct SControlMode {
     bool operator==(const SControlMode &) const = default;
 };
 
-// A row of the bindings page.
+// A row of the bindings page, and of the keys help, which names it help where it gives one.
 struct SBindingRowSpec {
     std::string action;
     std::string label;
+    std::optional<std::string> help;
 
     bool operator==(const SBindingRowSpec &) const = default;
 };
@@ -403,19 +441,35 @@ struct SFigureScene {
     bool operator==(const SFigureScene &) const = default;
 };
 
-// What startup shows: the picture while archives unpack and the game loads, "Loading..." over it,
-// then the opening movie.
-struct SStartup {
+// The startup picture as screens nearest its aspect show it: the art and its size, and the
+// label's centre on it, in its own pixels.
+struct SStartupPicture {
+    SAspect aspect;
     std::string picture;
-    SPictureFit fit;
-    int picture_alpha = 0;
-    // The label's centre on the picture.
+    int width = kDefaultPictureWidth;
+    int height = kDefaultPictureHeight;
     int label_x = 0;
     int label_y = 0;
+
+    bool operator==(const SStartupPicture &) const = default;
+};
+
+// What startup shows: the picture while archives unpack and the game loads, "Loading..." over it,
+// then the opening movie. The picture shows again, at its return alpha, as a session goes back to
+// the front end.
+struct SStartup {
+    // At least one, for each aspect it is drawn for.
+    std::vector<SStartupPicture> pictures;
+    SPictureFit fit;
+    int picture_alpha = 0;
+    int return_alpha = 0;
     std::string label_font;
     int label_colour = 0;
     std::string movie_directory;
     std::string movie;
+    // The least seconds the loading screen stays up, however soon the game is ready; 0 for as
+    // long as loading takes.
+    double min_seconds = 0.0;
 
     bool operator==(const SStartup &) const = default;
 };
@@ -448,11 +502,6 @@ struct SProgressBarIndicator {
 // BW3's icon loading indicator: a picture's icon at its point on it, fading in as loading goes
 // on, and nothing else drawn: no moon, no status line.
 struct SIconIndicator {
-    // The icon's top left and size on the picture.
-    int x = 0;
-    int y = 0;
-    int width = 0;
-    int height = 0;
     // From none done to all of them.
     int alpha_start = 0;
     int alpha_end = 0;
@@ -521,6 +570,129 @@ struct SDirectStart {
     bool operator==(const SDirectStart &) const = default;
 };
 
+// The point of the HUD's frame, the scene's picture, that an element is placed from: a corner,
+// the middle of an edge, or the middle.
+enum class EHudAnchor : std::uint8_t {
+    TopLeft,
+    Top,
+    TopRight,
+    Left,
+    Centre,
+    Right,
+    BottomLeft,
+    Bottom,
+    BottomRight,
+};
+
+// Where a HUD element goes: its box x and y in from the anchor's edges, or right and down from
+// the middle along an axis the anchor centres on. Each element says its unit.
+struct SHudPlace {
+    EHudAnchor anchor = EHudAnchor::TopLeft;
+    int x = 0;
+    int y = 0;
+
+    bool operator==(const SHudPlace &) const = default;
+};
+
+// The flashlight's battery, as the game has it.
+struct SBattery {
+    // Its gauge on the HUD, Nocturne's alone: BW1 and BW3 keep a charge but draw none, and BW2
+    // kept the code but never shows it.
+    bool gauge = true;
+
+    bool operator==(const SBattery &) const = default;
+};
+
+// The battery's gauge on the HUD, while the battery has one.
+struct SBatteryGauge {
+    // The gauge's box, its battery picture's size, in HUD pixels: 640x480 ones at the HUD's
+    // whole-number scale.
+    SHudPlace place{.anchor = EHudAnchor::BottomLeft, .x = 4, .y = 4};
+
+    bool operator==(const SBatteryGauge &) const = default;
+};
+
+// The local hero's health bar while the inventory shows.
+struct SHealthBar {
+    // The bar's box, its pictures' size, in HUD pixels.
+    SHudPlace place{.anchor = EHudAnchor::TopRight, .x = 4, .y = 4};
+
+    bool operator==(const SHealthBar &) const = default;
+};
+
+// The inventory's weapon and item panels.
+struct SInventoryPanel {
+    // The panels' box, the inventory's size, in the scene camera's pixels laid onto the frame at
+    // its height.
+    SHudPlace place{.anchor = EHudAnchor::BottomRight, .x = 0, .y = 0};
+
+    bool operator==(const SInventoryPanel &) const = default;
+};
+
+// How a model is shown in the item panels, each value left out taking the item's class's own:
+// turned about x, y and z in degrees, the y turn on top of the panel's own, and drawn this many
+// times its largest half-extent back. A package's view of a model replaces an earlier one.
+struct SInventoryItemView {
+    // The model's file, in lower case.
+    std::string id;
+    std::optional<double> turn_x;
+    std::optional<double> turn_y;
+    std::optional<double> turn_z;
+    std::optional<double> distance;
+    // False leaves the panel's own turn out, so turn_y is the whole of it.
+    std::optional<bool> spin;
+
+    bool operator==(const SInventoryItemView &) const = default;
+};
+
+// The bars of the other heroes' and characters' health, and any the script shows.
+struct SStatusBars {
+    // The first bar's corner, the rest stacked away from the anchor's edge, in 640x480 shares of
+    // the frame.
+    SHudPlace place{.anchor = EHudAnchor::BottomLeft, .x = 8, .y = 6};
+
+    bool operator==(const SStatusBars &) const = default;
+};
+
+// The message line, such as an item's pickup.
+struct SMessageLine {
+    // The text's block, a line clear of the letterbox bar on the anchor's edge, in 640x480 pixels
+    // at the HUD's text scale; each line is centred on an anchor that centres across.
+    SHudPlace place{.anchor = EHudAnchor::Bottom, .x = 0, .y = 0};
+
+    bool operator==(const SMessageLine &) const = default;
+};
+
+// The line over the frame while the local hero is dead.
+struct SDeathBanner {
+    std::string text;
+    // In 640x480 shares of the frame: by default centred across and about a quarter of the way
+    // down, clear of the message line and the Game Over dialog.
+    SHudPlace place{.anchor = EHudAnchor::Top, .x = 0, .y = 112};
+
+    bool operator==(const SDeathBanner &) const = default;
+};
+
+// The flashlight, as the game has it.
+struct SFlashlight {
+    // Graphic Options' halo and range lines, for a game whose hero lights a weapon: Nocturne's
+    // and BW1's; BW2's and BW3's heroes carry lanterns.
+    bool options = true;
+
+    bool operator==(const SFlashlight &) const = default;
+};
+
+// The iris the game fades its scenes in and out through.
+struct SIris {
+    // The session opens on an iris; BW2's starts on its scene.
+    bool opens_session = true;
+    // The frames an opening iris holds the screen black before it widens: Nocturne's one, BW1's
+    // and BW3's three.
+    int black_frames = 1;
+
+    bool operator==(const SIris &) const = default;
+};
+
 // The font the chapter title takes on a screen shorter than below_height; 0 for any height.
 struct SChapterTitleFont {
     int below_height = 0;
@@ -537,9 +709,8 @@ struct SChapterTitle {
     int colour = 0;
     int shadow = 0;
     int alpha = 0;
-    // Glyph widths in from the left and up from the foot.
-    int inset_across = 0;
-    int inset_up = 0;
+    // Clear of the letterbox bar on the anchor's edge, in glyph widths at the HUD's text scale.
+    SHudPlace place{.anchor = EHudAnchor::BottomLeft, .x = 0, .y = 0};
     // The first whose height the screen is under; the last has none.
     std::vector<SChapterTitleFont> fonts;
 
@@ -600,7 +771,7 @@ struct SMenuTitle {
     int shadow = 0;
     int gap_lines = 0;
     std::optional<SMenuDrop> drop;
-    // A [[font]] id; empty for the items' font.
+    // A [[looks.font]] id; empty for the items' font.
     std::string font;
 
     bool operator==(const SMenuTitle &) const = default;
@@ -628,7 +799,7 @@ struct SMenuPoint {
 };
 
 struct SMenuItems {
-    // A [[font]] id, for the lines under a title.
+    // A [[looks.font]] id, for the lines under a title.
     std::string font;
     // Those of a list without a title, as BW3's main menu; empty for font.
     std::string untitled_font;
@@ -733,12 +904,51 @@ struct SMenuAttract {
     bool operator==(const SMenuAttract &) const = default;
 };
 
-// The menu lines a game shows for features only some games have.
-struct SMenuFeatures {
-    // The options page's puzzle and combat difficulty lines, before Credits.
-    bool difficulty = false;
+// The puzzle and combat difficulty, BW1's alone.
+struct SDifficulty {
+    // The gameplay page's puzzle and combat difficulty lines.
+    bool options = false;
 
-    bool operator==(const SMenuFeatures &) const = default;
+    bool operator==(const SDifficulty &) const = default;
+};
+
+// The mission script, as the game runs it.
+struct SScriptRun {
+    // The most steps a frame's run takes, its loop warned of past them: Nocturne's and BW2's
+    // 201, BW1's and BW3's 1551.
+    int steps_per_frame = 201;
+
+    bool operator==(const SScriptRun &) const = default;
+};
+
+// A dead hero's wait before the session ends.
+struct SDeath {
+    // Whether the screen closes on the hero four seconds after it died, ending the session as
+    // Enter does: Nocturne's, BW1's and BW3's. BW2's waits for Enter alone.
+    bool fades = true;
+
+    bool operator==(const SDeath &) const = default;
+};
+
+// A weapon the game knows: a weapon actor of the class, or one it derives from, and of the model
+// and the actor's name when they are given, matched in either case. Each value an actor takes
+// comes from the most specific weapon that gives it: one naming the actor first, then one naming
+// the model, then the one of the nearest class. A package's weapon of an id replaces an earlier
+// one.
+struct SWeaponSpec {
+    std::string id;
+    std::string class_name;
+    std::string model;
+    std::string actor;
+    // Its name and description where the item list has no row for its model; empty for none.
+    std::string name;
+    std::string description;
+    // Whether its panel shows its count; a weapon none gives it for does.
+    std::optional<bool> counted;
+    // Whether its description names the rounds it loads; a weapon none gives it for doesn't.
+    std::optional<bool> names_rounds;
+
+    bool operator==(const SWeaponSpec &) const = default;
 };
 
 // What the menus play: one sample for an output rate of 30000Hz or less, one for the rest.
@@ -761,7 +971,7 @@ struct SMenuLayout {
     // The title backdrop moves on behind a titled page, the options and theirs, as Nocturne's
     // and BW2's; BW1's and BW3's only drew it there, so it held still.
     bool animate_titled_backdrop = false;
-    // The [[font]] ids the Menu text setting picks between for the menus' lists and dialogs.
+    // The [[looks.font]] ids the Menu text setting picks between for the menus' lists and dialogs.
     std::string text_font_large;
     std::string text_font_small;
     // Beside the title art, or none.
@@ -784,7 +994,6 @@ struct SMenuLayout {
     SMenuSlider slider;
     // None plays no movies.
     std::optional<SMenuAttract> attract;
-    SMenuFeatures features;
     SMenuMusic music;
 
     bool operator==(const SMenuLayout &) const = default;
@@ -894,6 +1103,15 @@ struct SDialogLook {
     bool operator==(const SDialogLook &) const = default;
 };
 
+// The copyright the menus show: in the bitmap fonts, and in the OS fonts, which alone have the
+// (c).
+struct SCopyright {
+    std::string bitmap_font;
+    std::string os_font;
+
+    bool operator==(const SCopyright &) const = default;
+};
+
 // English text to a language's, as msglist.txt maps it.
 using TranslationTable = std::map<std::string, std::string, std::less<>>;
 
@@ -904,9 +1122,29 @@ struct SGameContent {
     std::optional<std::string> title;
     // Each part set by the package that sets it last.
     SFrontEndParts front_end;
-    std::optional<std::string> copyright;
-    // With the (c), which only the OS fonts have.
-    std::optional<std::string> copyright_os_font;
+    std::optional<SCopyright> copyright;
+    // None shows nothing.
+    std::optional<SDeathBanner> death_banner;
+    // None runs Nocturne's.
+    std::optional<SIris> iris;
+    // Each feature none of whose table a package gives is Nocturne's.
+    std::optional<SBattery> battery;
+    std::optional<SFlashlight> flashlight;
+    std::optional<SDifficulty> difficulty;
+    std::optional<SScriptRun> script;
+    std::optional<SDeath> death;
+    // [[weapons.weapon]], by id.
+    std::vector<SWeaponSpec> weapons;
+    // Each HUD element none of whose table a package gives is where Nocturne's is.
+    std::optional<SBatteryGauge> battery_gauge;
+    std::optional<SHealthBar> health_bar;
+    std::optional<SInventoryPanel> inventory_panel;
+    // [[hud.inventory.view]], by model.
+    std::vector<SInventoryItemView> inventory_views;
+    // Whether a hero's panels start in the description view; none is Nocturne's, off.
+    std::optional<bool> inventory_detail_view;
+    std::optional<SStatusBars> status_bars;
+    std::optional<SMessageLine> message_line;
     std::optional<SGameCredits> credits;
     std::optional<SMenuLayout> menu;
     // By id; a later package's replaces an earlier one's with the same id.

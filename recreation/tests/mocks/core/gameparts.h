@@ -96,6 +96,11 @@ public:
         return sound_main_;
     }
 
+    // What the game's sound plays through.
+    ::testing::NiceMock<platform::MockAudioDevice> &getAudioDevice() {
+        return audio_device_;
+    }
+
     // The pad layer the game reads its sticks from, over a pad unplugged unless the test says.
     engine::SGamepadInputParts &getGamepad() {
         return gamepad_;
@@ -122,6 +127,11 @@ public:
     // The fonts the game takes its small editor font from and draws its overlay in.
     CDFont &getFonts() {
         return fonts_;
+    }
+
+    // What the fonts make their OS fonts with.
+    ::testing::NiceMock<platform::MockOsFontFactory> &getOsFonts() {
+        return os_fonts_;
     }
 
     // The 2D the game fills its overlay's bars with, clipped as the test sets.

@@ -34,15 +34,14 @@ public:
     void setCursorPosition(int x, int y) override;
     // Releases the keys let go during the last pump, handles every waiting event, then reads the
     // pad, so every loop in the game, menus included, sees it once a frame.
-    void processWindowMessages();
+    void processWindowMessages() override;
     void displayMessageBoxAndQuit(const common::CFatalError &error);
     // The game's name, on the window and on every message box after.
     void setTitle(std::string_view title);
     // The window was closed: waits for input give up, and menus take it as a cancel.
     [[nodiscard]] bool getInputDisabled() const override;
-    // Set when the window regains focus; the game takes it to restore its camera view.
-    [[nodiscard]] bool getFocusRegained() const;
-    void setFocusRegained(bool regained);
+    [[nodiscard]] bool getFocusRegained() const override;
+    void setFocusRegained(bool regained) override;
 
     [[nodiscard]] std::span<std::uint8_t, kInputCodeCount> getKeyboardState() override;
     [[nodiscard]] int getInputKeyMask() const override;

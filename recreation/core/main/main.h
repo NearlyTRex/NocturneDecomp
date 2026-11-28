@@ -31,6 +31,8 @@ struct SGameSystemOwners {
     engine::IScreenDevice &screen;
     engine::CSpecial &special;
     engine::IRawInput &raw_input;
+    // What the loading screen's least time is kept by.
+    platform::IClock &clock;
     std::function<bool(std::string_view, std::string_view)> play_movie;
     std::function<void(std::string_view)> set_title;
     CSound &sound;
@@ -47,8 +49,8 @@ using common::displayErrorAndQuit;
 // Chooses the game, reads its INI from its folders, mounts the pods, unpacking archives behind the
 // fangs where any are left (a game they hold has its INI read again from its own), and
 // brings up graphics at 640x480x32, then fonts, the first run's calibration, the opening movie, a
-// loading screen, sound, the light filters, the mouse and the network. The attract movies wait for
-// the opening to have played. A front-end part in a style this build doesn't draw is fatal; the
+// loading screen, sound, the light filters, the mouse and the network, the loading screen kept up
+// for at least the startup's least seconds. The attract movies wait for the opening to have played. A front-end part in a style this build doesn't draw is fatal; the
 // window takes the game's title once the packages give one.
 void initializeGameSystems(const SGameSystemOwners &owners);
 // The main menu, until it quits; showMainGameMenu's result.

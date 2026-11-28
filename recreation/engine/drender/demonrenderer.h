@@ -5,6 +5,7 @@
 #include "engine/fwd.h"
 #include "engine/polygonstate.h"
 #include "platform/fwd.h"
+#include "platform/inputface.h"
 
 #include <cstdint>
 #include <functional>
@@ -30,7 +31,7 @@ public:
     // The polygons are drawn from vertex_buffer's corners.
     CDemonRenderer(CMatrix &matrix, CLight &light, C2d &two_d, C3d &three_d,
                    std::span<platform::SRenderVertex> vertex_buffer, CSpecial &special, CPrim &prim,
-                   CZRaster &zraster, const SCurrentTexture &texture, CTexture &textures,
+                   CZRaster &zraster, SCurrentTexture &texture, CTexture &textures,
                    IScreenDevice &screen, GeometryClipper clip_geometry);
 
     // The buffer the polygons' corners index.
@@ -40,12 +41,14 @@ public:
     // depth already there, writing their depth; nothing for a polygon facing away while plane
     // culling is on.
     void renderSolidColorDepthDirect(const platform::SMRGLHeaderPrimitive &prim);
-    void renderSolidColorPoly(SMRGLPrimitivePoly *poly);
+    // The same for a polygon's corners.
+    void renderSolidColorPoly(const platform::SMRGLPrimitiveQuad &poly);
     void renderZPrepassPoly(SMRGLPrimitivePoly *poly);
-    // Whether any of the polygon would show in front of the depth already there, testing every
-    // other pixel of every other row and writing nothing; false for a polygon facing away while
-    // plane culling is on.
-    [[nodiscard]] bool renderDepthProfiledDirect(const platform::SMRGLHeaderPrimitive &prim);
+    // Whether at least the budget's pixels of the polygon would show in front of the depth already
+    // there, testing every other pixel of every other row and writing nothing; false for a
+    // polygon facing away while plane culling is on.
+    [[nodiscard]] bool renderDepthProfiledDirect(const platform::SMRGLHeaderPrimitive &prim,
+                                                 int pixel_budget = 1);
     // Skips a polygon facing away while plane culling is on, and draws the buffer's corners
     // through the perspective scanline; -1 takes kDefaultTexturedFlags.
     void renderTexturedDirect(const platform::SMRGLHeaderPrimitive &prim, int render_flags);
@@ -53,16 +56,21 @@ public:
     // polygon's texture coordinates before drawing it through the perspective scanline.
     void renderTexturedPoly(const platform::SMRGLPrimitiveQuad &poly, int render_flags);
     void renderAlphaBlendedPoly(const platform::SMRGLPrimitiveQuad &poly);
-    void renderDecalPoly(SMRGLPrimitivePoly *poly);
+    // Like those, but each texel straight through the 32-bit palette where the polygon is no
+    // further than the depth already there, through the further right edge, writing no depth.
+    void renderDecalPoly(const platform::SMRGLPrimitiveQuad &poly);
     void renderSolidTexturedPoly(SMRGLPrimitivePoly *poly);
     // Blends against the screen, and skips a polygon wholly past a side of the view.
     void renderDestReadBlendPoly(const platform::SMRGLPrimitiveQuad &poly);
     void renderVertexAlphaDirect(platform::SMRGLHeaderPrimitive *prim);
     void renderVertexAlphaPoly(SMRGLPrimitivePoly *poly);
     void renderBlendedDirect(platform::SMRGLHeaderPrimitive *prim);
-    void renderBlendedPoly(SMRGLPrimitivePoly *poly);
+    // Blends against the screen by the render alpha, lit by its corners' colours, testing the
+    // depth but not writing it; skips a polygon wholly past a side of the view.
+    void renderBlendedPoly(const platform::SMRGLPrimitiveQuad &poly);
     void renderOverlayDirect(platform::SMRGLHeaderPrimitive *prim);
-    void setCameraOrigin(common::CVector3i *origin);
+    // The camera's place in the world, in 24.8.
+    void setCameraOrigin(const common::CVector3i &origin);
     void setCameraOriginFromScaledPoint(const common::CVector3f &point);
     // Builds the camera's rotation from angles in radians, as setupCameraAndProjection takes it.
     void setupSceneRendering(const common::CVector3f &euler_angles);
@@ -114,8 +122,17 @@ public:
     // On, polygons may hold corners still in eye space and are clipped to the view; off, every
     // corner is on the screen and drawn as it is.
     void enableFaceCapture(bool enabled);
+    // The transform's y column times the 16.16 scale, as a light whose beam is wider than tall
+    // stretches its view.
+    void scaleTransformY(int scale);
+    // On, polygons draw only their depth, as 16-bit pixels into the screen's rows, which a
+    // light's scene points at its shadow map, and textures are off.
     void setShadowPass(int value);
-    int isShadowPass();
+    [[nodiscard]] int isShadowPass() const;
+    // What every polygon's depths are pushed back by as the software rasteriser draws them, in
+    // 24.8 of the 24.8 depth, until it is set again; 0 at first.
+    void setRasterizerDepthBias(int bias);
+    [[nodiscard]] int getRasterizerDepthBias() const;
     void clipAndDrawLine3D(int vertex_index1, int vertex_index2);
     void setAlphaMask(int alpha_mask);
     int getAlphaMask();
@@ -128,9 +145,18 @@ public:
     void renderQuadBatch(std::span<const platform::SMRGLPrimitiveQuad> primitives,
                          int render_flags);
     void renderFaceList(platform::SInputFace *face_array, int face_count, int render_flags);
-    void setTextureCaptureMode(int enable_advanced_mode);
+    // The triangle with its own 0.16 texture coordinates, through the perspective scanline; -1
+    // takes kDefaultTexturedFlags. While capturing it is kept instead.
+    void renderTexturedFace(const platform::SInputFace &face, int render_flags);
+    // From here the textured polygons and faces are kept, each triangle with the texture current
+    // as it came and its nearest corner's depth, not drawn, until processCapturedFaces draws them
+    // in depth order: the farthest first, or the nearest first when nearest_first. Nothing is
+    // kept in the shadow pass.
+    void setTextureCaptureMode(bool nearest_first);
+    // The kept triangles drawn and capture ended, culling by winding while face capture is on.
     void processCapturedFaces();
-    // Makes the texture current for the polygons that follow.
+    // Makes the texture current for the polygons that follow; while capturing it is kept for the
+    // triangles that follow it.
     void captureTexture(platform::SMRGLTextureBasic &texture);
     // The texture made current last: its texels and palette are the cache's own.
     [[nodiscard]] const SCurrentTexture &getSelectedTexture() const;
@@ -140,11 +166,37 @@ public:
     int depthTest(platform::SRenderVertex *vertex_ptr);
 
 private:
+    enum class ETextureCapture : std::uint8_t { Off, FarthestFirst, NearestFirst };
+
+    // A kept triangle: the texture it was drawn with among the kept ones, none before the first.
+    struct SCapturedFace {
+        platform::SInputFace face;
+        int texture = -1;
+        int render_flags = 0;
+        int depth = 0;
+    };
+
+    [[nodiscard]] static bool isNearerCapturedFace(const SCapturedFace &first,
+                                                   const SCapturedFace &second);
+    [[nodiscard]] static bool isFartherCapturedFace(const SCapturedFace &first,
+                                                    const SCapturedFace &second);
+    // The polygon's first three corners kept, and with four or more its first, third and fourth.
+    void processQuadPrimitive(const platform::SMRGLPrimitiveQuad &poly, int render_flags);
+    // Kept unless it faces away or, while face capture is on, lies wholly past one side.
+    void captureFace(const platform::SInputFace &face, int render_flags);
     [[nodiscard]] bool isFacing(const platform::SClipPlane &surface_normal) const;
     // The polygon's corner indices, each corner given the polygon's texture coordinates.
     std::vector<int> takeCorners(const platform::SMRGLPrimitiveQuad &poly);
+    // The polygon's corner indices alone.
+    static std::vector<int> takeIndices(const platform::SMRGLPrimitiveQuad &poly);
     [[nodiscard]] SPolygonState getPerspectiveState(std::uint32_t render_flags) const;
-    void clipAndFillPoly(std::span<const int> vertex_indices, const SPolygonState &state);
+    // The shadow pass's draw: untextured, the corners' depths as they are, and only the depth
+    // drawn, into the light's map.
+    [[nodiscard]] SPolygonState getShadowState() const;
+    // The active render colour where nearer, writing the depth; the shadow pass's draw in it.
+    [[nodiscard]] SPolygonState getSolidColorState() const;
+    // The polygon drawn with the state, its depths pushed back by the rasteriser's bias.
+    void clipAndFillPoly(std::span<const int> vertex_indices, SPolygonState state);
     void renderFacetList(std::span<const platform::SMRGLPrimitiveQuad> primitives,
                          int render_flags);
 
@@ -156,13 +208,18 @@ private:
     CSpecial &special_;
     CPrim &prim_;
     CZRaster &zraster_;
-    const SCurrentTexture &texture_;
+    SCurrentTexture &texture_;
     CTexture &textures_;
     IScreenDevice &screen_;
     GeometryClipper clip_geometry_;
     bool plane_culling_enabled_ = true;
+    bool shadow_pass_ = false;
+    int rasterizer_depth_bias_ = 0;
     // Ghidra's name; whether corners may come in eye space, as the vertex processing flag says.
     bool face_capture_enabled_ = true;
+    ETextureCapture texture_capture_ = ETextureCapture::Off;
+    std::vector<SCapturedFace> captured_faces_;
+    std::vector<platform::SMRGLTextureBasic *> captured_textures_;
 };
 
 } // namespace nocturne::engine

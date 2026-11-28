@@ -1,6 +1,7 @@
 #pragma once
 
 #include "common/fwd.h"
+#include "common/video/presentation.h"
 #include "core/color3i.h"
 #include "core/dmodel/keyframedmodel.h"
 #include "core/frontend.h"
@@ -87,10 +88,12 @@ private:
     int viewport_height_ = 0;
     // The moon's and the glow's colour, each channel 0 to 0xff00.
     CColor3i color_;
-    // The icon indicator's: the picture's icon, if it has one, and where the picture is.
+    // The icon indicator's: the picture's icon, if it has one, where the picture is, and where
+    // the icon is on it.
     engine::CAlphaBitmap icon_;
     bool has_icon_ = false;
     SPictureArea icon_picture_;
+    common::SViewport icon_place_;
 };
 
 } // namespace nocturne::core

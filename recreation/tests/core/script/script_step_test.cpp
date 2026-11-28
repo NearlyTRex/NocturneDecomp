@@ -1,4 +1,7 @@
 #include "common/error/fatalerror.h"
+#include "core/game/game.h"
+#include "core/game/irisfade.h"
+#include "core/game/letterbox.h"
 #include "core/script/script.h"
 #include "core/set/demonset.h"
 #include "core/setutil/3dscamera.h"
@@ -173,6 +176,13 @@ TEST_F(CScriptInitSectionTest, ASectionWithoutItsEndIsFatal) {
 // Run past its last line, the script has nowhere to go.
 TEST_F(CScriptInitSectionTest, AnEndBeforeTheSectionRunsOffTheScript) {
     expectRunQuits(":initSectionEnd\n:initSection\n{\n",
+                   "Error processing script.\nLine: 3\nText: {\nWhat's wrong: Overrun past the "
+                   "end of the script.\n");
+}
+
+// A command that yields moves past itself, so the section can still run off the script.
+TEST_F(CScriptInitSectionTest, ARunPastTheLastLineHasNowhereToGo) {
+    expectRunQuits(":initSectionEnd\n:initSection\nidle\n",
                    "CScript::step - Invalid instruction pointer!\n(This is an internal script "
                    "processing error,\nand doesn't mean there's anything wrong with the\nscript "
                    "file.)");
@@ -203,8 +213,34 @@ TEST_F(CScriptInitSectionTest, ACheckedScriptRunsItsSectionToo) {
 }
 
 TEST_F(CScriptInitSectionTest, RunningACommandNotPortedYetQuits) {
-    expectRunQuits(":initSection\nidle\n:initSectionEnd\n",
-                   "CScript::step running idle is not ported yet");
+    expectRunQuits(":initSection\nwait(1)\n:initSectionEnd\n",
+                   "CScript::step running wait is not ported yet");
+}
+
+// Each begins the game's iris; checking alone begins none.
+// Running, letterbox sets the game's; checking leaves it; the script's start puts it down.
+TEST_F(CScriptInitSectionTest, LetterboxSetsTheGamesLetterbox) {
+    givenFile("world\\m1.scr", "letterbox(true)\n");
+    ASSERT_TRUE(script_.loadScript("m1.scr", false));
+    EXPECT_EQ(game_.letterbox_mode, ELetterbox::Off);
+    run(":initSection\nletterbox(TRUE)\n:initSectionEnd\n");
+    EXPECT_EQ(game_.letterbox_mode, ELetterbox::On);
+    run(":initSection\nletterbox(bottom)\n:initSectionEnd\n");
+    EXPECT_EQ(game_.letterbox_mode, ELetterbox::Bottom);
+    script_.initRuntime();
+    EXPECT_EQ(game_.letterbox_mode, ELetterbox::Off);
+    run(":initSection\nletterbox(true)\nletterbox(false)\n:initSectionEnd\n");
+    EXPECT_EQ(game_.letterbox_mode, ELetterbox::Off);
+}
+
+TEST_F(CScriptInitSectionTest, BeginFadeInAndOutBeginTheGamesIris) {
+    givenFile("world\\m1.scr", "beginFadeOut\n");
+    ASSERT_TRUE(script_.loadScript("m1.scr", true));
+    EXPECT_EQ(game_.getIrisFade(), EIrisFade::Idle);
+    run(":initSection\nbeginFadeIn\n:initSectionEnd\n");
+    EXPECT_EQ(game_.getIrisFade(), EIrisFade::Starting);
+    run(":initSection\nbeginFadeOut\n:initSectionEnd\n");
+    EXPECT_EQ(game_.getIrisFade(), EIrisFade::Closing);
 }
 
 TEST_F(CScriptInitSectionTest, SetAmbientSoundMakesItTheSetsAmbientSound) {

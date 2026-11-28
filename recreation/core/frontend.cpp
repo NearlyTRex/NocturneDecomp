@@ -2,6 +2,8 @@
 
 #include "common/error/error.h"
 #include "engine/package/gamecontent.h"
+#include "engine/screendevice.h"
+#include "engine/special/special.h"
 #include "support/newmsg/newmsg.h"
 
 #include <algorithm>
@@ -53,13 +55,64 @@ common::SExtent getFrontEndMode(int picked_width, int picked_height, bool accele
     return {.width = picked_width, .height = picked_height};
 }
 
-SFrontEndLayout getFrontEndLayout(int screen_width, int screen_height) {
-    const float scale = std::min(static_cast<float>(screen_width) / kFrontEndLayoutWidth,
-                                 static_cast<float>(screen_height) / kFrontEndHeight);
+bool setFrontEndMode(engine::IScreenDevice &screen, const common::SExtent &mode) {
+    return screen.setScreenResolution(mode.width, mode.height, kFrontEndBits) ||
+           screen.setScreenResolution(kFrontEndLayoutWidth, kFrontEndHeight, kFrontEndBits);
+}
+
+const engine::SStartup &requireStartup(const engine::SGameContent &content) {
+    if (!content.startup) {
+        common::displayErrorAndQuit("No package gives the startup screen");
+    }
+    return *content.startup;
+}
+
+SStartupPlacement showStartupPicture(const SStartupPictureOwners &owners,
+                                     const engine::SStartup &startup, int alpha) {
+    const int screen_width = owners.screen.getWindowWidth();
+    const int screen_height = owners.screen.getWindowHeight();
+    const engine::SStartupPicture &version =
+        pickPictureVersion(startup.pictures, screen_width, screen_height);
+    owners.special.clearScreen();
+    engine::CAlphaBitmap picture(owners.dosio, owners.screen, owners.special);
+    picture.load(version.picture, version.width, version.height);
+    const SPictureArea area =
+        getPictureArea(screen_width, screen_height, startup.fit, version.width, version.height);
+    displayInPicture(picture, area,
+                     {.x = 0, .y = 0, .width = version.width, .height = version.height}, alpha,
+                     owners.upscaler);
+    return {.version = &version, .area = area};
+}
+
+namespace {
+
+// What is width by height, scaled by the smaller of the two ratios so all of it fits, and
+// centred.
+SFrontEndLayout fitWhole(int screen_width, int screen_height, int width, int height) {
+    const float scale = std::min(static_cast<float>(screen_width) / static_cast<float>(width),
+                                 static_cast<float>(screen_height) / static_cast<float>(height));
     SFrontEndLayout layout{.scale = scale > 0.0F ? scale : 1.0F, .left = 0, .top = 0};
-    layout.left = std::max((screen_width - layout.getLength(kFrontEndLayoutWidth)) / 2, 0);
-    layout.top = std::max((screen_height - layout.getLength(kFrontEndHeight)) / 2, 0);
+    layout.left = std::max((screen_width - layout.getLength(width)) / 2, 0);
+    layout.top = std::max((screen_height - layout.getLength(height)) / 2, 0);
     return layout;
+}
+
+} // namespace
+
+SFrontEndLayout getFrontEndLayout(int screen_width, int screen_height) {
+    return fitWhole(screen_width, screen_height, kFrontEndLayoutWidth, kFrontEndHeight);
+}
+
+float getAspectDistance(const engine::SAspect &aspect, int screen_width, int screen_height) {
+    if (screen_width <= 0 || screen_height <= 0) {
+        return 0.0F;
+    }
+    return std::abs((static_cast<float>(aspect.width) / static_cast<float>(aspect.height)) -
+                    (static_cast<float>(screen_width) / static_cast<float>(screen_height)));
+}
+
+void quitWithoutPictureVersions() {
+    common::displayErrorAndQuit("A picture gives no version to show");
 }
 
 int SFrontEndLayout::getX(int layout_x) const {
@@ -120,24 +173,26 @@ int SPictureArea::getHeight(int picture_height) const {
     return scaleLength(picture_height, scale_y);
 }
 
-float SPictureArea::getScale() const {
-    return scale_y;
+float SPictureArea::getScale(int picture_height) const {
+    return scale_y * (static_cast<float>(picture_height) / kFrontEndHeight);
 }
 
-SPictureArea getPictureArea(int screen_width, int screen_height, const engine::SPictureFit &fit) {
+SPictureArea getPictureArea(int screen_width, int screen_height, const engine::SPictureFit &fit,
+                            int picture_width, int picture_height) {
     if (fit.fit == engine::EPictureFit::Stretch && screen_width > 0 && screen_height > 0) {
-        return {.scale_x = static_cast<float>(screen_width) / kFrontEndLayoutWidth,
-                .scale_y = static_cast<float>(screen_height) / kFrontEndHeight,
+        return {.scale_x = static_cast<float>(screen_width) / static_cast<float>(picture_width),
+                .scale_y = static_cast<float>(screen_height) / static_cast<float>(picture_height),
                 .left = 0,
                 .top = 0};
     }
-    const SFrontEndLayout layout = getFrontEndLayout(screen_width, screen_height);
+    const SFrontEndLayout layout =
+        fitWhole(screen_width, screen_height, picture_width, picture_height);
     SPictureArea area{
         .scale_x = layout.scale, .scale_y = layout.scale, .left = layout.left, .top = layout.top};
     if (fit.anchor == engine::EPictureAnchor::Left) {
         area.left = 0;
     } else if (fit.anchor == engine::EPictureAnchor::Right) {
-        area.left = std::max(screen_width - layout.getLength(kFrontEndLayoutWidth), 0);
+        area.left = std::max(screen_width - layout.getLength(picture_width), 0);
     }
     return area;
 }

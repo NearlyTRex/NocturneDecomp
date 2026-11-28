@@ -3,20 +3,25 @@
 # listed in research/29-blair_witch_engine_changes/front-end-schema.md.
 
 title = "Blair Witch Volume III"
-# BW3's line ended ", Ver %1.2f" with no number given it; the recreation's build line is its own
-copyright = "Blair Witch Volume III: The Elly Kedward Tale (c) 2000 Ritual Entertainment"
+# BW3's line ended ", Ver %1.2f" with no number given it; the recreation's build line is its own.
+# BW3's one copyright, "(c)" spelled out, served both fonts
+copyright = { bitmap_font = "Blair Witch Volume III: The Elly Kedward Tale (c) 2000 Ritual Entertainment", os_font = "Blair Witch Volume III: The Elly Kedward Tale (c) 2000 Ritual Entertainment" }
+
+# ==================================================================================================
+# menu: the front end's styles, the title backdrop, credits, startup and the menus
+# ==================================================================================================
 
 # A tiled scrolling backdrop with a fading hand; an icon for each loading picture; credits in two
 # columns between letterbox bars; START begins its one story
-[front_end]
-title_backdrop = "tiled_scroll"
+[menu.styles]
+backdrop ="tiled_scroll"
 loading_indicator = "icon"
 credits = "two_column"
-story_select = "direct_start"
+select = "direct_start"
 
 # bwp3_menu_scroll tiled two by two, two pixels right and one up each drawing; bwp3_hand at 64,64
 # fading from opaque to 5000 and back, 500 a drawing; BWP3_mainmenu over them
-[title_backdrop.tiled_scroll]
+[menu.backdrop.tiled_scroll]
 # "stretch" fills a wide screen, the hand and overlay stretching with the tiles
 fit = "keep_aspect"
 tile = "bwp3_menu_scroll"
@@ -44,11 +49,11 @@ overlay = "BWP3_mainmenu"
 
 # No image or music of their own; a line centred between 100 and 400, or "\1left\2right" at 100
 # and 300; black bars over the top 31 and the bottom 41 rows; again from 480 once all are gone
-[credits]
+[menu.credits]
 text = "credits.txt"
 fit = "keep_aspect"
 
-[credits.two_column]
+[menu.credits.two_column]
 font = "theme"
 centre_left = 100
 centre_right = 400
@@ -68,16 +73,18 @@ end_line = "end"
 marker = "\\"
 heading = "b"
 
-[startup]
-picture = "fangs"
+[menu.startup]
 fit = "keep_aspect"
 picture_alpha = 0x8000
-label_x = 320
-label_y = 240
+return_alpha = 0x8000
 label_font = "theme"
 label_colour = 0xf8
 movie_directory = "video"
 movie = "opening.avi"
+pictures = [
+    { aspect = "4:3", picture = "fangs", label_x = 320, label_y = 240 },
+    { aspect = "16:9", picture = "fangs", label_x = 320, label_y = 240 },
+]
 
 # Titles in BW3's menu font at 175, two lines over their pages' lines in its smaller one, every
 # titled page at 200; the main menu's four lines in the menu font, each on its own row
@@ -178,179 +185,191 @@ border_colour = 0xff
 text_colour = 0xff
 text_shadow = 0
 
-[menu.features]
-difficulty = false
+# ==================================================================================================
+# hud: each element where its place puts it
+# ==================================================================================================
 
-# The menus' text, by the id the code asks for: BW3's words where it had the line, its menus
-# unspaced and its pages capitalised, Nocturne's for the rest
-[labels]
-loading = "Loading..."
-choose_story = "Choose a story to play"
+# The hero's health and mana bar at the top right while the inventory shows
+[hud.health_bar]
+place = { anchor = "top_right", x = 4, y = 4 }
 
-main_play = "PLAY"
-main_multiplayer = "MULTIPLAYER"
-main_options = "OPTIONS"
-main_quit = "QUIT"
-play_continue = "CONTINUE"
-play_start = "START"
-play_load = "LOAD"
-multiplayer_host = "HOST GAME"
-multiplayer_join = "JOIN GAME"
+# The weapon and item panels in the scene camera's bottom-right corner, starting in the
+# description view
+[hud.inventory]
+place = { anchor = "bottom_right", x = 0, y = 0 }
+detail_view = true
 
-options_title = "Option Menu"
-options_gameplay = "Gameplay Options"
-options_graphic = "Graphic Options"
-options_display = "Display Options"
-options_sound = "Sound Options"
-options_controls = "Control Options"
-options_cheats = "Cheats"
-options_credits = "Credits"
+# The two axes turned a quarter back about x and z in their panel, as Nocturne's
+[[hud.inventory.view]]
+model = "axe1.kfm"
+turn = { x = -90, z = -90 }
 
-gameplay_title = "Gameplay"
-gameplay_always_run_on = "Always Run : On"
-gameplay_always_run_off = "Always Run : Off"
-gameplay_aiming_auto = "Aiming : Auto"
-gameplay_aiming_kindof_auto = "Aiming : Kindof auto"
-gameplay_aiming_manual = "Aiming : Manual"
-gameplay_auto_health_on = "Auto use health : On"
-gameplay_auto_health_off = "Auto use health : Off"
-gameplay_subtitles_on = "Subtitles : On"
-gameplay_subtitles_off = "Subtitles : Off"
-gameplay_text_font = "Text font : "
-gameplay_text_font_auto = "Auto"
-gameplay_text_font_bitmap = "Bitmap"
-gameplay_text_font_system = "System"
-gameplay_menu_text = "Menu text : "
-gameplay_menu_text_large = "Large"
-gameplay_menu_text_small = "Small"
-gameplay_rating_mature = "Rating: Mature"
-gameplay_rating_teen = "Rating: Teen"
-gameplay_puzzle_normal = "Puzzle difficulty: Normal"
-gameplay_puzzle_hard = "Puzzle difficulty: Hard"
-gameplay_combat_normal = "Combat difficulty: Normal"
-gameplay_combat_hard = "Combat difficulty: Hard"
+[[hud.inventory.view]]
+model = "ax.kfm"
+turn = { x = -90, z = -90 }
 
-graphic_title = "Graphic Options"
-graphic_acceleration_on = "Acceleration : On"
-graphic_acceleration_off = "Acceleration : Off"
-graphic_api = "3D API : "
-graphic_api_none = "3D API : None"
-graphic_card = "3D Card : "
-graphic_no_card = "No 3D Hardware detected"
-graphic_select_card = "Select 3D card"
-graphic_bits_per_pixel = "Bits Per Pixel : "
-graphic_upscaler = "Upscaler : "
-graphic_upscaler_standard = "Standard"
-graphic_upscaler_nearest = "Nearest"
-graphic_upscaler_smooth = "Smooth"
-graphic_upscaler_fsr = "FSR"
-graphic_upscaler_lanczos = "Lanczos"
-graphic_upscaler_gsr = "GSR"
-graphic_upscaler_nis = "NIS"
-graphic_upscaler_xbr = "xBR"
-graphic_sharpness = "Sharpness : "
-graphic_antialias = "Anti-aliasing : "
-graphic_antialias_off = "Off"
-graphic_antialias_fxaa = "FXAA"
-graphic_halo_off = "Flashlight halo : Off"
-graphic_halo_simple = "Flashlight halo : Simple"
-graphic_halo_complex = "Flashlight halo : Complex"
+# The other characters' bars stacked up from the bottom left
+[hud.status_bars]
+place = { anchor = "bottom_left", x = 8, y = 6 }
 
-display_title = "Display Options"
-display_display = "Display : "
-display_resolution = "Resolution : "
-display_resolution_wide = " (wide)"
-display_window = "Window : "
-display_window_windowed = "Windowed"
-display_window_fullscreen = "Fullscreen"
-display_window_borderless = "Borderless"
-display_fullscreen_size = "Fullscreen size : "
-display_fullscreen_size_game = "Game"
-display_fullscreen_size_desktop = "Desktop"
-display_refresh_rate = "Refresh rate : "
-display_refresh_rate_unit = " Hz"
-display_refresh_rate_auto = "Refresh rate : Auto"
-display_vsync_on = "Vertical sync : On"
-display_vsync_off = "Vertical sync : Off"
-display_widescreen = "Widescreen : "
-display_widescreen_stretch = "Stretch"
-display_widescreen_pillarbox = "Pillarbox"
-display_widescreen_pan_scan = "Pan & scan"
-# The calibration screen's own title stays "Monitor calibration", as BW3's did
-display_calibration = "Monitor Calibration"
+# The message line centred above the bottom letterbox bar
+[hud.message]
+place = { anchor = "bottom", x = 0, y = 0 }
 
-sound_title = "Sound Options"
-sound_mute = "Sound : "
-sound_muted = "Muted"
-sound_on = "On"
-sound_effects = "Sound Effects Volume : "
-sound_effects_off = "Sound Effects Volume : Off"
-sound_dialog = "Dialog Volume : "
-sound_dialog_off = "Dialog Volume : Off"
-sound_music = "Music Volume : "
-sound_music_off = "Music Volume : Off"
-sound_movie = "Movie Vol : "
-sound_movie_off = "Movie Vol : Off"
-sound_percent = "%."
-sound_rate = "Output Rate : "
-sound_rate_unit = "hz"
-sound_quality = "Output Quality : "
-sound_quality_unit = "bit"
-sound_stereo = "Output Type : Stereo"
-sound_mono = "Output Type : Mono"
-sound_device = "Device : "
-sound_select_device = "Select sound device"
+# ==================================================================================================
+# features: how the game's own features behave
+# ==================================================================================================
 
-controls_title = "Control Options"
-controls_keys = "Customize Keys"
-controls_x_sensitivity = "X-Axis Sensitivity : "
-controls_y_sensitivity = "Y-Axis Sensitivity : "
-controls_adjust_x_sensitivity = "Adjust X-Axis Sensitivity"
-controls_adjust_y_sensitivity = "Adjust Y-Axis Sensitivity"
-controls_invert_y_on = "Invert Y Axis : On"
-controls_invert_y_off = "Invert Y Axis : Off"
-controls_pad_deadzone = "Stick deadzone : "
-controls_pad_turn_speed = "Stick turn speed : "
-controls_pad_look_speed = "Stick look speed : "
-controls_pad_invert_look_on = "Invert stick look : ON"
-controls_pad_invert_look_off = "Invert stick look : OFF"
-controls_calibrate = "Calibrate"
+# No battery gauge, though the inventory still keeps a charge
+[features.battery]
+gauge = false
 
-bindings_title = "Edit key settings"
-bindings_restore_defaults = "Restore defaults"
-bindings_walk = "Walk"
-bindings_hotkeys = "Hotkeys"
-bindings_add = "Add binding"
-bindings_release_key = "OK - you can release the key now..."
-bindings_press_key = "Press new key or button for "
-bindings_invalid = "One or more keys not valid.  Restoring default controls."
-# The bindings lists' buttons
-bindings_select = "Select"
-bindings_close = "Close"
+# Prye carries a lantern and never lights a weapon, so there is no flashlight halo or range
+[features.flashlight]
+options = false
 
-hotkey_mute = "Mute sound"
-hotkey_save_game = "Save game"
-hotkey_load_game = "Load game"
-hotkey_quick_save = "Quick save"
-hotkey_quick_load = "Quick load"
-hotkey_keys_help = "Keys help"
-hotkey_gamma_down = "Gamma down"
-hotkey_gamma_up = "Gamma up"
-hotkey_motion_debug = "Motion debug"
-hotkey_edit_mode = "Edit mode"
-hotkey_pause = "Pause"
-hotkey_camera_debug = "Camera debug"
-hotkey_script_view = "Script view"
-hotkey_debug_display = "Debug display"
-hotkey_console = "Console"
-hotkey_camera_toggle = "Camera on/off"
-hotkey_ambient_up = "Ambient light up"
-hotkey_ambient_down = "Ambient light down"
-hotkey_next_camera = "Next camera (edit mode)"
-hotkey_prev_camera = "Previous camera (edit mode)"
-hotkey_script_run = "Run or stop script (script debug)"
-hotkey_script_resume = "Resume script (script debug)"
-hotkey_script_reset_dialog = "Reset dialog (script debug)"
+# No puzzle or combat difficulty
+[features.difficulty]
+options = false
+
+# The mission script runs up to 1551 steps a frame, and past them warns of a loop
+[features.script]
+steps_per_frame = 1551
+
+# A dead hero's screen closes on them after four seconds, unless Enter ends the session first
+[features.death]
+fades = true
+
+# ==================================================================================================
+# weapons: each weapon the missions place or the cheats give, by its class and model. The
+# itemlist.txt names and describes a model it has a row for; the name and description here,
+# Nocturne's for its models, stand in for one it lacks. A melee weapon's damage, attack and sounds
+# are the mission's, on each of its actors
+# ==================================================================================================
+
+[[weapons.weapon]]
+id = "flintlock"
+class = "CFlintlock"
+model = "flintlock.kfm"
+name = "Flintlock"
+description = "Late 1700's colonial flintlock."
+
+[[weapons.weapon]]
+id = "blunderbus"
+class = "CBlunderbus"
+model = "blunderbus.kfm"
+name = "Blunderbus"
+description = "Two handed Shotgun style colonial rifle."
+
+[[weapons.weapon]]
+id = "fire_staff"
+class = "CFirestaff"
+model = "f_staff.kfm"
+name = "Fire Staff"
+description = "Staff that creates a deadly ring of fire."
+
+[[weapons.weapon]]
+id = "lightning_staff"
+class = "CLightStaff"
+model = "l_staff.kfm"
+name = "Lightning Staff"
+description = "Shoots lightning bolts."
+
+[[weapons.weapon]]
+id = "burning_cross"
+class = "CBurncross"
+model = "burncross.kfm"
+name = "Burning Cross"
+description = "Catches enemies on fire."
+
+[[weapons.weapon]]
+id = "holy_cross"
+class = "CHolycross"
+model = "holycross.kfm"
+name = "Holy Cross"
+description = "Melee weapon."
+
+[[weapons.weapon]]
+id = "exorcism"
+class = "CExorcism"
+model = "exo_bible.kfm"
+name = "Exorcism Bible"
+description = "Allows Prye to perform exorcisms on evil."
+
+[[weapons.weapon]]
+id = "storm"
+class = "CStorm"
+model = "rainvial.kfm"
+name = "Rain Vial"
+description = "Magic rain vial that creates violent storms."
+
+[[weapons.weapon]]
+id = "bind_evil"
+class = "CBindEvil"
+model = "bindbox.kfm"
+name = "Bind Evil"
+description = "A box full of magical stones that bind all evil creatures within its range."
+
+[[weapons.weapon]]
+id = "disease"
+class = "CDisease"
+model = "diseasebag.kfm"
+name = "Bag of Disease"
+description = "A bag containing an unknown ailment."
+
+[[weapons.weapon]]
+id = "heal"
+class = "CHeal"
+model = "heal_stick.kfm"
+name = "Heal Stick"
+description = "Restores some health back to Prye at the cost of some mana."
+
+[[weapons.weapon]]
+id = "voodoo_doll"
+class = "CSps"
+model = "voodoo_d.kfm"
+name = "Voodoo Doll"
+description = "Detects the presence of evil creatures."
+
+[[weapons.weapon]]
+id = "shovel"
+class = "CShovel"
+model = "shoveit.kfm"
+name = "Shovel"
+description = "More useful as a weapon than a digging tool."
+
+[[weapons.weapon]]
+id = "melee_weapon"
+class = "CMelee"
+model = "melee.kfm"
+name = "Melee Weapon"
+description = "Two handed melee weapon."
+
+[[weapons.weapon]]
+id = "woodsman_axe"
+class = "CMelee"
+model = "ax.kfm"
+name = "Woodsman's Axe"
+description = "Useful as both weapon and chopping tool."
+
+# Baal's, which no item list names; the recreation's own text
+[[weapons.weapon]]
+id = "bone_staff"
+class = "CMelee"
+model = "bone_staff.kfm"
+name = "Bone Staff"
+description = "Baal's staff of bone."
+
+[[weapons.weapon]]
+id = "melee_shovel"
+class = "CMelee"
+model = "shoveit.kfm"
+name = "Shovel"
+description = "More useful as a weapon than a digging tool."
+
+# ==================================================================================================
+# controls: the modes and their default keys, and the bindings page's rows
+# ==================================================================================================
 
 # No mode aims by hand. Fire and Jump are both Space on the keyboard. Action, Journal, Voodoo Doll
 # and Quick turn are BW3's own actions, bound and kept; what they do comes with BW3's game.
@@ -551,22 +570,27 @@ label = "Draw"
 [[controls.binding]]
 action = "weapon1"
 label = "Select conventional weapons"
+help = "Cycle conventional weapons"
 
 [[controls.binding]]
 action = "weapon2"
 label = "Select staves"
+help = "Cycle staves"
 
 [[controls.binding]]
 action = "weapon3"
 label = "Select Christian weapons"
+help = "Cycle Christian weapons"
 
 [[controls.binding]]
 action = "weapon4"
 label = "Select Shaman weapons"
+help = "Cycle Shaman weapons"
 
 [[controls.binding]]
 action = "weapon5"
 label = "Select Pagan weapons"
+help = "Cycle Pagan weapons"
 
 [[controls.binding]]
 action = "next_weapon"
@@ -584,9 +608,18 @@ label = "Next item"
 action = "prev_item"
 label = "Previous item"
 
+# ==================================================================================================
+# looks: the iris, the bitmap fonts, the pick lists and the dialogs
+# ==================================================================================================
+
+# Each session opens on an iris, the screen black for three frames first
+[looks.iris]
+opens_session = true
+black_frames = 3
+
 # Nocturne's six fonts, unchanged, and BW3's two menu fonts, the theme font's size, with palette
 # index 2 clear and no OS text; BW3's hand font, dochand.raw, nothing draws yet
-[[font]]
+[[looks.font]]
 id = "medium"
 file = "nocfont.raw"
 width = 0x136
@@ -598,7 +631,7 @@ space_width = 8
 shadow_x = 2
 os_font = { height = 14, y_offset1 = 2, y_offset2 = 2 }
 
-[[font]]
+[[looks.font]]
 id = "tiny"
 file = "nocsmall.raw"
 width = 0xf8
@@ -610,7 +643,7 @@ space_width = 5
 shadow_x = 2
 os_font = { height = 12, y_offset1 = 0, y_offset2 = 0 }
 
-[[font]]
+[[looks.font]]
 id = "theme"
 file = "menufont.raw"
 width = 0xfa
@@ -623,7 +656,7 @@ space_width = 8
 shadow_x = 2
 os_font = { height = 18, y_offset1 = 0, y_offset2 = 0 }
 
-[[font]]
+[[looks.font]]
 id = "small_editor"
 file = "fnte_pfd.RAW"
 width = 0x94
@@ -635,7 +668,7 @@ space_width = 4
 shadow_x = 1
 os_font = { height = 10, y_offset1 = 0, y_offset2 = 0 }
 
-[[font]]
+[[looks.font]]
 id = "console"
 file = "fnte_f.RAW"
 width = 0x94
@@ -646,7 +679,7 @@ y_offsets = [{ offset = 3, first = 0x20, last = 0x7e }]
 space_width = 4
 shadow_x = 1
 
-[[font]]
+[[looks.font]]
 id = "micro"
 file = "micro.raw"
 width = 0x94
@@ -657,7 +690,7 @@ y_offsets = [{ offset = 1, first = 0x20, last = 0x7e }]
 space_width = 4
 shadow_x = 1
 
-[[font]]
+[[looks.font]]
 id = "menu"
 file = "BW3_font.raw"
 width = 0xfa
@@ -669,7 +702,7 @@ y_offsets = [{ offset = 3, first = 0x20, last = 0x7e }, { offset = 0, first = 0x
 space_width = 8
 shadow_x = 2
 
-[[font]]
+[[looks.font]]
 id = "small_menu"
 file = "BW3_font2.raw"
 width = 0xfa
@@ -681,7 +714,7 @@ y_offsets = [{ offset = 3, first = 0x20, last = 0x7e }, { offset = 0, first = 0x
 space_width = 8
 shadow_x = 2
 
-[list]
+[looks.list]
 item_colour = 0xff
 disabled_colour = 0xf8
 selected_colour = 0x02
@@ -702,18 +735,18 @@ double_click_ticks = 0x48000
 # BW3 cycles palette indices 0, 0xff, 2 and 0xfd; until a key takes indices, the cube colours
 # nearest the same black, white, green and magenta
 # BW3's pointer cycles through palette entries as they are, as BW1's
-[list.pointer]
+[looks.list.pointer]
 palette_colours = [0x00, 0xff, 0x02, 0xfd]
 size = 9
 default_height = 11
 
-[list.scroll_bar]
+[looks.list.scroll_bar]
 first_repeat_ticks = 0x48000
 repeat_ticks = 0x9999
 track_fill_colour = 0x00
 track_border_colour = 0x07
 
-[dialog]
+[looks.dialog]
 content_colour = 0x00
 border_colour = 0x07
 title_colour = 0xfb
@@ -735,51 +768,247 @@ button_margin_divisor = 80
 prompt_padding_chars = 4
 prompt_padding_lines = 2
 
-# Four pictures, one at random for every level, each with its icon
-[[loading]]
+# ==================================================================================================
+# stories: the loading pictures and indicator, the story select and the stories
+# ==================================================================================================
+
+# Four pictures, one at random for every level, each with its 128x128 icon at 75, 298; their
+# 640x480 art serves 4:3 and widescreen alike
+[[stories.loading]]
 fit = "keep_aspect"
 id = "load_0"
 random = true
-icon = "L_demon"
+pictures = [
+    { aspect = "4:3", picture = "load_0", icon = { picture = "L_demon", x = 75, y = 298, width = 128, height = 128 } },
+    { aspect = "16:9", picture = "load_0", icon = { picture = "L_demon", x = 75, y = 298, width = 128, height = 128 } },
+]
 
-[[loading]]
+[[stories.loading]]
 fit = "keep_aspect"
 id = "load_1"
 random = true
-icon = "L_cross"
+pictures = [
+    { aspect = "4:3", picture = "load_1", icon = { picture = "L_cross", x = 75, y = 298, width = 128, height = 128 } },
+    { aspect = "16:9", picture = "load_1", icon = { picture = "L_cross", x = 75, y = 298, width = 128, height = 128 } },
+]
 
-[[loading]]
+[[stories.loading]]
 fit = "keep_aspect"
 id = "load_2"
 random = true
-icon = "L_stick"
+pictures = [
+    { aspect = "4:3", picture = "load_2", icon = { picture = "L_stick", x = 75, y = 298, width = 128, height = 128 } },
+    { aspect = "16:9", picture = "load_2", icon = { picture = "L_stick", x = 75, y = 298, width = 128, height = 128 } },
+]
 
-[[loading]]
+[[stories.loading]]
 fit = "keep_aspect"
 id = "load_3"
 random = true
-icon = "L_shaman"
+pictures = [
+    { aspect = "4:3", picture = "load_3", icon = { picture = "L_shaman", x = 75, y = 298, width = 128, height = 128 } },
+    { aspect = "16:9", picture = "load_3", icon = { picture = "L_shaman", x = 75, y = 298, width = 128, height = 128 } },
+]
 
-# The picture's 128x128 icon at 75, 298, fading in over BW3's 12 updates of any loading screen
-[loading_indicator.icon]
-x = 75
-y = 298
-width = 128
-height = 128
+# The picture's icon fading in over BW3's 12 updates of any loading screen
+[stories.loading_indicator.icon]
 alpha_start = 10000
 alpha_end = 0xffff
 frames = 12
 always_random = true
 
-[story_select.direct_start]
+[stories.select.direct_start]
 loading_frames = 10
 
 # No year: BW3 shows no chapter title
-[[story]]
+[[stories.story]]
 id = "elly_kedward"
 name = "The Elly Kedward Tale"
 title = "The Elly Kedward Tale"
 
-[[story.chapter]]
+[[stories.story.chapter]]
 name = "The Elly Kedward Tale"
 mission = "town_act1.msn"
+
+# ==================================================================================================
+# text: the menus' labels and their translations
+# ==================================================================================================
+
+# The menus' text, by the id the code asks for: BW3's words where it had the line, its menus
+# unspaced and its pages capitalised, Nocturne's for the rest
+[text.labels]
+loading = "Loading..."
+choose_story = "Choose a story to play"
+
+main_play = "PLAY"
+main_multiplayer = "MULTIPLAYER"
+main_options = "OPTIONS"
+main_quit = "QUIT"
+play_continue = "CONTINUE"
+play_start = "START"
+play_load = "LOAD"
+multiplayer_host = "HOST GAME"
+multiplayer_join = "JOIN GAME"
+
+options_title = "Option Menu"
+options_gameplay = "Gameplay Options"
+options_graphic = "Graphic Options"
+options_display = "Display Options"
+options_sound = "Sound Options"
+options_controls = "Control Options"
+options_cheats = "Cheats"
+options_credits = "Credits"
+
+gameplay_title = "Gameplay"
+gameplay_always_run_on = "Always Run : On"
+gameplay_always_run_off = "Always Run : Off"
+gameplay_aiming_auto = "Aiming : Auto"
+gameplay_aiming_kindof_auto = "Aiming : Kindof auto"
+gameplay_aiming_manual = "Aiming : Manual"
+gameplay_auto_health_on = "Auto use health : On"
+gameplay_auto_health_off = "Auto use health : Off"
+gameplay_subtitles_on = "Subtitles : On"
+gameplay_subtitles_off = "Subtitles : Off"
+gameplay_text_font = "Text font : "
+gameplay_text_font_auto = "Auto"
+gameplay_text_font_bitmap = "Bitmap"
+gameplay_text_font_system = "System"
+gameplay_menu_text = "Menu text : "
+gameplay_menu_text_large = "Large"
+gameplay_menu_text_small = "Small"
+gameplay_rating_mature = "Rating: Mature"
+gameplay_rating_teen = "Rating: Teen"
+gameplay_puzzle_normal = "Puzzle difficulty: Normal"
+gameplay_puzzle_hard = "Puzzle difficulty: Hard"
+gameplay_combat_normal = "Combat difficulty: Normal"
+gameplay_combat_hard = "Combat difficulty: Hard"
+
+graphic_title = "Graphic Options"
+graphic_acceleration_on = "Acceleration : On"
+graphic_acceleration_off = "Acceleration : Off"
+graphic_api = "3D API : "
+graphic_api_none = "3D API : None"
+graphic_card = "3D Card : "
+graphic_no_card = "No 3D Hardware detected"
+graphic_select_card = "Select 3D card"
+graphic_bits_per_pixel = "Bits Per Pixel : "
+graphic_upscaler = "Upscaler : "
+graphic_upscaler_standard = "Standard"
+graphic_upscaler_nearest = "Nearest"
+graphic_upscaler_smooth = "Smooth"
+graphic_upscaler_fsr = "FSR"
+graphic_upscaler_lanczos = "Lanczos"
+graphic_upscaler_gsr = "GSR"
+graphic_upscaler_nis = "NIS"
+graphic_upscaler_xbr = "xBR"
+graphic_sharpness = "Sharpness : "
+graphic_antialias = "Anti-aliasing : "
+graphic_antialias_off = "Off"
+graphic_antialias_fxaa = "FXAA"
+
+display_title = "Display Options"
+display_display = "Display : "
+display_resolution = "Resolution : "
+display_resolution_wide = " (wide)"
+display_window = "Window : "
+display_window_windowed = "Windowed"
+display_window_fullscreen = "Fullscreen"
+display_window_borderless = "Borderless"
+display_fullscreen_size = "Fullscreen size : "
+display_fullscreen_size_game = "Game"
+display_fullscreen_size_desktop = "Desktop"
+display_refresh_rate = "Refresh rate : "
+display_refresh_rate_unit = " Hz"
+display_refresh_rate_auto = "Refresh rate : Auto"
+display_vsync_on = "Vertical sync : On"
+display_vsync_off = "Vertical sync : Off"
+display_widescreen = "Widescreen : "
+display_widescreen_stretch = "Stretch"
+display_widescreen_pillarbox = "Pillarbox"
+display_widescreen_pan_scan = "Pan & scan"
+# The calibration screen's own title stays "Monitor calibration", as BW3's did
+display_calibration = "Monitor Calibration"
+
+sound_title = "Sound Options"
+sound_mute = "Sound : "
+sound_muted = "Muted"
+sound_on = "On"
+sound_effects = "Sound Effects Volume : "
+sound_effects_off = "Sound Effects Volume : Off"
+sound_dialog = "Dialog Volume : "
+sound_dialog_off = "Dialog Volume : Off"
+sound_music = "Music Volume : "
+sound_music_off = "Music Volume : Off"
+sound_movie = "Movie Vol : "
+sound_movie_off = "Movie Vol : Off"
+sound_percent = "%."
+sound_rate = "Output Rate : "
+sound_rate_unit = "hz"
+sound_quality = "Output Quality : "
+sound_quality_unit = "bit"
+sound_stereo = "Output Type : Stereo"
+sound_mono = "Output Type : Mono"
+sound_device = "Device : "
+sound_select_device = "Select sound device"
+
+controls_title = "Control Options"
+controls_keys = "Customize Keys"
+controls_x_sensitivity = "X-Axis Sensitivity : "
+controls_y_sensitivity = "Y-Axis Sensitivity : "
+controls_adjust_x_sensitivity = "Adjust X-Axis Sensitivity"
+controls_adjust_y_sensitivity = "Adjust Y-Axis Sensitivity"
+controls_invert_y_on = "Invert Y Axis : On"
+controls_invert_y_off = "Invert Y Axis : Off"
+controls_pad_deadzone = "Stick deadzone : "
+controls_pad_turn_speed = "Stick turn speed : "
+controls_pad_look_speed = "Stick look speed : "
+controls_pad_invert_look_on = "Invert stick look : ON"
+controls_pad_invert_look_off = "Invert stick look : OFF"
+controls_calibrate = "Calibrate"
+
+bindings_title = "Edit key settings"
+bindings_restore_defaults = "Restore defaults"
+bindings_walk = "Walk"
+bindings_hotkeys = "Hotkeys"
+bindings_add = "Add binding"
+bindings_release_key = "OK - you can release the key now..."
+bindings_press_key = "Press new key or button for "
+bindings_invalid = "One or more keys not valid.  Restoring default controls."
+# The bindings lists' buttons
+bindings_select = "Select"
+bindings_close = "Close"
+
+hotkey_mute = "Mute sound"
+hotkey_save_game = "Save game"
+hotkey_load_game = "Load game"
+hotkey_quick_save = "Quick save"
+hotkey_quick_load = "Quick load"
+hotkey_keys_help = "Keys help"
+hotkey_gamma_down = "Gamma down"
+hotkey_gamma_up = "Gamma up"
+hotkey_motion_debug = "Motion debug"
+hotkey_edit_mode = "Edit mode"
+hotkey_pause = "Pause"
+hotkey_camera_debug = "Camera debug"
+hotkey_script_view = "Script view"
+hotkey_debug_display = "Debug display"
+hotkey_console = "Console"
+hotkey_screenshot = "Screenshot"
+hotkey_camera_toggle = "Camera on/off"
+hotkey_ambient_up = "Ambient light up"
+hotkey_ambient_down = "Ambient light down"
+hotkey_next_camera = "Next camera (edit mode)"
+hotkey_prev_camera = "Previous camera (edit mode)"
+hotkey_script_run = "Run or stop script (script debug)"
+hotkey_script_resume = "Resume script (script debug)"
+hotkey_script_reset_dialog = "Reset dialog (script debug)"
+
+# The keys help: its title, and its hotkeys' lines before the bindings rows
+keys_help_title = "Quick help"
+keys_help_toggle = "Toggle help"
+keys_help_save = "Save game"
+keys_help_restore = "Restore game"
+keys_help_mute = "Toggle mute"
+keys_help_quick_save = "Quick save"
+keys_help_quick_load = "Quick load"
+keys_help_pause = "Pause game"

@@ -36,6 +36,15 @@ void CSfxVoice::start(std::uint64_t delay_frames) {
     ma_sound_start(&sound_);
 }
 
+void CSfxVoice::hold() {
+    ma_sound_stop(&sound_);
+}
+
+void CSfxVoice::release() {
+    ma_sound_set_start_time_in_pcm_frames(&sound_, mixer_.getTime());
+    ma_sound_start(&sound_);
+}
+
 // The mixer pans by attenuating one side, so the louder side's gain is the volume and the
 // quieter one's share of it sets the pan.
 void CSfxVoice::setGains(std::span<const float> channel_volumes) {

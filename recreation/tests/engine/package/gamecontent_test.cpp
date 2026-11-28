@@ -6,7 +6,9 @@
 #include <gtest/gtest.h>
 
 #include <array>
+#include <optional>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace nocturne::engine {
@@ -26,7 +28,7 @@ SGameStory story(std::string id, std::string name) {
 }
 
 SLoadingPicture picture(std::string id, bool random) {
-    return {.id = std::move(id), .fit = {}, .moon = {}, .random = random, .icon = {}};
+    return {.id = std::move(id), .fit = {}, .random = random, .pictures = {}};
 }
 
 SMergedGameContent merge(std::initializer_list<const SGameContent *> in_order) {
@@ -42,8 +44,19 @@ TEST(GameContent, ALaterPackagesValuesWinAndUnsetOnesLeaveTheEarlier) {
     SGameContent base;
     base.title = "Base";
     base.front_end = getShippedGameContent().front_end;
-    base.copyright = "Base";
-    base.copyright_os_font = "(c) Base";
+    base.copyright = SCopyright{.bitmap_font = "Base", .os_font = "(c) Base"};
+    base.death_banner =
+        SDeathBanner{.text = "Dead", .place = {.anchor = EHudAnchor::Centre, .x = 0, .y = 0}};
+    base.iris = SIris{.opens_session = false, .black_frames = 3};
+    base.battery = SBattery{.gauge = false};
+    base.flashlight = SFlashlight{.options = false};
+    base.script = SScriptRun{.steps_per_frame = 1551};
+    base.death = SDeath{.fades = false};
+    base.health_bar = SHealthBar{.place = {.anchor = EHudAnchor::TopLeft, .x = 1, .y = 2}};
+    base.inventory_panel = SInventoryPanel{.place = {.anchor = EHudAnchor::Top, .x = 1, .y = 2}};
+    base.inventory_detail_view = true;
+    base.status_bars = SStatusBars{.place = {.anchor = EHudAnchor::Left, .x = 1, .y = 2}};
+    base.message_line = SMessageLine{.place = {.anchor = EHudAnchor::Right, .x = 1, .y = 2}};
     base.credits = SGameCredits{.text = "a.txt",
                                 .image = "a",
                                 .fit = {},
@@ -55,7 +68,7 @@ TEST(GameContent, ALaterPackagesValuesWinAndUnsetOnesLeaveTheEarlier) {
     common::required(base.menu).left = 1;
     SGameContent mod;
     mod.title = "Mod";
-    mod.copyright = "Mod";
+    mod.copyright = SCopyright{.bitmap_font = "Mod", .os_font = "(c) Mod"};
     mod.front_end.loading_indicator = "progress_bar";
     mod.menu = getShippedGameContent().menu;
     common::required(mod.menu).left = 4;
@@ -63,8 +76,18 @@ TEST(GameContent, ALaterPackagesValuesWinAndUnsetOnesLeaveTheEarlier) {
     EXPECT_EQ(merged.title, "Mod");
     EXPECT_EQ(merged.front_end.title_backdrop, "sky_scene");
     EXPECT_EQ(merged.front_end.loading_indicator, "progress_bar");
-    EXPECT_EQ(merged.copyright, "Mod");
-    EXPECT_EQ(merged.copyright_os_font, "(c) Base");
+    EXPECT_EQ(merged.copyright, mod.copyright);
+    EXPECT_EQ(merged.death_banner, base.death_banner);
+    EXPECT_EQ(merged.iris, base.iris);
+    EXPECT_EQ(merged.battery, base.battery);
+    EXPECT_EQ(merged.flashlight, base.flashlight);
+    EXPECT_EQ(merged.script, base.script);
+    EXPECT_EQ(merged.death, base.death);
+    EXPECT_EQ(merged.health_bar, base.health_bar);
+    EXPECT_EQ(merged.inventory_panel, base.inventory_panel);
+    EXPECT_EQ(merged.inventory_detail_view, base.inventory_detail_view);
+    EXPECT_EQ(merged.status_bars, base.status_bars);
+    EXPECT_EQ(merged.message_line, base.message_line);
     EXPECT_EQ(merged.credits, base.credits);
     EXPECT_EQ(merged.menu, mod.menu);
 }
@@ -76,7 +99,33 @@ TEST(GameContent, AStoryOrPictureWithAnIdTakenReplacesItWhereItStands) {
     SGameContent mod;
     mod.stories = {story("one", "First"), story("three", "Three")};
     mod.loading = {picture("a", false), picture("c", true)};
+    const auto view = [](std::string_view model, std::optional<double> turn_y,
+                         std::optional<double> distance) {
+        return SInventoryItemView{.id = std::string(model),
+                                  .turn_x = std::nullopt,
+                                  .turn_y = turn_y,
+                                  .turn_z = std::nullopt,
+                                  .distance = distance,
+                                  .spin = std::nullopt};
+    };
+    const auto weapon = [](std::string_view id, std::string_view class_name) {
+        return SWeaponSpec{.id = std::string(id),
+                           .class_name = std::string(class_name),
+                           .model = {},
+                           .actor = {},
+                           .name = {},
+                           .description = {},
+                           .counted = {},
+                           .names_rounds = {}};
+    };
+    base.weapons = {weapon("pistol", "CGun"), weapon("melee", "CMelee")};
+    mod.weapons = {weapon("melee", "CAxe"), weapon("colonel_sidearm", "CGun")};
+    base.inventory_views = {view("axe1.kfm", 1.0, {}), view("ax.kfm", 2.0, {})};
+    mod.inventory_views = {view("ax.kfm", 10.0, {}), view("lamp.kfm", {}, 3.0)};
     const SGameContent merged = merge({&base, &mod}).content;
+    EXPECT_THAT(merged.weapons, ElementsAre(base.weapons[0], mod.weapons[0], mod.weapons[1]));
+    EXPECT_THAT(merged.inventory_views, ElementsAre(base.inventory_views[0], mod.inventory_views[0],
+                                                    mod.inventory_views[1]));
     EXPECT_THAT(merged.stories,
                 ElementsAre(story("one", "First"), story("two", "Two"), story("three", "Three")));
     EXPECT_THAT(merged.loading,

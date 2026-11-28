@@ -251,7 +251,13 @@ protected:
     CActor actor_{game_, crt_random_, models_, keyframed_models_, actor_events_};
     engine::CMenuInput menu_input_{keys_, game_parts_.getGamepad().input};
     engine::CPod pod_{file_system_, dosio_};
-    CSound game_sound_{sound_, pod_, file_system_, game_parts_.getContent()};
+    CSound game_sound_{{.sound_main = sound_,
+                        .pod = pod_,
+                        .file_system = file_system_,
+                        .content = game_parts_.getContent(),
+                        .crt_random = crt_random_,
+                        .console = console_,
+                        .room_size_at = [](const common::CVector3f &) { return 0; }}};
     engine::CIni ini_{file_system_};
     SIniDataOwners ini_owners_{.game = game_,
                                .sound_main = sound_,
@@ -555,7 +561,8 @@ TEST_F(CWideMenuTest, TheGlowMovesWithTheItem) {
     EXPECT_TRUE(lit(kLeft + 158, letterRow(98)));
 }
 
-// The OS fonts measure any text as 30 by 9 here; only their copyright carries the (c).
+// The OS fonts measure any text as 30 by 9 here; they draw the copyright's OS font line, which
+// alone carries the (c).
 TEST_F(CMenuTest, WithOsTextTheCopyrightCarriesTheCopyrightSign) {
     std::vector<std::string> drawn;
     ON_CALL(os_fonts_, createOsFont(_, _)).WillByDefault([&drawn](std::string_view, int) {
@@ -574,11 +581,6 @@ TEST_F(CMenuTest, WithOsTextTheCopyrightCarriesTheCopyrightSign) {
     choose({"XX"}, selected);
     EXPECT_THAT(drawn, ::testing::Contains(std::string(
                            "Nocturne (c) 1999 Terminal Reality Inc.  Patent Pending.")));
-    drawn.clear();
-    game_parts_.getContent().copyright_os_font.reset();
-    choose({"XX"}, selected);
-    EXPECT_THAT(drawn, ::testing::Contains(
-                           std::string("Nocturne 1999 Terminal Reality Inc.  Patent Pending.")));
 }
 
 TEST_F(CMenuTest, MenusWithoutAPackagesLayoutAreFatal) {
@@ -762,8 +764,7 @@ TEST_F(CMenuTest, TheBuildsLineCanBeInTheTopRight) {
 // BW1's and BW3's end at 619 on the layout.
 TEST_F(CMenuTest, TheCopyrightIsPlacedFromItsCorner) {
     engine::SGameContent &content = game_parts_.getContent();
-    content.copyright = "XX";
-    content.copyright_os_font.reset();
+    content.copyright = engine::SCopyright{.bitmap_font = "XX", .os_font = "XX"};
     ASSERT_TRUE(content.menu.has_value());
     content.menu->footer.copyright = {.corner = engine::EFooterCorner::BottomRight,
                                       .edge = engine::EFooterEdge::Layout,
@@ -780,7 +781,6 @@ TEST_F(CMenuTest, TheCopyrightIsPlacedFromItsCorner) {
 TEST_F(CMenuTest, WithoutACopyrightOrTrademarkOnlyTheBuildIsInTheFooter) {
     engine::SGameContent &content = game_parts_.getContent();
     content.copyright.reset();
-    content.copyright_os_font.reset();
     ASSERT_TRUE(content.menu.has_value());
     content.menu->trademark.reset();
     int selected = 0;

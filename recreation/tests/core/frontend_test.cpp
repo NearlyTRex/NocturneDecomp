@@ -7,6 +7,10 @@
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
+#include <string>
+#include <utility>
+#include <vector>
+
 namespace nocturne::core {
 namespace {
 
@@ -145,6 +149,52 @@ TEST(GetPictureArea, StretchedItIsTheWholeScreen) {
     EXPECT_EQ(picture.getHeight(0), 0);
     // What keeps its shape on it goes by the height.
     EXPECT_EQ(picture.getScale(), 2.25F);
+}
+
+// Art of another size is fitted by its own: 1920x1080 art fills a 1920x1080 screen whole, or is
+// held at its height against an anchor on a 2560x1080 one; stretched, it is the whole screen.
+// What keeps its shape on it is as large against the screen as on the layout.
+TEST(GetPictureArea, ArtOfItsOwnSizeIsFittedByIt) {
+    EXPECT_EQ(getPictureArea(1920, 1080, kKeepCentred, 1920, 1080),
+              (SPictureArea{.scale_x = 1.0F, .scale_y = 1.0F, .left = 0, .top = 0}));
+    EXPECT_EQ(getPictureArea(2560, 1080, kKeepCentred, 1920, 1080).left, 320);
+    EXPECT_EQ(getPictureArea(2560, 1080,
+                             {.fit = EPictureFit::KeepAspect, .anchor = EPictureAnchor::Right},
+                             1920, 1080)
+                  .left,
+              640);
+    const SPictureArea stretched = getPictureArea(1920, 1080, kStretched, 960, 540);
+    EXPECT_EQ(stretched, (SPictureArea{.scale_x = 2.0F, .scale_y = 2.0F, .left = 0, .top = 0}));
+    EXPECT_EQ(stretched.getScale(540), 2.25F);
+}
+
+// The version nearest the screen's shape, the first of those as near; any for a screen without a
+// size; none is fatal.
+TEST(PickPictureVersion, TakesTheNearestAspect) {
+    const auto version = [](int width, int height, std::string picture) {
+        return engine::SStartupPicture{.aspect = {.width = width, .height = height},
+                                       .picture = std::move(picture),
+                                       .width = 640,
+                                       .height = 480,
+                                       .label_x = 0,
+                                       .label_y = 0};
+    };
+    const std::vector<engine::SStartupPicture> versions{
+        version(4, 3, "standard"), version(16, 9, "wide"), version(32, 18, "also_wide"),
+        version(21, 9, "ultrawide")};
+    EXPECT_EQ(pickPictureVersion(versions, 640, 480).picture, "standard");
+    EXPECT_EQ(pickPictureVersion(versions, 1280, 1024).picture, "standard");
+    EXPECT_EQ(pickPictureVersion(versions, 1920, 1080).picture, "wide");
+    EXPECT_EQ(pickPictureVersion(versions, 1920, 1200).picture, "wide");
+    EXPECT_EQ(pickPictureVersion(versions, 3440, 1440).picture, "ultrawide");
+    EXPECT_EQ(pickPictureVersion(versions, 0, 1080).picture, "standard");
+    EXPECT_EQ(pickPictureVersion(versions, 1920, 0).picture, "standard");
+    EXPECT_THAT(
+        [] {
+            static_cast<void>(pickPictureVersion(std::vector<engine::SStartupPicture>{}, 640, 480));
+        },
+        ::testing::ThrowsMessage<common::CFatalError>(
+            ::testing::StrEq("A picture gives no version to show")));
 }
 
 // Either side missing, there is no screen to stretch to.

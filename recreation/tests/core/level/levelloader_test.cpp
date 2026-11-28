@@ -376,8 +376,35 @@ TEST_F(CLevelLoaderTest, WithNoPictureMarkedRandomTheMoonHasTheClearedScreen) {
     EXPECT_EQ(moons_[0].clip, kFullScreen);
 }
 
+// The screen takes the version whose aspect is nearest its own, 5:4 before 16:9 on 4:3, drawn at
+// its art's size, its moon window placed on that art and as large against the screen as the
+// layout's.
+TEST_F(CLevelLoaderTest, TheScreenTakesThePictureVersionNearestItsShape) {
+    givenImage("near", std::string(std::size_t{320} * 240, '\x40'));
+    content_.loading[0].pictures = {
+        {.aspect = {.width = 16, .height = 9},
+         .picture = "wide",
+         .width = 854,
+         .height = 480,
+         .moon = {},
+         .icon = {}},
+        {.aspect = {.width = 5, .height = 4},
+         .picture = "near",
+         .width = 320,
+         .height = 240,
+         .moon = engine::SMoonWindow{.x = 60, .y = 65, .tint = {0xff00, 0xff00, 0xff00}},
+         .icon = {}}};
+    loader_.show(4, false, 0);
+    EXPECT_EQ(pixel(639, 479), kPicture);
+    loader_.update("", false);
+    ASSERT_EQ(moons_.size(), 1U);
+    EXPECT_EQ(moons_[0].clip, (SClipRect{.left = 120, .top = 130, .right = 210, .bottom = 220}));
+}
+
 TEST_F(CLevelLoaderTest, APictureWithoutAMoonWindowLeavesTheMoonWhereItWas) {
-    content_.loading[0].moon.reset();
+    for (engine::SLoadingVersion &version : content_.loading[0].pictures) {
+        version.moon.reset();
+    }
     loader_.show(4, false, 0);
     EXPECT_EQ(pixel(0, 0), kPicture);
     loader_.update("", false);
@@ -401,6 +428,29 @@ TEST_F(CLevelLoaderTest, OnAWideScreenThePictureAndItsWindowAreCentred) {
     loader_.update("", false);
     ASSERT_EQ(moons_.size(), 1U);
     EXPECT_EQ(moons_[0].clip, (SClipRect{.left = 224, .top = 130, .right = 314, .bottom = 220}));
+}
+
+// A widescreen version of its own fills the 16:9 screen, its moon window where it puts it.
+// Nocturne's 16:9 version is its 640x480 picture; this one takes its place.
+TEST_F(CLevelLoaderTest, OnAWideScreenAWideVersionFillsIt) {
+    givenWideScreen();
+    givenImage("wide", std::string(std::size_t{kWideWidth} * kHeight, '\x40'));
+    std::vector<engine::SLoadingVersion> &versions = content_.loading[0].pictures;
+    ASSERT_EQ(versions.size(), 2U);
+    versions[1] = engine::SLoadingVersion{
+        .aspect = {.width = 16, .height = 9},
+        .picture = "wide",
+        .width = kWideWidth,
+        .height = kHeight,
+        .moon = engine::SMoonWindow{.x = 500, .y = 100, .tint = {0xff00, 0xff00, 0xff00}},
+        .icon = {}};
+    std::ranges::fill(pixels_, kBackground);
+    loader_.show(4, false, 0);
+    EXPECT_EQ(pixel(0, 0), kPicture);
+    EXPECT_EQ(pixel(kWideWidth - 1, 0), kPicture);
+    loader_.update("", false);
+    ASSERT_EQ(moons_.size(), 1U);
+    EXPECT_EQ(moons_[0].clip, (SClipRect{.left = 500, .top = 100, .right = 590, .bottom = 190}));
 }
 
 TEST_F(CLevelLoaderTest, OnAWideScreenTheCornerWindowMovesWithTheLayout) {
@@ -460,6 +510,11 @@ TEST_F(CLevelLoaderTest, WithoutTheProgressBarsLookShowingIsFatal) {
                     "No package gives the progress_bar loading indicator's look")));
 }
 
+// BW3's icon: 128 by 128 at 75, 298 on its picture.
+engine::SLoadingIcon blairWitch3Icon() {
+    return {.picture = "icon", .x = 75, .y = 298, .width = 128, .height = 128};
+}
+
 // BW3's: a random picture whatever was asked for, its icon at 75, 298 fading in over BW3's own
 // count of updates, and no status line.
 TEST_F(CLevelLoaderTest, TheIconFadesInOverItsPictureWithNoStatus) {
@@ -467,7 +522,9 @@ TEST_F(CLevelLoaderTest, TheIconFadesInOverItsPictureWithNoStatus) {
     content_.front_end.loading_indicator = "icon";
     content_.icon_indicator = engine::getShippedGameContent("blairwitch3").icon_indicator;
     for (engine::SLoadingPicture &picture : content_.loading) {
-        picture.icon = "icon";
+        for (engine::SLoadingVersion &version : picture.pictures) {
+            version.icon = blairWitch3Icon();
+        }
         picture.random = true;
     }
     loader_.show(4, false, CLevelLoader::kNoImage);
@@ -485,12 +542,43 @@ TEST_F(CLevelLoaderTest, TheIconFadesInOverItsPictureWithNoStatus) {
     EXPECT_EQ(pixel(kBoxLeft, kBoxTop), kPicture);
 }
 
+// A widescreen version places its icon on its own art: here 300 in on the 16:9 screen's own
+// 848x480, where the 640x480 version's would sit 104 further in.
+TEST_F(CLevelLoaderTest, AWideVersionPlacesItsOwnIcon) {
+    givenWideScreen();
+    givenImage("icon", std::string(std::size_t{128} * 128, '\x80'));
+    givenImage("wide", std::string(std::size_t{kWideWidth} * kHeight, '\x40'));
+    content_.front_end.loading_indicator = "icon";
+    content_.icon_indicator = engine::getShippedGameContent("blairwitch3").icon_indicator;
+    engine::SLoadingIcon icon = blairWitch3Icon();
+    icon.x = 300;
+    content_.loading = {{.id = "wide",
+                         .fit = {},
+                         .random = true,
+                         .pictures = {{.aspect = {.width = 16, .height = 9},
+                                       .picture = "wide",
+                                       .width = kWideWidth,
+                                       .height = kHeight,
+                                       .moon = {},
+                                       .icon = icon}}}};
+    loader_.show(4, false, CLevelLoader::kNoImage);
+    for (int i = 0; i < 12; ++i) {
+        loader_.update("XX", false);
+    }
+    EXPECT_EQ(pixel(299, 320) & 0xffU, 0x40U);
+    EXPECT_EQ(pixel(300, 320) & 0xffU, 0x80U);
+    EXPECT_EQ(pixel(427, 320) & 0xffU, 0x80U);
+    EXPECT_EQ(pixel(428, 320) & 0xffU, 0x40U);
+}
+
 // A picture without an icon is shown alone.
 TEST_F(CLevelLoaderTest, APictureWithoutAnIconShowsNone) {
     content_.front_end.loading_indicator = "icon";
     content_.icon_indicator = engine::getShippedGameContent("blairwitch3").icon_indicator;
     for (engine::SLoadingPicture &picture : content_.loading) {
-        picture.icon.clear();
+        for (engine::SLoadingVersion &version : picture.pictures) {
+            version.icon.reset();
+        }
         picture.random = true;
     }
     loader_.show(4, false, CLevelLoader::kNoImage);

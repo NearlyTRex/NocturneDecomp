@@ -1,5 +1,6 @@
 #include "engine/drender/demonrenderer.h"
 #include "platform/mrglheaderprimitive.h"
+#include "platform/mrglprimitivequad.h"
 #include "platform/projectedvertex.h"
 #include "platform/rendervertex.h"
 #include "tests/mocks/engine/demonrendererfixture.h"
@@ -109,12 +110,61 @@ TEST_F(CDemonRendererDepthTest, ASolidPolygonFacingAwayDrawsNothing) {
     EXPECT_EQ(pixel(0, 0), kBlank);
 }
 
+// In the shadow pass the rows take only the depth, 16 bits a pixel, where it is nearer; the
+// colour and the screen's depths are left alone, and textures are off until the pass ends.
+TEST_F(CDemonRendererDepthTest, TheShadowPassDrawsOnlyTheDepthIntoTheRows) {
+    EXPECT_EQ(demon_renderer_.isShadowPass(), 0);
+    demon_renderer_.setShadowPass(1);
+    EXPECT_EQ(demon_renderer_.isShadowPass(), 1);
+    EXPECT_TRUE(texture_.textures_disabled);
+    depths_.fill(kNearer);
+    demon_renderer_.renderSolidColorDepthDirect(cornersOneToThree());
+    const auto *const first_row = static_cast<const std::uint16_t *>(pixel_rows_.at(0));
+    EXPECT_NE(first_row[0], 0x5555U);
+    EXPECT_LT(first_row[0], 0x5555U);
+    EXPECT_EQ(first_row[7], 0x5555U);
+    EXPECT_EQ(depth(0, 0), kNearer);
+    demon_renderer_.setShadowPass(0);
+    EXPECT_FALSE(texture_.textures_disabled);
+}
+
+// A polygon's corners fill as the direct polygon's do, and nothing facing away.
+TEST_F(CDemonRendererDepthTest, ASolidPolygonsCornersFillInTheActiveColour) {
+    const platform::SMRGLPrimitiveQuad poly{
+        .surface_normal = {},
+        .vertices = {{.vertex_index = 1}, {.vertex_index = 2}, {.vertex_index = 3}}};
+    platform::SMRGLPrimitiveQuad away = poly;
+    away.surface_normal = {.a = 1, .d = 1};
+    demon_renderer_.renderSolidColorPoly(away);
+    EXPECT_EQ(pixel(0, 0), kBlank);
+    demon_renderer_.renderSolidColorPoly(poly);
+    EXPECT_EQ(pixel(0, 0), kColor);
+    EXPECT_EQ(depth(0, 0), kDepth);
+    EXPECT_EQ(pixel(7, 0), kBlank);
+}
+
+// With a budget, the polygon shows only once that many sampled pixels pass: the triangle's even
+// rows' even pixels number 4 + 3 + 2 + 1.
+TEST_F(CDemonRendererDepthTest, AProfiledPolygonShowsOnceItsBudgetOfPixelsPass) {
+    EXPECT_TRUE(demon_renderer_.renderDepthProfiledDirect(cornersOneToThree(), 10));
+    EXPECT_FALSE(demon_renderer_.renderDepthProfiledDirect(cornersOneToThree(), 11));
+}
+
 TEST_F(CDemonRendererDepthTest, AProfiledPolygonShowsWhereAnyPixelIsInFront) {
     depths_.fill(kNearer);
     depth(4, 2) = kDepth;
     EXPECT_TRUE(demon_renderer_.renderDepthProfiledDirect(cornersOneToThree()));
     EXPECT_EQ(pixel(4, 2), kBlank);
     EXPECT_EQ(depth(4, 2), kDepth);
+}
+
+// A visibility test leaves the frame's count of triangles as it was.
+TEST_F(CDemonRendererDepthTest, AProfiledPolygonIsNotCountedAsRendered) {
+    depths_.fill(kNearer);
+    depth(4, 2) = kDepth;
+    special_.setRenderedTriangleCount(5);
+    EXPECT_TRUE(demon_renderer_.renderDepthProfiledDirect(cornersOneToThree()));
+    EXPECT_EQ(special_.getRenderedTriangleCount(), 5);
 }
 
 TEST_F(CDemonRendererDepthTest, AProfiledPolygonBehindTheDepthsIsHidden) {

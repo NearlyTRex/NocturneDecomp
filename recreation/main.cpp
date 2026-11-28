@@ -61,6 +61,7 @@
 #include "platform/gl/glrenderer.h"
 #include "platform/layeredfilesystem.h"
 #include "platform/pathroots.h"
+#include "platform/processheap.h"
 #include "platform/rendervertex.h"
 #include "platform/sdl/sdlaudiodevice.h"
 #include "platform/sdl/sdlclipboard.h"
@@ -155,6 +156,7 @@ public:
              .screen = screen_,
              .special = special_,
              .raw_input = winrun_,
+             .clock = clock_,
              .play_movie =
                  [this](std::string_view directory, std::string_view filename) {
                      return wincore::playMovie(movie_owners_, directory, filename);
@@ -196,6 +198,7 @@ private:
     sdl::CSdlOsFontFactory os_fonts_;
     sdl::CSdlMoviePlayer movies_{display_, log_};
     sdl::CSdlEnvironment environment_;
+    nocturne::platform::CProcessHeap heap_;
     engine::CDosIo dosio_{game_files_};
     std::vector<engine::SRelease> releases_ =
         engine::loadReleaseCatalog(engine::getReleaseCatalogText(), engine::getEmbeddedGames());
@@ -261,7 +264,15 @@ private:
                                .current_texture = current_texture_}};
     // deferred: the 10 train noises, with processTrainSounds
     // nocedit 0x005b1760
-    core::CSound sound_{sound_main_, pod_, game_files_, pod_.getGameContent()};
+    core::CSound sound_{{.sound_main = sound_main_,
+                         .pod = pod_,
+                         .file_system = game_files_,
+                         .content = pod_.getGameContent(),
+                         .crt_random = crt_random_,
+                         .console = console_,
+                         .room_size_at = [this](const nocturne::common::CVector3f &position) {
+                             return set_.getReverbPresetAtPosition(position);
+                         }}};
     core::CAttractMovies attract_movies_{clock_};
     // deferred: the filter cache and filter effects, with CFilterCache's and CFilterFX's
     //   constructors
@@ -351,7 +362,8 @@ private:
                           .weather = weather_,
                           .game = game_,
                           .sky_dome = sky_dome_,
-                          .events = events_}};
+                          .events = events_,
+                          .console = console_}};
     nocturne::shape::CEdControls controls_{{.two_d = two_d_,
                                             .screen = screen_,
                                             .raw_input = winrun_,
@@ -427,7 +439,9 @@ private:
                            .mission = mission_,
                            .events = events_,
                            .set = set_,
-                           .sound = sound_}};
+                           .sound = sound_,
+                           .game = game_,
+                           .camera = camera_}};
     nocturne::shape::CStrList::LocalTime local_time_ = &toLocalTime;
     nocturne::shape::SFileSelectionOwners file_selection_owners_{.pick_list = pick_list_owners_,
                                                                  .pod = &pod_,
@@ -456,7 +470,17 @@ private:
                                              .environment = environment_,
                                              .sound = sound_,
                                              .display = display_,
-                                             .renderer = demon_renderer_};
+                                             .renderer = demon_renderer_,
+                                             .textures = texture_,
+                                             .deformable_models = deformable_models_,
+                                             .heap = heap_,
+                                             .messages = messages_,
+                                             .pick_list = pick_list_owners_,
+                                             .crt_random = crt_random_,
+                                             .actor = actor_,
+                                             .water = water_,
+                                             .terrain = terrain_,
+                                             .weather = weather_};
     core::SChapterSelectOwners chapter_select_owners_{.messages = messages_,
                                                       .editor_tools = editor_tools_,
                                                       .pick_list = pick_list_owners_,

@@ -26,7 +26,7 @@ constexpr std::uint32_t kShiftMask = 0x1f;
 // nocedit 0x0048a6c0
 CDemonRenderer::CDemonRenderer(CMatrix &matrix, CLight &light, C2d &two_d, C3d &three_d,
                                std::span<platform::SRenderVertex> vertex_buffer, CSpecial &special,
-                               CPrim &prim, CZRaster &zraster, const SCurrentTexture &texture,
+                               CPrim &prim, CZRaster &zraster, SCurrentTexture &texture,
                                CTexture &textures, IScreenDevice &screen,
                                GeometryClipper clip_geometry)
     : matrix_(matrix), light_(light), two_d_(two_d), three_d_(three_d),
@@ -86,13 +86,6 @@ void CDemonRenderer::setLightDirection(const common::CVector3i &direction) {
 // nocedit 0x0048ca60
 int CDemonRenderer::setRenderAlpha(int render_alpha) {
     return three_d_.setRenderAlpha(render_alpha);
-}
-
-// deferred: recording the texture while texture capture is on, with setTextureCaptureMode's
-//   callers
-// nocedit 0x0048db80
-void CDemonRenderer::captureTexture(platform::SMRGLTextureBasic &texture) {
-    textures_.ensureTextureLoaded(texture);
 }
 
 const SCurrentTexture &CDemonRenderer::getSelectedTexture() const {

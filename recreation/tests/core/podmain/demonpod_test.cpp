@@ -297,22 +297,26 @@ TEST_F(CDemonPodTest, ALoadOrderTurningNothingOnIsFatal) {
 // gives nothing.
 TEST_F(CDemonPodTest, TheLoadedPackagesContentIsMergedInLoadOrder) {
     releases_.front().content.front_end.title_backdrop = "sky_scene";
-    releases_.front().content.copyright = "Base";
-    givenMod("mods/extra", "id = \"extra\"\ncopyright = \"Extra\"\n"
-                           "[[pod]]\npath = \"EXTRA.POD\"\n");
+    releases_.front().content.copyright =
+        engine::SCopyright{.bitmap_font = "Base", .os_font = "(c) Base"};
+    givenMod("mods/extra",
+             "id = \"extra\"\ncopyright = { bitmap_font = \"Extra\", os_font = \"(c) Extra\" }\n"
+             "[[pod]]\npath = \"EXTRA.POD\"\n");
     givenPod("mods/extra/EXTRA.POD", {{.name = "data\\x.txt", .data = "x"}});
-    givenMod("mods/broken", "id = \"broken\"\nfront_end.title_backdrop = \"no_such_style\"\n"
+    givenMod("mods/broken", "id = \"broken\"\nmenu.styles.backdrop = \"no_such_style\"\n"
                             "required = [\"GONE.POD\"]\n");
     load();
     const engine::SGameContent &content = pod().getGameContent();
     EXPECT_EQ(content.front_end.title_backdrop, "sky_scene");
-    EXPECT_EQ(content.copyright, "Extra");
+    EXPECT_EQ(content.copyright,
+              (engine::SCopyright{.bitmap_font = "Extra", .os_font = "(c) Extra"}));
 }
 
 TEST_F(CDemonPodTest, WhatTheMergedContentLacksIsNoted) {
-    givenMod("mods/extra", "id = \"extra\"\n[[story]]\nid = \"s\"\nname = \"S\"\ntitle = \"T\"\n"
-                           "loading = \"gone\"\n[[story.chapter]]\nname = \"C\"\n"
-                           "mission = \"c.msn\"\n");
+    givenMod("mods/extra",
+             "id = \"extra\"\n[[stories.story]]\nid = \"s\"\nname = \"S\"\ntitle = \"T\"\n"
+             "loading = \"gone\"\n[[stories.story.chapter]]\nname = \"C\"\n"
+             "mission = \"c.msn\"\n");
     load();
     EXPECT_THAT(notes_, Contains(EndsWith("the story s names a loading picture gone no package "
                                           "has")));

@@ -65,6 +65,8 @@
 
 #include <algorithm>
 #include <array>
+#include <chrono>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <format>
@@ -241,7 +243,15 @@ protected:
                                .screen = screen_,
                                .special = special_,
                                .current_texture = current_texture_}};
-    CSound game_sound_{sound_, pod_, file_system_, content_};
+    CSound game_sound_{{.sound_main = sound_,
+                        .pod = pod_,
+                        .file_system = file_system_,
+                        .content = content_,
+                        .crt_random = crt_random_,
+                        .console = console_,
+                        .room_size_at = [this](const common::CVector3f &position) {
+                            return set_.getReverbPresetAtPosition(position);
+                        }}};
     std::array<CDemonFilter, 8> global_filters_;
     std::array<CDemonFilter, 4> player_filters_;
     engine::CMouse mouse_{dosio_, screen_, special_};
@@ -337,7 +347,9 @@ protected:
                      .mission = mission_,
                      .events = events_,
                      .set = set_,
-                     .sound = game_sound_}};
+                     .sound = game_sound_,
+                     .game = game_,
+                     .camera = *set_parts_.camera}};
     std::vector<std::string> movies_;
     std::vector<std::string> titles_;
     void addTitle(std::string_view title) {
@@ -358,6 +370,7 @@ protected:
                               .screen = screen_,
                               .special = special_,
                               .raw_input = raw_input_,
+                              .clock = clock_,
                               .play_movie =
                                   [this](std::string_view directory, std::string_view filename) {
                                       movies_.push_back(std::format("{}\\{}", directory, filename));
@@ -471,6 +484,47 @@ TEST_F(CInitializeGameSystemsTest, TheOpeningMovieIsTheGamesOwn) {
     startup.movie = "intro.avi";
     start();
     EXPECT_EQ(movies_, std::vector<std::string>{"films\\intro.avi"});
+}
+
+// A clock of milliseconds that a sleep moves on, and the seconds each sleep was.
+class CHeldLoadingScreenTest : public CInitializeGameSystemsTest {
+protected:
+    CHeldLoadingScreenTest() {
+        ON_CALL(clock_, getCounterFrequency()).WillByDefault(Return(1000U));
+        ON_CALL(clock_, getCounter()).WillByDefault([this] { return now_; });
+        ON_CALL(clock_, sleep(_)).WillByDefault([this](std::chrono::duration<double> duration) {
+            slept_.push_back(duration.count());
+            now_ += static_cast<std::uint64_t>(std::lround(duration.count() * 1000.0));
+        });
+    }
+
+    std::uint64_t now_ = 0;
+    std::vector<double> slept_;
+};
+
+// Without a least time it is up only as long as loading takes.
+TEST_F(CHeldLoadingScreenTest, WithoutALeastTimeTheLoadingScreenIsntHeld) {
+    EXPECT_CALL(clock_, sleep(_)).Times(0);
+    start();
+}
+
+// With one, it is held until that long after it was shown, a 60th of a second at a time, the
+// window's messages handled each time.
+TEST_F(CHeldLoadingScreenTest, ALeastTimeHoldsTheLoadingScreen) {
+    common::required(content_.startup).min_seconds = 0.05;
+    EXPECT_CALL(raw_input_, processWindowMessages()).Times(::testing::AtLeast(3));
+    start();
+    EXPECT_GE(now_, 50U);
+    ASSERT_EQ(slept_.size(), 3U);
+    EXPECT_DOUBLE_EQ(slept_.front(), 1.0 / 60.0);
+}
+
+// Closing the window lets it go.
+TEST_F(CHeldLoadingScreenTest, ClosingTheWindowEndsTheHold) {
+    common::required(content_.startup).min_seconds = 30.0;
+    ON_CALL(raw_input_, getInputDisabled()).WillByDefault(Return(true));
+    start();
+    EXPECT_TRUE(slept_.empty());
 }
 
 TEST_F(CInitializeGameSystemsTest, WithoutAStartupScreenStartingIsFatal) {

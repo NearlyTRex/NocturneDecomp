@@ -70,9 +70,9 @@ TEST(CSpecial, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CSpecial::transformAndProjectPoint),
                                  void (CSpecial::*)(platform::SProjectedVertex &,
                                                     const common::CVector3i &) const>);
-    static_assert(
-        std::is_same_v<decltype(&CSpecial::transformPoint),
-                       void (CSpecial::*)(platform::SProjectedVertex *, common::CVector3i *)>);
+    static_assert(std::is_same_v<decltype(&CSpecial::transformPoint),
+                                 void (CSpecial::*)(platform::SProjectedVertex &,
+                                                    const common::CVector3i &) const>);
     static_assert(std::is_same_v<decltype(&CSpecial::loadExternalRenderer), int (CSpecial::*)()>);
     static_assert(std::is_same_v<decltype(&CSpecial::kill), int (CSpecial::*)()>);
     static_assert(std::is_same_v<decltype(&CSpecial::lockFrame), int (CSpecial::*)()>);
@@ -298,6 +298,17 @@ TEST_F(CSpecialTest, WithTheRendererPolygonsGoThroughIt) {
     EXPECT_EQ(special_.drawPolygon(vertices, 5), 7);
     EXPECT_EQ(special_.drawPolygon2(corners, 6), 8);
     EXPECT_EQ(special_.drawPolyList(vertices.data(), polygons, 9), 10);
+    // The list's polygons are counted, one triangle each; its callers count the single ones.
+    EXPECT_EQ(special_.getRenderedTriangleCount(), 2);
+}
+
+TEST_F(CSpecialTest, TheRenderedTriangleCountIsAddedToAndSet) {
+    EXPECT_EQ(special_.getRenderedTriangleCount(), 0);
+    special_.addRenderedTriangles(3);
+    special_.addRenderedTriangles(4);
+    EXPECT_EQ(special_.getRenderedTriangleCount(), 7);
+    special_.setRenderedTriangleCount(1);
+    EXPECT_EQ(special_.getRenderedTriangleCount(), 1);
 }
 
 TEST_F(CSpecialTest, WithoutDirect3DTheRendererIsNotStarted) {
@@ -531,6 +542,9 @@ TEST_F(CSpecialTest, WithTheRendererOffTheFrameCallsDoNothing) {
     EXPECT_EQ(special_.clearZBuffer(), 0);
     EXPECT_EQ(special_.endScene(), 0);
     EXPECT_EQ(special_.masterZBuffer(0), 0);
+    EXPECT_EQ(special_.restoreZBuffer(0, 0, 0, 1, 1), 0);
+    EXPECT_EQ(special_.lockHoldBuffer(), 0);
+    EXPECT_EQ(special_.unlockHoldBuffer(), 0);
     special_.presentToExternalRenderer();
 }
 
@@ -556,6 +570,12 @@ TEST_F(CSpecialTest, ClearAndUnlockReturnTheRenderersResult) {
     EXPECT_EQ(special_.endScene(), 6);
     EXPECT_CALL(renderer_, masterZBuffer(2)).WillOnce(Return(8));
     EXPECT_EQ(special_.masterZBuffer(2), 8);
+    EXPECT_CALL(renderer_, restoreZBuffer(1, 2, 3, 4, 5)).WillOnce(Return(9));
+    EXPECT_EQ(special_.restoreZBuffer(1, 2, 3, 4, 5), 9);
+    EXPECT_CALL(renderer_, lockHoldBuffer()).WillOnce(Return(10));
+    EXPECT_EQ(special_.lockHoldBuffer(), 10);
+    EXPECT_CALL(renderer_, unlockHoldBuffer()).WillOnce(Return(11));
+    EXPECT_EQ(special_.unlockHoldBuffer(), 11);
 }
 
 // The mode's setup locked the frame, so the first present has nothing to copy.

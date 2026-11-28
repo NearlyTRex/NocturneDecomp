@@ -77,4 +77,9 @@ private:
     std::unordered_map<const CDemonActorType *, int> saved_versions_;
 };
 
+// From min_value to max_value off the CRT's stream, as getRandomFloatFromRange draws outside a
+// sim frame, for what never reaches the simulation.
+[[nodiscard]] float drawCosmeticFloatFromRange(common::CWatcomRandom &crt_random, float min_value,
+                                               float max_value);
+
 } // namespace nocturne::core

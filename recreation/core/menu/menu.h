@@ -4,6 +4,7 @@
 #include "core/frontend.h"
 #include "core/fwd.h"
 #include "core/game/keychord.h"
+#include "core/game/keynames.h"
 #include "core/moon/moon.h"
 #include "engine/fwd.h"
 #include "platform/fwd.h"
@@ -114,6 +115,8 @@ public:
     [[nodiscard]] bool getInMission() const;
     // The packages' menus; without them, fatal.
     [[nodiscard]] const engine::SMenuLayout &getMenuLayout() const;
+    // The game has the puzzle and combat difficulty, BW1's alone.
+    [[nodiscard]] bool hasDifficultyOptions() const;
     // The game's text for a label id.
     [[nodiscard]] std::string label(std::string_view id) const;
 
@@ -139,6 +142,7 @@ private:
     void setBindingButtons(shape::CPickList &list) const;
     // An action's chords' names, or (none).
     [[nodiscard]] std::string getBindingNames(EGameAction action) const;
+    [[nodiscard]] SKeyNameOwners getKeyNameOwners() const;
     // The codes of one action, as a list with Add binding after them, until Cancel.
     void editActionBindings(EGameAction action, std::string_view label);
     // The chord next pressed, taken as every key is let go, after any held are let go first;

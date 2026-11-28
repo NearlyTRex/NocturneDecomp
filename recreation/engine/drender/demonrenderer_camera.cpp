@@ -45,6 +45,11 @@ CVector3i toFixedRow(const CVector3f &row) {
 
 } // namespace
 
+// nocedit 0x0048c130
+void CDemonRenderer::setCameraOrigin(const CVector3i &origin) {
+    matrix_.setCameraOrigin(origin.x, origin.y, origin.z);
+}
+
 // nocedit 0x0048c150
 void CDemonRenderer::setCameraOriginFromScaledPoint(const CVector3f &point) {
     const CVector3i origin = toFixed(point);
@@ -153,6 +158,15 @@ void CDemonRenderer::popViewport() {
 void CDemonRenderer::setProjectionShape(int width, int height) {
     const auto shifted = static_cast<std::int32_t>(static_cast<std::uint32_t>(width + 1) << 16U);
     matrix_.setProjectionAspect(shifted / (height + 1));
+}
+
+// The original's CDemonLight::beginScene stretched the transform itself.
+void CDemonRenderer::scaleTransformY(int scale) {
+    common::CMatrix3x3i transform = matrix_.getTransformMatrix();
+    for (common::CVector3i &row : transform.m) {
+        row.y = common::fixedMultiply(scale, row.y);
+    }
+    matrix_.setTransformMatrix(transform);
 }
 
 } // namespace nocturne::engine

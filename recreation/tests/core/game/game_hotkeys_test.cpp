@@ -81,6 +81,14 @@ TEST_F(CGameHotkeysTest, MuteTurnsTheSoundOffAndOn) {
 }
 
 // By a 64th either way, held between a half and one.
+// F1, for any player.
+TEST_F(CGameHotkeysTest, TheKeysHelpTurnsOnAndOff) {
+    press({EInputCodeType::DIK_F1});
+    EXPECT_TRUE(game_.show_customizable_keys);
+    press({EInputCodeType::DIK_F1});
+    EXPECT_FALSE(game_.show_customizable_keys);
+}
+
 TEST_F(CGameHotkeysTest, GammaStepsAndIsHeldInRange) {
     game_.gamma = 0x8400;
     press({EInputCodeType::DIK_F11});
@@ -121,6 +129,17 @@ TEST_F(CGameHotkeysTest, TheDevelopersKeysNeedDeveloperMode) {
     const float before = ambient(0);
     press({EInputCodeType::DIK_LMENU, EInputCodeType::DIK_A});
     EXPECT_EQ(ambient(0), before);
+    press({EInputCodeType::DIK_LCONTROL, EInputCodeType::DIK_H});
+    EXPECT_TRUE(set_.getLightsOn());
+}
+
+// The developer's Ctrl+H turns every spotlight off, and on again.
+TEST_F(CGameHotkeysTest, CtrlHTurnsTheLightsOffAndOn) {
+    game_.developer_mode = true;
+    press({EInputCodeType::DIK_LCONTROL, EInputCodeType::DIK_H});
+    EXPECT_FALSE(set_.getLightsOn());
+    press({EInputCodeType::DIK_LCONTROL, EInputCodeType::DIK_H});
+    EXPECT_TRUE(set_.getLightsOn());
 }
 
 // Edit mode's cameras step either way round the set; leaving it lets the director choose again.
@@ -158,6 +177,26 @@ TEST_F(CGameHotkeysTest, PauseTurnsOnAndOffInDeveloperMode) {
     EXPECT_CALL(raw_input, clearMouseClicks()).Times(0);
     press({EInputCodeType::DIK_LCONTROL, EInputCodeType::DIK_Y});
     EXPECT_FALSE(game_.is_paused);
+}
+
+TEST_F(CGameHotkeysTest, TheConsoleTurnsOnAndOffInDeveloperMode) {
+    press({EInputCodeType::DIK_TAB});
+    EXPECT_FALSE(game_.console_enabled);
+    game_.developer_mode = true;
+    press({EInputCodeType::DIK_TAB});
+    EXPECT_TRUE(game_.console_enabled);
+    press({EInputCodeType::DIK_TAB});
+    EXPECT_FALSE(game_.console_enabled);
+}
+
+TEST_F(CGameHotkeysTest, TheCameraDebugTurnsOnAndOffInDeveloperMode) {
+    press({EInputCodeType::DIK_LCONTROL, EInputCodeType::DIK_Z});
+    EXPECT_FALSE(game_.camera_debug);
+    game_.developer_mode = true;
+    press({EInputCodeType::DIK_LCONTROL, EInputCodeType::DIK_Z});
+    EXPECT_TRUE(game_.camera_debug);
+    press({EInputCodeType::DIK_LCONTROL, EInputCodeType::DIK_Z});
+    EXPECT_FALSE(game_.camera_debug);
 }
 
 // On a screen of 480 lines or more. The original shrank the scene to the top 240 lines.

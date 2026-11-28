@@ -16,8 +16,8 @@ namespace nocturne::engine {
 using platform::SMRGLPrimitiveQuad;
 
 // The original drew only a polygon's first four corners on the straight path, reading past them
-// for one of more, and quit past 1999 polygons facing the camera.
-// deferred: the shadow pass's depth-only straight path, with setShadowPass's callers
+// for one of more, and quit past 1999 polygons facing the camera. In the shadow pass the straight
+// path draws only the depth, into the light's map, the corners keeping their texture coordinates.
 // deferred: keeping the buffer's own texture coordinates while skip_uv_extraction is set, with
 //   CCharacter::renderEthereal
 // deferred: the scanline's light level and solid colour, 0 until set, with the scene camera's
@@ -29,6 +29,15 @@ void CDemonRenderer::renderFacetList(std::span<const SMRGLPrimitiveQuad> primiti
     if (face_capture_enabled_ || plane_culling_enabled_ || culling_mode == 0) {
         for (const SMRGLPrimitiveQuad &poly : primitives) {
             renderTexturedPoly(poly, render_flags);
+        }
+        return;
+    }
+    if (shadow_pass_) {
+        SPolygonState state = getShadowState();
+        state.depth_bias = rasterizer_depth_bias_;
+        for (const SMRGLPrimitiveQuad &poly : primitives) {
+            renderTriangleSimple(vertex_buffer_, takeIndices(poly), state, special_, three_d_,
+                                 texture_);
         }
         return;
     }
@@ -52,12 +61,18 @@ void CDemonRenderer::renderFacetList(std::span<const SMRGLPrimitiveQuad> primiti
     }
 }
 
-// deferred: sending each polygon to processQuadPrimitive while texture capture is on, with
-//   setTextureCaptureMode's callers
+// While capturing each polygon is kept instead.
 // nocedit 0x0048ce90
 void CDemonRenderer::renderQuadBatch(std::span<const SMRGLPrimitiveQuad> primitives,
                                      int render_flags) {
-    renderFacetList(primitives, render_flags == -1 ? kDefaultTexturedFlags : render_flags);
+    const int flags = render_flags == -1 ? kDefaultTexturedFlags : render_flags;
+    if (texture_capture_ == ETextureCapture::Off) {
+        renderFacetList(primitives, flags);
+        return;
+    }
+    for (const SMRGLPrimitiveQuad &poly : primitives) {
+        processQuadPrimitive(poly, flags);
+    }
 }
 
 } // namespace nocturne::engine

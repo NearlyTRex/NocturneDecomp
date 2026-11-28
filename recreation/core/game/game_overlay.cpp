@@ -1,10 +1,16 @@
 #include "common/text/ascii.h"
 #include "common/video/presentation.h"
 #include "common/video/widescreen.h"
+#include "core/charactr/deathstate.h"
 #include "core/dcamera/demoncamera.h"
 #include "core/dfont/dfont.h"
 #include "core/game/game.h"
+#include "core/hero/hero.h"
+#include "core/hudlayout.h"
+#include "core/inv/inventory.h"
 #include "core/inv/inventoryassets.h"
+#include "core/mission/demonmission.h"
+#include "core/script/script.h"
 #include "engine/2d/2d.h"
 #include "engine/3d/3d.h"
 #include "engine/alphabit/alphabitmap.h"
@@ -13,6 +19,7 @@
 #include "engine/package/gamecontent.h"
 #include "engine/screendevice.h"
 #include "platform/display.h"
+#include "support/newmsg/newmsg.h"
 
 #include <algorithm>
 #include <cmath>
@@ -47,29 +54,44 @@ constexpr int kTinyFontWidth = 0x280;
 constexpr int kMediumFontWidth = 800;
 // The small editor font sits this much higher under the message.
 constexpr float kSmallFontLift = 7.0F;
-// The battery gauge's column: its icon 4 in, or the 16-wide gauge where that is wider, and the
-// gap the bars keep from it, in HUD pixels.
-constexpr int kBatteryIconInset = 4;
-constexpr int kBatteryGaugeWidth = 0x10;
+// The gap the bars keep from the battery gauge, in HUD pixels.
 constexpr int kBatteryGap = 4;
+// The layout the status bars' and the death banner's places are shares of.
+constexpr int kLayoutWidth = 640;
+constexpr int kLayoutHeight = 480;
 
-// The scene's picture: its 4:3 column when pillarboxed, else the whole screen.
-common::SViewport getHudFrame(common::EWidescreen widescreen, int width, int height) {
-    const std::optional<common::SSceneReframe> reframe =
-        common::getSceneReframe(widescreen, {.width = width, .height = height});
-    if (reframe) {
-        return reframe->destination;
+// What an element keeps clear of at the frame's start and end along an axis.
+struct SClearance {
+    int start = 0;
+    int end = 0;
+};
+
+// Where an element length long starts on an axis of the frame: inset in from the anchored edge
+// and clear of what is there, or inset along from the middle.
+int alignOnAxis(EHudAlign align, int frame_start, int frame_length, int length, int inset,
+                SClearance clear = {}) {
+    switch (align) {
+    case EHudAlign::Start:
+        return frame_start + clear.start + inset;
+    case EHudAlign::End:
+        return frame_start + frame_length - clear.end - inset - length;
+    default:
+        return frame_start + ((frame_length - length) / 2) + inset;
     }
-    return {.x = 0, .y = 0, .width = width, .height = height};
 }
 
-// Opaque until its last second, fading in it.
-int getFadeAlpha(float timer) {
-    if (timer < 1.0F) {
-        return static_cast<int>(std::lround(timer * static_cast<float>(kFullAlpha)));
-    }
-    return kFullAlpha;
+int scaleInset(int inset, float scale) {
+    return static_cast<int>(std::lround(static_cast<float>(inset) * scale));
 }
+
+// The letterbox bars down the frame, each widened by extra: the bottom one is up in either mode,
+// the top one unless the script asked for the bottom alone.
+SClearance getLetterboxClearance(ELetterbox mode, int letterbox, int extra = 0) {
+    return {.start = (mode == ELetterbox::Bottom ? 0 : letterbox) + extra,
+            .end = letterbox + extra};
+}
+// The death banner's red, in 5-5-5, which the colour cube maps to the palette's nearest.
+constexpr std::size_t kBannerColor555 = 0x7c00;
 
 // The first of the title's fonts whose height the screen is under, or the last.
 engine::CBitFont &getChapterTitleFont(const CDFont &fonts, const engine::SChapterTitle &title,
@@ -173,9 +195,9 @@ void CGame::setStatusDisplay(std::string_view name, float value, float duration)
 }
 
 // Laid out as the decomp's HUD lays it, in the scene's picture with its text at the HUD's scale,
-// the bars clear of the battery gauge, which the original drew them over.
-// deferred: the message line and chapter title above the bottom letterbox bar, and the status
-//   bars hidden while it is up, with CScript::getLetterboxHeight and the script's letterbox
+// the message line and chapter title above the bottom letterbox bar, and the bars clear of the
+// battery gauge in a game that has one, which the original drew them over. The bars hide while
+// the letterbox is up.
 // deferred: a hero's bar as long as its health can go, max_hit_points / 100 of the width and
 //   clear of the screen's right edge (the decomp's status_bar.h, STATUS_BAR_WIDTH), with
 //   CCharacter::processCharacter and processDamage, which record it
@@ -186,13 +208,41 @@ void CGame::renderOverlay(const SGameSessionOwners &session) {
     const common::SViewport frame =
         getHudFrame(session.display.getWidescreen(), owners_.screen.getWindowWidth(),
                     owners_.screen.getWindowHeight());
-    renderMessageLine(session, frame);
-    renderChapterTitle(frame);
-    renderStatusBars(session, frame);
+    const int letterbox = session.script.getLetterboxHeight(getScriptScreen(session));
+    renderMessageLine(session, frame, letterbox);
+    renderChapterTitle(frame, letterbox);
+    if (letterbox_mode == ELetterbox::Off) {
+        renderStatusBars(session, frame);
+    }
 }
 
-// Centred above the frame's bottom; below 480 camera columns in the small editor font.
-void CGame::renderMessageLine(const SGameSessionOwners &session, const common::SViewport &frame) {
+SInventoryHud CGame::getInventoryHud(const SGameSessionOwners &session) const {
+    return {.assets = session.inventory_assets,
+            .fonts = owners_.fonts,
+            .messages = session.messages,
+            .screen = owners_.screen,
+            .two_d = owners_.two_d,
+            .special = owners_.special,
+            .content = owners_.content,
+            .camera = session.camera,
+            .hero = *session.mission.getLocalHero(),
+            .frame = getHudFrame(session.display.getWidescreen(), owners_.screen.getWindowWidth(),
+                                 owners_.screen.getWindowHeight()),
+            .letterbox_up = letterbox_mode != ELetterbox::Off};
+}
+
+SScriptScreen CGame::getScriptScreen(const SGameSessionOwners &session) const {
+    return {.screen = owners_.screen,
+            .two_d = owners_.two_d,
+            .three_d = owners_.three_d,
+            .fonts = owners_.fonts,
+            .display = session.display};
+}
+
+// Where the game's [hud.message] places it: by default centred above the frame's bottom; below
+// 480 camera columns in the small editor font.
+void CGame::renderMessageLine(const SGameSessionOwners &session, const common::SViewport &frame,
+                              int letterbox) {
     if (message_timer_ == 0.0F) {
         return;
     }
@@ -204,20 +254,26 @@ void CGame::renderMessageLine(const SGameSessionOwners &session, const common::S
     const engine::CBitFont::SWrappedText wrapped = font.wrapTextScaled(
         message_text_, kMaxMessageLines, kMessageLineWidth, frame.width * 9 / 10, scale);
     const int pitch = wrapped.line_pitch;
-    int y = frame.y + frame.height - (static_cast<int>(wrapped.lines.size()) * pitch) - pitch;
+    const engine::SHudPlace place =
+        owners_.content.message_line.value_or(engine::SMessageLine{}).place;
+    const EHudAlign down = getDown(place.anchor);
+    int y = alignOnAxis(down, frame.y, frame.height, static_cast<int>(wrapped.lines.size()) * pitch,
+                        scaleInset(place.y, scale),
+                        getLetterboxClearance(letterbox_mode, letterbox, pitch));
     if (small) {
         y -= static_cast<int>(std::lround(kSmallFontLift * scale));
     }
     for (const std::string &line : wrapped.lines) {
-        const int x = frame.x + ((frame.width - font.getTextWidthScaled(line, scale)) / 2);
+        const int x = alignOnAxis(getAcross(place.anchor), frame.x, frame.width,
+                                  font.getTextWidthScaled(line, scale), scaleInset(place.x, scale));
         font.drawTextScaled(line, x, y, kTextColor, kShadowColor, scale);
         y += pitch;
     }
 }
 
-// The story's year and title at the frame's bottom left, as the packages' chapter title gives
-// them; a game without one shows none.
-void CGame::renderChapterTitle(const common::SViewport &frame) {
+// The story's year and title, as the packages' chapter title gives them, by default at the
+// frame's bottom left; a game without one shows none.
+void CGame::renderChapterTitle(const common::SViewport &frame, int letterbox) {
     const std::optional<engine::SChapterTitle> &title = owners_.content.chapter_title;
     if (!(chapter_title_timer_ > 0.0F) || !title) {
         return;
@@ -228,31 +284,51 @@ void CGame::renderChapterTitle(const common::SViewport &frame) {
     const int height = font.getCharHeightScaled(kMeasureChar, scale);
     const auto gap =
         static_cast<int>(std::lround(static_cast<float>(font.getCharWidth(kMeasureChar)) * scale));
+    const std::string text = formatChapterTitle(title->format, chapter_year_, chapter_title_);
     owners_.three_d.setRenderAlpha(title->alpha);
-    font.drawTextScaled(formatChapterTitle(title->format, chapter_year_, chapter_title_),
-                        frame.x + (gap * title->inset_across),
-                        frame.y + frame.height - height - (gap * title->inset_up), title->colour,
-                        title->shadow, scale);
+    font.drawTextScaled(text,
+                        alignOnAxis(getAcross(title->place.anchor), frame.x, frame.width,
+                                    font.getTextWidthScaled(text, scale), gap * title->place.x),
+                        alignOnAxis(getDown(title->place.anchor), frame.y, frame.height, height,
+                                    gap * title->place.y,
+                                    getLetterboxClearance(letterbox_mode, letterbox)),
+                        title->colour, title->shadow, scale);
 }
 
-// Stacked up from the frame's bottom left, each named over its fill.
+// Where the game's [hud.status_bars] places them, by default stacked up from the frame's bottom
+// left, each named over its fill, and clear of a battery gauge placed from the same anchor.
 void CGame::renderStatusBars(const SGameSessionOwners &session, const common::SViewport &frame) {
     if (status_lines_.empty()) {
         return;
     }
     engine::CBitFont &font = getStatusBarFont(owners_.fonts, frame.width);
     const int bar_height = std::max(frame.height / 40, font.getCharHeight(kMeasureChar));
-    const int ui_scale = engine::getUiScale(owners_.screen.getWindowHeight());
-    const int battery_icon =
-        kBatteryIconInset +
-        session.inventory_assets.getBitmap(EInventoryBitmap::kBattery).getWidth();
-    const int battery_right = frame.x + (std::max(battery_icon, kBatteryGaugeWidth) * ui_scale);
-    const int left =
-        std::max(frame.x + (frame.width / 80), battery_right + (kBatteryGap * ui_scale));
-    const int right = left + (frame.width / 4);
-    int bottom = frame.y + frame.height - (frame.height / 80);
+    const int bar_width = frame.width / 4;
+    const engine::SHudPlace place =
+        owners_.content.status_bars.value_or(engine::SStatusBars{}).place;
+    const EHudAlign across = getAcross(place.anchor);
+    int left =
+        alignOnAxis(across, frame.x, frame.width, bar_width, place.x * frame.width / kLayoutWidth);
+    const bool has_gauge = owners_.content.battery.value_or(engine::SBattery{}).gauge;
+    const engine::SHudPlace gauge_place =
+        owners_.content.battery_gauge.value_or(engine::SBatteryGauge{}).place;
+    if (has_gauge && gauge_place.anchor == place.anchor && across != EHudAlign::Middle) {
+        const int ui_scale = engine::getUiScale(owners_.screen.getWindowHeight());
+        const engine::CAlphaBitmap &picture =
+            session.inventory_assets.getBitmap(EInventoryBitmap::kBattery);
+        const common::SViewport gauge = getBatteryGaugeBox(frame, gauge_place, picture.getWidth(),
+                                                           picture.getHeight(), ui_scale);
+        const int gap = kBatteryGap * ui_scale;
+        left = across == EHudAlign::Start ? std::max(left, gauge.x + gauge.width + gap)
+                                          : std::min(left, gauge.x - gap - bar_width);
+    }
+    const int right = left + bar_width;
+    const EHudAlign down = getDown(place.anchor);
+    int top = alignOnAxis(down, frame.y, frame.height, bar_height,
+                          place.y * frame.height / kLayoutHeight);
+    const int step = (bar_height * 3 / 2) * (down == EHudAlign::End ? -1 : 1);
     for (const SStatusLine &line : status_lines_) {
-        const int top = bottom - bar_height;
+        const int bottom = top + bar_height;
         owners_.two_d.fillRectWithBorder(left, top, right, bottom, 0, 0);
         const auto filled =
             static_cast<int>(std::lround(static_cast<float>(right - left + 1) * line.value));
@@ -260,8 +336,36 @@ void CGame::renderStatusBars(const SGameSessionOwners &session, const common::SV
             owners_.two_d.fillRectColor(left, top, left + filled, bottom, getBarColor(line.value));
         }
         font.drawText(line.name, left, top, kTextColor, kShadowColor);
-        bottom -= bar_height * 3 / 2;
+        top += step;
     }
+}
+
+// The game's banner while the local hero is dead, where its place puts it: by default high in the
+// scene's picture, clear of the message line and the Game Over dialog, as the decomp's HUD places
+// it; the original drew it two lines up from the screen's bottom. The Blair Witch games give none.
+void CGame::renderDeathBanner(const SGameSessionOwners &session) {
+    const std::optional<engine::SDeathBanner> &banner = owners_.content.death_banner;
+    if (!banner ||
+        session.mission.getLocalHero()->getDeathState() != EDeathState::DEATH_STATE_DEAD) {
+        return;
+    }
+    const common::SViewport frame =
+        getHudFrame(session.display.getWidescreen(), owners_.screen.getWindowWidth(),
+                    owners_.screen.getWindowHeight());
+    engine::CBitFont &font = *owners_.fonts.getMediumFont();
+    const float scale = engine::getUiTextScale(frame.height);
+    const auto height =
+        static_cast<int>(std::lround(static_cast<float>(font.getMaxCharHeight()) * scale));
+    const std::string_view text = session.messages.getLocalizedString(banner->text);
+    const int width = font.getTextWidthScaled(text, scale);
+    const engine::SHudPlace &place = banner->place;
+    const int x = alignOnAxis(getAcross(place.anchor), frame.x, frame.width, width,
+                              place.x * frame.width / kLayoutWidth);
+    const int y = alignOnAxis(getDown(place.anchor), frame.y, frame.height, height,
+                              place.y * frame.height / kLayoutHeight);
+    owners_.three_d.setRenderAlpha(kFullAlpha);
+    font.drawTextScaled(text, x, y, owners_.two_d.getColorCubeLookup()[kBannerColor555],
+                        kShadowColor, scale);
 }
 
 } // namespace nocturne::core

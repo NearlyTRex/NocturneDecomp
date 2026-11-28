@@ -125,7 +125,7 @@ TEST_F(CKeyBindingsTest, PickingACodeRebindsIt) {
 // The rows are the game's, in its order.
 TEST_F(CKeyBindingsTest, TheRowsAreTheGames) {
     common::required(game_parts_.getContent().controls).bindings = {
-        {.action = "fire", .label = "Shoot"}};
+        {.action = "fire", .label = "Shoot", .help = {}}};
     std::vector<EStep> steps = openForward();
     bindQ(steps);
     leave(steps);
@@ -358,7 +358,8 @@ TEST_F(CKeyBindingsTest, TheDevelopersHotkeysAreListedInDeveloperModeAlone) {
         leave(steps);
         steps.push_back(tap(EInputCodeType::DIK_ESCAPE));
         run(std::move(steps));
-        const EGameAction last = developer ? EGameAction::ScriptResetDialog : EGameAction::GammaUp;
+        const EGameAction last =
+            developer ? EGameAction::ScriptResetDialog : EGameAction::Screenshot;
         EXPECT_THAT(bindings(last), ElementsAre(EInputCodeType::DIK_Q)) << developer;
     }
 }

@@ -23,6 +23,10 @@ public:
 
     // Starts after delay_frames more frames are mixed.
     void start(std::uint64_t delay_frames);
+    // No longer mixed, keeping its place; release goes on from it at once, a delay not yet
+    // waited out with it.
+    void hold();
+    void release();
     // One gain per output channel, in the sample's own scale: 1 plays it as recorded.
     void setGains(std::span<const float> channel_volumes);
     // A multiple of the sample's rate.

@@ -6,6 +6,8 @@
 #include "core/dmodel/keyframedmodelinstance.h"
 #include "core/fire/fireeffect.h"
 #include "core/game/game.h"
+#include "core/game/irisfade.h"
+#include "core/game/letterbox.h"
 #include "core/gore/gore.h"
 #include "core/hero/heroplaceholder.h"
 #include "core/inv/inventoryassets.h"
@@ -13,24 +15,35 @@
 #include "core/netgame/netgame.h"
 #include "core/script/script.h"
 #include "core/set/demonset.h"
+#include "core/sound/sound.h"
 #include "engine/console/console.h"
 #include "engine/font/font.h"
+#include "engine/keys/inputcodetype.h"
 #include "engine/keys/keys.h"
+#include "engine/package/gamecontent.h"
 #include "engine/screendevice.h"
 #include "engine/special/special.h"
 #include "shape/edittool/editortools.h"
 #include "tests/mocks/core/missionfixture.h"
+#include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/overlayscreen.h"
 #include "tests/mocks/core/testhero.h"
 #include "tests/mocks/platform/mockrenderer.h"
+#include "tests/mocks/sound/wavfile.h"
 
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <cstddef>
+#include <cstdint>
 #include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace nocturne::core {
 namespace {
@@ -40,35 +53,114 @@ using ::testing::Return;
 using ::testing::StrEq;
 using ::testing::ThrowsMessage;
 
+constexpr engine::EInputCodeType kReturn = engine::EInputCodeType::DIK_RETURN;
+constexpr engine::EInputCodeType kDown = engine::EInputCodeType::DIK_DOWN;
+constexpr engine::EInputCodeType kEscape = engine::EInputCodeType::DIK_ESCAPE;
+// The Game Over menu's Quit, under its Load game.
+constexpr std::array kGameOverQuit = {kDown, kReturn};
+
 // A session on a screen already at 640x480x32 that takes any mode, with a hero for the script to
-// focus on in a set with no cameras to switch to and no network game, which stops at the first
-// frame's processing.
+// focus on in a set with no cameras to switch to and no network game. Each frame presented moves
+// the clock on a quarter second, and the window closes after as many frames as the test plays.
 class CGameSessionTest : public CMissionFixture {
 protected:
+    // A frame's ticks: the longest frame the game's time takes, a quarter second.
+    static constexpr int kFrameTicks = 0x4000 * 18;
+    // Past this many frames a session that should have ended itself is stopped.
+    static constexpr int kGuardFrames = 200;
+
     CGameSessionTest() {
+        ON_CALL(game_screen_, swapBuffers()).WillByDefault([this] {
+            ++frames_;
+            time_ += kFrameTicks;
+        });
+        ON_CALL(game_parts_.getRawInput(), getInputDisabled()).WillByDefault([this] {
+            return window_closed_ || frames_ >= closes_after_;
+        });
+        ON_CALL(game_parts_.getRawInput(), getFocusRegained()).WillByDefault([this] {
+            return focus_regained_;
+        });
+        ON_CALL(game_parts_.getRawInput(), setFocusRegained(_))
+            .WillByDefault([this](bool regained) { focus_regained_ = regained; });
+        ON_CALL(game_screen_, getWindowWidth()).WillByDefault([this] { return width_; });
         ON_CALL(game_screen_, getWindowHeight()).WillByDefault([this] { return height_; });
         ON_CALL(game_screen_, getBitsPerPixel()).WillByDefault([this] { return depth_; });
         ON_CALL(game_screen_, setScreenResolution(_, _, _))
-            .WillByDefault([this](int /*width*/, int height, int depth) {
+            .WillByDefault([this](int width, int height, int depth) {
+                width_ = width;
                 height_ = height;
                 depth_ = depth;
                 return true;
             });
         givenSessionAssets();
+        givenAFrontEnd();
         auto placeholder = std::make_unique<CHeroPlaceholder>();
         placeholder->setIndex(0);
         placeholder->setLocation({.position = {}, .area_id = 0});
         mission_.addActorToList(std::move(placeholder));
         EXPECT_TRUE(mission_.createHeros(std::make_unique<CTestHero>(actor_)));
         script_.initRuntime();
+        showACamera();
     }
 
-    void play() {
-        EXPECT_THAT([this] { static_cast<void>(game_.runGameSession(session_)); },
-                    ThrowsMessage<common::CFatalError>(StrEq("CGame::process is not ported yet")));
+    // The session, its window closing after that many frames; what it returned. The startup
+    // picture it ends on isn't one of its frames.
+    int play(int closes_after = 1) {
+        frames_ = 0;
+        closes_after_ = closes_after;
+        const int ended = game_.runGameSession(session_);
+        --frames_;
+        return ended;
+    }
+
+    // The script given, started again.
+    void givenScript(const std::string &text) {
+        givenFile("world\\m1.scr", text);
+        ASSERT_TRUE(script_.loadScript("m1.scr", true));
+        script_.initRuntime();
+    }
+
+    // An output that opens, taken up but not started.
+    void givenAnOutput() {
+        ON_CALL(audio_device_, open).WillByDefault(Return(true));
+        sound_main_.initializeSoundDevice();
+    }
+
+    // Frames mixed to listen for a sound.
+    static constexpr std::size_t kMixFrames = 64;
+
+    // A long tone playing on an output that runs; its handle.
+    std::uint32_t givenAToneOnAnOutput() {
+        givenAnOutput();
+        EXPECT_TRUE(sound_main_.enableSoundSystem());
+        givenFile("sound\\tone.wav", sound::makeConstantWav(std::size_t{22050} * 10, 8192));
+        const std::uint32_t tone = sound_main_.startSfx("tone.wav");
+        EXPECT_NE(tone, 0U);
+        return tone;
+    }
+
+    // Escape pressed for the session's next frame to take.
+    void escape() {
+        game_parts_.hold(engine::EInputCodeType::DIK_ESCAPE, true);
+    }
+
+    // The local hero dead, with the game's fonts loaded for the banner it shows.
+    void givenADeadHero() {
+        drawGameOnto(game_parts_, screen_,
+                     [this](const std::string &name, const std::string &contents) {
+                         givenFile(name, contents);
+                     });
+        static_cast<CTestHero &>(*mission_.getLocalHero()).death_state =
+            EDeathState::DEATH_STATE_DEAD;
     }
 
     ::testing::NiceMock<engine::MockScreenDevice> &game_screen_ = game_parts_.getScreen();
+    int frames_ = 0;
+    int closes_after_ = 1;
+    // Closed in a menu, where the session's frames no longer count.
+    bool window_closed_ = false;
+    bool focus_regained_ = false;
+    int width_ = 640;
     int height_ = 480;
     int depth_ = 32;
     engine::CBitFont marker_font_{dosio_, screen_, two_d_, three_d_, colors_};
@@ -80,14 +172,17 @@ TEST_F(CGameSessionTest, TheConsoleSaysTheGameIsAliveAndItsVersion) {
     EXPECT_EQ(console_.getRow(1), "1.2.3 (test)");
 }
 
-// A screen already at the game's height and depth isn't set again.
+// A screen already at the game's height and depth isn't set again, nor at its end, when it is
+// already in the front end's mode.
 TEST_F(CGameSessionTest, AScreenAtTheGamesModeIsLeftAsItIs) {
     EXPECT_CALL(game_screen_, setScreenResolution).Times(0);
     play();
 }
 
-// A new depth alone sets the mode again; a new width alone doesn't.
+// A new depth alone sets the mode again; on a screen at the game's height and depth, a new width
+// alone doesn't. Each session ends back in the front end's 640x480.
 TEST_F(CGameSessionTest, TheScreenIsSetToTheGamesResolution) {
+    EXPECT_CALL(game_screen_, setScreenResolution(640, 480, 32)).Times(::testing::AnyNumber());
     game_.game_pixx = 800;
     game_.game_pixy = 600;
     EXPECT_CALL(game_screen_, setScreenResolution(800, 600, 32));
@@ -96,8 +191,44 @@ TEST_F(CGameSessionTest, TheScreenIsSetToTheGamesResolution) {
     EXPECT_CALL(game_screen_, setScreenResolution(800, 600, 16));
     play();
     game_.game_pixx = 1024;
+    height_ = 600;
+    depth_ = 16;
     EXPECT_CALL(game_screen_, setScreenResolution(1024, _, _)).Times(0);
     play();
+}
+
+// The session ends in the front end's mode, set when the screen's width, height or the game's
+// depth isn't the front end's, over the startup picture shown, the editor tools in the menu's
+// font, the scene camera's buffers and the inventory's pictures freed.
+TEST_F(CGameSessionTest, TheSessionEndsInTheFrontEnd) {
+    EXPECT_CALL(game_screen_, setScreenResolution).Times(0);
+    play();
+    EXPECT_EQ(editor_tools_.getEditorFont(), game_parts_.getFonts().getMenuFont());
+    EXPECT_TRUE(set_parts_.camera->getFramebuffer().empty());
+    for (std::size_t bitmap = 0; bitmap <= static_cast<std::size_t>(EInventoryBitmap::kHolyBullet);
+         ++bitmap) {
+        EXPECT_EQ(inventory_assets_.getBitmap(static_cast<EInventoryBitmap>(bitmap)).getWidth(), 0);
+    }
+    ::testing::Mock::VerifyAndClearExpectations(&game_screen_);
+    // A screen and a game each already in the session's mode, the screen's width, its height or
+    // the game's depth not the front end's.
+    struct SModes {
+        int screen_width;
+        int game_height;
+        int depth;
+    };
+    for (const SModes modes : {SModes{.screen_width = 800, .game_height = 480, .depth = 32},
+                               SModes{.screen_width = 640, .game_height = 600, .depth = 32},
+                               SModes{.screen_width = 640, .game_height = 480, .depth = 16}}) {
+        width_ = modes.screen_width;
+        height_ = modes.game_height;
+        depth_ = modes.depth;
+        game_.game_pixy = modes.game_height;
+        game_.game_bpp = modes.depth;
+        EXPECT_CALL(game_screen_, setScreenResolution(640, 480, 32));
+        play();
+        ::testing::Mock::VerifyAndClearExpectations(&game_screen_);
+    }
 }
 
 // A board the options picked is selected again; the first board needs no selecting.
@@ -136,15 +267,21 @@ TEST_F(CGameSessionTest, AModeThatCantBeSetAtAllIsFatal) {
                     StrEq("CGame::setGameRes - Unable to set the video mode to 640x480x16")));
 }
 
-// Below 384 lines the editor's text is drawn in its small font.
+// Below 384 lines the editor's text is drawn in its small font while the session plays.
 TEST_F(CGameSessionTest, ALowResolutionTakesTheSmallEditorFont) {
+    const engine::CBitFont *playing_font = nullptr;
+    ON_CALL(game_parts_.getRawInput(), getInputDisabled()).WillByDefault([&] {
+        playing_font = editor_tools_.getEditorFont();
+        return true;
+    });
     editor_tools_.setEditorFont(&marker_font_);
     play();
-    EXPECT_EQ(editor_tools_.getEditorFont(), &marker_font_);
+    EXPECT_EQ(playing_font, &marker_font_);
+    editor_tools_.setEditorFont(&marker_font_);
     game_.game_pixx = 320;
     game_.game_pixy = 240;
     play();
-    EXPECT_EQ(editor_tools_.getEditorFont(), game_parts_.getFonts().getSmallEditorFont());
+    EXPECT_EQ(playing_font, game_parts_.getFonts().getSmallEditorFont());
 }
 
 // VELOCITY set at all turns developer mode on for the session; unset, a session turns it off.
@@ -159,9 +296,38 @@ TEST_F(CGameSessionTest, DeveloperModeFollowsVelocity) {
     EXPECT_FALSE(game_.developer_mode);
 }
 
+// The original's other developers' variable is a second name for developer mode.
+// The console, the camera debug and the editor tools start each session off.
+TEST_F(CGameSessionTest, TheDebugDisplaysStartOff) {
+    game_.console_enabled = true;
+    game_.camera_debug = true;
+    game_.editor_tools_enabled = true;
+    game_.show_customizable_keys = true;
+    play();
+    EXPECT_FALSE(game_.console_enabled);
+    EXPECT_FALSE(game_.camera_debug);
+    EXPECT_FALSE(game_.editor_tools_enabled);
+    EXPECT_FALSE(game_.show_customizable_keys);
+}
+
+TEST_F(CGameSessionTest, SpookHouseTurnsDeveloperModeOnToo) {
+    ON_CALL(environment_, getVariable(std::string_view("SPOOKHOUSE")))
+        .WillByDefault(Return(std::optional<std::string>("")));
+    play();
+    EXPECT_TRUE(game_.developer_mode);
+    ON_CALL(environment_, getVariable(std::string_view("SPOOKHOUSE")))
+        .WillByDefault(Return(std::nullopt));
+    play();
+    EXPECT_FALSE(game_.developer_mode);
+}
+
 // The frame's hotkeys come before its controls; Gamma up held raises the gamma the session began
-// at.
+// at, its message drawn over the frame in the game's fonts.
 TEST_F(CGameSessionTest, EachFrameReadsTheHotkeys) {
+    drawGameOnto(game_parts_, screen_,
+                 [this](const std::string &name, const std::string &contents) {
+                     givenFile(name, contents);
+                 });
     game_.gamma = 0x8000;
     game_parts_.hold(engine::EInputCodeType::DIK_F12, true);
     play();
@@ -186,13 +352,29 @@ TEST_F(CGameSessionTest, TheOverlayIsClearedAsTheSessionStarts) {
     }
 }
 
-// The flashlight is set up off, as "Flashlight", reaching 64 units.
+// Nocturne's, BW1's and BW3's sessions open on the iris, which the first frame starts opening;
+// BW2's puts any iris away.
+TEST_F(CGameSessionTest, TheSessionOpensOnTheIrisAsTheGameSays) {
+    play();
+    EXPECT_EQ(game_.getIrisFade(), EIrisFade::Opening);
+    game_parts_.getContent().iris = engine::SIris{.opens_session = false, .black_frames = 1};
+    play();
+    EXPECT_EQ(game_.getIrisFade(), EIrisFade::Idle);
+}
+
+TEST_F(CGameSessionTest, TheFlashlightReachesAsFarAsThePlayerChose) {
+    game_.flashlight_range = EFlashlightRange::Long;
+    play();
+    EXPECT_EQ(set_parts_.flashlight->getMaxDistance(), 64.0F);
+}
+
+// The flashlight is set up off, as "Flashlight", reaching the originals' 32 units.
 TEST_F(CGameSessionTest, TheFlashlightIsSetUpOffAndShort) {
     play();
     const CDemonLight &flashlight = *set_parts_.flashlight;
     EXPECT_EQ(flashlight.getCameraName(), "Flashlight");
     EXPECT_FALSE(flashlight.isLightEnabled());
-    EXPECT_EQ(flashlight.getMaxDistance(), 64.0F);
+    EXPECT_EQ(flashlight.getMaxDistance(), 32.0F);
     EXPECT_EQ(flashlight.getShadowDepthBuffer().size(), 256U * 256U);
 }
 
@@ -240,22 +422,264 @@ TEST_F(CGameSessionTest, TheLoadingScreenIsPutAwayAndReportsItsUpdates) {
     EXPECT_TRUE(reported);
 }
 
-// A paused first frame is drawn without processing the game; the play loop after it waits for its
-// port.
-TEST_F(CGameSessionTest, APausedSessionPlaysItsFirstFrame) {
+// A paused frame is drawn without processing the game, and presented like any other.
+TEST_F(CGameSessionTest, APausedSessionPlaysItsFrames) {
     game_.is_paused = true;
-    EXPECT_THAT(
-        [this] { static_cast<void>(game_.runGameSession(session_)); },
-        ThrowsMessage<common::CFatalError>(StrEq("CGame::runGameSession is not ported yet")));
+    EXPECT_EQ(play(3), 0);
+    EXPECT_EQ(frames_, 3);
 }
 
-// Play reads the extended keys, which the menus fold away.
-TEST_F(CGameSessionTest, PlayKeepsTheExtendedKeys) {
-    int mask = 0;
-    ON_CALL(raw_input_, setInputKeyMask(_)).WillByDefault([&](int value) { mask = value; });
-    keys_.toggleInputMask(false);
+// Play reads the extended keys, which the menus fold away, and a paused frame folds them too;
+// the session's end leaves them folded for the menus.
+TEST_F(CGameSessionTest, PlayKeepsTheExtendedKeysUntilTheSessionEnds) {
+    std::vector<int> masks;
+    ON_CALL(raw_input_, setInputKeyMask(_)).WillByDefault([&](int value) {
+        masks.push_back(value);
+    });
     play();
-    EXPECT_EQ(mask, 0x1ff);
+    EXPECT_EQ(masks, (std::vector<int>{0x1ff, 0x7f}));
+    masks.clear();
+    game_.is_paused = true;
+    play();
+    EXPECT_EQ(masks, (std::vector<int>{0x7f, 0x7f}));
+}
+
+// The session's end lets go of the typed characters and puts the game's time back to normal.
+TEST_F(CGameSessionTest, TheSessionsEndClearsTheKeyPressesAndTimeScale) {
+    EXPECT_CALL(game_parts_.getRawInput(), clearKeypresses()).Times(::testing::AtLeast(1));
+    ON_CALL(game_parts_.getRawInput(), getInputDisabled()).WillByDefault([this] {
+        game_.time_scale_factor = 2.0F;
+        return true;
+    });
+    EXPECT_EQ(game_.runGameSession(session_), 0);
+    EXPECT_EQ(game_.time_scale_factor, 1.0F);
+}
+
+// The script's end ends the session once a frame with time has run it, returning 1.
+TEST_F(CGameSessionTest, TheScriptEndingTheMissionEndsTheSession) {
+    givenScript("end\n");
+    EXPECT_EQ(play(kGuardFrames), 1);
+    EXPECT_LT(frames_, kGuardFrames);
+}
+
+// The session goes on frame after frame until something ends it.
+TEST_F(CGameSessionTest, PlayGoesOnUntilTheWindowCloses) {
+    EXPECT_EQ(play(5), 0);
+    EXPECT_EQ(frames_, 5);
+}
+
+// Back in focus, the camera shown is shown again, the flag taken.
+TEST_F(CGameSessionTest, RegainingTheFocusShowsTheCameraAgain) {
+    focus_regained_ = true;
+    play();
+    EXPECT_FALSE(focus_regained_);
+    EXPECT_EQ(set_.getSelectedCameraIndex(), 0);
+}
+
+// In edit mode, which developer mode's key toggles, the director doesn't choose.
+TEST_F(CGameSessionTest, EditModeLeavesTheDirectorAlone) {
+    ON_CALL(environment_, getVariable(std::string_view("VELOCITY")))
+        .WillByDefault(Return(std::optional<std::string>("")));
+    game_parts_.hold(engine::EInputCodeType::DIK_LCONTROL, true);
+    game_parts_.hold(engine::EInputCodeType::DIK_E, true);
+    EXPECT_EQ(play(), 0);
+    EXPECT_FALSE(game_.game_active);
+}
+
+// A dead hero's Enter ends the session there and then, on the Game Over menu.
+TEST_F(CGameSessionTest, EnterEndsADeadHerosSession) {
+    givenADeadHero();
+    game_parts_.hold(engine::EInputCodeType::DIK_RETURN, true);
+    pressInTurn(kGameOverQuit);
+    EXPECT_EQ(play(kGuardFrames), 0);
+    EXPECT_EQ(frames_, 1);
+}
+
+// Four seconds after the death the screen closes on the hero, and once it is black the session
+// ends.
+TEST_F(CGameSessionTest, ADeadHerosScreenClosesAndEndsTheSession) {
+    givenADeadHero();
+    pressInTurn(kGameOverQuit);
+    EXPECT_EQ(play(kGuardFrames), 0);
+    EXPECT_GT(frames_, 16);
+    EXPECT_LT(frames_, kGuardFrames);
+    EXPECT_EQ(game_.getIrisFade(), EIrisFade::Black);
+}
+
+// BW2's dead hero waits for Enter, the screen never closing.
+TEST_F(CGameSessionTest, AGameWhoseDeathDoesntFadeWaitsForEnter) {
+    game_parts_.getContent().death = engine::SDeath{.fades = false};
+    givenADeadHero();
+    EXPECT_EQ(play(kGuardFrames), 0);
+    EXPECT_EQ(frames_, kGuardFrames);
+    EXPECT_NE(game_.getIrisFade(), EIrisFade::Closing);
+    EXPECT_NE(game_.getIrisFade(), EIrisFade::Black);
+}
+
+// A living hero's session isn't ended by Enter.
+TEST_F(CGameSessionTest, EnterLeavesALivingHerosSessionAlone) {
+    game_parts_.hold(engine::EInputCodeType::DIK_RETURN, true);
+    EXPECT_EQ(play(3), 0);
+    EXPECT_EQ(frames_, 3);
+}
+
+// Return goes back to play; the frame the menu closed on isn't presented, only the window's
+// messages handled.
+TEST_F(CGameSessionTest, EscapesPauseMenuReturnsToPlay) {
+    escape();
+    pressInTurn({kReturn});
+    EXPECT_CALL(game_parts_.getRawInput(), processWindowMessages());
+    EXPECT_EQ(play(2), 0);
+    EXPECT_EQ(frames_, 2);
+    EXPECT_EQ(editor_tools_.getWindowCount(), 0U);
+}
+
+// Quit, confirmed, ends the session as the menu closes; the Game Over menu is a dead hero's.
+TEST_F(CGameSessionTest, AConfirmedQuitEndsTheSession) {
+    escape();
+    pressInTurn({kDown, kDown, kDown, kDown, kReturn, kReturn});
+    EXPECT_EQ(play(kGuardFrames), 0);
+    EXPECT_EQ(frames_, 0);
+}
+
+TEST_F(CGameSessionTest, AQuitNotConfirmedPlaysOn) {
+    escape();
+    pressInTurn({kDown, kDown, kDown, kDown, kReturn, kDown, kReturn});
+    EXPECT_EQ(play(2), 0);
+    EXPECT_EQ(frames_, 2);
+}
+
+TEST_F(CGameSessionTest, ThePauseMenusOtherItemsAreNotPortedYet) {
+    const auto pick = [this](std::size_t downs) {
+        escape();
+        std::vector<engine::EInputCodeType> keys(downs, kDown);
+        keys.push_back(kReturn);
+        pressInTurn(keys);
+        static_cast<void>(play(kGuardFrames));
+    };
+    expectEachQuitsNotPorted("CGame", {{"showPauseMenu's Options", [&] { pick(1); }},
+                                       {"promptLoadGame", [&] { pick(2); }},
+                                       {"saveGame", [&] { pick(3); }}});
+}
+
+// A full letterbox's cinematic can be skipped from the menu.
+TEST_F(CGameSessionTest, ALetterboxedCinematicCanBeSkipped) {
+    game_.letterbox_mode = ELetterbox::On;
+    escape();
+    pressInTurn({kDown, kDown, kDown, kDown, kDown, kReturn});
+    const auto play_on = [this] { static_cast<void>(play(kGuardFrames)); };
+    expectEachQuitsNotPorted("CScript", {{"skipCinematic", play_on}});
+}
+
+// Under the bottom bar alone, there is no skip, and Save game can't be picked; the menu's next
+// line, Quit, still can.
+TEST_F(CGameSessionTest, SaveGameIsGreyedOutUnderALetterbox) {
+    game_.letterbox_mode = ELetterbox::Bottom;
+    escape();
+    pressInTurn({kDown, kDown, kDown, kReturn, kDown, kDown, kReturn, kReturn});
+    EXPECT_EQ(play(kGuardFrames), 0);
+    EXPECT_EQ(frames_, 0);
+}
+
+// A dead hero's Escape is left to the death's own end, where the original's ended the session.
+TEST_F(CGameSessionTest, ADeadHerosEscapeOpensNoMenu) {
+    game_parts_.getContent().death = engine::SDeath{.fades = false};
+    givenADeadHero();
+    escape();
+    EXPECT_CALL(game_parts_.getRawInput(), processWindowMessages()).Times(0);
+    EXPECT_EQ(play(3), 0);
+    EXPECT_EQ(frames_, 3);
+}
+
+// Escape on it shows it again, and Quit ends it.
+TEST_F(CGameSessionTest, TheGameOverMenuWaitsForQuit) {
+    givenADeadHero();
+    game_parts_.hold(engine::EInputCodeType::DIK_RETURN, true);
+    pressInTurn({kEscape, kDown, kReturn});
+    EXPECT_EQ(play(kGuardFrames), 0);
+    EXPECT_TRUE(keys_in_turn_.empty());
+}
+
+TEST_F(CGameSessionTest, TheGameOverMenusLoadGameIsNotPortedYet) {
+    givenADeadHero();
+    game_parts_.hold(engine::EInputCodeType::DIK_RETURN, true);
+    pressInTurn({kReturn});
+    const auto play_on = [this] { static_cast<void>(play(kGuardFrames)); };
+    expectEachQuitsNotPorted("CGame", {{"promptLoadGame", play_on}});
+}
+
+// The output starts once the first frame is shown, and stops as the session ends, before the
+// startup picture it ends on.
+TEST_F(CGameSessionTest, TheAudioStartsAfterTheFirstFrameAndStopsAtTheEnd) {
+    givenAnOutput();
+    std::vector<bool> running;
+    ON_CALL(game_screen_, swapBuffers()).WillByDefault([&] {
+        ++frames_;
+        time_ += kFrameTicks;
+        running.push_back(sound_main_.isSoundBusy());
+    });
+    EXPECT_EQ(play(3), 0);
+    EXPECT_EQ(running, (std::vector<bool>{false, true, true, false}));
+    EXPECT_FALSE(sound_main_.isSoundBusy());
+}
+
+// While the pause menu shows, a sound playing is held, silent, and Return lets it go on.
+TEST_F(CGameSessionTest, ThePauseMenuHoldsTheSoundWhileItShows) {
+    const std::uint32_t tone = givenAToneOnAnOutput();
+    escape();
+    pressInTurn({kReturn});
+    float loudest = 0.0F;
+    const auto press_keys = screen_.on_swap;
+    screen_.on_swap = [&] {
+        std::array<float, kMixFrames * 2> frames{};
+        sound_main_.readFrames(frames);
+        for (const float frame : frames) {
+            loudest = std::max(loudest, std::abs(frame));
+        }
+        press_keys();
+    };
+    bool playing_after = false;
+    ON_CALL(game_parts_.getRawInput(), processWindowMessages()).WillByDefault([&] {
+        playing_after = sound_main_.isSfxPlaying(tone);
+    });
+    EXPECT_EQ(play(1), 0);
+    EXPECT_EQ(loudest, 0.0F);
+    EXPECT_TRUE(playing_after);
+}
+
+// Quit shuts the sound down as it is picked, as shipped; not confirmed, the sound starts again
+// as shipped, the held sound gone.
+TEST_F(CGameSessionTest, QuitShutsTheSoundDown) {
+    const std::uint32_t tone = givenAToneOnAnOutput();
+    escape();
+    pressInTurn({kDown, kDown, kDown, kDown, kReturn, kDown, kReturn});
+    EXPECT_EQ(play(1), 0);
+    EXPECT_FALSE(sound_main_.isSfxPlaying(tone));
+}
+
+// An unpaused frame moves the sounds on, the ambient channel following the effects'; a paused
+// one leaves them.
+TEST_F(CGameSessionTest, AnUnpausedFrameMovesTheSoundsOn) {
+    sound_main_.setSfxChannelVol(CSound::kEffectsChannel, 0.5F);
+    game_.is_paused = true;
+    play();
+    EXPECT_EQ(sound_main_.getSfxChannelVol(CSound::kAmbientChannel), 1.0F);
+    game_.is_paused = false;
+    play();
+    EXPECT_EQ(sound_main_.getSfxChannelVol(CSound::kAmbientChannel), 0.5F);
+}
+
+// A window closed while it shows ends it, as nothing could answer it again.
+TEST_F(CGameSessionTest, TheGameOverMenuEndsAsTheWindowCloses) {
+    givenADeadHero();
+    game_parts_.hold(engine::EInputCodeType::DIK_RETURN, true);
+    pressInTurn({});
+    ON_CALL(raw_input_, getInputDisabled()).WillByDefault([this] {
+        window_closed_ = true;
+        return true;
+    });
+    EXPECT_EQ(play(kGuardFrames), 0);
+    EXPECT_TRUE(window_closed_);
 }
 
 } // namespace

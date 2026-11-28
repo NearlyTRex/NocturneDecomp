@@ -5,11 +5,15 @@
 #include "common/math/vector3i.h"
 #include "core/actor/demonactor.h"
 #include "core/box/boundingbox3d.h"
+#include "core/dcamera/demoncamera.h"
+#include "core/dlight/demonlight.h"
+#include "core/dlight/dlight.h"
 #include "core/dskybox/dskybox.h"
 #include "core/game/game.h"
 #include "core/location.h"
 #include "core/set/demonset.h"
 #include "core/setutil/3dscamera.h"
+#include "core/water/water.h"
 #include "engine/drender/demonrenderer.h"
 #include "engine/matrix/matrix.h"
 #include "engine/special/special.h"
@@ -31,7 +35,7 @@ namespace {
 constexpr int kCamerasScoredPerSecond = 10;
 constexpr int kFewestCamerasScored = 3;
 // The actors' dirty flags the camera's background display list is built from.
-constexpr std::uint32_t kBackgroundDisplayListFlags = 0x10;
+constexpr std::uint32_t kBackgroundDisplayListFlags = SDrawnTransform::kBackgroundPass;
 // How far out from the camera the background's geometry is drawn: everything.
 constexpr float kBackgroundReach = 9999.9F;
 // How long a camera switched away from is held back from being chosen again.
@@ -87,8 +91,8 @@ constexpr std::array<SBoxFace, 6> kBoxFaces = {{
 // worked out at the x87's precision. The last switch's area flag is set only when it switches.
 // The cameras are scored through the software rasteriser. The original also listed the actors
 // near the one shown that block the director, which nothing read, and pointed the screen's depth
-// rows at each thumb's and back, where here the thumb's rows go to the count.
-// deferred: scoring with the shadow pass off, with setShadowPass's callers
+// rows at each thumb's and back, where here the thumb's rows go to the count. The scoring runs
+// with the shadow pass off.
 // nocedit 0x005751d0
 int CDemonSet::evaluateVirtualDirector(CDemonActor *actor, int force_evaluation_mode) {
     if (actor == nullptr) {
@@ -147,8 +151,11 @@ int CDemonSet::evaluateVirtualDirector(CDemonActor *actor, int force_evaluation_
     const int area = findVdirBoxAtPosition(world_centre);
     const bool external_renderer = owners_.special.getUseExternalRenderer();
     owners_.special.setUseExternalRenderer(false);
+    const int shadow_pass = owners_.renderer.isShadowPass();
+    owners_.renderer.setShadowPass(0);
     scoreCameras(*actor, {.area = area, .radius = radius, .outline = outline}, count,
                  force_evaluation_mode);
+    owners_.renderer.setShadowPass(shadow_pass);
     owners_.special.setUseExternalRenderer(external_renderer);
     if (next_scored_camera_ < camera_count) {
         return 0;
@@ -317,25 +324,24 @@ float CDemonSet::calculateActorVisibility(std::size_t camera_index, const CDemon
 
 // Switching to the camera already shown leaves the camera shown before it and its hold as they
 // were, where the original held that camera back again (the decomp's windowed reswitch fix).
-// deferred: restoring the dynamic lights' and spotlights' dirty regions, freeing the spotlights'
-//   master z-buffers and resetting their restore memory, with restoreDirtyRegions,
-//   freeMasterZBuffer and resetRestoreMemoryAllocator
+// The last camera's spotlights get their master depths back and let them go, and the budget for
+// them starts over.
+// deferred: restoring the dynamic lights' dirty regions, with addDynamicLight
 // deferred: the full lighting mode and the directional light ratio while the background draws,
-//   and no spot, omni or corona lights gathered yet, the coronas kept for the same camera (the
-//   decomp's windowed reswitch fix), with renderScene
+//   and no omni or corona lights gathered yet, the coronas kept for the same camera (the decomp's
+//   windowed reswitch fix), with lightVerticies' quality modes, the spatial lights and
+//   addCoronaGlobe
 // deferred: the actors' backgrounds lit without the quality modes while the depths are taken
 //   (g_InMirrorRenderPass), with lightVerticies' quality modes
 // The original also reset the raytrace's drawing mode, which only the editor changes.
-// deferred: the backdrop's world positions, normals and depths taken from what was drawn, with
-//   CDemonCamera::precomputeNormals' reader renderScene
-// deferred: the still water, in hardware after the geometry and in the lit frame, with
-//   CWater::render
-// deferred: the spot and omni lights the camera sees, the lights' switches, the spotlights'
-//   shadow maps and their light over the backdrop, then the scene's static lights' shadow maps,
-//   with their reader renderScene, CDemonSet::process, the CDemonLight scene functions,
-//   CDemonCamera::precomputeLight and renderStaticLights
+// Still water is drawn after the geometry in hardware, and into the lit frame after the actors.
+// deferred: the omni lights the camera sees, with the spatial lights
+// Each shown spotlight keeps its map as master depths, which the actors' backgrounds are drawn
+// into and its map takes back, before its light is precomputed; once the lit frame is drawn,
+// the actors are drawn into the spotlights' maps. Retail has no panning camera, for which the
+// original left the lights unprecomputed.
 // deferred: the normal lighting mode, no perspective reciprocal and the directional light ratio
-//   off for the lit frame, with lightVerticies' quality modes and renderScene
+//   off for the lit frame, with lightVerticies' quality modes
 // deferred: the gore and fire decals in the lit frame, with CGore::renderDecals,
 //   CFireEffect::renderDecals and their decal pools' writers
 // deferred: checking the camera's or the set's reverb preset, with CSound::setReverbPreset (the
@@ -350,6 +356,13 @@ void CDemonSet::setCameraView(int index) {
         common::displayErrorAndQuit(
             std::format("CDemonSet::setCameraView - invalid index: {}", index));
     }
+    for (const SShownSpotlight &shown : spotlights_) {
+        shown.light->restoreDirtyRegions();
+    }
+    for (const SShownSpotlight &shown : spotlights_) {
+        shown.light->freeMasterZBuffer();
+    }
+    resetRestoreMemoryAllocator(owners_.light_owners.camera.tables);
     if (index != selected_camera_index_) {
         previous_best_camera_timer_ = kPreviousBestHold;
         previous_best_camera_index_ = selected_camera_index_;
@@ -368,26 +381,49 @@ void CDemonSet::setCameraView(int index) {
     renderSceneGeometry(kBackgroundReach, kDrawCameraPVS);
     owners_.camera.saveZBufferScanlines();
     renderBackgroundActors(1);
+    owners_.camera.precomputeNormals();
     owners_.camera.restoreZBufferScanlines();
     owners_.camera.loadImage(camera.getName() + ".raw");
     renderBackgroundActors(1);
     owners_.camera.endBackgroundScene(0);
+    CWater &water = owners_.water;
     if (owners_.special.getUseExternalRenderer()) {
         renderSceneGeometry(kBackgroundReach, kDrawReachedGeometry);
+        if (!water.getWaveAnimationEnabled()) {
+            water.render(0, getWaterOwners());
+        }
         renderBackgroundActors(1);
     }
     owners_.camera.endScene(0);
+    gatherSpotlights(static_cast<std::size_t>(index));
+    process();
+    for (const SShownSpotlight &shown : spotlights_) {
+        CDemonLight &light = *shown.light;
+        light.allocMasterZBuffer();
+        light.beginScene(1);
+        light.beginBackgroundScene();
+        renderBackgroundActors(1);
+        light.endBackgroundScene();
+        light.endScene(0);
+        light.restoreDirtyRegions();
+        owners_.camera.precomputeLight(light, shown.bounds);
+    }
     owners_.camera.beginScene(1);
     owners_.camera.beginBackgroundScene();
     if (has_sky_) {
         owners_.sky_dome.renderSkyDome(sky_texture_name_, sky_brightness_);
     }
     renderBackgroundActors(1);
+    if (!water.getWaveAnimationEnabled()) {
+        water.render(0, getWaterOwners());
+    }
     owners_.camera.endBackgroundScene(0);
     owners_.camera.endScene(0);
+    renderStaticLights();
     for (CDemonActor *actor : actors_) {
         snapshotActorTransformState(*actor);
     }
+    corona_due_ = true;
 }
 
 // nocedit 0x00575b00

@@ -5,6 +5,7 @@
 #include "core/dfont/dfont.h"
 #include "core/dlight/lightglow.h"
 #include "core/dmodel/keyframedmodel.h"
+#include "core/dtrace/demonraytrace.h"
 #include "core/event/eventlist.h"
 #include "core/fire/fireeffect.h"
 #include "core/game/game.h"
@@ -15,6 +16,7 @@
 #include "core/netgame/netgame.h"
 #include "core/script/script.h"
 #include "core/set/demonset.h"
+#include "core/skeleton/deformablemodelmanager.h"
 #include "core/sound/sound.h"
 #include "core/water/water.h"
 #include "core/xform/xform.h"
@@ -29,13 +31,17 @@
 #include "sound/sndmain/sndmain.h"
 #include "support/newmsg/newmsg.h"
 #include "tests/mocks/core/gameparts.h"
+#include "tests/mocks/core/geofile.h"
 #include "tests/mocks/core/mockdeformablemodels.h"
 #include "tests/mocks/core/mockkeyframedmodels.h"
+#include "tests/mocks/core/overlayscreen.h"
+#include "tests/mocks/core/setfilefixture.h"
 #include "tests/mocks/core/setparts.h"
 #include "tests/mocks/engine/shippedgamecontent.h"
 #include "tests/mocks/platform/mockaudiodevice.h"
 #include "tests/mocks/platform/mockdisplay.h"
 #include "tests/mocks/platform/mockenvironment.h"
+#include "tests/mocks/platform/mockheap.h"
 #include "tests/mocks/platform/mockosfontfactory.h"
 #include "tests/mocks/shape/picklistfixture.h"
 
@@ -127,18 +133,29 @@ protected:
     sound::CSndMain sound_main_{dosio_, file_system_, audio_device_, console_,
                                 [] { return std::tm{}; }};
     engine::CPod pod_{file_system_, dosio_};
-    CSound sound_{sound_main_, pod_, file_system_, game_parts_.getContent()};
+    CSound sound_{{.sound_main = sound_main_,
+                   .pod = pod_,
+                   .file_system = file_system_,
+                   .content = game_parts_.getContent(),
+                   .crt_random = crt_random_,
+                   .console = console_,
+                   .room_size_at = [this](const common::CVector3f &position) {
+                       return set_.getReverbPresetAtPosition(position);
+                   }}};
     CScript script_{{.dosio = dosio_,
                      .editor_tools = editor_tools_,
                      .mission = mission_,
                      .events = events_,
                      .set = set_,
-                     .sound = sound_}};
+                     .sound = sound_,
+                     .game = game_,
+                     .camera = *set_parts_.camera}};
     CFireEffect fire_{{.renderer = demon_renderer_, .keyframed_models = keyframed_models_}};
     CGore gore_{demon_renderer_};
     CInventoryAssets inventory_assets_{
         {.dosio = dosio_, .screen = screen_, .special = special_, .game = game_}};
     ::testing::NiceMock<platform::MockEnvironment> environment_;
+    ::testing::NiceMock<platform::MockHeap> heap_;
     ::testing::NiceMock<platform::MockDisplay> display_;
     CNetGame net_game_{{.file_system = file_system_,
                         .environment = environment_,
@@ -147,6 +164,8 @@ protected:
                         .crt_random = crt_random_,
                         .actor = actor_,
                         .mission = mission_}};
+    // What the camera debug counts; the actors' models come from models_.
+    CDeformableModelManager deformable_models_{dosio_, demon_renderer_};
     SGameSessionOwners session_{.console = console_,
                                 .camera = *set_parts_.camera,
                                 .flashlight = *set_parts_.flashlight,
@@ -164,10 +183,29 @@ protected:
                                 .environment = environment_,
                                 .sound = sound_,
                                 .display = display_,
-                                .renderer = demon_renderer_};
+                                .renderer = demon_renderer_,
+                                .textures = textures_,
+                                .deformable_models = deformable_models_,
+                                .heap = heap_,
+                                .messages = messages_,
+                                .pick_list = pick_list_owners_,
+                                .crt_random = crt_random_,
+                                .actor = actor_,
+                                .water = set_parts_.water,
+                                .terrain = set_parts_.terrain,
+                                .weather = set_parts_.weather};
 
-    // Every texture and picture the session loads on disk, 32 by 32, and every model it finds
-    // the one model.
+    // The game's fonts loaded, and its screen drawing on one as large as any mode a test sets, up
+    // to 1024x768, so a session can end over the startup picture in the menu's font.
+    void givenAFrontEnd() {
+        drawGameDrawingOnto(game_parts_.getScreen(), front_end_screen_);
+        loadBlockFonts(game_parts_, [this](const std::string &name, const std::string &contents) {
+            givenFile(name, contents);
+        });
+    }
+
+    // Every texture and picture the session loads, and the startup picture it ends over, on disk,
+    // 32 by 32, and every model it finds the one model.
     void givenSessionAssets() {
         ON_CALL(keyframed_models_, loadModel(::testing::_))
             .WillByDefault(::testing::ReturnRef(effect_model_));
@@ -198,13 +236,26 @@ protected:
         for (const char *picture :
              {"invback", "invback2", "weapback", "weapback2", "battery", "hbar1", "hbar2",
               "tommyclip24x24", "bullet24x24", "lithium24x24", "mercurybullet24x24",
-              "shotshell24x24", "silverbullet24x24", "holybullet24x24"}) {
+              "shotshell24x24", "silverbullet24x24", "holybullet24x24", "fangs"}) {
             givenFile(std::format("art\\{}.raw", picture), "");
             givenFile(std::format("art\\{}.act", picture), "");
         }
     }
 
+    // A set of one camera, loaded, with the scene camera framing the screen and the camera shown,
+    // as a mission shows its first before it plays.
+    void showACamera() {
+        givenFile("models\\one.set",
+                  SSetFile{.cameras = "1\n" + cameraText("a"), .pvs = "1\n\t0\n"}.text());
+        givenFile("data\\pier.geo", geoFile(CDemonRaytrace::kGeoFileFormatVersion,
+                                            {.x = 1, .y = 1, .z = 1}, {SGeoCube{}}));
+        set_.load("one.set");
+        set_parts_.camera->init(kHeight);
+        set_.setCameraView(0);
+    }
+
     CKeyFramedModel effect_model_{dosio_};
+    engine::CMemoryScreen front_end_screen_{1024, 768, 32};
 };
 
 } // namespace nocturne::core

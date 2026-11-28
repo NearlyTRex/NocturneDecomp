@@ -55,7 +55,11 @@ void readGraphics(const engine::CIniFile &file, const SIniDataOwners &owners) {
     game.hero_number =
         static_cast<EHeroType>(readEnumValue(file, "heroNumber", static_cast<int>(game.hero_number),
                                              static_cast<int>(EHeroType::HERO_TYPE_MOLOCH)));
-    readFlag(file, "haloMode", game.halo_mode);
+    game.halo_mode = static_cast<EHaloMode>(
+        readEnumValue(file, "haloMode", static_cast<int>(game.halo_mode), kHaloModeCount - 1));
+    game.flashlight_range = static_cast<EFlashlightRange>(
+        readEnumValue(file, "flashlightRange", static_cast<int>(game.flashlight_range),
+                      kFlashlightRangeCount - 1));
     readFlag(file, "firstTimeFlag", game.first_time_flag);
     readFlag(file, "subtitleMode", game.subtitle_mode);
     owners.messages.setLanguage(
@@ -115,7 +119,8 @@ void writeGraphics(engine::CIniFile &file, const SIniDataOwners &owners) {
     file.setInteger("useDirect3D", owners.special.getUseDirect3D() ? 1 : 0);
     file.setInteger("gamma", game.gamma);
     file.setInteger("heroNumber", static_cast<int>(game.hero_number));
-    file.setInteger("haloMode", game.halo_mode);
+    file.setInteger("haloMode", static_cast<int>(game.halo_mode));
+    file.setInteger("flashlightRange", static_cast<int>(game.flashlight_range));
     file.setInteger("firstTimeFlag", game.first_time_flag);
     file.setInteger("subtitleMode", game.subtitle_mode);
     file.setString("language", owners.messages.getLanguage());
@@ -236,6 +241,8 @@ void writePodSettings(engine::CIniFile &file, const engine::SPodSettings &settin
 // are the packages', which aren't loaded yet. A game whose folder ships no ini, as Blair Witch's
 // empty SYSTEM, is given an empty one, so it starts from the defaults the reads give; only one
 // that can't be made writable is fatal.
+// deferred: BW1's and BW2's puzzleDifficultyMode and combatDifficultyMode read into the game's
+//   difficulties, with each game's own ini file
 // nocedit 0x004fbd90
 void readIniData(engine::CIni &ini, platform::IFileSystem &file_system,
                  const SIniDataOwners &owners) {
@@ -264,6 +271,8 @@ void readIniControls(engine::CIni &ini, const SIniDataOwners &owners) {
     readControls(file, owners.game);
 }
 
+// deferred: BW1's and BW2's puzzleDifficultyMode and combatDifficultyMode written from the
+//   game's difficulties, with each game's own ini file
 // nocedit 0x004fc510
 void writeIniData(engine::CIni &ini, const SIniDataOwners &owners) {
     engine::CIniFile file(ini, kIniFilename);
