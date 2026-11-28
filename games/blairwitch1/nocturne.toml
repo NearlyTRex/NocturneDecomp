@@ -4,8 +4,7 @@ name = 'Blair Witch Volume I: Rustin Parr (2000, English)'
 release = '2000-en-blairwitch1'
 required = ['STARTUP.POD']
 title = 'Blair Witch Volume I'
-copyright = 'Blair Witch Volume I: Rustin Parr 2000 Terminal Reality Inc.  Patent Pending.'
-copyright_os_font = 'Blair Witch Volume I: Rustin Parr (c) 2000 Terminal Reality Inc.  Patent Pending.'
+copyright = { bitmap_font = 'Blair Witch Volume I: Rustin Parr 2000 Terminal Reality Inc.  Patent Pending.', os_font = 'Blair Witch Volume I: Rustin Parr (c) 2000 Terminal Reality Inc.  Patent Pending.' }
 
 [[pod]]
 path = 'Townmsn.pod'
@@ -758,15 +757,17 @@ frame_rate = 12
 frame_wrap = 30
 
 [menu.startup]
-picture = 'fangs'
 fit = 'keep_aspect'
 picture_alpha = 0x8000
-label_x = 320
-label_y = 240
+return_alpha = 0x8000
 label_font = 'theme'
 label_colour = 0xf8
 movie_directory = 'video'
 movie = 'opening.avi'
+pictures = [
+    { aspect = "4:3", picture = 'fangs', label_x = 320, label_y = 240 },
+    { aspect = "16:9", picture = 'fangs', label_x = 320, label_y = 240 },
+]
 
 [stories.loading_indicator.moon]
 model = 'moon.kfm'
@@ -1008,7 +1009,10 @@ counted = false
 [[stories.loading]]
 id = 'load1'
 fit = 'keep_aspect'
-moon = { x = 484, y = 22, tint = [0xd700, 0xdc00, 0xe000] }
+pictures = [
+    { aspect = "4:3", picture = 'load1', moon = { x = 484, y = 22, tint = [0xd700, 0xdc00, 0xe000] } },
+    { aspect = "16:9", picture = 'load1', moon = { x = 484, y = 22, tint = [0xd700, 0xdc00, 0xe000] } },
+]
 
 [[stories.story]]
 id = 'rustin_parr'

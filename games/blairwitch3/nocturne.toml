@@ -4,7 +4,7 @@ name = 'Blair Witch Volume III: The Elly Kedward Tale (2000, English)'
 release = '2000-en-blairwitch3'
 required = ['STARTUP.POD']
 title = 'Blair Witch Volume III'
-copyright = 'Blair Witch Volume III: The Elly Kedward Tale (c) 2000 Ritual Entertainment'
+copyright = { bitmap_font = 'Blair Witch Volume III: The Elly Kedward Tale (c) 2000 Ritual Entertainment', os_font = 'Blair Witch Volume III: The Elly Kedward Tale (c) 2000 Ritual Entertainment' }
 
 [[pod]]
 path = 'WORLD.POD'
@@ -562,15 +562,17 @@ hand_alpha_step = 500
 overlay = 'BWP3_mainmenu'
 
 [menu.startup]
-picture = 'fangs'
 fit = 'keep_aspect'
 picture_alpha = 0x8000
-label_x = 320
-label_y = 240
+return_alpha = 0x8000
 label_font = 'theme'
 label_colour = 0xf8
 movie_directory = 'video'
 movie = 'opening.avi'
+pictures = [
+    { aspect = "4:3", picture = 'fangs', label_x = 320, label_y = 240 },
+    { aspect = "16:9", picture = 'fangs', label_x = 320, label_y = 240 },
+]
 
 [stories.loading_indicator.icon]
 x = 75
@@ -748,25 +750,37 @@ description = 'More useful as a weapon than a digging tool.'
 id = 'load_0'
 fit = 'keep_aspect'
 random = true
-icon = 'L_demon'
+pictures = [
+    { aspect = "4:3", picture = 'load_0', icon = 'L_demon' },
+    { aspect = "16:9", picture = 'load_0', icon = 'L_demon' },
+]
 
 [[stories.loading]]
 id = 'load_1'
 fit = 'keep_aspect'
 random = true
-icon = 'L_cross'
+pictures = [
+    { aspect = "4:3", picture = 'load_1', icon = 'L_cross' },
+    { aspect = "16:9", picture = 'load_1', icon = 'L_cross' },
+]
 
 [[stories.loading]]
 id = 'load_2'
 fit = 'keep_aspect'
 random = true
-icon = 'L_stick'
+pictures = [
+    { aspect = "4:3", picture = 'load_2', icon = 'L_stick' },
+    { aspect = "16:9", picture = 'load_2', icon = 'L_stick' },
+]
 
 [[stories.loading]]
 id = 'load_3'
 fit = 'keep_aspect'
 random = true
-icon = 'L_shaman'
+pictures = [
+    { aspect = "4:3", picture = 'load_3', icon = 'L_shaman' },
+    { aspect = "16:9", picture = 'load_3', icon = 'L_shaman' },
+]
 
 [[stories.story]]
 id = 'elly_kedward'

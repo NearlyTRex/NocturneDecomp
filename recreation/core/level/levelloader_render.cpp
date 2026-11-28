@@ -109,7 +109,7 @@ void CLevelLoader::update(std::string_view text, bool clear_screen) {
 
 // BW3's took the frames done over all of them in whole numbers, so its icon sat at the start's
 // alpha until the last update; it fades between the two as loading goes on. BW3 drew it only at
-// 480 lines; it is placed on the picture, as the screen shows it.
+// 480 lines; it is placed on the picture's version shown, as the screen shows it.
 void CLevelLoader::drawIcon() {
     if (!has_icon_) {
         return;
@@ -117,9 +117,7 @@ void CLevelLoader::drawIcon() {
     const engine::SIconIndicator &icon = getIconIndicator();
     const int alpha = icon.alpha_start + (((icon.alpha_end - icon.alpha_start) * current_frame_) /
                                           std::max(total_frames_, 1));
-    displayInPicture(icon_, icon_picture_,
-                     {.x = icon.x, .y = icon.y, .width = icon.width, .height = icon.height}, alpha,
-                     owners_.display.getUpscaler());
+    displayInPicture(icon_, icon_picture_, icon_place_, alpha, owners_.display.getUpscaler());
 }
 
 // Across the screen's top, the frame, then the trough a pixel in, then the bar from a pixel

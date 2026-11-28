@@ -156,6 +156,7 @@ public:
              .screen = screen_,
              .special = special_,
              .raw_input = winrun_,
+             .clock = clock_,
              .play_movie =
                  [this](std::string_view directory, std::string_view filename) {
                      return wincore::playMovie(movie_owners_, directory, filename);

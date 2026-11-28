@@ -1,6 +1,7 @@
 #include "engine/package/gamecontentfile.h"
 
 #include "common/text/ascii.h"
+#include "common/text/values.h"
 #include "engine/package/gamecontent.h"
 #include "engine/package/packagedata.h"
 #include "engine/package/tomlfields.h"
@@ -29,6 +30,12 @@ namespace {
 // The loading screen's 640x480 layout.
 constexpr int kMaxPictureX = 639;
 constexpr int kMaxPictureY = 479;
+// A picture version's art at most this many pixels across or down, and its aspect's sides at
+// most this.
+constexpr int kMaxArtSide = 4096;
+constexpr int kMaxAspectSide = 100;
+// The longest a loading screen can be held, a minute.
+constexpr double kMaxStartupSeconds = 60.0;
 constexpr int kMaxTint = 0xff00;
 constexpr int kMaxColour = 0xff;
 constexpr int kMaxAlpha = 0xffff;
@@ -147,68 +154,6 @@ TomlResult<int> readRequiredIntegerIn(const toml::table &table, std::string_view
     return **value;
 }
 
-TomlResult<std::optional<SMoonWindow>> readMoon(const toml::table &table, std::string_view where) {
-    const TomlResult<const toml::table *> moon = readTable(table, where, "moon");
-    if (!moon) {
-        return std::unexpected(moon.error());
-    }
-    if (*moon == nullptr) {
-        return std::nullopt;
-    }
-    const std::string inner = std::format("{}moon: ", where);
-    if (TomlResult<void> keys = rejectUnknownKeys(**moon, inner, {"x", "y", "tint"}); !keys) {
-        return std::unexpected(keys.error());
-    }
-    const TomlResult<int> x = readRequiredIntegerIn(**moon, inner, "x", 0, kMaxPictureX);
-    if (!x) {
-        return std::unexpected(x.error());
-    }
-    const TomlResult<int> y = readRequiredIntegerIn(**moon, inner, "y", 0, kMaxPictureY);
-    if (!y) {
-        return std::unexpected(y.error());
-    }
-    const TomlResult<std::array<int, 3>> tint = readTint(**moon, inner);
-    if (!tint) {
-        return std::unexpected(tint.error());
-    }
-    return SMoonWindow{.x = *x, .y = *y, .tint = *tint};
-}
-
-TomlResult<SPictureFit> readPictureFit(const toml::table &table, std::string_view where);
-
-TomlResult<SLoadingPicture> readLoading(const toml::table &table, std::string_view where) {
-    if (TomlResult<void> keys =
-            rejectUnknownKeys(table, where, {"id", "fit", "anchor", "moon", "random", "icon"});
-        !keys) {
-        return std::unexpected(keys.error());
-    }
-    TomlResult<std::string> id = readId(table, where);
-    if (!id) {
-        return std::unexpected(id.error());
-    }
-    const TomlResult<std::optional<SMoonWindow>> moon = readMoon(table, where);
-    if (!moon) {
-        return std::unexpected(moon.error());
-    }
-    const TomlResult<std::optional<bool>> random = readBoolean(table, where, "random");
-    if (!random) {
-        return std::unexpected(random.error());
-    }
-    const TomlResult<SPictureFit> fit = readPictureFit(table, where);
-    if (!fit) {
-        return std::unexpected(fit.error());
-    }
-    TomlResult<std::string> icon = readOptionalString(table, where, "icon");
-    if (!icon) {
-        return std::unexpected(icon.error());
-    }
-    return SLoadingPicture{.id = std::move(*id),
-                           .fit = *fit,
-                           .moon = *moon,
-                           .random = random->value_or(false),
-                           .icon = std::move(*icon)};
-}
-
 // An integer field, and the range it must be in.
 struct SIntegerField {
     std::string_view key;
@@ -228,6 +173,205 @@ TomlResult<void> readIntegers(const toml::table &table, std::string_view where,
         *integer.field = *value;
     }
     return {};
+}
+
+// The moon's window on a picture max_x by max_y pixels from its corner.
+TomlResult<std::optional<SMoonWindow>> readMoon(const toml::table &table, std::string_view where,
+                                                int max_x, int max_y) {
+    const TomlResult<const toml::table *> moon = readTable(table, where, "moon");
+    if (!moon) {
+        return std::unexpected(moon.error());
+    }
+    if (*moon == nullptr) {
+        return std::nullopt;
+    }
+    const std::string inner = std::format("{}moon: ", where);
+    if (TomlResult<void> keys = rejectUnknownKeys(**moon, inner, {"x", "y", "tint"}); !keys) {
+        return std::unexpected(keys.error());
+    }
+    const TomlResult<int> x = readRequiredIntegerIn(**moon, inner, "x", 0, max_x);
+    if (!x) {
+        return std::unexpected(x.error());
+    }
+    const TomlResult<int> y = readRequiredIntegerIn(**moon, inner, "y", 0, max_y);
+    if (!y) {
+        return std::unexpected(y.error());
+    }
+    const TomlResult<std::array<int, 3>> tint = readTint(**moon, inner);
+    if (!tint) {
+        return std::unexpected(tint.error());
+    }
+    return SMoonWindow{.x = *x, .y = *y, .tint = *tint};
+}
+
+TomlResult<SPictureFit> readPictureFit(const toml::table &table, std::string_view where);
+
+// "width:height", each a whole number from 1 to kMaxAspectSide.
+TomlResult<SAspect> readAspect(const toml::table &table, std::string_view where) {
+    const TomlResult<std::string> text = readRequiredString(table, where, "aspect");
+    if (!text) {
+        return std::unexpected(text.error());
+    }
+    const std::size_t colon = text->find(':');
+    const auto side = [](std::string_view part) -> std::optional<int> {
+        const std::optional<int> value = common::parseNumber<int>(part);
+        if (!value || *value < 1 || *value > kMaxAspectSide) {
+            return std::nullopt;
+        }
+        return value;
+    };
+    const std::optional<int> width =
+        colon == std::string::npos ? std::nullopt : side(std::string_view(*text).substr(0, colon));
+    const std::optional<int> height =
+        colon == std::string::npos ? std::nullopt : side(std::string_view(*text).substr(colon + 1));
+    if (!width || !height) {
+        return std::unexpected(std::format(
+            "{}aspect: not a width and height from 1 to {}, as \"16:9\"", where, kMaxAspectSide));
+    }
+    return SAspect{.width = *width, .height = *height};
+}
+
+// A version's aspect, art and its size, 640x480 when left out.
+TomlResult<void> readVersionArt(const toml::table &table, std::string_view where, auto &version) {
+    const TomlResult<SAspect> aspect = readAspect(table, where);
+    if (!aspect) {
+        return std::unexpected(aspect.error());
+    }
+    version.aspect = *aspect;
+    TomlResult<std::string> picture = readRequiredString(table, where, "picture");
+    if (!picture) {
+        return std::unexpected(picture.error());
+    }
+    version.picture = std::move(*picture);
+    for (const auto &[key, field] :
+         {std::pair{"width", &version.width}, std::pair{"height", &version.height}}) {
+        const TomlResult<std::optional<int>> value =
+            readIntegerIn(table, where, key, 1, kMaxArtSide);
+        if (!value) {
+            return std::unexpected(value.error());
+        }
+        *field = value->value_or(*field);
+    }
+    return {};
+}
+
+// The pictures list: at least one version, each its aspect, art and size, then what read_rest
+// reads of the keys beside them.
+template <typename Version>
+TomlResult<std::vector<Version>>
+readPictureVersions(const toml::table &table, std::string_view where,
+                    std::initializer_list<std::string_view> rest_keys, const auto &read_rest) {
+    const TomlResult<std::vector<const toml::table *>> entries =
+        readTables(table, where, "pictures");
+    if (!entries) {
+        return std::unexpected(entries.error());
+    }
+    if (entries->empty()) {
+        return std::unexpected(std::format("{}pictures: missing", where));
+    }
+    constexpr std::array<std::string_view, 4> kArtKeys{"aspect", "picture", "width", "height"};
+    std::vector<Version> versions;
+    for (const toml::table *entry : *entries) {
+        const std::string inner = std::format("{}pictures {}: ", where, versions.size() + 1);
+        if (TomlResult<void> keys = rejectUnknownKeys(*entry, inner, rest_keys, kArtKeys); !keys) {
+            return std::unexpected(keys.error());
+        }
+        Version version;
+        if (TomlResult<void> art = readVersionArt(*entry, inner, version); !art) {
+            return std::unexpected(art.error());
+        }
+        if (TomlResult<void> rest = read_rest(*entry, inner, version); !rest) {
+            return std::unexpected(rest.error());
+        }
+        versions.push_back(std::move(version));
+    }
+    return versions;
+}
+
+// { picture, x, y, width, height }, all required, the icon wholly on art width by height.
+TomlResult<std::optional<SLoadingIcon>>
+readLoadingIcon(const toml::table &table, std::string_view where, int width, int height) {
+    const TomlResult<const toml::table *> found = readTable(table, where, "icon");
+    if (!found) {
+        return std::unexpected(found.error());
+    }
+    if (*found == nullptr) {
+        return std::nullopt;
+    }
+    const std::string inner = std::format("{}icon: ", where);
+    if (TomlResult<void> keys =
+            rejectUnknownKeys(**found, inner, {"picture", "x", "y", "width", "height"});
+        !keys) {
+        return std::unexpected(keys.error());
+    }
+    SLoadingIcon icon;
+    TomlResult<std::string> picture = readRequiredString(**found, inner, "picture");
+    if (!picture) {
+        return std::unexpected(picture.error());
+    }
+    icon.picture = std::move(*picture);
+    if (TomlResult<void> read =
+            readIntegers(**found, inner,
+                         {{.key = "x", .field = &icon.x, .low = 0, .high = width - 1},
+                          {.key = "y", .field = &icon.y, .low = 0, .high = height - 1}});
+        !read) {
+        return std::unexpected(read.error());
+    }
+    if (TomlResult<void> read = readIntegers(
+            **found, inner,
+            {{.key = "width", .field = &icon.width, .low = 1, .high = width - icon.x},
+             {.key = "height", .field = &icon.height, .low = 1, .high = height - icon.y}});
+        !read) {
+        return std::unexpected(read.error());
+    }
+    return icon;
+}
+
+// The moon's window and the icon on a loading picture's version.
+TomlResult<void> readLoadingVersion(const toml::table &table, std::string_view where,
+                                    SLoadingVersion &version) {
+    const TomlResult<std::optional<SMoonWindow>> moon =
+        readMoon(table, where, version.width - 1, version.height - 1);
+    if (!moon) {
+        return std::unexpected(moon.error());
+    }
+    version.moon = *moon;
+    TomlResult<std::optional<SLoadingIcon>> icon =
+        readLoadingIcon(table, where, version.width, version.height);
+    if (!icon) {
+        return std::unexpected(icon.error());
+    }
+    version.icon = std::move(*icon);
+    return {};
+}
+
+TomlResult<SLoadingPicture> readLoading(const toml::table &table, std::string_view where) {
+    if (TomlResult<void> keys =
+            rejectUnknownKeys(table, where, {"id", "fit", "anchor", "random", "pictures"});
+        !keys) {
+        return std::unexpected(keys.error());
+    }
+    TomlResult<std::string> id = readId(table, where);
+    if (!id) {
+        return std::unexpected(id.error());
+    }
+    const TomlResult<std::optional<bool>> random = readBoolean(table, where, "random");
+    if (!random) {
+        return std::unexpected(random.error());
+    }
+    const TomlResult<SPictureFit> fit = readPictureFit(table, where);
+    if (!fit) {
+        return std::unexpected(fit.error());
+    }
+    TomlResult<std::vector<SLoadingVersion>> pictures =
+        readPictureVersions<SLoadingVersion>(table, where, {"moon", "icon"}, readLoadingVersion);
+    if (!pictures) {
+        return std::unexpected(pictures.error());
+    }
+    return SLoadingPicture{.id = std::move(*id),
+                           .fit = *fit,
+                           .random = random->value_or(false),
+                           .pictures = std::move(*pictures)};
 }
 
 // The [key] table inside the one at where, which must be there.
@@ -2075,20 +2219,51 @@ TomlResult<SControls> readControls(const toml::table &table) {
     return controls;
 }
 
+// The label's centre on the startup picture's version.
+TomlResult<void> readStartupVersion(const toml::table &table, std::string_view where,
+                                    SStartupPicture &version) {
+    return readIntegers(
+        table, where,
+        {{.key = "label_x", .field = &version.label_x, .low = 0, .high = version.width - 1},
+         {.key = "label_y", .field = &version.label_y, .low = 0, .high = version.height - 1}});
+}
+
+TomlResult<std::optional<double>> readOptionalReal(const toml::table &table, std::string_view where,
+                                                   std::string_view key);
+
+// From 0 to kMaxStartupSeconds; 0 when left out.
+TomlResult<double> readStartupSeconds(const toml::table &table, std::string_view where) {
+    const TomlResult<std::optional<double>> seconds = readOptionalReal(table, where, "min_seconds");
+    if (!seconds) {
+        return std::unexpected(seconds.error());
+    }
+    const double value = seconds->value_or(0.0);
+    if (value < 0.0 || value > kMaxStartupSeconds) {
+        return std::unexpected(
+            std::format("{}min_seconds: not from 0 to {}", where, kMaxStartupSeconds));
+    }
+    return value;
+}
+
 TomlResult<SStartup> readStartup(const toml::table &table) {
     constexpr std::string_view kWhere = "startup: ";
-    if (TomlResult<void> keys =
-            rejectUnknownKeys(table, kWhere,
-                              {"picture", "fit", "anchor", "picture_alpha", "label_x", "label_y",
-                               "label_font", "label_colour", "movie_directory", "movie"});
+    if (TomlResult<void> keys = rejectUnknownKeys(table, kWhere,
+                                                  {"pictures", "fit", "anchor", "picture_alpha",
+                                                   "return_alpha", "label_font", "label_colour",
+                                                   "movie_directory", "movie", "min_seconds"});
         !keys) {
         return std::unexpected(keys.error());
     }
     SStartup startup;
-    for (const auto &[key, field] :
-         {std::pair{"picture", &startup.picture}, std::pair{"label_font", &startup.label_font},
-          std::pair{"movie_directory", &startup.movie_directory},
-          std::pair{"movie", &startup.movie}}) {
+    TomlResult<std::vector<SStartupPicture>> pictures = readPictureVersions<SStartupPicture>(
+        table, kWhere, {"label_x", "label_y"}, readStartupVersion);
+    if (!pictures) {
+        return std::unexpected(pictures.error());
+    }
+    startup.pictures = std::move(*pictures);
+    for (const auto &[key, field] : {std::pair{"label_font", &startup.label_font},
+                                     std::pair{"movie_directory", &startup.movie_directory},
+                                     std::pair{"movie", &startup.movie}}) {
         TomlResult<std::string> value = readRequiredString(table, kWhere, key);
         if (!value) {
             return std::unexpected(value.error());
@@ -2098,8 +2273,7 @@ TomlResult<SStartup> readStartup(const toml::table &table) {
     if (TomlResult<void> read = readIntegers(
             table, kWhere,
             {{.key = "picture_alpha", .field = &startup.picture_alpha, .low = 0, .high = kMaxAlpha},
-             {.key = "label_x", .field = &startup.label_x, .low = 0, .high = kMaxPictureX},
-             {.key = "label_y", .field = &startup.label_y, .low = 0, .high = kMaxPictureY},
+             {.key = "return_alpha", .field = &startup.return_alpha, .low = 0, .high = kMaxAlpha},
              {.key = "label_colour",
               .field = &startup.label_colour,
               .low = 0,
@@ -2112,6 +2286,11 @@ TomlResult<SStartup> readStartup(const toml::table &table) {
         return std::unexpected(fit.error());
     }
     startup.fit = *fit;
+    const TomlResult<double> min_seconds = readStartupSeconds(table, kWhere);
+    if (!min_seconds) {
+        return std::unexpected(min_seconds.error());
+    }
+    startup.min_seconds = *min_seconds;
     return startup;
 }
 
@@ -2184,19 +2363,14 @@ TomlResult<SProgressBarIndicator> readProgressBarIndicator(const toml::table &ta
 TomlResult<SIconIndicator> readIconIndicator(const toml::table &table) {
     constexpr std::string_view kWhere = "loading_indicator: icon: ";
     if (TomlResult<void> keys = rejectUnknownKeys(
-            table, kWhere,
-            {"x", "y", "width", "height", "alpha_start", "alpha_end", "frames", "always_random"});
+            table, kWhere, {"alpha_start", "alpha_end", "frames", "always_random"});
         !keys) {
         return std::unexpected(keys.error());
     }
     SIconIndicator icon;
     if (TomlResult<void> read = readIntegers(
             table, kWhere,
-            {{.key = "x", .field = &icon.x, .low = 0, .high = kMaxPictureX},
-             {.key = "y", .field = &icon.y, .low = 0, .high = kMaxPictureY},
-             {.key = "width", .field = &icon.width, .low = 1, .high = kMaxPictureSize},
-             {.key = "height", .field = &icon.height, .low = 1, .high = kMaxPictureSize},
-             {.key = "alpha_start", .field = &icon.alpha_start, .low = 0, .high = kMaxAlpha},
+            {{.key = "alpha_start", .field = &icon.alpha_start, .low = 0, .high = kMaxAlpha},
              {.key = "alpha_end", .field = &icon.alpha_end, .low = 0, .high = kMaxAlpha},
              {.key = "frames", .field = &icon.frames, .low = 1, .high = kMaxLoadingFrames}});
         !read) {
@@ -3008,24 +3182,46 @@ TomlResult<void> readLabels(const toml::table &table, SGameContent &content) {
     return {};
 }
 
-// The content's own strings, by key.
-auto getGameStrings(auto &content) {
-    return std::array{std::pair{"title", &content.title},
-                      std::pair{"copyright", &content.copyright},
-                      std::pair{"copyright_os_font", &content.copyright_os_font}};
-}
-
-TomlResult<void> readGameStrings(const toml::table &table, SGameContent &content) {
-    for (const auto &[key, field] : getGameStrings(content)) {
-        TomlResult<std::optional<std::string>> value = readString(table, "", key);
+// { bitmap_font = "...", os_font = "..." }, both required.
+TomlResult<std::optional<SCopyright>> readCopyright(const toml::table &table) {
+    const TomlResult<const toml::table *> found = readTable(table, "", "copyright");
+    if (!found) {
+        return std::unexpected(found.error());
+    }
+    if (*found == nullptr) {
+        return std::nullopt;
+    }
+    constexpr std::string_view kWhere = "copyright: ";
+    if (TomlResult<void> keys = rejectUnknownKeys(**found, kWhere, {"bitmap_font", "os_font"});
+        !keys) {
+        return std::unexpected(keys.error());
+    }
+    SCopyright copyright;
+    for (const auto &[key, field] : {std::pair{"bitmap_font", &copyright.bitmap_font},
+                                     std::pair{"os_font", &copyright.os_font}}) {
+        TomlResult<std::string> value = readRequiredString(**found, kWhere, key);
         if (!value) {
             return std::unexpected(value.error());
         }
         *field = std::move(*value);
     }
+    return copyright;
+}
+
+TomlResult<void> readGameStrings(const toml::table &table, SGameContent &content) {
+    TomlResult<std::optional<std::string>> title = readString(table, "", "title");
+    if (!title) {
+        return std::unexpected(title.error());
+    }
+    content.title = std::move(*title);
     if (content.title && !isFolderName(*content.title)) {
         return std::unexpected("title: not a name a folder can have");
     }
+    TomlResult<std::optional<SCopyright>> copyright = readCopyright(table);
+    if (!copyright) {
+        return std::unexpected(copyright.error());
+    }
+    content.copyright = std::move(*copyright);
     return {};
 }
 
@@ -3410,14 +3606,33 @@ std::string formatCredits(const SGameCredits &credits) {
     return text;
 }
 
+// A version's aspect and art, and its size when it isn't 640x480, as its inline table's first
+// keys.
+std::string formatVersionArt(const auto &version) {
+    std::string text = std::format("aspect = \"{}:{}\", picture = {}", version.aspect.width,
+                                   version.aspect.height, quoteToml(version.picture));
+    if (version.width != kDefaultPictureWidth || version.height != kDefaultPictureHeight) {
+        text += std::format(", width = {}, height = {}", version.width, version.height);
+    }
+    return text;
+}
+
 std::string formatStartup(const SStartup &startup) {
-    return std::format("\n[menu.startup]\npicture = {}\n{}picture_alpha = 0x{:x}\nlabel_x = {}\n"
-                       "label_y = {}\nlabel_font = {}\nlabel_colour = 0x{:x}\n"
-                       "movie_directory = {}\nmovie = {}\n",
-                       quoteToml(startup.picture), formatPictureFit(startup.fit),
-                       startup.picture_alpha, startup.label_x, startup.label_y,
-                       quoteToml(startup.label_font), startup.label_colour,
-                       quoteToml(startup.movie_directory), quoteToml(startup.movie));
+    std::string text = std::format(
+        "\n[menu.startup]\n{}picture_alpha = 0x{:x}\nreturn_alpha = 0x{:x}\nlabel_font = {}\n"
+        "label_colour = 0x{:x}\nmovie_directory = {}\nmovie = {}\npictures = [\n",
+        formatPictureFit(startup.fit), startup.picture_alpha, startup.return_alpha,
+        quoteToml(startup.label_font), startup.label_colour, quoteToml(startup.movie_directory),
+        quoteToml(startup.movie));
+    for (const SStartupPicture &picture : startup.pictures) {
+        text += std::format("    {{ {}, label_x = {}, label_y = {} }},\n",
+                            formatVersionArt(picture), picture.label_x, picture.label_y);
+    }
+    text += "]\n";
+    if (startup.min_seconds != 0.0) {
+        text += std::format("min_seconds = {}\n", startup.min_seconds);
+    }
+    return text;
 }
 
 // The moon, progress bar and icon indicators, those the game has.
@@ -3444,12 +3659,9 @@ std::string formatLoadingIndicators(const SGameContent &content) {
                         formatLoadingStatus(bar->status));
     }
     if (const std::optional<SIconIndicator> &icon = content.icon_indicator) {
-        text += std::format(
-            "\n[stories.loading_indicator.icon]\nx = {}\ny = {}\nwidth = {}\nheight = {}\n"
-            "alpha_start = {}\nalpha_end = 0x{:x}\nframes = {}\n"
-            "always_random = {}\n",
-            icon->x, icon->y, icon->width, icon->height, icon->alpha_start, icon->alpha_end,
-            icon->frames, icon->always_random);
+        text += std::format("\n[stories.loading_indicator.icon]\nalpha_start = {}\n"
+                            "alpha_end = 0x{:x}\nframes = {}\nalways_random = {}\n",
+                            icon->alpha_start, icon->alpha_end, icon->frames, icon->always_random);
     }
     return text;
 }
@@ -3568,17 +3780,24 @@ std::string formatChapterTitle(const SChapterTitle &title) {
 std::string formatLoadingPicture(const SLoadingPicture &picture) {
     std::string text = std::format("\n[[stories.loading]]\nid = {}\n{}", quoteToml(picture.id),
                                    formatPictureFit(picture.fit));
-    if (picture.moon) {
-        text += std::format("moon = {{ x = {}, y = {}, tint = {} }}\n", picture.moon->x,
-                            picture.moon->y, formatTint(picture.moon->tint));
-    }
     if (picture.random) {
         text += "random = true\n";
     }
-    if (!picture.icon.empty()) {
-        text += std::format("icon = {}\n", quoteToml(picture.icon));
+    text += "pictures = [\n";
+    for (const SLoadingVersion &version : picture.pictures) {
+        text += std::format("    {{ {}", formatVersionArt(version));
+        if (version.moon) {
+            text += std::format(", moon = {{ x = {}, y = {}, tint = {} }}", version.moon->x,
+                                version.moon->y, formatTint(version.moon->tint));
+        }
+        if (const std::optional<SLoadingIcon> &icon = version.icon) {
+            text +=
+                std::format(", icon = {{ picture = {}, x = {}, y = {}, width = {}, height = {} }}",
+                            quoteToml(icon->picture), icon->x, icon->y, icon->width, icon->height);
+        }
+        text += " },\n";
     }
-    return text;
+    return text + "]\n";
 }
 
 // The labels, then each language's translations.
@@ -3995,10 +4214,13 @@ std::expected<SGameContent, std::string> parseGameContent(std::string_view text)
 
 std::string formatGameContentKeys(const SGameContent &content) {
     std::string text;
-    for (const auto &[key, field] : getGameStrings(content)) {
-        if (*field) {
-            text += std::format("{} = {}\n", key, quoteToml(**field));
-        }
+    if (content.title) {
+        text += std::format("title = {}\n", quoteToml(*content.title));
+    }
+    if (content.copyright) {
+        text += std::format("copyright = {{ bitmap_font = {}, os_font = {} }}\n",
+                            quoteToml(content.copyright->bitmap_font),
+                            quoteToml(content.copyright->os_font));
     }
     return text;
 }

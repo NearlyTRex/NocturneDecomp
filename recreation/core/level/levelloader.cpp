@@ -19,8 +19,6 @@
 namespace nocturne::core {
 namespace {
 
-constexpr int kPictureWidth = 640;
-constexpr int kPictureHeight = 480;
 constexpr int kOpaque = 0xffff;
 
 } // namespace
@@ -113,33 +111,40 @@ void CLevelLoader::show(int total_frames, bool use_custom_viewport, int image_va
         return;
     }
     const engine::SLoadingPicture &picture = pictures[static_cast<std::size_t>(image_variant)];
+    const int screen_width = owners_.screen.getWindowWidth();
+    const int screen_height = owners_.screen.getWindowHeight();
+    const engine::SLoadingVersion &version =
+        pickPictureVersion(picture.pictures, screen_width, screen_height);
     engine::CAlphaBitmap bitmap(owners_.dosio, owners_.screen, owners_.special);
-    bitmap.load(picture.id, kPictureWidth, kPictureHeight);
-    const SPictureArea area = getPictureArea(owners_.screen.getWindowWidth(),
-                                             owners_.screen.getWindowHeight(), picture.fit);
+    bitmap.load(version.picture, version.width, version.height);
+    const SPictureArea area =
+        getPictureArea(screen_width, screen_height, picture.fit, version.width, version.height);
     displayInPicture(bitmap, area,
-                     {.x = 0, .y = 0, .width = kPictureWidth, .height = kPictureHeight}, kOpaque,
+                     {.x = 0, .y = 0, .width = version.width, .height = version.height}, kOpaque,
                      owners_.display.getUpscaler());
-    if (indicator == EIndicator::Icon && !picture.icon.empty()) {
-        const engine::SIconIndicator &icon = getIconIndicator();
-        icon_.load(picture.icon, icon.width, icon.height);
+    if (indicator == EIndicator::Icon && version.icon) {
+        const engine::SLoadingIcon &icon = *version.icon;
+        icon_.load(icon.picture, icon.width, icon.height);
         has_icon_ = true;
         icon_picture_ = area;
+        icon_place_ = {.x = icon.x, .y = icon.y, .width = icon.width, .height = icon.height};
     }
-    if (!picture.moon) {
+    if (!version.moon) {
         return;
     }
-    // The moon's window stays square, at its point on the picture.
+    // The moon's window stays square, at its point on the picture, as large against the screen
+    // as the layout's window is, whatever the art's size.
     use_custom_viewport_ = true;
     if (!moon) {
         return;
     }
     const engine::SMoonIndicator &look = getMoonIndicator();
-    viewport_x_ = area.getX(picture.moon->x);
-    viewport_y_ = area.getY(picture.moon->y);
-    viewport_width_ = area.getHeight(look.window_size);
-    viewport_height_ = area.getHeight(look.window_size);
-    color_ = {.r = picture.moon->tint[0], .g = picture.moon->tint[1], .b = picture.moon->tint[2]};
+    const int window = area.getHeight(look.window_size * version.height / kFrontEndHeight);
+    viewport_x_ = area.getX(version.moon->x);
+    viewport_y_ = area.getY(version.moon->y);
+    viewport_width_ = window;
+    viewport_height_ = window;
+    color_ = {.r = version.moon->tint[0], .g = version.moon->tint[1], .b = version.moon->tint[2]};
 }
 
 // The original picked one of its first three pictures; the pool is those marked random.

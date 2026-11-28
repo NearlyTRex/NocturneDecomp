@@ -45,7 +45,8 @@ merge by id, and labels and translations merge per key.
 
 | Key | What it sets |
 |---|---|
-| `title`, `copyright`, `copyright_os_font` | The game's name and copyright line, the last with the (c) only the OS fonts have |
+| `title` | The game's name |
+| `copyright` | The copyright line, `{ bitmap_font = "...", os_font = "..." }`: the bitmap fonts' line, and the OS fonts' with the (c) only they have |
 
 ### `menu`: the front end
 
@@ -56,7 +57,7 @@ merge by id, and labels and translations merge per key.
 | `[menu.backdrop.figure_scene]` | A still backdrop with animated models before a fixed camera, and the title animation; the backdrop and models are optional |
 | `[menu.backdrop.tiled_scroll]` | A picture tiled and scrolling, a picture over it fading in and out, and an overlay |
 | `[menu.credits]` | Credits text, image and music, and in `[menu.credits.column_scroll]`, `[menu.credits.fade_loop]` or `[menu.credits.two_column]` how they scroll and look |
-| `[menu.startup]` | The picture and "Loading..." label while the game starts, and the opening movie |
+| `[menu.startup]` | The picture and "Loading..." label while the game starts, and the opening movie. An optional `min_seconds` (0 to 60) keeps the loading screen up at least that long, so a quick load still shows it |
 | `[menu]` and its other tables | Where the menus sit and how they look: alignment, a point per main-menu line, colours, fonts, spacing, glow, a drop copy under each line, each page's top, where the copyright and build line go, calibration, slider, sound page, music and attract movies |
 
 Each still picture's table (`[menu.startup]`, `[[stories.loading]]`,
@@ -65,6 +66,22 @@ Each still picture's table (`[menu.startup]`, `[[stories.loading]]`,
 `anchor = "centre" | "left" | "right"`, or `fit = "stretch"`. What stands on the picture, such as
 BW1's figures or the credits' lines, moves with it. A footer line's `edge = "backdrop"` keeps it
 in the title picture's corner.
+
+The startup and loading pictures each list their art by aspect, so a picture can have its own
+version for a wide screen:
+
+```toml
+pictures = [
+    { aspect = "4:3", picture = "fangs", label_x = 320, label_y = 240 },
+    { aspect = "16:9", picture = "fangs_wide", width = 854, height = 480, label_x = 427, label_y = 240 },
+]
+```
+
+A screen shows the version whose `aspect` is nearest its own shape, the first of those as near.
+Each version's art is `width` by `height` pixels (640x480 when left out), and what stands on it is
+in its own pixels: the startup's `label_x` and `label_y`, a loading picture's `moon` and `icon`.
+Text and the moon's window stay as large against the screen whatever the art's size. The shipped
+games' manifests give their one 640x480 picture for both 4:3 and 16:9.
 
 ### `hud`: in play
 
@@ -173,7 +190,7 @@ with weapon selection.
 | `[[stories.loading]]` | Loading screens: each picture, with its moon placement and tint or its icon |
 | `[stories.loading_indicator.moon]` | The loading moon's model, glow, windows, light and status line |
 | `[stories.loading_indicator.progress_bar]` | The loading bar's size and colours, and its status line's box, font and colour |
-| `[stories.loading_indicator.icon]` | Where the loading picture's icon sits, its size, and how it fades in |
+| `[stories.loading_indicator.icon]` | How the loading picture's icon fades in; each picture version's `icon = { picture, x, y, width, height }` places it on that version's art |
 | `[stories.select.story_list]`, `[stories.select.direct_start]` | How START picks a story and its difficulty, or starts the first story at once |
 | `[[stories.story]]`, `[[stories.story.chapter]]` | The episodes, their chapters and missions, and unlock codes |
 

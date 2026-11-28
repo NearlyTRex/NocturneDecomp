@@ -34,6 +34,7 @@
 #include "tests/mocks/core/geofile.h"
 #include "tests/mocks/core/mockdeformablemodels.h"
 #include "tests/mocks/core/mockkeyframedmodels.h"
+#include "tests/mocks/core/overlayscreen.h"
 #include "tests/mocks/core/setfilefixture.h"
 #include "tests/mocks/core/setparts.h"
 #include "tests/mocks/engine/shippedgamecontent.h"
@@ -194,8 +195,17 @@ protected:
                                 .terrain = set_parts_.terrain,
                                 .weather = set_parts_.weather};
 
-    // Every texture and picture the session loads on disk, 32 by 32, and every model it finds
-    // the one model.
+    // The game's fonts loaded, and its screen drawing on one as large as any mode a test sets, up
+    // to 1024x768, so a session can end over the startup picture in the menu's font.
+    void givenAFrontEnd() {
+        drawGameDrawingOnto(game_parts_.getScreen(), front_end_screen_);
+        loadBlockFonts(game_parts_, [this](const std::string &name, const std::string &contents) {
+            givenFile(name, contents);
+        });
+    }
+
+    // Every texture and picture the session loads, and the startup picture it ends over, on disk,
+    // 32 by 32, and every model it finds the one model.
     void givenSessionAssets() {
         ON_CALL(keyframed_models_, loadModel(::testing::_))
             .WillByDefault(::testing::ReturnRef(effect_model_));
@@ -226,7 +236,7 @@ protected:
         for (const char *picture :
              {"invback", "invback2", "weapback", "weapback2", "battery", "hbar1", "hbar2",
               "tommyclip24x24", "bullet24x24", "lithium24x24", "mercurybullet24x24",
-              "shotshell24x24", "silverbullet24x24", "holybullet24x24"}) {
+              "shotshell24x24", "silverbullet24x24", "holybullet24x24", "fangs"}) {
             givenFile(std::format("art\\{}.raw", picture), "");
             givenFile(std::format("art\\{}.act", picture), "");
         }
@@ -245,6 +255,7 @@ protected:
     }
 
     CKeyFramedModel effect_model_{dosio_};
+    engine::CMemoryScreen front_end_screen_{1024, 768, 32};
 };
 
 } // namespace nocturne::core

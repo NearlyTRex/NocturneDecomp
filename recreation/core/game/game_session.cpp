@@ -1,10 +1,12 @@
 #include "common/error/error.h"
+#include "common/video/presentation.h"
 #include "core/actor/notported.h"
 #include "core/charactr/deathstate.h"
 #include "core/dcamera/demoncamera.h"
 #include "core/dfont/dfont.h"
 #include "core/dlight/demonlight.h"
 #include "core/fire/fireeffect.h"
+#include "core/frontend.h"
 #include "core/game/game.h"
 #include "core/gore/gore.h"
 #include "core/hero/hero.h"
@@ -24,6 +26,7 @@
 #include "engine/rawinput.h"
 #include "engine/screendevice.h"
 #include "engine/special/special.h"
+#include "platform/display.h"
 #include "platform/environment.h"
 #include "shape/edittool/editortools.h"
 #include "shape/edittool/picklist.h"
@@ -98,6 +101,35 @@ void CGame::setGameRes(const SGameSessionOwners &session) {
     }
 }
 
+// The front end runs in its own mode (getFrontEndMode), where the original went back to
+// 640x480; the mode is set only when the screen isn't in it, or the game's depth isn't the front
+// end's. The editor tools take the menu's font, as the main menu does, where the original gave
+// them the theme font outside the editor, and BW3 another of its own. The original first called
+// reinitializeGraphicsSystem, which does nothing. The picture is the startup's, at its return
+// alpha: Nocturne's fangs, BW2's test_logo.
+// nocedit 0x004daed0
+// nocturne 0x0049d960
+// bw1 0x004cf530
+// bw2 0x004b60c0
+// bw3 0x004b7ee0
+void CGame::setScreenResolutionAndDisplayFangs(const SGameSessionOwners &session) const {
+    engine::IScreenDevice &screen = owners_.screen;
+    const common::SExtent mode =
+        getFrontEndMode(game_pixx, game_pixy, owners_.special.getUseDirect3D());
+    if (screen.getWindowWidth() != mode.width || screen.getWindowHeight() != mode.height ||
+        game_bpp != kFrontEndBits) {
+        static_cast<void>(setFrontEndMode(screen, mode));
+    }
+    session.editor_tools.setEditorFont(owners_.fonts.getMenuFont());
+    const engine::SStartup &startup = requireStartup(owners_.content);
+    showStartupPicture({.dosio = owners_.dosio,
+                        .screen = screen,
+                        .special = owners_.special,
+                        .upscaler = owners_.display.getUpscaler()},
+                       startup, startup.return_alpha);
+    screen.swapBuffers();
+}
+
 // The console's build line is the enhanced game's version. The original also printed when
 // game.cpp was built, and the stack's address.
 // deferred: the console's system memory, swap file and heap lines, with a platform memory report
@@ -144,7 +176,7 @@ void CGame::setGameRes(const SGameSessionOwners &session) {
 // deferred: the pause menu's Options: the front end's mode and fangs, the options, then the
 //   game's mode, the input mask, the camera and the editor font back, and the menu shown again
 //   over the scene drawn anew (the decomp's OPTIONS_RESUMES_GAME, with its menu font), with
-//   setScreenResolutionAndDisplayFangs and showOptionsScreen
+//   showOptionsScreen
 // deferred: the pause menu's Load game, Save game and Skip cinematic, the skip's frames run
 //   unpresented after it, with promptLoadGame, saveGame and skipCinematic
 // deferred: the pause menu's Warps, greyed out under a letterbox (the decomp's CHEAT_MENU), with
@@ -192,8 +224,8 @@ void CGame::setGameRes(const SGameSessionOwners &session) {
 //   CForceFeedback::processEvent
 // deferred: BW1-3's puzzle pictures and BW1's and BW3's cursor bitmaps freed, with CPuzzle and the
 //   point-and-click cursor
-// deferred: the menu's resolution and fangs back, and the set's lights and the inventory cleared,
-//   with CDemonMission::run's return to the front end, CDemonSet::clearLights and freeInventory
+// The session ends back in the front end's mode over its startup picture, with the set's lights
+// and the inventory's pictures freed; the original also cleared its one pick list.
 // BW1's developer Ctrl+P was read and dropped each frame.
 // nocedit 0x004daf80
 // nocturne 0x0049da10
@@ -243,8 +275,11 @@ int CGame::runGameSession(const SGameSessionOwners &session) {
     }
     session.keys.toggleInputMask(false);
     session.sound.shutdown();
+    setScreenResolutionAndDisplayFangs(session);
     owners_.keys.clearKeypresses();
+    session.set.clearLights();
     time_scale_factor = 1.0F;
+    session.inventory_assets.freeAssets();
     return mission_ended ? 1 : 0;
 }
 
@@ -368,7 +403,7 @@ bool CGame::showPauseMenu(const SGameSessionOwners &session) {
     }
     switch (choice) {
     case kOptionsItem:
-        quitNotPorted("CGame", "setScreenResolutionAndDisplayFangs");
+        quitNotPorted("CGame", "showPauseMenu's Options");
     case kLoadGameItem:
         quitNotPorted("CGame", "promptLoadGame");
     case kSaveGameItem:

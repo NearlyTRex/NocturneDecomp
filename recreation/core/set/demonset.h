@@ -138,6 +138,8 @@ public:
     void addCoronaGlobe(CDemonGlobe *globe);
     void addQueuedCoronaGlobe(CDemonGlobe *globe);
     void renderLightDebugView();
+    // As a session ends: the master lights gone, the lights' restore memory freed and the scene
+    // camera's buffers with it.
     void clearLights();
     void setLightingParameters(common::CVector3f *position, common::UOrientationVector *orientation,
                                common::CVector3f *aabb_min, common::CVector3f *aabb_max,

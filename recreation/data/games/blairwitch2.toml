@@ -66,17 +66,20 @@ end_line = "end"
 marker = "\\"
 heading = "b"
 
-# test_logo opaque; BW2 measured "Loading..." and never drew it, as Nocturne did
+# test_logo opaque; BW2 measured "Loading..." and never drew it, as Nocturne did. As a session
+# ends it shows at half alpha
 [menu.startup]
-picture = "test_logo"
 fit = "keep_aspect"
 picture_alpha = 0xffff
-label_x = 320
-label_y = 240
+return_alpha = 0x8000
 label_font = "theme"
 label_colour = 0xf8
 movie_directory = "video"
 movie = "opening.avi"
+pictures = [
+    { aspect = "4:3", picture = "test_logo", label_x = 320, label_y = 240 },
+    { aspect = "16:9", picture = "test_logo", label_x = 320, label_y = 240 },
+]
 
 # Every line centred, with a copy one pixel under it in colour 4 (the title's one right and down
 # in colour 2); the main menu at 310, every titled page at 290. No trademark or copyright.
@@ -644,11 +647,15 @@ prompt_padding_lines = 2
 # ==================================================================================================
 
 # One picture for every level. Its moon window is BW2's, where the progress bar draws no moon,
-# but which keeps the status line off the picture.
+# but which keeps the status line off the picture. Its 640x480 art serves 4:3 and widescreen
+# alike.
 [[stories.loading]]
 fit = "keep_aspect"
 id = "loadscreen"
-moon = { x = 24, y = 405, tint = [0xd700, 0xdc00, 0xe000] }
+pictures = [
+    { aspect = "4:3", picture = "loadscreen", moon = { x = 24, y = 405, tint = [0xd700, 0xdc00, 0xe000] } },
+    { aspect = "16:9", picture = "loadscreen", moon = { x = 24, y = 405, tint = [0xd700, 0xdc00, 0xe000] } },
+]
 
 # Across the top: a black frame 20 rows deep, a black trough a pixel in, and the bar in colour 4
 # a pixel further in; Nocturne's status line when the screen is the indicator's

@@ -568,17 +568,15 @@ status_colour = 0xf8
 
 ```toml
 [stories.loading_indicator.icon]          # BW3's (bw3 CLevelLoader::show 0x004dfc50, update 0x004e0000)
-x = 75                            # the picture's icon, at its point on the picture
-y = 298
-width = 128
-height = 128
 alpha_start = 10000               # faded in from this to alpha_end as loading goes on; BW3's
 alpha_end = 0xffff                # whole-number divide held it at the start until the last update
 frames = 12                       # the updates of any loading screen, whatever was asked
 always_random = true              # every loading screen picks a picture marked random
 ```
 
-A `[[stories.loading]]` picture names its `icon` (BW3's `L_demon`, `L_cross`, `L_stick`, `L_shaman`).
+Each version of a `[[stories.loading]]` picture places its own icon on its art,
+`icon = { picture = "L_demon", x = 75, y = 298, width = 128, height = 128 }` (BW3's `L_demon`,
+`L_cross`, `L_stick`, `L_shaman`, all 128x128 at 75, 298).
 The icon draws no moon and no status line.
 
 The `[[stories.loading]]` pictures stay as they are, and a random pick draws from those marked
@@ -591,16 +589,22 @@ placed on the picture as the screen shows it.
 
 ```toml
 [menu.startup]
-picture = "fangs"                 # while archives unpack and the game loads
 fit = "keep_aspect"               # the label at label_x, label_y on it
-picture_alpha = 0x8000
-label_x = 320                     # "Loading..." centred here, on the layout
-label_y = 240
+picture_alpha = 0x8000            # while archives unpack and the game loads
+return_alpha = 0x8000             # the picture again as a session ends (BW2's 0x8000 too)
 label_font = "theme"
 label_colour = 0xf8
 movie_directory = "video"
 movie = "opening.avi"
+# min_seconds = 2.5               # optional: the loading screen up at least this long, to 60
+pictures = [                      # the version nearest the screen's shape; "Loading..." centred
+    { aspect = "4:3", picture = "fangs", label_x = 320, label_y = 240 },   # at label_x, label_y
+    { aspect = "16:9", picture = "fangs", label_x = 320, label_y = 240 },
+]
 ```
+
+Each `[[stories.loading]]` lists its versions the same way, each with its own `moon` and `icon`.
+Every game's one 640x480 picture serves both aspects.
 
 Every game draws its `loading` label ("Loading..."); the originals measured it
 and never drew it.

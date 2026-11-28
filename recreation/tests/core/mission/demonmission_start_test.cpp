@@ -171,6 +171,8 @@ protected:
     // mission goes on after it.
     void run() {
         givenSessionAssets();
+        ON_CALL(game_parts_.getScreen(), getBitsPerPixel()).WillByDefault(Return(32));
+        givenAFrontEnd();
         ON_CALL(game_parts_.getRawInput(), getInputDisabled()).WillByDefault(Return(true));
         EXPECT_THAT(
             [this] { mission_.run(game_, session_); },

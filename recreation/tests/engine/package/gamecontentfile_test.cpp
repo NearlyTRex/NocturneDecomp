@@ -47,8 +47,15 @@ SGameContent fullContent() {
         {.label = "Hard \"puzzles\"", .puzzle = 1, .combat = 0}};
     content.chapter_title = getShippedGameContent().chapter_title;
     common::required(content.chapter_title).place = {.anchor = EHudAnchor::Top, .x = 3, .y = -2};
-    content.copyright = "Game \"1999\"";
-    content.copyright_os_font = "Game (c) 1999";
+    content.copyright = SCopyright{.bitmap_font = "Game \"1999\"", .os_font = "Game (c) 1999"};
+    common::required(content.startup).min_seconds = 2.5;
+    common::required(content.startup)
+        .pictures.push_back({.aspect = {.width = 21, .height = 9},
+                             .picture = "wide",
+                             .width = 1120,
+                             .height = 480,
+                             .label_x = 1119,
+                             .label_y = 479});
     content.death_banner =
         SDeathBanner{.text = "You're \"dead\".",
                      .place = SHudPlace{.anchor = EHudAnchor::Centre, .x = -640, .y = 640}};
@@ -101,16 +108,35 @@ SGameContent fullContent() {
     content.menu = getShippedGameContent().menu;
     content.list = getShippedGameContent().list;
     content.dialog = getShippedGameContent().dialog;
-    content.loading = {{.id = "load1",
-                        .fit = {.fit = EPictureFit::KeepAspect, .anchor = EPictureAnchor::Right},
-                        .moon = SMoonWindow{.x = 120, .y = 130, .tint = {0x8200, 0xc800, 0xf400}},
-                        .random = true,
-                        .icon = "L_demon"},
-                       {.id = "plain",
-                        .fit = {.fit = EPictureFit::Stretch, .anchor = EPictureAnchor::Centre},
-                        .moon = {},
-                        .random = false,
-                        .icon = {}}};
+    content.loading = {
+        {.id = "load1",
+         .fit = {.fit = EPictureFit::KeepAspect, .anchor = EPictureAnchor::Right},
+         .random = true,
+         .pictures = {{.aspect = {.width = 4, .height = 3},
+                       .picture = "load1",
+                       .width = 640,
+                       .height = 480,
+                       .moon = SMoonWindow{.x = 120, .y = 130, .tint = {0x8200, 0xc800, 0xf400}},
+                       .icon = SLoadingIcon{.picture = "L_demon",
+                                            .x = 75,
+                                            .y = 298,
+                                            .width = 128,
+                                            .height = 128}},
+                      {.aspect = {.width = 16, .height = 9},
+                       .picture = "load1w",
+                       .width = 854,
+                       .height = 480,
+                       .moon = SMoonWindow{.x = 853, .y = 479, .tint = {0, 0, 0}},
+                       .icon = {}}}},
+        {.id = "plain",
+         .fit = {.fit = EPictureFit::Stretch, .anchor = EPictureAnchor::Centre},
+         .random = false,
+         .pictures = {{.aspect = {.width = 8, .height = 5},
+                       .picture = "plain",
+                       .width = 640,
+                       .height = 400,
+                       .moon = {},
+                       .icon = {}}}}};
     content.stories = {
         {.id = "volume1",
          .name = "Volume 1",
@@ -289,6 +315,10 @@ INSTANTIATE_TEST_SUITE_P(
         SBadCase{"title = \"game \"", "title: not a name a folder can have"},
         SBadCase{"title = \"a/b\"", "title: not a name a folder can have"},
         SBadCase{"title = \"a:b\"", "title: not a name a folder can have"},
+        SBadCase{"copyright = 'Game'", "copyright: not a [copyright] table"},
+        SBadCase{"copyright = { year = 1999 }", "copyright: year: not a key this file takes"},
+        SBadCase{"copyright = { os_font = 'Game (c)' }", "copyright: bitmap_font: missing"},
+        SBadCase{"copyright = { bitmap_font = 'Game' }", "copyright: os_font: missing"},
         SBadCase{"menu.credits = 1", "menu: credits: not a [credits] table"},
         SBadCase{"menu = 1", "menu: not a [menu] table"},
         SBadCase{"stories.loading = 1", "stories: loading: not a list of [[loading]] tables"},
@@ -962,21 +992,60 @@ INSTANTIATE_TEST_SUITE_P(
             "os_font = { z = 1 }",
             "looks: font 1: os_font: z: not a key this file takes"}));
 
+// The startup table with its one picture, at its default 640x480.
+constexpr std::string_view kStartupPictures =
+    "[menu.startup]\npictures = [{ aspect = '4:3', picture = 'fangs', label_x = 320, "
+    "label_y = 240 }]\n";
+// The rest of what the startup table needs, all of it.
+constexpr std::string_view kStartupRest =
+    "label_font = 'theme'\nmovie_directory = 'video'\nmovie = 'opening.avi'\npicture_alpha = 0\n"
+    "return_alpha = 0\nlabel_colour = 0\nfit = 'stretch'\n";
+
 INSTANTIATE_TEST_SUITE_P(
     Startup, CGameContentErrorTest,
     ::testing::Values(
         SBadCase{"menu.startup = 1", "menu: startup: not a [startup] table"},
         SBadCase{"[menu.startup]\nsplash = 1", "menu: startup: splash: not a key this file takes"},
-        SBadCase{"[menu.startup]\nlabel_font = 'theme'", "menu: startup: picture: missing"},
-        SBadCase{
-            "[menu.startup]\npicture = 'fangs'\nlabel_font = 'theme'\nmovie_directory = 'video'\n"
-            "movie = 'opening.avi'\npicture_alpha = 0x10000",
-            "menu: startup: picture_alpha: not from 0 to 65535"},
-        SBadCase{
-            "[menu.startup]\npicture = 'fangs'\nlabel_font = 'theme'\nmovie_directory = 'video'\n"
-            "movie = 'opening.avi'\npicture_alpha = 0\nlabel_x = 0\nlabel_y = 0\n"
-            "label_colour = 0",
-            "menu: startup: fit: missing"}));
+        SBadCase{"[menu.startup]\nlabel_font = 'theme'", "menu: startup: pictures: missing"},
+        SBadCase{"[menu.startup]\npictures = 'fangs'",
+                 "menu: startup: pictures: not a list of [[pictures]] tables"},
+        SBadCase{"[menu.startup]\npictures = [{ aspect = '4:3', picture = 'fangs', moon = 1 }]",
+                 "menu: startup: pictures 1: moon: not a key this file takes"},
+        SBadCase{"[menu.startup]\npictures = [{ aspect = '4', picture = 'fangs' }]",
+                 "menu: startup: pictures 1: aspect: not a width and height from 1 to 100, as "
+                 "\"16:9\""},
+        SBadCase{"[menu.startup]\npictures = [{ aspect = '4:3', picture = '' }]",
+                 "menu: startup: pictures 1: picture: missing"},
+        SBadCase{"[menu.startup]\npictures = [{ aspect = '4:3', picture = 'fangs', width = -1 }]",
+                 "menu: startup: pictures 1: width: not from 1 to 4096"},
+        SBadCase{"[menu.startup]\npictures = [{ aspect = '4:3', picture = 'fangs', label_x = 0 }]",
+                 "menu: startup: pictures 1: label_y: missing"},
+        SBadCase{"[menu.startup]\npictures = [{ aspect = '4:3', picture = 'fangs', width = 100, "
+                 "label_x = 100, label_y = 0 }]",
+                 "menu: startup: pictures 1: label_x: not from 0 to 99"},
+        SBadCase{"[menu.startup]\npictures = [{ aspect = '4:3', picture = 'fangs', label_x = 0, "
+                 "label_y = 480 }]",
+                 "menu: startup: pictures 1: label_y: not from 0 to 479"},
+        SBadCase{std::string(kStartupPictures), "menu: startup: label_font: missing"},
+        SBadCase{std::format("{}label_font = 'theme'\nmovie_directory = 'video'\n"
+                             "movie = 'opening.avi'\npicture_alpha = 0x10000",
+                             kStartupPictures),
+                 "menu: startup: picture_alpha: not from 0 to 65535"},
+        SBadCase{std::format("{}label_font = 'theme'\nmovie_directory = 'video'\n"
+                             "movie = 'opening.avi'\npicture_alpha = 0\nreturn_alpha = 0x10000",
+                             kStartupPictures),
+                 "menu: startup: return_alpha: not from 0 to 65535"},
+        SBadCase{std::format("{}label_font = 'theme'\nmovie_directory = 'video'\n"
+                             "movie = 'opening.avi'\npicture_alpha = 0\nreturn_alpha = 0\n"
+                             "label_colour = 0",
+                             kStartupPictures),
+                 "menu: startup: fit: missing"},
+        SBadCase{std::format("{}{}min_seconds = 'long'", kStartupPictures, kStartupRest),
+                 "menu: startup: min_seconds: not a number"},
+        SBadCase{std::format("{}{}min_seconds = -0.5", kStartupPictures, kStartupRest),
+                 "menu: startup: min_seconds: not from 0 to 60"},
+        SBadCase{std::format("{}{}min_seconds = 61", kStartupPictures, kStartupRest),
+                 "menu: startup: min_seconds: not from 0 to 60"}));
 
 // The sky scene's strings and whole numbers, before its real numbers.
 constexpr std::string_view kSkyStrings =
@@ -1166,14 +1235,12 @@ INSTANTIATE_TEST_SUITE_P(
                  "stories: loading_indicator: bar: not a key this file takes"},
         SBadCase{"[stories.loading_indicator.icon]\nspin = 1",
                  "stories: loading_indicator: icon: spin: not a key this file takes"},
-        SBadCase{"[stories.loading_indicator.icon]\nx = 75\ny = 298\nwidth = 128\nheight = 128\n"
-                 "alpha_start = 0\nalpha_end = 1\nframes = 0",
+        SBadCase{"[stories.loading_indicator.icon]\nx = 75",
+                 "stories: loading_indicator: icon: x: not a key this file takes"},
+        SBadCase{"[stories.loading_indicator.icon]\nalpha_start = 0\nalpha_end = 1\nframes = 0",
                  "stories: loading_indicator: icon: frames: not from 1 to 1000"},
-        SBadCase{"[stories.loading_indicator.icon]\nx = 75\ny = 298\nwidth = 128\nheight = 128\n"
-                 "alpha_start = 0\nalpha_end = 1\nframes = 12",
+        SBadCase{"[stories.loading_indicator.icon]\nalpha_start = 0\nalpha_end = 1\nframes = 12",
                  "stories: loading_indicator: icon: always_random: missing"},
-        SBadCase{"[[stories.loading]]\nid = \"a\"\nfit = 'stretch'\nicon = 1",
-                 "stories: loading 1: icon: not a string"},
         SBadCase{"[stories.loading_indicator.progress_bar]\nwidth = 1",
                  "stories: loading_indicator: progress_bar: width: not a key this file takes"},
         SBadCase{"[stories.loading_indicator.progress_bar]\nheight = 3",
@@ -1469,36 +1536,107 @@ INSTANTIATE_TEST_SUITE_P(
                           "[menu.footer]\nfont = 'small_editor'\ncolour = 256\n", kMenuCalibration),
                  "menu: footer: colour: not from 0 to 255"}));
 
+// A stretched loading picture whose one version, 4:3 and 100 by 50, takes these keys too.
+std::string loadingWith(std::string_view keys) {
+    return std::format(
+        "[[stories.loading]]\nid = \"a\"\nfit = 'stretch'\n"
+        "pictures = [{{ aspect = '4:3', picture = 'p', width = 100, height = 50{} }}]",
+        keys);
+}
+
+// A version's aspect is "width:height", each a whole number from 1 to 100, and its art's sides
+// from 1 to 4096 pixels.
+INSTANTIATE_TEST_SUITE_P(
+    PictureVersion, CGameContentErrorTest,
+    ::testing::Values(
+        SBadCase{"[[stories.loading]]\nid = \"a\"\nfit = 'stretch'\n"
+                 "pictures = [{ aspect = 4, picture = 'p' }]",
+                 "stories: loading 1: pictures 1: aspect: not a string"},
+        SBadCase{"[[stories.loading]]\nid = \"a\"\nfit = 'stretch'\n"
+                 "pictures = [{ aspect = '4x3', picture = 'p' }]",
+                 "stories: loading 1: pictures 1: aspect: not a width and height from 1 to 100, "
+                 "as \"16:9\""},
+        SBadCase{"[[stories.loading]]\nid = \"a\"\nfit = 'stretch'\n"
+                 "pictures = [{ aspect = '0:3', picture = 'p' }]",
+                 "stories: loading 1: pictures 1: aspect: not a width and height from 1 to 100, "
+                 "as \"16:9\""},
+        SBadCase{"[[stories.loading]]\nid = \"a\"\nfit = 'stretch'\n"
+                 "pictures = [{ aspect = '4:101', picture = 'p' }]",
+                 "stories: loading 1: pictures 1: aspect: not a width and height from 1 to 100, "
+                 "as \"16:9\""},
+        SBadCase{"[[stories.loading]]\nid = \"a\"\nfit = 'stretch'\n"
+                 "pictures = [{ aspect = '4:', picture = 'p' }]",
+                 "stories: loading 1: pictures 1: aspect: not a width and height from 1 to 100, "
+                 "as \"16:9\""},
+        SBadCase{"[[stories.loading]]\nid = \"a\"\nfit = 'stretch'\n"
+                 "pictures = [{ aspect = '4:3', picture = 1 }]",
+                 "stories: loading 1: pictures 1: picture: not a string"},
+        SBadCase{"[[stories.loading]]\nid = \"a\"\nfit = 'stretch'\n"
+                 "pictures = [{ aspect = '4:3', picture = 'p', width = 0 }]",
+                 "stories: loading 1: pictures 1: width: not from 1 to 4096"},
+        SBadCase{"[[stories.loading]]\nid = \"a\"\nfit = 'stretch'\n"
+                 "pictures = [{ aspect = '4:3', picture = 'p', height = 4097 }]",
+                 "stories: loading 1: pictures 1: height: not from 1 to 4096"}));
+
 INSTANTIATE_TEST_SUITE_P(
     Loading, CGameContentErrorTest,
     ::testing::Values(
         SBadCase{"[[stories.loading]]\nx = 1", "stories: loading 1: x: not a key this file takes"},
         SBadCase{"[[stories.loading]]\nid = \"a b\"",
                  "stories: loading 1: id: only letters, digits, '.', '_' and '-'"},
-        SBadCase{"[[stories.loading]]\nid = \"a\"\nmoon = 1",
-                 "stories: loading 1: moon: not a [moon] table"},
-        SBadCase{"[[stories.loading]]\nid = \"a\"\nmoon = { z = 1 }",
-                 "stories: loading 1: moon: z: not a key this file takes"},
-        SBadCase{"[[stories.loading]]\nid = \"a\"\nmoon = { y = 1 }",
-                 "stories: loading 1: moon: x: missing"},
-        SBadCase{"[[stories.loading]]\nid = \"a\"\nmoon = { x = 1 }",
-                 "stories: loading 1: moon: y: missing"},
-        SBadCase{"[[stories.loading]]\nid = \"a\"\nmoon = { x = 1, y = 1 }",
-                 "stories: loading 1: moon: tint: not a list of red, green and blue"},
-        SBadCase{"[[stories.loading]]\nid = \"a\"\nmoon = { x = 1, y = 1, tint = [1, 2] }",
-                 "stories: loading 1: moon: tint: not a list of red, green and blue"},
-        SBadCase{"[[stories.loading]]\nid = \"a\"\nmoon = { x = 1, y = 1, tint = [1, 2, \"3\"] }",
-                 "stories: loading 1: moon: tint: not from 0 to 0xff00"},
-        SBadCase{"[[stories.loading]]\nid = \"a\"\nmoon = { x = 1, y = 1, tint = [1, -2, 3] }",
-                 "stories: loading 1: moon: tint: not from 0 to 0xff00"},
-        SBadCase{"[[stories.loading]]\nid = \"a\"\nmoon = { x = 1, y = 1, tint = [0xff01, 2, 3] }",
-                 "stories: loading 1: moon: tint: not from 0 to 0xff00"},
+        SBadCase{loadingWith(", moon = 1"),
+                 "stories: loading 1: pictures 1: moon: not a [moon] table"},
+        SBadCase{loadingWith(", moon = { z = 1 }"),
+                 "stories: loading 1: pictures 1: moon: z: not a key this file takes"},
+        SBadCase{loadingWith(", moon = { y = 1 }"),
+                 "stories: loading 1: pictures 1: moon: x: missing"},
+        SBadCase{loadingWith(", moon = { x = 1 }"),
+                 "stories: loading 1: pictures 1: moon: y: missing"},
+        SBadCase{loadingWith(", moon = { x = 100, y = 1 }"),
+                 "stories: loading 1: pictures 1: moon: x: not from 0 to 99"},
+        SBadCase{loadingWith(", moon = { x = 1, y = 50 }"),
+                 "stories: loading 1: pictures 1: moon: y: not from 0 to 49"},
+        SBadCase{loadingWith(", moon = { x = 1, y = 1 }"),
+                 "stories: loading 1: pictures 1: moon: tint: not a list of red, green and blue"},
+        SBadCase{loadingWith(", moon = { x = 1, y = 1, tint = [1, 2] }"),
+                 "stories: loading 1: pictures 1: moon: tint: not a list of red, green and blue"},
+        SBadCase{loadingWith(", moon = { x = 1, y = 1, tint = [1, 2, \"3\"] }"),
+                 "stories: loading 1: pictures 1: moon: tint: not from 0 to 0xff00"},
+        SBadCase{loadingWith(", moon = { x = 1, y = 1, tint = [1, -2, 3] }"),
+                 "stories: loading 1: pictures 1: moon: tint: not from 0 to 0xff00"},
+        SBadCase{loadingWith(", moon = { x = 1, y = 1, tint = [0xff01, 2, 3] }"),
+                 "stories: loading 1: pictures 1: moon: tint: not from 0 to 0xff00"},
+        SBadCase{loadingWith(", icon = 1"),
+                 "stories: loading 1: pictures 1: icon: not a [icon] table"},
+        SBadCase{loadingWith(", icon = { picture = 'i', z = 1 }"),
+                 "stories: loading 1: pictures 1: icon: z: not a key this file takes"},
+        SBadCase{loadingWith(", icon = { x = 0 }"),
+                 "stories: loading 1: pictures 1: icon: picture: missing"},
+        SBadCase{loadingWith(", icon = { picture = 'i', y = 0 }"),
+                 "stories: loading 1: pictures 1: icon: x: missing"},
+        SBadCase{loadingWith(", icon = { picture = 'i', x = 100, y = 0 }"),
+                 "stories: loading 1: pictures 1: icon: x: not from 0 to 99"},
+        SBadCase{loadingWith(", icon = { picture = 'i', x = 90, y = 0, width = 11 }"),
+                 "stories: loading 1: pictures 1: icon: width: not from 1 to 10"},
+        SBadCase{loadingWith(", icon = { picture = 'i', x = 0, y = 40, width = 1, height = 11 }"),
+                 "stories: loading 1: pictures 1: icon: height: not from 1 to 10"},
+        SBadCase{loadingWith(", spin = 1"),
+                 "stories: loading 1: pictures 1: spin: not a key this file takes"},
         SBadCase{"[[stories.loading]]\nid = \"a\"\nrandom = 1",
                  "stories: loading 1: random: not true or false"},
+        SBadCase{"[[stories.loading]]\nid = \"a\"\nfit = 'stretch'",
+                 "stories: loading 1: pictures: missing"},
+        SBadCase{"[[stories.loading]]\nid = \"a\"\nfit = 'stretch'\npictures = [1]",
+                 "stories: loading 1: pictures: not a list of [[pictures]] tables"},
+        SBadCase{"[[stories.loading]]\nid = \"a\"\nfit = 'stretch'\npictures = [{ picture = 'p' }]",
+                 "stories: loading 1: pictures 1: aspect: missing"},
         SBadCase{
-            "[[stories.loading]]\nid = \"a\"\nfit = 'stretch'\n[[stories.loading]]\nid = \"a\"\n"
-            "fit = 'stretch'",
-            "stories: loading 2: id: a is another loading's"},
+            "[[stories.loading]]\nid = \"a\"\nfit = 'stretch'\npictures = [{ aspect = '4:3' }]",
+            "stories: loading 1: pictures 1: picture: missing"},
+        SBadCase{std::format("{}\n[[stories.loading]]\nid = \"a\"\nfit = 'stretch'\n"
+                             "pictures = [{{ aspect = '4:3', picture = 'p' }}]",
+                             loadingWith("")),
+                 "stories: loading 2: id: a is another loading's"},
         SBadCase{"[[stories.loading]]\nid = \"a\"", "stories: loading 1: fit: missing"},
         SBadCase{"[[stories.loading]]\nid = \"a\"\nfit = 'fill'",
                  "stories: loading 1: fit: not one of keep_aspect, stretch"},

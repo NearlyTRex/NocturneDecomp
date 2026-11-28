@@ -324,6 +324,9 @@ private:
     void seedCalibration();
     // The screen at the game's resolution, falling back to 640x480, its camera sized for it.
     void setGameRes(const SGameSessionOwners &session);
+    // Back to the front end: its mode, the menu's font for the editor tools', and the startup
+    // picture shown.
+    void setScreenResolutionAndDisplayFangs(const SGameSessionOwners &session) const;
     // The set's, the fire effects', the gore's and the inventory's textures, models and pictures.
     static void loadAssets(const SGameSessionOwners &session);
     // The session's frames, until it ends; true when the script ended the mission.

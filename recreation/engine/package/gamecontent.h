@@ -78,16 +78,53 @@ struct SMoonWindow {
     bool operator==(const SMoonWindow &) const = default;
 };
 
-// A 640x480 picture the loading screen shows.
+// A shape, width to height, as "16:9" gives it.
+struct SAspect {
+    int width = 4;
+    int height = 3;
+
+    bool operator==(const SAspect &) const = default;
+};
+
+// The icon the icon indicator fades in over a loading picture's version: its art, and its top
+// left and size on the version's art.
+struct SLoadingIcon {
+    std::string picture;
+    int x = 0;
+    int y = 0;
+    int width = 0;
+    int height = 0;
+
+    bool operator==(const SLoadingIcon &) const = default;
+};
+
+// The picture shown, by default, for an aspect: 640x480 art.
+inline constexpr int kDefaultPictureWidth = 640;
+inline constexpr int kDefaultPictureHeight = 480;
+
+// A loading picture as screens nearest its aspect show it: the art and its size, and what
+// stands on it, in its own pixels.
+struct SLoadingVersion {
+    SAspect aspect;
+    std::string picture;
+    int width = kDefaultPictureWidth;
+    int height = kDefaultPictureHeight;
+    // For the moon indicator; without it the moon is drawn as it is without a picture.
+    std::optional<SMoonWindow> moon;
+    // For the icon indicator, the icon it fades in over this one; none shows none.
+    std::optional<SLoadingIcon> icon;
+
+    bool operator==(const SLoadingVersion &) const = default;
+};
+
+// A picture the loading screen shows, in a version for each aspect it is drawn for.
 struct SLoadingPicture {
     std::string id;
     SPictureFit fit;
-    // For the moon indicator; without it the moon is drawn as it is without a picture.
-    std::optional<SMoonWindow> moon;
     // One of those a mission without a story picks from.
     bool random = false;
-    // For the icon indicator, the picture it fades in over this one; empty for none.
-    std::string icon;
+    // At least one.
+    std::vector<SLoadingVersion> pictures;
 
     bool operator==(const SLoadingPicture &) const = default;
 };
@@ -404,19 +441,35 @@ struct SFigureScene {
     bool operator==(const SFigureScene &) const = default;
 };
 
-// What startup shows: the picture while archives unpack and the game loads, "Loading..." over it,
-// then the opening movie.
-struct SStartup {
+// The startup picture as screens nearest its aspect show it: the art and its size, and the
+// label's centre on it, in its own pixels.
+struct SStartupPicture {
+    SAspect aspect;
     std::string picture;
-    SPictureFit fit;
-    int picture_alpha = 0;
-    // The label's centre on the picture.
+    int width = kDefaultPictureWidth;
+    int height = kDefaultPictureHeight;
     int label_x = 0;
     int label_y = 0;
+
+    bool operator==(const SStartupPicture &) const = default;
+};
+
+// What startup shows: the picture while archives unpack and the game loads, "Loading..." over it,
+// then the opening movie. The picture shows again, at its return alpha, as a session goes back to
+// the front end.
+struct SStartup {
+    // At least one, for each aspect it is drawn for.
+    std::vector<SStartupPicture> pictures;
+    SPictureFit fit;
+    int picture_alpha = 0;
+    int return_alpha = 0;
     std::string label_font;
     int label_colour = 0;
     std::string movie_directory;
     std::string movie;
+    // The least seconds the loading screen stays up, however soon the game is ready; 0 for as
+    // long as loading takes.
+    double min_seconds = 0.0;
 
     bool operator==(const SStartup &) const = default;
 };
@@ -449,11 +502,6 @@ struct SProgressBarIndicator {
 // BW3's icon loading indicator: a picture's icon at its point on it, fading in as loading goes
 // on, and nothing else drawn: no moon, no status line.
 struct SIconIndicator {
-    // The icon's top left and size on the picture.
-    int x = 0;
-    int y = 0;
-    int width = 0;
-    int height = 0;
     // From none done to all of them.
     int alpha_start = 0;
     int alpha_end = 0;
@@ -1055,6 +1103,15 @@ struct SDialogLook {
     bool operator==(const SDialogLook &) const = default;
 };
 
+// The copyright the menus show: in the bitmap fonts, and in the OS fonts, which alone have the
+// (c).
+struct SCopyright {
+    std::string bitmap_font;
+    std::string os_font;
+
+    bool operator==(const SCopyright &) const = default;
+};
+
 // English text to a language's, as msglist.txt maps it.
 using TranslationTable = std::map<std::string, std::string, std::less<>>;
 
@@ -1065,9 +1122,7 @@ struct SGameContent {
     std::optional<std::string> title;
     // Each part set by the package that sets it last.
     SFrontEndParts front_end;
-    std::optional<std::string> copyright;
-    // With the (c), which only the OS fonts have.
-    std::optional<std::string> copyright_os_font;
+    std::optional<SCopyright> copyright;
     // None shows nothing.
     std::optional<SDeathBanner> death_banner;
     // None runs Nocturne's.

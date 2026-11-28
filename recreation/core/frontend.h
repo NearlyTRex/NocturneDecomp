@@ -6,10 +6,12 @@
 #include "platform/upscaler.h"
 #include "support/fwd.h"
 
+#include <algorithm>
 #include <initializer_list>
 #include <optional>
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace nocturne::core {
 
@@ -50,10 +52,15 @@ std::string_view requireFrontEndStyle(std::string_view part,
 inline constexpr int kFrontEndLayoutWidth = 640;
 inline constexpr int kFrontEndHeight = 480;
 
+inline constexpr int kFrontEndBits = 32;
+
 // The front end's mode: the picked resolution, or 640x480 without acceleration, or for a pick
 // smaller than the layout, which the menus would not fit.
 [[nodiscard]] common::SExtent getFrontEndMode(int picked_width, int picked_height,
                                               bool accelerated);
+// The screen put in the front end's mode, or the layout's own where the renderer refuses it, as
+// setGameRes falls back; false when it refuses both.
+bool setFrontEndMode(engine::IScreenDevice &screen, const common::SExtent &mode);
 
 // The 640x480 layout as a screen shows it: scaled by the smaller of the two ratios, so all of it
 // fits, and centred.
@@ -96,13 +103,54 @@ struct SPictureArea {
     [[nodiscard]] int getWidth(int picture_width) const;
     [[nodiscard]] int getHeight(int picture_height) const;
     // How much larger what keeps its shape on the picture is, text and the moon's window: by
-    // the picture's height.
-    [[nodiscard]] float getScale() const;
+    // the picture's height, art picture_height pixels tall drawn as the layout's 480 lines.
+    [[nodiscard]] float getScale(int picture_height = kFrontEndHeight) const;
     [[nodiscard]] bool operator==(const SPictureArea &) const = default;
 };
 
 [[nodiscard]] SPictureArea getPictureArea(int screen_width, int screen_height,
-                                          const engine::SPictureFit &fit);
+                                          const engine::SPictureFit &fit,
+                                          int picture_width = kFrontEndLayoutWidth,
+                                          int picture_height = kFrontEndHeight);
+
+// How far a screen's shape is from the aspect's: the difference of their widths to heights; none
+// for a screen without a size.
+[[nodiscard]] float getAspectDistance(const engine::SAspect &aspect, int screen_width,
+                                      int screen_height);
+[[noreturn]] void quitWithoutPictureVersions();
+
+// The version of a picture a screen shows: the one whose aspect is nearest the screen's shape,
+// the first of those as near. A picture without versions is fatal.
+template <typename Version>
+[[nodiscard]] const Version &pickPictureVersion(const std::vector<Version> &versions,
+                                                int screen_width, int screen_height) {
+    const auto nearest = std::ranges::min_element(versions, {}, [&](const Version &version) {
+        return getAspectDistance(version.aspect, screen_width, screen_height);
+    });
+    if (nearest == versions.end()) {
+        quitWithoutPictureVersions();
+    }
+    return *nearest;
+}
+
+// What the packages give startup to show; fatal when none gives it.
+[[nodiscard]] const engine::SStartup &requireStartup(const engine::SGameContent &content);
+// What shows a startup picture: the art it is read from, and the screen it is drawn on.
+struct SStartupPictureOwners {
+    const engine::CDosIo &dosio;
+    engine::IScreenDevice &screen;
+    engine::CSpecial &special;
+    platform::EUpscaler upscaler;
+};
+// The startup picture's version a screen shows, and where it is on it.
+struct SStartupPlacement {
+    const engine::SStartupPicture *version = nullptr;
+    SPictureArea area;
+};
+// The screen cleared and the startup's picture for it drawn on it as its fit places it, at
+// alpha; where it went.
+SStartupPlacement showStartupPicture(const SStartupPictureOwners &owners,
+                                     const engine::SStartup &startup, int alpha);
 
 // Where the title backdrop's picture is: a figure_scene's or tiled_scroll's as its fit puts it;
 // a backdrop with no still picture, as the sky_scene, is the whole screen.

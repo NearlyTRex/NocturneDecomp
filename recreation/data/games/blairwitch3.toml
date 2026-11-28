@@ -3,8 +3,9 @@
 # listed in research/29-blair_witch_engine_changes/front-end-schema.md.
 
 title = "Blair Witch Volume III"
-# BW3's line ended ", Ver %1.2f" with no number given it; the recreation's build line is its own
-copyright = "Blair Witch Volume III: The Elly Kedward Tale (c) 2000 Ritual Entertainment"
+# BW3's line ended ", Ver %1.2f" with no number given it; the recreation's build line is its own.
+# BW3's one copyright, "(c)" spelled out, served both fonts
+copyright = { bitmap_font = "Blair Witch Volume III: The Elly Kedward Tale (c) 2000 Ritual Entertainment", os_font = "Blair Witch Volume III: The Elly Kedward Tale (c) 2000 Ritual Entertainment" }
 
 # ==================================================================================================
 # menu: the front end's styles, the title backdrop, credits, startup and the menus
@@ -73,15 +74,17 @@ marker = "\\"
 heading = "b"
 
 [menu.startup]
-picture = "fangs"
 fit = "keep_aspect"
 picture_alpha = 0x8000
-label_x = 320
-label_y = 240
+return_alpha = 0x8000
 label_font = "theme"
 label_colour = 0xf8
 movie_directory = "video"
 movie = "opening.avi"
+pictures = [
+    { aspect = "4:3", picture = "fangs", label_x = 320, label_y = 240 },
+    { aspect = "16:9", picture = "fangs", label_x = 320, label_y = 240 },
+]
 
 # Titles in BW3's menu font at 175, two lines over their pages' lines in its smaller one, every
 # titled page at 200; the main menu's four lines in the menu font, each on its own row
@@ -769,37 +772,46 @@ prompt_padding_lines = 2
 # stories: the loading pictures and indicator, the story select and the stories
 # ==================================================================================================
 
-# Four pictures, one at random for every level, each with its icon
+# Four pictures, one at random for every level, each with its 128x128 icon at 75, 298; their
+# 640x480 art serves 4:3 and widescreen alike
 [[stories.loading]]
 fit = "keep_aspect"
 id = "load_0"
 random = true
-icon = "L_demon"
+pictures = [
+    { aspect = "4:3", picture = "load_0", icon = { picture = "L_demon", x = 75, y = 298, width = 128, height = 128 } },
+    { aspect = "16:9", picture = "load_0", icon = { picture = "L_demon", x = 75, y = 298, width = 128, height = 128 } },
+]
 
 [[stories.loading]]
 fit = "keep_aspect"
 id = "load_1"
 random = true
-icon = "L_cross"
+pictures = [
+    { aspect = "4:3", picture = "load_1", icon = { picture = "L_cross", x = 75, y = 298, width = 128, height = 128 } },
+    { aspect = "16:9", picture = "load_1", icon = { picture = "L_cross", x = 75, y = 298, width = 128, height = 128 } },
+]
 
 [[stories.loading]]
 fit = "keep_aspect"
 id = "load_2"
 random = true
-icon = "L_stick"
+pictures = [
+    { aspect = "4:3", picture = "load_2", icon = { picture = "L_stick", x = 75, y = 298, width = 128, height = 128 } },
+    { aspect = "16:9", picture = "load_2", icon = { picture = "L_stick", x = 75, y = 298, width = 128, height = 128 } },
+]
 
 [[stories.loading]]
 fit = "keep_aspect"
 id = "load_3"
 random = true
-icon = "L_shaman"
+pictures = [
+    { aspect = "4:3", picture = "load_3", icon = { picture = "L_shaman", x = 75, y = 298, width = 128, height = 128 } },
+    { aspect = "16:9", picture = "load_3", icon = { picture = "L_shaman", x = 75, y = 298, width = 128, height = 128 } },
+]
 
-# The picture's 128x128 icon at 75, 298, fading in over BW3's 12 updates of any loading screen
+# The picture's icon fading in over BW3's 12 updates of any loading screen
 [stories.loading_indicator.icon]
-x = 75
-y = 298
-width = 128
-height = 128
 alpha_start = 10000
 alpha_end = 0xffff
 frames = 12

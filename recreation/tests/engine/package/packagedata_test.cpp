@@ -87,7 +87,7 @@ TEST(PackageManifest, WritesWhatItReadsBack) {
 // The game's own keys come before the [[pod]] tables and its tables after them.
 TEST(PackageManifest, CarriesGameContentAroundItsPods) {
     SPackageManifest manifest = fullManifest();
-    manifest.game.copyright = "Game";
+    manifest.game.copyright = SCopyright{.bitmap_font = "Game", .os_font = "(c) Game"};
     manifest.game.front_end.title_backdrop = "sky_scene";
     manifest.game.credits = SGameCredits{.text = "c.txt",
                                          .image = "i",

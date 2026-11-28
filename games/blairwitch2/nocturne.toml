@@ -644,15 +644,17 @@ frame_rate = 12
 frame_wrap = 74
 
 [menu.startup]
-picture = 'test_logo'
 fit = 'keep_aspect'
 picture_alpha = 0xffff
-label_x = 320
-label_y = 240
+return_alpha = 0x8000
 label_font = 'theme'
 label_colour = 0xf8
 movie_directory = 'video'
 movie = 'opening.avi'
+pictures = [
+    { aspect = "4:3", picture = 'test_logo', label_x = 320, label_y = 240 },
+    { aspect = "16:9", picture = 'test_logo', label_x = 320, label_y = 240 },
+]
 
 [stories.loading_indicator.progress_bar]
 height = 20
@@ -758,7 +760,10 @@ counted = false
 [[stories.loading]]
 id = 'loadscreen'
 fit = 'keep_aspect'
-moon = { x = 24, y = 405, tint = [0xd700, 0xdc00, 0xe000] }
+pictures = [
+    { aspect = "4:3", picture = 'loadscreen', moon = { x = 24, y = 405, tint = [0xd700, 0xdc00, 0xe000] } },
+    { aspect = "16:9", picture = 'loadscreen', moon = { x = 24, y = 405, tint = [0xd700, 0xdc00, 0xe000] } },
+]
 
 [[stories.story]]
 id = 'coffin_rock'

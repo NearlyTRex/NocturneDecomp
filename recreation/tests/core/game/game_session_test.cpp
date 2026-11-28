@@ -82,15 +82,18 @@ protected:
         });
         ON_CALL(game_parts_.getRawInput(), setFocusRegained(_))
             .WillByDefault([this](bool regained) { focus_regained_ = regained; });
+        ON_CALL(game_screen_, getWindowWidth()).WillByDefault([this] { return width_; });
         ON_CALL(game_screen_, getWindowHeight()).WillByDefault([this] { return height_; });
         ON_CALL(game_screen_, getBitsPerPixel()).WillByDefault([this] { return depth_; });
         ON_CALL(game_screen_, setScreenResolution(_, _, _))
-            .WillByDefault([this](int /*width*/, int height, int depth) {
+            .WillByDefault([this](int width, int height, int depth) {
+                width_ = width;
                 height_ = height;
                 depth_ = depth;
                 return true;
             });
         givenSessionAssets();
+        givenAFrontEnd();
         auto placeholder = std::make_unique<CHeroPlaceholder>();
         placeholder->setIndex(0);
         placeholder->setLocation({.position = {}, .area_id = 0});
@@ -100,11 +103,14 @@ protected:
         showACamera();
     }
 
-    // The session, its window closing after that many frames; what it returned.
+    // The session, its window closing after that many frames; what it returned. The startup
+    // picture it ends on isn't one of its frames.
     int play(int closes_after = 1) {
         frames_ = 0;
         closes_after_ = closes_after;
-        return game_.runGameSession(session_);
+        const int ended = game_.runGameSession(session_);
+        --frames_;
+        return ended;
     }
 
     // The script given, started again.
@@ -154,6 +160,7 @@ protected:
     // Closed in a menu, where the session's frames no longer count.
     bool window_closed_ = false;
     bool focus_regained_ = false;
+    int width_ = 640;
     int height_ = 480;
     int depth_ = 32;
     engine::CBitFont marker_font_{dosio_, screen_, two_d_, three_d_, colors_};
@@ -165,14 +172,17 @@ TEST_F(CGameSessionTest, TheConsoleSaysTheGameIsAliveAndItsVersion) {
     EXPECT_EQ(console_.getRow(1), "1.2.3 (test)");
 }
 
-// A screen already at the game's height and depth isn't set again.
+// A screen already at the game's height and depth isn't set again, nor at its end, when it is
+// already in the front end's mode.
 TEST_F(CGameSessionTest, AScreenAtTheGamesModeIsLeftAsItIs) {
     EXPECT_CALL(game_screen_, setScreenResolution).Times(0);
     play();
 }
 
-// A new depth alone sets the mode again; a new width alone doesn't.
+// A new depth alone sets the mode again; on a screen at the game's height and depth, a new width
+// alone doesn't. Each session ends back in the front end's 640x480.
 TEST_F(CGameSessionTest, TheScreenIsSetToTheGamesResolution) {
+    EXPECT_CALL(game_screen_, setScreenResolution(640, 480, 32)).Times(::testing::AnyNumber());
     game_.game_pixx = 800;
     game_.game_pixy = 600;
     EXPECT_CALL(game_screen_, setScreenResolution(800, 600, 32));
@@ -181,8 +191,44 @@ TEST_F(CGameSessionTest, TheScreenIsSetToTheGamesResolution) {
     EXPECT_CALL(game_screen_, setScreenResolution(800, 600, 16));
     play();
     game_.game_pixx = 1024;
+    height_ = 600;
+    depth_ = 16;
     EXPECT_CALL(game_screen_, setScreenResolution(1024, _, _)).Times(0);
     play();
+}
+
+// The session ends in the front end's mode, set when the screen's width, height or the game's
+// depth isn't the front end's, over the startup picture shown, the editor tools in the menu's
+// font, the scene camera's buffers and the inventory's pictures freed.
+TEST_F(CGameSessionTest, TheSessionEndsInTheFrontEnd) {
+    EXPECT_CALL(game_screen_, setScreenResolution).Times(0);
+    play();
+    EXPECT_EQ(editor_tools_.getEditorFont(), game_parts_.getFonts().getMenuFont());
+    EXPECT_TRUE(set_parts_.camera->getFramebuffer().empty());
+    for (std::size_t bitmap = 0; bitmap <= static_cast<std::size_t>(EInventoryBitmap::kHolyBullet);
+         ++bitmap) {
+        EXPECT_EQ(inventory_assets_.getBitmap(static_cast<EInventoryBitmap>(bitmap)).getWidth(), 0);
+    }
+    ::testing::Mock::VerifyAndClearExpectations(&game_screen_);
+    // A screen and a game each already in the session's mode, the screen's width, its height or
+    // the game's depth not the front end's.
+    struct SModes {
+        int screen_width;
+        int game_height;
+        int depth;
+    };
+    for (const SModes modes : {SModes{.screen_width = 800, .game_height = 480, .depth = 32},
+                               SModes{.screen_width = 640, .game_height = 600, .depth = 32},
+                               SModes{.screen_width = 640, .game_height = 480, .depth = 16}}) {
+        width_ = modes.screen_width;
+        height_ = modes.game_height;
+        depth_ = modes.depth;
+        game_.game_pixy = modes.game_height;
+        game_.game_bpp = modes.depth;
+        EXPECT_CALL(game_screen_, setScreenResolution(640, 480, 32));
+        play();
+        ::testing::Mock::VerifyAndClearExpectations(&game_screen_);
+    }
 }
 
 // A board the options picked is selected again; the first board needs no selecting.
@@ -221,15 +267,21 @@ TEST_F(CGameSessionTest, AModeThatCantBeSetAtAllIsFatal) {
                     StrEq("CGame::setGameRes - Unable to set the video mode to 640x480x16")));
 }
 
-// Below 384 lines the editor's text is drawn in its small font.
+// Below 384 lines the editor's text is drawn in its small font while the session plays.
 TEST_F(CGameSessionTest, ALowResolutionTakesTheSmallEditorFont) {
+    const engine::CBitFont *playing_font = nullptr;
+    ON_CALL(game_parts_.getRawInput(), getInputDisabled()).WillByDefault([&] {
+        playing_font = editor_tools_.getEditorFont();
+        return true;
+    });
     editor_tools_.setEditorFont(&marker_font_);
     play();
-    EXPECT_EQ(editor_tools_.getEditorFont(), &marker_font_);
+    EXPECT_EQ(playing_font, &marker_font_);
+    editor_tools_.setEditorFont(&marker_font_);
     game_.game_pixx = 320;
     game_.game_pixy = 240;
     play();
-    EXPECT_EQ(editor_tools_.getEditorFont(), game_parts_.getFonts().getSmallEditorFont());
+    EXPECT_EQ(playing_font, game_parts_.getFonts().getSmallEditorFont());
 }
 
 // VELOCITY set at all turns developer mode on for the session; unset, a session turns it off.
@@ -505,7 +557,7 @@ TEST_F(CGameSessionTest, ThePauseMenusOtherItemsAreNotPortedYet) {
         pressInTurn(keys);
         static_cast<void>(play(kGuardFrames));
     };
-    expectEachQuitsNotPorted("CGame", {{"setScreenResolutionAndDisplayFangs", [&] { pick(1); }},
+    expectEachQuitsNotPorted("CGame", {{"showPauseMenu's Options", [&] { pick(1); }},
                                        {"promptLoadGame", [&] { pick(2); }},
                                        {"saveGame", [&] { pick(3); }}});
 }
@@ -556,7 +608,8 @@ TEST_F(CGameSessionTest, TheGameOverMenusLoadGameIsNotPortedYet) {
     expectEachQuitsNotPorted("CGame", {{"promptLoadGame", play_on}});
 }
 
-// The output starts once the first frame is shown, and stops as the session ends.
+// The output starts once the first frame is shown, and stops as the session ends, before the
+// startup picture it ends on.
 TEST_F(CGameSessionTest, TheAudioStartsAfterTheFirstFrameAndStopsAtTheEnd) {
     givenAnOutput();
     std::vector<bool> running;
@@ -566,7 +619,7 @@ TEST_F(CGameSessionTest, TheAudioStartsAfterTheFirstFrameAndStopsAtTheEnd) {
         running.push_back(sound_main_.isSoundBusy());
     });
     EXPECT_EQ(play(3), 0);
-    EXPECT_EQ(running, (std::vector<bool>{false, true, true}));
+    EXPECT_EQ(running, (std::vector<bool>{false, true, true, false}));
     EXPECT_FALSE(sound_main_.isSoundBusy());
 }
 

@@ -175,6 +175,20 @@ TEST_F(CDemonSetSpotlightTest, ShowingACameraGathersTheSpotlightsItSees) {
     EXPECT_EQ(master(0).getLeftExtents()[3], CDemonLight::kNoLeftExtent);
 }
 
+// Clearing the lights takes the master lights and the spotlights shown with them, the lights'
+// restore memory and the scene camera's buffers.
+TEST_F(CDemonSetSpotlightTest, ClearingTheLightsFreesThemAndTheCamerasBuffers) {
+    set_.setCameraView(0);
+    ASSERT_FALSE(set_.getShownSpotlights().empty());
+    ASSERT_FALSE(set_parts_.camera->getFramebuffer().empty());
+    set_.clearLights();
+    EXPECT_TRUE(set_.getMasterLights().empty());
+    EXPECT_TRUE(set_.getShownSpotlights().empty());
+    EXPECT_EQ(set_parts_.tables.restore_memory_used, 0U);
+    EXPECT_TRUE(set_parts_.camera->getFramebuffer().empty());
+    EXPECT_TRUE(set_parts_.camera->getZBuffer().empty());
+}
+
 // Each frame a light's events switch it on and off, the off winning, and the moon is on only
 // while the director's focus was outside every box at the last switch.
 TEST_F(CDemonSetSpotlightTest, TheEventsSwitchTheLightsAndTheMoonFollowsTheBoxes) {

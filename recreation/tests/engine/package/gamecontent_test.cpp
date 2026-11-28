@@ -28,7 +28,7 @@ SGameStory story(std::string id, std::string name) {
 }
 
 SLoadingPicture picture(std::string id, bool random) {
-    return {.id = std::move(id), .fit = {}, .moon = {}, .random = random, .icon = {}};
+    return {.id = std::move(id), .fit = {}, .random = random, .pictures = {}};
 }
 
 SMergedGameContent merge(std::initializer_list<const SGameContent *> in_order) {
@@ -44,8 +44,7 @@ TEST(GameContent, ALaterPackagesValuesWinAndUnsetOnesLeaveTheEarlier) {
     SGameContent base;
     base.title = "Base";
     base.front_end = getShippedGameContent().front_end;
-    base.copyright = "Base";
-    base.copyright_os_font = "(c) Base";
+    base.copyright = SCopyright{.bitmap_font = "Base", .os_font = "(c) Base"};
     base.death_banner =
         SDeathBanner{.text = "Dead", .place = {.anchor = EHudAnchor::Centre, .x = 0, .y = 0}};
     base.iris = SIris{.opens_session = false, .black_frames = 3};
@@ -69,7 +68,7 @@ TEST(GameContent, ALaterPackagesValuesWinAndUnsetOnesLeaveTheEarlier) {
     common::required(base.menu).left = 1;
     SGameContent mod;
     mod.title = "Mod";
-    mod.copyright = "Mod";
+    mod.copyright = SCopyright{.bitmap_font = "Mod", .os_font = "(c) Mod"};
     mod.front_end.loading_indicator = "progress_bar";
     mod.menu = getShippedGameContent().menu;
     common::required(mod.menu).left = 4;
@@ -77,8 +76,7 @@ TEST(GameContent, ALaterPackagesValuesWinAndUnsetOnesLeaveTheEarlier) {
     EXPECT_EQ(merged.title, "Mod");
     EXPECT_EQ(merged.front_end.title_backdrop, "sky_scene");
     EXPECT_EQ(merged.front_end.loading_indicator, "progress_bar");
-    EXPECT_EQ(merged.copyright, "Mod");
-    EXPECT_EQ(merged.copyright_os_font, "(c) Base");
+    EXPECT_EQ(merged.copyright, mod.copyright);
     EXPECT_EQ(merged.death_banner, base.death_banner);
     EXPECT_EQ(merged.iris, base.iris);
     EXPECT_EQ(merged.battery, base.battery);

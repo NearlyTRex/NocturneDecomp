@@ -58,7 +58,6 @@ protected:
                                    .credits = {},
                                    .story_select = {}},
                      .copyright = {},
-                     .copyright_os_font = {},
                      .death_banner = {},
                      .iris = {},
                      .battery = {},

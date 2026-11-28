@@ -92,6 +92,20 @@ std::span<const std::unique_ptr<CDemonLight>> CDemonSet::getMasterLights() const
     return master_lights_;
 }
 
+// The spotlights the shown camera saw go with their master lights. The original also called each
+// light's doNothing.
+// nocedit 0x0056d2d0
+// nocturne 0x0050ad20
+// bw1 0x00551b90
+// bw2 0x005308e0
+// bw3 0x00537520
+void CDemonSet::clearLights() {
+    spotlights_.clear();
+    master_lights_.clear();
+    resetRestoreMemoryAllocator(owners_.light_owners.camera.tables);
+    owners_.camera.free();
+}
+
 // Checked against nocedit's own code for every 257th gamma from 0x8000 to 0x10000.
 // nocedit 0x00570d60
 void CDemonSet::setGamma(int gamma) {

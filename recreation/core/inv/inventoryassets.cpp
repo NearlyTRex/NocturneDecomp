@@ -99,6 +99,18 @@ void CInventoryAssets::loadAssets() {
     loadItems();
 }
 
+// The original's freeInventory.
+// deferred: BW3's three pictures freed, with BW3's inventory
+// nocedit 0x004fd510
+// nocturne 0x004bf270
+// bw1 0x004f75a0
+// bw2 0x004dacc0
+void CInventoryAssets::freeAssets() {
+    for (engine::CAlphaBitmap &bitmap : bitmaps_) {
+        bitmap.free();
+    }
+}
+
 // Each a line of three quoted strings; the first line that isn't ends the list. The original's
 // list held 100 and ran past them. loadAssets' loop over the file, with loadItem reading each line.
 // nocedit 0x004fcfe0

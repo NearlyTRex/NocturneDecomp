@@ -2,8 +2,7 @@
 # releases copies this, so the game reads it from the install like any package's.
 
 title = "Nocturne"
-copyright = "Nocturne 1999 Terminal Reality Inc.  Patent Pending."
-copyright_os_font = "Nocturne (c) 1999 Terminal Reality Inc.  Patent Pending."
+copyright = { bitmap_font = "Nocturne 1999 Terminal Reality Inc.  Patent Pending.", os_font = "Nocturne (c) 1999 Terminal Reality Inc.  Patent Pending." }
 
 # ==================================================================================================
 # menu: the front end's styles, the title backdrop, credits, startup and the menus
@@ -83,17 +82,20 @@ frame_rate = 12
 frame_wrap = 60
 
 # The fangs at half alpha while archives unpack and the game loads, "Loading..." centred on
-# them, then the opening movie
+# them, then the opening movie; the fangs again at half alpha as a session ends. A screen takes
+# the picture whose aspect is nearest its own; Nocturne's one 640x480 picture serves both
 [menu.startup]
-picture = "fangs"
 fit = "keep_aspect"
 picture_alpha = 0x8000
-label_x = 320
-label_y = 240
+return_alpha = 0x8000
 label_font = "theme"
 label_colour = 0xf8
 movie_directory = "video"
 movie = "opening.avi"
+pictures = [
+    { aspect = "4:3", picture = "fangs", label_x = 320, label_y = 240 },
+    { aspect = "16:9", picture = "fangs", label_x = 320, label_y = 240 },
+]
 
 # The main menu's top, and the highest title any shipped screen draws, Sound Options', which
 # clears the logo.
@@ -847,28 +849,41 @@ prompt_padding_lines = 2
 # stories: the loading pictures and indicator, the story select and the stories
 # ==================================================================================================
 
+# Each loading picture's 640x480 art serves 4:3 and widescreen screens alike
 [[stories.loading]]
 fit = "keep_aspect"
 id = "load1"
-moon = { x = 120, y = 130, tint = [0x8200, 0xc800, 0xf400] }
 random = true
+pictures = [
+    { aspect = "4:3", picture = "load1", moon = { x = 120, y = 130, tint = [0x8200, 0xc800, 0xf400] } },
+    { aspect = "16:9", picture = "load1", moon = { x = 120, y = 130, tint = [0x8200, 0xc800, 0xf400] } },
+]
 
 [[stories.loading]]
 fit = "keep_aspect"
 id = "load2"
-moon = { x = 484, y = 66, tint = [0x8200, 0xbd00, 0xff00] }
 random = true
+pictures = [
+    { aspect = "4:3", picture = "load2", moon = { x = 484, y = 66, tint = [0x8200, 0xbd00, 0xff00] } },
+    { aspect = "16:9", picture = "load2", moon = { x = 484, y = 66, tint = [0x8200, 0xbd00, 0xff00] } },
+]
 
 [[stories.loading]]
 fit = "keep_aspect"
 id = "load3"
-moon = { x = 159, y = 1, tint = [0x9e00, 0xe100, 0xff00] }
 random = true
+pictures = [
+    { aspect = "4:3", picture = "load3", moon = { x = 159, y = 1, tint = [0x9e00, 0xe100, 0xff00] } },
+    { aspect = "16:9", picture = "load3", moon = { x = 159, y = 1, tint = [0x9e00, 0xe100, 0xff00] } },
+]
 
 [[stories.loading]]
 fit = "keep_aspect"
 id = "load4"
-moon = { x = 379, y = 68, tint = [0x6b00, 0x9a00, 0xff00] }
+pictures = [
+    { aspect = "4:3", picture = "load4", moon = { x = 379, y = 68, tint = [0x6b00, 0x9a00, 0xff00] } },
+    { aspect = "16:9", picture = "load4", moon = { x = 379, y = 68, tint = [0x6b00, 0x9a00, 0xff00] } },
+]
 
 # The moon turning in its light with a glow before it: in a picture's window, in the top-right
 # corner, or over the whole screen above a black status box

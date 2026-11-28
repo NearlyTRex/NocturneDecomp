@@ -21,6 +21,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -239,13 +240,13 @@ bool CMenu::hasDifficultyOptions() const {
     return owners_.content.difficulty.value_or(engine::SDifficulty{}).options;
 }
 
-// The OS fonts' copyright when the packages give one, else the bitmap fonts'.
+// The copyright in the fonts drawn with; none when no package gives one.
 std::string_view CMenu::getCopyright() const {
-    const engine::SGameContent &content = owners_.content;
-    if (owners_.fonts.getUseOSFonts() && content.copyright_os_font) {
-        return *content.copyright_os_font;
+    const std::optional<engine::SCopyright> &copyright = owners_.content.copyright;
+    if (!copyright) {
+        return {};
     }
-    return content.copyright ? std::string_view(*content.copyright) : std::string_view();
+    return owners_.fonts.getUseOSFonts() ? copyright->os_font : copyright->bitmap_font;
 }
 
 // The build's line is the enhanced game's, where the game drew its version, or Nocturne's when it
