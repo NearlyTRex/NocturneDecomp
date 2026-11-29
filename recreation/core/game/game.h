@@ -203,6 +203,9 @@ public:
     // The game written to save\filename, compressed, which becomes the current save file; outside
     // a cinematic, which an error box refuses, as does a file that won't write.
     void saveGame(const SGameSessionOwners &session, std::string_view filename);
+    // As above, under a name asked for: with Ctrl held, typed into save\, the current save file's
+    // offered when it is a .noc, and the name always given that extension.
+    void saveGame(const SGameSessionOwners &session);
     void finishAct();
     // data\credits.txt up the right of the stats image to the credits music, until the music ends
     // or Cancel is pressed.
@@ -371,6 +374,8 @@ private:
     // A skip's frame once the script has moved on: once the letterbox is down the skip ends, the
     // sound starting again and the director choosing for the focus; until then the input waits.
     void processCinematicSkip(const SGameSessionOwners &session);
+    // Under a letterbox, an error box saying there is no save during a cinematic; true then.
+    [[nodiscard]] bool refuseCinematicSave(const SGameSessionOwners &session) const;
     // Shown again until Quit is picked, or the window closes.
     void showGameOverMenu(const SGameSessionOwners &session) const;
     void processKeyboardControls(const SGameSessionOwners &session, SPlayerInput &input);

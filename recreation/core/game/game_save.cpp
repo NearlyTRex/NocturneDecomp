@@ -1,3 +1,6 @@
+#include "common/text/ascii.h"
+#include "common/text/path.h"
+#include "core/actor/notported.h"
 #include "core/actor/savetext.h"
 #include "core/event/eventlist.h"
 #include "core/fire/fireeffect.h"
@@ -8,6 +11,8 @@
 #include "core/script/script.h"
 #include "core/set/demonset.h"
 #include "engine/dosio/dosio.h"
+#include "engine/keys/inputcodetype.h"
+#include "engine/keys/keys.h"
 #include "platform/file.h"
 #include "platform/filesystem.h"
 #include "shape/edittool/editortools.h"
@@ -18,6 +23,7 @@
 #include <format>
 #include <memory>
 #include <span>
+#include <string>
 #include <string_view>
 #include <vector>
 
@@ -26,8 +32,9 @@ namespace {
 
 // The version saveGame writes.
 constexpr int kSaveVersion = 9;
-// Where the saves are.
+// Where the saves are, and what they end in.
 constexpr std::string_view kSaveDirectory = "save";
+constexpr std::string_view kSaveExtension = ".noc";
 // What a compressed save starts with, its terminator and all.
 constexpr std::string_view kCompressedMagic{"EFD\0", 4};
 // The compression's dictionary, and the bits of each value.
@@ -74,8 +81,6 @@ void CGame::saveGameStats(CSaveText &save) const {
 
 // The original wrote the text to save\$$SAVE$$.TMP and compressed that into the save; here the
 // text is compressed from where it is held. A hero no longer there is written as none.
-// deferred: a save not given a name: the slot list, or with Ctrl the name typed, with
-//   nocturne_save_pick_slot and showFilenameInputDialog
 // deferred: the rooms the automap has seen (the decomp's AUTOMAP), with the automap
 // deferred: BW1-3's field notes at version 10, and BW3's .SAV at version 12 with its longer
 //   stats, with a manifest key for the save's layout
@@ -85,9 +90,7 @@ void CGame::saveGameStats(CSaveText &save) const {
 // bw3 0x004bda10
 void CGame::saveGame(const SGameSessionOwners &session, std::string_view filename) {
     const support::CNewMsg &messages = session.messages;
-    if (letterbox_mode != ELetterbox::Off) {
-        session.editor_tools.showError(
-            messages.getLocalizedString("Unable to save during cinematic"));
+    if (refuseCinematicSave(session)) {
         return;
     }
     CSaveText save;
@@ -106,6 +109,37 @@ void CGame::saveGame(const SGameSessionOwners &session, std::string_view filenam
         return;
     }
     current_save_file_ = filename;
+}
+
+// The original split the name typed with _splitpath, so a '/' in it dropped what came before.
+// deferred: without Ctrl, the slot list (the decomp's SAVE_SLOTS), with nocturne_save_pick_slot
+void CGame::saveGame(const SGameSessionOwners &session) {
+    if (refuseCinematicSave(session)) {
+        return;
+    }
+    std::string name;
+    if (common::equalsIgnoringAsciiCase(common::pathExtension(current_save_file_),
+                                        kSaveExtension)) {
+        name = current_save_file_;
+    }
+    if (owners_.keys.getKeyState(engine::EInputCodeType::DIK_LCONTROL) == 0) {
+        quitNotPorted("CGame", "saveGame's slot list");
+    }
+    if (!session.editor_tools.showFilenameInputDialog(
+            session.messages, session.messages.getLocalizedString("Save game"), kSaveDirectory,
+            kSaveExtension.substr(1), name, true)) {
+        return;
+    }
+    saveGame(session, std::format("{}{}", common::pathStem(name), kSaveExtension));
+}
+
+bool CGame::refuseCinematicSave(const SGameSessionOwners &session) const {
+    if (letterbox_mode == ELetterbox::Off) {
+        return false;
+    }
+    session.editor_tools.showError(
+        session.messages.getLocalizedString("Unable to save during cinematic"));
+    return true;
 }
 
 } // namespace nocturne::core

@@ -77,8 +77,8 @@ void stepAmbientLight(const SGameSessionOwners &session, float step) {
 //   debug
 // deferred: the debug display's virtual directors, its key left to a debug movie while one is
 //   armed, with CDemonSet::renderVirtualDirectors
-// A quick save isn't offered under a letterbox, and its message shows whether it wrote or not.
-// deferred: saving, not while letterboxed, with the slot list and showFilenameInputDialog
+// Neither a save nor a quick save is offered under a letterbox, and the quick save's message shows
+// whether it wrote or not. The original saved on every frame F2 and F6 were held.
 // deferred: loading, and quick loading after asking, neither in a network game, with
 //   promptLoadGame
 // deferred: the script debug keys while not paused: running or stopping the script in the script
@@ -100,6 +100,9 @@ void CGame::processHotkeys(const SGameSessionOwners &session) {
     if (takeAction(EGameAction::Mute)) {
         owners_.sound_main.setSoundMuted(!owners_.sound_main.isSoundMuted());
         session.sound.configure();
+    }
+    if (takeAction(EGameAction::SaveGame) && letterbox_mode == ELetterbox::Off) {
+        saveGame(session);
     }
     if (takeAction(EGameAction::QuickSave) && letterbox_mode == ELetterbox::Off) {
         saveGame(session, kQuickSaveFile);

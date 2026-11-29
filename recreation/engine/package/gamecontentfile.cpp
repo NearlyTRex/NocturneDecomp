@@ -1126,17 +1126,32 @@ TomlResult<SListLook> readList(const toml::table &table) {
 
 TomlResult<SDialogLook> readDialog(const toml::table &table) {
     constexpr std::string_view kWhere = "dialog: ";
-    if (TomlResult<void> keys = rejectUnknownKeys(
-            table, kWhere, {"content_colour",         "border_colour",
-                            "title_colour",           "text_colour",
-                            "warning_colour",         "window_status_colour",
-                            "status_colour",          "progress_background_colour",
-                            "progress_border_colour", "progress_fill_colour",
-                            "bevel_highlight_colour", "bevel_shade_colour",
-                            "bevel_face_colour",      "bevel_mark_colour",
-                            "margin_width_divisor",   "margin_height_divisor",
-                            "grid_divisor",           "button_margin_divisor",
-                            "prompt_padding_chars",   "prompt_padding_lines"});
+    if (TomlResult<void> keys = rejectUnknownKeys(table, kWhere,
+                                                  {"content_colour",
+                                                   "border_colour",
+                                                   "title_colour",
+                                                   "text_colour",
+                                                   "warning_colour",
+                                                   "window_status_colour",
+                                                   "status_colour",
+                                                   "progress_background_colour",
+                                                   "progress_border_colour",
+                                                   "progress_fill_colour",
+                                                   "bevel_highlight_colour",
+                                                   "bevel_shade_colour",
+                                                   "bevel_face_colour",
+                                                   "bevel_mark_colour",
+                                                   "field_text_colour",
+                                                   "field_cursor_colour",
+                                                   "field_selection_colour",
+                                                   "field_label_colour",
+                                                   "field_taken_label_colour",
+                                                   "margin_width_divisor",
+                                                   "margin_height_divisor",
+                                                   "grid_divisor",
+                                                   "button_margin_divisor",
+                                                   "prompt_padding_chars",
+                                                   "prompt_padding_lines"});
         !keys) {
         return std::unexpected(keys.error());
     }
@@ -1185,6 +1200,26 @@ TomlResult<SDialogLook> readDialog(const toml::table &table) {
               .high = kMaxColour},
              {.key = "bevel_mark_colour",
               .field = &dialog.bevel_mark_colour,
+              .low = 0,
+              .high = kMaxColour},
+             {.key = "field_text_colour",
+              .field = &dialog.field_text_colour,
+              .low = 0,
+              .high = kMaxColour},
+             {.key = "field_cursor_colour",
+              .field = &dialog.field_cursor_colour,
+              .low = 0,
+              .high = kMaxColour},
+             {.key = "field_selection_colour",
+              .field = &dialog.field_selection_colour,
+              .low = 0,
+              .high = kMaxColour},
+             {.key = "field_label_colour",
+              .field = &dialog.field_label_colour,
+              .low = 0,
+              .high = kMaxColour},
+             {.key = "field_taken_label_colour",
+              .field = &dialog.field_taken_label_colour,
               .low = 0,
               .high = kMaxColour},
              {.key = "margin_width_divisor",
@@ -3365,16 +3400,21 @@ std::string formatDialog(const SDialogLook &dialog) {
         "status_colour = 0x{:x}\nprogress_background_colour = 0x{:x}\n"
         "progress_border_colour = 0x{:x}\nprogress_fill_colour = 0x{:x}\n"
         "bevel_highlight_colour = 0x{:x}\nbevel_shade_colour = 0x{:x}\n"
-        "bevel_face_colour = 0x{:x}\nbevel_mark_colour = 0x{:x}\nmargin_width_divisor = {}\n"
+        "bevel_face_colour = 0x{:x}\nbevel_mark_colour = 0x{:x}\nfield_text_colour = 0x{:x}\n"
+        "field_cursor_colour = 0x{:x}\nfield_selection_colour = 0x{:x}\n"
+        "field_label_colour = 0x{:x}\nfield_taken_label_colour = 0x{:x}\n"
+        "margin_width_divisor = {}\n"
         "margin_height_divisor = {}\ngrid_divisor = {}\nbutton_margin_divisor = {}\n"
         "prompt_padding_chars = {}\nprompt_padding_lines = {}\n",
         dialog.content_colour, dialog.border_colour, dialog.title_colour, dialog.text_colour,
         dialog.warning_colour, dialog.window_status_colour, dialog.status_colour,
         dialog.progress_background_colour, dialog.progress_border_colour,
         dialog.progress_fill_colour, dialog.bevel_highlight_colour, dialog.bevel_shade_colour,
-        dialog.bevel_face_colour, dialog.bevel_mark_colour, dialog.margin_width_divisor,
-        dialog.margin_height_divisor, dialog.grid_divisor, dialog.button_margin_divisor,
-        dialog.prompt_padding_chars, dialog.prompt_padding_lines);
+        dialog.bevel_face_colour, dialog.bevel_mark_colour, dialog.field_text_colour,
+        dialog.field_cursor_colour, dialog.field_selection_colour, dialog.field_label_colour,
+        dialog.field_taken_label_colour, dialog.margin_width_divisor, dialog.margin_height_divisor,
+        dialog.grid_divisor, dialog.button_margin_divisor, dialog.prompt_padding_chars,
+        dialog.prompt_padding_lines);
 }
 
 std::string formatFont(const SFontSpec &font) {

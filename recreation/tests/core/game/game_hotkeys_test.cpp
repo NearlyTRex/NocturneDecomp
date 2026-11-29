@@ -109,6 +109,20 @@ TEST_F(CGameHotkeysTest, AQuickSaveWritesItsFileAndSaysSo) {
     EXPECT_EQ(game_.getCurrentSaveFile(), "quicksavedgame.noc");
 }
 
+// Ctrl+S asks for the name, Escape there saving nothing.
+TEST_F(CGameHotkeysTest, CtrlSAsksForASavesName) {
+    type("\x1b");
+    EXPECT_CALL(raw_input_, getNextKeypress(_)).Times(1);
+    EXPECT_CALL(file_system_, openFile(_, platform::EFileMode::Write)).Times(0);
+    press({EInputCodeType::DIK_LCONTROL, EInputCodeType::DIK_S});
+}
+
+TEST_F(CGameHotkeysTest, ThereIsNoSaveUnderALetterbox) {
+    game_.letterbox_mode = ELetterbox::Bottom;
+    EXPECT_CALL(raw_input_, getNextKeypress(_)).Times(0);
+    press({EInputCodeType::DIK_LCONTROL, EInputCodeType::DIK_S});
+}
+
 TEST_F(CGameHotkeysTest, ThereIsNoQuickSaveUnderALetterbox) {
     game_.letterbox_mode = ELetterbox::Bottom;
     EXPECT_CALL(file_system_, openFile(_, platform::EFileMode::Write)).Times(0);

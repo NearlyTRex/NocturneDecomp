@@ -10,13 +10,16 @@
 #include "core/mission/demonmission.h"
 #include "core/script/script.h"
 #include "core/set/demonset.h"
+#include "engine/keys/inputcodetype.h"
 #include "platform/file.h"
 #include "platform/filesystem.h"
 #include "support/codec/lzwdecompress.h"
 #include "tests/mocks/core/missionfixture.h"
+#include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/testhero.h"
 #include "tests/mocks/engine/twodfixture.h"
 #include "tests/mocks/platform/memoryfile.h"
+#include "tests/mocks/runawayguard.h"
 
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
@@ -41,9 +44,10 @@ using ::testing::Return;
 constexpr std::string_view kMagic{"EFD\0", 4};
 constexpr int kDictionarySize = 0x8000;
 constexpr int kValueBits = 8;
+// Frames a save's dialogs may present before the test gives up on them.
+constexpr int kFrameLimit = 40;
 
-// A mission with one hero, Hero, of one motion, its script started, whose saves are kept by path and whose
-// prompts are answered at once.
+// A mission with one hero, Hero, of one motion, its script started, whose saves are kept by path.
 class CGameSaveTest : public CMissionFixture {
 protected:
     CGameSaveTest() {
@@ -59,7 +63,7 @@ protected:
         hero_ = hero.get();
         EXPECT_TRUE(mission_.createHeros(std::move(hero)));
         script_.initRuntime();
-        ON_CALL(raw_input_, getNextKeypress(_)).WillByDefault(Return('x'));
+        screen_.on_swap = [this] { guard_.countFrame(); };
         ON_CALL(file_system_, openFile(_, platform::EFileMode::Write))
             .WillByDefault([this](std::string_view path, platform::EFileMode) {
                 return std::make_unique<engine::CRecordingFile>(written_[std::string(path)]);
@@ -95,6 +99,7 @@ protected:
     }
 
     CKeyFramedModel model_{dosio_};
+    CRunawayGuard guard_{kFrameLimit, "a save's dialog was still open"};
     std::map<std::string, std::string> written_;
     CTestHero *hero_ = nullptr;
 };
@@ -153,6 +158,47 @@ TEST_F(CGameSaveTest, ASaveThatWontWriteSaysSo) {
     EXPECT_CALL(raw_input_, getNextKeypress(_)).WillOnce(Return('x'));
     game_.saveGame(session_, "slot.noc");
     EXPECT_EQ(game_.getCurrentSaveFile(), "");
+}
+
+// With Ctrl held, the name typed, which is given the extension in place of its own.
+TEST_F(CGameSaveTest, WithCtrlTheNameIsTyped) {
+    game_parts_.hold(engine::EInputCodeType::DIK_LCONTROL, true);
+    type("slot.sav\r");
+    game_.saveGame(session_);
+    ASSERT_EQ(written_.size(), 1U);
+    EXPECT_THAT(written_.begin()->first, HasSubstr("SLOT.noc"));
+    EXPECT_EQ(game_.getCurrentSaveFile(), "SLOT.noc");
+}
+
+// The current save file is offered when it is a save.
+TEST_F(CGameSaveTest, TheCurrentSaveIsOffered) {
+    game_.saveGame(session_, "first.noc");
+    game_parts_.hold(engine::EInputCodeType::DIK_LCONTROL, true);
+    type("\r");
+    game_.saveGame(session_);
+    EXPECT_EQ(game_.getCurrentSaveFile(), "FIRST.noc");
+}
+
+TEST_F(CGameSaveTest, EscapeSavesNothing) {
+    game_parts_.hold(engine::EInputCodeType::DIK_LCONTROL, true);
+    type("slot\x1b");
+    EXPECT_CALL(file_system_, openFile(_, platform::EFileMode::Write)).Times(0);
+    game_.saveGame(session_);
+    EXPECT_EQ(game_.getCurrentSaveFile(), "");
+}
+
+// Refused before a name is asked for.
+TEST_F(CGameSaveTest, NoNameIsAskedForDuringACinematic) {
+    game_.letterbox_mode = ELetterbox::On;
+    game_parts_.hold(engine::EInputCodeType::DIK_LCONTROL, true);
+    EXPECT_CALL(raw_input_, getNextKeypress(_)).WillOnce(Return('x'));
+    game_.saveGame(session_);
+    EXPECT_EQ(game_.getCurrentSaveFile(), "");
+}
+
+TEST_F(CGameSaveTest, TheSlotListIsNotPortedYet) {
+    expectEachQuitsNotPorted("CGame",
+                             {{"saveGame's slot list", [this] { game_.saveGame(session_); }}});
 }
 
 } // namespace

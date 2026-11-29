@@ -43,6 +43,15 @@ TEST(Ascii, AlnumIsOnlyAsciiLettersAndDigits) {
     EXPECT_FALSE(isAsciiAlnum('\xE9'));
 }
 
+TEST(Ascii, PrintIsSpaceToTilde) {
+    EXPECT_TRUE(isAsciiPrint(' '));
+    EXPECT_TRUE(isAsciiPrint('~'));
+    EXPECT_FALSE(isAsciiPrint('\x1f'));
+    EXPECT_FALSE(isAsciiPrint('\x7f'));
+    EXPECT_FALSE(isAsciiPrint('\t'));
+    EXPECT_FALSE(isAsciiPrint('\xE9'));
+}
+
 TEST(Ascii, EqualityIgnoresAsciiCase) {
     EXPECT_TRUE(equalsIgnoringAsciiCase("ACT1.POD", "act1.pod"));
     EXPECT_FALSE(equalsIgnoringAsciiCase("ACT1.POD", "act2.pod"));

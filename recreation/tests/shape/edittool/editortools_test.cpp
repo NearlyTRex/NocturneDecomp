@@ -56,9 +56,6 @@ TEST(CEditorTools, PublicInterface) {
                                  bool (CEditorTools::*)(const SFileSelectionOwners &,
                                                         std::string_view, std::string_view,
                                                         std::string_view, std::string &, bool)>);
-    static_assert(
-        std::is_same_v<decltype(&CEditorTools::showFilenameInputDialog),
-                       int (CEditorTools::*)(char *, char *, char *, char *, std::uint32_t)>);
     static_assert(std::is_same_v<decltype(&CEditorTools::promptForValidInteger),
                                  int (CEditorTools::*)(char *, int *, int, int, int, int)>);
     static_assert(std::is_same_v<decltype(&CEditorTools::promptForValidFloat),
@@ -89,10 +86,6 @@ TEST(CEditorTools, PublicInterface) {
         std::is_same_v<decltype(&CEditorTools::drawMousePointer), void (CEditorTools::*)(bool)>);
     static_assert(std::is_same_v<decltype(&CEditorTools::setMousePointerType),
                                  void (CEditorTools::*)(CEditorTools::EMouseCursorType, int, int)>);
-    static_assert(
-        std::is_same_v<decltype(&CEditorTools::getClipboardText), char *(CEditorTools::*)()>);
-    static_assert(std::is_same_v<decltype(&CEditorTools::setClipboardText),
-                                 void (CEditorTools::*)(std::string_view)>);
     static_assert(std::is_same_v<decltype(&CEditorTools::draw3DAxisLabels),
                                  void (CEditorTools::*)(float, int)>);
     static_assert(std::is_same_v<decltype(&CEditorTools::draw3DAxisLabelsAt),
@@ -356,6 +349,20 @@ TEST_F(CEditorToolsTest, AStatusMessageIsShownAloneInTheMiddleOfTheScreen) {
 TEST_F(CEditorToolsTest, TextIsCopiedToTheClipboard) {
     EXPECT_CALL(clipboard_, setClipboardText(std::string_view("a\nb\n")));
     editor_tools_.setClipboardText("a\nb\n");
+}
+
+// The text last set or read stands in while the clipboard holds none.
+TEST_F(CEditorToolsTest, AnEmptyClipboardGivesTheTextLastSetOrRead) {
+    EXPECT_CALL(clipboard_, getClipboardText())
+        .WillOnce(::testing::Return(""))
+        .WillOnce(::testing::Return(""))
+        .WillOnce(::testing::Return("read"))
+        .WillOnce(::testing::Return(""));
+    EXPECT_EQ(editor_tools_.getClipboardText(), "");
+    editor_tools_.setClipboardText("set");
+    EXPECT_EQ(editor_tools_.getClipboardText(), "set");
+    EXPECT_EQ(editor_tools_.getClipboardText(), "read");
+    EXPECT_EQ(editor_tools_.getClipboardText(), "read");
 }
 
 // A progress window on the 128x96 screen, in a font of the digits and ':' a pixel each, whose
