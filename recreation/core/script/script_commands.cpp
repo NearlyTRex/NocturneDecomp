@@ -247,28 +247,6 @@ Result checkSetIniInt(CScript & /*script*/, SScriptStatement &statement) {
                           "Error parsing setIniInt command parms");
 }
 
-// Running, it sets the game's letterbox.
-Result checkLetterbox(CScript & /*script*/, SScriptStatement &statement) {
-    const std::expected<std::string, std::string> mode =
-        parseArgument(statement.rest, kMaxShortArgument);
-    if (!mode) {
-        return std::unexpected(mode.error());
-    }
-    // By ELetterbox.
-    static constexpr std::array<std::string_view, 3> kModes{"false", "true", "bottom"};
-    const auto *found = std::ranges::find_if(kModes, [&mode](std::string_view known) {
-        return common::equalsIgnoringAsciiCase(*mode, known);
-    });
-    if (found == kModes.end()) {
-        return std::unexpected(std::format("Invalid letterBox mode: {}", *mode));
-    }
-    if (statement.running) {
-        statement.owners.game.letterbox_mode =
-            static_cast<ELetterbox>(std::distance(kModes.begin(), found));
-    }
-    return {};
-}
-
 // The shipped game refused removeKeys in a network game; there it takes every hero's keys.
 Result checkRemoveKeys(CScript & /*script*/, SScriptStatement &statement) {
     int key_type = 0;
@@ -326,6 +304,29 @@ Result checkWait(CScript & /*script*/, SScriptStatement &statement) {
 }
 
 } // namespace
+
+// Running, it sets the game's letterbox and forgets the skip label.
+CScript::CommandResult CScript::checkLetterbox(CScript &script, SStatement &statement) {
+    const std::expected<std::string, std::string> mode =
+        parseArgument(statement.rest, kMaxShortArgument);
+    if (!mode) {
+        return std::unexpected(mode.error());
+    }
+    // By ELetterbox.
+    static constexpr std::array<std::string_view, 3> kModes{"false", "true", "bottom"};
+    const auto *found = std::ranges::find_if(kModes, [&mode](std::string_view known) {
+        return common::equalsIgnoringAsciiCase(*mode, known);
+    });
+    if (found == kModes.end()) {
+        return std::unexpected(std::format("Invalid letterBox mode: {}", *mode));
+    }
+    if (statement.running) {
+        statement.owners.game.letterbox_mode =
+            static_cast<ELetterbox>(std::distance(kModes.begin(), found));
+        script.skip_label_.reset();
+    }
+    return {};
+}
 
 Result consumeScanned(SScriptStatement &statement, std::optional<std::size_t> taken,
                       std::string_view error) {
@@ -433,7 +434,7 @@ const CScript::SCommand *CScript::findCommand(std::string_view name) {
         SCommand{.name = "setLightFilterFrame", .check = &checkEventCommand},
         SCommand{.name = "setModelState", .check = &checkEventCommand},
         SCommand{.name = "setSayTimeOverride", .check = &checkSetSayTimeOverride},
-        SCommand{.name = "setSkipLabel", .check = &checkSetSkipLabel},
+        SCommand{.name = "setSkipLabel", .check = &checkSetSkipLabel, .runs = true},
         SCommand{.name = "setSpeaker", .check = &checkSetSpeaker},
         SCommand{.name = "setTimeFactor", .check = &checkSetTimeFactor},
         SCommand{.name = "setTimer", .check = &checkEventCommand},

@@ -137,8 +137,9 @@ void CGame::setScreenResolutionAndDisplayFangs(const SGameSessionOwners &session
 // deferred: the console's system memory, swap file and heap lines, with a platform memory report
 //   and CEditorTools::displayMemoryDiagnostics
 // deferred: clearing the camera view, pause, debug, cheat, subtitle, console, render mode,
-//   overlay bitmap, cinematic skip, control block, goggles and flashlight flags, and the modal
-//   dialog, with processHotkeys, processFrame and CScript::step's allowHeroControls
+//   overlay bitmap, control block, goggles and flashlight flags, and the modal dialog, with
+//   processHotkeys, processFrame and CScript::step's allowHeroControls
+// A cinematic's skip is forgotten.
 // deferred: forgetting each hero's own light, the Baron's state and a helper's death (the decomp's
 //   hero_light, baron and helper_death resets), with CHero, CBaron and the helper's death hold
 // deferred: starting the session's autosave (the decomp's nocturne_autosave_session_start), with
@@ -166,8 +167,9 @@ void CGame::setScreenResolutionAndDisplayFangs(const SGameSessionOwners &session
 // deferred: BW3's music stepped after the controls, with CGame::updateMusic
 // deferred: BW1-3's dead hero's goggles taken off and the field notes and puzzle put away after
 //   the controls, with the goggles, CFieldNotes and CPuzzle
-// deferred: the director left alone while a cinematic skips, a sim frame is pending or the goggles
-//   are on, with skipCinematic, CNetGame's sim frames and the goggles
+// The director is left alone while a cinematic skips.
+// deferred: the director left alone while a sim frame is pending or the goggles are on, with
+//   CNetGame's sim frames and the goggles
 // deferred: BW1-3's director made to choose whenever no camera is shown, active or not, the
 //   focus marked changed past the cooldown (the original's 2), with a manifest key for BW1-3's
 //   director
@@ -175,12 +177,9 @@ void CGame::setScreenResolutionAndDisplayFangs(const SGameSessionOwners &session
 //   processHotkeys' goggles
 // deferred: a client leaving a game whose host stopped answering or ended it (the decomp's
 //   NETPLAY), with CNetGame::initializeNetworkToJoin
-// deferred: the pause menu's Load game, Save game and Skip cinematic, the skip's frames run
-//   unpresented after it, with promptLoadGame, saveGame and skipCinematic
+// deferred: the pause menu's Load game and Save game, with promptLoadGame and saveGame
 // deferred: the pause menu's Warps, greyed out under a letterbox (the decomp's CHEAT_MENU), with
 //   the warps menu
-// deferred: BW1-3's iris put away as a cinematic is skipped (their resetIrisFade), with
-//   skipCinematic
 // The pause menu holds the sound where it is (the decomp's PAUSE_SOUND), in place of the
 // shipped shutdown and init, which lose a dialogue line and start the music again: Return, Save
 // or Options let the held sounds go after stopping the menu's own; Load, Warps, Skip cinematic
@@ -197,8 +196,8 @@ void CGame::setScreenResolutionAndDisplayFangs(const SGameSessionOwners &session
 //   decomp's NETPLAY), with CNetGame::initializeNetworkToHost and initializeNetworkToJoin
 // deferred: BW1's and BW3's teleport skipping the rest of the frame from Escape on, with
 //   CDemonMission::setTeleportTarget
-// deferred: the frame left unpresented, only the window's messages handled, while a cinematic
-//   skips or a sim frame is pending, with skipCinematic and CNetGame's sim frames
+// A cinematic's skipped frames aren't presented, only the window's messages handled.
+// deferred: the frame left unpresented while a sim frame is pending, with CNetGame's sim frames
 // deferred: BW1's and BW3's screen cleared before each of a camera's first three frames, with
 //   the screen clear count's reset
 // deferred: the frames counted, with processCheatCodes' frame rate
@@ -235,6 +234,7 @@ int CGame::runGameSession(const SGameSessionOwners &session) {
     session.console.printf(std::format("{}\n\n", session.build_version));
     is_processing = 0;
     time_scale_factor = 1.0F;
+    skipping_cinematic = false;
     game_active = true;
     camera_debug = false;
     console_enabled = false;
@@ -295,7 +295,7 @@ bool CGame::playSession(const SGameSessionOwners &session) {
         processHotkeys(session);
         updateStatusDisplays();
         playerControls(session);
-        if (game_active) {
+        if (game_active && !skipping_cinematic) {
             directSession(session);
         }
         processFrame(session);
@@ -303,8 +303,8 @@ bool CGame::playSession(const SGameSessionOwners &session) {
         if (pause == EPauseMenu::Quit) {
             return false;
         }
-        // The frame the menu closes on isn't presented.
-        if (pause == EPauseMenu::Closed) {
+        // The frame the menu closes on isn't presented, nor a skip's.
+        if (pause == EPauseMenu::Closed || skipping_cinematic) {
             raw_input.processWindowMessages();
         } else {
             owners_.screen.swapBuffers();
@@ -320,8 +320,12 @@ bool CGame::playSession(const SGameSessionOwners &session) {
         if (session.script.isMissionEnded()) {
             return true;
         }
+        // A skip picked in the first frame leaves the start to the skip's end, where the
+        // original's sound started for the frames it skips.
         if (!audio_started) {
-            session.sound.init(getSoundScene(session));
+            if (!skipping_cinematic) {
+                session.sound.init(getSoundScene(session));
+            }
             audio_started = true;
         }
     }
@@ -417,12 +421,15 @@ bool CGame::showPauseMenu(const SGameSessionOwners &session) {
         }
         break;
     case kSkipCinematicItem:
-        quitNotPorted("CScript", "skipCinematic");
+        skipCinematic(session);
+        break;
     default:
         break;
     }
     owners_.two_d.clearInputAndWait();
-    session.sound.resumeSounds(getSoundScene(session));
+    if (!skipping_cinematic) {
+        session.sound.resumeSounds(getSoundScene(session));
+    }
     return false;
 }
 
@@ -442,6 +449,14 @@ void CGame::showPauseOptions(const SGameSessionOwners &session) {
                                            : owners_.fonts.getSmallEditorFont());
     session.set.renderScene();
     session.set.renderStaticLights();
+}
+
+// The iris is put away first, as BW1-3's resetIrisFade did; Nocturne left a fade going on through
+// the skip. The sound, shut down as Skip was picked, starts again once the skip is over, where
+// BW3's started at once.
+void CGame::skipCinematic(const SGameSessionOwners &session) {
+    iris_fade_ = EIrisFade::Idle;
+    skipping_cinematic = !session.script.skipCinematic();
 }
 
 // Escape on it shows it again. It ends once the window closes, which the original's never did.

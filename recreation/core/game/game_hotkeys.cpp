@@ -58,8 +58,9 @@ void stepAmbientLight(const SGameSessionOwners &session, float step) {
 //   turning the view off (the decomp's debug_window, DEBUG_WINDOW), with
 //   CDemonSet::renderLightDebugView and a second platform window
 // deferred: nothing while a modal dialog is up, with the pause menu's network dialogs
-// deferred: edit mode and its cameras left alone while a cinematic skips, and the agreed skip
-//   polled (the decomp's net_skip.h nocturne_net_skip_poll), with processFrame's cinematic skip
+// Edit mode and its cameras are left alone while a cinematic skips.
+// deferred: the agreed skip polled (the decomp's net_skip.h nocturne_net_skip_poll), with the
+//   host's and the client's skip votes
 // deferred: the script's change of focus forgotten as edit mode ends, with the teleport
 //   CDemonMission::process takes from setTeleportTarget
 // deferred: the sound shut down as the game pauses and started again as it resumes, with
@@ -77,15 +78,8 @@ void stepAmbientLight(const SGameSessionOwners &session, float step) {
 //   view, resuming it, and resetting its dialog, with CScript::resetDialogState
 // nocedit 0x004dcee0
 void CGame::processHotkeys(const SGameSessionOwners &session) {
-    if (developer_mode && takeAction(EGameAction::EditMode)) {
-        game_active = !game_active;
-        if (game_active) {
-            static_cast<void>(
-                session.set.evaluateVirtualDirector(session.script.getFocusActor(), 1));
-        }
-    }
-    if (!game_active) {
-        stepEditModeCamera(session);
+    if (!skipping_cinematic) {
+        processEditModeKeys(session);
     }
     if (developer_mode && takeAction(EGameAction::Pause)) {
         togglePause();
@@ -120,6 +114,20 @@ void CGame::processHotkeys(const SGameSessionOwners &session) {
         stepAmbientLight(session, -kAmbientStep);
     } else if (developer_mode && takeAction(EGameAction::AmbientUp)) {
         stepAmbientLight(session, kAmbientStep);
+    }
+}
+
+// Leaving edit mode lets the director choose again.
+void CGame::processEditModeKeys(const SGameSessionOwners &session) {
+    if (developer_mode && takeAction(EGameAction::EditMode)) {
+        game_active = !game_active;
+        if (game_active) {
+            static_cast<void>(
+                session.set.evaluateVirtualDirector(session.script.getFocusActor(), 1));
+        }
+    }
+    if (!game_active) {
+        stepEditModeCamera(session);
     }
 }
 

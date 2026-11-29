@@ -39,6 +39,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <format>
 #include <memory>
 #include <optional>
 #include <string>
@@ -59,6 +60,8 @@ constexpr engine::EInputCodeType kUp = engine::EInputCodeType::DIK_UP;
 // The pause menu's Options picked, then, shown again on Options, Options again, then Return.
 constexpr std::array kOptionsTwiceThenReturn = {kDown, kReturn, kReturn, kUp, kReturn};
 constexpr engine::EInputCodeType kEscape = engine::EInputCodeType::DIK_ESCAPE;
+// The pause menu's Skip cinematic, below its five other lines.
+constexpr std::array kSkipCinematic = {kDown, kDown, kDown, kDown, kDown, kReturn};
 // The Game Over menu's Quit, under its Load game.
 constexpr std::array kGameOverQuit = {kDown, kReturn};
 
@@ -625,13 +628,75 @@ TEST_F(CGameSessionTest, AHeldSoundOptionsLostStartsAgain) {
     EXPECT_TRUE(playing_after);
 }
 
-// A full letterbox's cinematic can be skipped from the menu.
-TEST_F(CGameSessionTest, ALetterboxedCinematicCanBeSkipped) {
-    game_.letterbox_mode = ELetterbox::On;
+// A cinematic up from the script's initSection, idling until its end at done, which letterbox's
+// down at; skip_label, when given, sets its skip label to done.
+std::string cinematicScript(std::string_view skip_label) {
+    return std::format(":wait\nidle\nidle\n:done\nletterbox(false)\n:loop\nidle\ngoto loop\n"
+                       ":initSection\nletterbox(true)\n{}:initSectionEnd\n",
+                       skip_label);
+}
+
+// A full letterbox's cinematic with a skip label runs to its end at once, and the sound, shut
+// down as Skip is picked, starts again as the menu closes.
+TEST_F(CGameSessionTest, ASkippedCinematicWithASkipLabelEndsAtOnce) {
+    givenAnOutput();
+    givenScript(cinematicScript("setSkipLabel(done)\n"));
+    script_.executeInitSection();
+    bool busy_after = false;
+    ELetterbox letterbox_after = ELetterbox::On;
+    ON_CALL(game_parts_.getRawInput(), processWindowMessages()).WillByDefault([&] {
+        busy_after = sound_main_.isSoundBusy();
+        letterbox_after = game_.letterbox_mode;
+    });
     escape();
-    pressInTurn({kDown, kDown, kDown, kDown, kDown, kReturn});
-    const auto play_on = [this] { static_cast<void>(play(kGuardFrames)); };
-    expectEachQuitsNotPorted("CScript", {{"skipCinematic", play_on}});
+    pressInTurn(kSkipCinematic);
+    EXPECT_EQ(play(1), 0);
+    EXPECT_EQ(letterbox_after, ELetterbox::Off);
+    EXPECT_TRUE(busy_after);
+    EXPECT_FALSE(game_.skipping_cinematic);
+}
+
+// Without a skip label the cinematic's frames run a quarter second each, undrawn and unheard,
+// until the script puts the letterbox down; the frame it does is drawn, the sound started again.
+TEST_F(CGameSessionTest, ASkippedCinematicWithoutALabelRunsItsFramesUndrawn) {
+    givenAnOutput();
+    givenScript(cinematicScript(""));
+    script_.executeInitSection();
+    std::vector<bool> busy_while_skipping;
+    ON_CALL(game_parts_.getRawInput(), processWindowMessages()).WillByDefault([&] {
+        if (game_.skipping_cinematic) {
+            busy_while_skipping.push_back(sound_main_.isSoundBusy());
+        }
+        // A skip that never ends presents nothing to close the window on.
+        window_closed_ = busy_while_skipping.size() > static_cast<std::size_t>(kGuardFrames);
+    });
+    // Each frame presented: the letterbox, and whether the sound runs; the session's last is its
+    // startup picture.
+    std::vector<ELetterbox> letterbox_presented;
+    std::vector<bool> busy_presented;
+    ON_CALL(game_screen_, swapBuffers()).WillByDefault([&] {
+        ++frames_;
+        letterbox_presented.push_back(game_.letterbox_mode);
+        busy_presented.push_back(sound_main_.isSoundBusy());
+    });
+    escape();
+    pressInTurn(kSkipCinematic);
+    EXPECT_EQ(play(1), 0);
+    // The menu's frame, one taking the menu's frame's time of none, then the script's two idles.
+    EXPECT_EQ(busy_while_skipping, (std::vector<bool>{false, false, false, false}));
+    EXPECT_EQ(letterbox_presented, (std::vector<ELetterbox>{ELetterbox::Off, ELetterbox::Off}));
+    EXPECT_EQ(busy_presented, (std::vector<bool>{true, false}));
+    EXPECT_FALSE(game_.skipping_cinematic);
+}
+
+// The session's opening iris is put away as the cinematic is skipped.
+TEST_F(CGameSessionTest, ASkipPutsTheIrisAway) {
+    givenScript(cinematicScript("setSkipLabel(done)\n"));
+    script_.executeInitSection();
+    escape();
+    pressInTurn(kSkipCinematic);
+    play(1);
+    EXPECT_EQ(game_.getIrisFade(), EIrisFade::Idle);
 }
 
 // Under the bottom bar alone, there is no skip, and Save game can't be picked; the menu's next

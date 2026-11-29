@@ -1,3 +1,4 @@
+#include "common/error/error.h"
 #include "core/game/game.h"
 #include "core/game/letterbox.h"
 #include "core/script/script.h"
@@ -8,6 +9,7 @@
 #include <gtest/gtest.h>
 
 #include <string>
+#include <string_view>
 
 namespace nocturne::core {
 namespace {
@@ -179,6 +181,74 @@ TEST_F(CScriptProcessTest, StartingTheScriptRunsItAgain) {
     frame();
     frame();
     frame(1);
+}
+
+// A cinematic up, its skip label set after the letterbox, and its end at the label.
+constexpr std::string_view kSkippableCinematic =
+    "letterbox(true)\nsetSkipLabel(done)\nidle\nidle\n:done\nletterbox(false)\nidle\n";
+
+TEST_F(CScriptProcessTest, WithoutASkipLabelASkipRunsNothing) {
+    load("letterbox(true)\nidle\n");
+    frame();
+    EXPECT_FALSE(script_.skipCinematic());
+    EXPECT_TRUE(letterboxed());
+}
+
+TEST_F(CScriptProcessTest, ASkipRunsFromItsLabelUntilTheLetterboxIsDown) {
+    load(std::string(kSkippableCinematic));
+    frame();
+    EXPECT_TRUE(script_.skipCinematic());
+    EXPECT_FALSE(letterboxed());
+    // It stopped past the letterbox, so the next frame idles there rather than running on.
+    frame();
+    EXPECT_FALSE(letterboxed());
+}
+
+// letterbox forgets the label, as the script's start does.
+TEST_F(CScriptProcessTest, TheLetterboxOrTheStartForgetsTheSkipLabel) {
+    load("setSkipLabel(done)\nletterbox(true)\nidle\n:done\nletterbox(false)\nidle\n");
+    frame();
+    EXPECT_FALSE(script_.skipCinematic());
+    load(std::string(kSkippableCinematic));
+    frame();
+    script_.initRuntime();
+    EXPECT_FALSE(script_.skipCinematic());
+}
+
+TEST_F(CScriptProcessTest, ASkipStopsWhereTheMissionEnds) {
+    load("letterbox(true)\nsetSkipLabel(done)\nidle\n:done\nend\n");
+    frame();
+    EXPECT_TRUE(script_.skipCinematic());
+    EXPECT_TRUE(letterboxed());
+}
+
+// The error is shown, and the skip goes on past it.
+TEST_F(CScriptProcessTest, AnErrorInASkipIsShownAndTheSkipRunsOn) {
+    load("letterbox(true)\nsetSkipLabel(done)\nidle\n:done\nreturn\nletterbox(false)\nidle\n");
+    frame();
+    EXPECT_CALL(raw_input_, getNextKeypress(_)).WillOnce(Return('x'));
+    EXPECT_TRUE(script_.skipCinematic());
+    EXPECT_FALSE(letterboxed());
+}
+
+// The 301st step quits, naming the line the skip was going on to.
+TEST_F(CScriptProcessTest, ASkipOfMoreThanThreeHundredStepsIsALoop) {
+    load("letterbox(true)\nsetSkipLabel(done)\nidle\n:done\ngoto done\n");
+    frame();
+    EXPECT_THAT([this] { static_cast<void>(script_.skipCinematic()); },
+                ::testing::ThrowsMessage<common::CFatalError>(::testing::StrEq(
+                    "Infinite loop detected trying to skip cinematic, at script line 5")));
+}
+
+// A breakpoint's stop doesn't hold the frames a skip runs.
+TEST_F(CScriptProcessTest, WhileACinematicSkipsAStoppedScriptRunsAgain) {
+    load("breakPoint\nletterbox(true)\nidle\n");
+    frame();
+    frame();
+    EXPECT_FALSE(letterboxed());
+    game_.skipping_cinematic = true;
+    frame();
+    EXPECT_TRUE(letterboxed());
 }
 
 } // namespace

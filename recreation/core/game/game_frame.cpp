@@ -34,6 +34,8 @@ constexpr int kBorderColor = 0;
 constexpr int kMemoryLineUp = 0x42;
 // The world's 24.8 fixed point.
 constexpr double kFixed8ToFloat = 1.0 / 256.0;
+// A skipped cinematic's frames each take this long.
+constexpr float kSkippedFrameSeconds = 0.25F;
 
 [[nodiscard]] common::CVector3f fromFixed8(const common::CVector3i &point) {
     return {.x = static_cast<float>(static_cast<double>(point.x) * kFixed8ToFloat),
@@ -46,9 +48,10 @@ constexpr double kFixed8ToFloat = 1.0 / 256.0;
 // The scene is drawn, the game and its sounds moved on unless paused, the clock and the network
 // game served, and the 2D drawn over it. Paused, the hero is flown by the slew keys instead, and
 // the pointer drawn.
-// deferred: a cinematic skip's or a pending sim frame's frame, unpaused and not drawn: the
-//   client's frame, the game processed, the clock stepped a quarter second while skipping and by
-//   updateDT otherwise, then the server's frame, with skipCinematic and CNetGame's sim frames
+// A cinematic's skipped frame is unpaused and not drawn: the client's frame, the game processed
+// with its sounds left alone, the clock stepped a quarter second, then the server's frame.
+// deferred: a pending sim frame's frame run so, its clock stepped by updateDT, with CNetGame's
+//   sim frames
 // deferred: the screen paint time printed while profiling, with processCheatCodes' profile mode
 // deferred: the screen cleared first while the light view is on or the session asks, with
 //   processHotkeys' light view and runGameSession's clear
@@ -93,6 +96,14 @@ constexpr double kFixed8ToFloat = 1.0 / 256.0;
 // nocedit 0x004da100
 void CGame::processFrame(const SGameSessionOwners &session) {
     owners_.special.setRenderedTriangleCount(0);
+    if (skipping_cinematic) {
+        is_paused = false;
+        session.net_game.processClientFrame();
+        process(session);
+        slamDT(kSkippedFrameSeconds);
+        session.net_game.processServerFrame();
+        return;
+    }
     const bool external = owners_.special.getUseExternalRenderer();
     if (external) {
         owners_.screen.openScreenDevice();

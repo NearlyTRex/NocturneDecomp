@@ -269,6 +269,8 @@ public:
     bool is_paused = false;
     // As the script last set it.
     ELetterbox letterbox_mode = ELetterbox::Off;
+    // A cinematic skipped with no skip label: its frames run undrawn until the letterbox is down.
+    bool skipping_cinematic = false;
 
     // The gamma a session plays at is held between a half and one, 16.16.
     static constexpr int kMinGamma = 0x8000;
@@ -312,6 +314,8 @@ private:
     [[nodiscard]] bool takeAction(EGameAction action);
     [[nodiscard]] bool isOutranked(const SKeyChord &chord, EGameAction action) const;
     void stepGamma(const SGameSessionOwners &session, int step);
+    // The developer's edit mode toggled, then its cameras stepped while it is on.
+    void processEditModeKeys(const SGameSessionOwners &session);
     // Edit mode's previous or next camera, as the keys ask.
     void stepEditModeCamera(const SGameSessionOwners &session);
     void togglePause();
@@ -350,6 +354,12 @@ private:
     // The Options screen in the front end's mode, then the game's mode, camera and scene back
     // for the pause menu to show over again.
     void showPauseOptions(const SGameSessionOwners &session);
+    // The script run to its skip label's end at once, or else the cinematic's frames run undrawn
+    // until the letterbox is down.
+    void skipCinematic(const SGameSessionOwners &session);
+    // A skip's frame once the script has moved on: once the letterbox is down the skip ends, the
+    // sound starting again and the director choosing for the focus; until then the input waits.
+    void processCinematicSkip(const SGameSessionOwners &session);
     // Shown again until Quit is picked, or the window closes.
     void showGameOverMenu(const SGameSessionOwners &session) const;
     void processKeyboardControls(const SGameSessionOwners &session, SPlayerInput &input);

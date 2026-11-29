@@ -162,6 +162,17 @@ TEST_F(CGameHotkeysTest, EditModeStepsThroughTheCameras) {
     EXPECT_TRUE(game_.game_active);
 }
 
+// While a cinematic skips, edit mode doesn't toggle, nor do its cameras step.
+TEST_F(CGameHotkeysTest, ACinematicsSkipLeavesEditModeAlone) {
+    game_.developer_mode = true;
+    game_.skipping_cinematic = true;
+    press({EInputCodeType::DIK_LCONTROL, EInputCodeType::DIK_E});
+    EXPECT_TRUE(game_.game_active);
+    game_.game_active = false;
+    press({EInputCodeType::DIK_C});
+    EXPECT_EQ(set_.getSelectedCameraIndex(), 0);
+}
+
 // Ctrl+Y in developer mode; pausing lets go of the mouse's buttons, resuming leaves them.
 TEST_F(CGameHotkeysTest, PauseTurnsOnAndOffInDeveloperMode) {
     ::testing::NiceMock<engine::MockRawInput> &raw_input = game_parts_.getRawInput();

@@ -4,13 +4,21 @@
 #include "core/mission/demonmission.h"
 #include "core/script/script.h"
 #include "core/set/demonset.h"
+#include "core/sound/sound.h"
 #include "core/terrain/terrain.h"
 #include "core/water/water.h"
 #include "core/weather/weather.h"
+#include "engine/2d/2d.h"
 
 #include <cstdint>
 
 namespace nocturne::core {
+namespace {
+
+// The director's mode that switches even when a camera is chosen.
+constexpr int kDirectorSwitches = 2;
+
+} // namespace
 
 // The frame's draws come off the sim stream while it runs, seeded from the CRT's.
 // deferred: a network game's frame seeded from the host's seed, with
@@ -20,9 +28,6 @@ namespace nocturne::core {
 // deferred: BW2's alpha fade stepped after the iris, with CGame's alpha fade
 // deferred: the movie screen's filter stepped to the projector's next frame, with
 //   CFilterFX::openMovie
-// deferred: a skipped cinematic ended once the letterbox is down: the sound started again, the
-//   director choosing for the script's focus, the clock restarted and the focus change
-//   forgotten, or the input waited out while it is up, with skipCinematic
 // deferred: the blood's drops, splats and pools aging, with the gore's spawners (CGore's
 //   spawnBloodParticles, createGroundBloodSplat, createWallBloodSplat and createBloodPool)
 // deferred: the fire effects' particles moving and burning out, and their textures' frames
@@ -47,6 +52,7 @@ void CGame::process(const SGameSessionOwners &session) {
     session.actor.setRandomSeed(static_cast<std::uint32_t>(session.crt_random.rand()));
     updateFadeTransition();
     session.script.process();
+    processCinematicSkip(session);
     session.set.process();
     session.water.process();
     session.terrain.process(getDeltaTimeInt());
@@ -54,6 +60,23 @@ void CGame::process(const SGameSessionOwners &session) {
     session.set.processActors();
     session.mission.process();
     is_processing = 0;
+}
+
+// The director switches for the focus whatever camera is chosen, and a new clock starts.
+void CGame::processCinematicSkip(const SGameSessionOwners &session) {
+    if (!skipping_cinematic) {
+        return;
+    }
+    if (letterbox_mode != ELetterbox::Off) {
+        owners_.two_d.clearInputAndWait();
+        return;
+    }
+    skipping_cinematic = false;
+    session.sound.init(getSoundScene(session));
+    static_cast<void>(
+        session.set.evaluateVirtualDirector(session.script.getFocusActor(), kDirectorSwitches));
+    saveClockTime();
+    static_cast<void>(session.script.takeFocusActorChanged());
 }
 
 } // namespace nocturne::core
