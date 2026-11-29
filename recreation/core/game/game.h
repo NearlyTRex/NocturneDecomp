@@ -48,8 +48,8 @@ struct SGameOwners {
 };
 
 // What a session plays with besides the game's own: the console it reports to, the scene camera,
-// the flashlight, the set it shows, the editor tools whose font follows the screen's size, the
-// version the console names, the fire effects, gore and inventory whose assets it loads, the
+// the flashlight, the set it shows, the script and events a save holds, the editor tools whose
+// font follows the screen's size, the version the console names, the fire effects, gore and inventory whose assets it loads, the
 // script whose focus the first camera shows, the network game it syncs and serves frames through,
 // the loading screen it puts away, the keys it masks, the mission whose local hero it plays, and
 // the display whose framing the HUD keeps to.
@@ -59,6 +59,7 @@ struct SGameSessionOwners {
     CDemonLight &flashlight;
     CDemonSet &set;
     CScript &script;
+    CEventList &events;
     shape::CEditorTools &editor_tools;
     std::string_view build_version;
     CFireEffect &fire;
@@ -182,7 +183,8 @@ public:
     // A story to play, or a chapter of one, then the mission it starts with is loaded and its
     // heroes made.
     void showChapterSelect(const SChapterSelectOwners &owners, EChapterSelectMode select_mode);
-    // The mission file last started; starting it again keeps its loaded models and textures.
+    // The mission file last started, or the save last written; starting it again keeps its loaded
+    // models and textures.
     [[nodiscard]] const std::string &getCurrentSaveFile() const;
     // In world units, as the player chose it.
     [[nodiscard]] int getFlashlightRange() const;
@@ -198,6 +200,9 @@ public:
     // The heading, then the act's play time and the game's, in seconds, and the enemies dead as
     // the last session ended and those killed in the acts before, as a save holds them.
     void saveGameStats(CSaveText &save) const;
+    // The game written to save\filename, compressed, which becomes the current save file; outside
+    // a cinematic, which an error box refuses, as does a file that won't write.
+    void saveGame(const SGameSessionOwners &session, std::string_view filename);
     void finishAct();
     // data\credits.txt up the right of the stats image to the credits music, until the music ends
     // or Cancel is pressed.

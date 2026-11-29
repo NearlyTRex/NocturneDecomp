@@ -19,7 +19,9 @@ public:
 
     // Room for dictionary_size codes, at least the single values.
     void init(int new_dict_size, int new_num_bits);
-    int findCode(int search_code, int start_index);
+    // The code of start_index's string and then search_code, or -1 when none is defined. Under no
+    // string, -1, it is the single value.
+    [[nodiscard]] int findCode(int search_code, int start_index) const;
     // A full table starts again from the single values instead, answering true.
     bool addNode(int code, int parent_index);
     int readCodeFromStream(SBitBuffer *bit_buffer, std::istream *istream, int *bytes_remaining);
@@ -28,7 +30,9 @@ public:
     // input runs out first.
     [[nodiscard]] int readCodeFromBuffer(SBitBuffer &bit_buffer,
                                          std::span<const std::byte> &input) const;
-    void writeCodeBits(int code_value, SBitBuffer *bit_buffer, std::ostream *ostream);
+    // Writes the code as readCodeFromBuffer reads it.
+    void writeCodeBits(int code_value, SBitBuffer &bit_buffer,
+                       std::vector<std::byte> &output) const;
     int writeCodeSequence(int code, std::ostream *ostream);
     // Appends the code's string, answering its first value.
     int decodeCodeToBuffer(int code, std::vector<std::uint8_t> &output) const;
@@ -38,6 +42,10 @@ private:
         int code = 0;
         // -1 for a single value.
         int parent_index = -1;
+        // The newest code whose parent this is, and the one before it of this one's parent; -1
+        // for none.
+        int first_child = -1;
+        int next_sibling = -1;
     };
 
     void initTable();

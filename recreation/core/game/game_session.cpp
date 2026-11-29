@@ -177,7 +177,8 @@ void CGame::setScreenResolutionAndDisplayFangs(const SGameSessionOwners &session
 //   processHotkeys' goggles
 // deferred: a client leaving a game whose host stopped answering or ended it (the decomp's
 //   NETPLAY), with CNetGame::initializeNetworkToJoin
-// deferred: the pause menu's Load game and Save game, with promptLoadGame and saveGame
+// deferred: the pause menu's Load game and Save game, with promptLoadGame, and saveGame's slot
+//   list and showFilenameInputDialog
 // deferred: the pause menu's Warps, greyed out under a letterbox (the decomp's CHEAT_MENU), with
 //   the warps menu
 // The pause menu holds the sound where it is (the decomp's PAUSE_SOUND), in place of the
@@ -414,7 +415,7 @@ bool CGame::showPauseMenu(const SGameSessionOwners &session) {
     case kLoadGameItem:
         quitNotPorted("CGame", "promptLoadGame");
     case kSaveGameItem:
-        quitNotPorted("CGame", "saveGame");
+        quitNotPorted("CGame", "saveGame's slot list");
     case kQuitItem:
         if (shape::CEditorTools::showDestructiveActionConfirmDialog(
                 session.pick_list, messages, messages.getLocalizedString("Quit"))) {

@@ -174,6 +174,7 @@ protected:
                                 .flashlight = *set_parts_.flashlight,
                                 .set = set_,
                                 .script = script_,
+                                .events = events_,
                                 .editor_tools = editor_tools_,
                                 .build_version = "1.2.3 (test)",
                                 .fire = fire_,

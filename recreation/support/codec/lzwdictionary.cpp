@@ -23,16 +23,36 @@ void CLZWDictionary::init(int new_dict_size, int new_num_bits) {
 }
 
 // nocedit 0x0043eef0
+// bw1 0x00443070
+// bw2 0x00434350
+// bw3 0x00440cd0
 void CLZWDictionary::initTable() {
     entry_count_ = 1 << num_bits_;
     for (int code = 0; code < entry_count_; ++code) {
-        node_table_[static_cast<std::size_t>(code)] = {.code = code, .parent_index = -1};
+        node_table_[static_cast<std::size_t>(code)] = {.code = code};
     }
     current_num_bits_ = num_bits_;
 }
 
-// deferred: each code's first longer string and the next of its parent's, with findCode
+// nocedit 0x0043ef50
+// bw1 0x004430d0
+// bw2 0x004343b0
+// bw3 0x00440d30
+int CLZWDictionary::findCode(int search_code, int start_index) const {
+    if (start_index < 0) {
+        return search_code;
+    }
+    int child = node_table_[static_cast<std::size_t>(start_index)].first_child;
+    while (child >= 0 && node_table_[static_cast<std::size_t>(child)].code != search_code) {
+        child = node_table_[static_cast<std::size_t>(child)].next_sibling;
+    }
+    return child;
+}
+
 // nocedit 0x0043ef90
+// bw1 0x00443110
+// bw2 0x004343f0
+// bw3 0x00440d70
 bool CLZWDictionary::addNode(int code, int parent_index) {
     if (static_cast<std::size_t>(entry_count_) >= node_table_.size()) {
         initTable();
@@ -41,8 +61,10 @@ bool CLZWDictionary::addNode(int code, int parent_index) {
     if ((entry_count_ & (entry_count_ - 1)) == 0) {
         ++current_num_bits_;
     }
-    node_table_[static_cast<std::size_t>(entry_count_)] = {.code = code,
-                                                           .parent_index = parent_index};
+    SNode &parent = node_table_[static_cast<std::size_t>(parent_index)];
+    node_table_[static_cast<std::size_t>(entry_count_)] = {
+        .code = code, .parent_index = parent_index, .next_sibling = parent.first_child};
+    parent.first_child = entry_count_;
     ++entry_count_;
     return false;
 }
@@ -69,6 +91,24 @@ int CLZWDictionary::readCodeFromBuffer(SBitBuffer &bit_buffer,
         }
     }
     return code;
+}
+
+// nocedit 0x0043f170
+// bw1 0x00443290
+// bw2 0x00434570
+// bw3 0x00440ef0
+void CLZWDictionary::writeCodeBits(int code_value, SBitBuffer &bit_buffer,
+                                   std::vector<std::byte> &output) const {
+    const int highest = entry_count_ - 1;
+    bool matching = true;
+    for (int bit = 1 << (current_num_bits_ - 1); bit != 0; bit >>= 1) {
+        if (matching && (highest & bit) == 0) {
+            continue;
+        }
+        const bool sent = (code_value & bit) != 0;
+        writeBitsToBuffer(bit_buffer, 1, sent ? 1 : 0, output);
+        matching = matching && sent;
+    }
 }
 
 // nocedit 0x0043f270

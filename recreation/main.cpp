@@ -459,6 +459,7 @@ private:
         .flashlight = flashlight_,
         .set = set_,
         .script = script_,
+        .events = events_,
         .editor_tools = editor_tools_,
         .build_version = nocturne::kBuildVersion,
         .fire = fire_effect_,

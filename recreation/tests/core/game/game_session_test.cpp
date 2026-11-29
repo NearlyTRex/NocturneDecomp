@@ -569,8 +569,8 @@ TEST_F(CGameSessionTest, ThePauseMenusOtherItemsAreNotPortedYet) {
         pressInTurn(keys);
         static_cast<void>(play(kGuardFrames));
     };
-    expectEachQuitsNotPorted(
-        "CGame", {{"promptLoadGame", [&] { pick(2); }}, {"saveGame", [&] { pick(3); }}});
+    expectEachQuitsNotPorted("CGame", {{"promptLoadGame", [&] { pick(2); }},
+                                       {"saveGame's slot list", [&] { pick(3); }}});
 }
 
 // Options shows in the front end's mode, and the pause menu shows again after it, in the game's
