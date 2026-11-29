@@ -24,6 +24,7 @@
 #include "engine/package/gamecontent.h"
 #include "engine/screendevice.h"
 #include "engine/special/special.h"
+#include "platform/filesystem.h"
 #include "shape/edittool/editortools.h"
 #include "tests/mocks/core/missionfixture.h"
 #include "tests/mocks/core/notportedcalls.h"
@@ -569,8 +570,18 @@ TEST_F(CGameSessionTest, ThePauseMenusOtherItemsAreNotPortedYet) {
         pressInTurn(keys);
         static_cast<void>(play(kGuardFrames));
     };
-    expectEachQuitsNotPorted("CGame", {{"promptLoadGame", [&] { pick(2); }},
-                                       {"saveGame's slot list", [&] { pick(3); }}});
+    expectEachQuitsNotPorted("CGame", {{"promptLoadGame", [&] { pick(2); }}});
+}
+
+// Save game opens the save list, and backing out of it plays on.
+TEST_F(CGameSessionTest, SaveGameOpensTheSaveList) {
+    escape();
+    pressInTurn({kDown, kDown, kDown, kReturn, kEscape});
+    EXPECT_CALL(file_system_, openFile(_, _)).Times(::testing::AnyNumber());
+    EXPECT_CALL(file_system_, openFile(_, platform::EFileMode::Write)).Times(0);
+    EXPECT_EQ(play(2), 0);
+    EXPECT_EQ(frames_, 2);
+    EXPECT_TRUE(keys_in_turn_.empty());
 }
 
 // Options shows in the front end's mode, and the pause menu shows again after it, in the game's

@@ -4,6 +4,7 @@
 #include "core/dfont/dfont.h"
 #include "core/frontend.h"
 #include "core/game/game.h"
+#include "core/game/saveslots.h"
 #include "core/inivar/inivar.h"
 #include "core/menu/attractmovies.h"
 #include "core/menu/menu.h"
@@ -166,9 +167,9 @@ void initFilters(const SGameSystemOwners &owners) {
 // g_AGPTextureMode to 2 for writeIniData's useAGPFlag, whose line is left as it is; checked for
 // MMX, which every host has; warned below 64MB of RAM and 200MB of swap, which no host the
 // enhanced game runs on is short of; and set a Matrox driver's registry value.
-// deferred: reading the save folder and each save's mission name beside findAllSoundFiles, so
-//   the save and load pickers open with nothing left to read (the decomp's save_slots.h
-//   nocturne_save_slots_prewarm, SAVE_SLOTS), with the save and load pickers
+// The save folder and each save's mission are read beside the sound files (the decomp's
+// save_slots.h nocturne_save_slots_prewarm, SAVE_SLOTS), so the save list opens with nothing left
+// to read.
 // nocedit 0x00507a60
 void initializeGameSystems(const SGameSystemOwners &owners) {
     // The ini is the game's, read before its pods mount, since it sets the checks they mount with.
@@ -215,6 +216,7 @@ void initializeGameSystems(const SGameSystemOwners &owners) {
     const std::uint64_t shown = owners.clock.getCounter();
     showLoadingScreen(owners);
     owners.sound.findAllSoundFiles();
+    owners.save_slots.refresh();
     owners.mission.reset();
     initFilters(owners);
     owners.mouse.load();

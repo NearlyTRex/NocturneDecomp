@@ -60,6 +60,8 @@ struct SGameSessionOwners {
     CDemonSet &set;
     CScript &script;
     CEventList &events;
+    // The save list a save not given a name picks from.
+    CSaveSlots &save_slots;
     shape::CEditorTools &editor_tools;
     std::string_view build_version;
     CFireEffect &fire;
@@ -203,8 +205,9 @@ public:
     // The game written to save\filename, compressed, which becomes the current save file; outside
     // a cinematic, which an error box refuses, as does a file that won't write.
     void saveGame(const SGameSessionOwners &session, std::string_view filename);
-    // As above, under a name asked for: with Ctrl held, typed into save\, the current save file's
-    // offered when it is a .noc, and the name always given that extension.
+    // As above, under a name asked for: a slot from the save list, or with Ctrl held one typed into
+    // save\, the current save file's offered when it is a .noc, and the name always given that
+    // extension.
     void saveGame(const SGameSessionOwners &session);
     void finishAct();
     // data\credits.txt up the right of the stats image to the credits music, until the music ends

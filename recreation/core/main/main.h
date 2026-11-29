@@ -36,6 +36,8 @@ struct SGameSystemOwners {
     std::function<bool(std::string_view, std::string_view)> play_movie;
     std::function<void(std::string_view)> set_title;
     CSound &sound;
+    // Read through behind the loading screen, so the save list has nothing left to read.
+    CSaveSlots &save_slots;
     CDemonMission &mission;
     std::span<CDemonFilter> global_filters;
     std::span<CDemonFilter> player_filters;

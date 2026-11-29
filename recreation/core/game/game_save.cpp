@@ -1,11 +1,11 @@
 #include "common/text/ascii.h"
 #include "common/text/path.h"
-#include "core/actor/notported.h"
 #include "core/actor/savetext.h"
 #include "core/event/eventlist.h"
 #include "core/fire/fireeffect.h"
 #include "core/game/game.h"
 #include "core/game/letterbox.h"
+#include "core/game/saveslots.h"
 #include "core/hero/hero.h"
 #include "core/mission/demonmission.h"
 #include "core/script/script.h"
@@ -22,6 +22,7 @@
 #include <cstddef>
 #include <format>
 #include <memory>
+#include <optional>
 #include <span>
 #include <string>
 #include <string_view>
@@ -111,19 +112,24 @@ void CGame::saveGame(const SGameSessionOwners &session, std::string_view filenam
     current_save_file_ = filename;
 }
 
-// The original split the name typed with _splitpath, so a '/' in it dropped what came before.
-// deferred: without Ctrl, the slot list (the decomp's SAVE_SLOTS), with nocturne_save_pick_slot
+// The decomp's save list is the way in (SAVE_SLOTS), which a pad can work; Ctrl reaches the typed
+// name the original asked for. The original split that name with _splitpath, so a '/' in it
+// dropped what came before.
 void CGame::saveGame(const SGameSessionOwners &session) {
     if (refuseCinematicSave(session)) {
+        return;
+    }
+    if (owners_.keys.getKeyState(engine::EInputCodeType::DIK_LCONTROL) == 0) {
+        if (const std::optional<std::string> slot =
+                session.save_slots.pickSaveSlot(session.pick_list)) {
+            saveGame(session, *slot);
+        }
         return;
     }
     std::string name;
     if (common::equalsIgnoringAsciiCase(common::pathExtension(current_save_file_),
                                         kSaveExtension)) {
         name = current_save_file_;
-    }
-    if (owners_.keys.getKeyState(engine::EInputCodeType::DIK_LCONTROL) == 0) {
-        quitNotPorted("CGame", "saveGame's slot list");
     }
     if (!session.editor_tools.showFilenameInputDialog(
             session.messages, session.messages.getLocalizedString("Save game"), kSaveDirectory,

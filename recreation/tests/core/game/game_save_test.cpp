@@ -15,7 +15,6 @@
 #include "platform/filesystem.h"
 #include "support/codec/lzwdecompress.h"
 #include "tests/mocks/core/missionfixture.h"
-#include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/testhero.h"
 #include "tests/mocks/engine/twodfixture.h"
 #include "tests/mocks/platform/memoryfile.h"
@@ -196,9 +195,20 @@ TEST_F(CGameSaveTest, NoNameIsAskedForDuringACinematic) {
     EXPECT_EQ(game_.getCurrentSaveFile(), "");
 }
 
-TEST_F(CGameSaveTest, TheSlotListIsNotPortedYet) {
-    expectEachQuitsNotPorted("CGame",
-                             {{"saveGame's slot list", [this] { game_.saveGame(session_); }}});
+// Without Ctrl, a slot from the save list.
+TEST_F(CGameSaveTest, ASaveIsPickedFromTheList) {
+    pressInTurn({engine::EInputCodeType::DIK_RETURN});
+    game_.saveGame(session_);
+    ASSERT_EQ(written_.size(), 1U);
+    EXPECT_THAT(written_.begin()->first, HasSubstr("SLOT01.NOC"));
+    EXPECT_EQ(game_.getCurrentSaveFile(), "SLOT01.NOC");
+}
+
+TEST_F(CGameSaveTest, BackingOutOfTheListSavesNothing) {
+    pressInTurn({engine::EInputCodeType::DIK_ESCAPE});
+    EXPECT_CALL(file_system_, openFile(_, platform::EFileMode::Write)).Times(0);
+    game_.saveGame(session_);
+    EXPECT_EQ(game_.getCurrentSaveFile(), "");
 }
 
 } // namespace

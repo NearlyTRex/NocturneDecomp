@@ -9,6 +9,7 @@
 #include "core/event/eventlist.h"
 #include "core/fire/fireeffect.h"
 #include "core/game/game.h"
+#include "core/game/saveslots.h"
 #include "core/gore/gore.h"
 #include "core/inv/inventoryassets.h"
 #include "core/level/levelloader.h"
@@ -28,6 +29,7 @@
 #include "engine/zraster/zraster.h"
 #include "platform/mrgltexturebasic.h"
 #include "platform/rendervertex.h"
+#include "shape/edittool/strlist.h"
 #include "sound/sndmain/sndmain.h"
 #include "support/newmsg/newmsg.h"
 #include "tests/mocks/core/gameparts.h"
@@ -169,12 +171,21 @@ protected:
     CDeformableModelManager deformable_models_{dosio_, demon_renderer_};
     // What the pause menu's Options does, nothing unless a test says.
     std::function<void()> show_options_ = [] {};
+    // Every file's time, as the player's clock shows it.
+    std::tm local_tm_{};
+    shape::CStrList::LocalTime local_time_ = [this](std::time_t) { return local_tm_; };
+    CSaveSlots save_slots_{{.file_system = file_system_,
+                            .dosio = dosio_,
+                            .local_time = local_time_,
+                            .messages = messages_,
+                            .content = game_parts_.getContent()}};
     SGameSessionOwners session_{.console = console_,
                                 .camera = *set_parts_.camera,
                                 .flashlight = *set_parts_.flashlight,
                                 .set = set_,
                                 .script = script_,
                                 .events = events_,
+                                .save_slots = save_slots_,
                                 .editor_tools = editor_tools_,
                                 .build_version = "1.2.3 (test)",
                                 .fire = fire_,
