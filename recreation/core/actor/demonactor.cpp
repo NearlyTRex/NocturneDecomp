@@ -6,6 +6,7 @@
 #include "core/actor/actor_functions.h"
 #include "core/actor/actorarchive.h"
 #include "core/actor/demonactortype.h"
+#include "core/actor/savetext.h"
 #include "core/box/boundingbox3d.h"
 
 #include <format>
@@ -279,6 +280,25 @@ void CDemonActor::archive(CActorArchive &actor_archive) {
     actor_archive.archiveEnum(lifecycle_state_, "wasCreated");
     actor_archive.archiveFloat(create_probability_, "createProb");
     actor_archive.archiveString(create_event_, "createEvent");
+}
+
+// The original also quit on an error writing its file, which writing text can't have.
+// nocedit 0x0040af30
+// bw1 0x0040adb0
+// bw2 0x0040b0a0
+// bw3 0x0040aff0
+void CDemonActor::save(CSaveText &save, const SActorArchiveOwners &owners) {
+    const std::string_view class_name = getActorClassName();
+    if (actor_name_.empty()) {
+        common::displayErrorAndQuit(std::format(
+            "CDemonActor::save - tried to save actor of class {} with no name", class_name));
+    }
+    save.write(std::format("{}{{ {} \"{}\"\n", save.getPrefix(), class_name, actor_name_));
+    save.indent(1);
+    CActorArchive actor_archive(save, *this, owners);
+    archive(actor_archive);
+    save.indent(-1);
+    save.write(std::format("{}}} {} \"{}\"\n", save.getPrefix(), class_name, actor_name_));
 }
 
 // The original also quit on a read error after the end tag, which text in memory can't have.

@@ -164,7 +164,12 @@ void CHero::archive(CActorArchive &actor_archive) {
     if (saved_version >= kGasMaskVersion) {
         actor_archive.archiveEnum(gas_mask_state_, "isWearingGasMask");
     }
-    if (saved_version >= kInventoryVersion) {
+    if (saved_version < kInventoryVersion) {
+        return;
+    }
+    if (actor_archive.isWriting()) {
+        inventory_.save(actor_archive);
+    } else {
         inventory_.load(actor_archive);
     }
 }

@@ -13,6 +13,7 @@
 #include "tests/mocks/core/testactor.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/core/testfieldsarchive.h"
+#include "tests/mocks/core/testsavearchive.h"
 #include "tests/mocks/engine/podfixture.h"
 
 #include <gmock/gmock.h>
@@ -101,21 +102,27 @@ protected:
     CTestActor crate_{kTestBaseType};
 };
 
-// PlatformSecretPanel of HQ-ACT1.MSN, moving and carrying a crate.
+// PlatformSecretPanel of HQ-ACT1.MSN, moving and carrying a crate, up to what it carries, then
+// after it.
+constexpr std::string_view kSecretPanelFields =
+    "\t\"SECRETPANEL2.KFM\"    // modelName\n\t\"CloseSecretPanel\"    // toStartEvent\n"
+    "\t\"OpenSecretPanel\"    // toEndEvent\n\t\"Stopped\"    // stopEvent\n"
+    "\t\"go.wav\"    // startSound\n\t\"halt.wav\"    // stopSound\n"
+    "\t\"door-slide1.wav\"    // activeSound\n\t\"\"    // courseFilename\n"
+    "\t44.4472,0.0128601,24.6236    // startPos\n\t1,0,0,0    // origOrient\n"
+    "\t44.6243,0.0128601,21.1569    // endPos\n\t0,1,0,0    // endOrient\n"
+    "\t3    // state\n\t0.5    // param\n\t2    // travelTimeToStart\n"
+    "\t3    // travelTimeToEnd\n\t7    // groundType\n\t1    // oneShot\n"
+    "\t1    // blockVirtualDirectorFlag\n\t1    // renderInBackgroundWhenNotMovingFlag\n"
+    "\t\"shhq0007\"    // cameraWhileMoving\n\t1    // plotAsBoxInShadow\n"
+    "\t1    // goalParam\n\t0.25    // currentMovementRate\n";
+constexpr std::string_view kSecretPanelAfterCarried =
+    "\t1    // pushFlag\n\t1    // recomputeFog\n\t0    // plotInShadowFlag\n";
+
 TEST_F(CPlatformArchiveTest, APlatformIsReadWithItsEndsAndWhatItCarries) {
-    read(11, "\t\"SECRETPANEL2.KFM\"    // modelName\n\t\"CloseSecretPanel\"    // toStartEvent\n"
-             "\t\"OpenSecretPanel\"    // toEndEvent\n\t\"Stopped\"    // stopEvent\n"
-             "\t\"go.wav\"    // startSound\n\t\"halt.wav\"    // stopSound\n"
-             "\t\"door-slide1.wav\"    // activeSound\n\t\"\"    // courseFilename\n"
-             "\t44.4472,0.0128601,24.6236    // startPos\n\t1,0,0,0    // origOrient\n"
-             "\t44.6243,0.0128601,21.1569    // endPos\n\t0,1,0,0    // endOrient\n"
-             "\t3    // state\n\t0.5    // param\n\t2    // travelTimeToStart\n"
-             "\t3    // travelTimeToEnd\n\t7    // groundType\n\t1    // oneShot\n"
-             "\t1    // blockVirtualDirectorFlag\n\t1    // renderInBackgroundWhenNotMovingFlag\n"
-             "\t\"shhq0007\"    // cameraWhileMoving\n\t1    // plotAsBoxInShadow\n"
-             "\t1    // goalParam\n\t0.25    // currentMovementRate\n\t2    // attachCount\n"
-             "\t\"Crate\"\t\t// attach actor\n\t\"(none)\"\t\t// attach actor\n\t1    // pushFlag\n"
-             "\t1    // recomputeFog\n\t0    // plotInShadowFlag\n");
+    read(11, std::format("{}\t2    // attachCount\n\t\"Crate\"\t\t// attach actor\n"
+                         "\t\"(none)\"\t\t// attach actor\n{}",
+                         kSecretPanelFields, kSecretPanelAfterCarried));
     EXPECT_EQ(platform_.getModel().getModelName(), "SECRETPANEL2.KFM");
     EXPECT_EQ(platform_.getToStartEvent(), "CloseSecretPanel");
     EXPECT_EQ(platform_.getToEndEvent(), "OpenSecretPanel");
@@ -142,6 +149,19 @@ TEST_F(CPlatformArchiveTest, APlatformIsReadWithItsEndsAndWhatItCarries) {
     EXPECT_TRUE(platform_.isPushed());
     EXPECT_TRUE(platform_.isFogRecomputed());
     EXPECT_FALSE(platform_.isPlottedInShadow());
+}
+
+// Saved, it is written as the mission held it, but for the attached actor it had lost.
+TEST_F(CPlatformArchiveTest, ASavedPlatformWritesWhatItCarries) {
+    read(11, std::format("{}\t2\n\t\"Crate\"\n\t\"(none)\"\n{}", kSecretPanelFields,
+                         kSecretPanelAfterCarried));
+    CTestSaveArchive save(platform_);
+    save.getSave().indent(1);
+    platform_.archive(save.get());
+    EXPECT_THAT(save.getText(),
+                ::testing::EndsWith(std::format("{}\t1    // attachCount\n"
+                                                "\t\"Crate\"\t\t// attach actor\n{}",
+                                                kSecretPanelFields, kSecretPanelAfterCarried)));
 }
 
 // One on a course has no ends of its own; before version 7 both trips took as long.

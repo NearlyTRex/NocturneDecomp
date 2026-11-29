@@ -4,8 +4,6 @@
 #include "common/math/vector3f.h"
 #include "core/fwd.h"
 
-#include <cstdio>
-
 namespace nocturne::core {
 
 // A box the physics moves: where it is, how it is turned, its size, and how fast it goes and
@@ -26,7 +24,8 @@ public:
     // A line, the box's version, a line, then its position, orientation as x, z and y, extents,
     // volume, velocity along its own axes, spin, and whether it is valid, a line each.
     void loadFromFile(common::CTextScanner &scanner);
-    void saveToFile(std::FILE *file_handle, char *indent_prefix);
+    // As loadFromFile reads it, each line at the save's level.
+    void saveToFile(CSaveText &save) const;
     void setupVelocities(common::CVector3f *linear_velocity, common::CVector3f *angular_velocity);
 
     [[nodiscard]] const common::CVector3f &getPosition() const;
@@ -47,6 +46,8 @@ private:
     common::CVector3f extents_;
     common::CVector3f linear_velocity_local_;
     common::CVector3f angular_velocity_;
+    // As the box was last set up with, which its mass is a 32nd of.
+    float volume_ = 0.0F;
     int validity_ = 0;
 };
 

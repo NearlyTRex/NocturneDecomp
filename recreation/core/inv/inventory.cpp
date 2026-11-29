@@ -11,6 +11,7 @@
 #include "core/actor/actorlookup.h"
 #include "core/actor/demonactor.h"
 #include "core/actor/demonactortype.h"
+#include "core/actor/savetext.h"
 #include "core/ammo/ammo.h"
 #include "core/weapon/weapon.h"
 
@@ -140,6 +141,46 @@ void CInventory::load(CActorArchive &actor_archive) {
         }
     }
     updateSelectedWeaponAmmoDisplay();
+}
+
+// The weapon held is its place among the items, or the item count with none.
+// nocedit 0x004ff210
+// bw1 0x004f95b0
+// bw2 0x004dc2c0
+// bw3 0x004dc560
+void CInventory::save(CActorArchive &actor_archive) const {
+    CSaveText &save = actor_archive.getSave();
+    save.write(std::format("{}{{ // Inventory\n", save.getPrefix()));
+    save.indent(1);
+    std::size_t weapon_index = 0;
+    while (weapon_index < items_.size() && items_[weapon_index].get() != selected_weapon_) {
+        ++weapon_index;
+    }
+    const std::string_view prefix = save.getPrefix();
+    save.write(std::format("{}// fileVersion\n{}{}\n", prefix, prefix, kClosedVersion));
+    save.write(std::format("{}// itemCount\n{}{}\n", prefix, prefix, items_.size()));
+    save.write(std::format("{}// currentWeapon\n{}{}\n", prefix, prefix, weapon_index));
+    save.write(std::format("{}// battery strength\n{}{:f}\n", prefix, prefix,
+                           static_cast<double>(battery_charge_)));
+    save.write(std::format("{}// actor name list\n", prefix));
+    saveItems(save);
+    save.write(std::format("{}// actor data list\n", prefix));
+    for (const std::unique_ptr<CDemonActor> &item : items_) {
+        item->save(save, actor_archive.getOwners());
+    }
+    save.indent(-1);
+    save.write(std::format("{}}} // End inventory\n", save.getPrefix()));
+}
+
+// nocedit 0x004ff3b0
+// bw1 0x004f9750
+// bw2 0x004dc460
+// bw3 0x004dc700
+void CInventory::saveItems(CSaveText &save) const {
+    for (const std::unique_ptr<CDemonActor> &item : items_) {
+        save.write(std::format("{}{} \"{}\"\n", save.getPrefix(), item->getActorClassName(),
+                               item->getActorName()));
+    }
 }
 
 // The original also quits when it doesn't yet own its items, which here it does from load on, and

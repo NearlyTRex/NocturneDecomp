@@ -169,6 +169,7 @@ class CRainDrop;
 class CRect;
 class CRock;
 class CRuleList;
+class CSaveText;
 class CScat;
 class CScreenModePage;
 class CScript;

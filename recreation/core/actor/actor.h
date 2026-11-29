@@ -7,6 +7,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <memory>
+#include <span>
 #include <string_view>
 #include <unordered_map>
 #include <vector>
@@ -33,6 +34,8 @@ public:
     // A new actor of the named class; fatal when the class is unknown or can't be created.
     [[nodiscard]] std::unique_ptr<CDemonActor> createActorByName(std::string_view class_name);
     [[nodiscard]] std::size_t getActorClassCount() const;
+    // In the order they were registered.
+    [[nodiscard]] std::span<const CDemonActorType *const> getActorClasses() const;
     // Forgets the versions a file saved its classes' fields in, so each reads as version 1.
     void resetActorTypeInfo();
     void setSavedVersion(const CDemonActorType &type, int saved_version);

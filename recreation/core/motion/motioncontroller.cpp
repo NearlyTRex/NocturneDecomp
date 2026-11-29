@@ -5,6 +5,7 @@
 #include "common/text/scanformat.h"
 #include "common/text/textscanner.h"
 #include "core/actor/notported.h"
+#include "core/actor/savetext.h"
 #include "core/motion/motionlist.h"
 
 #include <algorithm>
@@ -448,6 +449,21 @@ void CMotionController::load(common::CTextScanner &scanner) {
         common::displayErrorAndQuit("CMotionController::load - error parsing file");
     }
     scanner.skipLine();
+}
+
+// nocedit 0x0052e670
+// bw1 0x00525420
+// bw2 0x00504250
+// bw3 0x004fcd30
+void CMotionController::save(CSaveText &save) const {
+    if (current_motion_name_.empty() && motion_list_ == nullptr) {
+        common::displayErrorAndQuit(
+            "Tried to save motion controller state without setting motion list pointer!");
+    }
+    const std::string_view name =
+        current_motion_name_.empty() ? getCurrentMotion().motion_name : current_motion_name_;
+    save.write(std::format("{}\"{}\",{:g} // current motion name, curFrameNumber\n",
+                           save.getPrefix(), name, static_cast<double>(current_frame_number_)));
 }
 
 // nocedit 0x0052dcb0

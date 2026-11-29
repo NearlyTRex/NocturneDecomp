@@ -7,6 +7,7 @@
 #include "tests/mocks/core/testarchive.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/core/testfieldsarchive.h"
+#include "tests/mocks/core/testsavearchive.h"
 
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
@@ -98,6 +99,16 @@ TEST_F(CWayPointArchiveTest, AWayPointIsReadWithTheWaypointsItLeadsTo) {
     EXPECT_EQ(adjacent[0], &first_);
     EXPECT_EQ(adjacent[1], nullptr);
     EXPECT_EQ(adjacent[2], &second_);
+}
+
+// Saved, the count is the waypoints it leads to, one it lost written as none.
+TEST_F(CWayPointArchiveTest, ASavedWayPointWritesTheWaypointsItLeadsTo) {
+    read(2, "3\n\"WayPoint1\"\n\"Gone\"\n\"WayPoint2\"\n");
+    CTestSaveArchive save(waypoint_);
+    waypoint_.archive(save.get());
+    EXPECT_THAT(save.getText(), ::testing::EndsWith("3    // adjCount\n\"WayPoint1\"\n"
+                                                    "\"(none)\"\n\"WayPoint2\"\n"));
+    EXPECT_EQ(waypoint_.getAdjacentWaypoints().size(), 3U);
 }
 
 TEST_F(CWayPointArchiveTest, ANegativeCountLeadsNowhere) {

@@ -4,6 +4,7 @@
 #include "core/actor/actorarchive.h"
 #include "core/actor/demonactor.h"
 #include "core/actor/demonactortype.h"
+#include "core/actor/savetext.h"
 #include "core/charactr/character.h"
 #include "core/charactr/healthbarmode.h"
 #include "core/dmodel/keyframedmodel.h"
@@ -202,6 +203,22 @@ protected:
     CTestActor box_{kTestBaseType};
     CTestActor hook_{kTestBaseType};
 };
+
+// Saved, the hero's fields end with its inventory, a level in.
+TEST_F(CHeroArchiveTest, ASavedHeroEndsWithItsInventory) {
+    readWithInventory(12,
+                      "60\n{\n\"walk\",2.5\n}\n" + std::string(kParts) +
+                          "0\n\"(none)\"\n\"(none)\"\n\"(none)\"\n\"(none)\"\n\"(none)\"\n3\n2\n");
+    CSaveText save;
+    hero_.save(save, {.actor_classes = classes_, .actors = actors_, .crt_random = crt_});
+    EXPECT_THAT(save.getText(),
+                ::testing::EndsWith("\t2    // isWearingGasMask\n\t{ // Inventory\n"
+                                    "\t\t// fileVersion\n\t\t2\n\t\t// itemCount\n\t\t0\n"
+                                    "\t\t// currentWeapon\n\t\t0\n\t\t// battery strength\n"
+                                    "\t\t40.000000\n\t\t// actor name list\n"
+                                    "\t\t// actor data list\n\t} // End inventory\n"
+                                    "} CHero \"Gabriel\"\n"));
+}
 
 TEST_F(CHeroArchiveTest, AHeroIsReadWithAllItsFields) {
     readWithInventory(12, "60\n" + std::string(kMotion) + std::string(kParts) +

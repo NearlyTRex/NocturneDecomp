@@ -41,6 +41,7 @@
 #include <array>
 #include <format>
 #include <memory>
+#include <span>
 #include <string_view>
 
 namespace nocturne::core {
@@ -130,6 +131,10 @@ std::unique_ptr<CDemonActor> CActor::createActorByName(std::string_view class_na
 
 std::size_t CActor::getActorClassCount() const {
     return registrations_.size();
+}
+
+std::span<const CDemonActorType *const> CActor::getActorClasses() const {
+    return registrations_;
 }
 
 // The original set every class's version to 1; here a class not set reads as 1.

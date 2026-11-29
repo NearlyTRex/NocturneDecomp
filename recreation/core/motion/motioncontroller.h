@@ -4,7 +4,6 @@
 #include "core/fwd.h"
 #include "core/motion/motiontransitioncmd.h"
 
-#include <cstdio>
 #include <string>
 #include <string_view>
 
@@ -68,7 +67,9 @@ public:
     // Reads the motion and frame a file saved, as an index or a quoted name, to the end of the
     // line. Neither is fatal.
     void load(common::CTextScanner &scanner);
-    void save(std::FILE *file_handle, char *indent_prefix);
+    // The motion by name and the frame, on a line at the save's level. With no name it is the
+    // motion list's current motion's; with no motion list that is fatal.
+    void save(CSaveText &save) const;
     void render(CDemonActor *actor);
 
     [[nodiscard]] int getCurrentMotionIndex() const;

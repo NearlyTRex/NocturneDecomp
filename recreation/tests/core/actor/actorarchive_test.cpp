@@ -6,8 +6,10 @@
 #include "core/actor/actor.h"
 #include "core/actor/actorarchive.h"
 #include "core/actor/demonactor.h"
+#include "core/actor/savetext.h"
 #include "core/box/box.h"
 #include "core/cloth/clothlist.h"
+#include "core/dmodel/keyframedmodelinstance.h"
 #include "core/event/rulelist.h"
 #include "core/game/game.h"
 #include "core/location.h"
@@ -24,6 +26,7 @@
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
+#include <cstddef>
 #include <format>
 #include <functional>
 #include <string>
@@ -51,6 +54,15 @@ protected:
         CActorArchive archive(scanner, actor_, owners_);
         fields(archive);
         return std::string(scanner.readLine());
+    }
+
+    // Writes with a fresh archive into a save a level in, then gives what was written.
+    std::string write(const std::function<void(CActorArchive &)> &fields) {
+        CSaveText save;
+        save.indent(1);
+        CActorArchive archive(save, actor_, owners_);
+        fields(archive);
+        return save.getText();
     }
 
     void expectFatal(std::string_view text, const std::function<void(CActorArchive &)> &fields,
@@ -376,6 +388,137 @@ TEST_F(CActorArchiveTest, ItGivesTheVersionTheFileSavedAClassIn) {
     });
 }
 
+// Written, each value is at the save's level, as %g, its description a comment after it.
+TEST_F(CActorArchiveTest, AWrittenValueIsFollowedByItsDescription) {
+    CLocation location{.position = {.x = 1.5F, .y = -2.0F, .z = 0.1F}, .area_id = 3};
+    common::CVector3f orientation{.x = 1.0F, .y = 3.0F, .z = 2.0F};
+    common::CVector3f vector{.x = 123456789.0F, .y = 0.0F, .z = 1e-7F};
+    common::CQuaternion4f quaternion{.w = 1.0F, .x = 0.5F, .y = -2.0F, .z = 3.0F};
+    float value = 0.25F;
+    int count = -7;
+    bool flag = true;
+    EXPECT_EQ(write([&](CActorArchive &archive) {
+                  archive.archiveLocation(location, "location");
+                  archive.archiveOrientation(orientation, "orient");
+                  archive.archiveVector(vector, "v");
+                  archive.archiveQuaternion(quaternion, "q");
+                  archive.archiveFloat(value, "f");
+                  archive.archiveInteger(count, "i");
+                  archive.archiveFlag(flag, "flag");
+              }),
+              "\t3,1.5,-2,0.1    // location\n\t1,2,3    // orient\n"
+              "\t1.23457e+08,0,1e-07    // v\n\t1,0.5,-2,3    // q\n\t0.25    // f\n"
+              "\t-7    // i\n\t1    // flag\n");
+}
+
+// A field with no description ends its line there.
+TEST_F(CActorArchiveTest, AWrittenStringIsQuoted) {
+    std::string name = "Mob boss";
+    std::string empty;
+    EXPECT_EQ(write([&](CActorArchive &archive) {
+                  archive.archiveString(name, "");
+                  archive.archiveLocalizedString(empty, "descriptiveName");
+              }),
+              "\t\"Mob boss\"\n\t\"\"    // descriptiveName !LOCALIZE!\n");
+}
+
+// An actor is written by name, or as "(none)", its description two tabs on.
+TEST_F(CActorArchiveTest, AWrittenActorIsItsNameOrNone) {
+    CTestActor carried(kTestOtherType);
+    carried.setActorName("Crate");
+    CDemonActor *actor = &carried;
+    CDemonActor *none = nullptr;
+    EXPECT_EQ(write([&](CActorArchive &archive) {
+                  archive.archiveActor(actor, "carry actor");
+                  archive.archiveActor(none, "");
+              }),
+              "\t\"Crate\"\t\t// carry actor\n\t\"(none)\"\n");
+}
+
+// The lists are blocks, their entries a level further in.
+TEST_F(CActorArchiveTest, WrittenListsAreBlocks) {
+    CClothList cloth_list{game_parts_.getDosIo(), keyframed_models_};
+    cloth_list.setFilenames({"coat.cls", "skirt.cls"});
+    CRuleList rules;
+    rules.setRules({{.condition = "true", .event = "Open"}});
+    EXPECT_EQ(write([&](CActorArchive &archive) {
+                  archive.archiveClothList(cloth_list, "clothList");
+                  archive.archiveRules(rules, "openRules");
+              }),
+              "\t{ // clothList\n\t\t2 // clothCount\n\t\t\"coat.cls\"\n\t\t\"skirt.cls\"\n\t}\n"
+              "\t{ // openRules\n\t\t1 // ruleCount\n\t\t\"true\" => \"Open\"\n\t}\n");
+}
+
+// A box writes its state as %f, its volume the one it was set up with.
+TEST_F(CActorArchiveTest, AWrittenBoxIsItsStateInABlock) {
+    CBox box;
+    read("{\nv\n1\ns\n1,2,3\n0.5,0,0\n4,5,6\n7\n0,0,0\n0,0,0\n1\n}\n",
+         [&](CActorArchive &archive) { archive.archiveBox(box, "simBox"); });
+    EXPECT_EQ(write([&](CActorArchive &archive) { archive.archiveBox(box, "simBox"); }),
+              "\t{ // simBox\n\t\tboxVersion\n\t\t1\n\t\tboxStateInfo\n"
+              "\t\t1.000000,2.000000,3.000000\n\t\t0.500000,0.000000,0.000000\n"
+              "\t\t4.000000,5.000000,6.000000\n\t\t7.000000\n\t\t0.000000,0.000000,0.000000\n"
+              "\t\t0.000000,0.000000,0.000000\n\t\t1\n\t}\n");
+}
+
+// A model is its file name; a deformable one's motion is named, and its parts are all written.
+TEST_F(CActorArchiveTest, WrittenModelsAreTheirNamesMotionsAndParts) {
+    CKeyFramedModelInstance keyframed(keyframed_models_);
+    CDeformableModelInstance model(models_);
+    read("\"ZOMBIE2.DFM\"\n{\n\"run fast\" , 7.5\n}\n", [&](CActorArchive &archive) {
+        archive.archiveDeformableModelInstance(model, "modelName");
+        archive.archiveMotionState(model, "motion state");
+    });
+    model.setPartVisibility(1, EPartVisibility::kHidden);
+    model.setPartTextureSet(0, 2);
+    std::string parts = "\t\t1 0 ";
+    std::string sets = "\t\t2 ";
+    for (std::size_t part = 2; part < CDeformableModelInstance::kMaxParts; ++part) {
+        parts += "1 ";
+    }
+    for (std::size_t part = 1; part < CDeformableModelInstance::kMaxParts; ++part) {
+        sets += std::format("{} ", CDeformableModelInstance::kFirstTextureSet);
+    }
+    EXPECT_EQ(write([&](CActorArchive &archive) {
+                  archive.archiveKeyframedModelInstance(keyframed, "modelName");
+                  archive.archiveDeformableModelInstance(model, "modelName");
+                  archive.archiveMotionState(model, "motion state");
+                  archive.archivePartStatus(model, "partStatus");
+              }),
+              std::format("\t\"\"    // modelName\n\t\"ZOMBIE2.DFM\"    // modelName\n"
+                          "\t{{ // motion state\n\t\t\"run fast\",7.5 // current motion name, "
+                          "curFrameNumber\n\t}}\n\t{{ // partStatus\n\t\t30\n{}\n{}\n\t}}\n",
+                          parts, sets));
+}
+
+// Its saved state goes from the save back through the reader as it was.
+TEST_F(CActorArchiveTest, AWrittenFieldReadsBackAsItWas) {
+    CLocation location{.position = {.x = 1.5F, .y = -2.0F, .z = 0.125F}, .area_id = 3};
+    std::string name = "a b";
+    const std::string text = write([&](CActorArchive &archive) {
+        archive.archiveLocation(location, "location");
+        archive.archiveString(name, "");
+    });
+    CLocation read_location;
+    std::string read_name;
+    read(text, [&](CActorArchive &archive) {
+        archive.archiveLocation(read_location, "location");
+        archive.archiveString(read_name, "");
+    });
+    EXPECT_EQ(read_location.area_id, 3);
+    EXPECT_EQ(read_location.position.z, 0.125F);
+    EXPECT_EQ(read_name, "a b");
+}
+
+// Written, each class's fields are its latest version.
+TEST_F(CActorArchiveTest, WrittenEveryClassIsItsLatestVersion) {
+    classes_.setSavedVersion(kTestBaseType, 4);
+    static_cast<void>(write([&](CActorArchive &archive) {
+        EXPECT_TRUE(archive.isWriting());
+        EXPECT_EQ(archive.getSavedVersion(kTestBaseType), kTestBaseType.latest_version);
+    }));
+}
+
 // An actor whose own fields are CDemonActor's.
 class CDemonActorArchiveTest : public CActorArchiveTest {
 protected:
@@ -416,6 +559,37 @@ TEST_F(CDemonActorArchiveTest, AnOlderActorKeepsTheCreationDefaults) {
     EXPECT_EQ(actor_.getLifecycleState(), EActorLifecycleState::kNotCreated);
     EXPECT_EQ(actor_.getCreateProbability(), 1.0F);
     EXPECT_EQ(actor_.getCreateEvent(), "none");
+}
+
+// Saved, its tags name its class and itself around its fields, which are a level in.
+TEST_F(CDemonActorArchiveTest, ASavedActorIsItsFieldsBetweenItsTags) {
+    readAs(7, "2,1,2,3\n0.5,0.25,0.125\n1\n0.75\n\"boom\"\n");
+    CSaveText save;
+    actor_.save(save, owners_);
+    EXPECT_EQ(save.getText(),
+              "{ CTestLeaf \"Door\"\n\t2,1,2,3    // location\n\t0.5,0.25,0.125    // orient\n"
+              "\t1    // wasCreated\n\t0.75    // createProb\n\t\"boom\"    // createEvent\n"
+              "} CTestLeaf \"Door\"\n");
+}
+
+TEST_F(CDemonActorArchiveTest, AnActorWithNoNameCantBeSaved) {
+    actor_.setActorName("");
+    CSaveText save;
+    EXPECT_THAT([&] { actor_.save(save, owners_); },
+                ThrowsMessage<common::CFatalError>(StrEq(
+                    "CDemonActor::save - tried to save actor of class CTestLeaf with no name")));
+}
+
+// A save is never indented less than not at all.
+TEST(CSaveText, ItsLinesAreIndentedATabALevel) {
+    CSaveText save;
+    save.indent(2);
+    EXPECT_EQ(save.getPrefix(), "\t\t");
+    save.indent(-3);
+    EXPECT_EQ(save.getPrefix(), "");
+    save.write("a");
+    save.write("b");
+    EXPECT_EQ(save.getText(), "ab");
 }
 
 } // namespace

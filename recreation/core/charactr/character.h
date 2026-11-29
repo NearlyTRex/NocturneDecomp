@@ -156,6 +156,12 @@ protected:
     void archiveClothList(CActorArchive &actor_archive);
     void archiveLayerAction(CActorArchive &actor_archive);
     void clearGrabbedType();
+
+private:
+    // Written: how many hands carry something, then each such hand and what it carries.
+    void archiveCarriedActors(CActorArchive &actor_archive);
+
+protected:
     void setHealthBarMode(EHealthBarMode health_bar_mode);
     // Drawn into the camera's backdrop: a body left lying where it fell.
     void setRenderActive(bool render_active);

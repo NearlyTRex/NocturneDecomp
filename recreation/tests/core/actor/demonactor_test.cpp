@@ -177,7 +177,6 @@ TEST(CDemonActor, PublicInterface) {
                                  float (CDemonActor::*)(common::CVector3f *, common::CVector3f *,
                                                         SActorRayHit *, SCollisionInfo *, int,
                                                         CBoundingBox3D *)>);
-    static_assert(std::is_same_v<decltype(&CDemonActor::save), void (CDemonActor::*)(std::FILE *)>);
     static_assert(
         std::is_same_v<decltype(&CDemonActor::load),
                        void (CDemonActor::*)(common::CTextScanner &, const SActorArchiveOwners &)>);

@@ -1,5 +1,6 @@
 #include "core/gore/gore.h"
 
+#include "core/actor/savetext.h"
 #include "engine/drender/demonrenderer.h"
 #include "platform/mrgltexturebasic.h"
 
@@ -37,6 +38,17 @@ void CGore::loadAssets() {
         renderer_.captureTexture(texture);
     }
     renderer_.captureTexture(footstep_texture_);
+}
+
+// There are none of either yet, so both counts are 0.
+// deferred: each blood pool and splat, with the gore's spawners (createBloodPool,
+//   createGroundBloodSplat and createWallBloodSplat), which make them
+// nocedit 0x004ee290
+// bw1 0x004e6730
+// bw2 0x004c9f20
+// bw3 0x004cf0c0
+void CGore::save(CSaveText &save) {
+    save.write("--- Gore ---\n0\n0\n");
 }
 
 const platform::SMRGLTextureBasic &CGore::getBloodParticleTexture() const {

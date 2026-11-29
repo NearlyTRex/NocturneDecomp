@@ -1,6 +1,7 @@
 #include "common/error/fatalerror.h"
 #include "common/math/extendedfloat.h"
 #include "common/text/textscanner.h"
+#include "core/actor/savetext.h"
 #include "core/motion/motioncontroller.h"
 #include "core/motion/motionlist.h"
 
@@ -63,8 +64,6 @@ TEST(CMotionController, PublicInterface) {
                                  SInterpolationFrames (CMotionController::*)(int, float) const>);
     static_assert(std::is_same_v<decltype(&CMotionController::load),
                                  void (CMotionController::*)(common::CTextScanner &)>);
-    static_assert(std::is_same_v<decltype(&CMotionController::save),
-                                 void (CMotionController::*)(std::FILE *, char *)>);
     static_assert(std::is_same_v<decltype(&CMotionController::render),
                                  void (CMotionController::*)(CDemonActor *)>);
 }
@@ -199,6 +198,34 @@ TEST(CMotionController, AMotionAFileNamedIsLookedUpInTheList) {
     EXPECT_EQ(controller.getCurrentMotionIndex(), 1);
     EXPECT_EQ(controller.getCurrentFrameNumber(), 2.0F);
     EXPECT_TRUE(controller.getCurrentMotionName().empty());
+}
+
+// Once the list has looked the name up, the motion saved is the list's of that index.
+TEST(CMotionController, ASavedMotionIsNamedFromItsListOnceLookedUp) {
+    CMotionController controller;
+    common::CTextScanner scanner("\"WALK\",2.5\n");
+    controller.load(scanner);
+    CSaveText named;
+    controller.save(named);
+    EXPECT_EQ(named.getText(), "\"WALK\",2.5 // current motion name, curFrameNumber\n");
+    CMotionList list;
+    const std::string text = "// version\n2\n// states\n0\n// motions\n1\n" +
+                             motionText("0,1", "1,0,0", 1).replace(10, 3, "\"walk\"");
+    common::CTextScanner list_text(text);
+    list.load(list_text);
+    controller.setMotionList(list);
+    CSaveText looked_up;
+    looked_up.indent(1);
+    controller.save(looked_up);
+    EXPECT_EQ(looked_up.getText(), "\t\"walk\",2.5 // current motion name, curFrameNumber\n");
+}
+
+TEST(CMotionController, AMotionWithNeitherANameNorAListCantBeSaved) {
+    const CMotionController controller;
+    CSaveText save;
+    EXPECT_THAT([&] { controller.save(save); },
+                ::testing::ThrowsMessage<common::CFatalError>(::testing::StrEq(
+                    "Tried to save motion controller state without setting motion list pointer!")));
 }
 
 TEST(CMotionController, AMotionAFileNamedThatTheListHasntIsFatal) {

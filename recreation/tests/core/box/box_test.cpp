@@ -26,7 +26,6 @@ TEST(CBox, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CBox::processPhysics), void (CBox::*)(float)>);
     static_assert(
         std::is_same_v<decltype(&CBox::loadFromFile), void (CBox::*)(common::CTextScanner &)>);
-    static_assert(std::is_same_v<decltype(&CBox::saveToFile), void (CBox::*)(std::FILE *, char *)>);
     static_assert(std::is_same_v<decltype(&CBox::setupVelocities),
                                  void (CBox::*)(common::CVector3f *, common::CVector3f *)>);
 }

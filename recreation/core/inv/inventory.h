@@ -9,7 +9,6 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
-#include <cstdio>
 #include <memory>
 #include <span>
 #include <string>
@@ -82,8 +81,11 @@ public:
     // first such item when none is selected.
     void selectItem(int direction);
     void cycleWeaponOfSameClass(int direction);
-    void save(std::FILE *file_handle);
-    void saveItems(std::FILE *file_handle);
+    // Writes the inventory as load reads it, at version 2, its items' fields written in full.
+    void save(CActorArchive &actor_archive) const;
+    // Each item's class and name, a line each, as the mission's and the inventory's name lists
+    // write them.
+    void saveItems(CSaveText &save) const;
     // Reads the inventory as an actor's file holds it: headings, its version, the item count, the
     // weapon held, the battery from version 1, each item's class and name, the items' own fields,
     // and a closing line from version 2. Items the file lists as carried are taken from the
