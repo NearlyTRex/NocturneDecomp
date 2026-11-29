@@ -33,6 +33,8 @@ constexpr int kActionVersion = 8;
 constexpr int kLayerActionVersion = 9;
 // The frame of his pickup motion at which his arm is at full reach.
 constexpr float kPickupReachFrame = 22.0F;
+// The motion a reset stands him in.
+constexpr std::string_view kStandMotion = "stand";
 
 // Each fatal when the skeleton hasn't it, looked for in the order his setup looks: as a hero's,
 // with his neck before the spine and his pelvis after it.
@@ -147,6 +149,20 @@ void CStranger::archive(CActorArchive &actor_archive) {
     if (saved_version >= kLayerActionVersion) {
         archiveLayerAction(actor_archive);
     }
+}
+
+// He stands, at once, with nothing in hand or waiting.
+// nocedit 0x005c6750
+// bw1 0x00591ce0
+// bw2 0x0056f090
+void CStranger::reset() {
+    CHero::reset();
+    ladder_to_descend_ = nullptr;
+    weapon_ = nullptr;
+    action_pending_ = 0;
+    resetLayerAction();
+    getModel().jumpToMotionByName(kStandMotion, 0.0F);
+    getModel().setDesiredState(0, true);
 }
 
 CDemonActor *CStranger::getLadderToDescend() const {

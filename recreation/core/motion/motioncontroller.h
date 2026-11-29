@@ -54,7 +54,8 @@ public:
     // The current motion's state, from the motion list.
     [[nodiscard]] std::string_view getCurrentStateName() const;
     float getStateBlendWeight(int desired_state_index);
-    void jumpToMotionByName(char *motion_name, float frame_number);
+    // jumpToMotion of the motion of that name in the motion list; a name it lacks is fatal.
+    void jumpToMotionByName(std::string_view motion_name, float frame_number);
     // Starts the motion at the frame, or at the frame findPatchToFrame gives for kPatchFrame,
     // dropping any transition or tween under way.
     void jumpToMotion(int target_motion_index, float target_frame_number);

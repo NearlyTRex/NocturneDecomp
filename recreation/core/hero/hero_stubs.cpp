@@ -62,8 +62,4 @@ void CHero::createDefaultWeapon() {
     notPorted("createDefaultWeapon");
 }
 
-void CHero::reset() {
-    notPorted("reset");
-}
-
 } // namespace nocturne::core

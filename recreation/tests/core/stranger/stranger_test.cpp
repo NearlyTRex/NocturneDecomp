@@ -1,6 +1,8 @@
+#include "common/text/textscanner.h"
 #include "core/actor/demonactor.h"
 #include "core/actor/demonactortype.h"
 #include "core/charactr/deathstate.h"
+#include "core/motion/motionlist.h"
 #include "core/stranger/stranger.h"
 #include "tests/mocks/common/vector3fequal.h"
 #include "tests/mocks/core/mockeventconditions.h"
@@ -12,7 +14,9 @@
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
+#include <format>
 #include <memory>
+#include <string>
 #include <string_view>
 #include <type_traits>
 
@@ -102,6 +106,7 @@ protected:
     }
 
     CTestClasses classes_;
+    CMotionList motions_;
     CStranger hero_{classes_.get()};
     CTestActor ladder_{kTestBaseType};
     CTestActor gun_{kTestBaseType};
@@ -119,6 +124,33 @@ TEST_F(CStrangerArchiveTest, TheStrangerIsReadWithAllItsFields) {
     EXPECT_EQ(hero_.getLayerActionIndex(), 2);
     EXPECT_EQ(hero_.getLayerActionT(), 0.5F);
     EXPECT_EQ(hero_.getLadderToClimb(), nullptr);
+}
+
+// Reset, he stands at once, with nothing to descend, in hand or waiting, and his first layer
+// action from its start.
+TEST_F(CStrangerArchiveTest, AResetStrangerStandsEmptyHanded) {
+    CTestHeroArchive archive(hero_, CStranger::kType, 9,
+                             "\"Ladder\" // ladderToDescend\n1 // gunsDrawn\n\"Gun\" // weapon\n"
+                             "5 // actionPending\n2 // layerActionIndex\n0.5 // layerActionT\n");
+    read(archive);
+    const auto motion = [](std::string_view name) {
+        return std::format("// motion\n\"{}\",30,0,0,1\n// exit\n1,0,0\n// cmd\n1,0,0\n"
+                           "// back\n0,0\n// transitions\n0\n// signals\n0\n// markers\n0\n",
+                           name);
+    };
+    const std::string text =
+        "// version\n2\n// states\n1\nSTAND\n// motions\n2\n" + motion("walk") + motion("stand");
+    common::CTextScanner scanner(text);
+    motions_.load(scanner);
+    hero_.getModel().setMotionList(motions_);
+    hero_.reset();
+    EXPECT_EQ(hero_.getLadderToDescend(), nullptr);
+    EXPECT_EQ(hero_.getWeapon(), nullptr);
+    EXPECT_EQ(hero_.getActionPending(), 0);
+    EXPECT_EQ(hero_.getLayerActionIndex(), 0);
+    EXPECT_EQ(hero_.getLayerActionT(), 0.0F);
+    EXPECT_EQ(hero_.getModel().getCurrentMotionIndex(), 1);
+    EXPECT_EQ(hero_.getModel().getCurrentFrameNumber(), 0.0F);
 }
 
 // Version 5 is the first to leave what the hero was on the way to to CHero.
@@ -199,9 +231,8 @@ TEST(CStranger, TheFunctionsNotPortedYetQuit) {
          [&] { static_cast<void>(hero.getCarryObjToBodyXForm(0, nullptr)); }},
         {"drawWeapon", [&] { hero.drawWeapon(0); }},
         {"isWeaponDrawn", [&] { static_cast<void>(hero.isWeaponDrawn()); }},
-        {"reset", [&] { hero.reset(); }},
     };
-    EXPECT_EQ(calls.size(), 11U);
+    EXPECT_EQ(calls.size(), 10U);
     expectEachQuitsNotPorted("CStranger", calls);
 }
 

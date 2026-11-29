@@ -151,6 +151,16 @@ void CCharacter::clearGrabbedType() {
     grabbed_type_ = kOrdinaryGrab;
 }
 
+void CCharacter::forgetGrabAndCarried() {
+    grabbed_by_ = nullptr;
+    carried_actors_.fill(nullptr);
+}
+
+void CCharacter::resetLayerAction() {
+    layer_action_index_ = 0;
+    layer_action_t_ = 0.0F;
+}
+
 void CCharacter::setHealthBarMode(EHealthBarMode health_bar_mode) {
     health_bar_mode_ = health_bar_mode;
 }

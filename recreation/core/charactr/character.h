@@ -156,6 +156,10 @@ protected:
     void archiveClothList(CActorArchive &actor_archive);
     void archiveLayerAction(CActorArchive &actor_archive);
     void clearGrabbedType();
+    // Nothing grabbing it, and nothing carried, without dropping what was.
+    void forgetGrabAndCarried();
+    // The first layer action, from its start.
+    void resetLayerAction();
 
 private:
     // Written: how many hands carry something, then each such hand and what it carries.

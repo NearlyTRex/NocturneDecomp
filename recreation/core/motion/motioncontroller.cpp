@@ -117,6 +117,14 @@ int CMotionController::findPatchToFrame(int /*source_motion_index*/, float /*sou
 void CMotionController::accumulateScaledRootMotion(float /*start_frame*/, float /*end_frame*/,
                                                    float /*scale_factor*/) {}
 
+// nocedit 0x0052ddb0
+// bw1 0x00524ae0
+// bw2 0x00503950
+// bw3 0x004fc3f0
+void CMotionController::jumpToMotionByName(std::string_view motion_name, float frame_number) {
+    jumpToMotion(motion_list_->findMotionIndex(motion_name, true), frame_number);
+}
+
 // A NaN frame takes the patch too, as the original's unordered compare does.
 // nocedit 0x0052dde0
 void CMotionController::jumpToMotion(int target_motion_index, float target_frame_number) {

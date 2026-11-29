@@ -52,8 +52,6 @@ TEST(CMotionController, PublicInterface) {
                                  std::string_view (CMotionController::*)() const>);
     static_assert(std::is_same_v<decltype(&CMotionController::getStateBlendWeight),
                                  float (CMotionController::*)(int)>);
-    static_assert(std::is_same_v<decltype(&CMotionController::jumpToMotionByName),
-                                 void (CMotionController::*)(char *, float)>);
     static_assert(std::is_same_v<decltype(&CMotionController::jumpToMotion),
                                  void (CMotionController::*)(int, float)>);
     static_assert(std::is_same_v<decltype(&CMotionController::frameToMarkerPosition),

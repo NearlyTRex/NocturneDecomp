@@ -56,8 +56,4 @@ int CStranger::isWeaponDrawn() {
     notPorted("isWeaponDrawn");
 }
 
-void CStranger::reset() {
-    notPorted("reset");
-}
-
 } // namespace nocturne::core

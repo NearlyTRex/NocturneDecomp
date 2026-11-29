@@ -220,6 +220,22 @@ TEST_F(CHeroArchiveTest, ASavedHeroEndsWithItsInventory) {
                                     "} CHero \"Gabriel\"\n"));
 }
 
+// A reset hero is on the way to nothing and held by nothing.
+TEST_F(CHeroArchiveTest, AResetHeroIsOnTheWayToNothing) {
+    readWithInventory(12, "60\n" + std::string(kMotion) + std::string(kParts) +
+                              "0\n\"Box\"\n\"Hook\"\n\"Box\"\n\"Hook\"\n\"Box\"\n3\n2\n");
+    hero_.reset();
+    EXPECT_EQ(hero_.getObjectToPickUp(), nullptr);
+    EXPECT_EQ(hero_.getDoorToOpen(), nullptr);
+    EXPECT_EQ(hero_.getLeverToPull(), nullptr);
+    EXPECT_EQ(hero_.getLadderToClimb(), nullptr);
+    EXPECT_EQ(hero_.getPushedObject(), nullptr);
+    readAs(5, "60\n" + std::string(kMotion) + std::string(kParts) + "\"Hook\" // grabbedBy\n2\n");
+    ASSERT_EQ(hero_.getGrabber(), &hook_);
+    hero_.reset();
+    EXPECT_EQ(hero_.getGrabber(), nullptr);
+}
+
 TEST_F(CHeroArchiveTest, AHeroIsReadWithAllItsFields) {
     readWithInventory(12, "60\n" + std::string(kMotion) + std::string(kParts) +
                               "0 // controlType\n\"Box\" // objectToPickUp\n\"(none)\"\n"
@@ -299,9 +315,8 @@ TEST(CHero, TheFunctionsNotPortedYetQuit) {
         {"getGrabbed", [&] { static_cast<void>(hero.getGrabbed(nullptr, 0)); }},
         {"releaseFromGrab", [&] { hero.releaseFromGrab(); }},
         {"createDefaultWeapon", [&] { hero.createDefaultWeapon(); }},
-        {"reset", [&] { hero.reset(); }},
     };
-    EXPECT_EQ(calls.size(), 12U);
+    EXPECT_EQ(calls.size(), 11U);
     expectEachQuitsNotPorted("CHero", calls);
 }
 
