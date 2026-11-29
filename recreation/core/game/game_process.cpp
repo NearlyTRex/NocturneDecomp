@@ -42,7 +42,7 @@ constexpr int kDirectorSwitches = 2;
 //   BW3's field notes show, with CFieldNotes and CPuzzle
 // deferred: the goggles' look stepped and the heroes' goggles published after the actors' frames
 //   (the decomp's GOGGLE_LOOK and NETPLAY), with the goggles
-// deferred: the play time counted, with displayActStats and saveGame
+// The frame's time counts toward the act's play time.
 // nocedit 0x004e3190
 // bw1 0x004d8060
 // bw2 0x004bd570
@@ -60,6 +60,7 @@ void CGame::process(const SGameSessionOwners &session) {
     session.set.processActors();
     session.mission.process();
     is_processing = 0;
+    total_play_time_ += delta_time_float_;
 }
 
 // The director switches for the focus whatever camera is chosen, and a new clock starts.

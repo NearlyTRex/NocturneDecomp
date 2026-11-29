@@ -123,7 +123,9 @@ public:
     // run goes on; 300 steps quit.
     [[nodiscard]] bool skipCinematic();
     void loadState(std::FILE *file_handle);
-    void saveState(std::FILE *file_handle);
+    // The script's place, line, letterbox, focus and calls, and the game's letterbox and what it
+    // allows, ending with a CRC of the script's lines, as a save holds them.
+    void saveState(CSaveText &save) const;
 
     [[nodiscard]] std::span<const SScriptLine> getParsedLines() const;
     [[nodiscard]] std::span<const SDialogEntry> getDialogEntries() const;
@@ -167,6 +169,8 @@ private:
     enum class EState : std::uint8_t { Running, Stopped };
 
     [[nodiscard]] std::optional<SSyntaxError> validateSyntax();
+    // Of every parsed line's text, one after another.
+    [[nodiscard]] std::uint32_t computeChecksum() const;
     [[nodiscard]] StepResult step();
     [[nodiscard]] CommandResult stepLine(SStatement &statement, std::size_t index);
     [[nodiscard]] CommandResult stepCommand(SStatement &statement, std::string_view word);

@@ -195,7 +195,6 @@ void CActorArchive::archiveLocalizedString(std::string &value, std::string_view 
 // deferred: a script's marker for no victim written as a hex number, with save games' loading of
 //   it
 // nocedit 0x0040b870
-// nocedit 0x00523af0
 void CActorArchive::archiveActor(CDemonActor *&actor, std::string_view description) {
     if (!isWriting()) {
         actor = owners_.actors.loadActor(*scanner_, actor_, description);

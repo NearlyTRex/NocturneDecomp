@@ -1,5 +1,6 @@
 #include "common/error/fatalerror.h"
 #include "core/actor/demonactor.h"
+#include "core/actor/savetext.h"
 #include "core/dcamera/cameratables.h"
 #include "core/dcamera/demoncamera.h"
 #include "core/dcamera/fog.h"
@@ -173,6 +174,16 @@ TEST_F(CDemonSetSpotlightTest, ShowingACameraGathersTheSpotlightsItSees) {
     EXPECT_FALSE(master(0).getLightMap().empty());
     EXPECT_TRUE(master(1).getLightMap().empty());
     EXPECT_EQ(master(0).getLeftExtents()[3], CDemonLight::kNoLeftExtent);
+}
+
+// Saved, whether each master light is on, after their count.
+TEST_F(CDemonSetSpotlightTest, SavedTheMasterLightsAreWhetherEachIsOn) {
+    master(0).setLightEnabled(true);
+    master(1).setLightEnabled(false);
+    master(2).setLightEnabled(true);
+    CSaveText save;
+    set_.saveMasterLightStates(save);
+    EXPECT_EQ(save.getText(), "Light state\n3\n1\n0\n1\n");
 }
 
 // Clearing the lights takes the master lights and the spotlights shown with them, the lights'

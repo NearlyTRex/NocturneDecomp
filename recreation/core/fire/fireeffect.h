@@ -85,7 +85,8 @@ public:
     void createPopcorn(common::CVector3f *position, common::CVector3f *velocity);
     void createRainDrop(common::CVector3f *position, common::CVector3f *velocity);
     void load(std::FILE *file_handle);
-    void save(std::FILE *file_handle);
+    // A heading, the craters' version, then each of the 20 craters' state, as a save holds them.
+    static void save(CSaveText &save);
     int hasActiveMuzzleFlash();
 
     // The models a flaming stake, the three fireballs, large, small and green, the gun flash

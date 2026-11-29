@@ -305,7 +305,8 @@ Result checkWait(CScript & /*script*/, SScriptStatement &statement) {
 
 } // namespace
 
-// Running, it sets the game's letterbox and forgets the skip label.
+// Running, it sets the game's letterbox, under which the heroes can't be hurt nor the enemies
+// attack, and forgets the skip label.
 CScript::CommandResult CScript::checkLetterbox(CScript &script, SStatement &statement) {
     const std::expected<std::string, std::string> mode =
         parseArgument(statement.rest, kMaxShortArgument);
@@ -321,8 +322,10 @@ CScript::CommandResult CScript::checkLetterbox(CScript &script, SStatement &stat
         return std::unexpected(std::format("Invalid letterBox mode: {}", *mode));
     }
     if (statement.running) {
-        statement.owners.game.letterbox_mode =
-            static_cast<ELetterbox>(std::distance(kModes.begin(), found));
+        CGame &game = statement.owners.game;
+        game.letterbox_mode = static_cast<ELetterbox>(std::distance(kModes.begin(), found));
+        game.allow_damage = game.letterbox_mode == ELetterbox::Off;
+        game.allow_enemy_attack = game.allow_damage;
         script.skip_label_.reset();
     }
     return {};

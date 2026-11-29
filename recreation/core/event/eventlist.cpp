@@ -3,6 +3,7 @@
 #include "common/error/error.h"
 #include "common/text/ascii.h"
 #include "core/actor/demonactor.h"
+#include "core/actor/savetext.h"
 #include "core/set/demonset.h"
 
 #include <algorithm>
@@ -17,6 +18,8 @@ namespace {
 
 // The most actor variables there can be at once.
 constexpr std::size_t kMaxActorVariables = 25;
+// The version saveState writes.
+constexpr int kStateVersion = 5;
 
 } // namespace
 
@@ -85,6 +88,27 @@ std::optional<std::size_t> CEventList::findActorVariable(std::string_view name) 
         return std::nullopt;
     }
     return static_cast<std::size_t>(found - actor_vars_.begin());
+}
+
+// The events, timers, counters and game flags aren't kept yet, so each list is empty.
+// deferred: the events raised, current and persistent, the timers' seconds left and the counters'
+//   values, each by name, and the game flags, with the events' raise, setTimer, setCounter and
+//   gameFlagOn
+// nocedit 0x004b1380
+// bw1 0x004aa9d0
+// bw2 0x00492060
+// bw3 0x00495850
+void CEventList::saveState(CSaveText &save) const {
+    save.write(std::format("// CEventList version\n{}\n// eventCount, list\n0\n"
+                           "// currentEventCount, list\n0\n// persistentEventCount, list\n0\n"
+                           "// timerCount, list(duration, name)\n0\n"
+                           "// counterCount, list(value, name)\n0\n",
+                           kStateVersion));
+    save.write(std::format("// actorVarCount, list(varName, actorName)\n{}\n", actor_vars_.size()));
+    for (const SActorVariable &variable : actor_vars_) {
+        save.write(std::format("\"{}\", \"{}\"\n", variable.var_name, variable.actor_name));
+    }
+    save.write("// gameFlagCount, list\n0\n");
 }
 
 } // namespace nocturne::core

@@ -107,10 +107,6 @@ TEST(CDemonSet, PublicInterface) {
     static_assert(
         std::is_same_v<decltype(&CDemonSet::loadMasterLightStates), void (CDemonSet::*)(int *)>);
     static_assert(
-        std::is_same_v<decltype(&CDemonSet::saveMasterLightStates), int (CDemonSet::*)(int *)>);
-    static_assert(
-        std::is_same_v<decltype(&CDemonSet::saveStateInfo), void (CDemonSet::*)(std::FILE *)>);
-    static_assert(
         std::is_same_v<decltype(&CDemonSet::loadStateInfo), void (CDemonSet::*)(std::FILE *)>);
     static_assert(std::is_same_v<decltype(&CDemonSet::processCollisionTypes),
                                  float (CDemonSet::*)(common::CVector3f *, float)>);

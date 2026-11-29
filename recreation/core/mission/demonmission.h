@@ -109,7 +109,8 @@ public:
     // is, then takes away every hero placeholder. False, the hero given destroyed, when there is
     // no place for it.
     [[nodiscard]] bool createHeros(std::unique_ptr<CHero> existing_hero);
-    int countDamageableEnemies();
+    // The enemies that are no longer alive.
+    [[nodiscard]] int countDamageableEnemies() const;
 
     [[nodiscard]] bool isInEditor() const;
     // -1 until a mission file is read.

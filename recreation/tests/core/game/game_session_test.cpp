@@ -1,4 +1,5 @@
 #include "common/error/fatalerror.h"
+#include "core/actor/savetext.h"
 #include "core/dcamera/demoncamera.h"
 #include "core/dfont/dfont.h"
 #include "core/dlight/demonlight.h"
@@ -634,6 +635,15 @@ std::string cinematicScript(std::string_view skip_label) {
     return std::format(":wait\nidle\nidle\n:done\nletterbox(false)\n:loop\nidle\ngoto loop\n"
                        ":initSection\nletterbox(true)\n{}:initSectionEnd\n",
                        skip_label);
+}
+
+// Each frame's time counts toward the act's play time: the first two frames take none, the third
+// a quarter second; no enemy is dead as the session ends.
+TEST_F(CGameSessionTest, TheFramesTimeCountsTowardThePlayTime) {
+    play(3);
+    CSaveText save;
+    game_.saveGameStats(save);
+    EXPECT_EQ(save.getText(), "Game stats\n0.250000,0.000000,0,0\n");
 }
 
 // A full letterbox's cinematic with a skip label runs to its end at once, and the sound, shut

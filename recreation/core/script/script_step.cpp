@@ -99,7 +99,7 @@ void CScript::executeInitSection() {
 // deferred: following the first hero placed in an area when the local hero is in none (the
 //   decomp's netplay focus fallback), with CNetGame's sessions, which bring the other heroes
 // deferred: clearing the speaker and the focus lock, with setFocusActor and setSpeaker
-// deferred: letting the heroes be damaged and the enemies attack, with CGame's readers of them
+// The heroes can be hurt and the enemies attack.
 // The letterbox is down and drawn so, and no line is shown.
 // The set's ambient sound is the one its file gives, or its geometry's stem as a .wav, the
 // mill's and the town's quieter.
@@ -109,6 +109,8 @@ void CScript::initRuntime() {
     current_message_.clear();
     focus_actor_ = owners_.mission.getHero(kLocalHero);
     focus_actor_changed_ = true;
+    owners_.game.allow_damage = true;
+    owners_.game.allow_enemy_attack = true;
     owners_.game.letterbox_mode = ELetterbox::Off;
     letterbox_extension_ = 0.0F;
     owners_.sound.playAmbientSound(owners_.set.getAmbientSound());
@@ -218,8 +220,8 @@ bool CScript::takeFocusActorChanged() {
 //   runGameSession's act completion
 // deferred: running getIniInt, reading the INI value into the counter, with CEventList's
 //   counters
-// deferred: letterbox setting what the letterbox allows: the heroes' damage, the enemies'
-//   attacks and the hero's controls, and the script's input flag, with their readers
+// deferred: letterbox setting the hero's controls and the script's input flag, with their
+//   readers
 // deferred: letterbox turning the goggles off and choosing the focus's camera again, with the
 //   goggles
 // deferred: running removeKeys, taking the keys from every hero, with CHero::removeMatchingKeys

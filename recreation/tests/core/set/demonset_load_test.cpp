@@ -2,6 +2,7 @@
 #include "common/math/matrix3x3f.h"
 #include "common/math/vector3f.h"
 #include "common/serial/binarywriter.h"
+#include "core/actor/savetext.h"
 #include "core/dtrace/demonraytrace.h"
 #include "core/set/demonset.h"
 #include "core/terrain/terrain.h"
@@ -108,6 +109,19 @@ TEST_F(CDemonSetLoadTest, EveryCameraIsEnabledInGroupZeroAtTheLeastAmbient) {
                                               Property(&C3DSCamera::getAmbientValue, 0.25F))));
     EXPECT_EQ(set_.getCameras()[1].getName(), "second");
     EXPECT_THAT(set_.getCameras()[0].getPVSList(), ::testing::ElementsAre(4, 5));
+}
+
+// Saved, each camera's enabling, then its ambient light, then its group, as BW1 and BW3 saved
+// them.
+TEST_F(CDemonSetLoadTest, ASavedSetStateIsEachCamerasEnablingAmbientAndGroup) {
+    load({.cameras = "2\n" + cameraText("first") + cameraText("second"), .pvs = "0\n0\n"});
+    set_.getCameras()[0].setEnabled(false);
+    set_.getCameras()[1].setAmbientValue(0.5F);
+    set_.getCameras()[1].setCameraGroup(3);
+    CSaveText save;
+    set_.saveStateInfo(save);
+    EXPECT_EQ(save.getText(), "// Set state version\n3\n// Camera count, enabled list\n2\n0\n1\n"
+                              "// Camera ambient light\n0.25\n0.5\n// Camera groups\n0\n3\n");
 }
 
 TEST_F(CDemonSetLoadTest, ACameraGroupIsEnabledAndDisabledTogether) {

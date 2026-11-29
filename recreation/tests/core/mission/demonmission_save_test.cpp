@@ -4,7 +4,9 @@
 #include "core/actor/demonactor.h"
 #include "core/actor/demonactortype.h"
 #include "core/actor/savetext.h"
+#include "core/charactr/deathstate.h"
 #include "core/dmodel/keyframedmodel.h"
+#include "core/enemy/enemy.h"
 #include "core/hero/hero.h"
 #include "core/inv/inventory.h"
 #include "core/mission/demonmission.h"
@@ -135,6 +137,34 @@ TEST_F(CDemonMissionSaveTest, TheActorsAreSetUpBeforeTheyAreWritten) {
     static_cast<void>(write());
     const auto &door = static_cast<const CTestActor &>(*mission_.getActors()[0]);
     EXPECT_EQ(door.getSetupCount(), 1);
+}
+
+const CDemonActorType kTestEnemyType = makeActorType("CTestEnemy", &CEnemy::kType, nullptr, 1);
+
+// An enemy as dead as the test makes it.
+class CTestEnemy : public CEnemy {
+public:
+    CTestEnemy(CActor &classes, EDeathState death_state)
+        : CEnemy(classes), death_state_(death_state) {}
+    [[nodiscard]] const CDemonActorType &getActorType() const override {
+        return kTestEnemyType;
+    }
+    EDeathState getDeathState() override {
+        return death_state_;
+    }
+
+private:
+    EDeathState death_state_;
+};
+
+// The enemies no longer alive are counted, dying or dead; the rest of the actors aren't.
+TEST_F(CDemonMissionSaveTest, TheEnemiesNoLongerAliveAreCounted) {
+    read(doorMission());
+    for (const EDeathState state : {EDeathState::DEATH_STATE_ALIVE, EDeathState::DEATH_STATE_DYING,
+                                    EDeathState::DEATH_STATE_DEAD}) {
+        mission_.addActorToList(std::make_unique<CTestEnemy>(actor_, state));
+    }
+    EXPECT_EQ(mission_.countDamageableEnemies(), 2);
 }
 
 TEST_F(CDemonMissionSaveTest, MoreThanTwoThousandActorsIsFatal) {

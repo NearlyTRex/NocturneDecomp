@@ -1,5 +1,6 @@
 #include "common/error/fatalerror.h"
 #include "core/actor/demonactor.h"
+#include "core/actor/savetext.h"
 #include "core/event/eventlist.h"
 #include "tests/mocks/core/scriptfixture.h"
 #include "tests/mocks/core/testactor.h"
@@ -82,6 +83,20 @@ TEST_F(CEventListActorVarTest, AnActorWithoutANameIsFatal) {
         [&] { events_.setActorVariable("@who", &nameless); },
         ThrowsMessage<common::CFatalError>(
             StrEq("Tried to assign actor var @who an actor of type CTestCharacter with no name")));
+}
+
+// Saved, each variable is its name and its actor's, quoted, and every other list is empty.
+TEST_F(CEventListActorVarTest, ASavedStateHoldsTheActorVariables) {
+    events_.setActorVariable("@who", actor("Mob"));
+    events_.setActorVariable("@lever", actor("Lever1"));
+    CSaveText save;
+    events_.saveState(save);
+    EXPECT_EQ(save.getText(),
+              "// CEventList version\n5\n// eventCount, list\n0\n// currentEventCount, list\n0\n"
+              "// persistentEventCount, list\n0\n// timerCount, list(duration, name)\n0\n"
+              "// counterCount, list(value, name)\n0\n"
+              "// actorVarCount, list(varName, actorName)\n2\n\"@who\", \"Mob\"\n"
+              "\"@lever\", \"Lever1\"\n// gameFlagCount, list\n0\n");
 }
 
 // Setting one already set, or clearing one, doesn't count against the 25.

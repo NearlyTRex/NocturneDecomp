@@ -202,8 +202,12 @@ public:
     void initCameraShake(float peak, float attack, float sustain, float decay);
     void buildActorTypeLists();
     void loadMasterLightStates(int *light_state_buffer);
-    int saveMasterLightStates(int *light_state_buffer);
-    void saveStateInfo(std::FILE *file_handle);
+    // A heading, the master lights' count, then whether each is on, a line apiece, as a save
+    // holds them.
+    void saveMasterLightStates(CSaveText &save) const;
+    // The state's version, then the camera count and whether each camera is enabled, then each
+    // one's ambient light and its group, as a save holds them.
+    void saveStateInfo(CSaveText &save) const;
     void loadStateInfo(std::FILE *file_handle);
     float processCollisionTypes(common::CVector3f *position, float radius);
     [[nodiscard]] float rayVoxelHeightQuery(const common::CVector3f &position) const;

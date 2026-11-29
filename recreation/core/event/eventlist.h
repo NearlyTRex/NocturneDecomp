@@ -58,7 +58,9 @@ public:
     [[nodiscard]] CDemonActor *getActorByVarName(std::string_view name) const;
     void restartSfxEntries();
     int loadState(std::FILE *file_handle);
-    int saveState(std::FILE *file_handle);
+    // The events raised, current and persistent, the timers, the counters, the actor variables
+    // and the game flags, each a heading, a count and a line apiece, as a save holds them.
+    void saveState(CSaveText &save) const;
 
 private:
     // An actor variable and the name of the actor it names.

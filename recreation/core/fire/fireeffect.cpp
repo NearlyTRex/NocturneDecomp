@@ -1,5 +1,6 @@
 #include "core/fire/fireeffect.h"
 
+#include "core/actor/savetext.h"
 #include "core/dmodel/keyframedmodelinstance.h"
 #include "core/dmodel/keyframedmodels.h"
 #include "engine/drender/demonrenderer.h"
@@ -8,12 +9,21 @@
 #include <cstddef>
 #include <format>
 #include <span>
+#include <string_view>
 
 namespace nocturne::core {
 namespace {
 
 // The number in the first gun flame frame's name, fr46190.raw; the rest count on from it.
 constexpr int kFirstGunFlameFrame = 190;
+// The craters a save holds, used or not, and the version of their state.
+constexpr int kCraterCount = 20;
+constexpr int kCraterVersion = 1;
+// A crater never made: off, smokeless, its timers and its centre, smoke and corners at 0.
+constexpr std::string_view kUnusedCrater =
+    "0,0,0.000000,0.000000\n0.000000,0.000000,0.000000\n0.000000,0.000000,0.000000\n"
+    "0.000000,0.000000,0.000000\n0.000000,0.000000,0.000000\n0.000000,0.000000,0.000000\n"
+    "0.000000,0.000000,0.000000\n0.000000,0.000000,0.000000\n0.000000,0.000000,0.000000\n";
 
 } // namespace
 
@@ -152,6 +162,21 @@ std::span<const platform::SMRGLTextureBasic> CFireEffect::getGunFlameTextures() 
 
 std::span<const platform::SMRGLTextureBasic> CFireEffect::getLightningBoltTextures() const {
     return lightning_bolt_textures_;
+}
+
+// No crater is made yet, so each is written as one never made, as the original wrote its unused
+// ones.
+// deferred: each crater's state, whether it is on and smoking, its timers, centre, smoke and
+//   corners, with createCrater and CCrater::save
+// nocedit 0x004c9380
+// bw1 0x004b73f0
+// bw2 0x0049eb00
+// bw3 0x004a40b0
+void CFireEffect::save(CSaveText &save) {
+    save.write(std::format("Fire state\n{}\n", kCraterVersion));
+    for (int crater = 0; crater < kCraterCount; ++crater) {
+        save.write(kUnusedCrater);
+    }
 }
 
 } // namespace nocturne::core

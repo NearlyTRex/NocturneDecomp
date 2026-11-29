@@ -215,7 +215,7 @@ void CGame::setScreenResolutionAndDisplayFangs(const SGameSessionOwners &session
 // deferred: the host disconnecting after a death, and no Game Over menu in a network game (the
 //   decomp's NETPLAY), with CNetGame::initializeNetworkToHost and initializeNetworkToJoin
 // deferred: the Game Over menu's Load game, with promptLoadGame
-// deferred: the damageable enemies counted, with displayActStats
+// The enemies dead are counted as the session ends.
 // deferred: retail's force feedback stepped after the sound starts and stops, with
 //   CForceFeedback::processEvent
 // deferred: BW1-3's puzzle pictures and BW1's and BW3's cursor bitmaps freed, with CPuzzle and the
@@ -270,6 +270,7 @@ int CGame::runGameSession(const SGameSessionOwners &session) {
     if (isLocalHeroDead(session)) {
         showGameOverMenu(session);
     }
+    damageable_enemy_count_ = session.mission.countDamageableEnemies();
     session.keys.toggleInputMask(false);
     session.sound.shutdown();
     setScreenResolutionAndDisplayFangs(session);

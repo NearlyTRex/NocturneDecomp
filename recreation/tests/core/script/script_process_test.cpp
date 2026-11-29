@@ -1,4 +1,7 @@
 #include "common/error/error.h"
+#include "core/actor/actor_functions.h"
+#include "core/actor/demonactor.h"
+#include "core/actor/savetext.h"
 #include "core/game/game.h"
 #include "core/game/letterbox.h"
 #include "core/script/script.h"
@@ -8,6 +11,8 @@
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
+#include <cstdint>
+#include <format>
 #include <string>
 #include <string_view>
 
@@ -181,6 +186,53 @@ TEST_F(CScriptProcessTest, StartingTheScriptRunsItAgain) {
     frame();
     frame();
     frame(1);
+}
+
+// Saved, the game's letterbox and what it allows, where the script is, its line, its focus and
+// its calls, and a CRC of its lines.
+TEST_F(CScriptProcessTest, ASavedStateIsWhereTheScriptIsAndWhatItShows) {
+    load("gosub sub\nidle\n:sub\nletterbox(true)\ndisplay(Hi)\nidle\nreturn\n");
+    frame();
+    std::uint32_t crc = 0;
+    for (const SScriptLine &line : script_.getParsedLines()) {
+        for (const char character : line.text) {
+            crc32ProcessByte(&crc, static_cast<std::uint8_t>(character));
+        }
+    }
+    const CDemonActor *focus = script_.getFocusActor();
+    CSaveText save;
+    script_.saveState(save);
+    EXPECT_EQ(save.getText(),
+              std::format("// CScript version\n6\n// gGame->letterboxMode\n1\n"
+                          "// gGame->allowDamageFlag\n0\n// gGame->allowEnemyAttackFlag\n0\n"
+                          "// letterBoxBlackT\n0\n// nextCmd\n6\n// currentMessage\n\"Hi\"\n"
+                          "// cmdTimer\n0\n// dialogWavTime\n0\n// whoIsSpeaking\n\"(none)\"\n"
+                          "// focusActor\n\"{}\"\n// focusActorLocked\n0\n"
+                          "// callStack count, list\n1\n1\n// CRC\n{}\n",
+                          focus == nullptr ? "(none)" : focus->getActorName(), crc));
+}
+
+// The hero the script starts on is its focus, saved by name.
+TEST_F(CScriptProcessTest, ASavedFocusIsTheActorsName) {
+    addHero();
+    load("idle\n");
+    ASSERT_NE(script_.getFocusActor(), nullptr);
+    CSaveText save;
+    script_.saveState(save);
+    EXPECT_THAT(save.getText(),
+                ::testing::HasSubstr(std::format("// focusActor\n\"{}\"\n",
+                                                 script_.getFocusActor()->getActorName())));
+}
+
+// The script's start lets the heroes be hurt and the enemies attack again.
+TEST_F(CScriptProcessTest, TheLetterboxStopsTheDamageUntilTheScriptStartsAgain) {
+    load("letterbox(true)\nidle\n");
+    frame();
+    EXPECT_FALSE(game_.allow_damage);
+    EXPECT_FALSE(game_.allow_enemy_attack);
+    script_.initRuntime();
+    EXPECT_TRUE(game_.allow_damage);
+    EXPECT_TRUE(game_.allow_enemy_attack);
 }
 
 // A cinematic up, its skip label set after the letterbox, and its end at the label.

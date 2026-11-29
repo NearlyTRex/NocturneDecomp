@@ -38,8 +38,6 @@ TEST(CEventList, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CEventList::restartSfxEntries), void (CEventList::*)()>);
     static_assert(
         std::is_same_v<decltype(&CEventList::loadState), int (CEventList::*)(std::FILE *)>);
-    static_assert(
-        std::is_same_v<decltype(&CEventList::saveState), int (CEventList::*)(std::FILE *)>);
 }
 
 } // namespace

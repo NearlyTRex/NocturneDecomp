@@ -195,6 +195,9 @@ public:
     void armMovieRecording(const SMovieSettings &settings);
     [[nodiscard]] bool isMovieRecording() const;
     void displayActStats();
+    // The heading, then the act's play time and the game's, in seconds, and the enemies dead as
+    // the last session ended and those killed in the acts before, as a save holds them.
+    void saveGameStats(CSaveText &save) const;
     void finishAct();
     // data\credits.txt up the right of the stats image to the credits music, until the music ends
     // or Cancel is pressed.
@@ -271,6 +274,9 @@ public:
     ELetterbox letterbox_mode = ELetterbox::Off;
     // A cinematic skipped with no skip label: its frames run undrawn until the letterbox is down.
     bool skipping_cinematic = false;
+    // Whether the heroes can be hurt and the enemies attack, as the script last allowed.
+    bool allow_damage = true;
+    bool allow_enemy_attack = true;
 
     // The gamma a session plays at is held between a half and one, 16.16.
     static constexpr int kMinGamma = 0x8000;
@@ -381,6 +387,12 @@ private:
     int clocktime_ = 0;
     int delta_time_int_ = 0;
     float delta_time_float_ = 0.0F;
+    // The seconds the act has been played, and the acts before it took.
+    float total_play_time_ = 0.0F;
+    float total_game_time_ = 0.0F;
+    // The enemies dead as the last session ended, and those the acts before killed.
+    int damageable_enemy_count_ = 0;
+    int total_kill_count_ = 0;
     std::string current_save_file_;
     // Each action held as playerControls last read it.
     std::array<bool, kGameActionCount> previous_held_{};

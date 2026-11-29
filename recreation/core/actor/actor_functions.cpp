@@ -141,4 +141,22 @@ float normalizeAngleToPi(float angle_radians) {
     return angle_radians;
 }
 
+// The byte into the top of the state, then each of its bits shifted out, the polynomial taken
+// away when a set bit leaves: CRC-32 without the reflection or the final inversion.
+// nocedit 0x0040ce30
+// bw1 0x0040ce20
+// bw2 0x0040d180
+// bw3 0x0040d060
+void crc32ProcessByte(std::uint32_t *crc_state, std::uint8_t input_byte) {
+    constexpr std::uint32_t kPolynomial = 0x04c11db7U;
+    constexpr std::uint32_t kTopBit = 0x80000000U;
+    constexpr int kByteBits = 8;
+    constexpr int kTopByteShift = 24;
+    std::uint32_t state = *crc_state ^ (static_cast<std::uint32_t>(input_byte) << kTopByteShift);
+    for (int bit = 0; bit < kByteBits; ++bit) {
+        state = (state & kTopBit) != 0 ? (state << 1U) ^ kPolynomial : state << 1U;
+    }
+    *crc_state = state;
+}
+
 } // namespace nocturne::core
