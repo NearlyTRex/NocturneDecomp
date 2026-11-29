@@ -1,5 +1,6 @@
 #pragma once
 
+#include "common/fwd.h"
 #include "core/fwd.h"
 #include "core/game/letterbox.h"
 #include "engine/fwd.h"
@@ -8,7 +9,6 @@
 
 #include <cstddef>
 #include <cstdint>
-#include <cstdio>
 #include <expected>
 #include <optional>
 #include <span>
@@ -122,7 +122,9 @@ public:
     // quarter second a step; false, and nothing run, without a label. An error is shown and the
     // run goes on; 300 steps quit.
     [[nodiscard]] bool skipCinematic();
-    void loadState(std::FILE *file_handle);
+    // What saveState writes, of any version to its own; a newer version is fatal, and a script
+    // whose lines aren't the ones saved is warned of.
+    void loadState(common::CTextScanner &scanner);
     // The script's place, line, letterbox, focus and calls, and the game's letterbox and what it
     // allows, ending with a CRC of the script's lines, as a save holds them.
     void saveState(CSaveText &save) const;
@@ -171,6 +173,8 @@ private:
     [[nodiscard]] std::optional<SSyntaxError> validateSyntax();
     // Of every parsed line's text, one after another.
     [[nodiscard]] std::uint32_t computeChecksum() const;
+    // A quoted actor's name, the mission's actor of that name; none for "(none)".
+    [[nodiscard]] CDemonActor *readActorReference(common::CTextScanner &scanner) const;
     [[nodiscard]] StepResult step();
     [[nodiscard]] CommandResult stepLine(SStatement &statement, std::size_t index);
     [[nodiscard]] CommandResult stepCommand(SStatement &statement, std::string_view word);

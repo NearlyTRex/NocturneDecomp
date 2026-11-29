@@ -22,7 +22,6 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
-#include <cstdio>
 #include <memory>
 #include <optional>
 #include <span>
@@ -201,14 +200,19 @@ public:
     [[nodiscard]] std::optional<SSpotlight> addLightFilter(std::string_view light_name) const;
     void initCameraShake(float peak, float attack, float sustain, float decay);
     void buildActorTypeLists();
-    void loadMasterLightStates(int *light_state_buffer);
+    // Each master light on or off as given, when there are as many as there are lights.
+    void loadMasterLightStates(const std::vector<bool> &states);
     // A heading, the master lights' count, then whether each is on, a line apiece, as a save
     // holds them.
     void saveMasterLightStates(CSaveText &save) const;
+    // What saveMasterLightStates writes, to be loaded once the set is.
+    [[nodiscard]] static std::vector<bool> readMasterLightStates(common::CTextScanner &scanner);
     // The state's version, then the camera count and whether each camera is enabled, then each
     // one's ambient light and its group, as a save holds them.
     void saveStateInfo(CSaveText &save) const;
-    void loadStateInfo(std::FILE *file_handle);
+    // What saveStateInfo writes, of any version to its own, onto the cameras there are; false
+    // when the save had another count of them. A version the game doesn't know is fatal.
+    [[nodiscard]] bool loadStateInfo(common::CTextScanner &scanner);
     float processCollisionTypes(common::CVector3f *position, float radius);
     [[nodiscard]] float rayVoxelHeightQuery(const common::CVector3f &position) const;
     [[nodiscard]] bool testLineOcclusion(const common::CVector3f &start_pos,

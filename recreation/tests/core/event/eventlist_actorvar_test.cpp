@@ -1,4 +1,5 @@
 #include "common/error/fatalerror.h"
+#include "common/text/textscanner.h"
 #include "core/actor/demonactor.h"
 #include "core/actor/savetext.h"
 #include "core/event/eventlist.h"
@@ -97,6 +98,58 @@ TEST_F(CEventListActorVarTest, ASavedStateHoldsTheActorVariables) {
               "// counterCount, list(value, name)\n0\n"
               "// actorVarCount, list(varName, actorName)\n2\n\"@who\", \"Mob\"\n"
               "\"@lever\", \"Lever1\"\n// gameFlagCount, list\n0\n");
+}
+
+// A load forgets what was set before, and a saved state loads back as it was.
+TEST_F(CEventListActorVarTest, ALoadedStateIsTheOneSaved) {
+    events_.setActorVariable("@who", actor("Mob"));
+    events_.setActorVariable("@lever", actor("Lever1"));
+    CSaveText save;
+    events_.saveState(save);
+    events_.setActorVariable("@other", actor("Mob"));
+    common::CTextScanner scanner(save.getText());
+    events_.loadState(scanner);
+    EXPECT_TRUE(scanner.atEnd());
+    CSaveText again;
+    events_.saveState(again);
+    EXPECT_EQ(again.getText(), save.getText());
+    EXPECT_EQ(events_.getActorByVarName("@other"), nullptr);
+}
+
+// The lists not kept are passed over, the timers from version 2 and the counters from 3; there
+// are no actor variables before version 4 or game flags before 5.
+TEST_F(CEventListActorVarTest, AnOlderStateLoadsWhatItHolds) {
+    events_.setActorVariable("@who", actor("Mob"));
+    const std::string text = "// v\n3\n// e\n1\nopen\n// c\n0\n// p\n2\nA\nB\n// t\n1\n1.5, tick\n"
+                             "// n\n1\n3, count\nafter\n";
+    common::CTextScanner scanner(text);
+    events_.loadState(scanner);
+    EXPECT_EQ(events_.getActorByVarName("@who"), nullptr);
+    EXPECT_EQ(scanner.readLine(), "after");
+    const std::string first = "// v\n1\n// e\n0\n// c\n0\n// p\n0\nafter\n";
+    common::CTextScanner first_scanner(first);
+    events_.loadState(first_scanner);
+    EXPECT_EQ(first_scanner.readLine(), "after");
+}
+
+// Past the 25 there can be, a saved variable is dropped.
+TEST_F(CEventListActorVarTest, ALoadKeepsAtMost25Variables) {
+    std::string text = "// v\n4\n// e\n0\n// c\n0\n// p\n0\n// t\n0\n// n\n0\n// a\n26\n";
+    for (int i = 0; i < 26; ++i) {
+        text += std::format("\"@v{}\", \"Mob\"\n", i);
+    }
+    common::CTextScanner scanner(text);
+    events_.loadState(scanner);
+    EXPECT_EQ(events_.getActorByVarName("@v24"), actor("Mob"));
+    EXPECT_EQ(events_.getActorByVarName("@v25"), nullptr);
+}
+
+TEST_F(CEventListActorVarTest, ANewerStateIsFatal) {
+    common::CTextScanner scanner("// CEventList version\n6\n");
+    EXPECT_THAT([&] { events_.loadState(scanner); },
+                ThrowsMessage<common::CFatalError>(
+                    StrEq("CEventList::loadState - file version 6 is newer than .EXE, which can "
+                          "only handle up to version 5")));
 }
 
 // Setting one already set, or clearing one, doesn't count against the 25.

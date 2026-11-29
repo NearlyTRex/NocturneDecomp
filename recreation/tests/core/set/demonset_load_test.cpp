@@ -2,6 +2,7 @@
 #include "common/math/matrix3x3f.h"
 #include "common/math/vector3f.h"
 #include "common/serial/binarywriter.h"
+#include "common/text/textscanner.h"
 #include "core/actor/savetext.h"
 #include "core/dtrace/demonraytrace.h"
 #include "core/set/demonset.h"
@@ -13,6 +14,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <format>
 #include <optional>
 #include <span>
 #include <string>
@@ -122,6 +124,51 @@ TEST_F(CDemonSetLoadTest, ASavedSetStateIsEachCamerasEnablingAmbientAndGroup) {
     set_.saveStateInfo(save);
     EXPECT_EQ(save.getText(), "// Set state version\n3\n// Camera count, enabled list\n2\n0\n1\n"
                               "// Camera ambient light\n0.25\n0.5\n// Camera groups\n0\n3\n");
+}
+
+TEST_F(CDemonSetLoadTest, ALoadedSetStateIsTheOneSaved) {
+    load({.cameras = "2\n" + cameraText("first") + cameraText("second"), .pvs = "0\n0\n"});
+    const std::string text = "// v\n3\n// c\n2\n0\n1\n// a\n0.75\n0.5\n// g\n4\n3\n";
+    common::CTextScanner scanner(text);
+    EXPECT_TRUE(set_.loadStateInfo(scanner));
+    EXPECT_TRUE(scanner.atEnd());
+    CSaveText save;
+    set_.saveStateInfo(save);
+    EXPECT_EQ(save.getText(), "// Set state version\n3\n// Camera count, enabled list\n2\n0\n1\n"
+                              "// Camera ambient light\n0.75\n0.5\n// Camera groups\n4\n3\n");
+}
+
+// Nocturne's and BW2's first version, of more cameras than the set has, enables the ones it has
+// and is told of; a second version of fewer leaves the rest.
+TEST_F(CDemonSetLoadTest, AnOldSetStateOfOtherCamerasIsToldOf) {
+    load({.cameras = "2\n" + cameraText("first") + cameraText("second"), .pvs = "0\n0\n"});
+    common::CTextScanner first("// v\n1\n// c\n3\n0\n0\n1\nafter\n");
+    EXPECT_FALSE(set_.loadStateInfo(first));
+    EXPECT_EQ(first.readLine(), "after");
+    EXPECT_FALSE(set_.getCameras()[1].getEnabled());
+    common::CTextScanner second("// v\n2\n// c\n1\n1\n// a\n0.5\nafter\n");
+    EXPECT_FALSE(set_.loadStateInfo(second));
+    EXPECT_EQ(second.readLine(), "after");
+    EXPECT_TRUE(set_.getCameras()[0].getEnabled());
+    EXPECT_EQ(set_.getCameras()[0].getAmbientValue(), 0.5F);
+    EXPECT_EQ(set_.getCameras()[1].getAmbientValue(), 0.25F);
+    common::CTextScanner more("// v\n3\n// c\n3\n1\n1\n1\n// a\n1\n1\n1\n// g\n5\n5\n5\nafter\n");
+    EXPECT_FALSE(set_.loadStateInfo(more));
+    EXPECT_EQ(more.readLine(), "after");
+    EXPECT_EQ(set_.getCameras()[1].getCameraGroup(), 5);
+    common::CTextScanner none("// v\n3\n// c\n0\nafter\n");
+    EXPECT_FALSE(set_.loadStateInfo(none));
+    EXPECT_EQ(none.readLine(), "after");
+}
+
+TEST_F(CDemonSetLoadTest, ASetStateOfAnotherVersionIsFatal) {
+    for (const char *version : {"0", "4"}) {
+        const std::string text = std::format("// v\n{}\n", version);
+        common::CTextScanner scanner(text);
+        EXPECT_THAT([&] { static_cast<void>(set_.loadStateInfo(scanner)); },
+                    ThrowsMessage<common::CFatalError>(
+                        StrEq(std::format("Set saveState info is invalid version {}", version))));
+    }
 }
 
 TEST_F(CDemonSetLoadTest, ACameraGroupIsEnabledAndDisabledTogether) {

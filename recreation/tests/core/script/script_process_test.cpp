@@ -1,4 +1,6 @@
 #include "common/error/error.h"
+#include "common/error/fatalerror.h"
+#include "common/text/textscanner.h"
 #include "core/actor/actor_functions.h"
 #include "core/actor/demonactor.h"
 #include "core/actor/savetext.h"
@@ -222,6 +224,77 @@ TEST_F(CScriptProcessTest, ASavedFocusIsTheActorsName) {
     EXPECT_THAT(save.getText(),
                 ::testing::HasSubstr(std::format("// focusActor\n\"{}\"\n",
                                                  script_.getFocusActor()->getActorName())));
+}
+
+// Started again and loaded, the script is where it was saved, with its focus.
+TEST_F(CScriptProcessTest, ALoadedStateIsTheOneSaved) {
+    addHero();
+    load("gosub sub\nidle\n:sub\nletterbox(true)\ndisplay(Hi)\nidle\nreturn\n");
+    frame();
+    ASSERT_NE(script_.getFocusActor(), nullptr);
+    CSaveText save;
+    script_.saveState(save);
+    script_.initRuntime();
+    game_.allow_damage = false;
+    game_.allow_enemy_attack = false;
+    common::CTextScanner scanner(save.getText());
+    script_.loadState(scanner);
+    EXPECT_TRUE(scanner.atEnd());
+    CSaveText again;
+    script_.saveState(again);
+    EXPECT_EQ(again.getText(), save.getText());
+}
+
+// The first version held no flags, focus lock, calls or CRC; a letterbox the game doesn't have is
+// none, and an actor the mission doesn't have, or no name, is no focus.
+TEST_F(CScriptProcessTest, AnOldStateLoadsWhatItHolds) {
+    addHero();
+    load("idle\nidle\nidle\nidle\n");
+    const auto first = [](int letterbox, std::string_view focus) {
+        return std::format("// v\n1\n// l\n{}\n// t\n0.5\n// n\n3\n// m\n\"Yo\"\n// c\n0\n// d\n0\n"
+                           "// w\n\"(none)\"\n// f\n\"{}\"\n",
+                           letterbox, focus);
+    };
+    const std::string bottom = first(2, "Nobody");
+    common::CTextScanner scanner(bottom);
+    script_.loadState(scanner);
+    EXPECT_TRUE(scanner.atEnd());
+    EXPECT_EQ(game_.letterbox_mode, ELetterbox::Bottom);
+    EXPECT_TRUE(game_.allow_damage);
+    EXPECT_EQ(script_.getFocusActor(), nullptr);
+    CSaveText save;
+    script_.saveState(save);
+    EXPECT_THAT(save.getText(), ::testing::HasSubstr("// letterBoxBlackT\n0.5\n// nextCmd\n3\n"
+                                                     "// currentMessage\n\"Yo\"\n"));
+    const std::string unknown = first(7, "");
+    common::CTextScanner unknown_scanner(unknown);
+    script_.loadState(unknown_scanner);
+    EXPECT_EQ(game_.letterbox_mode, ELetterbox::Off);
+    EXPECT_EQ(script_.getFocusActor(), nullptr);
+    const std::string on = first(1, "(none)");
+    common::CTextScanner on_scanner(on);
+    script_.loadState(on_scanner);
+    EXPECT_EQ(game_.letterbox_mode, ELetterbox::On);
+}
+
+// Another script's CRC is warned of in a box.
+TEST_F(CScriptProcessTest, AnotherScriptsStateIsWarnedOf) {
+    load("idle\n");
+    CSaveText save;
+    script_.saveState(save);
+    std::string text = save.getText();
+    text.replace(text.rfind("// CRC\n") + 7, std::string::npos, "1\n");
+    load("idle\nidle\n");
+    EXPECT_CALL(raw_input_, getNextKeypress(_)).WillOnce(Return('x'));
+    common::CTextScanner scanner(text);
+    script_.loadState(scanner);
+}
+
+TEST_F(CScriptProcessTest, ANewerStateIsFatal) {
+    common::CTextScanner scanner("// CScript version\n7\n");
+    EXPECT_THAT([&] { script_.loadState(scanner); },
+                ::testing::ThrowsMessage<common::CFatalError>(
+                    ::testing::StrEq("CScript::loadState - file version is newer than .EXE")));
 }
 
 // The script's start lets the heroes be hurt and the enemies attack again.

@@ -1,11 +1,11 @@
 #pragma once
 
+#include "common/fwd.h"
 #include "core/event/eventconditions.h"
 #include "core/fwd.h"
 #include "engine/fwd.h"
 
 #include <cstddef>
-#include <cstdio>
 #include <expected>
 #include <optional>
 #include <string>
@@ -57,7 +57,9 @@ public:
     // The actor the variable names, or null when it names none.
     [[nodiscard]] CDemonActor *getActorByVarName(std::string_view name) const;
     void restartSfxEntries();
-    int loadState(std::FILE *file_handle);
+    // What saveState writes, of any version to its own, after forgetting what was there; a newer
+    // version is fatal.
+    void loadState(common::CTextScanner &scanner);
     // The events raised, current and persistent, the timers, the counters, the actor variables
     // and the game flags, each a heading, a count and a line apiece, as a save holds them.
     void saveState(CSaveText &save) const;

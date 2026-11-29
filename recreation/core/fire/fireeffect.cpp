@@ -1,5 +1,6 @@
 #include "core/fire/fireeffect.h"
 
+#include "common/text/textscanner.h"
 #include "core/actor/savetext.h"
 #include "core/dmodel/keyframedmodelinstance.h"
 #include "core/dmodel/keyframedmodels.h"
@@ -24,6 +25,8 @@ constexpr std::string_view kUnusedCrater =
     "0,0,0.000000,0.000000\n0.000000,0.000000,0.000000\n0.000000,0.000000,0.000000\n"
     "0.000000,0.000000,0.000000\n0.000000,0.000000,0.000000\n0.000000,0.000000,0.000000\n"
     "0.000000,0.000000,0.000000\n0.000000,0.000000,0.000000\n0.000000,0.000000,0.000000\n";
+// The lines each crater's state takes.
+constexpr int kCraterLines = 9;
 
 } // namespace
 
@@ -176,6 +179,21 @@ void CFireEffect::save(CSaveText &save) {
     save.write(std::format("Fire state\n{}\n", kCraterVersion));
     for (int crater = 0; crater < kCraterCount; ++crater) {
         save.write(kUnusedCrater);
+    }
+}
+
+// No crater is kept yet, so each is passed over.
+// deferred: starting the fire effects again, and each crater's state, with init, createCrater
+//   and CCrater::load
+// nocedit 0x004c9300
+// bw1 0x004b7370
+// bw2 0x0049ea80
+// bw3 0x004a4030
+void CFireEffect::load(common::CTextScanner &scanner) {
+    scanner.skipLine();
+    scanner.skipLine();
+    for (int line = 0; line < kCraterCount * kCraterLines; ++line) {
+        scanner.skipLine();
     }
 }
 

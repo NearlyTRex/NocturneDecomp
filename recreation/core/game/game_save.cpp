@@ -1,5 +1,7 @@
 #include "common/text/ascii.h"
 #include "common/text/path.h"
+#include "common/text/scanformat.h"
+#include "common/text/textscanner.h"
 #include "core/actor/savetext.h"
 #include "core/event/eventlist.h"
 #include "core/fire/fireeffect.h"
@@ -78,6 +80,13 @@ void CGame::saveGameStats(CSaveText &save) const {
     save.write(std::format("Game stats\n{:f},{:f},{},{}\n", static_cast<double>(total_play_time_),
                            static_cast<double>(total_game_time_), damageable_enemy_count_,
                            total_kill_count_));
+}
+
+// The original read these in loadGame.
+void CGame::loadGameStats(common::CTextScanner &scanner) {
+    scanner.skipLine();
+    common::scanFormat(scanner, "%f,%f,%d,%d\n", total_play_time_, total_game_time_,
+                       damageable_enemy_count_, total_kill_count_);
 }
 
 // The original wrote the text to save\$$SAVE$$.TMP and compressed that into the save; here the

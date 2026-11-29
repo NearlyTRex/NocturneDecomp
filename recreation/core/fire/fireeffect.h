@@ -10,7 +10,6 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
-#include <cstdio>
 #include <span>
 
 namespace nocturne::core {
@@ -84,7 +83,8 @@ public:
                      common::CVector3f *velocity, CKeyFramedModel *model_ptr);
     void createPopcorn(common::CVector3f *position, common::CVector3f *velocity);
     void createRainDrop(common::CVector3f *position, common::CVector3f *velocity);
-    void load(std::FILE *file_handle);
+    // What save writes.
+    static void load(common::CTextScanner &scanner);
     // A heading, the craters' version, then each of the 20 craters' state, as a save holds them.
     static void save(CSaveText &save);
     int hasActiveMuzzleFlash();

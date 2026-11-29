@@ -2,6 +2,8 @@
 
 #include "common/error/error.h"
 #include "common/text/ascii.h"
+#include "common/text/scanformat.h"
+#include "common/text/textscanner.h"
 #include "core/actor/demonactor.h"
 #include "core/actor/savetext.h"
 #include "core/set/demonset.h"
@@ -20,6 +22,16 @@ namespace {
 constexpr std::size_t kMaxActorVariables = 25;
 // The version saveState writes.
 constexpr int kStateVersion = 5;
+
+// A list's heading, count and lines, passed over.
+void skipList(common::CTextScanner &scanner) {
+    scanner.skipLine();
+    int count = 0;
+    common::scanFormat(scanner, "%d\n", count);
+    for (int index = 0; index < count; ++index) {
+        scanner.skipLine();
+    }
+}
 
 } // namespace
 
@@ -109,6 +121,59 @@ void CEventList::saveState(CSaveText &save) const {
         save.write(std::format("\"{}\", \"{}\"\n", variable.var_name, variable.actor_name));
     }
     save.write("// gameFlagCount, list\n0\n");
+}
+
+// The lists that aren't kept yet are passed over, as saveState writes them empty. Variables past
+// the 25 there can be are dropped, where the original's overran its list.
+// deferred: the events raised, current and persistent, the timers, the counters and the game
+//   flags, with the events' raise, setTimer, setCounter and gameFlagOn
+// nocedit 0x004b0fc0
+// bw1 0x004aa610
+// bw2 0x00491ca0
+// bw3 0x00495490
+void CEventList::loadState(common::CTextScanner &scanner) {
+    reset();
+    scanner.skipLine();
+    int version = 0;
+    common::scanFormat(scanner, "%d\n", version);
+    if (version > kStateVersion) {
+        common::displayErrorAndQuit(
+            std::format("CEventList::loadState - file version {} is newer than .EXE, which can "
+                        "only handle up to version {}",
+                        version, kStateVersion));
+    }
+    // The events raised, current and persistent, and from version 2 the timers and 3 the
+    // counters.
+    constexpr int kListsBeforeTimers = 3;
+    constexpr int kTimersVersion = 2;
+    constexpr int kCountersVersion = 3;
+    constexpr int kActorVarsVersion = 4;
+    constexpr int kGameFlagsVersion = 5;
+    for (int list = 0; list < kListsBeforeTimers; ++list) {
+        skipList(scanner);
+    }
+    if (version >= kTimersVersion) {
+        skipList(scanner);
+    }
+    if (version >= kCountersVersion) {
+        skipList(scanner);
+    }
+    if (version >= kActorVarsVersion) {
+        scanner.skipLine();
+        int count = 0;
+        common::scanFormat(scanner, "%d\n", count);
+        for (int index = 0; index < count; ++index) {
+            std::string var_name;
+            std::string actor_name;
+            common::scanFormat(scanner, "\"%[^\"]\" , \"%[^\"]\"\n", var_name, actor_name);
+            if (actor_vars_.size() < kMaxActorVariables) {
+                actor_vars_.push_back({.var_name = var_name, .actor_name = actor_name});
+            }
+        }
+    }
+    if (version >= kGameFlagsVersion) {
+        skipList(scanner);
+    }
 }
 
 } // namespace nocturne::core

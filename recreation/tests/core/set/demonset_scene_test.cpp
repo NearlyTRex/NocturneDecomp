@@ -1,4 +1,5 @@
 #include "common/error/fatalerror.h"
+#include "common/text/textscanner.h"
 #include "core/actor/demonactor.h"
 #include "core/actor/savetext.h"
 #include "core/dcamera/cameratables.h"
@@ -184,6 +185,19 @@ TEST_F(CDemonSetSpotlightTest, SavedTheMasterLightsAreWhetherEachIsOn) {
     CSaveText save;
     set_.saveMasterLightStates(save);
     EXPECT_EQ(save.getText(), "Light state\n3\n1\n0\n1\n");
+}
+
+// Loaded once the set is; a count that isn't the set's changes nothing.
+TEST_F(CDemonSetSpotlightTest, TheMasterLightsLoadAsTheyWereSaved) {
+    common::CTextScanner scanner("Light state\n3\n0\n1\n0\nafter\n");
+    const std::vector<bool> states = CDemonSet::readMasterLightStates(scanner);
+    EXPECT_EQ(scanner.readLine(), "after");
+    set_.loadMasterLightStates(states);
+    EXPECT_FALSE(master(0).isLightEnabled());
+    EXPECT_TRUE(master(1).isLightEnabled());
+    EXPECT_FALSE(master(2).isLightEnabled());
+    set_.loadMasterLightStates(std::vector<bool>{true});
+    EXPECT_FALSE(master(0).isLightEnabled());
 }
 
 // Clearing the lights takes the master lights and the spotlights shown with them, the lights'

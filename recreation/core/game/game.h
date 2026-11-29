@@ -202,6 +202,8 @@ public:
     // The heading, then the act's play time and the game's, in seconds, and the enemies dead as
     // the last session ended and those killed in the acts before, as a save holds them.
     void saveGameStats(CSaveText &save) const;
+    // What saveGameStats writes; a stat it can't read is left as it was.
+    void loadGameStats(common::CTextScanner &scanner);
     // The game written to save\filename, compressed, which becomes the current save file; outside
     // a cinematic, which an error box refuses, as does a file that won't write.
     void saveGame(const SGameSessionOwners &session, std::string_view filename);

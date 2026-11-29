@@ -104,10 +104,6 @@ TEST(CDemonSet, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CDemonSet::initCameraShake),
                                  void (CDemonSet::*)(float, float, float, float)>);
     static_assert(std::is_same_v<decltype(&CDemonSet::buildActorTypeLists), void (CDemonSet::*)()>);
-    static_assert(
-        std::is_same_v<decltype(&CDemonSet::loadMasterLightStates), void (CDemonSet::*)(int *)>);
-    static_assert(
-        std::is_same_v<decltype(&CDemonSet::loadStateInfo), void (CDemonSet::*)(std::FILE *)>);
     static_assert(std::is_same_v<decltype(&CDemonSet::processCollisionTypes),
                                  float (CDemonSet::*)(common::CVector3f *, float)>);
     static_assert(std::is_same_v<decltype(&CDemonSet::rayVoxelHeightQuery),

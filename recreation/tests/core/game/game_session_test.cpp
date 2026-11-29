@@ -1,4 +1,5 @@
 #include "common/error/fatalerror.h"
+#include "common/text/textscanner.h"
 #include "core/actor/savetext.h"
 #include "core/dcamera/demoncamera.h"
 #include "core/dfont/dfont.h"
@@ -655,6 +656,14 @@ TEST_F(CGameSessionTest, TheFramesTimeCountsTowardThePlayTime) {
     CSaveText save;
     game_.saveGameStats(save);
     EXPECT_EQ(save.getText(), "Game stats\n0.250000,0.000000,0,0\n");
+}
+
+TEST_F(CGameSessionTest, LoadedStatsAreTheOnesSaved) {
+    common::CTextScanner scanner("Game stats\n12.5,40.25,3,7\n");
+    game_.loadGameStats(scanner);
+    CSaveText save;
+    game_.saveGameStats(save);
+    EXPECT_EQ(save.getText(), "Game stats\n12.500000,40.250000,3,7\n");
 }
 
 // A full letterbox's cinematic with a skip label runs to its end at once, and the sound, shut

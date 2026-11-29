@@ -1,3 +1,4 @@
+#include "common/text/textscanner.h"
 #include "core/actor/savetext.h"
 #include "core/fire/fireeffect.h"
 
@@ -91,7 +92,6 @@ TEST(CFireEffect, PublicInterface) {
                                  void (CFireEffect::*)(common::CVector3f *, common::CVector3f *)>);
     static_assert(std::is_same_v<decltype(&CFireEffect::createRainDrop),
                                  void (CFireEffect::*)(common::CVector3f *, common::CVector3f *)>);
-    static_assert(std::is_same_v<decltype(&CFireEffect::load), void (CFireEffect::*)(std::FILE *)>);
     static_assert(
         std::is_same_v<decltype(&CFireEffect::hasActiveMuzzleFlash), int (CFireEffect::*)()>);
 }
@@ -108,6 +108,15 @@ TEST(CFireEffect, SavedTheTwentyCratersAreUnused) {
         }
     }
     EXPECT_EQ(save.getText(), expected);
+}
+
+TEST(CFireEffect, ALoadReadsTheTwentyCraters) {
+    CSaveText save;
+    CFireEffect::save(save);
+    const std::string text = save.getText() + "after\n";
+    common::CTextScanner scanner(text);
+    CFireEffect::load(scanner);
+    EXPECT_EQ(scanner.readLine(), "after");
 }
 
 } // namespace
