@@ -15,11 +15,14 @@
 #include <utility>
 #include <vector>
 
-char g_MessageKeyStorage[500][128];
-char g_MessageTextStorage[500][256];
+// Sized as the exporter sizes them (its GLOBAL_TYPE_OVERRIDES).
+decltype(g_MessageKeyStorage) g_MessageKeyStorage;
+decltype(g_MessageTextStorage) g_MessageTextStorage;
 int g_LocalizedStringCount;
 
 namespace {
+
+constexpr int kSlots = static_cast<int>(sizeof(g_MessageKeyStorage) / sizeof(g_MessageKeyStorage[0]));
 
 const char kHeader[] = "Version\n0\nDouble byte support\n0\nDouble byte font\n\"\"\n";
 // A shipped msglist.txt, and its XXH3-128 from xxhash.xxh3_128().hexdigest().
@@ -192,15 +195,15 @@ NOCTURNE_TEST(an_entry_too_long_for_the_tables_is_left_out) {
     CHECK_EQ(text_of(std::string(127, 'k').c_str()), std::string(255, 't'));
 }
 
-// The tables hold five hundred messages; a list past that stops there.
+// A list past the tables' size stops there.
 NOCTURNE_TEST(the_merge_stops_when_the_tables_are_full) {
     std::vector<std::pair<std::string, std::string>> full;
-    for (int index = 0; index < 499; ++index)
+    for (int index = 0; index < kSlots - 1; ++index)
         full.push_back({"Key " + std::to_string(index), "Text"});
     shipped(full);
     lists({{"pl", names_shipped(), "\"One\",\"1\"\n\"Two\",\"2\"\n"}});
     nocturne_merge_message_lists("msglist.txt");
-    CHECK_EQ(g_LocalizedStringCount, 500);
+    CHECK_EQ(g_LocalizedStringCount, kSlots);
     CHECK_EQ(text_of("One"), std::string("1"));
     CHECK_EQ(text_of("Two"), std::string("(none)"));
 }

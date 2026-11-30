@@ -371,8 +371,10 @@ extern "C" char *nocturne_hero_item_text(CDemonActor *item, const char *model_na
     for (i = 0; i < (int)(sizeof(k_hero_item_text) / sizeof(k_hero_item_text[0])); i++) {
         key = (k_hero_item_text[i].by_actor_name != 0) ? item->actor_name : model_name;
         if (_stricmp((char *)key, (char *)k_hero_item_text[i].key) == 0) {
-            return (char *)(description != 0 ? k_hero_item_text[i].description
-                                             : k_hero_item_text[i].name);
+            // Looked up as the message file's keys, so translations/ can carry them.
+            return support_newmsg_cpp_getLocalizedString_FUN_005441f0(
+                (char *)(description != 0 ? k_hero_item_text[i].description
+                                          : k_hero_item_text[i].name));
         }
     }
     return (char *)0x0;

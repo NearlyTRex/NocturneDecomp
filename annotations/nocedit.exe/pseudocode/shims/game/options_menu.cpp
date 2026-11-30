@@ -302,7 +302,8 @@ public:
         lines.add_localized(GRAPHIC_ACCELERATION,
                             g_UseDirect3D != 0 ? "Acceleration : On" : "Acceleration : Off");
         if (renderer_is("trigl.dll") && nocturne_gl_version_short()[0] != '\0')
-            lines.add(GRAPHIC_API, "3D API : OpenGL %s", nocturne_gl_version_short());
+            lines.add(GRAPHIC_API, "%s %s", localized("3D API : OpenGL"),
+                      nocturne_gl_version_short());
         else
             lines.add_localized(GRAPHIC_API, api_label());
         if (g_GraphicsCardCount == 0)
