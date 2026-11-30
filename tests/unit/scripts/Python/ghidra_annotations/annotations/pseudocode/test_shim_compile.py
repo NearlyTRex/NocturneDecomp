@@ -91,8 +91,11 @@ def test_xxhash_falls_back_to_a_configured_build(tools, tmp_path, build):
 
 
 def test_xxhash_not_found_is_logged(tmp_path, tools, logs, monkeypatch):
-    monkeypatch.setattr(sc.subprocess, "run", lambda cmd, **_kwargs: (_ for _ in ()).throw(
-        subprocess.TimeoutExpired(cmd, 5)) if cmd[-1] == "libxxhash" else tools.run(cmd, **_kwargs))
+    def slow_xxhash(cmd, **kwargs):
+        if cmd[-1] == "libxxhash":
+            raise subprocess.TimeoutExpired(cmd, 5)
+        return tools.run(cmd, **kwargs)
+    monkeypatch.setattr(sc.subprocess, "run", slow_xxhash)
     assert sc.get_xxhash_flags(None) == []
     shims(tmp_path, "ok.cpp")
     assert sc.verify_shims_after_export(str(tmp_path), "clang++") is True
