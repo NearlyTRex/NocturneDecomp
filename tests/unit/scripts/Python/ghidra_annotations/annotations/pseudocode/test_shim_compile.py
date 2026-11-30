@@ -90,6 +90,14 @@ def test_xxhash_falls_back_to_a_configured_build(tools, tmp_path, build):
     assert sc.get_xxhash_flags(str(tmp_path)) == ["-DXXH_INLINE_ALL", "-isystem", str(source)]
 
 
+def test_xxhash_found_reaches_every_compile(tmp_path, tools, logs):
+    tools.packages = {"sdl2", "libxxhash"}
+    shims(tmp_path, "ok.cpp")
+    assert sc.verify_shims_after_export(str(tmp_path), "clang++") is True
+    assert "-DXXH_INLINE_ALL" in tools.commands[-1]
+    assert not any("xxhash.h not found" in line for line in logs)
+
+
 def test_xxhash_not_found_is_logged(tmp_path, tools, logs, monkeypatch):
     def slow_xxhash(cmd, **kwargs):
         if cmd[-1] == "libxxhash":
