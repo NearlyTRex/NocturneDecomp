@@ -227,10 +227,9 @@ TEST(ReleaseCatalog, LoadingTheCatalogueGivesItsReleasesAndABrokenOneIsFatal) {
     ASSERT_NE(coffin_rock, releases.end());
     EXPECT_THAT(
         coffin_rock->files,
-        ::testing::IsSupersetOf(
-            {SReleaseLooseFile{
-                 .path = "credits.txt", .size = 67, .xxh3 = "e6c1af56c674fb833bc5de6f6d137087"},
-             SReleaseLooseFile{.path = "SYSTEM/nocturne.ini", .size = {}, .xxh3 = {}}}));
+        ::testing::IsSupersetOf({SReleaseLooseFile{.path = "blairwitch2.exe",
+                                                   .size = 2352128,
+                                                   .xxh3 = "679d7c9fa733a372ffb16c2cc3aa0687"}}));
     EXPECT_THAT([] { static_cast<void>(loadReleaseCatalog("version = 1", {})); },
                 ::testing::ThrowsMessage<common::CFatalError>(
                     ::testing::StrEq("releases.toml: version: not a key this file takes")));

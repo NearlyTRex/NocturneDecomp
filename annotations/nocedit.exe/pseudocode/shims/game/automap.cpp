@@ -590,6 +590,11 @@ const LegendItem k_legend[] = {
 
 const int kLegendCount = (int)(sizeof(k_legend) / sizeof(k_legend[0]));
 
+// The label as the message file translates it; measured and drawn alike.
+char *legend_text(const LegendItem *item) {
+    return support_newmsg_cpp_getLocalizedString_FUN_005441f0((char *)item->label);
+}
+
 // Gaps around a key item, at 640x480 and scaled by ui like the radii are.
 const int kLegendGlyphGap = 3; // between a swatch and its label
 const int kLegendItemGap = 10; // between one item and the next
@@ -632,7 +637,7 @@ void legend_layout(LegendLayout *out, int ui, int avail) {
     for (i = 0; i < kLegendCount; i++) {
         const LegendItem *it = &k_legend[i];
         const int glyph_w = 2 * it->radius * ui + 1 + kLegendGlyphGap * ui;
-        const int w = glyph_w + nocturne_ui_text_width(g_ThemeFont, (char *)it->label, ui);
+        const int w = glyph_w + nocturne_ui_text_width(g_ThemeFont, legend_text(it), ui);
 
         // Wrap, but never leave a row empty: an item wider than the available
         // width still needs placing, and gets a row to itself.
@@ -806,7 +811,8 @@ void help_push(HelpSeg *segs, int *count, const char *text, bool is_key, bool st
 // keyboard wants.
 void help_push_control(HelpSeg *segs, int *count, const char *label, const char names[][40],
                        int name_count) {
-    help_push(segs, count, label, false, true);
+    help_push(segs, count, support_newmsg_cpp_getLocalizedString_FUN_005441f0((char *)label), false,
+              true);
 
     const int shared = common_prefix_len(names, name_count);
     if (shared > 0) {
@@ -1937,7 +1943,7 @@ extern "C" void nocturne_automap_render(void) {
                         x0, 0, x1, band_y1);
             pen += 2 * r + 1 + kLegendGlyphGap * legend_ui;
 
-            nocturne_ui_draw_text(g_ThemeFont, (char *)it->label, pen,
+            nocturne_ui_draw_text(g_ThemeFont, legend_text(it), pen,
                                   row_top + (legend.row_h - text_h) / 2, color_wall, -1, legend_ui);
         }
     } else {

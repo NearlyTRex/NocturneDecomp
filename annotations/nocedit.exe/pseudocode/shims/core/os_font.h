@@ -53,6 +53,11 @@ const char *nocturne_os_font_name(int mode);
 // this deliberately does nothing and the message file's answer stands.
 void nocturne_os_font_apply(void);
 
+// 1 when the message file turned its double-byte support on, as only the
+// Japanese release's does: its text is then Shift-JIS (core/shift_jis.h). What
+// the file asked, before nocturne_os_font_apply puts the choice over it.
+int nocturne_os_font_double_byte(void);
+
 #ifdef __cplusplus
 }
 #endif

@@ -78,6 +78,7 @@
 // | `NOCTURNE_AUTHENTIC_TEXT_RENDER_ALPHA` | 0 | defect | 2D text blends at its own alpha, not the last pass's leftover |
 // | `NOCTURNE_AUTHENTIC_BOTTOMLESS_FALL` | 0 | defect | a fall out of the world kills at once, not on chance geometry |
 // | `NOCTURNE_AUTHENTIC_FILE_TIME` | 0 | defect | a file written under daylight saving is dated its own hour |
+// | `NOCTURNE_AUTHENTIC_MISSING_INI` | 0 | defect | an install with no nocturne.ini is given the installer's instead of quitting |
 // | `NOCTURNE_AUTHENTIC_MENU_FONT` | 0 | defect | menus use the game's dialog font from the first launch |
 // | `NOCTURNE_AUTHENTIC_CHAPTER_SELECT` | 0 | defect | START offers the chapter lists, pod.ini or no pod.ini |
 // | `NOCTURNE_AUTHENTIC_FRIENDLY_FIRE` | 0 | defect | heroes cannot damage each other in a network game |
@@ -110,6 +111,7 @@
 // | `NOCTURNE_AUTHENTIC_GAMEPAD` | 0 | addition | SDL's game-controller layer instead of joyGetPos |
 // | `NOCTURNE_AUTHENTIC_WINDOW_MESSAGES` | 0 | addition | the window proc sees a mouse wheel |
 // | `NOCTURNE_AUTHENTIC_TEXT_PROMPTS` | 0 | addition | a text prompt brings up the platform's own keyboard |
+// | `NOCTURNE_AUTHENTIC_MESSAGE_LISTS` | 0 | addition | a localised release translates the shims' own text too |
 // | `NOCTURNE_AUTHENTIC_CHEAT_MENU` | 0 | addition | a CHEATS entry on Options, and WARPS on pause |
 // | `NOCTURNE_AUTHENTIC_HUD_SCALE` | 0 | addition | the HUD scales with the framebuffer |
 // | `NOCTURNE_AUTHENTIC_HUD` | 0 | addition | the in-game HUD is laid out in boxes in the scene's picture, with every HUD fix |
@@ -2242,6 +2244,26 @@
 #define NOCTURNE_AUTHENTIC_FILE_TIME 0
 #endif
 
+// NOCTURNE_AUTHENTIC_MISSING_INI
+//   readIniData opens with _chmod(".\system\nocturne.ini", read|write), which
+//   makes a copy off the CD writable and fails when there is no file at all.
+//   The v1.00.47 cabinets don't hold one; the installer's script wrote it. An
+//   install made without running that script (copied off the disc, extracted
+//   by scripts/Python/extract_release.py) has none.
+//   1: shipped behaviour — such an install quits at startup with "Please copy
+//      Nocturne to your hard drive".
+//   0: nocturne_ini_create (shims/core/ini_setting.h) first writes the
+//      installer's own file when neither directory has one. An empty one would
+//      not do: CGame's constructor makes the player Gabriella, and HQ-ACT1's
+//      script then stops on her missing "sitting" state, where the installer's
+//      file says heroNumber=2, the Stranger. A file that is there but can't be
+//      made writable still quits.
+//
+//   Override with -DNOCTURNE_AUTHENTIC_MISSING_INI=1.
+#ifndef NOCTURNE_AUTHENTIC_MISSING_INI
+#define NOCTURNE_AUTHENTIC_MISSING_INI 0
+#endif
+
 // NOCTURNE_AUTHENTIC_MENU_FONT
 //   The dialog widgets (pick lists, the pause menu) draw in g_EditorFont.
 //   initFonts leaves it on g_SmallEditorFont; outside the editor the game's own
@@ -2460,6 +2482,20 @@
 //   Override with -DNOCTURNE_AUTHENTIC_TEXT_PROMPTS=1.
 #ifndef NOCTURNE_AUTHENTIC_TEXT_PROMPTS
 #define NOCTURNE_AUTHENTIC_TEXT_PROMPTS 0
+#endif
+
+// NOCTURNE_AUTHENTIC_MESSAGE_LISTS
+//   1: readMessageFile holds only what the release's own msglist.txt has, as
+//      shipped. That file knows the 1999 game's strings, so every line the shims
+//      added stays English on a localised release.
+//   0: after the shipped entries it merges the compiled-in
+//      translations/nocturne/<region>/msglist.txt whose shipped.txt names the
+//      shipped file's hash (shims/core/message_lists.h). Only keys the shipped file lacks are
+//      added, so nothing the release translated changes.
+//
+//   Override with -DNOCTURNE_AUTHENTIC_MESSAGE_LISTS=1.
+#ifndef NOCTURNE_AUTHENTIC_MESSAGE_LISTS
+#define NOCTURNE_AUTHENTIC_MESSAGE_LISTS 0
 #endif
 
 // NOCTURNE_AUTHENTIC_CHEAT_MENU

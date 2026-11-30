@@ -30,6 +30,9 @@ extern "C" {
 // 1 when NOCTURNE_INI_PATH exists.
 int nocturne_ini_exists(void);
 
+// Writes the installer's NOCTURNE_INI_PATH, in the user directory.
+void nocturne_ini_create(void);
+
 // `key` in `section`, or `fallback` when the key is absent or the file does
 // not exist yet.
 int nocturne_ini_get_int(const char *section, const char *key, int fallback);

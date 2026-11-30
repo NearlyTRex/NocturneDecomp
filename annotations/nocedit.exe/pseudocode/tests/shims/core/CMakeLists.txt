@@ -10,7 +10,7 @@ set_source_files_properties("${NOCTURNE_PSEUDOCODE_DIR}/shims/core/version.cpp"
     PROPERTIES COMPILE_DEFINITIONS "NOCTURNE_VERSION_GENERATED=1")
 
 nocturne_test_suite(shims_core
-    EXCLUDE "/test_(console|ui_scale|menu_font|menu_font_saved|menu_font_negative|os_font|os_font_scale|menu_screen|menu_render|moon_render|front_end_layout|loading_screen|act_screens|calibration_screens|audio_backend|window_icon|hud_layout)\\.cpp$"
+    EXCLUDE "/test_(console|ui_scale|menu_font|menu_font_saved|menu_font_negative|os_font|os_font_scale|menu_screen|menu_render|moon_render|front_end_layout|loading_screen|act_screens|calibration_screens|audio_backend|window_icon|hud_layout|message_lists|ini_setting|shift_jis)\\.cpp$"
     SUBJECTS
         # Reaches the filesystem but nothing else; tested against a directory
         # the test builds itself.
@@ -39,7 +39,7 @@ nocturne_test_suite(shims_core
 nocturne_test_suite(shims_core_ui
     TESTS test_console.cpp test_ui_scale.cpp test_menu_font.cpp test_menu_font_saved.cpp
           test_menu_font_negative.cpp test_os_font.cpp test_menu_screen.cpp
-          test_front_end_layout.cpp test_os_font_scale.cpp
+          test_front_end_layout.cpp test_os_font_scale.cpp test_ini_setting.cpp
     SUBJECTS
         shims/core/console.cpp
         shims/core/ui_scale.cpp
@@ -120,4 +120,22 @@ nocturne_test_suite(shims_core_sdl
     SUPPORT
         sdl_support.cpp
     LIBRARIES ${SDL2_LIBRARIES}
+)
+
+# Shift-JIS through the host's converter, which the test can take away. On glibc
+# the test's own iconv_open is found through dlsym.
+nocturne_test_suite(shims_core_shift_jis
+    TESTS test_shift_jis.cpp
+    SUBJECTS
+        shims/core/shift_jis.cpp
+    LIBRARIES ${CMAKE_DL_LIBS}
+)
+
+# The translations merged into the shipped message tables. The test owns the
+# tables, the shipped file and the compiled-in lists.
+nocturne_test_suite(shims_core_message_lists
+    TESTS test_message_lists.cpp
+    SUBJECTS
+        shims/core/message_lists.cpp
+    LIBRARIES nocturne_xxhash
 )

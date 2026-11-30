@@ -58,8 +58,6 @@ NOCTURNE_TEST(each_setting_has_its_name) {
              std::string("Game"));
     CHECK_EQ(std::string(nocturne_fullscreen_size_name(NOCTURNE_FULLSCREEN_SIZE_DESKTOP)),
              std::string("Desktop"));
-    CHECK_EQ(std::string(nocturne_refresh_rate_label(0)), std::string("Auto"));
-    CHECK_EQ(std::string(nocturne_refresh_rate_label(144)), std::string("144 Hz"));
 }
 
 // With video up the display has its name; one display steps to itself.

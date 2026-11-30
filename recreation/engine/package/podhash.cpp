@@ -18,7 +18,21 @@ namespace {
 
 constexpr std::size_t kBlockSize = std::size_t{1} << 20U;
 
+std::string canonicalHex(XXH128_hash_t hash) {
+    XXH128_canonical_t canonical;
+    XXH128_canonicalFromHash(&canonical, hash);
+    std::string hex;
+    for (const unsigned char byte : canonical.digest) {
+        hex += std::format("{:02x}", byte);
+    }
+    return hex;
+}
+
 } // namespace
+
+std::string hashBytes(std::string_view bytes) {
+    return canonicalHex(XXH3_128bits(bytes.data(), bytes.size()));
+}
 
 std::optional<std::string> hashFile(platform::IFileSystem &file_system, std::string_view path) {
     const std::unique_ptr<platform::IFile> file =
@@ -32,13 +46,7 @@ std::optional<std::string> hashFile(platform::IFileSystem &file_system, std::str
     while (const std::size_t count = file->read(*block)) {
         XXH3_128bits_update(&state, block->data(), count);
     }
-    XXH128_canonical_t canonical;
-    XXH128_canonicalFromHash(&canonical, XXH3_128bits_digest(&state));
-    std::string hex;
-    for (const unsigned char byte : canonical.digest) {
-        hex += std::format("{:02x}", byte);
-    }
-    return hex;
+    return canonicalHex(XXH3_128bits_digest(&state));
 }
 
 } // namespace nocturne::engine

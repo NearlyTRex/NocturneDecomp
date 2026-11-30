@@ -98,7 +98,7 @@ parsePackageManifest(std::string_view text);
 // content is the games' to give.
 [[nodiscard]] std::expected<std::vector<SRelease>, std::string>
 parseReleaseCatalog(std::string_view text);
-// data/releases.toml, compiled in.
+// The data/releases/ files data/releases.toml includes, compiled in as one in its order.
 [[nodiscard]] std::string_view getReleaseCatalogText();
 [[nodiscard]] std::span<const SEmbeddedGame> getEmbeddedGames();
 // The catalogue's releases, each with its game's content; what is wrong with either is fatal.

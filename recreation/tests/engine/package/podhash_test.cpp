@@ -25,6 +25,11 @@ TEST(PodHash, AFileLongerThanABlockIsHashedWhole) {
     EXPECT_EQ(hashFile(files.file_system_, "long.pod"), "b01f2fd1173860d2d077d9973862a107");
 }
 
+TEST(PodHash, BytesHashAsTheFileOfThemWould) {
+    EXPECT_EQ(hashBytes(""), "99aa06d3014798d86001c324468d497f");
+    EXPECT_EQ(hashBytes("abc"), "06b05ab6733a618578af5f94892f3950");
+}
+
 TEST(PodHash, AFileThatCantBeOpenedHasNone) {
     CPackageFiles files;
     EXPECT_EQ(hashFile(files.file_system_, "gone.pod"), std::nullopt);

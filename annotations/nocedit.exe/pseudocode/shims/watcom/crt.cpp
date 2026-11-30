@@ -337,12 +337,19 @@ static bool mode_is_text(const char *mode) {
     return true;
 }
 
+// Watcom's text-mode fgetc (0x005fe840) reads a Ctrl-Z as the end of the file: it
+// consumes the byte, so ftell reports the position past it, and sets the stream's
+// EOF flag, which ends reads until a seek as the flag does here. The Japanese
+// release's msglist.txt ends in one, and readMessageFile stops only once ftell
+// reaches the file's end.
+constexpr int kTextEndOfFile = 0x1A;
+
 static size_t text_cookie_read_bytes(void *cookie, char *buf, size_t size) {
     FILE *underlying = static_cast<FILE *>(cookie);
     size_t out = 0;
     while (out < size) {
         int c = fgetc(underlying);
-        if (c == EOF)
+        if (c == EOF || c == kTextEndOfFile)
             break;
         if (c == '\r')
             continue;
@@ -353,6 +360,15 @@ static size_t text_cookie_read_bytes(void *cookie, char *buf, size_t size) {
 
 static int text_cookie_close(void *cookie) {
     return fclose(static_cast<FILE *>(cookie));
+}
+
+static bool text_cookie_seek_to(void *cookie, off_t offset, int whence, off_t *position) {
+    FILE *underlying = static_cast<FILE *>(cookie);
+    if (fseeko(underlying, offset, whence) != 0) {
+        return false;
+    }
+    *position = ftello(underlying);
+    return true;
 }
 
 // The same layer through each libc's custom-stream call: glibc's fopencookie,
@@ -368,11 +384,11 @@ static int text_cookie_write(void *cookie, const char *buf, int size) {
 }
 
 static fpos_t text_cookie_seek(void *cookie, fpos_t offset, int whence) {
-    FILE *underlying = static_cast<FILE *>(cookie);
-    if (fseeko(underlying, static_cast<off_t>(offset), whence) != 0) {
+    off_t position = 0;
+    if (!text_cookie_seek_to(cookie, static_cast<off_t>(offset), whence, &position)) {
         return -1;
     }
-    return static_cast<fpos_t>(ftello(underlying));
+    return static_cast<fpos_t>(position);
 }
 
 static FILE *open_text_cookie(FILE *underlying, const char *) {
@@ -389,11 +405,11 @@ static ssize_t text_cookie_write(void *cookie, const char *buf, size_t size) {
 }
 
 static int text_cookie_seek(void *cookie, off64_t *offset, int whence) {
-    FILE *underlying = static_cast<FILE *>(cookie);
-    if (fseeko(underlying, static_cast<off_t>(*offset), whence) != 0) {
+    off_t position = 0;
+    if (!text_cookie_seek_to(cookie, static_cast<off_t>(*offset), whence, &position)) {
         return -1;
     }
-    *offset = static_cast<off64_t>(ftello(underlying));
+    *offset = static_cast<off64_t>(position);
     return 0;
 }
 

@@ -711,6 +711,14 @@ TEST_F(CInitializeGameSystemsTest, TheLoadingScreenSaysTheGamesLoadingLabel) {
     EXPECT_EQ(right, left + width - 1);
 }
 
+// translations/ names each release its lists are for by its message file's hash; this one is
+// none of them, so the enhanced game's own text stays English.
+TEST_F(CInitializeGameSystemsTest, AMessageFileNoTranslationNamesKeepsTheEnglish) {
+    start();
+    EXPECT_EQ(messages_.getLocalizedString("Loading..."), "Chargement...");
+    EXPECT_EQ(messages_.getLocalizedString("P L A Y"), "P L A Y");
+}
+
 TEST_F(CInitializeGameSystemsTest, ALanguageNoPackageTranslatesKeepsTheMessageFile) {
     content_.translations["de"] = {{"Loading...", "Laden..."}};
     start();

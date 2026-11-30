@@ -16,7 +16,7 @@ import catalog_release
 # XXH3-128 of the test PODs' contents, from xxhash.xxh3_128().hexdigest()
 HASH_OF_POD_ONE = "fed9db5d545bd067ad07fcbefa9ebc16"
 HASH_OF_POD_TWO = "8c28a73ffb0dadc1028ba4c38e6ca219"
-HASH_OF_README = "e610e7b99384b3945d9b530ef4c0cf71"
+HASH_OF_NOT_A_POD ="e610e7b99384b3945d9b530ef4c0cf71"
 
 # The arguments every run needs, before any under test
 RELEASE = ["--id", "x", "--name", "X", "--game", "nocturne"]
@@ -35,7 +35,7 @@ def run_main(capsys, *args):
 
 def test_prints_each_pod_by_name_ignoring_case_as_the_catalogue_reads_it(tmp_path, capsys):
     folder = install(tmp_path, {"b.pod": b"POD two", "STARTUP.POD": b"POD one",
-                                "A.POD": b"POD one", "readme.txt": b"not a pod"})
+                                "A.POD": b"POD one", "nocturne.exe": b"not a pod"})
     (tmp_path / "dir.pod").mkdir()
     text = run_main(capsys, "--id", "1999-de-nocturne", "--name", 'Nocturne (1999, "German")',
                     "--game", "nocturne", str(folder))
@@ -48,30 +48,33 @@ def test_prints_each_pod_by_name_ignoring_case_as_the_catalogue_reads_it(tmp_pat
         "pod": [{"name": "A.POD", "size": 7, "xxh3": HASH_OF_POD_ONE},
                 {"name": "b.pod", "size": 7, "xxh3": HASH_OF_POD_TWO},
                 {"name": "STARTUP.POD", "size": 7, "xxh3": HASH_OF_POD_ONE}],
-        "file": [{"path": "readme.txt", "size": 9, "xxh3": HASH_OF_README}]}]}
+        "file": [{"path": "nocturne.exe", "size": 9, "xxh3": HASH_OF_NOT_A_POD}]}]}
 
 
-def test_every_other_file_is_listed_by_its_path_but_hidden_and_excluded_ones(tmp_path, capsys):
-    folder = install(tmp_path, {"A.POD": b"POD one", "Uninst.isu": b"installer", ".hidden": b"x"})
-    for folder_name in ("WORLD", "video", ".git"):
+def test_the_games_own_files_are_listed_by_path_but_hidden_and_excluded_ones(tmp_path, capsys):
+    folder = install(tmp_path, {"A.POD": b"POD one", "Uninst.EXE": b"installer", ".hidden.dll": b"x",
+                                "tridx7.DLL": b"POD two"})
+    for folder_name in ("WORLD", "video", ".git", "Support"):
         (tmp_path / folder_name).mkdir()
     (tmp_path / "WORLD" / "camp.txt").write_bytes(b"POD two")
     (tmp_path / "video" / "opening.avi").write_bytes(b"POD one")
-    (tmp_path / ".git" / "config").write_bytes(b"x")
-    catalogue = tomllib.loads(run_main(capsys, *RELEASE, "--exclude", "uninst.ISU", str(folder)))
+    (tmp_path / ".git" / "hook.exe").write_bytes(b"x")
+    (tmp_path / "Support" / "setup.exe").write_bytes(b"an installer's")
+    catalogue = tomllib.loads(run_main(capsys, *RELEASE, "--exclude", "uninst.exe", str(folder)))
     assert catalogue["release"][0]["file"] == [
+        {"path": "tridx7.DLL", "size": 7, "xxh3": HASH_OF_POD_TWO},
         {"path": "video/opening.avi", "size": 7, "xxh3": HASH_OF_POD_ONE},
         {"path": "WORLD/camp.txt", "size": 7, "xxh3": HASH_OF_POD_TWO}]
 
 
-def test_an_ini_is_listed_by_its_path_alone(tmp_path, capsys):
-    folder = install(tmp_path, {"A.POD": b"POD one", "pod.ini": b"A.POD"})
-    (tmp_path / "SYSTEM").mkdir()
+def test_readmes_inis_and_other_installer_leavings_are_not_listed(tmp_path, capsys):
+    folder = install(tmp_path, {"A.POD": b"POD one", "README.TXT": b"read me", "pod.ini": b"A.POD",
+                                "video.txt": b"not in video/", "Uninst.isu": b"installer"})
+    for folder_name in ("SYSTEM", "Support"):
+        (tmp_path / folder_name).mkdir()
     (tmp_path / "SYSTEM" / "RENDER.INI").write_bytes(b"[render]")
-    text = run_main(capsys, *RELEASE, str(folder))
-    assert tomllib.loads(text)["release"][0]["file"] == [{"path": "pod.ini"},
-                                                         {"path": "SYSTEM/RENDER.INI"}]
-    assert text.endswith('[[release.file]]\npath = "SYSTEM/RENDER.INI"\n')
+    (tmp_path / "Support" / "logo.jpg").write_bytes(b"jpeg")
+    assert "file" not in tomllib.loads(run_main(capsys, *RELEASE, str(folder)))["release"][0]
 
 
 def test_the_entry_is_laid_out_as_the_catalogues_are(tmp_path, capsys):

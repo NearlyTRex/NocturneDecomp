@@ -174,25 +174,102 @@ target_include_directories(nocturne_xxhash SYSTEM INTERFACE "${xxhash_SOURCE_DIR
 target_compile_definitions(nocturne_xxhash INTERFACE XXH_INLINE_ALL)
 include(cmake/libarchive.cmake)
 
-# The catalogue of known releases is data in the repository, compiled in so an install needs no
-# extra file to be recognised.
-file(READ "${CMAKE_CURRENT_SOURCE_DIR}/data/releases.toml" NOCTURNE_RELEASE_CATALOG)
-set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
-    "${CMAKE_CURRENT_SOURCE_DIR}/data/releases.toml")
+# Files compiled in as one char array named _name, each after a newline from the one before.
+# Unlike a string literal it has no length limit and keeps its bytes whatever their codepage.
+function(_nocturne_char_array _name _out _file)
+    file(READ "${_file}" _hex HEX)
+    foreach(_more IN LISTS ARGN)
+        file(READ "${_more}" _more_hex HEX)
+        string(APPEND _hex "0a${_more_hex}")
+    endforeach()
+    string(LENGTH "${_hex}" _digits)
+    math(EXPR _size "${_digits} / 2")
+    string(REGEX REPLACE "([0-9a-f][0-9a-f])" "'\\\\x\\1'," _bytes "${_hex}")
+    set(${_out} "constexpr std::array<char, ${_size}> ${_name}{${_bytes}};\n" PARENT_SCOPE)
+endfunction()
+# The catalogue of known releases: the data/releases/<id>.toml files data/releases.toml includes,
+# compiled in as one, in its order, so an install needs no extra file to be recognised.
+set(_release_index "${CMAKE_CURRENT_SOURCE_DIR}/data/releases.toml")
+file(STRINGS "${_release_index}" _index_lines REGEX "^[ \t]*\"")
+set(_release_files "")
+foreach(_line IN LISTS _index_lines)
+    string(REGEX MATCH "\"([^\"]+)\"" _ignored "${_line}")
+    set(_release_file "${CMAKE_CURRENT_SOURCE_DIR}/data/${CMAKE_MATCH_1}")
+    if(NOT EXISTS "${_release_file}")
+        message(FATAL_ERROR "data/releases.toml includes ${CMAKE_MATCH_1}, which isn't there")
+    endif()
+    list(APPEND _release_files "${_release_file}")
+endforeach()
+if(NOT _release_files)
+    message(FATAL_ERROR "data/releases.toml includes no releases")
+endif()
+file(GLOB _release_folder CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/data/releases/*.toml")
+foreach(_release_file IN LISTS _release_folder)
+    if(NOT _release_file IN_LIST _release_files)
+        file(RELATIVE_PATH _unlisted "${CMAKE_CURRENT_SOURCE_DIR}/data" "${_release_file}")
+        message(FATAL_ERROR "${_unlisted} isn't in data/releases.toml's include list")
+    endif()
+endforeach()
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${_release_index}" ${_release_files})
+_nocturne_char_array(kReleaseCatalog NOCTURNE_RELEASE_CATALOG ${_release_files})
 # Each game's content, data/games/<id>.toml, which a base manifest written for its release copies.
 file(GLOB _game_files CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/data/games/*.toml")
 list(SORT _game_files)
+set(NOCTURNE_EMBEDDED_GAME_ARRAYS "")
 set(NOCTURNE_EMBEDDED_GAMES "")
+set(NOCTURNE_EMBEDDED_GAME_COUNT 0)
 foreach(_game_file IN LISTS _game_files)
     get_filename_component(_game_id "${_game_file}" NAME_WE)
-    file(READ "${_game_file}" _game_text)
+    set(_array "kGame${NOCTURNE_EMBEDDED_GAME_COUNT}")
+    _nocturne_char_array(${_array} _game_text "${_game_file}")
+    string(APPEND NOCTURNE_EMBEDDED_GAME_ARRAYS "${_game_text}")
     string(APPEND NOCTURNE_EMBEDDED_GAMES
-        "        SEmbeddedGame{.id = \"${_game_id}\", .text = R\"game(${_game_text})game\"},\n")
+        "        SEmbeddedGame{.id = \"${_game_id}\", "
+        ".text = std::string_view(${_array}.data(), ${_array}.size())},\n")
     set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${_game_file}")
+    math(EXPR NOCTURNE_EMBEDDED_GAME_COUNT "${NOCTURNE_EMBEDDED_GAME_COUNT} + 1")
 endforeach()
 configure_file(cmake/releasecatalogtext.cpp.in
     "${CMAKE_CURRENT_BINARY_DIR}/generated/engine/package/releasecatalogtext.cpp" @ONLY)
 list(APPEND _sources "${CMAKE_CURRENT_BINARY_DIR}/generated/engine/package/releasecatalogtext.cpp")
+# The translations of the enhanced game's own text, translations/<game>/<region>/ at the
+# repository root, each game's apart; the decomp's shims compile Nocturne's in too. Bytes, as
+# each msglist.txt is in its release's codepage.
+file(GLOB _message_lists CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/../translations/*/*/msglist.txt")
+list(SORT _message_lists)
+set(NOCTURNE_MESSAGE_LIST_ARRAYS "")
+set(NOCTURNE_MESSAGE_LIST_ENTRIES "")
+set(NOCTURNE_MESSAGE_LIST_COUNT 0)
+foreach(_list IN LISTS _message_lists)
+    get_filename_component(_region_dir "${_list}" DIRECTORY)
+    get_filename_component(_region "${_region_dir}" NAME)
+    get_filename_component(_game_dir "${_region_dir}" DIRECTORY)
+    get_filename_component(_game "${_game_dir}" NAME)
+    if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/data/games/${_game}.toml")
+        message(FATAL_ERROR "translations/${_game} is no game in data/games/")
+    endif()
+    if(NOT EXISTS "${_region_dir}/shipped.txt")
+        message(FATAL_ERROR
+            "translations/${_game}/${_region} has no shipped.txt naming the release it is for")
+    endif()
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+        "${_list}" "${_region_dir}/shipped.txt")
+    _nocturne_char_array("kList${NOCTURNE_MESSAGE_LIST_COUNT}" _text "${_list}")
+    _nocturne_char_array("kShipped${NOCTURNE_MESSAGE_LIST_COUNT}" _shipped "${_region_dir}/shipped.txt")
+    string(APPEND NOCTURNE_MESSAGE_LIST_ARRAYS "${_text}${_shipped}")
+    string(APPEND NOCTURNE_MESSAGE_LIST_ENTRIES
+        "        SMessageList{.game = \"${_game}\",\n"
+        "                     .region = \"${_region}\",\n"
+        "                     .text = std::string_view(kList${NOCTURNE_MESSAGE_LIST_COUNT}.data(), "
+        "kList${NOCTURNE_MESSAGE_LIST_COUNT}.size()),\n"
+        "                     .shipped = std::string_view(kShipped${NOCTURNE_MESSAGE_LIST_COUNT}.data(), "
+        "kShipped${NOCTURNE_MESSAGE_LIST_COUNT}.size())},\n")
+    math(EXPR NOCTURNE_MESSAGE_LIST_COUNT "${NOCTURNE_MESSAGE_LIST_COUNT} + 1")
+endforeach()
+configure_file(cmake/newmsg_functions.cpp.in
+    "${CMAKE_CURRENT_BINARY_DIR}/generated/support/newmsg/newmsg_functions.cpp" @ONLY)
+list(APPEND _sources "${CMAKE_CURRENT_BINARY_DIR}/generated/support/newmsg/newmsg_functions.cpp")
 
 if(_sources)
     add_library(nocturne_recreation STATIC ${_sources})

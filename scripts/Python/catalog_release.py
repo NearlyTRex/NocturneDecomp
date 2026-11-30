@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
-"""Print a release's files as an entry for recreation/data/releases.toml.
+"""Print a release's game files as recreation/data/releases/<id>.toml.
 
-Run it on a fresh install of a release the game doesn't know yet, before it is
-played, and send the output to be added to the catalogue: each POD's name, size
-and XXH3-128, which is how the recreation recognises the install, then every
-other file it shipped (executable, DLLs, loose data) by its path. An INI is
-listed by its path alone, since the game rewrites it once played. --exclude
-leaves out what the installer wrote, such as Uninst.isu.
+Run it on a fresh install of a release the game doesn't know yet and send the
+output to be added to the catalogue: each POD's name, size and XXH3-128, which
+is how the recreation recognises the install, then the other files the game
+itself runs on (its executables and DLLs, and the loose data in video/ and
+WORLD/) by their paths. Readmes, the INIs the game rewrites, and the rest of
+what an installer leaves are not listed. --exclude leaves out a game file the
+installer wrote rather than shipped, such as an uninstaller's .exe.
 
-    python3 scripts/Python/catalog_release.py --id 1999-de-nocturne --name "Nocturne (1999, German)" --game nocturne /path/to/Nocturne
+    python3 scripts/Python/catalog_release.py --id 1999-de-nocturne --name "Nocturne (1999, German)" --game nocturne /path/to/Nocturne > recreation/data/releases/1999-de-nocturne.toml
+
+then add the file to the include list in recreation/data/releases.toml.
 
 The id is the release's year, language and game, with anything more after them
 (2000-en-nocturne-budget). The game names the recreation/data/games/ file whose content
@@ -31,8 +34,9 @@ except ImportError:
 # The POD the game can't start without, where the release has it.
 STARTUP_POD = "STARTUP.POD"
 BLOCK_SIZE = 1 << 20
-# Files the game rewrites: a played install no longer matches their size or hash.
-REWRITTEN_SUFFIX = ".ini"
+# The loose files the game runs on: these suffixes beside the PODs, and everything in these folders.
+GAME_FILE_SUFFIXES = (".exe", ".dll")
+GAME_FOLDERS = ("video", "world")
 ID_PATTERN = re.compile(r"[A-Za-z0-9._-]+")
 
 
@@ -51,16 +55,25 @@ def find_pods(folder):
     return sorted(names, key=str.lower)
 
 
-def find_loose_files(folder, pods, excluded):
-    """Every other file in the install, by '/'-separated path, hidden ones and excluded paths left out."""
-    pod_set = set(pods)
+def is_game_file(path):
+    """Whether a '/'-separated path is one the game runs on, by GAME_FILE_SUFFIXES and GAME_FOLDERS.
+    An installer's own executables, in its Support folder, are not."""
+    lower = path.lower()
+    folder, _, rest = lower.partition("/")
+    if not rest:
+        return lower.endswith(GAME_FILE_SUFFIXES)
+    return folder in GAME_FOLDERS
+
+
+def find_loose_files(folder, excluded):
+    """The install's other game files, by '/'-separated path, hidden ones and excluded paths left out."""
     excluded_upper = {path.replace("\\", "/").upper() for path in excluded}
     found = []
     for root, dirs, files in os.walk(folder):
         dirs[:] = [d for d in dirs if not d.startswith(".")]
         for file_name in files:
             path = os.path.relpath(os.path.join(root, file_name), folder).replace(os.sep, "/")
-            if file_name.startswith(".") or path in pod_set or path.upper() in excluded_upper:
+            if file_name.startswith(".") or not is_game_file(path) or path.upper() in excluded_upper:
                 continue
             found.append(path)
     return sorted(found, key=str.lower)
@@ -71,7 +84,7 @@ def quote(text):
 
 
 def format_release(release_id, name, game, required, pods, files=()):
-    """pods and files are (name or path, size, hash) for each; a file's size and hash may be None."""
+    """pods and files are (name or path, size, hash) for each."""
     lines = ["[[release]]", f"id = {quote(release_id)}", f"name = {quote(name)}",
              f"game = {quote(game)}",
              "required = [" + ", ".join(quote(pod) for pod in required) + "]"]
@@ -79,20 +92,13 @@ def format_release(release_id, name, game, required, pods, files=()):
         lines += ["", "[[release.pod]]", f"name = {quote(pod_name)}", f"size = {size}",
                   f"xxh3 = {quote(digest)}"]
     for path, size, digest in files:
-        lines += ["", "[[release.file]]", f"path = {quote(path)}"]
-        if digest is not None:
-            lines += [f"size = {size}", f"xxh3 = {quote(digest)}"]
+        lines += ["", "[[release.file]]", f"path = {quote(path)}", f"size = {size}",
+                  f"xxh3 = {quote(digest)}"]
     return "\n".join(lines) + "\n"
 
 
 def describe(folder, paths):
     return [(path, os.path.getsize(os.path.join(folder, path)), hash_file(os.path.join(folder, path)))
-            for path in paths]
-
-
-def describe_loose(folder, paths):
-    """As describe, but a file the game rewrites has no size or hash."""
-    return [(path, None, None) if path.lower().endswith(REWRITTEN_SUFFIX) else describe(folder, [path])[0]
             for path in paths]
 
 
@@ -107,8 +113,8 @@ def catalog(folder, release_id, name, game, required_names=None, excluded=()):
         if missing:
             raise ValueError(f"{folder}: no {', '.join(missing)} here")
     required = [by_upper[n.upper()] for n in wanted if n.upper() in by_upper]
-    files = find_loose_files(folder, pods, excluded)
-    return format_release(release_id, name, game, required, describe(folder, pods), describe_loose(folder, files))
+    files = find_loose_files(folder, excluded)
+    return format_release(release_id, name, game, required, describe(folder, pods), describe(folder, files))
 
 
 def main(argv=None):
@@ -122,7 +128,8 @@ def main(argv=None):
     parser.add_argument("--required", action="append", metavar="POD",
                         help="a POD the game can't start without, in place of STARTUP.POD; repeatable")
     parser.add_argument("--exclude", action="append", default=[], metavar="PATH",
-                        help="a file the installer wrote rather than shipped, as Uninst.isu; repeatable")
+                        help="a game file the installer wrote rather than shipped, as unInstallShield.exe; "
+                             "repeatable")
     args = parser.parse_args(argv)
     if xxhash is None:
         sys.exit("catalog_release.py: needs the xxhash module: pip install xxhash")

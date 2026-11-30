@@ -17,9 +17,9 @@ playable when the recreation does.
   `# id` turns a package off. A package it doesn't name is added turned off, so nothing new loads
   until you choose it. A total conversion can leave the games out.
 - **Each game is a package like any mod.** Copy each game's install into a folder of its own,
-  for example `games/nocturne/` and `games/blairwitch1/`. The PODs are matched to
-  `recreation/data/releases.toml`, and each game found gets a manifest written in its folder,
-  its id the game's: `nocturne`, `blairwitch1`, `blairwitch2`, `blairwitch3`. Without a
+  for example `games/nocturne/` and `games/blairwitch1/`. The PODs are matched to the releases
+  `recreation/data/releases.toml` includes, and each game found gets a manifest written in its
+  folder, its id the game's: `nocturne`, `blairwitch1`, `blairwitch2`, `blairwitch3`. Without a
   `loadorder.txt` the first game found is turned on. One game runs at a time, since the games
   share POD names: the first one turned on loads, and the others are left out with a note. To
   play another, turn the one you have off and the other on:
@@ -201,6 +201,10 @@ with weapon selection.
 | `[text.labels]` | The menus' text by id (`main_play = "P L A Y"`), before translation. Every game lists every id; a mod can change one |
 | `[text.translation.<lang>]` | Text translations, picked by `language=` in `nocturne.ini` |
 
+A localised release's message file only translates its own game's text. The enhanced game's
+text is translated by `translations/<game>/<region>/msglist.txt`, keyed by English like the
+message file, for the releases whose message files its `shipped.txt` names by hash.
+
 ## The Blair Witch games
 
 Blair Witch Volume 1, 2 and 3 were built on the Nocturne engine. The goal is for each to run as
@@ -215,8 +219,8 @@ Done so far:
   those matches.
 - The units each game added are identified, for example `fldnotes`, `mini3d`, `bmppuzzl` and
   `carved`, plus `shadow` in Volume 2 and `prye`, `tawiscara` and `zombiepriest` in Volume 3.
-- Each game's retail install is in `recreation/data/releases.toml`: its PODs, and every loose
-  file and executable it shipped.
+- Each game's retail install is a file in `recreation/data/releases/`: its PODs, its executables
+  and DLLs, and the loose data the game reads.
 - Each game's front end runs from its `data/games/` file: its title backdrop, menus, fonts,
   controls, loading screens and indicator, credits and story select, all drawn by the
   recreation. The differences between the games are keys in the manifest, not code. See the

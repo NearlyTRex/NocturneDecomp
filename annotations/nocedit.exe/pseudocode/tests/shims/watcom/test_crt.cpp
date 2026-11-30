@@ -244,6 +244,35 @@ NOCTURNE_TEST(a_text_file_is_read_without_its_carriage_returns) {
     CHECK(_fopen("data\\missing.kfm", "r") == nullptr);
 }
 
+// A Ctrl-Z ends a text-mode read as Watcom's fgetc has it: the byte is taken, so the
+// position is past it, and the stream reads as ended until a seek. Binary reads it.
+NOCTURNE_TEST(a_ctrl_z_ends_a_text_file) {
+    Dir dir;
+    Dir::write("Data/msglist.txt", "\"a\",\"b\"\r\n\x1a" "after");
+    _FILE *f = _fopen("data\\msglist.txt", "rt");
+    CHECK(f != nullptr);
+    if (f == nullptr)
+        return;
+    char key[8] = {};
+    char text[8] = {};
+    CHECK_EQ(_fscanf(f, "\"%[^\"]\", \"%[^\"]\"\n", key, text), 2);
+    // readMessageFile's skip before its end check, whose result it ignores.
+    _fscanf(f, " ");
+    CHECK_EQ(_ftell(f), 10L);
+    CHECK(_feof(f) != 0);
+    CHECK_EQ(_fgetc(f), EOF);
+
+    // A seek reads again from where it lands.
+    CHECK_EQ(_fseek(f, 10, SEEK_SET), 0);
+    CHECK_EQ(_fgetc(f), 'a');
+    _fclose(f);
+
+    f = _fopen("data\\msglist.txt", "rb");
+    CHECK_EQ(_fseek(f, 9, SEEK_SET), 0);
+    CHECK_EQ(_fgetc(f), 0x1a);
+    _fclose(f);
+}
+
 // A text-mode write goes through as written; on Windows the runtime writes each
 // line end as \r\n.
 NOCTURNE_TEST(a_text_file_is_written_as_given) {

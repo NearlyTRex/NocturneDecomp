@@ -56,6 +56,8 @@ Presets, prerequisites and the Windows, macOS and Arm lanes are in
 | [Progress](docs/progress.md) | Decompilation and compilation charts for every binary |
 | [Ports](docs/ports.md) | Each platform's status, and how to report a test |
 | [Mod support](docs/mod-support.md) | Packages, manifests and the Blair Witch games |
+| [Extracting game files](docs/extracting-game-files.md) | Getting the game files off your discs or images without running the installer |
+| [Translations](docs/translations.md) | Translating the project's own text, and how it is merged into a localised release |
 | [Checksums](docs/checksums.md) | Hashes of the executables, DLLs and PODs, to check your copy |
 | [Building](docs/building.md) | Presets, prerequisites, build commands |
 | [All docs](docs/README.md) | Workflow, ABI, shims, testing, debugging and the rest |

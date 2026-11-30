@@ -35,6 +35,9 @@ struct Stand {
     unsigned int debug_window_id = 0;
     int debug_closes = 0;
 
+    // nocturne_os_font_double_byte: the message file's double-byte switch.
+    int double_byte = 0;
+
     void reset() {
         *this = Stand();
     }

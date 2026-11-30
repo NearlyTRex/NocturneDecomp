@@ -145,14 +145,6 @@ extern "C" int nocturne_refresh_rate_cycle(int step, int width, int height) {
     return s_refresh.set(choices[(size_t)nocturne_ini_cycle(current, step, (int)choices.size())]);
 }
 
-extern "C" const char *nocturne_refresh_rate_label(int hz) {
-    static char label[32];
-    if (hz <= 0)
-        return "Auto";
-    std::snprintf(label, sizeof(label), "%d Hz", hz);
-    return label;
-}
-
 extern "C" int nocturne_vsync_get(void) {
     return s_vsync.get() != 0 ? 1 : 0;
 }

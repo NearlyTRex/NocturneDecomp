@@ -10,6 +10,7 @@
 
 #include "globals/globals_610000.h"
 #include "nocturne_test.h"
+#include "sdl_support.h"
 #include "system/wingdi.h"
 #include "win32/shim_init.h"
 
@@ -19,6 +20,27 @@
 #include <cstdlib>
 #include <cstring>
 #include <string>
+
+#if defined(__GLIBC__)
+#include <dlfcn.h>
+#include <iconv.h>
+
+namespace {
+bool s_fail_iconv_open = false;
+} // namespace
+
+// The test binary's iconv_open comes before the C library's, so the Shift-JIS
+// converter can be made to be missing, as on a host built without its tables.
+extern "C" iconv_t iconv_open(const char *to, const char *from) {
+    using Fn = iconv_t (*)(const char *, const char *);
+    static const Fn forward = reinterpret_cast<Fn>(dlsym(RTLD_NEXT, "iconv_open"));
+    if (s_fail_iconv_open) {
+        s_fail_iconv_open = false;
+        return reinterpret_cast<iconv_t>(-1);
+    }
+    return forward(to, from);
+}
+#endif
 
 namespace {
 
@@ -359,6 +381,52 @@ NOCTURNE_TEST(text_is_measured_and_drawn_as_cp1252) {
     CHECK(g_TextOutAFunc(canvas.dc, 0, 0, "\x99\xE9", 2));
     g_DeleteObjectFunc((HGDIOBJ)font);
 }
+
+// With the message file's double-byte support on, the text is Shift-JIS: 82 A0 is
+// one character, あ, where CP1252 reads two. The host's list then begins with the
+// fonts that have its glyphs; whatever it finds, a font comes back.
+NOCTURNE_TEST(double_byte_text_is_measured_and_drawn_as_shift_jis) {
+    set_env("NOCTURNE_OS_FONT_PATH", test_font().c_str());
+    Canvas canvas;
+    HFONT font = make_font(16);
+    g_SelectObjectFunc(canvas.dc, (HGDIOBJ)font);
+    tagSIZE as_cp1252, as_shift_jis;
+    g_GetTextExtentPoint32A(canvas.dc, "\x82\xa0", 2, &as_cp1252);
+    sdl_support::stand.double_byte = 1;
+    g_GetTextExtentPoint32A(canvas.dc, "\x82\xa0", 2, &as_shift_jis);
+    CHECK(as_shift_jis.cx > 0);
+    CHECK(as_shift_jis.cx < as_cp1252.cx);
+    // A terminator ends it here too.
+    tagSIZE ended;
+    g_GetTextExtentPoint32A(canvas.dc, "\x82\xa0\0\x82\xa0", 5, &ended);
+    CHECK_EQ(ended.cx, as_shift_jis.cx);
+    CHECK(g_TextOutAFunc(canvas.dc, 0, 0, "\x82\xa0", 2));
+
+    set_env("NOCTURNE_OS_FONT_PATH", "");
+    HFONT host = g_CreateFontAFunc(12, 0, 0, 0, 400, 0, 0, 0, 0, 0, 0, 0, 0, nullptr);
+    CHECK(host != nullptr);
+    sdl_support::stand.double_byte = 0;
+    g_DeleteObjectFunc((HGDIOBJ)host);
+    g_DeleteObjectFunc((HGDIOBJ)font);
+}
+
+#if defined(__GLIBC__)
+// A host without a Shift-JIS converter reads the text as CP1252, as before.
+NOCTURNE_TEST(double_byte_text_without_a_converter_is_cp1252) {
+    set_env("NOCTURNE_OS_FONT_PATH", test_font().c_str());
+    Canvas canvas;
+    HFONT font = make_font(16);
+    g_SelectObjectFunc(canvas.dc, (HGDIOBJ)font);
+    tagSIZE as_cp1252, unconverted;
+    g_GetTextExtentPoint32A(canvas.dc, "\x82\xa0", 2, &as_cp1252);
+    sdl_support::stand.double_byte = 1;
+    s_fail_iconv_open = true;
+    g_GetTextExtentPoint32A(canvas.dc, "\x82\xa0", 2, &unconverted);
+    sdl_support::stand.double_byte = 0;
+    CHECK_EQ(unconverted.cx, as_cp1252.cx);
+    g_DeleteObjectFunc((HGDIOBJ)font);
+}
+#endif
 
 // Nothing to draw, nowhere to draw it, or no font: success, and nothing drawn.
 NOCTURNE_TEST(text_with_nothing_to_draw_draws_nothing) {

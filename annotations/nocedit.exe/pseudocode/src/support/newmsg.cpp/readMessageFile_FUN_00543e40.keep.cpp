@@ -50,6 +50,9 @@ void __cdecl support_newmsg_cpp_readMessageFile_FUN_00543e40(char *message_file)
     lVar5 = _ftell(file_handle);
     if (local_18 <= lVar5) {
       shape_memdbg_cpp_closeFile_FUN_0050f9b0(file_handle,"..\\support\\newmsg.cpp",114);
+#if !NOCTURNE_AUTHENTIC_MESSAGE_LISTS
+      nocturne_merge_message_lists(message_file);
+#endif
       for (iVar6 = 0; iVar6 < g_LocalizedStringCount; iVar6 = iVar6 + 1) {
         g_MessageKeys[iVar6] = g_MessageKeyStorage[iVar6];
         g_MessageTexts[iVar6] = g_MessageTextStorage[iVar6];

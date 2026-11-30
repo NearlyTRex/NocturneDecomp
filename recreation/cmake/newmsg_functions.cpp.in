@@ -1,0 +1,19 @@
+#include "support/newmsg/newmsg_functions.h"
+
+#include <array>
+#include <span>
+#include <string_view>
+
+namespace nocturne::support {
+namespace {
+
+@NOCTURNE_MESSAGE_LIST_ARRAYS@
+} // namespace
+
+std::span<const SMessageList> getMessageLists() {
+    static constexpr std::array<SMessageList, @NOCTURNE_MESSAGE_LIST_COUNT@> kLists{{
+@NOCTURNE_MESSAGE_LIST_ENTRIES@    }};
+    return kLists;
+}
+
+} // namespace nocturne::support

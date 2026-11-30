@@ -26,6 +26,7 @@
 #include "platform/clock.h"
 #include "platform/display.h"
 #include "support/newmsg/newmsg.h"
+#include "support/newmsg/newmsg_functions.h"
 
 #include <algorithm>
 #include <chrono>
@@ -194,6 +195,7 @@ void initializeGameSystems(const SGameSystemOwners &owners) {
         owners.set_title(*owners.content.title);
     }
     owners.messages.readMessageFile("msglist.txt");
+    owners.messages.mergeMessageLists(support::getMessageLists());
     if (const auto translations = owners.content.translations.find(owners.messages.getLanguage());
         translations != owners.content.translations.end()) {
         owners.messages.addTranslations(translations->second);
