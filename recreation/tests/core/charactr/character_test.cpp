@@ -337,9 +337,7 @@ TEST_F(CCharacterArchiveTest, ASavedCharacterWritesTheHandsThatCarry) {
     CSaveText save;
     character_.save(save, {.actor_classes = classes_, .actors = actors_, .crt_random = crt_});
     EXPECT_THAT(save.getText(),
-                ::testing::HasSubstr("\t50    // hitPoints\n\t1    // numCarryHands\n"
-                                     "\t1    // carry hand\n\t\"Crate\"\t\t// carry actor\n"
-                                     "\t\"\"    // talkToMeEvent\n"));
+                ::testing::HasSubstr("\t50\n\t1\n\t1\n\t\"Crate\"\t\t// carry actor\n\t\"\"\n"));
 }
 
 TEST_F(CCharacterArchiveTest, ACharacterIsReadWithAllItsFields) {

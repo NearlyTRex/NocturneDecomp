@@ -388,8 +388,9 @@ TEST_F(CActorArchiveTest, ItGivesTheVersionTheFileSavedAClassIn) {
     });
 }
 
-// Written, each value is at the save's level, as %g, its description a comment after it.
-TEST_F(CActorArchiveTest, AWrittenValueIsFollowedByItsDescription) {
+// Written, each value is at the save's level, as %g, ending its line: retail's and BW's saves
+// leave the descriptions out.
+TEST_F(CActorArchiveTest, AWrittenValueEndsItsLine) {
     CLocation location{.position = {.x = 1.5F, .y = -2.0F, .z = 0.1F}, .area_id = 3};
     common::CVector3f orientation{.x = 1.0F, .y = 3.0F, .z = 2.0F};
     common::CVector3f vector{.x = 123456789.0F, .y = 0.0F, .z = 1e-7F};
@@ -406,12 +407,11 @@ TEST_F(CActorArchiveTest, AWrittenValueIsFollowedByItsDescription) {
                   archive.archiveInteger(count, "i");
                   archive.archiveFlag(flag, "flag");
               }),
-              "\t3,1.5,-2,0.1    // location\n\t1,2,3    // orient\n"
-              "\t1.23457e+08,0,1e-07    // v\n\t1,0.5,-2,3    // q\n\t0.25    // f\n"
-              "\t-7    // i\n\t1    // flag\n");
+              "\t3,1.5,-2,0.1\n\t1,2,3\n\t1.23457e+08,0,1e-07\n\t1,0.5,-2,3\n\t0.25\n\t-7\n"
+              "\t1\n");
 }
 
-// A field with no description ends its line there.
+// A localized string's marker is part of its description, which goes with the rest.
 TEST_F(CActorArchiveTest, AWrittenStringIsQuoted) {
     std::string name = "Mob boss";
     std::string empty;
@@ -419,7 +419,7 @@ TEST_F(CActorArchiveTest, AWrittenStringIsQuoted) {
                   archive.archiveString(name, "");
                   archive.archiveLocalizedString(empty, "descriptiveName");
               }),
-              "\t\"Mob boss\"\n\t\"\"    // descriptiveName !LOCALIZE!\n");
+              "\t\"Mob boss\"\n\t\"\"\n");
 }
 
 // An actor is written by name, or as "(none)", its description two tabs on.
@@ -485,7 +485,7 @@ TEST_F(CActorArchiveTest, WrittenModelsAreTheirNamesMotionsAndParts) {
                   archive.archiveMotionState(model, "motion state");
                   archive.archivePartStatus(model, "partStatus");
               }),
-              std::format("\t\"\"    // modelName\n\t\"ZOMBIE2.DFM\"    // modelName\n"
+              std::format("\t\"\"\n\t\"ZOMBIE2.DFM\"\n"
                           "\t{{ // motion state\n\t\t\"run fast\",7.5 // current motion name, "
                           "curFrameNumber\n\t}}\n\t{{ // partStatus\n\t\t30\n{}\n{}\n\t}}\n",
                           parts, sets));
@@ -567,8 +567,7 @@ TEST_F(CDemonActorArchiveTest, ASavedActorIsItsFieldsBetweenItsTags) {
     CSaveText save;
     actor_.save(save, owners_);
     EXPECT_EQ(save.getText(),
-              "{ CTestLeaf \"Door\"\n\t2,1,2,3    // location\n\t0.5,0.25,0.125    // orient\n"
-              "\t1    // wasCreated\n\t0.75    // createProb\n\t\"boom\"    // createEvent\n"
+              "{ CTestLeaf \"Door\"\n\t2,1,2,3\n\t0.5,0.25,0.125\n\t1\n\t0.75\n\t\"boom\"\n"
               "} CTestLeaf \"Door\"\n");
 }
 

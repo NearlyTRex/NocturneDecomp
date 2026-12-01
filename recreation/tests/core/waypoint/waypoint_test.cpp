@@ -106,7 +106,7 @@ TEST_F(CWayPointArchiveTest, ASavedWayPointWritesTheWaypointsItLeadsTo) {
     read(2, "3\n\"WayPoint1\"\n\"Gone\"\n\"WayPoint2\"\n");
     CTestSaveArchive save(waypoint_);
     waypoint_.archive(save.get());
-    EXPECT_THAT(save.getText(), ::testing::EndsWith("3    // adjCount\n\"WayPoint1\"\n"
+    EXPECT_THAT(save.getText(), ::testing::EndsWith("3\n\"WayPoint1\"\n"
                                                     "\"(none)\"\n\"WayPoint2\"\n"));
     EXPECT_EQ(waypoint_.getAdjacentWaypoints().size(), 3U);
 }

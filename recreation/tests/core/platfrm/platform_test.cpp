@@ -22,6 +22,7 @@
 #include <cstddef>
 #include <format>
 #include <memory>
+#include <regex>
 #include <string>
 #include <string_view>
 #include <type_traits>
@@ -119,6 +120,11 @@ constexpr std::string_view kSecretPanelFields =
 constexpr std::string_view kSecretPanelAfterCarried =
     "\t1    // pushFlag\n\t1    // recomputeFog\n\t0    // plotInShadowFlag\n";
 
+// The fields as a save writes them, each description left off.
+std::string withoutDescriptions(std::string_view text) {
+    return std::regex_replace(std::string(text), std::regex(" {4}// [^\n]*"), "");
+}
+
 TEST_F(CPlatformArchiveTest, APlatformIsReadWithItsEndsAndWhatItCarries) {
     read(11, std::format("{}\t2    // attachCount\n\t\"Crate\"\t\t// attach actor\n"
                          "\t\"(none)\"\t\t// attach actor\n{}",
@@ -159,9 +165,10 @@ TEST_F(CPlatformArchiveTest, ASavedPlatformWritesWhatItCarries) {
     save.getSave().indent(1);
     platform_.archive(save.get());
     EXPECT_THAT(save.getText(),
-                ::testing::EndsWith(std::format("{}\t1    // attachCount\n"
+                ::testing::EndsWith(std::format("{}\t1\n"
                                                 "\t\"Crate\"\t\t// attach actor\n{}",
-                                                kSecretPanelFields, kSecretPanelAfterCarried)));
+                                                withoutDescriptions(kSecretPanelFields),
+                                                withoutDescriptions(kSecretPanelAfterCarried))));
 }
 
 // One on a course has no ends of its own; before version 7 both trips took as long.
