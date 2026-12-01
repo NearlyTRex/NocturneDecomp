@@ -128,7 +128,7 @@ nocturne_test_suite(shims_core_shift_jis
     TESTS test_shift_jis.cpp
     SUBJECTS
         shims/core/shift_jis.cpp
-    LIBRARIES ${CMAKE_DL_LIBS}
+    LIBRARIES ${CMAKE_DL_LIBS} ${NOCTURNE_ICONV_LIBRARIES}
 )
 
 # The translations merged into the shipped message tables. The test owns the

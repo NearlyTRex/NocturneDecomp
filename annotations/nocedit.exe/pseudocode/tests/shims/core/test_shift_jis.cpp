@@ -40,7 +40,8 @@ std::string convert(const std::string &text) {
 
 // msglist.txt's first line, "The door is locked from the other side." in Japanese.
 NOCTURNE_TEST(shift_jis_reads_as_its_characters) {
-    CHECK_EQ(convert("Door \x82\xb1\x82\xcc\x94\xe0"), std::string("Door \xE3\x81\x93\xE3\x81\xAE\xE6\x89\x89"));
+    CHECK_EQ(convert("Door \x82\xb1\x82\xcc\x94\xe0"),
+             std::string("Door \xE3\x81\x93\xE3\x81\xAE\xE6\x89\x89"));
     // Code page 932's own: the half-width katakana and NEC's circled numbers.
     CHECK_EQ(convert("\xb1\x87\x40"), std::string("\xEF\xBD\xB1\xE2\x91\xA0"));
     CHECK_EQ(convert(""), std::string());
@@ -61,7 +62,7 @@ NOCTURNE_TEST(a_long_string_is_converted_whole) {
 // CP1252 and the rest still reads: the menu's trademark sign is 0x99 alone.
 NOCTURNE_TEST(a_byte_that_begins_no_character_reads_as_cp1252) {
     CHECK_EQ(convert("\x99"), std::string("\xE2\x84\xA2"));
-    CHECK_EQ(convert("a\xa0" "b"), std::string("a\xC2\xA0" "b"));
+    CHECK_EQ(convert(std::string("a\xa0") + "b"), std::string("a\xC2\xA0") + "b");
     CHECK_EQ(convert("a\x82"), std::string("a\xE2\x80\x9A"));
 }
 

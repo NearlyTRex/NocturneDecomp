@@ -52,7 +52,8 @@ NOCTURNE_TEST(an_install_without_an_ini_is_given_the_installers) {
 NOCTURNE_TEST(an_ini_that_is_there_is_left_as_it_is) {
     const fs::path dir = fresh("nocturne_ini_create_present");
     fs::create_directories(dir / "SYSTEM");
-    std::ofstream(dir / "SYSTEM" / "nocturne.ini") << "[Graphics]\ngamePIXX=800\n";
+    std::ofstream(dir / "SYSTEM" / "nocturne.ini", std::ios::binary)
+        << "[Graphics]\ngamePIXX=800\n";
     nocturne_ini_create();
     CHECK_EQ(contents(dir / "SYSTEM" / "nocturne.ini"), std::string("[Graphics]\ngamePIXX=800\n"));
 }

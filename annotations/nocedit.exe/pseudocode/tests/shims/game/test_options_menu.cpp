@@ -259,8 +259,8 @@ NOCTURNE_TEST(the_display_lines_translate_label_and_value) {
     stand.reset();
     stand.window_mode = 1;
     stand.refresh_rate = 60;
-    stand.translations = {{"Window : ", "Tryb okna: "},       {"Fullscreen", "Pełny ekran"},
-                          {"Fullscreen size : ", "Rozmiar: "}, {"Game", "Jak w grze"},
+    stand.translations = {{"Window : ", "Tryb okna: "},         {"Fullscreen", "Pełny ekran"},
+                          {"Fullscreen size : ", "Rozmiar: "},  {"Game", "Jak w grze"},
                           {"Refresh rate : ", "Odświeżanie: "}, {"Vertical sync : On", "VSync: Wł"},
                           {"Widescreen : ", "Panorama: "}};
     display({});

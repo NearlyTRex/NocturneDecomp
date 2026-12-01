@@ -22,7 +22,8 @@ int g_LocalizedStringCount;
 
 namespace {
 
-constexpr int kSlots = static_cast<int>(sizeof(g_MessageKeyStorage) / sizeof(g_MessageKeyStorage[0]));
+constexpr int kSlots =
+    static_cast<int>(sizeof(g_MessageKeyStorage) / sizeof(g_MessageKeyStorage[0]));
 
 const char kHeader[] = "Version\n0\nDouble byte support\n0\nDouble byte font\n\"\"\n";
 // A shipped msglist.txt, and its XXH3-128 from xxhash.xxh3_128().hexdigest().
@@ -69,11 +70,10 @@ void lists(const std::vector<List> &regions, bool with_header = true) {
         s_hashes.push_back(list.hashes);
     }
     for (std::size_t index = 0; index < regions.size(); ++index) {
-        s_lists.push_back({regions[index].region,
-                           reinterpret_cast<const unsigned char *>(s_texts[index].data()),
-                           s_texts[index].size(),
-                           reinterpret_cast<const unsigned char *>(s_hashes[index].data()),
-                           s_hashes[index].size()});
+        s_lists.push_back(
+            {regions[index].region, reinterpret_cast<const unsigned char *>(s_texts[index].data()),
+             s_texts[index].size(), reinterpret_cast<const unsigned char *>(s_hashes[index].data()),
+             s_hashes[index].size()});
     }
 }
 
@@ -188,8 +188,8 @@ NOCTURNE_TEST(an_entry_too_long_for_the_tables_is_left_out) {
     const std::string long_key(128, 'k');
     const std::string long_text(256, 't');
     lists({{"pl", names_shipped(),
-            "\"" + long_key + "\",\"x\"\n\"Key\",\"" + long_text + "\"\n\"" + std::string(127, 'k') +
-                "\",\"" + std::string(255, 't') + "\"\n"}});
+            "\"" + long_key + "\",\"x\"\n\"Key\",\"" + long_text + "\"\n\"" +
+                std::string(127, 'k') + "\",\"" + std::string(255, 't') + "\"\n"}});
     nocturne_merge_message_lists("msglist.txt");
     CHECK_EQ(g_LocalizedStringCount, 1);
     CHECK_EQ(text_of(std::string(127, 'k').c_str()), std::string(255, 't'));

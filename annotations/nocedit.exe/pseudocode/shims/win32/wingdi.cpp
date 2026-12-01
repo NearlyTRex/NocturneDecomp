@@ -136,9 +136,10 @@ static TTF_Font *open_os_font(int height) {
     // With double-byte text the fonts that have its glyphs come first, ahead of
     // the usual list for a host with none of them. A collection opens on its
     // first face, the Japanese one (Noto Sans CJK JP, MS Gothic).
-    const std::string host =nocturne_os_font_double_byte() != 0
-                                 ? std::string(kDoubleByteFontPath) + kFontPathSeparator + kDefaultFontPath
-                                 : std::string(kDefaultFontPath);
+    const std::string host =
+        nocturne_os_font_double_byte() != 0
+            ? std::string(kDoubleByteFontPath) + kFontPathSeparator + kDefaultFontPath
+            : std::string(kDefaultFontPath);
     const std::string list = (asked != nullptr && asked[0] != '\0') ? std::string(asked) : host;
     size_t start = 0;
     while (start <= list.size()) {

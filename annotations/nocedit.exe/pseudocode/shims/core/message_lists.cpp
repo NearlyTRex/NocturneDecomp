@@ -1,19 +1,18 @@
-#include "nocturne.h"
-
 #include "core/debug_log.h"
-
-#include <xxhash.h>
+#include "nocturne.h"
 
 #include <cstdio>
 #include <cstring>
 #include <string>
 #include <string_view>
 #include <vector>
+#include <xxhash.h>
 
 namespace {
 
 // The shipped tables' sizes; readMessageFile quits past the entry count.
-constexpr int kMaxMessages = static_cast<int>(sizeof(g_MessageKeyStorage) / sizeof(g_MessageKeyStorage[0]));
+constexpr int kMaxMessages =
+    static_cast<int>(sizeof(g_MessageKeyStorage) / sizeof(g_MessageKeyStorage[0]));
 constexpr std::size_t kKeySize = sizeof(g_MessageKeyStorage[0]);
 constexpr std::size_t kTextSize = sizeof(g_MessageTextStorage[0]);
 // readMessageFile points a key and a text slot at each stored message, so every
@@ -125,8 +124,8 @@ void append(const std::vector<Entry> &entries) {
     for (const Entry &entry : entries) {
         if (g_LocalizedStringCount >= kMaxMessages)
             return;
-        if (entry.key.empty() || entry.key.size() >= kKeySize ||
-            entry.text.size() >= kTextSize || find_key(entry.key) >= 0)
+        if (entry.key.empty() || entry.key.size() >= kKeySize || entry.text.size() >= kTextSize ||
+            find_key(entry.key) >= 0)
             continue;
         char *key = g_MessageKeyStorage[g_LocalizedStringCount];
         char *text = g_MessageTextStorage[g_LocalizedStringCount];
@@ -155,7 +154,6 @@ extern "C" const char *nocturne_merge_message_lists(const char *message_file) {
              lists[index].region, message_file, hash.c_str(), g_LocalizedStringCount);
         return lists[index].region;
     }
-    DLOG("text", "no translations/nocturne/*/msglist.txt names %s %s", message_file,
-         hash.c_str());
+    DLOG("text", "no translations/nocturne/*/msglist.txt names %s %s", message_file, hash.c_str());
     return nullptr;
 }

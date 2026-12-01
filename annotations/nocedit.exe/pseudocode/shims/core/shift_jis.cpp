@@ -18,12 +18,13 @@ bool is_lead_byte(unsigned char byte) {
 
 bool append_character(const char *character, int length, std::string *out) {
     wchar_t utf16[2];
-    const int wide = MultiByteToWideChar(kShiftJisCodePage, MB_ERR_INVALID_CHARS, character, length,
-                                         utf16, 2);
+    const int wide =
+        MultiByteToWideChar(kShiftJisCodePage, MB_ERR_INVALID_CHARS, character, length, utf16, 2);
     if (wide == 0)
         return false;
     char utf8[8];
-    const int bytes = WideCharToMultiByte(CP_UTF8, 0, utf16, wide, utf8, sizeof(utf8), nullptr, nullptr);
+    const int bytes =
+        WideCharToMultiByte(CP_UTF8, 0, utf16, wide, utf8, sizeof(utf8), nullptr, nullptr);
     out->append(utf8, static_cast<size_t>(bytes));
     return true;
 }

@@ -248,7 +248,8 @@ NOCTURNE_TEST(a_text_file_is_read_without_its_carriage_returns) {
 // position is past it, and the stream reads as ended until a seek. Binary reads it.
 NOCTURNE_TEST(a_ctrl_z_ends_a_text_file) {
     Dir dir;
-    Dir::write("Data/msglist.txt", "\"a\",\"b\"\r\n\x1a" "after");
+    Dir::write("Data/msglist.txt", "\"a\",\"b\"\r\n\x1a"
+                                   "after");
     _FILE *f = _fopen("data\\msglist.txt", "rt");
     CHECK(f != nullptr);
     if (f == nullptr)

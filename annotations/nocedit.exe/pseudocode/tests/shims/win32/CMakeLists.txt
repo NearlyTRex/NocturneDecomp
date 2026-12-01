@@ -11,7 +11,7 @@ if(WIN32)
 else()
     set(_win32_socket_backend shims/win32/winsock_posix.c)
     # test_wingdi.cpp finds the real iconv_open through dlsym.
-    set(_win32_platform_libraries ${CMAKE_DL_LIBS})
+    set(_win32_platform_libraries ${CMAKE_DL_LIBS} ${NOCTURNE_ICONV_LIBRARIES})
 endif()
 
 set(_win32_sdl_tests

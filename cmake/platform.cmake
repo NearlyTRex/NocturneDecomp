@@ -43,6 +43,14 @@ endfunction()
 include("${NOCTURNE_PLATFORM_FILE}")
 message(STATUS "platform: ${NOCTURNE_PLATFORM_FILE}")
 
+# shims/core/shift_jis.cpp converts through iconv off Windows: part of glibc,
+# a library of its own on macOS and the BSDs.
+set(NOCTURNE_ICONV_LIBRARIES "")
+if(NOT WIN32)
+    find_package(Iconv REQUIRED)
+    set(NOCTURNE_ICONV_LIBRARIES Iconv::Iconv)
+endif()
+
 # SDL2 / SDL2_ttf / FFmpeg — consumed by the DirectDraw/DirectSound/kernel32
 # and mci_video shims. Required only when linking the exe; the check presets
 # skip the shims.

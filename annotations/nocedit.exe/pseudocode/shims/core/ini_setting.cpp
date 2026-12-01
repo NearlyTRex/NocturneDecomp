@@ -27,6 +27,7 @@ extern "C" int nocturne_ini_exists(void) {
 }
 
 // The installer default settings.
+// clang-format off
 static const char kInstallerSettings[] =
     "; Nocturne settings\r\n"
     "\r\n"
@@ -106,6 +107,7 @@ static const char kInstallerSettings[] =
     "headOfHorrorCheat=0\r\n"
     "\r\n"
     "\x1a";
+// clang-format on
 
 extern "C" void nocturne_ini_create(void) {
     if (nocturne_ini_exists() != 0) {
