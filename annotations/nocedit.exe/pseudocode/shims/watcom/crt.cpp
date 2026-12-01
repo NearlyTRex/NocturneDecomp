@@ -636,20 +636,20 @@ size_t _fwrite(const void *ptr, size_t size, size_t count, _FILE *f) {
     return rc;
 }
 
-int _fseek(_FILE *f, long offset, int whence) {
-    int rc = fseek(_FILE_to_FILE(f), offset, whence);
+// After a seek: a text stream reads on from where a successful one landed.
+static int after_seek(_FILE *f, int rc) {
     if (rc == 0)
         note_read_from(_FILE_to_FILE(f));
     sync_file_flags(f);
     return rc;
 }
 
+int _fseek(_FILE *f, long offset, int whence) {
+    return after_seek(f, fseek(_FILE_to_FILE(f), offset, whence));
+}
+
 int _fsetpos(_FILE *f, const fpos_t *pos) {
-    int rc = fsetpos(_FILE_to_FILE(f), pos);
-    if (rc == 0)
-        note_read_from(_FILE_to_FILE(f));
-    sync_file_flags(f);
-    return rc;
+    return after_seek(f, fsetpos(_FILE_to_FILE(f), pos));
 }
 
 int _fgetpos(_FILE *f, fpos_t *pos) {
