@@ -109,6 +109,30 @@ TEST_F(CGameHotkeysTest, AQuickSaveWritesItsFileAndSaysSo) {
     EXPECT_EQ(game_.getCurrentSaveFile(), "quicksavedgame.noc");
 }
 
+// F9 with no quick save says so for two seconds, and asks nothing.
+TEST_F(CGameHotkeysTest, AQuickLoadWithoutAQuickSaveSaysSo) {
+    drawGameOnto(game_parts_, screen_,
+                 [this](const std::string &name, const std::string &contents) {
+                     givenFile(name, contents);
+                 });
+    ::testing::NiceMock<engine::MockFont> theme_text;
+    game_parts_.getFonts().getThemeFont()->setWinFont(theme_text);
+    EXPECT_CALL(theme_text,
+                drawText(std::string_view("No quicked saved game to load"), _, _, _, _));
+    press({EInputCodeType::DIK_F9});
+    EXPECT_EQ(editor_tools_.getWindowCount(), 0U);
+    game_.renderOverlay(session_);
+}
+
+// F9 with a quick save asks first; No plays on.
+TEST_F(CGameHotkeysTest, AQuickLoadAsksFirst) {
+    givenFile("save\\quicksavedgame.noc", "quick");
+    pressInTurn({EInputCodeType::DIK_DOWN, EInputCodeType::DIK_RETURN});
+    press({EInputCodeType::DIK_F9});
+    EXPECT_TRUE(keys_in_turn_.empty());
+    EXPECT_EQ(editor_tools_.getWindowCount(), 0U);
+}
+
 // Ctrl+S asks for the name, Escape there saving nothing.
 TEST_F(CGameHotkeysTest, CtrlSAsksForASavesName) {
     type("\x1b");

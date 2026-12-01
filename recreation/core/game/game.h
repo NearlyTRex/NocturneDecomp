@@ -20,6 +20,7 @@
 #include <array>
 #include <cstdint>
 #include <functional>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -101,7 +102,7 @@ struct SGameSessionOwners {
 };
 
 // What chapter select reads the stories' unlock codes from, offers its lists with, and loads the
-// chosen mission with, and the session it plays it in.
+// chosen mission or a save with, and the session it plays it in.
 struct SChapterSelectOwners {
     const support::CNewMsg &messages;
     shape::CEditorTools &editor_tools;
@@ -181,7 +182,9 @@ public:
     void renderOverlay(const SGameSessionOwners &session);
     // One frame of play, drawn. Public as playerControls is.
     void processFrame(const SGameSessionOwners &session);
-    void loadGame(char *save_filename, int load_mode);
+    // save\save_filename's mission loaded in the menu's font and played, then each save a session
+    // asks for in its place, as a game is loaded.
+    void loadGame(const SChapterSelectOwners &owners, std::string_view save_filename);
     // A story to play, or a chapter of one, then the mission it starts with is loaded and its
     // heroes made.
     void showChapterSelect(const SChapterSelectOwners &owners, EChapterSelectMode select_mode);
@@ -381,6 +384,24 @@ private:
     void processCinematicSkip(const SGameSessionOwners &session);
     // Under a letterbox, an error box saying there is no save during a cinematic; true then.
     [[nodiscard]] bool refuseCinematicSave(const SGameSessionOwners &session) const;
+    // Runs the mission loaded, then each save a session asks for in its place, loaded in the
+    // menu's font, until one asks for none or won't load. The editor's font is as it was after.
+    void playMission(const SChapterSelectOwners &owners);
+    // save\filename's mission, heroes and state, the mission started; false, after saying why,
+    // when it can't be.
+    [[nodiscard]] bool readSave(const SChapterSelectOwners &owners, std::string_view filename);
+    // The heroes a save names, as the mission's; false, after an error box, when one isn't a hero
+    // there or there are more than a mission holds.
+    [[nodiscard]] static bool readSaveHeroes(const SChapterSelectOwners &owners,
+                                             common::CTextScanner &scanner);
+    // What a save holds after the heroes, as its version has it.
+    void readSaveState(const SGameSessionOwners &session, common::CTextScanner &scanner,
+                       int version);
+    // The quick save asked for in place of the session once that is confirmed; a message when
+    // there is none.
+    void askQuickLoad(const SGameSessionOwners &session);
+    // The master lights as the save loaded last holds them, if one does, once.
+    void restoreSavedLightStates(CDemonSet &set);
     // Shown again until Quit is picked, or the window closes.
     void showGameOverMenu(const SGameSessionOwners &session) const;
     void processKeyboardControls(const SGameSessionOwners &session, SPlayerInput &input);
@@ -409,6 +430,10 @@ private:
     int damageable_enemy_count_ = 0;
     int total_kill_count_ = 0;
     std::string current_save_file_;
+    // The save a session asks to be loaded in its place; none when it asks for none.
+    std::optional<std::string> chapter_reload_filename_;
+    // The master lights' states the save loaded last holds, until a session starts with them.
+    std::optional<std::vector<bool>> saved_light_states_;
     // Each action held as playerControls last read it.
     std::array<bool, kGameActionCount> previous_held_{};
     // The camera the mouse was last measured under; a cut drops that frame's mouse look.

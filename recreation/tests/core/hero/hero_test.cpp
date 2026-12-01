@@ -214,7 +214,7 @@ TEST_F(CHeroArchiveTest, ASavedHeroEndsWithItsInventory) {
     EXPECT_THAT(save.getText(),
                 ::testing::EndsWith("\t2    // isWearingGasMask\n\t{ // Inventory\n"
                                     "\t\t// fileVersion\n\t\t2\n\t\t// itemCount\n\t\t0\n"
-                                    "\t\t// currentWeapon\n\t\t0\n\t\t// battery strength\n"
+                                    "\t\t// currentWeapon\n\t\t-1\n\t\t// battery strength\n"
                                     "\t\t40.000000\n\t\t// actor name list\n"
                                     "\t\t// actor data list\n\t} // End inventory\n"
                                     "} CHero \"Gabriel\"\n"));

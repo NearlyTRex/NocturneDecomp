@@ -223,6 +223,34 @@ TEST_F(CDemonMissionLoadTest, AVersionTwoMissionHasNoClassTable) {
     EXPECT_EQ(names(), (std::vector<std::string>{"a"}));
 }
 
+// A version 7 mission ends on its blood pools and splats, all read, so what follows them is next.
+TEST_F(CDemonMissionLoadTest, TheBloodTheMissionEndsWithIsRead) {
+    const std::string text =
+        mission("0\n", 1, 0, "CTestDoor \"a\"\n", body("CTestDoor", "a")) +
+        "--- Gore ---\n1\n1,2,3\n0,1\n2,0.5,1,2,3\n1\n1,2,3\n0,1,0\n0,0,0\n1,1,2,3,0,0,1\nnext\n";
+    common::CTextScanner scanner(text);
+    mission_.readMissionFile(scanner, true);
+    EXPECT_EQ(names(), (std::vector<std::string>{"a"}));
+    EXPECT_EQ(scanner.readLine(), "next");
+}
+
+// Before version 4 two lines stood where the blood is; from 4 to 6 there is none.
+TEST_F(CDemonMissionLoadTest, AnOlderMissionEndsOnTwoLinesOrNone) {
+    const std::string old_text = "; mission\n3,4\n; name\nOld\n; sets\n0\n; types\n0\n; actors\n1\n"
+                                 "; list\nCTestDoor \"a\"\n; bodies\n" +
+                                 body("CTestDoor", "a") + "0\n0\nnext\n";
+    common::CTextScanner old_scanner(old_text);
+    mission_.readMissionFile(old_scanner, true);
+    EXPECT_EQ(old_scanner.readLine(), "next");
+    const std::string text = "; mission\n6,4\n; name\nOld\n; sets\n0\n; types\n0\n; actors\n1\n"
+                             "; carried\n0\n; list\nCTestDoor \"a\"\n; bodies\n" +
+                             body("CTestDoor", "a") + "next\n";
+    common::CTextScanner scanner(text);
+    mission_.readMissionFile(scanner, true);
+    EXPECT_EQ(names(), (std::vector<std::string>{"a"}));
+    EXPECT_EQ(scanner.readLine(), "next");
+}
+
 // An actor the list gives no name is named for its class until its body names it. Without
 // quotes the line after the list is where fscanf stops, which the skip after the list takes.
 TEST_F(CDemonMissionLoadTest, AnActorsNameComesFromItsBody) {

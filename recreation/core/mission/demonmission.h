@@ -109,6 +109,9 @@ public:
     // is, then takes away every hero placeholder. False, the hero given destroyed, when there is
     // no place for it.
     [[nodiscard]] bool createHeros(std::unique_ptr<CHero> existing_hero);
+    // The heroes a save names, first to last, from the actors already on the list; those past
+    // kMaxHeroes are left out. The first is the set's local hero.
+    void setHeroes(std::span<CHero *const> heroes);
     // The enemies that are no longer alive.
     [[nodiscard]] int countDamageableEnemies() const;
 

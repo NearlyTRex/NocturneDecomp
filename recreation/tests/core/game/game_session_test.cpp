@@ -749,6 +749,19 @@ TEST_F(CGameSessionTest, ADeadHerosEscapeOpensNoMenu) {
     EXPECT_EQ(frames_, 3);
 }
 
+// The quick save confirmed ends the session as the frame does, and a dead hero's with no Game
+// Over menu.
+TEST_F(CGameSessionTest, AQuickLoadEndsTheSessionWithNoGameOver) {
+    givenADeadHero();
+    givenFile("save\\quicksavedgame.noc", "quick");
+    game_parts_.hold(engine::EInputCodeType::DIK_F9, true);
+    pressInTurn({kReturn});
+    EXPECT_EQ(play(kGuardFrames), 0);
+    EXPECT_EQ(frames_, 1);
+    EXPECT_TRUE(keys_in_turn_.empty());
+    EXPECT_EQ(editor_tools_.getWindowCount(), 0U);
+}
+
 // Escape on it shows it again, and Quit ends it.
 TEST_F(CGameSessionTest, TheGameOverMenuWaitsForQuit) {
     givenADeadHero();

@@ -2,6 +2,7 @@
 
 #include "common/text/ascii.h"
 #include "common/text/path.h"
+#include "core/game/savefile.h"
 #include "engine/dosio/dosio.h"
 #include "engine/dosio/filefinder.h"
 #include "engine/package/gamecontent.h"
@@ -9,7 +10,6 @@
 #include "platform/filesystem.h"
 #include "shape/edittool/editortools.h"
 #include "shape/edittool/picklist.h"
-#include "support/codec/lzwdecompress.h"
 #include "support/newmsg/newmsg.h"
 
 #include <algorithm>
@@ -28,7 +28,6 @@
 namespace nocturne::core {
 namespace {
 
-constexpr std::string_view kSaveDirectory = "save";
 constexpr std::string_view kSavePattern = "save\\*.noc";
 constexpr std::string_view kAutosaveStem = "AUTO";
 constexpr std::string_view kSlotPrefix = "SLOT";
@@ -43,13 +42,6 @@ constexpr int kNewSaveRow = 0;
 // or so, and how much of the file is read for it: well short of the actors that follow.
 constexpr std::string_view kMissionComment = "// Root name of mission";
 constexpr std::size_t kHeadBytes = 4096;
-// The compressed saves' magic, as saveGame writes it, and the older one loadGame still reads; the
-// stream starts after the four bytes either way.
-constexpr std::string_view kCompressedMagic{"EFD\0", 4};
-constexpr std::string_view kOldCompressedMagic = "LZW";
-constexpr std::size_t kMagicSize = 4;
-constexpr int kDictionarySize = 0x8000;
-constexpr int kValueBits = 8;
 // Room for a row's time, "11/29/26 09:05 PM", and more.
 constexpr std::size_t kTimeLength = 32;
 
@@ -88,13 +80,6 @@ std::string getLineAfter(std::string_view text, std::string_view marker) {
         --end;
     }
     return std::string(text.substr(start, end - start));
-}
-
-std::string toText(std::span<const std::byte> bytes) {
-    std::string text(bytes.size(), '\0');
-    std::ranges::transform(bytes, text.begin(),
-                           [](std::byte byte) { return static_cast<char>(byte); });
-    return text;
 }
 
 } // namespace
@@ -192,20 +177,9 @@ std::string CSaveSlots::readMission(std::string_view filename) const {
     if (file == nullptr) {
         return {};
     }
-    std::vector<std::byte> head(kMagicSize + kHeadBytes);
+    std::vector<std::byte> head(kHeadBytes);
     head.resize(file->read(head));
-    if (head.size() < kMagicSize) {
-        return {};
-    }
-    const std::string magic = toText(std::span(head).first(kMagicSize));
-    if (magic != kCompressedMagic && !magic.starts_with(kOldCompressedMagic)) {
-        return getLineAfter(toText(head), kMissionComment);
-    }
-    support::CLZWDecompress decompress(kDictionarySize, kValueBits);
-    decompress.init();
-    std::vector<std::uint8_t> text;
-    decompress.processBuffer(std::span(head).subspan(kMagicSize), text);
-    return getLineAfter(std::string(text.begin(), text.end()), kMissionComment);
+    return getLineAfter(decompressSave(head), kMissionComment);
 }
 
 // The original's chapter names are the place in quotes after the chapter's number; a translation

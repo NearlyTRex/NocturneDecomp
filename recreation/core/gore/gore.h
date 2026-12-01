@@ -7,7 +7,6 @@
 
 #include <array>
 #include <cstddef>
-#include <cstdio>
 #include <span>
 
 namespace nocturne::core {
@@ -48,7 +47,8 @@ public:
     void createFootstep(common::CVector3f *position, common::UOrientationVector *orientation,
                         int surface_type, int alpha, EBloodType blood_type);
     int findBloodTypeAtPosition(common::CVector3f *position, int *out_blood_type);
-    int load(std::FILE *file_handle);
+    // What save writes, of any game's version.
+    static void load(common::CTextScanner &scanner);
     // A heading, then the blood pools and the splats, each a count and then each one.
     static void save(CSaveText &save);
 

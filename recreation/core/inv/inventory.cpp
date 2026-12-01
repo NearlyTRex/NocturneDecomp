@@ -15,9 +15,11 @@
 #include "core/ammo/ammo.h"
 #include "core/weapon/weapon.h"
 
+#include <algorithm>
 #include <bit>
 #include <cstddef>
 #include <format>
+#include <iterator>
 #include <memory>
 #include <span>
 #include <string>
@@ -29,6 +31,8 @@ namespace {
 // The versions that first held the battery, and that ended with a closing line.
 constexpr int kBatteryVersion = 1;
 constexpr int kClosedVersion = 2;
+// The weapon's place among the items when none is held.
+constexpr std::ptrdiff_t kNoWeaponIndex = -1;
 // 1/32767, pi and 2, as the original stores them, which turn a C library draw into an angle.
 constexpr float kCrtRandomScale = std::bit_cast<float>(0x38000100U);
 constexpr double kPi = 3.1415926535;
@@ -143,7 +147,7 @@ void CInventory::load(CActorArchive &actor_archive) {
     updateSelectedWeaponAmmoDisplay();
 }
 
-// The weapon held is its place among the items, or the item count with none.
+// The weapon held is its place among the items, or -1 with none, which load reads as none.
 // nocedit 0x004ff210
 // bw1 0x004f95b0
 // bw2 0x004dc2c0
@@ -152,10 +156,12 @@ void CInventory::save(CActorArchive &actor_archive) const {
     CSaveText &save = actor_archive.getSave();
     save.write(std::format("{}{{ // Inventory\n", save.getPrefix()));
     save.indent(1);
-    std::size_t weapon_index = 0;
-    while (weapon_index < items_.size() && items_[weapon_index].get() != selected_weapon_) {
-        ++weapon_index;
-    }
+    const auto held =
+        std::ranges::find_if(items_, [this](const std::unique_ptr<CDemonActor> &item) {
+            return item.get() == selected_weapon_;
+        });
+    const std::ptrdiff_t weapon_index =
+        held == items_.end() ? kNoWeaponIndex : std::distance(items_.begin(), held);
     const std::string_view prefix = save.getPrefix();
     save.write(std::format("{}// fileVersion\n{}{}\n", prefix, prefix, kClosedVersion));
     save.write(std::format("{}// itemCount\n{}{}\n", prefix, prefix, items_.size()));

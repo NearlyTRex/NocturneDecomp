@@ -236,14 +236,17 @@ TEST_F(CInventoryLoadTest, ASavedInventoryReadsBackAsItWas) {
     EXPECT_EQ(inventory_.getBatteryCharge(), 60.5F);
 }
 
-// With no weapon held, the place written is past the last item.
-TEST_F(CInventoryLoadTest, ASavedInventoryHoldingNoWeaponPlacesItPastTheItems) {
+// With no weapon held, the place written is -1, which reads back as none held.
+TEST_F(CInventoryLoadTest, ASavedInventoryHoldingNoWeaponReadsBackHoldingNone) {
     load(text(2, -1, {"CTestItem \"Some_ammo\""}));
     CSaveText save;
     CActorArchive archive(save, owner_,
                           {.actor_classes = classes_, .actors = actors_, .crt_random = crt_});
     inventory_.save(archive);
-    EXPECT_THAT(save.getText(), ::testing::HasSubstr("// currentWeapon\n\t1\n"));
+    const std::string saved = save.getText();
+    EXPECT_THAT(saved, ::testing::HasSubstr("// currentWeapon\n\t-1\n"));
+    EXPECT_EQ(load(saved + "next"), "next");
+    EXPECT_EQ(inventory_.getSelectedWeapon(), nullptr);
 }
 
 TEST_F(CInventoryLoadTest, OlderInventoriesHaveFewerParts) {

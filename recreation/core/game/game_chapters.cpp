@@ -226,8 +226,8 @@ int findLoadingPicture(const engine::SGameContent &content, std::string_view id)
 // missing one makes unneeded.
 // The game's enemy and kill counts and its times start again from none.
 // deferred: clearing the events' game flags, with CEventList::resetGameFlags
-// deferred: loading the save a run asks to reload, then the editor's font as it was, with
-//   CGame::loadGame and the play loop
+// A save the run asks for is loaded and played in its place, as loadGame plays one, and the
+// editor's font is as it was after.
 // BW2's direct_start plays the first story's first chapter with no list, whichever modifier is
 // held but Control alone; its probe for a full install changed nothing.
 // bw2 0x004bc840
@@ -304,7 +304,7 @@ void CGame::showChapterSelect(const SChapterSelectOwners &owners, EChapterSelect
     }
     // The original ran the mission whether or not it started.
     static_cast<void>(owners.mission.startMission());
-    owners.mission.run(*this, owners.session);
+    playMission(owners);
 }
 
 const std::string &CGame::getCurrentSaveFile() const {

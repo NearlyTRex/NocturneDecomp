@@ -301,6 +301,7 @@ public:
     [[nodiscard]] std::span<const C3DSLight> getLights() const;
     // The mission's actors in this set, which the mission owns.
     [[nodiscard]] std::span<CDemonActor *const> getActors() const;
+    // The draw order is forgotten until buildDisplayList sorts these.
     void setActors(std::vector<CDemonActor *> actors);
     // Of the actors, as buildActorTypeLists last sorted them: those drawn opaque or transparent,
     // the characters, the enemies among them, the waypoints, and what auto-aim may turn to.

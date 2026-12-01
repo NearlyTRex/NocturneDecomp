@@ -10,8 +10,10 @@
 #include "shape/edittool/editortools.h"
 
 #include <algorithm>
+#include <cstddef>
 #include <format>
 #include <memory>
+#include <span>
 #include <utility>
 
 namespace nocturne::core {
@@ -93,6 +95,14 @@ int CDemonMission::getHeroCount() const {
 
 CHero *CDemonMission::getHero(std::size_t index) const {
     return heroes_.at(index);
+}
+
+void CDemonMission::setHeroes(std::span<CHero *const> heroes) {
+    const std::span<CHero *const> kept = heroes.first(std::min(heroes.size(), kMaxHeroes));
+    heroes_.fill(nullptr);
+    std::ranges::copy(kept, heroes_.begin());
+    hero_count_ = static_cast<int>(kept.size());
+    owners_.set.setLocalHero(heroes_.front());
 }
 
 CHero *CDemonMission::getLocalHero() const {

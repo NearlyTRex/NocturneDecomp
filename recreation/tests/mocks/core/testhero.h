@@ -5,9 +5,15 @@
 #include "core/charactr/deathstate.h"
 #include "core/hero/hero.h"
 
+#include <memory>
+
 namespace nocturne::core {
 
-inline const CDemonActorType kTestHeroType = makeActorType("CTestHero", &CHero::kType, nullptr, 1);
+// A new CTestHero, for a mission or save that lists one by class.
+inline std::unique_ptr<CDemonActor> makeTestHero(CActor &classes);
+
+inline const CDemonActorType kTestHeroType =
+    makeActorType("CTestHero", &CHero::kType, &makeTestHero, 1);
 
 // A hero from the last mission, which counts how often it is set up, is as dead as the test says,
 // draws nothing, and does nothing else of its own.
@@ -49,5 +55,9 @@ public:
     int setups = 0;
     EDeathState death_state = EDeathState::DEATH_STATE_ALIVE;
 };
+
+inline std::unique_ptr<CDemonActor> makeTestHero(CActor &classes) {
+    return std::make_unique<CTestHero>(classes);
+}
 
 } // namespace nocturne::core

@@ -7,6 +7,7 @@
 #include "core/fire/fireeffect.h"
 #include "core/game/game.h"
 #include "core/game/letterbox.h"
+#include "core/game/savefile.h"
 #include "core/game/saveslots.h"
 #include "core/hero/hero.h"
 #include "core/mission/demonmission.h"
@@ -18,31 +19,20 @@
 #include "platform/file.h"
 #include "platform/filesystem.h"
 #include "shape/edittool/editortools.h"
-#include "support/codec/lzwcompress.h"
 #include "support/newmsg/newmsg.h"
 
 #include <cstddef>
 #include <format>
 #include <memory>
 #include <optional>
-#include <span>
 #include <string>
 #include <string_view>
-#include <vector>
 
 namespace nocturne::core {
 namespace {
 
 // The version saveGame writes.
 constexpr int kSaveVersion = 9;
-// Where the saves are, and what they end in.
-constexpr std::string_view kSaveDirectory = "save";
-constexpr std::string_view kSaveExtension = ".noc";
-// What a compressed save starts with, its terminator and all.
-constexpr std::string_view kCompressedMagic{"EFD\0", 4};
-// The compression's dictionary, and the bits of each value.
-constexpr int kDictionarySize = 0x8000;
-constexpr int kValueBits = 8;
 // The hero this machine plays is the first, as getLocalHero has it.
 constexpr int kLocalHeroIndex = 0;
 // What a hero that is no longer there is written as.
@@ -59,18 +49,12 @@ void saveHeroes(const CDemonMission &mission, CSaveText &save) {
     }
 }
 
-// The magic, then the text compressed; false when the file won't open or write.
+// The text compressed; false when the file won't open or write.
 bool writeCompressed(const engine::CDosIo &dosio, std::string_view filename,
                      std::string_view text) {
-    const std::span<const std::byte> magic = std::as_bytes(std::span(kCompressedMagic));
-    std::vector<std::byte> bytes(magic.begin(), magic.end());
-    support::CLZWCompress compress(kDictionarySize, kValueBits);
-    compress.init();
-    compress.processBuffer(std::as_bytes(std::span(text)), bytes);
-    compress.finalize(bytes);
     const std::unique_ptr<platform::IFile> file =
         dosio.getFile(kSaveDirectory, filename, platform::EFileMode::Write);
-    return file != nullptr && file->write(bytes);
+    return file != nullptr && file->write(compressSave(text));
 }
 
 } // namespace

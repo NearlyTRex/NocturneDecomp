@@ -8,6 +8,7 @@
 #include "core/actor/demonactor.h"
 #include "core/actor/demonactortype.h"
 #include "core/actor/notported.h"
+#include "core/gore/gore.h"
 #include "core/hero/heroplaceholder.h"
 #include "core/loadingscreen.h"
 #include "core/mission/demonmission.h"
@@ -37,6 +38,11 @@ constexpr int kOldestActorFormat = 4;
 constexpr int kNamedVersion = 2;
 constexpr int kTypedVersion = 3;
 constexpr int kInventoryVersion = 6;
+// Before this version a mission ended on two lines in place of its blood; from the next, on its
+// blood pools and splats.
+constexpr int kOldBloodVersion = 4;
+constexpr int kBloodVersion = 7;
+constexpr int kOldBloodLines = 2;
 constexpr int kMaxActors = 2000;
 // What a class's name reads as when the file has none where one should be.
 constexpr std::string_view kMissingClassName = "corrupt!";
@@ -114,7 +120,7 @@ void CDemonMission::load(std::string_view mission_filename, bool keep_assets) {
 // could never fail.
 // deferred: recording each actor in the table save files refer to actors by, with a script's
 //   numbered marker
-// deferred: reading the blood pools and splats the file ends with, with CGore's renderers
+// deferred: emptying the gore before the file's own is read, with CGore::reset
 // nocedit 0x00522eb0
 void CDemonMission::readMissionFile(CTextScanner &scanner, bool keep_assets) {
     clearMissionData();
@@ -187,7 +193,15 @@ void CDemonMission::readMissionFile(CTextScanner &scanner, bool keep_assets) {
     if (actors_.size() > static_cast<std::size_t>(std::max(actor_count, 0))) {
         common::displayErrorAndQuit("CDemonMission::load - actor list count mismatch #3!");
     }
+    if (mission_version_num_ < kOldBloodVersion) {
+        for (int line = 0; line < kOldBloodLines; ++line) {
+            scanner.skipLine();
+        }
+    }
     current_set_index_ = -1;
+    if (mission_version_num_ >= kBloodVersion) {
+        CGore::load(scanner);
+    }
 }
 
 // deferred: reading the hex number save files write a script's marker for no victim as, and the

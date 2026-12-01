@@ -145,8 +145,8 @@ void CGame::setScreenResolutionAndDisplayFangs(const SGameSessionOwners &session
 // deferred: starting the session's autosave (the decomp's nocturne_autosave_session_start), with
 //   the autosave poll in the play loop
 // Developer mode is on for a session with VELOCITY set, and off for any other.
-// deferred: starting the fire effects, or the master lights' saved states after a load, with
-//   CFireEffect::init and CDemonSet::loadMasterLightStates
+// A loaded save's master lights are set once the scene is.
+// deferred: starting the fire effects when no save's lights are waiting, with CFireEffect::init
 // The original also cleared its one pick list; here each dialog makes its own.
 // The game is made active as a session starts, edit mode left, so the virtual director chooses the
 // first camera for the script's focus; the camera view the game keeps is for when it isn't.
@@ -209,8 +209,7 @@ void CGame::setScreenResolutionAndDisplayFangs(const SGameSessionOwners &session
 //   CNetGame's sessions
 // deferred: the fullscreen bitmap and its wait for a key, which Escape cancels, with the
 //   displayBitmap command and showFullscreenBitmap
-// deferred: the session ending on a chapter reload, with processHotkeys' quick load and
-//   promptLoadGame
+// A save asked for ends the session, with no Game Over menu after.
 // deferred: BW1's and BW3's NewSet event raised after a set change, with the set change's event
 // deferred: the host disconnecting after a death, and no Game Over menu in a network game (the
 //   decomp's NETPLAY), with CNetGame::initializeNetworkToHost and initializeNetworkToJoin
@@ -250,6 +249,7 @@ int CGame::runGameSession(const SGameSessionOwners &session) {
     // sets its own.
     session.flashlight.setMaxDistance(static_cast<float>(getFlashlightRange()));
     session.set.initScene();
+    restoreSavedLightStates(session.set);
     gamma = std::clamp(gamma, kMinGamma, kMaxGamma);
     session.set.setGamma(gamma);
     clearOverlay();
@@ -267,7 +267,7 @@ int CGame::runGameSession(const SGameSessionOwners &session) {
     session.net_game.processServerFrame();
     session.level_loader.cleanup();
     const bool mission_ended = playSession(session);
-    if (isLocalHeroDead(session)) {
+    if (isLocalHeroDead(session) && !chapter_reload_filename_) {
         showGameOverMenu(session);
     }
     damageable_enemy_count_ = session.mission.countDamageableEnemies();
@@ -281,10 +281,10 @@ int CGame::runGameSession(const SGameSessionOwners &session) {
     return mission_ended ? 1 : 0;
 }
 
-// The loop of runGameSession: a frame each pass, until the script ends the mission, Enter is
-// pressed or the screen has closed on a dead hero, Quit is confirmed, or the window closes. The
-// original never ended its session on the window's closing, but went on with no window and the
-// input off.
+// The loop of runGameSession: a frame each pass, until the script ends the mission, a save is
+// asked for in its place, Enter is pressed or the screen has closed on a dead hero, Quit is
+// confirmed, or the window closes. The original never ended its session on the window's closing,
+// but went on with no window and the input off.
 bool CGame::playSession(const SGameSessionOwners &session) {
     // The seconds the hero has been dead, until the screen closes on them; then negative.
     float death_wait = 0.0F;
@@ -320,6 +320,9 @@ bool CGame::playSession(const SGameSessionOwners &session) {
         }
         if (session.script.isMissionEnded()) {
             return true;
+        }
+        if (chapter_reload_filename_) {
+            return false;
         }
         // A skip picked in the first frame leaves the start to the skip's end, where the
         // original's sound started for the frames it skips.
@@ -475,6 +478,14 @@ void CGame::showGameOverMenu(const SGameSessionOwners &session) const {
             quitNotPorted("CGame", "promptLoadGame");
         }
     }
+}
+
+void CGame::restoreSavedLightStates(CDemonSet &set) {
+    if (!saved_light_states_) {
+        return;
+    }
+    set.loadMasterLightStates(*saved_light_states_);
+    saved_light_states_.reset();
 }
 
 // nocedit 0x004e07a0
