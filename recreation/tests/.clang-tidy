@@ -1,0 +1,7 @@
+---
+# The static analyzer follows each test into the game code it drives and explores every path
+# through it, which took a test file minutes where the other checks take seconds. The game code
+# is analysed in its own files.
+InheritParentConfig: true
+Checks: >
+  -clang-analyzer-*

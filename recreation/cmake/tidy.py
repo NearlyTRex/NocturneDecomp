@@ -4,7 +4,7 @@
 A file is checked when it is a source or test file, or a header check for a module header that
 no .cpp includes directly; every other header is reported through the files that include it.
 A clean result is cached under the hash of the file's preprocessed source (comments kept, so a
-NOLINT edit counts), the tidy config and the clang-tidy version, so an unchanged file is skipped.
+NOLINT edit counts), the tidy configs and the clang-tidy version, so an unchanged file is skipped.
 Failures are never cached.
 """
 
@@ -95,7 +95,11 @@ class Run:
         self.total = total
         self.config = args.source_dir / ".clang-tidy"
         version = subprocess.run([args.clang_tidy, "--version"], capture_output=True, check=True)
-        self.salt = version.stdout + self.config.read_bytes() + Path(__file__).read_bytes()
+        # Every config in the tree, as tests/ narrows the root's: a change to any of them
+        # changes what a clean result means for the files under it.
+        configs = b"".join(path.relative_to(args.source_dir).as_posix().encode() + path.read_bytes()
+                           for path in sorted(args.source_dir.rglob(".clang-tidy")))
+        self.salt = version.stdout + configs + Path(__file__).read_bytes()
         self.lock = threading.Lock()
         self.done = 0
         self.cached = 0
