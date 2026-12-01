@@ -7,7 +7,7 @@ in the repository.
   different build, and annotation addresses won't line up with it. The annotation tools find a
   binary by its MD5, recorded in `annotations/<program>/metadata`.
 - **PODs** are the game data. The XXH3-128 column is the hash the recreation recognises a release
-  by (see [mod-support.md](mod-support.md)). Nocturne's entries match `recreation/data/releases.toml`.
+  by (see [mod-support.md](mod-support.md)). Nocturne's entries match `recreation/data/releases/`.
   `scripts/Python/catalog_release.py` prints them for an install.
 
 Each table is from one retail English install. If yours differs, open an

@@ -112,7 +112,8 @@ void CDemonMission::load(std::string_view mission_filename, bool keep_assets) {
 // The carried items come after the actors, each taken off the list as a hero's inventory claims
 // it, so any left over are fatal. The original's check that none was left unclaimed after that
 // could never fail.
-// deferred: recording each actor in the table save files refer to actors by, with saveActor
+// deferred: recording each actor in the table save files refer to actors by, with a script's
+//   numbered marker
 // deferred: reading the blood pools and splats the file ends with, with CGore's renderers
 // nocedit 0x00522eb0
 void CDemonMission::readMissionFile(CTextScanner &scanner, bool keep_assets) {
@@ -270,7 +271,7 @@ void CDemonMission::readActorTypes(CTextScanner &scanner) {
 }
 
 // nocedit also zeroed the count of visible corona globes; retail doesn't.
-// deferred: clearing actor_lookup_count, with saveActor
+// deferred: clearing actor_lookup_count, with a script's numbered marker
 // nocedit 0x00522d30
 // bw1 0x0051a3b0
 // bw2 0x004fb450

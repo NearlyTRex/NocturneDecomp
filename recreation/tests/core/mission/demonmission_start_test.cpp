@@ -24,6 +24,7 @@
 
 #include <algorithm>
 #include <format>
+#include <functional>
 #include <memory>
 #include <span>
 #include <string>
@@ -166,19 +167,52 @@ protected:
         return added;
     }
 
-    // Runs the mission, which, with no script started to give the cameras a focus, shows the first
-    // camera, ends the session as the window closes after the first frame, and stops where the
-    // mission goes on after it.
-    void run() {
+    // The session's frames until the window closes after that many, each a quarter second; during
+    // is called as the first is presented, while the mission is still there.
+    void givenASession(int frames, std::function<void()> during) {
         givenSessionAssets();
         ON_CALL(game_parts_.getScreen(), getBitsPerPixel()).WillByDefault(Return(32));
         givenAFrontEnd();
-        ON_CALL(game_parts_.getRawInput(), getInputDisabled()).WillByDefault(Return(true));
-        EXPECT_THAT(
-            [this] { mission_.run(game_, session_); },
-            ThrowsMessage<common::CFatalError>(StrEq("CDemonMission::run is not ported yet")));
-        EXPECT_EQ(set_.getSelectedCameraIndex(), 0);
+        during_ = std::move(during);
+        closes_after_ = frames;
+        ON_CALL(game_parts_.getScreen(), swapBuffers()).WillByDefault([this] {
+            if (frames_++ == 0 && during_) {
+                during_();
+            }
+            time_ += kFrameTicks;
+        });
+        ON_CALL(game_parts_.getRawInput(), getInputDisabled()).WillByDefault([this] {
+            return frames_ >= closes_after_;
+        });
     }
+
+    // Runs the mission, which, with no script started to give the cameras a focus, shows the first
+    // camera, and ends the session as the window closes after the first frame.
+    void run(std::function<void()> during) {
+        check_ = std::move(during);
+        givenASession(1, [this] {
+            EXPECT_EQ(set_.getSelectedCameraIndex(), 0);
+            check_();
+        });
+        mission_.run(game_, session_);
+    }
+
+    // A script that ends the mission once a frame with time runs it.
+    void givenAnEndingScript() {
+        givenFile("world\\end.scr", "end\n");
+        ASSERT_TRUE(script_.loadScript("end.scr", true));
+        script_.initRuntime();
+    }
+
+    // A quarter second.
+    static constexpr int kFrameTicks = 0x4000 * 18;
+    // Past this many frames a session that should have ended itself is stopped.
+    static constexpr int kGuardFrames = 20;
+    std::function<void()> during_;
+    // What run checks on the first frame.
+    std::function<void()> check_;
+    int frames_ = 0;
+    int closes_after_ = 0;
 };
 
 // The hero's set is the one played, holding the actors created by now, and the session begins. The
@@ -194,22 +228,23 @@ TEST_F(CDemonMissionRunTest, RunningPlaysTheHerosSetWithTheActorsCreated) {
     const CTestActor &other_set = *elsewhere;
     mission_.addActorToList(std::move(elsewhere));
     mission_.setMissionName("Next");
-    run();
-    EXPECT_EQ(mission_.getCurrentSetIndex(), 1);
-    EXPECT_EQ(mission_.getPendingMissionName(), "");
-    EXPECT_EQ(always.getLifecycleState(), EActorLifecycleState::kCreated);
-    EXPECT_EQ(never.getLifecycleState(), EActorLifecycleState::kDestroyed);
-    EXPECT_EQ(later.getLifecycleState(), EActorLifecycleState::kNotCreated);
-    EXPECT_EQ(now.getLifecycleState(), EActorLifecycleState::kCreated);
-    EXPECT_EQ(other_set.getLifecycleState(), EActorLifecycleState::kNotCreated);
-    const std::span<CDemonActor *const> in_set = set_.getActors();
-    EXPECT_NE(std::ranges::find(in_set, &always), in_set.end());
-    EXPECT_NE(std::ranges::find(in_set, &now), in_set.end());
-    EXPECT_EQ(std::ranges::find(in_set, &other_set), in_set.end());
-    EXPECT_EQ(std::ranges::find(in_set, &never), in_set.end());
-    EXPECT_EQ(std::ranges::find(in_set, &later), in_set.end());
-    EXPECT_NE(std::ranges::find(in_set, door_), in_set.end());
-    EXPECT_EQ(set_parts_.flashlight->getCameraName(), "Flashlight");
+    run([&] {
+        EXPECT_EQ(mission_.getCurrentSetIndex(), 1);
+        EXPECT_EQ(mission_.getPendingMissionName(), "");
+        EXPECT_EQ(always.getLifecycleState(), EActorLifecycleState::kCreated);
+        EXPECT_EQ(never.getLifecycleState(), EActorLifecycleState::kDestroyed);
+        EXPECT_EQ(later.getLifecycleState(), EActorLifecycleState::kNotCreated);
+        EXPECT_EQ(now.getLifecycleState(), EActorLifecycleState::kCreated);
+        EXPECT_EQ(other_set.getLifecycleState(), EActorLifecycleState::kNotCreated);
+        const std::span<CDemonActor *const> in_set = set_.getActors();
+        EXPECT_NE(std::ranges::find(in_set, &always), in_set.end());
+        EXPECT_NE(std::ranges::find(in_set, &now), in_set.end());
+        EXPECT_EQ(std::ranges::find(in_set, &other_set), in_set.end());
+        EXPECT_EQ(std::ranges::find(in_set, &never), in_set.end());
+        EXPECT_EQ(std::ranges::find(in_set, &later), in_set.end());
+        EXPECT_NE(std::ranges::find(in_set, door_), in_set.end());
+        EXPECT_EQ(set_parts_.flashlight->getCameraName(), "Flashlight");
+    });
 }
 
 // An actor created already stays in the set; one destroyed stays out.
@@ -218,9 +253,39 @@ TEST_F(CDemonMissionRunTest, AnActorsCreationIsDecidedOnce) {
     door_->setLifecycleState(EActorLifecycleState::kCreated);
     CTestActor &gone = addCreatedLater("Gone", "1", "none");
     gone.setLifecycleState(EActorLifecycleState::kDestroyed);
-    run();
-    EXPECT_NE(std::ranges::find(set_.getActors(), door_), set_.getActors().end());
-    EXPECT_EQ(gone.getLifecycleState(), EActorLifecycleState::kDestroyed);
+    run([&] {
+        EXPECT_NE(std::ranges::find(set_.getActors(), door_), set_.getActors().end());
+        EXPECT_EQ(gone.getLifecycleState(), EActorLifecycleState::kDestroyed);
+    });
+}
+
+// Once the session is over, the mission and its hero are gone.
+TEST_F(CDemonMissionRunTest, AfterTheSessionTheMissionIsCleared) {
+    addHero();
+    run([] {});
+    EXPECT_TRUE(mission_.getActors().empty());
+    EXPECT_EQ(mission_.getHeroCount(), 0);
+    EXPECT_EQ(mission_.getLocalHero(), nullptr);
+    EXPECT_EQ(mission_.getMissionName(), "");
+}
+
+// A script that ends the session with no mission to go on to is the mission's end.
+TEST_F(CDemonMissionRunTest, AnEndedSessionWithNoMissionToGoOnToEndsIt) {
+    addHero();
+    givenAnEndingScript();
+    givenASession(kGuardFrames, [] {});
+    mission_.run(game_, session_);
+    EXPECT_LT(frames_, kGuardFrames);
+    EXPECT_EQ(mission_.getLocalHero(), nullptr);
+}
+
+TEST_F(CDemonMissionRunTest, GoingOnToTheNextMissionIsNotPortedYet) {
+    addHero();
+    givenAnEndingScript();
+    givenASession(kGuardFrames, [this] { mission_.setMissionName("Next"); });
+    EXPECT_THAT([this] { mission_.run(game_, session_); },
+                ThrowsMessage<common::CFatalError>(
+                    StrEq("CDemonMission::run's next mission is not ported yet")));
 }
 
 TEST_F(CDemonMissionRunTest, RunningWithoutAHeroIsFatal) {

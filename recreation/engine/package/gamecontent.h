@@ -1089,6 +1089,13 @@ struct SDialogLook {
     int bevel_shade_colour = 0;
     int bevel_face_colour = 0;
     int bevel_mark_colour = 0;
+    // A typed field's text, its cursor and its selection's fill, and its label, which shows in
+    // the other colour once the field is taken.
+    int field_text_colour = 0;
+    int field_cursor_colour = 0;
+    int field_selection_colour = 0;
+    int field_label_colour = 0;
+    int field_taken_label_colour = 0;
     // A window's room each side, as a fraction of the screen's width and height.
     int margin_width_divisor = 0;
     int margin_height_divisor = 0;

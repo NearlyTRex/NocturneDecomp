@@ -216,23 +216,29 @@ public:
         // Not where the system owns the display.
         const bool own_window = g_nocturne_fixed_display == 0;
         if (own_window)
-            lines.add(DISPLAY_MONITOR, "Display : %s",
+            lines.add(DISPLAY_MONITOR, "%s%s", localized("Display : "),
                       nocturne_display_label(nocturne_display_index()));
         lines.add_localized(DISPLAY_RESOLUTION, nocturne_resolution_label(width_, height_));
         if (own_window) {
             const int mode = nocturne_window_mode_get();
-            lines.add(DISPLAY_WINDOW, "Window : %s", nocturne_window_mode_name(mode));
+            lines.add(DISPLAY_WINDOW, "%s%s", localized("Window : "),
+                      localized(nocturne_window_mode_name(mode)));
             // What Fullscreen asks the display for; nothing else changes its mode.
             if (mode == NOCTURNE_WINDOW_MODE_FULLSCREEN) {
-                lines.add(DISPLAY_FULLSCREEN_SIZE, "Fullscreen size : %s",
-                          nocturne_fullscreen_size_name(nocturne_fullscreen_size_get()));
-                lines.add(DISPLAY_REFRESH_RATE, "Refresh rate : %s",
-                          nocturne_refresh_rate_label(nocturne_refresh_rate_get()));
+                lines.add(DISPLAY_FULLSCREEN_SIZE, "%s%s", localized("Fullscreen size : "),
+                          localized(nocturne_fullscreen_size_name(nocturne_fullscreen_size_get())));
+                const int hz = nocturne_refresh_rate_get();
+                if (hz > 0)
+                    lines.add(DISPLAY_REFRESH_RATE, "%s%d%s", localized("Refresh rate : "), hz,
+                              localized(" Hz"));
+                else
+                    lines.add_localized(DISPLAY_REFRESH_RATE, "Refresh rate : Auto");
             }
         }
-        lines.add(DISPLAY_VSYNC, "Vertical sync : %s", nocturne_vsync_get() != 0 ? "On" : "Off");
-        lines.add(DISPLAY_WIDESCREEN, "Widescreen : %s",
-                  nocturne_widescreen_name(nocturne_widescreen_get()));
+        lines.add_localized(DISPLAY_VSYNC, nocturne_vsync_get() != 0 ? "Vertical sync : On"
+                                                                     : "Vertical sync : Off");
+        lines.add(DISPLAY_WIDESCREEN, "%s%s", localized("Widescreen : "),
+                  localized(nocturne_widescreen_name(nocturne_widescreen_get())));
         lines.add_localized(DISPLAY_CALIBRATION, "Monitor calibration");
     }
 
@@ -296,7 +302,8 @@ public:
         lines.add_localized(GRAPHIC_ACCELERATION,
                             g_UseDirect3D != 0 ? "Acceleration : On" : "Acceleration : Off");
         if (renderer_is("trigl.dll") && nocturne_gl_version_short()[0] != '\0')
-            lines.add(GRAPHIC_API, "3D API : OpenGL %s", nocturne_gl_version_short());
+            lines.add(GRAPHIC_API, "%s %s", localized("3D API : OpenGL"),
+                      nocturne_gl_version_short());
         else
             lines.add_localized(GRAPHIC_API, api_label());
         if (g_GraphicsCardCount == 0)
@@ -305,14 +312,15 @@ public:
             lines.add(GRAPHIC_CARD, "%s%s (%d)", localized("3D Card : "),
                       g_GraphicsCardNames[g_CurrentGraphicsBoard], g_CurrentGraphicsBoard);
         lines.add(GRAPHIC_BITS, "%s%d", localized("Bits per pixel : "), g_CGamePtr->game_bpp);
-        lines.add(GRAPHIC_UPSCALER, "Upscaler : %s",
-                  nocturne_upscaler_name(nocturne_upscaler_get()));
+        lines.add(GRAPHIC_UPSCALER, "%s%s", localized("Upscaler : "),
+                  localized(nocturne_upscaler_name(nocturne_upscaler_get())));
         if (nocturne_upscaler_sharpens(nocturne_upscaler_get()))
-            lines.add(GRAPHIC_SHARPNESS, "Sharpness : %d%%", nocturne_upscaler_sharpness_get());
+            lines.add(GRAPHIC_SHARPNESS, "%s%d%%", localized("Sharpness : "),
+                      nocturne_upscaler_sharpness_get());
         // The pass runs over the renderer's scene, which software has none of.
         if (g_UseDirect3D != 0)
-            lines.add(GRAPHIC_ANTIALIAS, "Anti-aliasing : %s",
-                      nocturne_antialias_name(nocturne_antialias_get()));
+            lines.add(GRAPHIC_ANTIALIAS, "%s%s", localized("Anti-aliasing : "),
+                      localized(nocturne_antialias_name(nocturne_antialias_get())));
         lines.add_localized(GRAPHIC_HALO, halo_label(g_CGamePtr->halo_mode));
     }
 
@@ -417,9 +425,10 @@ public:
                                                       : "Auto use health : Off");
         lines.add_localized(GAMEPLAY_SUBTITLES,
                             game->subtitle_mode != 0 ? "Subtitles : On" : "Subtitles : Off");
-        lines.add(GAMEPLAY_FONT, "Text font : %s", nocturne_os_font_name(nocturne_os_font_get()));
-        lines.add(GAMEPLAY_MENU_FONT, "Menu text : %s",
-                  nocturne_menu_font_name(nocturne_menu_font_get()));
+        lines.add(GAMEPLAY_FONT, "%s%s", localized("Text font : "),
+                  localized(nocturne_os_font_name(nocturne_os_font_get())));
+        lines.add(GAMEPLAY_MENU_FONT, "%s%s", localized("Menu text : "),
+                  localized(nocturne_menu_font_name(nocturne_menu_font_get())));
         // A build that can never show more has no rating to pick.
         if (game->quimby_flag == 0)
             lines.add_localized(GAMEPLAY_RATING,

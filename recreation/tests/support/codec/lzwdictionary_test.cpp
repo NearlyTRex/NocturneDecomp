@@ -50,6 +50,32 @@ TEST(CLZWDictionary, ACodeIsSentInTheBitsItCanHave) {
     EXPECT_EQ(dictionary.readCodeFromBuffer(bits, input), -1);
 }
 
+TEST(CLZWDictionary, ACodeIsFoundUnderItsParent) {
+    CLZWDictionary dictionary;
+    dictionary.init(kRoom, kTwoBits);
+    EXPECT_EQ(dictionary.findCode(2, -1), 2);
+    EXPECT_FALSE(dictionary.addNode(3, 1));
+    EXPECT_FALSE(dictionary.addNode(2, 1));
+    EXPECT_EQ(dictionary.findCode(3, 1), 4);
+    EXPECT_EQ(dictionary.findCode(2, 1), 5);
+    EXPECT_EQ(dictionary.findCode(0, 1), -1);
+    EXPECT_EQ(dictionary.findCode(3, 4), -1);
+}
+
+// What ACodeIsSentInTheBitsItCanHave reads.
+TEST(CLZWDictionary, ACodeIsWrittenInTheBitsItCanHave) {
+    CLZWDictionary dictionary;
+    dictionary.init(kRoom, kTwoBits);
+    EXPECT_FALSE(dictionary.addNode(0, 0));
+    SBitBuffer bits;
+    std::vector<std::byte> output;
+    dictionary.writeCodeBits(4, bits, output);
+    dictionary.writeCodeBits(3, bits, output);
+    dictionary.writeCodeBits(2, bits, output);
+    flushBitBuffer(bits, output);
+    EXPECT_THAT(output, ElementsAre(std::byte{0b0010'1101}));
+}
+
 // Once full, the single values take two bits again.
 TEST(CLZWDictionary, AFullTableStartsAgain) {
     CLZWDictionary dictionary;

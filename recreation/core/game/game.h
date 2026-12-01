@@ -19,6 +19,7 @@
 
 #include <array>
 #include <cstdint>
+#include <functional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -47,8 +48,8 @@ struct SGameOwners {
 };
 
 // What a session plays with besides the game's own: the console it reports to, the scene camera,
-// the flashlight, the set it shows, the editor tools whose font follows the screen's size, the
-// version the console names, the fire effects, gore and inventory whose assets it loads, the
+// the flashlight, the set it shows, the script and events a save holds, the editor tools whose
+// font follows the screen's size, the version the console names, the fire effects, gore and inventory whose assets it loads, the
 // script whose focus the first camera shows, the network game it syncs and serves frames through,
 // the loading screen it puts away, the keys it masks, the mission whose local hero it plays, and
 // the display whose framing the HUD keeps to.
@@ -58,6 +59,9 @@ struct SGameSessionOwners {
     CDemonLight &flashlight;
     CDemonSet &set;
     CScript &script;
+    CEventList &events;
+    // The save list a save not given a name picks from.
+    CSaveSlots &save_slots;
     shape::CEditorTools &editor_tools;
     std::string_view build_version;
     CFireEffect &fire;
@@ -92,6 +96,8 @@ struct SGameSessionOwners {
     CWater &water;
     CTerrain &terrain;
     CWeather &weather;
+    // The Options screen the pause menu opens, in the front end's mode.
+    std::function<void()> show_options;
 };
 
 // What chapter select reads the stories' unlock codes from, offers its lists with, and loads the
@@ -179,7 +185,8 @@ public:
     // A story to play, or a chapter of one, then the mission it starts with is loaded and its
     // heroes made.
     void showChapterSelect(const SChapterSelectOwners &owners, EChapterSelectMode select_mode);
-    // The mission file last started; starting it again keeps its loaded models and textures.
+    // The mission file last started, or the save last written; starting it again keeps its loaded
+    // models and textures.
     [[nodiscard]] const std::string &getCurrentSaveFile() const;
     // In world units, as the player chose it.
     [[nodiscard]] int getFlashlightRange() const;
@@ -192,6 +199,18 @@ public:
     void armMovieRecording(const SMovieSettings &settings);
     [[nodiscard]] bool isMovieRecording() const;
     void displayActStats();
+    // The heading, then the act's play time and the game's, in seconds, and the enemies dead as
+    // the last session ended and those killed in the acts before, as a save holds them.
+    void saveGameStats(CSaveText &save) const;
+    // What saveGameStats writes; a stat it can't read is left as it was.
+    void loadGameStats(common::CTextScanner &scanner);
+    // The game written to save\filename, compressed, which becomes the current save file; outside
+    // a cinematic, which an error box refuses, as does a file that won't write.
+    void saveGame(const SGameSessionOwners &session, std::string_view filename);
+    // As above, under a name asked for: a slot from the save list, or with Ctrl held one typed into
+    // save\, the current save file's offered when it is a .noc, and the name always given that
+    // extension.
+    void saveGame(const SGameSessionOwners &session);
     void finishAct();
     // data\credits.txt up the right of the stats image to the credits music, until the music ends
     // or Cancel is pressed.
@@ -266,6 +285,11 @@ public:
     bool is_paused = false;
     // As the script last set it.
     ELetterbox letterbox_mode = ELetterbox::Off;
+    // A cinematic skipped with no skip label: its frames run undrawn until the letterbox is down.
+    bool skipping_cinematic = false;
+    // Whether the heroes can be hurt and the enemies attack, as the script last allowed.
+    bool allow_damage = true;
+    bool allow_enemy_attack = true;
 
     // The gamma a session plays at is held between a half and one, 16.16.
     static constexpr int kMinGamma = 0x8000;
@@ -309,6 +333,8 @@ private:
     [[nodiscard]] bool takeAction(EGameAction action);
     [[nodiscard]] bool isOutranked(const SKeyChord &chord, EGameAction action) const;
     void stepGamma(const SGameSessionOwners &session, int step);
+    // The developer's edit mode toggled, then its cameras stepped while it is on.
+    void processEditModeKeys(const SGameSessionOwners &session);
     // Edit mode's previous or next camera, as the keys ask.
     void stepEditModeCamera(const SGameSessionOwners &session);
     void togglePause();
@@ -344,6 +370,17 @@ private:
     [[nodiscard]] EPauseMenu takePauseMenu(const SGameSessionOwners &session);
     // True when Quit was confirmed.
     [[nodiscard]] bool showPauseMenu(const SGameSessionOwners &session);
+    // The Options screen in the front end's mode, then the game's mode, camera and scene back
+    // for the pause menu to show over again.
+    void showPauseOptions(const SGameSessionOwners &session);
+    // The script run to its skip label's end at once, or else the cinematic's frames run undrawn
+    // until the letterbox is down.
+    void skipCinematic(const SGameSessionOwners &session);
+    // A skip's frame once the script has moved on: once the letterbox is down the skip ends, the
+    // sound starting again and the director choosing for the focus; until then the input waits.
+    void processCinematicSkip(const SGameSessionOwners &session);
+    // Under a letterbox, an error box saying there is no save during a cinematic; true then.
+    [[nodiscard]] bool refuseCinematicSave(const SGameSessionOwners &session) const;
     // Shown again until Quit is picked, or the window closes.
     void showGameOverMenu(const SGameSessionOwners &session) const;
     void processKeyboardControls(const SGameSessionOwners &session, SPlayerInput &input);
@@ -365,6 +402,12 @@ private:
     int clocktime_ = 0;
     int delta_time_int_ = 0;
     float delta_time_float_ = 0.0F;
+    // The seconds the act has been played, and the acts before it took.
+    float total_play_time_ = 0.0F;
+    float total_game_time_ = 0.0F;
+    // The enemies dead as the last session ended, and those the acts before killed.
+    int damageable_enemy_count_ = 0;
+    int total_kill_count_ = 0;
     std::string current_save_file_;
     // Each action held as playerControls last read it.
     std::array<bool, kGameActionCount> previous_held_{};

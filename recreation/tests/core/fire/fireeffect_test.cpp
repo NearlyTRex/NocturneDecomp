@@ -1,7 +1,10 @@
+#include "common/text/textscanner.h"
+#include "core/actor/savetext.h"
 #include "core/fire/fireeffect.h"
 
 #include <gtest/gtest.h>
 
+#include <string>
 #include <type_traits>
 
 namespace nocturne::core {
@@ -89,10 +92,31 @@ TEST(CFireEffect, PublicInterface) {
                                  void (CFireEffect::*)(common::CVector3f *, common::CVector3f *)>);
     static_assert(std::is_same_v<decltype(&CFireEffect::createRainDrop),
                                  void (CFireEffect::*)(common::CVector3f *, common::CVector3f *)>);
-    static_assert(std::is_same_v<decltype(&CFireEffect::load), void (CFireEffect::*)(std::FILE *)>);
-    static_assert(std::is_same_v<decltype(&CFireEffect::save), void (CFireEffect::*)(std::FILE *)>);
     static_assert(
         std::is_same_v<decltype(&CFireEffect::hasActiveMuzzleFlash), int (CFireEffect::*)()>);
+}
+
+// Saved, each of the 20 craters is one never made: nine lines of zeros.
+TEST(CFireEffect, SavedTheTwentyCratersAreUnused) {
+    CSaveText save;
+    CFireEffect::save(save);
+    std::string expected = "Fire state\n1\n";
+    for (int crater = 0; crater < 20; ++crater) {
+        expected += "0,0,0.000000,0.000000\n";
+        for (int line = 0; line < 8; ++line) {
+            expected += "0.000000,0.000000,0.000000\n";
+        }
+    }
+    EXPECT_EQ(save.getText(), expected);
+}
+
+TEST(CFireEffect, ALoadReadsTheTwentyCraters) {
+    CSaveText save;
+    CFireEffect::save(save);
+    const std::string text = save.getText() + "after\n";
+    common::CTextScanner scanner(text);
+    CFireEffect::load(scanner);
+    EXPECT_EQ(scanner.readLine(), "after");
 }
 
 } // namespace

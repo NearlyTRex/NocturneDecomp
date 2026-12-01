@@ -29,6 +29,23 @@ NOCTURNE_TEST(a_mode_the_ini_does_not_name_is_auto) {
     CHECK_EQ(g_UseOSFonts, 1);
 }
 
+// Whether the text is double-byte is the message file's answer, whatever the
+// choice puts over it: System on an English release is still CP1252 text, and
+// Bitmap on the Japanese one still Shift-JIS.
+NOCTURNE_TEST(double_byte_text_is_what_the_message_file_asked_for) {
+    nocturne_os_font_set(NOCTURNE_OS_FONT_SYSTEM);
+    g_UseOSFonts = 0;
+    nocturne_os_font_apply();
+    CHECK_EQ(g_UseOSFonts, 1);
+    CHECK_EQ(nocturne_os_font_double_byte(), 0);
+    nocturne_os_font_set(NOCTURNE_OS_FONT_BITMAP);
+    g_UseOSFonts = 1;
+    nocturne_os_font_apply();
+    CHECK_EQ(g_UseOSFonts, 0);
+    CHECK_EQ(nocturne_os_font_double_byte(), 1);
+    nocturne_os_font_set(NOCTURNE_OS_FONT_AUTO);
+}
+
 // System and Bitmap set the engine's choice, and are saved.
 NOCTURNE_TEST(system_and_bitmap_set_the_engines_choice) {
     nocturne_os_font_set(NOCTURNE_OS_FONT_BITMAP);

@@ -10,7 +10,8 @@ if(WIN32)
     set(_win32_platform_libraries ws2_32)
 else()
     set(_win32_socket_backend shims/win32/winsock_posix.c)
-    set(_win32_platform_libraries)
+    # test_wingdi.cpp finds the real iconv_open through dlsym.
+    set(_win32_platform_libraries ${CMAKE_DL_LIBS} ${NOCTURNE_ICONV_LIBRARIES})
 endif()
 
 set(_win32_sdl_tests
@@ -80,6 +81,7 @@ nocturne_test_suite(shims_win32_sdl
         shims/win32/text_input.cpp
         shims/win32/window_message.cpp
         shims/win32/wingdi.cpp
+        shims/core/shift_jis.cpp
         shims/win32/advapi32.cpp
         shims/win32/kernel32.cpp
         shims/win32/winsock.cpp

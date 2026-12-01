@@ -17,18 +17,25 @@ struct SActorArchiveOwners {
     common::CWatcomRandom &crt_random;
 };
 
-// What an actor's archive() reads its fields from: the mission or save file it is loaded from,
-// which the original kept in actor.cpp's globals while an actor was read. Each field is a value
-// and its description, which runs to the end of the line; a field that can't be read is fatal.
+// What an actor's archive() reads its fields from, or writes them to: the mission or save file it
+// is loaded from, or the save it is written into, which the original kept in actor.cpp's globals
+// while an actor was read or saved. Each field is a value and its description, which runs to the
+// end of the line; a field that can't be read is fatal. Written, a field is indented to the
+// save's level and its description follows as a comment.
 class CActorArchive {
 public:
     CActorArchive(common::CTextScanner &scanner, const CDemonActor &actor,
                   const SActorArchiveOwners &owners);
+    CActorArchive(CSaveText &save, const CDemonActor &actor, const SActorArchiveOwners &owners);
 
+    [[nodiscard]] bool isWriting() const;
+    // Only while reading.
     [[nodiscard]] common::CTextScanner &getScanner() const;
+    // Only while writing.
+    [[nodiscard]] CSaveText &getSave() const;
     // For fields that read actors of their own.
     [[nodiscard]] const SActorArchiveOwners &getOwners() const;
-    // The version the file saved the class's fields in.
+    // The version the file saved the class's fields in; written, the class's latest.
     [[nodiscard]] int getSavedVersion(const CDemonActorType &type) const;
 
     // "%d,%f,%f,%f": the area, then the point.
@@ -78,10 +85,14 @@ public:
 private:
     // The rest of the line; the end of the file before its newline is fatal.
     void archiveDescription(std::string_view type, std::string_view description);
+    // Written, a line opening the field's block, its fields a level in.
+    void openBlock(std::string_view description);
+    void closeBlock();
     [[noreturn]] void handleActorPropertyParseError(std::string_view type,
                                                     std::string_view description) const;
 
-    common::CTextScanner &scanner_;
+    common::CTextScanner *scanner_ = nullptr;
+    CSaveText *save_ = nullptr;
     const CDemonActor &actor_;
     SActorArchiveOwners owners_;
 };

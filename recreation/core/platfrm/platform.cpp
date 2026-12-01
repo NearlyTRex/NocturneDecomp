@@ -220,17 +220,7 @@ void CPlatform::archive(CActorArchive &actor_archive) {
     if (version >= kMovementVersion) {
         actor_archive.archiveFloat(goal_param_, "goalParam");
         actor_archive.archiveFloat(current_movement_rate_, "currentMovementRate");
-        int count = 0;
-        actor_archive.archiveInteger(count, "attachCount");
-        if (std::cmp_greater(count, kMaxAttachedActors)) {
-            common::displayErrorAndQuit("CPlatform::archive - too many attached actors.");
-        }
-        attached_actors_.clear();
-        for (int i = 0; i < count; ++i) {
-            CDemonActor *actor = nullptr;
-            actor_archive.archiveActor(actor, "attach actor");
-            attached_actors_.push_back(actor);
-        }
+        archiveAttachedActors(actor_archive);
     }
     if (version >= kPushVersion) {
         actor_archive.archiveFlag(pushed_, "pushFlag");
@@ -240,6 +230,31 @@ void CPlatform::archive(CActorArchive &actor_archive) {
     }
     if (version >= kShadowVersion) {
         actor_archive.archiveFlag(plot_in_shadow_, "plotInShadowFlag");
+    }
+}
+
+void CPlatform::archiveAttachedActors(CActorArchive &actor_archive) {
+    if (actor_archive.isWriting()) {
+        int count = static_cast<int>(std::ranges::count_if(
+            attached_actors_, [](const CDemonActor *actor) { return actor != nullptr; }));
+        actor_archive.archiveInteger(count, "attachCount");
+        for (CDemonActor *actor : attached_actors_) {
+            if (actor != nullptr) {
+                actor_archive.archiveActor(actor, "attach actor");
+            }
+        }
+        return;
+    }
+    int count = 0;
+    actor_archive.archiveInteger(count, "attachCount");
+    if (std::cmp_greater(count, kMaxAttachedActors)) {
+        common::displayErrorAndQuit("CPlatform::archive - too many attached actors.");
+    }
+    attached_actors_.clear();
+    for (int i = 0; i < count; ++i) {
+        CDemonActor *actor = nullptr;
+        actor_archive.archiveActor(actor, "attach actor");
+        attached_actors_.push_back(actor);
     }
 }
 

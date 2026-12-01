@@ -1,11 +1,14 @@
 #include "common/error/fatalerror.h"
+#include "engine/package/podhash.h"
 #include "support/newmsg/newmsg.h"
 #include "tests/mocks/engine/podfixture.h"
 
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
+#include <array>
 #include <format>
+#include <optional>
 #include <string>
 
 namespace nocturne::support {
@@ -167,6 +170,51 @@ TEST_F(CNewMsgTest, MoreThanFiveHundredMessagesIsFatal) {
     givenMessages(body);
     EXPECT_THAT([this] { messages_.readMessageFile("msglist.txt"); },
                 ThrowsMessage<common::CFatalError>(StrEq("Too many messages in msglist.txt")));
+}
+
+// The list a message file's hash is named in fills the table's gaps; the message file's own text
+// for a key stays, and a list naming other files, or the hash only in a comment, is passed over.
+TEST_F(CNewMsgTest, TheListNamingTheMessageFileFillsItsGaps) {
+    const std::string body = "\"Options\", \"Opcje\"\r\n\"Quit\", \"Wyjdz\"\r\n";
+    givenMessages(body);
+    messages_.readMessageFile("msglist.txt");
+    const std::string hash = engine::hashBytes(std::string(kHeader) + body);
+    const std::string other_text = std::string(kHeader) + "\"Map\", \"Mapa CS\"\r\n";
+    const std::string other_shipped = "00000000000000000000000000000000\n#" + hash + "\n";
+    const std::string text = std::string(kHeader) + "\"Quit\", \"Koniec\"\r\n\"Map\", \"Mapa\"\r\n";
+    const std::string shipped = "# Nocturne (2001, Polish)\n\n" + hash + "\n";
+    const std::array lists{
+        SMessageList{
+            .game = "nocturne", .region = "cs", .text = other_text, .shipped = other_shipped},
+        SMessageList{.game = "nocturne", .region = "pl", .text = text, .shipped = shipped}};
+    EXPECT_EQ(messages_.mergeMessageLists(lists), "pl");
+    EXPECT_EQ(messages_.getLocalizedString("Quit"), "Wyjdz");
+    EXPECT_EQ(messages_.getLocalizedString("Map"), "Mapa");
+    EXPECT_EQ(messages_.getLocalizedString("Options"), "Opcje");
+}
+
+// The English release has no message file, and a list can name none it hasn't.
+TEST_F(CNewMsgTest, NoListMergesWithoutAMessageFileOrOneNamingIt) {
+    const std::string text = std::string(kHeader) + "\"Map\", \"Mapa\"\r\n";
+    const std::array lists{
+        SMessageList{.game = "nocturne", .region = "pl", .text = text, .shipped = "1234\n"}};
+    EXPECT_EQ(messages_.mergeMessageLists(lists), std::nullopt);
+    givenMessages("\"Options\", \"Opcje\"\r\n");
+    messages_.readMessageFile("msglist.txt");
+    EXPECT_EQ(messages_.mergeMessageLists(lists), std::nullopt);
+    EXPECT_EQ(messages_.getLocalizedString("Map"), "Map");
+}
+
+TEST_F(CNewMsgTest, AMalformedListIsFatal) {
+    givenMessages("");
+    messages_.readMessageFile("msglist.txt");
+    const std::string shipped = engine::hashBytes(kHeader) + "\n";
+    const std::string text = std::string(kHeader) + "\"Map\" \"Mapa\"\r\n";
+    const std::array lists{
+        SMessageList{.game = "blairwitch1", .region = "pl", .text = text, .shipped = shipped}};
+    EXPECT_THAT([&] { messages_.mergeMessageLists(lists); },
+                ThrowsMessage<common::CFatalError>(
+                    StrEq("Error reading translations/blairwitch1/pl/msglist.txt")));
 }
 
 TEST_F(CNewMsgTest, ExactlyFiveHundredMessagesLoad) {

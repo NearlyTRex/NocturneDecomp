@@ -16,6 +16,10 @@ bool isAsciiAlnum(char c) {
     return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9');
 }
 
+bool isAsciiPrint(char c) {
+    return c >= ' ' && c <= '~';
+}
+
 std::string toUpperAscii(std::string_view text) {
     std::string upper(text);
     std::ranges::transform(upper, upper.begin(), upperAscii);

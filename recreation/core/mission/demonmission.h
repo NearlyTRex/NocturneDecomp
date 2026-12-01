@@ -10,7 +10,6 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
-#include <cstdio>
 #include <memory>
 #include <optional>
 #include <span>
@@ -67,13 +66,14 @@ public:
     // or none left, is fatal.
     [[nodiscard]] std::unique_ptr<CDemonActor>
     getNextLoadedInventoryActor(std::string_view name) override;
-    void writeFile(std::FILE *file_handle);
+    // Writes the mission as readMissionFile reads it, at its newest version, the actors set up
+    // first if they aren't, then the gore after them. More than 2000 actors and carried items is
+    // fatal.
+    void writeFile(CSaveText &save);
     // A reference that isn't quoted, as save files write a script's marker for no victim, quits
     // as not ported yet.
     [[nodiscard]] CDemonActor *loadActor(common::CTextScanner &scanner, const CDemonActor &owner,
                                          std::string_view description) const override;
-    void saveActor(CDemonActor *actor_ptr, std::FILE *file, CDemonActor *current_actor,
-                   char *description);
     // Takes the actor to the end of the list, naming it first if it has no name.
     void addActorToList(std::unique_ptr<CDemonActor> actor);
     // Takes the actor off the list and hands it back; null when it wasn't on it.
@@ -109,7 +109,8 @@ public:
     // is, then takes away every hero placeholder. False, the hero given destroyed, when there is
     // no place for it.
     [[nodiscard]] bool createHeros(std::unique_ptr<CHero> existing_hero);
-    int countDamageableEnemies();
+    // The enemies that are no longer alive.
+    [[nodiscard]] int countDamageableEnemies() const;
 
     [[nodiscard]] bool isInEditor() const;
     // -1 until a mission file is read.

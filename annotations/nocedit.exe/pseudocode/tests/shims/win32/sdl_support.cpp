@@ -72,6 +72,11 @@ int nocturne_vsync_get(void) {
     return 1;
 }
 
+// The GDI shim reads the text's codepage from it.
+int nocturne_os_font_double_byte(void) {
+    return stand.double_byte;
+}
+
 void nocturne_apply_window_icon(struct SDL_Window *) {
     ++stand.icons;
 }

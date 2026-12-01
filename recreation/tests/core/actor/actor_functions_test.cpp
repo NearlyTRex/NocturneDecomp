@@ -16,7 +16,6 @@ namespace {
 
 TEST(CoreActorFunctions, PublicInterface) {
     static_assert(std::is_same_v<decltype(&deleteActor), void (*)(CDemonActor *)>);
-    static_assert(std::is_same_v<decltype(&adjustIndentationLevel), int (*)(int)>);
     static_assert(
         std::is_same_v<decltype(&isOfClass), bool (*)(const CDemonActor *, std::string_view)>);
     static_assert(
@@ -31,6 +30,17 @@ TEST(CoreActorFunctions, PublicInterface) {
     static_assert(std::is_same_v<decltype(&crc32ProcessString), void (*)(std::uint32_t *, char *)>);
     static_assert(
         std::is_same_v<decltype(&copyVector), void (*)(common::CVector3f *, common::CVector3f *)>);
+}
+
+// A byte goes in at the top, each bit shifted out taking the polynomial away when it is set.
+TEST(CoreActorFunctions, TheCrcTakesEachByteIntoTheTopOfItsState) {
+    std::uint32_t crc = 0;
+    crc32ProcessByte(&crc, 0x00);
+    EXPECT_EQ(crc, 0U);
+    crc32ProcessByte(&crc, 0x01);
+    EXPECT_EQ(crc, 0x04c11db7U);
+    crc32ProcessByte(&crc, 0x00);
+    EXPECT_EQ(crc, 0xd219c1dcU);
 }
 
 // The hash skips anything but letters and digits, and ignores case.

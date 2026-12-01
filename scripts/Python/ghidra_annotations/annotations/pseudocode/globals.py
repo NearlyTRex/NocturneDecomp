@@ -59,6 +59,17 @@ GLOBAL_TYPE_OVERRIDES = {
     'g_SavedScreenBufferArray': 'void*[GAME_SCREEN_MAX_HEIGHT]',
     'g_BackgroundSavedScreenBufferArray': 'void*[GAME_SCREEN_MAX_HEIGHT]',
     'g_ReciprocalLookupTable': 'uint[GAME_RECIPROCAL_TABLE_SIZE]',
+
+    # The message table: 500 slots in the binary, each key 128 bytes and each
+    # text 256. A localised release's msglist.txt fills about 310, and the
+    # shims' own text merged after it (shims/core/message_lists.h) adds about
+    # 240 more. readMessageFile still refuses a shipped file over 500, as the
+    # binary does; only the merge, which sizes itself by the storage, uses the
+    # rest. The pointer tables and the storage grow together.
+    'g_MessageKeys': 'char*[1024]',
+    'g_MessageTexts': 'char*[1024]',
+    'g_MessageKeyStorage': 'char[1024][128]',
+    'g_MessageTextStorage': 'char[1024][256]',
 }
 
 

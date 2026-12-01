@@ -531,6 +531,11 @@ bevel_highlight_colour = 0xff
 bevel_shade_colour = 0xf8
 bevel_face_colour = 0x7
 bevel_mark_colour = 0x0
+field_text_colour = 0xff
+field_cursor_colour = 0xff
+field_selection_colour = 0x4
+field_label_colour = 0xff
+field_taken_label_colour = 0xfa
 margin_width_divisor = 128
 margin_height_divisor = 96
 grid_divisor = 48
@@ -575,10 +580,6 @@ pictures = [
 ]
 
 [stories.loading_indicator.icon]
-x = 75
-y = 298
-width = 128
-height = 128
 alpha_start = 10000
 alpha_end = 0xffff
 frames = 12
@@ -751,8 +752,8 @@ id = 'load_0'
 fit = 'keep_aspect'
 random = true
 pictures = [
-    { aspect = "4:3", picture = 'load_0', icon = 'L_demon' },
-    { aspect = "16:9", picture = 'load_0', icon = 'L_demon' },
+    { aspect = "4:3", picture = 'load_0', icon = { picture = 'L_demon', x = 75, y = 298, width = 128, height = 128 } },
+    { aspect = "16:9", picture = 'load_0', icon = { picture = 'L_demon', x = 75, y = 298, width = 128, height = 128 } },
 ]
 
 [[stories.loading]]
@@ -760,8 +761,8 @@ id = 'load_1'
 fit = 'keep_aspect'
 random = true
 pictures = [
-    { aspect = "4:3", picture = 'load_1', icon = 'L_cross' },
-    { aspect = "16:9", picture = 'load_1', icon = 'L_cross' },
+    { aspect = "4:3", picture = 'load_1', icon = { picture = 'L_cross', x = 75, y = 298, width = 128, height = 128 } },
+    { aspect = "16:9", picture = 'load_1', icon = { picture = 'L_cross', x = 75, y = 298, width = 128, height = 128 } },
 ]
 
 [[stories.loading]]
@@ -769,8 +770,8 @@ id = 'load_2'
 fit = 'keep_aspect'
 random = true
 pictures = [
-    { aspect = "4:3", picture = 'load_2', icon = 'L_stick' },
-    { aspect = "16:9", picture = 'load_2', icon = 'L_stick' },
+    { aspect = "4:3", picture = 'load_2', icon = { picture = 'L_stick', x = 75, y = 298, width = 128, height = 128 } },
+    { aspect = "16:9", picture = 'load_2', icon = { picture = 'L_stick', x = 75, y = 298, width = 128, height = 128 } },
 ]
 
 [[stories.loading]]
@@ -778,8 +779,8 @@ id = 'load_3'
 fit = 'keep_aspect'
 random = true
 pictures = [
-    { aspect = "4:3", picture = 'load_3', icon = 'L_shaman' },
-    { aspect = "16:9", picture = 'load_3', icon = 'L_shaman' },
+    { aspect = "4:3", picture = 'load_3', icon = { picture = 'L_shaman', x = 75, y = 298, width = 128, height = 128 } },
+    { aspect = "16:9", picture = 'load_3', icon = { picture = 'L_shaman', x = 75, y = 298, width = 128, height = 128 } },
 ]
 
 [[stories.story]]

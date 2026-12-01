@@ -11,7 +11,9 @@
 #include "shape/edittool/editortools.h"
 #include "support/newmsg/newmsg.h"
 
+#include <algorithm>
 #include <format>
+#include <memory>
 
 namespace nocturne::core {
 
@@ -46,11 +48,13 @@ bool CDemonMission::startMission() {
 
 // deferred: the set loaded being the area netplay respawns the hero in (the decomp's
 //   nocturne_net_respawn_world_area), with CNetGame's sessions
-// deferred: after the session, taking the hero off the list and resetting it, clearing the
-//   mission, and going on to the mission the session asked for, with its act's stats, a loading
-//   screen and a key to continue away from headquarters, its prompt placed by the front end's
-//   layout (the decomp's nocturne_continue_prompt), or finishing the act, with
-//   CDemonMission::removeActorFromList, CHero::reset, displayActStats and finishAct
+// After the session the hero is taken off the list and reset, the mission is cleared, and the
+// hero goes with it.
+// deferred: going on to the mission an ended session asked for, the hero kept for it, with its
+//   act's stats, a loading screen and a key to continue away from headquarters, its prompt
+//   placed by the front end's layout (the decomp's nocturne_continue_prompt), with
+//   displayActStats and the next mission's load
+// deferred: finishing the act once it is complete, with finishAct and the act's completion
 // deferred: netplay agreeing on the next mission and skipping the key to continue (the decomp's
 //   nocturne_net_mission_*), with CNetGame's sessions
 // nocedit 0x00524420
@@ -65,8 +69,15 @@ void CDemonMission::run(CGame &game, const SGameSessionOwners &session) {
     loadSet(hero->getLocation().area_id);
     pending_mission_name_.clear();
     buildActiveSetActorList();
-    static_cast<void>(game.runGameSession(session));
-    quitNotPorted("CDemonMission", "run");
+    const bool ended = game.runGameSession(session) != 0;
+    CHero *local = getHero(0);
+    const std::unique_ptr<CDemonActor> kept = removeActorFromList(*local);
+    local->reset();
+    clearMissionData();
+    std::ranges::replace(heroes_, local, nullptr);
+    if (ended && !pending_mission_name_.empty()) {
+        quitNotPorted("CDemonMission", "run's next mission");
+    }
 }
 
 // nocedit 0x005235b0

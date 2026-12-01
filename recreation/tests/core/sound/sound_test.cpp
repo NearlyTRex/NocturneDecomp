@@ -235,6 +235,38 @@ TEST_F(CSoundMusicTest, MutedConfiguringOnlyTurnsTheChannelsDown) {
     EXPECT_EQ(sound_.countActiveSfx(), 0);
 }
 
+// Over the sounds the pause menu holds, configuring leaves them, the levels and the listener be,
+// and stops only the menu's own sounds before the music starts.
+TEST_F(CSoundMusicTest, OverHeldSoundsConfiguringOnlyStartsTheMusic) {
+    givenSound("tone.wav", sound::makeConstantWav(100, 0));
+    startOutput();
+    const common::CVector3d listener{.x = 5.0, .y = 5.0, .z = 5.0};
+    sound_.set3DListenerPos(listener.x, listener.y, listener.z);
+    sound_.setSfxChannelVol(CSound::kEffectsChannel, 1.0F);
+    const std::uint32_t held = sound_.startSfx("tone.wav");
+    game_sound_.holdSounds();
+    const std::uint32_t menus = sound_.startSfx("tone.wav");
+    game_sound_.configure();
+    EXPECT_TRUE(sound_.isSfxPlaying(held));
+    EXPECT_FALSE(sound_.isSfxPlaying(menus));
+    EXPECT_EQ(sound_.countActiveSfx(), 2);
+    EXPECT_EQ(sound_.getSfxChannelVol(CSound::kEffectsChannel), 1.0F);
+    EXPECT_EQ(sound_.getListenerPosition(), listener);
+}
+
+// Over them, resetting stops the menu's own sounds alone, the output left running.
+TEST_F(CSoundMusicTest, OverHeldSoundsResettingStopsOnlyTheMenusOwn) {
+    givenSound("tone.wav", sound::makeConstantWav(100, 0));
+    startOutput();
+    const std::uint32_t held = sound_.startSfx("tone.wav");
+    game_sound_.holdSounds();
+    game_sound_.configure();
+    game_sound_.reset();
+    EXPECT_TRUE(sound_.isSoundBusy());
+    EXPECT_TRUE(sound_.isSfxPlaying(held));
+    EXPECT_EQ(sound_.countActiveSfx(), 1);
+}
+
 // The music is 22050 frames at 22050 Hz: a second.
 class CSoundMusicHandlerTest : public CSoundTest {
 protected:

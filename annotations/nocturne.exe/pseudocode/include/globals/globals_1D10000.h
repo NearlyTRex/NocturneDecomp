@@ -13,12 +13,12 @@
 // UNetPacket
 extern UNetPacket g_NetworkReceivePacket;
 
-// char*[500]
-extern char* g_MessageKeys[500];
-extern char* g_MessageTexts[500];
+// char*[1024]
+extern char* g_MessageKeys[1024];
+extern char* g_MessageTexts[1024];
 
-// char[500][128]
-extern char g_MessageKeyStorage[500][128];
+// char[1024][128]
+extern char g_MessageKeyStorage[1024][128];
 
 // int
 extern int g_UseOSFonts;

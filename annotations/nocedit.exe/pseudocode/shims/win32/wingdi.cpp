@@ -14,8 +14,13 @@
 
 #include "system/wingdi.h"
 
+#include "core/cp1252.h"
+#include "core/os_font.h"
+#include "core/shift_jis.h"
+
 #include <SDL.h>
 #include <SDL_ttf.h>
+#include <algorithm>
 #include <cstdlib>
 #include <cstring>
 #include <string>
@@ -80,11 +85,19 @@ static const char kFontPathSeparator = ';';
 static const char *const kDefaultFontPath = "C:\\Windows\\Fonts\\consola.ttf;"
                                             "C:\\Windows\\Fonts\\cour.ttf;"
                                             "C:\\Windows\\Fonts\\lucon.ttf";
+static const char *const kDoubleByteFontPath = "C:\\Windows\\Fonts\\msgothic.ttc;"
+                                               "C:\\Windows\\Fonts\\YuGothM.ttc;"
+                                               "C:\\Windows\\Fonts\\meiryo.ttc";
 #elif defined(__APPLE__)
 static const char kFontPathSeparator = ':';
 static const char *const kDefaultFontPath = "/System/Library/Fonts/Menlo.ttc:"
                                             "/System/Library/Fonts/Supplemental/Courier New.ttf:"
                                             "/Library/Fonts/Courier New.ttf";
+static const char *const kDoubleByteFontPath =
+    "/System/Library/Fonts/\xE3\x83\x92\xE3\x83\xA9\xE3\x82\xAE\xE3\x83\x8E\xE8\xA7\x92"
+    "\xE3\x82\xB4\xE3\x82\xB7\xE3\x83\x83\xE3\x82\xAF W3.ttc:"
+    "/System/Library/Fonts/Hiragino Sans GB.ttc:"
+    "/Library/Fonts/Arial Unicode.ttf";
 #else
 static const char kFontPathSeparator = ':';
 static const char *const kDefaultFontPath =
@@ -93,42 +106,22 @@ static const char *const kDefaultFontPath =
     "/usr/share/fonts/truetype/freefont/FreeMono.ttf:"
     "/usr/share/fonts/TTF/DejaVuSansMono.ttf:"
     "/usr/share/fonts/dejavu-sans-mono-fonts/DejaVuSansMono.ttf";
+static const char *const kDoubleByteFontPath =
+    "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc:"
+    "/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc:"
+    "/usr/share/fonts/google-noto-cjk/NotoSansCJK-Regular.ttc:"
+    "/usr/share/fonts/truetype/droid/DroidSansFallbackFull.ttf:"
+    "/usr/share/fonts/opentype/ipafont-gothic/ipag.ttf";
 #endif
 
-// The engine's text is CP1252 — the ANSI codepage GDI rendered it with on
-// Windows. SDL_ttf's TTF_*Text_* entry points read their input as Latin-1,
-// which agrees with CP1252 over 0x00..0x7F and 0xA0..0xFF and disagrees over
-// 0x80..0x9F, where Latin-1 has unassigned C1 controls and CP1252 has the
-// punctuation and symbols. The menu's trademark glyph is one of those: byte
-// 0x99, which is U+2122 in CP1252 and a control in Latin-1, so rendering it as
-// Latin-1 produces nothing.
-//
-// Converting to UTF-8 and using the TTF_*UTF8_* entry points instead puts every
-// byte through the codepage the text was written in.
-static const unsigned short kCp1252High[32] = {
-    0x20AC, 0x0081, 0x201A, 0x0192, 0x201E, 0x2026, 0x2020, 0x2021, 0x02C6, 0x2030, 0x0160,
-    0x2039, 0x0152, 0x008D, 0x017D, 0x008F, 0x0090, 0x2018, 0x2019, 0x201C, 0x201D, 0x2022,
-    0x2013, 0x2014, 0x02DC, 0x2122, 0x0161, 0x203A, 0x0153, 0x009D, 0x017E, 0x0178};
-
-// The first `in_len` bytes of `in`, up to a NUL. A NUL ends the text here as it
-// would have for GDI's renderer.
-static std::string cp1252_to_utf8(const char *in, int in_len) {
-    std::string out;
-    for (int i = 0; i < in_len && in[i] != '\0'; i++) {
-        unsigned char ch = (unsigned char)in[i];
-        unsigned int cp = (ch >= 0x80 && ch <= 0x9F) ? kCp1252High[ch - 0x80] : ch;
-        if (cp < 0x80) {
-            out += (char)cp;
-        } else if (cp < 0x800) {
-            out += (char)(0xC0 | (cp >> 6));
-            out += (char)(0x80 | (cp & 0x3F));
-        } else {
-            out += (char)(0xE0 | (cp >> 12));
-            out += (char)(0x80 | ((cp >> 6) & 0x3F));
-            out += (char)(0x80 | (cp & 0x3F));
-        }
-    }
-    return out;
+// The text as UTF-8, read in the codepage it was written in: Shift-JIS where the
+// message file turned its double-byte support on, CP1252 otherwise.
+static std::string text_to_utf8(const char *in, int in_len) {
+    std::string utf8;
+    const size_t length = strnlen(in, (size_t)std::max(in_len, 0));
+    if (nocturne_os_font_double_byte() != 0 && nocturne_shift_jis_to_utf8(in, (int)length, &utf8))
+        return utf8;
+    return nocturne_cp1252_to_utf8(in, in_len);
 }
 
 // GDI's height is in pixels and negative for a character height; 0 is "a
@@ -140,7 +133,14 @@ static TTF_Font *open_os_font(int height) {
         height = 14;
 
     const char *asked = getenv("NOCTURNE_OS_FONT_PATH");
-    const std::string list = (asked != nullptr && asked[0] != '\0') ? asked : kDefaultFontPath;
+    // With double-byte text the fonts that have its glyphs come first, ahead of
+    // the usual list for a host with none of them. A collection opens on its
+    // first face, the Japanese one (Noto Sans CJK JP, MS Gothic).
+    const std::string host =
+        nocturne_os_font_double_byte() != 0
+            ? std::string(kDoubleByteFontPath) + kFontPathSeparator + kDefaultFontPath
+            : std::string(kDefaultFontPath);
+    const std::string list = (asked != nullptr && asked[0] != '\0') ? std::string(asked) : host;
     size_t start = 0;
     while (start <= list.size()) {
         size_t end = list.find(kFontPathSeparator, start);
@@ -335,7 +335,7 @@ static BOOL shim_GetTextExtentPoint32A(HDC hdc, LPCSTR lpString, int c, LPSIZE p
 
     if (dc && dc->tag == GDI_OBJ_DC && dc->font && dc->font->ttf_font && lpString) {
         // Same codepage as the render, or the extent and the glyphs disagree.
-        const std::string utf8 = cp1252_to_utf8(lpString, c);
+        const std::string utf8 = text_to_utf8(lpString, c);
         int w = 0, h = 0;
         TTF_SizeUTF8(dc->font->ttf_font, utf8.c_str(), &w, &h);
         psizl->cx = w;
@@ -459,7 +459,7 @@ static BOOL shim_TextOutA(HDC hdc, int x, int y, LPCSTR lpString, int c) {
     // behind it, fails the equality, and is copied, so the text arrives inside
     // a solid block of its own fringe. Solid renders hard-edged with a colour
     // key, which is the shape the equality test was written for.
-    const std::string utf8 = cp1252_to_utf8(lpString, c);
+    const std::string utf8 = text_to_utf8(lpString, c);
     // Nothing to draw, such as a string that starts with its terminator, is no
     // surface.
     SDL_Surface *text_surface = TTF_RenderUTF8_Solid(dc->font->ttf_font, utf8.c_str(), fg);

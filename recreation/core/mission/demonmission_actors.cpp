@@ -1,6 +1,9 @@
 #include "common/text/ascii.h"
 #include "common/text/scan.h"
+#include "core/actor/actor_functions.h"
 #include "core/actor/demonactor.h"
+#include "core/charactr/deathstate.h"
+#include "core/enemy/enemy.h"
 #include "core/hero/hero.h"
 #include "core/mission/demonmission.h"
 
@@ -121,6 +124,19 @@ void CDemonMission::generateActorName(CDemonActor &actor) const {
         base_name.remove_prefix(1);
     }
     actor.setActorName(generateUniqueActorName(base_name));
+}
+
+// The original's name aside, it counts the enemies dead, which the act's stats count as killed.
+// nocedit 0x00524e00
+// bw1 0x0051c410
+// bw2 0x004fd450
+// bw3 0x004f7bf0
+int CDemonMission::countDamageableEnemies() const {
+    return static_cast<int>(
+        std::ranges::count_if(actors_, [](const std::unique_ptr<CDemonActor> &actor) {
+            auto *enemy = castToClass<CEnemy>(actor.get());
+            return enemy != nullptr && enemy->getDeathState() != EDeathState::DEATH_STATE_ALIVE;
+        }));
 }
 
 } // namespace nocturne::core

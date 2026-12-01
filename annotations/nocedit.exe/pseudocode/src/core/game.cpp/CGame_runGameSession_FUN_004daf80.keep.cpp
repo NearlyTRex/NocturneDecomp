@@ -228,7 +228,9 @@ int __cdecl core_game_cpp_CGame_runGameSession_FUN_004daf80(CGame *this_ptr)
             (uint)(g_CurrentGameTime -
                    g_CNetGamePtr->players[g_CNetGamePtr->server_player_index].last_arrival_time)) {
           shape_edittool_cpp_CEditorTools_showError_FUN_0049e740
-                    (g_CEditorToolsPtr,"Connection lost - the host stopped responding");
+                    (g_CEditorToolsPtr,"%s",
+                     support_newmsg_cpp_getLocalizedString_FUN_005441f0
+                               ("Connection lost - the host stopped responding"));
           core_netgame_cpp_CNetGame_disconnect_FUN_0053fd00(g_CNetGamePtr,0);
           local_1c = 0;
           goto LAB_004db434;
@@ -237,7 +239,9 @@ int __cdecl core_game_cpp_CGame_runGameSession_FUN_004daf80(CGame *this_ptr)
       if ((net_was_client != 0) &&
          (g_CNetGamePtr->connection_type == CONNECTION_NONE)) {
         shape_edittool_cpp_CEditorTools_showError_FUN_0049e740
-                  (g_CEditorToolsPtr,"The host ended the network game");
+                  (g_CEditorToolsPtr,"%s",
+                   support_newmsg_cpp_getLocalizedString_FUN_005441f0
+                             ("The host ended the network game"));
         local_1c = 0;
         goto LAB_004db434;
       }

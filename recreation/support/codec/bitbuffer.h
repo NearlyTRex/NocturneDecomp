@@ -3,6 +3,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <span>
+#include <vector>
 
 namespace nocturne::support {
 
@@ -17,5 +18,10 @@ void resetBitBuffer(SBitBuffer &bit_buffer);
 // bytes, which it steps past. -1 when the input runs out first, the bits it took kept for the
 // next call.
 int extractBitsFromBuffer(SBitBuffer &bit_buffer, int bit_count, std::span<const std::byte> &input);
+// Adds the low bit_count bits of bits, at most 24, after those kept, appending each whole byte.
+void writeBitsToBuffer(SBitBuffer &bit_buffer, int bit_count, std::uint32_t bits,
+                       std::vector<std::byte> &output);
+// Appends the bits kept, the last byte's rest zero.
+void flushBitBuffer(SBitBuffer &bit_buffer, std::vector<std::byte> &output);
 
 } // namespace nocturne::support

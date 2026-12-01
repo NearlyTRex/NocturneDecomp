@@ -21,6 +21,13 @@ cmake_minimum_required(VERSION 3.20)
 # run; cmake/README.md says which file holds what.
 # -----------------------------------------------------------------------------
 
+# The MSVC debug info format by CMAKE_MSVC_DEBUG_INFORMATION_FORMAT, which the
+# clang-cl toolchain file sets. It has to be NEW at project(), when the
+# compilers are enabled; the MSVC lane alone is affected.
+if(POLICY CMP0141)
+    cmake_policy(SET CMP0141 NEW)
+endif()
+
 project(NocturneDecomp VERSION 0.1.12 LANGUAGES C CXX)
 
 include("${CMAKE_SOURCE_DIR}/cmake/options.cmake")

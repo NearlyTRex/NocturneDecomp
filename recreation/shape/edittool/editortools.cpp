@@ -15,6 +15,8 @@
 #include <algorithm>
 #include <cstring>
 #include <span>
+#include <string>
+#include <utility>
 
 namespace nocturne::shape {
 namespace {
@@ -39,9 +41,8 @@ std::byte *rowAt(std::span<void *> rows, int y) {
 } // namespace
 
 // staticInit built the global instance and init set its colours; the windows, prompts and
-// progress bar take theirs from the packages' dialog look.
-// deferred: the six colours retail's init sets for CInputString::draw, showFilenameInputDialog
-//   and draw3DAxisLabels, with those functions
+// progress bar, and the typed fields, take theirs from the packages' dialog look.
+// deferred: the colour retail's init sets for draw3DAxisLabels, with draw3DAxisLabels
 // nocedit 0x0049d170
 // nocedit 0x0049df80
 // bw1 0x00493ba0
@@ -348,14 +349,27 @@ void CEditorTools::paintCurrentWindow() {
     two_d_.setActiveRenderColor(saved_color);
 }
 
-// deferred: the copy of the text getClipboardText falls back on when the clipboard holds none,
-//   with getClipboardText
+// The original kept an empty text the clipboard held too; the platform's clipboard answers no text
+// as empty.
+// nocedit 0x004a1b30
+// bw1 0x00498210
+// bw2 0x0047fbb0
+// bw3 0x00480db0
+std::string CEditorTools::getClipboardText() {
+    std::string text = clipboard_.getClipboardText();
+    if (!text.empty()) {
+        clipboard_backup_ = std::move(text);
+    }
+    return clipboard_backup_;
+}
+
 // nocedit 0x004a1bc0
 // bw1 0x00498290
 // bw2 0x0047fc30
 // bw3 0x00480e30
 void CEditorTools::setClipboardText(std::string_view text_data) {
     clipboard_.setClipboardText(text_data);
+    clipboard_backup_ = text_data;
 }
 
 } // namespace nocturne::shape

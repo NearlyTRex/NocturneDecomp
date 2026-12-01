@@ -1,4 +1,6 @@
 #include "common/error/fatalerror.h"
+#include "common/text/textscanner.h"
+#include "core/actor/savetext.h"
 #include "core/dcamera/demoncamera.h"
 #include "core/dfont/dfont.h"
 #include "core/dlight/demonlight.h"
@@ -23,6 +25,7 @@
 #include "engine/package/gamecontent.h"
 #include "engine/screendevice.h"
 #include "engine/special/special.h"
+#include "platform/filesystem.h"
 #include "shape/edittool/editortools.h"
 #include "tests/mocks/core/missionfixture.h"
 #include "tests/mocks/core/notportedcalls.h"
@@ -39,6 +42,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <format>
 #include <memory>
 #include <optional>
 #include <string>
@@ -55,7 +59,12 @@ using ::testing::ThrowsMessage;
 
 constexpr engine::EInputCodeType kReturn = engine::EInputCodeType::DIK_RETURN;
 constexpr engine::EInputCodeType kDown = engine::EInputCodeType::DIK_DOWN;
+constexpr engine::EInputCodeType kUp = engine::EInputCodeType::DIK_UP;
+// The pause menu's Options picked, then, shown again on Options, Options again, then Return.
+constexpr std::array kOptionsTwiceThenReturn = {kDown, kReturn, kReturn, kUp, kReturn};
 constexpr engine::EInputCodeType kEscape = engine::EInputCodeType::DIK_ESCAPE;
+// The pause menu's Skip cinematic, below its five other lines.
+constexpr std::array kSkipCinematic = {kDown, kDown, kDown, kDown, kDown, kReturn};
 // The Game Over menu's Quit, under its Load game.
 constexpr std::array kGameOverQuit = {kDown, kReturn};
 
@@ -69,7 +78,12 @@ protected:
     // Past this many frames a session that should have ended itself is stopped.
     static constexpr int kGuardFrames = 200;
 
-    CGameSessionTest() {
+    // The set draws on a screen as large as the game's, which the pause menu's Options sets it
+    // back to.
+    static constexpr int kSetWidth = 640;
+    static constexpr int kSetHeight = 480;
+
+    CGameSessionTest() : CMissionFixture(kSetWidth, kSetHeight) {
         ON_CALL(game_screen_, swapBuffers()).WillByDefault([this] {
             ++frames_;
             time_ += kFrameTicks;
@@ -557,18 +571,162 @@ TEST_F(CGameSessionTest, ThePauseMenusOtherItemsAreNotPortedYet) {
         pressInTurn(keys);
         static_cast<void>(play(kGuardFrames));
     };
-    expectEachQuitsNotPorted("CGame", {{"showPauseMenu's Options", [&] { pick(1); }},
-                                       {"promptLoadGame", [&] { pick(2); }},
-                                       {"saveGame", [&] { pick(3); }}});
+    expectEachQuitsNotPorted("CGame", {{"promptLoadGame", [&] { pick(2); }}});
 }
 
-// A full letterbox's cinematic can be skipped from the menu.
-TEST_F(CGameSessionTest, ALetterboxedCinematicCanBeSkipped) {
-    game_.letterbox_mode = ELetterbox::On;
+// Save game opens the save list, and backing out of it plays on.
+TEST_F(CGameSessionTest, SaveGameOpensTheSaveList) {
     escape();
-    pressInTurn({kDown, kDown, kDown, kDown, kDown, kReturn});
-    const auto play_on = [this] { static_cast<void>(play(kGuardFrames)); };
-    expectEachQuitsNotPorted("CScript", {{"skipCinematic", play_on}});
+    pressInTurn({kDown, kDown, kDown, kReturn, kEscape});
+    EXPECT_CALL(file_system_, openFile(_, _)).Times(::testing::AnyNumber());
+    EXPECT_CALL(file_system_, openFile(_, platform::EFileMode::Write)).Times(0);
+    EXPECT_EQ(play(2), 0);
+    EXPECT_EQ(frames_, 2);
+    EXPECT_TRUE(keys_in_turn_.empty());
+}
+
+// Options shows in the front end's mode, and the pause menu shows again after it, in the game's
+// mode, on Options.
+TEST_F(CGameSessionTest, OptionsShowsInTheFrontEndAndThenThePauseMenuAgain) {
+    game_.game_pixx = 512;
+    game_.game_pixy = 384;
+    std::vector<int> options_heights;
+    show_options_ = [&] { options_heights.push_back(height_); };
+    int height_after = 0;
+    ON_CALL(game_parts_.getRawInput(), processWindowMessages()).WillByDefault([&] {
+        height_after = height_;
+    });
+    escape();
+    pressInTurn(kOptionsTwiceThenReturn);
+    EXPECT_EQ(play(2), 0);
+    EXPECT_EQ(options_heights, (std::vector<int>{480, 480}));
+    EXPECT_EQ(height_after, 384);
+    EXPECT_TRUE(keys_in_turn_.empty());
+}
+
+// Back from Options, the editor tools take the menu's font above 240 lines, and the small font at
+// 240 and below.
+TEST_F(CGameSessionTest, BackFromOptionsTheEditorToolsTakeTheMenusFontAbove240Lines) {
+    const auto font_after = [this](int width, int height) {
+        game_.game_pixx = width;
+        game_.game_pixy = height;
+        const engine::CBitFont *font = nullptr;
+        ON_CALL(game_parts_.getRawInput(), processWindowMessages()).WillByDefault([&] {
+            font = editor_tools_.getEditorFont();
+        });
+        escape();
+        pressInTurn({kDown, kReturn, kUp, kReturn});
+        static_cast<void>(play(2));
+        return font;
+    };
+    EXPECT_EQ(font_after(400, 300), game_parts_.getFonts().getMenuFont());
+    EXPECT_EQ(font_after(320, 240), game_parts_.getFonts().getSmallEditorFont());
+}
+
+// A held sound that Options lost, its output opened again, starts again under its handle as the
+// menu closes.
+TEST_F(CGameSessionTest, AHeldSoundOptionsLostStartsAgain) {
+    const std::uint32_t tone = givenAToneOnAnOutput();
+    show_options_ = [this] {
+        sound_main_.resetSoundDevice();
+        ASSERT_TRUE(sound_main_.enableSoundSystem());
+    };
+    bool playing_after = false;
+    ON_CALL(game_parts_.getRawInput(), processWindowMessages()).WillByDefault([&] {
+        playing_after = sound_main_.isSfxPlaying(tone);
+    });
+    escape();
+    pressInTurn({kDown, kReturn, kUp, kReturn});
+    EXPECT_EQ(play(1), 0);
+    EXPECT_TRUE(playing_after);
+}
+
+// A cinematic up from the script's initSection, idling until its end at done, which letterbox's
+// down at; skip_label, when given, sets its skip label to done.
+std::string cinematicScript(std::string_view skip_label) {
+    return std::format(":wait\nidle\nidle\n:done\nletterbox(false)\n:loop\nidle\ngoto loop\n"
+                       ":initSection\nletterbox(true)\n{}:initSectionEnd\n",
+                       skip_label);
+}
+
+// Each frame's time counts toward the act's play time: the first two frames take none, the third
+// a quarter second; no enemy is dead as the session ends.
+TEST_F(CGameSessionTest, TheFramesTimeCountsTowardThePlayTime) {
+    play(3);
+    CSaveText save;
+    game_.saveGameStats(save);
+    EXPECT_EQ(save.getText(), "Game stats\n0.250000,0.000000,0,0\n");
+}
+
+TEST_F(CGameSessionTest, LoadedStatsAreTheOnesSaved) {
+    common::CTextScanner scanner("Game stats\n12.5,40.25,3,7\n");
+    game_.loadGameStats(scanner);
+    CSaveText save;
+    game_.saveGameStats(save);
+    EXPECT_EQ(save.getText(), "Game stats\n12.500000,40.250000,3,7\n");
+}
+
+// A full letterbox's cinematic with a skip label runs to its end at once, and the sound, shut
+// down as Skip is picked, starts again as the menu closes.
+TEST_F(CGameSessionTest, ASkippedCinematicWithASkipLabelEndsAtOnce) {
+    givenAnOutput();
+    givenScript(cinematicScript("setSkipLabel(done)\n"));
+    script_.executeInitSection();
+    bool busy_after = false;
+    ELetterbox letterbox_after = ELetterbox::On;
+    ON_CALL(game_parts_.getRawInput(), processWindowMessages()).WillByDefault([&] {
+        busy_after = sound_main_.isSoundBusy();
+        letterbox_after = game_.letterbox_mode;
+    });
+    escape();
+    pressInTurn(kSkipCinematic);
+    EXPECT_EQ(play(1), 0);
+    EXPECT_EQ(letterbox_after, ELetterbox::Off);
+    EXPECT_TRUE(busy_after);
+    EXPECT_FALSE(game_.skipping_cinematic);
+}
+
+// Without a skip label the cinematic's frames run a quarter second each, undrawn and unheard,
+// until the script puts the letterbox down; the frame it does is drawn, the sound started again.
+TEST_F(CGameSessionTest, ASkippedCinematicWithoutALabelRunsItsFramesUndrawn) {
+    givenAnOutput();
+    givenScript(cinematicScript(""));
+    script_.executeInitSection();
+    std::vector<bool> busy_while_skipping;
+    ON_CALL(game_parts_.getRawInput(), processWindowMessages()).WillByDefault([&] {
+        if (game_.skipping_cinematic) {
+            busy_while_skipping.push_back(sound_main_.isSoundBusy());
+        }
+        // A skip that never ends presents nothing to close the window on.
+        window_closed_ = busy_while_skipping.size() > static_cast<std::size_t>(kGuardFrames);
+    });
+    // Each frame presented: the letterbox, and whether the sound runs; the session's last is its
+    // startup picture.
+    std::vector<ELetterbox> letterbox_presented;
+    std::vector<bool> busy_presented;
+    ON_CALL(game_screen_, swapBuffers()).WillByDefault([&] {
+        ++frames_;
+        letterbox_presented.push_back(game_.letterbox_mode);
+        busy_presented.push_back(sound_main_.isSoundBusy());
+    });
+    escape();
+    pressInTurn(kSkipCinematic);
+    EXPECT_EQ(play(1), 0);
+    // The menu's frame, one taking the menu's frame's time of none, then the script's two idles.
+    EXPECT_EQ(busy_while_skipping, (std::vector<bool>{false, false, false, false}));
+    EXPECT_EQ(letterbox_presented, (std::vector<ELetterbox>{ELetterbox::Off, ELetterbox::Off}));
+    EXPECT_EQ(busy_presented, (std::vector<bool>{true, false}));
+    EXPECT_FALSE(game_.skipping_cinematic);
+}
+
+// The session's opening iris is put away as the cinematic is skipped.
+TEST_F(CGameSessionTest, ASkipPutsTheIrisAway) {
+    givenScript(cinematicScript("setSkipLabel(done)\n"));
+    script_.executeInitSection();
+    escape();
+    pressInTurn(kSkipCinematic);
+    play(1);
+    EXPECT_EQ(game_.getIrisFade(), EIrisFade::Idle);
 }
 
 // Under the bottom bar alone, there is no skip, and Save game can't be picked; the menu's next

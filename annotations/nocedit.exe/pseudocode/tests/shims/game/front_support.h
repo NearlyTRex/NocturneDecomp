@@ -12,6 +12,7 @@
 #include "nocturne.h"
 
 #include <deque>
+#include <map>
 #include <set>
 #include <string>
 #include <vector>
@@ -53,8 +54,11 @@ struct Stand {
     int upscaler = NOCTURNE_UPSCALER_STANDARD;
     int antialias = NOCTURNE_ANTIALIAS_OFF;
     const char *gl_version = "";
-    int window_mode = 0; // nocturne_window_mode_get
-    int vsync = 1;       // nocturne_vsync_get
+    int window_mode = 0;  // nocturne_window_mode_get
+    int vsync = 1;        // nocturne_vsync_get
+    int refresh_rate = 0; // nocturne_refresh_rate_get
+    // What getLocalizedString translates; anything else comes back as asked.
+    std::map<std::string, std::string> translations;
 
     // What the renderer does when it is loaded: g_UseDirect3D after.
     int renderer_loads = 1;

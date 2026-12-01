@@ -115,6 +115,16 @@ def test_a_globals_file_defines_each_global_with_its_initializer():
         "// uint[GAME_RECIPROCAL_TABLE_SIZE]\nuint g_ReciprocalLookupTable[GAME_RECIPROCAL_TABLE_SIZE] = {};\n")
 
 
+def test_the_message_tables_are_widened_together():
+    text = gl.generate_globals_cpp_file([
+        var("g_MessageKeys", "char*[500]"), var("g_MessageTexts", "char*[500]"),
+        var("g_MessageKeyStorage", "char[500][128]"), var("g_MessageTextStorage", "char[500][256]")],
+        "0x2fa0000")
+    assert "char* g_MessageKeys[1024] = {};\nchar* g_MessageTexts[1024] = {};\n" in text
+    assert "char g_MessageKeyStorage[1024][128] = {};\n" in text
+    assert "char g_MessageTextStorage[1024][256] = {};\n" in text
+
+
 def test_an_empty_globals_file_says_so():
     text = gl.generate_globals_cpp_file([])
     assert "// GLOBAL VARIABLE DEFINITIONS\n" in text and text.endswith("// No global variables in this range\n")

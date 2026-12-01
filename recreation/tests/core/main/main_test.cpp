@@ -6,6 +6,7 @@
 #include "core/dmodel/keyframedmodelmanager.h"
 #include "core/event/eventlist.h"
 #include "core/game/game.h"
+#include "core/game/saveslots.h"
 #include "core/inivar/inivar.h"
 #include "core/level/levelloader.h"
 #include "core/main/main.h"
@@ -41,6 +42,7 @@
 #include "shape/edittool/edcontrols.h"
 #include "shape/edittool/editortools.h"
 #include "shape/edittool/picklist.h"
+#include "shape/edittool/strlist.h"
 #include "support/newmsg/newmsg.h"
 #include "tests/mocks/common/required.h"
 #include "tests/mocks/core/menufontfiles.h"
@@ -69,6 +71,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <ctime>
 #include <format>
 #include <functional>
 #include <optional>
@@ -252,6 +255,12 @@ protected:
                         .room_size_at = [this](const common::CVector3f &position) {
                             return set_.getReverbPresetAtPosition(position);
                         }}};
+    shape::CStrList::LocalTime local_time_ = [](std::time_t) { return std::tm{}; };
+    CSaveSlots save_slots_{{.file_system = file_system_,
+                            .dosio = dosio_,
+                            .local_time = local_time_,
+                            .messages = messages_,
+                            .content = content_}};
     std::array<CDemonFilter, 8> global_filters_;
     std::array<CDemonFilter, 4> player_filters_;
     engine::CMouse mouse_{dosio_, screen_, special_};
@@ -378,6 +387,7 @@ protected:
                                   },
                               .set_title = [this](std::string_view title) { addTitle(title); },
                               .sound = game_sound_,
+                              .save_slots = save_slots_,
                               .mission = mission_,
                               .global_filters = global_filters_,
                               .player_filters = player_filters_,
@@ -699,6 +709,14 @@ TEST_F(CInitializeGameSystemsTest, TheLoadingScreenSaysTheGamesLoadingLabel) {
     const int width = fonts_.getThemeFont()->getTextWidth("Wait");
     EXPECT_EQ(left, (kWidth / 2) - (width / 2));
     EXPECT_EQ(right, left + width - 1);
+}
+
+// translations/ names each release its lists are for by its message file's hash; this one is
+// none of them, so the enhanced game's own text stays English.
+TEST_F(CInitializeGameSystemsTest, AMessageFileNoTranslationNamesKeepsTheEnglish) {
+    start();
+    EXPECT_EQ(messages_.getLocalizedString("Loading..."), "Chargement...");
+    EXPECT_EQ(messages_.getLocalizedString("P L A Y"), "P L A Y");
 }
 
 TEST_F(CInitializeGameSystemsTest, ALanguageNoPackageTranslatesKeepsTheMessageFile) {

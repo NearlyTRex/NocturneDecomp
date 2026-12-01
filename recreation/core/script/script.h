@@ -1,5 +1,6 @@
 #pragma once
 
+#include "common/fwd.h"
 #include "core/fwd.h"
 #include "core/game/letterbox.h"
 #include "engine/fwd.h"
@@ -8,7 +9,6 @@
 
 #include <cstddef>
 #include <cstdint>
-#include <cstdio>
 #include <expected>
 #include <optional>
 #include <span>
@@ -116,10 +116,18 @@ public:
     // an initSection without its end or one that runs 10000 steps.
     void executeInitSection();
     void setSpeaker(CDemonActor *actor);
+    // The line said cut off.
     void resetDialogState();
-    int skipCinematic();
-    void loadState(std::FILE *file_handle);
-    void saveState(std::FILE *file_handle);
+    // The script run from its skip label until the letterbox is down or the mission ends, a
+    // quarter second a step; false, and nothing run, without a label. An error is shown and the
+    // run goes on; 300 steps quit.
+    [[nodiscard]] bool skipCinematic();
+    // What saveState writes, of any version to its own; a newer version is fatal, and a script
+    // whose lines aren't the ones saved is warned of.
+    void loadState(common::CTextScanner &scanner);
+    // The script's place, line, letterbox, focus and calls, and the game's letterbox and what it
+    // allows, ending with a CRC of the script's lines, as a save holds them.
+    void saveState(CSaveText &save) const;
 
     [[nodiscard]] std::span<const SScriptLine> getParsedLines() const;
     [[nodiscard]] std::span<const SDialogEntry> getDialogEntries() const;
@@ -163,6 +171,10 @@ private:
     enum class EState : std::uint8_t { Running, Stopped };
 
     [[nodiscard]] std::optional<SSyntaxError> validateSyntax();
+    // Of every parsed line's text, one after another.
+    [[nodiscard]] std::uint32_t computeChecksum() const;
+    // A quoted actor's name, the mission's actor of that name; none for "(none)".
+    [[nodiscard]] CDemonActor *readActorReference(common::CTextScanner &scanner) const;
     [[nodiscard]] StepResult step();
     [[nodiscard]] CommandResult stepLine(SStatement &statement, std::size_t index);
     [[nodiscard]] CommandResult stepCommand(SStatement &statement, std::string_view word);
@@ -183,6 +195,7 @@ private:
     [[nodiscard]] std::expected<std::size_t, std::string>
     findJumpLabel(SStatement &statement) const;
     static CommandResult checkSetSkipLabel(CScript &script, SStatement &statement);
+    static CommandResult checkLetterbox(CScript &script, SStatement &statement);
     static CommandResult checkSay(CScript &script, SStatement &statement);
     static CommandResult checkDbSay(CScript &script, SStatement &statement);
     static CommandResult checkDisplay(CScript &script, SStatement &statement);
@@ -208,6 +221,8 @@ private:
     EState state_ = EState::Running;
     // Set by end and gtfo: the script runs no more.
     bool mission_ended_ = false;
+    // Where a skipped cinematic goes on from, as setSkipLabel set it; letterbox forgets it.
+    std::optional<std::size_t> skip_label_;
     // Where each gosub returns to, the latest last.
     std::vector<std::size_t> call_stack_;
     // A run out of steps warns once a mission.

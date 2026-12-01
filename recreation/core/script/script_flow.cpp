@@ -1,9 +1,11 @@
+#include "common/error/error.h"
 #include "core/game/game.h"
 #include "core/script/script.h"
 #include "core/script/script_functions.h"
 #include "engine/package/gamecontent.h"
 #include "shape/edittool/editortools.h"
 
+#include <algorithm>
 #include <cstddef>
 #include <expected>
 #include <format>
@@ -19,11 +21,13 @@ constexpr float kBreakPointSeconds = 5.0F;
 constexpr std::size_t kMaxCallDepth = 8;
 // The longest message debug and gtfo show, one shorter than the original's buffer.
 constexpr std::size_t kMaxText = 300;
+// Steps a cinematic's skip may take before it is taken for a loop.
+constexpr int kMaxSkipSteps = 300;
 
 } // namespace
 
-// The original's loop warning in BW1 and BW3 was given no line for its format's.
-// deferred: the script started again while a cinematic skips, with skipCinematic
+// The original's loop warning in BW1 and BW3 was given no line for its format's. A stopped
+// script runs again while a cinematic skips.
 // deferred: the frame's time handed to the commands that wait, each taking its share of it, with
 //   processTimer
 // deferred: a step at a time in script debug, the script stopping after each, with the script
@@ -39,6 +43,9 @@ void CScript::process() {
     checking_ = false;
     if (parsed_lines_.empty()) {
         return;
+    }
+    if (owners_.game.skipping_cinematic) {
+        state_ = EState::Running;
     }
     const float frame_time = owners_.game.getDeltaTimeFloat();
     const int max_steps =
@@ -66,6 +73,51 @@ void CScript::process() {
                         parsed_lines_[index].line_number));
         loop_warning_shown_ = true;
     }
+}
+
+// The speaker isn't kept yet, so it is only the line that goes.
+// deferred: the speaker forgotten, and the line's time and its sound's time cleared, with
+//   setSpeaker, processTimer and startDialogLine
+// nocedit 0x005602b0
+// bw1 0x0054ae10
+// bw2 0x00529b00
+// bw3 0x00530500
+void CScript::resetDialogState() {
+    current_message_.clear();
+}
+
+// The original reported the line after the last step, past the script's end after an overrun;
+// here the last line then. BW1-3's error and loop quit were given nothing for their formats'.
+// nocedit 0x005602e0
+// bw1 0x0054ae40
+// bw2 0x00529b30
+// bw3 0x00530530
+bool CScript::skipCinematic() {
+    const std::optional<std::size_t> label = skip_label_;
+    if (!label) {
+        return false;
+    }
+    resetDialogState();
+    next_cmd_ = *label;
+    int steps = 0;
+    while (owners_.game.letterbox_mode != ELetterbox::Off && !mission_ended_) {
+        const std::size_t index = next_cmd_;
+        if (const StepResult result = step(); !result) {
+            const SScriptLine &line = parsed_lines_[index];
+            owners_.editor_tools.showError(std::format(
+                "Error processing script to skip cinematic.\nLine: {}\nText: {}\nWhat's "
+                "wrong: {}\n",
+                line.line_number, line.text, result.error()));
+        }
+        ++steps;
+        if (steps > kMaxSkipSteps) {
+            const std::size_t next = std::min(next_cmd_, parsed_lines_.size() - 1);
+            common::displayErrorAndQuit(
+                std::format("Infinite loop detected trying to skip cinematic, at script line {}",
+                            parsed_lines_[next].line_number));
+        }
+    }
+    return true;
 }
 
 // Running, the statement after it is skipped: an if's other branch.

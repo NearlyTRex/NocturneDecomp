@@ -243,6 +243,9 @@ void writePodSettings(engine::CIniFile &file, const engine::SPodSettings &settin
 // that can't be made writable is fatal.
 // deferred: BW1's and BW2's puzzleDifficultyMode and combatDifficultyMode read into the game's
 //   difficulties, with each game's own ini file
+// deferred: an ini that isn't there written from the settings its game's installer copied, not
+//   empty (Nocturne's makes heroNumber the Stranger where CGame's default is Gabriella, whom
+//   HQ-ACT1 can't seat), with a manifest key for them read before this
 // nocedit 0x004fbd90
 void readIniData(engine::CIni &ini, platform::IFileSystem &file_system,
                  const SIniDataOwners &owners) {

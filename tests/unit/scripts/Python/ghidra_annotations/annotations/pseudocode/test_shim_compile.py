@@ -76,6 +76,40 @@ def test_a_slow_pkg_config_is_given_up_on(monkeypatch):
     assert sc.get_sdl2_flags() == []
 
 
+def test_xxhash_comes_from_pkg_config_first(tools, tmp_path):
+    tools.packages = {"libxxhash"}
+    assert sc.get_xxhash_flags(str(tmp_path)) == ["-DXXH_INLINE_ALL", "-I/usr/include/SDL2", "-D_REENTRANT"]
+
+
+@pytest.mark.parametrize("build", ["build/exe-linux-x86_64", "build/recreation/default"])
+def test_xxhash_falls_back_to_a_configured_build(tools, tmp_path, build):
+    tools.have = set()
+    source = tmp_path / build / "_deps" / "xxhash-src"
+    source.mkdir(parents = True)
+    (source / "xxhash.h").write_text("")
+    assert sc.get_xxhash_flags(str(tmp_path)) == ["-DXXH_INLINE_ALL", "-isystem", str(source)]
+
+
+def test_xxhash_found_reaches_every_compile(tmp_path, tools, logs):
+    tools.packages = {"sdl2", "libxxhash"}
+    shims(tmp_path, "ok.cpp")
+    assert sc.verify_shims_after_export(str(tmp_path), "clang++") is True
+    assert "-DXXH_INLINE_ALL" in tools.commands[-1]
+    assert not any("xxhash.h not found" in line for line in logs)
+
+
+def test_xxhash_not_found_is_logged(tmp_path, tools, logs, monkeypatch):
+    def slow_xxhash(cmd, **kwargs):
+        if cmd[-1] == "libxxhash":
+            raise subprocess.TimeoutExpired(cmd, 5)
+        return tools.run(cmd, **kwargs)
+    monkeypatch.setattr(sc.subprocess, "run", slow_xxhash)
+    assert sc.get_xxhash_flags(None) == []
+    shims(tmp_path, "ok.cpp")
+    assert sc.verify_shims_after_export(str(tmp_path), "clang++") is True
+    assert "Shim verification: xxhash.h not found; configure a CMake preset to fetch it" in logs
+
+
 def shims(root, *names):
     for name in names:
         path = root / "shims" / name

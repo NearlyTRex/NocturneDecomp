@@ -95,6 +95,9 @@ private:
 
     // The platform is put as far along as its param says, its param kept from 0 to 1.
     void evaluatePosition();
+    // The count, then each actor carried; written, only those that are actors. More than
+    // kMaxAttachedActors read is fatal.
+    void archiveAttachedActors(CActorArchive &actor_archive);
 
     CKeyFramedModelInstance model_;
     CCourse course_;

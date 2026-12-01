@@ -48,6 +48,8 @@ constexpr int kFallbackWidth = 640;
 constexpr int kFallbackHeight = 480;
 // Below this many lines the editor's text is drawn in its small font.
 constexpr int kSmallFontHeight = 384;
+// Back from the pause menu's Options, the editor's text keeps its small font up to this many.
+constexpr int kSmallestMenuFontHeight = 240;
 // The sync stages a session waits on: every player loaded, then every player starting.
 constexpr int kSyncLoaded = 3;
 constexpr int kSyncStarting = 4;
@@ -135,8 +137,9 @@ void CGame::setScreenResolutionAndDisplayFangs(const SGameSessionOwners &session
 // deferred: the console's system memory, swap file and heap lines, with a platform memory report
 //   and CEditorTools::displayMemoryDiagnostics
 // deferred: clearing the camera view, pause, debug, cheat, subtitle, console, render mode,
-//   overlay bitmap, cinematic skip, control block, goggles and flashlight flags, and the modal
-//   dialog, with processHotkeys, processFrame and CScript::step's allowHeroControls
+//   overlay bitmap, control block, goggles and flashlight flags, and the modal dialog, with
+//   processHotkeys, processFrame and CScript::step's allowHeroControls
+// A cinematic's skip is forgotten.
 // deferred: forgetting each hero's own light, the Baron's state and a helper's death (the decomp's
 //   hero_light, baron and helper_death resets), with CHero, CBaron and the helper's death hold
 // deferred: starting the session's autosave (the decomp's nocturne_autosave_session_start), with
@@ -164,8 +167,9 @@ void CGame::setScreenResolutionAndDisplayFangs(const SGameSessionOwners &session
 // deferred: BW3's music stepped after the controls, with CGame::updateMusic
 // deferred: BW1-3's dead hero's goggles taken off and the field notes and puzzle put away after
 //   the controls, with the goggles, CFieldNotes and CPuzzle
-// deferred: the director left alone while a cinematic skips, a sim frame is pending or the goggles
-//   are on, with skipCinematic, CNetGame's sim frames and the goggles
+// The director is left alone while a cinematic skips.
+// deferred: the director left alone while a sim frame is pending or the goggles are on, with
+//   CNetGame's sim frames and the goggles
 // deferred: BW1-3's director made to choose whenever no camera is shown, active or not, the
 //   focus marked changed past the cooldown (the original's 2), with a manifest key for BW1-3's
 //   director
@@ -173,23 +177,15 @@ void CGame::setScreenResolutionAndDisplayFangs(const SGameSessionOwners &session
 //   processHotkeys' goggles
 // deferred: a client leaving a game whose host stopped answering or ended it (the decomp's
 //   NETPLAY), with CNetGame::initializeNetworkToJoin
-// deferred: the pause menu's Options: the front end's mode and fangs, the options, then the
-//   game's mode, the input mask, the camera and the editor font back, and the menu shown again
-//   over the scene drawn anew (the decomp's OPTIONS_RESUMES_GAME, with its menu font), with
-//   showOptionsScreen
-// deferred: the pause menu's Load game, Save game and Skip cinematic, the skip's frames run
-//   unpresented after it, with promptLoadGame, saveGame and skipCinematic
+// deferred: the pause menu's Load game, with promptLoadGame
 // deferred: the pause menu's Warps, greyed out under a letterbox (the decomp's CHEAT_MENU), with
 //   the warps menu
-// deferred: BW1-3's iris put away as a cinematic is skipped (their resetIrisFade), with
-//   skipCinematic
 // The pause menu holds the sound where it is (the decomp's PAUSE_SOUND), in place of the
 // shipped shutdown and init, which lose a dialogue line and start the music again: Return, Save
 // or Options let the held sounds go after stopping the menu's own; Load, Warps, Skip cinematic
-// and Quit shut the sound down as they are picked, and it starts again as shipped.
-// deferred: a held sound the menu lost meanwhile (an output opened again, muting, its channel
-//   turned off and on) started again where it was, in its own slot under its own handle, so the
-//   game's handle still finds it, with the pause menu's Options
+// and Quit shut the sound down as they are picked, and it starts again as shipped. A held sound
+// Options lost (an output opened again, muting, its channel turned off and on) starts again
+// where it was, under the handle the game keeps.
 // deferred: Escape closing the automap first (the decomp's AUTOMAP), with the automap
 // deferred: BW1-3's Escape putting the field notes or the puzzle away in place of the pause menu,
 //   with CFieldNotes and CPuzzle
@@ -200,8 +196,8 @@ void CGame::setScreenResolutionAndDisplayFangs(const SGameSessionOwners &session
 //   decomp's NETPLAY), with CNetGame::initializeNetworkToHost and initializeNetworkToJoin
 // deferred: BW1's and BW3's teleport skipping the rest of the frame from Escape on, with
 //   CDemonMission::setTeleportTarget
-// deferred: the frame left unpresented, only the window's messages handled, while a cinematic
-//   skips or a sim frame is pending, with skipCinematic and CNetGame's sim frames
+// A cinematic's skipped frames aren't presented, only the window's messages handled.
+// deferred: the frame left unpresented while a sim frame is pending, with CNetGame's sim frames
 // deferred: BW1's and BW3's screen cleared before each of a camera's first three frames, with
 //   the screen clear count's reset
 // deferred: the frames counted, with processCheatCodes' frame rate
@@ -219,7 +215,7 @@ void CGame::setScreenResolutionAndDisplayFangs(const SGameSessionOwners &session
 // deferred: the host disconnecting after a death, and no Game Over menu in a network game (the
 //   decomp's NETPLAY), with CNetGame::initializeNetworkToHost and initializeNetworkToJoin
 // deferred: the Game Over menu's Load game, with promptLoadGame
-// deferred: the damageable enemies counted, with displayActStats
+// The enemies dead are counted as the session ends.
 // deferred: retail's force feedback stepped after the sound starts and stops, with
 //   CForceFeedback::processEvent
 // deferred: BW1-3's puzzle pictures and BW1's and BW3's cursor bitmaps freed, with CPuzzle and the
@@ -238,6 +234,7 @@ int CGame::runGameSession(const SGameSessionOwners &session) {
     session.console.printf(std::format("{}\n\n", session.build_version));
     is_processing = 0;
     time_scale_factor = 1.0F;
+    skipping_cinematic = false;
     game_active = true;
     camera_debug = false;
     console_enabled = false;
@@ -273,6 +270,7 @@ int CGame::runGameSession(const SGameSessionOwners &session) {
     if (isLocalHeroDead(session)) {
         showGameOverMenu(session);
     }
+    damageable_enemy_count_ = session.mission.countDamageableEnemies();
     session.keys.toggleInputMask(false);
     session.sound.shutdown();
     setScreenResolutionAndDisplayFangs(session);
@@ -298,7 +296,7 @@ bool CGame::playSession(const SGameSessionOwners &session) {
         processHotkeys(session);
         updateStatusDisplays();
         playerControls(session);
-        if (game_active) {
+        if (game_active && !skipping_cinematic) {
             directSession(session);
         }
         processFrame(session);
@@ -306,8 +304,8 @@ bool CGame::playSession(const SGameSessionOwners &session) {
         if (pause == EPauseMenu::Quit) {
             return false;
         }
-        // The frame the menu closes on isn't presented.
-        if (pause == EPauseMenu::Closed) {
+        // The frame the menu closes on isn't presented, nor a skip's.
+        if (pause == EPauseMenu::Closed || skipping_cinematic) {
             raw_input.processWindowMessages();
         } else {
             owners_.screen.swapBuffers();
@@ -323,8 +321,12 @@ bool CGame::playSession(const SGameSessionOwners &session) {
         if (session.script.isMissionEnded()) {
             return true;
         }
+        // A skip picked in the first frame leaves the start to the skip's end, where the
+        // original's sound started for the frames it skips.
         if (!audio_started) {
-            session.sound.init(getSoundScene(session));
+            if (!skipping_cinematic) {
+                session.sound.init(getSoundScene(session));
+            }
             audio_started = true;
         }
     }
@@ -396,18 +398,24 @@ bool CGame::showPauseMenu(const SGameSessionOwners &session) {
     if (letterbox_mode != ELetterbox::Off) {
         menu.enableItem(kSaveGameItem, false);
     }
-    const int choice = menu.displayChoicesAndWaitForInput(
-        messages.getLocalizedString("Game paused"), kNoSelection);
+    int choice = kNoSelection;
+    while (true) {
+        choice =
+            menu.displayChoicesAndWaitForInput(messages.getLocalizedString("Game paused"), choice);
+        if (choice != kOptionsItem) {
+            break;
+        }
+        showPauseOptions(session);
+    }
     if (choice == kLoadGameItem || choice > kSaveGameItem) {
         session.sound.shutdown();
     }
     switch (choice) {
-    case kOptionsItem:
-        quitNotPorted("CGame", "showPauseMenu's Options");
     case kLoadGameItem:
         quitNotPorted("CGame", "promptLoadGame");
     case kSaveGameItem:
-        quitNotPorted("CGame", "saveGame");
+        saveGame(session);
+        break;
     case kQuitItem:
         if (shape::CEditorTools::showDestructiveActionConfirmDialog(
                 session.pick_list, messages, messages.getLocalizedString("Quit"))) {
@@ -415,13 +423,42 @@ bool CGame::showPauseMenu(const SGameSessionOwners &session) {
         }
         break;
     case kSkipCinematicItem:
-        quitNotPorted("CScript", "skipCinematic");
+        skipCinematic(session);
+        break;
     default:
         break;
     }
     owners_.two_d.clearInputAndWait();
-    session.sound.resumeSounds(getSoundScene(session));
+    if (!skipping_cinematic) {
+        session.sound.resumeSounds(getSoundScene(session));
+    }
     return false;
+}
+
+// The original resumed the game as Options closed; here the pause menu shows again over the
+// scene as it was (the decomp's OPTIONS_RESUMES_GAME), drawn anew, since the modes the screen
+// went through cleared it. Above 240 lines the editor tools take the menu's font, where the
+// original gave them the theme font.
+void CGame::showPauseOptions(const SGameSessionOwners &session) {
+    session.keys.toggleInputMask(false);
+    setScreenResolutionAndDisplayFangs(session);
+    session.show_options();
+    setGameRes(session);
+    session.keys.toggleInputMask(!is_paused);
+    session.set.setCameraView(session.set.getSelectedCameraIndex());
+    session.editor_tools.setEditorFont(owners_.screen.getWindowHeight() > kSmallestMenuFontHeight
+                                           ? owners_.fonts.getMenuFont()
+                                           : owners_.fonts.getSmallEditorFont());
+    session.set.renderScene();
+    session.set.renderStaticLights();
+}
+
+// The iris is put away first, as BW1-3's resetIrisFade did; Nocturne left a fade going on through
+// the skip. The sound, shut down as Skip was picked, starts again once the skip is over, where
+// BW3's started at once.
+void CGame::skipCinematic(const SGameSessionOwners &session) {
+    iris_fade_ = EIrisFade::Idle;
+    skipping_cinematic = !session.script.skipCinematic();
 }
 
 // Escape on it shows it again. It ends once the window closes, which the original's never did.

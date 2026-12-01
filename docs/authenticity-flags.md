@@ -157,6 +157,7 @@ shipped", but it is not a bug in the retail game.
 | `TEXT_RENDER_ALPHA` | 2D text blends at its own alpha, not the last pass's leftover |
 | `BOTTOMLESS_FALL` | a fall out of the world kills at once, rather than on whatever geometry it happens to strike |
 | `FILE_TIME` | a file written while daylight saving is in force is dated with its own hour |
+| `MISSING_INI` | an install with no `system\nocturne.ini` (v1.00.47's cabinets have none; its installer's script wrote it) is given the installer's own file instead of quitting with "Please copy Nocturne to your hard drive" |
 | `MENU_FONT` | menus use one dialog font from the first launch, not only after a mission, chosen on Graphics Options (Menu text: Large/Small) |
 
 **`choice` — the shipped binary is not wrong; we prefer something else**
@@ -182,6 +183,7 @@ shipped", but it is not a bug in the retail game.
 | `GAMEPAD` | SDL's game-controller layer instead of 1999's joyGetPos |
 | `WINDOW_MESSAGES` | the window proc sees a mouse wheel |
 | `TEXT_PROMPTS` | a text prompt brings up the platform's own keyboard, where it has one |
+| `MESSAGE_LISTS` | a localised release translates the shims' own text too, from `translations/nocturne/<region>/msglist.txt` merged after its own msglist.txt |
 | `CHEAT_MENU` | a CHEATS entry on Options, and WARPS on the pause menu |
 | `HUD_SCALE` | HUD bitmaps, text and the goggles scale with the framebuffer |
 | `HUD` | the in-game HUD is shim code laid out in boxes inside the scene's picture: the inventory panels drawn over the finished scene with their text on them at any size, the pickup help under the top letterbox, the death banner clear of the message line and the Game Over dialog, and letterbox bars that keep their proportion on a wider screen |

@@ -78,8 +78,15 @@ public:
     [[nodiscard]] static bool showDestructiveActionConfirmDialog(const SPickListOwners &pick_list,
                                                                  const support::CNewMsg &messages,
                                                                  std::string_view message);
-    int showFilenameInputDialog(char *dialog_title, char *directory_path, char *file_extension,
-                                char *output_buffer, std::uint32_t flags);
+    // A window titled dialog_title, under the directory when one is named, taking a filename of
+    // up to 19 characters, in capitals, and without a space, '\' or ':'; with keep_current, the
+    // one in output_filename is there to edit. Enter takes a name, the extension added when it has
+    // no dot, into output_filename. Escape, or the window closing, empties it and answers false.
+    [[nodiscard]] bool showFilenameInputDialog(const support::CNewMsg &messages,
+                                               std::string_view dialog_title,
+                                               std::string_view directory_path,
+                                               std::string_view file_extension,
+                                               std::string &output_filename, bool keep_current);
     int promptForValidInteger(char *prompt_text, int *result_ptr, int enable_range_check,
                               int min_value, int max_value, int show_current_value);
     int promptForValidFloat(char *prompt_text, float *result_ptr, int enable_range_check,
@@ -116,7 +123,8 @@ public:
     // as wide as looks square on the screen, an I-beam 11 tall and half as wide. The crosses are
     // rounded up to odd both ways, an I-beam only across.
     void setMousePointerType(EMouseCursorType cursor_type, int height, int width);
-    char *getClipboardText();
+    // The clipboard's text, or the text last set or read when it holds none.
+    [[nodiscard]] std::string getClipboardText();
     void setClipboardText(std::string_view text_data);
     void draw3DAxisLabels(float scale_factor, int text_color);
     void draw3DAxisLabelsAt(float scale_factor, int text_color, common::CVector3f *world_position,
@@ -155,7 +163,16 @@ private:
         double progress_timestamp = 0.0;
     };
 
+    // Where a filename dialog stands after its keys: still open, a name taken, or cancelled.
+    enum class EFilenameInput : std::uint8_t { Open, Taken, Cancelled };
+
     void showPrompt(std::string_view title, std::string_view message, int text_color);
+    // The typed characters waiting, into the field.
+    [[nodiscard]] EFilenameInput takeFilenameKeys(CInputString &input,
+                                                  std::string_view file_extension);
+    // The dialog's lines and field, presented.
+    void drawFilenameInput(const support::CNewMsg &messages, std::string_view directory_path,
+                           const CInputString &input, bool taken);
     void drawProgress(int percentage, float fraction);
     void drawTimeRemaining(float current_progress, float total_progress, double elapsed);
     void drawCentredLine(std::string_view text, int y, int color);
@@ -189,6 +206,8 @@ private:
     EMouseCursorType mouse_cursor_type_ = EMouseCursorType::Cross;
     // Across and down, once a cursor sets them.
     std::optional<std::pair<int, int>> cursor_size_;
+    // The text last set on the clipboard or read from it.
+    std::string clipboard_backup_;
 };
 
 } // namespace nocturne::shape

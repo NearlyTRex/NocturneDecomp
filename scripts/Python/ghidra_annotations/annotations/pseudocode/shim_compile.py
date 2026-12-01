@@ -3,6 +3,7 @@
 # Shims require SDL2 development headers; verification is skipped gracefully
 # if SDL2 is not available.
 
+import glob
 import os
 import subprocess
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -73,6 +74,41 @@ def get_sdl2_flags():
                 return result.stdout.strip().split()
         except (FileNotFoundError, subprocess.TimeoutExpired):
             continue
+    return []
+
+
+def get_xxhash_flags(repo_dir):
+    """Get the flags that find xxhash.h, which shims/core/message_lists.cpp hashes with.
+
+    CMake fetches xxHash (cmake/bundledlibs.cmake) rather than finding it, so the
+    header is usually only under a configured build's _deps. A system copy found
+    by pkg-config is used first.
+
+    Args:
+        repo_dir: Repo root whose build/ is searched, or None to skip that
+
+    Returns:
+        List of compiler flags, or empty list if xxHash is not found.
+    """
+    # The shim builds it inline, as the CMake target does.
+    inline = ['-DXXH_INLINE_ALL']
+    try:
+        result = subprocess.run(
+            ['pkg-config', '--cflags', 'libxxhash'],
+            capture_output=True, text=True, timeout=5
+        )
+        if result.returncode == 0:
+            return inline + result.stdout.strip().split()
+    except (FileNotFoundError, subprocess.TimeoutExpired):
+        pass
+    if repo_dir:
+        # The decomp's presets build at build/<preset>, the recreation's at
+        # build/recreation/<preset>.
+        for pattern in ('build/*/_deps/xxhash-src/xxhash.h',
+                        'build/*/*/_deps/xxhash-src/xxhash.h'):
+            found = sorted(glob.glob(os.path.join(repo_dir, pattern)))
+            if found:
+                return inline + ['-isystem', os.path.dirname(found[0])]
     return []
 
 
@@ -237,12 +273,16 @@ def verify_shims_after_export(pseudocode_dir, compiler=DEFAULT_COMPILER,
         log_info("Shim verification: no shim files found")
         return True
 
+    xxhash_flags = get_xxhash_flags(repo_dir)
+    if not xxhash_flags:
+        log_info("Shim verification: xxhash.h not found; configure a CMake preset to fetch it")
+
     log_info("Verifying %d shim files compile with %s..." % (len(shim_files), compiler))
     passed, failed, failed_files = verify_shims(
         shims_dir, include_dir,
         compiler=compiler,
         max_workers=max_workers,
-        extra_flags=sdl2_flags
+        extra_flags=sdl2_flags + xxhash_flags
     )
     total = passed + failed
     log_info("  Shim verification: %d/%d passed (%.1f%%)" % (passed, total, passed * 100.0 / total))

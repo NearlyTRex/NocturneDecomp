@@ -1,3 +1,9 @@
+#include "common/error/error.h"
+#include "common/error/fatalerror.h"
+#include "common/text/textscanner.h"
+#include "core/actor/actor_functions.h"
+#include "core/actor/demonactor.h"
+#include "core/actor/savetext.h"
 #include "core/game/game.h"
 #include "core/game/letterbox.h"
 #include "core/script/script.h"
@@ -7,7 +13,10 @@
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
+#include <cstdint>
+#include <format>
 #include <string>
+#include <string_view>
 
 namespace nocturne::core {
 namespace {
@@ -179,6 +188,192 @@ TEST_F(CScriptProcessTest, StartingTheScriptRunsItAgain) {
     frame();
     frame();
     frame(1);
+}
+
+// Saved, the game's letterbox and what it allows, where the script is, its line, its focus and
+// its calls, and a CRC of its lines.
+TEST_F(CScriptProcessTest, ASavedStateIsWhereTheScriptIsAndWhatItShows) {
+    load("gosub sub\nidle\n:sub\nletterbox(true)\ndisplay(Hi)\nidle\nreturn\n");
+    frame();
+    std::uint32_t crc = 0;
+    for (const SScriptLine &line : script_.getParsedLines()) {
+        for (const char character : line.text) {
+            crc32ProcessByte(&crc, static_cast<std::uint8_t>(character));
+        }
+    }
+    const CDemonActor *focus = script_.getFocusActor();
+    CSaveText save;
+    script_.saveState(save);
+    EXPECT_EQ(save.getText(),
+              std::format("// CScript version\n6\n// gGame->letterboxMode\n1\n"
+                          "// gGame->allowDamageFlag\n0\n// gGame->allowEnemyAttackFlag\n0\n"
+                          "// letterBoxBlackT\n0\n// nextCmd\n6\n// currentMessage\n\"Hi\"\n"
+                          "// cmdTimer\n0\n// dialogWavTime\n0\n// whoIsSpeaking\n\"(none)\"\n"
+                          "// focusActor\n\"{}\"\n// focusActorLocked\n0\n"
+                          "// callStack count, list\n1\n1\n// CRC\n{}\n",
+                          focus == nullptr ? "(none)" : focus->getActorName(), crc));
+}
+
+// The hero the script starts on is its focus, saved by name.
+TEST_F(CScriptProcessTest, ASavedFocusIsTheActorsName) {
+    addHero();
+    load("idle\n");
+    ASSERT_NE(script_.getFocusActor(), nullptr);
+    CSaveText save;
+    script_.saveState(save);
+    EXPECT_THAT(save.getText(),
+                ::testing::HasSubstr(std::format("// focusActor\n\"{}\"\n",
+                                                 script_.getFocusActor()->getActorName())));
+}
+
+// Started again and loaded, the script is where it was saved, with its focus.
+TEST_F(CScriptProcessTest, ALoadedStateIsTheOneSaved) {
+    addHero();
+    load("gosub sub\nidle\n:sub\nletterbox(true)\ndisplay(Hi)\nidle\nreturn\n");
+    frame();
+    ASSERT_NE(script_.getFocusActor(), nullptr);
+    CSaveText save;
+    script_.saveState(save);
+    script_.initRuntime();
+    game_.allow_damage = false;
+    game_.allow_enemy_attack = false;
+    common::CTextScanner scanner(save.getText());
+    script_.loadState(scanner);
+    EXPECT_TRUE(scanner.atEnd());
+    CSaveText again;
+    script_.saveState(again);
+    EXPECT_EQ(again.getText(), save.getText());
+}
+
+// The first version held no flags, focus lock, calls or CRC; a letterbox the game doesn't have is
+// none, and an actor the mission doesn't have, or no name, is no focus.
+TEST_F(CScriptProcessTest, AnOldStateLoadsWhatItHolds) {
+    addHero();
+    load("idle\nidle\nidle\nidle\n");
+    const auto first = [](int letterbox, std::string_view focus) {
+        return std::format("// v\n1\n// l\n{}\n// t\n0.5\n// n\n3\n// m\n\"Yo\"\n// c\n0\n// d\n0\n"
+                           "// w\n\"(none)\"\n// f\n\"{}\"\n",
+                           letterbox, focus);
+    };
+    const std::string bottom = first(2, "Nobody");
+    common::CTextScanner scanner(bottom);
+    script_.loadState(scanner);
+    EXPECT_TRUE(scanner.atEnd());
+    EXPECT_EQ(game_.letterbox_mode, ELetterbox::Bottom);
+    EXPECT_TRUE(game_.allow_damage);
+    EXPECT_EQ(script_.getFocusActor(), nullptr);
+    CSaveText save;
+    script_.saveState(save);
+    EXPECT_THAT(save.getText(), ::testing::HasSubstr("// letterBoxBlackT\n0.5\n// nextCmd\n3\n"
+                                                     "// currentMessage\n\"Yo\"\n"));
+    const std::string unknown = first(7, "");
+    common::CTextScanner unknown_scanner(unknown);
+    script_.loadState(unknown_scanner);
+    EXPECT_EQ(game_.letterbox_mode, ELetterbox::Off);
+    EXPECT_EQ(script_.getFocusActor(), nullptr);
+    const std::string on = first(1, "(none)");
+    common::CTextScanner on_scanner(on);
+    script_.loadState(on_scanner);
+    EXPECT_EQ(game_.letterbox_mode, ELetterbox::On);
+}
+
+// Another script's CRC is warned of in a box.
+TEST_F(CScriptProcessTest, AnotherScriptsStateIsWarnedOf) {
+    load("idle\n");
+    CSaveText save;
+    script_.saveState(save);
+    std::string text = save.getText();
+    text.replace(text.rfind("// CRC\n") + 7, std::string::npos, "1\n");
+    load("idle\nidle\n");
+    EXPECT_CALL(raw_input_, getNextKeypress(_)).WillOnce(Return('x'));
+    common::CTextScanner scanner(text);
+    script_.loadState(scanner);
+}
+
+TEST_F(CScriptProcessTest, ANewerStateIsFatal) {
+    common::CTextScanner scanner("// CScript version\n7\n");
+    EXPECT_THAT([&] { script_.loadState(scanner); },
+                ::testing::ThrowsMessage<common::CFatalError>(
+                    ::testing::StrEq("CScript::loadState - file version is newer than .EXE")));
+}
+
+// The script's start lets the heroes be hurt and the enemies attack again.
+TEST_F(CScriptProcessTest, TheLetterboxStopsTheDamageUntilTheScriptStartsAgain) {
+    load("letterbox(true)\nidle\n");
+    frame();
+    EXPECT_FALSE(game_.allow_damage);
+    EXPECT_FALSE(game_.allow_enemy_attack);
+    script_.initRuntime();
+    EXPECT_TRUE(game_.allow_damage);
+    EXPECT_TRUE(game_.allow_enemy_attack);
+}
+
+// A cinematic up, its skip label set after the letterbox, and its end at the label.
+constexpr std::string_view kSkippableCinematic =
+    "letterbox(true)\nsetSkipLabel(done)\nidle\nidle\n:done\nletterbox(false)\nidle\n";
+
+TEST_F(CScriptProcessTest, WithoutASkipLabelASkipRunsNothing) {
+    load("letterbox(true)\nidle\n");
+    frame();
+    EXPECT_FALSE(script_.skipCinematic());
+    EXPECT_TRUE(letterboxed());
+}
+
+TEST_F(CScriptProcessTest, ASkipRunsFromItsLabelUntilTheLetterboxIsDown) {
+    load(std::string(kSkippableCinematic));
+    frame();
+    EXPECT_TRUE(script_.skipCinematic());
+    EXPECT_FALSE(letterboxed());
+    // It stopped past the letterbox, so the next frame idles there rather than running on.
+    frame();
+    EXPECT_FALSE(letterboxed());
+}
+
+// letterbox forgets the label, as the script's start does.
+TEST_F(CScriptProcessTest, TheLetterboxOrTheStartForgetsTheSkipLabel) {
+    load("setSkipLabel(done)\nletterbox(true)\nidle\n:done\nletterbox(false)\nidle\n");
+    frame();
+    EXPECT_FALSE(script_.skipCinematic());
+    load(std::string(kSkippableCinematic));
+    frame();
+    script_.initRuntime();
+    EXPECT_FALSE(script_.skipCinematic());
+}
+
+TEST_F(CScriptProcessTest, ASkipStopsWhereTheMissionEnds) {
+    load("letterbox(true)\nsetSkipLabel(done)\nidle\n:done\nend\n");
+    frame();
+    EXPECT_TRUE(script_.skipCinematic());
+    EXPECT_TRUE(letterboxed());
+}
+
+// The error is shown, and the skip goes on past it.
+TEST_F(CScriptProcessTest, AnErrorInASkipIsShownAndTheSkipRunsOn) {
+    load("letterbox(true)\nsetSkipLabel(done)\nidle\n:done\nreturn\nletterbox(false)\nidle\n");
+    frame();
+    EXPECT_CALL(raw_input_, getNextKeypress(_)).WillOnce(Return('x'));
+    EXPECT_TRUE(script_.skipCinematic());
+    EXPECT_FALSE(letterboxed());
+}
+
+// The 301st step quits, naming the line the skip was going on to.
+TEST_F(CScriptProcessTest, ASkipOfMoreThanThreeHundredStepsIsALoop) {
+    load("letterbox(true)\nsetSkipLabel(done)\nidle\n:done\ngoto done\n");
+    frame();
+    EXPECT_THAT([this] { static_cast<void>(script_.skipCinematic()); },
+                ::testing::ThrowsMessage<common::CFatalError>(::testing::StrEq(
+                    "Infinite loop detected trying to skip cinematic, at script line 5")));
+}
+
+// A breakpoint's stop doesn't hold the frames a skip runs.
+TEST_F(CScriptProcessTest, WhileACinematicSkipsAStoppedScriptRunsAgain) {
+    load("breakPoint\nletterbox(true)\nidle\n");
+    frame();
+    frame();
+    EXPECT_FALSE(letterboxed());
+    game_.skipping_cinematic = true;
+    frame();
+    EXPECT_TRUE(letterboxed());
 }
 
 } // namespace

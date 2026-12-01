@@ -22,6 +22,7 @@
 #include <memory>
 #include <optional>
 #include <span>
+#include <string>
 #include <string_view>
 #include <vector>
 
@@ -85,10 +86,14 @@ public:
                     bool stop_after_fade);
     void killAllSfx();
     // Every sound playing kept where it is, neither worked out nor heard, until release; one
-    // killed meanwhile stays gone.
+    // killed by its handle meanwhile stays gone.
     void holdAllSfx();
     // Every sound started since the hold stopped, and the held ones go on from where they were.
+    // One lost meanwhile (the output reset or muted, its channel off) starts again from there, in
+    // its own slot under its own handle, unless its channel or the output is still off.
     void releaseHeldSfx();
+    // Every sound playing that isn't held stopped.
+    void killUnheldSfx();
     // Walks the playing sounds; 0 after the last.
     [[nodiscard]] std::uint32_t getFirstActiveSfx() const;
     [[nodiscard]] std::uint32_t getNextActiveSfx(std::uint32_t current_sfx_handle) const;
@@ -170,7 +175,24 @@ public:
     void readFrames(std::span<float> frames) override;
 
 private:
+    // A held sound as the hold found it, to start again should the output lose it.
+    struct SHeldSfx {
+        std::size_t index = 0;
+        int playback_state = 0;
+        std::string name;
+        CSfxOptions options;
+        float fade_target_volume = 0.0F;
+        float fade_time_remaining = -1.0F;
+        bool stop_after_fade = false;
+    };
+
     void calculateVirtualSpeakerPositions();
+    // Gives the slot the options and the sample, at the options' position and unfaded; false,
+    // reported, when the sample can't be had.
+    bool loadSfx(std::size_t index, std::string_view filename, const CSfxOptions &options);
+    // Works out the slot's volumes and pitch and gives it a voice.
+    void playSfx(CSfxSlot &slot);
+    void restartHeldSfx(const SHeldSfx &held);
     [[nodiscard]] CSfxSlot *getSfxSlotFromHandle(std::uint32_t sfx_handle);
     [[nodiscard]] const CSfxSlot *findActiveSfx(std::size_t first_index) const;
     [[nodiscard]] std::uint32_t getSfxHandle(const CSfxSlot &slot) const;
@@ -201,6 +223,7 @@ private:
     std::unique_ptr<CSfxMixer> mixer_;
     std::array<CSfxSlot, kSlotCount> sfx_slots_;
     int sfx_playback_state_counter_ = 1;
+    std::vector<SHeldSfx> held_sfx_;
 
     std::array<float, kMaxSfxChannels> sfx_channel_volumes_{};
     std::array<bool, kMaxSfxChannels> sfx_channel_enabled_{};

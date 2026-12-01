@@ -3,6 +3,7 @@
 #include "core/game/game.h"
 #include "core/game/gameaction.h"
 #include "core/game/keychord.h"
+#include "core/game/letterbox.h"
 #include "core/script/script.h"
 #include "core/set/demonset.h"
 #include "core/setutil/3dscamera.h"
@@ -11,11 +12,13 @@
 #include "engine/rawinput.h"
 #include "engine/screendevice.h"
 #include "sound/sndmain/sndmain.h"
+#include "support/newmsg/newmsg.h"
 
 #include <algorithm>
 #include <cstddef>
 #include <format>
 #include <span>
+#include <string_view>
 
 namespace nocturne::core {
 namespace {
@@ -31,6 +34,9 @@ constexpr int kScriptViewLeastHeight = 480;
 constexpr float kAmbientStep = 0.02F;
 // The camera's blend factor's units, 0xffff full.
 constexpr double kBlendUnit = 1.0 / 65535.0;
+// The quick save's file, and how long its message shows.
+constexpr std::string_view kQuickSaveFile = "quicksavedgame.noc";
+constexpr float kQuickSaveMessageSeconds = 2.0F;
 
 // From where the camera's blend stands, for every camera, held between none and full.
 void stepAmbientLight(const SGameSessionOwners &session, float step) {
@@ -58,8 +64,9 @@ void stepAmbientLight(const SGameSessionOwners &session, float step) {
 //   turning the view off (the decomp's debug_window, DEBUG_WINDOW), with
 //   CDemonSet::renderLightDebugView and a second platform window
 // deferred: nothing while a modal dialog is up, with the pause menu's network dialogs
-// deferred: edit mode and its cameras left alone while a cinematic skips, and the agreed skip
-//   polled (the decomp's net_skip.h nocturne_net_skip_poll), with processFrame's cinematic skip
+// Edit mode and its cameras are left alone while a cinematic skips.
+// deferred: the agreed skip polled (the decomp's net_skip.h nocturne_net_skip_poll), with the
+//   host's and the client's skip votes
 // deferred: the script's change of focus forgotten as edit mode ends, with the teleport
 //   CDemonMission::process takes from setTeleportTarget
 // deferred: the sound shut down as the game pauses and started again as it resumes, with
@@ -70,22 +77,16 @@ void stepAmbientLight(const SGameSessionOwners &session, float step) {
 //   debug
 // deferred: the debug display's virtual directors, its key left to a debug movie while one is
 //   armed, with CDemonSet::renderVirtualDirectors
-// deferred: saving, loading, quick saving with its "Quick Save" message, and quick loading after
-//   asking, not while letterboxed or loading in a network game, with CGame::saveGame and
+// Neither a save nor a quick save is offered under a letterbox, and the quick save's message shows
+// whether it wrote or not. The original saved on every frame F2 and F6 were held.
+// deferred: loading, and quick loading after asking, neither in a network game, with
 //   promptLoadGame
 // deferred: the script debug keys while not paused: running or stopping the script in the script
 //   view, resuming it, and resetting its dialog, with CScript::resetDialogState
 // nocedit 0x004dcee0
 void CGame::processHotkeys(const SGameSessionOwners &session) {
-    if (developer_mode && takeAction(EGameAction::EditMode)) {
-        game_active = !game_active;
-        if (game_active) {
-            static_cast<void>(
-                session.set.evaluateVirtualDirector(session.script.getFocusActor(), 1));
-        }
-    }
-    if (!game_active) {
-        stepEditModeCamera(session);
+    if (!skipping_cinematic) {
+        processEditModeKeys(session);
     }
     if (developer_mode && takeAction(EGameAction::Pause)) {
         togglePause();
@@ -99,6 +100,13 @@ void CGame::processHotkeys(const SGameSessionOwners &session) {
     if (takeAction(EGameAction::Mute)) {
         owners_.sound_main.setSoundMuted(!owners_.sound_main.isSoundMuted());
         session.sound.configure();
+    }
+    if (takeAction(EGameAction::SaveGame) && letterbox_mode == ELetterbox::Off) {
+        saveGame(session);
+    }
+    if (takeAction(EGameAction::QuickSave) && letterbox_mode == ELetterbox::Off) {
+        saveGame(session, kQuickSaveFile);
+        displayMessage(session.messages.getLocalizedString("Quick Save"), kQuickSaveMessageSeconds);
     }
     if (takeAction(EGameAction::KeysHelp)) {
         show_customizable_keys = !show_customizable_keys;
@@ -120,6 +128,20 @@ void CGame::processHotkeys(const SGameSessionOwners &session) {
         stepAmbientLight(session, -kAmbientStep);
     } else if (developer_mode && takeAction(EGameAction::AmbientUp)) {
         stepAmbientLight(session, kAmbientStep);
+    }
+}
+
+// Leaving edit mode lets the director choose again.
+void CGame::processEditModeKeys(const SGameSessionOwners &session) {
+    if (developer_mode && takeAction(EGameAction::EditMode)) {
+        game_active = !game_active;
+        if (game_active) {
+            static_cast<void>(
+                session.set.evaluateVirtualDirector(session.script.getFocusActor(), 1));
+        }
+    }
+    if (!game_active) {
+        stepEditModeCamera(session);
     }
 }
 

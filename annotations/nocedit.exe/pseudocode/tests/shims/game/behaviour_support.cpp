@@ -225,6 +225,11 @@ void Stand::reset() {
 
 using behaviour_support::stand;
 
+// The hero item text is looked up; untranslated, a key is its own text.
+char *__cdecl support_newmsg_cpp_getLocalizedString_FUN_005441f0(char *key) {
+    return key;
+}
+
 // --- motion --------------------------------------------------------------------
 
 SMotion *__cdecl core_motion_cpp_CMotionController_getCurrentMotion_FUN_0052dab0(

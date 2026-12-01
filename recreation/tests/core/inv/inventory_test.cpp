@@ -5,6 +5,7 @@
 #include "core/actor/actorarchive.h"
 #include "core/actor/demonactor.h"
 #include "core/actor/demonactortype.h"
+#include "core/actor/savetext.h"
 #include "core/dmodel/keyframedmodel.h"
 #include "core/game/game.h"
 #include "core/inv/inventory.h"
@@ -61,9 +62,6 @@ TEST(CInventory, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CInventory::selectItem), void (CInventory::*)(int)>);
     static_assert(
         std::is_same_v<decltype(&CInventory::cycleWeaponOfSameClass), void (CInventory::*)(int)>);
-    static_assert(std::is_same_v<decltype(&CInventory::save), void (CInventory::*)(std::FILE *)>);
-    static_assert(
-        std::is_same_v<decltype(&CInventory::saveItems), void (CInventory::*)(std::FILE *)>);
     static_assert(
         std::is_same_v<decltype(&CInventory::load), void (CInventory::*)(CActorArchive &)>);
     static_assert(std::is_same_v<decltype(&CInventory::setupItems), void (CInventory::*)()>);
@@ -215,6 +213,39 @@ TEST_F(CInventoryLoadTest, SettingUpTheItemsSetsEachUp) {
 }
 
 // Version 0 had no battery and 1 no closing line.
+// Saved, the weapon held is its place among the items, the battery %f, and each item is saved in
+// full; it reads back as it was.
+TEST_F(CInventoryLoadTest, ASavedInventoryReadsBackAsItWas) {
+    load(text(2, 1, {"CTestItem \"Some_ammo\"", "CTestGun \"Your_weapon\""}));
+    CSaveText save;
+    save.indent(1);
+    CActorArchive archive(save, owner_,
+                          {.actor_classes = classes_, .actors = actors_, .crt_random = crt_});
+    inventory_.save(archive);
+    const std::string saved = save.getText();
+    EXPECT_EQ(saved, "\t{ // Inventory\n\t\t// fileVersion\n\t\t2\n\t\t// itemCount\n\t\t2\n"
+                     "\t\t// currentWeapon\n\t\t1\n\t\t// battery strength\n\t\t60.500000\n"
+                     "\t\t// actor name list\n\t\tCTestItem \"Some_ammo\"\n"
+                     "\t\tCTestGun \"Your_weapon\"\n\t\t// actor data list\n"
+                     "\t\t{ CTestItem \"Some_ammo\"\n\t\t} CTestItem \"Some_ammo\"\n"
+                     "\t\t{ CTestGun \"Your_weapon\"\n\t\t} CTestGun \"Your_weapon\"\n"
+                     "\t} // End inventory\n");
+    EXPECT_EQ(load(saved + "next"), "next");
+    EXPECT_THAT(itemNames(), ::testing::ElementsAre("CTestItem Some_ammo", "CTestGun Your_weapon"));
+    EXPECT_EQ(inventory_.getSelectedWeapon(), inventory_.getItems()[1].get());
+    EXPECT_EQ(inventory_.getBatteryCharge(), 60.5F);
+}
+
+// With no weapon held, the place written is past the last item.
+TEST_F(CInventoryLoadTest, ASavedInventoryHoldingNoWeaponPlacesItPastTheItems) {
+    load(text(2, -1, {"CTestItem \"Some_ammo\""}));
+    CSaveText save;
+    CActorArchive archive(save, owner_,
+                          {.actor_classes = classes_, .actors = actors_, .crt_random = crt_});
+    inventory_.save(archive);
+    EXPECT_THAT(save.getText(), ::testing::HasSubstr("// currentWeapon\n\t1\n"));
+}
+
 TEST_F(CInventoryLoadTest, OlderInventoriesHaveFewerParts) {
     EXPECT_EQ(load(text(0, -1, {"CTestItem \"Key\""})), "next");
     EXPECT_EQ(inventory_.getBatteryCharge(), 100.0F);

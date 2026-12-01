@@ -5,14 +5,19 @@
 #include <string_view>
 
 namespace nocturne::engine {
+namespace {
+
+@NOCTURNE_RELEASE_CATALOG@
+@NOCTURNE_EMBEDDED_GAME_ARRAYS@
+} // namespace
 
 std::string_view getReleaseCatalogText() {
-    return R"releases(@NOCTURNE_RELEASE_CATALOG@)releases";
+    return {kReleaseCatalog.data(), kReleaseCatalog.size()};
 }
 
 std::span<const SEmbeddedGame> getEmbeddedGames() {
-    static constexpr std::array kGames{
-@NOCTURNE_EMBEDDED_GAMES@    };
+    static constexpr std::array<SEmbeddedGame, @NOCTURNE_EMBEDDED_GAME_COUNT@> kGames{{
+@NOCTURNE_EMBEDDED_GAMES@    }};
     return kGames;
 }
 

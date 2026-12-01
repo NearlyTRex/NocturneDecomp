@@ -2,23 +2,27 @@
 #include "core/dtrace/demonraytrace.h"
 #include "core/game/game.h"
 #include "core/game/gameaction.h"
+#include "core/game/letterbox.h"
 #include "core/set/demonset.h"
 #include "core/setutil/3dscamera.h"
 #include "engine/3d/3d.h"
 #include "engine/font/bitfont.h"
 #include "engine/keys/inputcodetype.h"
+#include "platform/filesystem.h"
 #include "sound/sndmain/sndmain.h"
 #include "tests/mocks/core/geofile.h"
 #include "tests/mocks/core/missionfixture.h"
 #include "tests/mocks/core/overlayscreen.h"
 #include "tests/mocks/core/setfilefixture.h"
 #include "tests/mocks/engine/mockfont.h"
+#include "tests/mocks/engine/twodfixture.h"
 
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
 #include <cstddef>
 #include <initializer_list>
+#include <memory>
 #include <string>
 #include <string_view>
 
@@ -27,6 +31,8 @@ namespace {
 
 using engine::EInputCodeType;
 using ::testing::_;
+using ::testing::EndsWith;
+using ::testing::StartsWith;
 
 // A set of three cameras, the first shown, on a 640x480 screen, the keys at their keyboard
 // defaults.
@@ -78,6 +84,50 @@ TEST_F(CGameHotkeysTest, MuteTurnsTheSoundOffAndOn) {
     game_.processHotkeys(session_);
     game_.processHotkeys(session_);
     EXPECT_TRUE(game_parts_.getSoundMain().isSoundMuted());
+}
+
+// F6 writes the quick save, compressed, and says so.
+TEST_F(CGameHotkeysTest, AQuickSaveWritesItsFileAndSaysSo) {
+    drawGameOnto(game_parts_, screen_,
+                 [this](const std::string &name, const std::string &contents) {
+                     givenFile(name, contents);
+                 });
+    ::testing::NiceMock<engine::MockFont> theme_text;
+    game_parts_.getFonts().getThemeFont()->setWinFont(theme_text);
+    EXPECT_CALL(theme_text, drawText(std::string_view("Quick Save"), _, _, _, _));
+    std::string written;
+    std::string path;
+    ON_CALL(file_system_, openFile(_, platform::EFileMode::Write))
+        .WillByDefault([&](std::string_view name, platform::EFileMode) {
+            path = name;
+            return std::make_unique<engine::CRecordingFile>(written);
+        });
+    press({EInputCodeType::DIK_F6});
+    game_.renderOverlay(session_);
+    EXPECT_THAT(path, EndsWith("quicksavedgame.noc"));
+    EXPECT_THAT(written, StartsWith(std::string("EFD\0", 4)));
+    EXPECT_EQ(game_.getCurrentSaveFile(), "quicksavedgame.noc");
+}
+
+// Ctrl+S asks for the name, Escape there saving nothing.
+TEST_F(CGameHotkeysTest, CtrlSAsksForASavesName) {
+    type("\x1b");
+    EXPECT_CALL(raw_input_, getNextKeypress(_)).Times(1);
+    EXPECT_CALL(file_system_, openFile(_, platform::EFileMode::Write)).Times(0);
+    press({EInputCodeType::DIK_LCONTROL, EInputCodeType::DIK_S});
+}
+
+TEST_F(CGameHotkeysTest, ThereIsNoSaveUnderALetterbox) {
+    game_.letterbox_mode = ELetterbox::Bottom;
+    EXPECT_CALL(raw_input_, getNextKeypress(_)).Times(0);
+    press({EInputCodeType::DIK_LCONTROL, EInputCodeType::DIK_S});
+}
+
+TEST_F(CGameHotkeysTest, ThereIsNoQuickSaveUnderALetterbox) {
+    game_.letterbox_mode = ELetterbox::Bottom;
+    EXPECT_CALL(file_system_, openFile(_, platform::EFileMode::Write)).Times(0);
+    press({EInputCodeType::DIK_F6});
+    EXPECT_EQ(game_.getCurrentSaveFile(), "");
 }
 
 // By a 64th either way, held between a half and one.
@@ -160,6 +210,17 @@ TEST_F(CGameHotkeysTest, EditModeStepsThroughTheCameras) {
     EXPECT_EQ(set_.getSelectedCameraIndex(), 1);
     press({EInputCodeType::DIK_LCONTROL, EInputCodeType::DIK_E});
     EXPECT_TRUE(game_.game_active);
+}
+
+// While a cinematic skips, edit mode doesn't toggle, nor do its cameras step.
+TEST_F(CGameHotkeysTest, ACinematicsSkipLeavesEditModeAlone) {
+    game_.developer_mode = true;
+    game_.skipping_cinematic = true;
+    press({EInputCodeType::DIK_LCONTROL, EInputCodeType::DIK_E});
+    EXPECT_TRUE(game_.game_active);
+    game_.game_active = false;
+    press({EInputCodeType::DIK_C});
+    EXPECT_EQ(set_.getSelectedCameraIndex(), 0);
 }
 
 // Ctrl+Y in developer mode; pausing lets go of the mouse's buttons, resuming leaves them.

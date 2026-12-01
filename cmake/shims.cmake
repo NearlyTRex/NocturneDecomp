@@ -39,6 +39,8 @@ foreach(_src IN LISTS _shim_sources)
 endforeach()
 
 include("${CMAKE_SOURCE_DIR}/cmake/window_icon.cmake")
+include("${CMAKE_SOURCE_DIR}/cmake/message_lists.cmake")
+list(APPEND _shim_sources "${NOCTURNE_MESSAGE_LISTS_SOURCE}")
 
 add_library(nocturne_shims OBJECT ${_shim_sources})
 # NOCTURNE_GEN_DIR unconditionally: shims/core/version.cpp reads the
@@ -63,6 +65,7 @@ target_compile_options(nocturne_shims PRIVATE
     ${NOCTURNE_COVERAGE_FLAGS}
     ${SDL2_CFLAGS_OTHER} ${SDL2TTF_CFLAGS_OTHER} ${FFMPEG_CFLAGS_OTHER})
 target_compile_features(nocturne_shims PRIVATE cxx_std_17)
+target_link_libraries(nocturne_shims PRIVATE nocturne_xxhash)
 if(NOCTURNE_GLES)
     target_compile_definitions(nocturne_shims PRIVATE NOCTURNE_GLES=1)
 endif()

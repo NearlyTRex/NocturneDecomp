@@ -224,8 +224,7 @@ int findLoadingPicture(const engine::SGameContent &content, std::string_view id)
 // pod.ini was there, put its lists in the menu font, which the main menu that calls it has them
 // in already, and checked the chosen mission's file again, which the lists' greying of every
 // missing one makes unneeded.
-// deferred: zeroing the act's enemy and kill counts and its game and play times, with
-//   CGame::displayActStats
+// The game's enemy and kill counts and its times start again from none.
 // deferred: clearing the events' game flags, with CEventList::resetGameFlags
 // deferred: loading the save a run asks to reload, then the editor's font as it was, with
 //   CGame::loadGame and the play loop
@@ -234,6 +233,10 @@ int findLoadingPicture(const engine::SGameContent &content, std::string_view id)
 // bw2 0x004bc840
 // nocedit 0x004e1cb0
 void CGame::showChapterSelect(const SChapterSelectOwners &owners, EChapterSelectMode select_mode) {
+    damageable_enemy_count_ = 0;
+    total_kill_count_ = 0;
+    total_game_time_ = 0.0F;
+    total_play_time_ = 0.0F;
     is_loading = false;
     const engine::SGameContent &content = owners_.content;
     const bool direct =

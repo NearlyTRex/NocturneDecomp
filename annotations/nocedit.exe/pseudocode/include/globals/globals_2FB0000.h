@@ -9,6 +9,6 @@
 // GLOBAL VARIABLES - Range 0x2FB0000
 // =============================================================================
 
-// char[500][256]
-extern char g_MessageTextStorage[500][256];
+// char[1024][256]
+extern char g_MessageTextStorage[1024][256];
 

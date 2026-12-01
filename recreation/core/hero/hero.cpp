@@ -108,6 +108,21 @@ void CHero::clearPushLeverAndLadder() {
     ladder_to_climb_ = nullptr;
 }
 
+// What the hero was heading for and what it carried go, as a mission ends. The original also
+// forgot the actor it was near and its target, which the hero doesn't keep yet.
+// deferred: every key taken from the inventory, and the weapon put away, with
+//   CInventory::removeMatchingKeys and each hero's drawWeapon
+// nocedit 0x004f3b20
+// bw1 0x004ec570
+// bw2 0x004d02e0
+// bw3 0x004d4410
+void CHero::reset() {
+    door_to_open_ = nullptr;
+    object_to_pick_up_ = nullptr;
+    clearPushLeverAndLadder();
+    forgetGrabAndCarried();
+}
+
 // The original also took the hero off the mission's heroes, which the mission does here as it
 // destroys one.
 // nocedit 0x004f2470
@@ -164,7 +179,12 @@ void CHero::archive(CActorArchive &actor_archive) {
     if (saved_version >= kGasMaskVersion) {
         actor_archive.archiveEnum(gas_mask_state_, "isWearingGasMask");
     }
-    if (saved_version >= kInventoryVersion) {
+    if (saved_version < kInventoryVersion) {
+        return;
+    }
+    if (actor_archive.isWriting()) {
+        inventory_.save(actor_archive);
+    } else {
         inventory_.load(actor_archive);
     }
 }

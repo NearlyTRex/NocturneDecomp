@@ -42,7 +42,6 @@ TEST(CGore, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CGore::findBloodTypeAtPosition),
                                  int (CGore::*)(common::CVector3f *, int *)>);
     static_assert(std::is_same_v<decltype(&CGore::load), int (CGore::*)(std::FILE *)>);
-    static_assert(std::is_same_v<decltype(&CGore::save), int (CGore::*)(std::FILE *)>);
 }
 
 } // namespace

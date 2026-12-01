@@ -164,3 +164,19 @@ set(FFMPEG_LIBRARIES ${ffmpeg_ext_LIBRARIES})
 # Re-exported to CMakeLists so it can add_dependencies() the consuming targets
 # on ffmpeg_ext (headers must exist before the shim TU compiles).
 set(NOCTURNE_FFMPEG_DEP ffmpeg_ext)
+
+# ----------------------------------------------------------------------------
+# xxHash, header-only: XXH3-128, which recognises a release's msglist.txt
+# (shims/core/message_lists.h) as the recreation's catalogue does its PODs. The
+# release the recreation pins; its CMake project is not built.
+# ----------------------------------------------------------------------------
+set(NOCTURNE_XXHASH_TAG "v0.8.3" CACHE STRING "xxHash git tag")
+FetchContent_Declare(xxhash
+    GIT_REPOSITORY https://github.com/Cyan4973/xxHash.git
+    GIT_TAG        ${NOCTURNE_XXHASH_TAG}
+    GIT_SHALLOW    TRUE
+    SOURCE_SUBDIR  build/cmake/disabled)
+FetchContent_MakeAvailable(xxhash)
+add_library(nocturne_xxhash INTERFACE)
+target_include_directories(nocturne_xxhash SYSTEM INTERFACE "${xxhash_SOURCE_DIR}")
+target_compile_definitions(nocturne_xxhash INTERFACE XXH_INLINE_ALL)

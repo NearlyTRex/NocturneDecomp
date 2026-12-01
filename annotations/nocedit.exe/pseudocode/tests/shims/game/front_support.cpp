@@ -203,7 +203,8 @@ void __cdecl wincore_wddvmem_cpp_swapBuffers_FUN_005eda20(void) {
 }
 
 char *__cdecl support_newmsg_cpp_getLocalizedString_FUN_005441f0(char *key) {
-    return key;
+    const auto found = stand.translations.find(key);
+    return found == stand.translations.end() ? key : &found->second[0];
 }
 
 int __cdecl engine_font_cpp_CBitFont_getCharHeight_FUN_004d01d0(CBitFont *, int) {
@@ -516,17 +517,13 @@ const char *nocturne_fullscreen_size_name(int size) {
 }
 
 int nocturne_refresh_rate_get(void) {
-    return 0;
+    return stand.refresh_rate;
 }
 
 int nocturne_refresh_rate_cycle(int step, int width, int height) {
     front_support::log("refreshCycle " + std::to_string(step) + " " + std::to_string(width) + "x" +
                        std::to_string(height));
     return 0;
-}
-
-const char *nocturne_refresh_rate_label(int hz) {
-    return hz == 0 ? "Auto" : "?";
 }
 
 int nocturne_vsync_get(void) {

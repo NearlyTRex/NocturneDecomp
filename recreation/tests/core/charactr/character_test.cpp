@@ -5,6 +5,7 @@
 #include "core/actor/actorarchive.h"
 #include "core/actor/demonactor.h"
 #include "core/actor/demonactortype.h"
+#include "core/actor/savetext.h"
 #include "core/charactr/character.h"
 #include "core/charactr/deathstate.h"
 #include "core/charactr/healthbarmode.h"
@@ -328,6 +329,17 @@ TEST_F(CCharacterArchiveTest, ACharacterWithoutAModelKeepsItsBox) {
     CBoundingBox3D box;
     EXPECT_TRUE(character_.getBoundingBox(&box)->min.equals({}));
     EXPECT_TRUE(box.max.equals({}));
+}
+
+// Saved, only the hands that carry something are written, each with its number.
+TEST_F(CCharacterArchiveTest, ASavedCharacterWritesTheHandsThatCarry) {
+    readAs(6, "50\n1\n1\n\"Crate\"\n\"\"\n\"(none)\"\n0\n{\n0\n}\n1\n0\n\"\"\n80\n");
+    CSaveText save;
+    character_.save(save, {.actor_classes = classes_, .actors = actors_, .crt_random = crt_});
+    EXPECT_THAT(save.getText(),
+                ::testing::HasSubstr("\t50    // hitPoints\n\t1    // numCarryHands\n"
+                                     "\t1    // carry hand\n\t\"Crate\"\t\t// carry actor\n"
+                                     "\t\"\"    // talkToMeEvent\n"));
 }
 
 TEST_F(CCharacterArchiveTest, ACharacterIsReadWithAllItsFields) {

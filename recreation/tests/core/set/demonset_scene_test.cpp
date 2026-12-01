@@ -1,5 +1,7 @@
 #include "common/error/fatalerror.h"
+#include "common/text/textscanner.h"
 #include "core/actor/demonactor.h"
+#include "core/actor/savetext.h"
 #include "core/dcamera/cameratables.h"
 #include "core/dcamera/demoncamera.h"
 #include "core/dcamera/fog.h"
@@ -173,6 +175,29 @@ TEST_F(CDemonSetSpotlightTest, ShowingACameraGathersTheSpotlightsItSees) {
     EXPECT_FALSE(master(0).getLightMap().empty());
     EXPECT_TRUE(master(1).getLightMap().empty());
     EXPECT_EQ(master(0).getLeftExtents()[3], CDemonLight::kNoLeftExtent);
+}
+
+// Saved, whether each master light is on, after their count.
+TEST_F(CDemonSetSpotlightTest, SavedTheMasterLightsAreWhetherEachIsOn) {
+    master(0).setLightEnabled(true);
+    master(1).setLightEnabled(false);
+    master(2).setLightEnabled(true);
+    CSaveText save;
+    set_.saveMasterLightStates(save);
+    EXPECT_EQ(save.getText(), "Light state\n3\n1\n0\n1\n");
+}
+
+// Loaded once the set is; a count that isn't the set's changes nothing.
+TEST_F(CDemonSetSpotlightTest, TheMasterLightsLoadAsTheyWereSaved) {
+    common::CTextScanner scanner("Light state\n3\n0\n1\n0\nafter\n");
+    const std::vector<bool> states = CDemonSet::readMasterLightStates(scanner);
+    EXPECT_EQ(scanner.readLine(), "after");
+    set_.loadMasterLightStates(states);
+    EXPECT_FALSE(master(0).isLightEnabled());
+    EXPECT_TRUE(master(1).isLightEnabled());
+    EXPECT_FALSE(master(2).isLightEnabled());
+    set_.loadMasterLightStates(std::vector<bool>{true});
+    EXPECT_FALSE(master(0).isLightEnabled());
 }
 
 // Clearing the lights takes the master lights and the spotlights shown with them, the lights'

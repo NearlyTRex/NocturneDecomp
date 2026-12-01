@@ -35,14 +35,9 @@ TEST(CDemonMission, PublicInterface) {
         std::is_same_v<decltype(&CDemonMission::getNextLoadedInventoryActor),
                        std::unique_ptr<CDemonActor> (CDemonMission::*)(std::string_view)>);
     static_assert(
-        std::is_same_v<decltype(&CDemonMission::writeFile), void (CDemonMission::*)(std::FILE *)>);
-    static_assert(
         std::is_same_v<decltype(&CDemonMission::loadActor),
                        CDemonActor *(CDemonMission::*)(common::CTextScanner &, const CDemonActor &,
                                                        std::string_view) const>);
-    static_assert(
-        std::is_same_v<decltype(&CDemonMission::saveActor),
-                       void (CDemonMission::*)(CDemonActor *, std::FILE *, CDemonActor *, char *)>);
     static_assert(std::is_same_v<decltype(&CDemonMission::addActorToList),
                                  void (CDemonMission::*)(std::unique_ptr<CDemonActor>)>);
     static_assert(
@@ -74,8 +69,6 @@ TEST(CDemonMission, PublicInterface) {
         std::is_same_v<decltype(&CDemonMission::loadScript), bool (CDemonMission::*)(bool)>);
     static_assert(std::is_same_v<decltype(&CDemonMission::createHeros),
                                  bool (CDemonMission::*)(std::unique_ptr<CHero>)>);
-    static_assert(
-        std::is_same_v<decltype(&CDemonMission::countDamageableEnemies), int (CDemonMission::*)()>);
 }
 
 class CDemonMissionTest : public CMissionFixture {};

@@ -95,12 +95,11 @@ void CScript::executeInitSection() {
 
 // deferred: clearing the wait and dialogue timers and the time a message shows for, with
 //   processTimer and startDialogLine
-// deferred: clearing the skip label, with skipCinematic
 // The cameras follow the local hero, the virtual director told to choose for them.
 // deferred: following the first hero placed in an area when the local hero is in none (the
 //   decomp's netplay focus fallback), with CNetGame's sessions, which bring the other heroes
 // deferred: clearing the speaker and the focus lock, with setFocusActor and setSpeaker
-// deferred: letting the heroes be damaged and the enemies attack, with CGame's readers of them
+// The heroes can be hurt and the enemies attack.
 // The letterbox is down and drawn so, and no line is shown.
 // The set's ambient sound is the one its file gives, or its geometry's stem as a .wav, the
 // mill's and the town's quieter.
@@ -110,11 +109,14 @@ void CScript::initRuntime() {
     current_message_.clear();
     focus_actor_ = owners_.mission.getHero(kLocalHero);
     focus_actor_changed_ = true;
+    owners_.game.allow_damage = true;
+    owners_.game.allow_enemy_attack = true;
     owners_.game.letterbox_mode = ELetterbox::Off;
     letterbox_extension_ = 0.0F;
     owners_.sound.playAmbientSound(owners_.set.getAmbientSound());
     mission_ended_ = false;
     call_stack_.clear();
+    skip_label_.reset();
     loop_warning_shown_ = false;
     state_ = EState::Running;
 }
@@ -218,15 +220,13 @@ bool CScript::takeFocusActorChanged() {
 //   runGameSession's act completion
 // deferred: running getIniInt, reading the INI value into the counter, with CEventList's
 //   counters
-// deferred: letterbox setting what the letterbox allows: the heroes' damage, the enemies'
-//   attacks and the hero's controls, the script's saved command and input flag, with their
+// deferred: letterbox setting the hero's controls and the script's input flag, with their
 //   readers
 // deferred: letterbox turning the goggles off and choosing the focus's camera again, with the
 //   goggles
 // deferred: running removeKeys, taking the keys from every hero, with CHero::removeMatchingKeys
 // deferred: running setIniInt, writing the INI value, with CIniFile::setInteger
 // deferred: running setSayTimeOverride, setting how long lines show for, with startDialogLine
-// deferred: running setSkipLabel, setting where a skipped cinematic goes, with skipCinematic
 // deferred: running setTimeFactor, setting the game's speed, with CGame's time scale
 // deferred: running timedDisplay, showing the message for its time, with renderSubtitles and
 //   processTimer
@@ -378,14 +378,19 @@ std::optional<std::size_t> CScript::skipCommands(std::size_t start) const {
     return std::nullopt;
 }
 
+// Running, a skipped cinematic goes on from the label.
 CScript::CommandResult CScript::checkSetSkipLabel(CScript &script, SStatement &statement) {
     const std::expected<std::string, std::string> label =
         parseArgument(statement.rest, kMaxSkipLabelLength);
     if (!label) {
         return std::unexpected(label.error());
     }
-    if (!script.findLabelIndex(*label)) {
+    const std::optional<std::size_t> index = script.findLabelIndex(*label);
+    if (!index) {
         return std::unexpected(std::format("Undefined label '{}'", *label));
+    }
+    if (statement.running) {
+        script.skip_label_ = index;
     }
     return {};
 }

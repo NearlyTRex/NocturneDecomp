@@ -19,6 +19,7 @@
 #include "core/fire/fireeffect.h"
 #include "core/game/chapterselectmode.h"
 #include "core/game/game.h"
+#include "core/game/saveslots.h"
 #include "core/gore/gore.h"
 #include "core/ground/ground.h"
 #include "core/inivar/inivar.h"
@@ -163,6 +164,7 @@ public:
                  },
              .set_title = [this](std::string_view title) { winrun_.setTitle(title); },
              .sound = sound_,
+             .save_slots = save_slots_,
              .mission = mission_,
              .global_filters = global_filters_,
              .player_filters = player_filters_,
@@ -448,39 +450,48 @@ private:
                                                                  .file_system = game_files_,
                                                                  .local_time = local_time_,
                                                                  .messages = messages_};
+    core::CSaveSlots save_slots_{{.file_system = game_files_,
+                                  .dosio = dosio_,
+                                  .local_time = local_time_,
+                                  .messages = messages_,
+                                  .content = pod_.getGameContent()}};
     core::CFireEffect fire_effect_{
         {.renderer = demon_renderer_, .keyframed_models = keyframed_models_}};
     core::CGore gore_{demon_renderer_};
     core::CInventoryAssets inventory_assets_{
         {.dosio = dosio_, .screen = screen_, .special = special_, .game = game_}};
-    core::SGameSessionOwners session_owners_{.console = console_,
-                                             .camera = camera_,
-                                             .flashlight = flashlight_,
-                                             .set = set_,
-                                             .script = script_,
-                                             .editor_tools = editor_tools_,
-                                             .build_version = nocturne::kBuildVersion,
-                                             .fire = fire_effect_,
-                                             .gore = gore_,
-                                             .inventory_assets = inventory_assets_,
-                                             .net_game = net_game_,
-                                             .level_loader = level_loader_,
-                                             .keys = keys_,
-                                             .mission = mission_,
-                                             .environment = environment_,
-                                             .sound = sound_,
-                                             .display = display_,
-                                             .renderer = demon_renderer_,
-                                             .textures = texture_,
-                                             .deformable_models = deformable_models_,
-                                             .heap = heap_,
-                                             .messages = messages_,
-                                             .pick_list = pick_list_owners_,
-                                             .crt_random = crt_random_,
-                                             .actor = actor_,
-                                             .water = water_,
-                                             .terrain = terrain_,
-                                             .weather = weather_};
+    core::SGameSessionOwners session_owners_{
+        .console = console_,
+        .camera = camera_,
+        .flashlight = flashlight_,
+        .set = set_,
+        .script = script_,
+        .events = events_,
+        .save_slots = save_slots_,
+        .editor_tools = editor_tools_,
+        .build_version = nocturne::kBuildVersion,
+        .fire = fire_effect_,
+        .gore = gore_,
+        .inventory_assets = inventory_assets_,
+        .net_game = net_game_,
+        .level_loader = level_loader_,
+        .keys = keys_,
+        .mission = mission_,
+        .environment = environment_,
+        .sound = sound_,
+        .display = display_,
+        .renderer = demon_renderer_,
+        .textures = texture_,
+        .deformable_models = deformable_models_,
+        .heap = heap_,
+        .messages = messages_,
+        .pick_list = pick_list_owners_,
+        .crt_random = crt_random_,
+        .actor = actor_,
+        .water = water_,
+        .terrain = terrain_,
+        .weather = weather_,
+        .show_options = [this] { menu_.showOptionsScreen(1); }};
     core::SChapterSelectOwners chapter_select_owners_{.messages = messages_,
                                                       .editor_tools = editor_tools_,
                                                       .pick_list = pick_list_owners_,

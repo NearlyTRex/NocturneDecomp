@@ -66,7 +66,9 @@ void CCharacter::archive(CActorArchive &actor_archive) {
     CDemonActor::archive(actor_archive);
     archiveHitPoints(actor_archive);
     const int saved_version = actor_archive.getSavedVersion(kType);
-    if (saved_version >= kCarryingVersion) {
+    if (saved_version >= kCarryingVersion && actor_archive.isWriting()) {
+        archiveCarriedActors(actor_archive);
+    } else if (saved_version >= kCarryingVersion) {
         int hands_carrying = 0;
         actor_archive.archiveInteger(hands_carrying, "numCarryHands");
         for (int i = 0; i < hands_carrying; ++i) {
@@ -122,6 +124,20 @@ void CCharacter::archiveCarriedActor(CActorArchive &actor_archive, std::size_t h
     actor_archive.archiveActor(carried_actors_.at(hand), description);
 }
 
+void CCharacter::archiveCarriedActors(CActorArchive &actor_archive) {
+    int hands_carrying = static_cast<int>(std::ranges::count_if(
+        carried_actors_, [](const CDemonActor *actor) { return actor != nullptr; }));
+    actor_archive.archiveInteger(hands_carrying, "numCarryHands");
+    for (std::size_t hand = 0; hand < kCarryHands; ++hand) {
+        if (carried_actors_[hand] == nullptr) {
+            continue;
+        }
+        auto hand_number = static_cast<int>(hand);
+        actor_archive.archiveInteger(hand_number, "carry hand");
+        actor_archive.archiveActor(carried_actors_[hand], "carry actor");
+    }
+}
+
 void CCharacter::archiveClothList(CActorArchive &actor_archive) {
     actor_archive.archiveClothList(cloth_list_, "clothList");
 }
@@ -133,6 +149,16 @@ void CCharacter::archiveLayerAction(CActorArchive &actor_archive) {
 
 void CCharacter::clearGrabbedType() {
     grabbed_type_ = kOrdinaryGrab;
+}
+
+void CCharacter::forgetGrabAndCarried() {
+    grabbed_by_ = nullptr;
+    carried_actors_.fill(nullptr);
+}
+
+void CCharacter::resetLayerAction() {
+    layer_action_index_ = 0;
+    layer_action_t_ = 0.0F;
 }
 
 void CCharacter::setHealthBarMode(EHealthBarMode health_bar_mode) {

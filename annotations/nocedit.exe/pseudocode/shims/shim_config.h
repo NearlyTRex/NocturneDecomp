@@ -131,6 +131,16 @@ void nocturne_trigl_envmap_pass_end(void);
 // nocturne.h.
 #include "core/ui_scale.h"
 
+// The shims' settings in nocturne.ini (nocturne_ini_*) — declared here so the
+// inivar TU reaches nocturne_ini_create through nocturne.h. Inert under
+// NOCTURNE_AUTHENTIC_MISSING_INI.
+#include "core/ini_setting.h"
+
+// The translations merged into the shipped msglist.txt
+// (nocturne_merge_message_lists) — declared here so the message TU reaches it
+// through nocturne.h. Inert under NOCTURNE_AUTHENTIC_MESSAGE_LISTS.
+#include "core/message_lists.h"
+
 // The level movies play at (nocturne_movie_*), reached from the menu TU for
 // the Sound Options line and from the movie decoder for the gain itself.
 #include "game/movie_audio.h"

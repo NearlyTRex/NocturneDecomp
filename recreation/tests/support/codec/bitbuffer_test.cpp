@@ -1,12 +1,17 @@
 #include "support/codec/bitbuffer.h"
 
+#include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
 #include <cstddef>
 #include <span>
+#include <vector>
 
 namespace nocturne::support {
 namespace {
+
+using ::testing::ElementsAre;
+using ::testing::IsEmpty;
 
 constexpr std::byte kPattern{0b1011'0110};
 
@@ -49,6 +54,27 @@ TEST(SBitBuffer, RunningOutKeepsWhatWasTaken) {
     EXPECT_EQ(extractBitsFromBuffer(bits, 8, input), 1);
     EXPECT_EQ(extractBitsFromBuffer(bits, 4, input), -1);
     EXPECT_EQ(bits.bits_available, 0);
+}
+
+TEST(SBitBuffer, WrittenBitsGoLowestFirstAndWholeBytesOut) {
+    SBitBuffer bits;
+    std::vector<std::byte> output;
+    writeBitsToBuffer(bits, 4, 0b0110, output);
+    EXPECT_THAT(output, IsEmpty());
+    writeBitsToBuffer(bits, 20, 0x1234B, output);
+    EXPECT_THAT(output, ElementsAre(kPattern, std::byte{0x34}, std::byte{0x12}));
+    EXPECT_EQ(bits.bits_available, 0);
+}
+
+TEST(SBitBuffer, FlushingWritesThePartByte) {
+    SBitBuffer bits;
+    std::vector<std::byte> output;
+    writeBitsToBuffer(bits, 3, 0b1111'1101, output);
+    flushBitBuffer(bits, output);
+    EXPECT_THAT(output, ElementsAre(std::byte{0b101}));
+    EXPECT_EQ(bits.bits_available, 0);
+    flushBitBuffer(bits, output);
+    EXPECT_THAT(output, ElementsAre(std::byte{0b101}));
 }
 
 TEST(SBitBuffer, ResettingForgetsTheKeptBits) {

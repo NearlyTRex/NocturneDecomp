@@ -20,7 +20,7 @@ foreach(_lib IN LISTS _module_libs)
 endforeach()
 target_link_libraries(nocturne PRIVATE nocturne_shims
     ${SDL2_LIBRARIES} ${SDL2TTF_LIBRARIES} ${FFMPEG_LIBRARIES}
-    ${NOCTURNE_PLATFORM_LIBRARIES})
+    ${NOCTURNE_PLATFORM_LIBRARIES} ${NOCTURNE_ICONV_LIBRARIES})
 if(COMMAND nocturne_platform_finalize)
     nocturne_platform_finalize(nocturne)
 endif()

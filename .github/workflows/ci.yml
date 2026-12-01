@@ -29,7 +29,7 @@ jobs:
   # preset also runs clang-tidy over each shim as it compiles.
   build-linux:
     name: Build (${{ matrix.preset }})
-    uses: NearlyTRex/Workflows/.github/workflows/cpp-build.yml@c7ccdd2026ee4f8c9a9eb46226b9f2767842d568 # v0.2.30
+    uses: NearlyTRex/Workflows/.github/workflows/cpp-build.yml@8d2df6641034b3c12bcea6ff8c0f2054e314fd9d # v0.2.32
     permissions:
       contents: read
     strategy:
@@ -104,7 +104,7 @@ jobs:
   # release.yml has the setup.
   package-linux:
     name: Package (exe-linux-x86_64, Ubuntu 22.04)
-    uses: NearlyTRex/Workflows/.github/workflows/cpp-build.yml@c7ccdd2026ee4f8c9a9eb46226b9f2767842d568 # v0.2.30
+    uses: NearlyTRex/Workflows/.github/workflows/cpp-build.yml@8d2df6641034b3c12bcea6ff8c0f2054e314fd9d # v0.2.32
     permissions:
       contents: read
     with:
@@ -141,7 +141,7 @@ jobs:
   # works. Xcode's clang and CMake are on the runner.
   build-macos:
     name: Build (${{ matrix.preset }})
-    uses: NearlyTRex/Workflows/.github/workflows/cpp-build.yml@c7ccdd2026ee4f8c9a9eb46226b9f2767842d568 # v0.2.30
+    uses: NearlyTRex/Workflows/.github/workflows/cpp-build.yml@8d2df6641034b3c12bcea6ff8c0f2054e314fd9d # v0.2.32
     permissions:
       contents: read
     strategy:
@@ -172,11 +172,12 @@ jobs:
   # tests need nothing staged beside them; windows-tests-msvc runs them. The
   # Visual Studio environment the toolchain file checks for brings CMake and
   # Ninja. clang-cl comes from llvm-version, first on PATH: the image's own LLVM
-  # is older than its Visual Studio's STL accepts. No ccache: the workflow sets
-  # it up on Linux and macOS runners only.
+  # is older than its Visual Studio's STL accepts. ccache caches this lane too:
+  # it builds with Ninja, and the toolchain file embeds debug info in the
+  # objects (/Z7), as ccache can't cache /Zi.
   build-windows:
     name: Build (${{ matrix.preset }})
-    uses: NearlyTRex/Workflows/.github/workflows/cpp-build.yml@c7ccdd2026ee4f8c9a9eb46226b9f2767842d568 # v0.2.30
+    uses: NearlyTRex/Workflows/.github/workflows/cpp-build.yml@8d2df6641034b3c12bcea6ff8c0f2054e314fd9d # v0.2.32
     permissions:
       contents: read
     strategy:
@@ -198,6 +199,9 @@ jobs:
         cmake/ffmpeg.cmake
         cmake/platforms/windows.cmake
       cache-key: ${{ matrix.preset }}
+      # As on Linux: one build fills more than ccache's default size.
+      ccache: true
+      ccache-max-size: 2G
       # FFmpeg's configure runs under the runner's MSYS2, which needs make. With
       # MSYS2 first on PATH, ci-phase's launcher would start under MSYS2's bash
       # and the Visual Studio environment would not reach cmake, so the phases
@@ -217,7 +221,7 @@ jobs:
   # loader and heap are not Windows'.
   build-windows-tests:
     name: Build (exe-windows-x86_64 tests)
-    uses: NearlyTRex/Workflows/.github/workflows/cpp-build.yml@c7ccdd2026ee4f8c9a9eb46226b9f2767842d568 # v0.2.30
+    uses: NearlyTRex/Workflows/.github/workflows/cpp-build.yml@8d2df6641034b3c12bcea6ff8c0f2054e314fd9d # v0.2.32
     permissions:
       contents: read
     with:
@@ -251,7 +255,7 @@ jobs:
   windows-tests:
     name: Windows tests (exe-windows-x86_64)
     needs: build-windows-tests
-    uses: NearlyTRex/Workflows/.github/workflows/windows-test.yml@c7ccdd2026ee4f8c9a9eb46226b9f2767842d568 # v0.2.30
+    uses: NearlyTRex/Workflows/.github/workflows/windows-test.yml@8d2df6641034b3c12bcea6ff8c0f2054e314fd9d # v0.2.32
     permissions:
       contents: read
     with:
@@ -261,7 +265,7 @@ jobs:
   windows-tests-msvc:
     name: Windows tests (exe-windows-msvc)
     needs: build-windows
-    uses: NearlyTRex/Workflows/.github/workflows/windows-test.yml@c7ccdd2026ee4f8c9a9eb46226b9f2767842d568 # v0.2.30
+    uses: NearlyTRex/Workflows/.github/workflows/windows-test.yml@8d2df6641034b3c12bcea6ff8c0f2054e314fd9d # v0.2.32
     permissions:
       contents: read
     with:
@@ -275,7 +279,7 @@ jobs:
   # a row of timings on the run's summary page.
   recreation:
     name: Recreation
-    uses: NearlyTRex/Workflows/.github/workflows/cpp-build.yml@c7ccdd2026ee4f8c9a9eb46226b9f2767842d568 # v0.2.30
+    uses: NearlyTRex/Workflows/.github/workflows/cpp-build.yml@8d2df6641034b3c12bcea6ff8c0f2054e314fd9d # v0.2.32
     permissions:
       contents: read
     with:
@@ -315,7 +319,7 @@ jobs:
   # carries those results from run to run.
   recreation-tidy:
     name: Recreation tidy
-    uses: NearlyTRex/Workflows/.github/workflows/cpp-build.yml@c7ccdd2026ee4f8c9a9eb46226b9f2767842d568 # v0.2.30
+    uses: NearlyTRex/Workflows/.github/workflows/cpp-build.yml@8d2df6641034b3c12bcea6ff8c0f2054e314fd9d # v0.2.32
     permissions:
       contents: read
     with:
@@ -349,7 +353,7 @@ jobs:
   # omit list in pyproject.toml; everything else is held to every line and branch.
   python:
     name: Python
-    uses: NearlyTRex/Workflows/.github/workflows/python-ci.yml@c7ccdd2026ee4f8c9a9eb46226b9f2767842d568 # v0.2.30
+    uses: NearlyTRex/Workflows/.github/workflows/python-ci.yml@8d2df6641034b3c12bcea6ff8c0f2054e314fd9d # v0.2.32
     permissions:
       contents: read
     with:
@@ -365,7 +369,7 @@ jobs:
 
   lint:
     name: Lint
-    uses: NearlyTRex/Workflows/.github/workflows/lint.yml@c7ccdd2026ee4f8c9a9eb46226b9f2767842d568 # v0.2.30
+    uses: NearlyTRex/Workflows/.github/workflows/lint.yml@8d2df6641034b3c12bcea6ff8c0f2054e314fd9d # v0.2.32
     permissions:
       contents: read
     with:

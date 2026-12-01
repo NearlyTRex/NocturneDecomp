@@ -49,7 +49,8 @@ public:
                         int surface_type, int alpha, EBloodType blood_type);
     int findBloodTypeAtPosition(common::CVector3f *position, int *out_blood_type);
     int load(std::FILE *file_handle);
-    int save(std::FILE *file_handle);
+    // A heading, then the blood pools and the splats, each a count and then each one.
+    static void save(CSaveText &save);
 
     [[nodiscard]] const platform::SMRGLTextureBasic &getBloodParticleTexture() const;
     // A wall splat's texture of each shape.

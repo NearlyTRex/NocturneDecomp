@@ -25,6 +25,11 @@ set(CMAKE_SYSTEM_PROCESSOR x86_64)
 # asked, and nothing here wants the debug heap's checks.
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded")
 set(CMAKE_POLICY_DEFAULT_CMP0091 NEW)
+# Debug info in the objects (/Z7), not a shared PDB (/Zi): ccache can cache only
+# the first. CMP0141 is NEW in the top-level CMakeLists.txt; the default gives it
+# to the SDL subprojects too.
+set(CMAKE_MSVC_DEBUG_INFORMATION_FORMAT Embedded)
+set(CMAKE_POLICY_DEFAULT_CMP0141 NEW)
 
 if(CMAKE_HOST_WIN32)
     if(NOT DEFINED CMAKE_C_COMPILER)

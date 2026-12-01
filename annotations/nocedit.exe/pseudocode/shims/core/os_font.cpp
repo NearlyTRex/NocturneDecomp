@@ -20,6 +20,8 @@ const char kIniKey[] = "osFont";
 
 int s_mode = NOCTURNE_OS_FONT_AUTO;
 bool s_loaded = false;
+// What the message file asked for, before the choice above overrides it.
+int s_double_byte = 0;
 
 int clamp_mode(int mode) {
     if (mode < 0 || mode >= NOCTURNE_OS_FONT_COUNT)
@@ -59,9 +61,14 @@ extern "C" const char *nocturne_os_font_name(int mode) {
     return "Auto";
 }
 
+extern "C" int nocturne_os_font_double_byte(void) {
+    return s_double_byte;
+}
+
 extern "C" void nocturne_os_font_apply(void) {
     const int mode = nocturne_os_font_get();
 
+    s_double_byte = g_UseOSFonts != 0 ? 1 : 0;
     // AUTO writes nothing. readMessageFile has already run by the time
     // initFonts calls this, so the global holds whatever msglist.txt asked for,
     // and overwriting it would override the one mechanism the engine has for a
@@ -85,5 +92,8 @@ extern "C" const char *nocturne_os_font_name(int) {
     return "Auto";
 }
 extern "C" void nocturne_os_font_apply(void) {}
+extern "C" int nocturne_os_font_double_byte(void) {
+    return g_UseOSFonts != 0 ? 1 : 0;
+}
 
 #endif // !NOCTURNE_AUTHENTIC_MENU

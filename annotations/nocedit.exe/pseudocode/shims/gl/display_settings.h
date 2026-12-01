@@ -51,8 +51,6 @@ int nocturne_refresh_rate_get(void);
 // wrapping, and saves the choice. A saved rate it does not offer steps from
 // the start.
 int nocturne_refresh_rate_cycle(int step, int width, int height);
-// "Auto" or "144 Hz", in static storage.
-const char *nocturne_refresh_rate_label(int hz);
 
 int nocturne_vsync_get(void);
 int nocturne_vsync_cycle(int step);

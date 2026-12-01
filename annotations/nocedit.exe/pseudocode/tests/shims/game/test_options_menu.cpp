@@ -244,6 +244,31 @@ NOCTURNE_TEST(display_options_reads_the_display) {
     CHECK_EQ(display_line(D_WINDOW), std::string("Window : Fullscreen"));
     CHECK_EQ(display_line(3), std::string("Fullscreen size : Game"));
     CHECK_EQ(display_line(4), std::string("Refresh rate : Auto"));
+
+    // A rate the player picked is shown in hertz.
+    stand.reset();
+    stand.window_mode = 1;
+    stand.refresh_rate = 144;
+    display({});
+    CHECK_EQ(display_line(4), std::string("Refresh rate : 144 Hz"));
+}
+
+// Each line's label and its value are looked up apart, so a message list can
+// translate both; a key it doesn't have stays English.
+NOCTURNE_TEST(the_display_lines_translate_label_and_value) {
+    stand.reset();
+    stand.window_mode = 1;
+    stand.refresh_rate = 60;
+    stand.translations = {{"Window : ", "Tryb okna: "},         {"Fullscreen", "Pełny ekran"},
+                          {"Fullscreen size : ", "Rozmiar: "},  {"Game", "Jak w grze"},
+                          {"Refresh rate : ", "Odświeżanie: "}, {"Vertical sync : On", "VSync: Wł"},
+                          {"Widescreen : ", "Panorama: "}};
+    display({});
+    CHECK_EQ(display_line(D_WINDOW), std::string("Tryb okna: Pełny ekran"));
+    CHECK_EQ(display_line(3), std::string("Rozmiar: Jak w grze"));
+    CHECK_EQ(display_line(4), std::string("Odświeżanie: 60 Hz"));
+    CHECK_EQ(display_line(5), std::string("VSync: Wł"));
+    CHECK_EQ(display_line(6), std::string("Panorama: Pan & scan"));
 }
 
 // The halo cycles through its three modes either way; one past them is taken

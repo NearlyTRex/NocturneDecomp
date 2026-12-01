@@ -110,6 +110,15 @@ def test_a_clean_file_is_cached_and_skipped_next_time(monkeypatch, tmp_path, cap
     assert "5 files, 2 cached, 3 checked" in out
 
 
+def test_a_change_to_a_nested_config_checks_the_files_again(monkeypatch, tmp_path, capsys):
+    cache = tmp_path / "cache"
+    run_main(monkeypatch, tmp_path, "--cache-dir", str(cache))
+    capsys.readouterr()
+    (tmp_path / "src" / "core" / ".clang-tidy").write_text("Checks: '-clang-analyzer-*'\n")
+    run_main(monkeypatch, tmp_path, "--cache-dir", str(cache))
+    assert "5 files, 0 cached, 5 checked" in capsys.readouterr().out
+
+
 def test_without_a_cache_every_file_runs(monkeypatch, tmp_path, capsys):
     monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising = False)
     src, build = project(tmp_path)

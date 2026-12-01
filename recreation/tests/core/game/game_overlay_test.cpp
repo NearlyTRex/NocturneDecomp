@@ -220,6 +220,14 @@ TEST_F(COverlay480Test, ALineIsCentredInTheBottomBar) {
     letterboxUp();
 }
 
+TEST_F(COverlay480Test, ResettingTheDialogueCutsTheLineOff) {
+    say("Hello");
+    script_.resetDialogState();
+    watchText();
+    EXPECT_CALL(medium_text_, drawText).Times(0);
+    letterboxUp();
+}
+
 // A block too tall for a bar rises over the shot, half a line clear of the screen's foot. Each
 // word is long enough to take a line of its own.
 TEST_F(COverlay480Test, ALongBlockRisesOverTheShot) {

@@ -7,12 +7,12 @@
 // UNetPacket
 UNetPacket g_NetworkReceivePacket = {};
 
-// char*[500]
-char* g_MessageKeys[500] = {};
-char* g_MessageTexts[500] = {};
+// char*[1024]
+char* g_MessageKeys[1024] = {};
+char* g_MessageTexts[1024] = {};
 
-// char[500][128]
-char g_MessageKeyStorage[500][128] = {};
+// char[1024][128]
+char g_MessageKeyStorage[1024][128] = {};
 
 // int
 int g_UseOSFonts = {};

@@ -274,7 +274,9 @@ static void sync_file_flags(_FILE *f) {
 // names too. These belong here rather than in the generated system/crt.h,
 // which declares _utime as taking a void* and so needs neither.
 #if defined(_WIN32)
+#include <mutex>
 #include <sys/utime.h>
+#include <unordered_map>
 #else
 #include <utime.h>
 #endif
@@ -320,14 +322,8 @@ static _FILE *make_file_wrapper(FILE *fp) {
 // None of that is needed on Windows, where the CRT still does the translation
 // this layer exists to imitate — and neither fopencookie nor funopen exists
 // there anyway. Passing the mode string through unaltered, 't' included,
-// gets the behaviour from the runtime that originally defined it.
-#if defined(_WIN32)
-
-static FILE *fopen_text_aware(const char *path, const char *mode) {
-    return fopen(path, mode);
-}
-
-#else
+// gets the behaviour from the runtime that originally defined it, all but the
+// position after a Ctrl-Z, which text_position below puts right.
 
 static bool mode_is_text(const char *mode) {
     for (const char *p = mode; *p; ++p) {
@@ -337,12 +333,96 @@ static bool mode_is_text(const char *mode) {
     return true;
 }
 
+// Watcom's text-mode fgetc (0x005fe840) reads a Ctrl-Z as the end of the file: it
+// consumes the byte, so ftell reports the position past it, and sets the stream's
+// EOF flag, which ends reads until a seek as the flag does here. The Japanese
+// release's msglist.txt ends in one, and readMessageFile stops only once ftell
+// reaches the file's end.
+constexpr int kTextEndOfFile = 0x1A;
+
+#if defined(_WIN32)
+
+static FILE *fopen_text_aware(const char *path, const char *mode) {
+    return fopen(path, mode);
+}
+
+// The Windows CRT ends a text read at a Ctrl-Z too, but its ftell then reports
+// where its buffered read of the file got to, the end of the file. Each text
+// stream keeps its path and where it last began reading, so a position asked for
+// at the end can be put just past the Ctrl-Z the read stopped at.
+struct TextStream {
+    std::string path;
+    long read_from;
+};
+
+static std::mutex s_text_streams_lock;
+static std::unordered_map<FILE *, TextStream> s_text_streams;
+
+static void note_text_stream(FILE *fp, const std::string &path, const char *mode) {
+    if (fp == nullptr || !mode_is_text(mode))
+        return;
+    const std::lock_guard<std::mutex> hold(s_text_streams_lock);
+    s_text_streams[fp] = TextStream{path, ftell(fp)};
+}
+
+static void note_read_from(FILE *fp) {
+    const std::lock_guard<std::mutex> hold(s_text_streams_lock);
+    const auto found = s_text_streams.find(fp);
+    if (found != s_text_streams.end())
+        found->second.read_from = ftell(fp);
+}
+
+static void forget_text_stream(FILE *fp) {
+    const std::lock_guard<std::mutex> hold(s_text_streams_lock);
+    s_text_streams.erase(fp);
+}
+
+static long text_position(FILE *fp, long reported) {
+    if (!feof(fp))
+        return reported;
+    TextStream stream;
+    {
+        const std::lock_guard<std::mutex> hold(s_text_streams_lock);
+        const auto found = s_text_streams.find(fp);
+        if (found == s_text_streams.end())
+            return reported;
+        stream = found->second;
+    }
+    FILE *scan = fopen(stream.path.c_str(), "rb");
+    if (scan == nullptr)
+        return reported;
+    long position = reported;
+    if (fseek(scan, stream.read_from, SEEK_SET) == 0) {
+        for (long at = stream.read_from; at < reported; ++at) {
+            const int c = fgetc(scan);
+            if (c == EOF)
+                break;
+            if (c == kTextEndOfFile) {
+                position = at + 1;
+                break;
+            }
+        }
+    }
+    fclose(scan);
+    return position;
+}
+
+#else
+
+static void note_text_stream(FILE *, const std::string &, const char *) {}
+static void note_read_from(FILE *) {}
+static void forget_text_stream(FILE *) {}
+
+static long text_position(FILE *, long reported) {
+    return reported;
+}
+
 static size_t text_cookie_read_bytes(void *cookie, char *buf, size_t size) {
     FILE *underlying = static_cast<FILE *>(cookie);
     size_t out = 0;
     while (out < size) {
         int c = fgetc(underlying);
-        if (c == EOF)
+        if (c == EOF || c == kTextEndOfFile)
             break;
         if (c == '\r')
             continue;
@@ -353,6 +433,15 @@ static size_t text_cookie_read_bytes(void *cookie, char *buf, size_t size) {
 
 static int text_cookie_close(void *cookie) {
     return fclose(static_cast<FILE *>(cookie));
+}
+
+static bool text_cookie_seek_to(void *cookie, off_t offset, int whence, off_t *position) {
+    FILE *underlying = static_cast<FILE *>(cookie);
+    if (fseeko(underlying, offset, whence) != 0) {
+        return false;
+    }
+    *position = ftello(underlying);
+    return true;
 }
 
 // The same layer through each libc's custom-stream call: glibc's fopencookie,
@@ -368,11 +457,11 @@ static int text_cookie_write(void *cookie, const char *buf, int size) {
 }
 
 static fpos_t text_cookie_seek(void *cookie, fpos_t offset, int whence) {
-    FILE *underlying = static_cast<FILE *>(cookie);
-    if (fseeko(underlying, static_cast<off_t>(offset), whence) != 0) {
+    off_t position = 0;
+    if (!text_cookie_seek_to(cookie, static_cast<off_t>(offset), whence, &position)) {
         return -1;
     }
-    return static_cast<fpos_t>(ftello(underlying));
+    return static_cast<fpos_t>(position);
 }
 
 static FILE *open_text_cookie(FILE *underlying, const char *) {
@@ -389,11 +478,11 @@ static ssize_t text_cookie_write(void *cookie, const char *buf, size_t size) {
 }
 
 static int text_cookie_seek(void *cookie, off64_t *offset, int whence) {
-    FILE *underlying = static_cast<FILE *>(cookie);
-    if (fseeko(underlying, static_cast<off_t>(*offset), whence) != 0) {
+    off_t position = 0;
+    if (!text_cookie_seek_to(cookie, static_cast<off_t>(*offset), whence, &position)) {
         return -1;
     }
-    *offset = static_cast<off64_t>(ftello(underlying));
+    *offset = static_cast<off64_t>(position);
     return 0;
 }
 
@@ -439,7 +528,10 @@ static FILE *fopen_text_aware(const char *path, const char *mode) {
 
 _FILE *_fopen(const char *filename, const char *mode) {
     const WatcomPathUse use = watcom_mode_writes(mode) ? WatcomPathUse::Write : WatcomPathUse::Read;
-    return make_file_wrapper(fopen_text_aware(watcom_resolve_fs_path(filename, use).c_str(), mode));
+    const std::string path = watcom_resolve_fs_path(filename, use);
+    FILE *fp = fopen_text_aware(path.c_str(), mode);
+    note_text_stream(fp, path, mode);
+    return make_file_wrapper(fp);
 }
 
 // The game's paths are Windows paths, ".\\system\\nocturne.ini" in
@@ -458,6 +550,7 @@ int _rename(const char *old_filename, const char *new_filename) {
 int _fclose(_FILE *f) {
     if (!f)
         return 0;
+    forget_text_stream(_FILE_to_FILE(f));
     int rc = fclose(_FILE_to_FILE(f));
     // Only free our heap-allocated wrappers. Game static globals have
     // _link == null — leave them alone.
@@ -487,7 +580,8 @@ int _ferror(_FILE *f) {
 }
 
 long _ftell(_FILE *f) {
-    return ftell(_FILE_to_FILE(f));
+    FILE *fp = _FILE_to_FILE(f);
+    return text_position(fp, ftell(fp));
 }
 
 // rewind is defined as exactly this; spelled out, the seek can say whether it
@@ -496,6 +590,7 @@ void _rewind(_FILE *f) {
     FILE *file = _FILE_to_FILE(f);
     (void)fseek(file, 0L, SEEK_SET);
     clearerr(file);
+    note_read_from(file);
     sync_file_flags(f);
 }
 
@@ -541,20 +636,31 @@ size_t _fwrite(const void *ptr, size_t size, size_t count, _FILE *f) {
     return rc;
 }
 
-int _fseek(_FILE *f, long offset, int whence) {
-    int rc = fseek(_FILE_to_FILE(f), offset, whence);
+// After a seek: a text stream reads on from where a successful one landed.
+static int after_seek(_FILE *f, int rc) {
+    if (rc == 0)
+        note_read_from(_FILE_to_FILE(f));
     sync_file_flags(f);
     return rc;
+}
+
+int _fseek(_FILE *f, long offset, int whence) {
+    return after_seek(f, fseek(_FILE_to_FILE(f), offset, whence));
 }
 
 int _fsetpos(_FILE *f, const fpos_t *pos) {
-    int rc = fsetpos(_FILE_to_FILE(f), pos);
-    sync_file_flags(f);
-    return rc;
+    return after_seek(f, fsetpos(_FILE_to_FILE(f), pos));
 }
 
 int _fgetpos(_FILE *f, fpos_t *pos) {
-    return fgetpos(_FILE_to_FILE(f), pos);
+    FILE *fp = _FILE_to_FILE(f);
+    const int rc = fgetpos(fp, pos);
+#if defined(_WIN32)
+    // Windows' fpos_t is the byte offset itself.
+    if (rc == 0)
+        *pos = static_cast<fpos_t>(text_position(fp, static_cast<long>(*pos)));
+#endif
+    return rc;
 }
 
 int _setvbuf(_FILE *f, char *buf, int mode, size_t size) {
@@ -587,9 +693,12 @@ _FILE *_freopen(const char *filename, const char *mode, _FILE *stream) {
     if (!stream)
         return nullptr;
     const WatcomPathUse use = watcom_mode_writes(mode) ? WatcomPathUse::Write : WatcomPathUse::Read;
-    FILE *fp = freopen(watcom_resolve_fs_path(filename, use).c_str(), mode, _FILE_to_FILE(stream));
+    const std::string path = watcom_resolve_fs_path(filename, use);
+    forget_text_stream(_FILE_to_FILE(stream));
+    FILE *fp = freopen(path.c_str(), mode, _FILE_to_FILE(stream));
     if (!fp)
         return nullptr;
+    note_text_stream(fp, path, mode);
     // If the caller's stream was one of the game's static stream globals
     // (wrapper _link is null, _handle is 0/1/2), freopen redirected the
     // libc-side fd for us and the caller wants the same pointer back.

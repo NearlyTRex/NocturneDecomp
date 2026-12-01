@@ -70,9 +70,9 @@ void CWayPoint::archive(CActorArchive &actor_archive) {
         actor_archive.archiveActor(next_waypoint, "nextWayPoint");
         return;
     }
-    int adjacent_count = 0;
+    auto adjacent_count = static_cast<int>(adjacent_waypoints_.size());
     actor_archive.archiveInteger(adjacent_count, "adjCount");
-    adjacent_waypoints_.assign(static_cast<std::size_t>(std::max(adjacent_count, 0)), nullptr);
+    adjacent_waypoints_.resize(static_cast<std::size_t>(std::max(adjacent_count, 0)), nullptr);
     for (CDemonActor *&waypoint : adjacent_waypoints_) {
         actor_archive.archiveActor(waypoint, "");
     }
