@@ -49,6 +49,8 @@ using ::testing::Return;
 
 constexpr engine::EInputCodeType kReturn = engine::EInputCodeType::DIK_RETURN;
 constexpr engine::EInputCodeType kQuickLoad = engine::EInputCodeType::DIK_F9;
+constexpr engine::EInputCodeType kDown = engine::EInputCodeType::DIK_DOWN;
+constexpr engine::EInputCodeType kEscape = engine::EInputCodeType::DIK_ESCAPE;
 // The mission Test, in the set lit.set, before its hero is made.
 constexpr std::string_view kMission =
     "; mission\n7,4\n; name\nTest\n; sets\n1\nlit.set\n; types\n0\n; actors\n0\n; carried\n0\n";
@@ -173,6 +175,16 @@ protected:
         givenFile(std::format("save\\{}", name), text);
     }
 
+    // As givenSave, and listed in save\ as written at the time, for the load list.
+    void givenListedSave(const std::string &name, const std::string &text, std::time_t time) {
+        givenSave(name, text);
+        listed_.push_back({.name = name, .size = text.size(), .modified = time});
+        ON_CALL(file_system_, findFiles(std::string_view("save\\*.noc")))
+            .WillByDefault(Return(listed_));
+    }
+
+    std::vector<platform::SFileInfo> listed_;
+
     // The game's stats as the first frame of the session after a load has them.
     [[nodiscard]] std::string statsOnFirstFrame(std::string_view name) {
         std::string played;
@@ -199,10 +211,6 @@ protected:
         return lamp;
     }
 
-    static std::tm localTime(std::time_t /*timestamp*/) {
-        return {};
-    }
-
     ::testing::NiceMock<engine::MockScreenDevice> &game_screen_ = game_parts_.getScreen();
     int frames_ = 0;
     int closes_after_ = 1;
@@ -212,12 +220,6 @@ protected:
     std::vector<engine::CBitFont *> load_fonts_;
     ::testing::NiceMock<MockLoadingScreen> loading_screen_;
     engine::CIni ini_{file_system_};
-    shape::CStrList::LocalTime local_time_ = &localTime;
-    shape::SFileSelectionOwners file_selection_{.pick_list = pick_list_owners_,
-                                                .pod = nullptr,
-                                                .file_system = file_system_,
-                                                .local_time = local_time_,
-                                                .messages = messages_};
     SChapterSelectOwners owners_{.messages = messages_,
                                  .editor_tools = editor_tools_,
                                  .pick_list = pick_list_owners_,
@@ -368,6 +370,65 @@ TEST_F(CGameLoadTest, LoadingTheCurrentSaveAgainKeepsItsTextures) {
     game_.loadGame(owners_, "other.noc");
     textures_.ensureTextureLoaded(texture);
     EXPECT_EQ(game_.getCurrentSaveFile(), "other.noc");
+}
+
+// With no name, the save picked from the load list is played.
+TEST_F(CGameLoadTest, ASaveAskedForIsPickedFromTheList) {
+    givenListedSave("SLOT01.noc", saveText(9), 1);
+    pressInTurn({kReturn});
+    game_.loadGame(owners_, std::nullopt);
+    EXPECT_EQ(frames_, kOneFramePlayed);
+    EXPECT_EQ(game_.getCurrentSaveFile(), "SLOT01.noc");
+    EXPECT_TRUE(keys_in_turn_.empty());
+}
+
+// One too old to load says so, and the list is shown again.
+TEST_F(CGameLoadTest, ASaveTooOldToLoadAsksAgain) {
+    givenListedSave("OLD.noc", "CInventory 1\n", 2);
+    givenListedSave("GOOD.noc", saveText(9), 1);
+    pressInTurn({kReturn, kDown, kReturn});
+    game_.loadGame(owners_, std::nullopt);
+    EXPECT_EQ(frames_, kOneFramePlayed);
+    EXPECT_EQ(game_.getCurrentSaveFile(), "GOOD.noc");
+    EXPECT_TRUE(keys_in_turn_.empty());
+}
+
+// One that fails otherwise, here for a hero not there, ends the load; so does backing out.
+TEST_F(CGameLoadTest, ASaveThatFailsOtherwiseOrBackingOutEndsTheLoad) {
+    givenListedSave("SLOT01.noc", saveText(9, "// Heroes\n1, 0\nNobody\n"), 1);
+    pressInTurn({kReturn});
+    game_.loadGame(owners_, std::nullopt);
+    EXPECT_EQ(frames_, 0);
+    EXPECT_EQ(editor_tools_.getWindowCount(), 0U);
+    pressInTurn({kEscape});
+    game_.loadGame(owners_, std::nullopt);
+    EXPECT_EQ(frames_, 0);
+    EXPECT_FALSE(game_.is_loading);
+}
+
+// With Ctrl held the file dialog lists save\'s .noc files instead, in capitals.
+TEST_F(CGameLoadTest, ControlAsksWithTheFileDialog) {
+    givenListedSave("SLOT01.noc", saveText(9), 1);
+    givenSave("SLOT01.NOC", saveText(9));
+    game_parts_.hold(engine::EInputCodeType::DIK_LCONTROL, true);
+    pressInTurn({kReturn});
+    game_.loadGame(owners_, std::nullopt);
+    game_parts_.hold(engine::EInputCodeType::DIK_LCONTROL, false);
+    EXPECT_EQ(frames_, kOneFramePlayed);
+    EXPECT_EQ(game_.getCurrentSaveFile(), "SLOT01.NOC");
+}
+
+// Backing out of the file dialog loads nothing; the save in play is offered when it is a .noc.
+TEST_F(CGameLoadTest, ControlsFileDialogBackedOutOfLoadsNothing) {
+    givenListedSave("SLOT01.noc", saveText(9), 1);
+    game_.loadGame(owners_, "SLOT01.noc");
+    frames_ = 0;
+    game_parts_.hold(engine::EInputCodeType::DIK_LCONTROL, true);
+    pressInTurn({kEscape});
+    game_.loadGame(owners_, std::nullopt);
+    game_parts_.hold(engine::EInputCodeType::DIK_LCONTROL, false);
+    EXPECT_EQ(frames_, 0);
+    EXPECT_TRUE(keys_in_turn_.empty());
 }
 
 // F9, confirmed, ends the session for the quick save, which is loaded in the menu's font and

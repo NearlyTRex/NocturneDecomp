@@ -409,6 +409,11 @@ private:
                        .show_chapter_select =
                            [this](core::EChapterSelectMode mode) {
                                game_.showChapterSelect(chapter_select_owners_, mode);
+                           },
+                       .save_slots = save_slots_,
+                       .load_game =
+                           [this](std::optional<std::string_view> save_filename) {
+                               game_.loadGame(chapter_select_owners_, save_filename);
                            }}};
     core::CLevelLoader level_loader_{{.dosio = dosio_,
                                       .screen = screen_,
@@ -468,6 +473,7 @@ private:
         .script = script_,
         .events = events_,
         .save_slots = save_slots_,
+        .file_selection = file_selection_owners_,
         .editor_tools = editor_tools_,
         .build_version = nocturne::kBuildVersion,
         .fire = fire_effect_,

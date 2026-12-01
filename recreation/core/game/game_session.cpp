@@ -1,6 +1,5 @@
 #include "common/error/error.h"
 #include "common/video/presentation.h"
-#include "core/actor/notported.h"
 #include "core/charactr/deathstate.h"
 #include "core/dcamera/demoncamera.h"
 #include "core/dfont/dfont.h"
@@ -177,7 +176,7 @@ void CGame::setScreenResolutionAndDisplayFangs(const SGameSessionOwners &session
 //   processHotkeys' goggles
 // deferred: a client leaving a game whose host stopped answering or ended it (the decomp's
 //   NETPLAY), with CNetGame::initializeNetworkToJoin
-// deferred: the pause menu's Load game, with promptLoadGame
+// The pause menu's Load game asks for a save, which the session ends for.
 // deferred: the pause menu's Warps, greyed out under a letterbox (the decomp's CHEAT_MENU), with
 //   the warps menu
 // The pause menu holds the sound where it is (the decomp's PAUSE_SOUND), in place of the
@@ -213,7 +212,6 @@ void CGame::setScreenResolutionAndDisplayFangs(const SGameSessionOwners &session
 // deferred: BW1's and BW3's NewSet event raised after a set change, with the set change's event
 // deferred: the host disconnecting after a death, and no Game Over menu in a network game (the
 //   decomp's NETPLAY), with CNetGame::initializeNetworkToHost and initializeNetworkToJoin
-// deferred: the Game Over menu's Load game, with promptLoadGame
 // The enemies dead are counted as the session ends.
 // deferred: retail's force feedback stepped after the sound starts and stops, with
 //   CForceFeedback::processEvent
@@ -415,7 +413,8 @@ bool CGame::showPauseMenu(const SGameSessionOwners &session) {
     }
     switch (choice) {
     case kLoadGameItem:
-        quitNotPorted("CGame", "promptLoadGame");
+        promptLoadGame(session);
+        break;
     case kSaveGameItem:
         saveGame(session);
         break;
@@ -465,7 +464,8 @@ void CGame::skipCinematic(const SGameSessionOwners &session) {
 }
 
 // Escape on it shows it again. It ends once the window closes, which the original's never did.
-void CGame::showGameOverMenu(const SGameSessionOwners &session) const {
+// Load game asks for a save and ends it, whether one is picked or not.
+void CGame::showGameOverMenu(const SGameSessionOwners &session) {
     const support::CNewMsg &messages = session.messages;
     shape::CPickList menu(session.pick_list);
     menu.add(messages.getLocalizedString("Load game"));
@@ -475,7 +475,8 @@ void CGame::showGameOverMenu(const SGameSessionOwners &session) const {
         choice = menu.displayChoicesAndWaitForInput(messages.getLocalizedString("Game Over"),
                                                     kNoSelection);
         if (choice == kGameOverLoadItem) {
-            quitNotPorted("CGame", "promptLoadGame");
+            promptLoadGame(session);
+            return;
         }
     }
 }

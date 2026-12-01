@@ -9,6 +9,7 @@
 #include <gtest/gtest.h>
 
 #include <climits>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <type_traits>
@@ -61,7 +62,8 @@ TEST(CGame, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CGame::processFrame),
                                  void (CGame::*)(const SGameSessionOwners &)>);
     static_assert(std::is_same_v<decltype(&CGame::loadGame),
-                                 void (CGame::*)(const SChapterSelectOwners &, std::string_view)>);
+                                 void (CGame::*)(const SChapterSelectOwners &,
+                                                 std::optional<std::string_view>)>);
     static_assert(
         std::is_same_v<decltype(&CGame::showChapterSelect),
                        void (CGame::*)(const SChapterSelectOwners &, EChapterSelectMode)>);

@@ -83,9 +83,9 @@ void stepAmbientLight(const SGameSessionOwners &session, float step) {
 // deferred: the debug display's virtual directors, its key left to a debug movie while one is
 //   armed, with CDemonSet::renderVirtualDirectors
 // Neither a save nor a quick save is offered under a letterbox, and the quick save's message shows
-// whether it wrote or not. The original saved, or asked to quick load, on every frame F2, F6 or
-// F9 was held.
-// deferred: loading, not in a network game, with promptLoadGame
+// whether it wrote or not. The original saved, or asked to load, on every frame F2, F3, F6 or F9
+// was held.
+// deferred: no load asked for in a network game (the decomp's NETPLAY), with CNetGame's sessions
 // deferred: the script debug keys while not paused: running or stopping the script in the script
 //   view, resuming it, and resetting its dialog, with CScript::resetDialogState
 // nocedit 0x004dcee0
@@ -108,6 +108,9 @@ void CGame::processHotkeys(const SGameSessionOwners &session) {
     }
     if (takeAction(EGameAction::SaveGame) && letterbox_mode == ELetterbox::Off) {
         saveGame(session);
+    }
+    if (takeAction(EGameAction::LoadGame)) {
+        promptLoadGame(session);
     }
     if (takeAction(EGameAction::QuickSave) && letterbox_mode == ELetterbox::Off) {
         saveGame(session, kQuickSaveFile);

@@ -29,6 +29,7 @@
 #include "engine/zraster/zraster.h"
 #include "platform/mrgltexturebasic.h"
 #include "platform/rendervertex.h"
+#include "shape/edittool/fileselection.h"
 #include "shape/edittool/strlist.h"
 #include "sound/sndmain/sndmain.h"
 #include "support/newmsg/newmsg.h"
@@ -179,6 +180,12 @@ protected:
                             .local_time = local_time_,
                             .messages = messages_,
                             .content = game_parts_.getContent()}};
+    // The file dialog's, over the fixture's disk.
+    shape::SFileSelectionOwners file_selection_{.pick_list = pick_list_owners_,
+                                                .pod = nullptr,
+                                                .file_system = file_system_,
+                                                .local_time = local_time_,
+                                                .messages = messages_};
     SGameSessionOwners session_{.console = console_,
                                 .camera = *set_parts_.camera,
                                 .flashlight = *set_parts_.flashlight,
@@ -186,6 +193,7 @@ protected:
                                 .script = script_,
                                 .events = events_,
                                 .save_slots = save_slots_,
+                                .file_selection = file_selection_,
                                 .editor_tools = editor_tools_,
                                 .build_version = "1.2.3 (test)",
                                 .fire = fire_,

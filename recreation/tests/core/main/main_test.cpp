@@ -324,7 +324,9 @@ protected:
                  .build_version = "0.1.0",
                  .attract_movies = attract_movies_,
                  .play_movie = {},
-                 .show_chapter_select = {}}};
+                 .show_chapter_select = {},
+                 .save_slots = save_slots_,
+                 .load_game = {}}};
     CLevelLoader level_loader_{{.dosio = dosio_,
                                 .screen = screen_,
                                 .special = special_,

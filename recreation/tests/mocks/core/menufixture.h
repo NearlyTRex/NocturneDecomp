@@ -2,6 +2,7 @@
 
 #include "core/dfont/dfont.h"
 #include "core/game/chapterselectmode.h"
+#include "core/game/saveslots.h"
 #include "core/inivar/inivar.h"
 #include "core/menu/attractmovies.h"
 #include "core/menu/menu.h"
@@ -17,6 +18,7 @@
 #include "shape/edittool/edcontrols.h"
 #include "shape/edittool/editortools.h"
 #include "shape/edittool/picklist.h"
+#include "shape/edittool/strlist.h"
 #include "sound/sndmain/sndmain.h"
 #include "support/newmsg/newmsg.h"
 #include "tests/mocks/core/menufontfiles.h"
@@ -177,6 +179,14 @@ protected:
     // Each chapter select START opened, and what a test does while one is open.
     std::vector<EChapterSelectMode> chapter_selects_;
     std::function<void()> on_chapter_select_;
+    // Each load LOAD and CONTINUE asked for: the save named, or none for one asked for.
+    std::vector<std::optional<std::string>> loads_;
+    shape::CStrList::LocalTime local_time_ = [](std::time_t) { return std::tm{}; };
+    CSaveSlots save_slots_{{.file_system = file_system_,
+                            .dosio = dosio_,
+                            .local_time = local_time_,
+                            .messages = messages_,
+                            .content = game_parts_.getContent()}};
     shape::SPickListOwners pick_list_owners_{.controls = controls_,
                                              .keys = keys_,
                                              .menu_input = menu_input_,
@@ -209,12 +219,21 @@ protected:
                              .build_version = "X",
                              .attract_movies = attract_movies_,
                              .play_movie = std::bind_front(&CMenuFixture::recordMovie, this),
-                             .show_chapter_select = [this](EChapterSelectMode mode) {
-                                 chapter_selects_.push_back(mode);
-                                 if (on_chapter_select_) {
-                                     on_chapter_select_();
-                                 }
-                             }};
+                             .show_chapter_select =
+                                 [this](EChapterSelectMode mode) {
+                                     chapter_selects_.push_back(mode);
+                                     if (on_chapter_select_) {
+                                         on_chapter_select_();
+                                     }
+                                 },
+                             .save_slots = save_slots_,
+                             .load_game =
+                                 [this](std::optional<std::string_view> save_filename) {
+                                     loads_.emplace_back(save_filename);
+                                     if (on_chapter_select_) {
+                                         on_chapter_select_();
+                                     }
+                                 }};
     CMenu menu_{menu_owners_};
 };
 

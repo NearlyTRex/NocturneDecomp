@@ -1,4 +1,5 @@
 #include "common/text/ascii.h"
+#include "common/text/path.h"
 #include "common/text/scanformat.h"
 #include "common/text/textlines.h"
 #include "common/text/textscanner.h"
@@ -8,6 +9,7 @@
 #include "core/fire/fireeffect.h"
 #include "core/game/game.h"
 #include "core/game/savefile.h"
+#include "core/game/saveslots.h"
 #include "core/gore/gore.h"
 #include "core/hero/hero.h"
 #include "core/level/levelloader.h"
@@ -16,6 +18,8 @@
 #include "core/script/script.h"
 #include "core/set/demonset.h"
 #include "engine/dosio/dosio.h"
+#include "engine/keys/inputcodetype.h"
+#include "engine/keys/keys.h"
 #include "shape/edittool/editortools.h"
 #include "support/newmsg/newmsg.h"
 
@@ -30,6 +34,8 @@
 namespace nocturne::core {
 namespace {
 
+// What the file dialog lists in save\.
+constexpr std::string_view kSaveFilePattern = "*.noc";
 // The frames the loading screen counts out for a save, in every game.
 constexpr int kLoadingFrames = 9;
 // What a save older than any that can be loaded starts with.
@@ -64,13 +70,11 @@ std::optional<int> readSaveVersion(common::CTextScanner &scanner) {
 // is decompressed as it is read, which leaves none of that file's errors, nor the check that the
 // whole stream was read. Its other mode, for the editor's actor import, read a save without
 // playing it. Loading is over however the load ends, where the original's error boxes left it set.
-// An old save, a hero not found or a fifth hero ends the load: the original went round again for
-// the same file after an old one, read on from the file it had closed after a missing hero, and
-// wrote past its list for a fifth. The local hero is the first, as getLocalHero has it, whatever
-// the save's index says.
-// deferred: asking for a save when none is given: the save list, or with Ctrl the file dialog
-//   offering the last .noc (the decomp's SAVE_SLOTS), and asking again after an old save, with the
-//   main menu's LOAD and CONTINUE
+// With no name the save is asked for, and asked for again after one too old to load. A named save
+// too old to load, a hero not found or a fifth hero ends the load: the original went round again
+// for the same file after an old one, read on from the file it had closed after a missing hero,
+// and wrote past its list for a fifth. The local hero is the first, as getLocalHero has it,
+// whatever the save's index says.
 // deferred: clearing the events' game flags first, with CEventList::resetGameFlags
 // deferred: the light filters the script added before its first wait put back (the decomp's
 //   LIGHT_FILTER_LOAD), with C3DSLight::addFilter
@@ -86,15 +90,54 @@ std::optional<int> readSaveVersion(common::CTextScanner &scanner) {
 // bw1 0x004d6990
 // bw2 0x004bbf70
 // bw3 0x004bdfb0
-void CGame::loadGame(const SChapterSelectOwners &owners, std::string_view save_filename) {
+void CGame::loadGame(const SChapterSelectOwners &owners,
+                     std::optional<std::string_view> save_filename) {
     engine::CBitFont *const font = owners.editor_tools.getEditorFont();
     owners.editor_tools.setEditorFont(owners_.fonts.getMenuFont());
     is_loading = true;
-    if (readSave(owners, save_filename)) {
-        playMission(owners);
+    std::optional<std::string> name =
+        save_filename ? std::optional<std::string>(*save_filename) : askForSave(owners.session);
+    while (name) {
+        const ESaveRead read = readSave(owners, *name);
+        if (read == ESaveRead::Started) {
+            playMission(owners);
+            break;
+        }
+        name =
+            !save_filename && read == ESaveRead::TooOld ? askForSave(owners.session) : std::nullopt;
     }
     is_loading = false;
     owners.editor_tools.setEditorFont(font);
+}
+
+// deferred: BW3's .sav saves, with a manifest key for the save's layout
+// nocedit 0x004e36f0
+// nocturne 0x004a6570
+// bw1 0x004d85f0
+// bw2 0x004bdb10
+// bw3 0x004bfa40
+void CGame::promptLoadGame(const SGameSessionOwners &session) {
+    chapter_reload_filename_ = askForSave(session);
+}
+
+// The decomp's save list is the way in (SAVE_SLOTS), which a pad can work; Ctrl reaches the
+// original's file dialog.
+std::optional<std::string> CGame::askForSave(const SGameSessionOwners &session) const {
+    if (owners_.keys.getKeyState(engine::EInputCodeType::DIK_LCONTROL) == 0) {
+        return session.save_slots.pickLoadSlot(session.pick_list, session.editor_tools,
+                                               current_save_file_);
+    }
+    std::string name;
+    if (common::equalsIgnoringAsciiCase(common::pathExtension(current_save_file_),
+                                        kSaveExtension)) {
+        name = current_save_file_;
+    }
+    if (!session.editor_tools.showFileSelectionDialog(
+            session.file_selection, session.messages.getLocalizedString("Select file to load"),
+            kSaveDirectory, kSaveFilePattern, name, true)) {
+        return std::nullopt;
+    }
+    return name;
 }
 
 void CGame::playMission(const SChapterSelectOwners &owners) {
@@ -104,7 +147,7 @@ void CGame::playMission(const SChapterSelectOwners &owners) {
                std::exchange(chapter_reload_filename_, std::nullopt)) {
         owners.editor_tools.setEditorFont(owners_.fonts.getMenuFont());
         is_loading = true;
-        if (!readSave(owners, *reload)) {
+        if (readSave(owners, *reload) != ESaveRead::Started) {
             break;
         }
         owners.mission.run(*this, owners.session);
@@ -113,13 +156,13 @@ void CGame::playMission(const SChapterSelectOwners &owners) {
     owners.editor_tools.setEditorFont(font);
 }
 
-bool CGame::readSave(const SChapterSelectOwners &owners, std::string_view filename) {
+CGame::ESaveRead CGame::readSave(const SChapterSelectOwners &owners, std::string_view filename) {
     owners.loading_screen.show(kLoadingFrames, false, CLevelLoader::kRandomImage);
     const std::optional<std::string> file = owners_.dosio.readFile(kSaveDirectory, filename);
     if (!file) {
         owners.editor_tools.showError(
             owners.messages.getLocalizedString("Can't open saved game file."));
-        return false;
+        return ESaveRead::Failed;
     }
     const bool keep_assets = common::equalsIgnoringAsciiCase(current_save_file_, filename);
     if (!keep_assets) {
@@ -131,14 +174,14 @@ bool CGame::readSave(const SChapterSelectOwners &owners, std::string_view filena
     if (!version) {
         owners.editor_tools.showMessage(
             std::format("Can't load old save game file {}.  Sorry.", filename));
-        return false;
+        return ESaveRead::TooOld;
     }
     owners.mission.readMissionFile(scanner, keep_assets);
     if (!readSaveHeroes(owners, scanner) || !owners.mission.startMission()) {
-        return false;
+        return ESaveRead::Failed;
     }
     readSaveState(owners.session, scanner, *version);
-    return true;
+    return ESaveRead::Started;
 }
 
 bool CGame::readSaveHeroes(const SChapterSelectOwners &owners, common::CTextScanner &scanner) {

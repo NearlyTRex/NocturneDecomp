@@ -133,6 +133,13 @@ TEST_F(CGameHotkeysTest, AQuickLoadAsksFirst) {
     EXPECT_EQ(editor_tools_.getWindowCount(), 0U);
 }
 
+// F3 asks for a save from the load list, which with no save says so.
+TEST_F(CGameHotkeysTest, LoadAsksForASave) {
+    EXPECT_CALL(raw_input_, getNextKeypress(_)).WillOnce(::testing::Return('x'));
+    press({EInputCodeType::DIK_F3});
+    EXPECT_EQ(editor_tools_.getWindowCount(), 0U);
+}
+
 // Ctrl+S asks for the name, Escape there saving nothing.
 TEST_F(CGameHotkeysTest, CtrlSAsksForASavesName) {
     type("\x1b");

@@ -233,6 +233,38 @@ TEST_F(CSaveSlotsTest, TheAutosaveAndANewSaveWithEverySlotTakenCantBePicked) {
     EXPECT_EQ(pick({kReturn, kDown, kReturn, kEscape}), std::nullopt);
 }
 
+// The load list opens on the save in play, in any case, or the first row without it.
+TEST_F(CSaveSlotsTest, TheLoadListOpensOnTheSaveInPlay) {
+    givenSave("A.noc", "castle1", 3);
+    givenSave("B.noc", "castle1", 2);
+    givenSave("C.noc", "castle1", 1);
+    pressInTurn({kReturn});
+    EXPECT_EQ(save_slots_.pickLoadSlot(pick_list_owners_, editor_tools_, "b.NOC"), "B.noc");
+    pressInTurn({kDown, kReturn});
+    EXPECT_EQ(save_slots_.pickLoadSlot(pick_list_owners_, editor_tools_, "B.noc"), "C.noc");
+    pressInTurn({kReturn});
+    EXPECT_EQ(save_slots_.pickLoadSlot(pick_list_owners_, editor_tools_, "other.msn"), "A.noc");
+    pressInTurn({kEscape});
+    EXPECT_EQ(save_slots_.pickLoadSlot(pick_list_owners_, editor_tools_, "B.noc"), std::nullopt);
+}
+
+// With no save an error box says so, and nothing is listed.
+TEST_F(CSaveSlotsTest, TheLoadListWithoutASaveSaysSo) {
+    EXPECT_CALL(raw_input_, getNextKeypress(_)).WillOnce(::testing::Return('x'));
+    EXPECT_EQ(save_slots_.pickLoadSlot(pick_list_owners_, editor_tools_, ""), std::nullopt);
+    EXPECT_EQ(editor_tools_.getWindowCount(), 0U);
+}
+
+// The newest of any name, the first listed of those written at once; none without a save.
+TEST_F(CSaveSlotsTest, TheNewestSaveIsTheOneWrittenLast) {
+    EXPECT_EQ(save_slots_.findNewestSave(), std::nullopt);
+    listSave("SLOT01.noc", 1, 100);
+    listSave("MINE.noc", 1, 300);
+    listSave("AUTO.noc", 1, 300);
+    listSave("SLOT02.noc", 1, 200);
+    EXPECT_EQ(save_slots_.findNewestSave(), "MINE.noc");
+}
+
 TEST_F(CSaveSlotsTest, NoSavesListsNothing) {
     save_slots_.refresh();
     EXPECT_THAT(save_slots_.getSlots(), IsEmpty());

@@ -127,10 +127,6 @@ protected:
                     ThrowsMessage<common::CFatalError>(StrEq("no model gabriela.dfm here")));
     }
 
-    static std::tm localTime(std::time_t /*timestamp*/) {
-        return {};
-    }
-
     // Frames a list may stay open once the keys are pressed, before the test ends.
     static constexpr int kIdleFrameLimit = 6;
 
@@ -139,12 +135,6 @@ protected:
     std::string ini_text_ = "[Game]\r\n";
     ::testing::NiceMock<MockLoadingScreen> loading_screen_;
     engine::CIni ini_{file_system_};
-    shape::CStrList::LocalTime local_time_ = &localTime;
-    shape::SFileSelectionOwners file_selection_{.pick_list = pick_list_owners_,
-                                                .pod = nullptr,
-                                                .file_system = file_system_,
-                                                .local_time = local_time_,
-                                                .messages = messages_};
     SChapterSelectOwners owners_{.messages = messages_,
                                  .editor_tools = editor_tools_,
                                  .pick_list = pick_list_owners_,

@@ -61,8 +61,9 @@ struct SGameSessionOwners {
     CDemonSet &set;
     CScript &script;
     CEventList &events;
-    // The save list a save not given a name picks from.
+    // The save list a save not given a name picks from, and the file dialog Ctrl opens for a load.
     CSaveSlots &save_slots;
+    const shape::SFileSelectionOwners &file_selection;
     shape::CEditorTools &editor_tools;
     std::string_view build_version;
     CFireEffect &fire;
@@ -183,8 +184,10 @@ public:
     // One frame of play, drawn. Public as playerControls is.
     void processFrame(const SGameSessionOwners &session);
     // save\save_filename's mission loaded in the menu's font and played, then each save a session
-    // asks for in its place, as a game is loaded.
-    void loadGame(const SChapterSelectOwners &owners, std::string_view save_filename);
+    // asks for in its place, as a game is loaded. With no name the save is asked for, and asked
+    // for again after one too old to load.
+    void loadGame(const SChapterSelectOwners &owners,
+                  std::optional<std::string_view> save_filename);
     // A story to play, or a chapter of one, then the mission it starts with is loaded and its
     // heroes made.
     void showChapterSelect(const SChapterSelectOwners &owners, EChapterSelectMode select_mode);
@@ -387,9 +390,16 @@ private:
     // Runs the mission loaded, then each save a session asks for in its place, loaded in the
     // menu's font, until one asks for none or won't load. The editor's font is as it was after.
     void playMission(const SChapterSelectOwners &owners);
-    // save\filename's mission, heroes and state, the mission started; false, after saying why,
-    // when it can't be.
-    [[nodiscard]] bool readSave(const SChapterSelectOwners &owners, std::string_view filename);
+    // A save asked for, to be loaded once the session ends; none asked for when backed out.
+    void promptLoadGame(const SGameSessionOwners &session);
+    // The save list, or with Ctrl held the file dialog offering the save in play where it is a
+    // .noc; nothing when backed out.
+    [[nodiscard]] std::optional<std::string> askForSave(const SGameSessionOwners &session) const;
+    // How a save's reading went: its mission started, or not, the save too old to read at all.
+    enum class ESaveRead : std::uint8_t { Started, TooOld, Failed };
+    // save\filename's mission, heroes and state, the mission started; after saying why when it
+    // can't be.
+    [[nodiscard]] ESaveRead readSave(const SChapterSelectOwners &owners, std::string_view filename);
     // The heroes a save names, as the mission's; false, after an error box, when one isn't a hero
     // there or there are more than a mission holds.
     [[nodiscard]] static bool readSaveHeroes(const SChapterSelectOwners &owners,
@@ -402,8 +412,8 @@ private:
     void askQuickLoad(const SGameSessionOwners &session);
     // The master lights as the save loaded last holds them, if one does, once.
     void restoreSavedLightStates(CDemonSet &set);
-    // Shown again until Quit is picked, or the window closes.
-    void showGameOverMenu(const SGameSessionOwners &session) const;
+    // Shown again until Quit is picked, Load game asks for a save, or the window closes.
+    void showGameOverMenu(const SGameSessionOwners &session);
     void processKeyboardControls(const SGameSessionOwners &session, SPlayerInput &input);
     // The keyboard's controls, then the mouse's movement from the screen's centre, where the
     // cursor is put back, turning or strafing and looking where it beats the keys.

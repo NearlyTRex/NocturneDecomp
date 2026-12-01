@@ -4,6 +4,7 @@
 #include "core/menu/menu.h"
 #include "engine/keys/inputcodetype.h"
 #include "engine/rawinput.h"
+#include "platform/filesystem.h"
 #include "platform/gamepad.h"
 #include "shape/edittool/editortools.h"
 #include "tests/mocks/core/menufixture.h"
@@ -16,8 +17,12 @@
 #include <array>
 #include <chrono>
 #include <cstdint>
+#include <ctime>
 #include <functional>
+#include <initializer_list>
+#include <optional>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -315,17 +320,17 @@ TEST_F(CMainMenuTest, ASubmenuClearsTheInputThatOpenedIt) {
     EXPECT_EQ(menu_.showMainGameMenu(), 99);
 }
 
-// PLAY, then START, then Cancel back on the main menu, a press a frame; the keys given are held
-// with START's press.
+// PLAY, then START, or the item that many down from CONTINUE, then Cancel back on the main menu,
+// a press a frame; the keys given are held with the item's press.
 class CMainMenuStartTest : public CMainMenuTest {
 protected:
-    void chooseStart(const std::vector<EInputCodeType> &held) {
-        on_frame_ = [this, &held](int frame) {
+    void chooseStart(const std::vector<EInputCodeType> &held, int downs = 1) {
+        on_frame_ = [this, &held, downs](int frame) {
             if (frame == 1) {
                 press(EInputCodeType::DIK_RETURN);
-            } else if (frame == 2) {
+            } else if (frame <= 1 + downs) {
                 press(EInputCodeType::DIK_DOWN);
-            } else if (frame == 3) {
+            } else if (frame == 2 + downs) {
                 for (const EInputCodeType code : held) {
                     press(code);
                 }
@@ -337,6 +342,16 @@ protected:
             }
         };
         EXPECT_EQ(menu_.showMainGameMenu(), 99);
+    }
+
+    // The saves in save\, each listed as written at its time.
+    void givenSaveFiles(std::initializer_list<std::pair<std::string, std::time_t>> saves) {
+        std::vector<platform::SFileInfo> listed;
+        for (const auto &[name, time] : saves) {
+            listed.push_back({.name = name, .size = 1, .modified = time});
+        }
+        ON_CALL(file_system_, findFiles(std::string_view("save\\*.noc")))
+            .WillByDefault(Return(listed));
     }
 
     std::vector<int> music_after_;
@@ -369,6 +384,33 @@ TEST_F(CMainMenuStartTest, ShiftAloneOpensTheStories) {
     EXPECT_THAT(chapter_selects_, ElementsAre(EChapterSelectMode::kStories));
 }
 
+// LOAD asks for the save, the music stopped while it plays and back with the moon after.
+TEST_F(CMainMenuStartTest, LoadAsksForASave) {
+    std::vector<int> music_during;
+    on_chapter_select_ = [&] { music_during.push_back(sound_main_.countActiveSfx()); };
+    chooseStart({}, 2);
+    EXPECT_THAT(loads_, ElementsAre(std::nullopt));
+    EXPECT_THAT(music_during, ElementsAre(0));
+    EXPECT_THAT(music_after_, ElementsAre(1));
+    EXPECT_TRUE(chapter_selects_.empty());
+}
+
+// CONTINUE loads the save written last, the autosave or any other.
+TEST_F(CMainMenuStartTest, ContinueLoadsTheNewestSave) {
+    givenSaveFiles({{"SLOT01.NOC", 300}, {"AUTO.NOC", 100}, {"mine.noc", 300}});
+    chooseStart({}, 0);
+    EXPECT_THAT(loads_, ElementsAre(std::optional<std::string>("SLOT01.NOC")));
+    EXPECT_THAT(music_after_, ElementsAre(1));
+}
+
+// With no save CONTINUE says so in a box, and loads nothing.
+TEST_F(CMainMenuStartTest, ContinueWithoutASaveSaysSo) {
+    EXPECT_CALL(raw_input_, getNextKeypress(::testing::_)).WillOnce(Return('x'));
+    chooseStart({}, 0);
+    EXPECT_TRUE(loads_.empty());
+    EXPECT_EQ(editor_tools_.getWindowCount(), 0U);
+}
+
 // Each is reached from its submenu with one press a frame.
 class CMainMenuSubmenuTest
     : public CMainMenuTest,
@@ -389,12 +431,8 @@ TEST_P(CMainMenuSubmenuTest, AScreenNotPortedYetQuits) {
 constexpr EInputCodeType kDown = EInputCodeType::DIK_DOWN;
 constexpr EInputCodeType kReturn = EInputCodeType::DIK_RETURN;
 
-INSTANTIATE_TEST_SUITE_P(PlayAndMultiplayer, CMainMenuSubmenuTest,
-                         ::testing::Values(std::pair{std::vector{kReturn, kReturn},
-                                                     std::string("CGame::loadGame")},
-                                           std::pair{std::vector{kReturn, kDown, kDown, kReturn},
-                                                     std::string("CGame::loadGame")},
-                                           std::pair{std::vector{kDown, kReturn, kReturn},
+INSTANTIATE_TEST_SUITE_P(Multiplayer, CMainMenuSubmenuTest,
+                         ::testing::Values(std::pair{std::vector{kDown, kReturn, kReturn},
                                                      std::string("core::hostNetworkGame")},
                                            std::pair{std::vector{kDown, kReturn, kDown, kReturn},
                                                      std::string("core::joinNetworkGame")}));

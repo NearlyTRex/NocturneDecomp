@@ -28,7 +28,6 @@
 #include "platform/filesystem.h"
 #include "shape/edittool/editortools.h"
 #include "tests/mocks/core/missionfixture.h"
-#include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/overlayscreen.h"
 #include "tests/mocks/core/testhero.h"
 #include "tests/mocks/platform/mockrenderer.h"
@@ -151,6 +150,13 @@ protected:
         const std::uint32_t tone = sound_main_.startSfx("tone.wav");
         EXPECT_NE(tone, 0U);
         return tone;
+    }
+
+    // A save in save\ for the load list to show.
+    void givenAListedSave() {
+        ON_CALL(file_system_, findFiles(std::string_view("save\\*.noc")))
+            .WillByDefault(Return(std::vector<platform::SFileInfo>{
+                {.name = "SLOT01.noc", .size = 1, .modified = 0}}));
     }
 
     // Escape pressed for the session's next frame to take.
@@ -563,15 +569,23 @@ TEST_F(CGameSessionTest, AQuitNotConfirmedPlaysOn) {
     EXPECT_EQ(frames_, 2);
 }
 
-TEST_F(CGameSessionTest, ThePauseMenusOtherItemsAreNotPortedYet) {
-    const auto pick = [this](std::size_t downs) {
-        escape();
-        std::vector<engine::EInputCodeType> keys(downs, kDown);
-        keys.push_back(kReturn);
-        pressInTurn(keys);
-        static_cast<void>(play(kGuardFrames));
-    };
-    expectEachQuitsNotPorted("CGame", {{"promptLoadGame", [&] { pick(2); }}});
+// Load game's save, picked from the list, ends the session for it as the menu closes.
+TEST_F(CGameSessionTest, LoadGameEndsTheSessionForTheSavePicked) {
+    givenAListedSave();
+    escape();
+    pressInTurn({kDown, kDown, kReturn, kReturn});
+    EXPECT_EQ(play(kGuardFrames), 0);
+    EXPECT_EQ(frames_, 0);
+    EXPECT_TRUE(keys_in_turn_.empty());
+}
+
+// Backing out of Load game's list plays on.
+TEST_F(CGameSessionTest, LoadGameBackedOutOfPlaysOn) {
+    givenAListedSave();
+    escape();
+    pressInTurn({kDown, kDown, kReturn, kEscape});
+    EXPECT_EQ(play(2), 0);
+    EXPECT_EQ(frames_, 2);
 }
 
 // Save game opens the save list, and backing out of it plays on.
@@ -771,12 +785,16 @@ TEST_F(CGameSessionTest, TheGameOverMenuWaitsForQuit) {
     EXPECT_TRUE(keys_in_turn_.empty());
 }
 
-TEST_F(CGameSessionTest, TheGameOverMenusLoadGameIsNotPortedYet) {
+// Load game asks for a save and closes the menu, whether one is picked or not.
+TEST_F(CGameSessionTest, TheGameOverMenusLoadGameClosesIt) {
+    givenAListedSave();
     givenADeadHero();
     game_parts_.hold(engine::EInputCodeType::DIK_RETURN, true);
-    pressInTurn({kReturn});
-    const auto play_on = [this] { static_cast<void>(play(kGuardFrames)); };
-    expectEachQuitsNotPorted("CGame", {{"promptLoadGame", play_on}});
+    pressInTurn({kReturn, kEscape});
+    EXPECT_EQ(play(kGuardFrames), 0);
+    EXPECT_EQ(frames_, 1);
+    EXPECT_TRUE(keys_in_turn_.empty());
+    EXPECT_EQ(editor_tools_.getWindowCount(), 0U);
 }
 
 // The output starts once the first frame is shown, and stops as the session ends, before the
