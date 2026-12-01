@@ -5,6 +5,25 @@
 These archives hold the engine only. The PODs and original executables are not redistributable,
 so you need your own copy of **Nocturne** (1999) to play.
 
+## Getting the game files from your discs
+
+You don't have to run the game's installer. With Python 3 and this release's **Source code**
+archive (below), the project's extractor reads the discs directly, on any system:
+
+```sh
+python3 scripts/Python/extract_release.py "Nocturne cd1.iso" "Nocturne cd2.iso" -o ~/Games/Nocturne
+```
+
+- Run it from the unpacked source folder. On Windows, use `py` in place of `python3`.
+- Name every disc of the set, in any order: an `.iso`, a `.bin` from a `.bin`/`.cue` rip, or a
+  folder (a mounted disc, or an unzipped download).
+- On a multi-language release, pick one with `--language German`; English otherwise.
+- Add `--list` to see what it would write without writing anything.
+
+The folder it writes is laid out like a fresh install, cutscenes included. Use it wherever the
+steps below say "install folder". More options are in
+[docs/extracting-game-files.md](https://github.com/{repository}/blob/{tag}/docs/extracting-game-files.md).
+
 ## Which build?
 
 Every platform comes in two flavours:
