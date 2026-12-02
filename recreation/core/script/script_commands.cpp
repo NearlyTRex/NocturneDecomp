@@ -29,20 +29,10 @@ using Result = CScript::CommandResult;
 
 // The longest argument each command takes is one shorter than the original's buffer for it.
 constexpr std::size_t kMaxShortArgument = 100;
-constexpr std::size_t kMaxMissionName = 200;
 constexpr std::size_t kMaxText = 300;
 constexpr std::size_t kMaxDisplayMessage = 0x400;
 // setTimeFactor's range: faster than stopped, up to four times the normal speed.
 constexpr float kMaxTimeFactor = 4.0F;
-
-Result checkArgument(SScriptStatement &statement, std::size_t max_length) {
-    const std::expected<std::string, std::string> argument =
-        parseArgument(statement.rest, max_length);
-    if (!argument) {
-        return std::unexpected(argument.error());
-    }
-    return {};
-}
 
 // A command that takes nothing: anything after its name is extra.
 Result checkNothing(CScript & /*script*/, SScriptStatement & /*statement*/) {
@@ -63,10 +53,6 @@ Result checkBeginFadeOut(CScript & /*script*/, SScriptStatement &statement) {
         statement.owners.game.beginFadeOut(statement.focus, statement.owners.camera);
     }
     return {};
-}
-
-Result checkMissionName(CScript & /*script*/, SScriptStatement &statement) {
-    return checkArgument(statement, kMaxMissionName);
 }
 
 // "(sound)": the sound name, played as the set's ambient sound when running.
@@ -368,7 +354,7 @@ const CScript::SCommand *CScript::findCommand(std::string_view name) {
         SCommand{.name = "breakPoint", .check = &checkBreakPoint, .runs = true},
         SCommand{.name = "cancelCameraHold", .check = &checkNothing},
         SCommand{.name = "cancelWalkTo", .check = &checkCancelWalkTo},
-        SCommand{.name = "chainToMission", .check = &checkMissionName},
+        SCommand{.name = "chainToMission", .check = &checkChainToMission, .runs = true},
         SCommand{.name = "clearActorVariable", .check = &checkClearActorVariable},
         SCommand{.name = "createExplosion", .check = &checkEventCommand},
         SCommand{.name = "dbSay", .check = &checkDbSay},

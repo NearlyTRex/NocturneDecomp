@@ -52,6 +52,7 @@ struct SDialogLook;
 struct SEmbeddedGame;
 struct SFace;
 struct SControlMode;
+struct SActStats;
 struct SControls;
 struct SFigureScene;
 struct SFontSpec;

@@ -7,6 +7,7 @@
 #include <optional>
 #include <span>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace nocturne::engine {
@@ -226,6 +227,34 @@ struct SGameCredits {
     std::optional<SCreditsTwoColumn> two_column;
 
     bool operator==(const SGameCredits &) const = default;
+};
+
+// A stat the act's stats screen shows: the act's play time, or its body count.
+enum class EActStat : std::uint8_t {
+    Time,
+    Kills,
+};
+
+// A layout of the act's stats over their picture as the next mission loads, and the prompt to go
+// on once it has; picture points. Each of the lines is its heading and its value, wrapped to
+// wrap_width and centred between the column's inclusive edges from top; the prompt's right edge
+// and foot are at prompt_right and prompt_foot.
+struct SActStats {
+    std::string id;
+    std::vector<EActStat> lines{EActStat::Time, EActStat::Kills};
+    std::string image;
+    SPictureFit fit;
+    std::string font;
+    int column_left = 0;
+    int column_right = 0;
+    int top = 0;
+    int wrap_width = 0;
+    int prompt_right = 0;
+    int prompt_foot = 0;
+    int text_colour = 0;
+    int shadow_colour = 0;
+
+    bool operator==(const SActStats &) const = default;
 };
 
 // An action's default codes in a control mode; none leaves it unbound.
@@ -930,6 +959,34 @@ struct SDeath {
     bool operator==(const SDeath &) const = default;
 };
 
+// What a started mission that the last one chained to waits for, after a set that shows the act's
+// stats: a key, under a prompt; the keys held let go; or nothing.
+enum class EContinueWait : std::uint8_t {
+    Key,
+    Release,
+    None,
+};
+
+// Going on to the mission the last one chained to.
+struct SNextMission {
+    // Nocturne's waits for a key, BW2's for the keys to be let go, and BW1's and BW3's for
+    // nothing.
+    EContinueWait continue_wait = EContinueWait::Key;
+
+    bool operator==(const SNextMission &) const = default;
+};
+
+// What a set is in the game's terms. act_stats names the layout a mission that ends there and
+// chains on shows the act's stats in; none makes it a place missions start from, as Nocturne's
+// headquarters is: no stats, the next mission loading behind a fixed picture and going straight
+// on. A set without a table, and no default, shows no stats but loads and waits as any other.
+struct SSetMeaning {
+    std::string id;
+    std::optional<std::string> act_stats;
+
+    bool operator==(const SSetMeaning &) const = default;
+};
+
 // A weapon the game knows: a weapon actor of the class, or one it derives from, and of the model
 // and the actor's name when they are given, matched in either case. Each value an actor takes
 // comes from the most specific weapon that gives it: one naming the actor first, then one naming
@@ -1140,6 +1197,10 @@ struct SGameContent {
     std::optional<SDifficulty> difficulty;
     std::optional<SScriptRun> script;
     std::optional<SDeath> death;
+    std::optional<SNextMission> next_mission;
+    // [sets.<name>], by the set file's stem; "default" is the sets' without their own. None
+    // shows no stats, as BW2 shows none.
+    std::vector<SSetMeaning> sets;
     // [[weapons.weapon]], by id.
     std::vector<SWeaponSpec> weapons;
     // Each HUD element none of whose table a package gives is where Nocturne's is.
@@ -1153,6 +1214,8 @@ struct SGameContent {
     std::optional<SStatusBars> status_bars;
     std::optional<SMessageLine> message_line;
     std::optional<SGameCredits> credits;
+    // [menu.act_stats.<id>], by id.
+    std::vector<SActStats> act_stats;
     std::optional<SMenuLayout> menu;
     // By id; a later package's replaces an earlier one's with the same id.
     std::vector<SFontSpec> fonts;
@@ -1189,12 +1252,21 @@ struct SGameContent {
 
 struct SMergedGameContent {
     SGameContent content;
-    // A story naming a loading picture or another story that no package has.
+    // A story naming a loading picture or another story, or a set naming act stats, that no
+    // package has.
     std::vector<std::string> notes;
 };
 
 // The packages' content, first loaded first. A later package's value wins, and its story or
 // loading picture replaces an earlier one with the same id where it stands; new ones go at the end.
+// Sets' names are compared ignoring case.
 [[nodiscard]] SMergedGameContent mergeGameContent(std::span<const SGameContent *const> in_order);
+
+// The set's [sets.<name>] table, its name compared ignoring case, or without one the default's;
+// none when there is neither.
+[[nodiscard]] const SSetMeaning *findSetMeaning(const SGameContent &content,
+                                                std::string_view set_name);
+// The act's stats layout by its id, or none when no package has it.
+[[nodiscard]] const SActStats *findActStats(const SGameContent &content, std::string_view id);
 
 } // namespace nocturne::engine

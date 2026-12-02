@@ -208,8 +208,6 @@ bool CScript::takeFocusActorChanged() {
 // deferred: noting a line the dialogue database doesn't hold in the script's pick list, while
 //   checking too, with the script editor
 // deferred: running cancelCameraHold, ending the camera's hold, with the virtual director
-// deferred: running chainToMission, naming the next mission and ending this one, with
-//   CDemonMission::setMissionName
 // deferred: running clearActorVariable, clearing the variable, with
 //   CEventList::setActorVariable
 // deferred: end noting the mission's end for the helper-death fix (the decomp's

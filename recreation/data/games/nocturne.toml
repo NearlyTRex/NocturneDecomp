@@ -43,6 +43,22 @@ end_line = "end"
 marker = "\\"
 heading = "b"
 
+# After a mission that chains on, the act's time and body count down the right of the stats image
+# as the next one loads; once it has, the prompt to go on in its bottom-right corner
+[menu.act_stats.standard]
+lines = ["time", "kills"]
+image = "stats"
+fit = "keep_aspect"
+font = "theme"
+column_left = 448
+column_right = 639
+top = 240
+wrap_width = 192
+prompt_right = 639
+prompt_foot = 475
+text_colour = 0xf8
+shadow_colour = 0
+
 # The moon turning into place, 30 bats flying three courses across it once it has, two layers of
 # cloud drifting over, and the title's 30 frames on top, 12 a second; past them, held on the first
 [menu.backdrop.sky_scene]
@@ -292,6 +308,23 @@ steps_per_frame = 201
 # A dead hero's screen closes on them after four seconds, unless Enter ends the session first
 [features.death]
 fades = true
+
+# Once a chained mission has started, a key goes on to it
+[features.next_mission]
+continue = "key"
+
+# ==================================================================================================
+# sets: what each set is in the game's terms, by its file's stem; default for the sets without
+# their own
+# ==================================================================================================
+
+# A mission that ends in a set and chains on shows the act's stats
+[sets.default]
+act_stats = "standard"
+
+# The headquarters, where the agents are sent from, shows none
+[sets.hq]
+act_stats = false
 
 # ==================================================================================================
 # weapons: each weapon the missions place, by its class and model. The language's itemlist.txt

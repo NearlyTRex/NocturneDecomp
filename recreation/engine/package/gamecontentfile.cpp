@@ -78,6 +78,12 @@ constexpr std::array<std::pair<std::string_view, EPictureAnchor>, 3> kPictureAnc
     {{"centre", EPictureAnchor::Centre},
      {"left", EPictureAnchor::Left},
      {"right", EPictureAnchor::Right}}};
+constexpr std::array<std::pair<std::string_view, EActStat>, 2> kActStatLines{
+    {{"time", EActStat::Time}, {"kills", EActStat::Kills}}};
+constexpr std::array<std::pair<std::string_view, EContinueWait>, 3> kContinueWaits{
+    {{"key", EContinueWait::Key},
+     {"release", EContinueWait::Release},
+     {"none", EContinueWait::None}}};
 constexpr int kMaxFramesPerSecond = 1000;
 // A hero type's flags fit a byte.
 constexpr int kMaxHeroType = 0xff;
@@ -1290,6 +1296,19 @@ TomlResult<SDeath> readDeath(const toml::table &table) {
     return SDeath{.fades = *fades};
 }
 
+TomlResult<SNextMission> readNextMission(const toml::table &table) {
+    constexpr std::string_view kWhere = "next_mission: ";
+    if (TomlResult<void> keys = rejectUnknownKeys(table, kWhere, {"continue"}); !keys) {
+        return std::unexpected(keys.error());
+    }
+    const TomlResult<EContinueWait> wait =
+        readKeyword(table, kWhere, "continue", SNextMission{}.continue_wait, kContinueWaits);
+    if (!wait) {
+        return std::unexpected(wait.error());
+    }
+    return SNextMission{.continue_wait = *wait};
+}
+
 // A one-character string, as a marker in the text.
 TomlResult<char> readCharacter(const toml::table &table, std::string_view where,
                                std::string_view key) {
@@ -1545,6 +1564,134 @@ TomlResult<SGameCredits> readCredits(const toml::table &table) {
     }
     credits.fit = *fit;
     return credits;
+}
+
+// Each of the table's tables under key, by its name, read by read with its errors named under
+// it; none when the key is left out.
+template <typename T>
+TomlResult<std::vector<T>> readNamedTables(const toml::table &table, std::string_view key,
+                                           TomlResult<T> (*read)(const toml::table &,
+                                                                 std::string_view, std::string)) {
+    const TomlResult<const toml::table *> found = readTable(table, "", key);
+    if (!found) {
+        return std::unexpected(found.error());
+    }
+    std::vector<T> tables;
+    if (*found == nullptr) {
+        return tables;
+    }
+    for (const auto &[name, node] : **found) {
+        const std::string where = std::format("{}.{}: ", key, name.str());
+        if (!std::ranges::all_of(name.str(), isIdCharacter)) {
+            return std::unexpected(
+                std::format("{}not a name of letters, digits, '.', '_' and '-'", where));
+        }
+        const toml::table *inner = node.as_table();
+        if (inner == nullptr) {
+            return std::unexpected(std::format("{}not a table", where));
+        }
+        TomlResult<T> value = read(*inner, where, std::string(name.str()));
+        if (!value) {
+            return std::unexpected(value.error());
+        }
+        tables.push_back(std::move(*value));
+    }
+    return tables;
+}
+
+// The stats a layout shows, in order; Nocturne's time then kills when the key is left out.
+TomlResult<std::vector<EActStat>> readActStatLines(const toml::table &table,
+                                                   std::string_view where) {
+    const toml::node *node = table.get("lines");
+    if (node == nullptr) {
+        return SActStats{}.lines;
+    }
+    const std::string known = std::format("{}, {}", kActStatLines[0].first, kActStatLines[1].first);
+    const toml::array *array = node->as_array();
+    if (array == nullptr || array->empty()) {
+        return std::unexpected(std::format("{}lines: not a list of {}", where, known));
+    }
+    std::vector<EActStat> lines;
+    for (const toml::node &line : *array) {
+        const std::optional<std::string_view> name = line.value<std::string_view>();
+        const auto *const found =
+            name ? std::ranges::find(kActStatLines, *name,
+                                     &std::pair<std::string_view, EActStat>::first)
+                 : kActStatLines.end();
+        if (found == kActStatLines.end()) {
+            return std::unexpected(std::format("{}lines: not a list of {}", where, known));
+        }
+        lines.push_back(found->second);
+    }
+    return lines;
+}
+
+TomlResult<SActStats> readActStats(const toml::table &table, std::string_view where,
+                                   std::string id) {
+    if (TomlResult<void> keys = rejectUnknownKeys(
+            table, where,
+            {"lines", "image", "fit", "anchor", "font", "column_left", "column_right", "top",
+             "wrap_width", "prompt_right", "prompt_foot", "text_colour", "shadow_colour"});
+        !keys) {
+        return std::unexpected(keys.error());
+    }
+    SActStats stats;
+    stats.id = std::move(id);
+    TomlResult<std::vector<EActStat>> lines = readActStatLines(table, where);
+    if (!lines) {
+        return std::unexpected(lines.error());
+    }
+    stats.lines = std::move(*lines);
+    for (const auto &[key, field] :
+         {std::pair{"image", &stats.image}, std::pair{"font", &stats.font}}) {
+        TomlResult<std::string> value = readRequiredString(table, where, key);
+        if (!value) {
+            return std::unexpected(value.error());
+        }
+        *field = std::move(*value);
+    }
+    if (TomlResult<void> read = readIntegers(
+            table, where,
+            {{.key = "column_left", .field = &stats.column_left, .low = 0, .high = kMaxPictureX},
+             {.key = "column_right", .field = &stats.column_right, .low = 0, .high = kMaxPictureX},
+             {.key = "top", .field = &stats.top, .low = 0, .high = kMaxPictureY},
+             {.key = "wrap_width", .field = &stats.wrap_width, .low = 1, .high = kMaxPictureX + 1},
+             {.key = "prompt_right", .field = &stats.prompt_right, .low = 0, .high = kMaxPictureX},
+             {.key = "prompt_foot", .field = &stats.prompt_foot, .low = 0, .high = kMaxPictureY},
+             {.key = "text_colour", .field = &stats.text_colour, .low = 0, .high = kMaxColour},
+             {.key = "shadow_colour",
+              .field = &stats.shadow_colour,
+              .low = kNoMenuShadow,
+              .high = kMaxColour}});
+        !read) {
+        return std::unexpected(read.error());
+    }
+    const TomlResult<SPictureFit> fit = readPictureFit(table, where);
+    if (!fit) {
+        return std::unexpected(fit.error());
+    }
+    stats.fit = *fit;
+    return stats;
+}
+
+// A set's meaning: act_stats, false or the id of the layout it shows the act's stats in.
+TomlResult<SSetMeaning> readSetMeaning(const toml::table &table, std::string_view where,
+                                       std::string id) {
+    if (TomlResult<void> keys = rejectUnknownKeys(table, where, {"act_stats"}); !keys) {
+        return std::unexpected(keys.error());
+    }
+    const toml::node *node = table.get("act_stats");
+    if (node == nullptr) {
+        return std::unexpected(std::format("{}act_stats: missing", where));
+    }
+    SSetMeaning set{.id = std::move(id), .act_stats = std::nullopt};
+    if (const std::optional<std::string_view> layout = node->value<std::string_view>();
+        layout && !layout->empty() && std::ranges::all_of(*layout, isIdCharacter)) {
+        set.act_stats = std::string(*layout);
+    } else if (const std::optional<bool> shows = node->value<bool>(); !shows || *shows) {
+        return std::unexpected(std::format("{}act_stats: not false or a layout's id", where));
+    }
+    return set;
 }
 
 // A fixed-length list of whole numbers from low to high.
@@ -2840,7 +2987,7 @@ TomlResult<SMenuLayout> readMenu(const toml::table &table) {
              "text_fonts", "trademark",   "page_tops", "title",      "item",
              "footer",     "calibration", "options",   "sound",      "slider",
              "attract",    "music",       "styles",    "backdrop",   "credits",
-             "startup"});
+             "act_stats",  "startup"});
         !keys) {
         return std::unexpected(keys.error());
     }
@@ -3657,6 +3804,22 @@ std::string formatVersionArt(const auto &version) {
     return text;
 }
 
+std::string formatActStats(const SActStats &stats) {
+    std::string lines;
+    for (const EActStat line : stats.lines) {
+        lines += std::format("{}{}", lines.empty() ? "" : ", ",
+                             quoteToml(getKeywordName(line, kActStatLines)));
+    }
+    return std::format("\n[menu.act_stats.{}]\nimage = {}\n{}font = {}\nlines = [{}]\n"
+                       "column_left = {}\ncolumn_right = {}\ntop = {}\nwrap_width = {}\n"
+                       "prompt_right = {}\nprompt_foot = {}\ntext_colour = 0x{:x}\n"
+                       "shadow_colour = {}\n",
+                       quoteToml(stats.id), quoteToml(stats.image), formatPictureFit(stats.fit),
+                       quoteToml(stats.font), lines, stats.column_left, stats.column_right,
+                       stats.top, stats.wrap_width, stats.prompt_right, stats.prompt_foot,
+                       stats.text_colour, stats.shadow_colour);
+}
+
 std::string formatStartup(const SStartup &startup) {
     std::string text = std::format(
         "\n[menu.startup]\n{}picture_alpha = 0x{:x}\nreturn_alpha = 0x{:x}\nlabel_font = {}\n"
@@ -3906,11 +4069,11 @@ TomlResult<void> readSteps(const std::array<std::function<TomlResult<void>()>, C
 }
 
 // The menu section's tables beside its own layout.
-constexpr std::array<std::string_view, 4> kMenuSectionTables{"styles", "backdrop", "credits",
-                                                             "startup"};
+constexpr std::array<std::string_view, 5> kMenuSectionTables{"styles", "backdrop", "credits",
+                                                             "act_stats", "startup"};
 
-// [menu]: the parts' styles, the title backdrop, the credits, startup, and the menus' layout when
-// the table has keys of its own.
+// [menu]: the parts' styles, the title backdrop, the credits, the act's stats, startup, and the
+// menus' layout when the table has keys of its own.
 TomlResult<void> readMenuSection(const toml::table &table, SGameContent &content) {
     TomlResult<std::optional<SFrontEndParts>> styles =
         readOptionalTable<SFrontEndParts>(table, "styles", readFrontEnd);
@@ -3918,9 +4081,18 @@ TomlResult<void> readMenuSection(const toml::table &table, SGameContent &content
         return std::unexpected(std::format("menu: {}", styles.error()));
     }
     content.front_end = std::move(*styles).value_or(SFrontEndParts{});
-    if (TomlResult<void> read = readSteps<3>(
+    if (TomlResult<void> read = readSteps<4>(
             {[&] { return readPresentTable(table, "backdrop", content, readTitleBackdrop); },
              [&] { return readInto<SGameCredits>(table, "credits", readCredits, content.credits); },
+             [&] -> TomlResult<void> {
+                 TomlResult<std::vector<SActStats>> layouts =
+                     readNamedTables<SActStats>(table, "act_stats", readActStats);
+                 if (!layouts) {
+                     return std::unexpected(layouts.error());
+                 }
+                 content.act_stats = std::move(*layouts);
+                 return {};
+             },
              [&] { return readInto<SStartup>(table, "startup", readStartup, content.startup); }});
         !read) {
         return std::unexpected(std::format("menu: {}", read.error()));
@@ -4070,7 +4242,7 @@ TomlResult<void> readHudSection(const toml::table &table, SGameContent &content)
 
 // [features]: how the game's own features behave.
 TomlResult<void> readFeaturesSection(const toml::table &table, SGameContent &content) {
-    return readSteps<5>({
+    return readSteps<6>({
         [&] { return readInto<SBattery>(table, "battery", readBattery, content.battery); },
         [&] {
             return readInto<SFlashlight>(table, "flashlight", readFlashlight, content.flashlight);
@@ -4080,6 +4252,10 @@ TomlResult<void> readFeaturesSection(const toml::table &table, SGameContent &con
         },
         [&] { return readInto<SScriptRun>(table, "script", readScriptRun, content.script); },
         [&] { return readInto<SDeath>(table, "death", readDeath, content.death); },
+        [&] {
+            return readInto<SNextMission>(table, "next_mission", readNextMission,
+                                          content.next_mission);
+        },
     });
 }
 
@@ -4234,6 +4410,12 @@ TomlResult<SGameContent> readGameContent(const toml::table &table) {
             return std::unexpected(result.error());
         }
     }
+    TomlResult<std::vector<SSetMeaning>> sets =
+        readNamedTables<SSetMeaning>(table, "sets", readSetMeaning);
+    if (!sets) {
+        return std::unexpected(sets.error());
+    }
+    content.sets = std::move(*sets);
     TomlResult<std::optional<SControls>> controls =
         readOptionalTable<SControls>(table, "controls", readControls);
     if (!controls) {
@@ -4269,6 +4451,9 @@ std::string formatGameContentTables(const SGameContent &content) {
     std::string text = formatFrontEndParts(content.front_end);
     if (content.credits) {
         text += formatCredits(*content.credits);
+    }
+    for (const SActStats &stats : content.act_stats) {
+        text += formatActStats(stats);
     }
     if (content.menu) {
         text += formatMenu(*content.menu);
@@ -4320,6 +4505,14 @@ std::string formatGameContentTables(const SGameContent &content) {
     }
     if (const std::optional<SDeath> &death = content.death) {
         text += std::format("\n[features.death]\nfades = {}\n", death->fades);
+    }
+    if (const std::optional<SNextMission> &next = content.next_mission) {
+        text += std::format("\n[features.next_mission]\ncontinue = {}\n",
+                            quoteToml(getKeywordName(next->continue_wait, kContinueWaits)));
+    }
+    for (const SSetMeaning &set : content.sets) {
+        text += std::format("\n[sets.{}]\nact_stats = {}\n", quoteToml(set.id),
+                            set.act_stats ? quoteToml(*set.act_stats) : "false");
     }
     text += formatHudPlaces(content);
     for (const SWeaponSpec &weapon : content.weapons) {

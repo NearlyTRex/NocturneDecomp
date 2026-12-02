@@ -131,6 +131,16 @@ TEST_F(CScriptProcessTest, GtfoShowsItsMessageAndEndsTheMission) {
     frame();
 }
 
+// chainToMission names the mission to go on to, trimmed, and ends this one, the script held on it.
+TEST_F(CScriptProcessTest, ChainToMissionAsksForTheNextMissionAndEndsThisOne) {
+    load("chainToMission(  town2  )\nletterbox(true)\n");
+    frame();
+    EXPECT_EQ(mission_.getPendingMissionName(), "town2");
+    EXPECT_TRUE(script_.isMissionEnded());
+    frame();
+    EXPECT_FALSE(letterboxed());
+}
+
 TEST_F(CScriptProcessTest, DebugShowsItsMessageAndRunsOn) {
     load("debug(Here)\nletterbox(true)\nidle\n");
     frame(1);

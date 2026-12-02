@@ -204,7 +204,13 @@ public:
     // recording, for the debug display's key to start and stop. The frame rate is above zero.
     void armMovieRecording(const SMovieSettings &settings);
     [[nodiscard]] bool isMovieRecording() const;
-    void displayActStats();
+    // The act's play time and body count as the layout lays them over its image, both then added
+    // to the game's and the play time started again from nothing.
+    void displayActStats(const support::CNewMsg &messages, const engine::SActStats &layout);
+    // What the packages' next mission waits for once the mission chained to has started: a key,
+    // under a prompt in the corner of the stats' layout when there is one, the keys held let go,
+    // or nothing.
+    void waitToContinue(const support::CNewMsg &messages, const engine::SActStats *layout);
     // The heading, then the act's play time and the game's, in seconds, and the enemies dead as
     // the last session ended and those killed in the acts before, as a save holds them.
     void saveGameStats(CSaveText &save) const;

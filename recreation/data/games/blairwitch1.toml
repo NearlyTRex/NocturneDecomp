@@ -75,6 +75,21 @@ end_line = "end"
 marker = "\\"
 heading = "b"
 
+# The act's stats as Nocturne shows them; nothing prompts, as nothing waits
+[menu.act_stats.standard]
+lines = ["time", "kills"]
+image = "stats"
+fit = "keep_aspect"
+font = "theme"
+column_left = 448
+column_right = 639
+top = 240
+wrap_width = 192
+prompt_right = 639
+prompt_foot = 475
+text_colour = 0xf8
+shadow_colour = 0
+
 [menu.startup]
 fit = "keep_aspect"
 picture_alpha = 0x8000
@@ -269,6 +284,20 @@ steps_per_frame = 1551
 # A dead hero's screen closes on them after four seconds, unless Enter ends the session first
 [features.death]
 fades = true
+
+# A chained mission goes straight on once it has started
+[features.next_mission]
+continue = "none"
+
+# ==================================================================================================
+# sets: what each set is in the game's terms, by its file's stem; default for the sets without
+# their own
+# ==================================================================================================
+
+# A mission that ends in any set and chains on shows the act's stats, the headquarters' first
+# among them
+[sets.default]
+act_stats = "standard"
 
 # ==================================================================================================
 # weapons: each weapon the missions place or the cheats give, by its class and model. The

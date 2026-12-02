@@ -24,7 +24,7 @@ namespace nocturne::core {
 struct SScriptOwners {
     const engine::CDosIo &dosio;
     shape::CEditorTools &editor_tools;
-    const CDemonMission &mission;
+    CDemonMission &mission;
     CEventList &events;
     CDemonSet &set;
     CSound &sound;
@@ -190,6 +190,7 @@ private:
     static CommandResult checkBreakPoint(CScript &script, SStatement &statement);
     static CommandResult checkDebug(CScript &script, SStatement &statement);
     static CommandResult checkEnd(CScript &script, SStatement &statement);
+    static CommandResult checkChainToMission(CScript &script, SStatement &statement);
     static CommandResult checkGtfo(CScript &script, SStatement &statement);
     // The label goto and gosub name, which is the rest of the line.
     [[nodiscard]] std::expected<std::size_t, std::string>

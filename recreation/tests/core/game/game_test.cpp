@@ -72,7 +72,12 @@ TEST(CGame, PublicInterface) {
     static_assert(
         std::is_same_v<decltype(&CGame::displayBitmap), void (CGame::*)(char *, int, int)>);
     static_assert(std::is_same_v<decltype(&CGame::slamDT), void (CGame::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CGame::displayActStats), void (CGame::*)()>);
+    static_assert(
+        std::is_same_v<decltype(&CGame::displayActStats),
+                       void (CGame::*)(const support::CNewMsg &, const engine::SActStats &)>);
+    static_assert(
+        std::is_same_v<decltype(&CGame::waitToContinue),
+                       void (CGame::*)(const support::CNewMsg &, const engine::SActStats *)>);
     static_assert(std::is_same_v<decltype(&CGame::finishAct), void (CGame::*)()>);
     static_assert(std::is_same_v<decltype(&CGame::rollCredits), void (CGame::*)()>);
 }

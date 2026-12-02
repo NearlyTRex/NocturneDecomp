@@ -9,8 +9,10 @@
 
 #include <expected>
 #include <format>
+#include <optional>
 #include <string>
 #include <string_view>
+#include <tuple>
 
 namespace nocturne::engine {
 namespace {
@@ -67,6 +69,17 @@ SGameContent fullContent() {
     content.difficulty = SDifficulty{.options = true};
     content.script = SScriptRun{.steps_per_frame = 1551};
     content.death = SDeath{.fades = false};
+    content.next_mission = SNextMission{.continue_wait = EContinueWait::Release};
+    // In the order a read gives them, by name.
+    content.sets = {{.id = "HQ", .act_stats = std::nullopt},
+                    {.id = "default", .act_stats = "standard"}};
+    // A layout of its own ahead of the shipped one, as its name sorts.
+    SActStats kills_only = getShippedGameContent().act_stats.front();
+    kills_only.id = "kills.only";
+    kills_only.lines = {EActStat::Kills};
+    kills_only.fit = {.fit = EPictureFit::Stretch, .anchor = EPictureAnchor::Centre};
+    kills_only.shadow_colour = -1;
+    content.act_stats = {kills_only, getShippedGameContent().act_stats.front()};
     content.health_bar = SHealthBar{.place = {.anchor = EHudAnchor::Left, .x = 639, .y = 479}};
     content.inventory_panel =
         SInventoryPanel{.place = {.anchor = EHudAnchor::TopLeft, .x = 1, .y = 2}};
@@ -342,6 +355,10 @@ constexpr std::string_view kTwoColumnKeys =
     "centre_left = 100\ncentre_right = 400\nleft_x = 100\nright_x = 300\ntop_strip_bottom = 30\n"
     "bottom_strip_top = 439\nstrip_colour = 0\ntext_colour = 0\nheading_colour = 0\n"
     "shadow_colour = 0\nscroll_speed = 32\nstart_y = 480\n";
+// The act's stats' strings and numbers but wrap_width.
+constexpr std::string_view kActStatsNumbers =
+    "[menu.act_stats.s]\nimage = 'i'\nfont = 'f'\ncolumn_left = 1\ncolumn_right = 2\ntop = 3\n"
+    "prompt_right = 4\nprompt_foot = 5\ntext_colour = 6\nshadow_colour = -1\n";
 
 INSTANTIATE_TEST_SUITE_P(
     Credits, CGameContentErrorTest,
@@ -502,6 +519,42 @@ INSTANTIATE_TEST_SUITE_P(
         SBadCase{"[features.death]\nseconds = 4",
                  "features: death: seconds: not a key this file takes"},
         SBadCase{"[features.death]", "features: death: fades: missing"},
+        SBadCase{"[features.next_mission]\nstats = true",
+                 "features: next_mission: stats: not a key this file takes"},
+        SBadCase{"[features.next_mission]\ncontinue = 'click'",
+                 "features: next_mission: continue: not one of key, release, none"},
+        SBadCase{"menu.act_stats = 1", "menu: act_stats: not a [act_stats] table"},
+        SBadCase{"[menu.act_stats]\ns = 1", "menu: act_stats.s: not a table"},
+        SBadCase{"[menu.act_stats.'a b']\nimage = 'i'",
+                 "menu: act_stats.a b: not a name of letters, digits, '.', '_' and '-'"},
+        SBadCase{"[menu.act_stats.s]\nmusic = 'm'",
+                 "menu: act_stats.s: music: not a key this file takes"},
+        SBadCase{"[menu.act_stats.s]\nlines = 'time'",
+                 "menu: act_stats.s: lines: not a list of time, kills"},
+        SBadCase{"[menu.act_stats.s]\nlines = []",
+                 "menu: act_stats.s: lines: not a list of time, kills"},
+        SBadCase{"[menu.act_stats.s]\nlines = ['time', 'deaths']",
+                 "menu: act_stats.s: lines: not a list of time, kills"},
+        SBadCase{"[menu.act_stats.s]\nlines = [1]",
+                 "menu: act_stats.s: lines: not a list of time, kills"},
+        SBadCase{"[menu.act_stats.s]\nfont = 'theme'", "menu: act_stats.s: image: missing"},
+        SBadCase{"[menu.act_stats.s]\nimage = 'i'", "menu: act_stats.s: font: missing"},
+        SBadCase{"[menu.act_stats.s]\nimage = 'i'\nfont = 'f'\ncolumn_left = 640",
+                 "menu: act_stats.s: column_left: not from 0 to 639"},
+        SBadCase{std::string(kActStatsNumbers) + "wrap_width = 0",
+                 "menu: act_stats.s: wrap_width: not from 1 to 640"},
+        SBadCase{std::string(kActStatsNumbers) + "wrap_width = 1",
+                 "menu: act_stats.s: fit: missing"},
+        SBadCase{"sets = 1", "sets: not a [sets] table"},
+        SBadCase{"[sets]\nhq = false", "sets.hq: not a table"},
+        SBadCase{"[sets.'h q']\nact_stats = false",
+                 "sets.h q: not a name of letters, digits, '.', '_' and '-'"},
+        SBadCase{"[sets.hq]\nmusic = 'm'", "sets.hq: music: not a key this file takes"},
+        SBadCase{"[sets.hq]", "sets.hq: act_stats: missing"},
+        SBadCase{"[sets.hq]\nact_stats = true", "sets.hq: act_stats: not false or a layout's id"},
+        SBadCase{"[sets.hq]\nact_stats = ''", "sets.hq: act_stats: not false or a layout's id"},
+        SBadCase{"[sets.hq]\nact_stats = 'a b'", "sets.hq: act_stats: not false or a layout's id"},
+        SBadCase{"[sets.hq]\nact_stats = 1", "sets.hq: act_stats: not false or a layout's id"},
         SBadCase{"looks.iris = 1", "looks: iris: not a [iris] table"},
         SBadCase{"[looks.iris]\nspeed = 1", "looks: iris: speed: not a key this file takes"},
         SBadCase{"[looks.iris]\nblack_frames = 1", "looks: iris: opens_session: missing"},
@@ -1304,6 +1357,54 @@ INSTANTIATE_TEST_SUITE_P(
         SBadCase{"[stories.select.story_list]\nfull_install_probe = 'a.pod'\nloading_frames = 1\n"
                  "[[stories.select.story_list.difficulty]]\nlabel = 'Hard'\npuzzle = 2",
                  "stories: select: story_list: difficulty 1: puzzle: not from 0 to 1"}));
+
+// After a chained mission has started, Nocturne waits for a key under its prompt, BW1 and BW3 go
+// straight on, and BW2, which shows no stats, waits for the keys to be let go; the stats the three
+// show are Nocturne's, down the right of the stats image, after every set but Nocturne's
+// headquarters, where the original checked for hq.geo. BW1's headquarters, HQBW, shows them.
+TEST(GameContentFile, EachGameGoesOnToAChainedMissionAsItsBinaryDoes) {
+    const auto games = getEmbeddedGames();
+    const SActStats stats{.id = "standard",
+                          .image = "stats",
+                          .fit = {.fit = EPictureFit::KeepAspect, .anchor = EPictureAnchor::Centre},
+                          .font = "theme",
+                          .column_left = 0x1c0,
+                          .column_right = 0x27f,
+                          .top = 0xf0,
+                          .wrap_width = 0xc0,
+                          .prompt_right = 0x27f,
+                          .prompt_foot = 0x1db,
+                          .text_colour = 0xf8,
+                          .shadow_colour = 0};
+    for (const auto &[id, wait, shown] : {std::tuple{"nocturne", EContinueWait::Key, true},
+                                          std::tuple{"blairwitch1", EContinueWait::None, true},
+                                          std::tuple{"blairwitch2", EContinueWait::Release, false},
+                                          std::tuple{"blairwitch3", EContinueWait::None, true}}) {
+        const auto game = std::ranges::find(games, id, &SEmbeddedGame::id);
+        ASSERT_NE(game, games.end()) << id;
+        const std::expected<SGameContent, std::string> content = parseGameContent(game->text);
+        ASSERT_TRUE(content.has_value()) << content.error();
+        EXPECT_EQ(content->next_mission, SNextMission{.continue_wait = wait}) << id;
+        EXPECT_EQ(content->act_stats, shown ? std::vector{stats} : std::vector<SActStats>{}) << id;
+        for (const std::string_view set : {"forest1", "hqwreck", "hqbw"}) {
+            const SSetMeaning *meaning = findSetMeaning(*content, set);
+            EXPECT_EQ(meaning != nullptr && meaning->act_stats == "standard", shown) << id << set;
+        }
+        const SSetMeaning *hq = findSetMeaning(*content, "HQ");
+        const bool hq_starts_missions = hq != nullptr && !hq->act_stats;
+        EXPECT_EQ(hq_starts_missions, std::string_view(id) == "nocturne") << id;
+    }
+}
+
+// A layout that leaves its lines out shows the time then the kills, as the original did.
+TEST(GameContentFile, ALayoutWithoutLinesShowsTheTimeThenTheKills) {
+    const std::expected<SGameContent, std::string> content =
+        parseGameContent(std::string(kActStatsNumbers) + "wrap_width = 1\nfit = 'stretch'\n");
+    ASSERT_TRUE(content.has_value()) << content.error();
+    ASSERT_EQ(content->act_stats.size(), 1U);
+    EXPECT_EQ(content->act_stats[0].id, "s");
+    EXPECT_EQ(content->act_stats[0].lines, (std::vector{EActStat::Time, EActStat::Kills}));
+}
 
 TEST(GameContentFile, BlairWitchOnesDifficultiesReadInOrder) {
     const auto games = getEmbeddedGames();

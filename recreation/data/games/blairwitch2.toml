@@ -250,6 +250,11 @@ steps_per_frame = 201
 [features.death]
 fades = false
 
+# No stats show as a chained mission loads, so there are no [menu.act_stats] layouts and no
+# [sets]; once it has started, the keys held are let go before it goes on
+[features.next_mission]
+continue = "release"
+
 # ==================================================================================================
 # weapons: each weapon a hero holds, by the missions or the cheats, by its class and model. The
 # language's itemlist.txt names and describes a model it has a row for, as it has for all of

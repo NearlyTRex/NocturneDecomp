@@ -168,5 +168,58 @@ TEST(GameContent, AStoryNamingWhatNoPackageHasIsNoted) {
                             "listed"));
 }
 
+SActStats layout(std::string id) {
+    SActStats stats;
+    stats.id = std::move(id);
+    return stats;
+}
+
+// A later package's set replaces the one with its name in any case, and its layout the one with
+// its id; new ones go at the end.
+TEST(GameContent, SetsMergeByNameIgnoringCaseAndLayoutsById) {
+    SGameContent base;
+    base.sets = {{.id = "hq", .act_stats = std::nullopt}, {.id = "town", .act_stats = "a"}};
+    base.act_stats = {layout("a"), layout("b")};
+    SGameContent mod;
+    mod.sets = {{.id = "HQ", .act_stats = "b"}, {.id = "hub", .act_stats = std::nullopt}};
+    SActStats wider = layout("a");
+    wider.wrap_width = 2;
+    mod.act_stats = {wider};
+    const SGameContent merged = merge({&base, &mod}).content;
+    EXPECT_EQ(merged.sets, (std::vector<SSetMeaning>{{.id = "HQ", .act_stats = "b"},
+                                                     {.id = "town", .act_stats = "a"},
+                                                     {.id = "hub", .act_stats = std::nullopt}}));
+    EXPECT_EQ(merged.act_stats, (std::vector{wider, layout("b")}));
+}
+
+TEST(GameContent, ASetNamingALayoutNoPackageHasIsNoted) {
+    SGameContent content;
+    content.sets = {{.id = "hq", .act_stats = std::nullopt},
+                    {.id = "town", .act_stats = "a"},
+                    {.id = "mill", .act_stats = "gone"}};
+    content.act_stats = {layout("a")};
+    EXPECT_THAT(merge({&content}).notes,
+                ElementsAre("the set mill names act stats gone no package has"));
+}
+
+// A set's own table, its name in any case, else the default's, else none.
+TEST(GameContent, ASetsMeaningIsItsOwnOrTheDefaults) {
+    SGameContent content;
+    EXPECT_EQ(findSetMeaning(content, "hq"), nullptr);
+    content.sets = {{.id = "HQ", .act_stats = std::nullopt}};
+    EXPECT_EQ(findSetMeaning(content, "town"), nullptr);
+    EXPECT_EQ(findSetMeaning(content, "hq"), content.sets.data());
+    content.sets.push_back({.id = "Default", .act_stats = "a"});
+    EXPECT_EQ(findSetMeaning(content, "town"), &content.sets[1]);
+    EXPECT_EQ(findSetMeaning(content, "hQ"), content.sets.data());
+}
+
+TEST(GameContent, ALayoutIsFoundByItsId) {
+    SGameContent content;
+    content.act_stats = {layout("a"), layout("b")};
+    EXPECT_EQ(findActStats(content, "b"), &content.act_stats[1]);
+    EXPECT_EQ(findActStats(content, "B"), nullptr);
+}
+
 } // namespace
 } // namespace nocturne::engine

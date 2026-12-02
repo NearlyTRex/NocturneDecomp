@@ -1,5 +1,6 @@
 #include "common/error/error.h"
 #include "core/game/game.h"
+#include "core/mission/demonmission.h"
 #include "core/script/script.h"
 #include "core/script/script_functions.h"
 #include "engine/package/gamecontent.h"
@@ -21,6 +22,8 @@ constexpr float kBreakPointSeconds = 5.0F;
 constexpr std::size_t kMaxCallDepth = 8;
 // The longest message debug and gtfo show, one shorter than the original's buffer.
 constexpr std::size_t kMaxText = 300;
+// The longest mission chainToMission names, one shorter than the original's buffer.
+constexpr std::size_t kMaxMissionName = 200;
 // Steps a cinematic's skip may take before it is taken for a loop.
 constexpr int kMaxSkipSteps = 300;
 
@@ -221,6 +224,21 @@ CScript::CommandResult CScript::checkDebug(CScript & /*script*/, SStatement &sta
 // Running, the mission ends, the script held on it.
 CScript::CommandResult CScript::checkEnd(CScript &script, SStatement &statement) {
     if (statement.running) {
+        script.mission_ended_ = true;
+        statement.end = EScriptStepEnd::Holds;
+    }
+    return {};
+}
+
+// Running, the mission ends and asks for the named one next, the script held on it.
+CScript::CommandResult CScript::checkChainToMission(CScript &script, SStatement &statement) {
+    const std::expected<std::string, std::string> name =
+        parseArgument(statement.rest, kMaxMissionName);
+    if (!name) {
+        return std::unexpected(name.error());
+    }
+    if (statement.running) {
+        statement.owners.mission.setMissionName(trimString(*name));
         script.mission_ended_ = true;
         statement.end = EScriptStepEnd::Holds;
     }
