@@ -66,6 +66,21 @@ end_line = "end"
 marker = "\\"
 heading = "b"
 
+# The game's stats after the credits, down the right of test_logo, as Nocturne's
+[menu.act_stats.total]
+lines = ["total_time", "total_kills"]
+image = "test_logo"
+fit = "keep_aspect"
+font = "theme"
+column_left = 448
+column_right = 639
+top = 240
+wrap_width = 192
+prompt_right = 639
+prompt_foot = 475
+text_colour = 0xf8
+shadow_colour = 0
+
 # test_logo opaque; BW2 measured "Loading..." and never drew it, as Nocturne did. As a session
 # ends it shows at half alpha
 [menu.startup]
@@ -250,10 +265,16 @@ steps_per_frame = 201
 [features.death]
 fades = false
 
-# No stats show as a chained mission loads, so there are no [menu.act_stats] layouts and no
-# [sets]; once it has started, the keys held are let go before it goes on
+# No stats show as a chained mission loads, so there are no [sets]; once it has started, the keys
+# held are let go before it goes on
 [features.next_mission]
 continue = "release"
+
+# The credits come straight on, BW2's "To be continued..." having run for no time, and the game's
+# stats after them; an act a script finishes shows them too
+[features.finished_act]
+act_stats = "total"
+stats_after_credits = true
 
 # ==================================================================================================
 # weapons: each weapon a hero holds, by the missions or the cheats, by its class and model. The

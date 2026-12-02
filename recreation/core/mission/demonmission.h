@@ -88,7 +88,8 @@ public:
     void setTeleportTarget(CLocation *teleport_target);
     void markActorToDelete(CDemonActor *actor, std::uint32_t flags);
     void process();
-    // Loads the set the hero is in, gives it the actors created so far, and plays the session.
+    // Loads the set the hero is in, gives it the actors created so far, and plays the session, then
+    // each mission it chains to; the act the script ended is finished once they end.
     void run(CGame &game, const SGameSessionOwners &session);
     // Asks for the mission to load next, by name.
     void setMissionName(std::string_view name);
@@ -135,6 +136,8 @@ public:
     [[nodiscard]] int getCurrentSetIndex() const;
 
 private:
+    // run's sessions, until one ends without chaining on or a mission chained to won't start.
+    void runMissions(CGame &game, const SGameSessionOwners &session);
     // Gives the set the actors whose place is in it, in list order.
     void buildSetActorList();
     // As buildSetActorList, but only actors that have been created. One not yet created is

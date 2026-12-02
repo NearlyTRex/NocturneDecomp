@@ -66,6 +66,7 @@ protected:
                      .script = {},
                      .death = {},
                      .next_mission = {},
+                     .finished_act = {},
                      .sets = {},
                      .weapons = {},
                      .battery_gauge = {},

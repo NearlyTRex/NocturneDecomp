@@ -59,6 +59,21 @@ prompt_foot = 475
 text_colour = 0xf8
 shadow_colour = 0
 
+# Once an act is finished, the game's time and body count so far in the same place
+[menu.act_stats.total]
+lines = ["total_time", "total_kills"]
+image = "stats"
+fit = "keep_aspect"
+font = "theme"
+column_left = 448
+column_right = 639
+top = 240
+wrap_width = 192
+prompt_right = 639
+prompt_foot = 475
+text_colour = 0xf8
+shadow_colour = 0
+
 # The moon turning into place, 30 bats flying three courses across it once it has, two layers of
 # cloud drifting over, and the title's 30 frames on top, 12 a second; past them, held on the first
 [menu.backdrop.sky_scene]
@@ -312,6 +327,14 @@ fades = true
 # Once a chained mission has started, a key goes on to it
 [features.next_mission]
 continue = "key"
+
+# An act the script finishes shows the game's stats until a key; the credits come after five
+# seconds of "To be continued...", and end the game
+[features.finished_act]
+act_stats = "total"
+
+[features.finished_act.to_be_continued]
+seconds = 5
 
 # ==================================================================================================
 # sets: what each set is in the game's terms, by its file's stem; default for the sets without

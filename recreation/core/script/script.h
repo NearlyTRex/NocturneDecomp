@@ -2,6 +2,7 @@
 
 #include "common/fwd.h"
 #include "core/fwd.h"
+#include "core/game/actend.h"
 #include "core/game/letterbox.h"
 #include "engine/fwd.h"
 #include "platform/fwd.h"
@@ -192,6 +193,11 @@ private:
     static CommandResult checkEnd(CScript &script, SStatement &statement);
     static CommandResult checkChainToMission(CScript &script, SStatement &statement);
     static CommandResult checkGtfo(CScript &script, SStatement &statement);
+    static CommandResult checkFinishedAct(CScript &script, SStatement &statement);
+    static CommandResult checkRollCredits(CScript &script, SStatement &statement);
+    // The mission ended on the act's end, the script held on it.
+    static CommandResult endAct(CScript &script, SStatement &statement, EActEnd end,
+                                std::string_view error);
     // The label goto and gosub name, which is the rest of the line.
     [[nodiscard]] std::expected<std::size_t, std::string>
     findJumpLabel(SStatement &statement) const;

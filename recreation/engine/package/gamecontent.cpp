@@ -67,6 +67,11 @@ void noteMissingReferences(const SGameContent &content, std::vector<std::string>
                                         *set.act_stats));
         }
     }
+    if (const std::optional<SFinishedAct> &finished = content.finished_act;
+        finished && finished->act_stats && findActStats(content, *finished->act_stats) == nullptr) {
+        notes.push_back(std::format("the finished act names act stats {} no package has",
+                                    *finished->act_stats));
+    }
     for (const SGameStory &story : content.stories) {
         if (!story.loading.empty() &&
             !std::ranges::contains(content.loading, story.loading, &SLoadingPicture::id)) {
@@ -104,6 +109,7 @@ SMergedGameContent mergeGameContent(std::span<const SGameContent *const> in_orde
         mergeValue(content.script, from->script);
         mergeValue(content.death, from->death);
         mergeValue(content.next_mission, from->next_mission);
+        mergeValue(content.finished_act, from->finished_act);
         mergeSets(content.sets, from->sets);
         mergeValue(content.health_bar, from->health_bar);
         mergeValue(content.inventory_panel, from->inventory_panel);

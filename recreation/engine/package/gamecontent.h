@@ -229,10 +229,13 @@ struct SGameCredits {
     bool operator==(const SGameCredits &) const = default;
 };
 
-// A stat the act's stats screen shows: the act's play time, or its body count.
+// A stat a stats screen shows: the act's play time or body count, or the game's so far, the
+// act's added.
 enum class EActStat : std::uint8_t {
     Time,
     Kills,
+    TotalTime,
+    TotalKills,
 };
 
 // A layout of the act's stats over their picture as the next mission loads, and the prompt to go
@@ -976,6 +979,19 @@ struct SNextMission {
     bool operator==(const SNextMission &) const = default;
 };
 
+// The end of an act a script finishes. act_stats names the layout the game's stats so far show in
+// until a key is pressed; none shows none. A script that rolls the credits shows, in order,
+// "To be continued..." for to_be_continued_seconds when given, centred on the screen in that
+// layout's font, colours and scale (Nocturne's 5); the credits; then the stats when
+// stats_after_credits is set (BW2's and BW3's).
+struct SFinishedAct {
+    std::optional<std::string> act_stats;
+    std::optional<double> to_be_continued_seconds;
+    bool stats_after_credits = false;
+
+    bool operator==(const SFinishedAct &) const = default;
+};
+
 // What a set is in the game's terms. act_stats names the layout a mission that ends there and
 // chains on shows the act's stats in; none makes it a place missions start from, as Nocturne's
 // headquarters is: no stats, the next mission loading behind a fixed picture and going straight
@@ -1198,6 +1214,8 @@ struct SGameContent {
     std::optional<SScriptRun> script;
     std::optional<SDeath> death;
     std::optional<SNextMission> next_mission;
+    // None finishes an act with nothing shown.
+    std::optional<SFinishedAct> finished_act;
     // [sets.<name>], by the set file's stem; "default" is the sets' without their own. None
     // shows no stats, as BW2 shows none.
     std::vector<SSetMeaning> sets;
@@ -1252,8 +1270,8 @@ struct SGameContent {
 
 struct SMergedGameContent {
     SGameContent content;
-    // A story naming a loading picture or another story, or a set naming act stats, that no
-    // package has.
+    // A story naming a loading picture or another story, or a set or the finished act naming act
+    // stats, that no package has.
     std::vector<std::string> notes;
 };
 

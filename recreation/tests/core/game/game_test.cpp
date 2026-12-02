@@ -78,7 +78,8 @@ TEST(CGame, PublicInterface) {
     static_assert(
         std::is_same_v<decltype(&CGame::waitToContinue),
                        void (CGame::*)(const support::CNewMsg &, const engine::SActStats *)>);
-    static_assert(std::is_same_v<decltype(&CGame::finishAct), void (CGame::*)()>);
+    static_assert(
+        std::is_same_v<decltype(&CGame::finishAct), void (CGame::*)(const support::CNewMsg &)>);
     static_assert(std::is_same_v<decltype(&CGame::rollCredits), void (CGame::*)()>);
 }
 

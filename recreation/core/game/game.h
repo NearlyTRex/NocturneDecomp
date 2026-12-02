@@ -3,6 +3,7 @@
 #include "common/fwd.h"
 #include "common/video/presentation.h"
 #include "core/fwd.h"
+#include "core/game/actend.h"
 #include "core/game/aimmode.h"
 #include "core/game/controlbindings.h"
 #include "core/game/controlmode.h"
@@ -223,7 +224,11 @@ public:
     // save\, the current save file's offered when it is a .noc, and the name always given that
     // extension.
     void saveGame(const SGameSessionOwners &session);
-    void finishAct();
+    // Once the missions end on an act the script ended: for the credits it rolled, "To be
+    // continued..." and the credits, then the stats if the packages' finished act asks; the stats
+    // are the act's time and body count added to the game's, and the game's so far laid out as
+    // the finished act says until a key.
+    void finishAct(const support::CNewMsg &messages);
     // data\credits.txt up the right of the stats image to the credits music, until the music ends
     // or Cancel is pressed.
     void rollCredits();
@@ -297,6 +302,8 @@ public:
     bool is_paused = false;
     // As the script last set it.
     ELetterbox letterbox_mode = ELetterbox::Off;
+    // As the script ended the session's act; none as a session starts.
+    EActEnd act_end = EActEnd::None;
     // A cinematic skipped with no skip label: its frames run undrawn until the letterbox is down.
     bool skipping_cinematic = false;
     // Whether the heroes can be hurt and the enemies attack, as the script last allowed.
@@ -316,6 +323,13 @@ private:
     };
 
     void clearOverlay();
+    // The layout's image, then its lines over it: the act's time and kills as given, and the
+    // game's so far.
+    void drawStats(const support::CNewMsg &messages, const engine::SActStats &layout,
+                   float act_time, int act_kills);
+    // "To be continued..." centred on the screen in the layout's font, for the seconds.
+    void showToBeContinued(const support::CNewMsg &messages, const engine::SActStats &layout,
+                           double seconds);
     // A sim frame: the game moved on by the frame's time.
     void process(const SGameSessionOwners &session);
     void slewLocalHero(const SGameSessionOwners &session);

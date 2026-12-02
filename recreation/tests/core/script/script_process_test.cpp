@@ -4,6 +4,7 @@
 #include "core/actor/actor_functions.h"
 #include "core/actor/demonactor.h"
 #include "core/actor/savetext.h"
+#include "core/game/actend.h"
 #include "core/game/game.h"
 #include "core/game/letterbox.h"
 #include "core/script/script.h"
@@ -17,6 +18,7 @@
 #include <format>
 #include <string>
 #include <string_view>
+#include <utility>
 
 namespace nocturne::core {
 namespace {
@@ -139,6 +141,20 @@ TEST_F(CScriptProcessTest, ChainToMissionAsksForTheNextMissionAndEndsThisOne) {
     EXPECT_TRUE(script_.isMissionEnded());
     frame();
     EXPECT_FALSE(letterboxed());
+}
+
+// finishedAct and rollCredits end the mission on the act's end, the script held on them.
+TEST_F(CScriptProcessTest, FinishedActAndRollCreditsEndTheAct) {
+    for (const auto &[command, end] : {std::pair{"finishedAct()", EActEnd::Finished},
+                                       std::pair{"rollCredits ( )", EActEnd::Credits}}) {
+        game_.act_end = EActEnd::None;
+        load(std::format("{}\nletterbox(true)\n", command));
+        frame();
+        EXPECT_EQ(game_.act_end, end) << command;
+        EXPECT_TRUE(script_.isMissionEnded()) << command;
+        frame();
+        EXPECT_FALSE(letterboxed()) << command;
+    }
 }
 
 TEST_F(CScriptProcessTest, DebugShowsItsMessageAndRunsOn) {

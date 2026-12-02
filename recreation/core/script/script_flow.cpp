@@ -1,6 +1,8 @@
 #include "common/error/error.h"
+#include "common/text/scanformat.h"
 #include "core/game/game.h"
 #include "core/mission/demonmission.h"
+#include "core/script/commandchecks.h"
 #include "core/script/script.h"
 #include "core/script/script_functions.h"
 #include "engine/package/gamecontent.h"
@@ -258,6 +260,31 @@ CScript::CommandResult CScript::checkGtfo(CScript &script, SStatement &statement
         statement.end = EScriptStepEnd::Holds;
     }
     return {};
+}
+
+CScript::CommandResult CScript::endAct(CScript &script, SStatement &statement, EActEnd end,
+                                       std::string_view error) {
+    if (CommandResult parsed =
+            consumeScanned(statement, common::scanPrefix(statement.rest, " ( )"), error);
+        !parsed) {
+        return parsed;
+    }
+    if (statement.running) {
+        statement.owners.game.act_end = end;
+        script.mission_ended_ = true;
+        statement.end = EScriptStepEnd::Holds;
+    }
+    return {};
+}
+
+// "()": running, the mission ends on the act's stats.
+CScript::CommandResult CScript::checkFinishedAct(CScript &script, SStatement &statement) {
+    return endAct(script, statement, EActEnd::Finished, "Error parsing finishedAct command");
+}
+
+// "()": running, the mission ends on the credits.
+CScript::CommandResult CScript::checkRollCredits(CScript &script, SStatement &statement) {
+    return endAct(script, statement, EActEnd::Credits, "Error parsing rollCredits command");
 }
 
 } // namespace nocturne::core

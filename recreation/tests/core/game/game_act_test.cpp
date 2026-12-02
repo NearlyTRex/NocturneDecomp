@@ -284,5 +284,96 @@ TEST_F(CGameActTest, WithoutTheTableAKeyIsWaitedFor) {
     game_.waitToContinue(messages_, nullptr);
 }
 
+// Nocturne's finished act: the act's time and kills added to the game's, and the game's so far
+// down the stats image's column, presented until a key; the game's time keeps its whole hours.
+TEST_F(CGameActTest, AFinishedActShowsTheGamesStatsUntilAKey) {
+    givenStatsImage(0, 0, 0);
+    givenStats("10.5,3715,2,10\n");
+    game_.act_end = EActEnd::Finished;
+    EXPECT_CALL(raw_input_, getNextKeypress(_)).WillOnce(Return('x'));
+    game_.finishAct(messages_);
+    EXPECT_EQ(screen_.swaps, 1);
+    EXPECT_EQ(savedStats(), "Game stats\n0.000000,3725.500000,2,12\n");
+    const std::vector<std::uint32_t> drawn = shot();
+    EXPECT_EQ(drawn,
+              drawnLines({"Mission time", "", "01:02:05.50", "", "Total body count", "", "12"}));
+}
+
+// Without a finished act, or with one naming a layout no package has, the stats are added and
+// nothing shows.
+TEST_F(CGameActTest, WithoutALayoutAFinishedActShowsNothing) {
+    for (const bool table : {false, true}) {
+        content_.finished_act.reset();
+        if (table) {
+            content_.finished_act = engine::SFinishedAct{
+                .act_stats = "gone", .to_be_continued_seconds = {}, .stats_after_credits = false};
+        }
+        givenStats("1.5,2,3,4\n");
+        game_.act_end = EActEnd::Finished;
+        EXPECT_CALL(raw_input_, getNextKeypress(_)).Times(0);
+        game_.finishAct(messages_);
+        EXPECT_EQ(screen_.swaps, 0) << table;
+        EXPECT_EQ(savedStats(), "Game stats\n0.000000,3.500000,3,7\n") << table;
+    }
+}
+
+// Nocturne's credits: "To be continued..." centred on the screen for five seconds of frames, a
+// quarter second each here, then the credits, the stats left as they were.
+TEST_F(CGameActTest, RolledCreditsFollowFiveSecondsOfToBeContinued) {
+    constexpr int kQuarterSecond = 18 * 0x4000;
+    int now = 0;
+    ON_CALL(game_clock_, getTime()).WillByDefault([&now] { return now += kQuarterSecond; });
+    content_.credits.reset();
+    givenStats("1.5,2,3,4\n");
+    game_.act_end = EActEnd::Credits;
+    EXPECT_CALL(raw_input_, getNextKeypress(_)).Times(0);
+    game_.finishAct(messages_);
+    EXPECT_EQ(screen_.swaps, 20);
+    EXPECT_EQ(savedStats(), "Game stats\n1.500000,2.000000,3,4\n");
+    const engine::CBitFont &font = *fonts_.getThemeFont();
+    const int width = font.getTextWidth("To be continued...");
+    const int height = font.getCharHeight('X');
+    const int left = (kWidth - width) / 2;
+    const int top = (kHeight - height) / 2;
+    EXPECT_TRUE(anyText());
+    EXPECT_FALSE(textOutside(left, top, left + width - 1, top + height - 1));
+}
+
+// BW1's credits come straight on and end it, as do those of a finished act without a layout for
+// "To be continued..." or without the table.
+TEST_F(CGameActTest, WithoutToBeContinuedTheCreditsComeStraightOn) {
+    content_.credits.reset();
+    givenStats("1.5,2,3,4\n");
+    game_.act_end = EActEnd::Credits;
+    EXPECT_CALL(raw_input_, getNextKeypress(_)).Times(0);
+    common::required(content_.finished_act).to_be_continued_seconds.reset();
+    game_.finishAct(messages_);
+    content_.finished_act = engine::SFinishedAct{
+        .act_stats = "gone", .to_be_continued_seconds = 5.0, .stats_after_credits = false};
+    game_.finishAct(messages_);
+    content_.finished_act.reset();
+    game_.finishAct(messages_);
+    EXPECT_EQ(screen_.swaps, 0);
+    EXPECT_EQ(savedStats(), "Game stats\n1.500000,2.000000,3,4\n");
+}
+
+// BW2's and BW3's: after the credits, the act added to the game and the game's stats shown until
+// a key.
+TEST_F(CGameActTest, StatsAfterCreditsShowTheGamesStatsOnceTheyEnd) {
+    givenStatsImage(0, 0, 0);
+    content_.credits.reset();
+    content_.finished_act = engine::SFinishedAct{
+        .act_stats = "total", .to_be_continued_seconds = {}, .stats_after_credits = true};
+    givenStats("10.5,3715,2,10\n");
+    game_.act_end = EActEnd::Credits;
+    EXPECT_CALL(raw_input_, getNextKeypress(_)).WillOnce(Return('x'));
+    game_.finishAct(messages_);
+    EXPECT_EQ(screen_.swaps, 1);
+    EXPECT_EQ(savedStats(), "Game stats\n0.000000,3725.500000,2,12\n");
+    const std::vector<std::uint32_t> drawn = shot();
+    EXPECT_EQ(drawn,
+              drawnLines({"Mission time", "", "01:02:05.50", "", "Total body count", "", "12"}));
+}
+
 } // namespace
 } // namespace nocturne::core

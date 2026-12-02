@@ -70,13 +70,15 @@ SGameContent fullContent() {
     content.script = SScriptRun{.steps_per_frame = 1551};
     content.death = SDeath{.fades = false};
     content.next_mission = SNextMission{.continue_wait = EContinueWait::Release};
+    content.finished_act = SFinishedAct{
+        .act_stats = "kills.only", .to_be_continued_seconds = 2.5, .stats_after_credits = true};
     // In the order a read gives them, by name.
     content.sets = {{.id = "HQ", .act_stats = std::nullopt},
                     {.id = "default", .act_stats = "standard"}};
     // A layout of its own ahead of the shipped one, as its name sorts.
     SActStats kills_only = getShippedGameContent().act_stats.front();
     kills_only.id = "kills.only";
-    kills_only.lines = {EActStat::Kills};
+    kills_only.lines = {EActStat::Kills, EActStat::TotalKills, EActStat::TotalTime};
     kills_only.fit = {.fit = EPictureFit::Stretch, .anchor = EPictureAnchor::Centre};
     kills_only.shadow_colour = -1;
     content.act_stats = {kills_only, getShippedGameContent().act_stats.front()};
@@ -523,6 +525,39 @@ INSTANTIATE_TEST_SUITE_P(
                  "features: next_mission: stats: not a key this file takes"},
         SBadCase{"[features.next_mission]\ncontinue = 'click'",
                  "features: next_mission: continue: not one of key, release, none"},
+        SBadCase{"[features.finished_act]\nwait = 1",
+                 "features: finished_act: wait: not a key this file takes"},
+        SBadCase{"[features.finished_act]\nact_stats = 1",
+                 "features: finished_act: act_stats: not a string"},
+        SBadCase{"[features.finished_act]\nact_stats = 'a b'",
+                 "features: finished_act: act_stats: not a name of letters, digits, '.', '_' "
+                 "and '-'"},
+        SBadCase{"[features.finished_act]\nact_stats = ''",
+                 "features: finished_act: act_stats: not a name of letters, digits, '.', '_' "
+                 "and '-'"},
+        SBadCase{"[features.finished_act]\nact_stats = 't'\nstats_after_credits = 1",
+                 "features: finished_act: stats_after_credits: not true or false"},
+        SBadCase{"[features.finished_act]\nact_stats = 't'\nto_be_continued = 5",
+                 "features: finished_act: to_be_continued: not a [to_be_continued] table"},
+        SBadCase{"[features.finished_act.to_be_continued]\nseconds = 5\nfont = 'f'",
+                 "features: finished_act: to_be_continued: font: not a key this file takes"},
+        SBadCase{"[features.finished_act.to_be_continued]\nseconds = 'x'",
+                 "features: finished_act: to_be_continued: seconds: not a number"},
+        SBadCase{"[features.finished_act.to_be_continued]",
+                 "features: finished_act: to_be_continued: seconds: not more than 0 and at most "
+                 "60"},
+        SBadCase{"[features.finished_act.to_be_continued]\nseconds = 0",
+                 "features: finished_act: to_be_continued: seconds: not more than 0 and at most "
+                 "60"},
+        SBadCase{"[features.finished_act.to_be_continued]\nseconds = 61",
+                 "features: finished_act: to_be_continued: seconds: not more than 0 and at most "
+                 "60"},
+        SBadCase{"[features.finished_act.to_be_continued]\nseconds = 5",
+                 "features: finished_act: act_stats: missing, which to_be_continued and "
+                 "stats_after_credits need"},
+        SBadCase{"[features.finished_act]\nstats_after_credits = true",
+                 "features: finished_act: act_stats: missing, which to_be_continued and "
+                 "stats_after_credits need"},
         SBadCase{"menu.act_stats = 1", "menu: act_stats: not a [act_stats] table"},
         SBadCase{"[menu.act_stats]\ns = 1", "menu: act_stats.s: not a table"},
         SBadCase{"[menu.act_stats.'a b']\nimage = 'i'",
@@ -530,13 +565,13 @@ INSTANTIATE_TEST_SUITE_P(
         SBadCase{"[menu.act_stats.s]\nmusic = 'm'",
                  "menu: act_stats.s: music: not a key this file takes"},
         SBadCase{"[menu.act_stats.s]\nlines = 'time'",
-                 "menu: act_stats.s: lines: not a list of time, kills"},
+                 "menu: act_stats.s: lines: not a list of time, kills, total_time, total_kills"},
         SBadCase{"[menu.act_stats.s]\nlines = []",
-                 "menu: act_stats.s: lines: not a list of time, kills"},
+                 "menu: act_stats.s: lines: not a list of time, kills, total_time, total_kills"},
         SBadCase{"[menu.act_stats.s]\nlines = ['time', 'deaths']",
-                 "menu: act_stats.s: lines: not a list of time, kills"},
+                 "menu: act_stats.s: lines: not a list of time, kills, total_time, total_kills"},
         SBadCase{"[menu.act_stats.s]\nlines = [1]",
-                 "menu: act_stats.s: lines: not a list of time, kills"},
+                 "menu: act_stats.s: lines: not a list of time, kills, total_time, total_kills"},
         SBadCase{"[menu.act_stats.s]\nfont = 'theme'", "menu: act_stats.s: image: missing"},
         SBadCase{"[menu.act_stats.s]\nimage = 'i'", "menu: act_stats.s: font: missing"},
         SBadCase{"[menu.act_stats.s]\nimage = 'i'\nfont = 'f'\ncolumn_left = 640",
@@ -1385,7 +1420,14 @@ TEST(GameContentFile, EachGameGoesOnToAChainedMissionAsItsBinaryDoes) {
         const std::expected<SGameContent, std::string> content = parseGameContent(game->text);
         ASSERT_TRUE(content.has_value()) << content.error();
         EXPECT_EQ(content->next_mission, SNextMission{.continue_wait = wait}) << id;
-        EXPECT_EQ(content->act_stats, shown ? std::vector{stats} : std::vector<SActStats>{}) << id;
+        SActStats total = stats;
+        total.id = "total";
+        total.lines = {EActStat::TotalTime, EActStat::TotalKills};
+        // BW2's total is over test_logo, and it has no standard.
+        SActStats logo_total = total;
+        logo_total.image = "test_logo";
+        EXPECT_EQ(content->act_stats, (shown ? std::vector{stats, total} : std::vector{logo_total}))
+            << id;
         for (const std::string_view set : {"forest1", "hqwreck", "hqbw"}) {
             const SSetMeaning *meaning = findSetMeaning(*content, set);
             EXPECT_EQ(meaning != nullptr && meaning->act_stats == "standard", shown) << id << set;
@@ -1394,6 +1436,37 @@ TEST(GameContentFile, EachGameGoesOnToAChainedMissionAsItsBinaryDoes) {
         const bool hq_starts_missions = hq != nullptr && !hq->act_stats;
         EXPECT_EQ(hq_starts_missions, std::string_view(id) == "nocturne") << id;
     }
+}
+
+// Every game shows the game's stats so far once a script finishes an act. Of the credits, only
+// Nocturne's come after "To be continued...", and only BW2's and BW3's go on to the stats.
+TEST(GameContentFile, EachGameFinishesAnActAsItsBinaryDoes) {
+    const auto games = getEmbeddedGames();
+    const SFinishedAct credits_last{
+        .act_stats = "total", .to_be_continued_seconds = {}, .stats_after_credits = false};
+    const SFinishedAct stats_last{
+        .act_stats = "total", .to_be_continued_seconds = {}, .stats_after_credits = true};
+    const SFinishedAct continued{
+        .act_stats = "total", .to_be_continued_seconds = 5.0, .stats_after_credits = false};
+    for (const auto &[id, finished] :
+         {std::pair{"nocturne", continued}, std::pair{"blairwitch1", credits_last},
+          std::pair{"blairwitch2", stats_last}, std::pair{"blairwitch3", stats_last}}) {
+        const auto game = std::ranges::find(games, id, &SEmbeddedGame::id);
+        ASSERT_NE(game, games.end()) << id;
+        const std::expected<SGameContent, std::string> content = parseGameContent(game->text);
+        ASSERT_TRUE(content.has_value()) << content.error();
+        EXPECT_EQ(content->finished_act, finished) << id;
+    }
+}
+
+// An empty table finishes an act with nothing shown, and is written back as one.
+TEST(GameContentFile, AnEmptyFinishedActIsKept) {
+    SGameContent content;
+    content.finished_act = SFinishedAct{};
+    const std::expected<SGameContent, std::string> read =
+        parseGameContent(formatGameContentKeys(content) + formatGameContentTables(content));
+    ASSERT_TRUE(read.has_value()) << read.error();
+    EXPECT_EQ(read->finished_act, SFinishedAct{});
 }
 
 // A layout that leaves its lines out shows the time then the kills, as the original did.

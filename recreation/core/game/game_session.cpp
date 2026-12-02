@@ -156,7 +156,7 @@ void CGame::setScreenResolutionAndDisplayFangs(const SGameSessionOwners &session
 // deferred: the network game's mode set to playing, with CNetGame::initializeNetworkToHost
 // deferred: the local hero aiming as the options say, as play starts and as the pause menu
 //   closes, with CStranger::processFrame, CGabriella::updateAimTracking and CScat::updateAiming
-// deferred: the act not yet complete, with finishAct
+// The act is unended as play starts.
 // deferred: BW1's and BW3's menu resolution put up while the field notes or a puzzle shows, and
 //   the game's and its camera back once they go, with CFieldNotes and CPuzzle
 // deferred: the input masked while a modal dialog is up, with the host's and the client's dialogs
@@ -264,6 +264,7 @@ int CGame::runGameSession(const SGameSessionOwners &session) {
     resetInputAndCenterCursor(session);
     session.net_game.processServerFrame();
     session.level_loader.cleanup();
+    act_end = EActEnd::None;
     const bool mission_ended = playSession(session);
     if (isLocalHeroDead(session) && !chapter_reload_filename_) {
         showGameOverMenu(session);

@@ -202,6 +202,22 @@ TEST(GameContent, ASetNamingALayoutNoPackageHasIsNoted) {
                 ElementsAre("the set mill names act stats gone no package has"));
 }
 
+TEST(GameContent, AFinishedActNamingALayoutNoPackageHasIsNoted) {
+    SGameContent content;
+    content.act_stats = {layout("a")};
+    content.finished_act =
+        SFinishedAct{.act_stats = "a", .to_be_continued_seconds = {}, .stats_after_credits = false};
+    EXPECT_THAT(merge({&content}).notes, ::testing::IsEmpty());
+    content.finished_act = SFinishedAct{};
+    EXPECT_THAT(merge({&content}).notes, ::testing::IsEmpty());
+    SGameContent mod;
+    mod.finished_act = SFinishedAct{
+        .act_stats = "gone", .to_be_continued_seconds = 5.0, .stats_after_credits = false};
+    const SMergedGameContent merged = merge({&content, &mod});
+    EXPECT_EQ(merged.content.finished_act, mod.finished_act);
+    EXPECT_THAT(merged.notes, ElementsAre("the finished act names act stats gone no package has"));
+}
+
 // A set's own table, its name in any case, else the default's, else none.
 TEST(GameContent, ASetsMeaningIsItsOwnOrTheDefaults) {
     SGameContent content;

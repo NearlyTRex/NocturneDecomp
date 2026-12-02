@@ -208,16 +208,6 @@ Result checkEnableCameraGroup(CScript & /*script*/, SScriptStatement &statement)
     return statement.owners.events.validateCondition(trimString(condition));
 }
 
-Result checkFinishedAct(CScript & /*script*/, SScriptStatement &statement) {
-    return consumeScanned(statement, common::scanPrefix(statement.rest, " ( )"),
-                          "Error parsing finishedAct command");
-}
-
-Result checkRollCredits(CScript & /*script*/, SScriptStatement &statement) {
-    return consumeScanned(statement, common::scanPrefix(statement.rest, " ( )"),
-                          "Error parsing rollCredits command");
-}
-
 Result checkGetIniInt(CScript & /*script*/, SScriptStatement &statement) {
     std::string key;
     std::string counter;
@@ -373,7 +363,7 @@ const CScript::SCommand *CScript::findCommand(std::string_view name) {
         SCommand{.name = "fadeIn", .check = &checkNothing},
         SCommand{.name = "fadeOut", .check = &checkNothing},
         SCommand{.name = "fadeSfx", .check = &checkEventCommand},
-        SCommand{.name = "finishedAct", .check = &checkFinishedAct},
+        SCommand{.name = "finishedAct", .check = &checkFinishedAct, .runs = true},
         SCommand{.name = "flagOff", .check = &checkEventCommand},
         SCommand{.name = "flagOn", .check = &checkEventCommand},
         SCommand{.name = "gameFlagOff", .check = &checkEventCommand},
@@ -406,7 +396,7 @@ const CScript::SCommand *CScript::findCommand(std::string_view name) {
         SCommand{.name = "removeItemFromInventory", .check = &checkRemoveItemFromInventory},
         SCommand{.name = "removeKeys", .check = &checkRemoveKeys},
         SCommand{.name = "return", .check = &checkReturn, .runs = true},
-        SCommand{.name = "rollCredits", .check = &checkRollCredits},
+        SCommand{.name = "rollCredits", .check = &checkRollCredits, .runs = true},
         SCommand{.name = "say", .check = &checkSay},
         SCommand{.name = "selectWeapon", .check = &checkSelectWeapon},
         SCommand{.name = "setActorVariable", .check = &checkSetActorVariable},

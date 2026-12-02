@@ -30,6 +30,31 @@ constexpr int kLineHeightChar = 'X';
 constexpr int kMaxStatsLines = 20;
 constexpr int kStatsLineLength = 0x100;
 
+struct SStatValues {
+    float act_time = 0.0F;
+    int act_kills = 0;
+    float total_time = 0.0F;
+    int total_kills = 0;
+};
+
+// The stat's heading and value, each followed by a blank line.
+std::string formatStat(const support::CNewMsg &messages, engine::EActStat stat,
+                       const SStatValues &values) {
+    const auto line = [&messages](std::string_view heading, const auto &value) {
+        return std::format("{}\n\n{}\n\n", messages.getLocalizedString(heading), value);
+    };
+    if (stat == engine::EActStat::Time) {
+        return line("Level time", formatActTime(values.act_time));
+    }
+    if (stat == engine::EActStat::Kills) {
+        return line("Body count", values.act_kills);
+    }
+    if (stat == engine::EActStat::TotalTime) {
+        return line("Mission time", formatActTime(values.total_time));
+    }
+    return line("Total body count", values.total_kills);
+}
+
 } // namespace
 
 // The original drew the time then the body count at 640x480 whatever the screen; the layout
@@ -39,11 +64,15 @@ constexpr int kStatsLineLength = 0x100;
 // bw2 0x004bdc20
 // bw3 0x004bfb50
 void CGame::displayActStats(const support::CNewMsg &messages, const engine::SActStats &layout) {
-    const std::string time = formatActTime(total_play_time_);
-    const int body_count = damageable_enemy_count_;
+    const float act_time = total_play_time_;
     total_game_time_ += total_play_time_;
     total_kill_count_ += damageable_enemy_count_;
     total_play_time_ = 0.0F;
+    drawStats(messages, layout, act_time, damageable_enemy_count_);
+}
+
+void CGame::drawStats(const support::CNewMsg &messages, const engine::SActStats &layout,
+                      float act_time, int act_kills) {
     const SPictureArea picture = getPictureArea(owners_.screen.getWindowWidth(),
                                                 owners_.screen.getWindowHeight(), layout.fit);
     engine::CAlphaBitmap image(owners_.dosio, owners_.screen, owners_.special);
@@ -53,10 +82,11 @@ void CGame::displayActStats(const support::CNewMsg &messages, const engine::SAct
                      kFullAlpha, owners_.display.getUpscaler());
     std::string text;
     for (const engine::EActStat stat : layout.lines) {
-        text += stat == engine::EActStat::Time
-                    ? std::format("{}\n\n{}\n\n", messages.getLocalizedString("Level time"), time)
-                    : std::format("{}\n\n{}\n\n", messages.getLocalizedString("Body count"),
-                                  body_count);
+        text += formatStat(messages, stat,
+                           {.act_time = act_time,
+                            .act_kills = act_kills,
+                            .total_time = total_game_time_,
+                            .total_kills = total_kill_count_});
     }
     engine::CBitFont &font = owners_.fonts.findFont(layout.font);
     const float scale = picture.getScale();
@@ -71,6 +101,65 @@ void CGame::displayActStats(const support::CNewMsg &messages, const engine::SAct
         font.drawTextScaled(line, (left + right + 1 - width) / 2, y, layout.text_colour,
                             layout.shadow_colour, scale);
         y += wrapped.line_pitch;
+    }
+}
+
+// The original's finished act showed its stats at 640x480 and left the game's time at its part of
+// a second; the game's time stays whole here, and the play time starts again from nothing, as
+// displayActStats has it. Nocturne showed "To be continued..." in the small editor font on a
+// screen under 480 wide; here it is the layout's font, scaled. BW2's "To be continued..." ran
+// for no time, and BW2 and BW3 went on from the credits to the stats; the packages say whether
+// each comes.
+// nocedit 0x004e3b90
+// bw1 0x004d8a90
+// bw2 0x004bdfb0
+// bw3 0x004bfee0
+void CGame::finishAct(const support::CNewMsg &messages) {
+    const engine::SGameContent &content = getContent();
+    const engine::SFinishedAct finished = content.finished_act.value_or(engine::SFinishedAct{});
+    const engine::SActStats *layout =
+        finished.act_stats ? engine::findActStats(content, *finished.act_stats) : nullptr;
+    if (act_end == EActEnd::Credits) {
+        if (layout != nullptr && finished.to_be_continued_seconds) {
+            showToBeContinued(messages, *layout, *finished.to_be_continued_seconds);
+        }
+        owners_.two_d.clearInputAndWait();
+        rollCredits();
+        if (!finished.stats_after_credits) {
+            return;
+        }
+    }
+    const float act_time = total_play_time_;
+    total_game_time_ += total_play_time_;
+    total_kill_count_ += damageable_enemy_count_;
+    total_play_time_ = 0.0F;
+    if (layout == nullptr) {
+        return;
+    }
+    drawStats(messages, *layout, act_time, damageable_enemy_count_);
+    owners_.screen.swapBuffers();
+    owners_.two_d.clearInputAndWait();
+    static_cast<void>(owners_.raw_input.getNextKeypress(owners_.screen));
+    owners_.two_d.clearInputAndWait();
+}
+
+void CGame::showToBeContinued(const support::CNewMsg &messages, const engine::SActStats &layout,
+                              double seconds) {
+    const int width = owners_.screen.getWindowWidth();
+    const int height = owners_.screen.getWindowHeight();
+    const float scale = getPictureArea(width, height, layout.fit).getScale();
+    engine::CBitFont &font = owners_.fonts.findFont(layout.font);
+    const std::string_view text = messages.getLocalizedString("To be continued...");
+    const int x = (width - font.getTextWidthScaled(text, scale)) / 2;
+    const int y = (height - font.getCharHeightScaled(kLineHeightChar, scale)) / 2;
+    saveClockTime();
+    double left = seconds;
+    while (left > 0.0) {
+        owners_.special.clearScreen();
+        font.drawTextScaled(text, x, y, layout.text_colour, layout.shadow_colour, scale);
+        owners_.screen.swapBuffers();
+        updateDT();
+        left -= getDeltaTimeFloat();
     }
 }
 

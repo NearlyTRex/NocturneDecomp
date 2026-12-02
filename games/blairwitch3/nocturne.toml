@@ -98,6 +98,20 @@ prompt_foot = 475
 text_colour = 0xf8
 shadow_colour = 0
 
+[menu.act_stats.'total']
+image = 'stats'
+fit = 'keep_aspect'
+font = 'theme'
+lines = ['total_time', 'total_kills']
+column_left = 448
+column_right = 639
+top = 240
+wrap_width = 192
+prompt_right = 639
+prompt_foot = 475
+text_colour = 0xf8
+shadow_colour = 0
+
 [menu]
 left = 175
 top = 200
@@ -623,6 +637,10 @@ fades = true
 
 [features.next_mission]
 continue = 'none'
+
+[features.finished_act]
+act_stats = 'total'
+stats_after_credits = true
 
 [sets.'default']
 act_stats = 'standard'

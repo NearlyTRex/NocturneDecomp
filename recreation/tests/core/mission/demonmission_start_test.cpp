@@ -41,6 +41,7 @@ namespace {
 using ::testing::_;
 using ::testing::InSequence;
 using ::testing::Return;
+using ::testing::StartsWith;
 using ::testing::StrEq;
 using ::testing::ThrowsMessage;
 
@@ -281,6 +282,25 @@ TEST_F(CDemonMissionRunTest, AnEndedSessionWithNoMissionToGoOnToEndsIt) {
     mission_.run(game_, session_);
     EXPECT_LT(frames_, kGuardFrames);
     EXPECT_EQ(mission_.getLocalHero(), nullptr);
+}
+
+// A script that finishes the act ends the missions on the game's stats, a key waited for under
+// them, the act's time added to the game's.
+TEST_F(CDemonMissionRunTest, AFinishedActEndsTheMissionsOnTheGamesStats) {
+    addHero();
+    givenFile("world\\finish.scr", "finishedAct()\n");
+    ASSERT_TRUE(script_.loadScript("finish.scr", true));
+    script_.initRuntime();
+    givenFile("art\\stats.raw", std::string(std::size_t{640} * 480, '\x01'));
+    givenFile("art\\stats.act", std::string(768, '\x10'));
+    givenASession(kGuardFrames, [] {});
+    EXPECT_CALL(game_parts_.getRawInput(), getNextKeypress(_)).WillOnce(Return('x'));
+    mission_.run(game_, session_);
+    EXPECT_LT(frames_, kGuardFrames);
+    EXPECT_EQ(game_.act_end, EActEnd::Finished);
+    CSaveText save;
+    game_.saveGameStats(save);
+    EXPECT_THAT(save.getText(), StartsWith("Game stats\n0.000000,0.250000,"));
 }
 
 // A session that ends asking for Next.msn, whose own script ends it at once with no mission to go

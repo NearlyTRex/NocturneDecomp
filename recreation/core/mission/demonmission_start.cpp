@@ -65,10 +65,9 @@ bool CDemonMission::startMission() {
 // straight on. Leaving any other, it loads with the loading indicator in a window, over the act's
 // stats when the set's layout is one a package has, and waits as the packages say once it has
 // started. The act's time and kills are counted only when the stats show, so BW2, which has none,
-// leaves them uncounted.
+// leaves them uncounted. Once the missions end, an act the script ended is finished.
 // deferred: the set loaded being the area netplay respawns the hero in (the decomp's
 //   nocturne_net_respawn_world_area), with CNetGame's sessions
-// deferred: finishing the act once it is complete, with finishAct and the act's completion
 // deferred: netplay agreeing on the next mission and skipping the key to continue (the decomp's
 //   nocturne_net_mission_*), with CNetGame's sessions
 // deferred: BW1-3's field notes cleared once the missions end, with CFieldNotes::clear
@@ -77,6 +76,13 @@ bool CDemonMission::startMission() {
 // bw2 0x004fcb00
 // bw3 0x004f72a0
 void CDemonMission::run(CGame &game, const SGameSessionOwners &session) {
+    runMissions(game, session);
+    if (game.act_end != EActEnd::None) {
+        game.finishAct(session.messages);
+    }
+}
+
+void CDemonMission::runMissions(CGame &game, const SGameSessionOwners &session) {
     while (true) {
         if (hero_count_ < 1) {
             common::displayErrorAndQuit("CDemonMission::run - hero list empty");

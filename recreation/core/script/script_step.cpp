@@ -214,8 +214,6 @@ bool CScript::takeFocusActorChanged() {
 //   helper_death.h), with CGame::runGameSession's Game Over menu
 // deferred: running fadeIn and fadeOut, holding the script until the fade finishes, with CGame's
 //   fades
-// deferred: running finishedAct and rollCredits, ending the act and the mission, with
-//   runGameSession's act completion
 // deferred: running getIniInt, reading the INI value into the counter, with CEventList's
 //   counters
 // deferred: letterbox setting the hero's controls and the script's input flag, with their

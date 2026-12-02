@@ -78,8 +78,13 @@ constexpr std::array<std::pair<std::string_view, EPictureAnchor>, 3> kPictureAnc
     {{"centre", EPictureAnchor::Centre},
      {"left", EPictureAnchor::Left},
      {"right", EPictureAnchor::Right}}};
-constexpr std::array<std::pair<std::string_view, EActStat>, 2> kActStatLines{
-    {{"time", EActStat::Time}, {"kills", EActStat::Kills}}};
+constexpr std::array<std::pair<std::string_view, EActStat>, 4> kActStatLines{
+    {{"time", EActStat::Time},
+     {"kills", EActStat::Kills},
+     {"total_time", EActStat::TotalTime},
+     {"total_kills", EActStat::TotalKills}}};
+// The longest "To be continued..." shows for, in seconds.
+constexpr double kMaxContinuedSeconds = 60.0;
 constexpr std::array<std::pair<std::string_view, EContinueWait>, 3> kContinueWaits{
     {{"key", EContinueWait::Key},
      {"release", EContinueWait::Release},
@@ -1309,6 +1314,72 @@ TomlResult<SNextMission> readNextMission(const toml::table &table) {
     return SNextMission{.continue_wait = *wait};
 }
 
+TomlResult<std::optional<double>> readOptionalReal(const toml::table &table, std::string_view where,
+                                                   std::string_view key);
+
+// A layout's id, or none without the key.
+TomlResult<std::optional<std::string>> readLayoutId(const toml::table &table,
+                                                    std::string_view where, std::string_view key) {
+    TomlResult<std::optional<std::string>> id = readString(table, where, key);
+    if (id && *id && (id->value().empty() || !std::ranges::all_of(id->value(), isIdCharacter))) {
+        return std::unexpected(
+            std::format("{}{}: not a name of letters, digits, '.', '_' and '-'", where, key));
+    }
+    return id;
+}
+
+// [to_be_continued]'s seconds, more than 0 and at most kMaxContinuedSeconds; none without the
+// table.
+TomlResult<std::optional<double>> readToBeContinued(const toml::table &table,
+                                                    std::string_view where) {
+    const TomlResult<const toml::table *> found = readTable(table, where, "to_be_continued");
+    if (!found || *found == nullptr) {
+        return found.transform([](const toml::table *) { return std::optional<double>{}; });
+    }
+    const std::string inner = std::format("{}to_be_continued: ", where);
+    if (TomlResult<void> keys = rejectUnknownKeys(**found, inner, {"seconds"}); !keys) {
+        return std::unexpected(keys.error());
+    }
+    const TomlResult<std::optional<double>> seconds = readOptionalReal(**found, inner, "seconds");
+    if (!seconds) {
+        return std::unexpected(seconds.error());
+    }
+    if (!*seconds || **seconds <= 0.0 || **seconds > kMaxContinuedSeconds) {
+        return std::unexpected(
+            std::format("{}seconds: not more than 0 and at most {}", inner, kMaxContinuedSeconds));
+    }
+    return *seconds;
+}
+
+TomlResult<SFinishedAct> readFinishedAct(const toml::table &table) {
+    constexpr std::string_view kWhere = "finished_act: ";
+    if (TomlResult<void> keys = rejectUnknownKeys(
+            table, kWhere, {"act_stats", "stats_after_credits", "to_be_continued"});
+        !keys) {
+        return std::unexpected(keys.error());
+    }
+    TomlResult<std::optional<std::string>> act_stats = readLayoutId(table, kWhere, "act_stats");
+    if (!act_stats) {
+        return std::unexpected(act_stats.error());
+    }
+    const TomlResult<std::optional<bool>> after = readBoolean(table, kWhere, "stats_after_credits");
+    if (!after) {
+        return std::unexpected(after.error());
+    }
+    const TomlResult<std::optional<double>> seconds = readToBeContinued(table, kWhere);
+    if (!seconds) {
+        return std::unexpected(seconds.error());
+    }
+    // "To be continued..." takes the layout's font, and the stats after the credits are its.
+    if (!*act_stats && (*seconds || after->value_or(false))) {
+        return std::unexpected(std::format(
+            "{}act_stats: missing, which to_be_continued and stats_after_credits need", kWhere));
+    }
+    return SFinishedAct{.act_stats = std::move(*act_stats),
+                        .to_be_continued_seconds = *seconds,
+                        .stats_after_credits = after->value_or(false)};
+}
+
 // A one-character string, as a marker in the text.
 TomlResult<char> readCharacter(const toml::table &table, std::string_view where,
                                std::string_view key) {
@@ -1606,7 +1677,10 @@ TomlResult<std::vector<EActStat>> readActStatLines(const toml::table &table,
     if (node == nullptr) {
         return SActStats{}.lines;
     }
-    const std::string known = std::format("{}, {}", kActStatLines[0].first, kActStatLines[1].first);
+    std::string known;
+    for (const auto &[name, stat] : kActStatLines) {
+        known += std::format("{}{}", known.empty() ? "" : ", ", name);
+    }
     const toml::array *array = node->as_array();
     if (array == nullptr || array->empty()) {
         return std::unexpected(std::format("{}lines: not a list of {}", where, known));
@@ -2409,9 +2483,6 @@ TomlResult<void> readStartupVersion(const toml::table &table, std::string_view w
         {{.key = "label_x", .field = &version.label_x, .low = 0, .high = version.width - 1},
          {.key = "label_y", .field = &version.label_y, .low = 0, .high = version.height - 1}});
 }
-
-TomlResult<std::optional<double>> readOptionalReal(const toml::table &table, std::string_view where,
-                                                   std::string_view key);
 
 // From 0 to kMaxStartupSeconds; 0 when left out.
 TomlResult<double> readStartupSeconds(const toml::table &table, std::string_view where) {
@@ -4242,7 +4313,7 @@ TomlResult<void> readHudSection(const toml::table &table, SGameContent &content)
 
 // [features]: how the game's own features behave.
 TomlResult<void> readFeaturesSection(const toml::table &table, SGameContent &content) {
-    return readSteps<6>({
+    return readSteps<7>({
         [&] { return readInto<SBattery>(table, "battery", readBattery, content.battery); },
         [&] {
             return readInto<SFlashlight>(table, "flashlight", readFlashlight, content.flashlight);
@@ -4255,6 +4326,10 @@ TomlResult<void> readFeaturesSection(const toml::table &table, SGameContent &con
         [&] {
             return readInto<SNextMission>(table, "next_mission", readNextMission,
                                           content.next_mission);
+        },
+        [&] {
+            return readInto<SFinishedAct>(table, "finished_act", readFinishedAct,
+                                          content.finished_act);
         },
     });
 }
@@ -4447,6 +4522,52 @@ std::string formatGameContentKeys(const SGameContent &content) {
     return text;
 }
 
+namespace {
+
+std::string formatFinishedAct(const SFinishedAct &finished) {
+    std::string text = "\n[features.finished_act]\n";
+    if (finished.act_stats) {
+        text += std::format("act_stats = {}\n", quoteToml(*finished.act_stats));
+    }
+    if (finished.stats_after_credits) {
+        text += "stats_after_credits = true\n";
+    }
+    if (const std::optional<double> &seconds = finished.to_be_continued_seconds) {
+        text += std::format("\n[features.finished_act.to_be_continued]\nseconds = {}\n", *seconds);
+    }
+    return text;
+}
+
+// [features]' tables, each the content has.
+std::string formatFeatures(const SGameContent &content) {
+    std::string text;
+    if (const std::optional<SBattery> &battery = content.battery) {
+        text += std::format("\n[features.battery]\ngauge = {}\n", battery->gauge);
+    }
+    if (const std::optional<SFlashlight> &flashlight = content.flashlight) {
+        text += std::format("\n[features.flashlight]\noptions = {}\n", flashlight->options);
+    }
+    if (const std::optional<SDifficulty> &difficulty = content.difficulty) {
+        text += std::format("\n[features.difficulty]\noptions = {}\n", difficulty->options);
+    }
+    if (const std::optional<SScriptRun> &script = content.script) {
+        text += std::format("\n[features.script]\nsteps_per_frame = {}\n", script->steps_per_frame);
+    }
+    if (const std::optional<SDeath> &death = content.death) {
+        text += std::format("\n[features.death]\nfades = {}\n", death->fades);
+    }
+    if (const std::optional<SNextMission> &next = content.next_mission) {
+        text += std::format("\n[features.next_mission]\ncontinue = {}\n",
+                            quoteToml(getKeywordName(next->continue_wait, kContinueWaits)));
+    }
+    if (const std::optional<SFinishedAct> &finished = content.finished_act) {
+        text += formatFinishedAct(*finished);
+    }
+    return text;
+}
+
+} // namespace
+
 std::string formatGameContentTables(const SGameContent &content) {
     std::string text = formatFrontEndParts(content.front_end);
     if (content.credits) {
@@ -4491,25 +4612,7 @@ std::string formatGameContentTables(const SGameContent &content) {
         text += std::format("\n[looks.iris]\nopens_session = {}\nblack_frames = {}\n",
                             iris->opens_session, iris->black_frames);
     }
-    if (const std::optional<SBattery> &battery = content.battery) {
-        text += std::format("\n[features.battery]\ngauge = {}\n", battery->gauge);
-    }
-    if (const std::optional<SFlashlight> &flashlight = content.flashlight) {
-        text += std::format("\n[features.flashlight]\noptions = {}\n", flashlight->options);
-    }
-    if (const std::optional<SDifficulty> &difficulty = content.difficulty) {
-        text += std::format("\n[features.difficulty]\noptions = {}\n", difficulty->options);
-    }
-    if (const std::optional<SScriptRun> &script = content.script) {
-        text += std::format("\n[features.script]\nsteps_per_frame = {}\n", script->steps_per_frame);
-    }
-    if (const std::optional<SDeath> &death = content.death) {
-        text += std::format("\n[features.death]\nfades = {}\n", death->fades);
-    }
-    if (const std::optional<SNextMission> &next = content.next_mission) {
-        text += std::format("\n[features.next_mission]\ncontinue = {}\n",
-                            quoteToml(getKeywordName(next->continue_wait, kContinueWaits)));
-    }
+    text += formatFeatures(content);
     for (const SSetMeaning &set : content.sets) {
         text += std::format("\n[sets.{}]\nact_stats = {}\n", quoteToml(set.id),
                             set.act_stats ? quoteToml(*set.act_stats) : "false");

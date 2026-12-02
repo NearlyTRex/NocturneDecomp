@@ -90,6 +90,21 @@ prompt_foot = 475
 text_colour = 0xf8
 shadow_colour = 0
 
+# The game's stats as Nocturne shows them once an act is finished
+[menu.act_stats.total]
+lines = ["total_time", "total_kills"]
+image = "stats"
+fit = "keep_aspect"
+font = "theme"
+column_left = 448
+column_right = 639
+top = 240
+wrap_width = 192
+prompt_right = 639
+prompt_foot = 475
+text_colour = 0xf8
+shadow_colour = 0
+
 [menu.startup]
 fit = "keep_aspect"
 picture_alpha = 0x8000
@@ -288,6 +303,11 @@ fades = true
 # A chained mission goes straight on once it has started
 [features.next_mission]
 continue = "none"
+
+# An act a script finishes shows the game's stats until a key; the credits come straight on, and
+# end the game
+[features.finished_act]
+act_stats = "total"
 
 # ==================================================================================================
 # sets: what each set is in the game's terms, by its file's stem; default for the sets without

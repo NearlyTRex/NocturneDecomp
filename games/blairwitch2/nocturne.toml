@@ -208,6 +208,20 @@ end_line = 'end'
 marker = '\'
 heading = 'b'
 
+[menu.act_stats.'total']
+image = 'test_logo'
+fit = 'keep_aspect'
+font = 'theme'
+lines = ['total_time', 'total_kills']
+column_left = 448
+column_right = 639
+top = 240
+wrap_width = 192
+prompt_right = 639
+prompt_foot = 475
+text_colour = 0xf8
+shadow_colour = 0
+
 [menu]
 left = 160
 align = 'centre'
@@ -695,6 +709,10 @@ fades = false
 
 [features.next_mission]
 continue = 'release'
+
+[features.finished_act]
+act_stats = 'total'
+stats_after_credits = true
 
 [hud.health_bar]
 place = { anchor = 'top_right', x = 4, y = 4 }
