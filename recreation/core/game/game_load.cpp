@@ -181,6 +181,7 @@ CGame::ESaveRead CGame::readSave(const SChapterSelectOwners &owners, std::string
         return ESaveRead::Failed;
     }
     readSaveState(owners.session, scanner, *version);
+    started_from_save_ = true;
     return ESaveRead::Started;
 }
 

@@ -43,6 +43,8 @@ public:
 
     // The most saves listed.
     static constexpr std::size_t kMaxSlots = 128;
+    // The autosave's file in save\, which the game writes by itself.
+    static constexpr std::string_view kAutosaveFile = "AUTO.NOC";
 
     explicit CSaveSlots(const SSaveSlotsOwners &owners);
 

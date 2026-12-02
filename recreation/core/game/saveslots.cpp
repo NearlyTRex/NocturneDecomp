@@ -29,7 +29,8 @@ namespace nocturne::core {
 namespace {
 
 constexpr std::string_view kSavePattern = "save\\*.noc";
-constexpr std::string_view kAutosaveStem = "AUTO";
+constexpr std::string_view kAutosaveStem =
+    CSaveSlots::kAutosaveFile.substr(0, CSaveSlots::kAutosaveFile.find('.'));
 constexpr std::string_view kSlotPrefix = "SLOT";
 constexpr std::string_view kSlotExtension = ".NOC";
 constexpr int kAutosaveNumber = 0;

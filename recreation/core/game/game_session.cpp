@@ -7,6 +7,7 @@
 #include "core/fire/fireeffect.h"
 #include "core/frontend.h"
 #include "core/game/game.h"
+#include "core/game/saveslots.h"
 #include "core/gore/gore.h"
 #include "core/hero/hero.h"
 #include "core/inv/inventoryassets.h"
@@ -35,6 +36,7 @@
 #include <array>
 #include <format>
 #include <string_view>
+#include <utility>
 
 namespace nocturne::core {
 namespace {
@@ -58,6 +60,8 @@ constexpr float kDeathFadeSeconds = 4.0F;
 constexpr float kDeathFadeBegun = -1.0F;
 // A menu opens with nothing under the cursor.
 constexpr int kNoSelection = -1;
+// How long "Autosaved" shows, as the quick save's message does.
+constexpr float kAutosaveMessageSeconds = 2.0F;
 // The pause menu's lines, Return first; a full letterbox's skip comes after them.
 constexpr std::array<std::string_view, 5> kPauseMenuItems = {"Return", "Options", "Load game",
                                                              "Save game", "Quit"};
@@ -141,8 +145,10 @@ void CGame::setScreenResolutionAndDisplayFangs(const SGameSessionOwners &session
 // A cinematic's skip is forgotten.
 // deferred: forgetting each hero's own light, the Baron's state and a helper's death (the decomp's
 //   hero_light, baron and helper_death resets), with CHero, CBaron and the helper's death hold
-// deferred: starting the session's autosave (the decomp's nocturne_autosave_session_start), with
-//   the autosave poll in the play loop
+// The decomp's autosave (AUTOSAVE): a session no save started, a chained mission's among them, is
+// autosaved once under way, and each cutscene as its letterbox drops. The decomp watched the
+// mission's name and CGame::is_loading, which stays up for the missions a loaded one chains to,
+// so those were never autosaved.
 // Developer mode is on for a session with VELOCITY set, and off for any other.
 // A loaded save's master lights are set once the scene is.
 // deferred: starting the fire effects when no save's lights are waiting, with CFireEffect::init
@@ -160,7 +166,6 @@ void CGame::setScreenResolutionAndDisplayFangs(const SGameSessionOwners &session
 // deferred: BW1's and BW3's menu resolution put up while the field notes or a puzzle shows, and
 //   the game's and its camera back once they go, with CFieldNotes and CPuzzle
 // deferred: the input masked while a modal dialog is up, with the host's and the client's dialogs
-// deferred: each frame's autosave poll (the decomp's nocturne_autosave_poll), with the autosave
 // deferred: each frame's nudge of the fudge target, with processFudge and
 //   CMansionPuzzleCircle::process
 // deferred: BW3's music stepped after the controls, with CGame::updateMusic
@@ -265,6 +270,7 @@ int CGame::runGameSession(const SGameSessionOwners &session) {
     session.net_game.processServerFrame();
     session.level_loader.cleanup();
     act_end = EActEnd::None;
+    startAutosaves();
     const bool mission_ended = playSession(session);
     if (isLocalHeroDead(session) && !chapter_reload_filename_) {
         showGameOverMenu(session);
@@ -293,6 +299,7 @@ bool CGame::playSession(const SGameSessionOwners &session) {
     while (true) {
         session.keys.toggleInputMask(!is_paused);
         processHotkeys(session);
+        pollAutosave(session);
         updateStatusDisplays();
         playerControls(session);
         if (game_active && !skipping_cinematic) {
@@ -373,6 +380,30 @@ SSoundScene CGame::getSoundScene(const SGameSessionOwners &session) {
 
 bool CGame::isLocalHeroDead(const SGameSessionOwners &session) {
     return session.mission.getLocalHero()->getDeathState() == EDeathState::DEATH_STATE_DEAD;
+}
+
+void CGame::startAutosaves() {
+    autosave_start_due_ = !std::exchange(started_from_save_, false);
+    autosave_letterboxed_ = false;
+}
+
+// The decomp saved a dead hero too, which Continue would then load.
+// deferred: no autosave in a network game, one machine's world being no save of the session's
+//   (the decomp's nocturne_net_session_active), with CNetGame's sessions
+void CGame::pollAutosave(const SGameSessionOwners &session) {
+    if (letterbox_mode != ELetterbox::Off) {
+        autosave_letterboxed_ = true;
+        return;
+    }
+    const bool due = autosave_start_due_ || autosave_letterboxed_;
+    autosave_start_due_ = false;
+    autosave_letterboxed_ = false;
+    if (!due || autosave == 0 || isLocalHeroDead(session)) {
+        return;
+    }
+    if (saveGame(session, CSaveSlots::kAutosaveFile)) {
+        displayMessage(session.messages.getLocalizedString("Autosaved"), kAutosaveMessageSeconds);
+    }
 }
 
 // The original's Escape ended a dead hero's session there, skipping the screen's close; the

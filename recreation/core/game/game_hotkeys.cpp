@@ -112,8 +112,8 @@ void CGame::processHotkeys(const SGameSessionOwners &session) {
     if (takeAction(EGameAction::LoadGame)) {
         promptLoadGame(session);
     }
-    if (takeAction(EGameAction::QuickSave) && letterbox_mode == ELetterbox::Off) {
-        saveGame(session, kQuickSaveFile);
+    if (takeAction(EGameAction::QuickSave) && letterbox_mode == ELetterbox::Off &&
+        saveGame(session, kQuickSaveFile)) {
         displayMessage(session.messages.getLocalizedString("Quick Save"), kQuickSaveMessageSeconds);
     }
     if (takeAction(EGameAction::QuickLoad)) {

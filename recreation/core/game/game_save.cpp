@@ -82,10 +82,10 @@ void CGame::loadGameStats(common::CTextScanner &scanner) {
 // bw1 0x004d6420
 // bw2 0x004bb9b0
 // bw3 0x004bda10
-void CGame::saveGame(const SGameSessionOwners &session, std::string_view filename) {
+bool CGame::saveGame(const SGameSessionOwners &session, std::string_view filename) {
     const support::CNewMsg &messages = session.messages;
     if (refuseCinematicSave(session)) {
-        return;
+        return false;
     }
     CSaveText save;
     save.write(std::format("// .NOC file version\n{}\n", kSaveVersion));
@@ -100,9 +100,10 @@ void CGame::saveGame(const SGameSessionOwners &session, std::string_view filenam
     if (!writeCompressed(owners_.dosio, filename, save.getText())) {
         session.editor_tools.showError(
             messages.getLocalizedString("Warning!  Your game didn't save."));
-        return;
+        return false;
     }
     current_save_file_ = filename;
+    return true;
 }
 
 // The decomp's save list is the way in (SAVE_SLOTS), which a pad can work; Ctrl reaches the typed

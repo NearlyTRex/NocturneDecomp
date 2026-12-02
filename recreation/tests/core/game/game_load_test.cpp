@@ -254,6 +254,18 @@ TEST_F(CGameLoadTest, ASavedGameIsLoadedAndPlayed) {
     EXPECT_EQ(mission_.getHeroCount(), 0);
 }
 
+// The session a save starts has that save already, so isn't autosaved as it starts.
+TEST_F(CGameLoadTest, ASessionASaveStartedIsntAutosaved) {
+    saveAs("slot.noc");
+    mission_.removeAllActors();
+    written_.clear();
+    game_.autosave = 1;
+    game_.loadGame(owners_, "slot.noc");
+    EXPECT_EQ(frames_, kOneFramePlayed);
+    EXPECT_TRUE(written_.empty());
+    EXPECT_EQ(game_.getCurrentSaveFile(), "slot.noc");
+}
+
 // The save's stats are the game's as it plays.
 TEST_F(CGameLoadTest, TheSavesStatsAreLoaded) {
     givenSave("slot.noc", saveText(9));

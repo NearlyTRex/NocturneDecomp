@@ -1,5 +1,8 @@
 #include "common/text/textscanner.h"
 #include "core/actor/savetext.h"
+#include "core/charactr/deathstate.h"
+#include "core/dcamera/demoncamera.h"
+#include "core/dfont/dfont.h"
 #include "core/dmodel/keyframedmodel.h"
 #include "core/event/eventlist.h"
 #include "core/fire/fireeffect.h"
@@ -10,12 +13,15 @@
 #include "core/mission/demonmission.h"
 #include "core/script/script.h"
 #include "core/set/demonset.h"
+#include "engine/font/bitfont.h"
 #include "engine/keys/inputcodetype.h"
 #include "platform/file.h"
 #include "platform/filesystem.h"
 #include "support/codec/lzwdecompress.h"
 #include "tests/mocks/core/missionfixture.h"
+#include "tests/mocks/core/overlayscreen.h"
 #include "tests/mocks/core/testhero.h"
+#include "tests/mocks/engine/mockfont.h"
 #include "tests/mocks/engine/twodfixture.h"
 #include "tests/mocks/platform/memoryfile.h"
 #include "tests/mocks/runawayguard.h"
@@ -208,6 +214,104 @@ TEST_F(CGameSaveTest, BackingOutOfTheListSavesNothing) {
     pressInTurn({engine::EInputCodeType::DIK_ESCAPE});
     EXPECT_CALL(file_system_, openFile(_, platform::EFileMode::Write)).Times(0);
     game_.saveGame(session_);
+    EXPECT_EQ(game_.getCurrentSaveFile(), "");
+}
+
+// The autosave's frames, the option on as it starts, the camera 480 lines high so the message
+// takes the theme font.
+class CAutosaveTest : public CGameSaveTest {
+protected:
+    CAutosaveTest() {
+        game_.autosave = 1;
+        session_.camera.init(kCameraHeight);
+    }
+
+    // 1 when AUTO.NOC has been written since the last look, else 0.
+    [[nodiscard]] int autosaves() {
+        int count = 0;
+        for (const auto &[path, text] : written_) {
+            if (path.ends_with("AUTO.NOC")) {
+                ++count;
+            }
+        }
+        written_.clear();
+        return count;
+    }
+
+    static constexpr int kCameraHeight = 480;
+};
+
+// A session no save started is autosaved on its first frame, and once only; the autosave is the
+// save in play, and says so.
+TEST_F(CAutosaveTest, ASessionIsAutosavedAsItStarts) {
+    drawGameOnto(game_parts_, screen_,
+                 [this](const std::string &name, const std::string &contents) {
+                     givenFile(name, contents);
+                 });
+    ::testing::NiceMock<engine::MockFont> theme_text;
+    game_parts_.getFonts().getThemeFont()->setWinFont(theme_text);
+    EXPECT_CALL(theme_text, drawText(std::string_view("Autosaved"), _, _, _, _));
+    game_.startAutosaves();
+    game_.pollAutosave(session_);
+    game_.renderOverlay(session_);
+    EXPECT_EQ(autosaves(), 1);
+    EXPECT_EQ(game_.getCurrentSaveFile(), "AUTO.NOC");
+    game_.pollAutosave(session_);
+    EXPECT_EQ(autosaves(), 0);
+}
+
+// Each cutscene is autosaved as its letterbox drops, not while it is up; a session that starts
+// under one waits for it to drop.
+TEST_F(CAutosaveTest, ACutsceneIsAutosavedAsItsLetterboxDrops) {
+    game_.letterbox_mode = ELetterbox::On;
+    game_.startAutosaves();
+    game_.pollAutosave(session_);
+    game_.letterbox_mode = ELetterbox::Bottom;
+    game_.pollAutosave(session_);
+    EXPECT_EQ(autosaves(), 0);
+    game_.letterbox_mode = ELetterbox::Off;
+    game_.pollAutosave(session_);
+    game_.pollAutosave(session_);
+    EXPECT_EQ(autosaves(), 1);
+    game_.letterbox_mode = ELetterbox::On;
+    game_.pollAutosave(session_);
+    game_.letterbox_mode = ELetterbox::Off;
+    game_.pollAutosave(session_);
+    EXPECT_EQ(autosaves(), 1);
+}
+
+// With the option off, or the hero dead, nothing is autosaved, and the chance passes.
+TEST_F(CAutosaveTest, OffOrWithTheHeroDeadNothingIsAutosaved) {
+    game_.autosave = 0;
+    game_.startAutosaves();
+    game_.pollAutosave(session_);
+    game_.autosave = 1;
+    game_.pollAutosave(session_);
+    EXPECT_EQ(autosaves(), 0);
+    hero_->death_state = EDeathState::DEATH_STATE_DEAD;
+    game_.startAutosaves();
+    game_.pollAutosave(session_);
+    hero_->death_state = EDeathState::DEATH_STATE_ALIVE;
+    game_.pollAutosave(session_);
+    EXPECT_EQ(autosaves(), 0);
+}
+
+// A write that fails shows its error box and no "Autosaved".
+TEST_F(CAutosaveTest, AnAutosaveThatWontWriteSaysNothingOfIt) {
+    drawGameOnto(game_parts_, screen_,
+                 [this](const std::string &name, const std::string &contents) {
+                     givenFile(name, contents);
+                 });
+    ::testing::NiceMock<engine::MockFont> theme_text;
+    game_parts_.getFonts().getThemeFont()->setWinFont(theme_text);
+    EXPECT_CALL(theme_text, drawText(std::string_view("Autosaved"), _, _, _, _)).Times(0);
+    ON_CALL(file_system_, openFile(_, platform::EFileMode::Write))
+        .WillByDefault(
+            [] -> std::unique_ptr<platform::IFile> { return std::make_unique<CFullFile>(); });
+    EXPECT_CALL(raw_input_, getNextKeypress(_)).WillOnce(Return('x'));
+    game_.startAutosaves();
+    game_.pollAutosave(session_);
+    game_.renderOverlay(session_);
     EXPECT_EQ(game_.getCurrentSaveFile(), "");
 }
 

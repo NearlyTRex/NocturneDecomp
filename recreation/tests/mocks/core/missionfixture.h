@@ -74,6 +74,8 @@ protected:
         : CPickListFixture(screen_width, screen_height) {
         ON_CALL(game_parts_.getScreen(), getWindowHeight())
             .WillByDefault(::testing::Return(screen_height));
+        // The sessions played here are about other things; the autosave's tests turn it on.
+        game_.autosave = 0;
     }
 
     CGameParts game_parts_{game_clock_, dosio_};
