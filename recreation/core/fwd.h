@@ -15,6 +15,8 @@ class CAnvil;
 class CArmour;
 class CAttractMovies;
 class CAutomap;
+struct SAutomapControls;
+struct SAutomapView;
 class CBackgroundActor;
 class CBaron;
 class CBaronWeapon;

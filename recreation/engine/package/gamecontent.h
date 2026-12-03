@@ -1,6 +1,7 @@
 #pragma once
 
 #include <array>
+#include <cstddef>
 #include <cstdint>
 #include <functional>
 #include <map>
@@ -1009,6 +1010,21 @@ struct SAutomap {
     double band_above = 11.0;
     // The share of the cubes holding walls seen, as a percentage, past which the whole map shows.
     int completion_percent = 75;
+    // The screen's zoom, where 1 fits the level's width or depth, the larger, in the map's window:
+    // the least and the most, and how fast a held zoom key changes it, a multiple a second.
+    double zoom_min = 0.5;
+    double zoom_max = 8.0;
+    double zoom_rate = 2.2;
+    // How fast a held pan moves the view, in world units a second at zoom 1, and how far past the
+    // level's bounds it may go.
+    double pan_rate = 260.0;
+    double pan_margin = 40.0;
+    // How brightly the storeys the hero isn't on draw, from 0, not at all, to 1, as brightly as
+    // the hero's own: where it starts, and how far a second a held dim key moves it.
+    double other_storeys = 0.5;
+    double dim_rate = 0.9;
+    // How far a pad's trigger is pulled before it dims, as a resting trigger may read a little.
+    double trigger_deadzone = 0.08;
 
     bool operator==(const SAutomap &) const = default;
 };
@@ -1204,6 +1220,32 @@ struct SDialogLook {
     bool operator==(const SDialogLook &) const = default;
 };
 
+// The automap screen's look. Its colours are 0xRRGGBB, matched to the palette as the map draws,
+// as a palette's index means whatever that palette holds there. The values are the decomp's
+// (AUTOMAP).
+struct SAutomapLook {
+    // The ground types a wall's line is coloured by, in their order in the files.
+    static constexpr std::size_t kGroundCount = 14;
+
+    // How far the map's window is inset from the screen's edges, in screen pixels.
+    int margin = 24;
+    // The hero's marker, a disc on a dark halo with a pale core, its radii at the 480-line screen
+    // the HUD is scaled from; the pointer the way the hero faces is the halo's size, so it has one.
+    int halo_colour = 0x0a0a0e;
+    int halo_radius = 11;
+    int player_colour = 0xff4030;
+    int player_radius = 8;
+    int core_colour = 0xffdcc8;
+    int core_radius = 3;
+    // A wall's line, by its ground type; close in brightness, as the ground is a hint on a
+    // drawing that works without it. Default and none are the ordinary wall's.
+    std::array<int, kGroundCount> ground_colours{0xaacdeb, 0xaacdeb, 0xa8bac8, 0xc6a87c, 0x84d08a,
+                                                 0x98bad6, 0x60acf0, 0xd6a468, 0xdedce8, 0xa4926e,
+                                                 0xd496ba, 0xe66a68, 0x96e0e6, 0xbab6a6};
+
+    bool operator==(const SAutomapLook &) const = default;
+};
+
 // The copyright the menus show: in the bitmap fonts, and in the OS fonts, which alone have the
 // (c).
 struct SCopyright {
@@ -1263,6 +1305,8 @@ struct SGameContent {
     std::optional<SControls> controls;
     std::optional<SListLook> list;
     std::optional<SDialogLook> dialog;
+    // The automap screen's look, which a game with [features.automap] needs.
+    std::optional<SAutomapLook> automap_look;
     std::optional<SStartup> startup;
     // The sky_scene title backdrop's values.
     std::optional<SSkyScene> sky_scene;

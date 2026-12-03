@@ -6,6 +6,7 @@
 #include "core/dlight/demonlight.h"
 #include "core/fire/fireeffect.h"
 #include "core/frontend.h"
+#include "core/game/automap.h"
 #include "core/game/game.h"
 #include "core/game/saveslots.h"
 #include "core/gore/gore.h"
@@ -190,7 +191,6 @@ void CGame::setScreenResolutionAndDisplayFangs(const SGameSessionOwners &session
 // and Quit shut the sound down as they are picked, and it starts again as shipped. A held sound
 // Options lost (an output opened again, muting, its channel turned off and on) starts again
 // where it was, under the handle the game keeps.
-// deferred: Escape closing the automap first (the decomp's AUTOMAP), with the automap's screen
 // deferred: BW1-3's Escape putting the field notes or the puzzle away in place of the pause menu,
 //   with CFieldNotes and CPuzzle
 // deferred: an open network dialog read a frame at a time in place of Escape, closed on a pick,
@@ -407,10 +407,12 @@ void CGame::pollAutosave(const SGameSessionOwners &session) {
 }
 
 // The original's Escape ended a dead hero's session there, skipping the screen's close; the
-// enhanced game's leaves it to Enter and the close (the decomp's DEATH_FADE_SKIP).
+// enhanced game's leaves it to Enter and the close (the decomp's DEATH_FADE_SKIP). An open
+// automap's screen takes Escape first, so the press closes it and nothing more (the decomp's
+// AUTOMAP).
 CGame::EPauseMenu CGame::takePauseMenu(const SGameSessionOwners &session) {
     if (owners_.keys.getAndClearKeyState(engine::EInputCodeType::DIK_ESCAPE) == 0 ||
-        isLocalHeroDead(session)) {
+        session.automap.closeOnCancel() || isLocalHeroDead(session)) {
         return EPauseMenu::None;
     }
     return showPauseMenu(session) ? EPauseMenu::Quit : EPauseMenu::Closed;

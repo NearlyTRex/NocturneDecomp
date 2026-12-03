@@ -66,6 +66,8 @@ public:
     void loadOrBuildColorMap(std::string_view filename);
     void plotPixel(int x, int y);
     void drawLine(int x1, int y1, int x2, int y2);
+    // The part of the line within the bounds, their edges inside, drawn; nothing when it misses.
+    void clipAndDrawLine(int x1, int y1, int x2, int y2, const SClipRect &bounds);
     void drawLine3D(int x1, int y1, std::uint32_t z1, int x2, int y2, std::uint32_t z2);
     void setupViewportAndClipping(int left, int top, int right, int bottom);
     int getStringWidth(char *text);

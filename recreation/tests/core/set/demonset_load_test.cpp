@@ -575,6 +575,7 @@ TEST_F(CDemonSetLoadTest, TheSameGeometryAsTheLastSetIsNotReloaded) {
 // The decomp's AUTOMAP: what was seen stays while the geometry does.
 TEST_F(CDemonSetLoadTest, NewGeometryStartsTheAutomapAgain) {
     set_parts_.content.automap = engine::SAutomap{};
+    set_parts_.content.automap_look = engine::SAutomapLook{};
     givenFile("data\\pier.geo", geoFile(4, {.x = 1, .y = 1, .z = 1}, {{}}));
     givenFile("data\\other.geo", geoFile(4, {.x = 1, .y = 1, .z = 1}, {{}}));
     load({});

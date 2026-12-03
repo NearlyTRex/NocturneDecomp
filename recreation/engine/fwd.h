@@ -54,6 +54,7 @@ struct SFace;
 struct SControlMode;
 struct SActStats;
 struct SAutomap;
+struct SAutomapLook;
 struct SControls;
 struct SFigureScene;
 struct SFontSpec;

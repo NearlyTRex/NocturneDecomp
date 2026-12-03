@@ -189,6 +189,9 @@ public:
     void renderOverlay(const SGameSessionOwners &session);
     // One frame of play, drawn. Public as playerControls is.
     void processFrame(const SGameSessionOwners &session);
+    // The automap screen's controls as the bindings and the pad hold them. Public as
+    // playerControls is.
+    [[nodiscard]] SAutomapControls getAutomapControls() const;
     // A session starting: autosaved once under way unless a save started it, the missions a loaded
     // one chains to included. Public as playerControls is.
     void startAutosaves();
@@ -349,6 +352,9 @@ private:
     // A sim frame: the game moved on by the frame's time.
     void process(const SGameSessionOwners &session);
     void slewLocalHero(const SGameSessionOwners &session);
+    // The automap shown what the hero sees, and its screen's frame.
+    void processAutomap(const SGameSessionOwners &session);
+    [[nodiscard]] SAutomapView getAutomapView(const SGameSessionOwners &session) const;
     void renderFrame(const SGameSessionOwners &session);
     // The frame is the scene's picture: its 4:3 column when pillarboxed, else the whole screen.
     // The letterbox is its bars' height, which the line and the title rise above.
@@ -461,6 +467,8 @@ private:
     void applyGamepadSticks(SPlayerInput &input) const;
     // Any of its bindings held.
     [[nodiscard]] bool isActionHeld(EGameAction action) const;
+    // Any of its bindings to a keyboard's key held, rather than a pad's or a mouse's.
+    [[nodiscard]] bool isActionHeldOnKeyboard(EGameAction action) const;
     // Held now and not on the last frame playerControls read, or the other way round.
     [[nodiscard]] bool hasActionChanged(EGameAction action) const;
 

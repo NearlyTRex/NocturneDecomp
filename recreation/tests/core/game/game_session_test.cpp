@@ -7,6 +7,7 @@
 #include "core/dlight/lightglow.h"
 #include "core/dmodel/keyframedmodelinstance.h"
 #include "core/fire/fireeffect.h"
+#include "core/game/automap.h"
 #include "core/game/game.h"
 #include "core/game/irisfade.h"
 #include "core/game/letterbox.h"
@@ -552,6 +553,17 @@ TEST_F(CGameSessionTest, EscapesPauseMenuReturnsToPlay) {
     EXPECT_EQ(play(2), 0);
     EXPECT_EQ(frames_, 2);
     EXPECT_EQ(editor_tools_.getWindowCount(), 0U);
+}
+
+// The decomp's AUTOMAP: an open automap's screen takes Escape, and the pause menu doesn't show.
+TEST_F(CGameSessionTest, EscapeShutsTheAutomapsScreenFirst) {
+    openTheAutomap();
+    escape();
+    pressInTurn({kReturn});
+    EXPECT_EQ(play(2), 0);
+    EXPECT_EQ(frames_, 2);
+    EXPECT_FALSE(set_parts_.automap.isOpen());
+    EXPECT_FALSE(keys_in_turn_.empty());
 }
 
 // Quit, confirmed, ends the session as the menu closes; the Game Over menu is a dead hero's.

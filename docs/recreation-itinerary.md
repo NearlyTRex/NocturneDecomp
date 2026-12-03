@@ -33,11 +33,11 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 | 12 | `CDemonMission::loadScript`, `CScript::executeInitSection`, `CDemonMission::startMission`, `CDemonMission::buildActiveSetActorList`, `CConsole::reset`, `CEditorTools::displayMemoryDiagnostics`, `CGame::setGameRes`, `CDemonLight::init`, `CDemonSet::initScene` | 12 | 26 | 1658 | 20 | 6 | 76.9% | 14 | 8 |
 | 13 | `CFireEffect::init`, `CDemonSet::loadMasterLightStates`, `CDemonSet::setGamma`, `CGame::clearOverlay`, `CGame::loadAssets` | 7 | 27 | 735 | 17 | 2 | 62.9% | 7 | 1 |
 | 14 | `CNetGame::syncPlayers`, `CNetGame::processServerFrame`, `CLevelLoader::cleanup`, `CKeys::toggleInputMask`, `CGame::processHotkeys` | 17 | 51 | 5302 | 27 | 15 | 52.9% | 19 | 13 |
-| 15 | `CGame::updateStatusDisplays`, `CGame::processFudge`, `CGame::playerControls`, `CGame::processFrame` | 43 | 189 | 28837 | 52 | 29 | 27.5% | 69 | 22 |
+| 15 | `CGame::updateStatusDisplays`, `CGame::processFudge`, `CGame::playerControls`, `CGame::processFrame` | 43 | 189 | 28837 | 53 | 28 | 28.0% | 69 | 22 |
 | 16 | `CGame::setScreenResolutionAndDisplayFangs`, `showOptionsScreen`, `CScript::skipCinematic`, `CGame::showFullscreenBitmap`, `CDemonMission::countDamageableEnemies`, `freeInventory`, `CGame::runGameSession`, `CGame::displayActStats` | 10 | 25 | 6938 | 14 | 4 | 56.0% | 14 | 4 |
 | 17 | `CGame::finishAct`, `CDemonMission::run`, `CGame::loadGame`, `CGame::showChapterSelect`, `showDeveloperToolsMenu` | 12 | 26 | 3707 | 9 | 6 | 34.6% | 13 | 5 |
 | 18 | `enterMainGameMenu`, `finalizeGameSystems` | 11 | 13 | 539 | 3 | 0 | 23.0% | 5 | 0 |
-| 19 | Not reached from startup: `engine/` | 23 | 278 | 19700 | 30 | 1 | 10.7% | 50 | 5 |
+| 19 | Not reached from startup: `engine/` | 23 | 278 | 19700 | 33 | 1 | 11.8% | 50 | 5 |
 | 20 | Not reached from startup: `support/` | 2 | 24 | 593 | 3 | 1 | 12.5% | 2 | 0 |
 | 21 | Not reached from startup: `cockpit/` | 4 | 178 | 11527 | 0 | 0 | 0.0% | 24 | 0 |
 | 22 | Not reached from startup: `shape/` | 2 | 42 | 3178 | 4 | 2 | 9.5% | 14 | 1 |
@@ -51,7 +51,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 | 30 | Not reached from startup: `core/` (part 8 of 9) | 20 | 300 | 31826 | 44 | 8 | 14.6% | 162 | 12 |
 | 31 | Not reached from startup: `core/` (part 9 of 9) | 5 | 111 | 10905 | 26 | 7 | 23.4% | 68 | 11 |
 | 32 | Not reached from startup: `wincore/` | 2 | 12 | 521 | 4 | 0 | 33.3% | 3 | 3 |
-| | **All** | | **4487** | **402625** | **1405** | **256** | **31.3%** | **2032** | **429** |
+| | **All** | | **4487** | **402625** | **1409** | **255** | **31.4%** | **2032** | **429** |
 
 ## Step 0: Math value types
 
@@ -3427,19 +3427,17 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 - free functions
   - [x] `getTextureCacheStats` 0x005dd970 (7)
 
-### `core/game.cpp` (18 functions, 8127 instructions, 5 done, 8 partial)
+### `core/game.cpp` (18 functions, 8127 instructions, 6 done, 7 partial)
 - class `CGame`
   - [x] `updateStatusDisplays` 0x004d85a0 (117)
   - [ ] `processFudge` 0x004d8750 (111)
   - [x] `resetKeyState` 0x004dbe60 (249)
   - [~] `processKeyboardControls` 0x004dc3e0 (617)
-    - deferred: no controls while the automap has them (the decomp's AUTOMAP), with the automap's screen
     - deferred: the weapon, item and ammo keys choosing for the hero, by way of the network game's requests (the decomp's net_weapon.h), with CHero's weapon selection
     - deferred: the infrared key turning the goggles on or off, refused to a dead hero and to an unplaced client, the look reset (the decomp's GOGGLE_LOOK) and the camera chosen again, with CDemonSet::renderGogglesView
     - unverified: the strafe, turn and look steps, not run against nocedit's own code
     - BW: [ ] bw1 0x004d0ee0 (logic-change); [ ] bw2 0x004b76c0 (logic-change); [ ] bw3 0x004b9960 (logic-change)
-  - [~] `processJoystickControls` 0x004dc230 (16)
-    - deferred: the sticks left alone while the automap has the controls (the decomp's AUTOMAP), with the automap's screen
+  - [x] `processJoystickControls` 0x004dc230 (16)
   - [~] `processMouseControls` 0x004dccc0 (149)
     - unverified: the mouse's turn and look products, not run against nocedit's own code
   - [~] `playerControls` 0x004dbd80 (73)
@@ -3478,12 +3476,12 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - deferred: the goggles' look stepped and the heroes' goggles published after the actors' frames (the decomp's GOGGLE_LOOK and NETPLAY), with the goggles
     - BW: [x] bw1 0x004d8060 = bw3 0x004bf4b0 (logic-change); [x] bw2 0x004bd570 (logic-change)
   - [~] `processFrame` 0x004da100 (949)
+    - deferred: the world going on under the automap's screen in a network game, which every machine steps together, with CNetGame::initializeNetworkToHost and initializeNetworkToJoin
     - deferred: a pending sim frame's frame run so, its clock stepped by updateDT, with CNetGame's sim frames
     - deferred: the screen paint time printed while profiling, with processCheatCodes' profile mode
     - deferred: the screen cleared first while the light view is on or the session asks, with processHotkeys' light view and runGameSession's clear
     - deferred: the scene left undrawn while the goggles are on, and drawn again in a frame they went off in (the decomp's GOGGLES_OFF_FRAME), with the goggles
     - deferred: BW1-3's scene and static lights left undrawn while the field notes show or a puzzle is up, and the puzzle stepped before the client's frame, with CFieldNotes and CPuzzle
-    - deferred: the world held still while the automap shows, its frame effects cleared instead (the decomp's AUTOMAP), with the automap's screen
     - deferred: retail's force feedback stepped after the sound, with CForceFeedback::processEvent
     - deferred: the static lights left undrawn while the goggles are on, with the goggles
     - deferred: the frame not drawn while the cheat turns drawing off, with processCheatCodes
@@ -3492,7 +3490,6 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - deferred: BW2's blood timer's seconds centred above the scene, with CEventList's timers
     - deferred: the inventory held to the screen's 4:3 while a modal dialog is up (the decomp's NETPLAY), with the network dialogs
     - deferred: the light view while it is on, in a window of its own (the decomp's DEBUG_WINDOW), with CDemonSet::renderLightDebugView
-    - deferred: the automap (the decomp's AUTOMAP), with the automap's screen
     - deferred: a closed door or another actor hiding cubes from the automap as the geometry does (the decomp's AUTOMAP asked CDemonSet::testLineOcclusion), with CDemonActor::rayIntersect
     - deferred: the performance overlay (the decomp's CHEAT_MENU), with the cheat menu
     - deferred: the camera debug's fudge target line, with processFudge
@@ -3604,7 +3601,6 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - deferred: the camera held while the goggles are on (the decomp's goggles_camera_hold), with processHotkeys' goggles
     - deferred: a client leaving a game whose host stopped answering or ended it (the decomp's NETPLAY), with CNetGame::initializeNetworkToJoin
     - deferred: the pause menu's Warps, greyed out under a letterbox (the decomp's CHEAT_MENU), with the warps menu
-    - deferred: Escape closing the automap first (the decomp's AUTOMAP), with the automap's screen
     - deferred: BW1-3's Escape putting the field notes or the puzzle away in place of the pause menu, with CFieldNotes and CPuzzle
     - deferred: an open network dialog read a frame at a time in place of Escape, closed on a pick, its window put back and the cursor centred, its first item leaving the game, with the host's and the client's dialogs
     - deferred: the host's abort and the client's leave dialogs, with respawn and skip votes (the decomp's NETPLAY), with CNetGame::initializeNetworkToHost and initializeNetworkToJoin
@@ -3775,7 +3771,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 
 ## Step 19: Not reached from startup: `engine/`
 
-### `engine/2d.c` (36 functions, 1618 instructions, 1 done, 0 partial)
+### `engine/2d.c` (36 functions, 1618 instructions, 4 done, 0 partial)
 - free functions
   - [ ] `plotPixelWithDepth` 0x00401290 (45)
   - [ ] `drawLine3D` 0x00401320 (117)
@@ -3805,9 +3801,9 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [ ] `drawTextCenteredColorFormatted` 0x00402730 (31)
   - [x] `loadLightTable` 0x00402860 (1)
   - [ ] `draw320x200SizeDot` 0x00402a90 (132)
-  - [ ] `computeOutcode` 0x00402c10 (19)
-  - [ ] `clipAndDrawLine` 0x00402ca0 (197)
-  - [ ] `clipLineGlobal` 0x00402c50 (27)
+  - [x] `computeOutcode` 0x00402c10 (19)
+  - [x] `clipAndDrawLine` 0x00402ca0 (197)
+  - [x] `clipLineGlobal` 0x00402c50 (27)
   - [ ] `getInputWithPrompt` 0x004032c0 (64)
   - [ ] `setSolidColor` 0x004033a0 (47)
   - [ ] `mapFrameBuffer` 0x00403430 (138)

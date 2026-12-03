@@ -115,6 +115,15 @@ constexpr int kMaxIrisBlackFrames = 300;
 constexpr int kMaxScriptStepsPerFrame = 100000;
 // Far further than any set's rooms, in world units.
 constexpr double kMaxAutomapDistance = 1000.0;
+// The automap's zoom, rates a second and pan speed: far past any a screen is read at.
+constexpr double kMinAutomapZoom = 0.01;
+constexpr double kMaxAutomapZoom = 100.0;
+constexpr double kMaxAutomapRate = 100.0;
+constexpr double kMaxAutomapPanRate = 10000.0;
+// The automap's inset, and its marker's radii, in pixels.
+constexpr int kMaxAutomapMargin = 1000;
+constexpr int kMaxAutomapRadius = 100;
+constexpr int kMaxRgb = 0xffffff;
 // The colour cube's last entry, 15 bits of red, green and blue.
 constexpr int kMaxCubeColour = 0x7fff;
 // A minute of game-clock ticks, far more than any delay needs.
@@ -1819,37 +1828,65 @@ TomlResult<void> readReals(const toml::table &table, std::string_view where,
 
 TomlResult<SAutomap> readAutomap(const toml::table &table) {
     constexpr std::string_view kWhere = "automap: ";
-    if (TomlResult<void> keys =
-            rejectUnknownKeys(table, kWhere,
-                              {"reveal_radius", "eye_height", "cell_pullback", "band_below",
-                               "band_above", "completion_percent"});
+    if (TomlResult<void> keys = rejectUnknownKeys(
+            table, kWhere,
+            {"reveal_radius", "eye_height", "cell_pullback", "band_below", "band_above",
+             "completion_percent", "zoom_min", "zoom_max", "zoom_rate", "pan_rate", "pan_margin",
+             "other_storeys", "dim_rate", "trigger_deadzone"});
         !keys) {
         return std::unexpected(keys.error());
     }
     SAutomap automap;
-    if (TomlResult<void> read = readReals(table, kWhere,
-                                          {{.key = "reveal_radius",
-                                            .field = &automap.reveal_radius,
-                                            .low = 0.0,
-                                            .high = kMaxAutomapDistance},
-                                           {.key = "eye_height",
-                                            .field = &automap.eye_height,
-                                            .low = 0.0,
-                                            .high = kMaxAutomapDistance},
-                                           {.key = "cell_pullback",
-                                            .field = &automap.cell_pullback,
-                                            .low = 0.0,
-                                            .high = kMaxAutomapDistance},
-                                           {.key = "band_below",
-                                            .field = &automap.band_below,
-                                            .low = 0.0,
-                                            .high = kMaxAutomapDistance},
-                                           {.key = "band_above",
-                                            .field = &automap.band_above,
-                                            .low = 0.0,
-                                            .high = kMaxAutomapDistance}});
+    if (TomlResult<void> read = readReals(
+            table, kWhere,
+            {{.key = "reveal_radius",
+              .field = &automap.reveal_radius,
+              .low = 0.0,
+              .high = kMaxAutomapDistance},
+             {.key = "eye_height",
+              .field = &automap.eye_height,
+              .low = 0.0,
+              .high = kMaxAutomapDistance},
+             {.key = "cell_pullback",
+              .field = &automap.cell_pullback,
+              .low = 0.0,
+              .high = kMaxAutomapDistance},
+             {.key = "band_below",
+              .field = &automap.band_below,
+              .low = 0.0,
+              .high = kMaxAutomapDistance},
+             {.key = "band_above",
+              .field = &automap.band_above,
+              .low = 0.0,
+              .high = kMaxAutomapDistance},
+             {.key = "zoom_min",
+              .field = &automap.zoom_min,
+              .low = kMinAutomapZoom,
+              .high = kMaxAutomapZoom},
+             {.key = "zoom_max",
+              .field = &automap.zoom_max,
+              .low = kMinAutomapZoom,
+              .high = kMaxAutomapZoom},
+             {.key = "zoom_rate", .field = &automap.zoom_rate, .low = 0.0, .high = kMaxAutomapRate},
+             {.key = "pan_rate",
+              .field = &automap.pan_rate,
+              .low = 0.0,
+              .high = kMaxAutomapPanRate},
+             {.key = "pan_margin",
+              .field = &automap.pan_margin,
+              .low = 0.0,
+              .high = kMaxAutomapDistance},
+             {.key = "other_storeys", .field = &automap.other_storeys, .low = 0.0, .high = 1.0},
+             {.key = "dim_rate", .field = &automap.dim_rate, .low = 0.0, .high = kMaxAutomapRate},
+             {.key = "trigger_deadzone",
+              .field = &automap.trigger_deadzone,
+              .low = 0.0,
+              .high = 1.0}});
         !read) {
         return std::unexpected(read.error());
+    }
+    if (automap.zoom_min > automap.zoom_max) {
+        return std::unexpected(std::format("{}zoom_min: more than zoom_max", kWhere));
     }
     if (TomlResult<void> read = readIntegers(table, kWhere,
                                              {{.key = "completion_percent",
@@ -1860,6 +1897,62 @@ TomlResult<SAutomap> readAutomap(const toml::table &table) {
         return std::unexpected(read.error());
     }
     return automap;
+}
+
+// [looks.automap.ground_colours]'s keys, the ground types in their order in the files.
+constexpr std::array<std::string_view, SAutomapLook::kGroundCount> kGroundNames{
+    "default", "none",   "concrete", "dirt",   "grass", "metal", "water",
+    "wood",    "marble", "mud",      "carpet", "blood", "glass", "gravel"};
+
+TomlResult<SAutomapLook> readAutomapLook(const toml::table &table) {
+    constexpr std::string_view kWhere = "automap: ";
+    if (TomlResult<void> keys =
+            rejectUnknownKeys(table, kWhere,
+                              {"margin", "halo_colour", "halo_radius", "player_colour",
+                               "player_radius", "core_colour", "core_radius", "ground_colours"});
+        !keys) {
+        return std::unexpected(keys.error());
+    }
+    SAutomapLook look;
+    if (TomlResult<void> read = readIntegers(
+            table, kWhere,
+            {{.key = "margin", .field = &look.margin, .low = 0, .high = kMaxAutomapMargin},
+             {.key = "halo_colour", .field = &look.halo_colour, .low = 0, .high = kMaxRgb},
+             {.key = "halo_radius",
+              .field = &look.halo_radius,
+              .low = 1,
+              .high = kMaxAutomapRadius},
+             {.key = "player_colour", .field = &look.player_colour, .low = 0, .high = kMaxRgb},
+             {.key = "player_radius",
+              .field = &look.player_radius,
+              .low = 0,
+              .high = kMaxAutomapRadius},
+             {.key = "core_colour", .field = &look.core_colour, .low = 0, .high = kMaxRgb},
+             {.key = "core_radius",
+              .field = &look.core_radius,
+              .low = 0,
+              .high = kMaxAutomapRadius}});
+        !read) {
+        return std::unexpected(read.error());
+    }
+    const TomlResult<const toml::table *> grounds =
+        readRequiredTable(table, kWhere, "ground_colours");
+    if (!grounds) {
+        return std::unexpected(grounds.error());
+    }
+    const std::string inner = std::format("{}ground_colours: ", kWhere);
+    if (TomlResult<void> keys = rejectUnknownKeys(**grounds, inner, {}, kGroundNames); !keys) {
+        return std::unexpected(keys.error());
+    }
+    for (std::size_t ground = 0; ground < kGroundNames.size(); ++ground) {
+        const TomlResult<int> colour =
+            readRequiredIntegerIn(**grounds, inner, kGroundNames.at(ground), 0, kMaxRgb);
+        if (!colour) {
+            return std::unexpected(colour.error());
+        }
+        look.ground_colours.at(ground) = *colour;
+    }
+    return look;
 }
 
 TomlResult<void> readSkySceneStrings(const toml::table &table, std::string_view where,
@@ -3682,6 +3775,20 @@ std::string formatDialog(const SDialogLook &dialog) {
         dialog.prompt_padding_lines);
 }
 
+std::string formatAutomapLook(const SAutomapLook &look) {
+    std::string text = std::format(
+        "\n[looks.automap]\nmargin = {}\nhalo_colour = 0x{:06x}\nhalo_radius = {}\n"
+        "player_colour = 0x{:06x}\nplayer_radius = {}\ncore_colour = 0x{:06x}\ncore_radius = {}\n"
+        "\n[looks.automap.ground_colours]\n",
+        look.margin, look.halo_colour, look.halo_radius, look.player_colour, look.player_radius,
+        look.core_colour, look.core_radius);
+    for (std::size_t ground = 0; ground < kGroundNames.size(); ++ground) {
+        text +=
+            std::format("{} = 0x{:06x}\n", kGroundNames.at(ground), look.ground_colours.at(ground));
+    }
+    return text;
+}
+
 std::string formatFont(const SFontSpec &font) {
     std::string offsets;
     for (const SFontYOffset &offset : font.y_offsets) {
@@ -4449,7 +4556,7 @@ TomlResult<void> readWeaponsSection(const toml::table &table, SGameContent &cont
 
 // [looks]: the iris, the fonts, the pick lists and the dialogs.
 TomlResult<void> readLooksSection(const toml::table &table, SGameContent &content) {
-    return readSteps<4>({
+    return readSteps<5>({
         [&] { return readInto<SIris>(table, "iris", readIris, content.iris); },
         [&] -> TomlResult<void> {
             TomlResult<std::vector<SFontSpec>> fonts =
@@ -4462,6 +4569,9 @@ TomlResult<void> readLooksSection(const toml::table &table, SGameContent &conten
         },
         [&] { return readInto<SListLook>(table, "list", readList, content.list); },
         [&] { return readInto<SDialogLook>(table, "dialog", readDialog, content.dialog); },
+        [&] {
+            return readInto<SAutomapLook>(table, "automap", readAutomapLook, content.automap_look);
+        },
     });
 }
 
@@ -4612,11 +4722,16 @@ std::string formatFeatures(const SGameContent &content) {
         text += formatFinishedAct(*finished);
     }
     if (const std::optional<SAutomap> &automap = content.automap) {
-        text += std::format("\n[features.automap]\nreveal_radius = {}\neye_height = {}\n"
-                            "cell_pullback = {}\nband_below = {}\nband_above = {}\n"
-                            "completion_percent = {}\n",
-                            automap->reveal_radius, automap->eye_height, automap->cell_pullback,
-                            automap->band_below, automap->band_above, automap->completion_percent);
+        text += std::format(
+            "\n[features.automap]\nreveal_radius = {}\neye_height = {}\ncell_pullback = {}\n"
+            "band_below = {}\nband_above = {}\ncompletion_percent = {}\nzoom_min = {}\n"
+            "zoom_max = {}\nzoom_rate = {}\npan_rate = {}\npan_margin = {}\nother_storeys = {}\n"
+            "dim_rate = {}\ntrigger_deadzone = {}\n",
+            automap->reveal_radius, automap->eye_height, automap->cell_pullback,
+            automap->band_below, automap->band_above, automap->completion_percent,
+            automap->zoom_min, automap->zoom_max, automap->zoom_rate, automap->pan_rate,
+            automap->pan_margin, automap->other_storeys, automap->dim_rate,
+            automap->trigger_deadzone);
     }
     return text;
 }
@@ -4645,6 +4760,9 @@ std::string formatGameContentTables(const SGameContent &content) {
     }
     if (content.dialog) {
         text += formatDialog(*content.dialog);
+    }
+    if (content.automap_look) {
+        text += formatAutomapLook(*content.automap_look);
     }
     if (const std::optional<SSkyScene> &sky = content.sky_scene) {
         text += formatSkyScene(*sky);

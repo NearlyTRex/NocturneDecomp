@@ -9,7 +9,9 @@
 #include "core/dcamera/demoncamera.h"
 #include "core/dfont/dfont.h"
 #include "core/dtrace/demonraytrace.h"
+#include "core/game/automap.h"
 #include "core/game/game.h"
+#include "core/game/gameaction.h"
 #include "core/game/irisfade.h"
 #include "core/game/letterbox.h"
 #include "core/hero/hero.h"
@@ -154,6 +156,24 @@ TEST_F(CGameFrameTest, AnUnpausedFrameProcessesTheGame) {
     actor_.setRandomSeed(seed);
     EXPECT_EQ(drawn, actor_.getRandomFloatFromRange(0.0F, 1.0F));
     EXPECT_EQ(game_.letterbox_mode, ELetterbox::On);
+}
+
+// The decomp's AUTOMAP: while its screen is open, the world holds still.
+TEST_F(CGameFrameTest, TheWorldHoldsStillWhileTheAutomapsScreenIsOpen) {
+    openTheAutomap();
+    CTestActor probe{kTestBaseType};
+    int processed = 0;
+    probe.onProcess([&processed](float /*delta_time*/) { ++processed; });
+    set_.setActors({&probe});
+    // The set reads the frame's time from its own game.
+    set_parts_.classes.getGame().slamDT(kQuarterSecond);
+    game_.is_paused = false;
+    game_.processFrame(session_);
+    EXPECT_EQ(processed, 0);
+    EXPECT_TRUE(set_parts_.automap.closeOnCancel());
+    set_.setActors({&probe});
+    game_.processFrame(session_);
+    EXPECT_EQ(processed, 1);
 }
 
 // The frame draws the scene, whose beginning forgets the rectangles marked before it.
@@ -522,6 +542,34 @@ TEST_F(CGameFrameDebugTest, TheEditorsMemoryLineIsTheHeapsAccount) {
     frame();
     game_parts_.getTwoD().drawText("Used: 1.0k Free: 2.0k Blocks: 3", 0, kHeight - 0x42);
     EXPECT_EQ(pixels(), shown);
+}
+
+// The decomp's AUTOMAP: the map key opens its screen, which covers the scene.
+TEST_F(CGameFrameDebugTest, TheMapKeyOpensTheAutomapsScreenOverTheFrame) {
+    givenTheAutomap();
+    game_.is_paused = false;
+    frameWith(game_.controls.getBindings(EGameAction::Map).front().code);
+    EXPECT_TRUE(set_parts_.automap.isOpen());
+    EXPECT_EQ(std::ranges::count(pixels(), kScene), 0);
+}
+
+// Paused, with the option off or with the hero dead the key leaves the screen shut, and the map
+// still keeps what the hero sees: the one cube it stands in.
+TEST_F(CGameFrameDebugTest, TheAutomapsScreenStaysShutWhenTheHeroHasNoSay) {
+    givenTheAutomap();
+    const EInputCodeType map = game_.controls.getBindings(EGameAction::Map).front().code;
+    frameWith(map);
+    EXPECT_FALSE(set_parts_.automap.isOpen());
+    game_.is_paused = false;
+    game_.automap = 0;
+    frameWith(map);
+    EXPECT_FALSE(set_parts_.automap.isOpen());
+    game_.automap = 1;
+    static_cast<CTestHero &>(hero()).death_state = EDeathState::DEATH_STATE_DEAD;
+    frameWith(map);
+    EXPECT_FALSE(set_parts_.automap.isOpen());
+    EXPECT_THAT(common::required(set_parts_.automap.save(), "map").lines,
+                ::testing::ElementsAre("map.geo", "1,1,1,0", "0 1"));
 }
 
 // The pointer is in the middle, inside the border's ring.

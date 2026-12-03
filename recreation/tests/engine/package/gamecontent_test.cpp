@@ -53,6 +53,7 @@ TEST(GameContent, ALaterPackagesValuesWinAndUnsetOnesLeaveTheEarlier) {
     base.script = SScriptRun{.steps_per_frame = 1551};
     base.death = SDeath{.fades = false};
     base.automap = SAutomap{.completion_percent = 50};
+    base.automap_look = SAutomapLook{.margin = 3};
     base.health_bar = SHealthBar{.place = {.anchor = EHudAnchor::TopLeft, .x = 1, .y = 2}};
     base.inventory_panel = SInventoryPanel{.place = {.anchor = EHudAnchor::Top, .x = 1, .y = 2}};
     base.inventory_detail_view = true;
@@ -85,6 +86,7 @@ TEST(GameContent, ALaterPackagesValuesWinAndUnsetOnesLeaveTheEarlier) {
     EXPECT_EQ(merged.script, base.script);
     EXPECT_EQ(merged.death, base.death);
     EXPECT_EQ(merged.automap, base.automap);
+    EXPECT_EQ(merged.automap_look, base.automap_look);
     EXPECT_EQ(merged.health_bar, base.health_bar);
     EXPECT_EQ(merged.inventory_panel, base.inventory_panel);
     EXPECT_EQ(merged.inventory_detail_view, base.inventory_detail_view);
@@ -218,6 +220,22 @@ TEST(GameContent, AFinishedActNamingALayoutNoPackageHasIsNoted) {
     const SMergedGameContent merged = merge({&content, &mod});
     EXPECT_EQ(merged.content.finished_act, mod.finished_act);
     EXPECT_THAT(merged.notes, ElementsAre("the finished act names act stats gone no package has"));
+}
+
+// The look can come from another package than the automap's.
+TEST(GameContent, AnAutomapWithoutALookIsDroppedAndNoted) {
+    SGameContent content;
+    content.automap = SAutomap{};
+    SGameContent look;
+    look.automap_look = SAutomapLook{};
+    const SMergedGameContent merged = merge({&content, &look});
+    EXPECT_EQ(merged.content.automap, content.automap);
+    EXPECT_THAT(merged.notes, ::testing::IsEmpty());
+    const SMergedGameContent alone = merge({&content});
+    EXPECT_EQ(alone.content.automap, std::nullopt);
+    EXPECT_THAT(alone.notes,
+                ElementsAre("the automap has no [looks.automap] in any package, so the "
+                            "game has no automap"));
 }
 
 // A set's own table, its name in any case, else the default's, else none.

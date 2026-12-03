@@ -1,4 +1,5 @@
 #include "common/math/vector3f.h"
+#include "core/actor/groundtype.h"
 #include "core/game/automap.h"
 #include "core/game/saveblocks.h"
 #include "engine/package/gamecontent.h"
@@ -9,6 +10,7 @@
 #include <gtest/gtest.h>
 
 #include <array>
+#include <cstddef>
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -61,6 +63,7 @@ class CAutomapTest : public CSetFileFixture {
 protected:
     CAutomapTest() {
         set_parts_.content.automap = settings(8.0);
+        set_parts_.content.automap_look = engine::SAutomapLook{};
     }
 
     static engine::SAutomap settings(double reveal_radius) {
@@ -105,9 +108,19 @@ protected:
 
 TEST_F(CAutomapTest, AGameWithoutTheTableHasNoMap) {
     set_parts_.content.automap.reset();
-    givenRow(false);
+    givenRow(true);
     revealFrom(4.0F);
     EXPECT_EQ(automap_.save(), std::nullopt);
+    EXPECT_TRUE(automap_.getLines().empty());
+}
+
+// The merge drops such a game's automap; a map made from one anyway has nothing to draw with.
+TEST_F(CAutomapTest, AGameWithoutTheLookHasNoMap) {
+    set_parts_.content.automap_look.reset();
+    givenRow(true);
+    revealFrom(4.0F);
+    EXPECT_EQ(automap_.save(), std::nullopt);
+    EXPECT_TRUE(automap_.getLines().empty());
 }
 
 TEST_F(CAutomapTest, NoGridIsNoMap) {
@@ -249,6 +262,76 @@ TEST_F(CAutomapTest, AnythingButThisGridsBlockLeavesNothingSeen) {
     loadLines({"set.geo", "4,1,1,0", "0 4"});
     automap_.load({});
     EXPECT_THAT(saved(), ElementsAre("set.geo", "4,1,1,0", "4"));
+}
+
+// A wall's edges from above, at their own heights; its upright edge is a point and draws nothing.
+// The top and bottom edges over the same ground are each a line, so each storey keeps its own.
+TEST_F(CAutomapTest, AWallsEdgesAreItsLinesAtTheirHeights) {
+    givenGrid({.x = 1, .y = 1, .z = 1}, {wallCube()});
+    const auto along = [](float height) {
+        return SAutomapLine{.x1 = 18.0F,
+                            .z1 = 0.0F,
+                            .x2 = 18.0F,
+                            .z2 = 48.0F,
+                            .height = height,
+                            .cube = 0,
+                            .ground = EGroundType::kDefault,
+                            .outline = true};
+    };
+    EXPECT_THAT(automap_.getLines(), ElementsAre(along(16.0F), along(0.0F)));
+}
+
+// A quad's diagonal is the edge both its triangles have: mesh, where the rest is its outline.
+// The ends are welded to half a unit, so ends a hair apart meet.
+TEST_F(CAutomapTest, AnEdgeTwoWallsHaveIsMeshNotOutline) {
+    SGeoCube quad;
+    quad.vertex_count = 5;
+    quad.vertices = {{.x = 0, .y = 0, .z = 0},
+                     {.x = 8, .y = 0, .z = 0},
+                     {.x = 8, .y = 16, .z = 0},
+                     {.x = 0, .y = 16, .z = 0},
+                     {.x = 8.1F, .y = 16, .z = 0}};
+    quad.triangle_count = 2;
+    const SGeoTriangle half{.normal = {.x = 0, .y = 0, .z = 1}, .dominant_axis = 2};
+    quad.triangles = {half, half};
+    quad.triangles[0].indices = {0, 1, 2};
+    quad.triangles[1].indices = {0, 4, 3};
+    givenGrid({.x = 1, .y = 1, .z = 1}, {quad});
+    std::vector<std::pair<float, bool>> lines;
+    for (const SAutomapLine &line : automap_.getLines()) {
+        lines.emplace_back(line.height, line.outline);
+    }
+    EXPECT_THAT(lines,
+                ElementsAre(std::pair{0.0F, true}, std::pair{8.0F, false}, std::pair{16.0F, true}));
+}
+
+// A triangle crossing cubes is in each, and draws once, from the first, its edges still outline.
+TEST_F(CAutomapTest, ATriangleInTwoCubesDrawsOnce) {
+    givenGrid({.x = 2, .y = 1, .z = 1}, {wallCube(), wallCube()});
+    ASSERT_EQ(automap_.getLines().size(), 2U);
+    for (const SAutomapLine &line : automap_.getLines()) {
+        EXPECT_EQ(line.cube, 0U);
+        EXPECT_TRUE(line.outline);
+    }
+}
+
+// A line is of its wall's ground; one past the last a file holds draws as the ordinary wall. A
+// floor draws no line.
+TEST_F(CAutomapTest, ALineIsOfItsWallsGround) {
+    SGeoCube wood = wallCube();
+    wood.triangles[0].ground_type = std::to_underlying(EGroundType::kWood);
+    SGeoCube unknown = wallCube();
+    unknown.vertices[1].y = 64.0F;
+    unknown.triangles[0].ground_type = 200;
+    givenGrid({.x = 3, .y = 1, .z = 1}, {wood, unknown, cornerCube({.x = 0, .y = 1, .z = 0}, 1)});
+    using SCubeGround = std::pair<std::size_t, EGroundType>;
+    std::vector<SCubeGround> grounds;
+    for (const SAutomapLine &line : automap_.getLines()) {
+        grounds.emplace_back(line.cube, line.ground);
+    }
+    EXPECT_THAT(grounds,
+                ElementsAre(SCubeGround{0, EGroundType::kWood}, SCubeGround{0, EGroundType::kWood},
+                            SCubeGround{1, EGroundType::kDefault}));
 }
 
 } // namespace

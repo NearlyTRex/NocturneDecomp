@@ -84,6 +84,7 @@ protected:
                      .controls = {},
                      .list = {},
                      .dialog = {},
+                     .automap_look = {},
                      .startup = {},
                      .sky_scene = {},
                      .figure_scene = {},

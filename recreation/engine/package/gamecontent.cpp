@@ -126,6 +126,7 @@ SMergedGameContent mergeGameContent(std::span<const SGameContent *const> in_orde
         mergeValue(content.controls, from->controls);
         mergeValue(content.list, from->list);
         mergeValue(content.dialog, from->dialog);
+        mergeValue(content.automap_look, from->automap_look);
         mergeValue(content.startup, from->startup);
         mergeValue(content.sky_scene, from->sky_scene);
         mergeValue(content.figure_scene, from->figure_scene);
@@ -149,6 +150,11 @@ SMergedGameContent mergeGameContent(std::span<const SGameContent *const> in_orde
         }
     }
     noteMissingReferences(content, merged.notes);
+    if (content.automap && !content.automap_look) {
+        merged.notes.emplace_back("the automap has no [looks.automap] in any package, so the game "
+                                  "has no automap");
+        content.automap.reset();
+    }
     return merged;
 }
 

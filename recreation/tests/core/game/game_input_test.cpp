@@ -1,6 +1,7 @@
 #include "common/text/textscanner.h"
 #include "core/charactr/deathstate.h"
 #include "core/dtrace/demonraytrace.h"
+#include "core/game/automap.h"
 #include "core/game/game.h"
 #include "core/game/gameaction.h"
 #include "core/hero/heroplaceholder.h"
@@ -358,6 +359,34 @@ TEST_F(CGameInputTest, AFrameOfPlayKeepsThePadOffTheMenus) {
 }
 
 // The pad's defaults, and its sticks read once a frame by the pump, as the game's window has it.
+// The decomp's AUTOMAP borrows the game's bindings for its screen.
+TEST_F(CGameInputTest, TheAutomapsControlsAreTheBindingsHeld) {
+    hold(EGameAction::Map);
+    hold(EGameAction::Right);
+    hold(EGameAction::NextWeapon);
+    hold(EGameAction::Fire);
+    const SAutomapControls controls = game_.getAutomapControls();
+    EXPECT_TRUE(controls.map);
+    EXPECT_TRUE(controls.turn_right);
+    EXPECT_FALSE(controls.turn_left);
+    EXPECT_TRUE(controls.zoom_in);
+    EXPECT_FALSE(controls.zoom_out);
+    EXPECT_TRUE(controls.brighten);
+    EXPECT_FALSE(controls.recentre);
+}
+
+// The decomp's AUTOMAP: its screen has the controls, and the hero's are emptied.
+TEST_F(CGameInputTest, TheAutomapsScreenTakesTheControls) {
+    openTheAutomap();
+    input() = {.action_state = {.walk = true}, .strafe_speed = 1.0F, .turn_speed = 0.5F};
+    hold(EGameAction::Walk);
+    hold(EGameAction::Right);
+    frame(kFrame);
+    EXPECT_FALSE(input().action_state.walk);
+    EXPECT_EQ(input().strafe_speed, 0.0F);
+    EXPECT_EQ(input().turn_speed, 0.0F);
+}
+
 class CGamePadTest : public CGameInputTest {
 protected:
     CGamePadTest() {
@@ -393,6 +422,24 @@ TEST_F(CGamePadTest, TheSticksStrafeTurnAndLook) {
     sticksAt(0.0F, 0.0F, 0.0F, 1.0F);
     frame(kFrame);
     EXPECT_FLOAT_EQ(input().look_up_down_speed, 0.25F);
+}
+
+// A pad turns with its right stick, which the automap's screen leaves alone; its left stick pans.
+TEST_F(CGamePadTest, ThePadsTurnsDontPanTheAutomap) {
+    hold(EGameAction::Right);
+    sticksAt(1.0F, 0.0F, 0.0F, 0.0F);
+    const SAutomapControls controls = game_.getAutomapControls();
+    EXPECT_FALSE(controls.turn_right);
+    EXPECT_EQ(controls.axes.move_x, 1.0F);
+}
+
+TEST_F(CGamePadTest, TheSticksLeaveTheHeroWhileTheAutomapHasTheControls) {
+    openTheAutomap();
+    sticksAt(1.0F, 0.0F, 1.0F, 1.0F);
+    frame(kFrame);
+    EXPECT_EQ(input().strafe_speed, 0.0F);
+    EXPECT_EQ(input().turn_speed, 0.0F);
+    EXPECT_EQ(input().look_up_down_speed, 0.0F);
 }
 
 // The tuning's rates and the mouse sensitivities scale them; the look can be inverted.
@@ -476,6 +523,17 @@ TEST_F(CGameMouseTest, TheMouseTurnsAndLooksFromTheCentre) {
     frame(kFrame);
     EXPECT_EQ(input().turn_speed, 0.375F);
     EXPECT_EQ(input().look_up_down_speed, -0.5F);
+}
+
+// The cursor still goes back, so the hero doesn't turn as the screen shuts.
+TEST_F(CGameMouseTest, TheMouseLeavesTheHeroWhileTheAutomapHasTheControls) {
+    openTheAutomap();
+    mouse_x_ = 480;
+    mouse_y_ = 120;
+    EXPECT_CALL(game_parts_.getRawInput(), setCursorPosition(320, 240));
+    frame(kFrame);
+    EXPECT_EQ(input().turn_speed, 0.0F);
+    EXPECT_EQ(input().look_up_down_speed, 0.0F);
 }
 
 TEST_F(CGameMouseTest, InvertingTheMouseLooksTheOtherWay) {

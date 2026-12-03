@@ -128,6 +128,7 @@ TEST_F(CGameSaveTest, TheGameIsWrittenCompressedIntoSave) {
 // After the last section, framed (the decomp's AUTOMAP).
 TEST_F(CGameSaveTest, WhatTheAutomapHasSeenFollowsTheLastSection) {
     set_parts_.content.automap = engine::SAutomap{};
+    set_parts_.content.automap_look = engine::SAutomapLook{};
     givenFile("data\\set.geo", geoFile(4, {.x = 1, .y = 1, .z = 1}, {{}}));
     ASSERT_TRUE(set_parts_.raytrace.loadAndSyncWithGeoFile("set.geo"));
     set_parts_.automap.reset("set.geo");

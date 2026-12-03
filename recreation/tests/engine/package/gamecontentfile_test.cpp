@@ -77,7 +77,24 @@ SGameContent fullContent() {
                                .cell_pullback = 4.25,
                                .band_below = 1.5,
                                .band_above = 1000.0,
-                               .completion_percent = 100};
+                               .completion_percent = 100,
+                               .zoom_min = 0.25,
+                               .zoom_max = 0.25,
+                               .zoom_rate = 0.0,
+                               .pan_rate = 10000.0,
+                               .pan_margin = 12.5,
+                               .other_storeys = 1.0,
+                               .dim_rate = 1.5,
+                               .trigger_deadzone = 0.0};
+    content.automap_look =
+        SAutomapLook{.margin = 0,
+                     .halo_colour = 0,
+                     .halo_radius = 100,
+                     .player_colour = 0xffffff,
+                     .player_radius = 0,
+                     .core_colour = 0x10,
+                     .core_radius = 7,
+                     .ground_colours = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 0xffffff}};
     // In the order a read gives them, by name.
     content.sets = {{.id = "HQ", .act_stats = std::nullopt},
                     {.id = "default", .act_stats = "standard"}};
@@ -537,8 +554,22 @@ INSTANTIATE_TEST_SUITE_P(
         SBadCase{"[features.automap]\nreveal_radius = 22\neye_height = -1",
                  "features: automap: eye_height: not from 0 to 1000"},
         SBadCase{"[features.automap]\nreveal_radius = 22\neye_height = 5\ncell_pullback = 5.5\n"
-                 "band_below = 2\nband_above = 11\ncompletion_percent = 0",
+                 "band_below = 2\nband_above = 11\nzoom_min = 0",
+                 "features: automap: zoom_min: not from 0.01 to 100"},
+        SBadCase{"[features.automap]\nreveal_radius = 22\neye_height = 5\ncell_pullback = 5.5\n"
+                 "band_below = 2\nband_above = 11\nzoom_min = 0.5\nzoom_max = 8\nzoom_rate = 2\n"
+                 "pan_rate = 260\npan_margin = 40\nother_storeys = 1.5",
+                 "features: automap: other_storeys: not from 0 to 1"},
+        SBadCase{"[features.automap]\nreveal_radius = 22\neye_height = 5\ncell_pullback = 5.5\n"
+                 "band_below = 2\nband_above = 11\nzoom_min = 0.5\nzoom_max = 8\nzoom_rate = 2\n"
+                 "pan_rate = 260\npan_margin = 40\nother_storeys = 0.5\ndim_rate = 1\n"
+                 "trigger_deadzone = 0\ncompletion_percent = 0",
                  "features: automap: completion_percent: not from 1 to 100"},
+        SBadCase{"[features.automap]\nreveal_radius = 22\neye_height = 5\ncell_pullback = 5.5\n"
+                 "band_below = 2\nband_above = 11\nzoom_min = 2\nzoom_max = 1\nzoom_rate = 2\n"
+                 "pan_rate = 260\npan_margin = 40\nother_storeys = 0.5\ndim_rate = 1\n"
+                 "trigger_deadzone = 0\ncompletion_percent = 75",
+                 "features: automap: zoom_min: more than zoom_max"},
         SBadCase{"[features.finished_act]\nwait = 1",
                  "features: finished_act: wait: not a key this file takes"},
         SBadCase{"[features.finished_act]\nact_stats = 1",
@@ -824,7 +855,22 @@ INSTANTIATE_TEST_SUITE_P(
         SBadCase{"[looks.dialog]\nsize = 1", "looks: dialog: size: not a key this file takes"},
         SBadCase{"[looks.dialog]\ncontent_colour = 256",
                  "looks: dialog: content_colour: not from 0 to 255"},
-        SBadCase{"[looks.dialog]\ncontent_colour = 0", "looks: dialog: border_colour: missing"}));
+        SBadCase{"[looks.dialog]\ncontent_colour = 0", "looks: dialog: border_colour: missing"},
+        SBadCase{"[looks.automap]\nwidth = 1", "looks: automap: width: not a key this file takes"},
+        SBadCase{"[looks.automap]", "looks: automap: margin: missing"},
+        SBadCase{"[looks.automap]\nmargin = 24\nhalo_colour = 0x1000000",
+                 "looks: automap: halo_colour: not from 0 to 16777215"},
+        SBadCase{"[looks.automap]\nmargin = 24\nhalo_colour = 0\nhalo_radius = 11\n"
+                 "player_colour = 0\nplayer_radius = 8\ncore_colour = 0\ncore_radius = 3",
+                 "looks: automap: ground_colours: missing"},
+        SBadCase{"[looks.automap]\nmargin = 24\nhalo_colour = 0\nhalo_radius = 11\n"
+                 "player_colour = 0\nplayer_radius = 8\ncore_colour = 0\ncore_radius = 3\n"
+                 "[looks.automap.ground_colours]\nlava = 0",
+                 "looks: automap: ground_colours: lava: not a key this file takes"},
+        SBadCase{"[looks.automap]\nmargin = 24\nhalo_colour = 0\nhalo_radius = 11\n"
+                 "player_colour = 0\nplayer_radius = 8\ncore_colour = 0\ncore_radius = 3\n"
+                 "[looks.automap.ground_colours]\ndefault = 0",
+                 "looks: automap: ground_colours: none: missing"}));
 
 TEST(GameContentFile, AWholeListReads) {
     const std::expected<SGameContent, std::string> content =
@@ -1418,6 +1464,10 @@ TEST(GameContentFile, OnlyNocturneHasTheAutomap) {
         ASSERT_TRUE(content.has_value()) << content.error();
         EXPECT_EQ(content->automap,
                   game.id == "nocturne" ? std::optional<SAutomap>(SAutomap{}) : std::nullopt)
+            << game.id;
+        EXPECT_EQ(content->automap_look, game.id == "nocturne"
+                                             ? std::optional<SAutomapLook>(SAutomapLook{})
+                                             : std::nullopt)
             << game.id;
     }
 }

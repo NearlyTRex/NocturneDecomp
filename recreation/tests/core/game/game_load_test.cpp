@@ -312,6 +312,7 @@ TEST_F(CGameLoadTest, TheSavesLightsAreSetAsItsSessionStarts) {
 // no wall for a look to complete the map.
 TEST_F(CGameLoadTest, WhatTheAutomapHadSeenIsLoaded) {
     set_parts_.content.automap = engine::SAutomap{};
+    set_parts_.content.automap_look = engine::SAutomapLook{};
     set_parts_.automap.reset("pier.geo");
     // Written before any is played, as a save after play is of the mission as it then stands.
     const std::string plain = saveText(9);

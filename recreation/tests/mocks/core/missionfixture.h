@@ -281,6 +281,24 @@ protected:
         set_.setCameraView(0);
     }
 
+    // Nocturne's automap over a grid of one empty cube.
+    void givenTheAutomap() {
+        set_parts_.content.automap = engine::SAutomap{};
+        set_parts_.content.automap_look = engine::SAutomapLook{};
+        givenFile("data\\map.geo", geoFile(CDemonRaytrace::kGeoFileFormatVersion,
+                                           {.x = 1, .y = 1, .z = 1}, {SGeoCube{}}));
+        ASSERT_TRUE(set_parts_.raytrace.loadAndSyncWithGeoFile("map.geo"));
+        set_parts_.automap.reset("map.geo");
+    }
+
+    // Its screen opened by a press of the map.
+    void openTheAutomap() {
+        givenTheAutomap();
+        int zoom_percent = 0;
+        set_parts_.automap.process({.map = true}, false, {}, 0.0F, zoom_percent);
+        ASSERT_TRUE(set_parts_.automap.isOpen());
+    }
+
     CKeyFramedModel effect_model_{dosio_};
     engine::CMemoryScreen front_end_screen_{1024, 768, 32};
 };

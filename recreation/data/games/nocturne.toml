@@ -338,7 +338,9 @@ seconds = 5
 
 # A map of the set that fills in as the hero sees it, measured against the castle: seen 22 units
 # around, from 5 above the feet, a storey of 2 below to 11 above; the whole map shows once three
-# quarters of the walls are seen
+# quarters of the walls are seen. Its screen zooms from half to 8 times the level's fit, 2.2
+# times a second, and pans 260 units a second at the fit to 40 past the level; the other storeys
+# draw at half brightness, swept 0.9 a second, by a trigger pulled past 0.08
 [features.automap]
 reveal_radius = 22
 eye_height = 5
@@ -346,6 +348,14 @@ cell_pullback = 5.5
 band_below = 2
 band_above = 11
 completion_percent = 75
+zoom_min = 0.5
+zoom_max = 8
+zoom_rate = 2.2
+pan_rate = 260
+pan_margin = 40
+other_storeys = 0.5
+dim_rate = 0.9
+trigger_deadzone = 0.08
 
 # ==================================================================================================
 # sets: what each set is in the game's terms, by its file's stem; default for the sets without
@@ -916,6 +926,33 @@ grid_divisor = 48
 button_margin_divisor = 80
 prompt_padding_chars = 4
 prompt_padding_lines = 2
+
+# The automap screen: its window 24 pixels in from the screen's edges, the hero a red disc on a
+# dark halo with a pale core, and each wall's line coloured by its ground
+[looks.automap]
+margin = 24
+halo_colour = 0x0a0a0e
+halo_radius = 11
+player_colour = 0xff4030
+player_radius = 8
+core_colour = 0xffdcc8
+core_radius = 3
+
+[looks.automap.ground_colours]
+default = 0xaacdeb
+none = 0xaacdeb
+concrete = 0xa8bac8
+dirt = 0xc6a87c
+grass = 0x84d08a
+metal = 0x98bad6
+water = 0x60acf0
+wood = 0xd6a468
+marble = 0xdedce8
+mud = 0xa4926e
+carpet = 0xd496ba
+blood = 0xe66a68
+glass = 0x96e0e6
+gravel = 0xbab6a6
 
 # ==================================================================================================
 # stories: the loading pictures and indicator, the story select and the stories
