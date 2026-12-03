@@ -173,6 +173,7 @@ void readControls(const engine::CIniFile &file, CGame &game) {
                                             static_cast<int>(EAimMode::AIM_MODE_MANUAL)));
     readFlag(file, "autoUseHealth", game.auto_use_health);
     readFlag(file, "autosave", game.autosave);
+    readFlag(file, "automap", game.automap);
 }
 
 void writeControls(engine::CIniFile &file, const CGame &game) {
@@ -195,6 +196,7 @@ void writeControls(engine::CIniFile &file, const CGame &game) {
     file.setInteger("aimMode", static_cast<int>(game.aim_mode));
     file.setInteger("autoUseHealth", game.auto_use_health);
     file.setInteger("autosave", game.autosave);
+    file.setInteger("automap", game.automap);
 }
 
 // A hand-edited value out of range is held to it, so the pad can't be left unusable.

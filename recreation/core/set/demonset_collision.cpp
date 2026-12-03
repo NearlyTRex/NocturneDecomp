@@ -89,6 +89,9 @@ bool CDemonSet::testLineOcclusion(const common::CVector3f &start_pos,
 //   over, with ignore and enableCollision
 // deferred: each actor's test against the ray, from min_t to the nearest met so far, with
 //   CDemonActor::rayIntersect
+// deferred: the deformable or keyframed model the actor's test fills into its collision info
+//   for the ray to meet, and the set's ray type, with CDemonActor::rayIntersect and
+//   CDemonSet::setRayType
 // nocedit 0x00572a10
 // nocturne 0x0050ffe0
 // bw1 0x005578b0

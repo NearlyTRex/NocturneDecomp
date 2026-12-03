@@ -389,6 +389,8 @@ void CSound::process(const SSoundScene &scene, float delta_time) {
 // The vehicle's settings are the set's (docs/formats/set.md), Nocturne's train's by default.
 // deferred: the vehicle's cabin taken for outside and left untested while the goggles are on,
 //   with the goggles
+// unverified: the vehicle's noises' positions, stepped in floats where the original kept the
+//   x87's precision, against a machine-code oracle
 // nocedit 0x005b2770
 // nocturne 0x0052d790
 // bw1 0x0057c580
@@ -436,8 +438,6 @@ void CSound::processVehicle(const SSoundScene &scene, float delta_time) {
 // Every noise playing runs along z and stops past the reach. One may follow after a wait while
 // one of the vehicle's most is free, the last free: a rail noise, a bump or nothing, by their
 // chances and in that order.
-// unverified: the vehicle's noises' positions, stepped in floats where the original kept the
-//   x87's precision, against a machine-code oracle
 void CSound::processVehicleNoises(const SSetVehicle &vehicle, float level, float delta_time) {
     static_assert(kMostVehicleNoises == sound::CSndMain::kSlotCount);
     const std::size_t most =

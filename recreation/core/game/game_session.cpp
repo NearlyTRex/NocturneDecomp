@@ -190,7 +190,7 @@ void CGame::setScreenResolutionAndDisplayFangs(const SGameSessionOwners &session
 // and Quit shut the sound down as they are picked, and it starts again as shipped. A held sound
 // Options lost (an output opened again, muting, its channel turned off and on) starts again
 // where it was, under the handle the game keeps.
-// deferred: Escape closing the automap first (the decomp's AUTOMAP), with the automap
+// deferred: Escape closing the automap first (the decomp's AUTOMAP), with the automap's screen
 // deferred: BW1-3's Escape putting the field notes or the puzzle away in place of the pause menu,
 //   with CFieldNotes and CPuzzle
 // deferred: an open network dialog read a frame at a time in place of Escape, closed on a pick,
@@ -225,6 +225,8 @@ void CGame::setScreenResolutionAndDisplayFangs(const SGameSessionOwners &session
 // The session ends back in the front end's mode over its startup picture, with the set's lights
 // and the inventory's pictures freed; the original also cleared its one pick list.
 // BW1's developer Ctrl+P was read and dropped each frame.
+// deferred: no autosave in a network game, one machine's world being no save of the session's
+//   (the decomp's nocturne_net_session_active), with CNetGame's sessions
 // nocedit 0x004daf80
 // nocturne 0x0049da10
 // bw1 0x004cf5e0
@@ -388,8 +390,6 @@ void CGame::startAutosaves() {
 }
 
 // The decomp saved a dead hero too, which Continue would then load.
-// deferred: no autosave in a network game, one machine's world being no save of the session's
-//   (the decomp's nocturne_net_session_active), with CNetGame's sessions
 void CGame::pollAutosave(const SGameSessionOwners &session) {
     if (letterbox_mode != ELetterbox::Off) {
         autosave_letterboxed_ = true;

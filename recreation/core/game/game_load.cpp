@@ -7,7 +7,9 @@
 #include "core/dfont/dfont.h"
 #include "core/event/eventlist.h"
 #include "core/fire/fireeffect.h"
+#include "core/game/automap.h"
 #include "core/game/game.h"
+#include "core/game/saveblocks.h"
 #include "core/game/savefile.h"
 #include "core/game/saveslots.h"
 #include "core/gore/gore.h"
@@ -23,6 +25,7 @@
 #include "shape/edittool/editortools.h"
 #include "support/newmsg/newmsg.h"
 
+#include <array>
 #include <format>
 #include <optional>
 #include <span>
@@ -50,6 +53,8 @@ constexpr int kStatsSaveVersion = 8;
 constexpr int kSetStateSaveVersion = 9;
 // A hero's name when its line holds none.
 constexpr std::string_view kCorruptHeroName = "(file corrupt)";
+// The blocks the decomp wrote after the last section without a frame.
+constexpr std::array kUnframedBlocks{CAutomap::kSaveLabel};
 
 // The save's version, after the line before it; none for one too old to load.
 std::optional<int> readSaveVersion(common::CTextScanner &scanner) {
@@ -74,13 +79,13 @@ std::optional<int> readSaveVersion(common::CTextScanner &scanner) {
 // too old to load, a hero not found or a fifth hero ends the load: the original went round again
 // for the same file after an old one, read on from the file it had closed after a missing hero,
 // and wrote past its list for a fifth. The local hero is the first, as getLocalHero has it,
-// whatever the save's index says.
+// whatever the save's index says. The blocks after the last section follow, read once the mission
+// has started: what the automap has seen (the decomp's AUTOMAP, which wrote its block unframed).
 // deferred: clearing the events' game flags first, with CEventList::resetGameFlags
 // deferred: the light filters the script added before its first wait put back (the decomp's
 //   LIGHT_FILTER_LOAD), with C3DSLight::addFilter
 // deferred: emptying the gore for a save before version 4, with CGore::reset
 // deferred: starting the fire effects again for a save before version 7, with CFireEffect::init
-// deferred: the rooms the automap has seen (the decomp's AUTOMAP), with the automap
 // deferred: BW1-3's field notes cleared before and after, and read at version 10, with
 //   CFieldNotes
 // deferred: BW3's .sav saves, their longer stats and the JustLoadedGame event raised before the
@@ -228,6 +233,7 @@ void CGame::readSaveState(const SGameSessionOwners &session, common::CTextScanne
             "The set has changed since you saved you game last.\nThere "
             "might be problems with the virtual director.");
     }
+    session.automap.load(readSaveBlocks(scanner, kUnframedBlocks));
 }
 
 } // namespace nocturne::core

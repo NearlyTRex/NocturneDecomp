@@ -17,6 +17,7 @@
 #include "core/dtrace/demonraytrace.h"
 #include "core/event/eventlist.h"
 #include "core/fire/fireeffect.h"
+#include "core/game/automap.h"
 #include "core/game/chapterselectmode.h"
 #include "core/game/game.h"
 #include "core/game/saveslots.h"
@@ -313,6 +314,7 @@ private:
         vertex_buffer_,   special_, prim_,   zraster_,
         current_texture_, texture_, screen_, &core::transformAndClipGeometry};
     core::CDemonRaytrace raytrace_{dosio_};
+    core::CAutomap automap_{raytrace_, pod_.getGameContent()};
     // nocedit 0x004eeb90
     core::CGround ground_{dosio_, kGroundSize, kGroundSize};
     core::CTerrain terrain_{ground_};
@@ -365,7 +367,8 @@ private:
                           .game = game_,
                           .sky_dome = sky_dome_,
                           .events = events_,
-                          .console = console_}};
+                          .console = console_,
+                          .automap = automap_}};
     nocturne::shape::CEdControls controls_{{.two_d = two_d_,
                                             .screen = screen_,
                                             .raw_input = winrun_,
@@ -497,6 +500,7 @@ private:
         .water = water_,
         .terrain = terrain_,
         .weather = weather_,
+        .automap = automap_,
         .show_options = [this] { menu_.showOptionsScreen(1); }};
     core::SChapterSelectOwners chapter_select_owners_{.messages = messages_,
                                                       .editor_tools = editor_tools_,

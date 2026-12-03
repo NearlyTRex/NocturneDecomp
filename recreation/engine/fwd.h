@@ -53,6 +53,7 @@ struct SEmbeddedGame;
 struct SFace;
 struct SControlMode;
 struct SActStats;
+struct SAutomap;
 struct SControls;
 struct SFigureScene;
 struct SFontSpec;

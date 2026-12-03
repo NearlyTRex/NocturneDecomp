@@ -72,6 +72,12 @@ SGameContent fullContent() {
     content.next_mission = SNextMission{.continue_wait = EContinueWait::Release};
     content.finished_act = SFinishedAct{
         .act_stats = "kills.only", .to_be_continued_seconds = 2.5, .stats_after_credits = true};
+    content.automap = SAutomap{.reveal_radius = 30.5,
+                               .eye_height = 0.0,
+                               .cell_pullback = 4.25,
+                               .band_below = 1.5,
+                               .band_above = 1000.0,
+                               .completion_percent = 100};
     // In the order a read gives them, by name.
     content.sets = {{.id = "HQ", .act_stats = std::nullopt},
                     {.id = "default", .act_stats = "standard"}};
@@ -525,6 +531,14 @@ INSTANTIATE_TEST_SUITE_P(
                  "features: next_mission: stats: not a key this file takes"},
         SBadCase{"[features.next_mission]\ncontinue = 'click'",
                  "features: next_mission: continue: not one of key, release, none"},
+        SBadCase{"[features.automap]\nzoom = 1",
+                 "features: automap: zoom: not a key this file takes"},
+        SBadCase{"[features.automap]", "features: automap: reveal_radius: missing"},
+        SBadCase{"[features.automap]\nreveal_radius = 22\neye_height = -1",
+                 "features: automap: eye_height: not from 0 to 1000"},
+        SBadCase{"[features.automap]\nreveal_radius = 22\neye_height = 5\ncell_pullback = 5.5\n"
+                 "band_below = 2\nband_above = 11\ncompletion_percent = 0",
+                 "features: automap: completion_percent: not from 1 to 100"},
         SBadCase{"[features.finished_act]\nwait = 1",
                  "features: finished_act: wait: not a key this file takes"},
         SBadCase{"[features.finished_act]\nact_stats = 1",
@@ -1397,6 +1411,17 @@ INSTANTIATE_TEST_SUITE_P(
 // straight on, and BW2, which shows no stats, waits for the keys to be let go; the stats the three
 // show are Nocturne's, down the right of the stats image, after every set but Nocturne's
 // headquarters, where the original checked for hq.geo. BW1's headquarters, HQBW, shows them.
+// The decomp's automap was Nocturne's alone, with its values.
+TEST(GameContentFile, OnlyNocturneHasTheAutomap) {
+    for (const SEmbeddedGame &game : getEmbeddedGames()) {
+        const std::expected<SGameContent, std::string> content = parseGameContent(game.text);
+        ASSERT_TRUE(content.has_value()) << content.error();
+        EXPECT_EQ(content->automap,
+                  game.id == "nocturne" ? std::optional<SAutomap>(SAutomap{}) : std::nullopt)
+            << game.id;
+    }
+}
+
 TEST(GameContentFile, EachGameGoesOnToAChainedMissionAsItsBinaryDoes) {
     const auto games = getEmbeddedGames();
     const SActStats stats{.id = "standard",

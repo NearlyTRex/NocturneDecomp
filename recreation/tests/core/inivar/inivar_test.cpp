@@ -395,7 +395,7 @@ TEST_F(CInivarTest, TheControlModesDefaultsComeFirstThenTheFilesBindings) {
     text_ = "[Control]\r\ngameControl=1\r\nkeyFire=57,513\r\nmapZoom=200\r\ninvertMouseYAxis=1\r\n"
             "alwaysRun=1\r\nxMouseSensitivity=32768\r\nyMouseSensitivity=98304\r\nxCenter=1\r\n"
             "yCenter=2\r\nxStickMin=3\r\nxStickMax=4\r\nyStickMin=5\r\nyStickMax=6\r\n"
-            "aimMode=1\r\nautoUseHealth=1\r\nautosave=0\r\n";
+            "aimMode=1\r\nautoUseHealth=1\r\nautosave=0\r\nautomap=0\r\n";
     read();
     EXPECT_EQ(game_.game_control, EControlMode::CONTROL_MODE_MOUSE);
     EXPECT_EQ(game_.controls.formatBindings(EGameAction::Fire), "57,513");
@@ -415,12 +415,14 @@ TEST_F(CInivarTest, TheControlModesDefaultsComeFirstThenTheFilesBindings) {
     EXPECT_EQ(game_.aim_mode, EAimMode::AIM_MODE_SEMI_AUTO);
     EXPECT_EQ(game_.auto_use_health, 1);
     EXPECT_EQ(game_.autosave, 0);
+    EXPECT_EQ(game_.automap, 0);
 }
 
-// Without its line the game autosaves.
-TEST_F(CInivarTest, TheAutosaveIsOnWithoutItsLine) {
+// Without their lines the game autosaves and shows the automap.
+TEST_F(CInivarTest, TheAutosaveAndTheAutomapAreOnWithoutTheirLines) {
     read();
     EXPECT_EQ(game_.autosave, 1);
+    EXPECT_EQ(game_.automap, 1);
 }
 
 TEST_F(CInivarTest, ValuesOutsideTheirSettingsAreIgnored) {
@@ -512,6 +514,7 @@ TEST_F(CInivarTest, WritesEverySettingBackToItsSection) {
     EXPECT_THAT(text_, HasSubstr("keyMap=50,15\r\n"));
     EXPECT_THAT(text_, HasSubstr("aimMode=2\r\n"));
     EXPECT_THAT(text_, HasSubstr("autosave=1\r\n"));
+    EXPECT_THAT(text_, HasSubstr("automap=1\r\n"));
     EXPECT_THAT(text_, HasSubstr("logConsoleFlag=1\r\n"));
 }
 

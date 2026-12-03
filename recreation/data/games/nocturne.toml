@@ -336,6 +336,17 @@ act_stats = "total"
 [features.finished_act.to_be_continued]
 seconds = 5
 
+# A map of the set that fills in as the hero sees it, measured against the castle: seen 22 units
+# around, from 5 above the feet, a storey of 2 below to 11 above; the whole map shows once three
+# quarters of the walls are seen
+[features.automap]
+reveal_radius = 22
+eye_height = 5
+cell_pullback = 5.5
+band_below = 2
+band_above = 11
+completion_percent = 75
+
 # ==================================================================================================
 # sets: what each set is in the game's terms, by its file's stem; default for the sets without
 # their own
@@ -1164,6 +1175,8 @@ gameplay_auto_health_on = "Auto use health : On"
 gameplay_auto_health_off = "Auto use health : Off"
 gameplay_autosave_on = "Autosave : On"
 gameplay_autosave_off = "Autosave : Off"
+gameplay_automap_on = "Automap : On"
+gameplay_automap_off = "Automap : Off"
 gameplay_subtitles_on = "Subtitles : On"
 gameplay_subtitles_off = "Subtitles : Off"
 gameplay_text_font = "Text font : "

@@ -99,6 +99,8 @@ struct SGameSessionOwners {
     CWater &water;
     CTerrain &terrain;
     CWeather &weather;
+    // What each frame shows more of the set to, and what a save keeps of it.
+    CAutomap &automap;
     // The Options screen the pause menu opens, in the front end's mode.
     std::function<void()> show_options;
 };
@@ -147,6 +149,9 @@ public:
     // The packages' control modes and bindings rows; without them, or with a mode, action or row
     // this build lacks, fatal.
     [[nodiscard]] const engine::SControls &getControls() const;
+    // Whether the bindings page and the keys help list the action's row: all but the automap's
+    // Map, while the Gameplay options turn the automap off. A game without one keeps its row.
+    [[nodiscard]] bool isBindingRowShown(EGameAction action) const;
     // The game's entry for game_control; one it doesn't offer is fatal.
     [[nodiscard]] const engine::SControlMode &getControlMode() const;
     void restoreDefaultControls();
@@ -276,6 +281,8 @@ public:
     int auto_use_health = 0;
     // The game saves to save\AUTO.NOC by itself, as the Gameplay options set it.
     int autosave = 1;
+    // The automap is shown, as the Gameplay options set it; what it has seen is kept either way.
+    int automap = 1;
     int head_of_horror_cheat = 0;
     // The automap's zoom, in percent.
     int map_zoom = 320;

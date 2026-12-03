@@ -113,6 +113,8 @@ constexpr int kMaxTitleSeconds = 600;
 constexpr int kMaxIrisBlackFrames = 300;
 // Far more script steps than a frame's run needs.
 constexpr int kMaxScriptStepsPerFrame = 100000;
+// Far further than any set's rooms, in world units.
+constexpr double kMaxAutomapDistance = 1000.0;
 // The colour cube's last entry, 15 bits of red, green and blue.
 constexpr int kMaxCubeColour = 0x7fff;
 // A minute of game-clock ticks, far more than any delay needs.
@@ -1813,6 +1815,51 @@ TomlResult<void> readReals(const toml::table &table, std::string_view where,
         *real.field = *value;
     }
     return {};
+}
+
+TomlResult<SAutomap> readAutomap(const toml::table &table) {
+    constexpr std::string_view kWhere = "automap: ";
+    if (TomlResult<void> keys =
+            rejectUnknownKeys(table, kWhere,
+                              {"reveal_radius", "eye_height", "cell_pullback", "band_below",
+                               "band_above", "completion_percent"});
+        !keys) {
+        return std::unexpected(keys.error());
+    }
+    SAutomap automap;
+    if (TomlResult<void> read = readReals(table, kWhere,
+                                          {{.key = "reveal_radius",
+                                            .field = &automap.reveal_radius,
+                                            .low = 0.0,
+                                            .high = kMaxAutomapDistance},
+                                           {.key = "eye_height",
+                                            .field = &automap.eye_height,
+                                            .low = 0.0,
+                                            .high = kMaxAutomapDistance},
+                                           {.key = "cell_pullback",
+                                            .field = &automap.cell_pullback,
+                                            .low = 0.0,
+                                            .high = kMaxAutomapDistance},
+                                           {.key = "band_below",
+                                            .field = &automap.band_below,
+                                            .low = 0.0,
+                                            .high = kMaxAutomapDistance},
+                                           {.key = "band_above",
+                                            .field = &automap.band_above,
+                                            .low = 0.0,
+                                            .high = kMaxAutomapDistance}});
+        !read) {
+        return std::unexpected(read.error());
+    }
+    if (TomlResult<void> read = readIntegers(table, kWhere,
+                                             {{.key = "completion_percent",
+                                               .field = &automap.completion_percent,
+                                               .low = 1,
+                                               .high = kMaxPercent}});
+        !read) {
+        return std::unexpected(read.error());
+    }
+    return automap;
 }
 
 TomlResult<void> readSkySceneStrings(const toml::table &table, std::string_view where,
@@ -4313,7 +4360,7 @@ TomlResult<void> readHudSection(const toml::table &table, SGameContent &content)
 
 // [features]: how the game's own features behave.
 TomlResult<void> readFeaturesSection(const toml::table &table, SGameContent &content) {
-    return readSteps<7>({
+    return readSteps<8>({
         [&] { return readInto<SBattery>(table, "battery", readBattery, content.battery); },
         [&] {
             return readInto<SFlashlight>(table, "flashlight", readFlashlight, content.flashlight);
@@ -4331,6 +4378,7 @@ TomlResult<void> readFeaturesSection(const toml::table &table, SGameContent &con
             return readInto<SFinishedAct>(table, "finished_act", readFinishedAct,
                                           content.finished_act);
         },
+        [&] { return readInto<SAutomap>(table, "automap", readAutomap, content.automap); },
     });
 }
 
@@ -4562,6 +4610,13 @@ std::string formatFeatures(const SGameContent &content) {
     }
     if (const std::optional<SFinishedAct> &finished = content.finished_act) {
         text += formatFinishedAct(*finished);
+    }
+    if (const std::optional<SAutomap> &automap = content.automap) {
+        text += std::format("\n[features.automap]\nreveal_radius = {}\neye_height = {}\n"
+                            "cell_pullback = {}\nband_below = {}\nband_above = {}\n"
+                            "completion_percent = {}\n",
+                            automap->reveal_radius, automap->eye_height, automap->cell_pullback,
+                            automap->band_below, automap->band_above, automap->completion_percent);
     }
     return text;
 }

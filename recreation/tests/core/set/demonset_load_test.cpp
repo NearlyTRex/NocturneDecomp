@@ -5,8 +5,13 @@
 #include "common/text/textscanner.h"
 #include "core/actor/savetext.h"
 #include "core/dtrace/demonraytrace.h"
+#include "core/game/automap.h"
+#include "core/game/saveblocks.h"
 #include "core/set/demonset.h"
 #include "core/terrain/terrain.h"
+#include "engine/package/gamecontent.h"
+#include "tests/mocks/common/required.h"
+#include "tests/mocks/core/geofile.h"
 #include "tests/mocks/core/setfilefixture.h"
 
 #include <gmock/gmock.h>
@@ -18,6 +23,7 @@
 #include <optional>
 #include <span>
 #include <string>
+#include <vector>
 
 namespace nocturne::core {
 namespace {
@@ -25,6 +31,7 @@ namespace {
 using ::testing::_;
 using ::testing::AllOf;
 using ::testing::Each;
+using ::testing::ElementsAre;
 using ::testing::HasSubstr;
 using ::testing::InSequence;
 using ::testing::Property;
@@ -563,6 +570,23 @@ TEST_F(CDemonSetLoadTest, TheSameGeometryAsTheLastSetIsNotReloaded) {
     load({.geometry = "PIER.GEO"});
     load({.geometry = "other.geo"});
     EXPECT_EQ(set_.getGeometryFilename(), "other.geo");
+}
+
+// The decomp's AUTOMAP: what was seen stays while the geometry does.
+TEST_F(CDemonSetLoadTest, NewGeometryStartsTheAutomapAgain) {
+    set_parts_.content.automap = engine::SAutomap{};
+    givenFile("data\\pier.geo", geoFile(4, {.x = 1, .y = 1, .z = 1}, {{}}));
+    givenFile("data\\other.geo", geoFile(4, {.x = 1, .y = 1, .z = 1}, {{}}));
+    load({});
+    set_parts_.automap.load(
+        std::vector{SSaveBlock{.label = "Automap", .lines = {"pier.geo", "1,1,1,0", "0 1"}}});
+    load({.geometry = "PIER.GEO"});
+    const auto lines = [this] {
+        return common::required(set_parts_.automap.save(), "block").lines;
+    };
+    EXPECT_THAT(lines(), ElementsAre("pier.geo", "1,1,1,0", "0 1"));
+    load({.geometry = "other.geo"});
+    EXPECT_THAT(lines(), ElementsAre("other.geo", "1,1,1,0", "1"));
 }
 
 } // namespace

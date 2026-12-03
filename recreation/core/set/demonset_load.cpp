@@ -10,6 +10,7 @@
 #include "core/dcamera/dcamera.h"
 #include "core/dmodel/keyframedmodel.h"
 #include "core/dtrace/demonraytrace.h"
+#include "core/game/automap.h"
 #include "core/loadingscreen.h"
 #include "core/set/demonset.h"
 #include "core/setutil/setfileversion.h"
@@ -386,10 +387,10 @@ std::string thumbsFilename(std::string_view geometry_filename) {
 
 } // namespace
 
+// The automap starts again with new geometry (the decomp's AUTOMAP).
 // deferred: committing the voxel buffer when the geometry is the last set's, with
 //   commitVoxelBuffer and the voxel shadows it commits
 // deferred: resetting every path map after new geometry, with resetAllPathMaps and the path maps
-// deferred: resetting the automap after new geometry, with the automap
 // nocedit 0x00569410
 void CDemonSet::load(std::string_view filename) {
     owners_.loading_screen.update(owners_.messages.getLocalizedString("Loading set"), false);
@@ -416,6 +417,7 @@ void CDemonSet::load(std::string_view filename) {
         if (!owners_.raytrace.loadAndSyncWithGeoFile(geometry_filename_)) {
             showMissingGeometryWarning();
         }
+        owners_.automap.reset(geometry_filename_);
     }
     owners_.loading_screen.update(owners_.messages.getLocalizedString("Loading thumbs"), false);
     refreshThumbs(thumbsFilename(geometry_filename_));

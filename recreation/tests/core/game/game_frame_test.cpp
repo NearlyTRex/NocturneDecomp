@@ -653,6 +653,17 @@ TEST_F(CGameKeysHelpTest, ItListsTheHotkeysThenTheGamesRows) {
     EXPECT_EQ(drawnInsteadOfTheHelp(lines), shown);
 }
 
+// The automap turned off leaves its Map row out.
+TEST_F(CGameKeysHelpTest, TheAutomapTurnedOffLeavesTheMapOut) {
+    game_.automap = 0;
+    givenRows({{.action = "map", .label = "Map", .help = {}},
+               {.action = "walk", .label = "Forward", .help = {}}});
+    const std::vector<std::uint32_t> shown = helpShown();
+    std::vector<std::string> lines(kHotkeyLines.begin(), kHotkeyLines.end());
+    lines.emplace_back("Up = Forward");
+    EXPECT_EQ(drawnInsteadOfTheHelp(lines), shown);
+}
+
 // Run is Run while the hero walks, and the rows go on in the next column.
 TEST_F(CGameKeysHelpTest, ALongListGoesOnInTheNextColumn) {
     givenRows(std::vector<engine::SBindingRowSpec>(

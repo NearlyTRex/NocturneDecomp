@@ -249,5 +249,18 @@ TEST_F(CGameRestoreDefaultControls, ABindingsRowForAnUnknownActionIsFatal) {
                     ::testing::StrEq("A bindings page row: levitate isn't an action")));
 }
 
+// The automap turned off hides its Map row alone; a game without one keeps the row for its own.
+TEST_F(CGameRestoreDefaultControls, TheAutomapTurnedOffHidesTheMapRow) {
+    CGame &game = parts_.getGame();
+    game.automap = 0;
+    parts_.getContent().automap.reset();
+    EXPECT_TRUE(game.isBindingRowShown(EGameAction::Map));
+    parts_.getContent().automap = engine::SAutomap{};
+    EXPECT_FALSE(game.isBindingRowShown(EGameAction::Map));
+    EXPECT_TRUE(game.isBindingRowShown(EGameAction::Fire));
+    game.automap = 1;
+    EXPECT_TRUE(game.isBindingRowShown(EGameAction::Map));
+}
+
 } // namespace
 } // namespace nocturne::core

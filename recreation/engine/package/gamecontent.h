@@ -992,6 +992,27 @@ struct SFinishedAct {
     bool operator==(const SFinishedAct &) const = default;
 };
 
+// The automap: the set's geometry drawn as a map that fills in, cube by cube of the raytrace
+// grid, as the local hero sees it. Distances are world units. The values are the decomp's
+// (AUTOMAP), measured against Nocturne's castle.
+struct SAutomap {
+    // How far across the ground from the hero a cube is seen.
+    double reveal_radius = 22.0;
+    // How far above the hero's feet the sight lines start.
+    double eye_height = 5.0;
+    // How far short of a cube's middle a sight line stops, so that it ends on the face turned to
+    // the hero rather than inside the wall the cube holds: a little over half a cube.
+    double cell_pullback = 5.5;
+    // The storey the hero is on, from below its feet to above them; a cube is seen as far up and
+    // down as the storey is tall.
+    double band_below = 2.0;
+    double band_above = 11.0;
+    // The share of the cubes holding walls seen, as a percentage, past which the whole map shows.
+    int completion_percent = 75;
+
+    bool operator==(const SAutomap &) const = default;
+};
+
 // What a set is in the game's terms. act_stats names the layout a mission that ends there and
 // chains on shows the act's stats in; none makes it a place missions start from, as Nocturne's
 // headquarters is: no stats, the next mission loading behind a fixed picture and going straight
@@ -1216,6 +1237,8 @@ struct SGameContent {
     std::optional<SNextMission> next_mission;
     // None finishes an act with nothing shown.
     std::optional<SFinishedAct> finished_act;
+    // None has no automap, as the shipped games had none.
+    std::optional<SAutomap> automap;
     // [sets.<name>], by the set file's stem; "default" is the sets' without their own. None
     // shows no stats, as BW2 shows none.
     std::vector<SSetMeaning> sets;

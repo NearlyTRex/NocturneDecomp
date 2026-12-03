@@ -1,6 +1,7 @@
 #include "common/math/vector3f.h"
 #include "common/math/vector3i.h"
 #include "core/dcamera/demoncamera.h"
+#include "core/game/automap.h"
 #include "core/game/game.h"
 #include "core/hero/hero.h"
 #include "core/inv/inventory.h"
@@ -50,6 +51,7 @@ constexpr float kSkippedFrameSeconds = 0.25F;
 // the pointer drawn.
 // A cinematic's skipped frame is unpaused and not drawn: the client's frame, the game processed
 // with its sounds left alone, the clock stepped a quarter second, then the server's frame.
+// After the clock, the automap is shown what the hero sees (the decomp's AUTOMAP).
 // deferred: a pending sim frame's frame run so, its clock stepped by updateDT, with CNetGame's
 //   sim frames
 // deferred: the screen paint time printed while profiling, with processCheatCodes' profile mode
@@ -59,8 +61,8 @@ constexpr float kSkippedFrameSeconds = 0.25F;
 //   off in (the decomp's GOGGLES_OFF_FRAME), with the goggles
 // deferred: BW1-3's scene and static lights left undrawn while the field notes show or a puzzle is
 //   up, and the puzzle stepped before the client's frame, with CFieldNotes and CPuzzle
-// deferred: the world held still while the automap shows, its frame effects cleared instead, and
-//   the automap stepped after the clock (the decomp's AUTOMAP), with the automap
+// deferred: the world held still while the automap shows, its frame effects cleared instead (the
+//   decomp's AUTOMAP), with the automap's screen
 // deferred: retail's force feedback stepped after the sound, with CForceFeedback::processEvent
 // The actors are drawn into the spotlights' maps for the next frame's scene.
 // deferred: the static lights left undrawn while the goggles are on, with the goggles
@@ -73,7 +75,9 @@ constexpr float kSkippedFrameSeconds = 0.25F;
 //   NETPLAY), with the network dialogs
 // deferred: the light view while it is on, in a window of its own (the decomp's DEBUG_WINDOW),
 //   with CDemonSet::renderLightDebugView
-// deferred: the automap (the decomp's AUTOMAP), with the automap
+// deferred: the automap (the decomp's AUTOMAP), with the automap's screen
+// deferred: a closed door or another actor hiding cubes from the automap as the geometry does
+//   (the decomp's AUTOMAP asked CDemonSet::testLineOcclusion), with CDemonActor::rayIntersect
 // deferred: the performance overlay (the decomp's CHEAT_MENU), with the cheat menu
 // deferred: the camera debug's fudge target line, with processFudge
 // deferred: the camera debug's hardware renderer textures counted by size, with a renderer report
@@ -120,6 +124,7 @@ void CGame::processFrame(const SGameSessionOwners &session) {
         session.sound.process(getSoundScene(session), delta_time_float_);
     }
     updateDT();
+    session.automap.reveal(session.mission.getLocalHero()->getLocation().position);
     session.net_game.processServerFrame();
     session.set.renderStaticLights();
     static_cast<void>(session.renderer.setRenderAlpha(kOpaque));

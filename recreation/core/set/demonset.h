@@ -83,6 +83,8 @@ struct SDemonSetOwners {
     IEventConditions &events;
     // Where the water's visible tiles are reported.
     engine::CConsole &console;
+    // What maps the geometry, started again with each new geometry.
+    CAutomap &automap;
 };
 
 // The inventory whose item panels the scene draws, and the HUD they are laid out in.

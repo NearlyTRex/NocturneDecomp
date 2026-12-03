@@ -4,6 +4,7 @@
 #include "core/dtrace/demonraytrace.h"
 #include "core/event/eventlist.h"
 #include "core/fire/fireeffect.h"
+#include "core/game/automap.h"
 #include "core/game/game.h"
 #include "core/game/savefile.h"
 #include "core/gore/gore.h"
@@ -15,10 +16,12 @@
 #include "engine/font/bitfont.h"
 #include "engine/ini/ini.h"
 #include "engine/keys/inputcodetype.h"
+#include "engine/package/gamecontent.h"
 #include "platform/file.h"
 #include "platform/filesystem.h"
 #include "shape/edittool/fileselection.h"
 #include "shape/edittool/strlist.h"
+#include "tests/mocks/common/required.h"
 #include "tests/mocks/core/geofile.h"
 #include "tests/mocks/core/missionfixture.h"
 #include "tests/mocks/core/mockloadingscreen.h"
@@ -45,6 +48,7 @@ namespace nocturne::core {
 namespace {
 
 using ::testing::_;
+using ::testing::ElementsAre;
 using ::testing::Return;
 
 constexpr engine::EInputCodeType kReturn = engine::EInputCodeType::DIK_RETURN;
@@ -300,6 +304,35 @@ TEST_F(CGameLoadTest, TheSavesLightsAreSetAsItsSessionStarts) {
     const std::optional<bool> after_lit = lampOnFirstFrame("old.noc");
     ASSERT_TRUE(after_dark.has_value());
     EXPECT_EQ(after_dark, after_lit);
+}
+
+// The block after the last section is read once the mission has started on the save's set, framed
+// or unframed as the decomp wrote it; a save without one leaves nothing seen but what the first
+// frame shows the hero, its own cube. The complete flag shows a block was read, as the cube holds
+// no wall for a look to complete the map.
+TEST_F(CGameLoadTest, WhatTheAutomapHadSeenIsLoaded) {
+    set_parts_.content.automap = engine::SAutomap{};
+    set_parts_.automap.reset("pier.geo");
+    // Written before any is played, as a save after play is of the mission as it then stands.
+    const std::string plain = saveText(9);
+    givenSave("framed.noc",
+              plain + "//-- BEGIN Automap 3\npier.geo\n1,1,1,1\n0 1\n//-- END Automap\n");
+    givenSave("plain.noc", plain);
+    givenSave("unframed.noc", plain + "Automap\npier.geo\n1,1,1,1\n0 1 \n");
+    const auto mapAfterFirstFrame = [this](std::string_view name) {
+        std::vector<std::string> map;
+        on_frame_ = [&] {
+            if (frames_ == 1) {
+                map = common::required(set_parts_.automap.save(), "map").lines;
+            }
+        };
+        game_.loadGame(owners_, name);
+        on_frame_ = nullptr;
+        return map;
+    };
+    EXPECT_THAT(mapAfterFirstFrame("framed.noc"), ElementsAre("pier.geo", "1,1,1,1", "0 1"));
+    EXPECT_THAT(mapAfterFirstFrame("plain.noc"), ElementsAre("pier.geo", "1,1,1,0", "0 1"));
+    EXPECT_THAT(mapAfterFirstFrame("unframed.noc"), ElementsAre("pier.geo", "1,1,1,1", "0 1"));
 }
 
 // A save of the set's cameras that no longer match warns, then plays on.

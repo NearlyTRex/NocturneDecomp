@@ -24,7 +24,11 @@ body differs from nocedit's, each done by its `// bwN 0x...` line; and at the en
 functions nocedit has no twin of, by unit. Such a function's own `// bwN 0x...` lines, with no
 `// nocedit` line beside them, take the items above them as a nocedit line does.
 
+With --check it writes nothing and fails when the file isn't what it would write, as
+recreation.sh's itinerary gate runs it.
+
 Usage: recreation_itinerary.py [--out docs/recreation-itinerary.md] [--split 300] [--merge 25]
+                               [--check]
 """
 
 import argparse
@@ -483,12 +487,28 @@ def main():
                         help="break a step reaching more functions than this into its calls")
     parser.add_argument("--merge", type=int, default=25,
                         help="join consecutive steps smaller than this")
+    parser.add_argument("--check", action="store_true",
+                        help="write nothing, and fail when --out isn't what would be written")
     args = parser.parse_args()
     itinerary = Itinerary(args.split, args.merge)
     itinerary.build()
+    text = itinerary.render()
+    out = os.path.relpath(args.out, ROOT)
+    if args.check:
+        try:
+            with open(args.out, encoding="utf-8") as f:
+                current = f.read()
+        except FileNotFoundError:
+            current = None
+        if current != text:
+            print("%s is out of date: run scripts/Python/recreation_itinerary.py" % out,
+                  file=sys.stderr)
+            return 1
+        print("%s is up to date" % out)
+        return 0
     with open(args.out, "w", encoding="utf-8") as f:
-        f.write(itinerary.render())
-    print("wrote %s: %d steps" % (os.path.relpath(args.out, ROOT), len(itinerary.steps)))
+        f.write(text)
+    print("wrote %s: %d steps" % (out, len(itinerary.steps)))
     return 0
 
 

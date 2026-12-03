@@ -7,12 +7,14 @@
 #include "core/dmodel/keyframedmodel.h"
 #include "core/dskybox/dskybox.h"
 #include "core/dtrace/demonraytrace.h"
+#include "core/game/automap.h"
 #include "core/ground/ground.h"
 #include "core/set/demonset.h"
 #include "core/terrain/terrain.h"
 #include "core/water/water.h"
 #include "core/weather/weather.h"
 #include "engine/console/console.h"
+#include "engine/package/gamecontent.h"
 #include "support/newmsg/newmsg.h"
 #include "tests/mocks/core/lightparts.h"
 #include "tests/mocks/core/mockeventconditions.h"
@@ -75,12 +77,16 @@ public:
                 .game = classes.getGame(),
                 .sky_dome = *sky_dome,
                 .events = events,
-                .console = console};
+                .console = console,
+                .automap = automap};
     }
 
     ::testing::NiceMock<MockLoadingScreen> loading_screen;
     support::CNewMsg messages;
     CDemonRaytrace raytrace;
+    // What the automap is made with: none, so no automap, unless a test gives one.
+    engine::SGameContent content;
+    CAutomap automap{raytrace, content};
     CGround ground;
     CTerrain terrain{ground};
     CWater water;

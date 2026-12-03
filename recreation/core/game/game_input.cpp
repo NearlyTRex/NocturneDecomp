@@ -173,7 +173,8 @@ void CGame::playerControls(const SGameSessionOwners &session) {
 
 // The original also took the mouse buttons while screen_clear_condition was set, which nothing
 // sets.
-// deferred: no controls while the automap has them (the decomp's AUTOMAP), with the automap
+// deferred: no controls while the automap has them (the decomp's AUTOMAP), with the automap's
+//   screen
 // deferred: the weapon, item and ammo keys choosing for the hero, by way of the network game's
 //   requests (the decomp's net_weapon.h), with CHero's weapon selection
 // deferred: the infrared key turning the goggles on or off, refused to a dead hero and to an
@@ -289,7 +290,7 @@ void CGame::resetKeyState() {
 // The pad's sticks drive the hero as well as its bindings (the decomp's gamepad.h
 // nocturne_gamepad_apply_analog).
 // deferred: the sticks left alone while the automap has the controls (the decomp's AUTOMAP),
-//   with the automap
+//   with the automap's screen
 // nocedit 0x004dc230
 void CGame::processJoystickControls(const SGameSessionOwners &session, SPlayerInput &input) {
     resetKeyState();

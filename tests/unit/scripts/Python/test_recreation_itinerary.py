@@ -294,6 +294,25 @@ def test_main_writes_the_itinerary(world, monkeypatch, capsys):
     assert out.read_text() == expected.render()
 
 
+def test_check_passes_only_on_what_would_be_written(world, monkeypatch, capsys):
+    out = world / "docs" / "itinerary.md"
+    out.parent.mkdir()
+    monkeypatch.setattr(sys, "argv", ["recreation_itinerary.py", "--out", str(out), "--check"])
+    assert ri.main() == 1
+    assert capsys.readouterr().err == (
+        "docs/itinerary.md is out of date: run scripts/Python/recreation_itinerary.py\n")
+    assert not out.exists()
+    out.write_text("stale\n")
+    assert ri.main() == 1
+    assert out.read_text() == "stale\n"
+    expected = ri.Itinerary(300, 25)
+    expected.build()
+    out.write_text(expected.render())
+    capsys.readouterr()
+    assert ri.main() == 0
+    assert capsys.readouterr().out == "docs/itinerary.md is up to date\n"
+
+
 def test_runs_as_a_script(monkeypatch):
     monkeypatch.setattr(sys, "argv", ["recreation_itinerary.py", "--help"])
     with pytest.raises(SystemExit) as exit_info:

@@ -64,6 +64,9 @@ public:
     // outside it.
     [[nodiscard]] common::CVector3i
     worldPositionToVoxelCoords(const common::CVector3f &world_position) const;
+    // The cube the position is in; outside the grid, a cube outside it.
+    [[nodiscard]] common::CVector3i
+    worldPositionToGridCoords(const common::CVector3f &world_position) const;
     int getVoxelHeightAtVoxelCoords(common::CVector3i *voxel_coords);
     [[nodiscard]] common::CVector3f getBBoxMin() const;
     [[nodiscard]] common::CVector3f getBBoxMax() const;
@@ -78,6 +81,8 @@ public:
 
     // The cube at a grid position; null outside the grid.
     [[nodiscard]] const CDemonCube *getCubeAt(int grid_x, int grid_y, int grid_z) const;
+    // Every cube, along z, then y, then x, as getCubeAt indexes them.
+    [[nodiscard]] std::span<const CDemonCube> getCubes() const;
     // The grid's size in cubes, x, y and z.
     [[nodiscard]] const common::CVector3i &getGridSize() const;
     [[nodiscard]] const common::CVector3f &getCellSize() const;
@@ -94,9 +99,6 @@ private:
     [[nodiscard]] bool isCubeFaceVisible(const common::CVector3i &cell,
                                          engine::CDemonRenderer &renderer) const;
     void loadBinary(common::CBinaryReader &reader);
-    // The cube the position is in; outside the grid, a cube outside it.
-    [[nodiscard]] common::CVector3i
-    worldPositionToGridCoords(const common::CVector3f &world_position) const;
     // Sets the shadow bit of the voxel the position is in; nothing outside the grid.
     void setVoxelShadowBit(const common::CVector3f &world_position);
     void allocNewCubeList();

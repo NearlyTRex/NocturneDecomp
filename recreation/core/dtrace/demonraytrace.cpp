@@ -248,6 +248,10 @@ common::CVector3f CDemonRaytrace::getBBoxMax() const {
     return bbox_max_;
 }
 
+std::span<const CDemonCube> CDemonRaytrace::getCubes() const {
+    return cube_data_;
+}
+
 const common::CVector3i &CDemonRaytrace::getGridSize() const {
     return grid_coord_;
 }

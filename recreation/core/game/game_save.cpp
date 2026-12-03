@@ -5,8 +5,10 @@
 #include "core/actor/savetext.h"
 #include "core/event/eventlist.h"
 #include "core/fire/fireeffect.h"
+#include "core/game/automap.h"
 #include "core/game/game.h"
 #include "core/game/letterbox.h"
+#include "core/game/saveblocks.h"
 #include "core/game/savefile.h"
 #include "core/game/saveslots.h"
 #include "core/hero/hero.h"
@@ -74,8 +76,8 @@ void CGame::loadGameStats(common::CTextScanner &scanner) {
 }
 
 // The original wrote the text to save\$$SAVE$$.TMP and compressed that into the save; here the
-// text is compressed from where it is held. A hero no longer there is written as none.
-// deferred: the rooms the automap has seen (the decomp's AUTOMAP), with the automap
+// text is compressed from where it is held. A hero no longer there is written as none. What the
+// automap has seen follows the last section as a framed block (the decomp's AUTOMAP, unframed).
 // deferred: BW1-3's field notes at version 10, and BW3's .SAV at version 12 with its longer
 //   stats, with a manifest key for the save's layout
 // nocedit 0x004e0cd0
@@ -97,6 +99,9 @@ bool CGame::saveGame(const SGameSessionOwners &session, std::string_view filenam
     session.set.saveMasterLightStates(save);
     saveGameStats(save);
     session.set.saveStateInfo(save);
+    if (const std::optional<SSaveBlock> map = session.automap.save()) {
+        writeSaveBlock(save, *map);
+    }
     if (!writeCompressed(owners_.dosio, filename, save.getText())) {
         session.editor_tools.showError(
             messages.getLocalizedString("Warning!  Your game didn't save."));

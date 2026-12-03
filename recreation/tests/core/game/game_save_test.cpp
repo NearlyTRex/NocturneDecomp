@@ -4,8 +4,10 @@
 #include "core/dcamera/demoncamera.h"
 #include "core/dfont/dfont.h"
 #include "core/dmodel/keyframedmodel.h"
+#include "core/dtrace/demonraytrace.h"
 #include "core/event/eventlist.h"
 #include "core/fire/fireeffect.h"
+#include "core/game/automap.h"
 #include "core/game/game.h"
 #include "core/game/letterbox.h"
 #include "core/hero/heroplaceholder.h"
@@ -15,9 +17,11 @@
 #include "core/set/demonset.h"
 #include "engine/font/bitfont.h"
 #include "engine/keys/inputcodetype.h"
+#include "engine/package/gamecontent.h"
 #include "platform/file.h"
 #include "platform/filesystem.h"
 #include "support/codec/lzwdecompress.h"
+#include "tests/mocks/core/geofile.h"
 #include "tests/mocks/core/missionfixture.h"
 #include "tests/mocks/core/overlayscreen.h"
 #include "tests/mocks/core/testhero.h"
@@ -119,6 +123,19 @@ TEST_F(CGameSaveTest, TheGameIsWrittenCompressedIntoSave) {
     EXPECT_THAT(path, HasSubstr("slot.noc"));
     EXPECT_EQ(readSave(path), expected("// Hero count, local hero index, hero list\n1, 0\nHero\n"));
     EXPECT_EQ(game_.getCurrentSaveFile(), "slot.noc");
+}
+
+// After the last section, framed (the decomp's AUTOMAP).
+TEST_F(CGameSaveTest, WhatTheAutomapHasSeenFollowsTheLastSection) {
+    set_parts_.content.automap = engine::SAutomap{};
+    givenFile("data\\set.geo", geoFile(4, {.x = 1, .y = 1, .z = 1}, {{}}));
+    ASSERT_TRUE(set_parts_.raytrace.loadAndSyncWithGeoFile("set.geo"));
+    set_parts_.automap.reset("set.geo");
+    game_.saveGame(session_, "slot.noc");
+    ASSERT_EQ(written_.size(), 1U);
+    EXPECT_EQ(readSave(written_.begin()->first),
+              expected("// Hero count, local hero index, hero list\n1, 0\nHero\n") +
+                  "//-- BEGIN Automap 3\nset.geo\n1,1,1,0\n1\n//-- END Automap\n");
 }
 
 // A hero taken off the mission is written as none.

@@ -219,6 +219,7 @@ protected:
                                 .water = set_parts_.water,
                                 .terrain = set_parts_.terrain,
                                 .weather = set_parts_.weather,
+                                .automap = set_parts_.automap,
                                 .show_options = [this] { show_options_(); }};
 
     // The game's fonts loaded, and its screen drawing on one as large as any mode a test sets, up

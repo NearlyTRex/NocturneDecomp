@@ -166,6 +166,9 @@ void CMenu::configureCustomKeyBindings() {
         std::vector<std::string> labels;
         for (const engine::SBindingRowSpec &spec : game.getControls().bindings) {
             const EGameAction action = requirePlayAction(spec.action, "A bindings page row");
+            if (!game.isBindingRowShown(action)) {
+                continue;
+            }
             rows.push_back({.action = action, .label = spec.label});
             const bool walks = action == EGameAction::Run && game.always_run != 0;
             labels.push_back(walks ? label("bindings_walk")

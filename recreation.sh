@@ -17,14 +17,15 @@
 #   ./recreation.sh --debug          # the same, on the game-debug preset
 #   RECREATION_PRESET=ci ./recreation.sh build
 #   ./recreation.sh gates            # every gate, one after another
-#   ./recreation.sh gates tidy game  # some: coverage, tidy, format and game
+#   ./recreation.sh gates tidy game  # some: itinerary, coverage, tidy, format and game
 #   ./recreation.sh gates release    # the shipping build, asked for by name
 #   ./recreation.sh gates --jobs 4   # at most 4 at once (or RECREATION_JOBS=4)
 #
 # The game runs from the repo root, where its data files are, as the decomp's
-# run script does. The gates are the checks a change must pass: the tests at
-# full coverage, clang-tidy over the whole tree, clang-format, and the game
-# built on the ci preset. The release gate builds the game as it ships, on the
+# run script does. The gates are the checks a change must pass: the itinerary
+# (docs/recreation-itinerary.md) as the code's tags give it, the tests at full
+# coverage, clang-tidy over the whole tree, clang-format, and the game built on
+# the ci preset. The release gate builds the game as it ships, on the
 # game-release preset at -O3 with link-time optimisation; it is the slowest, so
 # it runs only when named. They run in turn and stop at the first that fails or
 # at Ctrl+C. Compiles and tests run at most half the cores at once, and
@@ -72,6 +73,9 @@ gate_cmake() {
 gate() {
     echo "== recreation.sh: $1 gate" >&2
     case "$1" in
+        itinerary)
+            python3 "$root/scripts/Python/recreation_itinerary.py" --check
+            ;;
         coverage)
             gate_cmake --preset coverage >/dev/null
             gate_cmake --build --preset coverage --target coverage
@@ -112,14 +116,14 @@ gates() {
         tidy_jobs=$((jobs < 6 ? jobs : 6))
     fi
     if [ "$#" -eq 0 ]; then
-        set -- coverage tidy format game
+        set -- itinerary coverage tidy format game
     fi
     local name
     for name in "$@"; do
         case "$name" in
-            coverage | tidy | format | game | release) ;;
+            itinerary | coverage | tidy | format | game | release) ;;
             *)
-                echo "recreation.sh: unknown gate '$name' (coverage, tidy, format, game or release)" >&2
+                echo "recreation.sh: unknown gate '$name' (itinerary, coverage, tidy, format, game or release)" >&2
                 exit 2
                 ;;
         esac

@@ -2,6 +2,7 @@
 
 #include <gtest/gtest.h>
 
+#include <span>
 #include <type_traits>
 
 namespace nocturne::core {
@@ -20,6 +21,8 @@ TEST(CDemonRaytrace, PublicInterface) {
                                  bool (CDemonRaytrace::*)(std::string_view)>);
     static_assert(std::is_same_v<decltype(&CDemonRaytrace::getCubeAt),
                                  const CDemonCube *(CDemonRaytrace::*)(int, int, int) const>);
+    static_assert(std::is_same_v<decltype(&CDemonRaytrace::getCubes),
+                                 std::span<const CDemonCube> (CDemonRaytrace::*)() const>);
     static_assert(
         std::is_same_v<decltype(&CDemonRaytrace::rayIntersection),
                        common::CVector3f *(CDemonRaytrace::*)(
@@ -52,6 +55,9 @@ TEST(CDemonRaytrace, PublicInterface) {
                        int (CDemonRaytrace::*)(common::CVector3f *, common::CVector3f *)>);
     static_assert(
         std::is_same_v<decltype(&CDemonRaytrace::worldPositionToVoxelCoords),
+                       common::CVector3i (CDemonRaytrace::*)(const common::CVector3f &) const>);
+    static_assert(
+        std::is_same_v<decltype(&CDemonRaytrace::worldPositionToGridCoords),
                        common::CVector3i (CDemonRaytrace::*)(const common::CVector3f &) const>);
     static_assert(std::is_same_v<decltype(&CDemonRaytrace::getVoxelHeightAtVoxelCoords),
                                  int (CDemonRaytrace::*)(common::CVector3i *)>);

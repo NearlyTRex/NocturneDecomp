@@ -138,8 +138,8 @@ its own order and add up to its cube count.
   unexplored.
 - The block is read after the mission has started, so the set and its grid are the save's.
 
-**Which games.** The block is not tied to a game. Any game whose manifest turns the automap on
-(`[features.automap]`, which arrives with the automap's port) writes it for the set it is in,
+**Which games.** The block is not tied to a game. Any game whose manifest has the automap
+(`[features.automap]`, Nocturne's alone among the shipped games) writes it for the set it is in,
 and reads it back the same way. In a BW save it goes after the field notes. A game without the
 automap skips the block by its count.
 
