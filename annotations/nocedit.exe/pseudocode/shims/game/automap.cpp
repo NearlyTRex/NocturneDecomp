@@ -190,18 +190,21 @@ struct Segment {
     unsigned char ground; // EGroundType of the wall this edge came from
 };
 
+// The welded footprint and the welded midpoint height. Without the height, two
+// storeys with a wall on one footprint share a line banded to one storey, and
+// the other storey's map loses the wall.
 struct Edge {
-    int ax, az, bx, bz;
+    int ax, az, bx, bz, y;
     bool operator==(const Edge &o) const {
-        return std::memcmp(this, &o, sizeof(Edge)) == 0; // four ints, no padding
+        return std::memcmp(this, &o, sizeof(Edge)) == 0; // five ints, no padding
     }
 };
 
 struct EdgeHash {
     size_t operator()(const Edge &e) const {
         size_t h = 1469598103934665603ull;
-        const int v[4] = {e.ax, e.az, e.bx, e.bz};
-        for (int i = 0; i < 4; i++) {
+        const int v[5] = {e.ax, e.az, e.bx, e.bz, e.y};
+        for (int i = 0; i < 5; i++) {
             h ^= (size_t)(unsigned)v[i];
             h *= 1099511628211ull;
         }
@@ -1028,7 +1031,8 @@ extern "C" void nocturne_automap_reset(void) {
                     bx = tx;
                     bz = tz;
                 }
-                Edge k = {ax, az, bx, bz};
+                const float y = (a->y + b->y) * 0.5f;
+                Edge k = {ax, az, bx, bz, (int)std::lround(y / kWeld)};
 
                 std::unordered_map<Edge, int, EdgeHash>::iterator it = counts.emplace(k, 0).first;
                 if (it->second == 0) {
@@ -1037,7 +1041,7 @@ extern "C" void nocturne_automap_reset(void) {
                     s.z1 = (float)az * kWeld;
                     s.x2 = (float)bx * kWeld;
                     s.z2 = (float)bz * kWeld;
-                    s.y = (a->y + b->y) * 0.5f;
+                    s.y = y;
                     s.cube = c;
                     s.lone = 1;
                     s.ground = (unsigned char)mat;

@@ -148,6 +148,18 @@ Snap endpoints to a 0.5-unit grid before matching shared edges; adjacent triangl
 to the last float bit, and an edge that fails to match its twin survives as a stray diagonal.
 Snapping at a full unit is too coarse and starts destroying real structure.
 
+**Match edges by footprint AND height.** Keyed on its welded XZ ends alone, an edge
+keeps the height of whichever copy came first. Two storeys with a wall on the same footprint then
+share one line, banded to one storey, and the other storey's map loses the wall. Keying on the
+welded midpoint height too keeps each storey's walls; a wall's top and bottom edges become two
+lines over each other, which costs segments, not looks.
+
+**Dedupe triangles before counting edges.** A triangle crossing cubes is stored in
+each, so counting its edges per stored copy marks every one of them shared, and the outline loses
+every wall that crosses a cell. The recreation skips a triangle whose welded corners it has already
+counted. The shim draws every line and never reads its `lone` flag, so the miscount has no effect
+there.
+
 ### Banding
 
 **The rule: filter EDGES by their own height.** A floorplan is the set of lines that exist at
@@ -657,9 +669,10 @@ Everything needed exists.
 
 **Shape.** Logic in `shims/game/automap.{h,cpp}`; each keep carries a guard and one call. Gated on
 `NOCTURNE_AUTHENTIC_AUTOMAP`, default 0, category `addition` — neither shipped binary had a map.
-See `docs/authenticity-flags.md`. Six keeps touch it: `CDemonSet::load` (reset),
+See `docs/authenticity-flags.md`. These keeps touch it: `CDemonSet::load` (reset),
 `CGame::processFrame` (update, render, and the world-freeze guard),
-`CGame::processKeyboardControls` (controls), `CGame::runGameSession` (the Escape hand-off),
+`CGame::processKeyboardControls` and `CGame::processMouseControls` (controls),
+`CGame::runGameSession` (the Escape hand-off),
 `configureCustomKeyBindings` (bindings), and the two `inivar.cpp` halves (persistence).
 
 ## Saving the reveal
