@@ -19,10 +19,6 @@ void CWeapon::process(float /*delta_time*/) {
     notPorted("process");
 }
 
-int CWeapon::renderOpaque(const SActorRenderOwners & /*owners*/) {
-    notPorted("renderOpaque");
-}
-
 ECollisionType CWeapon::getCollisionType(SCollisionInfo * /*collision_info*/) {
     notPorted("getCollisionType");
 }

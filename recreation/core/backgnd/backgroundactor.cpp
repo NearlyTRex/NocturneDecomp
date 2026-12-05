@@ -58,9 +58,15 @@ void CBackgroundActor::renderBackground(int layer_flag, const SActorRenderOwners
     if (layer_flag == 0) {
         return;
     }
-    renderIfBoxVisible(owners, [this, &owners] {
-        model_.prepareForRendering(0.0F, -1, owners.renderer, owners.set);
-    });
+    renderModelIfBoxVisible(model_, 0.0F, owners);
+}
+
+// The game is never in the editor, where the original drew these in the opaque pass.
+// nocedit 0x004128d0
+// bw1 0x0040f000
+// bw2 0x0040f480
+int CBackgroundActor::renderOpaque(const SActorRenderOwners & /*owners*/) {
+    return 0;
 }
 
 // nocedit 0x00412990

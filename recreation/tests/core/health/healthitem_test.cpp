@@ -3,9 +3,9 @@
 #include "core/dmodel/keyframedmodel.h"
 #include "core/health/healthitem.h"
 #include "core/hero/hero.h"
+#include "tests/mocks/core/keyframedactorfixture.h"
 #include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/oneframemodel.h"
-#include "tests/mocks/core/renderownersstandin.h"
 #include "tests/mocks/core/testactor.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/core/testfieldsarchive.h"
@@ -111,8 +111,6 @@ TEST(CHealthItem, TheFunctionsNotPortedYetQuit) {
     CTestClasses classes;
     CHealthItem item{classes.get()};
     const NotPortedCalls calls = {
-        {"renderOpaque",
-         [&] { static_cast<void>(item.renderOpaque(CRenderOwnersStandIn().get())); }},
         {"getCollisionType", [&] { static_cast<void>(item.getCollisionType(nullptr)); }},
         {"onPickup", [&] { item.onPickup(nullptr); }},
     };
@@ -147,6 +145,26 @@ TEST(CHealthItem, SettingUpFindsItsModel) {
     EXPECT_CALL(classes.getKeyFramedModels(), loadModel(::testing::StrEq("bullet.kfm")))
         .WillOnce(::testing::ReturnRef(classes.getKeyFramedModel()));
     item.setup();
+}
+
+class CHealthItemDrawTest : public CKeyFramedActorFixture {
+protected:
+    CHealthItemDrawTest() {
+        ready(item_);
+    }
+
+    CHealthItem item_{classes_.get()};
+};
+
+TEST_F(CHealthItemDrawTest, AnItemInViewIsDrawnWithTheOpaqueActors) {
+    EXPECT_EQ(item_.renderOpaque(render_owners_), 1);
+    EXPECT_TRUE(drawn());
+}
+
+TEST_F(CHealthItemDrawTest, AHiddenItemIsNotDrawn) {
+    hideEverything();
+    EXPECT_EQ(item_.renderOpaque(render_owners_), 0);
+    EXPECT_FALSE(drawn());
 }
 
 } // namespace

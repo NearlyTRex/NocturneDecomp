@@ -14,12 +14,12 @@
 #include "core/weapon/weapon.h"
 #include "core/weapon/weaponstate.h"
 #include "tests/mocks/core/gameparts.h"
+#include "tests/mocks/core/keyframedactorfixture.h"
 #include "tests/mocks/core/mockactorlookup.h"
 #include "tests/mocks/core/mockdeformablemodels.h"
 #include "tests/mocks/core/mockeventconditions.h"
 #include "tests/mocks/core/mockkeyframedmodels.h"
 #include "tests/mocks/core/notportedcalls.h"
-#include "tests/mocks/core/renderownersstandin.h"
 #include "tests/mocks/core/testactor.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/engine/mockgameclock.h"
@@ -269,8 +269,6 @@ TEST(CWeapon, TheFunctionsNotPortedYetQuit) {
     CTestWeapon weapon{classes.get()};
     const NotPortedCalls calls = {
         {"process", [&] { weapon.process(0.0F); }},
-        {"renderOpaque",
-         [&] { static_cast<void>(weapon.renderOpaque(CRenderOwnersStandIn().get())); }},
         {"getCollisionType", [&] { static_cast<void>(weapon.getCollisionType(nullptr)); }},
         {"onPickup", [&] { weapon.onPickup(nullptr); }},
         {"pickup", [&] { weapon.pickup(nullptr); }},
@@ -284,8 +282,28 @@ TEST(CWeapon, TheFunctionsNotPortedYetQuit) {
         {"renderAimBeam", [&] { weapon.renderAimBeam(); }},
         {"updateLighting", [&] { weapon.updateLighting(); }},
     };
-    EXPECT_EQ(calls.size(), 14U);
+    EXPECT_EQ(calls.size(), 13U);
     expectEachQuitsNotPorted("CWeapon", calls);
+}
+
+class CWeaponDrawTest : public CKeyFramedActorFixture {
+protected:
+    CWeaponDrawTest() {
+        ready(weapon_);
+    }
+
+    CTestWeapon weapon_{classes_.get()};
+};
+
+TEST_F(CWeaponDrawTest, AWeaponInViewIsDrawnWithTheOpaqueActors) {
+    EXPECT_EQ(weapon_.renderOpaque(render_owners_), 1);
+    EXPECT_TRUE(drawn());
+}
+
+TEST_F(CWeaponDrawTest, AHiddenWeaponIsNotDrawn) {
+    hideEverything();
+    EXPECT_EQ(weapon_.renderOpaque(render_owners_), 0);
+    EXPECT_FALSE(drawn());
 }
 
 } // namespace

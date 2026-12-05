@@ -50,6 +50,12 @@ void CBaron::archive(CActorArchive &actor_archive) {
     actor_archive.archiveFlag(summoned_, "summoned");
 }
 
+// The Baron is drawn with the transparent actors.
+// nocedit 0x00413ad0
+int CBaron::renderOpaque(const SActorRenderOwners & /*owners*/) {
+    return 0;
+}
+
 const std::string &CBaron::getSummonEvent() const {
     return summon_event_;
 }

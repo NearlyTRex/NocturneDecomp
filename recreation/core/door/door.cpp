@@ -149,9 +149,7 @@ void CDoor::renderBackground(int layer_flag, const SActorRenderOwners &owners) {
         return;
     }
     one_shot_ = EOneShotState::kDoneInBackground;
-    renderIfBoxVisible(owners, [this, &owners] {
-        model_.prepareForRendering(0.0F, -1, owners.renderer, owners.set);
-    });
+    renderModelIfBoxVisible(model_, 0.0F, owners);
 }
 
 // nocedit 0x00480a50

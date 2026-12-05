@@ -19,8 +19,4 @@ void CLever::process(float /*delta_time*/) {
     notPorted("process");
 }
 
-int CLever::renderOpaque(const SActorRenderOwners & /*owners*/) {
-    notPorted("renderOpaque");
-}
-
 } // namespace nocturne::core

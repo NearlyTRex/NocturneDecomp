@@ -51,8 +51,9 @@ void CBaronWeapon::process(float /*delta_time*/) {
     notPorted("process");
 }
 
-int CBaronWeapon::renderOpaque(const SActorRenderOwners & /*owners*/) {
-    notPorted("renderOpaque");
+// nocedit 0x00413de0
+int CBaronWeapon::renderOpaque(const SActorRenderOwners &owners) {
+    return CWeapon::renderOpaque(owners);
 }
 
 void CBaronWeapon::setWeaponState(int /*weapon_state*/) {

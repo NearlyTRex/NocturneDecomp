@@ -48,6 +48,13 @@ void CColonel::archive(CActorArchive &actor_archive) {
     CHero::archive(actor_archive);
 }
 
+// deferred: the enhanced game's drawn pistol, and its laser sight once the arm is on the aim,
+//   after a drawn body, with CColonel::process's aim and its CWeapon::renderAimBeam
+// nocedit 0x004404a0
+int CColonel::renderOpaque(const SActorRenderOwners &owners) {
+    return CCharacter::renderOpaque(owners);
+}
+
 // nocedit 0x0043f7a0
 // bw1 0x00444300
 // bw2 0x004355e0

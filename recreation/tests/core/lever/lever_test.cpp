@@ -5,9 +5,9 @@
 #include "core/event/rulelist.h"
 #include "core/lever/lever.h"
 #include "core/lever/levertype.h"
+#include "tests/mocks/core/keyframedactorfixture.h"
 #include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/oneframemodel.h"
-#include "tests/mocks/core/renderownersstandin.h"
 #include "tests/mocks/core/testactor.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/core/testfieldsarchive.h"
@@ -16,7 +16,9 @@
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
+#include <format>
 #include <memory>
+#include <string>
 #include <string_view>
 #include <type_traits>
 
@@ -161,8 +163,6 @@ TEST(CLever, TheFunctionsNotPortedYetQuit) {
     CLever lever{classes.get()};
     const NotPortedCalls calls = {
         {"process", [&] { lever.process(0.0F); }},
-        {"renderOpaque",
-         [&] { static_cast<void>(lever.renderOpaque(CRenderOwnersStandIn().get())); }},
     };
     expectEachQuitsNotPorted("CLever", calls);
 }
@@ -178,6 +178,51 @@ TEST_F(CLeverBoundsTest, ItsBoxIsItsModelsFirstFrames) {
     CBoundingBox3D box;
     EXPECT_EQ(lever.getBoundingBox(&box), &box);
     expectOneFrameBounds(box);
+}
+
+// The one-frame model's triangle, then a second frame a quarter unit along x from it.
+constexpr std::string_view kTwoFrameModel =
+    "/\n5\n;\n3,1,1,0,2\n;\n1\n;\n0,0,0\n256,0,0\n0,256,0\n"
+    "64,0,0\n320,0,0\n64,256,0\n;\n0,3, 0,0,0, 1,0,0, 2,0,0\n;\nSKIN.RAW\n";
+
+class CLeverDrawTest : public CKeyFramedActorFixture {
+protected:
+    CLeverDrawTest() {
+        givenFile("models\\two.kfm", std::string(kTwoFrameModel));
+        classes_.getKeyFramedModel().load("two.kfm");
+    }
+
+    // Read as thrown as far as given, then set up and put in view.
+    void throwTo(std::string_view param) {
+        CTestFieldsArchive archive(lever_, CLever::kType, 1,
+                                   std::format("\"two.kfm\"\n0\n\"\"\n\"\"\n\"\"\n{}\n", param));
+        lever_.archive(archive.get());
+        ready(lever_);
+    }
+
+    [[nodiscard]] int firstCornersColumn() const {
+        return vertex_buffer_[0].projected_vertex.screen_x;
+    }
+
+    CLever lever_{classes_.get()};
+};
+
+// Thrown all the way, a lever is drawn at its model's last frame, further along x.
+TEST_F(CLeverDrawTest, ALeverIsDrawnAtTheFrameAsFarThroughAsItIsThrown) {
+    throwTo("0");
+    EXPECT_EQ(lever_.renderOpaque(render_owners_), 1);
+    EXPECT_TRUE(drawn());
+    const int unthrown = firstCornersColumn();
+    throwTo("1");
+    EXPECT_EQ(lever_.renderOpaque(render_owners_), 1);
+    EXPECT_GT(firstCornersColumn(), unthrown);
+}
+
+TEST_F(CLeverDrawTest, AHiddenLeverIsNotDrawn) {
+    throwTo("0");
+    hideEverything();
+    EXPECT_EQ(lever_.renderOpaque(render_owners_), 0);
+    EXPECT_FALSE(drawn());
 }
 
 } // namespace

@@ -6,7 +6,9 @@
 #include "core/actor/demonactortype.h"
 #include "core/actor/notported.h"
 #include "core/ammo/ammotype.h"
+#include "core/box/boundingbox3d.h"
 #include "core/boxactor/boxpickuptype.h"
+#include "core/dmodel/keyframedmodel.h"
 #include "core/dmodel/keyframedmodelinstance.h"
 
 #include <algorithm>
@@ -165,12 +167,22 @@ void CAmmo::process(float /*delta_time*/) {
     notPorted("process");
 }
 
-int CAmmo::renderOpaque(const SActorRenderOwners & /*owners*/) {
-    notPorted("renderOpaque");
+// deferred: bw3's frame, turning as time passes, with BW3's anim_frame field and its
+//   CAmmo::process
+// nocedit 0x00410e80
+// bw1 0x0040dc80
+// bw2 0x0040e0f0
+int CAmmo::renderOpaque(const SActorRenderOwners &owners) {
+    return static_cast<int>(renderModelIfBoxVisible(model_, 0.0F, owners));
 }
 
-CBoundingBox3D *CAmmo::getBoundingBox(CBoundingBox3D * /*out_box*/) {
-    notPorted("getBoundingBox");
+// nocedit 0x00410ef0
+// bw1 0x0040dd00
+// bw2 0x0040e170
+// bw3 0x0040dfc0
+CBoundingBox3D *CAmmo::getBoundingBox(CBoundingBox3D *out_box) {
+    *out_box = model_.getModelPtr().getFrameBounds().front();
+    return out_box;
 }
 
 ECollisionType CAmmo::getCollisionType(SCollisionInfo * /*collision_info*/) {

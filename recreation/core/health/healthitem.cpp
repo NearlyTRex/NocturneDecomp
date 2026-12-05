@@ -59,6 +59,15 @@ void CHealthItem::setup() {
     CDemonActor::setup();
 }
 
+// deferred: bw3's frame, turning as time passes, with BW3's anim_frame field and its
+//   CHealthItem::process
+// nocedit 0x004f1e60
+// bw1 0x004ea3c0
+// bw2 0x004cdda0
+int CHealthItem::renderOpaque(const SActorRenderOwners &owners) {
+    return static_cast<int>(renderModelIfBoxVisible(model_, 0.0F, owners));
+}
+
 // Version 2 held a shown name, which is read and dropped.
 // nocedit 0x004f1f20
 // bw2 0x004cdee0

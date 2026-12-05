@@ -52,6 +52,11 @@ void CHaystack::archive(CActorArchive &actor_archive) {
     CHero::archive(actor_archive);
 }
 
+// nocedit 0x004f1b60
+int CHaystack::renderOpaque(const SActorRenderOwners &owners) {
+    return CCharacter::renderOpaque(owners);
+}
+
 // nocedit 0x004f0bd0
 // bw1 0x004e8ff0
 // bw2 0x004cc730

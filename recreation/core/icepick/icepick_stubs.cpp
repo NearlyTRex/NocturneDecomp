@@ -23,10 +23,6 @@ void CIcePick::process(float /*delta_time*/) {
     notPorted("process");
 }
 
-int CIcePick::renderOpaque(const SActorRenderOwners & /*owners*/) {
-    notPorted("renderOpaque");
-}
-
 void CIcePick::processDamage(SDamageInfo * /*damage_info*/) {
     notPorted("processDamage");
 }

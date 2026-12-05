@@ -177,6 +177,16 @@ CDemonActor *CStranger::getWeapon() const {
     return weapon_;
 }
 
+// The body's transparent parts, then the weapon in his hands.
+// nocedit 0x005c3710
+int CStranger::renderTransparent(const SActorRenderOwners &owners) {
+    CCharacter::renderTransparent(owners);
+    if (weapon_ != nullptr) {
+        weapon_->renderTransparent(owners);
+    }
+    return 1;
+}
+
 int CStranger::getActionPending() const {
     return action_pending_;
 }

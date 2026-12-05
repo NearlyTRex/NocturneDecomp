@@ -191,6 +191,28 @@ TEST_F(CStrangerArchiveTest, AVersionOneStrangerHasOnlyAHerosFields) {
     EXPECT_EQ(hero_.getLadderToDescend(), nullptr);
 }
 
+// With the transparent actors, the weapon in his hands is drawn after his body, whatever either
+// drew.
+TEST_F(CStrangerArchiveTest, HisWeaponIsDrawnWithTheTransparentActors) {
+    int drawn = 0;
+    gun_.onRenderTransparent([&drawn] {
+        ++drawn;
+        return 0;
+    });
+    CTestHeroArchive archive(hero_, CStranger::kType, 9,
+                             "\"Ladder\" // ladderToDescend\n1 // gunsDrawn\n\"Gun\" // weapon\n"
+                             "5 // actionPending\n2 // layerActionIndex\n0.5 // layerActionT\n");
+    read(archive);
+    EXPECT_EQ(hero_.renderTransparent(CRenderOwnersStandIn().get()), 1);
+    EXPECT_EQ(drawn, 1);
+}
+
+TEST(CStranger, EmptyHandedHeIsDrawnWithTheTransparentActors) {
+    CTestClasses classes;
+    CStranger hero(classes.get());
+    EXPECT_EQ(hero.renderTransparent(CRenderOwnersStandIn().get()), 1);
+}
+
 TEST(CStranger, HeDiesAsACharacterDoes) {
     CTestClasses classes;
     CStranger hero(classes.get());
@@ -226,8 +248,6 @@ TEST(CStranger, TheFunctionsNotPortedYetQuit) {
         {"process", [&] { hero.process(0.0F); }},
         {"renderOpaque",
          [&] { static_cast<void>(hero.renderOpaque(CRenderOwnersStandIn().get())); }},
-        {"renderTransparent",
-         [&] { static_cast<void>(hero.renderTransparent(CRenderOwnersStandIn().get())); }},
         {"drop", [&] { hero.drop(nullptr, nullptr); }},
         {"getGrabbed", [&] { static_cast<void>(hero.getGrabbed(nullptr, 0)); }},
         {"processDamage", [&] { hero.processDamage(nullptr); }},
@@ -237,7 +257,7 @@ TEST(CStranger, TheFunctionsNotPortedYetQuit) {
         {"drawWeapon", [&] { hero.drawWeapon(0); }},
         {"isWeaponDrawn", [&] { static_cast<void>(hero.isWeaponDrawn()); }},
     };
-    EXPECT_EQ(calls.size(), 10U);
+    EXPECT_EQ(calls.size(), 9U);
     expectEachQuitsNotPorted("CStranger", calls);
 }
 

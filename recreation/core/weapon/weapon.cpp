@@ -52,12 +52,22 @@ CWeapon::CWeapon(CActor &classes) : model_(classes.getKeyFramedModels()) {
 // bw2 0x00589ae0
 CWeapon::~CWeapon() = default;
 
-// deferred: clearing is_rendered, with renderOpaque
+// deferred: clearing is_rendered, with CTommyGun::fire, which reads it
 // nocedit 0x005edff0
 void CWeapon::setup() {
     CDemonActor::setup();
     model_.preCache();
     setupPhysicsBox();
+}
+
+// deferred: is_rendered, set while drawn outside the shadow pass and cleared otherwise, with
+//   CTommyGun::fire, which reads it
+// nocedit 0x005ee030
+// bw1 0x005ad680
+// bw2 0x00589b90
+// bw3 0x0057af80
+int CWeapon::renderOpaque(const SActorRenderOwners &owners) {
+    return static_cast<int>(renderModelIfBoxVisible(model_, 0.0F, owners));
 }
 
 // The original also checked the actor hadn't been deleted and its model had been found; setup

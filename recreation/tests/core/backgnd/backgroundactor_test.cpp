@@ -110,8 +110,6 @@ TEST(CBackgroundActor, TheFunctionsNotPortedYetQuit) {
     CTestClasses classes;
     CBackgroundActor scenery{classes.get()};
     const NotPortedCalls calls = {
-        {"renderOpaque",
-         [&] { static_cast<void>(scenery.renderOpaque(CRenderOwnersStandIn().get())); }},
         {"getCollisionType", [&] { static_cast<void>(scenery.getCollisionType(nullptr)); }},
     };
     expectEachQuitsNotPorted("CBackgroundActor", calls);
@@ -167,6 +165,11 @@ TEST_F(CBackgroundActorDrawTest, SceneryIsDrawnIntoTheBackdropInItsLayer) {
 
 TEST_F(CBackgroundActorDrawTest, OutsideItsLayerSceneryIsLeftOut) {
     scenery_.renderBackground(0, render_owners_);
+    EXPECT_FALSE(drawn());
+}
+
+TEST_F(CBackgroundActorDrawTest, SceneryIsLeftOutOfTheOpaquePass) {
+    EXPECT_EQ(scenery_.renderOpaque(render_owners_), 0);
     EXPECT_FALSE(drawn());
 }
 

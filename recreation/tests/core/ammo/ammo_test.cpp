@@ -2,9 +2,11 @@
 #include "core/actor/demonactortype.h"
 #include "core/ammo/ammo.h"
 #include "core/ammo/ammotype.h"
+#include "core/box/boundingbox3d.h"
 #include "core/hero/hero.h"
+#include "tests/mocks/core/keyframedactorfixture.h"
 #include "tests/mocks/core/notportedcalls.h"
-#include "tests/mocks/core/renderownersstandin.h"
+#include "tests/mocks/core/oneframemodel.h"
 #include "tests/mocks/core/testactor.h"
 #include "tests/mocks/core/testarchive.h"
 #include "tests/mocks/core/testclasses.h"
@@ -147,12 +149,35 @@ TEST(CAmmo, TheFunctionsNotPortedYetQuit) {
     CAmmo ammo{classes.get()};
     const NotPortedCalls calls = {
         {"process", [&] { ammo.process(0.0F); }},
-        {"renderOpaque",
-         [&] { static_cast<void>(ammo.renderOpaque(CRenderOwnersStandIn().get())); }},
-        {"getBoundingBox", [&] { static_cast<void>(ammo.getBoundingBox(nullptr)); }},
         {"getCollisionType", [&] { static_cast<void>(ammo.getCollisionType(nullptr)); }},
     };
     expectEachQuitsNotPorted("CAmmo", calls);
+}
+
+class CAmmoDrawTest : public CKeyFramedActorFixture {
+protected:
+    CAmmoDrawTest() {
+        ready(ammo_);
+    }
+
+    CAmmo ammo_{classes_.get()};
+};
+
+TEST_F(CAmmoDrawTest, ItsBoxIsItsModelsFirstFrames) {
+    CBoundingBox3D box;
+    EXPECT_EQ(ammo_.getBoundingBox(&box), &box);
+    expectOneFrameBounds(box);
+}
+
+TEST_F(CAmmoDrawTest, AmmoInViewIsDrawnWithTheOpaqueActors) {
+    EXPECT_EQ(ammo_.renderOpaque(render_owners_), 1);
+    EXPECT_TRUE(drawn());
+}
+
+TEST_F(CAmmoDrawTest, HiddenAmmoIsNotDrawn) {
+    hideEverything();
+    EXPECT_EQ(ammo_.renderOpaque(render_owners_), 0);
+    EXPECT_FALSE(drawn());
 }
 
 TEST(CAmmo, OnlyAHeroPicksItUpIntoTheInventory) {

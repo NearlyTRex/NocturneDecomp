@@ -1,8 +1,11 @@
+#include "common/text/textscanner.h"
 #include "core/actor/actor.h"
 #include "core/actor/demonactortype.h"
+#include "core/motion/motionlist.h"
 #include "core/skeleton/deformablemodelinstance.h"
 #include "core/skeleton/partvisibility.h"
 #include "core/zombie/zombie.h"
+#include "tests/mocks/core/actorrenderfixture.h"
 #include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/renderownersstandin.h"
 #include "tests/mocks/core/testactor.h"
@@ -11,6 +14,7 @@
 
 #include <gtest/gtest.h>
 
+#include <format>
 #include <memory>
 #include <string>
 #include <string_view>
@@ -161,8 +165,6 @@ TEST(CZombie, TheFunctionsNotPortedYetQuit) {
     CZombie zombie(classes.get());
     const NotPortedCalls calls = {
         {"process", [&] { zombie.process(0.0F); }},
-        {"renderOpaque",
-         [&] { static_cast<void>(zombie.renderOpaque(CRenderOwnersStandIn().get())); }},
         {"renderTransparent",
          [&] { static_cast<void>(zombie.renderTransparent(CRenderOwnersStandIn().get())); }},
         {"getTargetPoints", [&] { static_cast<void>(zombie.getTargetPoints(nullptr)); }},
@@ -176,6 +178,46 @@ TEST(CZombie, TheFunctionsNotPortedYetQuit) {
          [&] { static_cast<void>(zombie.getCarryObjToBodyXForm(0, nullptr)); }},
     };
     expectEachQuitsNotPorted("CZombie", calls);
+}
+
+class CZombieDrawTest : public CActorRenderFixture {
+protected:
+    static constexpr int kInGrave = 14;
+
+    CZombieDrawTest() {
+        placeInView(zombie_);
+        markBoxUntested();
+        hideEverything();
+    }
+
+    // Its one motion, in the state given.
+    void standIn(int state) {
+        const std::string text =
+            std::format("// version\n2\n// states\n1\nSTAND\n// motions\n1\n"
+                        "// motion\n\"stand\",30,{},0,1\n// exit\n1,0,0\n// cmd\n1,0,0\n"
+                        "// back\n0,0\n// transitions\n0\n// signals\n0\n// markers\n0\n",
+                        state);
+        common::CTextScanner scanner(text);
+        motions_.load(scanner);
+        zombie_.getModel().setMotionList(motions_);
+    }
+
+    CTestClasses classes_;
+    CMotionList motions_;
+    CZombie zombie_{classes_.get()};
+};
+
+TEST_F(CZombieDrawTest, AZombieInItsGraveIsNotDrawn) {
+    standIn(kInGrave);
+    EXPECT_EQ(zombie_.renderOpaque(render_owners_), 0);
+    EXPECT_FALSE(boxTested());
+}
+
+// Out of its grave it is drawn as a character is: hidden, its box is tested and it is left out.
+TEST_F(CZombieDrawTest, AZombieOutOfItsGraveIsDrawnAsACharacter) {
+    standIn(0);
+    EXPECT_EQ(zombie_.renderOpaque(render_owners_), 0);
+    EXPECT_TRUE(boxTested());
 }
 
 } // namespace

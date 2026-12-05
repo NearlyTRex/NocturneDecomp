@@ -5,6 +5,7 @@
 #include "core/actor/actorarchive.h"
 #include "core/actor/demonactortype.h"
 #include "core/enemy/bipedbones.h"
+#include "core/motion/motionlist.h"
 #include "core/skeleton/deformablemodel.h"
 #include "core/skeleton/deformablemodelinstance.h"
 #include "core/skeleton/partvisibility.h"
@@ -46,6 +47,8 @@ constexpr std::size_t kLeftArm = 0;
 constexpr std::size_t kLeftForearm = 1;
 constexpr std::size_t kRightArm = 2;
 constexpr std::size_t kRightForearm = 3;
+// The state of a zombie still in its grave, waiting to rise.
+constexpr int kInGraveState = 14;
 
 } // namespace
 
@@ -196,6 +199,19 @@ std::span<const int> CZombie::getParts() const {
 
 float CZombie::getRiseDelay() const {
     return rise_delay_;
+}
+
+// A zombie in its grave is not drawn. The game is never in the editor, where nocedit drew it with
+// its box.
+// deferred: bw3's grave state, 15, with BW3's zombie states
+// nocedit 0x005fbe20
+// bw1 0x005bdfe0
+// bw2 0x00598f60
+int CZombie::renderOpaque(const SActorRenderOwners &owners) {
+    if (getModel().getCurrentMotion().state_index == kInGraveState) {
+        return 0;
+    }
+    return CCharacter::renderOpaque(owners);
 }
 
 } // namespace nocturne::core

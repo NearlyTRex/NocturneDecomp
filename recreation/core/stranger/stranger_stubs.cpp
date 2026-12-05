@@ -23,10 +23,6 @@ int CStranger::renderOpaque(const SActorRenderOwners & /*owners*/) {
     notPorted("renderOpaque");
 }
 
-int CStranger::renderTransparent(const SActorRenderOwners & /*owners*/) {
-    notPorted("renderTransparent");
-}
-
 void CStranger::drop(CDemonActor * /*carrier*/, common::CVector3f * /*drop_position*/) {
     notPorted("drop");
 }

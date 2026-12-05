@@ -3,6 +3,7 @@
 #include "common/text/ascii.h"
 #include "core/actor/actor.h"
 #include "core/actor/actorarchive.h"
+#include "core/actor/actorrenderowners.h"
 #include "core/actor/collisiontype.h"
 #include "core/actor/demonactortype.h"
 #include "core/box/boundingbox3d.h"
@@ -105,6 +106,19 @@ void CLever::archive(CActorArchive &actor_archive) {
 // nocedit 0x00505060
 ECollisionType CLever::getCollisionType(SCollisionInfo * /*collision_info*/) {
     return collision_enabled_ ? ECollisionType::kMesh : ECollisionType::kNone;
+}
+
+// Drawn at the frame as far through the model's frames as it is thrown.
+// nocedit 0x00504cf0
+// bw1 0x004ff5d0
+// bw2 0x004e2140
+// bw3 0x004e0690
+int CLever::renderOpaque(const SActorRenderOwners &owners) {
+    return static_cast<int>(renderIfBoxVisible(owners, [this, &owners] {
+        const auto last_frame = static_cast<float>(model_.getModelPtr().getFrameCount() - 1);
+        model_.prepareForRendering(last_frame * param_, CKeyFramedModelInstance::kModelsOwnFlags,
+                                   owners.renderer, owners.set);
+    }));
 }
 
 // nocedit 0x00504d80

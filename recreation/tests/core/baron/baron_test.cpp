@@ -100,8 +100,6 @@ TEST(CBaron, TheFunctionsNotPortedYetQuit) {
     const NotPortedCalls calls = {
         {"setup", [&] { hero.setup(); }},
         {"process", [&] { hero.process(0.0F); }},
-        {"renderOpaque",
-         [&] { static_cast<void>(hero.renderOpaque(CRenderOwnersStandIn().get())); }},
         {"renderTransparent",
          [&] { static_cast<void>(hero.renderTransparent(CRenderOwnersStandIn().get())); }},
         {"getCollisionType", [&] { static_cast<void>(hero.getCollisionType(nullptr)); }},
@@ -110,8 +108,14 @@ TEST(CBaron, TheFunctionsNotPortedYetQuit) {
         {"drawWeapon", [&] { hero.drawWeapon(0); }},
         {"isWeaponDrawn", [&] { static_cast<void>(hero.isWeaponDrawn()); }},
     };
-    EXPECT_EQ(calls.size(), 9U);
+    EXPECT_EQ(calls.size(), 8U);
     expectEachQuitsNotPorted("CBaron", calls);
+}
+
+TEST(CBaron, TheBaronIsLeftOutOfTheOpaquePass) {
+    CTestClasses classes;
+    CBaron hero(classes.get());
+    EXPECT_EQ(hero.renderOpaque(CRenderOwnersStandIn().get()), 0);
 }
 
 } // namespace

@@ -15,10 +15,6 @@ namespace {
 
 } // namespace
 
-int CHealthItem::renderOpaque(const SActorRenderOwners & /*owners*/) {
-    notPorted("renderOpaque");
-}
-
 ECollisionType CHealthItem::getCollisionType(SCollisionInfo * /*collision_info*/) {
     notPorted("getCollisionType");
 }

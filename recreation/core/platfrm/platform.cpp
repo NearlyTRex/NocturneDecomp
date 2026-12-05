@@ -168,7 +168,8 @@ void CPlatform::renderBackground(int layer_flag, const SActorRenderOwners &owner
         if (fog_recomputed_) {
             quitNotPorted("CPlatform", "renderBackground's per-pixel lit draw");
         }
-        model_.prepareForRendering(0.0F, -1, owners.renderer, owners.set);
+        model_.prepareForRendering(0.0F, CKeyFramedModelInstance::kModelsOwnFlags, owners.renderer,
+                                   owners.set);
     });
 }
 

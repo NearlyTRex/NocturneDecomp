@@ -41,6 +41,11 @@ void CIcePick::archive(CActorArchive &actor_archive) {
     CHero::archive(actor_archive);
 }
 
+// nocedit 0x004f95a0
+int CIcePick::renderOpaque(const SActorRenderOwners &owners) {
+    return CCharacter::renderOpaque(owners);
+}
+
 // nocedit 0x004f7db0
 // bw1 0x004f0b60
 // bw2 0x004d4960

@@ -15,10 +15,6 @@ namespace {
 
 } // namespace
 
-int CBackgroundActor::renderOpaque(const SActorRenderOwners & /*owners*/) {
-    notPorted("renderOpaque");
-}
-
 ECollisionType CBackgroundActor::getCollisionType(SCollisionInfo * /*collision_info*/) {
     notPorted("getCollisionType");
 }

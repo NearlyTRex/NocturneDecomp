@@ -194,6 +194,9 @@ protected:
 
     // In the actor's place and turn, draws only while its box is visible; whether it was.
     bool renderIfBoxVisible(const SActorRenderOwners &owners, const std::function<void()> &draw);
+    // The model at its frame, with the model's own flags, the same way.
+    bool renderModelIfBoxVisible(CKeyFramedModelInstance &model, float animation_frame,
+                                 const SActorRenderOwners &owners);
 
 private:
     std::string actor_name_;
