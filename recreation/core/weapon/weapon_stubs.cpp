@@ -31,10 +31,6 @@ void CWeapon::onPickup(CDemonActor * /*owner*/) {
     notPorted("onPickup");
 }
 
-int CWeapon::canPickup(CDemonActor * /*picker*/) {
-    notPorted("canPickup");
-}
-
 void CWeapon::pickup(CDemonActor * /*carrier*/) {
     notPorted("pickup");
 }

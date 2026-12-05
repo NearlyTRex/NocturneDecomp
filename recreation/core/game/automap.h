@@ -62,12 +62,17 @@ struct SAutomapControls {
 };
 
 // What the automap screen is drawn for: the screen's size, and where the hero stands and which way
-// it faces.
+// it faces; the hero, the set's actors and the mission's heroes, whom it marks, none without a
+// hero.
 struct SAutomapView {
     int width = 0;
     int height = 0;
     common::CVector3f position{};
     common::CVector3f forward{};
+    CHero *hero = nullptr;
+    std::span<CDemonActor *const> actors;
+    // A hero may stand in the set without being among its actors.
+    std::vector<CHero *> party;
 };
 
 // The decomp's automap (AUTOMAP): the set's raytrace grid as a map of its walls' lines that fills
@@ -108,9 +113,14 @@ public:
     // Escape: whether there was a screen to close, which it is, so that the press goes no further.
     bool closeOnCancel();
     // The screen while open, over the whole frame: black, then the walls seen, those on the
-    // storeys the hero isn't on at their dimmed brightness and under the hero's own, and the hero
-    // over them, pointing the way it faces.
+    // storeys the hero isn't on at their dimmed brightness and under the hero's own; the doors,
+    // pickups and characters on the hero's storey; and the hero over them, pointing the way it
+    // faces.
     void render(engine::C2d &two_d, const SAutomapView &view) const;
+    // Whether the map shows the place: the cube it is in seen, or the map complete.
+    [[nodiscard]] bool isSeen(const common::CVector3f &position) const;
+    // Whether, from the eye, nothing in the geometry hides a character standing there.
+    [[nodiscard]] bool isInSight(const common::CVector3f &eye, const common::CVector3f &feet) const;
 
 private:
     [[nodiscard]] std::size_t getCubeIndex(const common::CVector3i &cube) const;

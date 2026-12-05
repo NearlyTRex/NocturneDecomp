@@ -2,8 +2,10 @@
 #include "core/box/boundingbox3d.h"
 #include "core/dmodel/keyframedmodel.h"
 #include "core/health/healthitem.h"
+#include "core/hero/hero.h"
 #include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/oneframemodel.h"
+#include "tests/mocks/core/testactor.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/core/testfieldsarchive.h"
 #include "tests/mocks/engine/podfixture.h"
@@ -110,9 +112,17 @@ TEST(CHealthItem, TheFunctionsNotPortedYetQuit) {
         {"renderOpaque", [&] { static_cast<void>(item.renderOpaque()); }},
         {"getCollisionType", [&] { static_cast<void>(item.getCollisionType(nullptr)); }},
         {"onPickup", [&] { item.onPickup(nullptr); }},
-        {"canPickup", [&] { static_cast<void>(item.canPickup(nullptr)); }},
     };
     expectEachQuitsNotPorted("CHealthItem", calls);
+}
+
+TEST(CHealthItem, OnlyAHeroPicksItUpIntoTheInventory) {
+    CTestClasses classes;
+    CHealthItem item{classes.get()};
+    CTestActor hero{CHero::kType};
+    CTestActor other{kTestBaseType};
+    EXPECT_EQ(item.canPickup(&hero), 2);
+    EXPECT_EQ(item.canPickup(&other), 0);
 }
 
 class CHealthItemBoundsTest : public engine::CPodFixture {};

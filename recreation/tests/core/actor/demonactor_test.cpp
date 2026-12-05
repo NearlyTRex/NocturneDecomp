@@ -349,6 +349,12 @@ TEST(CDemonActor, AnActorOfItsOwnDrawsNothingOpaqueOrTinted) {
     EXPECT_EQ(actor.renderTransparent(), 0);
 }
 
+TEST(CDemonActor, AnActorOfItsOwnCantBePickedUp) {
+    CTestActor actor(kTestLeafType);
+    CTestActor picker(kTestLeafType);
+    EXPECT_EQ(actor.canPickup(&picker), 0);
+}
+
 // Each quits, naming itself, until its function is ported.
 TEST(CDemonActor, TheFunctionsNotPortedYetQuit) {
     CTestActor actor(kTestLeafType);
@@ -385,7 +391,6 @@ TEST(CDemonActor, TheFunctionsNotPortedYetQuit) {
         {"processMeleeHit", [&] { static_cast<void>(actor.processMeleeHit(0)); }},
         {"fillAttackDamageInfo", [&] { actor.fillAttackDamageInfo(0, nullptr, nullptr); }},
         {"playAttackHitEffects", [&] { actor.playAttackHitEffects(0, nullptr, nullptr); }},
-        {"canPickup", [&] { static_cast<void>(actor.canPickup(nullptr)); }},
         {"pickup", [&] { actor.pickup(nullptr); }},
         {"onDropped", [&] { actor.onDropped(nullptr); }},
         {"drop", [&] { actor.drop(nullptr, nullptr); }},
@@ -409,7 +414,7 @@ TEST(CDemonActor, TheFunctionsNotPortedYetQuit) {
         {"getPathMap", [&] { static_cast<void>(actor.getPathMap()); }},
         {"calculateChecksum", [&] { actor.calculateChecksum(nullptr); }},
     };
-    EXPECT_EQ(calls.size(), 42U);
+    EXPECT_EQ(calls.size(), 41U);
     for (const auto &[name, call] : calls) {
         EXPECT_THAT(call, ThrowsMessage<common::CFatalError>(
                               StrEq("CDemonActor::" + std::string(name) + " is not ported yet")));

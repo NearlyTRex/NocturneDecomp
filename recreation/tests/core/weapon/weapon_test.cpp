@@ -9,6 +9,8 @@
 #include "core/box/box.h"
 #include "core/dmodel/keyframedmodel.h"
 #include "core/game/game.h"
+#include "core/hero/hero.h"
+#include "core/icepick/icepick.h"
 #include "core/weapon/weapon.h"
 #include "core/weapon/weaponstate.h"
 #include "tests/mocks/core/gameparts.h"
@@ -29,6 +31,7 @@
 #include <string>
 #include <string_view>
 #include <type_traits>
+#include <utility>
 
 namespace nocturne::core {
 namespace {
@@ -82,6 +85,7 @@ TEST(CWeapon, ItsRecordIsVersion7UnderCDemonActor) {
 class CTestWeapon : public CWeapon {
 public:
     using CWeapon::CWeapon;
+    using CWeapon::getPhysicsBox;
 
     [[nodiscard]] const CDemonActorType &getActorType() const override {
         return kType;
@@ -164,6 +168,56 @@ TEST_F(CWeaponArchiveTest, AnOlderWeaponHasFewerFields) {
     EXPECT_EQ(weapon_.getModel().getModelName(), "c.kfm");
 }
 
+// A hero takes it into the inventory; an ice pick, a hero too, or anyone else carries it.
+TEST_F(CWeaponArchiveTest, ALyingWeaponIsTakenByAHeroAndCarriedByAnyoneElse) {
+    CTestActor hero{CHero::kType};
+    CTestActor ice_pick{CIcePick::kType};
+    CTestActor other{kTestBaseType};
+    EXPECT_EQ(weapon_.canPickup(&hero), 2);
+    EXPECT_EQ(weapon_.canPickup(&ice_pick), 3);
+    EXPECT_EQ(weapon_.canPickup(&other), 3);
+}
+
+// Only a hero takes one from the inventory or a hand; one on its hook is carried like one lying.
+TEST_F(CWeaponArchiveTest, AWeaponNotLyingIsTakenOnlyByAHeroUnlessItHangs) {
+    CTestActor hero{CHero::kType};
+    CTestActor other{kTestBaseType};
+    readAs(4, "\"gat.kfm\"\n\"(none)\"\n2\n1\n0\n");
+    EXPECT_EQ(weapon_.canPickup(&hero), 2);
+    EXPECT_EQ(weapon_.canPickup(&other), 0);
+    readAs(4, "\"gat.kfm\"\n\"(none)\"\n1\n1\n0\n");
+    EXPECT_EQ(weapon_.canPickup(&other), 0);
+    readAs(4, "\"gat.kfm\"\n\"(none)\"\n3\n1\n0\n");
+    EXPECT_EQ(weapon_.canPickup(&other), 3);
+}
+
+TEST_F(CWeaponArchiveTest, ACarriedWeaponCantBePickedUp) {
+    CTestActor hero{CHero::kType};
+    readAs(4, "\"gat.kfm\"\n\"Svetlana\"\n0\n1\n0\n");
+    EXPECT_EQ(weapon_.canPickup(&hero), 0);
+}
+
+// Its valid box moving faster than 0.5 along its axes, a lying weapon is still flying; at 0.5, or
+// with its box not valid, it has landed.
+TEST_F(CWeaponArchiveTest, AWeaponStillFlyingCantBePickedUp) {
+    CTestActor hero{CHero::kType};
+    const auto withBox = [this](std::string_view velocity, int validity) {
+        const std::string text =
+            std::format("v\n1\ns\n0,0,0\n0,0,0\n1,1,1\n1\n{}\n0,0,0\n{}\n", velocity, validity);
+        common::CTextScanner scanner(text);
+        weapon_.getPhysicsBox().loadFromFile(scanner);
+    };
+    withBox("0.3,0.4,0.1", 1);
+    EXPECT_EQ(weapon_.canPickup(&hero), 0);
+    withBox("0,0.5,0", 1);
+    EXPECT_EQ(weapon_.canPickup(&hero), 2);
+    withBox("3,4,0", 0);
+    EXPECT_EQ(weapon_.canPickup(&hero), 2);
+    readAs(4, "\"gat.kfm\"\n\"(none)\"\n3\n1\n0\n");
+    withBox("3,4,0", 1);
+    EXPECT_EQ(weapon_.canPickup(&hero), 2);
+}
+
 // A gun of one frame, one unit wide and high and flat, lying at (1,2,3) unturned.
 class CWeaponSetupTest : public engine::CPodFixture {
 protected:
@@ -182,7 +236,7 @@ protected:
 TEST_F(CWeaponSetupTest, AWeaponOfFiveIsPutInThePhysicsWhereItsFirstFrameSits) {
     EXPECT_EQ(weapon_.getWeight(), 5.0F);
     weapon_.setup();
-    const CBox &box = weapon_.getPhysicsBox();
+    const CBox &box = std::as_const(weapon_).getPhysicsBox();
     EXPECT_EQ(box.getValidity(), 1);
     EXPECT_EQ(box.getPosition().x, 1.5F);
     EXPECT_EQ(box.getPosition().y, 2.5F);
@@ -216,7 +270,6 @@ TEST(CWeapon, TheFunctionsNotPortedYetQuit) {
         {"renderOpaque", [&] { static_cast<void>(weapon.renderOpaque()); }},
         {"getCollisionType", [&] { static_cast<void>(weapon.getCollisionType(nullptr)); }},
         {"onPickup", [&] { weapon.onPickup(nullptr); }},
-        {"canPickup", [&] { static_cast<void>(weapon.canPickup(nullptr)); }},
         {"pickup", [&] { weapon.pickup(nullptr); }},
         {"onDropped", [&] { weapon.onDropped(nullptr); }},
         {"onFired", [&] { weapon.onFired(); }},
@@ -228,7 +281,7 @@ TEST(CWeapon, TheFunctionsNotPortedYetQuit) {
         {"renderAimBeam", [&] { weapon.renderAimBeam(); }},
         {"updateLighting", [&] { weapon.updateLighting(); }},
     };
-    EXPECT_EQ(calls.size(), 15U);
+    EXPECT_EQ(calls.size(), 14U);
     expectEachQuitsNotPorted("CWeapon", calls);
 }
 

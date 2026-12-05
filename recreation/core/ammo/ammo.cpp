@@ -1,10 +1,12 @@
 #include "core/ammo/ammo.h"
 
 #include "core/actor/actor.h"
+#include "core/actor/actor_functions.h"
 #include "core/actor/actorarchive.h"
 #include "core/actor/demonactortype.h"
 #include "core/actor/notported.h"
 #include "core/ammo/ammotype.h"
+#include "core/boxactor/boxpickuptype.h"
 #include "core/dmodel/keyframedmodelinstance.h"
 
 #include <algorithm>
@@ -175,8 +177,12 @@ ECollisionType CAmmo::getCollisionType(SCollisionInfo * /*collision_info*/) {
     notPorted("getCollisionType");
 }
 
-int CAmmo::canPickup(CDemonActor * /*picker*/) {
-    notPorted("canPickup");
+// deferred: bw3's 5, used as it is picked up, for mana and bullets, with BW3's ammunition
+// nocedit 0x004111c0
+// bw1 0x0040dfe0
+// bw2 0x0040e490
+int CAmmo::canPickup(CDemonActor *picker) {
+    return isOfClass(picker, "CHero") ? std::to_underlying(EBoxPickupType::kInventory) : 0;
 }
 
 } // namespace nocturne::core

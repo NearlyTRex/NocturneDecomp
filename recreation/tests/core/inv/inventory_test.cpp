@@ -15,6 +15,7 @@
 #include "tests/mocks/core/mockdeformablemodels.h"
 #include "tests/mocks/core/mockeventconditions.h"
 #include "tests/mocks/core/mockkeyframedmodels.h"
+#include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/testactor.h"
 #include "tests/mocks/engine/mockgameclock.h"
 
@@ -97,8 +98,17 @@ const CDemonActorType kItemType = makeActorType("CTestItem", &kTestBaseType, &ma
 // Of a weapon's class, by its record.
 const CDemonActorType kGunType = makeActorType("CTestGun", &CWeapon::kType, &makeGun, 1);
 
+std::unique_ptr<CDemonActor> makeKey(CActor &classes);
+
+// A key's class name, standing in for CKeyActor's own record.
+const CDemonActorType kKeyType = makeActorType("CKeyActor", &kTestBaseType, &makeKey, 1);
+
 std::unique_ptr<CDemonActor> makeItem(CActor & /*classes*/) {
     return std::make_unique<CTestActor>(kItemType);
+}
+
+std::unique_ptr<CDemonActor> makeKey(CActor & /*classes*/) {
+    return std::make_unique<CTestActor>(kKeyType);
 }
 
 std::unique_ptr<CDemonActor> makeGun(CActor & /*classes*/) {
@@ -112,6 +122,17 @@ TEST(CInventory, AnInventoryStartsEmptyWithAFullBattery) {
     EXPECT_EQ(inventory.getBatteryCharge(), 100.0F);
 }
 
+// Without a key, only a door that wants none opens; saying so isn't ported yet.
+TEST(CInventory, WithoutAKeyOnlyAnUnlockedDoorOpens) {
+    CInventory inventory;
+    EXPECT_EQ(inventory.checkHasMatchingKey(0, 0), 1);
+    EXPECT_EQ(inventory.checkHasMatchingKey(0, 1), 1);
+    EXPECT_EQ(inventory.checkHasMatchingKey(4, 0), 0);
+    expectEachQuitsNotPorted("CInventory",
+                             {{"checkHasMatchingKey's messages",
+                               [&] { static_cast<void>(inventory.checkHasMatchingKey(4, 1)); }}});
+}
+
 // A hero's inventory, read for the hero Gabriel, with the item classes registered.
 class CInventoryLoadTest : public ::testing::Test {
 protected:
@@ -119,6 +140,7 @@ protected:
         owner_.setActorName("Gabriel");
         classes_.registerActorClass(kItemType);
         classes_.registerActorClass(kGunType);
+        classes_.registerActorClass(kKeyType);
         ON_CALL(keyframed_models_, loadModel(::testing::_))
             .WillByDefault(::testing::ReturnRef(ammo_model_));
     }
@@ -183,6 +205,16 @@ TEST_F(CInventoryLoadTest, InitializingDrawsAnAngleForEachPlace) {
         EXPECT_NEAR(angle, expected, 1e-5);
     }
     EXPECT_EQ(crt_.rand(), fresh.rand());
+}
+
+// Other items are passed over for a key.
+TEST_F(CInventoryLoadTest, ALockedDoorLooksForAKeyAmongTheItems) {
+    load(text(2, -1, {"CTestItem \"Some_ammo\""}));
+    EXPECT_EQ(inventory_.checkHasMatchingKey(4, 0), 0);
+    load(text(2, -1, {"CTestItem \"Some_ammo\"", "CKeyActor \"Key\""}));
+    expectEachQuitsNotPorted("CInventory",
+                             {{"checkHasMatchingKey's keys",
+                               [&] { static_cast<void>(inventory_.checkHasMatchingKey(4, 0)); }}});
 }
 
 // Items the file doesn't list as carried are made from their class and name.

@@ -64,6 +64,8 @@ public:
 protected:
     void setModelName(std::string_view filename);
     void setWeight(float weight);
+    // For the physics step, which moves it.
+    [[nodiscard]] CBox &getPhysicsBox();
 
 private:
     static constexpr float kDefaultWeight = 5.0F;

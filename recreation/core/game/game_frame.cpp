@@ -23,7 +23,10 @@
 #include "engine/special/special.h"
 #include "shape/edittool/editortools.h"
 
+#include <cstddef>
 #include <format>
+#include <utility>
+#include <vector>
 
 namespace nocturne::core {
 namespace {
@@ -170,10 +173,18 @@ SAutomapView CGame::getAutomapView(const SGameSessionOwners &session) const {
     common::CVector3f ahead{.x = 0.0F, .y = 0.0F, .z = 1.0F};
     common::CVector3f forward;
     hero.transformVector(&forward, &ahead);
+    std::vector<CHero *> party;
+    party.reserve(CDemonMission::kMaxHeroes);
+    for (std::size_t i = 0; i < CDemonMission::kMaxHeroes; ++i) {
+        party.push_back(session.mission.getHero(i));
+    }
     return SAutomapView{.width = owners_.screen.getWindowWidth(),
                         .height = owners_.screen.getWindowHeight(),
                         .position = hero.getLocation().position,
-                        .forward = forward};
+                        .forward = forward,
+                        .hero = &hero,
+                        .actors = session.set.getActors(),
+                        .party = std::move(party)};
 }
 
 // The click places the hero where the scene's depth puts the pointer, facing as it was.

@@ -132,9 +132,14 @@ protected:
     // The hero faces up the screen unless told otherwise.
     void render(const common::CVector3f &forward = {.x = 0, .y = 1, .z = 0}) {
         two_d_map_.fillRectColor(0, 0, kSize - 1, kSize - 1, kUnderneath);
-        automap_.render(
-            two_d_map_,
-            SAutomapView{.width = kSize, .height = kSize, .position = hero_, .forward = forward});
+        // Without a hero, nothing else is marked.
+        automap_.render(two_d_map_, SAutomapView{.width = kSize,
+                                                 .height = kSize,
+                                                 .position = hero_,
+                                                 .forward = forward,
+                                                 .hero = nullptr,
+                                                 .actors = {},
+                                                 .party = {}});
     }
 
     [[nodiscard]] int at(int x, int y) const {

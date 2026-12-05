@@ -2,7 +2,9 @@
 #include "core/actor/demonactortype.h"
 #include "core/ammo/ammo.h"
 #include "core/ammo/ammotype.h"
+#include "core/hero/hero.h"
 #include "tests/mocks/core/notportedcalls.h"
+#include "tests/mocks/core/testactor.h"
 #include "tests/mocks/core/testarchive.h"
 #include "tests/mocks/core/testclasses.h"
 
@@ -146,9 +148,17 @@ TEST(CAmmo, TheFunctionsNotPortedYetQuit) {
         {"renderOpaque", [&] { static_cast<void>(ammo.renderOpaque()); }},
         {"getBoundingBox", [&] { static_cast<void>(ammo.getBoundingBox(nullptr)); }},
         {"getCollisionType", [&] { static_cast<void>(ammo.getCollisionType(nullptr)); }},
-        {"canPickup", [&] { static_cast<void>(ammo.canPickup(nullptr)); }},
     };
     expectEachQuitsNotPorted("CAmmo", calls);
+}
+
+TEST(CAmmo, OnlyAHeroPicksItUpIntoTheInventory) {
+    CTestClasses classes;
+    CAmmo ammo{classes.get()};
+    CTestActor hero{CHero::kType};
+    CTestActor other{kTestBaseType};
+    EXPECT_EQ(ammo.canPickup(&hero), 2);
+    EXPECT_EQ(ammo.canPickup(&other), 0);
 }
 
 TEST(CAmmo, SettingUpFindsItsModel) {

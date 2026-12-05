@@ -1,14 +1,17 @@
 #include "core/health/healthitem.h"
 
 #include "core/actor/actor.h"
+#include "core/actor/actor_functions.h"
 #include "core/actor/actorarchive.h"
 #include "core/actor/demonactortype.h"
 #include "core/box/boundingbox3d.h"
+#include "core/boxactor/boxpickuptype.h"
 #include "core/dmodel/keyframedmodel.h"
 #include "core/dmodel/keyframedmodelinstance.h"
 
 #include <memory>
 #include <string>
+#include <utility>
 
 namespace nocturne::core {
 
@@ -80,6 +83,15 @@ void CHealthItem::process(float /*delta_time*/) {}
 CBoundingBox3D *CHealthItem::getBoundingBox(CBoundingBox3D *out_box) {
     *out_box = model_.getModelPtr().getFrameBounds().front();
     return out_box;
+}
+
+// deferred: bw3's 5, used as it is picked up, for an item used automatically, with BW3's
+//   automatic_use field
+// nocedit 0x004f1fb0
+// bw1 0x004ea510
+// bw2 0x004cdf70
+int CHealthItem::canPickup(CDemonActor *picker) {
+    return isOfClass(picker, "CHero") ? std::to_underlying(EBoxPickupType::kInventory) : 0;
 }
 
 const CKeyFramedModelInstance &CHealthItem::getModel() const {

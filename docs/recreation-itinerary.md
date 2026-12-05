@@ -29,7 +29,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 | 8 | `renderMenuAndGetChoice`, `CMoon::free`, `CSound::reset`, `CEditorTools::showFileSelectionDialog` | 8 | 63 | 5314 | 61 | 2 | 96.8% | 26 | 12 |
 | 9 | `CPickList::enableItem`, `CEventList::resetGameFlags`, `CLevelLoader::show`, `CDemonMission::load` | 15 | 56 | 3298 | 37 | 10 | 66.0% | 28 | 11 |
 | 10 | `CDemonMission::createHeros`, `CDemonMission::prepareAllActors`, `CEventList::reset`, `CDemonMission::loadSet` | 15 | 42 | 5112 | 35 | 6 | 83.3% | 24 | 17 |
-| 11 | `CScript::loadScript` | 63 | 579 | 67400 | 210 | 64 | 36.2% | 268 | 62 |
+| 11 | `CScript::loadScript` | 63 | 579 | 67400 | 210 | 65 | 36.2% | 268 | 62 |
 | 12 | `CDemonMission::loadScript`, `CScript::executeInitSection`, `CDemonMission::startMission`, `CDemonMission::buildActiveSetActorList`, `CConsole::reset`, `CEditorTools::displayMemoryDiagnostics`, `CGame::setGameRes`, `CDemonLight::init`, `CDemonSet::initScene` | 12 | 26 | 1658 | 20 | 6 | 76.9% | 14 | 8 |
 | 13 | `CFireEffect::init`, `CDemonSet::loadMasterLightStates`, `CDemonSet::setGamma`, `CGame::clearOverlay`, `CGame::loadAssets` | 7 | 27 | 735 | 17 | 2 | 62.9% | 7 | 1 |
 | 14 | `CNetGame::syncPlayers`, `CNetGame::processServerFrame`, `CLevelLoader::cleanup`, `CKeys::toggleInputMask`, `CGame::processHotkeys` | 17 | 51 | 5302 | 27 | 15 | 52.9% | 19 | 13 |
@@ -41,17 +41,17 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 | 20 | Not reached from startup: `support/` | 2 | 24 | 593 | 3 | 1 | 12.5% | 2 | 0 |
 | 21 | Not reached from startup: `cockpit/` | 4 | 178 | 11527 | 0 | 0 | 0.0% | 24 | 0 |
 | 22 | Not reached from startup: `shape/` | 2 | 42 | 3178 | 4 | 2 | 9.5% | 14 | 1 |
-| 23 | Not reached from startup: `core/` (part 1 of 9) | 18 | 295 | 16062 | 78 | 6 | 26.4% | 161 | 20 |
+| 23 | Not reached from startup: `core/` (part 1 of 9) | 18 | 295 | 16062 | 78 | 7 | 26.4% | 161 | 20 |
 | 24 | Not reached from startup: `core/` (part 2 of 9) | 11 | 277 | 24965 | 37 | 9 | 13.3% | 162 | 17 |
 | 25 | Not reached from startup: `core/` (part 3 of 9) | 24 | 278 | 24134 | 53 | 7 | 19.0% | 116 | 8 |
 | 26 | Not reached from startup: `core/` (part 4 of 9) | 17 | 289 | 19797 | 52 | 8 | 17.9% | 135 | 10 |
-| 27 | Not reached from startup: `core/` (part 5 of 9) | 21 | 261 | 17995 | 65 | 13 | 24.9% | 146 | 21 |
+| 27 | Not reached from startup: `core/` (part 5 of 9) | 21 | 261 | 17995 | 65 | 14 | 24.9% | 146 | 21 |
 | 28 | Not reached from startup: `core/` (part 6 of 9) | 17 | 297 | 21844 | 48 | 11 | 16.1% | 132 | 18 |
 | 29 | Not reached from startup: `core/` (part 7 of 9) | 20 | 296 | 26063 | 81 | 13 | 27.3% | 161 | 47 |
 | 30 | Not reached from startup: `core/` (part 8 of 9) | 20 | 300 | 31826 | 44 | 8 | 14.6% | 162 | 12 |
-| 31 | Not reached from startup: `core/` (part 9 of 9) | 5 | 111 | 10905 | 26 | 7 | 23.4% | 68 | 11 |
+| 31 | Not reached from startup: `core/` (part 9 of 9) | 5 | 111 | 10905 | 27 | 7 | 24.3% | 68 | 12 |
 | 32 | Not reached from startup: `wincore/` | 2 | 12 | 521 | 4 | 0 | 33.3% | 3 | 3 |
-| | **All** | | **4487** | **402625** | **1409** | **255** | **31.4%** | **2032** | **429** |
+| | **All** | | **4487** | **402625** | **1410** | **258** | **31.4%** | **2032** | **430** |
 
 ## Step 0: Math value types
 
@@ -1833,13 +1833,15 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `getKeyDisplayName` 0x005134e0 (161)
     - BW: [ ] bw1 0x0050d220 = bw3 0x004eaa60 (logic-change)
 
-### `core/inv.cpp` (15 functions, 2404 instructions, 1 done, 6 partial)
+### `core/inv.cpp` (15 functions, 2404 instructions, 1 done, 7 partial)
 - class `CInventory`
   - [ ] `findItemByName` 0x004fe9d0 (35)
     - BW: [ ] bw2 0x004db830 (logic-change)
   - [ ] `hasItemOfClass` 0x004fea20 (35)
     - BW: [ ] bw1 0x004f8ce0 = bw3 0x004dba80 (logic-change); [ ] bw2 0x004db880 (logic-change)
-  - [ ] `checkHasMatchingKey` 0x005013d0 (70)
+  - [~] `checkHasMatchingKey` 0x005013d0 (70)
+    - deferred: a key among the items whose mask meets the door's opening it, with CKeyActor's constructor and archive; any key quits until then
+    - deferred: "You used a key." and the owner's key-unlock.wav, or "You need the right key" (bw2's "This door will not open"), when show_message is set, with CHero::tryOpenDoor
   - [ ] `removeItem` 0x004fea70 (57)
     - BW: [ ] bw1 0x004f8d00 (logic-change); [ ] bw2 0x004db8e0 (logic-change); [ ] bw3 0x004dbaa0 (operand-change)
   - [ ] `removeMatchingKeys` 0x005014a0 (43)
@@ -4535,7 +4537,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `copy` 0x00410440 (26, compiler-generated)
   - [x] `dtor` 0x00410490 (2, compiler-generated)
 
-### `core/ammo.cpp` (12 functions, 174 instructions, 7 done, 0 partial)
+### `core/ammo.cpp` (12 functions, 174 instructions, 7 done, 1 partial)
 - free functions
   - [x] `factoryFuncAmmo` 0x00410d80 (12)
     - BW: [x] bw1 0x0040db90 (logic-change); [x] bw2 0x0040dd80 (logic-change); [x] bw3 0x0040de30 (logic-change)
@@ -4553,7 +4555,8 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [x] bw2 0x0040e1b0 (operand-change)
   - [ ] `getCollisionType` 0x00410fa0 (2)
     - BW: [ ] bw3 0x0040e060 (logic-change)
-  - [ ] `canPickup` 0x004111c0 (9)
+  - [~] `canPickup` 0x004111c0 (9)
+    - deferred: bw3's 5, used as it is picked up, for mana and bullets, with BW3's ammunition
     - BW: [ ] bw3 0x0040e080 (logic-change)
   - [x] `dtor` 0x004114e0 (31)
     - BW: [x] bw2 0x0040de50 (logic-change)
@@ -6685,7 +6688,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [x] bw1 0x004e8ff0 (logic-change); [x] bw2 0x004cc730 (logic-change)
   - [x] `staticInit` 0x004f0ba0 (9)
 
-### `core/health.cpp` (14 functions, 221 instructions, 9 done, 0 partial)
+### `core/health.cpp` (14 functions, 221 instructions, 9 done, 1 partial)
 - class `CHealthItem`
   - [x] `ctor` 0x004f1dd0 (21)
     - BW: [ ] bw2 0x004cda70 (logic-change); [ ] bw3 0x004d1d80 (logic-change)
@@ -6700,7 +6703,8 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [x] bw2 0x004cdee0 (operand-change); [ ] bw3 0x004d1fe0 (logic-change)
   - [ ] `getCollisionType` 0x004f1fa0 (2)
     - BW: [ ] bw3 0x004d2080 (logic-change)
-  - [ ] `canPickup` 0x004f1fb0 (9)
+  - [~] `canPickup` 0x004f1fb0 (9)
+    - deferred: bw3's 5, used as it is picked up, for an item used automatically, with BW3's automatic_use field
     - BW: [ ] bw3 0x004d2090 (logic-change)
   - [ ] `onPickup` 0x004f2020 (7)
   - [x] `dtor` 0x004f20d0 (31)
@@ -8784,7 +8788,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 
 ## Step 31: Not reached from startup: `core/` (part 9 of 9)
 
-### `core/weapon.cpp` (25 functions, 852 instructions, 8 done, 2 partial)
+### `core/weapon.cpp` (25 functions, 852 instructions, 9 done, 2 partial)
 - class `CWeapon`
   - [~] `ctor` 0x005ede70 (42)
     - deferred: the defaults the constructor gives the firing, light, muzzle flash and rendering fields, with the steps that read them
@@ -8804,8 +8808,8 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [x] bw1 0x005ad730 = bw3 0x0057b120 (logic-change); [x] bw2 0x00589c40 (logic-change)
   - [ ] `getCollisionType` 0x005ee330 (2)
     - BW: [ ] bw1 0x005ad990 = bw3 0x0057b430 (logic-change)
-  - [ ] `canPickup` 0x005ee340 (58)
-    - BW: [ ] bw1 0x005ad9a0 = bw2 0x00589e50 = bw3 0x0057b440 (logic-change)
+  - [x] `canPickup` 0x005ee340 (58)
+    - BW: [x] bw1 0x005ad9a0 = bw2 0x00589e50 = bw3 0x0057b440 (logic-change)
   - [ ] `pickup` 0x005ee3e0 (4)
   - [x] `setupPhysicsBox` 0x005ee740 (74)
     - BW: [x] bw1 0x005ade40 = bw3 0x0057ba10 (logic-change); [x] bw2 0x0058a2f0 (logic-change)

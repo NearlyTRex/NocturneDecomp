@@ -1,12 +1,14 @@
 #include "core/weapon/weapon.h"
 
 #include "core/actor/actor.h"
+#include "core/actor/actor_functions.h"
 #include "core/actor/actorarchive.h"
 #include "core/actor/demonactortype.h"
 #include "core/ammo/ammotype.h"
 #include "core/box/actorphysicsbox.h"
 #include "core/box/boundingbox3d.h"
 #include "core/box/box.h"
+#include "core/boxactor/boxpickuptype.h"
 #include "core/dmodel/keyframedmodel.h"
 #include "core/dmodel/keyframedmodelinstance.h"
 #include "core/weapon/weaponstate.h"
@@ -14,6 +16,7 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <utility>
 
 namespace nocturne::core {
 
@@ -21,6 +24,8 @@ namespace {
 
 // Of the class's fields, as save files write them.
 constexpr int kVersion = 7;
+// A lying weapon whose box moves faster than this is still flying.
+constexpr float kMaxPickupSpeed = 0.5F;
 // The versions that first held who carries the weapon, its state and ammunition, and its clock,
 // and the one that held a shown name.
 constexpr int kCarriedVersion = 3;
@@ -102,6 +107,32 @@ void CWeapon::archive(CActorArchive &actor_archive) {
     }
 }
 
+// A hero takes it into the inventory, and an ice pick, a hero too, or anyone else carries it off
+// when it lies or hangs on its hook; not while it is held, or still flying from a throw.
+// nocedit 0x005ee340
+// bw1 0x005ad9a0
+// bw2 0x00589e50
+// bw3 0x0057b440
+int CWeapon::canPickup(CDemonActor *picker) {
+    const bool flying = weapon_state_ == EWeaponState::kLyingAround &&
+                        physics_box_.getValidity() != 0 &&
+                        physics_box_.getLocalLinearVelocity().length() > kMaxPickupSpeed;
+    if (carried_by_actor_ != nullptr || flying) {
+        return 0;
+    }
+    const int carried = std::to_underlying(EBoxPickupType::kCarry);
+    if (isOfClass(picker, "CIcePick")) {
+        return carried;
+    }
+    if (isOfClass(picker, "CHero")) {
+        return std::to_underlying(EBoxPickupType::kInventory);
+    }
+    if (weapon_state_ == EWeaponState::kLyingAround || weapon_state_ == EWeaponState::kOnHook) {
+        return carried;
+    }
+    return 0;
+}
+
 // nocedit 0x005ee490
 CDemonActor *CWeapon::getCarrier() {
     return carried_by_actor_;
@@ -136,6 +167,10 @@ float CWeapon::getSimTimer() const {
 }
 
 const CBox &CWeapon::getPhysicsBox() const {
+    return physics_box_;
+}
+
+CBox &CWeapon::getPhysicsBox() {
     return physics_box_;
 }
 

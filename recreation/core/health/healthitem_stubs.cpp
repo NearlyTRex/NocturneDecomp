@@ -27,8 +27,4 @@ void CHealthItem::onPickup(CDemonActor * /*owner*/) {
     notPorted("onPickup");
 }
 
-int CHealthItem::canPickup(CDemonActor * /*picker*/) {
-    notPorted("canPickup");
-}
-
 } // namespace nocturne::core

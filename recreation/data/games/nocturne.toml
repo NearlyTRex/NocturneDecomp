@@ -340,7 +340,8 @@ seconds = 5
 # around, from 5 above the feet, a storey of 2 below to 11 above; the whole map shows once three
 # quarters of the walls are seen. Its screen zooms from half to 8 times the level's fit, 2.2
 # times a second, and pans 260 units a second at the fit to 40 past the level; the other storeys
-# draw at half brightness, swept 0.9 a second, by a trigger pulled past 0.08
+# draw at half brightness, swept 0.9 a second, by a trigger pulled past 0.08. An enemy shows while
+# the hero sees its chest, 3 above its feet, from 3.5 short of it
 [features.automap]
 reveal_radius = 22
 eye_height = 5
@@ -356,6 +357,8 @@ pan_margin = 40
 other_storeys = 0.5
 dim_rate = 0.9
 trigger_deadzone = 0.08
+sight_height = 3
+sight_pullback = 3.5
 
 # ==================================================================================================
 # sets: what each set is in the game's terms, by its file's stem; default for the sets without
@@ -928,7 +931,8 @@ prompt_padding_chars = 4
 prompt_padding_lines = 2
 
 # The automap screen: its window 24 pixels in from the screen's edges, the hero a red disc on a
-# dark halo with a pale core, and each wall's line coloured by its ground
+# dark halo with a pale core, and each wall's line coloured by its ground; the other heroes rings
+# on a halo 3 wider, doors, pickups and characters each marked by kind
 [looks.automap]
 margin = 24
 halo_colour = 0x0a0a0e
@@ -937,6 +941,7 @@ player_colour = 0xff4030
 player_radius = 8
 core_colour = 0xffdcc8
 core_radius = 3
+ring_halo = 3
 
 [looks.automap.ground_colours]
 default = 0xaacdeb
@@ -953,6 +958,47 @@ carpet = 0xd496ba
 blood = 0xe66a68
 glass = 0x96e0e6
 gravel = 0xbab6a6
+
+# A door's box: grey open; closed, green to the hero, orange from one side only, red when locked
+[looks.automap.doors]
+radius = 5
+open_colour = 0x6e826e
+free_colour = 0x3cdc5a
+one_way_colour = 0xff8c14
+locked_colour = 0xeb3c37
+
+# What the hero could take: a diamond, or a chest to search
+[looks.automap.pickups]
+item_colour = 0x5aebd7
+item_radius = 5
+chest_colour = 0xcd7df0
+chest_radius = 5
+
+# Characters by class, the nearest class's marker winning: a body part's cross, another hero's
+# ring, an enemy's disc and anyone else's
+[[looks.automap.markers]]
+class = "CBodyPart"
+shape = "cross"
+colour = 0x962d2d
+radius = 5
+
+[[looks.automap.markers]]
+class = "CHero"
+shape = "ring"
+colour = 0x5aaaff
+radius = 7
+
+[[looks.automap.markers]]
+class = "CEnemy"
+shape = "disc"
+colour = 0xff3c82
+radius = 5
+
+[[looks.automap.markers]]
+class = "CCharacter"
+shape = "disc"
+colour = 0xfac83c
+radius = 5
 
 # ==================================================================================================
 # stories: the loading pictures and indicator, the story select and the stories

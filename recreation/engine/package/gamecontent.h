@@ -1025,6 +1025,10 @@ struct SAutomap {
     double dim_rate = 0.9;
     // How far a pad's trigger is pulled before it dims, as a resting trigger may read a little.
     double trigger_deadzone = 0.08;
+    // An enemy's marker shows while the hero can see it: the sight line ends this far above the
+    // enemy's feet, at its chest, and this far short of it, clear of the enemy's own box.
+    double sight_height = 3.0;
+    double sight_pullback = 3.5;
 
     bool operator==(const SAutomap &) const = default;
 };
@@ -1220,6 +1224,51 @@ struct SDialogLook {
     bool operator==(const SDialogLook &) const = default;
 };
 
+// A marker's shape on the automap, filled: a disc; a ring, a disc on a dark halo; a diamond; a
+// box; a chest, a box with a dark lid line across it; a cross of two strokes.
+enum class EAutomapShape : std::uint8_t {
+    kDisc,
+    kRing,
+    kDiamond,
+    kBox,
+    kChest,
+    kCross,
+};
+
+// How the actors of a class, and of the classes under it, are marked; an actor takes its nearest
+// class's marker. Its radius is at the 480-line screen.
+struct SAutomapMarker {
+    std::string class_name;
+    EAutomapShape shape = EAutomapShape::kDisc;
+    int colour = 0;
+    int radius = 0;
+
+    bool operator==(const SAutomapMarker &) const = default;
+};
+
+// A door's box: grey open; closed, green when the hero may open it, orange when only from one side,
+// and red when locked against the hero's keys or from both sides.
+struct SAutomapDoorLook {
+    int radius = 5;
+    int open_colour = 0x6e826e;
+    int free_colour = 0x3cdc5a;
+    int one_way_colour = 0xff8c14;
+    int locked_colour = 0xeb3c37;
+
+    bool operator==(const SAutomapDoorLook &) const = default;
+};
+
+// What the hero could pick up and has no marker of its class: a chest to search through, or a
+// diamond to take.
+struct SAutomapPickupLook {
+    int item_colour = 0x5aebd7;
+    int item_radius = 5;
+    int chest_colour = 0xcd7df0;
+    int chest_radius = 5;
+
+    bool operator==(const SAutomapPickupLook &) const = default;
+};
+
 // The automap screen's look. Its colours are 0xRRGGBB, matched to the palette as the map draws,
 // as a palette's index means whatever that palette holds there. The values are the decomp's
 // (AUTOMAP).
@@ -1242,6 +1291,23 @@ struct SAutomapLook {
     std::array<int, kGroundCount> ground_colours{0xaacdeb, 0xaacdeb, 0xa8bac8, 0xc6a87c, 0x84d08a,
                                                  0x98bad6, 0x60acf0, 0xd6a468, 0xdedce8, 0xa4926e,
                                                  0xd496ba, 0xe66a68, 0x96e0e6, 0xbab6a6};
+    // How far a ring's halo, in the hero's halo colour, reaches past its disc.
+    int ring_halo = 3;
+    SAutomapDoorLook doors{};
+    SAutomapPickupLook pickups{};
+    // A character draws only when a class of its has a marker here; a pickup with one draws with
+    // it in place of its item or chest.
+    std::vector<SAutomapMarker> markers{
+        {.class_name = "CBodyPart",
+         .shape = EAutomapShape::kCross,
+         .colour = 0x962d2d,
+         .radius = 5},
+        {.class_name = "CHero", .shape = EAutomapShape::kRing, .colour = 0x5aaaff, .radius = 7},
+        {.class_name = "CEnemy", .shape = EAutomapShape::kDisc, .colour = 0xff3c82, .radius = 5},
+        {.class_name = "CCharacter",
+         .shape = EAutomapShape::kDisc,
+         .colour = 0xfac83c,
+         .radius = 5}};
 
     bool operator==(const SAutomapLook &) const = default;
 };

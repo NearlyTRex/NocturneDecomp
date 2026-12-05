@@ -15,6 +15,7 @@
 #include <format>
 #include <functional>
 #include <initializer_list>
+#include <iterator>
 #include <limits>
 #include <map>
 #include <optional>
@@ -1832,7 +1833,7 @@ TomlResult<SAutomap> readAutomap(const toml::table &table) {
             table, kWhere,
             {"reveal_radius", "eye_height", "cell_pullback", "band_below", "band_above",
              "completion_percent", "zoom_min", "zoom_max", "zoom_rate", "pan_rate", "pan_margin",
-             "other_storeys", "dim_rate", "trigger_deadzone"});
+             "other_storeys", "dim_rate", "trigger_deadzone", "sight_height", "sight_pullback"});
         !keys) {
         return std::unexpected(keys.error());
     }
@@ -1881,7 +1882,15 @@ TomlResult<SAutomap> readAutomap(const toml::table &table) {
              {.key = "trigger_deadzone",
               .field = &automap.trigger_deadzone,
               .low = 0.0,
-              .high = 1.0}});
+              .high = 1.0},
+             {.key = "sight_height",
+              .field = &automap.sight_height,
+              .low = -kMaxAutomapDistance,
+              .high = kMaxAutomapDistance},
+             {.key = "sight_pullback",
+              .field = &automap.sight_pullback,
+              .low = 0.0,
+              .high = kMaxAutomapDistance}});
         !read) {
         return std::unexpected(read.error());
     }
@@ -1904,12 +1913,122 @@ constexpr std::array<std::string_view, SAutomapLook::kGroundCount> kGroundNames{
     "default", "none",   "concrete", "dirt",   "grass", "metal", "water",
     "wood",    "marble", "mud",      "carpet", "blood", "glass", "gravel"};
 
+TomlResult<void> readAutomapDoors(const toml::table &table, std::string_view where,
+                                  SAutomapDoorLook &doors) {
+    const TomlResult<const toml::table *> found = readRequiredTable(table, where, "doors");
+    if (!found) {
+        return std::unexpected(found.error());
+    }
+    const std::string inner = std::format("{}doors: ", where);
+    if (TomlResult<void> keys = rejectUnknownKeys(
+            **found, inner,
+            {"radius", "open_colour", "free_colour", "one_way_colour", "locked_colour"});
+        !keys) {
+        return keys;
+    }
+    return readIntegers(
+        **found, inner,
+        {{.key = "radius", .field = &doors.radius, .low = 0, .high = kMaxAutomapRadius},
+         {.key = "open_colour", .field = &doors.open_colour, .low = 0, .high = kMaxRgb},
+         {.key = "free_colour", .field = &doors.free_colour, .low = 0, .high = kMaxRgb},
+         {.key = "one_way_colour", .field = &doors.one_way_colour, .low = 0, .high = kMaxRgb},
+         {.key = "locked_colour", .field = &doors.locked_colour, .low = 0, .high = kMaxRgb}});
+}
+
+TomlResult<void> readAutomapPickups(const toml::table &table, std::string_view where,
+                                    SAutomapPickupLook &pickups) {
+    const TomlResult<const toml::table *> found = readRequiredTable(table, where, "pickups");
+    if (!found) {
+        return std::unexpected(found.error());
+    }
+    const std::string inner = std::format("{}pickups: ", where);
+    if (TomlResult<void> keys = rejectUnknownKeys(
+            **found, inner, {"item_colour", "item_radius", "chest_colour", "chest_radius"});
+        !keys) {
+        return keys;
+    }
+    return readIntegers(
+        **found, inner,
+        {{.key = "item_colour", .field = &pickups.item_colour, .low = 0, .high = kMaxRgb},
+         {.key = "item_radius", .field = &pickups.item_radius, .low = 0, .high = kMaxAutomapRadius},
+         {.key = "chest_colour", .field = &pickups.chest_colour, .low = 0, .high = kMaxRgb},
+         {.key = "chest_radius",
+          .field = &pickups.chest_radius,
+          .low = 0,
+          .high = kMaxAutomapRadius}});
+}
+
+// [[looks.automap.markers]]'s shapes, in EAutomapShape's order.
+constexpr std::array<std::string_view, 6> kAutomapShapeNames{"disc", "ring",  "diamond",
+                                                             "box",  "chest", "cross"};
+
+TomlResult<SAutomapMarker> readAutomapMarker(const toml::table &table, std::string_view where) {
+    if (TomlResult<void> keys =
+            rejectUnknownKeys(table, where, {"class", "shape", "colour", "radius"});
+        !keys) {
+        return std::unexpected(keys.error());
+    }
+    TomlResult<std::string> class_name = readRequiredString(table, where, "class");
+    if (!class_name) {
+        return std::unexpected(class_name.error());
+    }
+    const TomlResult<std::string> shape = readRequiredString(table, where, "shape");
+    if (!shape) {
+        return std::unexpected(shape.error());
+    }
+    const auto *const found = std::ranges::find(kAutomapShapeNames, *shape);
+    if (found == kAutomapShapeNames.end()) {
+        return std::unexpected(std::format("{}shape: not one of disc, ring, diamond, box, chest "
+                                           "or cross",
+                                           where));
+    }
+    SAutomapMarker marker{
+        .class_name = std::move(*class_name),
+        .shape = static_cast<EAutomapShape>(std::distance(kAutomapShapeNames.begin(), found)),
+        .colour = 0,
+        .radius = 0};
+    if (TomlResult<void> read = readIntegers(
+            table, where,
+            {{.key = "colour", .field = &marker.colour, .low = 0, .high = kMaxRgb},
+             {.key = "radius", .field = &marker.radius, .low = 0, .high = kMaxAutomapRadius}});
+        !read) {
+        return std::unexpected(read.error());
+    }
+    return marker;
+}
+
+TomlResult<std::vector<SAutomapMarker>> readAutomapMarkers(const toml::table &table,
+                                                           std::string_view where) {
+    const TomlResult<std::vector<const toml::table *>> tables = readTables(table, where, "markers");
+    if (!tables) {
+        return std::unexpected(tables.error());
+    }
+    std::vector<SAutomapMarker> markers;
+    for (std::size_t i = 0; i < tables->size(); ++i) {
+        TomlResult<SAutomapMarker> marker =
+            readAutomapMarker(*(*tables)[i], std::format("{}markers {}: ", where, i + 1));
+        if (!marker) {
+            return std::unexpected(marker.error());
+        }
+        if (std::ranges::contains(markers, marker->class_name, &SAutomapMarker::class_name)) {
+            return std::unexpected(std::format("{}markers {}: class: {} has another marker", where,
+                                               i + 1, marker->class_name));
+        }
+        markers.push_back(std::move(*marker));
+    }
+    if (markers.empty()) {
+        return std::unexpected(std::format("{}markers: missing", where));
+    }
+    return markers;
+}
+
 TomlResult<SAutomapLook> readAutomapLook(const toml::table &table) {
     constexpr std::string_view kWhere = "automap: ";
     if (TomlResult<void> keys =
             rejectUnknownKeys(table, kWhere,
                               {"margin", "halo_colour", "halo_radius", "player_colour",
-                               "player_radius", "core_colour", "core_radius", "ground_colours"});
+                               "player_radius", "core_colour", "core_radius", "ground_colours",
+                               "ring_halo", "doors", "pickups", "markers"});
         !keys) {
         return std::unexpected(keys.error());
     }
@@ -1931,7 +2050,8 @@ TomlResult<SAutomapLook> readAutomapLook(const toml::table &table) {
              {.key = "core_radius",
               .field = &look.core_radius,
               .low = 0,
-              .high = kMaxAutomapRadius}});
+              .high = kMaxAutomapRadius},
+             {.key = "ring_halo", .field = &look.ring_halo, .low = 0, .high = kMaxAutomapRadius}});
         !read) {
         return std::unexpected(read.error());
     }
@@ -1952,6 +2072,17 @@ TomlResult<SAutomapLook> readAutomapLook(const toml::table &table) {
         }
         look.ground_colours.at(ground) = *colour;
     }
+    if (TomlResult<void> read = readAutomapDoors(table, kWhere, look.doors); !read) {
+        return std::unexpected(read.error());
+    }
+    if (TomlResult<void> read = readAutomapPickups(table, kWhere, look.pickups); !read) {
+        return std::unexpected(read.error());
+    }
+    TomlResult<std::vector<SAutomapMarker>> markers = readAutomapMarkers(table, kWhere);
+    if (!markers) {
+        return std::unexpected(markers.error());
+    }
+    look.markers = std::move(*markers);
     return look;
 }
 
@@ -3779,12 +3910,30 @@ std::string formatAutomapLook(const SAutomapLook &look) {
     std::string text = std::format(
         "\n[looks.automap]\nmargin = {}\nhalo_colour = 0x{:06x}\nhalo_radius = {}\n"
         "player_colour = 0x{:06x}\nplayer_radius = {}\ncore_colour = 0x{:06x}\ncore_radius = {}\n"
-        "\n[looks.automap.ground_colours]\n",
+        "ring_halo = {}\n\n[looks.automap.ground_colours]\n",
         look.margin, look.halo_colour, look.halo_radius, look.player_colour, look.player_radius,
-        look.core_colour, look.core_radius);
+        look.core_colour, look.core_radius, look.ring_halo);
     for (std::size_t ground = 0; ground < kGroundNames.size(); ++ground) {
         text +=
             std::format("{} = 0x{:06x}\n", kGroundNames.at(ground), look.ground_colours.at(ground));
+    }
+    const SAutomapDoorLook &doors = look.doors;
+    text += std::format("\n[looks.automap.doors]\nradius = {}\nopen_colour = 0x{:06x}\n"
+                        "free_colour = 0x{:06x}\none_way_colour = 0x{:06x}\n"
+                        "locked_colour = 0x{:06x}\n",
+                        doors.radius, doors.open_colour, doors.free_colour, doors.one_way_colour,
+                        doors.locked_colour);
+    const SAutomapPickupLook &pickups = look.pickups;
+    text += std::format("\n[looks.automap.pickups]\nitem_colour = 0x{:06x}\nitem_radius = {}\n"
+                        "chest_colour = 0x{:06x}\nchest_radius = {}\n",
+                        pickups.item_colour, pickups.item_radius, pickups.chest_colour,
+                        pickups.chest_radius);
+    for (const SAutomapMarker &marker : look.markers) {
+        text += std::format(
+            "\n[[looks.automap.markers]]\nclass = {}\nshape = {}\ncolour = 0x{:06x}\nradius = {}\n",
+            quoteToml(marker.class_name),
+            quoteToml(kAutomapShapeNames.at(static_cast<std::size_t>(marker.shape))), marker.colour,
+            marker.radius);
     }
     return text;
 }
@@ -4726,12 +4875,12 @@ std::string formatFeatures(const SGameContent &content) {
             "\n[features.automap]\nreveal_radius = {}\neye_height = {}\ncell_pullback = {}\n"
             "band_below = {}\nband_above = {}\ncompletion_percent = {}\nzoom_min = {}\n"
             "zoom_max = {}\nzoom_rate = {}\npan_rate = {}\npan_margin = {}\nother_storeys = {}\n"
-            "dim_rate = {}\ntrigger_deadzone = {}\n",
+            "dim_rate = {}\ntrigger_deadzone = {}\nsight_height = {}\nsight_pullback = {}\n",
             automap->reveal_radius, automap->eye_height, automap->cell_pullback,
             automap->band_below, automap->band_above, automap->completion_percent,
             automap->zoom_min, automap->zoom_max, automap->zoom_rate, automap->pan_rate,
             automap->pan_margin, automap->other_storeys, automap->dim_rate,
-            automap->trigger_deadzone);
+            automap->trigger_deadzone, automap->sight_height, automap->sight_pullback);
     }
     return text;
 }

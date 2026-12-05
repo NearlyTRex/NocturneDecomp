@@ -752,6 +752,7 @@ player_colour = 0xff4030
 player_radius = 8
 core_colour = 0xffdcc8
 core_radius = 3
+ring_halo = 3
 
 [looks.automap.ground_colours]
 default = 0xaacdeb
@@ -768,6 +769,43 @@ carpet = 0xd496ba
 blood = 0xe66a68
 glass = 0x96e0e6
 gravel = 0xbab6a6
+
+[looks.automap.doors]
+radius = 5
+open_colour = 0x6e826e
+free_colour = 0x3cdc5a
+one_way_colour = 0xff8c14
+locked_colour = 0xeb3c37
+
+[looks.automap.pickups]
+item_colour = 0x5aebd7
+item_radius = 5
+chest_colour = 0xcd7df0
+chest_radius = 5
+
+[[looks.automap.markers]]
+class = 'CBodyPart'
+shape = 'cross'
+colour = 0x962d2d
+radius = 5
+
+[[looks.automap.markers]]
+class = 'CHero'
+shape = 'ring'
+colour = 0x5aaaff
+radius = 7
+
+[[looks.automap.markers]]
+class = 'CEnemy'
+shape = 'disc'
+colour = 0xff3c82
+radius = 5
+
+[[looks.automap.markers]]
+class = 'CCharacter'
+shape = 'disc'
+colour = 0xfac83c
+radius = 5
 
 [menu.backdrop.sky_scene]
 model = 'moon.kfm'
@@ -903,6 +941,8 @@ pan_margin = 40
 other_storeys = 0.5
 dim_rate = 0.9
 trigger_deadzone = 0.08
+sight_height = 3
+sight_pullback = 3.5
 
 [sets.'default']
 act_stats = 'standard'

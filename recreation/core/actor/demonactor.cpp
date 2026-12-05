@@ -179,6 +179,12 @@ int CDemonActor::renderTransparent() {
 // bw3 0x004087e0
 void CDemonActor::renderBackground(int /*layer_flag*/, const SActorRenderOwners & /*owners*/) {}
 
+// Most actors can't be picked up. Retail's is a bare 0; nocedit's checked the actor's pointers.
+// nocedit 0x00409000
+int CDemonActor::canPickup(CDemonActor * /*picker*/) {
+    return 0;
+}
+
 // nocedit 0x00408ec0
 // bw1 0x00408b40
 // bw2 0x00408d70

@@ -117,10 +117,6 @@ void CDemonActor::playAttackHitEffects(int /*attack_flags*/, SDamageInfo * /*dam
     notPorted("playAttackHitEffects");
 }
 
-int CDemonActor::canPickup(CDemonActor * /*picker*/) {
-    notPorted("canPickup");
-}
-
 void CDemonActor::pickup(CDemonActor * /*carrier*/) {
     notPorted("pickup");
 }

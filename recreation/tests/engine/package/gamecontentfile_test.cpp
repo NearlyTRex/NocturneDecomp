@@ -85,16 +85,28 @@ SGameContent fullContent() {
                                .pan_margin = 12.5,
                                .other_storeys = 1.0,
                                .dim_rate = 1.5,
-                               .trigger_deadzone = 0.0};
-    content.automap_look =
-        SAutomapLook{.margin = 0,
-                     .halo_colour = 0,
-                     .halo_radius = 100,
-                     .player_colour = 0xffffff,
-                     .player_radius = 0,
-                     .core_colour = 0x10,
-                     .core_radius = 7,
-                     .ground_colours = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 0xffffff}};
+                               .trigger_deadzone = 0.0,
+                               .sight_height = -2.5,
+                               .sight_pullback = 0.0};
+    content.automap_look = SAutomapLook{
+        .margin = 0,
+        .halo_colour = 0,
+        .halo_radius = 100,
+        .player_colour = 0xffffff,
+        .player_radius = 0,
+        .core_colour = 0x10,
+        .core_radius = 7,
+        .ground_colours = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 0xffffff},
+        .ring_halo = 0,
+        .doors = {.radius = 100,
+                  .open_colour = 1,
+                  .free_colour = 2,
+                  .one_way_colour = 3,
+                  .locked_colour = 0xffffff},
+        .pickups = {.item_colour = 4, .item_radius = 0, .chest_colour = 5, .chest_radius = 100},
+        .markers = {
+            {.class_name = "CGhoul", .shape = EAutomapShape::kCross, .colour = 6, .radius = 1},
+            {.class_name = "CNPC", .shape = EAutomapShape::kChest, .colour = 7, .radius = 2}}};
     // In the order a read gives them, by name.
     content.sets = {{.id = "HQ", .act_stats = std::nullopt},
                     {.id = "default", .act_stats = "standard"}};
@@ -563,13 +575,20 @@ INSTANTIATE_TEST_SUITE_P(
         SBadCase{"[features.automap]\nreveal_radius = 22\neye_height = 5\ncell_pullback = 5.5\n"
                  "band_below = 2\nband_above = 11\nzoom_min = 0.5\nzoom_max = 8\nzoom_rate = 2\n"
                  "pan_rate = 260\npan_margin = 40\nother_storeys = 0.5\ndim_rate = 1\n"
-                 "trigger_deadzone = 0\ncompletion_percent = 0",
+                 "trigger_deadzone = 0\nsight_height = 3\nsight_pullback = 3.5\n"
+                 "completion_percent = 0",
                  "features: automap: completion_percent: not from 1 to 100"},
         SBadCase{"[features.automap]\nreveal_radius = 22\neye_height = 5\ncell_pullback = 5.5\n"
                  "band_below = 2\nband_above = 11\nzoom_min = 2\nzoom_max = 1\nzoom_rate = 2\n"
                  "pan_rate = 260\npan_margin = 40\nother_storeys = 0.5\ndim_rate = 1\n"
-                 "trigger_deadzone = 0\ncompletion_percent = 75",
+                 "trigger_deadzone = 0\nsight_height = 3\nsight_pullback = 3.5\n"
+                 "completion_percent = 75",
                  "features: automap: zoom_min: more than zoom_max"},
+        SBadCase{"[features.automap]\nreveal_radius = 22\neye_height = 5\ncell_pullback = 5.5\n"
+                 "band_below = 2\nband_above = 11\nzoom_min = 0.5\nzoom_max = 8\nzoom_rate = 2\n"
+                 "pan_rate = 260\npan_margin = 40\nother_storeys = 0.5\ndim_rate = 1\n"
+                 "trigger_deadzone = 0\nsight_height = 3\nsight_pullback = -1",
+                 "features: automap: sight_pullback: not from 0 to 1000"},
         SBadCase{"[features.finished_act]\nwait = 1",
                  "features: finished_act: wait: not a key this file takes"},
         SBadCase{"[features.finished_act]\nact_stats = 1",
@@ -804,6 +823,22 @@ constexpr std::string_view kListPointer =
 constexpr std::string_view kListScrollBar =
     "[looks.list.scroll_bar]\nfirst_repeat_ticks = 1\nrepeat_ticks = 1\ntrack_fill_colour = 0\n"
     "track_border_colour = 7\n";
+// The automap's look up to each of its tables, in the order a read meets them.
+constexpr std::string_view kAutomapLookKeys =
+    "[looks.automap]\nmargin = 24\nhalo_colour = 0\nhalo_radius = 11\nplayer_colour = 0\n"
+    "player_radius = 8\ncore_colour = 0\ncore_radius = 3\nring_halo = 3\n";
+constexpr std::string_view kAutomapGrounds =
+    "[looks.automap.ground_colours]\ndefault = 0\nnone = 0\nconcrete = 0\ndirt = 0\ngrass = 0\n"
+    "metal = 0\nwater = 0\nwood = 0\nmarble = 0\nmud = 0\ncarpet = 0\nblood = 0\nglass = 0\n"
+    "gravel = 0\n";
+constexpr std::string_view kAutomapDoors =
+    "[looks.automap.doors]\nradius = 5\nopen_colour = 0\nfree_colour = 0\none_way_colour = 0\n"
+    "locked_colour = 0\n";
+constexpr std::string_view kAutomapPickups =
+    "[looks.automap.pickups]\nitem_colour = 0\nitem_radius = 5\nchest_colour = 0\n"
+    "chest_radius = 5\n";
+constexpr std::string_view kAutomapHeroMarker =
+    "[[looks.automap.markers]]\nclass = \"CHero\"\nshape = \"ring\"\ncolour = 0\nradius = 7\n";
 
 INSTANTIATE_TEST_SUITE_P(
     ListAndDialog, CGameContentErrorTest,
@@ -862,15 +897,55 @@ INSTANTIATE_TEST_SUITE_P(
                  "looks: automap: halo_colour: not from 0 to 16777215"},
         SBadCase{"[looks.automap]\nmargin = 24\nhalo_colour = 0\nhalo_radius = 11\n"
                  "player_colour = 0\nplayer_radius = 8\ncore_colour = 0\ncore_radius = 3",
-                 "looks: automap: ground_colours: missing"},
-        SBadCase{"[looks.automap]\nmargin = 24\nhalo_colour = 0\nhalo_radius = 11\n"
-                 "player_colour = 0\nplayer_radius = 8\ncore_colour = 0\ncore_radius = 3\n"
-                 "[looks.automap.ground_colours]\nlava = 0",
+                 "looks: automap: ring_halo: missing"},
+        SBadCase{std::string(kAutomapLookKeys), "looks: automap: ground_colours: missing"},
+        SBadCase{std::format("{}[looks.automap.ground_colours]\nlava = 0", kAutomapLookKeys),
                  "looks: automap: ground_colours: lava: not a key this file takes"},
-        SBadCase{"[looks.automap]\nmargin = 24\nhalo_colour = 0\nhalo_radius = 11\n"
-                 "player_colour = 0\nplayer_radius = 8\ncore_colour = 0\ncore_radius = 3\n"
-                 "[looks.automap.ground_colours]\ndefault = 0",
-                 "looks: automap: ground_colours: none: missing"}));
+        SBadCase{std::format("{}[looks.automap.ground_colours]\ndefault = 0", kAutomapLookKeys),
+                 "looks: automap: ground_colours: none: missing"},
+        SBadCase{std::format("{}{}", kAutomapLookKeys, kAutomapGrounds),
+                 "looks: automap: doors: missing"},
+        SBadCase{
+            std::format("{}{}[looks.automap.doors]\nwidth = 5", kAutomapLookKeys, kAutomapGrounds),
+            "looks: automap: doors: width: not a key this file takes"},
+        SBadCase{
+            std::format("{}{}[looks.automap.doors]\nradius = 5", kAutomapLookKeys, kAutomapGrounds),
+            "looks: automap: doors: open_colour: missing"},
+        SBadCase{std::format("{}{}{}", kAutomapLookKeys, kAutomapGrounds, kAutomapDoors),
+                 "looks: automap: pickups: missing"},
+        SBadCase{std::format("{}{}{}[looks.automap.pickups]\nheavy_colour = 0", kAutomapLookKeys,
+                             kAutomapGrounds, kAutomapDoors),
+                 "looks: automap: pickups: heavy_colour: not a key this file takes"},
+        SBadCase{std::format("{}{}{}[looks.automap.pickups]\nitem_colour = 0", kAutomapLookKeys,
+                             kAutomapGrounds, kAutomapDoors),
+                 "looks: automap: pickups: item_radius: missing"},
+        SBadCase{std::format("{}{}{}{}", kAutomapLookKeys, kAutomapGrounds, kAutomapDoors,
+                             kAutomapPickups),
+                 "looks: automap: markers: missing"},
+        SBadCase{std::format("{}markers = 1\n{}{}{}", kAutomapLookKeys, kAutomapGrounds,
+                             kAutomapDoors, kAutomapPickups),
+                 "looks: automap: markers: not a list of [[markers]] tables"},
+        SBadCase{std::format("{}{}{}{}[[looks.automap.markers]]\nclass = \"CHero\"\nsize = 1",
+                             kAutomapLookKeys, kAutomapGrounds, kAutomapDoors, kAutomapPickups),
+                 "looks: automap: markers 1: size: not a key this file takes"},
+        SBadCase{std::format("{}{}{}{}[[looks.automap.markers]]\nshape = \"disc\"",
+                             kAutomapLookKeys, kAutomapGrounds, kAutomapDoors, kAutomapPickups),
+                 "looks: automap: markers 1: class: missing"},
+        SBadCase{std::format("{}{}{}{}[[looks.automap.markers]]\nclass = \"CHero\"",
+                             kAutomapLookKeys, kAutomapGrounds, kAutomapDoors, kAutomapPickups),
+                 "looks: automap: markers 1: shape: missing"},
+        SBadCase{std::format("{}{}{}{}[[looks.automap.markers]]\nclass = \"CHero\"\n"
+                             "shape = \"star\"",
+                             kAutomapLookKeys, kAutomapGrounds, kAutomapDoors, kAutomapPickups),
+                 "looks: automap: markers 1: shape: not one of disc, ring, diamond, box, chest "
+                 "or cross"},
+        SBadCase{std::format("{}{}{}{}[[looks.automap.markers]]\nclass = \"CHero\"\n"
+                             "shape = \"ring\"\ncolour = 0\nradius = 101",
+                             kAutomapLookKeys, kAutomapGrounds, kAutomapDoors, kAutomapPickups),
+                 "looks: automap: markers 1: radius: not from 0 to 100"},
+        SBadCase{std::format("{}{}{}{}{}{}", kAutomapLookKeys, kAutomapGrounds, kAutomapDoors,
+                             kAutomapPickups, kAutomapHeroMarker, kAutomapHeroMarker),
+                 "looks: automap: markers 2: class: CHero has another marker"}));
 
 TEST(GameContentFile, AWholeListReads) {
     const std::expected<SGameContent, std::string> content =
