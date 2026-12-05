@@ -211,8 +211,8 @@ int CCharacter::renderTransparent(const SActorRenderOwners & /*owners*/) {
     return was_rendered_opaque_ ? 1 : 0;
 }
 
+// The body, and its cloth over it in its colour where pinned.
 // deferred: no body once the fire has burned it away, with the fire's burning
-// deferred: the cloth over the body, with CClothList::render
 // deferred: the char of a burn and the shimmer of a stagger outside the shadow pass, with
 //   renderBurn and renderEthereal
 // deferred: the models held at its bones, with renderAttachedModels
@@ -220,6 +220,7 @@ int CCharacter::renderTransparent(const SActorRenderOwners & /*owners*/) {
 // nocedit 0x00429aa0
 void CCharacter::renderCharacter(const SActorRenderOwners &owners) {
     model_.renderWithOptions(kPickedLod, kDefaultRenderFlags, true, false, owners);
+    cloth_list_.render(&model_, owners);
 }
 
 // nocedit 0x0042c580

@@ -1,6 +1,7 @@
 #include "core/cloth/clothlist.h"
 
 #include "common/math/vector3f.h"
+#include "core/actor/actorrenderowners.h"
 #include "core/cloth/cloth.h"
 
 #include <memory>
@@ -45,6 +46,23 @@ void CClothList::process(const common::CVector3f &position, const common::CVecto
                          const common::CVector3f &wind) {
     for (const std::unique_ptr<CCloth> &cloth : cloths_) {
         cloth->process(position, euler, delta_time, floor_y, model_ptr, wind);
+    }
+}
+
+// On a body, each piece first keeps the body's colour where it is pinned, before any piece is
+// drawn over the buffer it was lit in.
+// nocedit 0x0043c320
+// bw1 0x00441ff0
+// bw2 0x005b17d0
+// bw3 0x0043fc50
+void CClothList::render(const CDeformableModelInstance *model, const SActorRenderOwners &owners) {
+    if (model != nullptr) {
+        for (const std::unique_ptr<CCloth> &cloth : cloths_) {
+            static_cast<void>(cloth->saveJoinedLight(*model, owners.renderer));
+        }
+    }
+    for (const std::unique_ptr<CCloth> &cloth : cloths_) {
+        cloth->render(model != nullptr, owners);
     }
 }
 

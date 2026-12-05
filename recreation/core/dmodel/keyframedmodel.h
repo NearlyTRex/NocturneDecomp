@@ -41,6 +41,8 @@ public:
                           CDemonSet &set);
     // Out-of-range frames clamp to the first or last.
     [[nodiscard]] std::span<const common::CVector3i> getFrameVertices(int frame_index) const;
+    // The same, to move them.
+    [[nodiscard]] std::span<common::CVector3i> getFrameVertices(int frame_index);
     // Each texture captured by the renderer, loading it.
     void captureTextures(engine::CDemonRenderer &renderer);
     // The name it was last loaded from; empty before.
@@ -61,6 +63,8 @@ public:
     // Per polygon, when the model has them.
     [[nodiscard]] std::span<const std::uint8_t> getEnvMapOpacities() const;
     [[nodiscard]] std::span<const platform::SMRGLTextureBasic> getTextures() const;
+    // The same, to load them.
+    [[nodiscard]] std::span<platform::SMRGLTextureBasic> getTextures();
     [[nodiscard]] std::span<const SPart> getParts() const;
     // In world units: every frame's box, and each frame's own.
     [[nodiscard]] const CBoundingBox3D &getBounds() const;
@@ -72,6 +76,13 @@ public:
     [[nodiscard]] int getDisableBackfaceCulling() const;
 
 private:
+    // Where a frame's vertices start among all the frames', and how many; none of no frames.
+    struct SFrameExtent {
+        std::size_t first = 0;
+        std::size_t count = 0;
+    };
+
+    [[nodiscard]] SFrameExtent getFrameExtent(int frame_index) const;
     void readBinaryModel(std::span<const std::byte> data);
     void readTextModel(std::string_view text);
     void allocate(int vertex_count, int poly_count, int texture_count, int part_count,

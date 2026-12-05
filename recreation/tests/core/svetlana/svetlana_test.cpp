@@ -90,9 +90,17 @@ protected:
     }
 };
 
+// Her cape and hair, never loaded, are clear, and leave culling on, which her render state puts
+// back.
 TEST_F(CSvetlanaDrawTest, HerBodyIsDrawnAsACharactersIs) {
     EXPECT_EQ(character_.renderOpaque(render_owners_), 1);
     EXPECT_TRUE(character_.wasRenderedOpaque());
+}
+
+TEST_F(CSvetlanaDrawTest, HiddenSheIsNotDrawn) {
+    hideEverything();
+    EXPECT_EQ(character_.renderOpaque(render_owners_), 0);
+    EXPECT_FALSE(character_.wasRenderedOpaque());
 }
 
 } // namespace

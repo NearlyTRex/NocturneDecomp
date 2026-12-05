@@ -163,6 +163,8 @@ public:
     // Makes the texture current for the polygons that follow; while capturing it is kept for the
     // triangles that follow it.
     void captureTexture(platform::SMRGLTextureBasic &texture);
+    // Makes the texture current, loading it, without keeping it while capturing.
+    void selectTexture(platform::SMRGLTextureBasic &texture);
     // The texture made current last: its texels and palette are the cache's own.
     [[nodiscard]] const SCurrentTexture &getSelectedTexture() const;
     // Makes the texture current again and hands the hardware renderer it with this palette, as

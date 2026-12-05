@@ -2,6 +2,7 @@
 
 #include "common/math/vector3f.h"
 #include "core/actor/actor.h"
+#include "core/actor/actorrenderowners.h"
 #include "core/actor/demonactortype.h"
 #include "core/game/game.h"
 #include "core/hero/herobones.h"
@@ -107,16 +108,25 @@ void CSvetlana::archive(CActorArchive &actor_archive) {
     CHero::archive(actor_archive);
 }
 
-// Svetlana's body is drawn as a character's is.
+// Svetlana's body is drawn as a character's is; drawn, her cape and her hair are drawn after it,
+// at her place, joined to no body.
 // deferred: her lighting without small normals' normalisation, and her blades drawn again,
 //   env-mapped, at 48000 alpha over the body, alone of her parts, while the eye is near and
 //   outside the shadow pass, with skip_normal_normalization, CGame's render_mode and the
 //   env-mapped drawing; bw1 keeps 60 parts' visibility, nocedit 30
-// deferred: her cape and her hair after a drawn body, with CCloth::render
 // nocedit 0x005d9bc0
 // bw1 0x00594340
 int CSvetlana::renderOpaque(const SActorRenderOwners &owners) {
-    return CCharacter::renderOpaque(owners);
+    const int drawn = CCharacter::renderOpaque(owners);
+    if (drawn == 0) {
+        return 0;
+    }
+    engine::CDemonRenderer &renderer = owners.renderer;
+    setupRenderState(renderer);
+    cape_.render(false, owners);
+    hair_.render(false, owners);
+    restoreRenderState(renderer);
+    return drawn;
 }
 
 // nocedit 0x005d8810

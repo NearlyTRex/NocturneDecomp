@@ -171,6 +171,10 @@ void CDemonRenderer::captureTexture(platform::SMRGLTextureBasic &texture) {
     }
 }
 
+void CDemonRenderer::selectTexture(platform::SMRGLTextureBasic &texture) {
+    textures_.ensureTextureLoaded(texture);
+}
+
 // In the shadow pass only the depth is drawn, into the light's map, and the corners keep their
 // texture coordinates.
 // deferred: keeping the buffer's own texture coordinates while skip_uv_extraction is set, with

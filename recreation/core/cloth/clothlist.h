@@ -31,7 +31,8 @@ public:
     void process(const common::CVector3f &position, const common::CVector3f &euler,
                  float delta_time, float floor_y, CDeformableModelInstance *model_ptr,
                  const common::CVector3f &wind);
-    void render(CDeformableModelInstance *model_ptr);
+    // Each piece drawn; on a body, in its colour where pinned. Fatal when the body wasn't drawn.
+    void render(const CDeformableModelInstance *model, const SActorRenderOwners &owners);
     [[nodiscard]] std::span<const std::string> getFilenames() const;
     // As an actor's file lists them, replacing any before.
     void setFilenames(std::vector<std::string> filenames);

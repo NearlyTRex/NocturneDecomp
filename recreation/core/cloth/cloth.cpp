@@ -123,6 +123,7 @@ void CCloth::load(std::string_view filename) {
     for (int &index : locked_vertex_indices_) {
         common::scanFormat(scanner, "%d\n", index);
     }
+    joins_.assign(locked_vertex_indices_.size(), {});
     initializeConnections();
     scanner.skipLine();
     int bone_count = static_cast<int>(collide_bones_.size());
@@ -212,6 +213,10 @@ std::span<const SClothBone> CCloth::getCollideBones() const {
 
 std::span<const int> CCloth::getLockedVertexIndices() const {
     return locked_vertex_indices_;
+}
+
+std::span<const SClothJoin> CCloth::getJoins() const {
+    return joins_;
 }
 
 std::span<const int> CCloth::getVertexOrder() const {

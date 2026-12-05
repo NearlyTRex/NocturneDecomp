@@ -8,8 +8,10 @@
 
 #include <cstdint>
 #include <initializer_list>
+#include <span>
 #include <string>
 #include <type_traits>
+#include <utility>
 #include <vector>
 
 namespace nocturne::core {
@@ -38,8 +40,15 @@ TEST(CKeyFramedModel, PublicInterface) {
     static_assert(
         std::is_same_v<decltype(&CKeyFramedModel::prepareForRender),
                        void (CKeyFramedModel::*)(int, int, engine::CDemonRenderer &, CDemonSet &)>);
-    static_assert(std::is_same_v<decltype(&CKeyFramedModel::getFrameVertices),
-                                 std::span<const CVector3i> (CKeyFramedModel::*)(int) const>);
+    static_assert(
+        std::is_same_v<decltype(std::declval<const CKeyFramedModel &>().getFrameVertices(0)),
+                       std::span<const CVector3i>>);
+    static_assert(std::is_same_v<decltype(std::declval<CKeyFramedModel &>().getFrameVertices(0)),
+                                 std::span<CVector3i>>);
+    static_assert(std::is_same_v<decltype(std::declval<const CKeyFramedModel &>().getTextures()),
+                                 std::span<const platform::SMRGLTextureBasic>>);
+    static_assert(std::is_same_v<decltype(std::declval<CKeyFramedModel &>().getTextures()),
+                                 std::span<platform::SMRGLTextureBasic>>);
     static_assert(std::is_same_v<decltype(&CKeyFramedModel::captureTextures),
                                  void (CKeyFramedModel::*)(engine::CDemonRenderer &)>);
     static_assert(

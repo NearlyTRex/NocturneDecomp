@@ -42,7 +42,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 | 21 | Not reached from startup: `cockpit/` | 4 | 178 | 11527 | 0 | 0 | 0.0% | 24 | 0 |
 | 22 | Not reached from startup: `shape/` | 2 | 42 | 3178 | 4 | 2 | 9.5% | 14 | 1 |
 | 23 | Not reached from startup: `core/` (part 1 of 9) | 18 | 295 | 16062 | 85 | 10 | 28.8% | 161 | 25 |
-| 24 | Not reached from startup: `core/` (part 2 of 9) | 11 | 277 | 24965 | 38 | 12 | 13.7% | 162 | 17 |
+| 24 | Not reached from startup: `core/` (part 2 of 9) | 11 | 277 | 24965 | 41 | 12 | 14.8% | 162 | 18 |
 | 25 | Not reached from startup: `core/` (part 3 of 9) | 24 | 278 | 24134 | 53 | 8 | 19.0% | 116 | 8 |
 | 26 | Not reached from startup: `core/` (part 4 of 9) | 17 | 289 | 19797 | 52 | 8 | 17.9% | 135 | 10 |
 | 27 | Not reached from startup: `core/` (part 5 of 9) | 21 | 261 | 17995 | 69 | 15 | 26.4% | 146 | 23 |
@@ -51,7 +51,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 | 30 | Not reached from startup: `core/` (part 8 of 9) | 20 | 300 | 31826 | 45 | 9 | 15.0% | 162 | 13 |
 | 31 | Not reached from startup: `core/` (part 9 of 9) | 5 | 111 | 10905 | 30 | 10 | 27.0% | 68 | 17 |
 | 32 | Not reached from startup: `wincore/` | 2 | 12 | 521 | 4 | 0 | 33.3% | 3 | 3 |
-| | **All** | | **4487** | **402625** | **1436** | **276** | **32.0%** | **2032** | **444** |
+| | **All** | | **4487** | **402625** | **1439** | **276** | **32.0%** | **2032** | **445** |
 
 ## Step 0: Math value types
 
@@ -5212,7 +5212,6 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [ ] bw3 0x0042f310 (logic-change)
   - [~] `renderCharacter` 0x00429aa0 (57)
     - deferred: no body once the fire has burned it away, with the fire's burning
-    - deferred: the cloth over the body, with CClothList::render
     - deferred: the char of a burn and the shimmer of a stagger outside the shadow pass, with renderBurn and renderEthereal
     - deferred: the models held at its bones, with renderAttachedModels
     - deferred: its collision while the game shows collisions, with renderCollision
@@ -5357,14 +5356,14 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [ ] `passthroughInt2` 0x00431340 (2)
   - [x] `fastSqrt` 0x00431350 (5)
 
-### `core/cloth.cpp` (35 functions, 4019 instructions, 13 done, 4 partial)
+### `core/cloth.cpp` (35 functions, 4019 instructions, 16 done, 4 partial)
 - class `CClothList`
   - [x] `ctor` 0x0043bf40 (18)
   - [x] `process` 0x0043c2d0 (32)
   - [ ] `reset` 0x0043c070 (46)
     - BW: [ ] bw1 0x00441d70 = bw2 0x005b1550 = bw3 0x0043f9d0 (logic-change)
   - [x] `dtor` 0x0043bf80 (8)
-  - [ ] `render` 0x0043c320 (47)
+  - [x] `render` 0x0043c320 (47)
   - [x] `load` 0x0043bfa0 (62)
     - BW: [x] bw1 0x00441cc0 = bw2 0x005b14a0 = bw3 0x0043f920 (logic-change)
   - [x] `setup` 0x0043c290 (30)
@@ -5382,7 +5381,6 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [x] bw1 0x0043fd50 = bw2 0x005af530 (logic-change); [x] bw3 0x0043d9b0 (logic-change)
   - [~] `step` 0x0043abb0 (750)
     - deferred: a point held by a bone's end, at the bone's end, with CCloth::grabCloth
-    - deferred: the model's vertices at the points, with CCloth::render
     - unverified: the pins' skinned sums, not run against the original with a model
     - BW: [ ] bw1 0x00440640 = bw2 0x005afe20 (logic-change); [ ] bw3 0x0043e2a0 (logic-change)
   - [x] `process` 0x0043ab80 (17)
@@ -5390,9 +5388,9 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [ ] bw1 0x0043e6a0 = bw2 0x005ade80 = bw3 0x0043c300 (logic-change)
   - [x] `dtor` 0x00438c00 (22)
     - BW: [x] bw1 0x0043e620 = bw2 0x005ade00 = bw3 0x0043c280 (logic-change)
-  - [ ] `saveJoinedLight` 0x0043b9f0 (63)
-  - [ ] `render` 0x0043bae0 (340)
-    - BW: [ ] bw1 0x00441800 = bw2 0x005b0fe0 = bw3 0x0043f460 (logic-change)
+  - [x] `saveJoinedLight` 0x0043b9f0 (63)
+  - [x] `render` 0x0043bae0 (340)
+    - BW: [x] bw1 0x00441800 = bw2 0x005b0fe0 = bw3 0x0043f460 (logic-change)
   - [x] `ctor` 0x00438ba0 (21)
     - BW: [x] bw1 0x0043e5c0 = bw2 0x005adda0 = bw3 0x0043c220 (const-change)
   - [x] `allocMemory` 0x00438c50 (26)
@@ -5405,9 +5403,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - unverified: the children's lengths and the radii's reciprocals, worked in double here, not run against the original with a model
     - BW: [x] bw1 0x0043fa20 = bw2 0x005af200 = bw3 0x0043d680 (logic-change)
   - [~] `setup` 0x00439710 (620)
-    - deferred: the model's vertices at the points, with CCloth::render
     - deferred: no point held by a bone's end, with CCloth::grabCloth
-    - deferred: each pin's nearest vertex at each of the model's levels, with CCloth::render
     - unverified: the pins' skinned sums and distances, worked in double here, not run against the original with a model
     - BW: [x] bw1 0x0043eea0 = bw3 0x0043cb00 (logic-change); [x] bw2 0x005ae680 (logic-change)
   - [ ] `renderBone` 0x0043b7e0 (163)
@@ -8395,7 +8391,6 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `archive` 0x005d9bb0 (5)
   - [~] `renderOpaque` 0x005d9bc0 (101)
     - deferred: her lighting without small normals' normalisation, and her blades drawn again, env-mapped, at 48000 alpha over the body, alone of her parts, while the eye is near and outside the shadow pass, with skip_normal_normalization, CGame's render_mode and the env-mapped drawing; bw1 keeps 60 parts' visibility, nocedit 30
-    - deferred: her cape and her hair after a drawn body, with CCloth::render
     - BW: [x] bw1 0x00594340 (logic-change)
   - [ ] `processDamage` 0x005d9d30 (119)
   - [ ] `getGrabbed` 0x005d9ec0 (2)
