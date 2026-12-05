@@ -154,6 +154,17 @@ common::CVector3f matrixToEulerAngles(const common::CMatrix3x4f &matrix_in) {
     return common::eulerAnglesFromRows(rows);
 }
 
+// nocedit 0x005f6110
+// bw1 0x005b6270
+// bw2 0x00592720
+// bw3 0x00584450
+common::CVector3f getTranslation(const common::CMatrix3x4f &matrix) {
+    constexpr std::size_t kTranslation = 3;
+    return {.x = matrix.m[0][kTranslation],
+            .y = matrix.m[1][kTranslation],
+            .z = matrix.m[2][kTranslation]};
+}
+
 // nocedit 0x005f7280
 // bw1 0x005b7410
 // bw2 0x005938c0

@@ -26,12 +26,19 @@ protected:
     static constexpr std::array<std::string_view, 1> kStandMotion = {"stand"};
 
     // models\<model> of one level and the parts, on data\CHAR.SKL: a root, then the bones each
-    // on it, with the motions, each of 30 frames. A bone, part or motion named missing is left
+    // on it, with the motions, each one frame long at 30 a second. A bone, part or motion named missing is left
     // out. A bone's origin is in bone_origins_, by name; otherwise it is at 0.
     void givenCharacterModel(std::string_view model, std::span<const std::string_view> bones,
                              std::span<const std::string_view> parts = kOnePart,
                              std::string_view missing = "",
                              std::span<const std::string_view> motions = kStandMotion) {
+        givenModel(model, characterModelFile(bones, parts, missing, motions));
+    }
+
+    // The skeleton as givenCharacterModel puts it on disk, and the model's file.
+    SDfmFile characterModelFile(std::span<const std::string_view> bones,
+                                std::span<const std::string_view> parts, std::string_view missing,
+                                std::span<const std::string_view> motions) {
         std::string bone_lines = "\"Bip01\",-1\n";
         std::string angles = "1,0,0,0\n";
         std::string origins = originOf("Bip01");
@@ -74,18 +81,18 @@ protected:
                 ++part_count;
             }
         }
-        givenModel(model, {.counts = std::format("1,1,1,{},{}\n", bone_count, part_count),
-                           .lods = "1,0,0,100,0\n",
-                           .skeleton = "CHAR.SKL\n",
-                           .parts = part_lines,
-                           .vertices = "1\n0,1,0,0,0\n",
-                           .tris = "",
-                           .caps = "",
-                           .textures = "SKIN.RAW\n",
-                           .origins = origins,
-                           .scale = "1,1,1\n",
-                           .bias = "0,0,0\n",
-                           .bone_parts = bone_parts});
+        return {.counts = std::format("1,1,1,{},{}\n", bone_count, part_count),
+                .lods = "1,0,0,100,0\n",
+                .skeleton = "CHAR.SKL\n",
+                .parts = part_lines,
+                .vertices = "1\n0,1,0,0,0\n",
+                .tris = "",
+                .caps = "",
+                .textures = "SKIN.RAW\n",
+                .origins = origins,
+                .scale = "1,1,1\n",
+                .bias = "0,0,0\n",
+                .bone_parts = bone_parts};
     }
 
     [[nodiscard]] std::string originOf(std::string_view bone) const {

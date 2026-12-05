@@ -34,7 +34,8 @@ void buildMatrixFromEulerAndPositionDirect(common::CMatrix3x4f *output_matrix,
 [[nodiscard]] common::CVector3f matrixToEulerAngles(const common::CMatrix3x4f &matrix_in);
 common::CVector3f *matrixToEulerAnglesZYX(common::CMatrix3x4f *matrix_ptr,
                                           common::CVector3f *euler_out);
-common::CVector3f *getTranslation(common::CMatrix3x4f *matrix_in, common::CVector3f *vector_out);
+// Where the matrix moves the origin to.
+[[nodiscard]] common::CVector3f getTranslation(const common::CMatrix3x4f &matrix);
 // Of the rotation; the translation plays no part.
 [[nodiscard]] double determinant(const common::CMatrix3x4f &matrix);
 // Fatal for a rotation whose determinant is zero.

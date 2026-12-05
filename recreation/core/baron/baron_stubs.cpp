@@ -23,10 +23,6 @@ void CBaron::process(float /*delta_time*/) {
     notPorted("process");
 }
 
-int CBaron::renderTransparent(const SActorRenderOwners & /*owners*/) {
-    notPorted("renderTransparent");
-}
-
 ECollisionType CBaron::getCollisionType(SCollisionInfo * /*collision_info*/) {
     notPorted("getCollisionType");
 }

@@ -19,10 +19,6 @@ void CSvetlana::process(float /*delta_time*/) {
     notPorted("process");
 }
 
-int CSvetlana::renderOpaque(const SActorRenderOwners & /*owners*/) {
-    notPorted("renderOpaque");
-}
-
 int CSvetlana::getGrabbed(CDemonActor * /*grabber*/, int /*grab_type*/) {
     notPorted("getGrabbed");
 }

@@ -41,17 +41,17 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 | 20 | Not reached from startup: `support/` | 2 | 24 | 593 | 3 | 1 | 12.5% | 2 | 0 |
 | 21 | Not reached from startup: `cockpit/` | 4 | 178 | 11527 | 0 | 0 | 0.0% | 24 | 0 |
 | 22 | Not reached from startup: `shape/` | 2 | 42 | 3178 | 4 | 2 | 9.5% | 14 | 1 |
-| 23 | Not reached from startup: `core/` (part 1 of 9) | 18 | 295 | 16062 | 85 | 9 | 28.8% | 161 | 24 |
+| 23 | Not reached from startup: `core/` (part 1 of 9) | 18 | 295 | 16062 | 85 | 10 | 28.8% | 161 | 25 |
 | 24 | Not reached from startup: `core/` (part 2 of 9) | 11 | 277 | 24965 | 38 | 12 | 13.7% | 162 | 17 |
 | 25 | Not reached from startup: `core/` (part 3 of 9) | 24 | 278 | 24134 | 53 | 8 | 19.0% | 116 | 8 |
 | 26 | Not reached from startup: `core/` (part 4 of 9) | 17 | 289 | 19797 | 52 | 8 | 17.9% | 135 | 10 |
 | 27 | Not reached from startup: `core/` (part 5 of 9) | 21 | 261 | 17995 | 69 | 15 | 26.4% | 146 | 23 |
 | 28 | Not reached from startup: `core/` (part 6 of 9) | 17 | 297 | 21844 | 48 | 12 | 16.1% | 132 | 19 |
 | 29 | Not reached from startup: `core/` (part 7 of 9) | 20 | 296 | 26063 | 90 | 16 | 30.4% | 161 | 47 |
-| 30 | Not reached from startup: `core/` (part 8 of 9) | 20 | 300 | 31826 | 45 | 8 | 15.0% | 162 | 12 |
-| 31 | Not reached from startup: `core/` (part 9 of 9) | 5 | 111 | 10905 | 27 | 9 | 24.3% | 68 | 13 |
+| 30 | Not reached from startup: `core/` (part 8 of 9) | 20 | 300 | 31826 | 45 | 9 | 15.0% | 162 | 13 |
+| 31 | Not reached from startup: `core/` (part 9 of 9) | 5 | 111 | 10905 | 30 | 10 | 27.0% | 68 | 17 |
 | 32 | Not reached from startup: `wincore/` | 2 | 12 | 521 | 4 | 0 | 33.3% | 3 | 3 |
-| | **All** | | **4487** | **402625** | **1433** | **273** | **31.9%** | **2032** | **438** |
+| | **All** | | **4487** | **402625** | **1436** | **276** | **32.0%** | **2032** | **444** |
 
 ## Step 0: Math value types
 
@@ -4665,7 +4665,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `staticInit` 0x00412740 (9)
     - BW: [ ] bw1 0x0040ee50 = bw2 0x0040f2d0 (const-change)
 
-### `core/baron.cpp` (30 functions, 1554 instructions, 10 done, 2 partial)
+### `core/baron.cpp` (30 functions, 1554 instructions, 10 done, 3 partial)
 - class `CBaron`
   - [~] `ctor` 0x00412bc0 (63)
     - deferred: naming the shell's model baronshell.kfm, and the defaults the constructor gives the head, target, attack, transparency and shell fields, with the steps that read them
@@ -4682,8 +4682,11 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `archive` 0x00413a70 (27)
     - BW: [x] bw1 0x00410180 (operand-change); [x] bw2 0x00410600 (operand-change)
   - [x] `renderOpaque` 0x00413ad0 (2)
-  - [ ] `renderTransparent` 0x00413ae0 (155)
-    - BW: [ ] bw1 0x004101f0 = bw2 0x00410670 (logic-change)
+  - [~] `renderTransparent` 0x00413ae0 (155)
+    - deferred: his shell, two thirds as opaque, turned about y by its spin, while it shows, with the shell's model and spin, CBaron::process and CBaron::advanceMotion
+    - deferred: the motion's debug drawing, with the motion debug switch and CMotionController::render
+    - unverified: the fade's fraction, which the original took at the x87's precision, against an oracle of the machine code
+    - BW: [x] bw1 0x004101f0 = bw2 0x00410670 (logic-change)
   - [ ] `processDamage` 0x00413cd0 (9)
     - BW: [ ] bw1 0x00410400 = bw2 0x00410880 (logic-change)
   - [ ] `drawWeapon` 0x00413cf0 (1)
@@ -8374,7 +8377,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [ ] bw1 0x00591ee0 (logic-change); [ ] bw2 0x0056f290 (logic-change)
   - [x] `staticInit` 0x005c6a10 (9)
 
-### `core/svetlana.cpp` (16 functions, 1634 instructions, 5 done, 2 partial)
+### `core/svetlana.cpp` (16 functions, 1634 instructions, 5 done, 3 partial)
 - class `CSvetlana`
   - [~] `ctor` 0x005d8850 (32)
     - deferred: the defaults the constructor gives Svetlana's own fields, with the steps that read them
@@ -8390,8 +8393,10 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [ ] `process` 0x005d8ba0 (497)
     - BW: [ ] bw1 0x00593150 (logic-change); [ ] bw2 0x00570510 (logic-change)
   - [x] `archive` 0x005d9bb0 (5)
-  - [ ] `renderOpaque` 0x005d9bc0 (101)
-    - BW: [ ] bw1 0x00594340 (logic-change)
+  - [~] `renderOpaque` 0x005d9bc0 (101)
+    - deferred: her lighting without small normals' normalisation, and her blades drawn again, env-mapped, at 48000 alpha over the body, alone of her parts, while the eye is near and outside the shadow pass, with skip_normal_normalization, CGame's render_mode and the env-mapped drawing; bw1 keeps 60 parts' visibility, nocedit 30
+    - deferred: her cape and her hair after a drawn body, with CCloth::render
+    - BW: [x] bw1 0x00594340 (logic-change)
   - [ ] `processDamage` 0x005d9d30 (119)
   - [ ] `getGrabbed` 0x005d9ec0 (2)
   - [ ] `isWeaponDrawn` 0x005d9ed0 (3)
@@ -8870,7 +8875,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - deferred: the 200 particle positions, with update and renderParticles
     - BW: [ ] bw3 0x0057bd20 (logic-change)
 
-### `core/werewolf.cpp` (16 functions, 2629 instructions, 5 done, 2 partial)
+### `core/werewolf.cpp` (16 functions, 2629 instructions, 6 done, 3 partial)
 - class `CWerewolf`
   - [~] `ctor` 0x005efc10 (31)
     - deferred: the collision cylinder and the detection range, with CWerewolf::process
@@ -8884,10 +8889,11 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [ ] bw1 0x005af4a0 (logic-change); [ ] bw2 0x0058b950 (logic-change); [ ] bw3 0x0057d720 (logic-change)
   - [ ] `setWalkTarget` 0x005f11a0 (18)
     - BW: [ ] bw2 0x0058d020 (const-change)
-  - [ ] `renderEyeGlow` 0x005f1230 (337)
-    - BW: [ ] bw1 0x005b0c00 = bw2 0x0058d0b0 = bw3 0x0057ee80 (logic-change)
-  - [ ] `renderTransparent` 0x005f1820 (131)
-    - BW: [ ] bw1 0x005b11c0 = bw2 0x0058d670 = bw3 0x0057f440 (logic-change)
+  - [x] `renderEyeGlow` 0x005f1230 (337)
+    - BW: [x] bw1 0x005b0c00 = bw2 0x0058d0b0 = bw3 0x0057ee80 (logic-change)
+  - [~] `renderTransparent` 0x005f1820 (131)
+    - deferred: the phase taken back by one once past 1, here before the glow, with CWerewolf::process, which alone takes it past
+    - BW: [x] bw1 0x005b11c0 = bw2 0x0058d670 = bw3 0x0057f440 (logic-change)
   - [x] `archive` 0x005f1980 (82)
     - BW: [x] bw1 0x005b1330 (operand-change); [x] bw2 0x0058d7e0 (operand-change); [x] bw3 0x0057f5b0 (operand-change)
   - [ ] `processDamage` 0x005f1ac0 (236)
@@ -8906,10 +8912,10 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [x] bw1 0x005af2a0 (logic-change); [x] bw2 0x0058b750 (logic-change); [x] bw3 0x0057d520 (logic-change)
   - [x] `staticInit` 0x005efb70 (23)
 
-### `core/xform.cpp` (42 functions, 2952 instructions, 6 done, 0 partial)
+### `core/xform.cpp` (42 functions, 2952 instructions, 7 done, 0 partial)
 - free functions
-  - [ ] `getTranslation` 0x005f6110 (15)
-    - BW: [ ] bw1 0x005b6270 = bw2 0x00592720 = bw3 0x00584450 (logic-change)
+  - [x] `getTranslation` 0x005f6110 (15)
+    - BW: [x] bw1 0x005b6270 = bw2 0x00592720 = bw3 0x00584450 (logic-change)
   - [ ] `matrixToQuaternion` 0x005f7420 (205)
     - BW: [ ] bw1 0x005b75a0 = bw2 0x00593a50 = bw3 0x00585780 (logic-change)
   - [ ] `lerpMatrix3x4` 0x005f7140 (188)
@@ -8970,7 +8976,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [ ] bw1 0x005b9da0 (logic-change)
   - [ ] `clampClippedVertices` 0x005f84a0 (47)
 
-### `core/zombie.cpp` (25 functions, 4452 instructions, 5 done, 3 partial)
+### `core/zombie.cpp` (25 functions, 4452 instructions, 6 done, 3 partial)
 - class `CZombie`
   - [~] `ctor` 0x005f8fe0 (77)
     - deferred: being a miner when the set's geometry is mine.geo, with CActor::createActorByName given the set
@@ -8994,8 +9000,8 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [~] `renderOpaque` 0x005fbe20 (24)
     - deferred: bw3's grave state, 15, with BW3's zombie states
     - BW: [x] bw1 0x005bdfe0 (logic-change); [x] bw2 0x00598f60 (logic-change); [ ] bw3 0x0058be70 (logic-change)
-  - [ ] `renderTransparent` 0x005fbe70 (152)
-    - BW: [ ] bw1 0x005be020 = bw2 0x00598fa0 (logic-change); [ ] bw3 0x0058beb0 (logic-change)
+  - [x] `renderTransparent` 0x005fbe70 (152)
+    - BW: [x] bw1 0x005be020 = bw2 0x00598fa0 (logic-change); [x] bw3 0x0058beb0 (logic-change)
   - [x] `archive` 0x005fbfd0 (90)
     - BW: [x] bw1 0x005be1e0 (operand-change); [x] bw2 0x00599160 (operand-change); [ ] bw3 0x0058c060 (logic-change)
   - [ ] `canBeAttracted` 0x005fc120 (81)

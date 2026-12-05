@@ -7,6 +7,7 @@
 #include "core/level/levelloader.h"
 #include "core/set/demonset.h"
 #include "engine/2d/2d.h"
+#include "engine/3d/3d.h"
 #include "engine/drender/demonrenderer.h"
 #include "engine/font/bitfont.h"
 #include "engine/matrix/matrix.h"
@@ -37,8 +38,6 @@ constexpr std::uint32_t kGlowFlags = common::kRenderTextured | common::kRenderBl
                                      common::kRenderSmooth | common::kRenderSourceAlpha |
                                      common::kRenderVertexAlpha | common::kRenderVertexColor;
 constexpr int kMoonFlags = 0x205;
-constexpr int kAddBlend = 1;
-constexpr int kNoBlend = 0;
 constexpr int kBlack = 0;
 // The status box's layout, which the screen's size scales.
 constexpr int kStatusLayoutWidth = 640;
@@ -177,11 +176,11 @@ void CLevelLoader::renderGlow() {
         vertex.g = color_.g;
         vertex.b = color_.b;
     }
-    renderer.setBlendMode(kAddBlend);
+    renderer.setBlendMode(engine::C3d::kAdditiveBlend);
     renderer.captureTexture(glow_texture_);
     renderer.renderTexturedDirect({.surface_normal = {}, .vertex_indices = {0, 1, 2, 3}},
                                   static_cast<int>(kGlowFlags));
-    renderer.setBlendMode(kNoBlend);
+    renderer.setBlendMode(engine::C3d::kMixedBlend);
 }
 
 // The look's box, the text centred in it, both placed in proportion to a 640x480 screen.

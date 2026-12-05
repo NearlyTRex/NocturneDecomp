@@ -374,4 +374,8 @@ float CCharacter::getLayerActionT() const {
     return layer_action_t_;
 }
 
+bool CCharacter::wasRenderedOpaque() const {
+    return was_rendered_opaque_;
+}
+
 } // namespace nocturne::core

@@ -3,6 +3,7 @@
 #include "core/skeleton/deformablemodelinstance.h"
 #include "core/werewolf/werewolf.h"
 #include "core/werewolf/werewolftype.h"
+#include "tests/mocks/core/drawncharacterfixture.h"
 #include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/renderownersstandin.h"
 #include "tests/mocks/core/testactor.h"
@@ -11,6 +12,7 @@
 
 #include <gtest/gtest.h>
 
+#include <array>
 #include <memory>
 #include <string>
 #include <string_view>
@@ -134,14 +136,85 @@ TEST(CWerewolf, TheFunctionsNotPortedYetQuit) {
     CWerewolf werewolf(classes.get());
     const NotPortedCalls calls = {
         {"process", [&] { werewolf.process(0.0F); }},
-        {"renderTransparent",
-         [&] { static_cast<void>(werewolf.renderTransparent(CRenderOwnersStandIn().get())); }},
         {"getTargetPoints", [&] { static_cast<void>(werewolf.getTargetPoints(nullptr)); }},
         {"processDamage", [&] { werewolf.processDamage(nullptr); }},
         {"getDeathState", [&] { static_cast<void>(werewolf.getDeathState()); }},
         {"setWalkTarget", [&] { werewolf.setWalkTarget(nullptr, 0.0F, 0.0F); }},
     };
     expectEachQuitsNotPorted("CWerewolf", calls);
+}
+
+// A werewolf on a model of its bones, its eyes' glow on disk; a glow drawn leaves its corners a
+// quarter opaque.
+class CWerewolfDrawTest : public CDrawnModelledCharacterFixture<CWerewolf> {
+protected:
+    static constexpr int kUnlit = -1;
+    static constexpr int kQuarterOpaque = 0x4000;
+    static constexpr float kGlowsUntil = 0.8F;
+    static constexpr auto kBones = std::to_array<std::string_view>(
+        {"Bip01 Head", "Bip01jaw2", "Bip01 Spine3", "Bip01 L Finger1", "Bip01 R Finger1"});
+
+    CWerewolfDrawTest() {
+        givenDrawableModel("wolfbrn.dfm", kBones);
+        givenTexture("REDSPARK.RAW");
+    }
+
+    // Set up until the random phase its eyes start at has them glowing, or not.
+    void setUpWithEyes(bool glowing) {
+        constexpr int kTries = 64;
+        for (int i = 0; i < kTries; ++i) {
+            character_.setup();
+            if ((character_.getEyeGlowPhase() <= kGlowsUntil) == glowing) {
+                return;
+            }
+        }
+        FAIL() << "no phase of that side in " << kTries << " set-ups";
+    }
+
+    void drawBody() {
+        ASSERT_EQ(character_.renderOpaque(render_owners_), 1);
+        vertex_buffer_[0].a = kUnlit;
+    }
+
+    [[nodiscard]] bool eyesGlowed() const {
+        return vertex_buffer_[0].a == kQuarterOpaque;
+    }
+};
+
+TEST_F(CWerewolfDrawTest, ItsEyesGlowRedThroughMostOfTheirPhase) {
+    setUpWithEyes(true);
+    drawBody();
+    EXPECT_EQ(character_.renderTransparent(render_owners_), 1);
+    EXPECT_TRUE(eyesGlowed());
+    EXPECT_EQ(vertex_buffer_[3].r, 0xffff);
+    EXPECT_EQ(vertex_buffer_[3].g, 0);
+    EXPECT_EQ(vertex_buffer_[3].a, kQuarterOpaque);
+}
+
+TEST_F(CWerewolfDrawTest, ItsEyesAreDarkForTheRest) {
+    setUpWithEyes(false);
+    drawBody();
+    EXPECT_EQ(character_.renderTransparent(render_owners_), 1);
+    EXPECT_FALSE(eyesGlowed());
+}
+
+TEST_F(CWerewolfDrawTest, AWerewolfTheOpaquePassLeftOutIsNotDrawn) {
+    setUpWithEyes(true);
+    vertex_buffer_[0].a = kUnlit;
+    EXPECT_EQ(character_.renderTransparent(render_owners_), 0);
+    EXPECT_FALSE(eyesGlowed());
+}
+
+// A version 1 werewolf of the model whose enemy fields leave it a pool of blood.
+TEST_F(CWerewolfDrawTest, APoolOfBloodHasNoEyes) {
+    CTestFieldsArchive archive(character_, CWerewolf::kType, 1,
+                               "100\n1.1\n1 // poolMe\n1\n\"wolfbrn.dfm\"\n25\n{\n0,0\n}\n");
+    archive.getClasses().setSavedVersion(CEnemy::kType, 4);
+    character_.archive(archive.get());
+    setUpWithEyes(true);
+    drawBody();
+    EXPECT_EQ(character_.renderTransparent(render_owners_), 0);
+    EXPECT_FALSE(eyesGlowed());
 }
 
 } // namespace

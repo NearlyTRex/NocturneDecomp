@@ -15,8 +15,10 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <format>
 #include <span>
 #include <string>
+#include <string_view>
 
 namespace nocturne::core {
 
@@ -70,20 +72,19 @@ protected:
         actor.setLocation({.position = {.x = -0.5F, .y = -0.5F, .z = 1.0F}, .area_id = 0});
     }
 
-    // The glow a cone of light is drawn with, 32 by 32 on disk, and the palettes and colour masks
-    // it is read by.
-    void givenLightFuzz() {
-        ON_CALL(this->screen_, getColorMasks()).WillByDefault(::testing::ReturnRef(color_masks_));
+    // The art, 32 by 32 on disk, and the palettes and colour masks a texture is read by.
+    void givenTexture(std::string_view name) {
+        ON_CALL(this->screen_, getColorMasks()).WillByDefault(::testing::ReturnRef(texture_masks_));
         ON_CALL(this->screen_, getHardwarePalette16())
-            .WillByDefault(::testing::Return(std::span<std::uint16_t, 256>(palette16_)));
+            .WillByDefault(::testing::Return(std::span<std::uint16_t, 256>(texture_palette16_)));
         ON_CALL(this->screen_, getHardwarePalette32())
-            .WillByDefault(::testing::Return(std::span<std::uint32_t, 256>(palette32_)));
-        this->givenFile("art\\LITEFUZZ.RAW", std::string(std::size_t{32} * 32, '\x10'));
+            .WillByDefault(::testing::Return(std::span<std::uint32_t, 256>(texture_palette32_)));
+        this->givenFile(std::format("art\\{}", name), std::string(std::size_t{32} * 32, '\x10'));
     }
 
-    engine::SColorMasks color_masks_;
-    std::array<std::uint16_t, 256> palette16_{};
-    std::array<std::uint32_t, 256> palette32_{};
+    engine::SColorMasks texture_masks_;
+    std::array<std::uint16_t, 256> texture_palette16_{};
+    std::array<std::uint32_t, 256> texture_palette32_{};
     std::array<std::uint32_t, kSize * kSize> pixels_{};
     std::array<std::uint32_t, kSize * kSize> depths_{};
     std::array<void *, kSize> pixel_rows_{};

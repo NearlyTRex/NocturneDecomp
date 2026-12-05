@@ -19,10 +19,6 @@ void CWerewolf::process(float /*delta_time*/) {
     notPorted("process");
 }
 
-int CWerewolf::renderTransparent(const SActorRenderOwners & /*owners*/) {
-    notPorted("renderTransparent");
-}
-
 int CWerewolf::getTargetPoints(common::CVector3f * /*out_points_array*/) {
     notPorted("getTargetPoints");
 }

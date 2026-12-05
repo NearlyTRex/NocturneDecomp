@@ -42,6 +42,7 @@ public:
 
 private:
     static std::unique_ptr<CDemonActor> create(CActor &classes);
+    [[nodiscard]] int getFadeAlpha();
 
     std::string summon_event_ = "none";
     std::string go_away_event_ = "none";

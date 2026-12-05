@@ -1,5 +1,7 @@
 #include "core/actor/demonactortype.h"
+#include "core/skeleton/deformablemodelinstance.h"
 #include "core/svetlana/svetlana.h"
+#include "tests/mocks/core/drawncharacterfixture.h"
 #include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/renderownersstandin.h"
 #include "tests/mocks/core/testclasses.h"
@@ -71,15 +73,26 @@ TEST(CSvetlana, TheFunctionsNotPortedYetQuit) {
     CSvetlana hero(classes.get());
     const NotPortedCalls calls = {
         {"process", [&] { hero.process(0.0F); }},
-        {"renderOpaque",
-         [&] { static_cast<void>(hero.renderOpaque(CRenderOwnersStandIn().get())); }},
         {"getGrabbed", [&] { static_cast<void>(hero.getGrabbed(nullptr, 0)); }},
         {"processDamage", [&] { hero.processDamage(nullptr); }},
         {"drawWeapon", [&] { hero.drawWeapon(0); }},
         {"isWeaponDrawn", [&] { static_cast<void>(hero.isWeaponDrawn()); }},
     };
-    EXPECT_EQ(calls.size(), 6U);
+    EXPECT_EQ(calls.size(), 5U);
     expectEachQuitsNotPorted("CSvetlana", calls);
+}
+
+class CSvetlanaDrawTest : public CDrawnModelledCharacterFixture<CSvetlana> {
+protected:
+    CSvetlanaDrawTest() {
+        givenDrawableModel("svetlana.dfm", {});
+        character_.getModel().preCache();
+    }
+};
+
+TEST_F(CSvetlanaDrawTest, HerBodyIsDrawnAsACharactersIs) {
+    EXPECT_EQ(character_.renderOpaque(render_owners_), 1);
+    EXPECT_TRUE(character_.wasRenderedOpaque());
 }
 
 } // namespace

@@ -6,6 +6,7 @@
 #include "core/skeleton/partvisibility.h"
 #include "core/zombie/zombie.h"
 #include "tests/mocks/core/actorrenderfixture.h"
+#include "tests/mocks/core/drawncharacterfixture.h"
 #include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/renderownersstandin.h"
 #include "tests/mocks/core/testactor.h"
@@ -165,8 +166,6 @@ TEST(CZombie, TheFunctionsNotPortedYetQuit) {
     CZombie zombie(classes.get());
     const NotPortedCalls calls = {
         {"process", [&] { zombie.process(0.0F); }},
-        {"renderTransparent",
-         [&] { static_cast<void>(zombie.renderTransparent(CRenderOwnersStandIn().get())); }},
         {"getTargetPoints", [&] { static_cast<void>(zombie.getTargetPoints(nullptr)); }},
         {"shouldIgnoreForTargeting", [&] { static_cast<void>(zombie.shouldIgnoreForTargeting()); }},
         {"isGrabbable", [&] { static_cast<void>(zombie.isGrabbable(nullptr)); }},
@@ -218,6 +217,57 @@ TEST_F(CZombieDrawTest, AZombieOutOfItsGraveIsDrawnAsACharacter) {
     standIn(0);
     EXPECT_EQ(zombie_.renderOpaque(render_owners_), 0);
     EXPECT_TRUE(boxTested());
+}
+
+// A zombie on the test model, its lamp's glow on disk. Its body is drawn as a character's, the
+// test model having no motions for its own pass to ask about; the lamp's cone marks the first
+// corner it draws.
+class CZombieLampTest : public CDrawnCharacterFixture<CZombie> {
+protected:
+    static constexpr int kUnlit = -1;
+
+    CZombieLampTest() {
+        givenTexture("LITEFUZZ.RAW");
+    }
+
+    // Read as a version 11 miner of the test model.
+    void readMiner() {
+        CTestFieldsArchive archive(character_, CZombie::kType, 11,
+                                   "100\n1.1\n0\n0.5\n\"test.dfm\"\n{\n0,0\n}\n{\n0\n}\n"
+                                   "\"true\"\n\"(none)\"\n1 // isMinerZombie\n0\n");
+        archive.getClasses().setSavedVersion(CEnemy::kType, 4);
+        character_.archive(archive.get());
+        character_.getModel().preCache();
+    }
+
+    void drawBody() {
+        ASSERT_EQ(character_.CCharacter::renderOpaque(render_owners_), 1);
+        vertex_buffer_[0].a = kUnlit;
+    }
+
+    [[nodiscard]] bool lampShone() const {
+        return vertex_buffer_[0].a != kUnlit;
+    }
+};
+
+TEST_F(CZombieLampTest, AMinerTheOpaquePassDrewShinesHisLamp) {
+    readMiner();
+    drawBody();
+    EXPECT_EQ(character_.renderTransparent(render_owners_), 1);
+    EXPECT_TRUE(lampShone());
+}
+
+TEST_F(CZombieLampTest, AZombieThatIsNoMinerHasNoLamp) {
+    drawBody();
+    EXPECT_EQ(character_.renderTransparent(render_owners_), 1);
+    EXPECT_FALSE(lampShone());
+}
+
+TEST_F(CZombieLampTest, AMinerTheOpaquePassLeftOutIsNotDrawn) {
+    readMiner();
+    vertex_buffer_[0].a = kUnlit;
+    EXPECT_EQ(character_.renderTransparent(render_owners_), 0);
+    EXPECT_FALSE(lampShone());
 }
 
 } // namespace

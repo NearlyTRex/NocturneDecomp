@@ -122,7 +122,7 @@ protected:
     static constexpr int kUndrawn = -1;
 
     CLightConeDrawTest() {
-        givenLightFuzz();
+        givenTexture("LITEFUZZ.RAW");
         turn(1);
         cone_.setLocation({.position = {.x = 0.0F, .y = 0.0F, .z = 1.0F}, .area_id = 0});
         vertex_buffer_[0].a = kUndrawn;

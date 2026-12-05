@@ -139,6 +139,8 @@ public:
     // The layer action the character is in, and how far through it.
     [[nodiscard]] int getLayerActionIndex() const;
     [[nodiscard]] float getLayerActionT() const;
+    // Whether this frame's opaque pass drew the body.
+    [[nodiscard]] bool wasRenderedOpaque() const;
 
     // One for each hand.
     static constexpr std::size_t kCarryHands = 2;

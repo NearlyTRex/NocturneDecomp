@@ -107,6 +107,18 @@ void CSvetlana::archive(CActorArchive &actor_archive) {
     CHero::archive(actor_archive);
 }
 
+// Svetlana's body is drawn as a character's is.
+// deferred: her lighting without small normals' normalisation, and her blades drawn again,
+//   env-mapped, at 48000 alpha over the body, alone of her parts, while the eye is near and
+//   outside the shadow pass, with skip_normal_normalization, CGame's render_mode and the
+//   env-mapped drawing; bw1 keeps 60 parts' visibility, nocedit 30
+// deferred: her cape and her hair after a drawn body, with CCloth::render
+// nocedit 0x005d9bc0
+// bw1 0x00594340
+int CSvetlana::renderOpaque(const SActorRenderOwners &owners) {
+    return CCharacter::renderOpaque(owners);
+}
+
 // nocedit 0x005d8810
 // bw1 0x00592dd0
 // bw2 0x00570190

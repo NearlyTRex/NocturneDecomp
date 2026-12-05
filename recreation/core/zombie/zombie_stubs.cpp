@@ -19,10 +19,6 @@ void CZombie::process(float /*delta_time*/) {
     notPorted("process");
 }
 
-int CZombie::renderTransparent(const SActorRenderOwners & /*owners*/) {
-    notPorted("renderTransparent");
-}
-
 int CZombie::getTargetPoints(common::CVector3f * /*out_points_array*/) {
     notPorted("getTargetPoints");
 }

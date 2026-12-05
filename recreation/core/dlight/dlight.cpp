@@ -7,6 +7,7 @@
 #include "core/actor/actorrenderowners.h"
 #include "core/dcamera/cameratables.h"
 #include "core/dlight/lightglow.h"
+#include "engine/3d/3d.h"
 #include "engine/drender/demonrenderer.h"
 #include "engine/special/special.h"
 #include "platform/mrglheaderprimitive.h"
@@ -42,8 +43,6 @@ constexpr int kWhite = 0xffff;
 // The fuzz texture's corners, eight texels in from its edges, in 16.16.
 constexpr int kNearTexel = 8 << 16;
 constexpr int kFarTexel = 248 << 16;
-constexpr int kAddBlend = 1;
-constexpr int kNoBlend = 0;
 
 // The cone's point at the distance along its axis, round it by the slice's sine and cosine.
 common::CVector3i conePoint(float distance, float across, float up) {
@@ -123,7 +122,7 @@ void renderConeLightGeometry(const SActorRenderOwners &owners, const common::CVe
     renderer.processCameraRelativeVertex(position);
     renderer.applyScaledTransform(rotation, nullptr);
     renderer.captureTexture(owners.glow.fuzz);
-    renderer.setBlendMode(kAddBlend);
+    renderer.setBlendMode(engine::C3d::kAdditiveBlend);
     const float inverse_falloff = 1.0F / falloff;
     const std::span<platform::SRenderVertex> buffer = renderer.getVertexBuffer();
     const platform::SMRGLHeaderPrimitive slice{.surface_normal = {},
@@ -156,7 +155,7 @@ void renderConeLightGeometry(const SActorRenderOwners &owners, const common::CVe
         }
     }
     renderer.matrixPop();
-    renderer.setBlendMode(kNoBlend);
+    renderer.setBlendMode(engine::C3d::kMixedBlend);
 }
 
 } // namespace nocturne::core

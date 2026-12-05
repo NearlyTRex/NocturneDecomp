@@ -1,14 +1,19 @@
 #include "core/zombie/zombie.h"
 
+#include "common/math/matrix3x4f.h"
+#include "common/math/vector3f.h"
 #include "common/text/ascii.h"
 #include "core/actor/actor.h"
 #include "core/actor/actorarchive.h"
 #include "core/actor/demonactortype.h"
+#include "core/dlight/dlight.h"
 #include "core/enemy/bipedbones.h"
 #include "core/motion/motionlist.h"
 #include "core/skeleton/deformablemodel.h"
 #include "core/skeleton/deformablemodelinstance.h"
 #include "core/skeleton/partvisibility.h"
+#include "core/vecdir/vecdir.h"
+#include "core/xform/xform.h"
 
 #include <cstddef>
 #include <memory>
@@ -49,6 +54,11 @@ constexpr std::size_t kRightArm = 2;
 constexpr std::size_t kRightForearm = 3;
 // The state of a zombie still in its grave, waiting to rise.
 constexpr int kInGraveState = 14;
+// A miner's lamp, on his head, and the way it shines, along the head's z.
+constexpr common::CVector3f kLampOnHead{.x = 0.0F, .y = 0.5F, .z = 0.5F};
+constexpr common::CVector3f kAhead{.x = 0.0F, .y = 0.0F, .z = 1.0F};
+constexpr float kLampFieldOfView = 56.0F;
+constexpr float kLampFalloff = 6.0F;
 
 } // namespace
 
@@ -212,6 +222,36 @@ int CZombie::renderOpaque(const SActorRenderOwners &owners) {
         return 0;
     }
     return CCharacter::renderOpaque(owners);
+}
+
+// A miner the opaque pass drew shines his lamp: a cone from half a unit up and forward of his
+// head, along the way it faces.
+// nocedit 0x005fbe70
+// bw1 0x005be020
+// bw2 0x00598fa0
+// bw3 0x0058beb0
+int CZombie::renderTransparent(const SActorRenderOwners &owners) {
+    if (wasRenderedOpaque() && miner_zombie_) {
+        common::CMatrix3x4f head;
+        getModel().getBoneModelMatrix(bones_.head, &head);
+        common::CVector3f lamp_on_head = transformVector3x4(kLampOnHead, head);
+        common::CVector3f lamp;
+        localToWorldPoint(&lamp, &lamp_on_head);
+        common::CVector3f head_origin = transformVector3x4({}, head);
+        common::CVector3f head_ahead = transformVector3x4(kAhead, head);
+        common::CVector3f origin;
+        transformVector(&origin, &head_origin);
+        common::CVector3f ahead;
+        transformVector(&ahead, &head_ahead);
+        const common::CVector3f facing{
+            .x = ahead.x - origin.x, .y = ahead.y - origin.y, .z = ahead.z - origin.z};
+        renderConeLightGeometry(owners, lamp, convertDirectionVectorToEulerAngles(facing),
+                                kLampFieldOfView, kLampFalloff);
+    }
+    if (!wasRenderedOpaque()) {
+        return 0;
+    }
+    return CCharacter::renderTransparent(owners);
 }
 
 } // namespace nocturne::core

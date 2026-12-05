@@ -65,7 +65,7 @@ protected:
     static constexpr float kFalloff = 6.0F;
 
     CoreDlightConeTest() {
-        givenLightFuzz();
+        givenTexture("LITEFUZZ.RAW");
         vertex_buffer_[0].a = kUndrawn;
     }
 

@@ -44,9 +44,8 @@ TEST(CoreXformFunctions, PublicInterface) {
     static_assert(
         std::is_same_v<decltype(&matrixToEulerAnglesZYX),
                        common::CVector3f *(*)(common::CMatrix3x4f *, common::CVector3f *)>);
-    static_assert(
-        std::is_same_v<decltype(&getTranslation),
-                       common::CVector3f *(*)(common::CMatrix3x4f *, common::CVector3f *)>);
+    static_assert(std::is_same_v<decltype(&getTranslation),
+                                 common::CVector3f (*)(const common::CMatrix3x4f &)>);
     static_assert(
         std::is_same_v<decltype(&inverse), common::CMatrix3x4f (*)(const common::CMatrix3x4f &)>);
     static_assert(std::is_same_v<decltype(&determinant), double (*)(const common::CMatrix3x4f &)>);
@@ -195,6 +194,12 @@ TEST(CoreXformFunctions, EulerAnglesMatchTheOriginal) {
 TEST(CoreXformFunctions, AZeroRotationReadsAsNoAngle) {
     const common::CVector3f angles = matrixToEulerAngles({});
     EXPECT_EQ(angles.x, 0.0F);
+}
+
+TEST(CoreXformFunctions, TheTranslationIsEachRowsLastColumn) {
+    common::CMatrix3x4f matrix{};
+    matrix.m = {{{1.0F, 2.0F, 3.0F, 4.0F}, {5.0F, 6.0F, 7.0F, 8.0F}, {9.0F, 1.0F, 2.0F, 3.0F}}};
+    EXPECT_TRUE(getTranslation(matrix).equals({.x = 4.0F, .y = 8.0F, .z = 3.0F}));
 }
 
 TEST(CoreXformFunctions, TheIdentityQuaternionIsNoTurn) {

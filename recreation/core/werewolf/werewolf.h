@@ -4,6 +4,7 @@
 #include "core/enemy/enemy.h"
 #include "core/fwd.h"
 #include "core/werewolf/werewolftype.h"
+#include "platform/mrgltexturebasic.h"
 
 #include <memory>
 
@@ -63,9 +64,12 @@ private:
     static constexpr float kDefaultPhaseTimer = 10.0F;
 
     static std::unique_ptr<CDemonActor> create(CActor &classes);
+    void renderEyeGlow(const SActorRenderOwners &owners, const common::CVector3f &eye);
 
     CActor &classes_;
     SWerewolfBones bones_;
+    // The original's one texture for every werewolf; each finds the same in the cache.
+    platform::SMRGLTextureBasic eye_glow_texture_{.texture_name = "REDSPARK.RAW"};
     float eye_glow_phase_ = 0.0F;
     float howl_cooldown_ = 0.0F;
 
