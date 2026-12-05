@@ -30,6 +30,7 @@ constexpr std::uint32_t kAlphaBlendedFlags = CDemonRenderer::kDefaultTexturedFla
 constexpr std::uint32_t kDestReadBlendFlags = 0x2e7;
 constexpr std::uint32_t kBlendedFlags = 0x267;
 constexpr std::uint32_t kDecalFlags = 0x41;
+constexpr int kVertexAlphaFlags = 0x367;
 constexpr std::uint32_t kUntouched = 0x11223344;
 
 SRenderVertex at(int x, int y) {
@@ -141,6 +142,30 @@ TEST_F(CDemonRendererPolyTest, ADirectPolygonFacingAwayIsSkippedUnlessPlaneCulli
     demon_renderer_.setPlaneCullingEnabled(false);
     demon_renderer_.renderTexturedDirect(prim, -1);
     EXPECT_EQ(hardware_corners_.size(), 1U);
+}
+
+// The corners keep their own colour, alpha and texture coordinates, blended against the screen.
+TEST_F(CDemonRendererPolyTest, AVertexAlphaPolygonBlendsByItsCorners) {
+    startRenderer();
+    vertex_buffer_[2].u = 7;
+    vertex_buffer_[2].a = 5;
+    demon_renderer_.renderVertexAlphaDirect({.surface_normal = {}, .vertex_indices = {1, 2, 3}});
+    EXPECT_EQ(vertex_buffer_[2].u, 7);
+    EXPECT_EQ(vertex_buffer_[2].a, 5);
+    ASSERT_EQ(hardware_corners_.size(), 1U);
+    EXPECT_EQ(hardware_flags_, std::vector<int>{kVertexAlphaFlags});
+}
+
+TEST_F(CDemonRendererPolyTest, AVertexAlphaPolygonFacingAwayOrPastASideIsSkipped) {
+    startRenderer();
+    demon_renderer_.renderVertexAlphaDirect(
+        {.surface_normal = {.a = 1, .d = 1}, .vertex_indices = {1, 2, 3}});
+    for (std::size_t corner = 1; corner <= 3; ++corner) {
+        vertex_buffer_[corner].projected_vertex.screen_x = platform::SProjectedVertex::kClipLeft;
+    }
+    demon_renderer_.renderVertexAlphaDirect({.surface_normal = {}, .vertex_indices = {1, 2, 3}});
+    EXPECT_TRUE(hardware_corners_.empty());
+    EXPECT_TRUE(hardware_polygons_.empty());
 }
 
 TEST_F(CDemonRendererPolyTest, APolygonFacingAwayIsSkipped) {

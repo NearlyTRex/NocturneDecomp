@@ -19,14 +19,6 @@ void CBoxActor::process(float /*delta_time*/) {
     notPorted("process");
 }
 
-int CBoxActor::renderOpaque(const SActorRenderOwners & /*owners*/) {
-    notPorted("renderOpaque");
-}
-
-int CBoxActor::renderTransparent(const SActorRenderOwners & /*owners*/) {
-    notPorted("renderTransparent");
-}
-
 ECollisionType CBoxActor::getCollisionType(SCollisionInfo * /*collision_info*/) {
     notPorted("getCollisionType");
 }

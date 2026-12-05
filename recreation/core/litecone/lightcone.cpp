@@ -2,8 +2,12 @@
 
 #include "common/math/extendedfloat.h"
 #include "core/actor/actorarchive.h"
+#include "core/actor/actorrenderowners.h"
 #include "core/actor/demonactortype.h"
 #include "core/box/boundingbox3d.h"
+#include "core/dlight/dlight.h"
+#include "core/location.h"
+#include "engine/drender/demonrenderer.h"
 
 #include <memory>
 #include <string>
@@ -63,6 +67,23 @@ CBoundingBox3D *CLightCone::getBoundingBox(CBoundingBox3D *out_box) {
     *out_box = {.min = {.x = -half_width, .y = -half_width, .z = 0.0F},
                 .max = {.x = half_width, .y = half_width, .z = falloff_}};
     return out_box;
+}
+
+// A cone that is on is drawn with the transparent actors while its box is visible, outside the
+// shadow pass. Says whether it was.
+// nocedit 0x00506c20
+// bw1 0x00502e80
+// bw2 0x004e42a0
+// bw3 0x004e40d0
+int CLightCone::renderTransparent(const SActorRenderOwners &owners) {
+    if (state_ == 0 || owners.renderer.isShadowPass() != 0) {
+        return 0;
+    }
+    if (!renderIfBoxVisible(owners, [] {})) {
+        return 0;
+    }
+    renderConeLightGeometry(owners, getLocation().position, getOrientation(), fov_, falloff_);
+    return 1;
 }
 
 // nocedit 0x00506d00

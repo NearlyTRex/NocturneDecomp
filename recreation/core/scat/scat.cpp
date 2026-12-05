@@ -42,6 +42,15 @@ const CDemonActorType &CScat::getActorType() const {
     return kType;
 }
 
+// Drawn as a character is.
+// deferred: the weapon in his hands after a drawn body, and its aim beam once his layer action
+//   is nearly on the aim for the weapon's type, with weapon_actor, CScat::createDefaultWeapon,
+//   the layer actions and CWeapon::renderAimBeam
+// nocedit 0x00557df0
+int CScat::renderOpaque(const SActorRenderOwners &owners) {
+    return CCharacter::renderOpaque(owners);
+}
+
 // nocedit 0x00557db0
 void CScat::archive(CActorArchive &actor_archive) {
     CHero::archive(actor_archive);

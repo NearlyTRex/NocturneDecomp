@@ -64,7 +64,9 @@ public:
     void renderSolidTexturedPoly(SMRGLPrimitivePoly *poly);
     // Blends against the screen, and skips a polygon wholly past a side of the view.
     void renderDestReadBlendPoly(const platform::SMRGLPrimitiveQuad &poly);
-    void renderVertexAlphaDirect(platform::SMRGLHeaderPrimitive *prim);
+    // Skips a polygon facing away while plane culling is on, or wholly past a side of the view,
+    // and blends the buffer's corners by their own colour and alpha.
+    void renderVertexAlphaDirect(const platform::SMRGLHeaderPrimitive &prim);
     void renderVertexAlphaPoly(SMRGLPrimitivePoly *poly);
     void renderBlendedDirect(platform::SMRGLHeaderPrimitive *prim);
     // Blends against the screen by the render alpha, lit by its corners' colours, testing the

@@ -309,7 +309,8 @@ SActorRenderOwners CDemonSet::getActorRenderOwners() {
             .two_d = owners_.two_d,
             .set = *this,
             .camera_tables = owners_.light_owners.camera.tables,
-            .events = owners_.events};
+            .events = owners_.events,
+            .glow = owners_.light_owners.glow};
 }
 
 SWaterOwners CDemonSet::getWaterOwners() const {

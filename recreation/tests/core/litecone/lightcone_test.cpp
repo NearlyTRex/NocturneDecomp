@@ -1,13 +1,14 @@
 #include "core/actor/demonactortype.h"
 #include "core/box/boundingbox3d.h"
 #include "core/litecone/lightcone.h"
+#include "tests/mocks/core/actorrenderfixture.h"
 #include "tests/mocks/core/notportedcalls.h"
-#include "tests/mocks/core/renderownersstandin.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/core/testfieldsarchive.h"
 
 #include <gtest/gtest.h>
 
+#include <format>
 #include <memory>
 #include <type_traits>
 
@@ -93,8 +94,6 @@ TEST(CLightCone, TheFunctionsNotPortedYetQuit) {
     CLightCone cone;
     const NotPortedCalls calls = {
         {"process", [&] { cone.process(0.0F); }},
-        {"renderTransparent",
-         [&] { static_cast<void>(cone.renderTransparent(CRenderOwnersStandIn().get())); }},
         {"getCollisionType", [&] { static_cast<void>(cone.getCollisionType(nullptr)); }},
     };
     expectEachQuitsNotPorted("CLightCone", calls);
@@ -113,6 +112,57 @@ TEST(CLightCone, ItsBoxRunsAlongZAsFarAsItsFalloffAndAsWideAsItsSpread) {
     EXPECT_EQ(box.max.x, half_width);
     EXPECT_EQ(box.max.y, half_width);
     EXPECT_EQ(box.max.z, 6.0F);
+}
+
+// A cone a unit long and half a unit either side, 18 / 36 of its length, so its box is the unit
+// one a unit in front of the eye; its fuzz texture on disk. Drawing a slice marks its first
+// corner opaque.
+class CLightConeDrawTest : public CActorRenderFixture {
+protected:
+    static constexpr int kUndrawn = -1;
+
+    CLightConeDrawTest() {
+        givenLightFuzz();
+        turn(1);
+        cone_.setLocation({.position = {.x = 0.0F, .y = 0.0F, .z = 1.0F}, .area_id = 0});
+        vertex_buffer_[0].a = kUndrawn;
+    }
+
+    [[nodiscard]] bool drawn() const {
+        return vertex_buffer_[0].a != kUndrawn;
+    }
+
+    // Read with the state given.
+    void turn(int state) {
+        CTestFieldsArchive archive(cone_, CLightCone::kType, 2,
+                                   std::format("36\n1\n{}\n\"none\"\n\"none\"\n", state));
+        cone_.archive(archive.get());
+    }
+
+    CLightCone cone_;
+};
+
+TEST_F(CLightConeDrawTest, AConeThatIsOnIsDrawnWithTheTransparentActors) {
+    EXPECT_EQ(cone_.renderTransparent(render_owners_), 1);
+    EXPECT_TRUE(drawn());
+}
+
+TEST_F(CLightConeDrawTest, AConeThatIsOffIsNotDrawn) {
+    turn(0);
+    EXPECT_EQ(cone_.renderTransparent(render_owners_), 0);
+    EXPECT_FALSE(drawn());
+}
+
+TEST_F(CLightConeDrawTest, NoConeIsDrawnInTheShadowPass) {
+    demon_renderer_.setShadowPass(1);
+    EXPECT_EQ(cone_.renderTransparent(render_owners_), 0);
+    EXPECT_FALSE(drawn());
+}
+
+TEST_F(CLightConeDrawTest, AHiddenConeIsNotDrawn) {
+    hideEverything();
+    EXPECT_EQ(cone_.renderTransparent(render_owners_), 0);
+    EXPECT_FALSE(drawn());
 }
 
 TEST(CLightCone, SettingUpBringsItsAnglesToWithinPi) {

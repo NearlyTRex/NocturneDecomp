@@ -88,11 +88,14 @@ TEST(CBarrier, AVersionOneBarrierHasOnlyItsSize) {
 TEST(CBarrier, TheFunctionsNotPortedYetQuit) {
     CBarrier barrier;
     const NotPortedCalls calls = {
-        {"renderTransparent",
-         [&] { static_cast<void>(barrier.renderTransparent(CRenderOwnersStandIn().get())); }},
         {"getCollisionType", [&] { static_cast<void>(barrier.getCollisionType(nullptr)); }},
     };
     expectEachQuitsNotPorted("CBarrier", calls);
+}
+
+TEST(CBarrier, ABarrierDrawsNothingWithTheTransparentActors) {
+    CBarrier barrier;
+    EXPECT_EQ(barrier.renderTransparent(CRenderOwnersStandIn().get()), 0);
 }
 
 // Outside the editor a barrier isn't drawn as transparent either.

@@ -15,10 +15,6 @@ namespace {
 
 } // namespace
 
-int CBarrier::renderTransparent(const SActorRenderOwners & /*owners*/) {
-    notPorted("renderTransparent");
-}
-
 ECollisionType CBarrier::getCollisionType(SCollisionInfo * /*collision_info*/) {
     notPorted("getCollisionType");
 }

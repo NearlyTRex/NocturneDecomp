@@ -19,10 +19,6 @@ void CLightCone::process(float /*delta_time*/) {
     notPorted("process");
 }
 
-int CLightCone::renderTransparent(const SActorRenderOwners & /*owners*/) {
-    notPorted("renderTransparent");
-}
-
 ECollisionType CLightCone::getCollisionType(SCollisionInfo * /*collision_info*/) {
     notPorted("getCollisionType");
 }

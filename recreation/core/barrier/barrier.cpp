@@ -96,4 +96,13 @@ bool CBarrier::isAddedToPathGrid() const {
     return add_to_path_grid_;
 }
 
+// A barrier is unseen. The game is never in the editor, where nocedit drew its box.
+// nocedit 0x00414240
+// bw1 0x004108b0
+// bw2 0x00410d30
+// bw3 0x0040eb40
+int CBarrier::renderTransparent(const SActorRenderOwners & /*owners*/) {
+    return 0;
+}
+
 } // namespace nocturne::core

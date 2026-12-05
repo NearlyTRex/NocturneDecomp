@@ -6,8 +6,8 @@
 #include "core/boxactor/boxpickuptype.h"
 #include "core/dmodel/keyframedmodel.h"
 #include "core/hero/hero.h"
+#include "tests/mocks/core/keyframedactorfixture.h"
 #include "tests/mocks/core/notportedcalls.h"
-#include "tests/mocks/core/renderownersstandin.h"
 #include "tests/mocks/core/testactor.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/core/testfieldsarchive.h"
@@ -306,16 +306,82 @@ TEST(CBoxActor, TheFunctionsNotPortedYetQuit) {
     CBoxActor box{classes.get()};
     const NotPortedCalls calls = {
         {"process", [&] { box.process(0.0F); }},
-        {"renderOpaque",
-         [&] { static_cast<void>(box.renderOpaque(CRenderOwnersStandIn().get())); }},
-        {"renderTransparent",
-         [&] { static_cast<void>(box.renderTransparent(CRenderOwnersStandIn().get())); }},
         {"getCollisionType", [&] { static_cast<void>(box.getCollisionType(nullptr)); }},
         {"setPositionAndOrientation", [&] { box.setPositionAndOrientation(nullptr, nullptr); }},
         {"onPickup", [&] { box.onPickup(nullptr); }},
         {"onDropped", [&] { box.onDropped(nullptr); }},
     };
     expectEachQuitsNotPorted("CBoxActor", calls);
+}
+
+class CBoxActorDrawTest : public CKeyFramedActorFixture {
+protected:
+    CBoxActorDrawTest() {
+        ready(box_);
+    }
+
+    // Drawing into a light's map, here the screen's rows, all far.
+    void startTheShadowPass() {
+        pixels_.fill(0xffffffffU);
+        demon_renderer_.setShadowPass(1);
+    }
+
+    // Read as a version 5 box, kept out of the shadow pass, then set up and put in view.
+    void keepOutOfTheShadowPass() {
+        CTestFieldsArchive archive(
+            box_, CBoxActor::kType, 5,
+            "\"one.kfm\"\n0\n20\n0,0,0\n\"\"\n\"\"\n0\n\"(none)\"\n0\n\"(none)\"\n0\n"
+            "{\nboxVersion\n1\nboxStateInfo\n1,2,3\n0,0,0\n4,5,6\n7\n0,0,0\n0,0,0\n1\n}\n"
+            "0 // plotInShadowFlag\n");
+        box_.archive(archive.get());
+        ready(box_);
+    }
+
+    CBoxActor box_{classes_.get()};
+};
+
+TEST_F(CBoxActorDrawTest, AnOpaqueBoxIsDrawnAtItsFrameWithTheOpaqueActors) {
+    EXPECT_EQ(box_.renderOpaque(render_owners_), 1);
+    EXPECT_TRUE(drawn());
+}
+
+TEST_F(CBoxActorDrawTest, AHiddenBoxIsNotDrawn) {
+    hideEverything();
+    EXPECT_EQ(box_.renderOpaque(render_owners_), 0);
+    EXPECT_EQ(box_.renderTransparent(render_owners_), 0);
+    EXPECT_FALSE(drawn());
+}
+
+// A transparent box is left to the transparent actors, but still casts its shadow.
+TEST_F(CBoxActorDrawTest, ATransparentBoxIsLeftOutOfTheOpaquePassButNotTheShadowPass) {
+    box_.setTransparent(true);
+    EXPECT_EQ(box_.renderOpaque(render_owners_), 0);
+    EXPECT_FALSE(drawn());
+    startTheShadowPass();
+    EXPECT_EQ(box_.renderOpaque(render_owners_), 1);
+}
+
+TEST_F(CBoxActorDrawTest, ABoxKeptOutOfTheShadowPassIsDrawnOnlyOutsideIt) {
+    keepOutOfTheShadowPass();
+    startTheShadowPass();
+    EXPECT_EQ(box_.renderOpaque(render_owners_), 0);
+    demon_renderer_.setShadowPass(0);
+    EXPECT_EQ(box_.renderOpaque(render_owners_), 1);
+    EXPECT_TRUE(drawn());
+}
+
+TEST_F(CBoxActorDrawTest, ABoxWithNoPolygonsIsNotDrawn) {
+    classes_.getKeyFramedModel().free();
+    EXPECT_EQ(box_.renderOpaque(render_owners_), 0);
+    EXPECT_EQ(box_.renderTransparent(render_owners_), 0);
+}
+
+// With the transparent actors it is drawn fully opaque.
+TEST_F(CBoxActorDrawTest, WithTheTransparentActorsABoxIsDrawnFullyOpaque) {
+    static_cast<void>(demon_renderer_.setRenderAlpha(0));
+    EXPECT_EQ(box_.renderTransparent(render_owners_), 1);
+    EXPECT_TRUE(drawn());
+    EXPECT_EQ(three_d_.getCurrentAlphaValue(), engine::C3d::kOpaqueAlpha);
 }
 
 } // namespace

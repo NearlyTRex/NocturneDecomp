@@ -6,6 +6,7 @@
 #include "core/actor/demonactor.h"
 #include "core/location.h"
 #include "core/set/demonset.h"
+#include "engine/screendevice.h"
 #include "tests/mocks/core/setparts.h"
 #include "tests/mocks/engine/demonrendererfixture.h"
 
@@ -15,6 +16,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <span>
+#include <string>
 
 namespace nocturne::core {
 
@@ -68,6 +70,20 @@ protected:
         actor.setLocation({.position = {.x = -0.5F, .y = -0.5F, .z = 1.0F}, .area_id = 0});
     }
 
+    // The glow a cone of light is drawn with, 32 by 32 on disk, and the palettes and colour masks
+    // it is read by.
+    void givenLightFuzz() {
+        ON_CALL(this->screen_, getColorMasks()).WillByDefault(::testing::ReturnRef(color_masks_));
+        ON_CALL(this->screen_, getHardwarePalette16())
+            .WillByDefault(::testing::Return(std::span<std::uint16_t, 256>(palette16_)));
+        ON_CALL(this->screen_, getHardwarePalette32())
+            .WillByDefault(::testing::Return(std::span<std::uint32_t, 256>(palette32_)));
+        this->givenFile("art\\LITEFUZZ.RAW", std::string(std::size_t{32} * 32, '\x10'));
+    }
+
+    engine::SColorMasks color_masks_;
+    std::array<std::uint16_t, 256> palette16_{};
+    std::array<std::uint32_t, 256> palette32_{};
     std::array<std::uint32_t, kSize * kSize> pixels_{};
     std::array<std::uint32_t, kSize * kSize> depths_{};
     std::array<void *, kSize> pixel_rows_{};
@@ -82,7 +98,8 @@ protected:
                                       .two_d = this->two_d_,
                                       .set = set_,
                                       .camera_tables = set_parts_.tables,
-                                      .events = set_parts_.events};
+                                      .events = set_parts_.events,
+                                      .glow = set_parts_.light_parts.glow};
 };
 
 using CActorRenderFixture = CActorRenderFixtureOn<engine::CDemonRendererFixture>;

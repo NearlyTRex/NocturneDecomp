@@ -103,6 +103,11 @@ TEST_F(CDemonRendererShadowTest, ADirectTexturedPolygonDrawsOnlyItsDepth) {
     expectTheTriangleDrawn();
 }
 
+TEST_F(CDemonRendererShadowTest, ADirectVertexAlphaPolygonDrawsOnlyItsDepth) {
+    demon_renderer_.renderVertexAlphaDirect({.surface_normal = {}, .vertex_indices = {1, 2, 3}});
+    expectTheTriangleDrawn();
+}
+
 TEST_F(CDemonRendererShadowTest, ATexturedPolygonDrawsOnlyItsDepthAndLeavesTheCorners) {
     demon_renderer_.renderTexturedPoly(over({1, 2, 3}), -1);
     expectTheTriangleDrawn();

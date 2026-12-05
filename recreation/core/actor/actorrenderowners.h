@@ -7,7 +7,7 @@ namespace nocturne::core {
 
 // What an actor draws itself with: the renderer, its polygon state and projection, the screen's
 // projection, the set it is drawn in, the camera tables, whose scene camera is the one it is
-// drawn for, and the events it asks about.
+// drawn for, the events it asks about, and the textures lights glow with.
 struct SActorRenderOwners {
     engine::CDemonRenderer &renderer;
     const engine::C3d &three_d;
@@ -16,6 +16,7 @@ struct SActorRenderOwners {
     CDemonSet &set;
     SCameraTables &camera_tables;
     IEventConditions &events;
+    SLightGlowTextures &glow;
 };
 
 } // namespace nocturne::core

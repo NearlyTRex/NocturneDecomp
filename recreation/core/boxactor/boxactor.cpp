@@ -3,12 +3,14 @@
 #include "core/actor/actor.h"
 #include "core/actor/actor_functions.h"
 #include "core/actor/actorarchive.h"
+#include "core/actor/actorrenderowners.h"
 #include "core/actor/demonactortype.h"
 #include "core/box/actorphysicsbox.h"
 #include "core/box/boundingbox3d.h"
 #include "core/box/box.h"
 #include "core/dmodel/keyframedmodel.h"
 #include "core/dmodel/keyframedmodelinstance.h"
+#include "engine/drender/demonrenderer.h"
 
 #include <algorithm>
 #include <cmath>
@@ -42,6 +44,8 @@ constexpr int kPushSoundVersion = 14;
 constexpr int kBlockDirectorVersion = 15;
 // BW1's and BW2's, which Nocturne never wrote.
 constexpr int kPanelOrientationVersion = 16;
+// The renderer's alpha for drawing fully opaque.
+constexpr int kOpaqueAlpha = 0xffff;
 // A box still to be set up from its model when the mission starts.
 constexpr int kBoxToSetUp = -1;
 
@@ -201,6 +205,37 @@ CBoundingBox3D *CBoxActor::getBoundingBox(CBoundingBox3D *out_box) {
     const long frame = std::clamp(std::lrint(anim_frame_), 0L, last);
     *out_box = bounds[static_cast<std::size_t>(frame)];
     return out_box;
+}
+
+// A box with a model is drawn at its frame: with the opaque actors unless it is transparent, and
+// into the shadow pass unless it is kept out of it. Says whether its box was visible.
+// nocedit 0x00421e00
+// bw1 0x004224f0
+// bw2 0x0041c580
+// bw3 0x0041f8e0
+int CBoxActor::renderOpaque(const SActorRenderOwners &owners) {
+    const bool shadow_pass = owners.renderer.isShadowPass() != 0;
+    if (model_.getModelPtr().getPolygons().empty() || (!shadow_pass && isTransparent()) ||
+        (shadow_pass && !plot_in_shadow_)) {
+        return 0;
+    }
+    return static_cast<int>(renderModelIfBoxVisible(model_, anim_frame_, owners));
+}
+
+// With the transparent actors, a box with a model is drawn at its frame, fully opaque.
+// deferred: lighting without the directional light while dont_use_normals is set, with
+//   CDemonSet's disable_directional_lighting and the lighting lightVerticies does under it
+// deferred: bw3's fade, its alpha as far through the fade as its timer is, with BW3's fade_timer,
+//   fade_time and fade_alpha fields
+// nocedit 0x00421ef0
+// bw1 0x00422600
+// bw2 0x0041c690
+int CBoxActor::renderTransparent(const SActorRenderOwners &owners) {
+    if (model_.getModelPtr().getPolygons().empty()) {
+        return 0;
+    }
+    static_cast<void>(owners.renderer.setRenderAlpha(kOpaqueAlpha));
+    return static_cast<int>(renderModelIfBoxVisible(model_, anim_frame_, owners));
 }
 
 // nocedit 0x00422330

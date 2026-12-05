@@ -22,10 +22,6 @@ void CScat::process(float /*delta_time*/) {
     notPorted("process");
 }
 
-int CScat::renderOpaque(const SActorRenderOwners & /*owners*/) {
-    notPorted("renderOpaque");
-}
-
 void CScat::processDamage(SDamageInfo * /*damage_info*/) {
     notPorted("processDamage");
 }

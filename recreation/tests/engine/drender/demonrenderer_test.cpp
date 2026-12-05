@@ -57,7 +57,7 @@ TEST(CDemonRenderer, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CDemonRenderer::renderDestReadBlendPoly),
                                  void (CDemonRenderer::*)(const platform::SMRGLPrimitiveQuad &)>);
     static_assert(std::is_same_v<decltype(&CDemonRenderer::renderVertexAlphaDirect),
-                                 void (CDemonRenderer::*)(platform::SMRGLHeaderPrimitive *)>);
+                                 void (CDemonRenderer::*)(const platform::SMRGLHeaderPrimitive &)>);
     static_assert(std::is_same_v<decltype(&CDemonRenderer::renderVertexAlphaPoly),
                                  void (CDemonRenderer::*)(SMRGLPrimitivePoly *)>);
     static_assert(std::is_same_v<decltype(&CDemonRenderer::renderBlendedDirect),

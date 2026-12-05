@@ -3,6 +3,7 @@
 #include "core/actor/actor.h"
 #include "core/actor/actorarchive.h"
 #include "core/actor/demonactortype.h"
+#include "core/actor/notported.h"
 #include "core/skeleton/deformablemodelinstance.h"
 
 #include <memory>
@@ -102,6 +103,21 @@ bool CMoloch::isMorphing() const {
 
 float CMoloch::getMorphTimer() const {
     return morph_timer_;
+}
+
+// Moloch in one form is drawn as a character is. Morphing quits, not ported yet.
+// deferred: the morph between his forms, halfway through by his timer, drawn in place of his
+//   body, with CMorph::updateModelFromDeformable and CMorph::render
+// deferred: the motion's debug drawing and the target points outside the shadow pass, with the
+//   motion debug switch and CMotionController::render
+// nocedit 0x00529750
+// bw1 0x00521070
+// bw2 0x005020c0
+int CMoloch::renderOpaque(const SActorRenderOwners &owners) {
+    if (morphing_) {
+        quitNotPorted("CMoloch", "renderOpaque's morph");
+    }
+    return CCharacter::renderOpaque(owners);
 }
 
 // nocedit 0x00528af0
