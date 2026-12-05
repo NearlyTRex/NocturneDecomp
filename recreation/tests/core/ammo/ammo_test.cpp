@@ -4,6 +4,7 @@
 #include "core/ammo/ammotype.h"
 #include "core/hero/hero.h"
 #include "tests/mocks/core/notportedcalls.h"
+#include "tests/mocks/core/renderownersstandin.h"
 #include "tests/mocks/core/testactor.h"
 #include "tests/mocks/core/testarchive.h"
 #include "tests/mocks/core/testclasses.h"
@@ -38,7 +39,8 @@ TEST(CAmmo, Constructors) {
 TEST(CAmmo, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CAmmo::setup), void (CAmmo::*)()>);
     static_assert(std::is_same_v<decltype(&CAmmo::process), void (CAmmo::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CAmmo::renderOpaque), int (CAmmo::*)()>);
+    static_assert(
+        std::is_same_v<decltype(&CAmmo::renderOpaque), int (CAmmo::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CAmmo::getBoundingBox),
                                  CBoundingBox3D *(CAmmo::*)(CBoundingBox3D *)>);
     static_assert(std::is_same_v<decltype(&CAmmo::getCollisionType),
@@ -145,7 +147,8 @@ TEST(CAmmo, TheFunctionsNotPortedYetQuit) {
     CAmmo ammo{classes.get()};
     const NotPortedCalls calls = {
         {"process", [&] { ammo.process(0.0F); }},
-        {"renderOpaque", [&] { static_cast<void>(ammo.renderOpaque()); }},
+        {"renderOpaque",
+         [&] { static_cast<void>(ammo.renderOpaque(CRenderOwnersStandIn().get())); }},
         {"getBoundingBox", [&] { static_cast<void>(ammo.getBoundingBox(nullptr)); }},
         {"getCollisionType", [&] { static_cast<void>(ammo.getCollisionType(nullptr)); }},
     };

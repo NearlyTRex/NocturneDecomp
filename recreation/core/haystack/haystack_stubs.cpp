@@ -19,7 +19,7 @@ void CHaystack::process(float /*delta_time*/) {
     notPorted("process");
 }
 
-int CHaystack::renderOpaque() {
+int CHaystack::renderOpaque(const SActorRenderOwners & /*owners*/) {
     notPorted("renderOpaque");
 }
 

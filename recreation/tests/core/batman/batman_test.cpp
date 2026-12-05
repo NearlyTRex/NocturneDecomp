@@ -27,7 +27,8 @@ TEST(CBatman, Constructors) {
 TEST(CBatman, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CBatman::setup), void (CBatman::*)()>);
     static_assert(std::is_same_v<decltype(&CBatman::process), void (CBatman::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CBatman::renderOpaque), int (CBatman::*)()>);
+    static_assert(std::is_same_v<decltype(&CBatman::renderOpaque),
+                                 int (CBatman::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CBatman::getCollisionType),
                                  ECollisionType (CBatman::*)(SCollisionInfo *)>);
     static_assert(

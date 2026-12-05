@@ -19,7 +19,7 @@ void CMoloch::process(float /*delta_time*/) {
     notPorted("process");
 }
 
-int CMoloch::renderOpaque() {
+int CMoloch::renderOpaque(const SActorRenderOwners & /*owners*/) {
     notPorted("renderOpaque");
 }
 

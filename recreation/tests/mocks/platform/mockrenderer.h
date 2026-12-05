@@ -58,8 +58,8 @@ public:
                  int polygon_count, int render_flags),
                 (override));
     MOCK_METHOD(int, drawPolyList2,
-                (SRenderVertex * vertex_buffer, SInputFace **polygons, int polygon_count,
-                 int render_flags),
+                (SRenderVertex * vertex_buffer, const SInputFace *const *polygons,
+                 int polygon_count, int render_flags),
                 (override));
     MOCK_METHOD(int, addParticle, (void *particle_data, int particle_type), (override));
     MOCK_METHOD(int, flushParticleList, (), (override));

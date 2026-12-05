@@ -19,11 +19,11 @@ void CGabriella::process(float /*delta_time*/) {
     notPorted("process");
 }
 
-int CGabriella::renderOpaque() {
+int CGabriella::renderOpaque(const SActorRenderOwners & /*owners*/) {
     notPorted("renderOpaque");
 }
 
-int CGabriella::renderTransparent() {
+int CGabriella::renderTransparent(const SActorRenderOwners & /*owners*/) {
     notPorted("renderTransparent");
 }
 

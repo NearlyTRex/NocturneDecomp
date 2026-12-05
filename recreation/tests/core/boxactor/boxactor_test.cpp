@@ -7,6 +7,7 @@
 #include "core/dmodel/keyframedmodel.h"
 #include "core/hero/hero.h"
 #include "tests/mocks/core/notportedcalls.h"
+#include "tests/mocks/core/renderownersstandin.h"
 #include "tests/mocks/core/testactor.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/core/testfieldsarchive.h"
@@ -42,8 +43,10 @@ TEST(CBoxActor, Constructors) {
 TEST(CBoxActor, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CBoxActor::setup), void (CBoxActor::*)()>);
     static_assert(std::is_same_v<decltype(&CBoxActor::process), void (CBoxActor::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CBoxActor::renderOpaque), int (CBoxActor::*)()>);
-    static_assert(std::is_same_v<decltype(&CBoxActor::renderTransparent), int (CBoxActor::*)()>);
+    static_assert(std::is_same_v<decltype(&CBoxActor::renderOpaque),
+                                 int (CBoxActor::*)(const SActorRenderOwners &)>);
+    static_assert(std::is_same_v<decltype(&CBoxActor::renderTransparent),
+                                 int (CBoxActor::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CBoxActor::getBoundingBox),
                                  CBoundingBox3D *(CBoxActor::*)(CBoundingBox3D *)>);
     static_assert(std::is_same_v<decltype(&CBoxActor::getCollisionType),
@@ -303,8 +306,10 @@ TEST(CBoxActor, TheFunctionsNotPortedYetQuit) {
     CBoxActor box{classes.get()};
     const NotPortedCalls calls = {
         {"process", [&] { box.process(0.0F); }},
-        {"renderOpaque", [&] { static_cast<void>(box.renderOpaque()); }},
-        {"renderTransparent", [&] { static_cast<void>(box.renderTransparent()); }},
+        {"renderOpaque",
+         [&] { static_cast<void>(box.renderOpaque(CRenderOwnersStandIn().get())); }},
+        {"renderTransparent",
+         [&] { static_cast<void>(box.renderTransparent(CRenderOwnersStandIn().get())); }},
         {"getCollisionType", [&] { static_cast<void>(box.getCollisionType(nullptr)); }},
         {"setPositionAndOrientation", [&] { box.setPositionAndOrientation(nullptr, nullptr); }},
         {"onPickup", [&] { box.onPickup(nullptr); }},

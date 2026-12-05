@@ -27,7 +27,8 @@ TEST(CBattery, Constructors) {
 TEST(CBattery, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CBattery::setup), void (CBattery::*)()>);
     static_assert(std::is_same_v<decltype(&CBattery::process), void (CBattery::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CBattery::renderOpaque), int (CBattery::*)()>);
+    static_assert(std::is_same_v<decltype(&CBattery::renderOpaque),
+                                 int (CBattery::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CBattery::getBoundingBox),
                                  CBoundingBox3D *(CBattery::*)(CBoundingBox3D *)>);
     static_assert(std::is_same_v<decltype(&CBattery::getCollisionType),

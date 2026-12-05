@@ -198,7 +198,7 @@ int CGlRenderer::drawPolyList(SRenderVertex *vertex_buffer,
     return 1;
 }
 
-int CGlRenderer::drawPolyList2(SRenderVertex *vertex_buffer, SInputFace **polygons,
+int CGlRenderer::drawPolyList2(SRenderVertex *vertex_buffer, const SInputFace *const *polygons,
                                int polygon_count, int render_flags) {
     if (!canDraw() || vertex_buffer == nullptr) {
         return 0;

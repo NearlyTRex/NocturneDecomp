@@ -15,7 +15,7 @@ namespace {
 
 } // namespace
 
-int CHealthItem::renderOpaque() {
+int CHealthItem::renderOpaque(const SActorRenderOwners & /*owners*/) {
     notPorted("renderOpaque");
 }
 

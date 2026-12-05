@@ -15,7 +15,7 @@ namespace {
 
 } // namespace
 
-int CWayPoint::renderOpaque() {
+int CWayPoint::renderOpaque(const SActorRenderOwners & /*owners*/) {
     notPorted("renderOpaque");
 }
 

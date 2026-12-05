@@ -16,6 +16,7 @@
 #include "tests/mocks/core/mockdeformablemodels.h"
 #include "tests/mocks/core/mockeventconditions.h"
 #include "tests/mocks/core/mockkeyframedmodels.h"
+#include "tests/mocks/core/renderownersstandin.h"
 #include "tests/mocks/core/testactor.h"
 #include "tests/mocks/engine/mockgameclock.h"
 
@@ -50,9 +51,10 @@ TEST(CDemonActor, IsAbstract) {
 TEST(CDemonActor, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CDemonActor::setup), void (CDemonActor::*)()>);
     static_assert(std::is_same_v<decltype(&CDemonActor::process), void (CDemonActor::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CDemonActor::renderOpaque), int (CDemonActor::*)()>);
-    static_assert(
-        std::is_same_v<decltype(&CDemonActor::renderTransparent), int (CDemonActor::*)()>);
+    static_assert(std::is_same_v<decltype(&CDemonActor::renderOpaque),
+                                 int (CDemonActor::*)(const SActorRenderOwners &)>);
+    static_assert(std::is_same_v<decltype(&CDemonActor::renderTransparent),
+                                 int (CDemonActor::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CDemonActor::renderBackground),
                                  void (CDemonActor::*)(int, const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CDemonActor::getBoundingBox),
@@ -345,8 +347,9 @@ TEST(CDemonActor, AnActorWithNoShapeIsAnEightUnitBoxOnItsFeet) {
 
 TEST(CDemonActor, AnActorOfItsOwnDrawsNothingOpaqueOrTinted) {
     CTestActor actor(kTestLeafType);
-    EXPECT_EQ(actor.renderOpaque(), 0);
-    EXPECT_EQ(actor.renderTransparent(), 0);
+    const CRenderOwnersStandIn owners;
+    EXPECT_EQ(actor.renderOpaque(owners.get()), 0);
+    EXPECT_EQ(actor.renderTransparent(owners.get()), 0);
 }
 
 TEST(CDemonActor, AnActorOfItsOwnCantBePickedUp) {

@@ -23,11 +23,11 @@ void CBaron::process(float /*delta_time*/) {
     notPorted("process");
 }
 
-int CBaron::renderOpaque() {
+int CBaron::renderOpaque(const SActorRenderOwners & /*owners*/) {
     notPorted("renderOpaque");
 }
 
-int CBaron::renderTransparent() {
+int CBaron::renderTransparent(const SActorRenderOwners & /*owners*/) {
     notPorted("renderTransparent");
 }
 

@@ -27,7 +27,8 @@ TEST(CChain, Constructors) {
 TEST(CChain, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CChain::setup), void (CChain::*)()>);
     static_assert(std::is_same_v<decltype(&CChain::process), void (CChain::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CChain::renderTransparent), int (CChain::*)()>);
+    static_assert(std::is_same_v<decltype(&CChain::renderTransparent),
+                                 int (CChain::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CChain::getBoundingBox),
                                  CBoundingBox3D *(CChain::*)(CBoundingBox3D *)>);
     static_assert(std::is_same_v<decltype(&CChain::getCollisionType),

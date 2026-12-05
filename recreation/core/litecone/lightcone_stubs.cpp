@@ -19,7 +19,7 @@ void CLightCone::process(float /*delta_time*/) {
     notPorted("process");
 }
 
-int CLightCone::renderTransparent() {
+int CLightCone::renderTransparent(const SActorRenderOwners & /*owners*/) {
     notPorted("renderTransparent");
 }
 

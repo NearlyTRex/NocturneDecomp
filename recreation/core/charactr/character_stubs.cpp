@@ -16,14 +16,6 @@ namespace {
 
 } // namespace
 
-int CCharacter::renderOpaque() {
-    notPorted("renderOpaque");
-}
-
-int CCharacter::renderTransparent() {
-    notPorted("renderTransparent");
-}
-
 ECollisionType CCharacter::getCollisionType(SCollisionInfo * /*collision_info*/) {
     notPorted("getCollisionType");
 }

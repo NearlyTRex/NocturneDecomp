@@ -19,7 +19,7 @@ void CFlame::process(float /*delta_time*/) {
     notPorted("process");
 }
 
-int CFlame::renderTransparent() {
+int CFlame::renderTransparent(const SActorRenderOwners & /*owners*/) {
     notPorted("renderTransparent");
 }
 

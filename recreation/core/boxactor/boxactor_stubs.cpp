@@ -19,11 +19,11 @@ void CBoxActor::process(float /*delta_time*/) {
     notPorted("process");
 }
 
-int CBoxActor::renderOpaque() {
+int CBoxActor::renderOpaque(const SActorRenderOwners & /*owners*/) {
     notPorted("renderOpaque");
 }
 
-int CBoxActor::renderTransparent() {
+int CBoxActor::renderTransparent(const SActorRenderOwners & /*owners*/) {
     notPorted("renderTransparent");
 }
 

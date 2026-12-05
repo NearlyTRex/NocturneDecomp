@@ -27,8 +27,10 @@ TEST(CVehicle, Constructors) {
 TEST(CVehicle, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CVehicle::setup), void (CVehicle::*)()>);
     static_assert(std::is_same_v<decltype(&CVehicle::process), void (CVehicle::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CVehicle::renderOpaque), int (CVehicle::*)()>);
-    static_assert(std::is_same_v<decltype(&CVehicle::renderTransparent), int (CVehicle::*)()>);
+    static_assert(std::is_same_v<decltype(&CVehicle::renderOpaque),
+                                 int (CVehicle::*)(const SActorRenderOwners &)>);
+    static_assert(std::is_same_v<decltype(&CVehicle::renderTransparent),
+                                 int (CVehicle::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CVehicle::renderBackground),
                                  void (CVehicle::*)(int, const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CVehicle::getBoundingBox),

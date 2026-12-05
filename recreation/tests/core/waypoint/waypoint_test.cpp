@@ -3,6 +3,7 @@
 #include "core/trigger/trigger.h"
 #include "core/waypoint/waypoint.h"
 #include "tests/mocks/core/notportedcalls.h"
+#include "tests/mocks/core/renderownersstandin.h"
 #include "tests/mocks/core/testactor.h"
 #include "tests/mocks/core/testarchive.h"
 #include "tests/mocks/core/testclasses.h"
@@ -39,7 +40,8 @@ TEST(CWayPoint, Constructors) {
 
 TEST(CWayPoint, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CWayPoint::setup), void (CWayPoint::*)()>);
-    static_assert(std::is_same_v<decltype(&CWayPoint::renderOpaque), int (CWayPoint::*)()>);
+    static_assert(std::is_same_v<decltype(&CWayPoint::renderOpaque),
+                                 int (CWayPoint::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CWayPoint::getActorType),
                                  const CDemonActorType &(CWayPoint::*)() const>);
     static_assert(
@@ -125,7 +127,8 @@ TEST_F(CWayPointArchiveTest, AVersionOneWayPointsNextIsDropped) {
 TEST(CWayPoint, TheFunctionsNotPortedYetQuit) {
     CWayPoint waypoint;
     const NotPortedCalls calls = {
-        {"renderOpaque", [&] { static_cast<void>(waypoint.renderOpaque()); }},
+        {"renderOpaque",
+         [&] { static_cast<void>(waypoint.renderOpaque(CRenderOwnersStandIn().get())); }},
     };
     expectEachQuitsNotPorted("CWayPoint", calls);
 }

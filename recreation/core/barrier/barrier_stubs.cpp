@@ -15,7 +15,7 @@ namespace {
 
 } // namespace
 
-int CBarrier::renderTransparent() {
+int CBarrier::renderTransparent(const SActorRenderOwners & /*owners*/) {
     notPorted("renderTransparent");
 }
 

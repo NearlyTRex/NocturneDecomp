@@ -12,6 +12,7 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <cstdint>
 #include <format>
 #include <string>
 #include <string_view>
@@ -30,6 +31,10 @@ constexpr int kTalkingVersion = 3;
 constexpr int kGrabbingVersion = 4;
 constexpr int kSizedVersion = 5;
 constexpr int kHealthBarVersion = 6;
+
+// The level the body's size on the screen picks, and the renderer's own flags.
+constexpr int kPickedLod = -1;
+constexpr std::uint32_t kDefaultRenderFlags = 0xffffffffU;
 
 } // namespace
 
@@ -169,7 +174,6 @@ void CCharacter::setRenderActive(bool render_active) {
     render_active_ = render_active;
 }
 
-// deferred: drawing the character while its box is visible, with renderCharacter
 // nocedit 0x0042a390
 // bw1 0x0042f320
 // bw2 0x00425a00
@@ -178,7 +182,44 @@ void CCharacter::renderBackground(int /*layer_flag*/, const SActorRenderOwners &
     if (!render_active_) {
         return;
     }
-    renderIfBoxVisible(owners, [] { quitNotPorted("CCharacter", "renderCharacter"); });
+    renderIfBoxVisible(owners, [this, &owners] { renderCharacter(owners); });
+}
+
+// A body drawn into the backdrop isn't drawn again. Says whether its box was visible.
+// deferred: keeping whether it was drawn while a mirror's reflection is drawn, with the alpha
+//   mask setupMirrorRendering sets
+// deferred: the motion's debug drawing and the target points outside the shadow pass, with the
+//   motion debug switch and CMotionController::render
+// nocedit 0x0042a2c0
+int CCharacter::renderOpaque(const SActorRenderOwners &owners) {
+    was_rendered_opaque_ = false;
+    if (render_active_) {
+        return 0;
+    }
+    const bool visible = renderIfBoxVisible(owners, [this, &owners] {
+        was_rendered_opaque_ = true;
+        renderCharacter(owners);
+    });
+    return visible ? 1 : 0;
+}
+
+// Says whether the opaque pass drew it.
+// deferred: the flames on a burning character the opaque pass drew, with renderFlames and the
+//   fire's count
+// nocedit 0x0042b0e0
+int CCharacter::renderTransparent(const SActorRenderOwners & /*owners*/) {
+    return was_rendered_opaque_ ? 1 : 0;
+}
+
+// deferred: no body once the fire has burned it away, with the fire's burning
+// deferred: the cloth over the body, with CClothList::render
+// deferred: the char of a burn and the shimmer of a stagger outside the shadow pass, with
+//   renderBurn and renderEthereal
+// deferred: the models held at its bones, with renderAttachedModels
+// deferred: its collision while the game shows collisions, with renderCollision
+// nocedit 0x00429aa0
+void CCharacter::renderCharacter(const SActorRenderOwners &owners) {
+    model_.renderWithOptions(kPickedLod, kDefaultRenderFlags, true, false, owners);
 }
 
 // nocedit 0x0042c580

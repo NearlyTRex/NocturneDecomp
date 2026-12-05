@@ -1,6 +1,7 @@
 #include "core/actor/demonactortype.h"
 #include "core/icepick/icepick.h"
 #include "tests/mocks/core/notportedcalls.h"
+#include "tests/mocks/core/renderownersstandin.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/core/testheroarchive.h"
 
@@ -31,7 +32,8 @@ TEST(CIcePick, Constructors) {
 TEST(CIcePick, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CIcePick::setup), void (CIcePick::*)()>);
     static_assert(std::is_same_v<decltype(&CIcePick::process), void (CIcePick::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CIcePick::renderOpaque), int (CIcePick::*)()>);
+    static_assert(std::is_same_v<decltype(&CIcePick::renderOpaque),
+                                 int (CIcePick::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CIcePick::getActorType),
                                  const CDemonActorType &(CIcePick::*)() const>);
     static_assert(
@@ -70,7 +72,8 @@ TEST(CIcePick, TheFunctionsNotPortedYetQuit) {
     const NotPortedCalls calls = {
         {"setup", [&] { hero.setup(); }},
         {"process", [&] { hero.process(0.0F); }},
-        {"renderOpaque", [&] { static_cast<void>(hero.renderOpaque()); }},
+        {"renderOpaque",
+         [&] { static_cast<void>(hero.renderOpaque(CRenderOwnersStandIn().get())); }},
         {"processDamage", [&] { hero.processDamage(nullptr); }},
         {"getCarryObjToBodyXForm",
          [&] { static_cast<void>(hero.getCarryObjToBodyXForm(0, nullptr)); }},

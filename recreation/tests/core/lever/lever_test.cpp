@@ -7,6 +7,7 @@
 #include "core/lever/levertype.h"
 #include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/oneframemodel.h"
+#include "tests/mocks/core/renderownersstandin.h"
 #include "tests/mocks/core/testactor.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/core/testfieldsarchive.h"
@@ -44,7 +45,8 @@ TEST(CLever, Constructors) {
 TEST(CLever, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CLever::setup), void (CLever::*)()>);
     static_assert(std::is_same_v<decltype(&CLever::process), void (CLever::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CLever::renderOpaque), int (CLever::*)()>);
+    static_assert(std::is_same_v<decltype(&CLever::renderOpaque),
+                                 int (CLever::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CLever::getBoundingBox),
                                  CBoundingBox3D *(CLever::*)(CBoundingBox3D *)>);
     static_assert(std::is_same_v<decltype(&CLever::getCollisionType),
@@ -159,7 +161,8 @@ TEST(CLever, TheFunctionsNotPortedYetQuit) {
     CLever lever{classes.get()};
     const NotPortedCalls calls = {
         {"process", [&] { lever.process(0.0F); }},
-        {"renderOpaque", [&] { static_cast<void>(lever.renderOpaque()); }},
+        {"renderOpaque",
+         [&] { static_cast<void>(lever.renderOpaque(CRenderOwnersStandIn().get())); }},
     };
     expectEachQuitsNotPorted("CLever", calls);
 }

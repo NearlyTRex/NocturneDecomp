@@ -19,7 +19,7 @@ void CWerewolf::process(float /*delta_time*/) {
     notPorted("process");
 }
 
-int CWerewolf::renderTransparent() {
+int CWerewolf::renderTransparent(const SActorRenderOwners & /*owners*/) {
     notPorted("renderTransparent");
 }
 

@@ -1,6 +1,7 @@
 #include "core/actor/demonactortype.h"
 #include "core/colonel/colonel.h"
 #include "tests/mocks/core/notportedcalls.h"
+#include "tests/mocks/core/renderownersstandin.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/core/testheroarchive.h"
 
@@ -31,7 +32,8 @@ TEST(CColonel, Constructors) {
 TEST(CColonel, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CColonel::setup), void (CColonel::*)()>);
     static_assert(std::is_same_v<decltype(&CColonel::process), void (CColonel::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CColonel::renderOpaque), int (CColonel::*)()>);
+    static_assert(std::is_same_v<decltype(&CColonel::renderOpaque),
+                                 int (CColonel::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CColonel::getActorType),
                                  const CDemonActorType &(CColonel::*)() const>);
     static_assert(
@@ -68,7 +70,8 @@ TEST(CColonel, TheFunctionsNotPortedYetQuit) {
     const NotPortedCalls calls = {
         {"setup", [&] { hero.setup(); }},
         {"process", [&] { hero.process(0.0F); }},
-        {"renderOpaque", [&] { static_cast<void>(hero.renderOpaque()); }},
+        {"renderOpaque",
+         [&] { static_cast<void>(hero.renderOpaque(CRenderOwnersStandIn().get())); }},
         {"processDamage", [&] { hero.processDamage(nullptr); }},
         {"drawWeapon", [&] { hero.drawWeapon(0); }},
         {"isWeaponDrawn", [&] { static_cast<void>(hero.isWeaponDrawn()); }},

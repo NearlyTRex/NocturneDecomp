@@ -27,7 +27,8 @@ TEST(CKeyActor, Constructors) {
 TEST(CKeyActor, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CKeyActor::setup), void (CKeyActor::*)()>);
     static_assert(std::is_same_v<decltype(&CKeyActor::process), void (CKeyActor::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CKeyActor::renderOpaque), int (CKeyActor::*)()>);
+    static_assert(std::is_same_v<decltype(&CKeyActor::renderOpaque),
+                                 int (CKeyActor::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CKeyActor::getBoundingBox),
                                  CBoundingBox3D *(CKeyActor::*)(CBoundingBox3D *)>);
     static_assert(std::is_same_v<decltype(&CKeyActor::getCollisionType),

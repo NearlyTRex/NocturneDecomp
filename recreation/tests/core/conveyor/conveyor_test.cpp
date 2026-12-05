@@ -27,7 +27,8 @@ TEST(CConveyor, Constructors) {
 TEST(CConveyor, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CConveyor::setup), void (CConveyor::*)()>);
     static_assert(std::is_same_v<decltype(&CConveyor::process), void (CConveyor::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CConveyor::renderOpaque), int (CConveyor::*)()>);
+    static_assert(std::is_same_v<decltype(&CConveyor::renderOpaque),
+                                 int (CConveyor::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CConveyor::renderBackground),
                                  void (CConveyor::*)(int, const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CConveyor::getBoundingBox),

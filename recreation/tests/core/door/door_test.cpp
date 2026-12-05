@@ -6,6 +6,7 @@
 #include "core/oneshotstate.h"
 #include "tests/mocks/core/keyframedactorfixture.h"
 #include "tests/mocks/core/notportedcalls.h"
+#include "tests/mocks/core/renderownersstandin.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/core/testfieldsarchive.h"
 
@@ -275,7 +276,8 @@ TEST(CDoor, TheFunctionsNotPortedYetQuit) {
     CDoor door{classes.get()};
     const NotPortedCalls calls = {
         {"process", [&] { door.process(0.0F); }},
-        {"renderOpaque", [&] { static_cast<void>(door.renderOpaque()); }},
+        {"renderOpaque",
+         [&] { static_cast<void>(door.renderOpaque(CRenderOwnersStandIn().get())); }},
         {"getCollisionType", [&] { static_cast<void>(door.getCollisionType(nullptr)); }},
     };
     expectEachQuitsNotPorted("CDoor", calls);
@@ -296,7 +298,8 @@ TEST(CDoor, Constructors) {
 TEST(CDoor, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CDoor::setup), void (CDoor::*)()>);
     static_assert(std::is_same_v<decltype(&CDoor::process), void (CDoor::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CDoor::renderOpaque), int (CDoor::*)()>);
+    static_assert(
+        std::is_same_v<decltype(&CDoor::renderOpaque), int (CDoor::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CDoor::renderBackground),
                                  void (CDoor::*)(int, const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CDoor::getBoundingBox),

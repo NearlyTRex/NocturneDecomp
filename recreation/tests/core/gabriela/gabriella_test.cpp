@@ -1,6 +1,7 @@
 #include "core/actor/demonactortype.h"
 #include "core/gabriela/gabriella.h"
 #include "tests/mocks/core/notportedcalls.h"
+#include "tests/mocks/core/renderownersstandin.h"
 #include "tests/mocks/core/testactor.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/core/testheroarchive.h"
@@ -32,8 +33,10 @@ TEST(CGabriella, Constructors) {
 TEST(CGabriella, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CGabriella::setup), void (CGabriella::*)()>);
     static_assert(std::is_same_v<decltype(&CGabriella::process), void (CGabriella::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CGabriella::renderOpaque), int (CGabriella::*)()>);
-    static_assert(std::is_same_v<decltype(&CGabriella::renderTransparent), int (CGabriella::*)()>);
+    static_assert(std::is_same_v<decltype(&CGabriella::renderOpaque),
+                                 int (CGabriella::*)(const SActorRenderOwners &)>);
+    static_assert(std::is_same_v<decltype(&CGabriella::renderTransparent),
+                                 int (CGabriella::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CGabriella::getActorType),
                                  const CDemonActorType &(CGabriella::*)() const>);
     static_assert(
@@ -112,8 +115,10 @@ TEST(CGabriella, TheFunctionsNotPortedYetQuit) {
     CGabriella hero(classes.get());
     const NotPortedCalls calls = {
         {"process", [&] { hero.process(0.0F); }},
-        {"renderOpaque", [&] { static_cast<void>(hero.renderOpaque()); }},
-        {"renderTransparent", [&] { static_cast<void>(hero.renderTransparent()); }},
+        {"renderOpaque",
+         [&] { static_cast<void>(hero.renderOpaque(CRenderOwnersStandIn().get())); }},
+        {"renderTransparent",
+         [&] { static_cast<void>(hero.renderTransparent(CRenderOwnersStandIn().get())); }},
         {"processDamage", [&] { hero.processDamage(nullptr); }},
         {"getCarryObjToBodyXForm",
          [&] { static_cast<void>(hero.getCarryObjToBodyXForm(0, nullptr)); }},

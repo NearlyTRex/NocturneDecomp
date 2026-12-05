@@ -21,7 +21,7 @@ public:
 
     void setup() override;
     void process(float delta_time) override;
-    int renderOpaque() override;
+    int renderOpaque(const SActorRenderOwners &owners) override;
     [[nodiscard]] const CDemonActorType &getActorType() const override;
     void setWeaponState(int weapon_state) override;
     int fire() override;

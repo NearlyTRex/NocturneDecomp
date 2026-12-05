@@ -35,7 +35,7 @@ public:
     // <name>Close.
     void setup() override;
     void process(float delta_time) override;
-    int renderOpaque() override;
+    int renderOpaque(const SActorRenderOwners &owners) override;
     void renderBackground(int layer_flag, const SActorRenderOwners &owners) override;
     // Its model's first frame's box.
     CBoundingBox3D *getBoundingBox(CBoundingBox3D *out_box) override;

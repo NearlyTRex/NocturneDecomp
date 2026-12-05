@@ -2,6 +2,7 @@
 #include "core/box/boundingbox3d.h"
 #include "core/litecone/lightcone.h"
 #include "tests/mocks/core/notportedcalls.h"
+#include "tests/mocks/core/renderownersstandin.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/core/testfieldsarchive.h"
 
@@ -32,7 +33,8 @@ TEST(CLightCone, Constructors) {
 TEST(CLightCone, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CLightCone::setup), void (CLightCone::*)()>);
     static_assert(std::is_same_v<decltype(&CLightCone::process), void (CLightCone::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CLightCone::renderTransparent), int (CLightCone::*)()>);
+    static_assert(std::is_same_v<decltype(&CLightCone::renderTransparent),
+                                 int (CLightCone::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CLightCone::getBoundingBox),
                                  CBoundingBox3D *(CLightCone::*)(CBoundingBox3D *)>);
     static_assert(std::is_same_v<decltype(&CLightCone::getCollisionType),
@@ -91,7 +93,8 @@ TEST(CLightCone, TheFunctionsNotPortedYetQuit) {
     CLightCone cone;
     const NotPortedCalls calls = {
         {"process", [&] { cone.process(0.0F); }},
-        {"renderTransparent", [&] { static_cast<void>(cone.renderTransparent()); }},
+        {"renderTransparent",
+         [&] { static_cast<void>(cone.renderTransparent(CRenderOwnersStandIn().get())); }},
         {"getCollisionType", [&] { static_cast<void>(cone.getCollisionType(nullptr)); }},
     };
     expectEachQuitsNotPorted("CLightCone", calls);

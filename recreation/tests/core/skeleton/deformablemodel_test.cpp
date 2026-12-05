@@ -42,13 +42,17 @@ TEST(CDeformableModel, PublicInterface) {
                                  common::CVector3f *(CDeformableModel::*)(
                                      common::CVector3f *, int, int, common::CMatrix3x4f *)>);
     static_assert(std::is_same_v<decltype(&CDeformableModel::rotateVertices),
-                                 void (CDeformableModel::*)(int, int *)>);
+                                 void (CDeformableModel::*)(int, std::span<const common::CVector3i>,
+                                                            CDemonSet &) const>);
     static_assert(std::is_same_v<decltype(&CDeformableModel::lightVertices),
-                                 void (CDeformableModel::*)(int, common::CVector3i *)>);
-    static_assert(std::is_same_v<decltype(&CDeformableModel::initVertexWRecip),
-                                 void (CDeformableModel::*)(int, common::CVector3i *)>);
+                                 void (CDeformableModel::*)(int, CDemonSet &) const>);
+    static_assert(
+        std::is_same_v<decltype(&CDeformableModel::initVertexWRecip),
+                       void (CDeformableModel::*)(int, const SActorRenderOwners &) const>);
     static_assert(std::is_same_v<decltype(&CDeformableModel::renderParts),
-                                 void (CDeformableModel::*)(int, int *, int *, int, int)>);
+                                 void (CDeformableModel::*)(int, std::span<const EPartVisibility>,
+                                                            std::span<const int>, int, bool,
+                                                            const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CDeformableModel::renderWireframe),
                                  void (CDeformableModel::*)(int)>);
     static_assert(std::is_same_v<decltype(&CDeformableModel::renderSkeleton),
@@ -71,7 +75,8 @@ TEST(CDeformableModel, PublicInterface) {
                        float (CDeformableModel::*)(int, common::CVector3f *, common::CVector3f *,
                                                    common::CVector3i *, std::uint8_t *)>);
     static_assert(std::is_same_v<decltype(&CDeformableModel::selectLOD),
-                                 int (CDeformableModel::*)(CBoundingBox3D *)>);
+                                 int (CDeformableModel::*)(const CBoundingBox3D &,
+                                                           const SActorRenderOwners &) const>);
     static_assert(
         std::is_same_v<decltype(&CDeformableModel::shatter),
                        void (CDeformableModel::*)(common::CVector3f *, common::CVector3f *, int,

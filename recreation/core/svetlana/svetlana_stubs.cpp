@@ -19,7 +19,7 @@ void CSvetlana::process(float /*delta_time*/) {
     notPorted("process");
 }
 
-int CSvetlana::renderOpaque() {
+int CSvetlana::renderOpaque(const SActorRenderOwners & /*owners*/) {
     notPorted("renderOpaque");
 }
 

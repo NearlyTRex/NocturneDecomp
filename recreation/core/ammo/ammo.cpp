@@ -165,7 +165,7 @@ void CAmmo::process(float /*delta_time*/) {
     notPorted("process");
 }
 
-int CAmmo::renderOpaque() {
+int CAmmo::renderOpaque(const SActorRenderOwners & /*owners*/) {
     notPorted("renderOpaque");
 }
 

@@ -1,6 +1,7 @@
 #include "core/actor/demonactortype.h"
 #include "core/scat/scat.h"
 #include "tests/mocks/core/notportedcalls.h"
+#include "tests/mocks/core/renderownersstandin.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/core/testheroarchive.h"
 
@@ -31,7 +32,8 @@ TEST(CScat, Constructors) {
 TEST(CScat, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CScat::setup), void (CScat::*)()>);
     static_assert(std::is_same_v<decltype(&CScat::process), void (CScat::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CScat::renderOpaque), int (CScat::*)()>);
+    static_assert(
+        std::is_same_v<decltype(&CScat::renderOpaque), int (CScat::*)(const SActorRenderOwners &)>);
     static_assert(
         std::is_same_v<decltype(&CScat::getActorType), const CDemonActorType &(CScat::*)() const>);
     static_assert(std::is_same_v<decltype(&CScat::archive), void (CScat::*)(CActorArchive &)>);
@@ -67,7 +69,8 @@ TEST(CScat, TheFunctionsNotPortedYetQuit) {
     const NotPortedCalls calls = {
         {"setup", [&] { hero.setup(); }},
         {"process", [&] { hero.process(0.0F); }},
-        {"renderOpaque", [&] { static_cast<void>(hero.renderOpaque()); }},
+        {"renderOpaque",
+         [&] { static_cast<void>(hero.renderOpaque(CRenderOwnersStandIn().get())); }},
         {"processDamage", [&] { hero.processDamage(nullptr); }},
         {"createDefaultWeapon", [&] { hero.createDefaultWeapon(); }},
         {"drawWeapon", [&] { hero.drawWeapon(0); }},

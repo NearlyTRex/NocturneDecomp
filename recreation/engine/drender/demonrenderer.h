@@ -36,6 +36,8 @@ public:
 
     // The buffer the polygons' corners index.
     [[nodiscard]] std::span<platform::SRenderVertex> getVertexBuffer() const;
+    // The projection's scale, in 16.16: the original's g_ProjectionScale.
+    [[nodiscard]] int getProjectionScale() const;
 
     // The buffer's corners filled in the active render colour where they are nearer than the
     // depth already there, writing their depth; nothing for a polygon facing away while plane
@@ -144,7 +146,8 @@ public:
     // the polygons facing the camera to the hardware renderer as one list.
     void renderQuadBatch(std::span<const platform::SMRGLPrimitiveQuad> primitives,
                          int render_flags);
-    void renderFaceList(platform::SInputFace *face_array, int face_count, int render_flags);
+    // As renderQuadBatch, for triangles with their own 0.16 texture coordinates.
+    void renderFaceList(std::span<const platform::SInputFace> faces, int render_flags);
     // The triangle with its own 0.16 texture coordinates, through the perspective scanline; -1
     // takes kDefaultTexturedFlags. While capturing it is kept instead.
     void renderTexturedFace(const platform::SInputFace &face, int render_flags);

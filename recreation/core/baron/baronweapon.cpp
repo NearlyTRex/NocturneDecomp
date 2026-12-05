@@ -51,7 +51,7 @@ void CBaronWeapon::process(float /*delta_time*/) {
     notPorted("process");
 }
 
-int CBaronWeapon::renderOpaque() {
+int CBaronWeapon::renderOpaque(const SActorRenderOwners & /*owners*/) {
     notPorted("renderOpaque");
 }
 

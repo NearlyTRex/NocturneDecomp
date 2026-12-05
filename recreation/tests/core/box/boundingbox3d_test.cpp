@@ -23,7 +23,7 @@ TEST(CBoundingBox3D, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CBoundingBox3D::isVisible),
                                  bool (CBoundingBox3D::*)(const SActorRenderOwners &) const>);
     static_assert(std::is_same_v<decltype(&CBoundingBox3D::getBoundingBoxScreenSize),
-                                 float (CBoundingBox3D::*)()>);
+                                 float (CBoundingBox3D::*)(const SActorRenderOwners &) const>);
     static_assert(std::is_same_v<decltype(&CBoundingBox3D::doesRayIntersect),
                                  float (CBoundingBox3D::*)(const common::CVector3f &,
                                                            const common::CVector3f &,

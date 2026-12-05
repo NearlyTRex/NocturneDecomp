@@ -37,21 +37,21 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 | 16 | `CGame::setScreenResolutionAndDisplayFangs`, `showOptionsScreen`, `CScript::skipCinematic`, `CGame::showFullscreenBitmap`, `CDemonMission::countDamageableEnemies`, `freeInventory`, `CGame::runGameSession`, `CGame::displayActStats` | 10 | 25 | 6938 | 14 | 4 | 56.0% | 14 | 4 |
 | 17 | `CGame::finishAct`, `CDemonMission::run`, `CGame::loadGame`, `CGame::showChapterSelect`, `showDeveloperToolsMenu` | 12 | 26 | 3707 | 9 | 6 | 34.6% | 13 | 5 |
 | 18 | `enterMainGameMenu`, `finalizeGameSystems` | 11 | 13 | 539 | 3 | 0 | 23.0% | 5 | 0 |
-| 19 | Not reached from startup: `engine/` | 23 | 278 | 19700 | 33 | 1 | 11.8% | 50 | 5 |
+| 19 | Not reached from startup: `engine/` | 23 | 278 | 19700 | 34 | 2 | 12.2% | 50 | 5 |
 | 20 | Not reached from startup: `support/` | 2 | 24 | 593 | 3 | 1 | 12.5% | 2 | 0 |
 | 21 | Not reached from startup: `cockpit/` | 4 | 178 | 11527 | 0 | 0 | 0.0% | 24 | 0 |
 | 22 | Not reached from startup: `shape/` | 2 | 42 | 3178 | 4 | 2 | 9.5% | 14 | 1 |
-| 23 | Not reached from startup: `core/` (part 1 of 9) | 18 | 295 | 16062 | 78 | 7 | 26.4% | 161 | 20 |
-| 24 | Not reached from startup: `core/` (part 2 of 9) | 11 | 277 | 24965 | 37 | 9 | 13.3% | 162 | 17 |
+| 23 | Not reached from startup: `core/` (part 1 of 9) | 18 | 295 | 16062 | 79 | 7 | 26.7% | 161 | 20 |
+| 24 | Not reached from startup: `core/` (part 2 of 9) | 11 | 277 | 24965 | 38 | 11 | 13.7% | 162 | 17 |
 | 25 | Not reached from startup: `core/` (part 3 of 9) | 24 | 278 | 24134 | 53 | 7 | 19.0% | 116 | 8 |
 | 26 | Not reached from startup: `core/` (part 4 of 9) | 17 | 289 | 19797 | 52 | 8 | 17.9% | 135 | 10 |
 | 27 | Not reached from startup: `core/` (part 5 of 9) | 21 | 261 | 17995 | 65 | 14 | 24.9% | 146 | 21 |
 | 28 | Not reached from startup: `core/` (part 6 of 9) | 17 | 297 | 21844 | 48 | 11 | 16.1% | 132 | 18 |
-| 29 | Not reached from startup: `core/` (part 7 of 9) | 20 | 296 | 26063 | 81 | 13 | 27.3% | 161 | 47 |
+| 29 | Not reached from startup: `core/` (part 7 of 9) | 20 | 296 | 26063 | 90 | 15 | 30.4% | 161 | 47 |
 | 30 | Not reached from startup: `core/` (part 8 of 9) | 20 | 300 | 31826 | 44 | 8 | 14.6% | 162 | 12 |
 | 31 | Not reached from startup: `core/` (part 9 of 9) | 5 | 111 | 10905 | 27 | 7 | 24.3% | 68 | 12 |
 | 32 | Not reached from startup: `wincore/` | 2 | 12 | 521 | 4 | 0 | 33.3% | 3 | 3 |
-| | **All** | | **4487** | **402625** | **1410** | **258** | **31.4%** | **2032** | **430** |
+| | **All** | | **4487** | **402625** | **1422** | **263** | **31.6%** | **2032** | **430** |
 
 ## Step 0: Math value types
 
@@ -991,7 +991,8 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - deferred: the cached mirror colour, with cacheMirrorLighting
     - deferred: lighting without the directional light, with the actors that set disable_directional_lighting
     - deferred: skipping small normals' normalisation while skip_normal_normalization is set, with CSvetlana::renderOpaque
-    - deferred: packed and triangle face lists, with the callers that pass them
+    - deferred: packed quad face lists, with the callers that pass them
+    - unverified: the face normals' float roundings, which reuse the quads' and may round an edge the original kept whole, by running the test against nocedit's own code
     - BW: [x] bw1 0x00553440 = bw2 0x00532190 (logic-change); [ ] bw3 0x00538dd0 (logic-change)
   - [ ] `renderEnvMapPrimitives` 0x00570040 (156)
   - [ ] `renderEnvMapBatchQuad` 0x00570010 (16)
@@ -3957,7 +3958,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 - free functions
   - [x] `staticInit` 0x004417e0 (11)
 
-### `engine/drender.cpp` (18 functions, 1601 instructions, 4 done, 0 partial)
+### `engine/drender.cpp` (18 functions, 1601 instructions, 4 done, 1 partial)
 - class `CDemonRenderer`
   - [x] `ctor` 0x0048a6c0 (10)
   - [ ] `setProjectionMode` 0x0048a700 (14)
@@ -3980,7 +3981,9 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [ ] bw3 0x0046d550 (operand-change)
   - [ ] `processVisiblePrimitive` 0x0048d700 (50)
   - [ ] `renderTriangleBatch` 0x0048ce20 (46)
-  - [ ] `renderFaceList` 0x0048d170 (218)
+  - [~] `renderFaceList` 0x0048d170 (218)
+    - deferred: keeping the buffer's own texture coordinates while skip_uv_extraction is set, with CCharacter::renderEthereal
+    - deferred: the scanline's light level and solid colour, 0 until set, with the scene camera's fog setup
 - free functions
   - [x] `staticInit` 0x0048a6b0 (4)
 
@@ -4126,11 +4129,11 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [ ] bw1 0x0053eda0 = bw2 0x0051d7a0 = bw3 0x00516b00 (const-change)
   - [ ] `findEdgeInTable` 0x00553410 (22)
 
-### `engine/special.cpp` (17 functions, 761 instructions, 0 done, 0 partial)
+### `engine/special.cpp` (17 functions, 761 instructions, 1 done, 0 partial)
 - free functions
   - [ ] `renderPerspectiveCorrectScanline32` 0x005b50ec (144)
   - [ ] `renderPerspectiveCorrectScanline16` 0x005b5322 (145)
-  - [ ] `drawPolyList2` 0x005b7780 (110)
+  - [x] `drawPolyList2` 0x005b7780 (110)
   - [ ] `drawFullScreenQuad` 0x005b7a50 (43)
   - [ ] `clearScreenRegion` 0x005b3f37 (50)
   - [ ] `clearZBox` 0x005b7c00 (21)
@@ -4964,7 +4967,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [ ] `setup` 0x0041bd90 (135)
     - BW: [ ] bw3 0x00417630 (logic-change)
 
-### `core/box.cpp` (12 functions, 1030 instructions, 3 done, 1 partial)
+### `core/box.cpp` (12 functions, 1030 instructions, 4 done, 1 partial)
 - class `CBox`
   - [~] `loadFromFile` 0x0041fe90 (122)
     - deferred: the velocity along the box's axes turned into the world's, with CBox::processPhysics
@@ -4978,7 +4981,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [ ] bw1 0x0041dcf0 = bw2 0x005b1eb0 = bw3 0x0041b030 (logic-change)
 - class `CBoundingBox3D`
   - [x] `reset` 0x00420fb0 (11)
-  - [ ] `getBoundingBoxScreenSize` 0x00420840 (82)
+  - [x] `getBoundingBoxScreenSize` 0x00420840 (82)
     - BW: [ ] bw1 0x00420dc0 = bw2 0x0041ae50 (logic-change); [ ] bw3 0x0041e100 (logic-change)
   - [ ] `normalize` 0x00420d70 (37)
   - [ ] `computeFromPoints` 0x00420dc0 (90)
@@ -5139,7 +5142,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [ ] `getBugState` 0x00427b60 (3)
   - [ ] `swapIntegers` 0x00427b80 (8)
 
-### `core/charactr.cpp` (91 functions, 8559 instructions, 9 done, 4 partial)
+### `core/charactr.cpp` (91 functions, 8559 instructions, 10 done, 6 partial)
 - class `CCharacter`
   - [~] `ctor` 0x00427e20 (125)
     - deferred: the collision points, fires and flames, and the defaults the constructor gives the movement, walking, looking, carrying bones, smoking fields and the layer action fields other than the current action and its time, with the steps that read them
@@ -5200,15 +5203,23 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [ ] bw2 0x004264d0 (operand-change); [ ] bw3 0x0042f010 (logic-change)
   - [ ] `renderEthereal` 0x0042af60 (110)
     - BW: [ ] bw3 0x0042f310 (logic-change)
-  - [ ] `renderCharacter` 0x00429aa0 (57)
+  - [~] `renderCharacter` 0x00429aa0 (57)
+    - deferred: no body once the fire has burned it away, with the fire's burning
+    - deferred: the cloth over the body, with CClothList::render
+    - deferred: the char of a burn and the shimmer of a stagger outside the shadow pass, with renderBurn and renderEthereal
+    - deferred: the models held at its bones, with renderAttachedModels
+    - deferred: its collision while the game shows collisions, with renderCollision
     - BW: [ ] bw1 0x0042e960 = bw2 0x00424bd0 (logic-change); [ ] bw3 0x0042d8e0 (logic-change)
-  - [ ] `renderOpaque` 0x0042a2c0 (68)
+  - [~] `renderOpaque` 0x0042a2c0 (68)
+    - deferred: keeping whether it was drawn while a mirror's reflection is drawn, with the alpha mask setupMirrorRendering sets
+    - deferred: the motion's debug drawing and the target points outside the shadow pass, with the motion debug switch and CMotionController::render
     - BW: [ ] bw1 0x0042f240 = bw3 0x0042e220 (logic-change); [ ] bw2 0x004254b0 (logic-change)
   - [ ] `getPartDominantBone` 0x0042a3f0 (12)
     - BW: [ ] bw2 0x00425a70 (const-change)
   - [ ] `renderFlames` 0x0042b110 (41)
     - BW: [ ] bw2 0x00426990 (operand-change)
-  - [ ] `renderTransparent` 0x0042b0e0 (15)
+  - [~] `renderTransparent` 0x0042b0e0 (15)
+    - deferred: the flames on a burning character the opaque pass drew, with renderFlames and the fire's count
     - BW: [ ] bw1 0x004301e0 = bw3 0x0042f510 (logic-change); [ ] bw2 0x004268b0 (logic-change)
   - [x] `getBoundingBox` 0x0042b8a0 (24)
     - BW: [x] bw1 0x00430c10 = bw2 0x004271e0 = bw3 0x0042ff40 (logic-change)
@@ -5243,8 +5254,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [ ] bw1 0x00433c60 = bw3 0x00433130 (operand-change); [ ] bw2 0x00429c70 (operand-change)
   - [ ] `canLookAt` 0x0042de50 (46)
   - [ ] `spawnFlies` 0x0042df90 (11)
-  - [~] `renderBackground` 0x0042a390 (31)
-    - deferred: drawing the character while its box is visible, with renderCharacter
+  - [x] `renderBackground` 0x0042a390 (31)
     - BW: [x] bw1 0x0042f320 = bw2 0x00425a00 = bw3 0x0042e300 (logic-change)
   - [x] `doNothing` 0x0042bf70 (1)
   - [ ] `buildLayerActionTransitionCosts` 0x0042e670 (134)
@@ -7806,11 +7816,13 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [ ] bw1 0x0054b9e0 (logic-change); [ ] bw2 0x0052a6f0 (logic-change); [ ] bw3 0x005310d0 (logic-change)
   - [x] `staticInit` 0x00567d40 (9)
 
-### `core/set.cpp` (15 functions, 1251 instructions, 2 done, 2 partial)
+### `core/set.cpp` (15 functions, 1251 instructions, 2 done, 3 partial)
 - class `CDemonSet`
   - [ ] `renderEnvMapTriangles` 0x005702b0 (289)
     - BW: [ ] bw1 0x00554d30 = bw2 0x00533a80 = bw3 0x0053a6c0 (logic-change)
-  - [ ] `renderFaceListOrEnvMap` 0x00570870 (42)
+  - [~] `renderFaceListOrEnvMap` 0x00570870 (42)
+    - deferred: drawing nothing while the game suppresses set geometry, with CGame's cheats and game session
+    - deferred: the env-mapped drawing in the game's env-map render modes, outside the shadow pass, with renderEnvMapTriangles and the code that sets CGame's render_mode
   - [ ] `cacheMirrorLighting` 0x00570cd0 (40)
   - [ ] `renderTexturedPrimitiveListVariant` 0x00570960 (51)
   - [ ] `ctor` 0x005690c0 (112)
@@ -7944,7 +7956,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [ ] bw1 0x00562570 = bw3 0x00547190 (logic-change); [ ] bw2 0x0053ff80 (logic-change)
   - [x] `staticInit` 0x00588cd0 (9)
 
-### `core/skeleton.cpp` (88 functions, 8882 instructions, 47 done, 2 partial)
+### `core/skeleton.cpp` (88 functions, 8882 instructions, 56 done, 3 partial)
 - class `CDeformableModelInstance`
   - [x] `showAllParts` 0x005a0410 (8)
     - BW: [x] bw1 0x00569ae0 = bw3 0x0054e670 (const-change)
@@ -7974,11 +7986,11 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [x] bw1 0x0056a410 = bw2 0x00547d70 = bw3 0x0054efa0 (logic-change)
   - [x] `dtor` 0x0059de40 (41)
     - BW: [x] bw1 0x005673f0 = bw2 0x00544d50 = bw3 0x0054bf80 (logic-change)
-  - [ ] `skinAndRotateVertices` 0x005a0250 (24)
-  - [ ] `skinAndLightVertices` 0x005a02a0 (24)
-  - [ ] `skinAndInitWRecip` 0x005a02f0 (24)
-  - [ ] `renderPolygons` 0x005a0340 (36)
-  - [ ] `renderWithOptions` 0x005a0150 (49)
+  - [x] `skinAndRotateVertices` 0x005a0250 (24)
+  - [x] `skinAndLightVertices` 0x005a02a0 (24)
+  - [x] `skinAndInitWRecip` 0x005a02f0 (24)
+  - [x] `renderPolygons` 0x005a0340 (36)
+  - [x] `renderWithOptions` 0x005a0150 (49)
   - [ ] `scalePoseDataForHierarchy` 0x005a00f0 (34)
   - [ ] `getBoneTransform` 0x005a1510 (102)
     - BW: [ ] bw1 0x0056acc0 = bw2 0x00548620 = bw3 0x0054f850 (logic-change)
@@ -8053,12 +8065,13 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 - class `CDeformableModel`
   - [ ] `shatter` 0x0059cec0 (341)
     - BW: [ ] bw1 0x00566420 = bw2 0x00543d80 = bw3 0x0054afb0 (logic-change)
-  - [ ] `selectLOD` 0x0059ce40 (50)
+  - [x] `selectLOD` 0x0059ce40 (50)
     - BW: [ ] bw1 0x00566380 = bw3 0x0054af10 (logic-change)
-  - [ ] `rotateVertices` 0x0059ab20 (17)
-  - [ ] `lightVertices` 0x0059ab50 (27)
-  - [ ] `initVertexWRecip` 0x0059ab90 (31)
-  - [ ] `renderParts` 0x0059abf0 (577)
+  - [x] `rotateVertices` 0x0059ab20 (17)
+  - [x] `lightVertices` 0x0059ab50 (27)
+  - [x] `initVertexWRecip` 0x0059ab90 (31)
+  - [~] `renderParts` 0x0059abf0 (577)
+    - deferred: a shadow-only level drawn outside the shadow pass, each triangle a solid colour from its normal, with the callers that choose a level themselves
     - BW: [ ] bw1 0x005640d0 = bw2 0x00541a60 = bw3 0x00548c70 (operand-change)
   - [ ] `getPartPtr` 0x0059c220 (9)
     - BW: [ ] bw1 0x00565760 = bw2 0x005430e0 = bw3 0x0054a2f0 (const-change)

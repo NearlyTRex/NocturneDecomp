@@ -23,7 +23,7 @@ public:
     CBarrier &operator=(CBarrier &&) = delete;
 
     void setup() override;
-    int renderTransparent() override;
+    int renderTransparent(const SActorRenderOwners &owners) override;
     // Its size about its foot, a tenth below and a tenth above.
     CBoundingBox3D *getBoundingBox(CBoundingBox3D *out_box) override;
     ECollisionType getCollisionType(SCollisionInfo *collision_info) override;

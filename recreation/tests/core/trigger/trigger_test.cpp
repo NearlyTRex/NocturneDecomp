@@ -5,6 +5,7 @@
 #include "core/trigger/triggereventtype.h"
 #include "core/trigger/triggershape.h"
 #include "tests/mocks/core/notportedcalls.h"
+#include "tests/mocks/core/renderownersstandin.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/core/testfieldsarchive.h"
 
@@ -194,7 +195,8 @@ TEST(CTrigger, TheFunctionsNotPortedYetQuit) {
     CTrigger trigger;
     const NotPortedCalls calls = {
         {"process", [&] { trigger.process(0.0F); }},
-        {"renderTransparent", [&] { static_cast<void>(trigger.renderTransparent()); }},
+        {"renderTransparent",
+         [&] { static_cast<void>(trigger.renderTransparent(CRenderOwnersStandIn().get())); }},
         {"getCollisionType", [&] { static_cast<void>(trigger.getCollisionType(nullptr)); }},
         {"getTargetPoints", [&] { static_cast<void>(trigger.getTargetPoints(nullptr)); }},
         {"evaluateTriggerCondition",
@@ -221,7 +223,8 @@ TEST(CTrigger, Constructors) {
 TEST(CTrigger, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CTrigger::setup), void (CTrigger::*)()>);
     static_assert(std::is_same_v<decltype(&CTrigger::process), void (CTrigger::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CTrigger::renderTransparent), int (CTrigger::*)()>);
+    static_assert(std::is_same_v<decltype(&CTrigger::renderTransparent),
+                                 int (CTrigger::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CTrigger::getBoundingBox),
                                  CBoundingBox3D *(CTrigger::*)(CBoundingBox3D *)>);
     static_assert(std::is_same_v<decltype(&CTrigger::getCollisionType),

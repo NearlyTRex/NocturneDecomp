@@ -15,7 +15,7 @@ namespace {
 
 } // namespace
 
-int CBackgroundActor::renderOpaque() {
+int CBackgroundActor::renderOpaque(const SActorRenderOwners & /*owners*/) {
     notPorted("renderOpaque");
 }
 

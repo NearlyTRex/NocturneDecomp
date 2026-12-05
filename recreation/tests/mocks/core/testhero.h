@@ -25,11 +25,11 @@ public:
         return kTestHeroType;
     }
 
-    int renderOpaque() override {
+    int renderOpaque(const SActorRenderOwners & /*owners*/) override {
         return 0;
     }
 
-    int renderTransparent() override {
+    int renderTransparent(const SActorRenderOwners & /*owners*/) override {
         return 0;
     }
 

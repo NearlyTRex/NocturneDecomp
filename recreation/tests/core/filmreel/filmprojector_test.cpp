@@ -28,8 +28,8 @@ TEST(CFilmProjector, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CFilmProjector::setup), void (CFilmProjector::*)()>);
     static_assert(
         std::is_same_v<decltype(&CFilmProjector::process), void (CFilmProjector::*)(float)>);
-    static_assert(
-        std::is_same_v<decltype(&CFilmProjector::renderOpaque), int (CFilmProjector::*)()>);
+    static_assert(std::is_same_v<decltype(&CFilmProjector::renderOpaque),
+                                 int (CFilmProjector::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CFilmProjector::getBoundingBox),
                                  CBoundingBox3D *(CFilmProjector::*)(CBoundingBox3D *)>);
     static_assert(std::is_same_v<decltype(&CFilmProjector::getActorType),

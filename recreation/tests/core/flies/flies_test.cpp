@@ -27,7 +27,8 @@ TEST(CFlies, Constructors) {
 TEST(CFlies, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CFlies::setup), void (CFlies::*)()>);
     static_assert(std::is_same_v<decltype(&CFlies::process), void (CFlies::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CFlies::renderOpaque), int (CFlies::*)()>);
+    static_assert(std::is_same_v<decltype(&CFlies::renderOpaque),
+                                 int (CFlies::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CFlies::getBoundingBox),
                                  CBoundingBox3D *(CFlies::*)(CBoundingBox3D *)>);
     static_assert(std::is_same_v<decltype(&CFlies::getCollisionType),

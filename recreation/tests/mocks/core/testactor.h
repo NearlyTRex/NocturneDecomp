@@ -90,12 +90,13 @@ public:
     }
 
     // Without one, the actor draws nothing opaque or tinted, as every actor does.
-    int renderOpaque() override {
-        return on_render_opaque_ ? on_render_opaque_() : CDemonActor::renderOpaque();
+    int renderOpaque(const SActorRenderOwners &owners) override {
+        return on_render_opaque_ ? on_render_opaque_() : CDemonActor::renderOpaque(owners);
     }
 
-    int renderTransparent() override {
-        return on_render_transparent_ ? on_render_transparent_() : CDemonActor::renderTransparent();
+    int renderTransparent(const SActorRenderOwners &owners) override {
+        return on_render_transparent_ ? on_render_transparent_()
+                                      : CDemonActor::renderTransparent(owners);
     }
 
     void onRenderOpaque(std::function<int()> on_render_opaque) {

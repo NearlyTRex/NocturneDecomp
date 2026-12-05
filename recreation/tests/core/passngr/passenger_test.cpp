@@ -27,7 +27,8 @@ TEST(CPassenger, Constructors) {
 TEST(CPassenger, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CPassenger::setup), void (CPassenger::*)()>);
     static_assert(std::is_same_v<decltype(&CPassenger::process), void (CPassenger::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CPassenger::renderOpaque), int (CPassenger::*)()>);
+    static_assert(std::is_same_v<decltype(&CPassenger::renderOpaque),
+                                 int (CPassenger::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CPassenger::getActorType),
                                  const CDemonActorType &(CPassenger::*)() const>);
     static_assert(

@@ -27,7 +27,8 @@ TEST(CVampireBoss, Constructors) {
 TEST(CVampireBoss, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CVampireBoss::setup), void (CVampireBoss::*)()>);
     static_assert(std::is_same_v<decltype(&CVampireBoss::process), void (CVampireBoss::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CVampireBoss::renderOpaque), int (CVampireBoss::*)()>);
+    static_assert(std::is_same_v<decltype(&CVampireBoss::renderOpaque),
+                                 int (CVampireBoss::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CVampireBoss::getCollisionType),
                                  ECollisionType (CVampireBoss::*)(SCollisionInfo *)>);
     static_assert(std::is_same_v<decltype(&CVampireBoss::getTargetPoints),

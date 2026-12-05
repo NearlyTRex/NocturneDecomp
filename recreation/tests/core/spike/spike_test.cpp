@@ -27,7 +27,8 @@ TEST(CSpike, Constructors) {
 TEST(CSpike, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CSpike::setup), void (CSpike::*)()>);
     static_assert(std::is_same_v<decltype(&CSpike::process), void (CSpike::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CSpike::renderOpaque), int (CSpike::*)()>);
+    static_assert(std::is_same_v<decltype(&CSpike::renderOpaque),
+                                 int (CSpike::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CSpike::getBoundingBox),
                                  CBoundingBox3D *(CSpike::*)(CBoundingBox3D *)>);
     static_assert(std::is_same_v<decltype(&CSpike::getCollisionType),

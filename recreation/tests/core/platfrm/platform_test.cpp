@@ -10,6 +10,7 @@
 #include "tests/mocks/core/keyframedactorfixture.h"
 #include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/oneframemodel.h"
+#include "tests/mocks/core/renderownersstandin.h"
 #include "tests/mocks/core/testactor.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/core/testfieldsarchive.h"
@@ -271,7 +272,8 @@ TEST(CPlatform, TheFunctionsNotPortedYetQuit) {
     CPlatform platform{classes.get()};
     const NotPortedCalls calls = {
         {"process", [&] { platform.process(0.0F); }},
-        {"renderOpaque", [&] { static_cast<void>(platform.renderOpaque()); }},
+        {"renderOpaque",
+         [&] { static_cast<void>(platform.renderOpaque(CRenderOwnersStandIn().get())); }},
         {"getCollisionType", [&] { static_cast<void>(platform.getCollisionType(nullptr)); }},
     };
     expectEachQuitsNotPorted("CPlatform", calls);
@@ -305,7 +307,8 @@ TEST(CPlatform, Constructors) {
 TEST(CPlatform, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CPlatform::setup), void (CPlatform::*)()>);
     static_assert(std::is_same_v<decltype(&CPlatform::process), void (CPlatform::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CPlatform::renderOpaque), int (CPlatform::*)()>);
+    static_assert(std::is_same_v<decltype(&CPlatform::renderOpaque),
+                                 int (CPlatform::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CPlatform::renderBackground),
                                  void (CPlatform::*)(int, const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CPlatform::getBoundingBox),

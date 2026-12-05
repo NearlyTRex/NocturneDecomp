@@ -27,7 +27,8 @@ TEST(CHostage, Constructors) {
 TEST(CHostage, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CHostage::setup), void (CHostage::*)()>);
     static_assert(std::is_same_v<decltype(&CHostage::process), void (CHostage::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CHostage::renderOpaque), int (CHostage::*)()>);
+    static_assert(std::is_same_v<decltype(&CHostage::renderOpaque),
+                                 int (CHostage::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CHostage::renderBackground),
                                  void (CHostage::*)(int, const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CHostage::getActorType),

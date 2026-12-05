@@ -23,7 +23,7 @@ public:
     CWayPoint &operator=(CWayPoint &&) = delete;
 
     void setup() override;
-    int renderOpaque() override;
+    int renderOpaque(const SActorRenderOwners &owners) override;
     [[nodiscard]] const CDemonActorType &getActorType() const override;
     void archive(CActorArchive &actor_archive) override;
 

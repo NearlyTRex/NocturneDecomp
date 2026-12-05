@@ -4,6 +4,7 @@
 #include "engine/2d/2d.h"
 #include "engine/3d/3d.h"
 #include "engine/light/light.h"
+#include "engine/matrix/matrix.h"
 #include "engine/screendevice.h"
 #include "engine/texture/texture.h"
 #include "platform/rendervertex.h"
@@ -36,6 +37,10 @@ CDemonRenderer::CDemonRenderer(CMatrix &matrix, CLight &light, C2d &two_d, C3d &
 
 std::span<platform::SRenderVertex> CDemonRenderer::getVertexBuffer() const {
     return vertex_buffer_;
+}
+
+int CDemonRenderer::getProjectionScale() const {
+    return matrix_.getProjectionScale();
 }
 
 // nocedit 0x0048c9f0

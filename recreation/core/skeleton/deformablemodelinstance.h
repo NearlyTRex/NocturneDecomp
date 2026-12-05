@@ -76,12 +76,18 @@ public:
                                   int bone_index,
                                   CDeformableModel::MotionBlendWeightFunc *blend_callback);
     void scalePoseDataForHierarchy(float scale_factor, int target_bone_index);
-    void renderWithOptions(int lod_index, std::uint32_t render_flags, int lighting_mode,
-                           int render_pass);
+    // The model posed and drawn at the level, or below 0 at the one its size on the screen picks.
+    void renderWithOptions(int lod_index, std::uint32_t render_flags, bool lit,
+                           bool skip_texture_capture, const SActorRenderOwners &owners);
     // The level's vertices as the pose has them, into the skinned vertices.
     void skinVerticesForLOD(int lod_index);
-    void skinAndRotateVertices(int lod_index);
-    void renderPolygons(int render_flags, int skip_texture_capture);
+    // Each skins the level unless it is the one last skinned, then hands its vertices on.
+    void skinAndRotateVertices(int lod_index, CDemonSet &set);
+    void skinAndLightVertices(int lod_index, CDemonSet &set);
+    void skinAndInitWRecip(int lod_index, const SActorRenderOwners &owners);
+    // The level last skinned drawn from the renderer's buffer.
+    void renderPolygons(int render_flags, bool skip_texture_capture,
+                        const SActorRenderOwners &owners);
     void showAllParts();
     void clearAllTextureSetIndices();
     // Finds the model named and starts from it.
@@ -151,6 +157,7 @@ private:
     static constexpr int kNoSkinnedLod = -1;
 
     void restBones(const CSkeleton &skeleton, int bone_index);
+    void skinIfNeeded(int lod_index);
     // The motion's turns, relative to their parents', carried onto the pose's: for the bone and
     // those below it, the share of the way there the weight gives.
     void poseRelativeToParents(const CSkeleton &skeleton, const SInterpolationFrames &frames,

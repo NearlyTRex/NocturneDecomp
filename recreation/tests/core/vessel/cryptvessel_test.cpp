@@ -27,9 +27,10 @@ TEST(CCryptVessel, Constructors) {
 TEST(CCryptVessel, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CCryptVessel::setup), void (CCryptVessel::*)()>);
     static_assert(std::is_same_v<decltype(&CCryptVessel::process), void (CCryptVessel::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CCryptVessel::renderOpaque), int (CCryptVessel::*)()>);
-    static_assert(
-        std::is_same_v<decltype(&CCryptVessel::renderTransparent), int (CCryptVessel::*)()>);
+    static_assert(std::is_same_v<decltype(&CCryptVessel::renderOpaque),
+                                 int (CCryptVessel::*)(const SActorRenderOwners &)>);
+    static_assert(std::is_same_v<decltype(&CCryptVessel::renderTransparent),
+                                 int (CCryptVessel::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CCryptVessel::renderBackground),
                                  void (CCryptVessel::*)(int, const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CCryptVessel::getBoundingBox),

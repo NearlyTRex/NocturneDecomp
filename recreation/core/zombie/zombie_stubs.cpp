@@ -19,11 +19,11 @@ void CZombie::process(float /*delta_time*/) {
     notPorted("process");
 }
 
-int CZombie::renderOpaque() {
+int CZombie::renderOpaque(const SActorRenderOwners & /*owners*/) {
     notPorted("renderOpaque");
 }
 
-int CZombie::renderTransparent() {
+int CZombie::renderTransparent(const SActorRenderOwners & /*owners*/) {
     notPorted("renderTransparent");
 }
 

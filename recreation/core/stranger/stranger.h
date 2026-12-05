@@ -36,8 +36,8 @@ public:
 
     void setup() override;
     void process(float delta_time) override;
-    int renderOpaque() override;
-    int renderTransparent() override;
+    int renderOpaque(const SActorRenderOwners &owners) override;
+    int renderTransparent(const SActorRenderOwners &owners) override;
     void setPositionAndOrientation(common::CVector3f *new_position,
                                    common::CVector3f *new_orientation) override;
     void drop(CDemonActor *carrier, common::CVector3f *drop_position) override;

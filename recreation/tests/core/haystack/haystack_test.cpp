@@ -1,6 +1,7 @@
 #include "core/actor/demonactortype.h"
 #include "core/haystack/haystack.h"
 #include "tests/mocks/core/notportedcalls.h"
+#include "tests/mocks/core/renderownersstandin.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/core/testheroarchive.h"
 
@@ -31,7 +32,8 @@ TEST(CHaystack, Constructors) {
 TEST(CHaystack, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CHaystack::setup), void (CHaystack::*)()>);
     static_assert(std::is_same_v<decltype(&CHaystack::process), void (CHaystack::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CHaystack::renderOpaque), int (CHaystack::*)()>);
+    static_assert(std::is_same_v<decltype(&CHaystack::renderOpaque),
+                                 int (CHaystack::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CHaystack::getActorType),
                                  const CDemonActorType &(CHaystack::*)() const>);
     static_assert(
@@ -67,7 +69,8 @@ TEST(CHaystack, TheFunctionsNotPortedYetQuit) {
     CHaystack hero(classes.get());
     const NotPortedCalls calls = {
         {"process", [&] { hero.process(0.0F); }},
-        {"renderOpaque", [&] { static_cast<void>(hero.renderOpaque()); }},
+        {"renderOpaque",
+         [&] { static_cast<void>(hero.renderOpaque(CRenderOwnersStandIn().get())); }},
         {"processDamage", [&] { hero.processDamage(nullptr); }},
         {"drawWeapon", [&] { hero.drawWeapon(0); }},
         {"isWeaponDrawn", [&] { static_cast<void>(hero.isWeaponDrawn()); }},

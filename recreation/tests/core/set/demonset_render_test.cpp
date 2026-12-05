@@ -16,6 +16,7 @@
 #include "engine/console/console.h"
 #include "engine/drender/demonrenderer.h"
 #include "engine/special/special.h"
+#include "platform/inputface.h"
 #include "platform/mrglheaderprimitive.h"
 #include "platform/mrglprimitivequad.h"
 #include "platform/rendervertex.h"
@@ -79,6 +80,20 @@ TEST_F(CDemonSetRenderTest, APrimitiveBatchIsDrawnAsTheRenderersQuadBatch) {
         .Times(2);
     set_.renderPrimitiveBatch(polys, -1);
     EXPECT_EQ(vertex_buffer_[1].u, 9);
+}
+
+// Each face reaches the hardware renderer through the renderer's face list.
+TEST_F(CDemonSetRenderTest, AFaceListIsDrawnAsTheRenderersFaceList) {
+    startRenderer();
+    vertex_buffer_[1] = at(10, 2);
+    vertex_buffer_[2] = at(14, 6);
+    vertex_buffer_[3] = at(10, 6);
+    const std::vector<platform::SInputFace> faces(
+        2, platform::SInputFace{
+               .vertex_indices = {.vertex_index_0 = 1, .vertex_index_1 = 2, .vertex_index_2 = 3}});
+    EXPECT_CALL(renderer_, drawPolygon2(_, 3, engine::CDemonRenderer::kDefaultTexturedFlags))
+        .Times(2);
+    set_.renderFaceListOrEnvMap(faces, -1);
 }
 
 // Through the renderer's depth test: a corner's reciprocal depth is its depth, and a nearer depth

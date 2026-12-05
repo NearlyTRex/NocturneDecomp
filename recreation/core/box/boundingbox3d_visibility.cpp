@@ -17,6 +17,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <span>
@@ -47,6 +48,10 @@ constexpr int kFoggedOut = 65000;
 constexpr float kFixedToWorld = 1.0F / 256.0F;
 // A projected point's screen position is 16.16.
 constexpr int kScreenFractionBits = 16;
+// World units to 24.8.
+constexpr float kWorldToFixed = 256.0F;
+// The size of a box whose centre is behind the eye: every level of detail's height is below it.
+constexpr float kBehindEyeSize = 99999.0F;
 
 // The face's plane through the box's corner on its side, in 24.8.
 platform::SClipPlane facePlane(const SBoxFace &face, const common::CVector3i &low,
@@ -190,6 +195,28 @@ bool CBoundingBox3D::isVisibleWithCamera(const SActorRenderOwners &owners) const
     owners.renderer.enableFaceCapture(true);
     owners.renderer.setPlaneCullingEnabled(true);
     return visible;
+}
+
+// The centre is stored as floats before it goes to 24.8, rounded to nearest.
+// nocedit 0x00420840
+float CBoundingBox3D::getBoundingBoxScreenSize(const SActorRenderOwners &owners) const {
+    const auto toFixed = [](float low, float high) {
+        const auto centre = static_cast<float>((double{low} + high) * 0.5);
+        return static_cast<int>(std::nearbyint(centre * kWorldToFixed));
+    };
+    const common::CVector3i centre{
+        .x = toFixed(min.x, max.x), .y = toFixed(min.y, max.y), .z = toFixed(min.z, max.z)};
+    platform::SProjectedVertex &projected =
+        owners.renderer.getVertexBuffer().back().projected_vertex;
+    owners.special.transformAndProjectPoint(projected, centre);
+    if (projected.transformed_z <= 0) {
+        return kBehindEyeSize;
+    }
+    const double depth = projected.transformed_z * double{kFixedToWorld};
+    const double size = (double{max.y} - min.y) / depth *
+                        owners.two_d.getProjection().neg_half_height_fixed /
+                        owners.renderer.getProjectionScale();
+    return static_cast<float>(std::abs(size));
 }
 
 } // namespace nocturne::core

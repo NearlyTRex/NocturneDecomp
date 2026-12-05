@@ -1,6 +1,7 @@
 #include "core/actor/demonactortype.h"
 #include "core/baron/baron.h"
 #include "tests/mocks/core/notportedcalls.h"
+#include "tests/mocks/core/renderownersstandin.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/core/testheroarchive.h"
 
@@ -31,8 +32,10 @@ TEST(CBaron, Constructors) {
 TEST(CBaron, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CBaron::setup), void (CBaron::*)()>);
     static_assert(std::is_same_v<decltype(&CBaron::process), void (CBaron::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CBaron::renderOpaque), int (CBaron::*)()>);
-    static_assert(std::is_same_v<decltype(&CBaron::renderTransparent), int (CBaron::*)()>);
+    static_assert(std::is_same_v<decltype(&CBaron::renderOpaque),
+                                 int (CBaron::*)(const SActorRenderOwners &)>);
+    static_assert(std::is_same_v<decltype(&CBaron::renderTransparent),
+                                 int (CBaron::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CBaron::getCollisionType),
                                  ECollisionType (CBaron::*)(SCollisionInfo *)>);
     static_assert(std::is_same_v<decltype(&CBaron::getActorType),
@@ -97,8 +100,10 @@ TEST(CBaron, TheFunctionsNotPortedYetQuit) {
     const NotPortedCalls calls = {
         {"setup", [&] { hero.setup(); }},
         {"process", [&] { hero.process(0.0F); }},
-        {"renderOpaque", [&] { static_cast<void>(hero.renderOpaque()); }},
-        {"renderTransparent", [&] { static_cast<void>(hero.renderTransparent()); }},
+        {"renderOpaque",
+         [&] { static_cast<void>(hero.renderOpaque(CRenderOwnersStandIn().get())); }},
+        {"renderTransparent",
+         [&] { static_cast<void>(hero.renderTransparent(CRenderOwnersStandIn().get())); }},
         {"getCollisionType", [&] { static_cast<void>(hero.getCollisionType(nullptr)); }},
         {"isGrabbable", [&] { static_cast<void>(hero.isGrabbable(nullptr)); }},
         {"processDamage", [&] { hero.processDamage(nullptr); }},

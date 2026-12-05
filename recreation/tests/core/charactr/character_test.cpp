@@ -31,6 +31,7 @@
 
 #include <array>
 #include <format>
+#include <functional>
 #include <string>
 #include <string_view>
 #include <type_traits>
@@ -56,8 +57,10 @@ TEST(CCharacter, IsAbstract) {
 
 TEST(CCharacter, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CCharacter::setup), void (CCharacter::*)()>);
-    static_assert(std::is_same_v<decltype(&CCharacter::renderOpaque), int (CCharacter::*)()>);
-    static_assert(std::is_same_v<decltype(&CCharacter::renderTransparent), int (CCharacter::*)()>);
+    static_assert(std::is_same_v<decltype(&CCharacter::renderOpaque),
+                                 int (CCharacter::*)(const SActorRenderOwners &)>);
+    static_assert(std::is_same_v<decltype(&CCharacter::renderTransparent),
+                                 int (CCharacter::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CCharacter::renderBackground),
                                  void (CCharacter::*)(int, const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CCharacter::getBoundingBox),
@@ -133,7 +136,8 @@ TEST(CCharacter, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CCharacter::preProcess), void (CCharacter::*)()>);
     static_assert(
         std::is_same_v<decltype(&CCharacter::processCharacter), int (CCharacter::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CCharacter::renderCharacter), void (CCharacter::*)()>);
+    static_assert(std::is_same_v<decltype(&CCharacter::renderCharacter),
+                                 void (CCharacter::*)(const SActorRenderOwners &)>);
     static_assert(
         std::is_same_v<decltype(&CCharacter::renderAttachedModels), void (CCharacter::*)()>);
     static_assert(std::is_same_v<decltype(&CCharacter::igniteBone),
@@ -393,8 +397,6 @@ TEST(CCharacter, TheFunctionsNotPortedYetQuit) {
     CTestClasses classes;
     CTestCharacter character(classes.get());
     const NotPortedCalls calls = {
-        {"renderOpaque", [&] { static_cast<void>(character.renderOpaque()); }},
-        {"renderTransparent", [&] { static_cast<void>(character.renderTransparent()); }},
         {"getCollisionType", [&] { static_cast<void>(character.getCollisionType(nullptr)); }},
         {"canLookAt", [&] { static_cast<void>(character.canLookAt()); }},
         {"drop", [&] { character.drop(nullptr, nullptr); }},
@@ -428,7 +430,7 @@ TEST(CCharacter, TheFunctionsNotPortedYetQuit) {
         {"setWalkTimeout", [&] { character.setWalkTimeout(0.0F); }},
         {"isWalkComplete", [&] { static_cast<void>(character.isWalkComplete()); }},
     };
-    EXPECT_EQ(calls.size(), 30U);
+    EXPECT_EQ(calls.size(), 28U);
     expectEachQuitsNotPorted("CCharacter", calls);
 }
 
@@ -495,16 +497,35 @@ TEST_F(CCharacterBackgroundTest, ACharacterNotInTheBackdropIsLeftOut) {
     EXPECT_FALSE(boxTested());
 }
 
-// Its draw isn't ported, so a body seen in the backdrop quits there.
+// The test body has no model, so drawing it quits as it reaches for one.
+void expectTheModelIsDrawn(const std::function<void()> &render) {
+    EXPECT_THAT(render, ::testing::ThrowsMessage<common::CFatalError>(::testing::StrEq(
+                            "CDeformableModelInstance::getModelPtr - modelPtr=NULL, and no name "
+                            "specified.")));
+}
+
 TEST_F(CCharacterBackgroundTest, ACharacterInTheBackdropIsDrawnWhileItsBoxIsVisible) {
     character_.setRenderActive(true);
     hideEverything();
     character_.renderBackground(0, render_owners_);
     EXPECT_TRUE(boxTested());
     depths_.fill(kFarthest);
-    EXPECT_THAT([this] { character_.renderBackground(0, render_owners_); },
-                ::testing::ThrowsMessage<common::CFatalError>(
-                    ::testing::StrEq("CCharacter::renderCharacter is not ported yet")));
+    expectTheModelIsDrawn([this] { character_.renderBackground(0, render_owners_); });
+}
+
+// A body in the backdrop isn't drawn again with the opaque actors.
+TEST_F(CCharacterBackgroundTest, ACharacterInTheBackdropIsLeftOutOfTheOpaquePass) {
+    character_.setRenderActive(true);
+    EXPECT_EQ(character_.renderOpaque(render_owners_), 0);
+    EXPECT_FALSE(boxTested());
+    EXPECT_EQ(character_.renderTransparent(render_owners_), 0);
+}
+
+TEST_F(CCharacterBackgroundTest, AHiddenCharacterIsNotDrawnInTheOpaquePass) {
+    hideEverything();
+    EXPECT_EQ(character_.renderOpaque(render_owners_), 0);
+    EXPECT_TRUE(boxTested());
+    EXPECT_EQ(character_.renderTransparent(render_owners_), 0);
 }
 
 } // namespace

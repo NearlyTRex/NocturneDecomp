@@ -56,8 +56,8 @@ public:
     // Ready for play once the mission has loaded every actor: its angles brought to within pi.
     virtual void setup();
     virtual void process(float delta_time);
-    virtual int renderOpaque();
-    virtual int renderTransparent();
+    virtual int renderOpaque(const SActorRenderOwners &owners);
+    virtual int renderTransparent(const SActorRenderOwners &owners);
     virtual void renderBackground(int layer_flag, const SActorRenderOwners &owners);
     virtual CBoundingBox3D *getBoundingBox(CBoundingBox3D *out_box);
     virtual std::uint32_t processFootstep(float volume);

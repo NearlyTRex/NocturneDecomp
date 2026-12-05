@@ -22,7 +22,9 @@ public:
     // drawn for, passes its depths and is not lost in its fog. Its corners take the vertex
     // buffer's first eight entries.
     [[nodiscard]] bool isVisible(const SActorRenderOwners &owners) const;
-    float getBoundingBoxScreenSize();
+    // How many pixels tall the box looks from its centre's depth; 99999 for a centre not in front
+    // of the eye. The vertex buffer's last entry takes the centre.
+    [[nodiscard]] float getBoundingBoxScreenSize(const SActorRenderOwners &owners) const;
     // Where the segment from ray_origin to ray_origin + ray_direction enters the box, as a fraction
     // of ray_direction: -1 when it misses, 0 when it starts inside. out_normal, when given, takes
     // the face it enters by, or the reversed direction normalised when it starts inside.

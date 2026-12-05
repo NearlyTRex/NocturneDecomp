@@ -6,6 +6,7 @@
 #include "tests/mocks/core/keyframedactorfixture.h"
 #include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/oneframemodel.h"
+#include "tests/mocks/core/renderownersstandin.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/core/testfieldsarchive.h"
 #include "tests/mocks/engine/podfixture.h"
@@ -40,8 +41,8 @@ TEST(CBackgroundActor, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CBackgroundActor::setup), void (CBackgroundActor::*)()>);
     static_assert(
         std::is_same_v<decltype(&CBackgroundActor::process), void (CBackgroundActor::*)(float)>);
-    static_assert(
-        std::is_same_v<decltype(&CBackgroundActor::renderOpaque), int (CBackgroundActor::*)()>);
+    static_assert(std::is_same_v<decltype(&CBackgroundActor::renderOpaque),
+                                 int (CBackgroundActor::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CBackgroundActor::renderBackground),
                                  void (CBackgroundActor::*)(int, const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CBackgroundActor::getBoundingBox),
@@ -109,7 +110,8 @@ TEST(CBackgroundActor, TheFunctionsNotPortedYetQuit) {
     CTestClasses classes;
     CBackgroundActor scenery{classes.get()};
     const NotPortedCalls calls = {
-        {"renderOpaque", [&] { static_cast<void>(scenery.renderOpaque()); }},
+        {"renderOpaque",
+         [&] { static_cast<void>(scenery.renderOpaque(CRenderOwnersStandIn().get())); }},
         {"getCollisionType", [&] { static_cast<void>(scenery.getCollisionType(nullptr)); }},
     };
     expectEachQuitsNotPorted("CBackgroundActor", calls);

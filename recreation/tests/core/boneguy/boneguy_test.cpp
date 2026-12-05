@@ -27,8 +27,10 @@ TEST(CBoneGuy, Constructors) {
 TEST(CBoneGuy, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CBoneGuy::setup), void (CBoneGuy::*)()>);
     static_assert(std::is_same_v<decltype(&CBoneGuy::process), void (CBoneGuy::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CBoneGuy::renderOpaque), int (CBoneGuy::*)()>);
-    static_assert(std::is_same_v<decltype(&CBoneGuy::renderTransparent), int (CBoneGuy::*)()>);
+    static_assert(std::is_same_v<decltype(&CBoneGuy::renderOpaque),
+                                 int (CBoneGuy::*)(const SActorRenderOwners &)>);
+    static_assert(std::is_same_v<decltype(&CBoneGuy::renderTransparent),
+                                 int (CBoneGuy::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CBoneGuy::getCollisionType),
                                  ECollisionType (CBoneGuy::*)(SCollisionInfo *)>);
     static_assert(std::is_same_v<decltype(&CBoneGuy::getTargetPoints),

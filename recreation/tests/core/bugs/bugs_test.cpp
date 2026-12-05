@@ -27,7 +27,8 @@ TEST(CBugs, Constructors) {
 TEST(CBugs, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CBugs::setup), void (CBugs::*)()>);
     static_assert(std::is_same_v<decltype(&CBugs::process), void (CBugs::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CBugs::renderOpaque), int (CBugs::*)()>);
+    static_assert(
+        std::is_same_v<decltype(&CBugs::renderOpaque), int (CBugs::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CBugs::getBoundingBox),
                                  CBoundingBox3D *(CBugs::*)(CBoundingBox3D *)>);
     static_assert(std::is_same_v<decltype(&CBugs::getCollisionType),

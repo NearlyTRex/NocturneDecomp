@@ -19,7 +19,7 @@ void CTrigger::process(float /*delta_time*/) {
     notPorted("process");
 }
 
-int CTrigger::renderTransparent() {
+int CTrigger::renderTransparent(const SActorRenderOwners & /*owners*/) {
     notPorted("renderTransparent");
 }
 

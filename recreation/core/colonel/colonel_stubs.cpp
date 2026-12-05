@@ -23,7 +23,7 @@ void CColonel::process(float /*delta_time*/) {
     notPorted("process");
 }
 
-int CColonel::renderOpaque() {
+int CColonel::renderOpaque(const SActorRenderOwners & /*owners*/) {
     notPorted("renderOpaque");
 }
 

@@ -5,6 +5,7 @@
 #include "engine/matrix/matrix.h"
 #include "engine/special/special.h"
 #include "engine/texture/currenttexture.h"
+#include "platform/inputface.h"
 #include "platform/mrgltexturebasic.h"
 #include "platform/rendervertex.h"
 #include "tests/mocks/engine/mockrawinput.h"
@@ -96,9 +97,10 @@ TEST(CSpecial, PublicInterface) {
                                  int (CSpecial::*)(
                                      platform::SRenderVertex *,
                                      std::span<const platform::SMRGLPrimitiveQuad *const>, int)>);
-    static_assert(std::is_same_v<decltype(&CSpecial::drawPolyList2),
-                                 int (CSpecial::*)(platform::SRenderVertex *,
-                                                   platform::SInputFace **, int, int)>);
+    static_assert(
+        std::is_same_v<decltype(&CSpecial::drawPolyList2),
+                       int (CSpecial::*)(platform::SRenderVertex *,
+                                         std::span<const platform::SInputFace *const>, int)>);
     static_assert(std::is_same_v<decltype(&CSpecial::clear), int (CSpecial::*)()>);
     static_assert(
         std::is_same_v<decltype(&CSpecial::setFogColor), int (CSpecial::*)(int, int, int)>);
@@ -254,9 +256,12 @@ TEST_F(CSpecialTest, WithoutTheRendererNoPolygonIsDrawn) {
     EXPECT_CALL(renderer_, drawPolygon(_, _, _)).Times(0);
     EXPECT_CALL(renderer_, drawPolygon2(_, _, _)).Times(0);
     EXPECT_CALL(renderer_, drawPolyList(_, _, _, _)).Times(0);
+    EXPECT_CALL(renderer_, drawPolyList2(_, _, _, _)).Times(0);
+    const std::array<const platform::SInputFace *, 1> faces{};
     EXPECT_EQ(special_.drawPolygon(vertices, 1), 0);
     EXPECT_EQ(special_.drawPolygon2(corners, 1), 0);
     EXPECT_EQ(special_.drawPolyList(vertices.data(), polygons, 1), 0);
+    EXPECT_EQ(special_.drawPolyList2(vertices.data(), faces, 1), 0);
 }
 
 TEST_F(CSpecialTest, WithoutTheRendererThereIsNoOverlay) {
@@ -300,6 +305,10 @@ TEST_F(CSpecialTest, WithTheRendererPolygonsGoThroughIt) {
     EXPECT_EQ(special_.drawPolyList(vertices.data(), polygons, 9), 10);
     // The list's polygons are counted, one triangle each; its callers count the single ones.
     EXPECT_EQ(special_.getRenderedTriangleCount(), 2);
+    const std::array<const platform::SInputFace *, 3> faces{};
+    EXPECT_CALL(renderer_, drawPolyList2(vertices.data(), faces.data(), 3, 4)).WillOnce(Return(11));
+    EXPECT_EQ(special_.drawPolyList2(vertices.data(), faces, 4), 11);
+    EXPECT_EQ(special_.getRenderedTriangleCount(), 5);
 }
 
 TEST_F(CSpecialTest, TheRenderedTriangleCountIsAddedToAndSet) {

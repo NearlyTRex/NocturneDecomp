@@ -27,8 +27,10 @@ TEST(CCurtain, Constructors) {
 TEST(CCurtain, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CCurtain::setup), void (CCurtain::*)()>);
     static_assert(std::is_same_v<decltype(&CCurtain::process), void (CCurtain::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CCurtain::renderOpaque), int (CCurtain::*)()>);
-    static_assert(std::is_same_v<decltype(&CCurtain::renderTransparent), int (CCurtain::*)()>);
+    static_assert(std::is_same_v<decltype(&CCurtain::renderOpaque),
+                                 int (CCurtain::*)(const SActorRenderOwners &)>);
+    static_assert(std::is_same_v<decltype(&CCurtain::renderTransparent),
+                                 int (CCurtain::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CCurtain::getBoundingBox),
                                  CBoundingBox3D *(CCurtain::*)(CBoundingBox3D *)>);
     static_assert(std::is_same_v<decltype(&CCurtain::getCollisionType),

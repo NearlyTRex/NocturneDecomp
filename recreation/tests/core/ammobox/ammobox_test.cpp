@@ -27,7 +27,8 @@ TEST(CAmmoBox, Constructors) {
 TEST(CAmmoBox, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CAmmoBox::setup), void (CAmmoBox::*)()>);
     static_assert(std::is_same_v<decltype(&CAmmoBox::process), void (CAmmoBox::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CAmmoBox::renderOpaque), int (CAmmoBox::*)()>);
+    static_assert(std::is_same_v<decltype(&CAmmoBox::renderOpaque),
+                                 int (CAmmoBox::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CAmmoBox::getBoundingBox),
                                  CBoundingBox3D *(CAmmoBox::*)(CBoundingBox3D *)>);
     static_assert(std::is_same_v<decltype(&CAmmoBox::getCollisionType),

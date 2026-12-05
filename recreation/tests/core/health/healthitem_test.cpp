@@ -5,6 +5,7 @@
 #include "core/hero/hero.h"
 #include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/oneframemodel.h"
+#include "tests/mocks/core/renderownersstandin.h"
 #include "tests/mocks/core/testactor.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/core/testfieldsarchive.h"
@@ -38,7 +39,8 @@ TEST(CHealthItem, Constructors) {
 TEST(CHealthItem, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CHealthItem::setup), void (CHealthItem::*)()>);
     static_assert(std::is_same_v<decltype(&CHealthItem::process), void (CHealthItem::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CHealthItem::renderOpaque), int (CHealthItem::*)()>);
+    static_assert(std::is_same_v<decltype(&CHealthItem::renderOpaque),
+                                 int (CHealthItem::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CHealthItem::getBoundingBox),
                                  CBoundingBox3D *(CHealthItem::*)(CBoundingBox3D *)>);
     static_assert(std::is_same_v<decltype(&CHealthItem::getCollisionType),
@@ -109,7 +111,8 @@ TEST(CHealthItem, TheFunctionsNotPortedYetQuit) {
     CTestClasses classes;
     CHealthItem item{classes.get()};
     const NotPortedCalls calls = {
-        {"renderOpaque", [&] { static_cast<void>(item.renderOpaque()); }},
+        {"renderOpaque",
+         [&] { static_cast<void>(item.renderOpaque(CRenderOwnersStandIn().get())); }},
         {"getCollisionType", [&] { static_cast<void>(item.getCollisionType(nullptr)); }},
         {"onPickup", [&] { item.onPickup(nullptr); }},
     };

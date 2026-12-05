@@ -19,11 +19,11 @@ void CStranger::process(float /*delta_time*/) {
     notPorted("process");
 }
 
-int CStranger::renderOpaque() {
+int CStranger::renderOpaque(const SActorRenderOwners & /*owners*/) {
     notPorted("renderOpaque");
 }
 
-int CStranger::renderTransparent() {
+int CStranger::renderTransparent(const SActorRenderOwners & /*owners*/) {
     notPorted("renderTransparent");
 }
 

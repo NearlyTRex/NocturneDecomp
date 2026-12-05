@@ -160,7 +160,7 @@ void CDemonActor::updateCollisionData(CDemonSet & /*set*/) {}
 // Most actors draw nothing opaque or tinted, and say so. Retail's are empty; nocedit's checked the
 // actor's pointers.
 // nocedit 0x00408aa0
-int CDemonActor::renderOpaque() {
+int CDemonActor::renderOpaque(const SActorRenderOwners & /*owners*/) {
     return 0;
 }
 
@@ -168,7 +168,7 @@ int CDemonActor::renderOpaque() {
 // bw1 0x00408790
 // bw2 0x004089b0
 // bw3 0x004087d0
-int CDemonActor::renderTransparent() {
+int CDemonActor::renderTransparent(const SActorRenderOwners & /*owners*/) {
     return 0;
 }
 

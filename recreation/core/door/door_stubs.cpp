@@ -19,7 +19,7 @@ void CDoor::process(float /*delta_time*/) {
     notPorted("process");
 }
 
-int CDoor::renderOpaque() {
+int CDoor::renderOpaque(const SActorRenderOwners & /*owners*/) {
     notPorted("renderOpaque");
 }
 

@@ -4,6 +4,7 @@
 #include "core/werewolf/werewolf.h"
 #include "core/werewolf/werewolftype.h"
 #include "tests/mocks/core/notportedcalls.h"
+#include "tests/mocks/core/renderownersstandin.h"
 #include "tests/mocks/core/testactor.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/core/testfieldsarchive.h"
@@ -37,7 +38,8 @@ TEST(CWerewolf, Constructors) {
 TEST(CWerewolf, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CWerewolf::setup), void (CWerewolf::*)()>);
     static_assert(std::is_same_v<decltype(&CWerewolf::process), void (CWerewolf::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CWerewolf::renderTransparent), int (CWerewolf::*)()>);
+    static_assert(std::is_same_v<decltype(&CWerewolf::renderTransparent),
+                                 int (CWerewolf::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CWerewolf::getTargetPoints),
                                  int (CWerewolf::*)(common::CVector3f *)>);
     static_assert(std::is_same_v<decltype(&CWerewolf::getActorType),
@@ -132,7 +134,8 @@ TEST(CWerewolf, TheFunctionsNotPortedYetQuit) {
     CWerewolf werewolf(classes.get());
     const NotPortedCalls calls = {
         {"process", [&] { werewolf.process(0.0F); }},
-        {"renderTransparent", [&] { static_cast<void>(werewolf.renderTransparent()); }},
+        {"renderTransparent",
+         [&] { static_cast<void>(werewolf.renderTransparent(CRenderOwnersStandIn().get())); }},
         {"getTargetPoints", [&] { static_cast<void>(werewolf.getTargetPoints(nullptr)); }},
         {"processDamage", [&] { werewolf.processDamage(nullptr); }},
         {"getDeathState", [&] { static_cast<void>(werewolf.getDeathState()); }},

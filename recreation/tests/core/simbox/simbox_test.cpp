@@ -27,7 +27,8 @@ TEST(CSimBox, Constructors) {
 TEST(CSimBox, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CSimBox::setup), void (CSimBox::*)()>);
     static_assert(std::is_same_v<decltype(&CSimBox::process), void (CSimBox::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CSimBox::renderOpaque), int (CSimBox::*)()>);
+    static_assert(std::is_same_v<decltype(&CSimBox::renderOpaque),
+                                 int (CSimBox::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CSimBox::getBoundingBox),
                                  CBoundingBox3D *(CSimBox::*)(CBoundingBox3D *)>);
     static_assert(std::is_same_v<decltype(&CSimBox::getCollisionType),

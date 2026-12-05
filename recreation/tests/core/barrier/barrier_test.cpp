@@ -1,6 +1,7 @@
 #include "core/actor/demonactortype.h"
 #include "core/barrier/barrier.h"
 #include "tests/mocks/core/notportedcalls.h"
+#include "tests/mocks/core/renderownersstandin.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/core/testfieldsarchive.h"
 
@@ -30,7 +31,8 @@ TEST(CBarrier, Constructors) {
 
 TEST(CBarrier, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CBarrier::setup), void (CBarrier::*)()>);
-    static_assert(std::is_same_v<decltype(&CBarrier::renderTransparent), int (CBarrier::*)()>);
+    static_assert(std::is_same_v<decltype(&CBarrier::renderTransparent),
+                                 int (CBarrier::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CBarrier::getBoundingBox),
                                  CBoundingBox3D *(CBarrier::*)(CBoundingBox3D *)>);
     static_assert(std::is_same_v<decltype(&CBarrier::getCollisionType),
@@ -86,7 +88,8 @@ TEST(CBarrier, AVersionOneBarrierHasOnlyItsSize) {
 TEST(CBarrier, TheFunctionsNotPortedYetQuit) {
     CBarrier barrier;
     const NotPortedCalls calls = {
-        {"renderTransparent", [&] { static_cast<void>(barrier.renderTransparent()); }},
+        {"renderTransparent",
+         [&] { static_cast<void>(barrier.renderTransparent(CRenderOwnersStandIn().get())); }},
         {"getCollisionType", [&] { static_cast<void>(barrier.getCollisionType(nullptr)); }},
     };
     expectEachQuitsNotPorted("CBarrier", calls);

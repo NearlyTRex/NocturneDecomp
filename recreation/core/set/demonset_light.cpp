@@ -12,6 +12,7 @@
 #include "engine/2d/2d.h"
 #include "engine/drender/demonrenderer.h"
 #include "engine/special/special.h"
+#include "platform/inputface.h"
 #include "platform/mrglprimitivequad.h"
 #include "platform/projectedvertex.h"
 #include "platform/rendervertex.h"
@@ -45,6 +46,8 @@ constexpr int kUnlitOmniLevel = 128;
 constexpr int kOmniLevelShift = 8;
 // The screen's positions are 16.16.
 constexpr int kScreenFractionBits = 16;
+// The most triangles a packed list's normals have room for.
+constexpr std::size_t kMaxPackedFaces = 4000;
 
 void checkVertexCount(std::string_view what, int vertex_count, std::size_t capacity) {
     if (std::cmp_greater(vertex_count, capacity)) {
@@ -92,6 +95,39 @@ CVector3i toUnitNormal(const CVector3f &sum) {
         return static_cast<int>(std::nearbyint(static_cast<float>(component * scale)));
     };
     return {.x = nearest(sum.x), .y = nearest(sum.y), .z = nearest(sum.z)};
+}
+
+// A face's corners in the vertex buffer, the first `count` of them lit by its normal.
+struct SFaceCorners {
+    std::array<std::size_t, 4> corner{};
+    std::size_t count = 0;
+};
+
+// Each of the first `count` vertices' normal: the faces' normals it is a corner of, summed, in
+// world space.
+std::vector<CVector3i> getVertexNormals(std::span<const SRenderVertex> buffer, std::size_t count,
+                                        std::span<const SFaceCorners> faces,
+                                        const engine::CMatrix &matrix) {
+    std::vector<CVector3i> world(count);
+    for (std::size_t i = 0; i < count; ++i) {
+        const platform::SProjectedVertex &point = buffer[i].projected_vertex;
+        world[i] = transformToWorldSpace(
+            {.x = point.transformed_x, .y = point.transformed_y, .z = point.transformed_z}, matrix);
+    }
+    std::vector<CVector3f> sums(count);
+    for (const SFaceCorners &face : faces) {
+        const CVector3f normal =
+            getFaceNormal(world[face.corner[0]], world[face.corner[1]], world[face.corner[2]]);
+        for (std::size_t i = 0; i < face.count; ++i) {
+            addTo(sums[face.corner.at(i)], normal);
+        }
+    }
+    std::vector<CVector3i> normals;
+    normals.reserve(count);
+    for (const CVector3f &sum : sums) {
+        normals.push_back(toUnitNormal(sum));
+    }
+    return normals;
 }
 
 } // namespace
@@ -179,7 +215,7 @@ void CDemonSet::pushScreenBoundsToCamera(int vertex_count) const {
 //   disable_directional_lighting
 // deferred: skipping small normals' normalisation while skip_normal_normalization is set, with
 //   CSvetlana::renderOpaque
-// deferred: packed and triangle face lists, with the callers that pass them
+// deferred: packed quad face lists, with the callers that pass them
 // nocedit 0x0056eac0
 // bw1 0x00553440
 // bw2 0x00532190
@@ -206,28 +242,55 @@ void CDemonSet::lightVerticies(int vertex_count,
         }
         return;
     }
-    std::vector<CVector3i> world(count);
-    for (std::size_t i = 0; i < count; ++i) {
-        const platform::SProjectedVertex &point = buffer[i].projected_vertex;
-        world[i] = transformToWorldSpace(
-            {.x = point.transformed_x, .y = point.transformed_y, .z = point.transformed_z},
-            owners_.matrix);
-    }
-    std::vector<CVector3f> sums(count);
+    std::vector<SFaceCorners> faces;
+    faces.reserve(polygons.size());
     for (const platform::SMRGLPrimitiveQuad &poly : polygons) {
-        const auto corner = [&poly](std::size_t i) {
-            return static_cast<std::size_t>(poly.vertices[i].vertex_index);
-        };
-        const CVector3f normal =
-            getFaceNormal(world[corner(0)], world[corner(1)], world[corner(2)]);
         // A quad's fourth corner shares the normal; a polygon of more only its first three do.
-        const std::size_t corners = poly.vertices.size() == 4 ? 4 : 3;
-        for (std::size_t i = 0; i < corners; ++i) {
-            addTo(sums[corner(i)], normal);
+        SFaceCorners face{.count = poly.vertices.size() == 4 ? 4U : 3U};
+        for (std::size_t i = 0; i < face.count; ++i) {
+            face.corner.at(i) = static_cast<std::size_t>(poly.vertices[i].vertex_index);
         }
+        faces.push_back(face);
     }
+    const std::vector<CVector3i> normals = getVertexNormals(buffer, count, faces, owners_.matrix);
     for (std::size_t i = 0; i < count; ++i) {
-        lightVertexColor(toUnitNormal(sums[i]), buffer[i]);
+        lightVertexColor(normals[i], buffer[i]);
+    }
+}
+
+// The triangle list's branch of the function above, for a skinned model's packed triangles,
+// lighting by the same modes.
+// unverified: the face normals' float roundings, which reuse the quads' and may round an edge
+//   the original kept whole, by running the test against nocedit's own code
+// nocedit 0x0056eac0
+void CDemonSet::lightVerticies(int vertex_count, std::span<const platform::SInputFace> faces) {
+    const std::span<SRenderVertex> buffer = owners_.renderer.getVertexBuffer();
+    checkVertexCount("lightVerticies - tried to light", vertex_count, buffer.size());
+    if (owners_.renderer.isShadowPass() != 0) {
+        return;
+    }
+    const auto count = static_cast<std::size_t>(vertex_count);
+    if (faces.empty()) {
+        if (count > 0) {
+            common::displayErrorAndQuit(
+                "CDemonSet::lightVertexColor - Quick light mode with no normal");
+        }
+        return;
+    }
+    if (faces.size() > kMaxPackedFaces) {
+        common::displayErrorAndQuit("Too many normals on this packed tri list");
+    }
+    std::vector<SFaceCorners> corners;
+    corners.reserve(faces.size());
+    for (const platform::SInputFace &face : faces) {
+        const platform::STrianglePackedIndices &indices = face.vertex_indices;
+        corners.push_back(
+            {.corner = {indices.vertex_index_0, indices.vertex_index_1, indices.vertex_index_2, 0},
+             .count = 3});
+    }
+    const std::vector<CVector3i> normals = getVertexNormals(buffer, count, corners, owners_.matrix);
+    for (std::size_t i = 0; i < count; ++i) {
+        lightVertexColor(normals[i], buffer[i]);
     }
 }
 

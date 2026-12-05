@@ -4,6 +4,7 @@
 #include "core/skeleton/partvisibility.h"
 #include "core/zombie/zombie.h"
 #include "tests/mocks/core/notportedcalls.h"
+#include "tests/mocks/core/renderownersstandin.h"
 #include "tests/mocks/core/testactor.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/core/testfieldsarchive.h"
@@ -37,8 +38,10 @@ TEST(CZombie, Constructors) {
 TEST(CZombie, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CZombie::setup), void (CZombie::*)()>);
     static_assert(std::is_same_v<decltype(&CZombie::process), void (CZombie::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CZombie::renderOpaque), int (CZombie::*)()>);
-    static_assert(std::is_same_v<decltype(&CZombie::renderTransparent), int (CZombie::*)()>);
+    static_assert(std::is_same_v<decltype(&CZombie::renderOpaque),
+                                 int (CZombie::*)(const SActorRenderOwners &)>);
+    static_assert(std::is_same_v<decltype(&CZombie::renderTransparent),
+                                 int (CZombie::*)(const SActorRenderOwners &)>);
     static_assert(
         std::is_same_v<decltype(&CZombie::getTargetPoints), int (CZombie::*)(common::CVector3f *)>);
     static_assert(std::is_same_v<decltype(&CZombie::shouldIgnoreForTargeting), int (CZombie::*)()>);
@@ -158,8 +161,10 @@ TEST(CZombie, TheFunctionsNotPortedYetQuit) {
     CZombie zombie(classes.get());
     const NotPortedCalls calls = {
         {"process", [&] { zombie.process(0.0F); }},
-        {"renderOpaque", [&] { static_cast<void>(zombie.renderOpaque()); }},
-        {"renderTransparent", [&] { static_cast<void>(zombie.renderTransparent()); }},
+        {"renderOpaque",
+         [&] { static_cast<void>(zombie.renderOpaque(CRenderOwnersStandIn().get())); }},
+        {"renderTransparent",
+         [&] { static_cast<void>(zombie.renderTransparent(CRenderOwnersStandIn().get())); }},
         {"getTargetPoints", [&] { static_cast<void>(zombie.getTargetPoints(nullptr)); }},
         {"shouldIgnoreForTargeting", [&] { static_cast<void>(zombie.shouldIgnoreForTargeting()); }},
         {"isGrabbable", [&] { static_cast<void>(zombie.isGrabbable(nullptr)); }},

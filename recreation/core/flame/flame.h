@@ -24,7 +24,7 @@ public:
 
     void setup() override;
     void process(float delta_time) override;
-    int renderTransparent() override;
+    int renderTransparent(const SActorRenderOwners &owners) override;
     void renderBackground(int layer_flag, const SActorRenderOwners &owners) override;
     // From the flame's base, a tenth of a unit below it to a tenth above its height.
     CBoundingBox3D *getBoundingBox(CBoundingBox3D *out_box) override;

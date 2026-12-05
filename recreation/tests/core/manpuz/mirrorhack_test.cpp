@@ -27,7 +27,8 @@ TEST(CMirrorHack, Constructors) {
 TEST(CMirrorHack, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CMirrorHack::setup), void (CMirrorHack::*)()>);
     static_assert(std::is_same_v<decltype(&CMirrorHack::process), void (CMirrorHack::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CMirrorHack::renderOpaque), int (CMirrorHack::*)()>);
+    static_assert(std::is_same_v<decltype(&CMirrorHack::renderOpaque),
+                                 int (CMirrorHack::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CMirrorHack::getBoundingBox),
                                  CBoundingBox3D *(CMirrorHack::*)(CBoundingBox3D *)>);
     static_assert(std::is_same_v<decltype(&CMirrorHack::getCollisionType),

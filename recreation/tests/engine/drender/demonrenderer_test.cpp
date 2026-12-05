@@ -147,8 +147,9 @@ TEST(CDemonRenderer, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CDemonRenderer::renderQuadBatch),
                                  void (CDemonRenderer::*)(
                                      std::span<const platform::SMRGLPrimitiveQuad>, int)>);
-    static_assert(std::is_same_v<decltype(&CDemonRenderer::renderFaceList),
-                                 void (CDemonRenderer::*)(platform::SInputFace *, int, int)>);
+    static_assert(
+        std::is_same_v<decltype(&CDemonRenderer::renderFaceList),
+                       void (CDemonRenderer::*)(std::span<const platform::SInputFace>, int)>);
     static_assert(std::is_same_v<decltype(&CDemonRenderer::setTextureCaptureMode),
                                  void (CDemonRenderer::*)(bool)>);
     static_assert(std::is_same_v<decltype(&CDemonRenderer::processCapturedFaces),

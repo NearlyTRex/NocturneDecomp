@@ -27,7 +27,8 @@ TEST(CAnvil, Constructors) {
 TEST(CAnvil, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CAnvil::setup), void (CAnvil::*)()>);
     static_assert(std::is_same_v<decltype(&CAnvil::process), void (CAnvil::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CAnvil::renderOpaque), int (CAnvil::*)()>);
+    static_assert(std::is_same_v<decltype(&CAnvil::renderOpaque),
+                                 int (CAnvil::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CAnvil::getBoundingBox),
                                  CBoundingBox3D *(CAnvil::*)(CBoundingBox3D *)>);
     static_assert(std::is_same_v<decltype(&CAnvil::getCollisionType),

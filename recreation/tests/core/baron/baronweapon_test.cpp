@@ -2,6 +2,7 @@
 #include "core/actor/demonactortype.h"
 #include "core/baron/baronweapon.h"
 #include "tests/mocks/core/notportedcalls.h"
+#include "tests/mocks/core/renderownersstandin.h"
 #include "tests/mocks/core/testclasses.h"
 
 #include <gtest/gtest.h>
@@ -31,7 +32,8 @@ TEST(CBaronWeapon, Constructors) {
 TEST(CBaronWeapon, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CBaronWeapon::setup), void (CBaronWeapon::*)()>);
     static_assert(std::is_same_v<decltype(&CBaronWeapon::process), void (CBaronWeapon::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CBaronWeapon::renderOpaque), int (CBaronWeapon::*)()>);
+    static_assert(std::is_same_v<decltype(&CBaronWeapon::renderOpaque),
+                                 int (CBaronWeapon::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CBaronWeapon::getActorType),
                                  const CDemonActorType &(CBaronWeapon::*)() const>);
     static_assert(
@@ -57,7 +59,8 @@ TEST(CBaronWeapon, TheFunctionsNotPortedYetQuit) {
     const NotPortedCalls calls = {
         {"setup", [&] { weapon.setup(); }},
         {"process", [&] { weapon.process(0.0F); }},
-        {"renderOpaque", [&] { static_cast<void>(weapon.renderOpaque()); }},
+        {"renderOpaque",
+         [&] { static_cast<void>(weapon.renderOpaque(CRenderOwnersStandIn().get())); }},
         {"setWeaponState", [&] { weapon.setWeaponState(0); }},
         {"fire", [&] { static_cast<void>(weapon.fire()); }},
         {"isReadyToFire", [&] { static_cast<void>(weapon.isReadyToFire()); }},

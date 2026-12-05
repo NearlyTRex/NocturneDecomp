@@ -7,6 +7,7 @@
 #include "tests/mocks/common/vector3fequal.h"
 #include "tests/mocks/core/mockeventconditions.h"
 #include "tests/mocks/core/notportedcalls.h"
+#include "tests/mocks/core/renderownersstandin.h"
 #include "tests/mocks/core/testactor.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/core/testheroarchive.h"
@@ -42,8 +43,10 @@ TEST(CStranger, Constructors) {
 TEST(CStranger, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CStranger::setup), void (CStranger::*)()>);
     static_assert(std::is_same_v<decltype(&CStranger::process), void (CStranger::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CStranger::renderOpaque), int (CStranger::*)()>);
-    static_assert(std::is_same_v<decltype(&CStranger::renderTransparent), int (CStranger::*)()>);
+    static_assert(std::is_same_v<decltype(&CStranger::renderOpaque),
+                                 int (CStranger::*)(const SActorRenderOwners &)>);
+    static_assert(std::is_same_v<decltype(&CStranger::renderTransparent),
+                                 int (CStranger::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CStranger::setPositionAndOrientation),
                                  void (CStranger::*)(common::CVector3f *, common::CVector3f *)>);
     static_assert(std::is_same_v<decltype(&CStranger::drop),
@@ -221,8 +224,10 @@ TEST(CStranger, TheFunctionsNotPortedYetQuit) {
     CStranger hero(classes.get());
     const NotPortedCalls calls = {
         {"process", [&] { hero.process(0.0F); }},
-        {"renderOpaque", [&] { static_cast<void>(hero.renderOpaque()); }},
-        {"renderTransparent", [&] { static_cast<void>(hero.renderTransparent()); }},
+        {"renderOpaque",
+         [&] { static_cast<void>(hero.renderOpaque(CRenderOwnersStandIn().get())); }},
+        {"renderTransparent",
+         [&] { static_cast<void>(hero.renderTransparent(CRenderOwnersStandIn().get())); }},
         {"drop", [&] { hero.drop(nullptr, nullptr); }},
         {"getGrabbed", [&] { static_cast<void>(hero.getGrabbed(nullptr, 0)); }},
         {"processDamage", [&] { hero.processDamage(nullptr); }},

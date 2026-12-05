@@ -33,8 +33,8 @@ public:
     // Picks up what it carries, finds its model at its size, takes the box its bones make and
     // loads its cloth. With no descriptive name, it is named after its class.
     void setup() override;
-    int renderOpaque() override;
-    int renderTransparent() override;
+    int renderOpaque(const SActorRenderOwners &owners) override;
+    int renderTransparent(const SActorRenderOwners &owners) override;
     void renderBackground(int layer_flag, const SActorRenderOwners &owners) override;
     // The box computeBoundingBox last took.
     CBoundingBox3D *getBoundingBox(CBoundingBox3D *out_box) override;
@@ -84,7 +84,8 @@ public:
     int isOnGround();
     void preProcess();
     int processCharacter(float delta_time);
-    void renderCharacter();
+    // The body, skinned and lit at the level its size on the screen picks.
+    void renderCharacter(const SActorRenderOwners &owners);
     void renderAttachedModels();
     void igniteBone(common::CVector3f *position, int fire_type, int flame_type, float flame_scale,
                     int include_hero);
@@ -179,6 +180,8 @@ private:
 
     CDeformableModelInstance model_;
     bool render_active_ = false;
+    // Whether the opaque pass drew it last, which the tinted pass draws its flames over.
+    bool was_rendered_opaque_ = false;
     float hit_points_ = kFullHitPoints;
     float max_hit_points_ = kFullHitPoints;
     std::array<CDemonActor *, kCarryHands> carried_actors_{};

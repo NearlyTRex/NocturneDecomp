@@ -19,6 +19,7 @@
 #include "tests/mocks/core/mockeventconditions.h"
 #include "tests/mocks/core/mockkeyframedmodels.h"
 #include "tests/mocks/core/notportedcalls.h"
+#include "tests/mocks/core/renderownersstandin.h"
 #include "tests/mocks/core/testactor.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/engine/mockgameclock.h"
@@ -51,7 +52,8 @@ TEST(CWeapon, IsAbstract) {
 TEST(CWeapon, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CWeapon::setup), void (CWeapon::*)()>);
     static_assert(std::is_same_v<decltype(&CWeapon::process), void (CWeapon::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CWeapon::renderOpaque), int (CWeapon::*)()>);
+    static_assert(std::is_same_v<decltype(&CWeapon::renderOpaque),
+                                 int (CWeapon::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CWeapon::getBoundingBox),
                                  CBoundingBox3D *(CWeapon::*)(CBoundingBox3D *)>);
     static_assert(std::is_same_v<decltype(&CWeapon::getCollisionType),
@@ -267,7 +269,8 @@ TEST(CWeapon, TheFunctionsNotPortedYetQuit) {
     CTestWeapon weapon{classes.get()};
     const NotPortedCalls calls = {
         {"process", [&] { weapon.process(0.0F); }},
-        {"renderOpaque", [&] { static_cast<void>(weapon.renderOpaque()); }},
+        {"renderOpaque",
+         [&] { static_cast<void>(weapon.renderOpaque(CRenderOwnersStandIn().get())); }},
         {"getCollisionType", [&] { static_cast<void>(weapon.getCollisionType(nullptr)); }},
         {"onPickup", [&] { weapon.onPickup(nullptr); }},
         {"pickup", [&] { weapon.pickup(nullptr); }},

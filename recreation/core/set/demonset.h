@@ -164,6 +164,8 @@ public:
     // ambient level and the flat colour, by the given normals or by the polygons' faces.
     void lightVerticies(int vertex_count, std::span<const platform::SMRGLPrimitiveQuad> polygons,
                         std::span<const common::CVector3i> vertex_normals);
+    // The same by a triangle list's faces; more than 4000 is fatal.
+    void lightVerticies(int vertex_count, std::span<const platform::SInputFace> faces);
     // A frame of the spotlights: each master light steps its filters and flicker, the shown
     // ones' beams taking their filter frame; the events "<light>on" and "<light>off" switch it,
     // and a light named moon... shows only from outside every virtual director box.
@@ -180,7 +182,8 @@ public:
     // A model's polygons, drawn as the renderer's quad batch.
     void renderPrimitiveBatch(std::span<const platform::SMRGLPrimitiveQuad> primitives,
                               int render_flags);
-    void renderFaceListOrEnvMap(platform::SInputFace *faces, int count, int flags);
+    // A skinned model's triangles, drawn as the renderer's face list.
+    void renderFaceListOrEnvMap(std::span<const platform::SInputFace> faces, int flags);
     // Each primitive filled in the active render colour into the depth.
     void renderPrimitiveList(std::span<const platform::SMRGLHeaderPrimitive> primitives);
     // Whether any pixel of the primitive passes the depth test.
@@ -360,6 +363,9 @@ private:
     [[nodiscard]] SWaterOwners getWaterOwners() const;
     // What the train's terrain is drawn with: the set's renderer and transform.
     [[nodiscard]] SGroundDrawOwners getGroundDrawOwners() const;
+    // What each actor draws itself with: the set's renderer and screen, the set, the camera's
+    // tables and the events.
+    [[nodiscard]] SActorRenderOwners getActorRenderOwners();
     // Frees the enviro model and the terrain.
     void clear();
     std::string loadHeader(common::CTextScanner &scanner);

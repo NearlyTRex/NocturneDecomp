@@ -27,7 +27,8 @@ TEST(CLadder, Constructors) {
 TEST(CLadder, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CLadder::setup), void (CLadder::*)()>);
     static_assert(std::is_same_v<decltype(&CLadder::process), void (CLadder::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CLadder::renderOpaque), int (CLadder::*)()>);
+    static_assert(std::is_same_v<decltype(&CLadder::renderOpaque),
+                                 int (CLadder::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CLadder::getBoundingBox),
                                  CBoundingBox3D *(CLadder::*)(CBoundingBox3D *)>);
     static_assert(std::is_same_v<decltype(&CLadder::getCollisionType),

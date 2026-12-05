@@ -28,8 +28,8 @@ public:
 
     void setup() override;
     void process(float delta_time) override;
-    int renderOpaque() override;
-    int renderTransparent() override;
+    int renderOpaque(const SActorRenderOwners &owners) override;
+    int renderTransparent(const SActorRenderOwners &owners) override;
     int getTargetPoints(common::CVector3f *out_points_array) override;
     int shouldIgnoreForTargeting() override;
     [[nodiscard]] const CDemonActorType &getActorType() const override;

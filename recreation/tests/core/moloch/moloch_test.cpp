@@ -1,6 +1,7 @@
 #include "core/actor/demonactortype.h"
 #include "core/moloch/moloch.h"
 #include "tests/mocks/core/notportedcalls.h"
+#include "tests/mocks/core/renderownersstandin.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/core/testheroarchive.h"
 
@@ -31,7 +32,8 @@ TEST(CMoloch, Constructors) {
 TEST(CMoloch, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CMoloch::setup), void (CMoloch::*)()>);
     static_assert(std::is_same_v<decltype(&CMoloch::process), void (CMoloch::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CMoloch::renderOpaque), int (CMoloch::*)()>);
+    static_assert(std::is_same_v<decltype(&CMoloch::renderOpaque),
+                                 int (CMoloch::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CMoloch::getActorType),
                                  const CDemonActorType &(CMoloch::*)() const>);
     static_assert(std::is_same_v<decltype(&CMoloch::archive), void (CMoloch::*)(CActorArchive &)>);
@@ -81,7 +83,8 @@ TEST(CMoloch, TheFunctionsNotPortedYetQuit) {
     CMoloch hero(classes.get());
     const NotPortedCalls calls = {
         {"process", [&] { hero.process(0.0F); }},
-        {"renderOpaque", [&] { static_cast<void>(hero.renderOpaque()); }},
+        {"renderOpaque",
+         [&] { static_cast<void>(hero.renderOpaque(CRenderOwnersStandIn().get())); }},
         {"drawWeapon", [&] { hero.drawWeapon(0); }},
         {"isWeaponDrawn", [&] { static_cast<void>(hero.isWeaponDrawn()); }},
     };

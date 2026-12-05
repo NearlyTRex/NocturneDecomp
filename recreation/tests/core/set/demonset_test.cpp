@@ -65,9 +65,11 @@ TEST(CDemonSet, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CDemonSet::rotateVerticies),
                                  void (CDemonSet::*)(std::span<const common::CVector3i>)>);
     static_assert(
-        std::is_same_v<decltype(&CDemonSet::lightVerticies),
-                       void (CDemonSet::*)(int, std::span<const platform::SMRGLPrimitiveQuad>,
-                                           std::span<const common::CVector3i>)>);
+        static_cast<void (CDemonSet::*)(int, std::span<const platform::SMRGLPrimitiveQuad>,
+                                        std::span<const common::CVector3i>)>(
+            &CDemonSet::lightVerticies) != nullptr);
+    static_assert(static_cast<void (CDemonSet::*)(int, std::span<const platform::SInputFace>)>(
+                      &CDemonSet::lightVerticies) != nullptr);
     static_assert(std::is_same_v<decltype(&CDemonSet::setLightDirection),
                                  void (CDemonSet::*)(const common::CVector3i &)>);
     static_assert(
@@ -80,7 +82,7 @@ TEST(CDemonSet, PublicInterface) {
         std::is_same_v<decltype(&CDemonSet::renderPrimitiveBatch),
                        void (CDemonSet::*)(std::span<const platform::SMRGLPrimitiveQuad>, int)>);
     static_assert(std::is_same_v<decltype(&CDemonSet::renderFaceListOrEnvMap),
-                                 void (CDemonSet::*)(platform::SInputFace *, int, int)>);
+                                 void (CDemonSet::*)(std::span<const platform::SInputFace>, int)>);
     static_assert(
         std::is_same_v<decltype(&CDemonSet::renderPrimitiveList),
                        void (CDemonSet::*)(std::span<const platform::SMRGLHeaderPrimitive>)>);
