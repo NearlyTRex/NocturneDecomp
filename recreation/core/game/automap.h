@@ -5,6 +5,7 @@
 #include "common/math/vector3i.h"
 #include "core/actor/groundtype.h"
 #include "core/fwd.h"
+#include "core/game/automaptext.h"
 #include "core/game/saveblocks.h"
 #include "engine/fwd.h"
 #include "engine/gamepadinput.h"
@@ -58,12 +59,14 @@ struct SAutomapControls {
     // The other storeys brightened and dimmed by fire and draw; the triggers pulled in their place.
     bool brighten = false;
     bool darken = false;
+    // The marker key shown in the heading's place, and back; item description.
+    bool legend = false;
     engine::SGamepadAxes axes{};
 };
 
 // What the automap screen is drawn for: the screen's size, and where the hero stands and which way
 // it faces; the hero, the set's actors and the mission's heroes, whom it marks, none without a
-// hero.
+// hero; and its text.
 struct SAutomapView {
     int width = 0;
     int height = 0;
@@ -73,6 +76,7 @@ struct SAutomapView {
     std::span<CDemonActor *const> actors;
     // A hero may stand in the set without being among its actors.
     std::vector<CHero *> party;
+    SAutomapText text{};
 };
 
 // The decomp's automap (AUTOMAP): the set's raytrace grid as a map of its walls' lines that fills
@@ -115,8 +119,15 @@ public:
     // The screen while open, over the whole frame: black, then the walls seen, those on the
     // storeys the hero isn't on at their dimmed brightness and under the hero's own; the doors,
     // pickups and characters on the hero's storey; and the hero over them, pointing the way it
-    // faces.
+    // faces. Above the map, the place and the share explored, or the marker key in their place;
+    // below it, the controls borrowed and the bindings that drive them.
     void render(engine::C2d &two_d, const SAutomapView &view) const;
+    // How much of the level's walls has been seen, as a percentage; 100 once complete.
+    [[nodiscard]] int getExploredPercent() const;
+    // Whether the marker key shows in the heading's place.
+    [[nodiscard]] bool isLegendShown() const;
+    // The marker key's items, whose labels the screen's text translates; none without a grid.
+    [[nodiscard]] std::span<const engine::SAutomapLegendItem> getLegend() const;
     // Whether the map shows the place: the cube it is in seen, or the map complete.
     [[nodiscard]] bool isSeen(const common::CVector3f &position) const;
     // Whether, from the eye, nothing in the geometry hides a character standing there.
@@ -154,6 +165,8 @@ private:
     bool open_ = false;
     bool map_was_down_ = false;
     bool recentre_was_down_ = false;
+    bool legend_shown_ = false;
+    bool legend_was_down_ = false;
     // The world position at the window's centre.
     float pan_x_ = 0.0F;
     float pan_z_ = 0.0F;

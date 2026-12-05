@@ -2,6 +2,7 @@
 
 #include "common/text/ascii.h"
 #include "common/text/path.h"
+#include "core/frontend.h"
 #include "core/game/savefile.h"
 #include "engine/dosio/dosio.h"
 #include "engine/dosio/filefinder.h"
@@ -225,25 +226,9 @@ std::string CSaveSlots::readMission(std::string_view filename) const {
     return getLineAfter(decompressSave(head), kMissionComment);
 }
 
-// The original's chapter names are the place in quotes after the chapter's number; a translation
-// without the quotes is shown whole.
 std::string CSaveSlots::getPlace(std::string_view mission) const {
-    const std::string_view stem = common::pathStem(mission);
-    for (const engine::SGameStory &story : owners_.content.stories) {
-        for (const engine::SGameChapter &chapter : story.chapters) {
-            if (!common::equalsIgnoringAsciiCase(common::pathStem(chapter.mission), stem)) {
-                continue;
-            }
-            const std::string_view name = owners_.messages.getLocalizedString(chapter.name);
-            const std::size_t open = name.find('\'');
-            const std::size_t close = name.rfind('\'');
-            if (open == std::string_view::npos || close == open) {
-                return std::string(name);
-            }
-            return std::string(name.substr(open + 1, close - open - 1));
-        }
-    }
-    return std::string(mission);
+    return getChapterPlace(owners_.content, owners_.messages, mission)
+        .value_or(std::string(mission));
 }
 
 int CSaveSlots::findFreeSlot() const {

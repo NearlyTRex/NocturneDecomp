@@ -1,6 +1,8 @@
 #include "core/frontend.h"
 
 #include "common/error/error.h"
+#include "common/text/ascii.h"
+#include "common/text/path.h"
 #include "engine/package/gamecontent.h"
 #include "engine/screendevice.h"
 #include "engine/special/special.h"
@@ -19,6 +21,29 @@ std::string getLabel(const engine::SGameContent &content, const support::CNewMsg
         common::displayErrorAndQuit(std::format("No package gives the label {}", id));
     }
     return std::string(messages.getLocalizedString(found->second));
+}
+
+// The original's chapter names are the place in quotes after the chapter's number; a translation
+// without the quotes is shown whole.
+std::optional<std::string> getChapterPlace(const engine::SGameContent &content,
+                                           const support::CNewMsg &messages,
+                                           std::string_view mission) {
+    const std::string_view stem = common::pathStem(mission);
+    for (const engine::SGameStory &story : content.stories) {
+        for (const engine::SGameChapter &chapter : story.chapters) {
+            if (!common::equalsIgnoringAsciiCase(common::pathStem(chapter.mission), stem)) {
+                continue;
+            }
+            const std::string_view name = messages.getLocalizedString(chapter.name);
+            const std::size_t open = name.find('\'');
+            const std::size_t close = name.rfind('\'');
+            if (open == std::string_view::npos || close == open) {
+                return std::string(name);
+            }
+            return std::string(name.substr(open + 1, close - open - 1));
+        }
+    }
+    return std::nullopt;
 }
 
 std::string shortenToLength(std::string_view text, std::size_t length) {

@@ -104,9 +104,18 @@ SGameContent fullContent() {
                   .one_way_colour = 3,
                   .locked_colour = 0xffffff},
         .pickups = {.item_colour = 4, .item_radius = 0, .chest_colour = 5, .chest_radius = 100},
-        .markers = {
-            {.class_name = "CGhoul", .shape = EAutomapShape::kCross, .colour = 6, .radius = 1},
-            {.class_name = "CNPC", .shape = EAutomapShape::kChest, .colour = 7, .radius = 2}}};
+        .markers =
+            {{.class_name = "CGhoul", .shape = EAutomapShape::kCross, .colour = 6, .radius = 1},
+             {.class_name = "CNPC", .shape = EAutomapShape::kChest, .colour = 7, .radius = 2}},
+        .text = {.colour = 0xffffff,
+                 .faded_colour = 0,
+                 .padding = 1000,
+                 .swatch_gap = 0,
+                 .item_gap = 1,
+                 .control_gap = 2},
+        .legend = {{.label = "Quote \"", .swatch = EAutomapSwatch::kMarker, .class_name = "CNPC"},
+                   {.label = "Locked", .swatch = EAutomapSwatch::kDoorLocked, .class_name = {}},
+                   {.label = "You", .swatch = EAutomapSwatch::kPlayer, .class_name = {}}}};
     // In the order a read gives them, by name.
     content.sets = {{.id = "HQ", .act_stats = std::nullopt},
                     {.id = "default", .act_stats = "standard"}};
@@ -839,6 +848,19 @@ constexpr std::string_view kAutomapPickups =
     "chest_radius = 5\n";
 constexpr std::string_view kAutomapHeroMarker =
     "[[looks.automap.markers]]\nclass = \"CHero\"\nshape = \"ring\"\ncolour = 0\nradius = 7\n";
+constexpr std::string_view kAutomapText =
+    "[looks.automap.text]\ncolour = 0\nfaded_colour = 0\npadding = 4\nswatch_gap = 3\n"
+    "item_gap = 10\ncontrol_gap = 14\n";
+
+// The automap's look up to its text, then up to its legend.
+std::string getAutomapLookToText() {
+    return std::format("{}{}{}{}{}", kAutomapLookKeys, kAutomapGrounds, kAutomapDoors,
+                       kAutomapPickups, kAutomapHeroMarker);
+}
+
+std::string getAutomapLookToLegend() {
+    return getAutomapLookToText() + std::string(kAutomapText);
+}
 
 INSTANTIATE_TEST_SUITE_P(
     ListAndDialog, CGameContentErrorTest,
@@ -945,7 +967,37 @@ INSTANTIATE_TEST_SUITE_P(
                  "looks: automap: markers 1: radius: not from 0 to 100"},
         SBadCase{std::format("{}{}{}{}{}{}", kAutomapLookKeys, kAutomapGrounds, kAutomapDoors,
                              kAutomapPickups, kAutomapHeroMarker, kAutomapHeroMarker),
-                 "looks: automap: markers 2: class: CHero has another marker"}));
+                 "looks: automap: markers 2: class: CHero has another marker"},
+        SBadCase{getAutomapLookToText(), "looks: automap: text: missing"},
+        SBadCase{getAutomapLookToText() + "[looks.automap.text]\nsize = 1",
+                 "looks: automap: text: size: not a key this file takes"},
+        SBadCase{getAutomapLookToText() + "[looks.automap.text]\ncolour = 0",
+                 "looks: automap: text: faded_colour: missing"},
+        SBadCase{getAutomapLookToLegend(), "looks: automap: legend: missing"},
+        SBadCase{std::format("{}legend = 1\n{}{}{}{}{}", kAutomapLookKeys, kAutomapGrounds,
+                             kAutomapDoors, kAutomapPickups, kAutomapHeroMarker, kAutomapText),
+                 "looks: automap: legend: not a list of [[legend]] tables"},
+        SBadCase{getAutomapLookToLegend() + "[[looks.automap.legend]]\nsize = 1",
+                 "looks: automap: legend 1: size: not a key this file takes"},
+        SBadCase{getAutomapLookToLegend() + "[[looks.automap.legend]]\nswatch = \"item\"",
+                 "looks: automap: legend 1: label: missing"},
+        SBadCase{getAutomapLookToLegend() + "[[looks.automap.legend]]\nlabel = \"A\"",
+                 "looks: automap: legend 1: give one of swatch and class"},
+        SBadCase{
+            getAutomapLookToLegend() +
+                "[[looks.automap.legend]]\nlabel = \"A\"\nswatch = \"item\"\nclass = \"CHero\"",
+            "looks: automap: legend 1: give one of swatch and class"},
+        SBadCase{getAutomapLookToLegend() + "[[looks.automap.legend]]\nlabel = \"A\"\nswatch = 1",
+                 "looks: automap: legend 1: swatch: not a string"},
+        SBadCase{getAutomapLookToLegend() +
+                     "[[looks.automap.legend]]\nlabel = \"A\"\nswatch = \"lamp\"",
+                 "looks: automap: legend 1: swatch: not one of player, item, chest, door_open, "
+                 "door_free, door_one_way or door_locked"},
+        SBadCase{getAutomapLookToLegend() + "[[looks.automap.legend]]\nlabel = \"A\"\nclass = 1",
+                 "looks: automap: legend 1: class: not a string"},
+        SBadCase{getAutomapLookToLegend() +
+                     "[[looks.automap.legend]]\nlabel = \"A\"\nclass = \"CGhost\"",
+                 "looks: automap: legend 1: class: CGhost has no marker"}));
 
 TEST(GameContentFile, AWholeListReads) {
     const std::expected<SGameContent, std::string> content =

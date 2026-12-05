@@ -1,8 +1,11 @@
 #include "common/math/vector3f.h"
 #include "common/math/vector3i.h"
 #include "core/dcamera/demoncamera.h"
+#include "core/dfont/dfont.h"
 #include "core/game/automap.h"
+#include "core/game/automapnames.h"
 #include "core/game/game.h"
+#include "core/game/gameaction.h"
 #include "core/hero/hero.h"
 #include "core/inv/inventory.h"
 #include "core/location.h"
@@ -164,6 +167,7 @@ SAutomapControls CGame::getAutomapControls() const {
                             .zoom_out = isActionHeld(EGameAction::PrevWeapon),
                             .brighten = isActionHeld(EGameAction::Fire),
                             .darken = isActionHeld(EGameAction::Draw),
+                            .legend = isActionHeld(EGameAction::ItemDesc),
                             .axes = owners_.gamepad.getAxes()};
 }
 
@@ -184,7 +188,14 @@ SAutomapView CGame::getAutomapView(const SGameSessionOwners &session) const {
                         .forward = forward,
                         .hero = &hero,
                         .actors = session.set.getActors(),
-                        .party = std::move(party)};
+                        .party = std::move(party),
+                        .text = getAutomapText({.content = owners_.content,
+                                                .messages = session.messages,
+                                                .gamepad = owners_.gamepad,
+                                                .bindings = controls,
+                                                .font = owners_.fonts.getThemeFont(),
+                                                .mission = session.mission.getMissionName(),
+                                                .legend = session.automap.getLegend()})};
 }
 
 // The click places the hero where the scene's depth puts the pointer, facing as it was.
@@ -221,7 +232,9 @@ void CGame::renderFrame(const SGameSessionOwners &session) {
     }
     session.mission.getLocalHero()->getInventory().renderAllItems(getInventoryHud(session));
     drawScreenBorder();
-    session.automap.render(owners_.two_d, getAutomapView(session));
+    if (session.automap.isOpen()) {
+        session.automap.render(owners_.two_d, getAutomapView(session));
+    }
     captureDebugMovieFrame();
     static_cast<void>(owners_.three_d.setRenderAlpha(kOpaque));
     session.script.renderSubtitles(getScriptScreen(session));

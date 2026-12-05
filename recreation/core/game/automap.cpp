@@ -388,6 +388,24 @@ bool CAutomap::loadRuns(std::span<const std::string> lines) {
     return true;
 }
 
+// A complete map shows the whole level, so it reads 100 however much was seen.
+int CAutomap::getExploredPercent() const {
+    if (complete_) {
+        return static_cast<int>(kPercent);
+    }
+    if (wall_count_ == 0) {
+        return 0;
+    }
+    return static_cast<int>(seen_wall_count_ * kPercent / wall_count_);
+}
+
+std::span<const engine::SAutomapLegendItem> CAutomap::getLegend() const {
+    if (look_ == nullptr) {
+        return {};
+    }
+    return look_->legend;
+}
+
 void CAutomap::clearSeen() {
     seen_.assign(seen_.size(), false);
     seen_wall_count_ = 0;

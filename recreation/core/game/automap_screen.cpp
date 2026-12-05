@@ -41,6 +41,8 @@ void CAutomap::process(const SAutomapControls &controls, bool blocked,
             pan_x_ = hero.x;
             pan_z_ = hero.z;
             recentre_was_down_ = controls.recentre;
+            legend_shown_ = false;
+            legend_was_down_ = controls.legend;
             zoom_ =
                 std::clamp(static_cast<float>(zoom_percent) / kPercentScale, zoom_min, zoom_max);
         }
@@ -55,6 +57,10 @@ void CAutomap::process(const SAutomapControls &controls, bool blocked,
         pan_z_ = hero.z;
     }
     recentre_was_down_ = controls.recentre;
+    if (controls.legend && !legend_was_down_) {
+        legend_shown_ = !legend_shown_;
+    }
+    legend_was_down_ = controls.legend;
     const float zoom_axis = getAxis(controls.zoom_in, controls.zoom_out);
     zoom_ = std::clamp(
         zoom_ * (1.0F + (static_cast<float>(settings.zoom_rate) * zoom_axis * delta_time)),
@@ -76,6 +82,10 @@ void CAutomap::process(const SAutomapControls &controls, bool blocked,
 
 bool CAutomap::isOpen() const {
     return open_;
+}
+
+bool CAutomap::isLegendShown() const {
+    return legend_shown_;
 }
 
 bool CAutomap::closeOnCancel() {

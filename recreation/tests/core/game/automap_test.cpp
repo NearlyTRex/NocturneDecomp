@@ -112,6 +112,7 @@ TEST_F(CAutomapTest, AGameWithoutTheTableHasNoMap) {
     revealFrom(4.0F);
     EXPECT_EQ(automap_.save(), std::nullopt);
     EXPECT_TRUE(automap_.getLines().empty());
+    EXPECT_TRUE(automap_.getLegend().empty());
 }
 
 // The merge drops such a game's automap; a map made from one anyway has nothing to draw with.
@@ -121,6 +122,38 @@ TEST_F(CAutomapTest, AGameWithoutTheLookHasNoMap) {
     revealFrom(4.0F);
     EXPECT_EQ(automap_.save(), std::nullopt);
     EXPECT_TRUE(automap_.getLines().empty());
+}
+
+TEST_F(CAutomapTest, TheMarkerKeyIsTheLooks) {
+    givenRow(true);
+    EXPECT_THAT(automap_.getLegend(), ::testing::ElementsAreArray(engine::SAutomapLook{}.legend));
+}
+
+// Two walls of four seen, then all of them, which completes the map; a level without walls has
+// nothing to explore.
+TEST_F(CAutomapTest, TheExploredShareIsOfTheWallsSeen) {
+    set_parts_.content.automap = settings(0.0);
+    const SGeoCube wall = cornerCube({.x = 1, .y = 0, .z = 0}, 0);
+    givenGrid({.x = 4, .y = 1, .z = 1}, {wall, wall, wall, wall});
+    EXPECT_EQ(automap_.getExploredPercent(), 0);
+    revealFrom(28.0F);
+    EXPECT_EQ(automap_.getExploredPercent(), 50);
+    revealFrom(4.0F);
+    EXPECT_EQ(automap_.getExploredPercent(), 100);
+    givenRow(false);
+    revealFrom(4.0F);
+    EXPECT_EQ(automap_.getExploredPercent(), 0);
+}
+
+// The map shows every wall once complete, so its share reads all of them.
+TEST_F(CAutomapTest, ACompleteMapIsAllExplored) {
+    engine::SAutomap half = settings(0.0);
+    half.completion_percent = 50;
+    set_parts_.content.automap = half;
+    const SGeoCube wall = cornerCube({.x = 1, .y = 0, .z = 0}, 0);
+    givenGrid({.x = 4, .y = 1, .z = 1}, {wall, wall, wall, wall});
+    revealFrom(28.0F);
+    EXPECT_EQ(automap_.getExploredPercent(), 100);
 }
 
 TEST_F(CAutomapTest, NoGridIsNoMap) {

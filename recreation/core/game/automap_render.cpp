@@ -10,6 +10,7 @@
 #include "core/enemy/enemy.h"
 #include "core/game/automap.h"
 #include "core/game/automapshapes.h"
+#include "core/game/automaptext.h"
 #include "core/hero/hero.h"
 #include "core/inv/inventory.h"
 #include "engine/2d/2d.h"
@@ -254,7 +255,9 @@ private:
 
 } // namespace
 
-// The window is inset by the manifest's margin, and the level's wider side fits it at zoom 1. The
+// The window is inset by the manifest's margin at the sides and by the text's bands above and
+// below, as the text is fixed in size and the map gives way to it; the level's wider side fits it
+// at zoom 1. The
 // storeys the hero isn't on draw first, so the hero's draws over them; at 0 they don't draw at
 // all. Up the screen is the world's +z, so the map reads with +z up.
 void CAutomap::render(engine::C2d &two_d, const SAutomapView &view) const {
@@ -270,10 +273,11 @@ void CAutomap::render(engine::C2d &two_d, const SAutomapView &view) const {
     two_d.fillRectColor(screen.left, screen.top, screen.right, screen.bottom,
                         matchColour(two_d, 0, 1.0F));
     two_d.setClipRect(clip);
+    const CAutomapOverlay overlay(two_d, look, view.text, view.width, view.height);
     const engine::SClipRect bounds{.left = look.margin,
-                                   .top = look.margin,
+                                   .top = overlay.getTopBand(),
                                    .right = view.width - look.margin,
-                                   .bottom = view.height - look.margin};
+                                   .bottom = view.height - overlay.getBottomBand()};
     const common::CVector3f low = raytrace_.getBBoxMin();
     const common::CVector3f high = raytrace_.getBBoxMax();
     const float span = std::max({high.x - low.x, high.z - low.z, kMinSpan});
@@ -318,6 +322,9 @@ void CAutomap::render(engine::C2d &two_d, const SAutomapView &view) const {
     fillDisc(two_d, hero_x, hero_y, look.player_radius * ui, bounds);
     two_d.setActiveRenderColor(matchColour(two_d, look.core_colour, 1.0F));
     fillDisc(two_d, hero_x, hero_y, look.core_radius * ui, bounds);
+    overlay.draw(
+        getAutomapHeading(view.text.place, getExploredPercent(), view.text.complete, complete_),
+        legend_shown_, bounds.bottom);
 }
 
 } // namespace nocturne::core

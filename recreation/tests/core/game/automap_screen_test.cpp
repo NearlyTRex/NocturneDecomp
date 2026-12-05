@@ -2,6 +2,11 @@
 #include "core/actor/groundtype.h"
 #include "core/game/automap.h"
 #include "engine/2d/2d.h"
+#include "engine/3d/3d.h"
+#include "engine/font/bitfont.h"
+#include "engine/font/font.h"
+#include "engine/light/light.h"
+#include "engine/matrix/matrix.h"
 #include "engine/package/gamecontent.h"
 #include "tests/mocks/common/required.h"
 #include "tests/mocks/core/geofile.h"
@@ -165,6 +170,11 @@ protected:
     engine::CMemoryScreen screen_map_{kSize, kSize, 8};
     NiceMock<engine::MockRawInput> raw_input_map_;
     engine::C2d two_d_map_{dosio_, screen_map_, raw_input_map_};
+    engine::CLight light_;
+    engine::CMatrix matrix_{two_d_map_, light_};
+    engine::C3d three_d_{matrix_};
+    engine::CFontColors colors_;
+    engine::CBitFont font_{dosio_, screen_map_, two_d_map_, three_d_, colors_};
     CAutomap &automap_ = set_parts_.automap;
     common::CVector3f hero_{.x = 12.0F, .y = 2.0F, .z = 12.0F};
     int zoom_percent_ = 100;
@@ -329,6 +339,63 @@ TEST_F(CAutomapScreenTest, ARecentreHeldAsTheScreenOpensWaits) {
     frame({.recentre = true});
     render();
     EXPECT_EQ(heroAt(), std::pair(kCentre, kCentre));
+}
+
+// Each press shows the key or the heading back; a press held as the screen opens waits, and the
+// screen opens on the heading.
+TEST_F(CAutomapScreenTest, TheKeysBindingTogglesItAndTheScreenOpensOnTheHeading) {
+    givenLevel();
+    frame({.map = true, .legend = true});
+    frame({.legend = true});
+    EXPECT_FALSE(automap_.isLegendShown());
+    frame({});
+    frame({.legend = true});
+    EXPECT_TRUE(automap_.isLegendShown());
+    frame({.legend = true});
+    EXPECT_TRUE(automap_.isLegendShown());
+    frame({});
+    frame({.legend = true});
+    EXPECT_FALSE(automap_.isLegendShown());
+    frame({});
+    frame({.legend = true});
+    frame({.map = true});
+    frame({});
+    open();
+    EXPECT_FALSE(automap_.isLegendShown());
+}
+
+// The heading's band is a line and its padding above the map, and the help line's the margin
+// without controls, so the window's middle moves down by half the difference.
+TEST_F(CAutomapScreenTest, TheTextsBandsSqueezeTheMapsWindow) {
+    givenFile("art\\font.act", palette());
+    givenFile("art\\font.raw", engine::makeBlockFontSheet(0x100, 7, 'Z', 2, 5));
+    font_.openFontFile("font.raw", 0x100, 7, 0);
+    engine::SAutomapLook &look = common::required(set_parts_.content.automap_look);
+    look.text.colour = 0x102030;
+    givenLevel();
+    open();
+    two_d_map_.fillRectColor(0, 0, kSize - 1, kSize - 1, kUnderneath);
+    automap_.render(
+        two_d_map_,
+        SAutomapView{
+            .width = kSize,
+            .height = kSize,
+            .position = hero_,
+            .forward = {.x = 0, .y = 1, .z = 0},
+            .hero = nullptr,
+            .actors = {},
+            .party = {},
+            .text = {.font = &font_, .place = "A", .complete = {}, .legend = {}, .help = {}}});
+    const int top = font_.getCharHeightScaled('X', 1.0F) + (look.text.padding * 2);
+    EXPECT_EQ(heroAt(), std::pair(kCentre, top + ((kSize - look.margin - top) / 2)));
+    // The heading's A, in the text's colour, which is the palette's last entry.
+    int heading = 0;
+    for (int y = 0; y < top; ++y) {
+        for (int x = 0; x < kSize; ++x) {
+            heading += at(x, y) == kUnderneath ? 1 : 0;
+        }
+    }
+    EXPECT_GT(heading, 0);
 }
 
 // It opens at the saved share, held to the manifest's, and a held key multiplies it by the rate.

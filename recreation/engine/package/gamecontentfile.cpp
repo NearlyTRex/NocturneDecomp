@@ -19,6 +19,7 @@
 #include <limits>
 #include <map>
 #include <optional>
+#include <span>
 #include <string>
 #include <string_view>
 #include <toml++/toml.hpp>
@@ -2022,13 +2023,107 @@ TomlResult<std::vector<SAutomapMarker>> readAutomapMarkers(const toml::table &ta
     return markers;
 }
 
+TomlResult<void> readAutomapText(const toml::table &table, std::string_view where,
+                                 SAutomapTextLook &text) {
+    const TomlResult<const toml::table *> found = readRequiredTable(table, where, "text");
+    if (!found) {
+        return std::unexpected(found.error());
+    }
+    const std::string inner = std::format("{}text: ", where);
+    if (TomlResult<void> keys = rejectUnknownKeys(
+            **found, inner,
+            {"colour", "faded_colour", "padding", "swatch_gap", "item_gap", "control_gap"});
+        !keys) {
+        return std::unexpected(keys.error());
+    }
+    return readIntegers(
+        **found, inner,
+        {{.key = "colour", .field = &text.colour, .low = 0, .high = kMaxRgb},
+         {.key = "faded_colour", .field = &text.faded_colour, .low = 0, .high = kMaxRgb},
+         {.key = "padding", .field = &text.padding, .low = 0, .high = kMaxAutomapMargin},
+         {.key = "swatch_gap", .field = &text.swatch_gap, .low = 0, .high = kMaxAutomapMargin},
+         {.key = "item_gap", .field = &text.item_gap, .low = 0, .high = kMaxAutomapMargin},
+         {.key = "control_gap", .field = &text.control_gap, .low = 0, .high = kMaxAutomapMargin}});
+}
+
+// [[looks.automap.legend]]'s swatches other than a class's marker, in EAutomapSwatch's order
+// from the player's.
+constexpr std::array<std::string_view, 7> kAutomapSwatchNames{
+    "player", "item", "chest", "door_open", "door_free", "door_one_way", "door_locked"};
+
+TomlResult<SAutomapLegendItem> readAutomapLegendItem(const toml::table &table,
+                                                     std::string_view where,
+                                                     std::span<const SAutomapMarker> markers) {
+    if (TomlResult<void> keys = rejectUnknownKeys(table, where, {"label", "swatch", "class"});
+        !keys) {
+        return std::unexpected(keys.error());
+    }
+    TomlResult<std::string> label = readRequiredString(table, where, "label");
+    if (!label) {
+        return std::unexpected(label.error());
+    }
+    SAutomapLegendItem item{
+        .label = std::move(*label), .swatch = EAutomapSwatch::kMarker, .class_name = {}};
+    const bool has_swatch = table.contains("swatch");
+    if (has_swatch == table.contains("class")) {
+        return std::unexpected(std::format("{}give one of swatch and class", where));
+    }
+    if (has_swatch) {
+        const TomlResult<std::string> swatch = readRequiredString(table, where, "swatch");
+        if (!swatch) {
+            return std::unexpected(swatch.error());
+        }
+        const auto *const found = std::ranges::find(kAutomapSwatchNames, *swatch);
+        if (found == kAutomapSwatchNames.end()) {
+            return std::unexpected(std::format("{}swatch: not one of player, item, chest, "
+                                               "door_open, door_free, door_one_way or door_locked",
+                                               where));
+        }
+        item.swatch =
+            static_cast<EAutomapSwatch>(std::distance(kAutomapSwatchNames.begin(), found) +
+                                        static_cast<std::ptrdiff_t>(EAutomapSwatch::kPlayer));
+        return item;
+    }
+    TomlResult<std::string> class_name = readRequiredString(table, where, "class");
+    if (!class_name) {
+        return std::unexpected(class_name.error());
+    }
+    if (!std::ranges::contains(markers, *class_name, &SAutomapMarker::class_name)) {
+        return std::unexpected(std::format("{}class: {} has no marker", where, *class_name));
+    }
+    item.class_name = std::move(*class_name);
+    return item;
+}
+
+TomlResult<std::vector<SAutomapLegendItem>>
+readAutomapLegend(const toml::table &table, std::string_view where,
+                  std::span<const SAutomapMarker> markers) {
+    const TomlResult<std::vector<const toml::table *>> tables = readTables(table, where, "legend");
+    if (!tables) {
+        return std::unexpected(tables.error());
+    }
+    std::vector<SAutomapLegendItem> legend;
+    for (std::size_t i = 0; i < tables->size(); ++i) {
+        TomlResult<SAutomapLegendItem> item = readAutomapLegendItem(
+            *(*tables)[i], std::format("{}legend {}: ", where, i + 1), markers);
+        if (!item) {
+            return std::unexpected(item.error());
+        }
+        legend.push_back(std::move(*item));
+    }
+    if (legend.empty()) {
+        return std::unexpected(std::format("{}legend: missing", where));
+    }
+    return legend;
+}
+
 TomlResult<SAutomapLook> readAutomapLook(const toml::table &table) {
     constexpr std::string_view kWhere = "automap: ";
     if (TomlResult<void> keys =
             rejectUnknownKeys(table, kWhere,
                               {"margin", "halo_colour", "halo_radius", "player_colour",
                                "player_radius", "core_colour", "core_radius", "ground_colours",
-                               "ring_halo", "doors", "pickups", "markers"});
+                               "ring_halo", "doors", "pickups", "markers", "text", "legend"});
         !keys) {
         return std::unexpected(keys.error());
     }
@@ -2083,6 +2178,15 @@ TomlResult<SAutomapLook> readAutomapLook(const toml::table &table) {
         return std::unexpected(markers.error());
     }
     look.markers = std::move(*markers);
+    if (TomlResult<void> read = readAutomapText(table, kWhere, look.text); !read) {
+        return std::unexpected(read.error());
+    }
+    TomlResult<std::vector<SAutomapLegendItem>> legend =
+        readAutomapLegend(table, kWhere, look.markers);
+    if (!legend) {
+        return std::unexpected(legend.error());
+    }
+    look.legend = std::move(*legend);
     return look;
 }
 
@@ -3934,6 +4038,22 @@ std::string formatAutomapLook(const SAutomapLook &look) {
             quoteToml(marker.class_name),
             quoteToml(kAutomapShapeNames.at(static_cast<std::size_t>(marker.shape))), marker.colour,
             marker.radius);
+    }
+    const SAutomapTextLook &words = look.text;
+    text += std::format("\n[looks.automap.text]\ncolour = 0x{:06x}\nfaded_colour = 0x{:06x}\n"
+                        "padding = {}\nswatch_gap = {}\nitem_gap = {}\ncontrol_gap = {}\n",
+                        words.colour, words.faded_colour, words.padding, words.swatch_gap,
+                        words.item_gap, words.control_gap);
+    for (const SAutomapLegendItem &item : look.legend) {
+        text += std::format("\n[[looks.automap.legend]]\nlabel = {}\n", quoteToml(item.label));
+        if (item.swatch == EAutomapSwatch::kMarker) {
+            text += std::format("class = {}\n", quoteToml(item.class_name));
+        } else {
+            text += std::format("swatch = {}\n",
+                                quoteToml(kAutomapSwatchNames.at(
+                                    static_cast<std::size_t>(item.swatch) -
+                                    static_cast<std::size_t>(EAutomapSwatch::kPlayer))));
+        }
     }
     return text;
 }

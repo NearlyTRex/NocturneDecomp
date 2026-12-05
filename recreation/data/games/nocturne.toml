@@ -1000,6 +1000,61 @@ shape = "disc"
 colour = 0xfac83c
 radius = 5
 
+# The heading, key labels and binding names in the walls' blue, the help line's labels dimmer, 4
+# above and below each band's text
+[looks.automap.text]
+colour = 0xaacdeb
+faded_colour = 0x4a5c74
+padding = 4
+swatch_gap = 3
+item_gap = 10
+control_gap = 14
+
+# The marker key: the hero and the other characters, then the pickups, then the doors
+[[looks.automap.legend]]
+label = "YOU"
+swatch = "player"
+
+[[looks.automap.legend]]
+label = "ALLY"
+class = "CHero"
+
+[[looks.automap.legend]]
+label = "ENEMY"
+class = "CEnemy"
+
+[[looks.automap.legend]]
+label = "NEUTRAL"
+class = "CCharacter"
+
+[[looks.automap.legend]]
+label = "ITEM"
+swatch = "item"
+
+[[looks.automap.legend]]
+label = "SEARCH"
+swatch = "chest"
+
+[[looks.automap.legend]]
+label = "REMAINS"
+class = "CBodyPart"
+
+[[looks.automap.legend]]
+label = "DOOR"
+swatch = "door_free"
+
+[[looks.automap.legend]]
+label = "LOCKED"
+swatch = "door_locked"
+
+[[looks.automap.legend]]
+label = "ONE WAY"
+swatch = "door_one_way"
+
+[[looks.automap.legend]]
+label = "OPEN"
+swatch = "door_open"
+
 # ==================================================================================================
 # stories: the loading pictures and indicator, the story select and the stories
 # ==================================================================================================
@@ -1411,3 +1466,13 @@ keys_help_mute = "Toggle mute"
 keys_help_quick_save = "Quick save"
 keys_help_quick_load = "Quick load"
 keys_help_pause = "Pause game"
+
+# The automap screen: its heading without a chapter's place, then the help line's controls
+automap_title = "MAP"
+automap_complete = "COMPLETE"
+automap_pan = "PAN "
+automap_zoom = "ZOOM "
+automap_floors = "FLOORS "
+automap_centre = "CENTRE "
+automap_legend = "LEGEND "
+automap_close = "CLOSE "

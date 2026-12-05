@@ -1269,6 +1269,47 @@ struct SAutomapPickupLook {
     bool operator==(const SAutomapPickupLook &) const = default;
 };
 
+// The text over and under the map: the heading, the marker key in its place, and the help line of
+// the controls borrowed. Its sizes are at the 480-line screen, in screen pixels.
+struct SAutomapTextLook {
+    // The heading, the key's labels and the help line's binding names.
+    int colour = 0xaacdeb;
+    // The help line's labels: a reminder, not part of the map.
+    int faded_colour = 0x4a5c74;
+    // Above and below the text in its band.
+    int padding = 4;
+    // Between a key's swatch and its label, and between one key item and the next.
+    int swatch_gap = 3;
+    int item_gap = 10;
+    // Between two controls on a row of the help line.
+    int control_gap = 14;
+
+    bool operator==(const SAutomapTextLook &) const = default;
+};
+
+// What a marker key item's swatch is drawn as: a class's marker, the hero's own, or a pickup's or a
+// door's.
+enum class EAutomapSwatch : std::uint8_t {
+    kMarker,
+    kPlayer,
+    kItem,
+    kChest,
+    kDoorOpen,
+    kDoorFree,
+    kDoorOneWay,
+    kDoorLocked,
+};
+
+// One item of the marker key: a swatch and its label, which the message file translates. A
+// marker's swatch names the class whose marker it is.
+struct SAutomapLegendItem {
+    std::string label;
+    EAutomapSwatch swatch = EAutomapSwatch::kMarker;
+    std::string class_name;
+
+    bool operator==(const SAutomapLegendItem &) const = default;
+};
+
 // The automap screen's look. Its colours are 0xRRGGBB, matched to the palette as the map draws,
 // as a palette's index means whatever that palette holds there. The values are the decomp's
 // (AUTOMAP).
@@ -1308,6 +1349,21 @@ struct SAutomapLook {
          .shape = EAutomapShape::kDisc,
          .colour = 0xfac83c,
          .radius = 5}};
+    SAutomapTextLook text{};
+    // The marker key, in its order across the screen: the hero and the other characters, then the
+    // pickups, then the doors.
+    std::vector<SAutomapLegendItem> legend{
+        {.label = "YOU", .swatch = EAutomapSwatch::kPlayer, .class_name = {}},
+        {.label = "ALLY", .swatch = EAutomapSwatch::kMarker, .class_name = "CHero"},
+        {.label = "ENEMY", .swatch = EAutomapSwatch::kMarker, .class_name = "CEnemy"},
+        {.label = "NEUTRAL", .swatch = EAutomapSwatch::kMarker, .class_name = "CCharacter"},
+        {.label = "ITEM", .swatch = EAutomapSwatch::kItem, .class_name = {}},
+        {.label = "SEARCH", .swatch = EAutomapSwatch::kChest, .class_name = {}},
+        {.label = "REMAINS", .swatch = EAutomapSwatch::kMarker, .class_name = "CBodyPart"},
+        {.label = "DOOR", .swatch = EAutomapSwatch::kDoorFree, .class_name = {}},
+        {.label = "LOCKED", .swatch = EAutomapSwatch::kDoorLocked, .class_name = {}},
+        {.label = "ONE WAY", .swatch = EAutomapSwatch::kDoorOneWay, .class_name = {}},
+        {.label = "OPEN", .swatch = EAutomapSwatch::kDoorOpen, .class_name = {}}};
 
     bool operator==(const SAutomapLook &) const = default;
 };

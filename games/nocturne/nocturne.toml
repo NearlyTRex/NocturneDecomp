@@ -807,6 +807,58 @@ shape = 'disc'
 colour = 0xfac83c
 radius = 5
 
+[looks.automap.text]
+colour = 0xaacdeb
+faded_colour = 0x4a5c74
+padding = 4
+swatch_gap = 3
+item_gap = 10
+control_gap = 14
+
+[[looks.automap.legend]]
+label = 'YOU'
+swatch = 'player'
+
+[[looks.automap.legend]]
+label = 'ALLY'
+class = 'CHero'
+
+[[looks.automap.legend]]
+label = 'ENEMY'
+class = 'CEnemy'
+
+[[looks.automap.legend]]
+label = 'NEUTRAL'
+class = 'CCharacter'
+
+[[looks.automap.legend]]
+label = 'ITEM'
+swatch = 'item'
+
+[[looks.automap.legend]]
+label = 'SEARCH'
+swatch = 'chest'
+
+[[looks.automap.legend]]
+label = 'REMAINS'
+class = 'CBodyPart'
+
+[[looks.automap.legend]]
+label = 'DOOR'
+swatch = 'door_free'
+
+[[looks.automap.legend]]
+label = 'LOCKED'
+swatch = 'door_locked'
+
+[[looks.automap.legend]]
+label = 'ONE WAY'
+swatch = 'door_one_way'
+
+[[looks.automap.legend]]
+label = 'OPEN'
+swatch = 'door_open'
+
 [menu.backdrop.sky_scene]
 model = 'moon.kfm'
 cheat_model = 'taylor_head.kfm'
@@ -1335,6 +1387,14 @@ name = "Chapter 1 - 'Headquarters'"
 mission = 'hq-act5.msn'
 
 [text.labels]
+'automap_centre' = 'CENTRE '
+'automap_close' = 'CLOSE '
+'automap_complete' = 'COMPLETE'
+'automap_floors' = 'FLOORS '
+'automap_legend' = 'LEGEND '
+'automap_pan' = 'PAN '
+'automap_title' = 'MAP'
+'automap_zoom' = 'ZOOM '
 'bindings_add' = 'Add binding'
 'bindings_close' = ''
 'bindings_hotkeys' = 'Hotkeys'
