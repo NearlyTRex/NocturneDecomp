@@ -2,7 +2,6 @@
 #include "core/actor/demonactortype.h"
 #include "core/trigger/trigger.h"
 #include "core/waypoint/waypoint.h"
-#include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/renderownersstandin.h"
 #include "tests/mocks/core/testactor.h"
 #include "tests/mocks/core/testarchive.h"
@@ -124,13 +123,9 @@ TEST_F(CWayPointArchiveTest, AVersionOneWayPointsNextIsDropped) {
     EXPECT_TRUE(waypoint_.getAdjacentWaypoints().empty());
 }
 
-TEST(CWayPoint, TheFunctionsNotPortedYetQuit) {
+TEST(CWayPoint, AWayPointIsNeverDrawn) {
     CWayPoint waypoint;
-    const NotPortedCalls calls = {
-        {"renderOpaque",
-         [&] { static_cast<void>(waypoint.renderOpaque(CRenderOwnersStandIn().get())); }},
-    };
-    expectEachQuitsNotPorted("CWayPoint", calls);
+    EXPECT_EQ(waypoint.renderOpaque(CRenderOwnersStandIn().get()), 0);
 }
 
 // A waypoint of the creation event given, as a version 7 actor and a version 1 trigger.

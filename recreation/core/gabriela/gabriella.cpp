@@ -2,8 +2,10 @@
 
 #include "core/actor/actor.h"
 #include "core/actor/actorarchive.h"
+#include "core/actor/actorrenderowners.h"
 #include "core/actor/demonactortype.h"
 #include "core/hero/herobones.h"
+#include "core/inv/inventory.h"
 #include "core/motion/motionlist.h"
 #include "core/skeleton/deformablemodelinstance.h"
 #include "core/skeleton/skeleton.h"
@@ -126,6 +128,46 @@ void CGabriella::archive(CActorArchive &actor_archive) {
     if (saved_version == kCarryVersion) {
         archiveCarryObjects(actor_archive);
     }
+}
+
+// Her body; drawn, her coat over it at her place, joined to no body, and the weapon she holds.
+// deferred: the weapon's aim beam once it is drawn past 0.9, but for dynamite not yet tossed,
+//   with CGabriella::process, which draws the weapon, CWeapon::renderAimBeam and CDynamite
+// deferred: the gas mask in her hand or on her head, a carried part's and charging dynamite's
+//   throw arcs, and the weapon in her hand rather than the one selected (THE GAS MASK, A CARRIED
+//   PART IS PUT DOWN OR THROWN, DYNAMITE IS THROWN UNLIT, A SWITCH SWAPS THE WEAPON IN HER HAND),
+//   with CGabriella::process
+// nocedit 0x004d6140
+// bw1 0x004c9fa0
+// bw2 0x004b1060
+int CGabriella::renderOpaque(const SActorRenderOwners &owners) {
+    const int drawn = CCharacter::renderOpaque(owners);
+    if (drawn == 0) {
+        return 0;
+    }
+    engine::CDemonRenderer &renderer = owners.renderer;
+    setupRenderState(renderer);
+    coat_.render(false, owners);
+    restoreRenderState(renderer);
+    if (CDemonActor *weapon = getInventory().getSelectedWeapon(); weapon != nullptr) {
+        static_cast<void>(weapon->renderOpaque(owners));
+    }
+    return drawn;
+}
+
+// The weapon she holds, then her body's transparent parts. The original read through a missing
+// weapon.
+// deferred: the weapon in her hand rather than the one selected (A SWITCH SWAPS THE WEAPON IN HER
+//   HAND), with CGabriella::process
+// nocedit 0x004d6230
+// bw1 0x004ca090
+// bw2 0x004b1160
+int CGabriella::renderTransparent(const SActorRenderOwners &owners) {
+    if (CDemonActor *weapon = getInventory().getSelectedWeapon(); weapon != nullptr) {
+        static_cast<void>(weapon->renderTransparent(owners));
+    }
+    static_cast<void>(CCharacter::renderTransparent(owners));
+    return 1;
 }
 
 // nocedit 0x004d2ae0

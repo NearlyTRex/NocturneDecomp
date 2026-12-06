@@ -10,7 +10,6 @@
 #include "tests/mocks/core/keyframedactorfixture.h"
 #include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/oneframemodel.h"
-#include "tests/mocks/core/renderownersstandin.h"
 #include "tests/mocks/core/testactor.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/core/testfieldsarchive.h"
@@ -20,7 +19,9 @@
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <cstddef>
+#include <cstdint>
 #include <format>
 #include <memory>
 #include <regex>
@@ -272,8 +273,6 @@ TEST(CPlatform, TheFunctionsNotPortedYetQuit) {
     CPlatform platform{classes.get()};
     const NotPortedCalls calls = {
         {"process", [&] { platform.process(0.0F); }},
-        {"renderOpaque",
-         [&] { static_cast<void>(platform.renderOpaque(CRenderOwnersStandIn().get())); }},
         {"getCollisionType", [&] { static_cast<void>(platform.getCollisionType(nullptr)); }},
     };
     expectEachQuitsNotPorted("CPlatform", calls);
@@ -337,6 +336,12 @@ struct SSavedPlatform {
     EOneShotState one_shot = EOneShotState::kNo;
     bool rests_in_backdrop = false;
     bool recomputes_fog = false;
+    std::string_view to_start_event = "CloseSecretPanel";
+    std::string_view to_end_event = "OpenSecretPanel";
+    int travel_time_to_start = 2;
+    int travel_time_to_end = 2;
+    bool plot_as_box = false;
+    bool plot_in_shadow = false;
 };
 
 class CPlatformBackgroundTest : public CKeyFramedActorFixture {
@@ -345,21 +350,24 @@ protected:
         CTestFieldsArchive archive(
             platform_, CPlatform::kType, 11,
             std::format(
-                "\t\"PANEL.KFM\"    // modelName\n\t\"CloseSecretPanel\"    // toStartEvent\n"
-                "\t\"OpenSecretPanel\"    // toEndEvent\n\t\"\"    // stopEvent\n"
+                "\t\"PANEL.KFM\"    // modelName\n\t\"{}\"    // toStartEvent\n"
+                "\t\"{}\"    // toEndEvent\n\t\"\"    // stopEvent\n"
                 "\t\"\"    // startSound\n\t\"\"    // stopSound\n"
                 "\t\"\"    // activeSound\n\t\"\"    // courseFilename\n"
                 "\t0,0,0    // startPos\n\t1,0,0,0    // origOrient\n"
                 "\t0,0,0    // endPos\n\t1,0,0,0    // endOrient\n"
-                "\t{}    // state\n\t0    // param\n\t2    // travelTimeToStart\n"
-                "\t2    // travelTimeToEnd\n\t0    // groundType\n\t{}    // oneShot\n"
+                "\t{}    // state\n\t0    // param\n\t{}    // travelTimeToStart\n"
+                "\t{}    // travelTimeToEnd\n\t0    // groundType\n\t{}    // oneShot\n"
                 "\t0    // blockVirtualDirectorFlag\n"
                 "\t{}    // renderInBackgroundWhenNotMovingFlag\n"
-                "\t\"\"    // cameraWhileMoving\n\t0    // plotAsBoxInShadow\n"
+                "\t\"\"    // cameraWhileMoving\n\t{}    // plotAsBoxInShadow\n"
                 "\t0    // goalParam\n\t0    // currentMovementRate\n\t0    // attachCount\n"
-                "\t0    // pushFlag\n\t{}    // recomputeFog\n\t0    // plotInShadowFlag\n",
-                static_cast<int>(saved.state), static_cast<int>(saved.one_shot),
-                saved.rests_in_backdrop ? 1 : 0, saved.recomputes_fog ? 1 : 0));
+                "\t0    // pushFlag\n\t{}    // recomputeFog\n\t{}    // plotInShadowFlag\n",
+                saved.to_start_event, saved.to_end_event, static_cast<int>(saved.state),
+                saved.travel_time_to_start, saved.travel_time_to_end,
+                static_cast<int>(saved.one_shot), saved.rests_in_backdrop ? 1 : 0,
+                saved.plot_as_box ? 1 : 0, saved.recomputes_fog ? 1 : 0,
+                saved.plot_in_shadow ? 1 : 0));
         platform_.archive(archive.get());
         ready(platform_);
     }
@@ -434,6 +442,125 @@ TEST_F(CPlatformBackgroundTest, OutsideItsLayerAPlatformIsLeftOut) {
     readPlatform({.rests_in_backdrop = true});
     platform_.renderBackground(0, render_owners_);
     EXPECT_FALSE(drawn());
+}
+
+// Drawing into a light's map, here the screen's rows, all far; what it covers there.
+class CPlatformDrawTest : public CPlatformBackgroundTest {
+protected:
+    static constexpr std::uint32_t kFar = 0xffffffffU;
+
+    void startTheShadowPass() {
+        startRenderer();
+        pixels_.fill(kFar);
+        demon_renderer_.setShadowPass(1);
+    }
+
+    [[nodiscard]] std::ptrdiff_t shadowCovered() const {
+        return std::ranges::count_if(pixels_, [](std::uint32_t depth) { return depth != kFar; });
+    }
+};
+
+TEST_F(CPlatformDrawTest, APlatformIsDrawnWithTheOpaqueActors) {
+    readPlatform({});
+    EXPECT_EQ(platform_.renderOpaque(render_owners_), 1);
+    EXPECT_TRUE(drawn());
+}
+
+TEST_F(CPlatformDrawTest, OutsideTheShadowPassAPlatformPlottedAsABoxIsDrawnAsItsModel) {
+    readPlatform({.plot_as_box = true});
+    EXPECT_EQ(platform_.renderOpaque(render_owners_), 1);
+    EXPECT_TRUE(drawn());
+}
+
+TEST_F(CPlatformDrawTest, AHiddenPlatformIsNotDrawn) {
+    readPlatform({});
+    hideEverything();
+    EXPECT_EQ(platform_.renderOpaque(render_owners_), 0);
+    EXPECT_FALSE(drawn());
+}
+
+TEST_F(CPlatformDrawTest, OnlyAPlatformThatPlotsInShadowIsDrawnInTheShadowPass) {
+    startTheShadowPass();
+    readPlatform({});
+    EXPECT_EQ(platform_.renderOpaque(render_owners_), 0);
+    readPlatform({.plot_in_shadow = true});
+    EXPECT_EQ(platform_.renderOpaque(render_owners_), 1);
+}
+
+// Its model's one triangle faces away from the light; the box's near face casts a shadow.
+TEST_F(CPlatformDrawTest, InTheShadowPassAPlatformPlottedAsABoxCastsItsBoxsShadow) {
+    startTheShadowPass();
+    readPlatform({.plot_in_shadow = true});
+    EXPECT_EQ(platform_.renderOpaque(render_owners_), 1);
+    EXPECT_EQ(shadowCovered(), 0);
+    readPlatform({.plot_as_box = true, .plot_in_shadow = true});
+    EXPECT_EQ(platform_.renderOpaque(render_owners_), 1);
+    EXPECT_GT(shadowCovered(), 0);
+}
+
+// A one-shot done in the backdrop still casts its shadow.
+TEST_F(CPlatformDrawTest, AOneShotDrawnIntoTheBackdropIsLeftOutOfTheOpaquePass) {
+    readPlatform({.one_shot = EOneShotState::kDoneInBackground, .plot_in_shadow = true});
+    EXPECT_EQ(platform_.renderOpaque(render_owners_), 0);
+    EXPECT_FALSE(drawn());
+    startTheShadowPass();
+    EXPECT_EQ(platform_.renderOpaque(render_owners_), 1);
+}
+
+// Until it moves again; it still casts its shadow.
+TEST_F(CPlatformDrawTest, ARestingPlatformDrawnIntoTheBackdropIsLeftOutOfTheOpaquePass) {
+    readPlatform({.rests_in_backdrop = true, .plot_in_shadow = true});
+    EXPECT_EQ(platform_.renderOpaque(render_owners_), 1);
+    platform_.renderBackground(1, render_owners_);
+    vertex_buffer_[0].r = kUnlit;
+    EXPECT_EQ(platform_.renderOpaque(render_owners_), 0);
+    EXPECT_FALSE(drawn());
+    startTheShadowPass();
+    EXPECT_EQ(platform_.renderOpaque(render_owners_), 1);
+}
+
+// Only one resting there; a moving one is drawn.
+TEST_F(CPlatformDrawTest, APlatformNotRestingInTheBackdropIsDrawn) {
+    readPlatform({});
+    platform_.renderBackground(1, render_owners_);
+    EXPECT_EQ(platform_.renderOpaque(render_owners_), 1);
+    readPlatform({.state = EPlatformState::kMovingToEnd, .rests_in_backdrop = true});
+    EXPECT_EQ(platform_.renderOpaque(render_owners_), 1);
+}
+
+// Looping for ever, the shorter leg is the way back, left undrawn whichever way it is.
+TEST_F(CPlatformDrawTest, ALoopingPlatformIsNotDrawnOnItsShorterLeg) {
+    readPlatform({.state = EPlatformState::kMovingToStart,
+                  .to_start_event = "TRUE",
+                  .to_end_event = "true",
+                  .travel_time_to_start = 1});
+    EXPECT_EQ(platform_.renderOpaque(render_owners_), 0);
+    readPlatform({.state = EPlatformState::kMovingToEnd,
+                  .to_start_event = "true",
+                  .to_end_event = "True",
+                  .travel_time_to_end = 1});
+    EXPECT_EQ(platform_.renderOpaque(render_owners_), 0);
+    EXPECT_FALSE(drawn());
+}
+
+TEST_F(CPlatformDrawTest, ALoopingPlatformIsDrawnOnItsLongerLegAndAtRest) {
+    for (const EPlatformState state :
+         {EPlatformState::kMovingToStart, EPlatformState::kMovingToEnd, EPlatformState::kAtStart}) {
+        readPlatform({.state = state, .to_start_event = "true", .to_end_event = "true"});
+        EXPECT_EQ(platform_.renderOpaque(render_owners_), 1);
+    }
+}
+
+TEST_F(CPlatformDrawTest, APlatformNotLoopingForEverIsDrawnOnEitherLeg) {
+    for (const std::pair<std::string_view, std::string_view> events :
+         {std::pair<std::string_view, std::string_view>{"Go", "true"},
+          std::pair<std::string_view, std::string_view>{"true", "Go"}}) {
+        readPlatform({.state = EPlatformState::kMovingToStart,
+                      .to_start_event = events.first,
+                      .to_end_event = events.second,
+                      .travel_time_to_start = 1});
+        EXPECT_EQ(platform_.renderOpaque(render_owners_), 1);
+    }
 }
 
 // Its draw lit per pixel through the fog at its place is not ported; hidden, it isn't reached.

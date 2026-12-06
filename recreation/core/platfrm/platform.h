@@ -88,6 +88,10 @@ public:
 
 private:
     static constexpr float kDefaultTravelTime = 2.0F;
+
+    [[nodiscard]] bool isMoving() const;
+    // Looping for ever, and on the shorter of its legs.
+    [[nodiscard]] bool isOnLoopReturn() const;
     // How an actor is turned as it is made: not at all.
     static constexpr common::CQuaternion4f kNoTurn{.w = 1.0F};
 
@@ -128,6 +132,8 @@ private:
     bool pushed_ = false;
     bool fog_recomputed_ = false;
     bool plot_in_shadow_ = true;
+    // A platform resting between moves drawn into the backdrop since it last moved.
+    bool rendered_in_background_ = false;
 };
 
 } // namespace nocturne::core

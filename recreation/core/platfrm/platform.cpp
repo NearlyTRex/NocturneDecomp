@@ -3,6 +3,7 @@
 #include "common/error/error.h"
 #include "common/math/quaternion4f.h"
 #include "common/math/vector3f.h"
+#include "common/text/ascii.h"
 #include "core/actor/actor.h"
 #include "core/actor/actorarchive.h"
 #include "core/actor/actorrenderowners.h"
@@ -23,6 +24,7 @@
 #include <memory>
 #include <span>
 #include <string>
+#include <string_view>
 #include <utility>
 
 namespace nocturne::core {
@@ -45,6 +47,8 @@ constexpr int kFogVersion = 10;
 constexpr int kShadowVersion = 11;
 // Before the actors it carries.
 constexpr int kProcessOrder = 50;
+// The condition that always holds.
+constexpr std::string_view kAlways = "true";
 
 } // namespace
 
@@ -137,11 +141,69 @@ std::unique_ptr<CDemonActor> CPlatform::create(CActor &classes) {
     return std::make_unique<CPlatform>(classes);
 }
 
+// Not in the shadow pass unless it plots there. Outside it, not once drawn into the backdrop: a
+// one-shot done there, or a resting platform until it moves again. A platform looping for ever,
+// both its events "true", isn't drawn along its shorter leg, so the train's scenery isn't seen
+// sweeping back past the windows (the decomp's NOCTURNE_AUTHENTIC_PLATFORM_LOOP_RETURN). In the
+// shadow pass one plotted as a box is drawn as its box. The original also drew the editor's
+// selected platform at its ends while the mission is in the editor, which the game never is.
+// deferred: a moving platform no longer marked drawn into the backdrop, with CPlatform::process
+// nocedit 0x0054d720
+// bw1 0x0053a3d0
+// bw2 0x00519080
+// bw3 0x005120b0
+int CPlatform::renderOpaque(const SActorRenderOwners &owners) {
+    const bool shadow_pass = owners.renderer.isShadowPass() != 0;
+    if (shadow_pass && !plot_in_shadow_) {
+        return 0;
+    }
+    if (isOnLoopReturn()) {
+        return 0;
+    }
+    if (!shadow_pass && one_shot_ == EOneShotState::kDoneInBackground) {
+        return 0;
+    }
+    if (!shadow_pass && render_in_background_when_not_moving_ && !isMoving() &&
+        rendered_in_background_) {
+        return 0;
+    }
+    return renderIfBoxVisible(owners,
+                              [this, &owners, shadow_pass] {
+                                  if (plot_as_box_in_shadow_ && shadow_pass) {
+                                      CBoundingBox3D box;
+                                      getBoundingBox(&box)->render(owners);
+                                      return;
+                                  }
+                                  model_.prepareForRendering(
+                                      0.0F, CKeyFramedModelInstance::kModelsOwnFlags,
+                                      owners.renderer, owners.set);
+                              })
+               ? 1
+               : 0;
+}
+
+bool CPlatform::isMoving() const {
+    return state_ == EPlatformState::kMovingToEnd || state_ == EPlatformState::kMovingToStart;
+}
+
+bool CPlatform::isOnLoopReturn() const {
+    if (!common::equalsIgnoringAsciiCase(to_start_event_, kAlways) ||
+        !common::equalsIgnoringAsciiCase(to_end_event_, kAlways)) {
+        return false;
+    }
+    if (state_ == EPlatformState::kMovingToStart) {
+        return travel_time_to_start_ < travel_time_to_end_;
+    }
+    if (state_ == EPlatformState::kMovingToEnd) {
+        return travel_time_to_end_ < travel_time_to_start_;
+    }
+    return false;
+}
+
 // A platform on a course has no ends of its own to read.
 // A platform that rests between moves is drawn into the backdrop while it rests and no move is
 // raised; any other only once its one move is done, and from then on. Nothing is drawn in the
-// shadow pass.
-// deferred: marking a resting platform drawn into the backdrop, with renderOpaque and process
+// shadow pass. A resting platform is marked drawn into the backdrop.
 // deferred: the draw lit per pixel with the fog sampled at its place, while recomputeFog is set,
 //   with getFogValueAtPosition and the set's per-pixel lighting
 // nocedit 0x0054d9b0
@@ -153,11 +215,11 @@ void CPlatform::renderBackground(int layer_flag, const SActorRenderOwners &owner
         return;
     }
     if (render_in_background_when_not_moving_) {
-        if (state_ == EPlatformState::kMovingToEnd || state_ == EPlatformState::kMovingToStart ||
-            owners.events.evaluateCondition(to_end_event_) ||
+        if (isMoving() || owners.events.evaluateCondition(to_end_event_) ||
             owners.events.evaluateCondition(to_start_event_)) {
             return;
         }
+        rendered_in_background_ = true;
     } else {
         if (one_shot_ < EOneShotState::kDone) {
             return;

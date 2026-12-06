@@ -19,10 +19,6 @@ void CPlatform::process(float /*delta_time*/) {
     notPorted("process");
 }
 
-int CPlatform::renderOpaque(const SActorRenderOwners & /*owners*/) {
-    notPorted("renderOpaque");
-}
-
 ECollisionType CPlatform::getCollisionType(SCollisionInfo * /*collision_info*/) {
     notPorted("getCollisionType");
 }

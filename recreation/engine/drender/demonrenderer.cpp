@@ -6,6 +6,7 @@
 #include "engine/light/light.h"
 #include "engine/matrix/matrix.h"
 #include "engine/screendevice.h"
+#include "engine/texture/currenttexture.h"
 #include "engine/texture/texture.h"
 #include "platform/rendervertex.h"
 
@@ -95,6 +96,11 @@ int CDemonRenderer::setRenderAlpha(int render_alpha) {
 
 const SCurrentTexture &CDemonRenderer::getSelectedTexture() const {
     return texture_;
+}
+
+void CDemonRenderer::clearSelectedTexture() {
+    texture_.data = {};
+    texture_.opacity = {};
 }
 
 // nocedit 0x0048dc30

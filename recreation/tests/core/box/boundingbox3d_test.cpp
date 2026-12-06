@@ -33,7 +33,8 @@ TEST(CBoundingBox3D, PublicInterface) {
                                  int (CBoundingBox3D::*)(CBoundingBox3D *)>);
     static_assert(std::is_same_v<decltype(&CBoundingBox3D::getMaximumBound),
                                  float (CBoundingBox3D::*)() const>);
-    static_assert(std::is_same_v<decltype(&CBoundingBox3D::render), void (CBoundingBox3D::*)()>);
+    static_assert(std::is_same_v<decltype(&CBoundingBox3D::render),
+                                 void (CBoundingBox3D::*)(const SActorRenderOwners &) const>);
     static_assert(std::is_same_v<decltype(&CBoundingBox3D::clampPoint),
                                  common::CVector3f *(CBoundingBox3D::*)(common::CVector3f *,
                                                                         common::CVector3f *)>);

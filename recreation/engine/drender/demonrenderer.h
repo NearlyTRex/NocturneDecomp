@@ -167,6 +167,8 @@ public:
     void selectTexture(platform::SMRGLTextureBasic &texture);
     // The texture made current last: its texels and palette are the cache's own.
     [[nodiscard]] const SCurrentTexture &getSelectedTexture() const;
+    // No texture current: no texels and no alpha.
+    void clearSelectedTexture();
     // Makes the texture current again and hands the hardware renderer it with this palette, as
     // just loaded.
     void updateTexture(platform::SMRGLTextureBasic &texture, std::span<std::uint8_t> palette);

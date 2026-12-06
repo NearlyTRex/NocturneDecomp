@@ -35,7 +35,8 @@ public:
     int doesBoxIntersect(CBoundingBox3D *other);
     // The largest of the max corner's coordinates.
     [[nodiscard]] float getMaximumBound() const;
-    void render();
+    // Its six faces drawn with the renderer, in its current space.
+    void render(const SActorRenderOwners &owners) const;
     common::CVector3f *clampPoint(common::CVector3f *out_point, common::CVector3f *in_point);
     int doesSphereIntersect(common::CVector3f *sphere_center, float radius);
 

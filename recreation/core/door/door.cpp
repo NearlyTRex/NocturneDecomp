@@ -14,6 +14,7 @@
 #include "core/location.h"
 #include "core/oneshotstate.h"
 #include "core/set/demonset.h"
+#include "engine/drender/demonrenderer.h"
 
 #include <cmath>
 #include <format>
@@ -159,6 +160,32 @@ void CDoor::renderBackground(int layer_flag, const SActorRenderOwners &owners) {
 CBoundingBox3D *CDoor::getBoundingBox(CBoundingBox3D *out_box) {
     *out_box = model_.getModelPtr().getFrameBounds().front();
     return out_box;
+}
+
+// A door drawn into the backdrop isn't drawn again. In the shadow pass one plotted as a box is
+// drawn as its box. The original also drew the editor's selected door's swing, open and shut,
+// while the mission is in the editor, which the game never is.
+// nocedit 0x004807d0
+// bw1 0x00478220
+// bw2 0x0045fd10
+// bw3 0x00464a60
+int CDoor::renderOpaque(const SActorRenderOwners &owners) {
+    if (one_shot_ == EOneShotState::kDoneInBackground) {
+        return 0;
+    }
+    return renderIfBoxVisible(
+               owners,
+               [this, &owners] {
+                   if (plot_as_box_in_shadow_ && owners.renderer.isShadowPass() != 0) {
+                       CBoundingBox3D box;
+                       getBoundingBox(&box)->render(owners);
+                       return;
+                   }
+                   model_.prepareForRendering(0.0F, CKeyFramedModelInstance::kModelsOwnFlags,
+                                              owners.renderer, owners.set);
+               })
+               ? 1
+               : 0;
 }
 
 // The original leaves the doors where they are while the mission is in the editor, which the

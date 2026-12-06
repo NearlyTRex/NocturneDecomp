@@ -41,17 +41,17 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 | 20 | Not reached from startup: `support/` | 2 | 24 | 593 | 3 | 1 | 12.5% | 2 | 0 |
 | 21 | Not reached from startup: `cockpit/` | 4 | 178 | 11527 | 0 | 0 | 0.0% | 24 | 0 |
 | 22 | Not reached from startup: `shape/` | 2 | 42 | 3178 | 4 | 2 | 9.5% | 14 | 1 |
-| 23 | Not reached from startup: `core/` (part 1 of 9) | 18 | 295 | 16062 | 85 | 10 | 28.8% | 161 | 25 |
+| 23 | Not reached from startup: `core/` (part 1 of 9) | 18 | 295 | 16062 | 86 | 10 | 29.1% | 161 | 26 |
 | 24 | Not reached from startup: `core/` (part 2 of 9) | 11 | 277 | 24965 | 41 | 12 | 14.8% | 162 | 18 |
-| 25 | Not reached from startup: `core/` (part 3 of 9) | 24 | 278 | 24134 | 53 | 8 | 19.0% | 116 | 8 |
-| 26 | Not reached from startup: `core/` (part 4 of 9) | 17 | 289 | 19797 | 52 | 8 | 17.9% | 135 | 10 |
+| 25 | Not reached from startup: `core/` (part 3 of 9) | 24 | 278 | 24134 | 54 | 8 | 19.4% | 116 | 9 |
+| 26 | Not reached from startup: `core/` (part 4 of 9) | 17 | 289 | 19797 | 52 | 10 | 17.9% | 135 | 12 |
 | 27 | Not reached from startup: `core/` (part 5 of 9) | 21 | 261 | 17995 | 69 | 15 | 26.4% | 146 | 23 |
 | 28 | Not reached from startup: `core/` (part 6 of 9) | 17 | 297 | 21844 | 48 | 12 | 16.1% | 132 | 19 |
-| 29 | Not reached from startup: `core/` (part 7 of 9) | 20 | 296 | 26063 | 90 | 16 | 30.4% | 161 | 47 |
-| 30 | Not reached from startup: `core/` (part 8 of 9) | 20 | 300 | 31826 | 45 | 9 | 15.0% | 162 | 13 |
+| 29 | Not reached from startup: `core/` (part 7 of 9) | 20 | 296 | 26063 | 90 | 17 | 30.4% | 161 | 48 |
+| 30 | Not reached from startup: `core/` (part 8 of 9) | 20 | 300 | 31826 | 46 | 9 | 15.3% | 162 | 14 |
 | 31 | Not reached from startup: `core/` (part 9 of 9) | 5 | 111 | 10905 | 30 | 10 | 27.0% | 68 | 17 |
 | 32 | Not reached from startup: `wincore/` | 2 | 12 | 521 | 4 | 0 | 33.3% | 3 | 3 |
-| | **All** | | **4487** | **402625** | **1439** | **276** | **32.0%** | **2032** | **445** |
+| | **All** | | **4487** | **402625** | **1442** | **279** | **32.1%** | **2032** | **451** |
 
 ## Step 0: Math value types
 
@@ -4972,7 +4972,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [ ] `setup` 0x0041bd90 (135)
     - BW: [ ] bw3 0x00417630 (logic-change)
 
-### `core/box.cpp` (12 functions, 1030 instructions, 4 done, 1 partial)
+### `core/box.cpp` (12 functions, 1030 instructions, 5 done, 1 partial)
 - class `CBox`
   - [~] `loadFromFile` 0x0041fe90 (122)
     - deferred: the velocity along the box's axes turned into the world's, with CBox::processPhysics
@@ -4992,8 +4992,8 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [ ] `computeFromPoints` 0x00420dc0 (90)
   - [ ] `computeFromVertices` 0x00420e90 (92)
   - [ ] `isInverted` 0x00420fe0 (20)
-  - [ ] `render` 0x004210b0 (270)
-    - BW: [ ] bw1 0x00421670 = bw2 0x0041b700 = bw3 0x0041e9b0 (logic-change)
+  - [x] `render` 0x004210b0 (270)
+    - BW: [x] bw1 0x00421670 = bw2 0x0041b700 = bw3 0x0041e9b0 (logic-change)
 
 ### `core/boxactor.cpp` (33 functions, 1770 instructions, 13 done, 4 partial)
 - class `CBoxActor`
@@ -5750,7 +5750,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `staticInit` 0x0047efe0 (9)
     - BW: [ ] bw3 0x00462650 (logic-change)
 
-### `core/door.cpp` (23 functions, 1740 instructions, 15 done, 0 partial)
+### `core/door.cpp` (23 functions, 1740 instructions, 16 done, 0 partial)
 - class `CDoor`
   - [ ] `getOpenStandPos` 0x00480e20 (177)
     - BW: [ ] bw1 0x00478860 = bw3 0x004650a0 (logic-change); [ ] bw2 0x00460350 (logic-change)
@@ -5766,8 +5766,8 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [ ] bw1 0x00477540 = bw2 0x0045f030 = bw3 0x00463d80 (logic-change)
   - [ ] `process` 0x004800c0 (472)
     - BW: [ ] bw1 0x00477ab0 = bw2 0x0045f5a0 = bw3 0x004642f0 (logic-change)
-  - [ ] `renderOpaque` 0x004807d0 (166)
-    - BW: [ ] bw1 0x00478220 = bw2 0x0045fd10 = bw3 0x00464a60 (logic-change)
+  - [x] `renderOpaque` 0x004807d0 (166)
+    - BW: [x] bw1 0x00478220 = bw2 0x0045fd10 = bw3 0x00464a60 (logic-change)
   - [x] `renderBackground` 0x004809e0 (37)
     - BW: [x] bw1 0x00478300 = bw2 0x0045fdf0 = bw3 0x00464b40 (logic-change)
   - [x] `getBoundingBox` 0x00480a50 (28)
@@ -6377,7 +6377,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [ ] `getFrameCount` 0x004d2880 (3)
   - [ ] `getActorName` 0x004d2890 (3)
 
-### `core/gabriela.cpp` (34 functions, 5722 instructions, 5 done, 2 partial)
+### `core/gabriela.cpp` (34 functions, 5722 instructions, 5 done, 4 partial)
 - class `CGabriella`
   - [~] `ctor` 0x004d2b20 (50)
     - deferred: naming the gun's model gabgun.kfm, with the weapon classes
@@ -6431,10 +6431,13 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [ ] bw1 0x004c65f0 (logic-change); [ ] bw2 0x004ad640 (logic-change)
   - [x] `archive` 0x004d6090 (46)
     - BW: [x] bw1 0x004c9ef0 (operand-change); [x] bw2 0x004b0fb0 (operand-change)
-  - [ ] `renderOpaque` 0x004d6140 (80)
-    - BW: [ ] bw2 0x004b1060 (logic-change)
-  - [ ] `renderTransparent` 0x004d6230 (12)
-    - BW: [ ] bw2 0x004b1160 (logic-change)
+  - [~] `renderOpaque` 0x004d6140 (80)
+    - deferred: the weapon's aim beam once it is drawn past 0.9, but for dynamite not yet tossed, with CGabriella::process, which draws the weapon, CWeapon::renderAimBeam and CDynamite
+    - deferred: the gas mask in her hand or on her head, a carried part's and charging dynamite's throw arcs, and the weapon in her hand rather than the one selected (THE GAS MASK, A CARRIED PART IS PUT DOWN OR THROWN, DYNAMITE IS THROWN UNLIT, A SWITCH SWAPS THE WEAPON IN HER HAND), with CGabriella::process
+    - BW: [x] bw2 0x004b1060 (logic-change)
+  - [~] `renderTransparent` 0x004d6230 (12)
+    - deferred: the weapon in her hand rather than the one selected (A SWITCH SWAPS THE WEAPON IN HER HAND), with CGabriella::process
+    - BW: [x] bw2 0x004b1160 (logic-change)
   - [ ] `processDamage` 0x004d6b30 (151)
   - [ ] `getCarryObjToBodyXForm` 0x004d7120 (313)
     - BW: [ ] bw1 0x004cb1e0 (logic-change); [ ] bw2 0x004b22c0 (logic-change)
@@ -7709,7 +7712,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `staticInit` 0x00549320 (9)
   - [ ] `didPhaseCross` 0x00549aa0 (73)
 
-### `core/platfrm.cpp` (18 functions, 1935 instructions, 10 done, 2 partial)
+### `core/platfrm.cpp` (18 functions, 1935 instructions, 10 done, 3 partial)
 - class `CPlatform`
   - [~] `ctor` 0x0054c850 (115)
     - deferred: the slew mode the editor sets, being drawn in the background and the attached actors' places, with CPlatform::process
@@ -7725,10 +7728,10 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [ ] bw1 0x0053aef0 = bw2 0x00519ba0 = bw3 0x00512be0 (logic-change)
   - [ ] `process` 0x0054cc30 (709)
     - BW: [ ] bw1 0x00539810 = bw3 0x005114f0 (logic-change); [ ] bw2 0x005184c0 (logic-change)
-  - [ ] `renderOpaque` 0x0054d720 (202)
-    - BW: [ ] bw1 0x0053a3d0 = bw2 0x00519080 = bw3 0x005120b0 (logic-change)
+  - [~] `renderOpaque` 0x0054d720 (202)
+    - deferred: a moving platform no longer marked drawn into the backdrop, with CPlatform::process
+    - BW: [x] bw1 0x0053a3d0 = bw2 0x00519080 = bw3 0x005120b0 (logic-change)
   - [~] `renderBackground` 0x0054d9b0 (129)
-    - deferred: marking a resting platform drawn into the backdrop, with renderOpaque and process
     - deferred: the draw lit per pixel with the fog sampled at its place, while recomputeFog is set, with getFogValueAtPosition and the set's per-pixel lighting
     - BW: [x] bw1 0x0053a520 = bw2 0x005191d0 = bw3 0x00512200 (logic-change)
   - [x] `getBoundingBox` 0x0054db70 (28)
@@ -8788,7 +8791,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `staticInit` 0x005ea810 (19)
     - BW: [ ] bw3 0x00577cf0 (logic-change)
 
-### `core/waypoint.cpp` (10 functions, 650 instructions, 6 done, 1 partial)
+### `core/waypoint.cpp` (10 functions, 650 instructions, 7 done, 1 partial)
 - class `CWayPoint`
   - [ ] `isReachable` 0x005ebd40 (91)
     - BW: [ ] bw1 0x005ab880 = bw2 0x00587c30 = bw3 0x00579130 (logic-change)
@@ -8797,8 +8800,8 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `ctor` 0x005ebe70 (10)
     - BW: [ ] bw2 0x00587d70 (logic-change)
   - [x] `getActorType` 0x005ebe60 (2)
-  - [ ] `renderOpaque` 0x005ebf70 (241)
-    - BW: [ ] bw1 0x005abad0 = bw3 0x00579380 (logic-change); [ ] bw2 0x00587e90 (logic-change)
+  - [x] `renderOpaque` 0x005ebf70 (241)
+    - BW: [x] bw1 0x005abad0 = bw3 0x00579380 (logic-change); [x] bw2 0x00587e90 (logic-change)
   - [x] `archive` 0x005ec280 (53)
   - [x] `dtor` 0x005ec8d0 (31)
   - [~] `setup` 0x005ebeb0 (68)

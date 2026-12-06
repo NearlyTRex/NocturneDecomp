@@ -6,13 +6,15 @@
 #include "core/oneshotstate.h"
 #include "tests/mocks/core/keyframedactorfixture.h"
 #include "tests/mocks/core/notportedcalls.h"
-#include "tests/mocks/core/renderownersstandin.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/core/testfieldsarchive.h"
 
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
 #include <format>
 #include <memory>
 #include <string>
@@ -174,21 +176,70 @@ TEST(CDoor, ADoneOneShotIsReadBackDone) {
     EXPECT_EQ(door.getOneShotState(), EOneShotState::kDone);
 }
 
-// A door read as saved with its one-shot state.
+// A door read as saved with its one-shot state, plotted as a box in the shadow pass or not.
 class CDoorBackgroundTest : public CKeyFramedActorFixture {
 protected:
-    void readDoor(EOneShotState one_shot) {
+    static constexpr std::uint32_t kFar = 0xffffffffU;
+
+    void readDoor(EOneShotState one_shot, bool plot_as_box = true) {
         std::string saved{kLatestDoor};
         const std::string_view read_once = "\t1    // oneShot\n";
         saved.replace(saved.find(read_once), read_once.size(),
                       std::format("\t{}    // oneShot\n", static_cast<int>(one_shot)));
+        const std::string_view as_box = "\t1    // plotAsBoxInShadow\n";
+        saved.replace(saved.find(as_box), as_box.size(),
+                      std::format("\t{}    // plotAsBoxInShadow\n", plot_as_box ? 1 : 0));
         CTestFieldsArchive archive(door_, CDoor::kType, 11, saved);
         door_.archive(archive.get());
         ready(door_);
     }
 
+    // Drawing into a light's map, here the screen's rows, all far.
+    void startTheShadowPass() {
+        startRenderer();
+        pixels_.fill(kFar);
+        demon_renderer_.setShadowPass(1);
+    }
+
+    // How much of the light's map its shadow covers.
+    [[nodiscard]] std::ptrdiff_t shadowCovered(bool plot_as_box) {
+        readDoor(EOneShotState::kNo, plot_as_box);
+        startTheShadowPass();
+        EXPECT_EQ(door_.renderOpaque(render_owners_), 1);
+        return std::ranges::count_if(pixels_, [](std::uint32_t depth) { return depth != kFar; });
+    }
+
     CDoor door_{classes_.get()};
 };
+
+TEST_F(CDoorBackgroundTest, ADoorIsDrawnWithTheOpaqueActors) {
+    for (const EOneShotState one_shot :
+         {EOneShotState::kNo, EOneShotState::kYes, EOneShotState::kDone}) {
+        readDoor(one_shot);
+        EXPECT_EQ(door_.renderOpaque(render_owners_), 1);
+        EXPECT_TRUE(drawn());
+    }
+}
+
+TEST_F(CDoorBackgroundTest, ADoorDrawnIntoTheBackdropIsLeftOutOfTheOpaquePass) {
+    readDoor(EOneShotState::kDoneInBackground);
+    EXPECT_EQ(door_.renderOpaque(render_owners_), 0);
+    EXPECT_FALSE(drawn());
+}
+
+TEST_F(CDoorBackgroundTest, AHiddenDoorIsLeftOutOfTheOpaquePass) {
+    readDoor(EOneShotState::kNo);
+    hideEverything();
+    EXPECT_EQ(door_.renderOpaque(render_owners_), 0);
+    EXPECT_FALSE(drawn());
+}
+
+// The model's one triangle faces away from the light and is culled by its winding; the box's faces
+// are culled only by their planes, so its near face casts a shadow.
+TEST_F(CDoorBackgroundTest, InTheShadowPassADoorPlottedAsABoxCastsItsBoxsShadow) {
+    EXPECT_EQ(shadowCovered(false), 0);
+    EXPECT_GT(shadowCovered(true), 0);
+}
 
 // Only a one-shot door that has moved is drawn into the backdrop, and only in its layer.
 TEST_F(CDoorBackgroundTest, AOneShotDoorThatHasMovedIsDrawnIntoTheBackdrop) {
@@ -276,8 +327,6 @@ TEST(CDoor, TheFunctionsNotPortedYetQuit) {
     CDoor door{classes.get()};
     const NotPortedCalls calls = {
         {"process", [&] { door.process(0.0F); }},
-        {"renderOpaque",
-         [&] { static_cast<void>(door.renderOpaque(CRenderOwnersStandIn().get())); }},
         {"getCollisionType", [&] { static_cast<void>(door.getCollisionType(nullptr)); }},
     };
     expectEachQuitsNotPorted("CDoor", calls);

@@ -19,10 +19,6 @@ void CDoor::process(float /*delta_time*/) {
     notPorted("process");
 }
 
-int CDoor::renderOpaque(const SActorRenderOwners & /*owners*/) {
-    notPorted("renderOpaque");
-}
-
 ECollisionType CDoor::getCollisionType(SCollisionInfo * /*collision_info*/) {
     notPorted("getCollisionType");
 }
