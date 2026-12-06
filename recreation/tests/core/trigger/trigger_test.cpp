@@ -195,8 +195,6 @@ TEST(CTrigger, TheFunctionsNotPortedYetQuit) {
     CTrigger trigger;
     const NotPortedCalls calls = {
         {"process", [&] { trigger.process(0.0F); }},
-        {"renderTransparent",
-         [&] { static_cast<void>(trigger.renderTransparent(CRenderOwnersStandIn().get())); }},
         {"getCollisionType", [&] { static_cast<void>(trigger.getCollisionType(nullptr)); }},
         {"getTargetPoints", [&] { static_cast<void>(trigger.getTargetPoints(nullptr)); }},
         {"evaluateTriggerCondition",
@@ -204,8 +202,13 @@ TEST(CTrigger, TheFunctionsNotPortedYetQuit) {
         {"processActionButton", [&] { static_cast<void>(trigger.processActionButton()); }},
         {"onLaserHit", [&] { trigger.onLaserHit(nullptr); }},
     };
-    EXPECT_EQ(calls.size(), 7U);
+    EXPECT_EQ(calls.size(), 6U);
     expectEachQuitsNotPorted("CTrigger", calls);
+}
+
+TEST(CTrigger, ATriggerIsNeverDrawn) {
+    CTrigger trigger;
+    EXPECT_EQ(trigger.renderTransparent(CRenderOwnersStandIn().get()), 0);
 }
 
 TEST(CTrigger, HasVirtualDestructor) {

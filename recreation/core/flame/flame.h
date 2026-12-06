@@ -69,6 +69,8 @@ private:
     bool burn_hero_ = false;
     bool burn_enemy_ = false;
     bool is_visible_ = true;
+    // Until a backdrop has tested it.
+    bool tests_visibility_ = true;
 };
 
 } // namespace nocturne::core

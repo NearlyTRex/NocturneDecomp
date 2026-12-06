@@ -62,6 +62,16 @@ const CDemonActorType &CTrigger::getActorType() const {
     return kType;
 }
 
+// Triggers are never drawn. The original drew each as a see-through box or cylinder coloured by
+// its cause while the mission is in the editor, which the game never is.
+// nocedit 0x005e00d0
+// bw1 0x0059b8c0
+// bw2 0x00578050
+// bw3 0x0056e8b0
+int CTrigger::renderTransparent(const SActorRenderOwners & /*owners*/) {
+    return 0;
+}
+
 // nocedit 0x005df800
 // bw1 0x0059af80
 // bw2 0x005776c0

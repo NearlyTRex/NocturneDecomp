@@ -37,8 +37,7 @@ constexpr float kHalf = 0.5F;
 constinit const CDemonActorType CFlame::kType =
     makeActorType("CFlame", &CDemonActor::kType, &CFlame::create, kVersion);
 
-// deferred: the sound handle, the visibility check, the enemy it burns next and the corona flag,
-//   with CFlame::process and CFlame::renderTransparent
+// deferred: the sound handle, the enemy it burns next and the corona flag, with CFlame::process
 // deferred: setting alight the hero netplay gives it rather than the local one (the decomp's
 //   nocturne_net_sim_target_for), with CFlame::process
 // deferred: drawing the torch sound's pitch and start time from the cosmetic stream (the decomp's
@@ -111,18 +110,42 @@ void CFlame::archive(CActorArchive &actor_archive) {
     }
 }
 
+// From the first backdrop on, the transparent pass keeps the visibility tested here. Nothing is
+// tested in the shadow pass.
 // deferred: whether a lit torch of more than unit size draws its corona, unless a flame within 5
-//   already does, and clearing that and the visibility check first, with renderTransparent
-// Nothing is tested in the shadow pass.
+//   already does, and clearing that first, with CFlame::process, which reads it
 // nocedit 0x004caa80
 // bw1 0x004b8ac0
 // bw2 0x004a0210
 // bw3 0x004a6a50
 void CFlame::renderBackground(int layer_flag, const SActorRenderOwners &owners) {
+    tests_visibility_ = false;
     if (owners.renderer.isShadowPass() != 0 || layer_flag == 0) {
         return;
     }
     is_visible_ = renderIfBoxVisible(owners, [] {});
+}
+
+// A lit flame, outside the shadow pass, tests its box until a backdrop has, and returns whether it
+// is visible. The original also drew the editor's selected flame's corona and drew unlit flames
+// while the mission is in the editor, which the game never is.
+// deferred: queueing the globe of a visible flame of more than unit size for its corona, with
+//   CDemonSet::addQueuedCoronaGlobe and CFlame::updateGlobe, which sets the globe up
+// deferred: each flame but the light-only one's sprite, turned to face the eye, once or, with the
+//   eye pitched past 45 degrees, three times a sixth of a turn apart, faded by the fog at its place
+//   and its type, then the candle's glow, with CFlame::setup's capture of the frames
+// nocedit 0x004ca110
+// bw1 0x004b8100
+// bw2 0x0049f850
+// bw3 0x004a6090
+int CFlame::renderTransparent(const SActorRenderOwners &owners) {
+    if (!flame_state_ || owners.renderer.isShadowPass() != 0) {
+        return 0;
+    }
+    if (tests_visibility_) {
+        is_visible_ = renderIfBoxVisible(owners, [] {});
+    }
+    return is_visible_ ? 1 : 0;
 }
 
 // nocedit 0x004cac00

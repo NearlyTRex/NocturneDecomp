@@ -7,7 +7,6 @@
 #include "core/flame/flametype.h"
 #include "tests/mocks/core/actorrenderfixture.h"
 #include "tests/mocks/core/notportedcalls.h"
-#include "tests/mocks/core/renderownersstandin.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/core/testfieldsarchive.h"
 
@@ -212,8 +211,6 @@ TEST(CFlame, TheFunctionsNotPortedYetQuit) {
     CFlame flame(classes.get());
     const NotPortedCalls calls = {
         {"process", [&] { flame.process(0.0F); }},
-        {"renderTransparent",
-         [&] { static_cast<void>(flame.renderTransparent(CRenderOwnersStandIn().get())); }},
     };
     expectEachQuitsNotPorted("CFlame", calls);
 }
@@ -253,6 +250,41 @@ TEST_F(CFlameBackgroundTest, OutsideItsLayerTheFlameKeepsWhatItKnew) {
     hideEverything();
     flame_.renderBackground(0, render_owners_);
     EXPECT_TRUE(flame_.isVisible());
+}
+
+// Until a backdrop tests it, the transparent pass does.
+TEST_F(CFlameBackgroundTest, ALitFlameTestsItsBoxWithTheTransparentActors) {
+    hideEverything();
+    EXPECT_EQ(flame_.renderTransparent(render_owners_), 0);
+    EXPECT_FALSE(flame_.isVisible());
+    depths_.fill(kFarthest);
+    EXPECT_EQ(flame_.renderTransparent(render_owners_), 1);
+    EXPECT_TRUE(flame_.isVisible());
+}
+
+// Even one outside its layer; from then on what it knew stands.
+TEST_F(CFlameBackgroundTest, OnceABackdropHasTestedItTheFlameKeepsWhatItKnew) {
+    flame_.renderBackground(0, render_owners_);
+    hideEverything();
+    EXPECT_EQ(flame_.renderTransparent(render_owners_), 1);
+    EXPECT_TRUE(flame_.isVisible());
+}
+
+TEST_F(CFlameBackgroundTest, InTheShadowPassAFlameIsNotDrawn) {
+    demon_renderer_.setShadowPass(1);
+    EXPECT_EQ(flame_.renderTransparent(render_owners_), 0);
+    demon_renderer_.setShadowPass(0);
+}
+
+TEST_F(CFlameBackgroundTest, AnUnlitFlameIsNotDrawn) {
+    CTestFieldsArchive archive(
+        flame_, CFlame::kType, 7,
+        "\t1,2,1    // flameSize\n\t3    // whichFlame\n\t1    // globeScalar\n"
+        "\t\"FlameOn\"    // onEvent\n\t\"FlameOff\"    // onEvent\n\t0    // flameState\n"
+        "\t0.5    // intensity\n\t0.05    // randomness\n\t0    // burnHero\n"
+        "\t0    // burnEnemy\n");
+    flame_.archive(archive.get());
+    EXPECT_EQ(flame_.renderTransparent(render_owners_), 0);
 }
 
 } // namespace

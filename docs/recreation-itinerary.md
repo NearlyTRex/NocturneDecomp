@@ -29,7 +29,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 | 8 | `renderMenuAndGetChoice`, `CMoon::free`, `CSound::reset`, `CEditorTools::showFileSelectionDialog` | 8 | 63 | 5314 | 61 | 2 | 96.8% | 26 | 12 |
 | 9 | `CPickList::enableItem`, `CEventList::resetGameFlags`, `CLevelLoader::show`, `CDemonMission::load` | 15 | 56 | 3298 | 37 | 10 | 66.0% | 28 | 11 |
 | 10 | `CDemonMission::createHeros`, `CDemonMission::prepareAllActors`, `CEventList::reset`, `CDemonMission::loadSet` | 15 | 42 | 5112 | 35 | 6 | 83.3% | 24 | 17 |
-| 11 | `CScript::loadScript` | 63 | 579 | 67400 | 210 | 66 | 36.2% | 268 | 62 |
+| 11 | `CScript::loadScript` | 63 | 579 | 67400 | 210 | 67 | 36.2% | 268 | 63 |
 | 12 | `CDemonMission::loadScript`, `CScript::executeInitSection`, `CDemonMission::startMission`, `CDemonMission::buildActiveSetActorList`, `CConsole::reset`, `CEditorTools::displayMemoryDiagnostics`, `CGame::setGameRes`, `CDemonLight::init`, `CDemonSet::initScene` | 12 | 26 | 1658 | 20 | 6 | 76.9% | 14 | 8 |
 | 13 | `CFireEffect::init`, `CDemonSet::loadMasterLightStates`, `CDemonSet::setGamma`, `CGame::clearOverlay`, `CGame::loadAssets` | 7 | 27 | 735 | 17 | 2 | 62.9% | 7 | 1 |
 | 14 | `CNetGame::syncPlayers`, `CNetGame::processServerFrame`, `CLevelLoader::cleanup`, `CKeys::toggleInputMask`, `CGame::processHotkeys` | 17 | 51 | 5302 | 27 | 15 | 52.9% | 19 | 13 |
@@ -48,10 +48,10 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 | 27 | Not reached from startup: `core/` (part 5 of 9) | 21 | 261 | 17995 | 69 | 15 | 26.4% | 146 | 23 |
 | 28 | Not reached from startup: `core/` (part 6 of 9) | 17 | 297 | 21844 | 48 | 12 | 16.1% | 132 | 19 |
 | 29 | Not reached from startup: `core/` (part 7 of 9) | 20 | 296 | 26063 | 90 | 17 | 30.4% | 161 | 48 |
-| 30 | Not reached from startup: `core/` (part 8 of 9) | 20 | 300 | 31826 | 46 | 9 | 15.3% | 162 | 14 |
+| 30 | Not reached from startup: `core/` (part 8 of 9) | 20 | 300 | 31826 | 47 | 9 | 15.6% | 162 | 15 |
 | 31 | Not reached from startup: `core/` (part 9 of 9) | 5 | 111 | 10905 | 30 | 10 | 27.0% | 68 | 17 |
 | 32 | Not reached from startup: `wincore/` | 2 | 12 | 521 | 4 | 0 | 33.3% | 3 | 3 |
-| | **All** | | **4487** | **402625** | **1442** | **279** | **32.1%** | **2032** | **451** |
+| | **All** | | **4487** | **402625** | **1443** | **280** | **32.1%** | **2032** | **453** |
 
 ## Step 0: Math value types
 
@@ -1640,17 +1640,19 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [ ] `precomputeAttenuation` 0x00471360 (48)
   - [ ] `renderCoronaTextured` 0x004715e0 (103)
 
-### `core/flame.cpp` (9 functions, 1240 instructions, 4 done, 2 partial)
+### `core/flame.cpp` (9 functions, 1240 instructions, 4 done, 3 partial)
 - class `CFlame`
   - [x] `getActorType` 0x004c9a90 (2)
   - [ ] `updateGlobe` 0x004cad90 (69)
     - BW: [ ] bw1 0x004b8e40 = bw2 0x004a0590 = bw3 0x004a6dd0 (logic-change)
   - [ ] `process` 0x004c9c00 (313)
     - BW: [ ] bw1 0x004b7b90 (logic-change); [ ] bw2 0x0049f2e0 (logic-change); [ ] bw3 0x004a5b10 (logic-change)
-  - [ ] `renderTransparent` 0x004ca110 (597)
-    - BW: [ ] bw1 0x004b8100 = bw3 0x004a6090 (logic-change); [ ] bw2 0x0049f850 (logic-change)
+  - [~] `renderTransparent` 0x004ca110 (597)
+    - deferred: queueing the globe of a visible flame of more than unit size for its corona, with CDemonSet::addQueuedCoronaGlobe and CFlame::updateGlobe, which sets the globe up
+    - deferred: each flame but the light-only one's sprite, turned to face the eye, once or, with the eye pitched past 45 degrees, three times a sixth of a turn apart, faded by the fog at its place and its type, then the candle's glow, with CFlame::setup's capture of the frames
+    - BW: [x] bw1 0x004b8100 = bw3 0x004a6090 (logic-change); [x] bw2 0x0049f850 (logic-change)
   - [~] `renderBackground` 0x004caa80 (127)
-    - deferred: whether a lit torch of more than unit size draws its corona, unless a flame within 5 already does, and clearing that and the visibility check first, with renderTransparent
+    - deferred: whether a lit torch of more than unit size draws its corona, unless a flame within 5 already does, and clearing that first, with CFlame::process, which reads it
     - BW: [x] bw1 0x004b8ac0 = bw2 0x004a0210 = bw3 0x004a6a50 (logic-change)
   - [x] `getBoundingBox` 0x004cac00 (22)
     - BW: [x] bw1 0x004b8c90 = bw2 0x004a03e0 = bw3 0x004a6c20 (logic-change)
@@ -6250,7 +6252,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 - class `CFlame`
   - [x] `hide` 0x004caa70 (3)
   - [~] `ctor` 0x004c9aa0 (37)
-    - deferred: the sound handle, the visibility check, the enemy it burns next and the corona flag, with CFlame::process and CFlame::renderTransparent
+    - deferred: the sound handle, the enemy it burns next and the corona flag, with CFlame::process
     - deferred: setting alight the hero netplay gives it rather than the local one (the decomp's nocturne_net_sim_target_for), with CFlame::process
     - deferred: drawing the torch sound's pitch and start time from the cosmetic stream (the decomp's nocturne_rng_fx_range), with CFlame::process
     - deferred: drawing the globe's flicker from the cosmetic stream, with CFlame::updateGlobe
@@ -8548,7 +8550,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [ ] bw1 0x0059a1c0 = bw3 0x0056d1b0 (logic-change); [ ] bw2 0x00576900 (logic-change)
   - [x] `staticInit` 0x005deb00 (9)
 
-### `core/trigger.cpp` (18 functions, 1660 instructions, 6 done, 3 partial)
+### `core/trigger.cpp` (18 functions, 1660 instructions, 7 done, 3 partial)
 - class `CTrigger`
   - [ ] `onProjectileHit` 0x005e0aa0 (6)
   - [~] `ctor` 0x005df840 (63)
@@ -8559,8 +8561,8 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [ ] bw1 0x0059c090 = bw2 0x00578800 = bw3 0x0056f080 (logic-change)
   - [ ] `process` 0x005dfac0 (408)
     - BW: [ ] bw1 0x0059b240 (logic-change); [ ] bw2 0x005779d0 (logic-change); [ ] bw3 0x0056e230 (logic-change)
-  - [ ] `renderTransparent` 0x005e00d0 (461)
-    - BW: [ ] bw1 0x0059b8c0 = bw2 0x00578050 = bw3 0x0056e8b0 (logic-change)
+  - [x] `renderTransparent` 0x005e00d0 (461)
+    - BW: [x] bw1 0x0059b8c0 = bw2 0x00578050 = bw3 0x0056e8b0 (logic-change)
   - [x] `getBoundingBox` 0x005e0630 (22)
     - BW: [x] bw1 0x0059b8d0 = bw2 0x00578060 = bw3 0x0056e8c0 (logic-change)
   - [~] `calculateTestRadius` 0x005e0ba0 (43)
