@@ -15,10 +15,6 @@ namespace {
 
 } // namespace
 
-void CWeapon::process(float /*delta_time*/) {
-    notPorted("process");
-}
-
 ECollisionType CWeapon::getCollisionType(SCollisionInfo * /*collision_info*/) {
     notPorted("getCollisionType");
 }

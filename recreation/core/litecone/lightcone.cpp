@@ -1,11 +1,13 @@
 #include "core/litecone/lightcone.h"
 
 #include "common/math/extendedfloat.h"
+#include "core/actor/actor.h"
 #include "core/actor/actorarchive.h"
 #include "core/actor/actorrenderowners.h"
 #include "core/actor/demonactortype.h"
 #include "core/box/boundingbox3d.h"
 #include "core/dlight/dlight.h"
+#include "core/event/eventconditions.h"
 #include "core/location.h"
 #include "engine/drender/demonrenderer.h"
 
@@ -31,7 +33,7 @@ constinit const CDemonActorType CLightCone::kType =
 
 // deferred: drawing the cone transparent, with the set's renderable lists
 // nocedit 0x00506b10
-CLightCone::CLightCone() = default;
+CLightCone::CLightCone(IEventConditions &events) : events_(events) {}
 
 // nocedit 0x00506e30
 CLightCone::~CLightCone() = default;
@@ -45,13 +47,26 @@ const CDemonActorType &CLightCone::getActorType() const {
 // bw1 0x00502d40
 // bw2 0x004e4160
 // bw3 0x004e3f90
-std::unique_ptr<CDemonActor> CLightCone::create(CActor & /*classes*/) {
-    return std::make_unique<CLightCone>();
+std::unique_ptr<CDemonActor> CLightCone::create(CActor &classes) {
+    return std::make_unique<CLightCone>(classes.getEvents());
 }
 
 // nocedit 0x00506bb0
 void CLightCone::setup() {
     CDemonActor::setup();
+}
+
+// A cone that is off turns on when its on event holds; one that is on turns off when its off
+// event holds. Only the event for the way it can turn is asked about.
+// nocedit 0x00506bc0
+void CLightCone::process(float /*delta_time*/) {
+    if (state_ == 0) {
+        if (events_.evaluateCondition(on_event_)) {
+            state_ = 1;
+        }
+    } else if (events_.evaluateCondition(off_event_)) {
+        state_ = 0;
+    }
 }
 
 // The cone points along z from its apex, as long as its falloff and as wide across as the

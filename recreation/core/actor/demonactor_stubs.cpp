@@ -16,10 +16,6 @@ namespace {
 
 } // namespace
 
-void CDemonActor::process(float /*delta_time*/) {
-    notPorted("process");
-}
-
 std::uint32_t CDemonActor::processFootstep(float /*volume*/) {
     notPorted("processFootstep");
 }

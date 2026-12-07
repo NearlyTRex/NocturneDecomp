@@ -93,6 +93,20 @@ CBoundingBox3D *CWeapon::getBoundingBox(CBoundingBox3D *out_box) {
     return out_box;
 }
 
+// A weapon's frame brings its turn's matrix up to date.
+// deferred: the time before it can fire again counted down, with CWeapon::fire, which sets it
+// deferred: a weapon lying around while its sim timer runs moved by its box's physics, and the
+//   timer counted down to zero, with CBox::process and CBox::processPhysics, and with
+//   CWeapon::onDropped, which starts the timer
+// deferred: its light set up and the beam added to the set's dynamic lights while its carrier's
+//   flashlight is on and it can carry a light, each hero with his own beam (the decomp's
+//   hero_light.h, NOCTURNE_AUTHENTIC_NETPLAY), with CStranger::processFrame's flashlight switch,
+//   CWeapon::updateLighting and CDemonSet::addDynamicLight
+// nocedit 0x005ee110
+void CWeapon::process(float /*delta_time*/) {
+    updateOrientationMatrix();
+}
+
 // Version 5 held a shown name, which is read and dropped.
 // nocedit 0x005ee250
 // bw2 0x00589d60

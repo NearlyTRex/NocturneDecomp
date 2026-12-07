@@ -29,6 +29,7 @@
 #include <gtest/gtest.h>
 
 #include <format>
+#include <numbers>
 #include <string>
 #include <string_view>
 #include <type_traits>
@@ -264,11 +265,23 @@ TEST(CWeapon, AModelWithNoFramesHasNoBounds) {
     EXPECT_EQ(weapon.getPhysicsBox().getValidity(), 1);
 }
 
+// Turned a quarter about z, its x becomes y once a frame has passed.
+TEST(CWeapon, AFrameTakesUpTheWeaponsTurn) {
+    CTestClasses classes;
+    CTestWeapon weapon{classes.get()};
+    weapon.setOrientation({.z = std::numbers::pi_v<float> / 2.0F});
+    common::CVector3f local{.x = 1.0F};
+    common::CVector3f world;
+    weapon.process(0.1F);
+    static_cast<void>(weapon.localToWorldPoint(&world, &local));
+    EXPECT_NEAR(world.x, 0.0F, 1e-6F);
+    EXPECT_NEAR(world.y, 1.0F, 1e-6F);
+}
+
 TEST(CWeapon, TheFunctionsNotPortedYetQuit) {
     CTestClasses classes;
     CTestWeapon weapon{classes.get()};
     const NotPortedCalls calls = {
-        {"process", [&] { weapon.process(0.0F); }},
         {"getCollisionType", [&] { static_cast<void>(weapon.getCollisionType(nullptr)); }},
         {"onPickup", [&] { weapon.onPickup(nullptr); }},
         {"pickup", [&] { weapon.pickup(nullptr); }},
@@ -282,7 +295,7 @@ TEST(CWeapon, TheFunctionsNotPortedYetQuit) {
         {"renderAimBeam", [&] { weapon.renderAimBeam(); }},
         {"updateLighting", [&] { weapon.updateLighting(); }},
     };
-    EXPECT_EQ(calls.size(), 13U);
+    EXPECT_EQ(calls.size(), 12U);
     expectEachQuitsNotPorted("CWeapon", calls);
 }
 

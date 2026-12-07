@@ -157,6 +157,14 @@ CBoundingBox3D *CDemonActor::getBoundingBox(CBoundingBox3D *out_box) {
 // bw3 0x004096e0
 void CDemonActor::updateCollisionData(CDemonSet & /*set*/) {}
 
+// An actor with nothing of its own to do in a frame does nothing. nocedit checked the actor's
+// pointers here; retail's are empty.
+// nocedit 0x00408a80
+// bw1 0x00408760
+// bw2 0x00408980
+// bw3 0x004087a0
+void CDemonActor::process(float /*delta_time*/) {}
+
 // Most actors draw nothing opaque or tinted, and say so. Retail's are empty; nocedit's checked the
 // actor's pointers.
 // nocedit 0x00408aa0

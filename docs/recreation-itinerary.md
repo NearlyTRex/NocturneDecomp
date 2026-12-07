@@ -29,7 +29,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 | 8 | `renderMenuAndGetChoice`, `CMoon::free`, `CSound::reset`, `CEditorTools::showFileSelectionDialog` | 8 | 63 | 5314 | 61 | 2 | 96.8% | 26 | 12 |
 | 9 | `CPickList::enableItem`, `CEventList::resetGameFlags`, `CLevelLoader::show`, `CDemonMission::load` | 15 | 56 | 3298 | 37 | 10 | 66.0% | 28 | 11 |
 | 10 | `CDemonMission::createHeros`, `CDemonMission::prepareAllActors`, `CEventList::reset`, `CDemonMission::loadSet` | 15 | 42 | 5112 | 35 | 6 | 83.3% | 24 | 17 |
-| 11 | `CScript::loadScript` | 63 | 579 | 67400 | 213 | 67 | 36.7% | 268 | 64 |
+| 11 | `CScript::loadScript` | 63 | 579 | 67400 | 214 | 67 | 36.9% | 268 | 65 |
 | 12 | `CDemonMission::loadScript`, `CScript::executeInitSection`, `CDemonMission::startMission`, `CDemonMission::buildActiveSetActorList`, `CConsole::reset`, `CEditorTools::displayMemoryDiagnostics`, `CGame::setGameRes`, `CDemonLight::init`, `CDemonSet::initScene` | 12 | 26 | 1658 | 20 | 6 | 76.9% | 14 | 8 |
 | 13 | `CFireEffect::init`, `CDemonSet::loadMasterLightStates`, `CDemonSet::setGamma`, `CGame::clearOverlay`, `CGame::loadAssets` | 7 | 27 | 735 | 17 | 2 | 62.9% | 7 | 1 |
 | 14 | `CNetGame::syncPlayers`, `CNetGame::processServerFrame`, `CLevelLoader::cleanup`, `CKeys::toggleInputMask`, `CGame::processHotkeys` | 17 | 51 | 5302 | 27 | 15 | 52.9% | 19 | 13 |
@@ -45,13 +45,13 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 | 24 | Not reached from startup: `core/` (part 2 of 9) | 11 | 277 | 24965 | 41 | 12 | 14.8% | 162 | 18 |
 | 25 | Not reached from startup: `core/` (part 3 of 9) | 24 | 278 | 24134 | 54 | 8 | 19.4% | 116 | 9 |
 | 26 | Not reached from startup: `core/` (part 4 of 9) | 17 | 289 | 19797 | 52 | 10 | 17.9% | 135 | 12 |
-| 27 | Not reached from startup: `core/` (part 5 of 9) | 21 | 261 | 17995 | 69 | 15 | 26.4% | 146 | 23 |
+| 27 | Not reached from startup: `core/` (part 5 of 9) | 21 | 261 | 17995 | 70 | 15 | 26.8% | 146 | 23 |
 | 28 | Not reached from startup: `core/` (part 6 of 9) | 17 | 297 | 21844 | 48 | 12 | 16.1% | 132 | 19 |
 | 29 | Not reached from startup: `core/` (part 7 of 9) | 20 | 296 | 26063 | 90 | 17 | 30.4% | 161 | 48 |
 | 30 | Not reached from startup: `core/` (part 8 of 9) | 20 | 300 | 31826 | 47 | 10 | 15.6% | 162 | 15 |
-| 31 | Not reached from startup: `core/` (part 9 of 9) | 5 | 111 | 10905 | 65 | 10 | 58.5% | 68 | 28 |
+| 31 | Not reached from startup: `core/` (part 9 of 9) | 5 | 111 | 10905 | 65 | 11 | 58.5% | 68 | 28 |
 | 32 | Not reached from startup: `wincore/` | 2 | 12 | 521 | 4 | 0 | 33.3% | 3 | 3 |
-| | **All** | | **4487** | **402625** | **1481** | **281** | **33.0%** | **2032** | **465** |
+| | **All** | | **4487** | **402625** | **1483** | **282** | **33.0%** | **2032** | **466** |
 
 ## Step 0: Math value types
 
@@ -1518,7 +1518,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [ ] `archive` 0x005dab30 (17)
   - [ ] `dtor` 0x005dae50 (31)
 
-### `core/actor.cpp` (66 functions, 3653 instructions, 23 done, 2 partial)
+### `core/actor.cpp` (66 functions, 3653 instructions, 24 done, 2 partial)
 - free functions
   - [ ] `copyVector` 0x00410360 (12)
   - [ ] `rayCylinderIntersect` 0x00408340 (354)
@@ -1548,8 +1548,8 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [x] bw1 0x00408b40 = bw2 0x00408d70 = bw3 0x00408b80 (logic-change)
   - [x] `dtor` 0x00408a30 (28)
     - BW: [x] bw1 0x00408730 = bw3 0x00408770 (logic-change); [x] bw2 0x00408930 (logic-change)
-  - [ ] `process` 0x00408a80 (7)
-    - BW: [ ] bw1 0x00408760 = bw2 0x00408980 = bw3 0x004087a0 (logic-change)
+  - [x] `process` 0x00408a80 (7)
+    - BW: [x] bw1 0x00408760 = bw2 0x00408980 = bw3 0x004087a0 (logic-change)
   - [x] `renderTransparent` 0x00408ac0 (8)
     - BW: [x] bw1 0x00408790 = bw2 0x004089b0 = bw3 0x004087d0 (logic-change)
   - [x] `renderBackground` 0x00408ae0 (7)
@@ -7131,12 +7131,12 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `staticInit` 0x00505890 (9)
   - [ ] `isLightVulnerable` 0x00505a20 (56)
 
-### `core/litecone.cpp` (11 functions, 243 instructions, 8 done, 1 partial)
+### `core/litecone.cpp` (11 functions, 243 instructions, 9 done, 1 partial)
 - class `CLightCone`
   - [~] `ctor` 0x00506b10 (44)
     - deferred: drawing the cone transparent, with the set's renderable lists
   - [x] `getActorType` 0x00506b00 (2)
-  - [ ] `process` 0x00506bc0 (32)
+  - [x] `process` 0x00506bc0 (32)
   - [x] `renderTransparent` 0x00506c20 (50)
     - BW: [x] bw1 0x00502e80 = bw2 0x004e42a0 = bw3 0x004e40d0 (logic-change)
   - [x] `getBoundingBox` 0x00506cb0 (19)
@@ -8820,12 +8820,15 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 
 ## Step 31: Not reached from startup: `core/` (part 9 of 9)
 
-### `core/weapon.cpp` (25 functions, 852 instructions, 9 done, 3 partial)
+### `core/weapon.cpp` (25 functions, 852 instructions, 9 done, 4 partial)
 - class `CWeapon`
   - [~] `ctor` 0x005ede70 (42)
     - deferred: the defaults the constructor gives the firing, light, muzzle flash and rendering fields, with the steps that read them
     - BW: [ ] bw1 0x005ad4c0 (logic-change); [x] bw2 0x005899d0 (operand-change); [ ] bw3 0x0057ad70 (logic-change)
-  - [ ] `process` 0x005ee110 (95)
+  - [~] `process` 0x005ee110 (95)
+    - deferred: the time before it can fire again counted down, with CWeapon::fire, which sets it
+    - deferred: a weapon lying around while its sim timer runs moved by its box's physics, and the timer counted down to zero, with CBox::process and CBox::processPhysics, and with CWeapon::onDropped, which starts the timer
+    - deferred: its light set up and the beam added to the set's dynamic lights while its carrier's flashlight is on and it can carry a light, each hero with his own beam (the decomp's hero_light.h, NOCTURNE_AUTHENTIC_NETPLAY), with CStranger::processFrame's flashlight switch, CWeapon::updateLighting and CDemonSet::addDynamicLight
     - BW: [ ] bw2 0x00589c80 (logic-change)
   - [~] `renderOpaque` 0x005ee030 (48)
     - deferred: is_rendered, set while drawn outside the shadow pass and cleared otherwise, with CTommyGun::fire, which reads it

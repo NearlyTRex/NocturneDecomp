@@ -8,13 +8,14 @@
 
 namespace nocturne::core {
 
-// A visible cone of light, which events turn on and off. The virtual functions not ported yet
-// quit when called.
+// A visible cone of light, which events turn on and off. The virtual function not ported yet
+// quits when called.
 class CLightCone : public CDemonActor {
 public:
     static const CDemonActorType kType;
 
-    CLightCone();
+    // The events say when it turns on and off.
+    explicit CLightCone(IEventConditions &events);
     ~CLightCone() override;
     CLightCone(const CLightCone &) = delete;
     CLightCone &operator=(const CLightCone &) = delete;
@@ -43,6 +44,7 @@ private:
 
     static std::unique_ptr<CDemonActor> create(CActor &classes);
 
+    IEventConditions &events_;
     float fov_ = kDefaultFov;
     float falloff_ = kDefaultFalloff;
     int state_ = 1;

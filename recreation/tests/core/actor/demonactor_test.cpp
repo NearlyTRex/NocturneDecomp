@@ -352,6 +352,14 @@ TEST(CDemonActor, AnActorOfItsOwnDrawsNothingOpaqueOrTinted) {
     EXPECT_EQ(actor.renderTransparent(owners.get()), 0);
 }
 
+TEST(CDemonActor, AnActorOfItsOwnStaysPutThroughAFrame) {
+    CTestActor actor(kTestLeafType);
+    actor.setOrientation({.x = 0.5F, .y = 1.0F, .z = 1.5F});
+    actor.process(0.1F);
+    EXPECT_THAT(actor.getOrientation(), ::testing::FieldsAre(0.5F, 1.0F, 1.5F));
+    EXPECT_THAT(actor.getLocation().position, ::testing::FieldsAre(0.0F, 0.0F, 0.0F));
+}
+
 TEST(CDemonActor, AnActorOfItsOwnCantBePickedUp) {
     CTestActor actor(kTestLeafType);
     CTestActor picker(kTestLeafType);
@@ -362,7 +370,6 @@ TEST(CDemonActor, AnActorOfItsOwnCantBePickedUp) {
 TEST(CDemonActor, TheFunctionsNotPortedYetQuit) {
     CTestActor actor(kTestLeafType);
     const std::vector<std::pair<std::string_view, std::function<void()>>> calls = {
-        {"process", [&] { actor.process(0.0F); }},
         {"processFootstep", [&] { static_cast<void>(actor.processFootstep(0.0F)); }},
         {"processFootstepAtOffset",
          [&] { static_cast<void>(actor.processFootstepAtOffset(nullptr, 0.0F)); }},
@@ -417,7 +424,7 @@ TEST(CDemonActor, TheFunctionsNotPortedYetQuit) {
         {"getPathMap", [&] { static_cast<void>(actor.getPathMap()); }},
         {"calculateChecksum", [&] { actor.calculateChecksum(nullptr); }},
     };
-    EXPECT_EQ(calls.size(), 41U);
+    EXPECT_EQ(calls.size(), 40U);
     for (const auto &[name, call] : calls) {
         EXPECT_THAT(call, ThrowsMessage<common::CFatalError>(
                               StrEq("CDemonActor::" + std::string(name) + " is not ported yet")));

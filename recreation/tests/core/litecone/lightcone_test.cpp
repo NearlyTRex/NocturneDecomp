@@ -2,6 +2,7 @@
 #include "core/box/boundingbox3d.h"
 #include "core/litecone/lightcone.h"
 #include "tests/mocks/core/actorrenderfixture.h"
+#include "tests/mocks/core/mockeventconditions.h"
 #include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/core/testfieldsarchive.h"
@@ -28,8 +29,16 @@ TEST(CLightCone, IsConcrete) {
 }
 
 TEST(CLightCone, Constructors) {
-    static_assert(std::is_constructible_v<CLightCone>);
+    static_assert(std::is_constructible_v<CLightCone, IEventConditions &>);
+    static_assert(!std::is_default_constructible_v<CLightCone>);
 }
+
+// A cone whose events are all false unless a test says.
+class CLightConeTest : public ::testing::Test {
+protected:
+    ::testing::NiceMock<MockEventConditions> events_;
+    CLightCone cone_{events_};
+};
 
 TEST(CLightCone, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CLightCone::setup), void (CLightCone::*)()>);
@@ -56,55 +65,93 @@ TEST(CLightCone, ItsRecordIsVersion2UnderCDemonActorAndMissionsCanCreateOne) {
     EXPECT_EQ(&actor->getActorType(), &CLightCone::kType);
 }
 
-TEST(CLightCone, AConeIsAFiftySixDegreeLightThatIsOnWithNoEvents) {
-    const CLightCone cone;
-    EXPECT_EQ(cone.getFov(), 56.0F);
-    EXPECT_EQ(cone.getFalloff(), 6.0F);
-    EXPECT_EQ(cone.getState(), 1);
-    EXPECT_EQ(cone.getOnEvent(), "none");
-    EXPECT_EQ(cone.getOffEvent(), "none");
+TEST_F(CLightConeTest, AConeIsAFiftySixDegreeLightThatIsOnWithNoEvents) {
+    EXPECT_EQ(cone_.getFov(), 56.0F);
+    EXPECT_EQ(cone_.getFalloff(), 6.0F);
+    EXPECT_EQ(cone_.getState(), 1);
+    EXPECT_EQ(cone_.getOnEvent(), "none");
+    EXPECT_EQ(cone_.getOffEvent(), "none");
 }
 
-TEST(CLightCone, AConeIsReadWithItsStateAndEvents) {
-    CLightCone cone;
+TEST_F(CLightConeTest, AConeIsReadWithItsStateAndEvents) {
     CTestFieldsArchive archive(
-        cone, CLightCone::kType, 2,
+        cone_, CLightCone::kType, 2,
         "40 // fov\n3 // falloff\n0 // state\n\"lightsOn\"\n\"lightsOff\"\n");
-    cone.archive(archive.get());
-    EXPECT_EQ(cone.getLocation().area_id, CTestFieldsArchive::kArea);
-    EXPECT_EQ(cone.getFov(), 40.0F);
-    EXPECT_EQ(cone.getFalloff(), 3.0F);
-    EXPECT_EQ(cone.getState(), 0);
-    EXPECT_EQ(cone.getOnEvent(), "lightsOn");
-    EXPECT_EQ(cone.getOffEvent(), "lightsOff");
+    cone_.archive(archive.get());
+    EXPECT_EQ(cone_.getLocation().area_id, CTestFieldsArchive::kArea);
+    EXPECT_EQ(cone_.getFov(), 40.0F);
+    EXPECT_EQ(cone_.getFalloff(), 3.0F);
+    EXPECT_EQ(cone_.getState(), 0);
+    EXPECT_EQ(cone_.getOnEvent(), "lightsOn");
+    EXPECT_EQ(cone_.getOffEvent(), "lightsOff");
     EXPECT_TRUE(archive.isFinished());
 }
 
-TEST(CLightCone, AVersionOneConeHasOnlyItsShape) {
-    CLightCone cone;
-    CTestFieldsArchive archive(cone, CLightCone::kType, 1, "40\n3\n");
-    cone.archive(archive.get());
-    EXPECT_EQ(cone.getFov(), 40.0F);
-    EXPECT_EQ(cone.getState(), 1);
-    EXPECT_EQ(cone.getOnEvent(), "none");
+TEST_F(CLightConeTest, AVersionOneConeHasOnlyItsShape) {
+    CTestFieldsArchive archive(cone_, CLightCone::kType, 1, "40\n3\n");
+    cone_.archive(archive.get());
+    EXPECT_EQ(cone_.getFov(), 40.0F);
+    EXPECT_EQ(cone_.getState(), 1);
+    EXPECT_EQ(cone_.getOnEvent(), "none");
     EXPECT_TRUE(archive.isFinished());
 }
 
-TEST(CLightCone, TheFunctionsNotPortedYetQuit) {
-    CLightCone cone;
+TEST_F(CLightConeTest, TheFunctionNotPortedYetQuits) {
     const NotPortedCalls calls = {
-        {"process", [&] { cone.process(0.0F); }},
-        {"getCollisionType", [&] { static_cast<void>(cone.getCollisionType(nullptr)); }},
+        {"getCollisionType", [&] { static_cast<void>(cone_.getCollisionType(nullptr)); }},
     };
     expectEachQuitsNotPorted("CLightCone", calls);
 }
 
+// A cone with the state and events given, read as a mission holds it.
+class CLightConeSwitchTest : public CLightConeTest {
+protected:
+    void read(int state) {
+        CTestFieldsArchive archive(cone_, CLightCone::kType, 2,
+                                   std::format("56\n6\n{}\n\"lightsOn\"\n\"lightsOff\"\n", state));
+        cone_.archive(archive.get());
+    }
+};
+
+TEST_F(CLightConeSwitchTest, AConeThatIsOffTurnsOnWhenItsOnEventHolds) {
+    read(0);
+    EXPECT_CALL(events_, evaluateCondition(::testing::StrEq("lightsOn")))
+        .WillOnce(::testing::Return(true));
+    EXPECT_CALL(events_, evaluateCondition(::testing::StrEq("lightsOff"))).Times(0);
+    cone_.process(0.1F);
+    EXPECT_EQ(cone_.getState(), 1);
+}
+
+TEST_F(CLightConeSwitchTest, AConeThatIsOffStaysOffUntilItsOnEventHolds) {
+    read(0);
+    EXPECT_CALL(events_, evaluateCondition(::testing::StrEq("lightsOn")))
+        .WillOnce(::testing::Return(false));
+    cone_.process(0.1F);
+    EXPECT_EQ(cone_.getState(), 0);
+}
+
+TEST_F(CLightConeSwitchTest, AConeThatIsOnTurnsOffWhenItsOffEventHolds) {
+    read(1);
+    EXPECT_CALL(events_, evaluateCondition(::testing::StrEq("lightsOff")))
+        .WillOnce(::testing::Return(true));
+    EXPECT_CALL(events_, evaluateCondition(::testing::StrEq("lightsOn"))).Times(0);
+    cone_.process(0.1F);
+    EXPECT_EQ(cone_.getState(), 0);
+}
+
+TEST_F(CLightConeSwitchTest, AConeThatIsOnStaysOnUntilItsOffEventHolds) {
+    read(1);
+    EXPECT_CALL(events_, evaluateCondition(::testing::StrEq("lightsOff")))
+        .WillOnce(::testing::Return(false));
+    cone_.process(0.1F);
+    EXPECT_EQ(cone_.getState(), 1);
+}
+
 // The default cone, 56 degrees and 6 long, is 18 / 56 * 6 = 1.928571... either side, rounded
 // to a float once at the end.
-TEST(CLightCone, ItsBoxRunsAlongZAsFarAsItsFalloffAndAsWideAsItsSpread) {
-    CLightCone cone;
+TEST_F(CLightConeTest, ItsBoxRunsAlongZAsFarAsItsFalloffAndAsWideAsItsSpread) {
     CBoundingBox3D box;
-    EXPECT_EQ(cone.getBoundingBox(&box), &box);
+    EXPECT_EQ(cone_.getBoundingBox(&box), &box);
     const auto half_width = static_cast<float>(18.0 / 56.0 * 6.0);
     EXPECT_EQ(box.min.x, -half_width);
     EXPECT_EQ(box.min.y, -half_width);
@@ -139,7 +186,8 @@ protected:
         cone_.archive(archive.get());
     }
 
-    CLightCone cone_;
+    ::testing::NiceMock<MockEventConditions> events_;
+    CLightCone cone_{events_};
 };
 
 TEST_F(CLightConeDrawTest, AConeThatIsOnIsDrawnWithTheTransparentActors) {
@@ -165,11 +213,10 @@ TEST_F(CLightConeDrawTest, AHiddenConeIsNotDrawn) {
     EXPECT_FALSE(drawn());
 }
 
-TEST(CLightCone, SettingUpBringsItsAnglesToWithinPi) {
-    CLightCone cone;
-    cone.setOrientation({.y = 7.0F});
-    cone.setup();
-    EXPECT_LT(cone.getOrientation().y, 3.2F);
+TEST_F(CLightConeTest, SettingUpBringsItsAnglesToWithinPi) {
+    cone_.setOrientation({.y = 7.0F});
+    cone_.setup();
+    EXPECT_LT(cone_.getOrientation().y, 3.2F);
 }
 
 } // namespace

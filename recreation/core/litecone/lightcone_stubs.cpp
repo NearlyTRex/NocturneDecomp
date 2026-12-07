@@ -15,10 +15,6 @@ namespace {
 
 } // namespace
 
-void CLightCone::process(float /*delta_time*/) {
-    notPorted("process");
-}
-
 ECollisionType CLightCone::getCollisionType(SCollisionInfo * /*collision_info*/) {
     notPorted("getCollisionType");
 }
