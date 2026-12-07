@@ -81,7 +81,6 @@ std::optional<int> readSaveVersion(common::CTextScanner &scanner) {
 // and wrote past its list for a fifth. The local hero is the first, as getLocalHero has it,
 // whatever the save's index says. The blocks after the last section follow, read once the mission
 // has started: what the automap has seen (the decomp's AUTOMAP, which wrote its block unframed).
-// deferred: clearing the events' game flags first, with CEventList::resetGameFlags
 // deferred: the light filters the script added before its first wait put back (the decomp's
 //   LIGHT_FILTER_LOAD), with C3DSLight::addFilter
 // deferred: emptying the gore for a save before version 4, with CGore::reset
@@ -162,6 +161,7 @@ void CGame::playMission(const SChapterSelectOwners &owners) {
 }
 
 CGame::ESaveRead CGame::readSave(const SChapterSelectOwners &owners, std::string_view filename) {
+    owners.session.events.resetGameFlags();
     owners.loading_screen.show(kLoadingFrames, false, CLevelLoader::kRandomImage);
     const std::optional<std::string> file = owners_.dosio.readFile(kSaveDirectory, filename);
     if (!file) {

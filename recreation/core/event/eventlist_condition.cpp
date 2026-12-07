@@ -24,6 +24,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
 
 namespace nocturne::core {
 namespace {
@@ -397,9 +398,9 @@ Result CEventList::validateCondition(std::string_view expression) {
     if (expression.empty()) {
         return {};
     }
-    dry_run_ = true;
+    const bool was_dry_run = std::exchange(dry_run_, true);
     const ValueResult value = evaluateExpression(expression);
-    dry_run_ = false;
+    dry_run_ = was_dry_run;
     if (!value) {
         return std::unexpected(value.error());
     }
@@ -496,7 +497,8 @@ CEventList::ValueResult CEventList::evaluateAtom(std::string_view expression,
         return std::unexpected("Invalid meta-function");
     }
     std::string_view rest = expression.substr(position);
-    if (Result checked = function->check(SCheckContext{owners_, *this}, rest); !checked) {
+    if (Result checked = function->check(SCheckContext{owners_, *this, !dry_run_}, rest);
+        !checked) {
         return std::unexpected(checked.error());
     }
     if (!dry_run_) {
@@ -507,11 +509,17 @@ CEventList::ValueResult CEventList::evaluateAtom(std::string_view expression,
     return false;
 }
 
-// deferred: a raised event, a persistent event, a game flag or a timer of that name holding,
-//   with raise, flagOn, gameFlagOn and setTimer
+// TRUE holds, and so does an event raised last frame, a persistent event, a game flag or a timer
+// still counting down, of that name.
 // nocedit 0x004adc10
-bool CEventList::resolveVariable(std::string_view identifier) {
-    return common::equalsIgnoringAsciiCase(identifier, "TRUE");
+bool CEventList::resolveVariable(std::string_view identifier) const {
+    const auto named = [identifier](const std::string &name) {
+        return common::equalsIgnoringAsciiCase(name, identifier);
+    };
+    return common::equalsIgnoringAsciiCase(identifier, "TRUE") ||
+           std::ranges::any_of(current_events_, named) ||
+           std::ranges::any_of(persistent_events_, named) ||
+           std::ranges::any_of(game_flags_, named) || findTimer(identifier).has_value();
 }
 
 } // namespace nocturne::core

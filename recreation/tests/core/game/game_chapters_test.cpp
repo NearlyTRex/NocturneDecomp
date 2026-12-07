@@ -160,9 +160,13 @@ TEST_F(CChapterSelectDeathTest, AListThatNeverClosesEndsTheTest) {
         "runaway loop: a list was still open after the keys ran out after 6 frames");
 }
 
-// The loading screen shows the story's picture as its mission loads.
+// The loading screen shows the story's picture as its mission loads, and the last game's flags
+// are gone.
 TEST_F(CChapterSelectTest, AStoryStartsAtItsFirstChapter) {
-    EXPECT_CALL(loading_screen_, show(10, false, 0));
+    events_.addOrRemoveGameFlag("won", true);
+    EXPECT_CALL(loading_screen_, show(10, false, 0)).WillOnce([this] {
+        EXPECT_FALSE(events_.evaluateCondition("won"));
+    });
     chooseToStart(EChapterSelectMode::kStories, {kReturn});
     EXPECT_EQ(mission_.getMissionName(), "hq-act1");
     EXPECT_EQ(mission_.getHeroCount(), 1);

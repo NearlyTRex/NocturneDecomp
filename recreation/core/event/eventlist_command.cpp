@@ -3,6 +3,7 @@
 #include "common/text/scan.h"
 #include "common/text/scanformat.h"
 #include "core/actor/demonactor.h"
+#include "core/actor/notported.h"
 #include "core/charactr/character.h"
 #include "core/event/eventchecks.h"
 #include "core/event/eventlist.h"
@@ -13,6 +14,7 @@
 #include "core/setutil/3dslight.h"
 #include "core/skeleton/deformablemodelinstance.h"
 #include "core/weather/weathertype.h"
+#include "engine/console/console.h"
 #include "engine/dosio/dosio.h"
 
 #include <algorithm>
@@ -25,6 +27,7 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <tuple>
 #include <type_traits>
 #include <utility>
 
@@ -33,10 +36,10 @@ namespace {
 
 using Result = CEventList::CheckResult;
 
-// The longest names, one shorter than the original's buffers for them.
-constexpr std::size_t kMaxEventName = 31;
-constexpr std::size_t kMaxTimerName = 31;
+// The longest sound handle's name, one shorter than the original's buffer for it.
 constexpr std::size_t kMaxSfxHandleName = 19;
+// The most events that can be raised in a frame.
+constexpr std::size_t kMaxEvents = 100;
 // What a flag's name and a light's or actor's name must be shorter than.
 constexpr std::size_t kMaxFlagArgument = 0x20;
 constexpr std::size_t kMaxNameArgument = 200;
@@ -91,12 +94,34 @@ void skipSpaces(std::string_view &rest) {
     rest = skipWhitespace(rest);
 }
 
-Result checkFlag(const SCheckContext & /*owners*/, std::string_view &rest) {
+// The flag's name, set or cleared by the setter when the command is run.
+using FlagSetter = void (CEventList::*)(std::string_view name, bool add);
+
+Result runFlag(const SCheckContext &owners, std::string_view &rest, FlagSetter setter, bool add) {
     const std::expected<std::string, std::string> flag = parseArgument(rest, kMaxFlagArgument);
     if (!flag) {
         return std::unexpected(flag.error());
     }
+    if (owners.running) {
+        (owners.events.*setter)(*flag, add);
+    }
     return {};
+}
+
+Result runFlagOn(const SCheckContext &owners, std::string_view &rest) {
+    return runFlag(owners, rest, &CEventList::addOrRemovePersistentEvent, true);
+}
+
+Result runFlagOff(const SCheckContext &owners, std::string_view &rest) {
+    return runFlag(owners, rest, &CEventList::addOrRemovePersistentEvent, false);
+}
+
+Result runGameFlagOn(const SCheckContext &owners, std::string_view &rest) {
+    return runFlag(owners, rest, &CEventList::addOrRemoveGameFlag, true);
+}
+
+Result runGameFlagOff(const SCheckContext &owners, std::string_view &rest) {
+    return runFlag(owners, rest, &CEventList::addOrRemoveGameFlag, false);
 }
 
 Result checkSpotlight(const SCheckContext &owners, std::string_view light) {
@@ -220,13 +245,16 @@ Result checkHurtCharacter(const SCheckContext &owners, std::string_view &rest) {
 
 // "( name )", and the original's scan took at least five characters, so a two-letter name needs
 // a space beside it.
-Result checkIncCounter(const SCheckContext & /*owners*/, std::string_view &rest) {
+Result runIncCounter(const SCheckContext &owners, std::string_view &rest) {
     std::string counter;
     const std::optional<std::size_t> taken = common::scanPrefix(rest, "( %[^ )] )", counter);
     if (!taken || *taken < kMinCounterScan) {
         return std::unexpected("Error parsing incCounter arguments");
     }
     rest.remove_prefix(*taken);
+    if (owners.running) {
+        owners.events.setCounter(counter, owners.events.getCounterValue(counter) + 1);
+    }
     return {};
 }
 
@@ -355,8 +383,9 @@ Result checkSetCameraAmbient(const SCheckContext &owners, std::string_view &rest
     return checkAmbientPercent(percent);
 }
 
-// "(counter[, value])"; the original's scan of "( counter" took at least five characters.
-Result checkSetCounter(const SCheckContext & /*owners*/, std::string_view &rest) {
+// "(counter[, value])", the value 0 when there is none; the original's scan of "( counter" took
+// at least five characters.
+Result runSetCounter(const SCheckContext &owners, std::string_view &rest) {
     constexpr std::string_view kError = "Error parsing setCounter arguments";
     std::string counter;
     const std::optional<std::size_t> taken = common::scanPrefix(rest, "( %[^,)]", counter);
@@ -364,15 +393,21 @@ Result checkSetCounter(const SCheckContext & /*owners*/, std::string_view &rest)
         return std::unexpected(std::string(kError));
     }
     rest.remove_prefix(*taken);
+    int value = 0;
     if (rest.starts_with(',')) {
-        int value = 0;
         if (Result scanned = consume(rest, common::scanPrefix(rest, ",%d", value),
                                      "Error parsing setCounter value argument");
             !scanned) {
             return scanned;
         }
     }
-    return closeParenthesis(rest, kError);
+    if (Result closed = closeParenthesis(rest, kError); !closed) {
+        return closed;
+    }
+    if (owners.running) {
+        owners.events.setCounter(trimmed(counter), value);
+    }
+    return {};
 }
 
 Result checkSetGroupAmbient(const SCheckContext & /*owners*/, std::string_view &rest) {
@@ -473,7 +508,7 @@ Result checkSlamModelToMotion(const SCheckContext &owners, std::string_view &res
                           });
 }
 
-Result checkSetTimer(const SCheckContext & /*owners*/, std::string_view &rest) {
+Result runSetTimer(const SCheckContext &owners, std::string_view &rest) {
     std::string timer;
     float seconds = 0.0F;
     if (Result scanned = consume(rest, common::scanPrefix(rest, "(%[^,], %f)", timer, seconds),
@@ -481,12 +516,16 @@ Result checkSetTimer(const SCheckContext & /*owners*/, std::string_view &rest) {
         !scanned) {
         return scanned;
     }
-    if (trimmed(timer).size() > kMaxTimerName) {
-        return std::unexpected(std::format("Timer name \"{}\" is too long, (max {} chars)",
-                                           trimmed(timer), kMaxTimerName));
+    const std::string name = trimmed(timer);
+    if (name.size() > kMaxEventName) {
+        return std::unexpected(
+            std::format("Timer name \"{}\" is too long, (max {} chars)", name, kMaxEventName));
     }
     if (seconds < 0.0F) {
         return std::unexpected("Invalid timer duration");
+    }
+    if (owners.running) {
+        owners.events.setTimerEvent(name, seconds);
     }
     return {};
 }
@@ -581,10 +620,12 @@ Result checkWarpTo(const SCheckContext &owners, std::string_view &rest) {
     return {};
 }
 
-// The functions an event command can call, by name, and their checks.
+// The functions an event command can call, by name, and their checks; a check that runs its
+// function when the command is run as well says so.
 struct SCommandFunction {
     std::string_view name;
     Result (*check)(const SCheckContext &owners, std::string_view &rest);
+    bool runs = false;
 };
 
 constexpr std::array kCommandFunctions{
@@ -594,24 +635,24 @@ constexpr std::array kCommandFunctions{
     SCommandFunction{.name = "displayBitmap", .check = &checkDisplayBitmap},
     SCommandFunction{.name = "fadeAmbientSound", .check = &checkFadeAmbientSound},
     SCommandFunction{.name = "fadeSfx", .check = &checkFadeSfx},
-    SCommandFunction{.name = "flagOn", .check = &checkFlag},
-    SCommandFunction{.name = "flagOff", .check = &checkFlag},
-    SCommandFunction{.name = "gameFlagOn", .check = &checkFlag},
-    SCommandFunction{.name = "gameFlagOff", .check = &checkFlag},
+    SCommandFunction{.name = "flagOn", .check = &runFlagOn, .runs = true},
+    SCommandFunction{.name = "flagOff", .check = &runFlagOff, .runs = true},
+    SCommandFunction{.name = "gameFlagOn", .check = &runGameFlagOn, .runs = true},
+    SCommandFunction{.name = "gameFlagOff", .check = &runGameFlagOff, .runs = true},
     SCommandFunction{.name = "hurtCharacter", .check = &checkHurtCharacter},
-    SCommandFunction{.name = "incCounter", .check = &checkIncCounter},
+    SCommandFunction{.name = "incCounter", .check = &runIncCounter, .runs = true},
     SCommandFunction{.name = "killCharacter", .check = &checkKillCharacter},
     SCommandFunction{.name = "killHero", .check = &checkKillHero},
     SCommandFunction{.name = "killSfx", .check = &checkKillSfx},
     SCommandFunction{.name = "lightning", .check = &checkLightning},
     SCommandFunction{.name = "playSfx", .check = &checkPlaySfx},
     SCommandFunction{.name = "setCameraAmbient", .check = &checkSetCameraAmbient},
-    SCommandFunction{.name = "setCounter", .check = &checkSetCounter},
+    SCommandFunction{.name = "setCounter", .check = &runSetCounter, .runs = true},
     SCommandFunction{.name = "setGroupAmbient", .check = &checkSetGroupAmbient},
     SCommandFunction{.name = "setLightFilterFrame", .check = &checkSetLightFilterFrame},
     SCommandFunction{.name = "setLeverState", .check = &checkSetLeverState},
     SCommandFunction{.name = "setModelState", .check = &checkSetModelState},
-    SCommandFunction{.name = "setTimer", .check = &checkSetTimer},
+    SCommandFunction{.name = "setTimer", .check = &runSetTimer, .runs = true},
     SCommandFunction{.name = "setWeather", .check = &checkSetWeather},
     SCommandFunction{.name = "shakeScreen", .check = &checkShakeScreen},
     SCommandFunction{.name = "slamModelToMotion", .check = &checkSlamModelToMotion},
@@ -626,28 +667,26 @@ bool callsFunction(std::string_view command, std::string_view name) {
            !common::isAsciiAlnum(command[name.size()]);
 }
 
-// An event's name: 31 characters at most, of letters, digits, '_' and '-'.
-Result checkEventName(std::string_view name) {
-    if (name.size() > kMaxEventName) {
-        return std::unexpected(std::format("Event name {} is too long", name));
-    }
-    if (!std::ranges::all_of(name, isValidIdentifierChar)) {
-        return std::unexpected(std::format("Event name {} is not valid", name));
-    }
-    return {};
-}
-
 } // namespace
 
-// deferred: running the commands, printing a failed one's error to the console and going on to
-//   the next, with executeCommands
+// nocedit 0x004aabe0
+void CEventList::executeCommands(std::string_view commands) {
+    dry_run_ = false;
+    // Run, a command that fails is only reported, so the commands as a whole never fail.
+    std::ignore = executeCommandString(commands);
+}
+
+// The commands are checked and none is run; the first that fails says why.
 // nocedit 0x004add40
 CEventList::CheckResult CEventList::validateCommands(std::string_view commands) {
     commands = commands.substr(0, commands.find('\0'));
     if (commands.empty()) {
         return {};
     }
-    return executeCommandString(commands);
+    dry_run_ = true;
+    CheckResult checked = executeCommandString(commands);
+    dry_run_ = false;
+    return checked;
 }
 
 // Each command up to a ';', trimmed; empty ones are passed over.
@@ -661,23 +700,25 @@ CEventList::CheckResult CEventList::executeCommandString(std::string_view comman
             continue;
         }
         if (CheckResult checked = executeCommand(command); !checked) {
-            return checked;
+            if (dry_run_) {
+                return checked;
+            }
+            owners_.console.printf(std::format("{}\n", checked.error()));
         }
     }
     return {};
 }
 
 // An event to raise, or a function of the table's; a '.' before either is passed over. Nothing
-// may follow a function's arguments.
-// deferred: raising the event, unless it is raised already, and the quit at 100 events, with
-//   process
-// deferred: each function's work: the flags, counters, timers and sounds, the actors, the set's
-//   lights, cameras and shake, the weather and the fire effects, with executeCommands
+// may follow a function's arguments, and a function has done its work before that is found.
+// deferred: each function's work but the flags', counters' and timers': the sounds, the actors,
+//   the set's lights, cameras and shake, the weather and the fire effects, with the functions
+//   they call
 // deferred: playSfx not starting a cue again while it plays, killHero killing the hero who set
 //   the trigger off or every hero in a network game, with CNetGame's sessions and the cue sounds
 // deferred: the commands after a setLeverState in the same string running while checking, and
 //   their errors only printed, as the original's condition check ends the dry run, with
-//   executeCommands
+//   CLever::setState
 // nocedit 0x004aacc0
 CEventList::CheckResult CEventList::executeCommand(std::string_view command) {
     if (common::equalsIgnoringAsciiCase(command, "none")) {
@@ -687,7 +728,7 @@ CEventList::CheckResult CEventList::executeCommand(std::string_view command) {
         command.remove_prefix(1);
     }
     if (!command.contains('(')) {
-        return checkEventName(command);
+        return raiseEvent(command);
     }
     const auto *function =
         std::ranges::find_if(kCommandFunctions, [command](const SCommandFunction &candidate) {
@@ -697,11 +738,39 @@ CEventList::CheckResult CEventList::executeCommand(std::string_view command) {
         return std::unexpected(std::format("Unknown meta-function starting at {}", command));
     }
     std::string_view rest = skipWhitespace(command.substr(function->name.size()));
-    if (CheckResult checked = function->check(SCheckContext{owners_, *this}, rest); !checked) {
+    if (CheckResult checked = function->check(SCheckContext{owners_, *this, !dry_run_}, rest);
+        !checked) {
         return checked;
+    }
+    if (!dry_run_ && !function->runs) {
+        quitNotPorted("CEventList", std::format("executeCommand's {} function", function->name));
     }
     if (!skipWhitespace(rest).empty()) {
         return std::unexpected("Extra characters found");
+    }
+    return {};
+}
+
+// An event's name: 31 characters at most, of letters, digits, '_' and '-'. One raised already
+// this frame is raised once; a 101st in a frame is fatal, even when only checked, with the
+// frame's events written to events.txt first, as BW1 and BW3 have it.
+CEventList::CheckResult CEventList::raiseEvent(std::string_view name) {
+    if (std::ranges::any_of(events_, [name](const std::string &event) {
+            return common::equalsIgnoringAsciiCase(event, name);
+        })) {
+        return {};
+    }
+    if (name.size() > kMaxEventName) {
+        return std::unexpected(std::format("Event name {} is too long", name));
+    }
+    if (events_.size() >= kMaxEvents) {
+        quitWithTooMany(events_, "Too many events - check events.txt");
+    }
+    if (!std::ranges::all_of(name, isValidIdentifierChar)) {
+        return std::unexpected(std::format("Event name {} is not valid", name));
+    }
+    if (!dry_run_) {
+        events_.push_back(common::toUpperAscii(name));
     }
     return {};
 }

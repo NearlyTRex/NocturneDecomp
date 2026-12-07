@@ -22,9 +22,9 @@ each game can hold.
 | Source | Items | Meaning |
 |---|---|---|
 | `version` | 61 | the data file's own version tells the formats apart; gate on it, older versions untouched |
-| `manifest` | 105 | a value, table, limit or name the binary hard-coded; it moves to the game's manifest, Nocturne's value included |
+| `manifest` | 106 | a value, table, limit or name the binary hard-coded; it moves to the game's manifest, Nocturne's value included |
 | `front_end` | 57 | a menu or front-end screen; every value in the manifest, shared code, a feature flag for a screen built differently |
-| `superset` | 45 | a fix or extension Nocturne's data can't tell apart; runs for every game |
+| `superset` | 48 | a fix or extension Nocturne's data can't tell apart; runs for every game |
 | `actor` | 64 | a BW-only gameplay field or feature in a shared class, ported with the BW actors and data that reach it |
 | `noop` | 87 | nothing to port: editor or debug paths the recreation drops, diagnostics, or the recreation already doing it the BW way |
 
@@ -49,7 +49,7 @@ each game can hold.
 | [game-mission](themes/game-mission.md) | 10 |  | 8 |  |  | 1 | 1 |
 | [game-npc](themes/game-npc.md) | 16 | 4 | 2 |  | 2 | 8 |  |
 | [game-other](themes/game-other.md) | 24 | 2 | 9 |  |  | 10 | 3 |
-| [game-script](themes/game-script.md) | 24 |  | 8 |  | 1 | 14 | 1 |
+| [game-script](themes/game-script.md) | 28 |  | 9 |  | 4 | 14 | 1 |
 | [input](themes/input.md) | 16 |  | 4 |  | 2 | 8 | 2 |
 | [inventory-hud](themes/inventory-hud.md) | 6 |  | 6 |  |  |  |  |
 | [math](themes/math.md) | 5 |  | 4 |  |  |  | 1 |
@@ -173,4 +173,8 @@ One BW change behind several items, ported as one.
 | `npc-fade-in` | 1 | game-npc |
 | `ammo-pickup-sparkle` | 1 | game-effects |
 | `bw2-loading-screen` | 1 | front-end-loading |
+| `bw-event-sfx-prune` | 1 | game-script |
+| `bw-game-flag-limit` | 1 | game-script |
+| `bw-events-dump` | 1 | game-script |
+| `bw-difficulty-flags` | 1 | game-script |
 

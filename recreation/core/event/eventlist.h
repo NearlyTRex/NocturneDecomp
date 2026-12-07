@@ -34,10 +34,14 @@ public:
     // nocedit 0x004aa260
     explicit CEventList(const SEventListOwners &owners);
 
-    // Forgets the events' state for a new mission.
+    // Forgets the events' state for a new mission, all but the game flags.
     void reset();
-    void process();
-    int executeCommands(char *commands);
+    // The events raised since the last frame become the ones the conditions see, and the timers
+    // count down, each forgotten as it runs out.
+    void process(float delta_time);
+    // Commands separated by ';', each run; one that fails says why on the console, and the next
+    // one runs.
+    void executeCommands(std::string_view commands);
     // The console says why a condition can't be evaluated.
     [[nodiscard]] bool evaluateCondition(std::string_view condition_expression) override;
     // A condition's syntax, the actors it names and the spotlights it asks about. It is evaluated
@@ -47,10 +51,19 @@ public:
     // syntax and what they name.
     [[nodiscard]] CheckResult validateCommands(std::string_view commands);
     void render();
-    void addOrRemovePersistentEvent(char *name, int add_flag);
+    // A flag that holds until it is cleared, named in capitals. An empty name changes nothing; a
+    // 101st flag, or a name longer than 31 characters, is fatal.
+    void addOrRemovePersistentEvent(std::string_view name, bool add);
+    // A flag that a new mission keeps, until a game is started or loaded; as a persistent event.
+    void addOrRemoveGameFlag(std::string_view name, bool add);
     void resetGameFlags();
-    void setCounter(char *name, int value);
-    int getCounterValue(char *str);
+    // An event that holds for the seconds, counted down by process; none clears it. Fewer than
+    // none, or an 11th timer, is fatal.
+    void setTimerEvent(std::string_view name, float seconds);
+    // A counter at the value; one at 0 is forgotten. An 11th counter is fatal.
+    void setCounter(std::string_view name, int value);
+    // A counter's value, or 0 for one not set.
+    [[nodiscard]] int getCounterValue(std::string_view name) const;
     // Points the variable, ignoring case, at the actor by its name; a null actor clears it. An
     // actor without a name, or a 26th variable, is fatal.
     void setActorVariable(std::string_view var_name, const CDemonActor *actor);
@@ -70,6 +83,15 @@ private:
         std::string var_name;
         std::string actor_name;
     };
+    // An event that holds for its seconds left.
+    struct STimer {
+        std::string name;
+        float seconds;
+    };
+    struct SCounter {
+        std::string name;
+        int value;
+    };
 
     [[nodiscard]] std::optional<std::size_t> findActorVariable(std::string_view name) const;
     [[nodiscard]] ValueResult evaluateExpression(std::string_view expression);
@@ -77,13 +99,31 @@ private:
                                                   std::size_t &position);
     [[nodiscard]] ValueResult evaluateAtom(std::string_view expression, std::size_t &position);
     // A name standing alone in a condition.
-    [[nodiscard]] static bool resolveVariable(std::string_view identifier);
+    [[nodiscard]] bool resolveVariable(std::string_view identifier) const;
     [[nodiscard]] CheckResult executeCommandString(std::string_view commands);
     [[nodiscard]] CheckResult executeCommand(std::string_view command);
+    [[nodiscard]] CheckResult raiseEvent(std::string_view name);
+    // A flag set in capitals, or cleared. Too many flags is fatal with the message.
+    void addOrRemoveFlag(std::vector<std::string> &flags, std::string_view name, bool add,
+                         std::string_view too_many);
+    // The full list's names go to events.txt, a line apiece, for the designer to see what filled
+    // it, before the quit with the message.
+    [[noreturn]] void quitWithTooMany(const std::vector<std::string> &names,
+                                      std::string_view message) const;
+    [[nodiscard]] std::optional<std::size_t> findTimer(std::string_view name) const;
+    [[nodiscard]] std::optional<std::size_t> findCounter(std::string_view name) const;
 
     SEventListOwners owners_;
+    // Raised this frame, in capitals, and those raised last frame, which the conditions see.
+    std::vector<std::string> events_;
+    std::vector<std::string> current_events_;
+    std::vector<std::string> persistent_events_;
+    std::vector<std::string> game_flags_;
+    std::vector<STimer> timers_;
+    std::vector<SCounter> counters_;
     std::vector<SActorVariable> actor_vars_;
-    // Set while a condition is only checked, when the functions in it give no value.
+    // Set while conditions or commands are only checked, when the functions in a condition give
+    // no value and commands change nothing.
     bool dry_run_ = false;
 };
 

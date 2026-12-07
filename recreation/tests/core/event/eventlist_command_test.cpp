@@ -243,6 +243,12 @@ TEST_F(CEventListCommandTest, SetLeverStateTakesALeverAndACondition) {
     expectError("setLeverState(Lever1)", "Error parsing setLeverState command parms");
 }
 
+// The lever's condition, checked, leaves the commands after it only checked as well.
+TEST_F(CEventListCommandTest, CommandsAfterASetLeverStateAreOnlyChecked) {
+    expectValid("setLeverState(Lever1, flag); flagOn(after)");
+    EXPECT_FALSE(events_.evaluateCondition("after"));
+}
+
 // The priest's model's skeleton has the state walk and the motion run, in any case.
 TEST_F(CEventListCommandTest, TheModelCommandsNeedTheModelsStateOrMotion) {
     givenFile("data\\TEST.SKL",

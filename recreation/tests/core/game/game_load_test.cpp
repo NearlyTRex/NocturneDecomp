@@ -349,19 +349,21 @@ TEST_F(CGameLoadTest, ASetWhoseCamerasChangedWarns) {
 }
 
 // Each box waits for a key, and nothing is played; loading is over, and the editor's font is
-// back.
+// back. The last game's flags are gone all the same.
 TEST_F(CGameLoadTest, ASaveThatCantBeReadSaysSo) {
     engine::CBitFont *const font = game_parts_.getFonts().getSmallEditorFont();
     editor_tools_.setEditorFont(font);
     givenSave("inventory.noc", "CInventory 1\n");
     givenSave("two.noc", "// .NOC file version\n2\n");
     for (const char *name : {"missing.noc", "inventory.noc", "two.noc"}) {
+        events_.addOrRemoveGameFlag("won", true);
         EXPECT_CALL(raw_input_, getNextKeypress(_)).WillOnce(Return('x'));
         game_.loadGame(owners_, name);
         ::testing::Mock::VerifyAndClearExpectations(&raw_input_);
         EXPECT_EQ(frames_, 0) << name;
         EXPECT_FALSE(game_.is_loading) << name;
         EXPECT_EQ(editor_tools_.getEditorFont(), font) << name;
+        EXPECT_FALSE(events_.evaluateCondition("won")) << name;
     }
     EXPECT_EQ(mission_.getHeroCount(), 1);
 }

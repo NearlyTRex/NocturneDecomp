@@ -27,15 +27,15 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 | 6 | `initializeGameSystems`, `CAlphaBitmap::scale`, `clearTextureCache`, `CMoon::init`, `CGame::saveClockTime`, `CGame::updateDT` | 11 | 25 | 2988 | 22 | 3 | 88.0% | 16 | 11 |
 | 7 | `CMoon::update`, `CMoon::render` | 17 | 120 | 17616 | 91 | 14 | 75.8% | 40 | 20 |
 | 8 | `renderMenuAndGetChoice`, `CMoon::free`, `CSound::reset`, `CEditorTools::showFileSelectionDialog` | 8 | 63 | 5314 | 61 | 2 | 96.8% | 26 | 12 |
-| 9 | `CPickList::enableItem`, `CEventList::resetGameFlags`, `CLevelLoader::show`, `CDemonMission::load` | 15 | 56 | 3298 | 37 | 10 | 66.0% | 28 | 11 |
+| 9 | `CPickList::enableItem`, `CEventList::resetGameFlags`, `CLevelLoader::show`, `CDemonMission::load` | 15 | 56 | 3298 | 37 | 11 | 66.0% | 28 | 11 |
 | 10 | `CDemonMission::createHeros`, `CDemonMission::prepareAllActors`, `CEventList::reset`, `CDemonMission::loadSet` | 15 | 42 | 5112 | 35 | 6 | 83.3% | 24 | 17 |
-| 11 | `CScript::loadScript` | 63 | 579 | 67400 | 214 | 67 | 36.9% | 268 | 65 |
+| 11 | `CScript::loadScript` | 63 | 579 | 67400 | 224 | 65 | 38.6% | 268 | 66 |
 | 12 | `CDemonMission::loadScript`, `CScript::executeInitSection`, `CDemonMission::startMission`, `CDemonMission::buildActiveSetActorList`, `CConsole::reset`, `CEditorTools::displayMemoryDiagnostics`, `CGame::setGameRes`, `CDemonLight::init`, `CDemonSet::initScene` | 12 | 26 | 1658 | 20 | 6 | 76.9% | 14 | 8 |
 | 13 | `CFireEffect::init`, `CDemonSet::loadMasterLightStates`, `CDemonSet::setGamma`, `CGame::clearOverlay`, `CGame::loadAssets` | 7 | 27 | 735 | 17 | 2 | 62.9% | 7 | 1 |
-| 14 | `CNetGame::syncPlayers`, `CNetGame::processServerFrame`, `CLevelLoader::cleanup`, `CKeys::toggleInputMask`, `CGame::processHotkeys` | 17 | 51 | 5302 | 27 | 15 | 52.9% | 19 | 13 |
-| 15 | `CGame::updateStatusDisplays`, `CGame::processFudge`, `CGame::playerControls`, `CGame::processFrame` | 43 | 189 | 28837 | 53 | 28 | 28.0% | 69 | 22 |
+| 14 | `CNetGame::syncPlayers`, `CNetGame::processServerFrame`, `CLevelLoader::cleanup`, `CKeys::toggleInputMask`, `CGame::processHotkeys` | 17 | 51 | 5302 | 28 | 14 | 54.9% | 19 | 13 |
+| 15 | `CGame::updateStatusDisplays`, `CGame::processFudge`, `CGame::playerControls`, `CGame::processFrame` | 43 | 189 | 28837 | 53 | 29 | 28.0% | 69 | 22 |
 | 16 | `CGame::setScreenResolutionAndDisplayFangs`, `showOptionsScreen`, `CScript::skipCinematic`, `CGame::showFullscreenBitmap`, `CDemonMission::countDamageableEnemies`, `freeInventory`, `CGame::runGameSession`, `CGame::displayActStats` | 10 | 25 | 6938 | 14 | 4 | 56.0% | 14 | 4 |
-| 17 | `CGame::finishAct`, `CDemonMission::run`, `CGame::loadGame`, `CGame::showChapterSelect`, `showDeveloperToolsMenu` | 12 | 26 | 3707 | 9 | 6 | 34.6% | 13 | 5 |
+| 17 | `CGame::finishAct`, `CDemonMission::run`, `CGame::loadGame`, `CGame::showChapterSelect`, `showDeveloperToolsMenu` | 12 | 26 | 3707 | 11 | 4 | 42.3% | 13 | 5 |
 | 18 | `enterMainGameMenu`, `finalizeGameSystems` | 11 | 13 | 539 | 3 | 0 | 23.0% | 5 | 0 |
 | 19 | Not reached from startup: `engine/` | 23 | 278 | 19700 | 34 | 2 | 12.2% | 50 | 5 |
 | 20 | Not reached from startup: `support/` | 2 | 24 | 593 | 3 | 1 | 12.5% | 2 | 0 |
@@ -43,7 +43,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 | 22 | Not reached from startup: `shape/` | 2 | 42 | 3178 | 4 | 2 | 9.5% | 14 | 1 |
 | 23 | Not reached from startup: `core/` (part 1 of 9) | 18 | 295 | 16062 | 86 | 10 | 29.1% | 161 | 26 |
 | 24 | Not reached from startup: `core/` (part 2 of 9) | 11 | 277 | 24965 | 41 | 12 | 14.8% | 162 | 18 |
-| 25 | Not reached from startup: `core/` (part 3 of 9) | 24 | 278 | 24134 | 54 | 8 | 19.4% | 116 | 9 |
+| 25 | Not reached from startup: `core/` (part 3 of 9) | 24 | 278 | 24134 | 55 | 7 | 19.7% | 116 | 9 |
 | 26 | Not reached from startup: `core/` (part 4 of 9) | 17 | 289 | 19797 | 52 | 10 | 17.9% | 135 | 12 |
 | 27 | Not reached from startup: `core/` (part 5 of 9) | 21 | 261 | 17995 | 70 | 15 | 26.8% | 146 | 23 |
 | 28 | Not reached from startup: `core/` (part 6 of 9) | 17 | 297 | 21844 | 48 | 12 | 16.1% | 132 | 19 |
@@ -51,7 +51,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 | 30 | Not reached from startup: `core/` (part 8 of 9) | 20 | 300 | 31826 | 47 | 10 | 15.6% | 162 | 15 |
 | 31 | Not reached from startup: `core/` (part 9 of 9) | 5 | 111 | 10905 | 65 | 11 | 58.5% | 68 | 28 |
 | 32 | Not reached from startup: `wincore/` | 2 | 12 | 521 | 4 | 0 | 33.3% | 3 | 3 |
-| | **All** | | **4487** | **402625** | **1483** | **282** | **33.0%** | **2032** | **466** |
+| | **All** | | **4487** | **402625** | **1497** | **278** | **33.3%** | **2032** | **467** |
 
 ## Step 0: Math value types
 
@@ -1154,9 +1154,10 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `enableItem` 0x004a5410 (57)
     - BW: [ ] bw1 0x0049c030 = bw2 0x004839d0 = bw3 0x00484bd0 (logic-change)
 
-### `core/event.cpp` (1 functions, 3 instructions, 0 done, 0 partial)
+### `core/event.cpp` (1 functions, 3 instructions, 0 done, 1 partial)
 - class `CEventList`
-  - [ ] `resetGameFlags` 0x004b0460 (3)
+  - [~] `resetGameFlags` 0x004b0460 (3)
+    - deferred: BW1-3's puzzleModeHard and combatModeHard flags raised again for the hard puzzle and combat difficulties, with a manifest key for the flags
     - BW: [ ] bw1 0x004a9a00 = bw2 0x004910b0 = bw3 0x00494880 (logic-change)
 
 ### `engine/drender.cpp` (3 functions, 63 instructions, 2 done, 1 partial)
@@ -1313,7 +1314,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 ### `core/event.cpp` (1 functions, 9 instructions, 0 done, 1 partial)
 - class `CEventList`
   - [~] `reset` 0x004aaa70 (9)
-    - deferred: emptying the events, counters, timers and sounds, with the functions that read them
+    - deferred: emptying the event sounds, with playSfx
 
 ### `engine/2d.c` (4 functions, 263 instructions, 4 done, 0 partial)
 - free functions
@@ -1723,17 +1724,16 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `reverseTransition` 0x0052da50 (38)
   - [x] `setDesiredState` 0x0052db00 (47)
 
-### `core/event.cpp` (34 functions, 8671 instructions, 13 done, 5 partial)
+### `core/event.cpp` (34 functions, 8671 instructions, 23 done, 3 partial)
 - class `CEventList`
   - [x] `findActorVariable` 0x004b0bf0 (34)
   - [x] `getActorByVarName` 0x004b0b80 (46)
   - [ ] `findPersistentEvent` 0x004b0860 (34)
   - [ ] `findGameFlag` 0x004b08b0 (34)
-  - [ ] `findTimer` 0x004b0900 (34)
-  - [~] `resolveVariable` 0x004adc10 (58)
-    - deferred: a raised event, a persistent event, a game flag or a timer of that name holding, with raise, flagOn, gameFlagOn and setTimer
-  - [ ] `findCounter` 0x004b0950 (34)
-  - [ ] `getCounterValue` 0x004b0830 (17)
+  - [x] `findTimer` 0x004b0900 (34)
+  - [x] `resolveVariable` 0x004adc10 (58)
+  - [x] `findCounter` 0x004b0950 (34)
+  - [x] `getCounterValue` 0x004b0830 (17)
   - [ ] `findSfxEntry` 0x004b0d60 (34)
   - [ ] `updateSfxEntries` 0x004b0db0 (95)
   - [ ] `getSfxHandle` 0x004b0c40 (22)
@@ -1745,23 +1745,21 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `evaluateExpression` 0x004add80 (45)
   - [x] `evaluateCondition` 0x004adca0 (33)
   - [x] `validateCondition` 0x004add00 (21)
-  - [ ] `addOrRemovePersistentEvent` 0x004b0330 (101)
-    - BW: [ ] bw1 0x004a9870 = bw3 0x004946f0 (logic-change)
-  - [ ] `addOrRemoveGameFlag` 0x004b0470 (101)
+  - [x] `addOrRemovePersistentEvent` 0x004b0330 (101)
+    - BW: [x] bw1 0x004a9870 = bw3 0x004946f0 (logic-change)
+  - [x] `addOrRemoveGameFlag` 0x004b0470 (101)
     - BW: [ ] bw1 0x004a9a60 (logic-change); [ ] bw3 0x004948e0 (logic-change)
-  - [ ] `setTimerEvent` 0x004b05a0 (131)
-  - [ ] `setCounter` 0x004b0720 (92)
+  - [x] `setTimerEvent` 0x004b05a0 (131)
+  - [x] `setCounter` 0x004b0720 (92)
   - [ ] `setSfxHandle` 0x004b0c80 (75)
   - [~] `executeCommand` 0x004aacc0 (3989)
-    - deferred: raising the event, unless it is raised already, and the quit at 100 events, with process
-    - deferred: each function's work: the flags, counters, timers and sounds, the actors, the set's lights, cameras and shake, the weather and the fire effects, with executeCommands
+    - deferred: each function's work but the flags', counters' and timers': the sounds, the actors, the set's lights, cameras and shake, the weather and the fire effects, with the functions they call
     - deferred: playSfx not starting a cue again while it plays, killHero killing the hero who set the trigger off or every hero in a network game, with CNetGame's sessions and the cue sounds
-    - deferred: the commands after a setLeverState in the same string running while checking, and their errors only printed, as the original's condition check ends the dry run, with executeCommands
+    - deferred: the commands after a setLeverState in the same string running while checking, and their errors only printed, as the original's condition check ends the dry run, with CLever::setState
     - BW: [ ] bw1 0x004a1d00 (logic-change); [ ] bw2 0x00489670 (logic-change); [ ] bw3 0x0048c2e0 (logic-change)
   - [x] `executeCommandString` 0x004aac00 (69)
-  - [ ] `executeCommands` 0x004aabe0 (11)
-  - [~] `validateCommands` 0x004add40 (21)
-    - deferred: running the commands, printing a failed one's error to the console and going on to the next, with executeCommands
+  - [x] `executeCommands` 0x004aabe0 (11)
+  - [x] `validateCommands` 0x004add40 (21)
   - [x] `setActorVariable` 0x004b09a0 (181)
 - free functions
   - [~] `resolveActorByName` 0x004aa400 (126)
@@ -2950,10 +2948,9 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [x] bw1 0x00555d20 = bw3 0x0053b6e0 (logic-change)
   - [x] `reinitCamera` 0x0056b7e0 (12)
 
-### `core/event.cpp` (2 functions, 277 instructions, 0 done, 1 partial)
+### `core/event.cpp` (2 functions, 277 instructions, 1 done, 0 partial)
 - class `CEventList`
-  - [~] `saveState` 0x004b1380 (232)
-    - deferred: the events raised, current and persistent, the timers' seconds left and the counters' values, each by name, and the game flags, with the events' raise, setTimer, setCounter and gameFlagOn
+  - [x] `saveState` 0x004b1380 (232)
   - [ ] `restartSfxEntries` 0x004b0f00 (45)
 
 ### `core/setcolid.cpp` (1 functions, 88 instructions, 0 done, 1 partial)
@@ -3012,10 +3009,11 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 - class `CFilterFX`
   - [ ] `process` 0x004708e0 (50)
 
-### `core/event.cpp` (2 functions, 316 instructions, 0 done, 0 partial)
+### `core/event.cpp` (2 functions, 316 instructions, 0 done, 1 partial)
 - class `CEventList`
   - [ ] `render` 0x004addf0 (223)
-  - [ ] `process` 0x004aaac0 (93)
+  - [~] `process` 0x004aaac0 (93)
+    - deferred: BW1's and BW3's event sounds stepped after the timers, with playSfx
     - BW: [ ] bw1 0x004a1a40 = bw3 0x0048c020 (logic-change)
 
 ### `core/box.cpp` (2 functions, 1702 instructions, 0 done, 0 partial)
@@ -3475,7 +3473,6 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - deferred: the blood's drops, splats and pools aging, with the gore's spawners (CGore's spawnBloodParticles, createGroundBloodSplat, createWallBloodSplat and createBloodPool)
     - deferred: the fire effects' particles moving and burning out, and their textures' frames stepped, with the fire effects' create functions
     - deferred: BW2's simple particles moving after the fire's, with CSimpleParticleSystem
-    - deferred: last frame's raised events becoming this frame's and the event timers counting down, with the events' raise and setTimer
     - deferred: the gas room's netplay tick (the decomp's nocturne_net_sim_gas_tick), with CNetGame::initializeNetworkToHost and initializeNetworkToJoin
     - deferred: the cheat codes, with processCheatCodes
     - deferred: BW1-3's field notes and puzzle stepped, and the actors left still while BW1's and BW3's field notes show, with CFieldNotes and CPuzzle
@@ -3652,10 +3649,9 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [ ] `writeCodeSequence` 0x0043f200 (45)
     - BW: [ ] bw1 0x00443370 = bw2 0x00434650 = bw3 0x00440fd0 (logic-change)
 
-### `core/event.cpp` (1 functions, 274 instructions, 0 done, 1 partial)
+### `core/event.cpp` (1 functions, 274 instructions, 1 done, 0 partial)
 - class `CEventList`
-  - [~] `loadState` 0x004b0fc0 (274)
-    - deferred: the events raised, current and persistent, the timers, the counters and the game flags, with the events' raise, setTimer, setCounter and gameFlagOn
+  - [x] `loadState` 0x004b0fc0 (274)
 
 ### `core/fire.cpp` (2 functions, 152 instructions, 0 done, 1 partial)
 - class `CCrater`
@@ -3677,20 +3673,18 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `loadStateInfo` 0x00571230 (75)
     - BW: [x] bw1 0x00555e30 = bw3 0x0053b7f0 (logic-change)
 
-### `core/game.cpp` (3 functions, 1839 instructions, 1 done, 2 partial)
+### `core/game.cpp` (3 functions, 1839 instructions, 2 done, 1 partial)
 - class `CGame`
   - [x] `finishAct` 0x004e3b90 (349)
     - BW: [x] bw1 0x004d8a90 = bw3 0x004bfee0 (logic-change); [x] bw2 0x004bdfb0 (logic-change)
   - [~] `loadGame` 0x004e12b0 (645)
-    - deferred: clearing the events' game flags first, with CEventList::resetGameFlags
     - deferred: the light filters the script added before its first wait put back (the decomp's LIGHT_FILTER_LOAD), with C3DSLight::addFilter
     - deferred: emptying the gore for a save before version 4, with CGore::reset
     - deferred: starting the fire effects again for a save before version 7, with CFireEffect::init
     - deferred: BW1-3's field notes cleared before and after, and read at version 10, with CFieldNotes
     - deferred: BW3's .sav saves, their longer stats and the JustLoadedGame event raised before the mission runs, with a manifest key for the save's layout
     - BW: [x] bw1 0x004d6990 (logic-change); [x] bw2 0x004bbf70 (logic-change); [x] bw3 0x004bdfb0 (logic-change)
-  - [~] `showChapterSelect` 0x004e1cb0 (845)
-    - deferred: clearing the events' game flags, with CEventList::resetGameFlags
+  - [x] `showChapterSelect` 0x004e1cb0 (845)
     - BW: [ ] bw1 0x004d7250 (logic-change); [x] bw2 0x004bc840 (logic-change); [ ] bw3 0x004be8d0 (logic-change)
 
 ### `core/course.cpp` (2 functions, 13 instructions, 2 done, 0 partial)
@@ -6059,7 +6053,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `staticInit` 0x004a94d0 (9)
     - BW: [ ] bw3 0x00488fa0 (const-change)
 
-### `core/event.cpp` (14 functions, 435 instructions, 4 done, 1 partial)
+### `core/event.cpp` (14 functions, 435 instructions, 5 done, 0 partial)
 - class `CRuleList`
   - [ ] `findFirst` 0x004b1890 (34)
   - [ ] `evaluateAndRun` 0x004b18e0 (24)
@@ -6067,8 +6061,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [ ] `insert` 0x004b1680 (109)
   - [ ] `remove` 0x004b17c0 (67)
 - class `CEventList`
-  - [~] `ctor` 0x004aaa50 (11)
-    - deferred: emptying the events, counters, timers, sounds and game flags, with the functions that read them
+  - [x] `ctor` 0x004aaa50 (11)
 - free functions
   - [x] `staticInit` 0x004aa260 (4)
     - BW: [ ] bw1 0x004a11a0 = bw3 0x0048b780 (logic-change); [ ] bw2 0x00488b30 (logic-change)

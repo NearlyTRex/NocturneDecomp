@@ -1423,7 +1423,7 @@
   "source": "actor",
   "theme": "game-script",
   "root": "bw-script-commands",
-  "port": "Add the BW commands as new kCommandFunctions entries (eventlist_command.cpp), each landing with the BW system it drives (field notes, gadgets, puzzles, carried items, doors, sunlight, actor bools). Nocturne's scripts never name them, and nocedit rejected them as 'Unknown meta-function', so they are reached only by BW data. The events.txt dump is a diagnostic and can be skipped or done for every game.",
+  "port": "Add the BW commands as new kCommandFunctions entries (eventlist_command.cpp), each landing with the BW system it drives (field notes, gadgets, puzzles, carried items, doors, sunlight, actor bools). Nocturne's scripts never name them, and nocedit rejected them as 'Unknown meta-function', so they are reached only by BW data. The events.txt dump is done for every game (bw-events-dump).",
   "nocturne_safe": true
  },
  {
@@ -1489,6 +1489,63 @@
   "theme": "game-script",
   "root": "bw-script-commands",
   "port": "As for bw1.",
+  "nocturne_safe": true
+ },
+ {
+  "nocedit": "004aaac0",
+  "function": "CEventList::process",
+  "builds": [
+   "bw1",
+   "bw3"
+  ],  "difference": "After the timers count down, BW calls a new CEventList::updateSfxEntries. It reads each event sound handle's playback position and drops a sound that has finished (position below 0, or no sample info) from the handle list. For a sound still playing it records the position and the sample's file name. bw2 is nocedit's.",
+  "evidence": "bw1 CEventList_process_FUN_004a1a40 ends with updateSfxEntries_FUN_004aa400; bw3 0048c020 with 00495280. bw1 004aa400: getSfxPlaybackPosition(handle,1), getSfxSampleInfo, memmove of the 0x120-byte entries. nocedit 004aaac0 ends after the timers.",
+  "source": "superset",
+  "theme": "game-script",
+  "root": "bw-event-sfx-prune",
+  "port": "Drop finished event sounds each frame, for every game, when the event sounds port with playSfx. A Nocturne script sees no difference, except that a finished handle's slot is freed.",
+  "nocturne_safe": true
+ },
+ {
+  "nocedit": "004b0330",
+  "function": "CEventList::addOrRemovePersistentEvent",
+  "builds": [
+   "bw1",
+   "bw3"
+  ],  "difference": "Before the quit at 100 persistent events, BW writes every flag's name to events.txt, and the message becomes 'Too many persistent events - check events.txt'. The limit is unchanged. bw2 is nocedit's.",
+  "evidence": "bw1 CEventList_addOrRemovePersistentEvent_FUN_004a9870: _fopen(\"events.txt\",\"wt\"), a %s line per flag, then displayErrorAndQuit. bw3 004946f0 the same. nocedit 004b0330: 'Too many persistent events!'.",
+  "source": "superset",
+  "theme": "game-script",
+  "root": "bw-events-dump",
+  "port": "Done for every game: each full list (events, persistent events, game flags) is written to events.txt in the data directory before the quit, with BW's messages. It only adds a file before a fatal error.",
+  "nocturne_safe": true
+ },
+ {
+  "nocedit": "004b0470",
+  "function": "CEventList::addOrRemoveGameFlag",
+  "builds": [
+   "bw1",
+   "bw3"
+  ],  "difference": "BW1 allows 40 game flags and BW3 allows 50, where nocedit and bw2 allow 10. Before the quit, the flags' names are written to events.txt and the message is 'Too many game flags - check events.txt!'.",
+  "evidence": "bw1 CEventList_addOrRemoveGameFlag_FUN_004a9a60: 'if (0x27 < count)'; bw3 004948e0: 'if (0x31 < count)'; nocedit 004b0470 and bw2 00491110: 'if (9 < count)'.",
+  "source": "superset",
+  "theme": "game-script",
+  "root": "bw-game-flag-limit",
+  "port": "Every game allows 100 game flags, as many as persistent events, which holds each game's own. A Nocturne game never sets more than 10, and saves are the recreation's own. The events.txt dump is done for every game (bw-events-dump).",
+  "nocturne_safe": true
+ },
+ {
+  "nocedit": "004b0460",
+  "function": "CEventList::resetGameFlags",
+  "builds": [
+   "bw1",
+   "bw2",
+   "bw3"
+  ],  "difference": "After clearing the game flags, BW raises the game flag puzzleModeHard when CGame's puzzle_difficulty_mode is 1, and combatModeHard when combat_difficulty_mode is 1, so the scripts can test the difficulty.",
+  "evidence": "bw1 CEventList_resetGameFlags_FUN_004a9a00 and bw2 004910b0: addOrRemoveGameFlag(this,\"puzzleModeHard\",1) and (this,\"combatModeHard\",1) under the two mode checks. nocedit 004b0460 only sets the count to 0.",
+  "source": "manifest",
+  "theme": "game-script",
+  "root": "bw-difficulty-flags",
+  "port": "Manifest names for the game flags the hard puzzle and combat difficulties raise, none for Nocturne. Raising them in Nocturne would add them to its saves.",
   "nocturne_safe": true
  },
  {

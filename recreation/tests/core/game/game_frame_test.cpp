@@ -128,8 +128,10 @@ protected:
 
 // The game's frame runs a sim frame seeded from the CRT's next draw: it runs the script, scrolls
 // the terrain a quarter second at Nocturne's speed, ends a spent lightning flash, processes the
-// set's actors and lists them again, the sim frame over.
+// set's actors and lists them again, the sim frame over. The events raised before it hold, and a
+// quarter second's timer runs out.
 TEST_F(CGameFrameTest, AnUnpausedFrameProcessesTheGame) {
+    events_.executeCommands("Open; setTimer(Wait, 0.25)");
     givenFile("world\\m1.scr", "letterbox(true)\nidle\n");
     ASSERT_TRUE(script_.loadScript("m1.scr", true));
     set_parts_.weather.createLightningStrike(-1.0F, false, session_.camera);
@@ -145,8 +147,10 @@ TEST_F(CGameFrameTest, AnUnpausedFrameProcessesTheGame) {
     set_.setActors({&probe});
     // The set reads the frame's time from its own game.
     set_parts_.classes.getGame().slamDT(kQuarterSecond);
+    game_.slamDT(kQuarterSecond);
     game_.is_paused = false;
     game_.processFrame(session_);
+    EXPECT_TRUE(events_.evaluateCondition("open & !wait"));
     EXPECT_EQ(game_.is_processing, 0);
     EXPECT_THAT(set_.getActors(), ::testing::ElementsAre(&hero()));
     game_.is_processing = 1;
