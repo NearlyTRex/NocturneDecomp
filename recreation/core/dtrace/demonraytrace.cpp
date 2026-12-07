@@ -159,9 +159,6 @@ CDemonRaytrace::worldPositionToVoxelCoords(const common::CVector3f &world_positi
             .z = cellOf(world_position.z, bbox_min_.z, adjusted_size_.z)};
 }
 
-// The count along each axis is chopped from twice the box's size in voxels, plus one, and the
-// lattice's step stored as a float; each sample is worked out at the x87's precision and stored.
-// A box whose count comes to 0 or less along an axis marks nothing.
 // unverified: each sample's sums, the index's stride, then the corner, then the half stride, as
 //   read from the asm, not run against the original's code
 // nocedit 0x00499c20
@@ -172,6 +169,30 @@ void CDemonRaytrace::markShadowVoxels(const common::CVector3f &position,
                                       const common::CVector3f &rotation,
                                       const common::CVector3f &box_min,
                                       const common::CVector3f &box_max) {
+    visitShadowLattice(position, rotation, box_min, box_max, &CDemonRaytrace::setVoxelShadowBit);
+}
+
+// unverified: each sample's sums, as markShadowVoxels', not run against the original's code
+// nocedit 0x00499f10
+// bw1 0x0048f650
+// bw2 0x00477160
+// bw3 0x004781d0
+void CDemonRaytrace::transferShadowVoxels(const common::CVector3f &position,
+                                          const common::CVector3f &rotation,
+                                          const common::CVector3f &box_min,
+                                          const common::CVector3f &box_max) {
+    visitShadowLattice(position, rotation, box_min, box_max,
+                       &CDemonRaytrace::restoreShadowBitFromBuffer);
+}
+
+// The count along each axis is chopped from twice the box's size in voxels, plus one, and the
+// lattice's step stored as a float; each sample is worked out at the x87's precision and stored.
+// A box whose count comes to 0 or less along an axis visits nothing.
+void CDemonRaytrace::visitShadowLattice(const common::CVector3f &position,
+                                        const common::CVector3f &rotation,
+                                        const common::CVector3f &box_min,
+                                        const common::CVector3f &box_max,
+                                        void (CDemonRaytrace::*visit)(const common::CVector3f &)) {
     common::CMatrix3x3f matrix;
     matrix.buildRotationMatrix(rotation);
     const common::CVector3f size = {
@@ -204,32 +225,49 @@ void CDemonRaytrace::markShadowVoxels(const common::CVector3f &position,
                     matrix.transformVector({.x = sample(i, step_x, box_min.x),
                                             .y = sample(j, step_y, box_min.y),
                                             .z = sample(k, step_z, box_min.z)});
-                setVoxelShadowBit({.x = turned.x + position.x,
-                                   .y = turned.y + position.y,
-                                   .z = turned.z + position.z});
+                (this->*visit)({.x = turned.x + position.x,
+                                .y = turned.y + position.y,
+                                .z = turned.z + position.z});
             }
         }
     }
 }
 
-// A grid whose cube count wrapped has no cube at some of its places, which is fatal, as the
-// original's check of its cube is.
 // nocedit 0x0049a160
 // bw1 0x0048f920
 // bw2 0x00477430
 // bw3 0x004784a0
 void CDemonRaytrace::setVoxelShadowBit(const common::CVector3f &world_position) {
+    CDemonCube *cube = findShadowCube(world_position);
+    if (cube != nullptr) {
+        cube->setShadowVoxel(worldPositionToVoxelCoords(world_position));
+    }
+}
+
+// nocedit 0x0049a280
+// bw1 0x0048fa40
+// bw2 0x00477550
+// bw3 0x004785c0
+void CDemonRaytrace::restoreShadowBitFromBuffer(const common::CVector3f &world_position) {
+    CDemonCube *cube = findShadowCube(world_position);
+    if (cube != nullptr) {
+        cube->restoreShadowVoxel(worldPositionToVoxelCoords(world_position));
+    }
+}
+
+// A grid whose cube count wrapped has no cube at some of its places, which is fatal, as the
+// original's check of its cube is.
+CDemonCube *CDemonRaytrace::findShadowCube(const common::CVector3f &world_position) {
     const common::CVector3i grid = worldPositionToGridCoords(world_position);
     if (grid.x < 0 || grid.y < 0 || grid.z < 0 || grid.x >= grid_coord_.x ||
         grid.y >= grid_coord_.y || grid.z >= grid_coord_.z) {
-        return;
+        return nullptr;
     }
-    const common::CVector3i voxel = worldPositionToVoxelCoords(world_position);
     const CDemonCube *cube = getCubeAt(grid.x, grid.y, grid.z);
     if (cube == nullptr) {
         common::displayErrorAndQuit("Parity Check 999");
     }
-    cube_data_[static_cast<std::size_t>(cube - cube_data_.data())].setShadowVoxel(voxel);
+    return &cube_data_[static_cast<std::size_t>(cube - cube_data_.data())];
 }
 
 // nocedit 0x00499b40

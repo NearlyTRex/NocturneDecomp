@@ -639,6 +639,33 @@
   "nocturne_safe": true
  },
  {
+  "nocedit": "0042bc20",
+  "function": "CCharacter::getCollisionType",
+  "builds": [
+   "bw1",
+   "bw3"
+  ],  "difference": "A spectral character (spectralFlag set) skips the death-state check and collides only with rays of type 3, as its mesh, and type 4, as its cylinder; every other ray passes through it. A character that isn't spectral collides as in nocedit.",
+  "evidence": "bw1 CCharacter_getCollisionType_FUN_004310b0 and bw3 00430430: 'if (is_spectral == 0) { getDeathState ... } else if (ray_type != 4) { if (ray_type != 3) return NONE; goto mesh; }'. nocedit 0042bc20 has no is_spectral test.",
+  "source": "actor",
+  "theme": "game-character",
+  "root": "character-bw-fields",
+  "port": "With the spectralFlag field: a spectral character passes rays other than 3 and 4 and skips the death check. Nocturne's characters are never spectral.",
+  "nocturne_safe": true
+ },
+ {
+  "nocedit": "0042bc20",
+  "function": "CCharacter::getCollisionType",
+  "builds": [
+   "bw2"
+  ],  "difference": "A spectral character skips the death-state check and collides only with rays of type 3, as its mesh; every other ray passes through it. BW2 has no type-4 case.",
+  "evidence": "bw2 CCharacter_getCollisionType_FUN_00427680: 'else if (ray_type != 3) return COLLISION_TYPE_NONE;' under is_spectral.",
+  "source": "actor",
+  "theme": "game-character",
+  "root": "character-bw-fields",
+  "port": "As BW1's, without the type-4 cylinder.",
+  "nocturne_safe": true
+ },
+ {
   "nocedit": "0042c580",
   "function": "CCharacter::getDeathState",
   "builds": [

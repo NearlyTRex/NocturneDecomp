@@ -76,8 +76,10 @@ public:
     void markShadowVoxels(const common::CVector3f &position, const common::CVector3f &rotation,
                           const common::CVector3f &box_min, const common::CVector3f &box_max);
     void commitShadowBuffer();
-    void transferShadowVoxels(common::CVector3f *offset, common::CVector3f *rotation,
-                              common::CVector3f *start, common::CVector3f *end);
+    // Clears the shadow a box cast, sampled as markShadowVoxels samples it: each sample's voxel
+    // is put back as the cube loaded it.
+    void transferShadowVoxels(const common::CVector3f &position, const common::CVector3f &rotation,
+                              const common::CVector3f &box_min, const common::CVector3f &box_max);
 
     // The cube at a grid position; null outside the grid.
     [[nodiscard]] const CDemonCube *getCubeAt(int grid_x, int grid_y, int grid_z) const;
@@ -99,8 +101,18 @@ private:
     [[nodiscard]] bool isCubeFaceVisible(const common::CVector3i &cell,
                                          engine::CDemonRenderer &renderer) const;
     void loadBinary(common::CBinaryReader &reader);
+    // Visits the middles of a lattice about two to a voxel along each axis across the box, turned
+    // by the angles and moved to the position.
+    void visitShadowLattice(const common::CVector3f &position, const common::CVector3f &rotation,
+                            const common::CVector3f &box_min, const common::CVector3f &box_max,
+                            void (CDemonRaytrace::*visit)(const common::CVector3f &));
     // Sets the shadow bit of the voxel the position is in; nothing outside the grid.
     void setVoxelShadowBit(const common::CVector3f &world_position);
+    // Puts the shadow bit of the voxel the position is in back as the cube loaded it; nothing
+    // outside the grid.
+    void restoreShadowBitFromBuffer(const common::CVector3f &world_position);
+    // The cube the position is in; none outside the grid.
+    CDemonCube *findShadowCube(const common::CVector3f &world_position);
     void allocNewCubeList();
     void freeNewCubeList();
 

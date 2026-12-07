@@ -247,8 +247,10 @@ public:
     void buildCollidableActorList();
     // Marks the voxels the actor's box fills, as the actor is placed and turned, for the path
     // maps to keep out of.
-    void castVoxelShadow(CDemonActor &actor);
-    void transferVoxelShadow(CDemonActor *actor);
+    void castVoxelShadow(CDemonActor &actor) override;
+    // Clears the shadow castVoxelShadow marked for the actor, as it is placed and turned now,
+    // back to the voxels the set loaded.
+    void transferVoxelShadow(CDemonActor &actor) override;
     void commitVoxelBuffer();
     int isPointInWater(common::CVector3f *point);
     // Chooses the camera that shows the actor best and switches to it, returning whether it

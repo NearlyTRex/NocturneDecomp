@@ -40,6 +40,9 @@ public:
     // Sets the voxel's bit in the first copy, at the voxel's place in its cube, making both
     // copies first if the cube has none. The voxel is counted across the whole grid.
     void setShadowVoxel(const common::CVector3i &voxel);
+    // Puts the voxel's bit in the first copy back as the second has it, making both copies first
+    // if the cube has none.
+    void restoreShadowVoxel(const common::CVector3i &voxel);
     // The bounds, the vertices, the triangles, each triangle's ground type and the voxels, the
     // last three only when the cube has triangles. A negative count where memory is needed is
     // fatal, as the allocation it asked for failed.
@@ -67,21 +70,27 @@ public:
     [[nodiscard]] std::span<const CDemonCubeTriangle> getTriangles() const;
     [[nodiscard]] std::span<const std::uint8_t> getGroundTypes() const;
     // Both empty for a cube with no triangles.
-    [[nodiscard]] const std::optional<SVoxelGrid> &getVoxelBuffer1() const;
-    [[nodiscard]] const std::optional<SVoxelGrid> &getVoxelBuffer2() const;
+    [[nodiscard]] std::optional<SVoxelGrid> getVoxelBuffer1() const;
+    [[nodiscard]] std::optional<SVoxelGrid> getVoxelBuffer2() const;
 
 private:
+    // The voxels with the shadows actors cast, and as the cube loaded them; commitShadowBuffer
+    // copies the second over the first.
+    struct SVoxelBuffers {
+        SVoxelGrid shadowed;
+        SVoxelGrid loaded;
+    };
+
     void allocGeometryMemory(int vertex_count, int triangle_count);
+    // The cube's voxels, both copies made empty first if it has none.
+    SVoxelBuffers &requireVoxels();
 
     common::CVector3f min_bounds_;
     common::CVector3f max_bounds_;
     std::vector<common::CVector3f> vertices_;
     std::vector<CDemonCubeTriangle> triangles_;
     std::vector<std::uint8_t> ground_types_;
-    // Two copies of the voxels the cube loaded; commitShadowBuffer copies the second over the
-    // first.
-    std::optional<SVoxelGrid> voxel_buffer1_;
-    std::optional<SVoxelGrid> voxel_buffer2_;
+    std::optional<SVoxelBuffers> voxel_buffers_;
 };
 
 } // namespace nocturne::core

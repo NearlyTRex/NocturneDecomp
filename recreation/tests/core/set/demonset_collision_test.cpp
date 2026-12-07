@@ -47,8 +47,9 @@ protected:
 
     // The first row of voxels of the first cube; 0 for a cube with none yet.
     [[nodiscard]] std::uint8_t firstRow() const {
-        const CDemonCube &cube = *set_parts_.raytrace.getCubeAt(0, 0, 0);
-        return cube.getVoxelBuffer1() ? cube.getVoxelBuffer1()->voxels[0][0] : 0;
+        const std::optional<SVoxelGrid> voxels =
+            set_parts_.raytrace.getCubeAt(0, 0, 0)->getVoxelBuffer1();
+        return voxels ? voxels->voxels[0][0] : 0;
     }
 
     // A door of the type, side, state and swing, closed at the position and turn, as far open as
@@ -111,6 +112,14 @@ TEST_F(CDemonSetCollisionTest, AClosedDoorIsPutWhereItClosesAndKeepsPathsOut) {
     door_.updateCollisionData(set_);
     EXPECT_TRUE(door_.getLocation().position.equals({.x = 4.0F, .y = 0.0F, .z = 1.5F}));
     EXPECT_EQ(firstRow(), 0x1c);
+}
+
+// The cubes loaded no voxels, so none are left where the door was.
+TEST_F(CDemonSetCollisionTest, ADoorsShadowIsClearedWhereItStands) {
+    givenDoor(0, 1, 0, 0, "4,0,1.5", "0,0,0", 0.0F);
+    door_.updateCollisionData(set_);
+    set_.transferVoxelShadow(door_);
+    EXPECT_EQ(firstRow(), 0);
 }
 
 TEST_F(CDemonSetCollisionTest, MostActorsKeepNoPathsOut) {

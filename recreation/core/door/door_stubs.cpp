@@ -15,10 +15,6 @@ namespace {
 
 } // namespace
 
-void CDoor::process(float /*delta_time*/) {
-    notPorted("process");
-}
-
 ECollisionType CDoor::getCollisionType(SCollisionInfo * /*collision_info*/) {
     notPorted("getCollisionType");
 }

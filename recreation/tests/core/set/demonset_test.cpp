@@ -143,7 +143,7 @@ TEST(CDemonSet, PublicInterface) {
     static_assert(
         std::is_same_v<decltype(&CDemonSet::castVoxelShadow), void (CDemonSet::*)(CDemonActor &)>);
     static_assert(std::is_same_v<decltype(&CDemonSet::transferVoxelShadow),
-                                 void (CDemonSet::*)(CDemonActor *)>);
+                                 void (CDemonSet::*)(CDemonActor &)>);
     static_assert(std::is_same_v<decltype(&CDemonSet::commitVoxelBuffer), void (CDemonSet::*)()>);
     static_assert(std::is_same_v<decltype(&CDemonSet::isPointInWater),
                                  int (CDemonSet::*)(common::CVector3f *)>);

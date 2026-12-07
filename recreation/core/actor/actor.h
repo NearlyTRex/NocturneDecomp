@@ -26,7 +26,7 @@ public:
 
     // Registers the actor classes ported so far.
     CActor(const CGame &game, common::CWatcomRandom &crt_random, IDeformableModels &models,
-           IKeyFramedModels &keyframed_models, IEventConditions &events, const IActorSet &set,
+           IKeyFramedModels &keyframed_models, IEventConditions &events, IActorSet &set,
            sound::ISfxPlayer &sfx);
 
     // More than kMaxActorTypes is fatal.
@@ -60,7 +60,7 @@ public:
     [[nodiscard]] IKeyFramedModels &getKeyFramedModels() const;
     [[nodiscard]] IEventConditions &getEvents() const;
     // The set the actors are in.
-    [[nodiscard]] const IActorSet &getSet() const;
+    [[nodiscard]] IActorSet &getSet() const;
     // Where the actors play their sounds.
     [[nodiscard]] sound::ISfxPlayer &getSfx() const;
     // Where the game reads its files from.
@@ -80,7 +80,7 @@ private:
     IDeformableModels &models_;
     IKeyFramedModels &keyframed_models_;
     IEventConditions &events_;
-    const IActorSet &set_;
+    IActorSet &set_;
     sound::ISfxPlayer &sfx_;
     std::uint32_t random_seed_value_ = 0;
     std::vector<const CDemonActorType *> registrations_;

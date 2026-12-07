@@ -71,10 +71,10 @@ TEST(CDemonRaytrace, PublicInterface) {
                                      const common::CVector3f &, const common::CVector3f &)>);
     static_assert(
         std::is_same_v<decltype(&CDemonRaytrace::commitShadowBuffer), void (CDemonRaytrace::*)()>);
-    static_assert(
-        std::is_same_v<decltype(&CDemonRaytrace::transferShadowVoxels),
-                       void (CDemonRaytrace::*)(common::CVector3f *, common::CVector3f *,
-                                                common::CVector3f *, common::CVector3f *)>);
+    static_assert(std::is_same_v<decltype(&CDemonRaytrace::transferShadowVoxels),
+                                 void (CDemonRaytrace::*)(
+                                     const common::CVector3f &, const common::CVector3f &,
+                                     const common::CVector3f &, const common::CVector3f &)>);
 }
 
 } // namespace

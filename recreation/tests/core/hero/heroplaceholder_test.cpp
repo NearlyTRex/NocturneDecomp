@@ -70,7 +70,7 @@ TEST(CHeroPlaceholder, ItsFileSaysWhichHeroItIsFor) {
     ::testing::NiceMock<MockDeformableModels> models;
     ::testing::NiceMock<MockKeyFramedModels> keyframed_models;
     ::testing::NiceMock<MockEventConditions> events;
-    const CFakeActorSet set;
+    CFakeActorSet set;
     ::testing::NiceMock<sound::MockSfxPlayer> sfx;
     CActor classes{game, crt, models, keyframed_models, events, set, sfx};
     ::testing::NiceMock<MockActorLookup> actors;

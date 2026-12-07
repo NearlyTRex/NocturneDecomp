@@ -25,7 +25,7 @@ each game can hold.
 | `manifest` | 109 | a value, table, limit or name the binary hard-coded; it moves to the game's manifest, Nocturne's value included |
 | `front_end` | 57 | a menu or front-end screen; every value in the manifest, shared code, a feature flag for a screen built differently |
 | `superset` | 48 | a fix or extension Nocturne's data can't tell apart; runs for every game |
-| `actor` | 64 | a BW-only gameplay field or feature in a shared class, ported with the BW actors and data that reach it |
+| `actor` | 66 | a BW-only gameplay field or feature in a shared class, ported with the BW actors and data that reach it |
 | `noop` | 87 | nothing to port: editor or debug paths the recreation drops, diagnostics, or the recreation already doing it the BW way |
 
 ## Themes
@@ -43,7 +43,7 @@ each game can hold.
 | [front-end-loading](themes/front-end-loading.md) | 10 |  |  | 10 |  |  |  |
 | [front-end-menu](themes/front-end-menu.md) | 33 |  |  | 27 | 6 |  |  |
 | [front-end-options](themes/front-end-options.md) | 13 |  |  | 13 |  |  |  |
-| [game-character](themes/game-character.md) | 12 |  | 5 |  | 1 | 6 |  |
+| [game-character](themes/game-character.md) | 14 |  | 5 |  | 1 | 8 |  |
 | [game-effects](themes/game-effects.md) | 21 |  | 12 |  | 2 | 5 | 2 |
 | [game-hero](themes/game-hero.md) | 19 | 1 | 6 |  |  | 12 |  |
 | [game-mission](themes/game-mission.md) | 10 |  | 8 |  |  | 1 | 1 |
@@ -95,6 +95,7 @@ One BW change behind several items, ported as one.
 | `script-load-lenient` | 5 | game-script |
 | `boxactor-camorient` | 5 | format-archive |
 | `bw-hero-state` | 5 | game-hero |
+| `character-bw-fields` | 5 | game-character |
 | `healthitem-bw3` | 4 | format-archive, game-effects |
 | `boxactor-fade` | 4 | format-archive |
 | `bw3-zombie-variants` | 4 | format-archive, game-npc |
@@ -108,7 +109,6 @@ One BW change behind several items, ported as one.
 | `per-game-binding-rows` | 3 | front-end-bindings |
 | `bw-pod-mount-errors` | 3 | format-pod |
 | `bw3-weather-types` | 3 | game-effects |
-| `character-bw-fields` | 3 | game-character |
 | `death-state-rules` | 3 | game-character |
 | `letterbox-fallback` | 3 | platform |
 | `mission-actor-limit` | 3 | game-mission |

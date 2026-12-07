@@ -100,6 +100,29 @@ TEST_F(CDemonRaytraceShadowTest, ABoxOutsideTheGridMarksNothing) {
     EXPECT_FALSE(cube(1).getVoxelBuffer1().has_value());
 }
 
+// The row at y 1 loaded voxel 0 set; a box across voxels 0 and 1 puts back that one alone.
+TEST_F(CDemonRaytraceShadowTest, AClearedBoxsVoxelsAreAsTheCubeLoadedThem) {
+    const common::CVector3f row_one{.y = 2.0F};
+    raytrace_.markShadowVoxels({.x = 1.0F, .y = 2.0F}, kNoTurn, {}, kVoxelMax);
+    EXPECT_EQ(voxelByte(cube(0).getVoxelBuffer1(), 0, 1), 3);
+    raytrace_.transferShadowVoxels(row_one, kNoTurn, {}, {.x = 2.0F, .y = 2.0F, .z = 3.0F});
+    EXPECT_EQ(voxelByte(cube(0).getVoxelBuffer1(), 0, 1), 1);
+    EXPECT_EQ(voxelByte(cube(0).getVoxelBuffer2(), 0, 1), 1);
+}
+
+TEST_F(CDemonRaytraceShadowTest, ClearingInACubeWithoutVoxelsGivesItTwoEmptyCopies) {
+    raytrace_.transferShadowVoxels({.x = 8.0F}, kNoTurn, {}, kVoxelMax);
+    EXPECT_EQ(cube(1).getVoxelBuffer1(), std::optional<SVoxelGrid>(SVoxelGrid{}));
+    EXPECT_EQ(cube(1).getVoxelBuffer2(), std::optional<SVoxelGrid>(SVoxelGrid{}));
+}
+
+TEST_F(CDemonRaytraceShadowTest, ClearingABoxOutsideTheGridChangesNothing) {
+    raytrace_.markShadowVoxels({.x = 2.0F}, kNoTurn, {}, kVoxelMax);
+    raytrace_.transferShadowVoxels({.x = -10.0F}, kNoTurn, {}, kVoxelMax);
+    EXPECT_EQ(firstRow(0), 4);
+    EXPECT_FALSE(cube(1).getVoxelBuffer1().has_value());
+}
+
 // 65536 * 65536 * 1 wraps to no cubes, though the place is in the grid.
 TEST_F(CDemonRaytraceShadowTest, AGridWithoutTheCubeAtAPlaceIsFatal) {
     givenFile("data\\wrapped.geo", geoFile(4, {.x = 65536, .y = 65536, .z = 1}, {}));

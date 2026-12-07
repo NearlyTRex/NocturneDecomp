@@ -21,6 +21,20 @@ common::CVector3f readVector(common::CBinaryReader &reader) {
     return vector;
 }
 
+// A cube's voxels are eight to a side; a voxel counted across the grid is at its count's
+// remainder in the cube.
+constexpr int kVoxelSide = 8;
+
+// The row of the grid's voxels holding the voxel's bit.
+std::uint8_t &voxelRow(SVoxelGrid &grid, const common::CVector3i &voxel) {
+    return grid.voxels.at(static_cast<std::size_t>(voxel.z % kVoxelSide))
+        .at(static_cast<std::size_t>(voxel.y % kVoxelSide));
+}
+
+std::uint8_t voxelBit(const common::CVector3i &voxel) {
+    return static_cast<std::uint8_t>(1U << static_cast<unsigned>(voxel.x % kVoxelSide));
+}
+
 } // namespace
 
 // nocedit 0x00456750
@@ -59,8 +73,7 @@ void CDemonCube::load(common::CBinaryReader &reader) {
             voxel = reader.read<std::uint8_t>();
         }
     }
-    voxel_buffer1_ = voxels;
-    voxel_buffer2_ = voxels;
+    voxel_buffers_ = SVoxelBuffers{.shadowed = voxels, .loaded = voxels};
 }
 
 // Both copies empty.
@@ -69,20 +82,25 @@ void CDemonCube::load(common::CBinaryReader &reader) {
 // bw2 0x00446510
 // bw3 0x00453d10
 void CDemonCube::allocVoxelMemory() {
-    voxel_buffer1_.emplace();
-    voxel_buffer2_.emplace();
+    voxel_buffers_.emplace();
+}
+
+CDemonCube::SVoxelBuffers &CDemonCube::requireVoxels() {
+    if (voxel_buffers_) {
+        return *voxel_buffers_;
+    }
+    return voxel_buffers_.emplace();
 }
 
 void CDemonCube::setShadowVoxel(const common::CVector3i &voxel) {
-    SVoxelGrid *grid = voxel_buffer1_ ? &*voxel_buffer1_ : nullptr;
-    if (grid == nullptr) {
-        voxel_buffer2_.emplace();
-        grid = &voxel_buffer1_.emplace();
-    }
-    constexpr int kSide = 8;
-    grid->voxels.at(static_cast<std::size_t>(voxel.z % kSide))
-        .at(static_cast<std::size_t>(voxel.y % kSide)) |=
-        static_cast<std::uint8_t>(1U << static_cast<unsigned>(voxel.x % kSide));
+    voxelRow(requireVoxels().shadowed, voxel) |= voxelBit(voxel);
+}
+
+void CDemonCube::restoreShadowVoxel(const common::CVector3i &voxel) {
+    SVoxelBuffers &buffers = requireVoxels();
+    const std::uint8_t bit = voxelBit(voxel);
+    std::uint8_t &row = voxelRow(buffers.shadowed, voxel);
+    row = static_cast<std::uint8_t>((row & ~bit) | (voxelRow(buffers.loaded, voxel) & bit));
 }
 
 // nocedit 0x00456840
@@ -151,12 +169,18 @@ std::span<const std::uint8_t> CDemonCube::getGroundTypes() const {
     return ground_types_;
 }
 
-const std::optional<SVoxelGrid> &CDemonCube::getVoxelBuffer1() const {
-    return voxel_buffer1_;
+std::optional<SVoxelGrid> CDemonCube::getVoxelBuffer1() const {
+    if (!voxel_buffers_) {
+        return std::nullopt;
+    }
+    return voxel_buffers_->shadowed;
 }
 
-const std::optional<SVoxelGrid> &CDemonCube::getVoxelBuffer2() const {
-    return voxel_buffer2_;
+std::optional<SVoxelGrid> CDemonCube::getVoxelBuffer2() const {
+    if (!voxel_buffers_) {
+        return std::nullopt;
+    }
+    return voxel_buffers_->loaded;
 }
 
 } // namespace nocturne::core

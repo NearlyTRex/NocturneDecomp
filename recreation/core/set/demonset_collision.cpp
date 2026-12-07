@@ -127,4 +127,17 @@ void CDemonSet::castVoxelShadow(CDemonActor &actor) {
                                       box.max);
 }
 
+// deferred: resetting every path map around the cleared shadow, with resetAllPathMaps and the
+//   path maps
+// nocedit 0x005744d0
+// bw1 0x005594e0
+// bw2 0x005380c0
+// bw3 0x0053eea0
+void CDemonSet::transferVoxelShadow(CDemonActor &actor) {
+    CBoundingBox3D box;
+    actor.getBoundingBox(&box);
+    owners_.raytrace.transferShadowVoxels(actor.getLocation().position, actor.getOrientation(),
+                                          box.min, box.max);
+}
+
 } // namespace nocturne::core

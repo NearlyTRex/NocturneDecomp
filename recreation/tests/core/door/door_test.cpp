@@ -4,7 +4,9 @@
 #include "core/door/doortype.h"
 #include "core/event/rulelist.h"
 #include "core/oneshotstate.h"
+#include "tests/mocks/core/fakeactorset.h"
 #include "tests/mocks/core/keyframedactorfixture.h"
+#include "tests/mocks/core/mockeventconditions.h"
 #include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/core/testfieldsarchive.h"
@@ -280,6 +282,190 @@ TEST_F(CDoorBackgroundTest, AHiddenDoorIsNotDrawn) {
     EXPECT_EQ(door_.getOneShotState(), EOneShotState::kDoneInBackground);
 }
 
+// The saved sliding door, its fields changed as each test reads it: it travels 2 in 3 seconds
+// opening and 4 closing.
+class CDoorProcessTest : public CKeyFramedActorFixture {
+protected:
+    // The saved door with the named field's value changed.
+    void given(std::string_view field, std::string_view value) {
+        const std::string comment = std::format("    // {}\n", field);
+        const std::size_t end = saved_.find(comment);
+        const std::size_t start = saved_.rfind('\t', end) + 1;
+        saved_.replace(start, end - start, value);
+    }
+
+    void readDoor() {
+        CTestFieldsArchive archive(door_, CDoor::kType, 11, saved_);
+        door_.archive(archive.get());
+        ready(door_);
+    }
+
+    void readDoor(EDoorState state, std::string_view param) {
+        given("doorState", std::format("{}", static_cast<int>(state)));
+        given("param", param);
+        readDoor();
+    }
+
+    [[nodiscard]] MockEventConditions &events() {
+        return classes_.getEvents();
+    }
+
+    [[nodiscard]] const CFakeActorSet &set() {
+        return classes_.getSet();
+    }
+
+    std::string saved_{kLatestDoor};
+    CDoor door_{classes_.get()};
+};
+
+TEST_F(CDoorProcessTest, AClosedDoorStartsOpeningOnceItsOpenConditionHoldsAndClearsItsShadow) {
+    readDoor(EDoorState::kClosed, "0.5");
+    EXPECT_CALL(events(), evaluateCondition(::testing::StrEq("HQDoor0Open")))
+        .WillOnce(::testing::Return(true));
+    EXPECT_CALL(events(), executeCommands(::testing::_)).Times(0);
+    door_.process(1.0F);
+    EXPECT_EQ(door_.getDoorState(), EDoorState::kOpening);
+    EXPECT_EQ(door_.getParam(), 0.0F);
+    EXPECT_THAT(set().getTransferred(), ElementsAre(&door_));
+}
+
+TEST_F(CDoorProcessTest, AClosedDoorStaysShutRunningItsClosedCommands) {
+    readDoor(EDoorState::kClosed, "0.5");
+    EXPECT_CALL(events(), executeCommands(::testing::StrEq("Closed")));
+    door_.process(1.0F);
+    EXPECT_EQ(door_.getDoorState(), EDoorState::kClosed);
+    EXPECT_EQ(door_.getParam(), 0.0F);
+    EXPECT_THAT(set().getTransferred(), IsEmpty());
+}
+
+TEST_F(CDoorProcessTest, AClosedDoorWithoutClosedCommandsRunsNone) {
+    given("eventToTriggerWhenClosed", "\"\"");
+    readDoor(EDoorState::kClosed, "0");
+    EXPECT_CALL(events(), executeCommands(::testing::_)).Times(0);
+    door_.process(1.0F);
+}
+
+TEST_F(CDoorProcessTest, AnOpeningDoorMovesItsTravelOverItsOpenSpeed) {
+    readDoor(EDoorState::kOpening, "0.5");
+    EXPECT_CALL(events(), executeCommands(::testing::_)).Times(0);
+    door_.process(0.75F);
+    EXPECT_EQ(door_.getDoorState(), EDoorState::kOpening);
+    EXPECT_EQ(door_.getParam(), 1.0F);
+}
+
+// Only past its travel is it open.
+TEST_F(CDoorProcessTest, AnOpeningDoorAtItsTravelIsStillOpening) {
+    readDoor(EDoorState::kOpening, "1");
+    door_.process(1.5F);
+    EXPECT_EQ(door_.getDoorState(), EDoorState::kOpening);
+    EXPECT_EQ(door_.getParam(), 2.0F);
+}
+
+// Done, the one-shot door moves no more.
+TEST_F(CDoorProcessTest, AnOpeningDoorPastItsTravelIsOpenRunningItsOpenCommands) {
+    readDoor(EDoorState::kOpening, "1.5");
+    EXPECT_CALL(events(), executeCommands(::testing::StrEq("Opened")));
+    door_.process(1.5F);
+    EXPECT_EQ(door_.getDoorState(), EDoorState::kOpen);
+    EXPECT_EQ(door_.getParam(), 2.0F);
+    EXPECT_EQ(door_.getOneShotState(), EOneShotState::kDone);
+}
+
+TEST_F(CDoorProcessTest, ADoneOneShotDoorStaysWhereItIs) {
+    given("oneShot", "2");
+    readDoor(EDoorState::kOpening, "1.5");
+    EXPECT_CALL(events(), evaluateCondition(::testing::_)).Times(0);
+    EXPECT_CALL(events(), executeCommands(::testing::_)).Times(0);
+    door_.process(1.5F);
+    EXPECT_EQ(door_.getDoorState(), EDoorState::kOpening);
+    EXPECT_EQ(door_.getParam(), 1.5F);
+}
+
+TEST_F(CDoorProcessTest, ADoorThatIsNotOneShotStaysSoOnceOpen) {
+    given("oneShot", "0");
+    readDoor(EDoorState::kOpening, "1.5");
+    door_.process(1.5F);
+    EXPECT_EQ(door_.getDoorState(), EDoorState::kOpen);
+    EXPECT_EQ(door_.getOneShotState(), EOneShotState::kNo);
+}
+
+// A travel below 0 opens downward, to it.
+TEST_F(CDoorProcessTest, ADoorWithANegativeTravelOpensDownToIt) {
+    given("maxParam", "-2");
+    readDoor(EDoorState::kOpening, "-0.5");
+    door_.process(0.75F);
+    EXPECT_EQ(door_.getDoorState(), EDoorState::kOpening);
+    EXPECT_EQ(door_.getParam(), -1.0F);
+    door_.process(1.8F);
+    EXPECT_EQ(door_.getDoorState(), EDoorState::kOpen);
+    EXPECT_EQ(door_.getParam(), -2.0F);
+}
+
+TEST_F(CDoorProcessTest, AnOpenDoorStartsClosingOnceItsCloseConditionHolds) {
+    readDoor(EDoorState::kOpen, "0.5");
+    EXPECT_CALL(events(), evaluateCondition(::testing::StrEq("HQDoor0Close")))
+        .WillOnce(::testing::Return(true));
+    EXPECT_CALL(events(), executeCommands(::testing::_)).Times(0);
+    door_.process(1.0F);
+    EXPECT_EQ(door_.getDoorState(), EDoorState::kClosing);
+    EXPECT_EQ(door_.getParam(), 2.0F);
+}
+
+TEST_F(CDoorProcessTest, AnOpenDoorStaysOpenRunningItsOpenCommands) {
+    readDoor(EDoorState::kOpen, "0.5");
+    EXPECT_CALL(events(), executeCommands(::testing::StrEq("Opened")));
+    door_.process(1.0F);
+    EXPECT_EQ(door_.getDoorState(), EDoorState::kOpen);
+    EXPECT_EQ(door_.getParam(), 2.0F);
+}
+
+TEST_F(CDoorProcessTest, AnOpenDoorWithoutOpenCommandsRunsNone) {
+    given("eventToTriggerWhenOpen", "\"\"");
+    readDoor(EDoorState::kOpen, "2");
+    EXPECT_CALL(events(), executeCommands(::testing::_)).Times(0);
+    door_.process(1.0F);
+}
+
+TEST_F(CDoorProcessTest, AClosingDoorMovesItsTravelOverItsCloseSpeed) {
+    readDoor(EDoorState::kClosing, "1");
+    door_.process(1.0F);
+    EXPECT_EQ(door_.getDoorState(), EDoorState::kClosing);
+    EXPECT_EQ(door_.getParam(), 0.5F);
+    EXPECT_THAT(set().getCast(), IsEmpty());
+}
+
+TEST_F(CDoorProcessTest, AClosingDoorPastShutIsClosedCastingItsShadow) {
+    readDoor(EDoorState::kClosing, "1");
+    EXPECT_CALL(events(), executeCommands(::testing::StrEq("Closed")));
+    door_.process(3.0F);
+    EXPECT_EQ(door_.getDoorState(), EDoorState::kClosed);
+    EXPECT_EQ(door_.getParam(), 0.0F);
+    EXPECT_EQ(door_.getOneShotState(), EOneShotState::kDone);
+    EXPECT_THAT(set().getCast(), ElementsAre(&door_));
+}
+
+TEST_F(CDoorProcessTest, ADoorWithANegativeTravelClosesUpToShut) {
+    given("maxParam", "-2");
+    readDoor(EDoorState::kClosing, "-1");
+    door_.process(1.0F);
+    EXPECT_EQ(door_.getDoorState(), EDoorState::kClosing);
+    EXPECT_EQ(door_.getParam(), -0.5F);
+    door_.process(2.0F);
+    EXPECT_EQ(door_.getDoorState(), EDoorState::kClosed);
+    EXPECT_EQ(door_.getParam(), 0.0F);
+}
+
+// A state the file gave that no door has moves it nowhere, as the original's switch passes it by.
+TEST_F(CDoorProcessTest, ADoorInAnUnknownStateStaysWhereItIs) {
+    given("doorState", "4");
+    given("param", "0.5");
+    readDoor();
+    EXPECT_CALL(events(), evaluateCondition(::testing::_)).Times(0);
+    EXPECT_CALL(events(), executeCommands(::testing::_)).Times(0);
+    door_.process(1.0F);
+    EXPECT_EQ(door_.getParam(), 0.5F);
+}
+
 // The fields every version has, up to the speeds.
 constexpr std::string_view kFirstDoor = "\"d.kfm\"\n1\n1\n0\n0\n\"o\"\n\"c\"\n\"\"\n\"\"\n0\n"
                                         "1,2,3\n0,0,0\n0\n1\n1\n1\n";
@@ -326,7 +512,6 @@ TEST(CDoor, TheFunctionsNotPortedYetQuit) {
     CTestClasses classes;
     CDoor door{classes.get()};
     const NotPortedCalls calls = {
-        {"process", [&] { door.process(0.0F); }},
         {"getCollisionType", [&] { static_cast<void>(door.getCollisionType(nullptr)); }},
     };
     expectEachQuitsNotPorted("CDoor", calls);

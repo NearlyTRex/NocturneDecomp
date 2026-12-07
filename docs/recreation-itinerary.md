@@ -43,15 +43,15 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 | 22 | Not reached from startup: `shape/` | 2 | 42 | 3178 | 4 | 2 | 9.5% | 14 | 1 |
 | 23 | Not reached from startup: `core/` (part 1 of 9) | 18 | 295 | 16062 | 91 | 10 | 30.8% | 161 | 29 |
 | 24 | Not reached from startup: `core/` (part 2 of 9) | 11 | 277 | 24965 | 41 | 12 | 14.8% | 162 | 18 |
-| 25 | Not reached from startup: `core/` (part 3 of 9) | 24 | 278 | 24134 | 55 | 7 | 19.7% | 116 | 9 |
+| 25 | Not reached from startup: `core/` (part 3 of 9) | 24 | 278 | 24134 | 56 | 9 | 20.1% | 116 | 12 |
 | 26 | Not reached from startup: `core/` (part 4 of 9) | 17 | 289 | 19797 | 52 | 10 | 17.9% | 135 | 12 |
 | 27 | Not reached from startup: `core/` (part 5 of 9) | 21 | 261 | 17995 | 71 | 17 | 27.2% | 146 | 23 |
 | 28 | Not reached from startup: `core/` (part 6 of 9) | 17 | 297 | 21844 | 48 | 12 | 16.1% | 132 | 19 |
-| 29 | Not reached from startup: `core/` (part 7 of 9) | 20 | 296 | 26063 | 90 | 17 | 30.4% | 161 | 48 |
+| 29 | Not reached from startup: `core/` (part 7 of 9) | 20 | 296 | 26063 | 90 | 18 | 30.4% | 161 | 49 |
 | 30 | Not reached from startup: `core/` (part 8 of 9) | 20 | 300 | 31826 | 47 | 10 | 15.6% | 162 | 15 |
 | 31 | Not reached from startup: `core/` (part 9 of 9) | 5 | 111 | 10905 | 65 | 11 | 58.5% | 68 | 28 |
 | 32 | Not reached from startup: `wincore/` | 2 | 12 | 521 | 4 | 0 | 33.3% | 3 | 3 |
-| | **All** | | **4487** | **402625** | **1503** | **281** | **33.4%** | **2032** | **470** |
+| | **All** | | **4487** | **402625** | **1504** | **284** | **33.5%** | **2032** | **474** |
 
 ## Step 0: Math value types
 
@@ -5748,7 +5748,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `staticInit` 0x0047efe0 (9)
     - BW: [ ] bw3 0x00462650 (logic-change)
 
-### `core/door.cpp` (23 functions, 1740 instructions, 16 done, 0 partial)
+### `core/door.cpp` (23 functions, 1740 instructions, 16 done, 1 partial)
 - class `CDoor`
   - [ ] `getOpenStandPos` 0x00480e20 (177)
     - BW: [ ] bw1 0x00478860 = bw3 0x004650a0 (logic-change); [ ] bw2 0x00460350 (logic-change)
@@ -5762,8 +5762,10 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `getActorType` 0x0047fac0 (2)
   - [x] `reposition` 0x0047fd20 (241)
     - BW: [ ] bw1 0x00477540 = bw2 0x0045f030 = bw3 0x00463d80 (logic-change)
-  - [ ] `process` 0x004800c0 (472)
-    - BW: [ ] bw1 0x00477ab0 = bw2 0x0045f5a0 = bw3 0x004642f0 (logic-change)
+  - [~] `process` 0x004800c0 (472)
+    - deferred: the open and close sounds, with CDemonActor::playSound
+    - deferred: a door that would move into a character's collision cylinder staying where it was, with CCharacter::getCollisionType and the characters' cylinders
+    - BW: [x] bw1 0x00477ab0 = bw2 0x0045f5a0 = bw3 0x004642f0 (logic-change)
   - [x] `renderOpaque` 0x004807d0 (166)
     - BW: [x] bw1 0x00478220 = bw2 0x0045fd10 = bw3 0x00464a60 (logic-change)
   - [x] `renderBackground` 0x004809e0 (37)
@@ -5894,7 +5896,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [ ] `blendLightmapShared4U64toU64pBB12Px4MMX` 0x004924a9 (84)
   - [ ] `blendLightmapShared4U64toU64pAmbientPx4MMX` 0x004925c5 (84)
 
-### `core/dtrace.cpp` (18 functions, 2180 instructions, 5 done, 1 partial)
+### `core/dtrace.cpp` (18 functions, 2180 instructions, 6 done, 2 partial)
 - class `CDemonRaytrace`
   - [ ] `getVoxelHeightAtVoxelCoords` 0x00499a50 (95)
   - [ ] `voxelRaycast3D` 0x00499330 (379)
@@ -5907,10 +5909,11 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [~] `markShadowVoxels` 0x00499c20 (178)
     - unverified: each sample's sums, the index's stride, then the corner, then the half stride, as read from the asm, not run against the original's code
     - BW: [x] bw1 0x0048f2e0 = bw2 0x00476df0 = bw3 0x00477e60 (logic-change)
-  - [ ] `restoreShadowBitFromBuffer` 0x0049a280 (125)
-    - BW: [ ] bw1 0x0048fa40 = bw2 0x00477550 = bw3 0x004785c0 (logic-change)
-  - [ ] `transferShadowVoxels` 0x00499f10 (178)
-    - BW: [ ] bw1 0x0048f650 = bw2 0x00477160 = bw3 0x004781d0 (logic-change)
+  - [x] `restoreShadowBitFromBuffer` 0x0049a280 (125)
+    - BW: [x] bw1 0x0048fa40 = bw2 0x00477550 = bw3 0x004785c0 (logic-change)
+  - [~] `transferShadowVoxels` 0x00499f10 (178)
+    - unverified: each sample's sums, as markShadowVoxels', not run against the original's code
+    - BW: [x] bw1 0x0048f650 = bw2 0x00477160 = bw3 0x004781d0 (logic-change)
   - [ ] `rayIntersection` 0x00495aa0 (87)
     - BW: [ ] bw1 0x0048b040 = bw2 0x00472b50 = bw3 0x00473bc0 (logic-change)
   - [x] `ctor` 0x00494200 (10)
@@ -7855,7 +7858,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 - class `CBoundingBox3D`
   - [x] `assign` 0x005714c0 (29, compiler-generated)
 
-### `core/setcolid.cpp` (14 functions, 1616 instructions, 0 done, 2 partial)
+### `core/setcolid.cpp` (14 functions, 1616 instructions, 0 done, 3 partial)
 - class `CDemonSet`
   - [ ] `testVoxelRaycast` 0x00572510 (8)
   - [ ] `testOBBCylinderCollision` 0x00573140 (248)
@@ -7868,8 +7871,9 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [x] bw1 0x00559440 = bw2 0x00538020 = bw3 0x0053ee00 (logic-change)
   - [ ] `notifyDamageListeners` 0x005742b0 (82)
     - BW: [ ] bw1 0x00559350 = bw2 0x00537f30 = bw3 0x0053ed10 (logic-change)
-  - [ ] `transferVoxelShadow` 0x005744d0 (46)
-    - BW: [ ] bw1 0x005594e0 = bw2 0x005380c0 = bw3 0x0053eea0 (logic-change)
+  - [~] `transferVoxelShadow` 0x005744d0 (46)
+    - deferred: resetting every path map around the cleared shadow, with resetAllPathMaps and the path maps
+    - BW: [x] bw1 0x005594e0 = bw2 0x005380c0 = bw3 0x0053eea0 (logic-change)
   - [ ] `getVoxelHeight` 0x005724e0 (12)
   - [ ] `refinedRaycast` 0x005726c0 (94)
     - BW: [ ] bw1 0x005574c0 = bw2 0x005360a0 = bw3 0x0053ce80 (logic-change)
