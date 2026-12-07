@@ -2,7 +2,9 @@
 
 #include "core/fwd.h"
 #include "core/weapon/weapon.h"
+#include "sound/fwd.h"
 
+#include <cstdint>
 #include <memory>
 
 namespace nocturne::core {
@@ -28,11 +30,19 @@ public:
 
     // From 0, drained, to 1, full.
     [[nodiscard]] float getChargeRatio() const;
+    // From 0, drained, to kFullCharge.
+    [[nodiscard]] float getChargeLevel() const;
+
+    static constexpr float kFullCharge = 30.0F;
 
 private:
     static std::unique_ptr<CDemonActor> create(CActor &classes);
 
+    sound::ISfxPlayer &sfx_;
+    // The hum it charges with while in hand.
+    std::uint32_t sfx_handle_ = 0;
     float charge_ratio_ = 1.0F;
+    float charge_level_ = kFullCharge;
 };
 
 } // namespace nocturne::core

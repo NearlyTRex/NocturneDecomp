@@ -251,7 +251,7 @@ protected:
     ::testing::NiceMock<MockDeformableModels> models_;
     ::testing::NiceMock<MockKeyFramedModels> keyframed_models_;
     ::testing::NiceMock<MockEventConditions> actor_events_;
-    CActor actor_{game_, crt_random_, models_, keyframed_models_, actor_events_, set_};
+    CActor actor_{game_, crt_random_, models_, keyframed_models_, actor_events_, set_, sound_};
     engine::CMenuInput menu_input_{keys_, game_parts_.getGamepad().input};
     engine::CPod pod_{file_system_, dosio_};
     CSound game_sound_{{.sound_main = sound_,

@@ -206,4 +206,8 @@ void CWeapon::setWeight(float weight) {
     weight_ = weight;
 }
 
+void CWeapon::setAmmoCount(int ammo_count) {
+    ammo_count_ = ammo_count;
+}
+
 } // namespace nocturne::core

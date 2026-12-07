@@ -14,6 +14,7 @@
 #include "core/actor/notported.h"
 #include "core/actor/savetext.h"
 #include "core/ammo/ammo.h"
+#include "core/battery/battery.h"
 #include "core/weapon/weapon.h"
 
 #include <algorithm>
@@ -197,6 +198,17 @@ void CInventory::setupItems() {
     for (const std::unique_ptr<CDemonActor> &item : items_) {
         item->setup();
     }
+}
+
+// nocedit 0x004ffda0
+float CInventory::calculateTotalBatteryCharge(float charge_time) const {
+    float rate = 1.0F / charge_time;
+    for (const std::unique_ptr<CDemonActor> &item : items_) {
+        if (const auto *battery = castToClass<CBattery>(item.get())) {
+            rate += 1.0F / battery->getRechargeTime();
+        }
+    }
+    return 1.0F / rate;
 }
 
 // A door with no key opens to anyone.

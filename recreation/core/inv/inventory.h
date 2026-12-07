@@ -98,7 +98,9 @@ public:
     // A frame of the inventory: the weapon's panel shown when its rounds change, and the panels'
     // times counted down.
     void updateInventory(float delta_time);
-    float calculateTotalBatteryCharge(float max_charge);
+    // The seconds a light gun takes to charge: its own charge_time, with each battery among the
+    // items charging alongside it in its own recharge time.
+    [[nodiscard]] float calculateTotalBatteryCharge(float charge_time) const;
     // The weapon's panel shown, the item's put away, and the ammunition's name shown with the
     // count while asked.
     void resetWeaponSwitchTimers(bool show_ammo_name);

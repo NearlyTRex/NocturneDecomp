@@ -13,6 +13,7 @@
 #include "tests/mocks/core/mockeventconditions.h"
 #include "tests/mocks/core/mockkeyframedmodels.h"
 #include "tests/mocks/engine/mockgameclock.h"
+#include "tests/mocks/sound/mocksfxplayer.h"
 
 #include <gmock/gmock.h>
 
@@ -71,7 +72,8 @@ private:
     ::testing::NiceMock<MockKeyFramedModels> keyframed_models_;
     ::testing::NiceMock<MockEventConditions> actor_events_;
     CFakeActorSet actor_set_;
-    CActor classes_{game_, crt_, models_, keyframed_models_, actor_events_, actor_set_};
+    ::testing::NiceMock<sound::MockSfxPlayer> actor_sfx_;
+    CActor classes_{game_, crt_, models_, keyframed_models_, actor_events_, actor_set_, actor_sfx_};
     ::testing::NiceMock<MockActorLookup> actors_;
     std::vector<CDemonActor *> known_;
     common::CTextScanner scanner_;

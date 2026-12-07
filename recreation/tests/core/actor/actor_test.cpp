@@ -8,6 +8,7 @@
 #include "core/baron/baron.h"
 #include "core/baron/baronweapon.h"
 #include "core/barrier/barrier.h"
+#include "core/battery/battery.h"
 #include "core/boxactor/boxactor.h"
 #include "core/charactr/character.h"
 #include "core/colonel/colonel.h"
@@ -45,6 +46,7 @@
 #include "tests/mocks/core/mockkeyframedmodels.h"
 #include "tests/mocks/core/testactor.h"
 #include "tests/mocks/engine/mockgameclock.h"
+#include "tests/mocks/sound/mocksfxplayer.h"
 
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
@@ -70,7 +72,8 @@ TEST(CActor, IsConcrete) {
 TEST(CActor, Constructors) {
     static_assert(
         std::is_constructible_v<CActor, const CGame &, common::CWatcomRandom &, IDeformableModels &,
-                                IKeyFramedModels &, IEventConditions &, const IActorSet &>);
+                                IKeyFramedModels &, IEventConditions &, const IActorSet &,
+                                sound::ISfxPlayer &>);
 }
 
 TEST(CActor, PublicInterface) {
@@ -100,7 +103,8 @@ protected:
     ::testing::NiceMock<MockKeyFramedModels> keyframed_models_;
     ::testing::NiceMock<MockEventConditions> actor_events_;
     CFakeActorSet actor_set_;
-    CActor actor_{game_, crt_, models_, keyframed_models_, actor_events_, actor_set_};
+    ::testing::NiceMock<sound::MockSfxPlayer> actor_sfx_;
+    CActor actor_{game_, crt_, models_, keyframed_models_, actor_events_, actor_set_, actor_sfx_};
 };
 
 TEST_F(CActorRegistryTest, TheActorsItMakesFindTheirModelsInWhatItWasGiven) {
@@ -109,6 +113,10 @@ TEST_F(CActorRegistryTest, TheActorsItMakesFindTheirModelsInWhatItWasGiven) {
 
 TEST_F(CActorRegistryTest, TheActorsItMakesFindTheSetTheyAreInInWhatItWasGiven) {
     EXPECT_EQ(&actor_.getSet(), &actor_set_);
+}
+
+TEST_F(CActorRegistryTest, TheActorsItMakesPlayTheirSoundsInWhatItWasGiven) {
+    EXPECT_EQ(&actor_.getSfx(), &actor_sfx_);
 }
 
 TEST_F(CActorRegistryTest, ThePortedClassesAreRegistered) {
@@ -147,7 +155,8 @@ TEST_F(CActorRegistryTest, ThePortedClassesAreRegistered) {
     EXPECT_EQ(actor_.getActorClassByName("CGhoul"), &CGhoul::kType);
     EXPECT_EQ(actor_.getActorClassByName("CFlame"), &CFlame::kType);
     EXPECT_EQ(actor_.getActorClassByName("CLightGun"), &CLightGun::kType);
-    EXPECT_EQ(actor_.getActorClassCount(), 35U);
+    EXPECT_EQ(actor_.getActorClassByName("CBattery"), &CBattery::kType);
+    EXPECT_EQ(actor_.getActorClassCount(), 36U);
 }
 
 TEST_F(CActorRegistryTest, EachHeroIsMadeWithItsOwnModel) {
@@ -224,7 +233,8 @@ protected:
     ::testing::NiceMock<MockKeyFramedModels> keyframed_models_;
     ::testing::NiceMock<MockEventConditions> actor_events_;
     CFakeActorSet actor_set_;
-    CActor actor_{game_, crt_, models_, keyframed_models_, actor_events_, actor_set_};
+    ::testing::NiceMock<sound::MockSfxPlayer> actor_sfx_;
+    CActor actor_{game_, crt_, models_, keyframed_models_, actor_events_, actor_set_, actor_sfx_};
 };
 
 TEST_F(CActorTest, OutsideASimFrameDrawsFromTheCrtStream) {

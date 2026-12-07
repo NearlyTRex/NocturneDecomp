@@ -64,6 +64,7 @@ public:
 protected:
     void setModelName(std::string_view filename);
     void setWeight(float weight);
+    void setAmmoCount(int ammo_count);
     // For the physics step, which moves it.
     [[nodiscard]] CBox &getPhysicsBox();
 

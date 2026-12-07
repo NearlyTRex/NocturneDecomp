@@ -2916,6 +2916,20 @@
   "nocturne_safe": true
  },
  {
+  "nocedit": "00506450",
+  "function": "CLightGun::process",
+  "builds": [
+   "bw1",
+   "bw2"
+  ],  "difference": "The gun charges to 2.0 instead of 30.0: the battery charge time is asked for 2.0, the level is capped at 2.0 and the ratio is level / 2.0. It never sets ammo_count from the charge (nocedit: round(ratio * 100)). The in-hand hum's base frequency runs 0.5 to 2.5 with the charge (nocedit 1 to 2); its volume is the same 2 to 2.5. A shot's flash applies spark2.raw instead of lgunmask.raw, and the beam light's antialiasing is not cleared when there is no flash.",
+  "evidence": "bw1 CLightGun_process_FUN_00500d20 and bw2 004e38d0: calculateTotalBatteryCharge(..., 2.0f), 'if (2.0f < level) level = 2.0f', ratio = level / 2.0f, no ammo_count store, base_frequency = 0.5f + (2.5f - 0.5f) * ratio, getFilter(\"spark2.raw\"). nocedit 00506450: 30.0f throughout, ammo_count = ROUND(ratio * 100), 1.0f + (2.0f - 1.0f) * ratio, getFilter(\"lgunmask.raw\"), antialiasing_enabled = 0 without a flash.",
+  "source": "manifest",
+  "theme": "game-other",
+  "root": "bw-lightgun-defaults",
+  "port": "With the CLightGun defaults in the manifest: the full charge (nocturne 30, bw1 and bw2 2), whether the charge shows as rounds, the hum's frequency range and the flash filter. The constructor's starting charge is the same full-charge value.",
+  "nocturne_safe": true
+ },
+ {
   "nocedit": "00506f10",
   "function": "displayErrorAndQuit",
   "builds": [

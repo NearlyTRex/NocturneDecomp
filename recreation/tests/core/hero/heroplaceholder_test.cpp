@@ -14,6 +14,7 @@
 #include "tests/mocks/core/mockkeyframedmodels.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/engine/mockgameclock.h"
+#include "tests/mocks/sound/mocksfxplayer.h"
 
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
@@ -70,7 +71,8 @@ TEST(CHeroPlaceholder, ItsFileSaysWhichHeroItIsFor) {
     ::testing::NiceMock<MockKeyFramedModels> keyframed_models;
     ::testing::NiceMock<MockEventConditions> events;
     const CFakeActorSet set;
-    CActor classes{game, crt, models, keyframed_models, events, set};
+    ::testing::NiceMock<sound::MockSfxPlayer> sfx;
+    CActor classes{game, crt, models, keyframed_models, events, set, sfx};
     ::testing::NiceMock<MockActorLookup> actors;
     CHeroPlaceholder placeholder;
     common::CTextScanner scanner("{ CHeroPlaceholder \"Spot\"\n2,1,2,3\n0,0,0\n0\n1 // index\n"

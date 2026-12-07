@@ -19,6 +19,7 @@
 #include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/testactor.h"
 #include "tests/mocks/engine/mockgameclock.h"
+#include "tests/mocks/sound/mocksfxplayer.h"
 
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
@@ -74,7 +75,7 @@ TEST(CInventory, PublicInterface) {
     static_assert(
         std::is_same_v<decltype(&CInventory::updateInventory), void (CInventory::*)(float)>);
     static_assert(std::is_same_v<decltype(&CInventory::calculateTotalBatteryCharge),
-                                 float (CInventory::*)(float)>);
+                                 float (CInventory::*)(float) const>);
     static_assert(
         std::is_same_v<decltype(&CInventory::resetWeaponSwitchTimers), void (CInventory::*)(bool)>);
     static_assert(
@@ -188,7 +189,8 @@ protected:
     ::testing::NiceMock<MockKeyFramedModels> keyframed_models_;
     ::testing::NiceMock<MockEventConditions> actor_events_;
     CFakeActorSet actor_set_;
-    CActor classes_{game_, crt_, models_, keyframed_models_, actor_events_, actor_set_};
+    ::testing::NiceMock<sound::MockSfxPlayer> actor_sfx_;
+    CActor classes_{game_, crt_, models_, keyframed_models_, actor_events_, actor_set_, actor_sfx_};
     ::testing::NiceMock<MockActorLookup> actors_;
     CTestActor owner_{kTestBaseType};
     CInventory inventory_;

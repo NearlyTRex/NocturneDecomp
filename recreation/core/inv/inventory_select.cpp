@@ -113,7 +113,6 @@ void CInventory::resetInventoryDisplayTimer() {
 //   each battery's recharge time, held to 0..100 and kept full by the cheat menu's infinite
 //   battery (the decomp's hero_light.h, NETPLAY; CHEAT_MENU), with the per-hero flashlight and
 //   goggles switches and CBattery's times
-// deferred: each light gun not in hand processed for the frame, with CLightGun::process
 // deferred: the message counted down and emptied when its time is up, with CInventory::addItem
 // deferred: BW1's panels and message put away while the goggles, the field notes, a puzzle or the
 //   letterbox are up, its light gun's rounds showing its panel too, its light pistols processed
@@ -132,6 +131,12 @@ void CInventory::updateInventory(float delta_time) {
             resetWeaponSwitchTimers(false);
         }
         cached_ammo_count_ = weapon->getAmmoCount();
+    }
+    for (const std::unique_ptr<CDemonActor> &item : items_) {
+        auto *const light_gun = castToClass<CLightGun>(item.get());
+        if (light_gun != nullptr && light_gun->getWeaponState() != EWeaponState::kInHand) {
+            light_gun->process(delta_time);
+        }
     }
     countDown(weapon_highlight_timer_, delta_time);
     countDown(item_highlight_timer_, delta_time);

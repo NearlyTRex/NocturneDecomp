@@ -25,6 +25,7 @@
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/engine/mockgameclock.h"
 #include "tests/mocks/engine/podfixture.h"
+#include "tests/mocks/sound/mocksfxplayer.h"
 
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
@@ -139,7 +140,8 @@ protected:
     ::testing::NiceMock<MockKeyFramedModels> keyframed_models_;
     ::testing::NiceMock<MockEventConditions> actor_events_;
     CFakeActorSet actor_set_;
-    CActor classes_{game_, crt_, models_, keyframed_models_, actor_events_, actor_set_};
+    ::testing::NiceMock<sound::MockSfxPlayer> actor_sfx_;
+    CActor classes_{game_, crt_, models_, keyframed_models_, actor_events_, actor_set_, actor_sfx_};
     ::testing::NiceMock<MockActorLookup> actors_;
     CTestWeapon weapon_{classes_};
     CTestActor carrier_{kTestBaseType};

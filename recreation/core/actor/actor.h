@@ -3,6 +3,7 @@
 #include "common/fwd.h"
 #include "core/fwd.h"
 #include "engine/fwd.h"
+#include "sound/fwd.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -17,7 +18,7 @@ namespace nocturne::core {
 // actor.cpp's shared state: the actor classes missions can name, and the game's random draws.
 // Those come off its sim stream while a sim frame runs and off the CRT's stream outside one; only
 // the sim stream is seeded alike on every machine. The actors it makes find their models, the
-// events they ask about and run, and the set they are in, in it.
+// events they ask about and run, the set they are in and where they play their sounds, in it.
 class CActor {
 public:
     // The most actor classes there can be.
@@ -25,7 +26,8 @@ public:
 
     // Registers the actor classes ported so far.
     CActor(const CGame &game, common::CWatcomRandom &crt_random, IDeformableModels &models,
-           IKeyFramedModels &keyframed_models, IEventConditions &events, const IActorSet &set);
+           IKeyFramedModels &keyframed_models, IEventConditions &events, const IActorSet &set,
+           sound::ISfxPlayer &sfx);
 
     // More than kMaxActorTypes is fatal.
     void registerActorClass(const CDemonActorType &type);
@@ -59,6 +61,8 @@ public:
     [[nodiscard]] IEventConditions &getEvents() const;
     // The set the actors are in.
     [[nodiscard]] const IActorSet &getSet() const;
+    // Where the actors play their sounds.
+    [[nodiscard]] sound::ISfxPlayer &getSfx() const;
     // Where the game reads its files from.
     [[nodiscard]] const engine::CDosIo &getDosIo() const;
     // Its options, which some actors follow.
@@ -77,6 +81,7 @@ private:
     IKeyFramedModels &keyframed_models_;
     IEventConditions &events_;
     const IActorSet &set_;
+    sound::ISfxPlayer &sfx_;
     std::uint32_t random_seed_value_ = 0;
     std::vector<const CDemonActorType *> registrations_;
     // Only the classes the file listed; the rest read as version 1.

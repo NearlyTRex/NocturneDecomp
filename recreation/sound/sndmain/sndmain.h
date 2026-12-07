@@ -9,6 +9,7 @@
 #include "sound/sndmain/sampleinfo.h"
 #include "sound/sndmain/sfxanalyzer.h"
 #include "sound/sndmain/sfxoptions.h"
+#include "sound/sndmain/sfxplayer.h"
 #include "sound/sndmain/sfxsample.h"
 #include "sound/sndmain/sfxslot.h"
 #include "sound/sndmain/sounddeviceinfo.h"
@@ -33,7 +34,7 @@ namespace nocturne::sound {
 //
 // Everything runs on the game thread except readFrames, which the audio device calls on its own:
 // pollAllSfxSlots works out each voice's volumes and pitch once a frame, and the mixer plays them.
-class CSndMain : public platform::IAudioSource {
+class CSndMain : public platform::IAudioSource, public ISfxPlayer {
 public:
     static constexpr std::size_t kSlotCount = 64;
     static constexpr std::size_t kSampleCount = 64;
@@ -52,22 +53,22 @@ public:
 
     // The options the next startSfx takes, on top of a stack eight deep.
     void setNextSfxStaticPosition(double pos_x, double pos_y, double pos_z);
-    void setNextSfxTrackedFloatPosition(const common::CVector3f *position_source_ptr);
+    void setNextSfxTrackedFloatPosition(const common::CVector3f *position_source_ptr) override;
     void setNextSfxTrackedVelocity1(const common::CVector3f *velocity_source_ptr);
-    void setNextSfxVolume(float volume);
-    void setNextSfxBaseFrequency(float base_frequency);
+    void setNextSfxVolume(float volume) override;
+    void setNextSfxBaseFrequency(float base_frequency) override;
     void setNextSfxChannel(int channel_index);
     void setNextSfxDelay(double delay_seconds);
     void setNextSfxFlags(std::uint32_t flags);
     void setNextSfxFlagBits(std::uint32_t flag_mask);
     void setNextSfxTriggerTime(double playback_position, EPlaybackPosType playback_position_type);
-    void pushSfxOptions();
-    void popSfxOptions();
+    void pushSfxOptions() override;
+    void popSfxOptions() override;
 
     // A handle for the sound, or 0 when it isn't playing: sound is off, its channel is, every
     // slot is busy, or the sample can't be had. A handle goes stale once the sound ends.
-    std::uint32_t startSfx(std::string_view filename);
-    [[nodiscard]] bool isSfxPlaying(std::uint32_t sfx_handle);
+    std::uint32_t startSfx(std::string_view filename) override;
+    [[nodiscard]] bool isSfxPlaying(std::uint32_t sfx_handle) override;
     [[nodiscard]] std::optional<CSampleInfo> getSfxSampleInfo(std::uint32_t sfx_handle);
     // -1 when the sound isn't playing.
     [[nodiscard]] double getSfxPlaybackPosition(std::uint32_t sfx_handle,
@@ -78,9 +79,9 @@ public:
                                     const common::CVector3f *position_source_ptr);
     bool setSfxTrackedFloatVelocity(std::uint32_t sfx_handle,
                                     const common::CVector3f *velocity_source_ptr);
-    bool setSfxVolume(std::uint32_t sfx_handle, float volume);
-    bool setSfxBaseFrequency(std::uint32_t sfx_handle, float base_frequency);
-    bool killSfx(std::uint32_t sfx_handle);
+    bool setSfxVolume(std::uint32_t sfx_handle, float volume) override;
+    bool setSfxBaseFrequency(std::uint32_t sfx_handle, float base_frequency) override;
+    bool killSfx(std::uint32_t sfx_handle) override;
     // Moves the volume to target_volume over fade_duration seconds, then stops it if asked.
     bool setSfxFade(std::uint32_t sfx_handle, float target_volume, float fade_duration,
                     bool stop_after_fade);

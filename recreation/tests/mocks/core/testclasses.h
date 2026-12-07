@@ -11,6 +11,7 @@
 #include "tests/mocks/core/mockeventconditions.h"
 #include "tests/mocks/core/mockkeyframedmodels.h"
 #include "tests/mocks/engine/mockgameclock.h"
+#include "tests/mocks/sound/mocksfxplayer.h"
 
 #include <gmock/gmock.h>
 
@@ -70,6 +71,11 @@ public:
         return actor_set_;
     }
 
+    // Where the actors play their sounds; none play unless a test says.
+    [[nodiscard]] sound::MockSfxPlayer &getSfx() {
+        return actor_sfx_;
+    }
+
 private:
     void returnTheOneModel() {
         ON_CALL(keyframed_models_, loadModel(::testing::_))
@@ -84,8 +90,9 @@ private:
     CKeyFramedModel keyframed_model_{game_parts_.getDosIo()};
     ::testing::NiceMock<MockEventConditions> actor_events_;
     CFakeActorSet actor_set_;
-    CActor classes_{game_parts_.getGame(), crt_,          models_,
-                    keyframed_models_,     actor_events_, actor_set_};
+    ::testing::NiceMock<sound::MockSfxPlayer> actor_sfx_;
+    CActor classes_{game_parts_.getGame(), crt_,       models_,   keyframed_models_,
+                    actor_events_,         actor_set_, actor_sfx_};
 };
 
 } // namespace nocturne::core

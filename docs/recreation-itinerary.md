@@ -41,17 +41,17 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 | 20 | Not reached from startup: `support/` | 2 | 24 | 593 | 3 | 1 | 12.5% | 2 | 0 |
 | 21 | Not reached from startup: `cockpit/` | 4 | 178 | 11527 | 0 | 0 | 0.0% | 24 | 0 |
 | 22 | Not reached from startup: `shape/` | 2 | 42 | 3178 | 4 | 2 | 9.5% | 14 | 1 |
-| 23 | Not reached from startup: `core/` (part 1 of 9) | 18 | 295 | 16062 | 86 | 10 | 29.1% | 161 | 26 |
+| 23 | Not reached from startup: `core/` (part 1 of 9) | 18 | 295 | 16062 | 91 | 10 | 30.8% | 161 | 29 |
 | 24 | Not reached from startup: `core/` (part 2 of 9) | 11 | 277 | 24965 | 41 | 12 | 14.8% | 162 | 18 |
 | 25 | Not reached from startup: `core/` (part 3 of 9) | 24 | 278 | 24134 | 55 | 7 | 19.7% | 116 | 9 |
 | 26 | Not reached from startup: `core/` (part 4 of 9) | 17 | 289 | 19797 | 52 | 10 | 17.9% | 135 | 12 |
-| 27 | Not reached from startup: `core/` (part 5 of 9) | 21 | 261 | 17995 | 70 | 16 | 26.8% | 146 | 23 |
+| 27 | Not reached from startup: `core/` (part 5 of 9) | 21 | 261 | 17995 | 71 | 17 | 27.2% | 146 | 23 |
 | 28 | Not reached from startup: `core/` (part 6 of 9) | 17 | 297 | 21844 | 48 | 12 | 16.1% | 132 | 19 |
 | 29 | Not reached from startup: `core/` (part 7 of 9) | 20 | 296 | 26063 | 90 | 17 | 30.4% | 161 | 48 |
 | 30 | Not reached from startup: `core/` (part 8 of 9) | 20 | 300 | 31826 | 47 | 10 | 15.6% | 162 | 15 |
 | 31 | Not reached from startup: `core/` (part 9 of 9) | 5 | 111 | 10905 | 65 | 11 | 58.5% | 68 | 28 |
 | 32 | Not reached from startup: `wincore/` | 2 | 12 | 521 | 4 | 0 | 33.3% | 3 | 3 |
-| | **All** | | **4487** | **402625** | **1497** | **280** | **33.3%** | **2032** | **467** |
+| | **All** | | **4487** | **402625** | **1503** | **281** | **33.4%** | **2032** | **470** |
 
 ## Step 0: Math value types
 
@@ -4812,11 +4812,11 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [ ] bw1 0x00412750 (logic-change); [ ] bw2 0x00412af0 (logic-change)
   - [x] `staticInit` 0x004163e0 (9)
 
-### `core/battery.cpp` (15 functions, 204 instructions, 1 done, 0 partial)
+### `core/battery.cpp` (15 functions, 204 instructions, 6 done, 0 partial)
 - class `CBattery`
-  - [ ] `ctor` 0x00417e90 (21)
-    - BW: [ ] bw2 0x00414720 (operand-change)
-  - [ ] `getActorType` 0x00417e80 (2)
+  - [x] `ctor` 0x00417e90 (21)
+    - BW: [x] bw2 0x00414720 (operand-change)
+  - [x] `getActorType` 0x00417e80 (2)
   - [ ] `canPickup` 0x00417f20 (9)
   - [ ] `pickup` 0x00417f40 (4)
   - [ ] `onDropped` 0x00417f50 (3)
@@ -4824,16 +4824,16 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [ ] `process` 0x00417f70 (1)
   - [ ] `renderOpaque` 0x00417f80 (45)
     - BW: [ ] bw1 0x00414500 = bw3 0x0040f590 (logic-change); [ ] bw2 0x00414810 (logic-change)
-  - [ ] `archive` 0x00418000 (22)
-    - BW: [ ] bw2 0x004148b0 (operand-change)
+  - [x] `archive` 0x00418000 (22)
+    - BW: [x] bw2 0x004148b0 (operand-change)
   - [ ] `getCollisionType` 0x00418050 (2)
   - [ ] `getBoundingBox` 0x00418060 (28)
     - BW: [ ] bw1 0x00414600 = bw3 0x0040f690 (logic-change); [ ] bw2 0x00414910 (logic-change)
-  - [ ] `dtor` 0x00418160 (31)
+  - [x] `dtor` 0x00418160 (31)
   - [ ] `setup` 0x00417ef0 (12)
 - free functions
-  - [ ] `factoryFuncBattery` 0x00417e50 (12)
-    - BW: [ ] bw1 0x004143e0 = bw3 0x0040f470 (logic-change); [ ] bw2 0x004146f0 (logic-change)
+  - [x] `factoryFuncBattery` 0x00417e50 (12)
+    - BW: [x] bw1 0x004143e0 = bw3 0x0040f470 (logic-change); [x] bw2 0x004146f0 (logic-change)
   - [x] `staticInit` 0x00417e20 (9)
 
 ### `core/beast.cpp` (12 functions, 237 instructions, 1 done, 0 partial)
@@ -6957,7 +6957,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `staticInit` 0x004f9830 (9)
   - [ ] `setVector` 0x004fa900 (8)
 
-### `core/inv.cpp` (13 functions, 1155 instructions, 4 done, 4 partial)
+### `core/inv.cpp` (13 functions, 1155 instructions, 5 done, 4 partial)
 - class `CInventory`
   - [~] `ctor` 0x004fd020 (18)
     - deferred: BW1's goggles, light gun, compass and SPS fields and BW3's mana cache, compass and SPS fields cleared, with the goggles, BW3's hero ammunition, the compass and the SPS meter
@@ -6970,13 +6970,12 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [x] bw1 0x004f97a0 = bw3 0x004dc750 (logic-change); [ ] bw2 0x004dc4b0 (logic-change)
   - [x] `dtor` 0x004fd0c0 (8)
   - [x] `setupItems` 0x004ff780 (42)
-  - [ ] `calculateTotalBatteryCharge` 0x004ffda0 (47)
+  - [x] `calculateTotalBatteryCharge` 0x004ffda0 (47)
   - [x] `resetInventoryDisplayTimer` 0x00500020 (8)
   - [ ] `select` 0x004ff800 (232)
     - BW: [ ] bw1 0x004f9bd0 (logic-change); [ ] bw2 0x004dc8c0 (logic-change); [ ] bw3 0x004dcb40 (logic-change)
   - [~] `updateInventory` 0x004ffad0 (213)
     - deferred: the battery drained while the hero's own flashlight or goggles are on, by 100 over 30 seconds and each battery's discharge time, and charged otherwise, by 100 over 120 seconds and each battery's recharge time, held to 0..100 and kept full by the cheat menu's infinite battery (the decomp's hero_light.h, NETPLAY; CHEAT_MENU), with the per-hero flashlight and goggles switches and CBattery's times
-    - deferred: each light gun not in hand processed for the frame, with CLightGun::process
     - deferred: the message counted down and emptied when its time is up, with CInventory::addItem
     - deferred: BW1's panels and message put away while the goggles, the field notes, a puzzle or the letterbox are up, its light gun's rounds showing its panel too, its light pistols processed with its light guns, no battery drained or charged, and the SPS sounds played by how near each character is, with the SPS meter, CFieldNotes, CPuzzle and the Blair Witch light pistol
     - deferred: BW2's held weapon per player, and its battery's drain over 500 seconds and charge over 15, with BW2's shared inventory and the [features.battery] drain and charge
@@ -7099,14 +7098,16 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [x] bw1 0x004ff010 = bw3 0x004e00d0 (logic-change); [x] bw2 0x004e1bf0 (logic-change)
   - [x] `staticInit` 0x00504760 (9)
 
-### `core/lightgun.cpp` (13 functions, 1262 instructions, 4 done, 1 partial)
+### `core/lightgun.cpp` (13 functions, 1262 instructions, 4 done, 2 partial)
 - class `CLightGun`
   - [x] `getActorType` 0x005058f0 (2)
   - [ ] `updateBeamLight` 0x00505ac0 (48)
     - BW: [ ] bw1 0x00500090 = bw2 0x004e2bf0 (logic-change)
   - [ ] `fire` 0x00505c70 (520)
     - BW: [ ] bw1 0x00500310 (logic-change); [ ] bw2 0x004e2e70 (logic-change)
-  - [ ] `process` 0x00506450 (136)
+  - [~] `process` 0x00506450 (136)
+    - deferred: the beam's light, and the flash of a shot through lgunmask.raw with a lightning strike, added to the set's dynamic lights, with CLightGun::updateBeamLight, CLightGun::fire and CDemonSet::addDynamicLight
+    - deferred: BW1's and BW2's light gun charging to 2 rather than 30 and showing no rounds, its hum from half to two and a half times its pitch, and its flash through spark2.raw, with the manifest's light gun charge, rounds, hum pitch and flash filter
     - BW: [ ] bw1 0x00500d20 (logic-change); [ ] bw2 0x004e38d0 (logic-change)
   - [ ] `getDamage` 0x00506670 (19)
     - BW: [ ] bw1 0x00500f20 (logic-change); [ ] bw2 0x004e3ad0 (operand-change)
@@ -7114,9 +7115,8 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [ ] bw1 0x00500f90 = bw2 0x004e3b10 (logic-change)
   - [x] `dtor` 0x00506a50 (31)
   - [~] `ctor` 0x00505900 (31)
-    - deferred: the defaults the constructor gives the firing fields, the charge level and the hit flag, with CLightGun::fire and CLightGun::process
-    - deferred: lighting the beam with the carrying hero's own light rather than the one shared light (the decomp's nocturne_hero_light), with CLightGun::process, CLightGun::fire and CLightGun::updateBeamLight
-    - deferred: charging from the batteries of the hero netplay gives it rather than the local one (the decomp's nocturne_net_sim_target_for), with CLightGun::process
+    - deferred: the defaults the constructor gives the firing fields, the flash and the hit flag, with CLightGun::fire
+    - deferred: lighting the beam with the carrying hero's own light rather than the one shared light (the decomp's nocturne_hero_light), with CLightGun::fire and CLightGun::updateBeamLight
     - BW: [ ] bw1 0x004ffeb0 (logic-change); [ ] bw2 0x004e2a20 (logic-change)
   - [ ] `isVampireType` 0x005059c0 (31)
     - BW: [ ] bw1 0x004fff70 (logic-change); [ ] bw2 0x004e2ae0 (logic-change)
