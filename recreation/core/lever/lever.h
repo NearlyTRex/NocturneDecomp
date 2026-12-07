@@ -12,13 +12,13 @@
 
 namespace nocturne::core {
 
-// A lever in the set that raises events as it is pulled on and off. The virtual functions not
-// ported yet quit when called.
+// A lever in the set that runs event commands as it is pulled on and off.
 class CLever : public CDemonActor {
 public:
     static const CDemonActorType kType;
 
-    // Its model is found among those the classes hold.
+    // Its model is found among those the classes hold, as are the events it runs and the set
+    // whose levers it is linked with.
     explicit CLever(CActor &classes);
     ~CLever() override;
     CLever(const CLever &) = delete;
@@ -34,6 +34,8 @@ public:
     [[nodiscard]] const CDemonActorType &getActorType() const override;
     void archive(CActorArchive &actor_archive) override;
 
+    // Throws the lever that far on, running its off commands as it reaches off and its on
+    // commands as it reaches on, and throws its linked lever and the levers linked to it with it.
     void setState(float new_state);
     void activate();
     common::CVector3f *getHandlePosition(common::CVector3f *out_position);
@@ -41,7 +43,7 @@ public:
 
     [[nodiscard]] const CKeyFramedModelInstance &getModel() const;
     [[nodiscard]] ELeverType getLeverType() const;
-    // The events the lever raises as it goes on and off.
+    // The commands the lever runs as it goes on and off.
     [[nodiscard]] const std::string &getOnEvent() const;
     [[nodiscard]] const std::string &getOffEvent() const;
     [[nodiscard]] const std::string &getSound() const;
@@ -64,6 +66,11 @@ private:
 
     static std::unique_ptr<CDemonActor> create(CActor &classes);
 
+    // The linked lever, and every lever in the set linked to this one, thrown as far as this.
+    void throwLinkedLevers();
+
+    IEventConditions &events_;
+    const IActorSet &set_;
     CKeyFramedModelInstance model_;
     ELeverType lever_type_ = ELeverType::kGround;
     std::string on_event_;

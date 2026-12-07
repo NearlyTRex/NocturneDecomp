@@ -2862,6 +2862,34 @@
   "nocturne_safe": true
  },
  {
+  "nocedit": "00504920",
+  "function": "CLever::process",
+  "builds": [
+   "bw1",
+   "bw3"
+  ],  "difference": "A pulled lever plays its sound as it leaves either end: when param rises from 0 or drops below 1 that frame. It throws its linked levers with setState(..., silent = 0). nocedit's process plays no sound; its pulled levers sound only through setState.",
+  "evidence": "bw1 CLever_process_FUN_004ff190 and bw3 004e0250: 'if ((0.0 < param && old <= 0.0) || (param < 1.0 && 1.0 <= old)) playSound(sound)' after the move, then setState(linked, param, 0). nocedit 00504920 has no playSound.",
+  "source": "manifest",
+  "theme": "game-other",
+  "root": "bw-lever-sound",
+  "port": "A manifest key for where a lever sounds: Nocturne's in setState, for pulls and setLeverState alike; BW1's and BW3's in process, for pulls only. Ported with CDemonActor::playSound.",
+  "nocturne_safe": true
+ },
+ {
+  "nocedit": "00504b20",
+  "function": "CLever::setState",
+  "builds": [
+   "bw1",
+   "bw3"
+  ],  "difference": "setState takes a third argument, silent, that skips the sound and is passed on to the linked levers. The setLeverState event command passes 1, so a lever a script sets is silent; process passes 0.",
+  "evidence": "bw1 CLever_setState_FUN_004ff3f0(this, new_state, silent) and bw3 004e04b0: 'if (silent == 0 && (...)) playSound(sound)'; bw1 CEventList_executeCommand_FUN_004a1d00 calls it with the silent flag set. nocedit 00504b20 takes no flag and always sounds.",
+  "source": "manifest",
+  "theme": "game-other",
+  "root": "bw-lever-sound",
+  "port": "The same manifest key as CLever::process: when it says pulls sound in process, setState sounds only when process calls it.",
+  "nocturne_safe": true
+ },
+ {
   "nocedit": "00505900",
   "function": "CLightGun::CLightGun",
   "builds": [

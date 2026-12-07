@@ -83,7 +83,7 @@ protected:
     common::CWatcomRandom crt_random_;
     ::testing::NiceMock<MockDeformableModels> models_;
     ::testing::NiceMock<MockKeyFramedModels> keyframed_models_;
-    CActor actor_{game_, crt_random_, models_, keyframed_models_, events_};
+    CActor actor_{game_, crt_random_, models_, keyframed_models_, events_, set_};
     engine::CTexture textures_{{.dosio = dosio_,
                                 .two_d = two_d_,
                                 .screen = screen_,

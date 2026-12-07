@@ -5,6 +5,7 @@
 #include "core/dmodel/keyframedmodel.h"
 #include "core/game/game.h"
 #include "engine/dosio/dosio.h"
+#include "tests/mocks/core/fakeactorset.h"
 #include "tests/mocks/core/gameparts.h"
 #include "tests/mocks/core/mockdeformablemodels.h"
 #include "tests/mocks/core/mockeventconditions.h"
@@ -64,6 +65,11 @@ public:
         return actor_events_;
     }
 
+    // The set the actors are in, which holds none until a test gives it some.
+    [[nodiscard]] CFakeActorSet &getSet() {
+        return actor_set_;
+    }
+
 private:
     void returnTheOneModel() {
         ON_CALL(keyframed_models_, loadModel(::testing::_))
@@ -77,7 +83,9 @@ private:
     ::testing::NiceMock<MockKeyFramedModels> keyframed_models_;
     CKeyFramedModel keyframed_model_{game_parts_.getDosIo()};
     ::testing::NiceMock<MockEventConditions> actor_events_;
-    CActor classes_{game_parts_.getGame(), crt_, models_, keyframed_models_, actor_events_};
+    CFakeActorSet actor_set_;
+    CActor classes_{game_parts_.getGame(), crt_,          models_,
+                    keyframed_models_,     actor_events_, actor_set_};
 };
 
 } // namespace nocturne::core

@@ -3,6 +3,7 @@
 #include "common/random/watcomrandom.h"
 #include "core/actor/actor.h"
 #include "tests/mocks/core/deformablemodelfixture.h"
+#include "tests/mocks/core/fakeactorset.h"
 #include "tests/mocks/core/gameparts.h"
 #include "tests/mocks/core/mockeventconditions.h"
 #include "tests/mocks/core/mockkeyframedmodels.h"
@@ -106,7 +107,9 @@ protected:
     common::CWatcomRandom crt_;
     ::testing::NiceMock<MockKeyFramedModels> keyframed_models_;
     ::testing::NiceMock<MockEventConditions> actor_events_;
-    CActor classes_{game_parts_.getGame(), crt_, models_, keyframed_models_, actor_events_};
+    CFakeActorSet actor_set_;
+    CActor classes_{game_parts_.getGame(), crt_,          models_,
+                    keyframed_models_,     actor_events_, actor_set_};
 };
 
 } // namespace nocturne::core

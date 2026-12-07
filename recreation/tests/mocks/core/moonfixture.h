@@ -112,7 +112,7 @@ protected:
     ::testing::NiceMock<MockDeformableModels> models_;
     ::testing::NiceMock<MockKeyFramedModels> keyframed_models_;
     ::testing::NiceMock<MockEventConditions> actor_events_;
-    CActor actor_{game_, crt_random_, models_, keyframed_models_, actor_events_};
+    CActor actor_{game_, crt_random_, models_, keyframed_models_, actor_events_, set_};
     CSetParts set_parts_{dosio_};
     CDemonSet set_{set_parts_.owners(demon_renderer_, three_d_, matrix_, special_, two_d_, screen_,
                                      raw_input_)};

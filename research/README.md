@@ -862,7 +862,7 @@ mechanism that selects it, so all four games run on one engine.
 | `front-end-schema.md` | The manifest tables those values form, with Nocturne's |
 
 **Key outcomes:**
-- **423 differences:** 61 gated on a file version, 106 manifest values, 57 front end, 48
+- **425 differences:** 61 gated on a file version, 108 manifest values, 57 front end, 48
   superset, 64 Blair Witch actor features, 87 nothing to port.
 - **3 archive forks:** `CCharacter` v10, `CHero` v14, `CShadow` v2.
 - **Nothing proposed changes Nocturne.**

@@ -39,9 +39,7 @@ public:
     // The events raised since the last frame become the ones the conditions see, and the timers
     // count down, each forgotten as it runs out.
     void process(float delta_time);
-    // Commands separated by ';', each run; one that fails says why on the console, and the next
-    // one runs.
-    void executeCommands(std::string_view commands);
+    void executeCommands(std::string_view commands) override;
     // The console says why a condition can't be evaluated.
     [[nodiscard]] bool evaluateCondition(std::string_view condition_expression) override;
     // A condition's syntax, the actors it names and the spotlights it asks about. It is evaluated

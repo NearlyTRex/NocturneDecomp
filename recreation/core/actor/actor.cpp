@@ -27,14 +27,18 @@ float scaleToRange(float unit, float min_value, float max_value) {
 } // namespace
 
 CActor::CActor(const CGame &game, common::CWatcomRandom &crt_random, IDeformableModels &models,
-               IKeyFramedModels &keyframed_models, IEventConditions &events)
+               IKeyFramedModels &keyframed_models, IEventConditions &events, const IActorSet &set)
     : game_(game), crt_random_(crt_random), models_(models), keyframed_models_(keyframed_models),
-      events_(events) {
+      events_(events), set_(set) {
     registerActorClasses();
 }
 
 IEventConditions &CActor::getEvents() const {
     return events_;
+}
+
+const IActorSet &CActor::getSet() const {
+    return set_;
 }
 
 IDeformableModels &CActor::getModels() const {

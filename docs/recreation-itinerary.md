@@ -29,7 +29,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 | 8 | `renderMenuAndGetChoice`, `CMoon::free`, `CSound::reset`, `CEditorTools::showFileSelectionDialog` | 8 | 63 | 5314 | 61 | 2 | 96.8% | 26 | 12 |
 | 9 | `CPickList::enableItem`, `CEventList::resetGameFlags`, `CLevelLoader::show`, `CDemonMission::load` | 15 | 56 | 3298 | 37 | 11 | 66.0% | 28 | 11 |
 | 10 | `CDemonMission::createHeros`, `CDemonMission::prepareAllActors`, `CEventList::reset`, `CDemonMission::loadSet` | 15 | 42 | 5112 | 35 | 6 | 83.3% | 24 | 17 |
-| 11 | `CScript::loadScript` | 63 | 579 | 67400 | 224 | 65 | 38.6% | 268 | 66 |
+| 11 | `CScript::loadScript` | 63 | 579 | 67400 | 224 | 66 | 38.6% | 268 | 66 |
 | 12 | `CDemonMission::loadScript`, `CScript::executeInitSection`, `CDemonMission::startMission`, `CDemonMission::buildActiveSetActorList`, `CConsole::reset`, `CEditorTools::displayMemoryDiagnostics`, `CGame::setGameRes`, `CDemonLight::init`, `CDemonSet::initScene` | 12 | 26 | 1658 | 20 | 6 | 76.9% | 14 | 8 |
 | 13 | `CFireEffect::init`, `CDemonSet::loadMasterLightStates`, `CDemonSet::setGamma`, `CGame::clearOverlay`, `CGame::loadAssets` | 7 | 27 | 735 | 17 | 2 | 62.9% | 7 | 1 |
 | 14 | `CNetGame::syncPlayers`, `CNetGame::processServerFrame`, `CLevelLoader::cleanup`, `CKeys::toggleInputMask`, `CGame::processHotkeys` | 17 | 51 | 5302 | 28 | 14 | 54.9% | 19 | 13 |
@@ -45,13 +45,13 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 | 24 | Not reached from startup: `core/` (part 2 of 9) | 11 | 277 | 24965 | 41 | 12 | 14.8% | 162 | 18 |
 | 25 | Not reached from startup: `core/` (part 3 of 9) | 24 | 278 | 24134 | 55 | 7 | 19.7% | 116 | 9 |
 | 26 | Not reached from startup: `core/` (part 4 of 9) | 17 | 289 | 19797 | 52 | 10 | 17.9% | 135 | 12 |
-| 27 | Not reached from startup: `core/` (part 5 of 9) | 21 | 261 | 17995 | 70 | 15 | 26.8% | 146 | 23 |
+| 27 | Not reached from startup: `core/` (part 5 of 9) | 21 | 261 | 17995 | 70 | 16 | 26.8% | 146 | 23 |
 | 28 | Not reached from startup: `core/` (part 6 of 9) | 17 | 297 | 21844 | 48 | 12 | 16.1% | 132 | 19 |
 | 29 | Not reached from startup: `core/` (part 7 of 9) | 20 | 296 | 26063 | 90 | 17 | 30.4% | 161 | 48 |
 | 30 | Not reached from startup: `core/` (part 8 of 9) | 20 | 300 | 31826 | 47 | 10 | 15.6% | 162 | 15 |
 | 31 | Not reached from startup: `core/` (part 9 of 9) | 5 | 111 | 10905 | 65 | 11 | 58.5% | 68 | 28 |
 | 32 | Not reached from startup: `wincore/` | 2 | 12 | 521 | 4 | 0 | 33.3% | 3 | 3 |
-| | **All** | | **4487** | **402625** | **1497** | **278** | **33.3%** | **2032** | **467** |
+| | **All** | | **4487** | **402625** | **1497** | **280** | **33.3%** | **2032** | **467** |
 
 ## Step 0: Math value types
 
@@ -1704,9 +1704,11 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [ ] `setVictim` 0x004a9ef0 (5)
     - BW: [ ] bw2 0x00488850 (logic-change)
 
-### `core/lever.cpp` (1 functions, 113 instructions, 0 done, 0 partial)
+### `core/lever.cpp` (1 functions, 113 instructions, 0 done, 1 partial)
 - class `CLever`
-  - [ ] `setState` 0x00504b20 (113)
+  - [~] `setState` 0x00504b20 (113)
+    - deferred: the sound as the lever leaves either end, with CDemonActor::playSound
+    - deferred: BW1's and BW3's levers set silently by setLeverState, with the event command and a manifest key for whether a pull or setLeverState sounds a lever
     - BW: [ ] bw1 0x004ff3f0 = bw3 0x004e04b0 (logic-change)
 
 ### `core/motion.cpp` (8 functions, 368 instructions, 8 done, 0 partial)
@@ -7070,7 +7072,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 - free functions
   - [x] `staticInit` 0x00503d80 (10)
 
-### `core/lever.cpp` (14 functions, 639 instructions, 10 done, 0 partial)
+### `core/lever.cpp` (14 functions, 639 instructions, 10 done, 1 partial)
 - class `CLever`
   - [ ] `isAccessibleFrom` 0x00505080 (56)
     - BW: [ ] bw1 0x004ff970 = bw2 0x004e24e0 = bw3 0x004e0a30 (logic-change)
@@ -7078,8 +7080,9 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `ctor` 0x005047d0 (35)
     - BW: [x] bw2 0x004e1c20 (operand-change)
   - [x] `getActorType` 0x005047c0 (2)
-  - [ ] `process` 0x00504920 (136)
-    - BW: [ ] bw1 0x004ff190 = bw3 0x004e0250 (logic-change); [ ] bw2 0x004e1d70 (operand-change)
+  - [~] `process` 0x00504920 (136)
+    - deferred: BW1's and BW3's sound as a pulled lever leaves either end, with CDemonActor::playSound and a manifest key for whether a pull or setLeverState sounds a lever
+    - BW: [ ] bw1 0x004ff190 = bw3 0x004e0250 (logic-change); [x] bw2 0x004e1d70 (operand-change)
   - [x] `renderOpaque` 0x00504cf0 (57)
     - BW: [x] bw1 0x004ff5d0 = bw2 0x004e2140 = bw3 0x004e0690 (logic-change)
   - [x] `getBoundingBox` 0x00504d80 (28)

@@ -38,6 +38,7 @@
 #include "core/weapon/weapon.h"
 #include "core/werewolf/werewolf.h"
 #include "core/zombie/zombie.h"
+#include "tests/mocks/core/fakeactorset.h"
 #include "tests/mocks/core/gameparts.h"
 #include "tests/mocks/core/mockdeformablemodels.h"
 #include "tests/mocks/core/mockeventconditions.h"
@@ -69,7 +70,7 @@ TEST(CActor, IsConcrete) {
 TEST(CActor, Constructors) {
     static_assert(
         std::is_constructible_v<CActor, const CGame &, common::CWatcomRandom &, IDeformableModels &,
-                                IKeyFramedModels &, IEventConditions &>);
+                                IKeyFramedModels &, IEventConditions &, const IActorSet &>);
 }
 
 TEST(CActor, PublicInterface) {
@@ -98,11 +99,16 @@ protected:
     ::testing::NiceMock<MockDeformableModels> models_;
     ::testing::NiceMock<MockKeyFramedModels> keyframed_models_;
     ::testing::NiceMock<MockEventConditions> actor_events_;
-    CActor actor_{game_, crt_, models_, keyframed_models_, actor_events_};
+    CFakeActorSet actor_set_;
+    CActor actor_{game_, crt_, models_, keyframed_models_, actor_events_, actor_set_};
 };
 
 TEST_F(CActorRegistryTest, TheActorsItMakesFindTheirModelsInWhatItWasGiven) {
     EXPECT_EQ(&actor_.getModels(), &models_);
+}
+
+TEST_F(CActorRegistryTest, TheActorsItMakesFindTheSetTheyAreInInWhatItWasGiven) {
+    EXPECT_EQ(&actor_.getSet(), &actor_set_);
 }
 
 TEST_F(CActorRegistryTest, ThePortedClassesAreRegistered) {
@@ -217,7 +223,8 @@ protected:
     ::testing::NiceMock<MockDeformableModels> models_;
     ::testing::NiceMock<MockKeyFramedModels> keyframed_models_;
     ::testing::NiceMock<MockEventConditions> actor_events_;
-    CActor actor_{game_, crt_, models_, keyframed_models_, actor_events_};
+    CFakeActorSet actor_set_;
+    CActor actor_{game_, crt_, models_, keyframed_models_, actor_events_, actor_set_};
 };
 
 TEST_F(CActorTest, OutsideASimFrameDrawsFromTheCrtStream) {

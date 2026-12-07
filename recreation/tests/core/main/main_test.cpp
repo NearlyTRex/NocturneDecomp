@@ -283,7 +283,7 @@ protected:
     common::CWatcomRandom crt_random_;
     CDeformableModelManager deformable_models_{dosio_, demon_renderer_};
     CKeyFramedModelManager keyframed_models_{dosio_, demon_renderer_};
-    CActor actor_{game_, crt_random_, deformable_models_, keyframed_models_, events_};
+    CActor actor_{game_, crt_random_, deformable_models_, keyframed_models_, events_, set_};
     shape::CEdControls controls_{{.two_d = two_d_,
                                   .screen = screen_,
                                   .raw_input = raw_input_,

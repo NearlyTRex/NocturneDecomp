@@ -4,6 +4,7 @@
 #include "common/math/matrix3x3f.h"
 #include "common/math/vector3f.h"
 #include "common/math/vector3i.h"
+#include "core/actor/actorset.h"
 #include "core/color3i.h"
 #include "core/dcamera/fog.h"
 #include "core/dlight/demonlight.h"
@@ -93,7 +94,7 @@ struct SSceneInventory {
     const SInventoryHud &hud;
 };
 
-class CDemonSet {
+class CDemonSet : public IActorSet {
 public:
     // A camera's depth thumb: 64 by 48 depths, row by row.
     static constexpr std::size_t kThumbWidth = 64;
@@ -305,7 +306,7 @@ public:
     [[nodiscard]] bool isAboardMovingVehicle() const;
     [[nodiscard]] std::span<const C3DSLight> getLights() const;
     // The mission's actors in this set, which the mission owns.
-    [[nodiscard]] std::span<CDemonActor *const> getActors() const;
+    [[nodiscard]] std::span<CDemonActor *const> getActors() const override;
     // The draw order is forgotten until buildDisplayList sorts these.
     void setActors(std::vector<CDemonActor *> actors);
     // Of the actors, as buildActorTypeLists last sorted them: those drawn opaque or transparent,

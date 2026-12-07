@@ -16,6 +16,7 @@
 #include "core/inv/inventory.h"
 #include "core/skeleton/deformablemodelinstance.h"
 #include "core/skeleton/partvisibility.h"
+#include "tests/mocks/core/fakeactorset.h"
 #include "tests/mocks/core/gameparts.h"
 #include "tests/mocks/core/mockactorlookup.h"
 #include "tests/mocks/core/mockdeformablemodels.h"
@@ -197,7 +198,8 @@ protected:
     ::testing::NiceMock<MockKeyFramedModels> keyframed_models_;
     CKeyFramedModel ammo_model_{game_parts_.getDosIo()};
     ::testing::NiceMock<MockEventConditions> actor_events_;
-    CActor classes_{game_, crt_, models_, keyframed_models_, actor_events_};
+    CFakeActorSet actor_set_;
+    CActor classes_{game_, crt_, models_, keyframed_models_, actor_events_, actor_set_};
     ::testing::NiceMock<MockActorLookup> actors_;
     CTestHero hero_{classes_};
     CTestActor box_{kTestBaseType};

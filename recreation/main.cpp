@@ -324,7 +324,7 @@ private:
     nocturne::common::CWatcomRandom crt_random_;
     core::CDeformableModelManager deformable_models_{dosio_, demon_renderer_};
     core::CKeyFramedModelManager keyframed_models_{dosio_, demon_renderer_};
-    core::CActor actor_{game_, crt_random_, deformable_models_, keyframed_models_, events_};
+    core::CActor actor_{game_, crt_random_, deformable_models_, keyframed_models_, events_, set_};
     core::SCameraTables camera_tables_;
     core::SLightGlowTextures light_glow_;
     core::SDemonLightOwners light_owners_{.camera = {.tables = camera_tables_,
