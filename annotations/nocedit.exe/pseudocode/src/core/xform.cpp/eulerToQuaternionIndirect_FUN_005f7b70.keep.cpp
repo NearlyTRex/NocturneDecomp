@@ -18,7 +18,7 @@ CQuaternion4f * __stack_esi core_xform_cpp_eulerToQuaternionIndirect_FUN_005f7b7
   local_18.y = 0.0;
   local_18.z = 0.0;
   core_xform_cpp_buildMatrixFromEulerAndPosition_FUN_005f5390(&local_58,&local_18,euler_angles);
-  core_xform_cpp_matrixToQuaternion_FUN_005f7420((CMatrix3x3f *)&local_58,&local_28);
+  core_xform_cpp_matrixToQuaternion_FUN_005f7420(&local_58,&local_28);
   *quat_out = local_28;
   return quat_out;
 }

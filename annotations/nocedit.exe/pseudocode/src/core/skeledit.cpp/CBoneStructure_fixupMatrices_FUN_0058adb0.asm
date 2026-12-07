@@ -24,7 +24,7 @@
 ;   core_main.c_displayErrorAndQuit_FUN_00506f10
 ;   core_skeledit.cpp_CBoneStructure_computeLocalMatrices_FUN_0058ac80
 ;   core_xform.cpp_determinant_FUN_005f61c0
-;   core_xform.cpp_orthonormalizeMatrix3x3_FUN_005f6690
+;   core_xform.cpp_orthonormalizeMatrix3x4_FUN_005f6690
 ;
 ; *****************************************************************************
 
@@ -107,8 +107,8 @@ section .text
     PUSH 0x0                            ; 0058ae70
         ;   Label: LAB_0058ae70
     PUSH ESI                            ; 0058ae72
-    CALL core_xform.cpp_orthonormalizeMatrix3x3_FUN_005f6690 ; 0058ae73
-        ;   XREF to: 005f6690 (UNCONDITIONAL_CALL)  ; void core_xform.cpp_orthonormalizeMatrix3x3_FUN_005f6690(CMatrix3x3f * matrix, int preserve_scale)
+    CALL core_xform.cpp_orthonormalizeMatrix3x4_FUN_005f6690 ; 0058ae73
+        ;   XREF to: 005f6690 (UNCONDITIONAL_CALL)  ; void core_xform.cpp_orthonormalizeMatrix3x4_FUN_005f6690(CMatrix3x4f * matrix, int preserve_scale)
     ADD ESP,0x8                         ; 0058ae78
     MOV EAX,dword ptr [EBP + 0x14]      ; 0058ae7b
     INC EBX                             ; 0058ae7e

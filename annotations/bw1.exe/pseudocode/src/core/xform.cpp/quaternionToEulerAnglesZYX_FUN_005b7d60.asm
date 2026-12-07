@@ -1,7 +1,7 @@
 ; *****************************************************************************
 ;                               FUNCTION
 ; *****************************************************************************
-; CVector3f * __stack_esi core_xform_cpp_quaternionToEulerAnglesZYX_FUN_005b7d60(CQuaternion4f *quat_in,CVector3f *vector_out)
+; CVector3f * __stack_esi core_xform_cpp_quaternionToEulerAnglesZYX_FUN_005b7d60(CQuaternion4f *quat_in,CVector3f *euler_out)
 ;
 ; Parameters:
 ; CQuaternion4f *  Stack[0x4]:4   quat_in

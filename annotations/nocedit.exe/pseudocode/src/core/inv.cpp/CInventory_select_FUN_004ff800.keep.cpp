@@ -38,7 +38,7 @@ int __cdecl core_inv_cpp_CInventory_select_FUN_004ff800(CInventory *this_ptr,CDe
                  core_actor_cpp_castToClassHash_FUN_0040c790
                            (actor_ptr,g_CGasMaskClassInfo.name_hash);
         pCVar5->carrier = (CDemonActor *)(uint)(pCVar5->carrier == (CDemonActor *)0x0);
-        this_ptr->light_gun_ptr = (CLightGun *)pCVar5;
+        this_ptr->gas_mask_ptr = pCVar5;
         return 0;
       }
       iVar3 = core_actor_cpp_isOfClass_FUN_0040c6d0(actor_ptr,"CBoxActor");

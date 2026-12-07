@@ -14,7 +14,7 @@ SUMMARY
 ----------------------------------------------------------------------------------------------------
 
   Total resolution calls found:  364
-  Type mismatches found:         168
+  Type mismatches found:         165
   Unresolved (indirect variable): 18
 
   Calls by function:
@@ -36,7 +36,6 @@ SUMMARY
     CLightActor               6 mismatches
     CTrigger                  6 mismatches
     CTommyGun                 4 mismatches
-    CGasMask                  4 mismatches
     CLadder                   3 mismatches
     CStranger                 3 mismatches
     CKeyActor                 3 mismatches
@@ -51,6 +50,7 @@ SUMMARY
     CAmmo                     2 mismatches
     CBatman                   1 mismatches
     CFlashlight               1 mismatches
+    CGasMask                  1 mismatches
     CDraculaBride             1 mismatches
     CChain                    1 mismatches
     CBodyPart                 1 mismatches
@@ -73,9 +73,9 @@ SUMMARY
   Mismatches by actual cast type:
     CDemonActor               143 times (should be: CActorDestination, CAmmo, CBaronWeapon, CBatman, CBattery, CBodyPart, CBoxActor, CChain, CCharacter, CCrate, CDraculaBride, CDynamite, CElephantGun, CEnemy, CFilmReel, CFlame, CFlashlight, CFrankenstienMachine, CGabriella, CGasMask, CGlass, CGoggles, CGun, CHealthItem, CHero, CHeroPlaceholder, CKeyActor, CLadder, CLever, CLightActor, CLightGun, CLightPis, CMelee, CMobster, CNPC, CStranger, CTVBat, CTommyGun, CTrap, CTrigger, CVehicle, CWaterActor, CWayPoint, CWeapon)
     CCharacter                15 times (should be: CDynamite, CEnemy, CTVBat, CWeapon)
-    CLightGun                 4 times (should be: CGasMask, CTrigger)
     CDemonSet                 2 times (should be: CGlass)
     CHero                     1 times (should be: CConstruct)
+    CLightGun                 1 times (should be: CTrigger)
     CEnemy                    1 times (should be: CHero)
     CInventory                1 times (should be: CWeapon)
     CTurret                   1 times (should be: CTrigger)
@@ -600,10 +600,6 @@ DETAILED FINDINGS
     Expected class: CAmmo                (CAmmo -> CDemonActor)
     Actual cast:    CDemonActor          (CDemonActor)
 
-  Line 1286: castToClassHash()
-    Expected class: CGasMask             (CGasMask -> CDemonActor)
-    Actual cast:    CLightGun            (CLightGun -> CWeapon -> CDemonActor)
-
   Line 1181: createActorByName()
     Expected class: CDynamite            (CDynamite -> CWeapon -> CDemonActor)
     Actual cast:    CDemonActor          (CDemonActor)
@@ -668,11 +664,7 @@ DETAILED FINDINGS
   core/inv.cpp/CInventory_select_FUN_004f9bd0.cpp
 --------------------------------------------------------------------------------
 
-  Line 37: castToClassHash()
-    Expected class: CGasMask             (CGasMask -> CDemonActor)
-    Actual cast:    CLightGun            (CLightGun -> CWeapon -> CDemonActor)
-
-  Line 55: castToClassHash()
+  Line 54: castToClassHash()
     Expected class: CBoxActor            (CBoxActor -> CDemonActor)
     Actual cast:    CDemonActor          (CDemonActor)
 
@@ -687,14 +679,6 @@ DETAILED FINDINGS
   Line 41: castToClassHash()
     Expected class: CLightGun            (CLightGun -> CWeapon -> CDemonActor)
     Actual cast:    CDemonActor          (CDemonActor)
-
---------------------------------------------------------------------------------
-  core/inv.cpp/setupItems_FUN_004f9b20.cpp
---------------------------------------------------------------------------------
-
-  Line 37: castToClassHash()
-    Expected class: CGasMask             (CGasMask -> CDemonActor)
-    Actual cast:    CLightGun            (CLightGun -> CWeapon -> CDemonActor)
 
 --------------------------------------------------------------------------------
   core/lightgun.cpp/CLightGun_fire_FUN_00500310.cpp

@@ -246,8 +246,6 @@ TEST(CStranger, TheFunctionsNotPortedYetQuit) {
     CStranger hero(classes.get());
     const NotPortedCalls calls = {
         {"process", [&] { hero.process(0.0F); }},
-        {"renderOpaque",
-         [&] { static_cast<void>(hero.renderOpaque(CRenderOwnersStandIn().get())); }},
         {"drop", [&] { hero.drop(nullptr, nullptr); }},
         {"getGrabbed", [&] { static_cast<void>(hero.getGrabbed(nullptr, 0)); }},
         {"processDamage", [&] { hero.processDamage(nullptr); }},
@@ -257,7 +255,7 @@ TEST(CStranger, TheFunctionsNotPortedYetQuit) {
         {"drawWeapon", [&] { hero.drawWeapon(0); }},
         {"isWeaponDrawn", [&] { static_cast<void>(hero.isWeaponDrawn()); }},
     };
-    EXPECT_EQ(calls.size(), 9U);
+    EXPECT_EQ(calls.size(), 8U);
     expectEachQuitsNotPorted("CStranger", calls);
 }
 

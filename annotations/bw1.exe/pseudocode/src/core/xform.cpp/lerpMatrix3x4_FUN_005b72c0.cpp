@@ -33,7 +33,7 @@ CMatrix3x4f * __stack3_esi core_xform_cpp_lerpMatrix3x4_FUN_005b72c0(CMatrix3x4f
     pCVar3 = matrix_a;
   }
   else if ((int)t < 0x3f800000) {
-    core_xform_cpp_matrixToQuaternion_FUN_005b75a0((CMatrix3x3f *)matrix_a,&local_40);
+    core_xform_cpp_matrixToQuaternion_FUN_005b75a0(matrix_a,&local_40);
     local_60.w = local_40.w;
     puVar6 = (uint *)((int)&local_60 + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8);
     puVar5 = (uint *)((int)&local_40 + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8);
@@ -41,7 +41,7 @@ CMatrix3x4f * __stack3_esi core_xform_cpp_lerpMatrix3x4_FUN_005b72c0(CMatrix3x4f
          *(uint *)((int)&local_40 + (uint)bVar7 * -8 + 4);
     *puVar6 = *puVar5;
     puVar6[(uint)bVar7 * -2 + 1] = puVar5[(uint)bVar7 * -2 + 1];
-    core_xform_cpp_matrixToQuaternion_FUN_005b75a0((CMatrix3x3f *)matrix_b,&local_20);
+    core_xform_cpp_matrixToQuaternion_FUN_005b75a0(matrix_b,&local_20);
     local_50.w = local_20.w;
     puVar6 = (uint *)((int)&local_50 + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8);
     puVar5 = (uint *)((int)&local_20 + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8);

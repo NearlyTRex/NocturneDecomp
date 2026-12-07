@@ -99,7 +99,7 @@ int __cdecl core_skeledit_cpp_CSkeleton_importSkeletonFile_FUN_00592690(CSkeleto
   CMatrix3x4f local_374;
   CMatrix3x4f local_344;
   CMatrix3x4f local_314;
-  CMatrix3x3f local_2e4;
+  CMatrix3x4f local_2e4;
   char local_2b4 [40];
   char local_28c [40];
   char local_264 [32];
@@ -1414,8 +1414,7 @@ LAB_0059518b:
                     local_48 = &local_748c.bones[0].world_matrix;
                     pCVar20 = pCVar20 + iVar4 * iVar16;
                     do {
-                      core_xform_cpp_matrixToQuaternion_FUN_005f7420
-                                ((CMatrix3x3f *)local_48,&local_214);
+                      core_xform_cpp_matrixToQuaternion_FUN_005f7420(local_48,&local_214);
                       pCVar20->w = local_214.w;
                       pCVar20->x = local_214.x;
                       pCVar20->y = local_214.y;

@@ -19,6 +19,9 @@ public:
     // A NaN operand comes out as it went in, its sign included.
     [[nodiscard]] CExtendedFloat operator-(const CExtendedFloat &other) const;
     [[nodiscard]] CExtendedFloat operator/(const CExtendedFloat &other) const;
+    // As FSQRT gives it: a NaN comes out as it went in, a zero keeps its sign, and anything else
+    // below zero gives the indefinite.
+    [[nodiscard]] CExtendedFloat sqrt() const;
     // Unordered when either is a NaN; zeros of either sign are equal.
     [[nodiscard]] std::partial_ordering operator<=>(const CExtendedFloat &other) const;
     [[nodiscard]] bool operator==(const CExtendedFloat &other) const;

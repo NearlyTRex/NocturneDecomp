@@ -9,6 +9,7 @@
 #include "types/classes/CCharacter.h"
 #include "types/classes/CDemonActor.h"
 #include "types/classes/CDemonActorType.h"
+#include "types/classes/CGasMask.h"
 #include "types/classes/CGoggles.h"
 #include "types/classes/CHighPriestOfGardath.h"
 #include "types/classes/CHotDemon.h"
@@ -148,7 +149,7 @@ void __cdecl core_inv_cpp_CInventory_load_FUN_004f97a0(CInventory *this_ptr,_FIL
 void __cdecl core_inv_cpp_CInventory_loadItems_FUN_004f9ae0(CInventory *this_ptr);
 void __cdecl core_inv_cpp_setupItems_FUN_004f9b20(CInventory *this_ptr);
 int __cdecl core_inv_cpp_CInventory_select_FUN_004f9bd0(CInventory *this_ptr,CDemonActor *actor_ptr);
-CLightGun * __cdecl core_inv_cpp_CInventory_getActiveLightGun_FUN_004f9ed0(CInventory *this_ptr);
+CGasMask * __cdecl core_inv_cpp_CInventory_getActiveGasMask_FUN_004f9ed0(CInventory *this_ptr);
 CGoggles * __cdecl core_inv_cpp_CInventory_getActiveGoggles_FUN_004f9ef0(CInventory *this_ptr);
 void __cdecl core_inv_cpp_CInventory_updateInventory_FUN_004f9f10(CInventory *this_ptr);
 float __cdecl core_inv_cpp_CInventory_calculateTotalBatteryCharge_FUN_004fa470(CInventory *this_ptr,float max_charge);

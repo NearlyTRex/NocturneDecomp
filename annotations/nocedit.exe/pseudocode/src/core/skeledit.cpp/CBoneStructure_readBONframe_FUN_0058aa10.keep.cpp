@@ -57,7 +57,7 @@ LAB_0058aa88:
       matrix->m[0].x = -matrix->m[0].x;
       matrix->m[0].y = -matrix->m[0].y;
     }
-    core_xform_cpp_orthonormalizeMatrix3x3_FUN_005f6690((CMatrix3x3f *)matrix,1);
+    core_xform_cpp_orthonormalizeMatrix3x4_FUN_005f6690(matrix,1);
   }
   core_skeledit_cpp_CBoneStructure_computeLocalMatrices_FUN_0058ac80(this_ptr);
   if ((file->_flag & 0x20) == 0) {

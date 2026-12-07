@@ -17,7 +17,7 @@ int __cdecl core_inv_cpp_CInventory_addItem_FUN_004f7690(CInventory *this_ptr,CD
   char *pcVar6;
   int iVar7;
   CGoggles *pCVar8;
-  CLightGun *pCVar9;
+  CGasMask *pCVar9;
   CDemonActor *pCVar10;
   CDemonActor *actor;
   int iVar11;
@@ -1281,10 +1281,10 @@ LAB_004f84d6:
              core_actor_cpp_castToClassHash_FUN_0040c600(item_actor,g_CGogglesClassInfo.name_hash);
     this_ptr->goggles_ptr = pCVar8;
   }
-  if (this_ptr->light_gun_ptr == (CLightGun *)0x0) {
-    pCVar9 = (CLightGun *)
+  if (this_ptr->gas_mask_ptr == (CGasMask *)0x0) {
+    pCVar9 = (CGasMask *)
              core_actor_cpp_castToClassHash_FUN_0040c600(item_actor,g_CGasMaskClassInfo.name_hash);
-    this_ptr->light_gun_ptr = pCVar9;
+    this_ptr->gas_mask_ptr = pCVar9;
   }
   core_mission_cpp_CDemonMission_removeActorFromList_FUN_0051b1d0
             (g_CDemonMission_PTR_0061f650,item_actor);

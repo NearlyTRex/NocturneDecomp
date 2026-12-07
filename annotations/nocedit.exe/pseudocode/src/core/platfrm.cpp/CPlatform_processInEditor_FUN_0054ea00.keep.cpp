@@ -131,7 +131,7 @@ void __cdecl core_platfrm_cpp_CPlatform_processInEditor_FUN_0054ea00(CPlatform *
         pCStack_1c->x = CStack_284.m[0].z;
         pCStack_1c->y = CStack_284.m[1].z;
         pCStack_1c->z = CStack_284.m[2].z;
-        core_xform_cpp_matrixToQuaternion_FUN_005f7420((CMatrix3x3f *)&CStack_284,&CStack_8c);
+        core_xform_cpp_matrixToQuaternion_FUN_005f7420(&CStack_284,&CStack_8c);
         this_ptr->orig_orient = CStack_8c;
         core_xform_cpp_multiplyMatrix3x4_FUN_005f4f10(&CStack_2e4,&CStack_224,&CStack_1c4);
         if (&this_ptr->end_pos != (CVector3f *)auStack_70) {
@@ -139,7 +139,7 @@ void __cdecl core_platfrm_cpp_CPlatform_processInEditor_FUN_0054ea00(CPlatform *
           (this_ptr->end_pos).y = CStack_1c4.m[1].z;
           (this_ptr->end_pos).z = CStack_1c4.m[2].z;
         }
-        core_xform_cpp_matrixToQuaternion_FUN_005f7420((CMatrix3x3f *)&CStack_1c4,&CStack_cc);
+        core_xform_cpp_matrixToQuaternion_FUN_005f7420(&CStack_1c4,&CStack_cc);
         this_ptr->end_orient = CStack_cc;
       }
     }

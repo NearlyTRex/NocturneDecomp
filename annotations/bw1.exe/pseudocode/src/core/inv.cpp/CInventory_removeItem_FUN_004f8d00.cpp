@@ -20,8 +20,8 @@ void __cdecl core_inv_cpp_CInventory_removeItem_FUN_004f8d00(CInventory *this_pt
   if (item_to_remove == this_ptr->selected_item) {
     this_ptr->selected_item = (CDemonActor *)0x0;
   }
-  if ((CLightGun *)item_to_remove == this_ptr->light_gun_ptr) {
-    this_ptr->light_gun_ptr = (CLightGun *)0x0;
+  if ((CGasMask *)item_to_remove == this_ptr->gas_mask_ptr) {
+    this_ptr->gas_mask_ptr = (CGasMask *)0x0;
   }
   if ((CGoggles *)item_to_remove == this_ptr->goggles_ptr) {
     this_ptr->goggles_ptr = (CGoggles *)0x0;

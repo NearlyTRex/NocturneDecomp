@@ -94,7 +94,7 @@ public:
     // Sets each item up, as the mission does its actors.
     void setupItems();
     int select(CDemonActor *actor_ptr);
-    CLightGun *getActiveLightGun();
+    CGasMask *getActiveGasMask();
     // A frame of the inventory: the weapon's panel shown when its rounds change, and the panels'
     // times counted down.
     void updateInventory(float delta_time);

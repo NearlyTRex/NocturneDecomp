@@ -69,7 +69,7 @@ TEST(CInventory, PublicInterface) {
     static_assert(
         std::is_same_v<decltype(&CInventory::select), int (CInventory::*)(CDemonActor *)>);
     static_assert(
-        std::is_same_v<decltype(&CInventory::getActiveLightGun), CLightGun *(CInventory::*)()>);
+        std::is_same_v<decltype(&CInventory::getActiveGasMask), CGasMask *(CInventory::*)()>);
     static_assert(
         std::is_same_v<decltype(&CInventory::updateInventory), void (CInventory::*)(float)>);
     static_assert(std::is_same_v<decltype(&CInventory::calculateTotalBatteryCharge),

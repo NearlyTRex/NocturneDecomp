@@ -9,6 +9,7 @@
 #include "types/classes/CDemonActor.h"
 #include "types/classes/CDemonActorType.h"
 #include "types/classes/CEnemy.h"
+#include "types/classes/CGasMask.h"
 #include "types/classes/CHero.h"
 #include "types/classes/CHeroPlaceholder.h"
 #include "types/classes/CHighPriestOfGardath.h"
@@ -24,7 +25,6 @@
 #include "types/classes/CKeyFramedModelInstance.h"
 #include "types/classes/CKeys.h"
 #include "types/classes/CLadder.h"
-#include "types/classes/CLightGun.h"
 #include "types/classes/CMatrix3x4f.h"
 #include "types/classes/CNPC.h"
 #include "types/classes/CVector3f.h"
@@ -196,7 +196,7 @@ void __cdecl core_inv_cpp_CInventory_load_FUN_004dc4b0(CInventory *this_ptr,_FIL
 void __cdecl core_inv_cpp_CInventory_loadItems_FUN_004dc810(CInventory *this_ptr);
 void __cdecl core_inv_cpp_setupItems_FUN_004dc850(CInventory *this_ptr);
 int __cdecl core_inv_cpp_CInventory_select_FUN_004dc8c0(CInventory *this_ptr,CDemonActor *actor_ptr);
-CLightGun * __cdecl core_inv_cpp_CInventory_getActiveLightGun_FUN_004dccb0(CInventory *this_ptr);
+CGasMask * __cdecl core_inv_cpp_CInventory_getActiveGasMask_FUN_004dccb0(CInventory *this_ptr);
 void __cdecl core_inv_cpp_CInventory_updateInventory_FUN_004dccd0(CInventory *this_ptr);
 float __cdecl core_inv_cpp_CInventory_calculateTotalBatteryCharge_FUN_004dcfb0(CInventory *this_ptr,float max_charge);
 void __cdecl core_inv_cpp_CInventory_updateSelectedWeaponAmmoDisplay_FUN_004dd020(CInventory *this_ptr,int ammo_type);

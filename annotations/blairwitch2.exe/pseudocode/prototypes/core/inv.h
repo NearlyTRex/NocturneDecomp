@@ -121,9 +121,9 @@ void __cdecl setupItems(CInventory *this_ptr);
 // Address: 004dc8c0
 int __cdecl CInventory::select(CInventory *this_ptr,CDemonActor *actor_ptr);
 
-// Original: core_inv.cpp_CInventory_getActiveLightGun_FUN_004dccb0
+// Original: core_inv.cpp_CInventory_getActiveGasMask_FUN_004dccb0
 // Address: 004dccb0
-CLightGun * __cdecl CInventory::getActiveLightGun(CInventory *this_ptr);
+CGasMask * __cdecl CInventory::getActiveGasMask(CInventory *this_ptr);
 
 // Original: core_inv.cpp_CInventory_updateInventory_FUN_004dccd0
 // Address: 004dccd0

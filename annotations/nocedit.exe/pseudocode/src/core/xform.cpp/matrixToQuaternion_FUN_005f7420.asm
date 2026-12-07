@@ -1,10 +1,10 @@
 ; *****************************************************************************
 ;                               FUNCTION
 ; *****************************************************************************
-; CQuaternion4f * __stack_esi core_xform_cpp_matrixToQuaternion_FUN_005f7420(CMatrix3x3f *matrix_in,CQuaternion4f *quat_out)
+; CQuaternion4f * __stack_esi core_xform_cpp_matrixToQuaternion_FUN_005f7420(CMatrix3x4f *matrix_in,CQuaternion4f *quat_out)
 ;
 ; Parameters:
-; CMatrix3x3f *    Stack[0x4]:4   matrix_in
+; CMatrix3x4f *    Stack[0x4]:4   matrix_in
 ; Local Variables:
 ; float            Stack[-0x48]:4  local_48
 ; float            Stack[-0x44]:4  local_44

@@ -29,6 +29,6 @@ void __cdecl core_inv_cpp_CInventory_clear_FUN_004f6fa0(CInventory *this_ptr)
   this_ptr->goggles_ptr = (CGoggles *)0x0;
   this_ptr->show_compass = 0;
   this_ptr->show_sps = 0;
-  this_ptr->light_gun_ptr = (CLightGun *)0x0;
+  this_ptr->gas_mask_ptr = (CGasMask *)0x0;
   return;
 }

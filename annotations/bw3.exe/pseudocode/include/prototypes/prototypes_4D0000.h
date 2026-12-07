@@ -13,6 +13,7 @@
 #include "types/classes/CDemonActor.h"
 #include "types/classes/CDemonActorType.h"
 #include "types/classes/CEnemy.h"
+#include "types/classes/CGasMask.h"
 #include "types/classes/CGround.h"
 #include "types/classes/CGun.h"
 #include "types/classes/CHeal.h"
@@ -257,7 +258,7 @@ void __cdecl core_inv_cpp_CInventory_load_FUN_004dc750(CInventory *this_ptr,_FIL
 void __cdecl core_inv_cpp_CInventory_loadItems_FUN_004dca90(CInventory *this_ptr);
 void __cdecl core_inv_cpp_setupItems_FUN_004dcad0(CInventory *this_ptr);
 int __cdecl core_inv_cpp_CInventory_select_FUN_004dcb40(CInventory *this_ptr,CDemonActor *actor_ptr);
-void * __cdecl core_inv_cpp_CInventory_getActiveLightGun_FUN_004dcda0(CInventory *this_ptr);
+CGasMask * __cdecl core_inv_cpp_CInventory_getActiveGasMask_FUN_004dcda0(CInventory *this_ptr);
 void __cdecl core_inv_cpp_CInventory_updateInventory_FUN_004dcdb0(CInventory *this_ptr);
 void __cdecl core_inv_cpp_CInventory_updateSelectedWeaponAmmoDisplay_FUN_004dd2d0(CInventory *this_ptr,int ammo_type);
 int __cdecl core_inv_cpp_CInventory_isWeaponInCategory_FUN_004dd310(CInventory *this_ptr,CDemonActor *weapon_actor,int weapon_category);

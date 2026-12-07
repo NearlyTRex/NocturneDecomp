@@ -14,10 +14,7 @@ void __cdecl core_course_cpp_CCourse_importMatrices_FUN_00442ea0(CCourse *this_p
   int iVar2;
   CCourseFrame *pCVar3;
   int iVar4;
-  CMatrix3x3f local_58;
-  float local_34;
-  float local_30;
-  float local_2c;
+  CMatrix3x4f local_58;
   CQuaternion4f local_28;
   CVector3f local_18;
   
@@ -29,7 +26,7 @@ void __cdecl core_course_cpp_CCourse_importMatrices_FUN_00442ea0(CCourse *this_p
   do {
     shape_edittool_cpp_CEditorTools_updatePercentage_FUN_004a0530
               (g_CEditorToolsPtr,(float)iVar4,(float)this_ptr->len);
-    iVar2 = _fscanf(file_handle,"%f,%f,%f\n",&local_58.m[0].x,&local_58.m[1].y,&local_58.m[2].z);
+    iVar2 = _fscanf(file_handle,"%f,%f,%f\n",&local_58.m[0].w,&local_58.m[1].w,&local_58.m[2].w);
     if (iVar2 == 3) goto LAB_00442f35;
     do {
       do {
@@ -38,22 +35,22 @@ void __cdecl core_course_cpp_CCourse_importMatrices_FUN_00442ea0(CCourse *this_p
           g_CurrentLineNumber = 450;
           core_main_c_displayErrorAndQuit_FUN_00506f10("CCourse::importMatrices - file is corrupt on frame %d!",iVar4);
 LAB_00442f35:
-          iVar2 = _fscanf(file_handle,"%f,%f,%f\n",&local_58.m[0].y,&local_58.m[1].z,
-                             &local_34);
+          iVar2 = _fscanf(file_handle,"%f,%f,%f\n",&local_58.m[0].x,&local_58.m[1].x,
+                             &local_58.m[2].x);
         } while (iVar2 != 3);
-        iVar2 = _fscanf(file_handle,"%f,%f,%f\n",&local_58.m[0].z,&local_58.m[2].x,&local_30);
+        iVar2 = _fscanf(file_handle,"%f,%f,%f\n",&local_58.m[0].y,&local_58.m[1].y,&local_58.m[2].y);
       } while (iVar2 != 3);
-      iVar2 = _fscanf(file_handle,"%f,%f,%f\n",&local_58.m[1].x,&local_58.m[2].y,&local_2c);
+      iVar2 = _fscanf(file_handle,"%f,%f,%f\n",&local_58.m[0].z,&local_58.m[1].z,&local_58.m[2].z);
     } while (iVar2 != 3);
-    core_xform_cpp_orthonormalizeMatrix3x3_FUN_005f6690(&local_58,0);
-    local_18.x = local_58.m[1].x;
-    local_18.y = local_58.m[2].y;
-    local_18.z = local_2c;
+    core_xform_cpp_orthonormalizeMatrix3x4_FUN_005f6690(&local_58,0);
+    local_18.x = local_58.m[0].z;
+    local_18.y = local_58.m[1].z;
+    local_18.z = local_58.m[2].z;
     pCVar3 = this_ptr->frames + iVar4;
     if (pCVar3 != (CCourseFrame *)&local_18) {
-      (pCVar3->pos).x = local_58.m[1].x;
-      (pCVar3->pos).y = local_58.m[2].y;
-      (pCVar3->pos).z = local_2c;
+      (pCVar3->pos).x = local_58.m[0].z;
+      (pCVar3->pos).y = local_58.m[1].z;
+      (pCVar3->pos).z = local_58.m[2].z;
     }
     core_xform_cpp_matrixToQuaternion_FUN_005f7420(&local_58,&local_28);
     pCVar1 = &this_ptr->frames[iVar4].orient;

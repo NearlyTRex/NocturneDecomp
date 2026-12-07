@@ -1,11 +1,11 @@
 ; *****************************************************************************
 ;                               FUNCTION
 ; *****************************************************************************
-; CVector3f * __cdecl core_xform_cpp_quaternionToEulerAnglesZYX_FUN_005f7af0(CQuaternion4f *quat_in,CVector3f *vector_out)
+; CVector3f * __cdecl core_xform_cpp_quaternionToEulerAnglesZYX_FUN_005f7af0(CVector3f *euler_out,CQuaternion4f *quat_in)
 ;
 ; Parameters:
-; CQuaternion4f *  Stack[0x4]:4   quat_in
-; CVector3f *      Stack[0x8]:4   vector_out
+; CVector3f *      Stack[0x4]:4   euler_out
+; CQuaternion4f *  Stack[0x8]:4   quat_in
 ; Local Variables:
 ; CMatrix3x4f      Stack[-0x34]:48  local_34
 ;

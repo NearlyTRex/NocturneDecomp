@@ -14,7 +14,7 @@ int __cdecl core_inv_cpp_CInventory_select_FUN_004f9bd0(CInventory *this_ptr,CDe
   CDemonActor *pCVar3;
   char *pcVar4;
   CGoggles *pCVar5;
-  CLightGun *pCVar6;
+  CGasMask *pCVar6;
   char *pcVar7;
   char *pcVar8;
   byte bVar9;
@@ -33,12 +33,11 @@ int __cdecl core_inv_cpp_CInventory_select_FUN_004f9bd0(CInventory *this_ptr,CDe
     if (iVar2 == 0) {
       iVar2 = core_actor_cpp_isOfClass_FUN_0040c550(actor_ptr,"CGasMask");
       if (iVar2 != 0) {
-        pCVar6 = (CLightGun *)
+        pCVar6 = (CGasMask *)
                  core_actor_cpp_castToClassHash_FUN_0040c600
                            (actor_ptr,g_CGasMaskClassInfo.name_hash);
-        (pCVar6->base).weapon_state =
-             (uint)((pCVar6->base).weapon_state == WEAPON_STATE_LYING_AROUND);
-        this_ptr->light_gun_ptr = pCVar6;
+        pCVar6->carrier = (CDemonActor *)(uint)(pCVar6->carrier == (CDemonActor *)0x0);
+        this_ptr->gas_mask_ptr = pCVar6;
         return 0;
       }
       iVar2 = core_actor_cpp_isOfClass_FUN_0040c550(actor_ptr,"CGoggles");

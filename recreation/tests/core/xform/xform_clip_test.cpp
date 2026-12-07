@@ -171,5 +171,44 @@ TEST(XformClip, APlaneInterpolatorLeavesWhatItDoesNotCarry) {
     EXPECT_EQ(vertex_out.g, 7);
 }
 
+// A triangle past one side only: each stage cuts its own side, replacing what output held.
+TEST(XformClip, EachStageCutsItsOwnSide) {
+    using Stage =
+        void (*)(std::span<const SRenderVertex>, std::uint32_t, std::vector<SRenderVertex> &);
+    const auto cutAt = [](Stage stage, const std::vector<SRenderVertex> &triangle) {
+        std::vector<SRenderVertex> output{outside(1, 2, 3)};
+        stage(triangle, 0, output);
+        return getPoints(output);
+    };
+    const std::vector<SRenderVertex> past_right{outside(0, 0, 10), outside(20, 0, 10),
+                                                outside(0, 5, 10)};
+    EXPECT_EQ(cutAt(clipPolygonStage1, past_right),
+              (std::vector<SEyePoint>{{.x = 0, .y = 0, .z = 10},
+                                      {.x = 10, .y = 0, .z = 10},
+                                      {.x = 10, .y = 2, .z = 10},
+                                      {.x = 0, .y = 5, .z = 10}}));
+    const std::vector<SRenderVertex> past_left{outside(0, 0, 10), outside(-20, 0, 10),
+                                               outside(0, 5, 10)};
+    EXPECT_EQ(cutAt(clipPolygonStage2, past_left).at(1), (SEyePoint{.x = -10, .y = 0, .z = 10}));
+    const std::vector<SRenderVertex> past_top{outside(0, 0, 10), outside(0, 20, 10),
+                                              outside(5, 0, 10)};
+    EXPECT_EQ(cutAt(clipPolygonStage3, past_top).at(1), (SEyePoint{.x = 0, .y = 10, .z = 10}));
+    const std::vector<SRenderVertex> past_bottom{outside(0, 0, 10), outside(0, -20, 10),
+                                                 outside(5, 0, 10)};
+    EXPECT_EQ(cutAt(clipPolygonStage4, past_bottom).at(1), (SEyePoint{.x = 0, .y = -10, .z = 10}));
+}
+
+TEST(XformClip, ClampingPullsXOntoTheViewThenYWhenXWasOnIt) {
+    std::vector<SRenderVertex> points{outside(5, 5, 0),   outside(20, 30, 10), outside(-20, 30, 10),
+                                      outside(3, 20, 10), outside(3, -20, 10), outside(3, 4, 10)};
+    clampClippedVertices(points);
+    EXPECT_EQ(getPoints(points), (std::vector<SEyePoint>{{.x = 0, .y = 0, .z = 1},
+                                                         {.x = 10, .y = 30, .z = 10},
+                                                         {.x = -10, .y = 30, .z = 10},
+                                                         {.x = 3, .y = 10, .z = 10},
+                                                         {.x = 3, .y = -10, .z = 10},
+                                                         {.x = 3, .y = 4, .z = 10}}));
+}
+
 } // namespace
 } // namespace nocturne::core

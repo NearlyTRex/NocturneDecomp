@@ -55,10 +55,11 @@ protected:
 template <class TCharacter>
 class CDrawnModelledCharacterFixture : public CActorRenderFixtureOn<CCharacterModelFixture> {
 protected:
-    // As givenCharacterModel of one part, but with a triangle on the root, a face to light.
+    // As givenCharacterModel, but with a triangle on the root, a face to light.
     void givenDrawableModel(std::string_view model, std::span<const std::string_view> bones,
-                            std::span<const std::string_view> motions = kStandMotion) {
-        SDfmFile file = characterModelFile(bones, kOnePart, "", motions);
+                            std::span<const std::string_view> motions = kStandMotion,
+                            std::span<const std::string_view> parts = kOnePart) {
+        SDfmFile file = characterModelFile(bones, parts, "", motions);
         file.lods = "3,1,0,100,0\n";
         file.vertices = "1\n0,1,0,0,0\n1\n0,1,1,0,0\n1\n0,1,0,1,0\n";
         file.tris = "0,0,0,0,1,0,0,2,0,0\n";

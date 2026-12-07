@@ -29,7 +29,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 | 8 | `renderMenuAndGetChoice`, `CMoon::free`, `CSound::reset`, `CEditorTools::showFileSelectionDialog` | 8 | 63 | 5314 | 61 | 2 | 96.8% | 26 | 12 |
 | 9 | `CPickList::enableItem`, `CEventList::resetGameFlags`, `CLevelLoader::show`, `CDemonMission::load` | 15 | 56 | 3298 | 37 | 10 | 66.0% | 28 | 11 |
 | 10 | `CDemonMission::createHeros`, `CDemonMission::prepareAllActors`, `CEventList::reset`, `CDemonMission::loadSet` | 15 | 42 | 5112 | 35 | 6 | 83.3% | 24 | 17 |
-| 11 | `CScript::loadScript` | 63 | 579 | 67400 | 210 | 67 | 36.2% | 268 | 63 |
+| 11 | `CScript::loadScript` | 63 | 579 | 67400 | 213 | 67 | 36.7% | 268 | 64 |
 | 12 | `CDemonMission::loadScript`, `CScript::executeInitSection`, `CDemonMission::startMission`, `CDemonMission::buildActiveSetActorList`, `CConsole::reset`, `CEditorTools::displayMemoryDiagnostics`, `CGame::setGameRes`, `CDemonLight::init`, `CDemonSet::initScene` | 12 | 26 | 1658 | 20 | 6 | 76.9% | 14 | 8 |
 | 13 | `CFireEffect::init`, `CDemonSet::loadMasterLightStates`, `CDemonSet::setGamma`, `CGame::clearOverlay`, `CGame::loadAssets` | 7 | 27 | 735 | 17 | 2 | 62.9% | 7 | 1 |
 | 14 | `CNetGame::syncPlayers`, `CNetGame::processServerFrame`, `CLevelLoader::cleanup`, `CKeys::toggleInputMask`, `CGame::processHotkeys` | 17 | 51 | 5302 | 27 | 15 | 52.9% | 19 | 13 |
@@ -48,10 +48,10 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 | 27 | Not reached from startup: `core/` (part 5 of 9) | 21 | 261 | 17995 | 69 | 15 | 26.4% | 146 | 23 |
 | 28 | Not reached from startup: `core/` (part 6 of 9) | 17 | 297 | 21844 | 48 | 12 | 16.1% | 132 | 19 |
 | 29 | Not reached from startup: `core/` (part 7 of 9) | 20 | 296 | 26063 | 90 | 17 | 30.4% | 161 | 48 |
-| 30 | Not reached from startup: `core/` (part 8 of 9) | 20 | 300 | 31826 | 47 | 9 | 15.6% | 162 | 15 |
-| 31 | Not reached from startup: `core/` (part 9 of 9) | 5 | 111 | 10905 | 30 | 10 | 27.0% | 68 | 17 |
+| 30 | Not reached from startup: `core/` (part 8 of 9) | 20 | 300 | 31826 | 47 | 10 | 15.6% | 162 | 15 |
+| 31 | Not reached from startup: `core/` (part 9 of 9) | 5 | 111 | 10905 | 65 | 10 | 58.5% | 68 | 28 |
 | 32 | Not reached from startup: `wincore/` | 2 | 12 | 521 | 4 | 0 | 33.3% | 3 | 3 |
-| | **All** | | **4487** | **402625** | **1443** | **280** | **32.1%** | **2032** | **453** |
+| | **All** | | **4487** | **402625** | **1481** | **281** | **33.0%** | **2032** | **465** |
 
 ## Step 0: Math value types
 
@@ -2107,16 +2107,16 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [ ] `renderBrokenGlass` 0x004e9ca0 (141)
     - BW: [ ] bw1 0x004e1db0 (logic-change); [ ] bw2 0x004c5640 (logic-change); [ ] bw3 0x004ca940 (logic-change)
 
-### `core/xform.cpp` (7 functions, 1005 instructions, 4 done, 0 partial)
+### `core/xform.cpp` (7 functions, 1005 instructions, 7 done, 0 partial)
 - free functions
   - [x] `multiplyMatrix3x4` 0x005f4f10 (165)
   - [x] `buildMatrixFromEulerAndPosition` 0x005f5390 (112)
     - BW: [x] bw1 0x005b5620 = bw2 0x00591ad0 = bw3 0x00583800 (logic-change)
-  - [ ] `buildMatrixFromEulerAndPositionDirect` 0x005f54c0 (88)
-    - BW: [ ] bw1 0x005b5760 = bw2 0x00591c10 = bw3 0x00583940 (logic-change)
-  - [ ] `matrixToEulerAnglesZYX` 0x005f5bd0 (376)
+  - [x] `buildMatrixFromEulerAndPositionDirect` 0x005f54c0 (88)
+    - BW: [x] bw1 0x005b5760 = bw2 0x00591c10 = bw3 0x00583940 (logic-change)
+  - [x] `matrixToEulerAnglesZYX` 0x005f5bd0 (376)
     - BW: [ ] bw1 0x005b5dd0 = bw2 0x00592280 = bw3 0x00583fb0 (logic-change)
-  - [ ] `setIdentityMatrix3x4` 0x005f5100 (14)
+  - [x] `setIdentityMatrix3x4` 0x005f5100 (14)
   - [x] `determinant` 0x005f61c0 (27)
   - [x] `inverse` 0x005f6210 (223)
     - BW: [x] bw1 0x005b6380 = bw2 0x00592830 = bw3 0x00584560 (logic-change)
@@ -6989,7 +6989,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [ ] bw1 0x004f9f10 (logic-change); [ ] bw2 0x004dccd0 (logic-change); [ ] bw3 0x004dcdb0 (logic-change)
   - [ ] `createAmmoFromWeapon` 0x004fe900 (70)
     - BW: [ ] bw1 0x004f8b70 (logic-change); [ ] bw2 0x004db760 (logic-change); [ ] bw3 0x004db8d0 (logic-change)
-  - [ ] `getActiveLightGun` 0x004ffab0 (11)
+  - [ ] `getActiveGasMask` 0x004ffab0 (11)
     - BW: [ ] bw3 0x004dcda0 (logic-change)
   - [ ] `autoUseHealthItem` 0x00501570 (67)
     - BW: [ ] bw2 0x004df010 (logic-change)
@@ -8254,7 +8254,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 
 ## Step 30: Not reached from startup: `core/` (part 8 of 9)
 
-### `core/stranger.cpp` (57 functions, 13459 instructions, 9 done, 2 partial)
+### `core/stranger.cpp` (57 functions, 13459 instructions, 9 done, 3 partial)
 - class `CStranger`
   - [~] `ctor` 0x005bb120 (207)
     - deferred: naming the gun's model gat.kfm, with the weapon classes
@@ -8317,7 +8317,11 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [x] bw1 0x0058a320 = bw2 0x00567840 (logic-change)
   - [x] `archive` 0x005c2fe0 (86)
     - BW: [x] bw1 0x0058e240 (operand-change); [x] bw2 0x0056b600 (operand-change)
-  - [ ] `renderOpaque` 0x005c3150 (463)
+  - [~] `renderOpaque` 0x005c3150 (463)
+    - deferred: his cloth put back at rest while his head is hidden, outside the shadow pass, with CClothList::reset
+    - deferred: the laser along his throw once its layer action is past 0.99, from his weapon or what his left hand carries, with CStranger::getThrowDirection
+    - deferred: the weapon's aim beam once its layer action is past 0.95, or a shotgun's while it is pumped, the second of the pair of guns drawn in his left hand with its own beam, and the weapon put back in his right hand, with CWeapon::renderAimBeam and CStranger::updateWeaponPosition
+    - deferred: the gas mask on his face or in his right hand, with CInventory::select, which holds it
     - BW: [ ] bw1 0x0058e3c0 (logic-change); [ ] bw2 0x0056b770 (logic-change)
   - [x] `renderTransparent` 0x005c3710 (19)
   - [ ] `processDamage` 0x005c48b0 (245)
@@ -8912,69 +8916,69 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [x] bw1 0x005af2a0 (logic-change); [x] bw2 0x0058b750 (logic-change); [x] bw3 0x0057d520 (logic-change)
   - [x] `staticInit` 0x005efb70 (23)
 
-### `core/xform.cpp` (42 functions, 2952 instructions, 7 done, 0 partial)
+### `core/xform.cpp` (42 functions, 2952 instructions, 42 done, 0 partial)
 - free functions
   - [x] `getTranslation` 0x005f6110 (15)
     - BW: [x] bw1 0x005b6270 = bw2 0x00592720 = bw3 0x00584450 (logic-change)
-  - [ ] `matrixToQuaternion` 0x005f7420 (205)
-    - BW: [ ] bw1 0x005b75a0 = bw2 0x00593a50 = bw3 0x00585780 (logic-change)
-  - [ ] `lerpMatrix3x4` 0x005f7140 (188)
-    - BW: [ ] bw1 0x005b72c0 = bw2 0x00593770 = bw3 0x005854a0 (logic-change)
+  - [x] `matrixToQuaternion` 0x005f7420 (205)
+    - BW: [x] bw1 0x005b75a0 = bw2 0x00593a50 = bw3 0x00585780 (logic-change)
+  - [x] `lerpMatrix3x4` 0x005f7140 (188)
+    - BW: [x] bw1 0x005b72c0 = bw2 0x00593770 = bw3 0x005854a0 (logic-change)
   - [x] `negateFirstComponent` 0x005f75e0 (31)
     - BW: [x] bw1 0x005b7750 = bw2 0x00593c00 = bw3 0x00585930 (logic-change)
   - [x] `multiplyQuaternion` 0x005f7640 (82)
     - BW: [x] bw1 0x005b77b0 = bw2 0x00593c60 = bw3 0x00585990 (logic-change)
-  - [ ] `quaternionFromAngleX` 0x005f79b0 (33)
-    - BW: [ ] bw1 0x005b7af0 = bw2 0x00593fa0 = bw3 0x00585cd0 (logic-change)
-  - [ ] `quaternionFromAngleY` 0x005f79f0 (33)
-    - BW: [ ] bw1 0x005b7b30 = bw2 0x00593fe0 = bw3 0x00585d10 (logic-change)
-  - [ ] `buildRotationX` 0x005f6c40 (39)
-  - [ ] `buildRotationY` 0x005f6cc0 (37)
+  - [x] `quaternionFromAngleX` 0x005f79b0 (33)
+    - BW: [x] bw1 0x005b7af0 = bw2 0x00593fa0 = bw3 0x00585cd0 (logic-change)
+  - [x] `quaternionFromAngleY` 0x005f79f0 (33)
+    - BW: [x] bw1 0x005b7b30 = bw2 0x00593fe0 = bw3 0x00585d10 (logic-change)
+  - [x] `buildRotationX` 0x005f6c40 (39)
+  - [x] `buildRotationY` 0x005f6cc0 (37)
   - [x] `setIdentityQuaternion` 0x005f7620 (6)
   - [x] `setRotationScaleIdentity` 0x005f5190 (11)
-  - [ ] `eulerToQuaternion` 0x005f7b20 (43)
+  - [x] `eulerToQuaternion` 0x005f7b20 (43)
     - BW: [ ] bw1 0x005b7ed0 = bw2 0x00594380 = bw3 0x005860b0 (logic-change)
   - [x] `quaternionToEulerAngles` 0x005f7ac0 (18)
     - BW: [ ] bw1 0x005b7c00 = bw2 0x005940b0 = bw3 0x00585de0 (logic-change)
-  - [ ] `transformVector3x4InPlace` 0x005f4e20 (49)
-  - [ ] `quaternionToAxisAngle` 0x005f7730 (68)
-    - BW: [ ] bw1 0x005b78a0 = bw2 0x00593d50 = bw3 0x00585a80 (logic-change)
-  - [ ] `quaternionFromAxisAngle` 0x005f7a70 (39)
-    - BW: [ ] bw1 0x005b7bb0 = bw2 0x00594060 = bw3 0x00585d90 (logic-change)
-  - [ ] `quaternionFromAngleZ` 0x005f7a30 (33)
-    - BW: [ ] bw1 0x005b7b70 = bw2 0x00594020 = bw3 0x00585d50 (logic-change)
-  - [ ] `buildXFlipMatrix` 0x005f6ee0 (27)
-  - [ ] `buildZFlipMatrix` 0x005f6fa0 (27)
-  - [ ] `transformVector3x3` 0x005f4eb0 (32)
-  - [ ] `multiplyMatrix3x4InPlace` 0x005f50c0 (49)
-  - [ ] `normalizeMatrix` 0x005f51e0 (164)
-    - BW: [ ] bw1 0x005b54d0 = bw2 0x00591980 = bw3 0x005836b0 (logic-change)
+  - [x] `transformVector3x4InPlace` 0x005f4e20 (49)
+  - [x] `quaternionToAxisAngle` 0x005f7730 (68)
+    - BW: [x] bw1 0x005b78a0 = bw2 0x00593d50 = bw3 0x00585a80 (logic-change)
+  - [x] `quaternionFromAxisAngle` 0x005f7a70 (39)
+    - BW: [x] bw1 0x005b7bb0 = bw2 0x00594060 = bw3 0x00585d90 (logic-change)
+  - [x] `quaternionFromAngleZ` 0x005f7a30 (33)
+    - BW: [x] bw1 0x005b7b70 = bw2 0x00594020 = bw3 0x00585d50 (logic-change)
+  - [x] `buildXFlipMatrix` 0x005f6ee0 (27)
+  - [x] `buildZFlipMatrix` 0x005f6fa0 (27)
+  - [x] `transformVector3x3` 0x005f4eb0 (32)
+  - [x] `multiplyMatrix3x4InPlace` 0x005f50c0 (49)
+  - [x] `normalizeMatrix` 0x005f51e0 (164)
+    - BW: [x] bw1 0x005b54d0 = bw2 0x00591980 = bw3 0x005836b0 (logic-change)
   - [x] `angleFromSinCos` 0x005f55c0 (75)
     - BW: [ ] bw1 0x005b5860 = bw2 0x00591d10 = bw3 0x00583a40 (logic-change)
-  - [ ] `invertAndGetTranslation` 0x005f6140 (53)
-    - BW: [ ] bw1 0x005b62b0 = bw2 0x00592760 = bw3 0x00584490 (logic-change)
-  - [ ] `inverseInPlace` 0x005f6190 (15)
-  - [ ] `computeOrthogonalityError` 0x005f6460 (184)
-  - [ ] `orthonormalizeMatrix3x3` 0x005f6690 (399)
-  - [ ] `hasNegativeDeterminant` 0x005f6be0 (35)
-  - [ ] `buildRotationZ` 0x005f6d40 (40)
-  - [ ] `buildTranslationMatrix` 0x005f6dc0 (31)
-  - [ ] `buildUniformScaleMatrix` 0x005f6e20 (26)
-  - [ ] `buildScaleMatrix` 0x005f6e80 (30)
-  - [ ] `buildYFlipMatrix` 0x005f6f40 (29)
-  - [ ] `buildMirrorTransform` 0x005f7000 (193)
-  - [ ] `multiplyQuaternionInPlace` 0x005f7700 (31)
-    - BW: [ ] bw2 0x00593d20 (logic-change)
-  - [ ] `quaternionToEulerAnglesZYX` 0x005f7af0 (18)
+  - [x] `invertAndGetTranslation` 0x005f6140 (53)
+    - BW: [x] bw1 0x005b62b0 = bw2 0x00592760 = bw3 0x00584490 (logic-change)
+  - [x] `inverseInPlace` 0x005f6190 (15)
+  - [x] `computeOrthogonalityError` 0x005f6460 (184)
+  - [x] `orthonormalizeMatrix3x4` 0x005f6690 (399)
+  - [x] `hasNegativeDeterminant` 0x005f6be0 (35)
+  - [x] `buildRotationZ` 0x005f6d40 (40)
+  - [x] `buildTranslationMatrix` 0x005f6dc0 (31)
+  - [x] `buildUniformScaleMatrix` 0x005f6e20 (26)
+  - [x] `buildScaleMatrix` 0x005f6e80 (30)
+  - [x] `buildYFlipMatrix` 0x005f6f40 (29)
+  - [x] `buildMirrorTransform` 0x005f7000 (193)
+  - [x] `multiplyQuaternionInPlace` 0x005f7700 (31)
+    - BW: [x] bw2 0x00593d20 (logic-change)
+  - [x] `quaternionToEulerAnglesZYX` 0x005f7af0 (18)
     - BW: [ ] bw1 0x005b7d60 = bw2 0x00594210 = bw3 0x00585f40 (logic-change)
-  - [ ] `eulerToQuaternionIndirect` 0x005f7b70 (43)
+  - [x] `eulerToQuaternionIndirect` 0x005f7b70 (43)
     - BW: [ ] bw1 0x005b7ff0 = bw2 0x005944a0 = bw3 0x005861d0 (logic-change)
-  - [ ] `clipPolygonStage1` 0x005f7ed0 (117)
-  - [ ] `clipPolygonStage2` 0x005f8040 (120)
-  - [ ] `clipPolygonStage3` 0x005f81c0 (117)
-  - [ ] `clipPolygonStage4` 0x005f8330 (120)
-    - BW: [ ] bw1 0x005b9da0 (logic-change)
-  - [ ] `clampClippedVertices` 0x005f84a0 (47)
+  - [x] `clipPolygonStage1` 0x005f7ed0 (117)
+  - [x] `clipPolygonStage2` 0x005f8040 (120)
+  - [x] `clipPolygonStage3` 0x005f81c0 (117)
+  - [x] `clipPolygonStage4` 0x005f8330 (120)
+    - BW: [x] bw1 0x005b9da0 (logic-change)
+  - [x] `clampClippedVertices` 0x005f84a0 (47)
 
 ### `core/zombie.cpp` (25 functions, 4452 instructions, 6 done, 3 partial)
 - class `CZombie`

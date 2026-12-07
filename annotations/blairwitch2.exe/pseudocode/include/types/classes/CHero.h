@@ -6,9 +6,9 @@
 struct CAmmo;
 struct CBoxActor;
 struct CDoor;
+struct CGasMask;
 struct CLadder;
 struct CLever;
-struct CLightGun;
 
 // Dependencies
 #include "system/basetypes.h"

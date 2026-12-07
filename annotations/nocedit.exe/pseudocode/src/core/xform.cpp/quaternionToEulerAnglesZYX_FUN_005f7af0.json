@@ -28,7 +28,7 @@
     ],
     "convention": "__cdecl",
     "name": "core_xform.cpp_quaternionToEulerAnglesZYX_FUN_005f7af0",
-    "signature": "CVector3f * __cdecl core_xform_cpp_quaternionToEulerAnglesZYX_FUN_005f7af0(CQuaternion4f *quat_in,CVector3f *vector_out)"
+    "signature": "CVector3f * __cdecl core_xform_cpp_quaternionToEulerAnglesZYX_FUN_005f7af0(CVector3f *euler_out,CQuaternion4f *quat_in)"
   },
   "function_calls": [
     {
@@ -116,17 +116,17 @@
       },
       {
         "is_param": true,
-        "name": "quat_in",
+        "name": "euler_out",
         "offset": 4,
         "size": 4,
-        "type": "CQuaternion4f *"
+        "type": "CVector3f *"
       },
       {
         "is_param": true,
-        "name": "vector_out",
+        "name": "quat_in",
         "offset": 8,
         "size": 4,
-        "type": "CVector3f *"
+        "type": "CQuaternion4f *"
       }
     ]
   },

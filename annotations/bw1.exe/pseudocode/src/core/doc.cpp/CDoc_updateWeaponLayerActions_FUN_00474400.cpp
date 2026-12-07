@@ -14,7 +14,7 @@ void __cdecl core_doc_cpp_CDoc_updateWeaponLayerActions_FUN_00474400(CDoc *this_
   CWeapon *this_ptr_01;
   float fVar2;
   CGame *pCVar3;
-  CLightGun *pCVar4;
+  CGasMask *pCVar4;
   CGoggles *pCVar5;
   uint uVar6;
   CMotionList *pCVar7;
@@ -78,8 +78,8 @@ void __cdecl core_doc_cpp_CDoc_updateWeaponLayerActions_FUN_00474400(CDoc *this_
     this_ptr->guns_drawn = 0;
   }
   this_ptr_00 = &(this_ptr->base).inventory;
-  pCVar4 = core_inv_cpp_CInventory_getActiveLightGun_FUN_004f9ed0(this_ptr_00);
-  local_28 = (uint)(pCVar4 != (CLightGun *)0x0);
+  pCVar4 = core_inv_cpp_CInventory_getActiveGasMask_FUN_004f9ed0(this_ptr_00);
+  local_28 = (uint)(pCVar4 != (CGasMask *)0x0);
   pCVar5 = core_inv_cpp_CInventory_getActiveGoggles_FUN_004f9ef0(this_ptr_00);
   local_24 = (CWeapon *)(uint)(pCVar5 != (CGoggles *)0x0);
   local_34 = &(this_ptr->base).base.model.base;

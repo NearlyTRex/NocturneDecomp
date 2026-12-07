@@ -1127,10 +1127,10 @@ struct SMaskArm {
 // Per hero slot.
 SMaskArm s_mask_arm[NOCTURNE_HERO_SLOTS];
 
-// The inventory's gas mask: CInventory::select stores it in light_gun_ptr.
+// The inventory's gas mask, which CInventory::select stores.
 CGasMask *inventory_mask(CGabriella *gabriella) {
     return (CGasMask *)core_actor_cpp_castToClassHash_FUN_0040c790(
-        (CDemonActor *)(gabriella->base).inventory.light_gun_ptr, g_CGasMaskClassInfo.name_hash);
+        (CDemonActor *)(gabriella->base).inventory.gas_mask_ptr, g_CGasMaskClassInfo.name_hash);
 }
 
 // CInventory::select's toggle, which CGasMask keeps in `carrier`.

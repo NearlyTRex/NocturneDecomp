@@ -125,6 +125,33 @@ TEST_F(CExtendedFloatAgainstX87, DoublesStoreAsTheX87StoresThem) {
     EXPECT_EQ((X(std::ldexp(1.0, -1022)) * X(std::ldexp(1.5, -10))).toDouble(), tiny(10));
 }
 
+// The root's 64 bits are checked as the double it stores and the exact rest below that double.
+TEST_F(CExtendedFloatAgainstX87, SquareRootsRoundAsTheX87Does) {
+    for (int i = 0; i < 200000; ++i) {
+        const double a = std::fabs(pick());
+        const double b = std::fabs(pick());
+        const long double root = std::sqrt(static_cast<long double>(a) * b);
+        const X x_root = (X(a) * X(b)).sqrt();
+        const auto stored = static_cast<double>(root);
+        ASSERT_EQ(std::bit_cast<std::uint64_t>(x_root.toDouble()),
+                  std::bit_cast<std::uint64_t>(stored))
+            << a << " * " << b;
+        ASSERT_EQ(std::bit_cast<std::uint64_t>((x_root - X(stored)).toDouble()),
+                  std::bit_cast<std::uint64_t>(static_cast<double>(root - stored)))
+            << a << " * " << b;
+    }
+}
+
+TEST(CExtendedFloat, SquareRootsWithTheX87sSpecialCases) {
+    EXPECT_TRUE(X(6.25).sqrt() == X(2.5));
+    EXPECT_TRUE(X(0.25).sqrt() == X(0.5));
+    EXPECT_EQ(storedBits(X(-0.0).sqrt()), 0x80000000U);
+    EXPECT_EQ(storedBits(X(kInfinity).sqrt()), 0x7f800000U);
+    EXPECT_EQ(storedBits(X(-kInfinity).sqrt()), 0xffc00000U);
+    EXPECT_EQ(storedBits(X(-2.0).sqrt()), 0xffc00000U);
+    EXPECT_EQ(storedBits(X(kNaN).sqrt()), 0x7fc00000U);
+}
+
 TEST(CExtendedFloat, StoresDoublesSpecialValues) {
     EXPECT_EQ(std::bit_cast<std::uint64_t>(X(-kNaN).toDouble()), 0xfff8000000000000U);
     EXPECT_EQ(X(kInfinity).toDouble(), kInfinity);

@@ -29,7 +29,7 @@
 ;   core_main.c_displayErrorAndQuit_FUN_00506f10
 ;   core_skeledit.cpp_CBoneStructure_computeLocalMatrices_FUN_0058ac80
 ;   core_xform.cpp_hasNegativeDeterminant_FUN_005f6be0
-;   core_xform.cpp_orthonormalizeMatrix3x3_FUN_005f6690
+;   core_xform.cpp_orthonormalizeMatrix3x4_FUN_005f6690
 ;   crt_stdio.c_fscanf_FUN_005fe7c0
 ;
 ; *****************************************************************************
@@ -179,8 +179,8 @@ section .text
         ;   Label: LAB_0058ab5a
     PUSH EBX                            ; 0058ab5c
     INC ESI                             ; 0058ab5d
-    CALL core_xform.cpp_orthonormalizeMatrix3x3_FUN_005f6690 ; 0058ab5e
-        ;   XREF to: 005f6690 (UNCONDITIONAL_CALL)  ; void core_xform.cpp_orthonormalizeMatrix3x3_FUN_005f6690(CMatrix3x3f * matrix, int preserve_scale)
+    CALL core_xform.cpp_orthonormalizeMatrix3x4_FUN_005f6690 ; 0058ab5e
+        ;   XREF to: 005f6690 (UNCONDITIONAL_CALL)  ; void core_xform.cpp_orthonormalizeMatrix3x4_FUN_005f6690(CMatrix3x4f * matrix, int preserve_scale)
     ADD ESP,0x8                         ; 0058ab63
     JMP 0x0058aa28                      ; 0058ab66
         ;   XREF to: 0058aa28 (UNCONDITIONAL_JUMP)  ; LAB_0058aa28

@@ -82,7 +82,7 @@ CVector3f * __stack_esi core_xform_cpp_invertAndGetTranslation_FUN_00592760(CMat
 double __cdecl core_xform_cpp_determinant_FUN_005927e0(CMatrix3x4f *matrix);
 CMatrix3x4f * __stack_esi core_xform_cpp_inverse_FUN_00592830(CMatrix3x4f *matrix_in,CMatrix3x4f *matrix_out);
 float __cdecl core_xform_cpp_computeOrthogonalityError_FUN_00592a60(CMatrix3x4f *matrix);
-void __cdecl core_xform_cpp_orthonormalizeMatrix3x3_FUN_00592c90(CMatrix3x3f *matrix,int preserve_scale);
+void __cdecl core_xform_cpp_orthonormalizeMatrix3x4_FUN_00592c90(CMatrix3x4f *matrix,int preserve_scale);
 CMatrix3x4f * __stack_esi core_xform_cpp_buildRotationX_FUN_00593240(float angle_radians,CMatrix3x4f *matrix_out);
 CMatrix3x4f * __stack_esi core_xform_cpp_buildRotationY_FUN_005932c0(float angle_radians,CMatrix3x4f *matrix_out);
 CMatrix3x4f * __stack_esi core_xform_cpp_buildXFlipMatrix_FUN_005934e0(float x_offset,CMatrix3x4f *matrix_out);
@@ -91,7 +91,7 @@ CMatrix3x4f * __stack_esi core_xform_cpp_buildZFlipMatrix_FUN_005935a0(float z_o
 CMatrix3x4f * __stack3_esi core_xform_cpp_lerpMatrix3x4_FUN_00593770(CMatrix3x4f *matrix_a,CMatrix3x4f *matrix_b,float t,CMatrix3x4f *matrix_out);
 CQuaternion4f * __cdecl core_xform_cpp_quaternionToMatrix3x3_FUN_005938c0(CMatrix3x4f *matrix_out,CQuaternion4f *quat_in);
 CMatrix3x4f * __stack_esi core_xform_cpp_quaternionToMatrix3x4_FUN_00593a10(CQuaternion4f *quat_in,CMatrix3x4f *matrix_out);
-CQuaternion4f * __stack_esi core_xform_cpp_matrixToQuaternion_FUN_00593a50(CMatrix3x3f *matrix_in,CQuaternion4f *quat_out);
+CQuaternion4f * __stack_esi core_xform_cpp_matrixToQuaternion_FUN_00593a50(CMatrix3x4f *matrix_in,CQuaternion4f *quat_out);
 CQuaternion4f * __stack_esi core_xform_cpp_negateFirstComponent_FUN_00593c00(CQuaternion4f *vector_in,CQuaternion4f *vector_out);
 void __cdecl core_xform_cpp_setIdentityQuaternion_FUN_00593c40(CQuaternion4f *quaternion);
 CQuaternion4f * __stack2_esi core_xform_cpp_multiplyQuaternion_FUN_00593c60(CQuaternion4f *quat1_in,CQuaternion4f *quat2_in,CQuaternion4f *quat_out);
@@ -103,7 +103,7 @@ CQuaternion4f * __stack_esi core_xform_cpp_quaternionFromAngleY_FUN_00593fe0(flo
 CQuaternion4f * __stack_esi core_xform_cpp_quaternionFromAngleZ_FUN_00594020(float angle_radians,CQuaternion4f *quat_out);
 CQuaternion4f * __stack2_esi core_xform_cpp_quaternionFromAxisAngle_FUN_00594060(float angle_radians,CVector3f *axis_ptr,CQuaternion4f *quat_out);
 CVector3f * __stack_esi core_xform_cpp_quaternionToEulerAngles_FUN_005940b0(CQuaternion4f *quat_in,CVector3f *out_euler);
-CVector3f * __stack_esi core_xform_cpp_quaternionToEulerAnglesZYX_FUN_00594210(CQuaternion4f *quat_in,CVector3f *vector_out);
+CVector3f * __stack_esi core_xform_cpp_quaternionToEulerAnglesZYX_FUN_00594210(CQuaternion4f *quat_in,CVector3f *euler_out);
 CQuaternion4f * __stack_esi core_xform_cpp_eulerToQuaternion_FUN_00594380(CVector3f *euler_angles,CQuaternion4f *quat_out);
 CQuaternion4f * __stack_esi core_xform_cpp_eulerToQuaternionIndirect_FUN_005944a0(CVector3f *euler_angles,CQuaternion4f *quat_out);
 void __cdecl core_xform_cpp_clipInterpolateRightPlane_FUN_005945b0(SRenderVertex *vertex_a,SRenderVertex *vertex_b,SRenderVertex *vertex_out);

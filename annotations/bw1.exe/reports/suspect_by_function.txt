@@ -22246,14 +22246,14 @@ core_inv.cpp_CInventory_selectWeapon_FUN_004f8dc0 (1 suspect)
 core_inv.cpp_CInventory_select_FUN_004f9bd0 (8 suspects)
   File: core/inv.cpp
 ====================================================================================================
-  Line 51 [derived_field_index_pun]: (g_CEventListPtr,pCVar3[4].create_event + 0x28);
-  Line 70 [unrolled_strcpy]: do {
-  Line 82 [unrolled_strlen]: do {
-  Line 82 [unrolled_strcat]: do {
-  Line 91 [unrolled_strcpy]: do {
-  Line 103 [unrolled_strlen]: do {
-  Line 103 [unrolled_strcat]: do {
-  Line 112 [unrolled_strcpy]: do {
+  Line 50 [derived_field_index_pun]: (g_CEventListPtr,pCVar3[4].create_event + 0x28);
+  Line 69 [unrolled_strcpy]: do {
+  Line 81 [unrolled_strlen]: do {
+  Line 81 [unrolled_strcat]: do {
+  Line 90 [unrolled_strcpy]: do {
+  Line 102 [unrolled_strlen]: do {
+  Line 102 [unrolled_strcat]: do {
+  Line 111 [unrolled_strcpy]: do {
 
 ====================================================================================================
 core_inv.cpp_CInventory_updateInventory_FUN_004f9f10 (5 suspects)
@@ -32538,7 +32538,7 @@ core_stranger.cpp_CStranger_renderOpaque_FUN_0058e3c0 (49 suspects)
 ====================================================================================================
   Line 2 [warning_type_propagation]: /* WARNING: Type propagation algorithm not settling */
   Line 14 [stack_alignment_array]: float afStackY_10b4 [36];
-  Line 15 [stack_alignment_array]: CLightGun *apCStackY_1024 [912];
+  Line 15 [stack_alignment_array]: CGasMask *apCStackY_1024 [912];
   Line 18 [stack_param]: CVector3f *in_stack_fffffe44;
   Line 69 [pointer_truncation]: *(uint *)((int)&CStack_90 + (uint)bVar6 * -8 + 4) =
   Line 69 [pointer_cast]: *(uint *)((int)&CStack_90 + (uint)bVar6 * -8 + 4) =
@@ -32556,16 +32556,16 @@ core_stranger.cpp_CStranger_renderOpaque_FUN_0058e3c0 (49 suspects)
   Line 80 [pointer_cast]: *(uint *)((int)&CStack_6c + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8) =
   Line 81 [pointer_truncation]: *(uint *)((int)&CStack_cc + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8);
   Line 81 [pointer_cast]: *(uint *)((int)&CStack_cc + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8);
-  Line 168 [pointer_truncation]: *(CLightGun **)((int)&CStack_60 + (uint)bVar6 * -8 + 4) = apCStack_38[(uint)bVar6 * -2 + 3];
-  Line 168 [pointer_cast]: *(CLightGun **)((int)&CStack_60 + (uint)bVar6 * -8 + 4) = apCStack_38[(uint)bVar6 * -2 + 3];
-  Line 169 [pointer_truncation]: *(CLightGun **)((int)&CStack_60 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8) =
-  Line 169 [pointer_cast]: *(CLightGun **)((int)&CStack_60 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8) =
+  Line 168 [pointer_truncation]: *(CGasMask **)((int)&CStack_60 + (uint)bVar6 * -8 + 4) = apCStack_38[(uint)bVar6 * -2 + 3];
+  Line 168 [pointer_cast]: *(CGasMask **)((int)&CStack_60 + (uint)bVar6 * -8 + 4) = apCStack_38[(uint)bVar6 * -2 + 3];
+  Line 169 [pointer_truncation]: *(CGasMask **)((int)&CStack_60 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8) =
+  Line 169 [pointer_cast]: *(CGasMask **)((int)&CStack_60 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8) =
   Line 173 [stack_ref]: (&CStack_18c,pCStack_20 + g_INT_ARRAY_02c83600[0],(CMatrix3x4f *)&stack0xfffffe44);
   Line 174 [stack_ref]: pCVar4 = (CMatrix3x4f *)&stack0xfffffe44;
-  Line 182 [pointer_truncation]: *(CLightGun **)((int)&CStack_84 + (uint)bVar6 * -8 + 4) = apCStack_38[(uint)bVar6 * -2];
-  Line 182 [pointer_cast]: *(CLightGun **)((int)&CStack_84 + (uint)bVar6 * -8 + 4) = apCStack_38[(uint)bVar6 * -2];
-  Line 183 [pointer_truncation]: *(CLightGun **)((int)&CStack_84 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8) =
-  Line 183 [pointer_cast]: *(CLightGun **)((int)&CStack_84 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8) =
+  Line 182 [pointer_truncation]: *(CGasMask **)((int)&CStack_84 + (uint)bVar6 * -8 + 4) = apCStack_38[(uint)bVar6 * -2];
+  Line 182 [pointer_cast]: *(CGasMask **)((int)&CStack_84 + (uint)bVar6 * -8 + 4) = apCStack_38[(uint)bVar6 * -2];
+  Line 183 [pointer_truncation]: *(CGasMask **)((int)&CStack_84 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8) =
+  Line 183 [pointer_cast]: *(CGasMask **)((int)&CStack_84 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8) =
   Line 195 [unrolled_memcpy]: for (iVar3 = 0xc; iVar3 != 0; iVar3 = iVar3 + -1) {
   Line 197 [pointer_cast]: pCVar4 = (CMatrix3x4f *)((int)pCVar4 + ((uint)bVar6 * -2 + 1) * 4);
   Line 197 [pointer_truncation]: pCVar4 = (CMatrix3x4f *)((int)pCVar4 + ((uint)bVar6 * -2 + 1) * 4);

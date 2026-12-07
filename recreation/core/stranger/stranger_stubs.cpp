@@ -19,10 +19,6 @@ void CStranger::process(float /*delta_time*/) {
     notPorted("process");
 }
 
-int CStranger::renderOpaque(const SActorRenderOwners & /*owners*/) {
-    notPorted("renderOpaque");
-}
-
 void CStranger::drop(CDemonActor * /*carrier*/, common::CVector3f * /*drop_position*/) {
     notPorted("drop");
 }

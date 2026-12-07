@@ -88,8 +88,8 @@ void __cdecl core_prye_cpp_CPrye_updateWeaponLayerActions_FUN_00524940(CPrye *th
   this_ptr->guns_drawn = 0;
 LAB_00524997:
   pCVar11 = &(this_ptr->base).inventory;
-  core_inv_cpp_CInventory_getActiveLightGun_FUN_004dcda0(pCVar11);
-  core_inv_cpp_CInventory_getActiveLightGun_FUN_004dcda0(pCVar11);
+  core_inv_cpp_CInventory_getActiveGasMask_FUN_004dcda0(pCVar11);
+  core_inv_cpp_CInventory_getActiveGasMask_FUN_004dcda0(pCVar11);
   local_38 = 0;
   pCStack_34 = &(this_ptr->base).base.model.base;
   local_58 = pCVar11;

@@ -64,7 +64,7 @@
 ;   core_dynamite.cpp_CDynamite_lightFuse_FUN_0047b1e0
 ;   core_event.cpp_CEventList_executeCommands_FUN_0048c150
 ;   core_hero.cpp_CHero_addCarriedItemToInventory_FUN_004d41a0
-;   core_inv.cpp_CInventory_getActiveLightGun_FUN_004dcda0
+;   core_inv.cpp_CInventory_getActiveGasMask_FUN_004dcda0
 ;   core_inv.cpp_CInventory_hasItemOfClass_FUN_004dba80
 ;   core_inv.cpp_CInventory_removeItem_FUN_004dbaa0
 ;   core_mission.cpp_CDemonMission_addActorToList_FUN_004f6930
@@ -106,12 +106,12 @@ section .text
     LEA ESI,[EBX + 0x206e8]             ; 00524997
         ;   Label: LAB_00524997
     PUSH ESI                            ; 0052499d
-    CALL core_inv.cpp_CInventory_getActiveLightGun_FUN_004dcda0 ; 0052499e
-        ;   XREF to: 004dcda0 (UNCONDITIONAL_CALL)  ; void * core_inv.cpp_CInventory_getActiveLightGun_FUN_004dcda0(CInventory * this_ptr)
+    CALL core_inv.cpp_CInventory_getActiveGasMask_FUN_004dcda0 ; 0052499e
+        ;   XREF to: 004dcda0 (UNCONDITIONAL_CALL)  ; CGasMask * core_inv.cpp_CInventory_getActiveGasMask_FUN_004dcda0(CInventory * this_ptr)
     ADD ESP,0x4                         ; 005249a3
     PUSH ESI                            ; 005249a6
-    CALL core_inv.cpp_CInventory_getActiveLightGun_FUN_004dcda0 ; 005249a7
-        ;   XREF to: 004dcda0 (UNCONDITIONAL_CALL)  ; void * core_inv.cpp_CInventory_getActiveLightGun_FUN_004dcda0(CInventory * this_ptr)
+    CALL core_inv.cpp_CInventory_getActiveGasMask_FUN_004dcda0 ; 005249a7
+        ;   XREF to: 004dcda0 (UNCONDITIONAL_CALL)  ; CGasMask * core_inv.cpp_CInventory_getActiveGasMask_FUN_004dcda0(CInventory * this_ptr)
     ADD ESP,0x4                         ; 005249ac
     XOR EAX,EAX                         ; 005249af
     MOV dword ptr [ESP + 0x74],EAX      ; 005249b1
