@@ -13,34 +13,33 @@ void __cdecl core_gabriela_cpp_CGabriella_updateClavicleCollisionAvoidance_FUN_0
   CDemonActor *pCVar1;
   float fVar2;
   int iVar3;
-  uint *puVar4;
-  uint *puVar5;
+  CBoundingBox3D *pCVar4;
+  float *pfVar5;
   byte bVar6;
-  float in_stack_00000010;
-  float afStackY_1030 [986];
-  CBoundingBox3D *in_stack_ffffff50;
-  CBoundingBox3D *in_stack_ffffff58;
+  float afStackY_1038 [988];
+  CBoundingBox3D local_b0;
+  float fStack_98;
+  float fStack_94;
+  float fStack_90;
+  float fStack_8c;
   float fStack_88;
   float fStack_84;
-  float fStack_80;
-  float fStack_7c;
-  float fStack_78;
-  float fStack_74;
+  CBoundingBox3D CStack_80;
+  float fStack_68;
+  float fStack_64;
   float fStack_60;
   float fStack_5c;
   float fStack_58;
   float fStack_54;
   float fStack_50;
-  float fStack_4c;
-  float fStack_48;
-  float fStack_44;
-  float fStack_40;
+  float afStack_4c [4];
+  float fStack_3c;
+  float fStack_38;
   float fStack_34;
-  float fStack_28;
+  float fStack_30;
+  float fStack_2c;
   float fStack_24;
-  float local_20;
-  float local_1c;
-  float local_18;
+  CVector3f local_20;
   
   bVar6 = 0;
   fVar2 = delta_time / 0.5f;
@@ -63,60 +62,59 @@ void __cdecl core_gabriela_cpp_CGabriella_updateClavicleCollisionAvoidance_FUN_0
       core_setcolid_cpp_CDemonSet_ignore_FUN_00559250(g_CDemonSetPtr,pCVar1);
     }
     core_setcolid_cpp_CDemonSet_disableIgnore_FUN_005592b0(g_CDemonSetPtr);
-    local_18 = 0.0;
-    local_1c = 0.0;
-    local_20 = 0.0;
+    local_20.z = 0.0;
+    local_20.y = 0.0;
+    local_20.x = 0.0;
     pCVar1 = (this_ptr->base).base.carry_hands[0].carry_actor;
     if (pCVar1 == (CDemonActor *)0x0) {
-      local_20 = -0.5;
+      local_20.x = -0.5;
     }
     else {
-      (*((pCVar1->vtable)._ub)->getBoundingBox)(pCVar1,in_stack_ffffff50);
-      puVar4 = (uint *)&stack0xffffff58;
-      puVar5 = &stack0xffffffa0;
+      (*((pCVar1->vtable)._ub)->getBoundingBox)(pCVar1,&local_b0);
+      pCVar4 = &local_b0;
+      pfVar5 = &fStack_68;
       for (iVar3 = 6; iVar3 != 0; iVar3 = iVar3 + -1) {
-        *puVar5 = *puVar4;
-        puVar4 = puVar4 + (uint)bVar6 * -2 + 1;
-        puVar5 = puVar5 + (uint)bVar6 * -2 + 1;
+        *pfVar5 = (pCVar4->min).x;
+        pCVar4 = (CBoundingBox3D *)((int)pCVar4 + ((uint)bVar6 * -2 + 1) * 4);
+        pfVar5 = pfVar5 + (uint)bVar6 * -2 + 1;
       }
-      fStack_48 = fStack_54 - fStack_60;
-      fStack_44 = fStack_50 - fStack_5c;
-      fStack_40 = fStack_4c - fStack_58;
-      fStack_24 = fStack_54 - fStack_60;
-      *(uint *)((int)&stack0xffffffe0 + (uint)bVar6 * -8) =
-           *(uint *)((int)&stack0xffffffbc + (uint)bVar6 * -8);
-      *(uint *)((int)&stack0xffffffe4 + (uint)bVar6 * -8 + (uint)bVar6 * -8) =
-           *(uint *)((int)&stack0xffffffc0 + (uint)bVar6 * -8 + (uint)bVar6 * -8);
-      local_18 = -local_1c;
+      fStack_50 = fStack_5c - fStack_68;
+      afStack_4c[0] = fStack_58 - fStack_64;
+      afStack_4c[1] = fStack_54 - fStack_60;
+      fStack_2c = fStack_5c - fStack_68;
+      afStack_4c[(uint)bVar6 * -2 + 9] = afStack_4c[(uint)bVar6 * -2];
+      afStack_4c[(uint)bVar6 * -2 + (uint)bVar6 * -2 + 10] =
+           afStack_4c[(uint)bVar6 * -2 + (uint)bVar6 * -2 + 1];
+      local_20.x = -fStack_24;
     }
     core_gabriela_cpp_CGabriella_binarySearchClavicleBlend_FUN_004caff0
-              (this_ptr,in_stack_00000010,&this_ptr->left_clavicle_blend,g_GabriellaIndices[0x10],
-               g_GabriellaIndices[1],(CVector3f *)&stack0xffffffe8);
+              (this_ptr,delta_time,&this_ptr->left_clavicle_blend,g_GabriellaIndices[0x10],
+               g_GabriellaIndices[1],&local_20);
     pCVar1 = (this_ptr->base).base.carry_hands[1].carry_actor;
     if (pCVar1 == (CDemonActor *)0x0) {
-      local_18 = 0.5;
+      local_20.x = 0.5;
     }
     else {
-      (*((pCVar1->vtable)._ub)->getBoundingBox)(pCVar1,in_stack_ffffff58);
-      puVar4 = (uint *)&stack0xffffff90;
-      puVar5 = (uint *)&stack0xffffff70;
+      (*((pCVar1->vtable)._ub)->getBoundingBox)(pCVar1,&CStack_80);
+      pCVar4 = &CStack_80;
+      pfVar5 = &fStack_98;
       for (iVar3 = 6; iVar3 != 0; iVar3 = iVar3 + -1) {
-        *puVar5 = *puVar4;
-        puVar4 = puVar4 + (uint)bVar6 * -2 + 1;
-        puVar5 = puVar5 + (uint)bVar6 * -2 + 1;
+        *pfVar5 = (pCVar4->min).x;
+        pCVar4 = (CBoundingBox3D *)((int)pCVar4 + ((uint)bVar6 * -2 + 1) * 4);
+        pfVar5 = pfVar5 + (uint)bVar6 * -2 + 1;
       }
-      fStack_28 = fStack_7c - fStack_88;
-      fStack_24 = fStack_78 - fStack_84;
-      local_20 = fStack_74 - fStack_80;
-      fStack_34 = fStack_7c - fStack_88;
-      *(uint *)(&stack0xffffffd0 + (uint)bVar6 * -8) =
-           *(uint *)((int)&stack0xffffffdc + (uint)bVar6 * -8);
-      *(uint *)(&stack0xffffffd4 + (uint)bVar6 * -8 + (uint)bVar6 * -8) =
-           *(uint *)((int)&stack0xffffffe0 + (uint)bVar6 * -8 + (uint)bVar6 * -8);
+      fStack_38 = fStack_8c - fStack_98;
+      fStack_34 = fStack_88 - fStack_94;
+      fStack_30 = fStack_84 - fStack_90;
+      afStack_4c[2] = fStack_8c - fStack_98;
+      afStack_4c[(uint)bVar6 * -2 + 3] = afStack_4c[(uint)bVar6 * -2 + 6];
+      afStack_4c[(uint)bVar6 * -2 + (uint)bVar6 * -2 + 4] =
+           afStack_4c[(uint)bVar6 * -2 + (uint)bVar6 * -2 + 7];
+      local_20.x = fStack_3c;
     }
     core_gabriela_cpp_CGabriella_binarySearchClavicleBlend_FUN_004caff0
-              (this_ptr,in_stack_00000010,&this_ptr->right_clavicle_blend,g_GabriellaIndices[0x11],
-               g_GabriellaIndices[2],(CVector3f *)&stack0xffffffe8);
+              (this_ptr,delta_time,&this_ptr->right_clavicle_blend,g_GabriellaIndices[0x11],
+               g_GabriellaIndices[2],&local_20);
     core_setcolid_cpp_CDemonSet_init_FUN_00559220(g_CDemonSetPtr);
     return;
   }

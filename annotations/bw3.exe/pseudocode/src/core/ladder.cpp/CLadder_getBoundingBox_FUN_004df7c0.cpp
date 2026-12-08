@@ -1,18 +1,17 @@
 // Name: core_ladder.cpp_CLadder_getBoundingBox_FUN_004df7c0
 // Address: 004df7c0
 // Address Range: [[004df7c0, 004df87e]]
-// Convention: __cdecl
-// Signature: CBoundingBox3D * __cdecl core_ladder_cpp_CLadder_getBoundingBox_FUN_004df7c0(CLadder *this_ptr,CBoundingBox3D *out_box)
+// Convention: __stack_esi
+// Signature: CBoundingBox3D * __stack_esi core_ladder_cpp_CLadder_getBoundingBox_FUN_004df7c0(CLadder *this_ptr,CBoundingBox3D *out_box)
 
 #include "nocturne.h"
 
-CBoundingBox3D * __cdecl core_ladder_cpp_CLadder_getBoundingBox_FUN_004df7c0(CLadder *this_ptr,CBoundingBox3D *out_box)
+CBoundingBox3D * __stack_esi core_ladder_cpp_CLadder_getBoundingBox_FUN_004df7c0(CLadder *this_ptr,CBoundingBox3D *out_box)
 
 {
   float fVar1;
   CKeyFramedModel *pCVar2;
   int iVar3;
-  CBoundingBox3D *unaff_ESI;
   CBoundingBox3D *pCVar4;
   float *pfVar5;
   byte bVar6;
@@ -45,11 +44,11 @@ CBoundingBox3D * __cdecl core_ladder_cpp_CLadder_getBoundingBox_FUN_004df7c0(CLa
     pfVar5 = pfVar5 + (uint)bVar6 * -2 + 1;
   }
   pfVar5 = afStack_20;
-  pCVar4 = unaff_ESI;
+  pCVar4 = out_box;
   for (iVar3 = 6; iVar3 != 0; iVar3 = iVar3 + -1) {
     (pCVar4->min).x = *pfVar5;
     pfVar5 = pfVar5 + (uint)bVar6 * -2 + 1;
     pCVar4 = (CBoundingBox3D *)((int)pCVar4 + (uint)bVar6 * -8 + 4);
   }
-  return unaff_ESI;
+  return out_box;
 }

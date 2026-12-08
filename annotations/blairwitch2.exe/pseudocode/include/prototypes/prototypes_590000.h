@@ -201,7 +201,7 @@ void __cdecl core_goggles_cpp_CGoggles_process_FUN_0059c0f0(CGoggles *this_ptr,f
 int __cdecl core_goggles_cpp_CGoggles_renderOpaque_FUN_0059c100(CGoggles *this_ptr);
 void __cdecl core_goggles_cpp_CGoggles_archive_FUN_0059c1a0(CGoggles *this_ptr);
 ECollisionType __cdecl core_goggles_cpp_CGoggles_getCollisionType_FUN_0059c1d0(CGoggles *this_ptr,SCollisionInfo *collision_info);
-CBoundingBox3D * __cdecl core_goggles_cpp_CGoggles_getBoundingBox_FUN_0059c1e0(CGoggles *this_ptr,CBoundingBox3D *out_box);
+CBoundingBox3D * __stack_esi core_goggles_cpp_CGoggles_getBoundingBox_FUN_0059c1e0(CGoggles *this_ptr,CBoundingBox3D *out_box);
 CGoggles * __cdecl core_goggles_cpp_CGoggles_dtor_FUN_0059c220(CGoggles *this_ptr,uint flags);
 void __cdecl core_goggles_cpp_staticInit_FUN_0059c270(void);
 CGameHook * __cdecl core_gmehook_cpp_CGameHook_ctor_FUN_0059c290(CGameHook *this_ptr);
@@ -232,7 +232,7 @@ int __cdecl core_lantern_cpp_CLantern_renderTransparent_FUN_0059d040(CLantern *t
 void __cdecl core_lantern_cpp_CLantern_renderAimBeam_FUN_0059d0a0(CLantern *this_ptr);
 float __cdecl core_lantern_cpp_CLantern_getDamage_FUN_0059d0b0(CLantern *this_ptr);
 int __cdecl core_lantern_cpp_CLantern_canPickup_FUN_0059d0c0(CLantern *this_ptr,CDemonActor *picker);
-CVector3f * __cdecl core_lantern_cpp_CLantern_getMuzzlePoint_FUN_0059d0d0(CLantern *this_ptr,CVector3f *out_point);
+CVector3f * __stack_esi core_lantern_cpp_CLantern_getMuzzlePoint_FUN_0059d0d0(CLantern *this_ptr,CVector3f *out_point);
 CLantern * __cdecl core_lantern_cpp_CLantern_dtor_FUN_0059d170(CLantern *this_ptr,uint flags);
 void __cdecl core_meleeaxe_cpp_staticInit_FUN_0059d1c0(void);
 CMeleeAxe * __cdecl core_meleeaxe_cpp_factoryFuncMeleeAxe_FUN_0059d1f0(void);

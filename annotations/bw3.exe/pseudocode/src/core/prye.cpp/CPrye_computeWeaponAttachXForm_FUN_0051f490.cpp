@@ -14,21 +14,20 @@ CMatrix3x4f * __stack3_esi core_prye_cpp_CPrye_computeWeaponAttachXForm_FUN_0051
   CDemonActor *pCVar3;
   int iVar4;
   CMatrix3x4f *pCVar5;
-  CMatrix3x4f *pCVar6;
+  float *pfVar6;
   CMatrix3x4f *pCVar7;
-  float *pfVar8;
-  CMatrix3x4f *pCVar9;
-  float *pfVar10;
+  CMatrix3x4f *pCVar8;
+  CBoundingBox3D *pCVar9;
+  CMatrix3x4f *pCVar10;
   byte bVar11;
   float afStackY_147c [108];
   CDemonActor *apCStackY_12cc [3];
   CVector3f *pCVar12;
   CVector3f *pCVar13;
   CQuaternion4f *pCVar14;
-  CBoundingBox3D *in_stack_ffffed50;
-  CVector3f *in_stack_ffffed58;
-  CVector3f *in_stack_ffffed5c;
-  float afStack_1290 [4];
+  CVector3f *in_stack_ffffed50;
+  CVector3f *in_stack_ffffed54;
+  float afStack_12a8 [10];
   CMatrix3x4f local_1280;
   CMatrix3x4f local_1250;
   CMatrix3x4f local_1220;
@@ -108,7 +107,7 @@ CMatrix3x4f * __stack3_esi core_prye_cpp_CPrye_computeWeaponAttachXForm_FUN_0051
   float local_4c4;
   CDemonActor *local_4c0;
   float local_4bc;
-  float local_4b8 [6];
+  CBoundingBox3D local_4b8;
   CVector3f local_4a0;
   float local_494;
   float local_490 [4];
@@ -273,19 +272,19 @@ CMatrix3x4f * __stack3_esi core_prye_cpp_CPrye_computeWeaponAttachXForm_FUN_0051
                            ((CCharacter *)this_ptr,3);
       core_xform_cpp_lerpMatrix3x4_FUN_005854a0(&local_e00,&local_ce0,1.0 - local_10,&local_8f0);
       pCVar5 = &local_8f0;
-      pCVar7 = &local_bc0;
+      pCVar8 = &local_bc0;
       for (iVar4 = 0xc; iVar4 != 0; iVar4 = iVar4 + -1) {
-        pCVar7->m[0].w = pCVar5->m[0].w;
+        pCVar8->m[0].w = pCVar5->m[0].w;
         pCVar5 = (CMatrix3x4f *)((int)pCVar5 + ((uint)bVar11 * -2 + 1) * 4);
-        pCVar7 = (CMatrix3x4f *)((int)pCVar7 + ((uint)bVar11 * -2 + 1) * 4);
+        pCVar8 = (CMatrix3x4f *)((int)pCVar8 + ((uint)bVar11 * -2 + 1) * 4);
       }
       core_xform_cpp_multiplyMatrix3x4_FUN_005833e0(&local_bc0,(CMatrix3x4f *)pCVar14,&local_1040);
       pCVar5 = &local_1040;
-      pCVar7 = &local_b90;
+      pCVar8 = &local_b90;
       for (iVar4 = 0xc; iVar4 != 0; iVar4 = iVar4 + -1) {
-        pCVar7->m[0].w = pCVar5->m[0].w;
+        pCVar8->m[0].w = pCVar5->m[0].w;
         pCVar5 = (CMatrix3x4f *)((int)pCVar5 + ((uint)bVar11 * -2 + 1) * 4);
-        pCVar7 = (CMatrix3x4f *)((int)pCVar7 + ((uint)bVar11 * -2 + 1) * 4);
+        pCVar8 = (CMatrix3x4f *)((int)pCVar8 + ((uint)bVar11 * -2 + 1) * 4);
       }
       pCVar5 = &local_b90;
     }
@@ -327,19 +326,19 @@ CMatrix3x4f * __stack3_esi core_prye_cpp_CPrye_computeWeaponAttachXForm_FUN_0051
                            ((CCharacter *)this_ptr,3);
       core_xform_cpp_lerpMatrix3x4_FUN_005854a0(&local_fe0,&local_ec0,1.0 - local_10,&local_1280);
       pCVar5 = &local_1280;
-      pCVar7 = &local_da0;
+      pCVar8 = &local_da0;
       for (iVar4 = 0xc; iVar4 != 0; iVar4 = iVar4 + -1) {
-        pCVar7->m[0].w = pCVar5->m[0].w;
+        pCVar8->m[0].w = pCVar5->m[0].w;
         pCVar5 = (CMatrix3x4f *)((int)pCVar5 + ((uint)bVar11 * -2 + 1) * 4);
-        pCVar7 = (CMatrix3x4f *)((int)pCVar7 + ((uint)bVar11 * -2 + 1) * 4);
+        pCVar8 = (CMatrix3x4f *)((int)pCVar8 + ((uint)bVar11 * -2 + 1) * 4);
       }
       core_xform_cpp_multiplyMatrix3x4_FUN_005833e0(&local_da0,(CMatrix3x4f *)pCVar14,&local_11f0);
       pCVar5 = &local_11f0;
-      pCVar7 = &local_d70;
+      pCVar8 = &local_d70;
       for (iVar4 = 0xc; iVar4 != 0; iVar4 = iVar4 + -1) {
-        pCVar7->m[0].w = pCVar5->m[0].w;
+        pCVar8->m[0].w = pCVar5->m[0].w;
         pCVar5 = (CMatrix3x4f *)((int)pCVar5 + ((uint)bVar11 * -2 + 1) * 4);
-        pCVar7 = (CMatrix3x4f *)((int)pCVar7 + ((uint)bVar11 * -2 + 1) * 4);
+        pCVar8 = (CMatrix3x4f *)((int)pCVar8 + ((uint)bVar11 * -2 + 1) * 4);
       }
       pCVar5 = &local_d70;
     }
@@ -382,19 +381,19 @@ CMatrix3x4f * __stack3_esi core_prye_cpp_CPrye_computeWeaponAttachXForm_FUN_0051
                            ((CCharacter *)this_ptr,3);
       core_xform_cpp_lerpMatrix3x4_FUN_005854a0(&local_1190,&local_1070,1.0 - local_10,&local_590);
       pCVar5 = &local_590;
-      pCVar7 = &local_f80;
+      pCVar8 = &local_f80;
       for (iVar4 = 0xc; iVar4 != 0; iVar4 = iVar4 + -1) {
-        pCVar7->m[0].w = pCVar5->m[0].w;
+        pCVar8->m[0].w = pCVar5->m[0].w;
         pCVar5 = (CMatrix3x4f *)((int)pCVar5 + ((uint)bVar11 * -2 + 1) * 4);
-        pCVar7 = (CMatrix3x4f *)((int)pCVar7 + ((uint)bVar11 * -2 + 1) * 4);
+        pCVar8 = (CMatrix3x4f *)((int)pCVar8 + ((uint)bVar11 * -2 + 1) * 4);
       }
       core_xform_cpp_multiplyMatrix3x4_FUN_005833e0(&local_f80,(CMatrix3x4f *)pCVar14,&local_800);
       pCVar5 = &local_800;
-      pCVar7 = &local_f20;
+      pCVar8 = &local_f20;
       for (iVar4 = 0xc; iVar4 != 0; iVar4 = iVar4 + -1) {
-        pCVar7->m[0].w = pCVar5->m[0].w;
+        pCVar8->m[0].w = pCVar5->m[0].w;
         pCVar5 = (CMatrix3x4f *)((int)pCVar5 + ((uint)bVar11 * -2 + 1) * 4);
-        pCVar7 = (CMatrix3x4f *)((int)pCVar7 + ((uint)bVar11 * -2 + 1) * 4);
+        pCVar8 = (CMatrix3x4f *)((int)pCVar8 + ((uint)bVar11 * -2 + 1) * 4);
       }
       pCVar5 = &local_f20;
     }
@@ -436,19 +435,19 @@ CMatrix3x4f * __stack3_esi core_prye_cpp_CPrye_computeWeaponAttachXForm_FUN_0051
                            ((CCharacter *)this_ptr,3);
       core_xform_cpp_lerpMatrix3x4_FUN_005854a0(&local_8c0,&local_7a0,1.0 - local_10,&local_680);
       pCVar5 = &local_680;
-      pCVar7 = &local_950;
+      pCVar8 = &local_950;
       for (iVar4 = 0xc; iVar4 != 0; iVar4 = iVar4 + -1) {
-        pCVar7->m[0].w = pCVar5->m[0].w;
+        pCVar8->m[0].w = pCVar5->m[0].w;
         pCVar5 = (CMatrix3x4f *)((int)pCVar5 + ((uint)bVar11 * -2 + 1) * 4);
-        pCVar7 = (CMatrix3x4f *)((int)pCVar7 + ((uint)bVar11 * -2 + 1) * 4);
+        pCVar8 = (CMatrix3x4f *)((int)pCVar8 + ((uint)bVar11 * -2 + 1) * 4);
       }
       core_xform_cpp_multiplyMatrix3x4_FUN_005833e0(&local_950,(CMatrix3x4f *)pCVar14,&local_ad0);
       pCVar5 = &local_ad0;
-      pCVar7 = &local_650;
+      pCVar8 = &local_650;
       for (iVar4 = 0xc; iVar4 != 0; iVar4 = iVar4 + -1) {
-        pCVar7->m[0].w = pCVar5->m[0].w;
+        pCVar8->m[0].w = pCVar5->m[0].w;
         pCVar5 = (CMatrix3x4f *)((int)pCVar5 + ((uint)bVar11 * -2 + 1) * 4);
-        pCVar7 = (CMatrix3x4f *)((int)pCVar7 + ((uint)bVar11 * -2 + 1) * 4);
+        pCVar8 = (CMatrix3x4f *)((int)pCVar8 + ((uint)bVar11 * -2 + 1) * 4);
       }
       pCVar5 = &local_650;
     }
@@ -601,11 +600,11 @@ CMatrix3x4f * __stack3_esi core_prye_cpp_CPrye_computeWeaponAttachXForm_FUN_0051
                              ((CCharacter *)this_ptr,0);
         core_xform_cpp_lerpMatrix3x4_FUN_005854a0(&local_980,&local_e90,1.0 - local_10,&local_710);
         pCVar5 = &local_710;
-        pCVar7 = &local_920;
+        pCVar8 = &local_920;
         for (iVar4 = 0xc; iVar4 != 0; iVar4 = iVar4 + -1) {
-          pCVar7->m[0].w = pCVar5->m[0].w;
+          pCVar8->m[0].w = pCVar5->m[0].w;
           pCVar5 = (CMatrix3x4f *)((int)pCVar5 + ((uint)bVar11 * -2 + 1) * 4);
-          pCVar7 = (CMatrix3x4f *)((int)pCVar7 + ((uint)bVar11 * -2 + 1) * 4);
+          pCVar8 = (CMatrix3x4f *)((int)pCVar8 + ((uint)bVar11 * -2 + 1) * 4);
         }
         core_xform_cpp_multiplyMatrix3x4_FUN_005833e0(&local_920,(CMatrix3x4f *)pCVar14,&local_e60);
         pCVar5 = &local_e60;
@@ -672,11 +671,11 @@ CMatrix3x4f * __stack3_esi core_prye_cpp_CPrye_computeWeaponAttachXForm_FUN_0051
                              ((CCharacter *)this_ptr,0);
         core_xform_cpp_lerpMatrix3x4_FUN_005854a0(&local_620,&local_860,1.0 - local_10,&local_b60);
         pCVar5 = &local_b60;
-        pCVar7 = &local_830;
+        pCVar8 = &local_830;
         for (iVar4 = 0xc; iVar4 != 0; iVar4 = iVar4 + -1) {
-          pCVar7->m[0].w = pCVar5->m[0].w;
+          pCVar8->m[0].w = pCVar5->m[0].w;
           pCVar5 = (CMatrix3x4f *)((int)pCVar5 + ((uint)bVar11 * -2 + 1) * 4);
-          pCVar7 = (CMatrix3x4f *)((int)pCVar7 + ((uint)bVar11 * -2 + 1) * 4);
+          pCVar8 = (CMatrix3x4f *)((int)pCVar8 + ((uint)bVar11 * -2 + 1) * 4);
         }
         core_xform_cpp_multiplyMatrix3x4_FUN_005833e0
                   (&local_830,(CMatrix3x4f *)pCVar14,(CMatrix3x4f *)&stack0xffffed50);
@@ -688,37 +687,37 @@ CMatrix3x4f * __stack3_esi core_prye_cpp_CPrye_computeWeaponAttachXForm_FUN_0051
         pCVar5 = &local_1250;
         pCVar14 = local_18;
         core_xform_cpp_buildRotationX_FUN_00584f70(1.5707964,&local_1160);
-        pCVar7 = &local_a40;
-        pCVar6 = &local_1160;
-        pCVar9 = &local_a40;
+        pCVar8 = &local_a40;
+        pCVar7 = &local_1160;
+        pCVar10 = &local_a40;
         for (iVar4 = 0xc; iVar4 != 0; iVar4 = iVar4 + -1) {
-          pCVar9->m[0].w = pCVar6->m[0].w;
-          pCVar6 = (CMatrix3x4f *)((int)pCVar6 + ((uint)bVar11 * -2 + 1) * 4);
-          pCVar9 = (CMatrix3x4f *)((int)pCVar9 + ((uint)bVar11 * -2 + 1) * 4);
+          pCVar10->m[0].w = pCVar7->m[0].w;
+          pCVar7 = (CMatrix3x4f *)((int)pCVar7 + ((uint)bVar11 * -2 + 1) * 4);
+          pCVar10 = (CMatrix3x4f *)((int)pCVar10 + ((uint)bVar11 * -2 + 1) * 4);
         }
         core_xform_cpp_buildRotationY_FUN_00584ff0(-1.5707964,&local_1130);
-        pCVar6 = &local_1130;
-        pCVar9 = &local_1220;
+        pCVar7 = &local_1130;
+        pCVar10 = &local_1220;
         for (iVar4 = 0xc; iVar4 != 0; iVar4 = iVar4 + -1) {
-          pCVar9->m[0].w = pCVar6->m[0].w;
-          pCVar6 = (CMatrix3x4f *)((int)pCVar6 + ((uint)bVar11 * -2 + 1) * 4);
-          pCVar9 = (CMatrix3x4f *)((int)pCVar9 + ((uint)bVar11 * -2 + 1) * 4);
-        }
-        core_xform_cpp_multiplyMatrix3x4_FUN_005833e0(&local_1220,pCVar7,&local_1100);
-        pCVar7 = &local_1100;
-        pCVar6 = &local_11c0;
-        for (iVar4 = 0xc; iVar4 != 0; iVar4 = iVar4 + -1) {
-          pCVar6->m[0].w = pCVar7->m[0].w;
+          pCVar10->m[0].w = pCVar7->m[0].w;
           pCVar7 = (CMatrix3x4f *)((int)pCVar7 + ((uint)bVar11 * -2 + 1) * 4);
-          pCVar6 = (CMatrix3x4f *)((int)pCVar6 + ((uint)bVar11 * -2 + 1) * 4);
+          pCVar10 = (CMatrix3x4f *)((int)pCVar10 + ((uint)bVar11 * -2 + 1) * 4);
+        }
+        core_xform_cpp_multiplyMatrix3x4_FUN_005833e0(&local_1220,pCVar8,&local_1100);
+        pCVar8 = &local_1100;
+        pCVar7 = &local_11c0;
+        for (iVar4 = 0xc; iVar4 != 0; iVar4 = iVar4 + -1) {
+          pCVar7->m[0].w = pCVar8->m[0].w;
+          pCVar8 = (CMatrix3x4f *)((int)pCVar8 + ((uint)bVar11 * -2 + 1) * 4);
+          pCVar7 = (CMatrix3x4f *)((int)pCVar7 + ((uint)bVar11 * -2 + 1) * 4);
         }
         core_xform_cpp_multiplyMatrix3x4_FUN_005833e0(&local_11c0,pCVar5,&local_10d0);
         pCVar5 = &local_10d0;
-        pCVar7 = &local_6e0;
+        pCVar8 = &local_6e0;
         for (iVar4 = 0xc; iVar4 != 0; iVar4 = iVar4 + -1) {
-          pCVar7->m[0].w = pCVar5->m[0].w;
+          pCVar8->m[0].w = pCVar5->m[0].w;
           pCVar5 = (CMatrix3x4f *)((int)pCVar5 + ((uint)bVar11 * -2 + 1) * 4);
-          pCVar7 = (CMatrix3x4f *)((int)pCVar7 + ((uint)bVar11 * -2 + 1) * 4);
+          pCVar8 = (CMatrix3x4f *)((int)pCVar8 + ((uint)bVar11 * -2 + 1) * 4);
         }
         core_xform_cpp_multiplyMatrix3x4_FUN_005833e0(&local_6e0,(CMatrix3x4f *)pCVar14,&local_10a0)
         ;
@@ -741,37 +740,37 @@ CMatrix3x4f * __stack3_esi core_prye_cpp_CPrye_computeWeaponAttachXForm_FUN_0051
                 pCVar5 = &local_5f0;
                 pCVar14 = local_18;
                 core_xform_cpp_buildRotationX_FUN_00584f70(1.5707964,&local_d10);
-                pCVar7 = &local_890;
-                pCVar6 = &local_d10;
-                pCVar9 = &local_890;
+                pCVar8 = &local_890;
+                pCVar7 = &local_d10;
+                pCVar10 = &local_890;
                 for (iVar4 = 0xc; iVar4 != 0; iVar4 = iVar4 + -1) {
-                  pCVar9->m[0].w = pCVar6->m[0].w;
-                  pCVar6 = (CMatrix3x4f *)((int)pCVar6 + ((uint)bVar11 * -2 + 1) * 4);
-                  pCVar9 = (CMatrix3x4f *)((int)pCVar9 + ((uint)bVar11 * -2 + 1) * 4);
+                  pCVar10->m[0].w = pCVar7->m[0].w;
+                  pCVar7 = (CMatrix3x4f *)((int)pCVar7 + ((uint)bVar11 * -2 + 1) * 4);
+                  pCVar10 = (CMatrix3x4f *)((int)pCVar10 + ((uint)bVar11 * -2 + 1) * 4);
                 }
                 core_xform_cpp_buildRotationY_FUN_00584ff0(1.5707964,&local_a10);
-                pCVar6 = &local_a10;
-                pCVar9 = &local_b00;
+                pCVar7 = &local_a10;
+                pCVar10 = &local_b00;
                 for (iVar4 = 0xc; iVar4 != 0; iVar4 = iVar4 + -1) {
-                  pCVar9->m[0].w = pCVar6->m[0].w;
-                  pCVar6 = (CMatrix3x4f *)((int)pCVar6 + ((uint)bVar11 * -2 + 1) * 4);
-                  pCVar9 = (CMatrix3x4f *)((int)pCVar9 + ((uint)bVar11 * -2 + 1) * 4);
-                }
-                core_xform_cpp_multiplyMatrix3x4_FUN_005833e0(&local_b00,pCVar7,&local_9e0);
-                pCVar7 = &local_9e0;
-                pCVar6 = &local_aa0;
-                for (iVar4 = 0xc; iVar4 != 0; iVar4 = iVar4 + -1) {
-                  pCVar6->m[0].w = pCVar7->m[0].w;
+                  pCVar10->m[0].w = pCVar7->m[0].w;
                   pCVar7 = (CMatrix3x4f *)((int)pCVar7 + ((uint)bVar11 * -2 + 1) * 4);
-                  pCVar6 = (CMatrix3x4f *)((int)pCVar6 + ((uint)bVar11 * -2 + 1) * 4);
+                  pCVar10 = (CMatrix3x4f *)((int)pCVar10 + ((uint)bVar11 * -2 + 1) * 4);
+                }
+                core_xform_cpp_multiplyMatrix3x4_FUN_005833e0(&local_b00,pCVar8,&local_9e0);
+                pCVar8 = &local_9e0;
+                pCVar7 = &local_aa0;
+                for (iVar4 = 0xc; iVar4 != 0; iVar4 = iVar4 + -1) {
+                  pCVar7->m[0].w = pCVar8->m[0].w;
+                  pCVar8 = (CMatrix3x4f *)((int)pCVar8 + ((uint)bVar11 * -2 + 1) * 4);
+                  pCVar7 = (CMatrix3x4f *)((int)pCVar7 + ((uint)bVar11 * -2 + 1) * 4);
                 }
                 core_xform_cpp_multiplyMatrix3x4_FUN_005833e0(&local_aa0,pCVar5,&local_500);
                 pCVar5 = &local_500;
-                pCVar7 = &local_fb0;
+                pCVar8 = &local_fb0;
                 for (iVar4 = 0xc; iVar4 != 0; iVar4 = iVar4 + -1) {
-                  pCVar7->m[0].w = pCVar5->m[0].w;
+                  pCVar8->m[0].w = pCVar5->m[0].w;
                   pCVar5 = (CMatrix3x4f *)((int)pCVar5 + ((uint)bVar11 * -2 + 1) * 4);
-                  pCVar7 = (CMatrix3x4f *)((int)pCVar7 + ((uint)bVar11 * -2 + 1) * 4);
+                  pCVar8 = (CMatrix3x4f *)((int)pCVar8 + ((uint)bVar11 * -2 + 1) * 4);
                 }
                 core_xform_cpp_multiplyMatrix3x4_FUN_005833e0
                           (&local_fb0,(CMatrix3x4f *)pCVar14,&local_560);
@@ -858,7 +857,7 @@ CMatrix3x4f * __stack3_esi core_prye_cpp_CPrye_computeWeaponAttachXForm_FUN_0051
       }
     }
     iVar4 = 0xc;
-    pfVar8 = local_bf0;
+    pfVar6 = local_bf0;
     goto LAB_0051f655;
   }
   local_2fc.x = (float)pCVar2;
@@ -870,13 +869,13 @@ CMatrix3x4f * __stack3_esi core_prye_cpp_CPrye_computeWeaponAttachXForm_FUN_0051
   local_1c = core_actor_cpp_castToClassHash_FUN_0040c840
                        (carried_actor,g_CDemonActorType_007e1a18.name_hash);
   if (local_1c != (CDemonActor *)0x0) {
-    (*((carried_actor->vtable)._ub)->getBoundingBox)(carried_actor,in_stack_ffffed50);
-    pfVar8 = local_4b8;
-    pfVar10 = &local_4d0;
+    (*((carried_actor->vtable)._ub)->getBoundingBox)(carried_actor,&local_4b8);
+    pCVar9 = &local_4b8;
+    pfVar6 = &local_4d0;
     for (iVar4 = 6; iVar4 != 0; iVar4 = iVar4 + -1) {
-      *pfVar10 = *pfVar8;
-      pfVar8 = pfVar8 + (uint)bVar11 * -2 + 1;
-      pfVar10 = pfVar10 + (uint)bVar11 * -2 + 1;
+      *pfVar6 = (pCVar9->min).x;
+      pCVar9 = (CBoundingBox3D *)((int)pCVar9 + ((uint)bVar11 * -2 + 1) * 4);
+      pfVar6 = pfVar6 + (uint)bVar11 * -2 + 1;
     }
     local_140 = local_4d0 + local_4c4;
     local_13c[0] = local_4cc + (float)local_4c0;
@@ -904,11 +903,11 @@ CMatrix3x4f * __stack3_esi core_prye_cpp_CPrye_computeWeaponAttachXForm_FUN_0051
           core_xform_cpp_buildRotationY_FUN_00584ff0(-1.5707964,&local_c50);
           pCVar5 = &local_c50;
 LAB_00520ba3:
-          pCVar7 = &local_d40;
+          pCVar8 = &local_d40;
           for (iVar4 = 0xc; iVar4 != 0; iVar4 = iVar4 + -1) {
-            pCVar7->m[0].w = pCVar5->m[0].w;
+            pCVar8->m[0].w = pCVar5->m[0].w;
             pCVar5 = (CMatrix3x4f *)((int)pCVar5 + ((uint)bVar11 * -2 + 1) * 4);
-            pCVar7 = (CMatrix3x4f *)((int)pCVar7 + ((uint)bVar11 * -2 + 1) * 4);
+            pCVar8 = (CMatrix3x4f *)((int)pCVar8 + ((uint)bVar11 * -2 + 1) * 4);
           }
         }
         else {
@@ -925,13 +924,13 @@ LAB_00520ba3:
                    (this_ptr->base).base.model.bone_transform.bone_model_matrices[local_14].m,
                    &local_530);
         pCVar5 = &local_530;
-        pCVar7 = &local_d40;
+        pCVar8 = &local_d40;
         for (iVar4 = 0xc; iVar4 != 0; iVar4 = iVar4 + -1) {
-          pCVar7->m[0].w = pCVar5->m[0].w;
+          pCVar8->m[0].w = pCVar5->m[0].w;
           pCVar5 = (CMatrix3x4f *)((int)pCVar5 + ((uint)bVar11 * -2 + 1) * 4);
-          pCVar7 = (CMatrix3x4f *)((int)pCVar7 + ((uint)bVar11 * -2 + 1) * 4);
+          pCVar8 = (CMatrix3x4f *)((int)pCVar8 + ((uint)bVar11 * -2 + 1) * 4);
         }
-        core_xform_cpp_matrixToEulerAngles_FUN_00583b10(&local_d40,in_stack_ffffed58);
+        core_xform_cpp_matrixToEulerAngles_FUN_00583b10(&local_d40,in_stack_ffffed50);
         local_8c.x = (float)local_290;
         local_94[(uint)bVar11 * -2 + 3] = (CDemonActor *)afStack_28c[(uint)bVar11 * -2];
         local_94[(uint)bVar11 * -2 + (uint)bVar11 * -2 + 4] =
@@ -986,21 +985,21 @@ LAB_0052083a:
                          ((CCharacter *)this_ptr,0);
     core_xform_cpp_lerpMatrix3x4_FUN_005854a0(&local_740,&local_ef0,1.0 - local_10,&local_6b0);
     pCVar5 = &local_6b0;
-    pCVar7 = &local_cb0;
+    pCVar8 = &local_cb0;
     for (iVar4 = 0xc; iVar4 != 0; iVar4 = iVar4 + -1) {
-      pCVar7->m[0].w = pCVar5->m[0].w;
+      pCVar8->m[0].w = pCVar5->m[0].w;
       pCVar5 = (CMatrix3x4f *)((int)pCVar5 + ((uint)bVar11 * -2 + 1) * 4);
-      pCVar7 = (CMatrix3x4f *)((int)pCVar7 + ((uint)bVar11 * -2 + 1) * 4);
+      pCVar8 = (CMatrix3x4f *)((int)pCVar8 + ((uint)bVar11 * -2 + 1) * 4);
     }
     core_xform_cpp_multiplyMatrix3x4_FUN_005833e0(&local_cb0,(CMatrix3x4f *)pCVar14,&local_7d0);
     pCVar5 = &local_7d0;
-    pCVar7 = &local_5c0;
+    pCVar8 = &local_5c0;
     for (iVar4 = 0xc; iVar4 != 0; iVar4 = iVar4 + -1) {
-      pCVar7->m[0].w = pCVar5->m[0].w;
+      pCVar8->m[0].w = pCVar5->m[0].w;
       pCVar5 = (CMatrix3x4f *)((int)pCVar5 + ((uint)bVar11 * -2 + 1) * 4);
-      pCVar7 = (CMatrix3x4f *)((int)pCVar7 + ((uint)bVar11 * -2 + 1) * 4);
+      pCVar8 = (CMatrix3x4f *)((int)pCVar8 + ((uint)bVar11 * -2 + 1) * 4);
     }
-    core_xform_cpp_matrixToEulerAngles_FUN_00583b10(&local_5c0,in_stack_ffffed5c);
+    core_xform_cpp_matrixToEulerAngles_FUN_00583b10(&local_5c0,in_stack_ffffed54);
     local_2d8.x = (float)local_134;
     local_2e0[(uint)bVar11 * -2 + 3] = (CDemonActor *)afStack_130[(uint)bVar11 * -2];
     local_2e0[(uint)bVar11 * -2 + (uint)bVar11 * -2 + 4] =
@@ -1055,22 +1054,22 @@ LAB_0052083a:
   local_244[(uint)bVar11 * -2 + 3] = local_40[(uint)bVar11 * -2 + 3];
   local_244[(uint)bVar11 * -2 + (uint)bVar11 * -2 + 4] =
        local_40[(uint)bVar11 * -2 + (uint)bVar11 * -2 + 4];
-  pfVar8 = local_bf0;
+  pfVar6 = local_bf0;
   pCVar5 = &local_f50;
   local_f50.m[0].z = local_f50.m[0].z + local_244[2];
   local_f50.m[1].z = local_f50.m[1].z + local_244[3];
   local_f50.m[2].z = local_f50.m[2].z + local_234;
 LAB_0051f655:
   for (; iVar4 != 0; iVar4 = iVar4 + -1) {
-    *pfVar8 = pCVar5->m[0].w;
+    *pfVar6 = pCVar5->m[0].w;
     pCVar5 = (CMatrix3x4f *)((int)pCVar5 + ((uint)bVar11 * -2 + 1) * 4);
-    pfVar8 = pfVar8 + (uint)bVar11 * -2 + 1;
+    pfVar6 = pfVar6 + (uint)bVar11 * -2 + 1;
   }
-  pfVar8 = local_bf0;
+  pfVar6 = local_bf0;
   pCVar5 = local_20;
   for (iVar4 = 0xc; iVar4 != 0; iVar4 = iVar4 + -1) {
-    pCVar5->m[0].w = *pfVar8;
-    pfVar8 = pfVar8 + (uint)bVar11 * -2 + 1;
+    pCVar5->m[0].w = *pfVar6;
+    pfVar6 = pfVar6 + (uint)bVar11 * -2 + 1;
     pCVar5 = (CMatrix3x4f *)((int)pCVar5 + ((uint)bVar11 * -2 + 1) * 4);
   }
   return local_20;

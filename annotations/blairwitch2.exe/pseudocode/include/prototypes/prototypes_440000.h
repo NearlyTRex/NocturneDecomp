@@ -111,7 +111,7 @@ CActorDestination * __cdecl core_dest_cpp_CActorDestination_ctor_FUN_00447090(CA
 void __cdecl core_dest_cpp_CActorDestination_setup_FUN_00447100(CActorDestination *this_ptr);
 void __cdecl core_dest_cpp_CActorDestination_process_FUN_00447140(CActorDestination *this_ptr,float delta_time);
 ECollisionType __cdecl core_dest_cpp_CActorDestination_getCollisionType_FUN_00447350(CActorDestination *this_ptr,SCollisionInfo *collision_info);
-CBoundingBox3D * __cdecl core_dest_cpp_CActorDestination_getBoundingBox_FUN_00447360(CActorDestination *this_ptr,CBoundingBox3D *out_box);
+CBoundingBox3D * __stack_esi core_dest_cpp_CActorDestination_getBoundingBox_FUN_00447360(CActorDestination *this_ptr,CBoundingBox3D *out_box);
 int __cdecl core_dest_cpp_CActorDestination_acceptsActor_FUN_004473f0(CActorDestination *this_ptr,CDemonActor *actor);
 void __cdecl core_dest_cpp_CActorDestination_archive_FUN_00447450(CActorDestination *this_ptr);
 CActorDestination * __cdecl core_dest_cpp_CActorDestination_dtor_FUN_00447510(CActorDestination *this_ptr,uint flags);

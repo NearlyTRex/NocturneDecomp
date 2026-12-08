@@ -165,7 +165,7 @@ void __cdecl core_drip_cpp_CDrip_archive_FUN_004854e0(CDrip *this_ptr);
 void __cdecl core_drip_cpp_CDrip_process_FUN_00485610(CDrip *this_ptr,float delta_time);
 void __cdecl core_drip_cpp_CDrip_reset_FUN_00485a60(CDrip *this_ptr);
 int __cdecl core_drip_cpp_CDrip_renderOpaque_FUN_00485a70(CDrip *this_ptr);
-CBoundingBox3D * __cdecl core_drip_cpp_CDrip_getBoundingBox_FUN_00485b10(CDrip *this_ptr,CBoundingBox3D *out_box);
+CBoundingBox3D * __stack_esi core_drip_cpp_CDrip_getBoundingBox_FUN_00485b10(CDrip *this_ptr,CBoundingBox3D *out_box);
 ECollisionType __cdecl core_drip_cpp_CDrip_getCollisionType_FUN_00485b90(CDrip *this_ptr,SCollisionInfo *collision_info);
 CDrip * __cdecl core_drip_cpp_CDrip_dtor_FUN_00485ba0(CDrip *this_ptr,uint flags);
 void __cdecl core_drone_cpp_staticInit_FUN_00485bf0(void);

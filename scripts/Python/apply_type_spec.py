@@ -35,8 +35,9 @@ The other types, each section keyed "*" or by program like "enums":
 
 A type rename renames whatever single type has the old name (not a pointer or array), once
 nothing has the new one. "absent" names types that must be gone. A function definition is
-checked for its return and parameter types and names; --apply creates a missing one in its
-"category" (or "/") and sets both, all or nothing. A struct is checked for its whole layout:
+checked for its return and parameter types and names, and for its calling convention where it
+gives a "conv"; --apply creates a missing one in its "category" (or "/") and sets them. A
+convention the program does not define is reported, and the definition keeps its own. A struct is checked for its whole layout:
 its size and every defined field, at its offset, with its type and name. --apply creates a
 missing one, and rebuilds one that differs to exactly the spec's fields, keeping the comment
 of a field the spec keeps at the same offset. A global is checked for the data type at its
@@ -213,8 +214,8 @@ def single(dtm, name, wanted_class, kind):
     return None, f"{kind} {name}: {'missing' if not hits else f'{len(hits)} of them'}"
 
 
-def funcdef_text(ret, params):
-    return "%s (%s)" % (ret, ", ".join(f"{t} {n}" for t, n in params))
+def funcdef_text(ret, params, conv=None):
+    return "%s%s (%s)" % (ret, f" {conv}" if conv else "", ", ".join(f"{t} {n}" for t, n in params))
 
 
 def resolve_all(dtm, texts, cache):
@@ -237,19 +238,23 @@ def category(path):
 def check_funcdefs(dtm, funcdefs, apply, cache):
     from ghidra.program.model.data import (DataTypeConflictHandler, FunctionDefinition,
                                            FunctionDefinitionDataType, ParameterDefinitionImpl)
+    from ghidra.util.exception import InvalidInputException
     problems, changes = [], []
     for name, want in funcdefs.items():
         want_params = [tuple(p) for p in want.get("params", [])]
+        want_conv = want.get("conv")
         found, why = single(dtm, name, FunctionDefinition, "funcdef")
         if found is not None:
             have_params = [(type_name(a.getDataType()), a.getName()) for a in found.getArguments()]
             have = (type_key(type_name(found.getReturnType())), [(type_key(t), n) for t, n in have_params])
-            if have == (type_key(want["ret"]), [(type_key(t), n) for t, n in want_params]):
+            have_conv = str(found.getCallingConventionName()) if want_conv else None
+            if (have == (type_key(want["ret"]), [(type_key(t), n) for t, n in want_params])
+                    and have_conv == want_conv):
                 if not apply:
                     print(f"  ok  funcdef {name}")
                 continue
-            problem = (f"funcdef {name}: {funcdef_text(type_name(found.getReturnType()), have_params)}, "
-                       f"want {funcdef_text(want['ret'], want_params)}")
+            problem = (f"funcdef {name}: {funcdef_text(type_name(found.getReturnType()), have_params, have_conv)}, "
+                       f"want {funcdef_text(want['ret'], want_params, want_conv)}")
         elif why.endswith("missing"):
             problem = why
         else:
@@ -267,7 +272,13 @@ def check_funcdefs(dtm, funcdefs, apply, cache):
                                     DataTypeConflictHandler.DEFAULT_HANDLER)
         found.setReturnType(types[0])
         found.setArguments([ParameterDefinitionImpl(n, dt, None) for (_, n), dt in zip(want_params, types[1:])])
-        changes.append(f"funcdef {name} is {funcdef_text(want['ret'], want_params)}")
+        try:
+            if want_conv:
+                found.setCallingConvention(want_conv)
+        except InvalidInputException:
+            problems.append(f"{problem} (no convention {want_conv} in this program)")
+            continue
+        changes.append(f"funcdef {name} is {funcdef_text(want['ret'], want_params, want_conv)}")
     return problems, changes
 
 

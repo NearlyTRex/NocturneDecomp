@@ -93,11 +93,11 @@ MEDIUM SEVERITY - May cause decompiler artifacts
     - [stack_alignment] at 00408f9c: AND ESP,0xfffffff8
 
   core_actor.cpp_CDemonActor_getWorldBoundingBox_FUN_004090f0
-    File: core/actor.cpp, Suspects: 41
+    File: core/actor.cpp, Suspects: 40
     - [alt_frame_pointer] at 0040927a: MOV ESI,ESP
 
   core_actor.cpp_CDemonActor_rayIntersect_FUN_004093a0
-    File: core/actor.cpp, Suspects: 35
+    File: core/actor.cpp, Suspects: 37
     - [stack_alignment] at 004093ac: AND ESP,0xfffffff8
 
   core_actor.cpp_CDemonActor_renderTargetPoints_FUN_00409af0
@@ -105,11 +105,11 @@ MEDIUM SEVERITY - May cause decompiler artifacts
     - [alt_frame_pointer] at 00409b32: MOV EDI,ESP
 
   core_actor.cpp_CDemonActor_getAllowedMeleeAttackTypes_FUN_00409f20
-    File: core/actor.cpp, Suspects: 28
+    File: core/actor.cpp, Suspects: 5
     - [stack_alignment] at 00409f29: AND ESP,0xfffffff8
 
   core_actor.cpp_CDemonActor_processMeleeHit_FUN_0040a050
-    File: core/actor.cpp, Suspects: 116
+    File: core/actor.cpp, Suspects: 72
     - [stack_alignment] at 0040a05c: AND ESP,0xfffffff8
 
   core_actor.cpp_archiveLocalizedString_FUN_0040b850
@@ -171,7 +171,7 @@ MEDIUM SEVERITY - May cause decompiler artifacts
     - [stack_alignment] at 00410595: AND ESP,0xfffffff8
 
   core_baron.cpp_CBaron_renderTransparent_FUN_00410670
-    File: core/baron.cpp, Suspects: 3
+    File: core/baron.cpp, Suspects: 5
     - [stack_alignment] at 00410679: AND ESP,0xfffffff8
 
   core_barrier.cpp_CBarrier_getBoundingBox_FUN_00410d40
@@ -245,11 +245,11 @@ MEDIUM SEVERITY - May cause decompiler artifacts
     - [alt_frame_pointer] at 00417c17: MOV ESI,ESP
 
   core_boneguy.cpp_getLocalBoundingBoxCenter_FUN_00417d60
-    File: core/boneguy.cpp, Suspects: 33
+    File: core/boneguy.cpp, Suspects: 6
     - [stack_alignment] at 00417d68: AND ESP,0xfffffff8
 
   core_boneguy.cpp_getWorldBoundingBoxCenter_FUN_00417e20
-    File: core/boneguy.cpp, Suspects: 26
+    File: core/boneguy.cpp, Suspects: 21
     - [stack_alignment] at 00417e28: AND ESP,0xfffffff8
     - [alt_frame_pointer] at 00417e51: MOV ESI,ESP
 
@@ -269,5 +269,5 @@ CORRELATION: Stack patterns vs suspect counts
 
 Functions with stack patterns tend to have more suspects:
 
-  With stack patterns:    avg 19.2 suspects/function
+  With stack patterns:    avg 18.5 suspects/function
   Without stack patterns: avg 4.4 suspects/function

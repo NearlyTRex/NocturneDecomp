@@ -2,17 +2,17 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 441,
-    "complexity_score": 365,
+    "complexity_score": 335,
     "cross_reference_count": 0,
     "function_call_count": 11,
     "global_count": 3,
     "max_suspect_severity": "moderate",
     "pseudocode_lines": 185,
-    "suspect_count": 16,
+    "suspect_count": 13,
     "suspect_types": [
-      "memcpy_oversized_source",
+      "pointer_cast",
+      "pointer_truncation",
       "raw_address_constant",
-      "stack_param",
       "unrolled_memcpy"
     ],
     "total_lines": 626
@@ -192,59 +192,51 @@
   },
   "suspects": [
     {
-      "description": "Unresolved stack parameter",
-      "line": 13,
-      "match": "in_stack_0000000c",
+      "description": "Complex pointer cast",
+      "line": 42,
+      "match": "(CBoundingBox3D *)((int)pCVar4",
       "severity": "moderate",
-      "text": "int in_stack_0000000c;",
-      "type": "stack_param"
+      "text": "pCVar4 = (CBoundingBox3D *)((int)pCVar4 + ((uint)bVar8 * -2 + 1) * 4);",
+      "type": "pointer_cast"
     },
     {
-      "description": "Unresolved stack parameter",
-      "line": 14,
-      "match": "in_stack_ffffff30",
+      "description": "Complex pointer cast",
+      "line": 43,
+      "match": "(CBoundingBox3D *)((int)pCVar6",
       "severity": "moderate",
-      "text": "int in_stack_ffffff30;",
-      "type": "stack_param"
+      "text": "pCVar6 = (CBoundingBox3D *)((int)pCVar6 + ((uint)bVar8 * -2 + 1) * 4);",
+      "type": "pointer_cast"
     },
     {
-      "description": "Unresolved stack parameter",
-      "line": 46,
-      "match": "in_stack_ffffff30",
+      "description": "Pointer value `pCVar4` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
+      "line": 42,
+      "match": "(int)pCVar4",
       "severity": "moderate",
-      "text": "iVar3 = core_box_cpp_CBoundingBox3D_isVisible_FUN_004207b0(&CStack_8c,in_stack_ffffff30);",
-      "type": "stack_param"
+      "text": "pCVar4 = (CBoundingBox3D *)((int)pCVar4 + ((uint)bVar8 * -2 + 1) * 4);",
+      "type": "pointer_truncation"
     },
     {
-      "description": "Unresolved stack parameter",
-      "line": 66,
-      "match": "in_stack_0000000c",
+      "description": "Pointer value `pCVar6` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
+      "line": 43,
+      "match": "(int)pCVar6",
       "severity": "moderate",
-      "text": "pfVar7 = (float *)(in_stack_0000000c + 0x28c);",
-      "type": "stack_param"
+      "text": "pCVar6 = (CBoundingBox3D *)((int)pCVar6 + ((uint)bVar8 * -2 + 1) * 4);",
+      "type": "pointer_truncation"
     },
     {
-      "description": "Unresolved stack parameter",
-      "line": 67,
-      "match": "in_stack_0000000c",
+      "description": "Raw hex literal 0xf80000 matches address of g_LightBufferPool (+4186968 bytes into) (type char[24][307200]). The decompiler dropped the symbolic reference \u2014 this is a pointer bit-pattern baked in as a constant and will SEGV when dereferenced in the relinked binary.",
+      "line": 108,
+      "match": "0xf80000",
       "severity": "moderate",
-      "text": "pfVar5 = (float *)(in_stack_0000000c + 0x2b0);",
-      "type": "stack_param"
-    },
-    {
-      "description": "Unresolved stack parameter",
-      "line": 68,
-      "match": "in_stack_0000000c",
-      "severity": "moderate",
-      "text": "for (iVar3 = 0; iVar3 < *(int *)(in_stack_0000000c + 0x158) + -1; iVar3 = iVar3 + 1) {",
-      "type": "stack_param"
+      "text": "pCVar2->vertex_buffer_ptr[1].v = 0xf80000;",
+      "type": "raw_address_constant"
     },
     {
       "description": "Raw hex literal 0xf80000 matches address of g_LightBufferPool (+4186968 bytes into) (type char[24][307200]). The decompiler dropped the symbolic reference \u2014 this is a pointer bit-pattern baked in as a constant and will SEGV when dereferenced in the relinked binary.",
       "line": 109,
       "match": "0xf80000",
       "severity": "moderate",
-      "text": "pCVar2->vertex_buffer_ptr[1].v = 0xf80000;",
+      "text": "pCVar2->vertex_buffer_ptr[2].u = 0xf80000;",
       "type": "raw_address_constant"
     },
     {
@@ -252,7 +244,7 @@
       "line": 110,
       "match": "0xf80000",
       "severity": "moderate",
-      "text": "pCVar2->vertex_buffer_ptr[2].u = 0xf80000;",
+      "text": "pCVar2->vertex_buffer_ptr[2].v = 0xf80000;",
       "type": "raw_address_constant"
     },
     {
@@ -260,23 +252,7 @@
       "line": 111,
       "match": "0xf80000",
       "severity": "moderate",
-      "text": "pCVar2->vertex_buffer_ptr[2].v = 0xf80000;",
-      "type": "raw_address_constant"
-    },
-    {
-      "description": "Raw hex literal 0xf80000 matches address of g_LightBufferPool (+4186968 bytes into) (type char[24][307200]). The decompiler dropped the symbolic reference \u2014 this is a pointer bit-pattern baked in as a constant and will SEGV when dereferenced in the relinked binary.",
-      "line": 112,
-      "match": "0xf80000",
-      "severity": "moderate",
       "text": "pCVar2->vertex_buffer_ptr[3].u = 0xf80000;",
-      "type": "raw_address_constant"
-    },
-    {
-      "description": "Raw hex literal 0xf80000 matches address of g_LightBufferPool (+4186968 bytes into) (type char[24][307200]). The decompiler dropped the symbolic reference \u2014 this is a pointer bit-pattern baked in as a constant and will SEGV when dereferenced in the relinked binary.",
-      "line": 164,
-      "match": "0xf80000",
-      "severity": "moderate",
-      "text": "pCVar2->vertex_buffer_ptr[1].v = 0xf80000;",
       "type": "raw_address_constant"
     },
     {
@@ -284,7 +260,7 @@
       "line": 165,
       "match": "0xf80000",
       "severity": "moderate",
-      "text": "pCVar2->vertex_buffer_ptr[2].u = 0xf80000;",
+      "text": "pCVar2->vertex_buffer_ptr[1].v = 0xf80000;",
       "type": "raw_address_constant"
     },
     {
@@ -292,7 +268,7 @@
       "line": 166,
       "match": "0xf80000",
       "severity": "moderate",
-      "text": "pCVar2->vertex_buffer_ptr[2].v = 0xf80000;",
+      "text": "pCVar2->vertex_buffer_ptr[2].u = 0xf80000;",
       "type": "raw_address_constant"
     },
     {
@@ -300,24 +276,24 @@
       "line": 167,
       "match": "0xf80000",
       "severity": "moderate",
+      "text": "pCVar2->vertex_buffer_ptr[2].v = 0xf80000;",
+      "type": "raw_address_constant"
+    },
+    {
+      "description": "Raw hex literal 0xf80000 matches address of g_LightBufferPool (+4186968 bytes into) (type char[24][307200]). The decompiler dropped the symbolic reference \u2014 this is a pointer bit-pattern baked in as a constant and will SEGV when dereferenced in the relinked binary.",
+      "line": 168,
+      "match": "0xf80000",
+      "severity": "moderate",
       "text": "pCVar2->vertex_buffer_ptr[3].u = 0xf80000;",
       "type": "raw_address_constant"
     },
     {
       "description": "Watcom loop-unrolled memcpy (countdown for-loop with the `(uint)bool * -N + M` direction idiom \u2014 Watcom's REP MOVSD lowering fingerprint). Replace the whole loop with memcpy(dst, src, count * stride) or a struct assignment in a .keep.",
-      "line": 41,
+      "line": 40,
       "match": "for (...; != 0; ... + -1)",
       "severity": "moderate",
       "text": "for (iVar3 = 6; iVar3 != 0; iVar3 = iVar3 + -1) {",
       "type": "unrolled_memcpy"
-    },
-    {
-      "description": "Unrolled-memcpy loop reads 6 elements from local array `auStack_a4[4]` (declared size 4) \u2014 overruns by 2. Likely Ghidra dropped explicit `auStack_a4[k] = ...` stores before the copy, OR the asm has an off-by-one REP MOVSD count. Fix in a .keep by restoring all stores and using a properly-sized memcpy or struct assignment.",
-      "line": 41,
-      "match": "for (iVar3 = 6; iVar3 != 0; iVar3 = iVar3 + -1) {",
-      "severity": "moderate",
-      "text": "for (iVar3 = 6; iVar3 != 0; iVar3 = iVar3 + -1) {",
-      "type": "memcpy_oversized_source"
     }
   ],
   "vtable_info": {

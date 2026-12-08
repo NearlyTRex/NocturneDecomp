@@ -14,12 +14,12 @@ int __cdecl core_baron_cpp_CBaron_renderTransparent_FUN_00410670(CBaron *this_pt
   float fVar3;
   SMotion *pSVar4;
   int iVar5;
-  float *pfVar6;
+  CBoundingBox3D *pCVar6;
   CBoundingBox3D *pCVar7;
   byte bVar8;
   double dVar9;
   int skip_shadow_test;
-  float afStack_5c [6];
+  CBoundingBox3D CStack_5c;
   CBoundingBox3D CStack_44;
   CVector3f CStack_2c;
   float fStack_1c;
@@ -32,8 +32,8 @@ int __cdecl core_baron_cpp_CBaron_renderTransparent_FUN_00410670(CBaron *this_pt
   pCVar1 = &(this_ptr->base).base.model;
   pSVar4 = core_motion_cpp_CMotionController_getCurrentMotion_FUN_005035c0(&pCVar1->base);
   uVar2 = pSVar4->state_index;
-  afStack_5c[0] = (this_ptr->base).base.model.base.current_frame_number;
-  fStack_1c = afStack_5c[0];
+  CStack_5c.min.x = (this_ptr->base).base.model.base.current_frame_number;
+  fStack_1c = CStack_5c.min.x;
   pSVar4 = core_motion_cpp_CMotionController_getCurrentMotion_FUN_005035c0(&pCVar1->base);
   if (uVar2 < 6) {
     if (uVar2 != 5) {
@@ -42,7 +42,7 @@ LAB_00410867:
       goto LAB_004106e9;
     }
 LAB_004106d3:
-    fVar3 = afStack_5c[0] * (float)65000;
+    fVar3 = CStack_5c.min.x * (float)65000;
   }
   else {
     if (uVar2 < 7) goto LAB_004106d3;
@@ -67,13 +67,12 @@ LAB_004106e9:
   }
   core_actor_cpp_CDemonActor_setupRenderState_FUN_004089d0((CDemonActor *)this_ptr);
   skip_shadow_test = 0;
-  (*((this_ptr->base).base.base.vtable._ub)->getBoundingBox)
-            ((CDemonActor *)this_ptr,(CBoundingBox3D *)0x0);
-  pfVar6 = afStack_5c;
+  (*((this_ptr->base).base.base.vtable._ub)->getBoundingBox)((CDemonActor *)this_ptr,&CStack_5c);
+  pCVar6 = &CStack_5c;
   pCVar7 = &CStack_44;
   for (iVar5 = 6; iVar5 != 0; iVar5 = iVar5 + -1) {
-    (pCVar7->min).x = *pfVar6;
-    pfVar6 = pfVar6 + (uint)bVar8 * -2 + 1;
+    (pCVar7->min).x = (pCVar6->min).x;
+    pCVar6 = (CBoundingBox3D *)((int)pCVar6 + ((uint)bVar8 * -2 + 1) * 4);
     pCVar7 = (CBoundingBox3D *)((int)pCVar7 + ((uint)bVar8 * -2 + 1) * 4);
   }
   iVar5 = core_box_cpp_CBoundingBox3D_isVisible_FUN_0041a840(&CStack_44,skip_shadow_test);

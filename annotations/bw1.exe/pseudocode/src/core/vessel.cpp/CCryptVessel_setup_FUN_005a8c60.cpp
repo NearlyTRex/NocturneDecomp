@@ -15,31 +15,31 @@ void __cdecl core_vessel_cpp_CCryptVessel_setup_FUN_005a8c60(CCryptVessel *this_
   CActorDestination *pCVar4;
   UOrientationVector *pUVar5;
   byte bVar6;
-  float afStackY_1008 [1009];
-  CBoundingBox3D *in_stack_ffffffc0;
-  float fStack_20;
-  float fStack_1c;
-  float fStack_18;
+  float afStackY_1010 [1011];
+  CBoundingBox3D CStack_40;
+  float fStack_28;
+  float afStack_24 [4];
   float fStack_14;
   
   bVar6 = 0;
   core_actor_cpp_CDemonActor_setup_FUN_00408850(&this_ptr->base);
   core_dmodel_cpp_CKeyFramedModelInstance_preCache_FUN_004688e0(&this_ptr->model);
   core_dmodel_cpp_CKeyFramedModelInstance_preCache_FUN_004688e0(&this_ptr->orb_model);
-  (*((this_ptr->base).vtable._ub)->getBoundingBox)(&this_ptr->base,in_stack_ffffffc0);
+  (*((this_ptr->base).vtable._ub)->getBoundingBox)(&this_ptr->base,&CStack_40);
   pCVar4 = this_ptr->start_loc;
   this_ptr->carrier = (CDemonActor *)0x0;
   if (pCVar4 != (CActorDestination *)0x0) {
     pCVar1 = &(pCVar4->base).location;
     pCVar2 = &(this_ptr->base).location;
-    fStack_14 = (pCVar1->position).x - (pCVar2->position).x;
-    fStack_20 = fStack_14;
-    *(uint *)((int)&stack0xffffffe4 + (uint)bVar6 * -8) =
-         *(uint *)(&stack0xfffffff0 + (uint)bVar6 * -8);
-    *(uint *)((int)&stack0xffffffe8 + (uint)bVar6 * -8 + (uint)bVar6 * -8) =
-         *(uint *)(&stack0xfffffff4 + (uint)bVar6 * -8 + (uint)bVar6 * -8);
-    if (SQRT(fStack_18 * fStack_18 + fStack_20 * fStack_20 + fStack_1c * fStack_1c) <
-        (float)0.5) {
+    afStack_24[2] = (pCVar1->position).x - (pCVar2->position).x;
+    afStack_24[3] = (pCVar4->base).location.position.y - (this_ptr->base).location.position.y;
+    fStack_14 = (pCVar4->base).location.position.z - (this_ptr->base).location.position.z;
+    fStack_28 = afStack_24[2];
+    afStack_24[(uint)bVar6 * -2] = afStack_24[(uint)bVar6 * -2 + 3];
+    afStack_24[(uint)bVar6 * -2 + (uint)bVar6 * -2 + 1] =
+         afStack_24[(uint)bVar6 * -2 + (uint)bVar6 * -2 + 4];
+    if (SQRT(afStack_24[1] * afStack_24[1] + fStack_28 * fStack_28 + afStack_24[0] * afStack_24[0])
+        < (float)0.5) {
       (pCVar2->position).x = (pCVar1->position).x;
       (this_ptr->base).location.position.y = (pCVar4->base).location.position.y;
       (this_ptr->base).location.position.z = (pCVar4->base).location.position.z;

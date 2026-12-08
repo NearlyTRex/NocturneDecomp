@@ -13,14 +13,14 @@ CMatrix3x4f * __stack2_esi core_carved_cpp_CCarved_getCarryObjToBodyXForm_FUN_00
   uint uVar1;
   int iVar2;
   CQuaternion4f *matrix;
-  float *pfVar3;
+  CBoundingBox3D *pCVar3;
   CMatrix3x4f *pCVar4;
   float *pfVar5;
   CMatrix3x4f *pCVar6;
   byte bVar7;
   float afStackY_1100 [955];
-  CBoundingBox3D *in_stack_fffffdf8;
   CVector3f *this_ptr_01;
+  CMatrix3x4f CStack_208;
   CMatrix3x4f CStack_1d8;
   CMatrix3x4f CStack_1a8;
   float fStack_178;
@@ -35,8 +35,8 @@ CMatrix3x4f * __stack2_esi core_carved_cpp_CCarved_getCarryObjToBodyXForm_FUN_00
   float fStack_154;
   float fStack_150;
   float fStack_14c;
-  float afStack_148 [6];
-  float afStack_130 [6];
+  CBoundingBox3D CStack_148;
+  CBoundingBox3D CStack_130;
   float fStack_118;
   float afStack_114 [4];
   float fStack_104;
@@ -77,12 +77,12 @@ CMatrix3x4f * __stack2_esi core_carved_cpp_CCarved_getCarryObjToBodyXForm_FUN_00
   iStack_10 = (this_ptr->base).base.carry_hands[hand_index].bone_index;
   uVar1 = this_ptr->object_shape_class;
   if ((uVar1 == 0) || ((1 < uVar1 && (uVar1 != 3)))) {
-    (*((this_ptr_00->vtable)._ub)->getBoundingBox)(this_ptr_00,in_stack_fffffdf8);
-    pfVar3 = afStack_130;
+    (*((this_ptr_00->vtable)._ub)->getBoundingBox)(this_ptr_00,&CStack_130);
+    pCVar3 = &CStack_130;
     pfVar5 = &fStack_178;
     for (iVar2 = 6; iVar2 != 0; iVar2 = iVar2 + -1) {
-      *pfVar5 = *pfVar3;
-      pfVar3 = pfVar3 + (uint)bVar7 * -2 + 1;
+      *pfVar5 = (pCVar3->min).x;
+      pCVar3 = (CBoundingBox3D *)((int)pCVar3 + ((uint)bVar7 * -2 + 1) * 4);
       pfVar5 = pfVar5 + (uint)bVar7 * -2 + 1;
     }
     fStack_b8 = fStack_178 + fStack_16c;
@@ -127,12 +127,12 @@ CMatrix3x4f * __stack2_esi core_carved_cpp_CCarved_getCarryObjToBodyXForm_FUN_00
     }
     core_xform_cpp_buildMatrixFromEulerAndPositionDirect_FUN_00583940
               (&CStack_1a8,&g_ZeroVector,&CStack_ac);
-    (*((this_ptr_00->vtable)._ub)->getBoundingBox)(this_ptr_00,in_stack_fffffdf8);
-    pfVar3 = afStack_148;
+    (*((this_ptr_00->vtable)._ub)->getBoundingBox)(this_ptr_00,&CStack_148);
+    pCVar3 = &CStack_148;
     pfVar5 = &fStack_160;
     for (iVar2 = 6; iVar2 != 0; iVar2 = iVar2 + -1) {
-      *pfVar5 = *pfVar3;
-      pfVar3 = pfVar3 + (uint)bVar7 * -2 + 1;
+      *pfVar5 = (pCVar3->min).x;
+      pCVar3 = (CBoundingBox3D *)((int)pCVar3 + ((uint)bVar7 * -2 + 1) * 4);
       pfVar5 = pfVar5 + (uint)bVar7 * -2 + 1;
     }
     core_actor_cpp_CVector3f_ctor_FUN_0040d220(&CStack_4c);
@@ -197,14 +197,14 @@ CMatrix3x4f * __stack2_esi core_carved_cpp_CCarved_getCarryObjToBodyXForm_FUN_00
   core_xform_cpp_multiplyMatrix3x4_FUN_005833e0
             (&CStack_1a8,
              (CMatrix3x4f *)
-             (this_ptr->base).base.model.bone_transform.bone_model_matrices[iStack_10].m,
-             (CMatrix3x4f *)&stack0xfffffdf8);
-  pfVar3 = (float *)&stack0xfffffdf8;
-  pCVar4 = &CStack_1d8;
+             (this_ptr->base).base.model.bone_transform.bone_model_matrices[iStack_10].m,&CStack_208
+            );
+  pCVar4 = &CStack_208;
+  pCVar6 = &CStack_1d8;
   for (iVar2 = 0xc; iVar2 != 0; iVar2 = iVar2 + -1) {
-    pCVar4->m[0].w = *pfVar3;
-    pfVar3 = pfVar3 + (uint)bVar7 * -2 + 1;
+    pCVar6->m[0].w = pCVar4->m[0].w;
     pCVar4 = (CMatrix3x4f *)((int)pCVar4 + ((uint)bVar7 * -2 + 1) * 4);
+    pCVar6 = (CMatrix3x4f *)((int)pCVar6 + ((uint)bVar7 * -2 + 1) * 4);
   }
   core_xform_cpp_transformVector3x4_FUN_00583260(&CStack_dc,&CStack_1d8,&CStack_1c);
   fStack_58 = CStack_1c.x;

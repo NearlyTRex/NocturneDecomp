@@ -13,13 +13,12 @@ int __cdecl core_shadowsc_cpp_CShadowsc_renderTransparent_FUN_005611a0(CShadowsc
   CDemonRenderer *this_ptr_01;
   CEventList *this_ptr_02;
   int iVar1;
-  uint *puVar2;
-  int unaff_EDI;
-  uint *puVar3;
+  CBoundingBox3D *pCVar2;
+  CBoundingBox3D *pCVar3;
   byte bVar4;
-  uint auStack_38 [2];
-  CBoundingBox3D CStack_30;
-  uint auStack_18 [4];
+  int skip_shadow_test;
+  CBoundingBox3D CStack_38;
+  CBoundingBox3D CStack_20;
   
   bVar4 = 0;
   this_ptr_00 = &(this_ptr->base).base.model;
@@ -31,16 +30,16 @@ int __cdecl core_shadowsc_cpp_CShadowsc_renderTransparent_FUN_005611a0(CShadowsc
                     (this_ptr_02,"heroCanSee");
   if ((iVar1 != 0) && ((this_ptr->base).pool_me == 0)) {
     core_actor_cpp_CDemonActor_setupRenderState_FUN_004087b0((CDemonActor *)this_ptr);
-    (*((this_ptr->base).base.base.vtable._ub)->getBoundingBox)
-              ((CDemonActor *)this_ptr,(CBoundingBox3D *)0x0);
-    puVar2 = auStack_18;
-    puVar3 = auStack_38;
+    skip_shadow_test = 0;
+    (*((this_ptr->base).base.base.vtable._ub)->getBoundingBox)((CDemonActor *)this_ptr,&CStack_20);
+    pCVar2 = &CStack_20;
+    pCVar3 = &CStack_38;
     for (iVar1 = 6; iVar1 != 0; iVar1 = iVar1 + -1) {
-      *puVar3 = *puVar2;
-      puVar2 = puVar2 + (uint)bVar4 * -2 + 1;
-      puVar3 = puVar3 + (uint)bVar4 * -2 + 1;
+      (pCVar3->min).x = (pCVar2->min).x;
+      pCVar2 = (CBoundingBox3D *)((int)pCVar2 + ((uint)bVar4 * -2 + 1) * 4);
+      pCVar3 = (CBoundingBox3D *)((int)pCVar3 + ((uint)bVar4 * -2 + 1) * 4);
     }
-    iVar1 = core_box_cpp_CBoundingBox3D_isVisible_FUN_004207b0(&CStack_30,unaff_EDI);
+    iVar1 = core_box_cpp_CBoundingBox3D_isVisible_FUN_004207b0(&CStack_38,skip_shadow_test);
     this_ptr_01 = g_CDemonRenderer_PTR_00612560;
     if (iVar1 != 0) {
       iVar1 = this_ptr->fade_alpha;

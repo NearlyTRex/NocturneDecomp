@@ -87,7 +87,7 @@ void __cdecl CFilmProjector::process(CFilmProjector *this_ptr,float delta_time);
 
 // Original: core_filmreel.cpp_CFilmProjector_getBoundingBox_FUN_00492ea0
 // Address: 00492ea0
-CBoundingBox3D * __cdecl CFilmProjector::getBoundingBox(CFilmProjector *this_ptr,CBoundingBox3D *out_box);
+CBoundingBox3D * __stack_esi CFilmProjector::getBoundingBox(CFilmProjector *this_ptr,CBoundingBox3D *out_box);
 
 // Original: core_filmreel.cpp_CFilmProjector_renderOpaque_FUN_00492ef0
 // Address: 00492ef0

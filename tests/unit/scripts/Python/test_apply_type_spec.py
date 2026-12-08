@@ -265,6 +265,27 @@ def test_apply_sets_or_creates_a_function_definition():
     assert apply_type_spec.check_funcdefs(dtm, want, True, {}) == (problems, [])
 
 
+def test_a_function_definition_given_a_convention_is_checked_and_set_to_it(capsys):
+    poll = funcdef("CSoundDevice_poll", INT, (PointerDataType(device()), "this_ptr"))
+    stop = funcdef("CSoundDevice_stop", INT, (PointerDataType(device()), "this_ptr"))
+    dtm = program_with(device(), INT, poll, stop).getDataTypeManager()
+    want = {"CSoundDevice_poll": {"ret": "int", "conv": "__cdecl", "params": [["CSoundDevice *", "this_ptr"]]},
+            "CSoundDevice_stop": {"ret": "int", "conv": "__stack_esi", "params": [["CSoundDevice *", "this_ptr"]]}}
+    differs = ["funcdef CSoundDevice_poll: int unknown (CSoundDevice * this_ptr), "
+               "want int __cdecl (CSoundDevice * this_ptr)",
+               "funcdef CSoundDevice_stop: int unknown (CSoundDevice * this_ptr), "
+               "want int __stack_esi (CSoundDevice * this_ptr)"]
+    assert apply_type_spec.check_funcdefs(dtm, want, False, {}) == (differs, [])
+    # A convention the program does not define is left as it was.
+    problems, changes = apply_type_spec.check_funcdefs(dtm, want, True, {})
+    assert changes == ["funcdef CSoundDevice_poll is int __cdecl (CSoundDevice * this_ptr)"]
+    assert problems == [differs[1] + " (no convention __stack_esi in this program)"]
+    assert (poll.getCallingConventionName(), stop.getCallingConventionName()) == ("__cdecl", "unknown")
+    capsys.readouterr()
+    assert apply_type_spec.check_funcdefs(dtm, want, False, {}) == (differs[1:], [])
+    assert "ok  funcdef CSoundDevice_poll" in capsys.readouterr().out
+
+
 SETTINGS = {"size": "0xc", "fields": [["0x0", "float", "volume"], ["0x4", "float", "decay_time"],
                                       ["0x8", "float", "damping"]]}
 

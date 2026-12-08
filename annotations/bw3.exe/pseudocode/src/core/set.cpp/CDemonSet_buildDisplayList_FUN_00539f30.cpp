@@ -6,69 +6,63 @@
 
 #include "nocturne.h"
 
-/* WARNING: Type propagation algorithm not settling */
-
 void __cdecl core_set_cpp_CDemonSet_buildDisplayList_FUN_00539f30(CDemonSet *this_ptr,uint dirty_flags_mask)
 
 {
+  uint *puVar1;
   CHero *this_ptr_00;
-  uint uVar1;
-  int *piVar2;
-  SDisplayListSortEntry *pSVar3;
-  int iVar4;
-  CDemonSet *pCVar5;
-  int iVar6;
-  float *unaff_EBP;
+  uint uVar2;
+  int *piVar3;
+  SDisplayListSortEntry *pSVar4;
+  int iVar5;
+  CDemonSet *pCVar6;
   int iVar7;
   int iVar8;
-  uint *puVar9;
-  uint *puVar10;
-  byte bVar11;
+  int iVar9;
+  CBoundingBox3D *pCVar10;
+  float *pfVar11;
+  byte bVar12;
   float afStackY_108c [1001];
-  CHero *in_stack_ffffff2c;
   CVector3f *input_local_point;
+  CBoundingBox3D local_d4;
+  float local_bc;
+  float fStack_b8;
   float fStack_b4;
-  float fStack_b0;
-  float fStack_ac;
+  float afStack_b0 [3];
   float local_a4;
-  float fStack_9c;
-  float fStack_98;
-  float fStack_94;
+  float afStack_a0 [4];
   float fStack_90;
   float fStack_8c;
   float fStack_88;
   float fStack_84;
-  float fStack_80;
-  float fStack_7c;
-  byte auStack_78 [8];
-  float afStack_70 [2];
+  CVector3f CStack_80;
+  CVector3i local_74;
   CVector3f local_68;
-  float fStack_54;
-  float afStack_50 [2];
-  CVector3f CStack_48;
-  float fStack_3c;
-  float fStack_38;
-  float afStack_34 [3];
+  float fStack_5c;
+  float afStack_58 [2];
+  CVector3f CStack_50;
+  float fStack_44;
+  float fStack_40;
+  float afStack_3c [5];
   uint local_28;
   CDemonSet *local_24;
   int local_20;
   float *local_18;
   int local_14;
   
-  bVar11 = 0;
+  bVar12 = 0;
   if (g_CGamePtr->profile_mode != 0) {
     local_20 = wincore_winrun_cpp_getTime_FUN_005806a0();
   }
   g_INT_0211e350 = 0;
   engine_drender_cpp_CDemonRenderer_getCameraOriginFixed_FUN_0046d1a0
-            (g_CDemonRenderer_PTR_005f2afc,(CVector3i *)(auStack_78 + 4));
+            (g_CDemonRenderer_PTR_005f2afc,&local_74);
   engine_drender_cpp_CDemonRenderer_getCameraOriginWorld_FUN_0046d1c0
             (g_CDemonRenderer_PTR_005f2afc,&local_68);
   local_a4 = local_68.x;
-  *(uint *)((int)&stack0xffffff60 + (uint)bVar11 * 0xfffffffe * 4) =
-       *(uint *)((int)&local_68 + (uint)bVar11 * -8 + 4);
-  *(uint *)((int)&stack0xffffff60 + ((uint)bVar11 * -2 + (uint)bVar11 * -2 + 1) * 4) =
-       *(uint *)((int)&local_68 + (uint)bVar11 * -8 + (uint)bVar11 * -8 + 8);
+  afStack_a0[(uint)bVar12 * -2] = *(float *)((int)&local_68 + (uint)bVar12 * -8 + 4);
+  afStack_a0[(uint)bVar12 * -2 + (uint)bVar12 * -2 + 1] =
+       *(float *)((int)&local_68 + (uint)bVar12 * -8 + (uint)bVar12 * -8 + 8);
   local_28 = 0xc;
   if ((g_INT_0203ad1c != 0) || (g_CGamePtr->goggles_active != 0)) {
     local_28 = 0xd;
@@ -76,15 +70,15 @@ void __cdecl core_set_cpp_CDemonSet_buildDisplayList_FUN_00539f30(CDemonSet *thi
   if (g_SpotLightCount != 0) {
     local_28 = local_28 | 0x22;
   }
-  iVar7 = 0;
+  iVar8 = 0;
   if (0 < this_ptr->renderable_actor_count) {
-    local_18 = &stack0xffffff50;
+    local_18 = afStack_b0;
     local_24 = this_ptr;
     do {
       this_ptr_00 = (CHero *)local_24->renderable_actors[0];
       if (this_ptr_00 != g_CHero_PTR_ARRAY_01d5ba04[g_INT_01d5ba14]) {
         if ((g_CGamePtr->goggles_active == 0) &&
-           (iVar8 = core_set_cpp_CDemonSet_isCameraPanning_FUN_0053b9a0(this_ptr), iVar8 != 0)) {
+           (iVar9 = core_set_cpp_CDemonSet_isCameraPanning_FUN_0053b9a0(this_ptr), iVar9 != 0)) {
           if ((((this_ptr_00->base).base.location.position.x ==
                 (this_ptr_00->base).base.previous_transform_state.position.x) &&
               ((((this_ptr_00->base).base.location.position.y ==
@@ -98,7 +92,7 @@ void __cdecl core_set_cpp_CDemonSet_buildDisplayList_FUN_00539f30(CDemonSet *thi
               && ((this_ptr_00->base).base.orient.vec.z ==
                   *(float *)((int)&(this_ptr_00->base).base.previous_transform_state.orientation + 8
                             ))))) {
-            uVar1 = (this_ptr_00->base).base.render_needs_update;
+            uVar2 = (this_ptr_00->base).base.render_needs_update;
             goto LAB_0053a13a;
           }
           (this_ptr_00->base).base.render_needs_update = 1;
@@ -121,96 +115,94 @@ void __cdecl core_set_cpp_CDemonSet_buildDisplayList_FUN_00539f30(CDemonSet *thi
             goto LAB_0053a008;
           }
           else {
-            piVar2 = &(this_ptr_00->base).base.previous_transform_state.dirty_flags;
-            *piVar2 = *piVar2 | dirty_flags_mask;
+            piVar3 = &(this_ptr_00->base).base.previous_transform_state.dirty_flags;
+            *piVar3 = *piVar3 | dirty_flags_mask;
           }
-          uVar1 = (this_ptr_00->base).base.previous_transform_state.dirty_flags & local_28;
+          uVar2 = (this_ptr_00->base).base.previous_transform_state.dirty_flags & local_28;
 LAB_0053a13a:
-          if (uVar1 == 0) goto LAB_0053a008;
+          if (uVar2 == 0) goto LAB_0053a008;
         }
         (*((this_ptr_00->base).base.vtable._ub)->getBoundingBox)
-                  ((CDemonActor *)this_ptr_00,(CBoundingBox3D *)in_stack_ffffff2c);
-        puVar9 = (uint *)&stack0xffffff34;
-        puVar10 = (uint *)&stack0xffffff44;
-        for (iVar8 = 6; iVar8 != 0; iVar8 = iVar8 + -1) {
-          *puVar10 = *puVar9;
-          puVar9 = puVar9 + (uint)bVar11 * -2 + 1;
-          puVar10 = puVar10 + (uint)bVar11 * -2 + 1;
+                  ((CDemonActor *)this_ptr_00,&local_d4);
+        pCVar10 = &local_d4;
+        pfVar11 = &local_bc;
+        for (iVar9 = 6; iVar9 != 0; iVar9 = iVar9 + -1) {
+          *pfVar11 = *(float *)pCVar10;
+          pCVar10 = (CBoundingBox3D *)((int)pCVar10 + ((uint)bVar12 * -2 + 1) * 4);
+          pfVar11 = pfVar11 + (uint)bVar12 * -2 + 1;
         }
-        fStack_84 = fStack_b4 + *unaff_EBP;
-        fStack_80 = fStack_b0 + unaff_EBP[1];
-        fStack_7c = fStack_ac + unaff_EBP[2];
-        fStack_3c = fStack_b4 + *unaff_EBP;
-        afStack_34[(uint)bVar11 * -2 + -1] = (&stack0xffffff74)[(uint)bVar11 * -2 + 3];
-        afStack_34[(uint)bVar11 * -2 + (uint)bVar11 * -2] =
-             (&stack0xffffff74)[(uint)bVar11 * -2 + (uint)bVar11 * -2 + 4];
-        input_local_point = &CStack_48;
-        fStack_54 = fStack_3c * 0.5f;
-        afStack_50[0] = fStack_38 * 0.5f;
-        afStack_50[1] = afStack_34[0] * 0.5f;
-        CStack_48.x = fStack_3c * 0.5f;
-        *(float *)((int)&CStack_48 + (uint)bVar11 * -8 + 4) = afStack_50[(uint)bVar11 * -2];
-        *(float *)((int)&CStack_48 + (uint)bVar11 * -8 + (uint)bVar11 * -8 + 8) =
-             afStack_50[(uint)bVar11 * -2 + (uint)bVar11 * -2 + 1];
-        in_stack_ffffff2c = this_ptr_00;
+        fStack_8c = local_bc + *local_18;
+        fStack_88 = fStack_b8 + local_18[1];
+        fStack_84 = fStack_b4 + local_18[2];
+        fStack_44 = local_bc + *local_18;
+        afStack_3c[(uint)bVar12 * -2 + -1] = afStack_a0[(uint)bVar12 * -2 + 6];
+        afStack_3c[(uint)bVar12 * -2 + (uint)bVar12 * -2] =
+             afStack_a0[(uint)bVar12 * -2 + (uint)bVar12 * -2 + 7];
+        input_local_point = &CStack_50;
+        fStack_5c = fStack_44 * 0.5f;
+        afStack_58[0] = fStack_40 * 0.5f;
+        afStack_58[1] = afStack_3c[0] * 0.5f;
+        CStack_50.x = fStack_44 * 0.5f;
+        *(float *)((int)&CStack_50 + (uint)bVar12 * -8 + 4) = afStack_58[(uint)bVar12 * -2];
+        *(float *)((int)&CStack_50 + (uint)bVar12 * -8 + (uint)bVar12 * -8 + 8) =
+             afStack_58[(uint)bVar12 * -2 + (uint)bVar12 * -2 + 1];
         core_actor_cpp_CDemonActor_localToWorldPoint_FUN_00408b80
-                  ((CDemonActor *)this_ptr_00,input_local_point,(CVector3f *)auStack_78);
-        fStack_90 = (float)auStack_78._0_4_;
-        (&stack0xffffff74)[(uint)bVar11 * 0xfffffffe] =
-             (float)*(uint *)(auStack_78 + (uint)bVar11 * -8 + 4);
-        (&stack0xffffff74)[(uint)bVar11 * -2 + (uint)bVar11 * -2 + 1] =
-             afStack_70[(uint)bVar11 * -2 + (uint)bVar11 * -2];
+                  ((CDemonActor *)this_ptr_00,input_local_point,&CStack_80);
+        afStack_a0[2] = CStack_80.x;
+        afStack_a0[(uint)bVar12 * -2 + 3] = *(float *)((int)&CStack_80 + (uint)bVar12 * -8 + 4);
+        afStack_a0[(uint)bVar12 * -2 + (uint)bVar12 * -2 + 4] =
+             *(float *)((int)&CStack_80 + (uint)bVar12 * -8 + (uint)bVar12 * -8 + 8);
         g_SetDisplayListSortBuffer[g_INT_0211e350].actor = (CDemonActor *)this_ptr_00;
-        pSVar3 = g_SetDisplayListSortBuffer + g_INT_0211e350;
+        pSVar4 = g_SetDisplayListSortBuffer + g_INT_0211e350;
         g_INT_0211e350 = g_INT_0211e350 + 1;
-        pSVar3->distance_sq =
-             (fStack_94 - fStack_88) * (fStack_94 - fStack_88) +
-             (fStack_98 - fStack_8c) * (fStack_98 - fStack_8c) +
-             (fStack_9c - fStack_90) * (fStack_9c - fStack_90);
+        pSVar4->distance_sq =
+             (afStack_a0[1] - fStack_90) * (afStack_a0[1] - fStack_90) +
+             (afStack_a0[0] - afStack_a0[3]) * (afStack_a0[0] - afStack_a0[3]) +
+             (local_a4 - afStack_a0[2]) * (local_a4 - afStack_a0[2]);
       }
 LAB_0053a008:
-      iVar7 = iVar7 + 1;
+      iVar8 = iVar8 + 1;
       local_24 = (CDemonSet *)local_24->cameras;
-    } while (iVar7 < this_ptr->renderable_actor_count);
+    } while (iVar8 < this_ptr->renderable_actor_count);
   }
   _qsort
             (g_SetDisplayListSortBuffer,g_INT_0211e350,8,
              core_set_cpp_qsortByDisplayListEntry_FUN_00539f00);
-  iVar7 = g_INT_0211e350;
+  iVar8 = g_INT_0211e350;
   if (g_CHero_PTR_ARRAY_01d5ba04[g_INT_01d5ba14] == (CHero *)0x0) {
-    iVar8 = 0;
+    iVar9 = 0;
     if (0 < g_INT_0211e350) {
-      iVar6 = 0;
-      pCVar5 = this_ptr;
+      iVar7 = 0;
+      pCVar6 = this_ptr;
       do {
-        iVar4 = g_INT_0211e350;
-        puVar9 = (uint *)((int)&g_SetDisplayListSortBuffer[0].actor + iVar6);
-        iVar6 = iVar6 + 8;
-        iVar8 = iVar8 + 1;
-        pCVar5->sorted_render_actors[0] = (CDemonActor *)*puVar9;
-        iVar7 = g_INT_0211e350;
-        pCVar5 = (CDemonSet *)pCVar5->cameras;
-      } while (iVar8 < iVar4);
+        iVar5 = g_INT_0211e350;
+        puVar1 = (uint *)((int)&g_SetDisplayListSortBuffer[0].actor + iVar7);
+        iVar7 = iVar7 + 8;
+        iVar9 = iVar9 + 1;
+        pCVar6->sorted_render_actors[0] = (CDemonActor *)*puVar1;
+        iVar8 = g_INT_0211e350;
+        pCVar6 = (CDemonSet *)pCVar6->cameras;
+      } while (iVar9 < iVar5);
     }
   }
   else {
-    iVar8 = 0;
+    iVar9 = 0;
     this_ptr->sorted_render_actors[0] = (CDemonActor *)g_CHero_PTR_ARRAY_01d5ba04[g_INT_01d5ba14];
-    if (0 < iVar7) {
-      iVar7 = 0;
-      pCVar5 = this_ptr;
+    if (0 < iVar8) {
+      iVar8 = 0;
+      pCVar6 = this_ptr;
       do {
-        iVar6 = g_INT_0211e350;
-        puVar9 = (uint *)((int)&g_SetDisplayListSortBuffer[0].actor + iVar7);
-        iVar7 = iVar7 + 8;
-        iVar8 = iVar8 + 1;
-        pCVar5->sorted_render_actors[1] = (CDemonActor *)*puVar9;
-        pCVar5 = (CDemonSet *)pCVar5->cameras;
-      } while (iVar8 < iVar6);
+        iVar7 = g_INT_0211e350;
+        puVar1 = (uint *)((int)&g_SetDisplayListSortBuffer[0].actor + iVar8);
+        iVar8 = iVar8 + 8;
+        iVar9 = iVar9 + 1;
+        pCVar6->sorted_render_actors[1] = (CDemonActor *)*puVar1;
+        pCVar6 = (CDemonSet *)pCVar6->cameras;
+      } while (iVar9 < iVar7);
     }
-    iVar7 = g_INT_0211e350 + 1;
+    iVar8 = g_INT_0211e350 + 1;
   }
-  this_ptr->sorted_render_actor_count = iVar7;
+  this_ptr->sorted_render_actor_count = iVar8;
   if (g_CGamePtr->profile_mode != 0) {
     local_14 = wincore_winrun_cpp_getTime_FUN_005806a0();
     local_14 = local_14 - local_20;

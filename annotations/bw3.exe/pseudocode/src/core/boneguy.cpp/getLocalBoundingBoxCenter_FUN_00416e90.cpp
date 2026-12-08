@@ -10,59 +10,54 @@ CVector3f * __stack_esi core_boneguy_cpp_getLocalBoundingBoxCenter_FUN_00416e90(
 
 {
   int iVar1;
-  float unaff_EBP;
-  uint *puVar2;
-  uint *puVar3;
+  CBoundingBox3D *pCVar2;
+  float *pfVar3;
   byte bVar4;
-  float afStackY_1020 [1003];
-  CBoundingBox3D *in_stack_ffffff90;
+  float afStackY_1028 [1005];
+  float fStack_70;
+  float fStack_6c;
   float fStack_68;
   float fStack_64;
   float fStack_60;
   float fStack_5c;
-  float fStack_58;
-  float fStack_54;
-  float fStack_38;
-  float fStack_34;
-  float fStack_30;
+  CBoundingBox3D CStack_58;
+  float fStack_40;
+  float afStack_3c [4];
   float fStack_2c;
+  float fStack_28;
   float fStack_24;
   float fStack_20;
   float fStack_1c;
   float fStack_18;
   float fStack_14;
-  float fStack_10;
   
   bVar4 = 0;
-  (*((actor->vtable)._ub)->getBoundingBox)(actor,in_stack_ffffff90);
-  puVar3 = (uint *)&stack0xffffffb0;
-  puVar2 = (uint *)&stack0xffffff90;
+  (*((actor->vtable)._ub)->getBoundingBox)(actor,&CStack_58);
+  pCVar2 = &CStack_58;
+  pfVar3 = &stack0xffffff90;
   for (iVar1 = 6; iVar1 != 0; iVar1 = iVar1 + -1) {
-    *puVar2 = *puVar3;
-    puVar3 = puVar3 + (uint)bVar4 * -2 + 1;
-    puVar2 = puVar2 + (uint)bVar4 * -2 + 1;
+    *pfVar3 = (pCVar2->min).x;
+    pCVar2 = (CBoundingBox3D *)((int)pCVar2 + ((uint)bVar4 * -2 + 1) * 4);
+    pfVar3 = pfVar3 + (uint)bVar4 * -2 + 1;
   }
-  fStack_38 = fStack_68 + fStack_5c;
-  fStack_34 = fStack_64 + fStack_58;
-  fStack_30 = fStack_60 + fStack_54;
-  fStack_14 = fStack_68 + fStack_5c;
-  *(uint *)((int)&stack0xfffffff0 + (uint)bVar4 * -8) =
-       *(uint *)((int)&stack0xffffffcc + (uint)bVar4 * -8);
-  *(uint *)(&stack0xfffffff4 + (uint)bVar4 * -8 + (uint)bVar4 * -8) =
-       *(uint *)((int)&stack0xffffffd0 + (uint)bVar4 * -8 + (uint)bVar4 * -8);
+  fStack_40 = fStack_70 + fStack_64;
+  afStack_3c[0] = fStack_6c + fStack_60;
+  afStack_3c[1] = fStack_68 + fStack_5c;
+  fStack_1c = fStack_70 + fStack_64;
+  afStack_3c[(uint)bVar4 * -2 + 9] = afStack_3c[(uint)bVar4 * -2];
+  afStack_3c[(uint)bVar4 * -2 + (uint)bVar4 * -2 + 10] =
+       afStack_3c[(uint)bVar4 * -2 + (uint)bVar4 * -2 + 1];
+  fStack_28 = fStack_1c * 0.5f;
+  fStack_24 = fStack_18 * 0.5f;
   fStack_20 = fStack_14 * 0.5f;
-  fStack_1c = fStack_10 * 0.5f;
-  fStack_18 = unaff_EBP * 0.5f;
-  fStack_2c = fStack_14 * 0.5f;
-  *(uint *)(&stack0xffffffd8 + (uint)bVar4 * -8) =
-       *(uint *)((int)&stack0xffffffe4 + (uint)bVar4 * -8);
-  *(uint *)((int)&stack0xffffffdc + (uint)bVar4 * -8 + (uint)bVar4 * -8) =
-       *(uint *)((int)&stack0xffffffe8 + (uint)bVar4 * -8 + (uint)bVar4 * -8);
-  fStack_24 = fStack_60 + (float)0.40000000000000002;
-  puVar3 = (uint *)((int)out + (uint)bVar4 * -8 + 4);
-  out->x = fStack_2c;
-  *puVar3 = *(uint *)(&stack0xffffffd8 + (uint)bVar4 * -8);
-  puVar3[(uint)bVar4 * -2 + 1] =
-       *(uint *)((int)&stack0xffffffdc + (uint)bVar4 * -8 + (uint)bVar4 * -8);
+  afStack_3c[2] = fStack_1c * 0.5f;
+  afStack_3c[(uint)bVar4 * -2 + 3] = afStack_3c[(uint)bVar4 * -2 + 6];
+  afStack_3c[(uint)bVar4 * -2 + (uint)bVar4 * -2 + 4] =
+       afStack_3c[(uint)bVar4 * -2 + (uint)bVar4 * -2 + 7];
+  fStack_2c = fStack_68 + (float)0.40000000000000002;
+  pfVar3 = (float *)((int)out + (uint)bVar4 * -8 + 4);
+  out->x = afStack_3c[2];
+  *pfVar3 = afStack_3c[(uint)bVar4 * -2 + 3];
+  pfVar3[(uint)bVar4 * -2 + 1] = afStack_3c[(uint)bVar4 * -2 + (uint)bVar4 * -2 + 4];
   return out;
 }

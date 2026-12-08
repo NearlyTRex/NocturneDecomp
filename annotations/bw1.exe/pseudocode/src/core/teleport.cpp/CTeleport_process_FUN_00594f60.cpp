@@ -10,19 +10,19 @@ void __cdecl core_teleport_cpp_CTeleport_process_FUN_00594f60(CTeleport *this_pt
 
 {
   int iVar1;
-  uint *puVar2;
-  uint *puVar3;
+  CBoundingBox3D *pCVar2;
+  float *pfVar3;
   byte bVar4;
   float afStackY_100c [1004];
-  CBoundingBox3D *in_stack_ffffffac;
+  float fStack_54;
+  float fStack_50;
   float fStack_4c;
   float fStack_48;
   float fStack_44;
   float fStack_40;
-  float fStack_3c;
-  float fStack_38;
+  CBoundingBox3D CStack_3c;
   float fStack_24;
-  float fStack_1c;
+  float afStack_20 [2];
   CVector3f CStack_18;
   
   bVar4 = 0;
@@ -32,20 +32,20 @@ void __cdecl core_teleport_cpp_CTeleport_process_FUN_00594f60(CTeleport *this_pt
                &(g_CHero_PTR_ARRAY_01d06aa4[g_INT_01d06ab4]->base).base.location.position,&CStack_18
               );
     fStack_24 = CStack_18.x;
-    *(uint *)(&stack0xffffffe0 + (uint)bVar4 * -8) =
-         *(uint *)((int)&CStack_18 + (uint)bVar4 * -8 + 4);
-    *(uint *)((int)&stack0xffffffe4 + (uint)bVar4 * -8 + (uint)bVar4 * -8) =
-         *(uint *)((int)&CStack_18 + (uint)bVar4 * -8 + (uint)bVar4 * -8 + 8);
-    (*((this_ptr->base).vtable._ub)->getBoundingBox)(&this_ptr->base,in_stack_ffffffac);
-    puVar2 = (uint *)&stack0xffffffcc;
-    puVar3 = (uint *)&stack0xffffffac;
+    afStack_20[(uint)bVar4 * -2] = *(float *)((int)&CStack_18 + (uint)bVar4 * -8 + 4);
+    afStack_20[(uint)bVar4 * -2 + (uint)bVar4 * -2 + 1] =
+         *(float *)((int)&CStack_18 + (uint)bVar4 * -8 + (uint)bVar4 * -8 + 8);
+    (*((this_ptr->base).vtable._ub)->getBoundingBox)(&this_ptr->base,&CStack_3c);
+    pCVar2 = &CStack_3c;
+    pfVar3 = &stack0xffffffac;
     for (iVar1 = 6; iVar1 != 0; iVar1 = iVar1 + -1) {
-      *puVar3 = *puVar2;
-      puVar2 = puVar2 + (uint)bVar4 * -2 + 1;
-      puVar3 = puVar3 + (uint)bVar4 * -2 + 1;
+      *pfVar3 = (pCVar2->min).x;
+      pCVar2 = (CBoundingBox3D *)((int)pCVar2 + ((uint)bVar4 * -2 + 1) * 4);
+      pfVar3 = pfVar3 + (uint)bVar4 * -2 + 1;
     }
-    if ((((fStack_4c <= fStack_1c) && (fStack_48 <= CStack_18.x)) && (fStack_44 <= CStack_18.y)) &&
-       (((fStack_1c <= fStack_40 && (CStack_18.x <= fStack_3c)) && (CStack_18.y <= fStack_38)))) {
+    if ((((fStack_54 <= fStack_24) && (fStack_50 <= afStack_20[0])) && (fStack_4c <= afStack_20[1]))
+       && (((fStack_24 <= fStack_48 && (afStack_20[0] <= fStack_44)) && (afStack_20[1] <= fStack_40)
+           ))) {
       core_mission_cpp_CDemonMission_setTeleportTarget_FUN_0051b700
                 (g_CDemonMission_PTR_0061f650,&this_ptr->destination->location);
       return;

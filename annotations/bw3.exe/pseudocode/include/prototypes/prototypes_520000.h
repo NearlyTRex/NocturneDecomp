@@ -71,7 +71,7 @@ void __cdecl core_rifle_cpp_staticInit_FUN_00527bb0(void);
 CRifle * __cdecl core_rifle_cpp_factoryFuncRifle_FUN_00527be0(void);
 CDemonActorType * __cdecl core_rifle_cpp_CRifle_getActorType_FUN_00527c00(CRifle *this_ptr);
 CRifle * __cdecl core_rifle_cpp_CRifle_ctor_FUN_00527c10(CRifle *this_ptr);
-CVector3f * __cdecl core_rifle_cpp_CRifle_getMuzzlePoint_FUN_00527ca0(CRifle *this_ptr,CVector3f *out_point);
+CVector3f * __stack_esi core_rifle_cpp_CRifle_getMuzzlePoint_FUN_00527ca0(CRifle *this_ptr,CVector3f *out_point);
 void __cdecl core_rifle_cpp_CRifle_process_FUN_00527d50(CRifle *this_ptr,float delta_time);
 int __cdecl core_rifle_cpp_CRifle_fire_FUN_00527d70(CRifle *this_ptr);
 void __cdecl core_rifle_cpp_CRifle_onFired_FUN_005284d0(CRifle *this_ptr);

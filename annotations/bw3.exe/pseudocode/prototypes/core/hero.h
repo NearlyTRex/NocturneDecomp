@@ -203,7 +203,7 @@ CHeroPlaceholder * __cdecl CHeroPlaceholder::dtor(CHeroPlaceholder *this_ptr,uin
 
 // Original: core_hero.cpp_CHeroPlaceholder_getBoundingBox_FUN_004d4ba0
 // Address: 004d4ba0
-CBoundingBox3D * __cdecl CHeroPlaceholder::getBoundingBox(CHeroPlaceholder *this_ptr,CBoundingBox3D *out_box);
+CBoundingBox3D * __stack_esi CHeroPlaceholder::getBoundingBox(CHeroPlaceholder *this_ptr,CBoundingBox3D *out_box);
 
 // Original: core_hero.cpp_CHeroPlaceholder_createHero_FUN_004d4be0
 // Address: 004d4be0

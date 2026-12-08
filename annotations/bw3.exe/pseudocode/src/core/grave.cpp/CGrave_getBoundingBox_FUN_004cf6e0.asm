@@ -1,11 +1,10 @@
 ; *****************************************************************************
 ;                               FUNCTION
 ; *****************************************************************************
-; CBoundingBox3D * __cdecl core_grave_cpp_CGrave_getBoundingBox_FUN_004cf6e0(CGrave *this_ptr,CBoundingBox3D *out_box)
+; CBoundingBox3D * __stack_esi core_grave_cpp_CGrave_getBoundingBox_FUN_004cf6e0(CGrave *this_ptr,CBoundingBox3D *out_box)
 ;
 ; Parameters:
 ; CGrave *         Stack[0x4]:4   this_ptr
-; CBoundingBox3D * Stack[0x8]:4   out_box
 ;
 ; Referenced Globals:
 ;   CDemonMission* g_CDemonMission_PTR_00600530 = 01d81080

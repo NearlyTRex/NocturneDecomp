@@ -150,7 +150,7 @@ CHeroPlaceholder * __cdecl core_hero_cpp_factoryFuncHeroPlaceholder_FUN_004d4ab0
 CDemonActorType * __cdecl core_hero_cpp_CHeroPlaceholder_getActorType_FUN_004d4ad0(CHeroPlaceholder *this_ptr);
 CHeroPlaceholder * __cdecl core_hero_cpp_CHeroPlaceholder_ctor_FUN_004d4ae0(CHeroPlaceholder *this_ptr);
 CHeroPlaceholder * __cdecl core_hero_cpp_CHeroPlaceholder_dtor_FUN_004d4b40(CHeroPlaceholder *this_ptr,uint flags);
-CBoundingBox3D * __cdecl core_hero_cpp_CHeroPlaceholder_getBoundingBox_FUN_004d4ba0(CHeroPlaceholder *this_ptr,CBoundingBox3D *out_box);
+CBoundingBox3D * __stack_esi core_hero_cpp_CHeroPlaceholder_getBoundingBox_FUN_004d4ba0(CHeroPlaceholder *this_ptr,CBoundingBox3D *out_box);
 CHero * __cdecl core_hero_cpp_CHeroPlaceholder_createHero_FUN_004d4be0(CHeroPlaceholder *this_ptr,EHeroType hero_type);
 void __cdecl core_hero_cpp_CHeroPlaceholder_archive_FUN_004d4c90(CHeroPlaceholder *this_ptr);
 void __cdecl core_hero_cpp_initializeColorMasks_FUN_004d4ce0(void);
@@ -306,7 +306,7 @@ CLadder * __cdecl core_ladder_cpp_CLadder_ctor_FUN_004df650(CLadder *this_ptr);
 void __cdecl core_ladder_cpp_CLadder_setup_FUN_004df700(CLadder *this_ptr);
 void __cdecl core_ladder_cpp_CLadder_process_FUN_004df720(CLadder *this_ptr,float delta_time);
 int __cdecl core_ladder_cpp_CLadder_renderOpaque_FUN_004df730(CLadder *this_ptr);
-CBoundingBox3D * __cdecl core_ladder_cpp_CLadder_getBoundingBox_FUN_004df7c0(CLadder *this_ptr,CBoundingBox3D *out_box);
+CBoundingBox3D * __stack_esi core_ladder_cpp_CLadder_getBoundingBox_FUN_004df7c0(CLadder *this_ptr,CBoundingBox3D *out_box);
 void __cdecl core_ladder_cpp_CLadder_archive_FUN_004df880(CLadder *this_ptr);
 ECollisionType __cdecl core_ladder_cpp_CLadder_getCollisionType_FUN_004df900(CLadder *this_ptr,SCollisionInfo *collision_info);
 void __cdecl core_ladder_cpp_CLadder_updatePositionFromMaster_FUN_004df930(CLadder *this_ptr);

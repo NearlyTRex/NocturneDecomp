@@ -11,36 +11,35 @@ int __cdecl core_ammobox_cpp_CAmmoBox_renderOpaque_FUN_0040e810(CAmmoBox *this_p
 {
   CKeyFramedModel *pCVar1;
   int iVar2;
-  uint *puVar3;
-  uint *puVar4;
+  CBoundingBox3D *pCVar3;
+  CBoundingBox3D *pCVar4;
   byte bVar5;
-  CBoundingBox3D *this_ptr_00;
-  float in_stack_ffffffc0;
-  float render_flags;
-  uint auStack_2c [6];
+  int iVar6;
+  CBoundingBox3D CStack_44;
+  CBoundingBox3D CStack_2c;
   int iStack_14;
   
   bVar5 = 0;
   core_actor_cpp_CDemonActor_setupRenderState_FUN_004087f0(&this_ptr->base);
-  (*((this_ptr->base).vtable._ub)->getBoundingBox)(&this_ptr->base,(CBoundingBox3D *)0x0);
-  this_ptr_00 = (CBoundingBox3D *)&stack0xffffffbc;
-  puVar3 = auStack_2c;
-  puVar4 = (uint *)&stack0xffffffbc;
+  iVar6 = 0;
+  (*((this_ptr->base).vtable._ub)->getBoundingBox)(&this_ptr->base,&CStack_2c);
+  pCVar3 = &CStack_2c;
+  pCVar4 = &CStack_44;
   for (iVar2 = 6; iVar2 != 0; iVar2 = iVar2 + -1) {
-    *puVar4 = *puVar3;
-    puVar3 = puVar3 + (uint)bVar5 * -2 + 1;
-    puVar4 = puVar4 + (uint)bVar5 * -2 + 1;
+    (pCVar4->min).x = (pCVar3->min).x;
+    pCVar3 = (CBoundingBox3D *)((int)pCVar3 + ((uint)bVar5 * -2 + 1) * 4);
+    pCVar4 = (CBoundingBox3D *)((int)pCVar4 + ((uint)bVar5 * -2 + 1) * 4);
   }
-  iVar2 = core_box_cpp_CBoundingBox3D_isVisible_FUN_0041daf0(this_ptr_00,(int)in_stack_ffffffc0);
+  iVar2 = core_box_cpp_CBoundingBox3D_isVisible_FUN_0041daf0(&CStack_44,iVar6);
   if (iVar2 == 0) {
     core_actor_cpp_CDemonActor_restoreRenderState_FUN_00408830(&this_ptr->base);
     return 0;
   }
-  render_flags = -NAN;
+  iVar6 = -1;
   pCVar1 = core_dmodel_cpp_CKeyFramedModelInstance_getModelPtr_FUN_004625a0(&this_ptr->model);
   iStack_14 = pCVar1->frame_count + -1;
   core_dmodel_cpp_CKeyFramedModelInstance_prepareForRendering_FUN_00462540
-            (&this_ptr->model,(float)iStack_14 * this_ptr->open_pct,(int)render_flags);
+            (&this_ptr->model,(float)iStack_14 * this_ptr->open_pct,iVar6);
   core_actor_cpp_CDemonActor_restoreRenderState_FUN_00408830(&this_ptr->base);
   return iVar2;
 }

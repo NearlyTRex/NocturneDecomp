@@ -63,7 +63,7 @@ CDemonActorType * __cdecl core_blundrbs_cpp_CBlunderbus_getActorType_FUN_004103e
 CBlunderbus * __cdecl core_blundrbs_cpp_CBlunderbus_ctor_FUN_004103f0(CBlunderbus *this_ptr);
 int __cdecl core_blundrbs_cpp_CBlunderbus_fire_FUN_00410490(CBlunderbus *this_ptr);
 float __cdecl core_blundrbs_cpp_CBlunderbus_getDamage_FUN_00411750(CBlunderbus *this_ptr);
-CVector3f * __cdecl core_blundrbs_cpp_CBlunderbus_getMuzzlePoint_FUN_00411790(CBlunderbus *this_ptr,CVector3f *out_point);
+CVector3f * __stack_esi core_blundrbs_cpp_CBlunderbus_getMuzzlePoint_FUN_00411790(CBlunderbus *this_ptr,CVector3f *out_point);
 void __cdecl core_blundrbs_cpp_CBlunderbus_setup_FUN_00411810(CBlunderbus *this_ptr);
 CBlunderbus * __cdecl core_blundrbs_cpp_CBlunderbus_dtor_FUN_00411890(CBlunderbus *this_ptr,uint flags);
 void __cdecl core_bmppuzzl_cpp_staticInit_FUN_004118e0(void);

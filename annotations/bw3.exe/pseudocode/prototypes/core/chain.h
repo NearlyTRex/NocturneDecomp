@@ -43,7 +43,7 @@ int __cdecl CChain::renderTransparent(CChain *this_ptr);
 
 // Original: core_chain.cpp_CChain_getBoundingBox_FUN_0042a860
 // Address: 0042a860
-CBoundingBox3D * __cdecl CChain::getBoundingBox(CChain *this_ptr,CBoundingBox3D *out_box);
+CBoundingBox3D * __stack_esi CChain::getBoundingBox(CChain *this_ptr,CBoundingBox3D *out_box);
 
 // Original: core_chain.cpp_CChain_archive_FUN_0042a9d0
 // Address: 0042a9d0

@@ -12,14 +12,13 @@ void __cdecl core_necklace_cpp_CNecklace_process_FUN_005adad0(CNecklace *this_pt
   CDemonActor_vtable *pCVar1;
   float fVar2;
   int iVar3;
-  uint *puVar4;
-  float *pfVar5;
+  CBoundingBox3D *pCVar4;
+  uint *puVar5;
   float *pfVar6;
   uint *puVar7;
   CMatrix3x4f *pCVar8;
   byte bVar9;
-  float afStackY_18b0 [1482];
-  CBoundingBox3D *in_stack_fffffea4;
+  float afStackY_18b0 [1480];
   CMatrix3x4f *matrix;
   CMatrix3x4f CStack_134;
   float fStack_104;
@@ -28,7 +27,7 @@ void __cdecl core_necklace_cpp_CNecklace_process_FUN_005adad0(CNecklace *this_pt
   float fStack_f8;
   float fStack_f4;
   float fStack_f0;
-  float afStack_ec [6];
+  CBoundingBox3D CStack_ec;
   CQuaternion4f CStack_d4;
   CQuaternion4f CStack_c4;
   CVector3f CStack_b4;
@@ -62,12 +61,12 @@ void __cdecl core_necklace_cpp_CNecklace_process_FUN_005adad0(CNecklace *this_pt
   }
   pCVar1 = (this_ptr->base).base.vtable._ub;
   *(uint *)&(this_ptr->base).base.field_0x2a8 = 0x3dcccccd;
-  (*pCVar1->getBoundingBox)((CDemonActor *)this_ptr,in_stack_fffffea4);
-  pfVar5 = afStack_ec;
+  (*pCVar1->getBoundingBox)((CDemonActor *)this_ptr,&CStack_ec);
+  pCVar4 = &CStack_ec;
   pfVar6 = &fStack_104;
   for (iVar3 = 6; iVar3 != 0; iVar3 = iVar3 + -1) {
-    *pfVar6 = *pfVar5;
-    pfVar5 = pfVar5 + (uint)bVar9 * -2 + 1;
+    *pfVar6 = (pCVar4->min).x;
+    pCVar4 = (CBoundingBox3D *)((int)pCVar4 + ((uint)bVar9 * -2 + 1) * 4);
     pfVar6 = pfVar6 + (uint)bVar9 * -2 + 1;
   }
   afStack_38[2] = fStack_104 + fStack_f8;
@@ -96,18 +95,18 @@ void __cdecl core_necklace_cpp_CNecklace_process_FUN_005adad0(CNecklace *this_pt
   core_xform_cpp_eulerToQuaternion_FUN_00594380(&CStack_a8,&CStack_c4);
   CStack_d4.w = CStack_c4.w;
   puVar7 = (uint *)((int)&CStack_d4 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);
-  puVar4 = (uint *)((int)&CStack_c4 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);
+  puVar5 = (uint *)((int)&CStack_c4 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);
   *(uint *)((int)&CStack_d4 + (uint)bVar9 * -8 + 4) =
        *(uint *)((int)&CStack_c4 + (uint)bVar9 * -8 + 4);
-  *puVar7 = *puVar4;
-  puVar7[(uint)bVar9 * -2 + 1] = puVar4[(uint)bVar9 * -2 + 1];
+  *puVar7 = *puVar5;
+  puVar7[(uint)bVar9 * -2 + 1] = puVar5[(uint)bVar9 * -2 + 1];
   core_xform_cpp_quaternionToMatrix3x4_FUN_00593a10(&CStack_d4,(CMatrix3x4f *)&stack0xfffffe9c);
   matrix = &CStack_134;
-  pfVar5 = (float *)&stack0xfffffe9c;
+  pfVar6 = (float *)&stack0xfffffe9c;
   pCVar8 = &CStack_134;
   for (iVar3 = 0xc; iVar3 != 0; iVar3 = iVar3 + -1) {
-    pCVar8->m[0].w = *pfVar5;
-    pfVar5 = pfVar5 + (uint)bVar9 * -2 + 1;
+    pCVar8->m[0].w = *pfVar6;
+    pfVar6 = pfVar6 + (uint)bVar9 * -2 + 1;
     pCVar8 = (CMatrix3x4f *)((int)pCVar8 + ((uint)bVar9 * -2 + 1) * 4);
   }
   CStack_90.z = core_actor_cpp_getRandomFloatFromRange_FUN_0040cf60(0.5,1.0);

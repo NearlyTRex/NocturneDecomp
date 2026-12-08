@@ -14,13 +14,13 @@ CMatrix3x4f * __stack2_esi core_zombie_cpp_CZombie_getCarryObjToBodyXForm_FUN_00
   CQuaternion4f *matrix;
   int iVar2;
   CMatrix3x4f *pCVar3;
-  float *pfVar4;
+  CBoundingBox3D *pCVar4;
   CMatrix3x4f *pCVar5;
   float *pfVar6;
   byte bVar7;
   float afStackY_1104 [955];
-  CBoundingBox3D *in_stack_fffffdf4;
   CVector3f *this_ptr_01;
+  CMatrix3x4f CStack_20c;
   CMatrix3x4f CStack_1dc;
   CMatrix3x4f CStack_1ac;
   float fStack_17c;
@@ -29,14 +29,14 @@ CMatrix3x4f * __stack2_esi core_zombie_cpp_CZombie_getCarryObjToBodyXForm_FUN_00
   float fStack_170;
   float fStack_16c;
   float fStack_168;
-  float afStack_164 [6];
+  CBoundingBox3D CStack_164;
   float fStack_14c;
   float fStack_148;
   float fStack_144;
   float fStack_140;
   float fStack_13c;
   float fStack_138;
-  float afStack_134 [6];
+  CBoundingBox3D CStack_134;
   CVector3f CStack_11c;
   float fStack_110;
   float afStack_10c [2];
@@ -89,12 +89,12 @@ CMatrix3x4f * __stack2_esi core_zombie_cpp_CZombie_getCarryObjToBodyXForm_FUN_00
   if (hand_index != this_ptr->bone_indices[0]) {
     uVar1 = this_ptr->object_shape_class;
     if ((uVar1 == 0) || ((1 < uVar1 && (uVar1 != 3)))) {
-      (*((this_ptr_00->vtable)._ub)->getBoundingBox)(this_ptr_00,in_stack_fffffdf4);
-      pfVar4 = afStack_134;
+      (*((this_ptr_00->vtable)._ub)->getBoundingBox)(this_ptr_00,&CStack_134);
+      pCVar4 = &CStack_134;
       pfVar6 = &fStack_14c;
       for (iVar2 = 6; iVar2 != 0; iVar2 = iVar2 + -1) {
-        *pfVar6 = *pfVar4;
-        pfVar4 = pfVar4 + (uint)bVar7 * -2 + 1;
+        *pfVar6 = (pCVar4->min).x;
+        pCVar4 = (CBoundingBox3D *)((int)pCVar4 + ((uint)bVar7 * -2 + 1) * 4);
         pfVar6 = pfVar6 + (uint)bVar7 * -2 + 1;
       }
       fStack_f8 = fStack_14c + fStack_140;
@@ -117,11 +117,11 @@ CMatrix3x4f * __stack2_esi core_zombie_cpp_CZombie_getCarryObjToBodyXForm_FUN_00
         CStack_ec.z = CStack_98.z;
       }
       pCVar3 = &(this_ptr->base).base.carry_hands[hand_index].initial_carry_transform;
-      pfVar4 = (float *)&stack0xfffffdf4;
+      pCVar5 = &CStack_20c;
       for (iVar2 = 0xc; iVar2 != 0; iVar2 = iVar2 + -1) {
-        *pfVar4 = pCVar3->m[0].w;
+        pCVar5->m[0].w = pCVar3->m[0].w;
         pCVar3 = (CMatrix3x4f *)((int)pCVar3 + ((uint)bVar7 * -2 + 1) * 4);
-        pfVar4 = pfVar4 + (uint)bVar7 * -2 + 1;
+        pCVar5 = (CMatrix3x4f *)((int)pCVar5 + ((uint)bVar7 * -2 + 1) * 4);
       }
     }
     else {
@@ -138,13 +138,13 @@ CMatrix3x4f * __stack2_esi core_zombie_cpp_CZombie_getCarryObjToBodyXForm_FUN_00
         CStack_74.x = 0.155;
       }
       core_xform_cpp_buildMatrixFromEulerAndPositionDirect_FUN_00583940
-                ((CMatrix3x4f *)&stack0xfffffdf4,&g_ZeroVector,&CStack_74);
-      (*((this_ptr_00->vtable)._ub)->getBoundingBox)(this_ptr_00,in_stack_fffffdf4);
-      pfVar4 = afStack_164;
+                (&CStack_20c,&g_ZeroVector,&CStack_74);
+      (*((this_ptr_00->vtable)._ub)->getBoundingBox)(this_ptr_00,&CStack_164);
+      pCVar4 = &CStack_164;
       pfVar6 = &fStack_17c;
       for (iVar2 = 6; iVar2 != 0; iVar2 = iVar2 + -1) {
-        *pfVar6 = *pfVar4;
-        pfVar4 = pfVar4 + (uint)bVar7 * -2 + 1;
+        *pfVar6 = (pCVar4->min).x;
+        pCVar4 = (CBoundingBox3D *)((int)pCVar4 + ((uint)bVar7 * -2 + 1) * 4);
         pfVar6 = pfVar6 + (uint)bVar7 * -2 + 1;
       }
       core_actor_cpp_CVector3f_ctor_FUN_0040d220(&CStack_d4);
@@ -211,7 +211,7 @@ CMatrix3x4f * __stack2_esi core_zombie_cpp_CZombie_getCarryObjToBodyXForm_FUN_00
     }
   }
   core_xform_cpp_multiplyMatrix3x4_FUN_005833e0
-            ((CMatrix3x4f *)&stack0xfffffdf4,
+            (&CStack_20c,
              (CMatrix3x4f *)
              (this_ptr->base).base.model.bone_transform.bone_model_matrices[iStack_10].m,&CStack_1ac
             );

@@ -15,14 +15,15 @@ void __cdecl core_crate_cpp_CCrate_process_FUN_004491b0(CCrate *this_ptr,float d
   CPlatform *pCVar4;
   int iVar5;
   UOrientationVector *pUVar6;
-  CBoundingBox3D *unaff_ESI;
-  uint *puVar7;
+  CBoundingBox3D *pCVar7;
   uint *puVar8;
   byte bVar9;
   float unaff_retaddr;
-  uint auStack_28 [4];
-  uint auStack_18 [3];
+  CBoundingBox3D CStack_30;
+  uint uStack_18;
+  float fStack_14;
   float fStack_c;
+  float fStack_8;
   
   bVar9 = 0;
   if (this_ptr->carrier != (CDemonActor *)0x0) {
@@ -95,16 +96,16 @@ void __cdecl core_crate_cpp_CCrate_process_FUN_004491b0(CCrate *this_ptr,float d
       (this_ptr->base).orient.vec.z = (pCVar4->base).orient.vec.z;
     }
     pCVar4 = (this_ptr->base).standing_platform;
-    (*((pCVar4->base).vtable._ub)->getBoundingBox)(&pCVar4->base,unaff_ESI);
-    puVar7 = auStack_28;
-    puVar8 = auStack_18;
+    (*((pCVar4->base).vtable._ub)->getBoundingBox)(&pCVar4->base,&CStack_30);
+    pCVar7 = &CStack_30;
+    puVar8 = &uStack_18;
     for (iVar5 = 6; iVar5 != 0; iVar5 = iVar5 + -1) {
-      *puVar8 = *puVar7;
-      puVar7 = puVar7 + (uint)bVar9 * -2 + 1;
+      *puVar8 = *(uint *)pCVar7;
+      pCVar7 = (CBoundingBox3D *)((int)pCVar7 + ((uint)bVar9 * -2 + 1) * 4);
       puVar8 = puVar8 + (uint)bVar9 * -2 + 1;
     }
     (this_ptr->base).location.position.y =
-         (unaff_retaddr - fStack_c) + (this_ptr->base).location.position.y;
+         (fStack_8 - fStack_14) + (this_ptr->base).location.position.y;
     core_actor_cpp_CDemonActor_updateOrientationMatrix_FUN_004088b0(&this_ptr->base);
     return;
   }

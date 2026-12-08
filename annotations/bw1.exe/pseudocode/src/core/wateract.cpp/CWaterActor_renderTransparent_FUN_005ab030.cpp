@@ -15,36 +15,35 @@ int __cdecl core_wateract_cpp_CWaterActor_renderTransparent_FUN_005ab030(CWaterA
   CVector3i *pCVar4;
   SWaterVertex *pSVar5;
   SMRGLPrimitivePoly *poly;
-  uint *puVar6;
-  int iVar7;
+  CBoundingBox3D *pCVar6;
   CVector3f *vertex_position;
-  int unaff_EDI;
-  uint *puVar8;
+  CBoundingBox3D *pCVar7;
+  byte bVar8;
   int iVar9;
-  byte bVar10;
-  uint auStack_38 [2];
-  CBoundingBox3D CStack_30;
-  uint auStack_18 [5];
+  CBoundingBox3D CStack_38;
+  CBoundingBox3D CStack_20;
+  int iStack_8;
   
-  bVar10 = 0;
+  bVar8 = 0;
   iVar3 = engine_drender_cpp_CDemonRenderer_isShadowPass_FUN_00483e60(g_CDemonRenderer_PTR_00612560)
   ;
   if (iVar3 == 0) {
     core_actor_cpp_CDemonActor_setupRenderState_FUN_004087b0(&this_ptr->base);
-    (*((this_ptr->base).vtable._ub)->getBoundingBox)(&this_ptr->base,(CBoundingBox3D *)0x0);
-    puVar6 = auStack_18;
-    puVar8 = auStack_38;
+    iVar9 = 0;
+    (*((this_ptr->base).vtable._ub)->getBoundingBox)(&this_ptr->base,&CStack_20);
+    pCVar6 = &CStack_20;
+    pCVar7 = &CStack_38;
     for (iVar3 = 6; iVar3 != 0; iVar3 = iVar3 + -1) {
-      *puVar8 = *puVar6;
-      puVar6 = puVar6 + (uint)bVar10 * -2 + 1;
-      puVar8 = puVar8 + (uint)bVar10 * -2 + 1;
+      (pCVar7->min).x = (pCVar6->min).x;
+      pCVar6 = (CBoundingBox3D *)((int)pCVar6 + ((uint)bVar8 * -2 + 1) * 4);
+      pCVar7 = (CBoundingBox3D *)((int)pCVar7 + ((uint)bVar8 * -2 + 1) * 4);
     }
-    iVar3 = core_box_cpp_CBoundingBox3D_isVisible_FUN_004207b0(&CStack_30,unaff_EDI);
-    if (iVar3 != 0) {
+    iStack_8 = core_box_cpp_CBoundingBox3D_isVisible_FUN_004207b0(&CStack_38,iVar9);
+    if (iStack_8 != 0) {
       engine_drender_cpp_CDemonRenderer_setRenderAlpha_FUN_00483de0
                 (g_CDemonRenderer_PTR_00612560,this_ptr->opacity);
       engine_drender_cpp_CDemonRenderer_setBlendMode_FUN_00483dd0(g_CDemonRenderer_PTR_00612560,0);
-      iVar7 = 0;
+      iVar3 = 0;
       engine_drender_cpp_CDemonRenderer_captureTexture_FUN_00484f00
                 (g_CDemonRenderer_PTR_00612560,g_WaterActorTextures + this_ptr->texture_frame);
       if (0 < this_ptr->vertex_count) {
@@ -54,12 +53,12 @@ int __cdecl core_wateract_cpp_CWaterActor_renderTransparent_FUN_005ab030(CWaterA
           pCVar4->x = (int)ROUND((pSVar5->local_position).x * 256.0f);
           pCVar4->y = (int)ROUND((pSVar5->local_position).y * 256.0f);
           pCVar4->z = (int)ROUND((pSVar5->local_position).z * 256.0f);
-          iVar7 = iVar7 + 1;
+          iVar3 = iVar3 + 1;
           pSVar5 = pSVar5 + 1;
           pCVar4 = pCVar4 + 1;
-        } while (iVar7 < this_ptr->vertex_count);
+        } while (iVar3 < this_ptr->vertex_count);
       }
-      iVar7 = 0;
+      iVar3 = 0;
       core_set_cpp_CDemonSet_rotateVerticies_FUN_00553140
                 (g_CDemonSetPtr,this_ptr->vertex_count,g_WaterActorTransformedVertices);
       if (0 < this_ptr->vertex_count) {
@@ -67,7 +66,7 @@ int __cdecl core_wateract_cpp_CWaterActor_renderTransparent_FUN_005ab030(CWaterA
         iVar9 = 0;
         do {
           core_set_cpp_CDemonSet_computeVertexOmniLighting_FUN_00552d40
-                    (g_CDemonSetPtr,vertex_position,&g_ZeroVector,iVar7);
+                    (g_CDemonSetPtr,vertex_position,&g_ZeroVector,iVar3);
           pSVar1 = g_CDemonRenderer_PTR_00612560->vertex_buffer_ptr;
           lVar2 = (longlong)((this_ptr->color).r << 8) * (longlong)*(int *)((int)&pSVar1->r + iVar9)
           ;
@@ -81,21 +80,21 @@ int __cdecl core_wateract_cpp_CWaterActor_renderTransparent_FUN_005ab030(CWaterA
           ;
           *(uint *)((int)&pSVar1->b + iVar9) =
                (uint)lVar2 >> 0x10 | (int)((ulonglong)lVar2 >> 0x20) << 0x10;
-          iVar7 = iVar7 + 1;
+          iVar3 = iVar3 + 1;
           vertex_position = (CVector3f *)&vertex_position[2].z;
           iVar9 = iVar9 + 0x30;
-        } while (iVar7 < this_ptr->vertex_count);
+        } while (iVar3 < this_ptr->vertex_count);
       }
       poly = (SMRGLPrimitivePoly *)this_ptr->primitives;
       if (this_ptr->opacity < 0xfde9) {
-        iVar7 = 0;
+        iVar3 = 0;
         if (0 < this_ptr->primitive_count) {
           do {
-            iVar7 = iVar7 + 1;
+            iVar3 = iVar3 + 1;
             engine_drender_cpp_CDemonRenderer_renderTexturedPoly_FUN_00482210
                       (g_CDemonRenderer_PTR_00612560,poly,0x267);
             poly = (SMRGLPrimitivePoly *)(poly->vertices + 4);
-          } while (iVar7 < this_ptr->primitive_count);
+          } while (iVar3 < this_ptr->primitive_count);
         }
       }
       else {
@@ -106,7 +105,7 @@ int __cdecl core_wateract_cpp_CWaterActor_renderTransparent_FUN_005ab030(CWaterA
                 (g_CDemonRenderer_PTR_00612560,0);
     }
     core_actor_cpp_CDemonActor_restoreRenderState_FUN_004087f0(&this_ptr->base);
-    return iVar3;
+    return iStack_8;
   }
   return 0;
 }

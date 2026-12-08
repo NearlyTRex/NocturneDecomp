@@ -11,15 +11,14 @@ int __cdecl core_moloch_cpp_CMoloch_renderOpaque_FUN_00521070(CMoloch *this_ptr)
 {
   CMorph *this_ptr_00;
   int iVar1;
-  int iVar2;
-  uint *puVar3;
-  int unaff_EDI;
-  uint *puVar4;
-  byte bVar5;
-  uint auStack_2c [4];
-  uint auStack_1c [6];
+  CBoundingBox3D *pCVar2;
+  CBoundingBox3D *pCVar3;
+  byte bVar4;
+  int iVar5;
+  CBoundingBox3D CStack_34;
+  CBoundingBox3D CStack_1c;
   
-  bVar5 = 0;
+  bVar4 = 0;
   iVar1 = engine_drender_cpp_CDemonRenderer_getAlphaMask_FUN_00484180(g_CDemonRenderer_PTR_00612560)
   ;
   if (iVar1 == 0) {
@@ -27,21 +26,20 @@ int __cdecl core_moloch_cpp_CMoloch_renderOpaque_FUN_00521070(CMoloch *this_ptr)
   }
   if ((this_ptr->base).base.render_active == 0) {
     core_actor_cpp_CDemonActor_setupRenderState_FUN_004087b0((CDemonActor *)this_ptr);
-    (*((this_ptr->base).base.base.vtable._ub)->getBoundingBox)
-              ((CDemonActor *)this_ptr,(CBoundingBox3D *)0x0);
-    puVar3 = auStack_2c;
-    puVar4 = auStack_1c;
+    iVar5 = 0;
+    (*((this_ptr->base).base.base.vtable._ub)->getBoundingBox)((CDemonActor *)this_ptr,&CStack_34);
+    pCVar2 = &CStack_34;
+    pCVar3 = &CStack_1c;
     for (iVar1 = 6; iVar1 != 0; iVar1 = iVar1 + -1) {
-      *puVar4 = *puVar3;
-      puVar3 = puVar3 + (uint)bVar5 * -2 + 1;
-      puVar4 = puVar4 + (uint)bVar5 * -2 + 1;
+      (pCVar3->min).x = (pCVar2->min).x;
+      pCVar2 = (CBoundingBox3D *)((int)pCVar2 + ((uint)bVar4 * -2 + 1) * 4);
+      pCVar3 = (CBoundingBox3D *)((int)pCVar3 + ((uint)bVar4 * -2 + 1) * 4);
     }
-    iVar1 = core_box_cpp_CBoundingBox3D_isVisible_FUN_004207b0
-                      ((CBoundingBox3D *)(auStack_1c + 2),unaff_EDI);
+    iVar1 = core_box_cpp_CBoundingBox3D_isVisible_FUN_004207b0(&CStack_1c,iVar5);
     if (iVar1 != 0) {
-      iVar2 = this_ptr->morphing;
+      iVar5 = this_ptr->morphing;
       (this_ptr->base).base.was_rendered_opaque = 1;
-      if (iVar2 == 0) {
+      if (iVar5 == 0) {
         core_charactr_cpp_CCharacter_renderCharacter_FUN_0042e960((CCharacter *)this_ptr);
       }
       else {
@@ -54,9 +52,9 @@ int __cdecl core_moloch_cpp_CMoloch_renderOpaque_FUN_00521070(CMoloch *this_ptr)
                   (this_ptr_00,this_ptr->morph_timer / 2.0f);
       }
       if (g_RenderMotionDebug != 0) {
-        iVar2 = engine_drender_cpp_CDemonRenderer_isShadowPass_FUN_00483e60
+        iVar5 = engine_drender_cpp_CDemonRenderer_isShadowPass_FUN_00483e60
                           (g_CDemonRenderer_PTR_00612560);
-        if (iVar2 == 0) {
+        if (iVar5 == 0) {
           core_motion_cpp_CMotionController_render_FUN_005254b0
                     (&(this_ptr->base).base.model.base,(CDemonActor *)this_ptr);
           (*((this_ptr->base).base.base.vtable._ub)->renderTargetPoints)((CDemonActor *)this_ptr);

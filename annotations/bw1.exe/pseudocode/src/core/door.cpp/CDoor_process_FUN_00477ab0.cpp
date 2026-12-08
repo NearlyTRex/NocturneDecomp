@@ -9,20 +9,19 @@
 void __cdecl core_door_cpp_CDoor_process_FUN_00477ab0(CDoor *this_ptr,float delta_time)
 
 {
-  float fVar1;
   CMatrix3x3f *this_ptr_00;
+  int iVar1;
   int iVar2;
-  int iVar3;
-  uint *puVar4;
-  uint *puVar5;
-  byte bVar6;
-  float afStackY_1084 [989];
+  CBoundingBox3D *pCVar3;
+  float *pfVar4;
+  byte bVar5;
+  float afStackY_108c [991];
   char *commands;
-  CBoundingBox3D *in_stack_fffffef8;
   CVector3f *input;
-  SCollisionInfo SStack_100;
-  uint auStack_d8 [4];
-  uint auStack_c8 [2];
+  SCollisionInfo SStack_108;
+  CBoundingBox3D CStack_e0;
+  float fStack_c8;
+  float fStack_c4;
   float fStack_c0;
   float fStack_bc;
   float fStack_b8;
@@ -31,20 +30,19 @@ void __cdecl core_door_cpp_CDoor_process_FUN_00477ab0(CDoor *this_ptr,float delt
   float fStack_ac;
   float fStack_a8;
   float fStack_a4;
-  float fStack_a0;
-  float fStack_9c;
-  float afStack_98 [2];
-  CVector3f CStack_90;
+  float afStack_a0 [2];
+  CVector3f CStack_98;
+  float fStack_8c;
+  float fStack_88;
   float fStack_84;
   float fStack_80;
-  float fStack_7c;
-  float fStack_78;
-  float afStack_74 [2];
-  CVector3f CStack_6c;
+  float afStack_7c [2];
+  CVector3f aCStack_74 [2];
+  int iStack_5c;
   float fStack_58;
-  int iStack_54;
+  CMatrix3x3f *pCStack_54;
   float fStack_50;
-  CMatrix3x3f *pCStack_4c;
+  float fStack_4c;
   float fStack_48;
   float fStack_44;
   float fStack_40;
@@ -54,15 +52,15 @@ void __cdecl core_door_cpp_CDoor_process_FUN_00477ab0(CDoor *this_ptr,float delt
   float fStack_30;
   float fStack_2c;
   float fStack_28;
-  float fStack_24;
-  float fStack_20;
-  int iStack_1c;
-  int iStack_18;
-  CLocation *pCStack_14;
+  int iStack_24;
+  int iStack_20;
+  CLocation *pCStack_1c;
+  float fStack_18;
+  float fStack_14;
   
-  bVar6 = 0;
-  CStack_90.y = (this_ptr->base).location.position.x;
-  CStack_90.z = (this_ptr->base).location.position.y;
+  bVar5 = 0;
+  fStack_8c = (this_ptr->base).location.position.x;
+  fStack_88 = (this_ptr->base).location.position.y;
   fStack_84 = (this_ptr->base).location.position.z;
   fStack_58 = this_ptr->param;
   if (1 < (int)this_ptr->one_shot) {
@@ -70,9 +68,9 @@ void __cdecl core_door_cpp_CDoor_process_FUN_00477ab0(CDoor *this_ptr,float delt
   }
   switch(this_ptr->door_state) {
   case DOOR_STATE_CLOSED:
-    iVar3 = core_event_cpp_CEventList_evaluateCondition_FUN_004a6c30
+    iVar2 = core_event_cpp_CEventList_evaluateCondition_FUN_004a6c30
                       (g_CEventListPtr,this_ptr->open_condition);
-    if (iVar3 != 0) {
+    if (iVar2 != 0) {
       this_ptr->door_state = DOOR_STATE_OPENING;
       if (this_ptr->open_sound[0] != '\0') {
         (*((this_ptr->base).vtable._ub)->playSound)(&this_ptr->base,this_ptr->open_sound);
@@ -101,9 +99,9 @@ void __cdecl core_door_cpp_CDoor_process_FUN_00477ab0(CDoor *this_ptr,float delt
     }
     break;
   case DOOR_STATE_OPEN:
-    iVar3 = core_event_cpp_CEventList_evaluateCondition_FUN_004a6c30
+    iVar2 = core_event_cpp_CEventList_evaluateCondition_FUN_004a6c30
                       (g_CEventListPtr,this_ptr->close_condition);
-    if ((iVar3 != 0) &&
+    if ((iVar2 != 0) &&
        (this_ptr->door_state = DOOR_STATE_CLOSING, this_ptr->close_sound[0] != '\0')) {
       (*((this_ptr->base).vtable._ub)->playSound)(&this_ptr->base,this_ptr->close_sound);
     }
@@ -143,89 +141,88 @@ void __cdecl core_door_cpp_CDoor_process_FUN_00477ab0(CDoor *this_ptr,float delt
 LAB_00477b87:
   core_door_cpp_CDoor_reposition_FUN_00477540(this_ptr);
   if ((this_ptr->param != fStack_58) && (this_ptr->door_type != DOOR_TYPE_TILT)) {
-    (*((this_ptr->base).vtable._ub)->getBoundingBox)(&this_ptr->base,in_stack_fffffef8);
-    pCStack_14 = &(this_ptr->base).location;
-    puVar4 = auStack_d8;
-    puVar5 = auStack_c8;
-    for (iVar3 = 6; iVar3 != 0; iVar3 = iVar3 + -1) {
-      *puVar5 = *puVar4;
-      puVar4 = puVar4 + (uint)bVar6 * -2 + 1;
-      puVar5 = puVar5 + (uint)bVar6 * -2 + 1;
+    (*((this_ptr->base).vtable._ub)->getBoundingBox)(&this_ptr->base,&CStack_e0);
+    pCStack_1c = &(this_ptr->base).location;
+    pCVar3 = &CStack_e0;
+    pfVar4 = &fStack_c8;
+    for (iVar2 = 6; iVar2 != 0; iVar2 = iVar2 + -1) {
+      *pfVar4 = (pCVar3->min).x;
+      pCVar3 = (CBoundingBox3D *)((int)pCVar3 + ((uint)bVar5 * -2 + 1) * 4);
+      pfVar4 = pfVar4 + (uint)bVar5 * -2 + 1;
     }
-    pCStack_4c = &(this_ptr->base).orient_matrix;
-    iStack_54 = 0;
-    iStack_1c = 0;
-    iStack_18 = 0;
+    pCStack_54 = &(this_ptr->base).orient_matrix;
+    iStack_5c = 0;
+    iStack_24 = 0;
+    iStack_20 = 0;
     while( true ) {
-      if (g_CDemonSetPtr->character_count <= iStack_1c) break;
-      iVar3 = *(int *)((int)g_CDemonSetPtr->characters + iStack_18);
-      core_setcolid_cpp_SCollisionInfo_ctor_FUN_005593c0(&SStack_100);
-      iVar2 = (**(code **)(*(int *)(iVar3 + 0x154) + 0x3c))(iVar3,&SStack_100);
-      this_ptr_00 = pCStack_4c;
-      if (((iVar2 == 2) &&
-          (SStack_100.cylinder_bottom_y + *(float *)(iVar3 + 0x24) <=
-           (this_ptr->base).location.position.y + fStack_b0)) &&
-         ((this_ptr->base).location.position.y + fStack_bc <=
-          SStack_100.cylinder_top_y + *(float *)(iVar3 + 0x24))) {
-        fStack_9c = *(float *)(iVar3 + 0x20) - (pCStack_14->position).x;
-        afStack_98[0] = *(float *)(iVar3 + 0x24) - (pCStack_14->position).y;
-        input = &CStack_6c;
-        afStack_98[1] = *(float *)(iVar3 + 0x28) - (pCStack_14->position).z;
-        CStack_6c.x = fStack_9c;
-        *(float *)((int)&CStack_6c + (uint)bVar6 * -8 + 4) = afStack_98[(uint)bVar6 * -2];
-        *(float *)((int)&CStack_6c + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8) =
-             afStack_98[(uint)bVar6 * -2 + (uint)bVar6 * -2 + 1];
+      if (g_CDemonSetPtr->character_count <= iStack_24) break;
+      iVar2 = *(int *)((int)g_CDemonSetPtr->characters + iStack_20);
+      core_setcolid_cpp_SCollisionInfo_ctor_FUN_005593c0(&SStack_108);
+      iVar1 = (**(code **)(*(int *)(iVar2 + 0x154) + 0x3c))(iVar2,&SStack_108);
+      this_ptr_00 = pCStack_54;
+      if (((iVar1 == 2) &&
+          (SStack_108.cylinder_bottom_y + *(float *)(iVar2 + 0x24) <=
+           (this_ptr->base).location.position.y + fStack_b8)) &&
+         ((this_ptr->base).location.position.y + fStack_c4 <=
+          SStack_108.cylinder_top_y + *(float *)(iVar2 + 0x24))) {
+        fStack_a4 = *(float *)(iVar2 + 0x20) - (pCStack_1c->position).x;
+        afStack_a0[0] = *(float *)(iVar2 + 0x24) - (pCStack_1c->position).y;
+        input = aCStack_74;
+        afStack_a0[1] = *(float *)(iVar2 + 0x28) - (pCStack_1c->position).z;
+        aCStack_74[0].x = fStack_a4;
+        *(float *)((int)aCStack_74 + (uint)bVar5 * -8 + 4) = afStack_a0[(uint)bVar5 * -2];
+        *(float *)((int)aCStack_74 + (uint)bVar5 * -8 + (uint)bVar5 * -8 + 8) =
+             afStack_a0[(uint)bVar5 * -2 + (uint)bVar5 * -2 + 1];
         core_dirmat_cpp_CMatrix3x3f_transformVectorTranspose_FUN_0045f700
-                  (this_ptr_00,input,&CStack_90);
-        fStack_78 = CStack_90.x;
-        afStack_74[(uint)bVar6 * -2] = *(float *)((int)&CStack_90 + (uint)bVar6 * -8 + 4);
-        afStack_74[(uint)bVar6 * -2 + (uint)bVar6 * -2 + 1] =
-             *(float *)((int)&CStack_90 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8);
-        if (&fStack_a8 != &fStack_78) {
-          fStack_a8 = fStack_78;
-          fStack_a4 = afStack_74[0];
-          fStack_a0 = afStack_74[1];
+                  (this_ptr_00,input,&CStack_98);
+        fStack_80 = CStack_98.x;
+        afStack_7c[(uint)bVar5 * -2] = *(float *)((int)&CStack_98 + (uint)bVar5 * -8 + 4);
+        afStack_7c[(uint)bVar5 * -2 + (uint)bVar5 * -2 + 1] =
+             *(float *)((int)&CStack_98 + (uint)bVar5 * -8 + (uint)bVar5 * -8 + 8);
+        if (&fStack_b0 != &fStack_80) {
+          fStack_b0 = fStack_80;
+          fStack_ac = afStack_7c[0];
+          fStack_a8 = afStack_7c[1];
         }
-        fStack_40 = fStack_a8 + SStack_100.cylinder_radius;
-        if (((fStack_c0 <= fStack_40) &&
-            (fStack_48 = fStack_a8 - SStack_100.cylinder_radius, fStack_48 <= fStack_b4)) &&
-           ((fStack_b8 <= fStack_a0 + SStack_100.cylinder_radius &&
-            (fStack_44 = fStack_a0 - SStack_100.cylinder_radius, fStack_44 <= fStack_ac)))) {
-          if (((fStack_c0 <= fStack_48) && (fStack_40 <= fStack_b4)) &&
-             ((fStack_b8 <= fStack_44 && (fStack_a0 + SStack_100.cylinder_radius <= fStack_ac))))
-          goto LAB_00477ff0;
-          fVar1 = SStack_100.cylinder_radius * SStack_100.cylinder_radius;
-          fStack_28 = SQRT(fVar1 - (fStack_b4 - fStack_a8) * (fStack_b4 - fStack_a8));
-          fStack_38 = fStack_a0 + fStack_28;
-          fStack_28 = fStack_a0 - fStack_28;
-          if (((fStack_b8 <= fStack_38) && (fStack_38 <= fStack_ac)) ||
-             ((fStack_b8 <= fStack_28 && (fStack_28 <= fStack_ac)))) goto LAB_00477ff0;
-          fStack_34 = SQRT(fVar1 - (fStack_c0 - fStack_a8) * (fStack_c0 - fStack_a8));
-          fStack_20 = fStack_a0 + fStack_34;
-          fStack_34 = fStack_a0 - fStack_34;
-          if (((fStack_b8 <= fStack_20) && (fStack_20 <= fStack_ac)) ||
-             ((fStack_b8 <= fStack_34 && (fStack_34 <= fStack_ac)))) goto LAB_00477ff0;
-          fStack_30 = SQRT(fVar1 - (fStack_ac - fStack_a0) * (fStack_ac - fStack_a0));
-          fStack_2c = fStack_a8 + fStack_30;
+        fStack_48 = fStack_b0 + SStack_108.cylinder_radius;
+        if (((fStack_c8 <= fStack_48) &&
+            (fStack_50 = fStack_b0 - SStack_108.cylinder_radius, fStack_50 <= fStack_bc)) &&
+           ((fStack_14 = fStack_a8 + SStack_108.cylinder_radius, fStack_c0 <= fStack_14 &&
+            (fStack_4c = fStack_a8 - SStack_108.cylinder_radius, fStack_4c <= fStack_b4)))) {
+          if (((fStack_c8 <= fStack_50) && (fStack_48 <= fStack_bc)) &&
+             ((fStack_c0 <= fStack_4c && (fStack_14 <= fStack_b4)))) goto LAB_00477ff0;
+          fStack_18 = SStack_108.cylinder_radius * SStack_108.cylinder_radius;
+          fStack_30 = SQRT(fStack_18 - (fStack_bc - fStack_b0) * (fStack_bc - fStack_b0));
+          fStack_40 = fStack_a8 + fStack_30;
           fStack_30 = fStack_a8 - fStack_30;
-          if (((fStack_c0 <= fStack_2c) && (fStack_2c <= fStack_b4)) ||
+          if (((fStack_c0 <= fStack_40) && (fStack_40 <= fStack_b4)) ||
              ((fStack_c0 <= fStack_30 && (fStack_30 <= fStack_b4)))) goto LAB_00477ff0;
-          fStack_3c = SQRT(fVar1 - (fStack_b8 - fStack_a0) * (fStack_b8 - fStack_a0));
-          fStack_24 = fStack_a8 + fStack_3c;
+          fStack_3c = SQRT(fStack_18 - (fStack_c8 - fStack_b0) * (fStack_c8 - fStack_b0));
+          fStack_28 = fStack_a8 + fStack_3c;
           fStack_3c = fStack_a8 - fStack_3c;
-          if (((fStack_c0 <= fStack_24) && (fStack_24 <= fStack_b4)) ||
+          if (((fStack_c0 <= fStack_28) && (fStack_28 <= fStack_b4)) ||
              ((fStack_c0 <= fStack_3c && (fStack_3c <= fStack_b4)))) goto LAB_00477ff0;
+          fStack_38 = SQRT(fStack_18 - (fStack_b4 - fStack_a8) * (fStack_b4 - fStack_a8));
+          fStack_34 = fStack_b0 + fStack_38;
+          fStack_38 = fStack_b0 - fStack_38;
+          if (((fStack_c8 <= fStack_34) && (fStack_34 <= fStack_bc)) ||
+             ((fStack_c8 <= fStack_38 && (fStack_38 <= fStack_bc)))) goto LAB_00477ff0;
+          fStack_44 = SQRT(fStack_18 - (fStack_c0 - fStack_a8) * (fStack_c0 - fStack_a8));
+          fStack_2c = fStack_b0 + fStack_44;
+          fStack_44 = fStack_b0 - fStack_44;
+          if (((fStack_c8 <= fStack_2c) && (fStack_2c <= fStack_bc)) ||
+             ((fStack_c8 <= fStack_44 && (fStack_44 <= fStack_bc)))) goto LAB_00477ff0;
         }
       }
-      iStack_1c = iStack_1c + 1;
-      iStack_18 = iStack_18 + 4;
+      iStack_24 = iStack_24 + 1;
+      iStack_20 = iStack_20 + 4;
     }
-    if (iStack_54 != 0) {
+    if (iStack_5c != 0) {
 LAB_00477ff0:
-      (this_ptr->base).location.position.x = fStack_84;
-      (this_ptr->base).location.position.y = fStack_80;
-      (this_ptr->base).location.position.z = fStack_7c;
-      this_ptr->param = fStack_50;
+      (this_ptr->base).location.position.x = fStack_8c;
+      (this_ptr->base).location.position.y = fStack_88;
+      (this_ptr->base).location.position.z = fStack_84;
+      this_ptr->param = fStack_58;
       core_door_cpp_CDoor_reposition_FUN_00477540(this_ptr);
       return;
     }

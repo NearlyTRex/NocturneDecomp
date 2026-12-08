@@ -43,7 +43,7 @@ int __cdecl CWaterActor::renderTransparent(CWaterActor *this_ptr);
 
 // Original: core_wateract.cpp_CWaterActor_getBoundingBox_FUN_00578a70
 // Address: 00578a70
-CBoundingBox3D * __cdecl CWaterActor::getBoundingBox(CWaterActor *this_ptr,CBoundingBox3D *out_box);
+CBoundingBox3D * __stack_esi CWaterActor::getBoundingBox(CWaterActor *this_ptr,CBoundingBox3D *out_box);
 
 // Original: core_wateract.cpp_CWaterActor_archive_FUN_00578af0
 // Address: 00578af0

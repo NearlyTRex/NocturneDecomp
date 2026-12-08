@@ -2,22 +2,22 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 182,
-    "complexity_score": 195,
+    "complexity_score": 193,
     "cross_reference_count": 0,
     "function_call_count": 13,
     "global_count": 6,
     "max_suspect_severity": "moderate",
-    "pseudocode_lines": 95,
+    "pseudocode_lines": 93,
     "suspect_count": 7,
     "suspect_types": [
       "fast_sqrt_inline",
-      "memcpy_oversized_source",
+      "pointer_cast",
+      "pointer_truncation",
       "stack_alignment_array",
-      "stack_param",
       "stack_ref",
       "unrolled_memcpy"
     ],
-    "total_lines": 277
+    "total_lines": 275
   },
   "cross_references": [],
   "function": {
@@ -227,55 +227,55 @@
       "line": 14,
       "match": "afStackY_101c",
       "severity": "moderate",
-      "text": "float afStackY_101c [1002];",
+      "text": "float afStackY_101c [1000];",
       "type": "stack_alignment_array"
     },
     {
-      "description": "Unresolved stack parameter",
-      "line": 16,
-      "match": "in_stack_ffffff9c",
-      "severity": "moderate",
-      "text": "int in_stack_ffffff9c;",
-      "type": "stack_param"
-    },
-    {
       "description": "Direct stack address reference",
-      "line": 63,
+      "line": 60,
       "match": "&stack0xffffff98",
       "severity": "moderate",
-      "text": "puVar5 = (uint *)&stack0xffffff98;",
+      "text": "pfVar5 = (float *)&stack0xffffff98;",
       "type": "stack_ref"
     },
     {
-      "description": "Unresolved stack parameter",
-      "line": 69,
-      "match": "in_stack_ffffff9c",
+      "description": "Complex pointer cast",
+      "line": 63,
+      "match": "(CBoundingBox3D *)((int)pCVar4",
       "severity": "moderate",
-      "text": "iVar3 = core_box_cpp_CBoundingBox3D_isVisible_FUN_0041daf0(this_ptr_02,in_stack_ffffff9c);",
-      "type": "stack_param"
+      "text": "pCVar4 = (CBoundingBox3D *)((int)pCVar4 + ((uint)bVar6 * -2 + 1) * 4);",
+      "type": "pointer_cast"
+    },
+    {
+      "description": "Direct stack address reference",
+      "line": 67,
+      "match": "&stack0xffffff98",
+      "severity": "moderate",
+      "text": "((CBoundingBox3D *)&stack0xffffff98,iVar2);",
+      "type": "stack_ref"
+    },
+    {
+      "description": "Pointer value `pCVar4` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
+      "line": 63,
+      "match": "(int)pCVar4",
+      "severity": "moderate",
+      "text": "pCVar4 = (CBoundingBox3D *)((int)pCVar4 + ((uint)bVar6 * -2 + 1) * 4);",
+      "type": "pointer_truncation"
     },
     {
       "description": "Watcom loop-unrolled memcpy (countdown for-loop with the `(uint)bool * -N + M` direction idiom \u2014 Watcom's REP MOVSD lowering fingerprint). Replace the whole loop with memcpy(dst, src, count * stride) or a struct assignment in a .keep.",
-      "line": 64,
+      "line": 61,
       "match": "for (...; != 0; ... + -1)",
       "severity": "moderate",
       "text": "for (iVar3 = 6; iVar3 != 0; iVar3 = iVar3 + -1) {",
       "type": "unrolled_memcpy"
     },
     {
-      "description": "Unrolled-memcpy loop reads 6 elements from local array `auStack_48[5]` (declared size 5) \u2014 overruns by 1. Likely Ghidra dropped explicit `auStack_48[k] = ...` stores before the copy, OR the asm has an off-by-one REP MOVSD count. Fix in a .keep by restoring all stores and using a properly-sized memcpy or struct assignment.",
-      "line": 64,
-      "match": "for (iVar3 = 6; iVar3 != 0; iVar3 = iVar3 + -1) {",
+      "description": "Inlined fast sqrt bit-trick (bias `iVar2`). Ghidra's numeric `(int)` cast is wrong; the asm reinterprets the float's bit pattern. Bias `iVar2` is not a known magic - this may be a sibling-program variant. Confirm against the .asm (SAR/ADD on the float's bits), then express it via a bit-cast helper in a .keep; no named helper is guaranteed to exist in this program.",
+      "line": 43,
+      "match": "fStack_1c = (float)(((int)fStack_14 >> 1) + iVar2);",
       "severity": "moderate",
-      "text": "for (iVar3 = 6; iVar3 != 0; iVar3 = iVar3 + -1) {",
-      "type": "memcpy_oversized_source"
-    },
-    {
-      "description": "Inlined fast sqrt bit-trick (bias `iVar3`). Ghidra's numeric `(int)` cast is wrong; the asm reinterprets the float's bit pattern. Bias `iVar3` is not a known magic - this may be a sibling-program variant. Confirm against the .asm (SAR/ADD on the float's bits), then express it via a bit-cast helper in a .keep; no named helper is guaranteed to exist in this program.",
-      "line": 46,
-      "match": "fStack_1c = (float)(((int)fStack_14 >> 1) + iVar3);",
-      "severity": "moderate",
-      "text": "fStack_1c = (float)(((int)fStack_14 >> 1) + iVar3);",
+      "text": "fStack_1c = (float)(((int)fStack_14 >> 1) + iVar2);",
       "type": "fast_sqrt_inline"
     }
   ],

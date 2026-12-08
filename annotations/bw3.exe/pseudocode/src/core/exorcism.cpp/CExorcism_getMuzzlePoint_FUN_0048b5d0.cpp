@@ -1,15 +1,14 @@
 // Name: core_exorcism.cpp_CExorcism_getMuzzlePoint_FUN_0048b5d0
 // Address: 0048b5d0
 // Address Range: [[0048b5d0, 0048b637]]
-// Convention: __cdecl
-// Signature: CVector3f * __cdecl core_exorcism_cpp_CExorcism_getMuzzlePoint_FUN_0048b5d0(CExorcism *this_ptr,CVector3f *out_point)
+// Convention: __stack_esi
+// Signature: CVector3f * __stack_esi core_exorcism_cpp_CExorcism_getMuzzlePoint_FUN_0048b5d0(CExorcism *this_ptr,CVector3f *out_point)
 
 #include "nocturne.h"
 
-CVector3f * __cdecl core_exorcism_cpp_CExorcism_getMuzzlePoint_FUN_0048b5d0(CExorcism *this_ptr,CVector3f *out_point)
+CVector3f * __stack_esi core_exorcism_cpp_CExorcism_getMuzzlePoint_FUN_0048b5d0(CExorcism *this_ptr,CVector3f *out_point)
 
 {
-  CVector3f *unaff_ESI;
   float *pfVar1;
   byte bVar2;
   float afStackY_1014 [1017];
@@ -30,9 +29,9 @@ CVector3f * __cdecl core_exorcism_cpp_CExorcism_getMuzzlePoint_FUN_0048b5d0(CExo
     afStack_1c[1] = fStack_c;
   }
   afStack_1c[1] = afStack_1c[1] + -0.5f;
-  pfVar1 = (float *)((int)unaff_ESI + (uint)bVar2 * -8 + 4);
-  unaff_ESI->x = fStack_20;
+  pfVar1 = (float *)((int)out_point + (uint)bVar2 * -8 + 4);
+  out_point->x = fStack_20;
   *pfVar1 = afStack_1c[(uint)bVar2 * -2];
   pfVar1[(uint)bVar2 * -2 + 1] = afStack_1c[(uint)bVar2 * -2 + (uint)bVar2 * -2 + 1];
-  return unaff_ESI;
+  return out_point;
 }

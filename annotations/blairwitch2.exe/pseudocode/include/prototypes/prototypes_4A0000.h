@@ -80,7 +80,7 @@ CFlashlight * __cdecl core_flashlit_cpp_CFlashlight_ctor_FUN_004a1060(CFlashligh
 int __cdecl core_flashlit_cpp_CFlashlight_fire_FUN_004a10e0(CFlashlight *this_ptr);
 void __cdecl core_flashlit_cpp_CFlashlight_renderAimBeam_FUN_004a10f0(CFlashlight *this_ptr);
 float __cdecl core_flashlit_cpp_CFlashlight_getDamage_FUN_004a1100(CFlashlight *this_ptr);
-CVector3f * __cdecl core_flashlit_cpp_CFlashlight_getMuzzlePoint_FUN_004a1110(CFlashlight *this_ptr,CVector3f *out_point);
+CVector3f * __stack_esi core_flashlit_cpp_CFlashlight_getMuzzlePoint_FUN_004a1110(CFlashlight *this_ptr,CVector3f *out_point);
 CFlashlight * __cdecl core_flashlit_cpp_CFlashlight_dtor_FUN_004a11b0(CFlashlight *this_ptr,uint flags);
 void __cdecl core_flashlit_cpp_staticInit_FUN_004a1200(void);
 void __cdecl core_flashlit_cpp_trimAndNormalizeWhitespace_FUN_004a1390(char *text);

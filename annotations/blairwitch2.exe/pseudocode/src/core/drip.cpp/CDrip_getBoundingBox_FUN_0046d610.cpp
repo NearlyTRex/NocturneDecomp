@@ -1,17 +1,16 @@
 // Name: core_drip.cpp_CDrip_getBoundingBox_FUN_0046d610
 // Address: 0046d610
 // Address Range: [[0046d610, 0046d68e]]
-// Convention: __cdecl
-// Signature: CBoundingBox3D * __cdecl core_drip_cpp_CDrip_getBoundingBox_FUN_0046d610(CDrip *this_ptr,CBoundingBox3D *out_box)
+// Convention: __stack_esi
+// Signature: CBoundingBox3D * __stack_esi core_drip_cpp_CDrip_getBoundingBox_FUN_0046d610(CDrip *this_ptr,CBoundingBox3D *out_box)
 
 #include "nocturne.h"
 
-CBoundingBox3D * __cdecl core_drip_cpp_CDrip_getBoundingBox_FUN_0046d610(CDrip *this_ptr,CBoundingBox3D *out_box)
+CBoundingBox3D * __stack_esi core_drip_cpp_CDrip_getBoundingBox_FUN_0046d610(CDrip *this_ptr,CBoundingBox3D *out_box)
 
 {
   CKeyFramedModel *pCVar1;
   int iVar2;
-  CBoundingBox3D *unaff_ESI;
   CBoundingBox3D *pCVar3;
   float *pfVar4;
   byte bVar5;
@@ -42,11 +41,11 @@ CBoundingBox3D * __cdecl core_drip_cpp_CDrip_getBoundingBox_FUN_0046d610(CDrip *
     pfVar4 = pfVar4 + (uint)bVar5 * -2 + 1;
   }
   pfVar4 = afStack_24;
-  pCVar3 = unaff_ESI;
+  pCVar3 = out_box;
   for (iVar2 = 6; iVar2 != 0; iVar2 = iVar2 + -1) {
     (pCVar3->min).x = *pfVar4;
     pfVar4 = pfVar4 + (uint)bVar5 * -2 + 1;
     pCVar3 = (CBoundingBox3D *)((int)pCVar3 + (uint)bVar5 * -8 + 4);
   }
-  return unaff_ESI;
+  return out_box;
 }

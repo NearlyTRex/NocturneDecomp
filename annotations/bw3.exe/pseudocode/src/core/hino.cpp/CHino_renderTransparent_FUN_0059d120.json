@@ -2,21 +2,20 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 173,
-    "complexity_score": 189,
+    "complexity_score": 163,
     "cross_reference_count": 0,
     "function_call_count": 13,
     "global_count": 5,
     "max_suspect_severity": "moderate",
-    "pseudocode_lines": 84,
-    "suspect_count": 8,
+    "pseudocode_lines": 83,
+    "suspect_count": 6,
     "suspect_types": [
-      "memcpy_oversized_source",
-      "stack_param",
-      "sub84_truncation",
+      "pointer_cast",
+      "pointer_truncation",
       "unknown_field",
       "unrolled_memcpy"
     ],
-    "total_lines": 257
+    "total_lines": 256
   },
   "cross_references": [],
   "function": {
@@ -216,52 +215,44 @@
   },
   "suspects": [
     {
-      "description": "Unresolved stack parameter",
-      "line": 14,
-      "match": "in_stack_ffffffa0",
-      "severity": "moderate",
-      "text": "int in_stack_ffffffa0;",
-      "type": "stack_param"
-    },
-    {
       "description": "Unknown/mangled field access",
-      "line": 28,
-      "match": "._20_8_",
+      "line": 20,
+      "match": "._0_8_",
       "severity": "mild",
-      "text": "auStack_34._20_8_ = 1.0 - dVar5;",
+      "text": "auStack_58._0_8_ = (ulonglong)this_ptr->vanish_timer;",
       "type": "unknown_field"
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 30,
-      "match": "._20_8_",
+      "line": 21,
+      "match": "._0_8_",
       "severity": "mild",
-      "text": "value = (double)iStack_18 * (double)auStack_34._20_8_;",
+      "text": "if (0.0 < (double)auStack_58._0_8_) {",
       "type": "unknown_field"
     },
     {
-      "description": "Unresolved stack parameter",
-      "line": 32,
-      "match": "in_stack_ffffffa0",
-      "severity": "moderate",
-      "text": "in_stack_ffffffa0 = SUB84(__BITCAST_UINT64(dVar5),0);",
-      "type": "stack_param"
+      "description": "Unknown/mangled field access",
+      "line": 22,
+      "match": "._0_8_",
+      "severity": "mild",
+      "text": "dVar5 = (double)auStack_58._0_8_ * 4;",
+      "type": "unknown_field"
     },
     {
-      "description": "SUB84 truncation (extracting 32-bit from 64-bit value)",
-      "line": 32,
-      "match": "SUB84(",
+      "description": "Complex pointer cast",
+      "line": 60,
+      "match": "(CBoundingBox3D *)((int)pCVar3",
       "severity": "moderate",
-      "text": "in_stack_ffffffa0 = SUB84(__BITCAST_UINT64(dVar5),0);",
-      "type": "sub84_truncation"
+      "text": "pCVar3 = (CBoundingBox3D *)((int)pCVar3 + ((uint)bVar4 * -2 + 1) * 4);",
+      "type": "pointer_cast"
     },
     {
-      "description": "Unresolved stack parameter",
-      "line": 63,
-      "match": "in_stack_ffffffa0",
+      "description": "Pointer value `pCVar3` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
+      "line": 60,
+      "match": "(int)pCVar3",
       "severity": "moderate",
-      "text": "((CBoundingBox3D *)auStack_34,in_stack_ffffffa0);",
-      "type": "stack_param"
+      "text": "pCVar3 = (CBoundingBox3D *)((int)pCVar3 + ((uint)bVar4 * -2 + 1) * 4);",
+      "type": "pointer_truncation"
     },
     {
       "description": "Watcom loop-unrolled memcpy (countdown for-loop with the `(uint)bool * -N + M` direction idiom \u2014 Watcom's REP MOVSD lowering fingerprint). Replace the whole loop with memcpy(dst, src, count * stride) or a struct assignment in a .keep.",
@@ -270,14 +261,6 @@
       "severity": "moderate",
       "text": "for (iVar1 = 6; iVar1 != 0; iVar1 = iVar1 + -1) {",
       "type": "unrolled_memcpy"
-    },
-    {
-      "description": "Unrolled-memcpy loop reads 6 elements from local array `auStack_4c[4]` (declared size 4) \u2014 overruns by 2. Likely Ghidra dropped explicit `auStack_4c[k] = ...` stores before the copy, OR the asm has an off-by-one REP MOVSD count. Fix in a .keep by restoring all stores and using a properly-sized memcpy or struct assignment.",
-      "line": 57,
-      "match": "for (iVar1 = 6; iVar1 != 0; iVar1 = iVar1 + -1) {",
-      "severity": "moderate",
-      "text": "for (iVar1 = 6; iVar1 != 0; iVar1 = iVar1 + -1) {",
-      "type": "memcpy_oversized_source"
     }
   ],
   "vtable_info": {

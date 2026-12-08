@@ -1,18 +1,17 @@
 // Name: core_turret.cpp_CTurret_getBoundingBox_FUN_0057ec70
 // Address: 0057ec70
 // Address Range: [[0057ec70, 0057ee6d]]
-// Convention: __cdecl
-// Signature: CBoundingBox3D * __cdecl core_turret_cpp_CTurret_getBoundingBox_FUN_0057ec70(CTurret *this_ptr,CBoundingBox3D *out_box)
+// Convention: __stack_esi
+// Signature: CBoundingBox3D * __stack_esi core_turret_cpp_CTurret_getBoundingBox_FUN_0057ec70(CTurret *this_ptr,CBoundingBox3D *out_box)
 
 #include "nocturne.h"
 
-CBoundingBox3D * __cdecl core_turret_cpp_CTurret_getBoundingBox_FUN_0057ec70(CTurret *this_ptr,CBoundingBox3D *out_box)
+CBoundingBox3D * __stack_esi core_turret_cpp_CTurret_getBoundingBox_FUN_0057ec70(CTurret *this_ptr,CBoundingBox3D *out_box)
 
 {
   CKeyFramedModel *pCVar1;
   int iVar2;
   uint corner_index;
-  CBoundingBox3D *unaff_ESI;
   uint *puVar3;
   CBoundingBox3D *pCVar4;
   float *pfVar5;
@@ -96,11 +95,11 @@ CBoundingBox3D * __cdecl core_turret_cpp_CTurret_getBoundingBox_FUN_0057ec70(CTu
     } while ((int)corner_index < 8);
   }
   pCVar4 = &CStack_78;
-  pCVar7 = unaff_ESI;
+  pCVar7 = out_box;
   for (iVar2 = 6; iVar2 != 0; iVar2 = iVar2 + -1) {
     (pCVar7->min).x = (pCVar4->min).x;
     pCVar4 = (CBoundingBox3D *)((int)pCVar4 + ((uint)bVar8 * -2 + 1) * 4);
     pCVar7 = (CBoundingBox3D *)((int)pCVar7 + (uint)bVar8 * -8 + 4);
   }
-  return unaff_ESI;
+  return out_box;
 }

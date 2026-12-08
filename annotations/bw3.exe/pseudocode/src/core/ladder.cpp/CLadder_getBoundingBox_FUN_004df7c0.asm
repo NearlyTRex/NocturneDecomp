@@ -1,11 +1,10 @@
 ; *****************************************************************************
 ;                               FUNCTION
 ; *****************************************************************************
-; CBoundingBox3D * __cdecl core_ladder_cpp_CLadder_getBoundingBox_FUN_004df7c0(CLadder *this_ptr,CBoundingBox3D *out_box)
+; CBoundingBox3D * __stack_esi core_ladder_cpp_CLadder_getBoundingBox_FUN_004df7c0(CLadder *this_ptr,CBoundingBox3D *out_box)
 ;
 ; Parameters:
 ; CLadder *        Stack[0x4]:4   this_ptr
-; CBoundingBox3D * Stack[0x8]:4   out_box
 ;
 ; Referenced Globals:
 ;   double g_DOUBLE_005c6855 = 0.5

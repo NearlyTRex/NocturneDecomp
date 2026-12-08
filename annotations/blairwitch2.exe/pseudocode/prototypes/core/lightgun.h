@@ -31,7 +31,7 @@ void __cdecl CLightGun::updateBeamLight(CLightGun *this_ptr);
 
 // Original: core_lightgun.cpp_CLightGun_getMuzzlePoint_FUN_004e2cc0
 // Address: 004e2cc0
-CVector3f * __cdecl CLightGun::getMuzzlePoint(CLightGun *this_ptr,CVector3f *out_point);
+CVector3f * __stack_esi CLightGun::getMuzzlePoint(CLightGun *this_ptr,CVector3f *out_point);
 
 // Original: core_lightgun.cpp_CLightGun_fire_FUN_004e2e70
 // Address: 004e2e70

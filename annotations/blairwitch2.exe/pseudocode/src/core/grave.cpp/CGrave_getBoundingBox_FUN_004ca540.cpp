@@ -1,18 +1,17 @@
 // Name: core_grave.cpp_CGrave_getBoundingBox_FUN_004ca540
 // Address: 004ca540
 // Address Range: [[004ca540, 004ca641]]
-// Convention: __cdecl
-// Signature: CBoundingBox3D * __cdecl core_grave_cpp_CGrave_getBoundingBox_FUN_004ca540(CGrave *this_ptr,CBoundingBox3D *out_box)
+// Convention: __stack_esi
+// Signature: CBoundingBox3D * __stack_esi core_grave_cpp_CGrave_getBoundingBox_FUN_004ca540(CGrave *this_ptr,CBoundingBox3D *out_box)
 
 #include "nocturne.h"
 
-CBoundingBox3D * __cdecl core_grave_cpp_CGrave_getBoundingBox_FUN_004ca540(CGrave *this_ptr,CBoundingBox3D *out_box)
+CBoundingBox3D * __stack_esi core_grave_cpp_CGrave_getBoundingBox_FUN_004ca540(CGrave *this_ptr,CBoundingBox3D *out_box)
 
 {
   CVector3f *pCVar1;
   CKeyFramedModel *pCVar2;
   int iVar3;
-  CBoundingBox3D *unaff_ESI;
   float *pfVar4;
   CBoundingBox3D *pCVar5;
   byte bVar6;
@@ -39,13 +38,13 @@ CBoundingBox3D * __cdecl core_grave_cpp_CGrave_getBoundingBox_FUN_004ca540(CGrav
       fStack_18 = (pCVar5->max).y;
       fStack_14 = (pCVar5->max).z;
       pfVar4 = (float *)&stack0xffffffd8;
-      pCVar5 = unaff_ESI;
+      pCVar5 = out_box;
       for (iVar3 = 6; iVar3 != 0; iVar3 = iVar3 + -1) {
         (pCVar5->min).x = *pfVar4;
         pfVar4 = pfVar4 + (uint)bVar6 * -2 + 1;
         pCVar5 = (CBoundingBox3D *)((int)pCVar5 + (uint)bVar6 * -8 + 4);
       }
-      return unaff_ESI;
+      return out_box;
     }
   }
   else {
@@ -63,11 +62,11 @@ CBoundingBox3D * __cdecl core_grave_cpp_CGrave_getBoundingBox_FUN_004ca540(CGrav
     }
   }
   pfVar4 = (float *)&stack0xffffffd8;
-  pCVar5 = unaff_ESI;
+  pCVar5 = out_box;
   for (iVar3 = 6; iVar3 != 0; iVar3 = iVar3 + -1) {
     (pCVar5->min).x = *pfVar4;
     pfVar4 = pfVar4 + (uint)bVar6 * -2 + 1;
     pCVar5 = (CBoundingBox3D *)((int)pCVar5 + (uint)bVar6 * -8 + 4);
   }
-  return unaff_ESI;
+  return out_box;
 }

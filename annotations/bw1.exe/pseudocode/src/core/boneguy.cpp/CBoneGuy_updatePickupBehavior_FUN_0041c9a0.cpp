@@ -10,70 +10,72 @@ int __cdecl core_boneguy_cpp_CBoneGuy_updatePickupBehavior_FUN_0041c9a0(CBoneGuy
 
 {
   CConsole *this_ptr_00;
-  CDemonActor *pCVar1;
+  float *pfVar1;
   CDemonActor *pCVar2;
-  int iVar3;
+  CDemonActor *pCVar3;
   int iVar4;
+  int iVar5;
   CDeformableModelInstance *this_ptr_01;
-  int unaff_ESI;
-  float *pfVar5;
-  uint *puVar6;
+  int unaff_EBP;
+  CBoundingBox3D *pCVar6;
   CVector3f *pCVar7;
-  uint *puVar8;
+  float *pfVar8;
   byte bVar9;
-  float afStackY_10a0 [972];
+  float afStackY_10a8 [974];
   CPathMap *path_map;
-  CDemonActor *in_stack_fffffeac;
   float fVar10;
-  float *pfVar11;
+  float **scalar;
   float max_distance;
-  uint auStack_120 [2];
+  double dStack_154;
+  float fStack_14c;
+  uint auStack_148 [10];
+  float fStack_120;
+  float fStack_11c;
   float fStack_118;
-  float fStack_114;
-  float fStack_110;
-  uint auStack_100 [6];
-  CVector3f CStack_e8;
-  CVector3f CStack_dc;
-  float afStack_d0 [6];
-  float fStack_b8;
-  float afStack_b4 [4];
+  CBoundingBox3D CStack_108;
+  CVector3f CStack_f0;
+  CVector3f CStack_e4;
+  CBoundingBox3D CStack_d8;
+  float fStack_c0;
+  float afStack_bc [4];
+  float fStack_ac;
+  float fStack_a8;
   float fStack_a4;
   float fStack_a0;
-  float fStack_9c;
-  float fStack_98;
-  CVector3f CStack_94;
-  CVector3f CStack_88;
-  float fStack_7c;
-  float afStack_78 [2];
-  CVector3f CStack_70;
-  CVector3f CStack_64;
-  float fStack_58;
-  float afStack_54 [2];
-  CVector3f CStack_4c;
-  CVector3f CStack_40;
-  CVector3f CStack_34;
-  byte *local_28;
-  int local_24;
-  float fStack_20;
+  CVector3f CStack_9c;
+  CVector3f CStack_90;
+  float fStack_84;
+  float afStack_80 [2];
+  CVector3f CStack_78;
+  CVector3f CStack_6c;
+  float fStack_60;
+  float afStack_5c [2];
+  CVector3f CStack_54;
+  CVector3f CStack_48;
+  CVector3f CStack_3c;
+  CLocation *local_30;
+  int local_2c;
+  float *local_28;
+  float *local_24;
   float *local_1c;
   int local_18;
-  float *local_14;
+  float local_14;
   
   bVar9 = 0;
   fVar10 = this_ptr->search_timer - delta_time;
   this_ptr->search_timer = fVar10;
   if (0.0 < fVar10) {
     this_ptr->pickup_attempt_count = this_ptr->pickup_attempt_count + 1;
-    local_14 = (float *)core_actor_cpp_getRandomFloatFromRange_FUN_0040cc00(5.0,10.0);
-    this_ptr->search_timer = (float)local_14;
+    local_14 = core_actor_cpp_getRandomFloatFromRange_FUN_0040cc00(5.0,10.0);
+    this_ptr->search_timer = local_14;
   }
   if ((this_ptr->base).base.carry_hands[1].carry_actor == (CDemonActor *)0x0) {
     if (this_ptr->pickup_cooldown <= 0.0) {
-      pCVar2 = this_ptr->pickup_target;
-      CStack_34.y = (float)&(this_ptr->base).base.base.location;
-      if (pCVar2 != (CDemonActor *)0x0) {
-        pCVar2 = (*((pCVar2->vtable)._ub)->getCarrier)(pCVar2);
-        if (pCVar2 != (CDemonActor *)0x0) {
+      pCVar3 = this_ptr->pickup_target;
+      local_30 = &(this_ptr->base).base.base.location;
+      if (pCVar3 != (CDemonActor *)0x0) {
+        pCVar3 = (*((pCVar3->vtable)._ub)->getCarrier)(pCVar3);
+        if (pCVar3 != (CDemonActor *)0x0) {
           engine_console_cpp_CConsole_printf_FUN_00445430
                     (g_CConsolePtr,"%s can't pick up %s, sombody else beat me to it!\n");
           this_ptr->pickup_target = (CDemonActor *)0x0;
@@ -82,60 +84,60 @@ int __cdecl core_boneguy_cpp_CBoneGuy_updatePickupBehavior_FUN_0041c9a0(CBoneGuy
                     (&(this_ptr->base).base.model.base,1,1);
           return 0;
         }
-        iVar4 = -1;
+        iVar5 = -1;
         if (this_ptr->pickup_cooldown < 0.0) {
-          iVar3 = (*((this_ptr->pickup_target->vtable)._ub)->canPickup)
+          iVar4 = (*((this_ptr->pickup_target->vtable)._ub)->canPickup)
                             (this_ptr->pickup_target,(CDemonActor *)this_ptr);
-          if (iVar3 == 3) {
-            pCVar2 = this_ptr->pickup_target;
-            (*((pCVar2->vtable)._ub)->getBoundingBox)(pCVar2,(CBoundingBox3D *)in_stack_fffffeac);
-            fStack_20 = 0.5;
-            pfVar11 = &fStack_20;
-            pfVar5 = afStack_d0;
-            pCVar7 = &CStack_e8;
-            for (iVar4 = 6; iVar4 != 0; iVar4 = iVar4 + -1) {
-              pCVar7->x = *pfVar5;
-              pfVar5 = pfVar5 + (uint)bVar9 * -2 + 1;
+          if (iVar4 == 3) {
+            pCVar3 = this_ptr->pickup_target;
+            (*((pCVar3->vtable)._ub)->getBoundingBox)(pCVar3,&CStack_d8);
+            local_28 = (float *)0x3f000000;
+            scalar = &local_28;
+            pCVar6 = &CStack_d8;
+            pCVar7 = &CStack_f0;
+            for (iVar5 = 6; iVar5 != 0; iVar5 = iVar5 + -1) {
+              pCVar7->x = (pCVar6->min).x;
+              pCVar6 = (CBoundingBox3D *)((int)pCVar6 + ((uint)bVar9 * -2 + 1) * 4);
               pCVar7 = (CVector3f *)((int)pCVar7 + ((uint)bVar9 * -2 + 1) * 4);
             }
-            core_bodypart_cpp_addVector_FUN_0041b020(&CStack_e8,&CStack_dc,&CStack_94);
-            CStack_34.x = CStack_94.x;
-            *(uint *)((int)&CStack_34 + (uint)bVar9 * -8 + 4) =
-                 *(uint *)((int)&CStack_94 + (uint)bVar9 * -8 + 4);
-            *(uint *)((int)&CStack_34 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8) =
-                 *(uint *)((int)&CStack_94 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);
-            core_bodypart_cpp_scaleVector_FUN_0041afa0(&CStack_34,pfVar11,&CStack_4c);
-            pCVar7 = &CStack_70;
-            fStack_7c = CStack_4c.x;
-            afStack_78[(uint)bVar9 * -2] = *(float *)((int)&CStack_4c + (uint)bVar9 * -8 + 4);
-            afStack_78[(uint)bVar9 * -2 + (uint)bVar9 * -2 + 1] =
-                 *(float *)((int)&CStack_4c + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);
-            afStack_78[1] = CStack_e8.z + (float)0.40000000000000002;
-            CStack_70.x = fStack_7c;
-            *(float *)((int)&CStack_70 + (uint)bVar9 * -8 + 4) = afStack_78[(uint)bVar9 * -2];
-            *(float *)((int)&CStack_70 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8) =
-                 afStack_78[(uint)bVar9 * -2 + (uint)bVar9 * -2 + 1];
-            core_actor_cpp_CDemonActor_localToWorldPoint_FUN_00408b40(pCVar2,pCVar7,&CStack_40);
+            core_bodypart_cpp_addVector_FUN_0041b020(&CStack_f0,&CStack_e4,&CStack_9c);
+            CStack_3c.x = CStack_9c.x;
+            *(uint *)((int)&CStack_3c + (uint)bVar9 * -8 + 4) =
+                 *(uint *)((int)&CStack_9c + (uint)bVar9 * -8 + 4);
+            *(uint *)((int)&CStack_3c + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8) =
+                 *(uint *)((int)&CStack_9c + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);
+            core_bodypart_cpp_scaleVector_FUN_0041afa0(&CStack_3c,(float *)scalar,&CStack_54);
+            pCVar7 = &CStack_78;
+            fStack_84 = CStack_54.x;
+            afStack_80[(uint)bVar9 * -2] = *(float *)((int)&CStack_54 + (uint)bVar9 * -8 + 4);
+            afStack_80[(uint)bVar9 * -2 + (uint)bVar9 * -2 + 1] =
+                 *(float *)((int)&CStack_54 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);
+            afStack_80[1] = CStack_f0.z + (float)0.40000000000000002;
+            CStack_78.x = fStack_84;
+            *(float *)((int)&CStack_78 + (uint)bVar9 * -8 + 4) = afStack_80[(uint)bVar9 * -2];
+            *(float *)((int)&CStack_78 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8) =
+                 afStack_80[(uint)bVar9 * -2 + (uint)bVar9 * -2 + 1];
+            core_actor_cpp_CDemonActor_localToWorldPoint_FUN_00408b40(pCVar3,pCVar7,&CStack_48);
             max_distance = 0.0;
-            pCVar7 = &CStack_64;
+            pCVar7 = &CStack_6c;
             fVar10 = 0.0;
             path_map = (CPathMap *)0x0;
-            CStack_88.x = CStack_40.x;
-            *(uint *)((int)&CStack_88 + (uint)bVar9 * -8 + 4) =
-                 *(uint *)((int)&CStack_40 + (uint)bVar9 * -8 + 4);
-            *(uint *)((int)&CStack_88 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8) =
-                 *(uint *)((int)&CStack_40 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);
-            CStack_64.x = 1.5;
-            CStack_64.y = 0.0;
-            CStack_64.z = 0.0;
-            iVar4 = core_charactr_cpp_CCharacter_walkToPoint_FUN_0042ccf0
-                              ((CCharacter *)this_ptr,&CStack_88,path_map,pCVar7,fVar10,max_distance
+            CStack_90.x = CStack_48.x;
+            *(uint *)((int)&CStack_90 + (uint)bVar9 * -8 + 4) =
+                 *(uint *)((int)&CStack_48 + (uint)bVar9 * -8 + 4);
+            *(uint *)((int)&CStack_90 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8) =
+                 *(uint *)((int)&CStack_48 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);
+            CStack_6c.x = 1.5;
+            CStack_6c.y = 0.0;
+            CStack_6c.z = 0.0;
+            iVar5 = core_charactr_cpp_CCharacter_walkToPoint_FUN_0042ccf0
+                              ((CCharacter *)this_ptr,&CStack_90,path_map,pCVar7,fVar10,max_distance
                               );
           }
         }
         this_ptr_01 = &(this_ptr->base).base.model;
-        if (-1 < iVar4) {
-          if (iVar4 < 1) {
+        if (-1 < iVar5) {
+          if (iVar5 < 1) {
             return 1;
           }
           engine_console_cpp_CConsole_printf_FUN_00445430
@@ -150,65 +152,64 @@ int __cdecl core_boneguy_cpp_CBoneGuy_updatePickupBehavior_FUN_0041c9a0(CBoneGuy
         core_motion_cpp_CMotionController_setDesiredState_FUN_005247c0(&this_ptr_01->base,1,1);
         return 0;
       }
-      local_28 = (byte *)auStack_120;
-      CStack_34.z = 0.0;
-      local_24 = 0;
+      local_28 = &fStack_120;
+      local_2c = 0;
+      local_24 = (float *)0x0;
       local_1c = (float *)0x0;
       local_18 = 0;
       while( true ) {
-        if (g_CDemonSetPtr->actor_count <= local_24) break;
-        pCVar2 = *(CDemonActor **)((int)g_CDemonSetPtr->actors + (int)CStack_34.z);
-        pCVar1 = (*((pCVar2->vtable)._ub)->getCarrier)(pCVar2);
-        if (pCVar1 == (CDemonActor *)0x0) {
-          iVar4 = (*((pCVar2->vtable)._ub)->canPickup)(pCVar2,(CDemonActor *)this_ptr);
-          if (iVar4 == 3) {
-            (*((pCVar2->vtable)._ub)->getBoundingBox)(pCVar2,(CBoundingBox3D *)in_stack_fffffeac);
-            pfVar11 = local_14;
-            puVar6 = auStack_100;
-            puVar8 = auStack_120;
-            for (iVar4 = 6; iVar4 != 0; iVar4 = iVar4 + -1) {
-              *puVar8 = *puVar6;
-              puVar6 = puVar6 + (uint)bVar9 * -2 + 1;
-              puVar8 = puVar8 + (uint)bVar9 * -2 + 1;
+        if (g_CDemonSetPtr->actor_count <= (int)local_24) break;
+        pCVar3 = *(CDemonActor **)((int)g_CDemonSetPtr->actors + local_2c);
+        pCVar2 = (*((pCVar3->vtable)._ub)->getCarrier)(pCVar3);
+        if (pCVar2 == (CDemonActor *)0x0) {
+          iVar5 = (*((pCVar3->vtable)._ub)->canPickup)(pCVar3,(CDemonActor *)this_ptr);
+          if (iVar5 == 3) {
+            (*((pCVar3->vtable)._ub)->getBoundingBox)(pCVar3,&CStack_108);
+            pfVar1 = local_1c;
+            pCVar6 = &CStack_108;
+            pfVar8 = &fStack_120;
+            for (iVar5 = 6; iVar5 != 0; iVar5 = iVar5 + -1) {
+              *pfVar8 = (pCVar6->min).x;
+              pCVar6 = (CBoundingBox3D *)((int)pCVar6 + ((uint)bVar9 * -2 + 1) * 4);
+              pfVar8 = pfVar8 + (uint)bVar9 * -2 + 1;
             }
-            fStack_58 = *pfVar11 - fStack_118;
-            afStack_54[0] = pfVar11[1] - fStack_114;
-            afStack_54[1] = pfVar11[2] - fStack_110;
-            fStack_b8 = *pfVar11 - fStack_118;
-            afStack_b4[(uint)bVar9 * -2] = afStack_54[(uint)bVar9 * -2];
-            afStack_b4[(uint)bVar9 * -2 + (uint)bVar9 * -2 + 1] =
-                 afStack_54[(uint)bVar9 * -2 + (uint)bVar9 * -2 + 1];
-            if ((((fStack_b8 < 1.0) && (afStack_b4[0] < 1.0)) &&
-                ((float)2 < afStack_b4[1])) &&
-               ((double)afStack_b4[1] < 6)) {
-              in_stack_fffffeac = pCVar2;
-              iVar4 = core_actor_cpp_isOfClass_FUN_0040c550(pCVar2,"CBodyPart");
-              if (iVar4 == 0) {
-                fStack_a0 = (pCVar2->location).position.x - *local_1c;
-                fStack_9c = (pCVar2->location).position.y - local_1c[1];
-                fStack_98 = (pCVar2->location).position.z - local_1c[2];
-                afStack_b4[2] = fStack_a0;
-                afStack_b4[(uint)bVar9 * -2 + 3] = afStack_b4[(uint)bVar9 * -2 + 6];
-                afStack_b4[(uint)bVar9 * -2 + (uint)bVar9 * -2 + 4] =
-                     afStack_b4[(uint)bVar9 * -2 + (uint)bVar9 * -2 + 7];
-                afStack_b4[3] = afStack_b4[3] * afStack_b4[3] * afStack_b4[3] * afStack_b4[3];
-                fVar10 = SQRT(fStack_a4 * fStack_a4 +
-                              afStack_b4[2] * afStack_b4[2] + afStack_b4[3] * afStack_b4[3]);
-                if (((float)5 <= fVar10) && ((int)fVar10 < 0x41700001)) {
-                  *(CDemonActor **)(&stack0xfffffec0 + unaff_ESI) = pCVar2;
-                  unaff_ESI = unaff_ESI + 4;
-                  if (0x27 < unaff_ESI) break;
+            fStack_60 = *pfVar1 - fStack_120;
+            afStack_5c[0] = pfVar1[1] - fStack_11c;
+            afStack_5c[1] = pfVar1[2] - fStack_118;
+            fStack_c0 = *pfVar1 - fStack_120;
+            afStack_bc[(uint)bVar9 * -2] = afStack_5c[(uint)bVar9 * -2];
+            afStack_bc[(uint)bVar9 * -2 + (uint)bVar9 * -2 + 1] =
+                 afStack_5c[(uint)bVar9 * -2 + (uint)bVar9 * -2 + 1];
+            if ((((fStack_c0 < 1.0) && (afStack_bc[0] < 1.0)) &&
+                (dStack_154 = (double)afStack_bc[1], (float)2 < afStack_bc[1])) &&
+               (dStack_154 < 6)) {
+              iVar5 = core_actor_cpp_isOfClass_FUN_0040c550(pCVar3,"CBodyPart");
+              if (iVar5 == 0) {
+                fStack_a8 = (pCVar3->location).position.x - *local_24;
+                fStack_a4 = (pCVar3->location).position.y - local_24[1];
+                fStack_a0 = (pCVar3->location).position.z - local_24[2];
+                afStack_bc[2] = fStack_a8;
+                afStack_bc[(uint)bVar9 * -2 + 3] = afStack_bc[(uint)bVar9 * -2 + 6];
+                afStack_bc[(uint)bVar9 * -2 + (uint)bVar9 * -2 + 4] =
+                     afStack_bc[(uint)bVar9 * -2 + (uint)bVar9 * -2 + 7];
+                afStack_bc[3] = afStack_bc[3] * afStack_bc[3] * afStack_bc[3] * afStack_bc[3];
+                fStack_14c = SQRT(fStack_ac * fStack_ac +
+                                  afStack_bc[2] * afStack_bc[2] + afStack_bc[3] * afStack_bc[3]);
+                if (((float)5 <= fStack_14c) && ((int)fStack_14c < 0x41700001)) {
+                  *(CDemonActor **)((int)auStack_148 + unaff_EBP) = pCVar3;
+                  unaff_EBP = unaff_EBP + 4;
+                  if (0x27 < unaff_EBP) break;
                 }
               }
             }
           }
         }
-        local_24 = local_24 + 1;
-        CStack_34.z = (float)((int)CStack_34.z + 4);
+        local_24 = (float *)((int)local_24 + 1);
+        local_2c = local_2c + 4;
       }
       if (0 < local_18) {
-        iVar4 = core_actor_cpp_getRandomInt_FUN_0040cc60(0,local_18 + -1);
-        this_ptr->pickup_target = *(CDemonActor **)(&stack0xfffffeac + iVar4 * 4);
+        iVar5 = core_actor_cpp_getRandomInt_FUN_0040cc60(0,local_18 + -1);
+        this_ptr->pickup_target = *(CDemonActor **)((int)&dStack_154 + iVar5 * 4);
         this_ptr_00 = g_CConsolePtr;
         this_ptr->pickup_cooldown = -40.0;
         this_ptr->pickup_attempt_count = this_ptr->pickup_attempt_count + 1;

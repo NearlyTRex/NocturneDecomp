@@ -9,82 +9,76 @@
 int __cdecl core_enemy_cpp_CEnemy_canSeeTarget_FUN_00488320(CEnemy *this_ptr,CDemonActor *target)
 
 {
-  CEnemy *this_ptr_00;
-  CDemonActor *this_ptr_01;
   int iVar1;
-  CVector3f *unaff_ESI;
-  uint *puVar2;
-  uint *puVar3;
+  CBoundingBox3D *pCVar2;
+  CBoundingBox3D *pCVar3;
   byte bVar4;
-  float afStackY_1060 [29];
-  CEnemy *apCStackY_fec [972];
-  CVector3f *pCVar5;
-  CDemonSet *this_ptr_02;
-  CBoundingBox3D *in_stack_ffffff50;
+  uint auStackY_1068 [1001];
+  CDemonSet *this_ptr_00;
   CVector3f *start_pos;
-  uint auStack_a8 [2];
-  CBoundingBox3D CStack_a0;
-  uint auStack_88 [4];
-  CVector3f CStack_78;
-  CVector3f CStack_6c;
-  CVector3f CStack_58;
-  CVector3f CStack_4c;
-  uint auStack_40 [3];
-  float afStack_30 [2];
-  CVector3f CStack_28;
-  CVector3f CStack_1c;
-  float fStack_10;
-  uint uStack_c;
+  CVector3f *pCVar5;
+  CBoundingBox3D CStack_b0;
+  CBoundingBox3D CStack_98;
+  CVector3f CStack_80;
+  CVector3f local_74;
+  CVector3f CStack_68;
+  CVector3f CStack_5c;
+  CVector3f local_50;
+  CVector3f CStack_44;
+  CVector3f CStack_38;
+  CVector3f CStack_2c;
+  CVector3f CStack_20;
+  CVector3f CStack_14;
   
-  this_ptr_01 = target;
-  this_ptr_00 = this_ptr;
   bVar4 = 0;
   if (target == (CDemonActor *)0x0) {
     return 0;
   }
-  (*(((this_ptr->base).base.vtable._ue)->_ue).getTargetPoint)(this_ptr,unaff_ESI);
-  pCVar5 = &CStack_6c;
-  CStack_78.y = CStack_4c.y;
-  *(uint *)((int)&CStack_78 + (uint)bVar4 * -8 + 8) = auStack_40[(uint)bVar4 * -2 + -1];
-  *(uint *)((int)&CStack_6c + (uint)bVar4 * -8 + (uint)bVar4 * -8) =
-       auStack_40[(uint)bVar4 * -2 + (uint)bVar4 * -2];
+  (*(((this_ptr->base).base.vtable._ue)->_ue).getTargetPoint)(this_ptr,&local_50);
+  pCVar5 = &local_74;
+  local_74.x = local_50.x;
+  *(uint *)((int)&local_74 + (uint)bVar4 * -8 + 4) =
+       *(uint *)((int)&local_50 + (uint)bVar4 * -8 + 4);
+  *(uint *)((int)&local_74 + (uint)bVar4 * -8 + (uint)bVar4 * -8 + 8) =
+       *(uint *)((int)&local_50 + (uint)bVar4 * -8 + (uint)bVar4 * -8 + 8);
   core_actor_cpp_CDemonActor_localToWorldPoint_FUN_00408d70
-            ((CDemonActor *)this_ptr_00,pCVar5,&CStack_78);
-  CStack_28.y = CStack_78.x;
-  *(uint *)((int)&CStack_28 + (uint)bVar4 * -8 + 8) =
-       *(uint *)((int)&CStack_78 + (uint)bVar4 * -8 + 4);
-  *(uint *)((int)&CStack_1c + (uint)bVar4 * -8 + (uint)bVar4 * -8) =
-       *(uint *)((int)&CStack_78 + (uint)bVar4 * -8 + (uint)bVar4 * -8 + 8);
-  (*((this_ptr_01->vtable)._ub)->getBoundingBox)(this_ptr_01,in_stack_ffffff50);
-  puVar2 = auStack_88;
-  puVar3 = auStack_a8;
+            ((CDemonActor *)this_ptr,pCVar5,&CStack_80);
+  CStack_2c.x = CStack_80.x;
+  *(uint *)((int)&CStack_2c + (uint)bVar4 * -8 + 4) =
+       *(uint *)((int)&CStack_80 + (uint)bVar4 * -8 + 4);
+  *(uint *)((int)&CStack_2c + (uint)bVar4 * -8 + (uint)bVar4 * -8 + 8) =
+       *(uint *)((int)&CStack_80 + (uint)bVar4 * -8 + (uint)bVar4 * -8 + 8);
+  (*((target->vtable)._ub)->getBoundingBox)(target,&CStack_98);
+  pCVar2 = &CStack_98;
+  pCVar3 = &CStack_b0;
   for (iVar1 = 6; iVar1 != 0; iVar1 = iVar1 + -1) {
-    *puVar3 = *puVar2;
-    puVar2 = puVar2 + (uint)bVar4 * -2 + 1;
-    puVar3 = puVar3 + (uint)bVar4 * -2 + 1;
+    (pCVar3->min).x = (pCVar2->min).x;
+    pCVar2 = (CBoundingBox3D *)((int)pCVar2 + ((uint)bVar4 * -2 + 1) * 4);
+    pCVar3 = (CBoundingBox3D *)((int)pCVar3 + ((uint)bVar4 * -2 + 1) * 4);
   }
-  core_actor_cpp_CDemonActor_worldToLocalPoint_FUN_00408de0(this_ptr_01,&CStack_1c,&CStack_28);
-  pCVar5 = &CStack_58;
-  CStack_58.x = CStack_28.x;
-  *(uint *)((int)&CStack_58 + (uint)bVar4 * -8 + 4) =
-       *(uint *)((int)&CStack_28 + (uint)bVar4 * -8 + 4);
-  *(uint *)((int)&CStack_58 + (uint)bVar4 * -8 + (uint)bVar4 * -8 + 8) =
-       *(uint *)((int)&CStack_28 + (uint)bVar4 * -8 + (uint)bVar4 * -8 + 8);
-  core_box_cpp_CBoundingBox3D_clampPoint_FUN_0041bb80
-            (&CStack_a0,pCVar5,(CVector3f *)&stack0xfffffffc);
-  pCVar5 = (CVector3f *)&stack0xffffffcc;
-  afStack_30[(uint)bVar4 * -2] = *(float *)(&stack0x00000000 + (uint)bVar4 * -8);
-  afStack_30[(uint)bVar4 * -2 + (uint)bVar4 * -2 + 1] =
-       (float)(&this_ptr)[(uint)bVar4 * -2 + (uint)bVar4 * -2];
-  core_actor_cpp_CDemonActor_localToWorldPoint_FUN_00408d70
-            (this_ptr_01,pCVar5,(CVector3f *)&fStack_10);
-  pCVar5 = &CStack_4c;
-  start_pos = &CStack_1c;
-  CStack_4c.x = fStack_10;
-  auStack_40[(uint)bVar4 * -2 + -2] = (&uStack_c)[(uint)bVar4 * -2];
-  this_ptr_02 = g_CDemonSetPtr;
-  auStack_40[(uint)bVar4 * -2 + (uint)bVar4 * -2 + -1] =
-       *(uint *)(&stack0xfffffff8 + (uint)bVar4 * -8 + (uint)bVar4 * -8);
-  iVar1 = core_setcolid_cpp_CDemonSet_testVoxelRaycast_FUN_00535ec0(this_ptr_02,start_pos,pCVar5);
+  core_actor_cpp_CDemonActor_worldToLocalPoint_FUN_00408de0(target,&CStack_2c,&CStack_38);
+  pCVar5 = &CStack_68;
+  CStack_68.x = CStack_38.x;
+  *(uint *)((int)&CStack_68 + (uint)bVar4 * -8 + 4) =
+       *(uint *)((int)&CStack_38 + (uint)bVar4 * -8 + 4);
+  *(uint *)((int)&CStack_68 + (uint)bVar4 * -8 + (uint)bVar4 * -8 + 8) =
+       *(uint *)((int)&CStack_38 + (uint)bVar4 * -8 + (uint)bVar4 * -8 + 8);
+  core_box_cpp_CBoundingBox3D_clampPoint_FUN_0041bb80(&CStack_b0,pCVar5,&CStack_14);
+  pCVar5 = &CStack_44;
+  CStack_44.x = CStack_14.x;
+  *(uint *)((int)&CStack_44 + (uint)bVar4 * -8 + 4) =
+       *(uint *)((int)&CStack_14 + (uint)bVar4 * -8 + 4);
+  *(uint *)((int)&CStack_44 + (uint)bVar4 * -8 + (uint)bVar4 * -8 + 8) =
+       *(uint *)((int)&CStack_14 + (uint)bVar4 * -8 + (uint)bVar4 * -8 + 8);
+  core_actor_cpp_CDemonActor_localToWorldPoint_FUN_00408d70(target,pCVar5,&CStack_20);
+  pCVar5 = &CStack_5c;
+  start_pos = &CStack_2c;
+  CStack_5c.x = CStack_20.x;
+  *(uint *)((int)&CStack_5c + (uint)bVar4 * -8 + 4) =
+       *(uint *)((int)&CStack_20 + (uint)bVar4 * -8 + 4);
+  this_ptr_00 = g_CDemonSetPtr;
+  *(uint *)((int)&CStack_5c + (uint)bVar4 * -8 + (uint)bVar4 * -8 + 8) =
+       *(uint *)((int)&CStack_20 + (uint)bVar4 * -8 + (uint)bVar4 * -8 + 8);
+  iVar1 = core_setcolid_cpp_CDemonSet_testVoxelRaycast_FUN_00535ec0(this_ptr_00,start_pos,pCVar5);
   return (uint)(iVar1 == 0);
 }

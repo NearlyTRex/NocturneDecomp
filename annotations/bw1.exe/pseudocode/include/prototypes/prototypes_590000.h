@@ -110,7 +110,7 @@ void __cdecl core_teleport_cpp_staticInit_FUN_00594df0(void);
 CTeleportDest * __cdecl core_teleport_cpp_factoryFuncTeleportDest_FUN_00594e40(void);
 CDemonActorType * __cdecl core_teleport_cpp_CTeleportDest_getActorType_FUN_00594e60(CTeleportDest *this_ptr);
 CTeleportDest * __cdecl core_teleport_cpp_CTeleportDest_ctor_FUN_00594e70(CTeleportDest *this_ptr);
-CBoundingBox3D * __cdecl core_teleport_cpp_CTeleportDest_getBoundingBox_FUN_00594e90(CTeleportDest *this_ptr,CBoundingBox3D *out_box);
+CBoundingBox3D * __stack_esi core_teleport_cpp_CTeleportDest_getBoundingBox_FUN_00594e90(CTeleportDest *this_ptr,CBoundingBox3D *out_box);
 ECollisionType __cdecl core_teleport_cpp_CTeleportDest_getCollisionType_FUN_00594ee0(CTeleportDest *this_ptr,SCollisionInfo *collision_info);
 CTeleport * __cdecl core_teleport_cpp_factoryFuncTeleport_FUN_00594ef0(void);
 CDemonActorType * __cdecl core_teleport_cpp_CTeleport_getActorType_FUN_00594f10(CTeleport *this_ptr);

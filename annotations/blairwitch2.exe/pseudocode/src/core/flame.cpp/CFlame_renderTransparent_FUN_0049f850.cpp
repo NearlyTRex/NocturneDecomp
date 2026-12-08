@@ -15,71 +15,69 @@ int __cdecl core_flame_cpp_CFlame_renderTransparent_FUN_0049f850(CFlame *this_pt
   CDemonRenderer *this_ptr_00;
   int iVar4;
   SProjectedVertex *point;
-  int unaff_EBP;
-  uint *puVar5;
-  int iVar6;
-  int unaff_EDI;
-  uint *puVar7;
-  byte bVar8;
-  double dVar9;
-  UIntegerFloat aUStackY_10ac [973];
-  int in_stack_fffffe94;
+  CBoundingBox3D *pCVar5;
+  CBoundingBox3D *pCVar6;
+  byte bVar7;
+  double dVar8;
+  UIntegerFloat aUStackY_10b4 [974];
+  int iVar9;
   CVector3i *rotation;
+  UIntegerFloat UStack_168;
+  UIntegerFloat UStack_164;
   UIntegerFloat UStack_160;
   UIntegerFloat UStack_15c;
-  UIntegerFloat UStack_158;
-  UIntegerFloat UStack_154;
+  uint uStack_158;
+  uint uStack_154;
   uint uStack_150;
   uint uStack_14c;
-  uint uStack_148;
-  uint uStack_144;
-  SMRGLHeaderPrimitive SStack_138;
-  uint local_120;
-  uint uStack_11c;
-  uint uStack_118;
-  uint uStack_114;
-  uint local_108 [2];
-  CBoundingBox3D CStack_100;
+  SMRGLHeaderPrimitive SStack_140;
+  uint uStack_128;
+  uint uStack_124;
+  CBoundingBox3D local_120;
+  CBoundingBox3D local_108;
+  float fStack_f0;
+  float fStack_ec;
   float fStack_e8;
-  float fStack_e4;
-  float fStack_e0;
-  CVector3i CStack_dc;
-  CVector3f CStack_d0;
-  CVector3i CStack_c4;
-  CVector3i CStack_b8;
-  CVector3i CStack_ac;
-  CVector3i CStack_a0;
-  CVector3i CStack_94;
-  CVector3i CStack_88;
-  CVector3i CStack_7c;
-  CVector3i CStack_70;
-  CVector3f CStack_64;
-  CVector3i CStack_58;
-  CVector3i CStack_4c;
+  CVector3i CStack_e4;
+  CVector3f CStack_d8;
+  CVector3i CStack_cc;
+  CVector3i CStack_c0;
+  CVector3i CStack_b4;
+  CVector3i CStack_a8;
+  CVector3i CStack_9c;
+  CVector3i CStack_90;
+  CVector3i CStack_84;
+  CVector3i CStack_78;
+  CVector3f CStack_6c;
+  CVector3i CStack_60;
+  CVector3i CStack_54;
+  float fStack_48;
+  float fStack_44;
   float fStack_40;
-  float fStack_3c;
-  float fStack_38;
-  CVector3i CStack_34;
-  CVector3f CStack_28;
-  float fStack_1c;
-  int iStack_18;
+  CVector3i CStack_3c;
+  CVector3f CStack_30;
+  float fStack_24;
+  int iStack_20;
+  int iStack_1c;
+  float fStack_18;
   int iStack_14;
   
-  bVar8 = 0;
+  bVar7 = 0;
   if (((this_ptr->flame_state != 0) || (g_CDemonMission_PTR_00618170->is_in_editor != 0)) &&
      (iVar4 = engine_drender_cpp_CDemonRenderer_isShadowPass_FUN_0046b960
                         (g_CDemonRenderer_PTR_0060b280), iVar4 == 0)) {
     core_actor_cpp_CDemonActor_setupRenderState_FUN_004089d0(&this_ptr->base);
     if (this_ptr->do_visibility_check != 0) {
-      (*((this_ptr->base).vtable._ub)->getBoundingBox)(&this_ptr->base,(CBoundingBox3D *)0x0);
-      puVar5 = &uStack_118;
-      puVar7 = local_108;
+      iVar9 = 0;
+      (*((this_ptr->base).vtable._ub)->getBoundingBox)(&this_ptr->base,&local_120);
+      pCVar5 = &local_120;
+      pCVar6 = &local_108;
       for (iVar4 = 6; iVar4 != 0; iVar4 = iVar4 + -1) {
-        *puVar7 = *puVar5;
-        puVar5 = puVar5 + (uint)bVar8 * -2 + 1;
-        puVar7 = puVar7 + (uint)bVar8 * -2 + 1;
+        (pCVar6->min).x = (pCVar5->min).x;
+        pCVar5 = (CBoundingBox3D *)((int)pCVar5 + ((uint)bVar7 * -2 + 1) * 4);
+        pCVar6 = (CBoundingBox3D *)((int)pCVar6 + ((uint)bVar7 * -2 + 1) * 4);
       }
-      iVar4 = core_box_cpp_CBoundingBox3D_isVisible_FUN_0041a840(&CStack_100,in_stack_fffffe94);
+      iVar4 = core_box_cpp_CBoundingBox3D_isVisible_FUN_0041a840(&local_108,iVar9);
       this_ptr->is_visible = iVar4;
     }
     if ((this_ptr->is_visible != 0) &&
@@ -90,71 +88,71 @@ int __cdecl core_flame_cpp_CFlame_renderTransparent_FUN_0049f850(CFlame *this_pt
     }
     if ((this_ptr->is_visible != 0) && (this_ptr->which_flame != FLAME_TYPE_NONE)) {
       engine_drender_cpp_CDemonRenderer_getCameraRotationFixed_FUN_0046b650
-                (g_CDemonRenderer_PTR_0060b280,&CStack_88);
+                (g_CDemonRenderer_PTR_0060b280,&CStack_90);
       rotation = (CVector3i *)0x0;
-      CStack_58.x = CStack_88.x;
-      *(uint *)((int)&CStack_58 + (uint)bVar8 * -8 + 4) =
-           *(uint *)((int)&CStack_88 + (uint)bVar8 * -8 + 4);
-      *(uint *)((int)&CStack_58 + (uint)bVar8 * -8 + (uint)bVar8 * -8 + 8) =
-           *(uint *)((int)&CStack_88 + (uint)bVar8 * -8 + (uint)bVar8 * -8 + 8);
-      CStack_58.x = 0;
-      CStack_58.y = 0;
+      CStack_60.x = CStack_90.x;
+      *(uint *)((int)&CStack_60 + (uint)bVar7 * -8 + 4) =
+           *(uint *)((int)&CStack_90 + (uint)bVar7 * -8 + 4);
+      *(uint *)((int)&CStack_60 + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8) =
+           *(uint *)((int)&CStack_90 + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8);
+      CStack_60.x = 0;
+      CStack_60.y = 0;
       engine_drender_cpp_CDemonRenderer_applyDirectTransform_FUN_0046b300
-                (g_CDemonRenderer_PTR_0060b280,&CStack_58,rotation);
-      iStack_18 = 1;
-      CStack_94.x = 0;
-      CStack_94.y = 0;
-      CStack_94.z = 0;
+                (g_CDemonRenderer_PTR_0060b280,&CStack_60,rotation);
+      iStack_20 = 1;
+      CStack_9c.x = 0;
+      CStack_9c.y = 0;
+      CStack_9c.z = 0;
       engine_drender_cpp_CDemonRenderer_getCameraRotationFixed_FUN_0046b650
-                (g_CDemonRenderer_PTR_0060b280,&CStack_c4);
-      CStack_58.x = CStack_c4.x;
-      *(uint *)((int)&CStack_58 + (uint)bVar8 * -8 + 4) =
-           *(uint *)((int)&CStack_c4 + (uint)bVar8 * -8 + 4);
-      *(uint *)((int)&CStack_58 + (uint)bVar8 * -8 + (uint)bVar8 * -8 + 8) =
-           *(uint *)((int)&CStack_c4 + (uint)bVar8 * -8 + (uint)bVar8 * -8 + 8);
-      if ((0x2000 < CStack_58.x) || (CStack_58.x < -0x2000)) {
-        iStack_18 = 3;
+                (g_CDemonRenderer_PTR_0060b280,&CStack_cc);
+      CStack_60.x = CStack_cc.x;
+      *(uint *)((int)&CStack_60 + (uint)bVar7 * -8 + 4) =
+           *(uint *)((int)&CStack_cc + (uint)bVar7 * -8 + 4);
+      *(uint *)((int)&CStack_60 + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8) =
+           *(uint *)((int)&CStack_cc + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8);
+      if ((0x2000 < CStack_60.x) || (CStack_60.x < -0x2000)) {
+        iStack_20 = 3;
       }
       iVar4 = 0;
-      if (0 < iStack_18) {
+      if (0 < iStack_20) {
         do {
           engine_drender_cpp_CDemonRenderer_applyDirectTransform_FUN_0046b300
-                    (g_CDemonRenderer_PTR_0060b280,&CStack_94,(CVector3i *)0x0);
-          fStack_40 = (this_ptr->flame_size).x * 0.5f;
-          fStack_3c = 0.0;
-          fStack_38 = 0.0;
-          CStack_dc.x = (int)ROUND(fStack_40 * 256.0f);
-          CStack_dc.y = (int)ROUND(256.0f * 0.0);
-          CStack_dc.z = (int)ROUND(256.0f * 0.0);
+                    (g_CDemonRenderer_PTR_0060b280,&CStack_9c,(CVector3i *)0x0);
+          fStack_48 = (this_ptr->flame_size).x * 0.5f;
+          fStack_44 = 0.0;
+          fStack_40 = 0.0;
+          CStack_e4.x = (int)ROUND(fStack_48 * 256.0f);
+          CStack_e4.y = (int)ROUND(256.0f * 0.0);
+          CStack_e4.z = (int)ROUND(256.0f * 0.0);
           engine_special_cpp_transformAndProjectPoint_FUN_0055d723
-                    (&g_CDemonRenderer_PTR_0060b280->vertex_buffer_ptr->projected_vertex,&CStack_dc)
+                    (&g_CDemonRenderer_PTR_0060b280->vertex_buffer_ptr->projected_vertex,&CStack_e4)
           ;
-          fStack_3c = (this_ptr->flame_size).y;
-          CStack_b8.x = (int)ROUND(fStack_40 * 256.0f);
-          CStack_b8.y = (int)ROUND(fStack_3c * 256.0f);
-          CStack_b8.z = (int)ROUND(fStack_38 * 256.0f);
+          fStack_44 = (this_ptr->flame_size).y;
+          CStack_c0.x = (int)ROUND(fStack_48 * 256.0f);
+          CStack_c0.y = (int)ROUND(fStack_44 * 256.0f);
+          CStack_c0.z = (int)ROUND(fStack_40 * 256.0f);
           engine_special_cpp_transformAndProjectPoint_FUN_0055d723
                     (&g_CDemonRenderer_PTR_0060b280->vertex_buffer_ptr[1].projected_vertex,
-                     &CStack_b8);
-          fStack_40 = -fStack_40;
-          CStack_a0.x = (int)ROUND(fStack_40 * 256.0f);
-          CStack_a0.y = (int)ROUND(fStack_3c * 256.0f);
-          CStack_a0.z = (int)ROUND(fStack_38 * 256.0f);
+                     &CStack_c0);
+          fStack_48 = -fStack_48;
+          CStack_a8.x = (int)ROUND(fStack_48 * 256.0f);
+          CStack_a8.y = (int)ROUND(fStack_44 * 256.0f);
+          CStack_a8.z = (int)ROUND(fStack_40 * 256.0f);
           engine_special_cpp_transformAndProjectPoint_FUN_0055d723
                     (&g_CDemonRenderer_PTR_0060b280->vertex_buffer_ptr[2].projected_vertex,
-                     &CStack_a0);
-          fStack_3c = 0.0;
-          CStack_70.x = (int)ROUND(fStack_40 * 256.0f);
-          CStack_70.y = (int)ROUND(256.0f * 0.0);
-          CStack_70.z = (int)ROUND(fStack_38 * 256.0f);
+                     &CStack_a8);
+          fStack_44 = 0.0;
+          CStack_78.x = (int)ROUND(fStack_48 * 256.0f);
+          CStack_78.y = (int)ROUND(256.0f * 0.0);
+          CStack_78.z = (int)ROUND(fStack_40 * 256.0f);
           engine_special_cpp_transformAndProjectPoint_FUN_0055d723
                     (&g_CDemonRenderer_PTR_0060b280->vertex_buffer_ptr[3].projected_vertex,
-                     &CStack_70);
+                     &CStack_78);
           (*((g_CurrentSceneCamera->base).vtable)->setupPerspectiveAndFog)
                     (g_CurrentSceneCamera,&(this_ptr->base).location.position,
                      (SProjectedVertex *)0x0);
           g_SRenderVertex_ARRAY_00622014[0].a = 0xffff - g_PerspectiveReciprocal;
-          if (unaff_EDI == 3) {
+          if (iStack_14 == 3) {
             g_SRenderVertex_ARRAY_00622014[0].a = g_SRenderVertex_ARRAY_00622014[0].a / 2;
           }
           if (this_ptr->which_flame == FLAME_TYPE_BODY) {
@@ -191,97 +189,98 @@ int __cdecl core_flame_cpp_CFlame_renderTransparent_FUN_0049f850(CFlame *this_pt
           g_SRenderVertex_ARRAY_00622014[2].v = 0x80000;
           g_SRenderVertex_ARRAY_00622014[1].v = 0x80000;
           g_SRenderVertex_ARRAY_00622014[0].v = 0xf80000;
-          UStack_160.f = 6.79469e-39;
+          UStack_168.f = 6.79469e-39;
           g_SRenderVertex_ARRAY_00622014[1].a = g_SRenderVertex_ARRAY_00622014[0].a;
           g_SRenderVertex_ARRAY_00622014[2].a = g_SRenderVertex_ARRAY_00622014[0].a;
           g_SRenderVertex_ARRAY_00622014[3].a = g_SRenderVertex_ARRAY_00622014[0].a;
-          dVar9 = round((double)this_ptr->animation_time);
+          dVar8 = round((double)this_ptr->animation_time);
           engine_drender_cpp_CDemonRenderer_captureTexture_FUN_0046ca00
                     (g_CDemonRenderer_PTR_0060b280,
-                     g_FlameFrameTextures + this_ptr->which_flame * 8 + (int)ROUND(dVar9) % 8);
+                     g_FlameFrameTextures + this_ptr->which_flame * 8 + (int)ROUND(dVar8) % 8);
           engine_drender_cpp_CDemonRenderer_setBlendMode_FUN_0046b8d0
                     (g_CDemonRenderer_PTR_0060b280,1);
-          SStack_138.base.count = 4;
-          SStack_138.surface_normal.D.i = 0;
-          SStack_138.surface_normal.C.i = 0;
-          SStack_138.surface_normal.B.i = 0;
-          SStack_138.surface_normal.A.i = 0;
-          uStack_118 = 2;
-          local_120 = 0;
-          uStack_11c = 1;
-          uStack_114 = 3;
+          SStack_140.base.count = 4;
+          SStack_140.surface_normal.D.i = 0;
+          SStack_140.surface_normal.C.i = 0;
+          SStack_140.surface_normal.B.i = 0;
+          SStack_140.surface_normal.A.i = 0;
+          local_120.min.x = 2.8026e-45;
+          uStack_128 = 0;
+          uStack_124 = 1;
+          local_120.min.y = 4.2039e-45;
           engine_drender_cpp_CDemonRenderer_renderVertexAlphaDirect_FUN_0046a930
-                    (g_CDemonRenderer_PTR_0060b280,&SStack_138);
+                    (g_CDemonRenderer_PTR_0060b280,&SStack_140);
           engine_drender_cpp_CDemonRenderer_setBlendMode_FUN_0046b8d0
                     (g_CDemonRenderer_PTR_0060b280,0);
           engine_drender_cpp_pop_FUN_0046b4a0();
           iVar4 = iVar4 + 1;
-          CStack_88.y = CStack_88.y + 0x2aaa;
-        } while (iVar4 < unaff_EBP);
+          CStack_90.y = CStack_90.y + 0x2aaa;
+        } while (iVar4 < (int)fStack_18);
       }
       engine_drender_cpp_pop_FUN_0046b4a0();
     }
     core_actor_cpp_CDemonActor_restoreRenderState_FUN_00408a10(&this_ptr->base);
     if ((this_ptr->which_flame == FLAME_TYPE_CANDLE) &&
-       (fStack_1c = (this_ptr->flame_size).y * (float)2, this_ptr->is_visible != 0))
+       (fStack_24 = (this_ptr->flame_size).y * (float)2, this_ptr->is_visible != 0))
     {
       engine_drender_cpp_CDemonRenderer_getCameraRotationRadians_FUN_0046b670
-                (g_CDemonRenderer_PTR_0060b280,&CStack_64);
-      CStack_28.x = CStack_64.x;
-      *(uint *)((int)&CStack_28 + (uint)bVar8 * -8 + 4) =
-           *(uint *)((int)&CStack_64 + (uint)bVar8 * -8 + 4);
-      *(uint *)((int)&CStack_28 + (uint)bVar8 * -8 + (uint)bVar8 * -8 + 8) =
-           *(uint *)((int)&CStack_64 + (uint)bVar8 * -8 + (uint)bVar8 * -8 + 8);
-      CStack_d0.y = (this_ptr->flame_size).y * (float)0.5;
-      CStack_d0.x = 0.0;
-      CStack_d0.z = 0.0;
+                (g_CDemonRenderer_PTR_0060b280,&CStack_6c);
+      CStack_30.x = CStack_6c.x;
+      *(uint *)((int)&CStack_30 + (uint)bVar7 * -8 + 4) =
+           *(uint *)((int)&CStack_6c + (uint)bVar7 * -8 + 4);
+      *(uint *)((int)&CStack_30 + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8) =
+           *(uint *)((int)&CStack_6c + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8);
+      CStack_d8.y = (this_ptr->flame_size).y * (float)0.5;
+      CStack_d8.x = 0.0;
+      CStack_d8.z = 0.0;
+      fStack_18 = CStack_d8.y;
       engine_drender_cpp_CDemonRenderer_applyScaledTransform_FUN_0046b350
-                (g_CDemonRenderer_PTR_0060b280,&CStack_28,&CStack_d0);
-      fStack_e8 = core_actor_cpp_getRandomFloatFromRange_FUN_0040cf60(0.98,1.02);
-      fStack_e8 = fStack_e8 * fStack_1c;
-      fStack_e0 = 0.0;
-      CStack_4c.x = (int)ROUND(fStack_e8 * 256.0f);
-      CStack_4c.y = (int)ROUND(fStack_e8 * 256.0f);
-      CStack_4c.z = (int)ROUND(256.0f * 0.0);
-      fStack_e4 = fStack_e8;
+                (g_CDemonRenderer_PTR_0060b280,&CStack_30,&CStack_d8);
+      fStack_18 = core_actor_cpp_getRandomFloatFromRange_FUN_0040cf60(0.98,1.02);
+      fStack_f0 = fStack_18 * fStack_24;
+      fStack_e8 = 0.0;
+      CStack_54.x = (int)ROUND(fStack_f0 * 256.0f);
+      CStack_54.y = (int)ROUND(fStack_f0 * 256.0f);
+      CStack_54.z = (int)ROUND(256.0f * 0.0);
+      fStack_ec = fStack_f0;
       engine_special_cpp_transformAndProjectPoint_FUN_0055d723
-                (&g_CDemonRenderer_PTR_0060b280->vertex_buffer_ptr->projected_vertex,&CStack_4c);
-      fStack_e8 = -fStack_e8;
-      CStack_34.x = (int)ROUND(fStack_e8 * 256.0f);
-      CStack_34.y = (int)ROUND(fStack_e4 * 256.0f);
-      CStack_34.z = (int)ROUND(fStack_e0 * 256.0f);
+                (&g_CDemonRenderer_PTR_0060b280->vertex_buffer_ptr->projected_vertex,&CStack_54);
+      fStack_f0 = -fStack_f0;
+      CStack_3c.x = (int)ROUND(fStack_f0 * 256.0f);
+      CStack_3c.y = (int)ROUND(fStack_ec * 256.0f);
+      CStack_3c.z = (int)ROUND(fStack_e8 * 256.0f);
       engine_special_cpp_transformAndProjectPoint_FUN_0055d723
-                (&g_CDemonRenderer_PTR_0060b280->vertex_buffer_ptr[1].projected_vertex,&CStack_34);
-      fStack_e4 = -fStack_e4;
-      CStack_ac.x = (int)ROUND(fStack_e8 * 256.0f);
-      CStack_ac.y = (int)ROUND(fStack_e4 * 256.0f);
-      CStack_ac.z = (int)ROUND(fStack_e0 * 256.0f);
+                (&g_CDemonRenderer_PTR_0060b280->vertex_buffer_ptr[1].projected_vertex,&CStack_3c);
+      fStack_ec = -fStack_ec;
+      CStack_b4.x = (int)ROUND(fStack_f0 * 256.0f);
+      CStack_b4.y = (int)ROUND(fStack_ec * 256.0f);
+      CStack_b4.z = (int)ROUND(fStack_e8 * 256.0f);
       engine_special_cpp_transformAndProjectPoint_FUN_0055d723
-                (&g_CDemonRenderer_PTR_0060b280->vertex_buffer_ptr[2].projected_vertex,&CStack_ac);
-      fStack_e8 = -fStack_e8;
-      CStack_7c.x = (int)ROUND(fStack_e8 * 256.0f);
-      CStack_7c.y = (int)ROUND(fStack_e4 * 256.0f);
-      CStack_7c.z = (int)ROUND(fStack_e0 * 256.0f);
+                (&g_CDemonRenderer_PTR_0060b280->vertex_buffer_ptr[2].projected_vertex,&CStack_b4);
+      fStack_f0 = -fStack_f0;
+      CStack_84.x = (int)ROUND(fStack_f0 * 256.0f);
+      CStack_84.y = (int)ROUND(fStack_ec * 256.0f);
+      CStack_84.z = (int)ROUND(fStack_e8 * 256.0f);
       engine_special_cpp_transformAndProjectPoint_FUN_0055d723
-                (&g_CDemonRenderer_PTR_0060b280->vertex_buffer_ptr[3].projected_vertex,&CStack_7c);
-      iStack_14 = 0;
+                (&g_CDemonRenderer_PTR_0060b280->vertex_buffer_ptr[3].projected_vertex,&CStack_84);
+      iStack_1c = 0;
       do {
         point = (SProjectedVertex *)
                 ((int)&(g_CDemonRenderer_PTR_0060b280->vertex_buffer_ptr->projected_vertex).
-                       transformed_x + iStack_14);
+                       transformed_x + iStack_1c);
         iVar4 = point->transformed_z;
         if (0x200 < iVar4) {
-          iVar6 = iVar4 + -0x100;
+          iVar9 = iVar4 + -0x100;
           point->transformed_x =
-               (int)(((longlong)point->transformed_x * (longlong)iVar6) / (longlong)iVar4);
+               (int)(((longlong)point->transformed_x * (longlong)iVar9) / (longlong)iVar4);
           point->transformed_y =
-               (int)(((longlong)point->transformed_y * (longlong)iVar6) / (longlong)iVar4);
-          point->transformed_z = iVar6;
+               (int)(((longlong)point->transformed_y * (longlong)iVar9) / (longlong)iVar4);
+          point->transformed_z = iVar9;
           engine_matrix_c_projectTransformedPoint_FUN_004e8eb0(point);
         }
         this_ptr_00 = g_CDemonRenderer_PTR_0060b280;
-        iStack_14 = iStack_14 + 0x30;
-      } while (iStack_14 != 0xc0);
+        iStack_1c = iStack_1c + 0x30;
+      } while (iStack_1c != 0xc0);
       g_CDemonRenderer_PTR_0060b280->vertex_buffer_ptr->a = 0x4000;
       this_ptr_00->vertex_buffer_ptr[1].a = 0x4000;
       this_ptr_00->vertex_buffer_ptr[2].a = 0x4000;
@@ -294,19 +293,19 @@ int __cdecl core_flame_cpp_CFlame_renderTransparent_FUN_0049f850(CFlame *this_pt
       this_ptr_00->vertex_buffer_ptr[2].v = 0x80000;
       this_ptr_00->vertex_buffer_ptr[3].u = 0x80000;
       this_ptr_00->vertex_buffer_ptr[3].v = 0x80000;
-      UStack_154.i = 0;
-      UStack_158.i = 0;
       UStack_15c.i = 0;
       UStack_160.i = 0;
-      uStack_150 = 0;
-      uStack_148 = 2;
-      uStack_144 = 3;
-      uStack_14c = 1;
+      UStack_164.i = 0;
+      UStack_168.i = 0;
+      uStack_158 = 0;
+      uStack_150 = 2;
+      uStack_14c = 3;
+      uStack_154 = 1;
       engine_drender_cpp_CDemonRenderer_captureTexture_FUN_0046ca00
                 (this_ptr_00,&g_SMRGLTextureBasic_00615ae8);
       engine_drender_cpp_CDemonRenderer_setBlendMode_FUN_0046b8d0(g_CDemonRenderer_PTR_0060b280,1);
       engine_drender_cpp_CDemonRenderer_renderTexturedDirect_FUN_00469c60
-                (g_CDemonRenderer_PTR_0060b280,(SMRGLHeaderPrimitive *)&stack0xfffffe98,0x163);
+                (g_CDemonRenderer_PTR_0060b280,(SMRGLHeaderPrimitive *)&stack0xfffffe90,0x163);
       engine_drender_cpp_CDemonRenderer_setBlendMode_FUN_0046b8d0(g_CDemonRenderer_PTR_0060b280,0);
       engine_drender_cpp_pop_FUN_0046b4a0();
     }

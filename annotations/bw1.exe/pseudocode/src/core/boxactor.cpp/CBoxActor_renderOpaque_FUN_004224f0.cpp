@@ -11,12 +11,12 @@ int __cdecl core_boxactor_cpp_CBoxActor_renderOpaque_FUN_004224f0(CBoxActor *thi
 {
   CKeyFramedModel *pCVar1;
   int iVar2;
-  uint *puVar3;
-  int unaff_EDI;
-  uint *puVar4;
+  CBoundingBox3D *pCVar3;
+  CBoundingBox3D *pCVar4;
   byte bVar5;
-  uint auStack_30 [4];
-  uint auStack_20 [6];
+  int skip_shadow_test;
+  CBoundingBox3D CStack_38;
+  CBoundingBox3D CStack_20;
   
   bVar5 = 0;
   pCVar1 = core_dmodel_cpp_CKeyFramedModelInstance_getModelPtr_FUN_00468900(&this_ptr->model);
@@ -35,16 +35,16 @@ int __cdecl core_boxactor_cpp_CBoxActor_renderOpaque_FUN_004224f0(CBoxActor *thi
             (g_CDemonRenderer_PTR_0061255c,&(this_ptr->base).location.position);
   engine_drender_cpp_CDemonRenderer_applyScaledTransform_FUN_00483850
             (g_CDemonRenderer_PTR_0061255c,&(this_ptr->base).orient.vec,(CVector3f *)0x0);
-  (*((this_ptr->base).vtable._ub)->getBoundingBox)(&this_ptr->base,(CBoundingBox3D *)0x0);
-  puVar3 = auStack_30;
-  puVar4 = auStack_20;
+  skip_shadow_test = 0;
+  (*((this_ptr->base).vtable._ub)->getBoundingBox)(&this_ptr->base,&CStack_38);
+  pCVar3 = &CStack_38;
+  pCVar4 = &CStack_20;
   for (iVar2 = 6; iVar2 != 0; iVar2 = iVar2 + -1) {
-    *puVar4 = *puVar3;
-    puVar3 = puVar3 + (uint)bVar5 * -2 + 1;
-    puVar4 = puVar4 + (uint)bVar5 * -2 + 1;
+    (pCVar4->min).x = *(float *)pCVar3;
+    pCVar3 = (CBoundingBox3D *)((int)pCVar3 + ((uint)bVar5 * -2 + 1) * 4);
+    pCVar4 = (CBoundingBox3D *)((int)pCVar4 + ((uint)bVar5 * -2 + 1) * 4);
   }
-  iVar2 = core_box_cpp_CBoundingBox3D_isVisible_FUN_004207b0
-                    ((CBoundingBox3D *)(auStack_20 + 2),unaff_EDI);
+  iVar2 = core_box_cpp_CBoundingBox3D_isVisible_FUN_004207b0(&CStack_20,skip_shadow_test);
   if (iVar2 != 0) {
     core_dmodel_cpp_CKeyFramedModelInstance_prepareForRendering_FUN_004688a0
               (&this_ptr->model,this_ptr->anim_frame,-1);

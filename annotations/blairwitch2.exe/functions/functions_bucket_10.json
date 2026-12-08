@@ -16204,7 +16204,7 @@
         "start":"0046d610"
       }
     ],
-    "conv":"__cdecl",
+    "conv":"__stack_esi",
     "importable":true,
     "name":"core_drip.cpp_CDrip_getBoundingBox_FUN_0046d610",
     "ret":"CBoundingBox3D*",
@@ -16229,13 +16229,12 @@
         {
           "name":"out_box",
           "storage":{
-            "offset":8,
+            "reg":"ESI",
             "size":4,
-            "stack":true,
             "varnodes":[
               {
-                "addr":"Stack[0x8]",
-                "offset":8,
+                "addr":"register:00000018",
+                "offset":24,
                 "size":4
               }
             ]
@@ -23378,7 +23377,7 @@
         "start":"004a1110"
       }
     ],
-    "conv":"__cdecl",
+    "conv":"__stack_esi",
     "importable":true,
     "name":"core_flashlit.cpp_CFlashlight_getMuzzlePoint_FUN_004a1110",
     "ret":"CVector3f*",
@@ -23403,13 +23402,12 @@
         {
           "name":"out_point",
           "storage":{
-            "offset":8,
+            "reg":"ESI",
             "size":4,
-            "stack":true,
             "varnodes":[
               {
-                "addr":"Stack[0x8]",
-                "offset":8,
+                "addr":"register:00000018",
+                "offset":24,
                 "size":4
               }
             ]

@@ -14,7 +14,7 @@ SUMMARY
 ----------------------------------------------------------------------------------------------------
 
   Total resolution calls found:  364
-  Type mismatches found:         165
+  Type mismatches found:         164
   Unresolved (indirect variable): 18
 
   Calls by function:
@@ -31,12 +31,11 @@ SUMMARY
     CMelee                    9 mismatches
     CCrate                    8 mismatches
     CGlass                    7 mismatches
+    CLightActor               7 mismatches
     CDynamite                 7 mismatches
     CBoxActor                 7 mismatches
-    CLightActor               6 mismatches
     CTrigger                  6 mismatches
     CTommyGun                 4 mismatches
-    CLadder                   3 mismatches
     CStranger                 3 mismatches
     CKeyActor                 3 mismatches
     CMobster                  3 mismatches
@@ -57,6 +56,7 @@ SUMMARY
     CFlame                    1 mismatches
     CFrankenstienMachine      1 mismatches
     CNPC                      1 mismatches
+    CDoor                     1 mismatches
     CConstruct                1 mismatches
     CWayPoint                 1 mismatches
     CVehicle                  1 mismatches
@@ -71,7 +71,7 @@ SUMMARY
     CActorDestination         1 mismatches
 
   Mismatches by actual cast type:
-    CDemonActor               143 times (should be: CActorDestination, CAmmo, CBaronWeapon, CBatman, CBattery, CBodyPart, CBoxActor, CChain, CCharacter, CCrate, CDraculaBride, CDynamite, CElephantGun, CEnemy, CFilmReel, CFlame, CFlashlight, CFrankenstienMachine, CGabriella, CGasMask, CGlass, CGoggles, CGun, CHealthItem, CHero, CHeroPlaceholder, CKeyActor, CLadder, CLever, CLightActor, CLightGun, CLightPis, CMelee, CMobster, CNPC, CStranger, CTVBat, CTommyGun, CTrap, CTrigger, CVehicle, CWaterActor, CWayPoint, CWeapon)
+    CDemonActor               142 times (should be: CActorDestination, CAmmo, CBaronWeapon, CBatman, CBattery, CBodyPart, CBoxActor, CChain, CCharacter, CCrate, CDoor, CDraculaBride, CDynamite, CElephantGun, CEnemy, CFilmReel, CFlame, CFlashlight, CFrankenstienMachine, CGabriella, CGasMask, CGlass, CGoggles, CGun, CHealthItem, CHero, CHeroPlaceholder, CKeyActor, CLever, CLightActor, CLightGun, CLightPis, CMelee, CMobster, CNPC, CStranger, CTVBat, CTommyGun, CTrap, CTrigger, CVehicle, CWaterActor, CWayPoint, CWeapon)
     CCharacter                15 times (should be: CDynamite, CEnemy, CTVBat, CWeapon)
     CDemonSet                 2 times (should be: CGlass)
     CHero                     1 times (should be: CConstruct)
@@ -88,7 +88,7 @@ DETAILED FINDINGS
   core/actor.cpp/CDemonActor_processMeleeHit_FUN_00409f20.cpp
 --------------------------------------------------------------------------------
 
-  Line 156: castToClassHash()
+  Line 158: castToClassHash()
     Expected class: CGlass               (CGlass -> CDemonActor)
     Actual cast:    CDemonActor          (CDemonActor)
 
@@ -124,7 +124,7 @@ DETAILED FINDINGS
   core/doc.cpp/CDoc_computeWeaponAttachXForm_FUN_0046f740.cpp
 --------------------------------------------------------------------------------
 
-  Line 504: castToClassHash()
+  Line 503: castToClassHash()
     Expected class: CLightActor          (CLightActor -> CBoxActor -> CDemonActor)
     Actual cast:    CDemonActor          (CDemonActor)
 
@@ -156,7 +156,7 @@ DETAILED FINDINGS
   core/doc.cpp/CDoc_processFrame_FUN_00469550.cpp
 --------------------------------------------------------------------------------
 
-  Line 1266: castToClassHash()
+  Line 1255: castToClassHash()
     Expected class: CFlashlight          (CFlashlight -> CWeapon -> CDemonActor)
     Actual cast:    CDemonActor          (CDemonActor)
 
@@ -194,14 +194,6 @@ DETAILED FINDINGS
 
   Line 19: castToClassHash()
     Expected class: CGoggles             (CGoggles -> CDemonActor)
-    Actual cast:    CDemonActor          (CDemonActor)
-
---------------------------------------------------------------------------------
-  core/doc.cpp/CDoc_tryClimbLadder_FUN_00470820.cpp
---------------------------------------------------------------------------------
-
-  Line 77: castToClassHash()
-    Expected class: CLadder              (CLadder -> CDemonActor)
     Actual cast:    CDemonActor          (CDemonActor)
 
 --------------------------------------------------------------------------------
@@ -328,7 +320,7 @@ DETAILED FINDINGS
   core/flame.cpp/CFlame_renderBackground_FUN_004b8ac0.cpp
 --------------------------------------------------------------------------------
 
-  Line 60: castToClassHash()
+  Line 59: castToClassHash()
     Expected class: CFlame               (CFlame -> CDemonActor)
     Actual cast:    CDemonActor          (CDemonActor)
 
@@ -338,6 +330,14 @@ DETAILED FINDINGS
 
   Line 25: castToClassHash()
     Expected class: CFrankenstienMachine (CFrankenstienMachine -> CDemonActor)
+    Actual cast:    CDemonActor          (CDemonActor)
+
+--------------------------------------------------------------------------------
+  core/gabriela.cpp/CGabriella_getCarryObjToBodyXForm_FUN_004cb1e0.cpp
+--------------------------------------------------------------------------------
+
+  Line 69: castToClassHash()
+    Expected class: CLightActor          (CLightActor -> CBoxActor -> CDemonActor)
     Actual cast:    CDemonActor          (CDemonActor)
 
 --------------------------------------------------------------------------------
@@ -364,11 +364,11 @@ DETAILED FINDINGS
   core/gabriela.cpp/CGabriella_process_FUN_004c65f0.cpp
 --------------------------------------------------------------------------------
 
-  Line 603: castToClassHash()
+  Line 606: castToClassHash()
     Expected class: CLightActor          (CLightActor -> CBoxActor -> CDemonActor)
     Actual cast:    CDemonActor          (CDemonActor)
 
-  Line 811: castToClassHash()
+  Line 813: castToClassHash()
     Expected class: CDynamite            (CDynamite -> CWeapon -> CDemonActor)
     Actual cast:    CDemonActor          (CDemonActor)
 
@@ -384,7 +384,7 @@ DETAILED FINDINGS
   core/gabriela.cpp/CGabriella_scoreTargetVisibility_FUN_004ca0c0.cpp
 --------------------------------------------------------------------------------
 
-  Line 54: castToClassHash()
+  Line 53: castToClassHash()
     Expected class: CEnemy               (CEnemy -> CCharacter -> CDemonActor)
     Actual cast:    CCharacter           (CCharacter -> CDemonActor)
 
@@ -416,71 +416,75 @@ DETAILED FINDINGS
   core/game.cpp/CGame_processPointAndClickControls_FUN_004d9260.cpp
 --------------------------------------------------------------------------------
 
-  Line 453: castToClassHash()
+  Line 488: castToClassHash()
     Expected class: CBoxActor            (CBoxActor -> CDemonActor)
     Actual cast:    CDemonActor          (CDemonActor)
 
-  Line 473: castToClassHash()
+  Line 508: castToClassHash()
     Expected class: CNPC                 (CNPC -> CCharacter -> CDemonActor)
     Actual cast:    CDemonActor          (CDemonActor)
 
-  Line 475: castToClassHash()
+  Line 510: castToClassHash()
     Expected class: CHero                (CHero -> CCharacter -> CDemonActor)
     Actual cast:    CDemonActor          (CDemonActor)
 
-  Line 480: castToClassHash()
+  Line 515: castToClassHash()
     Expected class: CTrigger             (CTrigger -> CDemonActor)
     Actual cast:    CDemonActor          (CDemonActor)
 
-  Line 571: castToClassHash()
+  Line 605: castToClassHash()
     Expected class: CBoxActor            (CBoxActor -> CDemonActor)
     Actual cast:    CDemonActor          (CDemonActor)
 
-  Line 574: castToClassHash()
+  Line 608: castToClassHash()
     Expected class: CBoxActor            (CBoxActor -> CDemonActor)
     Actual cast:    CDemonActor          (CDemonActor)
 
-  Line 577: castToClassHash()
+  Line 611: castToClassHash()
     Expected class: CWeapon              (CWeapon -> CDemonActor)
     Actual cast:    CDemonActor          (CDemonActor)
 
-  Line 580: castToClassHash()
+  Line 614: castToClassHash()
     Expected class: CLever               (CLever -> CDemonActor)
     Actual cast:    CDemonActor          (CDemonActor)
 
-  Line 582: castToClassHash()
+  Line 616: castToClassHash()
     Expected class: CLever               (CLever -> CDemonActor)
     Actual cast:    CDemonActor          (CDemonActor)
 
-  Line 585: castToClassHash()
+  Line 619: castToClassHash()
     Expected class: CHero                (CHero -> CCharacter -> CDemonActor)
     Actual cast:    CDemonActor          (CDemonActor)
 
-  Line 587: castToClassHash()
+  Line 621: castToClassHash()
     Expected class: CHero                (CHero -> CCharacter -> CDemonActor)
     Actual cast:    CDemonActor          (CDemonActor)
 
-  Line 590: castToClassHash()
+  Line 624: castToClassHash()
     Expected class: CTrigger             (CTrigger -> CDemonActor)
     Actual cast:    CDemonActor          (CDemonActor)
 
-  Line 643: castToClassHash()
+  Line 677: castToClassHash()
     Expected class: CEnemy               (CEnemy -> CCharacter -> CDemonActor)
     Actual cast:    CDemonActor          (CDemonActor)
 
-  Line 797: castToClassHash()
+  Line 830: castToClassHash()
+    Expected class: CDoor                (CDoor -> CDemonActor)
+    Actual cast:    CDemonActor          (CDemonActor)
+
+  Line 832: castToClassHash()
     Expected class: CCharacter           (CCharacter -> CDemonActor)
     Actual cast:    CDemonActor          (CDemonActor)
 
-  Line 802: castToClassHash()
+  Line 838: castToClassHash()
     Expected class: CBoxActor            (CBoxActor -> CDemonActor)
     Actual cast:    CDemonActor          (CDemonActor)
 
-  Line 806: castToClassHash()
+  Line 841: castToClassHash()
     Expected class: CWeapon              (CWeapon -> CDemonActor)
     Actual cast:    CDemonActor          (CDemonActor)
 
-  Line 1214: castToClassHash()
+  Line 1249: castToClassHash()
     Expected class: CConstruct           (CConstruct -> CEnemy -> CCharacter -> CDemonActor)
     Actual cast:    CHero                (CHero -> CCharacter -> CDemonActor)
 
@@ -536,7 +540,7 @@ DETAILED FINDINGS
   core/hero.cpp/CHero_tryPushNearbyBox_FUN_004eb890.cpp
 --------------------------------------------------------------------------------
 
-  Line 149: castToClassHash()
+  Line 146: castToClassHash()
     Expected class: CBoxActor            (CBoxActor -> CDemonActor)
     Actual cast:    CDemonActor          (CDemonActor)
 
@@ -684,11 +688,11 @@ DETAILED FINDINGS
   core/lightgun.cpp/CLightGun_fire_FUN_00500310.cpp
 --------------------------------------------------------------------------------
 
-  Line 157: castToClassHash()
+  Line 153: castToClassHash()
     Expected class: CGlass               (CGlass -> CDemonActor)
     Actual cast:    CDemonActor          (CDemonActor)
 
-  Line 160: castToClassHash()
+  Line 156: castToClassHash()
     Expected class: CTrigger             (CTrigger -> CDemonActor)
     Actual cast:    CLightGun            (CLightGun -> CWeapon -> CDemonActor)
 
@@ -696,7 +700,7 @@ DETAILED FINDINGS
   core/lightpis.cpp/CLightPis_fire_FUN_00501a70.cpp
 --------------------------------------------------------------------------------
 
-  Line 157: castToClassHash()
+  Line 153: castToClassHash()
     Expected class: CGlass               (CGlass -> CDemonActor)
     Actual cast:    CDemonActor          (CDemonActor)
 
@@ -704,7 +708,7 @@ DETAILED FINDINGS
   core/mimic.cpp/CMimic_renderMirrored_FUN_00510620.cpp
 --------------------------------------------------------------------------------
 
-  Line 66: castToClassHash()
+  Line 67: castToClassHash()
     Expected class: CStranger            (CStranger -> CHero -> CCharacter -> CDemonActor)
     Actual cast:    CDemonActor          (CDemonActor)
 
@@ -832,7 +836,7 @@ DETAILED FINDINGS
   core/scat.cpp/CScat_scoreAimTarget_FUN_00542b90.cpp
 --------------------------------------------------------------------------------
 
-  Line 54: castToClassHash()
+  Line 53: castToClassHash()
     Expected class: CEnemy               (CEnemy -> CCharacter -> CDemonActor)
     Actual cast:    CCharacter           (CCharacter -> CDemonActor)
 
@@ -916,7 +920,7 @@ DETAILED FINDINGS
   core/setcolid.cpp/CDemonSet_isPointInWater_FUN_005595a0.cpp
 --------------------------------------------------------------------------------
 
-  Line 36: castToClassHash()
+  Line 37: castToClassHash()
     Expected class: CWaterActor          (CWaterActor -> CDemonActor)
     Actual cast:    CDemonActor          (CDemonActor)
 
@@ -948,7 +952,7 @@ DETAILED FINDINGS
   core/stranger.cpp/CStranger_computeWeaponAttachXForm_FUN_0058afe0.cpp
 --------------------------------------------------------------------------------
 
-  Line 608: castToClassHash()
+  Line 605: castToClassHash()
     Expected class: CLightActor          (CLightActor -> CBoxActor -> CDemonActor)
     Actual cast:    CDemonActor          (CDemonActor)
 
@@ -975,22 +979,6 @@ DETAILED FINDINGS
   Line 22: castToClassHash()
     Expected class: CDynamite            (CDynamite -> CWeapon -> CDemonActor)
     Actual cast:    CCharacter           (CCharacter -> CDemonActor)
-
---------------------------------------------------------------------------------
-  core/stranger.cpp/CStranger_tryClimbLadder_FUN_0058ce80.cpp
---------------------------------------------------------------------------------
-
-  Line 75: castToClassHash()
-    Expected class: CLadder              (CLadder -> CDemonActor)
-    Actual cast:    CDemonActor          (CDemonActor)
-
---------------------------------------------------------------------------------
-  core/stranger.cpp/CStranger_tryDescendLadder_FUN_0058d3c0.cpp
---------------------------------------------------------------------------------
-
-  Line 76: castToClassHash()
-    Expected class: CLadder              (CLadder -> CDemonActor)
-    Actual cast:    CDemonActor          (CDemonActor)
 
 --------------------------------------------------------------------------------
   core/stranger.cpp/CStranger_tryPlaceObject_FUN_0058d910.cpp
@@ -1096,13 +1084,13 @@ Manual inspection is needed to determine the expected class.
   core/doc.cpp/CDoc_doHeroAction_FUN_00474fc0.cpp
 --------------------------------------------------------------------------------
 
-  Line 65: castToClassHash()
-    63:     pCVar3 = (this_ptr->base).hero_action_actor;
-    64:     (this_ptr->base).player_input.action_state.fire = 0;
-    65:     pCVar7 = (CDoor *)core_actor_cpp_castToClassHash_FUN_0040c600(pCVar3,uVar4);
-    66:     (this_ptr_00->base).door_to_open = pCVar7;
-    67:     if (pCVar7 == (CDoor *)0x0) {
-    68:       shape_edittool_cpp_CEditorTools_showError_FUN_004943a0
+  Line 61: castToClassHash()
+    59:     pCVar3 = (this_ptr->base).hero_action_actor;
+    60:     (this_ptr->base).player_input.action_state.fire = 0;
+    61:     pCVar7 = (CDoor *)core_actor_cpp_castToClassHash_FUN_0040c600(pCVar3,uVar4);
+    62:     (this_ptr->base).door_to_open = pCVar7;
+    63:     if (pCVar7 == (CDoor *)0x0) {
+    64:       shape_edittool_cpp_CEditorTools_showError_FUN_004943a0
 
 --------------------------------------------------------------------------------
   core/event.cpp/CEventList_evaluateAtom_FUN_004a70d0.cpp
@@ -1220,25 +1208,25 @@ Manual inspection is needed to determine the expected class.
   core/lightgun.cpp/CLightGun_fire_FUN_00500310.cpp
 --------------------------------------------------------------------------------
 
-  Line 150: castToClassHash()
-    148:       this_ptr->beam_length = (this_ptr->base).bolt_velocity * (float)this_ptr_01;
-    149:       pCStack_1c = (CCharacter *)
-    150:                    core_actor_cpp_castToClassHash_FUN_0040c600
-    151:                              (g_CDemonSetPtr->collision_actor,class_name_hash);
-    152:       if ((pCStack_1c != (CCharacter *)0x0) &&
-    153:          (EVar4 = (*(((pCStack_1c->base).vtable._uc)->_uc).getDeathState)(pCStack_1c),
+  Line 146: castToClassHash()
+    144:       this_ptr->beam_length = (this_ptr->base).bolt_velocity * (float)pfVar5;
+    145:       pCStack_1c = (CCharacter *)
+    146:                    core_actor_cpp_castToClassHash_FUN_0040c600
+    147:                              (g_CDemonSetPtr->collision_actor,class_name_hash);
+    148:       if ((pCStack_1c != (CCharacter *)0x0) &&
+    149:          (EVar6 = (*(((pCStack_1c->base).vtable._uc)->_uc).getDeathState)(pCStack_1c),
 
 --------------------------------------------------------------------------------
   core/lightpis.cpp/CLightPis_fire_FUN_00501a70.cpp
 --------------------------------------------------------------------------------
 
-  Line 150: castToClassHash()
-    148:       this_ptr->beam_length = (this_ptr->base).bolt_velocity * (float)this_ptr_01;
-    149:       pCStack_1c = (CCharacter *)
-    150:                    core_actor_cpp_castToClassHash_FUN_0040c600
-    151:                              (g_CDemonSetPtr->collision_actor,class_name_hash);
-    152:       if ((pCStack_1c != (CCharacter *)0x0) &&
-    153:          (EVar4 = (*(((pCStack_1c->base).vtable._uc)->_uc).getDeathState)(pCStack_1c),
+  Line 146: castToClassHash()
+    144:       this_ptr->beam_length = (this_ptr->base).bolt_velocity * (float)pfVar5;
+    145:       pCStack_1c = (CCharacter *)
+    146:                    core_actor_cpp_castToClassHash_FUN_0040c600
+    147:                              (g_CDemonSetPtr->collision_actor,class_name_hash);
+    148:       if ((pCStack_1c != (CCharacter *)0x0) &&
+    149:          (EVar6 = (*(((pCStack_1c->base).vtable._uc)->_uc).getDeathState)(pCStack_1c),
 
 --------------------------------------------------------------------------------
   core/mimic.cpp/CMimic_setup_FUN_0050f290.cpp

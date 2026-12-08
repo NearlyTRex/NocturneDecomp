@@ -11,7 +11,7 @@ void __cdecl core_flamecan_cpp_CFlameCan_process_FUN_004a0920(CFlameCan *this_pt
 {
   float fVar1;
   int iVar2;
-  CBoundingBox3D *unaff_ESI;
+  CBoundingBox3D CStack_1c;
   
   iVar2 = core_event_cpp_CEventList_evaluateCondition_FUN_0048e340
                     (g_CEventListPtr,this_ptr->on_fire_condition);
@@ -34,7 +34,7 @@ void __cdecl core_flamecan_cpp_CFlameCan_process_FUN_004a0920(CFlameCan *this_pt
   }
   core_mission_cpp_CDemonMission_markActorToDelete_FUN_004fc7b0
             (g_CDemonMission_PTR_00618170,&this_ptr->base,1);
-  (*((this_ptr->base).vtable._ub)->getBoundingBox)(&this_ptr->base,unaff_ESI);
+  (*((this_ptr->base).vtable._ub)->getBoundingBox)(&this_ptr->base,&CStack_1c);
   core_fire_cpp_CFireEffect_createExplosion_FUN_0049e360
             (g_CFireEffectPtr,&(this_ptr->flame).base.location.position,16.0,1500.0,4.0);
   return;

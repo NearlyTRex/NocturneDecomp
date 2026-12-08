@@ -10,62 +10,55 @@ int __cdecl core_trigger_cpp_CTrigger_getTargetPoints_FUN_00578720(CTrigger *thi
 
 {
   int iVar1;
-  float unaff_EBX;
-  float unaff_ESI;
-  uint *puVar2;
-  CBoundingBox3D *unaff_EDI;
-  uint *puVar3;
+  CBoundingBox3D *pCVar2;
+  float *pfVar3;
   byte bVar4;
-  float afStackY_1018 [1002];
+  float afStackY_1020 [1004];
+  float fStack_68;
+  float fStack_64;
   float fStack_60;
   float fStack_5c;
   float fStack_58;
   float fStack_54;
-  float fStack_50;
-  float fStack_4c;
-  float fStack_30;
-  float fStack_2c;
-  float fStack_28;
+  CBoundingBox3D CStack_50;
+  float fStack_38;
+  float afStack_34 [4];
   float fStack_24;
   float fStack_20;
   float fStack_1c;
   float fStack_18;
-  float fStack_14;
-  float fStack_10;
-  float fStack_c;
+  CVector3f CStack_14;
   
   bVar4 = 0;
   if (this_ptr->trigger_cause != TRIGGER_CAUSE_BULLET) {
     return 0;
   }
-  (*((this_ptr->base).vtable._ub)->getBoundingBox)(&this_ptr->base,unaff_EDI);
-  puVar2 = (uint *)&stack0xffffffb8;
-  puVar3 = (uint *)&stack0xffffff98;
+  (*((this_ptr->base).vtable._ub)->getBoundingBox)(&this_ptr->base,&CStack_50);
+  pCVar2 = &CStack_50;
+  pfVar3 = &stack0xffffff98;
   for (iVar1 = 6; iVar1 != 0; iVar1 = iVar1 + -1) {
-    *puVar3 = *puVar2;
-    puVar2 = puVar2 + (uint)bVar4 * -2 + 1;
-    puVar3 = puVar3 + (uint)bVar4 * -2 + 1;
+    *pfVar3 = (pCVar2->min).x;
+    pCVar2 = (CBoundingBox3D *)((int)pCVar2 + ((uint)bVar4 * -2 + 1) * 4);
+    pfVar3 = pfVar3 + (uint)bVar4 * -2 + 1;
   }
+  fStack_20 = fStack_68 + fStack_5c;
+  fStack_1c = fStack_64 + fStack_58;
   fStack_18 = fStack_60 + fStack_54;
-  fStack_14 = fStack_5c + fStack_50;
-  fStack_10 = fStack_58 + fStack_4c;
-  fStack_24 = fStack_60 + fStack_54;
-  *(uint *)((int)&stack0xffffffe0 + (uint)bVar4 * -8) =
-       *(uint *)((int)&stack0xffffffec + (uint)bVar4 * -8);
-  *(uint *)((int)&stack0xffffffe4 + (uint)bVar4 * -8 + (uint)bVar4 * -8) =
-       *(uint *)((int)&stack0xfffffff0 + (uint)bVar4 * -8 + (uint)bVar4 * -8);
-  fStack_30 = fStack_24 * 0.5f;
-  fStack_2c = fStack_20 * 0.5f;
-  fStack_28 = fStack_1c * 0.5f;
-  fStack_c = fStack_24 * 0.5f;
-  *(uint *)(&stack0xfffffff8 + (uint)bVar4 * -8) =
-       *(uint *)((int)&stack0xffffffd4 + (uint)bVar4 * -8);
-  *(uint *)(&stack0xfffffffc + (uint)bVar4 * -8 + (uint)bVar4 * -8) =
-       *(uint *)((int)&stack0xffffffd8 + (uint)bVar4 * -8 + (uint)bVar4 * -8);
-  if (out_points_array != (CVector3f *)&stack0xfffffff4) {
-    out_points_array->x = fStack_c;
-    out_points_array->y = unaff_ESI;
-    out_points_array->z = unaff_EBX;
+  afStack_34[2] = fStack_68 + fStack_5c;
+  afStack_34[(uint)bVar4 * -2 + 3] = afStack_34[(uint)bVar4 * -2 + 6];
+  afStack_34[(uint)bVar4 * -2 + (uint)bVar4 * -2 + 4] =
+       afStack_34[(uint)bVar4 * -2 + (uint)bVar4 * -2 + 7];
+  fStack_38 = afStack_34[2] * 0.5f;
+  afStack_34[0] = afStack_34[3] * 0.5f;
+  afStack_34[1] = fStack_24 * 0.5f;
+  CStack_14.x = afStack_34[2] * 0.5f;
+  *(float *)((int)&CStack_14 + (uint)bVar4 * -8 + 4) = afStack_34[(uint)bVar4 * -2];
+  *(float *)((int)&CStack_14 + (uint)bVar4 * -8 + (uint)bVar4 * -8 + 8) =
+       afStack_34[(uint)bVar4 * -2 + (uint)bVar4 * -2 + 1];
+  if (out_points_array != &CStack_14) {
+    out_points_array->x = CStack_14.x;
+    out_points_array->y = CStack_14.y;
+    out_points_array->z = CStack_14.z;
   }
   return 1;
 }

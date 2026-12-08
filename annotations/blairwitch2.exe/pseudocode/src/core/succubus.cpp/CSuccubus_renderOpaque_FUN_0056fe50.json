@@ -2,19 +2,19 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 162,
-    "complexity_score": 146,
+    "complexity_score": 133,
     "cross_reference_count": 0,
     "function_call_count": 12,
     "global_count": 4,
     "max_suspect_severity": "moderate",
-    "pseudocode_lines": 71,
-    "suspect_count": 6,
+    "pseudocode_lines": 68,
+    "suspect_count": 5,
     "suspect_types": [
-      "memcpy_oversized_source",
-      "unaffected_reg",
+      "pointer_cast",
+      "pointer_truncation",
       "unrolled_memcpy"
     ],
-    "total_lines": 233
+    "total_lines": 230
   },
   "cross_references": [],
   "function": {
@@ -195,52 +195,44 @@
   },
   "suspects": [
     {
-      "description": "Unaffected register variable",
-      "line": 9,
-      "match": "unaff_EBX",
+      "description": "Complex pointer cast",
+      "line": 30,
+      "match": "(CBoundingBox3D *)((int)pCVar2",
       "severity": "moderate",
-      "text": "int unaff_EBX;",
-      "type": "unaffected_reg"
+      "text": "pCVar2 = (CBoundingBox3D *)((int)pCVar2 + ((uint)bVar4 * -2 + 1) * 4);",
+      "type": "pointer_cast"
     },
     {
-      "description": "Unaffected register variable",
-      "line": 11,
-      "match": "unaff_EDI",
+      "description": "Complex pointer cast",
+      "line": 31,
+      "match": "(CBoundingBox3D *)((int)pCVar3",
       "severity": "moderate",
-      "text": "int unaff_EDI;",
-      "type": "unaffected_reg"
+      "text": "pCVar3 = (CBoundingBox3D *)((int)pCVar3 + ((uint)bVar4 * -2 + 1) * 4);",
+      "type": "pointer_cast"
     },
     {
-      "description": "Unaffected register variable",
-      "line": 36,
-      "match": "unaff_EDI",
+      "description": "Pointer value `pCVar2` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
+      "line": 30,
+      "match": "(int)pCVar2",
       "severity": "moderate",
-      "text": "((CBoundingBox3D *)(auStack_24 + 2),unaff_EDI);",
-      "type": "unaffected_reg"
+      "text": "pCVar2 = (CBoundingBox3D *)((int)pCVar2 + ((uint)bVar4 * -2 + 1) * 4);",
+      "type": "pointer_truncation"
     },
     {
-      "description": "Unaffected register variable",
-      "line": 40,
-      "match": "unaff_EBX",
+      "description": "Pointer value `pCVar3` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
+      "line": 31,
+      "match": "(int)pCVar3",
       "severity": "moderate",
-      "text": "if (unaff_EBX == 0) {",
-      "type": "unaffected_reg"
+      "text": "pCVar3 = (CBoundingBox3D *)((int)pCVar3 + ((uint)bVar4 * -2 + 1) * 4);",
+      "type": "pointer_truncation"
     },
     {
       "description": "Watcom loop-unrolled memcpy (countdown for-loop with the `(uint)bool * -N + M` direction idiom \u2014 Watcom's REP MOVSD lowering fingerprint). Replace the whole loop with memcpy(dst, src, count * stride) or a struct assignment in a .keep.",
-      "line": 30,
+      "line": 28,
       "match": "for (...; != 0; ... + -1)",
       "severity": "moderate",
-      "text": "for (iVar2 = 6; iVar2 != 0; iVar2 = iVar2 + -1) {",
+      "text": "for (iVar1 = 6; iVar1 != 0; iVar1 = iVar1 + -1) {",
       "type": "unrolled_memcpy"
-    },
-    {
-      "description": "Unrolled-memcpy loop reads 6 elements from local array `auStack_34[4]` (declared size 4) \u2014 overruns by 2. Likely Ghidra dropped explicit `auStack_34[k] = ...` stores before the copy, OR the asm has an off-by-one REP MOVSD count. Fix in a .keep by restoring all stores and using a properly-sized memcpy or struct assignment.",
-      "line": 30,
-      "match": "for (iVar2 = 6; iVar2 != 0; iVar2 = iVar2 + -1) {",
-      "severity": "moderate",
-      "text": "for (iVar2 = 6; iVar2 != 0; iVar2 = iVar2 + -1) {",
-      "type": "memcpy_oversized_source"
     }
   ],
   "vtable_info": {

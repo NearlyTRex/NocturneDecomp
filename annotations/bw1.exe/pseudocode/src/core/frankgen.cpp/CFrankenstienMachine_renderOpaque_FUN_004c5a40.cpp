@@ -12,64 +12,62 @@ int __cdecl core_frankgen_cpp_CFrankenstienMachine_renderOpaque_FUN_004c5a40(CFr
   float fVar1;
   CDemonActor *pCVar2;
   int iVar3;
-  int iVar4;
-  uint *puVar5;
-  uint *puVar6;
-  byte bVar7;
-  float10 fVar8;
-  double dVar9;
-  ulonglong in_stack_ffffffb0;
-  float fStack_48;
-  uint auStack_44 [4];
-  uint auStack_34 [2];
-  CBoundingBox3D CStack_2c;
+  CBoundingBox3D *pCVar4;
+  CBoundingBox3D *pCVar5;
+  byte bVar6;
+  float10 fVar7;
+  int skip_shadow_test;
+  float fStack_50;
+  CBoundingBox3D CStack_4c;
+  CBoundingBox3D CStack_34;
+  double dStack_1c;
   
-  iVar3 = (int)((ulonglong)in_stack_ffffffb0 >> 0x20);
-  bVar7 = 0;
+  bVar6 = 0;
   if (g_CDemonMission_PTR_0061f650->is_in_editor != 0) {
     pCVar2 = core_frankgen_cpp_findLeader_FUN_004c5e10();
     this_ptr->master_frame = *(float *)(pCVar2[1].actor_name + 4);
     core_frankgen_cpp_CFrankenstienMachine_updateAnchorPosition_FUN_004c5c60(this_ptr);
   }
   core_actor_cpp_CDemonActor_setupRenderState_FUN_004087b0(&this_ptr->base);
-  (*((this_ptr->base).vtable._ub)->getBoundingBox)(&this_ptr->base,(CBoundingBox3D *)0x0);
-  puVar5 = auStack_44;
-  puVar6 = auStack_34;
-  for (iVar4 = 6; iVar4 != 0; iVar4 = iVar4 + -1) {
-    *puVar6 = *puVar5;
-    puVar5 = puVar5 + (uint)bVar7 * -2 + 1;
-    puVar6 = puVar6 + (uint)bVar7 * -2 + 1;
+  skip_shadow_test = 0;
+  (*((this_ptr->base).vtable._ub)->getBoundingBox)(&this_ptr->base,&CStack_4c);
+  pCVar4 = &CStack_4c;
+  pCVar5 = &CStack_34;
+  for (iVar3 = 6; iVar3 != 0; iVar3 = iVar3 + -1) {
+    (pCVar5->min).x = (pCVar4->min).x;
+    pCVar4 = (CBoundingBox3D *)((int)pCVar4 + ((uint)bVar6 * -2 + 1) * 4);
+    pCVar5 = (CBoundingBox3D *)((int)pCVar5 + ((uint)bVar6 * -2 + 1) * 4);
   }
-  iVar3 = core_box_cpp_CBoundingBox3D_isVisible_FUN_004207b0(&CStack_2c,iVar3);
+  iVar3 = core_box_cpp_CBoundingBox3D_isVisible_FUN_004207b0(&CStack_34,skip_shadow_test);
   if (iVar3 != 0) {
     core_dmodel_cpp_CKeyFramedModelInstance_prepareForRendering_FUN_004688a0
               (&this_ptr->bed_model,this_ptr->part_frame,-1);
     if ((this_ptr->body_model).model_name[0] != '\0') {
       fVar1 = this_ptr->master_frame;
       if ((int)fVar1 < 0x4400c000) {
-        fStack_48 = 201.0;
+        fStack_50 = 201.0;
       }
       else if ((int)fVar1 < 0x44e10000) {
-        fStack_48 = 0.0;
+        fStack_50 = 0.0;
       }
       else if ((int)fVar1 < 0x44ed8000) {
-        fStack_48 = this_ptr->master_frame + -1800.0f;
+        fStack_50 = this_ptr->master_frame + -1800.0f;
       }
       else if ((int)fVar1 < 0x44fa0000) {
-        fStack_48 = 100.0;
+        fStack_50 = 100.0;
       }
       else {
         fVar1 = (this_ptr->master_frame + -2000.0f) * (float)3;
-        dVar9 = floor((double)(fVar1 * 0.005f));
-        fVar8 = (float10)fVar1 - (float10)dVar9 * (float10)200;
-        fStack_48 = (float)fVar8;
-        if ((float10)100.0f < fVar8) {
-          fStack_48 = 200.0f - fStack_48;
+        dStack_1c = floor((double)(fVar1 * 0.005f));
+        fVar7 = (float10)fVar1 - (float10)dStack_1c * (float10)200;
+        fStack_50 = (float)fVar7;
+        if ((float10)100.0f < fVar7) {
+          fStack_50 = 200.0f - fStack_50;
         }
-        fStack_48 = fStack_48 + 99.0f;
+        fStack_50 = fStack_50 + 99.0f;
       }
       core_dmodel_cpp_CKeyFramedModelInstance_prepareForRendering_FUN_004688a0
-                (&this_ptr->body_model,fStack_48,-1);
+                (&this_ptr->body_model,fStack_50,-1);
       core_actor_cpp_CDemonActor_restoreRenderState_FUN_004087f0(&this_ptr->base);
       return iVar3;
     }

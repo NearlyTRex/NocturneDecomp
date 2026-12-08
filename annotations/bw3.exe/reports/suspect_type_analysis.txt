@@ -4,67 +4,68 @@ SUSPECT TYPE ANALYSIS
 
 SUSPECT TYPE COUNTS
 --------------------------------------------------
-  pointer_cast                    9265 ( 30.5%)
-  pointer_truncation              7762 ( 25.6%)
-  unrolled_memcpy                 1603 (  5.3%)
-  stack_ref                       1490 (  4.9%)
-  stack_param                     1466 (  4.8%)
-  unknown_field                   1276 (  4.2%)
-  concat_reconstruction            827 (  2.7%)
-  unaffected_reg                   741 (  2.4%)
-  shadow_pointer_walk              635 (  2.1%)
-  stack_alignment_array            581 (  1.9%)
-  unrolled_strcpy                  555 (  1.8%)
+  pointer_cast                    9493 ( 31.9%)
+  pointer_truncation              8002 ( 26.9%)
+  unrolled_memcpy                 1631 (  5.5%)
+  unknown_field                   1268 (  4.3%)
+  stack_ref                       1163 (  3.9%)
+  stack_param                     1033 (  3.5%)
+  concat_reconstruction            827 (  2.8%)
+  shadow_pointer_walk              632 (  2.1%)
+  stack_alignment_array            596 (  2.0%)
+  unrolled_strcpy                  555 (  1.9%)
   negative_offset                  485 (  1.6%)
+  unaffected_reg                   465 (  1.6%)
   unresolved_funcptr               357 (  1.2%)
-  nonstandard_int                  313 (  1.0%)
-  raw_address_constant             303 (  1.0%)
+  nonstandard_int                  313 (  1.1%)
+  raw_address_constant             302 (  1.0%)
   unrolled_strlen                  276 (  0.9%)
-  unrolled_memset                  242 (  0.8%)
+  unrolled_memset                  245 (  0.8%)
   undefined_data                   240 (  0.8%)
-  suspect_float                    205 (  0.7%)
+  suspect_float                    216 (  0.7%)
   warning_unreachable              157 (  0.5%)
-  warning_type_propagation         149 (  0.5%)
+  warning_type_propagation         142 (  0.5%)
   extra_output                     131 (  0.4%)
   wrong_global                     113 (  0.4%)
   unrolled_strcat                   91 (  0.3%)
-  memcpy_oversized_source           87 (  0.3%)
   carry_arith_idiom                 77 (  0.3%)
   bit_int_float_compare             71 (  0.2%)
   signed_shift_global_idiom         67 (  0.2%)
-  sub84_truncation                  62 (  0.2%)
-  bitcast_double_pair               54 (  0.2%)
-  derived_field_index_pun           53 (  0.2%)
+  sub84_truncation                  61 (  0.2%)
+  bitcast_double_pair               56 (  0.2%)
   register_param                    50 (  0.2%)
+  derived_field_index_pun           48 (  0.2%)
   pointer_stride_bytecount          44 (  0.1%)
   fast_sqrt_inline                  41 (  0.1%)
   warning_overlapping_globals       37 (  0.1%)
+  self_copy_guard                   36 (  0.1%)
   displaced_global_access           35 (  0.1%)
-  phantom_float_to_int              30 (  0.1%)
-  self_copy_guard                   29 (  0.1%)
   unrolled_strchr                   28 (  0.1%)
   alloc_magic_size                  27 (  0.1%)
   eflags_input                      26 (  0.1%)
   sign_compare_idiom                25 (  0.1%)
   preinc_loop_idiom                 23 (  0.1%)
+  phantom_float_to_int              20 (  0.1%)
   param_count_too_few               19 (  0.1%)
   stale_struct_offset_64bit         18 (  0.1%)
   undefined_type                    16 (  0.1%)
-  unnamed_field                     15 (  0.0%)
+  unnamed_field                     15 (  0.1%)
   fnstsw_flag_artifact              14 (  0.0%)
-  raw_address_pointer_store         13 (  0.0%)
   mem_magic_size                    13 (  0.0%)
+  raw_address_pointer_store         12 (  0.0%)
   suspicious_cast                   12 (  0.0%)
   struct_field_overrun               9 (  0.0%)
   fast_inv_sqrt_inline               9 (  0.0%)
-  tautological_addr_guard            7 (  0.0%)
+  memcpy_oversized_source            8 (  0.0%)
+  tautological_addr_guard            6 (  0.0%)
   unknown_param                      6 (  0.0%)
-  partial_struct_copy                6 (  0.0%)
   inline_exp_idiom                   6 (  0.0%)
   builtin_function                   5 (  0.0%)
   nan_function_artifact              5 (  0.0%)
+  sibling_array_undersized           5 (  0.0%)
   flattened_array_index              4 (  0.0%)
   unknown_type                       4 (  0.0%)
+  partial_struct_copy                4 (  0.0%)
   subfield_vector_pun                4 (  0.0%)
   warning_noreturn                   4 (  0.0%)
   warning_deadcode_restart           3 (  0.0%)
@@ -75,7 +76,6 @@ SUSPECT TYPE COUNTS
   dropped_loop_counter               2 (  0.0%)
   dropped_self_copy                  2 (  0.0%)
   cpuid_intrinsic                    2 (  0.0%)
-  sibling_array_undersized           1 (  0.0%)
   undefined_ram                      1 (  0.0%)
   loop_clobbered_constant            1 (  0.0%)
   bitcast_double                     1 (  0.0%)
@@ -83,30 +83,30 @@ SUSPECT TYPE COUNTS
   warning_max_restarts               1 (  0.0%)
 
 ====================================================================================================
-TYPE: pointer_cast (9265 occurrences)
+TYPE: pointer_cast (9493 occurrences)
 ====================================================================================================
 
 Unique patterns:
-  5656x  (int)&NAME used in byte-offset arithmetic
+  5624x  (int)&NAME used in byte-offset arithmetic
+   136x  (CBoundingBox3D *)((int)pCVar3
    100x  (code **)((int)(this_ptr->base).vtable
     90x  (uint *)((int)pvVar5
+    84x  (CBoundingBox3D *)((int)pCVar2
     84x  (int *)((int)g_SWindow_ARRAY_01c5b108
     81x  (uint *)((int)pvVar3
-    69x  (int)&NAME byte-offset arithmetic split across lines
+    68x  (int)&NAME byte-offset arithmetic split across lines
     68x  (uint *)((int)pvVar4
     67x  (uint *)((int)pvVar2
-    58x  (CBoundingBox3D *)((int)pCVar3
     57x  (code **)((int)this_ptr
     55x  (int *)((int)g_ScreenBufferArray
     51x  (int *)((int)request
     49x  (SRenderVertex *)((int)pSVar4
-    48x  (CMatrix3x4f *)((int)pCVar3
-    43x  (CDemonActor **)((int)g_CDemonSetPtr
+    48x  (CDemonActor **)((int)g_CDemonSetPtr
+    46x  (CMatrix3x4f *)((int)pCVar3
+    42x  (CMatrix3x4f *)((int)pCVar5
     42x  (uint *)((int)request
-    40x  (CMatrix3x4f *)((int)pCVar5
     39x  (uint *)((int)dest
     38x  (uint *)((int)this_ptr
-    36x  (SRenderVertex *)((int)pSVar3
 
 Functions:
   cockpit_ckptutil.c_basicIndexedTo16Bit_FUN_00434e50
@@ -165,19 +165,26 @@ Functions:
   core_ammo.cpp_CAmmoMana_process_FUN_0040e140
   core_ammo.cpp_CAmmo_ctor_FUN_0040de60
   core_ammo.cpp_CAmmo_getBoundingBox_FUN_0040dfc0
+  core_ammo.cpp_CAmmo_renderOpaque_FUN_0040df20
   core_ammobox.cpp_CAmmoBox_ctor_FUN_0040e5c0
   core_ammobox.cpp_CAmmoBox_getBoundingBox_FUN_0040e8b0
+  core_ammobox.cpp_CAmmoBox_renderOpaque_FUN_0040e810
   core_asgaya.cpp_CAsgaya_dtor_FUN_005a1b50
   core_asgaya.cpp_CAsgaya_getCarryObjToBodyXForm_FUN_005a1970
   core_asgaya.cpp_CAsgaya_process_FUN_005a0be0
+  core_asgaya.cpp_CAsgaya_renderOpaque_FUN_005a1760
+  core_asgaya.cpp_CAsgaya_renderTransparent_FUN_005a17e0
   core_baal.cpp_CBaal_chooseAttack_FUN_00597700
   core_baal.cpp_CBaal_ctor_FUN_00596660
   core_baal.cpp_CBaal_dtor_FUN_00597d00
   core_baal.cpp_CBaal_getCarryObjToBodyXForm_FUN_00597810
   core_baal.cpp_CBaal_process_FUN_005968a0
+  core_baal.cpp_CBaal_renderTransparent_FUN_00597970
   core_bat.cpp_CBat_getBoundingBox_FUN_0040f290
   core_bat.cpp_CBat_process_FUN_0040f010
+  core_bat.cpp_CBat_renderOpaque_FUN_0040f200
   core_battery.cpp_CBattery_getBoundingBox_FUN_0040f690
+  core_battery.cpp_CBattery_renderOpaque_FUN_0040f590
   core_bird.cpp_CBird_dtor_FUN_004101f0
   core_bird.cpp_CBird_process_FUN_0040fb40
   core_blundrbs.cpp_CBlunderbus_fire_FUN_00410490
@@ -203,7 +210,9 @@ Functions:
   core_bodypart.cpp_CBodyPart_optimizeBoundingBoxRotation_FUN_00416330
   core_bodypart.cpp_CBodyPart_processFires_FUN_00415570
   core_bodypart.cpp_CBodyPart_process_FUN_00415350
+  core_bodypart.cpp_CBodyPart_renderBackground_FUN_00414d40
   core_bodypart.cpp_CBodyPart_renderGeometry_FUN_00414a60
+  core_bodypart.cpp_CBodyPart_renderOpaque_FUN_00414bd0
   core_bodypart.cpp_CBodyPart_setupPhysicsBox_FUN_00416970
   core_boneguy.cpp_CBaalSkel_dtor_FUN_0041a8c0
   core_boneguy.cpp_CBaalSkel_process_FUN_00419b40
@@ -214,6 +223,7 @@ Functions:
   core_boneguy.cpp_CBoneGuy_getCarryObjToBodyXForm_FUN_004186b0
   core_boneguy.cpp_CBoneGuy_getTargetPoints_FUN_004193c0
   core_boneguy.cpp_CBoneGuy_process_FUN_004179b0
+  core_boneguy.cpp_CBoneGuy_renderTransparent_FUN_00418f90
   core_boneguy.cpp_CBoneGuy_updatePickupBehavior_FUN_00418930
   core_boneguy.cpp_CSkeletonDemon_dtor_FUN_0041a950
   core_boneguy.cpp_CSkeletonForest_dtor_FUN_0041aa70
@@ -234,9 +244,12 @@ Functions:
   core_boxactor.cpp_CBoxActor_ctor_FUN_0041efe0
   core_boxactor.cpp_CBoxActor_getBoundingBox_FUN_0041fb30
   core_boxactor.cpp_CBoxActor_process_FUN_0041f360
+  core_boxactor.cpp_CBoxActor_renderOpaque_FUN_0041f8e0
+  core_boxactor.cpp_CBoxActor_renderTransparent_FUN_0041f9f0
   core_boxactor.cpp_CBoxActor_resolveRayPush_FUN_0041ff20
   core_boxactor.cpp_CBoxActor_setupPhysicsBox_FUN_0041f1e0
   core_boxactor.cpp_CLightActor_process_FUN_00420420
+  core_boxactor.cpp_CLightActor_setupLightModel_FUN_004208d0
   core_bugs.cpp_CBugs_applySwarmTranslation_FUN_00423fb0
   core_bugs.cpp_CBugs_attackSwarmTarget_FUN_00422570
   core_bugs.cpp_CBugs_ctor_FUN_00420ea0
@@ -267,6 +280,7 @@ Functions:
   core_chain.cpp_CChain_getBoundingBox_FUN_0042a860
   core_chain.cpp_CChain_getTargetBoneWorldPosition_FUN_00429420
   core_chain.cpp_CChain_process_FUN_004298f0
+  core_chain.cpp_CChain_renderTransparent_FUN_0042a280
   core_chain.cpp_CChain_setup_FUN_004294a0
   core_charactr.cpp_CCharacter_addDamageDecal_FUN_0042f770
   core_charactr.cpp_CCharacter_applyLookAt_FUN_00433000
@@ -296,8 +310,11 @@ Functions:
   core_charactr.cpp_CCharacter_processSmoking_FUN_00433c60
   core_charactr.cpp_CCharacter_processWalking_FUN_00431660
   core_charactr.cpp_CCharacter_renderAttachedModels_FUN_0042e3a0
+  core_charactr.cpp_CCharacter_renderBackground_FUN_0042e300
   core_charactr.cpp_CCharacter_renderBurn_FUN_0042f010
   core_charactr.cpp_CCharacter_renderCollision_FUN_0042d9f0
+  core_charactr.cpp_CCharacter_renderOpaque_FUN_0042e220
+  core_charactr.cpp_CCharacter_renderTransparent_FUN_0042f510
   core_charactr.cpp_CCharacter_setOrientation_FUN_00433220
   core_charactr.cpp_CCharacter_spawnBloodAtBone_FUN_0042fe90
   core_charactr.cpp_CCharacter_spawnFireOnBone_FUN_0042e4b0
@@ -331,16 +348,22 @@ Functions:
   core_cow.cpp_CZombieCow_dtor_FUN_00445ae0
   core_cow.cpp_CZombieCow_getTargetPoints_FUN_00445a70
   core_cow.cpp_CZombieCow_process_FUN_00445130
+  core_crate.cpp_CCrate_explode_FUN_004461c0
   core_crate.cpp_CCrate_getBoundingBox_FUN_004460b0
   core_crate.cpp_CCrate_getTargetPoints_FUN_004460f0
+  core_crate.cpp_CCrate_process_FUN_00445d70
+  core_crate.cpp_CCrate_renderOpaque_FUN_00445fa0
+  core_crate.cpp_CCrate_setup_FUN_00445c30
   core_curtain.cpp_CCurtain_ctor_FUN_00446350
   core_curtain.cpp_CCurtain_process_FUN_00447830
+  core_curtain.cpp_CCurtain_renderMesh_FUN_00448060
   core_curtain.cpp_CCurtain_setup_FUN_004464c0
   core_curtain.cpp_CCurtain_solveConstraints_FUN_00446d50
   core_curtain.cpp_CCurtain_updateLocalPositions_FUN_00446c60
   core_curtain.cpp_CCurtain_updateWorldPositions_FUN_00446b50
   core_darkwolf.cpp_CDarkwolf_dtor_FUN_005990d0
   core_darkwolf.cpp_CDarkwolf_process_FUN_005989e0
+  core_darkwolf.cpp_CDarkwolf_renderOpaque_FUN_00598e00
   core_darkwolf.cpp_CWhitewolf_dtor_FUN_00599030
   core_dcamera.cpp_CDemonCamera_addLightmapToCorona_FUN_0044db70
   core_dcamera.cpp_CDemonCamera_beginBackgroundScene_FUN_00449840
@@ -434,12 +457,15 @@ Functions:
   core_door.cpp_CDoor_getMoveType_FUN_00465380
   core_door.cpp_CDoor_getOpenStandPos_FUN_004650a0
   core_door.cpp_CDoor_process_FUN_004642f0
+  core_door.cpp_CDoor_renderBackground_FUN_00464b40
+  core_door.cpp_CDoor_renderOpaque_FUN_00464a60
   core_door.cpp_CDoor_reposition_FUN_00463d80
   core_dpart.cpp_CDemonPart_calculateFaceNormals_FUN_00466470
   core_dpart.cpp_CDemonPart_loadFromFile_FUN_00466540
   core_drip.cpp_CDrip_ctor_FUN_0046ea50
   core_drip.cpp_CDrip_getBoundingBox_FUN_0046f1f0
   core_drip.cpp_CDrip_process_FUN_0046ecf0
+  core_drip.cpp_CDrip_renderOpaque_FUN_0046f150
   core_dskybox.cpp_renderSkyDome_FUN_0046f480
   core_dstrendr.cpp_blendLightmapPerPxU64toU16pAmbientPx2MMX_FUN_00473034
   core_dstrendr.cpp_blendLightmapPerPxU64toU32AmbientPx2MMX_FUN_00471e45
@@ -472,6 +498,7 @@ Functions:
   core_emitter.cpp_CEmitter_getRandomBoundingBoxPoint_FUN_00488ea0
   core_emitter.cpp_CEmitter_launchFireballAtHero_FUN_00487c80
   core_emitter.cpp_CEmitter_process_FUN_00487eb0
+  core_emitter.cpp_CEmitter_renderBackground_FUN_00488ac0
   core_emitter.cpp_CEmitter_renderOpaque_FUN_004889b0
   core_enemy.cpp_CEnemy_canSeeTarget_FUN_00489600
   core_enemy.cpp_CEnemy_countSameClassAttackingHero_FUN_0048a130
@@ -489,8 +516,11 @@ Functions:
   core_exorcism.cpp_CExorcism_getMuzzlePoint_FUN_0048b5d0
   core_exorcism.cpp_CExorcism_process_FUN_0048a420
   core_filmreel.cpp_CFilmProjector_ctor_FUN_00496460
+  core_filmreel.cpp_CFilmProjector_renderOpaque_FUN_00496740
   core_filmreel.cpp_CFilmReel_ctor_FUN_00496170
   core_filmreel.cpp_CFilmReel_getBoundingBox_FUN_004963f0
+  core_filmreel.cpp_CFilmReel_renderOpaque_FUN_004962e0
+  core_filmreel.cpp_CFilmReel_setup_FUN_004961e0
   core_fire.cpp_CBulletHole_init_FUN_00497290
   core_fire.cpp_CBulletHole_process_FUN_00497540
   core_fire.cpp_CBulletHole_render_FUN_00497610
@@ -547,6 +577,8 @@ Functions:
   core_flamecan.cpp_CFlameCan_ctor_FUN_004a6f00
   core_flamecan.cpp_CFlameCan_getBoundingBox_FUN_004a7440
   core_flamecan.cpp_CFlameCan_getTargetPoints_FUN_004a7300
+  core_flamecan.cpp_CFlameCan_renderOpaque_FUN_004a7230
+  core_flamecan.cpp_CFlameCan_setup_FUN_004a6fa0
   core_flashlit.cpp_CFlashlight_getMuzzlePoint_FUN_004a7600
   core_flashlit.cpp_hitTestSectionTab_FUN_004a80d0
   core_flashlit.cpp_loadNotesBitmaps_FUN_004a7d70
@@ -586,6 +618,7 @@ Functions:
   core_gargoyle.cpp_CGargoyle_process_FUN_004c5350
   core_gargoyle.cpp_CGargoyle_shouldMove_FUN_004c51a0
   core_gasmask.cpp_CGasMask_getBoundingBox_FUN_004c67c0
+  core_gasmask.cpp_CGasMask_renderOpaque_FUN_004c66e0
   core_ghoul.cpp_CGhoul_canBeAttracted_FUN_004c8dd0
   core_ghoul.cpp_CGhoul_dtor_FUN_004c9ab0
   core_ghoul.cpp_CGhoul_findDarkWayPoint_FUN_004c6c80
@@ -594,10 +627,14 @@ Functions:
   core_ghoul.cpp_CGhoul_processDamage_FUN_004c9400
   core_ghoul.cpp_CGhoul_process_FUN_004c6eb0
   core_glass.cpp_CGlass_ctor_FUN_004c9ba0
+  core_glass.cpp_CGlass_renderBackground_FUN_004cab40
   core_glass.cpp_CGlass_renderBrokenGlass_FUN_004ca940
+  core_glass.cpp_CGlass_renderOpaque_FUN_004ca5a0
+  core_glass.cpp_CGlass_renderTransparent_FUN_004ca770
   core_glass.cpp_CGlass_setup_FUN_004c9ce0
   core_glass.cpp_CGlass_shatter_FUN_004cc040
   core_goggles.cpp_CGoggles_getBoundingBox_FUN_004cc840
+  core_goggles.cpp_CGoggles_renderOpaque_FUN_004cc760
   core_gore.cpp_CBloodParticle_render_FUN_004ccbe0
   core_gore.cpp_CBloodParticle_setupRenderState_FUN_004ccaf0
   core_gore.cpp_CFootstep_ctor_FUN_004cf1a0
@@ -606,13 +643,18 @@ Functions:
   core_gore.cpp_CGore_spawnBloodBurst_FUN_004ce9c0
   core_gore.cpp_getBloodColorParams_FUN_004cc970
   core_grave.cpp_CGrave_getBoundingBox_FUN_004cf6e0
+  core_grave.cpp_CGrave_renderBackground_FUN_004cf4e0
+  core_grave.cpp_CGrave_renderOpaque_FUN_004cf430
   core_ground.cpp_CGround_getNormalAtPosition_FUN_004d0c30
   core_ground.cpp_CGround_transformAndStoreVertices_FUN_004d0110
   core_gun.cpp_CGun_fire_FUN_004d0fc0
+  core_heal.cpp_CHeal_fire_FUN_004d1a10
   core_health.cpp_CHealthItem_getBoundingBox_FUN_004d1fa0
+  core_health.cpp_CHealthItem_renderOpaque_FUN_004d1f10
   core_hecaitmx.cpp_CHecaitomix_dtor_FUN_00598670
   core_hecaitmx.cpp_CHecaitomix_getTargetPoints_FUN_00598600
   core_hecaitmx.cpp_CHecaitomix_process_FUN_00597f40
+  core_hecaitmx.cpp_CHecaitomix_renderTransparent_FUN_00598480
   core_hero.cpp_CHero_closestEnemy_FUN_004d4230
   core_hero.cpp_CHero_dtor_FUN_004d2620
   core_hero.cpp_CHero_findItemUseTarget_FUN_004d3b20
@@ -634,6 +676,7 @@ Functions:
   core_hino.cpp_CHino_getTargetPoints_FUN_0059d410
   core_hino.cpp_CHino_isHeroAtPlatform_FUN_0059d000
   core_hino.cpp_CHino_process_FUN_0059b960
+  core_hino.cpp_CHino_renderTransparent_FUN_0059d120
   core_hotdemon.cpp_CAngelDemon_dtor_FUN_004d6460
   core_hotdemon.cpp_CAngelForest_dtor_FUN_004d6580
   core_hotdemon.cpp_CAngelSpirit_dtor_FUN_004d64f0
@@ -656,24 +699,29 @@ Functions:
   core_kedward.cpp_CKedward_dtor_FUN_00591ab0
   core_kedward.cpp_CKedward_process_FUN_00590010
   core_keyactor.cpp_CKeyActor_getBoundingBox_FUN_004de9d0
+  core_keyactor.cpp_CKeyActor_renderOpaque_FUN_004de950
   core_ladder.cpp_CLadder_cacheRelativePosition_FUN_004dfa70
   core_ladder.cpp_CLadder_getBoundingBox_FUN_004df7c0
+  core_ladder.cpp_CLadder_renderOpaque_FUN_004df730
   core_ladder.cpp_CLadder_updatePositionFromMaster_FUN_004df930
   core_lever.cpp_CLever_ctor_FUN_004e0100
   core_lever.cpp_CLever_getBoundingBox_FUN_004e0730
   core_lever.cpp_CLever_getHandlePosition_FUN_004e0770
   core_lever.cpp_CLever_isAccessibleFrom_FUN_004e0a30
   core_lever.cpp_CLever_process_FUN_004e0250
+  core_lever.cpp_CLever_renderOpaque_FUN_004e0690
   core_lever.cpp_CLever_setState_FUN_004e04b0
   core_lightsta.cpp_CLightStaff_fire_FUN_004e1070
   core_lightsta.cpp_CLightStaff_getMuzzlePoint_FUN_004e3de0
   core_lightsta.cpp_CLightStaff_process_FUN_004e2050
+  core_litecone.cpp_CLightCone_renderTransparent_FUN_004e40d0
   core_main.c_initializeGameSystems_FUN_004e44e0
   core_main.c_initializeTrigTables_FUN_004e4d00
   core_mattnntt.cpp_CMattanntote_ctor_FUN_00591ba0
   core_mattnntt.cpp_CMattanntote_dtor_FUN_00593ca0
   core_mattnntt.cpp_CMattanntote_getCarryObjToBodyXForm_FUN_00593ae0
   core_mattnntt.cpp_CMattanntote_process_FUN_00591f30
+  core_mattnntt.cpp_CMattanntote_renderTransparent_FUN_00593710
   core_melee.cpp_CMelee_process_FUN_004e73e0
   core_menu.cpp_configureCustomKeyBindings_FUN_004eae80
   core_menu.cpp_configureCustomKeys_FUN_004e8f80
@@ -705,6 +753,7 @@ Functions:
   core_morph.cpp_CMorphModel_setFaceListFromTriangles_FUN_004fa1c0
   core_morph.cpp_CMorph_getReady_FUN_004fac10
   core_motion.cpp_CMotionController_advanceFrameToExitPoint_FUN_004fc680
+  core_motion.cpp_CMotionController_render_FUN_004fcdc0
   core_motion.cpp_CMotionList_load_FUN_004fb280
   core_netgame.cpp_CNetGame_addPlayer_FUN_00505950
   core_netgame.cpp_CNetGame_applyNewGameSettings_FUN_00506b00
@@ -722,10 +771,12 @@ Functions:
   core_netgame.cpp_findSimFrame_FUN_00503bf0
   core_npc.cpp_CNPC_dtor_FUN_00509af0
   core_npc.cpp_CNPC_process_FUN_00509120
+  core_npc.cpp_CNPC_renderTransparent_FUN_005095f0
   core_particle.cpp_CParticle_process_FUN_00509f30
   core_passngr.cpp_CPassenger_ctor_FUN_0050a450
   core_passngr.cpp_CPassenger_dtor_FUN_0050a530
   core_passngr.cpp_CPassenger_process_FUN_0050a7d0
+  core_passngr.cpp_CPassenger_renderOpaque_FUN_0050a9b0
   core_path.cpp_CPathMap_dtor_FUN_0050ad40
   core_path.cpp_CPathMap_findPathToDestination_FUN_0050baa0
   core_path.cpp_CPathMap_getDirection_FUN_0050ae20
@@ -738,6 +789,8 @@ Functions:
   core_pendulum.cpp_CPendulum_ctor_FUN_0050dd00
   core_pendulum.cpp_CPendulum_getBoundingBox_FUN_0050eef0
   core_pendulum.cpp_CPendulum_process_FUN_0050ed00
+  core_pendulum.cpp_CPendulum_renderOpaque_FUN_0050ee70
+  core_pendulum.cpp_CPendulum_setup_FUN_0050de10
   core_pendulum.cpp_CPendulum_testCollisionWithActor_FUN_0050df70
   core_pendulum.cpp_CPendulum_updateSwing_FUN_0050e700
   core_platfrm.cpp_CPlatform_archive_FUN_00512420
@@ -747,6 +800,8 @@ Functions:
   core_platfrm.cpp_CPlatform_getBoundingBox_FUN_005123e0
   core_platfrm.cpp_CPlatform_isActorOnPlatform_FUN_005127f0
   core_platfrm.cpp_CPlatform_process_FUN_005114f0
+  core_platfrm.cpp_CPlatform_renderBackground_FUN_00512200
+  core_platfrm.cpp_CPlatform_renderOpaque_FUN_005120b0
   core_platfrm.cpp_CPlatform_setup_FUN_005112b0
   core_platfrm.cpp_CPlatform_updateAttachedActors_FUN_00512be0
   core_prye.cpp_CPrye_aimLeftPistol_FUN_00523800
@@ -775,6 +830,7 @@ Functions:
   core_pryemorp.cpp_CPryeMorph_ctor_FUN_005273b0
   core_pryemorp.cpp_CPryeMorph_dtor_FUN_005274e0
   core_pryemorp.cpp_CPryeMorph_process_FUN_00527780
+  core_pryemorp.cpp_CPryeMorph_renderOpaque_FUN_00527970
   core_rifle.cpp_CRifle_fire_FUN_00527d70
   core_rifle.cpp_CRifle_getMuzzlePoint_FUN_00527ca0
   core_rifle.cpp_CRifle_onFired_FUN_005284d0
@@ -791,6 +847,7 @@ Functions:
   core_set.cpp_CDemonSet_addDynamicLight_FUN_00537270
   core_set.cpp_CDemonSet_buildActorTypeLists_FUN_0053b460
   core_set.cpp_CDemonSet_buildDisplayList_FUN_00539f30
+  core_set.cpp_CDemonSet_buildMirrorList_FUN_0053afa0
   core_set.cpp_CDemonSet_calculateSpatialLighting_FUN_00537e20
   core_set.cpp_CDemonSet_clearLights_FUN_00537520
   core_set.cpp_CDemonSet_computeVertexOmniLighting_FUN_005386d0
@@ -818,6 +875,7 @@ Functions:
   core_set.cpp_CDemonSet_setGamma_FUN_0053b1c0
   core_set.cpp_CDemonSet_setLightingParameters_FUN_005375c0
   core_set.cpp_CDemonSet_setupMirrorRendering_FUN_0053adf0
+  core_setcolid.cpp_CDemonSet_castVoxelShadow_FUN_0053ee00
   core_setcolid.cpp_CDemonSet_isPointInWater_FUN_0053ef60
   core_setcolid.cpp_CDemonSet_iterativeRaycast_FUN_0053cff0
   core_setcolid.cpp_CDemonSet_notifyDamageListeners_FUN_0053ed10
@@ -827,6 +885,7 @@ Functions:
   core_setcolid.cpp_CDemonSet_refinedRaycast_FUN_0053ce80
   core_setcolid.cpp_CDemonSet_testCylinderCollision_FUN_0053de10
   core_setcolid.cpp_CDemonSet_testOBBCylinderCollision_FUN_0053da90
+  core_setcolid.cpp_CDemonSet_transferVoxelShadow_FUN_0053eea0
   core_setdir.cpp_CDemonSet_buildVdirBoxGroups_FUN_005418d0
   core_setdir.cpp_CDemonSet_evaluateVirtualDirector_FUN_0053f940
   core_setdir.cpp_CDemonSet_isPointInVdirBox_FUN_00541350
@@ -845,6 +904,7 @@ Functions:
   core_shadow.cpp_CShadow_processChainConstraint_FUN_00545c80
   core_shadow.cpp_CShadow_processDamage_FUN_005459b0
   core_shadow.cpp_CShadow_process_FUN_005438d0
+  core_shadow.cpp_CShadow_renderTransparent_FUN_00545710
   core_shadow.cpp_CSpiritShadow_dtor_FUN_005460b0
   core_shotgun.cpp_CShadowsc_dtor_FUN_00546f40
   core_shotgun.cpp_CShadowsc_getTargetPoints_FUN_00546ed0
@@ -852,6 +912,7 @@ Functions:
   core_simbox.cpp_CSimBox_ctor_FUN_005471c0
   core_simbox.cpp_CSimBox_getBoundingBox_FUN_00547620
   core_simbox.cpp_CSimBox_process_FUN_005473c0
+  core_simbox.cpp_CSimBox_renderOpaque_FUN_005475a0
   core_simbox.cpp_CSimBox_setup_FUN_00547280
   core_skeleton.cpp_CDeformableModelInstance_accumulateScaledRootMotion_FUN_0054efa0
   core_skeleton.cpp_CDeformableModelInstance_aimBoneAtTarget_FUN_0054dfd0
@@ -905,17 +966,20 @@ Functions:
   core_spike.cpp_CSpike_ctor_FUN_00566860
   core_spike.cpp_CSpike_getBoundingBox_FUN_00566e30
   core_spike.cpp_CSpike_process_FUN_00566a80
+  core_spike.cpp_CSpike_renderOpaque_FUN_00566db0
   core_spike.cpp_CSpike_setup_FUN_005669a0
   core_spike.cpp_CSpike_testCollisionWithCharacters_FUN_00566fd0
   core_spirbear.cpp_CSpiritBear_ctor_FUN_0059aaa0
   core_spirbear.cpp_CSpiritBear_dtor_FUN_0059b540
   core_spirbear.cpp_CSpiritBear_process_FUN_0059ae00
+  core_spirbear.cpp_CSpiritBear_renderOpaque_FUN_0059b2e0
   core_spireagl.cpp_CSpiritEagle_ctor_FUN_005991d0
   core_spireagl.cpp_CSpiritEagle_dtor_FUN_00599e40
   core_spireagl.cpp_CSpiritEagle_process_FUN_00599540
   core_spirindi.cpp_CSpiritIndian_ctor_FUN_00599f60
   core_spirindi.cpp_CSpiritIndian_dtor_FUN_0059a970
   core_spirindi.cpp_CSpiritIndian_process_FUN_0059a2b0
+  core_spirindi.cpp_CSpiritIndian_renderOpaque_FUN_0059a760
   core_stairs.cpp_CStairs_ctor_FUN_005683b0
   core_stairs.cpp_CStairs_customRayIntersect_FUN_00568570
   core_storm.cpp_CStorm_fire_FUN_00568b50
@@ -923,9 +987,11 @@ Functions:
   core_styldemo.cpp_CStylerDemon_getCarryObjToBodyXForm_FUN_005a07c0
   core_styldemo.cpp_CStylerDemon_getTargetPoints_FUN_005a06c0
   core_styldemo.cpp_CStylerDemon_process_FUN_0059e600
+  core_styldemo.cpp_CStylerDemon_renderOpaque_FUN_005a01c0
   core_styldemo.cpp_CStylerDemon_tryAttack_FUN_005a0480
   core_styler.cpp_CStyler_dtor_FUN_0059df60
   core_styler.cpp_CStyler_process_FUN_0059d9e0
+  core_styler.cpp_CStyler_renderOpaque_FUN_0059ddb0
   core_tawiscara.cpp_CTawiscara_dtor_FUN_00596570
   core_tawiscara.cpp_CTawiscara_getTargetPoints_FUN_00596310
   core_tawiscara.cpp_CTawiscara_processChainConstraint_FUN_00596380
@@ -942,6 +1008,7 @@ Functions:
   core_toxhand.cpp_CTheHand_process_FUN_0056c140
   core_trap.cpp_CTrap_getBoundingBox_FUN_0056d0f0
   core_trap.cpp_CTrap_process_FUN_0056cde0
+  core_trap.cpp_CTrap_renderOpaque_FUN_0056d000
   core_trash.cpp_CTrash_getBoundingBox_FUN_0056de10
   core_trash.cpp_CTrash_process_FUN_0056d360
   core_trash.cpp_CTrash_renderOpaque_FUN_0056dd30
@@ -954,12 +1021,12 @@ Functions:
   core_tvbat.cpp_CTVBat_dtor_FUN_005761a0
   core_tvbat.cpp_CTVBat_getBoundingBox_FUN_00576070
   core_tvbat.cpp_CTVBat_process_FUN_00575380
+  core_tvbat.cpp_CTVBat_renderOpaque_FUN_00575fe0
   core_vecdir.cpp_convertDirectionVectorToEulerAngles_FUN_00576250
   core_vessel.cpp_CCryptVessel_ctor_FUN_00576350
   core_vessel.cpp_CCryptVessel_getBoundingBox_FUN_00577110
   core_vessel.cpp_CCryptVessel_process_FUN_005766b0
   core_vessel.cpp_CCryptVessel_renderOpaque_FUN_00576c90
-  core_vessel.cpp_CCryptVessel_setup_FUN_005764b0
   core_water.cpp_CWater_calculateVisibleTiles_FUN_00577290
   core_water.cpp_CWater_render_FUN_00577760
   core_wateract.cpp_CWaterActor_ctor_FUN_00577d90
@@ -973,6 +1040,8 @@ Functions:
   core_weapon.cpp_CWeapon_getMuzzlePoint_FUN_0057b820
   core_weapon.cpp_CWeapon_onDropped_FUN_0057b500
   core_weapon.cpp_CWeapon_renderAimBeam_FUN_0057bb60
+  core_weapon.cpp_CWeapon_renderOpaque_FUN_0057af80
+  core_weapon.cpp_CWeapon_renderTransparent_FUN_0057b040
   core_weapon.cpp_CWeapon_setupPhysicsBox_FUN_0057ba10
   core_weapon.cpp_CWeapon_updateLighting_FUN_0057b5c0
   core_weather.cpp_CWeather_createLightningStrike_FUN_0057c2e0
@@ -1327,30 +1396,30 @@ Functions:
   wincore_winrun.cpp_winMain_FUN_00581080
 
 ====================================================================================================
-TYPE: pointer_truncation (7762 occurrences)
+TYPE: pointer_truncation (8002 occurrences)
 ====================================================================================================
 
 Unique patterns:
-   118x  (int)pCVar3
+   196x  (int)pCVar3
    113x  (int)pvVar3
+   110x  (int)pCVar2
    104x  (int)pvVar5
    102x  (int)pvVar2
     95x  (int)pvVar4
+    78x  (int)&CStack_28
     77x  (int)g_ScreenBufferArray
-    69x  (int)&CStack_34
-    66x  (int)&CStack_40
-    63x  (int)&CStack_28
+    74x  (int)&CStack_34
+    72x  (int)&CStack_40
+    70x  (int)pCVar4
+    66x  (int)&CStack_58
+    65x  (int)pCVar5
+    60x  (int)pCVar6
     58x  (int)pSVar4
-    58x  (int)&CStack_1c
-    58x  (int)&CStack_38
-    58x  (int)&CStack_58
     57x  (int)dest
+    56x  (int)&CStack_1c
     54x  (int)pvVar1
-    52x  (int)pCVar5
-    50x  (int)&CStack_2c
-    49x  (int)&pCVar1[-4].base.previous_transform_state.orientation
-    48x  (int)&CStack_50
-    48x  (int)pCVar4
+    50x  (int)&CStack_24
+    50x  (int)&CStack_4c
 
 Functions:
   cockpit_ckptutil.c_blitDualModeSprite_FUN_00435cb0
@@ -1398,18 +1467,25 @@ Functions:
   core_ammo.cpp_CAmmoManaLarge_process_FUN_0040e2b0
   core_ammo.cpp_CAmmoMana_process_FUN_0040e140
   core_ammo.cpp_CAmmo_getBoundingBox_FUN_0040dfc0
+  core_ammo.cpp_CAmmo_renderOpaque_FUN_0040df20
   core_ammobox.cpp_CAmmoBox_getBoundingBox_FUN_0040e8b0
+  core_ammobox.cpp_CAmmoBox_renderOpaque_FUN_0040e810
   core_asgaya.cpp_CAsgaya_ctor_FUN_005a0a10
   core_asgaya.cpp_CAsgaya_dtor_FUN_005a1b50
   core_asgaya.cpp_CAsgaya_getCarryObjToBodyXForm_FUN_005a1970
   core_asgaya.cpp_CAsgaya_process_FUN_005a0be0
+  core_asgaya.cpp_CAsgaya_renderOpaque_FUN_005a1760
+  core_asgaya.cpp_CAsgaya_renderTransparent_FUN_005a17e0
   core_baal.cpp_CBaal_chooseAttack_FUN_00597700
   core_baal.cpp_CBaal_dtor_FUN_00597d00
   core_baal.cpp_CBaal_getCarryObjToBodyXForm_FUN_00597810
   core_baal.cpp_CBaal_process_FUN_005968a0
+  core_baal.cpp_CBaal_renderTransparent_FUN_00597970
   core_bat.cpp_CBat_getBoundingBox_FUN_0040f290
   core_bat.cpp_CBat_process_FUN_0040f010
+  core_bat.cpp_CBat_renderOpaque_FUN_0040f200
   core_battery.cpp_CBattery_getBoundingBox_FUN_0040f690
+  core_battery.cpp_CBattery_renderOpaque_FUN_0040f590
   core_bird.cpp_CBird_ctor_FUN_0040f9f0
   core_bird.cpp_CBird_dtor_FUN_004101f0
   core_bird.cpp_CBird_process_FUN_0040fb40
@@ -1431,6 +1507,8 @@ Functions:
   core_bodypart.cpp_CBodyPart_optimizeBoundingBoxRotation_FUN_00416330
   core_bodypart.cpp_CBodyPart_processFires_FUN_00415570
   core_bodypart.cpp_CBodyPart_process_FUN_00415350
+  core_bodypart.cpp_CBodyPart_renderBackground_FUN_00414d40
+  core_bodypart.cpp_CBodyPart_renderOpaque_FUN_00414bd0
   core_bodypart.cpp_CBodyPart_setupPhysicsBox_FUN_00416970
   core_boneguy.cpp_CBaalSkel_dtor_FUN_0041a8c0
   core_boneguy.cpp_CBaalSkel_process_FUN_00419b40
@@ -1441,6 +1519,7 @@ Functions:
   core_boneguy.cpp_CBoneGuy_getCarryObjToBodyXForm_FUN_004186b0
   core_boneguy.cpp_CBoneGuy_getTargetPoints_FUN_004193c0
   core_boneguy.cpp_CBoneGuy_process_FUN_004179b0
+  core_boneguy.cpp_CBoneGuy_renderTransparent_FUN_00418f90
   core_boneguy.cpp_CBoneGuy_updatePickupBehavior_FUN_00418930
   core_boneguy.cpp_CSkeletonDemon_dtor_FUN_0041a950
   core_boneguy.cpp_CSkeletonForest_dtor_FUN_0041aa70
@@ -1461,9 +1540,12 @@ Functions:
   core_boxactor.cpp_CBoxActor_constrainToExtents_FUN_004201a0
   core_boxactor.cpp_CBoxActor_getBoundingBox_FUN_0041fb30
   core_boxactor.cpp_CBoxActor_process_FUN_0041f360
+  core_boxactor.cpp_CBoxActor_renderOpaque_FUN_0041f8e0
+  core_boxactor.cpp_CBoxActor_renderTransparent_FUN_0041f9f0
   core_boxactor.cpp_CBoxActor_resolveRayPush_FUN_0041ff20
   core_boxactor.cpp_CBoxActor_setupPhysicsBox_FUN_0041f1e0
   core_boxactor.cpp_CLightActor_process_FUN_00420420
+  core_boxactor.cpp_CLightActor_setupLightModel_FUN_004208d0
   core_bugs.cpp_CBugs_applySwarmTranslation_FUN_00423fb0
   core_bugs.cpp_CBugs_attackSwarmTarget_FUN_00422570
   core_bugs.cpp_CBugs_ctor_FUN_00420ea0
@@ -1492,6 +1574,7 @@ Functions:
   core_chain.cpp_CChain_getBoundingBox_FUN_0042a860
   core_chain.cpp_CChain_getTargetBoneWorldPosition_FUN_00429420
   core_chain.cpp_CChain_process_FUN_004298f0
+  core_chain.cpp_CChain_renderTransparent_FUN_0042a280
   core_chain.cpp_CChain_setup_FUN_004294a0
   core_charactr.cpp_CCharacter_addDamageDecal_FUN_0042f770
   core_charactr.cpp_CCharacter_applyLookAt_FUN_00433000
@@ -1519,8 +1602,11 @@ Functions:
   core_charactr.cpp_CCharacter_processSmoking_FUN_00433c60
   core_charactr.cpp_CCharacter_processWalking_FUN_00431660
   core_charactr.cpp_CCharacter_renderAttachedModels_FUN_0042e3a0
+  core_charactr.cpp_CCharacter_renderBackground_FUN_0042e300
   core_charactr.cpp_CCharacter_renderBurn_FUN_0042f010
   core_charactr.cpp_CCharacter_renderCollision_FUN_0042d9f0
+  core_charactr.cpp_CCharacter_renderOpaque_FUN_0042e220
+  core_charactr.cpp_CCharacter_renderTransparent_FUN_0042f510
   core_charactr.cpp_CCharacter_setOrientation_FUN_00433220
   core_charactr.cpp_CCharacter_setWalkTarget_FUN_00431470
   core_charactr.cpp_CCharacter_spawnBloodAtBone_FUN_0042fe90
@@ -1553,16 +1639,22 @@ Functions:
   core_cow.cpp_CZombieCow_dtor_FUN_00445ae0
   core_cow.cpp_CZombieCow_getTargetPoints_FUN_00445a70
   core_cow.cpp_CZombieCow_process_FUN_00445130
+  core_crate.cpp_CCrate_explode_FUN_004461c0
   core_crate.cpp_CCrate_getBoundingBox_FUN_004460b0
   core_crate.cpp_CCrate_getTargetPoints_FUN_004460f0
+  core_crate.cpp_CCrate_process_FUN_00445d70
+  core_crate.cpp_CCrate_renderOpaque_FUN_00445fa0
+  core_crate.cpp_CCrate_setup_FUN_00445c30
   core_curtain.cpp_CCurtain_ctor_FUN_00446350
   core_curtain.cpp_CCurtain_process_FUN_00447830
+  core_curtain.cpp_CCurtain_renderMesh_FUN_00448060
   core_curtain.cpp_CCurtain_setup_FUN_004464c0
   core_curtain.cpp_CCurtain_solveConstraints_FUN_00446d50
   core_curtain.cpp_CCurtain_updateLocalPositions_FUN_00446c60
   core_curtain.cpp_CCurtain_updateWorldPositions_FUN_00446b50
   core_darkwolf.cpp_CDarkwolf_dtor_FUN_005990d0
   core_darkwolf.cpp_CDarkwolf_process_FUN_005989e0
+  core_darkwolf.cpp_CDarkwolf_renderOpaque_FUN_00598e00
   core_darkwolf.cpp_CWhitewolf_dtor_FUN_00599030
   core_dcamera.cpp_CDemonCamera_beginBackgroundScene_FUN_00449840
   core_dcamera.cpp_CDemonCamera_blendFogPlanes_FUN_0044ff10
@@ -1641,12 +1733,15 @@ Functions:
   core_door.cpp_CDoor_getMoveType_FUN_00465380
   core_door.cpp_CDoor_getOpenStandPos_FUN_004650a0
   core_door.cpp_CDoor_process_FUN_004642f0
+  core_door.cpp_CDoor_renderBackground_FUN_00464b40
+  core_door.cpp_CDoor_renderOpaque_FUN_00464a60
   core_door.cpp_CDoor_reposition_FUN_00463d80
   core_dpart.cpp_CDemonPart_calculateFaceNormals_FUN_00466470
   core_dpart.cpp_CDemonPart_loadFromFile_FUN_00466540
   core_drip.cpp_CDrip_ctor_FUN_0046ea50
   core_drip.cpp_CDrip_getBoundingBox_FUN_0046f1f0
   core_drip.cpp_CDrip_process_FUN_0046ecf0
+  core_drip.cpp_CDrip_renderOpaque_FUN_0046f150
   core_dskybox.cpp_renderSkyDome_FUN_0046f480
   core_dstrendr.cpp_renderTexturedAlphaMMXScanline_FUN_0046fa57
   core_dstrendr.cpp_renderTexturedDecalMMXScanline_FUN_0047090d
@@ -1671,8 +1766,10 @@ Functions:
   core_elephant.cpp_CElephantGun_onFired_FUN_00487560
   core_elephant.cpp_CElephantGun_process_FUN_00486c30
   core_elephant.cpp_CElephantGun_renderAimBeam_FUN_004876d0
+  core_emitter.cpp_CEmitter_getRandomBoundingBoxPoint_FUN_00488ea0
   core_emitter.cpp_CEmitter_launchFireballAtHero_FUN_00487c80
   core_emitter.cpp_CEmitter_process_FUN_00487eb0
+  core_emitter.cpp_CEmitter_renderBackground_FUN_00488ac0
   core_emitter.cpp_CEmitter_renderOpaque_FUN_004889b0
   core_enemy.cpp_CEnemy_canSeeTarget_FUN_00489600
   core_enemy.cpp_CEnemy_dtor_FUN_0041aba0
@@ -1687,8 +1784,11 @@ Functions:
   core_exorcism.cpp_CExorcism_getMuzzlePoint_FUN_0048b5d0
   core_exorcism.cpp_CExorcism_process_FUN_0048a420
   core_filmreel.cpp_CFilmProjector_ctor_FUN_00496460
+  core_filmreel.cpp_CFilmProjector_renderOpaque_FUN_00496740
   core_filmreel.cpp_CFilmReel_ctor_FUN_00496170
   core_filmreel.cpp_CFilmReel_getBoundingBox_FUN_004963f0
+  core_filmreel.cpp_CFilmReel_renderOpaque_FUN_004962e0
+  core_filmreel.cpp_CFilmReel_setup_FUN_004961e0
   core_fire.cpp_CBulletHole_init_FUN_00497290
   core_fire.cpp_CBulletHole_process_FUN_00497540
   core_fire.cpp_CBulletHole_render_FUN_00497610
@@ -1736,9 +1836,12 @@ Functions:
   core_fire.cpp_spawnDiseaseBugs_FUN_0049cca0
   core_firestff.cpp_CFirestaff_ctor_FUN_004a4ad0
   core_firestff.cpp_CFirestaff_process_FUN_004a4dc0
+  core_flame.cpp_CFlame_renderBackground_FUN_004a6a50
   core_flame.cpp_CFlame_renderTransparent_FUN_004a6090
   core_flamecan.cpp_CFlameCan_getBoundingBox_FUN_004a7440
   core_flamecan.cpp_CFlameCan_getTargetPoints_FUN_004a7300
+  core_flamecan.cpp_CFlameCan_renderOpaque_FUN_004a7230
+  core_flamecan.cpp_CFlameCan_setup_FUN_004a6fa0
   core_flashlit.cpp_CFlashlight_getMuzzlePoint_FUN_004a7600
   core_flashlit.cpp_hitTestSectionTab_FUN_004a80d0
   core_flashlit.cpp_loadNotesBitmaps_FUN_004a7d70
@@ -1777,16 +1880,21 @@ Functions:
   core_gargoyle.cpp_CGargoyle_process_FUN_004c5350
   core_gargoyle.cpp_CGargoyle_shouldMove_FUN_004c51a0
   core_gasmask.cpp_CGasMask_getBoundingBox_FUN_004c67c0
+  core_gasmask.cpp_CGasMask_renderOpaque_FUN_004c66e0
   core_ghoul.cpp_CGhoul_canBeAttracted_FUN_004c8dd0
   core_ghoul.cpp_CGhoul_dtor_FUN_004c9ab0
   core_ghoul.cpp_CGhoul_getTargetPoint_FUN_004c90b0
   core_ghoul.cpp_CGhoul_getTargetPoints_FUN_004c97e0
   core_ghoul.cpp_CGhoul_process_FUN_004c6eb0
   core_glass.cpp_CGlass_ctor_FUN_004c9ba0
+  core_glass.cpp_CGlass_renderBackground_FUN_004cab40
   core_glass.cpp_CGlass_renderBrokenGlass_FUN_004ca940
+  core_glass.cpp_CGlass_renderOpaque_FUN_004ca5a0
+  core_glass.cpp_CGlass_renderTransparent_FUN_004ca770
   core_glass.cpp_CGlass_setup_FUN_004c9ce0
   core_glass.cpp_CGlass_shatter_FUN_004cc040
   core_goggles.cpp_CGoggles_getBoundingBox_FUN_004cc840
+  core_goggles.cpp_CGoggles_renderOpaque_FUN_004cc760
   core_gore.cpp_CBloodParticle_render_FUN_004ccbe0
   core_gore.cpp_CBloodParticle_setupRenderState_FUN_004ccaf0
   core_gore.cpp_CFootstep_ctor_FUN_004cf1a0
@@ -1794,12 +1902,17 @@ Functions:
   core_gore.cpp_CGore_spawnBloodBurst_FUN_004ce9c0
   core_gore.cpp_getBloodColorParams_FUN_004cc970
   core_grave.cpp_CGrave_getBoundingBox_FUN_004cf6e0
+  core_grave.cpp_CGrave_renderBackground_FUN_004cf4e0
+  core_grave.cpp_CGrave_renderOpaque_FUN_004cf430
   core_ground.cpp_CGround_getNormalAtPosition_FUN_004d0c30
   core_gun.cpp_CGun_fire_FUN_004d0fc0
+  core_heal.cpp_CHeal_fire_FUN_004d1a10
   core_health.cpp_CHealthItem_getBoundingBox_FUN_004d1fa0
+  core_health.cpp_CHealthItem_renderOpaque_FUN_004d1f10
   core_hecaitmx.cpp_CHecaitomix_dtor_FUN_00598670
   core_hecaitmx.cpp_CHecaitomix_getTargetPoints_FUN_00598600
   core_hecaitmx.cpp_CHecaitomix_process_FUN_00597f40
+  core_hecaitmx.cpp_CHecaitomix_renderTransparent_FUN_00598480
   core_hero.cpp_CHero_dtor_FUN_004d2620
   core_hero.cpp_CHero_findItemUseTarget_FUN_004d3b20
   core_hero.cpp_CHero_getGrabbed_FUN_004d2af0
@@ -1817,6 +1930,7 @@ Functions:
   core_hino.cpp_CHino_getTargetPoints_FUN_0059d410
   core_hino.cpp_CHino_isHeroAtPlatform_FUN_0059d000
   core_hino.cpp_CHino_process_FUN_0059b960
+  core_hino.cpp_CHino_renderTransparent_FUN_0059d120
   core_hotdemon.cpp_CAngelDemon_dtor_FUN_004d6460
   core_hotdemon.cpp_CAngelForest_dtor_FUN_004d6580
   core_hotdemon.cpp_CAngelSpirit_dtor_FUN_004d64f0
@@ -1835,20 +1949,25 @@ Functions:
   core_kedward.cpp_CKedward_dtor_FUN_00591ab0
   core_kedward.cpp_CKedward_process_FUN_00590010
   core_keyactor.cpp_CKeyActor_getBoundingBox_FUN_004de9d0
+  core_keyactor.cpp_CKeyActor_renderOpaque_FUN_004de950
   core_ladder.cpp_CLadder_cacheRelativePosition_FUN_004dfa70
   core_ladder.cpp_CLadder_getBoundingBox_FUN_004df7c0
+  core_ladder.cpp_CLadder_renderOpaque_FUN_004df730
   core_ladder.cpp_CLadder_updatePositionFromMaster_FUN_004df930
   core_lever.cpp_CLever_getBoundingBox_FUN_004e0730
   core_lever.cpp_CLever_getHandlePosition_FUN_004e0770
   core_lever.cpp_CLever_isAccessibleFrom_FUN_004e0a30
+  core_lever.cpp_CLever_renderOpaque_FUN_004e0690
   core_lightsta.cpp_CLightStaff_fire_FUN_004e1070
   core_lightsta.cpp_CLightStaff_getMuzzlePoint_FUN_004e3de0
   core_lightsta.cpp_CLightStaff_process_FUN_004e2050
+  core_litecone.cpp_CLightCone_renderTransparent_FUN_004e40d0
   core_main.c_initializeGameSystems_FUN_004e44e0
   core_mattnntt.cpp_CMattanntote_ctor_FUN_00591ba0
   core_mattnntt.cpp_CMattanntote_dtor_FUN_00593ca0
   core_mattnntt.cpp_CMattanntote_getCarryObjToBodyXForm_FUN_00593ae0
   core_mattnntt.cpp_CMattanntote_process_FUN_00591f30
+  core_mattnntt.cpp_CMattanntote_renderTransparent_FUN_00593710
   core_melee.cpp_CMelee_process_FUN_004e73e0
   core_menu.cpp_configureCustomKeyBindings_FUN_004eae80
   core_menu.cpp_configureCustomKeys_FUN_004e8f80
@@ -1874,6 +1993,7 @@ Functions:
   core_morph.cpp_CMorphModel_setFaceListFromTriangles_FUN_004fa1c0
   core_morph.cpp_CMorph_getReady_FUN_004fac10
   core_motion.cpp_CMotionController_advanceFrameToExitPoint_FUN_004fc680
+  core_motion.cpp_CMotionController_render_FUN_004fcdc0
   core_motion.cpp_CMotionList_load_FUN_004fb280
   core_netgame.cpp_CNetGame_addPlayer_FUN_00505950
   core_netgame.cpp_CNetGame_applyNewGameSettings_FUN_00506b00
@@ -1889,10 +2009,12 @@ Functions:
   core_npc.cpp_CNPC_ctor_FUN_00508f40
   core_npc.cpp_CNPC_dtor_FUN_00509af0
   core_npc.cpp_CNPC_process_FUN_00509120
+  core_npc.cpp_CNPC_renderTransparent_FUN_005095f0
   core_particle.cpp_CParticle_process_FUN_00509f30
   core_passngr.cpp_CPassenger_ctor_FUN_0050a450
   core_passngr.cpp_CPassenger_dtor_FUN_0050a530
   core_passngr.cpp_CPassenger_process_FUN_0050a7d0
+  core_passngr.cpp_CPassenger_renderOpaque_FUN_0050a9b0
   core_path.cpp_CPathMap_dtor_FUN_0050ad40
   core_path.cpp_CPathMap_findPathToDestination_FUN_0050baa0
   core_path.cpp_CPathMap_getDirection_FUN_0050ae20
@@ -1904,6 +2026,8 @@ Functions:
   core_path.cpp_resetAllPathMaps_FUN_0050cf60
   core_pendulum.cpp_CPendulum_ctor_FUN_0050dd00
   core_pendulum.cpp_CPendulum_getBoundingBox_FUN_0050eef0
+  core_pendulum.cpp_CPendulum_renderOpaque_FUN_0050ee70
+  core_pendulum.cpp_CPendulum_setup_FUN_0050de10
   core_pendulum.cpp_CPendulum_testCollisionWithActor_FUN_0050df70
   core_pendulum.cpp_CPendulum_updateSwing_FUN_0050e700
   core_platfrm.cpp_CPlatform_attachActor_FUN_00512aa0
@@ -1912,6 +2036,8 @@ Functions:
   core_platfrm.cpp_CPlatform_getBoundingBox_FUN_005123e0
   core_platfrm.cpp_CPlatform_isActorOnPlatform_FUN_005127f0
   core_platfrm.cpp_CPlatform_process_FUN_005114f0
+  core_platfrm.cpp_CPlatform_renderBackground_FUN_00512200
+  core_platfrm.cpp_CPlatform_renderOpaque_FUN_005120b0
   core_platfrm.cpp_CPlatform_updateAttachedActors_FUN_00512be0
   core_prye.cpp_CPrye_aimLeftPistol_FUN_00523800
   core_prye.cpp_CPrye_applyArmAimRotation_FUN_0051ee10
@@ -1938,6 +2064,7 @@ Functions:
   core_pryemorp.cpp_CPryeMorph_ctor_FUN_005273b0
   core_pryemorp.cpp_CPryeMorph_dtor_FUN_005274e0
   core_pryemorp.cpp_CPryeMorph_process_FUN_00527780
+  core_pryemorp.cpp_CPryeMorph_renderOpaque_FUN_00527970
   core_rifle.cpp_CRifle_fire_FUN_00527d70
   core_rifle.cpp_CRifle_getMuzzlePoint_FUN_00527ca0
   core_rifle.cpp_CRifle_onFired_FUN_005284d0
@@ -1967,6 +2094,7 @@ Functions:
   core_set.cpp_CDemonSet_processActors_FUN_005353e0
   core_set.cpp_CDemonSet_process_FUN_00539c50
   core_set.cpp_CDemonSet_removeCoronaGlobe_FUN_00537320
+  core_set.cpp_CDemonSet_renderBackgroundActors_FUN_005346b0
   core_set.cpp_CDemonSet_renderEnvMapPrimitives_FUN_0053a450
   core_set.cpp_CDemonSet_renderEnvMapTriangles_FUN_0053a6c0
   core_set.cpp_CDemonSet_renderGogglesView_FUN_005365c0
@@ -1979,6 +2107,7 @@ Functions:
   core_set.cpp_CDemonSet_setCameraView_FUN_00534890
   core_set.cpp_CDemonSet_setupMirrorRendering_FUN_0053adf0
   core_set.cpp_updateHighlightedActors_FUN_00532630
+  core_setcolid.cpp_CDemonSet_castVoxelShadow_FUN_0053ee00
   core_setcolid.cpp_CDemonSet_isPointInWater_FUN_0053ef60
   core_setcolid.cpp_CDemonSet_iterativeRaycast_FUN_0053cff0
   core_setcolid.cpp_CDemonSet_notifyDamageListeners_FUN_0053ed10
@@ -1988,6 +2117,7 @@ Functions:
   core_setcolid.cpp_CDemonSet_refinedRaycast_FUN_0053ce80
   core_setcolid.cpp_CDemonSet_testCylinderCollision_FUN_0053de10
   core_setcolid.cpp_CDemonSet_testOBBCylinderCollision_FUN_0053da90
+  core_setcolid.cpp_CDemonSet_transferVoxelShadow_FUN_0053eea0
   core_setdir.cpp_CDemonSet_evaluateVirtualDirector_FUN_0053f940
   core_setdir.cpp_CDemonSet_isPointInVdirBox_FUN_00541350
   core_setdir.cpp_CDemonSet_renderVirtualDirectors_FUN_00540eb0
@@ -2005,6 +2135,7 @@ Functions:
   core_shadow.cpp_CShadow_processChainConstraint_FUN_00545c80
   core_shadow.cpp_CShadow_processDamage_FUN_005459b0
   core_shadow.cpp_CShadow_process_FUN_005438d0
+  core_shadow.cpp_CShadow_renderTransparent_FUN_00545710
   core_shadow.cpp_CSpiritShadow_dtor_FUN_005460b0
   core_shotgun.cpp_CShadowsc_dtor_FUN_00546f40
   core_shotgun.cpp_CShadowsc_getTargetPoints_FUN_00546ed0
@@ -2012,6 +2143,7 @@ Functions:
   core_simbox.cpp_CSimBox_ctor_FUN_005471c0
   core_simbox.cpp_CSimBox_getBoundingBox_FUN_00547620
   core_simbox.cpp_CSimBox_process_FUN_005473c0
+  core_simbox.cpp_CSimBox_renderOpaque_FUN_005475a0
   core_simbox.cpp_CSimBox_setup_FUN_00547280
   core_skeleton.cpp_CDeformableModelInstance_accumulateScaledRootMotion_FUN_0054efa0
   core_skeleton.cpp_CDeformableModelInstance_aimBoneAtTarget_FUN_0054dfd0
@@ -2060,15 +2192,18 @@ Functions:
   core_spike.cpp_CSpike_ctor_FUN_00566860
   core_spike.cpp_CSpike_getBoundingBox_FUN_00566e30
   core_spike.cpp_CSpike_process_FUN_00566a80
+  core_spike.cpp_CSpike_renderOpaque_FUN_00566db0
   core_spike.cpp_CSpike_setup_FUN_005669a0
   core_spike.cpp_CSpike_testCollisionWithCharacters_FUN_00566fd0
   core_spirbear.cpp_CSpiritBear_dtor_FUN_0059b540
   core_spirbear.cpp_CSpiritBear_process_FUN_0059ae00
+  core_spirbear.cpp_CSpiritBear_renderOpaque_FUN_0059b2e0
   core_spireagl.cpp_CSpiritEagle_ctor_FUN_005991d0
   core_spireagl.cpp_CSpiritEagle_dtor_FUN_00599e40
   core_spireagl.cpp_CSpiritEagle_process_FUN_00599540
   core_spirindi.cpp_CSpiritIndian_dtor_FUN_0059a970
   core_spirindi.cpp_CSpiritIndian_process_FUN_0059a2b0
+  core_spirindi.cpp_CSpiritIndian_renderOpaque_FUN_0059a760
   core_stairs.cpp_CStairs_ctor_FUN_005683b0
   core_stairs.cpp_CStairs_customRayIntersect_FUN_00568570
   core_storm.cpp_CStorm_fire_FUN_00568b50
@@ -2076,9 +2211,11 @@ Functions:
   core_styldemo.cpp_CStylerDemon_getCarryObjToBodyXForm_FUN_005a07c0
   core_styldemo.cpp_CStylerDemon_getTargetPoints_FUN_005a06c0
   core_styldemo.cpp_CStylerDemon_process_FUN_0059e600
+  core_styldemo.cpp_CStylerDemon_renderOpaque_FUN_005a01c0
   core_styldemo.cpp_CStylerDemon_tryAttack_FUN_005a0480
   core_styler.cpp_CStyler_dtor_FUN_0059df60
   core_styler.cpp_CStyler_process_FUN_0059d9e0
+  core_styler.cpp_CStyler_renderOpaque_FUN_0059ddb0
   core_tawiscara.cpp_CTawiscara_dtor_FUN_00596570
   core_tawiscara.cpp_CTawiscara_getTargetPoints_FUN_00596310
   core_tawiscara.cpp_CTawiscara_processChainConstraint_FUN_00596380
@@ -2094,6 +2231,7 @@ Functions:
   core_toxhand.cpp_CTheHand_process_FUN_0056c140
   core_trap.cpp_CTrap_getBoundingBox_FUN_0056d0f0
   core_trap.cpp_CTrap_process_FUN_0056cde0
+  core_trap.cpp_CTrap_renderOpaque_FUN_0056d000
   core_trash.cpp_CTrash_getBoundingBox_FUN_0056de10
   core_trash.cpp_CTrash_process_FUN_0056d360
   core_trash.cpp_CTrash_renderOpaque_FUN_0056dd30
@@ -2105,11 +2243,11 @@ Functions:
   core_tvbat.cpp_CTVBat_dtor_FUN_005761a0
   core_tvbat.cpp_CTVBat_getBoundingBox_FUN_00576070
   core_tvbat.cpp_CTVBat_process_FUN_00575380
+  core_tvbat.cpp_CTVBat_renderOpaque_FUN_00575fe0
   core_vecdir.cpp_convertDirectionVectorToEulerAngles_FUN_00576250
   core_vessel.cpp_CCryptVessel_getBoundingBox_FUN_00577110
   core_vessel.cpp_CCryptVessel_process_FUN_005766b0
   core_vessel.cpp_CCryptVessel_renderOpaque_FUN_00576c90
-  core_vessel.cpp_CCryptVessel_setup_FUN_005764b0
   core_water.cpp_CWater_calculateVisibleTiles_FUN_00577290
   core_wateract.cpp_CWaterActor_ctor_FUN_00577d90
   core_wateract.cpp_CWaterActor_customRayIntersect_FUN_00578d30
@@ -2120,6 +2258,8 @@ Functions:
   core_weapon.cpp_CWeapon_getMuzzlePoint_FUN_0057b820
   core_weapon.cpp_CWeapon_onDropped_FUN_0057b500
   core_weapon.cpp_CWeapon_renderAimBeam_FUN_0057bb60
+  core_weapon.cpp_CWeapon_renderOpaque_FUN_0057af80
+  core_weapon.cpp_CWeapon_renderTransparent_FUN_0057b040
   core_weapon.cpp_CWeapon_setupPhysicsBox_FUN_0057ba10
   core_weapon.cpp_CWeapon_updateLighting_FUN_0057b5c0
   core_weather.cpp_CWeather_createLightningStrike_FUN_0057c2e0
@@ -2364,12 +2504,12 @@ Functions:
   wincore_winrun.cpp_winMain_FUN_00581080
 
 ====================================================================================================
-TYPE: unrolled_memcpy (1603 occurrences)
+TYPE: unrolled_memcpy (1631 occurrences)
 ====================================================================================================
 
 Unique patterns:
    727x  for (...; != 0; ... + -1)
-   574x  field-by-field struct copy
+   602x  field-by-field struct copy
    296x  MOVSD.REP
      2x  MOVSB.REP
      2x  for (X = N >> 2; ...) { } for (Y = N & 3; ...)
@@ -3010,676 +3150,30 @@ Functions:
   wincore_winrun.cpp_pollController_FUN_00581f50
 
 ====================================================================================================
-TYPE: stack_ref (1490 occurrences)
+TYPE: unknown_field (1268 occurrences)
 ====================================================================================================
 
 Unique patterns:
-    45x  &stack0xffffffc4
-    42x  &stack0xffffffd8
-    39x  &stack0xffffffc0
-    37x  &stack0xffffffdc
-    37x  &stack0xfffffff4
-    37x  &stack0xffffff98
-    36x  &stack0x00000000
-    34x  &stack0xffffffd0
-    33x  &stack0xffffffa8
-    30x  &stack0xfffffff0
-    28x  &stack0xffffffb4
-    28x  &stack0xffffffb8
-    28x  &stack0xffffffd4
-    27x  &stack0xffffffbc
-    26x  &stack0xffffffb0
-    26x  &stack0xffffff90
-    25x  &stack0xffffffe4
-    25x  &stack0xffffffac
-    24x  &stack0xffffffc8
-    20x  &stack0xffffffcc
-
-Functions:
-  cockpit_ckptutil.c_loadACTToIndexedPalette_FUN_00435010
-  cockpit_ckptutil.c_loadEdgeListFile_FUN_004367e0
-  cockpit_drawsurf.cpp_CDrawSurface_drawTextCenteredBothPrintf_FUN_0046a1b0
-  cockpit_drawsurf.cpp_CDrawSurface_drawTextCenteredFullSurfacePrintf_FUN_0046a660
-  cockpit_drawsurf.cpp_CDrawSurface_drawTextCenteredFullWidthPrintf_FUN_0046a510
-  cockpit_drawsurf.cpp_CDrawSurface_drawTextCenteredInAreaPrintf_FUN_0046a360
-  cockpit_drawsurf.cpp_CDrawSurface_drawTextCenteredInAreaWithWidthPrintf_FUN_0046a450
-  cockpit_drawsurf.cpp_CDrawSurface_drawTextCenteredInBoundsPrintf_FUN_0046a280
-  cockpit_drawsurf.cpp_CDrawSurface_drawTextCenteredPrintf_FUN_0046a010
-  cockpit_drawsurf.cpp_CDrawSurface_drawTextRightAlignedPrintf_FUN_00469e70
-  cockpit_drawsurf.cpp_CDrawSurface_drawTextRightAlignedVCenteredPrintf_FUN_0046a0e0
-  cockpit_drawsurf.cpp_CDrawSurface_drawTextRightAlignedVariantPrintf_FUN_00469f40
-  cockpit_drawsurf.cpp_testDrawingSurface_FUN_0046a750
-  cockpit_pkbitmap.cpp_CPackedBitmap_applyACTPalette_FUN_0050fce0
-  cockpit_pkbitmap.cpp_loadPBGFile_FUN_00510430
-  cockpit_pkbitmap.cpp_parsePBGFile_FUN_005102b0
-  cockpit_pkbmpset.cpp_CPackedBitmapSet_loadACTAndApplyToBitmapSet_FUN_00510e70
-  cockpit_pkbmpset.cpp_CPackedBitmapSet_loadJoinedRAW_FUN_00510810
-  core_actor.cpp_CDemonActor_getAllowedMeleeAttackTypes_FUN_00409db0
-  core_actor.cpp_CDemonActor_getWorldBoundingBox_FUN_00408f00
-  core_actor.cpp_CDemonActor_localToWorldPoint_FUN_00408b80
-  core_actor.cpp_CDemonActor_processFootstepAtOffset_FUN_0040c990
-  core_actor.cpp_CDemonActor_processMeleeHit_FUN_00409f60
-  core_actor.cpp_CDemonActor_rayIntersect_FUN_004091b0
-  core_ammo.cpp_CAmmo_renderOpaque_FUN_0040df20
-  core_ammobox.cpp_CAmmoBox_renderOpaque_FUN_0040e810
-  core_asgaya.cpp_CAsgaya_process_FUN_005a0be0
-  core_baal.cpp_CBaal_chooseAttack_FUN_00597700
-  core_baal.cpp_CBaal_renderTransparent_FUN_00597970
-  core_bat.cpp_CBat_process_FUN_0040f010
-  core_battery.cpp_CBattery_renderOpaque_FUN_0040f590
-  core_bird.cpp_CBird_process_FUN_0040fb40
-  core_bmppuzzl.cpp_CAudioRecPuzzle_renderReel_FUN_00412c50
-  core_bodypart.cpp_CBodyPart_addFire_FUN_00416750
-  core_bodypart.cpp_CBodyPart_applyRotation_FUN_00415e30
-  core_bodypart.cpp_CBodyPart_processFires_FUN_00415570
-  core_bodypart.cpp_CBodyPart_setupPhysicsBox_FUN_00416970
-  core_boneguy.cpp_CBaalSkel_process_FUN_00419b40
-  core_boneguy.cpp_CBoneGuy_ctor_FUN_00417400
-  core_boneguy.cpp_CBoneGuy_getCarryObjToBodyXForm_FUN_004186b0
-  core_boneguy.cpp_CBoneGuy_process_FUN_004179b0
-  core_boneguy.cpp_CBoneGuy_updatePickupBehavior_FUN_00418930
-  core_boneguy.cpp_getLocalBoundingBoxCenter_FUN_00416e90
-  core_boneguy.cpp_getWorldBoundingBoxCenter_FUN_00416f50
-  core_boneguy.cpp_hsvToRgb_FUN_00417240
-  core_box.cpp_CBoundingBox3D_doesSphereIntersect_FUN_0041eed0
-  core_box.cpp_CBox_processPhysics_FUN_0041b470
-  core_box.cpp_CBox_setupN_FUN_0041b030
-  core_box.cpp_CBox_updateTransform_FUN_0041b1d0
-  core_boxactor.cpp_CBoxActor_constrainToExtents_FUN_004201a0
-  core_boxactor.cpp_CBoxActor_setupPhysicsBox_FUN_0041f1e0
-  core_boxactor.cpp_CLightActor_process_FUN_00420420
-  core_bugs.cpp_CBugs_findNextSwarmVertex_FUN_004239c0
-  core_bugs.cpp_CBugs_renderOpaque_FUN_004215f0
-  core_burncrss.cpp_CBurncross_fire_FUN_00424550
-  core_burncrss.cpp_CBurncross_process_FUN_00424e30
-  core_carved.cpp_CCarved_canBeAttracted_FUN_004286c0
-  core_carved.cpp_CCarved_getCarryObjToBodyXForm_FUN_00427780
-  core_carved.cpp_CCarved_process_FUN_00425da0
-  core_carved.cpp_CCarved_resetChaseState_FUN_00429090
-  core_carved.cpp_getObjectGrabPointLocal_FUN_00425620
-  core_carved.cpp_getObjectGrabPointWorld_FUN_004256e0
-  core_carved.cpp_getObjectHeightScale_FUN_00425580
-  core_chain.cpp_CChain_getBoundingBox_FUN_0042a860
-  core_chain.cpp_CChain_process_FUN_004298f0
-  core_charactr.cpp_CCharacter_archive_FUN_0042b450
-  core_charactr.cpp_CCharacter_attractActorToward_FUN_00430870
-  core_charactr.cpp_CCharacter_dismemberPartInternal_FUN_00430590
-  core_charactr.cpp_CCharacter_dismember_FUN_004300e0
-  core_charactr.cpp_CCharacter_explode_FUN_0042ffe0
-  core_charactr.cpp_CCharacter_moveAndCollide_FUN_0042c230
-  core_charactr.cpp_CCharacter_processCharacter_FUN_0042cd70
-  core_charactr.cpp_CCharacter_renderAttachedModels_FUN_0042e3a0
-  core_charactr.cpp_CCharacter_renderEthereal_FUN_0042f310
-  core_charactr.cpp_CCharacter_testDamageLine_FUN_00430a30
-  core_charactr.cpp_CCharacter_updateCarriedObjects_FUN_00431d10
-  core_charactr.cpp_CCharacter_walkToPoint_FUN_0042b9e0
-  core_cloth.cpp_CCloth_initializeConnections_FUN_0043c8a0
-  core_cloth.cpp_CCloth_renderBone_FUN_0043f160
-  core_cloth.cpp_CCloth_setup_FUN_0043cb00
-  core_construc.cpp_CConstruct_process_FUN_00442a20
-  core_course.cpp_CCourse_evaluate_FUN_00444ac0
-  core_crate.cpp_CCrate_getTargetPoints_FUN_004460f0
-  core_crate.cpp_CCrate_renderOpaque_FUN_00445fa0
-  core_crate.cpp_CCrate_setup_FUN_00445c30
-  core_curtain.cpp_CCurtain_process_FUN_00447830
-  core_curtain.cpp_CCurtain_renderMesh_FUN_00448060
-  core_curtain.cpp_CCurtain_setup_FUN_004464c0
-  core_curtain.cpp_CCurtain_updateWorldPositions_FUN_00446b50
-  core_darkwolf.cpp_CDarkwolf_process_FUN_005989e0
-  core_dcamera.cpp_CDemonCamera_computeVisibleFrustumBounds_FUN_00450e10
-  core_dcamera.cpp_CDemonCamera_precomputeLight_FUN_0044aa20
-  core_dcamera.cpp_CDemonCamera_renderLightCoronas_FUN_0044d800
-  core_dcamera.cpp_CDemonCamera_screenToWorldWithAlpha_FUN_0044a210
-  core_dcamera.cpp_CDemonCamera_transformVectorWithAlpha_FUN_0044a7e0
-  core_dcamera.cpp_CDemonCamera_worldToScreenWithFrustumCull_FUN_0044a3e0
-  core_dcamera.cpp_renderCoronaProjectedTextureScanline_FUN_0044d4e0
-  core_demnfolk.cpp_CDemnfolk_canBeAttracted_FUN_00458530
-  core_demnfolk.cpp_CDemnfolk_getCarryObjToBodyXForm_FUN_00457300
-  core_demnfolk.cpp_CDemnfolk_processPickup_FUN_00457740
-  core_demnfolk.cpp_CDemnfolk_process_FUN_00455080
-  core_demnfolk.cpp_getObjectGrabPointLocal_FUN_00454820
-  core_demnfolk.cpp_getObjectGrabPointWorld_FUN_004548e0
-  core_demnfolk.cpp_getObjectHeightScale_FUN_00454780
-  core_dest.cpp_CActorDestination_getBoundingBox_FUN_00459410
-  core_dest.cpp_CActorDestination_process_FUN_004591f0
-  core_dimage.cpp_CDemonImage_load_FUN_0045b300
-  core_dlight.cpp_CDemonLight_renderLightBloomQuad_FUN_0045d530
-  core_dlight.cpp_CDemonLight_renderRadialVolumetricScattering_FUN_0045e6a0
-  core_door.cpp_CDoor_getHandlePosition_FUN_00464c10
-  core_dskybox.cpp_renderSkyDome_FUN_0046f480
-  core_dtrace.cpp_CDemonRaytrace_loadBinary_FUN_00473940
-  core_dtrace.cpp_CDemonRaytrace_rayIntersection_FUN_00473bc0
-  core_dtrace.cpp_CDemonRaytrace_rayVoxelGridTest_FUN_00474400
-  core_dtrace.cpp_CDemonRaytrace_rayVoxelIntersection_FUN_00473cd0
-  core_dtrace.cpp_CDemonRaytrace_restoreShadowBitFromBuffer_FUN_004785c0
-  core_dtrace.cpp_CDemonRaytrace_setVoxelShadowBit_FUN_004784a0
-  core_dtrace.cpp_CDemonRaytrace_worldPositionToGridCoords_FUN_00477a10
-  core_dtrace.cpp_CDemonRaytrace_worldPositionToVoxelCoords_FUN_00477ac0
-  core_dynamite.cpp_CDynamite_process_FUN_0047b270
-  core_elephant.cpp_CElephantGun_process_FUN_00486c30
-  core_emitter.cpp_CEmitter_getRandomBoundingBoxPoint_FUN_00488ea0
-  core_emitter.cpp_CEmitter_process_FUN_00487eb0
-  core_emitter.cpp_CEmitter_renderOpaque_FUN_004889b0
-  core_enemy.cpp_CEnemy_canSeeTarget_FUN_00489600
-  core_enemy.cpp_CEnemy_getTargetPoint_FUN_00489530
-  core_enemy.cpp_CEnemy_getTargetPoints_FUN_00489300
-  core_enemy.cpp_CEnemy_spawnItems_FUN_00489c90
-  core_enemy.cpp_CEnemy_updateVictim_FUN_00489730
-  core_event.cpp_CEventList_executeCommand_FUN_0048c2e0
-  core_event.cpp_formatEventError_FUN_0048b7f0
-  core_exorcism.cpp_CExorcism_fire_FUN_0048b020
-  core_exorcism.cpp_CExorcism_process_FUN_0048a420
-  core_filmreel.cpp_CFilmReel_renderOpaque_FUN_004962e0
-  core_filmreel.cpp_CFilmReel_setup_FUN_004961e0
-  core_fire.cpp_CBulletHole_init_FUN_00497290
-  core_fire.cpp_CCrater_activate_FUN_0049d590
-  core_fire.cpp_CExplosion_render_FUN_0049c8e0
-  core_fire.cpp_CFireEffect_preloadTossAssets_FUN_004a4340
-  core_fire.cpp_CFireEffect_traceLaser_FUN_004a2e20
-  core_fire.cpp_CFireball_setupRenderState_FUN_004995a0
-  core_fire.cpp_CFirefly_render_FUN_00498b40
-  core_fire.cpp_CFirefly_setupRenderState_FUN_00498a10
-  core_fire.cpp_CGlassParticle_init_FUN_0049a650
-  core_fire.cpp_CLightningBolt_render_FUN_0049f520
-  core_fire.cpp_CRainDrop_render_FUN_004a1040
-  core_fire.cpp_CShell_process_FUN_004a0af0
-  core_fire.cpp_CSmokeParticle_process_FUN_00496e00
-  core_fire.cpp_CSmokeParticle_render_FUN_00496f60
-  core_fire.cpp_CSmokeParticle_setupRenderState_FUN_00496c60
-  core_fire.cpp_CSpark_render_FUN_004980b0
-  core_fire.cpp_CSpark_setupRenderState_FUN_00497f70
-  core_fire.cpp_spawnDiseaseBugs_FUN_0049cca0
-  core_flame.cpp_CFlame_renderBackground_FUN_004a6a50
-  core_flame.cpp_CFlame_renderTransparent_FUN_004a6090
-  core_flamecan.cpp_CFlameCan_getTargetPoints_FUN_004a7300
-  core_flamecan.cpp_CFlameCan_renderOpaque_FUN_004a7230
-  core_flamecan.cpp_CFlameCan_setup_FUN_004a6fa0
-  core_flies.cpp_CFlies_generateRandomPoint_FUN_004ae380
-  core_flies.cpp_CFlies_initFly_FUN_004ae280
-  core_flintlck.cpp_CFlintlock_fire_FUN_004ae850
-  core_game.cpp_CGame_beginFadeOut_FUN_004bd660
-  core_game.cpp_CGame_displayActStats_FUN_004bfb50
-  core_game.cpp_CGame_finishAct_FUN_004bfee0
-  core_game.cpp_CGame_processFrame_FUN_004b6f30
-  core_game.cpp_CGame_processHotkeys_FUN_004ba540
-  core_game.cpp_CGame_processPointAndClickControls_FUN_004c07b0
-  core_game.cpp_calculateIrisFadeCenter_FUN_004bd6a0
-  core_game.cpp_joinNetworkGame_FUN_004bf2e0
-  core_gasmask.cpp_CGasMask_renderOpaque_FUN_004c66e0
-  core_ghoul.cpp_CGhoul_canBeAttracted_FUN_004c8dd0
-  core_ghoul.cpp_CGhoul_process_FUN_004c6eb0
-  core_glass.cpp_CGlass_renderBackground_FUN_004cab40
-  core_glass.cpp_CGlass_renderBrokenGlass_FUN_004ca940
-  core_glass.cpp_CGlass_renderOpaque_FUN_004ca5a0
-  core_glass.cpp_CGlass_renderTransparent_FUN_004ca770
-  core_glass.cpp_CGlass_setup_FUN_004c9ce0
-  core_goggles.cpp_CGoggles_renderOpaque_FUN_004cc760
-  core_gore.cpp_CBloodParticle_setupRenderState_FUN_004ccaf0
-  core_gore.cpp_CBloodPool_render_FUN_004cdd30
-  core_gore.cpp_CGore_spawnBloodBurst_FUN_004ce9c0
-  core_grave.cpp_CGrave_getBoundingBox_FUN_004cf6e0
-  core_gun.cpp_CGun_fire_FUN_004d0fc0
-  core_heal.cpp_CHeal_fire_FUN_004d1a10
-  core_hero.cpp_CHero_tryInteract_FUN_004d2cf0
-  core_hino.cpp_CHino_isHeroAtPlatform_FUN_0059d000
-  core_inv.cpp_CInventory_renderItemModel_FUN_004dbe70
-  core_ladder.cpp_CLadder_cacheRelativePosition_FUN_004dfa70
-  core_lever.cpp_CLever_getHandlePosition_FUN_004e0770
-  core_lever.cpp_CLever_isAccessibleFrom_FUN_004e0a30
-  core_lever.cpp_CLever_renderOpaque_FUN_004e0690
-  core_lightsta.cpp_CLightStaff_fire_FUN_004e1070
-  core_lightsta.cpp_CLightStaff_process_FUN_004e2050
-  core_main.c_displayErrorAndQuit_FUN_004e4330
-  core_main.c_initializeGameSystems_FUN_004e44e0
-  core_mattnntt.cpp_CMattanntote_process_FUN_00591f30
-  core_melee.cpp_CMelee_process_FUN_004e73e0
-  core_mirror.cpp_computePlaneIntersection_FUN_004f3d30
-  core_moocow.cpp_CMooCow_process_FUN_004f8cc0
-  core_morph.cpp_CMorphModel_rotatePoints_FUN_004fa490
-  core_motion.cpp_CMotionController_render_FUN_004fcdc0
-  core_netgame.cpp_CNetGame_applyNewGameSettings_FUN_00506b00
-  core_npc.cpp_CNPC_process_FUN_00509120
-  core_npc.cpp_CNPC_renderTransparent_FUN_005095f0
-  core_passngr.cpp_CPassenger_process_FUN_0050a7d0
-  core_path.cpp_CPathMap_getDirection_FUN_0050ae20
-  core_path.cpp_renderPathMapsAtPosition_FUN_0050d050
-  core_pendulum.cpp_CPendulum_setup_FUN_0050de10
-  core_pendulum.cpp_CPendulum_testCollisionWithActor_FUN_0050df70
-  core_pendulum.cpp_CPendulum_updateSwing_FUN_0050e700
-  core_platfrm.cpp_CPlatform_ctor_FUN_005110e0
-  core_platfrm.cpp_CPlatform_isActorOnPlatform_FUN_005127f0
-  core_platfrm.cpp_CPlatform_process_FUN_005114f0
-  core_platfrm.cpp_CPlatform_renderBackground_FUN_00512200
-  core_platfrm.cpp_CPlatform_renderOpaque_FUN_005120b0
-  core_platfrm.cpp_CPlatform_updateAttachedActors_FUN_00512be0
-  core_prye.cpp_CPrye_canReachPickup_FUN_005267c0
-  core_prye.cpp_CPrye_computeWeaponAttachXForm_FUN_0051f490
-  core_prye.cpp_CPrye_doHeroAction_FUN_00525a20
-  core_prye.cpp_CPrye_getHandsMidpoint_FUN_0051c100
-  core_prye.cpp_CPrye_processMotionEvents_FUN_0051b550
-  core_prye.cpp_CPrye_renderOpaque_FUN_005220d0
-  core_prye.cpp_CPrye_setup_FUN_00518680
-  core_prye.cpp_CPrye_tryClimbLadder_FUN_00520df0
-  core_prye.cpp_CPrye_updateProceduralAnimation_FUN_0051c1c0
-  core_prye.cpp_CPrye_updateWeaponLayerActions_FUN_00524940
-  core_pryemorp.cpp_CPryeMorph_process_FUN_00527780
-  core_rifle.cpp_CRifle_fire_FUN_00527d70
-  core_set.cpp_CDemonSet_buildDisplayList_FUN_00539f30
-  core_set.cpp_CDemonSet_buildMirrorList_FUN_0053afa0
-  core_set.cpp_CDemonSet_gatherVisibleLights_FUN_005376e0
-  core_set.cpp_CDemonSet_precomputeLightVisibility_FUN_00533e60
-  core_set.cpp_CDemonSet_processActors_FUN_005353e0
-  core_set.cpp_CDemonSet_renderBackgroundActors_FUN_005346b0
-  core_set.cpp_CDemonSet_renderGogglesView_FUN_005365c0
-  core_set.cpp_CDemonSet_renderMonsterVisionView_FUN_00536990
-  core_set.cpp_CDemonSet_renderScene_FUN_00535da0
-  core_set.cpp_CDemonSet_setupMirrorRendering_FUN_0053adf0
-  core_setcolid.cpp_CDemonSet_castVoxelShadow_FUN_0053ee00
-  core_setcolid.cpp_CDemonSet_isPointInWater_FUN_0053ef60
-  core_setcolid.cpp_CDemonSet_iterativeRaycast_FUN_0053cff0
-  core_setcolid.cpp_CDemonSet_processCollisionTypes_FUN_0053bc80
-  core_setcolid.cpp_CDemonSet_raycast_FUN_0053ccc0
-  core_setcolid.cpp_CDemonSet_refinedRaycast_FUN_0053ce80
-  core_setcolid.cpp_CDemonSet_transferVoxelShadow_FUN_0053eea0
-  core_setdir.cpp_CDemonSet_evaluateVirtualDirector_FUN_0053f940
-  core_setutil.cpp_C3DSCamera_testSphereInFrustum_FUN_005420b0
-  core_setutil.cpp_C3DSLight_renderVolumetricSphere_FUN_005430e0
-  core_shadow.cpp_CShadow_processChainConstraint_FUN_00545c80
-  core_shadow.cpp_CShadow_process_FUN_005438d0
-  core_shadow.cpp_CShadow_renderTransparent_FUN_00545710
-  core_simbox.cpp_CSimBox_process_FUN_005473c0
-  core_simbox.cpp_CSimBox_setup_FUN_00547280
-  core_skeleton.cpp_CDeformableModelInstance_accumulateScaledRootMotion_FUN_0054efa0
-  core_skeleton.cpp_CDeformableModelInstance_blendMotion_FUN_0054cc90
-  core_skeleton.cpp_CDeformableModelInstance_computeBoneTransformsForFrame_FUN_0054edb0
-  core_skeleton.cpp_CDeformableModelInstance_computeBoneTransforms_FUN_0054dd10
-  core_skeleton.cpp_CDeformableModelInstance_findClosestBone_FUN_0054f480
-  core_skeleton.cpp_CDeformableModelInstance_findPatchToFrame_FUN_0054eb40
-  core_skeleton.cpp_CDeformableModelInstance_getRootMotionDelta_FUN_0054f040
-  core_skeleton.cpp_CDeformableModelInstance_initializeFromModel_FUN_0054e6e0
-  core_skeleton.cpp_CDeformableModelInstance_updateMotion_FUN_0054c1b0
-  core_skeleton.cpp_CDeformableModel_computeBoneDominantPart_FUN_0054a3c0
-  core_skeleton.cpp_CDeformableModel_computePartDominantBones_FUN_0054b5b0
-  core_skeleton.cpp_CDeformableModel_exactRayTrace_FUN_0054ac50
-  core_skeleton.cpp_CDeformableModel_renderSkeleton_FUN_005496c0
-  core_skeleton.cpp_CDeformableModel_skinSingleVertex_FUN_00548a30
-  core_skeleton.cpp_CDeformableModel_skinVertices_FUN_00548850
-  core_skeleton.cpp_CSkeleton_getBoneAngleInterpolated_FUN_00548140
-  core_skeleton.cpp_computeBoneModelMatrices_FUN_0054fcc0
-  core_sound.cpp_CSound_init_FUN_0055fd30
-  core_sound.cpp_resetTrainSounds_FUN_0055f610
-  core_sound.cpp_updateListeners_FUN_0055e8b0
-  core_spawner.cpp_CSpawner_process_FUN_00563970
-  core_spike.cpp_CSpike_process_FUN_00566a80
-  core_spike.cpp_CSpike_setup_FUN_005669a0
-  core_spirbear.cpp_CSpiritBear_process_FUN_0059ae00
-  core_spirindi.cpp_CSpiritIndian_process_FUN_0059a2b0
-  core_styldemo.cpp_CStylerDemon_process_FUN_0059e600
-  core_styler.cpp_CStyler_process_FUN_0059d9e0
-  core_tawiscara.cpp_CTawiscara_processChainConstraint_FUN_00596380
-  core_tawiscara.cpp_CTawiscara_process_FUN_00594000
-  core_teleport.cpp_CTeleport_process_FUN_00568e40
-  core_terrain.cpp_CTerrain_render_FUN_005723d0
-  core_tommygun.cpp_CTommyGun_fire_FUN_0056b410
-  core_toxhand.cpp_CTheHand_findNearbyTarget_FUN_0056c900
-  core_trap.cpp_CTrap_process_FUN_0056cde0
-  core_trap.cpp_CTrap_renderOpaque_FUN_0056d000
-  core_trash.cpp_CTrash_getBoundingBox_FUN_0056de10
-  core_trash.cpp_CTrash_renderOpaque_FUN_0056dd30
-  core_trigger.cpp_CTrigger_calculateTestRadius_FUN_0056eed0
-  core_trigger.cpp_CTrigger_containsActor_FUN_0056f080
-  core_trigger.cpp_CTrigger_evaluateTriggerCondition_FUN_0056ec60
-  core_trigger.cpp_CTrigger_getTargetPoints_FUN_0056efa0
-  core_trigger.cpp_CTrigger_process_FUN_0056e230
-  core_vessel.cpp_CCryptVessel_process_FUN_005766b0
-  core_vessel.cpp_CCryptVessel_setup_FUN_005764b0
-  core_water.cpp_CWater_calculateVisibleTiles_FUN_00577290
-  core_wateract.cpp_CWaterActor_updateLocalPositions_FUN_00578570
-  core_weapon.cpp_CWeapon_getMuzzlePoint_FUN_0057b820
-  core_weapon.cpp_CWeapon_onDropped_FUN_0057b500
-  core_weapon.cpp_CWeapon_renderAimBeam_FUN_0057bb60
-  core_weapon.cpp_CWeapon_setupPhysicsBox_FUN_0057ba10
-  core_weapon.cpp_CWeapon_updateLighting_FUN_0057b5c0
-  core_weather.cpp_CWeather_createLightningStrike_FUN_0057c2e0
-  core_weather.cpp_CWeather_update_FUN_0057bda0
-  core_werewolf.cpp_CWerewolf_processChainConstraint_FUN_0057fad0
-  core_werewolf.cpp_CWerewolf_process_FUN_0057d720
-  core_xform.cpp_eulerToQuaternionIndirect_FUN_005861d0
-  core_xform.cpp_eulerToQuaternion_FUN_005860b0
-  core_zombie.cpp_CZombie_canBeAttracted_FUN_0058c1e0
-  core_zombie.cpp_CZombie_getCarryObjToBodyXForm_FUN_0058af90
-  core_zombie.cpp_CZombie_processPickup_FUN_0058b3f0
-  core_zombie.cpp_CZombie_process_FUN_00588ee0
-  core_zombie.cpp_getObjectGrabPointLocal_FUN_00588590
-  core_zombie.cpp_getObjectGrabPointWorld_FUN_00588650
-  core_zombie.cpp_getObjectHeightScale_FUN_005884f0
-  core_zombiepriest.cpp_CZombiePriest_processWeaponPickup_FUN_0058efb0
-  core_zombiepriest.cpp_CZombiePriest_process_FUN_0058d960
-  core_zombiepriest.cpp_getObjectGrabPointLocal_FUN_0058d2f0
-  core_zombiepriest.cpp_getObjectGrabPointWorld_FUN_0058d3b0
-  engine_2d.c_drawTextFormatted_FUN_00402160
-  engine_3d.c_dispatchMRGLToRenderer_FUN_00407860
-  engine_3d.c_drawLine2DFromIndices_FUN_00407ab0
-  engine_3d.c_drawLine3DFromIndices_FUN_00407db0
-  engine_3d.c_drawLineStrip2D_FUN_00404440
-  engine_3d.c_drawLineStrip3D_FUN_004044d0
-  engine_console.cpp_CConsole_printf_FUN_00441ff0
-  engine_dosio.cpp_resolveRelativePath_FUN_00466040
-  engine_font.cpp_CBitFont_drawTextCenterF_FUN_004b0ee0
-  engine_font.cpp_CBitFont_drawTextCenterInBoundsF_FUN_004b0ff0
-  engine_font.cpp_CBitFont_drawTextF_FUN_004b0ce0
-  engine_font.cpp_CBitFont_printF_FUN_004b0de0
-  engine_matrix.c_normalizeVector3DFixed_FUN_004e6140
-  engine_pod.cpp_CPodFile_verifyChecksum_FUN_00513d20
-  engine_pod.cpp_CPod_resolveDependenciesAndSort_FUN_00514d00
-  engine_pod.cpp_CPod_verifyIntegrity_FUN_00514bb0
-  shape_edittool.cpp_CEditorTools_displayCenteredStatusMessage_FUN_0047cfa0
-  shape_edittool.cpp_CEditorTools_draw3DAxisLabels_FUN_00480f00
-  shape_edittool.cpp_CEditorTools_draw3DWireframeCube_FUN_00481350
-  shape_edittool.cpp_CEditorTools_drawWindowStatusMessage_FUN_0047d0a0
-  shape_edittool.cpp_CEditorTools_showDestructiveActionConfirmDialog_FUN_0047d8c0
-  shape_edittool.cpp_CEditorTools_showDirectoryBrowser_FUN_0047dd20
-  shape_edittool.cpp_CEditorTools_showError_FUN_0047cf40
-  shape_edittool.cpp_CEditorTools_showMessage_FUN_0047ce80
-  shape_edittool.cpp_CEditorTools_showWarning_FUN_0047cee0
-  shape_edittool.cpp_CEditorTools_showYesAllNoCancelDialog_FUN_0047da40
-  shape_edittool.cpp_CEditorTools_showYesNoDialog_FUN_0047d980
-  shape_edittool.cpp_CStrList_populateRecursive_FUN_00482ea0
-  shape_edittool.cpp_draw3DInterpolatedLine_FUN_00481200
-  sound_mp3.cpp_CMP3Decoder_decodeFrame_FUN_00502d60
-  sound_snddx.cpp_CDirectSoundDevice_applySfxChanges_FUN_0055c0f0
-  sound_snddx.cpp_CDirectSoundDevice_setMode_FUN_0055b100
-  sound_snddx.cpp_CDirectSoundDevice_start_FUN_0055acd0
-  sound_sndmain.cpp_allocateHwSample_FUN_00552850
-  sound_sndmain.cpp_logSoundError_FUN_0055a560
-  sound_sndmain.cpp_nextMixingBuffer_FUN_00552bd0
-  sound_sndmain.cpp_pollAndMixSfx_FUN_00559d90
-  sound_sndwav.cpp_getWavInDevice_FUN_0055e630
-  support_trisock.cpp_dnsLookupThreadProc_FUN_00570ae0
-  support_trisock.cpp_httpConnectToUrl_FUN_0056fef0
-  support_trisock.cpp_httpReceiveResponse_FUN_005704a0
-  support_trisock.cpp_lookupHostByAddr_FUN_00572220
-  support_trisock.cpp_lookupHostByName_FUN_00572190
-  support_trstream.cpp_CInStream_scanf_FUN_00572590
-  support_trstream.cpp_COutStream_printf_FUN_005744b0
-  wincore_winrun.cpp_loadControllerSettings_FUN_00582830
-  wincore_winrun.cpp_pollController_FUN_00581f50
-
-====================================================================================================
-TYPE: stack_param (1466 occurrences)
-====================================================================================================
-
-Unique patterns:
-    47x  in_stack_fffffb28
-    44x  in_stack_0000001c
-    42x  in_stack_fffff9bc
-    42x  in_stack_fffffa44
-    36x  in_stack_00000018
-    31x  in_stack_00000010
-    30x  in_stack_ffffffc8
-    29x  in_stack_0000000c
-    27x  in_stack_fffffb38
-    24x  in_stack_ffffff88
-    24x  in_stack_fffffd20
-    24x  in_stack_fffffcf0
-    23x  in_stack_ffffff60
-    23x  in_stack_ffffff58
-    22x  in_stack_00000014
-    21x  in_stack_fffffdd4
-    21x  in_stack_ffffff5c
-    18x  in_stack_ffffff94
-    18x  in_stack_fffffe64
-    18x  in_stack_ffffff54
-
-Functions:
-  cockpit_ckptutil.c_drawLineAA_FUN_00437250
-  cockpit_ckptutil.c_loadACTToIndexedPalette_FUN_00435010
-  cockpit_drawsurf.cpp_CDrawSurface_drawAntiAliasedLine_FUN_00468e60
-  cockpit_drawsurf.cpp_CDrawSurface_drawCircle_FUN_00468190
-  cockpit_drawsurf.cpp_CDrawSurface_drawClippedLine_FUN_004683f0
-  cockpit_drawsurf.cpp_CDrawSurface_drawRectangleCornerPoints_FUN_00468340
-  cockpit_drawsurf.cpp_testDrawingSurface_FUN_0046a750
-  cockpit_pkbitmap.cpp_CPackedBitmap_applyACTPalette_FUN_0050fce0
-  cockpit_pkbitmap.cpp_CPackedBitmap_init_FUN_0050f190
-  cockpit_pkbitmap.cpp_CPackedBitmap_loadAndCompressBitmap_FUN_0050f990
-  cockpit_pkbitmap.cpp_CPackedBitmap_load_FUN_0050fa90
-  cockpit_pkbitmap.cpp_CPackedBitmap_openPBMFile_FUN_00510160
-  cockpit_pkbitmap.cpp_CPackedBitmap_readPBMFile_FUN_0050ff60
-  cockpit_pkbitmap.cpp_CPackedBitmap_reloadFromBitmapFile_FUN_0050f910
-  cockpit_pkbitmap.cpp_loadPBGFile_FUN_00510430
-  cockpit_pkbitmap.cpp_parsePBGFile_FUN_005102b0
-  cockpit_pkbmpset.cpp_CPackedBitmapSet_loadACTAndApplyToBitmapSet_FUN_00510e70
-  cockpit_pkbmpset.cpp_CPackedBitmapSet_loadBitmapSetFromRange_FUN_00510740
-  cockpit_pkbmpset.cpp_CPackedBitmapSet_loadJoinedRAW_FUN_00510810
-  cockpit_pkbmpset.cpp_CPackedBitmapSet_loadPBGFileComplete_FUN_00510d20
-  cockpit_pkbmpset.cpp_CPackedBitmapSet_loadPBMFileRange_FUN_00510c70
-  core_actor.cpp_CDemonActor_getAllowedMeleeAttackTypes_FUN_00409db0
-  core_actor.cpp_CDemonActor_getWorldBoundingBox_FUN_00408f00
-  core_actor.cpp_CDemonActor_processMeleeHit_FUN_00409f60
-  core_actor.cpp_CDemonActor_rayIntersect_FUN_004091b0
-  core_ammo.cpp_CAmmo_renderOpaque_FUN_0040df20
-  core_ammobox.cpp_CAmmoBox_renderOpaque_FUN_0040e810
-  core_asgaya.cpp_CAsgaya_renderTransparent_FUN_005a17e0
-  core_baal.cpp_CBaal_renderTransparent_FUN_00597970
-  core_bat.cpp_CBat_renderOpaque_FUN_0040f200
-  core_battery.cpp_CBattery_renderOpaque_FUN_0040f590
-  core_bodypart.cpp_CBodyPart_process_FUN_00415350
-  core_boneguy.cpp_CBaalSkel_process_FUN_00419b40
-  core_boneguy.cpp_CBoneGuy_getCarryObjToBodyXForm_FUN_004186b0
-  core_boneguy.cpp_CBoneGuy_process_FUN_004179b0
-  core_boneguy.cpp_CBoneGuy_updatePickupBehavior_FUN_00418930
-  core_boneguy.cpp_getLocalBoundingBoxCenter_FUN_00416e90
-  core_boneguy.cpp_getWorldBoundingBoxCenter_FUN_00416f50
-  core_boxactor.cpp_CBoxActor_process_FUN_0041f360
-  core_boxactor.cpp_CBoxActor_resolveRayPush_FUN_0041ff20
-  core_boxactor.cpp_CLightActor_process_FUN_00420420
-  core_boxactor.cpp_CLightActor_setupLightModel_FUN_004208d0
-  core_bugs.cpp_CBugs_renderOpaque_FUN_004215f0
-  core_burncrss.cpp_CBurncross_process_FUN_00424e30
-  core_carved.cpp_CCarved_getCarryObjToBodyXForm_FUN_00427780
-  core_carved.cpp_CCarved_processPickup_FUN_00427bc0
-  core_carved.cpp_CCarved_process_FUN_00425da0
-  core_carved.cpp_getObjectGrabPointLocal_FUN_00425620
-  core_carved.cpp_getObjectGrabPointWorld_FUN_004256e0
-  core_chain.cpp_CChain_process_FUN_004298f0
-  core_chain.cpp_CChain_renderTransparent_FUN_0042a280
-  core_charactr.cpp_CCharacter_dismemberPartInternal_FUN_00430590
-  core_charactr.cpp_CCharacter_explode_FUN_0042ffe0
-  core_charactr.cpp_CCharacter_processCharacter_FUN_0042cd70
-  core_charactr.cpp_CCharacter_renderAttachedModels_FUN_0042e3a0
-  core_charactr.cpp_CCharacter_renderTransparent_FUN_0042f510
-  core_charactr.cpp_CCharacter_updateCarriedObjects_FUN_00431d10
-  core_construc.cpp_CConstruct_process_FUN_00442a20
-  core_course.cpp_CCourse_evaluate_FUN_00444ac0
-  core_course.cpp_CCourse_load_FUN_00444970
-  core_crate.cpp_CCrate_getTargetPoints_FUN_004460f0
-  core_crate.cpp_CCrate_renderOpaque_FUN_00445fa0
-  core_crate.cpp_CCrate_setup_FUN_00445c30
-  core_curtain.cpp_CCurtain_renderMesh_FUN_00448060
-  core_demnfolk.cpp_CDemnfolk_getCarryObjToBodyXForm_FUN_00457300
-  core_demnfolk.cpp_CDemnfolk_processPickup_FUN_00457740
-  core_demnfolk.cpp_CDemnfolk_process_FUN_00455080
-  core_demnfolk.cpp_getObjectGrabPointLocal_FUN_00454820
-  core_demnfolk.cpp_getObjectGrabPointWorld_FUN_004548e0
-  core_dest.cpp_CActorDestination_getBoundingBox_FUN_00459410
-  core_dimage.cpp_CDemonImage_load_FUN_0045b300
-  core_door.cpp_CDoor_process_FUN_004642f0
-  core_door.cpp_CDoor_renderOpaque_FUN_00464a60
-  core_door.cpp_CDoor_reposition_FUN_00463d80
-  core_dpart.cpp_CDemonPart_loadFromFile_FUN_00466540
-  core_drip.cpp_CDrip_process_FUN_0046ecf0
-  core_drip.cpp_CDrip_renderOpaque_FUN_0046f150
-  core_dynamite.cpp_CDynamite_process_FUN_0047b270
-  core_elephant.cpp_CElephantGun_fire_FUN_00486d40
-  core_elephant.cpp_CElephantGun_process_FUN_00486c30
-  core_emitter.cpp_CEmitter_getRandomBoundingBoxPoint_FUN_00488ea0
-  core_emitter.cpp_CEmitter_process_FUN_00487eb0
-  core_emitter.cpp_CEmitter_renderOpaque_FUN_004889b0
-  core_enemy.cpp_CEnemy_canSeeTarget_FUN_00489600
-  core_enemy.cpp_CEnemy_getTargetPoint_FUN_00489530
-  core_enemy.cpp_CEnemy_getTargetPoints_FUN_00489300
-  core_enemy.cpp_CEnemy_randomize_FUN_0048a220
-  core_event.cpp_CEventList_executeCommand_FUN_0048c2e0
-  core_exorcism.cpp_CExorcism_process_FUN_0048a420
-  core_filmreel.cpp_CFilmProjector_renderOpaque_FUN_00496740
-  core_filmreel.cpp_CFilmReel_renderOpaque_FUN_004962e0
-  core_filmreel.cpp_CFilmReel_setup_FUN_004961e0
-  core_fire.cpp_CFireEffect_traceLaser_FUN_004a2e20
-  core_firestff.cpp_CFirestaff_process_FUN_004a4dc0
-  core_flame.cpp_CFlame_renderBackground_FUN_004a6a50
-  core_flame.cpp_CFlame_renderTransparent_FUN_004a6090
-  core_flamecan.cpp_CFlameCan_getTargetPoints_FUN_004a7300
-  core_flamecan.cpp_CFlameCan_renderOpaque_FUN_004a7230
-  core_flamecan.cpp_CFlameCan_setup_FUN_004a6fa0
-  core_flies.cpp_CFlies_renderOpaque_FUN_004addd0
-  core_flintlck.cpp_CFlintlock_fire_FUN_004ae850
-  core_game.cpp_CGame_beginFadeOut_FUN_004bd660
-  core_game.cpp_CGame_processHotkeys_FUN_004ba540
-  core_game.cpp_CGame_processPointAndClickControls_FUN_004c07b0
-  core_game.cpp_calculateIrisFadeCenter_FUN_004bd6a0
-  core_gasmask.cpp_CGasMask_renderOpaque_FUN_004c66e0
-  core_ghoul.cpp_CGhoul_process_FUN_004c6eb0
-  core_glass.cpp_CGlass_renderBackground_FUN_004cab40
-  core_glass.cpp_CGlass_renderBrokenGlass_FUN_004ca940
-  core_glass.cpp_CGlass_renderOpaque_FUN_004ca5a0
-  core_glass.cpp_CGlass_renderTransparent_FUN_004ca770
-  core_glass.cpp_CGlass_setup_FUN_004c9ce0
-  core_goggles.cpp_CGoggles_renderOpaque_FUN_004cc760
-  core_gun.cpp_CGun_fire_FUN_004d0fc0
-  core_health.cpp_CHealthItem_renderOpaque_FUN_004d1f10
-  core_hero.cpp_CHero_tryInteract_FUN_004d2cf0
-  core_hero.cpp_CHero_tryPushNearbyBox_FUN_004d3500
-  core_hino.cpp_CHino_renderTransparent_FUN_0059d120
-  core_holycrss.cpp_CHolycross_fillAttackDamageInfo_FUN_004d51d0
-  core_keyactor.cpp_CKeyActor_renderOpaque_FUN_004de950
-  core_ladder.cpp_CLadder_cacheRelativePosition_FUN_004dfa70
-  core_lever.cpp_CLever_renderOpaque_FUN_004e0690
-  core_lightsta.cpp_CLightStaff_fire_FUN_004e1070
-  core_lightsta.cpp_CLightStaff_process_FUN_004e2050
-  core_mattnntt.cpp_CMattanntote_process_FUN_00591f30
-  core_mattnntt.cpp_CMattanntote_renderTransparent_FUN_00593710
-  core_melee.cpp_CMelee_fillAttackDamageInfo_FUN_004e72b0
-  core_melee.cpp_CMelee_process_FUN_004e73e0
-  core_motion.cpp_CMotionController_render_FUN_004fcdc0
-  core_npc.cpp_CNPC_renderTransparent_FUN_005095f0
-  core_pendulum.cpp_CPendulum_renderOpaque_FUN_0050ee70
-  core_pendulum.cpp_CPendulum_setup_FUN_0050de10
-  core_pendulum.cpp_CPendulum_testCollisionWithActor_FUN_0050df70
-  core_platfrm.cpp_CPlatform_process_FUN_005114f0
-  core_platfrm.cpp_CPlatform_renderOpaque_FUN_005120b0
-  core_platfrm.cpp_CPlatform_updateAttachedActors_FUN_00512be0
-  core_prye.cpp_CPrye_canReachPickup_FUN_005267c0
-  core_prye.cpp_CPrye_computeWeaponAttachXForm_FUN_0051f490
-  core_prye.cpp_CPrye_doHeroAction_FUN_00525a20
-  core_prye.cpp_CPrye_processFrame_FUN_00518cd0
-  core_prye.cpp_CPrye_processMotionEvents_FUN_0051b550
-  core_prye.cpp_CPrye_renderOpaque_FUN_005220d0
-  core_prye.cpp_CPrye_updateWeaponLayerActions_FUN_00524940
-  core_rifle.cpp_CRifle_fire_FUN_00527d70
-  core_set.cpp_CDemonSet_buildDisplayList_FUN_00539f30
-  core_set.cpp_CDemonSet_buildMirrorList_FUN_0053afa0
-  core_set.cpp_CDemonSet_renderBackgroundActors_FUN_005346b0
-  core_set.cpp_CDemonSet_setCameraView_FUN_00534890
-  core_set.cpp_CDemonSet_setupMirrorRendering_FUN_0053adf0
-  core_setcolid.cpp_CDemonSet_castVoxelShadow_FUN_0053ee00
-  core_setcolid.cpp_CDemonSet_isPointInWater_FUN_0053ef60
-  core_setcolid.cpp_CDemonSet_processCollisionTypes_FUN_0053bc80
-  core_setcolid.cpp_CDemonSet_testCylinderCollision_FUN_0053de10
-  core_setcolid.cpp_CDemonSet_transferVoxelShadow_FUN_0053eea0
-  core_setdir.cpp_CDemonSet_evaluateVirtualDirector_FUN_0053f940
-  core_shadow.cpp_CShadow_process_FUN_005438d0
-  core_shadow.cpp_CShadow_renderTransparent_FUN_00545710
-  core_simbox.cpp_CSimBox_renderOpaque_FUN_005475a0
-  core_simbox.cpp_CSimBox_setup_FUN_00547280
-  core_skeleton.cpp_CDeformableModelInstance_findPatchToFrame_FUN_0054eb40
-  core_skeleton.cpp_CDeformableModel_renderSkeleton_FUN_005496c0
-  core_spawner.cpp_CSpawner_process_FUN_00563970
-  core_spike.cpp_CSpike_renderOpaque_FUN_00566db0
-  core_spike.cpp_CSpike_testCollisionWithCharacters_FUN_00566fd0
-  core_styldemo.cpp_CStylerDemon_process_FUN_0059e600
-  core_tawiscara.cpp_CTawiscara_process_FUN_00594000
-  core_teleport.cpp_CTeleport_process_FUN_00568e40
-  core_tommygun.cpp_CTommyGun_fire_FUN_0056b410
-  core_trap.cpp_CTrap_process_FUN_0056cde0
-  core_trap.cpp_CTrap_renderOpaque_FUN_0056d000
-  core_trash.cpp_CTrash_renderOpaque_FUN_0056dd30
-  core_trigger.cpp_CTrigger_calculateTestRadius_FUN_0056eed0
-  core_trigger.cpp_CTrigger_containsActor_FUN_0056f080
-  core_trigger.cpp_CTrigger_evaluateTriggerCondition_FUN_0056ec60
-  core_trigger.cpp_CTrigger_process_FUN_0056e230
-  core_vessel.cpp_CCryptVessel_renderOpaque_FUN_00576c90
-  core_vessel.cpp_CCryptVessel_setup_FUN_005764b0
-  core_wateract.cpp_CWaterActor_customRayIntersect_FUN_00578d30
-  core_weapon.cpp_CWeapon_onDropped_FUN_0057b500
-  core_weapon.cpp_CWeapon_renderAimBeam_FUN_0057bb60
-  core_weapon.cpp_CWeapon_renderOpaque_FUN_0057af80
-  core_weapon.cpp_CWeapon_renderTransparent_FUN_0057b040
-  core_weapon.cpp_CWeapon_updateLighting_FUN_0057b5c0
-  core_weather.cpp_CWeather_createLightningStrike_FUN_0057c2e0
-  core_werewolf.cpp_CWerewolf_process_FUN_0057d720
-  core_zombie.cpp_CZombie_getCarryObjToBodyXForm_FUN_0058af90
-  core_zombie.cpp_CZombie_processPickup_FUN_0058b3f0
-  core_zombie.cpp_CZombie_process_FUN_00588ee0
-  core_zombie.cpp_getObjectGrabPointLocal_FUN_00588590
-  core_zombie.cpp_getObjectGrabPointWorld_FUN_00588650
-  core_zombiepriest.cpp_CZombiePriest_processWeaponPickup_FUN_0058efb0
-  core_zombiepriest.cpp_CZombiePriest_process_FUN_0058d960
-  core_zombiepriest.cpp_getObjectGrabPointLocal_FUN_0058d2f0
-  core_zombiepriest.cpp_getObjectGrabPointWorld_FUN_0058d3b0
-  engine_2d.c_clipAndDrawLine_FUN_00402cf0
-  engine_3d.c_drawLine2DFromIndices_FUN_00407ab0
-  engine_3d.c_drawLine3DFromIndices_FUN_00407db0
-  engine_3d.c_drawLineStrip2D_FUN_00404440
-  engine_3d.c_drawLineStrip3D_FUN_004044d0
-  engine_dosio.cpp_reopenFileStream_FUN_00465a80
-  engine_font.cpp_CBitFont_setAcceleration_FUN_004afbf0
-  engine_mini3d.cpp_polyListL_FUN_004ee430
-  engine_mini3d.cpp_userClipPolyList_FUN_004f2e30
-  engine_pod.cpp_CPodFile_verifyChecksum_FUN_00513d20
-  shape_edittool.cpp_CEditorTools_draw3DAxisLabels_FUN_00480f00
-  shape_edittool.cpp_CEditorTools_draw3DWireframeCube_FUN_00481350
-  shape_edittool.cpp_CEditorTools_showDirectoryBrowser_FUN_0047dd20
-  shape_edittool.cpp_CStrList_populateRecursive_FUN_00482ea0
-  shape_edittool.cpp_draw3DInterpolatedLine_FUN_00481200
-  sound_mp3.cpp_CMP3Decoder_decodeFrame_FUN_00502d60
-  sound_snddx.cpp_CDirectSoundDevice_applySfxChanges_FUN_0055c0f0
-  sound_snddx.cpp_CDirectSoundDevice_start_FUN_0055acd0
-  sound_sndmain.cpp_nextMixingBuffer_FUN_00552bd0
-  sound_sndmain.cpp_pollAndMixSfx_FUN_00559d90
-  sound_sndwav.cpp_CWavInDevice_setMode_FUN_0055dfa0
-  sound_sndwav.cpp_getWavInDevice_FUN_0055e630
-  support_codec.cpp_CCheesyCipher_ctor_FUN_00441660
-  support_trisock.cpp_copyHostent_FUN_00571fc0
-  support_trisock.cpp_httpReceiveResponse_FUN_005704a0
-  support_trisock.cpp_lookupHostByAddr_FUN_00572220
-  wincore_winrun.cpp_initController_FUN_005823a0
-  wincore_winrun.cpp_pollController_FUN_00581f50
-
-====================================================================================================
-TYPE: unknown_field (1276 occurrences)
-====================================================================================================
-
-Unique patterns:
-   360x  ._0_4_
-   289x  ._4_4_
-   136x  ._8_4_
-    65x  ._12_4_
-    53x  ._16_4_
-    39x  ._24_4_
+   349x  ._0_4_
+   268x  ._4_4_
+   142x  ._8_4_
+    66x  ._12_4_
+    51x  ._16_4_
+    45x  ._24_4_
     34x  ._20_4_
-    28x  ._28_4_
-    19x  ._32_4_
+    33x  ._28_4_
+    21x  ._32_4_
     18x  ._2040_8_
     17x  ._36_4_
     13x  ._40_4_
-    12x  ._48_4_
-     8x  ._44_4_
-     7x  ._52_4_
+    11x  ._52_4_
+    10x  ._48_4_
+     7x  ._44_4_
+     7x  ._56_4_
      7x  ._68_4_
      6x  ._60_4_
+     6x  ._84_4_
      6x  ._2_2_
-     5x  ._64_4_
-     5x  ._84_4_
 
 Functions:
   core_actor.cpp_CDemonActor_processMeleeHit_FUN_00409f60
@@ -3690,18 +3184,18 @@ Functions:
   core_boneguy.cpp_CBaalSkel_process_FUN_00419b40
   core_boneguy.cpp_CBoneGuy_process_FUN_004179b0
   core_box.cpp_CBox_processPhysics_FUN_0041b470
-  core_boxactor.cpp_CBoxActor_resolveRayPush_FUN_0041ff20
+  core_boxactor.cpp_CBoxActor_process_FUN_0041f360
   core_burncrss.cpp_CBurncross_fire_FUN_00424550
   core_chain.cpp_CChain_process_FUN_004298f0
   core_charactr.cpp_CCharacter_attractActorToward_FUN_00430870
-  core_charactr.cpp_CCharacter_dismember_FUN_004300e0
+  core_charactr.cpp_CCharacter_processCharacter_FUN_0042cd70
   core_charactr.cpp_CCharacter_processDamage_FUN_00430d60
-  core_charactr.cpp_CCharacter_renderTransparent_FUN_0042f510
   core_charactr.cpp_CCharacter_testDamageLine_FUN_00430a30
   core_dcube.cpp_clipEdgeToPlane_FUN_004515b0
   core_dirmat.cpp_CMatrix3x3f_getEulerAngles_FUN_0045b9b0
   core_dlight.cpp_CDemonLight_renderCoronaGeometry_FUN_0045d170
   core_dlight.cpp_CDemonLight_renderRadialVolumetricScattering_FUN_0045e6a0
+  core_drip.cpp_CDrip_process_FUN_0046ecf0
   core_dskybox.cpp_renderSkyDome_FUN_0046f480
   core_dstrendr.cpp_blendHBilerpLightmapSharedU64toU16pBB56Px2MMX_FUN_00472173
   core_dstrendr.cpp_blendHBilerpLightmapSharedU64toU64pBB12Px2MMX_FUN_00470a2c
@@ -3722,7 +3216,6 @@ Functions:
   core_dtrace.cpp_CDemonRaytrace_renderFrustumCubes_FUN_00476070
   core_dtri.cpp_clipLineToPlane_FUN_00479970
   core_elephant.cpp_CElephantGun_fire_FUN_00486d40
-  core_emitter.cpp_CEmitter_process_FUN_00487eb0
   core_emitter.cpp_CEmitter_renderOpaque_FUN_004889b0
   core_enemy.cpp_CEnemy_testAttackRadius_FUN_004893f0
   core_event.cpp_CEventList_updateSfxEntries_FUN_00495280
@@ -3740,12 +3233,13 @@ Functions:
   core_gun.cpp_CGun_fire_FUN_004d0fc0
   core_hero.cpp_initializeColorMasks_FUN_004d4ce0
   core_hino.cpp_CHino_renderTransparent_FUN_0059d120
-  core_lightsta.cpp_CLightStaff_fire_FUN_004e1070
   core_lightsta.cpp_CLightStaff_process_FUN_004e2050
   core_mattnntt.cpp_CMattanntote_process_FUN_00591f30
   core_mmx.c_detectIntelProcessor_FUN_004f7c6c
   core_netgame.cpp_CNetGame_initializeNetworkToJoin_FUN_00503fb0
   core_path.cpp_CPathMap_findPathToDestination_FUN_0050baa0
+  core_pendulum.cpp_CPendulum_testCollisionWithActor_FUN_0050df70
+  core_platfrm.cpp_CPlatform_isActorOnPlatform_FUN_005127f0
   core_platfrm.cpp_CPlatform_process_FUN_005114f0
   core_prye.cpp_CPrye_canReachPickup_FUN_005267c0
   core_prye.cpp_CPrye_doHeroAction_FUN_00525a20
@@ -3753,11 +3247,10 @@ Functions:
   core_prye.cpp_CPrye_processMotionEvents_FUN_0051b550
   core_prye.cpp_CPrye_updateProceduralAnimation_FUN_0051c1c0
   core_rifle.cpp_CRifle_fire_FUN_00527d70
-  core_set.cpp_CDemonSet_buildDisplayList_FUN_00539f30
   core_set.cpp_CDemonSet_renderMonsterVisionView_FUN_00536990
-  core_set.cpp_CDemonSet_setCameraView_FUN_00534890
   core_setcolid.cpp_CDemonSet_processCollisionTypes_FUN_0053bc80
   core_setcolid.cpp_CDemonSet_testCylinderCollision_FUN_0053de10
+  core_setdir.cpp_CDemonSet_evaluateVirtualDirector_FUN_0053f940
   core_skeleton.cpp_CDeformableModel_renderSkeleton_FUN_005496c0
   core_skeleton.cpp_getDeformableModel_FUN_005500b0
   core_skeleton.cpp_loadSkeleton_FUN_005501e0
@@ -3807,6 +3300,488 @@ Functions:
   support_codec.cpp_readBitsFromStream_FUN_004400f0
   support_trisock.cpp_CSocket_bindSocket_FUN_0056f970
   wincore_wddvmem.cpp_convertPaletteToDirectColor_FUN_004d4eb0
+
+====================================================================================================
+TYPE: stack_ref (1163 occurrences)
+====================================================================================================
+
+Unique patterns:
+    31x  &stack0xffffff98
+    30x  &stack0x00000000
+    30x  &stack0xffffffc4
+    30x  &stack0xffffffc0
+    27x  &stack0xffffffd8
+    27x  &stack0xffffffd4
+    25x  &stack0xffffffb8
+    23x  &stack0xffffffa8
+    22x  &stack0xffffffb4
+    22x  &stack0xffffffd0
+    22x  &stack0xffffffbc
+    21x  &stack0xffffffc8
+    20x  &stack0xffffffdc
+    19x  &stack0xffffffb0
+    19x  &stack0xffffffac
+    18x  &stack0xffffff90
+    17x  &stack0xffffff8c
+    16x  &stack0xffffff94
+    16x  &stack0xfffffff0
+    14x  &stack0xffffffe0
+
+Functions:
+  cockpit_ckptutil.c_loadACTToIndexedPalette_FUN_00435010
+  cockpit_ckptutil.c_loadEdgeListFile_FUN_004367e0
+  cockpit_drawsurf.cpp_CDrawSurface_drawTextCenteredBothPrintf_FUN_0046a1b0
+  cockpit_drawsurf.cpp_CDrawSurface_drawTextCenteredFullSurfacePrintf_FUN_0046a660
+  cockpit_drawsurf.cpp_CDrawSurface_drawTextCenteredFullWidthPrintf_FUN_0046a510
+  cockpit_drawsurf.cpp_CDrawSurface_drawTextCenteredInAreaPrintf_FUN_0046a360
+  cockpit_drawsurf.cpp_CDrawSurface_drawTextCenteredInAreaWithWidthPrintf_FUN_0046a450
+  cockpit_drawsurf.cpp_CDrawSurface_drawTextCenteredInBoundsPrintf_FUN_0046a280
+  cockpit_drawsurf.cpp_CDrawSurface_drawTextCenteredPrintf_FUN_0046a010
+  cockpit_drawsurf.cpp_CDrawSurface_drawTextRightAlignedPrintf_FUN_00469e70
+  cockpit_drawsurf.cpp_CDrawSurface_drawTextRightAlignedVCenteredPrintf_FUN_0046a0e0
+  cockpit_drawsurf.cpp_CDrawSurface_drawTextRightAlignedVariantPrintf_FUN_00469f40
+  cockpit_drawsurf.cpp_testDrawingSurface_FUN_0046a750
+  cockpit_pkbitmap.cpp_CPackedBitmap_applyACTPalette_FUN_0050fce0
+  cockpit_pkbitmap.cpp_loadPBGFile_FUN_00510430
+  cockpit_pkbitmap.cpp_parsePBGFile_FUN_005102b0
+  cockpit_pkbmpset.cpp_CPackedBitmapSet_loadACTAndApplyToBitmapSet_FUN_00510e70
+  cockpit_pkbmpset.cpp_CPackedBitmapSet_loadJoinedRAW_FUN_00510810
+  core_actor.cpp_CDemonActor_localToWorldPoint_FUN_00408b80
+  core_actor.cpp_CDemonActor_processFootstepAtOffset_FUN_0040c990
+  core_actor.cpp_CDemonActor_processMeleeHit_FUN_00409f60
+  core_actor.cpp_CDemonActor_rayIntersect_FUN_004091b0
+  core_asgaya.cpp_CAsgaya_process_FUN_005a0be0
+  core_baal.cpp_CBaal_chooseAttack_FUN_00597700
+  core_bat.cpp_CBat_process_FUN_0040f010
+  core_bird.cpp_CBird_process_FUN_0040fb40
+  core_bmppuzzl.cpp_CAudioRecPuzzle_renderReel_FUN_00412c50
+  core_bodypart.cpp_CBodyPart_addFire_FUN_00416750
+  core_bodypart.cpp_CBodyPart_applyRotation_FUN_00415e30
+  core_bodypart.cpp_CBodyPart_processFires_FUN_00415570
+  core_boneguy.cpp_CBaalSkel_process_FUN_00419b40
+  core_boneguy.cpp_CBoneGuy_ctor_FUN_00417400
+  core_boneguy.cpp_CBoneGuy_process_FUN_004179b0
+  core_boneguy.cpp_getLocalBoundingBoxCenter_FUN_00416e90
+  core_boneguy.cpp_hsvToRgb_FUN_00417240
+  core_box.cpp_CBoundingBox3D_doesSphereIntersect_FUN_0041eed0
+  core_box.cpp_CBox_processPhysics_FUN_0041b470
+  core_box.cpp_CBox_setupN_FUN_0041b030
+  core_box.cpp_CBox_updateTransform_FUN_0041b1d0
+  core_boxactor.cpp_CBoxActor_renderTransparent_FUN_0041f9f0
+  core_boxactor.cpp_CLightActor_process_FUN_00420420
+  core_bugs.cpp_CBugs_findNextSwarmVertex_FUN_004239c0
+  core_burncrss.cpp_CBurncross_fire_FUN_00424550
+  core_burncrss.cpp_CBurncross_process_FUN_00424e30
+  core_carved.cpp_CCarved_canBeAttracted_FUN_004286c0
+  core_carved.cpp_CCarved_process_FUN_00425da0
+  core_carved.cpp_CCarved_resetChaseState_FUN_00429090
+  core_carved.cpp_getObjectGrabPointLocal_FUN_00425620
+  core_carved.cpp_getObjectHeightScale_FUN_00425580
+  core_chain.cpp_CChain_getBoundingBox_FUN_0042a860
+  core_chain.cpp_CChain_process_FUN_004298f0
+  core_charactr.cpp_CCharacter_archive_FUN_0042b450
+  core_charactr.cpp_CCharacter_attractActorToward_FUN_00430870
+  core_charactr.cpp_CCharacter_dismemberPartInternal_FUN_00430590
+  core_charactr.cpp_CCharacter_moveAndCollide_FUN_0042c230
+  core_charactr.cpp_CCharacter_renderAttachedModels_FUN_0042e3a0
+  core_charactr.cpp_CCharacter_renderEthereal_FUN_0042f310
+  core_charactr.cpp_CCharacter_testDamageLine_FUN_00430a30
+  core_charactr.cpp_CCharacter_updateCarriedObjects_FUN_00431d10
+  core_charactr.cpp_CCharacter_walkToPoint_FUN_0042b9e0
+  core_cloth.cpp_CCloth_initializeConnections_FUN_0043c8a0
+  core_cloth.cpp_CCloth_renderBone_FUN_0043f160
+  core_cloth.cpp_CCloth_setup_FUN_0043cb00
+  core_construc.cpp_CConstruct_process_FUN_00442a20
+  core_course.cpp_CCourse_evaluate_FUN_00444ac0
+  core_crate.cpp_CCrate_getTargetPoints_FUN_004460f0
+  core_curtain.cpp_CCurtain_process_FUN_00447830
+  core_curtain.cpp_CCurtain_setup_FUN_004464c0
+  core_curtain.cpp_CCurtain_updateWorldPositions_FUN_00446b50
+  core_darkwolf.cpp_CDarkwolf_process_FUN_005989e0
+  core_dcamera.cpp_CDemonCamera_computeVisibleFrustumBounds_FUN_00450e10
+  core_dcamera.cpp_CDemonCamera_precomputeLight_FUN_0044aa20
+  core_dcamera.cpp_CDemonCamera_renderLightCoronas_FUN_0044d800
+  core_dcamera.cpp_CDemonCamera_screenToWorldWithAlpha_FUN_0044a210
+  core_dcamera.cpp_CDemonCamera_transformVectorWithAlpha_FUN_0044a7e0
+  core_dcamera.cpp_CDemonCamera_worldToScreenWithFrustumCull_FUN_0044a3e0
+  core_dcamera.cpp_renderCoronaProjectedTextureScanline_FUN_0044d4e0
+  core_demnfolk.cpp_CDemnfolk_canBeAttracted_FUN_00458530
+  core_demnfolk.cpp_CDemnfolk_processPickup_FUN_00457740
+  core_demnfolk.cpp_CDemnfolk_process_FUN_00455080
+  core_demnfolk.cpp_getObjectGrabPointLocal_FUN_00454820
+  core_demnfolk.cpp_getObjectHeightScale_FUN_00454780
+  core_dest.cpp_CActorDestination_process_FUN_004591f0
+  core_dimage.cpp_CDemonImage_load_FUN_0045b300
+  core_dlight.cpp_CDemonLight_renderLightBloomQuad_FUN_0045d530
+  core_dlight.cpp_CDemonLight_renderRadialVolumetricScattering_FUN_0045e6a0
+  core_door.cpp_CDoor_getHandlePosition_FUN_00464c10
+  core_door.cpp_CDoor_reposition_FUN_00463d80
+  core_dskybox.cpp_renderSkyDome_FUN_0046f480
+  core_dtrace.cpp_CDemonRaytrace_loadBinary_FUN_00473940
+  core_dtrace.cpp_CDemonRaytrace_rayIntersection_FUN_00473bc0
+  core_dtrace.cpp_CDemonRaytrace_rayVoxelGridTest_FUN_00474400
+  core_dtrace.cpp_CDemonRaytrace_rayVoxelIntersection_FUN_00473cd0
+  core_dtrace.cpp_CDemonRaytrace_restoreShadowBitFromBuffer_FUN_004785c0
+  core_dtrace.cpp_CDemonRaytrace_setVoxelShadowBit_FUN_004784a0
+  core_dtrace.cpp_CDemonRaytrace_worldPositionToGridCoords_FUN_00477a10
+  core_dtrace.cpp_CDemonRaytrace_worldPositionToVoxelCoords_FUN_00477ac0
+  core_dynamite.cpp_CDynamite_process_FUN_0047b270
+  core_elephant.cpp_CElephantGun_process_FUN_00486c30
+  core_emitter.cpp_CEmitter_getRandomBoundingBoxPoint_FUN_00488ea0
+  core_emitter.cpp_CEmitter_renderOpaque_FUN_004889b0
+  core_enemy.cpp_CEnemy_spawnItems_FUN_00489c90
+  core_enemy.cpp_CEnemy_updateVictim_FUN_00489730
+  core_event.cpp_CEventList_executeCommand_FUN_0048c2e0
+  core_event.cpp_formatEventError_FUN_0048b7f0
+  core_exorcism.cpp_CExorcism_fire_FUN_0048b020
+  core_exorcism.cpp_CExorcism_process_FUN_0048a420
+  core_fire.cpp_CBulletHole_init_FUN_00497290
+  core_fire.cpp_CCrater_activate_FUN_0049d590
+  core_fire.cpp_CExplosion_render_FUN_0049c8e0
+  core_fire.cpp_CFireEffect_preloadTossAssets_FUN_004a4340
+  core_fire.cpp_CFireEffect_traceLaser_FUN_004a2e20
+  core_fire.cpp_CFireball_setupRenderState_FUN_004995a0
+  core_fire.cpp_CFirefly_render_FUN_00498b40
+  core_fire.cpp_CFirefly_setupRenderState_FUN_00498a10
+  core_fire.cpp_CGlassParticle_init_FUN_0049a650
+  core_fire.cpp_CLightningBolt_render_FUN_0049f520
+  core_fire.cpp_CRainDrop_render_FUN_004a1040
+  core_fire.cpp_CShell_process_FUN_004a0af0
+  core_fire.cpp_CSmokeParticle_process_FUN_00496e00
+  core_fire.cpp_CSmokeParticle_render_FUN_00496f60
+  core_fire.cpp_CSmokeParticle_setupRenderState_FUN_00496c60
+  core_fire.cpp_CSpark_render_FUN_004980b0
+  core_fire.cpp_CSpark_setupRenderState_FUN_00497f70
+  core_fire.cpp_spawnDiseaseBugs_FUN_0049cca0
+  core_flame.cpp_CFlame_renderTransparent_FUN_004a6090
+  core_flamecan.cpp_CFlameCan_getTargetPoints_FUN_004a7300
+  core_flamecan.cpp_CFlameCan_setup_FUN_004a6fa0
+  core_flies.cpp_CFlies_generateRandomPoint_FUN_004ae380
+  core_flies.cpp_CFlies_initFly_FUN_004ae280
+  core_flintlck.cpp_CFlintlock_fire_FUN_004ae850
+  core_game.cpp_CGame_beginFadeOut_FUN_004bd660
+  core_game.cpp_CGame_displayActStats_FUN_004bfb50
+  core_game.cpp_CGame_finishAct_FUN_004bfee0
+  core_game.cpp_CGame_processFrame_FUN_004b6f30
+  core_game.cpp_CGame_processHotkeys_FUN_004ba540
+  core_game.cpp_CGame_processPointAndClickControls_FUN_004c07b0
+  core_game.cpp_calculateIrisFadeCenter_FUN_004bd6a0
+  core_game.cpp_joinNetworkGame_FUN_004bf2e0
+  core_ghoul.cpp_CGhoul_canBeAttracted_FUN_004c8dd0
+  core_ghoul.cpp_CGhoul_process_FUN_004c6eb0
+  core_glass.cpp_CGlass_setup_FUN_004c9ce0
+  core_gore.cpp_CBloodParticle_setupRenderState_FUN_004ccaf0
+  core_gore.cpp_CBloodPool_render_FUN_004cdd30
+  core_gore.cpp_CGore_spawnBloodBurst_FUN_004ce9c0
+  core_grave.cpp_CGrave_getBoundingBox_FUN_004cf6e0
+  core_gun.cpp_CGun_fire_FUN_004d0fc0
+  core_heal.cpp_CHeal_fire_FUN_004d1a10
+  core_hero.cpp_CHero_tryInteract_FUN_004d2cf0
+  core_hero.cpp_CHero_tryPushNearbyBox_FUN_004d3500
+  core_hino.cpp_CHino_isHeroAtPlatform_FUN_0059d000
+  core_inv.cpp_CInventory_renderItemModel_FUN_004dbe70
+  core_ladder.cpp_CLadder_cacheRelativePosition_FUN_004dfa70
+  core_lever.cpp_CLever_getHandlePosition_FUN_004e0770
+  core_lever.cpp_CLever_isAccessibleFrom_FUN_004e0a30
+  core_lightsta.cpp_CLightStaff_fire_FUN_004e1070
+  core_lightsta.cpp_CLightStaff_process_FUN_004e2050
+  core_main.c_displayErrorAndQuit_FUN_004e4330
+  core_main.c_initializeGameSystems_FUN_004e44e0
+  core_mattnntt.cpp_CMattanntote_process_FUN_00591f30
+  core_melee.cpp_CMelee_process_FUN_004e73e0
+  core_mirror.cpp_computePlaneIntersection_FUN_004f3d30
+  core_moocow.cpp_CMooCow_process_FUN_004f8cc0
+  core_morph.cpp_CMorphModel_rotatePoints_FUN_004fa490
+  core_netgame.cpp_CNetGame_applyNewGameSettings_FUN_00506b00
+  core_npc.cpp_CNPC_process_FUN_00509120
+  core_npc.cpp_CNPC_renderTransparent_FUN_005095f0
+  core_passngr.cpp_CPassenger_process_FUN_0050a7d0
+  core_path.cpp_CPathMap_getDirection_FUN_0050ae20
+  core_path.cpp_renderPathMapsAtPosition_FUN_0050d050
+  core_pendulum.cpp_CPendulum_testCollisionWithActor_FUN_0050df70
+  core_pendulum.cpp_CPendulum_updateSwing_FUN_0050e700
+  core_platfrm.cpp_CPlatform_ctor_FUN_005110e0
+  core_platfrm.cpp_CPlatform_isActorOnPlatform_FUN_005127f0
+  core_platfrm.cpp_CPlatform_process_FUN_005114f0
+  core_platfrm.cpp_CPlatform_renderBackground_FUN_00512200
+  core_platfrm.cpp_CPlatform_updateAttachedActors_FUN_00512be0
+  core_prye.cpp_CPrye_canReachPickup_FUN_005267c0
+  core_prye.cpp_CPrye_computeWeaponAttachXForm_FUN_0051f490
+  core_prye.cpp_CPrye_doHeroAction_FUN_00525a20
+  core_prye.cpp_CPrye_getHandsMidpoint_FUN_0051c100
+  core_prye.cpp_CPrye_processMotionEvents_FUN_0051b550
+  core_prye.cpp_CPrye_renderOpaque_FUN_005220d0
+  core_prye.cpp_CPrye_setup_FUN_00518680
+  core_prye.cpp_CPrye_updateProceduralAnimation_FUN_0051c1c0
+  core_prye.cpp_CPrye_updateWeaponLayerActions_FUN_00524940
+  core_pryemorp.cpp_CPryeMorph_process_FUN_00527780
+  core_rifle.cpp_CRifle_fire_FUN_00527d70
+  core_set.cpp_CDemonSet_gatherVisibleLights_FUN_005376e0
+  core_set.cpp_CDemonSet_precomputeLightVisibility_FUN_00533e60
+  core_set.cpp_CDemonSet_processActors_FUN_005353e0
+  core_set.cpp_CDemonSet_renderBackgroundActors_FUN_005346b0
+  core_set.cpp_CDemonSet_renderGogglesView_FUN_005365c0
+  core_set.cpp_CDemonSet_renderMonsterVisionView_FUN_00536990
+  core_set.cpp_CDemonSet_renderScene_FUN_00535da0
+  core_set.cpp_CDemonSet_setupMirrorRendering_FUN_0053adf0
+  core_setcolid.cpp_CDemonSet_iterativeRaycast_FUN_0053cff0
+  core_setcolid.cpp_CDemonSet_processCollisionTypes_FUN_0053bc80
+  core_setcolid.cpp_CDemonSet_raycast_FUN_0053ccc0
+  core_setcolid.cpp_CDemonSet_refinedRaycast_FUN_0053ce80
+  core_setdir.cpp_CDemonSet_evaluateVirtualDirector_FUN_0053f940
+  core_setutil.cpp_C3DSCamera_testSphereInFrustum_FUN_005420b0
+  core_setutil.cpp_C3DSLight_renderVolumetricSphere_FUN_005430e0
+  core_shadow.cpp_CShadow_processChainConstraint_FUN_00545c80
+  core_shadow.cpp_CShadow_process_FUN_005438d0
+  core_shadow.cpp_CShadow_renderTransparent_FUN_00545710
+  core_simbox.cpp_CSimBox_process_FUN_005473c0
+  core_simbox.cpp_CSimBox_setup_FUN_00547280
+  core_skeleton.cpp_CDeformableModelInstance_accumulateScaledRootMotion_FUN_0054efa0
+  core_skeleton.cpp_CDeformableModelInstance_blendMotion_FUN_0054cc90
+  core_skeleton.cpp_CDeformableModelInstance_computeBoneTransformsForFrame_FUN_0054edb0
+  core_skeleton.cpp_CDeformableModelInstance_computeBoneTransforms_FUN_0054dd10
+  core_skeleton.cpp_CDeformableModelInstance_findClosestBone_FUN_0054f480
+  core_skeleton.cpp_CDeformableModelInstance_findPatchToFrame_FUN_0054eb40
+  core_skeleton.cpp_CDeformableModelInstance_getRootMotionDelta_FUN_0054f040
+  core_skeleton.cpp_CDeformableModelInstance_initializeFromModel_FUN_0054e6e0
+  core_skeleton.cpp_CDeformableModelInstance_updateMotion_FUN_0054c1b0
+  core_skeleton.cpp_CDeformableModel_computeBoneDominantPart_FUN_0054a3c0
+  core_skeleton.cpp_CDeformableModel_computePartDominantBones_FUN_0054b5b0
+  core_skeleton.cpp_CDeformableModel_exactRayTrace_FUN_0054ac50
+  core_skeleton.cpp_CDeformableModel_renderSkeleton_FUN_005496c0
+  core_skeleton.cpp_CDeformableModel_skinSingleVertex_FUN_00548a30
+  core_skeleton.cpp_CDeformableModel_skinVertices_FUN_00548850
+  core_skeleton.cpp_CSkeleton_getBoneAngleInterpolated_FUN_00548140
+  core_skeleton.cpp_computeBoneModelMatrices_FUN_0054fcc0
+  core_sound.cpp_CSound_init_FUN_0055fd30
+  core_sound.cpp_resetTrainSounds_FUN_0055f610
+  core_sound.cpp_updateListeners_FUN_0055e8b0
+  core_spawner.cpp_CSpawner_process_FUN_00563970
+  core_spike.cpp_CSpike_process_FUN_00566a80
+  core_spike.cpp_CSpike_setup_FUN_005669a0
+  core_spirbear.cpp_CSpiritBear_process_FUN_0059ae00
+  core_spirindi.cpp_CSpiritIndian_process_FUN_0059a2b0
+  core_styldemo.cpp_CStylerDemon_process_FUN_0059e600
+  core_styler.cpp_CStyler_process_FUN_0059d9e0
+  core_tawiscara.cpp_CTawiscara_processChainConstraint_FUN_00596380
+  core_tawiscara.cpp_CTawiscara_process_FUN_00594000
+  core_teleport.cpp_CTeleport_process_FUN_00568e40
+  core_terrain.cpp_CTerrain_render_FUN_005723d0
+  core_tommygun.cpp_CTommyGun_fire_FUN_0056b410
+  core_toxhand.cpp_CTheHand_findNearbyTarget_FUN_0056c900
+  core_trap.cpp_CTrap_process_FUN_0056cde0
+  core_trash.cpp_CTrash_getBoundingBox_FUN_0056de10
+  core_trigger.cpp_CTrigger_calculateTestRadius_FUN_0056eed0
+  core_trigger.cpp_CTrigger_containsActor_FUN_0056f080
+  core_trigger.cpp_CTrigger_evaluateTriggerCondition_FUN_0056ec60
+  core_trigger.cpp_CTrigger_getTargetPoints_FUN_0056efa0
+  core_vessel.cpp_CCryptVessel_process_FUN_005766b0
+  core_water.cpp_CWater_calculateVisibleTiles_FUN_00577290
+  core_wateract.cpp_CWaterActor_updateLocalPositions_FUN_00578570
+  core_weapon.cpp_CWeapon_getMuzzlePoint_FUN_0057b820
+  core_weapon.cpp_CWeapon_onDropped_FUN_0057b500
+  core_weapon.cpp_CWeapon_renderAimBeam_FUN_0057bb60
+  core_weapon.cpp_CWeapon_updateLighting_FUN_0057b5c0
+  core_weather.cpp_CWeather_createLightningStrike_FUN_0057c2e0
+  core_weather.cpp_CWeather_update_FUN_0057bda0
+  core_werewolf.cpp_CWerewolf_processChainConstraint_FUN_0057fad0
+  core_werewolf.cpp_CWerewolf_process_FUN_0057d720
+  core_xform.cpp_eulerToQuaternionIndirect_FUN_005861d0
+  core_xform.cpp_eulerToQuaternion_FUN_005860b0
+  core_zombie.cpp_CZombie_canBeAttracted_FUN_0058c1e0
+  core_zombie.cpp_CZombie_processPickup_FUN_0058b3f0
+  core_zombie.cpp_CZombie_process_FUN_00588ee0
+  core_zombie.cpp_getObjectGrabPointLocal_FUN_00588590
+  core_zombie.cpp_getObjectHeightScale_FUN_005884f0
+  core_zombiepriest.cpp_CZombiePriest_processWeaponPickup_FUN_0058efb0
+  core_zombiepriest.cpp_CZombiePriest_process_FUN_0058d960
+  core_zombiepriest.cpp_getObjectGrabPointLocal_FUN_0058d2f0
+  engine_2d.c_drawTextFormatted_FUN_00402160
+  engine_3d.c_dispatchMRGLToRenderer_FUN_00407860
+  engine_3d.c_drawLine2DFromIndices_FUN_00407ab0
+  engine_3d.c_drawLine3DFromIndices_FUN_00407db0
+  engine_3d.c_drawLineStrip2D_FUN_00404440
+  engine_3d.c_drawLineStrip3D_FUN_004044d0
+  engine_console.cpp_CConsole_printf_FUN_00441ff0
+  engine_dosio.cpp_resolveRelativePath_FUN_00466040
+  engine_font.cpp_CBitFont_drawTextCenterF_FUN_004b0ee0
+  engine_font.cpp_CBitFont_drawTextCenterInBoundsF_FUN_004b0ff0
+  engine_font.cpp_CBitFont_drawTextF_FUN_004b0ce0
+  engine_font.cpp_CBitFont_printF_FUN_004b0de0
+  engine_matrix.c_normalizeVector3DFixed_FUN_004e6140
+  engine_pod.cpp_CPodFile_verifyChecksum_FUN_00513d20
+  engine_pod.cpp_CPod_resolveDependenciesAndSort_FUN_00514d00
+  engine_pod.cpp_CPod_verifyIntegrity_FUN_00514bb0
+  shape_edittool.cpp_CEditorTools_displayCenteredStatusMessage_FUN_0047cfa0
+  shape_edittool.cpp_CEditorTools_draw3DAxisLabels_FUN_00480f00
+  shape_edittool.cpp_CEditorTools_draw3DWireframeCube_FUN_00481350
+  shape_edittool.cpp_CEditorTools_drawWindowStatusMessage_FUN_0047d0a0
+  shape_edittool.cpp_CEditorTools_showDestructiveActionConfirmDialog_FUN_0047d8c0
+  shape_edittool.cpp_CEditorTools_showDirectoryBrowser_FUN_0047dd20
+  shape_edittool.cpp_CEditorTools_showError_FUN_0047cf40
+  shape_edittool.cpp_CEditorTools_showMessage_FUN_0047ce80
+  shape_edittool.cpp_CEditorTools_showWarning_FUN_0047cee0
+  shape_edittool.cpp_CEditorTools_showYesAllNoCancelDialog_FUN_0047da40
+  shape_edittool.cpp_CEditorTools_showYesNoDialog_FUN_0047d980
+  shape_edittool.cpp_CStrList_populateRecursive_FUN_00482ea0
+  shape_edittool.cpp_draw3DInterpolatedLine_FUN_00481200
+  sound_mp3.cpp_CMP3Decoder_decodeFrame_FUN_00502d60
+  sound_snddx.cpp_CDirectSoundDevice_applySfxChanges_FUN_0055c0f0
+  sound_snddx.cpp_CDirectSoundDevice_setMode_FUN_0055b100
+  sound_snddx.cpp_CDirectSoundDevice_start_FUN_0055acd0
+  sound_sndmain.cpp_allocateHwSample_FUN_00552850
+  sound_sndmain.cpp_logSoundError_FUN_0055a560
+  sound_sndmain.cpp_nextMixingBuffer_FUN_00552bd0
+  sound_sndmain.cpp_pollAndMixSfx_FUN_00559d90
+  sound_sndwav.cpp_getWavInDevice_FUN_0055e630
+  support_trisock.cpp_dnsLookupThreadProc_FUN_00570ae0
+  support_trisock.cpp_httpConnectToUrl_FUN_0056fef0
+  support_trisock.cpp_httpReceiveResponse_FUN_005704a0
+  support_trisock.cpp_lookupHostByAddr_FUN_00572220
+  support_trisock.cpp_lookupHostByName_FUN_00572190
+  support_trstream.cpp_CInStream_scanf_FUN_00572590
+  support_trstream.cpp_COutStream_printf_FUN_005744b0
+  wincore_winrun.cpp_loadControllerSettings_FUN_00582830
+  wincore_winrun.cpp_pollController_FUN_00581f50
+
+====================================================================================================
+TYPE: stack_param (1033 occurrences)
+====================================================================================================
+
+Unique patterns:
+    46x  in_stack_fffffb28
+    40x  in_stack_fffffa44
+    36x  in_stack_fffff9bc
+    34x  in_stack_00000018
+    31x  in_stack_00000014
+    31x  in_stack_0000001c
+    29x  in_stack_00000010
+    27x  in_stack_fffffb38
+    24x  in_stack_fffffcf0
+    23x  in_stack_ffffff60
+    21x  in_stack_ffffff5c
+    20x  in_stack_ffffff88
+    18x  in_stack_ffffff20
+    17x  in_stack_ffffff58
+    16x  in_stack_0000002c
+    16x  in_stack_fffffe64
+    15x  in_stack_fffffe30
+    14x  in_stack_00000034
+    14x  in_stack_ffffff54
+    13x  in_stack_ffffff7c
+
+Functions:
+  cockpit_ckptutil.c_drawLineAA_FUN_00437250
+  cockpit_ckptutil.c_loadACTToIndexedPalette_FUN_00435010
+  cockpit_drawsurf.cpp_CDrawSurface_drawAntiAliasedLine_FUN_00468e60
+  cockpit_drawsurf.cpp_CDrawSurface_drawCircle_FUN_00468190
+  cockpit_drawsurf.cpp_CDrawSurface_drawClippedLine_FUN_004683f0
+  cockpit_drawsurf.cpp_CDrawSurface_drawRectangleCornerPoints_FUN_00468340
+  cockpit_drawsurf.cpp_testDrawingSurface_FUN_0046a750
+  cockpit_pkbitmap.cpp_CPackedBitmap_applyACTPalette_FUN_0050fce0
+  cockpit_pkbitmap.cpp_CPackedBitmap_init_FUN_0050f190
+  cockpit_pkbitmap.cpp_CPackedBitmap_loadAndCompressBitmap_FUN_0050f990
+  cockpit_pkbitmap.cpp_CPackedBitmap_load_FUN_0050fa90
+  cockpit_pkbitmap.cpp_CPackedBitmap_openPBMFile_FUN_00510160
+  cockpit_pkbitmap.cpp_CPackedBitmap_readPBMFile_FUN_0050ff60
+  cockpit_pkbitmap.cpp_CPackedBitmap_reloadFromBitmapFile_FUN_0050f910
+  cockpit_pkbitmap.cpp_loadPBGFile_FUN_00510430
+  cockpit_pkbitmap.cpp_parsePBGFile_FUN_005102b0
+  cockpit_pkbmpset.cpp_CPackedBitmapSet_loadACTAndApplyToBitmapSet_FUN_00510e70
+  cockpit_pkbmpset.cpp_CPackedBitmapSet_loadBitmapSetFromRange_FUN_00510740
+  cockpit_pkbmpset.cpp_CPackedBitmapSet_loadJoinedRAW_FUN_00510810
+  cockpit_pkbmpset.cpp_CPackedBitmapSet_loadPBGFileComplete_FUN_00510d20
+  cockpit_pkbmpset.cpp_CPackedBitmapSet_loadPBMFileRange_FUN_00510c70
+  core_boneguy.cpp_CBaalSkel_process_FUN_00419b40
+  core_boneguy.cpp_CBoneGuy_process_FUN_004179b0
+  core_boxactor.cpp_CLightActor_process_FUN_00420420
+  core_burncrss.cpp_CBurncross_process_FUN_00424e30
+  core_carved.cpp_CCarved_process_FUN_00425da0
+  core_chain.cpp_CChain_process_FUN_004298f0
+  core_charactr.cpp_CCharacter_dismemberPartInternal_FUN_00430590
+  core_charactr.cpp_CCharacter_processCharacter_FUN_0042cd70
+  core_charactr.cpp_CCharacter_renderAttachedModels_FUN_0042e3a0
+  core_charactr.cpp_CCharacter_updateCarriedObjects_FUN_00431d10
+  core_construc.cpp_CConstruct_process_FUN_00442a20
+  core_course.cpp_CCourse_evaluate_FUN_00444ac0
+  core_course.cpp_CCourse_load_FUN_00444970
+  core_demnfolk.cpp_CDemnfolk_process_FUN_00455080
+  core_dimage.cpp_CDemonImage_load_FUN_0045b300
+  core_dpart.cpp_CDemonPart_loadFromFile_FUN_00466540
+  core_elephant.cpp_CElephantGun_fire_FUN_00486d40
+  core_elephant.cpp_CElephantGun_process_FUN_00486c30
+  core_emitter.cpp_CEmitter_renderOpaque_FUN_004889b0
+  core_enemy.cpp_CEnemy_randomize_FUN_0048a220
+  core_event.cpp_CEventList_executeCommand_FUN_0048c2e0
+  core_exorcism.cpp_CExorcism_process_FUN_0048a420
+  core_fire.cpp_CFireEffect_traceLaser_FUN_004a2e20
+  core_firestff.cpp_CFirestaff_process_FUN_004a4dc0
+  core_flintlck.cpp_CFlintlock_fire_FUN_004ae850
+  core_game.cpp_CGame_processHotkeys_FUN_004ba540
+  core_ghoul.cpp_CGhoul_process_FUN_004c6eb0
+  core_glass.cpp_CGlass_setup_FUN_004c9ce0
+  core_gun.cpp_CGun_fire_FUN_004d0fc0
+  core_holycrss.cpp_CHolycross_fillAttackDamageInfo_FUN_004d51d0
+  core_ladder.cpp_CLadder_cacheRelativePosition_FUN_004dfa70
+  core_lightsta.cpp_CLightStaff_fire_FUN_004e1070
+  core_lightsta.cpp_CLightStaff_process_FUN_004e2050
+  core_mattnntt.cpp_CMattanntote_process_FUN_00591f30
+  core_melee.cpp_CMelee_fillAttackDamageInfo_FUN_004e72b0
+  core_melee.cpp_CMelee_process_FUN_004e73e0
+  core_platfrm.cpp_CPlatform_process_FUN_005114f0
+  core_platfrm.cpp_CPlatform_updateAttachedActors_FUN_00512be0
+  core_prye.cpp_CPrye_canReachPickup_FUN_005267c0
+  core_prye.cpp_CPrye_computeWeaponAttachXForm_FUN_0051f490
+  core_prye.cpp_CPrye_doHeroAction_FUN_00525a20
+  core_prye.cpp_CPrye_processFrame_FUN_00518cd0
+  core_prye.cpp_CPrye_processMotionEvents_FUN_0051b550
+  core_prye.cpp_CPrye_renderOpaque_FUN_005220d0
+  core_prye.cpp_CPrye_updateWeaponLayerActions_FUN_00524940
+  core_rifle.cpp_CRifle_fire_FUN_00527d70
+  core_set.cpp_CDemonSet_setupMirrorRendering_FUN_0053adf0
+  core_setcolid.cpp_CDemonSet_processCollisionTypes_FUN_0053bc80
+  core_shadow.cpp_CShadow_process_FUN_005438d0
+  core_skeleton.cpp_CDeformableModelInstance_findPatchToFrame_FUN_0054eb40
+  core_skeleton.cpp_CDeformableModel_renderSkeleton_FUN_005496c0
+  core_spawner.cpp_CSpawner_process_FUN_00563970
+  core_styldemo.cpp_CStylerDemon_process_FUN_0059e600
+  core_tawiscara.cpp_CTawiscara_process_FUN_00594000
+  core_tommygun.cpp_CTommyGun_fire_FUN_0056b410
+  core_trigger.cpp_CTrigger_evaluateTriggerCondition_FUN_0056ec60
+  core_weapon.cpp_CWeapon_onDropped_FUN_0057b500
+  core_weapon.cpp_CWeapon_renderAimBeam_FUN_0057bb60
+  core_weapon.cpp_CWeapon_updateLighting_FUN_0057b5c0
+  core_werewolf.cpp_CWerewolf_process_FUN_0057d720
+  core_zombie.cpp_CZombie_process_FUN_00588ee0
+  core_zombiepriest.cpp_CZombiePriest_process_FUN_0058d960
+  engine_2d.c_clipAndDrawLine_FUN_00402cf0
+  engine_3d.c_drawLine2DFromIndices_FUN_00407ab0
+  engine_3d.c_drawLine3DFromIndices_FUN_00407db0
+  engine_3d.c_drawLineStrip2D_FUN_00404440
+  engine_3d.c_drawLineStrip3D_FUN_004044d0
+  engine_dosio.cpp_reopenFileStream_FUN_00465a80
+  engine_font.cpp_CBitFont_setAcceleration_FUN_004afbf0
+  engine_mini3d.cpp_polyListL_FUN_004ee430
+  engine_mini3d.cpp_userClipPolyList_FUN_004f2e30
+  engine_pod.cpp_CPodFile_verifyChecksum_FUN_00513d20
+  shape_edittool.cpp_CEditorTools_draw3DAxisLabels_FUN_00480f00
+  shape_edittool.cpp_CEditorTools_draw3DWireframeCube_FUN_00481350
+  shape_edittool.cpp_CEditorTools_showDirectoryBrowser_FUN_0047dd20
+  shape_edittool.cpp_CStrList_populateRecursive_FUN_00482ea0
+  shape_edittool.cpp_draw3DInterpolatedLine_FUN_00481200
+  sound_mp3.cpp_CMP3Decoder_decodeFrame_FUN_00502d60
+  sound_snddx.cpp_CDirectSoundDevice_applySfxChanges_FUN_0055c0f0
+  sound_snddx.cpp_CDirectSoundDevice_start_FUN_0055acd0
+  sound_sndmain.cpp_nextMixingBuffer_FUN_00552bd0
+  sound_sndmain.cpp_pollAndMixSfx_FUN_00559d90
+  sound_sndwav.cpp_CWavInDevice_setMode_FUN_0055dfa0
+  sound_sndwav.cpp_getWavInDevice_FUN_0055e630
+  support_codec.cpp_CCheesyCipher_ctor_FUN_00441660
+  support_trisock.cpp_copyHostent_FUN_00571fc0
+  support_trisock.cpp_httpReceiveResponse_FUN_005704a0
+  support_trisock.cpp_lookupHostByAddr_FUN_00572220
+  wincore_winrun.cpp_initController_FUN_005823a0
+  wincore_winrun.cpp_pollController_FUN_00581f50
 
 ====================================================================================================
 TYPE: concat_reconstruction (827 occurrences)
@@ -3895,177 +3870,7 @@ Functions:
   wincore_winrun.cpp_getNextKeypress_FUN_00580790
 
 ====================================================================================================
-TYPE: unaffected_reg (741 occurrences)
-====================================================================================================
-
-Unique patterns:
-   237x  unaff_ESI
-   224x  unaff_EDI
-   148x  unaff_EBP
-   132x  unaff_EBX
-
-Functions:
-  cockpit_drawsurf.cpp_CDrawSurface_drawLineBresenham_FUN_00468530
-  cockpit_pkbitmap.cpp_CPackedBitmap_readPBMFile_FUN_0050ff60
-  cockpit_pkbmpset.cpp_CPackedBitmapSet_loadJoinedRAW_FUN_00510810
-  core_actor.cpp_CDemonActor_getAllowedMeleeAttackTypes_FUN_00409db0
-  core_actor.cpp_CDemonActor_getWorldBoundingBox_FUN_00408f00
-  core_actor.cpp_CDemonActor_processMeleeHit_FUN_00409f60
-  core_asgaya.cpp_CAsgaya_renderOpaque_FUN_005a1760
-  core_blundrbs.cpp_CBlunderbus_getMuzzlePoint_FUN_00411790
-  core_bodypart.cpp_CBodyPart_applyRotation_FUN_00415e30
-  core_bodypart.cpp_CBodyPart_optimizeBoundingBoxRotation_FUN_00416330
-  core_bodypart.cpp_CBodyPart_renderBackground_FUN_00414d40
-  core_bodypart.cpp_CBodyPart_renderOpaque_FUN_00414bd0
-  core_bodypart.cpp_CBodyPart_setupPhysicsBox_FUN_00416970
-  core_boneguy.cpp_CBoneGuy_renderTransparent_FUN_00418f90
-  core_boneguy.cpp_CBoneGuy_updatePickupBehavior_FUN_00418930
-  core_boneguy.cpp_getLocalBoundingBoxCenter_FUN_00416e90
-  core_boneguy.cpp_getWorldBoundingBoxCenter_FUN_00416f50
-  core_boxactor.cpp_CBoxActor_constrainToExtents_FUN_004201a0
-  core_boxactor.cpp_CBoxActor_renderOpaque_FUN_0041f8e0
-  core_boxactor.cpp_CBoxActor_renderTransparent_FUN_0041f9f0
-  core_boxactor.cpp_CBoxActor_setupPhysicsBox_FUN_0041f1e0
-  core_boxactor.cpp_CLightActor_setupLightModel_FUN_004208d0
-  core_bugs.cpp_CBugs_renderGroundHeightGrid_FUN_004217c0
-  core_bugs.cpp_CBugs_renderOpaque_FUN_004215f0
-  core_bugs.cpp_CBugs_updateGroundHeightGrid_FUN_00421c90
-  core_burncrss.cpp_CBurncross_fire_FUN_00424550
-  core_carved.cpp_CCarved_processPickup_FUN_00427bc0
-  core_carved.cpp_getObjectGrabPointLocal_FUN_00425620
-  core_carved.cpp_getObjectGrabPointWorld_FUN_004256e0
-  core_carved.cpp_getObjectHeightScale_FUN_00425580
-  core_chain.cpp_CChain_getBoundingBox_FUN_0042a860
-  core_charactr.cpp_CCharacter_explode_FUN_0042ffe0
-  core_charactr.cpp_CCharacter_moveOutOfHeroWay_FUN_00434190
-  core_charactr.cpp_CCharacter_renderBackground_FUN_0042e300
-  core_charactr.cpp_CCharacter_renderOpaque_FUN_0042e220
-  core_cloth.cpp_CCloth_renderBone_FUN_0043f160
-  core_crate.cpp_CCrate_explode_FUN_004461c0
-  core_crate.cpp_CCrate_process_FUN_00445d70
-  core_darkwolf.cpp_CDarkwolf_renderOpaque_FUN_00598e00
-  core_dcamera.cpp_CDemonCamera_saveBackdrop_FUN_0044f750
-  core_demnfolk.cpp_CDemnfolk_processPickup_FUN_00457740
-  core_demnfolk.cpp_getObjectGrabPointLocal_FUN_00454820
-  core_demnfolk.cpp_getObjectGrabPointWorld_FUN_004548e0
-  core_demnfolk.cpp_getObjectHeightScale_FUN_00454780
-  core_dest.cpp_CActorDestination_getBoundingBox_FUN_00459410
-  core_dimage.cpp_CDemonImage_load_FUN_0045b300
-  core_door.cpp_CDoor_getBoundingBox_FUN_00464bd0
-  core_door.cpp_CDoor_renderBackground_FUN_00464b40
-  core_door.cpp_CDoor_renderOpaque_FUN_00464a60
-  core_drip.cpp_CDrip_getBoundingBox_FUN_0046f1f0
-  core_dtrace.cpp_CDemonRaytrace_cylinderGroundCheck_FUN_00474b90
-  core_dtrace.cpp_CDemonRaytrace_renderCubeForPVS_FUN_00475720
-  core_dtrace.cpp_CDemonRaytrace_testCylinderCollision_FUN_00474e80
-  core_emitter.cpp_CEmitter_renderBackground_FUN_00488ac0
-  core_enemy.cpp_CEnemy_canSeeTarget_FUN_00489600
-  core_exorcism.cpp_CExorcism_getMuzzlePoint_FUN_0048b5d0
-  core_exorcism.cpp_CExorcism_process_FUN_0048a420
-  core_filmreel.cpp_CFilmProjector_getBoundingBox_FUN_004966f0
-  core_flame.cpp_CFlame_renderTransparent_FUN_004a6090
-  core_flamecan.cpp_CFlameCan_process_FUN_004a7160
-  core_flashlit.cpp_CFlashlight_getMuzzlePoint_FUN_004a7600
-  core_flintlck.cpp_CFlintlock_fire_FUN_004ae850
-  core_game.cpp_CGame_beginFadeOut_FUN_004bd660
-  core_game.cpp_CGame_displayActStats_FUN_004bfb50
-  core_game.cpp_CGame_processPointAndClickControls_FUN_004c07b0
-  core_game.cpp_calculateIrisFadeCenter_FUN_004bd6a0
-  core_goggles.cpp_CGoggles_getBoundingBox_FUN_004cc840
-  core_grave.cpp_CGrave_getBoundingBox_FUN_004cf6e0
-  core_grave.cpp_CGrave_renderBackground_FUN_004cf4e0
-  core_grave.cpp_CGrave_renderOpaque_FUN_004cf430
-  core_gun.cpp_CGun_fire_FUN_004d0fc0
-  core_heal.cpp_CHeal_fire_FUN_004d1a10
-  core_hecaitmx.cpp_CHecaitomix_renderTransparent_FUN_00598480
-  core_hero.cpp_CHeroPlaceholder_getBoundingBox_FUN_004d4ba0
-  core_hero.cpp_CHero_tryInteract_FUN_004d2cf0
-  core_holycrss.cpp_CHolycross_fillAttackDamageInfo_FUN_004d51d0
-  core_kedward.cpp_CKedward_renderTransparent_FUN_00591680
-  core_ladder.cpp_CLadder_getBoundingBox_FUN_004df7c0
-  core_ladder.cpp_CLadder_renderOpaque_FUN_004df730
-  core_ladder.cpp_CLadder_updatePositionFromMaster_FUN_004df930
-  core_lightsta.cpp_CLightStaff_fire_FUN_004e1070
-  core_lightsta.cpp_CLightStaff_getMuzzlePoint_FUN_004e3de0
-  core_lightsta.cpp_CLightStaff_process_FUN_004e2050
-  core_litecone.cpp_CLightCone_renderTransparent_FUN_004e40d0
-  core_melee.cpp_CMelee_fillAttackDamageInfo_FUN_004e72b0
-  core_mission.cpp_CDemonMission_loadActor_FUN_004f6770
-  core_passngr.cpp_CPassenger_renderOpaque_FUN_0050a9b0
-  core_path.cpp_CPathMap_checkAxisAlignedPath_FUN_0050b610
-  core_path.cpp_CPathMap_findPathToDestination_FUN_0050baa0
-  core_path.cpp_renderGridQuad_FUN_0050c750
-  core_platfrm.cpp_CPlatform_isActorOnPlatform_FUN_005127f0
-  core_platfrm.cpp_CPlatform_renderBackground_FUN_00512200
-  core_prye.cpp_CPrye_doHeroAction_FUN_00525a20
-  core_prye.cpp_CPrye_handleFireButton_FUN_005263c0
-  core_prye.cpp_CPrye_processFrame_FUN_00518cd0
-  core_prye.cpp_CPrye_processMotionEvents_FUN_0051b550
-  core_prye.cpp_CPrye_tryClimbLadder_FUN_00520df0
-  core_prye.cpp_CPrye_tryThrowDynamite_FUN_005262f0
-  core_prye.cpp_CPrye_updateWeaponPosition_FUN_0051f360
-  core_pryemorp.cpp_CPryeMorph_renderOpaque_FUN_00527970
-  core_rifle.cpp_CRifle_fire_FUN_00527d70
-  core_rifle.cpp_CRifle_getMuzzlePoint_FUN_00527ca0
-  core_set.cpp_CDemonSet_buildDisplayList_FUN_00539f30
-  core_set.cpp_CDemonSet_precomputeLightVisibility_FUN_00533e60
-  core_set.cpp_CDemonSet_renderBackgroundActors_FUN_005346b0
-  core_set.cpp_CDemonSet_setCameraView_FUN_00534890
-  core_setcolid.cpp_CDemonSet_processCollisionTypes_FUN_0053bc80
-  core_skeleton.cpp_CDeformableModel_renderSkeleton_FUN_005496c0
-  core_sound.cpp_CSound_playActorNonPositionalSoundWithDelay_FUN_00560a70
-  core_sound.cpp_CSound_playTrackedActorSoundWithDelay_FUN_00560ab0
-  core_spirbear.cpp_CSpiritBear_renderOpaque_FUN_0059b2e0
-  core_spirindi.cpp_CSpiritIndian_renderOpaque_FUN_0059a760
-  core_styldemo.cpp_CStylerDemon_renderOpaque_FUN_005a01c0
-  core_styler.cpp_CStyler_renderOpaque_FUN_0059ddb0
-  core_tawiscara.cpp_CTawiscara_renderTransparent_FUN_00595d20
-  core_teleport.cpp_CTeleportDest_getBoundingBox_FUN_00568d70
-  core_tommygun.cpp_CTommyGun_fire_FUN_0056b410
-  core_toxhand.cpp_CTheHand_attractActorToward_FUN_0056ca00
-  core_trigger.cpp_CTrigger_evaluateTriggerCondition_FUN_0056ec60
-  core_trigger.cpp_CTrigger_getTargetPoints_FUN_0056efa0
-  core_tvbat.cpp_CTVBat_renderOpaque_FUN_00575fe0
-  core_vessel.cpp_CCryptVessel_renderOpaque_FUN_00576c90
-  core_wateract.cpp_CWaterActor_getBoundingBox_FUN_00578a70
-  core_wateract.cpp_CWaterActor_renderTransparent_FUN_005787f0
-  core_weapon.cpp_CWeapon_setupPhysicsBox_FUN_0057ba10
-  core_weapon.cpp_CWeapon_updateLighting_FUN_0057b5c0
-  core_weather.cpp_CWeather_createLightningStrike_FUN_0057c2e0
-  core_werewolf.cpp_CWerewolf_renderTransparent_FUN_0057f440
-  core_xform.cpp_matrixToEulerAnglesZYX_FUN_00583fb0
-  core_xform.cpp_matrixToEulerAngles_FUN_00583b10
-  core_zombie.cpp_CZombie_processPickup_FUN_0058b3f0
-  core_zombie.cpp_getObjectGrabPointLocal_FUN_00588590
-  core_zombie.cpp_getObjectGrabPointWorld_FUN_00588650
-  core_zombie.cpp_getObjectHeightScale_FUN_005884f0
-  core_zombiepriest.cpp_getObjectGrabPointLocal_FUN_0058d2f0
-  core_zombiepriest.cpp_getObjectGrabPointWorld_FUN_0058d3b0
-  engine_2d.c_clipAndDrawLine_FUN_00402cf0
-  engine_2d.c_drawLine3D_FUN_00401310
-  engine_2d.c_findBestPaletteMatch_FUN_00401450
-  engine_3d.c_flushPremiumRenderBuffer_FUN_00406f30
-  engine_dosio.cpp_reopenFileStream_FUN_00465a80
-  engine_ini.cpp_CIni_getProfileString_FUN_004d8290
-  engine_mini3d.cpp_polyListD3DL_FUN_004ee1a0
-  engine_mini3d.cpp_polyList_FUN_004edea0
-  engine_mini3d.cpp_userClipPolyList_FUN_004f2e30
-  engine_palette.cpp_CFont_queueText_FUN_00509bc0
-  engine_special.cpp_renderScanlineSwapped_FUN_0056325d
-  shape_edittool.cpp_CEdCheck_render_FUN_00486810
-  shape_edittool.cpp_CEditorTools_draw3DAxisLabels_FUN_00480f00
-  shape_edittool.cpp_CEditorTools_draw3DWireframeCube_FUN_00481350
-  shape_edittool.cpp_CEditorTools_showDirectoryBrowser_FUN_0047dd20
-  shape_edittool.cpp_draw3DInterpolatedLine_FUN_00481200
-  sound_sndwav.cpp_CWavOutDevice_start_FUN_0055d920
-  support_trisock.cpp_lookupHostByName_FUN_00572190
-  support_trstream.cpp_COutStreamFile_ctorOpen_FUN_005747e0
-  support_trstream.cpp_COutStreamMemory_ctorOpen_FUN_00574ac0
-  wincore_winrun.cpp_loadControllerSettings_FUN_00582830
-  wincore_winrun.cpp_pollController_FUN_00581f50
-
-====================================================================================================
-TYPE: shadow_pointer_walk (635 occurrences)
+TYPE: shadow_pointer_walk (632 occurrences)
 ====================================================================================================
 
 Unique patterns:
@@ -4080,15 +3885,15 @@ Unique patterns:
     10x  pCVar3 = (T *)((pCVar3->FIELD).SUBFIELD...ARRAY + CONST)
     10x  pSVar21 = (T *)&(pSVar21->FIELD).SUBFIELD
      9x  pCVar2 = (T *)&(pCVar2->FIELD).SUBFIELD
+     9x  pCVar5 = (T *)&pCVar5->FIELD[N].SUBFIELD
      8x  pCVar2 = (T *)pCVar2->ARRAY
-     8x  pCVar5 = (T *)&pCVar5->FIELD[N].SUBFIELD
-     8x  pCVar4 = (T *)pCVar4->ARRAY
      7x  pSVar4 = (T *)&(pSVar4->FIELD).SUBFIELD
      7x  pCVar3 = (T *)&pCVar3->FIELD
-     7x  pCVar5 = (T *)((pCVar5->FIELD).SUBFIELD...ARRAY + CONST)
+     7x  pCVar4 = (T *)((pCVar4->FIELD).SUBFIELD...ARRAY + CONST)
      7x  pCVar3 = (T *)pCVar3->ARRAY
      7x  pSVar6 = (T *)&(pSVar6->FIELD).SUBFIELD
      7x  this_ptr = (T *)&(this_ptr->FIELD).SUBFIELD
+     7x  pCVar6 = (T *)pCVar6->ARRAY
 
 Functions:
   cockpit_ckptutil.c_traceConnectedEdges_FUN_00438070
@@ -4234,7 +4039,6 @@ Functions:
   core_inv.cpp_CInventory_selectWeapon_FUN_004dbb40
   core_inv.cpp_setupItems_FUN_004dcad0
   core_kedward.cpp_CKedward_ctor_FUN_0058fd70
-  core_lightsta.cpp_CLightStaff_fire_FUN_004e1070
   core_lightsta.cpp_CLightStaff_process_FUN_004e2050
   core_litecone.cpp_CLightCone_getBoundingBox_FUN_004e4170
   core_mattnntt.cpp_CMattanntote_ctor_FUN_00591ba0
@@ -4264,7 +4068,6 @@ Functions:
   core_netgame.cpp_CNetGame_syncPlayers_FUN_00504890
   core_npc.cpp_CNPC_renderTransparent_FUN_005095f0
   core_passngr.cpp_CPassenger_setup_FUN_0050a610
-  core_pendulum.cpp_CPendulum_testCollisionWithActor_FUN_0050df70
   core_platfrm.cpp_CPlatform_archive_FUN_00512420
   core_platfrm.cpp_CPlatform_attachActor_FUN_00512aa0
   core_platfrm.cpp_CPlatform_setup_FUN_005112b0
@@ -4300,7 +4103,6 @@ Functions:
   core_setcolid.cpp_CDemonSet_raycastAgainstActors_FUN_0053d270
   core_setcolid.cpp_CDemonSet_testCylinderCollision_FUN_0053de10
   core_setdir.cpp_CDemonSet_buildVdirBoxGroups_FUN_005418d0
-  core_setdir.cpp_CDemonSet_evaluateVirtualDirector_FUN_0053f940
   core_setdir.cpp_CDemonSet_saveThumbsNoFile_FUN_00540cf0
   core_setutil.cpp_C3DSLight_create_FUN_00542940
   core_shadow.cpp_CShadow_process_FUN_005438d0
@@ -4358,6 +4160,7 @@ Functions:
   core_xform.cpp_clipPolygonStage3_FUN_00587940
   core_xform.cpp_clipPolygonStage4_FUN_00587ab0
   core_xform.cpp_transformAndClipGeometry_FUN_00587cd0
+  core_zombiepriest.cpp_CZombiePriest_processWeaponPickup_FUN_0058efb0
   engine_3d.c_drawLine2DFromIndices_FUN_00407ab0
   engine_3d.c_drawLine3DFromIndices_FUN_00407db0
   engine_3d.c_drawLineStrip2D_FUN_00404440
@@ -4437,30 +4240,30 @@ Functions:
   sound_sndmain.cpp_loadStreamingSoundFile_FUN_00552350
 
 ====================================================================================================
-TYPE: stack_alignment_array (581 occurrences)
+TYPE: stack_alignment_array (596 occurrences)
 ====================================================================================================
 
 Unique patterns:
-    18x  afStackY_1038
-    17x  afStackY_100c
-    17x  afStackY_1010
-    16x  afStackY_1020
-    15x  afStackY_1040
-    13x  afStackY_1028
-    13x  afStackY_1034
-    12x  afStackY_1014
-    12x  afStackY_1044
-    11x  afStackY_1018
-    10x  afStackY_101c
+    22x  afStackY_1040
+    19x  afStackY_1028
+    18x  afStackY_1010
+    18x  afStackY_100c
+    12x  afStackY_1038
+    12x  afStackY_1034
+    11x  afStackY_1014
+    11x  afStackY_1058
+    11x  afStackY_1044
+    10x  afStackY_1018
+    10x  afStackY_1020
     10x  afStackY_106c
-    10x  afStackY_1060
-     9x  afStackY_ffc
-     8x  afStackY_1058
-     8x  afStackY_1000
-     7x  afStackY_1050
-     7x  afStackY_1084
+     9x  afStackY_1024
+     8x  afStackY_1060
      7x  afStackY_1068
+     7x  afStackY_101c
      7x  afStackY_1094
+     7x  afStackY_1030
+     6x  afStackY_ffc
+     6x  afStackY_103c
 
 Functions:
   core_actor.cpp_CDemonActor_getAllowedMeleeAttackTypes_FUN_00409db0
@@ -5412,6 +5215,96 @@ Functions:
   support_codec.cpp_CLZWDecompress_dtor_FUN_00441e70
 
 ====================================================================================================
+TYPE: unaffected_reg (465 occurrences)
+====================================================================================================
+
+Unique patterns:
+   129x  unaff_EDI
+   114x  unaff_EBX
+   113x  unaff_ESI
+   109x  unaff_EBP
+
+Functions:
+  cockpit_drawsurf.cpp_CDrawSurface_drawLineBresenham_FUN_00468530
+  cockpit_pkbitmap.cpp_CPackedBitmap_readPBMFile_FUN_0050ff60
+  cockpit_pkbmpset.cpp_CPackedBitmapSet_loadJoinedRAW_FUN_00510810
+  core_actor.cpp_CDemonActor_processMeleeHit_FUN_00409f60
+  core_bodypart.cpp_CBodyPart_applyRotation_FUN_00415e30
+  core_bodypart.cpp_CBodyPart_optimizeBoundingBoxRotation_FUN_00416330
+  core_boneguy.cpp_CBoneGuy_updatePickupBehavior_FUN_00418930
+  core_bugs.cpp_CBugs_renderGroundHeightGrid_FUN_004217c0
+  core_bugs.cpp_CBugs_updateGroundHeightGrid_FUN_00421c90
+  core_burncrss.cpp_CBurncross_fire_FUN_00424550
+  core_carved.cpp_CCarved_processPickup_FUN_00427bc0
+  core_charactr.cpp_CCharacter_moveOutOfHeroWay_FUN_00434190
+  core_cloth.cpp_CCloth_renderBone_FUN_0043f160
+  core_dcamera.cpp_CDemonCamera_saveBackdrop_FUN_0044f750
+  core_demnfolk.cpp_CDemnfolk_processPickup_FUN_00457740
+  core_dimage.cpp_CDemonImage_load_FUN_0045b300
+  core_dtrace.cpp_CDemonRaytrace_cylinderGroundCheck_FUN_00474b90
+  core_dtrace.cpp_CDemonRaytrace_renderCubeForPVS_FUN_00475720
+  core_dtrace.cpp_CDemonRaytrace_testCylinderCollision_FUN_00474e80
+  core_exorcism.cpp_CExorcism_process_FUN_0048a420
+  core_flintlck.cpp_CFlintlock_fire_FUN_004ae850
+  core_game.cpp_CGame_displayActStats_FUN_004bfb50
+  core_game.cpp_CGame_processPointAndClickControls_FUN_004c07b0
+  core_gun.cpp_CGun_fire_FUN_004d0fc0
+  core_hero.cpp_CHero_tryInteract_FUN_004d2cf0
+  core_holycrss.cpp_CHolycross_fillAttackDamageInfo_FUN_004d51d0
+  core_kedward.cpp_CKedward_renderTransparent_FUN_00591680
+  core_ladder.cpp_CLadder_updatePositionFromMaster_FUN_004df930
+  core_lightsta.cpp_CLightStaff_process_FUN_004e2050
+  core_melee.cpp_CMelee_fillAttackDamageInfo_FUN_004e72b0
+  core_mission.cpp_CDemonMission_loadActor_FUN_004f6770
+  core_path.cpp_CPathMap_checkAxisAlignedPath_FUN_0050b610
+  core_path.cpp_CPathMap_findPathToDestination_FUN_0050baa0
+  core_path.cpp_renderGridQuad_FUN_0050c750
+  core_platfrm.cpp_CPlatform_isActorOnPlatform_FUN_005127f0
+  core_prye.cpp_CPrye_doHeroAction_FUN_00525a20
+  core_prye.cpp_CPrye_handleFireButton_FUN_005263c0
+  core_prye.cpp_CPrye_processFrame_FUN_00518cd0
+  core_prye.cpp_CPrye_processMotionEvents_FUN_0051b550
+  core_prye.cpp_CPrye_tryThrowDynamite_FUN_005262f0
+  core_prye.cpp_CPrye_updateWeaponPosition_FUN_0051f360
+  core_rifle.cpp_CRifle_fire_FUN_00527d70
+  core_set.cpp_CDemonSet_precomputeLightVisibility_FUN_00533e60
+  core_set.cpp_CDemonSet_renderBackgroundActors_FUN_005346b0
+  core_setcolid.cpp_CDemonSet_processCollisionTypes_FUN_0053bc80
+  core_skeleton.cpp_CDeformableModel_renderSkeleton_FUN_005496c0
+  core_sound.cpp_CSound_playActorNonPositionalSoundWithDelay_FUN_00560a70
+  core_sound.cpp_CSound_playTrackedActorSoundWithDelay_FUN_00560ab0
+  core_tawiscara.cpp_CTawiscara_renderTransparent_FUN_00595d20
+  core_tommygun.cpp_CTommyGun_fire_FUN_0056b410
+  core_toxhand.cpp_CTheHand_attractActorToward_FUN_0056ca00
+  core_weapon.cpp_CWeapon_updateLighting_FUN_0057b5c0
+  core_werewolf.cpp_CWerewolf_renderTransparent_FUN_0057f440
+  core_xform.cpp_matrixToEulerAnglesZYX_FUN_00583fb0
+  core_xform.cpp_matrixToEulerAngles_FUN_00583b10
+  core_zombie.cpp_CZombie_processPickup_FUN_0058b3f0
+  engine_2d.c_clipAndDrawLine_FUN_00402cf0
+  engine_2d.c_drawLine3D_FUN_00401310
+  engine_2d.c_findBestPaletteMatch_FUN_00401450
+  engine_3d.c_flushPremiumRenderBuffer_FUN_00406f30
+  engine_dosio.cpp_reopenFileStream_FUN_00465a80
+  engine_ini.cpp_CIni_getProfileString_FUN_004d8290
+  engine_mini3d.cpp_polyListD3DL_FUN_004ee1a0
+  engine_mini3d.cpp_polyList_FUN_004edea0
+  engine_mini3d.cpp_userClipPolyList_FUN_004f2e30
+  engine_palette.cpp_CFont_queueText_FUN_00509bc0
+  engine_special.cpp_renderScanlineSwapped_FUN_0056325d
+  shape_edittool.cpp_CEdCheck_render_FUN_00486810
+  shape_edittool.cpp_CEditorTools_draw3DAxisLabels_FUN_00480f00
+  shape_edittool.cpp_CEditorTools_draw3DWireframeCube_FUN_00481350
+  shape_edittool.cpp_CEditorTools_showDirectoryBrowser_FUN_0047dd20
+  shape_edittool.cpp_draw3DInterpolatedLine_FUN_00481200
+  sound_sndwav.cpp_CWavOutDevice_start_FUN_0055d920
+  support_trisock.cpp_lookupHostByName_FUN_00572190
+  support_trstream.cpp_COutStreamFile_ctorOpen_FUN_005747e0
+  support_trstream.cpp_COutStreamMemory_ctorOpen_FUN_00574ac0
+  wincore_winrun.cpp_loadControllerSettings_FUN_00582830
+  wincore_winrun.cpp_pollController_FUN_00581f50
+
+====================================================================================================
 TYPE: unresolved_funcptr (357 occurrences)
 ====================================================================================================
 
@@ -5640,7 +5533,7 @@ Functions:
   engine_special.cpp_renderMMXPerspectiveScanlineTrueColor32_FUN_00561fdc
 
 ====================================================================================================
-TYPE: raw_address_constant (303 occurrences)
+TYPE: raw_address_constant (302 occurrences)
 ====================================================================================================
 
 Unique patterns:
@@ -5726,7 +5619,6 @@ Functions:
   core_menu.cpp_renderAudioSpectrumBar_FUN_004e76d0
   core_path.cpp_CPathMap_findPathToDestination_FUN_0050baa0
   core_path.cpp_CPathMap_renderPathMap_FUN_0050c980
-  core_pendulum.cpp_CPendulum_testCollisionWithActor_FUN_0050df70
   core_rifle.cpp_CRifle_fire_FUN_00527d70
   core_set.cpp_CDemonSet_computeLighting_FUN_00538400
   core_set.cpp_CDemonSet_lightVerticies_FUN_00538dd0
@@ -5875,11 +5767,11 @@ Functions:
   wincore_winrun.cpp_winMain_FUN_00581080
 
 ====================================================================================================
-TYPE: unrolled_memset (242 occurrences)
+TYPE: unrolled_memset (245 occurrences)
 ====================================================================================================
 
 Unique patterns:
-   240x  cascade_constant_fill
+   243x  cascade_constant_fill
      1x  STOSD.REP
      1x  STOSW.REP
 
@@ -5899,6 +5791,7 @@ Functions:
   core_box.cpp_CBox_processPhysics_FUN_0041b470
   core_box.cpp_CBox_updateTransform_FUN_0041b1d0
   core_boxactor.cpp_CBoxActor_ctor_FUN_0041efe0
+  core_boxactor.cpp_CLightActor_setupLightModel_FUN_004208d0
   core_bugs.cpp_CBugs_setup_FUN_00421060
   core_bugs.cpp_normalizeVector_FUN_004241c0
   core_carved.cpp_CCarved_process_FUN_00425da0
@@ -6080,18 +5973,19 @@ Functions:
   wincore_winrun.cpp_winMain_FUN_00581080
 
 ====================================================================================================
-TYPE: suspect_float (205 occurrences)
+TYPE: suspect_float (216 occurrences)
 ====================================================================================================
 
 Unique patterns:
-    49x  1.4013e-45
-    11x  2.8026e-45
-     7x  4.2039e-45
-     5x  5.60519e-45
+    53x  1.4013e-45
+    12x  2.8026e-45
+     8x  4.2039e-45
      5x  1.4013e-43
      4x  1.41531e-43
+     4x  5.60519e-45
      3x  9.18355e-41
      3x  1.68156e-44
+     3x  3.64338e-44
      2x  9.18341e-41
      2x  1.82169e-44
      2x  7.00649e-45
@@ -6103,11 +5997,13 @@ Unique patterns:
      1x  6.003397e-39
      1x  6.003406e-39
      1x  6.003416e-39
-     1x  6.003426e-39
 
 Functions:
   core_actor.cpp_CDemonActor_ctor_FUN_00408600
+  core_actor.cpp_CDemonActor_processMeleeHit_FUN_00409f60
   core_asgaya.cpp_CAsgaya_ctor_FUN_005a0a10
+  core_asgaya.cpp_CAsgaya_renderTransparent_FUN_005a17e0
+  core_baal.cpp_CBaal_renderTransparent_FUN_00597970
   core_bat.cpp_CBat_getBoundingBox_FUN_0040f290
   core_bodypart.cpp_CBodyPart_applyRotation_FUN_00415e30
   core_bodypart.cpp_CBodyPart_ctor_FUN_00414750
@@ -6155,6 +6051,7 @@ Functions:
   core_path.cpp_CPathMap_findPathToDestination_FUN_0050baa0
   core_path.cpp_renderGridQuad_FUN_0050c750
   core_platfrm.cpp_CPlatform_process_FUN_005114f0
+  core_prye.cpp_CPrye_canReachPickup_FUN_005267c0
   core_prye.cpp_CPrye_computeWeaponAttachXForm_FUN_0051f490
   core_prye.cpp_CPrye_createDefaultWeapon_FUN_00518430
   core_prye.cpp_CPrye_getFlashlightMinAngle_FUN_0051c0a0
@@ -6168,6 +6065,7 @@ Functions:
   core_skeleton.cpp_CDeformableModelInstance_findPatchToFrame_FUN_0054eb40
   core_skeleton.cpp_CDeformableModelInstance_getRootMotionDelta_FUN_0054f040
   core_skeleton.cpp_CDeformableModel_renderSkeleton_FUN_005496c0
+  core_spawner.cpp_CSpawner_process_FUN_00563970
   core_styldemo.cpp_CStylerDemon_process_FUN_0059e600
   core_tommygun.cpp_CTommyGun_fire_FUN_0056b410
   core_tvbat.cpp_CTVBat_getBoundingBox_FUN_00576070
@@ -6175,7 +6073,6 @@ Functions:
   core_water.cpp_CWater_render_FUN_00577760
   core_weapon.cpp_CWeapon_ctor_FUN_0057ad70
   core_weapon.cpp_CWeapon_renderAimBeam_FUN_0057bb60
-  core_weather.cpp_CWeather_createLightningStrike_FUN_0057c2e0
   core_xform.cpp_quaternionToEulerAnglesZYX_FUN_00585f40
   core_xform.cpp_quaternionToEulerAngles_FUN_00585de0
   core_zombie.cpp_CZombie_process_FUN_00588ee0
@@ -6235,11 +6132,11 @@ Functions:
   wincore_winrun.cpp_processWindowMessages_FUN_00580f70
 
 ====================================================================================================
-TYPE: warning_type_propagation (149 occurrences)
+TYPE: warning_type_propagation (142 occurrences)
 ====================================================================================================
 
 Unique patterns:
-   149x  WARNING: Type propagation algorithm not settling
+   142x  WARNING: Type propagation algorithm not settling
 
 Functions:
   core_asgaya.cpp_CAsgaya_getCarryObjToBodyXForm_FUN_005a1970
@@ -6252,7 +6149,6 @@ Functions:
   core_box.cpp_CBox_updateTransform_FUN_0041b1d0
   core_bugs.cpp_CBugs_applySwarmTranslation_FUN_00423fb0
   core_bugs.cpp_CBugs_attackSwarmTarget_FUN_00422570
-  core_bugs.cpp_CBugs_renderOpaque_FUN_004215f0
   core_bugs.cpp_CBugs_setSwarmTarget_FUN_00423cd0
   core_bugs.cpp_CBugs_updateBugsBehavior_FUN_004221c0
   core_bugs.cpp_CBugs_updateGroundHeightGrid_FUN_00421c90
@@ -6291,7 +6187,6 @@ Functions:
   core_fire.cpp_CGlassParticle_init_FUN_0049a650
   core_fire.cpp_spawnDiseaseBugs_FUN_0049cca0
   core_flame.cpp_CFlame_process_FUN_004a5b10
-  core_flamecan.cpp_CFlameCan_setup_FUN_004a6fa0
   core_flies.cpp_CFlies_generateRandomPoint_FUN_004ae380
   core_flies.cpp_CFlies_initFly_FUN_004ae280
   core_game.cpp_CGame_processCheatCodes_FUN_004bb100
@@ -6315,7 +6210,6 @@ Functions:
   core_inv.cpp_updateSps_FUN_004da020
   core_kedward.cpp_CKedward_process_FUN_00590010
   core_lightsta.cpp_CLightStaff_fire_FUN_004e1070
-  core_lightsta.cpp_CLightStaff_process_FUN_004e2050
   core_mattnntt.cpp_CMattanntote_getCarryObjToBodyXForm_FUN_00593ae0
   core_mirror.cpp_CMirrorReflection_setupMirrorReflection_FUN_004f40b0
   core_mirror.cpp_CMirrorReflection_transformMirrorVertex_FUN_004f57c0
@@ -6324,10 +6218,8 @@ Functions:
   core_motion.cpp_CMotionController_advanceFrameToExitPoint_FUN_004fc680
   core_passngr.cpp_CPassenger_process_FUN_0050a7d0
   core_passngr.cpp_CPassenger_setup_FUN_0050a610
-  core_pendulum.cpp_CPendulum_setup_FUN_0050de10
   core_pendulum.cpp_CPendulum_updateSwing_FUN_0050e700
   core_prye.cpp_CPrye_applyArmAimRotation_FUN_0051ee10
-  core_prye.cpp_CPrye_canReachPickup_FUN_005267c0
   core_prye.cpp_CPrye_extractTurnPose_FUN_0051e280
   core_prye.cpp_CPrye_makeDrawDecision_FUN_0051e6d0
   core_prye.cpp_CPrye_processFrame_FUN_00518cd0
@@ -6340,9 +6232,7 @@ Functions:
   core_script.cpp_CScript_step_FUN_00529a70
   core_sentinel.cpp_CSentinel_attractActorToward_FUN_005320b0
   core_sentinel.cpp_CSentinel_process_FUN_00531380
-  core_set.cpp_CDemonSet_buildDisplayList_FUN_00539f30
   core_set.cpp_CDemonSet_renderGogglesView_FUN_005365c0
-  core_setcolid.cpp_CDemonSet_processCollisionTypes_FUN_0053bc80
   core_setcolid.cpp_CDemonSet_raycast_FUN_0053ccc0
   core_setcolid.cpp_CDemonSet_refinedRaycast_FUN_0053ce80
   core_shadow.cpp_CShadow_processChainConstraint_FUN_00545c80
@@ -6521,110 +6411,6 @@ Functions:
   shape_edittool.cpp_CEditorTools_showFilenameInputDialog_FUN_0047e470
 
 ====================================================================================================
-TYPE: memcpy_oversized_source (87 occurrences)
-====================================================================================================
-
-Unique patterns:
-    43x  for (iVar1 = 6; iVar1 != 0; iVar1 = iVar1 + -1) {
-    17x  for (iVar2 = 6; iVar2 != 0; iVar2 = iVar2 + -1) {
-     8x  for (iVar3 = 6; iVar3 != 0; iVar3 = iVar3 + -1) {
-     5x  for (iVar1 = 0xc; iVar1 != 0; iVar1 = iVar1 + -1) {
-     4x  for (iVar5 = 6; iVar5 != 0; iVar5 = iVar5 + -1) {
-     3x  for (iVar6 = 6; iVar6 != 0; iVar6 = iVar6 + -1) {
-     3x  for (iVar4 = 6; iVar4 != 0; iVar4 = iVar4 + -1) {
-     1x  for (iVar7 = 6; iVar7 != 0; iVar7 = iVar7 + -1) {
-     1x  for (iVar4 = 0xc; iVar4 != 0; iVar4 = iVar4 + -1) {
-     1x  for (iVar5 = 0xb; iVar5 != 0; iVar5 = iVar5 + -1) {
-     1x  for (iVar2 = 0xb; iVar2 != 0; iVar2 = iVar2 + -1) {
-
-Functions:
-  core_actor.cpp_CDemonActor_getWorldBoundingBox_FUN_00408f00
-  core_actor.cpp_CDemonActor_processMeleeHit_FUN_00409f60
-  core_actor.cpp_CDemonActor_rayIntersect_FUN_004091b0
-  core_ammo.cpp_CAmmo_renderOpaque_FUN_0040df20
-  core_asgaya.cpp_CAsgaya_renderOpaque_FUN_005a1760
-  core_asgaya.cpp_CAsgaya_renderTransparent_FUN_005a17e0
-  core_bat.cpp_CBat_renderOpaque_FUN_0040f200
-  core_battery.cpp_CBattery_renderOpaque_FUN_0040f590
-  core_bodypart.cpp_CBodyPart_renderBackground_FUN_00414d40
-  core_bodypart.cpp_CBodyPart_renderOpaque_FUN_00414bd0
-  core_boneguy.cpp_CBoneGuy_renderTransparent_FUN_00418f90
-  core_boxactor.cpp_CBoxActor_constrainToExtents_FUN_004201a0
-  core_boxactor.cpp_CBoxActor_process_FUN_0041f360
-  core_boxactor.cpp_CBoxActor_renderOpaque_FUN_0041f8e0
-  core_boxactor.cpp_CBoxActor_renderTransparent_FUN_0041f9f0
-  core_boxactor.cpp_CLightActor_setupLightModel_FUN_004208d0
-  core_carved.cpp_CCarved_processPickup_FUN_00427bc0
-  core_chain.cpp_CChain_renderTransparent_FUN_0042a280
-  core_charactr.cpp_CCharacter_renderBackground_FUN_0042e300
-  core_charactr.cpp_CCharacter_renderOpaque_FUN_0042e220
-  core_charactr.cpp_CCharacter_renderTransparent_FUN_0042f510
-  core_charactr.cpp_CCharacter_updateCarriedObjects_FUN_00431d10
-  core_crate.cpp_CCrate_explode_FUN_004461c0
-  core_crate.cpp_CCrate_process_FUN_00445d70
-  core_crate.cpp_CCrate_renderOpaque_FUN_00445fa0
-  core_curtain.cpp_CCurtain_renderMesh_FUN_00448060
-  core_darkwolf.cpp_CDarkwolf_renderOpaque_FUN_00598e00
-  core_demnfolk.cpp_CDemnfolk_processPickup_FUN_00457740
-  core_door.cpp_CDoor_process_FUN_004642f0
-  core_door.cpp_CDoor_renderBackground_FUN_00464b40
-  core_door.cpp_CDoor_renderOpaque_FUN_00464a60
-  core_drip.cpp_CDrip_renderOpaque_FUN_0046f150
-  core_dynamite.cpp_CDynamite_process_FUN_0047b270
-  core_emitter.cpp_CEmitter_renderBackground_FUN_00488ac0
-  core_enemy.cpp_CEnemy_canSeeTarget_FUN_00489600
-  core_filmreel.cpp_CFilmProjector_renderOpaque_FUN_00496740
-  core_filmreel.cpp_CFilmReel_renderOpaque_FUN_004962e0
-  core_flamecan.cpp_CFlameCan_renderOpaque_FUN_004a7230
-  core_gasmask.cpp_CGasMask_renderOpaque_FUN_004c66e0
-  core_glass.cpp_CGlass_renderBackground_FUN_004cab40
-  core_glass.cpp_CGlass_renderOpaque_FUN_004ca5a0
-  core_glass.cpp_CGlass_renderTransparent_FUN_004ca770
-  core_goggles.cpp_CGoggles_renderOpaque_FUN_004cc760
-  core_grave.cpp_CGrave_renderBackground_FUN_004cf4e0
-  core_grave.cpp_CGrave_renderOpaque_FUN_004cf430
-  core_health.cpp_CHealthItem_renderOpaque_FUN_004d1f10
-  core_hecaitmx.cpp_CHecaitomix_renderTransparent_FUN_00598480
-  core_hino.cpp_CHino_renderTransparent_FUN_0059d120
-  core_keyactor.cpp_CKeyActor_renderOpaque_FUN_004de950
-  core_ladder.cpp_CLadder_renderOpaque_FUN_004df730
-  core_litecone.cpp_CLightCone_renderTransparent_FUN_004e40d0
-  core_mattnntt.cpp_CMattanntote_renderTransparent_FUN_00593710
-  core_npc.cpp_CNPC_renderTransparent_FUN_005095f0
-  core_passngr.cpp_CPassenger_renderOpaque_FUN_0050a9b0
-  core_pendulum.cpp_CPendulum_renderOpaque_FUN_0050ee70
-  core_platfrm.cpp_CPlatform_renderOpaque_FUN_005120b0
-  core_pryemorp.cpp_CPryeMorph_renderOpaque_FUN_00527970
-  core_set.cpp_CDemonSet_buildMirrorList_FUN_0053afa0
-  core_set.cpp_CDemonSet_renderBackgroundActors_FUN_005346b0
-  core_setcolid.cpp_CDemonSet_processCollisionTypes_FUN_0053bc80
-  core_shadow.cpp_CShadow_renderTransparent_FUN_00545710
-  core_simbox.cpp_CSimBox_renderOpaque_FUN_005475a0
-  core_spawner.cpp_CSpawner_process_FUN_00563970
-  core_spike.cpp_CSpike_renderOpaque_FUN_00566db0
-  core_spirbear.cpp_CSpiritBear_renderOpaque_FUN_0059b2e0
-  core_spirindi.cpp_CSpiritIndian_renderOpaque_FUN_0059a760
-  core_styldemo.cpp_CStylerDemon_renderOpaque_FUN_005a01c0
-  core_styler.cpp_CStyler_renderOpaque_FUN_0059ddb0
-  core_trap.cpp_CTrap_process_FUN_0056cde0
-  core_trap.cpp_CTrap_renderOpaque_FUN_0056d000
-  core_tvbat.cpp_CTVBat_renderOpaque_FUN_00575fe0
-  core_vessel.cpp_CCryptVessel_renderOpaque_FUN_00576c90
-  core_wateract.cpp_CWaterActor_customRayIntersect_FUN_00578d30
-  core_wateract.cpp_CWaterActor_renderTransparent_FUN_005787f0
-  core_weapon.cpp_CWeapon_renderOpaque_FUN_0057af80
-  core_weapon.cpp_CWeapon_renderTransparent_FUN_0057b040
-  core_weather.cpp_CWeather_createLightningStrike_FUN_0057c2e0
-  core_xform.cpp_buildRotationX_FUN_00584f70
-  core_xform.cpp_buildRotationY_FUN_00584ff0
-  core_xform.cpp_buildXFlipMatrix_FUN_00585210
-  core_xform.cpp_buildYFlipMatrix_FUN_00585270
-  core_xform.cpp_multiplyMatrix3x4_FUN_005833e0
-  core_zombie.cpp_CZombie_processPickup_FUN_0058b3f0
-  sound_sndmain.cpp_nextMixingBuffer_FUN_00552bd0
-  sound_sndmain.cpp_pollAndMixSfx_FUN_00559d90
-
-====================================================================================================
 TYPE: carry_arith_idiom (77 occurrences)
 ====================================================================================================
 
@@ -6656,14 +6442,15 @@ TYPE: bit_int_float_compare (71 occurrences)
 ====================================================================================================
 
 Unique patterns:
-     6x  0x3f800000 < (int)fVar9))
+     4x  0x3f800000 < (int)fVar7))
      2x  (int)this_ptr->hit_points < 0x40a00000
+     2x  0x3f800000 < (int)fStack_80c))
      2x  (int)fVar1 < 0x3f800000
      2x  0x3f800000 < (int)fStack_78)
      2x  (int)local_44 < 0x3f800000
      2x  (int)local_40 < 0x3f800000
      2x  (int)t < 0x3f800000
-     1x  (int)fVar10 < 0x41700001
+     1x  (int)fStack_14c < 0x41700001
      1x  0x3f800000 < (int)this_ptr->flame_intensity)
      1x  0x40a00000 < (int)this_ptr->hit_points
      1x  (int)afStack_5c[0] < 0x3f20d97c
@@ -6675,7 +6462,6 @@ Unique patterns:
      1x  0x3f7fffff < (int)g_IrisFadeRadius))))
      1x  0x3e860a91 < (int)afStack_604[3]))
      1x  0x3effffff < (int)g_FLOAT_01d1e344)
-     1x  0x42c80000 < (int)this_ptr_00[0x1b].platform_orientation_delta.y)
 
 Functions:
   core_boneguy.cpp_CBoneGuy_updatePickupBehavior_FUN_00418930
@@ -6766,11 +6552,11 @@ Functions:
   wincore_wddvmem.cpp_swapBuffers_FUN_0057a8a0
 
 ====================================================================================================
-TYPE: sub84_truncation (62 occurrences)
+TYPE: sub84_truncation (61 occurrences)
 ====================================================================================================
 
 Unique patterns:
-    62x  SUB84(
+    61x  SUB84(
 
 Functions:
   core_asgaya.cpp_CAsgaya_process_FUN_005a0be0
@@ -6785,16 +6571,14 @@ Functions:
   core_dtrace.cpp_CDemonRaytrace_worldPositionToGridCoords_FUN_00477a10
   core_dtrace.cpp_CDemonRaytrace_worldPositionToVoxelCoords_FUN_00477ac0
   core_dtri.cpp_clipLineToPlane_FUN_00479970
-  core_dynamite.cpp_CDynamite_process_FUN_0047b270
   core_event.cpp_CEventList_updateSfxEntries_FUN_00495280
   core_exorcism.cpp_CExorcism_fire_FUN_0048b020
   core_fire.cpp_CLeaf_process_FUN_0049a1c0
   core_flintlck.cpp_CFlintlock_fire_FUN_004ae850
   core_game.cpp_CGame_saveMusicPosition_FUN_004c4cc0
   core_gun.cpp_CGun_fire_FUN_004d0fc0
-  core_hino.cpp_CHino_renderTransparent_FUN_0059d120
   core_lightsta.cpp_CLightStaff_fire_FUN_004e1070
-  core_prye.cpp_CPrye_tryClimbLadder_FUN_00520df0
+  core_prye.cpp_CPrye_processFrame_FUN_00518cd0
   core_rifle.cpp_CRifle_fire_FUN_00527d70
   core_skeleton.cpp_CDeformableModelInstance_getRootMotionDelta_FUN_0054f040
   core_tawiscara.cpp_CTawiscara_process_FUN_00594000
@@ -6810,11 +6594,11 @@ Functions:
   support_trstream.cpp_CInStream_vscanf_FUN_005726f0
 
 ====================================================================================================
-TYPE: bitcast_double_pair (54 occurrences)
+TYPE: bitcast_double_pair (56 occurrences)
 ====================================================================================================
 
 Unique patterns:
-    54x  __BITCAST_DOUBLE(CONCAT44(
+    56x  __BITCAST_DOUBLE(CONCAT44(
 
 Functions:
   core_boxactor.cpp_CBoxActor_process_FUN_0041f360
@@ -6822,6 +6606,7 @@ Functions:
   core_dirmat.cpp_CMatrix3x3f_getEulerAngles_FUN_0045b9b0
   core_dtrace.cpp_CDemonRaytrace_renderFrustumCubes_FUN_00476070
   core_fire.cpp_CLeaf_process_FUN_0049a1c0
+  core_prye.cpp_CPrye_processFrame_FUN_00518cd0
   core_sound.cpp_CSound_playActorNonPositionalSoundWithDelay_FUN_00560a70
   core_sound.cpp_CSound_playTrackedActorSoundWithDelay_FUN_00560ab0
   core_tommygun.cpp_CTommyGun_process_FUN_0056bd40
@@ -6836,49 +6621,6 @@ Functions:
   sound_sndmain.cpp_getSfxPlaybackPosition_FUN_005567c0
   sound_sndmain.cpp_playCdTrack_FUN_0055a320
   sound_sndwav.cpp_CWavOutDevice_start_FUN_0055d920
-
-====================================================================================================
-TYPE: derived_field_index_pun (53 occurrences)
-====================================================================================================
-
-Unique patterns:
-    53x  
-
-Functions:
-  core_bat.cpp_CBat_ctor_FUN_0040ede0
-  core_bodypart.cpp_CBodyPart_applyRotation_FUN_00415e30
-  core_boneguy.cpp_CBoneGuy_ctor_FUN_00417400
-  core_boxactor.cpp_CLightActor_ctor_FUN_00420360
-  core_bugs.cpp_CBugs_ctor_FUN_00420ea0
-  core_burncrss.cpp_CBurncross_ctor_FUN_00424430
-  core_curtain.cpp_CCurtain_ctor_FUN_00446350
-  core_darkwolf.cpp_CDarkwolf_ctor_FUN_00598780
-  core_emitter.cpp_CEmitter_ctor_FUN_004879e0
-  core_enemy.cpp_CEnemy_countSameClassAttackingHero_FUN_0048a130
-  core_enemy.cpp_CEnemy_ctor_FUN_00488fd0
-  core_filmreel.cpp_CFilmProjector_process_FUN_00496560
-  core_firestff.cpp_CFirestaff_ctor_FUN_004a4ad0
-  core_flies.cpp_CFlies_ctor_FUN_004ad7b0
-  core_game.cpp_CGame_processPointAndClickControls_FUN_004c07b0
-  core_glass.cpp_CGlass_ctor_FUN_004c9ba0
-  core_glass.cpp_CGlass_renderBrokenGlass_FUN_004ca940
-  core_hero.cpp_CHero_ctor_FUN_004d24b0
-  core_hero.cpp_CHero_tryPushNearbyBox_FUN_004d3500
-  core_inv.cpp_CInventory_addItem_FUN_004da880
-  core_inv.cpp_CInventory_findWeaponByAmmoType_FUN_004dba30
-  core_inv.cpp_CInventory_isWeaponInCategory_FUN_004dd310
-  core_inv.cpp_CInventory_renderItemModel_FUN_004dbe70
-  core_inv.cpp_CInventory_select_FUN_004dcb40
-  core_mirror.cpp_CMirrorReflection_setupMirrorReflection_FUN_004f40b0
-  core_passngr.cpp_CPassenger_ctor_FUN_0050a450
-  core_prye.cpp_CPrye_updateWeaponLayerActions_FUN_00524940
-  core_pryemorp.cpp_CPryeMorph_ctor_FUN_005273b0
-  core_set.cpp_CDemonSet_buildActorTypeLists_FUN_0053b460
-  core_stairs.cpp_CStairs_ctor_FUN_005683b0
-  core_styldemo.cpp_CStylerDemon_ctor_FUN_0059e070
-  core_tvbat.cpp_CTVBat_ctor_FUN_00575060
-  engine_drender.cpp_CDemonRenderer_processQuadPrimitive_FUN_0046e200
-  engine_drender.cpp_CDemonRenderer_processVisiblePrimitive_FUN_0046e160
 
 ====================================================================================================
 TYPE: register_param (50 occurrences)
@@ -6906,6 +6648,48 @@ Functions:
   cockpit_drawsurf.cpp_CDrawSurface_clipLine_FUN_00468870
   core_mmx.c_detectIntelProcessor_FUN_004f7c6c
   engine_special.cpp_renderScanlineSwapped_FUN_0056325d
+
+====================================================================================================
+TYPE: derived_field_index_pun (48 occurrences)
+====================================================================================================
+
+Unique patterns:
+    48x  
+
+Functions:
+  core_bat.cpp_CBat_ctor_FUN_0040ede0
+  core_bodypart.cpp_CBodyPart_applyRotation_FUN_00415e30
+  core_boneguy.cpp_CBoneGuy_ctor_FUN_00417400
+  core_boxactor.cpp_CLightActor_ctor_FUN_00420360
+  core_bugs.cpp_CBugs_ctor_FUN_00420ea0
+  core_burncrss.cpp_CBurncross_ctor_FUN_00424430
+  core_curtain.cpp_CCurtain_ctor_FUN_00446350
+  core_darkwolf.cpp_CDarkwolf_ctor_FUN_00598780
+  core_emitter.cpp_CEmitter_ctor_FUN_004879e0
+  core_enemy.cpp_CEnemy_countSameClassAttackingHero_FUN_0048a130
+  core_enemy.cpp_CEnemy_ctor_FUN_00488fd0
+  core_filmreel.cpp_CFilmProjector_process_FUN_00496560
+  core_firestff.cpp_CFirestaff_ctor_FUN_004a4ad0
+  core_flies.cpp_CFlies_ctor_FUN_004ad7b0
+  core_game.cpp_CGame_processPointAndClickControls_FUN_004c07b0
+  core_glass.cpp_CGlass_ctor_FUN_004c9ba0
+  core_hero.cpp_CHero_ctor_FUN_004d24b0
+  core_hero.cpp_CHero_tryPushNearbyBox_FUN_004d3500
+  core_inv.cpp_CInventory_addItem_FUN_004da880
+  core_inv.cpp_CInventory_findWeaponByAmmoType_FUN_004dba30
+  core_inv.cpp_CInventory_isWeaponInCategory_FUN_004dd310
+  core_inv.cpp_CInventory_renderItemModel_FUN_004dbe70
+  core_inv.cpp_CInventory_select_FUN_004dcb40
+  core_mirror.cpp_CMirrorReflection_setupMirrorReflection_FUN_004f40b0
+  core_passngr.cpp_CPassenger_ctor_FUN_0050a450
+  core_prye.cpp_CPrye_updateWeaponLayerActions_FUN_00524940
+  core_pryemorp.cpp_CPryeMorph_ctor_FUN_005273b0
+  core_set.cpp_CDemonSet_buildActorTypeLists_FUN_0053b460
+  core_stairs.cpp_CStairs_ctor_FUN_005683b0
+  core_styldemo.cpp_CStylerDemon_ctor_FUN_0059e070
+  core_tvbat.cpp_CTVBat_ctor_FUN_00575060
+  engine_drender.cpp_CDemonRenderer_processQuadPrimitive_FUN_0046e200
+  engine_drender.cpp_CDemonRenderer_processVisiblePrimitive_FUN_0046e160
 
 ====================================================================================================
 TYPE: pointer_stride_bytecount (44 occurrences)
@@ -7050,6 +6834,40 @@ Functions:
   wincore_winrun.cpp_setValue_FUN_00580870
 
 ====================================================================================================
+TYPE: self_copy_guard (36 occurrences)
+====================================================================================================
+
+Unique patterns:
+    36x  if (&NAME_A != &NAME_B) { NAME_A = NAME_B; ... }
+
+Functions:
+  core_actor.cpp_CDemonActor_processMeleeHit_FUN_00409f60
+  core_boneguy.cpp_CBoneGuy_getCarryObjToBodyXForm_FUN_004186b0
+  core_box.cpp_CBoundingBox3D_isVisible_FUN_0041daf0
+  core_box.cpp_CBox_processPhysics_FUN_0041b470
+  core_charactr.cpp_CCharacter_findSomethingToLookAt_FUN_00432330
+  core_charactr.cpp_CCharacter_processCharacter_FUN_0042cd70
+  core_charactr.cpp_CCharacter_renderCollision_FUN_0042d9f0
+  core_dglobe.cpp_CDemonGlobe_renderCorona_FUN_0045abd0
+  core_dlight.cpp_CDemonLight_renderLightBloomQuad_FUN_0045d530
+  core_door.cpp_CDoor_process_FUN_004642f0
+  core_elephant.cpp_CElephantGun_fire_FUN_00486d40
+  core_exorcism.cpp_CExorcism_process_FUN_0048a420
+  core_fire.cpp_CLaserBeam_render_FUN_0049b1d0
+  core_firestff.cpp_CFirestaff_process_FUN_004a4dc0
+  core_kedward.cpp_CKedward_process_FUN_00590010
+  core_lightsta.cpp_CLightStaff_process_FUN_004e2050
+  core_mattnntt.cpp_CMattanntote_process_FUN_00591f30
+  core_mirror.cpp_CMirrorReflection_transformMirrorVertex_FUN_004f57c0
+  core_pendulum.cpp_CPendulum_setup_FUN_0050de10
+  core_pendulum.cpp_CPendulum_testCollisionWithActor_FUN_0050df70
+  core_prye.cpp_CPrye_updateArmRecoilBlend_FUN_00524170
+  core_shadow.cpp_CShadow_process_FUN_005438d0
+  core_trigger.cpp_CTrigger_process_FUN_0056e230
+  core_zombie.cpp_CZombie_getCarryObjToBodyXForm_FUN_0058af90
+  core_zombie.cpp_CZombie_process_FUN_00588ee0
+
+====================================================================================================
 TYPE: displaced_global_access (35 occurrences)
 ====================================================================================================
 
@@ -7082,67 +6900,6 @@ Functions:
   sound_sndmain.cpp_isWithinListenerRadius_FUN_00557170
   sound_sndmain.cpp_set3DListenerPos_FUN_00557020
   wincore_winrun.cpp_enqueueInput_FUN_00580830
-
-====================================================================================================
-TYPE: phantom_float_to_int (30 occurrences)
-====================================================================================================
-
-Unique patterns:
-     4x  (int)local_28.max.z
-     4x  (int)CStack_28.x
-     3x  (int)local_1b0.rest_lengths
-     3x  (int)local_28.max.y
-     2x  (int)CStack_34.z
-     2x  (int)local_28.max.x
-     2x  (int)CStack_84.x
-     2x  (int)CStack_24.y
-     2x  (int)CStack_24.z
-     2x  (int)CStack_30.y
-     1x  (int)local_1b0.bone_weights
-     1x  (int)local_7c.actor_local_space.x
-     1x  (int)CStack_34.y
-     1x  (int)CStack_1c.y
-
-Functions:
-  core_boneguy.cpp_CBoneGuy_updatePickupBehavior_FUN_00418930
-  core_cloth.cpp_CCloth_applyConstraints_FUN_0043d9b0
-  core_dmodel.cpp_CKeyFramedModel_calculateFrameBounds_FUN_004616e0
-  core_fire.cpp_CBulletHole_init_FUN_00497290
-  core_game.cpp_CGame_processPointAndClickControls_FUN_004c07b0
-  core_hero.cpp_CHero_tryPushNearbyBox_FUN_004d3500
-  core_lightsta.cpp_CLightStaff_fire_FUN_004e1070
-  core_set.cpp_CDemonSet_renderBackgroundActors_FUN_005346b0
-  core_zombiepriest.cpp_CZombiePriest_processWeaponPickup_FUN_0058efb0
-
-====================================================================================================
-TYPE: self_copy_guard (29 occurrences)
-====================================================================================================
-
-Unique patterns:
-    29x  if (&NAME_A != &NAME_B) { NAME_A = NAME_B; ... }
-
-Functions:
-  core_actor.cpp_CDemonActor_processMeleeHit_FUN_00409f60
-  core_boneguy.cpp_CBoneGuy_getCarryObjToBodyXForm_FUN_004186b0
-  core_box.cpp_CBoundingBox3D_isVisible_FUN_0041daf0
-  core_box.cpp_CBox_processPhysics_FUN_0041b470
-  core_charactr.cpp_CCharacter_findSomethingToLookAt_FUN_00432330
-  core_charactr.cpp_CCharacter_processCharacter_FUN_0042cd70
-  core_charactr.cpp_CCharacter_renderCollision_FUN_0042d9f0
-  core_dglobe.cpp_CDemonGlobe_renderCorona_FUN_0045abd0
-  core_dlight.cpp_CDemonLight_renderLightBloomQuad_FUN_0045d530
-  core_door.cpp_CDoor_process_FUN_004642f0
-  core_elephant.cpp_CElephantGun_fire_FUN_00486d40
-  core_exorcism.cpp_CExorcism_process_FUN_0048a420
-  core_fire.cpp_CLaserBeam_render_FUN_0049b1d0
-  core_firestff.cpp_CFirestaff_process_FUN_004a4dc0
-  core_kedward.cpp_CKedward_process_FUN_00590010
-  core_mattnntt.cpp_CMattanntote_process_FUN_00591f30
-  core_mirror.cpp_CMirrorReflection_transformMirrorVertex_FUN_004f57c0
-  core_prye.cpp_CPrye_updateArmRecoilBlend_FUN_00524170
-  core_shadow.cpp_CShadow_process_FUN_005438d0
-  core_zombie.cpp_CZombie_getCarryObjToBodyXForm_FUN_0058af90
-  core_zombie.cpp_CZombie_process_FUN_00588ee0
 
 ====================================================================================================
 TYPE: unrolled_strchr (28 occurrences)
@@ -7277,6 +7034,27 @@ Functions:
   core_skeleton.cpp_CDeformableModelInstance_showAllParts_FUN_0054e670
   engine_ini.cpp_CIni_writeProfileString_FUN_004d8640
   sound_sndmain.cpp_startSfx_FUN_00556240
+
+====================================================================================================
+TYPE: phantom_float_to_int (20 occurrences)
+====================================================================================================
+
+Unique patterns:
+     4x  (int)local_28.max.z
+     4x  (int)CStack_30.x
+     3x  (int)local_1b0.rest_lengths
+     3x  (int)local_28.max.y
+     2x  (int)local_28.max.x
+     2x  (int)CStack_84.x
+     1x  (int)local_1b0.bone_weights
+     1x  (int)local_7c.actor_local_space.x
+
+Functions:
+  core_cloth.cpp_CCloth_applyConstraints_FUN_0043d9b0
+  core_dmodel.cpp_CKeyFramedModel_calculateFrameBounds_FUN_004616e0
+  core_fire.cpp_CBulletHole_init_FUN_00497290
+  core_game.cpp_CGame_processPointAndClickControls_FUN_004c07b0
+  core_lightsta.cpp_CLightStaff_fire_FUN_004e1070
 
 ====================================================================================================
 TYPE: param_count_too_few (19 occurrences)
@@ -7418,32 +7196,6 @@ Functions:
   engine_special.cpp_renderMMXPerspectiveScanlineTrueColor32_FUN_00561fdc
 
 ====================================================================================================
-TYPE: raw_address_pointer_store (13 occurrences)
-====================================================================================================
-
-Unique patterns:
-     2x  *(CDemonActor **)(&stack0xfffffde4
-     2x  *(CPodFile **)(&stack0xfffff554
-     1x  *(CDemonActor **)(&stack0xfffffec0
-     1x  *(CDemonActor **)(&stack0xfffffeac
-     1x  *(CDemnfolk **)(&stack0xfffffde4
-     1x  *(CPodFile **)(&stack0xfffff55c
-     1x  *(void **)(g_SfxLastSlot * 0x60 + 0x2ceb964
-     1x  *(code **)(iVar4 + 0x2d224fc
-     1x  *(CZombie **)(&stack0xfffffde4
-     1x  *(CDemonActor **)(&stack0xfffffefc
-     1x  *(CDemonActor **)(&stack0xfffffef8
-
-Functions:
-  core_boneguy.cpp_CBoneGuy_updatePickupBehavior_FUN_00418930
-  core_demnfolk.cpp_CDemnfolk_processPickup_FUN_00457740
-  core_zombie.cpp_CZombie_processPickup_FUN_0058b3f0
-  core_zombiepriest.cpp_CZombiePriest_processWeaponPickup_FUN_0058efb0
-  engine_pod.cpp_CPod_resolveDependenciesAndSort_FUN_00514d00
-  sound_sndmain.cpp_setNextSfxUserData_FUN_00555e30
-  wincore_winrun.cpp_mainWindowProc_FUN_00580a50
-
-====================================================================================================
 TYPE: mem_magic_size (13 occurrences)
 ====================================================================================================
 
@@ -7469,6 +7221,28 @@ Functions:
   engine_texture.cpp_CTextureCache_replaceTrueColorTexture_FUN_00569ff0
   sound_mp3.cpp_CMP3Decoder_ctor_FUN_00502750
   sound_sndmain.cpp_CSfxOptions_reset_FUN_00555bf0
+
+====================================================================================================
+TYPE: raw_address_pointer_store (12 occurrences)
+====================================================================================================
+
+Unique patterns:
+     4x  *(CDemonActor **)(&stack0xfffffddc
+     2x  *(CPodFile **)(&stack0xfffff554
+     2x  *(CDemonActor **)(&stack0xfffffefc
+     1x  *(CPodFile **)(&stack0xfffff55c
+     1x  *(CDemonActor **)(in_stack_0000001c + 0x14d144
+     1x  *(void **)(g_SfxLastSlot * 0x60 + 0x2ceb964
+     1x  *(code **)(iVar4 + 0x2d224fc
+
+Functions:
+  core_demnfolk.cpp_CDemnfolk_processPickup_FUN_00457740
+  core_setcolid.cpp_CDemonSet_processCollisionTypes_FUN_0053bc80
+  core_zombie.cpp_CZombie_processPickup_FUN_0058b3f0
+  core_zombiepriest.cpp_CZombiePriest_processWeaponPickup_FUN_0058efb0
+  engine_pod.cpp_CPod_resolveDependenciesAndSort_FUN_00514d00
+  sound_sndmain.cpp_setNextSfxUserData_FUN_00555e30
+  wincore_winrun.cpp_mainWindowProc_FUN_00580a50
 
 ====================================================================================================
 TYPE: suspicious_cast (12 occurrences)
@@ -7532,25 +7306,42 @@ Functions:
   core_set.cpp_CDemonSet_lightVerticies_FUN_00538dd0
 
 ====================================================================================================
-TYPE: tautological_addr_guard (7 occurrences)
+TYPE: memcpy_oversized_source (8 occurrences)
 ====================================================================================================
 
 Unique patterns:
-     1x  if ((T *)0x0 != &local_b0.min.y)
+     5x  for (iVar1 = 0xc; iVar1 != 0; iVar1 = iVar1 + -1) {
+     1x  for (iVar1 = 6; iVar1 != 0; iVar1 = iVar1 + -1) {
+     1x  for (iVar5 = 0xb; iVar5 != 0; iVar5 = iVar5 + -1) {
+     1x  for (iVar2 = 0xb; iVar2 != 0; iVar2 = iVar2 + -1) {
+
+Functions:
+  core_bodypart.cpp_CBodyPart_renderBackground_FUN_00414d40
+  core_xform.cpp_buildRotationX_FUN_00584f70
+  core_xform.cpp_buildRotationY_FUN_00584ff0
+  core_xform.cpp_buildXFlipMatrix_FUN_00585210
+  core_xform.cpp_buildYFlipMatrix_FUN_00585270
+  core_xform.cpp_multiplyMatrix3x4_FUN_005833e0
+  sound_sndmain.cpp_nextMixingBuffer_FUN_00552bd0
+  sound_sndmain.cpp_pollAndMixSfx_FUN_00559d90
+
+====================================================================================================
+TYPE: tautological_addr_guard (6 occurrences)
+====================================================================================================
+
+Unique patterns:
      1x  if ((T *)0x0 != &fStack_18)
-     1x  if ((T *)0x0 != &CStack_34)
      1x  if ((T *)0x0 != &laser_info.local_hit_position)
      1x  if ((T *)0x0 != &laser_info.local_normal)
-     1x  if ((T *)0x0 != &fStack_44)
+     1x  if ((T *)0x0 != &fStack_3c)
+     1x  if ((T *)0x0 != &fStack_30)
      1x  if ((T *)0x0 != &CStack_21c)
 
 Functions:
-  core_actor.cpp_CDemonActor_getWorldBoundingBox_FUN_00408f00
   core_chain.cpp_CChain_getBoundingBox_FUN_0042a860
-  core_dynamite.cpp_CDynamite_process_FUN_0047b270
   core_fire.cpp_CFireEffect_traceLaser_FUN_004a2e20
   core_mattnntt.cpp_CMattanntote_process_FUN_00591f30
-  core_trigger.cpp_CTrigger_process_FUN_0056e230
+  core_simbox.cpp_CSimBox_setup_FUN_00547280
 
 ====================================================================================================
 TYPE: unknown_param (6 occurrences)
@@ -7569,25 +7360,6 @@ Functions:
   core_hino.cpp_CHino_setup_FUN_0059b770
   core_kedward.cpp_CKedward_ctor_FUN_0058fd70
   core_kedward.cpp_CKedward_setup_FUN_0058fe70
-
-====================================================================================================
-TYPE: partial_struct_copy (6 occurrences)
-====================================================================================================
-
-Unique patterns:
-     1x  CStack_a8.x = CStack_204.x; (partial CVector3f copy — 4/12 bytes)
-     1x  CStack_814.w = CStack_834.w; (partial CQuaternion4f copy — 4/16 bytes)
-     1x  CStack_6b4.w = CStack_5e4.w; (partial CQuaternion4f copy — 4/16 bytes)
-     1x  CStack_c0.x = CStack_6c.x; (partial CVector3f copy — 4/12 bytes)
-     1x  CStack_20.x = CStack_44.x; (partial CVector3f copy — 8/12 bytes)
-     1x  CStack_9c.z = CStack_78.z; (partial CVector3f copy — 4/12 bytes)
-
-Functions:
-  core_flintlck.cpp_CFlintlock_fire_FUN_004ae850
-  core_prye.cpp_CPrye_updateProceduralAnimation_FUN_0051c1c0
-  core_set.cpp_CDemonSet_setCameraView_FUN_00534890
-  core_weapon.cpp_CWeapon_renderAimBeam_FUN_0057bb60
-  core_zombiepriest.cpp_CZombiePriest_processWeaponPickup_FUN_0058efb0
 
 ====================================================================================================
 TYPE: inline_exp_idiom (6 occurrences)
@@ -7632,6 +7404,20 @@ Functions:
   engine_mini3d.cpp_getClipFlags_FUN_004eedd0
 
 ====================================================================================================
+TYPE: sibling_array_undersized (5 occurrences)
+====================================================================================================
+
+Unique patterns:
+     1x  CVector3f aCStack_270[2] vs sibling CVector3f[3]
+     1x  CVector3f aCStack_1f8[2] vs sibling CVector3f[3]
+     1x  CVector3f aCStack_1b0[2] vs sibling CVector3f[3]
+     1x  CVector3f aCStack_144[2] vs sibling CVector3f[3]
+     1x  CVector3f aCStack_c0[2] vs sibling CVector3f[3]
+
+Functions:
+  core_lightsta.cpp_CLightStaff_fire_FUN_004e1070
+
+====================================================================================================
 TYPE: flattened_array_index (4 occurrences)
 ====================================================================================================
 
@@ -7658,6 +7444,21 @@ Functions:
   core_emitter.cpp_CEmitter_launchFireballAtHero_FUN_00487c80
 
 ====================================================================================================
+TYPE: partial_struct_copy (4 occurrences)
+====================================================================================================
+
+Unique patterns:
+     1x  CStack_a8.x = CStack_204.x; (partial CVector3f copy — 4/12 bytes)
+     1x  CStack_814.w = CStack_834.w; (partial CQuaternion4f copy — 4/16 bytes)
+     1x  CStack_6b4.w = CStack_5e4.w; (partial CQuaternion4f copy — 4/16 bytes)
+     1x  CStack_20.x = CStack_44.x; (partial CVector3f copy — 8/12 bytes)
+
+Functions:
+  core_flintlck.cpp_CFlintlock_fire_FUN_004ae850
+  core_prye.cpp_CPrye_updateProceduralAnimation_FUN_0051c1c0
+  core_weapon.cpp_CWeapon_renderAimBeam_FUN_0057bb60
+
+====================================================================================================
 TYPE: subfield_vector_pun (4 occurrences)
 ====================================================================================================
 
@@ -7665,7 +7466,7 @@ Unique patterns:
      1x  (CVector3f *)&CStack_638.z
      1x  (CVector3f *)&CStack_4f0.y
      1x  (SMRGLModelBounds *)&SStack_dc.extent
-     1x  (CVector3f *)&CStack_64.y
+     1x  (CVector3f *)&CStack_6c.y
 
 Functions:
   core_game.cpp_CGame_processPointAndClickControls_FUN_004c07b0
@@ -7775,16 +7576,6 @@ Unique patterns:
 
 Functions:
   core_mmx.c_detectIntelProcessor_FUN_004f7c6c
-
-====================================================================================================
-TYPE: sibling_array_undersized (1 occurrences)
-====================================================================================================
-
-Unique patterns:
-     1x  CVector3f aCStack_268[2] vs sibling CVector3f[3]
-
-Functions:
-  core_lightsta.cpp_CLightStaff_fire_FUN_004e1070
 
 ====================================================================================================
 TYPE: undefined_ram (1 occurrences)

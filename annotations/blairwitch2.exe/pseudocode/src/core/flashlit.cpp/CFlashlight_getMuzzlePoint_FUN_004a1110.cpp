@@ -1,17 +1,16 @@
 // Name: core_flashlit.cpp_CFlashlight_getMuzzlePoint_FUN_004a1110
 // Address: 004a1110
 // Address Range: [[004a1110, 004a11ab]]
-// Convention: __cdecl
-// Signature: CVector3f * __cdecl core_flashlit_cpp_CFlashlight_getMuzzlePoint_FUN_004a1110(CFlashlight *this_ptr,CVector3f *out_point)
+// Convention: __stack_esi
+// Signature: CVector3f * __stack_esi core_flashlit_cpp_CFlashlight_getMuzzlePoint_FUN_004a1110(CFlashlight *this_ptr,CVector3f *out_point)
 
 #include "nocturne.h"
 
-CVector3f * __cdecl core_flashlit_cpp_CFlashlight_getMuzzlePoint_FUN_004a1110(CFlashlight *this_ptr,CVector3f *out_point)
+CVector3f * __stack_esi core_flashlit_cpp_CFlashlight_getMuzzlePoint_FUN_004a1110(CFlashlight *this_ptr,CVector3f *out_point)
 
 {
   CKeyFramedModel *pCVar1;
   int iVar2;
-  CVector3f *unaff_ESI;
   CBoundingBox3D *pCVar3;
   float *pfVar4;
   byte bVar5;
@@ -38,9 +37,9 @@ CVector3f * __cdecl core_flashlit_cpp_CFlashlight_getMuzzlePoint_FUN_004a1110(CF
   afStack_10[1] = (float)uStack_18;
   afStack_10[0] = fStack_1c + (float)-0.20000000000000001;
   core_skeleton_cpp_CDeformableModelInstance_dtor_FUN_00544d50(&CStack_22e0,0);
-  pfVar4 = (float *)((int)unaff_ESI + (uint)bVar5 * -8 + 4);
-  unaff_ESI->x = fStack_14;
+  pfVar4 = (float *)((int)out_point + (uint)bVar5 * -8 + 4);
+  out_point->x = fStack_14;
   *pfVar4 = afStack_10[(uint)bVar5 * -2];
   pfVar4[(uint)bVar5 * -2 + 1] = afStack_10[(uint)bVar5 * -2 + (uint)bVar5 * -2 + 1];
-  return unaff_ESI;
+  return out_point;
 }

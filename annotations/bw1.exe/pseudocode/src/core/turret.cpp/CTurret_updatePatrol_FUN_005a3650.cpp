@@ -15,24 +15,25 @@ void __cdecl core_turret_cpp_CTurret_updatePatrol_FUN_005a3650(CTurret *this_ptr
   float fVar2;
   float fVar3;
   int iVar4;
-  uint *puVar5;
+  CBoundingBox3D *pCVar5;
   float *pfVar6;
-  uint *puVar7;
-  byte bVar8;
-  float afStackY_1030 [1001];
+  byte bVar7;
+  float afStackY_1038 [1003];
   CDemonActor *in_stack_ffffff80;
+  float fStack_7c;
   float fStack_78;
   float fStack_74;
-  float fStack_70;
   float fStack_6c;
-  float fStack_64;
-  CVector3f CStack_48;
-  CVector3f CStack_3c;
-  float fStack_30;
-  float afStack_2c [6];
-  CVector3f *pCStack_14;
+  CBoundingBox3D local_68;
+  CVector3f CStack_50;
+  CVector3f CStack_44;
+  float fStack_38;
+  float afStack_34 [6];
+  CVector3f *pCStack_1c;
+  int iStack_18;
+  float fStack_14;
   
-  bVar8 = 0;
+  bVar7 = 0;
   if (this_ptr->fire_sound_timer <= 0.0) {
     if (this_ptr->guard_zone_box_trigger != (CDemonActor *)0x0) {
       target_pos = &this_ptr->patrol_target;
@@ -40,47 +41,49 @@ void __cdecl core_turret_cpp_CTurret_updatePatrol_FUN_005a3650(CTurret *this_ptr
                         (this_ptr,target_pos,delta_time * (float)0.33333333333333298);
       if (iVar4 != 0) {
         (*((this_ptr->guard_zone_box_trigger->vtable)._ub)->getBoundingBox)
-                  (this_ptr->guard_zone_box_trigger,(CBoundingBox3D *)in_stack_ffffff80);
-        puVar5 = (uint *)&stack0xffffffa0;
-        puVar7 = (uint *)&stack0xffffff80;
+                  (this_ptr->guard_zone_box_trigger,&local_68);
+        pCVar5 = &local_68;
+        pfVar6 = (float *)&stack0xffffff80;
         for (iVar4 = 6; iVar4 != 0; iVar4 = iVar4 + -1) {
-          *puVar7 = *puVar5;
-          puVar5 = puVar5 + (uint)bVar8 * -2 + 1;
-          puVar7 = puVar7 + (uint)bVar8 * -2 + 1;
+          *pfVar6 = (pCVar5->min).x;
+          pCVar5 = (CBoundingBox3D *)((int)pCVar5 + ((uint)bVar7 * -2 + 1) * 4);
+          pfVar6 = pfVar6 + (uint)bVar7 * -2 + 1;
         }
-        iVar4 = 0;
-        pfVar6 = (float *)((int)this_ptr + (uint)bVar8 * -8 + 0x850);
-        fStack_30 = (this_ptr->patrol_target).x;
-        pCStack_14 = target_pos;
-        afStack_2c[(uint)bVar8 * -2] = *pfVar6;
-        afStack_2c[(uint)bVar8 * -2 + (uint)bVar8 * -2 + 1] = pfVar6[(uint)bVar8 * -2 + 1];
+        iStack_18 = 0;
+        pfVar6 = (float *)((int)this_ptr + (uint)bVar7 * -8 + 0x850);
+        fStack_38 = (this_ptr->patrol_target).x;
+        pCStack_1c = target_pos;
+        afStack_34[(uint)bVar7 * -2] = *pfVar6;
+        afStack_34[(uint)bVar7 * -2 + (uint)bVar7 * -2 + 1] = pfVar6[(uint)bVar7 * -2 + 1];
         while( true ) {
-          afStack_2c[2] = core_actor_cpp_getRandomFloatFromRange_FUN_0040cc00(0.1,0.9);
+          afStack_34[2] = core_actor_cpp_getRandomFloatFromRange_FUN_0040cc00(0.1,0.9);
           (this_ptr->patrol_target).x =
-               fStack_78 * afStack_2c[2] + (1.0 - afStack_2c[2]) * fStack_6c;
-          afStack_2c[2] = core_actor_cpp_getRandomFloatFromRange_FUN_0040cc00(0.1,0.9);
+               (float)in_stack_ffffff80 * afStack_34[2] + (1.0 - afStack_34[2]) * fStack_74;
+          fStack_14 = afStack_34[2];
+          afStack_34[2] = core_actor_cpp_getRandomFloatFromRange_FUN_0040cc00(0.1,0.9);
           this_ptr_00 = this_ptr->guard_zone_box_trigger;
-          (this_ptr->patrol_target).y = fStack_74;
+          (this_ptr->patrol_target).y = fStack_7c;
           (this_ptr->patrol_target).z =
-               fStack_70 * afStack_2c[2] + (1.0 - afStack_2c[2]) * fStack_64;
+               fStack_78 * afStack_34[2] + (1.0 - afStack_34[2]) * fStack_6c;
+          fStack_14 = afStack_34[2];
           core_actor_cpp_CDemonActor_localToWorldPoint_FUN_00408b40
-                    (this_ptr_00,target_pos,&CStack_3c);
-          CStack_48.x = CStack_3c.x;
-          *(uint *)((int)&CStack_48 + (uint)bVar8 * -8 + 4) =
-               *(uint *)((int)&CStack_3c + (uint)bVar8 * -8 + 4);
-          *(uint *)((int)&CStack_48 + (uint)bVar8 * -8 + (uint)bVar8 * -8 + 8) =
-               *(uint *)((int)&CStack_3c + (uint)bVar8 * -8 + (uint)bVar8 * -8 + 8);
-          if (target_pos != &CStack_48) {
-            target_pos->x = CStack_48.x;
-            (this_ptr->patrol_target).y = CStack_48.y;
-            (this_ptr->patrol_target).z = CStack_48.z;
+                    (this_ptr_00,target_pos,&CStack_44);
+          CStack_50.x = CStack_44.x;
+          *(uint *)((int)&CStack_50 + (uint)bVar7 * -8 + 4) =
+               *(uint *)((int)&CStack_44 + (uint)bVar7 * -8 + 4);
+          *(uint *)((int)&CStack_50 + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8) =
+               *(uint *)((int)&CStack_44 + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8);
+          if (target_pos != &CStack_50) {
+            target_pos->x = CStack_50.x;
+            (this_ptr->patrol_target).y = CStack_50.y;
+            (this_ptr->patrol_target).z = CStack_50.z;
           }
-          fVar1 = pCStack_14->x - fStack_30;
-          fVar3 = pCStack_14->y - afStack_2c[0];
-          fVar2 = pCStack_14->z - afStack_2c[1];
+          fVar1 = pCStack_1c->x - fStack_38;
+          fVar3 = pCStack_1c->y - afStack_34[0];
+          fVar2 = pCStack_1c->z - afStack_34[1];
           if (25.0f < fVar2 * fVar2 + fVar3 * fVar3 + fVar1 * fVar1) break;
-          iVar4 = iVar4 + 1;
-          if (4 < iVar4) {
+          iStack_18 = iStack_18 + 1;
+          if (4 < iStack_18) {
             return;
           }
         }

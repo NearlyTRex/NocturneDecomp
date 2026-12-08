@@ -13,187 +13,179 @@ int __cdecl core_lightsta_cpp_CLightStaff_fire_FUN_004e1070(CLightStaff *this_pt
 {
   CDemonActor *pCVar1;
   int iVar2;
-  CDemonActor *actor_ptr;
+  CCharacter *actor_ptr;
   CDemonActor *pCVar3;
   CSkeleton *this_ptr_00;
   CDeformableModelInstance *this_ptr_01;
-  float *pfVar4;
+  CBoundingBox3D *pCVar4;
   uint *puVar5;
-  int unaff_EDI;
   float *pfVar6;
   byte bVar7;
-  float afStackY_1268 [108];
-  CDemonActor *pCStackY_10b8;
-  float afStackY_10b4 [863];
+  float afStackY_1270 [974];
   CVector3f *pCVar8;
   CLightStaff *this_ptr_02;
   CDemonSet *this_ptr_03;
   double in_stack_fffffcec;
-  CDemonActor *in_stack_fffffcf4;
-  int in_stack_fffffcf8;
-  float fVar9;
+  ulonglong uVar9;
   float fVar10;
-  float mode;
+  float fVar11;
   float lifetime;
   float render_alpha;
-  SDamageInfo SStack_2f4;
-  float fStack_2b8;
-  float fStack_2b4;
-  float afStack_2b0 [12];
-  byte auStack_280 [8];
-  float fStack_278;
-  byte auStack_274 [8];
-  float fStack_26c;
-  CVector3f aCStack_268 [2];
-  float fStack_250;
-  byte auStack_24c [12];
-  float afStack_240 [2];
-  CVector3f CStack_238;
-  uint uStack_22c;
+  SDamageInfo SStack_2fc;
+  float fStack_2c0;
+  float fStack_2bc;
+  CBoundingBox3D aCStack_2b8 [2];
+  CVector3f CStack_288;
+  CVector3f CStack_27c;
+  CVector3f aCStack_270 [2];
+  float fStack_258;
+  float afStack_254 [2];
+  CVector3f CStack_24c;
+  CVector3f CStack_240;
+  float fStack_22c;
   CVector3f CStack_228;
-  uint uStack_21c;
-  CDemonActor *pCStack_218;
-  CVector3f CStack_214;
-  CVector3f CStack_208;
-  CVector3f CStack_1fc;
-  CVector3f CStack_1f0;
+  CVector3f CStack_21c;
+  CVector3f CStack_210;
+  CVector3f CStack_204;
+  CVector3f aCStack_1f8 [2];
   CVector3f CStack_1e0;
-  CVector3f CStack_1cc;
-  float fStack_1c0;
-  float afStack_1bc [2];
-  CVector3f CStack_1b4;
-  CVector3f CStack_1a8;
+  CVector3f CStack_1d4;
+  float fStack_1c8;
+  float afStack_1c4 [2];
+  CVector3f CStack_1bc;
+  CVector3f aCStack_1b0 [2];
   CVector3f CStack_198;
-  CVector3f aCStack_184 [3];
-  CVector3f CStack_160;
-  CVector3f CStack_154;
-  byte auStack_148 [8];
-  float fStack_140;
-  CVector3f CStack_13c;
-  float fStack_12c;
-  float fStack_128;
-  byte auStack_124 [8];
-  float afStack_11c [4];
-  float fStack_10c;
+  CVector3f aCStack_18c [3];
+  CVector3f CStack_168;
+  CVector3f CStack_15c;
+  CVector3f CStack_150;
+  CVector3f aCStack_144 [2];
+  CVector3f CStack_12c;
+  CVector3f CStack_120;
+  float fStack_114;
+  float afStack_110 [4];
   float fStack_100;
-  float afStack_fc [8];
-  float fStack_dc;
-  float afStack_d8 [2];
-  byte auStack_d0 [8];
-  CDemonActor *pCStack_c8;
-  CVector3f CStack_c4;
-  CVector3f CStack_b8;
+  float fStack_e4;
+  float afStack_e0 [2];
+  CVector3f CStack_d8;
+  CVector3f CStack_cc;
+  CVector3f aCStack_c0 [2];
   CVector3f CStack_a8;
-  byte auStack_9c [12];
-  float afStack_90 [4];
-  float fStack_80;
-  CVector3f aCStack_7c [3];
-  CVector3f CStack_58;
-  CVector3f CStack_4c;
-  CVector3f CStack_40;
-  CVector3f CStack_34;
-  CVector3f CStack_28;
-  float fStack_1c;
-  CCharacter *pCStack_18;
+  CVector3f CStack_9c;
+  float fStack_90;
+  float afStack_8c [2];
+  CVector3f aCStack_84 [3];
+  CVector3f CStack_60;
+  CVector3f CStack_54;
+  CVector3f CStack_48;
+  CVector3f CStack_3c;
+  CVector3f CStack_30;
+  float fStack_24;
+  CCharacter *pCStack_20;
+  int iStack_18;
   int iStack_14;
   
   bVar7 = 0;
   (*(((this_ptr->base).base.vtable._uc)->_uc).isInvulnerable)((CCharacter *)this_ptr);
   pCVar8 = &CStack_228;
-  uStack_22c = uStack_21c;
-  *(CDemonActor **)((int)&CStack_228 + (uint)bVar7 * -8) = (&pCStack_218)[(uint)bVar7 * -2];
+  fStack_22c = CStack_21c.x;
+  *(uint *)((int)&CStack_228 + (uint)bVar7 * -8) =
+       *(uint *)((int)&CStack_21c + (uint)bVar7 * -8 + 4);
   *(uint *)((int)&CStack_228 + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 4) =
-       *(uint *)((int)&CStack_214 + (uint)bVar7 * -8 + (uint)bVar7 * -8);
+       *(uint *)((int)&CStack_21c + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8);
   core_actor_cpp_CDemonActor_localToWorldPoint_FUN_00408b80
-            ((CDemonActor *)this_ptr,pCVar8,(CVector3f *)(auStack_280 + 4));
-  auStack_148._4_4_ = auStack_280._4_4_;
-  (&fStack_140)[(uint)bVar7 * -2] = (&fStack_278)[(uint)bVar7 * -2];
+            ((CDemonActor *)this_ptr,pCVar8,&CStack_27c);
+  aCStack_144[0].x = CStack_27c.x;
+  *(uint *)((int)aCStack_144 + (uint)bVar7 * -8 + 4) =
+       *(uint *)((int)aCStack_270 + (uint)bVar7 * -8 + -8);
   this_ptr_02 = this_ptr;
-  *(uint *)((int)&CStack_13c + ((uint)bVar7 * -2 + (uint)bVar7 * -2) * 4) =
-       *(uint *)(auStack_274 + ((uint)bVar7 * -2 + (uint)bVar7 * -2) * 4);
+  *(uint *)((int)aCStack_144 + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8) =
+       *(uint *)((int)aCStack_270 + (uint)bVar7 * -8 + (uint)bVar7 * -8 + -4);
   iVar2 = core_weapon_cpp_CWeapon_fire_FUN_0057b880(&this_ptr_02->base);
   if (iVar2 != 0) {
-    CStack_34.y = 0.0;
-    CStack_34.z = 30.0;
-    CStack_34.x = (float)core_actor_cpp_castToClassHash_FUN_0040c840
+    CStack_30.x = 0.0;
+    CStack_30.y = 30.0;
+    CStack_3c.z = (float)core_actor_cpp_castToClassHash_FUN_0040c840
                                    ((this_ptr->base).carried_by_actor,g_CHeroClassInfo.name_hash);
     iVar2 = 0;
-    if ((CDemonActor *)CStack_34.x != (CDemonActor *)0x0) {
-      pCStack_18 = (CCharacter *)0x0;
+    if ((CDemonActor *)CStack_3c.z != (CDemonActor *)0x0) {
+      iStack_18 = 0;
       for (iStack_14 = 0; iStack_14 < g_CDemonSetPtr->threat_count; iStack_14 = iStack_14 + 1) {
-        pCVar1 = *(CDemonActor **)
-                  (pCStack_18[0x1a].flames[0].base.actor_name +
-                  (int)&g_CDemonSetPtr->cameras[9].fog.color_index.g);
-        actor_ptr = core_actor_cpp_castToClassHash_FUN_0040c840
+        pCVar1 = *(CDemonActor **)((int)g_CDemonSetPtr->threats + iStack_18);
+        actor_ptr = (CCharacter *)
+                    core_actor_cpp_castToClassHash_FUN_0040c840
                               (pCVar1,g_CCharacterClassInfo.name_hash);
-        if (actor_ptr != (CDemonActor *)0x0) {
+        if (actor_ptr != (CCharacter *)0x0) {
           pCVar3 = core_actor_cpp_castToClassHash_FUN_0040c840
-                             (actor_ptr,g_CTVBatClassInfo.name_hash);
-          fVar9 = CStack_34.x;
+                             ((CDemonActor *)actor_ptr,g_CTVBatClassInfo.name_hash);
+          fVar10 = CStack_3c.z;
           if (pCVar3 == (CDemonActor *)0x0) {
-            pCVar8 = (CVector3f *)(auStack_274 + 4);
+            pCVar8 = aCStack_270;
             puVar5 = (uint *)((int)pCVar1 + (uint)bVar7 * -8 + 0x24);
-            auStack_274._4_4_ = (pCVar1->location).position.x;
-            (&fStack_26c)[(uint)bVar7 * 0xfffffffe] = (float)*puVar5;
-            *(uint *)((int)aCStack_268 + ((uint)bVar7 * -2 + (uint)bVar7 * -2) * 4) =
+            aCStack_270[0].x = (pCVar1->location).position.x;
+            *(uint *)((int)aCStack_270 + (uint)bVar7 * -8 + 4) = *puVar5;
+            *(uint *)((int)aCStack_270 + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8) =
                  puVar5[(uint)bVar7 * -2 + 1];
             core_actor_cpp_CDemonActor_worldToLocalPoint_FUN_00408bf0
-                      ((CDemonActor *)fVar9,pCVar8,(CVector3f *)(auStack_124 + 4));
-            auStack_9c._0_4_ = auStack_124._4_4_;
-            *(float *)(auStack_9c + (uint)bVar7 * -8 + 4) = afStack_11c[(uint)bVar7 * -2];
-            afStack_90[(uint)bVar7 * -2 + (uint)bVar7 * -2 + -1] =
-                 afStack_11c[(uint)bVar7 * -2 + (uint)bVar7 * -2 + 1];
-            in_stack_fffffcec = (double)(float)auStack_9c._8_4_;
+                      ((CDemonActor *)fVar10,pCVar8,&CStack_120);
+            CStack_9c.x = CStack_120.x;
+            *(uint *)((int)&CStack_9c + (uint)bVar7 * -8 + 4) =
+                 *(uint *)((int)&CStack_120 + (uint)bVar7 * -8 + 4);
+            *(uint *)((int)&CStack_9c + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8) =
+                 *(uint *)((int)&CStack_120 + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8);
+            in_stack_fffffcec = (double)CStack_9c.z;
             if ((0.0 < in_stack_fffffcec) && (in_stack_fffffcec <= 30)) {
               core_vecdir_cpp_convertDirectionVectorToEulerAngles_FUN_00576250
-                        ((CVector3f *)auStack_9c,&CStack_1e0);
-              fStack_12c = CStack_1e0.x;
-              *(uint *)((int)&CStack_13c + ((uint)bVar7 * -2 + 4) * 4 + 4) =
+                        (&CStack_9c,&CStack_1e0);
+              CStack_12c.x = CStack_1e0.x;
+              *(uint *)((int)&CStack_12c + (uint)bVar7 * -8 + 4) =
                    *(uint *)((int)&CStack_1e0 + (uint)bVar7 * -8 + 4);
-              *(uint *)(auStack_124 + (uint)bVar7 * -8 + (uint)bVar7 * -8) =
+              *(uint *)((int)&CStack_12c + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8) =
                    *(uint *)((int)&CStack_1e0 + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8);
-              if ((-0.7853982f <= fStack_128) &&
-                 (((int)fStack_128 < 0x3f490fdc &&
-                  (CStack_28.z = SQRT((float)auStack_9c._8_4_ * (float)auStack_9c._8_4_ +
-                                      (float)auStack_9c._0_4_ * (float)auStack_9c._0_4_ +
-                                      (float)auStack_9c._4_4_ * (float)auStack_9c._4_4_),
-                  CStack_28.z < CStack_34.z)))) {
-                CStack_34.y = (float)actor_ptr;
-                CStack_34.z = CStack_28.z;
+              if ((-0.7853982f <= CStack_12c.y) &&
+                 (((int)CStack_12c.y < 0x3f490fdc &&
+                  (pCStack_20 = (CCharacter *)
+                                SQRT(CStack_9c.z * CStack_9c.z +
+                                     CStack_9c.x * CStack_9c.x + CStack_9c.y * CStack_9c.y),
+                  (float)pCStack_20 < CStack_30.y)))) {
+                CStack_30.x = (float)actor_ptr;
+                CStack_30.y = (float)pCStack_20;
               }
             }
           }
         }
-        pCStack_18 = (CCharacter *)((pCStack_18->base).actor_name + 4);
+        iStack_18 = iStack_18 + 4;
       }
-      if ((CDemonActor *)CStack_34.y == (CDemonActor *)0x0) {
-        auStack_24c._8_4_ = core_actor_cpp_getRandomFloatFromRange_FUN_0040ce40(0.95,1.05);
-        auStack_24c._8_4_ = (float)auStack_24c._8_4_ * (this_ptr->base).bolt_velocity;
-        auStack_24c._0_4_ = 0.0;
-        auStack_24c._4_4_ = 0.0;
+      if ((CCharacter *)CStack_30.x == (CCharacter *)0x0) {
+        CStack_24c.z = core_actor_cpp_getRandomFloatFromRange_FUN_0040ce40(0.95,1.05);
+        CStack_24c.z = CStack_24c.z * (this_ptr->base).bolt_velocity;
+        CStack_24c.x = 0.0;
+        CStack_24c.y = 0.0;
         core_actor_cpp_CDemonActor_transformVector_FUN_00408b00
-                  ((CDemonActor *)this_ptr,(CVector3f *)auStack_24c,&CStack_a8);
-        fVar10 = 1.05;
-        fVar9 = 0.95;
-        afStack_1bc[0] = CStack_a8.x;
-        afStack_1bc[(uint)bVar7 * -2 + 1] = *(float *)(auStack_9c + (uint)bVar7 * -8 + -8);
-        *(uint *)((int)&CStack_1b4 + (uint)bVar7 * -8 + (uint)bVar7 * -8) =
-             *(uint *)(auStack_9c + (uint)bVar7 * -8 + (uint)bVar7 * -8 + -4);
-        fVar10 = core_actor_cpp_getRandomFloatFromRange_FUN_0040ce40(fVar9,fVar10);
-        fVar9 = (this_ptr->base).bolt_velocity;
-        CStack_198.x = (float)auStack_148._4_4_;
-        *(float *)((int)&CStack_198 + (uint)bVar7 * -8 + 4) = (&fStack_140)[(uint)bVar7 * -2];
+                  ((CDemonActor *)this_ptr,&CStack_24c,&CStack_a8);
+        fVar11 = 1.05;
+        fVar10 = 0.95;
+        CStack_1bc.x = CStack_a8.x;
+        *(uint *)((int)&CStack_1bc + (uint)bVar7 * -8 + 4) =
+             *(uint *)((int)&CStack_a8 + (uint)bVar7 * -8 + 4);
+        *(uint *)((int)&CStack_1bc + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8) =
+             *(uint *)((int)&CStack_a8 + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8);
+        fVar11 = core_actor_cpp_getRandomFloatFromRange_FUN_0040ce40(fVar10,fVar11);
+        fVar10 = (this_ptr->base).bolt_velocity;
+        CStack_198.x = aCStack_144[0].x;
+        *(uint *)((int)&CStack_198 + (uint)bVar7 * -8 + 4) =
+             *(uint *)((int)aCStack_144 + (uint)bVar7 * -8 + 4);
         *(uint *)((int)&CStack_198 + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8) =
-             *(uint *)((int)&CStack_13c + ((uint)bVar7 * -2 + (uint)bVar7 * -2) * 4);
-        afStack_1bc[1] = afStack_1bc[1] - fVar10 * fVar9;
-        afStack_11c[2] = CStack_198.x + afStack_1bc[0];
-        fStack_10c = CStack_198.z + CStack_1b4.x;
-        afStack_11c[3] = CStack_198.y + afStack_1bc[1];
-        auStack_d0._4_4_ = CStack_198.x + afStack_1bc[0];
-        (&pCStack_c8)[(uint)bVar7 * -2] = (CDemonActor *)afStack_11c[(uint)bVar7 * -2 + 3];
+             *(uint *)((int)aCStack_144 + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8);
+        CStack_1bc.y = CStack_1bc.y - fVar11 * fVar10;
+        fStack_114 = CStack_198.x + CStack_1bc.x;
+        afStack_110[1] = CStack_198.z + CStack_1bc.z;
+        afStack_110[0] = CStack_198.y + CStack_1bc.y;
+        CStack_cc.x = CStack_198.x + CStack_1bc.x;
+        *(float *)((int)&CStack_cc + (uint)bVar7 * -8 + 4) = afStack_110[(uint)bVar7 * -2];
         this_ptr_03 = g_CDemonSetPtr;
-        *(float *)((int)&CStack_c4 + (uint)bVar7 * -8 + (uint)bVar7 * -8) =
-             afStack_11c[(uint)bVar7 * -2 + (uint)bVar7 * -2 + 4];
+        *(float *)((int)&CStack_cc + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8) =
+             afStack_110[(uint)bVar7 * -2 + (uint)bVar7 * -2 + 1];
         core_setcolid_cpp_CDemonSet_init_FUN_0053ebe0(this_ptr_03);
         core_setcolid_cpp_CDemonSet_setRayTypeLaser_FUN_0053ecd0(g_CDemonSetPtr,1,0xff,0xff,0xff);
         core_setcolid_cpp_CDemonSet_skipExactCollisions_FUN_0053ebd0(g_CDemonSetPtr);
@@ -203,11 +195,10 @@ int __cdecl core_lightsta_cpp_CLightStaff_fire_FUN_004e1070(CLightStaff *this_pt
           core_setcolid_cpp_CDemonSet_ignore_FUN_0053ec10(g_CDemonSetPtr,pCVar1);
         }
         core_setcolid_cpp_CDemonSet_pushRaytraceState_FUN_0053e870(g_CDemonSetPtr);
-        core_setcolid_cpp_CDemonSet_raycast_FUN_0053ccc0
-                  (g_CDemonSetPtr,&CStack_198,(CVector3f *)(auStack_d0 + 4));
+        core_setcolid_cpp_CDemonSet_raycast_FUN_0053ccc0(g_CDemonSetPtr,&CStack_198,&CStack_cc);
         core_fire_cpp_CFireEffect_createLightningBoltDirectional_FUN_004a3c50
-                  (g_CFireEffect_PTR_005fc5a0,(CVector3f *)(auStack_148 + 4),
-                   &g_CDemonSetPtr->collision_impact_position,0,0.75,0.75,3,0.25,0xffff);
+                  (g_CFireEffect_PTR_005fc5a0,aCStack_144,&g_CDemonSetPtr->collision_impact_position
+                   ,0,0.75,0.75,3,0.25,0xffff);
         core_fire_cpp_CFireEffect_createBulletImpact_FUN_004a2090
                   (g_CFireEffect_PTR_005fc5a0,&g_CDemonSetPtr->collision_impact_position,
                    &g_CDemonSetPtr->collision_normal,g_CDemonSetPtr->ground_type,
@@ -216,49 +207,49 @@ int __cdecl core_lightsta_cpp_CLightStaff_fire_FUN_004e1070(CLightStaff *this_pt
         core_setcolid_cpp_CDemonSet_init_FUN_0053ebe0(g_CDemonSetPtr);
       }
       else {
-        (*((UActorVTable *)((int)CStack_34.y + 0x154))->_ub->getBoundingBox)
-                  ((CDemonActor *)CStack_34.y,SUB84(__BITCAST_UINT64(in_stack_fffffcec),0));
-        pfVar4 = afStack_2b0;
-        pfVar6 = &SStack_2f4.impact_direction.z;
+        (*((((CDemonActor *)CStack_30.x)->vtable)._ub)->getBoundingBox)
+                  ((CDemonActor *)CStack_30.x,aCStack_2b8);
+        pCVar4 = aCStack_2b8;
+        pfVar6 = &SStack_2fc.dismember_prob;
         for (iVar2 = 6; iVar2 != 0; iVar2 = iVar2 + -1) {
-          *pfVar6 = *pfVar4;
-          pfVar4 = pfVar4 + (uint)bVar7 * -2 + 1;
+          *pfVar6 = (pCVar4->min).x;
+          pCVar4 = (CBoundingBox3D *)((int)pCVar4 + ((uint)bVar7 * -2 + 1) * 4);
           pfVar6 = pfVar6 + (uint)bVar7 * -2 + 1;
         }
-        afStack_90[2] = SStack_2f4.dismember_prob + (float)SStack_2f4.wielder;
-        afStack_90[3] = (float)SStack_2f4.damage_type + fStack_2b8;
-        fStack_80 = (float)SStack_2f4.attacker + fStack_2b4;
-        fStack_1c0 = SStack_2f4.dismember_prob + (float)SStack_2f4.wielder;
-        afStack_1bc[(uint)bVar7 * -2] = afStack_90[(uint)bVar7 * -2 + 3];
-        afStack_1bc[(uint)bVar7 * -2 + (uint)bVar7 * -2 + 1] =
-             afStack_90[(uint)bVar7 * -2 + (uint)bVar7 * -2 + 4];
-        fStack_100 = fStack_1c0 * 0.5f;
-        afStack_fc[0] = afStack_1bc[0] * 0.5f;
-        afStack_fc[1] = afStack_1bc[1] * 0.5f;
-        auStack_148._0_4_ = fStack_1c0 * 0.5f;
-        *(float *)(auStack_148 + (uint)bVar7 * -8 + 4) = afStack_fc[(uint)bVar7 * -2];
-        (&fStack_140)[(uint)bVar7 * -2 + (uint)bVar7 * -2] =
-             afStack_fc[(uint)bVar7 * -2 + (uint)bVar7 * -2 + 1];
-        if (aCStack_184 != (CVector3f *)auStack_148) {
-          aCStack_184[0].x = (float)auStack_148._0_4_;
-          aCStack_184[0].y = (float)auStack_148._4_4_;
-          aCStack_184[0].z = fStack_140;
+        fStack_90 = SStack_2fc.dismember_prob + (float)SStack_2fc.wielder;
+        afStack_8c[0] = (float)SStack_2fc.damage_type + fStack_2c0;
+        afStack_8c[1] = (float)SStack_2fc.attacker + fStack_2bc;
+        fStack_1c8 = SStack_2fc.dismember_prob + (float)SStack_2fc.wielder;
+        afStack_1c4[(uint)bVar7 * -2] = afStack_8c[(uint)bVar7 * -2];
+        afStack_1c4[(uint)bVar7 * -2 + (uint)bVar7 * -2 + 1] =
+             afStack_8c[(uint)bVar7 * -2 + (uint)bVar7 * -2 + 1];
+        afStack_110[2] = fStack_1c8 * 0.5f;
+        afStack_110[3] = afStack_1c4[0] * 0.5f;
+        fStack_100 = afStack_1c4[1] * 0.5f;
+        CStack_150.x = fStack_1c8 * 0.5f;
+        *(float *)((int)aCStack_144 + (uint)bVar7 * -8 + -8) = afStack_110[(uint)bVar7 * -2 + 3];
+        *(float *)((int)aCStack_144 + ((uint)bVar7 * -2 + (uint)bVar7 * -2 + 1) * 4 + -8) =
+             afStack_110[(uint)bVar7 * -2 + (uint)bVar7 * -2 + 4];
+        if (aCStack_18c != &CStack_150) {
+          aCStack_18c[0].x = CStack_150.x;
+          aCStack_18c[0].y = CStack_150.y;
+          aCStack_18c[0].z = CStack_150.z;
         }
-        fStack_250 = (((CDemonActor *)CStack_28.x)->location).position.x + aCStack_184[0].x;
-        auStack_24c._0_4_ = (((CDemonActor *)CStack_28.x)->location).position.y + aCStack_184[0].y;
-        auStack_24c._4_4_ = (((CDemonActor *)CStack_28.x)->location).position.z + aCStack_184[0].z;
-        aCStack_7c[0].x = fStack_250;
-        afStack_90[(uint)bVar7 * -2 + 6] = *(float *)(auStack_24c + (uint)bVar7 * -8);
-        afStack_90[(uint)bVar7 * -2 + (uint)bVar7 * -2 + 7] =
-             *(float *)(auStack_24c + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 4);
-        if (&CStack_40 != (CVector3f *)(afStack_90 + 5)) {
-          CStack_40.x = aCStack_7c[0].x;
-          CStack_40.y = aCStack_7c[0].y;
-          CStack_40.z = aCStack_7c[0].z;
+        fStack_258 = (((CDemonActor *)CStack_30.x)->location).position.x + aCStack_18c[0].x;
+        afStack_254[0] = (((CDemonActor *)CStack_30.x)->location).position.y + aCStack_18c[0].y;
+        afStack_254[1] = (((CDemonActor *)CStack_30.x)->location).position.z + aCStack_18c[0].z;
+        aCStack_84[0].x = fStack_258;
+        afStack_8c[(uint)bVar7 * -2 + 3] = afStack_254[(uint)bVar7 * -2];
+        afStack_8c[(uint)bVar7 * -2 + (uint)bVar7 * -2 + 4] =
+             afStack_254[(uint)bVar7 * -2 + (uint)bVar7 * -2 + 1];
+        if (&CStack_48 != (CVector3f *)(afStack_8c + 2)) {
+          CStack_48.x = aCStack_84[0].x;
+          CStack_48.y = aCStack_84[0].y;
+          CStack_48.z = aCStack_84[0].z;
         }
-        CStack_40.y = aCStack_184[0].y * 0.5f + CStack_40.y;
-        this_ptr_01 = (CDeformableModelInstance *)((int)CStack_28.x + 0x158);
-        if (((CDeformableModelInstance *)((int)CStack_28.x + 0x158))->model_name[0] != '\0') {
+        CStack_48.y = aCStack_18c[0].y * 0.5f + CStack_48.y;
+        this_ptr_01 = (CDeformableModelInstance *)((int)CStack_30.x + 0x158);
+        if (((CDeformableModelInstance *)((int)CStack_30.x + 0x158))->model_name[0] != '\0') {
           this_ptr_00 = core_skeleton_cpp_CDeformableModelInstance_getSkeletonPtr_FUN_0054eac0
                                   (this_ptr_01);
           if (this_ptr_00 != (CSkeleton *)0x0) {
@@ -266,212 +257,210 @@ int __cdecl core_lightsta_cpp_CLightStaff_fire_FUN_004e1070(CLightStaff *this_pt
                               (this_ptr_00,"Bip01 Head",1);
             if (-1 < iVar2) {
               core_skeleton_cpp_CDeformableModelInstance_getBoneCachedModelPosition_FUN_0054dcc0
-                        (this_ptr_01,iVar2,&CStack_1fc);
-              fVar9 = CStack_28.x;
-              pCVar8 = &CStack_238;
-              CStack_238.x = CStack_1fc.x;
-              *(uint *)((int)&CStack_238 + (uint)bVar7 * -8 + 4) =
-                   *(uint *)((int)&CStack_1fc + (uint)bVar7 * -8 + 4);
-              *(uint *)((int)&CStack_238 + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8) =
-                   *(uint *)((int)&CStack_1fc + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8);
+                        (this_ptr_01,iVar2,&CStack_204);
+              fVar10 = CStack_30.x;
+              pCVar8 = &CStack_240;
+              CStack_240.x = CStack_204.x;
+              *(uint *)((int)&CStack_240 + (uint)bVar7 * -8 + 4) =
+                   *(uint *)((int)aCStack_1f8 + (uint)bVar7 * -8 + -8);
+              *(uint *)((int)&CStack_240 + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8) =
+                   *(uint *)((int)aCStack_1f8 + (uint)bVar7 * -8 + (uint)bVar7 * -8 + -4);
               core_actor_cpp_CDemonActor_localToWorldPoint_FUN_00408b80
-                        ((CDemonActor *)fVar9,pCVar8,&CStack_1f0);
-              CStack_208.x = CStack_1f0.x;
-              *(uint *)((int)&CStack_208 + (uint)bVar7 * -8 + 4) =
-                   *(uint *)((int)&CStack_1f0 + (uint)bVar7 * -8 + 4);
-              *(uint *)((int)&CStack_208 + ((uint)bVar7 * -2 + (uint)bVar7 * -2 + 1) * 4 + 4)
-                   = *(uint *)((int)&CStack_1f0 + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8);
-              if (&CStack_1a8 != &CStack_208) {
-                CStack_1a8.x = CStack_208.x;
-                CStack_1a8.y = CStack_208.y;
-                CStack_1a8.z = CStack_208.z;
+                        ((CDemonActor *)fVar10,pCVar8,aCStack_1f8);
+              CStack_210.x = aCStack_1f8[0].x;
+              *(uint *)((int)&CStack_210 + (uint)bVar7 * -8 + 4) =
+                   *(uint *)((int)aCStack_1f8 + (uint)bVar7 * -8 + 4);
+              *(uint *)((int)&CStack_210 + ((uint)bVar7 * -2 + (uint)bVar7 * -2 + 1) * 4 + 4)
+                   = *(uint *)((int)aCStack_1f8 + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8);
+              if (aCStack_1b0 != &CStack_210) {
+                aCStack_1b0[0].x = CStack_210.x;
+                aCStack_1b0[0].y = CStack_210.y;
+                aCStack_1b0[0].z = CStack_210.z;
               }
-              if ((CStack_1a8.y < CStack_40.y) && (&CStack_40 != &CStack_1a8)) {
-                CStack_40.x = CStack_1a8.x;
-                CStack_40.y = CStack_1a8.y;
-                CStack_40.z = CStack_1a8.z;
+              if ((aCStack_1b0[0].y < CStack_48.y) && (&CStack_48 != aCStack_1b0)) {
+                CStack_48.x = aCStack_1b0[0].x;
+                CStack_48.y = aCStack_1b0[0].y;
+                CStack_48.z = aCStack_1b0[0].z;
               }
             }
           }
         }
         core_fire_cpp_CFireEffect_createLightningBoltDirectional_FUN_004a3c50
-                  (g_CFireEffect_PTR_005fc5a0,&CStack_13c,&CStack_40,0,0.75,0.75,3,0.25,0xffff);
+                  (g_CFireEffect_PTR_005fc5a0,aCStack_144,&CStack_48,0,0.75,0.75,3,0.25,0xffff);
         this_ptr->chain_active = 1;
         this_ptr->chain_count = 0;
         this_ptr->chain_timer = 0.1;
-        *(float *)((int)CStack_28.x + 0x3254) = 1.0;
-        *(int *)((int)CStack_28.x + 0x3258) = 1;
+        *(float *)((int)CStack_30.x + 0x3254) = 1.0;
+        *(int *)((int)CStack_30.x + 0x3258) = 1;
         iVar2 = 0;
         do {
           iVar2 = iVar2 + 1;
-          this_ptr->chain_targets[unaff_EDI] = (CCharacter *)0x0;
+          this_ptr->chain_targets[iStack_14] = (CCharacter *)0x0;
         } while (iVar2 < 4);
-        this_ptr->chain_targets[this_ptr->chain_count] = (CCharacter *)CStack_28.x;
-        if (&this_ptr->chain_pos != &CStack_40) {
-          (this_ptr->chain_pos).x = CStack_40.x;
-          (this_ptr->chain_pos).y = CStack_40.y;
-          (this_ptr->chain_pos).z = CStack_40.z;
+        this_ptr->chain_targets[this_ptr->chain_count] = (CCharacter *)CStack_30.x;
+        if (&this_ptr->chain_pos != &CStack_48) {
+          (this_ptr->chain_pos).x = CStack_48.x;
+          (this_ptr->chain_pos).y = CStack_48.y;
+          (this_ptr->chain_pos).z = CStack_48.z;
         }
-        core_charactr_cpp_SDamageInfo_ctor_FUN_0042abb0((SDamageInfo *)&stack0xfffffcfc);
-        SStack_2f4.hit_part_index =
+        core_charactr_cpp_SDamageInfo_ctor_FUN_0042abb0((SDamageInfo *)&stack0xfffffcf4);
+        SStack_2fc.hit_part_index =
              (*(((this_ptr->base).base.vtable._uc)->_uc).getGrabbed)
-                       ((CCharacter *)this_ptr,in_stack_fffffcf4,in_stack_fffffcf8);
-        SStack_2f4.impact_direction.z = (float)(this_ptr->base).ammo_type;
-        SStack_2f4.damage_type = (EDamageType)this_ptr;
-        SStack_2f4.wielder =
+                       ((CCharacter *)this_ptr,SUB84(__BITCAST_UINT64(in_stack_fffffcec),0),
+                        (int)((ulonglong)in_stack_fffffcec >> 0x20));
+        SStack_2fc.impact_direction.z = (float)(this_ptr->base).ammo_type;
+        SStack_2fc.damage_type = (EDamageType)this_ptr;
+        SStack_2fc.wielder =
              (*((this_ptr->base).base.vtable._ub)->getCarrier)((CDemonActor *)this_ptr);
-        (*(((pCStack_18->base).vtable._uc)->_uc).processDamage)(pCStack_18,&SStack_2f4);
-        if ((CVector3f *)auStack_274 != &CStack_28) {
-          auStack_274._4_4_ = CStack_28.y;
-          fStack_26c = CStack_28.z;
+        (*(((pCStack_20->base).vtable._uc)->_uc).processDamage)(pCStack_20,&SStack_2fc);
+        if (&CStack_27c != &CStack_30) {
+          CStack_27c.x = CStack_30.x;
+          CStack_27c.y = CStack_30.y;
         }
         iVar2 = 0;
         do {
-          fStack_1c = core_actor_cpp_getRandomFloatFromRange_FUN_0040ce40(-5.0,5.0);
-          pCStack_18 = (CCharacter *)core_actor_cpp_getRandomFloatFromRange_FUN_0040ce40(0.0,10.0);
-          this_ptr = (CLightStaff *)core_actor_cpp_getRandomFloatFromRange_FUN_0040ce40(-5.0,5.0);
-          CStack_4c.y = (float)pCStack_18;
-          CStack_4c.z = fStack_1c;
-          if (aCStack_268 != &CStack_4c) {
-            aCStack_268[0].y = (float)pCStack_18;
-            aCStack_268[0].z = fStack_1c;
-            aCStack_268[0].x = (float)this_ptr;
+          fStack_24 = core_actor_cpp_getRandomFloatFromRange_FUN_0040ce40(-5.0,5.0);
+          pCStack_20 = (CCharacter *)core_actor_cpp_getRandomFloatFromRange_FUN_0040ce40(0.0,10.0);
+          CStack_54.x = core_actor_cpp_getRandomFloatFromRange_FUN_0040ce40(-5.0,5.0);
+          CStack_54.y = (float)pCStack_20;
+          CStack_54.z = fStack_24;
+          if (aCStack_270 != &CStack_54) {
+            aCStack_270[0].y = (float)pCStack_20;
+            aCStack_270[0].z = fStack_24;
+            aCStack_270[0].x = CStack_54.x;
           }
           iVar2 = iVar2 + 1;
-          CStack_4c.x = (float)this_ptr;
           core_fire_cpp_CFireEffect_createSpark_FUN_004a23c0
-                    (g_CFireEffect_PTR_005fc5a0,(CVector3f *)auStack_274,aCStack_268,0x20000,0x10000
-                     ,1,0xffff);
+                    (g_CFireEffect_PTR_005fc5a0,&CStack_27c,aCStack_270,0x20000,0x10000,1,0xffff);
         } while (iVar2 < 0x10);
       }
       render_alpha = 9.18341e-41;
       lifetime = 0.25;
-      CStack_40.x = (float)auStack_124._0_4_;
-      mode = 4.2039e-45;
+      CStack_48.x = CStack_12c.x;
+      fVar11 = 4.2039e-45;
       fVar10 = 0.75;
-      fVar9 = 0.75;
-      CStack_40.z = afStack_11c[0];
-      iVar2 = 0;
-      pCVar8 = &CStack_1b4;
-      CStack_40.y = (float)auStack_124._4_4_ + 30.0f;
-      CStack_1b4.x = (float)auStack_124._0_4_;
-      *(uint *)((int)&CStack_1b4 + (uint)bVar7 * -8 + 4) =
-           *(uint *)((int)&CStack_40 + (uint)bVar7 * -8 + 4);
-      *(uint *)((int)&CStack_1b4 + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8) =
-           *(uint *)((int)&CStack_40 + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8);
+      CStack_48.z = CStack_12c.z;
+      uVar9 = 0x3f40000000000000;
+      pCVar8 = &CStack_1bc;
+      CStack_48.y = CStack_12c.y + 30.0f;
+      CStack_1bc.x = CStack_12c.x;
+      *(uint *)((int)&CStack_1bc + (uint)bVar7 * -8 + 4) =
+           *(uint *)((int)&CStack_48 + (uint)bVar7 * -8 + 4);
+      *(uint *)((int)&CStack_1bc + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8) =
+           *(uint *)((int)&CStack_48 + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8);
       core_fire_cpp_CFireEffect_createLightningBoltDirectional_FUN_004a3c50
-                (g_CFireEffect_PTR_005fc5a0,(CVector3f *)auStack_124,pCVar8,iVar2,fVar9,fVar10,
-                 (int)mode,lifetime,(int)render_alpha);
-      pCVar8 = &CStack_160;
-      CStack_a8.z = CStack_208.x + 0.73f;
-      auStack_9c._0_4_ = CStack_208.y + 0.28f;
-      auStack_9c._4_4_ = CStack_208.z + -0.03f;
-      CStack_160.x = CStack_208.x + 0.73f;
-      *(uint *)((int)&CStack_160 + (uint)bVar7 * -8 + 4) =
-           *(uint *)(auStack_9c + (uint)bVar7 * -8);
-      *(uint *)((int)&CStack_160 + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8) =
-           *(uint *)(auStack_9c + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 4);
+                (g_CFireEffect_PTR_005fc5a0,&CStack_12c,pCVar8,(int)uVar9,
+                 (float)((ulonglong)uVar9 >> 0x20),fVar10,(int)fVar11,lifetime,(int)render_alpha);
+      pCVar8 = &CStack_168;
+      CStack_a8.x = CStack_210.x + 0.73f;
+      CStack_a8.y = CStack_210.y + 0.28f;
+      CStack_a8.z = CStack_210.z + -0.03f;
+      CStack_168.x = CStack_210.x + 0.73f;
+      *(uint *)((int)&CStack_168 + (uint)bVar7 * -8 + 4) =
+           *(uint *)((int)&CStack_a8 + (uint)bVar7 * -8 + 4);
+      *(uint *)((int)&CStack_168 + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8) =
+           *(uint *)((int)&CStack_a8 + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8);
       core_actor_cpp_CDemonActor_localToWorldPoint_FUN_00408b80
-                ((CDemonActor *)this_ptr,pCVar8,&CStack_58);
-      CStack_13c.x = CStack_58.x;
-      *(uint *)((int)&CStack_13c + (uint)bVar7 * -8 + 4) =
-           *(uint *)((int)&CStack_58 + (uint)bVar7 * -8 + 4);
-      *(uint *)((int)&CStack_13c + ((uint)bVar7 * -2 + (uint)bVar7 * -2 + 1) * 4 + 4) =
-           *(uint *)((int)&CStack_58 + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8);
-      if (&CStack_214 != &CStack_13c) {
-        CStack_214.x = CStack_13c.x;
-        CStack_214.y = CStack_13c.y;
-        CStack_214.z = CStack_13c.z;
+                ((CDemonActor *)this_ptr,pCVar8,&CStack_60);
+      aCStack_144[0].x = CStack_60.x;
+      *(uint *)((int)aCStack_144 + (uint)bVar7 * -8 + 4) =
+           *(uint *)((int)&CStack_60 + (uint)bVar7 * -8 + 4);
+      *(uint *)((int)aCStack_144 + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8) =
+           *(uint *)((int)&CStack_60 + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8);
+      if (&CStack_21c != aCStack_144) {
+        CStack_21c.x = aCStack_144[0].x;
+        CStack_21c.y = aCStack_144[0].y;
+        CStack_21c.z = aCStack_144[0].z;
       }
       core_fire_cpp_CFireEffect_createLightningBoltDirectional_FUN_004a3c50
-                (g_CFireEffect_PTR_005fc5a0,(CVector3f *)auStack_124,&CStack_214,0,0.25,0.25,3,0.25,
-                 0xffff);
-      if (&CStack_154 != &CStack_214) {
-        CStack_154.x = CStack_214.x;
-        CStack_154.y = CStack_214.y;
-        CStack_154.z = CStack_214.z;
+                (g_CFireEffect_PTR_005fc5a0,&CStack_12c,&CStack_21c,0,0.25,0.25,3,0.25,0xffff);
+      if (&CStack_15c != &CStack_21c) {
+        CStack_15c.x = CStack_21c.x;
+        CStack_15c.y = CStack_21c.y;
+        CStack_15c.z = CStack_21c.z;
       }
-      pCVar8 = (CVector3f *)(auStack_24c + 8);
-      afStack_11c[1] = CStack_208.x + -0.71f;
-      afStack_11c[2] = CStack_208.y + 0.5f;
-      afStack_11c[3] = CStack_208.z + -0.03f;
-      auStack_24c._8_4_ = CStack_208.x + -0.71f;
-      afStack_240[(uint)bVar7 * -2] = afStack_11c[(uint)bVar7 * -2 + 2];
-      afStack_240[(uint)bVar7 * -2 + (uint)bVar7 * -2 + 1] =
-           afStack_11c[(uint)bVar7 * -2 + (uint)bVar7 * -2 + 3];
+      pCVar8 = &CStack_24c;
+      CStack_120.x = CStack_210.x + -0.71f;
+      CStack_120.y = CStack_210.y + 0.5f;
+      CStack_120.z = CStack_210.z + -0.03f;
+      CStack_24c.x = CStack_210.x + -0.71f;
+      *(uint *)((int)&CStack_24c + (uint)bVar7 * -8 + 4) =
+           *(uint *)((int)&CStack_120 + (uint)bVar7 * -8 + 4);
+      *(uint *)((int)&CStack_24c + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8) =
+           *(uint *)((int)&CStack_120 + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8);
       core_actor_cpp_CDemonActor_localToWorldPoint_FUN_00408b80
-                ((CDemonActor *)this_ptr,pCVar8,&CStack_c4);
-      aCStack_184[0].x = CStack_c4.x;
-      *(uint *)((int)aCStack_184 + (uint)bVar7 * -8 + 4) =
-           *(uint *)((int)&CStack_c4 + (uint)bVar7 * -8 + 4);
-      *(uint *)((int)aCStack_184 + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8) =
-           *(uint *)((int)&CStack_c4 + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8);
-      if (&CStack_214 != aCStack_184) {
-        CStack_214.x = aCStack_184[0].x;
-        CStack_214.y = aCStack_184[0].y;
-        CStack_214.z = aCStack_184[0].z;
+                ((CDemonActor *)this_ptr,pCVar8,&CStack_cc);
+      aCStack_18c[0].x = CStack_cc.x;
+      *(uint *)((int)aCStack_18c + (uint)bVar7 * -8 + 4) =
+           *(uint *)((int)&CStack_cc + (uint)bVar7 * -8 + 4);
+      *(uint *)((int)aCStack_18c + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8) =
+           *(uint *)((int)&CStack_cc + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8);
+      if (&CStack_21c != aCStack_18c) {
+        CStack_21c.x = aCStack_18c[0].x;
+        CStack_21c.y = aCStack_18c[0].y;
+        CStack_21c.z = aCStack_18c[0].z;
       }
       core_fire_cpp_CFireEffect_createLightningBoltDirectional_FUN_004a3c50
-                (g_CFireEffect_PTR_005fc5a0,&CStack_154,&CStack_214,0,0.25,0.25,3,0.25,0xffff);
-      if (&CStack_154 != &CStack_214) {
-        CStack_154.x = CStack_214.x;
-        CStack_154.y = CStack_214.y;
-        CStack_154.z = CStack_214.z;
+                (g_CFireEffect_PTR_005fc5a0,&CStack_15c,&CStack_21c,0,0.25,0.25,3,0.25,0xffff);
+      if (&CStack_15c != &CStack_21c) {
+        CStack_15c.x = CStack_21c.x;
+        CStack_15c.y = CStack_21c.y;
+        CStack_15c.z = CStack_21c.z;
       }
-      fStack_dc = CStack_208.x + 0.37f;
-      afStack_d8[0] = CStack_208.y + -0.4f;
-      afStack_d8[1] = CStack_208.z + -0.03f;
-      auStack_d0._0_4_ = CStack_208.x + 0.37f;
-      *(float *)(auStack_d0 + (uint)bVar7 * -8 + 4) = afStack_d8[(uint)bVar7 * -2];
-      (&pCStack_c8)[(uint)bVar7 * -2 + (uint)bVar7 * -2] =
-           (CDemonActor *)afStack_d8[(uint)bVar7 * -2 + (uint)bVar7 * -2 + 1];
+      fStack_e4 = CStack_210.x + 0.37f;
+      afStack_e0[0] = CStack_210.y + -0.4f;
+      afStack_e0[1] = CStack_210.z + -0.03f;
+      CStack_d8.x = CStack_210.x + 0.37f;
+      *(float *)((int)&CStack_d8 + (uint)bVar7 * -8 + 4) = afStack_e0[(uint)bVar7 * -2];
+      *(float *)((int)&CStack_d8 + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8) =
+           afStack_e0[(uint)bVar7 * -2 + (uint)bVar7 * -2 + 1];
       core_actor_cpp_CDemonActor_localToWorldPoint_FUN_00408b80
-                ((CDemonActor *)this_ptr,(CVector3f *)auStack_d0,&CStack_34);
-      CStack_b8.x = CStack_34.x;
-      *(uint *)((int)&CStack_b8 + (uint)bVar7 * -8 + 4) =
-           *(uint *)((int)&CStack_34 + (uint)bVar7 * -8 + 4);
-      *(uint *)((int)&CStack_b8 + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8) =
-           *(uint *)((int)&CStack_34 + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8);
-      if (&CStack_214 != &CStack_b8) {
-        CStack_214.x = CStack_b8.x;
-        CStack_214.y = CStack_b8.y;
-        CStack_214.z = CStack_b8.z;
+                ((CDemonActor *)this_ptr,&CStack_d8,&CStack_3c);
+      aCStack_c0[0].x = CStack_3c.x;
+      *(uint *)((int)aCStack_c0 + (uint)bVar7 * -8 + 4) =
+           *(uint *)((int)&CStack_3c + (uint)bVar7 * -8 + 4);
+      *(uint *)((int)aCStack_c0 + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8) =
+           *(uint *)((int)&CStack_3c + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8);
+      if (&CStack_21c != aCStack_c0) {
+        CStack_21c.x = aCStack_c0[0].x;
+        CStack_21c.y = aCStack_c0[0].y;
+        CStack_21c.z = aCStack_c0[0].z;
       }
       core_fire_cpp_CFireEffect_createLightningBoltDirectional_FUN_004a3c50
-                (g_CFireEffect_PTR_005fc5a0,&CStack_154,&CStack_214,0,0.25,0.25,3,0.25,0xffff);
-      if (&CStack_154 != &CStack_214) {
-        CStack_154.x = CStack_214.x;
-        CStack_154.y = CStack_214.y;
-        CStack_154.z = CStack_214.z;
+                (g_CFireEffect_PTR_005fc5a0,&CStack_15c,&CStack_21c,0,0.25,0.25,3,0.25,0xffff);
+      if (&CStack_15c != &CStack_21c) {
+        CStack_15c.x = CStack_21c.x;
+        CStack_15c.y = CStack_21c.y;
+        CStack_15c.z = CStack_21c.z;
       }
-      pCVar8 = (CVector3f *)(auStack_9c + 8);
-      auStack_148._0_4_ = CStack_208.x + -0.76f;
-      auStack_148._4_4_ = CStack_208.y + -0.63f;
-      fStack_140 = CStack_208.z + -0.05f;
-      auStack_9c._8_4_ = CStack_208.x + -0.76f;
-      afStack_90[(uint)bVar7 * -2] = *(float *)(auStack_148 + (uint)bVar7 * -8 + 4);
-      afStack_90[(uint)bVar7 * -2 + (uint)bVar7 * -2 + 1] =
-           (&fStack_140)[(uint)bVar7 * -2 + (uint)bVar7 * -2];
+      pCVar8 = &CStack_9c;
+      CStack_150.x = CStack_210.x + -0.76f;
+      CStack_150.y = CStack_210.y + -0.63f;
+      CStack_150.z = CStack_210.z + -0.05f;
+      CStack_9c.x = CStack_210.x + -0.76f;
+      *(uint *)((int)&CStack_9c + (uint)bVar7 * -8 + 4) =
+           *(uint *)((int)aCStack_144 + (uint)bVar7 * -8 + -8);
+      *(uint *)((int)&CStack_9c + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8) =
+           *(uint *)((int)aCStack_144 + ((uint)bVar7 * -2 + (uint)bVar7 * -2 + 1) * 4 + -8);
       core_actor_cpp_CDemonActor_localToWorldPoint_FUN_00408b80
-                ((CDemonActor *)this_ptr,pCVar8,&CStack_1cc);
-      auStack_280._0_4_ = CStack_1cc.x;
-      *(uint *)(auStack_280 + (uint)bVar7 * -8 + 4) =
-           *(uint *)((int)&CStack_1cc + (uint)bVar7 * -8 + 4);
-      (&fStack_278)[(uint)bVar7 * -2 + (uint)bVar7 * -2] =
-           *(float *)((int)&CStack_1cc + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8);
-      if (&CStack_214 != (CVector3f *)auStack_280) {
-        CStack_214.x = (float)auStack_280._0_4_;
-        CStack_214.y = (float)auStack_280._4_4_;
-        CStack_214.z = fStack_278;
+                ((CDemonActor *)this_ptr,pCVar8,&CStack_1d4);
+      CStack_288.x = CStack_1d4.x;
+      *(uint *)((int)&CStack_288 + (uint)bVar7 * -8 + 4) =
+           *(uint *)((int)&CStack_1d4 + (uint)bVar7 * -8 + 4);
+      *(uint *)((int)&CStack_288 + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8) =
+           *(uint *)((int)&CStack_1d4 + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8);
+      if (&CStack_21c != &CStack_288) {
+        CStack_21c.x = CStack_288.x;
+        CStack_21c.y = CStack_288.y;
+        CStack_21c.z = CStack_288.z;
       }
       core_fire_cpp_CFireEffect_createLightningBoltDirectional_FUN_004a3c50
-                (g_CFireEffect_PTR_005fc5a0,&CStack_154,&CStack_214,0,0.25,0.25,3,0.25,0xffff);
+                (g_CFireEffect_PTR_005fc5a0,&CStack_15c,&CStack_21c,0,0.25,0.25,3,0.25,0xffff);
       core_fire_cpp_CFireEffect_createLightningBoltDirectional_FUN_004a3c50
-                (g_CFireEffect_PTR_005fc5a0,&CStack_154,(CVector3f *)auStack_124,0,0.25,0.25,3,0.25,
-                 0xffff);
+                (g_CFireEffect_PTR_005fc5a0,&CStack_15c,&CStack_12c,0,0.25,0.25,3,0.25,0xffff);
       core_sound_cpp_CSound_playActorSound_FUN_005609d0
                 (g_CSound_PTR_006045f8,(CDemonActor *)this_ptr,"wp_lightningstaff.wav",
-                 (CVector3f *)auStack_124);
+                 &CStack_12c);
       sound_sndmain_cpp_killSfx_FUN_00556be0(this_ptr->sfx_handle);
       iVar2 = 1;
       this_ptr->sfx_handle = 0;
@@ -480,8 +469,7 @@ int __cdecl core_lightsta_cpp_CLightStaff_fire_FUN_004e1070(CLightStaff *this_pt
     return iVar2;
   }
   core_sound_cpp_CSound_playActorSound_FUN_005609d0
-            (g_CSound_PTR_006045f8,(CDemonActor *)this_ptr,"wp_nomana.wav",
-             (CVector3f *)(auStack_148 + 4));
+            (g_CSound_PTR_006045f8,(CDemonActor *)this_ptr,"wp_nomana.wav",aCStack_144);
   (this_ptr->base).fire_cooldown_timer = 1.0;
   return 0;
 }

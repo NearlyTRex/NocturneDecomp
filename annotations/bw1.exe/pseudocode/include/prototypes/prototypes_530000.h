@@ -274,5 +274,5 @@ void __cdecl core_rifle_cpp_staticInit_FUN_0053fec0(void);
 CRifle * __cdecl core_rifle_cpp_factoryFuncRifle_FUN_0053fef0(void);
 CDemonActorType * __cdecl core_rifle_cpp_CRifle_getActorType_FUN_0053ff10(CRifle *this_ptr);
 CRifle * __cdecl core_rifle_cpp_CRifle_ctor_FUN_0053ff20(CRifle *this_ptr);
-CVector3f * __cdecl core_rifle_cpp_CRifle_getMuzzlePoint_FUN_0053ffb0(CRifle *this_ptr,CVector3f *out_point);
+CVector3f * __stack_esi core_rifle_cpp_CRifle_getMuzzlePoint_FUN_0053ffb0(CRifle *this_ptr,CVector3f *out_point);
 

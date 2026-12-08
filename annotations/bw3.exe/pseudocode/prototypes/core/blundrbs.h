@@ -31,7 +31,7 @@ float __cdecl CBlunderbus::getDamage(CBlunderbus *this_ptr);
 
 // Original: core_blundrbs.cpp_CBlunderbus_getMuzzlePoint_FUN_00411790
 // Address: 00411790
-CVector3f * __cdecl CBlunderbus::getMuzzlePoint(CBlunderbus *this_ptr,CVector3f *out_point);
+CVector3f * __stack_esi CBlunderbus::getMuzzlePoint(CBlunderbus *this_ptr,CVector3f *out_point);
 
 // Original: core_blundrbs.cpp_CBlunderbus_setup_FUN_00411810
 // Address: 00411810

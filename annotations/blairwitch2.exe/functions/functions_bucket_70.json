@@ -55753,7 +55753,7 @@
         "start":"0057ec70"
       }
     ],
-    "conv":"__cdecl",
+    "conv":"__stack_esi",
     "importable":true,
     "name":"core_turret.cpp_CTurret_getBoundingBox_FUN_0057ec70",
     "ret":"CBoundingBox3D*",
@@ -55778,13 +55778,12 @@
         {
           "name":"out_box",
           "storage":{
-            "offset":8,
+            "reg":"ESI",
             "size":4,
-            "stack":true,
             "varnodes":[
               {
-                "addr":"Stack[0x8]",
-                "offset":8,
+                "addr":"register:00000018",
+                "offset":24,
                 "size":4
               }
             ]

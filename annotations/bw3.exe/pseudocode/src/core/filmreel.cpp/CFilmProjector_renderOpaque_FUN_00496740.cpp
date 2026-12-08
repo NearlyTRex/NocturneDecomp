@@ -10,40 +10,41 @@ int __cdecl core_filmreel_cpp_CFilmProjector_renderOpaque_FUN_00496740(CFilmProj
 
 {
   int iVar1;
-  uint *puVar2;
-  uint *puVar3;
+  CBoundingBox3D *pCVar2;
+  CBoundingBox3D *pCVar3;
   byte bVar4;
-  int in_stack_ffffffac;
-  uint auStack_50 [4];
-  uint auStack_40 [2];
-  CBoundingBox3D CStack_38;
-  CVector3f CStack_20;
-  float fStack_14;
+  int skip_shadow_test;
+  CBoundingBox3D CStack_58;
+  CBoundingBox3D CStack_40;
+  CVector3f CStack_28;
+  CVector3f CStack_1c;
   
   bVar4 = 0;
   core_actor_cpp_CDemonActor_setupRenderState_FUN_004087f0((CDemonActor *)this_ptr);
-  (*((this_ptr->base).base.vtable._ub)->getBoundingBox)
-            ((CDemonActor *)this_ptr,(CBoundingBox3D *)0x0);
-  puVar2 = auStack_50;
-  puVar3 = auStack_40;
+  skip_shadow_test = 0;
+  (*((this_ptr->base).base.vtable._ub)->getBoundingBox)((CDemonActor *)this_ptr,&CStack_58);
+  pCVar2 = &CStack_58;
+  pCVar3 = &CStack_40;
   for (iVar1 = 6; iVar1 != 0; iVar1 = iVar1 + -1) {
-    *puVar3 = *puVar2;
-    puVar2 = puVar2 + (uint)bVar4 * -2 + 1;
-    puVar3 = puVar3 + (uint)bVar4 * -2 + 1;
+    (pCVar3->min).x = (pCVar2->min).x;
+    pCVar2 = (CBoundingBox3D *)((int)pCVar2 + ((uint)bVar4 * -2 + 1) * 4);
+    pCVar3 = (CBoundingBox3D *)((int)pCVar3 + ((uint)bVar4 * -2 + 1) * 4);
   }
-  iVar1 = core_box_cpp_CBoundingBox3D_isVisible_FUN_0041daf0(&CStack_38,in_stack_ffffffac);
+  iVar1 = core_box_cpp_CBoundingBox3D_isVisible_FUN_0041daf0(&CStack_40,skip_shadow_test);
   if (iVar1 == 0) {
     core_actor_cpp_CDemonActor_restoreRenderState_FUN_00408830((CDemonActor *)this_ptr);
     return 0;
   }
-  fStack_14 = 0.0;
-  CStack_20.x = 0.0;
-  CStack_20.z = 0.0;
-  CStack_20.y = 2.0;
+  CStack_1c.x = 0.0;
+  CStack_1c.z = this_ptr->reel_rotation;
+  CStack_1c.y = 0.0;
+  CStack_28.x = 0.0;
+  CStack_28.z = 0.0;
+  CStack_28.y = 2.0;
   engine_drender_cpp_CDemonRenderer_applyScaledTransform_FUN_0046cf30
-            (g_CDemonRenderer_PTR_005f2afc,&g_ZeroVector,&CStack_20);
+            (g_CDemonRenderer_PTR_005f2afc,&g_ZeroVector,&CStack_28);
   engine_drender_cpp_CDemonRenderer_applyScaledTransform_FUN_0046cf30
-            (g_CDemonRenderer_PTR_005f2afc,(CVector3f *)&fStack_14,&g_ZeroVector);
+            (g_CDemonRenderer_PTR_005f2afc,&CStack_1c,&g_ZeroVector);
   core_dmodel_cpp_CKeyFramedModelInstance_prepareForRendering_FUN_00462540(&this_ptr->model,0.0,-1);
   engine_drender_cpp_pop_FUN_0046d080();
   engine_drender_cpp_pop_FUN_0046d080();

@@ -1,11 +1,10 @@
 ; *****************************************************************************
 ;                               FUNCTION
 ; *****************************************************************************
-; CBoundingBox3D * __cdecl core_marquee_cpp_CMarquee_getBoundingBox_FUN_005071d0(CMarquee *this_ptr,CBoundingBox3D *out_box)
+; CBoundingBox3D * __stack_esi core_marquee_cpp_CMarquee_getBoundingBox_FUN_005071d0(CMarquee *this_ptr,CBoundingBox3D *out_box)
 ;
 ; Parameters:
 ; CMarquee *       Stack[0x4]:4   this_ptr
-; CBoundingBox3D * Stack[0x8]:4   out_box
 ;
 ; *****************************************************************************
 

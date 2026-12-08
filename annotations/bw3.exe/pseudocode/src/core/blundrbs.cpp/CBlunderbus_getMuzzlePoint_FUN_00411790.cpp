@@ -1,15 +1,14 @@
 // Name: core_blundrbs.cpp_CBlunderbus_getMuzzlePoint_FUN_00411790
 // Address: 00411790
 // Address Range: [[00411790, 00411809]]
-// Convention: __cdecl
-// Signature: CVector3f * __cdecl core_blundrbs_cpp_CBlunderbus_getMuzzlePoint_FUN_00411790(CBlunderbus *this_ptr,CVector3f *out_point)
+// Convention: __stack_esi
+// Signature: CVector3f * __stack_esi core_blundrbs_cpp_CBlunderbus_getMuzzlePoint_FUN_00411790(CBlunderbus *this_ptr,CVector3f *out_point)
 
 #include "nocturne.h"
 
-CVector3f * __cdecl core_blundrbs_cpp_CBlunderbus_getMuzzlePoint_FUN_00411790(CBlunderbus *this_ptr,CVector3f *out_point)
+CVector3f * __stack_esi core_blundrbs_cpp_CBlunderbus_getMuzzlePoint_FUN_00411790(CBlunderbus *this_ptr,CVector3f *out_point)
 
 {
-  CVector3f *unaff_ESI;
   float *pfVar1;
   byte bVar2;
   float afStackY_1014 [1017];
@@ -31,9 +30,9 @@ CVector3f * __cdecl core_blundrbs_cpp_CBlunderbus_getMuzzlePoint_FUN_00411790(CB
   }
   fStack_20 = fStack_20 + -0.1f;
   afStack_1c[0] = afStack_1c[0] + -0.2f;
-  pfVar1 = (float *)((int)unaff_ESI + (uint)bVar2 * -8 + 4);
-  unaff_ESI->x = fStack_20;
+  pfVar1 = (float *)((int)out_point + (uint)bVar2 * -8 + 4);
+  out_point->x = fStack_20;
   *pfVar1 = afStack_1c[(uint)bVar2 * -2];
   pfVar1[(uint)bVar2 * -2 + 1] = afStack_1c[(uint)bVar2 * -2 + (uint)bVar2 * -2 + 1];
-  return unaff_ESI;
+  return out_point;
 }

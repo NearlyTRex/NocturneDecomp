@@ -2,16 +2,17 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 130,
-    "complexity_score": 121,
+    "complexity_score": 156,
     "cross_reference_count": 0,
     "function_call_count": 10,
     "global_count": 6,
     "max_suspect_severity": "moderate",
     "pseudocode_lines": 66,
-    "suspect_count": 4,
+    "suspect_count": 7,
     "suspect_types": [
-      "stack_param",
-      "stack_ref",
+      "pointer_cast",
+      "pointer_truncation",
+      "suspect_float",
       "unrolled_memcpy"
     ],
     "total_lines": 196
@@ -182,28 +183,52 @@
   },
   "suspects": [
     {
-      "description": "Unresolved stack parameter",
-      "line": 13,
-      "match": "in_stack_ffffffac",
-      "severity": "moderate",
-      "text": "int in_stack_ffffffac;",
-      "type": "stack_param"
+      "description": "Likely misinterpreted integer as float",
+      "line": 25,
+      "match": "8.217073e-39",
+      "severity": "mild",
+      "text": "CStack_58.min.x = 8.217073e-39;",
+      "type": "suspect_float"
     },
     {
-      "description": "Direct stack address reference",
-      "line": 42,
-      "match": "&stack0xffffffa8",
-      "severity": "moderate",
-      "text": "puVar3 = (uint *)&stack0xffffffa8;",
-      "type": "stack_ref"
+      "description": "Likely misinterpreted integer as float",
+      "line": 32,
+      "match": "8.217246e-39",
+      "severity": "mild",
+      "text": "CStack_58.min.x = 8.217246e-39;",
+      "type": "suspect_float"
     },
     {
-      "description": "Unresolved stack parameter",
-      "line": 48,
-      "match": "in_stack_ffffffac",
+      "description": "Complex pointer cast",
+      "line": 45,
+      "match": "(CBoundingBox3D *)((int)pCVar2",
       "severity": "moderate",
-      "text": "iVar1 = core_box_cpp_CBoundingBox3D_isVisible_FUN_0041daf0(this_ptr_02,in_stack_ffffffac);",
-      "type": "stack_param"
+      "text": "pCVar2 = (CBoundingBox3D *)((int)pCVar2 + ((uint)bVar4 * -2 + 1) * 4);",
+      "type": "pointer_cast"
+    },
+    {
+      "description": "Complex pointer cast",
+      "line": 46,
+      "match": "(CBoundingBox3D *)((int)pCVar3",
+      "severity": "moderate",
+      "text": "pCVar3 = (CBoundingBox3D *)((int)pCVar3 + ((uint)bVar4 * -2 + 1) * 4);",
+      "type": "pointer_cast"
+    },
+    {
+      "description": "Pointer value `pCVar2` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
+      "line": 45,
+      "match": "(int)pCVar2",
+      "severity": "moderate",
+      "text": "pCVar2 = (CBoundingBox3D *)((int)pCVar2 + ((uint)bVar4 * -2 + 1) * 4);",
+      "type": "pointer_truncation"
+    },
+    {
+      "description": "Pointer value `pCVar3` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
+      "line": 46,
+      "match": "(int)pCVar3",
+      "severity": "moderate",
+      "text": "pCVar3 = (CBoundingBox3D *)((int)pCVar3 + ((uint)bVar4 * -2 + 1) * 4);",
+      "type": "pointer_truncation"
     },
     {
       "description": "Watcom loop-unrolled memcpy (countdown for-loop with the `(uint)bool * -N + M` direction idiom \u2014 Watcom's REP MOVSD lowering fingerprint). Replace the whole loop with memcpy(dst, src, count * stride) or a struct assignment in a .keep.",

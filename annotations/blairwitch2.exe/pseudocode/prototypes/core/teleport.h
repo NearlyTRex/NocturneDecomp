@@ -23,7 +23,7 @@ CTeleportDest * __cdecl CTeleportDest::ctor(CTeleportDest *this_ptr);
 
 // Original: core_teleport.cpp_CTeleportDest_getBoundingBox_FUN_00572260
 // Address: 00572260
-CBoundingBox3D * __cdecl CTeleportDest::getBoundingBox(CTeleportDest *this_ptr,CBoundingBox3D *out_box);
+CBoundingBox3D * __stack_esi CTeleportDest::getBoundingBox(CTeleportDest *this_ptr,CBoundingBox3D *out_box);
 
 // Original: core_teleport.cpp_CTeleportDest_getCollisionType_FUN_005722b0
 // Address: 005722b0

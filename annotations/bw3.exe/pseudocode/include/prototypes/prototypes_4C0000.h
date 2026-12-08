@@ -124,7 +124,7 @@ void __cdecl core_goggles_cpp_CGoggles_process_FUN_004cc750(CGoggles *this_ptr,f
 int __cdecl core_goggles_cpp_CGoggles_renderOpaque_FUN_004cc760(CGoggles *this_ptr);
 void __cdecl core_goggles_cpp_CGoggles_archive_FUN_004cc800(CGoggles *this_ptr);
 ECollisionType __cdecl core_goggles_cpp_CGoggles_getCollisionType_FUN_004cc830(CGoggles *this_ptr,SCollisionInfo *collision_info);
-CBoundingBox3D * __cdecl core_goggles_cpp_CGoggles_getBoundingBox_FUN_004cc840(CGoggles *this_ptr,CBoundingBox3D *out_box);
+CBoundingBox3D * __stack_esi core_goggles_cpp_CGoggles_getBoundingBox_FUN_004cc840(CGoggles *this_ptr,CBoundingBox3D *out_box);
 CGoggles * __cdecl core_goggles_cpp_CGoggles_dtor_FUN_004cc880(CGoggles *this_ptr,uint flags);
 void __cdecl core_gore_cpp_staticInit_FUN_004cc8d0(void);
 void __cdecl core_gore_cpp_getBloodColorParams_FUN_004cc970(EBloodType blood_type,int *out_light,int *out_color,int *out_fog);
@@ -187,7 +187,7 @@ int __cdecl core_grave_cpp_CGrave_renderOpaque_FUN_004cf430(CGrave *this_ptr);
 void __cdecl core_grave_cpp_CGrave_renderBackground_FUN_004cf4e0(CGrave *this_ptr,int layer_flag);
 void __cdecl core_grave_cpp_CGrave_startAnimation_FUN_004cf580(CGrave *this_ptr);
 void __cdecl core_grave_cpp_CGrave_archive_FUN_004cf5e0(CGrave *this_ptr);
-CBoundingBox3D * __cdecl core_grave_cpp_CGrave_getBoundingBox_FUN_004cf6e0(CGrave *this_ptr,CBoundingBox3D *out_box);
+CBoundingBox3D * __stack_esi core_grave_cpp_CGrave_getBoundingBox_FUN_004cf6e0(CGrave *this_ptr,CBoundingBox3D *out_box);
 ECollisionType __cdecl core_grave_cpp_CGrave_getCollisionType_FUN_004cf7f0(CGrave *this_ptr,SCollisionInfo *collision_info);
 CGrave * __cdecl core_grave_cpp_CGrave_dtor_FUN_004cf800(CGrave *this_ptr,uint flags);
 void __cdecl core_ground_cpp_staticInit_FUN_004cf850(void);

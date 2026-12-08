@@ -89,7 +89,7 @@ void __cdecl core_goggles_cpp_CGoggles_process_FUN_004e3bc0(CGoggles *this_ptr,f
 int __cdecl core_goggles_cpp_CGoggles_renderOpaque_FUN_004e3bd0(CGoggles *this_ptr);
 void __cdecl core_goggles_cpp_CGoggles_archive_FUN_004e3c70(CGoggles *this_ptr);
 ECollisionType __cdecl core_goggles_cpp_CGoggles_getCollisionType_FUN_004e3ca0(CGoggles *this_ptr,SCollisionInfo *collision_info);
-CBoundingBox3D * __cdecl core_goggles_cpp_CGoggles_getBoundingBox_FUN_004e3cb0(CGoggles *this_ptr,CBoundingBox3D *out_box);
+CBoundingBox3D * __stack_esi core_goggles_cpp_CGoggles_getBoundingBox_FUN_004e3cb0(CGoggles *this_ptr,CBoundingBox3D *out_box);
 CGoggles * __cdecl core_goggles_cpp_CGoggles_dtor_FUN_004e3cf0(CGoggles *this_ptr,uint flags);
 void __cdecl core_gore_cpp_staticInit_FUN_004e3d40(void);
 void __cdecl core_gore_cpp_CBloodParticle_setup_FUN_004e3e20(CBloodParticle *this_ptr,CVector3f *position,CVector3f *velocity,EBloodType blood_type);
@@ -151,7 +151,7 @@ int __cdecl core_grave_cpp_CGrave_renderOpaque_FUN_004e6aa0(CGrave *this_ptr);
 void __cdecl core_grave_cpp_CGrave_renderBackground_FUN_004e6b50(CGrave *this_ptr,int layer_flag);
 void __cdecl core_grave_cpp_CGrave_startAnimation_FUN_004e6bf0(CGrave *this_ptr);
 void __cdecl core_grave_cpp_CGrave_archive_FUN_004e6c50(CGrave *this_ptr);
-CBoundingBox3D * __cdecl core_grave_cpp_CGrave_getBoundingBox_FUN_004e6d50(CGrave *this_ptr,CBoundingBox3D *out_box);
+CBoundingBox3D * __stack_esi core_grave_cpp_CGrave_getBoundingBox_FUN_004e6d50(CGrave *this_ptr,CBoundingBox3D *out_box);
 ECollisionType __cdecl core_grave_cpp_CGrave_getCollisionType_FUN_004e6e60(CGrave *this_ptr,SCollisionInfo *collision_info);
 CGrave * __cdecl core_grave_cpp_CGrave_dtor_FUN_004e6e70(CGrave *this_ptr,uint flags);
 void __cdecl core_ground_cpp_staticInit_FUN_004e6ec0(void);
@@ -259,7 +259,7 @@ CHeroPlaceholder * __cdecl core_hero_cpp_factoryFuncHeroPlaceholder_FUN_004ecb70
 CDemonActorType * __cdecl core_hero_cpp_CHeroPlaceholder_getActorType_FUN_004ecb90(CHeroPlaceholder *this_ptr);
 CHeroPlaceholder * __cdecl core_hero_cpp_CHeroPlaceholder_ctor_FUN_004ecba0(CHeroPlaceholder *this_ptr);
 CHeroPlaceholder * __cdecl core_hero_cpp_CHeroPlaceholder_dtor_FUN_004ecc00(CHeroPlaceholder *this_ptr,uint flags);
-CBoundingBox3D * __cdecl core_hero_cpp_CHeroPlaceholder_getBoundingBox_FUN_004ecc60(CHeroPlaceholder *this_ptr,CBoundingBox3D *out_box);
+CBoundingBox3D * __stack_esi core_hero_cpp_CHeroPlaceholder_getBoundingBox_FUN_004ecc60(CHeroPlaceholder *this_ptr,CBoundingBox3D *out_box);
 CHero * __cdecl core_hero_cpp_CHeroPlaceholder_createHero_FUN_004ecca0(CHeroPlaceholder *this_ptr,EHeroType hero_type);
 void __cdecl core_hero_cpp_CHeroPlaceholder_archive_FUN_004ecd50(CHeroPlaceholder *this_ptr);
 void __cdecl core_hero_cpp_initializeColorMasks_FUN_004ecda0(void);

@@ -13425,7 +13425,7 @@
         "start":"00464bd0"
       }
     ],
-    "conv":"__cdecl",
+    "conv":"__stack_esi",
     "importable":true,
     "name":"core_door.cpp_CDoor_getBoundingBox_FUN_00464bd0",
     "ret":"CBoundingBox3D*",
@@ -13450,13 +13450,12 @@
         {
           "name":"out_box",
           "storage":{
-            "offset":8,
+            "reg":"ESI",
             "size":4,
-            "stack":true,
             "varnodes":[
               {
-                "addr":"Stack[0x8]",
-                "offset":8,
+                "addr":"register:00000018",
+                "offset":24,
                 "size":4
               }
             ]
@@ -20621,7 +20620,7 @@
         "start":"0048b5d0"
       }
     ],
-    "conv":"__cdecl",
+    "conv":"__stack_esi",
     "importable":true,
     "name":"core_exorcism.cpp_CExorcism_getMuzzlePoint_FUN_0048b5d0",
     "ret":"CVector3f*",
@@ -20646,13 +20645,12 @@
         {
           "name":"out_point",
           "storage":{
-            "offset":8,
+            "reg":"ESI",
             "size":4,
-            "stack":true,
             "varnodes":[
               {
-                "addr":"Stack[0x8]",
-                "offset":8,
+                "addr":"register:00000018",
+                "offset":24,
                 "size":4
               }
             ]

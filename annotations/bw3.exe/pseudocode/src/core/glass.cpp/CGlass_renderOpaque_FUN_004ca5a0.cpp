@@ -16,31 +16,31 @@ int __cdecl core_glass_cpp_CGlass_renderOpaque_FUN_004ca5a0(CGlass *this_ptr)
   CVector3f *pCVar3;
   CVector3i *pCVar4;
   CGlass *pCVar5;
-  uint *puVar6;
+  CBoundingBox3D *pCVar6;
   int iVar7;
-  uint *puVar8;
+  CBoundingBox3D *pCVar8;
   SMRGLPrimitivePoly *poly;
   byte bVar9;
-  int in_stack_ffffffc0;
-  CBoundingBox3D CStack_38;
-  uint auStack_20 [5];
+  CBoundingBox3D CStack_40;
+  CBoundingBox3D CStack_28;
+  int iStack_10;
   
   bVar9 = 0;
   if ((((this_ptr->background_flag == 0) && ((this_ptr->base).is_transparent == 0)) &&
       (64999 < this_ptr->opacity)) &&
-     ((this_ptr->shattered == 0 &&
+     ((iVar7 = this_ptr->shattered, iVar7 == 0 &&
       (iVar2 = engine_drender_cpp_CDemonRenderer_isShadowPass_FUN_0046d540
                          (g_CDemonRenderer_PTR_005f2afc), iVar2 == 0)))) {
     core_actor_cpp_CDemonActor_setupRenderState_FUN_004087f0(&this_ptr->base);
-    (*((this_ptr->base).vtable._ub)->getBoundingBox)(&this_ptr->base,(CBoundingBox3D *)0x0);
-    puVar6 = auStack_20;
-    puVar8 = (uint *)&stack0xffffffc0;
+    (*((this_ptr->base).vtable._ub)->getBoundingBox)(&this_ptr->base,&CStack_28);
+    pCVar6 = &CStack_28;
+    pCVar8 = &CStack_40;
     for (iVar2 = 6; iVar2 != 0; iVar2 = iVar2 + -1) {
-      *puVar8 = *puVar6;
-      puVar6 = puVar6 + (uint)bVar9 * -2 + 1;
-      puVar8 = puVar8 + (uint)bVar9 * -2 + 1;
+      (pCVar8->min).x = (pCVar6->min).x;
+      pCVar6 = (CBoundingBox3D *)((int)pCVar6 + ((uint)bVar9 * -2 + 1) * 4);
+      pCVar8 = (CBoundingBox3D *)((int)pCVar8 + ((uint)bVar9 * -2 + 1) * 4);
     }
-    iVar2 = core_box_cpp_CBoundingBox3D_isVisible_FUN_0041daf0(&CStack_38,in_stack_ffffffc0);
+    iStack_10 = core_box_cpp_CBoundingBox3D_isVisible_FUN_0041daf0(&CStack_40,iVar7);
     iVar7 = 0;
     engine_drender_cpp_CDemonRenderer_captureTexture_FUN_0046e5e0
               (g_CDemonRenderer_PTR_005f2afc,(SMRGLTextureBasic *)&this_ptr->glass_texture);
@@ -83,7 +83,7 @@ int __cdecl core_glass_cpp_CGlass_renderOpaque_FUN_004ca5a0(CGlass *this_ptr)
       } while (iVar7 < this_ptr->broken_polygon_count);
     }
     core_actor_cpp_CDemonActor_restoreRenderState_FUN_00408830(&this_ptr->base);
-    return iVar2;
+    return iStack_10;
   }
   return 0;
 }

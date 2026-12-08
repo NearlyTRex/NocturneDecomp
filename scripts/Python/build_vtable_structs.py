@@ -16,8 +16,9 @@ Slots and their meaning come from the build itself:
     Each field points to a `<C>_<method>` function definition.
 
 A slot the reference has no method for is one the build added. Its field is
-`vfunc<N>` and its definition `void (<C>* this_ptr)` -- a guess, said so in the
-definition's description: every such slot is an empty function in its base.
+`vfunc<N>` and its definition `void __cdecl (<C>* this_ptr)` -- a guess, said so in
+the definition's description: every such slot is an empty function in its base.
+Every other definition takes the convention of the prototype it came from.
 
 A table shorter than its parent's was compiled against an older parent
 (derive_vtable_contract.stale_layouts); it gets no struct.
@@ -176,7 +177,7 @@ def field(cls, slot, rep, row, ref_img, ref_tables, parent, ref_names=None, name
                 "sig": nvs.entry_signature(named, kind), "guess": False}
     if row is None:
         return {"slot": slot, "name": f"vfunc{slot}", "funcdef": f"{kind}_vfunc{slot}",
-                "sig": {"ret": "void", "params": [{"name": "this_ptr", "type": f"{kind}*"}]},
+                "sig": {"ret": "void", "conv": "__cdecl", "params": [{"name": "this_ptr", "type": f"{kind}*"}]},
                 "guess": True}
     sig = nvs.reference_signature(ref_img, ref_tables, parent, rep, row.get("sibling_slot"),
                                   row["method"], kind, ref_names)
@@ -189,6 +190,7 @@ def apply_structs(program, built):
     from ghidra.program.model.data import (CategoryPath, DataTypeConflictHandler,
                                            FunctionDefinitionDataType, ParameterDefinitionImpl,
                                            PointerDataType, StructureDataType)
+    from ghidra.util.exception import InvalidInputException
 
     dtm = program.getDataTypeManager()
     replace = DataTypeConflictHandler.REPLACE_HANDLER
@@ -209,7 +211,14 @@ def apply_structs(program, built):
             # A function definition takes a comment; Ghidra refuses it a description.
             fd.setComment(GUESS)
             out["guessed slot definitions"] += 1
-        return PointerDataType(dtm.addDataType(fd, replace))
+        added = dtm.addDataType(fd, replace)
+        # Set once added: only the program's own manager knows its custom
+        # conventions (__stack_esi), so a free-standing definition refuses them.
+        try:
+            added.setCallingConvention(spec.get("conv") or "unknown")
+        except InvalidInputException:
+            out["slot definition left without a convention"] += 1
+        return PointerDataType(added)
 
     tx = program.startTransaction("Actor vtable structs")
     ok = False

@@ -47,7 +47,7 @@ ECollisionType __cdecl CConveyor::getCollisionType(CConveyor *this_ptr,SCollisio
 
 // Original: core_conveyor.cpp_CConveyor_getBoundingBox_FUN_00438830
 // Address: 00438830
-CBoundingBox3D * __cdecl CConveyor::getBoundingBox(CConveyor *this_ptr,CBoundingBox3D *out_box);
+CBoundingBox3D * __stack_esi CConveyor::getBoundingBox(CConveyor *this_ptr,CBoundingBox3D *out_box);
 
 // Original: core_conveyor.cpp_CConveyor_dtor_FUN_004388b0
 // Address: 004388b0
