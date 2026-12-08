@@ -2,6 +2,7 @@
 
 #include "common/fwd.h"
 #include "core/actor/actorlookup.h"
+#include "core/actor/actormission.h"
 #include "core/fwd.h"
 #include "engine/fwd.h"
 #include "shape/fwd.h"
@@ -38,7 +39,7 @@ struct SMissionOwners {
 };
 
 // The mission: its file, and the actors it places, in the order its file lists them.
-class CDemonMission : public IActorLookup {
+class CDemonMission : public IActorLookup, public IActorMission {
 public:
     // The most heroes a mission can hold.
     static constexpr std::size_t kMaxHeroes = 4;
@@ -83,8 +84,7 @@ public:
     void removeActor(const CDemonActor &actor);
     // Destroys every actor, first to last, leaving no heroes.
     void removeAllActors();
-    // The first actor so named, ignoring case; null when none is.
-    [[nodiscard]] CDemonActor *findActorByName(std::string_view name) const;
+    [[nodiscard]] CDemonActor *findActorByName(std::string_view name) const override;
     void setTeleportTarget(CLocation *teleport_target);
     void markActorToDelete(CDemonActor *actor, std::uint32_t flags);
     void process();
@@ -128,6 +128,7 @@ public:
     [[nodiscard]] int getHeroCount() const;
     // The hero of that number, the first being 0; null when it hasn't been made.
     [[nodiscard]] CHero *getHero(std::size_t index) const;
+    [[nodiscard]] std::span<CHero *const> getHeroes() const override;
     // The hero this machine plays; null when it hasn't been made.
     [[nodiscard]] CHero *getLocalHero() const;
     // The sets the mission file names, the first being 0.

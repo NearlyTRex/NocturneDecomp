@@ -223,6 +223,7 @@ class CZombie;
 class CZombieCow;
 class CZombieDog;
 class IActorLookup;
+class IActorMission;
 class IActorSet;
 class IEventConditions;
 class IDeformableModels;

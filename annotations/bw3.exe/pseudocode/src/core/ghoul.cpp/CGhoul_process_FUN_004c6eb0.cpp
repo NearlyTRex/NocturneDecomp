@@ -1139,7 +1139,7 @@ LAB_004c7010:
     (this_ptr->base).attack_cooldown = (this_ptr->base).attack_cooldown - delta_time;
   }
   core_charactr_cpp_CCharacter_preProcess_FUN_0042cd30((CCharacter *)this_ptr);
-  iVar6 = core_charactr_cpp_CCharacter_isOnGround_FUN_0042ccf0((CCharacter *)this_ptr);
+  iVar6 = core_charactr_cpp_CCharacter_needsPhysicsUpdate_FUN_0042ccf0((CCharacter *)this_ptr);
   if (iVar6 != 0) {
     pCVar27 = (this_ptr->base).victim;
     if ((pCVar27 != (CCharacter *)0x0) &&

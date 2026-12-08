@@ -56,12 +56,12 @@ TEST_F(CDemonSetActorsTest, ActorsAreSortedByWhatTheyAreAndWhetherTheyAreDrawn) 
     see_through.setTransparent(true);
     CNPC npc{classes_.get()};
     CZombie zombie{classes_.get()};
-    CWayPoint waypoint;
-    CTrigger aimed_at;
+    CWayPoint waypoint{classes_.get()};
+    CTrigger aimed_at{classes_.get()};
     readTrigger(aimed_at, 4, true);
-    CTrigger not_aimed_at;
+    CTrigger not_aimed_at{classes_.get()};
     readTrigger(not_aimed_at, 4, false);
-    CTrigger laser;
+    CTrigger laser{classes_.get()};
     readTrigger(laser, 5, true);
     set_.setActors({&plain, &hidden, &see_through, &npc, &zombie, &waypoint, &aimed_at,
                     &not_aimed_at, &laser});
@@ -77,7 +77,7 @@ TEST_F(CDemonSetActorsTest, ActorsAreSortedByWhatTheyAreAndWhetherTheyAreDrawn) 
 
 TEST_F(CDemonSetActorsTest, SortingAgainStartsTheListsOver) {
     CZombie zombie{classes_.get()};
-    CWayPoint waypoint;
+    CWayPoint waypoint{classes_.get()};
     set_.setActors({&zombie, &waypoint});
     set_.buildActorTypeLists();
     set_.setActors({});
@@ -214,12 +214,12 @@ TEST_F(CDemonSetProcessTest, ATurnOfAnyAngleIsATurn) {
 TEST_F(CDemonSetProcessTest, PlatformsAndTriggersHaveTheirOwnOrders) {
     EXPECT_EQ(CTestActor{kTestBaseType}.getProcessOrder(), CDemonActor::kDefaultProcessOrder);
     EXPECT_EQ(CPlatform{classes_.get()}.getProcessOrder(), 50);
-    CTrigger trigger;
+    CTrigger trigger{classes_.get()};
     EXPECT_EQ(trigger.getProcessOrder(), 150);
     EXPECT_FALSE(trigger.isProcessDisabled());
     trigger.setup();
     EXPECT_TRUE(trigger.isProcessDisabled());
-    CTrigger raising;
+    CTrigger raising{classes_.get()};
     readTrigger(raising, 4, false, "doorOpen");
     raising.setup();
     EXPECT_FALSE(raising.isProcessDisabled());

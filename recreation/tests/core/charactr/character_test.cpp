@@ -16,6 +16,7 @@
 #include "tests/mocks/common/vector3fequal.h"
 #include "tests/mocks/core/actorrenderfixture.h"
 #include "tests/mocks/core/charactermodelfixture.h"
+#include "tests/mocks/core/fakeactormission.h"
 #include "tests/mocks/core/fakeactorset.h"
 #include "tests/mocks/core/gameparts.h"
 #include "tests/mocks/core/mockactorlookup.h"
@@ -69,7 +70,7 @@ TEST(CCharacter, PublicInterface) {
                                  CBoundingBox3D *(CCharacter::*)(CBoundingBox3D *)>);
     static_assert(std::is_same_v<decltype(&CCharacter::getCollisionType),
                                  ECollisionType (CCharacter::*)(SCollisionInfo *)>);
-    static_assert(std::is_same_v<decltype(&CCharacter::canLookAt), int (CCharacter::*)()>);
+    static_assert(std::is_same_v<decltype(&CCharacter::isInMotion), int (CCharacter::*)()>);
     static_assert(std::is_same_v<decltype(&CCharacter::setPositionAndOrientation),
                                  void (CCharacter::*)(common::CVector3f *, common::CVector3f *)>);
     static_assert(std::is_same_v<decltype(&CCharacter::drop),
@@ -134,7 +135,7 @@ TEST(CCharacter, PublicInterface) {
                                  void (CCharacter::*)(common::CVector3f *)>);
     static_assert(std::is_same_v<decltype(&CCharacter::moveAndCollide),
                                  void (CCharacter::*)(common::CVector3f *)>);
-    static_assert(std::is_same_v<decltype(&CCharacter::isOnGround), int (CCharacter::*)()>);
+    static_assert(std::is_same_v<decltype(&CCharacter::needsPhysicsUpdate), int (CCharacter::*)()>);
     static_assert(std::is_same_v<decltype(&CCharacter::preProcess), void (CCharacter::*)()>);
     static_assert(
         std::is_same_v<decltype(&CCharacter::processCharacter), int (CCharacter::*)(float)>);
@@ -282,8 +283,10 @@ protected:
     ::testing::NiceMock<MockKeyFramedModels> keyframed_models_;
     ::testing::NiceMock<MockEventConditions> actor_events_;
     CFakeActorSet actor_set_;
+    CFakeActorMission actor_mission_;
     ::testing::NiceMock<sound::MockSfxPlayer> actor_sfx_;
-    CActor classes_{game_, crt_, models_, keyframed_models_, actor_events_, actor_set_, actor_sfx_};
+    CActor classes_{game_,         crt_,       models_,        keyframed_models_,
+                    actor_events_, actor_set_, actor_mission_, actor_sfx_};
     ::testing::NiceMock<MockActorLookup> actors_;
     CTestCharacter character_{classes_};
     CCarriable crate_{kTestBaseType};
@@ -402,7 +405,7 @@ TEST(CCharacter, TheFunctionsNotPortedYetQuit) {
     CTestCharacter character(classes.get());
     const NotPortedCalls calls = {
         {"getCollisionType", [&] { static_cast<void>(character.getCollisionType(nullptr)); }},
-        {"canLookAt", [&] { static_cast<void>(character.canLookAt()); }},
+        {"isInMotion", [&] { static_cast<void>(character.isInMotion()); }},
         {"drop", [&] { character.drop(nullptr, nullptr); }},
         {"spawnFlies", [&] { character.spawnFlies(0, 0.0F); }},
         {"calculateChecksum", [&] { character.calculateChecksum(nullptr); }},

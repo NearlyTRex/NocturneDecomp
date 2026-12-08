@@ -1,5 +1,6 @@
 #include "common/text/ascii.h"
 #include "common/text/scanformat.h"
+#include "core/actor/actor_functions.h"
 #include "core/actor/demonactor.h"
 #include "core/actor/demonactortype.h"
 #include "core/actor/notported.h"
@@ -233,7 +234,18 @@ Result checkGetTriggerActor(CScript & /*script*/, SScriptStatement &statement) {
         !valid) {
         return valid;
     }
-    return missing(statement, pair->second, CTrigger::kType).value_or(Result{});
+    if (const std::optional<Result> stop = missing(statement, pair->second, CTrigger::kType)) {
+        return *stop;
+    }
+    if (!statement.running) {
+        return {};
+    }
+    const auto found =
+        getActor(pair->second, CTrigger::kType, statement.owners.mission, statement.owners.events);
+    if (const CTrigger *trigger = found ? castToClass<CTrigger>(*found) : nullptr) {
+        statement.owners.events.setActorVariable(pair->first, trigger->getTriggeringActor());
+    }
+    return {};
 }
 
 // "(character, parts...": the character's model must have each part, which reading the parts
@@ -379,7 +391,7 @@ Result checkSelectWeapon(CScript & /*script*/, SScriptStatement &statement) {
 }
 
 // A missing actor fails only when it wasn't named through a variable, and the rest of the line is
-// still checked.
+// still checked. Run, it stores the actor, and a missing one clears the variable.
 Result checkSetActorVariable(CScript & /*script*/, SScriptStatement &statement) {
     const std::expected<SPair, std::string> pair =
         scanPair(statement, "(%[^,], %[^)])", "Error parsing setActorVariable command parms");
@@ -392,6 +404,10 @@ Result checkSetActorVariable(CScript & /*script*/, SScriptStatement &statement) 
     }
     const auto actor = getActor(pair->second, CDemonActor::kType, statement.owners.mission,
                                 statement.owners.events);
+    if (statement.running) {
+        statement.owners.events.setActorVariable(pair->first, actor.value_or(nullptr));
+        return {};
+    }
     if (!actor && !actor.error().by_variable) {
         return std::unexpected(actor.error().message);
     }

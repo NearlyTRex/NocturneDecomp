@@ -252,7 +252,7 @@ void __cdecl core_hero_cpp_CHero_stopNearbyInteraction_FUN_004cfad0(CHero *this_
 int __cdecl core_hero_cpp_CHero_findItemUseTarget_FUN_004cfb00(CHero *this_ptr);
 int __cdecl core_hero_cpp_CHero_tryUseSelectedItem_FUN_004cfc80(CHero *this_ptr);
 bool __cdecl core_hero_cpp_CHero_tryPickupActorOfClass_FUN_004cfd60(CHero *this_ptr,char *class_name);
-int __cdecl core_hero_cpp_CHero_canLookAt_FUN_004cfe80(CHero *this_ptr);
+int __cdecl core_hero_cpp_CHero_isInMotion_FUN_004cfe80(CHero *this_ptr);
 void __cdecl core_hero_cpp_CHero_executeObjectPickup_FUN_004cff50(CHero *this_ptr,int hand_index);
 void __cdecl core_hero_cpp_CHero_addCarriedItemToInventory_FUN_004cff90(CHero *this_ptr,int hand_index);
 

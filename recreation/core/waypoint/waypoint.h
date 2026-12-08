@@ -15,7 +15,7 @@ class CWayPoint : public CTrigger {
 public:
     static const CDemonActorType kType;
 
-    CWayPoint();
+    explicit CWayPoint(CActor &classes);
     ~CWayPoint() override;
     CWayPoint(const CWayPoint &) = delete;
     CWayPoint &operator=(const CWayPoint &) = delete;

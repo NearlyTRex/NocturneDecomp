@@ -581,7 +581,7 @@ switchD_004132d2_default:
   if (0.0 < (this_ptr->base).attack_cooldown) {
     (this_ptr->base).attack_cooldown = (this_ptr->base).attack_cooldown - delta_time;
   }
-  iVar6 = core_charactr_cpp_CCharacter_isOnGround_FUN_0042e120((CCharacter *)this_ptr);
+  iVar6 = core_charactr_cpp_CCharacter_needsPhysicsUpdate_FUN_0042e120((CCharacter *)this_ptr);
   if ((iVar6 != 0) && (iStack_18 != 9)) {
     core_charactr_cpp_CCharacter_applyGravity_FUN_0042d700((CCharacter *)this_ptr,delta_time);
     fStack_84 = (this_ptr->base).base.velocity.x * delta_time;

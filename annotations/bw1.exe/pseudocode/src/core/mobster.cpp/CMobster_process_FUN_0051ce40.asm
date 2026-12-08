@@ -33,8 +33,8 @@
 ;   core_actor.cpp_randomChance_FUN_0040cd00
 ;   core_charactr.cpp_CCharacter_applyGestureLookAt_FUN_00433e80
 ;   core_charactr.cpp_CCharacter_applyGravity_FUN_0042d700
-;   core_charactr.cpp_CCharacter_isOnGround_FUN_0042e120
 ;   core_charactr.cpp_CCharacter_moveAndCollide_FUN_0042d750
+;   core_charactr.cpp_CCharacter_needsPhysicsUpdate_FUN_0042e120
 ;   core_charactr.cpp_CCharacter_pickupObjectNow_FUN_004325b0
 ;   core_charactr.cpp_CCharacter_preProcess_FUN_0042e160
 ;   core_charactr.cpp_CCharacter_processCharacter_FUN_0042e1a0
@@ -355,8 +355,8 @@ section .text
     JNZ 0x0051ded8                      ; 0051d1c9
         ;   XREF to: 0051ded8 (CONDITIONAL_JUMP)  ; LAB_0051ded8
     PUSH EBX                            ; 0051d1cf
-    CALL core_charactr.cpp_CCharacter_isOnGround_FUN_0042e120 ; 0051d1d0
-        ;   XREF to: 0042e120 (UNCONDITIONAL_CALL)  ; int core_charactr.cpp_CCharacter_isOnGround_FUN_0042e120(CCharacter * this_ptr)
+    CALL core_charactr.cpp_CCharacter_needsPhysicsUpdate_FUN_0042e120 ; 0051d1d0
+        ;   XREF to: 0042e120 (UNCONDITIONAL_CALL)  ; int core_charactr.cpp_CCharacter_needsPhysicsUpdate_FUN_0042e120(CCharacter * this_ptr)
     ADD ESP,0x4                         ; 0051d1d5
     TEST EAX,EAX                        ; 0051d1d8
     JZ 0x0051d30f                       ; 0051d1da

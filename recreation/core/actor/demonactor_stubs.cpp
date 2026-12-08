@@ -74,10 +74,6 @@ void CDemonActor::renderTargetPoints() {
     notPorted("renderTargetPoints");
 }
 
-int CDemonActor::canLookAt() {
-    notPorted("canLookAt");
-}
-
 float CDemonActor::evaluateTriggerCondition(CDemonActor * /*querying_actor*/,
                                             common::CVector3f * /*query_position*/) {
     notPorted("evaluateTriggerCondition");

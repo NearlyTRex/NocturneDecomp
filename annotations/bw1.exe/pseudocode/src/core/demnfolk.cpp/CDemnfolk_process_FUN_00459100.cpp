@@ -1225,7 +1225,7 @@ LAB_00459d36:
     pCStack_2c->x = pCStack_2c->y;
   }
   else {
-    iVar10 = core_charactr_cpp_CCharacter_isOnGround_FUN_0042e120((CCharacter *)this_ptr);
+    iVar10 = core_charactr_cpp_CCharacter_needsPhysicsUpdate_FUN_0042e120((CCharacter *)this_ptr);
     if (iVar10 != 0) {
       pCVar24 = (this_ptr->base).victim;
       if ((pCVar24 != (CCharacter *)0x0) &&

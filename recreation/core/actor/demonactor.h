@@ -78,7 +78,8 @@ public:
     virtual void updateCollisionData(CDemonSet &set);
     virtual int getTargetPoints(common::CVector3f *out_points_array);
     virtual void renderTargetPoints();
-    virtual int canLookAt();
+    // Whether the actor moves, as motion triggers and turrets sense it.
+    virtual int isInMotion();
     virtual float evaluateTriggerCondition(CDemonActor *querying_actor,
                                            common::CVector3f *query_position);
     virtual int processActionButton();

@@ -1,0 +1,21 @@
+#pragma once
+
+#include "core/fwd.h"
+
+#include <span>
+#include <string_view>
+
+namespace nocturne::core {
+
+// The mission an actor is in: its heroes, and its actors by name.
+class IActorMission {
+public:
+    virtual ~IActorMission() = default;
+
+    // As many as the mission asked for, first to last; one not made yet is null.
+    [[nodiscard]] virtual std::span<CHero *const> getHeroes() const = 0;
+    // The first actor so named, ignoring case; null when none is.
+    [[nodiscard]] virtual CDemonActor *findActorByName(std::string_view name) const = 0;
+};
+
+} // namespace nocturne::core

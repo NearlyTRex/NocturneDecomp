@@ -88,7 +88,7 @@ void __cdecl core_charactr_cpp_CCharacter_findSomethingToLookAt_FUN_00432f10(CCh
 void __cdecl core_charactr_cpp_CCharacter_applyLookAt_FUN_00433b30(CCharacter *this_ptr);
 void __cdecl core_charactr_cpp_CCharacter_setLookAtTarget_FUN_00433c50(CCharacter *this_ptr,CDemonActor *target);
 void __cdecl core_charactr_cpp_CCharacter_calculateChecksum_FUN_00433c60(CCharacter *this_ptr,uint *out_crc);
-int __cdecl core_charactr_cpp_CCharacter_canLookAt_FUN_00433cd0(CCharacter *this_ptr);
+int __cdecl core_charactr_cpp_CCharacter_isInMotion_FUN_00433cd0(CCharacter *this_ptr);
 void __cdecl core_charactr_cpp_CCharacter_setOrientation_FUN_00433d50(CCharacter *this_ptr,UOrientationVector *orientation);
 void __cdecl core_charactr_cpp_CCharacter_spawnFlies_FUN_00433e50(CCharacter *this_ptr,int fly_count,float spawn_radius);
 void __cdecl core_charactr_cpp_CCharacter_applyGestureLookAt_FUN_00433e80(CCharacter *this_ptr,float delta_time);

@@ -97,6 +97,10 @@ CHero *CDemonMission::getHero(std::size_t index) const {
     return heroes_.at(index);
 }
 
+std::span<CHero *const> CDemonMission::getHeroes() const {
+    return std::span(heroes_).first(static_cast<std::size_t>(hero_count_));
+}
+
 void CDemonMission::setHeroes(std::span<CHero *const> heroes) {
     const std::span<CHero *const> kept = heroes.first(std::min(heroes.size(), kMaxHeroes));
     heroes_.fill(nullptr);

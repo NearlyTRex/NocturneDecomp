@@ -15,10 +15,6 @@ namespace {
 
 } // namespace
 
-void CTrigger::process(float /*delta_time*/) {
-    notPorted("process");
-}
-
 ECollisionType CTrigger::getCollisionType(SCollisionInfo * /*collision_info*/) {
     notPorted("getCollisionType");
 }

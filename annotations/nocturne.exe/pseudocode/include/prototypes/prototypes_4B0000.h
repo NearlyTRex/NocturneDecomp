@@ -179,7 +179,7 @@ int __cdecl core_hero_cpp_CHero_tryApproachNearbyActor_FUN_004b5750(CHero *this_
 void __cdecl core_hero_cpp_CHero_stopNearbyInteraction_FUN_004b5920(CHero *this_ptr);
 int __cdecl core_hero_cpp_CHero_findItemUseTarget_FUN_004b5950(CHero *this_ptr);
 int __cdecl core_hero_cpp_CHero_tryUseSelectedItem_FUN_004b5b00(CHero *this_ptr);
-int __cdecl core_hero_cpp_CHero_canLookAt_FUN_004b5b70(CHero *this_ptr);
+int __cdecl core_hero_cpp_CHero_isInMotion_FUN_004b5b70(CHero *this_ptr);
 void __cdecl core_hero_cpp_CHero_executeObjectPickup_FUN_004b5c30(CHero *this_ptr,int hand_index);
 void __cdecl core_hero_cpp_CHero_addCarriedItemToInventory_FUN_004b5c70(CHero *this_ptr,int hand_index);
 void __cdecl core_hero_cpp_CHero_removeMatchingKeys_FUN_004b5cb0(CHero *this_ptr,uint key_mask);

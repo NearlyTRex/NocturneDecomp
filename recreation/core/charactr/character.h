@@ -39,7 +39,7 @@ public:
     // The box computeBoundingBox last took.
     CBoundingBox3D *getBoundingBox(CBoundingBox3D *out_box) override;
     ECollisionType getCollisionType(SCollisionInfo *collision_info) override;
-    int canLookAt() override;
+    int isInMotion() override;
     void setPositionAndOrientation(common::CVector3f *new_position,
                                    common::CVector3f *new_orientation) override;
     void drop(CDemonActor *carrier, common::CVector3f *drop_position) override;
@@ -81,7 +81,7 @@ public:
                     float min_distance, float max_distance);
     void turnTowardPoint(common::CVector3f *target);
     void moveAndCollide(common::CVector3f *velocity);
-    int isOnGround();
+    int needsPhysicsUpdate();
     void preProcess();
     int processCharacter(float delta_time);
     // The body, skinned and lit at the level its size on the screen picks.

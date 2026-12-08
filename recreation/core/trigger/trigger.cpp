@@ -46,10 +46,9 @@ constinit const CDemonActorType CTrigger::kType =
     makeActorType("CTrigger", &CDemonActor::kType, &CTrigger::create, kVersion);
 
 // A trigger is processed after the actors it watches.
-// deferred: the defaults the constructor gives the trigger's previous state, event flag, cached
-//   and triggering actors and damage cooldown, with the steps that read them
+// deferred: BW's highlight actor, which a new trigger points at itself, with its readers
 // nocedit 0x005df840
-CTrigger::CTrigger() {
+CTrigger::CTrigger(CActor &classes) : classes_(classes) {
     setProcessOrder(kProcessOrder);
 }
 
@@ -76,14 +75,16 @@ int CTrigger::renderTransparent(const SActorRenderOwners & /*owners*/) {
 // bw1 0x0059af80
 // bw2 0x005776c0
 // bw3 0x0056df70
-std::unique_ptr<CDemonActor> CTrigger::create(CActor & /*classes*/) {
-    return std::make_unique<CTrigger>();
+std::unique_ptr<CDemonActor> CTrigger::create(CActor &classes) {
+    return std::make_unique<CTrigger>(classes);
 }
 
 // An event of "none" in any case is none. The original draws a trigger as transparent while the
-// mission is in the editor, which the game never is.
+// mission is in the editor, which the game never is. It also forgot the actor it had found by
+// name, which process finds afresh each frame.
 // A trigger with neither event isn't processed.
-// deferred: no event raised and no actor held yet, with CTrigger::process
+// deferred: BW1's and BW3's cause 10 leaving the trigger's collision on, with the BW trigger
+//   causes
 // nocedit 0x005df990
 void CTrigger::setup() {
     CDemonActor::setup();
@@ -92,6 +93,7 @@ void CTrigger::setup() {
     setCollisionDisabled(trigger_cause_ != ETriggerCause::kLaser &&
                          trigger_cause_ != ETriggerCause::kBullet &&
                          trigger_cause_ != ETriggerCause::kDamage);
+    event_flag_ = false;
     for (std::string *event : {&on_event_, &off_event_}) {
         if (common::equalsIgnoringAsciiCase(*event, "none")) {
             event->clear();
@@ -265,6 +267,10 @@ bool CTrigger::isAutoAimAtMe() const {
 
 const std::string &CTrigger::getDamageActorWildcard() const {
     return damage_actor_wildcard_;
+}
+
+CDemonActor *CTrigger::getTriggeringActor() const {
+    return triggering_actor_;
 }
 
 } // namespace nocturne::core

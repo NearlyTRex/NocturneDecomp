@@ -434,7 +434,7 @@ switchD_00412491_caseD_2:
   if (0.0 < (this_ptr->base).attack_cooldown) {
     (this_ptr->base).attack_cooldown = (this_ptr->base).attack_cooldown - delta_time;
   }
-  iVar5 = core_charactr_cpp_CCharacter_isOnGround_FUN_00424430((CCharacter *)this_ptr);
+  iVar5 = core_charactr_cpp_CCharacter_needsPhysicsUpdate_FUN_00424430((CCharacter *)this_ptr);
   if (iVar5 != 0) {
     core_charactr_cpp_CCharacter_applyGravity_FUN_00423a10((CCharacter *)this_ptr,delta_time);
     fStack_17c = (this_ptr->base).base.velocity.x * delta_time;

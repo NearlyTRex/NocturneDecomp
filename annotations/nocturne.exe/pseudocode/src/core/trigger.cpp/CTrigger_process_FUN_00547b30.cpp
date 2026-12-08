@@ -153,7 +153,7 @@ LAB_00547bbc:
       local_28 = 0;
       for (iVar9 = 0; iVar9 < g_CDemonSetPtr->actor_count; iVar9 = iVar9 + 1) {
         pCVar6 = *(CDemonActor **)((int)g_CDemonSetPtr->actors + local_28);
-        iVar10 = (*((pCVar6->vtable)._ub)->canLookAt)(pCVar6);
+        iVar10 = (*((pCVar6->vtable)._ub)->isInMotion)(pCVar6);
         if ((iVar10 != 0) &&
            (iVar10 = core_trigger_cpp_CTrigger_containsActor_FUN_005487b0(this_ptr,pCVar6),
            iVar10 != 0)) {

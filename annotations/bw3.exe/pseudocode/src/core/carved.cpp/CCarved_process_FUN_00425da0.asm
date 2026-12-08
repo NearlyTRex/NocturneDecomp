@@ -38,8 +38,8 @@
 ;   core_carved.cpp_CCarved_resetChaseState_FUN_00429090
 ;   core_charactr.cpp_CCharacter_applyGestureLookAt_FUN_00433350
 ;   core_charactr.cpp_CCharacter_applyGravity_FUN_0042c1e0
-;   core_charactr.cpp_CCharacter_isOnGround_FUN_0042ccf0
 ;   core_charactr.cpp_CCharacter_moveAndCollide_FUN_0042c230
+;   core_charactr.cpp_CCharacter_needsPhysicsUpdate_FUN_0042ccf0
 ;   core_charactr.cpp_CCharacter_pickupObjectNow_FUN_004319d0
 ;   ... and 30 more
 ;
@@ -1073,8 +1073,8 @@ section .text
     FSTP float ptr [EBX + 0xcde0]       ; 004269d1
     PUSH EBX                            ; 004269d7
         ;   Label: LAB_004269d7
-    CALL core_charactr.cpp_CCharacter_isOnGround_FUN_0042ccf0 ; 004269d8
-        ;   XREF to: 0042ccf0 (UNCONDITIONAL_CALL)  ; int core_charactr.cpp_CCharacter_isOnGround_FUN_0042ccf0(CCharacter * this_ptr)
+    CALL core_charactr.cpp_CCharacter_needsPhysicsUpdate_FUN_0042ccf0 ; 004269d8
+        ;   XREF to: 0042ccf0 (UNCONDITIONAL_CALL)  ; int core_charactr.cpp_CCharacter_needsPhysicsUpdate_FUN_0042ccf0(CCharacter * this_ptr)
     ADD ESP,0x4                         ; 004269dd
     TEST EAX,EAX                        ; 004269e0
     JZ 0x00426b22                       ; 004269e2

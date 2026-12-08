@@ -346,7 +346,7 @@ void __cdecl core_bride_cpp_CBride_process_FUN_0041fe40(CBride *this_ptr,float d
     (this_ptr->base).base.base.orient.vec.y =
          (this_ptr->base).base.turn_angle_accumulator + (this_ptr->base).base.base.orient.vec.y;
     core_actor_cpp_CDemonActor_updateOrientationMatrix_FUN_0040a000((CDemonActor *)this_ptr);
-    iVar4 = core_charactr_cpp_CCharacter_isOnGround_FUN_00425960((CCharacter *)this_ptr);
+    iVar4 = core_charactr_cpp_CCharacter_needsPhysicsUpdate_FUN_00425960((CCharacter *)this_ptr);
     if (iVar4 != 0) {
       (this_ptr->base).base.velocity.y =
            (this_ptr->base).base.velocity.y - delta_time * (float)32;

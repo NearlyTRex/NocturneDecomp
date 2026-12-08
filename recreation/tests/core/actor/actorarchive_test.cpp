@@ -15,6 +15,7 @@
 #include "core/location.h"
 #include "core/skeleton/deformablemodelinstance.h"
 #include "core/skeleton/partvisibility.h"
+#include "tests/mocks/core/fakeactormission.h"
 #include "tests/mocks/core/fakeactorset.h"
 #include "tests/mocks/core/gameparts.h"
 #include "tests/mocks/core/mockactorlookup.h"
@@ -85,8 +86,10 @@ protected:
     ::testing::NiceMock<MockKeyFramedModels> keyframed_models_;
     ::testing::NiceMock<MockEventConditions> actor_events_;
     CFakeActorSet actor_set_;
+    CFakeActorMission actor_mission_;
     ::testing::NiceMock<sound::MockSfxPlayer> actor_sfx_;
-    CActor classes_{game_, crt_, models_, keyframed_models_, actor_events_, actor_set_, actor_sfx_};
+    CActor classes_{game_,         crt_,       models_,        keyframed_models_,
+                    actor_events_, actor_set_, actor_mission_, actor_sfx_};
     ::testing::StrictMock<MockActorLookup> actors_;
     const SActorArchiveOwners owners_{
         .actor_classes = classes_, .actors = actors_, .crt_random = crt_};

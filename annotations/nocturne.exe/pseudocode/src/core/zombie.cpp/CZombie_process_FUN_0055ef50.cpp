@@ -912,7 +912,7 @@ LAB_0055fc2f:
   }
   else {
     if (iVar7 != 0xf) {
-      iVar10 = core_charactr_cpp_CCharacter_isOnGround_FUN_00425960((CCharacter *)this_ptr);
+      iVar10 = core_charactr_cpp_CCharacter_needsPhysicsUpdate_FUN_00425960((CCharacter *)this_ptr);
       if (iVar10 != 0) {
         pCVar3 = (this_ptr->base).victim;
         if ((pCVar3 != (CCharacter *)0x0) &&

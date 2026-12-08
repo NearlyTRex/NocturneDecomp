@@ -73,7 +73,11 @@ Result checkClearActorVariable(CScript & /*script*/, SScriptStatement &statement
     if (!name) {
         return std::unexpected(name.error());
     }
-    return validateActorVariableName(*name);
+    if (Result valid = validateActorVariableName(*name); !valid || !statement.running) {
+        return valid;
+    }
+    statement.owners.events.setActorVariable(*name, nullptr);
+    return {};
 }
 
 // A command that takes only a condition.
@@ -345,7 +349,7 @@ const CScript::SCommand *CScript::findCommand(std::string_view name) {
         SCommand{.name = "cancelCameraHold", .check = &checkNothing},
         SCommand{.name = "cancelWalkTo", .check = &checkCancelWalkTo},
         SCommand{.name = "chainToMission", .check = &checkChainToMission, .runs = true},
-        SCommand{.name = "clearActorVariable", .check = &checkClearActorVariable},
+        SCommand{.name = "clearActorVariable", .check = &checkClearActorVariable, .runs = true},
         SCommand{.name = "createExplosion", .check = &checkEventCommand},
         SCommand{.name = "dbSay", .check = &checkDbSay},
         SCommand{.name = "dbStartSay", .check = &checkDbSay},
@@ -370,7 +374,7 @@ const CScript::SCommand *CScript::findCommand(std::string_view name) {
         SCommand{.name = "gameFlagOn", .check = &checkEventCommand},
         SCommand{.name = "gesture", .check = &checkGesture},
         SCommand{.name = "getIniInt", .check = &checkGetIniInt},
-        SCommand{.name = "getTriggerActor", .check = &checkGetTriggerActor},
+        SCommand{.name = "getTriggerActor", .check = &checkGetTriggerActor, .runs = true},
         SCommand{.name = "gosub", .check = &checkGosub, .runs = true},
         SCommand{.name = "goto", .check = &checkGoto, .runs = true},
         SCommand{.name = "gtfo", .check = &checkGtfo, .runs = true},
@@ -399,7 +403,7 @@ const CScript::SCommand *CScript::findCommand(std::string_view name) {
         SCommand{.name = "rollCredits", .check = &checkRollCredits, .runs = true},
         SCommand{.name = "say", .check = &checkSay},
         SCommand{.name = "selectWeapon", .check = &checkSelectWeapon},
-        SCommand{.name = "setActorVariable", .check = &checkSetActorVariable},
+        SCommand{.name = "setActorVariable", .check = &checkSetActorVariable, .runs = true},
         SCommand{.name = "setAmbientSound", .check = &checkSetAmbientSound, .runs = true},
         SCommand{.name = "setCameraAmbient", .check = &checkEventCommand},
         SCommand{.name = "setCameraGroup", .check = &checkSetCameraGroup, .runs = true},

@@ -63,7 +63,7 @@ void __cdecl core_basicene_cpp_CBasicEnemy_processMovement_FUN_0059f0e0(CBasicEn
     (this_ptr->move_velocity).y = 0.0;
     (this_ptr->move_velocity).z = 0.0;
   }
-  iVar4 = core_charactr_cpp_CCharacter_isOnGround_FUN_00424430((CCharacter *)this_ptr);
+  iVar4 = core_charactr_cpp_CCharacter_needsPhysicsUpdate_FUN_00424430((CCharacter *)this_ptr);
   if (iVar4 != 0) {
     fStack_60 = (this_ptr->base).base.velocity.x * delta_time;
     fStack_5c = (this_ptr->base).base.velocity.y * delta_time;

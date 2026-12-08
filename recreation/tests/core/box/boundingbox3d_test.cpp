@@ -33,6 +33,8 @@ TEST(CBoundingBox3D, PublicInterface) {
                                  int (CBoundingBox3D::*)(CBoundingBox3D *)>);
     static_assert(std::is_same_v<decltype(&CBoundingBox3D::getMaximumBound),
                                  float (CBoundingBox3D::*)() const>);
+    static_assert(std::is_same_v<decltype(&CBoundingBox3D::getCentre),
+                                 common::CVector3f (CBoundingBox3D::*)() const>);
     static_assert(std::is_same_v<decltype(&CBoundingBox3D::render),
                                  void (CBoundingBox3D::*)(const SActorRenderOwners &) const>);
     static_assert(std::is_same_v<decltype(&CBoundingBox3D::clampPoint),
@@ -193,6 +195,12 @@ TEST(CBoundingBox3D, TheMaximumBoundIsTheMaxCornersLargest) {
     EXPECT_EQ(bound(2.0F, 1.0F, 3.0F), 3.0F);
     EXPECT_EQ(bound(1.0F, 2.0F, 2.0F), 2.0F);
     EXPECT_EQ(bound(2.0F, 2.0F, 1.0F), 2.0F);
+}
+
+TEST(CBoundingBox3D, ItsCentreIsHalfwayBetweenTheCorners) {
+    const CBoundingBox3D box{.min = {.x = -1.0F, .y = 2.0F, .z = 3.0F},
+                             .max = {.x = 4.0F, .y = 8.0F, .z = 3.0F}};
+    EXPECT_TRUE(box.getCentre().equals({.x = 1.5F, .y = 5.0F, .z = 3.0F}));
 }
 
 } // namespace

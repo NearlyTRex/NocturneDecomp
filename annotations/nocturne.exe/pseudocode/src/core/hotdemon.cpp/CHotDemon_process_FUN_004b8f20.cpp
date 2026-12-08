@@ -283,7 +283,7 @@ switchD_004b9654_caseD_3:
   if (0.0 < (this_ptr->base).attack_cooldown) {
     (this_ptr->base).attack_cooldown = (this_ptr->base).attack_cooldown - delta_time;
   }
-  iVar5 = core_charactr_cpp_CCharacter_isOnGround_FUN_00425960((CCharacter *)this_ptr);
+  iVar5 = core_charactr_cpp_CCharacter_needsPhysicsUpdate_FUN_00425960((CCharacter *)this_ptr);
   if (iVar5 != 0) {
     (this_ptr->base).base.velocity.y =
          (this_ptr->base).base.velocity.y - delta_time * (float)32;

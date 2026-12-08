@@ -220,7 +220,7 @@ switchD_00448ada_caseD_3:
   if (0.0 < (this_ptr->base).attack_cooldown) {
     (this_ptr->base).attack_cooldown = (this_ptr->base).attack_cooldown - delta_time;
   }
-  iVar4 = core_charactr_cpp_CCharacter_isOnGround_FUN_0042e120((CCharacter *)this_ptr);
+  iVar4 = core_charactr_cpp_CCharacter_needsPhysicsUpdate_FUN_0042e120((CCharacter *)this_ptr);
   if (iVar4 != 0) {
     pCVar3 = (this_ptr->base).victim;
     if ((pCVar3 != (CCharacter *)0x0) &&

@@ -39,6 +39,7 @@
 #include "core/weapon/weapon.h"
 #include "core/werewolf/werewolf.h"
 #include "core/zombie/zombie.h"
+#include "tests/mocks/core/fakeactormission.h"
 #include "tests/mocks/core/fakeactorset.h"
 #include "tests/mocks/core/gameparts.h"
 #include "tests/mocks/core/mockdeformablemodels.h"
@@ -70,9 +71,10 @@ TEST(CActor, IsConcrete) {
 }
 
 TEST(CActor, Constructors) {
-    static_assert(std::is_constructible_v<CActor, const CGame &, common::CWatcomRandom &,
-                                          IDeformableModels &, IKeyFramedModels &,
-                                          IEventConditions &, IActorSet &, sound::ISfxPlayer &>);
+    static_assert(
+        std::is_constructible_v<CActor, const CGame &, common::CWatcomRandom &, IDeformableModels &,
+                                IKeyFramedModels &, IEventConditions &, IActorSet &,
+                                IActorMission &, sound::ISfxPlayer &>);
 }
 
 TEST(CActor, PublicInterface) {
@@ -102,8 +104,10 @@ protected:
     ::testing::NiceMock<MockKeyFramedModels> keyframed_models_;
     ::testing::NiceMock<MockEventConditions> actor_events_;
     CFakeActorSet actor_set_;
+    CFakeActorMission actor_mission_;
     ::testing::NiceMock<sound::MockSfxPlayer> actor_sfx_;
-    CActor actor_{game_, crt_, models_, keyframed_models_, actor_events_, actor_set_, actor_sfx_};
+    CActor actor_{game_,         crt_,       models_,        keyframed_models_,
+                  actor_events_, actor_set_, actor_mission_, actor_sfx_};
 };
 
 TEST_F(CActorRegistryTest, TheActorsItMakesFindTheirModelsInWhatItWasGiven) {
@@ -112,6 +116,10 @@ TEST_F(CActorRegistryTest, TheActorsItMakesFindTheirModelsInWhatItWasGiven) {
 
 TEST_F(CActorRegistryTest, TheActorsItMakesFindTheSetTheyAreInInWhatItWasGiven) {
     EXPECT_EQ(&actor_.getSet(), &actor_set_);
+}
+
+TEST_F(CActorRegistryTest, TheActorsItMakesFindTheMissionTheyAreInInWhatItWasGiven) {
+    EXPECT_EQ(&actor_.getMission(), &actor_mission_);
 }
 
 TEST_F(CActorRegistryTest, TheActorsItMakesPlayTheirSoundsInWhatItWasGiven) {
@@ -232,8 +240,10 @@ protected:
     ::testing::NiceMock<MockKeyFramedModels> keyframed_models_;
     ::testing::NiceMock<MockEventConditions> actor_events_;
     CFakeActorSet actor_set_;
+    CFakeActorMission actor_mission_;
     ::testing::NiceMock<sound::MockSfxPlayer> actor_sfx_;
-    CActor actor_{game_, crt_, models_, keyframed_models_, actor_events_, actor_set_, actor_sfx_};
+    CActor actor_{game_,         crt_,       models_,        keyframed_models_,
+                  actor_events_, actor_set_, actor_mission_, actor_sfx_};
 };
 
 TEST_F(CActorTest, OutsideASimFrameDrawsFromTheCrtStream) {

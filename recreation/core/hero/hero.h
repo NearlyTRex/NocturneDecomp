@@ -29,7 +29,7 @@ public:
 
     // Finds its model, sets the character up, then each item it carries.
     void setup() override;
-    int canLookAt() override;
+    int isInMotion() override;
     int testCylinderCollision(SCollisionReturnInfo *collision_info, float tolerance) override;
     int testLineIntersection(common::CVector3f *line_start, common::CVector3f *line_end,
                              common::CVector3f *out_intersection_point) override;

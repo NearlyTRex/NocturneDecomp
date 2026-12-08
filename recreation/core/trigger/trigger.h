@@ -19,7 +19,7 @@ class CTrigger : public CDemonActor {
 public:
     static const CDemonActorType kType;
 
-    CTrigger();
+    explicit CTrigger(CActor &classes);
     ~CTrigger() override;
     CTrigger(const CTrigger &) = delete;
     CTrigger &operator=(const CTrigger &) = delete;
@@ -68,6 +68,8 @@ public:
     [[nodiscard]] bool isAutoAimAtMe() const;
     // The actors whose damage sets off a damage trigger; empty for any.
     [[nodiscard]] const std::string &getDamageActorWildcard() const;
+    // The hero or actor that set it off this frame; null when none did, or its cause names none.
+    [[nodiscard]] CDemonActor *getTriggeringActor() const;
 
 protected:
     void setTriggerSize(const common::CVector3f &trigger_size);
@@ -81,7 +83,22 @@ private:
     static std::unique_ptr<CDemonActor> create(CActor &classes);
     void calculateTestRadius();
     void archiveFieldsByVersion(CActorArchive &actor_archive, int saved_version);
+    // Whether its cause sets it off this frame, noting the actor that does.
+    [[nodiscard]] bool isSetOff();
+    [[nodiscard]] bool isAnyHeroNear() const;
+    [[nodiscard]] bool isSetOffByHero();
+    [[nodiscard]] bool isSetOffByNamedActor();
+    [[nodiscard]] bool isSetOffByMovingActor();
+    [[nodiscard]] bool isSetOffByMatchedActor();
+    // The state its event type gives what set it off this frame and the last.
+    void updateTriggerState(bool set_off);
+    // Whether the point is no further from the trigger than its test radius.
+    [[nodiscard]] bool isWithinTestRadius(const common::CVector3f &point) const;
+    // Whether the centre of the actor's box, or its feet over a pressure plate, is inside.
+    [[nodiscard]] bool containsActor(CDemonActor &actor);
+    [[nodiscard]] bool containsLocalPoint(const common::CVector3f &point);
 
+    CActor &classes_;
     common::CVector3f trigger_size_ = kDefaultTriggerSize;
     ETriggerShape trigger_shape_ = ETriggerShape::kBox;
     ETriggerEventType event_type_ = ETriggerEventType::kMomentary;
@@ -99,6 +116,10 @@ private:
     float test_radius_ = kUntestedRadius;
     bool auto_aim_at_me_ = true;
     std::string damage_actor_wildcard_;
+    bool was_set_off_ = false;
+    // Raised by the action button, a bullet or a laser, for the next frame to take.
+    bool event_flag_ = false;
+    CDemonActor *triggering_actor_ = nullptr;
 };
 
 } // namespace nocturne::core

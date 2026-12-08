@@ -29,7 +29,7 @@ constinit const CDemonActorType CWayPoint::kType =
     makeActorType("CWayPoint", &CTrigger::kType, &CWayPoint::create, kVersion);
 
 // nocedit 0x005ebe70
-CWayPoint::CWayPoint() {
+CWayPoint::CWayPoint(CActor &classes) : CTrigger(classes) {
     setTriggerSize(kWayPointSize);
 }
 
@@ -55,8 +55,8 @@ int CWayPoint::renderOpaque(const SActorRenderOwners & /*owners*/) {
 // bw1 0x005ab990
 // bw2 0x00587d40
 // bw3 0x00579240
-std::unique_ptr<CDemonActor> CWayPoint::create(CActor & /*classes*/) {
-    return std::make_unique<CWayPoint>();
+std::unique_ptr<CDemonActor> CWayPoint::create(CActor &classes) {
+    return std::make_unique<CWayPoint>(classes);
 }
 
 // deferred: each adjacent waypoint's distance, with addAdj and findNearestReachable

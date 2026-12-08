@@ -13,6 +13,7 @@
 #include "core/icepick/icepick.h"
 #include "core/weapon/weapon.h"
 #include "core/weapon/weaponstate.h"
+#include "tests/mocks/core/fakeactormission.h"
 #include "tests/mocks/core/fakeactorset.h"
 #include "tests/mocks/core/gameparts.h"
 #include "tests/mocks/core/keyframedactorfixture.h"
@@ -140,8 +141,10 @@ protected:
     ::testing::NiceMock<MockKeyFramedModels> keyframed_models_;
     ::testing::NiceMock<MockEventConditions> actor_events_;
     CFakeActorSet actor_set_;
+    CFakeActorMission actor_mission_;
     ::testing::NiceMock<sound::MockSfxPlayer> actor_sfx_;
-    CActor classes_{game_, crt_, models_, keyframed_models_, actor_events_, actor_set_, actor_sfx_};
+    CActor classes_{game_,         crt_,       models_,        keyframed_models_,
+                    actor_events_, actor_set_, actor_mission_, actor_sfx_};
     ::testing::NiceMock<MockActorLookup> actors_;
     CTestWeapon weapon_{classes_};
     CTestActor carrier_{kTestBaseType};

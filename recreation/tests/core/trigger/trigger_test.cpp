@@ -1,3 +1,6 @@
+#include "common/error/fatalerror.h"
+#include "common/math/vector3f.h"
+#include "core/actor/demonactor.h"
 #include "core/actor/demonactortype.h"
 #include "core/box/boundingbox3d.h"
 #include "core/trigger/trigger.h"
@@ -6,18 +9,28 @@
 #include "core/trigger/triggershape.h"
 #include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/renderownersstandin.h"
+#include "tests/mocks/core/testactor.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/core/testfieldsarchive.h"
+#include "tests/mocks/core/testhero.h"
 
+#include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
 #include <format>
 #include <memory>
 #include <string>
+#include <string_view>
 #include <type_traits>
+#include <utility>
 
 namespace nocturne::core {
 namespace {
+
+class CTriggerTest : public ::testing::Test {
+protected:
+    CTestClasses classes_;
+};
 
 TEST(CTrigger, DerivesFromCDemonActor) {
     static_assert(std::is_base_of_v<CDemonActor, CTrigger>);
@@ -34,8 +47,8 @@ TEST(CTrigger, ItsRecordIsAVersionElevenActorThatMissionsCanCreate) {
     EXPECT_EQ(&actor->getActorType(), &CTrigger::kType);
 }
 
-TEST(CTrigger, ATriggerIsAHeroTriggerFiveByNineByFiveUntilToldOtherwise) {
-    const CTrigger trigger;
+TEST_F(CTriggerTest, ATriggerIsAHeroTriggerFiveByNineByFiveUntilToldOtherwise) {
+    const CTrigger trigger(classes_.get());
     EXPECT_EQ(trigger.getTriggerSize().x, 5.0F);
     EXPECT_EQ(trigger.getTriggerSize().y, 9.0F);
     EXPECT_EQ(trigger.getTriggerSize().z, 5.0F);
@@ -55,10 +68,11 @@ TEST(CTrigger, ATriggerIsAHeroTriggerFiveByNineByFiveUntilToldOtherwise) {
     EXPECT_EQ(trigger.getTestRadius(), 99999.9F);
     EXPECT_TRUE(trigger.isAutoAimAtMe());
     EXPECT_EQ(trigger.getDamageActorWildcard(), "");
+    EXPECT_EQ(trigger.getTriggeringActor(), nullptr);
 }
 
-TEST(CTrigger, ItsBoxIsCentredAndReachesATenthPastItsFloorAndHeight) {
-    CTrigger trigger;
+TEST_F(CTriggerTest, ItsBoxIsCentredAndReachesATenthPastItsFloorAndHeight) {
+    CTrigger trigger(classes_.get());
     CBoundingBox3D box;
     EXPECT_EQ(trigger.getBoundingBox(&box), &box);
     EXPECT_EQ(box.min.x, -2.5F);
@@ -69,8 +83,8 @@ TEST(CTrigger, ItsBoxIsCentredAndReachesATenthPastItsFloorAndHeight) {
     EXPECT_EQ(box.max.z, 2.5F);
 }
 
-TEST(CTrigger, ATriggerIsReadWithAllItsFields) {
-    CTrigger trigger;
+TEST_F(CTriggerTest, ATriggerIsReadWithAllItsFields) {
+    CTrigger trigger(classes_.get());
     CTestFieldsArchive archive(
         trigger, CTrigger::kType, 11,
         "1 // triggerState\n2,3,4 // triggerSize\n1 // triggerType\n\"open\" // onName\n"
@@ -105,9 +119,9 @@ std::string versionSevenFields(int cause) {
 
 // Before version 8 a hero or actor trigger works its test radius out from its box: here 2 by
 // 3.2 by 4, whose diagonal of 5.5 and margin of 10 round up to 16.
-TEST(CTrigger, AVersionSevenHeroOrActorTriggerWorksOutItsTestRadius) {
+TEST_F(CTriggerTest, AVersionSevenHeroOrActorTriggerWorksOutItsTestRadius) {
     for (const int cause : {0, 1}) {
-        CTrigger trigger;
+        CTrigger trigger(classes_.get());
         CTestFieldsArchive archive(trigger, CTrigger::kType, 7, versionSevenFields(cause));
         trigger.archive(archive.get());
         EXPECT_EQ(trigger.getTestRadius(), 16.0F);
@@ -117,8 +131,8 @@ TEST(CTrigger, AVersionSevenHeroOrActorTriggerWorksOutItsTestRadius) {
     }
 }
 
-TEST(CTrigger, AVersionSevenTriggerOfAnyOtherCauseKeepsItsTestRadius) {
-    CTrigger trigger;
+TEST_F(CTriggerTest, AVersionSevenTriggerOfAnyOtherCauseKeepsItsTestRadius) {
+    CTrigger trigger(classes_.get());
     CTestFieldsArchive archive(trigger, CTrigger::kType, 7, versionSevenFields(5));
     trigger.archive(archive.get());
     EXPECT_EQ(trigger.getTriggerCause(), ETriggerCause::kLaser);
@@ -126,13 +140,13 @@ TEST(CTrigger, AVersionSevenTriggerOfAnyOtherCauseKeepsItsTestRadius) {
 }
 
 // Version 8 holds the radius, and 9 and 10 auto aim and the shape, without the wildcard.
-TEST(CTrigger, VersionsEightToTenHoldTheFieldsUpToTheirOwn) {
-    CTrigger eight;
+TEST_F(CTriggerTest, VersionsEightToTenHoldTheFieldsUpToTheirOwn) {
+    CTrigger eight(classes_.get());
     CTestFieldsArchive eight_archive(eight, CTrigger::kType, 8, versionSevenFields(0) + "30\n");
     eight.archive(eight_archive.get());
     EXPECT_EQ(eight.getTestRadius(), 30.0F);
     EXPECT_TRUE(eight_archive.isFinished());
-    CTrigger ten;
+    CTrigger ten(classes_.get());
     CTestFieldsArchive ten_archive(ten, CTrigger::kType, 10, versionSevenFields(0) + "30\n0\n1\n");
     ten.archive(ten_archive.get());
     EXPECT_FALSE(ten.isAutoAimAtMe());
@@ -143,9 +157,9 @@ TEST(CTrigger, VersionsEightToTenHoldTheFieldsUpToTheirOwn) {
 
 // Before version 7 each field came with its own version, and some only for the cause that
 // reads them.
-TEST(CTrigger, AnOlderTriggerHoldsTheFieldsOfItsVersionAndCause) {
+TEST_F(CTriggerTest, AnOlderTriggerHoldsTheFieldsOfItsVersionAndCause) {
     const std::string events = "0\n2,3,4\n0\n\"\"\n\"\"\n";
-    CTrigger damage;
+    CTrigger damage(classes_.get());
     CTestFieldsArchive six(damage, CTrigger::kType, 6, events + "7\n\"Me\"\n0.5\n0.75\n60\n1\n");
     damage.archive(six.get());
     EXPECT_EQ(damage.getTriggerCause(), ETriggerCause::kDamage);
@@ -153,12 +167,12 @@ TEST(CTrigger, AnOlderTriggerHoldsTheFieldsOfItsVersionAndCause) {
     EXPECT_TRUE(damage.isPressurePlate());
     EXPECT_EQ(damage.getTestRadius(), 99999.9F);
     EXPECT_TRUE(six.isFinished());
-    CTrigger actor;
+    CTrigger actor(classes_.get());
     CTestFieldsArchive five(actor, CTrigger::kType, 5, events + "1\n\"Me\"\n0.5\n0.75\n\"CImp\"\n");
     actor.archive(five.get());
     EXPECT_EQ(actor.getActorTriggerTypes(), "CImp");
     EXPECT_TRUE(five.isFinished());
-    CTrigger laser;
+    CTrigger laser(classes_.get());
     CTestFieldsArchive four(laser, CTrigger::kType, 4, events + "5\n\"Me\"\n0.5\n0.75\n3\n");
     laser.archive(four.get());
     EXPECT_EQ(laser.getLaserType(), 3);
@@ -166,35 +180,34 @@ TEST(CTrigger, AnOlderTriggerHoldsTheFieldsOfItsVersionAndCause) {
     EXPECT_TRUE(four.isFinished());
 }
 
-TEST(CTrigger, TheOldestTriggersHoldFewerFields) {
+TEST_F(CTriggerTest, TheOldestTriggersHoldFewerFields) {
     const std::string events = "0\n2,3,4\n0\n\"\"\n\"\"\n";
-    CTrigger light;
+    CTrigger light(classes_.get());
     CTestFieldsArchive four(light, CTrigger::kType, 4, events + "2\n\"Me\"\n0.5\n0.75\n");
     light.archive(four.get());
     EXPECT_EQ(light.getLaserType(), 1);
     EXPECT_TRUE(four.isFinished());
-    CTrigger three;
+    CTrigger three(classes_.get());
     CTestFieldsArchive three_archive(three, CTrigger::kType, 3, events + "0\n\"Me\"\n0.5\n0.75\n");
     three.archive(three_archive.get());
     EXPECT_EQ(three.getLightMin(), 0.5F);
     EXPECT_TRUE(three_archive.isFinished());
-    CTrigger two;
+    CTrigger two(classes_.get());
     CTestFieldsArchive two_archive(two, CTrigger::kType, 2, events + "1\n\"Me\"\n");
     two.archive(two_archive.get());
     EXPECT_EQ(two.getActorTriggerName(), "Me");
     EXPECT_EQ(two.getLightMin(), 0.25F);
     EXPECT_TRUE(two_archive.isFinished());
-    CTrigger one;
+    CTrigger one(classes_.get());
     CTestFieldsArchive one_archive(one, CTrigger::kType, 1, events);
     one.archive(one_archive.get());
     EXPECT_EQ(one.getActorTriggerName(), "nobody");
     EXPECT_TRUE(one_archive.isFinished());
 }
 
-TEST(CTrigger, TheFunctionsNotPortedYetQuit) {
-    CTrigger trigger;
+TEST_F(CTriggerTest, TheFunctionsNotPortedYetQuit) {
+    CTrigger trigger(classes_.get());
     const NotPortedCalls calls = {
-        {"process", [&] { trigger.process(0.0F); }},
         {"getCollisionType", [&] { static_cast<void>(trigger.getCollisionType(nullptr)); }},
         {"getTargetPoints", [&] { static_cast<void>(trigger.getTargetPoints(nullptr)); }},
         {"evaluateTriggerCondition",
@@ -202,12 +215,12 @@ TEST(CTrigger, TheFunctionsNotPortedYetQuit) {
         {"processActionButton", [&] { static_cast<void>(trigger.processActionButton()); }},
         {"onLaserHit", [&] { trigger.onLaserHit(nullptr); }},
     };
-    EXPECT_EQ(calls.size(), 6U);
+    EXPECT_EQ(calls.size(), 5U);
     expectEachQuitsNotPorted("CTrigger", calls);
 }
 
-TEST(CTrigger, ATriggerIsNeverDrawn) {
-    CTrigger trigger;
+TEST_F(CTriggerTest, ATriggerIsNeverDrawn) {
+    CTrigger trigger(classes_.get());
     EXPECT_EQ(trigger.renderTransparent(CRenderOwnersStandIn().get()), 0);
 }
 
@@ -220,7 +233,8 @@ TEST(CTrigger, IsConcrete) {
 }
 
 TEST(CTrigger, Constructors) {
-    static_assert(std::is_constructible_v<CTrigger>);
+    static_assert(std::is_constructible_v<CTrigger, CActor &>);
+    static_assert(!std::is_default_constructible_v<CTrigger>);
 }
 
 TEST(CTrigger, PublicInterface) {
@@ -247,11 +261,13 @@ TEST(CTrigger, PublicInterface) {
     static_assert(
         std::is_same_v<decltype(&CTrigger::acceptsDamageFrom), int (CTrigger::*)(CDemonActor *)>);
     static_assert(std::is_same_v<decltype(&CTrigger::applyDamage), void (CTrigger::*)(float)>);
+    static_assert(std::is_same_v<decltype(&CTrigger::getTriggeringActor),
+                                 CDemonActor *(CTrigger::*)() const>);
 }
 
 // "none" in any case is no event; nor is a trigger drawn as transparent outside the editor.
-TEST(CTrigger, SettingUpTakesAnEventOfNoneAsNone) {
-    CTrigger trigger;
+TEST_F(CTriggerTest, SettingUpTakesAnEventOfNoneAsNone) {
+    CTrigger trigger(classes_.get());
     CTestFieldsArchive archive(trigger, CTrigger::kType, 1,
                                "0\n0.5,1,0.5\n0\n\"NONE\"\n\"open\"\n");
     trigger.archive(archive.get());
@@ -264,9 +280,9 @@ TEST(CTrigger, SettingUpTakesAnEventOfNoneAsNone) {
 }
 
 // Only a trigger a laser, a bullet or damage sets off collides.
-TEST(CTrigger, OnlyTriggersSetOffByHitsCollide) {
+TEST_F(CTriggerTest, OnlyTriggersSetOffByHitsCollide) {
     for (int cause = 0; cause <= 9; ++cause) {
-        CTrigger trigger;
+        CTrigger trigger(classes_.get());
         CTestFieldsArchive archive(
             trigger, CTrigger::kType, 11,
             std::format("0\n1,1,1\n0\n\"\"\n\"\"\n{}\n\"\"\n\"\"\n0\n0\n0\n0\n0\n0\n1\n0\n\"\"\n",
@@ -276,6 +292,285 @@ TEST(CTrigger, OnlyTriggersSetOffByHitsCollide) {
         EXPECT_EQ(trigger.isCollisionDisabled(), cause != 4 && cause != 5 && cause != 7)
             << "cause " << cause;
     }
+}
+
+// An actor always in motion.
+class CMovingActor : public CTestActor {
+public:
+    CMovingActor() : CTestActor(kTestBaseType) {}
+
+    int isInMotion() override {
+        return 1;
+    }
+};
+
+// What a trigger in process tests is read with; the rest of its fields are as files leave them.
+struct STriggerFields {
+    int event_type = 0;
+    int cause = 0;
+    const char *actor_name = "";
+    const char *actor_types = "";
+    float hit_points = 0.0F;
+    bool pressure_plate = false;
+    float test_radius = 10.0F;
+    int shape = 0;
+    std::string size = "2,3,2";
+};
+
+// A trigger at the origin, raising "on" and "off", with its box 2 across and 3 high.
+class CTriggerProcessTest : public CTriggerTest {
+protected:
+    CTriggerProcessTest() {
+        trigger_.setActorName("Gate");
+        classes_.getMission().setHeroes({&hero_});
+    }
+
+    void read(const STriggerFields &fields) {
+        CTestFieldsArchive archive(
+            trigger_, CTrigger::kType, 11,
+            std::format(
+                "0\n{}\n{}\n\"on\"\n\"off\"\n{}\n\"{}\"\n\"{}\"\n0\n0\n0\n{}\n{}\n{}\n1\n{}\n"
+                "\"\"\n",
+                fields.size, fields.event_type, fields.cause, fields.actor_name, fields.actor_types,
+                fields.hit_points, fields.pressure_plate ? 1 : 0, fields.test_radius,
+                fields.shape));
+        trigger_.archive(archive.get());
+        ASSERT_TRUE(archive.isFinished());
+        trigger_.setup();
+    }
+
+    static void place(CDemonActor &actor, const common::CVector3f &position) {
+        common::CVector3f where = position;
+        common::CVector3f facing;
+        actor.setPositionAndOrientation(&where, &facing);
+    }
+
+    // Processes a frame, expecting the event given to run.
+    void expectProcessRuns(std::string_view event) {
+        EXPECT_CALL(classes_.getEvents(), executeCommands(::testing::StrEq(event)));
+        trigger_.process(kFrame);
+        ::testing::Mock::VerifyAndClearExpectations(&classes_.getEvents());
+    }
+
+    static constexpr float kFrame = 0.05F;
+
+    CTrigger trigger_{classes_.get()};
+    CTestHero hero_{classes_.get()};
+};
+
+TEST_F(CTriggerProcessTest, AHeroInItsBoxSetsAHeroTriggerOff) {
+    read({});
+    place(hero_, {.x = 1.0F, .y = 3.1F, .z = -1.0F});
+    expectProcessRuns("on");
+    EXPECT_EQ(trigger_.getTriggerState(), 1);
+    EXPECT_EQ(trigger_.getTriggeringActor(), &hero_);
+}
+
+TEST_F(CTriggerProcessTest, AHeroNearButOutOfItsBoxDoesNot) {
+    read({});
+    place(hero_, {.x = 1.5F});
+    expectProcessRuns("off");
+    EXPECT_EQ(trigger_.getTriggerState(), 0);
+    EXPECT_EQ(trigger_.getTriggeringActor(), nullptr);
+}
+
+// The heroes must be within the test radius before any box is looked at; one not made yet is
+// passed over.
+TEST_F(CTriggerProcessTest, AHeroTriggerLooksOnlyWhileAHeroIsNear) {
+    read({.test_radius = 0.5F});
+    place(hero_, {.x = 0.75F});
+    expectProcessRuns("off");
+    read({});
+    classes_.getMission().setHeroes({nullptr, &hero_});
+    expectProcessRuns("on");
+    EXPECT_EQ(trigger_.getTriggeringActor(), &hero_);
+}
+
+// Within the radius here is on it too; a hero standing there would not be near.
+TEST_F(CTriggerProcessTest, ANamedActorSetsOffItsTriggerOnlyWhileInTheMission) {
+    read({.cause = 1,
+          .actor_name = "Imp",
+          .pressure_plate = true,
+          .test_radius = 5.0F,
+          .size = "20,3,20"});
+    CTestActor imp{kTestBaseType};
+    imp.setActorName("IMP");
+    place(imp, {.x = 3.0F, .z = 4.0F});
+    expectProcessRuns("off");
+    classes_.getMission().setActors({&imp});
+    expectProcessRuns("off");
+    imp.setLifecycleState(EActorLifecycleState::kCreated);
+    expectProcessRuns("on");
+    EXPECT_EQ(trigger_.getTriggeringActor(), &imp);
+    place(imp, {.x = 3.0F, .z = 4.1F});
+    expectProcessRuns("off");
+}
+
+// An actor's middle is above the plate; on one, its feet count.
+TEST_F(CTriggerProcessTest, APressurePlateTakesTheActorAtItsFeet) {
+    CTestActor imp{kTestBaseType};
+    imp.setActorName("Imp");
+    imp.setLifecycleState(EActorLifecycleState::kCreated);
+    classes_.getMission().setActors({&imp});
+    place(imp, {});
+    read({.cause = 1, .actor_name = "Imp"});
+    expectProcessRuns("off");
+    read({.cause = 1, .actor_name = "Imp", .pressure_plate = true});
+    expectProcessRuns("on");
+}
+
+TEST_F(CTriggerProcessTest, ALightOrExplosionTriggerNearAHeroQuits) {
+    place(hero_, {.x = 20.0F});
+    for (const auto &[cause, name] : {std::pair{2, "CDemonSet::calculateSpatialLighting"},
+                                      std::pair{6, "CFireEffect::getExplosionEffect"}}) {
+        read({.cause = cause});
+        expectProcessRuns("off");
+        read({.cause = cause, .test_radius = 30.0F});
+        EXPECT_THAT([&] { trigger_.process(kFrame); },
+                    ::testing::ThrowsMessage<common::CFatalError>(
+                        ::testing::StrEq(std::format("{} is not ported yet", name))));
+    }
+}
+
+// Nothing hits a trigger yet, and a cause past the editor's list sets nothing off.
+TEST_F(CTriggerProcessTest, TriggersSetOffByHitsOrByNothingKnownStayOff) {
+    for (const int cause : {3, 4, 5, 10}) {
+        read({.cause = cause});
+        expectProcessRuns("off");
+    }
+}
+
+TEST_F(CTriggerProcessTest, ADamageTriggerIsSetOffOnceItsHitPointsAreGone) {
+    read({.cause = 7, .hit_points = 0.5F});
+    expectProcessRuns("off");
+    read({.cause = 7});
+    expectProcessRuns("on");
+}
+
+// The first actor in the set in motion, within the radius and in the box, while a hero is near.
+TEST_F(CTriggerProcessTest, AMotionTriggerIsSetOffByAnActorInMotion) {
+    CTestActor still{kTestBaseType};
+    CMovingActor far;
+    CMovingActor outside;
+    CMovingActor inside;
+    place(still, {.y = -4.0F});
+    place(far, {.x = 20.0F, .y = -4.0F});
+    place(outside, {.x = 5.0F, .y = -4.0F});
+    place(inside, {.y = -4.0F});
+    classes_.getSet().setActors({&still, &far, &outside, &inside});
+    read({.cause = 8});
+    place(hero_, {.x = 20.0F});
+    expectProcessRuns("off");
+    place(hero_, {});
+    expectProcessRuns("on");
+    EXPECT_EQ(trigger_.getTriggeringActor(), &inside);
+    classes_.getSet().setActors({&still});
+    expectProcessRuns("off");
+}
+
+// The first other actor within the radius, of the classes and the name's wildcard in any case,
+// in the box, while a hero is near.
+TEST_F(CTriggerProcessTest, AMatchedTriggerIsSetOffByAnActorOfItsClassesAndName) {
+    CTestActor far{kTestBaseType};
+    CTestActor other_class{kTestOtherType};
+    CTestActor other_name{kTestLeafType};
+    CTestActor outside{kTestLeafType};
+    CTestActor inside{kTestLeafType};
+    far.setActorName("ImpFar");
+    other_class.setActorName("ImpOther");
+    other_name.setActorName("Ghoul");
+    outside.setActorName("ImpOut");
+    inside.setActorName("imp2");
+    place(far, {.x = 20.0F, .y = -4.0F});
+    place(other_class, {.y = -4.0F});
+    place(other_name, {.y = -4.0F});
+    place(outside, {.x = 5.0F, .y = -4.0F});
+    place(inside, {.y = -4.0F});
+    classes_.getSet().setActors({&trigger_, &far, &other_class, &other_name, &outside, &inside});
+    read({.cause = 9, .actor_name = "IMP*", .actor_types = "CTestBase"});
+    place(hero_, {.x = 20.0F});
+    expectProcessRuns("off");
+    place(hero_, {});
+    expectProcessRuns("on");
+    EXPECT_EQ(trigger_.getTriggeringActor(), &inside);
+    classes_.getSet().setActors({&trigger_, &far, &other_class, &other_name, &outside});
+    expectProcessRuns("off");
+}
+
+TEST_F(CTriggerProcessTest, AOneShotTriggerStaysOnOnceSetOff) {
+    read({.event_type = 1});
+    place(hero_, {.x = 5.0F});
+    expectProcessRuns("off");
+    place(hero_, {});
+    expectProcessRuns("on");
+    place(hero_, {.x = 5.0F});
+    expectProcessRuns("on");
+    EXPECT_EQ(trigger_.getTriggerState(), 1);
+    EXPECT_EQ(trigger_.getTriggeringActor(), nullptr);
+}
+
+TEST_F(CTriggerProcessTest, ARisingEdgeIsOnForTheFrameTheCauseArrives) {
+    read({.event_type = 2});
+    expectProcessRuns("on");
+    expectProcessRuns("off");
+    place(hero_, {.x = 5.0F});
+    expectProcessRuns("off");
+    expectProcessRuns("off");
+    place(hero_, {});
+    expectProcessRuns("on");
+}
+
+TEST_F(CTriggerProcessTest, AFallingEdgeIsOnForTheFrameTheCauseLeaves) {
+    read({.event_type = 3});
+    expectProcessRuns("off");
+    expectProcessRuns("off");
+    place(hero_, {.x = 5.0F});
+    expectProcessRuns("on");
+    expectProcessRuns("off");
+}
+
+// Its state stays as read: off here, whatever sets it off.
+TEST_F(CTriggerProcessTest, AnEventTypePastTheEditorsListKeepsTheState) {
+    read({.event_type = 4});
+    expectProcessRuns("off");
+    EXPECT_EQ(trigger_.getTriggeringActor(), nullptr);
+}
+
+// A cylinder stands on the ellipse inside its box, here a circle of radius 1, edge included.
+TEST_F(CTriggerProcessTest, ACylinderTakesInOnlyTheEllipseInsideItsBox) {
+    read({.shape = 1});
+    for (const common::CVector3f &inside :
+         {common::CVector3f{.x = 0.8F, .z = 0.5F}, common::CVector3f{.x = 1.0F, .y = 3.1F}}) {
+        place(hero_, inside);
+        expectProcessRuns("on");
+    }
+    for (const common::CVector3f &outside :
+         {common::CVector3f{.x = 0.9F, .z = 0.9F}, common::CVector3f{.y = 3.5F},
+          common::CVector3f{.y = -0.5F}}) {
+        place(hero_, outside);
+        expectProcessRuns("off");
+    }
+}
+
+TEST_F(CTriggerProcessTest, AShapePastTheEditorsListIsFatal) {
+    read({.shape = 2});
+    EXPECT_THAT([&] { trigger_.process(kFrame); },
+                ::testing::ThrowsMessage<common::CFatalError>(::testing::StrEq(
+                    "CTrigger::containsActor - invalid trigger shape 2 for Gate")));
+}
+
+// The box's edges are in it, each axis's both ways.
+TEST_F(CTriggerProcessTest, ABoxTakesInItsEdgesAndNothingPast) {
+    read({});
+    for (const common::CVector3f &outside :
+         {common::CVector3f{.x = -1.1F}, common::CVector3f{.y = -0.2F},
+          common::CVector3f{.z = -1.1F}, common::CVector3f{.x = 1.1F}, common::CVector3f{.y = 3.2F},
+          common::CVector3f{.z = 1.1F}}) {
+        place(hero_, outside);
+        expectProcessRuns("off");
+    }
+    place(hero_, {.x = -1.0F, .y = -0.1F, .z = 1.0F});
+    expectProcessRuns("on");
 }
 
 } // namespace

@@ -15,8 +15,8 @@ namespace {
 
 } // namespace
 
-int CHero::canLookAt() {
-    notPorted("canLookAt");
+int CHero::isInMotion() {
+    notPorted("isInMotion");
 }
 
 int CHero::testCylinderCollision(SCollisionReturnInfo * /*collision_info*/, float /*tolerance*/) {

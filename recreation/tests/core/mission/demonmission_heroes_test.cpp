@@ -104,6 +104,7 @@ TEST_F(CDemonMissionHeroesTest, TheGamesHeroIsMadeAtThePlaceForTheFirstHero) {
     EXPECT_EQ(hero->getLocation().position.x, 1.0F);
     EXPECT_EQ(hero->getLocation().area_id, 4);
     EXPECT_EQ(mission_.getHero(1), nullptr);
+    EXPECT_THAT(mission_.getHeroes(), ::testing::ElementsAre(hero));
 }
 
 // It is put where the place is, in its area, and starts its first motion standing still.

@@ -133,9 +133,9 @@ int __cdecl CHero::tryUseSelectedItem(CHero *this_ptr);
 // Address: 004d3e20
 bool __cdecl CHero::tryPickupActorOfClass(CHero *this_ptr,char *class_name);
 
-// Original: core_hero.cpp_CHero_canLookAt_FUN_004d4090
+// Original: core_hero.cpp_CHero_isInMotion_FUN_004d4090
 // Address: 004d4090
-int __cdecl CHero::canLookAt(CHero *this_ptr);
+int __cdecl CHero::isInMotion(CHero *this_ptr);
 
 // Original: core_hero.cpp_CHero_executeObjectPickup_FUN_004d4160
 // Address: 004d4160

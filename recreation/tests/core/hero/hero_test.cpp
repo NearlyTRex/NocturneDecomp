@@ -16,6 +16,7 @@
 #include "core/inv/inventory.h"
 #include "core/skeleton/deformablemodelinstance.h"
 #include "core/skeleton/partvisibility.h"
+#include "tests/mocks/core/fakeactormission.h"
 #include "tests/mocks/core/fakeactorset.h"
 #include "tests/mocks/core/gameparts.h"
 #include "tests/mocks/core/mockactorlookup.h"
@@ -53,7 +54,7 @@ TEST(CHero, IsAbstract) {
 
 TEST(CHero, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CHero::setup), void (CHero::*)()>);
-    static_assert(std::is_same_v<decltype(&CHero::canLookAt), int (CHero::*)()>);
+    static_assert(std::is_same_v<decltype(&CHero::isInMotion), int (CHero::*)()>);
     static_assert(std::is_same_v<decltype(&CHero::testCylinderCollision),
                                  int (CHero::*)(SCollisionReturnInfo *, float)>);
     static_assert(std::is_same_v<decltype(&CHero::testLineIntersection),
@@ -200,8 +201,10 @@ protected:
     CKeyFramedModel ammo_model_{game_parts_.getDosIo()};
     ::testing::NiceMock<MockEventConditions> actor_events_;
     CFakeActorSet actor_set_;
+    CFakeActorMission actor_mission_;
     ::testing::NiceMock<sound::MockSfxPlayer> actor_sfx_;
-    CActor classes_{game_, crt_, models_, keyframed_models_, actor_events_, actor_set_, actor_sfx_};
+    CActor classes_{game_,         crt_,       models_,        keyframed_models_,
+                    actor_events_, actor_set_, actor_mission_, actor_sfx_};
     ::testing::NiceMock<MockActorLookup> actors_;
     CTestHero hero_{classes_};
     CTestActor box_{kTestBaseType};
@@ -306,7 +309,7 @@ TEST(CHero, TheFunctionsNotPortedYetQuit) {
     CTestClasses classes;
     CTestHero hero(classes.get());
     const NotPortedCalls calls = {
-        {"canLookAt", [&] { static_cast<void>(hero.canLookAt()); }},
+        {"isInMotion", [&] { static_cast<void>(hero.isInMotion()); }},
         {"testCylinderCollision",
          [&] { static_cast<void>(hero.testCylinderCollision(nullptr, 0.0F)); }},
         {"testLineIntersection",

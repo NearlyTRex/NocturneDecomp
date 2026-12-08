@@ -822,7 +822,7 @@ switchD_0059ceee_caseD_3:
                 (&(this_ptr->base).base.model.base,0xb,1);
     }
   }
-  iVar5 = core_charactr_cpp_CCharacter_isOnGround_FUN_0042ccf0((CCharacter *)this_ptr);
+  iVar5 = core_charactr_cpp_CCharacter_needsPhysicsUpdate_FUN_0042ccf0((CCharacter *)this_ptr);
   if (iVar5 != 0) {
     if ((iStack_6c == 8) || (iStack_6c == 7)) {
       core_charactr_cpp_CCharacter_applyGravity_FUN_0042c1e0((CCharacter *)this_ptr,delta_time);

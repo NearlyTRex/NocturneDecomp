@@ -160,8 +160,6 @@ bool CScript::takeFocusActorChanged() {
 // deferred: running cancelWalkTo, stopping the character's walk, or every character's in the
 //   set, with the characters' walk targets
 // deferred: running enableHealthBar, setting the character's health bar, with its health bar
-// deferred: running getTriggerActor, storing who set the trigger off in the variable, with
-//   CTrigger's triggering actor
 // deferred: running lookAt, turning the character's head, with CCharacter::setLookAtTarget
 // deferred: running movePlatform, moving the platform, with CPlatform::startMovement
 // deferred: running openDoor, holding the script until the character has the door open, with
@@ -172,8 +170,6 @@ bool CScript::takeFocusActorChanged() {
 //   from the hero, with CInventory::findItemByName and removeItem
 // deferred: running selectWeapon, cycling the hero's weapons to the class, or saying it can't,
 //   with CInventory::selectWeapon
-// deferred: running setActorVariable, storing the actor in the variable, with
-//   CEventList::setActorVariable
 // deferred: running setCharacterHealth, setting the character's health as a share of its most,
 //   with its hit points
 // deferred: setFocusActor making the actor the focus, the network camera's choice of it
@@ -208,8 +204,6 @@ bool CScript::takeFocusActorChanged() {
 // deferred: noting a line the dialogue database doesn't hold in the script's pick list, while
 //   checking too, with the script editor
 // deferred: running cancelCameraHold, ending the camera's hold, with the virtual director
-// deferred: running clearActorVariable, clearing the variable, with
-//   CEventList::setActorVariable
 // deferred: end noting the mission's end for the helper-death fix (the decomp's
 //   helper_death.h), with CGame::runGameSession's Game Over menu
 // deferred: running fadeIn and fadeOut, holding the script until the fade finishes, with CGame's

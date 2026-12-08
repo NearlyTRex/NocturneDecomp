@@ -205,10 +205,6 @@
       "type":"function_definition"
     },
     {
-      "name":"CDemonActor_canLookAt",
-      "type":"function_definition"
-    },
-    {
       "name":"CDemonActor_canPickup",
       "type":"function_definition"
     },
@@ -274,6 +270,10 @@
     },
     {
       "name":"CDemonActor_getTargetPoints",
+      "type":"function_definition"
+    },
+    {
+      "name":"CDemonActor_isInMotion",
       "type":"function_definition"
     },
     {
@@ -7627,20 +7627,6 @@
       "calling_convention":"unknown",
       "cat":"/Nocturne/FunctionDefinition/Game",
       "importable":true,
-      "name":"CDemonActor_canLookAt",
-      "parameters":[
-        {
-          "name":"this_ptr",
-          "type":"CDemonActor*"
-        }
-      ],
-      "return_type":"int",
-      "type":"function_definition"
-    },
-    {
-      "calling_convention":"unknown",
-      "cat":"/Nocturne/FunctionDefinition/Game",
-      "importable":true,
       "name":"CDemonActor_canPickup",
       "parameters":[
         {
@@ -8024,6 +8010,20 @@
         }
       ],
       "return_type":"uint",
+      "type":"function_definition"
+    },
+    {
+      "calling_convention":"unknown",
+      "cat":"/Nocturne/FunctionDefinition/Game",
+      "importable":true,
+      "name":"CDemonActor_isInMotion",
+      "parameters":[
+        {
+          "name":"this_ptr",
+          "type":"CDemonActor*"
+        }
+      ],
+      "return_type":"int",
       "type":"function_definition"
     },
     {
@@ -19883,9 +19883,9 @@
         },
         {
           "len":4,
-          "name":"canLookAt",
+          "name":"isInMotion",
           "offset":92,
-          "type":"CDemonActor_canLookAt*"
+          "type":"CDemonActor_isInMotion*"
         },
         {
           "len":4,

@@ -33,6 +33,7 @@
 #include "shape/edittool/picklist.h"
 #include "shape/edittool/strlist.h"
 #include "support/newmsg/newmsg.h"
+#include "tests/mocks/core/fakeactormission.h"
 #include "tests/mocks/core/gameparts.h"
 #include "tests/mocks/core/menufontfiles.h"
 #include "tests/mocks/core/mockdeformablemodels.h"
@@ -251,7 +252,9 @@ protected:
     ::testing::NiceMock<MockDeformableModels> models_;
     ::testing::NiceMock<MockKeyFramedModels> keyframed_models_;
     ::testing::NiceMock<MockEventConditions> actor_events_;
-    CActor actor_{game_, crt_random_, models_, keyframed_models_, actor_events_, set_, sound_};
+    CFakeActorMission actor_mission_;
+    CActor actor_{game_,         crt_random_, models_,        keyframed_models_,
+                  actor_events_, set_,        actor_mission_, sound_};
     engine::CMenuInput menu_input_{keys_, game_parts_.getGamepad().input};
     engine::CPod pod_{file_system_, dosio_};
     CSound game_sound_{{.sound_main = sound_,

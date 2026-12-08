@@ -76,8 +76,7 @@ bool CBoundingBox3D::isVisible(const SActorRenderOwners &owners) const {
     if (owners.renderer.isShadowPass() != 0) {
         return isVisibleWithShadow(owners);
     }
-    const common::CVector3f centre{
-        .x = (min.x + max.x) * 0.5F, .y = (min.y + max.y) * 0.5F, .z = (min.z + max.z) * 0.5F};
+    const common::CVector3f centre = getCentre();
     const common::CVector3i &stored = owners.three_d.getStoredPoint();
     common::CVector3f world_centre{.x = (static_cast<float>(stored.x) * kFixedToWorld) + centre.x,
                                    .y = (static_cast<float>(stored.y) * kFixedToWorld) + centre.y,

@@ -20,8 +20,8 @@ ECollisionType CCharacter::getCollisionType(SCollisionInfo * /*collision_info*/)
     notPorted("getCollisionType");
 }
 
-int CCharacter::canLookAt() {
-    notPorted("canLookAt");
+int CCharacter::isInMotion() {
+    notPorted("isInMotion");
 }
 
 void CCharacter::drop(CDemonActor * /*carrier*/, common::CVector3f * /*drop_position*/) {

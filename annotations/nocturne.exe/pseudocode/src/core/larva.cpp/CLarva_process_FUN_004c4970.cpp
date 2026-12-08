@@ -311,7 +311,7 @@ LAB_004c4a74:
   else {
     sound_sndmain_cpp_killSfx_FUN_00527230(this_ptr->sfx_handles[1]);
   }
-  iVar7 = core_charactr_cpp_CCharacter_isOnGround_FUN_00425960((CCharacter *)this_ptr);
+  iVar7 = core_charactr_cpp_CCharacter_needsPhysicsUpdate_FUN_00425960((CCharacter *)this_ptr);
   if (iVar7 != 0) {
     pCVar5 = (this_ptr->base).victim;
     if ((pCVar5 != (CCharacter *)0x0) &&

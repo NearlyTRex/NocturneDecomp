@@ -110,7 +110,7 @@ LAB_0054a296:
       iVar5 = iVar5 + 1;
       iVar4 = iVar4 + 4;
     }
-    iVar2 = (*((actor_ptr->vtable)._ub)->canLookAt)(actor_ptr);
+    iVar2 = (*((actor_ptr->vtable)._ub)->isInMotion)(actor_ptr);
     if (iVar2 == 0) goto LAB_0054a296;
     __arrinit(&stack0xfffffeb0,10,&g_CVectorTypeInfo_005993b0);
     in_stack_fffffeac = (CDemonActor *)&stack0xfffffeb0;

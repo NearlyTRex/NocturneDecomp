@@ -11,6 +11,7 @@
 #include "core/box/boundingbox3d.h"
 #include "core/game/game.h"
 #include "tests/mocks/common/vector3fequal.h"
+#include "tests/mocks/core/fakeactormission.h"
 #include "tests/mocks/core/fakeactorset.h"
 #include "tests/mocks/core/gameparts.h"
 #include "tests/mocks/core/mockactorlookup.h"
@@ -91,7 +92,7 @@ TEST(CDemonActor, PublicInterface) {
                                  int (CDemonActor::*)(common::CVector3f *)>);
     static_assert(
         std::is_same_v<decltype(&CDemonActor::renderTargetPoints), void (CDemonActor::*)()>);
-    static_assert(std::is_same_v<decltype(&CDemonActor::canLookAt), int (CDemonActor::*)()>);
+    static_assert(std::is_same_v<decltype(&CDemonActor::isInMotion), int (CDemonActor::*)()>);
     static_assert(std::is_same_v<decltype(&CDemonActor::evaluateTriggerCondition),
                                  float (CDemonActor::*)(CDemonActor *, common::CVector3f *)>);
     static_assert(
@@ -228,8 +229,10 @@ protected:
     ::testing::NiceMock<MockKeyFramedModels> keyframed_models_;
     ::testing::NiceMock<MockEventConditions> actor_events_;
     CFakeActorSet actor_set_;
+    CFakeActorMission actor_mission_;
     ::testing::NiceMock<sound::MockSfxPlayer> actor_sfx_;
-    CActor classes_{game_, crt_, models_, keyframed_models_, actor_events_, actor_set_, actor_sfx_};
+    CActor classes_{game_,         crt_,       models_,        keyframed_models_,
+                    actor_events_, actor_set_, actor_mission_, actor_sfx_};
     ::testing::NiceMock<MockActorLookup> actors_;
     const SActorArchiveOwners owners_{
         .actor_classes = classes_, .actors = actors_, .crt_random = crt_};
@@ -318,6 +321,21 @@ TEST(CDemonActor, ALocalPointIsTurnedAsLastUpdatedThenMovedToTheActor) {
     EXPECT_NEAR(std::abs(turned.y), 1.0F, 1e-6F);
 }
 
+TEST(CDemonActor, AWorldPointIsMovedFromTheActorThenTurnedBack) {
+    CTestActor actor(kTestLeafType);
+    actor.setLocation({.position = {.x = 1.0F, .y = 2.0F, .z = 3.0F}});
+    actor.setOrientation({.z = std::numbers::pi_v<float> / 2.0F});
+    actor.updateOrientationMatrix();
+    common::CVector3f world{.x = 1.0F, .y = 3.0F, .z = 3.0F};
+    common::CVector3f local;
+    EXPECT_EQ(actor.worldToLocalPoint(&local, &world), &local);
+    common::CMatrix3x3f turn;
+    turn.buildRotationMatrix({.z = std::numbers::pi_v<float> / 2.0F});
+    const common::CVector3f expected = turn.transformVectorTranspose({.y = 1.0F});
+    EXPECT_TRUE(local.equals(expected));
+    EXPECT_NEAR(std::abs(local.x), 1.0F, 1e-6F);
+}
+
 // The area is kept; the turn is brought within pi and taken at once.
 TEST(CDemonActor, PlacingAnActorMovesAndTurnsIt) {
     CTestActor actor(kTestLeafType);
@@ -370,6 +388,11 @@ TEST(CDemonActor, AnActorOfItsOwnCantBePickedUp) {
     EXPECT_EQ(actor.canPickup(&picker), 0);
 }
 
+TEST(CDemonActor, AnActorOfItsOwnIsNeverInMotion) {
+    CTestActor actor(kTestLeafType);
+    EXPECT_EQ(actor.isInMotion(), 0);
+}
+
 // Each quits, naming itself, until its function is ported.
 TEST(CDemonActor, TheFunctionsNotPortedYetQuit) {
     CTestActor actor(kTestLeafType);
@@ -394,7 +417,6 @@ TEST(CDemonActor, TheFunctionsNotPortedYetQuit) {
         {"allowBulletHoles", [&] { static_cast<void>(actor.allowBulletHoles()); }},
         {"getTargetPoints", [&] { static_cast<void>(actor.getTargetPoints(nullptr)); }},
         {"renderTargetPoints", [&] { actor.renderTargetPoints(); }},
-        {"canLookAt", [&] { static_cast<void>(actor.canLookAt()); }},
         {"evaluateTriggerCondition",
          [&] { static_cast<void>(actor.evaluateTriggerCondition(nullptr, nullptr)); }},
         {"processActionButton", [&] { static_cast<void>(actor.processActionButton()); }},
@@ -428,7 +450,7 @@ TEST(CDemonActor, TheFunctionsNotPortedYetQuit) {
         {"getPathMap", [&] { static_cast<void>(actor.getPathMap()); }},
         {"calculateChecksum", [&] { actor.calculateChecksum(nullptr); }},
     };
-    EXPECT_EQ(calls.size(), 40U);
+    EXPECT_EQ(calls.size(), 39U);
     for (const auto &[name, call] : calls) {
         EXPECT_THAT(call, ThrowsMessage<common::CFatalError>(
                               StrEq("CDemonActor::" + std::string(name) + " is not ported yet")));

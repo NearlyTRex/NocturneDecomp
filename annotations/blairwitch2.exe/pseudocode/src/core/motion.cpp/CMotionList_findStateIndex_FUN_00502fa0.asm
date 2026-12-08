@@ -9,7 +9,7 @@
 ; int              Stack[0xc]:4   error_on_not_found
 ;
 ; XREF[12]:
-;   core_charactr.cpp_CCharacter_canLookAt_FUN_00429ce0 at 00429d2e
+;   core_charactr.cpp_CCharacter_isInMotion_FUN_00429ce0 at 00429d2e
 ;   core_charactr.cpp_CCharacter_setWalkTarget_FUN_004285f0 at 00428639
 ;   core_event.cpp_CEventList_executeCommand_FUN_00489670 at 0048d2e1
 ;   core_hero.cpp_CHero_canBeGrabbed_FUN_004cea00 at 004cea2f

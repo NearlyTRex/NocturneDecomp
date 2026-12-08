@@ -24,6 +24,7 @@ def root_with(tmp_path, *presets):
 def recreation(tmp_path, root, shell_traced_env, *args, cmake = "", **env):
     bin_dir = tmp_path / "bin"
     stub(bin_dir, "cmake", f'echo "$PWD" >> "{bin_dir}/cwd.log"\n{cmake}')
+    stub(bin_dir, "python3")
     result = run_linked(RECREATION_SH, root, *args, env = {**stubbed_env(shell_traced_env, bin_dir), **env})
     return result, stub_calls(bin_dir)
 
@@ -73,7 +74,7 @@ def test_help_prints_the_header_comment(tmp_path, shell_traced_env, flag):
     lines = result.stdout.splitlines()
     assert (result.returncode, calls) == (0, [])
     assert lines[0].startswith("recreation.sh — build and run")
-    assert lines[-1] == "longer."
+    assert lines[-1] == "Fix formats the tree and writes the itinerary afresh."
 
 
 ALL_GATES = ["cmake --preset coverage", "cmake --build --preset coverage --target coverage",
@@ -89,15 +90,21 @@ def jobs_seen(tmp_path):
     return (tmp_path / "bin" / "jobs.log").read_text().splitlines()
 
 
+# The itinerary script's call, from the root root_with makes
+def itinerary(tmp_path, *args):
+    return " ".join(["python3", f"{tmp_path}/root/scripts/Python/recreation_itinerary.py", *args])
+
+
 # Half the cores, and clang-tidy at most six of them.
 def test_the_gates_run_each_in_turn_on_half_the_cores(tmp_path, shell_traced_env):
     result, calls = recreation(tmp_path, root_with(tmp_path), shell_traced_env, "gates",
                                cmake = JOBS_CMAKE, RECREATION_JOBS = "")
     half = (len(os.sched_getaffinity(0)) + 1) // 2
-    assert (result.returncode, calls) == (0, ALL_GATES)
+    assert (result.returncode, calls) == (0, [itinerary(tmp_path, "--check")] + ALL_GATES)
     tidy = f"{half} {min(half, 6)}"
     assert jobs_seen(tmp_path) == [f"{half} {half}"] * 3 + [tidy] + [f"{half} {half}"] * 2
-    assert result.stderr.splitlines()[-1] == f"== recreation.sh: passed: coverage tidy format game ({half} jobs)"
+    assert result.stderr.splitlines()[-1] == (
+        f"== recreation.sh: passed: itinerary coverage tidy format game ({half} jobs)")
 
 
 # Jobs given go to clang-tidy too.
@@ -153,6 +160,17 @@ def test_an_interrupt_stops_the_gates(tmp_path, shell_traced_env):
                                "format", "game", cmake = interrupt)
     assert (result.returncode, calls) == (130, [ALL_GATES[4]])
     assert result.stderr.splitlines()[-1] == "recreation.sh: gates interrupted"
+
+
+def test_fix_formats_the_tree_then_writes_the_itinerary(tmp_path, shell_traced_env):
+    result, calls = recreation(tmp_path, root_with(tmp_path), shell_traced_env, "fix")
+    assert (result.returncode, calls) == (0, ["cmake --build --preset default --target format",
+                                              itinerary(tmp_path)])
+
+
+def test_a_failing_format_stops_the_fix(tmp_path, shell_traced_env):
+    result, calls = recreation(tmp_path, root_with(tmp_path), shell_traced_env, "fix", cmake = "exit 4")
+    assert (result.returncode, calls) == (4, ["cmake --build --preset default --target format"])
 
 
 def test_an_unknown_command_is_refused(tmp_path, shell_traced_env):

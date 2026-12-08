@@ -468,7 +468,7 @@ LAB_00418dc3:
   if (0.0 < (this_ptr->base).attack_cooldown) {
     (this_ptr->base).attack_cooldown = (this_ptr->base).attack_cooldown - delta_time;
   }
-  iVar8 = core_charactr_cpp_CCharacter_isOnGround_FUN_00424430((CCharacter *)this_ptr);
+  iVar8 = core_charactr_cpp_CCharacter_needsPhysicsUpdate_FUN_00424430((CCharacter *)this_ptr);
   if (iVar8 != 0) {
     pCVar6 = (this_ptr->base).victim;
     if ((pCVar6 != (CCharacter *)0x0) &&

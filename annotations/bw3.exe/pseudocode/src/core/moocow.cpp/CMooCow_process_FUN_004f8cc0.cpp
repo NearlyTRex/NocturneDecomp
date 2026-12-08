@@ -123,7 +123,7 @@ LAB_004f8d9f:
   (this_ptr->base).model.accumulated_root_motion.x =
        (this_ptr->base).model.accumulated_root_motion.y;
 switchD_004f9003_caseD_5:
-  iVar5 = core_charactr_cpp_CCharacter_isOnGround_FUN_0042ccf0(&this_ptr->base);
+  iVar5 = core_charactr_cpp_CCharacter_needsPhysicsUpdate_FUN_0042ccf0(&this_ptr->base);
   if (iVar5 != 0) {
     core_charactr_cpp_CCharacter_applyGravity_FUN_0042c1e0(&this_ptr->base,delta_time);
     fStack_44 = (this_ptr->base).velocity.x * delta_time;

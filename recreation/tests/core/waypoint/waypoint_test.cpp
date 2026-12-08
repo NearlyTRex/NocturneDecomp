@@ -34,7 +34,8 @@ TEST(CWayPoint, IsConcrete) {
 }
 
 TEST(CWayPoint, Constructors) {
-    static_assert(std::is_constructible_v<CWayPoint>);
+    static_assert(std::is_constructible_v<CWayPoint, CActor &>);
+    static_assert(!std::is_default_constructible_v<CWayPoint>);
 }
 
 TEST(CWayPoint, PublicInterface) {
@@ -60,7 +61,8 @@ TEST(CWayPoint, ItsRecordIsVersion2UnderCTriggerAndMissionsCanCreateOne) {
 }
 
 TEST(CWayPoint, AWayPointIsAHalfByOneByHalfTriggerLeadingNowhere) {
-    const CWayPoint waypoint;
+    CTestClasses classes;
+    const CWayPoint waypoint(classes.get());
     EXPECT_EQ(waypoint.getTriggerSize().x, 0.5F);
     EXPECT_EQ(waypoint.getTriggerSize().y, 1.0F);
     EXPECT_EQ(waypoint.getTriggerSize().z, 0.5F);
@@ -88,7 +90,8 @@ protected:
         EXPECT_TRUE(archive.isFinished());
     }
 
-    CWayPoint waypoint_;
+    CTestClasses classes_;
+    CWayPoint waypoint_{classes_.get()};
     CTestActor first_{kTestBaseType};
     CTestActor second_{kTestBaseType};
 };
@@ -124,7 +127,8 @@ TEST_F(CWayPointArchiveTest, AVersionOneWayPointsNextIsDropped) {
 }
 
 TEST(CWayPoint, AWayPointIsNeverDrawn) {
-    CWayPoint waypoint;
+    CTestClasses classes;
+    CWayPoint waypoint(classes.get());
     EXPECT_EQ(waypoint.renderOpaque(CRenderOwnersStandIn().get()), 0);
 }
 
@@ -137,7 +141,8 @@ void readCreatedBy(CWayPoint &waypoint, CTestArchive &archive) {
 }
 
 TEST(CWayPoint, AWayPointWithACreationEventIsFatal) {
-    CWayPoint waypoint;
+    CTestClasses classes;
+    CWayPoint waypoint(classes.get());
     CTestArchive archive(waypoint,
                          "3,0,0,0\n0,0,0\n0\n1\n\"bell\"\n0\n0.5,1,0.5\n0\n\"\"\n\"\"\n0\n");
     readCreatedBy(waypoint, archive);
@@ -147,8 +152,9 @@ TEST(CWayPoint, AWayPointWithACreationEventIsFatal) {
 }
 
 TEST(CWayPoint, AWayPointCreatedAlwaysOrByNothingIsSetUp) {
+    CTestClasses classes;
     for (const char *event : {"TRUE", "None", ""}) {
-        CWayPoint waypoint;
+        CWayPoint waypoint(classes.get());
         const std::string text =
             std::format("3,0,0,0\n0,0,0\n0\n1\n\"{}\"\n0\n0.5,1,0.5\n0\n\"\"\n\"\"\n0\n", event);
         CTestArchive archive(waypoint, text);

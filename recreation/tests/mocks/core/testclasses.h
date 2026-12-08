@@ -5,6 +5,7 @@
 #include "core/dmodel/keyframedmodel.h"
 #include "core/game/game.h"
 #include "engine/dosio/dosio.h"
+#include "tests/mocks/core/fakeactormission.h"
 #include "tests/mocks/core/fakeactorset.h"
 #include "tests/mocks/core/gameparts.h"
 #include "tests/mocks/core/mockdeformablemodels.h"
@@ -71,6 +72,11 @@ public:
         return actor_set_;
     }
 
+    // The mission the actors are in, which holds no heroes or actors until a test gives it some.
+    [[nodiscard]] CFakeActorMission &getMission() {
+        return actor_mission_;
+    }
+
     // Where the actors play their sounds; none play unless a test says.
     [[nodiscard]] sound::MockSfxPlayer &getSfx() {
         return actor_sfx_;
@@ -90,9 +96,10 @@ private:
     CKeyFramedModel keyframed_model_{game_parts_.getDosIo()};
     ::testing::NiceMock<MockEventConditions> actor_events_;
     CFakeActorSet actor_set_;
+    CFakeActorMission actor_mission_;
     ::testing::NiceMock<sound::MockSfxPlayer> actor_sfx_;
-    CActor classes_{game_parts_.getGame(), crt_,       models_,   keyframed_models_,
-                    actor_events_,         actor_set_, actor_sfx_};
+    CActor classes_{game_parts_.getGame(), crt_,       models_,        keyframed_models_,
+                    actor_events_,         actor_set_, actor_mission_, actor_sfx_};
 };
 
 } // namespace nocturne::core

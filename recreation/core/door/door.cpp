@@ -127,9 +127,7 @@ void CDoor::reposition() {
         orientation.x = param_ * kQuarterTurn;
         setOrientation(orientation);
         updateOrientationMatrix();
-        reach = {.x = (box.min.x + box.max.x) * 0.5F,
-                 .y = (box.min.y + box.max.y) * 0.5F,
-                 .z = (box.min.z + box.max.z) * 0.5F};
+        reach = box.getCentre();
         break;
     default:
         common::displayErrorAndQuit("CDoor::reposition - Unknown type");

@@ -20,6 +20,7 @@
 #   ./recreation.sh gates tidy game  # some: itinerary, coverage, tidy, format and game
 #   ./recreation.sh gates release    # the shipping build, asked for by name
 #   ./recreation.sh gates --jobs 4   # at most 4 at once (or RECREATION_JOBS=4)
+#   ./recreation.sh fix              # what the format and itinerary gates check, made so
 #
 # The game runs from the repo root, where its data files are, as the decomp's
 # run script does. The gates are the checks a change must pass: the itinerary
@@ -31,7 +32,8 @@
 # at Ctrl+C. Compiles and tests run at most half the cores at once, and
 # clang-tidy, the hungriest, at most 6, unless told otherwise; all at low
 # priority, so the machine keeps its memory and stays usable. Fewer jobs take
-# longer.
+# longer. A coverage gate that fails names each line and branch not covered.
+# Fix formats the tree and writes the itinerary afresh.
 
 set -euo pipefail
 
@@ -137,11 +139,19 @@ gates() {
     echo "== recreation.sh: passed: $* ($jobs jobs)" >&2
 }
 
+fix() {
+    gate_cmake --build --preset default --target format
+    python3 "$root/scripts/Python/recreation_itinerary.py"
+}
+
 command="${1:-all}"
 case "$command" in
     gates)
         shift
         gates "$@"
+        ;;
+    fix)
+        fix
         ;;
     build)
         build
@@ -158,7 +168,7 @@ case "$command" in
         sed -n '2,/^[^#]/{/^#/p}' "$0" | sed 's/^# \{0,1\}//'
         ;;
     *)
-        echo "recreation.sh: unknown command '$command' (build, run, gates, or nothing for build and run)" >&2
+        echo "recreation.sh: unknown command '$command' (build, run, gates, fix, or nothing for build and run)" >&2
         exit 2
         ;;
 esac

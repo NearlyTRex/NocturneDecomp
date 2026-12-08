@@ -1,6 +1,8 @@
 #include "core/platfrm/platform.h"
+#include "core/trigger/trigger.h"
 #include "tests/mocks/core/scriptfixture.h"
 #include "tests/mocks/core/testclasses.h"
+#include "tests/mocks/core/testhero.h"
 
 #include <gtest/gtest.h>
 
@@ -155,6 +157,28 @@ TEST_F(CScriptActorsTest, GetTriggerActorTakesAVariableAndATrigger) {
     expectSyntaxError("getTriggerActor(@who)\n", 1, "Error parsing getTriggerActor command parms");
 }
 
+// A trigger missing through a variable, or not a real one, stores nothing.
+TEST_F(CScriptActorsTest, RunningGetTriggerActorStoresWhoSetTheTriggerOff) {
+    CTestClasses classes;
+    CTestHero hero{classes.get()};
+    hero.setActorName("Gabe");
+    classes.getMission().setHeroes({&hero});
+    auto owned = std::make_unique<CTrigger>(classes.get());
+    owned->setActorName("Gate");
+    owned->setup();
+    owned->process(0.0F);
+    ASSERT_EQ(owned->getTriggeringActor(), &hero);
+    mission_.addActorToList(std::move(owned));
+    set_.setActors({&hero});
+    givenFile("world\\m1.scr", ":initSection\ngetTriggerActor(@who, @none)\n"
+                               "getTriggerActor(@who, Trip)\n"
+                               "getTriggerActor(@who, Gate)\n:initSectionEnd\n");
+    ASSERT_TRUE(script_.loadScript("m1.scr", true));
+    EXPECT_EQ(events_.getActorByVarName("@who"), nullptr);
+    script_.executeInitSection();
+    EXPECT_EQ(events_.getActorByVarName("@who"), &hero);
+}
+
 TEST_F(CScriptActorsTest, LookAtTakesACharacterAndMaybeATarget) {
     expectPasses("lookAt(Mob)\nlookAt( Mob , Door1 )\n");
     expectSyntaxError("lookAt(Mob\n", 1, "Missing closing ')' in lookAt command");
@@ -211,6 +235,21 @@ TEST_F(CScriptActorsTest, SetActorVariableTakesAVariableAndAnActor) {
                       "Actor variable name must begin with '@'");
     expectSyntaxError("setActorVariable(@door)\n", 1,
                       "Error parsing setActorVariable command parms");
+}
+
+// An actor missing through a variable clears the one set, as clearing it does.
+TEST_F(CScriptActorsTest, RunningSetAndClearActorVariableStoreTheActorOrNone) {
+    putActorsInSet();
+    givenFile("world\\m1.scr", ":initSection\nsetActorVariable(@door, Door1)\n"
+                               "setActorVariable(@lift, Lift)\nsetActorVariable(@lift, @none)\n"
+                               "setActorVariable(@mob, Mob)\nclearActorVariable(@mob)\n"
+                               ":initSectionEnd\n");
+    ASSERT_TRUE(script_.loadScript("m1.scr", true));
+    script_.executeInitSection();
+    ASSERT_NE(events_.getActorByVarName("@door"), nullptr);
+    EXPECT_EQ(events_.getActorByVarName("@door")->getActorName(), "Door1");
+    EXPECT_EQ(events_.getActorByVarName("@lift"), nullptr);
+    EXPECT_EQ(events_.getActorByVarName("@mob"), nullptr);
 }
 
 TEST_F(CScriptActorsTest, SetCharacterHealthTakesACharacterAndAShare) {

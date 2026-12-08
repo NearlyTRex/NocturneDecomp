@@ -160,4 +160,10 @@ float CBoundingBox3D::getMaximumBound() const {
     return max.x;
 }
 
+// Each sum is halved exactly, so rounding it to a float first gives what the x87's one rounding
+// does.
+common::CVector3f CBoundingBox3D::getCentre() const {
+    return {.x = (min.x + max.x) * 0.5F, .y = (min.y + max.y) * 0.5F, .z = (min.z + max.z) * 0.5F};
+}
+
 } // namespace nocturne::core

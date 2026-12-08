@@ -113,7 +113,8 @@ TEST_F(CNetGameTest, AClientFrameWithoutAHostDoesNothing) {
 // Without a network game the frame's seed is the CRT's next draw.
 TEST_F(CNetGameTest, AServerFrameSeedsTheSimStreamFromTheCrt) {
     common::CWatcomRandom expected_crt;
-    CActor expected{game_, expected_crt, models_, keyframed_models_, events_, set_, sound_main_};
+    CActor expected{game_,   expected_crt, models_,  keyframed_models_,
+                    events_, set_,         mission_, sound_main_};
     expected.setRandomSeed(static_cast<std::uint32_t>(expected_crt.rand()));
     net_game_.processServerFrame();
     game_.is_processing = 1;

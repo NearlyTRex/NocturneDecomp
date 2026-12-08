@@ -162,7 +162,7 @@ void __cdecl core_charactr_cpp_CCharacter_kill_FUN_0042c0d0(CCharacter *this_ptr
 void __cdecl core_charactr_cpp_CCharacter_applyDamage_FUN_0042c180(CCharacter *this_ptr,int damage_type,float damage_amount);
 void __cdecl core_charactr_cpp_CCharacter_applyGravity_FUN_0042c1e0(CCharacter *this_ptr,float delta_time);
 void __cdecl core_charactr_cpp_CCharacter_moveAndCollide_FUN_0042c230(CCharacter *this_ptr,CVector3f *velocity);
-int __cdecl core_charactr_cpp_CCharacter_isOnGround_FUN_0042ccf0(CCharacter *this_ptr);
+int __cdecl core_charactr_cpp_CCharacter_needsPhysicsUpdate_FUN_0042ccf0(CCharacter *this_ptr);
 void __cdecl core_charactr_cpp_CCharacter_preProcess_FUN_0042cd30(CCharacter *this_ptr);
 int __cdecl core_charactr_cpp_CCharacter_processCharacter_FUN_0042cd70(CCharacter *this_ptr,float delta_time);
 void __cdecl core_charactr_cpp_applyFacePartToHead_FUN_0042d390(CDeformableModel *model,int head_part_index,int face_part_index);

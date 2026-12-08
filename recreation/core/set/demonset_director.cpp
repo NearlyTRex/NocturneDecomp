@@ -143,9 +143,7 @@ int CDemonSet::evaluateVirtualDirector(CDemonActor *actor, int force_evaluation_
         ((common::CExtendedFloat(box.getMaximumBound()) * common::CExtendedFloat(kRadiusScale)) +
          common::CExtendedFloat(kRadiusMargin))
             .toFloat();
-    common::CVector3f centre{.x = (box.min.x + box.max.x) * 0.5F,
-                             .y = (box.min.y + box.max.y) * 0.5F,
-                             .z = (box.min.z + box.max.z) * 0.5F};
+    common::CVector3f centre = box.getCentre();
     common::CVector3f world_centre;
     actor->localToWorldPoint(&world_centre, &centre);
     const int area = findVdirBoxAtPosition(world_centre);

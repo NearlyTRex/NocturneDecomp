@@ -126,7 +126,7 @@ void __cdecl core_turret_cpp_CTurret_updateTargeting_FUN_005a2d00(CTurret *this_
          ((pCVar1->location).position.x <= CStack_110.max.x)) &&
         (((pCVar1->location).position.y <= CStack_110.max.y &&
          ((pCVar1->location).position.z <= CStack_110.max.z)))))) {
-      iVar2 = (*((pCVar1->vtable)._ub)->canLookAt)(pCVar1);
+      iVar2 = (*((pCVar1->vtable)._ub)->isInMotion)(pCVar1);
       if (iVar2 != 0) {
         __arrinit(&stack0xfffffe1c,10,&g_CVectorTypeInfo);
         in_stack_fffffe18 = (CDemonActor *)&stack0xfffffe1c;

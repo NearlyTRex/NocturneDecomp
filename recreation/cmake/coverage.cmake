@@ -1,5 +1,6 @@
 # Runs the tests instrumented, then fails unless lines, functions and branches
-# are all fully covered outside the paths listed in coverage_exclusions.txt.
+# are all fully covered outside the paths listed in coverage_exclusions.txt, naming the lines and
+# branches that aren't.
 
 set(_profiles "${BINARY_DIR}/coverage")
 file(REMOVE_RECURSE "${_profiles}")
@@ -53,6 +54,44 @@ foreach(_metric lines functions branches)
         set(_failed TRUE)
     endif()
 endforeach()
-if(_failed)
-    message(FATAL_ERROR "coverage is below 100%")
+if(NOT _failed)
+    return()
 endif()
+
+# Each file short of full coverage, then its lines never run and its branches never taken each
+# way. The report names files from the root they share, which the source or the build is under.
+execute_process(
+    COMMAND "${LLVM_COV}" report "-instr-profile=${_profiles}/merged.profdata"
+            "-ignore-filename-regex=${_ignore}" "${_first}" ${_objects}
+    OUTPUT_VARIABLE _report
+    COMMAND_ERROR_IS_FATAL ANY)
+string(REPLACE ";" "," _report "${_report}")
+string(REGEX MATCHALL "[^\n]+" _rows "${_report}")
+foreach(_row IN LISTS _rows)
+    if(_row MATCHES "^TOTAL " OR NOT _row MATCHES " ([0-9]|[1-9][0-9])\\.[0-9]+%")
+        continue()
+    endif()
+    string(REGEX REPLACE " .*$" "" _file "${_row}")
+    message(STATUS "not fully covered: ${_file}")
+    foreach(_root IN ITEMS "${SOURCE_DIR}" "${SOURCE_DIR}/.." "${BINARY_DIR}")
+        if(EXISTS "${_root}/${_file}")
+            execute_process(
+                COMMAND "${LLVM_COV}" show -show-branches=count
+                        "-instr-profile=${_profiles}/merged.profdata" "${_first}" ${_objects}
+                        "${_root}/${_file}"
+                OUTPUT_VARIABLE _shown)
+            # A list would split the source at its semicolons.
+            string(REPLACE ";" "@SEMICOLON@" _shown "${_shown}")
+            string(REGEX MATCHALL
+                   "\n *[0-9]+\\| +0\\|[^\n]*|\n[^\n]*Branch \\([0-9:]+\\): \\[(True: 0,|[^\n]*False: 0\\])[^\n]*"
+                   _gaps "${_shown}")
+            foreach(_gap IN LISTS _gaps)
+                string(STRIP "${_gap}" _gap)
+                string(REPLACE "@SEMICOLON@" ";" _gap "${_gap}")
+                message(STATUS "    ${_gap}")
+            endforeach()
+            break()
+        endif()
+    endforeach()
+endforeach()
+message(FATAL_ERROR "coverage is below 100%")

@@ -18,7 +18,8 @@ namespace nocturne::core {
 // actor.cpp's shared state: the actor classes missions can name, and the game's random draws.
 // Those come off its sim stream while a sim frame runs and off the CRT's stream outside one; only
 // the sim stream is seeded alike on every machine. The actors it makes find their models, the
-// events they ask about and run, the set they are in and where they play their sounds, in it.
+// events they ask about and run, the set and mission they are in and where they play their
+// sounds, in it.
 class CActor {
 public:
     // The most actor classes there can be.
@@ -27,7 +28,7 @@ public:
     // Registers the actor classes ported so far.
     CActor(const CGame &game, common::CWatcomRandom &crt_random, IDeformableModels &models,
            IKeyFramedModels &keyframed_models, IEventConditions &events, IActorSet &set,
-           sound::ISfxPlayer &sfx);
+           IActorMission &mission, sound::ISfxPlayer &sfx);
 
     // More than kMaxActorTypes is fatal.
     void registerActorClass(const CDemonActorType &type);
@@ -61,6 +62,8 @@ public:
     [[nodiscard]] IEventConditions &getEvents() const;
     // The set the actors are in.
     [[nodiscard]] IActorSet &getSet() const;
+    // The mission the actors are in.
+    [[nodiscard]] IActorMission &getMission() const;
     // Where the actors play their sounds.
     [[nodiscard]] sound::ISfxPlayer &getSfx() const;
     // Where the game reads its files from.
@@ -81,6 +84,7 @@ private:
     IKeyFramedModels &keyframed_models_;
     IEventConditions &events_;
     IActorSet &set_;
+    IActorMission &mission_;
     sound::ISfxPlayer &sfx_;
     std::uint32_t random_seed_value_ = 0;
     std::vector<const CDemonActorType *> registrations_;

@@ -6,6 +6,7 @@
 #include "core/actor/demonactortype.h"
 #include "core/game/game.h"
 #include "core/hero/heroplaceholder.h"
+#include "tests/mocks/core/fakeactormission.h"
 #include "tests/mocks/core/fakeactorset.h"
 #include "tests/mocks/core/gameparts.h"
 #include "tests/mocks/core/mockactorlookup.h"
@@ -71,8 +72,9 @@ TEST(CHeroPlaceholder, ItsFileSaysWhichHeroItIsFor) {
     ::testing::NiceMock<MockKeyFramedModels> keyframed_models;
     ::testing::NiceMock<MockEventConditions> events;
     CFakeActorSet set;
+    CFakeActorMission mission;
     ::testing::NiceMock<sound::MockSfxPlayer> sfx;
-    CActor classes{game, crt, models, keyframed_models, events, set, sfx};
+    CActor classes{game, crt, models, keyframed_models, events, set, mission, sfx};
     ::testing::NiceMock<MockActorLookup> actors;
     CHeroPlaceholder placeholder;
     common::CTextScanner scanner("{ CHeroPlaceholder \"Spot\"\n2,1,2,3\n0,0,0\n0\n1 // index\n"

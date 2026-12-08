@@ -193,6 +193,12 @@ int CDemonActor::canPickup(CDemonActor * /*picker*/) {
     return 0;
 }
 
+// Only characters move. Retail's is a bare 0; nocedit's checked the actor's pointers.
+// nocedit 0x00409f20
+int CDemonActor::isInMotion() {
+    return 0;
+}
+
 // nocedit 0x00408ec0
 // bw1 0x00408b40
 // bw2 0x00408d70
@@ -204,6 +210,19 @@ common::CVector3f *CDemonActor::localToWorldPoint(common::CVector3f *output_worl
                            .y = turned.y + location_.position.y,
                            .z = turned.z + location_.position.z};
     return output_world_point;
+}
+
+// nocedit 0x00408f10
+// bw1 0x00408bb0
+// bw2 0x00408de0
+// bw3 0x00408bf0
+common::CVector3f *CDemonActor::worldToLocalPoint(common::CVector3f *output_local_point,
+                                                  common::CVector3f *input_world_point) {
+    const common::CVector3f moved{.x = input_world_point->x - location_.position.x,
+                                  .y = input_world_point->y - location_.position.y,
+                                  .z = input_world_point->z - location_.position.z};
+    *output_local_point = orientation_matrix_.transformVectorTranspose(moved);
+    return output_local_point;
 }
 
 EActorLifecycleState CDemonActor::getLifecycleState() const {

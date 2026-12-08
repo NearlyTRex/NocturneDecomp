@@ -7,18 +7,9 @@
 
 namespace nocturne::core {
 
-namespace {
-
-// Halfway between the bounds is their centre.
-constexpr float kHalf = 0.5F;
-
-} // namespace
-
 void setupPhysicsBoxAround(CBox &box, CDemonActor &actor, const CBoundingBox3D &bounds,
                            float weight) {
-    common::CVector3f centre = {.x = (bounds.min.x + bounds.max.x) * kHalf,
-                                .y = (bounds.min.y + bounds.max.y) * kHalf,
-                                .z = (bounds.min.z + bounds.max.z) * kHalf};
+    common::CVector3f centre = bounds.getCentre();
     common::CVector3f position;
     actor.localToWorldPoint(&position, &centre);
     common::CVector3f orientation = actor.getOrientation();
