@@ -28,7 +28,7 @@ Methods and signatures are nocedit.exe's. Each build's column is the slot index 
 | `updateCollisionData` | `void updateCollisionData()` | 18 | 18M | 20M | 22M | 20M | nocturne u3; bw1 u3; blairwitch2 u3; bw3 u3 |
 | `getTargetPoints` | `int getTargetPoints(CVector3f* out_points_array)` | 19 | 19M | 21M | 23M | 21M | nocturne u29; bw1 u29; blairwitch2 a18 u11; bw3 u16 |
 | `renderTargetPoints` | `void renderTargetPoints()` | 20 | 20M | 22M | 24M | 22M | nocturne u1; bw1 u1; blairwitch2 u1; bw3 u1 |
-| `canLookAt` | `int canLookAt()` | 21 | 21M | 23M | 25M | 23M | nocturne u3; bw1 u3; blairwitch2 u3; bw3 u2 |
+| `isInMotion` | `int isInMotion()` | 21 | 21M | 23M | 25M | 23M | nocturne u3; bw1 u3; blairwitch2 u3; bw3 u2 |
 | `evaluateTriggerCondition` | `float evaluateTriggerCondition(CDemonActor* querying_actor, CVector3f* query_position)` | 22 | 22M | 24M | 26M | 24M | nocturne u2; bw1 u2; blairwitch2 u2; bw3 u2 |
 | `processActionButton` | `int processActionButton()` | 23 | 23M | 25M | 27M | 25M | nocturne u2; bw1 u2; blairwitch2 u2; bw3 u2 |
 | `setPositionAndOrientation` | `void setPositionAndOrientation(CVector3f* new_position, CVector3f* new_orientation)` | 24 | 24M | 26M | 28M | 26M | nocturne a4; bw1 a4; blairwitch2 a4; bw3 a3 |
