@@ -35,7 +35,7 @@ CParticleBox * __cdecl core_hpbox_cpp_CParticleBox_dtor_FUN_005ac7f0(CParticleBo
   pCVar2 = core_box_cpp_CBox_dtor_FUN_005b1c70(&(this_ptr->base).physics_box,0);
   ptr = (CParticleBox *)
         core_actor_cpp_CDemonActor_dtor_FUN_00408930
-                  ((CDemonActor *)&pCVar2[-3].scrape_points[6].raytrace_normal.y,1);
+                  ((CDemonActor *)&pCVar2[-3].scrape_points[7].local_position.y,1);
   if ((flags & 2) == 0) {
     return ptr;
   }

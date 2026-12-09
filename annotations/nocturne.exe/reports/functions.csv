@@ -495,7 +495,7 @@ core_bodypart.cpp_staticInit_FUN_00415b00,00415b00,core/bodypart.cpp,8,0,,8
 core_bodypart.cpp_createBodyPart_FUN_00415b30,00415b30,core/bodypart.cpp,64,4,unrolled_memcpy,109
 core_bodypart.cpp_factoryFuncBodyPart_FUN_00415cf0,00415cf0,core/bodypart.cpp,10,0,,10
 core_bodypart.cpp_CBodyPart_getActorType_FUN_00415d10,00415d10,core/bodypart.cpp,4,0,,4
-core_bodypart.cpp_CBodyPart_ctor_FUN_00415d20,00415d20,core/bodypart.cpp,35,30,derived_field_index_pun|negative_offset|pointer_cast|pointer_truncation|suspect_float,360
+core_bodypart.cpp_CBodyPart_ctor_FUN_00415d20,00415d20,core/bodypart.cpp,37,31,derived_field_index_pun|negative_offset|pointer_cast|pointer_truncation|suspect_float|unrolled_memset,377
 core_bodypart.cpp_CBodyPart_dtor_FUN_00415e40,00415e40,core/bodypart.cpp,28,3,negative_offset,63
 core_bodypart.cpp_CBodyPart_setCounts_FUN_00415ee0,00415ee0,core/bodypart.cpp,34,3,alloc_magic_size,69
 core_bodypart.cpp_CBodyPart_renderGeometry_FUN_00416030,00416030,core/bodypart.cpp,51,2,pointer_cast,76
@@ -570,7 +570,7 @@ core_box.cpp_CBox_setupCorners_FUN_0041a6e0,0041a6e0,core/box.cpp,94,1,unrolled_
 core_box.cpp_CBox_setupN_FUN_0041a910,0041a910,core/box.cpp,76,1,shadow_pointer_walk,91
 core_box.cpp_CBox_updateTransform_FUN_0041aaa0,0041aaa0,core/box.cpp,91,12,pointer_cast|pointer_truncation|shadow_pointer_walk|unrolled_memcpy|unrolled_memset,236
 core_box.cpp_CBox_process_FUN_0041acb0,0041acb0,core/box.cpp,12,0,,12
-core_box.cpp_CBox_processPhysics_FUN_0041ad10,0041ad10,core/box.cpp,778,32,pointer_cast|pointer_truncation|shadow_pointer_walk|unknown_field|unrolled_memcpy|unrolled_memset,1128
+core_box.cpp_CBox_processPhysics_FUN_0041ad10,0041ad10,core/box.cpp,777,32,pointer_cast|pointer_truncation|shadow_pointer_walk|unknown_field|unrolled_memcpy|unrolled_memset,1127
 core_box.cpp_CBox_loadFromFile_FUN_0041c850,0041c850,core/box.cpp,33,1,unrolled_memcpy,48
 core_box.cpp_CBox_saveToFile_FUN_0041c9e0,0041c9e0,core/box.cpp,20,0,,20
 core_box.cpp_CBox_setupVelocities_FUN_0041cb40,0041cb40,core/box.cpp,26,3,unrolled_memcpy,61
@@ -597,7 +597,7 @@ core_box.cpp_CBoundingBox3D_doesSphereIntersect_FUN_0041e200,0041e200,core/box.c
 core_boxactor.cpp_staticInit_FUN_0041e260,0041e260,core/boxactor.cpp,14,0,,14
 core_boxactor.cpp_factoryFuncBoxActor_FUN_0041e2d0,0041e2d0,core/boxactor.cpp,10,0,,10
 core_boxactor.cpp_CBoxActor_getActorType_FUN_0041e2f0,0041e2f0,core/boxactor.cpp,4,0,,4
-core_boxactor.cpp_CBoxActor_ctor_FUN_0041e300,0041e300,core/boxactor.cpp,39,24,negative_offset|pointer_cast|suspect_float|unrolled_memset,299
+core_boxactor.cpp_CBoxActor_ctor_FUN_0041e300,0041e300,core/boxactor.cpp,39,23,negative_offset|pointer_cast|suspect_float,284
 core_boxactor.cpp_CBoxActor_setup_FUN_0041e430,0041e430,core/boxactor.cpp,22,0,,22
 core_boxactor.cpp_CBoxActor_setupPhysicsBox_FUN_0041e4d0,0041e4d0,core/boxactor.cpp,36,0,,36
 core_boxactor.cpp_CBoxActor_process_FUN_0041e5e0,0041e5e0,core/boxactor.cpp,139,4,bitcast_double_pair|unknown_field|unrolled_memcpy,194
@@ -3834,7 +3834,7 @@ core_shovel.cpp_CShovel_dtor_FUN_00516af0,00516af0,core/shovel.cpp,16,0,,16
 core_simbox.cpp_staticInit_FUN_00516b40,00516b40,core/simbox.cpp,7,0,,7
 core_simbox.cpp_factoryFuncSimBox_FUN_00516b70,00516b70,core/simbox.cpp,10,0,,10
 core_simbox.cpp_CSimBox_getActorType_FUN_00516b90,00516b90,core/simbox.cpp,4,0,,4
-core_simbox.cpp_CSimBox_ctor_FUN_00516ba0,00516ba0,core/simbox.cpp,37,21,negative_offset|pointer_cast|pointer_truncation,262
+core_simbox.cpp_CSimBox_ctor_FUN_00516ba0,00516ba0,core/simbox.cpp,36,21,negative_offset|pointer_cast|pointer_truncation,261
 core_simbox.cpp_CSimBox_setup_FUN_00516c60,00516c60,core/simbox.cpp,45,4,unrolled_memcpy,90
 core_simbox.cpp_CSimBox_process_FUN_00516d80,00516d80,core/simbox.cpp,72,6,unrolled_memcpy,137
 core_simbox.cpp_CSimBox_renderOpaque_FUN_00516f50,00516f50,core/simbox.cpp,16,0,,16

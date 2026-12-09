@@ -108,10 +108,10 @@ void __cdecl core_box_cpp_CBox_processPhysics_FUN_0041e350(CBox *this_ptr,float 
                         (CVector3f *)&local_344.scrape_points[7].transformed_position.z,
                         &local_344.position,&local_344.scrape_points[3].local_position,(int *)0x0);
     if ((fVar12 <= 0.0) || (1.0 <= fVar12)) {
-      this_ptr[1].position.x = -9999.0;
+      this_ptr->ground_height = -9999.0;
     }
     else {
-      this_ptr[1].position.x =
+      this_ptr->ground_height =
            (local_344.position.y - local_344.scrape_points[7].previous_position.x) * fVar12 +
            local_344.scrape_points[7].previous_position.x;
     }
@@ -269,7 +269,7 @@ void __cdecl core_box_cpp_CBox_processPhysics_FUN_0041e350(CBox *this_ptr,float 
       do {
         pCVar14 = &this_ptr->scrape_points[local_20].transformed_position;
         local_6c = &this_ptr->scrape_points[local_20].previous_position;
-        if (this_ptr[1].position.x <= this_ptr->scrape_points[local_20].transformed_position.y) {
+        if (this_ptr->ground_height <= this_ptr->scrape_points[local_20].transformed_position.y) {
           fVar12 = pCVar14->x - local_6c->x;
           fVar8 = pCVar14->y - local_6c->y;
           fVar9 = pCVar14->z - local_6c->z;
@@ -292,9 +292,9 @@ void __cdecl core_box_cpp_CBox_processPhysics_FUN_0041e350(CBox *this_ptr,float 
           }
           fVar12 = this_ptr->scrape_points[local_20].transformed_position.y;
           this_ptr->scrape_points[local_20].previous_position.y =
-               this_ptr[1].position.x + (float)0.5;
+               this_ptr->ground_height + (float)0.5;
           fVar8 = this_ptr->scrape_points[local_20].previous_position.y;
-          fVar9 = this_ptr[1].position.x;
+          fVar9 = this_ptr->ground_height;
           fVar10 = this_ptr->scrape_points[local_20].previous_position.y;
           this_ptr->scrape_points[local_20].raytrace_normal.x = 0.0;
           this_ptr->scrape_points[local_20].raytrace_normal.y = 1.0;
@@ -708,7 +708,7 @@ void __cdecl core_box_cpp_CBox_processPhysics_FUN_0041e350(CBox *this_ptr,float 
       iVar16 = 0;
       if (0 < this_ptr->scrape_point_count) {
         do {
-          if (ABS(this_ptr->scrape_points[iVar18].transformed_position.y - this_ptr[1].position.x) <
+          if (ABS(this_ptr->scrape_points[iVar18].transformed_position.y - this_ptr->ground_height) <
               (float)0.10000000000000001) {
             iVar16 = iVar16 + 1;
           }

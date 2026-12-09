@@ -24,7 +24,7 @@ CLightActor * __cdecl core_boxactor_cpp_CLightActor_dtor_FUN_0041fa10(CLightActo
                      ((CBox *)(pCVar1[-1].saved_screen_buffer_rows + 0x3ff),0);
   ptr = (CLightActor *)
         core_actor_cpp_CDemonActor_dtor_FUN_00409ea0
-                  ((CDemonActor *)&pCVar2[-2].scrape_points[2].local_position.z,1);
+                  ((CDemonActor *)&pCVar2[-2].scrape_points[2].transformed_position.y,1);
   if ((flags & 2) == 0) {
     return ptr;
   }

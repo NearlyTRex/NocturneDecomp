@@ -21,7 +21,7 @@ CTempleStone * __cdecl core_stone_cpp_CTempleStone_dtor_FUN_005624f0(CTempleSton
   pCVar1 = core_box_cpp_CBox_dtor_FUN_005b1c70(&(this_ptr->base).physics_box,0);
   ptr = (CTempleStone *)
         core_actor_cpp_CDemonActor_dtor_FUN_00408930
-                  ((CDemonActor *)&pCVar1[-3].scrape_points[6].raytrace_normal.y,1);
+                  ((CDemonActor *)&pCVar1[-3].scrape_points[7].local_position.y,1);
   if ((flags & 2) == 0) {
     return ptr;
   }

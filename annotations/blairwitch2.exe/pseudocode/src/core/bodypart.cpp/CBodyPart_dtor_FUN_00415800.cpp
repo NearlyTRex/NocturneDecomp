@@ -23,7 +23,7 @@ CBodyPart * __cdecl core_bodypart_cpp_CBodyPart_dtor_FUN_00415800(CBodyPart *thi
   core_bodypart_cpp_CBodyPart_setCounts_FUN_00415890(this_ptr,0,0);
   pCVar1 = core_box_cpp_CBox_dtor_FUN_005b1c70(&this_ptr->physics_box,0);
   pSVar2 = core_bodypart_cpp_SBodyPartFire_arrdtor2_FUN_00417d10
-                     ((SBodyPartFire *)&pCVar1[-4].scrape_points[2].transformed_position.y,0);
+                     ((SBodyPartFire *)&pCVar1[-4].scrape_points[2].previous_position.z,0);
   ptr = (CBodyPart *)
         core_actor_cpp_CDemonActor_dtor_FUN_00408930
                   ((CDemonActor *)(pSVar2[-3].flame.on_event + 0x58),1);

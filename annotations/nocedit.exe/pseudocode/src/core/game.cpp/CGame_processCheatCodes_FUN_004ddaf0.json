@@ -1506,6 +1506,33 @@
       "type": "pointer_cast"
     },
     {
+      "description": "Complex pointer cast (int-cast of parenthesized pointer arithmetic)",
+      "line": 1224,
+      "match": "(EAmmoType *)((int)(&actor_ptr->physics_box + 1) +",
+      "resolution_source": "keep",
+      "severity": "moderate",
+      "text": "if (*(EAmmoType *)((int)(&actor_ptr->physics_box + 1) + 8) == AMMO_TYPE_FLAMING) {",
+      "type": "pointer_cast"
+    },
+    {
+      "description": "Complex pointer cast (int-cast of parenthesized pointer arithmetic)",
+      "line": 1226,
+      "match": "(EAmmoType *)((int)(&actor_ptr->physics_box + 1) +",
+      "resolution_source": "keep",
+      "severity": "moderate",
+      "text": "*(EAmmoType *)((int)(&actor_ptr->physics_box + 1) + 8) = AMMO_TYPE_GENERIC;",
+      "type": "pointer_cast"
+    },
+    {
+      "description": "Complex pointer cast (int-cast of parenthesized pointer arithmetic)",
+      "line": 1239,
+      "match": "(EAmmoType *)((int)(&actor_ptr->physics_box + 1) +",
+      "resolution_source": "keep",
+      "severity": "moderate",
+      "text": "*(EAmmoType *)((int)(&actor_ptr->physics_box + 1) + 8) = AMMO_TYPE_FLAMING;",
+      "type": "pointer_cast"
+    },
+    {
       "description": "Complex pointer cast",
       "line": 1444,
       "match": "(int *)((int)g_CDemonSetPtr",
@@ -1513,6 +1540,33 @@
       "severity": "moderate",
       "text": "iVar6 = *(int *)((int)g_CDemonSetPtr->characters + iStack_40);",
       "type": "pointer_cast"
+    },
+    {
+      "description": "Pointer value `(&actor_ptr->physics_box + 1)` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
+      "line": 1224,
+      "match": "(int)(&actor_ptr->physics_box + 1)",
+      "resolution_source": "keep",
+      "severity": "moderate",
+      "text": "if (*(EAmmoType *)((int)(&actor_ptr->physics_box + 1) + 8) == AMMO_TYPE_FLAMING) {",
+      "type": "pointer_truncation"
+    },
+    {
+      "description": "Pointer value `(&actor_ptr->physics_box + 1)` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
+      "line": 1226,
+      "match": "(int)(&actor_ptr->physics_box + 1)",
+      "resolution_source": "keep",
+      "severity": "moderate",
+      "text": "*(EAmmoType *)((int)(&actor_ptr->physics_box + 1) + 8) = AMMO_TYPE_GENERIC;",
+      "type": "pointer_truncation"
+    },
+    {
+      "description": "Pointer value `(&actor_ptr->physics_box + 1)` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
+      "line": 1239,
+      "match": "(int)(&actor_ptr->physics_box + 1)",
+      "resolution_source": "keep",
+      "severity": "moderate",
+      "text": "*(EAmmoType *)((int)(&actor_ptr->physics_box + 1) + 8) = AMMO_TYPE_FLAMING;",
+      "type": "pointer_truncation"
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",

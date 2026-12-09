@@ -12,7 +12,6 @@
 typedef struct CStake {
     int active; // 0x0
     CBox physics_box; // 0x4
-    float ground_height; // 0x25c
 } CStake;
 #pragma pack(pop)
 

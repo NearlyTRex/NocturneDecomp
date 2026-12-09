@@ -242,8 +242,8 @@ public:
     void enableCollision();
     void setRayType(int ray_type);
     void setRayTypeLaser(int laser_type, int color_r, int color_g, int color_b);
-    void notifyDamageListeners(common::CVector3f *position, common::CVector3f *actor_position,
-                               SDamageInfo *damage_info);
+    void notifyDamageListeners(const common::CVector3f &start, const common::CVector3f &end,
+                               const SDamageInfo &damage_info) override;
     void buildCollidableActorList();
     // Marks the voxels the actor's box fills, as the actor is placed and turned, for the path
     // maps to keep out of.
@@ -309,6 +309,7 @@ public:
     [[nodiscard]] std::span<const C3DSLight> getLights() const;
     // The mission's actors in this set, which the mission owns.
     [[nodiscard]] std::span<CDemonActor *const> getActors() const override;
+    [[nodiscard]] const IRayGeometry &getGeometry() const override;
     // The draw order is forgotten until buildDisplayList sorts these.
     void setActors(std::vector<CDemonActor *> actors);
     // Of the actors, as buildActorTypeLists last sorted them: those drawn opaque or transparent,

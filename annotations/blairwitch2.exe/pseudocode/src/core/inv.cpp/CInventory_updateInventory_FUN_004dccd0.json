@@ -306,7 +306,7 @@
       "line": 16,
       "match": "(int *)((int)(&actor_ptr->physics_box + 1) +",
       "severity": "moderate",
-      "text": "if ((this_ptr->cached_ammo_count != *(int *)((int)(&actor_ptr->physics_box + 1) + 8)) &&",
+      "text": "if ((this_ptr->cached_ammo_count != *(int *)((int)(&actor_ptr->physics_box + 1) + 4)) &&",
       "type": "pointer_cast"
     },
     {
@@ -322,7 +322,7 @@
       "line": 16,
       "match": "(int)(&actor_ptr->physics_box + 1)",
       "severity": "moderate",
-      "text": "if ((this_ptr->cached_ammo_count != *(int *)((int)(&actor_ptr->physics_box + 1) + 8)) &&",
+      "text": "if ((this_ptr->cached_ammo_count != *(int *)((int)(&actor_ptr->physics_box + 1) + 4)) &&",
       "type": "pointer_truncation"
     },
     {

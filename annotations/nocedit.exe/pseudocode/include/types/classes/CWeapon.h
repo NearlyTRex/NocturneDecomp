@@ -31,7 +31,6 @@ typedef struct CWeapon {
     float fire_cooldown_timer; // 0x300
     struct CDemonActor* carried_by_actor; // 0x304
     CBox physics_box; // 0x308
-    float ground_height; // 0x560
     float weight; // 0x564
     int ammo_count; // 0x568
     EAmmoType ammo_type; // 0x56c

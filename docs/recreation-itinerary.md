@@ -29,11 +29,11 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 | 8 | `renderMenuAndGetChoice`, `CMoon::free`, `CSound::reset`, `CEditorTools::showFileSelectionDialog` | 8 | 63 | 5314 | 61 | 2 | 96.8% | 26 | 12 |
 | 9 | `CPickList::enableItem`, `CEventList::resetGameFlags`, `CLevelLoader::show`, `CDemonMission::load` | 15 | 56 | 3298 | 37 | 11 | 66.0% | 28 | 11 |
 | 10 | `CDemonMission::createHeros`, `CDemonMission::prepareAllActors`, `CEventList::reset`, `CDemonMission::loadSet` | 15 | 42 | 5112 | 35 | 6 | 83.3% | 24 | 17 |
-| 11 | `CScript::loadScript` | 63 | 579 | 67400 | 234 | 64 | 40.4% | 268 | 69 |
+| 11 | `CScript::loadScript` | 63 | 579 | 67400 | 237 | 61 | 40.9% | 268 | 69 |
 | 12 | `CDemonMission::loadScript`, `CScript::executeInitSection`, `CDemonMission::startMission`, `CDemonMission::buildActiveSetActorList`, `CConsole::reset`, `CEditorTools::displayMemoryDiagnostics`, `CGame::setGameRes`, `CDemonLight::init`, `CDemonSet::initScene` | 12 | 26 | 1658 | 20 | 6 | 76.9% | 14 | 8 |
 | 13 | `CFireEffect::init`, `CDemonSet::loadMasterLightStates`, `CDemonSet::setGamma`, `CGame::clearOverlay`, `CGame::loadAssets` | 7 | 27 | 735 | 17 | 2 | 62.9% | 7 | 1 |
 | 14 | `CNetGame::syncPlayers`, `CNetGame::processServerFrame`, `CLevelLoader::cleanup`, `CKeys::toggleInputMask`, `CGame::processHotkeys` | 17 | 51 | 5302 | 28 | 14 | 54.9% | 19 | 13 |
-| 15 | `CGame::updateStatusDisplays`, `CGame::processFudge`, `CGame::playerControls`, `CGame::processFrame` | 43 | 189 | 28837 | 54 | 29 | 28.5% | 69 | 22 |
+| 15 | `CGame::updateStatusDisplays`, `CGame::processFudge`, `CGame::playerControls`, `CGame::processFrame` | 43 | 189 | 28837 | 56 | 29 | 29.6% | 69 | 23 |
 | 16 | `CGame::setScreenResolutionAndDisplayFangs`, `showOptionsScreen`, `CScript::skipCinematic`, `CGame::showFullscreenBitmap`, `CDemonMission::countDamageableEnemies`, `freeInventory`, `CGame::runGameSession`, `CGame::displayActStats` | 10 | 25 | 6938 | 14 | 4 | 56.0% | 14 | 4 |
 | 17 | `CGame::finishAct`, `CDemonMission::run`, `CGame::loadGame`, `CGame::showChapterSelect`, `showDeveloperToolsMenu` | 12 | 26 | 3707 | 11 | 4 | 42.3% | 13 | 5 |
 | 18 | `enterMainGameMenu`, `finalizeGameSystems` | 11 | 13 | 539 | 3 | 0 | 23.0% | 5 | 0 |
@@ -41,17 +41,17 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 | 20 | Not reached from startup: `support/` | 2 | 24 | 593 | 3 | 1 | 12.5% | 2 | 0 |
 | 21 | Not reached from startup: `cockpit/` | 4 | 178 | 11527 | 0 | 0 | 0.0% | 24 | 0 |
 | 22 | Not reached from startup: `shape/` | 2 | 42 | 3178 | 4 | 2 | 9.5% | 14 | 1 |
-| 23 | Not reached from startup: `core/` (part 1 of 9) | 18 | 295 | 16062 | 92 | 10 | 31.1% | 161 | 29 |
+| 23 | Not reached from startup: `core/` (part 1 of 9) | 18 | 295 | 16062 | 93 | 9 | 31.5% | 161 | 29 |
 | 24 | Not reached from startup: `core/` (part 2 of 9) | 11 | 277 | 24965 | 41 | 12 | 14.8% | 162 | 18 |
 | 25 | Not reached from startup: `core/` (part 3 of 9) | 24 | 278 | 24134 | 56 | 9 | 20.1% | 116 | 12 |
 | 26 | Not reached from startup: `core/` (part 4 of 9) | 17 | 289 | 19797 | 52 | 10 | 17.9% | 135 | 12 |
 | 27 | Not reached from startup: `core/` (part 5 of 9) | 21 | 261 | 17995 | 71 | 17 | 27.2% | 146 | 23 |
 | 28 | Not reached from startup: `core/` (part 6 of 9) | 17 | 297 | 21844 | 48 | 12 | 16.1% | 132 | 19 |
-| 29 | Not reached from startup: `core/` (part 7 of 9) | 20 | 296 | 26063 | 90 | 18 | 30.4% | 161 | 50 |
+| 29 | Not reached from startup: `core/` (part 7 of 9) | 20 | 296 | 26063 | 91 | 18 | 30.7% | 161 | 51 |
 | 30 | Not reached from startup: `core/` (part 8 of 9) | 20 | 300 | 31826 | 47 | 12 | 15.6% | 162 | 17 |
 | 31 | Not reached from startup: `core/` (part 9 of 9) | 5 | 111 | 10905 | 65 | 11 | 58.5% | 68 | 28 |
 | 32 | Not reached from startup: `wincore/` | 2 | 12 | 521 | 4 | 0 | 33.3% | 3 | 3 |
-| | **All** | | **4487** | **402625** | **1516** | **284** | **33.7%** | **2032** | **480** |
+| | **All** | | **4487** | **402625** | **1523** | **280** | **33.9%** | **2032** | **482** |
 
 ## Step 0: Math value types
 
@@ -2513,15 +2513,12 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 - free functions
   - [ ] `qsortByDisplayListEntry` 0x0056fba0 (18)
 
-### `core/box.cpp` (11 functions, 944 instructions, 5 done, 3 partial)
+### `core/box.cpp` (11 functions, 944 instructions, 8 done, 0 partial)
 - class `CBox`
-  - [~] `ctor` 0x0041dc50 (45)
-    - deferred: the eight scrape points, the mass and the world velocity, with CBox::processPhysics
-  - [~] `updateTransform` 0x0041e0e0 (158)
-    - deferred: the turn, the mass from the volume, how hard it is to spin and the scrape points' places, with CBox::processPhysics
+  - [x] `ctor` 0x0041dc50 (45)
+  - [x] `updateTransform` 0x0041e0e0 (158)
     - BW: [x] bw1 0x0041de90 = bw2 0x005b2050 = bw3 0x0041b1d0 (logic-change)
-  - [~] `setupCorners` 0x0041dd20 (127)
-    - deferred: the eight scrape points at the corners, with CBox::processPhysics
+  - [x] `setupCorners` 0x0041dd20 (127)
 - class `CBoundingBox3D`
   - [x] `getCorner` 0x004202b0 (39)
     - BW: [x] bw1 0x00420570 = bw2 0x0041a600 = bw3 0x0041d8b0 (logic-change)
@@ -3011,11 +3008,11 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - deferred: BW1's and BW3's event sounds stepped after the timers, with playSfx
     - BW: [ ] bw1 0x004a1a40 = bw3 0x0048c020 (logic-change)
 
-### `core/box.cpp` (2 functions, 1702 instructions, 0 done, 0 partial)
+### `core/box.cpp` (2 functions, 1702 instructions, 2 done, 0 partial)
 - class `CBox`
-  - [ ] `processPhysics` 0x0041e350 (1667)
-    - BW: [ ] bw1 0x0041e130 = bw2 0x005b22f0 = bw3 0x0041b470 (logic-change)
-  - [ ] `process` 0x0041e2f0 (35)
+  - [x] `processPhysics` 0x0041e350 (1667)
+    - BW: [x] bw1 0x0041e130 = bw2 0x005b22f0 = bw3 0x0041b470 (logic-change)
+  - [x] `process` 0x0041e2f0 (35)
 
 ### `core/hero.cpp` (1 functions, 46 instructions, 1 done, 0 partial)
 - free functions
@@ -4963,10 +4960,9 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [ ] `setup` 0x0041bd90 (135)
     - BW: [ ] bw3 0x00417630 (logic-change)
 
-### `core/box.cpp` (12 functions, 1030 instructions, 5 done, 1 partial)
+### `core/box.cpp` (12 functions, 1030 instructions, 6 done, 0 partial)
 - class `CBox`
-  - [~] `loadFromFile` 0x0041fe90 (122)
-    - deferred: the velocity along the box's axes turned into the world's, with CBox::processPhysics
+  - [x] `loadFromFile` 0x0041fe90 (122)
     - BW: [x] bw1 0x00420140 = bw2 0x005b4300 = bw3 0x0041d480 (logic-change)
   - [x] `saveToFile` 0x00420020 (112)
   - [x] `dtor` 0x0041dd00 (8)
@@ -4994,8 +4990,6 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `setupPhysicsBox` 0x004218d0 (82)
     - BW: [x] bw1 0x00421e80 = bw3 0x0041f1e0 (logic-change); [x] bw2 0x0041bf10 (logic-change)
   - [~] `process` 0x004219e0 (289)
-    - deferred: a box nobody carries that has weight turned as its physics box is, and placed so its frame's centre sits at the box's, with CBox::process
-    - deferred: a box the physics moves faster than three units a second harming what lies between where it was and where it is, by its speed times its weight times 0.2, with CBox::process and CDemonSet::notifyDamageListeners
     - deferred: BW3's fade, started once its fade event's condition holds and its timer run down each frame, with BW3's box fading
     - BW: [x] bw1 0x00422000 = bw2 0x0041c090 (logic-change); [ ] bw3 0x0041f360 (logic-change)
   - [x] `renderOpaque` 0x00421e00 (79)
@@ -7852,7 +7846,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 - class `CBoundingBox3D`
   - [x] `assign` 0x005714c0 (29, compiler-generated)
 
-### `core/setcolid.cpp` (14 functions, 1616 instructions, 0 done, 3 partial)
+### `core/setcolid.cpp` (14 functions, 1616 instructions, 1 done, 3 partial)
 - class `CDemonSet`
   - [ ] `testVoxelRaycast` 0x00572510 (8)
   - [ ] `testOBBCylinderCollision` 0x00573140 (248)
@@ -7863,8 +7857,8 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [~] `castVoxelShadow` 0x00574440 (46)
     - deferred: resetting every path map around the new shadow, with resetAllPathMaps and the path maps
     - BW: [x] bw1 0x00559440 = bw2 0x00538020 = bw3 0x0053ee00 (logic-change)
-  - [ ] `notifyDamageListeners` 0x005742b0 (82)
-    - BW: [ ] bw1 0x00559350 = bw2 0x00537f30 = bw3 0x0053ed10 (logic-change)
+  - [x] `notifyDamageListeners` 0x005742b0 (82)
+    - BW: [x] bw1 0x00559350 = bw2 0x00537f30 = bw3 0x0053ed10 (logic-change)
   - [~] `transferVoxelShadow` 0x005744d0 (46)
     - deferred: resetting every path map around the cleared shadow, with resetAllPathMaps and the path maps
     - BW: [x] bw1 0x005594e0 = bw2 0x005380c0 = bw3 0x0053eea0 (logic-change)

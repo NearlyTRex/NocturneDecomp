@@ -463,11 +463,44 @@ TEST_F(CBoxActorProcessTest, TheLoopsStartIsDrawnOffTheCrtsStream) {
     EXPECT_EQ(classes_.get().getRandomInt(0, 1000), expected.get().getRandomInt(0, 1000));
 }
 
-TEST_F(CBoxActorProcessTest, ABoxWithWeightThatNobodyCarriesQuitsForItsPhysics) {
+// With nothing below it, the box and the actor fall together, the actor kept where the box is.
+TEST_F(CBoxActorProcessTest, ABoxWithWeightThatNobodyCarriesFallsWithItsPhysics) {
     read("0", "0,0,0", "50");
-    EXPECT_THAT([&] { box_.process(0.1F); },
-                ::testing::ThrowsMessage<common::CFatalError>(
-                    ::testing::StrEq("CBox::process is not ported yet")));
+    const common::CVector3f actor_was = box_.getLocation().position;
+    const common::CVector3f box_was = box_.getPhysicsBox().getPosition();
+    box_.process(0.05F);
+    const common::CVector3f &box_now = box_.getPhysicsBox().getPosition();
+    EXPECT_LT(box_now.y, box_was.y);
+    EXPECT_FLOAT_EQ(box_.getLocation().position.y - actor_was.y, box_now.y - box_was.y);
+    EXPECT_FLOAT_EQ(box_.getLocation().position.x - actor_was.x, box_now.x - box_was.x);
+    EXPECT_TRUE(classes_.getSet().getBlows().empty());
+}
+
+// Faster than three units a second, it harms whoever lies along its way.
+TEST_F(CBoxActorProcessTest, AFastBoxHarmsWhoeverItFallsThrough) {
+    read("0", "0,0,0", "50");
+    const common::CVector3f was = box_.getLocation().position;
+    box_.process(0.1F);
+    ASSERT_EQ(classes_.getSet().getBlows().size(), 1U);
+    const SFakeBlow &blow = classes_.getSet().getBlows().front();
+    EXPECT_TRUE(blow.start.equals(was));
+    EXPECT_TRUE(blow.end.equals(box_.getLocation().position));
+    const float speed = box_.getPhysicsBox().getLinearVelocity().length();
+    EXPECT_NEAR(blow.damage_info.damage_amount, speed * 50.0F * 0.2F, 1e-3);
+    EXPECT_EQ(blow.damage_info.attacker, &box_);
+    EXPECT_EQ(blow.damage_info.wielder, &box_);
+}
+
+// The physics box is the set's geometry's to meet.
+TEST_F(CBoxActorProcessTest, ABoxComesToRestOnTheSetsGround) {
+    read("0", "0,0,0", "50");
+    const float ground = box_.getPhysicsBox().getPosition().y - 5.0F;
+    classes_.getSet().getFloor().setHeight(ground);
+    for (int frame = 0; frame < 1000 && box_.getPhysicsBox().getValidity() != 0; ++frame) {
+        box_.process(0.01F);
+    }
+    EXPECT_EQ(box_.getPhysicsBox().getValidity(), 0);
+    EXPECT_GT(box_.getPhysicsBox().getPosition().y, ground);
 }
 
 TEST_F(CBoxActorProcessTest, ACarriedBoxIsLeftOutOfThePhysics) {

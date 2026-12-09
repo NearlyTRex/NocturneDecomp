@@ -326,6 +326,47 @@ def test_apply_rebuilds_or_creates_a_struct_keeping_comments():
     assert apply_type_spec.check_structs(dtm, {"SReverbSettings": SETTINGS}, True, {}) == ([], [])
 
 
+CLEARED = [["CBoxActor", "0x4", "ground_height"]]
+
+
+def box_actor(*fields):
+    return StructureDataType("CBoxActor", fields or [(INT, "state"), (FLOAT, "ground_height")])
+
+
+def test_a_field_to_clear_that_is_still_there_differs():
+    struct = box_actor()
+    dtm = program_with(struct).getDataTypeManager()
+    assert apply_type_spec.check_cleared(dtm, CLEARED, False) == (
+        ["field CBoxActor+0x4 ground_height: still there, want it cleared"], [])
+    assert struct.getComponentAt(4).getFieldName() == "ground_height"
+
+
+def test_apply_clears_the_field_leaving_the_rest():
+    struct = box_actor()
+    dtm = program_with(struct).getDataTypeManager()
+    assert apply_type_spec.check_cleared(dtm, CLEARED, True) == (
+        [], ["field CBoxActor+0x4 ground_height cleared"])
+    assert apply_type_spec.layout(struct) == [(0, "int", "state")]
+    assert apply_type_spec.check_cleared(dtm, CLEARED, False) == ([], [])
+
+
+# Gone, grown over by a field starting before it, or another field in its place
+@pytest.mark.parametrize("fields", [
+    [(INT, "state")],
+    [(StructureDataType("CBox", length = 8), "physics_box")],
+    [(INT, "state"), (FLOAT, "height")],
+])
+def test_a_field_no_longer_there_is_cleared(fields):
+    dtm = program_with(box_actor(*fields)).getDataTypeManager()
+    assert apply_type_spec.check_cleared(dtm, CLEARED, True) == ([], [])
+
+
+def test_a_field_to_clear_in_a_missing_struct_differs():
+    dtm = program_with(INT).getDataTypeManager()
+    assert apply_type_spec.check_cleared(dtm, CLEARED, True) == (
+        ["field CBoxActor+0x4 ground_height: 0 structs named CBoxActor"], [])
+
+
 def test_a_global_is_checked_for_its_type_and_apply_puts_it_there(capsys):
     settings = StructureDataType("SReverbSettings", [(FLOAT, "volume"), (FLOAT, "decay_time"), (FLOAT, "damping")])
     program = program_with(FLOAT, settings)

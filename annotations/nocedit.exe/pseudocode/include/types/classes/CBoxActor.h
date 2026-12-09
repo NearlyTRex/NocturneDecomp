@@ -32,7 +32,6 @@ typedef struct CBoxActor {
     char push_sound[100]; // 0x32c
     float weight_in_pounds; // 0x390
     CBox physics_box; // 0x394
-    float ground_height; // 0x5ec
     EGroundType ground_type; // 0x5f0
     int plot_in_shadow_flag; // 0x5f4
     int collision_flag; // 0x5f8

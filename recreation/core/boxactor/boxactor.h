@@ -90,6 +90,7 @@ private:
     void advanceFrame();
     void spin(float delta_time);
     void keepLoopPlaying();
+    void fall(float delta_time);
 
     CActor &classes_;
     CKeyFramedModelInstance model_;

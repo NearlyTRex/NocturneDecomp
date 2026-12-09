@@ -10,7 +10,7 @@ Total functions: 5467
 Clean functions: 3152 (57.7%)
 Functions with suspects: 2315 (42.3%)
 
-Total suspect patterns: 33077
+Total suspect patterns: 33081
 Average suspects per function: 6.05
 
 Virtual files: 219 total, 8 at 100%, 10 at 90%+
@@ -22,8 +22,8 @@ Average complexity score: 117.9
 
 SUSPECT PATTERN BREAKDOWN
 ----------------------------------------
-  pointer_cast              10786
-  pointer_truncation        9237
+  pointer_cast              10789
+  pointer_truncation        9239
   unrolled_memcpy           1862
   unknown_field             1340
   stack_ref                 1291
@@ -38,7 +38,7 @@ SUSPECT PATTERN BREAKDOWN
   nonstandard_int           313
   raw_address_constant      309
   unrolled_strlen           302
-  unrolled_memset           285
+  unrolled_memset           284
   suspect_float             248
   warning_type_propagation  181
   undefined_data            171
@@ -157,8 +157,8 @@ EASIEST FUNCTIONS (Clean, Sorted by Size)
 MOST COMPLEX FUNCTIONS (Highest Complexity Score)
 ----------------------------------------
   004d9260: core_game.cpp_CGame_processPointAndClickControls_FUN_004d9260 (score: 5189, suspects: 363, lines: 1509)
+  004d27b0: core_game.cpp_CGame_processCheatCodes_FUN_004d27b0 (score: 4647, suspects: 222, lines: 2372)
   00544460: core_script.cpp_CScript_step_FUN_00544460 (score: 4611, suspects: 74, lines: 3821)
-  004d27b0: core_game.cpp_CGame_processCheatCodes_FUN_004d27b0 (score: 4587, suspects: 216, lines: 2372)
   004a1d00: core_event.cpp_CEventList_executeCommand_FUN_004a1d00 (score: 4586, suspects: 92, lines: 3606)
   0046caa0: core_doc.cpp_CDoc_updateProceduralAnimation_FUN_0046caa0 (score: 3985, suspects: 284, lines: 1095)
   005bafb0: core_zombie.cpp_CZombie_process_FUN_005bafb0 (score: 3955, suspects: 249, lines: 1390)
@@ -398,7 +398,7 @@ FUNCTIONS BY SUSPECT TYPE
     00445430: engine_console.cpp_CConsole_printf_FUN_00445430
     ... and 76 more
 
-  unrolled_memset (110 functions):
+  unrolled_memset (109 functions):
     004080c0: core_actor.cpp_rayCylinderIntersect_FUN_004080c0
     00408580: core_actor.cpp_initTransformCache_FUN_00408580
     004085c0: core_actor.cpp_CDemonActor_ctor_FUN_004085c0
@@ -409,7 +409,7 @@ FUNCTIONS BY SUSPECT TYPE
     00412780: core_batman.cpp_CBatman_ctor_FUN_00412780
     00412ba0: core_batman.cpp_CBatman_process_FUN_00412ba0
     00414770: core_beast.cpp_CBeast_process_FUN_00414770
-    ... and 100 more
+    ... and 99 more
 
   suspect_float (83 functions):
     004085c0: core_actor.cpp_CDemonActor_ctor_FUN_004085c0

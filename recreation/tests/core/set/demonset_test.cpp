@@ -135,9 +135,10 @@ TEST(CDemonSet, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CDemonSet::setRayType), void (CDemonSet::*)(int)>);
     static_assert(std::is_same_v<decltype(&CDemonSet::setRayTypeLaser),
                                  void (CDemonSet::*)(int, int, int, int)>);
-    static_assert(std::is_same_v<decltype(&CDemonSet::notifyDamageListeners),
-                                 void (CDemonSet::*)(common::CVector3f *, common::CVector3f *,
-                                                     SDamageInfo *)>);
+    static_assert(
+        std::is_same_v<decltype(&CDemonSet::notifyDamageListeners),
+                       void (CDemonSet::*)(const common::CVector3f &, const common::CVector3f &,
+                                           const SDamageInfo &)>);
     static_assert(
         std::is_same_v<decltype(&CDemonSet::buildCollidableActorList), void (CDemonSet::*)()>);
     static_assert(

@@ -5,7 +5,7 @@ SUSPECT TYPE ANALYSIS
 SUSPECT TYPE COUNTS
 --------------------------------------------------
   pointer_cast                   10701 ( 33.0%)
-  pointer_truncation              9025 ( 27.9%)
+  pointer_truncation              9026 ( 27.9%)
   unrolled_memcpy                 1812 (  5.6%)
   stack_ref                       1308 (  4.0%)
   unknown_field                   1219 (  3.8%)
@@ -87,7 +87,7 @@ TYPE: pointer_cast (10701 occurrences)
 ====================================================================================================
 
 Unique patterns:
-  6524x  (int)&NAME used in byte-offset arithmetic
+  6526x  (int)&NAME used in byte-offset arithmetic
    156x  (CBoundingBox3D *)((int)pCVar3
    116x  (uint *)((int)pvVar5
     84x  (CBoundingBox3D *)((int)pCVar2
@@ -1452,7 +1452,7 @@ Functions:
   wincore_winrun.cpp_winMain_FUN_0058f310
 
 ====================================================================================================
-TYPE: pointer_truncation (9025 occurrences)
+TYPE: pointer_truncation (9026 occurrences)
 ====================================================================================================
 
 Unique patterns:
@@ -5088,7 +5088,7 @@ TYPE: negative_offset (581 occurrences)
 Unique patterns:
     74x  pCVar3[-1].
     66x  pCVar4[-1].
-    52x  pCVar1[-3].
+    51x  pCVar1[-3].
     44x  pCVar7[-1].
     42x  pSVar2[-1].
     36x  this_ptr_00[-1].
@@ -5102,9 +5102,9 @@ Unique patterns:
     12x  pCVar3[-2].
      9x  pSVar3[-1].
      9x  pCVar5[-1].
+     8x  pCVar1[-2].
      8x  pSVar6[-1].
      7x  pCVar3[-7].
-     7x  pCVar1[-2].
      6x  pCVar2[-2].
 
 Functions:

@@ -54,7 +54,7 @@ Every game struct in any build: its size there, `(placeholder)` where the build 
 | [CBoneGuy](structs/CBoneGuy.md) | 50404 ✓ | 49996 ✓ | 51344 ✓ | 69920 ✓ | 54936 ✓ |
 | [CBoneStructure](structs/CBoneStructure.md) | 13604 | — | — | — | — |
 | [CBoundingBox3D](structs/CBoundingBox3D.md) | 24 ✓ | 24 ✓ | 24 ✓ | 24 ✓ | 24 ✓ |
-| [CBox](structs/CBox.md) | 600 | 600 | 600 | 600 | 600 |
+| [CBox](structs/CBox.md) | 604 | 604 | 604 | 604 | 604 |
 | [CBoxActor](structs/CBoxActor.md) | 1644 ✓ | 1636 ✓ | 1656 ✓ | 2004 ✓ | 1768 ✓ |
 | [CBride](structs/CBride.md) | 48876 ✓ | 48468 ✓ | 49820 ✓ | 68392 ✓ | — |
 | [CBugs](structs/CBugs.md) | 104952 ✓ | 104544 ✓ | 105892 ✓ | 124468 ✓ | 114340 ✓ |

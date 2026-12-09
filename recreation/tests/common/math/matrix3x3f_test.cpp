@@ -90,10 +90,19 @@ TEST(CMatrix3x3f, ARotationRoundsItsSinesAndCosinesAsTheOriginalDoes) {
                      vec(0.795539021F, -0.605175078F, 0.0296778772F)));
 }
 
-// Summed y and x first, the small y term is lost before the z term cancels the x term.
-TEST(CMatrix3x3f, TransformsSumTheYAndXTermsFirst) {
+// Summed y and x first at the x87's 64-bit mantissa, the small y term outlives the z term
+// cancelling the x term, as nocedit's machine code gives; a double would lose it.
+TEST(CMatrix3x3f, TransformsSumTheYAndXTermsFirstAtTheX87sPrecision) {
     const CMatrix3x3f matrix = rows(vec(1, 0x1p-30F, -1), vec(0x1p-30F, 0, 0), vec(-1, 0, 0));
     const CVector3f input = vec(1, 0x1p-30F, 1);
+    EXPECT_EQ(matrix.transformVector(input).x, 0x1p-60F);
+    EXPECT_EQ(matrix.transformVectorTranspose(input).x, 0x1p-60F);
+}
+
+// Past the x87's mantissa the y term is lost before the z term cancels the x term.
+TEST(CMatrix3x3f, ATermBelowTheX87sPrecisionIsLost) {
+    const CMatrix3x3f matrix = rows(vec(1, 0x1p-40F, -1), vec(0x1p-40F, 0, 0), vec(-1, 0, 0));
+    const CVector3f input = vec(1, 0x1p-40F, 1);
     EXPECT_EQ(matrix.transformVector(input).x, 0.0F);
     EXPECT_EQ(matrix.transformVectorTranspose(input).x, 0.0F);
 }

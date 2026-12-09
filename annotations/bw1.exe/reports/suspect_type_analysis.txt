@@ -4,8 +4,8 @@ SUSPECT TYPE ANALYSIS
 
 SUSPECT TYPE COUNTS
 --------------------------------------------------
-  pointer_cast                   10786 ( 32.6%)
-  pointer_truncation              9237 ( 27.9%)
+  pointer_cast                   10789 ( 32.6%)
+  pointer_truncation              9239 ( 27.9%)
   unrolled_memcpy                 1862 (  5.6%)
   unknown_field                   1340 (  4.1%)
   stack_ref                       1291 (  3.9%)
@@ -20,7 +20,7 @@ SUSPECT TYPE COUNTS
   nonstandard_int                  313 (  0.9%)
   raw_address_constant             309 (  0.9%)
   unrolled_strlen                  302 (  0.9%)
-  unrolled_memset                  285 (  0.9%)
+  unrolled_memset                  284 (  0.9%)
   suspect_float                    248 (  0.7%)
   warning_type_propagation         181 (  0.5%)
   undefined_data                   171 (  0.5%)
@@ -83,11 +83,11 @@ SUSPECT TYPE COUNTS
   warning_max_restarts               1 (  0.0%)
 
 ====================================================================================================
-TYPE: pointer_cast (10786 occurrences)
+TYPE: pointer_cast (10789 occurrences)
 ====================================================================================================
 
 Unique patterns:
-  6614x  (int)&NAME used in byte-offset arithmetic
+  6616x  (int)&NAME used in byte-offset arithmetic
    162x  (CBoundingBox3D *)((int)pCVar3
    100x  (code **)((int)(this_ptr->base).vtable
     94x  (uint *)((int)pvVar4
@@ -1459,7 +1459,7 @@ Functions:
   wincore_winrun.cpp_winMain_FUN_005b2e00
 
 ====================================================================================================
-TYPE: pointer_truncation (9237 occurrences)
+TYPE: pointer_truncation (9239 occurrences)
 ====================================================================================================
 
 Unique patterns:
@@ -6123,11 +6123,11 @@ Functions:
   wincore_winrun.cpp_winMain_FUN_005b2e00
 
 ====================================================================================================
-TYPE: unrolled_memset (285 occurrences)
+TYPE: unrolled_memset (284 occurrences)
 ====================================================================================================
 
 Unique patterns:
-   283x  cascade_constant_fill
+   282x  cascade_constant_fill
      1x  STOSD.REP
      1x  STOSW.REP
 
@@ -6144,7 +6144,6 @@ Functions:
   core_beast.cpp_CBeast_process_FUN_00414770
   core_biggs.cpp_CBiggs_process_FUN_00414b30
   core_bird.cpp_CBird_process_FUN_00415340
-  core_bodypart.cpp_CBodyPart_ctor_FUN_00418b40
   core_boneguy.cpp_CBoneGuy_process_FUN_0041bb40
   core_box.cpp_CBoundingBox3D_doesRayIntersect_FUN_00420ee0
   core_box.cpp_CBox_processPhysics_FUN_0041e130

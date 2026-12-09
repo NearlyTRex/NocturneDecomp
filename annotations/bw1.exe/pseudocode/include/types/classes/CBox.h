@@ -9,7 +9,7 @@
 #include "types/structs/SScrape.h"
 
 // Structure: CBox
-// Ghidra size: 0x258 (600 bytes)
+// Ghidra size: 0x25c (604 bytes)
 #pragma pack(push, 1)
 typedef struct CBox {
     CVector3f position; // 0x0
@@ -29,6 +29,7 @@ typedef struct CBox {
     int scrape_point_count; // 0xb0
     SScrape scrape_points[8]; // 0xb4
     int is_valid; // 0x254
+    float ground_height; // 0x258
 } CBox;
 #pragma pack(pop)
 

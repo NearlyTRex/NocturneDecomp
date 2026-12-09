@@ -4,6 +4,7 @@
 #include "common/math/vector3f.h"
 #include "common/math/vector3i.h"
 #include "core/dcube/demoncube.h"
+#include "core/dtrace/raygeometry.h"
 #include "core/fwd.h"
 #include "engine/fwd.h"
 
@@ -16,13 +17,13 @@ namespace nocturne::core {
 
 // The set's geometry for rays and collisions: a grid of cubes over the set's bounding box, each
 // holding the triangles and voxels inside it.
-class CDemonRaytrace {
+class CDemonRaytrace : public IRayGeometry {
 public:
     // The .GEO version this game reads, and the only one.
     static constexpr int kGeoFileFormatVersion = 4;
 
     explicit CDemonRaytrace(const engine::CDosIo &dosio);
-    ~CDemonRaytrace();
+    ~CDemonRaytrace() override;
     CDemonRaytrace(const CDemonRaytrace &) = delete;
     CDemonRaytrace &operator=(const CDemonRaytrace &) = delete;
     CDemonRaytrace(CDemonRaytrace &&) = delete;
@@ -40,7 +41,7 @@ public:
     [[nodiscard]] float rayVoxelIntersection(const common::CVector3f &ray_start,
                                              const common::CVector3f &ray_end,
                                              common::CVector3f *out_normal,
-                                             int *out_ground_type) const;
+                                             int *out_ground_type) const override;
     // Whether the line from start to end meets the geometry.
     [[nodiscard]] bool rayVoxelGridTest(const common::CVector3f &start_pos,
                                         const common::CVector3f &end_pos) const;

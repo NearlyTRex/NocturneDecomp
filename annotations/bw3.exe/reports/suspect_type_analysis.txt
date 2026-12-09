@@ -4,8 +4,8 @@ SUSPECT TYPE ANALYSIS
 
 SUSPECT TYPE COUNTS
 --------------------------------------------------
-  pointer_cast                    9493 ( 31.9%)
-  pointer_truncation              8002 ( 26.9%)
+  pointer_cast                    9496 ( 31.9%)
+  pointer_truncation              8004 ( 26.9%)
   unrolled_memcpy                 1631 (  5.5%)
   unknown_field                   1268 (  4.3%)
   stack_ref                       1163 (  3.9%)
@@ -20,7 +20,7 @@ SUSPECT TYPE COUNTS
   nonstandard_int                  313 (  1.1%)
   raw_address_constant             302 (  1.0%)
   unrolled_strlen                  276 (  0.9%)
-  unrolled_memset                  245 (  0.8%)
+  unrolled_memset                  243 (  0.8%)
   undefined_data                   240 (  0.8%)
   suspect_float                    216 (  0.7%)
   warning_unreachable              157 (  0.5%)
@@ -83,11 +83,11 @@ SUSPECT TYPE COUNTS
   warning_max_restarts               1 (  0.0%)
 
 ====================================================================================================
-TYPE: pointer_cast (9493 occurrences)
+TYPE: pointer_cast (9496 occurrences)
 ====================================================================================================
 
 Unique patterns:
-  5624x  (int)&NAME used in byte-offset arithmetic
+  5626x  (int)&NAME used in byte-offset arithmetic
    136x  (CBoundingBox3D *)((int)pCVar3
    100x  (code **)((int)(this_ptr->base).vtable
     90x  (uint *)((int)pvVar5
@@ -1396,7 +1396,7 @@ Functions:
   wincore_winrun.cpp_winMain_FUN_00581080
 
 ====================================================================================================
-TYPE: pointer_truncation (8002 occurrences)
+TYPE: pointer_truncation (8004 occurrences)
 ====================================================================================================
 
 Unique patterns:
@@ -1863,6 +1863,7 @@ Functions:
   core_game.cpp_CGame_beginFadeOut_FUN_004bd660
   core_game.cpp_CGame_loadGame_FUN_004bdfb0
   core_game.cpp_CGame_playMusic_FUN_004c4a60
+  core_game.cpp_CGame_processCheatCodes_FUN_004bb100
   core_game.cpp_CGame_processFrame_FUN_004b6f30
   core_game.cpp_CGame_processPointAndClickControls_FUN_004c07b0
   core_game.cpp_CGame_renderIrisFade_FUN_004bd7d0
@@ -5767,11 +5768,11 @@ Functions:
   wincore_winrun.cpp_winMain_FUN_00581080
 
 ====================================================================================================
-TYPE: unrolled_memset (245 occurrences)
+TYPE: unrolled_memset (243 occurrences)
 ====================================================================================================
 
 Unique patterns:
-   243x  cascade_constant_fill
+   241x  cascade_constant_fill
      1x  STOSD.REP
      1x  STOSW.REP
 
@@ -5784,13 +5785,11 @@ Functions:
   core_bindevil.cpp_CBindEvil_ctor_FUN_0040f780
   core_bindevil.cpp_CBindEvil_fire_FUN_0040f840
   core_bird.cpp_CBird_process_FUN_0040fb40
-  core_bodypart.cpp_CBodyPart_ctor_FUN_00414750
   core_boneguy.cpp_CBaalSkel_process_FUN_00419b40
   core_boneguy.cpp_CBoneGuy_process_FUN_004179b0
   core_box.cpp_CBoundingBox3D_doesRayIntersect_FUN_0041e220
   core_box.cpp_CBox_processPhysics_FUN_0041b470
   core_box.cpp_CBox_updateTransform_FUN_0041b1d0
-  core_boxactor.cpp_CBoxActor_ctor_FUN_0041efe0
   core_boxactor.cpp_CLightActor_setupLightModel_FUN_004208d0
   core_bugs.cpp_CBugs_setup_FUN_00421060
   core_bugs.cpp_normalizeVector_FUN_004241c0

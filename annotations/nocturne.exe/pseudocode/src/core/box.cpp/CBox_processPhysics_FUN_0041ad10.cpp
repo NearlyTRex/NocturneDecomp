@@ -65,7 +65,6 @@ void __cdecl core_box_cpp_CBox_processPhysics_FUN_0041ad10(CBox *this_ptr,float 
   float local_34c;
   float local_348;
   CBox local_344;
-  float local_ec;
   float local_e8;
   float local_e4;
   float local_e0;
@@ -136,10 +135,10 @@ void __cdecl core_box_cpp_CBox_processPhysics_FUN_0041ad10(CBox *this_ptr,float 
                           &local_344.position,&local_344.scrape_points[3].local_position,(int *)0x0)
     ;
     if ((local_18 <= 0.0) || (1.0 <= local_18)) {
-      this_ptr[1].position.x = -9999.0;
+      this_ptr->ground_height = -9999.0;
     }
     else {
-      this_ptr[1].position.x =
+      this_ptr->ground_height =
            (local_344.position.y - local_344.scrape_points[7].previous_position.x) * local_18 +
            local_344.scrape_points[7].previous_position.x;
     }
@@ -153,7 +152,7 @@ void __cdecl core_box_cpp_CBox_processPhysics_FUN_0041ad10(CBox *this_ptr,float 
       }
       pCVar9 = (CVector3f *)((int)(pCVar9 + 4) + 4);
       pCVar8 = (CVector3f *)((int)(pCVar8 + 4) + 4);
-    } while (pCVar9 != (CVector3f *)&this_ptr[1].position.z);
+    } while (pCVar9 != (CVector3f *)&this_ptr[1].position.y);
     local_344.rotation_matrix.m[1].z = 0.0;
     local_344.rotation_matrix.m[1].x = 0.0;
     local_344.rotation_matrix.m[1].y = -this_ptr->mass * (float)32;
@@ -310,7 +309,7 @@ void __cdecl core_box_cpp_CBox_processPhysics_FUN_0041ad10(CBox *this_ptr,float 
     if (0 < this_ptr->scrape_point_count) {
       do {
         local_28 = pSVar11;
-        if (this_ptr[1].position.x <= pCVar13->scrape_points[0].transformed_position.y) {
+        if (this_ptr->ground_height <= pCVar13->scrape_points[0].transformed_position.y) {
           local_80 = pCVar9->x - local_6c->x;
           local_7c = pCVar9->y - local_6c->y;
           local_78 = pCVar9->z - local_6c->z;
@@ -335,9 +334,9 @@ void __cdecl core_box_cpp_CBox_processPhysics_FUN_0041ad10(CBox *this_ptr,float 
           }
           fVar1 = pCVar13->scrape_points[0].transformed_position.y;
           pCVar13->scrape_points[0].previous_position.y =
-               this_ptr[1].position.x + (float)0.5;
+               this_ptr->ground_height + (float)0.5;
           fVar2 = pCVar13->scrape_points[0].previous_position.y;
-          fVar3 = this_ptr[1].position.x;
+          fVar3 = this_ptr->ground_height;
           fVar4 = pCVar13->scrape_points[0].previous_position.y;
           pCVar13->scrape_points[0].raytrace_normal.x = 0.0;
           pCVar13->scrape_points[0].raytrace_normal.y = 1.0;
@@ -624,7 +623,7 @@ void __cdecl core_box_cpp_CBox_processPhysics_FUN_0041ad10(CBox *this_ptr,float 
       local_344.scrape_points[0].local_position.x = (pSVar11->local_position).x;
       local_344.scrape_points[0].local_position.y = (pSVar11->local_position).y;
       local_344.scrape_points[0].local_position.z = (pSVar11->local_position).z;
-      local_ec = (pSVar12->local_position).x;
+      local_344.ground_height = (pSVar12->local_position).x;
       local_e8 = (pSVar12->local_position).y;
       local_e4 = (pSVar12->local_position).z;
       local_344.linear_velocity_local.z = 0.0;
@@ -668,9 +667,9 @@ void __cdecl core_box_cpp_CBox_processPhysics_FUN_0041ad10(CBox *this_ptr,float 
            local_e4 * local_344.scrape_points[1].transformed_position.x;
       local_344.scrape_points[2].local_position.z =
            local_e4 * local_344.scrape_points[1].local_position.z -
-           local_ec * local_344.scrape_points[1].transformed_position.y;
+           local_344.ground_height * local_344.scrape_points[1].transformed_position.y;
       local_344.scrape_points[2].transformed_position.x =
-           local_ec * local_344.scrape_points[1].transformed_position.x -
+           local_344.ground_height * local_344.scrape_points[1].transformed_position.x -
            local_e8 * local_344.scrape_points[1].local_position.z;
       pCVar9->x = pCVar9->x + local_344.scrape_points[2].local_position.y;
       (this_ptr->angular_momentum).y =
@@ -770,7 +769,7 @@ void __cdecl core_box_cpp_CBox_processPhysics_FUN_0041ad10(CBox *this_ptr,float 
       pCVar13 = this_ptr;
       if (0 < this_ptr->scrape_point_count) {
         do {
-          if (ABS(pCVar13->scrape_points[0].transformed_position.y - this_ptr[1].position.x) <
+          if (ABS(pCVar13->scrape_points[0].transformed_position.y - this_ptr->ground_height) <
               (float)0.10000000000000001) {
             iVar16 = iVar16 + 1;
           }

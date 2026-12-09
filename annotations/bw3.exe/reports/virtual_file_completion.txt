@@ -1082,7 +1082,7 @@ FILES AT 50-89%
            - core_curtain.cpp_CCurtain_getBoundingBox_FUN_004483a0 (25 lines) [shadow_pointer_walk, unrolled_memcpy]
    57.6% | core/boxactor.cpp
          19/33 clean, 14 remaining
-           - core_boxactor.cpp_CBoxActor_ctor_FUN_0041efe0 (44 lines) [negative_offset, pointer_cast, suspect_float, unrolled_memset]
+           - core_boxactor.cpp_CBoxActor_ctor_FUN_0041efe0 (44 lines) [negative_offset, pointer_cast, suspect_float]
            - core_boxactor.cpp_CBoxActor_setupPhysicsBox_FUN_0041f1e0 (76 lines) [pointer_cast, pointer_truncation, stack_alignment_array, undefined_data, unrolled_memcpy]
            - core_boxactor.cpp_CBoxActor_process_FUN_0041f360 (214 lines) [bitcast_double_pair, pointer_cast, pointer_truncation, stack_alignment_array, unknown_field, unrolled_memcpy]
            - core_boxactor.cpp_CBoxActor_renderOpaque_FUN_0041f8e0 (44 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
@@ -1521,7 +1521,7 @@ FILES AT 50-89%
            - core_game.cpp_CGame_processHotkeys_FUN_004ba540 (282 lines) [stack_param, stack_ref, unrolled_strcpy]
            - core_game.cpp_checkCheatCode_FUN_004baf50 (32 lines) [unrolled_strlen]
            - core_game.cpp_scaleBoneRecursive_FUN_004bb090 (20 lines) [shadow_pointer_walk]
-           - core_game.cpp_CGame_processCheatCodes_FUN_004bb100 (1576 lines) [concat_reconstruction, nonstandard_int, pointer_cast, shadow_pointer_walk, stack_alignment_array, unresolved_funcptr, unrolled_strcpy, unrolled_strlen, warning_type_propagation]
+           - core_game.cpp_CGame_processCheatCodes_FUN_004bb100 (1576 lines) [concat_reconstruction, nonstandard_int, pointer_cast, pointer_truncation, shadow_pointer_walk, stack_alignment_array, unresolved_funcptr, unrolled_strcpy, unrolled_strlen, warning_type_propagation]
            - core_game.cpp_CGame_beginFadeOut_FUN_004bd660 (95 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unrolled_memcpy]
            - core_game.cpp_calculateIrisFadeCenter_FUN_004bd6a0 (91 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unrolled_memcpy]
            - core_game.cpp_CGame_renderIrisFade_FUN_004bd7d0 (42 lines) [bit_int_float_compare, pointer_cast, pointer_truncation]
@@ -2010,7 +2010,7 @@ FILES BELOW 50%
    46.2% | core/bodypart.cpp
          18/39 clean, 21 remaining
            - core_bodypart.cpp_createBodyPart_FUN_00414550 (72 lines) [unrolled_memcpy]
-           - core_bodypart.cpp_CBodyPart_ctor_FUN_00414750 (35 lines) [negative_offset, pointer_cast, pointer_truncation, suspect_float, unrolled_memset]
+           - core_bodypart.cpp_CBodyPart_ctor_FUN_00414750 (35 lines) [negative_offset, pointer_cast, pointer_truncation, suspect_float]
            - core_bodypart.cpp_CBodyPart_dtor_FUN_00414880 (25 lines) [negative_offset]
            - core_bodypart.cpp_CBodyPart_setCounts_FUN_00414910 (32 lines) [alloc_magic_size]
            - core_bodypart.cpp_CBodyPart_renderGeometry_FUN_00414a60 (51 lines) [pointer_cast]
@@ -2108,7 +2108,7 @@ FILES BELOW 50%
            - core_enemy.cpp_CEnemy_randomize_FUN_0048a220 (19 lines) [stack_param]
    45.5% | core/simbox.cpp
          5/11 clean, 6 remaining
-           - core_simbox.cpp_CSimBox_ctor_FUN_005471c0 (37 lines) [negative_offset, pointer_cast, pointer_truncation]
+           - core_simbox.cpp_CSimBox_ctor_FUN_005471c0 (36 lines) [negative_offset, pointer_cast, pointer_truncation]
            - core_simbox.cpp_CSimBox_setup_FUN_00547280 (74 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, tautological_addr_guard, unrolled_memcpy]
            - core_simbox.cpp_CSimBox_process_FUN_005473c0 (84 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unrolled_memcpy, warning_type_propagation]
            - core_simbox.cpp_CSimBox_renderOpaque_FUN_005475a0 (29 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]

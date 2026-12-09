@@ -31,7 +31,8 @@ The other types, each section keyed "*" or by program like "enums":
                         "ret": "int", "params": [["CSoundDevice *", "this_ptr"]]}}},
     "structs":      {"bw1.exe": {"SReverbSettings": {"size": "0xc", "category": "/Nocturne/Struct/Game",
                         "fields": [["0x0", "float", "volume"], ["0x4", "float", "decay_time"]]}}},
-    "globals":      {"nocedit.exe": [["03f693e8", "SReverbSettings"]]}
+    "globals":      {"nocedit.exe": [["03f693e8", "SReverbSettings"]]},
+    "cleared":      {"bw1.exe": [["CBoxActor", "0x5ec", "ground_height"]]}
 
 A type rename renames whatever single type has the old name (not a pointer or array), once
 nothing has the new one. "absent" names types that must be gone. A function definition is
@@ -41,7 +42,9 @@ convention the program does not define is reported, and the definition keeps its
 its size and every defined field, at its offset, with its type and name. --apply creates a
 missing one, and rebuilds one that differs to exactly the spec's fields, keeping the comment
 of a field the spec keeps at the same offset. A global is checked for the data type at its
-address, and --apply puts it there.
+address, and --apply puts it there. A cleared field is one that must no longer start at its
+offset under its name, as when a member grows over it; --apply leaves its bytes undefined,
+before the structs are laid out, so refit_embedded_members.py can grow the member over them.
 
     python3 scripts/Python/apply_type_spec.py <project_dir> <project_name> <program> <spec.json>
     python3 scripts/Python/apply_type_spec.py ... --apply
@@ -337,6 +340,25 @@ def check_structs(dtm, structs, apply, cache):
     return problems, changes
 
 
+# One line per field still starting at its offset under its name; with apply, its bytes cleared
+def check_cleared(dtm, rows, apply):
+    problems, changes = [], []
+    for struct_name, offset_text, field_name in rows:
+        where = f"field {struct_name}+{offset_text} {field_name}"
+        struct, component, why = find_component(dtm, struct_name, int(offset_text, 16))
+        if why == "no field starts there" or (component is not None and component.getFieldName() != field_name):
+            continue
+        if why:
+            problems.append(f"{where}: {why}")
+            continue
+        if apply:
+            struct.clearAtOffset(component.getOffset())
+            changes.append(f"{where} cleared")
+        else:
+            problems.append(f"{where}: still there, want it cleared")
+    return problems, changes
+
+
 # One line per global whose data type differs; with apply, the spec's type is put there
 def check_globals(program, rows, apply, cache):
     dtm = program.getDataTypeManager()
@@ -418,6 +440,7 @@ def run(program, spec, program_name, apply):
     funcdefs = section(spec, "funcdefs", program_name)
     structs = section(spec, "structs", program_name)
     global_rows = section(spec, "globals", program_name)
+    cleared = section(spec, "cleared", program_name)
     cache = {}
     changes = []
     if apply:
@@ -430,6 +453,8 @@ def run(program, spec, program_name, apply):
             # before the structs whose fields point to them
             changes += check_renames(dtm, renames, True)[1]
             changes += check_funcdefs(dtm, funcdefs, True, cache)[1]
+            # Cleared before a struct grows, so the bytes are free for its holders' fields
+            changes += check_cleared(dtm, cleared, True)[1]
             changes += check_structs(dtm, structs, True, cache)[1]
             changes += check_fields(dtm, fields, True, cache)[1]
             changes += check_globals(program, global_rows, True, cache)[1]
@@ -439,7 +464,8 @@ def run(program, spec, program_name, apply):
         report("fixed", changes)
     problems = (check_enums(dtm, enums) + check_renames(dtm, renames, False)[0]
                 + check_absent(dtm, section(spec, "absent", program_name))
-                + check_funcdefs(dtm, funcdefs, False, cache)[0] + check_structs(dtm, structs, False, cache)[0]
+                + check_funcdefs(dtm, funcdefs, False, cache)[0] + check_cleared(dtm, cleared, False)[0]
+                + check_structs(dtm, structs, False, cache)[0]
                 + check_fields(dtm, fields, False)[0] + check_globals(program, global_rows, False, cache)[0])
     report("DIFFERS", problems)
     if changes:

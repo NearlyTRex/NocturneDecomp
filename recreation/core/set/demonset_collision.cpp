@@ -4,6 +4,8 @@
 #include "core/actor/demonactor.h"
 #include "core/actor/notported.h"
 #include "core/box/boundingbox3d.h"
+#include "core/charactr/character.h"
+#include "core/charactr/damageinfo.h"
 #include "core/dtrace/demonraytrace.h"
 #include "core/set/demonset.h"
 
@@ -138,6 +140,25 @@ void CDemonSet::transferVoxelShadow(CDemonActor &actor) {
     actor.getBoundingBox(&box);
     owners_.raytrace.transferShadowVoxels(actor.getLocation().position, actor.getOrientation(),
                                           box.min, box.max);
+}
+
+const IRayGeometry &CDemonSet::getGeometry() const {
+    return owners_.raytrace;
+}
+
+// Each character is given its own copy of the blow, which it may change as it takes it.
+// nocedit 0x005742b0
+// bw1 0x00559350
+// bw2 0x00537f30
+// bw3 0x0053ed10
+void CDemonSet::notifyDamageListeners(const common::CVector3f &start, const common::CVector3f &end,
+                                      const SDamageInfo &damage_info) {
+    common::CVector3f line_start = start;
+    common::CVector3f line_end = end;
+    for (CCharacter *character : characters_) {
+        SDamageInfo blow = damage_info;
+        character->testDamageLine(&line_start, &line_end, &blow, nullptr);
+    }
 }
 
 } // namespace nocturne::core

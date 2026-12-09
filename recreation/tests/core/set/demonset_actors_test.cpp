@@ -1,5 +1,6 @@
 #include "common/math/vector3f.h"
 #include "core/actor/demonactor.h"
+#include "core/charactr/damageinfo.h"
 #include "core/game/game.h"
 #include "core/npc/npc.h"
 #include "core/platfrm/platform.h"
@@ -73,6 +74,52 @@ TEST_F(CDemonSetActorsTest, ActorsAreSortedByWhatTheyAreAndWhetherTheyAreDrawn) 
     EXPECT_THAT(set_.getEnemies(), ElementsAre(&zombie));
     EXPECT_THAT(set_.getWaypoints(), ElementsAre(&waypoint));
     EXPECT_THAT(set_.getThreats(), ElementsAre(&zombie, &aimed_at));
+}
+
+// A character that keeps the lines it was asked to test a blow along.
+class CBlowWitness : public CNPC {
+public:
+    using CNPC::CNPC;
+
+    int testDamageLine(common::CVector3f *start, common::CVector3f *end, SDamageInfo *damage_info,
+                       common::CVector3f *out_hit) override {
+        starts.push_back(*start);
+        ends.push_back(*end);
+        damages.push_back(damage_info->damage_amount);
+        hits.push_back(out_hit);
+        damage_info->damage_amount = 0.0F;
+        return 0;
+    }
+
+    std::vector<common::CVector3f> starts;
+    std::vector<common::CVector3f> ends;
+    std::vector<float> damages;
+    std::vector<common::CVector3f *> hits;
+};
+
+// Each character is handed its own copy of the blow, so what one takes leaves the next's whole.
+TEST_F(CDemonSetActorsTest, EveryCharacterIsAskedWhetherABlowsLineMeetsIt) {
+    CBlowWitness first{classes_.get()};
+    CBlowWitness second{classes_.get()};
+    CTestActor plain{kTestBaseType};
+    set_.setActors({&first, &plain, &second});
+    set_.buildActorTypeLists();
+    SDamageInfo blow;
+    blow.damage_amount = 12.0F;
+    const common::CVector3f start{.x = 1.0F, .y = 2.0F, .z = 3.0F};
+    const common::CVector3f end{.x = 4.0F, .y = 5.0F, .z = 6.0F};
+    set_.notifyDamageListeners(start, end, blow);
+    for (const CBlowWitness *each : {&first, &second}) {
+        ASSERT_EQ(each->starts.size(), 1U);
+        EXPECT_TRUE(each->starts[0].equals(start));
+        EXPECT_TRUE(each->ends[0].equals(end));
+        EXPECT_EQ(each->damages[0], 12.0F);
+        EXPECT_EQ(each->hits[0], nullptr);
+    }
+}
+
+TEST_F(CDemonSetActorsTest, WhatMovesInTheSetMeetsItsRaytracedGeometry) {
+    EXPECT_EQ(&set_.getGeometry(), &set_parts_.raytrace);
 }
 
 TEST_F(CDemonSetActorsTest, SortingAgainStartsTheListsOver) {

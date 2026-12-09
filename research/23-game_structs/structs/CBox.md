@@ -4,11 +4,11 @@ Category `/Nocturne/Class/Game`.
 
 | build | size | state | RTTI size |
 |---|---:|---|---:|
-| nocedit | 600 | fields | — |
-| nocturne | 600 | fields | — |
-| bw1 | 600 | fields | — |
-| blairwitch2 | 600 | fields | — |
-| bw3 | 600 | fields | — |
+| nocedit | 604 | fields | — |
+| nocturne | 604 | fields | — |
+| bw1 | 604 | fields | — |
+| blairwitch2 | 604 | fields | — |
+| bw3 | 604 | fields | — |
 
 ## Fields
 
@@ -33,3 +33,4 @@ Offsets in hex; blank where the build's layout does not have the field.
 | `scrape_point_count` | `int` | 0xb0 | 0xb0 | 0xb0 | 0xb0 | 0xb0 |
 | `scrape_points` | `SScrape[8]` | 0xb4 | 0xb4 | 0xb4 | 0xb4 | 0xb4 |
 | `is_valid` | `int` | 0x254 | 0x254 | 0x254 | 0x254 | 0x254 |
+| `ground_height` | `float` | 0x258 | 0x258 | 0x258 | 0x258 | 0x258 |

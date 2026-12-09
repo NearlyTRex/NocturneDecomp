@@ -6,11 +6,12 @@
 #include "core/actor/actor_functions.h"
 #include "core/actor/actorarchive.h"
 #include "core/actor/actorrenderowners.h"
+#include "core/actor/actorset.h"
 #include "core/actor/demonactortype.h"
-#include "core/actor/notported.h"
 #include "core/box/actorphysicsbox.h"
 #include "core/box/boundingbox3d.h"
 #include "core/box/box.h"
+#include "core/charactr/damageinfo.h"
 #include "core/dmodel/keyframedmodel.h"
 #include "core/dmodel/keyframedmodelinstance.h"
 #include "engine/drender/demonrenderer.h"
@@ -200,11 +201,6 @@ void CBoxActor::setupPhysicsBox() {
 // The frame moves on, the box turns and its loop plays on. A box nobody carries that has weight
 // then moves with its physics. BW1-3 store z's turn as a float before scaling it, which is less
 // exact; every game keeps nocedit's.
-// deferred: a box nobody carries that has weight turned as its physics box is, and placed so its
-//   frame's centre sits at the box's, with CBox::process
-// deferred: a box the physics moves faster than three units a second harming what lies between
-//   where it was and where it is, by its speed times its weight times 0.2, with CBox::process and
-//   CDemonSet::notifyDamageListeners
 // deferred: BW3's fade, started once its fade event's condition holds and its timer run down
 //   each frame, with BW3's box fading
 // nocedit 0x004219e0
@@ -215,8 +211,47 @@ void CBoxActor::process(float delta_time) {
     spin(delta_time);
     keepLoopPlaying();
     if (carrier_ == nullptr && weight_in_pounds_ > 0.0F) {
-        quitNotPorted("CBox", "process");
+        fall(delta_time);
     }
+}
+
+// The box moves with its physics, turned as the physics box is and placed so its frame's centre
+// sits at the box's. Faster than three units a second, it harms whoever lies between where it was
+// and where it is, by its speed times its weight times 0.2.
+void CBoxActor::fall(float delta_time) {
+    CLocation location = getLocation();
+    const common::CVector3f was = location.position;
+    physics_box_.process(delta_time, classes_.getSet().getGeometry());
+    setOrientation(physics_box_.getOrientation());
+    updateOrientationMatrix();
+    CBoundingBox3D bounds;
+    getBoundingBox(&bounds);
+    constexpr float kHalf = 0.5F;
+    common::CVector3f off_centre{.x = -((bounds.min.x + bounds.max.x) * kHalf),
+                                 .y = -((bounds.min.y + bounds.max.y) * kHalf),
+                                 .z = -((bounds.min.z + bounds.max.z) * kHalf)};
+    common::CVector3f centre_offset;
+    transformVector(&centre_offset, &off_centre);
+    const common::CVector3f &centre = physics_box_.getPosition();
+    location.position = {.x = centre.x + centre_offset.x,
+                         .y = centre.y + centre_offset.y,
+                         .z = centre.z + centre_offset.z};
+    setLocation(location);
+    const common::CVector3f &velocity = physics_box_.getLinearVelocity();
+    const auto x = static_cast<double>(velocity.x);
+    const auto y = static_cast<double>(velocity.y);
+    const auto z = static_cast<double>(velocity.z);
+    const double speed = std::sqrt((z * z) + (x * x) + (y * y));
+    constexpr double kHarmfulSpeed = 3.0;
+    if (!(speed > kHarmfulSpeed)) {
+        return;
+    }
+    constexpr float kHarmShare = 0.2F;
+    SDamageInfo blow;
+    blow.damage_amount = static_cast<float>(speed * weight_in_pounds_ * kHarmShare);
+    blow.attacker = this;
+    blow.wielder = this;
+    classes_.getSet().notifyDamageListeners(was, location.position, blow);
 }
 
 // A loop that has stopped starts again at a random point in its sample. Whether it still plays

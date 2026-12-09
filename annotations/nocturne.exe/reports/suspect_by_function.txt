@@ -2020,7 +2020,7 @@ core_bodypart.cpp_CBodyPart_archive_FUN_00416570 (46 suspects)
   Line 98 [pointer_cast]: *(uint *)((int)&pSVar5->vertices[2].texture_v + local_18));
 
 ====================================================================================================
-core_bodypart.cpp_CBodyPart_ctor_FUN_00415d20 (30 suspects)
+core_bodypart.cpp_CBodyPart_ctor_FUN_00415d20 (31 suspects)
   File: core/bodypart.cpp
 ====================================================================================================
   Line 11 [pointer_truncation]: ((void *)((int)&pCVar1[1].previous_transform_state.orientation + 4),3,
@@ -2030,35 +2030,36 @@ core_bodypart.cpp_CBodyPart_ctor_FUN_00415d20 (30 suspects)
   Line 14 [pointer_truncation]: ((void *)((int)pvVar2 + 0x4c0),2,&g_SBodyPartFireTypeInfo_0059a840);
   Line 15 [pointer_cast]: pCVar3 = core_box_cpp_CBox_ctor_FUN_0041a610((CBox *)((int)pvVar2 + 0x56c));
   Line 15 [pointer_truncation]: pCVar3 = core_box_cpp_CBox_ctor_FUN_0041a610((CBox *)((int)pvVar2 + 0x56c));
-  Line 16 [negative_offset]: pCVar3[-5].linear_velocity_local.y = (float)&g_CBodyPartVTable;
-  Line 18 [negative_offset]: pCVar3[-5].angular_velocity.x = 0.0;
-  Line 19 [negative_offset]: pCVar3[-5].angular_velocity.y = 0.0;
-  Line 20 [negative_offset]: pCVar3[-5].angular_velocity.z = 0.0;
-  Line 21 [negative_offset]: pCVar3[-5].angular_velocity_temp.x = 0.0;
-  Line 22 [negative_offset]: pCVar3[-5].angular_velocity_temp.y = 0.0;
-  Line 23 [negative_offset]: pCVar3[-5].angular_velocity_temp.z = 0.0;
-  Line 24 [negative_offset]: pCVar3[-5].angular_momentum.x = 0.0;
-  Line 25 [negative_offset]: pCVar3[-5].linear_velocity_local.z = 0.0;
-  Line 26 [negative_offset]: pCVar3[-5].scrape_points[4].local_position.x = 0.0;
-  Line 27 [negative_offset]: pCVar3[-5].scrape_points[3].raytrace_normal.z = pCVar3[-5].scrape_points[4].local_position.x;
-  Line 27 [negative_offset]: pCVar3[-5].scrape_points[3].raytrace_normal.z = pCVar3[-5].scrape_points[4].local_position.x;
-  Line 28 [negative_offset]: pCVar3[-5].scrape_points[3].raytrace_normal.y = pCVar3[-5].scrape_points[3].raytrace_normal.z;
-  Line 28 [negative_offset]: pCVar3[-5].scrape_points[3].raytrace_normal.y = pCVar3[-5].scrape_points[3].raytrace_normal.z;
-  Line 29 [negative_offset]: pCVar3[-3].scrape_points[4].transformed_position.z = 0.0;
-  Line 30 [negative_offset]: pCVar3[-5].scrape_points[4].local_position.y = 0.0;
-  Line 31 [negative_offset]: pCVar3[-1].scrape_points[7].raytrace_normal.x = 5.0;
-  Line 32 [negative_offset]: pCVar3[-1].scrape_points[7].raytrace_intersection = 0.0;
-  Line 33 [negative_offset]: pCVar3[-1].scrape_points[7].raytrace_normal.y = 9.18341e-41;
-  Line 33 [suspect_float]: pCVar3[-1].scrape_points[7].raytrace_normal.y = 9.18341e-41;
-  Line 35 [negative_offset]: pCVar3[-1].scrape_points[7].raytrace_normal.z = 0.0;
-  Line 36 [negative_offset]: pCVar3[-1].is_valid = 0;
-  Line 37 [negative_offset]: return (CBodyPart *)&pCVar3[-6].scrape_points[3].transformed_position;
+  Line 16 [negative_offset]: pCVar3[-5].linear_momentum.x = (float)&g_CBodyPartVTable;
+  Line 18 [negative_offset]: pCVar3[-5].angular_velocity_temp.z = 0.0;
+  Line 19 [negative_offset]: pCVar3[-5].angular_momentum.x = 0.0;
+  Line 20 [negative_offset]: pCVar3[-5].angular_momentum.y = 0.0;
+  Line 21 [negative_offset]: pCVar3[-5].angular_momentum.z = 0.0;
+  Line 22 [negative_offset]: pCVar3[-5].mass = 0.0;
+  Line 23 [negative_offset]: pCVar3[-5].moment_of_inertia.x = 0.0;
+  Line 24 [negative_offset]: pCVar3[-5].moment_of_inertia.y = 0.0;
+  Line 25 [negative_offset]: pCVar3[-5].linear_momentum.y = 0.0;
+  Line 26 [negative_offset]: pCVar3[-5].scrape_points[4].transformed_position.z = 0.0;
+  Line 26 [unrolled_memset]: pCVar3[-5].scrape_points[4].transformed_position.z = 0.0;
+  Line 27 [negative_offset]: pCVar3[-5].scrape_points[4].transformed_position.y =
+  Line 28 [negative_offset]: pCVar3[-5].scrape_points[4].transformed_position.z;
+  Line 29 [negative_offset]: pCVar3[-5].scrape_points[4].transformed_position.x =
+  Line 30 [negative_offset]: pCVar3[-5].scrape_points[4].transformed_position.y;
+  Line 31 [negative_offset]: pCVar3[-3].scrape_points[4].previous_position.z = 0.0;
+  Line 32 [negative_offset]: pCVar3[-5].scrape_points[4].previous_position.x = 0.0;
+  Line 33 [negative_offset]: pCVar3[-1].scrape_points[7].raytrace_normal.y = 5.0;
+  Line 34 [negative_offset]: pCVar3[-1].scrape_points[7].raytrace_normal.x = 0.0;
+  Line 35 [negative_offset]: pCVar3[-1].scrape_points[7].raytrace_normal.z = 9.18341e-41;
+  Line 35 [suspect_float]: pCVar3[-1].scrape_points[7].raytrace_normal.z = 9.18341e-41;
+  Line 37 [negative_offset]: pCVar3[-1].is_valid = 0;
+  Line 38 [negative_offset]: pCVar3[-1].ground_height = 0.0;
+  Line 39 [negative_offset]: return (CBodyPart *)&pCVar3[-6].scrape_points[3].raytrace_intersection;
 
 ====================================================================================================
 core_bodypart.cpp_CBodyPart_dtor_FUN_00415e40 (3 suspects)
   File: core/bodypart.cpp
 ====================================================================================================
-  Line 20 [negative_offset]: ((SBodyPartFire *)&pCVar1[-3].scrape_points[4].previous_position,0);
+  Line 20 [negative_offset]: ((SBodyPartFire *)&pCVar1[-3].scrape_points[4].raytrace_intersection,0);
   Line 22 [negative_offset]: ((SBodyPartModel *)(pSVar2[-2].flame.base.create_event + 0xc),0);
   Line 25 [negative_offset]: ((CDemonActor *)(pSVar3[-2].model.model_name + 0x10),1);
 
@@ -2493,38 +2494,38 @@ core_box.cpp_CBox_loadFromFile_FUN_0041c850 (1 suspect)
 core_box.cpp_CBox_processPhysics_FUN_0041ad10 (32 suspects)
   File: core/box.cpp
 ====================================================================================================
-  Line 119 [unrolled_memcpy]: local_344.position.x = (this_ptr->position).x;
-  Line 125 [unknown_field]: local_344.position.y = local_344.position.y + 1.6145507525740408e-314._0_4_;
-  Line 143 [unrolled_memcpy]: pCVar8->x = pCVar9->x;
-  Line 147 [pointer_cast]: pCVar9 = (CVector3f *)((int)(pCVar9 + 4) + 4);
-  Line 147 [pointer_truncation]: pCVar9 = (CVector3f *)((int)(pCVar9 + 4) + 4);
-  Line 147 [shadow_pointer_walk]: pCVar9 = (CVector3f *)((int)(pCVar9 + 4) + 4);
-  Line 148 [pointer_cast]: pCVar8 = (CVector3f *)((int)(pCVar8 + 4) + 4);
-  Line 148 [pointer_truncation]: pCVar8 = (CVector3f *)((int)(pCVar8 + 4) + 4);
-  Line 148 [shadow_pointer_walk]: pCVar8 = (CVector3f *)((int)(pCVar8 + 4) + 4);
-  Line 177 [unrolled_memset]: (this_ptr->linear_momentum).z = 0.0;
-  Line 180 [unrolled_memset]: (this_ptr->angular_momentum).z = 0.0;
-  Line 198 [unrolled_memcpy]: (this_ptr->linear_velocity_local).x = pCVar9->x;
-  Line 262 [unrolled_memcpy]: for (iVar10 = 10; iVar10 != 0; iVar10 = iVar10 + -1) {
-  Line 265 [pointer_cast]: pCVar15 = (CMatrix3x3f *)((int)pCVar15 + (uint)bVar17 * -8 + 4);
-  Line 265 [pointer_truncation]: pCVar15 = (CMatrix3x3f *)((int)pCVar15 + (uint)bVar17 * -8 + 4);
-  Line 271 [unrolled_memcpy]: (this_ptr->orientation).x = pCVar9->x;
-  Line 293 [pointer_cast]: pCVar9 = (CVector3f *)((int)(pCVar9 + 4) + 4);
-  Line 293 [pointer_truncation]: pCVar9 = (CVector3f *)((int)(pCVar9 + 4) + 4);
-  Line 293 [shadow_pointer_walk]: pCVar9 = (CVector3f *)((int)(pCVar9 + 4) + 4);
-  Line 325 [unrolled_memcpy]: local_6c->x = pCVar9->x;
-  Line 342 [shadow_pointer_walk]: pCVar9 = (CVector3f *)&pCVar9[4].y;
-  Line 344 [shadow_pointer_walk]: local_6c = (CVector3f *)&local_6c[4].y;
-  Line 346 [shadow_pointer_walk]: pCVar13 = (CBox *)&(pCVar13->rotation_matrix).m[2].y;
+  Line 118 [unrolled_memcpy]: local_344.position.x = (this_ptr->position).x;
+  Line 124 [unknown_field]: local_344.position.y = local_344.position.y + 1.6145507525740408e-314._0_4_;
+  Line 142 [unrolled_memcpy]: pCVar8->x = pCVar9->x;
+  Line 146 [pointer_cast]: pCVar9 = (CVector3f *)((int)(pCVar9 + 4) + 4);
+  Line 146 [pointer_truncation]: pCVar9 = (CVector3f *)((int)(pCVar9 + 4) + 4);
+  Line 146 [shadow_pointer_walk]: pCVar9 = (CVector3f *)((int)(pCVar9 + 4) + 4);
+  Line 147 [pointer_cast]: pCVar8 = (CVector3f *)((int)(pCVar8 + 4) + 4);
+  Line 147 [pointer_truncation]: pCVar8 = (CVector3f *)((int)(pCVar8 + 4) + 4);
+  Line 147 [shadow_pointer_walk]: pCVar8 = (CVector3f *)((int)(pCVar8 + 4) + 4);
+  Line 176 [unrolled_memset]: (this_ptr->linear_momentum).z = 0.0;
+  Line 179 [unrolled_memset]: (this_ptr->angular_momentum).z = 0.0;
+  Line 197 [unrolled_memcpy]: (this_ptr->linear_velocity_local).x = pCVar9->x;
+  Line 261 [unrolled_memcpy]: for (iVar10 = 10; iVar10 != 0; iVar10 = iVar10 + -1) {
+  Line 264 [pointer_cast]: pCVar15 = (CMatrix3x3f *)((int)pCVar15 + (uint)bVar17 * -8 + 4);
+  Line 264 [pointer_truncation]: pCVar15 = (CMatrix3x3f *)((int)pCVar15 + (uint)bVar17 * -8 + 4);
+  Line 270 [unrolled_memcpy]: (this_ptr->orientation).x = pCVar9->x;
+  Line 292 [pointer_cast]: pCVar9 = (CVector3f *)((int)(pCVar9 + 4) + 4);
+  Line 292 [pointer_truncation]: pCVar9 = (CVector3f *)((int)(pCVar9 + 4) + 4);
+  Line 292 [shadow_pointer_walk]: pCVar9 = (CVector3f *)((int)(pCVar9 + 4) + 4);
+  Line 324 [unrolled_memcpy]: local_6c->x = pCVar9->x;
+  Line 341 [shadow_pointer_walk]: pCVar9 = (CVector3f *)&pCVar9[4].y;
+  Line 343 [shadow_pointer_walk]: local_6c = (CVector3f *)&local_6c[4].y;
+  Line 345 [shadow_pointer_walk]: pCVar13 = (CBox *)&(pCVar13->rotation_matrix).m[2].y;
   Line 413 [unrolled_memcpy]: // 0041b26d: MOVSD.REP ES:EDI,ESI
-  Line 434 [unrolled_memset]: (this_ptr->angular_velocity).z = 0.0;
-  Line 463 [unrolled_memcpy]: local_8c.x = pCVar9->x;
-  Line 533 [unrolled_memcpy]: local_344.orientation.x = pCVar9->x;
-  Line 584 [unrolled_memset]: (this_ptr->angular_velocity).z = 0.0;
-  Line 617 [unrolled_memcpy]: local_344.scrape_points[0].local_position.x = (pSVar11->local_position).x;
-  Line 682 [pointer_cast]: iVar16 = *(int *)((int)local_3d0 + iVar10);
-  Line 753 [unrolled_memset]: (this_ptr->angular_velocity).z = 0.0;
-  Line 771 [shadow_pointer_walk]: pCVar13 = (CBox *)&(pCVar13->rotation_matrix).m[2].y;
+  Line 433 [unrolled_memset]: (this_ptr->angular_velocity).z = 0.0;
+  Line 462 [unrolled_memcpy]: local_8c.x = pCVar9->x;
+  Line 532 [unrolled_memcpy]: local_344.orientation.x = pCVar9->x;
+  Line 583 [unrolled_memset]: (this_ptr->angular_velocity).z = 0.0;
+  Line 616 [unrolled_memcpy]: local_344.scrape_points[0].local_position.x = (pSVar11->local_position).x;
+  Line 681 [pointer_cast]: iVar16 = *(int *)((int)local_3d0 + iVar10);
+  Line 752 [unrolled_memset]: (this_ptr->angular_velocity).z = 0.0;
+  Line 770 [shadow_pointer_walk]: pCVar13 = (CBox *)&(pCVar13->rotation_matrix).m[2].y;
 
 ====================================================================================================
 core_box.cpp_CBox_setupCorners_FUN_0041a6e0 (1 suspect)
@@ -2571,39 +2572,38 @@ core_boxactor.cpp_CBoxActor_constrainToExtents_FUN_0041f190 (2 suspects)
   Line 30 [unrolled_memcpy]: (this_ptr->base).location.position.x = pCVar1->x;
 
 ====================================================================================================
-core_boxactor.cpp_CBoxActor_ctor_FUN_0041e300 (24 suspects)
+core_boxactor.cpp_CBoxActor_ctor_FUN_0041e300 (23 suspects)
   File: core/boxactor.cpp
 ====================================================================================================
   Line 12 [pointer_cast]: pCVar3 = core_box_cpp_CBox_ctor_FUN_0041a610((CBox *)(pCVar2[1].model_name + 0x48));
-  Line 13 [negative_offset]: pCVar3[-1].rotation_matrix.m[0].x = (float)&g_CBoxActorVTable;
-  Line 14 [negative_offset]: pCVar3[-1].is_valid = 0;
-  Line 15 [negative_offset]: pCVar3[-1].scrape_points[5].previous_position.x = 20.0;
-  Line 16 [negative_offset]: pCVar3[-1].scrape_points[5].previous_position.y = 0.0;
-  Line 17 [negative_offset]: pCVar3[-1].scrape_points[5].transformed_position.z = 0.0;
-  Line 17 [unrolled_memset]: pCVar3[-1].scrape_points[5].transformed_position.z = 0.0;
-  Line 18 [negative_offset]: pCVar3[-1].scrape_points[5].transformed_position.y =
-  Line 19 [negative_offset]: pCVar3[-1].scrape_points[5].transformed_position.z;
-  Line 20 [negative_offset]: pCVar3[-1].scrape_points[5].transformed_position.x =
-  Line 21 [negative_offset]: pCVar3[-1].scrape_points[5].transformed_position.y;
-  Line 22 [negative_offset]: *(byte *)&pCVar3[-1].scrape_points[4].transformed_position.z = 0;
-  Line 23 [negative_offset]: *(byte *)&pCVar3[-1].scrape_points[4].raytrace_normal.x = 0;
-  Line 24 [negative_offset]: pCVar3[-1].scrape_points[5].local_position.z = 0.0;
-  Line 25 [negative_offset]: pCVar3[-1].scrape_points[5].previous_position.z = 0.0;
-  Line 26 [negative_offset]: pCVar3[-1].scrape_points[5].raytrace_normal.x = 0.0;
-  Line 27 [negative_offset]: pCVar3[-1].scrape_points[5].raytrace_intersection = 0.0;
-  Line 28 [negative_offset]: pCVar3[-1].scrape_points[5].raytrace_normal.y = 0.0;
-  Line 29 [negative_offset]: *(byte *)&pCVar3[-1].scrape_points[6].local_position.y = 0;
-  Line 30 [negative_offset]: pCVar3[-1].scrape_points[5].raytrace_normal.z = 0.0;
-  Line 33 [negative_offset]: ((CKeyFramedModelInstance *)&pCVar3[-1].rotation_matrix.m[0].y,"question.kfm");
-  Line 35 [suspect_float]: pCVar3[1].position.z = 1.4013e-45;
-  Line 36 [suspect_float]: pCVar3[1].orientation.x = 1.4013e-45;
-  Line 41 [negative_offset]: return (CBoxActor *)&pCVar3[-2].scrape_points[2].local_position.z;
+  Line 13 [negative_offset]: pCVar3[-1].rotation_matrix.m[0].y = (float)&g_CBoxActorVTable;
+  Line 14 [negative_offset]: pCVar3[-1].ground_height = 0.0;
+  Line 15 [negative_offset]: pCVar3[-1].scrape_points[5].previous_position.y = 20.0;
+  Line 16 [negative_offset]: pCVar3[-1].scrape_points[5].previous_position.z = 0.0;
+  Line 17 [negative_offset]: pCVar3[-1].scrape_points[5].previous_position.x = 0.0;
+  Line 18 [negative_offset]: pCVar3[-1].scrape_points[5].transformed_position.z =
+  Line 19 [negative_offset]: pCVar3[-1].scrape_points[5].previous_position.x;
+  Line 20 [negative_offset]: pCVar3[-1].scrape_points[5].transformed_position.y =
+  Line 21 [negative_offset]: pCVar3[-1].scrape_points[5].transformed_position.z;
+  Line 22 [negative_offset]: *(byte *)&pCVar3[-1].scrape_points[4].previous_position.x = 0;
+  Line 23 [negative_offset]: *(byte *)&pCVar3[-1].scrape_points[4].raytrace_normal.y = 0;
+  Line 24 [negative_offset]: pCVar3[-1].scrape_points[5].transformed_position.x = 0.0;
+  Line 25 [negative_offset]: pCVar3[-1].scrape_points[5].raytrace_intersection = 0.0;
+  Line 26 [negative_offset]: pCVar3[-1].scrape_points[5].raytrace_normal.y = 0.0;
+  Line 27 [negative_offset]: pCVar3[-1].scrape_points[5].raytrace_normal.x = 0.0;
+  Line 28 [negative_offset]: pCVar3[-1].scrape_points[5].raytrace_normal.z = 0.0;
+  Line 29 [negative_offset]: *(byte *)&pCVar3[-1].scrape_points[6].local_position.z = 0;
+  Line 30 [negative_offset]: pCVar3[-1].scrape_points[6].local_position.x = 0.0;
+  Line 33 [negative_offset]: ((CKeyFramedModelInstance *)&pCVar3[-1].rotation_matrix.m[0].z,"question.kfm");
+  Line 35 [suspect_float]: pCVar3[1].position.y = 1.4013e-45;
+  Line 36 [suspect_float]: pCVar3[1].position.z = 1.4013e-45;
+  Line 41 [negative_offset]: return (CBoxActor *)&pCVar3[-2].scrape_points[2].transformed_position.y;
 
 ====================================================================================================
 core_boxactor.cpp_CBoxActor_dtor_FUN_0041fa90 (1 suspect)
   File: core/boxactor.cpp
 ====================================================================================================
-  Line 17 [negative_offset]: ((CDemonActor *)&pCVar1[-2].scrape_points[2].local_position.z,1);
+  Line 17 [negative_offset]: ((CDemonActor *)&pCVar1[-2].scrape_points[2].transformed_position.y,1);
 
 ====================================================================================================
 core_boxactor.cpp_CBoxActor_getBoundingBox_FUN_0041ebe0 (1 suspect)
@@ -2644,7 +2644,7 @@ core_boxactor.cpp_CLightActor_dtor_FUN_0041fa10 (2 suspects)
   File: core/boxactor.cpp
 ====================================================================================================
   Line 17 [negative_offset]: ((CBox *)(pCVar1[-1].saved_screen_buffer_rows + 0x3ff),0);
-  Line 20 [negative_offset]: ((CDemonActor *)&pCVar2[-2].scrape_points[2].local_position.z,1);
+  Line 20 [negative_offset]: ((CDemonActor *)&pCVar2[-2].scrape_points[2].transformed_position.y,1);
 
 ====================================================================================================
 core_boxactor.cpp_CLightActor_process_FUN_0041f3d0 (6 suspects)
@@ -8226,13 +8226,13 @@ core_fire.cpp_CSpark_setupRenderState_FUN_004837a0 (18 suspects)
 core_fire.cpp_CStake_ctor_FUN_0048cc10 (1 suspect)
   File: core/fire.cpp
 ====================================================================================================
-  Line 8 [negative_offset]: return (CStake *)&pCVar1[-1].is_valid;
+  Line 8 [negative_offset]: return (CStake *)&pCVar1[-1].ground_height;
 
 ====================================================================================================
 core_fire.cpp_CStake_dtor_FUN_0048cc30 (1 suspect)
   File: core/fire.cpp
 ====================================================================================================
-  Line 8 [negative_offset]: return (CStake *)&pCVar1[-1].is_valid;
+  Line 8 [negative_offset]: return (CStake *)&pCVar1[-1].ground_height;
 
 ====================================================================================================
 core_fire.cpp_CStake_init_FUN_004832b0 (2 suspects)
@@ -8259,13 +8259,13 @@ core_fire.cpp_CStake_spawn_FUN_00483320 (3 suspects)
 core_fire.cpp_CToss_ctor_FUN_00487370 (1 suspect)
   File: core/fire.cpp
 ====================================================================================================
-  Line 11 [negative_offset]: return (CToss *)&pCVar2[-1].scrape_points[0].raytrace_intersection;
+  Line 11 [negative_offset]: return (CToss *)&pCVar2[-1].scrape_points[0].raytrace_normal;
 
 ====================================================================================================
 core_fire.cpp_CToss_dtor_FUN_0048ca90 (1 suspect)
   File: core/fire.cpp
 ====================================================================================================
-  Line 8 [negative_offset]: return (CToss *)&pCVar1[-1].scrape_points[0].raytrace_intersection;
+  Line 8 [negative_offset]: return (CToss *)&pCVar1[-1].scrape_points[0].raytrace_normal;
 
 ====================================================================================================
 core_fire.cpp_CToss_process_FUN_004874d0 (1 suspect)
@@ -9041,12 +9041,12 @@ core_game.cpp_CGame_processCheatCodes_FUN_004a0550 (66 suspects)
   Line 1419 [unrolled_strlen]: do {
   Line 1450 [unrolled_strlen]: do {
   Line 1480 [unrolled_strlen]: do {
-  Line 1504 [pointer_cast]: if (*(EAmmoType *)((int)(&pCVar4->physics_box + 1) + 0xc) == AMMO_TYPE_FLAMING) {
-  Line 1504 [pointer_truncation]: if (*(EAmmoType *)((int)(&pCVar4->physics_box + 1) + 0xc) == AMMO_TYPE_FLAMING) {
-  Line 1506 [pointer_cast]: *(EAmmoType *)((int)(&pCVar4->physics_box + 1) + 0xc) = AMMO_TYPE_GENERIC;
-  Line 1506 [pointer_truncation]: *(EAmmoType *)((int)(&pCVar4->physics_box + 1) + 0xc) = AMMO_TYPE_GENERIC;
-  Line 1519 [pointer_cast]: *(EAmmoType *)((int)(&pCVar4->physics_box + 1) + 0xc) = AMMO_TYPE_FLAMING;
-  Line 1519 [pointer_truncation]: *(EAmmoType *)((int)(&pCVar4->physics_box + 1) + 0xc) = AMMO_TYPE_FLAMING;
+  Line 1504 [pointer_cast]: if (*(EAmmoType *)((int)(&pCVar4->physics_box + 1) + 8) == AMMO_TYPE_FLAMING) {
+  Line 1504 [pointer_truncation]: if (*(EAmmoType *)((int)(&pCVar4->physics_box + 1) + 8) == AMMO_TYPE_FLAMING) {
+  Line 1506 [pointer_cast]: *(EAmmoType *)((int)(&pCVar4->physics_box + 1) + 8) = AMMO_TYPE_GENERIC;
+  Line 1506 [pointer_truncation]: *(EAmmoType *)((int)(&pCVar4->physics_box + 1) + 8) = AMMO_TYPE_GENERIC;
+  Line 1519 [pointer_cast]: *(EAmmoType *)((int)(&pCVar4->physics_box + 1) + 8) = AMMO_TYPE_FLAMING;
+  Line 1519 [pointer_truncation]: *(EAmmoType *)((int)(&pCVar4->physics_box + 1) + 8) = AMMO_TYPE_FLAMING;
   Line 1534 [unrolled_strlen]: do {
   Line 1569 [unrolled_strlen]: do {
   Line 1601 [unrolled_strlen]: do {
@@ -15047,32 +15047,32 @@ core_simbox.cpp_CSimBox_ctor_FUN_00516ba0 (21 suspects)
   File: core/simbox.cpp
 ====================================================================================================
   Line 15 [pointer_cast]: pCVar4 = core_box_cpp_CBox_ctor_FUN_0041a610((CBox *)(pCVar3[1].model_name + 0xc));
-  Line 16 [negative_offset]: pCVar4[-1].linear_velocity_local.z = (float)&g_CSimBoxVTable;
-  Line 18 [negative_offset]: ((CKeyFramedModelInstance *)&pCVar4[-1].linear_velocity_temp,"question.kfm");
-  Line 20 [negative_offset]: pfVar6 = &pCVar4[-1].scrape_points[5].raytrace_intersection;
-  Line 27 [pointer_cast]: *(char *)((int)pfVar6 + 1) = cVar1;
-  Line 27 [pointer_truncation]: *(char *)((int)pfVar6 + 1) = cVar1;
-  Line 28 [pointer_cast]: pfVar6 = (float *)((int)pfVar6 + 2);
-  Line 28 [pointer_truncation]: pfVar6 = (float *)((int)pfVar6 + 2);
-  Line 30 [negative_offset]: pCVar4[-1].scrape_points[7].raytrace_normal.x = 0.0;
-  Line 31 [negative_offset]: pCVar4[-1].scrape_points[7].raytrace_intersection = pCVar4[-1].scrape_points[7].raytrace_normal.x;
-  Line 31 [negative_offset]: pCVar4[-1].scrape_points[7].raytrace_intersection = pCVar4[-1].scrape_points[7].raytrace_normal.x;
-  Line 32 [negative_offset]: pCVar4[-1].scrape_points[7].previous_position.z =
-  Line 33 [negative_offset]: pCVar4[-1].scrape_points[7].raytrace_intersection;
-  Line 34 [negative_offset]: pCVar4[-1].is_valid = 0;
+  Line 16 [negative_offset]: pCVar4[-1].linear_velocity_temp.x = (float)&g_CSimBoxVTable;
+  Line 18 [negative_offset]: ((CKeyFramedModelInstance *)&pCVar4[-1].linear_velocity_temp.y,"question.kfm");
+  Line 20 [negative_offset]: pCVar6 = &pCVar4[-1].scrape_points[5].raytrace_normal;
+  Line 27 [pointer_truncation]: *(char *)((int)&pCVar6->x + 1) = cVar1;
+  Line 27 [pointer_cast]: *(char *)((int)&pCVar6->x + 1) = cVar1;
+  Line 28 [pointer_truncation]: pCVar6 = (CVector3f *)((int)&pCVar6->x + 2);
+  Line 28 [pointer_cast]: pCVar6 = (CVector3f *)((int)&pCVar6->x + 2);
+  Line 30 [negative_offset]: pCVar4[-1].scrape_points[7].raytrace_normal.y = 0.0;
+  Line 31 [negative_offset]: pCVar4[-1].scrape_points[7].raytrace_normal.x = pCVar4[-1].scrape_points[7].raytrace_normal.y;
+  Line 31 [negative_offset]: pCVar4[-1].scrape_points[7].raytrace_normal.x = pCVar4[-1].scrape_points[7].raytrace_normal.y;
+  Line 32 [negative_offset]: pCVar4[-1].scrape_points[7].raytrace_intersection = pCVar4[-1].scrape_points[7].raytrace_normal.x;
+  Line 32 [negative_offset]: pCVar4[-1].scrape_points[7].raytrace_intersection = pCVar4[-1].scrape_points[7].raytrace_normal.x;
+  Line 33 [negative_offset]: pCVar4[-1].ground_height = 0.0;
+  Line 34 [negative_offset]: pCVar4[-1].is_valid = (int)pCVar4[-1].ground_height;
+  Line 34 [negative_offset]: pCVar4[-1].is_valid = (int)pCVar4[-1].ground_height;
   Line 35 [negative_offset]: pCVar4[-1].scrape_points[7].raytrace_normal.z = (float)pCVar4[-1].is_valid;
   Line 35 [negative_offset]: pCVar4[-1].scrape_points[7].raytrace_normal.z = (float)pCVar4[-1].is_valid;
-  Line 36 [negative_offset]: pCVar4[-1].scrape_points[7].raytrace_normal.y = pCVar4[-1].scrape_points[7].raytrace_normal.z;
-  Line 36 [negative_offset]: pCVar4[-1].scrape_points[7].raytrace_normal.y = pCVar4[-1].scrape_points[7].raytrace_normal.z;
-  Line 37 [negative_offset]: pCVar4[-1].scrape_points[5].previous_position.y = 0.0;
-  Line 38 [negative_offset]: pCVar4[-1].scrape_points[5].previous_position.z = 100.0;
-  Line 39 [negative_offset]: return (CSimBox *)&pCVar4[-2].scrape_points[3].transformed_position.y;
+  Line 36 [negative_offset]: pCVar4[-1].scrape_points[5].previous_position.z = 0.0;
+  Line 37 [negative_offset]: pCVar4[-1].scrape_points[5].raytrace_intersection = 100.0;
+  Line 38 [negative_offset]: return (CSimBox *)&pCVar4[-2].scrape_points[3].previous_position;
 
 ====================================================================================================
 core_simbox.cpp_CSimBox_dtor_FUN_005170d0 (1 suspect)
   File: core/simbox.cpp
 ====================================================================================================
-  Line 17 [negative_offset]: ((CDemonActor *)&pCVar1[-2].scrape_points[3].transformed_position.y,1);
+  Line 17 [negative_offset]: ((CDemonActor *)&pCVar1[-2].scrape_points[3].previous_position,1);
 
 ====================================================================================================
 core_simbox.cpp_CSimBox_getBoundingBox_FUN_00516fc0 (1 suspect)
@@ -16376,7 +16376,7 @@ core_stairs.cpp_CStairs_dtor_FUN_00534c10 (1 suspect)
 core_stone.cpp_CTempleStone_dtor_FUN_00534dc0 (1 suspect)
   File: core/stone.cpp
 ====================================================================================================
-  Line 17 [negative_offset]: ((CDemonActor *)&pCVar1[-2].scrape_points[2].local_position.z,1);
+  Line 17 [negative_offset]: ((CDemonActor *)&pCVar1[-2].scrape_points[2].transformed_position.y,1);
 
 ====================================================================================================
 core_stranger.cpp_CStranger_aimLeftPistol_FUN_0053e320 (1 suspect)
@@ -18086,33 +18086,33 @@ core_weapon.cpp_CWeapon_ctor_FUN_00553d90 (22 suspects)
   File: core/weapon.cpp
 ====================================================================================================
   Line 12 [pointer_cast]: pCVar3 = core_box_cpp_CBox_ctor_FUN_0041a610((CBox *)(pCVar2[1].part_visibility_flags + 0xd));
-  Line 13 [negative_offset]: pCVar3[-1].extents.x = (float)&g_CWeaponVTable;
-  Line 15 [negative_offset]: pCVar3[-1].scrape_points[7].raytrace_normal.z = 0.0;
-  Line 16 [negative_offset]: pCVar3[-1].scrape_points[7].local_position.y = 0.0;
-  Line 17 [negative_offset]: pCVar3[-1].is_valid = 0;
-  Line 18 [suspect_float]: pCVar3[1].position.z = 2.8026e-44;
-  Line 20 [negative_offset]: pCVar3[-1].linear_velocity_temp.x = 1.4013e-45;
-  Line 20 [suspect_float]: pCVar3[-1].linear_velocity_temp.x = 1.4013e-45;
-  Line 21 [negative_offset]: pCVar3[-1].scrape_points[7].local_position.z = 0.0;
-  Line 22 [negative_offset]: pCVar3[-1].scrape_points[7].transformed_position.x = 0.0;
-  Line 23 [negative_offset]: pCVar3[-1].scrape_points[7].transformed_position.y = 0.0;
-  Line 24 [negative_offset]: pCVar3[-1].scrape_points[7].transformed_position.z = 0.0;
-  Line 25 [negative_offset]: pCVar3[-1].scrape_points[7].previous_position.x = 200.0;
-  Line 26 [negative_offset]: pCVar3[-1].scrape_points[7].previous_position.y = 0.0;
-  Line 27 [negative_offset]: pCVar3[-1].scrape_points[7].previous_position.z = 1.4013e-45;
-  Line 27 [suspect_float]: pCVar3[-1].scrape_points[7].previous_position.z = 1.4013e-45;
-  Line 28 [negative_offset]: pCVar3[-1].scrape_points[7].raytrace_intersection = 3.57331e-43;
-  Line 28 [suspect_float]: pCVar3[-1].scrape_points[7].raytrace_intersection = 3.57331e-43;
-  Line 29 [negative_offset]: pCVar3[-1].scrape_points[7].raytrace_normal.x = 0.0;
-  Line 30 [negative_offset]: pCVar3[-1].scrape_points[7].raytrace_normal.y = 0.0;
-  Line 32 [negative_offset]: ((CKeyFramedModelInstance *)&pCVar3[-1].extents.y,"gat.kfm");
-  Line 35 [negative_offset]: return (CWeapon *)&pCVar3[-2].scrape_points[4].raytrace_normal.y;
+  Line 13 [negative_offset]: pCVar3[-1].extents.y = (float)&g_CWeaponVTable;
+  Line 15 [negative_offset]: pCVar3[-1].is_valid = 0;
+  Line 16 [negative_offset]: pCVar3[-1].scrape_points[7].local_position.z = 0.0;
+  Line 17 [negative_offset]: pCVar3[-1].ground_height = 0.0;
+  Line 18 [suspect_float]: pCVar3[1].position.y = 2.8026e-44;
+  Line 20 [negative_offset]: pCVar3[-1].linear_velocity_temp.y = 1.4013e-45;
+  Line 20 [suspect_float]: pCVar3[-1].linear_velocity_temp.y = 1.4013e-45;
+  Line 21 [negative_offset]: pCVar3[-1].scrape_points[7].transformed_position.x = 0.0;
+  Line 22 [negative_offset]: pCVar3[-1].scrape_points[7].transformed_position.y = 0.0;
+  Line 23 [negative_offset]: pCVar3[-1].scrape_points[7].transformed_position.z = 0.0;
+  Line 24 [negative_offset]: pCVar3[-1].scrape_points[7].previous_position.x = 0.0;
+  Line 25 [negative_offset]: pCVar3[-1].scrape_points[7].previous_position.y = 200.0;
+  Line 26 [negative_offset]: pCVar3[-1].scrape_points[7].previous_position.z = 0.0;
+  Line 27 [negative_offset]: pCVar3[-1].scrape_points[7].raytrace_intersection = 1.4013e-45;
+  Line 27 [suspect_float]: pCVar3[-1].scrape_points[7].raytrace_intersection = 1.4013e-45;
+  Line 28 [negative_offset]: pCVar3[-1].scrape_points[7].raytrace_normal.x = 3.57331e-43;
+  Line 28 [suspect_float]: pCVar3[-1].scrape_points[7].raytrace_normal.x = 3.57331e-43;
+  Line 29 [negative_offset]: pCVar3[-1].scrape_points[7].raytrace_normal.y = 0.0;
+  Line 30 [negative_offset]: pCVar3[-1].scrape_points[7].raytrace_normal.z = 0.0;
+  Line 32 [negative_offset]: ((CKeyFramedModelInstance *)&pCVar3[-1].extents.z,"gat.kfm");
+  Line 35 [negative_offset]: return (CWeapon *)(pCVar3[-2].scrape_points + 5);
 
 ====================================================================================================
 core_weapon.cpp_CWeapon_dtor_FUN_00553ea0 (1 suspect)
   File: core/weapon.cpp
 ====================================================================================================
-  Line 18 [negative_offset]: ((CDemonActor *)&pCVar1[-2].scrape_points[4].raytrace_normal.y,1);
+  Line 18 [negative_offset]: ((CDemonActor *)(pCVar1[-2].scrape_points + 5),1);
 
 ====================================================================================================
 core_weapon.cpp_CWeapon_getBoundingBox_FUN_00553fe0 (1 suspect)

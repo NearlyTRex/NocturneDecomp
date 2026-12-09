@@ -49,7 +49,6 @@ typedef struct CBodyPart {
     int render_disabled; // 0xcc8, Added in this build
     int fire_time_remaining; // 0xccc
     CBox physics_box; // 0xcd0
-    float ground_height; // 0xf28
     struct CDemonActor* carried_by_actor; // 0xf2c
     int is_visible; // 0xf30
 } CBodyPart;
