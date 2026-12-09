@@ -5,8 +5,14 @@
 [![Latest release](https://img.shields.io/github/v/release/NearlyTRex/NocturneDecomp)](https://github.com/NearlyTRex/NocturneDecomp/releases/latest)
 [![License: 0BSD (original work)](https://img.shields.io/badge/license-0BSD%20(original%20work)-blue)](LICENSE)
 
+[![Listed on PlayPorted](https://playported.com/badge.svg)](https://playported.com/ports/3360-nocturne/)
+[![Listed on PlayPorted](https://playported.com/badge.svg)](https://playported.com/ports/3502-blair-witch-volume-1-rustin-parr/)
+[![Listed on PlayPorted](https://playported.com/badge.svg)](https://playported.com/ports/3503-blair-witch-volume-2-the-legend-of-coffin-rock/)
+[![Listed on PlayPorted](https://playported.com/badge.svg)](https://playported.com/ports/3504-blair-witch-volume-3-the-elly-kedward-tale/)
+
 A reverse engineering and decompilation of the 1999 game **Nocturne**, playable on modern
-systems, and a clean C++ recreation of its engine built from that decompilation.
+systems, and a clean C++ recreation of its engine built from that decompilation. Also covering
+the sibling Blair Witch games that use the same engine.
 
 It reproduces the game's behaviour, not its machine code. It is 64-bit and portable, with no
 inline assembly, and every deviation from the original is behind a flag. No game data is
