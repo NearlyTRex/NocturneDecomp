@@ -10,6 +10,7 @@
 #include "platform/rendervertex.h"
 #include "tests/mocks/core/fakeactormission.h"
 #include "tests/mocks/core/gameparts.h"
+#include "tests/mocks/core/mockactorsounds.h"
 #include "tests/mocks/core/mockdeformablemodels.h"
 #include "tests/mocks/core/mockeventconditions.h"
 #include "tests/mocks/core/mockkeyframedmodels.h"
@@ -115,9 +116,10 @@ protected:
     ::testing::NiceMock<MockKeyFramedModels> keyframed_models_;
     ::testing::NiceMock<MockEventConditions> actor_events_;
     ::testing::NiceMock<sound::MockSfxPlayer> actor_sfx_;
+    ::testing::NiceMock<MockActorSounds> actor_sounds_;
     CFakeActorMission actor_mission_;
-    CActor actor_{game_,         crt_random_, models_,        keyframed_models_,
-                  actor_events_, set_,        actor_mission_, actor_sfx_};
+    CActor actor_{game_, crt_random_,    models_,    keyframed_models_, actor_events_,
+                  set_,  actor_mission_, actor_sfx_, actor_sounds_};
     CSetParts set_parts_{dosio_};
     CDemonSet set_{set_parts_.owners(demon_renderer_, three_d_, matrix_, special_, two_d_, screen_,
                                      raw_input_)};

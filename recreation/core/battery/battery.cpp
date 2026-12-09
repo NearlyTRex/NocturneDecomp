@@ -22,7 +22,7 @@ constinit const CDemonActorType CBattery::kType =
 
 // nocedit 0x00417e90
 // bw2 0x00414720
-CBattery::CBattery(CActor &classes) : model_(classes.getKeyFramedModels()) {
+CBattery::CBattery(CActor &classes) : CDemonActor(classes), model_(classes.getKeyFramedModels()) {
     model_.setModelName("question.kfm");
 }
 

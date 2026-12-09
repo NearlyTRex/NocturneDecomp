@@ -67,6 +67,93 @@ TEST_F(CSndMainOptionsTest, ATrackedPositionIsReadWhereverItIsNow) {
                                    FloatNear(0.5F * 20.0F / 20.5F, kTolerance)));
 }
 
+// Twenty feet to the right, where it was as it was unbound, though its tracker has gone left.
+class CSndMainUnbindTest : public CSndMainOptionsTest {
+protected:
+    // Started tracking the point, at once.
+    std::uint32_t startTracking(const common::CVector3f *source) {
+        sound_.setNextSfxTrackedFloatPosition(source);
+        sound_.setNextSfxDelay(0.0);
+        const std::uint32_t handle = sound_.startSfx("tone.wav");
+        EXPECT_NE(handle, 0U);
+        return handle;
+    }
+
+    // The left and right levels heard once the trackers have been read again.
+    std::pair<float, float> levelsNow() {
+        sound_.pollAllSfxSlots(0.0F);
+        const std::vector<float> frames = mix(3);
+        return {frames[2], frames[3]};
+    }
+
+    static constexpr float kLeftAt20 = 0.5F * 20.0F / 20.5F;
+    static constexpr float kRightAt20 = 0.5F * 20.0F / 19.5F;
+    common::CVector3f point_{.x = 20.0F};
+};
+
+TEST_F(CSndMainUnbindTest, ASoundFollowingTheSourceStaysWhereItLastWas) {
+    startTracking(&point_);
+    sound_.unbindSfx(nullptr, &point_);
+    point_.x = -20.0F;
+    EXPECT_THAT(levelsNow(),
+                Pair(FloatNear(kLeftAt20, kTolerance), FloatNear(kRightAt20, kTolerance)));
+}
+
+// Whatever it follows; and once unbound the user data is forgotten, so a tracker given it later
+// is left alone.
+TEST_F(CSndMainUnbindTest, EverySoundTheUserDataStartedIsUnbound) {
+    const int owner = 0;
+    const common::CVector3f elsewhere;
+    sound_.setNextSfxUserData(&owner);
+    const std::uint32_t handle = startTracking(&point_);
+    sound_.unbindSfx(&owner, &elsewhere);
+    point_.x = -20.0F;
+    EXPECT_THAT(levelsNow(),
+                Pair(FloatNear(kLeftAt20, kTolerance), FloatNear(kRightAt20, kTolerance)));
+    EXPECT_TRUE(sound_.setSfxTrackedFloatPosition(handle, &point_));
+    sound_.unbindSfx(&owner, &elsewhere);
+    EXPECT_THAT(levelsNow(),
+                Pair(FloatNear(kRightAt20, kTolerance), FloatNear(kLeftAt20, kTolerance)));
+}
+
+TEST_F(CSndMainUnbindTest, AnotherSoundKeepsFollowing) {
+    const int owner = 0;
+    const common::CVector3f elsewhere;
+    startTracking(&point_);
+    sound_.unbindSfx(&owner, &elsewhere);
+    point_.x = -20.0F;
+    EXPECT_THAT(levelsNow(),
+                Pair(FloatNear(kRightAt20, kTolerance), FloatNear(kLeftAt20, kTolerance)));
+}
+
+// Its pitch stays shifted by the velocity it last had, though the velocity is gone.
+TEST_F(CSndMainUnbindTest, ASoundFollowingTheSourcesVelocityKeepsTheLastOne) {
+    common::CVector3f velocity{.x = -111.64F};
+    sound_.setNextSfxStaticPosition(100.0, 0.0, 0.0);
+    sound_.setNextSfxTrackedVelocity1(&velocity);
+    sound_.setNextSfxDelay(0.0);
+    const std::uint32_t handle = sound_.startSfx("tone.wav");
+    sound_.unbindSfx(nullptr, &velocity);
+    velocity.x = 0.0F;
+    sound_.pollAllSfxSlots(0.0F);
+    (void)mix(2000);
+    EXPECT_GE(sound_.getSfxPlaybackPosition(handle, EPlaybackPosType::Samples), 2200.0);
+}
+
+// The output lost it while held, so it starts again from the hold's copy, which is unbound too.
+TEST_F(CSndMainUnbindTest, AHeldSoundsCopyIsUnbound) {
+    const std::uint32_t handle = startTracking(&point_);
+    sound_.holdAllSfx();
+    sound_.unbindSfx(nullptr, &point_);
+    sound_.resetSoundDevice();
+    ASSERT_TRUE(sound_.enableSoundSystem());
+    sound_.releaseHeldSfx();
+    ASSERT_TRUE(sound_.isSfxPlaying(handle));
+    point_.x = -20.0F;
+    EXPECT_THAT(levelsNow(),
+                Pair(FloatNear(kLeftAt20, kTolerance), FloatNear(kRightAt20, kTolerance)));
+}
+
 TEST_F(CSndMainOptionsTest, ATrackedVelocityShiftsThePitch) {
     const common::CVector3f velocity{.x = -111.64F, .y = 0.0F, .z = 0.0F};
     sound_.setNextSfxStaticPosition(100.0, 0.0, 0.0);

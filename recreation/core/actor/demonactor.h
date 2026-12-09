@@ -46,6 +46,9 @@ public:
     // Abstract: missions can't hold one.
     static const CDemonActorType kType;
 
+    // Plays its sounds where the classes do.
+    explicit CDemonActor(const CActor &classes);
+    // For a class whose constructor isn't ported yet; such an actor playing a sound is fatal.
     CDemonActor();
     virtual ~CDemonActor();
     CDemonActor(const CDemonActor &) = delete;
@@ -64,8 +67,12 @@ public:
     virtual std::uint32_t processFootstepAtOffset(common::CVector3f *location, float volume);
     virtual std::uint32_t handleFootstep(common::CVector3f *position, EGroundType ground_type,
                                          float volume);
+    // A sound by its name, as CSound::playSound reads one, where the actor is as it starts; a
+    // handle for it, or 0 when none plays.
     virtual std::uint32_t playSound(char *sound_name);
+    // The same, following the actor as it moves.
     virtual std::uint32_t playAmbientSound(char *sound_name);
+    // Each as above, heard delay seconds later.
     virtual std::uint32_t playSoundWithDelay(char *sound_name, float delay);
     virtual std::uint32_t playAmbientSoundWithDelay(char *sound_name, float delay);
     virtual ECollisionType getCollisionType(SCollisionInfo *collision_info);
@@ -200,6 +207,10 @@ protected:
                                  const SActorRenderOwners &owners);
 
 private:
+    [[nodiscard]] IActorSounds &getSounds() const;
+
+    // Null for a class whose constructor isn't ported yet.
+    IActorSounds *sounds_ = nullptr;
     std::string actor_name_;
     CLocation location_;
     common::CVector3f orientation_;

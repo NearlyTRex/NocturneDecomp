@@ -45,7 +45,8 @@ constinit const CDemonActorType CFlame::kType =
 // deferred: drawing the globe's flicker from the cosmetic stream, with CFlame::updateGlobe
 // nocedit 0x004c9aa0
 CFlame::CFlame(CActor &classes)
-    : classes_(classes), animation_time_(classes.getCosmeticFloatFromRange(0.0F, kAnimationFrames)),
+    : CDemonActor(classes), classes_(classes),
+      animation_time_(classes.getCosmeticFloatFromRange(0.0F, kAnimationFrames)),
       which_flame_(EFlameType::kTorch) {
     setTransparent(true);
 }

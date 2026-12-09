@@ -35,6 +35,7 @@
 #include "support/newmsg/newmsg.h"
 #include "tests/mocks/core/gameparts.h"
 #include "tests/mocks/core/geofile.h"
+#include "tests/mocks/core/mockactorsounds.h"
 #include "tests/mocks/core/mockdeformablemodels.h"
 #include "tests/mocks/core/mockkeyframedmodels.h"
 #include "tests/mocks/core/overlayscreen.h"
@@ -83,8 +84,10 @@ protected:
     common::CWatcomRandom crt_random_;
     ::testing::NiceMock<MockDeformableModels> models_;
     ::testing::NiceMock<MockKeyFramedModels> keyframed_models_;
-    CActor actor_{game_,   crt_random_, models_,  keyframed_models_,
-                  events_, set_,        mission_, sound_main_};
+    // The actors' sounds by name, which none of the mission's tests play.
+    ::testing::NiceMock<MockActorSounds> actor_sounds_;
+    CActor actor_{game_, crt_random_, models_,     keyframed_models_, events_,
+                  set_,  mission_,    sound_main_, actor_sounds_};
     engine::CTexture textures_{{.dosio = dosio_,
                                 .two_d = two_d_,
                                 .screen = screen_,

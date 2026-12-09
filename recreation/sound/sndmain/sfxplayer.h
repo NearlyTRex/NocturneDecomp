@@ -1,6 +1,7 @@
 #pragma once
 
 #include "common/fwd.h"
+#include "sound/fwd.h"
 
 #include <cstdint>
 #include <string_view>
@@ -16,6 +17,9 @@ public:
     virtual void setNextSfxTrackedFloatPosition(const common::CVector3f *position_source_ptr) = 0;
     virtual void setNextSfxVolume(float volume) = 0;
     virtual void setNextSfxBaseFrequency(float base_frequency) = 0;
+    // Where in the sample it starts.
+    virtual void setNextSfxTriggerTime(double playback_position,
+                                       EPlaybackPosType playback_position_type) = 0;
     virtual void pushSfxOptions() = 0;
     virtual void popSfxOptions() = 0;
 

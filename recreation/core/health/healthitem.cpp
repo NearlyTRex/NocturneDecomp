@@ -29,7 +29,8 @@ constinit const CDemonActorType CHealthItem::kType =
     makeActorType("CHealthItem", &CDemonActor::kType, &CHealthItem::create, kVersion);
 
 // nocedit 0x004f1dd0
-CHealthItem::CHealthItem(CActor &classes) : model_(classes.getKeyFramedModels()) {
+CHealthItem::CHealthItem(CActor &classes)
+    : CDemonActor(classes), model_(classes.getKeyFramedModels()) {
     model_.setModelName("bullet.kfm");
 }
 

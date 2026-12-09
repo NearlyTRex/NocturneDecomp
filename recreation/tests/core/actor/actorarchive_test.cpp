@@ -19,6 +19,7 @@
 #include "tests/mocks/core/fakeactorset.h"
 #include "tests/mocks/core/gameparts.h"
 #include "tests/mocks/core/mockactorlookup.h"
+#include "tests/mocks/core/mockactorsounds.h"
 #include "tests/mocks/core/mockdeformablemodels.h"
 #include "tests/mocks/core/mockeventconditions.h"
 #include "tests/mocks/core/mockkeyframedmodels.h"
@@ -88,8 +89,9 @@ protected:
     CFakeActorSet actor_set_;
     CFakeActorMission actor_mission_;
     ::testing::NiceMock<sound::MockSfxPlayer> actor_sfx_;
-    CActor classes_{game_,         crt_,       models_,        keyframed_models_,
-                    actor_events_, actor_set_, actor_mission_, actor_sfx_};
+    ::testing::NiceMock<MockActorSounds> actor_sounds_;
+    CActor classes_{game_,      crt_,           models_,    keyframed_models_, actor_events_,
+                    actor_set_, actor_mission_, actor_sfx_, actor_sounds_};
     ::testing::StrictMock<MockActorLookup> actors_;
     const SActorArchiveOwners owners_{
         .actor_classes = classes_, .actors = actors_, .crt_random = crt_};

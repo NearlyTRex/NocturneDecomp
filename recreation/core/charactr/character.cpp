@@ -53,7 +53,8 @@ constinit const CDemonActorType CCharacter::kType =
 //   doorway (the decomp's walk_turn.h, WALK_TURN), with CCharacter::walkToPoint
 // nocedit 0x00427e20
 CCharacter::CCharacter(CActor &classes)
-    : model_(classes.getModels()), cloth_list_(classes.getDosIo(), classes.getKeyFramedModels()) {}
+    : CDemonActor(classes), model_(classes.getModels()),
+      cloth_list_(classes.getDosIo(), classes.getKeyFramedModels()) {}
 
 // nocedit 0x0042f9f0
 // bw1 0x00415a90

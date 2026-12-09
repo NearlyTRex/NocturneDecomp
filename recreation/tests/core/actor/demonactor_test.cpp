@@ -15,6 +15,7 @@
 #include "tests/mocks/core/fakeactorset.h"
 #include "tests/mocks/core/gameparts.h"
 #include "tests/mocks/core/mockactorlookup.h"
+#include "tests/mocks/core/mockactorsounds.h"
 #include "tests/mocks/core/mockdeformablemodels.h"
 #include "tests/mocks/core/mockeventconditions.h"
 #include "tests/mocks/core/mockkeyframedmodels.h"
@@ -40,6 +41,8 @@
 namespace nocturne::core {
 namespace {
 
+using ::testing::_;
+using ::testing::Return;
 using ::testing::StrEq;
 using ::testing::ThrowsMessage;
 
@@ -231,12 +234,90 @@ protected:
     CFakeActorSet actor_set_;
     CFakeActorMission actor_mission_;
     ::testing::NiceMock<sound::MockSfxPlayer> actor_sfx_;
-    CActor classes_{game_,         crt_,       models_,        keyframed_models_,
-                    actor_events_, actor_set_, actor_mission_, actor_sfx_};
+    ::testing::NiceMock<MockActorSounds> actor_sounds_;
+    CActor classes_{game_,      crt_,           models_,    keyframed_models_, actor_events_,
+                    actor_set_, actor_mission_, actor_sfx_, actor_sounds_};
     ::testing::NiceMock<MockActorLookup> actors_;
     const SActorArchiveOwners owners_{
         .actor_classes = classes_, .actors = actors_, .crt_random = crt_};
 };
+
+using CDemonActorSoundTest = CDemonActorLoadTest;
+
+TEST_F(CDemonActorSoundTest, ASoundPlaysWhereTheActorIsAsItStarts) {
+    CTestActor actor(kTestLeafType, classes_);
+    actor.setLocation({.position = {.x = 1.0F, .y = 2.0F, .z = 3.0F}});
+    std::string heard;
+    common::CVector3f where;
+    EXPECT_CALL(actor_sounds_, playActorSound(&actor, _, _))
+        .WillOnce(
+            [&](const CDemonActor *, std::string_view name, const common::CVector3f &position) {
+                heard = name;
+                where = position;
+                return 7U;
+            });
+    std::string name = "creak";
+    EXPECT_EQ(actor.playSound(name.data()), 7U);
+    EXPECT_EQ(heard, "creak");
+    EXPECT_TRUE(common::isSameVector(where, {.x = 1.0F, .y = 2.0F, .z = 3.0F}));
+}
+
+TEST_F(CDemonActorSoundTest, AnAmbientSoundFollowsTheActor) {
+    CTestActor actor(kTestLeafType, classes_);
+    EXPECT_CALL(actor_sounds_,
+                playTrackedActorSound(&actor, StrEq("hum"), &actor.getLocation().position))
+        .WillOnce(Return(8U));
+    std::string name = "hum";
+    EXPECT_EQ(actor.playAmbientSound(name.data()), 8U);
+}
+
+TEST_F(CDemonActorSoundTest, ADelayedSoundPlaysWhereTheActorIsAsItStarts) {
+    CTestActor actor(kTestLeafType, classes_);
+    actor.setLocation({.position = {.x = 4.0F}});
+    common::CVector3f where;
+    EXPECT_CALL(actor_sounds_, playActorPositionalSoundWithDelay(&actor, StrEq("thud"), _, 0.5F))
+        .WillOnce(
+            [&](const CDemonActor *, std::string_view, const common::CVector3f &position, float) {
+                where = position;
+                return 9U;
+            });
+    std::string name = "thud";
+    EXPECT_EQ(actor.playSoundWithDelay(name.data(), 0.5F), 9U);
+    EXPECT_TRUE(common::isSameVector(where, {.x = 4.0F}));
+}
+
+TEST_F(CDemonActorSoundTest, ADelayedAmbientSoundFollowsTheActor) {
+    CTestActor actor(kTestLeafType, classes_);
+    EXPECT_CALL(actor_sounds_, playTrackedActorSoundWithDelay(&actor, StrEq("drone"),
+                                                              &actor.getLocation().position, 0.25F))
+        .WillOnce(Return(10U));
+    std::string name = "drone";
+    EXPECT_EQ(actor.playAmbientSoundWithDelay(name.data(), 0.25F), 10U);
+}
+
+TEST_F(CDemonActorSoundTest, AnActorGoingUnbindsItsSounds) {
+    std::optional<CTestActor> actor(std::in_place, kTestLeafType, classes_);
+    const CDemonActor *gone = &*actor;
+    EXPECT_CALL(actor_sounds_, unbindActorSounds(::testing::Ref(*gone)));
+    actor.reset();
+}
+
+// Its class's constructor isn't ported, so it can't have played any.
+TEST_F(CDemonActorSoundTest, AnActorMadeWithoutTheClassesUnbindsNothing) {
+    EXPECT_CALL(actor_sounds_, unbindActorSounds).Times(0);
+    {
+        const CTestActor actor(kTestLeafType);
+    }
+}
+
+TEST(CDemonActor, AnActorMadeWithoutTheClassesCantPlayASound) {
+    CTestActor actor(kTestLeafType);
+    actor.setActorName("Crate 1");
+    std::string name = "creak";
+    EXPECT_THAT([&] { static_cast<void>(actor.playSound(name.data())); },
+                ThrowsMessage<common::CFatalError>(
+                    StrEq("Crate 1 plays no sounds until its constructor is ported")));
+}
 
 // The class's fields come between the tags, read by archive().
 TEST_F(CDemonActorLoadTest, LoadingReadsTheNameFromTheStartTagAndTheFieldsBetween) {
@@ -402,11 +483,6 @@ TEST(CDemonActor, TheFunctionsNotPortedYetQuit) {
          [&] { static_cast<void>(actor.processFootstepAtOffset(nullptr, 0.0F)); }},
         {"handleFootstep",
          [&] { static_cast<void>(actor.handleFootstep(nullptr, EGroundType{}, 0.0F)); }},
-        {"playSound", [&] { static_cast<void>(actor.playSound(nullptr)); }},
-        {"playAmbientSound", [&] { static_cast<void>(actor.playAmbientSound(nullptr)); }},
-        {"playSoundWithDelay", [&] { static_cast<void>(actor.playSoundWithDelay(nullptr, 0.0F)); }},
-        {"playAmbientSoundWithDelay",
-         [&] { static_cast<void>(actor.playAmbientSoundWithDelay(nullptr, 0.0F)); }},
         {"getCollisionType",
          [&] { static_cast<void>(actor.CDemonActor::getCollisionType(nullptr)); }},
         {"cylinderGroundCheck",
@@ -450,7 +526,7 @@ TEST(CDemonActor, TheFunctionsNotPortedYetQuit) {
         {"getPathMap", [&] { static_cast<void>(actor.getPathMap()); }},
         {"calculateChecksum", [&] { actor.calculateChecksum(nullptr); }},
     };
-    EXPECT_EQ(calls.size(), 39U);
+    EXPECT_EQ(calls.size(), 35U);
     for (const auto &[name, call] : calls) {
         EXPECT_THAT(call, ThrowsMessage<common::CFatalError>(
                               StrEq("CDemonActor::" + std::string(name) + " is not ported yet")));

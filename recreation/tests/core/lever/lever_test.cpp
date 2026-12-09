@@ -6,6 +6,7 @@
 #include "core/lever/lever.h"
 #include "core/lever/levertype.h"
 #include "tests/mocks/core/keyframedactorfixture.h"
+#include "tests/mocks/core/mockactorsounds.h"
 #include "tests/mocks/core/oneframemodel.h"
 #include "tests/mocks/core/testactor.h"
 #include "tests/mocks/core/testclasses.h"
@@ -297,6 +298,16 @@ TEST_F(CLeverStateTest, SettingALeverOnOrOffRunsItsCommands) {
     expectRuns("OffA");
     a_.setState(0.0F);
     EXPECT_EQ(a_.getParam(), 0.0F);
+}
+
+// Reaching an end or moving between them is silent.
+TEST_F(CLeverStateTest, ALeverSoundsAsItLeavesEitherEnd) {
+    given(a_, {.param = 0.0F});
+    EXPECT_CALL(classes_.getSounds(), playActorSound).Times(2);
+    a_.setState(0.5F);
+    a_.setState(1.0F);
+    a_.setState(0.75F);
+    a_.setState(0.25F);
 }
 
 TEST_F(CLeverStateTest, SettingALeverWhereItIsOrBetweenRunsNothing) {

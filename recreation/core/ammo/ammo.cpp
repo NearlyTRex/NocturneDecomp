@@ -76,7 +76,7 @@ constinit const CDemonActorType CAmmo::kType =
     makeActorType("CAmmo", &CDemonActor::kType, &CAmmo::create, kVersion);
 
 // nocedit 0x00410dc0
-CAmmo::CAmmo(CActor &classes) : model_(classes.getKeyFramedModels()) {
+CAmmo::CAmmo(CActor &classes) : CDemonActor(classes), model_(classes.getKeyFramedModels()) {
     model_.setModelName("bullet.kfm");
 }
 

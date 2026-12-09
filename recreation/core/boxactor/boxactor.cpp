@@ -14,6 +14,8 @@
 #include "core/dmodel/keyframedmodel.h"
 #include "core/dmodel/keyframedmodelinstance.h"
 #include "engine/drender/demonrenderer.h"
+#include "sound/sndmain/sampleinfo.h"
+#include "sound/sndmain/sfxplayer.h"
 
 #include <algorithm>
 #include <cmath>
@@ -63,9 +65,9 @@ constexpr float kRadiansPerSecondPerRpm = static_cast<float>(std::numbers::pi / 
 constinit const CDemonActorType CBoxActor::kType =
     makeActorType("CBoxActor", &CDemonActor::kType, &CBoxActor::create, kVersion);
 
-// deferred: the looping sound's handle, with CDemonActor::playSound
 // nocedit 0x00421700
-CBoxActor::CBoxActor(CActor &classes) : model_(classes.getKeyFramedModels()) {
+CBoxActor::CBoxActor(CActor &classes)
+    : CDemonActor(classes), classes_(classes), model_(classes.getKeyFramedModels()) {
     model_.setModelName("question.kfm");
     physics_box_.setValidity(kBoxToSetUp);
 }
@@ -195,11 +197,9 @@ void CBoxActor::setupPhysicsBox() {
     setupPhysicsBoxAround(physics_box_, *this, bounds, weight_in_pounds_);
 }
 
-// The frame moves on and the box turns. A box nobody carries that has weight then moves with its
-// physics. BW1-3 store z's turn as a float before scaling it, which is less exact; every game
-// keeps nocedit's.
-// deferred: the looping sound started again whenever it has stopped, at a random point in its
-//   first second, with CDemonActor::playSound
+// The frame moves on, the box turns and its loop plays on. A box nobody carries that has weight
+// then moves with its physics. BW1-3 store z's turn as a float before scaling it, which is less
+// exact; every game keeps nocedit's.
 // deferred: a box nobody carries that has weight turned as its physics box is, and placed so its
 //   frame's centre sits at the box's, with CBox::process
 // deferred: a box the physics moves faster than three units a second harming what lies between
@@ -213,9 +213,24 @@ void CBoxActor::setupPhysicsBox() {
 void CBoxActor::process(float delta_time) {
     advanceFrame();
     spin(delta_time);
+    keepLoopPlaying();
     if (carrier_ == nullptr && weight_in_pounds_ > 0.0F) {
         quitNotPorted("CBox", "process");
     }
+}
+
+// A loop that has stopped starts again at a random point in its sample. Whether it still plays
+// differs between machines, so the point is drawn off the CRT's stream, not the sim's.
+void CBoxActor::keepLoopPlaying() {
+    sound::ISfxPlayer &sfx = classes_.getSfx();
+    if (loop_wav_name_.empty() || sfx.isSfxPlaying(loop_sfx_handle_)) {
+        return;
+    }
+    sfx.pushSfxOptions();
+    sfx.setNextSfxTriggerTime(static_cast<double>(classes_.getCosmeticFloatFromRange(0.0F, 1.0F)),
+                              sound::EPlaybackPosType::Relative);
+    loop_sfx_handle_ = playSound(loop_wav_name_.data());
+    sfx.popSfxOptions();
 }
 
 // The frame moves on by the rate each frame, not each second, and wraps within the model's frames.

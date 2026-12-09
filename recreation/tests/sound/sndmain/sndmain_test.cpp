@@ -44,6 +44,10 @@ TEST(CSndMain, PublicInterface) {
         std::is_same_v<decltype(&CSndMain::setNextSfxFlags), void (CSndMain::*)(std::uint32_t)>);
     static_assert(
         std::is_same_v<decltype(&CSndMain::setNextSfxFlagBits), void (CSndMain::*)(std::uint32_t)>);
+    static_assert(
+        std::is_same_v<decltype(&CSndMain::setNextSfxUserData), void (CSndMain::*)(const void *)>);
+    static_assert(std::is_same_v<decltype(&CSndMain::unbindSfx),
+                                 void (CSndMain::*)(const void *, const common::CVector3f *)>);
     static_assert(std::is_same_v<decltype(&CSndMain::setNextSfxTriggerTime),
                                  void (CSndMain::*)(double, EPlaybackPosType)>);
     static_assert(std::is_same_v<decltype(&CSndMain::pushSfxOptions), void (CSndMain::*)()>);

@@ -80,6 +80,15 @@ void CSndMain::setNextSfxFlags(std::uint32_t flags) {
     getNextSfxOptions().flags = flags;
 }
 
+// The original kept two, by an index outside which was fatal; the game only ever set the first.
+// nocedit 0x005a8aa0
+// bw1 0x00572920
+// bw2 0x005502b0
+// bw3 0x00555e30
+void CSndMain::setNextSfxUserData(const void *user_data) {
+    getNextSfxOptions().user_data = user_data;
+}
+
 // nocedit 0x005a8b90
 // bw1 0x00572a10
 // bw2 0x005503a0

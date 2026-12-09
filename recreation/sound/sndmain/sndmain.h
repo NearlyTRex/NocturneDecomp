@@ -60,8 +60,11 @@ public:
     void setNextSfxChannel(int channel_index);
     void setNextSfxDelay(double delay_seconds);
     void setNextSfxFlags(std::uint32_t flags);
+    // Whoever starts it, for unbindSfx.
+    void setNextSfxUserData(const void *user_data);
     void setNextSfxFlagBits(std::uint32_t flag_mask);
-    void setNextSfxTriggerTime(double playback_position, EPlaybackPosType playback_position_type);
+    void setNextSfxTriggerTime(double playback_position,
+                               EPlaybackPosType playback_position_type) override;
     void pushSfxOptions() override;
     void popSfxOptions() override;
 
@@ -95,6 +98,9 @@ public:
     void releaseHeldSfx();
     // Every sound playing that isn't held stopped.
     void killUnheldSfx();
+    // As what they follow goes: the sounds following the source, and every sound the user data
+    // started, stay where they last were, and that user data is forgotten.
+    void unbindSfx(const void *user_data, const common::CVector3f *source);
     // Walks the playing sounds; 0 after the last.
     [[nodiscard]] std::uint32_t getFirstActiveSfx() const;
     [[nodiscard]] std::uint32_t getNextActiveSfx(std::uint32_t current_sfx_handle) const;

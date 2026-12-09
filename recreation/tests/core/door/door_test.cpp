@@ -6,6 +6,7 @@
 #include "core/oneshotstate.h"
 #include "tests/mocks/core/fakeactorset.h"
 #include "tests/mocks/core/keyframedactorfixture.h"
+#include "tests/mocks/core/mockactorsounds.h"
 #include "tests/mocks/core/mockeventconditions.h"
 #include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/testclasses.h"
@@ -26,6 +27,7 @@
 namespace nocturne::core {
 namespace {
 
+using ::testing::_;
 using ::testing::ElementsAre;
 using ::testing::IsEmpty;
 
@@ -327,6 +329,36 @@ TEST_F(CDoorProcessTest, AClosedDoorStartsOpeningOnceItsOpenConditionHoldsAndCle
     EXPECT_EQ(door_.getDoorState(), EDoorState::kOpening);
     EXPECT_EQ(door_.getParam(), 0.0F);
     EXPECT_THAT(set().getTransferred(), ElementsAre(&door_));
+}
+
+TEST_F(CDoorProcessTest, ADoorStartingToOpenSoundsWhereItIs) {
+    readDoor(EDoorState::kClosed, "0.5");
+    EXPECT_CALL(events(), evaluateCondition(::testing::StrEq("HQDoor0Open")))
+        .WillOnce(::testing::Return(true));
+    EXPECT_CALL(classes_.getSounds(),
+                playActorSound(&door_, ::testing::StrEq("door-open2.wav"), _));
+    door_.process(1.0F);
+}
+
+TEST_F(CDoorProcessTest, ADoorStartingToCloseSoundsWhereItIs) {
+    readDoor(EDoorState::kOpen, "0.5");
+    EXPECT_CALL(events(), evaluateCondition(::testing::StrEq("HQDoor0Close")))
+        .WillOnce(::testing::Return(true));
+    EXPECT_CALL(classes_.getSounds(), playActorSound(&door_, ::testing::StrEq("shut.wav"), _));
+    door_.process(1.0F);
+}
+
+TEST_F(CDoorProcessTest, ADoorWithoutSoundsMovesSilently) {
+    given("openSound", "\"\"");
+    given("closeSound", "\"\"");
+    given("oneShot", "0");
+    readDoor(EDoorState::kClosed, "0.5");
+    ON_CALL(events(), evaluateCondition).WillByDefault(::testing::Return(true));
+    EXPECT_CALL(classes_.getSounds(), playActorSound).Times(0);
+    door_.process(1.0F);
+    door_.process(10.0F);
+    door_.process(1.0F);
+    EXPECT_EQ(door_.getDoorState(), EDoorState::kClosing);
 }
 
 TEST_F(CDoorProcessTest, AClosedDoorStaysShutRunningItsClosedCommands) {

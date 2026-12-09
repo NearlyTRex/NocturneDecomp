@@ -28,7 +28,7 @@ public:
     // Registers the actor classes ported so far.
     CActor(const CGame &game, common::CWatcomRandom &crt_random, IDeformableModels &models,
            IKeyFramedModels &keyframed_models, IEventConditions &events, IActorSet &set,
-           IActorMission &mission, sound::ISfxPlayer &sfx);
+           IActorMission &mission, sound::ISfxPlayer &sfx, IActorSounds &sounds);
 
     // More than kMaxActorTypes is fatal.
     void registerActorClass(const CDemonActorType &type);
@@ -66,6 +66,8 @@ public:
     [[nodiscard]] IActorMission &getMission() const;
     // Where the actors play their sounds.
     [[nodiscard]] sound::ISfxPlayer &getSfx() const;
+    // Where they play sounds by name.
+    [[nodiscard]] IActorSounds &getSounds() const;
     // Where the game reads its files from.
     [[nodiscard]] const engine::CDosIo &getDosIo() const;
     // Its options, which some actors follow.
@@ -86,6 +88,7 @@ private:
     IActorSet &set_;
     IActorMission &mission_;
     sound::ISfxPlayer &sfx_;
+    IActorSounds &sounds_;
     std::uint32_t random_seed_value_ = 0;
     std::vector<const CDemonActorType *> registrations_;
     // Only the classes the file listed; the rest read as version 1.

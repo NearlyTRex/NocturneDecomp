@@ -48,7 +48,7 @@ constinit const CDemonActorType CTrigger::kType =
 // A trigger is processed after the actors it watches.
 // deferred: BW's highlight actor, which a new trigger points at itself, with its readers
 // nocedit 0x005df840
-CTrigger::CTrigger(CActor &classes) : classes_(classes) {
+CTrigger::CTrigger(CActor &classes) : CDemonActor(classes), classes_(classes) {
     setProcessOrder(kProcessOrder);
 }
 

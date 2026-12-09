@@ -8,13 +8,16 @@
 #include "core/boxactor/boxpickuptype.h"
 #include "core/dmodel/keyframedmodel.h"
 #include "core/hero/hero.h"
+#include "sound/sndmain/sampleinfo.h"
 #include "tests/mocks/core/keyframedactorfixture.h"
+#include "tests/mocks/core/mockactorsounds.h"
 #include "tests/mocks/core/moonfiles.h"
 #include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/testactor.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/core/testfieldsarchive.h"
 #include "tests/mocks/engine/podfixture.h"
+#include "tests/mocks/sound/mocksfxplayer.h"
 
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
@@ -31,6 +34,9 @@
 
 namespace nocturne::core {
 namespace {
+
+using ::testing::_;
+using ::testing::Return;
 
 TEST(CBoxActor, DerivesFromCDemonActor) {
     static_assert(std::is_base_of_v<CDemonActor, CBoxActor>);
@@ -335,10 +341,12 @@ protected:
         classes_.getKeyFramedModel().load("spin.kfm");
     }
 
-    void read(std::string_view fps, std::string_view rpm = "0,0,0", std::string_view weight = "0") {
+    void read(std::string_view fps, std::string_view rpm = "0,0,0", std::string_view weight = "0",
+              std::string_view loop = "") {
         CTestFieldsArchive archive(
             box_, CBoxActor::kType, 1,
-            std::format("\"spin.kfm\"\n{}\n{}\n{}\n\"\"\n\"\"\n0\n\"(none)\"\n", weight, fps, rpm));
+            std::format("\"spin.kfm\"\n{}\n{}\n{}\n\"{}\"\n\"\"\n0\n\"(none)\"\n", weight, fps, rpm,
+                        loop));
         box_.archive(archive.get());
         box_.setup();
     }
@@ -412,6 +420,47 @@ TEST_F(CBoxActorProcessTest, TheZTurnIsScaledAtTheX87sPrecision) {
     box_.setOrientation({});
     box_.process(0.003F);
     EXPECT_EQ(std::bit_cast<std::uint32_t>(box_.getOrientation().z), 0x3a77109eU);
+}
+
+// Started at a random point in its sample, then left while it plays.
+TEST_F(CBoxActorProcessTest, ALoopThatHasStoppedStartsAgainPartWayIn) {
+    read("0", "0,0,0", "0", "hum");
+    sound::MockSfxPlayer &sfx = classes_.getSfx();
+    MockActorSounds &sounds = classes_.getSounds();
+    double start = -1.0;
+    {
+        const ::testing::InSequence in_order;
+        EXPECT_CALL(sfx, isSfxPlaying(0U)).WillOnce(Return(false));
+        EXPECT_CALL(sfx, pushSfxOptions());
+        EXPECT_CALL(sfx, setNextSfxTriggerTime(_, sound::EPlaybackPosType::Relative))
+            .WillOnce(::testing::SaveArg<0>(&start));
+        EXPECT_CALL(sounds, playActorSound(&box_, ::testing::StrEq("hum"), _)).WillOnce(Return(6U));
+        EXPECT_CALL(sfx, popSfxOptions());
+        EXPECT_CALL(sfx, isSfxPlaying(6U)).WillOnce(Return(true));
+    }
+    box_.process(0.1F);
+    box_.process(0.1F);
+    EXPECT_GE(start, 0.0);
+    EXPECT_LE(start, 1.0);
+}
+
+TEST_F(CBoxActorProcessTest, ABoxWithoutALoopPlaysNone) {
+    read("0");
+    EXPECT_CALL(classes_.getSfx(), pushSfxOptions()).Times(0);
+    box_.process(0.1F);
+}
+
+// Whether the loop still plays is up to each machine, so its start never draws on the sim stream.
+TEST_F(CBoxActorProcessTest, TheLoopsStartIsDrawnOffTheCrtsStream) {
+    read("0", "0,0,0", "0", "hum");
+    CTestClasses expected;
+    for (CTestClasses *each : {&classes_, &expected}) {
+        each->getGame().is_processing = 1;
+        each->get().setRandomSeed(1);
+    }
+    EXPECT_CALL(classes_.getSounds(), playActorSound).WillOnce(Return(6U));
+    box_.process(0.1F);
+    EXPECT_EQ(classes_.get().getRandomInt(0, 1000), expected.get().getRandomInt(0, 1000));
 }
 
 TEST_F(CBoxActorProcessTest, ABoxWithWeightThatNobodyCarriesQuitsForItsPhysics) {

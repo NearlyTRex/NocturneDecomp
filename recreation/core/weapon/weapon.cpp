@@ -43,7 +43,7 @@ constinit const CDemonActorType CWeapon::kType =
 //   fields, with the steps that read them
 // nocedit 0x005ede70
 // bw2 0x005899d0
-CWeapon::CWeapon(CActor &classes) : model_(classes.getKeyFramedModels()) {
+CWeapon::CWeapon(CActor &classes) : CDemonActor(classes), model_(classes.getKeyFramedModels()) {
     setCollisionDisabled(true);
     model_.setModelName("gat.kfm");
 }

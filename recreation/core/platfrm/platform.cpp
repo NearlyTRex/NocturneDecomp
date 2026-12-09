@@ -62,7 +62,7 @@ constinit const CDemonActorType CPlatform::kType =
 //   actors' places, with CPlatform::process
 // nocedit 0x0054c850
 CPlatform::CPlatform(CActor &classes)
-    : model_(classes.getKeyFramedModels()), course_(classes.getDosIo()) {
+    : CDemonActor(classes), model_(classes.getKeyFramedModels()), course_(classes.getDosIo()) {
     model_.setModelName("slider1.kfm");
     setProcessOrder(kProcessOrder);
 }

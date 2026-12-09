@@ -81,8 +81,7 @@ TEST_F(CScriptActorsTest, AttachActorToPlatformLooksThePlatformUpFirst) {
 
 // Either side missing through a variable attaches nothing.
 TEST_F(CScriptActorsTest, RunningAttachActorToPlatformAttachesTheActor) {
-    CTestClasses classes;
-    auto owned = std::make_unique<CPlatform>(classes.get());
+    auto owned = std::make_unique<CPlatform>(actor_);
     owned->setActorName("Elevator");
     const CPlatform &elevator = *owned;
     mission_.addActorToList(std::move(owned));
@@ -168,6 +167,7 @@ TEST_F(CScriptActorsTest, RunningGetTriggerActorStoresWhoSetTheTriggerOff) {
     owned->setup();
     owned->process(0.0F);
     ASSERT_EQ(owned->getTriggeringActor(), &hero);
+    const CTrigger &gate = *owned;
     mission_.addActorToList(std::move(owned));
     set_.setActors({&hero});
     givenFile("world\\m1.scr", ":initSection\ngetTriggerActor(@who, @none)\n"
@@ -177,6 +177,8 @@ TEST_F(CScriptActorsTest, RunningGetTriggerActorStoresWhoSetTheTriggerOff) {
     EXPECT_EQ(events_.getActorByVarName("@who"), nullptr);
     script_.executeInitSection();
     EXPECT_EQ(events_.getActorByVarName("@who"), &hero);
+    // Gone before the classes it would unbind its sounds through.
+    mission_.removeActor(gate);
 }
 
 TEST_F(CScriptActorsTest, LookAtTakesACharacterAndMaybeATarget) {

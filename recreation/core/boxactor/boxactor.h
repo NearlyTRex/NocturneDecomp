@@ -9,6 +9,7 @@
 #include "core/dmodel/keyframedmodelinstance.h"
 #include "core/fwd.h"
 
+#include <cstdint>
 #include <memory>
 #include <string>
 
@@ -88,13 +89,16 @@ private:
     void setupPhysicsBox();
     void advanceFrame();
     void spin(float delta_time);
+    void keepLoopPlaying();
 
+    CActor &classes_;
     CKeyFramedModelInstance model_;
     float anim_frame_ = 0.0F;
     float weight_in_pounds_ = 0.0F;
     float fps_ = kDefaultFps;
     common::CVector3f rpm_;
     std::string loop_wav_name_;
+    std::uint32_t loop_sfx_handle_ = 0;
     std::string collision_wav_name_;
     EBoxPickupType pickup_type_ = EBoxPickupType::kCant;
     CDemonActor *carrier_ = nullptr;

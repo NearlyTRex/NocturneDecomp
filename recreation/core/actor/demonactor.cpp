@@ -3,8 +3,10 @@
 #include "common/error/error.h"
 #include "common/text/ascii.h"
 #include "common/text/textscanner.h"
+#include "core/actor/actor.h"
 #include "core/actor/actor_functions.h"
 #include "core/actor/actorarchive.h"
+#include "core/actor/actorsounds.h"
 #include "core/actor/demonactortype.h"
 #include "core/actor/savetext.h"
 #include "core/box/boundingbox3d.h"
@@ -62,14 +64,67 @@ constinit const CDemonActorType CDemonActor::kType =
 // nocedit 0x004088b0
 // bw1 0x004085c0
 // bw3 0x00408600
+CDemonActor::CDemonActor(const CActor &classes) : sounds_(&classes.getSounds()) {}
+
 CDemonActor::CDemonActor() = default;
 
-// The original also marked the actor freed, for the editor build's check of actor pointers.
+IActorSounds &CDemonActor::getSounds() const {
+    if (sounds_ == nullptr) {
+        common::displayErrorAndQuit(
+            std::format("{} plays no sounds until its constructor is ported", actor_name_));
+    }
+    return *sounds_;
+}
+
+// nocedit 0x00408f60
+// nocturne 0x0040a2e0
+// bw1 0x00408c20
+// bw2 0x00408e50
+// bw3 0x00408c60
+std::uint32_t CDemonActor::playSound(char *sound_name) {
+    return getSounds().playActorSound(this, sound_name, location_.position);
+}
+
+// nocedit 0x00408f80
+// nocturne 0x0040a300
+// bw1 0x00408c40
+// bw2 0x00408e70
+// bw3 0x00408c80
+std::uint32_t CDemonActor::playAmbientSound(char *sound_name) {
+    return getSounds().playTrackedActorSound(this, sound_name, &location_.position);
+}
+
+// nocedit 0x00408fa0
+// nocturne 0x0040a320
+// bw1 0x00408c60
+// bw2 0x00408e90
+// bw3 0x00408ca0
+std::uint32_t CDemonActor::playSoundWithDelay(char *sound_name, float delay) {
+    return getSounds().playActorPositionalSoundWithDelay(this, sound_name, location_.position,
+                                                         delay);
+}
+
+// nocedit 0x00408fd0
+// nocturne 0x0040a350
+// bw1 0x00408c90
+// bw2 0x00408ec0
+// bw3 0x00408cd0
+std::uint32_t CDemonActor::playAmbientSoundWithDelay(char *sound_name, float delay) {
+    return getSounds().playTrackedActorSoundWithDelay(this, sound_name, &location_.position, delay);
+}
+
+// Its sounds stay where it last was instead of following what is freed: the decomp's
+// ACTOR_DELETE (actor_delete.h nocturne_actor_delete_unbind_sounds). The original also marked
+// the actor freed, for the editor build's check of actor pointers.
 // nocedit 0x00408a30
 // bw1 0x00408730
 // bw2 0x00408930
 // bw3 0x00408770
-CDemonActor::~CDemonActor() = default;
+CDemonActor::~CDemonActor() {
+    if (sounds_ != nullptr) {
+        sounds_->unbindActorSounds(*this);
+    }
+}
 
 // nocedit 0x00408b90
 std::string_view CDemonActor::getActorClassName() const {

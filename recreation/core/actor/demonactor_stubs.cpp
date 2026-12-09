@@ -30,22 +30,6 @@ std::uint32_t CDemonActor::handleFootstep(common::CVector3f * /*position*/,
     notPorted("handleFootstep");
 }
 
-std::uint32_t CDemonActor::playSound(char * /*sound_name*/) {
-    notPorted("playSound");
-}
-
-std::uint32_t CDemonActor::playAmbientSound(char * /*sound_name*/) {
-    notPorted("playAmbientSound");
-}
-
-std::uint32_t CDemonActor::playSoundWithDelay(char * /*sound_name*/, float /*delay*/) {
-    notPorted("playSoundWithDelay");
-}
-
-std::uint32_t CDemonActor::playAmbientSoundWithDelay(char * /*sound_name*/, float /*delay*/) {
-    notPorted("playAmbientSoundWithDelay");
-}
-
 ECollisionType CDemonActor::getCollisionType(SCollisionInfo * /*collision_info*/) {
     notPorted("getCollisionType");
 }

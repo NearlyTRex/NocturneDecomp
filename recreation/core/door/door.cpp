@@ -64,7 +64,8 @@ constinit const CDemonActorType CDoor::kType =
     makeActorType("CDoor", &CDemonActor::kType, &CDoor::create, kVersion);
 
 // nocedit 0x0047fad0
-CDoor::CDoor(CActor &classes) : classes_(classes), model_(classes.getKeyFramedModels()) {
+CDoor::CDoor(CActor &classes)
+    : CDemonActor(classes), classes_(classes), model_(classes.getKeyFramedModels()) {
     model_.setModelName("churchd01.kfm");
 }
 
@@ -152,7 +153,6 @@ void CDoor::reposition() {
 // open or closed it runs its commands for being so. It clears its shadow as it starts to open and
 // casts it again once shut. A one-shot door that has moved stays where it is. Each step is worked
 // out at the x87's precision and stored.
-// deferred: the open and close sounds, with CDemonActor::playSound
 // deferred: a door that would move into a character's collision cylinder staying where it was,
 //   with CCharacter::getCollisionType and the characters' cylinders
 // nocedit 0x004800c0
@@ -176,6 +176,7 @@ void CDoor::process(float delta_time) {
     case EDoorState::kClosed:
         if (events.evaluateCondition(open_event_)) {
             door_state_ = EDoorState::kOpening;
+            playDoorSound(open_sound_);
             classes_.getSet().transferVoxelShadow(*this);
         }
         param_ = 0.0F;
@@ -189,6 +190,7 @@ void CDoor::process(float delta_time) {
     case EDoorState::kOpen:
         if (events.evaluateCondition(close_event_)) {
             door_state_ = EDoorState::kClosing;
+            playDoorSound(close_sound_);
         }
         param_ = max_param_;
         break;
@@ -206,6 +208,12 @@ void CDoor::process(float delta_time) {
         events.executeCommands(event_when_open_);
     }
     reposition();
+}
+
+void CDoor::playDoorSound(std::string &sound_name) {
+    if (!sound_name.empty()) {
+        playSound(sound_name.data());
+    }
 }
 
 // A one-shot door that has moved is drawn into the backdrop from then on.

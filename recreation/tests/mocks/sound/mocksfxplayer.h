@@ -1,6 +1,7 @@
 #pragma once
 
 #include "common/fwd.h"
+#include "sound/sndmain/sampleinfo.h"
 #include "sound/sndmain/sfxplayer.h"
 
 #include <gmock/gmock.h>
@@ -16,6 +17,8 @@ public:
                 (const common::CVector3f *position_source_ptr), (override));
     MOCK_METHOD(void, setNextSfxVolume, (float volume), (override));
     MOCK_METHOD(void, setNextSfxBaseFrequency, (float base_frequency), (override));
+    MOCK_METHOD(void, setNextSfxTriggerTime,
+                (double playback_position, EPlaybackPosType playback_position_type), (override));
     MOCK_METHOD(void, pushSfxOptions, (), (override));
     MOCK_METHOD(void, popSfxOptions, (), (override));
     MOCK_METHOD(std::uint32_t, startSfx, (std::string_view filename), (override));

@@ -46,7 +46,8 @@ constinit const CDemonActorType CLever::kType =
 // nocedit 0x005047d0
 // bw2 0x004e1c20
 CLever::CLever(CActor &classes)
-    : events_(classes.getEvents()), set_(classes.getSet()), model_(classes.getKeyFramedModels()) {
+    : CDemonActor(classes), events_(classes.getEvents()), set_(classes.getSet()),
+      model_(classes.getKeyFramedModels()) {
     model_.setModelName("glever.kfm");
 }
 
@@ -153,7 +154,7 @@ void CLever::process(float delta_time) {
 }
 
 // The game is never in the editor, where the original ran none of the commands.
-// deferred: the sound as the lever leaves either end, with CDemonActor::playSound
+// It sounds as it leaves either end.
 // deferred: BW1's and BW3's levers set silently by setLeverState, with the event command and a
 //   manifest key for whether a pull or setLeverState sounds a lever
 // nocedit 0x00504b20
@@ -166,6 +167,9 @@ void CLever::setState(float new_state) {
     }
     if (new_state >= 1.0F && param_ < 1.0F) {
         events_.executeCommands(on_event_);
+    }
+    if ((new_state > 0.0F && param_ <= 0.0F) || (new_state < 1.0F && param_ >= 1.0F)) {
+        playSound(sound_.data());
     }
     param_ = new_state;
     throwLinkedLevers();

@@ -36,6 +36,7 @@
 #include "tests/mocks/core/fakeactormission.h"
 #include "tests/mocks/core/gameparts.h"
 #include "tests/mocks/core/menufontfiles.h"
+#include "tests/mocks/core/mockactorsounds.h"
 #include "tests/mocks/core/mockdeformablemodels.h"
 #include "tests/mocks/core/mockeventconditions.h"
 #include "tests/mocks/core/mockkeyframedmodels.h"
@@ -253,8 +254,9 @@ protected:
     ::testing::NiceMock<MockKeyFramedModels> keyframed_models_;
     ::testing::NiceMock<MockEventConditions> actor_events_;
     CFakeActorMission actor_mission_;
-    CActor actor_{game_,         crt_random_, models_,        keyframed_models_,
-                  actor_events_, set_,        actor_mission_, sound_};
+    ::testing::NiceMock<MockActorSounds> actor_sounds_;
+    CActor actor_{game_, crt_random_,    models_, keyframed_models_, actor_events_,
+                  set_,  actor_mission_, sound_,  actor_sounds_};
     engine::CMenuInput menu_input_{keys_, game_parts_.getGamepad().input};
     engine::CPod pod_{file_system_, dosio_};
     CSound game_sound_{{.sound_main = sound_,

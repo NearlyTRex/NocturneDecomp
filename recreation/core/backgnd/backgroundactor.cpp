@@ -26,7 +26,8 @@ constinit const CDemonActorType CBackgroundActor::kType =
     makeActorType("CBackgroundActor", &CDemonActor::kType, &CBackgroundActor::create, kVersion);
 
 // nocedit 0x004127b0
-CBackgroundActor::CBackgroundActor(CActor &classes) : model_(classes.getKeyFramedModels()) {
+CBackgroundActor::CBackgroundActor(CActor &classes)
+    : CDemonActor(classes), model_(classes.getKeyFramedModels()) {
     model_.setModelName("candle.kfm");
 }
 

@@ -29,7 +29,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 | 8 | `renderMenuAndGetChoice`, `CMoon::free`, `CSound::reset`, `CEditorTools::showFileSelectionDialog` | 8 | 63 | 5314 | 61 | 2 | 96.8% | 26 | 12 |
 | 9 | `CPickList::enableItem`, `CEventList::resetGameFlags`, `CLevelLoader::show`, `CDemonMission::load` | 15 | 56 | 3298 | 37 | 11 | 66.0% | 28 | 11 |
 | 10 | `CDemonMission::createHeros`, `CDemonMission::prepareAllActors`, `CEventList::reset`, `CDemonMission::loadSet` | 15 | 42 | 5112 | 35 | 6 | 83.3% | 24 | 17 |
-| 11 | `CScript::loadScript` | 63 | 579 | 67400 | 225 | 66 | 38.8% | 268 | 67 |
+| 11 | `CScript::loadScript` | 63 | 579 | 67400 | 234 | 64 | 40.4% | 268 | 69 |
 | 12 | `CDemonMission::loadScript`, `CScript::executeInitSection`, `CDemonMission::startMission`, `CDemonMission::buildActiveSetActorList`, `CConsole::reset`, `CEditorTools::displayMemoryDiagnostics`, `CGame::setGameRes`, `CDemonLight::init`, `CDemonSet::initScene` | 12 | 26 | 1658 | 20 | 6 | 76.9% | 14 | 8 |
 | 13 | `CFireEffect::init`, `CDemonSet::loadMasterLightStates`, `CDemonSet::setGamma`, `CGame::clearOverlay`, `CGame::loadAssets` | 7 | 27 | 735 | 17 | 2 | 62.9% | 7 | 1 |
 | 14 | `CNetGame::syncPlayers`, `CNetGame::processServerFrame`, `CLevelLoader::cleanup`, `CKeys::toggleInputMask`, `CGame::processHotkeys` | 17 | 51 | 5302 | 28 | 14 | 54.9% | 19 | 13 |
@@ -41,17 +41,17 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 | 20 | Not reached from startup: `support/` | 2 | 24 | 593 | 3 | 1 | 12.5% | 2 | 0 |
 | 21 | Not reached from startup: `cockpit/` | 4 | 178 | 11527 | 0 | 0 | 0.0% | 24 | 0 |
 | 22 | Not reached from startup: `shape/` | 2 | 42 | 3178 | 4 | 2 | 9.5% | 14 | 1 |
-| 23 | Not reached from startup: `core/` (part 1 of 9) | 18 | 295 | 16062 | 91 | 11 | 30.8% | 161 | 29 |
+| 23 | Not reached from startup: `core/` (part 1 of 9) | 18 | 295 | 16062 | 92 | 10 | 31.1% | 161 | 29 |
 | 24 | Not reached from startup: `core/` (part 2 of 9) | 11 | 277 | 24965 | 41 | 12 | 14.8% | 162 | 18 |
 | 25 | Not reached from startup: `core/` (part 3 of 9) | 24 | 278 | 24134 | 56 | 9 | 20.1% | 116 | 12 |
 | 26 | Not reached from startup: `core/` (part 4 of 9) | 17 | 289 | 19797 | 52 | 10 | 17.9% | 135 | 12 |
 | 27 | Not reached from startup: `core/` (part 5 of 9) | 21 | 261 | 17995 | 71 | 17 | 27.2% | 146 | 23 |
 | 28 | Not reached from startup: `core/` (part 6 of 9) | 17 | 297 | 21844 | 48 | 12 | 16.1% | 132 | 19 |
-| 29 | Not reached from startup: `core/` (part 7 of 9) | 20 | 296 | 26063 | 90 | 18 | 30.4% | 161 | 49 |
+| 29 | Not reached from startup: `core/` (part 7 of 9) | 20 | 296 | 26063 | 90 | 18 | 30.4% | 161 | 50 |
 | 30 | Not reached from startup: `core/` (part 8 of 9) | 20 | 300 | 31826 | 47 | 12 | 15.6% | 162 | 17 |
 | 31 | Not reached from startup: `core/` (part 9 of 9) | 5 | 111 | 10905 | 65 | 11 | 58.5% | 68 | 28 |
 | 32 | Not reached from startup: `wincore/` | 2 | 12 | 521 | 4 | 0 | 33.3% | 3 | 3 |
-| | **All** | | **4487** | **402625** | **1506** | **287** | **33.5%** | **2032** | **477** |
+| | **All** | | **4487** | **402625** | **1516** | **284** | **33.7%** | **2032** | **480** |
 
 ## Step 0: Math value types
 
@@ -1273,7 +1273,6 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [x] bw1 0x0051b420 = bw3 0x004f6bf0 (logic-change); [x] bw2 0x004fc4c0 (logic-change)
   - [~] `removeActor` 0x00523f20 (18)
     - deferred: clearing what the player heroes hold of the actor (the weapon in hand, both carry hands, the inventory's selected weapon and item), which the original left dangling (the decomp's actor_delete.h nocturne_actor_delete_unbind_heroes, ACTOR_DELETE), with CStranger's weapon in hand and CInventory's selection
-    - deferred: a sound tracking the actor's position finishing where the actor last was instead of reading it after it is freed (the decomp's actor_delete.h nocturne_actor_delete_unbind_sounds, ACTOR_DELETE), with CDemonActor::playSound and CSound::playActorSound
   - [~] `removeAllActors` 0x00523f50 (32)
     - deferred: clearing the delete queue, with markActorToDelete
     - deferred: committing the raytracer's shadow voxels and resetting the path maps, with the raytracer and the path maps
@@ -1519,7 +1518,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [ ] `archive` 0x005dab30 (17)
   - [ ] `dtor` 0x005dae50 (31)
 
-### `core/actor.cpp` (66 functions, 3653 instructions, 25 done, 2 partial)
+### `core/actor.cpp` (66 functions, 3653 instructions, 29 done, 2 partial)
 - free functions
   - [ ] `copyVector` 0x00410360 (12)
   - [ ] `rayCylinderIntersect` 0x00408340 (354)
@@ -1573,11 +1572,11 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [ ] bw1 0x00408ec0 = bw2 0x004090f0 = bw3 0x00408f00 (logic-change)
   - [ ] `cylinderGroundCheck` 0x00408db0 (66)
     - BW: [ ] bw1 0x00408a00 = bw2 0x00408c30 = bw3 0x00408a40 (logic-change)
-  - [ ] `playSound` 0x00408f60 (13)
-  - [ ] `playAmbientSound` 0x00408f80 (13)
-  - [ ] `playSoundWithDelay` 0x00408fa0 (14)
-  - [ ] `playAmbientSoundWithDelay` 0x00408fd0 (14)
-    - BW: [ ] bw1 0x00408c90 = bw2 0x00408ec0 = bw3 0x00408cd0 (logic-change)
+  - [x] `playSound` 0x00408f60 (13)
+  - [x] `playAmbientSound` 0x00408f80 (13)
+  - [x] `playSoundWithDelay` 0x00408fa0 (14)
+  - [x] `playAmbientSoundWithDelay` 0x00408fd0 (14)
+    - BW: [x] bw1 0x00408c90 = bw2 0x00408ec0 = bw3 0x00408cd0 (logic-change)
   - [ ] `drop` 0x00409080 (7)
   - [ ] `getPathMap` 0x004090a0 (8)
   - [ ] `testCylinderCollision` 0x004090c0 (53)
@@ -1707,7 +1706,6 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 ### `core/lever.cpp` (1 functions, 113 instructions, 0 done, 1 partial)
 - class `CLever`
   - [~] `setState` 0x00504b20 (113)
-    - deferred: the sound as the lever leaves either end, with CDemonActor::playSound
     - deferred: BW1's and BW3's levers set silently by setLeverState, with the event command and a manifest key for whether a pull or setLeverState sounds a lever
     - BW: [ ] bw1 0x004ff3f0 = bw3 0x004e04b0 (logic-change)
 
@@ -2395,20 +2393,18 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [ ] `render` 0x004ecce0 (243)
     - BW: [ ] bw2 0x004c88a0 (logic-change); [ ] bw3 0x004cdd30 (logic-change)
 
-### `core/sound.cpp` (14 functions, 825 instructions, 6 done, 2 partial)
+### `core/sound.cpp` (14 functions, 825 instructions, 11 done, 0 partial)
 - class `CSound`
   - [x] `findRandomSoundFile` 0x005b1ed0 (89)
     - BW: [x] bw1 0x0057be00 = bw2 0x005593d0 = bw3 0x0055ef30 (logic-change)
-  - [~] `playSound` 0x005b3a20 (12)
-    - deferred: the set as the sound's user data, with the output's user data
+  - [x] `playSound` 0x005b3a20 (12)
   - [x] `killSound` 0x005b3b90 (5)
   - [x] `playAmbientSound` 0x005b39b0 (38)
-  - [ ] `playActorSound` 0x005b3a40 (13)
-  - [~] `playTrackedActorSound` 0x005b3a70 (15)
-    - deferred: the actor as the sound's user data, with the output's user data
-  - [ ] `playActorPositionalSoundWithDelay` 0x005b3ae0 (24)
-  - [ ] `playTrackedActorSoundWithDelay` 0x005b3b30 (24)
-    - BW: [ ] bw1 0x0057d980 = bw2 0x0055af30 = bw3 0x00560ab0 (logic-change)
+  - [x] `playActorSound` 0x005b3a40 (13)
+  - [x] `playTrackedActorSound` 0x005b3a70 (15)
+  - [x] `playActorPositionalSoundWithDelay` 0x005b3ae0 (24)
+  - [x] `playTrackedActorSoundWithDelay` 0x005b3b30 (24)
+    - BW: [x] bw1 0x0057d980 = bw2 0x0055af30 = bw3 0x00560ab0 (logic-change)
   - [x] `isSoundPlaying` 0x005b3b80 (5)
   - [ ] `setVolumeFade` 0x005b3dc0 (5)
   - [x] `getSoundDuration` 0x005b3ba0 (53)
@@ -4990,16 +4986,14 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `render` 0x004210b0 (270)
     - BW: [x] bw1 0x00421670 = bw2 0x0041b700 = bw3 0x0041e9b0 (logic-change)
 
-### `core/boxactor.cpp` (33 functions, 1770 instructions, 13 done, 5 partial)
+### `core/boxactor.cpp` (33 functions, 1770 instructions, 14 done, 4 partial)
 - class `CBoxActor`
-  - [~] `ctor` 0x00421700 (49)
-    - deferred: the looping sound's handle, with CDemonActor::playSound
+  - [x] `ctor` 0x00421700 (49)
     - BW: [ ] bw1 0x00421ca0 (logic-change); [ ] bw2 0x0041bd30 (logic-change); [ ] bw3 0x0041efe0 (logic-change)
   - [x] `getActorType` 0x004216f0 (2)
   - [x] `setupPhysicsBox` 0x004218d0 (82)
     - BW: [x] bw1 0x00421e80 = bw3 0x0041f1e0 (logic-change); [x] bw2 0x0041bf10 (logic-change)
   - [~] `process` 0x004219e0 (289)
-    - deferred: the looping sound started again whenever it has stopped, at a random point in its first second, with CDemonActor::playSound
     - deferred: a box nobody carries that has weight turned as its physics box is, and placed so its frame's centre sits at the box's, with CBox::process
     - deferred: a box the physics moves faster than three units a second harming what lies between where it was and where it is, by its speed times its weight times 0.2, with CBox::process and CDemonSet::notifyDamageListeners
     - deferred: BW3's fade, started once its fade event's condition holds and its timer run down each frame, with BW3's box fading
@@ -5764,7 +5758,6 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `reposition` 0x0047fd20 (241)
     - BW: [ ] bw1 0x00477540 = bw2 0x0045f030 = bw3 0x00463d80 (logic-change)
   - [~] `process` 0x004800c0 (472)
-    - deferred: the open and close sounds, with CDemonActor::playSound
     - deferred: a door that would move into a character's collision cylinder staying where it was, with CCharacter::getCollisionType and the characters' cylinders
     - BW: [x] bw1 0x00477ab0 = bw2 0x0045f5a0 = bw3 0x004642f0 (logic-change)
   - [x] `renderOpaque` 0x004807d0 (166)
@@ -8169,7 +8162,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [ ] `syncChannel3WithChannel0` 0x005b2d70 (29)
 - class `CSound`
   - [ ] `playActorNonPositionalSoundWithDelay` 0x005b3aa0 (23)
-    - BW: [ ] bw1 0x0057d940 = bw2 0x0055aef0 = bw3 0x00560a70 (logic-change)
+    - BW: [x] bw1 0x0057d940 = bw2 0x0055aef0 = bw3 0x00560a70 (logic-change)
   - [ ] `getReverbPresetCount` 0x005b3c60 (2)
   - [ ] `getSoundModeName` 0x005b3c70 (10)
   - [ ] `selectReverbPreset` 0x005b3d20 (50)

@@ -225,6 +225,7 @@ class CZombieDog;
 class IActorLookup;
 class IActorMission;
 class IActorSet;
+class IActorSounds;
 class IEventConditions;
 class IDeformableModels;
 class IKeyFramedModels;

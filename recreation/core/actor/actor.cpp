@@ -28,9 +28,9 @@ float scaleToRange(float unit, float min_value, float max_value) {
 
 CActor::CActor(const CGame &game, common::CWatcomRandom &crt_random, IDeformableModels &models,
                IKeyFramedModels &keyframed_models, IEventConditions &events, IActorSet &set,
-               IActorMission &mission, sound::ISfxPlayer &sfx)
+               IActorMission &mission, sound::ISfxPlayer &sfx, IActorSounds &sounds)
     : game_(game), crt_random_(crt_random), models_(models), keyframed_models_(keyframed_models),
-      events_(events), set_(set), mission_(mission), sfx_(sfx) {
+      events_(events), set_(set), mission_(mission), sfx_(sfx), sounds_(sounds) {
     registerActorClasses();
 }
 
@@ -48,6 +48,10 @@ IActorMission &CActor::getMission() const {
 
 sound::ISfxPlayer &CActor::getSfx() const {
     return sfx_;
+}
+
+IActorSounds &CActor::getSounds() const {
+    return sounds_;
 }
 
 IDeformableModels &CActor::getModels() const {
