@@ -15,10 +15,6 @@ namespace {
 
 } // namespace
 
-void CBoxActor::process(float /*delta_time*/) {
-    notPorted("process");
-}
-
 ECollisionType CBoxActor::getCollisionType(SCollisionInfo * /*collision_info*/) {
     notPorted("getCollisionType");
 }

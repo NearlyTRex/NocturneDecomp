@@ -1,3 +1,5 @@
+#include "common/error/fatalerror.h"
+#include "common/math/vector3f.h"
 #include "core/actor/demonactortype.h"
 #include "core/actor/groundtype.h"
 #include "core/box/boundingbox3d.h"
@@ -7,16 +9,22 @@
 #include "core/dmodel/keyframedmodel.h"
 #include "core/hero/hero.h"
 #include "tests/mocks/core/keyframedactorfixture.h"
+#include "tests/mocks/core/moonfiles.h"
 #include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/testactor.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/core/testfieldsarchive.h"
 #include "tests/mocks/engine/podfixture.h"
 
+#include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
+#include <bit>
+#include <cstddef>
+#include <cstdint>
 #include <format>
 #include <memory>
+#include <numbers>
 #include <string>
 #include <string_view>
 #include <type_traits>
@@ -305,13 +313,120 @@ TEST(CBoxActor, TheFunctionsNotPortedYetQuit) {
     CTestClasses classes;
     CBoxActor box{classes.get()};
     const NotPortedCalls calls = {
-        {"process", [&] { box.process(0.0F); }},
         {"getCollisionType", [&] { static_cast<void>(box.getCollisionType(nullptr)); }},
         {"setPositionAndOrientation", [&] { box.setPositionAndOrientation(nullptr, nullptr); }},
         {"onPickup", [&] { box.onPickup(nullptr); }},
         {"onDropped", [&] { box.onDropped(nullptr); }},
     };
     expectEachQuitsNotPorted("CBoxActor", calls);
+}
+
+// A box of a four-frame model, read with its rate and turn and then set up.
+class CBoxActorProcessTest : public engine::CPodFixture {
+protected:
+    // nocedit's float, 0x3dd67750.
+    static constexpr float kRadiansPerSecondPerRpm = static_cast<float>(std::numbers::pi / 30.0);
+
+    CBoxActorProcessTest() {
+        givenMoonModel([this](const std::string &name,
+                              const std::string &contents) { givenFile(name, contents); },
+                       "spin.kfm", 4);
+        givenFile("art\\a.raw", std::string(std::size_t{32} * 32, '\x01'));
+        classes_.getKeyFramedModel().load("spin.kfm");
+    }
+
+    void read(std::string_view fps, std::string_view rpm = "0,0,0", std::string_view weight = "0") {
+        CTestFieldsArchive archive(
+            box_, CBoxActor::kType, 1,
+            std::format("\"spin.kfm\"\n{}\n{}\n{}\n\"\"\n\"\"\n0\n\"(none)\"\n", weight, fps, rpm));
+        box_.archive(archive.get());
+        box_.setup();
+    }
+
+    CTestClasses classes_{dosio_};
+    CBoxActor box_{classes_.get()};
+};
+
+// The rate is frames a game frame, however long the frame took.
+TEST_F(CBoxActorProcessTest, TheFrameMovesOnByTheRateEachFrameAndWrapsWithinTheModels) {
+    read("1.5");
+    box_.process(0.5F);
+    EXPECT_EQ(box_.getAnimFrame(), 1.5F);
+    box_.process(0.01F);
+    EXPECT_EQ(box_.getAnimFrame(), 3.0F);
+    box_.process(0.25F);
+    EXPECT_EQ(box_.getAnimFrame(), 0.5F);
+}
+
+TEST_F(CBoxActorProcessTest, ABackwardRateWrapsFromTheLastFrame) {
+    read("-1.25");
+    box_.process(0.1F);
+    EXPECT_EQ(box_.getAnimFrame(), 2.75F);
+    box_.process(0.1F);
+    EXPECT_EQ(box_.getAnimFrame(), 1.5F);
+}
+
+// A whole backward wrap lands on the frame count itself, which goes back to the first.
+TEST_F(CBoxActorProcessTest, ABackwardRateLandingOnTheFrameCountGoesToTheFirstFrame) {
+    read("-4");
+    box_.process(0.1F);
+    EXPECT_EQ(box_.getAnimFrame(), 0.0F);
+}
+
+TEST_F(CBoxActorProcessTest, ARateOfNoNumberGoesToTheFirstFrame) {
+    read("nan");
+    box_.process(0.1F);
+    EXPECT_EQ(box_.getAnimFrame(), 0.0F);
+}
+
+// The original faulted dividing by the frame count.
+TEST(CBoxActor, AModelWithNoFramesKeepsItsFrameAndStillTurns) {
+    CTestClasses classes;
+    CBoxActor box{classes.get()};
+    CTestFieldsArchive archive(box, CBoxActor::kType, 1,
+                               "\"none.kfm\"\n0\n20\n60,0,0\n\"\"\n\"\"\n0\n\"(none)\"\n");
+    box.archive(archive.get());
+    box.setup();
+    box.setOrientation({});
+    box.process(0.25F);
+    EXPECT_EQ(box.getAnimFrame(), 19.0F);
+    EXPECT_EQ(box.getOrientation().x, 15.0F * static_cast<float>(std::numbers::pi / 30.0));
+}
+
+TEST_F(CBoxActorProcessTest, TheBoxTurnsByItsRevolutionsAMinuteOverTheTime) {
+    read("0", "10,20,-30");
+    box_.setOrientation({.x = 0.0F, .y = 3.0F, .z = 0.0F});
+    box_.process(0.5F);
+    const common::CVector3f &orientation = box_.getOrientation();
+    EXPECT_EQ(orientation.x, 5.0F * kRadiansPerSecondPerRpm);
+    // Past a half turn it comes back round.
+    EXPECT_NEAR(orientation.y, 3.0 + (10.0 * kRadiansPerSecondPerRpm) - (2.0 * std::numbers::pi),
+                1e-6);
+    EXPECT_EQ(orientation.z, -15.0F * kRadiansPerSecondPerRpm);
+}
+
+// z's turn is scaled before it is stored as a float, as the x87 holds it. The value is nocedit's
+// own; storing the turn first, as x's and y's are, gives 0x3a77109d.
+TEST_F(CBoxActorProcessTest, TheZTurnIsScaledAtTheX87sPrecision) {
+    read("0", "0,0,3");
+    box_.setOrientation({});
+    box_.process(0.003F);
+    EXPECT_EQ(std::bit_cast<std::uint32_t>(box_.getOrientation().z), 0x3a77109eU);
+}
+
+TEST_F(CBoxActorProcessTest, ABoxWithWeightThatNobodyCarriesQuitsForItsPhysics) {
+    read("0", "0,0,0", "50");
+    EXPECT_THAT([&] { box_.process(0.1F); },
+                ::testing::ThrowsMessage<common::CFatalError>(
+                    ::testing::StrEq("CBox::process is not ported yet")));
+}
+
+TEST_F(CBoxActorProcessTest, ACarriedBoxIsLeftOutOfThePhysics) {
+    read("1", "0,0,0", "50");
+    CTestActor carrier(kTestBaseType);
+    box_.pickup(&carrier);
+    box_.process(0.1F);
+    EXPECT_EQ(box_.getAnimFrame(), 1.0F);
 }
 
 class CBoxActorDrawTest : public CKeyFramedActorFixture {

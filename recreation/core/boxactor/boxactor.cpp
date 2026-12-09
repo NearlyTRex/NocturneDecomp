@@ -1,10 +1,13 @@
 #include "core/boxactor/boxactor.h"
 
+#include "common/math/extendedfloat.h"
+#include "common/math/fixed.h"
 #include "core/actor/actor.h"
 #include "core/actor/actor_functions.h"
 #include "core/actor/actorarchive.h"
 #include "core/actor/actorrenderowners.h"
 #include "core/actor/demonactortype.h"
+#include "core/actor/notported.h"
 #include "core/box/actorphysicsbox.h"
 #include "core/box/boundingbox3d.h"
 #include "core/box/box.h"
@@ -15,7 +18,9 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <cstdint>
 #include <memory>
+#include <numbers>
 #include <span>
 #include <string>
 #include <utility>
@@ -48,6 +53,8 @@ constexpr int kPanelOrientationVersion = 16;
 constexpr int kOpaqueAlpha = 0xffff;
 // A box still to be set up from its model when the mission starts.
 constexpr int kBoxToSetUp = -1;
+// A revolution a minute in radians a second.
+constexpr float kRadiansPerSecondPerRpm = static_cast<float>(std::numbers::pi / 30.0);
 
 } // namespace
 
@@ -56,7 +63,7 @@ constexpr int kBoxToSetUp = -1;
 constinit const CDemonActorType CBoxActor::kType =
     makeActorType("CBoxActor", &CDemonActor::kType, &CBoxActor::create, kVersion);
 
-// deferred: the looping sound's handle, with CBoxActor::process
+// deferred: the looping sound's handle, with CDemonActor::playSound
 // nocedit 0x00421700
 CBoxActor::CBoxActor(CActor &classes) : model_(classes.getKeyFramedModels()) {
     model_.setModelName("question.kfm");
@@ -161,7 +168,7 @@ const common::CVector3f &CBoxActor::getPanelOrientation() const {
 }
 
 // The frame is still the first here, so only a model with no frames moves it: to -1.
-// deferred: no looping sound playing yet, with CBoxActor::process
+// deferred: no push sound playing yet, with CHero::tryPushNearbyBox and CHero::stopPushingBox
 // nocedit 0x00421830
 void CBoxActor::setup() {
     CDemonActor::setup();
@@ -186,6 +193,67 @@ void CBoxActor::setupPhysicsBox() {
     CBoundingBox3D bounds;
     getBoundingBox(&bounds);
     setupPhysicsBoxAround(physics_box_, *this, bounds, weight_in_pounds_);
+}
+
+// The frame moves on and the box turns. A box nobody carries that has weight then moves with its
+// physics. BW1-3 store z's turn as a float before scaling it, which is less exact; every game
+// keeps nocedit's.
+// deferred: the looping sound started again whenever it has stopped, at a random point in its
+//   first second, with CDemonActor::playSound
+// deferred: a box nobody carries that has weight turned as its physics box is, and placed so its
+//   frame's centre sits at the box's, with CBox::process
+// deferred: a box the physics moves faster than three units a second harming what lies between
+//   where it was and where it is, by its speed times its weight times 0.2, with CBox::process and
+//   CDemonSet::notifyDamageListeners
+// deferred: BW3's fade, started once its fade event's condition holds and its timer run down
+//   each frame, with BW3's box fading
+// nocedit 0x004219e0
+// bw1 0x00422000
+// bw2 0x0041c090
+void CBoxActor::process(float delta_time) {
+    advanceFrame();
+    spin(delta_time);
+    if (carrier_ == nullptr && weight_in_pounds_ > 0.0F) {
+        quitNotPorted("CBox", "process");
+    }
+}
+
+// The frame moves on by the rate each frame, not each second, and wraps within the model's frames.
+// The whole frame is taken from the sum before it is stored as a float. The original divided by
+// the frame count, which faults for a model with none; that model's frame is left where it is.
+void CBoxActor::advanceFrame() {
+    using common::CExtendedFloat;
+    const int frame_count = model_.getModelPtr().getFrameCount();
+    const CExtendedFloat moved = CExtendedFloat(fps_) + CExtendedFloat(anim_frame_);
+    anim_frame_ = moved.toFloat();
+    if (frame_count <= 0) {
+        return;
+    }
+    const std::int32_t whole = common::truncateToInt(std::floor(moved.toDouble()));
+    const float fraction = (CExtendedFloat(anim_frame_) - CExtendedFloat(whole)).toFloat();
+    const std::int32_t wrapped =
+        whole >= 0 ? whole % frame_count
+                   : frame_count - (common::wrappingSubtract(0, whole) % frame_count);
+    anim_frame_ = (CExtendedFloat(wrapped) + CExtendedFloat(fraction)).toFloat();
+    if (!(static_cast<double>(frame_count) > anim_frame_)) {
+        anim_frame_ = 0.0F;
+    }
+}
+
+// The x and y turns are stored as floats at each step; z's turn so far is kept at the x87's
+// precision until it is scaled.
+void CBoxActor::spin(float delta_time) {
+    using common::CExtendedFloat;
+    common::CVector3f orientation = getOrientation();
+    orientation.x += (rpm_.x * delta_time) * kRadiansPerSecondPerRpm;
+    orientation.y += (rpm_.y * delta_time) * kRadiansPerSecondPerRpm;
+    orientation.z += (CExtendedFloat(static_cast<double>(rpm_.z) * delta_time) *
+                      CExtendedFloat(kRadiansPerSecondPerRpm))
+                         .toFloat();
+    orientation.x = normalizeAngleToPi(orientation.x);
+    orientation.y = normalizeAngleToPi(orientation.y);
+    orientation.z = normalizeAngleToPi(orientation.z);
+    setOrientation(orientation);
 }
 
 // The frame is rounded to the nearest and kept within the model's. The original read past the
@@ -285,6 +353,10 @@ float CBoxActor::getWeightInPounds() const {
 
 float CBoxActor::getFps() const {
     return fps_;
+}
+
+float CBoxActor::getAnimFrame() const {
+    return anim_frame_;
 }
 
 const common::CVector3f &CBoxActor::getRpm() const {

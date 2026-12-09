@@ -57,8 +57,11 @@ public:
     [[nodiscard]] const common::CVector3f &getPanelOrientation() const;
     // 0 for a box the physics doesn't move.
     [[nodiscard]] float getWeightInPounds() const;
-    // The model's animation rate, in frames a second.
+    // The frames the model moves on by each frame of the game, though its files call it frames a
+    // second.
     [[nodiscard]] float getFps() const;
+    // The model's frame, with how far it is toward the next.
+    [[nodiscard]] float getAnimFrame() const;
     // How fast the box turns about each axis.
     [[nodiscard]] const common::CVector3f &getRpm() const;
     [[nodiscard]] const std::string &getLoopWavName() const;
@@ -83,6 +86,8 @@ private:
 
     // A box with weight is put into the physics where its model's frame sits.
     void setupPhysicsBox();
+    void advanceFrame();
+    void spin(float delta_time);
 
     CKeyFramedModelInstance model_;
     float anim_frame_ = 0.0F;

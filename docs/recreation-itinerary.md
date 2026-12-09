@@ -41,7 +41,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 | 20 | Not reached from startup: `support/` | 2 | 24 | 593 | 3 | 1 | 12.5% | 2 | 0 |
 | 21 | Not reached from startup: `cockpit/` | 4 | 178 | 11527 | 0 | 0 | 0.0% | 24 | 0 |
 | 22 | Not reached from startup: `shape/` | 2 | 42 | 3178 | 4 | 2 | 9.5% | 14 | 1 |
-| 23 | Not reached from startup: `core/` (part 1 of 9) | 18 | 295 | 16062 | 91 | 10 | 30.8% | 161 | 29 |
+| 23 | Not reached from startup: `core/` (part 1 of 9) | 18 | 295 | 16062 | 91 | 11 | 30.8% | 161 | 29 |
 | 24 | Not reached from startup: `core/` (part 2 of 9) | 11 | 277 | 24965 | 41 | 12 | 14.8% | 162 | 18 |
 | 25 | Not reached from startup: `core/` (part 3 of 9) | 24 | 278 | 24134 | 56 | 9 | 20.1% | 116 | 12 |
 | 26 | Not reached from startup: `core/` (part 4 of 9) | 17 | 289 | 19797 | 52 | 10 | 17.9% | 135 | 12 |
@@ -51,7 +51,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 | 30 | Not reached from startup: `core/` (part 8 of 9) | 20 | 300 | 31826 | 47 | 12 | 15.6% | 162 | 17 |
 | 31 | Not reached from startup: `core/` (part 9 of 9) | 5 | 111 | 10905 | 65 | 11 | 58.5% | 68 | 28 |
 | 32 | Not reached from startup: `wincore/` | 2 | 12 | 521 | 4 | 0 | 33.3% | 3 | 3 |
-| | **All** | | **4487** | **402625** | **1506** | **286** | **33.5%** | **2032** | **477** |
+| | **All** | | **4487** | **402625** | **1506** | **287** | **33.5%** | **2032** | **477** |
 
 ## Step 0: Math value types
 
@@ -4990,16 +4990,20 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `render` 0x004210b0 (270)
     - BW: [x] bw1 0x00421670 = bw2 0x0041b700 = bw3 0x0041e9b0 (logic-change)
 
-### `core/boxactor.cpp` (33 functions, 1770 instructions, 13 done, 4 partial)
+### `core/boxactor.cpp` (33 functions, 1770 instructions, 13 done, 5 partial)
 - class `CBoxActor`
   - [~] `ctor` 0x00421700 (49)
-    - deferred: the looping sound's handle, with CBoxActor::process
+    - deferred: the looping sound's handle, with CDemonActor::playSound
     - BW: [ ] bw1 0x00421ca0 (logic-change); [ ] bw2 0x0041bd30 (logic-change); [ ] bw3 0x0041efe0 (logic-change)
   - [x] `getActorType` 0x004216f0 (2)
   - [x] `setupPhysicsBox` 0x004218d0 (82)
     - BW: [x] bw1 0x00421e80 = bw3 0x0041f1e0 (logic-change); [x] bw2 0x0041bf10 (logic-change)
-  - [ ] `process` 0x004219e0 (289)
-    - BW: [ ] bw1 0x00422000 = bw2 0x0041c090 (logic-change); [ ] bw3 0x0041f360 (logic-change)
+  - [~] `process` 0x004219e0 (289)
+    - deferred: the looping sound started again whenever it has stopped, at a random point in its first second, with CDemonActor::playSound
+    - deferred: a box nobody carries that has weight turned as its physics box is, and placed so its frame's centre sits at the box's, with CBox::process
+    - deferred: a box the physics moves faster than three units a second harming what lies between where it was and where it is, by its speed times its weight times 0.2, with CBox::process and CDemonSet::notifyDamageListeners
+    - deferred: BW3's fade, started once its fade event's condition holds and its timer run down each frame, with BW3's box fading
+    - BW: [x] bw1 0x00422000 = bw2 0x0041c090 (logic-change); [ ] bw3 0x0041f360 (logic-change)
   - [x] `renderOpaque` 0x00421e00 (79)
     - BW: [x] bw1 0x004224f0 = bw3 0x0041f8e0 (logic-change); [x] bw2 0x0041c580 (logic-change)
   - [~] `renderTransparent` 0x00421ef0 (74)
@@ -5026,7 +5030,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `dtor` 0x00423670 (37)
     - BW: [x] bw2 0x0041d830 (operand-change)
   - [~] `setup` 0x00421830 (48)
-    - deferred: no looping sound playing yet, with CBoxActor::process
+    - deferred: no push sound playing yet, with CHero::tryPushNearbyBox and CHero::stopPushingBox
     - BW: [ ] bw3 0x0041f130 (logic-change)
   - [ ] `constrainToExtents` 0x00422590 (59)
     - BW: [ ] bw1 0x00422d10 = bw2 0x0041cda0 = bw3 0x004201a0 (logic-change)
