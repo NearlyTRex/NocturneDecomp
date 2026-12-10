@@ -6,6 +6,7 @@
 #include "core/actor/actor.h"
 #include "core/actor/actorarchive.h"
 #include "core/actor/demonactortype.h"
+#include "core/actor/notported.h"
 #include "core/box/boundingbox3d.h"
 #include "core/dlight/dlight.h"
 #include "core/enemy/bipedbones.h"
@@ -132,6 +133,24 @@ void CZombie::setup() {
     if (parts_[kWaist] >= 0) {
         setCollisionTop(model.getBoundingBox().max.y + kBelowModelTop);
     }
+}
+
+// A zombie with no hero near, standing on nothing, waits.
+// deferred: being dragged, its motion's signals, chasing, grabbing, swinging and throwing what it
+//   carries, bashing doors, bleeding out and its blood pool, with CCharacter::processMotion,
+//   CCharacter::processWalking, CEnemy::updateVictim, CZombie::processPickup and
+//   CZombie::resetChaseState
+// deferred: BW3's letting go of its victim when bound, with CCharacter::releaseVictim
+// nocedit 0x005f9470
+// nocturne 0x0055ef50
+// bw1 0x005bafb0
+// bw2 0x00595f30
+// bw3 0x00588ee0
+void CZombie::process(float delta_time) {
+    if (!processCharacter(delta_time)) {
+        return;
+    }
+    quitNotPorted("CZombie", "process");
 }
 
 // nocedit 0x005f8fd0

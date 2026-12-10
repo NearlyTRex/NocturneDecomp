@@ -6,6 +6,9 @@
 #include "core/actor/actorarchive.h"
 #include "core/actor/actorrenderowners.h"
 #include "core/actor/demonactortype.h"
+#include "core/actor/notported.h"
+#include "core/charactr/deathstate.h"
+#include "core/motion/motionlist.h"
 #include "core/skeleton/deformablemodelinstance.h"
 #include "core/skeleton/pose.h"
 #include "core/skeleton/skeleton.h"
@@ -65,8 +68,48 @@ constexpr std::array<SGlowCorner, 4> kGlowCorners{{
 constexpr int kGlowRed = 0xffff;
 // A quarter opaque.
 constexpr int kGlowAlpha = 0x4000;
+// The werewolf's motion states for falling dead and lying dead; any before them is alive.
+constexpr int kDyingState = 12;
+constexpr int kDeadState = 13;
 
 } // namespace
+
+// A werewolf with no hero near, standing on nothing, waits.
+// deferred: stopping its eating sound while it waits, its phase, motion's signals, chase,
+//   pounces, bites, howls and blood pool, with CCharacter::processMotion,
+//   CCharacter::processWalking and CEnemy::updateVictim
+// nocedit 0x005efde0
+// nocturne 0x00555c60
+// bw1 0x005af4a0
+// bw2 0x0058b950
+// bw3 0x0057d720
+void CWerewolf::process(float delta_time) {
+    if (!processCharacter(delta_time)) {
+        return;
+    }
+    quitNotPorted("CWerewolf", "process");
+}
+
+// From its motion's state, by number rather than a character's by name; destroyed, it is dead.
+// A state past the dead one is alive.
+// nocedit 0x005f1db0
+// nocturne 0x00557c30
+// bw1 0x005b17a0
+// bw2 0x0058dc50
+// bw3 0x0057fa20
+EDeathState CWerewolf::getDeathState() {
+    if (getLifecycleState() == EActorLifecycleState::kDestroyed) {
+        return EDeathState::DEATH_STATE_DEAD;
+    }
+    switch (getModel().getCurrentMotion().state_index) {
+    case kDyingState:
+        return EDeathState::DEATH_STATE_DYING;
+    case kDeadState:
+        return EDeathState::DEATH_STATE_DEAD;
+    default:
+        return EDeathState::DEATH_STATE_ALIVE;
+    }
+}
 
 // nocedit 0x005efb70
 constinit const CDemonActorType CWerewolf::kType =

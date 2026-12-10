@@ -15,10 +15,6 @@ namespace {
 
 } // namespace
 
-void CZombie::process(float /*delta_time*/) {
-    notPorted("process");
-}
-
 int CZombie::getTargetPoints(common::CVector3f * /*out_points_array*/) {
     notPorted("getTargetPoints");
 }

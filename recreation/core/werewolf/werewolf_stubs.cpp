@@ -15,20 +15,12 @@ namespace {
 
 } // namespace
 
-void CWerewolf::process(float /*delta_time*/) {
-    notPorted("process");
-}
-
 int CWerewolf::getTargetPoints(common::CVector3f * /*out_points_array*/) {
     notPorted("getTargetPoints");
 }
 
 void CWerewolf::processDamage(SDamageInfo * /*damage_info*/) {
     notPorted("processDamage");
-}
-
-EDeathState CWerewolf::getDeathState() {
-    notPorted("getDeathState");
 }
 
 void CWerewolf::setWalkTarget(CDemonActor * /*target*/, float /*min_distance*/,

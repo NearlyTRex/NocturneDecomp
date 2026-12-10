@@ -4,8 +4,10 @@
 #include "core/actor/actor.h"
 #include "core/actor/actorrenderowners.h"
 #include "core/actor/demonactortype.h"
+#include "core/actor/notported.h"
 #include "core/game/game.h"
 #include "core/hero/herobones.h"
+#include "core/hero/herotask.h"
 #include "core/skeleton/deformablemodel.h"
 #include "core/skeleton/deformablemodelinstance.h"
 #include "core/skeleton/skeleton.h"
@@ -96,6 +98,23 @@ const CCloth &CSvetlana::getCape() const {
 
 const CCloth &CSvetlana::getHair() const {
     return hair_;
+}
+
+// She heals a hit point a second, even far from the heroes. With no hero near, or while her task
+// holds her where she is, she waits.
+// deferred: her breath, motion, walking, AI, moves, blades, interacting, being dragged, falling,
+//   head turn, cape and hair, with CCharacter::processWalking, CSvetlana::advanceMotion,
+//   CSvetlana::processAI, CHero::tryInteract and CCharacter::attractActorToward
+// nocedit 0x005d8ba0
+// nocturne 0x00541d00
+// bw1 0x00593150
+// bw2 0x00570510
+void CSvetlana::process(float delta_time) {
+    regainHitPoints(delta_time);
+    if (!processCharacter(delta_time) || getAiTask() == EHeroTask::kSuspend) {
+        return;
+    }
+    quitNotPorted("CSvetlana", "process");
 }
 
 // nocedit 0x005d8840

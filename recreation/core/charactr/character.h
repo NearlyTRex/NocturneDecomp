@@ -129,12 +129,15 @@ public:
     void setLookAtTarget(CDemonActor *target);
     // Turned to the orientation, the frame's root motion and move turning with it.
     void setCharacterOrientation(const common::CVector3f &orientation);
+    // The pose finished for the frame: its bones, its box, and its cloth while it is seen or
+    // dying.
     void applyGestureLookAt(float delta_time);
     int updateWanderToWaypoint(float delta_time, char *pattern);
     int advanceLayerAction(float *remaining_time, int target_bone_index);
     void addLayerAction(int from_bone_index, int to_bone_index, char *motion_name, int direction);
     float getLayerActionBlendWeight(int state_index);
     void chooseNextLayerAction(int layer_action_index);
+    // Its breath, seen standing in fog below freezing.
     void processSmoking(float delta_time);
     // A motion's signal: a foot landing steps, louder running.
     int processMotion(int signal);
@@ -203,6 +206,8 @@ protected:
     void archiveClothList(CActorArchive &actor_archive);
     void archiveLayerAction(CActorArchive &actor_archive);
     void clearGrabbedType();
+    // Below full, the amount back, up to full; over full, as many as it has.
+    void regainHitPoints(float amount);
     // Nothing grabbing it, and nothing carried, without dropping what was.
     void forgetGrabAndCarried();
     // The first layer action, from its start.
@@ -229,7 +234,6 @@ private:
     // The step the cloth is moved on by as it is set up, and the floor below it then: none.
     static constexpr float kClothSettleTime = 0.05F;
     static constexpr float kNoFloor = 9999.0F;
-    static constexpr common::CVector3f kNoWind{};
     static constexpr SCollisionCylinder kDefaultCylinder{
         .radius = 2.0F, .bottom = 2.0F, .top = kNoCylinderTop};
     static constexpr float kDefaultGroundProbeRadius = 1.0F;

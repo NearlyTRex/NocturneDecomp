@@ -3,6 +3,7 @@
 #include "common/math/vector3f.h"
 #include "core/actor/actorset.h"
 #include "core/charactr/damageinfo.h"
+#include "core/dcamera/fog.h"
 #include "core/fwd.h"
 #include "tests/mocks/core/floorgeometry.h"
 
@@ -164,6 +165,22 @@ public:
         camera_position_ = position;
     }
 
+    [[nodiscard]] const SFog &getActiveFog() const override {
+        return active_fog_;
+    }
+
+    // Unless told otherwise, still and not cold.
+    void setActiveFog(const SFog &fog) {
+        active_fog_ = fog;
+    }
+
+    // A still fog at the temperature.
+    [[nodiscard]] static SFog fogAt(float temperature) {
+        SFog fog;
+        fog.temperature = temperature;
+        return fog;
+    }
+
     // What a ground probe finds: the height and what the ground is made of.
     struct SProbeResult {
         float height = 0.0F;
@@ -289,6 +306,7 @@ private:
     std::deque<SProbeResult> probe_results_;
     int ground_type_ = 0;
     common::CVector3f camera_position_;
+    SFog active_fog_ = fogAt(SFog::kDefaultTemperature);
     int ray_state_depth_ = 0;
     std::vector<CDemonActor *> ignored_;
     int collisions_enabled_ = 0;

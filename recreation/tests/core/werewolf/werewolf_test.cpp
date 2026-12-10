@@ -1,14 +1,17 @@
 #include "core/actor/actor.h"
 #include "core/actor/demonactortype.h"
+#include "core/charactr/deathstate.h"
 #include "core/skeleton/deformablemodelinstance.h"
 #include "core/werewolf/werewolf.h"
 #include "core/werewolf/werewolftype.h"
+#include "tests/mocks/core/charactermodelfixture.h"
 #include "tests/mocks/core/drawncharacterfixture.h"
 #include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/renderownersstandin.h"
 #include "tests/mocks/core/testactor.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/core/testfieldsarchive.h"
+#include "tests/mocks/core/testhero.h"
 
 #include <gtest/gtest.h>
 
@@ -20,6 +23,10 @@
 
 namespace nocturne::core {
 namespace {
+
+// The bones a werewolf's set-up and glow look for.
+constexpr auto kWerewolfBones = std::to_array<std::string_view>(
+    {"Bip01 Head", "Bip01jaw2", "Bip01 Spine3", "Bip01 L Finger1", "Bip01 R Finger1"});
 
 TEST(CWerewolf, DerivesFromCEnemy) {
     static_assert(std::is_base_of_v<CEnemy, CWerewolf>);
@@ -143,13 +150,67 @@ TEST(CWerewolf, TheFunctionsNotPortedYetQuit) {
     CTestClasses classes;
     CWerewolf werewolf(classes.get());
     const NotPortedCalls calls = {
-        {"process", [&] { werewolf.process(0.0F); }},
         {"getTargetPoints", [&] { static_cast<void>(werewolf.getTargetPoints(nullptr)); }},
         {"processDamage", [&] { werewolf.processDamage(nullptr); }},
-        {"getDeathState", [&] { static_cast<void>(werewolf.getDeathState()); }},
         {"setWalkTarget", [&] { werewolf.setWalkTarget(nullptr, 0.0F, 0.0F); }},
     };
     expectEachQuitsNotPorted("CWerewolf", calls);
+}
+
+// A werewolf at the origin over ground two below, as its first frame finds it.
+class CWerewolfProcessTest : public ::testing::Test {
+protected:
+    CWerewolfProcessTest() {
+        classes_.getSet().setGround(-2.0F, nullptr, {.y = 1.0F});
+        classes_.getMission().setHeroes({&hero_});
+    }
+
+    CTestClasses classes_;
+    CWerewolf werewolf_{classes_.get()};
+    CTestHero hero_{classes_.get()};
+};
+
+TEST_F(CWerewolfProcessTest, AWerewolfWithNoHeroNearWaitsHavingFoundItsGround) {
+    hero_.setLocation({.position = {.x = 1000.0F}});
+    werewolf_.process(0.1F);
+    EXPECT_EQ(classes_.getSet().getGroundProbes().size(), 1U);
+    EXPECT_EQ(werewolf_.getGroundHeight(), -2.0F);
+}
+
+TEST_F(CWerewolfProcessTest, AWerewolfWithAHeroNearMovesOn) {
+    expectEachQuitsNotPorted("CWerewolf", {{"process", [&] { werewolf_.process(0.1F); }}});
+}
+
+// A werewolf whose motions each take the state of their number, from 1 to 14, past the dead one.
+class CWerewolfDeathStateTest : public CCharacterModelFixture {
+protected:
+    static constexpr auto kMotions = std::to_array<std::string_view>(
+        {"m1", "m2", "m3", "m4", "m5", "m6", "m7", "m8", "m9", "m10", "m11", "m12", "m13", "m14"});
+
+    CWerewolfDeathStateTest() {
+        givenCharacterModel("wolfbrn.dfm", kWerewolfBones, kOnePart, "", kMotions);
+        werewolf_.setup();
+    }
+
+    EDeathState deathStateIn(int state) {
+        werewolf_.getModel().jumpToMotion(state - 1, 0.0F);
+        return werewolf_.getDeathState();
+    }
+
+    CWerewolf werewolf_{classes_};
+};
+
+// State 12 is falling dead and 13 lying dead, whatever their names; any other is alive.
+TEST_F(CWerewolfDeathStateTest, ItsMotionsStateNumberSaysHowFarThroughDyingItIs) {
+    EXPECT_EQ(deathStateIn(11), EDeathState::DEATH_STATE_ALIVE);
+    EXPECT_EQ(deathStateIn(12), EDeathState::DEATH_STATE_DYING);
+    EXPECT_EQ(deathStateIn(13), EDeathState::DEATH_STATE_DEAD);
+    EXPECT_EQ(deathStateIn(14), EDeathState::DEATH_STATE_ALIVE);
+}
+
+TEST_F(CWerewolfDeathStateTest, ADestroyedWerewolfIsDeadWhateverItsMotion) {
+    werewolf_.setLifecycleState(EActorLifecycleState::kDestroyed);
+    EXPECT_EQ(deathStateIn(1), EDeathState::DEATH_STATE_DEAD);
 }
 
 // A werewolf on a model of its bones, its eyes' glow on disk; a glow drawn leaves its corners a
@@ -159,11 +220,9 @@ protected:
     static constexpr int kUnlit = -1;
     static constexpr int kQuarterOpaque = 0x4000;
     static constexpr float kGlowsUntil = 0.8F;
-    static constexpr auto kBones = std::to_array<std::string_view>(
-        {"Bip01 Head", "Bip01jaw2", "Bip01 Spine3", "Bip01 L Finger1", "Bip01 R Finger1"});
 
     CWerewolfDrawTest() {
-        givenDrawableModel("wolfbrn.dfm", kBones);
+        givenDrawableModel("wolfbrn.dfm", kWerewolfBones);
         givenTexture("REDSPARK.RAW");
     }
 

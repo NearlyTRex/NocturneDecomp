@@ -2,8 +2,11 @@
 #include "common/text/ascii.h"
 #include "core/actor/actor.h"
 #include "core/actor/actorset.h"
+#include "core/actor/notported.h"
 #include "core/charactr/character.h"
 #include "core/charactr/deathstate.h"
+#include "core/cloth/clothlist.h"
+#include "core/dcamera/fog.h"
 #include "core/game/game.h"
 #include "core/location.h"
 #include "core/motion/motionlist.h"
@@ -40,6 +43,8 @@ constexpr int kLeftRunStepSignal = 31;
 constexpr int kRightRunStepSignal = 37;
 constexpr float kWalkStepVolume = 1.0F;
 constexpr float kRunStepVolume = 1.7F;
+// Below this, in Fahrenheit, breath shows.
+constexpr float kFreezing = 32.0F;
 
 [[nodiscard]] bool containsIgnoringAsciiCase(std::string_view text, std::string_view part) {
     for (std::size_t at = 0; at + part.size() <= text.size(); ++at) {
@@ -243,6 +248,44 @@ int CCharacter::isInMotion() {
     }
     const int stand = model_.getMotionList()->findStateIndex("STAND", false);
     return stand >= 0 && model_.getStateBlendWeight(stand) > kStandingBlend ? 0 : 1;
+}
+
+// The posed bones taken for the frame, and the box around them; the cloth swings with the
+// character while it is seen, and while it falls dying, in the scene's wind.
+// deferred: a gesture's motion blended over the bones from its branch root, with
+//   CCharacter::initGesture, which starts one
+// deferred: the head turned toward what the character looks at, with CCharacter::setLookAtTarget
+//   and findSomethingToLookAt, which give it something
+// nocedit 0x0042dfc0
+// nocturne 0x0042a150
+// bw1 0x00433e80
+// bw2 0x00429e90
+// bw3 0x00433350
+void CCharacter::applyGestureLookAt(float delta_time) {
+    model_.computeBoneTransforms();
+    computeBoundingBox();
+    if (isCarryingAnything()) {
+        quitNotPorted("CCharacter", "updateCarriedObjects");
+    }
+    if (!was_rendered_opaque_ && getDeathState() != EDeathState::DEATH_STATE_DYING) {
+        return;
+    }
+    cloth_list_.process(getLocation().position, getOrientation(), delta_time, ground_height_,
+                        &model_, classes_.getSet().getActiveFog().scroll);
+}
+
+// Only a character seen, standing, in fog below freezing breathes.
+// nocedit 0x0042ea40
+// nocturne 0x0042abd0
+// bw1 0x00434790
+// bw2 0x0042a7a0
+// bw3 0x00433c60
+void CCharacter::processSmoking(float /*delta_time*/) {
+    if (!was_rendered_opaque_ || !(classes_.getSet().getActiveFog().temperature < kFreezing) ||
+        model_.getCurrentMotion().state_index != 0) {
+        return;
+    }
+    quitNotPorted("CCharacter", "processSmoking");
 }
 
 // A foot's signal, on the ground, steps on the foot's bone, louder running; the step's own result

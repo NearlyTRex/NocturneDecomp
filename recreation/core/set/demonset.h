@@ -365,7 +365,7 @@ public:
     // setGamma.
     [[nodiscard]] std::span<const int> getIntensityToValueLookupTable() const;
     // The fog the scene shows now: the set's own until a camera brings its own.
-    [[nodiscard]] const SFog &getActiveFog() const;
+    [[nodiscard]] const SFog &getActiveFog() const override;
     // One for each of the set's spotlights, in their order, made by initScene.
     [[nodiscard]] std::span<const std::unique_ptr<CDemonLight>> getMasterLights() const;
 

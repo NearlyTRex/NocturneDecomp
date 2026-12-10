@@ -1,10 +1,12 @@
 #include "core/actor/demonactortype.h"
+#include "core/hero/herotask.h"
 #include "core/skeleton/deformablemodelinstance.h"
 #include "core/svetlana/svetlana.h"
 #include "tests/mocks/core/drawncharacterfixture.h"
 #include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/renderownersstandin.h"
 #include "tests/mocks/core/testclasses.h"
+#include "tests/mocks/core/testhero.h"
 #include "tests/mocks/core/testheroarchive.h"
 
 #include <gtest/gtest.h>
@@ -72,14 +74,45 @@ TEST(CSvetlana, TheFunctionsNotPortedYetQuit) {
     CTestClasses classes;
     CSvetlana hero(classes.get());
     const NotPortedCalls calls = {
-        {"process", [&] { hero.process(0.0F); }},
         {"getGrabbed", [&] { static_cast<void>(hero.getGrabbed(nullptr, 0)); }},
         {"processDamage", [&] { hero.processDamage(nullptr); }},
         {"drawWeapon", [&] { hero.drawWeapon(0); }},
         {"isWeaponDrawn", [&] { static_cast<void>(hero.isWeaponDrawn()); }},
     };
-    EXPECT_EQ(calls.size(), 5U);
+    EXPECT_EQ(calls.size(), 4U);
     expectEachQuitsNotPorted("CSvetlana", calls);
+}
+
+// Svetlana at the origin over ground two below, as her first frame finds it.
+class CSvetlanaProcessTest : public ::testing::Test {
+protected:
+    CSvetlanaProcessTest() {
+        classes_.getSet().setGround(-2.0F, nullptr, {.y = 1.0F});
+        classes_.getMission().setHeroes({&hero_});
+    }
+
+    CTestClasses classes_;
+    CSvetlana svetlana_{classes_.get()};
+    CTestHero hero_{classes_.get()};
+};
+
+// A hero sees others up to a million away.
+TEST_F(CSvetlanaProcessTest, WithNoHeroNearSheWaitsHavingFoundHerGround) {
+    hero_.setLocation({.position = {.x = 2e6F}});
+    svetlana_.process(0.1F);
+    EXPECT_EQ(classes_.getSet().getGroundProbes().size(), 1U);
+    EXPECT_EQ(svetlana_.getGroundHeight(), -2.0F);
+    EXPECT_EQ(svetlana_.getHitPoints(), 100.0F);
+}
+
+TEST_F(CSvetlanaProcessTest, SuspendedSheWaitsWithAHeroNear) {
+    svetlana_.setAiTask(EHeroTask::kSuspend);
+    svetlana_.process(0.1F);
+    EXPECT_EQ(svetlana_.getGroundHeight(), -2.0F);
+}
+
+TEST_F(CSvetlanaProcessTest, WithAHeroNearSheMovesOn) {
+    expectEachQuitsNotPorted("CSvetlana", {{"process", [&] { svetlana_.process(0.1F); }}});
 }
 
 class CSvetlanaDrawTest : public CDrawnModelledCharacterFixture<CSvetlana> {

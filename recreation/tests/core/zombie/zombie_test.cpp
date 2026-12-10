@@ -12,6 +12,7 @@
 #include "tests/mocks/core/testactor.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/core/testfieldsarchive.h"
+#include "tests/mocks/core/testhero.h"
 
 #include <gtest/gtest.h>
 
@@ -173,7 +174,6 @@ TEST(CZombie, TheFunctionsNotPortedYetQuit) {
     CTestClasses classes;
     CZombie zombie(classes.get());
     const NotPortedCalls calls = {
-        {"process", [&] { zombie.process(0.0F); }},
         {"getTargetPoints", [&] { static_cast<void>(zombie.getTargetPoints(nullptr)); }},
         {"isGrabbable", [&] { static_cast<void>(zombie.isGrabbable(nullptr)); }},
         {"canBeGrabbed", [&] { static_cast<void>(zombie.canBeGrabbed(nullptr, 0)); }},
@@ -184,6 +184,30 @@ TEST(CZombie, TheFunctionsNotPortedYetQuit) {
          [&] { static_cast<void>(zombie.getCarryObjToBodyXForm(0, nullptr)); }},
     };
     expectEachQuitsNotPorted("CZombie", calls);
+}
+
+// A zombie at the origin over ground two below, as its first frame finds it.
+class CZombieProcessTest : public ::testing::Test {
+protected:
+    CZombieProcessTest() {
+        classes_.getSet().setGround(-2.0F, nullptr, {.y = 1.0F});
+        classes_.getMission().setHeroes({&hero_});
+    }
+
+    CTestClasses classes_;
+    CZombie zombie_{classes_.get()};
+    CTestHero hero_{classes_.get()};
+};
+
+TEST_F(CZombieProcessTest, AZombieWithNoHeroNearWaitsHavingFoundItsGround) {
+    hero_.setLocation({.position = {.x = 1000.0F}});
+    zombie_.process(0.1F);
+    EXPECT_EQ(classes_.getSet().getGroundProbes().size(), 1U);
+    EXPECT_EQ(zombie_.getGroundHeight(), -2.0F);
+}
+
+TEST_F(CZombieProcessTest, AZombieWithAHeroNearMovesOn) {
+    expectEachQuitsNotPorted("CZombie", {{"process", [&] { zombie_.process(0.1F); }}});
 }
 
 class CZombieDrawTest : public CActorRenderFixture {

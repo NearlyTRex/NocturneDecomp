@@ -15,10 +15,6 @@ namespace {
 
 } // namespace
 
-void CSvetlana::process(float /*delta_time*/) {
-    notPorted("process");
-}
-
 int CSvetlana::getGrabbed(CDemonActor * /*grabber*/, int /*grab_type*/) {
     notPorted("getGrabbed");
 }

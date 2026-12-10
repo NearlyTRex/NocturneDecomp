@@ -124,7 +124,6 @@ TEST(CNPC, TheFunctionsNotPortedYetQuit) {
     CTestClasses classes;
     CNPC npc(classes.get());
     const NotPortedCalls calls = {
-        {"process", [&] { npc.process(0.0F); }},
         {"getPathMap", [&] { static_cast<void>(npc.getPathMap()); }},
         {"processDamage", [&] { npc.processDamage(nullptr); }},
     };

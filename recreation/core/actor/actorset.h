@@ -63,6 +63,8 @@ public:
     [[nodiscard]] virtual int getCollisionGroundType() const = 0;
     // Where the scene's camera is, which hears the actors' footsteps.
     [[nodiscard]] virtual const common::CVector3f &getCameraPosition() const = 0;
+    // The fog the scene shows now, whose drift is the wind and whose cold shows breath.
+    [[nodiscard]] virtual const SFog &getActiveFog() const = 0;
 };
 
 } // namespace nocturne::core

@@ -213,6 +213,7 @@ constexpr float kNoGroundYet = 9999.0F;
 class CTestCharacter : public CCharacter {
 public:
     using CCharacter::CCharacter;
+    using CCharacter::regainHitPoints;
     using CCharacter::setRenderActive;
 
     [[nodiscard]] const CDemonActorType &getActorType() const override {
@@ -416,6 +417,18 @@ TEST_F(CCharacterArchiveTest, ACharacterIsReadWithAllItsFields) {
     EXPECT_EQ(character_.getHealthBarMode(), EHealthBarMode::kAlways);
     EXPECT_EQ(character_.getDescriptiveName(), "The Mob");
     EXPECT_EQ(character_.getMaxHitPoints(), 80.0F);
+}
+
+// Hit points regained stop at 100, whatever the most it may have; above 100 it keeps them all.
+TEST_F(CCharacterArchiveTest, ACharacterRegainsHitPointsUpToAHundred) {
+    readAs(6, "99.5\n0\n\"\"\n\"(none)\"\n0\n{\n0\n}\n1\n0\n\"\"\n150\n");
+    character_.regainHitPoints(0.25F);
+    EXPECT_EQ(character_.getHitPoints(), 99.75F);
+    character_.regainHitPoints(0.5F);
+    EXPECT_EQ(character_.getHitPoints(), 100.0F);
+    readAs(6, "120\n0\n\"\"\n\"(none)\"\n0\n{\n0\n}\n1\n0\n\"\"\n150\n");
+    character_.regainHitPoints(1.0F);
+    EXPECT_EQ(character_.getHitPoints(), 120.0F);
 }
 
 // Before version 6 the most hit points aren't saved, and are the hit points read.

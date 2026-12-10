@@ -57,17 +57,19 @@ protected:
                 ++bone_count;
             }
         }
-        // State 0 is S; each motion after it is in a state of its own name.
+        // State 0 is S, unless the first motion takes it; each motion after it is in a state of
+        // its own name.
+        const int first_state = first_motion_in_state_zero_ ? 0 : 1;
         std::string motion_lines;
-        std::string state_lines = "S\n";
+        std::string state_lines = first_motion_in_state_zero_ ? "" : "S\n";
         int motion_count = 0;
         for (const std::string_view motion : motions) {
             if (motion != missing) {
-                ++motion_count;
                 motion_lines += std::format(
                     "// m\n\"{}\",30,{},0,1\n// exit\n1,0,0\n// cmd\n1,0,0\n// back\n0,0\n"
                     "// transitions\n0\n// signals\n0\n// markers\n0\n",
-                    motion, motion_count);
+                    motion, motion_count + first_state);
+                ++motion_count;
                 state_lines += std::format("{}\n", motion);
             }
         }
@@ -75,8 +77,8 @@ protected:
                   std::format("// v\n3\n// counts\n{},1\n// bones\n{}// angles\n{}// roots\n0,0,0\n"
                               "// canceled\n0,0,0\n// motion list version\n2\n// states\n{}\n{}"
                               "// motions\n{}\n{}// origins\n{}",
-                              bone_count, bone_lines, angles, motion_count + 1, state_lines,
-                              motion_count, motion_lines, origins));
+                              bone_count, bone_lines, angles, motion_count + first_state,
+                              state_lines, motion_count, motion_lines, origins));
         std::string part_lines;
         int part_count = 0;
         for (const std::string_view part : parts) {
@@ -105,6 +107,8 @@ protected:
     }
 
     std::map<std::string_view, std::string_view> bone_origins_;
+    // The first motion in state 0, as a character's stand is, rather than after an empty S.
+    bool first_motion_in_state_zero_ = false;
     ::testing::NiceMock<engine::MockGameClock> clock_;
     CGameParts game_parts_{clock_, dosio_};
     common::CWatcomRandom crt_;

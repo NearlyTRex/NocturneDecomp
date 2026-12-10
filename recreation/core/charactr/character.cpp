@@ -6,6 +6,7 @@
 #include "core/actor/actor.h"
 #include "core/actor/actorarchive.h"
 #include "core/actor/actormission.h"
+#include "core/actor/actorset.h"
 #include "core/actor/collisioninfo.h"
 #include "core/actor/collisiontype.h"
 #include "core/actor/demonactortype.h"
@@ -14,6 +15,7 @@
 #include "core/charactr/deathstate.h"
 #include "core/charactr/healthbarmode.h"
 #include "core/cloth/clothlist.h"
+#include "core/dcamera/fog.h"
 #include "core/game/game.h"
 #include "core/hero/hero_functions.h"
 #include "core/location.h"
@@ -290,8 +292,6 @@ void CCharacter::setPositionAndOrientation(common::CVector3f *new_position,
 // deferred: each layer action's motion and length, and the cheapest time between any two of
 //   their bones, with advanceLayerAction
 // deferred: no sound playing, with processFire
-// deferred: the set's active fog drifting as the wind the cloth settles in, with
-//   CDemonSet::initScene and setCameraView, which set it
 // nocedit 0x00428140
 void CCharacter::setup() {
     CDemonActor::setup();
@@ -318,7 +318,8 @@ void CCharacter::setup() {
     const common::CVector3f &position = getLocation().position;
     const common::CVector3f &orientation = getOrientation();
     cloth_list_.setup(position, orientation, &model_);
-    cloth_list_.process(position, orientation, kClothSettleTime, kNoFloor, &model_, kNoWind);
+    cloth_list_.process(position, orientation, kClothSettleTime, kNoFloor, &model_,
+                        classes_.getSet().getActiveFog().scroll);
     if (descriptive_name_.empty()) {
         descriptive_name_ = getActorClassName().substr(1);
     }
@@ -354,6 +355,13 @@ bool CCharacter::isCarryingAnything() const {
 
 float CCharacter::getHitPoints() const {
     return hit_points_;
+}
+
+// Full is 100, not the most it may have.
+void CCharacter::regainHitPoints(float amount) {
+    if (hit_points_ < kFullHitPoints) {
+        hit_points_ = std::min(hit_points_ + amount, kFullHitPoints);
+    }
 }
 
 float CCharacter::getMaxHitPoints() const {
