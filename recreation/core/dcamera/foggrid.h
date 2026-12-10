@@ -26,4 +26,17 @@ struct SFogGrid {
     int density_multiplier = 0;
 };
 
+// The most fog a ray gathers, 1.0 in 2.14.
+inline constexpr std::uint32_t kMaxFogAlongRay = 0x4000;
+
+void resetFogSamplingOffset(SFogGrid &fog);
+
+// The fog gathered from start to end, a ray_length long in 24.8, a sample each world unit, in
+// 2.14 up to kMaxFogAlongRay. A ray under a unit gathers none.
+[[nodiscard]] std::uint32_t sampleFogAlongRay(const SFogGrid &fog, const common::CVector3i &start,
+                                              const common::CVector3i &end, int ray_length);
+
+// The sampling offset moved to where the fog has drifted by plane and fraction, 0x10000 a plane.
+void updateFogScrollOffset(SFogGrid &fog, int plane, int fraction);
+
 } // namespace nocturne::core

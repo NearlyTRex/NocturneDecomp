@@ -140,6 +140,16 @@ std::vector<int> paletteLevels(const SCameraTables &tables) {
 
 class CDemonCameraTest : public engine::CDemonRendererFixture {
 protected:
+    // Every density the same, at full strength.
+    void fogEverywhere(std::uint8_t density) {
+        for (SFogGrid::Plane &plane : tables_.fog_grid.planes) {
+            for (SFogGrid::Row &row : plane) {
+                row.fill(density);
+            }
+        }
+        tables_.fog_grid.density_multiplier = 0x10000;
+    }
+
     SCameraTables tables_;
     common::CWatcomRandom crt_;
     CDemonCamera camera_{{.tables = tables_,
@@ -310,8 +320,6 @@ TEST_F(CDemonCameraTest, ANameAndRangeCanBeGiven) {
 
 TEST_F(CDemonCameraTest, TheOverridesNotPortedYetQuit) {
     const NotPortedCalls calls = {
-        {"getFogValueAtPosition",
-         [&] { static_cast<void>(camera_.getFogValueAtPosition(nullptr, nullptr)); }},
         {"saveAlphaTransform", [&] { camera_.saveAlphaTransform(0); }},
     };
     expectEachQuitsNotPorted("CDemonCamera", calls);
@@ -329,9 +337,41 @@ TEST_F(CDemonCameraTest, ThePerspectiveFogIsNoneWithoutAPlaceOrInABackgroundScen
     camera_.setupPerspectiveAndFog(&place, nullptr);
     EXPECT_EQ(tables_.perspective_reciprocal, 0);
     tables_.background_scene_depth = 0;
-    EXPECT_THAT([&] { camera_.setupPerspectiveAndFog(&place, nullptr); },
-                ::testing::ThrowsMessage<common::CFatalError>(
-                    ::testing::StrEq("CDemonCamera::getFogValueAtPosition is not ported yet")));
+    fogEverywhere(64);
+    place = {.x = 3.0F, .y = 4.0F};
+    camera_.setupPerspectiveAndFog(&place, nullptr);
+    EXPECT_EQ(tables_.perspective_reciprocal, 0x400);
+}
+
+// From the camera, a sample of each world unit of the way, 2.14 gathered times 255 a level.
+TEST_F(CDemonCameraTest, TheFogAtAPlaceIsWhatTheRayFromTheCameraGathers) {
+    fogEverywhere(100);
+    common::CVector3i ten_ahead{.x = 10 * 256};
+    // 1000 gathered, level 15.
+    EXPECT_EQ(camera_.getFogValueAtPosition(&ten_ahead, nullptr), 15 << 8);
+    // 5 samples of 64 is 320, level 4 when chopped from 4.98.
+    common::CVector3i five_away{.x = 3 * 256, .y = 4 * 256};
+    fogEverywhere(64);
+    EXPECT_EQ(camera_.getFogValueAtPosition(&five_away, nullptr), 4 << 8);
+    common::CVector3i here{};
+    EXPECT_EQ(camera_.getFogValueAtPosition(&here, nullptr), 0);
+}
+
+// From 8 along, a place 10 along is 2 samples of 200 away, level 6; from the origin it'd be 31.
+TEST_F(CDemonCameraTest, TheRayStartsAtTheCamera) {
+    fogEverywhere(200);
+    demon_renderer_.setCameraOrigin({.x = 8 * 256});
+    camera_.updateTransformMatrices();
+    common::CVector3i ten_ahead{.x = 10 * 256};
+    EXPECT_EQ(camera_.getFogValueAtPosition(&ten_ahead, nullptr), 6 << 8);
+}
+
+// Thick enough, the ray gathers all it can, level 255.
+TEST_F(CDemonCameraTest, AThickFogIsAllLevel255) {
+    fogEverywhere(255);
+    tables_.fog_grid.density_multiplier = 0x1000000;
+    common::CVector3i ten_ahead{.x = 10 * 256};
+    EXPECT_EQ(camera_.getFogValueAtPosition(&ten_ahead, nullptr), 255 << 8);
 }
 
 // A scene's camera is the scene camera until the scene ends.
@@ -784,6 +824,20 @@ TEST_F(CDemonCameraCompositeTest, TheFogDriftsOnByTheFramesTime) {
     EXPECT_EQ(tables_.fog_drift_plane, 0);
     camera_.lockAndRenderToBuffer(0x4000);
     EXPECT_EQ(tables_.fog_drift_plane, 1);
+}
+
+// Only on to a new plane does the grid move: plane 1 and 8/65536 on is 256 in 24.8, back along the
+// drift of a unit along x and two down y.
+TEST_F(CDemonCameraCompositeTest, AsTheFogDriftsOnAPlaneTheGridMovesBackAlongIt) {
+    frame(48);
+    tables_.fog_grid.scroll_vector = {.x = 0x10000, .y = -0x20000, .z = 0};
+    tables_.fog_grid.sampling_offset = {.x = 7};
+    tables_.fog_drift_fraction = 4;
+    camera_.lockAndRenderToBuffer(1);
+    EXPECT_EQ(tables_.fog_grid.sampling_offset, (common::CVector3i{.x = 7}));
+    camera_.lockAndRenderToBuffer(0x4000);
+    EXPECT_EQ(tables_.fog_drift_plane, 1);
+    EXPECT_EQ(tables_.fog_grid.sampling_offset, (common::CVector3i{.x = -256, .y = 512, .z = 0}));
 }
 
 // Through the hardware renderer the frame is locked around the composite, and its scene begun.

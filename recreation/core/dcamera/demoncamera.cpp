@@ -1,6 +1,7 @@
 #include "core/dcamera/demoncamera.h"
 
 #include "common/error/error.h"
+#include "common/math/extendedfloat.h"
 #include "common/math/fixed.h"
 #include "common/math/vector3f.h"
 #include "common/math/vector3i.h"
@@ -34,6 +35,10 @@ constexpr int kMaxLevel = 255;
 constexpr double kLevelFraction = 1.0 / kMaxLevel;
 constexpr double kFixed16 = 65536.0;
 constexpr float kFixed8 = 256.0F;
+constexpr float kWorldPerFixed8 = 1.0F / kFixed8;
+// A ray's gathered fog is 2.14; a level of it, 0 to 255, is the top byte of the fog's 0 to 0xffff.
+constexpr unsigned kFogFractionBits = 14;
+constexpr unsigned kLevelToFogShift = 8;
 constexpr double kFullIntensity = 65535.0;
 // Each fog density is averaged with its six neighbours.
 constexpr unsigned kFogNeighbourhood = 7;
@@ -47,11 +52,6 @@ constexpr int kBlueBitPosition = 0;
 [[nodiscard]] std::uint32_t repeatLevel(int level) {
     const auto byte = static_cast<std::uint32_t>(level) & 0xffU;
     return byte | (byte << 8U) | (byte << 16U) | (byte << 24U);
-}
-
-// nocedit 0x0044bb70
-void resetFogSamplingOffset(SFogGrid &fog) {
-    fog.sampling_offset = {};
 }
 
 // Filled x by y by z with the CRT stream's low bytes, then smoothed in place in the same order,
@@ -265,8 +265,8 @@ void CDemonCamera::setSceneCamera(int skip_clear_buffers) {
     owners_.tables.kept_camera = skip_clear_buffers != 0 ? this : nullptr;
 }
 
-// deferred: the fog's colour from the lightmap palette as the solid colour, with
-//   getFogValueAtPosition
+// The original also set the fog's colour as the blends' solid colour, which the composite works
+// out again before it blends.
 // nocedit 0x004537d0
 void CDemonCamera::setupPerspectiveAndFog(common::CVector3f *position,
                                           platform::SProjectedVertex *projected_vertex) {
@@ -277,6 +277,34 @@ void CDemonCamera::setupPerspectiveAndFog(common::CVector3f *position,
     }
     common::CVector3i world_position = position->toFixed8();
     tables.perspective_reciprocal = getFogValueAtPosition(&world_position, projected_vertex);
+}
+
+// The fog gathered from the camera to the place, as a level 0 to 255 in the top byte. The ray's
+// length is worked out in floats, squared and summed at the x87's precision. The original gave
+// 0xffff past level 255, which the most fog a ray gathers only just reaches.
+// nocedit 0x00453700
+// nocturne 0x004475a0
+// bw1 0x00454360
+// bw2 0x00442cb0
+// bw3 0x004504b0
+int CDemonCamera::getFogValueAtPosition(common::CVector3i *world_position,
+                                        platform::SProjectedVertex * /*projected_vertex*/) {
+    const common::CVector3i &place = *world_position;
+    const auto toWorld = [](int from, int to) {
+        return common::CExtendedFloat(static_cast<float>(common::wrappingSubtract(to, from)) *
+                                      kWorldPerFixed8);
+    };
+    const common::CExtendedFloat x = toWorld(camera_origin_.x, place.x);
+    const common::CExtendedFloat y = toWorld(camera_origin_.y, place.y);
+    const common::CExtendedFloat z = toWorld(camera_origin_.z, place.z);
+    const common::CExtendedFloat distance = (((y * y) + (x * x)) + (z * z)).sqrt();
+    const int ray_length =
+        (distance * common::CExtendedFloat(static_cast<double>(kFixed8))).truncateToInt();
+    const std::uint32_t gathered =
+        sampleFogAlongRay(owners_.tables.fog_grid, camera_origin_, place, ray_length);
+    const std::uint32_t level =
+        (gathered * static_cast<std::uint32_t>(kMaxLevel)) >> kFogFractionBits;
+    return static_cast<int>(level << kLevelToFogShift);
 }
 
 // nocedit 0x0044c410

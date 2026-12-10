@@ -89,8 +89,8 @@ protected:
 
 // Each display pixel but the first row's and column's takes its world position through the
 // scene's inverse projection, its depth, and its normal from its colour's signed bytes in 127ths;
-// the farthest depth drawn is the camera's reach. The fog's drift starts over, a drifting fog
-// taking every plane.
+// the farthest depth drawn is the camera's reach. The fog's drift and the grid's place in it start
+// over, a drifting fog taking every plane.
 TEST_F(CDemonCameraLightTest, NormalsAndPositionsAreTakenFromWhatWasDrawn) {
     frame(48);
     pixel(3, 2) = 0x00817f00;
@@ -98,7 +98,9 @@ TEST_F(CDemonCameraLightTest, NormalsAndPositionsAreTakenFromWhatWasDrawn) {
     parts_.tables.fog_drift_plane = 5;
     parts_.tables.fog_drift_fraction = 9;
     parts_.tables.fog_grid.scroll_vector = {.x = 1, .y = 0, .z = 0};
+    parts_.tables.fog_grid.sampling_offset = {.x = 7, .y = 8, .z = 9};
     camera_.precomputeNormals();
+    EXPECT_EQ(parts_.tables.fog_grid.sampling_offset, (common::CVector3i{}));
     const std::size_t at = (2 * 320) + 3;
     common::CVector3i point;
     static_cast<void>(camera_.screenToWorldCoord(3, 2, &point));

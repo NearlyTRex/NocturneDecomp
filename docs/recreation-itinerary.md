@@ -29,7 +29,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 | 8 | `renderMenuAndGetChoice`, `CMoon::free`, `CSound::reset`, `CEditorTools::showFileSelectionDialog` | 8 | 63 | 5314 | 61 | 2 | 96.8% | 26 | 12 |
 | 9 | `CPickList::enableItem`, `CEventList::resetGameFlags`, `CLevelLoader::show`, `CDemonMission::load` | 15 | 56 | 3298 | 37 | 11 | 66.0% | 28 | 11 |
 | 10 | `CDemonMission::createHeros`, `CDemonMission::prepareAllActors`, `CEventList::reset`, `CDemonMission::loadSet` | 15 | 42 | 5112 | 35 | 6 | 83.3% | 24 | 17 |
-| 11 | `CScript::loadScript` | 63 | 579 | 67400 | 253 | 68 | 43.6% | 268 | 82 |
+| 11 | `CScript::loadScript` | 63 | 579 | 67400 | 256 | 67 | 44.2% | 268 | 82 |
 | 12 | `CDemonMission::loadScript`, `CScript::executeInitSection`, `CDemonMission::startMission`, `CDemonMission::buildActiveSetActorList`, `CConsole::reset`, `CEditorTools::displayMemoryDiagnostics`, `CGame::setGameRes`, `CDemonLight::init`, `CDemonSet::initScene` | 12 | 26 | 1658 | 20 | 6 | 76.9% | 14 | 8 |
 | 13 | `CFireEffect::init`, `CDemonSet::loadMasterLightStates`, `CDemonSet::setGamma`, `CGame::clearOverlay`, `CGame::loadAssets` | 7 | 27 | 735 | 17 | 2 | 62.9% | 7 | 1 |
 | 14 | `CNetGame::syncPlayers`, `CNetGame::processServerFrame`, `CLevelLoader::cleanup`, `CKeys::toggleInputMask`, `CGame::processHotkeys` | 17 | 51 | 5302 | 28 | 14 | 54.9% | 19 | 13 |
@@ -43,7 +43,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 | 22 | Not reached from startup: `shape/` | 2 | 42 | 3178 | 4 | 2 | 9.5% | 14 | 1 |
 | 23 | Not reached from startup: `core/` (part 1 of 9) | 18 | 295 | 16062 | 98 | 9 | 33.2% | 161 | 32 |
 | 24 | Not reached from startup: `core/` (part 2 of 9) | 11 | 277 | 24965 | 41 | 14 | 14.8% | 162 | 19 |
-| 25 | Not reached from startup: `core/` (part 3 of 9) | 24 | 278 | 24134 | 57 | 9 | 20.5% | 116 | 13 |
+| 25 | Not reached from startup: `core/` (part 3 of 9) | 24 | 278 | 24134 | 58 | 9 | 20.8% | 116 | 14 |
 | 26 | Not reached from startup: `core/` (part 4 of 9) | 17 | 289 | 19797 | 52 | 11 | 17.9% | 135 | 13 |
 | 27 | Not reached from startup: `core/` (part 5 of 9) | 21 | 261 | 17995 | 74 | 17 | 28.3% | 146 | 25 |
 | 28 | Not reached from startup: `core/` (part 6 of 9) | 17 | 297 | 21844 | 49 | 12 | 16.4% | 132 | 19 |
@@ -51,7 +51,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 | 30 | Not reached from startup: `core/` (part 8 of 9) | 20 | 300 | 31826 | 48 | 12 | 16.0% | 162 | 17 |
 | 31 | Not reached from startup: `core/` (part 9 of 9) | 5 | 111 | 10905 | 66 | 12 | 59.4% | 68 | 29 |
 | 32 | Not reached from startup: `wincore/` | 2 | 12 | 521 | 4 | 0 | 33.3% | 3 | 3 |
-| | **All** | | **4487** | **402625** | **1558** | **288** | **34.7%** | **2032** | **508** |
+| | **All** | | **4487** | **402625** | **1562** | **287** | **34.8%** | **2032** | **509** |
 
 ## Step 0: Math value types
 
@@ -1970,10 +1970,9 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 - free functions
   - [x] `loadAndUpdateTexture` 0x005dd930 (13)
 
-### `core/dcamera.cpp` (26 functions, 3719 instructions, 13 done, 8 partial)
+### `core/dcamera.cpp` (26 functions, 3719 instructions, 16 done, 7 partial)
 - class `CDemonCamera`
-  - [~] `setupPerspectiveAndFog` 0x004537d0 (73)
-    - deferred: the fog's colour from the lightmap palette as the solid colour, with getFogValueAtPosition
+  - [x] `setupPerspectiveAndFog` 0x004537d0 (73)
   - [ ] `initCameraShake` 0x00453fc0 (43)
   - [x] `setEffectIntensity` 0x004528e0 (6)
   - [~] `worldToScreenWithFrustumCull` 0x0044d7d0 (243)
@@ -2003,7 +2002,6 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [~] `saveBackdrop` 0x004529b0 (363)
     - deferred: the still fog's plane copied into the fog over the display once a backdrop is saved, with processCorona's still-fog copy
     - deferred: a camera without a .fog given one, its fog sampled along each pixel's ray and written to backdrop\, with sampleFogAlongRay and CLZWCompress
-    - deferred: the fog grid's sampling offset started over, with getFogValueAtPosition
     - BW: [ ] bw1 0x00453610 = bw2 0x00441f50 = bw3 0x0044f750 (logic-change)
   - [ ] `restoreAlphaTransform` 0x00453a70 (109)
   - [~] `precomputeNormals` 0x0044e360 (330)
@@ -2017,8 +2015,8 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `restoreZBufferScanlines` 0x004544a0 (28)
 - free functions
   - [x] `resetFogSamplingOffset` 0x0044bb70 (5)
-  - [ ] `sampleFogAlongRay` 0x0044bdd0 (161)
-  - [ ] `updateFogScrollOffset` 0x0044bfb0 (41)
+  - [x] `sampleFogAlongRay` 0x0044bdd0 (161)
+  - [x] `updateFogScrollOffset` 0x0044bfb0 (41)
 
 ### `core/dskybox.cpp` (2 functions, 428 instructions, 2 done, 0 partial)
 - free functions
@@ -3196,7 +3194,6 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [ ] `blendLightmapPixel32` 0x00453d10 (50)
   - [ ] `blendLightmapPixel16` 0x00453db0 (51)
   - [~] `compositeLightmapToFramebuffer` 0x00453270 (271)
-    - deferred: the fog grid's drift moved on as the fog drifts to its next plane, with updateFogScrollOffset's reader getFogValueAtPosition
     - deferred: the backdrop moved on the screen as the camera shakes, with initCameraShake
     - deferred: the backdrop's edge pixels blended one at a time, with precomputeNormals' edge list
   - [x] `lockAndRenderToBuffer` 0x004511c0 (44)
@@ -5581,11 +5578,11 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 
 ## Step 25: Not reached from startup: `core/` (part 3 of 9)
 
-### `core/dcamera.cpp` (27 functions, 2549 instructions, 3 done, 1 partial)
+### `core/dcamera.cpp` (27 functions, 2549 instructions, 4 done, 1 partial)
 - class `CDemonCamera`
   - [ ] `isSphereVisible` 0x00452730 (144)
-  - [ ] `getFogValueAtPosition` 0x00453700 (69)
-    - BW: [ ] bw1 0x00454360 = bw2 0x00442cb0 = bw3 0x004504b0 (logic-change)
+  - [x] `getFogValueAtPosition` 0x00453700 (69)
+    - BW: [x] bw1 0x00454360 = bw2 0x00442cb0 = bw3 0x004504b0 (logic-change)
   - [ ] `saveAlphaTransform` 0x00453950 (66)
     - BW: [ ] bw1 0x004545b0 = bw2 0x00442f00 = bw3 0x00450700 (logic-change)
   - [x] `dtor` 0x0044c090 (35)
