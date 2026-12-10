@@ -35,6 +35,8 @@ constexpr int kNoSecondGrabberVersion = 8;
 constexpr int kKeyCountVersion = 10;
 constexpr int kNoKeyNamesVersion = 11;
 constexpr int kKeyNameCount = 32;
+// A hero's own cylinder, 6 units tall.
+constexpr CCharacter::SCollisionCylinder kHeroCylinder{.radius = 0.9F, .bottom = 1.6F, .top = 6.0F};
 
 } // namespace
 
@@ -43,8 +45,8 @@ constinit const CDemonActorType CHero::kType =
     makeActorType("CHero", &CCharacter::kType, nullptr, kVersion);
 
 // deferred: the path map and input, the inventory's owner, and the defaults the constructor gives
-//   the collision, invincibility, aiming, nearby actor, target and flame fields, with the steps
-//   that read them
+//   the collision height, invincibility, aiming, nearby actor, target and flame fields, with the
+//   steps that read them
 // deferred: creating the default weapon, with the weapon classes
 // deferred: a hero breaking out of a non-scripted grab after 1.5 s held, steered through STAND
 //   into GETGRABBED, then ESCAPEGRAB or PUSHOFF, released once neither is blended in, with fire
@@ -91,6 +93,7 @@ CHero::CHero(CActor &classes)
     : CCharacter(classes),
       inventory_(classes.getGame().getContent().inventory_detail_view.value_or(false)) {
     setHealthBarMode(EHealthBarMode::kWhenHurt);
+    setCollisionCylinder(kHeroCylinder);
 }
 
 // The model is found before the character is set up, and so found twice.

@@ -17,6 +17,9 @@ constexpr int kCharacterVersion = 2;
 constexpr int kModelVersion = 3;
 constexpr int kShootableVersion = 4;
 constexpr int kBloodPoolVersion = 5;
+// As tall as its model.
+constexpr CCharacter::SCollisionCylinder kNpcCylinder{
+    .radius = 0.9F, .bottom = 1.6F, .top = CCharacter::kNoCylinderTop};
 
 } // namespace
 
@@ -24,11 +27,12 @@ constexpr int kBloodPoolVersion = 5;
 constinit const CDemonActorType CNPC::kType =
     makeActorType("CNPC", &CCharacter::kType, &CNPC::create, kVersion);
 
-// deferred: the path map, the collision cylinder and catching fire from a gun's flame, with
+// deferred: the path map, the collision height and catching fire from a gun's flame, with
 //   CCharacter::process
 // nocedit 0x005447e0
 CNPC::CNPC(CActor &classes) : CCharacter(classes) {
     getModel().init("priest.dfm");
+    setCollisionCylinder(kNpcCylinder);
 }
 
 // deferred: a priest, priest.dfm in any case, bleeding nothing, with CCharacter::processDamage

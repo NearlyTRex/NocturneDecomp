@@ -1,6 +1,7 @@
 #pragma once
 
 #include "common/fwd.h"
+#include "common/math/matrix3x3f.h"
 #include "common/math/vector3i.h"
 #include "core/box/boundingbox3d.h"
 #include "core/dtri/demontriangle.h"
@@ -47,8 +48,12 @@ public:
     void captureTextures(engine::CDemonRenderer &renderer);
     // The name it was last loaded from; empty before.
     [[nodiscard]] const std::string &getModelFilename() const;
-    float intersectRay(int frame_index, common::CVector3f *ray_origin,
-                       common::CVector3f *ray_direction, common::CVector3f *output_normal);
+    // How far along the ray, 0 to 1, it first meets the back face of one of the frame's
+    // triangles, the frame clamped to the model's; 2 when it meets none or misses the frame's box.
+    // The normal, when given, takes the face's, turned to face the ray.
+    [[nodiscard]] float intersectRay(int frame_index, const common::CVector3f &ray_origin,
+                                     const common::CVector3f &ray_direction,
+                                     common::CVector3f *output_normal) const;
     void intersectCylinder(int frame_index, SIntersectXZCylinder *cylinder,
                            common::CVector3f *transform_vector);
     int getFloorHeight(int frame_index, common::CVector3f *position, float search_radius,
@@ -112,6 +117,8 @@ private:
     std::vector<CBoundingBox3D> frame_bounds_;
     std::vector<CDemonTriangle> collision_triangles_;
     int collision_triangle_count_ = 0;
+    // The turn the collision triangles were built at.
+    common::CMatrix3x3f collision_rotation_;
     int transparent_pixel_flag_ = 0;
     int disable_backface_culling_ = 0;
 };

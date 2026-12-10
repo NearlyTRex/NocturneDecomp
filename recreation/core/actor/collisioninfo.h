@@ -1,8 +1,31 @@
 #pragma once
 
+#include "core/fwd.h"
+
+#include <cstdint>
+
 namespace nocturne::core {
 
-// What an actor's collision test is handed as a ray tests it; empty until the test is ported.
-struct SCollisionInfo {};
+// What a ray is cast for; an actor's collision test may let some through.
+enum class ERayType : std::uint8_t {
+    // A body moving or standing, which meets a character as its cylinder.
+    kBody = 0,
+    kShot = 1,
+    // A line of sight, which passes through characters.
+    kSight = 2,
+    kLaser = 3,
+};
+
+// What an actor's collision test is handed: the ray's type, and what the test fills in. A
+// cylinder runs from its bottom to its top, each up from the actor's place.
+struct SCollisionInfo {
+    ERayType ray_type = ERayType::kBody;
+    float cylinder_bottom_y = 0.0F;
+    float cylinder_top_y = 0.0F;
+    float cylinder_radius = 0.0F;
+    // The model a mesh is met as, if any.
+    CDeformableModelInstance *deformable_model = nullptr;
+    CKeyFramedModelInstance *keyframed_model = nullptr;
+};
 
 } // namespace nocturne::core

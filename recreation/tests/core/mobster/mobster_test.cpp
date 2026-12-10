@@ -1,4 +1,6 @@
 #include "core/actor/actor.h"
+#include "core/actor/collisioninfo.h"
+#include "core/actor/collisiontype.h"
 #include "core/actor/demonactortype.h"
 #include "core/mobster/mobster.h"
 #include "core/skeleton/deformablemodelinstance.h"
@@ -27,6 +29,14 @@ TEST(CMobster, HasVirtualDestructor) {
 
 TEST(CMobster, IsConcrete) {
     static_assert(!std::is_abstract_v<CMobster>);
+}
+
+// As any character: sight passes through.
+TEST(CMobster, AMobsterIsMetAsACharacter) {
+    CTestClasses classes;
+    CMobster mobster(classes.get());
+    SCollisionInfo info{.ray_type = ERayType::kSight};
+    EXPECT_EQ(mobster.getCollisionType(&info), ECollisionType::kNone);
 }
 
 TEST(CMobster, Constructors) {
@@ -143,7 +153,6 @@ TEST(CMobster, TheFunctionsNotPortedYetQuit) {
     CMobster mobster(classes.get());
     const NotPortedCalls calls = {
         {"process", [&] { mobster.process(0.0F); }},
-        {"getCollisionType", [&] { static_cast<void>(mobster.getCollisionType(nullptr)); }},
         {"getTargetPoints", [&] { static_cast<void>(mobster.getTargetPoints(nullptr)); }},
         {"processDamage", [&] { mobster.processDamage(nullptr); }},
         {"getCarryObjToBodyXForm",

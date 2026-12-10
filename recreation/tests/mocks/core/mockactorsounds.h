@@ -30,6 +30,8 @@ public:
                  const common::CVector3f *position_tracker, float delay),
                 (override));
     MOCK_METHOD(void, unbindActorSounds, (const CDemonActor &actor), (override));
+    MOCK_METHOD(bool, isSoundPlaying, (std::uint32_t sfx_handle), (override));
+    MOCK_METHOD(void, killSound, (std::uint32_t sfx_handle), (override));
 };
 
 } // namespace nocturne::core

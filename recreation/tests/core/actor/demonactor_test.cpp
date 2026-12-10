@@ -198,6 +198,11 @@ TEST(CDemonActor, ItsRecordIsAnAbstractBaseClass) {
     EXPECT_EQ(CDemonActor::kType.name_hash, hashClassName("CDemonActor"));
 }
 
+TEST(CDemonActor, AnActorIsThereToAimAt) {
+    CTestActor actor(kTestBaseType);
+    EXPECT_EQ(actor.shouldIgnoreForTargeting(), 0);
+}
+
 TEST(CDemonActor, AnActorStartsWithNoName) {
     const CTestActor actor(kTestLeafType);
     EXPECT_EQ(actor.getActorName(), "");
@@ -497,7 +502,6 @@ TEST(CDemonActor, TheFunctionsNotPortedYetQuit) {
          [&] { static_cast<void>(actor.evaluateTriggerCondition(nullptr, nullptr)); }},
         {"processActionButton", [&] { static_cast<void>(actor.processActionButton()); }},
         {"onPickup", [&] { actor.onPickup(nullptr); }},
-        {"shouldIgnoreForTargeting", [&] { static_cast<void>(actor.shouldIgnoreForTargeting()); }},
         {"getAllowedMeleeAttackTypes",
          [&] { static_cast<void>(actor.getAllowedMeleeAttackTypes()); }},
         {"processMeleeHit", [&] { static_cast<void>(actor.processMeleeHit(0)); }},
@@ -526,7 +530,7 @@ TEST(CDemonActor, TheFunctionsNotPortedYetQuit) {
         {"getPathMap", [&] { static_cast<void>(actor.getPathMap()); }},
         {"calculateChecksum", [&] { actor.calculateChecksum(nullptr); }},
     };
-    EXPECT_EQ(calls.size(), 35U);
+    EXPECT_EQ(calls.size(), 34U);
     for (const auto &[name, call] : calls) {
         EXPECT_THAT(call, ThrowsMessage<common::CFatalError>(
                               StrEq("CDemonActor::" + std::string(name) + " is not ported yet")));

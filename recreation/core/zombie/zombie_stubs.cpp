@@ -23,10 +23,6 @@ int CZombie::getTargetPoints(common::CVector3f * /*out_points_array*/) {
     notPorted("getTargetPoints");
 }
 
-int CZombie::shouldIgnoreForTargeting() {
-    notPorted("shouldIgnoreForTargeting");
-}
-
 int CZombie::isGrabbable(CDemonActor * /*grabber*/) {
     notPorted("isGrabbable");
 }

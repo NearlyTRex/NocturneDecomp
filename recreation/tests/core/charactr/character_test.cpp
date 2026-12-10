@@ -3,6 +3,8 @@
 #include "common/text/textscanner.h"
 #include "core/actor/actor.h"
 #include "core/actor/actorarchive.h"
+#include "core/actor/collisioninfo.h"
+#include "core/actor/collisiontype.h"
 #include "core/actor/demonactor.h"
 #include "core/actor/demonactortype.h"
 #include "core/actor/savetext.h"
@@ -406,7 +408,6 @@ TEST(CCharacter, TheFunctionsNotPortedYetQuit) {
     CTestClasses classes;
     CTestCharacter character(classes.get());
     const NotPortedCalls calls = {
-        {"getCollisionType", [&] { static_cast<void>(character.getCollisionType(nullptr)); }},
         {"isInMotion", [&] { static_cast<void>(character.isInMotion()); }},
         {"drop", [&] { character.drop(nullptr, nullptr); }},
         {"spawnFlies", [&] { character.spawnFlies(0, 0.0F); }},
@@ -439,7 +440,7 @@ TEST(CCharacter, TheFunctionsNotPortedYetQuit) {
         {"setWalkTimeout", [&] { character.setWalkTimeout(0.0F); }},
         {"isWalkComplete", [&] { static_cast<void>(character.isWalkComplete()); }},
     };
-    EXPECT_EQ(calls.size(), 28U);
+    EXPECT_EQ(calls.size(), 27U);
     expectEachQuitsNotPorted("CCharacter", calls);
 }
 
@@ -476,6 +477,37 @@ TEST_F(CCharacterDeathStateTest, TheMotionsStateSaysHowFarThroughDyingItIs) {
 TEST_F(CCharacterDeathStateTest, ADestroyedCharacterIsDeadWhateverItsMotion) {
     character_.setLifecycleState(EActorLifecycleState::kDestroyed);
     EXPECT_EQ(deathStateIn(0), EDeathState::DEATH_STATE_DEAD);
+}
+
+ECollisionType collisionFor(CCharacter &character, ERayType ray_type, SCollisionInfo &info) {
+    info = {.ray_type = ray_type};
+    return character.getCollisionType(&info);
+}
+
+// An NPC's cylinder has no top of its own, so its model's top stands in.
+TEST_F(CCharacterDeathStateTest, ABodyMeetsACharacterAsItsCylinder) {
+    SCollisionInfo info;
+    EXPECT_EQ(collisionFor(character_, ERayType::kBody, info), ECollisionType::kCylinder);
+    EXPECT_EQ(info.cylinder_radius, 0.9F);
+    EXPECT_EQ(info.cylinder_bottom_y, 1.6F);
+    EXPECT_EQ(info.cylinder_top_y, character_.getModel().getBoundingBox().max.y);
+    static_cast<void>(deathStateIn(1));
+    EXPECT_EQ(collisionFor(character_, ERayType::kBody, info), ECollisionType::kCylinder);
+}
+
+TEST_F(CCharacterDeathStateTest, ShotsAndLasersMeetACharacterAsItsModelsMesh) {
+    for (const ERayType ray_type : {ERayType::kShot, ERayType::kLaser}) {
+        SCollisionInfo info;
+        EXPECT_EQ(collisionFor(character_, ray_type, info), ECollisionType::kMesh);
+        EXPECT_EQ(info.deformable_model, &character_.getModel());
+    }
+}
+
+TEST_F(CCharacterDeathStateTest, SightPassesThroughACharacterAndAnythingPassesThroughTheDead) {
+    SCollisionInfo info;
+    EXPECT_EQ(collisionFor(character_, ERayType::kSight, info), ECollisionType::kNone);
+    static_cast<void>(deathStateIn(2));
+    EXPECT_EQ(collisionFor(character_, ERayType::kBody, info), ECollisionType::kNone);
 }
 
 // A character with a unit box from its place, which the test can mark as drawn into the backdrop.

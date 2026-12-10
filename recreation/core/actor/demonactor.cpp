@@ -254,6 +254,14 @@ int CDemonActor::isInMotion() {
     return 0;
 }
 
+// nocedit 0x0040c720
+// bw1 0x0040c5a0
+// bw2 0x0040c890
+// bw3 0x0040c7e0
+int CDemonActor::shouldIgnoreForTargeting() {
+    return 0;
+}
+
 // nocedit 0x00408ec0
 // bw1 0x00408b40
 // bw2 0x00408d70

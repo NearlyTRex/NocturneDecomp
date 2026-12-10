@@ -4,8 +4,11 @@
 #include "common/text/ascii.h"
 #include "core/actor/actor.h"
 #include "core/actor/actorarchive.h"
+#include "core/actor/collisioninfo.h"
+#include "core/actor/collisiontype.h"
 #include "core/actor/demonactortype.h"
 #include "core/actor/notported.h"
+#include "core/box/boundingbox3d.h"
 #include "core/charactr/deathstate.h"
 #include "core/charactr/healthbarmode.h"
 #include "core/cloth/clothlist.h"
@@ -378,6 +381,48 @@ float CCharacter::getLayerActionT() const {
 
 bool CCharacter::wasRenderedOpaque() const {
     return was_rendered_opaque_;
+}
+
+const CCharacter::SCollisionCylinder &CCharacter::getCollisionCylinder() const {
+    return collision_cylinder_;
+}
+
+void CCharacter::setCollisionCylinder(const SCollisionCylinder &collision_cylinder) {
+    collision_cylinder_ = collision_cylinder;
+}
+
+void CCharacter::setCollisionRadius(float radius) {
+    collision_cylinder_.radius = radius;
+}
+
+void CCharacter::setCollisionTop(float top) {
+    collision_cylinder_.top = top;
+}
+
+// deferred: BW1-3's spectral characters, skipping the death check and met only by a laser, as
+//   their body (and by BW1's and BW3's ray type 4, as their cylinder), with the spectralFlag
+//   CCharacter::archive reads from BW1-3's files and setActorBool sets
+// nocedit 0x0042bc20
+// bw1 0x004310b0
+// bw2 0x00427680
+// bw3 0x00430430
+ECollisionType CCharacter::getCollisionType(SCollisionInfo *collision_info) {
+    if (collision_info->ray_type == ERayType::kSight ||
+        getDeathState() > EDeathState::DEATH_STATE_DYING) {
+        return ECollisionType::kNone;
+    }
+    if (collision_info->ray_type == ERayType::kShot ||
+        collision_info->ray_type == ERayType::kLaser) {
+        collision_info->deformable_model = &model_;
+        return ECollisionType::kMesh;
+    }
+    collision_info->cylinder_top_y = collision_cylinder_.top * size_scale_;
+    collision_info->cylinder_bottom_y = collision_cylinder_.bottom * size_scale_;
+    if (collision_info->cylinder_top_y < collision_info->cylinder_bottom_y) {
+        collision_info->cylinder_top_y = model_.getBoundingBox().max.y;
+    }
+    collision_info->cylinder_radius = collision_cylinder_.radius * size_scale_;
+    return ECollisionType::kCylinder;
 }
 
 } // namespace nocturne::core

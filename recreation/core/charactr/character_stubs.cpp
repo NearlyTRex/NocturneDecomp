@@ -16,10 +16,6 @@ namespace {
 
 } // namespace
 
-ECollisionType CCharacter::getCollisionType(SCollisionInfo * /*collision_info*/) {
-    notPorted("getCollisionType");
-}
-
 int CCharacter::isInMotion() {
     notPorted("isInMotion");
 }

@@ -37,9 +37,9 @@ TEST(CBoundingBox3D, PublicInterface) {
                                  common::CVector3f (CBoundingBox3D::*)() const>);
     static_assert(std::is_same_v<decltype(&CBoundingBox3D::render),
                                  void (CBoundingBox3D::*)(const SActorRenderOwners &) const>);
-    static_assert(std::is_same_v<decltype(&CBoundingBox3D::clampPoint),
-                                 common::CVector3f *(CBoundingBox3D::*)(common::CVector3f *,
-                                                                        common::CVector3f *)>);
+    static_assert(
+        std::is_same_v<decltype(&CBoundingBox3D::clampPoint),
+                       common::CVector3f (CBoundingBox3D::*)(const common::CVector3f &) const>);
     static_assert(std::is_same_v<decltype(&CBoundingBox3D::doesSphereIntersect),
                                  int (CBoundingBox3D::*)(common::CVector3f *, float)>);
 }
@@ -201,6 +201,21 @@ TEST(CBoundingBox3D, ItsCentreIsHalfwayBetweenTheCorners) {
     const CBoundingBox3D box{.min = {.x = -1.0F, .y = 2.0F, .z = 3.0F},
                              .max = {.x = 4.0F, .y = 8.0F, .z = 3.0F}};
     EXPECT_TRUE(box.getCentre().equals({.x = 1.5F, .y = 5.0F, .z = 3.0F}));
+}
+
+TEST(CBoundingBox3D, APointIsMovedInOntoTheBoxAlongEachAxis) {
+    const CBoundingBox3D box{.min = {.x = -1.0F, .y = 2.0F, .z = 3.0F},
+                             .max = {.x = 4.0F, .y = 8.0F, .z = 5.0F}};
+    EXPECT_TRUE(box.clampPoint({.x = -3.0F, .y = 9.0F, .z = 4.0F})
+                    .equals({.x = -1.0F, .y = 8.0F, .z = 4.0F}));
+}
+
+TEST(CBoundingBox3D, AnInsideOutBoxClampsToItsMaxAndANaNIsLeft) {
+    const CBoundingBox3D box{.min = {.x = 4.0F}, .max = {.x = 1.0F}};
+    const common::CVector3f clamped =
+        box.clampPoint({.x = 2.0F, .y = std::numeric_limits<float>::quiet_NaN()});
+    EXPECT_EQ(clamped.x, 1.0F);
+    EXPECT_TRUE(std::isnan(clamped.y));
 }
 
 } // namespace

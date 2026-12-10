@@ -71,10 +71,6 @@ void CDemonActor::onPickup(CDemonActor * /*owner*/) {
     notPorted("onPickup");
 }
 
-int CDemonActor::shouldIgnoreForTargeting() {
-    notPorted("shouldIgnoreForTargeting");
-}
-
 int CDemonActor::getAllowedMeleeAttackTypes() {
     notPorted("getAllowedMeleeAttackTypes");
 }

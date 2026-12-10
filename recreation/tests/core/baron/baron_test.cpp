@@ -1,3 +1,5 @@
+#include "core/actor/collisioninfo.h"
+#include "core/actor/collisiontype.h"
 #include "core/actor/demonactortype.h"
 #include "core/baron/baron.h"
 #include "core/hero/herocontroltype.h"
@@ -71,6 +73,13 @@ TEST(CBaron, ItsRecordIsAVersionTwoHeroThatMissionsCanCreate) {
     EXPECT_EQ(&actor->getActorType(), &CBaron::kType);
 }
 
+TEST(CBaron, NothingMeetsTheBaron) {
+    CTestClasses classes;
+    CBaron baron(classes.get());
+    SCollisionInfo info;
+    EXPECT_EQ(baron.getCollisionType(&info), ECollisionType::kNone);
+}
+
 TEST(CBaron, TheBaronHasNoEventsAndIsNotSummonedUntilToldOtherwise) {
     CTestClasses classes;
     const CBaron hero(classes.get());
@@ -108,13 +117,12 @@ TEST(CBaron, TheFunctionsNotPortedYetQuit) {
     const NotPortedCalls calls = {
         {"setup", [&] { hero.setup(); }},
         {"process", [&] { hero.process(0.0F); }},
-        {"getCollisionType", [&] { static_cast<void>(hero.getCollisionType(nullptr)); }},
         {"isGrabbable", [&] { static_cast<void>(hero.isGrabbable(nullptr)); }},
         {"processDamage", [&] { hero.processDamage(nullptr); }},
         {"drawWeapon", [&] { hero.drawWeapon(0); }},
         {"isWeaponDrawn", [&] { static_cast<void>(hero.isWeaponDrawn()); }},
     };
-    EXPECT_EQ(calls.size(), 7U);
+    EXPECT_EQ(calls.size(), 6U);
     expectEachQuitsNotPorted("CBaron", calls);
 }
 

@@ -22,6 +22,16 @@ public:
     // Abstract: missions can't hold one.
     static const CDemonActorType kType;
 
+    // The cylinder a character collides as, at its model's size: its radius, and its bottom and
+    // top up from its place. A top below the bottom stands for the model's own top.
+    struct SCollisionCylinder {
+        float radius = 0.0F;
+        float bottom = 0.0F;
+        float top = 0.0F;
+    };
+    // A top that leaves the model's own.
+    static constexpr float kNoCylinderTop = -999.0F;
+
     // Its model is found among those the classes hold.
     explicit CCharacter(CActor &classes);
     ~CCharacter() override;
@@ -38,6 +48,8 @@ public:
     void renderBackground(int layer_flag, const SActorRenderOwners &owners) override;
     // The box computeBoundingBox last took.
     CBoundingBox3D *getBoundingBox(CBoundingBox3D *out_box) override;
+    // Passed through by a line of sight and once dead; met as its body by a shot or a laser,
+    // and as its cylinder by anything else.
     ECollisionType getCollisionType(SCollisionInfo *collision_info) override;
     int isInMotion() override;
     void setPositionAndOrientation(common::CVector3f *new_position,
@@ -141,6 +153,7 @@ public:
     [[nodiscard]] float getLayerActionT() const;
     // Whether this frame's opaque pass drew the body.
     [[nodiscard]] bool wasRenderedOpaque() const;
+    [[nodiscard]] const SCollisionCylinder &getCollisionCylinder() const;
 
     // One for each hand.
     static constexpr std::size_t kCarryHands = 2;
@@ -169,6 +182,9 @@ private:
     void archiveCarriedActors(CActorArchive &actor_archive);
 
 protected:
+    void setCollisionCylinder(const SCollisionCylinder &collision_cylinder);
+    void setCollisionRadius(float radius);
+    void setCollisionTop(float top);
     void setHealthBarMode(EHealthBarMode health_bar_mode);
     // Drawn into the camera's backdrop: a body left lying where it fell.
     void setRenderActive(bool render_active);
@@ -179,8 +195,11 @@ private:
     static constexpr float kClothSettleTime = 0.05F;
     static constexpr float kNoFloor = 9999.0F;
     static constexpr common::CVector3f kNoWind{};
+    static constexpr SCollisionCylinder kDefaultCylinder{
+        .radius = 2.0F, .bottom = 2.0F, .top = kNoCylinderTop};
 
     CDeformableModelInstance model_;
+    SCollisionCylinder collision_cylinder_ = kDefaultCylinder;
     bool render_active_ = false;
     // Whether the opaque pass drew it last, which the tinted pass draws its flames over.
     bool was_rendered_opaque_ = false;

@@ -166,4 +166,19 @@ common::CVector3f CBoundingBox3D::getCentre() const {
     return {.x = (min.x + max.x) * 0.5F, .y = (min.y + max.y) * 0.5F, .z = (min.z + max.z) * 0.5F};
 }
 
+// Each coordinate is raised to the min, then lowered to the max, so a box whose min passes its
+// max gives the max. A coordinate that isn't a number stays as it is.
+// nocedit 0x00421550
+// bw1 0x00421af0
+// bw2 0x0041bb80
+// bw3 0x0041ee30
+common::CVector3f CBoundingBox3D::clampPoint(const common::CVector3f &point) const {
+    const auto clamp = [](float value, float low, float high) {
+        return std::min(std::max(value, low), high);
+    };
+    return {.x = clamp(point.x, min.x, max.x),
+            .y = clamp(point.y, min.y, max.y),
+            .z = clamp(point.z, min.z, max.z)};
+}
+
 } // namespace nocturne::core

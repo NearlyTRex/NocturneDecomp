@@ -33,6 +33,9 @@ public:
     // As the actor goes: the sounds it started, and those following its position, stay where
     // they last were instead of following what is freed.
     virtual void unbindActorSounds(const CDemonActor &actor) = 0;
+    // Of a handle one of the above gave.
+    [[nodiscard]] virtual bool isSoundPlaying(std::uint32_t sfx_handle) = 0;
+    virtual void killSound(std::uint32_t sfx_handle) = 0;
 };
 
 } // namespace nocturne::core

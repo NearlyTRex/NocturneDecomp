@@ -51,9 +51,9 @@ TEST(CKeyFramedModel, PublicInterface) {
                                  std::span<platform::SMRGLTextureBasic>>);
     static_assert(std::is_same_v<decltype(&CKeyFramedModel::captureTextures),
                                  void (CKeyFramedModel::*)(engine::CDemonRenderer &)>);
-    static_assert(
-        std::is_same_v<decltype(&CKeyFramedModel::intersectRay),
-                       float (CKeyFramedModel::*)(int, CVector3f *, CVector3f *, CVector3f *)>);
+    static_assert(std::is_same_v<decltype(&CKeyFramedModel::intersectRay),
+                                 float (CKeyFramedModel::*)(int, const CVector3f &,
+                                                            const CVector3f &, CVector3f *) const>);
     static_assert(
         std::is_same_v<decltype(&CKeyFramedModel::intersectCylinder),
                        void (CKeyFramedModel::*)(int, SIntersectXZCylinder *, CVector3f *)>);
@@ -223,6 +223,59 @@ TEST_F(CKeyFramedModelTest, FramesClampToTheModel) {
     load(kTwoFrames);
     EXPECT_EQ(model_.getFrameVertices(-1).data(), model_.getFrameVertices(0).data());
     EXPECT_EQ(model_.getFrameVertices(5).data(), model_.getFrameVertices(1).data());
+}
+
+// Down onto the square from 2 above, at the corner the triangle shares with it.
+constexpr CVector3f kAboveSquare{.x = 1.0F, .y = 3.0F, .z = 4.0F};
+constexpr CVector3f kDownFour{.z = -4.0F};
+
+TEST_F(CKeyFramedModelTest, ARayMeetsTheCollisionTrianglesBackFacesWithTheirNormalTurnedToIt) {
+    load(kSquare);
+    CVector3f normal;
+    EXPECT_EQ(model_.intersectRay(0, kAboveSquare, kDownFour, &normal), 0.5F);
+    EXPECT_THAT(normal, IsVector3f(0.0F, 0.0F, 1.0F));
+    EXPECT_EQ(model_.intersectRay(0, kAboveSquare, kDownFour, nullptr), 0.5F);
+}
+
+TEST_F(CKeyFramedModelTest, ARayFramesClampToTheModel) {
+    load(kSquare);
+    EXPECT_EQ(model_.intersectRay(-1, kAboveSquare, kDownFour, nullptr), 0.5F);
+    EXPECT_EQ(model_.intersectRay(5, kAboveSquare, kDownFour, nullptr), 0.5F);
+}
+
+TEST_F(CKeyFramedModelTest, ARayMissingTheBoxOrTheBackFacesMeetsNothingAndLeavesTheNormal) {
+    load(kSquare);
+    CVector3f normal{.x = 7.0F};
+    EXPECT_EQ(model_.intersectRay(0, kAboveSquare, {.z = -1.0F}, &normal), 2.0F);
+    EXPECT_EQ(model_.intersectRay(0, {.x = 1.0F, .y = 3.0F}, {.z = 4.0F}, &normal), 2.0F);
+    EXPECT_THAT(normal, IsVector3f(7.0F, 0.0F, 0.0F));
+}
+
+// Two triangles, at z 2 and then at z 1: the second is met further along.
+TEST_F(CKeyFramedModelTest, ARayKeepsTheNearestTriangleItMeets) {
+    load("/\n5\n;\n6,2,0,0,1\n;\n1\n;\n0,0,512\n1024,0,512\n1024,1024,512\n"
+         "0,0,256\n1024,0,256\n1024,1024,256\n;\n0,3, 0,0,0, 1,0,0, 2,0,0\n"
+         "0,3, 3,0,0, 4,0,0, 5,0,0\n");
+    EXPECT_EQ(model_.intersectRay(0, {.x = 3.0F, .y = 1.0F, .z = 4.0F}, kDownFour, nullptr), 0.5F);
+}
+
+TEST_F(CKeyFramedModelTest, AModelOfNoFramesMeetsNoRay) {
+    EXPECT_EQ(model_.intersectRay(0, kAboveSquare, kDownFour, nullptr), 2.0F);
+}
+
+// The triangle from the origin to one along x and over to (1, 1), with a polygon of two corners.
+TEST_F(CKeyFramedModelTest, WithoutCollisionTrianglesARayMeetsEachPolygonFanned) {
+    load("/\n5\n;\n3,2,0,0,1\n;\n0\n;\n0,0,0\n256,0,0\n256,256,0\n"
+         ";\n0,3, 0,0,0, 1,0,0, 2,0,0\n0,2, 0,0,0, 1,0,0\n");
+    ASSERT_THAT(model_.getCollisionTriangles(), IsEmpty());
+    CVector3f normal;
+    EXPECT_EQ(model_.intersectRay(0, {.x = 0.75F, .y = 0.25F, .z = 1.0F}, {.z = -2.0F}, &normal),
+              0.5F);
+    EXPECT_THAT(normal, IsVector3f(0.0F, 0.0F, 1.0F));
+    EXPECT_EQ(model_.intersectRay(0, {.x = 0.25F, .y = 0.75F, .z = 1.0F}, {.z = -2.0F}, &normal),
+              2.0F);
+    EXPECT_EQ(model_.intersectRay(0, {.x = 0.75F, .y = 0.25F, .z = 1.0F}, {.z = -2.0F}, nullptr),
+              0.5F);
 }
 
 TEST_F(CKeyFramedModelTest, FreeEmptiesTheModelButKeepsTheBounds) {

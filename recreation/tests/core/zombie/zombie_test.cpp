@@ -167,7 +167,6 @@ TEST(CZombie, TheFunctionsNotPortedYetQuit) {
     const NotPortedCalls calls = {
         {"process", [&] { zombie.process(0.0F); }},
         {"getTargetPoints", [&] { static_cast<void>(zombie.getTargetPoints(nullptr)); }},
-        {"shouldIgnoreForTargeting", [&] { static_cast<void>(zombie.shouldIgnoreForTargeting()); }},
         {"isGrabbable", [&] { static_cast<void>(zombie.isGrabbable(nullptr)); }},
         {"canBeGrabbed", [&] { static_cast<void>(zombie.canBeGrabbed(nullptr, 0)); }},
         {"getGrabbed", [&] { static_cast<void>(zombie.getGrabbed(nullptr, 0)); }},
@@ -210,6 +209,13 @@ TEST_F(CZombieDrawTest, AZombieInItsGraveIsNotDrawn) {
     standIn(kInGrave);
     EXPECT_EQ(zombie_.renderOpaque(render_owners_), 0);
     EXPECT_FALSE(boxTested());
+}
+
+TEST_F(CZombieDrawTest, OnlyAZombieInItsGraveIsNotThereToAimAt) {
+    standIn(kInGrave);
+    EXPECT_EQ(zombie_.shouldIgnoreForTargeting(), 1);
+    standIn(0);
+    EXPECT_EQ(zombie_.shouldIgnoreForTargeting(), 0);
 }
 
 // Out of its grave it is drawn as a character is: hidden, its box is tested and it is left out.

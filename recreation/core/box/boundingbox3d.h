@@ -39,7 +39,8 @@ public:
     [[nodiscard]] common::CVector3f getCentre() const;
     // Its six faces drawn with the renderer, in its current space.
     void render(const SActorRenderOwners &owners) const;
-    common::CVector3f *clampPoint(common::CVector3f *out_point, common::CVector3f *in_point);
+    // The point moved in onto the box along each axis.
+    [[nodiscard]] common::CVector3f clampPoint(const common::CVector3f &point) const;
     int doesSphereIntersect(common::CVector3f *sphere_center, float radius);
 
     static constexpr std::uint32_t kCorners = 8;

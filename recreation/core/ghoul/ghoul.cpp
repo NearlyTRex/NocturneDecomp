@@ -35,6 +35,7 @@ constexpr float kSoonestSpasm = 4.0F;
 constexpr float kLatestSpasm = 10.0F;
 constexpr int kFewestLives = 1;
 constexpr int kMostLives = 3;
+constexpr float kGhoulRadius = 1.5F;
 
 // Seconds as 16.16, chopped as the original's round and FISTP leave them.
 int drawFixedSeconds(CActor &classes, float soonest, float latest) {
@@ -48,7 +49,7 @@ int drawFixedSeconds(CActor &classes, float soonest, float latest) {
 constinit const CDemonActorType CGhoul::kType =
     makeActorType("CGhoul", &CEnemy::kType, &CGhoul::create, kVersion);
 
-// deferred: the collision cylinder, the detection range, the eating state, flinching, the stun,
+// deferred: the collision height, the detection range, the eating state, flinching, the stun,
 //   heal and stuck timers, the dark waypoint and going berserk, with CGhoul::process
 // deferred: chasing the hero netplay gives it rather than the local one (the decomp's
 //   nocturne_net_sim_target_for), with CGhoul::process
@@ -63,6 +64,7 @@ CGhoul::CGhoul(CActor &classes)
       spasm_timer_(drawFixedSeconds(classes, kSoonestSpasm, kLatestSpasm)),
       lives_left_(classes.getRandomInt(kFewestLives, kMostLives)) {
     getModel().init("guul.dfm");
+    setCollisionRadius(kGhoulRadius);
 }
 
 // nocedit 0x004e8f10

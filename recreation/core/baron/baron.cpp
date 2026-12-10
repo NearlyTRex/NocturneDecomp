@@ -4,6 +4,7 @@
 #include "common/render/renderstate.h"
 #include "core/actor/actorarchive.h"
 #include "core/actor/actorrenderowners.h"
+#include "core/actor/collisiontype.h"
 #include "core/actor/demonactortype.h"
 #include "core/hero/herocontroltype.h"
 #include "core/motion/motionlist.h"
@@ -58,6 +59,14 @@ CBaron::~CBaron() = default;
 // nocedit 0x00412bb0
 const CDemonActorType &CBaron::getActorType() const {
     return kType;
+}
+
+// Nothing meets the Baron.
+// nocedit 0x004140a0
+// bw1 0x00410720
+// bw2 0x00410ba0
+ECollisionType CBaron::getCollisionType(SCollisionInfo * /*collision_info*/) {
+    return ECollisionType::kNone;
 }
 
 // nocedit 0x00413a70

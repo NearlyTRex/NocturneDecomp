@@ -122,7 +122,7 @@ public:
     static void snapshotActorTransformState(CDemonActor &actor);
     void setCameraView(int index);
     // The camera of that name, compared ignoring case.
-    [[nodiscard]] std::optional<std::size_t> findCameraByName(std::string_view name) const;
+    [[nodiscard]] std::optional<std::size_t> findCameraByName(std::string_view name) const override;
     // The camera sized for that many lines, and the camera shown again.
     void reinitCamera(int screen_height);
     void processActors();
@@ -261,12 +261,12 @@ public:
     // nocedit 0x00574790
     int evaluateVirtualDirector(CDemonActor *actor, int force_evaluation_mode);
     // Switches to the camera, holding it for the time unless a script lets go first.
-    void setPendingCamera(int camera_index, float hold_time);
+    void setPendingCamera(int camera_index, float hold_time) override;
     // Lets the next frame end a hold.
-    void clearCameraSwitchCooldown();
+    void clearCameraSwitchCooldown() override;
     // The camera shown, or -1 for none since the scene began; the one shown before it, and how
     // long it is held back from being chosen again.
-    [[nodiscard]] int getSelectedCameraIndex() const;
+    [[nodiscard]] int getSelectedCameraIndex() const override;
     [[nodiscard]] int getPreviousBestCameraIndex() const;
     [[nodiscard]] float getPreviousBestCameraTimer() const;
     // What is left of a switch's hold, and the camera it holds.
@@ -315,7 +315,7 @@ public:
     // Of the actors, as buildActorTypeLists last sorted them: those drawn opaque or transparent,
     // the characters, the enemies among them, the waypoints, and what auto-aim may turn to.
     [[nodiscard]] std::span<CDemonActor *const> getRenderableActors() const;
-    [[nodiscard]] std::span<CCharacter *const> getCharacters() const;
+    [[nodiscard]] std::span<CCharacter *const> getCharacters() const override;
     [[nodiscard]] std::span<CEnemy *const> getEnemies() const;
     [[nodiscard]] std::span<CWayPoint *const> getWaypoints() const;
     [[nodiscard]] std::span<CDemonActor *const> getThreats() const;

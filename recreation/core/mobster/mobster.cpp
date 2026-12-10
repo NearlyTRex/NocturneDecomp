@@ -2,6 +2,7 @@
 
 #include "core/actor/actor.h"
 #include "core/actor/actorarchive.h"
+#include "core/actor/collisiontype.h"
 #include "core/actor/demonactortype.h"
 #include "core/enemy/bipedbones.h"
 #include "core/skeleton/deformablemodel.h"
@@ -28,6 +29,7 @@ constexpr int kPostVersion = 5;
 constexpr int kVehicleVersion = 6;
 constexpr int kHoldPositionVersion = 7;
 constexpr float kMobsterVictimHeight = 40.0F;
+constexpr float kMobsterRadius = 0.9F;
 constexpr int kMostIdleCounter = 0xff;
 constexpr char kFirstVoice = 'b';
 constexpr char kLastVoice = 'e';
@@ -38,7 +40,7 @@ constexpr char kLastVoice = 'e';
 constinit const CDemonActorType CMobster::kType =
     makeActorType("CMobster", &CEnemy::kType, &CMobster::create, kVersion);
 
-// deferred: the collision cylinder, the detection range, the idle, weapon, firing and taunt
+// deferred: the collision height, the detection range, the idle, weapon, firing and taunt
 //   timers, the weapon it heads for and how often it has looked, and not finding paths to new
 //   targets, with CMobster::process
 // deferred: chasing the hero netplay gives it rather than the local one (the decomp's
@@ -52,6 +54,7 @@ CMobster::CMobster(CActor &classes)
     : CEnemy(classes), idle_counter_(classes.getRandomInt(0, kMostIdleCounter)),
       voice_(static_cast<char>(classes.getRandomInt(kFirstVoice, kLastVoice))) {
     getModel().init("mobster1.dfm");
+    setCollisionRadius(kMobsterRadius);
     setVictimHeight(kMobsterVictimHeight);
 }
 
@@ -91,6 +94,13 @@ std::span<const int> CMobster::getParts() const {
 // nocedit 0x005251f0
 const CDemonActorType &CMobster::getActorType() const {
     return kType;
+}
+
+// nocedit 0x005279d0
+// bw1 0x0051f310
+// bw2 0x00500350
+ECollisionType CMobster::getCollisionType(SCollisionInfo *collision_info) {
+    return CCharacter::getCollisionType(collision_info);
 }
 
 // nocedit 0x005251c0

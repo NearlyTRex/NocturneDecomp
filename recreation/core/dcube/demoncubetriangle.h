@@ -2,6 +2,7 @@
 
 #include "common/fwd.h"
 #include "common/math/vector3f.h"
+#include "core/dtri/dtri.h"
 
 #include <array>
 #include <cstdint>
@@ -29,9 +30,7 @@ public:
 
 private:
     std::array<int, 3> vertex_indices_{};
-    common::CVector3f normal_;
-    float plane_distance_ = 0.0F;
-    std::uint32_t dominant_axis_ = 0;
+    STrianglePlane plane_;
 };
 
 } // namespace nocturne::core

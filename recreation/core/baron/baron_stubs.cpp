@@ -23,10 +23,6 @@ void CBaron::process(float /*delta_time*/) {
     notPorted("process");
 }
 
-ECollisionType CBaron::getCollisionType(SCollisionInfo * /*collision_info*/) {
-    notPorted("getCollisionType");
-}
-
 int CBaron::isGrabbable(CDemonActor * /*grabber*/) {
     notPorted("isGrabbable");
 }

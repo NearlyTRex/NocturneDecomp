@@ -112,8 +112,8 @@ public:
                                                  const common::CVector3f *position_tracker,
                                                  float delay) override;
     void unbindActorSounds(const CDemonActor &actor) override;
-    [[nodiscard]] bool isSoundPlaying(std::uint32_t sfx_handle);
-    void killSound(std::uint32_t sfx_handle);
+    [[nodiscard]] bool isSoundPlaying(std::uint32_t sfx_handle) override;
+    void killSound(std::uint32_t sfx_handle) override;
     // In seconds, the name ending at an '@', a '*' or whitespace; -1 when there is no such sound.
     [[nodiscard]] float getSoundDuration(std::string_view sound_name);
     void setReverbPreset(int index);
