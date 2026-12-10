@@ -441,6 +441,10 @@ const common::CVector3f &CDemonSet::getCollisionNormal() const {
     return ray_state_.collision_normal;
 }
 
+const common::CVector3f &CDemonSet::getCameraPosition() const {
+    return owners_.camera.getPosition();
+}
+
 int CDemonSet::getCollisionGroundType() const {
     return ray_state_.ground_type;
 }

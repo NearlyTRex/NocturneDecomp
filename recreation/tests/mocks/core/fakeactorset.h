@@ -8,6 +8,7 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <deque>
 #include <optional>
 #include <span>
 #include <string>
@@ -142,7 +143,36 @@ public:
 
     float processCollisionTypes(const common::CVector3f &position, float radius) override {
         ground_probes_.push_back({.position = position, .radius = radius});
-        return ground_height_;
+        if (probe_results_.empty()) {
+            return ground_height_;
+        }
+        const SProbeResult result = probe_results_.front();
+        probe_results_.pop_front();
+        ground_type_ = result.ground_type;
+        return result.height;
+    }
+
+    [[nodiscard]] int getCollisionGroundType() const override {
+        return ground_type_;
+    }
+
+    [[nodiscard]] const common::CVector3f &getCameraPosition() const override {
+        return camera_position_;
+    }
+
+    void setCameraPosition(const common::CVector3f &position) {
+        camera_position_ = position;
+    }
+
+    // What a ground probe finds: the height and what the ground is made of.
+    struct SProbeResult {
+        float height = 0.0F;
+        int ground_type = 0;
+    };
+
+    // What each probe in turn finds; those past the last find the ground setGround gave.
+    void setProbeResults(std::vector<SProbeResult> results) {
+        probe_results_.assign(results.begin(), results.end());
     }
 
     float testCylinderCollision(float start_x, float start_z, float dir_x, float dir_z,
@@ -256,6 +286,9 @@ private:
     std::vector<CDemonActor *> transferred_;
     std::vector<SFakeBlow> blows_;
     CDemonActor *processing_actor_ = nullptr;
+    std::deque<SProbeResult> probe_results_;
+    int ground_type_ = 0;
+    common::CVector3f camera_position_;
     int ray_state_depth_ = 0;
     std::vector<CDemonActor *> ignored_;
     int collisions_enabled_ = 0;

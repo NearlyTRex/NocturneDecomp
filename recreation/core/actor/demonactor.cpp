@@ -60,7 +60,8 @@ constinit const CDemonActorType CDemonActor::kType =
     makeActorType("CDemonActor", nullptr, nullptr, kVersion);
 
 // deferred: the defaults the constructor gives the orientation's matrix, and the rendering (but
-//   for the transparency) and footstep fields, with the steps that read them
+//   for the transparency) fields, with the steps that read them
+// deferred: the bloody trail's timer and colour, with CGore::findBloodTypeAtPosition
 // nocedit 0x004088b0
 // bw1 0x004085c0
 // bw3 0x00408600
@@ -165,7 +166,8 @@ void CDemonActor::setOrientation(const common::CVector3f &orientation) {
 }
 
 // The original also checks the actor is one it made, which an object always is.
-// deferred: clearing the blood effect timer, with handleFootstep
+// deferred: clearing the blood effect timer, with CGore::findBloodTypeAtPosition, which the
+//   footsteps' bloody trail starts from
 // deferred: bringing the path map up to the actor's position, with CPathMap::findPathWithRetry
 // nocedit 0x00408bb0
 void CDemonActor::setup() {

@@ -8,7 +8,7 @@
 #include "core/skeleton/deformablemodelinstance.h"
 #include "tests/mocks/core/charactermodelfixture.h"
 #include "tests/mocks/core/fakeactorset.h"
-#include "tests/mocks/core/notportedcalls.h"
+#include "tests/mocks/core/mockactorsounds.h"
 #include "tests/mocks/core/testactor.h"
 #include "tests/mocks/core/testclasses.h"
 
@@ -329,14 +329,20 @@ TEST_F(CCharacterMotionTest, OnlyAFootLandingOnTheGroundSteps) {
     EXPECT_EQ(character_.processMotion(37), -1);
 }
 
-// The step itself is not ported yet, walking or running.
+// The step's handle is given back, louder running.
 TEST_F(CCharacterMotionTest, AFootLandingStepsLouderRunning) {
     static_cast<void>(character_.processCharacter(kFrame));
     ASSERT_TRUE(character_.isOnGround());
-    expectEachQuitsNotPorted(
-        "CDemonActor",
-        {{"processFootstepAtOffset", [this] { static_cast<void>(character_.processMotion(1)); }},
-         {"processFootstepAtOffset", [this] { static_cast<void>(character_.processMotion(31)); }}});
+    EXPECT_CALL(actor_sounds_,
+                playActorSound(&character_, std::string_view("footstep-str-!-df-?.wav @ 1.000000"),
+                               ::testing::_))
+        .WillOnce(::testing::Return(5U));
+    EXPECT_CALL(actor_sounds_,
+                playActorSound(&character_, std::string_view("footstep-str-!-df-?.wav @ 1.700000"),
+                               ::testing::_))
+        .WillOnce(::testing::Return(6U));
+    EXPECT_EQ(character_.processMotion(1), 5);
+    EXPECT_EQ(character_.processMotion(31), 6);
 }
 
 } // namespace

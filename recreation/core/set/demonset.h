@@ -257,8 +257,8 @@ public:
     void enableCollision() override;
     [[nodiscard]] CDemonActor *getCollisionActor() const override;
     [[nodiscard]] const common::CVector3f &getCollisionNormal() const override;
-    // The ground type the last collision met.
-    [[nodiscard]] int getCollisionGroundType() const;
+    [[nodiscard]] int getCollisionGroundType() const override;
+    [[nodiscard]] const common::CVector3f &getCameraPosition() const override;
     [[nodiscard]] CDemonActor *getProcessingActor() const override;
     void setRayType(int ray_type);
     void setRayTypeLaser(int laser_type, int color_r, int color_g, int color_b);

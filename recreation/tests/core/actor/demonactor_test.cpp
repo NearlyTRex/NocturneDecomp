@@ -72,10 +72,10 @@ TEST(CDemonActor, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CDemonActor::processFootstep),
                                  std::uint32_t (CDemonActor::*)(float)>);
     static_assert(std::is_same_v<decltype(&CDemonActor::processFootstepAtOffset),
-                                 std::uint32_t (CDemonActor::*)(common::CVector3f *, float)>);
-    static_assert(
-        std::is_same_v<decltype(&CDemonActor::handleFootstep),
-                       std::uint32_t (CDemonActor::*)(common::CVector3f *, EGroundType, float)>);
+                                 std::uint32_t (CDemonActor::*)(const common::CVector3f &, float)>);
+    static_assert(std::is_same_v<decltype(&CDemonActor::handleFootstep),
+                                 std::uint32_t (CDemonActor::*)(const common::CVector3f &,
+                                                                EGroundType, float)>);
     static_assert(
         std::is_same_v<decltype(&CDemonActor::playSound), std::uint32_t (CDemonActor::*)(char *)>);
     static_assert(std::is_same_v<decltype(&CDemonActor::playAmbientSound),
@@ -554,6 +554,79 @@ TEST_F(CDemonActorGroundTest, AnActorOnAnotherActorStandsOnNoPlatform) {
     EXPECT_EQ(actor.getStandingPlatform(), nullptr);
 }
 
+using CDemonActorFootstepTest = CDemonActorLoadTest;
+
+// A step's sound, as its name and where it plays.
+struct SHeardStep {
+    std::string name;
+    common::CVector3f position;
+};
+
+// The set's ground under the actor is wood; the step is heard and played as handle 9.
+TEST_F(CDemonActorFootstepTest, AStepSoundsOnTheGroundUnderTheActor) {
+    CTestActor actor(kTestLeafType, classes_);
+    actor.setLocation({.position = {.x = 1.0F, .y = 2.0F, .z = 3.0F}});
+    actor_set_.setProbeResults({{.height = 0.0F, .ground_type = 7}});
+    SHeardStep heard;
+    EXPECT_CALL(actor_sounds_, playActorSound(&actor, _, _))
+        .WillOnce([&](const CDemonActor *, std::string_view name, const common::CVector3f &at) {
+            heard = {.name = std::string(name), .position = at};
+            return 9U;
+        });
+    EXPECT_EQ(actor.processFootstep(1.7F), 9U);
+    EXPECT_EQ(heard.name, "footstep-str-!-wd-?.wav @ 1.700000");
+    EXPECT_THAT(heard.position, ::testing::FieldsAre(1.0F, 2.0F, 3.0F));
+    ASSERT_EQ(actor_set_.getGroundProbes().size(), 1U);
+    EXPECT_EQ(actor_set_.getGroundProbes()[0].radius, 0.0F);
+    EXPECT_THAT(actor_set_.getIgnored(), ::testing::IsEmpty());
+    EXPECT_EQ(actor_set_.getInits(), 1);
+}
+
+// Within 100 of the camera it is heard; past that it isn't looked for.
+TEST_F(CDemonActorFootstepTest, AStepFurtherThanAHundredFromTheCameraIsntHeard) {
+    CTestActor actor(kTestLeafType, classes_);
+    EXPECT_CALL(actor_sounds_, playActorSound).WillOnce(Return(4U));
+    actor_set_.setCameraPosition({.x = 100.0F});
+    EXPECT_EQ(actor.processFootstep(1.0F), 4U);
+    actor_set_.setCameraPosition({.y = 100.5F});
+    EXPECT_EQ(actor.processFootstep(1.0F), 0U);
+    EXPECT_EQ(actor.processFootstepAtOffset({}, 1.0F), 0U);
+    EXPECT_EQ(actor.handleFootstep({}, EGroundType::kDirt, 1.0F), 0U);
+    EXPECT_EQ(actor_set_.getGroundProbes().size(), 1U);
+}
+
+// The point is in the actor's frame; its ground counts unless it is more than a unit below the
+// actor's, when the actor's does.
+TEST_F(CDemonActorFootstepTest, AStepAtAPointSoundsOnItsGroundUnlessThatIsFarBelow) {
+    CTestActor actor(kTestLeafType, classes_);
+    actor.setLocation({.position = {.x = 10.0F}});
+    actor.setOrientation({.y = std::numbers::pi_v<float>});
+    actor.updateOrientationMatrix();
+    std::vector<SHeardStep> heard;
+    EXPECT_CALL(actor_sounds_, playActorSound(&actor, _, _))
+        .Times(2)
+        .WillRepeatedly(
+            [&](const CDemonActor *, std::string_view name, const common::CVector3f &at) {
+                heard.push_back({.name = std::string(name), .position = at});
+                return 1U;
+            });
+    actor_set_.setProbeResults({{.height = -1.0F, .ground_type = 3},
+                                {.height = 0.0F, .ground_type = 7},
+                                {.height = -1.5F, .ground_type = 3},
+                                {.height = 0.0F, .ground_type = 7}});
+    EXPECT_EQ(actor.processFootstepAtOffset({.x = 1.0F, .z = 2.0F}, 1.0F), 1U);
+    EXPECT_EQ(actor.processFootstepAtOffset({.x = 1.0F, .z = 2.0F}, 1.0F), 1U);
+    ASSERT_EQ(heard.size(), 2U);
+    EXPECT_EQ(heard[0].name, "footstep-str-!-dt-?.wav @ 1.000000");
+    EXPECT_EQ(heard[1].name, "footstep-str-!-wd-?.wav @ 1.000000");
+    EXPECT_NEAR(heard[0].position.x, 9.0F, 1e-5F);
+    EXPECT_NEAR(heard[0].position.z, -2.0F, 1e-5F);
+    ASSERT_EQ(actor_set_.getGroundProbes().size(), 4U);
+    EXPECT_NEAR(actor_set_.getGroundProbes()[0].position.x, 9.0F, 1e-5F);
+    EXPECT_THAT(actor_set_.getGroundProbes()[1].position, ::testing::FieldsAre(10.0F, 0.0F, 0.0F));
+    EXPECT_EQ(actor_set_.getInits(), 2);
+}
+
 TEST(CDemonActor, AnActorOfItsOwnDrawsNothingOpaqueOrTinted) {
     CTestActor actor(kTestLeafType);
     const CRenderOwnersStandIn owners;
@@ -584,11 +657,6 @@ TEST(CDemonActor, AnActorOfItsOwnIsNeverInMotion) {
 TEST(CDemonActor, TheFunctionsNotPortedYetQuit) {
     CTestActor actor(kTestLeafType);
     const std::vector<std::pair<std::string_view, std::function<void()>>> calls = {
-        {"processFootstep", [&] { static_cast<void>(actor.processFootstep(0.0F)); }},
-        {"processFootstepAtOffset",
-         [&] { static_cast<void>(actor.processFootstepAtOffset(nullptr, 0.0F)); }},
-        {"handleFootstep",
-         [&] { static_cast<void>(actor.handleFootstep(nullptr, EGroundType{}, 0.0F)); }},
         {"getBlockVirtualDirectorFlag",
          [&] { static_cast<void>(actor.getBlockVirtualDirectorFlag()); }},
         {"allowBulletHoles", [&] { static_cast<void>(actor.allowBulletHoles()); }},
@@ -626,7 +694,7 @@ TEST(CDemonActor, TheFunctionsNotPortedYetQuit) {
         {"getPathMap", [&] { static_cast<void>(actor.getPathMap()); }},
         {"calculateChecksum", [&] { actor.calculateChecksum(nullptr); }},
     };
-    EXPECT_EQ(calls.size(), 31U);
+    EXPECT_EQ(calls.size(), 28U);
     for (const auto &[name, call] : calls) {
         EXPECT_THAT(call, ThrowsMessage<common::CFatalError>(
                               StrEq("CDemonActor::" + std::string(name) + " is not ported yet")));

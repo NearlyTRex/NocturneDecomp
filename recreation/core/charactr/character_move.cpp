@@ -282,7 +282,7 @@ int CCharacter::processMotion(int signal) {
     }
     common::CVector3f position;
     model_.getBoneModelPosition(&position, bone);
-    return static_cast<int>(processFootstepAtOffset(&position, volume));
+    return static_cast<int>(processFootstepAtOffset(position, volume));
 }
 
 } // namespace nocturne::core

@@ -16,20 +16,6 @@ namespace {
 
 } // namespace
 
-std::uint32_t CDemonActor::processFootstep(float /*volume*/) {
-    notPorted("processFootstep");
-}
-
-std::uint32_t CDemonActor::processFootstepAtOffset(common::CVector3f * /*location*/,
-                                                   float /*volume*/) {
-    notPorted("processFootstepAtOffset");
-}
-
-std::uint32_t CDemonActor::handleFootstep(common::CVector3f * /*position*/,
-                                          EGroundType /*ground_type*/, float /*volume*/) {
-    notPorted("handleFootstep");
-}
-
 int CDemonActor::getBlockVirtualDirectorFlag() {
     notPorted("getBlockVirtualDirectorFlag");
 }

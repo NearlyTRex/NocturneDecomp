@@ -2,6 +2,7 @@
 #include "common/math/vector3f.h"
 #include "core/actor/collisioninfo.h"
 #include "core/actor/collisiontype.h"
+#include "core/dcamera/demoncamera.h"
 #include "core/dmodel/keyframedmodel.h"
 #include "core/dmodel/keyframedmodelinstance.h"
 #include "core/dtrace/demonraytrace.h"
@@ -251,6 +252,12 @@ TEST_F(CDemonSetSweepTest, AnActorOfItsOwnShapeThatSaysNothingIsNotMet) {
     place({{&custom, {.x = 14.0F, .z = 12.0F}}});
     EXPECT_EQ(sweep(10.0F, 10.0F, 2.0F, 0.0F), kNothingMet);
     EXPECT_EQ(set_.getCollisionActor(), nullptr);
+}
+
+// The actors' footsteps are heard from the scene's camera.
+TEST_F(CDemonSetSweepTest, TheCameraIsWhereTheSceneCameraIs) {
+    set_parts_.camera->setPosition({.x = 1.0F, .y = 2.0F, .z = 3.0F});
+    EXPECT_THAT(set_.getCameraPosition(), ::testing::FieldsAre(1.0F, 2.0F, 3.0F));
 }
 
 // An actor met exactly, by a model whose square is at z 2 from its foot.

@@ -59,6 +59,10 @@ public:
     [[nodiscard]] virtual CDemonActor *getCollisionActor() const = 0;
     // The way what the last collision met faces.
     [[nodiscard]] virtual const common::CVector3f &getCollisionNormal() const = 0;
+    // What the ground the last collision stood on is made of, an EGroundType's number.
+    [[nodiscard]] virtual int getCollisionGroundType() const = 0;
+    // Where the scene's camera is, which hears the actors' footsteps.
+    [[nodiscard]] virtual const common::CVector3f &getCameraPosition() const = 0;
 };
 
 } // namespace nocturne::core

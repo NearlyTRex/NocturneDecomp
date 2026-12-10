@@ -29,7 +29,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 | 8 | `renderMenuAndGetChoice`, `CMoon::free`, `CSound::reset`, `CEditorTools::showFileSelectionDialog` | 8 | 63 | 5314 | 61 | 2 | 96.8% | 26 | 12 |
 | 9 | `CPickList::enableItem`, `CEventList::resetGameFlags`, `CLevelLoader::show`, `CDemonMission::load` | 15 | 56 | 3298 | 37 | 11 | 66.0% | 28 | 11 |
 | 10 | `CDemonMission::createHeros`, `CDemonMission::prepareAllActors`, `CEventList::reset`, `CDemonMission::loadSet` | 15 | 42 | 5112 | 35 | 6 | 83.3% | 24 | 17 |
-| 11 | `CScript::loadScript` | 63 | 579 | 67400 | 261 | 67 | 45.0% | 268 | 84 |
+| 11 | `CScript::loadScript` | 63 | 579 | 67400 | 261 | 71 | 45.0% | 268 | 88 |
 | 12 | `CDemonMission::loadScript`, `CScript::executeInitSection`, `CDemonMission::startMission`, `CDemonMission::buildActiveSetActorList`, `CConsole::reset`, `CEditorTools::displayMemoryDiagnostics`, `CGame::setGameRes`, `CDemonLight::init`, `CDemonSet::initScene` | 12 | 26 | 1658 | 20 | 6 | 76.9% | 14 | 8 |
 | 13 | `CFireEffect::init`, `CDemonSet::loadMasterLightStates`, `CDemonSet::setGamma`, `CGame::clearOverlay`, `CGame::loadAssets` | 7 | 27 | 735 | 17 | 2 | 62.9% | 7 | 1 |
 | 14 | `CNetGame::syncPlayers`, `CNetGame::processServerFrame`, `CLevelLoader::cleanup`, `CKeys::toggleInputMask`, `CGame::processHotkeys` | 17 | 51 | 5302 | 28 | 14 | 54.9% | 19 | 13 |
@@ -51,7 +51,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 | 30 | Not reached from startup: `core/` (part 8 of 9) | 20 | 300 | 31826 | 48 | 12 | 16.0% | 162 | 17 |
 | 31 | Not reached from startup: `core/` (part 9 of 9) | 5 | 111 | 10905 | 66 | 12 | 59.4% | 68 | 29 |
 | 32 | Not reached from startup: `wincore/` | 2 | 12 | 521 | 4 | 0 | 33.3% | 3 | 3 |
-| | **All** | | **4487** | **402625** | **1582** | **294** | **35.2%** | **2032** | **519** |
+| | **All** | | **4487** | **402625** | **1582** | **298** | **35.2%** | **2032** | **523** |
 
 ## Step 0: Math value types
 
@@ -1239,7 +1239,8 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `doCheckForInvalidPointers` 0x0040ac80 (193)
   - [x] `updateOrientationMatrix` 0x00408c10 (30)
   - [~] `ctor` 0x004088b0 (88)
-    - deferred: the defaults the constructor gives the orientation's matrix, and the rendering (but for the transparency) and footstep fields, with the steps that read them
+    - deferred: the defaults the constructor gives the orientation's matrix, and the rendering (but for the transparency) fields, with the steps that read them
+    - deferred: the bloody trail's timer and colour, with CGore::findBloodTypeAtPosition
     - BW: [x] bw1 0x004085c0 = bw3 0x00408600 (logic-change); [ ] bw2 0x00408790 (logic-change)
 - free functions
   - [x] `getActorClassByName` 0x0040c3c0 (45)
@@ -1520,7 +1521,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [ ] `archive` 0x005dab30 (17)
   - [ ] `dtor` 0x005dae50 (31)
 
-### `core/actor.cpp` (66 functions, 3653 instructions, 34 done, 2 partial)
+### `core/actor.cpp` (66 functions, 3653 instructions, 34 done, 5 partial)
 - free functions
   - [ ] `copyVector` 0x00410360 (12)
   - [ ] `rayCylinderIntersect` 0x00408340 (354)
@@ -1619,16 +1620,22 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [ ] `playAttackHitEffects` 0x0040ac20 (1)
   - [x] `archive` 0x0040c1c0 (49)
   - [x] `shouldIgnoreForTargeting` 0x0040c720 (2)
-  - [ ] `processFootstep` 0x0040c830 (67)
-    - BW: [ ] bw1 0x0040c6a0 = bw2 0x0040c990 = bw3 0x0040c8e0 (logic-change)
-  - [ ] `processFootstepAtOffset` 0x0040c8f0 (92)
-    - BW: [ ] bw1 0x0040c750 = bw2 0x0040ca40 = bw3 0x0040c990 (logic-change)
-  - [ ] `handleFootstep` 0x0040ca10 (118)
-    - BW: [ ] bw1 0x0040c870 = bw3 0x0040cab0 (logic-change); [ ] bw2 0x0040cb60 (logic-change)
+  - [~] `processFootstep` 0x0040c830 (67)
+    - unverified: the distance from the camera worked in floats where the original kept the x87's precision, against a machine-code oracle
+    - BW: [x] bw1 0x0040c6a0 = bw2 0x0040c990 = bw3 0x0040c8e0 (logic-change)
+  - [~] `processFootstepAtOffset` 0x0040c8f0 (92)
+    - unverified: the distance from the camera worked in floats where the original kept the x87's precision, against a machine-code oracle
+    - BW: [x] bw1 0x0040c750 = bw2 0x0040ca40 = bw3 0x0040c990 (logic-change)
+  - [~] `handleFootstep` 0x0040ca10 (118)
+    - unverified: the distance from the camera worked in floats where the original kept the x87's precision, against a machine-code oracle
+    - deferred: a step in water sounding as water, with CDemonSet::isPointInWater
+    - deferred: BW1-3's FeetAreWet events run for the hero stepping in water, with CDemonSet::isPointInWater
+    - deferred: the footprints a step leaves, in dirt, and bloody ones for a while after stepping in blood, with CGore::findBloodTypeAtPosition and CGore::createFootstep
+    - BW: [x] bw1 0x0040c870 = bw3 0x0040cab0 (logic-change); [x] bw2 0x0040cb60 (logic-change)
   - [x] `setupRenderState` 0x00408b00 (16)
   - [x] `restoreRenderState` 0x00408b40 (5)
   - [~] `setup` 0x00408bb0 (27)
-    - deferred: clearing the blood effect timer, with handleFootstep
+    - deferred: clearing the blood effect timer, with CGore::findBloodTypeAtPosition, which the footsteps' bloody trail starts from
     - deferred: bringing the path map up to the actor's position, with CPathMap::findPathWithRetry
     - BW: [ ] bw1 0x00408850 = bw2 0x00408a80 = bw3 0x00408890 (logic-change)
 
@@ -2145,10 +2152,11 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 - class `CTextureList`
   - [x] `captureTexture` 0x005dc270 (14)
 
-### `core/ground.cpp` (11 functions, 1109 instructions, 9 done, 0 partial)
+### `core/ground.cpp` (11 functions, 1109 instructions, 9 done, 1 partial)
 - free functions
-  - [ ] `getGroundTypeCode` 0x004eece0 (33)
-    - BW: [ ] bw1 0x004e7010 = bw3 0x004cf9a0 (logic-change); [ ] bw2 0x004ca7c0 (logic-change)
+  - [~] `getGroundTypeCode` 0x004eece0 (33)
+    - deferred: BW1's leaves (type 14, "lv"), BW2's words ("dirt", "rock", "wood", "leaves") and BW3's type 14 as dirt, with a manifest table of each game's ground codes
+    - BW: [x] bw1 0x004e7010 = bw3 0x004cf9a0 (logic-change); [x] bw2 0x004ca7c0 (logic-change)
   - [ ] `getGroundTypeColor` 0x004eee20 (29)
 - class `CGround`
   - [x] `getVertexIndex` 0x004ef380 (10)
@@ -6027,7 +6035,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 ### `core/enemy.cpp` (16 functions, 931 instructions, 4 done, 1 partial)
 - class `CEnemy`
   - [~] `ctor` 0x004a9500 (68)
-    - deferred: the special form, the victim search's timer and radius, being in combat, the attack cooldown, finding paths to new targets and the enemy's footsteps, with CEnemy::updateVictim and CCharacter::process
+    - deferred: the special form, the victim search's timer and radius, being in combat, the attack cooldown and finding paths to new targets, with CEnemy::updateVictim and CCharacter::process
     - deferred: dropping a victim the enemy can neither see nor path to, where the original kept it, so an enemy doesn't hold a hero two floors away (the decomp's ENEMY_RETAIN), with CEnemy::updateVictim
     - deferred: counting the enemies of its class attacking the hero netplay gives it to chase, rather than the local one (the decomp's nocturne_net_sim_target_for), with CEnemy::countSameClassAttackingHero
     - BW: [ ] bw1 0x004a0410 = bw2 0x00487db0 (logic-change); [ ] bw3 0x00488fd0 (logic-change)

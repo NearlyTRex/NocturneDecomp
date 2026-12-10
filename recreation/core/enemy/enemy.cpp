@@ -40,8 +40,7 @@ constinit const CDemonActorType CEnemy::kType =
     makeActorType("CEnemy", &CCharacter::kType, nullptr, kVersion);
 
 // deferred: the special form, the victim search's timer and radius, being in combat, the attack
-//   cooldown, finding paths to new targets and the enemy's footsteps, with CEnemy::updateVictim
-//   and CCharacter::process
+//   cooldown and finding paths to new targets, with CEnemy::updateVictim and CCharacter::process
 // deferred: dropping a victim the enemy can neither see nor path to, where the original kept it,
 //   so an enemy doesn't hold a hero two floors away (the decomp's ENEMY_RETAIN), with
 //   CEnemy::updateVictim
@@ -55,6 +54,7 @@ CEnemy::CEnemy(CActor &classes)
     const int scale_y = drawScale(classes);
     const int scale_z = drawScale(classes);
     setScale({.x = scale_x, .y = scale_y, .z = scale_z});
+    setFootstepSoundCode("ene");
 }
 
 // nocedit 0x004125c0

@@ -63,9 +63,12 @@ public:
     virtual int renderTransparent(const SActorRenderOwners &owners);
     virtual void renderBackground(int layer_flag, const SActorRenderOwners &owners);
     virtual CBoundingBox3D *getBoundingBox(CBoundingBox3D *out_box);
+    // A step where the actor stands, or at the point in its own frame, on the ground there,
+    // heard within 100 of the camera; a handle for its sound, or 0 when none plays.
     virtual std::uint32_t processFootstep(float volume);
-    virtual std::uint32_t processFootstepAtOffset(common::CVector3f *location, float volume);
-    virtual std::uint32_t handleFootstep(common::CVector3f *position, EGroundType ground_type,
+    virtual std::uint32_t processFootstepAtOffset(const common::CVector3f &location, float volume);
+    // The step's sound at the point in the world, for the ground it is on.
+    virtual std::uint32_t handleFootstep(const common::CVector3f &position, EGroundType ground_type,
                                          float volume);
     // A sound by its name, as CSound::playSound reads one, where the actor is as it starts; a
     // handle for it, or 0 when none plays.
@@ -223,6 +226,9 @@ protected:
     // The set the actor is in. Fatal for a class whose constructor isn't ported yet.
     [[nodiscard]] IActorSet &getSet() const;
 
+    // The actor's part of its footstep sounds' names.
+    void setFootstepSoundCode(std::string_view footstep_sound_code);
+
     // In the actor's place and turn, draws only while its box is visible; whether it was.
     bool renderIfBoxVisible(const SActorRenderOwners &owners, const std::function<void()> &draw);
     // The model at its frame, with the model's own flags, the same way.
@@ -239,6 +245,7 @@ private:
     common::CVector3f platform_position_delta_;
     common::CVector3f platform_orientation_delta_;
     std::string actor_name_;
+    std::string footstep_sound_code_ = "str";
     CLocation location_;
     common::CVector3f orientation_;
     common::CMatrix3x3f orientation_matrix_;
