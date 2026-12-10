@@ -30,6 +30,7 @@ constexpr int kVehicleVersion = 6;
 constexpr int kHoldPositionVersion = 7;
 constexpr float kMobsterVictimHeight = 40.0F;
 constexpr float kMobsterRadius = 0.9F;
+constexpr float kMobsterGroundProbeRadius = 0.6F;
 constexpr int kMostIdleCounter = 0xff;
 constexpr char kFirstVoice = 'b';
 constexpr char kLastVoice = 'e';
@@ -40,8 +41,7 @@ constexpr char kLastVoice = 'e';
 constinit const CDemonActorType CMobster::kType =
     makeActorType("CMobster", &CEnemy::kType, &CMobster::create, kVersion);
 
-// deferred: the collision height, the detection range, the idle, weapon, firing and taunt
-//   timers, the weapon it heads for and how often it has looked, and not finding paths to new
+// deferred: the idle, weapon, firing and taunt timers, the weapon it heads for and how often it has looked, and not finding paths to new
 //   targets, with CMobster::process
 // deferred: chasing the hero netplay gives it rather than the local one (the decomp's
 //   nocturne_net_sim_target_for), with CMobster::process
@@ -56,6 +56,8 @@ CMobster::CMobster(CActor &classes)
     getModel().init("mobster1.dfm");
     setCollisionRadius(kMobsterRadius);
     setVictimHeight(kMobsterVictimHeight);
+    setGroundProbeRadius(kMobsterGroundProbeRadius);
+    setDetectionRange(kEnemyDetectionRange);
 }
 
 // nocedit 0x00527c70

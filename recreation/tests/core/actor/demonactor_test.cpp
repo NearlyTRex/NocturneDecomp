@@ -6,10 +6,14 @@
 #include "core/actor/actor.h"
 #include "core/actor/actor_functions.h"
 #include "core/actor/actorarchive.h"
+#include "core/actor/collisioninfo.h"
+#include "core/actor/collisiontype.h"
 #include "core/actor/demonactor.h"
 #include "core/actor/demonactortype.h"
+#include "core/actor/groundtype.h"
 #include "core/box/boundingbox3d.h"
 #include "core/game/game.h"
+#include "core/platfrm/platform.h"
 #include "tests/mocks/common/vector3fequal.h"
 #include "tests/mocks/core/fakeactormission.h"
 #include "tests/mocks/core/fakeactorset.h"
@@ -180,7 +184,7 @@ TEST(CDemonActor, PublicInterface) {
                                                                      common::CVector3f *)>);
     static_assert(
         std::is_same_v<decltype(&CDemonActor::getWorldBoundingBox),
-                       CBoundingBox3D *(CDemonActor::*)(CBoundingBox3D *, SCollisionInfo *, int)>);
+                       CBoundingBox3D (CDemonActor::*)(const SCollisionInfo &, ECollisionType)>);
     static_assert(std::is_same_v<decltype(&CDemonActor::rayIntersect),
                                  float (CDemonActor::*)(common::CVector3f *, common::CVector3f *,
                                                         SActorRayHit *, SCollisionInfo *, int,
@@ -453,6 +457,103 @@ TEST(CDemonActor, AnActorWithNoShapeIsAnEightUnitBoxOnItsFeet) {
     EXPECT_THAT(box.max, ::testing::FieldsAre(4.0F, 8.0F, 4.0F));
 }
 
+TEST(CDemonActor, AnActorOfItsOwnIsMetAsItsBoxOnDefaultGround) {
+    CTestActor actor(kTestLeafType);
+    SCollisionInfo collision_info;
+    EXPECT_EQ(actor.CDemonActor::getCollisionType(&collision_info), ECollisionType::kMesh);
+    EXPECT_EQ(actor.CDemonActor::getGroundType(), EGroundType::kDefault);
+}
+
+TEST(CDemonActor, ACylindersBoxIsItsRadiusAcrossFromItsBottomToItsTop) {
+    CTestActor actor(kTestLeafType);
+    actor.setLocation({.position = {.x = 1.0F, .y = 2.0F, .z = 3.0F}});
+    const SCollisionInfo collision_info{
+        .cylinder_bottom_y = 0.5F, .cylinder_top_y = 3.0F, .cylinder_radius = 1.0F};
+    const CBoundingBox3D box = actor.getWorldBoundingBox(collision_info, ECollisionType::kCylinder);
+    EXPECT_THAT(box.min, ::testing::FieldsAre(0.0F, 2.5F, 2.0F));
+    EXPECT_THAT(box.max, ::testing::FieldsAre(2.0F, 5.0F, 4.0F));
+}
+
+TEST(CDemonActor, AMeshOrCustomShapesBoxIsItsOwnAboutTheActor) {
+    CTestActor actor(kTestLeafType);
+    actor.setLocation({.position = {.x = 1.0F, .y = 2.0F, .z = 3.0F}});
+    actor.updateOrientationMatrix();
+    for (const ECollisionType type : {ECollisionType::kMesh, ECollisionType::kCustom}) {
+        const CBoundingBox3D box = actor.getWorldBoundingBox({}, type);
+        EXPECT_THAT(box.min, ::testing::FieldsAre(-3.0F, 2.0F, -1.0F));
+        EXPECT_THAT(box.max, ::testing::FieldsAre(5.0F, 10.0F, 7.0F));
+    }
+}
+
+// A quarter turn about z lays the eight-unit box on its side, its height across x.
+TEST(CDemonActor, AMeshsBoxIsTurnedWithTheActor) {
+    CTestActor actor(kTestLeafType);
+    actor.setOrientation({.z = std::numbers::pi_v<float> / 2.0F});
+    actor.updateOrientationMatrix();
+    const CBoundingBox3D box = actor.getWorldBoundingBox({}, ECollisionType::kMesh);
+    EXPECT_NEAR(box.max.x - box.min.x, 8.0F, 1e-5F);
+    EXPECT_NEAR(box.max.y - box.min.y, 8.0F, 1e-5F);
+    EXPECT_NEAR(std::abs(box.min.y + box.max.y), 0.0F, 1e-5F);
+}
+
+TEST(CDemonActor, AnActorMetAsNothingIsPutFarOutOfTheWay) {
+    CTestActor actor(kTestLeafType);
+    const CBoundingBox3D box = actor.getWorldBoundingBox({}, ECollisionType::kNone);
+    EXPECT_THAT(box.min, ::testing::FieldsAre(1e8F, 1e8F, 1e8F));
+    EXPECT_THAT(box.max, ::testing::FieldsAre(1e8F, 1e8F, 1e8F));
+}
+
+TEST(CDemonActor, AnActorStandsOnNoPlatformAndIsCarriedByNone) {
+    CTestActor actor(kTestLeafType);
+    EXPECT_EQ(actor.getStandingPlatform(), nullptr);
+    EXPECT_THAT(actor.getPlatformPositionDelta(), ::testing::FieldsAre(0.0F, 0.0F, 0.0F));
+    actor.setPlatformDeltas({.x = 1.0F, .y = 2.0F, .z = 3.0F}, {.y = 0.5F});
+    EXPECT_THAT(actor.getPlatformPositionDelta(), ::testing::FieldsAre(1.0F, 2.0F, 3.0F));
+    EXPECT_THAT(actor.getPlatformOrientationDelta(), ::testing::FieldsAre(0.0F, 0.5F, 0.0F));
+}
+
+TEST(CDemonActor, AnActorMadeWithoutTheClassesCantLookForItsGround) {
+    CTestActor actor(kTestLeafType);
+    actor.setActorName("Crate 1");
+    EXPECT_THAT([&] { static_cast<void>(actor.cylinderGroundCheck(1.0F, nullptr)); },
+                ThrowsMessage<common::CFatalError>(
+                    StrEq("Crate 1 is in no set until its constructor is ported")));
+}
+
+using CDemonActorGroundTest = CDemonActorLoadTest;
+
+TEST_F(CDemonActorGroundTest, TheGroundIsLookedForUnderTheActorPassingItByAndTheSetIsPutBack) {
+    CTestActor actor(kTestLeafType, classes_);
+    actor.setLocation({.position = {.x = 1.0F, .y = 2.0F, .z = 3.0F}});
+    actor_set_.setGround(-4.0F, nullptr, {.y = 1.0F});
+    common::CVector3f normal;
+    EXPECT_EQ(actor.cylinderGroundCheck(0.75F, &normal), -4.0F);
+    EXPECT_THAT(normal, ::testing::FieldsAre(0.0F, 1.0F, 0.0F));
+    ASSERT_EQ(actor_set_.getGroundProbes().size(), 1U);
+    EXPECT_THAT(actor_set_.getGroundProbes()[0].position, ::testing::FieldsAre(1.0F, 2.0F, 3.0F));
+    EXPECT_EQ(actor_set_.getGroundProbes()[0].radius, 0.75F);
+    EXPECT_THAT(actor_set_.getIgnored(), ::testing::ElementsAre(&actor));
+    EXPECT_EQ(actor_set_.getCollisionsEnabled(), 1);
+    EXPECT_EQ(actor_set_.getRaytraceStateDepth(), 0);
+    EXPECT_EQ(actor.getStandingPlatform(), nullptr);
+}
+
+TEST_F(CDemonActorGroundTest, AnActorOnAPlatformStandsOnIt) {
+    CTestActor actor(kTestLeafType, classes_);
+    CPlatform platform{classes_};
+    actor_set_.setGround(1.0F, &platform, {.y = 1.0F});
+    static_cast<void>(actor.cylinderGroundCheck(0.75F, nullptr));
+    EXPECT_EQ(actor.getStandingPlatform(), &platform);
+}
+
+TEST_F(CDemonActorGroundTest, AnActorOnAnotherActorStandsOnNoPlatform) {
+    CTestActor actor(kTestLeafType, classes_);
+    CTestActor crate(kTestLeafType, classes_);
+    actor_set_.setGround(1.0F, &crate, {.y = 1.0F});
+    static_cast<void>(actor.cylinderGroundCheck(0.75F, nullptr));
+    EXPECT_EQ(actor.getStandingPlatform(), nullptr);
+}
+
 TEST(CDemonActor, AnActorOfItsOwnDrawsNothingOpaqueOrTinted) {
     CTestActor actor(kTestLeafType);
     const CRenderOwnersStandIn owners;
@@ -488,11 +589,6 @@ TEST(CDemonActor, TheFunctionsNotPortedYetQuit) {
          [&] { static_cast<void>(actor.processFootstepAtOffset(nullptr, 0.0F)); }},
         {"handleFootstep",
          [&] { static_cast<void>(actor.handleFootstep(nullptr, EGroundType{}, 0.0F)); }},
-        {"getCollisionType",
-         [&] { static_cast<void>(actor.CDemonActor::getCollisionType(nullptr)); }},
-        {"cylinderGroundCheck",
-         [&] { static_cast<void>(actor.cylinderGroundCheck(0.0F, nullptr)); }},
-        {"getGroundType", [&] { static_cast<void>(actor.getGroundType()); }},
         {"getBlockVirtualDirectorFlag",
          [&] { static_cast<void>(actor.getBlockVirtualDirectorFlag()); }},
         {"allowBulletHoles", [&] { static_cast<void>(actor.allowBulletHoles()); }},
@@ -530,7 +626,7 @@ TEST(CDemonActor, TheFunctionsNotPortedYetQuit) {
         {"getPathMap", [&] { static_cast<void>(actor.getPathMap()); }},
         {"calculateChecksum", [&] { actor.calculateChecksum(nullptr); }},
     };
-    EXPECT_EQ(calls.size(), 34U);
+    EXPECT_EQ(calls.size(), 31U);
     for (const auto &[name, call] : calls) {
         EXPECT_THAT(call, ThrowsMessage<common::CFatalError>(
                               StrEq("CDemonActor::" + std::string(name) + " is not ported yet")));

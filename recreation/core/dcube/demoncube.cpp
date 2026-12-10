@@ -165,6 +165,34 @@ float CDemonCube::rayIntersectTriangles(const common::CVector3f &ray_origin,
     return nearest;
 }
 
+// Every triangle is tested, each raising the height it is tested against.
+// deferred: the met triangle's corners kept for the collision's callers (the original's
+//   g_TempNormal0 to 2), with CCharacter::moveAndCollide
+// nocedit 0x00457b60
+// nocturne 0x0044b500
+// bw1 0x004584a0
+// bw2 0x00446df0
+// bw3 0x004545f0
+bool CDemonCube::testCylinderGroundCollision(const common::CVector3f &cylinder_center,
+                                             float cylinder_radius, float &height,
+                                             common::CVector3f &normal,
+                                             std::uint32_t &material) const {
+    std::optional<std::size_t> met;
+    for (std::size_t i = 0; i < triangles_.size(); ++i) {
+        if (triangles_[i].triangleCylinderCollision(vertices_, cylinder_center, cylinder_radius,
+                                                    height)) {
+            met = i;
+        }
+    }
+    if (!met) {
+        return false;
+    }
+    const common::CVector3f &met_normal = triangles_[*met].getNormal();
+    normal = {.x = -met_normal.x, .y = -met_normal.y, .z = -met_normal.z};
+    material = ground_types_[*met];
+    return true;
+}
+
 std::span<const std::uint8_t> CDemonCube::getGroundTypes() const {
     return ground_types_;
 }

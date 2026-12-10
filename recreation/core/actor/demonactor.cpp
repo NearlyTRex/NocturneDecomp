@@ -59,12 +59,13 @@ STag readTag(common::CTextScanner &scanner, char brace) {
 constinit const CDemonActorType CDemonActor::kType =
     makeActorType("CDemonActor", nullptr, nullptr, kVersion);
 
-// deferred: the defaults the constructor gives the orientation's matrix, and the platform,
-//   rendering (but for the transparency) and footstep fields, with the steps that read them
+// deferred: the defaults the constructor gives the orientation's matrix, and the rendering (but
+//   for the transparency) and footstep fields, with the steps that read them
 // nocedit 0x004088b0
 // bw1 0x004085c0
 // bw3 0x00408600
-CDemonActor::CDemonActor(const CActor &classes) : sounds_(&classes.getSounds()) {}
+CDemonActor::CDemonActor(const CActor &classes)
+    : sounds_(&classes.getSounds()), set_(&classes.getSet()) {}
 
 CDemonActor::CDemonActor() = default;
 
@@ -74,6 +75,14 @@ IActorSounds &CDemonActor::getSounds() const {
             std::format("{} plays no sounds until its constructor is ported", actor_name_));
     }
     return *sounds_;
+}
+
+IActorSet &CDemonActor::getSet() const {
+    if (set_ == nullptr) {
+        common::displayErrorAndQuit(
+            std::format("{} is in no set until its constructor is ported", actor_name_));
+    }
+    return *set_;
 }
 
 // nocedit 0x00408f60

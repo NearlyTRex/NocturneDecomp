@@ -45,9 +45,17 @@ public:
     // Whether the line from start to end meets the geometry.
     [[nodiscard]] bool rayVoxelGridTest(const common::CVector3f &start_pos,
                                         const common::CVector3f &end_pos) const;
-    float getGroundHeight(common::CVector3f *pos, int *hit_flag, common::CVector3f *normal_out);
-    float cylinderGroundCheck(common::CVector3f *pos, float radius, int *hit_flag,
-                              common::CVector3f *normal_out);
+    // The ground found under a point: how high it is, the way it faces and its type. Where none
+    // is found, it is level at the bottom of the reach, of type 1.
+    struct SGround {
+        float height = 0.0F;
+        common::CVector3f normal;
+        int ground_type = 0;
+    };
+    // The ground straight down from 2 above the point to 10 below it.
+    [[nodiscard]] SGround getGroundHeight(const common::CVector3f &pos) const;
+    // The highest ground under the cylinder of the radius, over the same reach.
+    [[nodiscard]] SGround cylinderGroundCheck(const common::CVector3f &pos, float radius) const;
     void testCylinderCollision(SIntersectXZCylinder *cylinder);
     // Draws the cubes in the view reach_distance out from the camera into the depth, nearest
     // first, each a cube past the first two slabs tested against the depth so far before it is

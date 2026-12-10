@@ -59,10 +59,13 @@ public:
                                               common::CVector3f &hit_normal,
                                               std::uint32_t &hit_material) const;
     void testCylinderCollision(SIntersectXZCylinder *cylinder);
-    int testCylinderGroundCollision(common::CVector3f *cylinder_position, float cylinder_radius,
-                                    common::CVector3f *output_height,
-                                    common::CVector3f *output_normal,
-                                    std::uint32_t *output_material);
+    // Whether one of the cube's triangles stands under the cylinder down from its center, no
+    // lower than height, which then becomes the highest one stands; the last met gives its
+    // normal, turned to face up, and its ground type.
+    [[nodiscard]] bool testCylinderGroundCollision(const common::CVector3f &cylinder_center,
+                                                   float cylinder_radius, float &height,
+                                                   common::CVector3f &normal,
+                                                   std::uint32_t &material) const;
 
     [[nodiscard]] const common::CVector3f &getMinBounds() const;
     [[nodiscard]] const common::CVector3f &getMaxBounds() const;

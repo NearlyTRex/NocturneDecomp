@@ -66,6 +66,14 @@ TEST(CWerewolf, ItsRecordIsVersion6UnderCEnemyAndMissionsCanCreateOne) {
     EXPECT_EQ(&actor->getActorType(), &CWerewolf::kType);
 }
 
+TEST(CWerewolf, AWerewolfLooksForItsGroundAUnitAboutAndMovesForAHeroFiftyByAHundred) {
+    CTestClasses classes;
+    const CWerewolf werewolf(classes.get());
+    EXPECT_EQ(werewolf.getGroundProbeRadius(), 1.0F);
+    EXPECT_EQ(werewolf.getDetectionRange().min, 50.0F);
+    EXPECT_EQ(werewolf.getDetectionRange().max, 100.0F);
+}
+
 TEST(CWerewolf, AWerewolfIsATrainWolfWithItsEyesAlightOnAFiveUnitChain) {
     CTestClasses classes;
     CWerewolf werewolf(classes.get());

@@ -1,9 +1,11 @@
 #include "core/charactr/character.h"
 
 #include "common/error/error.h"
+#include "common/math/extendedfloat.h"
 #include "common/text/ascii.h"
 #include "core/actor/actor.h"
 #include "core/actor/actorarchive.h"
+#include "core/actor/actormission.h"
 #include "core/actor/collisioninfo.h"
 #include "core/actor/collisiontype.h"
 #include "core/actor/demonactortype.h"
@@ -12,6 +14,9 @@
 #include "core/charactr/deathstate.h"
 #include "core/charactr/healthbarmode.h"
 #include "core/cloth/clothlist.h"
+#include "core/game/game.h"
+#include "core/hero/hero_functions.h"
+#include "core/location.h"
 
 #include <algorithm>
 #include <cstddef>
@@ -48,15 +53,12 @@ constinit const CDemonActorType CCharacter::kType =
 // deferred: the collision points, fires and flames, and the defaults the constructor gives the
 //   movement, walking, looking, carrying bones, smoking fields and the layer action fields other
 //   than the current action and its time, with the steps that read them
-// deferred: a living character more than 32 units below the collision grid taking 9999 fall
-//   damage, and the Stranger playing his splat (the decomp's hero_fall.h
-//   nocturne_fall_out_of_world, BOTTOMLESS_FALL), with CCharacter::process
 // deferred: a scripted walk's forward step scaled by how far the facing is off the path heading,
 //   full speed to 30 degrees and stopped at 90, so the walker turns before arcing through a
 //   doorway (the decomp's walk_turn.h, WALK_TURN), with CCharacter::walkToPoint
 // nocedit 0x00427e20
 CCharacter::CCharacter(CActor &classes)
-    : CDemonActor(classes), model_(classes.getModels()),
+    : CDemonActor(classes), classes_(classes), model_(classes.getModels()),
       cloth_list_(classes.getDosIo(), classes.getKeyFramedModels()) {}
 
 // nocedit 0x0042f9f0
@@ -252,8 +254,8 @@ CDemonActor *CCharacter::getGrabber() {
 // nocedit 0x0042bf70
 void CCharacter::releaseVictim() {}
 
-// deferred: the velocity stopped and the closest distance threshold back to 9999, with
-//   processCharacter and moveAndCollide
+// Its ground is found again.
+// deferred: the velocity stopped, with moveAndCollide
 // deferred: BW2's cloth list settled at the new place, a step of 10 over a floor at the threshold,
 //   with CClothList::process
 // nocedit 0x004285d0
@@ -261,11 +263,12 @@ void CCharacter::setPositionAndOrientation(common::CVector3f *new_position,
                                            common::CVector3f *new_orientation) {
     releaseVictim();
     CDemonActor::setPositionAndOrientation(new_position, new_orientation);
+    ground_height_ = kNoFloor;
 }
 
 // The original also checks each carried actor is one it made, which an object always is.
+// Its ground is found when it first processes.
 // deferred: no damage decals yet, with processDamageDecals
-// deferred: a closest distance threshold of 9999, with processCharacter and moveAndCollide
 // deferred: the stake model the characters share, stake_b.kfm, set and loaded, with
 //   renderAttachedModels
 // deferred: the model's head bone looked at, "bip01 head", with applyLookAt
@@ -273,12 +276,13 @@ void CCharacter::setPositionAndOrientation(common::CVector3f *new_position,
 //   getPropertyList's Etheral, the only way a character becomes one
 // deferred: each layer action's motion and length, and the cheapest time between any two of
 //   their bones, with advanceLayerAction
-// deferred: no sound playing, with processCharacter
+// deferred: no sound playing, with processFire
 // deferred: the set's active fog drifting as the wind the cloth settles in, with
 //   CDemonSet::initScene and setCameraView, which set it
 // nocedit 0x00428140
 void CCharacter::setup() {
     CDemonActor::setup();
+    ground_height_ = kNoFloor;
     for (CDemonActor *carried : carried_actors_) {
         if (carried == nullptr) {
             continue;
@@ -397,6 +401,82 @@ void CCharacter::setCollisionRadius(float radius) {
 
 void CCharacter::setCollisionTop(float top) {
     collision_cylinder_.top = top;
+}
+
+float CCharacter::getGroundHeight() const {
+    return ground_height_;
+}
+
+bool CCharacter::isOnGround() const {
+    return on_ground_;
+}
+
+float CCharacter::getGroundProbeRadius() const {
+    return ground_probe_radius_;
+}
+
+const CCharacter::SDetectionRange &CCharacter::getDetectionRange() const {
+    return detection_range_;
+}
+
+void CCharacter::setGroundProbeRadius(float radius) {
+    ground_probe_radius_ = radius;
+}
+
+void CCharacter::setDetectionRange(const SDetectionRange &detection_range) {
+    detection_range_ = detection_range;
+}
+
+// A character is on the ground within a hundredth above it, the sum held at the x87's precision.
+// The health bar is posted whatever the character is doing. BW1 and BW3 also go quiet only while
+// the character's box is out of view, and BW3 shakes and sounds a bound character.
+// deferred: the sound cooldown run down, with playSoundWithCooldown
+// deferred: burning, the burn's loop sound killed when the character goes quiet, with igniteBone
+// deferred: the gesture played on, with initGesture
+// deferred: the stagger run down, with CCharacter::setStaggerAmount
+// deferred: the speech timer run down, the script's speaker let go when it runs out, with
+//   CScript::startDialogLine, which sets it
+// deferred: a character's position and turn for the frame cleared, with moveAndCollide and
+//   preProcess, which take them
+// deferred: a character walking to an actor kept moving, with setWalkTarget
+// deferred: a hero's bar recorded at its most hit points (the decomp's status_bar.h,
+//   STATUS_BAR_WIDTH), with CGame::renderOverlay's bar widths and CCharacter::processDamage
+// deferred: a living character more than 32 units below the collision grid taking 9999 fall
+//   damage, and the Stranger playing his splat (the decomp's hero_fall.h
+//   nocturne_fall_out_of_world, BOTTOMLESS_FALL), with CCharacter::processDamage
+// deferred: every character moving in a network game, drawn into the backdrop or not (the
+//   decomp's NETPLAY), with CNetGame's sessions
+// nocedit 0x00429870
+// nocturne 0x004259f0
+// bw2 0x004244b0
+bool CCharacter::processCharacter(float /*delta_time*/) {
+    // How long a posted health bar shows.
+    constexpr float kHealthBarTime = 2.0F;
+    // How far above its ground a character still stands on it.
+    constexpr float kOnGroundTolerance = 0.01F;
+    if (health_bar_mode_ == EHealthBarMode::kAlways) {
+        classes_.getGame().setStatusDisplay(descriptive_name_, hit_points_ / max_hit_points_,
+                                            kHealthBarTime);
+    }
+    if (render_active_) {
+        return false;
+    }
+    if (ground_height_ == kNoFloor && isCarryingAnything()) {
+        quitNotPorted("CCharacter", "computePickup");
+    }
+    CLocation location = getLocation();
+    location.position.y = getPlatformPositionDelta().y + location.position.y;
+    clearPlatformHeightDelta();
+    setLocation(location);
+    if (ground_height_ == kNoFloor || getStandingPlatform() != nullptr) {
+        ground_height_ = cylinderGroundCheck(ground_probe_radius_, nullptr);
+    }
+    on_ground_ =
+        common::CExtendedFloat(location.position.y) <
+        common::CExtendedFloat(ground_height_) + common::CExtendedFloat(kOnGroundTolerance);
+    return getStandingPlatform() != nullptr ||
+           isAnyHeroWithinCylinder(classes_.getMission().getHeroes(), location.position,
+                                   detection_range_.max, detection_range_.min);
 }
 
 // deferred: BW1-3's spectral characters, skipping the death check and met only by a laser, as

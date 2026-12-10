@@ -4,6 +4,7 @@
 #include "common/math/vector3f.h"
 #include "core/fwd.h"
 
+#include <array>
 #include <cstdint>
 
 namespace nocturne::core {
@@ -29,7 +30,19 @@ struct STrianglePlane {
                                             const common::CVector3f &ray_origin,
                                             const common::CVector3f &ray_direction);
 void cylinderTriangleTest(CDemonTriangle *triangle, SIntersectXZCylinder *cylinder);
-int rayTriangleFloorTest(CDemonTriangle *triangle, common::CVector3f *position, float search_radius,
-                         float *out_height);
+// Whether the edge, its x and z taken from the circle's middle, crosses the circle of the radius
+// there higher than height, which then becomes the highest it crosses at.
+[[nodiscard]] bool rayEdgeHeightTest(const common::CVector3f &start, const common::CVector3f &end,
+                                     float radius, float &height);
+// Whether the triangle with that plane and those corners stands under the cylinder down from
+// center, no lower than height, which then becomes how high it stands there. Only a triangle
+// facing down, as the floor's back faces do, and wholly below center, is stood on.
+[[nodiscard]] bool floorUnderCylinder(const STrianglePlane &plane,
+                                      const std::array<common::CVector3f, 3> &corners,
+                                      const common::CVector3f &center, float radius, float &height);
+// As floorUnderCylinder, for a collision triangle.
+[[nodiscard]] bool rayTriangleFloorTest(const CDemonTriangle &triangle,
+                                        const common::CVector3f &position, float search_radius,
+                                        float &height);
 
 } // namespace nocturne::core

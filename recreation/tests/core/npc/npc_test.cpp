@@ -63,6 +63,13 @@ TEST(CNPC, AnNPCIsAPriestNobodyCanShoot) {
     EXPECT_FALSE(npc.hasLeftBloodPool());
 }
 
+TEST(CNPC, AnNPCLooksForItsGroundSixTenthsAbout) {
+    CTestClasses classes;
+    const CNPC npc(classes.get());
+    EXPECT_EQ(npc.getGroundProbeRadius(), 0.6F);
+    EXPECT_EQ(npc.getDetectionRange().max, 50.0F);
+}
+
 // CDemonActor's fields and the hit points of a version 1 CCharacter, then the NPC's own.
 TEST(CNPC, AnNPCIsReadWithItsModelAndMotion) {
     CTestClasses classes;

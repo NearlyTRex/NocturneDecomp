@@ -1,5 +1,7 @@
 #include "common/error/fatalerror.h"
 #include "common/math/vector3f.h"
+#include "core/actor/collisioninfo.h"
+#include "core/actor/collisiontype.h"
 #include "core/actor/demonactor.h"
 #include "core/actor/demonactortype.h"
 #include "core/box/boundingbox3d.h"
@@ -205,17 +207,71 @@ TEST_F(CTriggerTest, TheOldestTriggersHoldFewerFields) {
     EXPECT_TRUE(one_archive.isFinished());
 }
 
+// A trigger the cause sets off, read as the latest version.
+void readCause(CTrigger &trigger, ETriggerCause cause) {
+    CTestFieldsArchive archive(
+        trigger, CTrigger::kType, 11,
+        std::format("0\n1,1,1\n0\n\"\"\n\"\"\n{}\n\"\"\n\"\"\n0\n0\n0\n0\n0\n0\n1\n0\n\"\"\n",
+                    static_cast<int>(cause)));
+    trigger.archive(archive.get());
+}
+
+// A laser trigger set off by the third laser.
+void readThirdLaser(CTrigger &trigger) {
+    CTestFieldsArchive archive(trigger, CTrigger::kType, 4,
+                               "0\n2,3,4\n0\n\"\"\n\"\"\n5\n\"Me\"\n0.5\n0.75\n3\n");
+    trigger.archive(archive.get());
+}
+
+[[nodiscard]] ECollisionType collisionFor(CTrigger &trigger, ERayType ray_type,
+                                          int laser_type = 0) {
+    SCollisionInfo collision_info;
+    collision_info.ray_type = ray_type;
+    collision_info.laser_type = laser_type;
+    return trigger.getCollisionType(&collision_info);
+}
+
+TEST_F(CTriggerTest, AShotMeetsATriggerABulletOrDamageSetsOff) {
+    for (const ETriggerCause cause : {ETriggerCause::kBullet, ETriggerCause::kDamage}) {
+        CTrigger trigger(classes_.get());
+        readCause(trigger, cause);
+        EXPECT_EQ(collisionFor(trigger, ERayType::kShot), ECollisionType::kMesh);
+        EXPECT_EQ(collisionFor(trigger, ERayType::kBody), ECollisionType::kNone);
+    }
+}
+
+TEST_F(CTriggerTest, AShotPassesThroughATriggerAHeroOrLaserSetsOff) {
+    CTrigger hero(classes_.get());
+    readCause(hero, ETriggerCause::kHero);
+    EXPECT_EQ(collisionFor(hero, ERayType::kShot), ECollisionType::kNone);
+    CTrigger laser(classes_.get());
+    readThirdLaser(laser);
+    EXPECT_EQ(collisionFor(laser, ERayType::kShot), ECollisionType::kNone);
+}
+
+TEST_F(CTriggerTest, OnlyItsOwnLaserMeetsALaserTrigger) {
+    CTrigger trigger(classes_.get());
+    readThirdLaser(trigger);
+    EXPECT_EQ(collisionFor(trigger, ERayType::kLaser, 3), ECollisionType::kMesh);
+    EXPECT_EQ(collisionFor(trigger, ERayType::kLaser, 2), ECollisionType::kNone);
+}
+
+TEST_F(CTriggerTest, ALaserPassesThroughATriggerABulletSetsOff) {
+    CTrigger trigger(classes_.get());
+    readCause(trigger, ETriggerCause::kBullet);
+    EXPECT_EQ(collisionFor(trigger, ERayType::kLaser, 1), ECollisionType::kNone);
+}
+
 TEST_F(CTriggerTest, TheFunctionsNotPortedYetQuit) {
     CTrigger trigger(classes_.get());
     const NotPortedCalls calls = {
-        {"getCollisionType", [&] { static_cast<void>(trigger.getCollisionType(nullptr)); }},
         {"getTargetPoints", [&] { static_cast<void>(trigger.getTargetPoints(nullptr)); }},
         {"evaluateTriggerCondition",
          [&] { static_cast<void>(trigger.evaluateTriggerCondition(nullptr, nullptr)); }},
         {"processActionButton", [&] { static_cast<void>(trigger.processActionButton()); }},
         {"onLaserHit", [&] { trigger.onLaserHit(nullptr); }},
     };
-    EXPECT_EQ(calls.size(), 5U);
+    EXPECT_EQ(calls.size(), 4U);
     expectEachQuitsNotPorted("CTrigger", calls);
 }
 

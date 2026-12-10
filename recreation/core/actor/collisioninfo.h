@@ -20,6 +20,8 @@ enum class ERayType : std::uint8_t {
 // cylinder runs from its bottom to its top, each up from the actor's place.
 struct SCollisionInfo {
     ERayType ray_type = ERayType::kBody;
+    // Which laser a laser ray is.
+    int laser_type = 0;
     float cylinder_bottom_y = 0.0F;
     float cylinder_top_y = 0.0F;
     float cylinder_radius = 0.0F;

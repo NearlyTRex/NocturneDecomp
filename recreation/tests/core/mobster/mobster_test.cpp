@@ -87,6 +87,14 @@ TEST(CMobster, AMobstersIdleCounterAndVoiceAreDrawnAfterTheEnemys) {
     EXPECT_LE(mobster.getVoice(), 'e');
 }
 
+TEST(CMobster, AMobsterLooksForItsGroundSixTenthsAboutAndMovesForAHeroFiftyByAHundred) {
+    CTestClasses classes;
+    const CMobster mobster(classes.get());
+    EXPECT_EQ(mobster.getGroundProbeRadius(), 0.6F);
+    EXPECT_EQ(mobster.getDetectionRange().min, 50.0F);
+    EXPECT_EQ(mobster.getDetectionRange().max, 100.0F);
+}
+
 TEST(CMobster, AMobsterReachesFortyUnitsUpOrDownWithNoPostOrCar) {
     CTestClasses classes;
     CMobster mobster(classes.get());

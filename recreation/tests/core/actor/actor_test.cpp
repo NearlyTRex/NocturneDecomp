@@ -73,9 +73,13 @@ TEST(CActor, IsConcrete) {
 
 TEST(CActor, Constructors) {
     static_assert(
-        std::is_constructible_v<CActor, const CGame &, common::CWatcomRandom &, IDeformableModels &,
+        std::is_constructible_v<CActor, CGame &, common::CWatcomRandom &, IDeformableModels &,
                                 IKeyFramedModels &, IEventConditions &, IActorSet &,
                                 IActorMission &, sound::ISfxPlayer &, IActorSounds &>);
+    static_assert(
+        !std::is_constructible_v<
+            CActor, const CGame &, common::CWatcomRandom &, IDeformableModels &, IKeyFramedModels &,
+            IEventConditions &, IActorSet &, IActorMission &, sound::ISfxPlayer &, IActorSounds &>);
 }
 
 TEST(CActor, PublicInterface) {

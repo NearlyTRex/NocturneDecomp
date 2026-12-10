@@ -189,6 +189,18 @@ TEST_F(CDemonSetProcessTest, ActorsProcessByTheirOrder) {
     EXPECT_THAT(processed_, ElementsAre("early", "first", "second", "late"));
 }
 
+// A barrier asks which actor is moving through it.
+TEST_F(CDemonSetProcessTest, EachActorIsTheProcessingOneWhileItProcesses) {
+    CTestActor actor{kTestBaseType};
+    const CDemonActor *processing = nullptr;
+    actor.onProcess(
+        [this, &processing](float /*delta_time*/) { processing = set_.getProcessingActor(); });
+    set_.setActors({&actor});
+    set_.processActors();
+    EXPECT_EQ(processing, &actor);
+    EXPECT_EQ(set_.getProcessingActor(), nullptr);
+}
+
 // The first pass's order is processed; one below it, or at or past the last, never is.
 TEST_F(CDemonSetProcessTest, OrdersOutsideThePassesAreNeverProcessed) {
     CTestActor lowest{kTestBaseType};

@@ -1,3 +1,5 @@
+#include "core/actor/collisioninfo.h"
+#include "core/actor/collisiontype.h"
 #include "core/actor/demonactortype.h"
 #include "core/actor/groundtype.h"
 #include "core/door/door.h"
@@ -8,7 +10,6 @@
 #include "tests/mocks/core/keyframedactorfixture.h"
 #include "tests/mocks/core/mockactorsounds.h"
 #include "tests/mocks/core/mockeventconditions.h"
-#include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/core/testfieldsarchive.h"
 
@@ -540,13 +541,20 @@ TEST(CDoor, AnOldDoorWithoutAScriptEventHasNoRules) {
     EXPECT_TRUE(archive.isFinished());
 }
 
-TEST(CDoor, TheFunctionsNotPortedYetQuit) {
+TEST(CDoor, ADoorWhoseModelHasNoTrianglesIsMetAsItsBox) {
     CTestClasses classes;
     CDoor door{classes.get()};
-    const NotPortedCalls calls = {
-        {"getCollisionType", [&] { static_cast<void>(door.getCollisionType(nullptr)); }},
-    };
-    expectEachQuitsNotPorted("CDoor", calls);
+    door.setup();
+    SCollisionInfo collision_info;
+    EXPECT_EQ(door.getCollisionType(&collision_info), ECollisionType::kMesh);
+    EXPECT_EQ(collision_info.keyframed_model, nullptr);
+}
+
+TEST_F(CDoorBackgroundTest, ADoorIsMetAsItsModelsTriangles) {
+    readDoor(EOneShotState::kNo);
+    SCollisionInfo collision_info;
+    EXPECT_EQ(door_.getCollisionType(&collision_info), ECollisionType::kMesh);
+    EXPECT_EQ(collision_info.keyframed_model, &door_.getModel());
 }
 
 TEST(CDoor, HasVirtualDestructor) {

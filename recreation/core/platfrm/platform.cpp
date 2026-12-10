@@ -183,9 +183,7 @@ void CPlatform::updateAttachedActors() {
 // One whose one move is done stays where it is. A stop leaves its active sound playing, as the
 // param it holds was the original's sign to leave everything. Its turn is pushed and crushed by
 // as it was before the move, as the original's actor matrix was left. Characters dead or not
-// targeted are passed by.
-// deferred: what it moves of an actor standing on it, which cylinderGroundCheck sets, with
-//   CDemonActor::cylinderGroundCheck and the character processes that read it
+// targeted are passed by. What stands on it is carried with it.
 // nocedit 0x0054cc30
 // bw1 0x00539810
 // bw2 0x005184c0
@@ -209,6 +207,8 @@ void CPlatform::process(float delta_time) {
     }
     playActiveSound(step.moving);
     const float height_before = getLocation().position.y;
+    const common::CMatrix3x4f into_before =
+        buildMatrixFromEulerAndPosition(getLocation().position, getOrientation());
     evaluatePosition();
     CBoundingBox3D box;
     getBoundingBox(&box);
@@ -223,7 +223,33 @@ void CPlatform::process(float delta_time) {
             character->kill(static_cast<int>(EDamageType::kCrushed), nullptr, -1.0F);
         }
     }
+    carryStandingActors(into_before);
     updateAttachedActors();
+}
+
+// Each actor standing on it is taken into its frame as it was and out as it is: how far that
+// moves the actor, and how far it turns it about y, are left for the actor to move by.
+void CPlatform::carryStandingActors(const common::CMatrix3x4f &into_before) {
+    const common::CMatrix3x4f out_of_now =
+        buildMatrixFromEulerAndPositionDirect(getLocation().position, getOrientation());
+    for (CDemonActor *actor : classes_.getSet().getActors()) {
+        if (actor->getStandingPlatform() != this) {
+            continue;
+        }
+        const common::CVector3f &position = actor->getLocation().position;
+        const common::CVector3f &orientation = actor->getOrientation();
+        const common::CMatrix3x4f carried = multiplyMatrix3x4(
+            multiplyMatrix3x4(buildMatrixFromEulerAndPositionDirect(position, orientation),
+                              into_before),
+            out_of_now);
+        const common::CVector3f moved_to = getTranslation(carried);
+        const common::CVector3f turned_to = matrixToEulerAngles(carried);
+        actor->setPlatformDeltas(
+            {.x = moved_to.x - position.x,
+             .y = moved_to.y - position.y,
+             .z = moved_to.z - position.z},
+            {.x = 0.0F, .y = normalizeAngleToPi(turned_to.y - orientation.y), .z = 0.0F});
+    }
 }
 
 // At an end it holds its param there, setting off when the other end's event is raised; stopped,

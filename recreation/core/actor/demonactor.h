@@ -76,7 +76,11 @@ public:
     virtual std::uint32_t playSoundWithDelay(char *sound_name, float delay);
     virtual std::uint32_t playAmbientSoundWithDelay(char *sound_name, float delay);
     virtual ECollisionType getCollisionType(SCollisionInfo *collision_info);
+    // How high the ground stands under the actor's cylinder of the radius, the geometry or
+    // another actor; the way it faces goes out when asked for. The actor stands on the platform
+    // it finds, if it is one. Fatal for a class whose constructor isn't ported yet.
     virtual float cylinderGroundCheck(float radius, common::CVector3f *out_normal);
+    // What the actor's surface is made of, for the footsteps on it.
     virtual EGroundType getGroundType();
     virtual int getBlockVirtualDirectorFlag();
     virtual int allowBulletHoles();
@@ -151,8 +155,11 @@ public:
                                          common::CVector3f *input_local_point);
     common::CVector3f *worldToLocalPoint(common::CVector3f *output_local_point,
                                          common::CVector3f *input_world_point);
-    CBoundingBox3D *getWorldBoundingBox(CBoundingBox3D *output_bbox, SCollisionInfo *collision_info,
-                                        int bounding_box_type);
+    // The box the actor takes up in the world as it collides: its cylinder's from the collision
+    // info, its own box turned and moved to its place for a mesh or a custom shape, and a point
+    // far off for none.
+    [[nodiscard]] CBoundingBox3D getWorldBoundingBox(const SCollisionInfo &collision_info,
+                                                     ECollisionType collision_type);
     float rayIntersect(common::CVector3f *ray_origin, common::CVector3f *ray_direction,
                        SActorRayHit *out_hit, SCollisionInfo *collision_info, int bbox_type,
                        CBoundingBox3D *ray_bbox);
@@ -186,6 +193,15 @@ public:
     [[nodiscard]] const common::CVector3i &getScale() const;
     void setScale(const common::CVector3i &scale);
 
+    // The platform the last ground check found the actor on; null for none.
+    [[nodiscard]] CPlatform *getStandingPlatform() const;
+    // How far the platform the actor stands on carried it, and turned it, since the actor last
+    // moved with it.
+    [[nodiscard]] const common::CVector3f &getPlatformPositionDelta() const;
+    [[nodiscard]] const common::CVector3f &getPlatformOrientationDelta() const;
+    void setPlatformDeltas(const common::CVector3f &position_delta,
+                           const common::CVector3f &orientation_delta);
+
     // The set processes its actors by this, lowest first, those of one order as it lists them.
     [[nodiscard]] int getProcessOrder() const;
     // Left out when the set processes its actors.
@@ -199,6 +215,10 @@ public:
 protected:
     void setProcessOrder(int process_order);
     void setProcessDisabled(bool process_disabled);
+    // The platform's carry taken up: the height's, by a character standing in place.
+    void clearPlatformHeightDelta();
+    // The set the actor is in. Fatal for a class whose constructor isn't ported yet.
+    [[nodiscard]] IActorSet &getSet() const;
 
     // In the actor's place and turn, draws only while its box is visible; whether it was.
     bool renderIfBoxVisible(const SActorRenderOwners &owners, const std::function<void()> &draw);
@@ -211,6 +231,10 @@ private:
 
     // Null for a class whose constructor isn't ported yet.
     IActorSounds *sounds_ = nullptr;
+    IActorSet *set_ = nullptr;
+    CPlatform *standing_platform_ = nullptr;
+    common::CVector3f platform_position_delta_;
+    common::CVector3f platform_orientation_delta_;
     std::string actor_name_;
     CLocation location_;
     common::CVector3f orientation_;

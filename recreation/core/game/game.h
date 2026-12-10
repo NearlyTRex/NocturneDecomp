@@ -181,6 +181,14 @@ public:
     // A bar filled to value, 0 to 1, named and shown for duration seconds, or the bar of that name,
     // in any case, refilled and its time restarted. Five at most.
     void setStatusDisplay(std::string_view name, float value, float duration);
+    struct SStatusLine {
+        std::string name;
+        float value = 0.0F;
+        // Seconds left.
+        float timer = 0.0F;
+    };
+    // The bar of that name, in any case, or null.
+    [[nodiscard]] const SStatusLine *findStatusDisplay(std::string_view name) const;
     // The message, chapter title and status bars counted down by the frame's time; a bar whose
     // time is up goes. Public as playerControls is.
     void updateStatusDisplays();
@@ -334,13 +342,6 @@ public:
     static constexpr int kMaxGamma = 0x10000;
 
 private:
-    struct SStatusLine {
-        std::string name;
-        float value = 0.0F;
-        // Seconds left.
-        float timer = 0.0F;
-    };
-
     void clearOverlay();
     // The layout's image, then its lines over it: the act's time and kills as given, and the
     // game's so far.

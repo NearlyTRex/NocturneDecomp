@@ -3,6 +3,7 @@
 #include "core/actor/actor.h"
 #include "core/actor/actor_functions.h"
 #include "core/actor/actorarchive.h"
+#include "core/actor/collisiontype.h"
 #include "core/actor/demonactortype.h"
 #include "core/box/boundingbox3d.h"
 #include "core/boxactor/boxpickuptype.h"
@@ -102,6 +103,15 @@ CBoundingBox3D *CHealthItem::getBoundingBox(CBoundingBox3D *out_box) {
 // bw2 0x004cdf70
 int CHealthItem::canPickup(CDemonActor *picker) {
     return isOfClass(picker, "CHero") ? std::to_underlying(EBoxPickupType::kInventory) : 0;
+}
+
+// nocedit 0x004f1fa0
+// nocturne 0x004b43c0
+// bw1 0x004ea500
+// bw2 0x004cdf60
+// bw3 0x004d2080
+ECollisionType CHealthItem::getCollisionType(SCollisionInfo * /*collision_info*/) {
+    return ECollisionType::kNone;
 }
 
 const CKeyFramedModelInstance &CHealthItem::getModel() const {

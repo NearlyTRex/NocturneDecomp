@@ -7,6 +7,8 @@
 #include "core/actor/actorarchive.h"
 #include "core/actor/actorrenderowners.h"
 #include "core/actor/actorset.h"
+#include "core/actor/collisioninfo.h"
+#include "core/actor/collisiontype.h"
 #include "core/actor/demonactortype.h"
 #include "core/box/boundingbox3d.h"
 #include "core/dmodel/keyframedmodel.h"
@@ -459,6 +461,19 @@ bool CDoor::isPlottedAsBoxInShadow() const {
 
 EDoorOpenSides CDoor::getAllowedSides() const {
     return allowed_sides_;
+}
+
+// Met as its model's exact triangles when it has them.
+// nocedit 0x00480d90
+// nocturne 0x004561d0
+// bw1 0x004787d0
+// bw2 0x004602c0
+// bw3 0x00465010
+ECollisionType CDoor::getCollisionType(SCollisionInfo *collision_info) {
+    if (!model_.getModelPtr().getCollisionTriangles().empty()) {
+        collision_info->keyframed_model = &model_;
+    }
+    return ECollisionType::kMesh;
 }
 
 float CDoor::getSwingRange() const {

@@ -1,3 +1,5 @@
+#include "core/actor/collisioninfo.h"
+#include "core/actor/collisiontype.h"
 #include "core/actor/demonactortype.h"
 #include "core/box/boundingbox3d.h"
 #include "core/dmodel/keyframedmodel.h"
@@ -107,11 +109,17 @@ TEST(CHealthItem, ProcessingLeavesTheItemAsItIs) {
     EXPECT_EQ(item.getHpRestored(), 50.0F);
 }
 
+TEST(CHealthItem, NothingMeetsAHealthItem) {
+    CTestClasses classes;
+    CHealthItem item{classes.get()};
+    SCollisionInfo collision_info;
+    EXPECT_EQ(item.getCollisionType(&collision_info), ECollisionType::kNone);
+}
+
 TEST(CHealthItem, TheFunctionsNotPortedYetQuit) {
     CTestClasses classes;
     CHealthItem item{classes.get()};
     const NotPortedCalls calls = {
-        {"getCollisionType", [&] { static_cast<void>(item.getCollisionType(nullptr)); }},
         {"onPickup", [&] { item.onPickup(nullptr); }},
     };
     expectEachQuitsNotPorted("CHealthItem", calls);

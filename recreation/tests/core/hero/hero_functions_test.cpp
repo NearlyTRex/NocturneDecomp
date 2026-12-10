@@ -18,8 +18,9 @@ TEST(CoreHeroFunctions, PublicInterface) {
     static_assert(
         std::is_same_v<decltype(&isAnyHeroWithinRadius),
                        bool (*)(std::span<CHero *const>, const common::CVector3f &, float)>);
-    static_assert(std::is_same_v<decltype(&isAnyHeroWithinCylinder),
-                                 int (*)(common::CVector3f *, float, float)>);
+    static_assert(
+        std::is_same_v<decltype(&isAnyHeroWithinCylinder),
+                       bool (*)(std::span<CHero *const>, const common::CVector3f &, float, float)>);
     static_assert(std::is_same_v<decltype(&factoryFuncHeroPlaceholder), CHeroPlaceholder *(*)()>);
 }
 
@@ -58,6 +59,36 @@ TEST_F(IsAnyHeroWithinRadiusTest, TheRadiussSquareIsStoredAsAFloat) {
     near_.setLocation({.position = {.x = 0.1F}});
     const std::array<CHero *, 1> heroes{&near_};
     EXPECT_TRUE(isAnyHeroWithinRadius(heroes, {}, 0.1F));
+}
+
+using IsAnyHeroWithinCylinderTest = IsAnyHeroWithinRadiusTest;
+
+// near_ is 3 across and 4 above the origin.
+TEST_F(IsAnyHeroWithinCylinderTest, AHeroWithinTheRadiusAcrossAndTheToleranceUpOrDownCounts) {
+    const std::array<CHero *, 2> heroes{&far_, &near_};
+    EXPECT_TRUE(isAnyHeroWithinCylinder(heroes, {}, 3.5F, 4.5F));
+    EXPECT_FALSE(isAnyHeroWithinCylinder(heroes, {}, 2.5F, 4.5F));
+    EXPECT_FALSE(isAnyHeroWithinCylinder(heroes, {}, 3.5F, 3.5F));
+    EXPECT_TRUE(isAnyHeroWithinCylinder(heroes, {.y = 8.0F}, 3.5F, 4.5F));
+}
+
+TEST_F(IsAnyHeroWithinCylinderTest, AHeroAtTheToleranceCountsButOneOnTheRadiusDoesNot) {
+    const std::array<CHero *, 1> heroes{&near_};
+    EXPECT_TRUE(isAnyHeroWithinCylinder(heroes, {}, 3.5F, 4.0F));
+    EXPECT_FALSE(isAnyHeroWithinCylinder(heroes, {}, 3.0F, 4.5F));
+}
+
+TEST_F(IsAnyHeroWithinCylinderTest, AHeroNotMadeYetIsPassedOver) {
+    const std::array<CHero *, 2> heroes{nullptr, &near_};
+    EXPECT_TRUE(isAnyHeroWithinCylinder(heroes, {}, 3.5F, 4.5F));
+    EXPECT_FALSE(isAnyHeroWithinCylinder({}, {}, 3.5F, 4.5F));
+}
+
+// 0.1's square stored as a float is just above 0.01, which the distance's square is not.
+TEST_F(IsAnyHeroWithinCylinderTest, TheRadiussSquareIsStoredAsAFloat) {
+    near_.setLocation({.position = {.z = 0.1F}});
+    const std::array<CHero *, 1> heroes{&near_};
+    EXPECT_TRUE(isAnyHeroWithinCylinder(heroes, {}, 0.1F, 0.0F));
 }
 
 } // namespace

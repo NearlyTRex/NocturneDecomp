@@ -90,6 +90,14 @@ TEST(CZombie, AZombiesReachAndSeedAreDrawnAfterTheEnemys) {
     EXPECT_EQ(zombie.getPickupSeed(), same.get().getRandomInt(0, 0xff));
 }
 
+TEST(CZombie, AZombieLooksForItsGroundHalfAUnitAboutAndMovesForAHeroFiftyByAHundred) {
+    CTestClasses classes;
+    const CZombie zombie(classes.get());
+    EXPECT_EQ(zombie.getGroundProbeRadius(), 0.5F);
+    EXPECT_EQ(zombie.getDetectionRange().min, 50.0F);
+    EXPECT_EQ(zombie.getDetectionRange().max, 100.0F);
+}
+
 TEST(CZombie, AZombieRisesAlwaysAndChasesAtItsOwnPace) {
     CTestClasses classes;
     CZombie zombie(classes.get());

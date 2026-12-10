@@ -15,10 +15,6 @@ namespace {
 
 } // namespace
 
-ECollisionType CBoxActor::getCollisionType(SCollisionInfo * /*collision_info*/) {
-    notPorted("getCollisionType");
-}
-
 void CBoxActor::setPositionAndOrientation(common::CVector3f * /*new_position*/,
                                           common::CVector3f * /*new_orientation*/) {
     notPorted("setPositionAndOrientation");

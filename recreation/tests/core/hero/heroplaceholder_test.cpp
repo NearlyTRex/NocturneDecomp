@@ -67,7 +67,7 @@ TEST(CHeroPlaceholder, ItsRecordIsAVersionOneActorThatMissionsCanCreate) {
 TEST(CHeroPlaceholder, ItsFileSaysWhichHeroItIsFor) {
     ::testing::NiceMock<engine::MockGameClock> clock;
     CGameParts game_parts{clock};
-    const CGame &game = game_parts.getGame();
+    CGame &game = game_parts.getGame();
     common::CWatcomRandom crt;
     ::testing::NiceMock<MockDeformableModels> models;
     ::testing::NiceMock<MockKeyFramedModels> keyframed_models;

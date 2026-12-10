@@ -70,7 +70,7 @@ protected:
 };
 
 TEST_F(CDemonSetCollisionTest, ABarriersBoxIsItsSizeAboutItsFootWithATenthToSpare) {
-    CBarrier barrier;
+    CBarrier barrier{set_parts_.classes.get()};
     CTestFieldsArchive archive(barrier, CBarrier::kType, 1, "2,4,6\n");
     barrier.archive(archive.get());
     CBoundingBox3D box;
@@ -81,7 +81,7 @@ TEST_F(CDemonSetCollisionTest, ABarriersBoxIsItsSizeAboutItsFootWithATenthToSpar
 
 // A unit barrier at x 2.5 fills voxel 2.
 TEST_F(CDemonSetCollisionTest, ABarrierOnThePathGridKeepsPathsOut) {
-    CBarrier barrier;
+    CBarrier barrier{set_parts_.classes.get()};
     CTestFieldsArchive archive(barrier, CBarrier::kType, 2, "1,1,1\n\"\"\n1\n");
     barrier.archive(archive.get());
     barrier.setLocation({.position = {.x = 2.5F, .y = 1.0F, .z = 1.5F}});
@@ -90,7 +90,7 @@ TEST_F(CDemonSetCollisionTest, ABarrierOnThePathGridKeepsPathsOut) {
 }
 
 TEST_F(CDemonSetCollisionTest, ABarrierOffThePathGridLeavesThemBe) {
-    CBarrier barrier;
+    CBarrier barrier{set_parts_.classes.get()};
     CTestFieldsArchive archive(barrier, CBarrier::kType, 2, "1,1,1\n\"\"\n0\n");
     barrier.archive(archive.get());
     barrier.setLocation({.position = {.x = 2.5F, .y = 1.0F, .z = 1.5F}});
@@ -273,6 +273,13 @@ TEST_F(CDemonSetRayTest, RaysPassThroughActorsUntilInit) {
     set_.init();
     expectRayIntersectNotPorted(
         [this] { static_cast<void>(set_.rayVoxelHeightQuery({.x = 12, .y = 2, .z = 4})); });
+}
+
+TEST_F(CDemonSetRayTest, RaysPassThroughAnIgnoredActor) {
+    solid_.collision_type = ECollisionType::kMesh;
+    givenActors({&solid_});
+    set_.ignore(&solid_);
+    EXPECT_FLOAT_EQ(set_.rayVoxelHeightQuery({.x = 12, .y = 2, .z = 4}), 5.0F);
 }
 
 // A ceiling met at the ray's very start leaves nothing of the ray for an actor to stand in.

@@ -72,7 +72,7 @@ constexpr int kGlowAlpha = 0x4000;
 constinit const CDemonActorType CWerewolf::kType =
     makeActorType("CWerewolf", &CEnemy::kType, &CWerewolf::create, kVersion);
 
-// deferred: the collision height and the detection range, with CWerewolf::process
+// It looks for its ground as widely as any character.
 // deferred: chasing the hero netplay gives it rather than the local one (the decomp's
 //   nocturne_net_sim_target_for), with CWerewolf::process
 // nocedit 0x005efc10
@@ -80,6 +80,7 @@ constinit const CDemonActorType CWerewolf::kType =
 CWerewolf::CWerewolf(CActor &classes) : CEnemy(classes), classes_(classes) {
     getModel().init("wolfbrn.dfm");
     setCollisionRadius(kWerewolfRadius);
+    setDetectionRange(kEnemyDetectionRange);
 }
 
 // nocedit 0x005f2220

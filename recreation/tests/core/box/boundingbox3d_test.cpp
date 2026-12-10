@@ -30,7 +30,7 @@ TEST(CBoundingBox3D, PublicInterface) {
                                                            common::CVector3f *) const>);
     static_assert(std::is_same_v<decltype(&CBoundingBox3D::reset), void (CBoundingBox3D::*)()>);
     static_assert(std::is_same_v<decltype(&CBoundingBox3D::doesBoxIntersect),
-                                 int (CBoundingBox3D::*)(CBoundingBox3D *)>);
+                                 bool (CBoundingBox3D::*)(const CBoundingBox3D &) const>);
     static_assert(std::is_same_v<decltype(&CBoundingBox3D::getMaximumBound),
                                  float (CBoundingBox3D::*)() const>);
     static_assert(std::is_same_v<decltype(&CBoundingBox3D::getCentre),
@@ -216,6 +216,27 @@ TEST(CBoundingBox3D, AnInsideOutBoxClampsToItsMaxAndANaNIsLeft) {
         box.clampPoint({.x = 2.0F, .y = std::numeric_limits<float>::quiet_NaN()});
     EXPECT_EQ(clamped.x, 1.0F);
     EXPECT_TRUE(std::isnan(clamped.y));
+}
+
+TEST(CBoundingBox3D, BoxesOverlappingOrTouchingIntersect) {
+    const CBoundingBox3D box{.min = {}, .max = {.x = 2.0F, .y = 2.0F, .z = 2.0F}};
+    EXPECT_TRUE(box.doesBoxIntersect(
+        {.min = {.x = 1.0F, .y = 1.0F, .z = 1.0F}, .max = {.x = 3.0F, .y = 3.0F, .z = 3.0F}}));
+    EXPECT_TRUE(
+        box.doesBoxIntersect({.min = {.x = 2.0F}, .max = {.x = 3.0F, .y = 1.0F, .z = 1.0F}}));
+}
+
+TEST(CBoundingBox3D, BoxesApartAlongAnyAxisDont) {
+    const CBoundingBox3D box{.min = {}, .max = {.x = 2.0F, .y = 2.0F, .z = 2.0F}};
+    const common::CVector3f size{.x = 1.0F, .y = 1.0F, .z = 1.0F};
+    for (const common::CVector3f &at :
+         {common::CVector3f{.x = -3.0F}, common::CVector3f{.x = 3.0F},
+          common::CVector3f{.y = -3.0F}, common::CVector3f{.y = 3.0F},
+          common::CVector3f{.z = -3.0F}, common::CVector3f{.z = 3.0F}}) {
+        const CBoundingBox3D other{
+            .min = at, .max = {.x = at.x + size.x, .y = at.y + size.y, .z = at.z + size.z}};
+        EXPECT_FALSE(box.doesBoxIntersect(other)) << at.x << "," << at.y << "," << at.z;
+    }
 }
 
 } // namespace

@@ -56,6 +56,8 @@ TEST(CGame, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CGame::resetInventoryDisplayTimer), void (CGame::*)()>);
     static_assert(std::is_same_v<decltype(&CGame::setStatusDisplay),
                                  void (CGame::*)(std::string_view, float, float)>);
+    static_assert(std::is_same_v<decltype(&CGame::findStatusDisplay),
+                                 const CGame::SStatusLine *(CGame::*)(std::string_view) const>);
     static_assert(std::is_same_v<decltype(&CGame::updateStatusDisplays), void (CGame::*)()>);
     static_assert(std::is_same_v<decltype(&CGame::renderOverlay),
                                  void (CGame::*)(const SGameSessionOwners &)>);

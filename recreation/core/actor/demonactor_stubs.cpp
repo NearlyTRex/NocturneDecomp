@@ -30,18 +30,6 @@ std::uint32_t CDemonActor::handleFootstep(common::CVector3f * /*position*/,
     notPorted("handleFootstep");
 }
 
-ECollisionType CDemonActor::getCollisionType(SCollisionInfo * /*collision_info*/) {
-    notPorted("getCollisionType");
-}
-
-float CDemonActor::cylinderGroundCheck(float /*radius*/, common::CVector3f * /*out_normal*/) {
-    notPorted("cylinderGroundCheck");
-}
-
-EGroundType CDemonActor::getGroundType() {
-    notPorted("getGroundType");
-}
-
 int CDemonActor::getBlockVirtualDirectorFlag() {
     notPorted("getBlockVirtualDirectorFlag");
 }

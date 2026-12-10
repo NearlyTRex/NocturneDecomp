@@ -1,5 +1,7 @@
 #include "common/error/fatalerror.h"
 #include "common/math/vector3f.h"
+#include "core/actor/collisioninfo.h"
+#include "core/actor/collisiontype.h"
 #include "core/actor/demonactortype.h"
 #include "core/actor/groundtype.h"
 #include "core/box/boundingbox3d.h"
@@ -315,11 +317,41 @@ TEST(CBoxActor, AModelWithNoFramesHasNoBounds) {
     EXPECT_EQ(box.getPhysicsBox().getValidity(), 1);
 }
 
+TEST(CBoxActor, ABoxWhoseModelHasNoTrianglesIsMetAsItsBox) {
+    CTestClasses classes;
+    CBoxActor box{classes.get()};
+    CTestFieldsArchive archive(box, CBoxActor::kType, 1,
+                               "\"none.kfm\"\n50\n20\n0,0,0\n\"\"\n\"\"\n0\n\"(none)\"\n");
+    box.archive(archive.get());
+    box.setup();
+    SCollisionInfo collision_info;
+    EXPECT_EQ(box.getCollisionType(&collision_info), ECollisionType::kMesh);
+    EXPECT_EQ(collision_info.keyframed_model, nullptr);
+}
+
+TEST(CBoxActor, NothingMeetsACarriedBox) {
+    CTestClasses classes;
+    CBoxActor box{classes.get()};
+    CTestActor carrier(kTestBaseType);
+    box.pickup(&carrier);
+    SCollisionInfo collision_info;
+    EXPECT_EQ(box.getCollisionType(&collision_info), ECollisionType::kNone);
+}
+
+TEST_F(CBoxActorArchiveTest, NothingMeetsABoxWhoseCollisionIsOff) {
+    read(15, "\"CRE.KFM\"\n50\n10\n1,2,3\n\"\"\n\"\"\n4\n\"(none)\"\n0\n\"(none)\"\n5\n"
+             "{\nboxVersion\n1\nboxStateInfo\n1,2,3\n0,0,0\n4,5,6\n7\n0,0,0\n0,0,0\n1\n}\n"
+             "0\n0 // collisionFlag\n0\n0\n\"(none)\"\n\"\"\n0\n\"\"\n0\n");
+    ASSERT_FALSE(box_.isCollisionEnabled());
+    ASSERT_EQ(box_.getCarrier(), nullptr);
+    SCollisionInfo collision_info;
+    EXPECT_EQ(box_.getCollisionType(&collision_info), ECollisionType::kNone);
+}
+
 TEST(CBoxActor, TheFunctionsNotPortedYetQuit) {
     CTestClasses classes;
     CBoxActor box{classes.get()};
     const NotPortedCalls calls = {
-        {"getCollisionType", [&] { static_cast<void>(box.getCollisionType(nullptr)); }},
         {"setPositionAndOrientation", [&] { box.setPositionAndOrientation(nullptr, nullptr); }},
         {"onPickup", [&] { box.onPickup(nullptr); }},
         {"onDropped", [&] { box.onDropped(nullptr); }},
@@ -536,6 +568,12 @@ protected:
 
     CBoxActor box_{classes_.get()};
 };
+
+TEST_F(CBoxActorDrawTest, ABoxIsMetAsItsModelsTriangles) {
+    SCollisionInfo collision_info;
+    EXPECT_EQ(box_.getCollisionType(&collision_info), ECollisionType::kMesh);
+    EXPECT_EQ(collision_info.keyframed_model, &box_.getModel());
+}
 
 TEST_F(CBoxActorDrawTest, AnOpaqueBoxIsDrawnAtItsFrameWithTheOpaqueActors) {
     EXPECT_EQ(box_.renderOpaque(render_owners_), 1);

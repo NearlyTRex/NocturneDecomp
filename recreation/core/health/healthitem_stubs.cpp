@@ -15,10 +15,6 @@ namespace {
 
 } // namespace
 
-ECollisionType CHealthItem::getCollisionType(SCollisionInfo * /*collision_info*/) {
-    notPorted("getCollisionType");
-}
-
 void CHealthItem::onPickup(CDemonActor * /*owner*/) {
     notPorted("onPickup");
 }

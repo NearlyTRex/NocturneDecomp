@@ -107,7 +107,7 @@ TEST(CDemonSet, PublicInterface) {
                                  void (CDemonSet::*)(float, float, float, float)>);
     static_assert(std::is_same_v<decltype(&CDemonSet::buildActorTypeLists), void (CDemonSet::*)()>);
     static_assert(std::is_same_v<decltype(&CDemonSet::processCollisionTypes),
-                                 float (CDemonSet::*)(common::CVector3f *, float)>);
+                                 float (CDemonSet::*)(const common::CVector3f &, float)>);
     static_assert(std::is_same_v<decltype(&CDemonSet::rayVoxelHeightQuery),
                                  float (CDemonSet::*)(const common::CVector3f &) const>);
     static_assert(std::is_same_v<decltype(&CDemonSet::testLineOcclusion),
@@ -132,6 +132,14 @@ TEST(CDemonSet, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CDemonSet::ignore), void (CDemonSet::*)(CDemonActor *)>);
     static_assert(std::is_same_v<decltype(&CDemonSet::disableIgnore), void (CDemonSet::*)()>);
     static_assert(std::is_same_v<decltype(&CDemonSet::enableCollision), void (CDemonSet::*)()>);
+    static_assert(std::is_same_v<decltype(&CDemonSet::getCollisionActor),
+                                 CDemonActor *(CDemonSet::*)() const>);
+    static_assert(std::is_same_v<decltype(&CDemonSet::getCollisionNormal),
+                                 const common::CVector3f &(CDemonSet::*)() const>);
+    static_assert(
+        std::is_same_v<decltype(&CDemonSet::getCollisionGroundType), int (CDemonSet::*)() const>);
+    static_assert(std::is_same_v<decltype(&CDemonSet::getProcessingActor),
+                                 CDemonActor *(CDemonSet::*)() const>);
     static_assert(std::is_same_v<decltype(&CDemonSet::setRayType), void (CDemonSet::*)(int)>);
     static_assert(std::is_same_v<decltype(&CDemonSet::setRayTypeLaser),
                                  void (CDemonSet::*)(int, int, int, int)>);

@@ -125,6 +125,9 @@ private:
     [[nodiscard]] bool isActorOnPlatform(CDemonActor &actor);
     // Each actor carried put back at its place on the platform.
     void updateAttachedActors();
+    // Gives each actor standing on it the move and turn its frame, as into_before took it in,
+    // now carries it by.
+    void carryStandingActors(const common::CMatrix3x4f &into_before);
 
     [[nodiscard]] bool isMoving() const;
     // Looping for ever, and on the shorter of its legs.

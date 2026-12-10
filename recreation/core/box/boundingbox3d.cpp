@@ -181,4 +181,14 @@ common::CVector3f CBoundingBox3D::clampPoint(const common::CVector3f &point) con
             .z = clamp(point.z, min.z, max.z)};
 }
 
+// nocedit 0x00421010
+// nocturne 0x0041dc20
+// bw1 0x004215d0
+// bw2 0x0041b660
+// bw3 0x0041e910
+bool CBoundingBox3D::doesBoxIntersect(const CBoundingBox3D &other) const {
+    return min.x <= other.max.x && other.min.x <= max.x && min.y <= other.max.y &&
+           other.min.y <= max.y && min.z <= other.max.z && other.min.z <= max.z;
+}
+
 } // namespace nocturne::core

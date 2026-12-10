@@ -34,12 +34,12 @@ TEST(CDemonRaytrace, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CDemonRaytrace::rayVoxelGridTest),
                                  bool (CDemonRaytrace::*)(const common::CVector3f &,
                                                           const common::CVector3f &) const>);
-    static_assert(
-        std::is_same_v<decltype(&CDemonRaytrace::getGroundHeight),
-                       float (CDemonRaytrace::*)(common::CVector3f *, int *, common::CVector3f *)>);
+    static_assert(std::is_same_v<decltype(&CDemonRaytrace::getGroundHeight),
+                                 CDemonRaytrace::SGround (CDemonRaytrace::*)(
+                                     const common::CVector3f &) const>);
     static_assert(std::is_same_v<decltype(&CDemonRaytrace::cylinderGroundCheck),
-                                 float (CDemonRaytrace::*)(common::CVector3f *, float, int *,
-                                                           common::CVector3f *)>);
+                                 CDemonRaytrace::SGround (CDemonRaytrace::*)(
+                                     const common::CVector3f &, float) const>);
     static_assert(std::is_same_v<decltype(&CDemonRaytrace::testCylinderCollision),
                                  void (CDemonRaytrace::*)(SIntersectXZCylinder *)>);
     static_assert(std::is_same_v<decltype(&CDemonRaytrace::renderFrustumCubes),

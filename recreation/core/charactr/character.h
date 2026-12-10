@@ -95,7 +95,11 @@ public:
     void moveAndCollide(common::CVector3f *velocity);
     int needsPhysicsUpdate();
     void preProcess();
-    int processCharacter(float delta_time);
+    // The frame's start for every character: its health bar posted when it is always shown, its
+    // ground found again when it doesn't know it or stands on a platform, which raises it with the
+    // platform first. Whether it goes on to move: not when drawn into the camera's backdrop, nor
+    // standing on nothing with no hero near.
+    [[nodiscard]] bool processCharacter(float delta_time);
     // The body, skinned and lit at the level its size on the screen picks.
     void renderCharacter(const SActorRenderOwners &owners);
     void renderAttachedModels();
@@ -154,6 +158,18 @@ public:
     // Whether this frame's opaque pass drew the body.
     [[nodiscard]] bool wasRenderedOpaque() const;
     [[nodiscard]] const SCollisionCylinder &getCollisionCylinder() const;
+    // How high the ground under it stands, and whether it is on it.
+    [[nodiscard]] float getGroundHeight() const;
+    [[nodiscard]] bool isOnGround() const;
+
+    // How near a hero must come for a character standing on nothing to move: within max across,
+    // and min above or below.
+    struct SDetectionRange {
+        float min = 0.0F;
+        float max = 0.0F;
+    };
+    [[nodiscard]] float getGroundProbeRadius() const;
+    [[nodiscard]] const SDetectionRange &getDetectionRange() const;
 
     // One for each hand.
     static constexpr std::size_t kCarryHands = 2;
@@ -186,6 +202,10 @@ protected:
     void setCollisionRadius(float radius);
     void setCollisionTop(float top);
     void setHealthBarMode(EHealthBarMode health_bar_mode);
+    // The radius the ground is looked for under the character with, which the original named its
+    // collision cylinder's height.
+    void setGroundProbeRadius(float radius);
+    void setDetectionRange(const SDetectionRange &detection_range);
     // Drawn into the camera's backdrop: a body left lying where it fell.
     void setRenderActive(bool render_active);
 
@@ -197,7 +217,10 @@ private:
     static constexpr common::CVector3f kNoWind{};
     static constexpr SCollisionCylinder kDefaultCylinder{
         .radius = 2.0F, .bottom = 2.0F, .top = kNoCylinderTop};
+    static constexpr float kDefaultGroundProbeRadius = 1.0F;
+    static constexpr SDetectionRange kDefaultDetectionRange{.min = 20.0F, .max = 50.0F};
 
+    CActor &classes_;
     CDeformableModelInstance model_;
     SCollisionCylinder collision_cylinder_ = kDefaultCylinder;
     bool render_active_ = false;
@@ -216,6 +239,11 @@ private:
     int layer_action_index_ = 0;
     float layer_action_t_ = 0.0F;
     CBoundingBox3D bounding_box_;
+    // The original's closest distance threshold: kNoFloor until the ground is found.
+    float ground_height_ = kNoFloor;
+    bool on_ground_ = false;
+    float ground_probe_radius_ = kDefaultGroundProbeRadius;
+    SDetectionRange detection_range_ = kDefaultDetectionRange;
 };
 
 } // namespace nocturne::core

@@ -37,6 +37,9 @@ constexpr int kNoKeyNamesVersion = 11;
 constexpr int kKeyNameCount = 32;
 // A hero's own cylinder, 6 units tall.
 constexpr CCharacter::SCollisionCylinder kHeroCylinder{.radius = 0.9F, .bottom = 1.6F, .top = 6.0F};
+constexpr float kHeroGroundProbeRadius = 0.6F;
+// A hero is always near enough a hero to move.
+constexpr CCharacter::SDetectionRange kHeroDetectionRange{.min = 1e6F, .max = 1e6F};
 
 } // namespace
 
@@ -45,7 +48,7 @@ constinit const CDemonActorType CHero::kType =
     makeActorType("CHero", &CCharacter::kType, nullptr, kVersion);
 
 // deferred: the path map and input, the inventory's owner, and the defaults the constructor gives
-//   the collision height, invincibility, aiming, nearby actor, target and flame fields, with the
+//   invincibility, aiming, nearby actor, target and flame fields, with the
 //   steps that read them
 // deferred: creating the default weapon, with the weapon classes
 // deferred: a hero breaking out of a non-scripted grab after 1.5 s held, steered through STAND
@@ -94,6 +97,8 @@ CHero::CHero(CActor &classes)
       inventory_(classes.getGame().getContent().inventory_detail_view.value_or(false)) {
     setHealthBarMode(EHealthBarMode::kWhenHurt);
     setCollisionCylinder(kHeroCylinder);
+    setGroundProbeRadius(kHeroGroundProbeRadius);
+    setDetectionRange(kHeroDetectionRange);
 }
 
 // The model is found before the character is set up, and so found twice.

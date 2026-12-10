@@ -4,6 +4,7 @@
 #include "core/actor/actor.h"
 #include "core/actor/actorarchive.h"
 #include "core/actor/actorrenderowners.h"
+#include "core/actor/collisiontype.h"
 #include "core/actor/demonactortype.h"
 #include "core/box/boundingbox3d.h"
 #include "core/dlight/dlight.h"
@@ -113,6 +114,15 @@ void CLightCone::archive(CActorArchive &actor_archive) {
     actor_archive.archiveInteger(state_, "state");
     actor_archive.archiveString(on_event_, "onEvent");
     actor_archive.archiveString(off_event_, "offEvent");
+}
+
+// nocedit 0x00506d90
+// nocturne 0x004c8370
+// bw1 0x00503010
+// bw2 0x004e4430
+// bw3 0x004e4260
+ECollisionType CLightCone::getCollisionType(SCollisionInfo * /*collision_info*/) {
+    return ECollisionType::kNone;
 }
 
 float CLightCone::getFov() const {

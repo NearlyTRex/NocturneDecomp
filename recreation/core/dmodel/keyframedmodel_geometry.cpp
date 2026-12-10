@@ -1,3 +1,4 @@
+#include "common/error/error.h"
 #include "common/math/fixed.h"
 #include "common/math/matrix3x3f.h"
 #include "core/dmodel/keyframedmodel.h"
@@ -8,6 +9,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <format>
 #include <span>
 
 namespace nocturne::core {
@@ -118,14 +120,13 @@ void CKeyFramedModel::buildCollisionTriList() {
 }
 
 // Each polygon fans from its first corner, in world units turned by the angles, the turn kept for
-// intersectRay.
-// deferred: keeping the angles, which getFloorHeight and intersectCylinder compare to rebuild the
-//   list, with CKeyFramedModel::getFloorHeight and intersectCylinder
+// intersectRay and the angles for getFloorHeight.
 // nocedit 0x00478950
 // bw1 0x00468420
 // bw2 0x0044f840
 // bw3 0x004620c0
 void CKeyFramedModel::populateCollisionList(const common::CVector3f &transform_vector) {
+    collision_angles_ = transform_vector;
     collision_rotation_.buildRotationMatrix(transform_vector);
     const common::CMatrix3x3f &rotation = collision_rotation_;
     auto triangle = collision_triangles_.begin();
@@ -219,6 +220,38 @@ float CKeyFramedModel::intersectRay(int frame_index, const common::CVector3f &ra
         }
     }
     return nearest;
+}
+
+// The collision triangles are built again first when the angles have changed since.
+// nocedit 0x00478740
+// nocturne 0x00453f00
+// bw1 0x00468250
+// bw2 0x0044f670
+// bw3 0x00461ef0
+bool CKeyFramedModel::getFloorHeight(int frame_index, const common::CVector3f &position,
+                                     float search_radius, float &height,
+                                     const common::CVector3f &angles) {
+    frame_index = std::max(std::min(frame_index, frame_count_ - 1), 0);
+    if (collision_triangles_.empty()) {
+        common::displayErrorAndQuit(
+            std::format("Tried to call CKeyFramedModel::getFloorHeight for model {} but this "
+                        "model does not have a collision triangle list!",
+                        model_filename_));
+    }
+    if (collision_angles_.x != angles.x || collision_angles_.y != angles.y ||
+        collision_angles_.z != angles.z) {
+        populateCollisionList(angles);
+    }
+    bool met = false;
+    for (const CDemonTriangle &triangle :
+         getCollisionTriangles().subspan(static_cast<std::size_t>(frame_index) *
+                                             static_cast<std::size_t>(collision_triangle_count_),
+                                         static_cast<std::size_t>(collision_triangle_count_))) {
+        if (rayTriangleFloorTest(triangle, position, search_radius, height)) {
+            met = true;
+        }
+    }
+    return met;
 }
 
 } // namespace nocturne::core

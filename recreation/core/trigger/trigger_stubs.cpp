@@ -15,10 +15,6 @@ namespace {
 
 } // namespace
 
-ECollisionType CTrigger::getCollisionType(SCollisionInfo * /*collision_info*/) {
-    notPorted("getCollisionType");
-}
-
 int CTrigger::getTargetPoints(common::CVector3f * /*out_points_array*/) {
     notPorted("getTargetPoints");
 }

@@ -128,7 +128,7 @@ protected:
         prim_,   zraster_, texture_, textures_, screen_,        &transformAndClipGeometry};
     CDemonSet set_{set_parts_.owners(clipping_renderer_, three_d_, matrix_, special_, two_d_,
                                      screen_, raw_input_)};
-    CBarrier focus_;
+    CBarrier focus_{set_parts_.classes.get()};
     int clock_ = 0;
 };
 

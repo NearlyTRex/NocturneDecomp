@@ -219,7 +219,10 @@ public:
     // What saveStateInfo writes, of any version to its own, onto the cameras there are; false
     // when the save had another count of them. A version the game doesn't know is fatal.
     [[nodiscard]] bool loadStateInfo(common::CTextScanner &scanner);
-    float processCollisionTypes(common::CVector3f *position, float radius);
+    // From 2 above the position, the highest ground under the cylinder of the radius, or for no
+    // radius straight down: the geometry's, or an actor's that rays meet and the set doesn't pass
+    // by. What it meets is kept, with the way it faces and its ground type.
+    float processCollisionTypes(const common::CVector3f &position, float radius) override;
     [[nodiscard]] float rayVoxelHeightQuery(const common::CVector3f &position) const;
     [[nodiscard]] bool testLineOcclusion(const common::CVector3f &start_pos,
                                          const common::CVector3f &end_pos) const;
@@ -231,15 +234,21 @@ public:
                                  common::CMatrix3x3f *orientation_matrix);
     float testCylinderCollision(float start_x, float start_z, float dir_x, float dir_z,
                                 float radius, float bottom_y, float top_y);
-    // deferred: the five-deep raytrace state stack, with this
-    // nocedit 0x005715b0
-    void pushRaytraceState();
-    void popRaytraceState();
+    // Five deep; a sixth, or a pop with none kept, is fatal.
+    void pushRaytraceState() override;
+    void popRaytraceState() override;
+    // Actors are met as their shapes from now on, not their exact triangles.
     void skipExactCollisions();
     void init();
-    void ignore(CDemonActor *actor);
+    // Ten at most; more is fatal. Nothing while rays pass through every actor.
+    void ignore(CDemonActor *actor) override;
     void disableIgnore();
-    void enableCollision();
+    void enableCollision() override;
+    [[nodiscard]] CDemonActor *getCollisionActor() const override;
+    [[nodiscard]] const common::CVector3f &getCollisionNormal() const override;
+    // The ground type the last collision met.
+    [[nodiscard]] int getCollisionGroundType() const;
+    [[nodiscard]] CDemonActor *getProcessingActor() const override;
     void setRayType(int ray_type);
     void setRayTypeLaser(int laser_type, int color_r, int color_g, int color_b);
     void notifyDamageListeners(const common::CVector3f &start, const common::CVector3f &end,
@@ -446,8 +455,36 @@ private:
     std::string ambient_sound_;
     std::optional<SSetWind> wind_;
     std::optional<SSetWater> water_;
-    // The original's ignore list count of -1, which disableIgnore sets: rays pass through actors.
-    bool rays_meet_actors_ = true;
+    // Whether collisions pass the actor by: ignored, or a character while characters are.
+    [[nodiscard]] bool isActorIgnored(const CDemonActor &actor) const;
+    // Whether the actor, met as its collision type, stands under the cylinder down from top no
+    // lower than the ground found so far at height, which then becomes how high it stands; the
+    // way it faces is kept.
+    bool actorFloorHeight(CDemonActor &actor, const SCollisionInfo &collision_info,
+                          ECollisionType collision_type, const common::CVector3f &top, float radius,
+                          float &height);
+
+    // What rays and collisions pass by, and what the last collision met.
+    struct SRaytraceState {
+        // The original's ignore list count of -1, which disableIgnore sets: rays pass through
+        // actors.
+        bool rays_meet_actors = true;
+        std::vector<CDemonActor *> ignored;
+        // The original's collision flag, which enableCollision sets.
+        bool characters_passed = false;
+        bool skip_exact_collisions = false;
+        common::CVector3f collision_normal;
+        int ground_type = 0;
+        CDemonActor *collision_actor = nullptr;
+    };
+    SRaytraceState ray_state_;
+    // The states pushRaytraceState kept, the latest last.
+    // deferred: the ray's type and laser, the ray's ends and the distances and voxel point the
+    //   last cast found, and the part and bone it met, kept with each state, with
+    //   CDemonSet::setRayType, setRayTypeLaser, raycast and testVoxelRaycast
+    // nocedit 0x005715b0
+    std::vector<SRaytraceState> ray_state_stack_;
+    CDemonActor *processing_actor_ = nullptr;
     std::vector<C3DSLight> lights_;
     std::vector<CDemonActor *> actors_;
     std::vector<CDemonActor *> renderable_actors_;

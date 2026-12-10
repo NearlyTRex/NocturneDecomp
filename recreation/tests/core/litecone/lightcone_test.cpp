@@ -1,9 +1,10 @@
+#include "core/actor/collisioninfo.h"
+#include "core/actor/collisiontype.h"
 #include "core/actor/demonactortype.h"
 #include "core/box/boundingbox3d.h"
 #include "core/litecone/lightcone.h"
 #include "tests/mocks/core/actorrenderfixture.h"
 #include "tests/mocks/core/mockeventconditions.h"
-#include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/core/testfieldsarchive.h"
 
@@ -96,11 +97,9 @@ TEST_F(CLightConeTest, AVersionOneConeHasOnlyItsShape) {
     EXPECT_TRUE(archive.isFinished());
 }
 
-TEST_F(CLightConeTest, TheFunctionNotPortedYetQuits) {
-    const NotPortedCalls calls = {
-        {"getCollisionType", [&] { static_cast<void>(cone_.getCollisionType(nullptr)); }},
-    };
-    expectEachQuitsNotPorted("CLightCone", calls);
+TEST_F(CLightConeTest, NothingMeetsACone) {
+    SCollisionInfo collision_info;
+    EXPECT_EQ(cone_.getCollisionType(&collision_info), ECollisionType::kNone);
 }
 
 // A cone with the state and events given, read as a mission holds it.

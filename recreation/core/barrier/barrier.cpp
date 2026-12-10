@@ -1,6 +1,10 @@
 #include "core/barrier/barrier.h"
 
+#include "core/actor/actor_functions.h"
 #include "core/actor/actorarchive.h"
+#include "core/actor/actorset.h"
+#include "core/actor/collisioninfo.h"
+#include "core/actor/collisiontype.h"
 #include "core/actor/demonactortype.h"
 #include "core/box/boundingbox3d.h"
 #include "core/set/demonset.h"
@@ -32,6 +36,20 @@ CBoundingBox3D *CBarrier::getBoundingBox(CBoundingBox3D *out_box) {
     return out_box;
 }
 
+// nocedit 0x004143a0
+// nocturne 0x00411860
+// bw1 0x004109a0
+// bw2 0x00410e20
+// bw3 0x0040ec30
+ECollisionType CBarrier::getCollisionType(SCollisionInfo *collision_info) {
+    if (collision_info->ray_type != ERayType::kBody ||
+        (!effect_class_name_list_.empty() &&
+         !isOfClass(getSet().getProcessingActor(), effect_class_name_list_))) {
+        return ECollisionType::kNone;
+    }
+    return ECollisionType::kMesh;
+}
+
 // nocedit 0x004143e0
 void CBarrier::updateCollisionData(CDemonSet &set) {
     if (add_to_path_grid_) {
@@ -44,7 +62,7 @@ constinit const CDemonActorType CBarrier::kType =
     makeActorType("CBarrier", &CDemonActor::kType, &CBarrier::create, kVersion);
 
 // nocedit 0x004141c0
-CBarrier::CBarrier() = default;
+CBarrier::CBarrier(CActor &classes) : CDemonActor(classes) {}
 
 // nocedit 0x00414670
 CBarrier::~CBarrier() = default;
@@ -58,8 +76,8 @@ const CDemonActorType &CBarrier::getActorType() const {
 // bw1 0x00410800
 // bw2 0x00410c80
 // bw3 0x0040ea90
-std::unique_ptr<CDemonActor> CBarrier::create(CActor & /*classes*/) {
-    return std::make_unique<CBarrier>();
+std::unique_ptr<CDemonActor> CBarrier::create(CActor &classes) {
+    return std::make_unique<CBarrier>(classes);
 }
 
 // The original draws a barrier as transparent while the mission is in the editor, which the game

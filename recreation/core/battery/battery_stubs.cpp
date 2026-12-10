@@ -31,10 +31,6 @@ CBoundingBox3D *CBattery::getBoundingBox(CBoundingBox3D * /*out_box*/) {
     notPorted("getBoundingBox");
 }
 
-ECollisionType CBattery::getCollisionType(SCollisionInfo * /*collision_info*/) {
-    notPorted("getCollisionType");
-}
-
 int CBattery::canPickup(CDemonActor * /*picker*/) {
     notPorted("canPickup");
 }

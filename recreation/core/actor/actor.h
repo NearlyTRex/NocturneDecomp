@@ -26,7 +26,7 @@ public:
     static constexpr std::size_t kMaxActorTypes = 200;
 
     // Registers the actor classes ported so far.
-    CActor(const CGame &game, common::CWatcomRandom &crt_random, IDeformableModels &models,
+    CActor(CGame &game, common::CWatcomRandom &crt_random, IDeformableModels &models,
            IKeyFramedModels &keyframed_models, IEventConditions &events, IActorSet &set,
            IActorMission &mission, sound::ISfxPlayer &sfx, IActorSounds &sounds);
 
@@ -70,8 +70,8 @@ public:
     [[nodiscard]] IActorSounds &getSounds() const;
     // Where the game reads its files from.
     [[nodiscard]] const engine::CDosIo &getDosIo() const;
-    // Its options, which some actors follow.
-    [[nodiscard]] const CGame &getGame() const;
+    // Its options, which some actors follow, and its status bars, which characters post.
+    [[nodiscard]] CGame &getGame() const;
 
 private:
     void registerActorClasses();
@@ -80,7 +80,7 @@ private:
     // 0 to 1 from whichever stream is current.
     float drawUnitFloat();
 
-    const CGame &game_;
+    CGame &game_;
     common::CWatcomRandom &crt_random_;
     IDeformableModels &models_;
     IKeyFramedModels &keyframed_models_;

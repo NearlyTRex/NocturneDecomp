@@ -22,6 +22,12 @@ public:
                                                 const common::CVector3f &ray_origin,
                                                 const common::CVector3f &ray_direction) const;
 
+    // Whether the triangle stands under the cylinder down from its center, no lower than height,
+    // which then becomes how high it stands there, as floorUnderCylinder finds. The vertices are
+    // the cube's.
+    [[nodiscard]] bool triangleCylinderCollision(std::span<const common::CVector3f> vertices,
+                                                 const common::CVector3f &cylinder_center,
+                                                 float cylinder_radius, float &height) const;
     // As the file gives them, unchecked against the cube's vertex count.
     [[nodiscard]] const std::array<int, 3> &getVertexIndices() const;
     [[nodiscard]] const common::CVector3f &getNormal() const;

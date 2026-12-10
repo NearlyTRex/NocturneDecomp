@@ -130,6 +130,14 @@ TEST(CHero, AHeroIsSteeredByTheGameToKillUntilToldOtherwise) {
     EXPECT_EQ(hero.getPushedObject(), nullptr);
 }
 
+TEST(CHero, AHeroLooksForItsGroundSixTenthsAboutAndIsAlwaysNearAHero) {
+    CTestClasses classes;
+    const CTestHero hero(classes.get());
+    EXPECT_EQ(hero.getGroundProbeRadius(), 0.6F);
+    EXPECT_EQ(hero.getDetectionRange().min, 1e6F);
+    EXPECT_EQ(hero.getDetectionRange().max, 1e6F);
+}
+
 // The game's [hud.inventory] says whether a hero's panels start in the description view, as
 // BW1's and BW3's do; Nocturne's don't.
 TEST(CHero, AHerosPanelsStartInTheViewTheGameSays) {

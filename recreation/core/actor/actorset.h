@@ -1,5 +1,6 @@
 #pragma once
 
+#include "common/fwd.h"
 #include "core/fwd.h"
 
 #include <cstddef>
@@ -9,8 +10,9 @@
 
 namespace nocturne::core {
 
-// The set an actor is in: the other actors in it and its characters, its geometry, the shadows
-// actors cast in its voxels, the characters a blow may reach, and the camera shown.
+// The set an actor is in: the other actors in it and its characters, its geometry and the ground
+// on it, the shadows actors cast in its voxels, the characters a blow may reach, and the camera
+// shown.
 class IActorSet {
 public:
     virtual ~IActorSet() = default;
@@ -34,6 +36,22 @@ public:
     virtual void setPendingCamera(int camera_index, float hold_time) = 0;
     // Lets the next frame end a hold.
     virtual void clearCameraSwitchCooldown() = 0;
+    // The actor whose process is running; null between them.
+    [[nodiscard]] virtual CDemonActor *getProcessingActor() const = 0;
+    // The collision state kept aside, then put back as it was.
+    virtual void pushRaytraceState() = 0;
+    virtual void popRaytraceState() = 0;
+    // Collisions pass the actor by from now on.
+    virtual void ignore(CDemonActor *actor) = 0;
+    // Collisions pass every character by from now on.
+    virtual void enableCollision() = 0;
+    // How high the ground stands under the cylinder of the radius at the position, the
+    // geometry's or an actor's, which is kept with the way the ground faces.
+    virtual float processCollisionTypes(const common::CVector3f &position, float radius) = 0;
+    // The actor the last collision met; null for none.
+    [[nodiscard]] virtual CDemonActor *getCollisionActor() const = 0;
+    // The way what the last collision met faces.
+    [[nodiscard]] virtual const common::CVector3f &getCollisionNormal() const = 0;
 };
 
 } // namespace nocturne::core

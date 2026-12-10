@@ -26,7 +26,8 @@ struct SFakeBlow {
 
 // A set that holds only the actors, characters and cameras a test gives it, over a floor, and
 // keeps which actors cast and cleared shadows, in turn, the blows it was told of, and the camera
-// switches asked for.
+// switches asked for. Every ground probe finds the ground a test gives it, and is kept, with the
+// raytrace states held and the actors ignored.
 class CFakeActorSet : public IActorSet {
 public:
     // A switch to the camera, held for the time.
@@ -119,6 +120,73 @@ public:
         return blows_;
     }
 
+    [[nodiscard]] CDemonActor *getProcessingActor() const override {
+        return processing_actor_;
+    }
+
+    void pushRaytraceState() override {
+        ++ray_state_depth_;
+    }
+
+    void popRaytraceState() override {
+        --ray_state_depth_;
+    }
+
+    void ignore(CDemonActor *actor) override {
+        ignored_.push_back(actor);
+    }
+
+    void enableCollision() override {
+        ++collisions_enabled_;
+    }
+
+    float processCollisionTypes(const common::CVector3f &position, float radius) override {
+        ground_probes_.push_back({.position = position, .radius = radius});
+        return ground_height_;
+    }
+
+    [[nodiscard]] CDemonActor *getCollisionActor() const override {
+        return collision_actor_;
+    }
+
+    [[nodiscard]] const common::CVector3f &getCollisionNormal() const override {
+        return collision_normal_;
+    }
+
+    // A ground probe asked of the set.
+    struct SGroundProbe {
+        common::CVector3f position;
+        float radius = 0.0F;
+    };
+
+    void setProcessingActor(CDemonActor *actor) {
+        processing_actor_ = actor;
+    }
+
+    // What every ground probe finds: the height, the actor met there and the ground's normal.
+    void setGround(float height, CDemonActor *actor, const common::CVector3f &normal) {
+        ground_height_ = height;
+        collision_actor_ = actor;
+        collision_normal_ = normal;
+    }
+
+    // Pushes less pops: zero once every push is popped.
+    [[nodiscard]] int getRaytraceStateDepth() const {
+        return ray_state_depth_;
+    }
+
+    [[nodiscard]] const std::vector<CDemonActor *> &getIgnored() const {
+        return ignored_;
+    }
+
+    [[nodiscard]] int getCollisionsEnabled() const {
+        return collisions_enabled_;
+    }
+
+    [[nodiscard]] const std::vector<SGroundProbe> &getGroundProbes() const {
+        return ground_probes_;
+    }
+
 private:
     std::vector<CDemonActor *> actors_;
     std::vector<CCharacter *> characters_;
@@ -130,6 +198,14 @@ private:
     std::vector<CDemonActor *> cast_;
     std::vector<CDemonActor *> transferred_;
     std::vector<SFakeBlow> blows_;
+    CDemonActor *processing_actor_ = nullptr;
+    int ray_state_depth_ = 0;
+    std::vector<CDemonActor *> ignored_;
+    int collisions_enabled_ = 0;
+    std::vector<SGroundProbe> ground_probes_;
+    float ground_height_ = 0.0F;
+    CDemonActor *collision_actor_ = nullptr;
+    common::CVector3f collision_normal_;
 };
 
 } // namespace nocturne::core

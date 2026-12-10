@@ -2,6 +2,7 @@
 
 #include "core/actor/actor.h"
 #include "core/actor/actorarchive.h"
+#include "core/actor/collisiontype.h"
 #include "core/actor/demonactortype.h"
 #include "core/dmodel/keyframedmodelinstance.h"
 
@@ -49,6 +50,15 @@ void CBattery::archive(CActorArchive &actor_archive) {
     actor_archive.archiveKeyframedModelInstance(model_, "modelName");
     actor_archive.archiveFloat(recharge_time_, "rechargeTime");
     actor_archive.archiveFloat(discharge_time_, "dischargeTime");
+}
+
+// nocedit 0x00418050
+// nocturne 0x00414f40
+// bw1 0x004145f0
+// bw2 0x00414900
+// bw3 0x0040f680
+ECollisionType CBattery::getCollisionType(SCollisionInfo * /*collision_info*/) {
+    return ECollisionType::kNone;
 }
 
 const CKeyFramedModelInstance &CBattery::getModel() const {

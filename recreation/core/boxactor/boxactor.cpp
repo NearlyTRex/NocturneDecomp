@@ -7,6 +7,8 @@
 #include "core/actor/actorarchive.h"
 #include "core/actor/actorrenderowners.h"
 #include "core/actor/actorset.h"
+#include "core/actor/collisioninfo.h"
+#include "core/actor/collisiontype.h"
 #include "core/actor/demonactortype.h"
 #include "core/box/actorphysicsbox.h"
 #include "core/box/boundingbox3d.h"
@@ -164,6 +166,23 @@ void CBoxActor::archive(CActorArchive &actor_archive) {
     if (version >= kPanelOrientationVersion) {
         actor_archive.archiveOrientation(panel_orientation_, "camOrient");
     }
+}
+
+// Met only while it collides and nothing carries it, as its model's exact triangles when it has
+// them.
+// nocedit 0x00422340
+// nocturne 0x0041ef40
+// bw1 0x00422a60
+// bw2 0x0041caf0
+// bw3 0x0041fed0
+ECollisionType CBoxActor::getCollisionType(SCollisionInfo *collision_info) {
+    if (!collision_enabled_ || carrier_ != nullptr) {
+        return ECollisionType::kNone;
+    }
+    if (!model_.getModelPtr().getCollisionTriangles().empty()) {
+        collision_info->keyframed_model = &model_;
+    }
+    return ECollisionType::kMesh;
 }
 
 const common::CVector3f &CBoxActor::getPanelOrientation() const {

@@ -26,7 +26,7 @@ float scaleToRange(float unit, float min_value, float max_value) {
 
 } // namespace
 
-CActor::CActor(const CGame &game, common::CWatcomRandom &crt_random, IDeformableModels &models,
+CActor::CActor(CGame &game, common::CWatcomRandom &crt_random, IDeformableModels &models,
                IKeyFramedModels &keyframed_models, IEventConditions &events, IActorSet &set,
                IActorMission &mission, sound::ISfxPlayer &sfx, IActorSounds &sounds)
     : game_(game), crt_random_(crt_random), models_(models), keyframed_models_(keyframed_models),
@@ -66,7 +66,7 @@ const engine::CDosIo &CActor::getDosIo() const {
     return game_.getDosIo();
 }
 
-const CGame &CActor::getGame() const {
+CGame &CActor::getGame() const {
     return game_;
 }
 

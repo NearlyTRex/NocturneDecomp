@@ -55,6 +55,7 @@ constexpr std::size_t kRightArm = 2;
 constexpr std::size_t kRightForearm = 3;
 constexpr std::size_t kWaist = 4;
 constexpr float kZombieRadius = 1.0F;
+constexpr float kZombieGroundProbeRadius = 0.5F;
 constexpr float kBelowModelTop = -0.75F;
 // The state of a zombie still in its grave, waiting to rise.
 constexpr int kInGraveState = 14;
@@ -72,8 +73,7 @@ constinit const CDemonActorType CZombie::kType =
 
 // deferred: being a miner when the set's geometry is mine.geo, with CActor::createActorByName
 //   given the set
-// deferred: the collision height, the detection range, what it is picking up and how far it
-//   has come, the door it heads for, the pain cooldown, rising and burial timers, and not finding
+// deferred: what it is picking up and how far it has come, the door it heads for, the pain cooldown, rising and burial timers, and not finding
 //   paths to new targets, with CZombie::process
 // deferred: chasing the hero netplay gives it rather than the local one (the decomp's
 //   nocturne_net_sim_target_for), with CZombie::process
@@ -89,6 +89,8 @@ CZombie::CZombie(CActor &classes)
       pickup_seed_(classes.getRandomInt(0, kMostPickupSeed)) {
     getModel().init("zombie1.dfm");
     setCollisionRadius(kZombieRadius);
+    setGroundProbeRadius(kZombieGroundProbeRadius);
+    setDetectionRange(kEnemyDetectionRange);
 }
 
 // nocedit 0x005fcc50

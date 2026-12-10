@@ -40,6 +40,23 @@ float CDemonCubeTriangle::rayTriangleIntersection(std::span<const common::CVecto
                             corner(vertex_indices_[2]), ray_origin, ray_direction);
 }
 
+// unverified: floorUnderCylinder's lean and crossings worked in floats where the original kept
+//   the x87's precision, against a machine-code oracle
+// nocedit 0x00456040
+// nocturne 0x00449d30
+// bw1 0x00456cd0
+// bw2 0x00445620
+// bw3 0x00452e20
+bool CDemonCubeTriangle::triangleCylinderCollision(std::span<const common::CVector3f> vertices,
+                                                   const common::CVector3f &cylinder_center,
+                                                   float cylinder_radius, float &height) const {
+    const auto corner = [vertices](int index) { return vertices[static_cast<std::size_t>(index)]; };
+    return floorUnderCylinder(
+        plane_,
+        {corner(vertex_indices_[0]), corner(vertex_indices_[1]), corner(vertex_indices_[2])},
+        cylinder_center, cylinder_radius, height);
+}
+
 const std::array<int, 3> &CDemonCubeTriangle::getVertexIndices() const {
     return vertex_indices_;
 }

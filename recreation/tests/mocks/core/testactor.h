@@ -16,7 +16,7 @@ namespace nocturne::core {
 class CTestActor : public CDemonActor {
 public:
     explicit CTestActor(const CDemonActorType &type) : type_(type) {}
-    // One that plays its sounds where the classes do.
+    // One that plays its sounds, and looks for its ground, where the classes do.
     CTestActor(const CDemonActorType &type, const CActor &classes)
         : CDemonActor(classes), type_(type) {}
 

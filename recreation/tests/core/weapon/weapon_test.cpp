@@ -2,6 +2,8 @@
 #include "common/text/textscanner.h"
 #include "core/actor/actor.h"
 #include "core/actor/actorarchive.h"
+#include "core/actor/collisioninfo.h"
+#include "core/actor/collisiontype.h"
 #include "core/actor/demonactor.h"
 #include "core/actor/demonactortype.h"
 #include "core/ammo/ammotype.h"
@@ -287,11 +289,17 @@ TEST(CWeapon, AFrameTakesUpTheWeaponsTurn) {
     EXPECT_NEAR(world.y, 1.0F, 1e-6F);
 }
 
+TEST(CWeapon, NothingMeetsAWeapon) {
+    CTestClasses classes;
+    CTestWeapon weapon{classes.get()};
+    SCollisionInfo collision_info;
+    EXPECT_EQ(weapon.getCollisionType(&collision_info), ECollisionType::kNone);
+}
+
 TEST(CWeapon, TheFunctionsNotPortedYetQuit) {
     CTestClasses classes;
     CTestWeapon weapon{classes.get()};
     const NotPortedCalls calls = {
-        {"getCollisionType", [&] { static_cast<void>(weapon.getCollisionType(nullptr)); }},
         {"onPickup", [&] { weapon.onPickup(nullptr); }},
         {"pickup", [&] { weapon.pickup(nullptr); }},
         {"onDropped", [&] { weapon.onDropped(nullptr); }},
@@ -304,7 +312,7 @@ TEST(CWeapon, TheFunctionsNotPortedYetQuit) {
         {"renderAimBeam", [&] { weapon.renderAimBeam(); }},
         {"updateLighting", [&] { weapon.updateLighting(); }},
     };
-    EXPECT_EQ(calls.size(), 12U);
+    EXPECT_EQ(calls.size(), 11U);
     expectEachQuitsNotPorted("CWeapon", calls);
 }
 

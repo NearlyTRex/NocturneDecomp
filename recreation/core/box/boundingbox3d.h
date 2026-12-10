@@ -32,7 +32,8 @@ public:
                                          const common::CVector3f &ray_direction,
                                          common::CVector3f *out_normal) const;
     void reset();
-    int doesBoxIntersect(CBoundingBox3D *other);
+    // Whether the boxes overlap on every axis, touching counting.
+    [[nodiscard]] bool doesBoxIntersect(const CBoundingBox3D &other) const;
     // The largest of the max corner's coordinates.
     [[nodiscard]] float getMaximumBound() const;
     // Halfway between the corners.

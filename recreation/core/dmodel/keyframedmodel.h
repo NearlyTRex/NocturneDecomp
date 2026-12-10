@@ -56,8 +56,13 @@ public:
                                      common::CVector3f *output_normal) const;
     void intersectCylinder(int frame_index, SIntersectXZCylinder *cylinder,
                            common::CVector3f *transform_vector);
-    int getFloorHeight(int frame_index, common::CVector3f *position, float search_radius,
-                       float *out_height, common::CVector3f *transform_vector);
+    // Whether one of the frame's collision triangles, turned by the angles, stands under the
+    // cylinder down from the position, no lower than height, which then becomes the highest one
+    // stands, as floorUnderCylinder finds. The frame clamps to the model's. A model with no
+    // collision triangles is fatal.
+    [[nodiscard]] bool getFloorHeight(int frame_index, const common::CVector3f &position,
+                                      float search_radius, float &height,
+                                      const common::CVector3f &angles);
 
     [[nodiscard]] int getVertexCount() const;
     [[nodiscard]] int getFrameCount() const;
@@ -117,7 +122,8 @@ private:
     std::vector<CBoundingBox3D> frame_bounds_;
     std::vector<CDemonTriangle> collision_triangles_;
     int collision_triangle_count_ = 0;
-    // The turn the collision triangles were built at.
+    // The angles the collision triangles were built at, and their turn.
+    common::CVector3f collision_angles_;
     common::CMatrix3x3f collision_rotation_;
     int transparent_pixel_flag_ = 0;
     int disable_backface_culling_ = 0;

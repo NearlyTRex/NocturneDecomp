@@ -2,6 +2,8 @@
 
 #include "common/text/ascii.h"
 #include "core/actor/actorarchive.h"
+#include "core/actor/collisioninfo.h"
+#include "core/actor/collisiontype.h"
 #include "core/actor/demonactortype.h"
 #include "core/box/boundingbox3d.h"
 #include "core/trigger/triggercause.h"
@@ -199,6 +201,22 @@ void CTrigger::archiveFieldsByVersion(CActorArchive &actor_archive, int saved_ve
 
 void CTrigger::setTriggerSize(const common::CVector3f &trigger_size) {
     trigger_size_ = trigger_size;
+}
+
+// Met as its box by a shot when shots or damage set it off, and by its own laser when lasers
+// do; passed through by everything else. BW1 and BW3 also meet a fifth kind of ray, theirs
+// alone.
+// nocedit 0x005e0930
+// nocturne 0x00548410
+// bw2 0x005783a0
+ECollisionType CTrigger::getCollisionType(SCollisionInfo *collision_info) {
+    const bool shot =
+        collision_info->ray_type == ERayType::kShot &&
+        (trigger_cause_ == ETriggerCause::kBullet || trigger_cause_ == ETriggerCause::kDamage);
+    const bool lasered = collision_info->ray_type == ERayType::kLaser &&
+                         trigger_cause_ == ETriggerCause::kLaser &&
+                         laser_type_ == collision_info->laser_type;
+    return shot || lasered ? ECollisionType::kMesh : ECollisionType::kNone;
 }
 
 const common::CVector3f &CTrigger::getTriggerSize() const {

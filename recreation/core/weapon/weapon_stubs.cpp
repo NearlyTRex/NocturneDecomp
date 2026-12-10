@@ -15,10 +15,6 @@ namespace {
 
 } // namespace
 
-ECollisionType CWeapon::getCollisionType(SCollisionInfo * /*collision_info*/) {
-    notPorted("getCollisionType");
-}
-
 void CWeapon::onPickup(CDemonActor * /*owner*/) {
     notPorted("onPickup");
 }

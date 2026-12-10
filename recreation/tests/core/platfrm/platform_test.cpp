@@ -455,6 +455,26 @@ TEST_F(CPlatformProcessTest, MovingItGoesAlongByItsRateAndCarriesWhatIsAttached)
     EXPECT_FLOAT_EQ(crate_.getOrientation().y, 0.5F);
 }
 
+// The rider is left where it is, to move by the platform's move itself.
+TEST_F(CPlatformProcessTest, WhatStandsOnItIsGivenItsMoveAndTurn) {
+    CTestActor rider{kTestBaseType, classes_.get()};
+    common::CVector3f rider_place{.x = 1.0F, .y = 2.0F, .z = 3.0F};
+    common::CVector3f rider_turn{.y = 0.5F};
+    rider.setPositionAndOrientation(&rider_place, &rider_turn);
+    classes_.getSet().setGround(0.0F, &platform_, {.y = 1.0F});
+    static_cast<void>(rider.cylinderGroundCheck(1.0F, nullptr));
+    CTestActor bystander{kTestBaseType, classes_.get()};
+    classes_.getSet().setActors({&bystander, &rider});
+    read({.end = {.x = 4.0F}});
+    platform_.process(0.5F);
+    EXPECT_NEAR(rider.getPlatformPositionDelta().x, 1.0F, 1e-5F);
+    EXPECT_NEAR(rider.getPlatformPositionDelta().y, 0.0F, 1e-5F);
+    EXPECT_NEAR(rider.getPlatformPositionDelta().z, 0.0F, 1e-5F);
+    EXPECT_NEAR(rider.getPlatformOrientationDelta().y, 0.0F, 1e-5F);
+    EXPECT_EQ(rider.getLocation().position.x, 1.0F);
+    EXPECT_THAT(bystander.getPlatformPositionDelta(), ::testing::FieldsAre(0.0F, 0.0F, 0.0F));
+}
+
 TEST_F(CPlatformProcessTest, AStopEventStopsItWhereItIsWithItsStopSound) {
     raise("Halt");
     read({.stop_sound = "halt.wav", .end = {.x = 4.0F}, .param = 0.5F});

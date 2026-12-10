@@ -22,16 +22,18 @@ constexpr float kFromRayStart = -1.0F;
 
 } // namespace
 
-// Rays meet the collidable actors.
-// deferred: the actors ignored, collision with characters, exact collisions and the ray type
-//   cleared, with ignore, enableCollision, skipExactCollisions and setRayType
+// Rays meet the collidable actors, none passed by, and their exact triangles.
+// deferred: the ray type cleared, with setRayType
 // nocedit 0x00574180
 // nocturne 0x00511750
 // bw1 0x00559220
 // bw2 0x00537e00
 // bw3 0x0053ebe0
 void CDemonSet::init() {
-    rays_meet_actors_ = true;
+    ray_state_.rays_meet_actors = true;
+    ray_state_.ignored.clear();
+    ray_state_.characters_passed = false;
+    ray_state_.skip_exact_collisions = false;
 }
 
 // Rays pass through every actor until init.
@@ -41,7 +43,8 @@ void CDemonSet::init() {
 // bw2 0x00537e90
 // bw3 0x0053ec70
 void CDemonSet::disableIgnore() {
-    rays_meet_actors_ = false;
+    ray_state_.rays_meet_actors = false;
+    ray_state_.ignored.clear();
 }
 
 // The point's height, from a ray up through it from a unit below it to 150 above: where the ray
@@ -83,12 +86,10 @@ bool CDemonSet::testLineOcclusion(const common::CVector3f &start_pos,
 }
 
 // How far along the ray, up to max_t, it first meets a collidable actor; max_t when it meets
-// none, or while rays pass through actors, and 0 for a max_t of 0 or less. An actor whose
-// collision type is none is passed over.
+// none, or while rays pass through actors, and 0 for a max_t of 0 or less. An actor the set
+// passes by, or whose collision type is none, is passed over.
 // deferred: the met actor, its part and bone cleared, then kept with its normal and its ground
 //   type for the set's, with the collision's callers
-// deferred: the actors the set ignores, and characters while collision with them is on, passed
-//   over, with ignore and enableCollision
 // deferred: each actor's test against the ray, from min_t to the nearest met so far, with
 //   CDemonActor::rayIntersect
 // deferred: the deformable or keyframed model the actor's test fills into its collision info
@@ -101,13 +102,16 @@ bool CDemonSet::testLineOcclusion(const common::CVector3f &start_pos,
 // bw3 0x0053d270
 float CDemonSet::raycastAgainstActors(float /*min_t*/, const common::CVector3f & /*ray_origin*/,
                                       const common::CVector3f & /*ray_target*/, float max_t) const {
-    if (!rays_meet_actors_) {
+    if (!ray_state_.rays_meet_actors) {
         return max_t;
     }
     if (max_t <= 0.0F) {
         return 0.0F;
     }
     for (CDemonActor *actor : collidable_actors_) {
+        if (isActorIgnored(*actor)) {
+            continue;
+        }
         SCollisionInfo collision_info;
         if (actor->getCollisionType(&collision_info) != ECollisionType::kNone) {
             quitNotPorted("CDemonActor", "rayIntersect");

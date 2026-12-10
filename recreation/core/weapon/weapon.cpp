@@ -3,6 +3,7 @@
 #include "core/actor/actor.h"
 #include "core/actor/actor_functions.h"
 #include "core/actor/actorarchive.h"
+#include "core/actor/collisiontype.h"
 #include "core/actor/demonactortype.h"
 #include "core/ammo/ammotype.h"
 #include "core/box/actorphysicsbox.h"
@@ -160,6 +161,15 @@ int CWeapon::canPickup(CDemonActor *picker) {
 // nocedit 0x005ee490
 CDemonActor *CWeapon::getCarrier() {
     return carried_by_actor_;
+}
+
+// nocedit 0x005ee330
+// nocturne 0x00554250
+// bw1 0x005ad990
+// bw2 0x00589e40
+// bw3 0x0057b430
+ECollisionType CWeapon::getCollisionType(SCollisionInfo * /*collision_info*/) {
+    return ECollisionType::kNone;
 }
 
 void CWeapon::setModelName(std::string_view filename) {

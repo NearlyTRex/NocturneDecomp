@@ -8,6 +8,7 @@
 
 #include <cstdint>
 #include <initializer_list>
+#include <numbers>
 #include <span>
 #include <string>
 #include <type_traits>
@@ -57,9 +58,9 @@ TEST(CKeyFramedModel, PublicInterface) {
     static_assert(
         std::is_same_v<decltype(&CKeyFramedModel::intersectCylinder),
                        void (CKeyFramedModel::*)(int, SIntersectXZCylinder *, CVector3f *)>);
-    static_assert(
-        std::is_same_v<decltype(&CKeyFramedModel::getFloorHeight),
-                       int (CKeyFramedModel::*)(int, CVector3f *, float, float *, CVector3f *)>);
+    static_assert(std::is_same_v<decltype(&CKeyFramedModel::getFloorHeight),
+                                 bool (CKeyFramedModel::*)(int, const CVector3f &, float, float &,
+                                                           const CVector3f &)>);
 }
 
 MATCHER_P3(IsVector3i, x, y, z, "") {
@@ -257,6 +258,64 @@ TEST_F(CKeyFramedModelTest, ARayKeepsTheNearestTriangleItMeets) {
          "0,0,256\n1024,0,256\n1024,1024,256\n;\n0,3, 0,0,0, 1,0,0, 2,0,0\n"
          "0,3, 3,0,0, 4,0,0, 5,0,0\n");
     EXPECT_EQ(model_.intersectRay(0, {.x = 3.0F, .y = 1.0F, .z = 4.0F}, kDownFour, nullptr), 0.5F);
+}
+
+// A triangle level at y 0, from the origin 4 along x and 4 along z, wound both ways so one face
+// is a floor's back face.
+constexpr const char *kLevelFloor = "/\n5\n;\n3,2,0,0,1\n;\n1\n;\n0,0,0\n1024,0,0\n0,0,1024\n"
+                                    ";\n0,3, 0,0,0, 1,0,0, 2,0,0\n0,3, 0,0,0, 2,0,0, 1,0,0\n";
+// The far below a cylinder no ground has been found under yet.
+constexpr float kNoGround = -1e30F;
+
+TEST_F(CKeyFramedModelTest, ACylinderOverTheModelStandsOnItsFloorInAnyFrame) {
+    load(kLevelFloor);
+    for (const int frame : {0, -1, 5}) {
+        float height = kNoGround;
+        EXPECT_TRUE(
+            model_.getFloorHeight(frame, {.x = 1.0F, .y = 1.0F, .z = 1.0F}, 0.25F, height, {}));
+        EXPECT_EQ(height, 0.0F);
+    }
+}
+
+TEST_F(CKeyFramedModelTest, ACylinderBesideTheModelStandsOnNothing) {
+    load(kLevelFloor);
+    float height = kNoGround;
+    EXPECT_FALSE(model_.getFloorHeight(0, {.x = 10.0F, .y = 1.0F, .z = 10.0F}, 0.25F, height, {}));
+    EXPECT_EQ(height, kNoGround);
+}
+
+// Half a turn about x takes the floor to negative z, where it is stood on, and stays.
+TEST_F(CKeyFramedModelTest, TheFloorIsTurnedByNewAnglesAndKeptForTheSame) {
+    load(kLevelFloor);
+    const CVector3f half_turn{.x = std::numbers::pi_v<float>};
+    for (int i = 0; i < 2; ++i) {
+        float height = kNoGround;
+        EXPECT_TRUE(
+            model_.getFloorHeight(0, {.x = 1.0F, .y = 1.0F, .z = -1.0F}, 0.25F, height, half_turn));
+        EXPECT_NEAR(height, 0.0F, 1e-5F);
+    }
+}
+
+// Half a turn about z takes the floor to negative x, and then about y to negative z as well.
+TEST_F(CKeyFramedModelTest, TheFloorIsTurnedByANewTurnAboutYOrZAlone) {
+    load(kLevelFloor);
+    float height = kNoGround;
+    EXPECT_TRUE(model_.getFloorHeight(0, {.x = -1.0F, .y = 1.0F, .z = 1.0F}, 0.25F, height,
+                                      {.z = std::numbers::pi_v<float>}));
+    EXPECT_NEAR(height, 0.0F, 1e-5F);
+    height = kNoGround;
+    EXPECT_TRUE(model_.getFloorHeight(0, {.x = -1.0F, .y = 1.0F, .z = -1.0F}, 0.25F, height,
+                                      {.y = std::numbers::pi_v<float>}));
+    EXPECT_NEAR(height, 0.0F, 1e-5F);
+}
+
+TEST_F(CKeyFramedModelTest, AFloorHeightFromAModelWithoutCollisionTrianglesIsFatal) {
+    load("/\n5\n;\n3,1,0,0,1\n;\n0\n;\n0,0,0\n1024,0,0\n0,0,1024\n;\n0,3, 0,0,0, 1,0,0, 2,0,0\n");
+    float height = kNoGround;
+    EXPECT_THAT([&] { static_cast<void>(model_.getFloorHeight(0, {}, 1.0F, height, {})); },
+                ThrowsMessage<common::CFatalError>(
+                    StrEq("Tried to call CKeyFramedModel::getFloorHeight for model test.kfm but "
+                          "this model does not have a collision triangle list!")));
 }
 
 TEST_F(CKeyFramedModelTest, AModelOfNoFramesMeetsNoRay) {

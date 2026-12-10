@@ -1,3 +1,5 @@
+#include "core/actor/collisioninfo.h"
+#include "core/actor/collisiontype.h"
 #include "core/actor/demonactortype.h"
 #include "core/battery/battery.h"
 #include "core/dmodel/keyframedmodel.h"
@@ -81,6 +83,13 @@ TEST(CBattery, ABatteryIsReadWithItsModelAndTimes) {
     EXPECT_EQ(battery.getDischargeTime(), 20.0F);
 }
 
+TEST(CBattery, NothingMeetsABattery) {
+    CTestClasses classes;
+    CBattery battery{classes.get()};
+    SCollisionInfo collision_info;
+    EXPECT_EQ(battery.getCollisionType(&collision_info), ECollisionType::kNone);
+}
+
 TEST(CBattery, TheFunctionsNotPortedYetQuit) {
     CTestClasses classes;
     CBattery battery{classes.get()};
@@ -90,7 +99,6 @@ TEST(CBattery, TheFunctionsNotPortedYetQuit) {
         {"process", [&] { battery.process(0.0F); }},
         {"renderOpaque", [&] { static_cast<void>(battery.renderOpaque(owners.get())); }},
         {"getBoundingBox", [&] { static_cast<void>(battery.getBoundingBox(nullptr)); }},
-        {"getCollisionType", [&] { static_cast<void>(battery.getCollisionType(nullptr)); }},
         {"canPickup", [&] { static_cast<void>(battery.canPickup(nullptr)); }},
         {"pickup", [&] { battery.pickup(nullptr); }},
         {"onDropped", [&] { battery.onDropped(nullptr); }},

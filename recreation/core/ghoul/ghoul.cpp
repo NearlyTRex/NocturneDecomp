@@ -4,6 +4,7 @@
 #include "core/actor/actor.h"
 #include "core/actor/actorarchive.h"
 #include "core/actor/demonactortype.h"
+#include "core/actor/notported.h"
 #include "core/enemy/bipedbones.h"
 #include "core/skeleton/deformablemodel.h"
 #include "core/skeleton/deformablemodelinstance.h"
@@ -36,6 +37,7 @@ constexpr float kLatestSpasm = 10.0F;
 constexpr int kFewestLives = 1;
 constexpr int kMostLives = 3;
 constexpr float kGhoulRadius = 1.5F;
+constexpr float kGhoulGroundProbeRadius = 0.75F;
 
 // Seconds as 16.16, chopped as the original's round and FISTP leave them.
 int drawFixedSeconds(CActor &classes, float soonest, float latest) {
@@ -49,8 +51,8 @@ int drawFixedSeconds(CActor &classes, float soonest, float latest) {
 constinit const CDemonActorType CGhoul::kType =
     makeActorType("CGhoul", &CEnemy::kType, &CGhoul::create, kVersion);
 
-// deferred: the collision height, the detection range, the eating state, flinching, the stun,
-//   heal and stuck timers, the dark waypoint and going berserk, with CGhoul::process
+// deferred: the eating state, flinching, the stun, heal and stuck timers, the dark waypoint and
+//   going berserk, with CGhoul::process
 // deferred: chasing the hero netplay gives it rather than the local one (the decomp's
 //   nocturne_net_sim_target_for), with CGhoul::process
 // deferred: drawing the part a blow takes off from the simulation's random numbers rather than
@@ -65,6 +67,8 @@ CGhoul::CGhoul(CActor &classes)
       lives_left_(classes.getRandomInt(kFewestLives, kMostLives)) {
     getModel().init("guul.dfm");
     setCollisionRadius(kGhoulRadius);
+    setGroundProbeRadius(kGhoulGroundProbeRadius);
+    setDetectionRange(kEnemyDetectionRange);
 }
 
 // nocedit 0x004e8f10
@@ -167,6 +171,21 @@ int CGhoul::getSpasmCount() const {
 
 int CGhoul::getAriseTimer() const {
     return arise_timer_;
+}
+
+// A ghoul with no hero near, standing on nothing, waits.
+// deferred: its motion, footsteps, states, attacks and gore, with CCharacter::moveAndCollide,
+//   CCharacter::processMotion and the ghoul's states
+// nocedit 0x004e6600
+// nocturne 0x004a9270
+// bw1 0x004de330
+// bw2 0x004c1bb0
+// bw3 0x004c6eb0
+void CGhoul::process(float delta_time) {
+    if (!processCharacter(delta_time)) {
+        return;
+    }
+    quitNotPorted("CGhoul", "process");
 }
 
 } // namespace nocturne::core

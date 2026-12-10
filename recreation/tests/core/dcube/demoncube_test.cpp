@@ -28,10 +28,9 @@ TEST(CDemonCube, PublicInterface) {
                                              common::CVector3f &, std::uint32_t &) const>);
     static_assert(std::is_same_v<decltype(&CDemonCube::testCylinderCollision),
                                  void (CDemonCube::*)(SIntersectXZCylinder *)>);
-    static_assert(
-        std::is_same_v<decltype(&CDemonCube::testCylinderGroundCollision),
-                       int (CDemonCube::*)(common::CVector3f *, float, common::CVector3f *,
-                                           common::CVector3f *, std::uint32_t *)>);
+    static_assert(std::is_same_v<decltype(&CDemonCube::testCylinderGroundCollision),
+                                 bool (CDemonCube::*)(const common::CVector3f &, float, float &,
+                                                      common::CVector3f &, std::uint32_t &) const>);
 }
 
 TEST(CDemonCube, VoxelMemoryIsTwoEmptyCopies) {

@@ -11,8 +11,11 @@ CHero *closestHeroToPoint(CLocation *location);
 // Strictly within; a hero not made yet is passed over.
 [[nodiscard]] bool isAnyHeroWithinRadius(std::span<CHero *const> heroes,
                                          const common::CVector3f &point, float radius);
-int isAnyHeroWithinCylinder(common::CVector3f *point, float horizontal_radius,
-                            float vertical_tolerance);
+// Strictly within the radius across, and no further than the tolerance above or below; a hero
+// not made yet is passed over.
+[[nodiscard]] bool isAnyHeroWithinCylinder(std::span<CHero *const> heroes,
+                                           const common::CVector3f &point, float horizontal_radius,
+                                           float vertical_tolerance);
 CHeroPlaceholder *factoryFuncHeroPlaceholder();
 
 } // namespace nocturne::core

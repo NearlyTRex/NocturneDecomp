@@ -14,6 +14,7 @@
 #include "core/cloth/clothlist.h"
 #include "core/game/game.h"
 #include "core/npc/npc.h"
+#include "core/platfrm/platform.h"
 #include "core/skeleton/deformablemodelinstance.h"
 #include "tests/mocks/common/vector3fequal.h"
 #include "tests/mocks/core/actorrenderfixture.h"
@@ -29,6 +30,7 @@
 #include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/testactor.h"
 #include "tests/mocks/core/testclasses.h"
+#include "tests/mocks/core/testhero.h"
 #include "tests/mocks/engine/mockgameclock.h"
 #include "tests/mocks/sound/mocksfxplayer.h"
 
@@ -141,7 +143,7 @@ TEST(CCharacter, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CCharacter::needsPhysicsUpdate), int (CCharacter::*)()>);
     static_assert(std::is_same_v<decltype(&CCharacter::preProcess), void (CCharacter::*)()>);
     static_assert(
-        std::is_same_v<decltype(&CCharacter::processCharacter), int (CCharacter::*)(float)>);
+        std::is_same_v<decltype(&CCharacter::processCharacter), bool (CCharacter::*)(float)>);
     static_assert(std::is_same_v<decltype(&CCharacter::renderCharacter),
                                  void (CCharacter::*)(const SActorRenderOwners &)>);
     static_assert(
@@ -203,10 +205,14 @@ TEST(CCharacter, PublicInterface) {
         std::is_same_v<decltype(&CCharacter::playSoundWithCooldown), void (CCharacter::*)(char *)>);
 }
 
+// The ground height of a character that hasn't looked for it.
+constexpr float kNoGroundYet = 9999.0F;
+
 // A character of no class but its own, so its calls reach CCharacter's.
 class CTestCharacter : public CCharacter {
 public:
     using CCharacter::CCharacter;
+    using CCharacter::setRenderActive;
 
     [[nodiscard]] const CDemonActorType &getActorType() const override {
         return kType;
@@ -231,6 +237,16 @@ TEST(CCharacter, ACharacterStartsWithFullHealthCarryingNothing) {
     EXPECT_EQ(character.getSizeScale(), 1.0F);
     EXPECT_EQ(character.getTalkToMeEvent(), "");
     EXPECT_TRUE(character.getClothList().getFilenames().empty());
+}
+
+TEST(CCharacter, ACharacterLooksForItsGroundAUnitAboutAndMovesForAHeroTwentyByFifty) {
+    CTestClasses classes;
+    const CTestCharacter character(classes.get());
+    EXPECT_EQ(character.getGroundProbeRadius(), 1.0F);
+    EXPECT_EQ(character.getDetectionRange().min, 20.0F);
+    EXPECT_EQ(character.getDetectionRange().max, 50.0F);
+    EXPECT_EQ(character.getGroundHeight(), kNoGroundYet);
+    EXPECT_FALSE(character.isOnGround());
 }
 
 // An actor that says what carries it, and keeps what picks it up.
@@ -393,6 +409,113 @@ TEST_F(CCharacterArchiveTest, AHandPastTheTwoIsFatal) {
     }
 }
 
+// Mob, its bar always shown at 50 of 80 hit points and called The Mob, carrying nothing, over
+// ground one below.
+class CCharacterProcessTest : public CCharacterArchiveTest {
+protected:
+    CCharacterProcessTest() {
+        actor_set_.setGround(-1.0F, nullptr, {.y = 1.0F});
+        actor_mission_.setHeroes({&hero_});
+        hero_.setLocation({.position = {.x = 1000.0F}});
+    }
+
+    void readAlwaysShown() {
+        readAs(6, "50\n0\n\"\"\n\"(none)\"\n0\n{\n0\n}\n1\n2\n\"The Mob\"\n80\n");
+    }
+
+    CTestHero hero_{classes_};
+};
+
+TEST_F(CCharacterProcessTest, ACharacterWhoseBarIsAlwaysShownPostsItForTwoSeconds) {
+    readAlwaysShown();
+    static_cast<void>(character_.processCharacter(0.1F));
+    const CGame::SStatusLine *bar = game_.findStatusDisplay("the mob");
+    ASSERT_NE(bar, nullptr);
+    EXPECT_EQ(bar->value, 0.625F);
+    EXPECT_EQ(bar->timer, 2.0F);
+}
+
+TEST_F(CCharacterProcessTest, ACharacterWhoseBarIsntAlwaysShownPostsNone) {
+    readAs(6, "50\n0\n\"\"\n\"(none)\"\n0\n{\n0\n}\n1\n1\n\"The Mob\"\n80\n");
+    static_cast<void>(character_.processCharacter(0.1F));
+    EXPECT_EQ(game_.findStatusDisplay("The Mob"), nullptr);
+}
+
+TEST_F(CCharacterProcessTest, ACharacterDrawnIntoTheBackdropPostsItsBarButGoesNoFurther) {
+    readAlwaysShown();
+    character_.setRenderActive(true);
+    EXPECT_FALSE(character_.processCharacter(0.1F));
+    EXPECT_NE(game_.findStatusDisplay("The Mob"), nullptr);
+    EXPECT_TRUE(actor_set_.getGroundProbes().empty());
+}
+
+TEST_F(CCharacterProcessTest, ACharacterCarryingSomethingBeforeItKnowsItsGroundQuits) {
+    readAs(6, kCarryingFields);
+    character_.setup();
+    expectEachQuitsNotPorted(
+        "CCharacter",
+        {{"computePickup", [this] { static_cast<void>(character_.processCharacter(0.1F)); }}});
+}
+
+// Its ground is looked for a unit about its place, once.
+TEST_F(CCharacterProcessTest, ACharacterFindsItsGroundOnceAndWaitsWithNoHeroNear) {
+    character_.setLocation({.position = {.x = 1.0F, .y = 2.0F, .z = 3.0F}});
+    EXPECT_FALSE(character_.processCharacter(0.1F));
+    EXPECT_FALSE(character_.processCharacter(0.1F));
+    ASSERT_EQ(actor_set_.getGroundProbes().size(), 1U);
+    EXPECT_THAT(actor_set_.getGroundProbes()[0].position, ::testing::FieldsAre(1.0F, 2.0F, 3.0F));
+    EXPECT_EQ(actor_set_.getGroundProbes()[0].radius, 1.0F);
+    EXPECT_EQ(character_.getGroundHeight(), -1.0F);
+    EXPECT_FALSE(character_.isOnGround());
+}
+
+// Placed again, it looks again.
+TEST_F(CCharacterProcessTest, APlacedCharacterLooksForItsGroundAgain) {
+    static_cast<void>(character_.processCharacter(0.1F));
+    common::CVector3f place{.y = 5.0F};
+    common::CVector3f turn;
+    character_.setPositionAndOrientation(&place, &turn);
+    EXPECT_EQ(character_.getGroundHeight(), kNoGroundYet);
+    static_cast<void>(character_.processCharacter(0.1F));
+    EXPECT_EQ(actor_set_.getGroundProbes().size(), 2U);
+}
+
+TEST_F(CCharacterProcessTest, ACharacterWithinAHundredthAboveItsGroundIsOnIt) {
+    character_.setLocation({.position = {.y = -0.991F}});
+    static_cast<void>(character_.processCharacter(0.1F));
+    EXPECT_TRUE(character_.isOnGround());
+}
+
+TEST_F(CCharacterProcessTest, APlatformRaisesTheCharacterByItsRiseOnce) {
+    character_.setLocation({.position = {.y = 1.0F}});
+    character_.setPlatformDeltas({.x = 4.0F, .y = 2.0F}, {.y = 0.5F});
+    static_cast<void>(character_.processCharacter(0.1F));
+    EXPECT_EQ(character_.getLocation().position.y, 3.0F);
+    EXPECT_EQ(character_.getLocation().position.x, 0.0F);
+    EXPECT_THAT(character_.getPlatformPositionDelta(), ::testing::FieldsAre(4.0F, 0.0F, 0.0F));
+    EXPECT_EQ(actor_set_.getGroundProbes()[0].position.y, 3.0F);
+}
+
+// On a platform the ground moves, so it is looked for every frame.
+TEST_F(CCharacterProcessTest, ACharacterOnAPlatformLooksForItsGroundEachFrameAndMoves) {
+    CPlatform platform{classes_};
+    actor_set_.setGround(-1.0F, &platform, {.y = 1.0F});
+    EXPECT_TRUE(character_.processCharacter(0.1F));
+    EXPECT_TRUE(character_.processCharacter(0.1F));
+    EXPECT_EQ(actor_set_.getGroundProbes().size(), 2U);
+}
+
+// Within 50 across and 20 above or below.
+TEST_F(CCharacterProcessTest, ACharacterWithAHeroNearMoves) {
+    hero_.setLocation({.position = {.x = 49.0F, .y = 20.0F}});
+    EXPECT_TRUE(character_.processCharacter(0.1F));
+}
+
+TEST_F(CCharacterProcessTest, ACharacterWithAHeroTooFarAboveWaits) {
+    hero_.setLocation({.position = {.y = 20.5F}});
+    EXPECT_FALSE(character_.processCharacter(0.1F));
+}
+
 // A character holds no victim to let go of, so placing it is the actor's placing.
 TEST(CCharacter, PlacingACharacterMovesAndTurnsIt) {
     CTestClasses classes;
@@ -513,7 +636,6 @@ TEST_F(CCharacterDeathStateTest, SightPassesThroughACharacterAndAnythingPassesTh
 // A character with a unit box from its place, which the test can mark as drawn into the backdrop.
 class CBackdropCharacter : public CTestCharacter {
 public:
-    using CCharacter::setRenderActive;
     using CTestCharacter::CTestCharacter;
 
     CBoundingBox3D *getBoundingBox(CBoundingBox3D *out_box) override {

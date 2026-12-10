@@ -15,10 +15,6 @@ namespace {
 
 } // namespace
 
-void CGhoul::process(float /*delta_time*/) {
-    notPorted("process");
-}
-
 int CGhoul::getTargetPoints(common::CVector3f * /*out_points_array*/) {
     notPorted("getTargetPoints");
 }
