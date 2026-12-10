@@ -140,6 +140,7 @@ public:
     [[nodiscard]] EBoneUpdateMode getBoneUpdateMode() const;
     // Gathered as the motions play, none to start with.
     [[nodiscard]] const common::CVector3f &getAccumulatedRootMotion() const;
+    void setAccumulatedRootMotion(const common::CVector3f &root_motion);
     void setBoneUpdateMode(EBoneUpdateMode mode);
     [[nodiscard]] EPartVisibility getPartVisibility(std::size_t part) const;
     void setPartVisibility(std::size_t part, EPartVisibility visibility);

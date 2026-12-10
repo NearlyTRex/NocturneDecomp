@@ -1,6 +1,7 @@
 #include "common/math/vector3f.h"
 #include "core/dcube/demoncube.h"
 #include "core/dtrace/demonraytrace.h"
+#include "core/dtrace/dtrace.h"
 #include "tests/mocks/core/geofile.h"
 #include "tests/mocks/engine/podfixture.h"
 
@@ -134,6 +135,45 @@ TEST_F(CDemonRaytraceGroundTest, WithNoFloorStraightDownTheGroundIsTenBelowAndLe
         EXPECT_TRUE(ground.normal.equals({.x = 0, .y = 1, .z = 0}));
         EXPECT_EQ(ground.ground_type, 1);
     }
+}
+
+// A grid of one cube, 8 by 16 by 24, with a wall across x 5 facing along x, as the sweep meets
+// a wall's back face.
+class CDemonRaytraceSweepTest : public engine::CPodFixture {
+protected:
+    CDemonRaytraceSweepTest() {
+        SGeoCube cube;
+        cube.vertices = {
+            {.x = 5, .y = 0, .z = 2}, {.x = 5, .y = 0, .z = 22}, {.x = 5, .y = 15, .z = 12}};
+        cube.vertex_count = 3;
+        cube.triangles = {{.indices = {0, 1, 2},
+                           .normal = {.x = 1, .y = 0, .z = 0},
+                           .plane_distance = 5.0F,
+                           .dominant_axis = 0}};
+        cube.triangle_count = 1;
+        givenFile("data\\set.geo", geoFile(4, {.x = 1, .y = 1, .z = 1}, {cube},
+                                           {.x = 8.0F, .y = 16.0F, .z = 24.0F}));
+        EXPECT_TRUE(raytrace_.loadAndSyncWithGeoFile("set.geo"));
+    }
+
+    CDemonRaytrace raytrace_{dosio_};
+};
+
+// The sweep reaches past the grid, whose cells beyond it hold nothing, and meets the wall where
+// it crosses the cylinder's top.
+TEST_F(CDemonRaytraceSweepTest, ASweptCylinderMeetsTheWallsInTheCubesItPasses) {
+    SIntersectXZCylinder cylinder =
+        initIntersectionCylinder(1.0F, 12.0F, 10.0F, 0.0F, 1.0F, 1.0F, 3.0F);
+    raytrace_.testCylinderCollision(cylinder);
+    EXPECT_FLOAT_EQ(cylinder.closest_t, 0.3F);
+    EXPECT_FLOAT_EQ(cylinder.push_normal.x, -1.0F);
+}
+
+TEST_F(CDemonRaytraceSweepTest, ASweepAwayFromTheWallMeetsNothing) {
+    SIntersectXZCylinder cylinder =
+        initIntersectionCylinder(1.0F, 12.0F, -10.0F, -1.0F, 1.0F, 1.0F, 3.0F);
+    raytrace_.testCylinderCollision(cylinder);
+    EXPECT_EQ(cylinder.closest_t, SIntersectXZCylinder::kNothingMet);
 }
 
 } // namespace

@@ -233,17 +233,24 @@ public:
     int testVoxelRaycast(common::CVector3f *start_pos, common::CVector3f *end_pos);
     float raycast(common::CVector3f *ray_origin, common::CVector3f *ray_target);
     float iterativeRaycast(common::CVector3f *start_pos, common::CVector3f *direction);
-    int testOBBCylinderCollision(SIntersectXZCylinder *cylinder, CBoundingBox3D *bounding_box,
-                                 common::CVector3f *position,
-                                 common::CMatrix3x3f *orientation_matrix);
+    // Whether the swept cylinder meets the box, turned and placed, nearer than the nearest it had
+    // met, which it then keeps.
+    static bool testOBBCylinderCollision(SIntersectXZCylinder &cylinder,
+                                         const CBoundingBox3D &bounding_box,
+                                         const common::CVector3f &position,
+                                         const common::CMatrix3x3f &orientation_matrix);
+    // How far along its sweep, 0 to 1, the cylinder first meets the geometry or an actor the set
+    // doesn't pass by; past 1 when it meets nothing, and below 0 when it starts within an actor's
+    // cylinder, by how far it must be pushed out. The actor met and the way the cylinder is
+    // pushed back are kept.
     float testCylinderCollision(float start_x, float start_z, float dir_x, float dir_z,
-                                float radius, float bottom_y, float top_y);
+                                float radius, float bottom_y, float top_y) override;
     // Five deep; a sixth, or a pop with none kept, is fatal.
     void pushRaytraceState() override;
     void popRaytraceState() override;
     // Actors are met as their shapes from now on, not their exact triangles.
     void skipExactCollisions();
-    void init();
+    void init() override;
     // Ten at most; more is fatal. Nothing while rays pass through every actor.
     void ignore(CDemonActor *actor) override;
     void disableIgnore();
@@ -464,6 +471,10 @@ private:
     // Whether the actor, met as its collision type, stands under the cylinder down from top no
     // lower than the ground found so far at height, which then becomes how high it stands; the
     // way it faces is kept.
+    // Whether the swept cylinder meets the actor, met as its collision type, nearer than the
+    // nearest it had met, which it then keeps.
+    static bool actorMeetsCylinder(CDemonActor &actor, const SCollisionInfo &collision_info,
+                                   ECollisionType collision_type, SIntersectXZCylinder &cylinder);
     bool actorFloorHeight(CDemonActor &actor, const SCollisionInfo &collision_info,
                           ECollisionType collision_type, const common::CVector3f &top, float radius,
                           float &height);

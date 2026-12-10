@@ -1,11 +1,15 @@
 #include "core/dtri/dtri.h"
 
 #include "common/math/vector3f.h"
+#include "core/dtrace/dtrace.h"
 #include "core/dtri/demontriangle.h"
 
+#include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <utility>
 
 namespace nocturne::core {
@@ -76,6 +80,233 @@ float rayTriangleIntersection(const CDemonTriangle &triangle, const common::CVec
                                .dominant_axis = static_cast<std::uint32_t>(triangle.dominant_axis)};
     return rayMeetsTriangle(plane, triangle.vertex1, triangle.vertex2, triangle.vertex3, ray_origin,
                             ray_direction);
+}
+
+namespace {
+
+// The cylinder's push back from the edge it has just met, which becomes the nearest it has met.
+void pushBackFromEdge(SIntersectXZCylinder &cylinder) {
+    cylinder.push_normal = {
+        .x = ((cylinder.dir_x * cylinder.param_t) + cylinder.center_x) - cylinder.intersect_x,
+        .y = 0.0F,
+        .z = ((cylinder.dir_z * cylinder.param_t) + cylinder.center_z) - cylinder.intersect_z};
+    cylinder.closest_t = cylinder.param_t;
+}
+
+} // namespace
+
+// The circle's leading point meets the edge's line first; past the edge's ends, its end is met as
+// a point. The sweep's fraction is kept also when the end is met too far along.
+// The cube's intersectXZCylinder is the same function.
+// unverified: worked in floats where the original kept the x87's precision, against a
+//   machine-code oracle
+// nocedit 0x0049aa00
+// nocturne 0x0046c820
+// bw1 0x00490150
+// bw2 0x00477c60
+// bw3 0x00478cd0
+// nocedit 0x004556b0
+// nocturne 0x004493a0
+// bw1 0x00456340
+// bw2 0x00444c90
+// bw3 0x00452490
+bool cylinderEdgeIntersection(SIntersectXZCylinder &cylinder) {
+    const float edge_z = cylinder.edge_z2 - cylinder.edge_z1;
+    const float edge_x = cylinder.edge_x2 - cylinder.edge_x1;
+    const float length_squared = (edge_x * edge_x) + (edge_z * edge_z);
+    if (!(length_squared > 0.0F)) {
+        return false;
+    }
+    const float inverse = 1.0F / std::sqrt(length_squared);
+    // The edge's normal, turned away from the circle's middle.
+    float out_x = -edge_z * inverse;
+    float out_z = edge_x * inverse;
+    if (((cylinder.center_z - cylinder.edge_z1) * out_z) +
+            ((cylinder.center_x - cylinder.edge_x1) * out_x) >
+        0.0F) {
+        out_x = -out_x;
+        out_z = -out_z;
+    }
+    const float approach = (cylinder.dir_z * out_z) + (cylinder.dir_x * out_x);
+    if (approach <= 0.0F) {
+        return false;
+    }
+    const float edge_distance = (cylinder.edge_z1 * out_z) + (cylinder.edge_x1 * out_x);
+    if (edge_distance < (cylinder.center_z * out_z) + (cylinder.center_x * out_x)) {
+        return false;
+    }
+    const float lead_x = (out_x * cylinder.radius) + cylinder.center_x;
+    const float lead_z = (out_z * cylinder.radius) + cylinder.center_z;
+    const float gap = edge_distance - ((lead_z * out_z) + (lead_x * out_x));
+    if (approach < gap) {
+        return false;
+    }
+    const float along = gap / approach;
+    if (cylinder.closest_t <= along) {
+        return false;
+    }
+    cylinder.intersect_x = (cylinder.dir_x * along) + lead_x;
+    cylinder.intersect_z = (cylinder.dir_z * along) + lead_z;
+    cylinder.param_clamped = std::abs(edge_x) <= std::abs(edge_z)
+                                 ? (cylinder.intersect_z - cylinder.edge_z1) / edge_z
+                                 : (cylinder.intersect_x - cylinder.edge_x1) / edge_x;
+    if (cylinder.param_clamped >= 0.0F && cylinder.param_clamped <= 1.0F) {
+        cylinder.param_t = std::max(along, 0.0F);
+        return true;
+    }
+    if (cylinder.param_clamped >= 0.0F) {
+        cylinder.param_clamped = 1.0F;
+        cylinder.intersect_x = cylinder.edge_x2;
+        cylinder.intersect_z = cylinder.edge_z2;
+    } else {
+        cylinder.param_clamped = 0.0F;
+        cylinder.intersect_x = cylinder.edge_x1;
+        cylinder.intersect_z = cylinder.edge_z1;
+    }
+    // Where the circle's rim, swept, first passes over the end.
+    const float to_x = cylinder.intersect_x - cylinder.center_x;
+    const float to_z = cylinder.intersect_z - cylinder.center_z;
+    const float sweep_squared =
+        (cylinder.dir_z * cylinder.dir_z) + (cylinder.dir_x * cylinder.dir_x);
+    const float slope = ((cylinder.dir_z * to_z) + (cylinder.dir_x * to_x)) * -2.0F;
+    const float discriminant =
+        (slope * slope) - (sweep_squared * 4.0F *
+                           (((to_z * to_z) + (to_x * to_x)) - (cylinder.radius * cylinder.radius)));
+    if (!(discriminant >= 0.0F)) {
+        return false;
+    }
+    cylinder.param_t = (-slope - std::sqrt(discriminant)) / (sweep_squared * 2.0F);
+    return cylinder.param_t >= 0.0F && cylinder.param_t <= 1.0F &&
+           cylinder.param_t < cylinder.closest_t;
+}
+
+// The cube's intersectXZCylinderWithHeight is the same function.
+// nocedit 0x0049ace0
+// nocturne 0x0046cb00
+// bw1 0x00490430
+// bw2 0x00477f40
+// bw3 0x00478fb0
+// nocedit 0x00455990
+// nocturne 0x00449680
+// bw1 0x00456620
+// bw2 0x00444f70
+// bw3 0x00452770
+bool cylinderEdgeTestWithHeight(SIntersectXZCylinder &cylinder, const common::CVector3f &start,
+                                const common::CVector3f &end) {
+    cylinder.edge_x1 = start.x;
+    cylinder.edge_z1 = start.z;
+    cylinder.edge_x2 = end.x;
+    cylinder.edge_z2 = end.z;
+    if (!cylinderEdgeIntersection(cylinder)) {
+        return false;
+    }
+    const float height = ((end.y - start.y) * cylinder.param_clamped) + start.y;
+    const bool within_height = cylinder.bottom_y < height && height < cylinder.top_y;
+    if (!within_height) {
+        return false;
+    }
+    pushBackFromEdge(cylinder);
+    return true;
+}
+
+namespace {
+
+// Whether the swept cylinder meets the line where the triangle crosses the height, between the
+// corners on either side of it.
+bool slicedEdgeMet(const std::array<common::CVector3f, 3> &corners,
+                   const std::array<bool, 3> &beyond, float height,
+                   SIntersectXZCylinder &cylinder) {
+    std::array<float, 3> crossing_x{};
+    std::array<float, 3> crossing_z{};
+    std::size_t crossings = 0;
+    for (std::size_t i = 0; i < corners.size(); ++i) {
+        const std::size_t next = (i + 1) % corners.size();
+        if (beyond[i] == beyond[next]) {
+            continue;
+        }
+        const common::CVector3f &from = corners[i];
+        const common::CVector3f &to = corners[next];
+        const float along = (height - from.y) / (to.y - from.y);
+        crossing_x[crossings] = ((to.x - from.x) * along) + from.x;
+        crossing_z[crossings] = ((to.z - from.z) * along) + from.z;
+        ++crossings;
+    }
+    if (crossings < 2) {
+        return false;
+    }
+    cylinder.edge_x1 = crossing_x[0];
+    cylinder.edge_z1 = crossing_z[0];
+    cylinder.edge_x2 = crossing_x[1];
+    cylinder.edge_z2 = crossing_z[1];
+    if (!cylinderEdgeIntersection(cylinder)) {
+        return false;
+    }
+    pushBackFromEdge(cylinder);
+    return true;
+}
+
+} // namespace
+
+// The corners are ordered along the sweep; a triangle wholly behind or beyond the sweep's reach,
+// or wholly above or below the cylinder, isn't met. A face turned up is met where it crosses the
+// cylinder's top, one turned down where it crosses its bottom; failing those, the two edges from
+// the corner nearest along the sweep are each tested where they cross the cylinder.
+bool sweptCylinderMeetsTriangle(const common::CVector3f &normal,
+                                const std::array<common::CVector3f, 3> &corners,
+                                SIntersectXZCylinder &cylinder) {
+    if ((normal.z * cylinder.dir_z) + (normal.x * cylinder.dir_x) <= 0.0F) {
+        return false;
+    }
+    std::array<float, 3> along{};
+    for (std::size_t i = 0; i < corners.size(); ++i) {
+        along[i] = (corners[i].x * cylinder.dir_x) + (corners[i].z * cylinder.dir_z);
+    }
+    std::size_t nearest = 0;
+    std::size_t middle = 1;
+    std::size_t furthest = 2;
+    if (along[middle] < along[nearest]) {
+        std::swap(nearest, middle);
+    }
+    if (along[furthest] < along[middle]) {
+        std::swap(middle, furthest);
+    }
+    if (along[middle] < along[nearest]) {
+        std::swap(nearest, middle);
+    }
+    if (along[furthest] < cylinder.sweep_slab_near || cylinder.sweep_slab_far < along[nearest]) {
+        return false;
+    }
+    std::array<bool, 3> above{};
+    std::array<bool, 3> below{};
+    for (std::size_t i = 0; i < corners.size(); ++i) {
+        above[i] = cylinder.top_y <= corners[i].y;
+        below[i] = corners[i].y <= cylinder.bottom_y;
+    }
+    if (std::ranges::all_of(above, std::identity{}) ||
+        std::ranges::all_of(below, std::identity{})) {
+        return false;
+    }
+    if (normal.y >= 0.0F && slicedEdgeMet(corners, above, cylinder.top_y, cylinder)) {
+        return true;
+    }
+    if (normal.y <= 0.0F && slicedEdgeMet(corners, below, cylinder.bottom_y, cylinder)) {
+        return true;
+    }
+    const bool toward_middle =
+        cylinderEdgeTestWithHeight(cylinder, corners[nearest], corners[middle]);
+    const bool toward_furthest =
+        cylinderEdgeTestWithHeight(cylinder, corners[nearest], corners[furthest]);
+    return toward_middle || toward_furthest;
+}
+
+// nocedit 0x0049ad80
+// nocturne 0x0046cba0
+// bw1 0x004904d0
+// bw2 0x00477fe0
+// bw3 0x00479050
+void cylinderTriangleTest(const CDemonTriangle &triangle, SIntersectXZCylinder &cylinder) {
+    static_cast<void>(sweptCylinderMeetsTriangle(
+        triangle.normal, {triangle.vertex1, triangle.vertex2, triangle.vertex3}, cylinder));
 }
 
 // The edge's points at t from 0 to 1 that lie on the circle are where |start + t * edge|, in x

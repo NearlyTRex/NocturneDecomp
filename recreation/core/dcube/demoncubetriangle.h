@@ -28,6 +28,10 @@ public:
     [[nodiscard]] bool triangleCylinderCollision(std::span<const common::CVector3f> vertices,
                                                  const common::CVector3f &cylinder_center,
                                                  float cylinder_radius, float &height) const;
+    // Whether the swept cylinder meets the triangle nearer than the nearest it has met, as
+    // sweptCylinderMeetsTriangle finds. The vertices are the cube's.
+    bool intersectsSweptCylinder(std::span<const common::CVector3f> vertices,
+                                 SIntersectXZCylinder &cylinder) const;
     // As the file gives them, unchecked against the cube's vertex count.
     [[nodiscard]] const std::array<int, 3> &getVertexIndices() const;
     [[nodiscard]] const common::CVector3f &getNormal() const;

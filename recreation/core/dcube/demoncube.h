@@ -58,7 +58,9 @@ public:
                                               const common::CVector3f &ray_direction,
                                               common::CVector3f &hit_normal,
                                               std::uint32_t &hit_material) const;
-    void testCylinderCollision(SIntersectXZCylinder *cylinder);
+    // Each of the cube's triangles is tested against the swept cylinder, which keeps the nearest
+    // met.
+    void testCylinderCollision(SIntersectXZCylinder &cylinder) const;
     // Whether one of the cube's triangles stands under the cylinder down from its center, no
     // lower than height, which then becomes the highest one stands; the last met gives its
     // normal, turned to face up, and its ground type.

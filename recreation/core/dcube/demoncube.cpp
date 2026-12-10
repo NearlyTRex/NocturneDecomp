@@ -136,8 +136,8 @@ std::span<const CDemonCubeTriangle> CDemonCube::getTriangles() const {
 
 // The first of two triangles met as near is kept. The original also checked each was met within
 // the ray, which the triangle's own test already makes so.
-// deferred: the met triangle's corners kept for the collision's callers (the original's
-//   g_TempNormal0 to 2), with CCharacter::moveAndCollide
+// deferred: the met triangle's corners kept for the collision's drawing (the original's
+//   g_TempNormal0 to 2), with CCharacter::renderCollision
 // nocedit 0x004578f0
 // nocturne 0x0044b290
 // bw1 0x00458210
@@ -165,9 +165,22 @@ float CDemonCube::rayIntersectTriangles(const common::CVector3f &ray_origin,
     return nearest;
 }
 
+// deferred: the last triangle met's corners kept for the collision's drawing (the original's
+//   g_TempNormal0 to 2), with CCharacter::renderCollision
+// nocedit 0x00457a90
+// nocturne 0x0044b430
+// bw1 0x004583d0
+// bw2 0x00446d20
+// bw3 0x00454520
+void CDemonCube::testCylinderCollision(SIntersectXZCylinder &cylinder) const {
+    for (const CDemonCubeTriangle &triangle : triangles_) {
+        static_cast<void>(triangle.intersectsSweptCylinder(vertices_, cylinder));
+    }
+}
+
 // Every triangle is tested, each raising the height it is tested against.
-// deferred: the met triangle's corners kept for the collision's callers (the original's
-//   g_TempNormal0 to 2), with CCharacter::moveAndCollide
+// deferred: the met triangle's corners kept for the collision's drawing (the original's
+//   g_TempNormal0 to 2), with CCharacter::renderCollision
 // nocedit 0x00457b60
 // nocturne 0x0044b500
 // bw1 0x004584a0

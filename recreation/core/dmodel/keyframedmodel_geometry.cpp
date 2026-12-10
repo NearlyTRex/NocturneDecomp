@@ -222,6 +222,34 @@ float CKeyFramedModel::intersectRay(int frame_index, const common::CVector3f &ra
     return nearest;
 }
 
+// The collision triangles are built again first when the angles have changed since; the
+// original did so before finding it had none.
+// nocedit 0x00478650
+// nocturne 0x00453e10
+// bw1 0x00468160
+// bw2 0x0044f580
+// bw3 0x00461e00
+void CKeyFramedModel::intersectCylinder(int frame_index, SIntersectXZCylinder &cylinder,
+                                        const common::CVector3f &angles) {
+    frame_index = std::max(std::min(frame_index, frame_count_ - 1), 0);
+    if (collision_triangles_.empty()) {
+        common::displayErrorAndQuit(
+            std::format("Tried to call CKeyFramedModel::intersectCylinderXZ for model {} but this "
+                        "model does not have a collision triangle list!",
+                        model_filename_));
+    }
+    if (collision_angles_.x != angles.x || collision_angles_.y != angles.y ||
+        collision_angles_.z != angles.z) {
+        populateCollisionList(angles);
+    }
+    for (const CDemonTriangle &triangle :
+         getCollisionTriangles().subspan(static_cast<std::size_t>(frame_index) *
+                                             static_cast<std::size_t>(collision_triangle_count_),
+                                         static_cast<std::size_t>(collision_triangle_count_))) {
+        cylinderTriangleTest(triangle, cylinder);
+    }
+}
+
 // The collision triangles are built again first when the angles have changed since.
 // nocedit 0x00478740
 // nocturne 0x00453f00

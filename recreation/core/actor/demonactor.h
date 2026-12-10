@@ -148,8 +148,11 @@ public:
     // Each angle brought to within pi, and the transforms turned by them from here on.
     void updateOrientationMatrix();
     common::CVector3f *transformVector(common::CVector3f *output, common::CVector3f *input);
+    // Turned back by the orientation as last updated.
     common::CVector3f *inverseTransformVector(common::CVector3f *output_vector,
                                               common::CVector3f *input_vector);
+    // The turn the orientation last updated to.
+    [[nodiscard]] const common::CMatrix3x3f &getOrientationMatrix() const;
     // Turned by the orientation as last updated, then moved to the actor's position.
     common::CVector3f *localToWorldPoint(common::CVector3f *output_world_point,
                                          common::CVector3f *input_local_point);

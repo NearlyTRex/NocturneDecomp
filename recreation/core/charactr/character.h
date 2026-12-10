@@ -92,8 +92,11 @@ public:
     int walkToPoint(common::CVector3f *target_pos, CPathMap *path_map, common::CVector3f *direction,
                     float min_distance, float max_distance);
     void turnTowardPoint(common::CVector3f *target);
-    void moveAndCollide(common::CVector3f *velocity);
-    int needsPhysicsUpdate();
+    // Moved by the velocity, in its own frame, against the set, then put on its ground.
+    void moveAndCollide(const common::CVector3f &velocity);
+    // Whether it still needs moving: not while standing still on its ground.
+    [[nodiscard]] bool needsPhysicsUpdate();
+    // The turn gathered over the frame taken.
     void preProcess();
     // The frame's start for every character: its health bar posted when it is always shown, its
     // ground found again when it doesn't know it or stands on a platform, which raises it with the
@@ -124,7 +127,8 @@ public:
     void computeBoundingBox();
     void findSomethingToLookAt(float delta_time, int disable_search);
     void setLookAtTarget(CDemonActor *target);
-    void setOrientation(common::UOrientationVector *orientation);
+    // Turned to the orientation, the frame's root motion and move turning with it.
+    void setCharacterOrientation(const common::CVector3f &orientation);
     void applyGestureLookAt(float delta_time);
     int updateWanderToWaypoint(float delta_time, char *pattern);
     int advanceLayerAction(float *remaining_time, int target_bone_index);
@@ -132,7 +136,8 @@ public:
     float getLayerActionBlendWeight(int state_index);
     void chooseNextLayerAction(int layer_action_index);
     void processSmoking(float delta_time);
-    int processMotion(int bone_index);
+    // A motion's signal: a foot landing steps, louder running.
+    int processMotion(int signal);
     int moveOutOfHeroWay(float delta_time);
     void playSoundWithCooldown(char *sound_name);
 
@@ -161,6 +166,16 @@ public:
     // How high the ground under it stands, and whether it is on it.
     [[nodiscard]] float getGroundHeight() const;
     [[nodiscard]] bool isOnGround() const;
+    // How fast it rose or fell as it last moved.
+    [[nodiscard]] const common::CVector3f &getVelocity() const;
+    // How far it is moved this frame besides its motion, in its own frame.
+    [[nodiscard]] const common::CVector3f &getPositionDelta() const;
+    void setPositionDelta(const common::CVector3f &position_delta);
+    // The turn gathered over the frame, which preProcess takes.
+    [[nodiscard]] float getTurnAngleAccumulator() const;
+    void setTurnAngleAccumulator(float turn_angle);
+    // The first actor its last move met; null for none.
+    [[nodiscard]] CDemonActor *getLastCollisionActor() const;
 
     // How near a hero must come for a character standing on nothing to move: within max across,
     // and min above or below.
@@ -242,6 +257,11 @@ private:
     // The original's closest distance threshold: kNoFloor until the ground is found.
     float ground_height_ = kNoFloor;
     bool on_ground_ = false;
+    common::CVector3f velocity_;
+    common::CVector3f position_delta_;
+    float turn_angle_accumulator_ = 0.0F;
+    // The original's g_LastCollisionActor.
+    CDemonActor *last_collision_actor_ = nullptr;
     float ground_probe_radius_ = kDefaultGroundProbeRadius;
     SDetectionRange detection_range_ = kDefaultDetectionRange;
 };

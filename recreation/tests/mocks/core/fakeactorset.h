@@ -145,6 +145,29 @@ public:
         return ground_height_;
     }
 
+    float testCylinderCollision(float start_x, float start_z, float dir_x, float dir_z,
+                                float radius, float bottom_y, float top_y) override {
+        sweeps_.push_back({.start_x = start_x,
+                           .start_z = start_z,
+                           .dir_x = dir_x,
+                           .dir_z = dir_z,
+                           .radius = radius,
+                           .bottom_y = bottom_y,
+                           .top_y = top_y});
+        if (sweeps_.size() > sweep_results_.size()) {
+            return kNothingSwept;
+        }
+        const SSweepResult &result = sweep_results_[sweeps_.size() - 1];
+        collision_actor_ = result.actor;
+        collision_normal_ = result.normal;
+        return result.along;
+    }
+
+    void init() override {
+        ++inits_;
+        ignored_.clear();
+    }
+
     [[nodiscard]] CDemonActor *getCollisionActor() const override {
         return collision_actor_;
     }
@@ -158,6 +181,40 @@ public:
         common::CVector3f position;
         float radius = 0.0F;
     };
+
+    // A sweep asked of the set.
+    struct SSweep {
+        float start_x = 0.0F;
+        float start_z = 0.0F;
+        float dir_x = 0.0F;
+        float dir_z = 0.0F;
+        float radius = 0.0F;
+        float bottom_y = 0.0F;
+        float top_y = 0.0F;
+    };
+
+    // What a sweep finds: how far along it something is met, the actor met and the push back.
+    struct SSweepResult {
+        float along = 0.0F;
+        CDemonActor *actor = nullptr;
+        common::CVector3f normal;
+    };
+
+    // How far along a sweep that meets nothing meets it.
+    static constexpr float kNothingSwept = 1.01F;
+
+    // What each sweep in turn finds; those past the last meet nothing.
+    void setSweepResults(std::vector<SSweepResult> results) {
+        sweep_results_ = std::move(results);
+    }
+
+    [[nodiscard]] const std::vector<SSweep> &getSweeps() const {
+        return sweeps_;
+    }
+
+    [[nodiscard]] int getInits() const {
+        return inits_;
+    }
 
     void setProcessingActor(CDemonActor *actor) {
         processing_actor_ = actor;
@@ -203,6 +260,9 @@ private:
     std::vector<CDemonActor *> ignored_;
     int collisions_enabled_ = 0;
     std::vector<SGroundProbe> ground_probes_;
+    std::vector<SSweep> sweeps_;
+    std::vector<SSweepResult> sweep_results_;
+    int inits_ = 0;
     float ground_height_ = 0.0F;
     CDemonActor *collision_actor_ = nullptr;
     common::CVector3f collision_normal_;

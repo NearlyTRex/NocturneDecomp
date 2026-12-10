@@ -57,6 +57,22 @@ bool CDemonCubeTriangle::triangleCylinderCollision(std::span<const common::CVect
         cylinder_center, cylinder_radius, height);
 }
 
+// unverified: sweptCylinderMeetsTriangle worked in floats where the original kept the x87's
+//   precision, against a machine-code oracle
+// nocedit 0x00455a30
+// nocturne 0x00449720
+// bw1 0x004566c0
+// bw2 0x00445010
+// bw3 0x00452810
+bool CDemonCubeTriangle::intersectsSweptCylinder(std::span<const common::CVector3f> vertices,
+                                                 SIntersectXZCylinder &cylinder) const {
+    const auto corner = [vertices](int index) { return vertices[static_cast<std::size_t>(index)]; };
+    return sweptCylinderMeetsTriangle(
+        plane_.normal,
+        {corner(vertex_indices_[0]), corner(vertex_indices_[1]), corner(vertex_indices_[2])},
+        cylinder);
+}
+
 const std::array<int, 3> &CDemonCubeTriangle::getVertexIndices() const {
     return vertex_indices_;
 }

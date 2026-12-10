@@ -2,6 +2,7 @@
 #include "common/math/vector3f.h"
 #include "core/dcube/demoncube.h"
 #include "core/dtrace/demonraytrace.h"
+#include "core/dtrace/dtrace.h"
 
 #include <cstdint>
 
@@ -34,8 +35,8 @@ common::CExtendedFloat inverseOf(float size) {
 // above the point.
 // unverified: the inverse of the cells' depth kept as a float, and the others at the x87's
 //   precision, against a machine-code oracle
-// deferred: the met triangle's corners kept for the collision's callers (the original's
-//   g_TempNormal0 to 2), with CCharacter::moveAndCollide
+// deferred: the met triangle's corners kept for the collision's drawing (the original's
+//   g_TempNormal0 to 2), with CCharacter::renderCollision
 // nocedit 0x00496950
 // nocturne 0x004687e0
 // bw1 0x0048c010
@@ -76,11 +77,61 @@ CDemonRaytrace::SGround CDemonRaytrace::cylinderGroundCheck(const common::CVecto
     return {.height = bottom, .normal = kLevel, .ground_type = kNoGroundType};
 }
 
+// unverified: worked at the x87's precision, against a machine-code oracle
+// deferred: the met triangle's corners cleared first, for the collision's drawing (the
+//   original's g_TempNormal0 to 2), with CCharacter::renderCollision
+// nocedit 0x00496c60
+// nocturne 0x00468af0
+// bw1 0x0048c300
+// bw2 0x00473e10
+// bw3 0x00474e80
+void CDemonRaytrace::testCylinderCollision(SIntersectXZCylinder &cylinder) const {
+    struct SCells {
+        int first = 0;
+        int last = 0;
+    };
+    // The cells from a radius behind the sweep's start to a radius past its end, on one axis.
+    const auto cells = [radius = cylinder.radius](float center, float sweep, float grid_min,
+                                                  float cell_size) {
+        const common::CExtendedFloat inverse = inverseOf(cell_size);
+        common::CExtendedFloat start(center);
+        common::CExtendedFloat end(center);
+        if (sweep <= 0.0F) {
+            start = start + common::CExtendedFloat(sweep);
+        } else {
+            end = end + common::CExtendedFloat(sweep);
+        }
+        const common::CExtendedFloat low(grid_min);
+        const common::CExtendedFloat margin(radius);
+        return SCells{.first = ((start - low - margin) * inverse).truncateToInt(),
+                      .last = ((end - low + margin) * inverse).truncateToInt()};
+    };
+    const SCells across = cells(cylinder.center_x, cylinder.dir_x, bbox_min_.x, cell_size_.x);
+    const SCells deep = cells(cylinder.center_z, cylinder.dir_z, bbox_min_.z, cell_size_.z);
+    const common::CExtendedFloat inverse_y = inverseOf(cell_size_.y);
+    const auto layer = [&](float height) {
+        return ((common::CExtendedFloat(height) - common::CExtendedFloat(bbox_min_.y)) * inverse_y)
+            .truncateToInt();
+    };
+    const int lowest_y = layer(cylinder.bottom_y);
+    const int highest_y = layer(cylinder.top_y);
+    for (int grid_x = across.first; grid_x <= across.last; ++grid_x) {
+        for (int grid_y = lowest_y; grid_y <= highest_y; ++grid_y) {
+            for (int grid_z = deep.first; grid_z <= deep.last; ++grid_z) {
+                const CDemonCube *cube = getCubeAt(grid_x, grid_y, grid_z);
+                if (cube != nullptr) {
+                    cube->testCylinderCollision(cylinder);
+                }
+            }
+        }
+    }
+}
+
 // The column of cubes the point is in, from the one 2 above it down to the one 10 below it, is
 // walked for the first that a ray straight down over that reach meets.
 // unverified: the cells worked at the x87's precision, against a machine-code oracle
 // deferred: the met triangle's corners kept, and cleared when none is met, for the collision's
-//   callers (the original's g_TempNormal0 to 2), with CCharacter::moveAndCollide
+//   drawing (the original's g_TempNormal0 to 2), with CCharacter::renderCollision
 // nocedit 0x004966f0
 // nocturne 0x00468580
 // bw1 0x0048bdc0

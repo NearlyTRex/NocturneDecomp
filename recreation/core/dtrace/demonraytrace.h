@@ -56,7 +56,9 @@ public:
     [[nodiscard]] SGround getGroundHeight(const common::CVector3f &pos) const;
     // The highest ground under the cylinder of the radius, over the same reach.
     [[nodiscard]] SGround cylinderGroundCheck(const common::CVector3f &pos, float radius) const;
-    void testCylinderCollision(SIntersectXZCylinder *cylinder);
+    // Each cube the cylinder could reach over its sweep, a radius around, is tested against it,
+    // which keeps the nearest met.
+    void testCylinderCollision(SIntersectXZCylinder &cylinder) const;
     // Draws the cubes in the view reach_distance out from the camera into the depth, nearest
     // first, each a cube past the first two slabs tested against the depth so far before it is
     // drawn; the cubes drawn become the PVS. With use_pvs, a PVS already set is drawn instead.

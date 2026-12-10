@@ -29,7 +29,23 @@ struct STrianglePlane {
 [[nodiscard]] float rayTriangleIntersection(const CDemonTriangle &triangle,
                                             const common::CVector3f &ray_origin,
                                             const common::CVector3f &ray_direction);
-void cylinderTriangleTest(CDemonTriangle *triangle, SIntersectXZCylinder *cylinder);
+// Whether the swept circle meets the cylinder's edge, across the floor plan, nearer than the
+// nearest it has met, running into it from the side its middle is on. Where and how far along
+// each it is met are kept in the cylinder.
+[[nodiscard]] bool cylinderEdgeIntersection(SIntersectXZCylinder &cylinder);
+// Whether the swept cylinder meets the edge from start to end between its bottom and its top,
+// where it crosses the edge; it is then pushed back from it, which becomes the nearest it has
+// met.
+bool cylinderEdgeTestWithHeight(SIntersectXZCylinder &cylinder, const common::CVector3f &start,
+                                const common::CVector3f &end);
+// Whether the swept cylinder meets the triangle with that normal and those corners nearer than
+// the nearest it has met, which it then becomes, the push back taken from it. Only a face the
+// sweep runs into from behind, the way its normal points, is met.
+bool sweptCylinderMeetsTriangle(const common::CVector3f &normal,
+                                const std::array<common::CVector3f, 3> &corners,
+                                SIntersectXZCylinder &cylinder);
+// As sweptCylinderMeetsTriangle, for a collision triangle.
+void cylinderTriangleTest(const CDemonTriangle &triangle, SIntersectXZCylinder &cylinder);
 // Whether the edge, its x and z taken from the circle's middle, crosses the circle of the radius
 // there higher than height, which then becomes the highest it crosses at.
 [[nodiscard]] bool rayEdgeHeightTest(const common::CVector3f &start, const common::CVector3f &end,

@@ -27,7 +27,7 @@ TEST(CDemonCube, PublicInterface) {
                        float (CDemonCube::*)(const common::CVector3f &, const common::CVector3f &,
                                              common::CVector3f &, std::uint32_t &) const>);
     static_assert(std::is_same_v<decltype(&CDemonCube::testCylinderCollision),
-                                 void (CDemonCube::*)(SIntersectXZCylinder *)>);
+                                 void (CDemonCube::*)(SIntersectXZCylinder &) const>);
     static_assert(std::is_same_v<decltype(&CDemonCube::testCylinderGroundCollision),
                                  bool (CDemonCube::*)(const common::CVector3f &, float, float &,
                                                       common::CVector3f &, std::uint32_t &) const>);

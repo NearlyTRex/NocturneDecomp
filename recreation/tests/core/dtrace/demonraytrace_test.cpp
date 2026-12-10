@@ -41,7 +41,7 @@ TEST(CDemonRaytrace, PublicInterface) {
                                  CDemonRaytrace::SGround (CDemonRaytrace::*)(
                                      const common::CVector3f &, float) const>);
     static_assert(std::is_same_v<decltype(&CDemonRaytrace::testCylinderCollision),
-                                 void (CDemonRaytrace::*)(SIntersectXZCylinder *)>);
+                                 void (CDemonRaytrace::*)(SIntersectXZCylinder &) const>);
     static_assert(std::is_same_v<decltype(&CDemonRaytrace::renderFrustumCubes),
                                  void (CDemonRaytrace::*)(float, bool, const SCubeDrawOwners &)>);
     static_assert(std::is_same_v<decltype(&CDemonRaytrace::setPVS),

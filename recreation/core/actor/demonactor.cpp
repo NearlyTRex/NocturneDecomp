@@ -202,6 +202,21 @@ common::CVector3f *CDemonActor::transformVector(common::CVector3f *output,
     return output;
 }
 
+// nocedit 0x00408ea0
+// nocturne 0x0040a220
+// bw1 0x00408b00
+// bw2 0x00408d30
+// bw3 0x00408b40
+common::CVector3f *CDemonActor::inverseTransformVector(common::CVector3f *output_vector,
+                                                       common::CVector3f *input_vector) {
+    *output_vector = orientation_matrix_.transformVectorTranspose(*input_vector);
+    return output_vector;
+}
+
+const common::CMatrix3x3f &CDemonActor::getOrientationMatrix() const {
+    return orientation_matrix_;
+}
+
 // An actor with no shape of its own takes up a box eight across and eight high, standing on its
 // feet.
 // nocedit 0x00408c70

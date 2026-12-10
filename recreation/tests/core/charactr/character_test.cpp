@@ -139,8 +139,9 @@ TEST(CCharacter, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CCharacter::turnTowardPoint),
                                  void (CCharacter::*)(common::CVector3f *)>);
     static_assert(std::is_same_v<decltype(&CCharacter::moveAndCollide),
-                                 void (CCharacter::*)(common::CVector3f *)>);
-    static_assert(std::is_same_v<decltype(&CCharacter::needsPhysicsUpdate), int (CCharacter::*)()>);
+                                 void (CCharacter::*)(const common::CVector3f &)>);
+    static_assert(
+        std::is_same_v<decltype(&CCharacter::needsPhysicsUpdate), bool (CCharacter::*)()>);
     static_assert(std::is_same_v<decltype(&CCharacter::preProcess), void (CCharacter::*)()>);
     static_assert(
         std::is_same_v<decltype(&CCharacter::processCharacter), bool (CCharacter::*)(float)>);
@@ -182,8 +183,8 @@ TEST(CCharacter, PublicInterface) {
                                  void (CCharacter::*)(float, int)>);
     static_assert(std::is_same_v<decltype(&CCharacter::setLookAtTarget),
                                  void (CCharacter::*)(CDemonActor *)>);
-    static_assert(std::is_same_v<decltype(&CCharacter::setOrientation),
-                                 void (CCharacter::*)(common::UOrientationVector *)>);
+    static_assert(std::is_same_v<decltype(&CCharacter::setCharacterOrientation),
+                                 void (CCharacter::*)(const common::CVector3f &)>);
     static_assert(
         std::is_same_v<decltype(&CCharacter::applyGestureLookAt), void (CCharacter::*)(float)>);
     static_assert(std::is_same_v<decltype(&CCharacter::updateWanderToWaypoint),
@@ -559,7 +560,6 @@ TEST(CCharacter, TheFunctionsNotPortedYetQuit) {
     CTestClasses classes;
     CTestCharacter character(classes.get());
     const NotPortedCalls calls = {
-        {"isInMotion", [&] { static_cast<void>(character.isInMotion()); }},
         {"drop", [&] { character.drop(nullptr, nullptr); }},
         {"spawnFlies", [&] { character.spawnFlies(0, 0.0F); }},
         {"calculateChecksum", [&] { character.calculateChecksum(nullptr); }},
@@ -590,7 +590,7 @@ TEST(CCharacter, TheFunctionsNotPortedYetQuit) {
         {"setWalkTimeout", [&] { character.setWalkTimeout(0.0F); }},
         {"isWalkComplete", [&] { static_cast<void>(character.isWalkComplete()); }},
     };
-    EXPECT_EQ(calls.size(), 26U);
+    EXPECT_EQ(calls.size(), 25U);
     expectEachQuitsNotPorted("CCharacter", calls);
 }
 

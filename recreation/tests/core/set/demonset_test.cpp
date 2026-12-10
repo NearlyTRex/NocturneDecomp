@@ -120,8 +120,8 @@ TEST(CDemonSet, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CDemonSet::iterativeRaycast),
                                  float (CDemonSet::*)(common::CVector3f *, common::CVector3f *)>);
     static_assert(std::is_same_v<decltype(&CDemonSet::testOBBCylinderCollision),
-                                 int (CDemonSet::*)(SIntersectXZCylinder *, CBoundingBox3D *,
-                                                    common::CVector3f *, common::CMatrix3x3f *)>);
+                                 bool (*)(SIntersectXZCylinder &, const CBoundingBox3D &,
+                                          const common::CVector3f &, const common::CMatrix3x3f &)>);
     static_assert(
         std::is_same_v<decltype(&CDemonSet::testCylinderCollision),
                        float (CDemonSet::*)(float, float, float, float, float, float, float)>);

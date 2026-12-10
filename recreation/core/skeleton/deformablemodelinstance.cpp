@@ -169,6 +169,10 @@ const common::CVector3f &CDeformableModelInstance::getAccumulatedRootMotion() co
     return accumulated_root_motion_;
 }
 
+void CDeformableModelInstance::setAccumulatedRootMotion(const common::CVector3f &root_motion) {
+    accumulated_root_motion_ = root_motion;
+}
+
 EPartVisibility CDeformableModelInstance::getPartVisibility(std::size_t part) const {
     return part_visibility_.at(part);
 }

@@ -48,6 +48,13 @@ public:
     // How high the ground stands under the cylinder of the radius at the position, the
     // geometry's or an actor's, which is kept with the way the ground faces.
     virtual float processCollisionTypes(const common::CVector3f &position, float radius) = 0;
+    // How far along its sweep, 0 to 1, the standing cylinder first meets the geometry or an
+    // actor; past 1 for nothing, below 0 when it starts within an actor's cylinder. The actor
+    // met and the way the cylinder is pushed back are kept.
+    virtual float testCylinderCollision(float start_x, float start_z, float dir_x, float dir_z,
+                                        float radius, float bottom_y, float top_y) = 0;
+    // Collisions meet every actor again, none passed by.
+    virtual void init() = 0;
     // The actor the last collision met; null for none.
     [[nodiscard]] virtual CDemonActor *getCollisionActor() const = 0;
     // The way what the last collision met faces.

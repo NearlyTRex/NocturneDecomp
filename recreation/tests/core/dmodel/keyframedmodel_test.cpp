@@ -1,6 +1,7 @@
 #include "common/error/fatalerror.h"
 #include "common/serial/binarywriter.h"
 #include "core/dmodel/keyframedmodel.h"
+#include "core/dtrace/dtrace.h"
 #include "tests/mocks/engine/podfixture.h"
 
 #include <gmock/gmock.h>
@@ -57,7 +58,7 @@ TEST(CKeyFramedModel, PublicInterface) {
                                                             const CVector3f &, CVector3f *) const>);
     static_assert(
         std::is_same_v<decltype(&CKeyFramedModel::intersectCylinder),
-                       void (CKeyFramedModel::*)(int, SIntersectXZCylinder *, CVector3f *)>);
+                       void (CKeyFramedModel::*)(int, SIntersectXZCylinder &, const CVector3f &)>);
     static_assert(std::is_same_v<decltype(&CKeyFramedModel::getFloorHeight),
                                  bool (CKeyFramedModel::*)(int, const CVector3f &, float, float &,
                                                            const CVector3f &)>);
@@ -307,6 +308,49 @@ TEST_F(CKeyFramedModelTest, TheFloorIsTurnedByANewTurnAboutYOrZAlone) {
     EXPECT_TRUE(model_.getFloorHeight(0, {.x = -1.0F, .y = 1.0F, .z = -1.0F}, 0.25F, height,
                                       {.y = std::numbers::pi_v<float>}));
     EXPECT_NEAR(height, 0.0F, 1e-5F);
+}
+
+// A cylinder from 1 up to 3 swept 10 along z from the start, across the square's middle.
+SIntersectXZCylinder sweptAlongZ(float start_z, float dir_z) {
+    return initIntersectionCylinder(start_z < 0.0F ? -2.0F : 2.0F, start_z, 0.0F, dir_z, 1.0F, 1.0F,
+                                    3.0F);
+}
+
+// The square at z 2, facing back along z, is met by a cylinder swept toward it from in front of
+// it, in any frame.
+TEST_F(CKeyFramedModelTest, ASweptCylinderMeetsTheCollisionTrianglesBackFaces) {
+    load(kSquare);
+    for (const int frame : {0, -1, 5}) {
+        SIntersectXZCylinder cylinder = sweptAlongZ(5.0F, -10.0F);
+        model_.intersectCylinder(frame, cylinder, {});
+        EXPECT_FLOAT_EQ(cylinder.closest_t, 0.2F);
+        EXPECT_FLOAT_EQ(cylinder.push_normal.z, 1.0F);
+    }
+}
+
+// Half a turn about y takes the square to z -2, facing the other way; about x, out of the
+// cylinder's height; about x and z, to where the turn about y took it.
+TEST_F(CKeyFramedModelTest, ASweptCylinderMeetsTheTrianglesTurnedByNewAngles) {
+    load(kSquare);
+    constexpr float kHalfTurn = std::numbers::pi_v<float>;
+    SIntersectXZCylinder about_y = sweptAlongZ(-5.0F, 10.0F);
+    model_.intersectCylinder(0, about_y, {.y = kHalfTurn});
+    EXPECT_NEAR(about_y.closest_t, 0.2F, 1e-5F);
+    SIntersectXZCylinder about_x = sweptAlongZ(-5.0F, 10.0F);
+    model_.intersectCylinder(0, about_x, {.x = kHalfTurn});
+    EXPECT_EQ(about_x.closest_t, SIntersectXZCylinder::kNothingMet);
+    SIntersectXZCylinder about_x_and_z = sweptAlongZ(-5.0F, 10.0F);
+    model_.intersectCylinder(0, about_x_and_z, {.x = kHalfTurn, .z = kHalfTurn});
+    EXPECT_NEAR(about_x_and_z.closest_t, 0.2F, 1e-5F);
+}
+
+TEST_F(CKeyFramedModelTest, ASweepAgainstAModelWithoutCollisionTrianglesIsFatal) {
+    load("/\n5\n;\n3,1,0,0,1\n;\n0\n;\n0,0,0\n1024,0,0\n0,0,1024\n;\n0,3, 0,0,0, 1,0,0, 2,0,0\n");
+    SIntersectXZCylinder cylinder = sweptAlongZ(5.0F, -10.0F);
+    EXPECT_THAT([&] { model_.intersectCylinder(0, cylinder, {}); },
+                ThrowsMessage<common::CFatalError>(
+                    StrEq("Tried to call CKeyFramedModel::intersectCylinderXZ for model test.kfm "
+                          "but this model does not have a collision triangle list!")));
 }
 
 TEST_F(CKeyFramedModelTest, AFloorHeightFromAModelWithoutCollisionTrianglesIsFatal) {

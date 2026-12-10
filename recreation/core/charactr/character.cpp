@@ -267,14 +267,14 @@ void CCharacter::releaseFromGrab() {
 // nocedit 0x0042bf70
 void CCharacter::releaseVictim() {}
 
-// Its ground is found again.
-// deferred: the velocity stopped, with moveAndCollide
+// It stops, and its ground is found again.
 // deferred: BW2's cloth list settled at the new place, a step of 10 over a floor at the threshold,
 //   with CClothList::process
 // nocedit 0x004285d0
 void CCharacter::setPositionAndOrientation(common::CVector3f *new_position,
                                            common::CVector3f *new_orientation) {
     releaseVictim();
+    velocity_ = {};
     CDemonActor::setPositionAndOrientation(new_position, new_orientation);
     ground_height_ = kNoFloor;
 }
@@ -424,6 +424,30 @@ bool CCharacter::isOnGround() const {
     return on_ground_;
 }
 
+const common::CVector3f &CCharacter::getVelocity() const {
+    return velocity_;
+}
+
+const common::CVector3f &CCharacter::getPositionDelta() const {
+    return position_delta_;
+}
+
+void CCharacter::setPositionDelta(const common::CVector3f &position_delta) {
+    position_delta_ = position_delta;
+}
+
+float CCharacter::getTurnAngleAccumulator() const {
+    return turn_angle_accumulator_;
+}
+
+void CCharacter::setTurnAngleAccumulator(float turn_angle) {
+    turn_angle_accumulator_ = turn_angle;
+}
+
+CDemonActor *CCharacter::getLastCollisionActor() const {
+    return last_collision_actor_;
+}
+
 float CCharacter::getGroundProbeRadius() const {
     return ground_probe_radius_;
 }
@@ -449,8 +473,6 @@ void CCharacter::setDetectionRange(const SDetectionRange &detection_range) {
 // deferred: the stagger run down, with CCharacter::setStaggerAmount
 // deferred: the speech timer run down, the script's speaker let go when it runs out, with
 //   CScript::startDialogLine, which sets it
-// deferred: a character's position and turn for the frame cleared, with moveAndCollide and
-//   preProcess, which take them
 // deferred: a character walking to an actor kept moving, with setWalkTarget
 // deferred: a hero's bar recorded at its most hit points (the decomp's status_bar.h,
 //   STATUS_BAR_WIDTH), with CGame::renderOverlay's bar widths and CCharacter::processDamage
@@ -487,6 +509,8 @@ bool CCharacter::processCharacter(float /*delta_time*/) {
     on_ground_ =
         common::CExtendedFloat(location.position.y) <
         common::CExtendedFloat(ground_height_) + common::CExtendedFloat(kOnGroundTolerance);
+    position_delta_ = {};
+    turn_angle_accumulator_ = 0.0F;
     return getStandingPlatform() != nullptr ||
            isAnyHeroWithinCylinder(classes_.getMission().getHeroes(), location.position,
                                    detection_range_.max, detection_range_.min);

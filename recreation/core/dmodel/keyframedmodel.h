@@ -54,8 +54,11 @@ public:
     [[nodiscard]] float intersectRay(int frame_index, const common::CVector3f &ray_origin,
                                      const common::CVector3f &ray_direction,
                                      common::CVector3f *output_normal) const;
-    void intersectCylinder(int frame_index, SIntersectXZCylinder *cylinder,
-                           common::CVector3f *transform_vector);
+    // Each of the frame's collision triangles, turned by the angles, is tested against the swept
+    // cylinder, which keeps the nearest met. The frame clamps to the model's. A model with no
+    // collision triangles is fatal.
+    void intersectCylinder(int frame_index, SIntersectXZCylinder &cylinder,
+                           const common::CVector3f &angles);
     // Whether one of the frame's collision triangles, turned by the angles, stands under the
     // cylinder down from the position, no lower than height, which then becomes the highest one
     // stands, as floorUnderCylinder finds. The frame clamps to the model's. A model with no
