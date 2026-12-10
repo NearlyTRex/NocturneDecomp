@@ -204,6 +204,10 @@ public:
     // The spotlight of that name, compared ignoring case, and its place among the set's
     // spotlights, which is its master light's.
     [[nodiscard]] std::optional<SSpotlight> addLightFilter(std::string_view light_name) const;
+    // The filter added to that spotlight, after its own, for the duration; none of that name
+    // takes nothing.
+    void addSpotlightFilter(std::string_view light_name, std::string_view filter_name,
+                            float duration);
     void initCameraShake(float peak, float attack, float sustain, float decay);
     void buildActorTypeLists();
     // Each master light on or off as given, when there are as many as there are lights.

@@ -60,7 +60,8 @@ public:
     void executeObjectPickup(int hand_index);
     void addCarriedItemToInventory(int hand_index);
     void removeMatchingKeys(std::uint32_t key_mask);
-    void setAiTask(int ai_task);
+    // The task, the hero's controls let go.
+    void setAiTask(EHeroTask ai_task);
     CEnemy *closestEnemy(float *out_distance);
 
     [[nodiscard]] EHeroControlType getControlType() const;

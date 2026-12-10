@@ -82,6 +82,8 @@ struct SScriptStatement {
     CDemonActor *focus = nullptr;
     // What the command, running, leaves the script to do.
     EScriptStepEnd end = EScriptStepEnd::Done;
+    // Of the time the step was given, in seconds, what is left after the commands that wait.
+    float time_remaining = 0.0F;
 };
 
 class CScript {
@@ -176,7 +178,13 @@ private:
     [[nodiscard]] std::uint32_t computeChecksum() const;
     // A quoted actor's name, the mission's actor of that name; none for "(none)".
     [[nodiscard]] CDemonActor *readActorReference(common::CTextScanner &scanner) const;
-    [[nodiscard]] StepResult step();
+    // The seconds a step outside the frame's run may wait through.
+    static constexpr float kStepSeconds = 0.25F;
+    // Given the seconds the step may wait through, which the commands that wait take from.
+    [[nodiscard]] StepResult step(float &time_remaining);
+    // A wait of the seconds, its timer started now if none runs: whether it ends within the time
+    // left, which it takes from.
+    [[nodiscard]] bool processTimer(float delta_time, float &time_remaining);
     [[nodiscard]] CommandResult stepLine(SStatement &statement, std::size_t index);
     [[nodiscard]] CommandResult stepCommand(SStatement &statement, std::string_view word);
     [[nodiscard]] CommandResult checkLabel(std::size_t index, const SStatement &statement) const;
@@ -203,6 +211,7 @@ private:
     findJumpLabel(SStatement &statement) const;
     static CommandResult checkSetSkipLabel(CScript &script, SStatement &statement);
     static CommandResult checkLetterbox(CScript &script, SStatement &statement);
+    static CommandResult checkWait(CScript &script, SStatement &statement);
     static CommandResult checkSay(CScript &script, SStatement &statement);
     static CommandResult checkDbSay(CScript &script, SStatement &statement);
     static CommandResult checkDisplay(CScript &script, SStatement &statement);
@@ -214,6 +223,8 @@ private:
     std::vector<SScriptLine> parsed_lines_;
     std::vector<SDialogEntry> dialog_entries_;
     std::size_t next_cmd_ = 0;
+    // The seconds the command waiting is still to wait; none while no command waits.
+    std::optional<float> wait_timer_;
     CDemonActor *focus_actor_ = nullptr;
     // Set while the script's syntax is checked rather than its commands run.
     bool checking_ = false;

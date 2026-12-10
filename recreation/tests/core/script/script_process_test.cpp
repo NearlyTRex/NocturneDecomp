@@ -234,7 +234,7 @@ TEST_F(CScriptProcessTest, ASavedStateIsWhereTheScriptIsAndWhatItShows) {
               std::format("// CScript version\n6\n// gGame->letterboxMode\n1\n"
                           "// gGame->allowDamageFlag\n0\n// gGame->allowEnemyAttackFlag\n0\n"
                           "// letterBoxBlackT\n0\n// nextCmd\n6\n// currentMessage\n\"Hi\"\n"
-                          "// cmdTimer\n0\n// dialogWavTime\n0\n// whoIsSpeaking\n\"(none)\"\n"
+                          "// cmdTimer\n-1\n// dialogWavTime\n0\n// whoIsSpeaking\n\"(none)\"\n"
                           "// focusActor\n\"{}\"\n// focusActorLocked\n0\n"
                           "// callStack count, list\n1\n1\n// CRC\n{}\n",
                           focus == nullptr ? "(none)" : focus->getActorName(), crc));
@@ -389,6 +389,66 @@ TEST_F(CScriptProcessTest, ASkipOfMoreThanThreeHundredStepsIsALoop) {
     EXPECT_THAT([this] { static_cast<void>(script_.skipCinematic()); },
                 ::testing::ThrowsMessage<common::CFatalError>(::testing::StrEq(
                     "Infinite loop detected trying to skip cinematic, at script line 5")));
+}
+
+// The wait holds the script over the frames until its time has passed, then the frame runs on.
+TEST_F(CScriptProcessTest, AWaitHoldsTheScriptForItsTime) {
+    load("wait(0.6)\nletterbox(true)\nidle\n");
+    frame();
+    frame();
+    EXPECT_FALSE(letterboxed());
+    frame();
+    EXPECT_TRUE(letterboxed());
+}
+
+// Each wait takes its time from what the frame has left; one the frame can't finish goes on in
+// the next. A frame whose time a wait uses up runs nothing after it.
+TEST_F(CScriptProcessTest, WaitsShareTheFramesTime) {
+    load("wait(0.1)\nwait(0.1)\nletterbox(true)\nwait(0.1)\nletterbox(false)\nidle\n");
+    frame();
+    EXPECT_TRUE(letterboxed());
+    frame();
+    EXPECT_FALSE(letterboxed());
+    load("wait(0.25)\nletterbox(true)\nidle\n");
+    frame();
+    EXPECT_FALSE(letterboxed());
+    frame();
+    EXPECT_TRUE(letterboxed());
+}
+
+TEST_F(CScriptProcessTest, RunningANegativeWaitIsFatal) {
+    load("wait(-1)\nidle\n");
+    EXPECT_THAT([this] { script_.process(); },
+                ::testing::ThrowsMessage<common::CFatalError>(
+                    ::testing::StrEq("CScript::processTimer - invalidTimeToWait")));
+}
+
+// The time still to wait is saved, and a loaded state waits only that long, where the whole wait
+// would take a frame more.
+TEST_F(CScriptProcessTest, AStateSavedInAWaitWaitsOutTheRest) {
+    load("wait(0.9)\nletterbox(true)\nidle\n");
+    frame();
+    CSaveText save;
+    script_.saveState(save);
+    EXPECT_THAT(save.getText(), ::testing::HasSubstr("// cmdTimer\n0.65\n"));
+    script_.initRuntime();
+    common::CTextScanner scanner(save.getText());
+    script_.loadState(scanner);
+    frame();
+    frame();
+    EXPECT_FALSE(letterboxed());
+    frame();
+    EXPECT_TRUE(letterboxed());
+}
+
+// A skip runs out the wait's timer, which a skip with the letterbox already down leaves so.
+TEST_F(CScriptProcessTest, ASkipRunsOutTheWaitsTimer) {
+    load("setSkipLabel(done)\nwait(5)\n:done\nidle\n");
+    frame();
+    EXPECT_TRUE(script_.skipCinematic());
+    CSaveText save;
+    script_.saveState(save);
+    EXPECT_THAT(save.getText(), ::testing::HasSubstr("// cmdTimer\n0\n"));
 }
 
 // A breakpoint's stop doesn't hold the frames a skip runs.

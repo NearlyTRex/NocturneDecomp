@@ -151,6 +151,33 @@ std::string_view CMotionController::getCurrentStateName() const {
     return motion_list_->getStateNames()[static_cast<std::size_t>(getCurrentMotion().state_index)];
 }
 
+// nocedit 0x0052dd20
+// nocturne 0x004e18d0
+// bw1 0x00524a40
+// bw2 0x005038a0
+// bw3 0x004fc350
+float CMotionController::getStateBlendWeight(int desired_state_index) const {
+    const auto stateOf = [this](int motion_index) {
+        return motion_list_->getMotions()[static_cast<std::size_t>(motion_index)].state_index;
+    };
+    if (tween_progress_ > 0.0F && desired_state_index == stateOf(tween_target_motion_)) {
+        return tween_progress_;
+    }
+    if (desired_state_index != stateOf(current_motion_index_)) {
+        return 0.0F;
+    }
+    return tween_progress_ > 0.0F ? 1.0F - tween_progress_ : 1.0F;
+}
+
+// nocedit 0x0052db90
+// nocturne 0x004e1740
+// bw1 0x00524850
+// bw2 0x005036b0
+// bw3 0x004fc160
+void CMotionController::setDesiredStateByName(std::string_view state_name, bool force_immediate) {
+    setDesiredState(motion_list_->findStateIndex(state_name, true), force_immediate);
+}
+
 // nocedit 0x0052db00
 void CMotionController::setDesiredState(int desired_state_index, bool force_immediate) {
     if (desired_state_index < 0) {

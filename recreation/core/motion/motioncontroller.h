@@ -46,14 +46,17 @@ public:
     // transition under way, turning a tween back from before its midpoint. Forced, the current
     // motion's route to the state is taken at once.
     void setDesiredState(int desired_state_index, bool force_immediate);
-    void setDesiredStateByName(char *state_name, int force_immediate);
+    // setDesiredState of the state of that name; a name the motion list lacks is fatal.
+    void setDesiredStateByName(std::string_view state_name, bool force_immediate);
     // Looks up the motion a file named, which isn't ported yet.
     void setMotionList(const CMotionList &motion_list);
     // Null until setMotionList.
     [[nodiscard]] const CMotionList *getMotionList() const;
     // The current motion's state, from the motion list.
     [[nodiscard]] std::string_view getCurrentStateName() const;
-    float getStateBlendWeight(int desired_state_index);
+    // How much of the pose is the state's: all of it when its motion plays, none when another's
+    // does, and in a tween the share of whichever end is the state's.
+    [[nodiscard]] float getStateBlendWeight(int desired_state_index) const;
     // jumpToMotion of the motion of that name in the motion list; a name it lacks is fatal.
     void jumpToMotionByName(std::string_view motion_name, float frame_number);
     // Starts the motion at the frame, or at the frame findPatchToFrame gives for kPatchFrame,

@@ -249,6 +249,19 @@ CDemonActor *CCharacter::getGrabber() {
     return grabbed_by_;
 }
 
+// The grabber, a character, is let go of and told it lost its victim.
+// nocedit 0x0042bf40
+// nocturne 0x004280b0
+// bw1 0x00431440
+// bw2 0x00427a10
+// bw3 0x004307c0
+void CCharacter::releaseFromGrab() {
+    CDemonActor *grabber = std::exchange(grabbed_by_, nullptr);
+    if (grabber != nullptr) {
+        static_cast<CCharacter *>(grabber)->onVictimLost(this);
+    }
+}
+
 // A character holds no victim of its own. The original's one empty body also filled
 // onVictimLost's slot.
 // nocedit 0x0042bf70

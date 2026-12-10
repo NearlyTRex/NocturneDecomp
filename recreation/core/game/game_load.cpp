@@ -82,7 +82,7 @@ std::optional<int> readSaveVersion(common::CTextScanner &scanner) {
 // whatever the save's index says. The blocks after the last section follow, read once the mission
 // has started: what the automap has seen (the decomp's AUTOMAP, which wrote its block unframed).
 // deferred: the light filters the script added before its first wait put back (the decomp's
-//   LIGHT_FILTER_LOAD), with C3DSLight::addFilter
+//   LIGHT_FILTER_LOAD), with the shim's nocturne_light_filter_load_replay
 // deferred: emptying the gore for a save before version 4, with CGore::reset
 // deferred: starting the fire effects again for a save before version 7, with CFireEffect::init
 // deferred: BW1-3's field notes cleared before and after, and read at version 10, with

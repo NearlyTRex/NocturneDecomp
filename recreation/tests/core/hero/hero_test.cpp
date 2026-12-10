@@ -16,6 +16,7 @@
 #include "core/inv/inventory.h"
 #include "core/skeleton/deformablemodelinstance.h"
 #include "core/skeleton/partvisibility.h"
+#include "tests/mocks/core/charactermodelfixture.h"
 #include "tests/mocks/core/fakeactormission.h"
 #include "tests/mocks/core/fakeactorset.h"
 #include "tests/mocks/core/gameparts.h"
@@ -33,7 +34,9 @@
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
+#include <array>
 #include <format>
+#include <span>
 #include <string>
 #include <string_view>
 #include <type_traits>
@@ -91,7 +94,7 @@ TEST(CHero, PublicInterface) {
         std::is_same_v<decltype(&CHero::addCarriedItemToInventory), void (CHero::*)(int)>);
     static_assert(
         std::is_same_v<decltype(&CHero::removeMatchingKeys), void (CHero::*)(std::uint32_t)>);
-    static_assert(std::is_same_v<decltype(&CHero::setAiTask), void (CHero::*)(int)>);
+    static_assert(std::is_same_v<decltype(&CHero::setAiTask), void (CHero::*)(EHeroTask)>);
     static_assert(std::is_same_v<decltype(&CHero::closestEnemy), CEnemy *(CHero::*)(float *)>);
 }
 
@@ -315,6 +318,50 @@ TEST_F(CHeroArchiveTest, AVeryOldHeroHasFewerFields) {
     EXPECT_EQ(hero_.getHitPoints(), 40.0F);
 }
 
+// A hero whose model has the motions, each in a state of its name, the first playing.
+class CHeroGrabTest : public CCharacterModelFixture {
+protected:
+    void givenMotions(std::span<const std::string_view> motions) {
+        givenCharacterModel("hero.dfm", {}, kOnePart, "", motions);
+        hero_.getModel().init("hero.dfm");
+        hero_.getModel().preCache();
+    }
+
+    [[nodiscard]] int wantedState() {
+        return hero_.getModel().getStateIndex();
+    }
+
+    CTestHero hero_{classes_};
+};
+
+constexpr auto kGrabbedAndStand = std::to_array<std::string_view>({"getgrabbed", "stand"});
+// State 0 is the fixture's own, so stand's is 2.
+constexpr int kStandState = 2;
+
+TEST_F(CHeroGrabTest, AHeroBeingGrabbedStandsUpAsItIsLetGo) {
+    givenMotions(kGrabbedAndStand);
+    hero_.releaseFromGrab();
+    EXPECT_EQ(wantedState(), kStandState);
+}
+
+TEST_F(CHeroGrabTest, AHeroNotBeingGrabbedIsLeftAsItIs) {
+    givenMotions(kGrabbedAndStand);
+    hero_.getModel().jumpToMotion(1, 0.0F);
+    hero_.releaseFromGrab();
+    EXPECT_EQ(wantedState(), -1);
+}
+
+TEST_F(CHeroGrabTest, AModelThatCantBeGrabbedIsLeftAsItIs) {
+    givenMotions(kStandMotion);
+    hero_.releaseFromGrab();
+    EXPECT_EQ(wantedState(), -1);
+}
+
+TEST_F(CHeroGrabTest, AHeroWithoutAModelIsOnlyLetGo) {
+    hero_.releaseFromGrab();
+    EXPECT_EQ(hero_.getGrabber(), nullptr);
+}
+
 TEST(CHero, TheFunctionsNotPortedYetQuit) {
     CTestClasses classes;
     CTestHero hero(classes.get());
@@ -330,10 +377,9 @@ TEST(CHero, TheFunctionsNotPortedYetQuit) {
         {"isGrabbable", [&] { static_cast<void>(hero.isGrabbable(nullptr)); }},
         {"canBeGrabbed", [&] { static_cast<void>(hero.canBeGrabbed(nullptr, 0)); }},
         {"getGrabbed", [&] { static_cast<void>(hero.getGrabbed(nullptr, 0)); }},
-        {"releaseFromGrab", [&] { hero.releaseFromGrab(); }},
         {"createDefaultWeapon", [&] { hero.createDefaultWeapon(); }},
     };
-    EXPECT_EQ(calls.size(), 11U);
+    EXPECT_EQ(calls.size(), 10U);
     expectEachQuitsNotPorted("CHero", calls);
 }
 

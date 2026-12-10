@@ -2,6 +2,7 @@
 #include "common/text/ascii.h"
 #include "common/text/scan.h"
 #include "common/text/scanformat.h"
+#include "core/actor/actor_functions.h"
 #include "core/actor/demonactor.h"
 #include "core/actor/notported.h"
 #include "core/charactr/character.h"
@@ -45,6 +46,7 @@ constexpr std::size_t kMaxFlagArgument = 0x20;
 constexpr std::size_t kMaxNameArgument = 200;
 // A camera's ambient light, as a percentage.
 constexpr float kMaxAmbientPercent = 100.0F;
+constexpr float kAmbientPerPercent = 0.01F;
 // The least some of the original's scans had to take, which shorter arguments fall short of.
 constexpr std::size_t kMinCounterScan = 5;
 constexpr std::size_t kMinSfxScan = 3;
@@ -369,7 +371,8 @@ Result checkAmbientPercent(float percent) {
     return {};
 }
 
-Result checkSetCameraAmbient(const SCheckContext &owners, std::string_view &rest) {
+// Run, the camera's ambient is the percent as a fraction.
+Result runSetCameraAmbient(const SCheckContext &owners, std::string_view &rest) {
     std::string camera;
     float percent = 0.0F;
     if (Result scanned = consume(rest, common::scanPrefix(rest, "(%[^,], %f)", camera, percent),
@@ -377,10 +380,17 @@ Result checkSetCameraAmbient(const SCheckContext &owners, std::string_view &rest
         !scanned) {
         return scanned;
     }
-    if (!owners.set.findCameraByName(trimmed(camera))) {
+    const std::optional<std::size_t> index = owners.set.findCameraByName(trimmed(camera));
+    if (!index) {
         return std::unexpected(std::format("Camera \"{}\" does not exist.", trimmed(camera)));
     }
-    return checkAmbientPercent(percent);
+    if (Result checked = checkAmbientPercent(percent); !checked) {
+        return checked;
+    }
+    if (owners.running) {
+        owners.set.setCameraAmbientValue(static_cast<int>(*index), percent * kAmbientPerPercent);
+    }
+    return {};
 }
 
 // "(counter[, value])", the value 0 when there is none; the original's scan of "( counter" took
@@ -410,7 +420,8 @@ Result runSetCounter(const SCheckContext &owners, std::string_view &rest) {
     return {};
 }
 
-Result checkSetGroupAmbient(const SCheckContext & /*owners*/, std::string_view &rest) {
+// Run, every camera of the group takes the percent as a fraction.
+Result runSetGroupAmbient(const SCheckContext &owners, std::string_view &rest) {
     int group = 0;
     float percent = 0.0F;
     if (Result scanned = consume(rest, common::scanPrefix(rest, "(%d, %f)", group, percent),
@@ -418,7 +429,13 @@ Result checkSetGroupAmbient(const SCheckContext & /*owners*/, std::string_view &
         !scanned) {
         return scanned;
     }
-    return checkAmbientPercent(percent);
+    if (Result checked = checkAmbientPercent(percent); !checked) {
+        return checked;
+    }
+    if (owners.running) {
+        owners.set.setCameraAmbientValueByGroup(group, percent * kAmbientPerPercent);
+    }
+    return {};
 }
 
 Result checkSetLightFilterFrame(const SCheckContext &owners, std::string_view &rest) {
@@ -473,8 +490,15 @@ Result checkSetLeverState(const SCheckContext &owners, std::string_view &rest) {
 // missing for now passes.
 using PartFinder = int (*)(const CMotionList &motions, std::string_view name);
 
-Result checkModelPart(const SCheckContext &owners, std::string_view &rest, std::string_view error,
-                      std::string_view what, PartFinder finder) {
+// The character and the index its model has the part at; no character for one missing for now.
+struct SModelPart {
+    CCharacter *character = nullptr;
+    int index = -1;
+};
+
+std::expected<SModelPart, std::string> findModelPart(const SCheckContext &owners,
+                                                     std::string_view &rest, std::string_view error,
+                                                     std::string_view what, PartFinder finder) {
     const auto pair = scanPair(rest, "(%[^,], %[^)])", error);
     if (!pair) {
         return std::unexpected(pair.error());
@@ -484,28 +508,43 @@ Result checkModelPart(const SCheckContext &owners, std::string_view &rest, std::
         return std::unexpected(character.error());
     }
     if (*character == nullptr) {
-        return {};
+        return SModelPart{};
     }
-    const CDeformableModelInstance &model = static_cast<CCharacter *>(*character)->getModel();
-    if (finder(*model.getMotionList(), pair->second) < 0) {
+    auto *found = static_cast<CCharacter *>(*character);
+    const CDeformableModelInstance &model = found->getModel();
+    const int index = finder(*model.getMotionList(), pair->second);
+    if (index < 0) {
         return std::unexpected(
             std::format("Model {} does not have {} {}", model.getModelName(), what, pair->second));
+    }
+    return SModelPart{.character = found, .index = index};
+}
+
+// Running, the character's model is moved to the state at once.
+Result runSetModelState(const SCheckContext &owners, std::string_view &rest) {
+    const auto part = findModelPart(owners, rest, "Error parsing setModelState command parms",
+                                    "state", [](const CMotionList &motions, std::string_view name) {
+                                        return motions.findStateIndex(name, false);
+                                    });
+    if (!part) {
+        return std::unexpected(part.error());
+    }
+    if (owners.running && part->character != nullptr) {
+        part->character->getModel().setDesiredState(part->index, true);
     }
     return {};
 }
 
-Result checkSetModelState(const SCheckContext &owners, std::string_view &rest) {
-    return checkModelPart(owners, rest, "Error parsing setModelState command parms", "state",
-                          [](const CMotionList &motions, std::string_view name) {
-                              return motions.findStateIndex(name, false);
-                          });
-}
-
 Result checkSlamModelToMotion(const SCheckContext &owners, std::string_view &rest) {
-    return checkModelPart(owners, rest, "Error parsing slamModelToMotion command parms", "motion",
-                          [](const CMotionList &motions, std::string_view name) {
-                              return motions.findMotionIndex(name, false);
-                          });
+    const auto part =
+        findModelPart(owners, rest, "Error parsing slamModelToMotion command parms", "motion",
+                      [](const CMotionList &motions, std::string_view name) {
+                          return motions.findMotionIndex(name, false);
+                      });
+    if (!part) {
+        return std::unexpected(part.error());
+    }
+    return {};
 }
 
 Result runSetTimer(const SCheckContext &owners, std::string_view &rest) {
@@ -584,38 +623,83 @@ Result checkSwitchCamera(const SCheckContext &owners, std::string_view &rest) {
 
 // "(actor, place)": the place is "x,y,z" with an optional yaw, or with all three angles, or an
 // actor, whose place and turn it takes; nothing may follow it.
-Result checkWarpTo(const SCheckContext &owners, std::string_view &rest) {
-    constexpr std::string_view kError = "Error parsing warpTo command parms";
-    const auto pair = scanPair(rest, "(%[^,], %[^)])", kError);
+// The place warpTo gives: a position and a turn, or a heading alone, or a position alone, the
+// rest of the turn the warped actor's own; or another actor's place and turn. The first form
+// that reads at all must take the whole place. Nothing for an actor missing for now.
+struct SWarpPlace {
+    common::CVector3f position;
+    common::CVector3f turn;
+};
+
+using WarpPlaceResult = std::expected<std::optional<SWarpPlace>, std::string>;
+
+constexpr std::string_view kWarpToError = "Error parsing warpTo command parms";
+
+WarpPlaceResult wholePlace(std::size_t taken, std::string_view place, const SWarpPlace &read) {
+    if (taken != place.size()) {
+        return std::unexpected(std::string(kWarpToError));
+    }
+    return read;
+}
+
+WarpPlaceResult parseWarpPlace(const SCheckContext &owners, std::string_view place,
+                               const CDemonActor *warped) {
+    const common::CVector3f own_turn =
+        warped != nullptr ? warped->getOrientation() : common::CVector3f{};
+    SWarpPlace read{.position = {}, .turn = {}};
+    if (const auto taken =
+            common::scanPrefix(place, "%f,%f,%f,%f,%f,%f", read.position.x, read.position.y,
+                               read.position.z, read.turn.x, read.turn.z, read.turn.y)) {
+        return wholePlace(*taken, place, read);
+    }
+    read = {.position = {}, .turn = own_turn};
+    if (const auto taken = common::scanPrefix(place, "%f,%f,%f,%f", read.position.x,
+                                              read.position.y, read.position.z, read.turn.y)) {
+        return wholePlace(*taken, place, read);
+    }
+    read = {.position = {}, .turn = own_turn};
+    if (const auto taken = common::scanPrefix(place, "%f,%f,%f", read.position.x, read.position.y,
+                                              read.position.z)) {
+        return wholePlace(*taken, place, read);
+    }
+    const auto target = resolveActorByName(owners, place, CDemonActor::kType);
+    if (!target) {
+        return std::unexpected(target.error());
+    }
+    if (*target == nullptr) {
+        return std::nullopt;
+    }
+    return SWarpPlace{.position = (*target)->getLocation().position,
+                      .turn = (*target)->getOrientation()};
+}
+
+// Run, a character is let go of and lets go of its victim before it is placed, and the
+// listener hears of it.
+Result runWarpTo(const SCheckContext &owners, std::string_view &rest) {
+    const auto pair = scanPair(rest, "(%[^,], %[^)])", kWarpToError);
     if (!pair) {
         return std::unexpected(pair.error());
     }
-    if (Result found = checkActor(owners, pair->first, CDemonActor::kType); !found) {
-        return found;
+    const auto warped = resolveActorByName(owners, pair->first, CDemonActor::kType);
+    if (!warped) {
+        return std::unexpected(warped.error());
     }
-    const std::string_view place = pair->second;
-    common::CVector3f position;
-    common::CVector3f turn;
-    std::optional<std::size_t> taken = common::scanPrefix(
-        place, "%f,%f,%f,%f,%f,%f", position.x, position.y, position.z, turn.x, turn.z, turn.y);
-    if (!taken) {
-        taken =
-            common::scanPrefix(place, "%f,%f,%f,%f", position.x, position.y, position.z, turn.y);
+    auto place = parseWarpPlace(owners, pair->second, *warped);
+    if (!place) {
+        return std::unexpected(place.error());
     }
-    if (!taken) {
-        taken = common::scanPrefix(place, "%f,%f,%f", position.x, position.y, position.z);
+    if (!place->has_value()) {
+        return std::unexpected(std::string(kWarpToError));
     }
-    if (!taken) {
-        const auto target = resolveActorByName(owners, place, CDemonActor::kType);
-        if (!target) {
-            return std::unexpected(target.error());
+    if (owners.running && *warped != nullptr) {
+        CDemonActor &actor = **warped;
+        if (auto *character = castToClass<CCharacter>(&actor)) {
+            character->releaseFromGrab();
+            character->releaseVictim();
         }
-        if (*target != nullptr) {
-            taken = place.size();
-        }
-    }
-    if (!taken || *taken != place.size()) {
-        return std::unexpected(std::string(kError));
+        SWarpPlace &to = **place;
+        actor.setPositionAndOrientation(&to.position, &to.turn);
+        owners.events.noteWarp(actor);
     }
     return {};
 }
@@ -646,18 +730,18 @@ constexpr std::array kCommandFunctions{
     SCommandFunction{.name = "killSfx", .check = &checkKillSfx},
     SCommandFunction{.name = "lightning", .check = &checkLightning},
     SCommandFunction{.name = "playSfx", .check = &checkPlaySfx},
-    SCommandFunction{.name = "setCameraAmbient", .check = &checkSetCameraAmbient},
+    SCommandFunction{.name = "setCameraAmbient", .check = &runSetCameraAmbient, .runs = true},
     SCommandFunction{.name = "setCounter", .check = &runSetCounter, .runs = true},
-    SCommandFunction{.name = "setGroupAmbient", .check = &checkSetGroupAmbient},
+    SCommandFunction{.name = "setGroupAmbient", .check = &runSetGroupAmbient, .runs = true},
     SCommandFunction{.name = "setLightFilterFrame", .check = &checkSetLightFilterFrame},
     SCommandFunction{.name = "setLeverState", .check = &checkSetLeverState},
-    SCommandFunction{.name = "setModelState", .check = &checkSetModelState},
+    SCommandFunction{.name = "setModelState", .check = &runSetModelState, .runs = true},
     SCommandFunction{.name = "setTimer", .check = &runSetTimer, .runs = true},
     SCommandFunction{.name = "setWeather", .check = &checkSetWeather},
     SCommandFunction{.name = "shakeScreen", .check = &checkShakeScreen},
     SCommandFunction{.name = "slamModelToMotion", .check = &checkSlamModelToMotion},
     SCommandFunction{.name = "switchCamera", .check = &checkSwitchCamera},
-    SCommandFunction{.name = "warpTo", .check = &checkWarpTo},
+    SCommandFunction{.name = "warpTo", .check = &runWarpTo, .runs = true},
 };
 
 // The command calls the function: its name then anything but a letter or digit. The command holds
@@ -668,6 +752,16 @@ bool callsFunction(std::string_view command, std::string_view name) {
 }
 
 } // namespace
+
+void CEventList::setWarpListener(WarpListener listener) {
+    warp_listener_ = std::move(listener);
+}
+
+void CEventList::noteWarp(const CDemonActor &warped) const {
+    if (warp_listener_) {
+        warp_listener_(warped);
+    }
+}
 
 // nocedit 0x004aabe0
 void CEventList::executeCommands(std::string_view commands) {
@@ -711,9 +805,10 @@ CEventList::CheckResult CEventList::executeCommandString(std::string_view comman
 
 // An event to raise, or a function of the table's; a '.' before either is passed over. Nothing
 // may follow a function's arguments, and a function has done its work before that is found.
-// deferred: each function's work but the flags', counters' and timers': the sounds, the actors,
-//   the set's lights, cameras and shake, the weather and the fire effects, with the functions
-//   they call
+// deferred: each function's work but the flags', counters', timers', model states', warps' and
+//   camera ambients': the sounds, the actors' deaths, damage, deletion and motions, the set's
+//   lights, camera switches and shake, the weather and the fire effects, with the functions they
+//   call
 // deferred: playSfx not starting a cue again while it plays, killHero killing the hero who set
 //   the trigger off or every hero in a network game, with CNetGame's sessions and the cue sounds
 // deferred: the commands after a setLeverState in the same string running while checking, and

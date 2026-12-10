@@ -221,6 +221,24 @@ TEST_F(CDemonSetLoadTest, ASpotlightIsFoundByNameAmongTheSpotlights) {
     EXPECT_FALSE(set_.addLightFilter("absent").has_value());
 }
 
+// The spotlight of the name, in any case, takes the filter after its two; another light, or no
+// light of the name, takes nothing.
+TEST_F(CDemonSetLoadTest, AFilterIsAddedToTheSpotlightOfItsName) {
+    givenFile("art\\glow.raw", std::string(std::size_t{64} * 64, '\x40'));
+    load({.lights = "2\n" + lightText("omni", 1) + lightText("Beam", 0)});
+    set_.addSpotlightFilter("omni", "glow.raw", 1.0F);
+    set_.addSpotlightFilter("absent", "glow.raw", 1.0F);
+    EXPECT_EQ(set_.getLights()[0].getFilterCount(), 2);
+    EXPECT_EQ(set_.getLights()[1].getFilterCount(), 2);
+    set_.addSpotlightFilter("BEAM", "glow.raw", 3.0F);
+    const C3DSLight &beam = set_.getLights()[1];
+    ASSERT_EQ(beam.getFilterCount(), 3);
+    EXPECT_EQ(beam.getFilterNames()[2], "glow.raw");
+    EXPECT_EQ(beam.getFilterDurations()[2], 3.0F);
+    EXPECT_EQ(beam.getFilterIndices()[2], 0);
+    EXPECT_NE(beam.getFilters()[2], nullptr);
+}
+
 // The set is read as text, so a name on a line ending CRLF has no CR, as HQ.SET's lights don't.
 TEST_F(CDemonSetLoadTest, ALineEndingCrlfEndsAtItsNewline) {
     std::string text = SSetFile{.lights = "1\n" + lightText("projector", 0)}.text();

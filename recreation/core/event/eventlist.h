@@ -7,6 +7,7 @@
 
 #include <cstddef>
 #include <expected>
+#include <functional>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -19,7 +20,7 @@ namespace nocturne::core {
 struct SEventListOwners {
     const CDemonMission &mission;
     CActor &actor;
-    const CDemonSet &set;
+    CDemonSet &set;
     const engine::CDosIo &dosio;
     engine::CConsole &console;
 };
@@ -68,6 +69,11 @@ public:
     // The actor the variable names, or null when it names none.
     [[nodiscard]] CDemonActor *getActorByVarName(std::string_view name) const;
     void restartSfxEntries();
+    // Who hears of each actor warpTo moves, as the script does to see its focus moved; none
+    // until one is set, and an empty one stops.
+    using WarpListener = std::function<void(const CDemonActor &warped)>;
+    void setWarpListener(WarpListener listener);
+    void noteWarp(const CDemonActor &warped) const;
     // What saveState writes, of any version to its own, after forgetting what was there; a newer
     // version is fatal.
     void loadState(common::CTextScanner &scanner);
@@ -123,6 +129,7 @@ private:
     // Set while conditions or commands are only checked, when the functions in a condition give
     // no value and commands change nothing.
     bool dry_run_ = false;
+    WarpListener warp_listener_;
 };
 
 } // namespace nocturne::core

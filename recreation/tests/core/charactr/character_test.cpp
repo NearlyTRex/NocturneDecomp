@@ -267,6 +267,18 @@ public:
 };
 
 // A character Mob, whose actor fields name the actors Crate and Hook.
+// A character that grabs, noting the victim it loses.
+class CGrabbingCharacter : public CTestCharacter {
+public:
+    using CTestCharacter::CTestCharacter;
+
+    void onVictimLost(CDemonActor *lost_actor) override {
+        lost = lost_actor;
+    }
+
+    CDemonActor *lost = nullptr;
+};
+
 class CCharacterArchiveTest : public ::testing::Test {
 protected:
     CCharacterArchiveTest() {
@@ -279,6 +291,9 @@ protected:
                 const std::string_view line = scanner.readLine();
                 if (line.starts_with("\"Crate\"")) {
                     return &crate_;
+                }
+                if (line.starts_with("\"Grabber\"")) {
+                    return &grabber_;
                 }
                 return line.starts_with("\"Hook\"") ? &hook_ : nullptr;
             });
@@ -311,7 +326,20 @@ protected:
     CTestCharacter character_{classes_};
     CCarriable crate_{kTestBaseType};
     CTestActor hook_{kTestBaseType};
+    CGrabbingCharacter grabber_{classes_};
 };
+
+// The grabber lets go and is told; with no one holding it, nothing happens.
+TEST_F(CCharacterArchiveTest, ReleasedFromAGrabTheGrabberIsToldItLostItsVictim) {
+    readAs(6, "50\n0\n\"\"\n\"Grabber\"\n3\n{\n0\n}\n1\n0\n\"\"\n80\n");
+    ASSERT_EQ(character_.getGrabber(), &grabber_);
+    character_.releaseFromGrab();
+    EXPECT_EQ(character_.getGrabber(), nullptr);
+    EXPECT_EQ(grabber_.lost, &character_);
+    grabber_.lost = nullptr;
+    character_.releaseFromGrab();
+    EXPECT_EQ(grabber_.lost, nullptr);
+}
 
 // Mob carries Crate in its second hand, wears no cloth and is called The Mob.
 constexpr std::string_view kCarryingFields =
@@ -541,7 +569,6 @@ TEST(CCharacter, TheFunctionsNotPortedYetQuit) {
         {"isGrabbable", [&] { static_cast<void>(character.isGrabbable(nullptr)); }},
         {"canBeGrabbed", [&] { static_cast<void>(character.canBeGrabbed(nullptr, 0)); }},
         {"getGrabbed", [&] { static_cast<void>(character.getGrabbed(nullptr, 0)); }},
-        {"releaseFromGrab", [&] { character.releaseFromGrab(); }},
         {"onVictimLost", [&] { character.onVictimLost(nullptr); }},
         {"checkCylinderCollisionWorld",
          [&] { static_cast<void>(character.checkCylinderCollisionWorld(nullptr, 0.0F, nullptr)); }},
@@ -563,7 +590,7 @@ TEST(CCharacter, TheFunctionsNotPortedYetQuit) {
         {"setWalkTimeout", [&] { character.setWalkTimeout(0.0F); }},
         {"isWalkComplete", [&] { static_cast<void>(character.isWalkComplete()); }},
     };
-    EXPECT_EQ(calls.size(), 27U);
+    EXPECT_EQ(calls.size(), 26U);
     expectEachQuitsNotPorted("CCharacter", calls);
 }
 

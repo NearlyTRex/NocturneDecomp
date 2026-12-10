@@ -9,6 +9,7 @@
 #include "core/enemy/enemy.h"
 #include "core/event/eventlist.h"
 #include "core/hero/hero.h"
+#include "core/hero/herotask.h"
 #include "core/platfrm/platform.h"
 #include "core/script/commandchecks.h"
 #include "core/script/script.h"
@@ -20,6 +21,7 @@
 #include <cstddef>
 #include <expected>
 #include <format>
+#include <iterator>
 #include <optional>
 #include <span>
 #include <string>
@@ -34,6 +36,7 @@ using Result = ScriptCheckResult;
 constexpr std::size_t kMaxActorName = 100;
 constexpr std::size_t kMaxWalker = 200;
 constexpr std::array<std::string_view, 3> kHealthBarModes = {"false", "true", "always"};
+// In EHeroTask's order.
 constexpr std::array<std::string_view, 5> kHeroTasks = {"stand", "follow", "kill", "guard",
                                                         "suspend"};
 
@@ -440,8 +443,19 @@ Result checkSetHeroTask(CScript & /*script*/, SScriptStatement &statement) {
     if (const std::optional<Result> stop = missing(statement, pair->first, CHero::kType)) {
         return *stop;
     }
-    if (!isOneOf(pair->second, kHeroTasks)) {
+    const auto *task = std::ranges::find_if(kHeroTasks, [&pair](std::string_view candidate) {
+        return common::equalsIgnoringAsciiCase(pair->second, candidate);
+    });
+    if (task == kHeroTasks.end()) {
         return std::unexpected(std::format("Invalid Task: {}", pair->second));
+    }
+    if (statement.running) {
+        // The hero is there: missing found it.
+        CDemonActor *hero =
+            getActor(pair->first, CHero::kType, statement.owners.mission, statement.owners.events)
+                .value();
+        static_cast<CHero *>(hero)->setAiTask(
+            static_cast<EHeroTask>(std::distance(kHeroTasks.begin(), task)));
     }
     return {};
 }

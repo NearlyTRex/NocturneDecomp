@@ -151,6 +151,19 @@ TEST_F(CScriptSetCommandsTest, AddLightFilterTakesASpotlightAndAFilterInArt) {
                       "Error parsing addLightFilter command parms");
 }
 
+// Run, the spotlight takes the filter after its own two, for the seconds given.
+TEST_F(CScriptSetCommandsTest, RunningAddLightFilterAddsTheFilterToTheSpotlight) {
+    givenFile("art\\glow.raw", std::string(std::size_t{64} * 64, '\x40'));
+    givenFile("world\\m1.scr",
+              ":initSection\naddLightFilter(Beam, glow.raw, 2.5)\n:initSectionEnd\n");
+    ASSERT_TRUE(script_.loadScript("m1.scr", true));
+    script_.executeInitSection();
+    const C3DSLight &beam = set_.getLights()[1];
+    ASSERT_EQ(beam.getFilterCount(), 3);
+    EXPECT_EQ(beam.getFilterNames()[2], "glow.raw");
+    EXPECT_EQ(beam.getFilterDurations()[2], 2.5F);
+}
+
 TEST_F(CScriptSetCommandsTest, EnableCameraTakesACameraAndACondition) {
     expectPasses("enableCamera( CAM1 , !flag )\n");
     expectSyntaxError("enableCamera(cam9, flag)\n", 1, "Camera \"cam9\" does not exist.");

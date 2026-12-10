@@ -12,6 +12,7 @@
 #include <memory>
 #include <span>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace nocturne::core {
@@ -21,6 +22,7 @@ class C3DSLight {
 public:
     // The cameras a light can say it is seen from.
     static constexpr int kMaxCameras = 250;
+    static constexpr int kMaxFilters = 32;
     // The light type of a spotlight, the lights master lights are made for.
     static constexpr int kSpotlightType = 0;
 
@@ -44,7 +46,10 @@ public:
                  bool lights_on);
     void advanceFilter(CDemonLight *light);
     void setFilterFrame(int frame_index, CDemonLight *light);
-    void addFilter(char *filter_name, float duration, int filter_mode);
+    // A filter after the rest, shown for the duration, taken from the cache as the light blends
+    // them. A 33rd is fatal.
+    void addFilter(std::string_view filter_name, float duration, int filter_mode,
+                   CFilterCache &filter_cache);
     int isVisible();
 
     [[nodiscard]] int getLightType() const;

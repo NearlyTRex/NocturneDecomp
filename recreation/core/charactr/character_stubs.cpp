@@ -57,10 +57,6 @@ int CCharacter::getGrabbed(CDemonActor * /*grabber*/, int /*grab_type*/) {
     notPorted("getGrabbed");
 }
 
-void CCharacter::releaseFromGrab() {
-    notPorted("releaseFromGrab");
-}
-
 void CCharacter::onVictimLost(CDemonActor * /*lost_actor*/) {
     notPorted("onVictimLost");
 }

@@ -481,4 +481,17 @@ void CDemonSet::setCameraAmbientValue(int index, float value) {
     }
 }
 
+// nocedit 0x00570e60
+// nocturne 0x0050e510
+// bw1 0x00555970
+// bw2 0x005346c0
+// bw3 0x0053b300
+void CDemonSet::setCameraAmbientValueByGroup(int group_id, float value) {
+    for (std::size_t i = 0; i < cameras_.size(); ++i) {
+        if (cameras_[i].getCameraGroup() == group_id) {
+            setCameraAmbientValue(static_cast<int>(i), value);
+        }
+    }
+}
+
 } // namespace nocturne::core

@@ -130,6 +130,11 @@ std::vector<CVector3i> getVertexNormals(std::span<const SRenderVertex> buffer, s
     return normals;
 }
 
+[[nodiscard]] bool isSpotlightNamed(const C3DSLight &light, std::string_view light_name) {
+    return light.getLightType() == C3DSLight::kSpotlightType &&
+           common::equalsIgnoringAsciiCase(light.getName(), light_name);
+}
+
 } // namespace
 
 // nocedit 0x0056e7c0
@@ -333,12 +338,23 @@ std::optional<SSpotlight> CDemonSet::addLightFilter(std::string_view light_name)
         if (light.getLightType() != C3DSLight::kSpotlightType) {
             continue;
         }
-        if (common::equalsIgnoringAsciiCase(light.getName(), light_name)) {
+        if (isSpotlightNamed(light, light_name)) {
             return SSpotlight{.light = &light, .index = index};
         }
         ++index;
     }
     return std::nullopt;
+}
+
+// In mode 0, as the script's addLightFilter adds it.
+void CDemonSet::addSpotlightFilter(std::string_view light_name, std::string_view filter_name,
+                                   float duration) {
+    for (C3DSLight &light : lights_) {
+        if (isSpotlightNamed(light, light_name)) {
+            light.addFilter(filter_name, duration, 0, owners_.filter_cache);
+            return;
+        }
+    }
 }
 
 } // namespace nocturne::core

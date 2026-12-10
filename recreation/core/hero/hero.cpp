@@ -7,6 +7,8 @@
 #include "core/game/game.h"
 #include "core/hero/herocontroltype.h"
 #include "core/hero/herotask.h"
+#include "core/motion/motionlist.h"
+#include "core/skeleton/deformablemodelinstance.h"
 #include "engine/package/gamecontent.h"
 
 #include <format>
@@ -238,6 +240,35 @@ CDemonActor *CHero::getPushedObject() const {
 
 EHeroTask CHero::getAiTask() const {
     return ai_task_;
+}
+
+// A hero being grabbed is stood up, then let go of; one whose model isn't loaded is only let go
+// of. The original also checked the hero was still a live actor. BW1 also printed who had held
+// it.
+// nocedit 0x004f29b0
+// nocturne 0x004b4d50
+// bw1 0x004eaf20
+// bw2 0x004ceb80
+// bw3 0x004d2c20
+void CHero::releaseFromGrab() {
+    CDeformableModelInstance &model = getModel();
+    if (const CMotionList *motions = model.getMotionList(); motions != nullptr) {
+        const int grabbed = motions->findStateIndex("GETGRABBED", false);
+        if (grabbed >= 0 && model.getStateBlendWeight(grabbed) > 0.0F) {
+            model.setDesiredStateByName("STAND", true);
+        }
+    }
+    CCharacter::releaseFromGrab();
+}
+
+// nocedit 0x004f3930
+// nocturne 0x004b5cd0
+// bw1 0x004ec320
+// bw2 0x004d0090
+// bw3 0x004d4200
+void CHero::setAiTask(EHeroTask ai_task) {
+    ai_task_ = ai_task;
+    player_input_ = {};
 }
 
 EGasMaskState CHero::getGasMaskState() const {

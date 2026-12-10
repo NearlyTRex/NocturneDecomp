@@ -1,5 +1,8 @@
+#include "core/hero/hero.h"
+#include "core/hero/herotask.h"
 #include "core/platfrm/platform.h"
 #include "core/trigger/trigger.h"
+#include "tests/mocks/common/required.h"
 #include "tests/mocks/core/scriptfixture.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/core/testhero.h"
@@ -179,6 +182,30 @@ TEST_F(CScriptActorsTest, RunningGetTriggerActorStoresWhoSetTheTriggerOff) {
     EXPECT_EQ(events_.getActorByVarName("@who"), &hero);
     // Gone before the classes it would unbind its sounds through.
     mission_.removeActor(gate);
+}
+
+// The task by its name, the hero's controls let go; through a variable naming no one, nothing.
+TEST_F(CScriptActorsTest, RunningSetHeroTaskSetsTheHerosTask) {
+    addHero();
+    CHero &hero = common::required(mission_.getHero(0), "the game's hero");
+    hero.getPlayerInput().turn_speed = 1.0F;
+    givenFile("world\\m1.scr", ":initSection\nsetHeroTask(@nobody, stand)\n"
+                               "setHeroTask($, Guard)\n:initSectionEnd\n");
+    ASSERT_TRUE(script_.loadScript("m1.scr", true));
+    script_.executeInitSection();
+    EXPECT_EQ(hero.getAiTask(), EHeroTask::kGuard);
+    EXPECT_EQ(hero.getPlayerInput().turn_speed, 0.0F);
+}
+
+// The focus is the game's hero; only warping it marks the focus changed.
+TEST_F(CScriptActorsTest, WarpingTheFocusMarksItChanged) {
+    addHero();
+    script_.initRuntime();
+    ASSERT_TRUE(script_.takeFocusActorChanged());
+    events_.executeCommands("warpTo(Door1, 1,2,3)");
+    EXPECT_FALSE(script_.takeFocusActorChanged());
+    events_.executeCommands("warpTo($, 1,2,3)");
+    EXPECT_TRUE(script_.takeFocusActorChanged());
 }
 
 TEST_F(CScriptActorsTest, LookAtTakesACharacterAndMaybeATarget) {
