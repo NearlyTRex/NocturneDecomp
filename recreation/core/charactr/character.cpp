@@ -436,6 +436,10 @@ const common::CVector3f &CCharacter::getVelocity() const {
     return velocity_;
 }
 
+void CCharacter::setVelocity(const common::CVector3f &velocity) {
+    velocity_ = velocity;
+}
+
 const common::CVector3f &CCharacter::getPositionDelta() const {
     return position_delta_;
 }

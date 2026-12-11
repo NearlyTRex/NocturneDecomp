@@ -83,9 +83,10 @@ TEST(CStranger, ItsRecordIsAVersionNineHeroThatMissionsCanCreate) {
 
 TEST(CStranger, TheStrangerHasNothingInHandAndNothingPendingUntilToldOtherwise) {
     CTestClasses classes;
-    const CStranger hero(classes.get());
+    CStranger hero(classes.get());
     EXPECT_EQ(hero.getLadderToDescend(), nullptr);
     EXPECT_FALSE(hero.areGunsDrawn());
+    EXPECT_EQ(hero.isWeaponDrawn(), 0);
     EXPECT_EQ(hero.getWeapon(), nullptr);
     EXPECT_EQ(hero.getActionPending(), 0);
     EXPECT_EQ(hero.getLayerActionIndex(), 0);
@@ -122,6 +123,7 @@ TEST_F(CStrangerArchiveTest, TheStrangerIsReadWithAllItsFields) {
     read(archive);
     EXPECT_EQ(hero_.getLadderToDescend(), &ladder_);
     EXPECT_TRUE(hero_.areGunsDrawn());
+    EXPECT_EQ(hero_.isWeaponDrawn(), 1);
     EXPECT_EQ(hero_.getWeapon(), &gun_);
     EXPECT_EQ(hero_.getActionPending(), 5);
     EXPECT_EQ(hero_.getLayerActionIndex(), 2);
@@ -253,9 +255,8 @@ TEST(CStranger, TheFunctionsNotPortedYetQuit) {
         {"getCarryObjToBodyXForm",
          [&] { static_cast<void>(hero.getCarryObjToBodyXForm(0, nullptr)); }},
         {"drawWeapon", [&] { hero.drawWeapon(0); }},
-        {"isWeaponDrawn", [&] { static_cast<void>(hero.isWeaponDrawn()); }},
     };
-    EXPECT_EQ(calls.size(), 8U);
+    EXPECT_EQ(calls.size(), 7U);
     expectEachQuitsNotPorted("CStranger", calls);
 }
 

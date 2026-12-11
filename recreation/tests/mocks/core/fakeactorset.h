@@ -46,6 +46,10 @@ public:
         return characters_;
     }
 
+    [[nodiscard]] std::span<CEnemy *const> getEnemies() const override {
+        return enemies_;
+    }
+
     [[nodiscard]] std::optional<std::size_t>
     findCameraByName(std::string_view name) const override {
         const auto camera = std::ranges::find(camera_names_, name);
@@ -69,6 +73,10 @@ public:
 
     void setCharacters(std::vector<CCharacter *> characters) {
         characters_ = std::move(characters);
+    }
+
+    void setEnemies(std::vector<CEnemy *> enemies) {
+        enemies_ = std::move(enemies);
     }
 
     // Each camera's name, in order, compared exactly.
@@ -294,6 +302,7 @@ public:
 private:
     std::vector<CDemonActor *> actors_;
     std::vector<CCharacter *> characters_;
+    std::vector<CEnemy *> enemies_;
     std::vector<std::string> camera_names_;
     int selected_camera_index_ = -1;
     std::vector<SCameraSwitch> camera_switches_;

@@ -223,6 +223,29 @@ void CDeformableModelInstance::blendMotion(int target_motion_index, float target
                      .toFloat()};
 }
 
+// nocedit 0x0059f750
+// bw1 0x00568d60
+// bw2 0x005466c0
+// bw3 0x0054d8f0
+void CDeformableModelInstance::blendBoneRotations(
+    const common::CQuaternion4f &rotation, float blend_weight, int bone_index,
+    CDeformableModel::MotionBlendWeightFunc *blend_callback) {
+    if (!(static_cast<double>(blend_weight) > kBlendThreshold)) {
+        return;
+    }
+    const CSkeleton &skeleton = *getSkeletonPtr();
+    std::array<common::CQuaternion4f, kMaxPoseBones> &rotations =
+        bone_transform_.pose_data.bone_rotations;
+    for (std::size_t i = 0; i < skeleton.getBones().size(); ++i) {
+        const int bone = static_cast<int>(i);
+        const int distance = skeleton.getHierarchyDistance(bone, bone_index);
+        if (distance >= 0) {
+            const float weight = blend_callback(bone, bone_index, blend_weight, distance, *this);
+            rotations.at(i) = slerpQuaternion(rotations.at(i), rotation, weight);
+        }
+    }
+}
+
 // For a bone_index below 0 the original also takes the turn of the bone past the last, reading
 // bone -1's parent from the bone count, and no bone's turn uses it.
 void CDeformableModelInstance::poseRelativeToParents(const CSkeleton &skeleton,

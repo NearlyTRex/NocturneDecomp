@@ -3,6 +3,7 @@
 #include "core/actor/demonactortype.h"
 #include "core/game/herotype.h"
 #include "core/hero/hero.h"
+#include "core/hero/herocontroltype.h"
 #include "core/hero/heroplaceholder.h"
 #include "core/location.h"
 #include "core/mission/demonmission.h"
@@ -105,6 +106,7 @@ TEST_F(CDemonMissionHeroesTest, TheGamesHeroIsMadeAtThePlaceForTheFirstHero) {
     EXPECT_EQ(hero->getLocation().area_id, 4);
     EXPECT_EQ(mission_.getHero(1), nullptr);
     EXPECT_THAT(mission_.getHeroes(), ::testing::ElementsAre(hero));
+    EXPECT_EQ(hero->getControlType(), EHeroControlType::kPlayer);
 }
 
 // It is put where the place is, in its area, and starts its first motion standing still.

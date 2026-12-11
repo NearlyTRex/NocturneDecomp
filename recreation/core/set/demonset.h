@@ -336,7 +336,7 @@ public:
     // the characters, the enemies among them, the waypoints, and what auto-aim may turn to.
     [[nodiscard]] std::span<CDemonActor *const> getRenderableActors() const;
     [[nodiscard]] std::span<CCharacter *const> getCharacters() const override;
-    [[nodiscard]] std::span<CEnemy *const> getEnemies() const;
+    [[nodiscard]] std::span<CEnemy *const> getEnemies() const override;
     [[nodiscard]] std::span<CWayPoint *const> getWaypoints() const;
     [[nodiscard]] std::span<CDemonActor *const> getThreats() const;
     // As buildCollidableActorList last listed them.

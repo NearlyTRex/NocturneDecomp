@@ -57,7 +57,9 @@ public:
                      int bone_index, CDeformableModel::MotionBlendWeightFunc *callback_func);
     void blendWithPoseData(SPoseData *pose_data, float blend_weight, int bone_index,
                            CDeformableModel::MotionBlendWeightFunc *blend_callback);
-    void blendBoneRotations(common::CQuaternion4f *source_quaternions, float blend_weight,
+    // Each bone of the branch from the bone turned toward the one rotation by its share of the
+    // weight; nothing for a weight of 0.001 or less.
+    void blendBoneRotations(const common::CQuaternion4f &rotation, float blend_weight,
                             int bone_index,
                             CDeformableModel::MotionBlendWeightFunc *blend_callback);
     common::CMatrix3x4f *getBoneModelMatrix(int bone_index, common::CMatrix3x4f *out_matrix);

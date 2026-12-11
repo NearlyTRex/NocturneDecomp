@@ -187,6 +187,11 @@ bool CStranger::areGunsDrawn() const {
     return guns_drawn_;
 }
 
+// nocedit 0x005c6650
+int CStranger::isWeaponDrawn() {
+    return guns_drawn_ ? 1 : 0;
+}
+
 CDemonActor *CStranger::getWeapon() const {
     return weapon_;
 }

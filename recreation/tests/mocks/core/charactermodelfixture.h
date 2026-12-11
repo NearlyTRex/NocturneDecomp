@@ -65,10 +65,12 @@ protected:
         int motion_count = 0;
         for (const std::string_view motion : motions) {
             if (motion != missing) {
+                const auto signals = motion_signals_.find(motion);
                 motion_lines += std::format(
                     "// m\n\"{}\",30,{},0,1\n// exit\n1,0,0\n// cmd\n1,0,0\n// back\n0,0\n"
-                    "// transitions\n0\n// signals\n0\n// markers\n0\n",
-                    motion, motion_count + first_state);
+                    "// transitions\n0\n// signals\n{}// markers\n0\n",
+                    motion, motion_count + first_state,
+                    signals == motion_signals_.end() ? "0\n" : signals->second);
                 ++motion_count;
                 state_lines += std::format("{}\n", motion);
             }
@@ -107,6 +109,9 @@ protected:
     }
 
     std::map<std::string_view, std::string_view> bone_origins_;
+    // A motion's signals, by name, as the file lists them: their count, then each frame and value.
+    // A motion not here has none.
+    std::map<std::string_view, std::string_view> motion_signals_;
     // The first motion in state 0, as a character's stand is, rather than after an empty S.
     bool first_motion_in_state_zero_ = false;
     ::testing::NiceMock<engine::MockGameClock> clock_;

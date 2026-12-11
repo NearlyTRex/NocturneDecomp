@@ -45,13 +45,13 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 | 24 | Not reached from startup: `core/` (part 2 of 9) | 11 | 277 | 24965 | 48 | 16 | 17.3% | 162 | 25 |
 | 25 | Not reached from startup: `core/` (part 3 of 9) | 24 | 278 | 24134 | 63 | 14 | 22.6% | 116 | 14 |
 | 26 | Not reached from startup: `core/` (part 4 of 9) | 17 | 289 | 19797 | 52 | 11 | 17.9% | 135 | 13 |
-| 27 | Not reached from startup: `core/` (part 5 of 9) | 21 | 261 | 17995 | 75 | 17 | 28.7% | 146 | 26 |
+| 27 | Not reached from startup: `core/` (part 5 of 9) | 21 | 261 | 17995 | 75 | 18 | 28.7% | 146 | 27 |
 | 28 | Not reached from startup: `core/` (part 6 of 9) | 17 | 297 | 21844 | 51 | 13 | 17.1% | 132 | 21 |
-| 29 | Not reached from startup: `core/` (part 7 of 9) | 20 | 296 | 26063 | 98 | 17 | 33.1% | 161 | 57 |
-| 30 | Not reached from startup: `core/` (part 8 of 9) | 20 | 300 | 31826 | 48 | 13 | 16.0% | 162 | 18 |
+| 29 | Not reached from startup: `core/` (part 7 of 9) | 20 | 296 | 26063 | 99 | 17 | 33.4% | 161 | 58 |
+| 30 | Not reached from startup: `core/` (part 8 of 9) | 20 | 300 | 31826 | 51 | 15 | 17.0% | 162 | 19 |
 | 31 | Not reached from startup: `core/` (part 9 of 9) | 5 | 111 | 10905 | 67 | 14 | 60.3% | 68 | 32 |
 | 32 | Not reached from startup: `wincore/` | 2 | 12 | 521 | 4 | 0 | 33.3% | 3 | 3 |
-| | **All** | | **4487** | **402625** | **1584** | **303** | **35.3%** | **2032** | **530** |
+| | **All** | | **4487** | **402625** | **1588** | **306** | **35.3%** | **2032** | **533** |
 
 ## Step 0: Math value types
 
@@ -1415,7 +1415,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [ ] bw1 0x0051bf30 = bw3 0x004f7710 (logic-change); [x] bw2 0x004fcf70 (logic-change)
   - [~] `createHeros` 0x00524a80 (110)
     - deferred: making each network player's hero, and noting which is this machine's, with CNetGame
-    - deferred: giving the hero the game's aim mode and the player's control, with the hero's aiming and control
+    - deferred: giving the hero the game's aim mode, with the hero's aiming
     - deferred: rebuilding the set's actor lists after, with the set's per-frame readers
     - deferred: reviving a hero carried into the next mission: its most hit points back, a destroying death undone and STAND forced (the decomp's hero_death.h nocturne_hero_revive), with CCharacter::getDeathState
     - BW: [x] bw1 0x0051c0a0 (operand-change); [x] bw2 0x004fd0e0 = bw3 0x004f7880 (operand-change)
@@ -6747,7 +6747,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `staticInit` 0x004f1d60 (9)
     - BW: [ ] bw3 0x004d1d00 (logic-change)
 
-### `core/hero.cpp` (35 functions, 2025 instructions, 6 done, 3 partial)
+### `core/hero.cpp` (35 functions, 2025 instructions, 6 done, 4 partial)
 - free functions
   - [x] `isAnyHeroWithinCylinder` 0x004f22a0 (63)
     - BW: [x] bw1 0x004ea770 = bw2 0x004ce180 = bw3 0x004d23f0 (logic-change)
@@ -6773,8 +6773,9 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - deferred: each network player's own flashlight switch, beam, lens glow, goggles flag and battery drain, another hero's beam giving way when the dynamic lights are full (the decomp's hero_light.h), with CNetGame and the weapons' lights
     - deferred: the light button toggling a player Gabriella's, Scat's or the Colonel's gun light by the Stranger's rules: only while the selected weapon takes a light, drawing it when switched on with the weapon away, and off with a click on holstering (the decomp's gun_flashlight.h), with CNetGame::applySimFrameHistory
     - BW: [ ] bw1 0x004ea830 (logic-change); [ ] bw2 0x004ce240 (logic-change); [ ] bw3 0x004d24b0 (logic-change)
-  - [ ] `closestEnemy` 0x004f3960 (120)
-    - BW: [ ] bw1 0x004ec350 = bw2 0x004d00c0 (logic-change); [ ] bw3 0x004d4230 (logic-change)
+  - [~] `closestEnemy` 0x004f3960 (120)
+    - unverified: BW1-3 round each difference to a float before squaring it, where nocedit keeps the height's and depth's unrounded; which lands nearer the exact distance, with the machine-code oracle
+    - BW: [x] bw1 0x004ec350 = bw2 0x004d00c0 (logic-change); [x] bw3 0x004d4230 (logic-change)
   - [x] `archive` 0x004f2610 (162)
     - BW: [ ] bw1 0x004eab00 (logic-change); [ ] bw2 0x004ce590 (logic-change); [ ] bw3 0x004d27b0 (logic-change)
   - [x] `dtor` 0x004f2470 (59)
@@ -7982,7 +7983,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [ ] bw1 0x00562570 = bw3 0x00547190 (logic-change); [ ] bw2 0x0053ff80 (logic-change)
   - [x] `staticInit` 0x00588cd0 (9)
 
-### `core/skeleton.cpp` (88 functions, 8882 instructions, 56 done, 3 partial)
+### `core/skeleton.cpp` (88 functions, 8882 instructions, 57 done, 3 partial)
 - class `CDeformableModelInstance`
   - [x] `showAllParts` 0x005a0410 (8)
     - BW: [x] bw1 0x00569ae0 = bw3 0x0054e670 (const-change)
@@ -8038,8 +8039,8 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [x] bw1 0x00569040 = bw2 0x005469a0 = bw3 0x0054dbd0 (logic-change)
   - [x] `preCache` 0x005a0450 (11)
     - BW: [x] bw1 0x00569b20 = bw3 0x0054e6b0 (const-change)
-  - [ ] `blendBoneRotations` 0x0059f750 (83)
-    - BW: [ ] bw1 0x00568d60 = bw2 0x005466c0 = bw3 0x0054d8f0 (logic-change)
+  - [x] `blendBoneRotations` 0x0059f750 (83)
+    - BW: [x] bw1 0x00568d60 = bw2 0x005466c0 = bw3 0x0054d8f0 (logic-change)
   - [ ] `getBoneCachedModelPosition` 0x0059fb00 (15)
     - BW: [ ] bw1 0x00569130 = bw2 0x00546a90 = bw3 0x0054dcc0 (logic-change)
   - [ ] `applyRotationToHierarchy` 0x0059ff20 (191)
@@ -8266,7 +8267,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 
 ## Step 30: Not reached from startup: `core/` (part 8 of 9)
 
-### `core/stranger.cpp` (57 functions, 13459 instructions, 9 done, 3 partial)
+### `core/stranger.cpp` (57 functions, 13459 instructions, 10 done, 3 partial)
 - class `CStranger`
   - [~] `ctor` 0x005bb120 (207)
     - deferred: naming the gun's model gat.kfm, with the weapon classes
@@ -8340,7 +8341,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [ ] bw1 0x0058fcb0 (logic-change); [ ] bw2 0x0056d060 (logic-change)
   - [ ] `getCarryObjToBodyXForm` 0x005c5170 (53)
     - BW: [ ] bw1 0x00590690 = bw2 0x0056da40 (logic-change)
-  - [ ] `isWeaponDrawn` 0x005c6650 (3)
+  - [x] `isWeaponDrawn` 0x005c6650 (3)
   - [ ] `drawWeapon` 0x005c6660 (16)
   - [ ] `getGrabbed` 0x005c66a0 (52)
   - [x] `reset` 0x005c6750 (23)
@@ -8394,21 +8395,29 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [ ] bw1 0x00591ee0 (logic-change); [ ] bw2 0x0056f290 (logic-change)
   - [x] `staticInit` 0x005c6a10 (9)
 
-### `core/svetlana.cpp` (16 functions, 1634 instructions, 5 done, 4 partial)
+### `core/svetlana.cpp` (16 functions, 1634 instructions, 7 done, 6 partial)
 - class `CSvetlana`
   - [~] `ctor` 0x005d8850 (32)
-    - deferred: the defaults the constructor gives Svetlana's own fields, with the steps that read them
     - deferred: a player Svetlana grabbed through CHero::getGrabbed, where the original refuses every grab, which the NPC keeps (the decomp's hero_svetlana.h), with CSvetlana::getGrabbed
-    - deferred: a player Svetlana at zero hit points not regenerating, so the death check sees her (the decomp's hero_death.h nocturne_hero_regenerates), with CSvetlana::process
     - BW: [x] bw1 0x00592e00 (operand-change); [x] bw2 0x005701c0 (operand-change)
   - [x] `getActorType` 0x005d8840 (2)
-  - [ ] `processAI` 0x005d9260 (436)
-    - BW: [ ] bw1 0x005938c0 (logic-change); [ ] bw2 0x00570c80 (logic-change)
+  - [~] `processAI` 0x005d9260 (436)
+    - deferred: the netplay leader the simulation picks, with CNetGame
+    - deferred: following 6 units off or more, along the leader's path map unless fighting, out of his way while his weapon is away, steering along the path and running past 10 units or while fighting, with CHero::getPathMap, getPathMap and CPathMap::findPathWithRetry
+    - deferred: near him and not fighting, moving out of his way while his weapon is away, and steering a quarter toward any turn that leaves her, with CCharacter::moveOutOfHeroWay
+    - deferred: the hero-proximity time cleared while fighting, with CCharacter::moveOutOfHeroWay
+    - unverified: BW1 and BW2 hold 1/pi and pi as floats, nocedit as doubles; which lands nearer the exact steering and head turn, with the machine-code oracle
+    - BW: [x] bw1 0x005938c0 (logic-change); [x] bw2 0x00570c80 (logic-change)
   - [ ] `performBladeAttack` 0x005d9a10 (120)
     - BW: [ ] bw1 0x00594140 = bw2 0x00571500 (logic-change)
-  - [ ] `advanceMotion` 0x005d9970 (59)
+  - [~] `advanceMotion` 0x005d9970 (59)
+    - deferred: a blow of her left or right blade, the other hand attacking next, with CSvetlana::performBladeAttack
   - [~] `process` 0x005d8ba0 (497)
-    - deferred: her breath, motion, walking, AI, moves, blades, interacting, being dragged, falling, head turn, cape and hair, with CCharacter::processWalking, CSvetlana::advanceMotion, CSvetlana::processAI, CHero::tryInteract and CCharacter::attractActorToward
+    - deferred: the invincibility left after a hit running down, with CHero::isInvulnerable and CHero::kill
+    - deferred: the walk toward a walk or door target, standing, walking or running as it goes, and the root motion dropped outside a long or castle jump, with CCharacter::processWalking, which setWalkTarget and setDoorTarget start
+    - deferred: a player's fire with her blades away interacting with an actor, a door, someone to talk to or a lever near her, and attacking when there is none, where the enhancements never attack (the decomp's NOCTURNE_AUTHENTIC_HERO_ACTIONS), with CHero::tryInteract, tryOpenNearbyDoor, tryTalkToNearbyCharacter and tryPullLever
+    - deferred: while held, turning toward her grabber at half a turn a second, pulled to it at her root, standing when it lets go and pushing off on fire, with CCharacter::attractActorToward and CDeformableModelInstance::getBoneCachedModelPosition
+    - deferred: BW1's and BW2's turn rate by character, in a cutscene and as a ghost, and a spectral character's velocity dropped, with BW's characters
     - BW: [x] bw1 0x00593150 (logic-change); [x] bw2 0x00570510 (logic-change)
   - [x] `archive` 0x005d9bb0 (5)
   - [~] `renderOpaque` 0x005d9bc0 (101)
@@ -8416,13 +8425,12 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [x] bw1 0x00594340 (logic-change)
   - [ ] `processDamage` 0x005d9d30 (119)
   - [ ] `getGrabbed` 0x005d9ec0 (2)
-  - [ ] `isWeaponDrawn` 0x005d9ed0 (3)
-  - [ ] `drawWeapon` 0x005d9ee0 (4)
+  - [x] `isWeaponDrawn` 0x005d9ed0 (3)
+  - [x] `drawWeapon` 0x005d9ee0 (4)
   - [x] `dtor` 0x005d9f50 (42)
     - BW: [x] bw1 0x00594680 (operand-change); [x] bw2 0x00571a30 (operand-change)
   - [~] `setup` 0x005d88e0 (191)
-    - deferred: her blades not drawn, with CSvetlana::drawWeapon and isWeaponDrawn
-    - deferred: no sound playing, with CSvetlana::process
+    - deferred: no sound playing, with CSvetlana::processDamage
 - free functions
   - [x] `factoryFuncSvetlana` 0x005d8810 (12)
     - BW: [x] bw1 0x00592dd0 (logic-change); [x] bw2 0x00570190 (logic-change)

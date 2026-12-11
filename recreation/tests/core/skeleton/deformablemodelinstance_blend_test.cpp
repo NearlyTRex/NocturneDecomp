@@ -222,6 +222,27 @@ TEST_F(CDeformableModelInstanceBlendTest, TheCallbackGivesEachBoneItsShare) {
               slerpQuaternion(before[kHand], turnAt(kWave, 0.5F, kHand), 3.0F * 0.1F));
 }
 
+// The arm and hand, and no other bone, turn toward the one rotation by their shares.
+TEST_F(CDeformableModelInstanceBlendTest, BlendingTowardARotationTurnsTheBranchByItsShares) {
+    model_.updateMotion(kStand, 1.0F, -1);
+    const std::array<common::CQuaternion4f, 4> before = rotations();
+    const common::CQuaternion4f turn{.w = 0.6F, .x = 0.0F, .y = 0.8F, .z = 0.0F};
+    model_.blendBoneRotations(turn, 0.5F, kArm, shareByDepth);
+    EXPECT_EQ(rotation(kRoot), before[kRoot]);
+    EXPECT_EQ(rotation(kLeg), before[kLeg]);
+    EXPECT_EQ(rotation(kArm), slerpQuaternion(before[kArm], turn, 0.0F));
+    EXPECT_EQ(rotation(kHand), slerpQuaternion(before[kHand], turn, 1.0F * 0.1F));
+}
+
+// The weight is held to the double 0.001, which the float 0.001 is just over.
+TEST_F(CDeformableModelInstanceBlendTest, BlendingTowardARotationByUnderAThousandthDoesNothing) {
+    model_.updateMotion(kStand, 1.0F, -1);
+    const std::array<common::CQuaternion4f, 4> before = rotations();
+    model_.blendBoneRotations({.w = 0.6F, .x = 0.0F, .y = 0.8F, .z = 0.0F}, 0.0009F, kArm,
+                              blendWeightCallback);
+    EXPECT_EQ(rotations(), before);
+}
+
 TEST_F(CDeformableModelInstanceBlendTest, BlendingABranchLeavesTheRestAndTheRoot) {
     model_.updateMotion(kStand, 1.0F, -1);
     const std::array<common::CQuaternion4f, 4> before = rotations();

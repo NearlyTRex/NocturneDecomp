@@ -44,8 +44,4 @@ void CStranger::drawWeapon(int /*drawn*/) {
     notPorted("drawWeapon");
 }
 
-int CStranger::isWeaponDrawn() {
-    notPorted("isWeaponDrawn");
-}
-
 } // namespace nocturne::core

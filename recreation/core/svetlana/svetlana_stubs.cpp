@@ -23,12 +23,4 @@ void CSvetlana::processDamage(SDamageInfo * /*damage_info*/) {
     notPorted("processDamage");
 }
 
-void CSvetlana::drawWeapon(int /*drawn*/) {
-    notPorted("drawWeapon");
-}
-
-int CSvetlana::isWeaponDrawn() {
-    notPorted("isWeaponDrawn");
-}
-
 } // namespace nocturne::core

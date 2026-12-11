@@ -15,8 +15,8 @@ inline std::unique_ptr<CDemonActor> makeTestHero(CActor &classes);
 inline const CDemonActorType kTestHeroType =
     makeActorType("CTestHero", &CHero::kType, &makeTestHero, 1);
 
-// A hero from the last mission, which counts how often it is set up, is as dead as the test says,
-// draws nothing, and does nothing else of its own.
+// A hero from the last mission, which counts how often it is set up, is as dead and as armed as
+// the test says, draws nothing, and does nothing else of its own.
 class CTestHero : public CHero {
 public:
     using CHero::CHero;
@@ -42,7 +42,7 @@ public:
     void drawWeapon(int /*drawn*/) override {}
 
     int isWeaponDrawn() override {
-        return 0;
+        return weapon_drawn;
     }
 
     void setWalkTarget(CDemonActor * /*target*/, float /*min_distance*/,
@@ -54,6 +54,7 @@ public:
 
     int setups = 0;
     EDeathState death_state = EDeathState::DEATH_STATE_ALIVE;
+    int weapon_drawn = 0;
 };
 
 inline std::unique_ptr<CDemonActor> makeTestHero(CActor &classes) {

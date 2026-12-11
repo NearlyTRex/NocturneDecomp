@@ -52,7 +52,7 @@ TEST(CDeformableModelInstance, PublicInterface) {
                            SPoseData *, float, int, CDeformableModel::MotionBlendWeightFunc *)>);
     static_assert(std::is_same_v<decltype(&CDeformableModelInstance::blendBoneRotations),
                                  void (CDeformableModelInstance::*)(
-                                     common::CQuaternion4f *, float, int,
+                                     const common::CQuaternion4f &, float, int,
                                      CDeformableModel::MotionBlendWeightFunc *)>);
     static_assert(std::is_same_v<decltype(&CDeformableModelInstance::getBoneModelMatrix),
                                  common::CMatrix3x4f *(CDeformableModelInstance::*)(

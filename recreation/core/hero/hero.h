@@ -62,6 +62,9 @@ public:
     void removeMatchingKeys(std::uint32_t key_mask);
     // The task, the hero's controls let go.
     void setAiTask(EHeroTask ai_task);
+    void setControlType(EHeroControlType control_type);
+    // The nearest live enemy with a point to aim at, counting height double, and how far it is;
+    // none about 100 away or more, and then 9999.9.
     CEnemy *closestEnemy(float *out_distance);
 
     [[nodiscard]] EHeroControlType getControlType() const;
@@ -85,6 +88,7 @@ protected:
     void clearPushLeverAndLadder();
 
 private:
+    CActor &classes_;
     CInventory inventory_;
     SPlayerInput player_input_;
     EHeroControlType control_type_ = EHeroControlType::kAi;

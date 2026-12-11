@@ -1,16 +1,25 @@
 #include "core/hero/hero.h"
 
+#include "common/math/extendedfloat.h"
+#include "common/math/vector3f.h"
 #include "core/actor/actor.h"
+#include "core/actor/actor_functions.h"
 #include "core/actor/actorarchive.h"
+#include "core/actor/actorset.h"
 #include "core/actor/demonactortype.h"
+#include "core/charactr/deathstate.h"
 #include "core/charactr/healthbarmode.h"
+#include "core/enemy/enemy.h"
 #include "core/game/game.h"
 #include "core/hero/herocontroltype.h"
 #include "core/hero/herotask.h"
+#include "core/mobster/mobster.h"
 #include "core/motion/motionlist.h"
 #include "core/skeleton/deformablemodelinstance.h"
 #include "engine/package/gamecontent.h"
 
+#include <array>
+#include <cstddef>
 #include <format>
 #include <string>
 
@@ -42,6 +51,11 @@ constexpr CCharacter::SCollisionCylinder kHeroCylinder{.radius = 0.9F, .bottom =
 constexpr float kHeroGroundProbeRadius = 0.6F;
 // A hero is always near enough a hero to move.
 constexpr CCharacter::SDetectionRange kHeroDetectionRange{.min = 1e6F, .max = 1e6F};
+// closestEnemy's distance when it finds none, the most points an actor gives to aim at, and how
+// much more a difference in height counts than one across.
+constexpr float kNoEnemyDistance = 9999.9F;
+constexpr std::size_t kMaxTargetPoints = 10;
+constexpr double kHeightWeight = 2.0;
 
 } // namespace
 
@@ -95,7 +109,7 @@ constinit const CDemonActorType CHero::kType =
 // and BW3's constructors set it.
 // nocedit 0x004f2340
 CHero::CHero(CActor &classes)
-    : CCharacter(classes),
+    : CCharacter(classes), classes_(classes),
       inventory_(classes.getGame().getContent().inventory_detail_view.value_or(false)) {
     setHealthBarMode(EHealthBarMode::kWhenHurt);
     setCollisionCylinder(kHeroCylinder);
@@ -269,6 +283,56 @@ void CHero::releaseFromGrab() {
 void CHero::setAiTask(EHeroTask ai_task) {
     ai_task_ = ai_task;
     player_input_ = {};
+}
+
+void CHero::setControlType(EHeroControlType control_type) {
+    control_type_ = control_type;
+}
+
+// A mobster in a car is passed over. The original also passed over vehicles, which the set's
+// enemies never are. The squared distance is held to the 9999.9 the search starts at.
+// unverified: BW1-3 round each difference to a float before squaring it, where nocedit keeps the
+//   height's and depth's unrounded; which lands nearer the exact distance, with the machine-code
+//   oracle
+// nocedit 0x004f3960
+// bw1 0x004ec350
+// bw2 0x004d00c0
+// bw3 0x004d4230
+CEnemy *CHero::closestEnemy(float *out_distance) {
+    *out_distance = kNoEnemyDistance;
+    CEnemy *closest = nullptr;
+    const common::CVector3f &here = getLocation().position;
+    for (CEnemy *enemy : classes_.getSet().getEnemies()) {
+        const auto *mobster = castToClass<CMobster>(enemy);
+        if ((mobster != nullptr && mobster->getVehicle() != nullptr) ||
+            enemy->getDeathState() != EDeathState::DEATH_STATE_ALIVE ||
+            enemy->shouldIgnoreForTargeting() != 0) {
+            continue;
+        }
+        std::array<common::CVector3f, kMaxTargetPoints> target_points{};
+        if (enemy->getTargetPoints(target_points.data()) <= 0) {
+            continue;
+        }
+        const common::CVector3f &there = enemy->getLocation().position;
+        const auto across = common::CExtendedFloat(
+            (common::CExtendedFloat(here.x) - common::CExtendedFloat(there.x)).toFloat());
+        const common::CExtendedFloat height =
+            (common::CExtendedFloat(here.y) - common::CExtendedFloat(there.y)) *
+            common::CExtendedFloat(kHeightWeight);
+        const common::CExtendedFloat depth =
+            common::CExtendedFloat(here.z) - common::CExtendedFloat(there.z);
+        const common::CExtendedFloat squared = (height * common::CExtendedFloat(height.toFloat())) +
+                                               (across * across) +
+                                               (depth * common::CExtendedFloat(depth.toFloat()));
+        if (!(squared >= common::CExtendedFloat(*out_distance))) {
+            *out_distance = squared.toFloat();
+            closest = enemy;
+        }
+    }
+    if (closest != nullptr) {
+        *out_distance = common::CExtendedFloat(*out_distance).sqrt().toFloat();
+    }
+    return closest;
 }
 
 EGasMaskState CHero::getGasMaskState() const {

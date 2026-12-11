@@ -218,6 +218,7 @@ private:
     void archiveCarriedActors(CActorArchive &actor_archive);
 
 protected:
+    void setVelocity(const common::CVector3f &velocity);
     void setCollisionCylinder(const SCollisionCylinder &collision_cylinder);
     void setCollisionRadius(float radius);
     void setCollisionTop(float top);

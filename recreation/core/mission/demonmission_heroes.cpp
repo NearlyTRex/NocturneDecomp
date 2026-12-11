@@ -3,6 +3,7 @@
 #include "core/actor/demonactortype.h"
 #include "core/game/game.h"
 #include "core/hero/hero.h"
+#include "core/hero/herocontroltype.h"
 #include "core/hero/heroplaceholder.h"
 #include "core/location.h"
 #include "core/mission/demonmission.h"
@@ -61,8 +62,7 @@ bool CDemonMission::createOneHero(std::size_t index, EHeroType hero_type,
 }
 
 // deferred: making each network player's hero, and noting which is this machine's, with CNetGame
-// deferred: giving the hero the game's aim mode and the player's control, with the hero's aiming
-//   and control
+// deferred: giving the hero the game's aim mode, with the hero's aiming
 // deferred: rebuilding the set's actor lists after, with the set's per-frame readers
 // deferred: reviving a hero carried into the next mission: its most hit points back, a
 //   destroying death undone and STAND forced (the decomp's hero_death.h nocturne_hero_revive),
@@ -77,6 +77,7 @@ bool CDemonMission::createHeros(std::unique_ptr<CHero> existing_hero) {
     if (!createOneHero(0, owners_.game.hero_number, std::move(existing_hero))) {
         return false;
     }
+    heroes_.front()->setControlType(EHeroControlType::kPlayer);
     for (auto placeholder = actors_.begin(); placeholder != actors_.end();) {
         if (isOfClass(placeholder->get(), "CHeroPlaceholder")) {
             removeActor(**placeholder);
