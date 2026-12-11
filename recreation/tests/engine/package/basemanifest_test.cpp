@@ -68,6 +68,7 @@ protected:
                      .next_mission = {},
                      .finished_act = {},
                      .automap = {},
+                     .flame = {},
                      .sets = {},
                      .weapons = {},
                      .battery_gauge = {},

@@ -3377,6 +3377,18 @@ TomlResult<SFlashlight> readFlashlight(const toml::table &table) {
     return SFlashlight{.options = *options};
 }
 
+TomlResult<SFlame> readFlame(const toml::table &table) {
+    constexpr std::string_view kWhere = "flame: ";
+    if (TomlResult<void> keys = rejectUnknownKeys(table, kWhere, {"torch_sound"}); !keys) {
+        return std::unexpected(keys.error());
+    }
+    TomlResult<std::string> torch_sound = readRequiredString(table, kWhere, "torch_sound");
+    if (!torch_sound) {
+        return std::unexpected(torch_sound.error());
+    }
+    return SFlame{.torch_sound = std::move(*torch_sound)};
+}
+
 TomlResult<SChapterTitle> readChapterTitle(const toml::table &table) {
     constexpr std::string_view kWhere = "chapter_title: ";
     if (TomlResult<void> keys = rejectUnknownKeys(
@@ -4736,7 +4748,7 @@ TomlResult<void> readHudSection(const toml::table &table, SGameContent &content)
 
 // [features]: how the game's own features behave.
 TomlResult<void> readFeaturesSection(const toml::table &table, SGameContent &content) {
-    return readSteps<8>({
+    return readSteps<9>({
         [&] { return readInto<SBattery>(table, "battery", readBattery, content.battery); },
         [&] {
             return readInto<SFlashlight>(table, "flashlight", readFlashlight, content.flashlight);
@@ -4755,6 +4767,7 @@ TomlResult<void> readFeaturesSection(const toml::table &table, SGameContent &con
                                           content.finished_act);
         },
         [&] { return readInto<SAutomap>(table, "automap", readAutomap, content.automap); },
+        [&] { return readInto<SFlame>(table, "flame", readFlame, content.flame); },
     });
 }
 
@@ -5001,6 +5014,10 @@ std::string formatFeatures(const SGameContent &content) {
             automap->zoom_min, automap->zoom_max, automap->zoom_rate, automap->pan_rate,
             automap->pan_margin, automap->other_storeys, automap->dim_rate,
             automap->trigger_deadzone, automap->sight_height, automap->sight_pullback);
+    }
+    if (const std::optional<SFlame> &flame = content.flame) {
+        text +=
+            std::format("\n[features.flame]\ntorch_sound = {}\n", quoteToml(flame->torch_sound));
     }
     return text;
 }

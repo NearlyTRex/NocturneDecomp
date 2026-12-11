@@ -715,6 +715,15 @@ struct SFlashlight {
     bool operator==(const SFlashlight &) const = default;
 };
 
+// The flames missions place, as the game has them.
+struct SFlame {
+    // The sound a torch plays while it draws its corona, as CSound::playSound names one, without
+    // its pitch: Nocturne's, BW1's and BW2's torch.wav, BW3's env-torch.wav.
+    std::string torch_sound = "torch.wav";
+
+    bool operator==(const SFlame &) const = default;
+};
+
 // The iris the game fades its scenes in and out through.
 struct SIris {
     // The session opens on an iris; BW2's starts on its scene.
@@ -1403,6 +1412,7 @@ struct SGameContent {
     std::optional<SFinishedAct> finished_act;
     // None has no automap, as the shipped games had none.
     std::optional<SAutomap> automap;
+    std::optional<SFlame> flame;
     // [sets.<name>], by the set file's stem; "default" is the sets' without their own. None
     // shows no stats, as BW2 shows none.
     std::vector<SSetMeaning> sets;

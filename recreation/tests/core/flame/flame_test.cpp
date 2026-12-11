@@ -6,12 +6,13 @@
 #include "core/flame/flame.h"
 #include "core/flame/flametype.h"
 #include "tests/mocks/core/actorrenderfixture.h"
-#include "tests/mocks/core/notportedcalls.h"
+#include "tests/mocks/core/testactor.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/core/testfieldsarchive.h"
 
 #include <gtest/gtest.h>
 
+#include <format>
 #include <memory>
 #include <string_view>
 #include <type_traits>
@@ -206,15 +207,6 @@ TEST(CFlame, SettingUpDrawsItsFlipFromTheCosmeticStream) {
     EXPECT_LT(flame.getOrientation().y, 3.2F);
 }
 
-TEST(CFlame, TheFunctionsNotPortedYetQuit) {
-    CTestClasses classes;
-    CFlame flame(classes.get());
-    const NotPortedCalls calls = {
-        {"process", [&] { flame.process(0.0F); }},
-    };
-    expectEachQuitsNotPorted("CFlame", calls);
-}
-
 // A flame two units ahead, its box wholly in view.
 class CFlameBackgroundTest : public CActorRenderFixture {
 protected:
@@ -274,6 +266,89 @@ TEST_F(CFlameBackgroundTest, InTheShadowPassAFlameIsNotDrawn) {
     demon_renderer_.setShadowPass(1);
     EXPECT_EQ(flame_.renderTransparent(render_owners_), 0);
     demon_renderer_.setShadowPass(0);
+}
+
+// A visible torch of more than unit size, with a globe, draws its corona.
+TEST_F(CFlameBackgroundTest, AVisibleTorchDrawsItsCorona) {
+    flame_.renderBackground(1, render_owners_);
+    EXPECT_TRUE(flame_.hasCorona());
+    hideEverything();
+    flame_.renderBackground(1, render_owners_);
+    EXPECT_FALSE(flame_.hasCorona());
+}
+
+TEST_F(CFlameBackgroundTest, ABackdropOutsideItsLayerOrInTheShadowPassClearsItsCorona) {
+    flame_.renderBackground(1, render_owners_);
+    flame_.renderBackground(0, render_owners_);
+    EXPECT_FALSE(flame_.hasCorona());
+    flame_.renderBackground(1, render_owners_);
+    demon_renderer_.setShadowPass(1);
+    flame_.renderBackground(1, render_owners_);
+    demon_renderer_.setShadowPass(0);
+    EXPECT_FALSE(flame_.hasCorona());
+}
+
+// A size, a look and a globe, with the defaults otherwise.
+class CFlameCoronaTest : public CFlameBackgroundTest {
+protected:
+    void read(std::string_view size, int which_flame, std::string_view globe_scalar) {
+        CTestFieldsArchive archive(flame_, CFlame::kType, 7,
+                                   std::format("{}\n{}\n{}\n\"\"\n\"\"\n1\n0.5\n0.05\n0\n0\n", size,
+                                               which_flame, globe_scalar));
+        flame_.archive(archive.get());
+    }
+
+    [[nodiscard]] bool drawsCorona() {
+        flame_.renderBackground(1, render_owners_);
+        return flame_.hasCorona();
+    }
+};
+
+TEST_F(CFlameCoronaTest, OnlyATorchDrawsACorona) {
+    for (const int which_flame : {1, 2, 3, 4}) {
+        read("1,2,1", which_flame, "1");
+        EXPECT_FALSE(drawsCorona());
+    }
+    read("1,2,1", 0, "1");
+    EXPECT_TRUE(drawsCorona());
+}
+
+// The length of its width, height and depth together must be more than 1.
+TEST_F(CFlameCoronaTest, ATorchOfUnitSizeOrLessDrawsNoCorona) {
+    read("0.5,0.5,0.5", 0, "1");
+    EXPECT_FALSE(drawsCorona());
+    read("0.6,0.6,0.6", 0, "1");
+    EXPECT_TRUE(drawsCorona());
+}
+
+TEST_F(CFlameCoronaTest, ATorchWithoutAGlobeDrawsNoCorona) {
+    read("1,2,1", 0, "0");
+    EXPECT_FALSE(drawsCorona());
+    read("1,2,1", 0, "-1");
+    EXPECT_FALSE(drawsCorona());
+}
+
+// Another flame with a corona, here 4.75 behind, leaves the torch without one; at 5 it doesn't.
+TEST_F(CFlameCoronaTest, ATorchNearAnotherCoronaDrawsNone) {
+    CFlame other(classes_.get());
+    other.setLocation(flame_.getLocation());
+    other.renderBackground(1, render_owners_);
+    ASSERT_TRUE(other.hasCorona());
+    CTestActor stranger(CDemonActor::kType);
+    classes_.getSet().setActors({&stranger, &other, &flame_});
+    flame_.setLocation({.position = {.x = 0.0F, .y = -1.5F, .z = 3.0F}, .area_id = 0});
+    other.setLocation({.position = {.x = 0.0F, .y = -1.5F, .z = 7.75F}, .area_id = 0});
+    EXPECT_FALSE(drawsCorona());
+    other.setLocation({.position = {.x = 0.0F, .y = -1.5F, .z = 8.0F}, .area_id = 0});
+    EXPECT_TRUE(drawsCorona());
+}
+
+// Its own corona, cleared as the backdrop begins, doesn't stop it.
+TEST_F(CFlameCoronaTest, ANearFlameWithoutACoronaLeavesTheTorchItsOwn) {
+    CFlame other(classes_.get());
+    classes_.getSet().setActors({&other, &flame_});
+    EXPECT_TRUE(drawsCorona());
+    EXPECT_TRUE(drawsCorona());
 }
 
 TEST_F(CFlameBackgroundTest, AnUnlitFlameIsNotDrawn) {

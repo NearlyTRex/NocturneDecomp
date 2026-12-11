@@ -4,16 +4,20 @@
 #include "core/actor/demonactor.h"
 #include "core/fwd.h"
 
+#include <cstddef>
+#include <cstdint>
 #include <memory>
 #include <string>
 
 namespace nocturne::core {
 
 // A torch, candle or blue flame that events light and put out, and that can set heroes and
-// enemies alight. The virtual functions not ported yet quit when called.
+// enemies alight.
 class CFlame : public CDemonActor {
 public:
     static const CDemonActorType kType;
+    // Of its animation.
+    static constexpr float kAnimationFrames = 8.0F;
 
     explicit CFlame(CActor &classes);
     ~CFlame() override;
@@ -51,9 +55,19 @@ public:
     [[nodiscard]] float getAnimationTime() const;
     // Whether its frames are drawn mirrored, chosen as it is set up.
     [[nodiscard]] bool isTextureFlipped() const;
+    // Whether it drew its corona in the last backdrop, which keeps its torch sound playing.
+    [[nodiscard]] bool hasCorona() const;
 
 private:
     static std::unique_ptr<CDemonActor> create(CActor &classes);
+
+    void lightOrPutOut();
+    void keepTorchSoundPlaying();
+    // Whether the character's cylinder stands within the flame's reach.
+    [[nodiscard]] bool reaches(CDemonActor &character) const;
+    void burnNextEnemy();
+    // A lit torch of more than unit size, unless a flame within 5 already draws one.
+    [[nodiscard]] bool drawsCorona() const;
 
     CActor &classes_;
     bool texture_flipped_ = false;
@@ -71,6 +85,10 @@ private:
     bool is_visible_ = true;
     // Until a backdrop has tested it.
     bool tests_visibility_ = true;
+    bool corona_ = false;
+    std::uint32_t sfx_handle_ = 0;
+    // Each frame tests one enemy, in the set's order.
+    std::size_t enemy_burn_index_ = 0;
 };
 
 } // namespace nocturne::core

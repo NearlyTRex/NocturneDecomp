@@ -66,6 +66,7 @@ SGameContent fullContent() {
     content.battery_gauge =
         SBatteryGauge{.place = {.anchor = EHudAnchor::TopRight, .x = 9, .y = 12}};
     content.flashlight = SFlashlight{.options = false};
+    content.flame = SFlame{.torch_sound = "env \"torch\".wav"};
     content.difficulty = SDifficulty{.options = true};
     content.script = SScriptRun{.steps_per_frame = 1551};
     content.death = SDeath{.fades = false};
@@ -554,6 +555,9 @@ INSTANTIATE_TEST_SUITE_P(
         SBadCase{"[features.flashlight]\nrange = 1",
                  "features: flashlight: range: not a key this file takes"},
         SBadCase{"[features.flashlight]", "features: flashlight: options: missing"},
+        SBadCase{"[features.flame]\nsound = \"a.wav\"",
+                 "features: flame: sound: not a key this file takes"},
+        SBadCase{"[features.flame]", "features: flame: torch_sound: missing"},
         SBadCase{"[features.difficulty]\nlines = 1",
                  "features: difficulty: lines: not a key this file takes"},
         SBadCase{"[features.difficulty]", "features: difficulty: options: missing"},

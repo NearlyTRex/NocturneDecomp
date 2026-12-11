@@ -50,6 +50,7 @@ TEST(GameContent, ALaterPackagesValuesWinAndUnsetOnesLeaveTheEarlier) {
     base.iris = SIris{.opens_session = false, .black_frames = 3};
     base.battery = SBattery{.gauge = false};
     base.flashlight = SFlashlight{.options = false};
+    base.flame = SFlame{.torch_sound = "env-torch.wav"};
     base.script = SScriptRun{.steps_per_frame = 1551};
     base.death = SDeath{.fades = false};
     base.automap = SAutomap{.completion_percent = 50};
@@ -83,6 +84,7 @@ TEST(GameContent, ALaterPackagesValuesWinAndUnsetOnesLeaveTheEarlier) {
     EXPECT_EQ(merged.iris, base.iris);
     EXPECT_EQ(merged.battery, base.battery);
     EXPECT_EQ(merged.flashlight, base.flashlight);
+    EXPECT_EQ(merged.flame, base.flame);
     EXPECT_EQ(merged.script, base.script);
     EXPECT_EQ(merged.death, base.death);
     EXPECT_EQ(merged.automap, base.automap);
