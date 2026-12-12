@@ -19,27 +19,46 @@ constexpr int kVersion = 1;
 constinit const CDemonActorType CHaystack::kType =
     makeActorType("CHaystack", &CHero::kType, &CHaystack::create, kVersion);
 
-// deferred: the defaults the constructor gives Haystack's own fields, with the steps that read
-//   them
+// His fists start down and his head ahead.
 // nocedit 0x004f0c10
 // bw2 0x004cc760
-CHaystack::CHaystack(CActor &classes) : CHero(classes) {
+CHaystack::CHaystack(CActor &classes) : CHero(classes), classes_(classes) {
     getModel().init("haystack.dfm");
 }
 
 // nocedit 0x004f1d10
 CHaystack::~CHaystack() = default;
 
-// The original keeps the bones for every Haystack in one global; here each keeps his own.
-// deferred: his guns not drawn, with CHaystack::drawWeapon and isWeaponDrawn
+// The original keeps the bones for every Haystack in one global; here each keeps his own. His
+// fists are put down.
 // nocedit 0x004f0c80
 void CHaystack::setup() {
     CHero::setup();
     bones_ = findHeroBones(*getModel().getSkeletonPtr());
+    fists_raised_ = false;
 }
 
 const SHeroBones &CHaystack::getBones() const {
     return bones_;
+}
+
+float CHaystack::getHeadTurn() const {
+    return head_turn_;
+}
+
+// His fists raised: his weapon drawn.
+// nocedit 0x004f1ca0
+// bw1 0x004ea270
+// bw2 0x004cd9b0
+void CHaystack::drawWeapon(int drawn) {
+    fists_raised_ = drawn != 0;
+}
+
+// nocedit 0x004f1c90
+// bw1 0x004ea260
+// bw2 0x004cd9a0
+int CHaystack::isWeaponDrawn() {
+    return fists_raised_ ? 1 : 0;
 }
 
 // nocedit 0x004f0c00

@@ -30,6 +30,9 @@ public:
     virtual bool setSfxVolume(std::uint32_t sfx_handle, float volume) = 0;
     virtual bool setSfxBaseFrequency(std::uint32_t sfx_handle, float base_frequency) = 0;
     virtual bool killSfx(std::uint32_t sfx_handle) = 0;
+    // Whether the point is within the radius of where the listener was last placed.
+    [[nodiscard]] virtual bool isWithinListenerRadius(double pos_x, double pos_y, double pos_z,
+                                                      double radius) const = 0;
 };
 
 } // namespace nocturne::sound

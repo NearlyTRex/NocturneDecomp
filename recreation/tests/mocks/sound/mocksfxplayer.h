@@ -27,6 +27,8 @@ public:
     MOCK_METHOD(bool, setSfxBaseFrequency, (std::uint32_t sfx_handle, float base_frequency),
                 (override));
     MOCK_METHOD(bool, killSfx, (std::uint32_t sfx_handle), (override));
+    MOCK_METHOD(bool, isWithinListenerRadius,
+                (double pos_x, double pos_y, double pos_z, double radius), (const, override));
 };
 
 } // namespace nocturne::sound

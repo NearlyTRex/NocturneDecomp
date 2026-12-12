@@ -61,9 +61,6 @@ private:
     [[nodiscard]] STarget chooseTarget(CHero &leader);
     void fightNear(const common::CVector3f &to_target);
     void keepNearLeader(CHero &leader);
-    // Her controls' turn toward the angle, at most a quarter each way.
-    void steerToward(float angle);
-    void turnHeadToward(const common::CVector3f &to_target, float delta_time);
     // Whether she goes on to move: not lying dead.
     [[nodiscard]] bool chooseMove(float turn_speed);
     void moveByControls(float turn_speed);

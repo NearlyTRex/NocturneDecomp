@@ -10,6 +10,7 @@
 #include "core/dcamera/fog.h"
 #include "core/enemy/enemy.h"
 #include "core/hero/herocontroltype.h"
+#include "core/hero/herosteering.h"
 #include "core/hero/herotask.h"
 #include "core/location.h"
 #include "core/motion/motionlist.h"
@@ -18,8 +19,6 @@
 #include "core/svetlana/svetlana.h"
 #include "core/vecdir/vecdir.h"
 #include "core/xform/xform.h"
-
-#include <algorithm>
 
 namespace nocturne::core {
 
@@ -57,31 +56,12 @@ constexpr float kFollowRange = 20.0F;
 constexpr float kArmedFollowRange = 30.0F;
 constexpr float kNoEnemyDistance = 9999.9F;
 constexpr double kNearLeader = 6.0;
-// Her controls turn her at most a quarter each way, four times the angle over pi.
+// Her controls turn her at most a quarter each way.
 constexpr float kMostSteer = 0.25F;
-constexpr double kInversePi = 0.31830988619288902;
-constexpr double kSteerGain = 4.0;
-// Her head turns at most an eighth of a turn from where she faces, half a turn a second.
-constexpr float kMostHeadTurn = 0.7853982F;
-constexpr double kHeadTurnRate = 3.1415926535;
 
 [[nodiscard]] bool isSitting(int state) {
     return (state >= kStandToSitState && state <= kSitToStandState) ||
            (state >= kFirstSeatedTalkState && state <= kLastSeatedTalkState);
-}
-
-[[nodiscard]] common::CVector3f towards(const CDemonActor &from, const CDemonActor &to) {
-    const common::CVector3f &here = from.getLocation().position;
-    const common::CVector3f &there = to.getLocation().position;
-    return {.x = there.x - here.x, .y = there.y - here.y, .z = there.z - here.z};
-}
-
-[[nodiscard]] float lengthOf(const common::CVector3f &vector) {
-    return ((CExtendedFloat(vector.y) * CExtendedFloat(vector.y)) +
-            (CExtendedFloat(vector.x) * CExtendedFloat(vector.x)) +
-            (CExtendedFloat(vector.z) * CExtendedFloat(vector.z)))
-        .sqrt()
-        .toFloat();
 }
 
 } // namespace
@@ -270,23 +250,14 @@ void CSvetlana::processAI(float delta_time) {
     } else {
         keepNearLeader(leader);
     }
-    turnHeadToward(to_target, delta_time);
+    head_turn_ = headTurnToward(head_turn_, to_target, getOrientation().y, delta_time);
 }
 
 // Guarding, she counts as beside him. Within 20 units of him, or 30 with his weapon drawn, and
 // set to kill or guard, she fights the nearest enemy that near; with none, she puts her blades
 // away.
 CSvetlana::STarget CSvetlana::chooseTarget(CHero &leader) {
-    const common::CVector3f &here = getLocation().position;
-    const common::CVector3f &there = leader.getLocation().position;
-    const auto across =
-        CExtendedFloat((CExtendedFloat(here.x) - CExtendedFloat(there.x)).toFloat());
-    const CExtendedFloat height = CExtendedFloat(here.y) - CExtendedFloat(there.y);
-    const CExtendedFloat depth = CExtendedFloat(here.z) - CExtendedFloat(there.z);
-    const float apart = ((height * CExtendedFloat(height.toFloat())) + (across * across) +
-                         (depth * CExtendedFloat(depth.toFloat())))
-                            .sqrt()
-                            .toFloat();
+    const float apart = distanceApart(getLocation().position, leader.getLocation().position);
     const EHeroTask task = getAiTask();
     const float distance = task == EHeroTask::kGuard ? 0.0F : apart;
     const float range = leader.isWeaponDrawn() != 0 ? kArmedFollowRange : kFollowRange;
@@ -315,7 +286,8 @@ void CSvetlana::fightNear(const common::CVector3f &to_target) {
             input.action_state.fire = true;
         }
     }
-    steerToward(convertDirectionVectorToEulerAngles(to_target).y);
+    input.turn_speed =
+        steeringToward(convertDirectionVectorToEulerAngles(to_target).y, getOrientation().y);
     if (-kMostSteer < input.turn_speed && input.turn_speed < kMostSteer &&
         input.action_state.fire) {
         input.turn_speed = 0.0F;
@@ -330,38 +302,6 @@ void CSvetlana::keepNearLeader(CHero &leader) {
     if (leader.isWeaponDrawn() == 0) {
         quitNotPorted("CCharacter", "moveOutOfHeroWay");
     }
-}
-
-void CSvetlana::steerToward(float angle) {
-    const float turn = normalizeAngleToPi(angle - getOrientation().y);
-    const CExtendedFloat steer =
-        CExtendedFloat(turn) * CExtendedFloat(kInversePi) * CExtendedFloat(kSteerGain);
-    float &turn_speed = getPlayerInput().turn_speed;
-    turn_speed = steer.toFloat();
-    if (!(steer >= CExtendedFloat(-kMostSteer))) {
-        turn_speed = -kMostSteer;
-    }
-    turn_speed = std::min(turn_speed, kMostSteer);
-}
-
-void CSvetlana::turnHeadToward(const common::CVector3f &to_target, float delta_time) {
-    float angle =
-        normalizeAngleToPi(convertDirectionVectorToEulerAngles(to_target).y - getOrientation().y);
-    angle = std::min(angle, kMostHeadTurn);
-    if (!(angle >= -kMostHeadTurn)) {
-        angle = -kMostHeadTurn;
-    }
-    const CExtendedFloat step = CExtendedFloat(angle) - CExtendedFloat(head_turn_);
-    float turned = step.toFloat();
-    const double most = (CExtendedFloat(delta_time) * CExtendedFloat(kHeadTurnRate)).toDouble();
-    if (step > CExtendedFloat(most)) {
-        turned = static_cast<float>(most);
-    }
-    const double least = (CExtendedFloat(delta_time) * CExtendedFloat(-kHeadTurnRate)).toDouble();
-    if (!(static_cast<double>(turned) >= least)) {
-        turned = static_cast<float>(least);
-    }
-    head_turn_ += turned;
 }
 
 } // namespace nocturne::core

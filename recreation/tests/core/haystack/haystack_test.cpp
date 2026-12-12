@@ -68,12 +68,9 @@ TEST(CHaystack, TheFunctionsNotPortedYetQuit) {
     CTestClasses classes;
     CHaystack hero(classes.get());
     const NotPortedCalls calls = {
-        {"process", [&] { hero.process(0.0F); }},
         {"processDamage", [&] { hero.processDamage(nullptr); }},
-        {"drawWeapon", [&] { hero.drawWeapon(0); }},
-        {"isWeaponDrawn", [&] { static_cast<void>(hero.isWeaponDrawn()); }},
     };
-    EXPECT_EQ(calls.size(), 4U);
+    EXPECT_EQ(calls.size(), 1U);
     expectEachQuitsNotPorted("CHaystack", calls);
 }
 

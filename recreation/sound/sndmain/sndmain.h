@@ -130,7 +130,7 @@ public:
                              double right_z);
     void set3DListenerVelocity(double x_velocity, double y_velocity, double z_velocity);
     [[nodiscard]] bool isWithinListenerRadius(double pos_x, double pos_y, double pos_z,
-                                              double radius) const;
+                                              double radius) const override;
     [[nodiscard]] const common::CVector3d &getListenerPosition() const;
     [[nodiscard]] const common::CVector3d &getListenerVelocity() const;
     // Where the output channel's ear is, from calculateVirtualSpeakerPositions.

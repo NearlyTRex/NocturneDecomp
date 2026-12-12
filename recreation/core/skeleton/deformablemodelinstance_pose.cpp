@@ -393,6 +393,19 @@ common::CVector3f *CDeformableModelInstance::getBoneModelPosition(common::CVecto
     return out_position;
 }
 
+// Where the pose last updated put the bone.
+// nocedit 0x0059fb00
+// nocturne 0x0051d380
+// bw1 0x00569130
+// bw2 0x00546a90
+// bw3 0x0054dcc0
+common::CVector3f *
+CDeformableModelInstance::getBoneCachedModelPosition(common::CVector3f *out_position,
+                                                     int bone_index) {
+    *out_position = getTranslation(bone_transform_.bone_model_matrices.at(toIndex(bone_index)));
+    return out_position;
+}
+
 // nocedit 0x005a1950
 // bw1 0x0056b130
 // bw2 0x00548a90

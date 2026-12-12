@@ -45,13 +45,13 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 | 24 | Not reached from startup: `core/` (part 2 of 9) | 11 | 277 | 24965 | 48 | 16 | 17.3% | 162 | 25 |
 | 25 | Not reached from startup: `core/` (part 3 of 9) | 24 | 278 | 24134 | 63 | 14 | 22.6% | 116 | 14 |
 | 26 | Not reached from startup: `core/` (part 4 of 9) | 17 | 289 | 19797 | 52 | 11 | 17.9% | 135 | 13 |
-| 27 | Not reached from startup: `core/` (part 5 of 9) | 21 | 261 | 17995 | 75 | 18 | 28.7% | 146 | 27 |
+| 27 | Not reached from startup: `core/` (part 5 of 9) | 21 | 261 | 17995 | 81 | 18 | 31.0% | 146 | 31 |
 | 28 | Not reached from startup: `core/` (part 6 of 9) | 17 | 297 | 21844 | 51 | 13 | 17.1% | 132 | 21 |
-| 29 | Not reached from startup: `core/` (part 7 of 9) | 20 | 296 | 26063 | 99 | 17 | 33.4% | 161 | 58 |
+| 29 | Not reached from startup: `core/` (part 7 of 9) | 20 | 296 | 26063 | 100 | 17 | 33.7% | 161 | 59 |
 | 30 | Not reached from startup: `core/` (part 8 of 9) | 20 | 300 | 31826 | 51 | 15 | 17.0% | 162 | 19 |
 | 31 | Not reached from startup: `core/` (part 9 of 9) | 5 | 111 | 10905 | 67 | 14 | 60.3% | 68 | 32 |
 | 32 | Not reached from startup: `wincore/` | 2 | 12 | 521 | 4 | 0 | 33.3% | 3 | 3 |
-| | **All** | | **4487** | **402625** | **1588** | **307** | **35.3%** | **2032** | **534** |
+| | **All** | | **4487** | **402625** | **1595** | **307** | **35.5%** | **2032** | **539** |
 
 ## Step 0: Math value types
 
@@ -6692,28 +6692,34 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [x] bw1 0x004e85a0 (logic-change); [x] bw2 0x004cbd20 (logic-change); [x] bw3 0x004d0f30 (logic-change)
   - [x] `staticInit` 0x004f0280 (9)
 
-### `core/haystack.cpp` (15 functions, 1231 instructions, 6 done, 2 partial)
+### `core/haystack.cpp` (15 functions, 1231 instructions, 12 done, 2 partial)
 - class `CHaystack`
-  - [~] `ctor` 0x004f0c10 (24)
-    - deferred: the defaults the constructor gives Haystack's own fields, with the steps that read them
+  - [x] `ctor` 0x004f0c10 (24)
     - BW: [x] bw2 0x004cc760 (operand-change)
   - [x] `getActorType` 0x004f0c00 (2)
-  - [ ] `updateAI` 0x004f13f0 (357)
-    - BW: [ ] bw1 0x004e98b0 (logic-change); [ ] bw2 0x004ccff0 (logic-change)
-  - [ ] `checkMeleeHit` 0x004f1ab0 (55)
-    - BW: [ ] bw1 0x004ea060 = bw2 0x004cd7a0 (logic-change)
-  - [ ] `advanceMotion` 0x004f1970 (100)
-    - BW: [ ] bw1 0x004e9f20 = bw2 0x004cd660 (logic-change)
-  - [ ] `process` 0x004f0e40 (418)
-    - BW: [ ] bw1 0x004e9250 = bw2 0x004cc990 (logic-change)
+  - [~] `updateAI` 0x004f13f0 (357)
+    - deferred: the netplay leader the simulation picks, with CNetGame
+    - deferred: following 6 units off or more, along the leader's path map unless fighting, steering along the path and running past 10 units or while fighting, with CHero::getPathMap, getPathMap and CPathMap::findPathWithRetry
+    - unverified: BW1 and BW2 hold 1/pi and pi as floats, nocedit as doubles; which lands nearer the exact steering and head turn, with the machine-code oracle
+    - BW: [x] bw1 0x004e98b0 (logic-change); [x] bw2 0x004ccff0 (logic-change)
+  - [x] `checkMeleeHit` 0x004f1ab0 (55)
+    - BW: [x] bw1 0x004ea060 = bw2 0x004cd7a0 (logic-change)
+  - [x] `advanceMotion` 0x004f1970 (100)
+    - BW: [x] bw1 0x004e9f20 = bw2 0x004cd660 (logic-change)
+  - [~] `process` 0x004f0e40 (418)
+    - deferred: the invincibility left after a hit running down, with CHero::isInvulnerable and CHero::kill
+    - deferred: the walk toward a walk or door target, standing, walking or running as it goes, and saying he is confused when it finds no path, with CCharacter::processWalking, which setWalkTarget and setDoorTarget start
+    - deferred: a player's fire with his fists down interacting with an actor, a door, someone to talk to or a lever near him, and punching when there is none, where the enhancements never punch (the decomp's NOCTURNE_AUTHENTIC_HERO_ACTIONS), with CHero::tryInteract, tryOpenNearbyDoor, tryTalkToNearbyCharacter and tryPullLever
+    - deferred: while held, turning toward his grabber at half a turn a second, pulled to it at his root, standing when it lets go and pushing off on fire, with CCharacter::attractActorToward and CDeformableModelInstance::getBoneCachedModelPosition
+    - deferred: BW1's and BW2's turn rate by character, in a cutscene and as a ghost, and a spectral character's velocity dropped, with BW's characters
+    - BW: [x] bw1 0x004e9250 = bw2 0x004cc990 (logic-change)
   - [x] `archive` 0x004f1b50 (5)
   - [x] `renderOpaque` 0x004f1b60 (5)
   - [ ] `processDamage` 0x004f1b70 (89)
-  - [ ] `isWeaponDrawn` 0x004f1c90 (3)
-  - [ ] `drawWeapon` 0x004f1ca0 (4)
+  - [x] `isWeaponDrawn` 0x004f1c90 (3)
+  - [x] `drawWeapon` 0x004f1ca0 (4)
   - [x] `dtor` 0x004f1d10 (31)
-  - [~] `setup` 0x004f0c80 (117)
-    - deferred: his guns not drawn, with CHaystack::drawWeapon and isWeaponDrawn
+  - [x] `setup` 0x004f0c80 (117)
 - free functions
   - [x] `factoryFuncHaystack` 0x004f0bd0 (12)
     - BW: [x] bw1 0x004e8ff0 (logic-change); [x] bw2 0x004cc730 (logic-change)
@@ -7987,7 +7993,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [ ] bw1 0x00562570 = bw3 0x00547190 (logic-change); [ ] bw2 0x0053ff80 (logic-change)
   - [x] `staticInit` 0x00588cd0 (9)
 
-### `core/skeleton.cpp` (88 functions, 8882 instructions, 57 done, 3 partial)
+### `core/skeleton.cpp` (88 functions, 8882 instructions, 58 done, 3 partial)
 - class `CDeformableModelInstance`
   - [x] `showAllParts` 0x005a0410 (8)
     - BW: [x] bw1 0x00569ae0 = bw3 0x0054e670 (const-change)
@@ -8045,8 +8051,8 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [x] bw1 0x00569b20 = bw3 0x0054e6b0 (const-change)
   - [x] `blendBoneRotations` 0x0059f750 (83)
     - BW: [x] bw1 0x00568d60 = bw2 0x005466c0 = bw3 0x0054d8f0 (logic-change)
-  - [ ] `getBoneCachedModelPosition` 0x0059fb00 (15)
-    - BW: [ ] bw1 0x00569130 = bw2 0x00546a90 = bw3 0x0054dcc0 (logic-change)
+  - [x] `getBoneCachedModelPosition` 0x0059fb00 (15)
+    - BW: [x] bw1 0x00569130 = bw2 0x00546a90 = bw3 0x0054dcc0 (logic-change)
   - [ ] `applyRotationToHierarchy` 0x0059ff20 (191)
     - BW: [ ] bw1 0x005695e0 = bw2 0x00546f40 = bw3 0x0054e170 (logic-change)
   - [ ] `blendWithQuaternions` 0x0059f260 (311)
