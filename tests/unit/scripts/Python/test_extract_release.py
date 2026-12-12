@@ -12,6 +12,7 @@ from repo_paths import SCRIPTS_DIR
 import extract_release
 from installer_images import (CabFolder, IsFile, build_cab, build_installshield, build_iso, build_msi,
                               msi_install_tables)
+from pe_helpers import build_pe, version_resource
 
 GAME = [IsFile("STARTUP.POD", b"startup pod"), IsFile("RENDER.INI", b"[render]", directory = 1),
         IsFile("_ISRes.dll", b"installer", directory = 0)]
@@ -243,6 +244,46 @@ def test_a_zip_is_sent_back_to_be_unzipped(tmp_path):
         handle.writestr("Nocturne.iso", b"image")
     with pytest.raises(SystemExit, match = "is a zip; unzip it"):
         extract_release.main(["--list", str(archive)])
+
+
+def test_versions_are_read_from_the_executables_alone(tmp_path, capsys):
+    game = build_pe(resources = {16: {1: {0x409: version_resource((2, 0, 1, 0), {"FileVersion": "1.00.47"})}}})
+    files = [IsFile("nocturne.exe", game), IsFile("tridx7.dll", b"MZ no version"),
+             IsFile("STARTUP.POD", b"startup pod")]
+    disc = installshield_disc(tmp_path / "disc", files, [("Program Files", 0, 2)],
+                              extra = {"AVI/NOC1.AVI": b"movie", "AVI/attract.exe": game})
+    out = run(capsys, "--versions", disc)
+    assert out.splitlines() == ["1.00.47       nocturne.exe", "-             tridx7.dll",
+                                "1.00.47       video/attract.exe"]
+    assert not (tmp_path / "game").exists()
+    package = msi_disc(tmp_path / "package", [("F1_game", "Main", "game.exe", len(game), None, 1)],
+                       cab_files = [("F1_game", game)])
+    assert run(capsys, "--versions", package).splitlines() == ["1.00.47       game.exe"]
+
+
+def test_a_capture_closed_twice_records_once():
+    found = []
+    capture = extract_release._Capture("a.exe", found)
+    capture.close()
+    capture.close()
+    assert found == [("a.exe", None)]
+
+
+def test_extras_in_a_folder_of_their_own_leave_the_disc_folders_alone(tmp_path, capsys):
+    header, volumes = build_installshield(5, GAME, GROUPS, DIRECTORIES)
+    disc = write(tmp_path / "disc", {"DATA1.HDR": header, "DATA1.CAB": volumes[1], "AVI/NOC1.AVI": b"movie",
+                                     "misje/data1.hdr": header, "misje/data1.cab": volumes[1]})
+    out = run(capsys, "--list", "--installer", "misje/data1.hdr", disc)
+    assert "video/" not in out and out.strip().endswith("2 files, 0.0 MiB, from misje/data1.hdr")
+    assert "video/NOC1.AVI" in run(capsys, "--list", disc)
+
+
+def test_an_early_installshield_5_cabinet_is_written_as_installed(tmp_path, capsys):
+    header, _ = build_installshield(5, GAME[:2], [("pods", 0, 1)], DIRECTORIES, header_in_volume = True,
+                                    early = True)
+    disc = write(tmp_path / "disc", {"data1.cab": header})
+    run(capsys, disc, "-o", str(tmp_path / "game"))
+    assert tree(tmp_path / "game") == {"STARTUP.POD": b"startup pod", "SYSTEM/RENDER.INI": b"[render]"}
 
 
 def test_a_disc_that_cant_be_read_is_named(tmp_path):

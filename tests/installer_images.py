@@ -148,6 +148,8 @@ def build_iso(files, joliet = True, primary = True, raw_mode = None, flags = Non
 # InstallShield
 
 IS_VERSION = {5: 0x01005201, 6: 0x0100600C}
+# The version field of the first InstallShield 5 releases, which write no MD5s
+IS_EARLY_5_VERSION = 0x01000004
 IS_FILE_SPLIT = 0x1
 IS_FILE_OBFUSCATED = 0x2
 IS_FILE_COMPRESSED = 0x4
@@ -190,10 +192,11 @@ def is_stored(file):
 
 
 def build_installshield(major, files, groups, directories = ("",), version = None,
-                        header_in_volume = False):
+                        header_in_volume = False, early = False):
     """A cabinet set: (header bytes, {volume number: bytes}). groups are (name, first, last);
-    header_in_volume puts the header at the head of data1.cab instead of a .hdr."""
-    version = IS_VERSION[major] if version is None else version
+    header_in_volume puts the header at the head of data1.cab instead of a .hdr; early lays a
+    version 5 set out as the first InstallShield 5 releases did, without MD5s."""
+    version = (IS_EARLY_5_VERSION if early else IS_VERSION[major]) if version is None else version
     stored = [is_stored(file) for file in files]
     volume_count = max(max(file.volume + (file.split_at is not None) for file in files), 1) if files else 1
     volume_header = struct.Struct("<10I" if major == 5 else "<4I6Q")
@@ -257,8 +260,10 @@ def build_installshield(major, files, groups, directories = ("",), version = Non
             flags = file.flags | (IS_FILE_COMPRESSED if file.compressed else 0) \
                 | (IS_FILE_SPLIT if file.split_at is not None else 0)
             md5 = file.md5 if file.md5 is not None else hashlib.md5(file.data).digest()
-            table.extend(struct.pack("<IIHII20xI16s", name_offsets[index], file.directory, flags,
-                                     len(file.data), len(stored[index]), data_offsets[index], md5))
+            table.extend(struct.pack("<IIHII20xI", name_offsets[index], file.directory, flags,
+                                     len(file.data), len(stored[index]), data_offsets[index]))
+            if not early:
+                table.extend(md5)
     else:
         table_offset2 = len(table)
         for index, file in enumerate(files):
