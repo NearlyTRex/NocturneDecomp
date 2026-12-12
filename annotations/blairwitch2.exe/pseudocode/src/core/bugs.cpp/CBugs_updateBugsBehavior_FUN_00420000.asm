@@ -180,7 +180,7 @@ section .text
     PUSH EDX                            ; 00420176
     MOV dword ptr [ESP + 0xe0],EAX      ; 00420177
     CALL core_path.cpp_CPathMap_findPathWithRetry_FUN_00513650 ; 0042017e
-        ;   XREF to: 00513650 (UNCONDITIONAL_CALL)  ; int core_path.cpp_CPathMap_findPathWithRetry_FUN_00513650(CPathMap * this_ptr, CVector3f * dest_position, CVector3f * out_euler_angles, int direction_hint)
+        ;   XREF to: 00513650 (UNCONDITIONAL_CALL)  ; int core_path.cpp_CPathMap_findPathWithRetry_FUN_00513650(CPathMap * this_ptr, CVector3f * dest_position, CVector3f * out_euler_angles, int spread_index)
     ADD ESP,0x10                        ; 00420183
     TEST EAX,EAX                        ; 00420186
     JZ 0x00420377                       ; 00420188

@@ -161,7 +161,7 @@ void __cdecl core_tvbat_cpp_CTVBat_process_FUN_0054b460(CTVBat *this_ptr,float d
         local_54 = (pCVar10->base).base.location.position.y;
         local_50 = (pCVar10->base).base.location.position.z;
       }
-      local_18 = (this_ptr->base).base.base.direction_hint % 8 + -4;
+      local_18 = (this_ptr->base).base.base.set_list_index % 8 + -4;
       local_54 = (float)local_18 * (float)0.5 +
                  this_ptr->height_offset + (float)4 + local_54;
       goto LAB_0054b592;

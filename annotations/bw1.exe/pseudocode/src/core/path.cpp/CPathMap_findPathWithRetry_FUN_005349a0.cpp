@@ -2,11 +2,11 @@
 // Address: 005349a0
 // Address Range: [[005349a0, 00534a60]]
 // Convention: __cdecl
-// Signature: int __cdecl core_path_cpp_CPathMap_findPathWithRetry_FUN_005349a0(CPathMap *this_ptr,CVector3f *dest_position,CVector3f *out_euler_angles,int direction_hint)
+// Signature: int __cdecl core_path_cpp_CPathMap_findPathWithRetry_FUN_005349a0(CPathMap *this_ptr,CVector3f *dest_position,CVector3f *out_euler_angles,int spread_index)
 
 #include "nocturne.h"
 
-int __cdecl core_path_cpp_CPathMap_findPathWithRetry_FUN_005349a0(CPathMap *this_ptr,CVector3f *dest_position,CVector3f *out_euler_angles,int direction_hint)
+int __cdecl core_path_cpp_CPathMap_findPathWithRetry_FUN_005349a0(CPathMap *this_ptr,CVector3f *dest_position,CVector3f *out_euler_angles,int spread_index)
 
 {
   int iVar1;
@@ -22,7 +22,7 @@ int __cdecl core_path_cpp_CPathMap_findPathWithRetry_FUN_005349a0(CPathMap *this
     g_PathfindingMaxClimbHeight = 1;
     do {
       iVar1 = core_path_cpp_CPathMap_findPathToDestination_FUN_00533dc0
-                        (this_ptr,dest_position,&this_ptr->path_heading,direction_hint);
+                        (this_ptr,dest_position,&this_ptr->path_heading,spread_index);
       this_ptr->last_pathfinding_result = iVar1;
       if (iVar1 == 1) break;
       g_PathfindingMaxClimbHeight = g_PathfindingMaxClimbHeight + 1;

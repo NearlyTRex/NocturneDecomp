@@ -137,7 +137,7 @@ int __cdecl core_carved_cpp_CCarved_processPickup_FUN_0042a930(CCarved *this_ptr
             (iVar6 = core_carved_cpp_CCarved_canPickupWithHand_FUN_0042b330(this_ptr,(int)local_28),
             iVar6 != 0)) &&
            ((iVar6 = core_actor_cpp_isOfClass_FUN_0040c550(pCVar4,"CBodyPart"), iVar6 == 0
-            || ((pCVar4->direction_hint & 3U) == (this_ptr->pickup_seed & 3U))))) {
+            || ((pCVar4->set_list_index & 3U) == (this_ptr->pickup_seed & 3U))))) {
           fStack_90 = (pCVar4->location).position.x - *local_20;
           afStack_8c[0] = (pCVar4->location).position.y - local_20[1];
           afStack_8c[1] = (pCVar4->location).position.z - local_20[2];

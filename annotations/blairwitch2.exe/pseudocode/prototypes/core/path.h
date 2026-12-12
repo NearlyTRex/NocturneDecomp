@@ -47,7 +47,7 @@ int __cdecl CPathMap::checkAxisAlignedPath(CPathMap *this_ptr,int start_x,int st
 
 // Original: core_path.cpp_CPathMap_findPathToDestination_FUN_00512a70
 // Address: 00512a70
-int __cdecl CPathMap::findPathToDestination(CPathMap *this_ptr,CVector3f *dest_position,CVector3f *out_euler_angles,int direction_hint);
+int __cdecl CPathMap::findPathToDestination(CPathMap *this_ptr,CVector3f *dest_position,CVector3f *out_euler_angles,int spread_index);
 
 // Original: core_path.cpp_CPathMap_previewPathfinding_FUN_00513550
 // Address: 00513550
@@ -55,7 +55,7 @@ void __cdecl CPathMap::previewPathfinding(CPathMap *this_ptr);
 
 // Original: core_path.cpp_CPathMap_findPathWithRetry_FUN_00513650
 // Address: 00513650
-int __cdecl CPathMap::findPathWithRetry(CPathMap *this_ptr,CVector3f *dest_position,CVector3f *out_euler_angles,int direction_hint);
+int __cdecl CPathMap::findPathWithRetry(CPathMap *this_ptr,CVector3f *dest_position,CVector3f *out_euler_angles,int spread_index);
 
 // Original: core_path.cpp_renderGridQuad_FUN_00513720
 // Address: 00513720

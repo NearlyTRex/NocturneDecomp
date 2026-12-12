@@ -178,7 +178,6 @@ TEST(CGhoul, TheFunctionsNotPortedYetQuit) {
     CTestClasses classes;
     CGhoul ghoul(classes.get());
     const NotPortedCalls calls = {
-        {"getTargetPoints", [&] { static_cast<void>(ghoul.getTargetPoints(nullptr)); }},
         {"processDamage", [&] { ghoul.processDamage(nullptr); }},
         {"canBeAttracted", [&] { static_cast<void>(ghoul.canBeAttracted(nullptr)); }},
         {"getTargetPoint", [&] { static_cast<void>(ghoul.getTargetPoint(nullptr)); }},

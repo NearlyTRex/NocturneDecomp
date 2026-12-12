@@ -81,7 +81,7 @@ void __cdecl core_bugs_cpp_CBugs_updateBugsBehavior_FUN_00426030(CBugs *this_ptr
     pCStack_18 = &(this_ptr->base).base.base.location;
     iVar6 = core_path_cpp_CPathMap_findPathWithRetry_FUN_005349a0
                       (this_ptr_00,&pCStack_18->position,&CStack_90,
-                       (this_ptr->base).base.base.direction_hint);
+                       (this_ptr->base).base.base.set_list_index);
     if (iVar6 != 0) {
       core_dirmat_cpp_CMatrix3x3f_buildRotationMatrix_FUN_0045f3e0(&CStack_e8,&CStack_90);
       CStack_6c.z = 2.0f * delta_time;

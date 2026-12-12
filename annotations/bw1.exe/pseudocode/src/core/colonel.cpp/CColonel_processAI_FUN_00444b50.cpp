@@ -102,7 +102,7 @@ void __cdecl core_colonel_cpp_CColonel_processAI_FUN_00444b50(CColonel *this_ptr
       }
       iVar5 = core_path_cpp_CPathMap_findPathWithRetry_FUN_005349a0
                         (this_ptr_01,&(this_ptr->base).base.base.location.position,&local_d8,
-                         (this_ptr->base).base.base.direction_hint);
+                         (this_ptr->base).base.base.set_list_index);
       if (iVar5 != 0) {
         local_18 = core_actor_cpp_normalizeAngleToPi_FUN_0040cd60
                              (local_d8.y - (this_ptr->base).base.base.orient.vec.y);

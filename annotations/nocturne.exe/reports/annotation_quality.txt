@@ -269,7 +269,7 @@ Wrong calling convention (unaffected register usage) (42)
   CPathMap_findPathToDestination
     Address: 0x004f0c20  File: core/path.cpp
     Evidence: unaff_EBX, unaff_ESI, unaff_EBX, unaff_EBX, unaff_EBX, unaff_EBX, unaff_ESI, unaff_ESI, unaff_ESI, unaff_EBX, unaff_EBX, unaff_EBX, unaff_EBX, unaff_ESI, unaff_ESI, unaff_ESI, unaff_EBX, unaff_EBX, unaff_EBX, unaff_EBX, unaff_ESI, unaff_ESI, unaff_EBX, unaff_EBX, unaff_EBX, unaff_EBX, unaff_EBX, unaff_EBX, unaff_ESI, unaff_EBX, unaff_ESI, unaff_ESI, unaff_ESI, unaff_EBX, unaff_EBX, unaff_ESI, unaff_EBX
-    Signature: int __cdecl core_path_cpp_CPathMap_findPathToDestination_FUN_004f0c20(CPathMap *this_ptr,CVector3f *dest_position,CVector3f *out_euler_angles,int direction_hint)
+    Signature: int __cdecl core_path_cpp_CPathMap_findPathToDestination_FUN_004f0c20(CPathMap *this_ptr,CVector3f *dest_position,CVector3f *out_euler_angles,int spread_index)
     Suggested: Calling convention may be wrong (preserved registers being used)
 
   loadPBGFile
@@ -591,7 +591,7 @@ Unresolved stack parameters (missing from signature) (71)
   CPathMap_findPathToDestination
     Address: 0x004f0c20  File: core/path.cpp
     Evidence: in_stack_fffffed0, in_stack_fffffed4, in_stack_fffffed0, in_stack_fffffed4, in_stack_fffffed4, in_stack_fffffed0
-    Signature: int __cdecl core_path_cpp_CPathMap_findPathToDestination_FUN_004f0c20(CPathMap *this_ptr,CVector3f *dest_position,CVector3f *out_euler_angles,int direction_hint)
+    Signature: int __cdecl core_path_cpp_CPathMap_findPathToDestination_FUN_004f0c20(CPathMap *this_ptr,CVector3f *dest_position,CVector3f *out_euler_angles,int spread_index)
     Suggested: Signature is missing stack parameters entirely
 
   CPackedBitmap_reloadFromBitmapFile

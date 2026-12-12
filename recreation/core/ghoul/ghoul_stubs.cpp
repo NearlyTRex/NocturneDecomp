@@ -15,10 +15,6 @@ namespace {
 
 } // namespace
 
-int CGhoul::getTargetPoints(common::CVector3f * /*out_points_array*/) {
-    notPorted("getTargetPoints");
-}
-
 void CGhoul::processDamage(SDamageInfo * /*damage_info*/) {
     notPorted("processDamage");
 }

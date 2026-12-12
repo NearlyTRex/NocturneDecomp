@@ -121,9 +121,9 @@ void __cdecl core_path_cpp_CPathMap_updateIfNeeded_FUN_005334f0(CPathMap *this_p
 int __cdecl core_path_cpp_CPathMap_getCachedVoxelHeight_FUN_00533640(CPathMap *this_ptr,int grid_z,int grid_x,int current_height);
 int __cdecl core_path_cpp_CPathMap_isLineWalkable_FUN_005336e0(CPathMap *this_ptr,int start_x,int start_z,int start_height,int end_x,int end_z,int end_height);
 int __cdecl core_path_cpp_CPathMap_checkAxisAlignedPath_FUN_00533930(CPathMap *this_ptr,int start_x,int start_z,int end_x,int end_z);
-int __cdecl core_path_cpp_CPathMap_findPathToDestination_FUN_00533dc0(CPathMap *this_ptr,CVector3f *dest_position,CVector3f *out_euler_angles,int direction_hint);
+int __cdecl core_path_cpp_CPathMap_findPathToDestination_FUN_00533dc0(CPathMap *this_ptr,CVector3f *dest_position,CVector3f *out_euler_angles,int spread_index);
 void __cdecl core_path_cpp_CPathMap_previewPathfinding_FUN_005348a0(CPathMap *this_ptr);
-int __cdecl core_path_cpp_CPathMap_findPathWithRetry_FUN_005349a0(CPathMap *this_ptr,CVector3f *dest_position,CVector3f *out_euler_angles,int direction_hint);
+int __cdecl core_path_cpp_CPathMap_findPathWithRetry_FUN_005349a0(CPathMap *this_ptr,CVector3f *dest_position,CVector3f *out_euler_angles,int spread_index);
 void __cdecl core_path_cpp_renderGridQuad_FUN_00534a70(int grid_x,int grid_y,int grid_z,int red,int green,int blue,int alpha);
 void __cdecl core_path_cpp_CPathMap_renderPathMap_FUN_00534ca0(CPathMap *this_ptr,int depth,int red,int green,int fog);
 CPathMap * __cdecl core_path_cpp_getOrCreatePathMap_FUN_00535080(CLocation *location);

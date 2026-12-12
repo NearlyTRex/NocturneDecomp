@@ -189,6 +189,20 @@ TEST_F(CDemonSetProcessTest, ActorsProcessByTheirOrder) {
     EXPECT_THAT(processed_, ElementsAre("early", "first", "second", "late"));
 }
 
+// Each is numbered by its place in the list, those not processed too.
+TEST_F(CDemonSetProcessTest, EachActorIsNumberedByItsPlaceInTheList) {
+    CTestActor first{kTestBaseType};
+    CTestActor off{kTestBaseType};
+    off.setProcessDisabled(true);
+    CTestActor third{kTestBaseType};
+    third.setListIndex(7);
+    set_.setActors({&first, &off, &third});
+    set_.processActors();
+    EXPECT_EQ(first.getListIndex(), 0);
+    EXPECT_EQ(off.getListIndex(), 1);
+    EXPECT_EQ(third.getListIndex(), 2);
+}
+
 // A barrier asks which actor is moving through it.
 TEST_F(CDemonSetProcessTest, EachActorIsTheProcessingOneWhileItProcesses) {
     CTestActor actor{kTestBaseType};

@@ -135,7 +135,7 @@ int __cdecl core_zombie_cpp_CZombie_processPickup_FUN_005bd560(CZombie *this_ptr
             (iVar6 = core_zombie_cpp_CZombie_canPickupWithHand_FUN_005bdf60(this_ptr,local_28),
             iVar6 != 0)) &&
            ((iVar6 = core_actor_cpp_isOfClass_FUN_0040c550(pCVar4,"CBodyPart"), iVar6 == 0
-            || ((pCVar4->direction_hint & 3U) == (this_ptr->pickup_seed & 3U))))) {
+            || ((pCVar4->set_list_index & 3U) == (this_ptr->pickup_seed & 3U))))) {
           fStack_fc = (pCVar4->location).position.x - *local_20;
           afStack_f8[0] = (pCVar4->location).position.y - local_20[1];
           afStack_f8[1] = (pCVar4->location).position.z - local_20[2];

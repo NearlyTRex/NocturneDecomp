@@ -78,7 +78,7 @@ int __cdecl core_charactr_cpp_CCharacter_walkToPoint_FUN_004247f0(CCharacter *th
     }
     iVar5 = core_path_cpp_CPathMap_findPathWithRetry_FUN_004f1600
                       (path_map,&(this_ptr->base).location.position,&local_74,
-                       (this_ptr->base).direction_hint);
+                       (this_ptr->base).set_list_index);
     if (iVar5 == 0) {
       if (local_4c != 0) {
         return 1;

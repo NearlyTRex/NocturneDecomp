@@ -212,6 +212,10 @@ public:
     [[nodiscard]] int getProcessOrder() const;
     // Left out when the set processes its actors.
     [[nodiscard]] bool isProcessDisabled() const;
+    // Its place in the set's list, which the set numbers as each frame's actors process, so
+    // actors of one class can each start their choices somewhere else.
+    [[nodiscard]] int getListIndex() const;
+    void setListIndex(int list_index);
 
     // A scale of 1 in 16.16.
     static constexpr int kUnitScale = 0x10000;
@@ -260,6 +264,8 @@ private:
     // The original's health field, which the set processes its actors in the order of.
     int process_order_ = kDefaultProcessOrder;
     bool process_disabled_ = false;
+    // The original's set_list_index.
+    int list_index_ = 0;
 };
 
 } // namespace nocturne::core

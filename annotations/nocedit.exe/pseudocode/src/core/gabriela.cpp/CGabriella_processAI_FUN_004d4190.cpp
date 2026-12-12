@@ -85,7 +85,7 @@ void __cdecl core_gabriela_cpp_CGabriella_processAI_FUN_004d4190(CGabriella *thi
       iVar6 = core_path_cpp_CPathMap_findPathWithRetry_FUN_00547d00
                         (&g_HeroActors[g_LocalHeroIndex]->path_map,
                          &(this_ptr->base).base.base.location.position,&local_c0,
-                         (this_ptr->base).base.base.direction_hint);
+                         (this_ptr->base).base.base.set_list_index);
       if (iVar6 != 0) {
         fVar7 = core_actor_cpp_normalizeAngleToPi_FUN_0040cd70
                           (local_c0.y - (this_ptr->base).base.base.orient.vec.y);

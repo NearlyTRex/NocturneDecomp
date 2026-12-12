@@ -57,7 +57,7 @@ void __cdecl core_ghoul_cpp_CGhoul_findDarkWayPoint_FUN_004e63d0(CGhoul *this_pt
         CStack_30.z = 0.0;
         iVar3 = core_path_cpp_CPathMap_findPathWithRetry_FUN_00547d00
                           (this_ptr_01,&(this_ptr->base).base.base.location.position,&CStack_30,
-                           (this_ptr->base).base.base.direction_hint);
+                           (this_ptr->base).base.base.set_list_index);
         if (0 < iVar3) {
           this_ptr->dark_waypoint = (CDemonActor *)this_ptr_00;
         }

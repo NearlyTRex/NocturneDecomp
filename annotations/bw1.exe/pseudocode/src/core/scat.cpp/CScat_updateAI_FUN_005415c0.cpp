@@ -127,7 +127,7 @@ void __cdecl core_scat_cpp_CScat_updateAI_FUN_005415c0(CScat *this_ptr,float del
     }
     iVar6 = core_path_cpp_CPathMap_findPathWithRetry_FUN_005349a0
                       (this_ptr_00,&(this_ptr->base).base.base.location.position,&CStack_54,
-                       (this_ptr->base).base.base.direction_hint);
+                       (this_ptr->base).base.base.set_list_index);
     if (iVar6 != 0) {
       local_14 = core_actor_cpp_normalizeAngleToPi_FUN_0040cd60
                            (CStack_54.y - (this_ptr->base).base.base.orient.vec.y);

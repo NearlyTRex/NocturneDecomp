@@ -140,7 +140,7 @@ void __cdecl core_icepick_cpp_CIcePick_processAI_FUN_004f1b50(CIcePick *this_ptr
       }
       iVar4 = core_path_cpp_CPathMap_findPathWithRetry_FUN_005349a0
                         (this_ptr_01,&(this_ptr->base).base.base.location.position,&CStack_d0,
-                         (this_ptr->base).base.base.direction_hint);
+                         (this_ptr->base).base.base.set_list_index);
       if (iVar4 != 0) {
         fStack_14 = core_actor_cpp_normalizeAngleToPi_FUN_0040cd60
                               (CStack_d0.y - (this_ptr->base).base.base.orient.vec.y);

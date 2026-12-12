@@ -127,7 +127,7 @@ void __cdecl core_svetlana_cpp_CSvetlana_processAI_FUN_005d9260(CSvetlana *this_
       }
       iVar6 = core_path_cpp_CPathMap_findPathWithRetry_FUN_00547d00
                         (pCStack_20,&(this_ptr->base).base.base.location.position,&CStack_48,
-                         (this_ptr->base).base.base.direction_hint);
+                         (this_ptr->base).base.base.set_list_index);
       if (iVar6 != 0) {
         fStack_14 = core_actor_cpp_normalizeAngleToPi_FUN_0040cd70
                               (CStack_48.y - (this_ptr->base).base.base.orient.vec.y);

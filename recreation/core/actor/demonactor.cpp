@@ -378,6 +378,14 @@ void CDemonActor::setProcessOrder(int process_order) {
     process_order_ = process_order;
 }
 
+int CDemonActor::getListIndex() const {
+    return list_index_;
+}
+
+void CDemonActor::setListIndex(int list_index) {
+    list_index_ = list_index;
+}
+
 bool CDemonActor::isProcessDisabled() const {
     return process_disabled_;
 }

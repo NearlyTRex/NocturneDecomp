@@ -75,7 +75,7 @@ void __cdecl core_set_cpp_CDemonSet_processActors_FUN_0056b810(CDemonSet *this_p
     pCVar4 = this_ptr;
     if (0 < this_ptr->actor_count) {
       do {
-        pCVar4->actors[0]->direction_hint = iVar2;
+        pCVar4->actors[0]->set_list_index = iVar2;
         iVar2 = iVar2 + 1;
         pCVar4 = (CDemonSet *)pCVar4->cameras;
       } while (iVar2 < this_ptr->actor_count);

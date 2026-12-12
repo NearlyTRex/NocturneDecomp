@@ -44,14 +44,14 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 | 23 | Not reached from startup: `core/` (part 1 of 9) | 18 | 295 | 16062 | 98 | 9 | 33.2% | 161 | 32 |
 | 24 | Not reached from startup: `core/` (part 2 of 9) | 11 | 277 | 24965 | 48 | 16 | 17.3% | 162 | 25 |
 | 25 | Not reached from startup: `core/` (part 3 of 9) | 24 | 278 | 24134 | 63 | 14 | 22.6% | 116 | 14 |
-| 26 | Not reached from startup: `core/` (part 4 of 9) | 17 | 289 | 19797 | 52 | 11 | 17.9% | 135 | 13 |
+| 26 | Not reached from startup: `core/` (part 4 of 9) | 17 | 289 | 19797 | 53 | 11 | 18.3% | 135 | 14 |
 | 27 | Not reached from startup: `core/` (part 5 of 9) | 21 | 261 | 17995 | 81 | 18 | 31.0% | 146 | 31 |
 | 28 | Not reached from startup: `core/` (part 6 of 9) | 17 | 297 | 21844 | 51 | 13 | 17.1% | 132 | 21 |
 | 29 | Not reached from startup: `core/` (part 7 of 9) | 20 | 296 | 26063 | 100 | 17 | 33.7% | 161 | 59 |
 | 30 | Not reached from startup: `core/` (part 8 of 9) | 20 | 300 | 31826 | 51 | 15 | 17.0% | 162 | 19 |
 | 31 | Not reached from startup: `core/` (part 9 of 9) | 5 | 111 | 10905 | 67 | 14 | 60.3% | 68 | 32 |
 | 32 | Not reached from startup: `wincore/` | 2 | 12 | 521 | 4 | 0 | 33.3% | 3 | 3 |
-| | **All** | | **4487** | **402625** | **1595** | **307** | **35.5%** | **2032** | **539** |
+| | **All** | | **4487** | **402625** | **1596** | **307** | **35.5%** | **2032** | **540** |
 
 ## Step 0: Math value types
 
@@ -3363,7 +3363,6 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [~] `processActors` 0x0056b810 (461)
     - deferred: the dynamic lights' and corona globes' counts started again, with the actors that add them
     - deferred: the frame's actors' process times printed while profiling, the slowest twenty in order, with processCheatCodes' profile mode
-    - deferred: each actor numbered by its place in the list, with the actors' AI that reads it
     - deferred: an actor's path map brought up to date for its place after it processes, with CHero::getPathMap and CNPC::getPathMap
     - deferred: a living character in an explosion falling apart from its damage, glass in one shattering when it can break, a damage trigger without a wildcard name taking its damage, and a flame can in one lit, with CFireEffect::getExplosionEffect's explosions
     - BW: [x] bw1 0x0054fc20 = bw2 0x0052e940 (logic-change); [x] bw3 0x005353e0 (logic-change)
@@ -6547,7 +6546,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [ ] `setup` 0x004e5d50 (10)
     - BW: [ ] bw2 0x004c1390 (const-change)
 
-### `core/ghoul.cpp` (15 functions, 3297 instructions, 6 done, 3 partial)
+### `core/ghoul.cpp` (15 functions, 3297 instructions, 7 done, 3 partial)
 - class `CGhoul`
   - [~] `ctor` 0x004e6030 (56)
     - deferred: the eating state, flinching, the stun, heal and stuck timers, the dark waypoint and going berserk, with CGhoul::process
@@ -6570,8 +6569,8 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [ ] `processDismemberment` 0x004e8520 (211)
     - BW: [ ] bw3 0x004c9140 (operand-change)
   - [ ] `processDamage` 0x004e87e0 (265)
-  - [ ] `getTargetPoints` 0x004e8bc0 (149)
-    - BW: [ ] bw1 0x004e0c50 = bw3 0x004c97e0 (logic-change); [ ] bw2 0x004c44d0 (logic-change)
+  - [x] `getTargetPoints` 0x004e8bc0 (149)
+    - BW: [x] bw1 0x004e0c50 = bw3 0x004c97e0 (logic-change); [x] bw2 0x004c44d0 (logic-change)
   - [x] `dtor` 0x004e8f10 (62)
     - BW: [x] bw1 0x004e0f20 (logic-change); [x] bw2 0x004c47a0 (logic-change); [x] bw3 0x004c9ab0 (logic-change)
   - [~] `setup` 0x004e6160 (163)
