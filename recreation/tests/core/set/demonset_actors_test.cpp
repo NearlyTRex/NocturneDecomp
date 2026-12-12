@@ -3,6 +3,7 @@
 #include "core/charactr/damageinfo.h"
 #include "core/game/game.h"
 #include "core/npc/npc.h"
+#include "core/path/pathmap.h"
 #include "core/platfrm/platform.h"
 #include "core/set/demonset.h"
 #include "core/trigger/trigger.h"
@@ -122,6 +123,10 @@ TEST_F(CDemonSetActorsTest, WhatMovesInTheSetMeetsItsRaytracedGeometry) {
     EXPECT_EQ(&set_.getGeometry(), &set_parts_.raytrace);
 }
 
+TEST_F(CDemonSetActorsTest, PathMapsReadTheRaytracedVoxels) {
+    EXPECT_EQ(&set_.getVoxels(), &set_parts_.raytrace);
+}
+
 TEST_F(CDemonSetActorsTest, SortingAgainStartsTheListsOver) {
     CZombie zombie{classes_.get()};
     CWayPoint waypoint{classes_.get()};
@@ -201,6 +206,19 @@ TEST_F(CDemonSetProcessTest, EachActorIsNumberedByItsPlaceInTheList) {
     EXPECT_EQ(first.getListIndex(), 0);
     EXPECT_EQ(off.getListIndex(), 1);
     EXPECT_EQ(third.getListIndex(), 2);
+}
+
+// The frame's quarter second runs out its time, at most a quarter second less a tick.
+TEST_F(CDemonSetProcessTest, EachActorsPathMapIsBroughtToWhereItProcessedTo) {
+    CPathMap path_map(set_parts_.classes.get().getPathMaps());
+    CTestActor actor{kTestBaseType};
+    actor.path_map = &path_map;
+    actor.onProcess([&actor](float /*delta_time*/) {
+        actor.setLocation({.position = {.x = 60.5F, .y = 0.5F, .z = 50.5F}});
+    });
+    set_.setActors({&actor});
+    set_.processActors();
+    EXPECT_TRUE(path_map.isCentredOn({.x = 60, .y = 0, .z = 50}));
 }
 
 // A barrier asks which actor is moving through it.

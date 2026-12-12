@@ -382,6 +382,11 @@ TEST_F(CDemonActorLoadTest, AnEndTagForAnotherClassOrActorIsFatal) {
     }
 }
 
+TEST(CDemonActor, AnActorKeepsNoPathMap) {
+    CTestActor actor(kTestLeafType);
+    EXPECT_EQ(actor.CDemonActor::getPathMap(), nullptr);
+}
+
 TEST(CDemonActor, SettingUpBringsItsAnglesToWithinPi) {
     CTestActor actor(kTestLeafType);
     actor.setOrientation({.x = 4.0F, .y = -1.0F, .z = -7.0F});
@@ -691,10 +696,9 @@ TEST(CDemonActor, TheFunctionsNotPortedYetQuit) {
         {"customIntersectCylinderXZ", [&] { actor.customIntersectCylinderXZ(nullptr); }},
         {"customGetFloorHeight",
          [&] { static_cast<void>(actor.customGetFloorHeight(nullptr, 0.0F, nullptr)); }},
-        {"getPathMap", [&] { static_cast<void>(actor.getPathMap()); }},
         {"calculateChecksum", [&] { actor.calculateChecksum(nullptr); }},
     };
-    EXPECT_EQ(calls.size(), 28U);
+    EXPECT_EQ(calls.size(), 27U);
     for (const auto &[name, call] : calls) {
         EXPECT_THAT(call, ThrowsMessage<common::CFatalError>(
                               StrEq("CDemonActor::" + std::string(name) + " is not ported yet")));

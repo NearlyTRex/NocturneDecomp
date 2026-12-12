@@ -150,6 +150,10 @@ const IRayGeometry &CDemonSet::getGeometry() const {
     return owners_.raytrace;
 }
 
+const IVoxelGeometry &CDemonSet::getVoxels() const {
+    return owners_.raytrace;
+}
+
 // Each character is given its own copy of the blow, which it may change as it takes it.
 // nocedit 0x005742b0
 // bw1 0x00559350

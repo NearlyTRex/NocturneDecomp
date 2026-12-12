@@ -7,10 +7,14 @@
 #include "core/game/letterbox.h"
 #include "core/haystack/haystack.h"
 #include "core/hero/herocontroltype.h"
+#include "core/hero/herosteering.h"
 #include "core/hero/herotask.h"
+#include "core/path/path.h"
+#include "core/path/pathmap.h"
 #include "core/playerinput.h"
 #include "core/skeleton/deformablemodelinstance.h"
 #include "core/skeleton/pose.h"
+#include "core/vecdir/vecdir.h"
 #include "core/xform/xform.h"
 #include "tests/mocks/core/charactermodelfixture.h"
 #include "tests/mocks/core/notportedcalls.h"
@@ -24,6 +28,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 namespace nocturne::core {
@@ -341,10 +346,35 @@ TEST_F(CHaystackProcessTest, BesideHisLeaderHeWaitsWithHisHeadAhead) {
     EXPECT_EQ(haystack_.getHeadTurn(), 0.0F);
 }
 
-TEST_F(CHaystackProcessTest, FarFromHisLeaderHeFollowsAlongAPath) {
-    hero_.setLocation({.position = {.z = 25.0F}});
-    expectEachQuitsNotPorted("CPathMap",
-                             {{"findPathWithRetry", [&] { haystack_.process(kStep); }}});
+// 6 or more off he walks along his leader's path map, steering toward its heading, in plain sight
+// straight at him; 10 or more off he runs.
+TEST_F(CHaystackProcessTest, FarFromHisLeaderHeFollowsAlongHisPathMap) {
+    const std::size_t maps_before = classes_.getPathMaps().getPathMapCount();
+    for (const auto &[leader, runs] : {std::pair{common::CVector3f{.x = 1.0F, .z = 8.0F}, false},
+                                       std::pair{common::CVector3f{.x = 2.0F, .z = 25.0F}, true}}) {
+        hero_.setLocation({.position = leader});
+        hero_.getPathMap()->updateIfNeeded(leader, true);
+        haystack_.process(kStep);
+        EXPECT_EQ(input().turn_speed,
+                  steeringToward(convertDirectionVectorToEulerAngles(leader).y, 0.0F));
+        EXPECT_TRUE(input().action_state.walk);
+        EXPECT_EQ(input().action_state.run, runs);
+        haystack_.setOrientation({});
+        haystack_.setLocation({});
+    }
+    EXPECT_EQ(classes_.getPathMaps().getPathMapCount(), maps_before);
+}
+
+// Fighting, he runs along the path map kept at the enemy's place, however near.
+TEST_F(CHaystackProcessTest, FarFromAnEnemyHeRunsAlongThePathMapKeptThere) {
+    const std::size_t maps_before = classes_.getPathMaps().getPathMapCount();
+    const common::CVector3f enemy{.x = 1.0F, .z = 8.0F};
+    enemyAt(enemy);
+    haystack_.process(kStep);
+    EXPECT_EQ(input().turn_speed,
+              steeringToward(convertDirectionVectorToEulerAngles(enemy).y, 0.0F));
+    EXPECT_TRUE(input().action_state.run);
+    EXPECT_EQ(classes_.getPathMaps().getPathMapCount(), maps_before + CPathMaps::kCachedPathMaps);
 }
 
 TEST_F(CHaystackProcessTest, InHisStanceBesideHisLeaderHeDropsHisFists) {

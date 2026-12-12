@@ -27,9 +27,9 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 | 6 | `initializeGameSystems`, `CAlphaBitmap::scale`, `clearTextureCache`, `CMoon::init`, `CGame::saveClockTime`, `CGame::updateDT` | 11 | 25 | 2988 | 23 | 2 | 92.0% | 16 | 11 |
 | 7 | `CMoon::update`, `CMoon::render` | 17 | 120 | 17616 | 91 | 14 | 75.8% | 40 | 20 |
 | 8 | `renderMenuAndGetChoice`, `CMoon::free`, `CSound::reset`, `CEditorTools::showFileSelectionDialog` | 8 | 63 | 5314 | 61 | 2 | 96.8% | 26 | 12 |
-| 9 | `CPickList::enableItem`, `CEventList::resetGameFlags`, `CLevelLoader::show`, `CDemonMission::load` | 15 | 56 | 3298 | 37 | 11 | 66.0% | 28 | 11 |
+| 9 | `CPickList::enableItem`, `CEventList::resetGameFlags`, `CLevelLoader::show`, `CDemonMission::load` | 15 | 56 | 3298 | 39 | 11 | 69.6% | 28 | 11 |
 | 10 | `CDemonMission::createHeros`, `CDemonMission::prepareAllActors`, `CEventList::reset`, `CDemonMission::loadSet` | 15 | 42 | 5112 | 35 | 6 | 83.3% | 24 | 17 |
-| 11 | `CScript::loadScript` | 63 | 579 | 67400 | 261 | 72 | 45.0% | 268 | 89 |
+| 11 | `CScript::loadScript` | 63 | 579 | 67400 | 263 | 72 | 45.4% | 268 | 90 |
 | 12 | `CDemonMission::loadScript`, `CScript::executeInitSection`, `CDemonMission::startMission`, `CDemonMission::buildActiveSetActorList`, `CConsole::reset`, `CEditorTools::displayMemoryDiagnostics`, `CGame::setGameRes`, `CDemonLight::init`, `CDemonSet::initScene` | 12 | 26 | 1658 | 20 | 6 | 76.9% | 14 | 8 |
 | 13 | `CFireEffect::init`, `CDemonSet::loadMasterLightStates`, `CDemonSet::setGamma`, `CGame::clearOverlay`, `CGame::loadAssets` | 7 | 27 | 735 | 17 | 2 | 62.9% | 7 | 1 |
 | 14 | `CNetGame::syncPlayers`, `CNetGame::processServerFrame`, `CLevelLoader::cleanup`, `CKeys::toggleInputMask`, `CGame::processHotkeys` | 17 | 51 | 5302 | 28 | 14 | 54.9% | 19 | 13 |
@@ -43,15 +43,15 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 | 22 | Not reached from startup: `shape/` | 2 | 42 | 3178 | 4 | 2 | 9.5% | 14 | 1 |
 | 23 | Not reached from startup: `core/` (part 1 of 9) | 18 | 295 | 16062 | 98 | 9 | 33.2% | 161 | 32 |
 | 24 | Not reached from startup: `core/` (part 2 of 9) | 11 | 277 | 24965 | 48 | 16 | 17.3% | 162 | 25 |
-| 25 | Not reached from startup: `core/` (part 3 of 9) | 24 | 278 | 24134 | 63 | 14 | 22.6% | 116 | 14 |
+| 25 | Not reached from startup: `core/` (part 3 of 9) | 24 | 278 | 24134 | 64 | 14 | 23.0% | 116 | 14 |
 | 26 | Not reached from startup: `core/` (part 4 of 9) | 17 | 289 | 19797 | 53 | 11 | 18.3% | 135 | 14 |
-| 27 | Not reached from startup: `core/` (part 5 of 9) | 21 | 261 | 17995 | 81 | 18 | 31.0% | 146 | 31 |
-| 28 | Not reached from startup: `core/` (part 6 of 9) | 17 | 297 | 21844 | 51 | 13 | 17.1% | 132 | 21 |
+| 27 | Not reached from startup: `core/` (part 5 of 9) | 21 | 261 | 17995 | 82 | 18 | 31.4% | 146 | 32 |
+| 28 | Not reached from startup: `core/` (part 6 of 9) | 17 | 297 | 21844 | 62 | 14 | 20.8% | 132 | 25 |
 | 29 | Not reached from startup: `core/` (part 7 of 9) | 20 | 296 | 26063 | 100 | 17 | 33.7% | 161 | 59 |
 | 30 | Not reached from startup: `core/` (part 8 of 9) | 20 | 300 | 31826 | 51 | 15 | 17.0% | 162 | 19 |
 | 31 | Not reached from startup: `core/` (part 9 of 9) | 5 | 111 | 10905 | 67 | 14 | 60.3% | 68 | 32 |
 | 32 | Not reached from startup: `wincore/` | 2 | 12 | 521 | 4 | 0 | 33.3% | 3 | 3 |
-| | **All** | | **4487** | **402625** | **1596** | **307** | **35.5%** | **2032** | **540** |
+| | **All** | | **4487** | **402625** | **1613** | **308** | **35.9%** | **2032** | **546** |
 
 ## Step 0: Math value types
 
@@ -1202,11 +1202,11 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `getCubeAt` 0x004952b0 (42)
   - [ ] `commitShadowBuffer` 0x00499e70 (68)
 
-### `core/path.cpp` (2 functions, 57 instructions, 0 done, 0 partial)
+### `core/path.cpp` (2 functions, 57 instructions, 2 done, 0 partial)
 - class `CPathMap`
-  - [ ] `reset` 0x00548510 (27)
+  - [x] `reset` 0x00548510 (27)
 - free functions
-  - [ ] `resetAllPathMaps` 0x00548590 (30)
+  - [x] `resetAllPathMaps` 0x00548590 (30)
 
 ### `core/setcolid.cpp` (2 functions, 28 instructions, 1 done, 0 partial)
 - class `CDemonSet`
@@ -1500,10 +1500,10 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [ ] bw1 0x0059bdf0 = bw3 0x0056ede0 (logic-change); [ ] bw2 0x00578570 (logic-change)
   - [ ] `applyDamage` 0x005e0b00 (34)
 
-### `core/path.cpp` (1 functions, 124 instructions, 0 done, 0 partial)
+### `core/path.cpp` (1 functions, 124 instructions, 1 done, 0 partial)
 - class `CPathMap`
-  - [ ] `updateIfNeeded` 0x00546a60 (124)
-    - BW: [ ] bw1 0x005334f0 = bw2 0x005121a0 = bw3 0x0050b1d0 (logic-change)
+  - [x] `updateIfNeeded` 0x00546a60 (124)
+    - BW: [x] bw1 0x005334f0 = bw2 0x005121a0 = bw3 0x0050b1d0 (logic-change)
 
 ### `core/teleport.cpp` (9 functions, 183 instructions, 0 done, 0 partial)
 - class `CTeleportDest`
@@ -1521,7 +1521,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [ ] `archive` 0x005dab30 (17)
   - [ ] `dtor` 0x005dae50 (31)
 
-### `core/actor.cpp` (66 functions, 3653 instructions, 34 done, 5 partial)
+### `core/actor.cpp` (66 functions, 3653 instructions, 35 done, 5 partial)
 - free functions
   - [ ] `copyVector` 0x00410360 (12)
   - [ ] `rayCylinderIntersect` 0x00408340 (354)
@@ -1581,7 +1581,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `playAmbientSoundWithDelay` 0x00408fd0 (14)
     - BW: [x] bw1 0x00408c90 = bw2 0x00408ec0 = bw3 0x00408cd0 (logic-change)
   - [ ] `drop` 0x00409080 (7)
-  - [ ] `getPathMap` 0x004090a0 (8)
+  - [x] `getPathMap` 0x004090a0 (8)
   - [ ] `testCylinderCollision` 0x004090c0 (53)
   - [ ] `testLineIntersection` 0x00409150 (104)
     - BW: [ ] bw1 0x00408d60 = bw2 0x00408f90 = bw3 0x00408da0 (logic-change)
@@ -1636,7 +1636,6 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `restoreRenderState` 0x00408b40 (5)
   - [~] `setup` 0x00408bb0 (27)
     - deferred: clearing the blood effect timer, with CGore::findBloodTypeAtPosition, which the footsteps' bloody trail starts from
-    - deferred: bringing the path map up to the actor's position, with CPathMap::findPathWithRetry
     - BW: [ ] bw1 0x00408850 = bw2 0x00408a80 = bw3 0x00408890 (logic-change)
 
 ### `core/armour.cpp` (1 functions, 31 instructions, 1 done, 0 partial)
@@ -3363,7 +3362,6 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [~] `processActors` 0x0056b810 (461)
     - deferred: the dynamic lights' and corona globes' counts started again, with the actors that add them
     - deferred: the frame's actors' process times printed while profiling, the slowest twenty in order, with processCheatCodes' profile mode
-    - deferred: an actor's path map brought up to date for its place after it processes, with CHero::getPathMap and CNPC::getPathMap
     - deferred: a living character in an explosion falling apart from its damage, glass in one shattering when it can break, a damage trigger without a wildcard name taking its damage, and a flame can in one lit, with CFireEffect::getExplosionEffect's explosions
     - BW: [x] bw1 0x0054fc20 = bw2 0x0052e940 (logic-change); [x] bw3 0x005353e0 (logic-change)
   - [~] `renderOpaqueActors` 0x0056cd60 (133)
@@ -5906,9 +5904,9 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [ ] `blendLightmapShared4U64toU64pBB12Px4MMX` 0x004924a9 (84)
   - [ ] `blendLightmapShared4U64toU64pAmbientPx4MMX` 0x004925c5 (84)
 
-### `core/dtrace.cpp` (18 functions, 2180 instructions, 6 done, 4 partial)
+### `core/dtrace.cpp` (18 functions, 2180 instructions, 7 done, 4 partial)
 - class `CDemonRaytrace`
-  - [ ] `getVoxelHeightAtVoxelCoords` 0x00499a50 (95)
+  - [x] `getVoxelHeightAtVoxelCoords` 0x00499a50 (95)
   - [ ] `voxelRaycast3D` 0x00499330 (379)
     - BW: [ ] bw1 0x0048e9b0 = bw2 0x004764c0 = bw3 0x00477530 (logic-change)
   - [~] `testCylinderCollision` 0x00496c60 (163)
@@ -6698,7 +6696,6 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `getActorType` 0x004f0c00 (2)
   - [~] `updateAI` 0x004f13f0 (357)
     - deferred: the netplay leader the simulation picks, with CNetGame
-    - deferred: following 6 units off or more, along the leader's path map unless fighting, steering along the path and running past 10 units or while fighting, with CHero::getPathMap, getPathMap and CPathMap::findPathWithRetry
     - unverified: BW1 and BW2 hold 1/pi and pi as floats, nocedit as doubles; which lands nearer the exact steering and head turn, with the machine-code oracle
     - BW: [x] bw1 0x004e98b0 (logic-change); [x] bw2 0x004ccff0 (logic-change)
   - [x] `checkMeleeHit` 0x004f1ab0 (55)
@@ -6756,7 +6753,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `staticInit` 0x004f1d60 (9)
     - BW: [ ] bw3 0x004d1d00 (logic-change)
 
-### `core/hero.cpp` (35 functions, 2025 instructions, 6 done, 4 partial)
+### `core/hero.cpp` (35 functions, 2025 instructions, 7 done, 4 partial)
 - free functions
   - [x] `isAnyHeroWithinCylinder` 0x004f22a0 (63)
     - BW: [x] bw1 0x004ea770 = bw2 0x004ce180 = bw3 0x004d23f0 (logic-change)
@@ -6791,8 +6788,8 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [x] bw1 0x004ea980 (logic-change); [x] bw2 0x004ce3d0 (operand-change); [x] bw3 0x004d2620 (logic-change)
   - [ ] `testCylinderCollision` 0x004f2580 (17)
   - [ ] `testLineIntersection` 0x004f25c0 (25)
-  - [ ] `getPathMap` 0x004f2870 (3)
-    - BW: [ ] bw1 0x004ead80 (const-change); [ ] bw2 0x004ce9c0 (const-change); [ ] bw3 0x004d2a70 (const-change)
+  - [x] `getPathMap` 0x004f2870 (3)
+    - BW: [x] bw1 0x004ead80 (const-change); [x] bw2 0x004ce9c0 (const-change); [x] bw3 0x004d2a70 (const-change)
   - [ ] `isGrabbable` 0x004f2880 (2)
     - BW: [ ] bw2 0x004ce9d0 (logic-change); [ ] bw3 0x004d2a80 (logic-change)
   - [ ] `canBeGrabbed` 0x004f2890 (19)
@@ -7625,10 +7622,10 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [ ] `copyPlayerInput` 0x00543db0 (25)
   - [ ] `copyNetAddr` 0x00543e00 (7)
 
-### `core/npc.cpp` (13 functions, 589 instructions, 7 done, 3 partial)
+### `core/npc.cpp` (13 functions, 589 instructions, 8 done, 3 partial)
 - class `CNPC`
   - [~] `ctor` 0x005447e0 (26)
-    - deferred: the path map and catching fire from a gun's flame, with CCharacter::process
+    - deferred: catching fire from a gun's flame, with CCharacter::process
     - BW: [ ] bw1 0x00531670 (logic-change); [ ] bw2 0x00510460 (logic-change); [ ] bw3 0x00508f40 (logic-change)
   - [x] `archive` 0x00544ba0 (51)
     - BW: [ ] bw1 0x00531bf0 (logic-change); [ ] bw2 0x005109e0 (logic-change); [ ] bw3 0x00509800 (logic-change)
@@ -7644,8 +7641,8 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [ ] `setRandomMotionVariant` 0x00544c50 (86)
   - [ ] `processDamage` 0x00544d30 (75)
   - [x] `isInvulnerable` 0x00544e10 (5)
-  - [ ] `getPathMap` 0x00544e30 (3)
-    - BW: [ ] bw1 0x00531ea0 (const-change); [ ] bw2 0x00510c90 (const-change); [ ] bw3 0x00509ae0 (const-change)
+  - [x] `getPathMap` 0x00544e30 (3)
+    - BW: [x] bw1 0x00531ea0 (const-change); [x] bw2 0x00510c90 (const-change); [x] bw3 0x00509ae0 (const-change)
   - [~] `setup` 0x00544870 (21)
     - deferred: a priest, priest.dfm in any case, bleeding nothing, with CCharacter::processDamage and the gore it spawns
     - BW: [ ] bw1 0x00531720 = bw2 0x00510510 (logic-change); [ ] bw3 0x00509020 (logic-change)
@@ -7675,27 +7672,28 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [ ] bw1 0x00532740 (logic-change); [ ] bw2 0x005113e0 (logic-change); [ ] bw3 0x0050a420 (logic-change)
   - [x] `staticInit` 0x00545ac0 (9)
 
-### `core/path.cpp` (20 functions, 2841 instructions, 0 done, 0 partial)
+### `core/path.cpp` (20 functions, 2841 instructions, 10 done, 1 partial)
 - class `CPathMap`
-  - [ ] `getDirection` 0x005465b0 (296)
-    - BW: [ ] bw1 0x00533140 = bw2 0x00511df0 = bw3 0x0050ae20 (logic-change)
-  - [ ] `getCachedVoxelHeight` 0x00546ba0 (54)
-  - [ ] `isLineWalkable` 0x00546c40 (212)
-  - [ ] `checkAxisAlignedPath` 0x00546e90 (392)
-  - [ ] `searchGrid` 0x005487a0 (302)
-  - [ ] `findPathToDestination` 0x00547320 (604)
-    - BW: [ ] bw1 0x00533dc0 = bw2 0x00512a70 = bw3 0x0050baa0 (logic-change)
-  - [ ] `findPathWithRetry` 0x00547d00 (74)
-  - [ ] `ctor` 0x00546450 (31)
-  - [ ] `dtor` 0x005464d0 (48)
+  - [x] `getDirection` 0x005465b0 (296)
+    - BW: [x] bw1 0x00533140 = bw2 0x00511df0 = bw3 0x0050ae20 (logic-change)
+  - [x] `getCachedVoxelHeight` 0x00546ba0 (54)
+  - [x] `isLineWalkable` 0x00546c40 (212)
+  - [x] `checkAxisAlignedPath` 0x00546e90 (392)
+  - [x] `searchGrid` 0x005487a0 (302)
+  - [x] `findPathToDestination` 0x00547320 (604)
+    - BW: [x] bw1 0x00533dc0 = bw2 0x00512a70 = bw3 0x0050baa0 (logic-change)
+  - [x] `findPathWithRetry` 0x00547d00 (74)
+  - [x] `ctor` 0x00546450 (31)
+  - [x] `dtor` 0x005464d0 (48)
   - [ ] `previewPathfinding` 0x00547c00 (68)
   - [ ] `renderPathMap` 0x00547fc0 (287)
     - BW: [ ] bw1 0x00534ca0 = bw2 0x00513950 = bw3 0x0050c980 (logic-change)
   - [ ] `setupPathSearch` 0x00548750 (22)
 - free functions
-  - [ ] `getOrCreatePathMap` 0x00548390 (110)
-    - BW: [ ] bw1 0x00535080 = bw2 0x00513d30 = bw3 0x0050cd60 (logic-change)
-  - [ ] `getPathMap` 0x00548500 (5)
+  - [x] `getOrCreatePathMap` 0x00548390 (110)
+    - BW: [x] bw1 0x00535080 = bw2 0x00513d30 = bw3 0x0050cd60 (logic-change)
+  - [~] `getPathMap` 0x00548500 (5)
+    - deferred: the twelve put back as made for each network mission, drawing their update times alike on every machine, as the decomp's net_pathcache does, with CDemonMission::removeAllActors
   - [ ] `isPathfindingQueueEmpty` 0x00546330 (6)
   - [ ] `queuePush` 0x00546350 (30)
   - [ ] `queuePop` 0x005463d0 (33)
@@ -8412,7 +8410,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `getActorType` 0x005d8840 (2)
   - [~] `processAI` 0x005d9260 (436)
     - deferred: the netplay leader the simulation picks, with CNetGame
-    - deferred: following 6 units off or more, along the leader's path map unless fighting, out of his way while his weapon is away, steering along the path and running past 10 units or while fighting, with CHero::getPathMap, getPathMap and CPathMap::findPathWithRetry
+    - deferred: following him 6 units off or more, moving out of his way while his weapon is away, with CCharacter::moveOutOfHeroWay
     - deferred: near him and not fighting, moving out of his way while his weapon is away, and steering a quarter toward any turn that leaves her, with CCharacter::moveOutOfHeroWay
     - deferred: the hero-proximity time cleared while fighting, with CCharacter::moveOutOfHeroWay
     - unverified: BW1 and BW2 hold 1/pi and pi as floats, nocedit as doubles; which lands nearer the exact steering and head turn, with the machine-code oracle

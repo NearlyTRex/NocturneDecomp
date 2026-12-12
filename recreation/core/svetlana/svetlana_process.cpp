@@ -51,11 +51,13 @@ constexpr double kLongJumpRise = 3.0;
 constexpr float kHeadBlendWeight = 1.0F;
 
 // How near the leading hero an enemy is fought, with his weapon away and drawn; closestEnemy's
-// distance when it finds none; and how near him she stops following.
+// distance when it finds none; and how near whom she heads for she stops following, and how far
+// she runs from.
 constexpr float kFollowRange = 20.0F;
 constexpr float kArmedFollowRange = 30.0F;
 constexpr float kNoEnemyDistance = 9999.9F;
 constexpr double kNearLeader = 6.0;
+constexpr float kRunFrom = 10.0F;
 // Her controls turn her at most a quarter each way.
 constexpr float kMostSteer = 0.25F;
 
@@ -219,11 +221,12 @@ void CSvetlana::moveForFrame(float delta_time) {
 }
 
 // Unless told to stand, she follows the leading hero, or fights an enemy near him, and turns her
-// head toward whom she heads for.
+// head toward whom she heads for. 6 units off or more she follows the path to them, along the
+// leader's path map, or the one kept at the enemy's place while fighting, running 10 units off or
+// more or while fighting.
 // deferred: the netplay leader the simulation picks, with CNetGame
-// deferred: following 6 units off or more, along the leader's path map unless fighting, out of
-//   his way while his weapon is away, steering along the path and running past 10 units or while
-//   fighting, with CHero::getPathMap, getPathMap and CPathMap::findPathWithRetry
+// deferred: following him 6 units off or more, moving out of his way while his weapon is away,
+//   with CCharacter::moveOutOfHeroWay
 // deferred: near him and not fighting, moving out of his way while his weapon is away, and
 //   steering a quarter toward any turn that leaves her, with CCharacter::moveOutOfHeroWay
 // deferred: the hero-proximity time cleared while fighting, with CCharacter::moveOutOfHeroWay
@@ -242,10 +245,18 @@ void CSvetlana::processAI(float delta_time) {
     const STarget target = chooseTarget(leader);
     const common::CVector3f to_target = towards(*this, *target.actor);
     setTurnAngleAccumulator(0.0F);
-    if (static_cast<double>(lengthOf(to_target)) >= kNearLeader) {
-        quitNotPorted("CPathMap", "findPathWithRetry");
-    }
-    if (target.fighting) {
+    const float distance = lengthOf(to_target);
+    if (static_cast<double>(distance) >= kNearLeader) {
+        CPathMap *path_map = nullptr;
+        if (!target.fighting) {
+            path_map = leader.getPathMap();
+            if (leader.isWeaponDrawn() == 0) {
+                quitNotPorted("CCharacter", "moveOutOfHeroWay");
+            }
+        }
+        followPath(*this, path_map, classes_.getPathMaps(), *target.actor,
+                   distance >= kRunFrom || target.fighting);
+    } else if (target.fighting) {
         fightNear(to_target);
     } else {
         keepNearLeader(leader);

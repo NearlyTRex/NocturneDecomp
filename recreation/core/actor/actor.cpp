@@ -70,6 +70,18 @@ CGame &CActor::getGame() const {
     return game_;
 }
 
+CPathMaps &CActor::getPathMaps() {
+    return path_maps_;
+}
+
+int CActor::getSimRand() {
+    if (game_.is_processing != 0) {
+        return static_cast<int>(generateRandomValue() &
+                                static_cast<std::uint32_t>(common::CWatcomRandom::kRandMax));
+    }
+    return crt_random_.rand();
+}
+
 // nocedit 0x0040cb90
 void CActor::setRandomSeed(std::uint32_t seed_value) {
     random_seed_value_ = seed_value;

@@ -109,7 +109,7 @@ constinit const CDemonActorType CHero::kType =
 // and BW3's constructors set it.
 // nocedit 0x004f2340
 CHero::CHero(CActor &classes)
-    : CCharacter(classes), classes_(classes),
+    : CCharacter(classes), classes_(classes), path_map_(classes.getPathMaps()),
       inventory_(classes.getGame().getContent().inventory_detail_view.value_or(false)) {
     setHealthBarMode(EHealthBarMode::kWhenHurt);
     setCollisionCylinder(kHeroCylinder);
@@ -254,6 +254,15 @@ CDemonActor *CHero::getPushedObject() const {
 
 EHeroTask CHero::getAiTask() const {
     return ai_task_;
+}
+
+// nocedit 0x004f2870
+// nocturne 0x004b4c00
+// bw1 0x004ead80
+// bw2 0x004ce9c0
+// bw3 0x004d2a70
+CPathMap *CHero::getPathMap() {
+    return &path_map_;
 }
 
 // A hero being grabbed is stood up, then let go of; one whose model isn't loaded is only let go

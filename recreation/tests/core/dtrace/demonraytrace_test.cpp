@@ -60,7 +60,7 @@ TEST(CDemonRaytrace, PublicInterface) {
         std::is_same_v<decltype(&CDemonRaytrace::worldPositionToGridCoords),
                        common::CVector3i (CDemonRaytrace::*)(const common::CVector3f &) const>);
     static_assert(std::is_same_v<decltype(&CDemonRaytrace::getVoxelHeightAtVoxelCoords),
-                                 int (CDemonRaytrace::*)(common::CVector3i *)>);
+                                 int (CDemonRaytrace::*)(const common::CVector3i &) const>);
     static_assert(std::is_same_v<decltype(&CDemonRaytrace::getBBoxMin),
                                  common::CVector3f (CDemonRaytrace::*)() const>);
     static_assert(std::is_same_v<decltype(&CDemonRaytrace::getBBoxMax),

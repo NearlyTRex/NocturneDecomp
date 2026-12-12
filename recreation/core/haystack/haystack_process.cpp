@@ -69,10 +69,12 @@ constexpr float kGravity = 32.0F;
 constexpr float kHeadBlendWeight = 1.0F;
 
 // How near the leading hero an enemy is fought; closestEnemy's distance when it finds none; how
-// near him he stops following; and his controls' most turn each way.
+// near whom he heads for he stops following, and how far he runs from; and his controls' most turn
+// each way.
 constexpr float kFollowRange = 20.0F;
 constexpr float kNoEnemyDistance = 9999.9F;
 constexpr double kNearLeader = 6.0;
+constexpr float kRunFrom = 10.0F;
 constexpr float kMostSteer = 0.25F;
 
 } // namespace
@@ -283,11 +285,10 @@ void CHaystack::moveForFrame(float delta_time) {
 }
 
 // Unless told to stand, he follows the leading hero, or fights an enemy near him, and turns his
-// head toward whom he heads for.
+// head toward whom he heads for. 6 units off or more he follows the path to them, along the
+// leader's path map, or the one kept at the enemy's place while fighting, running 10 units off or
+// more or while fighting.
 // deferred: the netplay leader the simulation picks, with CNetGame
-// deferred: following 6 units off or more, along the leader's path map unless fighting, steering
-//   along the path and running past 10 units or while fighting, with CHero::getPathMap,
-//   getPathMap and CPathMap::findPathWithRetry
 // unverified: BW1 and BW2 hold 1/pi and pi as floats, nocedit as doubles; which lands nearer the
 //   exact steering and head turn, with the machine-code oracle
 // nocedit 0x004f13f0
@@ -302,10 +303,11 @@ void CHaystack::updateAI(float delta_time) {
     CHero &leader = *classes_.getMission().getHeroes().front();
     const STarget target = chooseTarget(leader);
     const common::CVector3f to_target = towards(*this, *target.actor);
-    if (static_cast<double>(lengthOf(to_target)) >= kNearLeader) {
-        quitNotPorted("CPathMap", "findPathWithRetry");
-    }
-    if (target.fighting) {
+    const float distance = lengthOf(to_target);
+    if (static_cast<double>(distance) >= kNearLeader) {
+        followPath(*this, target.fighting ? nullptr : leader.getPathMap(), classes_.getPathMaps(),
+                   *target.actor, distance >= kRunFrom || target.fighting);
+    } else if (target.fighting) {
         fightNear(to_target);
     } else if (getModel().getCurrentMotion().state_index == kFightingStanceState && fists_raised_) {
         getPlayerInput().action_state.draw = true;

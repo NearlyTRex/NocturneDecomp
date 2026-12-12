@@ -20,5 +20,11 @@ namespace nocturne::core {
 // turn either side, half a turn a second.
 [[nodiscard]] float headTurnToward(float head_turn, const common::CVector3f &way, float facing,
                                    float delta_time);
+// A hero's controls along the way from it to the middle of the path map given, or, with none, of
+// the one the path maps keep at the target's place: steered toward the way's heading, and
+// walking, running too when told to. The original also leaves the controls alone for no way at
+// all, which a path map never gives.
+void followPath(CHero &follower, CPathMap *path_map, CPathMaps &path_maps,
+                const CDemonActor &target, bool run);
 
 } // namespace nocturne::core

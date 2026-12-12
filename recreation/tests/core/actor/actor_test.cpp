@@ -91,6 +91,7 @@ TEST(CActor, PublicInterface) {
                                  float (CActor::*)(float, float)>);
     static_assert(std::is_same_v<decltype(&CActor::getRandomInt), int (CActor::*)(int, int)>);
     static_assert(std::is_same_v<decltype(&CActor::randomChance), int (CActor::*)(float)>);
+    static_assert(std::is_same_v<decltype(&CActor::getSimRand), int (CActor::*)()>);
     static_assert(std::is_same_v<decltype(&CActor::registerActorClass),
                                  void (CActor::*)(const CDemonActorType &)>);
     static_assert(std::is_same_v<decltype(&CActor::getActorClassByName),
@@ -282,6 +283,19 @@ TEST_F(CActorTest, ACosmeticDrawComesOffTheCrtStreamEvenInASimFrame) {
     inSimFrame(1);
     EXPECT_EQ(actor_.getCosmeticFloatFromRange(0.0F, 10.0F), 5.13870668F);
     EXPECT_EQ(actor_.getRandomFloatFromRange(-1.0F, 1.0F), -0.625465631F);
+}
+
+TEST_F(CActorTest, TheSimulationsRandOutsideASimFrameIsTheCrts) {
+    common::CWatcomRandom fresh;
+    EXPECT_EQ(actor_.getSimRand(), fresh.rand());
+}
+
+// From seed 1 the sim stream's next is 0x2ff0be, kept within rand's range.
+TEST_F(CActorTest, TheSimulationsRandInASimFrameComesOffTheSimStream) {
+    inSimFrame(1);
+    EXPECT_EQ(actor_.getSimRand(), 0x70be);
+    common::CWatcomRandom untouched;
+    EXPECT_EQ(crt_.rand(), untouched.rand());
 }
 
 TEST_F(CActorTest, AReversedRangeDrawsFromTheMaximumDown) {

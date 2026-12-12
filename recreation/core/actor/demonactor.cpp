@@ -10,6 +10,7 @@
 #include "core/actor/demonactortype.h"
 #include "core/actor/savetext.h"
 #include "core/box/boundingbox3d.h"
+#include "core/path/pathmap.h"
 
 #include <format>
 #include <optional>
@@ -168,10 +169,19 @@ void CDemonActor::setOrientation(const common::CVector3f &orientation) {
 // The original also checks the actor is one it made, which an object always is.
 // deferred: clearing the blood effect timer, with CGore::findBloodTypeAtPosition, which the
 //   footsteps' bloody trail starts from
-// deferred: bringing the path map up to the actor's position, with CPathMap::findPathWithRetry
 // nocedit 0x00408bb0
 void CDemonActor::setup() {
     updateOrientationMatrix();
+    if (CPathMap *path_map = getPathMap()) {
+        path_map->updateIfNeeded(location_.position, true);
+    }
+}
+
+// An actor keeps no path map unless it is a hero or NPC. The original also checked the actor for
+// corruption first.
+// nocedit 0x004090a0
+CPathMap *CDemonActor::getPathMap() {
+    return nullptr;
 }
 
 // The editor build also checked the actor for corruption first; retail doesn't.

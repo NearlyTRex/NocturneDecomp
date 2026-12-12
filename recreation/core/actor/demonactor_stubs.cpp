@@ -130,10 +130,6 @@ int CDemonActor::customGetFloorHeight(common::CVector3f * /*position*/, float /*
     notPorted("customGetFloorHeight");
 }
 
-CPathMap *CDemonActor::getPathMap() {
-    notPorted("getPathMap");
-}
-
 void CDemonActor::calculateChecksum(std::uint32_t * /*out_crc*/) {
     notPorted("calculateChecksum");
 }

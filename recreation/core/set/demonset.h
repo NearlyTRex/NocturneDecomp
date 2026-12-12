@@ -330,6 +330,7 @@ public:
     // The mission's actors in this set, which the mission owns.
     [[nodiscard]] std::span<CDemonActor *const> getActors() const override;
     [[nodiscard]] const IRayGeometry &getGeometry() const override;
+    [[nodiscard]] const IVoxelGeometry &getVoxels() const override;
     // The draw order is forgotten until buildDisplayList sorts these.
     void setActors(std::vector<CDemonActor *> actors);
     // Of the actors, as buildActorTypeLists last sorted them: those drawn opaque or transparent,

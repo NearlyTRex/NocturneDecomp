@@ -7,6 +7,7 @@
 #include "core/hero/herocontroltype.h"
 #include "core/hero/herotask.h"
 #include "core/inv/inventory.h"
+#include "core/path/pathmap.h"
 #include "core/playerinput.h"
 
 #include <cstdint>
@@ -89,6 +90,8 @@ protected:
 
 private:
     CActor &classes_;
+    // Kept at the hero, for those following it to find their way by.
+    CPathMap path_map_;
     CInventory inventory_;
     SPlayerInput player_input_;
     EHeroControlType control_type_ = EHeroControlType::kAi;

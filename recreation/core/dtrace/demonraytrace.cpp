@@ -27,6 +27,9 @@ common::CVector3f readVector(common::CBinaryReader &reader) {
 }
 
 constexpr double kHalf = 0.5;
+// A cube's voxels along each side, and the mask of a voxel's place in its cube.
+constexpr int kVoxelsPerCube = 8;
+constexpr int kVoxelInCube = kVoxelsPerCube - 1;
 
 // The cell of the size the coordinate falls in, counted from start: the quotient at the x87's
 // precision, floored as a double and chopped, the x87's integer indefinite when no int holds it.
@@ -157,6 +160,40 @@ CDemonRaytrace::worldPositionToVoxelCoords(const common::CVector3f &world_positi
     return {.x = cellOf(world_position.x, bbox_min_.x, adjusted_size_.x),
             .y = cellOf(world_position.y, bbox_min_.y, adjusted_size_.y),
             .z = cellOf(world_position.z, bbox_min_.z, adjusted_size_.z)};
+}
+
+// nocedit 0x00499a50
+// nocturne 0x0046b8d0
+// bw1 0x0048f120
+// bw2 0x00476c30
+// bw3 0x00477ca0
+int CDemonRaytrace::getVoxelHeightAtVoxelCoords(const common::CVector3i &voxel_coords) const {
+    const int grid_x = voxel_coords.x / kVoxelsPerCube;
+    const int grid_z = voxel_coords.z / kVoxelsPerCube;
+    int grid_y = voxel_coords.y / kVoxelsPerCube;
+    if (grid_x < 0 || grid_y < 0 || grid_z < 0 || grid_x >= grid_coord_.x ||
+        grid_y >= grid_coord_.y || grid_z >= grid_coord_.z) {
+        return kNoVoxelHeight;
+    }
+    const auto row = static_cast<std::size_t>(voxel_coords.z & kVoxelInCube);
+    const auto bit =
+        static_cast<std::uint8_t>(1U << static_cast<unsigned>(voxel_coords.x & kVoxelInCube));
+    int layer = voxel_coords.y & kVoxelInCube;
+    for (; grid_y >= 0; --grid_y) {
+        const CDemonCube *cube = getCubeAt(grid_x, grid_y, grid_z);
+        if (cube == nullptr) {
+            return kNoVoxelHeight;
+        }
+        if (const std::optional<SVoxelGrid> voxels = cube->getVoxelBuffer1()) {
+            for (; layer >= 0; --layer) {
+                if ((voxels->voxels.at(row).at(static_cast<std::size_t>(layer)) & bit) != 0) {
+                    return layer + (grid_y * kVoxelsPerCube);
+                }
+            }
+        }
+        layer = kVoxelInCube;
+    }
+    return kNoVoxelHeight;
 }
 
 // unverified: each sample's sums, the index's stride, then the corner, then the half stride, as

@@ -52,6 +52,13 @@ public:
         on_process_ = std::move(on_process);
     }
 
+    // The path map kept at it, none unless a test gives it one.
+    [[nodiscard]] CPathMap *getPathMap() override {
+        return path_map;
+    }
+
+    CPathMap *path_map = nullptr;
+
     using CDemonActor::setProcessDisabled;
     using CDemonActor::setProcessOrder;
 

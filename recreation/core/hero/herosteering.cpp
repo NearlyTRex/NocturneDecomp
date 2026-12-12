@@ -4,7 +4,11 @@
 #include "common/math/vector3f.h"
 #include "core/actor/actor_functions.h"
 #include "core/actor/demonactor.h"
+#include "core/hero/hero.h"
 #include "core/location.h"
+#include "core/path/path.h"
+#include "core/path/pathmap.h"
+#include "core/playerinput.h"
 #include "core/vecdir/vecdir.h"
 
 #include <algorithm>
@@ -77,6 +81,22 @@ float headTurnToward(float head_turn, const common::CVector3f &way, float facing
         turned = static_cast<float>(least);
     }
     return head_turn + turned;
+}
+
+void followPath(CHero &follower, CPathMap *path_map, CPathMaps &path_maps,
+                const CDemonActor &target, bool run) {
+    if (path_map == nullptr) {
+        path_map = path_maps.getPathMap(target.getLocation());
+    }
+    common::CVector3f heading;
+    static_cast<void>(path_map->findPathWithRetry(follower.getLocation().position, &heading,
+                                                  follower.getListIndex()));
+    SPlayerInput &input = follower.getPlayerInput();
+    input.turn_speed = steeringToward(heading.y, follower.getOrientation().y);
+    input.action_state.walk = true;
+    if (run) {
+        input.action_state.run = true;
+    }
 }
 
 } // namespace nocturne::core

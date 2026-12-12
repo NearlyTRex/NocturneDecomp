@@ -6,6 +6,7 @@
 #include "core/dcamera/fog.h"
 #include "core/fwd.h"
 #include "tests/mocks/core/floorgeometry.h"
+#include "tests/mocks/core/voxelfield.h"
 
 #include <algorithm>
 #include <cstddef>
@@ -95,6 +96,14 @@ public:
 
     [[nodiscard]] const IRayGeometry &getGeometry() const override {
         return floor_;
+    }
+
+    [[nodiscard]] const IVoxelGeometry &getVoxels() const override {
+        return voxels_;
+    }
+
+    [[nodiscard]] CVoxelField &getVoxelField() {
+        return voxels_;
     }
 
     void notifyDamageListeners(const common::CVector3f &start, const common::CVector3f &end,
@@ -308,6 +317,7 @@ private:
     std::vector<SCameraSwitch> camera_switches_;
     int cooldowns_cleared_ = 0;
     CFloorGeometry floor_;
+    CVoxelField voxels_;
     std::vector<CDemonActor *> cast_;
     std::vector<CDemonActor *> transferred_;
     std::vector<SFakeBlow> blows_;

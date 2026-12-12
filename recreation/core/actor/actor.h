@@ -2,6 +2,7 @@
 
 #include "common/fwd.h"
 #include "core/fwd.h"
+#include "core/path/path.h"
 #include "engine/fwd.h"
 #include "sound/fwd.h"
 
@@ -19,7 +20,7 @@ namespace nocturne::core {
 // Those come off its sim stream while a sim frame runs and off the CRT's stream outside one; only
 // the sim stream is seeded alike on every machine. The actors it makes find their models, the
 // events they ask about and run, the set and mission they are in and where they play their
-// sounds, in it.
+// sounds, and the path maps they find their way by, in it.
 class CActor {
 public:
     // The most actor classes there can be.
@@ -56,6 +57,9 @@ public:
     [[nodiscard]] int getRandomInt(int min_value, int max_value);
     // 1 when a draw from 0 to 1 falls below the threshold.
     [[nodiscard]] int randomChance(float probability_threshold);
+    // The CRT's rand where the simulation draws it: in a sim frame off the sim stream, within
+    // rand's range, so netplay agrees on it; outside one off the CRT's stream.
+    [[nodiscard]] int getSimRand();
 
     [[nodiscard]] IDeformableModels &getModels() const;
     [[nodiscard]] IKeyFramedModels &getKeyFramedModels() const;
@@ -72,6 +76,8 @@ public:
     [[nodiscard]] const engine::CDosIo &getDosIo() const;
     // Its options, which some actors follow, and its status bars, which characters post.
     [[nodiscard]] CGame &getGame() const;
+    // The path maps the actors find their way by.
+    [[nodiscard]] CPathMaps &getPathMaps();
 
 private:
     void registerActorClasses();
@@ -93,6 +99,7 @@ private:
     std::vector<const CDemonActorType *> registrations_;
     // Only the classes the file listed; the rest read as version 1.
     std::unordered_map<const CDemonActorType *, int> saved_versions_;
+    CPathMaps path_maps_{*this};
 };
 
 // From min_value to max_value off the CRT's stream, as getRandomFloatFromRange draws outside a

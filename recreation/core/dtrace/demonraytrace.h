@@ -5,6 +5,7 @@
 #include "common/math/vector3i.h"
 #include "core/dcube/demoncube.h"
 #include "core/dtrace/raygeometry.h"
+#include "core/dtrace/voxelgeometry.h"
 #include "core/fwd.h"
 #include "engine/fwd.h"
 
@@ -17,7 +18,7 @@ namespace nocturne::core {
 
 // The set's geometry for rays and collisions: a grid of cubes over the set's bounding box, each
 // holding the triangles and voxels inside it.
-class CDemonRaytrace : public IRayGeometry {
+class CDemonRaytrace : public IRayGeometry, public IVoxelGeometry {
 public:
     // The .GEO version this game reads, and the only one.
     static constexpr int kGeoFileFormatVersion = 4;
@@ -71,14 +72,16 @@ public:
     [[nodiscard]] std::vector<int> savePVS() const;
     float getVoxelHeightAtPosition(common::CVector3f *world_position);
     int voxelRaycast3D(common::CVector3f *start_position, common::CVector3f *end_position);
-    // The voxel the position is in, counted from the grid's corner; outside the grid, a voxel
-    // outside it.
     [[nodiscard]] common::CVector3i
-    worldPositionToVoxelCoords(const common::CVector3f &world_position) const;
+    worldPositionToVoxelCoords(const common::CVector3f &world_position) const override;
     // The cube the position is in; outside the grid, a cube outside it.
     [[nodiscard]] common::CVector3i
     worldPositionToGridCoords(const common::CVector3f &world_position) const;
-    int getVoxelHeightAtVoxelCoords(common::CVector3i *voxel_coords);
+    // Down the voxel's column from it, through the cubes below its own, as far as the grid's
+    // floor. The cube is the voxel's place over 8, truncated, so a voxel just below the grid's
+    // corner on x or z reads the far side of the first cube's column, as the original's does.
+    [[nodiscard]] int
+    getVoxelHeightAtVoxelCoords(const common::CVector3i &voxel_coords) const override;
     [[nodiscard]] common::CVector3f getBBoxMin() const;
     [[nodiscard]] common::CVector3f getBBoxMax() const;
     // Marks the voxels a box fills, turned by the angles and moved to the position: the box is

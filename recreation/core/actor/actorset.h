@@ -21,6 +21,8 @@ public:
     [[nodiscard]] virtual std::span<CCharacter *const> getCharacters() const = 0;
     [[nodiscard]] virtual std::span<CEnemy *const> getEnemies() const = 0;
     [[nodiscard]] virtual const IRayGeometry &getGeometry() const = 0;
+    // Its voxels, which the path maps read the ground from.
+    [[nodiscard]] virtual const IVoxelGeometry &getVoxels() const = 0;
     // Each character takes the blow if it lies on the line from start to end.
     virtual void notifyDamageListeners(const common::CVector3f &start, const common::CVector3f &end,
                                        const SDamageInfo &damage_info) = 0;

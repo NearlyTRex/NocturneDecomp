@@ -17,6 +17,8 @@
 #include "core/hero/herotask.h"
 #include "core/inv/inventory.h"
 #include "core/mobster/mobster.h"
+#include "core/path/path.h"
+#include "core/path/pathmap.h"
 #include "core/skeleton/deformablemodelinstance.h"
 #include "core/skeleton/partvisibility.h"
 #include "tests/mocks/core/charactermodelfixture.h"
@@ -467,7 +469,6 @@ TEST(CHero, TheFunctionsNotPortedYetQuit) {
          [&] { static_cast<void>(hero.testCylinderCollision(nullptr, 0.0F)); }},
         {"testLineIntersection",
          [&] { static_cast<void>(hero.testLineIntersection(nullptr, nullptr, nullptr)); }},
-        {"getPathMap", [&] { static_cast<void>(hero.getPathMap()); }},
         {"kill", [&] { hero.kill(0, nullptr, 0.0F); }},
         {"isInvulnerable", [&] { static_cast<void>(hero.isInvulnerable()); }},
         {"isGrabbable", [&] { static_cast<void>(hero.isGrabbable(nullptr)); }},
@@ -475,8 +476,23 @@ TEST(CHero, TheFunctionsNotPortedYetQuit) {
         {"getGrabbed", [&] { static_cast<void>(hero.getGrabbed(nullptr, 0)); }},
         {"createDefaultWeapon", [&] { hero.createDefaultWeapon(); }},
     };
-    EXPECT_EQ(calls.size(), 10U);
+    EXPECT_EQ(calls.size(), 9U);
     expectEachQuitsNotPorted("CHero", calls);
+}
+
+// Made with the hero and kept at it once it is set up, for those following it.
+TEST(CHero, ItKeepsAPathMapAtItself) {
+    CTestClasses classes;
+    const std::size_t maps_before = classes.get().getPathMaps().getPathMapCount();
+    {
+        CTestHero hero(classes.get());
+        EXPECT_EQ(classes.get().getPathMaps().getPathMapCount(), maps_before + 1);
+        ASSERT_NE(hero.getPathMap(), nullptr);
+        hero.setLocation({.position = {.x = 3.5F, .y = 1.5F, .z = -2.5F}});
+        hero.CDemonActor::setup();
+        EXPECT_TRUE(hero.getPathMap()->isCentredOn({.x = 3, .y = 1, .z = -3}));
+    }
+    EXPECT_EQ(classes.get().getPathMaps().getPathMapCount(), maps_before);
 }
 
 } // namespace

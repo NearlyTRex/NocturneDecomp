@@ -1,6 +1,7 @@
 #include "core/npc/npc.h"
 
 #include "common/math/vector3f.h"
+#include "core/actor/actor.h"
 #include "core/actor/actorarchive.h"
 #include "core/actor/demonactortype.h"
 #include "core/actor/notported.h"
@@ -33,9 +34,9 @@ constexpr float kGravity = 32.0F;
 constinit const CDemonActorType CNPC::kType =
     makeActorType("CNPC", &CCharacter::kType, &CNPC::create, kVersion);
 
-// deferred: the path map and catching fire from a gun's flame, with CCharacter::process
+// deferred: catching fire from a gun's flame, with CCharacter::process
 // nocedit 0x005447e0
-CNPC::CNPC(CActor &classes) : CCharacter(classes) {
+CNPC::CNPC(CActor &classes) : CCharacter(classes), path_map_(classes.getPathMaps()) {
     getModel().init("priest.dfm");
     setCollisionCylinder(kNpcCylinder);
     setGroundProbeRadius(kNpcGroundProbeRadius);
@@ -53,6 +54,15 @@ void CNPC::setup() {
 // bw2 0x004d11c0
 // bw3 0x00509af0
 CNPC::~CNPC() = default;
+
+// nocedit 0x00544e30
+// nocturne 0x004eefa0
+// bw1 0x00531ea0
+// bw2 0x00510c90
+// bw3 0x00509ae0
+CPathMap *CNPC::getPathMap() {
+    return &path_map_;
+}
 
 // nocedit 0x005447d0
 const CDemonActorType &CNPC::getActorType() const {
