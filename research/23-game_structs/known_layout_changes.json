@@ -2101,7 +2101,7 @@
       }
     ],
     "size": 1132,
-    "basis": "'compass'/'sps' commands (strings in the PE) resolve +0x8/+0xc of the hero's inventory and set them (bw1 FUN_004a1d00 via CHero+0x1faf0/+0x1faf4, bw3 FUN_0048c2e0 via +0x206f0/+0x206f4); ctor and clear zero both. ctor 004f6ed0 stores save_version..selected_item +0x334..+0x33c, timers +0x340.., render_mode_flag +0x454, preserve_items +0x458, light_gun_ptr +0x45c, message_display_timer +0x34c, message_text +0x354, ammo_ptr +0x464, cached_ammo_count +0x468, item_count +0x10. goggles_ptr: FUN_004f9b20 (setupItems) casts items to CGoggles into +0x460 and to CGasMask into +0x45c (nocedit's light_gun_ptr slot holds the gas mask in BW); CInventory_select toggles them."
+    "basis": "'compass'/'sps' commands (strings in the PE) resolve +0x8/+0xc of the hero's inventory and set them (bw1 FUN_004a1d00 via CHero+0x1faf0/+0x1faf4, bw3 FUN_0048c2e0 via +0x206f0/+0x206f4); ctor and clear zero both. ctor 004f6ed0 stores save_version..selected_item +0x334..+0x33c, timers +0x340.., render_mode_flag +0x454, preserve_items +0x458, gas_mask_ptr +0x45c, message_display_timer +0x34c, message_text +0x354, ammo_ptr +0x464, cached_ammo_count +0x468, item_count +0x10. goggles_ptr: FUN_004f9b20 (setupItems) casts items to CGoggles into +0x460 and to CGasMask into +0x45c (nocedit keeps the same gas_mask_ptr at 0x454); CInventory_select toggles them."
   },
   {
     "program": "bw3.exe",
@@ -2144,7 +2144,7 @@
       }
     ],
     "size": 1136,
-    "basis": "'compass'/'sps' commands (strings in the PE) resolve +0x8/+0xc of the hero's inventory and set them (bw1 FUN_004a1d00 via CHero+0x1faf0/+0x1faf4, bw3 FUN_0048c2e0 via +0x206f0/+0x206f4); ctor and clear zero both. ctor 004da360 as bw1 plus +0x46c; FUN_004dcdb0 compares +0x46c with the hero's mana (+0x20b80) for weapon type 10 and +0x468 with bullets (+0x20b84) for type 11, resetting the weapon display and caching the new value. nocedit light_gun_ptr (0x454) is left out: bw3 has no CLightGun and nothing here reads +0x460."
+    "basis": "'compass'/'sps' commands (strings in the PE) resolve +0x8/+0xc of the hero's inventory and set them (bw1 FUN_004a1d00 via CHero+0x1faf0/+0x1faf4, bw3 FUN_0048c2e0 via +0x206f0/+0x206f4); ctor and clear zero both. ctor 004da360 as bw1 plus +0x46c; FUN_004dcdb0 compares +0x46c with the hero's mana (+0x20b80) for weapon type 10 and +0x468 with bullets (+0x20b84) for type 11, resetting the weapon display and caching the new value. nocedit's gas_mask_ptr (0x454) is left out: nothing here reads +0x460."
   },
   {
     "program": "bw1.exe",

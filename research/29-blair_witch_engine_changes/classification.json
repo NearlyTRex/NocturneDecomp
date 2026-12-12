@@ -2685,7 +2685,7 @@
   "function": "CInventory::CInventory",
   "builds": [
    "bw3"
-  ],  "difference": "render_mode_flag defaults to 1 (detail view on), as in BW1. It also clears cached_mana_count, show_compass, show_sps and two unknown fields at 0x45c/0x460 that sit where nocedit has light_gun_ptr.",
+  ],  "difference": "render_mode_flag defaults to 1 (detail view on), as in BW1. It also clears cached_mana_count, show_compass, show_sps and two unknown fields at 0x45c/0x460, where BW1 keeps gas_mask_ptr and goggles_ptr.",
   "evidence": "bw3 004da360: render_mode_flag=1, field_0x45c/0x460=0, cached_mana_count=0, show_compass/show_sps=0",
   "source": "manifest",
   "theme": "game-hero",
@@ -2698,12 +2698,12 @@
   "function": "CInventory::clear",
   "builds": [
    "bw1"
-  ],  "difference": "After removing items, BW1 also clears goggles_ptr, show_compass, show_sps and light_gun_ptr. Nocedit never resets light_gun_ptr in clear, so it dangles after the items are destroyed. The debug file/line writes are gone (compiler only).",
-  "evidence": "bw1 004f6fa0 tail: goggles_ptr=0, show_compass=0, show_sps=0, light_gun_ptr=0; nocedit 004fd0e0 has none of these",
+  ],  "difference": "After removing items, BW1 also clears goggles_ptr, show_compass, show_sps and gas_mask_ptr. Nocedit never resets gas_mask_ptr in clear, so it dangles after the items are destroyed. The debug file/line writes are gone (compiler only).",
+  "evidence": "bw1 004f6fa0 tail: goggles_ptr=0, show_compass=0, show_sps=0, gas_mask_ptr=0; nocedit 004fd0e0 has none of these",
   "source": "actor",
   "theme": "game-hero",
   "root": "bw1-inventory-hud-features",
-  "port": "Reset the BW1 goggles/compass/SPS fields in clear when those features are ported. The light_gun_ptr reset is a superset fix that can go in now: the recreation's items are unique_ptrs, so a cleared pointer is what Nocturne should have had.",
+  "port": "Reset the BW1 goggles/compass/SPS fields in clear when those features are ported. The gas_mask_ptr reset is a superset fix that can go in now: the recreation's items are unique_ptrs, so a cleared pointer is what Nocturne should have had.",
   "nocturne_safe": true
  },
  {
