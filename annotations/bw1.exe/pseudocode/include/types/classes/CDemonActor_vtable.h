@@ -24,7 +24,6 @@ union UOrientationVector;
 #include "types/funcdefs/CDemonActor_allowBulletHoles.h"
 #include "types/funcdefs/CDemonActor_archive.h"
 #include "types/funcdefs/CDemonActor_calculateChecksum.h"
-#include "types/funcdefs/CDemonActor_canLookAt.h"
 #include "types/funcdefs/CDemonActor_canPickup.h"
 #include "types/funcdefs/CDemonActor_customGetFloorHeight.h"
 #include "types/funcdefs/CDemonActor_customIntersectCylinderXZ.h"
@@ -45,6 +44,7 @@ union UOrientationVector;
 #include "types/funcdefs/CDemonActor_getPathMap.h"
 #include "types/funcdefs/CDemonActor_getTargetPoints.h"
 #include "types/funcdefs/CDemonActor_handleFootstep.h"
+#include "types/funcdefs/CDemonActor_isInMotion.h"
 #include "types/funcdefs/CDemonActor_markResourcesInUse.h"
 #include "types/funcdefs/CDemonActor_onDropped.h"
 #include "types/funcdefs/CDemonActor_onLaserHit.h"
@@ -103,7 +103,7 @@ typedef struct CDemonActor_vtable {
     CDemonActor_updateCollisionData* updateCollisionData; // 0x50
     CDemonActor_getTargetPoints* getTargetPoints; // 0x54
     CDemonActor_renderTargetPoints* renderTargetPoints; // 0x58
-    CDemonActor_canLookAt* canLookAt; // 0x5c
+    CDemonActor_isInMotion* isInMotion; // 0x5c
     CDemonActor_evaluateTriggerCondition* evaluateTriggerCondition; // 0x60
     CDemonActor_processActionButton* processActionButton; // 0x64
     CDemonActor_setPositionAndOrientation* setPositionAndOrientation; // 0x68

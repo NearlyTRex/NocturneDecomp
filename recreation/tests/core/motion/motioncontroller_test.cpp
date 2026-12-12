@@ -43,7 +43,7 @@ TEST(CMotionController, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CMotionController::setDesiredState),
                                  void (CMotionController::*)(int, bool)>);
     static_assert(std::is_same_v<decltype(&CMotionController::setDesiredStateByName),
-                                 void (CMotionController::*)(char *, int)>);
+                                 void (CMotionController::*)(std::string_view, bool)>);
     static_assert(std::is_same_v<decltype(&CMotionController::setMotionList),
                                  void (CMotionController::*)(const CMotionList &)>);
     static_assert(std::is_same_v<decltype(&CMotionController::getMotionList),
@@ -51,7 +51,7 @@ TEST(CMotionController, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CMotionController::getCurrentStateName),
                                  std::string_view (CMotionController::*)() const>);
     static_assert(std::is_same_v<decltype(&CMotionController::getStateBlendWeight),
-                                 float (CMotionController::*)(int)>);
+                                 float (CMotionController::*)(int) const>);
     static_assert(std::is_same_v<decltype(&CMotionController::jumpToMotion),
                                  void (CMotionController::*)(int, float)>);
     static_assert(std::is_same_v<decltype(&CMotionController::frameToMarkerPosition),
@@ -368,6 +368,32 @@ TEST_F(CMotionControllerStateTest, TheCurrentStateIsTheCurrentMotions) {
     EXPECT_EQ(controller_.getCurrentStateName(), "RUN");
     controller_.jumpToMotion(kWalk, 0.0F);
     EXPECT_EQ(controller_.getCurrentStateName(), "WALK");
+}
+
+TEST_F(CMotionControllerStateTest, OutsideATweenTheMotionPlayingsStateIsTheWholePose) {
+    controller_.jumpToMotion(kRun, 0.0F);
+    EXPECT_EQ(controller_.getStateBlendWeight(kRun), 1.0F);
+    EXPECT_EQ(controller_.getStateBlendWeight(kWalk), 0.0F);
+}
+
+// A thousandth of the way from stand to walk.
+TEST_F(CMotionControllerStateTest, InATweenEachEndsStateHasItsShare) {
+    controller_.setDesiredState(kWalk, true);
+    EXPECT_EQ(controller_.getStateBlendWeight(kWalk), 0.001F);
+    EXPECT_EQ(controller_.getStateBlendWeight(0), 1.0F - 0.001F);
+    EXPECT_EQ(controller_.getStateBlendWeight(kRun), 0.0F);
+}
+
+TEST_F(CMotionControllerStateTest, AStateIsWantedByItsNameInAnyCase) {
+    controller_.setDesiredStateByName("run", true);
+    EXPECT_EQ(controller_.getStateIndex(), kRun);
+    EXPECT_EQ(controller_.getCurrentMotionIndex(), 2);
+    controller_.setDesiredStateByName("Walk", false);
+    EXPECT_EQ(controller_.getStateIndex(), kWalk);
+    EXPECT_EQ(controller_.getCurrentMotionIndex(), 2);
+    EXPECT_THAT([this] { controller_.setDesiredStateByName("fly", false); },
+                ::testing::ThrowsMessage<common::CFatalError>(
+                    ::testing::StrEq("Can't find state \"fly\" in motion list")));
 }
 
 TEST_F(CMotionControllerStateTest, AStateBelowZeroWantsNone) {

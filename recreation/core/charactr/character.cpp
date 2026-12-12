@@ -1,17 +1,28 @@
 #include "core/charactr/character.h"
 
 #include "common/error/error.h"
+#include "common/math/extendedfloat.h"
 #include "common/text/ascii.h"
 #include "core/actor/actor.h"
 #include "core/actor/actorarchive.h"
+#include "core/actor/actormission.h"
+#include "core/actor/actorset.h"
+#include "core/actor/collisioninfo.h"
+#include "core/actor/collisiontype.h"
 #include "core/actor/demonactortype.h"
 #include "core/actor/notported.h"
+#include "core/box/boundingbox3d.h"
 #include "core/charactr/deathstate.h"
 #include "core/charactr/healthbarmode.h"
 #include "core/cloth/clothlist.h"
+#include "core/dcamera/fog.h"
+#include "core/game/game.h"
+#include "core/hero/hero_functions.h"
+#include "core/location.h"
 
 #include <algorithm>
 #include <cstddef>
+#include <cstdint>
 #include <format>
 #include <string>
 #include <string_view>
@@ -31,6 +42,10 @@ constexpr int kGrabbingVersion = 4;
 constexpr int kSizedVersion = 5;
 constexpr int kHealthBarVersion = 6;
 
+// The level the body's size on the screen picks, and the renderer's own flags.
+constexpr int kPickedLod = -1;
+constexpr std::uint32_t kDefaultRenderFlags = 0xffffffffU;
+
 } // namespace
 
 // nocedit 0x00427d80
@@ -40,15 +55,13 @@ constinit const CDemonActorType CCharacter::kType =
 // deferred: the collision points, fires and flames, and the defaults the constructor gives the
 //   movement, walking, looking, carrying bones, smoking fields and the layer action fields other
 //   than the current action and its time, with the steps that read them
-// deferred: a living character more than 32 units below the collision grid taking 9999 fall
-//   damage, and the Stranger playing his splat (the decomp's hero_fall.h
-//   nocturne_fall_out_of_world, BOTTOMLESS_FALL), with CCharacter::process
 // deferred: a scripted walk's forward step scaled by how far the facing is off the path heading,
 //   full speed to 30 degrees and stopped at 90, so the walker turns before arcing through a
 //   doorway (the decomp's walk_turn.h, WALK_TURN), with CCharacter::walkToPoint
 // nocedit 0x00427e20
 CCharacter::CCharacter(CActor &classes)
-    : model_(classes.getModels()), cloth_list_(classes.getDosIo(), classes.getKeyFramedModels()) {}
+    : CDemonActor(classes), classes_(classes), model_(classes.getModels()),
+      cloth_list_(classes.getDosIo(), classes.getKeyFramedModels()) {}
 
 // nocedit 0x0042f9f0
 // bw1 0x00415a90
@@ -169,7 +182,6 @@ void CCharacter::setRenderActive(bool render_active) {
     render_active_ = render_active;
 }
 
-// deferred: drawing the character while its box is visible, with renderCharacter
 // nocedit 0x0042a390
 // bw1 0x0042f320
 // bw2 0x00425a00
@@ -178,7 +190,45 @@ void CCharacter::renderBackground(int /*layer_flag*/, const SActorRenderOwners &
     if (!render_active_) {
         return;
     }
-    renderIfBoxVisible(owners, [] { quitNotPorted("CCharacter", "renderCharacter"); });
+    renderIfBoxVisible(owners, [this, &owners] { renderCharacter(owners); });
+}
+
+// A body drawn into the backdrop isn't drawn again. Says whether its box was visible.
+// deferred: keeping whether it was drawn while a mirror's reflection is drawn, with the alpha
+//   mask setupMirrorRendering sets
+// deferred: the motion's debug drawing and the target points outside the shadow pass, with the
+//   motion debug switch and CMotionController::render
+// nocedit 0x0042a2c0
+int CCharacter::renderOpaque(const SActorRenderOwners &owners) {
+    was_rendered_opaque_ = false;
+    if (render_active_) {
+        return 0;
+    }
+    const bool visible = renderIfBoxVisible(owners, [this, &owners] {
+        was_rendered_opaque_ = true;
+        renderCharacter(owners);
+    });
+    return visible ? 1 : 0;
+}
+
+// Says whether the opaque pass drew it.
+// deferred: the flames on a burning character the opaque pass drew, with renderFlames and the
+//   fire's count
+// nocedit 0x0042b0e0
+int CCharacter::renderTransparent(const SActorRenderOwners & /*owners*/) {
+    return was_rendered_opaque_ ? 1 : 0;
+}
+
+// The body, and its cloth over it in its colour where pinned.
+// deferred: no body once the fire has burned it away, with the fire's burning
+// deferred: the char of a burn and the shimmer of a stagger outside the shadow pass, with
+//   renderBurn and renderEthereal
+// deferred: the models held at its bones, with renderAttachedModels
+// deferred: its collision while the game shows collisions, with renderCollision
+// nocedit 0x00429aa0
+void CCharacter::renderCharacter(const SActorRenderOwners &owners) {
+    model_.renderWithOptions(kPickedLod, kDefaultRenderFlags, true, false, owners);
+    cloth_list_.render(&model_, owners);
 }
 
 // nocedit 0x0042c580
@@ -201,25 +251,39 @@ CDemonActor *CCharacter::getGrabber() {
     return grabbed_by_;
 }
 
+// The grabber, a character, is let go of and told it lost its victim.
+// nocedit 0x0042bf40
+// nocturne 0x004280b0
+// bw1 0x00431440
+// bw2 0x00427a10
+// bw3 0x004307c0
+void CCharacter::releaseFromGrab() {
+    CDemonActor *grabber = std::exchange(grabbed_by_, nullptr);
+    if (grabber != nullptr) {
+        static_cast<CCharacter *>(grabber)->onVictimLost(this);
+    }
+}
+
 // A character holds no victim of its own. The original's one empty body also filled
 // onVictimLost's slot.
 // nocedit 0x0042bf70
 void CCharacter::releaseVictim() {}
 
-// deferred: the velocity stopped and the closest distance threshold back to 9999, with
-//   processCharacter and moveAndCollide
+// It stops, and its ground is found again.
 // deferred: BW2's cloth list settled at the new place, a step of 10 over a floor at the threshold,
 //   with CClothList::process
 // nocedit 0x004285d0
 void CCharacter::setPositionAndOrientation(common::CVector3f *new_position,
                                            common::CVector3f *new_orientation) {
     releaseVictim();
+    velocity_ = {};
     CDemonActor::setPositionAndOrientation(new_position, new_orientation);
+    ground_height_ = kNoFloor;
 }
 
 // The original also checks each carried actor is one it made, which an object always is.
+// Its ground is found when it first processes.
 // deferred: no damage decals yet, with processDamageDecals
-// deferred: a closest distance threshold of 9999, with processCharacter and moveAndCollide
 // deferred: the stake model the characters share, stake_b.kfm, set and loaded, with
 //   renderAttachedModels
 // deferred: the model's head bone looked at, "bip01 head", with applyLookAt
@@ -227,12 +291,11 @@ void CCharacter::setPositionAndOrientation(common::CVector3f *new_position,
 //   getPropertyList's Etheral, the only way a character becomes one
 // deferred: each layer action's motion and length, and the cheapest time between any two of
 //   their bones, with advanceLayerAction
-// deferred: no sound playing, with processCharacter
-// deferred: the set's active fog drifting as the wind the cloth settles in, with
-//   CDemonSet::initScene and setCameraView, which set it
+// deferred: no sound playing, with processFire
 // nocedit 0x00428140
 void CCharacter::setup() {
     CDemonActor::setup();
+    ground_height_ = kNoFloor;
     for (CDemonActor *carried : carried_actors_) {
         if (carried == nullptr) {
             continue;
@@ -255,7 +318,8 @@ void CCharacter::setup() {
     const common::CVector3f &position = getLocation().position;
     const common::CVector3f &orientation = getOrientation();
     cloth_list_.setup(position, orientation, &model_);
-    cloth_list_.process(position, orientation, kClothSettleTime, kNoFloor, &model_, kNoWind);
+    cloth_list_.process(position, orientation, kClothSettleTime, kNoFloor, &model_,
+                        classes_.getSet().getActiveFog().scroll);
     if (descriptive_name_.empty()) {
         descriptive_name_ = getActorClassName().substr(1);
     }
@@ -291,6 +355,13 @@ bool CCharacter::isCarryingAnything() const {
 
 float CCharacter::getHitPoints() const {
     return hit_points_;
+}
+
+// Full is 100, not the most it may have.
+void CCharacter::regainHitPoints(float amount) {
+    if (hit_points_ < kFullHitPoints) {
+        hit_points_ = std::min(hit_points_ + amount, kFullHitPoints);
+    }
 }
 
 float CCharacter::getMaxHitPoints() const {
@@ -331,6 +402,156 @@ int CCharacter::getLayerActionIndex() const {
 
 float CCharacter::getLayerActionT() const {
     return layer_action_t_;
+}
+
+bool CCharacter::wasRenderedOpaque() const {
+    return was_rendered_opaque_;
+}
+
+const CCharacter::SCollisionCylinder &CCharacter::getCollisionCylinder() const {
+    return collision_cylinder_;
+}
+
+void CCharacter::setCollisionCylinder(const SCollisionCylinder &collision_cylinder) {
+    collision_cylinder_ = collision_cylinder;
+}
+
+void CCharacter::setCollisionRadius(float radius) {
+    collision_cylinder_.radius = radius;
+}
+
+void CCharacter::setCollisionTop(float top) {
+    collision_cylinder_.top = top;
+}
+
+float CCharacter::getGroundHeight() const {
+    return ground_height_;
+}
+
+bool CCharacter::isOnGround() const {
+    return on_ground_;
+}
+
+const common::CVector3f &CCharacter::getVelocity() const {
+    return velocity_;
+}
+
+void CCharacter::setVelocity(const common::CVector3f &velocity) {
+    velocity_ = velocity;
+}
+
+const common::CVector3f &CCharacter::getPositionDelta() const {
+    return position_delta_;
+}
+
+void CCharacter::setPositionDelta(const common::CVector3f &position_delta) {
+    position_delta_ = position_delta;
+}
+
+float CCharacter::getTurnAngleAccumulator() const {
+    return turn_angle_accumulator_;
+}
+
+void CCharacter::setTurnAngleAccumulator(float turn_angle) {
+    turn_angle_accumulator_ = turn_angle;
+}
+
+CDemonActor *CCharacter::getLastCollisionActor() const {
+    return last_collision_actor_;
+}
+
+float CCharacter::getGroundProbeRadius() const {
+    return ground_probe_radius_;
+}
+
+const CCharacter::SDetectionRange &CCharacter::getDetectionRange() const {
+    return detection_range_;
+}
+
+void CCharacter::setGroundProbeRadius(float radius) {
+    ground_probe_radius_ = radius;
+}
+
+void CCharacter::setDetectionRange(const SDetectionRange &detection_range) {
+    detection_range_ = detection_range;
+}
+
+// A character is on the ground within a hundredth above it, the sum held at the x87's precision.
+// The health bar is posted whatever the character is doing. BW1 and BW3 also go quiet only while
+// the character's box is out of view, and BW3 shakes and sounds a bound character.
+// deferred: the sound cooldown run down, with playSoundWithCooldown
+// deferred: burning, the burn's loop sound killed when the character goes quiet, with igniteBone
+// deferred: the gesture played on, with initGesture
+// deferred: the stagger run down, with CCharacter::setStaggerAmount
+// deferred: the speech timer run down, the script's speaker let go when it runs out, with
+//   CScript::startDialogLine, which sets it
+// deferred: a character walking to an actor kept moving, with setWalkTarget
+// deferred: a hero's bar recorded at its most hit points (the decomp's status_bar.h,
+//   STATUS_BAR_WIDTH), with CGame::renderOverlay's bar widths and CCharacter::processDamage
+// deferred: a living character more than 32 units below the collision grid taking 9999 fall
+//   damage, and the Stranger playing his splat (the decomp's hero_fall.h
+//   nocturne_fall_out_of_world, BOTTOMLESS_FALL), with CCharacter::processDamage
+// deferred: every character moving in a network game, drawn into the backdrop or not (the
+//   decomp's NETPLAY), with CNetGame's sessions
+// nocedit 0x00429870
+// nocturne 0x004259f0
+// bw2 0x004244b0
+bool CCharacter::processCharacter(float /*delta_time*/) {
+    // How long a posted health bar shows.
+    constexpr float kHealthBarTime = 2.0F;
+    // How far above its ground a character still stands on it.
+    constexpr float kOnGroundTolerance = 0.01F;
+    if (health_bar_mode_ == EHealthBarMode::kAlways) {
+        classes_.getGame().setStatusDisplay(descriptive_name_, hit_points_ / max_hit_points_,
+                                            kHealthBarTime);
+    }
+    if (render_active_) {
+        return false;
+    }
+    if (ground_height_ == kNoFloor && isCarryingAnything()) {
+        quitNotPorted("CCharacter", "computePickup");
+    }
+    CLocation location = getLocation();
+    location.position.y = getPlatformPositionDelta().y + location.position.y;
+    clearPlatformHeightDelta();
+    setLocation(location);
+    if (ground_height_ == kNoFloor || getStandingPlatform() != nullptr) {
+        ground_height_ = cylinderGroundCheck(ground_probe_radius_, nullptr);
+    }
+    on_ground_ =
+        common::CExtendedFloat(location.position.y) <
+        common::CExtendedFloat(ground_height_) + common::CExtendedFloat(kOnGroundTolerance);
+    position_delta_ = {};
+    turn_angle_accumulator_ = 0.0F;
+    return getStandingPlatform() != nullptr ||
+           isAnyHeroWithinCylinder(classes_.getMission().getHeroes(), location.position,
+                                   detection_range_.max, detection_range_.min);
+}
+
+// deferred: BW1-3's spectral characters, skipping the death check and met only by a laser, as
+//   their body (and by BW1's and BW3's ray type 4, as their cylinder), with the spectralFlag
+//   CCharacter::archive reads from BW1-3's files and setActorBool sets
+// nocedit 0x0042bc20
+// bw1 0x004310b0
+// bw2 0x00427680
+// bw3 0x00430430
+ECollisionType CCharacter::getCollisionType(SCollisionInfo *collision_info) {
+    if (collision_info->ray_type == ERayType::kSight ||
+        getDeathState() > EDeathState::DEATH_STATE_DYING) {
+        return ECollisionType::kNone;
+    }
+    if (collision_info->ray_type == ERayType::kShot ||
+        collision_info->ray_type == ERayType::kLaser) {
+        collision_info->deformable_model = &model_;
+        return ECollisionType::kMesh;
+    }
+    collision_info->cylinder_top_y = collision_cylinder_.top * size_scale_;
+    collision_info->cylinder_bottom_y = collision_cylinder_.bottom * size_scale_;
+    if (collision_info->cylinder_top_y < collision_info->cylinder_bottom_y) {
+        collision_info->cylinder_top_y = model_.getBoundingBox().max.y;
+    }
+    collision_info->cylinder_radius = collision_cylinder_.radius * size_scale_;
+    return ECollisionType::kCylinder;
 }
 
 } // namespace nocturne::core

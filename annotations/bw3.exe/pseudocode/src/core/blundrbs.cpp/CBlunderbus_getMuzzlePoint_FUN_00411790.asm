@@ -1,11 +1,10 @@
 ; *****************************************************************************
 ;                               FUNCTION
 ; *****************************************************************************
-; CVector3f * __cdecl core_blundrbs_cpp_CBlunderbus_getMuzzlePoint_FUN_00411790(CBlunderbus *this_ptr,CVector3f *out_point)
+; CVector3f * __stack_esi core_blundrbs_cpp_CBlunderbus_getMuzzlePoint_FUN_00411790(CBlunderbus *this_ptr,CVector3f *out_point)
 ;
 ; Parameters:
 ; CBlunderbus *    Stack[0x4]:4   this_ptr
-; CVector3f *      Stack[0x8]:4   out_point
 ;
 ; Referenced Globals:
 ;   float g_FLOAT_005b654a = -0.1000000

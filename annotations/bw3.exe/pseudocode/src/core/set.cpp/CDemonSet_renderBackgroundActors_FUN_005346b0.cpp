@@ -11,51 +11,52 @@ void __cdecl core_set_cpp_CDemonSet_renderBackgroundActors_FUN_005346b0(CDemonSe
 {
   CDemonActor *this_ptr_00;
   int iVar1;
-  int unaff_EBX;
-  uint *puVar2;
-  uint *puVar3;
+  CBoundingBox3D *pCVar2;
+  int unaff_EDI;
+  float *pfVar3;
   byte bVar4;
-  int in_stack_00000010;
-  CDemonSet *in_stack_ffffffa0;
-  CVector3f CStack_4c;
-  uint auStack_40 [4];
-  uint local_30 [5];
-  CVector3f CStack_1c;
+  CVector3f CStack_54;
+  CBoundingBox3D local_48;
+  float local_30 [3];
+  CVector3f CStack_24;
+  CDemonSet *local_18;
+  uint local_14;
   
   bVar4 = 0;
-  CStack_1c.z = 0.0;
+  if (g_CDemonMission_PTR_00600530->is_in_editor != 0) {
+    layer_flag = 0;
+  }
+  local_14 = 0;
   if (0 < this_ptr->sorted_render_actor_count) {
-    CStack_1c.y = (float)this_ptr;
+    local_18 = this_ptr;
     do {
-      this_ptr_00 = *(CDemonActor **)((int)CStack_1c.y + 0x15f700);
-      (*((this_ptr_00->vtable)._ub)->getBoundingBox)
-                (this_ptr_00,(CBoundingBox3D *)in_stack_ffffffa0);
-      puVar2 = auStack_40;
-      puVar3 = local_30;
+      this_ptr_00 = local_18->sorted_render_actors[0];
+      (*((this_ptr_00->vtable)._ub)->getBoundingBox)(this_ptr_00,&local_48);
+      pCVar2 = &local_48;
+      pfVar3 = local_30;
       for (iVar1 = 6; iVar1 != 0; iVar1 = iVar1 + -1) {
-        *puVar3 = *puVar2;
-        puVar2 = puVar2 + (uint)bVar4 * -2 + 1;
-        puVar3 = puVar3 + (uint)bVar4 * -2 + 1;
+        *pfVar3 = (pCVar2->min).x;
+        pCVar2 = (CBoundingBox3D *)((int)pCVar2 + ((uint)bVar4 * -2 + 1) * 4);
+        pfVar3 = pfVar3 + (uint)bVar4 * -2 + 1;
       }
-      if (&CStack_4c != &CStack_1c) {
-        CStack_4c.x = CStack_1c.x;
-        CStack_4c.y = CStack_1c.y;
-        CStack_4c.z = CStack_1c.z;
+      if (&CStack_54 != &CStack_24) {
+        CStack_54.x = CStack_24.x;
+        CStack_54.y = CStack_24.y;
+        CStack_54.z = CStack_24.z;
       }
       core_set_cpp_CDemonSet_setLightingParameters_FUN_005375c0
                 (this_ptr,&(this_ptr_00->location).position,&this_ptr_00->orient,
-                 (CVector3f *)&stack0xffffffa8,&CStack_4c,&this_ptr_00->orient_matrix);
+                 (CVector3f *)&stack0xffffffa0,&CStack_54,&this_ptr_00->orient_matrix);
       core_set_cpp_CDemonSet_setFlatColor_FUN_0053b100
                 (this_ptr,(this_ptr_00->scale).x,(this_ptr_00->scale).y,(this_ptr_00->scale).z);
       engine_drender_cpp_CDemonRenderer_setRenderAlpha_FUN_0046d4c0
                 (g_CDemonRenderer_PTR_005f2afc,0xffff);
-      (*((this_ptr_00->vtable)._ub)->renderBackground)(this_ptr_00,in_stack_00000010);
-      in_stack_ffffffa0 = this_ptr;
+      (*((this_ptr_00->vtable)._ub)->renderBackground)(this_ptr_00,layer_flag);
       core_set_cpp_CDemonSet_setFlatColor_FUN_0053b100(this_ptr,0x10000,0x10000,0x10000);
       engine_drender_cpp_CDemonRenderer_enableFaceCapture_FUN_0046d500
                 (g_CDemonRenderer_PTR_005f2afc,1);
-      unaff_EBX = unaff_EBX + 1;
-    } while (unaff_EBX < this_ptr->sorted_render_actor_count);
+      unaff_EDI = unaff_EDI + 1;
+    } while (unaff_EDI < this_ptr->sorted_render_actor_count);
   }
   return;
 }

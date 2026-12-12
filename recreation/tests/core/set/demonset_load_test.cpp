@@ -5,8 +5,13 @@
 #include "common/text/textscanner.h"
 #include "core/actor/savetext.h"
 #include "core/dtrace/demonraytrace.h"
+#include "core/game/automap.h"
+#include "core/game/saveblocks.h"
 #include "core/set/demonset.h"
 #include "core/terrain/terrain.h"
+#include "engine/package/gamecontent.h"
+#include "tests/mocks/common/required.h"
+#include "tests/mocks/core/geofile.h"
 #include "tests/mocks/core/setfilefixture.h"
 
 #include <gmock/gmock.h>
@@ -18,6 +23,7 @@
 #include <optional>
 #include <span>
 #include <string>
+#include <vector>
 
 namespace nocturne::core {
 namespace {
@@ -25,6 +31,7 @@ namespace {
 using ::testing::_;
 using ::testing::AllOf;
 using ::testing::Each;
+using ::testing::ElementsAre;
 using ::testing::HasSubstr;
 using ::testing::InSequence;
 using ::testing::Property;
@@ -212,6 +219,24 @@ TEST_F(CDemonSetLoadTest, ASpotlightIsFoundByNameAmongTheSpotlights) {
     EXPECT_EQ(beam->index, 1U);
     EXPECT_FALSE(set_.addLightFilter("omni").has_value());
     EXPECT_FALSE(set_.addLightFilter("absent").has_value());
+}
+
+// The spotlight of the name, in any case, takes the filter after its two; another light, or no
+// light of the name, takes nothing.
+TEST_F(CDemonSetLoadTest, AFilterIsAddedToTheSpotlightOfItsName) {
+    givenFile("art\\glow.raw", std::string(std::size_t{64} * 64, '\x40'));
+    load({.lights = "2\n" + lightText("omni", 1) + lightText("Beam", 0)});
+    set_.addSpotlightFilter("omni", "glow.raw", 1.0F);
+    set_.addSpotlightFilter("absent", "glow.raw", 1.0F);
+    EXPECT_EQ(set_.getLights()[0].getFilterCount(), 2);
+    EXPECT_EQ(set_.getLights()[1].getFilterCount(), 2);
+    set_.addSpotlightFilter("BEAM", "glow.raw", 3.0F);
+    const C3DSLight &beam = set_.getLights()[1];
+    ASSERT_EQ(beam.getFilterCount(), 3);
+    EXPECT_EQ(beam.getFilterNames()[2], "glow.raw");
+    EXPECT_EQ(beam.getFilterDurations()[2], 3.0F);
+    EXPECT_EQ(beam.getFilterIndices()[2], 0);
+    EXPECT_NE(beam.getFilters()[2], nullptr);
 }
 
 // The set is read as text, so a name on a line ending CRLF has no CR, as HQ.SET's lights don't.
@@ -563,6 +588,24 @@ TEST_F(CDemonSetLoadTest, TheSameGeometryAsTheLastSetIsNotReloaded) {
     load({.geometry = "PIER.GEO"});
     load({.geometry = "other.geo"});
     EXPECT_EQ(set_.getGeometryFilename(), "other.geo");
+}
+
+// The decomp's AUTOMAP: what was seen stays while the geometry does.
+TEST_F(CDemonSetLoadTest, NewGeometryStartsTheAutomapAgain) {
+    set_parts_.content.automap = engine::SAutomap{};
+    set_parts_.content.automap_look = engine::SAutomapLook{};
+    givenFile("data\\pier.geo", geoFile(4, {.x = 1, .y = 1, .z = 1}, {{}}));
+    givenFile("data\\other.geo", geoFile(4, {.x = 1, .y = 1, .z = 1}, {{}}));
+    load({});
+    set_parts_.automap.load(
+        std::vector{SSaveBlock{.label = "Automap", .lines = {"pier.geo", "1,1,1,0", "0 1"}}});
+    load({.geometry = "PIER.GEO"});
+    const auto lines = [this] {
+        return common::required(set_parts_.automap.save(), "block").lines;
+    };
+    EXPECT_THAT(lines(), ElementsAre("pier.geo", "1,1,1,0", "0 1"));
+    load({.geometry = "other.geo"});
+    EXPECT_THAT(lines(), ElementsAre("other.geo", "1,1,1,0", "1"));
 }
 
 } // namespace

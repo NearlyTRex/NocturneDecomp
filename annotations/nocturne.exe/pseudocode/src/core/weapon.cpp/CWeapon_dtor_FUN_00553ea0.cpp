@@ -22,7 +22,7 @@ CWeapon * __cdecl core_weapon_cpp_CWeapon_dtor_FUN_00553ea0(CWeapon *this_ptr,ui
   pCVar1 = core_box_cpp_CBox_dtor_FUN_0041a6c0(&this_ptr->physics_box,0);
   ptr = (CWeapon *)
         core_actor_cpp_CDemonActor_dtor_FUN_00409ea0
-                  ((CDemonActor *)&pCVar1[-2].scrape_points[4].raytrace_normal.y,1);
+                  ((CDemonActor *)(pCVar1[-2].scrape_points + 5),1);
   if ((flags & 2) == 0) {
     return ptr;
   }

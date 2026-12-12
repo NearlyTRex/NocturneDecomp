@@ -27,7 +27,8 @@ TEST(CTrap, Constructors) {
 TEST(CTrap, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CTrap::setup), void (CTrap::*)()>);
     static_assert(std::is_same_v<decltype(&CTrap::process), void (CTrap::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CTrap::renderOpaque), int (CTrap::*)()>);
+    static_assert(
+        std::is_same_v<decltype(&CTrap::renderOpaque), int (CTrap::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CTrap::getBoundingBox),
                                  CBoundingBox3D *(CTrap::*)(CBoundingBox3D *)>);
     static_assert(std::is_same_v<decltype(&CTrap::getCollisionType),

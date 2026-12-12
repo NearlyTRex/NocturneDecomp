@@ -35,7 +35,7 @@ public:
     // <name>Close.
     void setup() override;
     void process(float delta_time) override;
-    int renderOpaque() override;
+    int renderOpaque(const SActorRenderOwners &owners) override;
     void renderBackground(int layer_flag, const SActorRenderOwners &owners) override;
     // Its model's first frame's box.
     CBoundingBox3D *getBoundingBox(CBoundingBox3D *out_box) override;
@@ -96,6 +96,8 @@ private:
     // finds where it is reached for. A swing range nudges it once by up to that much along x and
     // z, then is spent. An unknown type is fatal.
     void reposition();
+    // Nothing for a door without the sound.
+    void playDoorSound(std::string &sound_name);
 
     CActor &classes_;
     common::CVector3f open_position_;

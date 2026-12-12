@@ -1,9 +1,12 @@
+#include "common/error/fatalerror.h"
 #include "core/actor/demonactortype.h"
 #include "core/moloch/moloch.h"
+#include "tests/mocks/core/actorrenderfixture.h"
 #include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/core/testheroarchive.h"
 
+#include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
 #include <memory>
@@ -31,7 +34,8 @@ TEST(CMoloch, Constructors) {
 TEST(CMoloch, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CMoloch::setup), void (CMoloch::*)()>);
     static_assert(std::is_same_v<decltype(&CMoloch::process), void (CMoloch::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CMoloch::renderOpaque), int (CMoloch::*)()>);
+    static_assert(std::is_same_v<decltype(&CMoloch::renderOpaque),
+                                 int (CMoloch::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CMoloch::getActorType),
                                  const CDemonActorType &(CMoloch::*)() const>);
     static_assert(std::is_same_v<decltype(&CMoloch::archive), void (CMoloch::*)(CActorArchive &)>);
@@ -81,12 +85,38 @@ TEST(CMoloch, TheFunctionsNotPortedYetQuit) {
     CMoloch hero(classes.get());
     const NotPortedCalls calls = {
         {"process", [&] { hero.process(0.0F); }},
-        {"renderOpaque", [&] { static_cast<void>(hero.renderOpaque()); }},
         {"drawWeapon", [&] { hero.drawWeapon(0); }},
         {"isWeaponDrawn", [&] { static_cast<void>(hero.isWeaponDrawn()); }},
     };
-    EXPECT_EQ(calls.size(), 4U);
+    EXPECT_EQ(calls.size(), 3U);
     expectEachQuitsNotPorted("CMoloch", calls);
+}
+
+class CMolochDrawTest : public CActorRenderFixture {
+protected:
+    CMolochDrawTest() {
+        placeInView(hero_);
+        markBoxUntested();
+    }
+
+    CTestClasses classes_;
+    CMoloch hero_{classes_.get()};
+};
+
+// In one form he is drawn as a character is: hidden, his box is tested and he is left out.
+TEST_F(CMolochDrawTest, MolochInOneFormIsDrawnAsACharacter) {
+    hideEverything();
+    EXPECT_EQ(hero_.renderOpaque(render_owners_), 0);
+    EXPECT_TRUE(boxTested());
+}
+
+TEST_F(CMolochDrawTest, MorphingIsNotPortedYet) {
+    CTestHeroArchive archive(hero_, CMoloch::kType, 1,
+                             "\"toDemon\"\n\"toHuman\"\n0\n1 // morphing\n0.75\n");
+    hero_.archive(archive.get());
+    EXPECT_THAT([this] { static_cast<void>(hero_.renderOpaque(render_owners_)); },
+                ::testing::ThrowsMessage<common::CFatalError>(
+                    ::testing::StrEq("CMoloch::renderOpaque's morph is not ported yet")));
 }
 
 } // namespace

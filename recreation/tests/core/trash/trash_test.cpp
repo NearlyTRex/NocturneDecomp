@@ -27,7 +27,8 @@ TEST(CTrash, Constructors) {
 TEST(CTrash, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CTrash::setup), void (CTrash::*)()>);
     static_assert(std::is_same_v<decltype(&CTrash::process), void (CTrash::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CTrash::renderOpaque), int (CTrash::*)()>);
+    static_assert(std::is_same_v<decltype(&CTrash::renderOpaque),
+                                 int (CTrash::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CTrash::getBoundingBox),
                                  CBoundingBox3D *(CTrash::*)(CBoundingBox3D *)>);
     static_assert(std::is_same_v<decltype(&CTrash::getCollisionType),

@@ -1,15 +1,21 @@
 #include "core/actor/actor.h"
 #include "core/actor/demonactortype.h"
+#include "core/charactr/deathstate.h"
 #include "core/skeleton/deformablemodelinstance.h"
 #include "core/werewolf/werewolf.h"
 #include "core/werewolf/werewolftype.h"
+#include "tests/mocks/core/charactermodelfixture.h"
+#include "tests/mocks/core/drawncharacterfixture.h"
 #include "tests/mocks/core/notportedcalls.h"
+#include "tests/mocks/core/renderownersstandin.h"
 #include "tests/mocks/core/testactor.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/core/testfieldsarchive.h"
+#include "tests/mocks/core/testhero.h"
 
 #include <gtest/gtest.h>
 
+#include <array>
 #include <memory>
 #include <string>
 #include <string_view>
@@ -17,6 +23,10 @@
 
 namespace nocturne::core {
 namespace {
+
+// The bones a werewolf's set-up and glow look for.
+constexpr auto kWerewolfBones = std::to_array<std::string_view>(
+    {"Bip01 Head", "Bip01jaw2", "Bip01 Spine3", "Bip01 L Finger1", "Bip01 R Finger1"});
 
 TEST(CWerewolf, DerivesFromCEnemy) {
     static_assert(std::is_base_of_v<CEnemy, CWerewolf>);
@@ -37,7 +47,8 @@ TEST(CWerewolf, Constructors) {
 TEST(CWerewolf, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CWerewolf::setup), void (CWerewolf::*)()>);
     static_assert(std::is_same_v<decltype(&CWerewolf::process), void (CWerewolf::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CWerewolf::renderTransparent), int (CWerewolf::*)()>);
+    static_assert(std::is_same_v<decltype(&CWerewolf::renderTransparent),
+                                 int (CWerewolf::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CWerewolf::getTargetPoints),
                                  int (CWerewolf::*)(common::CVector3f *)>);
     static_assert(std::is_same_v<decltype(&CWerewolf::getActorType),
@@ -60,6 +71,14 @@ TEST(CWerewolf, ItsRecordIsVersion6UnderCEnemyAndMissionsCanCreateOne) {
     CTestClasses classes;
     const std::unique_ptr<CDemonActor> actor = CWerewolf::kType.factory_func(classes.get());
     EXPECT_EQ(&actor->getActorType(), &CWerewolf::kType);
+}
+
+TEST(CWerewolf, AWerewolfLooksForItsGroundAUnitAboutAndMovesForAHeroFiftyByAHundred) {
+    CTestClasses classes;
+    const CWerewolf werewolf(classes.get());
+    EXPECT_EQ(werewolf.getGroundProbeRadius(), 1.0F);
+    EXPECT_EQ(werewolf.getDetectionRange().min, 50.0F);
+    EXPECT_EQ(werewolf.getDetectionRange().max, 100.0F);
 }
 
 TEST(CWerewolf, AWerewolfIsATrainWolfWithItsEyesAlightOnAFiveUnitChain) {
@@ -131,14 +150,138 @@ TEST(CWerewolf, TheFunctionsNotPortedYetQuit) {
     CTestClasses classes;
     CWerewolf werewolf(classes.get());
     const NotPortedCalls calls = {
-        {"process", [&] { werewolf.process(0.0F); }},
-        {"renderTransparent", [&] { static_cast<void>(werewolf.renderTransparent()); }},
         {"getTargetPoints", [&] { static_cast<void>(werewolf.getTargetPoints(nullptr)); }},
         {"processDamage", [&] { werewolf.processDamage(nullptr); }},
-        {"getDeathState", [&] { static_cast<void>(werewolf.getDeathState()); }},
         {"setWalkTarget", [&] { werewolf.setWalkTarget(nullptr, 0.0F, 0.0F); }},
     };
     expectEachQuitsNotPorted("CWerewolf", calls);
+}
+
+// A werewolf at the origin over ground two below, as its first frame finds it.
+class CWerewolfProcessTest : public ::testing::Test {
+protected:
+    CWerewolfProcessTest() {
+        classes_.getSet().setGround(-2.0F, nullptr, {.y = 1.0F});
+        classes_.getMission().setHeroes({&hero_});
+    }
+
+    CTestClasses classes_;
+    CWerewolf werewolf_{classes_.get()};
+    CTestHero hero_{classes_.get()};
+};
+
+TEST_F(CWerewolfProcessTest, AWerewolfWithNoHeroNearWaitsHavingFoundItsGround) {
+    hero_.setLocation({.position = {.x = 1000.0F}});
+    werewolf_.process(0.1F);
+    EXPECT_EQ(classes_.getSet().getGroundProbes().size(), 1U);
+    EXPECT_EQ(werewolf_.getGroundHeight(), -2.0F);
+}
+
+TEST_F(CWerewolfProcessTest, AWerewolfWithAHeroNearMovesOn) {
+    expectEachQuitsNotPorted("CWerewolf", {{"process", [&] { werewolf_.process(0.1F); }}});
+}
+
+// A werewolf whose motions each take the state of their number, from 1 to 14, past the dead one.
+class CWerewolfDeathStateTest : public CCharacterModelFixture {
+protected:
+    static constexpr auto kMotions = std::to_array<std::string_view>(
+        {"m1", "m2", "m3", "m4", "m5", "m6", "m7", "m8", "m9", "m10", "m11", "m12", "m13", "m14"});
+
+    CWerewolfDeathStateTest() {
+        givenCharacterModel("wolfbrn.dfm", kWerewolfBones, kOnePart, "", kMotions);
+        werewolf_.setup();
+    }
+
+    EDeathState deathStateIn(int state) {
+        werewolf_.getModel().jumpToMotion(state - 1, 0.0F);
+        return werewolf_.getDeathState();
+    }
+
+    CWerewolf werewolf_{classes_};
+};
+
+// State 12 is falling dead and 13 lying dead, whatever their names; any other is alive.
+TEST_F(CWerewolfDeathStateTest, ItsMotionsStateNumberSaysHowFarThroughDyingItIs) {
+    EXPECT_EQ(deathStateIn(11), EDeathState::DEATH_STATE_ALIVE);
+    EXPECT_EQ(deathStateIn(12), EDeathState::DEATH_STATE_DYING);
+    EXPECT_EQ(deathStateIn(13), EDeathState::DEATH_STATE_DEAD);
+    EXPECT_EQ(deathStateIn(14), EDeathState::DEATH_STATE_ALIVE);
+}
+
+TEST_F(CWerewolfDeathStateTest, ADestroyedWerewolfIsDeadWhateverItsMotion) {
+    werewolf_.setLifecycleState(EActorLifecycleState::kDestroyed);
+    EXPECT_EQ(deathStateIn(1), EDeathState::DEATH_STATE_DEAD);
+}
+
+// A werewolf on a model of its bones, its eyes' glow on disk; a glow drawn leaves its corners a
+// quarter opaque.
+class CWerewolfDrawTest : public CDrawnModelledCharacterFixture<CWerewolf> {
+protected:
+    static constexpr int kUnlit = -1;
+    static constexpr int kQuarterOpaque = 0x4000;
+    static constexpr float kGlowsUntil = 0.8F;
+
+    CWerewolfDrawTest() {
+        givenDrawableModel("wolfbrn.dfm", kWerewolfBones);
+        givenTexture("REDSPARK.RAW");
+    }
+
+    // Set up until the random phase its eyes start at has them glowing, or not.
+    void setUpWithEyes(bool glowing) {
+        constexpr int kTries = 64;
+        for (int i = 0; i < kTries; ++i) {
+            character_.setup();
+            if ((character_.getEyeGlowPhase() <= kGlowsUntil) == glowing) {
+                return;
+            }
+        }
+        FAIL() << "no phase of that side in " << kTries << " set-ups";
+    }
+
+    void drawBody() {
+        ASSERT_EQ(character_.renderOpaque(render_owners_), 1);
+        vertex_buffer_[0].a = kUnlit;
+    }
+
+    [[nodiscard]] bool eyesGlowed() const {
+        return vertex_buffer_[0].a == kQuarterOpaque;
+    }
+};
+
+TEST_F(CWerewolfDrawTest, ItsEyesGlowRedThroughMostOfTheirPhase) {
+    setUpWithEyes(true);
+    drawBody();
+    EXPECT_EQ(character_.renderTransparent(render_owners_), 1);
+    EXPECT_TRUE(eyesGlowed());
+    EXPECT_EQ(vertex_buffer_[3].r, 0xffff);
+    EXPECT_EQ(vertex_buffer_[3].g, 0);
+    EXPECT_EQ(vertex_buffer_[3].a, kQuarterOpaque);
+}
+
+TEST_F(CWerewolfDrawTest, ItsEyesAreDarkForTheRest) {
+    setUpWithEyes(false);
+    drawBody();
+    EXPECT_EQ(character_.renderTransparent(render_owners_), 1);
+    EXPECT_FALSE(eyesGlowed());
+}
+
+TEST_F(CWerewolfDrawTest, AWerewolfTheOpaquePassLeftOutIsNotDrawn) {
+    setUpWithEyes(true);
+    vertex_buffer_[0].a = kUnlit;
+    EXPECT_EQ(character_.renderTransparent(render_owners_), 0);
+    EXPECT_FALSE(eyesGlowed());
+}
+
+// A version 1 werewolf of the model whose enemy fields leave it a pool of blood.
+TEST_F(CWerewolfDrawTest, APoolOfBloodHasNoEyes) {
+    CTestFieldsArchive archive(character_, CWerewolf::kType, 1,
+                               "100\n1.1\n1 // poolMe\n1\n\"wolfbrn.dfm\"\n25\n{\n0,0\n}\n");
+    archive.getClasses().setSavedVersion(CEnemy::kType, 4);
+    character_.archive(archive.get());
+    setUpWithEyes(true);
+    drawBody();
+    EXPECT_EQ(character_.renderTransparent(render_owners_), 0);
+    EXPECT_FALSE(eyesGlowed());
 }
 
 } // namespace

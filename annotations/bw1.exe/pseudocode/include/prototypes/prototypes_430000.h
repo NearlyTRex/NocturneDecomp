@@ -88,7 +88,7 @@ void __cdecl core_charactr_cpp_CCharacter_findSomethingToLookAt_FUN_00432f10(CCh
 void __cdecl core_charactr_cpp_CCharacter_applyLookAt_FUN_00433b30(CCharacter *this_ptr);
 void __cdecl core_charactr_cpp_CCharacter_setLookAtTarget_FUN_00433c50(CCharacter *this_ptr,CDemonActor *target);
 void __cdecl core_charactr_cpp_CCharacter_calculateChecksum_FUN_00433c60(CCharacter *this_ptr,uint *out_crc);
-int __cdecl core_charactr_cpp_CCharacter_canLookAt_FUN_00433cd0(CCharacter *this_ptr);
+int __cdecl core_charactr_cpp_CCharacter_isInMotion_FUN_00433cd0(CCharacter *this_ptr);
 void __cdecl core_charactr_cpp_CCharacter_setOrientation_FUN_00433d50(CCharacter *this_ptr,UOrientationVector *orientation);
 void __cdecl core_charactr_cpp_CCharacter_spawnFlies_FUN_00433e50(CCharacter *this_ptr,int fly_count,float spawn_radius);
 void __cdecl core_charactr_cpp_CCharacter_applyGestureLookAt_FUN_00433e80(CCharacter *this_ptr,float delta_time);
@@ -118,7 +118,7 @@ void __cdecl core_chain_cpp_CChain_setup_FUN_00435820(CChain *this_ptr);
 void __cdecl core_chain_cpp_CChain_constrainSegmentDistance_FUN_004359e0(CChain *this_ptr,SChainVertex *vertex_a,SChainVertex *vertex_b);
 void __cdecl core_chain_cpp_CChain_process_FUN_00435c70(CChain *this_ptr,float delta_time);
 int __cdecl core_chain_cpp_CChain_renderTransparent_FUN_00436600(CChain *this_ptr);
-CBoundingBox3D * __cdecl core_chain_cpp_CChain_getBoundingBox_FUN_00436be0(CChain *this_ptr,CBoundingBox3D *out_box);
+CBoundingBox3D * __stack_esi core_chain_cpp_CChain_getBoundingBox_FUN_00436be0(CChain *this_ptr,CBoundingBox3D *out_box);
 void __cdecl core_chain_cpp_CChain_archive_FUN_00436d50(CChain *this_ptr);
 ECollisionType __cdecl core_chain_cpp_CChain_getCollisionType_FUN_00436e80(CChain *this_ptr,SCollisionInfo *collision_info);
 float __cdecl core_chain_cpp_fastSqrt_FUN_00436eb0(float value);

@@ -239,7 +239,7 @@ switchD_0048f284_caseD_3:
   else {
     sound_sndmain_cpp_killSfx_FUN_005a9c40(this_ptr->sfx_handles[1]);
   }
-  iVar5 = core_charactr_cpp_CCharacter_isOnGround_FUN_004297e0((CCharacter *)this_ptr);
+  iVar5 = core_charactr_cpp_CCharacter_needsPhysicsUpdate_FUN_004297e0((CCharacter *)this_ptr);
   if (iVar5 != 0) {
     pCVar2 = (this_ptr->base).victim;
     if ((pCVar2 != (CCharacter *)0x0) &&

@@ -123,6 +123,55 @@ TEST_P(C2dDrawTest, ALineRunningLeftStepsBackAcross) {
                           "........\n");
 }
 
+TEST_P(C2dDrawTest, ALineThroughTheClipIsCutAtItsSides) {
+    two_d_.setActiveRenderColor(9);
+    two_d_.clipLineGlobal(-3, 2, 20, 2);
+    two_d_.clipLineGlobal(3, -2, 3, 9);
+    EXPECT_EQ(picture(9), "........\n"
+                          "...#....\n"
+                          ".######.\n"
+                          "...#....\n"
+                          "...#....\n"
+                          "........\n");
+}
+
+// Cut at the left, the line's other end is still past the top.
+TEST_P(C2dDrawTest, ALineCutAcrossACornerIsCutTwice) {
+    two_d_.setActiveRenderColor(9);
+    two_d_.clipAndDrawLine(0, 3, 3, 0, two_d_.getClipRect());
+    EXPECT_EQ(picture(9), "........\n"
+                          "..#.....\n"
+                          ".#......\n"
+                          "........\n"
+                          "........\n"
+                          "........\n");
+}
+
+TEST_P(C2dDrawTest, ALineInsideTheBoundsIsDrawnWhole) {
+    two_d_.setActiveRenderColor(9);
+    two_d_.clipAndDrawLine(0, 0, 7, 0, SClipRect{.left = 0, .top = 0, .right = 7, .bottom = 5});
+    EXPECT_EQ(picture(9), "########\n"
+                          "........\n"
+                          "........\n"
+                          "........\n"
+                          "........\n"
+                          "........\n");
+}
+
+// The first only shares a side with the bounds once its left end is moved onto it.
+TEST_P(C2dDrawTest, ALinePastTheBoundsDrawsNothing) {
+    two_d_.setActiveRenderColor(9);
+    two_d_.clipLineGlobal(0, 1, 1, 0);
+    two_d_.clipLineGlobal(0, 0, 7, 0);
+    two_d_.clipLineGlobal(0, 5, 7, 5);
+    EXPECT_EQ(picture(9), "........\n"
+                          "........\n"
+                          "........\n"
+                          "........\n"
+                          "........\n"
+                          "........\n");
+}
+
 TEST_P(C2dDrawTest, AHorizontalLineOutsideTheClipDrawsNothing) {
     two_d_.setActiveRenderColor(9);
     two_d_.drawHLine(0, 0, 7);

@@ -57,6 +57,9 @@ public:
     [[nodiscard]] CDemonActor *getVictim() const;
 
 protected:
+    // The range the ghoul, mobster, werewolf and zombie each give themselves.
+    static constexpr SDetectionRange kEnemyDetectionRange{.min = 50.0F, .max = 100.0F};
+
     // For a derived class that saved these again with its own fields.
     void archiveSpeed(CActorArchive &actor_archive);
     void archiveGuardDistance(CActorArchive &actor_archive);

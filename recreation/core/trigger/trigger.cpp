@@ -2,6 +2,8 @@
 
 #include "common/text/ascii.h"
 #include "core/actor/actorarchive.h"
+#include "core/actor/collisioninfo.h"
+#include "core/actor/collisiontype.h"
 #include "core/actor/demonactortype.h"
 #include "core/box/boundingbox3d.h"
 #include "core/trigger/triggercause.h"
@@ -46,10 +48,9 @@ constinit const CDemonActorType CTrigger::kType =
     makeActorType("CTrigger", &CDemonActor::kType, &CTrigger::create, kVersion);
 
 // A trigger is processed after the actors it watches.
-// deferred: the defaults the constructor gives the trigger's previous state, event flag, cached
-//   and triggering actors and damage cooldown, with the steps that read them
+// deferred: BW's highlight actor, which a new trigger points at itself, with its readers
 // nocedit 0x005df840
-CTrigger::CTrigger() {
+CTrigger::CTrigger(CActor &classes) : CDemonActor(classes), classes_(classes) {
     setProcessOrder(kProcessOrder);
 }
 
@@ -62,18 +63,30 @@ const CDemonActorType &CTrigger::getActorType() const {
     return kType;
 }
 
+// Triggers are never drawn. The original drew each as a see-through box or cylinder coloured by
+// its cause while the mission is in the editor, which the game never is.
+// nocedit 0x005e00d0
+// bw1 0x0059b8c0
+// bw2 0x00578050
+// bw3 0x0056e8b0
+int CTrigger::renderTransparent(const SActorRenderOwners & /*owners*/) {
+    return 0;
+}
+
 // nocedit 0x005df800
 // bw1 0x0059af80
 // bw2 0x005776c0
 // bw3 0x0056df70
-std::unique_ptr<CDemonActor> CTrigger::create(CActor & /*classes*/) {
-    return std::make_unique<CTrigger>();
+std::unique_ptr<CDemonActor> CTrigger::create(CActor &classes) {
+    return std::make_unique<CTrigger>(classes);
 }
 
 // An event of "none" in any case is none. The original draws a trigger as transparent while the
-// mission is in the editor, which the game never is.
+// mission is in the editor, which the game never is. It also forgot the actor it had found by
+// name, which process finds afresh each frame.
 // A trigger with neither event isn't processed.
-// deferred: no event raised and no actor held yet, with CTrigger::process
+// deferred: BW1's and BW3's cause 10 leaving the trigger's collision on, with the BW trigger
+//   causes
 // nocedit 0x005df990
 void CTrigger::setup() {
     CDemonActor::setup();
@@ -82,6 +95,7 @@ void CTrigger::setup() {
     setCollisionDisabled(trigger_cause_ != ETriggerCause::kLaser &&
                          trigger_cause_ != ETriggerCause::kBullet &&
                          trigger_cause_ != ETriggerCause::kDamage);
+    event_flag_ = false;
     for (std::string *event : {&on_event_, &off_event_}) {
         if (common::equalsIgnoringAsciiCase(*event, "none")) {
             event->clear();
@@ -189,6 +203,22 @@ void CTrigger::setTriggerSize(const common::CVector3f &trigger_size) {
     trigger_size_ = trigger_size;
 }
 
+// Met as its box by a shot when shots or damage set it off, and by its own laser when lasers
+// do; passed through by everything else. BW1 and BW3 also meet a fifth kind of ray, theirs
+// alone.
+// nocedit 0x005e0930
+// nocturne 0x00548410
+// bw2 0x005783a0
+ECollisionType CTrigger::getCollisionType(SCollisionInfo *collision_info) {
+    const bool shot =
+        collision_info->ray_type == ERayType::kShot &&
+        (trigger_cause_ == ETriggerCause::kBullet || trigger_cause_ == ETriggerCause::kDamage);
+    const bool lasered = collision_info->ray_type == ERayType::kLaser &&
+                         trigger_cause_ == ETriggerCause::kLaser &&
+                         laser_type_ == collision_info->laser_type;
+    return shot || lasered ? ECollisionType::kMesh : ECollisionType::kNone;
+}
+
 const common::CVector3f &CTrigger::getTriggerSize() const {
     return trigger_size_;
 }
@@ -255,6 +285,10 @@ bool CTrigger::isAutoAimAtMe() const {
 
 const std::string &CTrigger::getDamageActorWildcard() const {
     return damage_actor_wildcard_;
+}
+
+CDemonActor *CTrigger::getTriggeringActor() const {
+    return triggering_actor_;
 }
 
 } // namespace nocturne::core

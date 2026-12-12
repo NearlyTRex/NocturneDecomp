@@ -1,13 +1,13 @@
 ; *****************************************************************************
 ;                               FUNCTION
 ; *****************************************************************************
-; int __cdecl core_path_cpp_CPathMap_findPathToDestination_FUN_00512a70(CPathMap *this_ptr,CVector3f *dest_position,CVector3f *out_euler_angles,int direction_hint)
+; int __cdecl core_path_cpp_CPathMap_findPathToDestination_FUN_00512a70(CPathMap *this_ptr,CVector3f *dest_position,CVector3f *out_euler_angles,int spread_index)
 ;
 ; Parameters:
 ; CPathMap *       Stack[0x4]:4   this_ptr
 ; CVector3f *      Stack[0x8]:4   dest_position
 ; CVector3f *      Stack[0xc]:4   out_euler_angles
-; int              Stack[0x10]:4   direction_hint
+; int              Stack[0x10]:4   spread_index
 ; Local Variables:
 ; undefined4       Stack[-0x1e4]:4  local_1e4
 ; undefined4       Stack[-0x1e0]:4  local_1e0

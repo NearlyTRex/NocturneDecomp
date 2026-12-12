@@ -86,12 +86,22 @@ void CKeyFramedModel::allocate(int vertex_count, int poly_count, int texture_cou
 
 // nocedit 0x00477890
 std::span<const common::CVector3i> CKeyFramedModel::getFrameVertices(int frame_index) const {
+    const SFrameExtent extent = getFrameExtent(frame_index);
+    return std::span(vertices_).subspan(extent.first, extent.count);
+}
+
+std::span<common::CVector3i> CKeyFramedModel::getFrameVertices(int frame_index) {
+    const SFrameExtent extent = getFrameExtent(frame_index);
+    return std::span(vertices_).subspan(extent.first, extent.count);
+}
+
+CKeyFramedModel::SFrameExtent CKeyFramedModel::getFrameExtent(int frame_index) const {
     if (frame_count_ == 0) {
         return {};
     }
     const auto frame = static_cast<std::size_t>(std::clamp(frame_index, 0, frame_count_ - 1));
     const auto count = static_cast<std::size_t>(vertex_count_);
-    return std::span(vertices_).subspan(frame * count, count);
+    return {.first = frame * count, .count = count};
 }
 
 int CKeyFramedModel::getVertexCount() const {
@@ -119,6 +129,10 @@ std::span<const std::uint8_t> CKeyFramedModel::getEnvMapOpacities() const {
 }
 
 std::span<const platform::SMRGLTextureBasic> CKeyFramedModel::getTextures() const {
+    return textures_;
+}
+
+std::span<platform::SMRGLTextureBasic> CKeyFramedModel::getTextures() {
     return textures_;
 }
 

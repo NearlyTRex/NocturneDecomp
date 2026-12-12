@@ -29,7 +29,7 @@ constinit const CDemonActorType CWayPoint::kType =
     makeActorType("CWayPoint", &CTrigger::kType, &CWayPoint::create, kVersion);
 
 // nocedit 0x005ebe70
-CWayPoint::CWayPoint() {
+CWayPoint::CWayPoint(CActor &classes) : CTrigger(classes) {
     setTriggerSize(kWayPointSize);
 }
 
@@ -41,12 +41,22 @@ const CDemonActorType &CWayPoint::getActorType() const {
     return kType;
 }
 
+// Waypoints are never drawn. The original drew a box at each and lines to its neighbours, with the
+// selected one's path coverage, while the mission is in the editor, which the game never is.
+// nocedit 0x005ebf70
+// bw1 0x005abad0
+// bw2 0x00587e90
+// bw3 0x00579380
+int CWayPoint::renderOpaque(const SActorRenderOwners & /*owners*/) {
+    return 0;
+}
+
 // nocedit 0x005ebe30
 // bw1 0x005ab990
 // bw2 0x00587d40
 // bw3 0x00579240
-std::unique_ptr<CDemonActor> CWayPoint::create(CActor & /*classes*/) {
-    return std::make_unique<CWayPoint>();
+std::unique_ptr<CDemonActor> CWayPoint::create(CActor &classes) {
+    return std::make_unique<CWayPoint>(classes);
 }
 
 // deferred: each adjacent waypoint's distance, with addAdj and findNearestReachable

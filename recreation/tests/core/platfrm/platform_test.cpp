@@ -1,8 +1,12 @@
 #include "common/error/fatalerror.h"
 #include "common/math/quaternion4f.h"
+#include "core/actor/collisioninfo.h"
+#include "core/actor/collisiontype.h"
 #include "core/actor/demonactortype.h"
 #include "core/actor/groundtype.h"
 #include "core/box/boundingbox3d.h"
+#include "core/charactr/damagetype.h"
+#include "core/charactr/deathstate.h"
 #include "core/dmodel/keyframedmodel.h"
 #include "core/oneshotstate.h"
 #include "core/platfrm/platform.h"
@@ -13,15 +17,19 @@
 #include "tests/mocks/core/testactor.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/core/testfieldsarchive.h"
+#include "tests/mocks/core/testhero.h"
 #include "tests/mocks/core/testsavearchive.h"
 #include "tests/mocks/engine/podfixture.h"
 
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <cstddef>
+#include <cstdint>
 #include <format>
 #include <memory>
+#include <regex>
 #include <string>
 #include <string_view>
 #include <type_traits>
@@ -31,7 +39,9 @@
 namespace nocturne::core {
 namespace {
 
+using ::testing::_;
 using ::testing::ElementsAre;
+using ::testing::IsEmpty;
 using ::testing::Return;
 using ::testing::StrEq;
 using ::testing::ThrowsMessage;
@@ -119,6 +129,11 @@ constexpr std::string_view kSecretPanelFields =
 constexpr std::string_view kSecretPanelAfterCarried =
     "\t1    // pushFlag\n\t1    // recomputeFog\n\t0    // plotInShadowFlag\n";
 
+// The fields as a save writes them, each description left off.
+std::string withoutDescriptions(std::string_view text) {
+    return std::regex_replace(std::string(text), std::regex(" {4}// [^\n]*"), "");
+}
+
 TEST_F(CPlatformArchiveTest, APlatformIsReadWithItsEndsAndWhatItCarries) {
     read(11, std::format("{}\t2    // attachCount\n\t\"Crate\"\t\t// attach actor\n"
                          "\t\"(none)\"\t\t// attach actor\n{}",
@@ -159,9 +174,10 @@ TEST_F(CPlatformArchiveTest, ASavedPlatformWritesWhatItCarries) {
     save.getSave().indent(1);
     platform_.archive(save.get());
     EXPECT_THAT(save.getText(),
-                ::testing::EndsWith(std::format("{}\t1    // attachCount\n"
+                ::testing::EndsWith(std::format("{}\t1\n"
                                                 "\t\"Crate\"\t\t// attach actor\n{}",
-                                                kSecretPanelFields, kSecretPanelAfterCarried)));
+                                                withoutDescriptions(kSecretPanelFields),
+                                                withoutDescriptions(kSecretPanelAfterCarried))));
 }
 
 // One on a course has no ends of its own; before version 7 both trips took as long.
@@ -259,15 +275,480 @@ TEST(CPlatform, AnActorIsAttachedOnceAndNoneIsPassedOver) {
                 ThrowsMessage<common::CFatalError>(StrEq("CPlatform::attachActor - too many!")));
 }
 
-TEST(CPlatform, TheFunctionsNotPortedYetQuit) {
-    CTestClasses classes;
-    CPlatform platform{classes.get()};
-    const NotPortedCalls calls = {
-        {"process", [&] { platform.process(0.0F); }},
-        {"renderOpaque", [&] { static_cast<void>(platform.renderOpaque()); }},
-        {"getCollisionType", [&] { static_cast<void>(platform.getCollisionType(nullptr)); }},
-    };
-    expectEachQuitsNotPorted("CPlatform", calls);
+// A hero that keeps what kills it, and is passed over or not a cylinder as the test says.
+class CStandingHero : public CTestHero {
+public:
+    using CTestHero::CTestHero;
+
+    void kill(int damage_type, common::CVector3f * /*damage_direction*/,
+              float /*impact_force*/) override {
+        kills.push_back(damage_type);
+    }
+
+    int shouldIgnoreForTargeting() override {
+        return ignored ? 1 : 0;
+    }
+
+    ECollisionType getCollisionType(SCollisionInfo *collision_info) override {
+        return solid ? CTestHero::getCollisionType(collision_info) : ECollisionType::kNone;
+    }
+
+    void placeAt(common::CVector3f position) {
+        common::CVector3f orientation;
+        setPositionAndOrientation(&position, &orientation);
+    }
+
+    std::vector<int> kills;
+    bool ignored = false;
+    bool solid = true;
+};
+
+// A field the file leaves empty.
+constexpr std::string_view kEmpty;
+// A slab four on a side from its corner at the platform's place, without collision triangles.
+constexpr std::string_view kSlab = "/\n5\n;\n2,0,0,0,1\n;\n0\n;\n0,0,0\n1024,1024,1024\n";
+// The slab with one collision triangle in its underside, facing up, where z is under x.
+constexpr std::string_view kSlabWithUnderside =
+    "/\n5\n;\n4,1,0,0,1\n;\n1\n;\n0,0,0\n1024,0,0\n1024,0,1024\n1024,1024,1024\n"
+    ";\n0,3, 0,0,0, 1,0,0, 2,0,0\n";
+
+// What a platform is read with: its events, sounds and ends, where it is between them and how it
+// moves. Its trip to its start takes four seconds and to its end two.
+struct SMovingPlatform {
+    std::string_view model = kSlab;
+    std::string_view to_start_event = "Close";
+    std::string_view to_end_event = "Open";
+    std::string_view stop_event = "Halt";
+    std::string_view start_sound = kEmpty;
+    std::string_view stop_sound = kEmpty;
+    std::string_view active_sound = kEmpty;
+    common::CVector3f start{};
+    common::CQuaternion4f turn = kNoTurn;
+    common::CVector3f end{};
+    EPlatformState state = EPlatformState::kMovingToEnd;
+    float param = 0.0F;
+    EOneShotState one_shot = EOneShotState::kNo;
+    bool rests_in_backdrop = false;
+    std::string_view camera_while_moving = kEmpty;
+    float goal = 1.0F;
+    float rate = 0.5F;
+    std::string_view attached = kEmpty;
+    bool pushes = false;
+};
+
+std::string asText(const common::CVector3f &vector) {
+    return std::format("{},{},{}", vector.x, vector.y, vector.z);
+}
+
+class CPlatformProcessTest : public engine::CPodFixture {
+protected:
+    CPlatformProcessTest() {
+        crate_.setActorName("Crate");
+        classes_.getSet().setCharacters({&hero_});
+    }
+
+    // Read, and set up unless the test says.
+    void read(const SMovingPlatform &moving, bool set_up = true) {
+        givenFile("models\\slab.kfm", std::string(moving.model));
+        classes_.getKeyFramedModel().load("slab.kfm");
+        const common::CQuaternion4f &turn = moving.turn;
+        CTestFieldsArchive archive(
+            platform_, CPlatform::kType, 11,
+            std::format("\"slab.kfm\"\n\"{}\"\n\"{}\"\n\"{}\"\n\"{}\"\n\"{}\"\n\"{}\"\n\"\"\n"
+                        "{}\n{},{},{},{}\n{}\n{},{},{},{}\n{}\n{}\n4\n2\n0\n{}\n0\n{}\n\"{}\"\n0\n"
+                        "{}\n{}\n{}\n{}\n0\n1\n",
+                        moving.to_start_event, moving.to_end_event, moving.stop_event,
+                        moving.start_sound, moving.stop_sound, moving.active_sound,
+                        asText(moving.start), turn.w, turn.x, turn.y, turn.z, asText(moving.end),
+                        turn.w, turn.x, turn.y, turn.z, static_cast<int>(moving.state),
+                        moving.param, static_cast<int>(moving.one_shot),
+                        moving.rests_in_backdrop ? 1 : 0, moving.camera_while_moving, moving.goal,
+                        moving.rate,
+                        moving.attached.empty() ? "0" : std::format("1\n\"{}\"", moving.attached),
+                        moving.pushes ? 1 : 0));
+        archive.addActor(crate_);
+        platform_.archive(archive.get());
+        ASSERT_TRUE(archive.isFinished());
+        if (set_up) {
+            platform_.setup();
+        }
+    }
+
+    void raise(std::string_view event) {
+        ON_CALL(classes_.getEvents(), evaluateCondition(StrEq(event))).WillByDefault(Return(true));
+    }
+
+    [[nodiscard]] common::CVector3f where() const {
+        return platform_.getLocation().position;
+    }
+
+    CTestClasses classes_{dosio_};
+    CPlatform platform_{classes_.get()};
+    CStandingHero hero_{classes_.get()};
+    CTestActor crate_{kTestBaseType};
+};
+
+TEST_F(CPlatformProcessTest, AtAnEndItHoldsThereUntilTheOtherEndsEventSetsItOff) {
+    read({.end = {.x = 4.0F}, .state = EPlatformState::kAtStart, .param = 0.0F});
+    platform_.process(0.5F);
+    EXPECT_EQ(platform_.getState(), EPlatformState::kAtStart);
+    raise("Open");
+    platform_.process(0.5F);
+    EXPECT_EQ(platform_.getState(), EPlatformState::kMovingToEnd);
+    EXPECT_EQ(platform_.getParam(), 0.0F);
+    EXPECT_EQ(platform_.getGoalParam(), 1.0F);
+    EXPECT_EQ(platform_.getCurrentMovementRate(), 0.5F);
+    EXPECT_EQ(where().x, 0.0F);
+    read({.end = {.x = 4.0F}, .state = EPlatformState::kAtEnd, .param = 1.0F});
+    platform_.process(0.5F);
+    EXPECT_EQ(platform_.getState(), EPlatformState::kAtEnd);
+    raise("Close");
+    platform_.process(0.5F);
+    EXPECT_EQ(platform_.getState(), EPlatformState::kMovingToStart);
+    EXPECT_EQ(platform_.getParam(), 1.0F);
+    EXPECT_EQ(platform_.getGoalParam(), 0.0F);
+    EXPECT_EQ(platform_.getCurrentMovementRate(), 0.25F);
+}
+
+// An end's param is put back on it, and the platform with it.
+TEST_F(CPlatformProcessTest, AtAnEndItsParamIsHeldThere) {
+    read({.end = {.x = 4.0F}, .state = EPlatformState::kAtEnd, .param = 0.5F});
+    platform_.process(0.5F);
+    EXPECT_EQ(platform_.getParam(), 1.0F);
+    EXPECT_EQ(where().x, 4.0F);
+}
+
+TEST_F(CPlatformProcessTest, StoppedItSetsOffForWhicheverEndsEventIsRaisedTheFarEndFirst) {
+    read({.state = EPlatformState::kStopped, .param = 0.5F});
+    platform_.process(0.5F);
+    EXPECT_EQ(platform_.getState(), EPlatformState::kStopped);
+    raise("Close");
+    platform_.process(0.5F);
+    EXPECT_EQ(platform_.getState(), EPlatformState::kMovingToStart);
+    read({.state = EPlatformState::kStopped, .param = 0.5F});
+    raise("Open");
+    platform_.process(0.5F);
+    EXPECT_EQ(platform_.getState(), EPlatformState::kMovingToEnd);
+}
+
+TEST_F(CPlatformProcessTest, APlatformInAStateOfNoOtherStaysAsItIs) {
+    raise("Open");
+    raise("Close");
+    read({.end = {.x = 4.0F}, .state = static_cast<EPlatformState>(5), .param = 0.5F});
+    platform_.process(0.5F);
+    EXPECT_EQ(platform_.getState(), static_cast<EPlatformState>(5));
+    EXPECT_EQ(platform_.getParam(), 0.5F);
+}
+
+TEST_F(CPlatformProcessTest, MovingItGoesAlongByItsRateAndCarriesWhatIsAttached) {
+    common::CVector3f crate_place{.x = 1.0F, .y = 2.0F, .z = 3.0F};
+    common::CVector3f crate_turn{.y = 0.5F};
+    crate_.setPositionAndOrientation(&crate_place, &crate_turn);
+    read({.end = {.x = 4.0F}, .attached = "Crate"});
+    platform_.process(0.5F);
+    EXPECT_EQ(platform_.getParam(), 0.25F);
+    EXPECT_EQ(platform_.getState(), EPlatformState::kMovingToEnd);
+    EXPECT_EQ(where().x, 1.0F);
+    EXPECT_FLOAT_EQ(crate_.getLocation().position.x, 2.0F);
+    EXPECT_FLOAT_EQ(crate_.getLocation().position.y, 2.0F);
+    EXPECT_FLOAT_EQ(crate_.getLocation().position.z, 3.0F);
+    EXPECT_FLOAT_EQ(crate_.getOrientation().y, 0.5F);
+}
+
+// The rider is left where it is, to move by the platform's move itself.
+TEST_F(CPlatformProcessTest, WhatStandsOnItIsGivenItsMoveAndTurn) {
+    CTestActor rider{kTestBaseType, classes_.get()};
+    common::CVector3f rider_place{.x = 1.0F, .y = 2.0F, .z = 3.0F};
+    common::CVector3f rider_turn{.y = 0.5F};
+    rider.setPositionAndOrientation(&rider_place, &rider_turn);
+    classes_.getSet().setGround(0.0F, &platform_, {.y = 1.0F});
+    static_cast<void>(rider.cylinderGroundCheck(1.0F, nullptr));
+    CTestActor bystander{kTestBaseType, classes_.get()};
+    classes_.getSet().setActors({&bystander, &rider});
+    read({.end = {.x = 4.0F}});
+    platform_.process(0.5F);
+    EXPECT_NEAR(rider.getPlatformPositionDelta().x, 1.0F, 1e-5F);
+    EXPECT_NEAR(rider.getPlatformPositionDelta().y, 0.0F, 1e-5F);
+    EXPECT_NEAR(rider.getPlatformPositionDelta().z, 0.0F, 1e-5F);
+    EXPECT_NEAR(rider.getPlatformOrientationDelta().y, 0.0F, 1e-5F);
+    EXPECT_EQ(rider.getLocation().position.x, 1.0F);
+    EXPECT_THAT(bystander.getPlatformPositionDelta(), ::testing::FieldsAre(0.0F, 0.0F, 0.0F));
+}
+
+TEST_F(CPlatformProcessTest, AStopEventStopsItWhereItIsWithItsStopSound) {
+    raise("Halt");
+    read({.stop_sound = "halt.wav", .end = {.x = 4.0F}, .param = 0.5F});
+    EXPECT_CALL(classes_.getSounds(), playActorSound(&platform_, StrEq("halt.wav"), _));
+    platform_.process(0.5F);
+    EXPECT_EQ(platform_.getState(), EPlatformState::kStopped);
+    EXPECT_EQ(platform_.getParam(), 0.5F);
+    ::testing::Mock::VerifyAndClearExpectations(&classes_.getSounds());
+    read({.end = {.x = 4.0F}, .state = EPlatformState::kMovingToStart, .param = 0.5F});
+    EXPECT_CALL(classes_.getSounds(), playActorSound).Times(0);
+    platform_.process(0.5F);
+    EXPECT_EQ(platform_.getState(), EPlatformState::kStopped);
+}
+
+// A one-shot that has made its move does nothing more.
+TEST_F(CPlatformProcessTest, AOneShotThatHasMovedStaysWhereItIs) {
+    raise("Open");
+    for (const EOneShotState one_shot : {EOneShotState::kDone, EOneShotState::kDoneInBackground}) {
+        read({.state = EPlatformState::kAtStart, .one_shot = one_shot});
+        platform_.process(0.5F);
+        EXPECT_EQ(platform_.getState(), EPlatformState::kAtStart);
+    }
+}
+
+// While it moves its active sound is started once, and kept on while it plays; arriving, or with
+// none, the handle it holds is killed.
+TEST_F(CPlatformProcessTest, ItsActiveSoundPlaysWhileItMoves) {
+    constexpr std::uint32_t kHum = 7;
+    read({.active_sound = "hum.wav", .end = {.x = 4.0F}, .param = 0.25F});
+    EXPECT_CALL(classes_.getSounds(), isSoundPlaying(0)).WillOnce(Return(false));
+    EXPECT_CALL(classes_.getSounds(), playTrackedActorSound(&platform_, StrEq("hum.wav"), _))
+        .WillOnce(Return(kHum));
+    platform_.process(0.5F);
+    EXPECT_CALL(classes_.getSounds(), isSoundPlaying(kHum)).WillOnce(Return(true));
+    platform_.process(0.5F);
+    EXPECT_CALL(classes_.getSounds(), killSound(kHum));
+    platform_.process(0.6F);
+    EXPECT_EQ(platform_.getState(), EPlatformState::kAtEnd);
+    ::testing::Mock::VerifyAndClearExpectations(&classes_.getSounds());
+    read({.end = {.x = 4.0F}, .param = 0.25F});
+    EXPECT_CALL(classes_.getSounds(), killSound(kHum));
+    platform_.process(0.5F);
+}
+
+// One that lands on its end still moving holds its param there the next frame, which leaves the
+// sound to play on, as the original did.
+TEST_F(CPlatformProcessTest, ArrivingRightOnItsEndLeavesItsActiveSoundPlaying) {
+    read({.active_sound = "hum.wav", .end = {.x = 4.0F}, .param = 0.75F});
+    platform_.process(0.5F);
+    EXPECT_CALL(classes_.getSounds(), killSound).Times(0);
+    platform_.process(0.5F);
+    EXPECT_EQ(platform_.getState(), EPlatformState::kAtEnd);
+}
+
+TEST_F(CPlatformProcessTest, SettingOffForAGoalItPlaysItsStartSound) {
+    read({.start_sound = "go.wav", .state = EPlatformState::kStopped, .param = 0.5F});
+    EXPECT_CALL(classes_.getSounds(), playTrackedActorSound(&platform_, StrEq("go.wav"), _));
+    platform_.startMovement(2.0F, 0.75F);
+    EXPECT_EQ(platform_.getGoalParam(), 1.0F);
+    EXPECT_EQ(platform_.getCurrentMovementRate(), 0.75F);
+    EXPECT_EQ(platform_.getState(), EPlatformState::kMovingToEnd);
+}
+
+// The goal is compared as given: one below the start, held at it, still sends it that way.
+TEST_F(CPlatformProcessTest, AGoalIsHeldFromZeroToOneAndOneAtTheParamLeavesTheState) {
+    read({.state = EPlatformState::kStopped, .param = 0.0F});
+    platform_.startMovement(-1.0F, 0.5F);
+    EXPECT_EQ(platform_.getGoalParam(), 0.0F);
+    EXPECT_EQ(platform_.getState(), EPlatformState::kMovingToStart);
+    read({.state = EPlatformState::kStopped, .param = 0.5F});
+    platform_.startMovement(0.5F, 0.5F);
+    EXPECT_EQ(platform_.getState(), EPlatformState::kStopped);
+}
+
+// The first named that the set has and isn't showing is shown, as it sets off, for 999 seconds.
+TEST_F(CPlatformProcessTest, ARestingPlatformShowsItsCameraAsItSetsOff) {
+    classes_.getSet().setCameras({"shown", "wanted", "other"}, 0);
+    raise("Open");
+    read({.state = EPlatformState::kAtStart,
+          .rests_in_backdrop = true,
+          .camera_while_moving = "missing;shown;wanted;other"});
+    platform_.process(0.5F);
+    ASSERT_EQ(classes_.getSet().getCameraSwitches().size(), 1U);
+    EXPECT_EQ(classes_.getSet().getCameraSwitches()[0].camera_index, 1);
+    EXPECT_EQ(classes_.getSet().getCameraSwitches()[0].hold_time, 999.0F);
+    read({.state = EPlatformState::kAtStart,
+          .rests_in_backdrop = true,
+          .camera_while_moving = "missing;other"});
+    platform_.process(0.5F);
+    ASSERT_EQ(classes_.getSet().getCameraSwitches().size(), 2U);
+    EXPECT_EQ(classes_.getSet().getCameraSwitches()[1].camera_index, 2);
+}
+
+TEST_F(CPlatformProcessTest, NoCameraIsShownWithoutOneToShowOrUnlessItRests) {
+    classes_.getSet().setCameras({"shown"}, 0);
+    raise("Open");
+    read({.state = EPlatformState::kAtStart,
+          .rests_in_backdrop = true,
+          .camera_while_moving = "missing;shown"});
+    platform_.process(0.5F);
+    read({.state = EPlatformState::kAtStart, .camera_while_moving = "shown"});
+    classes_.getSet().setCameras({"shown"}, 1);
+    platform_.process(0.5F);
+    EXPECT_TRUE(classes_.getSet().getCameraSwitches().empty());
+}
+
+// Arriving lets the director switch again; stopping short doesn't.
+TEST_F(CPlatformProcessTest, ARestingPlatformArrivingClearsTheCameraSwitchCooldown) {
+    read({.param = 0.9F, .rests_in_backdrop = true});
+    platform_.process(0.5F);
+    EXPECT_EQ(classes_.getSet().getCooldownsCleared(), 1);
+    read({.param = 0.9F});
+    platform_.process(0.5F);
+    read({.param = 0.4F, .rests_in_backdrop = true, .goal = 0.5F});
+    platform_.process(0.5F);
+    EXPECT_EQ(classes_.getSet().getCooldownsCleared(), 1);
+}
+
+// Coming down a unit from four above, onto a hero standing under its middle.
+SMovingPlatform comingDown() {
+    return {.start = {.y = 4.0F}};
+}
+
+TEST_F(CPlatformProcessTest, ComingDownOnAHeroItCrushesThem) {
+    hero_.placeAt({.x = 2.0F, .z = 2.0F});
+    read(comingDown());
+    platform_.process(0.5F);
+    EXPECT_EQ(where().y, 3.0F);
+    EXPECT_THAT(hero_.kills, ElementsAre(static_cast<int>(EDamageType::kCrushed)));
+}
+
+TEST_F(CPlatformProcessTest, GoingUpOrPushingItCrushesNoOne) {
+    hero_.placeAt({.x = 2.0F, .z = 2.0F});
+    read({.start = {.y = 4.0F},
+          .state = EPlatformState::kMovingToStart,
+          .param = 0.5F,
+          .goal = 0.0F});
+    platform_.process(0.5F);
+    SMovingPlatform pushing = comingDown();
+    pushing.pushes = true;
+    read(pushing);
+    platform_.process(0.5F);
+    EXPECT_THAT(hero_.kills, IsEmpty());
+}
+
+TEST_F(CPlatformProcessTest, AHeroDeadOrPassedOverOrNotACylinderIsNotCrushed) {
+    hero_.placeAt({.x = 2.0F, .z = 2.0F});
+    hero_.death_state = EDeathState::DEATH_STATE_DYING;
+    read(comingDown());
+    platform_.process(0.5F);
+    hero_.death_state = EDeathState::DEATH_STATE_ALIVE;
+    hero_.ignored = true;
+    read(comingDown());
+    platform_.process(0.5F);
+    hero_.ignored = false;
+    hero_.solid = false;
+    read(comingDown());
+    platform_.process(0.5F);
+    EXPECT_THAT(hero_.kills, IsEmpty());
+}
+
+// Its cylinder, 0.9 across and from 1.6 to 6 up, must reach into the slab, now from 3 to 7 up.
+TEST_F(CPlatformProcessTest, AHeroBesideOrAboveOrWellBelowIsNotCrushed) {
+    for (const common::CVector3f place :
+         {common::CVector3f{.x = -1.0F, .z = 2.0F}, common::CVector3f{.x = 5.0F, .z = 2.0F},
+          common::CVector3f{.x = 2.0F, .z = -1.0F}, common::CVector3f{.x = 2.0F, .z = 5.0F},
+          common::CVector3f{.x = 2.0F, .y = -10.0F, .z = 2.0F},
+          common::CVector3f{.x = 2.0F, .y = 6.0F, .z = 2.0F}}) {
+        hero_.placeAt(place);
+        read(comingDown());
+        platform_.process(0.5F);
+    }
+    EXPECT_THAT(hero_.kills, IsEmpty());
+}
+
+// Turned off level about x or z, it carries no one; the turn is kept within -pi to pi.
+TEST_F(CPlatformProcessTest, APlatformOffLevelCrushesNoOne) {
+    hero_.placeAt({.x = 2.0F, .z = 2.0F});
+    for (const common::CQuaternion4f turn :
+         {common::CQuaternion4f{.w = 0.70710677F, .x = 0.70710677F},
+          common::CQuaternion4f{.w = 0.70710677F, .z = 0.70710677F}}) {
+        SMovingPlatform tilted = comingDown();
+        tilted.turn = turn;
+        read(tilted);
+        platform_.process(0.5F);
+    }
+    EXPECT_THAT(hero_.kills, IsEmpty());
+}
+
+// On a model with collision triangles, the hero's head must be within a unit under one.
+TEST_F(CPlatformProcessTest, OnAModelWithTrianglesOnlyAHeroRightUnderOneIsCrushed) {
+    SMovingPlatform underside = comingDown();
+    underside.model = kSlabWithUnderside;
+    hero_.placeAt({.x = 3.0F, .z = 1.0F});
+    read(underside);
+    platform_.process(0.5F);
+    EXPECT_THAT(hero_.kills, IsEmpty());
+    hero_.placeAt({.x = 3.0F, .y = -2.5F, .z = 1.0F});
+    read(underside);
+    platform_.process(0.5F);
+    EXPECT_THAT(hero_.kills, ElementsAre(static_cast<int>(EDamageType::kCrushed)));
+}
+
+// Moving a unit along x, so the slab spans 1 to 5 across, it pushes.
+SMovingPlatform pushingAlong() {
+    return {.end = {.x = 4.0F}, .pushes = true};
+}
+
+TEST_F(CPlatformProcessTest, APushingPlatformPutsAHeroAtItsSideClearOfIt) {
+    hero_.placeAt({.x = 5.5F, .z = 2.0F});
+    read(pushingAlong());
+    platform_.process(0.5F);
+    EXPECT_FLOAT_EQ(hero_.getLocation().position.x, 5.95F);
+    EXPECT_EQ(hero_.getLocation().position.y, 0.0F);
+    EXPECT_EQ(hero_.getLocation().position.z, 2.0F);
+}
+
+TEST_F(CPlatformProcessTest, APushingPlatformLeavesAHeroOutOfItsReach) {
+    for (const common::CVector3f place :
+         {common::CVector3f{.x = 5.5F, .y = 4.5F, .z = 2.0F},
+          common::CVector3f{.x = 5.5F, .y = -21.0F, .z = 2.0F},
+          common::CVector3f{.x = 16.0F, .z = 2.0F}, common::CVector3f{.x = 2.0F, .z = 15.0F},
+          common::CVector3f{.x = 5.5F, .y = 3.0F, .z = 2.0F},
+          common::CVector3f{.x = 5.5F, .y = -7.0F, .z = 2.0F},
+          common::CVector3f{.x = 5.7F, .z = 4.7F}, common::CVector3f{.x = 3.0F, .z = 2.0F}}) {
+        hero_.placeAt(place);
+        read(pushingAlong());
+        platform_.process(0.5F);
+        EXPECT_TRUE(hero_.getLocation().position.equals(place));
+    }
+    hero_.solid = false;
+    hero_.placeAt({.x = 5.5F, .z = 2.0F});
+    read(pushingAlong());
+    platform_.process(0.5F);
+    EXPECT_EQ(hero_.getLocation().position.x, 5.5F);
+}
+
+TEST_F(CPlatformProcessTest, ItIsMetAsItsModelsMeshByItsTrianglesIfItHasThem) {
+    read({});
+    SCollisionInfo collision;
+    EXPECT_EQ(platform_.getCollisionType(&collision), ECollisionType::kMesh);
+    EXPECT_EQ(collision.keyframed_model, nullptr);
+    read({.model = kSlabWithUnderside});
+    EXPECT_EQ(platform_.getCollisionType(&collision), ECollisionType::kMesh);
+    EXPECT_NE(collision.keyframed_model, nullptr);
+}
+
+TEST_F(CPlatformProcessTest, AtItsGoalItArrivesAtAnEndOrStopsShortOfOne) {
+    read({.end = {.x = 4.0F}, .param = 0.9F, .one_shot = EOneShotState::kYes});
+    platform_.process(0.5F);
+    EXPECT_EQ(platform_.getParam(), 1.0F);
+    EXPECT_EQ(platform_.getState(), EPlatformState::kAtEnd);
+    EXPECT_EQ(platform_.getOneShotState(), EOneShotState::kDone);
+    EXPECT_EQ(where().x, 4.0F);
+    read({.end = {.x = 4.0F}, .param = 0.4F, .goal = 0.5F});
+    platform_.process(0.5F);
+    EXPECT_EQ(platform_.getParam(), 0.5F);
+    EXPECT_EQ(platform_.getState(), EPlatformState::kStopped);
+    read(
+        {.end = {.x = 4.0F}, .state = EPlatformState::kMovingToStart, .param = 0.5F, .goal = 0.0F});
+    platform_.process(0.5F);
+    EXPECT_EQ(platform_.getParam(), 0.25F);
+    EXPECT_EQ(platform_.getState(), EPlatformState::kMovingToStart);
+    EXPECT_EQ(where().x, 1.0F);
+    read(
+        {.end = {.x = 4.0F}, .state = EPlatformState::kMovingToStart, .param = 0.1F, .goal = 0.0F});
+    platform_.process(0.5F);
+    EXPECT_EQ(platform_.getState(), EPlatformState::kAtStart);
+    EXPECT_EQ(platform_.getOneShotState(), EOneShotState::kNo);
+    read(
+        {.end = {.x = 4.0F}, .state = EPlatformState::kMovingToStart, .param = 0.6F, .goal = 0.5F});
+    platform_.process(0.5F);
+    EXPECT_EQ(platform_.getParam(), 0.5F);
+    EXPECT_EQ(platform_.getState(), EPlatformState::kStopped);
 }
 
 class CPlatformBoundsTest : public engine::CPodFixture {};
@@ -298,7 +779,8 @@ TEST(CPlatform, Constructors) {
 TEST(CPlatform, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CPlatform::setup), void (CPlatform::*)()>);
     static_assert(std::is_same_v<decltype(&CPlatform::process), void (CPlatform::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CPlatform::renderOpaque), int (CPlatform::*)()>);
+    static_assert(std::is_same_v<decltype(&CPlatform::renderOpaque),
+                                 int (CPlatform::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CPlatform::renderBackground),
                                  void (CPlatform::*)(int, const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CPlatform::getBoundingBox),
@@ -327,6 +809,12 @@ struct SSavedPlatform {
     EOneShotState one_shot = EOneShotState::kNo;
     bool rests_in_backdrop = false;
     bool recomputes_fog = false;
+    std::string_view to_start_event = "CloseSecretPanel";
+    std::string_view to_end_event = "OpenSecretPanel";
+    int travel_time_to_start = 2;
+    int travel_time_to_end = 2;
+    bool plot_as_box = false;
+    bool plot_in_shadow = false;
 };
 
 class CPlatformBackgroundTest : public CKeyFramedActorFixture {
@@ -335,21 +823,24 @@ protected:
         CTestFieldsArchive archive(
             platform_, CPlatform::kType, 11,
             std::format(
-                "\t\"PANEL.KFM\"    // modelName\n\t\"CloseSecretPanel\"    // toStartEvent\n"
-                "\t\"OpenSecretPanel\"    // toEndEvent\n\t\"\"    // stopEvent\n"
+                "\t\"PANEL.KFM\"    // modelName\n\t\"{}\"    // toStartEvent\n"
+                "\t\"{}\"    // toEndEvent\n\t\"\"    // stopEvent\n"
                 "\t\"\"    // startSound\n\t\"\"    // stopSound\n"
                 "\t\"\"    // activeSound\n\t\"\"    // courseFilename\n"
                 "\t0,0,0    // startPos\n\t1,0,0,0    // origOrient\n"
                 "\t0,0,0    // endPos\n\t1,0,0,0    // endOrient\n"
-                "\t{}    // state\n\t0    // param\n\t2    // travelTimeToStart\n"
-                "\t2    // travelTimeToEnd\n\t0    // groundType\n\t{}    // oneShot\n"
+                "\t{}    // state\n\t0    // param\n\t{}    // travelTimeToStart\n"
+                "\t{}    // travelTimeToEnd\n\t0    // groundType\n\t{}    // oneShot\n"
                 "\t0    // blockVirtualDirectorFlag\n"
                 "\t{}    // renderInBackgroundWhenNotMovingFlag\n"
-                "\t\"\"    // cameraWhileMoving\n\t0    // plotAsBoxInShadow\n"
+                "\t\"\"    // cameraWhileMoving\n\t{}    // plotAsBoxInShadow\n"
                 "\t0    // goalParam\n\t0    // currentMovementRate\n\t0    // attachCount\n"
-                "\t0    // pushFlag\n\t{}    // recomputeFog\n\t0    // plotInShadowFlag\n",
-                static_cast<int>(saved.state), static_cast<int>(saved.one_shot),
-                saved.rests_in_backdrop ? 1 : 0, saved.recomputes_fog ? 1 : 0));
+                "\t0    // pushFlag\n\t{}    // recomputeFog\n\t{}    // plotInShadowFlag\n",
+                saved.to_start_event, saved.to_end_event, static_cast<int>(saved.state),
+                saved.travel_time_to_start, saved.travel_time_to_end,
+                static_cast<int>(saved.one_shot), saved.rests_in_backdrop ? 1 : 0,
+                saved.plot_as_box ? 1 : 0, saved.recomputes_fog ? 1 : 0,
+                saved.plot_in_shadow ? 1 : 0));
         platform_.archive(archive.get());
         ready(platform_);
     }
@@ -424,6 +915,125 @@ TEST_F(CPlatformBackgroundTest, OutsideItsLayerAPlatformIsLeftOut) {
     readPlatform({.rests_in_backdrop = true});
     platform_.renderBackground(0, render_owners_);
     EXPECT_FALSE(drawn());
+}
+
+// Drawing into a light's map, here the screen's rows, all far; what it covers there.
+class CPlatformDrawTest : public CPlatformBackgroundTest {
+protected:
+    static constexpr std::uint32_t kFar = 0xffffffffU;
+
+    void startTheShadowPass() {
+        startRenderer();
+        pixels_.fill(kFar);
+        demon_renderer_.setShadowPass(1);
+    }
+
+    [[nodiscard]] std::ptrdiff_t shadowCovered() const {
+        return std::ranges::count_if(pixels_, [](std::uint32_t depth) { return depth != kFar; });
+    }
+};
+
+TEST_F(CPlatformDrawTest, APlatformIsDrawnWithTheOpaqueActors) {
+    readPlatform({});
+    EXPECT_EQ(platform_.renderOpaque(render_owners_), 1);
+    EXPECT_TRUE(drawn());
+}
+
+TEST_F(CPlatformDrawTest, OutsideTheShadowPassAPlatformPlottedAsABoxIsDrawnAsItsModel) {
+    readPlatform({.plot_as_box = true});
+    EXPECT_EQ(platform_.renderOpaque(render_owners_), 1);
+    EXPECT_TRUE(drawn());
+}
+
+TEST_F(CPlatformDrawTest, AHiddenPlatformIsNotDrawn) {
+    readPlatform({});
+    hideEverything();
+    EXPECT_EQ(platform_.renderOpaque(render_owners_), 0);
+    EXPECT_FALSE(drawn());
+}
+
+TEST_F(CPlatformDrawTest, OnlyAPlatformThatPlotsInShadowIsDrawnInTheShadowPass) {
+    startTheShadowPass();
+    readPlatform({});
+    EXPECT_EQ(platform_.renderOpaque(render_owners_), 0);
+    readPlatform({.plot_in_shadow = true});
+    EXPECT_EQ(platform_.renderOpaque(render_owners_), 1);
+}
+
+// Its model's one triangle faces away from the light; the box's near face casts a shadow.
+TEST_F(CPlatformDrawTest, InTheShadowPassAPlatformPlottedAsABoxCastsItsBoxsShadow) {
+    startTheShadowPass();
+    readPlatform({.plot_in_shadow = true});
+    EXPECT_EQ(platform_.renderOpaque(render_owners_), 1);
+    EXPECT_EQ(shadowCovered(), 0);
+    readPlatform({.plot_as_box = true, .plot_in_shadow = true});
+    EXPECT_EQ(platform_.renderOpaque(render_owners_), 1);
+    EXPECT_GT(shadowCovered(), 0);
+}
+
+// A one-shot done in the backdrop still casts its shadow.
+TEST_F(CPlatformDrawTest, AOneShotDrawnIntoTheBackdropIsLeftOutOfTheOpaquePass) {
+    readPlatform({.one_shot = EOneShotState::kDoneInBackground, .plot_in_shadow = true});
+    EXPECT_EQ(platform_.renderOpaque(render_owners_), 0);
+    EXPECT_FALSE(drawn());
+    startTheShadowPass();
+    EXPECT_EQ(platform_.renderOpaque(render_owners_), 1);
+}
+
+// Until it moves again; it still casts its shadow.
+TEST_F(CPlatformDrawTest, ARestingPlatformDrawnIntoTheBackdropIsLeftOutOfTheOpaquePass) {
+    readPlatform({.rests_in_backdrop = true, .plot_in_shadow = true});
+    EXPECT_EQ(platform_.renderOpaque(render_owners_), 1);
+    platform_.renderBackground(1, render_owners_);
+    vertex_buffer_[0].r = kUnlit;
+    EXPECT_EQ(platform_.renderOpaque(render_owners_), 0);
+    EXPECT_FALSE(drawn());
+    startTheShadowPass();
+    EXPECT_EQ(platform_.renderOpaque(render_owners_), 1);
+}
+
+// Only one resting there; a moving one is drawn.
+TEST_F(CPlatformDrawTest, APlatformNotRestingInTheBackdropIsDrawn) {
+    readPlatform({});
+    platform_.renderBackground(1, render_owners_);
+    EXPECT_EQ(platform_.renderOpaque(render_owners_), 1);
+    readPlatform({.state = EPlatformState::kMovingToEnd, .rests_in_backdrop = true});
+    EXPECT_EQ(platform_.renderOpaque(render_owners_), 1);
+}
+
+// Looping for ever, the shorter leg is the way back, left undrawn whichever way it is.
+TEST_F(CPlatformDrawTest, ALoopingPlatformIsNotDrawnOnItsShorterLeg) {
+    readPlatform({.state = EPlatformState::kMovingToStart,
+                  .to_start_event = "TRUE",
+                  .to_end_event = "true",
+                  .travel_time_to_start = 1});
+    EXPECT_EQ(platform_.renderOpaque(render_owners_), 0);
+    readPlatform({.state = EPlatformState::kMovingToEnd,
+                  .to_start_event = "true",
+                  .to_end_event = "True",
+                  .travel_time_to_end = 1});
+    EXPECT_EQ(platform_.renderOpaque(render_owners_), 0);
+    EXPECT_FALSE(drawn());
+}
+
+TEST_F(CPlatformDrawTest, ALoopingPlatformIsDrawnOnItsLongerLegAndAtRest) {
+    for (const EPlatformState state :
+         {EPlatformState::kMovingToStart, EPlatformState::kMovingToEnd, EPlatformState::kAtStart}) {
+        readPlatform({.state = state, .to_start_event = "true", .to_end_event = "true"});
+        EXPECT_EQ(platform_.renderOpaque(render_owners_), 1);
+    }
+}
+
+TEST_F(CPlatformDrawTest, APlatformNotLoopingForEverIsDrawnOnEitherLeg) {
+    for (const std::pair<std::string_view, std::string_view> events :
+         {std::pair<std::string_view, std::string_view>{"Go", "true"},
+          std::pair<std::string_view, std::string_view>{"true", "Go"}}) {
+        readPlatform({.state = EPlatformState::kMovingToStart,
+                      .to_start_event = events.first,
+                      .to_end_event = events.second,
+                      .travel_time_to_start = 1});
+        EXPECT_EQ(platform_.renderOpaque(render_owners_), 1);
+    }
 }
 
 // Its draw lit per pixel through the fog at its place is not ported; hidden, it isn't reached.

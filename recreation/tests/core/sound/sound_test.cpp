@@ -7,6 +7,7 @@
 #include "engine/pod/pod.h"
 #include "platform/filesystem.h"
 #include "tests/mocks/common/required.h"
+#include "tests/mocks/core/testactor.h"
 #include "tests/mocks/engine/podimage.h"
 #include "tests/mocks/engine/shippedgamecontent.h"
 #include "tests/mocks/shape/strlistitems.h"
@@ -18,6 +19,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
 #include <cstdint>
 #include <format>
 #include <functional>
@@ -25,6 +27,7 @@
 #include <string>
 #include <string_view>
 #include <type_traits>
+#include <utility>
 #include <vector>
 
 namespace nocturne::core {
@@ -55,18 +58,20 @@ TEST(CSound, PublicInterface) {
         std::is_same_v<decltype(&CSound::playAmbientSound), void (CSound::*)(std::string_view)>);
     static_assert(
         std::is_same_v<decltype(&CSound::playSound), std::uint32_t (CSound::*)(std::string_view)>);
-    static_assert(
-        std::is_same_v<decltype(&CSound::playActorSound),
-                       std::uint32_t (CSound::*)(CDemonActor *, char *, common::CVector3f *)>);
-    static_assert(
-        std::is_same_v<decltype(&CSound::playTrackedActorSound),
-                       std::uint32_t (CSound::*)(std::string_view, const common::CVector3f *)>);
+    static_assert(std::is_same_v<decltype(&CSound::playActorSound),
+                                 std::uint32_t (CSound::*)(const CDemonActor *, std::string_view,
+                                                           const common::CVector3f &)>);
+    static_assert(std::is_same_v<decltype(&CSound::playTrackedActorSound),
+                                 std::uint32_t (CSound::*)(const CDemonActor *, std::string_view,
+                                                           const common::CVector3f *)>);
     static_assert(std::is_same_v<decltype(&CSound::playActorPositionalSoundWithDelay),
-                                 std::uint32_t (CSound::*)(CDemonActor *, char *,
-                                                           common::CVector3f *, float)>);
+                                 std::uint32_t (CSound::*)(const CDemonActor *, std::string_view,
+                                                           const common::CVector3f &, float)>);
     static_assert(std::is_same_v<decltype(&CSound::playTrackedActorSoundWithDelay),
-                                 std::uint32_t (CSound::*)(CDemonActor *, char *,
-                                                           common::CVector3f *, float)>);
+                                 std::uint32_t (CSound::*)(const CDemonActor *, std::string_view,
+                                                           const common::CVector3f *, float)>);
+    static_assert(std::is_same_v<decltype(&CSound::unbindActorSounds),
+                                 void (CSound::*)(const CDemonActor &)>);
     static_assert(
         std::is_same_v<decltype(&CSound::isSoundPlaying), bool (CSound::*)(std::uint32_t)>);
     static_assert(std::is_same_v<decltype(&CSound::killSound), void (CSound::*)(std::uint32_t)>);
@@ -342,6 +347,8 @@ TEST_F(CSoundTest, AMissingSoundHasADurationOfMinusOne) {
 class CSoundPlayTest : public CSoundTest {
 protected:
     static constexpr std::int16_t kTone = 8192;
+    // A game frame, after which the sounds' trackers have been read again.
+    static constexpr float kFrameTime = 0.01F;
 
     CSoundPlayTest() {
         givenSoundFiles({"amb.wav", "rain1.wav", "rain2.wav", "drip10.wav", "hall2.wav",
@@ -368,6 +375,14 @@ protected:
     [[nodiscard]] float level() {
         const std::vector<float> frames = mix(16);
         return std::ranges::max(frames, {}, [](float frame) { return std::abs(frame); });
+    }
+
+    // The left and right of the last of enough frames mixed for a sound twenty feet off to have
+    // reached the listener.
+    [[nodiscard]] std::pair<float, float> lastFrame() {
+        constexpr std::size_t kFrames = 2000;
+        const std::vector<float> frames = mix(kFrames);
+        return {frames.at(frames.size() - 2), frames.back()};
     }
 
     [[nodiscard]] bool consoleSays(std::string_view text) const {
@@ -448,6 +463,58 @@ TEST_F(CSoundPlayTest, ABadModifierIsFatal) {
     for (const std::string_view name : {"amb@-1", "amb*0", "amb@x", "amb #2", "amb*"}) {
         expectInvalid(name);
     }
+}
+
+// An actor's sound stays where it started, twenty feet to the listener's right, though the point
+// it was given moves.
+TEST_F(CSoundPlayTest, AnActorsSoundStaysWhereItStarted) {
+    common::CVector3f where{.x = 20.0F};
+    ASSERT_NE(game_sound_.playActorSound(nullptr, "amb", where), 0U);
+    where.x = -20.0F;
+    sound_.pollAllSfxSlots(kFrameTime);
+    const auto [left, right] = lastFrame();
+    EXPECT_GT(right, left);
+    EXPECT_GT(left, 0.0F);
+}
+
+// One tracked follows its tracker, here moved to the listener's left once it has started.
+TEST_F(CSoundPlayTest, ATrackedActorSoundFollowsItsTracker) {
+    common::CVector3f where{.x = 20.0F};
+    ASSERT_NE(game_sound_.playTrackedActorSoundWithDelay(nullptr, "amb", &where, 0.0F), 0U);
+    where.x = -20.0F;
+    sound_.pollAllSfxSlots(kFrameTime);
+    const auto [left, right] = lastFrame();
+    EXPECT_GT(left, right);
+    EXPECT_GT(right, 0.0F);
+}
+
+// A second's delay holds each back past the frames mixed, and doesn't carry over to the next.
+TEST_F(CSoundPlayTest, AnActorsDelayedSoundIsHeldBack) {
+    const common::CVector3f origin;
+    ASSERT_NE(game_sound_.playActorPositionalSoundWithDelay(nullptr, "amb", origin, 1.0F), 0U);
+    ASSERT_NE(game_sound_.playTrackedActorSoundWithDelay(nullptr, "amb", &origin, 1.0F), 0U);
+    EXPECT_EQ(lastFrame().first, 0.0F);
+    ASSERT_NE(game_sound_.playActorSound(nullptr, "amb", origin), 0U);
+    EXPECT_GT(lastFrame().first, 0.0F);
+}
+
+// One anyone started following the actor, and one the actor started following another point,
+// both stay to the right as the actor and the point go left.
+TEST_F(CSoundPlayTest, AnActorsSoundsAreUnboundAsItGoes) {
+    CTestActor actor(kTestLeafType);
+    actor.setLocation({.position = {.x = 20.0F}});
+    common::CVector3f elsewhere{.x = 20.0F};
+    ASSERT_NE(game_sound_.playTrackedActorSoundWithDelay(nullptr, "amb",
+                                                         &actor.getLocation().position, 0.0F),
+              0U);
+    ASSERT_NE(game_sound_.playTrackedActorSoundWithDelay(&actor, "amb", &elsewhere, 0.0F), 0U);
+    sound_.pollAllSfxSlots(kFrameTime);
+    game_sound_.unbindActorSounds(actor);
+    actor.setLocation({.position = {.x = -20.0F}});
+    elsewhere.x = -20.0F;
+    sound_.pollAllSfxSlots(kFrameTime);
+    const auto [left, right] = lastFrame();
+    EXPECT_GT(right, left);
 }
 
 // The room's own size first, then one more and one less, out to four away.

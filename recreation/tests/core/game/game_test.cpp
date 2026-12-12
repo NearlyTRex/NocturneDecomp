@@ -9,7 +9,9 @@
 #include <gtest/gtest.h>
 
 #include <climits>
+#include <optional>
 #include <string>
+#include <string_view>
 #include <type_traits>
 
 namespace nocturne::core {
@@ -54,12 +56,16 @@ TEST(CGame, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CGame::resetInventoryDisplayTimer), void (CGame::*)()>);
     static_assert(std::is_same_v<decltype(&CGame::setStatusDisplay),
                                  void (CGame::*)(std::string_view, float, float)>);
+    static_assert(std::is_same_v<decltype(&CGame::findStatusDisplay),
+                                 const CGame::SStatusLine *(CGame::*)(std::string_view) const>);
     static_assert(std::is_same_v<decltype(&CGame::updateStatusDisplays), void (CGame::*)()>);
     static_assert(std::is_same_v<decltype(&CGame::renderOverlay),
                                  void (CGame::*)(const SGameSessionOwners &)>);
     static_assert(std::is_same_v<decltype(&CGame::processFrame),
                                  void (CGame::*)(const SGameSessionOwners &)>);
-    static_assert(std::is_same_v<decltype(&CGame::loadGame), void (CGame::*)(char *, int)>);
+    static_assert(std::is_same_v<decltype(&CGame::loadGame),
+                                 void (CGame::*)(const SChapterSelectOwners &,
+                                                 std::optional<std::string_view>)>);
     static_assert(
         std::is_same_v<decltype(&CGame::showChapterSelect),
                        void (CGame::*)(const SChapterSelectOwners &, EChapterSelectMode)>);
@@ -68,8 +74,14 @@ TEST(CGame, PublicInterface) {
     static_assert(
         std::is_same_v<decltype(&CGame::displayBitmap), void (CGame::*)(char *, int, int)>);
     static_assert(std::is_same_v<decltype(&CGame::slamDT), void (CGame::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CGame::displayActStats), void (CGame::*)()>);
-    static_assert(std::is_same_v<decltype(&CGame::finishAct), void (CGame::*)()>);
+    static_assert(
+        std::is_same_v<decltype(&CGame::displayActStats),
+                       void (CGame::*)(const support::CNewMsg &, const engine::SActStats &)>);
+    static_assert(
+        std::is_same_v<decltype(&CGame::waitToContinue),
+                       void (CGame::*)(const support::CNewMsg &, const engine::SActStats *)>);
+    static_assert(
+        std::is_same_v<decltype(&CGame::finishAct), void (CGame::*)(const support::CNewMsg &)>);
     static_assert(std::is_same_v<decltype(&CGame::rollCredits), void (CGame::*)()>);
 }
 

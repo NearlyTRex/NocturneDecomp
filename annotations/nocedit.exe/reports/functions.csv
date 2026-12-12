@@ -227,7 +227,7 @@ core_actor.cpp_draw3DPointMarker_FUN_00409930,00409930,core/actor.cpp,67,0,,67
 core_actor.cpp_CDemonActor_renderTargetPoints_FUN_00409b90,00409b90,core/actor.cpp,95,0,,95
 core_actor.cpp_CDemonActor_spawnFlies_FUN_00409e70,00409e70,core/actor.cpp,13,0,,13
 core_actor.cpp_CDemonActor_calculateChecksum_FUN_00409ec0,00409ec0,core/actor.cpp,10,0,,10
-core_actor.cpp_CDemonActor_canLookAt_FUN_00409f20,00409f20,core/actor.cpp,6,0,,6
+core_actor.cpp_CDemonActor_isInMotion_FUN_00409f20,00409f20,core/actor.cpp,6,0,,6
 core_actor.cpp_CDemonActor_evaluateTriggerCondition_FUN_00409f40,00409f40,core/actor.cpp,6,0,,6
 core_actor.cpp_CDemonActor_processActionButton_FUN_00409f60,00409f60,core/actor.cpp,9,0,,9
 core_actor.cpp_CDemonActor_setPositionAndOrientation_FUN_00409fb0,00409fb0,core/actor.cpp,15,0,,15
@@ -672,7 +672,7 @@ core_box.cpp_CBox_setupCorners_FUN_0041dd20,0041dd20,core/box.cpp,94,0,,94
 core_box.cpp_CBox_setupN_FUN_0041df50,0041df50,core/box.cpp,78,0,,78
 core_box.cpp_CBox_updateTransform_FUN_0041e0e0,0041e0e0,core/box.cpp,91,0,,91
 core_box.cpp_CBox_process_FUN_0041e2f0,0041e2f0,core/box.cpp,12,0,,12
-core_box.cpp_CBox_processPhysics_FUN_0041e350,0041e350,core/box.cpp,779,0,,779
+core_box.cpp_CBox_processPhysics_FUN_0041e350,0041e350,core/box.cpp,775,0,,775
 core_box.cpp_CBox_loadFromFile_FUN_0041fe90,0041fe90,core/box.cpp,33,0,,33
 core_box.cpp_CBox_saveToFile_FUN_00420020,00420020,core/box.cpp,20,0,,20
 core_box.cpp_CBox_setupVelocities_FUN_00420180,00420180,core/box.cpp,26,0,,26
@@ -819,7 +819,7 @@ core_charactr.cpp_CCharacter_turnTowardPoint_FUN_00428d80,00428d80,core/charactr
 core_charactr.cpp_CCharacter_kill_FUN_00428e30,00428e30,core/charactr.cpp,24,0,,24
 core_charactr.cpp_CCharacter_applyDamage_FUN_00428ee0,00428ee0,core/charactr.cpp,14,0,,14
 core_charactr.cpp_CCharacter_moveAndCollide_FUN_00428f40,00428f40,core/charactr.cpp,291,0,,291
-core_charactr.cpp_CCharacter_isOnGround_FUN_004297e0,004297e0,core/charactr.cpp,13,0,,13
+core_charactr.cpp_CCharacter_needsPhysicsUpdate_FUN_004297e0,004297e0,core/charactr.cpp,13,0,,13
 core_charactr.cpp_CCharacter_preProcess_FUN_00429820,00429820,core/charactr.cpp,10,0,,10
 core_charactr.cpp_CCharacter_processCharacter_FUN_00429870,00429870,core/charactr.cpp,76,0,,76
 core_charactr.cpp_CCharacter_renderCharacter_FUN_00429aa0,00429aa0,core/charactr.cpp,24,0,,24
@@ -881,7 +881,7 @@ core_charactr.cpp_CCharacter_findSomethingToLookAt_FUN_0042d5a0,0042d5a0,core/ch
 core_charactr.cpp_CCharacter_applyLookAt_FUN_0042dcd0,0042dcd0,core/charactr.cpp,39,0,,39
 core_charactr.cpp_CCharacter_setLookAtTarget_FUN_0042ddd0,0042ddd0,core/charactr.cpp,5,0,,5
 core_charactr.cpp_CCharacter_calculateChecksum_FUN_0042dde0,0042dde0,core/charactr.cpp,17,0,,17
-core_charactr.cpp_CCharacter_canLookAt_FUN_0042de50,0042de50,core/charactr.cpp,30,0,,30
+core_charactr.cpp_CCharacter_isInMotion_FUN_0042de50,0042de50,core/charactr.cpp,30,0,,30
 core_charactr.cpp_CCharacter_setOrientation_FUN_0042ded0,0042ded0,core/charactr.cpp,39,0,,39
 core_charactr.cpp_CCharacter_spawnFlies_FUN_0042df90,0042df90,core/charactr.cpp,8,0,,8
 core_charactr.cpp_CCharacter_applyGestureLookAt_FUN_0042dfc0,0042dfc0,core/charactr.cpp,19,0,,19
@@ -3210,7 +3210,7 @@ core_hero.cpp_CHero_tryApproachNearbyActor_FUN_004f33b0,004f33b0,core/hero.cpp,6
 core_hero.cpp_CHero_stopNearbyInteraction_FUN_004f3580,004f3580,core/hero.cpp,11,0,,11
 core_hero.cpp_CHero_findItemUseTarget_FUN_004f35b0,004f35b0,core/hero.cpp,70,0,,70
 core_hero.cpp_CHero_tryUseSelectedItem_FUN_004f3760,004f3760,core/hero.cpp,23,0,,23
-core_hero.cpp_CHero_canLookAt_FUN_004f37d0,004f37d0,core/hero.cpp,24,0,,24
+core_hero.cpp_CHero_isInMotion_FUN_004f37d0,004f37d0,core/hero.cpp,24,0,,24
 core_hero.cpp_CHero_executeObjectPickup_FUN_004f3890,004f3890,core/hero.cpp,10,0,,10
 core_hero.cpp_CHero_addCarriedItemToInventory_FUN_004f38d0,004f38d0,core/hero.cpp,11,0,,11
 core_hero.cpp_CHero_removeMatchingKeys_FUN_004f3910,004f3910,core/hero.cpp,5,0,,5
@@ -3371,7 +3371,7 @@ core_inv.cpp_CInventory_load_FUN_004ff400,004ff400,core/inv.cpp,111,0,,111
 core_inv.cpp_CInventory_loadItems_FUN_004ff740,004ff740,core/inv.cpp,17,0,,17
 core_inv.cpp_CInventory_setupItems_FUN_004ff780,004ff780,core/inv.cpp,22,0,,22
 core_inv.cpp_CInventory_select_FUN_004ff800,004ff800,core/inv.cpp,134,0,,134
-core_inv.cpp_CInventory_getActiveLightGun_FUN_004ffab0,004ffab0,core/inv.cpp,9,0,,9
+core_inv.cpp_CInventory_getActiveGasMask_FUN_004ffab0,004ffab0,core/inv.cpp,9,0,,9
 core_inv.cpp_CInventory_updateInventory_FUN_004ffad0,004ffad0,core/inv.cpp,116,0,,116
 core_inv.cpp_CInventory_calculateTotalBatteryCharge_FUN_004ffda0,004ffda0,core/inv.cpp,23,0,,23
 core_inv.cpp_CInventory_updateSelectedWeaponAmmoDisplay_FUN_004ffe10,004ffe10,core/inv.cpp,13,0,,13
@@ -5023,7 +5023,7 @@ core_skeledit.cpp_CDeformableModel_initSinglePart_FUN_0058f790,0058f790,core/ske
 core_skeledit.cpp_CDeformableModel_determinePartsFromS3D_FUN_0058f810,0058f810,core/skeledit.cpp,1437,0,,1437
 core_skeledit.cpp_parseBoneParentToken_FUN_00592520,00592520,core/skeledit.cpp,27,0,,27
 core_skeledit.cpp_parseTransitionType_FUN_005925c0,005925c0,core/skeledit.cpp,29,0,,29
-core_skeledit.cpp_CSkeleton_importSkeletonFile_FUN_00592690,00592690,core/skeledit.cpp,1852,0,,1852
+core_skeledit.cpp_CSkeleton_importSkeletonFile_FUN_00592690,00592690,core/skeledit.cpp,1851,0,,1851
 core_skeledit.cpp_CSkeleton_extractBoneScales_FUN_00595f30,00595f30,core/skeledit.cpp,28,0,,28
 core_skeledit.cpp_CDeformableModel_exportModelToS3D_FUN_00595fc0,00595fc0,core/skeledit.cpp,252,0,,252
 core_skeledit.cpp_drawInfoRow_FUN_00596860,00596860,core/skeledit.cpp,8,0,,8
@@ -5627,7 +5627,7 @@ core_stranger.cpp_CStranger_tryClimbLadder_FUN_005c1fe0,005c1fe0,core/stranger.c
 core_stranger.cpp_CStranger_tryDescendLadder_FUN_005c2400,005c2400,core/stranger.cpp,135,0,,135
 core_stranger.cpp_CStranger_tryPlaceObject_FUN_005c2850,005c2850,core/stranger.cpp,260,0,,260
 core_stranger.cpp_CStranger_archive_FUN_005c2fe0,005c2fe0,core/stranger.cpp,41,0,,41
-core_stranger.cpp_CStranger_renderOpaque_FUN_005c3150,005c3150,core/stranger.cpp,208,0,,208
+core_stranger.cpp_CStranger_renderOpaque_FUN_005c3150,005c3150,core/stranger.cpp,207,0,,207
 core_stranger.cpp_CStranger_renderTransparent_FUN_005c3710,005c3710,core/stranger.cpp,11,0,,11
 core_stranger.cpp_adjustAimAngleForOffset_FUN_005c3750,005c3750,core/stranger.cpp,22,0,,22
 core_stranger.cpp_calculateAimAnglesWithOffset_FUN_005c37e0,005c37e0,core/stranger.cpp,46,0,,46
@@ -6376,7 +6376,7 @@ core_xform.cpp_inverseInPlace_FUN_005f6190,005f6190,core/xform.cpp,17,0,,17
 core_xform.cpp_determinant_FUN_005f61c0,005f61c0,core/xform.cpp,9,0,,9
 core_xform.cpp_inverse_FUN_005f6210,005f6210,core/xform.cpp,97,0,,97
 core_xform.cpp_computeOrthogonalityError_FUN_005f6460,005f6460,core/xform.cpp,54,0,,54
-core_xform.cpp_orthonormalizeMatrix3x3_FUN_005f6690,005f6690,core/xform.cpp,122,0,,122
+core_xform.cpp_orthonormalizeMatrix3x4_FUN_005f6690,005f6690,core/xform.cpp,122,0,,122
 core_xform.cpp_hasNegativeDeterminant_FUN_005f6be0,005f6be0,core/xform.cpp,8,0,,8
 core_xform.cpp_buildRotationX_FUN_005f6c40,005f6c40,core/xform.cpp,30,0,,30
 core_xform.cpp_buildRotationY_FUN_005f6cc0,005f6cc0,core/xform.cpp,31,0,,31

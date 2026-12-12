@@ -12,10 +12,10 @@
 namespace nocturne::engine {
 
 // The keys a manifest takes for its game content, beside its own: the game's strings, then a
-// table for each section, the menus, the HUD, the game's features, the controls, the looks, the
-// loading screens and stories, and the text.
-inline constexpr std::array<std::string_view, 10> kGameContentKeys{
-    "title",    "copyright", "menu",    "hud",  "features",
+// table for each section, the menus, the HUD, the game's features, the sets, the controls, the
+// looks, the loading screens and stories, and the text.
+inline constexpr std::array<std::string_view, 11> kGameContentKeys{
+    "title",    "copyright", "menu",    "hud",  "features", "sets",
     "controls", "looks",     "stories", "text", "weapons"};
 
 // The game content among the table's keys, the others left alone.

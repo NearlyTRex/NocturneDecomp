@@ -1,14 +1,25 @@
 #include "core/hero/hero.h"
 
+#include "common/math/extendedfloat.h"
+#include "common/math/vector3f.h"
 #include "core/actor/actor.h"
+#include "core/actor/actor_functions.h"
 #include "core/actor/actorarchive.h"
+#include "core/actor/actorset.h"
 #include "core/actor/demonactortype.h"
+#include "core/charactr/deathstate.h"
 #include "core/charactr/healthbarmode.h"
+#include "core/enemy/enemy.h"
 #include "core/game/game.h"
 #include "core/hero/herocontroltype.h"
 #include "core/hero/herotask.h"
+#include "core/mobster/mobster.h"
+#include "core/motion/motionlist.h"
+#include "core/skeleton/deformablemodelinstance.h"
 #include "engine/package/gamecontent.h"
 
+#include <array>
+#include <cstddef>
 #include <format>
 #include <string>
 
@@ -35,6 +46,16 @@ constexpr int kNoSecondGrabberVersion = 8;
 constexpr int kKeyCountVersion = 10;
 constexpr int kNoKeyNamesVersion = 11;
 constexpr int kKeyNameCount = 32;
+// A hero's own cylinder, 6 units tall.
+constexpr CCharacter::SCollisionCylinder kHeroCylinder{.radius = 0.9F, .bottom = 1.6F, .top = 6.0F};
+constexpr float kHeroGroundProbeRadius = 0.6F;
+// A hero is always near enough a hero to move.
+constexpr CCharacter::SDetectionRange kHeroDetectionRange{.min = 1e6F, .max = 1e6F};
+// closestEnemy's distance when it finds none, the most points an actor gives to aim at, and how
+// much more a difference in height counts than one across.
+constexpr float kNoEnemyDistance = 9999.9F;
+constexpr std::size_t kMaxTargetPoints = 10;
+constexpr double kHeightWeight = 2.0;
 
 } // namespace
 
@@ -43,8 +64,8 @@ constinit const CDemonActorType CHero::kType =
     makeActorType("CHero", &CCharacter::kType, nullptr, kVersion);
 
 // deferred: the path map and input, the inventory's owner, and the defaults the constructor gives
-//   the collision, invincibility, aiming, nearby actor, target and flame fields, with the steps
-//   that read them
+//   invincibility, aiming, nearby actor, target and flame fields, with the
+//   steps that read them
 // deferred: creating the default weapon, with the weapon classes
 // deferred: a hero breaking out of a non-scripted grab after 1.5 s held, steered through STAND
 //   into GETGRABBED, then ESCAPEGRAB or PUSHOFF, released once neither is blended in, with fire
@@ -88,9 +109,12 @@ constinit const CDemonActorType CHero::kType =
 // and BW3's constructors set it.
 // nocedit 0x004f2340
 CHero::CHero(CActor &classes)
-    : CCharacter(classes),
+    : CCharacter(classes), classes_(classes), path_map_(classes.getPathMaps()),
       inventory_(classes.getGame().getContent().inventory_detail_view.value_or(false)) {
     setHealthBarMode(EHealthBarMode::kWhenHurt);
+    setCollisionCylinder(kHeroCylinder);
+    setGroundProbeRadius(kHeroGroundProbeRadius);
+    setDetectionRange(kHeroDetectionRange);
 }
 
 // The model is found before the character is set up, and so found twice.
@@ -230,6 +254,94 @@ CDemonActor *CHero::getPushedObject() const {
 
 EHeroTask CHero::getAiTask() const {
     return ai_task_;
+}
+
+// nocedit 0x004f2870
+// nocturne 0x004b4c00
+// bw1 0x004ead80
+// bw2 0x004ce9c0
+// bw3 0x004d2a70
+CPathMap *CHero::getPathMap() {
+    return &path_map_;
+}
+
+// A hero being grabbed is stood up, then let go of; one whose model isn't loaded is only let go
+// of. The original also checked the hero was still a live actor. BW1 also printed who had held
+// it.
+// nocedit 0x004f29b0
+// nocturne 0x004b4d50
+// bw1 0x004eaf20
+// bw2 0x004ceb80
+// bw3 0x004d2c20
+void CHero::releaseFromGrab() {
+    CDeformableModelInstance &model = getModel();
+    if (const CMotionList *motions = model.getMotionList(); motions != nullptr) {
+        const int grabbed = motions->findStateIndex("GETGRABBED", false);
+        if (grabbed >= 0 && model.getStateBlendWeight(grabbed) > 0.0F) {
+            model.setDesiredStateByName("STAND", true);
+        }
+    }
+    CCharacter::releaseFromGrab();
+}
+
+// nocedit 0x004f3930
+// nocturne 0x004b5cd0
+// bw1 0x004ec320
+// bw2 0x004d0090
+// bw3 0x004d4200
+void CHero::setAiTask(EHeroTask ai_task) {
+    ai_task_ = ai_task;
+    player_input_ = {};
+}
+
+void CHero::setControlType(EHeroControlType control_type) {
+    control_type_ = control_type;
+}
+
+// A mobster in a car is passed over. The original also passed over vehicles, which the set's
+// enemies never are. The squared distance is held to the 9999.9 the search starts at.
+// unverified: BW1-3 round each difference to a float before squaring it, where nocedit keeps the
+//   height's and depth's unrounded; which lands nearer the exact distance, with the machine-code
+//   oracle
+// nocedit 0x004f3960
+// bw1 0x004ec350
+// bw2 0x004d00c0
+// bw3 0x004d4230
+CEnemy *CHero::closestEnemy(float *out_distance) {
+    *out_distance = kNoEnemyDistance;
+    CEnemy *closest = nullptr;
+    const common::CVector3f &here = getLocation().position;
+    for (CEnemy *enemy : classes_.getSet().getEnemies()) {
+        const auto *mobster = castToClass<CMobster>(enemy);
+        if ((mobster != nullptr && mobster->getVehicle() != nullptr) ||
+            enemy->getDeathState() != EDeathState::DEATH_STATE_ALIVE ||
+            enemy->shouldIgnoreForTargeting() != 0) {
+            continue;
+        }
+        std::array<common::CVector3f, kMaxTargetPoints> target_points{};
+        if (enemy->getTargetPoints(target_points.data()) <= 0) {
+            continue;
+        }
+        const common::CVector3f &there = enemy->getLocation().position;
+        const auto across = common::CExtendedFloat(
+            (common::CExtendedFloat(here.x) - common::CExtendedFloat(there.x)).toFloat());
+        const common::CExtendedFloat height =
+            (common::CExtendedFloat(here.y) - common::CExtendedFloat(there.y)) *
+            common::CExtendedFloat(kHeightWeight);
+        const common::CExtendedFloat depth =
+            common::CExtendedFloat(here.z) - common::CExtendedFloat(there.z);
+        const common::CExtendedFloat squared = (height * common::CExtendedFloat(height.toFloat())) +
+                                               (across * across) +
+                                               (depth * common::CExtendedFloat(depth.toFloat()));
+        if (!(squared >= common::CExtendedFloat(*out_distance))) {
+            *out_distance = squared.toFloat();
+            closest = enemy;
+        }
+    }
+    if (closest != nullptr) {
+        *out_distance = common::CExtendedFloat(*out_distance).sqrt().toFloat();
+    }
+    return closest;
 }
 
 EGasMaskState CHero::getGasMaskState() const {

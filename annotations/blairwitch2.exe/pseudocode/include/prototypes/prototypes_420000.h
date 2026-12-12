@@ -72,7 +72,7 @@ void __cdecl core_charactr_cpp_CCharacter_kill_FUN_00423900(CCharacter *this_ptr
 void __cdecl core_charactr_cpp_CCharacter_applyDamage_FUN_004239b0(CCharacter *this_ptr,int damage_type,float damage_amount);
 void __cdecl core_charactr_cpp_CCharacter_applyGravity_FUN_00423a10(CCharacter *this_ptr,float delta_time);
 void __cdecl core_charactr_cpp_CCharacter_moveAndCollide_FUN_00423a60(CCharacter *this_ptr,CVector3f *velocity);
-int __cdecl core_charactr_cpp_CCharacter_isOnGround_FUN_00424430(CCharacter *this_ptr);
+int __cdecl core_charactr_cpp_CCharacter_needsPhysicsUpdate_FUN_00424430(CCharacter *this_ptr);
 void __cdecl core_charactr_cpp_CCharacter_preProcess_FUN_00424470(CCharacter *this_ptr);
 int __cdecl core_charactr_cpp_CCharacter_processCharacter_FUN_004244b0(CCharacter *this_ptr,float delta_time);
 void __cdecl core_charactr_cpp_applyFacePartToHead_FUN_004246e0(CDeformableModel *model,int head_part_index,int face_part_index);
@@ -139,7 +139,7 @@ void __cdecl core_charactr_cpp_CCharacter_findSomethingToLookAt_FUN_00429420(CCh
 void __cdecl core_charactr_cpp_CCharacter_applyLookAt_FUN_00429b40(CCharacter *this_ptr);
 void __cdecl core_charactr_cpp_CCharacter_setLookAtTarget_FUN_00429c60(CCharacter *this_ptr,CDemonActor *target);
 void __cdecl core_charactr_cpp_CCharacter_calculateChecksum_FUN_00429c70(CCharacter *this_ptr,uint *out_crc);
-int __cdecl core_charactr_cpp_CCharacter_canLookAt_FUN_00429ce0(CCharacter *this_ptr);
+int __cdecl core_charactr_cpp_CCharacter_isInMotion_FUN_00429ce0(CCharacter *this_ptr);
 void __cdecl core_charactr_cpp_CCharacter_setOrientation_FUN_00429d60(CCharacter *this_ptr,UOrientationVector *orientation);
 void __cdecl core_charactr_cpp_CCharacter_spawnFlies_FUN_00429e60(CCharacter *this_ptr,int fly_count,float spawn_radius);
 void __cdecl core_charactr_cpp_CCharacter_applyGestureLookAt_FUN_00429e90(CCharacter *this_ptr,float delta_time);

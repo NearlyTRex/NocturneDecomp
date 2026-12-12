@@ -228,7 +228,7 @@ void __cdecl core_tvbat_cpp_CTVBat_process_FUN_005a4260(CTVBat *this_ptr,float d
         fStack_14c = (pCVar8->base).base.location.position.y;
         fStack_148 = (pCVar8->base).base.location.position.z;
       }
-      fStack_18 = (float)((this_ptr->base).base.base.direction_hint % 8 + -4);
+      fStack_18 = (float)((this_ptr->base).base.base.set_list_index % 8 + -4);
       fStack_14c = (float)(int)fStack_18 * (float)0.5 +
                    this_ptr->height_offset + (float)4 + fStack_14c;
       goto LAB_005a437b;

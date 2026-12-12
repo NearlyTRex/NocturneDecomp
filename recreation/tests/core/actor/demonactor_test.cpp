@@ -6,18 +6,27 @@
 #include "core/actor/actor.h"
 #include "core/actor/actor_functions.h"
 #include "core/actor/actorarchive.h"
+#include "core/actor/collisioninfo.h"
+#include "core/actor/collisiontype.h"
 #include "core/actor/demonactor.h"
 #include "core/actor/demonactortype.h"
+#include "core/actor/groundtype.h"
 #include "core/box/boundingbox3d.h"
 #include "core/game/game.h"
+#include "core/platfrm/platform.h"
 #include "tests/mocks/common/vector3fequal.h"
+#include "tests/mocks/core/fakeactormission.h"
+#include "tests/mocks/core/fakeactorset.h"
 #include "tests/mocks/core/gameparts.h"
 #include "tests/mocks/core/mockactorlookup.h"
+#include "tests/mocks/core/mockactorsounds.h"
 #include "tests/mocks/core/mockdeformablemodels.h"
 #include "tests/mocks/core/mockeventconditions.h"
 #include "tests/mocks/core/mockkeyframedmodels.h"
+#include "tests/mocks/core/renderownersstandin.h"
 #include "tests/mocks/core/testactor.h"
 #include "tests/mocks/engine/mockgameclock.h"
+#include "tests/mocks/sound/mocksfxplayer.h"
 
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
@@ -36,6 +45,8 @@
 namespace nocturne::core {
 namespace {
 
+using ::testing::_;
+using ::testing::Return;
 using ::testing::StrEq;
 using ::testing::ThrowsMessage;
 
@@ -50,9 +61,10 @@ TEST(CDemonActor, IsAbstract) {
 TEST(CDemonActor, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CDemonActor::setup), void (CDemonActor::*)()>);
     static_assert(std::is_same_v<decltype(&CDemonActor::process), void (CDemonActor::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CDemonActor::renderOpaque), int (CDemonActor::*)()>);
-    static_assert(
-        std::is_same_v<decltype(&CDemonActor::renderTransparent), int (CDemonActor::*)()>);
+    static_assert(std::is_same_v<decltype(&CDemonActor::renderOpaque),
+                                 int (CDemonActor::*)(const SActorRenderOwners &)>);
+    static_assert(std::is_same_v<decltype(&CDemonActor::renderTransparent),
+                                 int (CDemonActor::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CDemonActor::renderBackground),
                                  void (CDemonActor::*)(int, const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CDemonActor::getBoundingBox),
@@ -60,10 +72,10 @@ TEST(CDemonActor, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CDemonActor::processFootstep),
                                  std::uint32_t (CDemonActor::*)(float)>);
     static_assert(std::is_same_v<decltype(&CDemonActor::processFootstepAtOffset),
-                                 std::uint32_t (CDemonActor::*)(common::CVector3f *, float)>);
-    static_assert(
-        std::is_same_v<decltype(&CDemonActor::handleFootstep),
-                       std::uint32_t (CDemonActor::*)(common::CVector3f *, EGroundType, float)>);
+                                 std::uint32_t (CDemonActor::*)(const common::CVector3f &, float)>);
+    static_assert(std::is_same_v<decltype(&CDemonActor::handleFootstep),
+                                 std::uint32_t (CDemonActor::*)(const common::CVector3f &,
+                                                                EGroundType, float)>);
     static_assert(
         std::is_same_v<decltype(&CDemonActor::playSound), std::uint32_t (CDemonActor::*)(char *)>);
     static_assert(std::is_same_v<decltype(&CDemonActor::playAmbientSound),
@@ -87,7 +99,7 @@ TEST(CDemonActor, PublicInterface) {
                                  int (CDemonActor::*)(common::CVector3f *)>);
     static_assert(
         std::is_same_v<decltype(&CDemonActor::renderTargetPoints), void (CDemonActor::*)()>);
-    static_assert(std::is_same_v<decltype(&CDemonActor::canLookAt), int (CDemonActor::*)()>);
+    static_assert(std::is_same_v<decltype(&CDemonActor::isInMotion), int (CDemonActor::*)()>);
     static_assert(std::is_same_v<decltype(&CDemonActor::evaluateTriggerCondition),
                                  float (CDemonActor::*)(CDemonActor *, common::CVector3f *)>);
     static_assert(
@@ -172,7 +184,7 @@ TEST(CDemonActor, PublicInterface) {
                                                                      common::CVector3f *)>);
     static_assert(
         std::is_same_v<decltype(&CDemonActor::getWorldBoundingBox),
-                       CBoundingBox3D *(CDemonActor::*)(CBoundingBox3D *, SCollisionInfo *, int)>);
+                       CBoundingBox3D (CDemonActor::*)(const SCollisionInfo &, ECollisionType)>);
     static_assert(std::is_same_v<decltype(&CDemonActor::rayIntersect),
                                  float (CDemonActor::*)(common::CVector3f *, common::CVector3f *,
                                                         SActorRayHit *, SCollisionInfo *, int,
@@ -188,6 +200,11 @@ TEST(CDemonActor, ItsRecordIsAnAbstractBaseClass) {
     EXPECT_EQ(CDemonActor::kType.factory_func, nullptr);
     EXPECT_EQ(CDemonActor::kType.latest_version, 7);
     EXPECT_EQ(CDemonActor::kType.name_hash, hashClassName("CDemonActor"));
+}
+
+TEST(CDemonActor, AnActorIsThereToAimAt) {
+    CTestActor actor(kTestBaseType);
+    EXPECT_EQ(actor.shouldIgnoreForTargeting(), 0);
 }
 
 TEST(CDemonActor, AnActorStartsWithNoName) {
@@ -223,11 +240,93 @@ protected:
     ::testing::NiceMock<MockDeformableModels> models_;
     ::testing::NiceMock<MockKeyFramedModels> keyframed_models_;
     ::testing::NiceMock<MockEventConditions> actor_events_;
-    CActor classes_{game_, crt_, models_, keyframed_models_, actor_events_};
+    CFakeActorSet actor_set_;
+    CFakeActorMission actor_mission_;
+    ::testing::NiceMock<sound::MockSfxPlayer> actor_sfx_;
+    ::testing::NiceMock<MockActorSounds> actor_sounds_;
+    CActor classes_{game_,      crt_,           models_,    keyframed_models_, actor_events_,
+                    actor_set_, actor_mission_, actor_sfx_, actor_sounds_};
     ::testing::NiceMock<MockActorLookup> actors_;
     const SActorArchiveOwners owners_{
         .actor_classes = classes_, .actors = actors_, .crt_random = crt_};
 };
+
+using CDemonActorSoundTest = CDemonActorLoadTest;
+
+TEST_F(CDemonActorSoundTest, ASoundPlaysWhereTheActorIsAsItStarts) {
+    CTestActor actor(kTestLeafType, classes_);
+    actor.setLocation({.position = {.x = 1.0F, .y = 2.0F, .z = 3.0F}});
+    std::string heard;
+    common::CVector3f where;
+    EXPECT_CALL(actor_sounds_, playActorSound(&actor, _, _))
+        .WillOnce(
+            [&](const CDemonActor *, std::string_view name, const common::CVector3f &position) {
+                heard = name;
+                where = position;
+                return 7U;
+            });
+    std::string name = "creak";
+    EXPECT_EQ(actor.playSound(name.data()), 7U);
+    EXPECT_EQ(heard, "creak");
+    EXPECT_TRUE(common::isSameVector(where, {.x = 1.0F, .y = 2.0F, .z = 3.0F}));
+}
+
+TEST_F(CDemonActorSoundTest, AnAmbientSoundFollowsTheActor) {
+    CTestActor actor(kTestLeafType, classes_);
+    EXPECT_CALL(actor_sounds_,
+                playTrackedActorSound(&actor, StrEq("hum"), &actor.getLocation().position))
+        .WillOnce(Return(8U));
+    std::string name = "hum";
+    EXPECT_EQ(actor.playAmbientSound(name.data()), 8U);
+}
+
+TEST_F(CDemonActorSoundTest, ADelayedSoundPlaysWhereTheActorIsAsItStarts) {
+    CTestActor actor(kTestLeafType, classes_);
+    actor.setLocation({.position = {.x = 4.0F}});
+    common::CVector3f where;
+    EXPECT_CALL(actor_sounds_, playActorPositionalSoundWithDelay(&actor, StrEq("thud"), _, 0.5F))
+        .WillOnce(
+            [&](const CDemonActor *, std::string_view, const common::CVector3f &position, float) {
+                where = position;
+                return 9U;
+            });
+    std::string name = "thud";
+    EXPECT_EQ(actor.playSoundWithDelay(name.data(), 0.5F), 9U);
+    EXPECT_TRUE(common::isSameVector(where, {.x = 4.0F}));
+}
+
+TEST_F(CDemonActorSoundTest, ADelayedAmbientSoundFollowsTheActor) {
+    CTestActor actor(kTestLeafType, classes_);
+    EXPECT_CALL(actor_sounds_, playTrackedActorSoundWithDelay(&actor, StrEq("drone"),
+                                                              &actor.getLocation().position, 0.25F))
+        .WillOnce(Return(10U));
+    std::string name = "drone";
+    EXPECT_EQ(actor.playAmbientSoundWithDelay(name.data(), 0.25F), 10U);
+}
+
+TEST_F(CDemonActorSoundTest, AnActorGoingUnbindsItsSounds) {
+    std::optional<CTestActor> actor(std::in_place, kTestLeafType, classes_);
+    const CDemonActor *gone = &*actor;
+    EXPECT_CALL(actor_sounds_, unbindActorSounds(::testing::Ref(*gone)));
+    actor.reset();
+}
+
+// Its class's constructor isn't ported, so it can't have played any.
+TEST_F(CDemonActorSoundTest, AnActorMadeWithoutTheClassesUnbindsNothing) {
+    EXPECT_CALL(actor_sounds_, unbindActorSounds).Times(0);
+    {
+        const CTestActor actor(kTestLeafType);
+    }
+}
+
+TEST(CDemonActor, AnActorMadeWithoutTheClassesCantPlayASound) {
+    CTestActor actor(kTestLeafType);
+    actor.setActorName("Crate 1");
+    std::string name = "creak";
+    EXPECT_THAT([&] { static_cast<void>(actor.playSound(name.data())); },
+                ThrowsMessage<common::CFatalError>(
+                    StrEq("Crate 1 plays no sounds until its constructor is ported")));
+}
 
 // The class's fields come between the tags, read by archive().
 TEST_F(CDemonActorLoadTest, LoadingReadsTheNameFromTheStartTagAndTheFieldsBetween) {
@@ -283,6 +382,11 @@ TEST_F(CDemonActorLoadTest, AnEndTagForAnotherClassOrActorIsFatal) {
     }
 }
 
+TEST(CDemonActor, AnActorKeepsNoPathMap) {
+    CTestActor actor(kTestLeafType);
+    EXPECT_EQ(actor.CDemonActor::getPathMap(), nullptr);
+}
+
 TEST(CDemonActor, SettingUpBringsItsAnglesToWithinPi) {
     CTestActor actor(kTestLeafType);
     actor.setOrientation({.x = 4.0F, .y = -1.0F, .z = -7.0F});
@@ -310,6 +414,21 @@ TEST(CDemonActor, ALocalPointIsTurnedAsLastUpdatedThenMovedToTheActor) {
     EXPECT_EQ(world.y, turned.y + 2.0F);
     EXPECT_EQ(world.z, turned.z + 3.0F);
     EXPECT_NEAR(std::abs(turned.y), 1.0F, 1e-6F);
+}
+
+TEST(CDemonActor, AWorldPointIsMovedFromTheActorThenTurnedBack) {
+    CTestActor actor(kTestLeafType);
+    actor.setLocation({.position = {.x = 1.0F, .y = 2.0F, .z = 3.0F}});
+    actor.setOrientation({.z = std::numbers::pi_v<float> / 2.0F});
+    actor.updateOrientationMatrix();
+    common::CVector3f world{.x = 1.0F, .y = 3.0F, .z = 3.0F};
+    common::CVector3f local;
+    EXPECT_EQ(actor.worldToLocalPoint(&local, &world), &local);
+    common::CMatrix3x3f turn;
+    turn.buildRotationMatrix({.z = std::numbers::pi_v<float> / 2.0F});
+    const common::CVector3f expected = turn.transformVectorTranspose({.y = 1.0F});
+    EXPECT_TRUE(local.equals(expected));
+    EXPECT_NEAR(std::abs(local.x), 1.0F, 1e-6F);
 }
 
 // The area is kept; the turn is brought within pi and taken at once.
@@ -343,49 +462,220 @@ TEST(CDemonActor, AnActorWithNoShapeIsAnEightUnitBoxOnItsFeet) {
     EXPECT_THAT(box.max, ::testing::FieldsAre(4.0F, 8.0F, 4.0F));
 }
 
+TEST(CDemonActor, AnActorOfItsOwnIsMetAsItsBoxOnDefaultGround) {
+    CTestActor actor(kTestLeafType);
+    SCollisionInfo collision_info;
+    EXPECT_EQ(actor.CDemonActor::getCollisionType(&collision_info), ECollisionType::kMesh);
+    EXPECT_EQ(actor.CDemonActor::getGroundType(), EGroundType::kDefault);
+}
+
+TEST(CDemonActor, ACylindersBoxIsItsRadiusAcrossFromItsBottomToItsTop) {
+    CTestActor actor(kTestLeafType);
+    actor.setLocation({.position = {.x = 1.0F, .y = 2.0F, .z = 3.0F}});
+    const SCollisionInfo collision_info{
+        .cylinder_bottom_y = 0.5F, .cylinder_top_y = 3.0F, .cylinder_radius = 1.0F};
+    const CBoundingBox3D box = actor.getWorldBoundingBox(collision_info, ECollisionType::kCylinder);
+    EXPECT_THAT(box.min, ::testing::FieldsAre(0.0F, 2.5F, 2.0F));
+    EXPECT_THAT(box.max, ::testing::FieldsAre(2.0F, 5.0F, 4.0F));
+}
+
+TEST(CDemonActor, AMeshOrCustomShapesBoxIsItsOwnAboutTheActor) {
+    CTestActor actor(kTestLeafType);
+    actor.setLocation({.position = {.x = 1.0F, .y = 2.0F, .z = 3.0F}});
+    actor.updateOrientationMatrix();
+    for (const ECollisionType type : {ECollisionType::kMesh, ECollisionType::kCustom}) {
+        const CBoundingBox3D box = actor.getWorldBoundingBox({}, type);
+        EXPECT_THAT(box.min, ::testing::FieldsAre(-3.0F, 2.0F, -1.0F));
+        EXPECT_THAT(box.max, ::testing::FieldsAre(5.0F, 10.0F, 7.0F));
+    }
+}
+
+// A quarter turn about z lays the eight-unit box on its side, its height across x.
+TEST(CDemonActor, AMeshsBoxIsTurnedWithTheActor) {
+    CTestActor actor(kTestLeafType);
+    actor.setOrientation({.z = std::numbers::pi_v<float> / 2.0F});
+    actor.updateOrientationMatrix();
+    const CBoundingBox3D box = actor.getWorldBoundingBox({}, ECollisionType::kMesh);
+    EXPECT_NEAR(box.max.x - box.min.x, 8.0F, 1e-5F);
+    EXPECT_NEAR(box.max.y - box.min.y, 8.0F, 1e-5F);
+    EXPECT_NEAR(std::abs(box.min.y + box.max.y), 0.0F, 1e-5F);
+}
+
+TEST(CDemonActor, AnActorMetAsNothingIsPutFarOutOfTheWay) {
+    CTestActor actor(kTestLeafType);
+    const CBoundingBox3D box = actor.getWorldBoundingBox({}, ECollisionType::kNone);
+    EXPECT_THAT(box.min, ::testing::FieldsAre(1e8F, 1e8F, 1e8F));
+    EXPECT_THAT(box.max, ::testing::FieldsAre(1e8F, 1e8F, 1e8F));
+}
+
+TEST(CDemonActor, AnActorStandsOnNoPlatformAndIsCarriedByNone) {
+    CTestActor actor(kTestLeafType);
+    EXPECT_EQ(actor.getStandingPlatform(), nullptr);
+    EXPECT_THAT(actor.getPlatformPositionDelta(), ::testing::FieldsAre(0.0F, 0.0F, 0.0F));
+    actor.setPlatformDeltas({.x = 1.0F, .y = 2.0F, .z = 3.0F}, {.y = 0.5F});
+    EXPECT_THAT(actor.getPlatformPositionDelta(), ::testing::FieldsAre(1.0F, 2.0F, 3.0F));
+    EXPECT_THAT(actor.getPlatformOrientationDelta(), ::testing::FieldsAre(0.0F, 0.5F, 0.0F));
+}
+
+TEST(CDemonActor, AnActorMadeWithoutTheClassesCantLookForItsGround) {
+    CTestActor actor(kTestLeafType);
+    actor.setActorName("Crate 1");
+    EXPECT_THAT([&] { static_cast<void>(actor.cylinderGroundCheck(1.0F, nullptr)); },
+                ThrowsMessage<common::CFatalError>(
+                    StrEq("Crate 1 is in no set until its constructor is ported")));
+}
+
+using CDemonActorGroundTest = CDemonActorLoadTest;
+
+TEST_F(CDemonActorGroundTest, TheGroundIsLookedForUnderTheActorPassingItByAndTheSetIsPutBack) {
+    CTestActor actor(kTestLeafType, classes_);
+    actor.setLocation({.position = {.x = 1.0F, .y = 2.0F, .z = 3.0F}});
+    actor_set_.setGround(-4.0F, nullptr, {.y = 1.0F});
+    common::CVector3f normal;
+    EXPECT_EQ(actor.cylinderGroundCheck(0.75F, &normal), -4.0F);
+    EXPECT_THAT(normal, ::testing::FieldsAre(0.0F, 1.0F, 0.0F));
+    ASSERT_EQ(actor_set_.getGroundProbes().size(), 1U);
+    EXPECT_THAT(actor_set_.getGroundProbes()[0].position, ::testing::FieldsAre(1.0F, 2.0F, 3.0F));
+    EXPECT_EQ(actor_set_.getGroundProbes()[0].radius, 0.75F);
+    EXPECT_THAT(actor_set_.getIgnored(), ::testing::ElementsAre(&actor));
+    EXPECT_EQ(actor_set_.getCollisionsEnabled(), 1);
+    EXPECT_EQ(actor_set_.getRaytraceStateDepth(), 0);
+    EXPECT_EQ(actor.getStandingPlatform(), nullptr);
+}
+
+TEST_F(CDemonActorGroundTest, AnActorOnAPlatformStandsOnIt) {
+    CTestActor actor(kTestLeafType, classes_);
+    CPlatform platform{classes_};
+    actor_set_.setGround(1.0F, &platform, {.y = 1.0F});
+    static_cast<void>(actor.cylinderGroundCheck(0.75F, nullptr));
+    EXPECT_EQ(actor.getStandingPlatform(), &platform);
+}
+
+TEST_F(CDemonActorGroundTest, AnActorOnAnotherActorStandsOnNoPlatform) {
+    CTestActor actor(kTestLeafType, classes_);
+    CTestActor crate(kTestLeafType, classes_);
+    actor_set_.setGround(1.0F, &crate, {.y = 1.0F});
+    static_cast<void>(actor.cylinderGroundCheck(0.75F, nullptr));
+    EXPECT_EQ(actor.getStandingPlatform(), nullptr);
+}
+
+using CDemonActorFootstepTest = CDemonActorLoadTest;
+
+// A step's sound, as its name and where it plays.
+struct SHeardStep {
+    std::string name;
+    common::CVector3f position;
+};
+
+// The set's ground under the actor is wood; the step is heard and played as handle 9.
+TEST_F(CDemonActorFootstepTest, AStepSoundsOnTheGroundUnderTheActor) {
+    CTestActor actor(kTestLeafType, classes_);
+    actor.setLocation({.position = {.x = 1.0F, .y = 2.0F, .z = 3.0F}});
+    actor_set_.setProbeResults({{.height = 0.0F, .ground_type = 7}});
+    SHeardStep heard;
+    EXPECT_CALL(actor_sounds_, playActorSound(&actor, _, _))
+        .WillOnce([&](const CDemonActor *, std::string_view name, const common::CVector3f &at) {
+            heard = {.name = std::string(name), .position = at};
+            return 9U;
+        });
+    EXPECT_EQ(actor.processFootstep(1.7F), 9U);
+    EXPECT_EQ(heard.name, "footstep-str-!-wd-?.wav @ 1.700000");
+    EXPECT_THAT(heard.position, ::testing::FieldsAre(1.0F, 2.0F, 3.0F));
+    ASSERT_EQ(actor_set_.getGroundProbes().size(), 1U);
+    EXPECT_EQ(actor_set_.getGroundProbes()[0].radius, 0.0F);
+    EXPECT_THAT(actor_set_.getIgnored(), ::testing::IsEmpty());
+    EXPECT_EQ(actor_set_.getInits(), 1);
+}
+
+// Within 100 of the camera it is heard; past that it isn't looked for.
+TEST_F(CDemonActorFootstepTest, AStepFurtherThanAHundredFromTheCameraIsntHeard) {
+    CTestActor actor(kTestLeafType, classes_);
+    EXPECT_CALL(actor_sounds_, playActorSound).WillOnce(Return(4U));
+    actor_set_.setCameraPosition({.x = 100.0F});
+    EXPECT_EQ(actor.processFootstep(1.0F), 4U);
+    actor_set_.setCameraPosition({.y = 100.5F});
+    EXPECT_EQ(actor.processFootstep(1.0F), 0U);
+    EXPECT_EQ(actor.processFootstepAtOffset({}, 1.0F), 0U);
+    EXPECT_EQ(actor.handleFootstep({}, EGroundType::kDirt, 1.0F), 0U);
+    EXPECT_EQ(actor_set_.getGroundProbes().size(), 1U);
+}
+
+// The point is in the actor's frame; its ground counts unless it is more than a unit below the
+// actor's, when the actor's does.
+TEST_F(CDemonActorFootstepTest, AStepAtAPointSoundsOnItsGroundUnlessThatIsFarBelow) {
+    CTestActor actor(kTestLeafType, classes_);
+    actor.setLocation({.position = {.x = 10.0F}});
+    actor.setOrientation({.y = std::numbers::pi_v<float>});
+    actor.updateOrientationMatrix();
+    std::vector<SHeardStep> heard;
+    EXPECT_CALL(actor_sounds_, playActorSound(&actor, _, _))
+        .Times(2)
+        .WillRepeatedly(
+            [&](const CDemonActor *, std::string_view name, const common::CVector3f &at) {
+                heard.push_back({.name = std::string(name), .position = at});
+                return 1U;
+            });
+    actor_set_.setProbeResults({{.height = -1.0F, .ground_type = 3},
+                                {.height = 0.0F, .ground_type = 7},
+                                {.height = -1.5F, .ground_type = 3},
+                                {.height = 0.0F, .ground_type = 7}});
+    EXPECT_EQ(actor.processFootstepAtOffset({.x = 1.0F, .z = 2.0F}, 1.0F), 1U);
+    EXPECT_EQ(actor.processFootstepAtOffset({.x = 1.0F, .z = 2.0F}, 1.0F), 1U);
+    ASSERT_EQ(heard.size(), 2U);
+    EXPECT_EQ(heard[0].name, "footstep-str-!-dt-?.wav @ 1.000000");
+    EXPECT_EQ(heard[1].name, "footstep-str-!-wd-?.wav @ 1.000000");
+    EXPECT_NEAR(heard[0].position.x, 9.0F, 1e-5F);
+    EXPECT_NEAR(heard[0].position.z, -2.0F, 1e-5F);
+    ASSERT_EQ(actor_set_.getGroundProbes().size(), 4U);
+    EXPECT_NEAR(actor_set_.getGroundProbes()[0].position.x, 9.0F, 1e-5F);
+    EXPECT_THAT(actor_set_.getGroundProbes()[1].position, ::testing::FieldsAre(10.0F, 0.0F, 0.0F));
+    EXPECT_EQ(actor_set_.getInits(), 2);
+}
+
 TEST(CDemonActor, AnActorOfItsOwnDrawsNothingOpaqueOrTinted) {
     CTestActor actor(kTestLeafType);
-    EXPECT_EQ(actor.renderOpaque(), 0);
-    EXPECT_EQ(actor.renderTransparent(), 0);
+    const CRenderOwnersStandIn owners;
+    EXPECT_EQ(actor.renderOpaque(owners.get()), 0);
+    EXPECT_EQ(actor.renderTransparent(owners.get()), 0);
+}
+
+TEST(CDemonActor, AnActorOfItsOwnStaysPutThroughAFrame) {
+    CTestActor actor(kTestLeafType);
+    actor.setOrientation({.x = 0.5F, .y = 1.0F, .z = 1.5F});
+    actor.process(0.1F);
+    EXPECT_THAT(actor.getOrientation(), ::testing::FieldsAre(0.5F, 1.0F, 1.5F));
+    EXPECT_THAT(actor.getLocation().position, ::testing::FieldsAre(0.0F, 0.0F, 0.0F));
+}
+
+TEST(CDemonActor, AnActorOfItsOwnCantBePickedUp) {
+    CTestActor actor(kTestLeafType);
+    CTestActor picker(kTestLeafType);
+    EXPECT_EQ(actor.canPickup(&picker), 0);
+}
+
+TEST(CDemonActor, AnActorOfItsOwnIsNeverInMotion) {
+    CTestActor actor(kTestLeafType);
+    EXPECT_EQ(actor.isInMotion(), 0);
 }
 
 // Each quits, naming itself, until its function is ported.
 TEST(CDemonActor, TheFunctionsNotPortedYetQuit) {
     CTestActor actor(kTestLeafType);
     const std::vector<std::pair<std::string_view, std::function<void()>>> calls = {
-        {"process", [&] { actor.process(0.0F); }},
-        {"processFootstep", [&] { static_cast<void>(actor.processFootstep(0.0F)); }},
-        {"processFootstepAtOffset",
-         [&] { static_cast<void>(actor.processFootstepAtOffset(nullptr, 0.0F)); }},
-        {"handleFootstep",
-         [&] { static_cast<void>(actor.handleFootstep(nullptr, EGroundType{}, 0.0F)); }},
-        {"playSound", [&] { static_cast<void>(actor.playSound(nullptr)); }},
-        {"playAmbientSound", [&] { static_cast<void>(actor.playAmbientSound(nullptr)); }},
-        {"playSoundWithDelay", [&] { static_cast<void>(actor.playSoundWithDelay(nullptr, 0.0F)); }},
-        {"playAmbientSoundWithDelay",
-         [&] { static_cast<void>(actor.playAmbientSoundWithDelay(nullptr, 0.0F)); }},
-        {"getCollisionType",
-         [&] { static_cast<void>(actor.CDemonActor::getCollisionType(nullptr)); }},
-        {"cylinderGroundCheck",
-         [&] { static_cast<void>(actor.cylinderGroundCheck(0.0F, nullptr)); }},
-        {"getGroundType", [&] { static_cast<void>(actor.getGroundType()); }},
         {"getBlockVirtualDirectorFlag",
          [&] { static_cast<void>(actor.getBlockVirtualDirectorFlag()); }},
         {"allowBulletHoles", [&] { static_cast<void>(actor.allowBulletHoles()); }},
         {"getTargetPoints", [&] { static_cast<void>(actor.getTargetPoints(nullptr)); }},
         {"renderTargetPoints", [&] { actor.renderTargetPoints(); }},
-        {"canLookAt", [&] { static_cast<void>(actor.canLookAt()); }},
         {"evaluateTriggerCondition",
          [&] { static_cast<void>(actor.evaluateTriggerCondition(nullptr, nullptr)); }},
         {"processActionButton", [&] { static_cast<void>(actor.processActionButton()); }},
         {"onPickup", [&] { actor.onPickup(nullptr); }},
-        {"shouldIgnoreForTargeting", [&] { static_cast<void>(actor.shouldIgnoreForTargeting()); }},
         {"getAllowedMeleeAttackTypes",
          [&] { static_cast<void>(actor.getAllowedMeleeAttackTypes()); }},
         {"processMeleeHit", [&] { static_cast<void>(actor.processMeleeHit(0)); }},
         {"fillAttackDamageInfo", [&] { actor.fillAttackDamageInfo(0, nullptr, nullptr); }},
         {"playAttackHitEffects", [&] { actor.playAttackHitEffects(0, nullptr, nullptr); }},
-        {"canPickup", [&] { static_cast<void>(actor.canPickup(nullptr)); }},
         {"pickup", [&] { actor.pickup(nullptr); }},
         {"onDropped", [&] { actor.onDropped(nullptr); }},
         {"drop", [&] { actor.drop(nullptr, nullptr); }},
@@ -406,10 +696,9 @@ TEST(CDemonActor, TheFunctionsNotPortedYetQuit) {
         {"customIntersectCylinderXZ", [&] { actor.customIntersectCylinderXZ(nullptr); }},
         {"customGetFloorHeight",
          [&] { static_cast<void>(actor.customGetFloorHeight(nullptr, 0.0F, nullptr)); }},
-        {"getPathMap", [&] { static_cast<void>(actor.getPathMap()); }},
         {"calculateChecksum", [&] { actor.calculateChecksum(nullptr); }},
     };
-    EXPECT_EQ(calls.size(), 42U);
+    EXPECT_EQ(calls.size(), 27U);
     for (const auto &[name, call] : calls) {
         EXPECT_THAT(call, ThrowsMessage<common::CFatalError>(
                               StrEq("CDemonActor::" + std::string(name) + " is not ported yet")));

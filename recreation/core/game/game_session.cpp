@@ -1,13 +1,14 @@
 #include "common/error/error.h"
 #include "common/video/presentation.h"
-#include "core/actor/notported.h"
 #include "core/charactr/deathstate.h"
 #include "core/dcamera/demoncamera.h"
 #include "core/dfont/dfont.h"
 #include "core/dlight/demonlight.h"
 #include "core/fire/fireeffect.h"
 #include "core/frontend.h"
+#include "core/game/automap.h"
 #include "core/game/game.h"
+#include "core/game/saveslots.h"
 #include "core/gore/gore.h"
 #include "core/hero/hero.h"
 #include "core/inv/inventoryassets.h"
@@ -36,6 +37,7 @@
 #include <array>
 #include <format>
 #include <string_view>
+#include <utility>
 
 namespace nocturne::core {
 namespace {
@@ -59,6 +61,8 @@ constexpr float kDeathFadeSeconds = 4.0F;
 constexpr float kDeathFadeBegun = -1.0F;
 // A menu opens with nothing under the cursor.
 constexpr int kNoSelection = -1;
+// How long "Autosaved" shows, as the quick save's message does.
+constexpr float kAutosaveMessageSeconds = 2.0F;
 // The pause menu's lines, Return first; a full letterbox's skip comes after them.
 constexpr std::array<std::string_view, 5> kPauseMenuItems = {"Return", "Options", "Load game",
                                                              "Save game", "Quit"};
@@ -142,11 +146,13 @@ void CGame::setScreenResolutionAndDisplayFangs(const SGameSessionOwners &session
 // A cinematic's skip is forgotten.
 // deferred: forgetting each hero's own light, the Baron's state and a helper's death (the decomp's
 //   hero_light, baron and helper_death resets), with CHero, CBaron and the helper's death hold
-// deferred: starting the session's autosave (the decomp's nocturne_autosave_session_start), with
-//   the autosave poll in the play loop
+// The decomp's autosave (AUTOSAVE): a session no save started, a chained mission's among them, is
+// autosaved once under way, and each cutscene as its letterbox drops. The decomp watched the
+// mission's name and CGame::is_loading, which stays up for the missions a loaded one chains to,
+// so those were never autosaved.
 // Developer mode is on for a session with VELOCITY set, and off for any other.
-// deferred: starting the fire effects, or the master lights' saved states after a load, with
-//   CFireEffect::init and CDemonSet::loadMasterLightStates
+// A loaded save's master lights are set once the scene is.
+// deferred: starting the fire effects when no save's lights are waiting, with CFireEffect::init
 // The original also cleared its one pick list; here each dialog makes its own.
 // The game is made active as a session starts, edit mode left, so the virtual director chooses the
 // first camera for the script's focus; the camera view the game keeps is for when it isn't.
@@ -157,11 +163,10 @@ void CGame::setScreenResolutionAndDisplayFangs(const SGameSessionOwners &session
 // deferred: the network game's mode set to playing, with CNetGame::initializeNetworkToHost
 // deferred: the local hero aiming as the options say, as play starts and as the pause menu
 //   closes, with CStranger::processFrame, CGabriella::updateAimTracking and CScat::updateAiming
-// deferred: the act not yet complete, with finishAct
+// The act is unended as play starts.
 // deferred: BW1's and BW3's menu resolution put up while the field notes or a puzzle shows, and
 //   the game's and its camera back once they go, with CFieldNotes and CPuzzle
 // deferred: the input masked while a modal dialog is up, with the host's and the client's dialogs
-// deferred: each frame's autosave poll (the decomp's nocturne_autosave_poll), with the autosave
 // deferred: each frame's nudge of the fudge target, with processFudge and
 //   CMansionPuzzleCircle::process
 // deferred: BW3's music stepped after the controls, with CGame::updateMusic
@@ -177,7 +182,7 @@ void CGame::setScreenResolutionAndDisplayFangs(const SGameSessionOwners &session
 //   processHotkeys' goggles
 // deferred: a client leaving a game whose host stopped answering or ended it (the decomp's
 //   NETPLAY), with CNetGame::initializeNetworkToJoin
-// deferred: the pause menu's Load game, with promptLoadGame
+// The pause menu's Load game asks for a save, which the session ends for.
 // deferred: the pause menu's Warps, greyed out under a letterbox (the decomp's CHEAT_MENU), with
 //   the warps menu
 // The pause menu holds the sound where it is (the decomp's PAUSE_SOUND), in place of the
@@ -186,7 +191,6 @@ void CGame::setScreenResolutionAndDisplayFangs(const SGameSessionOwners &session
 // and Quit shut the sound down as they are picked, and it starts again as shipped. A held sound
 // Options lost (an output opened again, muting, its channel turned off and on) starts again
 // where it was, under the handle the game keeps.
-// deferred: Escape closing the automap first (the decomp's AUTOMAP), with the automap
 // deferred: BW1-3's Escape putting the field notes or the puzzle away in place of the pause menu,
 //   with CFieldNotes and CPuzzle
 // deferred: an open network dialog read a frame at a time in place of Escape, closed on a pick,
@@ -209,12 +213,10 @@ void CGame::setScreenResolutionAndDisplayFangs(const SGameSessionOwners &session
 //   CNetGame's sessions
 // deferred: the fullscreen bitmap and its wait for a key, which Escape cancels, with the
 //   displayBitmap command and showFullscreenBitmap
-// deferred: the session ending on a chapter reload, with processHotkeys' quick load and
-//   promptLoadGame
+// A save asked for ends the session, with no Game Over menu after.
 // deferred: BW1's and BW3's NewSet event raised after a set change, with the set change's event
 // deferred: the host disconnecting after a death, and no Game Over menu in a network game (the
 //   decomp's NETPLAY), with CNetGame::initializeNetworkToHost and initializeNetworkToJoin
-// deferred: the Game Over menu's Load game, with promptLoadGame
 // The enemies dead are counted as the session ends.
 // deferred: retail's force feedback stepped after the sound starts and stops, with
 //   CForceFeedback::processEvent
@@ -223,6 +225,8 @@ void CGame::setScreenResolutionAndDisplayFangs(const SGameSessionOwners &session
 // The session ends back in the front end's mode over its startup picture, with the set's lights
 // and the inventory's pictures freed; the original also cleared its one pick list.
 // BW1's developer Ctrl+P was read and dropped each frame.
+// deferred: no autosave in a network game, one machine's world being no save of the session's
+//   (the decomp's nocturne_net_session_active), with CNetGame's sessions
 // nocedit 0x004daf80
 // nocturne 0x0049da10
 // bw1 0x004cf5e0
@@ -250,6 +254,7 @@ int CGame::runGameSession(const SGameSessionOwners &session) {
     // sets its own.
     session.flashlight.setMaxDistance(static_cast<float>(getFlashlightRange()));
     session.set.initScene();
+    restoreSavedLightStates(session.set);
     gamma = std::clamp(gamma, kMinGamma, kMaxGamma);
     session.set.setGamma(gamma);
     clearOverlay();
@@ -266,8 +271,10 @@ int CGame::runGameSession(const SGameSessionOwners &session) {
     resetInputAndCenterCursor(session);
     session.net_game.processServerFrame();
     session.level_loader.cleanup();
+    act_end = EActEnd::None;
+    startAutosaves();
     const bool mission_ended = playSession(session);
-    if (isLocalHeroDead(session)) {
+    if (isLocalHeroDead(session) && !chapter_reload_filename_) {
         showGameOverMenu(session);
     }
     damageable_enemy_count_ = session.mission.countDamageableEnemies();
@@ -281,10 +288,10 @@ int CGame::runGameSession(const SGameSessionOwners &session) {
     return mission_ended ? 1 : 0;
 }
 
-// The loop of runGameSession: a frame each pass, until the script ends the mission, Enter is
-// pressed or the screen has closed on a dead hero, Quit is confirmed, or the window closes. The
-// original never ended its session on the window's closing, but went on with no window and the
-// input off.
+// The loop of runGameSession: a frame each pass, until the script ends the mission, a save is
+// asked for in its place, Enter is pressed or the screen has closed on a dead hero, Quit is
+// confirmed, or the window closes. The original never ended its session on the window's closing,
+// but went on with no window and the input off.
 bool CGame::playSession(const SGameSessionOwners &session) {
     // The seconds the hero has been dead, until the screen closes on them; then negative.
     float death_wait = 0.0F;
@@ -294,6 +301,7 @@ bool CGame::playSession(const SGameSessionOwners &session) {
     while (true) {
         session.keys.toggleInputMask(!is_paused);
         processHotkeys(session);
+        pollAutosave(session);
         updateStatusDisplays();
         playerControls(session);
         if (game_active && !skipping_cinematic) {
@@ -320,6 +328,9 @@ bool CGame::playSession(const SGameSessionOwners &session) {
         }
         if (session.script.isMissionEnded()) {
             return true;
+        }
+        if (chapter_reload_filename_) {
+            return false;
         }
         // A skip picked in the first frame leaves the start to the skip's end, where the
         // original's sound started for the frames it skips.
@@ -373,11 +384,35 @@ bool CGame::isLocalHeroDead(const SGameSessionOwners &session) {
     return session.mission.getLocalHero()->getDeathState() == EDeathState::DEATH_STATE_DEAD;
 }
 
+void CGame::startAutosaves() {
+    autosave_start_due_ = !std::exchange(started_from_save_, false);
+    autosave_letterboxed_ = false;
+}
+
+// The decomp saved a dead hero too, which Continue would then load.
+void CGame::pollAutosave(const SGameSessionOwners &session) {
+    if (letterbox_mode != ELetterbox::Off) {
+        autosave_letterboxed_ = true;
+        return;
+    }
+    const bool due = autosave_start_due_ || autosave_letterboxed_;
+    autosave_start_due_ = false;
+    autosave_letterboxed_ = false;
+    if (!due || autosave == 0 || isLocalHeroDead(session)) {
+        return;
+    }
+    if (saveGame(session, CSaveSlots::kAutosaveFile)) {
+        displayMessage(session.messages.getLocalizedString("Autosaved"), kAutosaveMessageSeconds);
+    }
+}
+
 // The original's Escape ended a dead hero's session there, skipping the screen's close; the
-// enhanced game's leaves it to Enter and the close (the decomp's DEATH_FADE_SKIP).
+// enhanced game's leaves it to Enter and the close (the decomp's DEATH_FADE_SKIP). An open
+// automap's screen takes Escape first, so the press closes it and nothing more (the decomp's
+// AUTOMAP).
 CGame::EPauseMenu CGame::takePauseMenu(const SGameSessionOwners &session) {
     if (owners_.keys.getAndClearKeyState(engine::EInputCodeType::DIK_ESCAPE) == 0 ||
-        isLocalHeroDead(session)) {
+        session.automap.closeOnCancel() || isLocalHeroDead(session)) {
         return EPauseMenu::None;
     }
     return showPauseMenu(session) ? EPauseMenu::Quit : EPauseMenu::Closed;
@@ -412,7 +447,8 @@ bool CGame::showPauseMenu(const SGameSessionOwners &session) {
     }
     switch (choice) {
     case kLoadGameItem:
-        quitNotPorted("CGame", "promptLoadGame");
+        promptLoadGame(session);
+        break;
     case kSaveGameItem:
         saveGame(session);
         break;
@@ -462,7 +498,8 @@ void CGame::skipCinematic(const SGameSessionOwners &session) {
 }
 
 // Escape on it shows it again. It ends once the window closes, which the original's never did.
-void CGame::showGameOverMenu(const SGameSessionOwners &session) const {
+// Load game asks for a save and ends it, whether one is picked or not.
+void CGame::showGameOverMenu(const SGameSessionOwners &session) {
     const support::CNewMsg &messages = session.messages;
     shape::CPickList menu(session.pick_list);
     menu.add(messages.getLocalizedString("Load game"));
@@ -472,9 +509,18 @@ void CGame::showGameOverMenu(const SGameSessionOwners &session) const {
         choice = menu.displayChoicesAndWaitForInput(messages.getLocalizedString("Game Over"),
                                                     kNoSelection);
         if (choice == kGameOverLoadItem) {
-            quitNotPorted("CGame", "promptLoadGame");
+            promptLoadGame(session);
+            return;
         }
     }
+}
+
+void CGame::restoreSavedLightStates(CDemonSet &set) {
+    if (!saved_light_states_) {
+        return;
+    }
+    set.loadMasterLightStates(*saved_light_states_);
+    saved_light_states_.reset();
 }
 
 // nocedit 0x004e07a0

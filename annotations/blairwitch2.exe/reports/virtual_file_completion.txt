@@ -6,7 +6,7 @@ SUMMARY
 --------------------------------------------------
 Total virtual files: 236
 Total functions: 5712
-Clean functions: 3338 (58.4%)
+Clean functions: 3339 (58.5%)
 Files at 100%: 10
 Files at 90%+: 13
 Files at 50%+: 182
@@ -98,7 +98,7 @@ FILES AT 50-89%
            - core_stairs.cpp_CStairs_customRayIntersect_FUN_005620b0 (36 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unrolled_memcpy]
    80.8% | core/flashlit.cpp
          21/26 clean, 5 remaining
-           - core_flashlit.cpp_CFlashlight_getMuzzlePoint_FUN_004a1110 (36 lines) [pointer_cast, pointer_truncation, unaffected_reg, unrolled_memcpy]
+           - core_flashlit.cpp_CFlashlight_getMuzzlePoint_FUN_004a1110 (35 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
            - core_flashlit.cpp_trimAndNormalizeWhitespace_FUN_004a1390 (46 lines) [unrolled_strlen]
            - core_flashlit.cpp_updateTooltip_FUN_004a1570 (51 lines) [unrolled_strcpy]
            - core_flashlit.cpp_loadNotesBitmaps_FUN_004a1870 (76 lines) [pointer_cast, pointer_truncation]
@@ -106,7 +106,7 @@ FILES AT 50-89%
    80.0% | core/battery.cpp
          12/15 clean, 3 remaining
            - core_battery.cpp_CBattery_ctor_FUN_00414720 (14 lines) [negative_offset]
-           - core_battery.cpp_CBattery_renderOpaque_FUN_00414810 (32 lines) [memcpy_oversized_source, stack_param, stack_ref, unrolled_memcpy]
+           - core_battery.cpp_CBattery_renderOpaque_FUN_00414810 (31 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
            - core_battery.cpp_CBattery_getBoundingBox_FUN_00414910 (26 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
    80.0% | core/dimage.cpp
          4/5 clean, 1 remaining
@@ -136,8 +136,8 @@ FILES AT 50-89%
            - core_colonel.cpp_CColonel_processAI_FUN_00435e30 (201 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unrolled_memcpy, warning_type_propagation]
    78.6% | core/teleport.cpp
          11/14 clean, 3 remaining
-           - core_teleport.cpp_CTeleportDest_getBoundingBox_FUN_00572260 (22 lines) [shadow_pointer_walk, unaffected_reg, unrolled_memcpy]
-           - core_teleport.cpp_CTeleport_process_FUN_00572330 (45 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, unrolled_memcpy]
+           - core_teleport.cpp_CTeleportDest_getBoundingBox_FUN_00572260 (21 lines) [shadow_pointer_walk, unrolled_memcpy]
+           - core_teleport.cpp_CTeleport_process_FUN_00572330 (45 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unrolled_memcpy]
            - core_teleport.cpp_CTeleport_getBoundingBox_FUN_00572410 (25 lines) [shadow_pointer_walk, unrolled_memcpy]
    78.1% | core/motion.cpp
          25/32 clean, 7 remaining
@@ -147,7 +147,7 @@ FILES AT 50-89%
            - core_motion.cpp_CMotionController_advanceFrameToExitPoint_FUN_00503bd0 (66 lines) [pointer_cast, pointer_truncation, shadow_pointer_walk, unrolled_memcpy, warning_type_propagation]
            - core_motion.cpp_CMotionController_advanceTween_FUN_00503d80 (32 lines) [shadow_pointer_walk]
            - core_motion.cpp_CMotionController_frameToMarkerPosition_FUN_00503e60 (36 lines) [shadow_pointer_walk]
-           - core_motion.cpp_CMotionController_render_FUN_005042e0 (75 lines) [stack_param, stack_ref, unrolled_memcpy, unrolled_strcpy]
+           - core_motion.cpp_CMotionController_render_FUN_005042e0 (75 lines) [pointer_cast, pointer_truncation, unrolled_memcpy, unrolled_strcpy]
    77.8% | core/tommygun.cpp
          7/9 clean, 2 remaining
            - core_tommygun.cpp_CTommyGun_fire_FUN_00575800 (307 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, sub84_truncation, suspect_float, unaffected_reg, unknown_field, unrolled_memcpy]
@@ -155,17 +155,17 @@ FILES AT 50-89%
    76.9% | core/backgnd.cpp
          10/13 clean, 3 remaining
            - core_backgnd.cpp_CBackgroundActor_ctor_FUN_0040f330 (15 lines) [derived_field_index_pun, negative_offset]
-           - core_backgnd.cpp_CBackgroundActor_renderBackground_FUN_0040f3f0 (32 lines) [memcpy_oversized_source, stack_param, stack_ref, unrolled_memcpy]
+           - core_backgnd.cpp_CBackgroundActor_renderBackground_FUN_0040f3f0 (33 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
            - core_backgnd.cpp_CBackgroundActor_getBoundingBox_FUN_0040f490 (26 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
    76.9% | core/goggles.cpp
          10/13 clean, 3 remaining
            - core_goggles.cpp_CGoggles_ctor_FUN_0059c060 (13 lines) [negative_offset]
-           - core_goggles.cpp_CGoggles_renderOpaque_FUN_0059c100 (32 lines) [memcpy_oversized_source, stack_param, stack_ref, unrolled_memcpy]
-           - core_goggles.cpp_CGoggles_getBoundingBox_FUN_0059c1e0 (27 lines) [pointer_cast, pointer_truncation, unaffected_reg, unrolled_memcpy]
+           - core_goggles.cpp_CGoggles_renderOpaque_FUN_0059c100 (31 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
+           - core_goggles.cpp_CGoggles_getBoundingBox_FUN_0059c1e0 (26 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
    76.9% | core/keyactor.cpp
          10/13 clean, 3 remaining
            - core_keyactor.cpp_CKeyActor_ctor_FUN_004df140 (14 lines) [negative_offset]
-           - core_keyactor.cpp_CKeyActor_renderOpaque_FUN_004df260 (29 lines) [memcpy_oversized_source, stack_param, unrolled_memcpy]
+           - core_keyactor.cpp_CKeyActor_renderOpaque_FUN_004df260 (29 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
            - core_keyactor.cpp_CKeyActor_getBoundingBox_FUN_004df2e0 (26 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
    76.7% | core/baron.cpp
          23/30 clean, 7 remaining
@@ -174,7 +174,7 @@ FILES AT 50-89%
            - core_baron.cpp_CBaron_attachToOwner_FUN_0040fef0 (62 lines) [pointer_cast, pointer_truncation, stack_alignment_array, unrolled_memcpy, warning_type_propagation]
            - core_baron.cpp_CBaron_updateMountedPosition_FUN_00410080 (54 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, suspect_float]
            - core_baron.cpp_CBaron_performLightningAttack_FUN_00410170 (157 lines) [bit_int_float_compare, pointer_cast, pointer_truncation, self_copy_guard, stack_alignment_array, unrolled_memcpy]
-           - core_baron.cpp_CBaron_renderTransparent_FUN_00410670 (87 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
+           - core_baron.cpp_CBaron_renderTransparent_FUN_00410670 (86 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
            - core_baron.cpp_CBaronWeapon_findOrCreateBaron_FUN_00410ac0 (34 lines) [pointer_cast]
    76.0% | core/gore.cpp
          38/50 clean, 12 remaining
@@ -205,11 +205,11 @@ FILES AT 50-89%
          9/12 clean, 3 remaining
            - core_dynamite.cpp_CDynamite_ctor_FUN_00479ff0 (22 lines) [unrolled_memset]
            - core_dynamite.cpp_CDynamite_fire_FUN_0047a0a0 (17 lines) [unrolled_memset]
-           - core_dynamite.cpp_CDynamite_process_FUN_0047a1e0 (92 lines) [memcpy_oversized_source, pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, sub84_truncation, tautological_addr_guard, unrolled_memcpy]
+           - core_dynamite.cpp_CDynamite_process_FUN_0047a1e0 (94 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unrolled_memcpy]
    75.0% | core/gasmask.cpp
          9/12 clean, 3 remaining
            - core_gasmask.cpp_CGasMask_ctor_FUN_004c1340 (13 lines) [negative_offset]
-           - core_gasmask.cpp_CGasMask_renderOpaque_FUN_004c13e0 (32 lines) [memcpy_oversized_source, stack_param, stack_ref, unrolled_memcpy]
+           - core_gasmask.cpp_CGasMask_renderOpaque_FUN_004c13e0 (31 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
            - core_gasmask.cpp_CGasMask_getBoundingBox_FUN_004c14c0 (26 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
    75.0% | core/hpbox.cpp
          6/8 clean, 2 remaining
@@ -243,12 +243,12 @@ FILES AT 50-89%
            - core_actor.cpp_CDemonActor_localToWorldPoint_FUN_00408d70 (28 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref]
            - core_actor.cpp_CDemonActor_worldToLocalPoint_FUN_00408de0 (26 lines) [pointer_cast, pointer_truncation, stack_alignment_array]
            - core_actor.cpp_CDemonActor_testLineIntersection_FUN_00408f90 (65 lines) [pointer_cast, pointer_truncation, stack_alignment_array, unrolled_memcpy]
-           - core_actor.cpp_CDemonActor_getWorldBoundingBox_FUN_004090f0 (118 lines) [memcpy_oversized_source, pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, tautological_addr_guard, unaffected_reg, unrolled_memcpy]
-           - core_actor.cpp_CDemonActor_rayIntersect_FUN_004093a0 (193 lines) [memcpy_oversized_source, pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, unknown_field, unrolled_memcpy]
+           - core_actor.cpp_CDemonActor_getWorldBoundingBox_FUN_004090f0 (117 lines) [pointer_cast, pointer_truncation, stack_alignment_array, unrolled_memcpy]
+           - core_actor.cpp_CDemonActor_rayIntersect_FUN_004093a0 (191 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unknown_field, unrolled_memcpy]
            - core_actor.cpp_CDemonActor_renderTargetPoints_FUN_00409af0 (90 lines) [pointer_cast, pointer_truncation]
            - core_actor.cpp_CDemonActor_setPositionAndOrientation_FUN_00409e70 (13 lines) [unrolled_memcpy]
-           - core_actor.cpp_CDemonActor_getAllowedMeleeAttackTypes_FUN_00409f20 (52 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, unaffected_reg, unrolled_memcpy]
-           - core_actor.cpp_CDemonActor_processMeleeHit_FUN_0040a050 (453 lines) [bitcast_double_pair, memcpy_oversized_source, pointer_cast, pointer_truncation, raw_address_constant, self_copy_guard, stack_alignment_array, stack_param, stack_ref, suspect_float, unaffected_reg, unknown_field, unresolved_funcptr, unrolled_memcpy, warning_type_propagation]
+           - core_actor.cpp_CDemonActor_getAllowedMeleeAttackTypes_FUN_00409f20 (48 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unrolled_memcpy]
+           - core_actor.cpp_CDemonActor_processMeleeHit_FUN_0040a050 (444 lines) [bitcast_double_pair, pointer_cast, pointer_truncation, raw_address_constant, self_copy_guard, stack_alignment_array, stack_ref, suspect_float, unaffected_reg, unknown_field, unrolled_memcpy]
            - core_actor.cpp_copyToActorDebugBuffer_FUN_0040ada0 (23 lines) [unrolled_memcpy]
            - core_actor.cpp_CDemonActor_doCheckForInvalidPointers_FUN_0040adf0 (93 lines) [pointer_cast, pointer_truncation, undefined_data, unrolled_memcpy]
            - core_actor.cpp_adjustIndentationLevel_FUN_0040b050 (24 lines) [undefined_data, unrolled_strlen]
@@ -275,7 +275,7 @@ FILES AT 50-89%
            - core_lantern.cpp_CLantern_setup_FUN_0059ccc0 (7 lines) [stack_param]
            - core_lantern.cpp_CLantern_process_FUN_0059ccf0 (42 lines) [stack_param]
            - core_lantern.cpp_CLantern_updateLightTransform_FUN_0059ced0 (60 lines) [pointer_cast, pointer_truncation, stack_alignment_array, unrolled_memcpy]
-           - core_lantern.cpp_CLantern_getMuzzlePoint_FUN_0059d0d0 (36 lines) [pointer_cast, pointer_truncation, unaffected_reg, unrolled_memcpy]
+           - core_lantern.cpp_CLantern_getMuzzlePoint_FUN_0059d0d0 (35 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
    73.3% | core/schngeis.cpp
          11/15 clean, 4 remaining
            - core_schngeis.cpp_CSchnellGeist_ctor_FUN_005a2fb0 (72 lines) [unrolled_strcpy]
@@ -291,18 +291,18 @@ FILES AT 50-89%
    73.3% | core/trap.cpp
          11/15 clean, 4 remaining
            - core_trap.cpp_CTrap_ctor_FUN_00576450 (13 lines) [negative_offset]
-           - core_trap.cpp_CTrap_process_FUN_00576530 (84 lines) [memcpy_oversized_source, pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, unknown_field, unrolled_memcpy]
-           - core_trap.cpp_CTrap_renderOpaque_FUN_00576750 (39 lines) [memcpy_oversized_source, stack_param, stack_ref, unrolled_memcpy]
+           - core_trap.cpp_CTrap_process_FUN_00576530 (82 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unknown_field, unrolled_memcpy]
+           - core_trap.cpp_CTrap_renderOpaque_FUN_00576750 (38 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
            - core_trap.cpp_CTrap_getBoundingBox_FUN_00576840 (26 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
    72.7% | core/dest.cpp
          8/11 clean, 3 remaining
            - core_dest.cpp_CActorDestination_ctor_FUN_00447090 (25 lines) [unrolled_strcpy]
            - core_dest.cpp_CActorDestination_process_FUN_00447140 (78 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, warning_type_propagation]
-           - core_dest.cpp_CActorDestination_getBoundingBox_FUN_00447360 (41 lines) [pointer_cast, pointer_truncation, stack_param, stack_ref, unaffected_reg, unrolled_memcpy]
+           - core_dest.cpp_CActorDestination_getBoundingBox_FUN_00447360 (37 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
    72.7% | core/litecone.cpp
          8/11 clean, 3 remaining
            - core_litecone.cpp_CLightCone_ctor_FUN_004e4190 (38 lines) [unrolled_strcpy]
-           - core_litecone.cpp_CLightCone_renderTransparent_FUN_004e42a0 (36 lines) [memcpy_oversized_source, unaffected_reg, unrolled_memcpy]
+           - core_litecone.cpp_CLightCone_renderTransparent_FUN_004e42a0 (36 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
            - core_litecone.cpp_CLightCone_getBoundingBox_FUN_004e4340 (25 lines) [shadow_pointer_walk, unrolled_memcpy]
    72.7% | core/mine.cpp
          8/11 clean, 3 remaining
@@ -342,7 +342,7 @@ FILES AT 50-89%
          10/14 clean, 4 remaining
            - core_ammobox.cpp_CAmmoBox_ctor_FUN_0040e510 (33 lines) [negative_offset, pointer_cast]
            - core_ammobox.cpp_CAmmoBox_addToInventory_FUN_0040e670 (45 lines) [shadow_pointer_walk, unrolled_strcpy]
-           - core_ammobox.cpp_CAmmoBox_renderOpaque_FUN_0040e780 (36 lines) [stack_param, stack_ref, unrolled_memcpy]
+           - core_ammobox.cpp_CAmmoBox_renderOpaque_FUN_0040e780 (35 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
            - core_ammobox.cpp_CAmmoBox_getBoundingBox_FUN_0040e820 (26 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
    71.4% | core/armour.cpp
          10/14 clean, 4 remaining
@@ -417,7 +417,7 @@ FILES AT 50-89%
            - core_conveyor.cpp_CConveyor_ctor_FUN_00438490 (40 lines) [unrolled_strcpy]
            - core_conveyor.cpp_CConveyor_setup_FUN_00438550 (46 lines) [pointer_cast, pointer_truncation, stack_alignment_array, unrolled_memcpy]
            - core_conveyor.cpp_CConveyor_process_FUN_004385e0 (72 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, warning_type_propagation]
-           - core_conveyor.cpp_CConveyor_getBoundingBox_FUN_00438830 (26 lines) [shadow_pointer_walk, unaffected_reg, unrolled_memcpy]
+           - core_conveyor.cpp_CConveyor_getBoundingBox_FUN_00438830 (25 lines) [shadow_pointer_walk, unrolled_memcpy]
    69.2% | core/fforest.cpp
          9/13 clean, 4 remaining
            - core_fforest.cpp_CTwigZombie_ctor_FUN_005a26d0 (66 lines) [unrolled_strcpy]
@@ -427,15 +427,15 @@ FILES AT 50-89%
    69.2% | core/flame.cpp
          9/13 clean, 4 remaining
            - core_flame.cpp_CFlame_process_FUN_0049f2e0 (165 lines) [bit_int_float_compare, raw_address_constant, stack_alignment_array, warning_type_propagation]
-           - core_flame.cpp_CFlame_renderTransparent_FUN_0049f850 (306 lines) [pointer_cast, pointer_truncation, raw_address_constant, stack_alignment_array, stack_param, stack_ref, suspect_float, unaffected_reg, unrolled_memcpy]
-           - core_flame.cpp_CFlame_renderBackground_FUN_004a0210 (76 lines) [pointer_cast, stack_alignment_array, stack_param, stack_ref, unrolled_memcpy]
+           - core_flame.cpp_CFlame_renderTransparent_FUN_0049f850 (305 lines) [pointer_cast, pointer_truncation, raw_address_constant, stack_alignment_array, stack_ref, suspect_float, unrolled_memcpy]
+           - core_flame.cpp_CFlame_renderBackground_FUN_004a0210 (75 lines) [pointer_cast, pointer_truncation, stack_alignment_array, unrolled_memcpy]
            - core_flame.cpp_CFlame_getBoundingBox_FUN_004a03e0 (25 lines) [shadow_pointer_walk, unrolled_memcpy]
    69.2% | core/grave.cpp
          9/13 clean, 4 remaining
            - core_grave.cpp_CGrave_ctor_FUN_004ca120 (19 lines) [negative_offset]
-           - core_grave.cpp_CGrave_renderOpaque_FUN_004ca290 (33 lines) [memcpy_oversized_source, unaffected_reg, unrolled_memcpy]
-           - core_grave.cpp_CGrave_renderBackground_FUN_004ca340 (36 lines) [memcpy_oversized_source, unaffected_reg, unrolled_memcpy]
-           - core_grave.cpp_CGrave_getBoundingBox_FUN_004ca540 (63 lines) [pointer_cast, pointer_truncation, stack_ref, unaffected_reg, unrolled_memcpy]
+           - core_grave.cpp_CGrave_renderOpaque_FUN_004ca290 (33 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
+           - core_grave.cpp_CGrave_renderBackground_FUN_004ca340 (36 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
+           - core_grave.cpp_CGrave_getBoundingBox_FUN_004ca540 (62 lines) [pointer_cast, pointer_truncation, stack_ref, unrolled_memcpy]
    68.8% | core/helldog.cpp
          11/16 clean, 5 remaining
            - core_helldog.cpp_CDog_ctor_FUN_005aba40 (144 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unaffected_reg, unnamed_field, unrolled_strcpy, warning_type_propagation]
@@ -453,13 +453,13 @@ FILES AT 50-89%
    68.0% | core/filmreel.cpp
          17/25 clean, 8 remaining
            - core_filmreel.cpp_CFilmReel_ctor_FUN_00492920 (28 lines) [negative_offset, pointer_cast, pointer_truncation]
-           - core_filmreel.cpp_CFilmReel_setup_FUN_00492990 (34 lines) [stack_param, stack_ref, unrolled_memcpy]
-           - core_filmreel.cpp_CFilmReel_renderOpaque_FUN_00492a90 (32 lines) [memcpy_oversized_source, stack_param, stack_ref, unrolled_memcpy]
+           - core_filmreel.cpp_CFilmReel_setup_FUN_00492990 (33 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
+           - core_filmreel.cpp_CFilmReel_renderOpaque_FUN_00492a90 (31 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
            - core_filmreel.cpp_CFilmReel_getBoundingBox_FUN_00492ba0 (26 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
            - core_filmreel.cpp_CFilmProjector_ctor_FUN_00492c10 (42 lines) [negative_offset, pointer_cast, pointer_truncation, unrolled_strcpy]
            - core_filmreel.cpp_CFilmProjector_process_FUN_00492d10 (51 lines) [derived_field_index_pun]
-           - core_filmreel.cpp_CFilmProjector_getBoundingBox_FUN_00492ea0 (22 lines) [shadow_pointer_walk, unaffected_reg, unrolled_memcpy]
-           - core_filmreel.cpp_CFilmProjector_renderOpaque_FUN_00492ef0 (42 lines) [memcpy_oversized_source, stack_param, unrolled_memcpy]
+           - core_filmreel.cpp_CFilmProjector_getBoundingBox_FUN_00492ea0 (21 lines) [shadow_pointer_walk, unrolled_memcpy]
+           - core_filmreel.cpp_CFilmProjector_renderOpaque_FUN_00492ef0 (43 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
    68.0% | engine/font.cpp
          34/50 clean, 16 remaining
            - engine_font.cpp_CBitFont_loadBitmap_FUN_004a7d00 (80 lines) [unrolled_strcpy]
@@ -530,16 +530,16 @@ FILES AT 50-89%
    66.7% | core/ammo.cpp
          10/15 clean, 5 remaining
            - core_ammo.cpp_CAmmo_ctor_FUN_0040ddb0 (33 lines) [negative_offset, pointer_cast]
-           - core_ammo.cpp_CAmmo_process_FUN_0040ded0 (143 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, unrolled_memcpy]
-           - core_ammo.cpp_CAmmo_renderOpaque_FUN_0040e0f0 (29 lines) [memcpy_oversized_source, stack_param, unrolled_memcpy]
+           - core_ammo.cpp_CAmmo_process_FUN_0040ded0 (141 lines) [pointer_cast, pointer_truncation, stack_alignment_array, unrolled_memcpy]
+           - core_ammo.cpp_CAmmo_renderOpaque_FUN_0040e0f0 (29 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
            - core_ammo.cpp_CAmmo_getBoundingBox_FUN_0040e170 (26 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
            - core_ammo.cpp_CAmmo_setWeaponClass_FUN_0040e240 (90 lines) [unrolled_strcpy]
    66.7% | core/health.cpp
          10/15 clean, 5 remaining
            - core_health.cpp_CHealthItem_ctor_FUN_004cda70 (19 lines) [negative_offset]
-           - core_health.cpp_CHealthItem_process_FUN_004cdb60 (132 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, unrolled_memcpy]
-           - core_health.cpp_CHealthItem_renderOpaque_FUN_004cdda0 (29 lines) [memcpy_oversized_source, stack_param, unrolled_memcpy]
-           - core_health.cpp_CHealthItem_renderTransparent_FUN_004cde20 (29 lines) [memcpy_oversized_source, stack_param, unrolled_memcpy]
+           - core_health.cpp_CHealthItem_process_FUN_004cdb60 (133 lines) [pointer_cast, pointer_truncation, stack_alignment_array, unrolled_memcpy]
+           - core_health.cpp_CHealthItem_renderOpaque_FUN_004cdda0 (29 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
+           - core_health.cpp_CHealthItem_renderTransparent_FUN_004cde20 (29 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
            - core_health.cpp_CHealthItem_getBoundingBox_FUN_004cdea0 (26 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
    66.7% | core/hotdemon.cpp
          8/12 clean, 4 remaining
@@ -553,7 +553,7 @@ FILES AT 50-89%
            - core_main.c_initializeGameSystems_FUN_004e46c0 (485 lines) [pointer_cast, pointer_truncation, stack_ref, unrolled_strcat, unrolled_strcpy, unrolled_strlen]
    66.7% | core/necklace.cpp
          4/6 clean, 2 remaining
-           - core_necklace.cpp_CNecklace_process_FUN_005adad0 (135 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, unnamed_field, unrolled_memcpy]
+           - core_necklace.cpp_CNecklace_process_FUN_005adad0 (134 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unnamed_field, unrolled_memcpy]
            - core_necklace.cpp_CNecklace_dtor_FUN_005add30 (19 lines) [negative_offset]
    66.7% | core/particle.cpp
          4/6 clean, 2 remaining
@@ -569,7 +569,7 @@ FILES AT 50-89%
          10/15 clean, 5 remaining
            - core_tvbat.cpp_CTVBat_ctor_FUN_005802f0 (45 lines) [derived_field_index_pun, negative_offset, pointer_cast]
            - core_tvbat.cpp_CTVBat_process_FUN_00580610 (410 lines) [pointer_cast, pointer_truncation, stack_alignment_array, unknown_field, unrolled_memcpy, unrolled_memset]
-           - core_tvbat.cpp_CTVBat_renderOpaque_FUN_00581270 (32 lines) [memcpy_oversized_source, unaffected_reg, unrolled_memcpy]
+           - core_tvbat.cpp_CTVBat_renderOpaque_FUN_00581270 (31 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
            - core_tvbat.cpp_CTVBat_getBoundingBox_FUN_00581300 (31 lines) [pointer_cast, pointer_truncation, suspect_float, unrolled_memcpy]
            - core_tvbat.cpp_CTVBat_dtor_FUN_00581430 (29 lines) [negative_offset]
    66.7% | engine/prim.c
@@ -757,12 +757,12 @@ FILES AT 50-89%
    65.0% | core/trigger.cpp
          13/20 clean, 7 remaining
            - core_trigger.cpp_CTrigger_ctor_FUN_005776f0 (56 lines) [unrolled_strcpy]
-           - core_trigger.cpp_CTrigger_process_FUN_005779d0 (250 lines) [fast_sqrt_inline, pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, tautological_addr_guard, unrolled_memcpy]
-           - core_trigger.cpp_CTrigger_getBoundingBox_FUN_00578060 (26 lines) [shadow_pointer_walk, unaffected_reg, unrolled_memcpy]
-           - core_trigger.cpp_CTrigger_evaluateTriggerCondition_FUN_005783f0 (44 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, unaffected_reg, unrolled_memcpy]
-           - core_trigger.cpp_CTrigger_calculateTestRadius_FUN_00578650 (49 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, unrolled_memcpy]
-           - core_trigger.cpp_CTrigger_getTargetPoints_FUN_00578720 (61 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unaffected_reg, unrolled_memcpy]
-           - core_trigger.cpp_CTrigger_containsActor_FUN_00578800 (142 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, unrolled_memcpy]
+           - core_trigger.cpp_CTrigger_process_FUN_005779d0 (252 lines) [fast_sqrt_inline, pointer_cast, pointer_truncation, self_copy_guard, stack_alignment_array, unrolled_memcpy]
+           - core_trigger.cpp_CTrigger_getBoundingBox_FUN_00578060 (25 lines) [shadow_pointer_walk, unrolled_memcpy]
+           - core_trigger.cpp_CTrigger_evaluateTriggerCondition_FUN_005783f0 (43 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, unrolled_memcpy]
+           - core_trigger.cpp_CTrigger_calculateTestRadius_FUN_00578650 (45 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unrolled_memcpy]
+           - core_trigger.cpp_CTrigger_getTargetPoints_FUN_00578720 (54 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unrolled_memcpy]
+           - core_trigger.cpp_CTrigger_containsActor_FUN_00578800 (142 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unrolled_memcpy]
    64.3% | core/cross.cpp
          9/14 clean, 5 remaining
            - core_cross.cpp_CCross_ctor_FUN_005a69f0 (60 lines) [unnamed_field, unrolled_strcpy]
@@ -780,8 +780,8 @@ FILES AT 50-89%
    64.3% | core/ladder.cpp
          9/14 clean, 5 remaining
            - core_ladder.cpp_CLadder_ctor_FUN_004dff60 (23 lines) [negative_offset]
-           - core_ladder.cpp_CLadder_renderOpaque_FUN_004e0040 (33 lines) [memcpy_oversized_source, unaffected_reg, unrolled_memcpy]
-           - core_ladder.cpp_CLadder_getBoundingBox_FUN_004e00d0 (45 lines) [pointer_cast, pointer_truncation, unaffected_reg, unrolled_memcpy]
+           - core_ladder.cpp_CLadder_renderOpaque_FUN_004e0040 (33 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
+           - core_ladder.cpp_CLadder_getBoundingBox_FUN_004e00d0 (44 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
            - core_ladder.cpp_CLadder_updatePositionFromMaster_FUN_004e0240 (61 lines) [pointer_cast, pointer_truncation, stack_alignment_array, unaffected_reg, unrolled_memcpy]
            - core_ladder.cpp_CLadder_cacheRelativePosition_FUN_004e0380 (65 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, unrolled_memcpy]
    64.3% | core/smiley.cpp
@@ -851,13 +851,13 @@ FILES AT 50-89%
          7/11 clean, 4 remaining
            - core_anvil.cpp_CAnvil_ctor_FUN_0040ea30 (31 lines) [negative_offset, pointer_cast]
            - core_anvil.cpp_CAnvil_process_FUN_0040eae0 (47 lines) [unrolled_memcpy, warning_type_propagation]
-           - core_anvil.cpp_CAnvil_renderOpaque_FUN_0040ec10 (34 lines) [memcpy_oversized_source, unaffected_reg, unrolled_memcpy]
+           - core_anvil.cpp_CAnvil_renderOpaque_FUN_0040ec10 (34 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
            - core_anvil.cpp_CAnvil_getBoundingBox_FUN_0040ed50 (26 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
    63.6% | core/bat.cpp
          7/11 clean, 4 remaining
            - core_bat.cpp_CBat_ctor_FUN_00410fd0 (42 lines) [derived_field_index_pun, negative_offset, unrolled_strcpy]
            - core_bat.cpp_CBat_process_FUN_00411200 (70 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref]
-           - core_bat.cpp_CBat_renderOpaque_FUN_004113f0 (30 lines) [memcpy_oversized_source, stack_param, unrolled_memcpy]
+           - core_bat.cpp_CBat_renderOpaque_FUN_004113f0 (30 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
            - core_bat.cpp_CBat_getBoundingBox_FUN_00411480 (31 lines) [pointer_cast, pointer_truncation, suspect_float, unrolled_memcpy]
    63.6% | core/cow.cpp
          7/11 clean, 4 remaining
@@ -874,9 +874,9 @@ FILES AT 50-89%
    63.6% | core/shadow.cpp
          14/22 clean, 8 remaining
            - core_shadow.cpp_staticInit_FUN_0053c170 (14 lines) [warning_overlapping_globals]
-           - core_shadow.cpp_CShadow_process_FUN_0053c500 (955 lines) [pointer_cast, pointer_truncation, self_copy_guard, shadow_pointer_walk, stack_alignment_array, stack_param, stack_ref, suspect_float, unrolled_memcpy, unrolled_memset]
+           - core_shadow.cpp_CShadow_process_FUN_0053c500 (938 lines) [pointer_cast, pointer_truncation, self_copy_guard, shadow_pointer_walk, stack_alignment_array, stack_param, stack_ref, suspect_float, unrolled_memcpy, unrolled_memset]
            - core_shadow.cpp_CShadow_renderDebugMarker_FUN_0053e080 (192 lines) [raw_address_constant, stack_alignment_array]
-           - core_shadow.cpp_CShadow_renderTransparent_FUN_0053e6c0 (72 lines) [memcpy_oversized_source, stack_param, stack_ref, unrolled_memcpy]
+           - core_shadow.cpp_CShadow_renderTransparent_FUN_0053e6c0 (71 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
            - core_shadow.cpp_CShadow_processDamage_FUN_0053ea00 (75 lines) [pointer_cast, pointer_truncation, stack_alignment_array]
            - core_shadow.cpp_CShadow_getTargetPoints_FUN_0053ec70 (22 lines) [pointer_cast, pointer_truncation, stack_alignment_array, unrolled_memcpy]
            - core_shadow.cpp_CShadow_processChainConstraint_FUN_0053ece0 (89 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, warning_type_propagation]
@@ -930,10 +930,10 @@ FILES AT 50-89%
    62.5% | core/marquee.cpp
          10/16 clean, 6 remaining
            - core_marquee.cpp_CMarquee_ctor_FUN_004e7c80 (34 lines) [derived_field_index_pun, negative_offset, pointer_cast, pointer_truncation]
-           - core_marquee.cpp_CMarquee_renderOpaque_FUN_004e7f70 (31 lines) [memcpy_oversized_source, unaffected_reg, unrolled_memcpy]
+           - core_marquee.cpp_CMarquee_renderOpaque_FUN_004e7f70 (31 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
            - core_marquee.cpp_CMarquee_renderLightBulb_FUN_004e7ff0 (82 lines) [pointer_cast, pointer_truncation, raw_address_constant, unrolled_memcpy]
            - core_marquee.cpp_CMarquee_renderTransparent_FUN_004e8180 (135 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, tautological_addr_guard, unknown_field, unrolled_memcpy]
-           - core_marquee.cpp_CMarquee_getBoundingBox_FUN_004e8530 (38 lines) [shadow_pointer_walk, unaffected_reg, unrolled_memcpy]
+           - core_marquee.cpp_CMarquee_getBoundingBox_FUN_004e8530 (37 lines) [shadow_pointer_walk, unrolled_memcpy]
            - core_marquee.cpp_initializeTrigTables_FUN_004e8620 (28 lines) [pointer_cast]
    62.5% | core/setdir.cpp
          20/32 clean, 12 remaining
@@ -942,7 +942,7 @@ FILES AT 50-89%
            - core_setdir.cpp_CZThumb_calculateActorVisibility_FUN_005386e0 (111 lines) [pointer_cast]
            - core_setdir.cpp_CZThumb_setupZBufferScanlines_FUN_00538970 (16 lines) [pointer_cast, pointer_truncation]
            - core_setdir.cpp_CZThumb_render_FUN_00538a60 (49 lines) [pointer_cast, pointer_truncation]
-           - core_setdir.cpp_CDemonSet_evaluateVirtualDirector_FUN_00538d10 (407 lines) [memcpy_oversized_source, pointer_cast, pointer_truncation, shadow_pointer_walk, stack_alignment_array, stack_param, stack_ref, undefined_data, unknown_field, unrolled_memcpy]
+           - core_setdir.cpp_CDemonSet_evaluateVirtualDirector_FUN_00538d10 (408 lines) [pointer_cast, pointer_truncation, stack_alignment_array, subfield_vector_pun, undefined_data, unknown_field, unrolled_memcpy]
            - core_setdir.cpp_CDemonSet_saveThumbs_FUN_005398d0 (151 lines) [pointer_cast, pointer_truncation, raw_address_constant, stack_alignment_array, unaffected_reg]
            - core_setdir.cpp_CDemonSet_writeThumbs_FUN_00539c30 (48 lines) [shadow_pointer_walk]
            - core_setdir.cpp_CDemonSet_renderVirtualDirectors_FUN_00539d60 (97 lines) [pointer_cast]
@@ -982,8 +982,8 @@ FILES AT 50-89%
            - core_game.cpp_giveHeroWeapon_FUN_004b8e10 (75 lines) [suspect_float, unrolled_strcpy]
            - core_game.cpp_scaleBoneRecursive_FUN_004b9060 (20 lines) [shadow_pointer_walk]
            - core_game.cpp_CGame_processCheatCodes_FUN_004b90d0 (1437 lines) [concat_reconstruction, nonstandard_int, pointer_cast, pointer_truncation, shadow_pointer_walk, stack_alignment_array, unresolved_funcptr, unrolled_strcpy, unrolled_strlen, warning_type_propagation, wrong_global]
-           - core_game.cpp_CGame_beginFadeOut_FUN_004bb280 (96 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, unaffected_reg, unrolled_memcpy]
-           - core_game.cpp_calculateIrisFadeCenter_FUN_004bb2c0 (92 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, unaffected_reg, unrolled_memcpy]
+           - core_game.cpp_CGame_beginFadeOut_FUN_004bb280 (95 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unrolled_memcpy]
+           - core_game.cpp_calculateIrisFadeCenter_FUN_004bb2c0 (91 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unrolled_memcpy]
            - core_game.cpp_CGame_renderIrisFade_FUN_004bb3d0 (38 lines) [pointer_cast, pointer_truncation]
            - core_game.cpp_CGame_renderAlphaFade_FUN_004bb620 (91 lines) [pointer_cast, pointer_truncation, suspect_float, undefined_data]
            - core_game.cpp_CGame_setStatusDisplay_FUN_004bb8d0 (40 lines) [unrolled_strcpy]
@@ -1017,7 +1017,7 @@ FILES AT 50-89%
            - core_moloch.cpp_CMoloch_dtor_FUN_00501400 (24 lines) [negative_offset]
            - core_moloch.cpp_CMoloch_process_FUN_00501530 (287 lines) [pointer_cast, pointer_truncation, unrolled_memset]
            - core_moloch.cpp_CMoloch_processAI_FUN_00501c60 (160 lines) [pointer_cast, pointer_truncation, stack_alignment_array, unrolled_memcpy, warning_type_propagation]
-           - core_moloch.cpp_CMoloch_renderOpaque_FUN_005020c0 (60 lines) [memcpy_oversized_source, unaffected_reg, unrolled_memcpy]
+           - core_moloch.cpp_CMoloch_renderOpaque_FUN_005020c0 (58 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
    61.5% | core/tentacle.cpp
          8/13 clean, 5 remaining
            - core_tentacle.cpp_CTentacle_process_FUN_005726c0 (305 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unrolled_memcpy, warning_type_propagation]
@@ -1028,18 +1028,18 @@ FILES AT 50-89%
    61.1% | core/crate.cpp
          11/18 clean, 7 remaining
            - core_crate.cpp_CCrate_ctor_FUN_00439d60 (14 lines) [negative_offset]
-           - core_crate.cpp_CCrate_setup_FUN_00439dc0 (41 lines) [stack_param, stack_ref, unrolled_memcpy]
-           - core_crate.cpp_CCrate_process_FUN_00439f00 (104 lines) [memcpy_oversized_source, unaffected_reg, unrolled_memcpy, unrolled_memset]
-           - core_crate.cpp_CCrate_renderOpaque_FUN_0043a130 (32 lines) [memcpy_oversized_source, stack_param, stack_ref, unrolled_memcpy]
+           - core_crate.cpp_CCrate_setup_FUN_00439dc0 (40 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
+           - core_crate.cpp_CCrate_process_FUN_00439f00 (105 lines) [pointer_cast, pointer_truncation, unrolled_memcpy, unrolled_memset]
+           - core_crate.cpp_CCrate_renderOpaque_FUN_0043a130 (31 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
            - core_crate.cpp_CCrate_getBoundingBox_FUN_0043a240 (26 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
-           - core_crate.cpp_CCrate_getTargetPoints_FUN_0043a280 (48 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, unrolled_memcpy]
-           - core_crate.cpp_CCrate_explode_FUN_0043a350 (35 lines) [memcpy_oversized_source, unaffected_reg, unrolled_memcpy]
+           - core_crate.cpp_CCrate_getTargetPoints_FUN_0043a280 (52 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unrolled_memcpy]
+           - core_crate.cpp_CCrate_explode_FUN_0043a350 (39 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
    61.1% | core/vessel.cpp
          11/18 clean, 7 remaining
            - core_vessel.cpp_CCryptVessel_ctor_FUN_00584ed0 (69 lines) [negative_offset, pointer_cast, unrolled_strcpy]
-           - core_vessel.cpp_CCryptVessel_setup_FUN_00585030 (57 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, unrolled_memcpy]
+           - core_vessel.cpp_CCryptVessel_setup_FUN_00585030 (57 lines) [stack_alignment_array, unrolled_memcpy]
            - core_vessel.cpp_CCryptVessel_process_FUN_00585230 (233 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unrolled_memcpy, warning_type_propagation]
-           - core_vessel.cpp_CCryptVessel_renderOpaque_FUN_00585810 (56 lines) [memcpy_oversized_source, pointer_cast, pointer_truncation, stack_param, unaffected_reg, unrolled_memcpy]
+           - core_vessel.cpp_CCryptVessel_renderOpaque_FUN_00585810 (56 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
            - core_vessel.cpp_CCryptVessel_renderTransparent_FUN_00585990 (67 lines) [unrolled_strcpy]
            - core_vessel.cpp_CCryptVessel_getBoundingBox_FUN_00585c90 (26 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
            - core_vessel.cpp_CCryptVessel_dtor_FUN_00585cd0 (20 lines) [negative_offset]
@@ -1049,9 +1049,9 @@ FILES AT 50-89%
            - core_wateract.cpp_CWaterActor_setup_FUN_00586af0 (202 lines) [shadow_pointer_walk, unrolled_memset]
            - core_wateract.cpp_CWaterActor_updateWorldPositions_FUN_005870a0 (48 lines) [pointer_cast, pointer_truncation, shadow_pointer_walk, stack_alignment_array]
            - core_wateract.cpp_CWaterActor_updateLocalPositions_FUN_00587180 (56 lines) [pointer_cast, pointer_truncation, shadow_pointer_walk, stack_alignment_array, stack_ref, warning_type_propagation]
-           - core_wateract.cpp_CWaterActor_renderTransparent_FUN_00587400 (103 lines) [memcpy_oversized_source, pointer_cast, pointer_truncation, shadow_pointer_walk, unaffected_reg, unrolled_memcpy]
-           - core_wateract.cpp_CWaterActor_getBoundingBox_FUN_00587650 (26 lines) [shadow_pointer_walk, unaffected_reg, unrolled_memcpy]
-           - core_wateract.cpp_CWaterActor_customRayIntersect_FUN_00587900 (75 lines) [stack_alignment_array, stack_param, unrolled_memcpy]
+           - core_wateract.cpp_CWaterActor_renderTransparent_FUN_00587400 (102 lines) [pointer_cast, pointer_truncation, shadow_pointer_walk, unrolled_memcpy]
+           - core_wateract.cpp_CWaterActor_getBoundingBox_FUN_00587650 (25 lines) [shadow_pointer_walk, unrolled_memcpy]
+           - core_wateract.cpp_CWaterActor_customRayIntersect_FUN_00587900 (81 lines) [pointer_cast, pointer_truncation, stack_alignment_array, unrolled_memcpy]
    60.9% | core/dtri.cpp
          14/23 clean, 9 remaining
            - core_dtri.cpp_CDemonTriangle_buildCollision_FUN_004779e0 (20 lines) [unrolled_memcpy]
@@ -1073,7 +1073,7 @@ FILES AT 50-89%
          30/50 clean, 20 remaining
            - core_manpuz.cpp_CMansionPuzzleCircle_ctor_FUN_004e4f30 (49 lines) [pointer_cast, pointer_truncation, unrolled_strcpy]
            - core_manpuz.cpp_CMansionPuzzleCircle_setup_FUN_004e5080 (259 lines) [pointer_cast, pointer_truncation, shadow_pointer_walk, stack_alignment_array, stack_param, stack_ref, suspect_float, unrolled_memcpy]
-           - core_manpuz.cpp_CMansionPuzzleCircle_renderOpaque_FUN_004e56d0 (53 lines) [raw_address_constant, stack_param, stack_ref, unrolled_memcpy]
+           - core_manpuz.cpp_CMansionPuzzleCircle_renderOpaque_FUN_004e56d0 (53 lines) [pointer_cast, pointer_truncation, stack_ref, unrolled_memcpy]
            - core_manpuz.cpp_CMansionPuzzleCircle_process_FUN_004e57f0 (56 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
            - core_manpuz.cpp_CMansionPuzzleCircle_getBoundingBox_FUN_004e5900 (23 lines) [shadow_pointer_walk, unrolled_memcpy]
            - core_manpuz.cpp_CMansionPuzzleCircle_customRayIntersect_FUN_004e5970 (210 lines) [pointer_cast, pointer_truncation, stack_alignment_array, unrolled_memcpy]
@@ -1119,7 +1119,7 @@ FILES AT 50-89%
          6/10 clean, 4 remaining
            - core_waypoint.cpp_CWayPoint_ctor_FUN_00587d70 (12 lines) [unnamed_field]
            - core_waypoint.cpp_CWayPoint_setup_FUN_00587dc0 (40 lines) [shadow_pointer_walk, warning_type_propagation]
-           - core_waypoint.cpp_CWayPoint_renderOpaque_FUN_00587e90 (151 lines) [pointer_cast, pointer_truncation, shadow_pointer_walk, stack_alignment_array, stack_ref, unaffected_reg, unrolled_memcpy]
+           - core_waypoint.cpp_CWayPoint_renderOpaque_FUN_00587e90 (156 lines) [pointer_cast, pointer_truncation, shadow_pointer_walk, stack_alignment_array, unrolled_memcpy]
            - core_waypoint.cpp_CWayPoint_findNearestReachable_FUN_005882d0 (88 lines) [pointer_cast, pointer_stride_bytecount]
    60.0% | engine/palette.cpp
          3/5 clean, 2 remaining
@@ -1157,26 +1157,26 @@ FILES AT 50-89%
            - core_scat.cpp_CScat_updateAI_FUN_0051f490 (186 lines) [bit_int_float_compare, pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unrolled_memcpy, warning_type_propagation]
            - core_scat.cpp_CScat_updateWeaponState_FUN_0051fd00 (107 lines) [pointer_truncation, suspect_float, unaffected_reg]
            - core_scat.cpp_CScat_blendAimBones_FUN_00520140 (152 lines) [pointer_cast, pointer_truncation, stack_alignment_array, unresolved_funcptr, warning_type_propagation]
-           - core_scat.cpp_CScat_updateAiming_FUN_005203c0 (206 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, suspect_float, unrolled_memcpy]
-           - core_scat.cpp_CScat_scoreAimTarget_FUN_00520a60 (145 lines) [bit_int_float_compare, pointer_cast, pointer_truncation, raw_address_constant, stack_alignment_array, stack_param, stack_ref, sub84_truncation, suspect_float, unaffected_reg, unknown_field, unrolled_memcpy]
+           - core_scat.cpp_CScat_updateAiming_FUN_005203c0 (193 lines) [pointer_cast, pointer_truncation, stack_alignment_array, unknown_field, unrolled_memcpy]
+           - core_scat.cpp_CScat_scoreAimTarget_FUN_00520a60 (140 lines) [bit_int_float_compare, pointer_cast, pointer_truncation, stack_alignment_array, unrolled_memcpy]
            - core_scat.cpp_CScat_updateWeaponAttachment_FUN_00520df0 (88 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, unrolled_memcpy]
    59.1% | core/turret.cpp
          13/22 clean, 9 remaining
            - core_turret.cpp_CTurret_ctor_FUN_0057e3f0 (81 lines) [derived_field_index_pun, negative_offset, pointer_cast, pointer_truncation, stack_alignment_array, unrolled_strcpy]
-           - core_turret.cpp_CTurret_renderOpaque_FUN_0057e630 (49 lines) [memcpy_oversized_source, stack_param, unrolled_memcpy]
+           - core_turret.cpp_CTurret_renderOpaque_FUN_0057e630 (47 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
            - core_turret.cpp_CTurret_process_FUN_0057e760 (196 lines) [pointer_cast, pointer_truncation, stack_alignment_array, unrolled_memcpy]
-           - core_turret.cpp_CTurret_getBoundingBox_FUN_0057ec70 (96 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unaffected_reg, unrolled_memcpy]
-           - core_turret.cpp_CTurret_updateTargeting_FUN_0057f0b0 (218 lines) [bit_int_float_compare, memcpy_oversized_source, pointer_cast, pointer_truncation, stack_alignment_array, stack_param, suspect_float, unknown_field, unrolled_memcpy]
+           - core_turret.cpp_CTurret_getBoundingBox_FUN_0057ec70 (95 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unrolled_memcpy]
+           - core_turret.cpp_CTurret_updateTargeting_FUN_0057f0b0 (205 lines) [bit_int_float_compare, pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, unaffected_reg, unrolled_memcpy]
            - core_turret.cpp_CTurret_aimAtTarget_FUN_0057f700 (67 lines) [pointer_cast, pointer_truncation, stack_alignment_array]
            - core_turret.cpp_CTurret_updateInteraction_FUN_0057f970 (20 lines) [unaffected_reg, unrolled_memcpy]
-           - core_turret.cpp_CTurret_updatePatrol_FUN_0057fa00 (85 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, unrolled_memcpy]
+           - core_turret.cpp_CTurret_updatePatrol_FUN_0057fa00 (88 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, unrolled_memcpy]
            - core_turret.cpp_CTurret_fire_FUN_0057fc20 (205 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, sub84_truncation, unaffected_reg, undefined_data, unknown_field]
    58.8% | core/frankgen.cpp
          10/17 clean, 7 remaining
            - core_frankgen.cpp_CFrankenstienMachine_ctor_FUN_004ac1a0 (24 lines) [derived_field_index_pun, negative_offset]
            - core_frankgen.cpp_CFrankenstienMachine_setup_FUN_004ac230 (104 lines) [unrolled_strcpy]
-           - core_frankgen.cpp_CFrankenstienMachine_process_FUN_004ac4c0 (177 lines) [bit_int_float_compare, pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unaffected_reg, unknown_field, unrolled_memcpy]
-           - core_frankgen.cpp_CFrankenstienMachine_renderOpaque_FUN_004aca90 (69 lines) [bit_int_float_compare, derived_field_index_pun, memcpy_oversized_source, stack_param, unrolled_memcpy]
+           - core_frankgen.cpp_CFrankenstienMachine_process_FUN_004ac4c0 (183 lines) [bit_int_float_compare, pointer_cast, pointer_truncation, stack_alignment_array, unrolled_memcpy]
+           - core_frankgen.cpp_CFrankenstienMachine_renderOpaque_FUN_004aca90 (67 lines) [bit_int_float_compare, derived_field_index_pun, pointer_cast, pointer_truncation, unrolled_memcpy]
            - core_frankgen.cpp_CFrankenstienMachine_getBoundingBox_FUN_004acc20 (31 lines) [pointer_cast, pointer_truncation, suspect_float, unrolled_memcpy]
            - core_frankgen.cpp_CFrankenstienMachine_updateAnchorPosition_FUN_004accb0 (87 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, suspect_float, unrolled_memcpy]
            - core_frankgen.cpp_findLeader_FUN_004ace60 (23 lines) [pointer_cast]
@@ -1191,16 +1191,16 @@ FILES AT 50-89%
          7/12 clean, 5 remaining
            - core_biggs.cpp_CBiggs_ctor_FUN_00414d10 (54 lines) [negative_offset, pointer_cast, pointer_truncation]
            - core_biggs.cpp_CBiggs_process_FUN_00414e50 (134 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unrolled_memset]
-           - core_biggs.cpp_CBiggs_renderOpaque_FUN_00415120 (61 lines) [memcpy_oversized_source, unaffected_reg, unrolled_memcpy]
+           - core_biggs.cpp_CBiggs_renderOpaque_FUN_00415120 (59 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
            - core_biggs.cpp_CBiggs_getTargetPoints_FUN_00415390 (22 lines) [pointer_cast, pointer_truncation, stack_alignment_array, unrolled_memcpy]
            - core_biggs.cpp_CBiggs_dtor_FUN_00415410 (32 lines) [negative_offset]
    58.3% | core/door.cpp
          14/24 clean, 10 remaining
            - core_door.cpp_CDoor_ctor_FUN_0045ed60 (125 lines) [negative_offset, pointer_cast, pointer_truncation, unrolled_strcpy]
-           - core_door.cpp_CDoor_reposition_FUN_0045f030 (218 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, unrolled_memcpy]
-           - core_door.cpp_CDoor_process_FUN_0045f5a0 (224 lines) [memcpy_oversized_source, pointer_cast, pointer_truncation, self_copy_guard, stack_alignment_array, stack_param, unresolved_funcptr, unrolled_memcpy]
-           - core_door.cpp_CDoor_renderOpaque_FUN_0045fd10 (56 lines) [memcpy_oversized_source, stack_param, unaffected_reg, unrolled_memcpy]
-           - core_door.cpp_CDoor_renderBackground_FUN_0045fdf0 (32 lines) [memcpy_oversized_source, unaffected_reg, unrolled_memcpy]
+           - core_door.cpp_CDoor_reposition_FUN_0045f030 (221 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unrolled_memcpy]
+           - core_door.cpp_CDoor_process_FUN_0045f5a0 (221 lines) [pointer_cast, pointer_truncation, self_copy_guard, stack_alignment_array, unresolved_funcptr, unrolled_memcpy]
+           - core_door.cpp_CDoor_renderOpaque_FUN_0045fd10 (52 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
+           - core_door.cpp_CDoor_renderBackground_FUN_0045fdf0 (32 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
            - core_door.cpp_CDoor_getBoundingBox_FUN_0045fe80 (26 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
            - core_door.cpp_CDoor_getHandlePosition_FUN_0045fec0 (36 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref]
            - core_door.cpp_CDoor_archive_FUN_0045ff80 (91 lines) [unrolled_strcpy]
@@ -1210,27 +1210,27 @@ FILES AT 50-89%
          7/12 clean, 5 remaining
            - core_drip.cpp_CDrip_ctor_FUN_0046ce70 (38 lines) [negative_offset, pointer_cast, pointer_truncation]
            - core_drip.cpp_CDrip_setup_FUN_0046cf50 (17 lines) [unrolled_memcpy]
-           - core_drip.cpp_CDrip_process_FUN_0046d110 (126 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, unresolved_funcptr, unrolled_memcpy, unrolled_memset]
-           - core_drip.cpp_CDrip_renderOpaque_FUN_0046d570 (31 lines) [memcpy_oversized_source, stack_param, unrolled_memcpy]
-           - core_drip.cpp_CDrip_getBoundingBox_FUN_0046d610 (42 lines) [pointer_cast, pointer_truncation, unaffected_reg, unrolled_memcpy]
+           - core_drip.cpp_CDrip_process_FUN_0046d110 (130 lines) [pointer_cast, pointer_truncation, stack_alignment_array, unknown_field, unresolved_funcptr, unrolled_memcpy, unrolled_memset]
+           - core_drip.cpp_CDrip_renderOpaque_FUN_0046d570 (31 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
+           - core_drip.cpp_CDrip_getBoundingBox_FUN_0046d610 (41 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
    58.3% | core/succubus.cpp
          7/12 clean, 5 remaining
            - core_succubus.cpp_CSuccubus_ctor_FUN_0056f2c0 (51 lines) [negative_offset, pointer_cast, pointer_truncation]
            - core_succubus.cpp_CSuccubus_setup_FUN_0056f3a0 (96 lines) [warning_overlapping_globals, warning_type_propagation]
            - core_succubus.cpp_CSuccubus_process_FUN_0056f6d0 (335 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unrolled_memcpy, unrolled_memset, unrolled_strcpy, warning_type_propagation, warning_unreachable]
-           - core_succubus.cpp_CSuccubus_renderOpaque_FUN_0056fe50 (71 lines) [memcpy_oversized_source, unaffected_reg, unrolled_memcpy]
+           - core_succubus.cpp_CSuccubus_renderOpaque_FUN_0056fe50 (68 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
            - core_succubus.cpp_CSuccubus_dtor_FUN_00570090 (36 lines) [negative_offset]
    58.3% | core/weapon.cpp
          14/24 clean, 10 remaining
            - core_weapon.cpp_CWeapon_ctor_FUN_005899d0 (33 lines) [negative_offset, pointer_cast, suspect_float]
            - core_weapon.cpp_CWeapon_dtor_FUN_00589ae0 (21 lines) [negative_offset]
-           - core_weapon.cpp_CWeapon_renderOpaque_FUN_00589b90 (37 lines) [memcpy_oversized_source, stack_param, unrolled_memcpy]
+           - core_weapon.cpp_CWeapon_renderOpaque_FUN_00589b90 (36 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
            - core_weapon.cpp_CWeapon_getBoundingBox_FUN_00589c40 (26 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
            - core_weapon.cpp_CWeapon_process_FUN_00589c80 (32 lines) [unrolled_memcpy]
            - core_weapon.cpp_CWeapon_onDropped_FUN_00589f10 (38 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, unrolled_memcpy]
            - core_weapon.cpp_CWeapon_updateLighting_FUN_00589fd0 (83 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, unaffected_reg]
            - core_weapon.cpp_CWeapon_getMuzzlePoint_FUN_0058a230 (33 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unrolled_memcpy]
-           - core_weapon.cpp_CWeapon_setupPhysicsBox_FUN_0058a2f0 (73 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unaffected_reg, undefined_data, unrolled_memcpy]
+           - core_weapon.cpp_CWeapon_setupPhysicsBox_FUN_0058a2f0 (71 lines) [pointer_cast, pointer_truncation, stack_alignment_array, undefined_data, unrolled_memcpy]
            - core_weapon.cpp_CWeapon_renderAimBeam_FUN_0058a440 (109 lines) [pointer_cast, pointer_truncation, raw_address_constant, stack_alignment_array, stack_param, stack_ref, unknown_field, unrolled_memcpy]
    57.9% | core/mission.cpp
          22/38 clean, 16 remaining
@@ -1253,17 +1253,17 @@ FILES AT 50-89%
    57.6% | core/boxactor.cpp
          19/33 clean, 14 remaining
            - core_boxactor.cpp_CBoxActor_ctor_FUN_0041bd30 (42 lines) [negative_offset, pointer_cast, suspect_float, unrolled_memset]
-           - core_boxactor.cpp_CBoxActor_setupPhysicsBox_FUN_0041bf10 (75 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unaffected_reg, undefined_data, unrolled_memcpy]
-           - core_boxactor.cpp_CBoxActor_process_FUN_0041c090 (196 lines) [bitcast_double_pair, pointer_cast, pointer_truncation, stack_alignment_array, stack_param, unrolled_memcpy]
-           - core_boxactor.cpp_CBoxActor_renderOpaque_FUN_0041c580 (44 lines) [memcpy_oversized_source, unaffected_reg, unrolled_memcpy]
-           - core_boxactor.cpp_CBoxActor_renderTransparent_FUN_0041c690 (44 lines) [memcpy_oversized_source, unaffected_reg, unrolled_memcpy]
+           - core_boxactor.cpp_CBoxActor_setupPhysicsBox_FUN_0041bf10 (76 lines) [pointer_cast, pointer_truncation, stack_alignment_array, undefined_data, unrolled_memcpy]
+           - core_boxactor.cpp_CBoxActor_process_FUN_0041c090 (194 lines) [bitcast_double_pair, pointer_cast, pointer_truncation, stack_alignment_array, unknown_field, unrolled_memcpy]
+           - core_boxactor.cpp_CBoxActor_renderOpaque_FUN_0041c580 (44 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
+           - core_boxactor.cpp_CBoxActor_renderTransparent_FUN_0041c690 (44 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
            - core_boxactor.cpp_CBoxActor_getBoundingBox_FUN_0041c790 (31 lines) [pointer_cast, pointer_truncation, suspect_float, unrolled_memcpy]
-           - core_boxactor.cpp_CBoxActor_resolveRayPush_FUN_0041cb40 (73 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, unknown_field, unrolled_memcpy]
-           - core_boxactor.cpp_CBoxActor_constrainToExtents_FUN_0041cda0 (57 lines) [memcpy_oversized_source, pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unaffected_reg, unrolled_memcpy]
+           - core_boxactor.cpp_CBoxActor_resolveRayPush_FUN_0041cb40 (71 lines) [pointer_cast, pointer_truncation, stack_alignment_array, unrolled_memcpy]
+           - core_boxactor.cpp_CBoxActor_constrainToExtents_FUN_0041cda0 (60 lines) [pointer_cast, pointer_truncation, stack_alignment_array, unrolled_memcpy]
            - core_boxactor.cpp_CBoxActor_setPositionAndOrientation_FUN_0041ce90 (28 lines) [unrolled_memcpy]
            - core_boxactor.cpp_CLightActor_ctor_FUN_0041cf60 (19 lines) [derived_field_index_pun, negative_offset, suspect_float]
            - core_boxactor.cpp_CLightActor_process_FUN_0041d020 (90 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, unaffected_reg, unrolled_memcpy]
-           - core_boxactor.cpp_CLightActor_setupLightModel_FUN_0041d350 (206 lines) [memcpy_oversized_source, stack_alignment_array, stack_param, unaffected_reg, unrolled_memcpy]
+           - core_boxactor.cpp_CLightActor_setupLightModel_FUN_0041d350 (198 lines) [pointer_cast, pointer_truncation, stack_alignment_array, unrolled_memcpy, unrolled_memset]
            - core_boxactor.cpp_CLightActor_dtor_FUN_0041d7b0 (23 lines) [negative_offset]
            - core_boxactor.cpp_CBoxActor_dtor_FUN_0041d830 (20 lines) [negative_offset]
    57.4% | core/hero.cpp
@@ -1276,11 +1276,11 @@ FILES AT 50-89%
            - core_hero.cpp_CHero_isGrabbable_FUN_004ce9d0 (11 lines) [unnamed_field]
            - core_hero.cpp_CHero_getGrabbed_FUN_004cea50 (57 lines) [pointer_cast, pointer_truncation, stack_alignment_array]
            - core_hero.cpp_CHero_releaseFromGrab_FUN_004ceb80 (30 lines) [undefined_data]
-           - core_hero.cpp_CHero_tryInteract_FUN_004cec50 (104 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, unresolved_funcptr, unrolled_memcpy, warning_type_propagation]
+           - core_hero.cpp_CHero_tryInteract_FUN_004cec50 (101 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unresolved_funcptr, unrolled_memcpy]
            - core_hero.cpp_CHero_tryTalkToNearbyCharacter_FUN_004cee90 (67 lines) [pointer_cast, pointer_truncation, stack_alignment_array]
            - core_hero.cpp_CHero_tryOpenNearbyDoor_FUN_004cf030 (65 lines) [pointer_cast, pointer_truncation, stack_alignment_array]
            - core_hero.cpp_CHero_tryPullLever_FUN_004cf2b0 (59 lines) [bit_int_float_compare, pointer_cast, pointer_truncation, stack_alignment_array]
-           - core_hero.cpp_CHero_tryPushNearbyBox_FUN_004cf4e0 (149 lines) [derived_field_index_pun, phantom_float_to_int, pointer_cast, pointer_truncation, stack_alignment_array, stack_param, unrolled_memcpy]
+           - core_hero.cpp_CHero_tryPushNearbyBox_FUN_004cf4e0 (146 lines) [derived_field_index_pun, pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unrolled_memcpy]
            - core_hero.cpp_CHero_tryApproachNearbyActor_FUN_004cf890 (88 lines) [pointer_cast, pointer_truncation, stack_alignment_array]
            - core_hero.cpp_CHero_findItemUseTarget_FUN_004cfb00 (56 lines) [pointer_cast, pointer_truncation, stack_alignment_array]
            - core_hero.cpp_CHero_tryPickupActorOfClass_FUN_004cfd60 (42 lines) [pointer_cast]
@@ -1288,9 +1288,17 @@ FILES AT 50-89%
            - core_hero.cpp_CHero_toggleGoggles_FUN_004d0750 (9 lines) [unresolved_funcptr]
            - core_hero.cpp_CHero_findHeroAction_FUN_004d0780 (55 lines) [concat_reconstruction, extra_output, undefined_type]
            - core_hero.cpp_CHeroPlaceholder_ctor_FUN_004d0940 (25 lines) [unrolled_strcpy]
-           - core_hero.cpp_CHeroPlaceholder_getBoundingBox_FUN_004d0a00 (22 lines) [shadow_pointer_walk, unaffected_reg, unrolled_memcpy]
+           - core_hero.cpp_CHeroPlaceholder_getBoundingBox_FUN_004d0a00 (21 lines) [shadow_pointer_walk, unrolled_memcpy]
            - core_hero.cpp_CHeroPlaceholder_createHero_FUN_004d0a40 (31 lines) [unrolled_memcpy]
            - core_hero.cpp_initializeColorMasks_FUN_004d0b40 (42 lines) [pointer_cast, unknown_field]
+   57.1% | core/flamecan.cpp
+         8/14 clean, 6 remaining
+           - core_flamecan.cpp_CFlameCan_ctor_FUN_004a06c0 (42 lines) [negative_offset, pointer_cast, pointer_truncation, unrolled_strcpy]
+           - core_flamecan.cpp_CFlameCan_setup_FUN_004a0760 (80 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unrolled_memcpy]
+           - core_flamecan.cpp_CFlameCan_renderOpaque_FUN_004a09f0 (32 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
+           - core_flamecan.cpp_CFlameCan_getTargetPoints_FUN_004a0ac0 (52 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unrolled_memcpy]
+           - core_flamecan.cpp_CFlameCan_getBoundingBox_FUN_004a0c00 (26 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
+           - core_flamecan.cpp_CFlameCan_dtor_FUN_004a0c40 (20 lines) [negative_offset]
    57.1% | core/gargoyle.cpp
          8/14 clean, 6 remaining
            - core_gargoyle.cpp_CGargoyle_shouldMove_FUN_004bfea0 (62 lines) [pointer_cast, pointer_truncation, stack_alignment_array, unrolled_memcpy, warning_type_propagation]
@@ -1440,7 +1448,7 @@ FILES AT 50-89%
            - core_trash.cpp_CTrash_ctor_FUN_00576930 (12 lines) [negative_offset]
            - core_trash.cpp_CTrash_setup_FUN_00576980 (23 lines) [unrolled_memset]
            - core_trash.cpp_CTrash_process_FUN_00576ab0 (358 lines) [pointer_cast, pointer_truncation, stack_alignment_array, sub84_truncation, unrolled_memcpy, warning_overlapping_globals, warning_type_propagation]
-           - core_trash.cpp_CTrash_renderOpaque_FUN_00577480 (46 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, unrolled_memcpy]
+           - core_trash.cpp_CTrash_renderOpaque_FUN_00577480 (48 lines) [pointer_cast, pointer_truncation, stack_alignment_array, unrolled_memcpy]
            - core_trash.cpp_CTrash_getBoundingBox_FUN_00577560 (51 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unrolled_memcpy]
    54.5% | wincore/wddvmem.cpp
          12/22 clean, 10 remaining
@@ -1519,20 +1527,20 @@ FILES AT 50-89%
    53.3% | core/pendulum.cpp
          8/15 clean, 7 remaining
            - core_pendulum.cpp_CPendulum_ctor_FUN_00514cd0 (81 lines) [negative_offset, pointer_cast, pointer_truncation]
-           - core_pendulum.cpp_CPendulum_setup_FUN_00514de0 (75 lines) [stack_alignment_array, stack_param, stack_ref, unrolled_memcpy, warning_type_propagation]
-           - core_pendulum.cpp_CPendulum_testCollisionWithActor_FUN_00514f40 (213 lines) [pointer_cast, pointer_truncation, raw_address_constant, shadow_pointer_walk, stack_alignment_array, stack_param, stack_ref, unrolled_memcpy]
+           - core_pendulum.cpp_CPendulum_setup_FUN_00514de0 (76 lines) [pointer_cast, pointer_truncation, self_copy_guard, stack_alignment_array, unrolled_memcpy]
+           - core_pendulum.cpp_CPendulum_testCollisionWithActor_FUN_00514f40 (215 lines) [pointer_cast, pointer_truncation, self_copy_guard, stack_alignment_array, stack_ref, unknown_field, unrolled_memcpy]
            - core_pendulum.cpp_CPendulum_updateSwing_FUN_005156d0 (175 lines) [inline_exp_idiom, pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, warning_type_propagation]
            - core_pendulum.cpp_CPendulum_process_FUN_00515cd0 (63 lines) [inline_exp_idiom, pointer_cast]
-           - core_pendulum.cpp_CPendulum_renderOpaque_FUN_00515e40 (29 lines) [memcpy_oversized_source, stack_param, unrolled_memcpy]
+           - core_pendulum.cpp_CPendulum_renderOpaque_FUN_00515e40 (29 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
            - core_pendulum.cpp_CPendulum_getBoundingBox_FUN_00515ec0 (26 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
    53.3% | core/vehicle.cpp
          8/15 clean, 7 remaining
            - core_vehicle.cpp_CVehicle_ctor_FUN_005839f0 (75 lines) [pointer_cast, pointer_truncation]
            - core_vehicle.cpp_CVehicle_setup_FUN_00583c40 (133 lines) [pointer_cast, pointer_truncation, shadow_pointer_walk, stack_alignment_array, stack_ref, unrolled_memcpy, unrolled_memset, warning_type_propagation]
-           - core_vehicle.cpp_CVehicle_process_FUN_00583f20 (343 lines) [pointer_cast, pointer_truncation, shadow_pointer_walk, stack_alignment_array, stack_param, unaffected_reg, unknown_field, unrolled_memcpy]
+           - core_vehicle.cpp_CVehicle_process_FUN_00583f20 (343 lines) [pointer_cast, pointer_truncation, shadow_pointer_walk, stack_alignment_array, unknown_field, unrolled_memcpy]
            - core_vehicle.cpp_CVehicle_getBoundingBox_FUN_00584860 (26 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
            - core_vehicle.cpp_CVehicle_archive_FUN_005848a0 (44 lines) [pointer_cast, shadow_pointer_walk]
-           - core_vehicle.cpp_CVehicle_renderOpaque_FUN_00584a40 (125 lines) [derived_field_index_pun, memcpy_oversized_source, pointer_cast, pointer_truncation, shadow_pointer_walk, stack_alignment_array, stack_param, stack_ref, unrolled_memcpy, warning_type_propagation]
+           - core_vehicle.cpp_CVehicle_renderOpaque_FUN_00584a40 (119 lines) [pointer_cast, pointer_truncation, shadow_pointer_walk, stack_alignment_array, unrolled_memcpy]
            - core_vehicle.cpp_CTire_ctor_FUN_00584e50 (6 lines) [negative_offset]
    52.8% | sound/sndwav.cpp
          19/36 clean, 17 remaining
@@ -1663,7 +1671,7 @@ FILES AT 50-89%
          7/14 clean, 7 remaining
            - core_batman.cpp_CBatman_ctor_FUN_00412b20 (36 lines) [unrolled_memset, unrolled_strcpy]
            - core_batman.cpp_CBatman_process_FUN_00412f40 (597 lines) [pointer_cast, pointer_truncation, stack_alignment_array, unrolled_memcpy, unrolled_memset, warning_type_propagation]
-           - core_batman.cpp_CBatman_renderOpaque_FUN_00413c70 (86 lines) [bitcast_double_pair, memcpy_oversized_source, stack_param, unrolled_memcpy]
+           - core_batman.cpp_CBatman_renderOpaque_FUN_00413c70 (82 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
            - core_batman.cpp_CBatman_processDismemberment_FUN_00413f40 (139 lines) [pointer_cast, pointer_truncation, stack_alignment_array, warning_type_propagation]
            - core_batman.cpp_CBatman_processDamage_FUN_00414290 (101 lines) [pointer_cast, pointer_truncation, stack_alignment_array]
            - core_batman.cpp_CBatman_getTargetPoints_FUN_004144c0 (60 lines) [pointer_cast, pointer_truncation, stack_alignment_array, unrolled_memcpy, warning_type_propagation]
@@ -1680,7 +1688,7 @@ FILES AT 50-89%
          6/12 clean, 6 remaining
            - core_crossbow.cpp_CCrossbow_ctor_FUN_0043a4c0 (22 lines) [derived_field_index_pun, negative_offset]
            - core_crossbow.cpp_CCrossbow_process_FUN_0043a580 (42 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref]
-           - core_crossbow.cpp_CCrossbow_renderOpaque_FUN_0043a670 (34 lines) [memcpy_oversized_source, stack_param, stack_ref, unrolled_memcpy]
+           - core_crossbow.cpp_CCrossbow_renderOpaque_FUN_0043a670 (33 lines) [pointer_cast, pointer_truncation, stack_param, stack_ref, unrolled_memcpy]
            - core_crossbow.cpp_CCrossbow_getMuzzlePoint_FUN_0043a740 (34 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unrolled_memcpy]
            - core_crossbow.cpp_CCrossbow_fire_FUN_0043a7a0 (228 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, sub84_truncation, suspect_float, unaffected_reg, unknown_field]
            - core_crossbow.cpp_CCrossbow_dtor_FUN_0043ae70 (20 lines) [negative_offset]
@@ -1711,26 +1719,17 @@ FILES AT 50-89%
          7/14 clean, 7 remaining
            - core_emitter.cpp_CEmitter_ctor_FUN_004867e0 (116 lines) [derived_field_index_pun, negative_offset, pointer_cast, unrolled_strcpy]
            - core_emitter.cpp_CEmitter_launchFireballAtHero_FUN_00486a80 (79 lines) [pointer_cast, pointer_truncation, stack_alignment_array, unknown_type, unrolled_memcpy]
-           - core_emitter.cpp_CEmitter_process_FUN_00486cb0 (378 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, unknown_field, unrolled_memcpy]
+           - core_emitter.cpp_CEmitter_process_FUN_00486cb0 (385 lines) [pointer_cast, pointer_truncation, stack_alignment_array, unrolled_memcpy]
            - core_emitter.cpp_CEmitter_renderOpaque_FUN_00487790 (92 lines) [pointer_cast, pointer_truncation, raw_address_constant, stack_alignment_array, stack_param, stack_ref, suspect_float, unknown_field, unrolled_memcpy]
-           - core_emitter.cpp_CEmitter_renderBackground_FUN_004878a0 (28 lines) [memcpy_oversized_source, unaffected_reg, unrolled_memcpy]
+           - core_emitter.cpp_CEmitter_renderBackground_FUN_004878a0 (28 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
            - core_emitter.cpp_CEmitter_getBoundingBox_FUN_00487910 (25 lines) [shadow_pointer_walk, unrolled_memcpy]
-           - core_emitter.cpp_CEmitter_getRandomBoundingBoxPoint_FUN_00487c80 (38 lines) [pointer_cast, stack_alignment_array, stack_param, stack_ref, unrolled_memcpy]
-   50.0% | core/flamecan.cpp
-         7/14 clean, 7 remaining
-           - core_flamecan.cpp_CFlameCan_ctor_FUN_004a06c0 (42 lines) [negative_offset, pointer_cast, pointer_truncation, unrolled_strcpy]
-           - core_flamecan.cpp_CFlameCan_setup_FUN_004a0760 (82 lines) [stack_alignment_array, stack_param, stack_ref, unrolled_memcpy, warning_type_propagation]
-           - core_flamecan.cpp_CFlameCan_process_FUN_004a0920 (31 lines) [unaffected_reg]
-           - core_flamecan.cpp_CFlameCan_renderOpaque_FUN_004a09f0 (33 lines) [memcpy_oversized_source, stack_param, stack_ref, unrolled_memcpy]
-           - core_flamecan.cpp_CFlameCan_getTargetPoints_FUN_004a0ac0 (48 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, unrolled_memcpy]
-           - core_flamecan.cpp_CFlameCan_getBoundingBox_FUN_004a0c00 (26 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
-           - core_flamecan.cpp_CFlameCan_dtor_FUN_004a0c40 (20 lines) [negative_offset]
+           - core_emitter.cpp_CEmitter_getRandomBoundingBoxPoint_FUN_00487c80 (41 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unrolled_memcpy]
    50.0% | core/lightgun.cpp
          6/12 clean, 6 remaining
            - core_lightgun.cpp_CLightGun_ctor_FUN_004e2a20 (27 lines) [unnamed_field]
            - core_lightgun.cpp_CLightGun_updateBeamLight_FUN_004e2bf0 (35 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref]
-           - core_lightgun.cpp_CLightGun_getMuzzlePoint_FUN_004e2cc0 (35 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unaffected_reg, unrolled_memcpy]
-           - core_lightgun.cpp_CLightGun_fire_FUN_004e2e70 (369 lines) [bitcast_double_pair, phantom_float_to_int, pointer_cast, pointer_truncation, raw_address_constant, stack_alignment_array, stack_param, stack_ref, sub84_truncation, suspect_float, unaffected_reg, unknown_field, unrolled_memcpy]
+           - core_lightgun.cpp_CLightGun_getMuzzlePoint_FUN_004e2cc0 (34 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unrolled_memcpy]
+           - core_lightgun.cpp_CLightGun_fire_FUN_004e2e70 (346 lines) [bitcast_double_numeric, bitcast_double_pair, phantom_float_to_int, pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, sub84_truncation, subfield_vector_pun, suspect_float, unaffected_reg, unknown_field, unrolled_memcpy, warning_type_propagation]
            - core_lightgun.cpp_CLightGun_process_FUN_004e38d0 (54 lines) [stack_param]
            - core_lightgun.cpp_CLightGun_renderAimBeam_FUN_004e3b10 (193 lines) [pointer_cast, pointer_truncation, stack_alignment_array, suspect_float]
    50.0% | core/passngr.cpp
@@ -1739,10 +1738,10 @@ FILES AT 50-89%
            - core_passngr.cpp_CPassenger_dtor_FUN_005114f0 (41 lines) [negative_offset]
            - core_passngr.cpp_CPassenger_setup_FUN_005115e0 (71 lines) [shadow_pointer_walk, unrolled_memcpy, unrolled_strcpy, warning_type_propagation]
            - core_passngr.cpp_CPassenger_process_FUN_005117a0 (89 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unrolled_memcpy, unrolled_memset, warning_type_propagation]
-           - core_passngr.cpp_CPassenger_renderOpaque_FUN_00511980 (42 lines) [memcpy_oversized_source, unaffected_reg, unrolled_memcpy]
+           - core_passngr.cpp_CPassenger_renderOpaque_FUN_00511980 (41 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
    50.0% | core/setcolid.cpp
          16/32 clean, 16 remaining
-           - core_setcolid.cpp_CDemonSet_processCollisionTypes_FUN_00534ea0 (472 lines) [memcpy_oversized_source, pointer_cast, pointer_truncation, shadow_pointer_walk, stack_alignment_array, stack_param, stack_ref, unaffected_reg, unknown_field, unrolled_memcpy, warning_type_propagation]
+           - core_setcolid.cpp_CDemonSet_processCollisionTypes_FUN_00534ea0 (462 lines) [pointer_cast, pointer_truncation, raw_address_pointer_store, shadow_pointer_walk, stack_alignment_array, stack_param, stack_ref, unaffected_reg, unknown_field, unrolled_memcpy]
            - core_setcolid.cpp_CDemonSet_rayVoxelHeightQuery_FUN_00535cf0 (33 lines) [unrolled_memcpy]
            - core_setcolid.cpp_CDemonSet_raycast_FUN_00535ee0 (89 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unrolled_memcpy, warning_type_propagation]
            - core_setcolid.cpp_CDemonSet_refinedRaycast_FUN_005360a0 (75 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unrolled_memcpy, warning_type_propagation]
@@ -1750,22 +1749,22 @@ FILES AT 50-89%
            - core_setcolid.cpp_CDemonSet_raycastAgainstActors_FUN_00536490 (176 lines) [pointer_cast, pointer_truncation, shadow_pointer_walk, stack_alignment_array, unrolled_memcpy]
            - core_setcolid.cpp_CDemonSet_isActorIgnored_FUN_00536990 (22 lines) [shadow_pointer_walk]
            - core_setcolid.cpp_CDemonSet_testOBBCylinderCollision_FUN_00536cb0 (100 lines) [pointer_cast, pointer_truncation, stack_alignment_array, unrolled_memcpy]
-           - core_setcolid.cpp_CDemonSet_testCylinderCollision_FUN_00537030 (297 lines) [pointer_cast, pointer_truncation, shadow_pointer_walk, stack_alignment_array, stack_param, unknown_field, unrolled_memcpy]
+           - core_setcolid.cpp_CDemonSet_testCylinderCollision_FUN_00537030 (291 lines) [pointer_cast, pointer_truncation, shadow_pointer_walk, stack_alignment_array, unknown_field, unrolled_memcpy]
            - core_setcolid.cpp_CDemonSet_pushRaytraceState_FUN_00537a90 (74 lines) [shadow_pointer_walk, unrolled_memcpy]
            - core_setcolid.cpp_CDemonSet_popRaytraceState_FUN_00537c40 (68 lines) [shadow_pointer_walk, unrolled_memcpy]
            - core_setcolid.cpp_CDemonSet_notifyDamageListeners_FUN_00537f30 (31 lines) [pointer_cast, pointer_truncation, shadow_pointer_walk, unrolled_memcpy]
            - core_setcolid.cpp_CDemonSet_buildCollidableActorList_FUN_00537fc0 (19 lines) [shadow_pointer_walk]
-           - core_setcolid.cpp_CDemonSet_castVoxelShadow_FUN_00538020 (29 lines) [stack_param, stack_ref, unrolled_memcpy]
-           - core_setcolid.cpp_CDemonSet_transferVoxelShadow_FUN_005380c0 (29 lines) [stack_param, stack_ref, unrolled_memcpy]
-           - core_setcolid.cpp_CDemonSet_isPointInWater_FUN_00538180 (60 lines) [pointer_cast, pointer_truncation, shadow_pointer_walk, stack_alignment_array, stack_param, stack_ref, unrolled_memcpy]
+           - core_setcolid.cpp_CDemonSet_castVoxelShadow_FUN_00538020 (31 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
+           - core_setcolid.cpp_CDemonSet_transferVoxelShadow_FUN_005380c0 (31 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
+           - core_setcolid.cpp_CDemonSet_isPointInWater_FUN_00538180 (61 lines) [pointer_cast, pointer_truncation, shadow_pointer_walk, stack_alignment_array, unrolled_memcpy]
    50.0% | core/spike.cpp
          6/12 clean, 6 remaining
            - core_spike.cpp_CSpike_ctor_FUN_00560540 (79 lines) [negative_offset, pointer_cast, pointer_truncation, unrolled_strcpy]
            - core_spike.cpp_CSpike_setup_FUN_00560680 (44 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref]
            - core_spike.cpp_CSpike_process_FUN_00560760 (142 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref]
-           - core_spike.cpp_CSpike_renderOpaque_FUN_00560a90 (29 lines) [memcpy_oversized_source, stack_param, unrolled_memcpy]
+           - core_spike.cpp_CSpike_renderOpaque_FUN_00560a90 (29 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
            - core_spike.cpp_CSpike_getBoundingBox_FUN_00560b10 (26 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
-           - core_spike.cpp_CSpike_testCollisionWithCharacters_FUN_00560cb0 (207 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, unknown_field, unrolled_memcpy]
+           - core_spike.cpp_CSpike_testCollisionWithCharacters_FUN_00560cb0 (208 lines) [pointer_cast, pointer_truncation, stack_alignment_array, unknown_field, unrolled_memcpy]
    50.0% | core/vecdir.cpp
          1/2 clean, 1 remaining
            - core_vecdir.cpp_convertDirectionVectorToEulerAngles_FUN_005838f0 (37 lines) [extra_output, pointer_cast, pointer_truncation, suspect_float]
@@ -1936,14 +1935,14 @@ FILES BELOW 50%
            - core_charactr.cpp_applyFacePartToHead_FUN_004246e0 (72 lines) [shadow_pointer_walk]
            - core_charactr.cpp_CCharacter_updateFacialAnimation_FUN_004247f0 (120 lines) [shadow_pointer_walk]
            - core_charactr.cpp_CCharacter_renderCollision_FUN_00424c80 (276 lines) [pointer_cast, pointer_truncation, self_copy_guard, stack_alignment_array, unrolled_strcpy]
-           - core_charactr.cpp_CCharacter_renderOpaque_FUN_004254b0 (170 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, unrolled_memcpy]
-           - core_charactr.cpp_CCharacter_renderBackground_FUN_00425a00 (30 lines) [memcpy_oversized_source, unaffected_reg, unrolled_memcpy]
+           - core_charactr.cpp_CCharacter_renderOpaque_FUN_004254b0 (172 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unrolled_memcpy]
+           - core_charactr.cpp_CCharacter_renderBackground_FUN_00425a00 (30 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
            - core_charactr.cpp_CCharacter_renderAttachedModels_FUN_00425aa0 (54 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, unrolled_memcpy]
            - core_charactr.cpp_CCharacter_spawnFireOnBone_FUN_00425bb0 (161 lines) [pointer_cast, pointer_truncation, shadow_pointer_walk, stack_alignment_array, suspect_float]
            - core_charactr.cpp_CCharacter_processFire_FUN_00425fb0 (212 lines) [pointer_cast, pointer_truncation, shadow_pointer_walk, stack_alignment_array]
            - core_charactr.cpp_CCharacter_renderBurn_FUN_004264d0 (104 lines) [pointer_cast, pointer_truncation, shadow_pointer_walk, suspect_float]
            - core_charactr.cpp_CCharacter_renderEthereal_FUN_00426730 (50 lines) [pointer_cast, pointer_truncation, stack_ref]
-           - core_charactr.cpp_CCharacter_renderTransparent_FUN_004268b0 (37 lines) [memcpy_oversized_source, stack_param, unrolled_memcpy, warning_unreachable]
+           - core_charactr.cpp_CCharacter_renderTransparent_FUN_004268b0 (37 lines) [pointer_cast, pointer_truncation, unrolled_memcpy, warning_unreachable]
            - core_charactr.cpp_CCharacter_renderFlames_FUN_00426990 (23 lines) [shadow_pointer_walk]
            - core_charactr.cpp_CCharacter_addDamageDecal_FUN_00426a10 (167 lines) [pointer_cast, pointer_truncation, stack_alignment_array, unrolled_memcpy]
            - core_charactr.cpp_CCharacter_igniteBone_FUN_00426e70 (33 lines) [shadow_pointer_walk]
@@ -1951,8 +1950,8 @@ FILES BELOW 50%
            - core_charactr.cpp_CCharacter_spawnGoreAtBone_FUN_00427060 (48 lines) [pointer_cast, pointer_truncation, stack_alignment_array]
            - core_charactr.cpp_CCharacter_spawnBloodAtBone_FUN_00427130 (40 lines) [pointer_cast, pointer_truncation, stack_alignment_array]
            - core_charactr.cpp_CCharacter_getBoundingBox_FUN_004271e0 (22 lines) [shadow_pointer_walk, unrolled_memcpy]
-           - core_charactr.cpp_CCharacter_explode_FUN_00427260 (71 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, unaffected_reg, unrolled_memcpy]
-           - core_charactr.cpp_CCharacter_dismember_FUN_00427360 (128 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unknown_field, unrolled_memcpy]
+           - core_charactr.cpp_CCharacter_explode_FUN_00427260 (68 lines) [pointer_cast, pointer_truncation, stack_alignment_array, unrolled_memcpy]
+           - core_charactr.cpp_CCharacter_dismember_FUN_00427360 (130 lines) [pointer_cast, pointer_truncation, stack_alignment_array, unrolled_memcpy]
            - core_charactr.cpp_CCharacter_dismemberPartInternal_FUN_004277e0 (105 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, unrolled_memcpy]
            - core_charactr.cpp_CCharacter_attractActorToward_FUN_00427ac0 (67 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unknown_field, warning_type_propagation]
            - core_charactr.cpp_CCharacter_checkCylinderCollisionWorld_FUN_00427bf0 (26 lines) [pointer_cast, pointer_truncation, stack_alignment_array]
@@ -1963,7 +1962,7 @@ FILES BELOW 50%
            - core_charactr.cpp_CCharacter_processWalking_FUN_004287f0 (111 lines) [bit_int_float_compare, pointer_cast, pointer_truncation, stack_alignment_array]
            - core_charactr.cpp_CCharacter_computePickup_FUN_00428bd0 (73 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
            - core_charactr.cpp_CCharacter_dropCarriedObject_FUN_00428d60 (33 lines) [pointer_cast, pointer_truncation, stack_alignment_array]
-           - core_charactr.cpp_CCharacter_updateCarriedObjects_FUN_00428e30 (149 lines) [memcpy_oversized_source, pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, unrolled_memcpy]
+           - core_charactr.cpp_CCharacter_updateCarriedObjects_FUN_00428e30 (140 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, unrolled_memcpy]
            - core_charactr.cpp_CCharacter_getCarryObjToBodyXForm_FUN_00429120 (21 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
            - core_charactr.cpp_CCharacter_computeBoundingBox_FUN_00429390 (40 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
            - core_charactr.cpp_CCharacter_findSomethingToLookAt_FUN_00429420 (305 lines) [pointer_cast, pointer_truncation, self_copy_guard, stack_alignment_array]
@@ -1987,20 +1986,20 @@ FILES BELOW 50%
            - core_doc.cpp_CDoc_dtor_FUN_00450580 (26 lines) [negative_offset]
            - core_doc.cpp_CDoc_setup_FUN_00450620 (156 lines) [pointer_cast, pointer_truncation, shadow_pointer_walk, stack_alignment_array, stack_ref, unrolled_strcpy, warning_overlapping_globals, warning_type_propagation]
            - core_doc.cpp_CDoc_setCharacterModel_FUN_00450a60 (30 lines) [unrolled_strcpy]
-           - core_doc.cpp_CDoc_processFrame_FUN_00450c60 (1562 lines) [bit_int_float_compare, pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, suspect_float, unnamed_field, unrolled_memcpy, unrolled_memset]
+           - core_doc.cpp_CDoc_processFrame_FUN_00450c60 (1559 lines) [bit_int_float_compare, pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, suspect_float, unnamed_field, unrolled_memcpy, unrolled_memset]
            - core_doc.cpp_CDoc_processMotionEvents_FUN_00453250 (402 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, unaffected_reg, unknown_field, unresolved_funcptr]
            - core_doc.cpp_CDoc_getCarryLightIntensity_FUN_00453c60 (14 lines) [suspect_float]
            - core_doc.cpp_CDoc_getHandsMidpoint_FUN_00453cc0 (53 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref]
-           - core_doc.cpp_CDoc_updateProceduralAnimation_FUN_00453d80 (802 lines) [bit_int_float_compare, pointer_cast, pointer_truncation, stack_param, stack_ref, unknown_field, unresolved_funcptr, unrolled_memcpy]
+           - core_doc.cpp_CDoc_updateProceduralAnimation_FUN_00453d80 (809 lines) [bit_int_float_compare, pointer_cast, pointer_truncation, stack_ref, unknown_field, unresolved_funcptr, unrolled_memcpy]
            - core_doc.cpp_CDoc_extractTurnPose_FUN_00455170 (49 lines) [pointer_cast, pointer_truncation, unresolved_funcptr, warning_type_propagation]
            - core_doc.cpp_CDoc_updateTurnBlending_FUN_00455270 (90 lines) [unrolled_memset]
            - core_doc.cpp_CDoc_makeDrawDecision_FUN_004555c0 (342 lines) [bit_int_float_compare, pointer_cast, pointer_truncation, stack_alignment_array, unresolved_funcptr, warning_type_propagation]
            - core_doc.cpp_CDoc_updateLantern_FUN_00455d10 (312 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, unresolved_funcptr, unrolled_memcpy, warning_type_propagation]
            - core_doc.cpp_CDoc_applyArmAimRotation_FUN_004562a0 (275 lines) [pointer_cast, pointer_truncation, stack_alignment_array, warning_type_propagation]
            - core_doc.cpp_CDoc_updateWeaponPosition_FUN_004567c0 (63 lines) [pointer_cast, pointer_truncation, stack_alignment_array, unaffected_reg, unrolled_memcpy]
-           - core_doc.cpp_CDoc_computeWeaponAttachXForm_FUN_004568e0 (1098 lines) [phantom_float_to_int, pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, suspect_float, unrolled_memcpy]
-           - core_doc.cpp_CDoc_tryClimbLadder_FUN_004583f0 (196 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, sub84_truncation, unaffected_reg, unrolled_memcpy]
-           - core_doc.cpp_CDoc_tryDescendLadder_FUN_00458930 (201 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, unaffected_reg, unrolled_memcpy]
+           - core_doc.cpp_CDoc_computeWeaponAttachXForm_FUN_004568e0 (1095 lines) [phantom_float_to_int, pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, suspect_float, unrolled_memcpy]
+           - core_doc.cpp_CDoc_tryClimbLadder_FUN_004583f0 (198 lines) [pointer_cast, pointer_truncation, stack_alignment_array, unrolled_memcpy]
+           - core_doc.cpp_CDoc_tryDescendLadder_FUN_00458930 (198 lines) [pointer_cast, pointer_truncation, stack_alignment_array, unrolled_memcpy]
            - core_doc.cpp_CDoc_tryPlaceObject_FUN_00458e80 (334 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unrolled_memcpy, warning_type_propagation]
            - core_doc.cpp_CDoc_renderOpaque_FUN_004599a0 (169 lines) [pointer_cast, pointer_truncation, stack_alignment_array, unaffected_reg, warning_type_propagation]
            - core_doc.cpp_CDoc_autoAimAtThreat_FUN_00459ff0 (331 lines) [pointer_cast, pointer_truncation, self_copy_guard, stack_alignment_array, unrolled_memcpy]
@@ -2010,9 +2009,9 @@ FILES BELOW 50%
            - core_doc.cpp_CDoc_getCarryObjToBodyXForm_FUN_0045bb50 (20 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
            - core_doc.cpp_CDoc_getThrowDirection_FUN_0045bba0 (25 lines) [pointer_cast, pointer_truncation, stack_alignment_array]
            - core_doc.cpp_CDoc_updateWeaponLayerActions_FUN_0045bdc0 (559 lines) [bit_int_float_compare, pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, suspect_float, warning_type_propagation]
-           - core_doc.cpp_CDoc_doHeroAction_FUN_0045ca30 (261 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, subfield_vector_pun, unaffected_reg, unknown_field, unrolled_memcpy]
+           - core_doc.cpp_CDoc_doHeroAction_FUN_0045ca30 (256 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, subfield_vector_pun, unaffected_reg, unknown_field, unrolled_memcpy]
            - core_doc.cpp_CDoc_handleFireButton_FUN_0045d2c0 (189 lines) [shadow_pointer_walk, stack_param, unaffected_reg]
-           - core_doc.cpp_CDoc_canReachPickup_FUN_0045d6d0 (181 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, unknown_field, unrolled_memcpy]
+           - core_doc.cpp_CDoc_canReachPickup_FUN_0045d6d0 (181 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unknown_field, unrolled_memcpy]
            - core_doc.cpp_CDoc_getTargetPoints_FUN_0045de80 (22 lines) [pointer_cast, pointer_truncation, stack_alignment_array, unrolled_memcpy]
            - core_doc.cpp_CDoc_setInventoryIndex_FUN_0045def0 (8 lines) [unnamed_field]
    47.6% | core/vampboss.cpp
@@ -2020,9 +2019,9 @@ FILES BELOW 50%
            - core_vampboss.cpp_CVampireBoss_ctor_FUN_00581530 (39 lines) [negative_offset]
            - core_vampboss.cpp_CVampireBoss_process_FUN_00581910 (732 lines) [pointer_cast, pointer_truncation, shadow_pointer_walk, stack_alignment_array, unnamed_field, unrolled_memcpy, unrolled_memset, warning_type_propagation]
            - core_vampboss.cpp_CVampireBoss_getCarryObjToBodyXForm_FUN_00582c90 (51 lines) [pointer_cast, pointer_truncation, unrolled_memcpy, warning_type_propagation]
-           - core_vampboss.cpp_CVampireBoss_renderOpaque_FUN_00582ec0 (80 lines) [memcpy_oversized_source, unaffected_reg, unrolled_memcpy]
+           - core_vampboss.cpp_CVampireBoss_renderOpaque_FUN_00582ec0 (81 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
            - core_vampboss.cpp_CVampireBoss_processDamage_FUN_00583160 (97 lines) [pointer_cast, pointer_truncation, stack_alignment_array]
-           - core_vampboss.cpp_CVampireBoss_getTargetPoints_FUN_005833e0 (49 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, unrolled_memcpy]
+           - core_vampboss.cpp_CVampireBoss_getTargetPoints_FUN_005833e0 (52 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unrolled_memcpy]
            - core_vampboss.cpp_CVampireBoss_summonBats_FUN_005834b0 (20 lines) [pointer_cast]
            - core_vampboss.cpp_CVampireBoss_summonStalagmites_FUN_00583520 (23 lines) [pointer_cast]
            - core_vampboss.cpp_CVampireBoss_summonFireEmitters_FUN_005835a0 (20 lines) [pointer_cast]
@@ -2050,9 +2049,9 @@ FILES BELOW 50%
            - core_set.cpp_CDemonSet_renderSceneGeometry_FUN_0052d0e0 (104 lines) [shadow_pointer_walk]
            - core_set.cpp_CDemonSet_precomputeLightVisibility_FUN_0052d3c0 (205 lines) [pointer_cast, pointer_truncation, shadow_pointer_walk, stack_alignment_array, stack_ref, unaffected_reg, unrolled_memcpy]
            - core_set.cpp_CDemonSet_initScene_FUN_0052d980 (100 lines) [pointer_cast, pointer_truncation, shadow_pointer_walk, unrolled_memcpy]
-           - core_set.cpp_CDemonSet_renderBackgroundActors_FUN_0052dc10 (51 lines) [memcpy_oversized_source, phantom_float_to_int, pointer_cast, stack_param, stack_ref, unaffected_reg, unrolled_memcpy]
+           - core_set.cpp_CDemonSet_renderBackgroundActors_FUN_0052dc10 (52 lines) [pointer_cast, pointer_truncation, stack_ref, unaffected_reg, unrolled_memcpy]
            - core_set.cpp_CDemonSet_snapshotActorTransformState_FUN_0052dd80 (20 lines) [unrolled_memcpy]
-           - core_set.cpp_CDemonSet_setCameraView_FUN_0052ddf0 (370 lines) [partial_struct_copy, pointer_cast, pointer_truncation, raw_address_constant, shadow_pointer_walk, stack_alignment_array, stack_param, unaffected_reg, unknown_field, unrolled_memcpy, warning_overlapping_globals, wrong_global]
+           - core_set.cpp_CDemonSet_setCameraView_FUN_0052ddf0 (369 lines) [pointer_cast, pointer_truncation, raw_address_constant, shadow_pointer_walk, stack_alignment_array, unrolled_memcpy, warning_overlapping_globals, wrong_global]
            - core_set.cpp_CDemonSet_processActors_FUN_0052e940 (248 lines) [pointer_cast, pointer_truncation, shadow_pointer_walk, stack_alignment_array, stack_ref, unrolled_memcpy]
            - core_set.cpp_CDemonSet_renderStaticLights_FUN_0052ef80 (112 lines) [pointer_cast, pointer_truncation, shadow_pointer_walk]
            - core_set.cpp_CDemonSet_renderScene_FUN_0052f2a0 (326 lines) [pointer_cast, pointer_truncation, shadow_pointer_walk, stack_alignment_array, stack_ref, unrolled_memcpy]
@@ -2073,13 +2072,13 @@ FILES BELOW 50%
            - core_set.cpp_CDemonSet_lightVerticies_FUN_00532190 (604 lines) [fast_inv_sqrt_inline, pointer_cast, pointer_stride_bytecount, pointer_truncation, raw_address_constant, stack_alignment_array]
            - core_set.cpp_CDemonSet_process_FUN_00533010 (59 lines) [pointer_cast, pointer_truncation]
            - core_set.cpp_CDemonSet_getReverbPresetAtPosition_FUN_00533190 (44 lines) [pointer_cast, pointer_truncation, shadow_pointer_walk, stack_alignment_array]
-           - core_set.cpp_CDemonSet_buildDisplayList_FUN_005332f0 (211 lines) [pointer_cast, pointer_stride_bytecount, pointer_truncation, shadow_pointer_walk, stack_alignment_array, stack_param, stack_ref, unaffected_reg, unknown_field, unrolled_memcpy, warning_type_propagation]
+           - core_set.cpp_CDemonSet_buildDisplayList_FUN_005332f0 (204 lines) [pointer_cast, pointer_stride_bytecount, pointer_truncation, shadow_pointer_walk, stack_alignment_array, unrolled_memcpy]
            - core_set.cpp_CDemonSet_renderEnvMapPrimitives_FUN_00533810 (113 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
            - core_set.cpp_CDemonSet_renderEnvMapTriangles_FUN_00533a80 (147 lines) [pointer_cast, pointer_truncation, stack_alignment_array, warning_overlapping_globals]
            - core_set.cpp_CDemonSet_renderPrimitiveBatch_FUN_00533f40 (41 lines) [unrolled_memcpy]
            - core_set.cpp_CDemonSet_renderPrimitiveList_FUN_005340b0 (30 lines) [shadow_pointer_walk]
            - core_set.cpp_CDemonSet_setupMirrorRendering_FUN_005341b0 (49 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref]
-           - core_set.cpp_CDemonSet_buildMirrorList_FUN_00534360 (55 lines) [memcpy_oversized_source, pointer_truncation, shadow_pointer_walk, stack_param, stack_ref, unrolled_memcpy]
+           - core_set.cpp_CDemonSet_buildMirrorList_FUN_00534360 (51 lines) [pointer_cast, pointer_truncation, shadow_pointer_walk, unrolled_memcpy]
            - core_set.cpp_CDemonSet_setGamma_FUN_00534580 (27 lines) [pointer_cast, suspect_float]
            - core_set.cpp_CDemonSet_setCameraAmbientValueByGroup_FUN_005346c0 (17 lines) [shadow_pointer_walk]
            - core_set.cpp_CDemonSet_setCameraEnabledByGroup_FUN_00534720 (17 lines) [shadow_pointer_walk]
@@ -2089,10 +2088,10 @@ FILES BELOW 50%
          9/19 clean, 10 remaining
            - core_glass.cpp_CGlass_ctor_FUN_004c48a0 (61 lines) [derived_field_index_pun, pointer_cast, pointer_truncation, unrolled_strcpy]
            - core_glass.cpp_CGlass_setup_FUN_004c49e0 (311 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, struct_field_overrun, suspect_float, unrolled_memcpy, unrolled_strcpy]
-           - core_glass.cpp_CGlass_renderOpaque_FUN_004c52a0 (79 lines) [memcpy_oversized_source, shadow_pointer_walk, stack_param, stack_ref, unrolled_memcpy]
-           - core_glass.cpp_CGlass_renderTransparent_FUN_004c5470 (77 lines) [memcpy_oversized_source, shadow_pointer_walk, stack_param, stack_ref, unrolled_memcpy]
-           - core_glass.cpp_CGlass_renderBrokenGlass_FUN_004c5640 (90 lines) [derived_field_index_pun, pointer_cast, pointer_truncation, shadow_pointer_walk, stack_param, stack_ref, unnamed_field, unrolled_memcpy]
-           - core_glass.cpp_CGlass_renderBackground_FUN_004c5840 (79 lines) [memcpy_oversized_source, shadow_pointer_walk, stack_param, stack_ref, unrolled_memcpy]
+           - core_glass.cpp_CGlass_renderOpaque_FUN_004c52a0 (79 lines) [pointer_cast, pointer_truncation, shadow_pointer_walk, unrolled_memcpy]
+           - core_glass.cpp_CGlass_renderTransparent_FUN_004c5470 (78 lines) [pointer_cast, pointer_truncation, shadow_pointer_walk, unrolled_memcpy]
+           - core_glass.cpp_CGlass_renderBrokenGlass_FUN_004c5640 (84 lines) [pointer_cast, pointer_truncation, shadow_pointer_walk, unrolled_memcpy]
+           - core_glass.cpp_CGlass_renderBackground_FUN_004c5840 (78 lines) [pointer_cast, pointer_truncation, shadow_pointer_walk, unrolled_memcpy]
            - core_glass.cpp_CGlass_getBoundingBox_FUN_004c5a00 (25 lines) [shadow_pointer_walk, unrolled_memcpy]
            - core_glass.cpp_CGlass_createShatterParticles_FUN_004c5bb0 (608 lines) [stack_alignment_array, unrolled_memcpy]
            - core_glass.cpp_CGlass_shatter_FUN_004c6d40 (172 lines) [pointer_cast, pointer_truncation, raw_address_constant, stack_alignment_array, unrolled_strcpy]
@@ -2112,11 +2111,11 @@ FILES BELOW 50%
    47.1% | core/enemy.cpp
          8/17 clean, 9 remaining
            - core_enemy.cpp_CEnemy_ctor_FUN_00487db0 (38 lines) [unrolled_strcpy]
-           - core_enemy.cpp_CEnemy_getTargetPoints_FUN_00488020 (55 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, unrolled_memcpy]
+           - core_enemy.cpp_CEnemy_getTargetPoints_FUN_00488020 (53 lines) [pointer_cast, pointer_truncation, stack_alignment_array, unrolled_memcpy]
            - core_enemy.cpp_CEnemy_testAttackRadius_FUN_00488110 (36 lines) [pointer_cast, raw_address_constant, stack_alignment_array, unknown_field]
            - core_enemy.cpp_CEnemy_testAttackLine_FUN_004881b0 (25 lines) [raw_address_constant]
-           - core_enemy.cpp_CEnemy_getTargetPoint_FUN_00488250 (56 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, unrolled_memcpy]
-           - core_enemy.cpp_CEnemy_canSeeTarget_FUN_00488320 (80 lines) [memcpy_oversized_source, pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, unaffected_reg, unrolled_memcpy]
+           - core_enemy.cpp_CEnemy_getTargetPoint_FUN_00488250 (55 lines) [pointer_cast, pointer_truncation, stack_alignment_array, unrolled_memcpy]
+           - core_enemy.cpp_CEnemy_canSeeTarget_FUN_00488320 (74 lines) [pointer_cast, pointer_truncation, stack_alignment_array, unrolled_memcpy]
            - core_enemy.cpp_CEnemy_updateVictim_FUN_00488450 (152 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unresolved_funcptr]
            - core_enemy.cpp_CEnemy_releaseVictim_FUN_004889d0 (22 lines) [undefined_data]
            - core_enemy.cpp_CEnemy_countSameClassAttackingHero_FUN_00488ab0 (30 lines) [derived_field_index_pun, pointer_cast]
@@ -2125,7 +2124,7 @@ FILES BELOW 50%
            - core_flies.cpp_CFlies_ctor_FUN_004a6a90 (22 lines) [derived_field_index_pun, pointer_cast, pointer_truncation]
            - core_flies.cpp_CFlies_process_FUN_004a6c30 (148 lines) [pointer_cast, pointer_truncation, shadow_pointer_walk, stack_alignment_array, unknown_field, unrolled_memcpy]
            - core_flies.cpp_drawFlyPixel_FUN_004a6fe0 (46 lines) [concat_reconstruction, nonstandard_int]
-           - core_flies.cpp_CFlies_renderOpaque_FUN_004a70b0 (170 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, unknown_field, unrolled_memcpy]
+           - core_flies.cpp_CFlies_renderOpaque_FUN_004a70b0 (176 lines) [pointer_cast, pointer_truncation, stack_alignment_array, unknown_field, unrolled_memcpy]
            - core_flies.cpp_CFlies_getBoundingBox_FUN_004a74e0 (27 lines) [shadow_pointer_walk, unrolled_memcpy]
            - core_flies.cpp_CFlies_initFly_FUN_004a7560 (56 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, warning_type_propagation]
            - core_flies.cpp_CFlies_generateRandomPoint_FUN_004a7660 (146 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, warning_type_propagation]
@@ -2134,8 +2133,8 @@ FILES BELOW 50%
    47.1% | core/gabriela.cpp
          16/34 clean, 18 remaining
            - core_gabriela.cpp_CGabriella_ctor_FUN_004ad2c0 (38 lines) [derived_field_index_pun, negative_offset, pointer_cast, pointer_truncation]
-           - core_gabriela.cpp_CGabriella_process_FUN_004ad640 (884 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, suspect_float, unnamed_field, unrolled_memcpy, unrolled_memset]
-           - core_gabriela.cpp_CGabriella_processAI_FUN_004aeb00 (309 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, sub84_truncation, unaffected_reg, unrolled_memcpy]
+           - core_gabriela.cpp_CGabriella_process_FUN_004ad640 (887 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, suspect_float, unnamed_field, unrolled_memcpy, unrolled_memset]
+           - core_gabriela.cpp_CGabriella_processAI_FUN_004aeb00 (334 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unrolled_memcpy]
            - core_gabriela.cpp_CGabriella_processMotionEvents_FUN_004af410 (219 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, suspect_float, unaffected_reg, unknown_field, unresolved_funcptr]
            - core_gabriela.cpp_CGabriella_getFlashlightMinAngle_FUN_004af900 (14 lines) [suspect_float]
            - core_gabriela.cpp_CGabriella_getTorsoCenterPosition_FUN_004af960 (53 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref]
@@ -2145,17 +2144,17 @@ FILES BELOW 50%
            - core_gabriela.cpp_CGabriella_tryClimbLadder_FUN_004b0a90 (153 lines) [pointer_cast, pointer_truncation, stack_alignment_array, unrolled_memcpy, warning_type_propagation]
            - core_gabriela.cpp_CGabriella_tryFireWeapon_FUN_004b0ef0 (19 lines) [unaffected_reg]
            - core_gabriela.cpp_CGabriella_renderOpaque_FUN_004b1060 (37 lines) [unnamed_field]
-           - core_gabriela.cpp_CGabriella_scoreTargetVisibility_FUN_004b11a0 (147 lines) [bit_int_float_compare, pointer_cast, pointer_truncation, raw_address_constant, stack_alignment_array, stack_param, stack_ref, sub84_truncation, suspect_float, unaffected_reg, unknown_field, unrolled_memcpy]
-           - core_gabriela.cpp_CGabriella_updateAimTracking_FUN_004b1530 (211 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, suspect_float, unrolled_memcpy, unrolled_memset]
-           - core_gabriela.cpp_CGabriella_updateClavicleCollisionAvoidance_FUN_004b1e00 (121 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, unrolled_memcpy]
+           - core_gabriela.cpp_CGabriella_scoreTargetVisibility_FUN_004b11a0 (141 lines) [bit_int_float_compare, pointer_cast, pointer_truncation, stack_alignment_array, unrolled_memcpy]
+           - core_gabriela.cpp_CGabriella_updateAimTracking_FUN_004b1530 (211 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unrolled_memcpy, unrolled_memset]
+           - core_gabriela.cpp_CGabriella_updateClavicleCollisionAvoidance_FUN_004b1e00 (119 lines) [pointer_cast, pointer_truncation, stack_alignment_array, unrolled_memcpy]
            - core_gabriela.cpp_CGabriella_binarySearchClavicleBlend_FUN_004b20d0 (88 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
-           - core_gabriela.cpp_CGabriella_getCarryObjToBodyXForm_FUN_004b22c0 (203 lines) [memcpy_oversized_source, pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, unaffected_reg, unrolled_memcpy]
+           - core_gabriela.cpp_CGabriella_getCarryObjToBodyXForm_FUN_004b22c0 (202 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, suspect_float, unrolled_memcpy]
            - core_gabriela.cpp_CGabriella_dtor_FUN_004b2840 (20 lines) [negative_offset]
    46.9% | core/bugs.cpp
          15/32 clean, 17 remaining
            - core_bugs.cpp_CBugs_ctor_FUN_0041ef50 (101 lines) [builtin_function, derived_field_index_pun, negative_offset, pointer_cast, pointer_truncation, unrolled_strcpy]
            - core_bugs.cpp_CBugs_setup_FUN_0041f0f0 (91 lines) [negative_offset, pointer_cast, pointer_truncation, shadow_pointer_walk, unrolled_memcpy, unrolled_memset]
-           - core_bugs.cpp_CBugs_renderOpaque_FUN_0041f450 (79 lines) [pointer_cast, pointer_truncation, shadow_pointer_walk, stack_alignment_array, stack_param, stack_ref, unaffected_reg, unrolled_memcpy, warning_type_propagation]
+           - core_bugs.cpp_CBugs_renderOpaque_FUN_0041f450 (81 lines) [pointer_cast, pointer_truncation, shadow_pointer_walk, stack_alignment_array, unrolled_memcpy]
            - core_bugs.cpp_CBugs_renderGroundHeightGrid_FUN_0041f620 (63 lines) [pointer_cast, shadow_pointer_walk, unaffected_reg]
            - core_bugs.cpp_CBugs_getBoundingBox_FUN_0041f790 (22 lines) [shadow_pointer_walk, unrolled_memcpy]
            - core_bugs.cpp_CBugs_addSwarmGraphEdge_FUN_0041fa20 (42 lines) [shadow_pointer_walk]
@@ -2228,12 +2227,12 @@ FILES BELOW 50%
    46.2% | core/bodypart.cpp
          18/39 clean, 21 remaining
            - core_bodypart.cpp_createBodyPart_FUN_004154f0 (64 lines) [unrolled_memcpy]
-           - core_bodypart.cpp_CBodyPart_ctor_FUN_004156e0 (34 lines) [negative_offset, pointer_cast, pointer_truncation, suspect_float]
+           - core_bodypart.cpp_CBodyPart_ctor_FUN_004156e0 (35 lines) [negative_offset, pointer_cast, pointer_truncation, suspect_float]
            - core_bodypart.cpp_CBodyPart_dtor_FUN_00415800 (25 lines) [negative_offset]
            - core_bodypart.cpp_CBodyPart_setCounts_FUN_00415890 (32 lines) [alloc_magic_size]
            - core_bodypart.cpp_CBodyPart_renderGeometry_FUN_004159e0 (51 lines) [pointer_cast]
-           - core_bodypart.cpp_CBodyPart_renderOpaque_FUN_00415b60 (58 lines) [memcpy_oversized_source, shadow_pointer_walk, unaffected_reg, unrolled_memcpy]
-           - core_bodypart.cpp_CBodyPart_renderBackground_FUN_00415cd0 (51 lines) [memcpy_oversized_source, unaffected_reg, unrolled_memcpy]
+           - core_bodypart.cpp_CBodyPart_renderOpaque_FUN_00415b60 (59 lines) [pointer_cast, pointer_truncation, shadow_pointer_walk, unrolled_memcpy]
+           - core_bodypart.cpp_CBodyPart_renderBackground_FUN_00415cd0 (50 lines) [memcpy_oversized_source, pointer_cast, pointer_truncation, unrolled_memcpy]
            - core_bodypart.cpp_CBodyPart_archive_FUN_00415f50 (83 lines) [pointer_cast]
            - core_bodypart.cpp_CBodyPart_process_FUN_004162b0 (88 lines) [pointer_cast, pointer_truncation, stack_alignment_array, unrolled_memcpy]
            - core_bodypart.cpp_CBodyPart_processFires_FUN_004164b0 (55 lines) [pointer_cast, pointer_truncation, shadow_pointer_walk, stack_alignment_array]
@@ -2244,7 +2243,7 @@ FILES BELOW 50%
            - core_bodypart.cpp_CBodyPart_addAttachedModel_FUN_00417610 (25 lines) [unrolled_memcpy]
            - core_bodypart.cpp_CBodyPart_addFire_FUN_00417690 (67 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unrolled_memcpy, unrolled_strcpy]
            - core_bodypart.cpp_CBodyPart_addTexture_FUN_004177e0 (38 lines) [unrolled_strcpy]
-           - core_bodypart.cpp_CBodyPart_setupPhysicsBox_FUN_004178c0 (89 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unaffected_reg, unrolled_memcpy]
+           - core_bodypart.cpp_CBodyPart_setupPhysicsBox_FUN_004178c0 (91 lines) [pointer_cast, pointer_truncation, stack_alignment_array, unrolled_memcpy]
            - core_bodypart.cpp_SBodyPartFire_ctor_FUN_00417cb0 (6 lines) [negative_offset]
            - core_bodypart.cpp_SBodyPartFire_dtor_FUN_00417cd0 (6 lines) [negative_offset, unnamed_field]
            - core_bodypart.cpp_SBodyPartModel_ctor_FUN_00417cf0 (6 lines) [negative_offset]
@@ -2286,10 +2285,10 @@ FILES BELOW 50%
            - core_dpart.cpp_findEdgeByYStart_FUN_00461f30 (17 lines) [undefined_data]
    45.5% | core/simbox.cpp
          5/11 clean, 6 remaining
-           - core_simbox.cpp_CSimBox_ctor_FUN_0053ffb0 (37 lines) [negative_offset, pointer_cast, pointer_truncation]
-           - core_simbox.cpp_CSimBox_setup_FUN_00540070 (72 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, unrolled_memcpy]
+           - core_simbox.cpp_CSimBox_ctor_FUN_0053ffb0 (36 lines) [negative_offset, pointer_cast, pointer_truncation]
+           - core_simbox.cpp_CSimBox_setup_FUN_00540070 (74 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, tautological_addr_guard, unrolled_memcpy]
            - core_simbox.cpp_CSimBox_process_FUN_005401b0 (84 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unrolled_memcpy, warning_type_propagation]
-           - core_simbox.cpp_CSimBox_renderOpaque_FUN_00540390 (29 lines) [memcpy_oversized_source, stack_param, unrolled_memcpy]
+           - core_simbox.cpp_CSimBox_renderOpaque_FUN_00540390 (29 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
            - core_simbox.cpp_CSimBox_getBoundingBox_FUN_00540410 (26 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
            - core_simbox.cpp_CSimBox_dtor_FUN_00540510 (19 lines) [negative_offset]
    45.0% | core/menu.cpp
@@ -2311,23 +2310,23 @@ FILES BELOW 50%
            - core_mimic.cpp_CMimic_dtor_FUN_004f0400 (42 lines) [negative_offset]
            - core_mimic.cpp_CMimic_setup_FUN_004f04f0 (143 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref]
            - core_mimic.cpp_CMimic_updatePose_FUN_004f0a50 (197 lines) [pointer_cast, pointer_truncation, shadow_pointer_walk, stack_alignment_array, stack_param, stack_ref, unrolled_memcpy, warning_type_propagation]
-           - core_mimic.cpp_CMimic_processAnimation_FUN_004f0e10 (433 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, unrolled_memcpy]
+           - core_mimic.cpp_CMimic_processAnimation_FUN_004f0e10 (441 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unrolled_memcpy]
            - core_mimic.cpp_CMimic_setupCloth_FUN_004f17a0 (44 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
-           - core_mimic.cpp_CMimic_renderMirrored_FUN_004f1890 (129 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, unrolled_memcpy]
-           - core_mimic.cpp_CMimic_renderBackground_FUN_004f1b80 (35 lines) [memcpy_oversized_source, unaffected_reg, unrolled_memcpy]
+           - core_mimic.cpp_CMimic_renderMirrored_FUN_004f1890 (130 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, unrolled_memcpy]
+           - core_mimic.cpp_CMimic_renderBackground_FUN_004f1b80 (34 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
            - core_mimic.cpp_CMimic_getCollisionType_FUN_004f1cf0 (25 lines) [warning_type_propagation]
            - core_mimic.cpp_CMimic_beginMorph_FUN_004f1d70 (36 lines) [suspect_float, unrolled_memcpy, warning_type_propagation]
            - core_mimic.cpp_CMimic_processMorph_FUN_004f1e90 (53 lines) [pointer_cast]
    44.8% | core/zombie.cpp
          13/29 clean, 16 remaining
-           - core_zombie.cpp_getObjectHeightScale_FUN_005956b0 (43 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unaffected_reg, unrolled_memcpy]
-           - core_zombie.cpp_getObjectGrabPointLocal_FUN_00595750 (58 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, unaffected_reg, unrolled_memcpy]
-           - core_zombie.cpp_getObjectGrabPointWorld_FUN_00595810 (61 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, unaffected_reg, unrolled_memcpy]
+           - core_zombie.cpp_getObjectHeightScale_FUN_005956b0 (40 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unrolled_memcpy]
+           - core_zombie.cpp_getObjectGrabPointLocal_FUN_00595750 (53 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unrolled_memcpy]
+           - core_zombie.cpp_getObjectGrabPointWorld_FUN_00595810 (61 lines) [pointer_cast, pointer_truncation, stack_alignment_array, unrolled_memcpy]
            - core_zombie.cpp_CZombie_ctor_FUN_00595a90 (51 lines) [unrolled_strcpy]
            - core_zombie.cpp_CZombie_setup_FUN_00595c00 (100 lines) [warning_type_propagation]
-           - core_zombie.cpp_CZombie_process_FUN_00595f30 (1399 lines) [fast_sqrt_inline, pointer_cast, pointer_truncation, raw_address_constant, self_copy_guard, stack_alignment_array, stack_param, stack_ref, stale_struct_offset_64bit, suspect_float, unresolved_funcptr, unrolled_memcpy, unrolled_memset, unrolled_strcpy, warning_unreachable]
-           - core_zombie.cpp_CZombie_getCarryObjToBodyXForm_FUN_005980a0 (222 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, unrolled_memcpy]
-           - core_zombie.cpp_CZombie_processPickup_FUN_005984e0 (361 lines) [memcpy_oversized_source, pointer_cast, pointer_truncation, raw_address_pointer_store, stack_alignment_array, stack_param, stack_ref, unaffected_reg, unrolled_memcpy]
+           - core_zombie.cpp_CZombie_process_FUN_00595f30 (1392 lines) [fast_sqrt_inline, pointer_cast, pointer_truncation, raw_address_constant, self_copy_guard, stack_alignment_array, stack_param, stack_ref, stale_struct_offset_64bit, suspect_float, unresolved_funcptr, unrolled_memcpy, unrolled_memset, unrolled_strcpy, warning_unreachable]
+           - core_zombie.cpp_CZombie_getCarryObjToBodyXForm_FUN_005980a0 (222 lines) [pointer_cast, pointer_truncation, stack_alignment_array, unrolled_memcpy]
+           - core_zombie.cpp_CZombie_processPickup_FUN_005984e0 (351 lines) [pointer_cast, pointer_truncation, raw_address_pointer_store, stack_alignment_array, stack_ref, unaffected_reg, unrolled_memcpy]
            - core_zombie.cpp_CZombie_canPickupWithHand_FUN_00598ee0 (11 lines) [warning_type_propagation]
            - core_zombie.cpp_CZombie_renderTransparent_FUN_00598fa0 (122 lines) [pointer_cast, pointer_truncation, stack_alignment_array, unrolled_memcpy]
            - core_zombie.cpp_CZombie_canBeAttracted_FUN_005992b0 (74 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unrolled_memcpy]
@@ -2389,19 +2388,19 @@ FILES BELOW 50%
            - core_stranger.cpp_getCarriedObjectVerticalOffset_FUN_005626f0 (41 lines) [pointer_cast, pointer_truncation]
            - core_stranger.cpp_CStranger_ctor_FUN_005627f0 (217 lines) [derived_field_index_pun, negative_offset, pointer_cast, pointer_truncation, raw_address_constant]
            - core_stranger.cpp_CStranger_setup_FUN_00562b90 (119 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, warning_type_propagation]
-           - core_stranger.cpp_CStranger_processFrame_FUN_00563060 (1362 lines) [bit_int_float_compare, pointer_cast, pointer_truncation, stack_alignment_array, stack_param, sub84_truncation, subfield_vector_pun, suspect_float, unknown_field, unrolled_memcpy, unrolled_memset]
+           - core_stranger.cpp_CStranger_processFrame_FUN_00563060 (1379 lines) [bit_int_float_compare, pointer_cast, pointer_truncation, stack_alignment_array, sub84_truncation, subfield_vector_pun, suspect_float, unknown_field, unrolled_memcpy, unrolled_memset]
            - core_stranger.cpp_CStranger_processMotionEvents_FUN_005656f0 (346 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, tautological_addr_guard, unknown_field, unresolved_funcptr]
            - core_stranger.cpp_CStranger_getHandsMidpoint_FUN_00565f30 (53 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref]
-           - core_stranger.cpp_CStranger_updateProceduralAnimation_FUN_00565ff0 (793 lines) [bit_int_float_compare, partial_struct_copy, pointer_cast, pointer_truncation, stack_param, stack_ref, subfield_vector_pun, unknown_field, unresolved_funcptr, unrolled_memcpy]
+           - core_stranger.cpp_CStranger_updateProceduralAnimation_FUN_00565ff0 (807 lines) [bit_int_float_compare, pointer_cast, pointer_truncation, stack_ref, unknown_field, unresolved_funcptr, unrolled_memcpy]
            - core_stranger.cpp_CStranger_extractTurnPose_FUN_00567430 (49 lines) [pointer_cast, pointer_truncation, unresolved_funcptr, warning_type_propagation]
            - core_stranger.cpp_CStranger_updateTurnBlending_FUN_00567530 (90 lines) [unrolled_memset]
            - core_stranger.cpp_CStranger_makeDrawDecision_FUN_00567880 (298 lines) [bit_int_float_compare, pointer_cast, pointer_truncation, stack_alignment_array, unresolved_funcptr, warning_type_propagation]
            - core_stranger.cpp_CStranger_applyArmAimRotation_FUN_00567fd0 (212 lines) [pointer_cast, pointer_truncation, stack_alignment_array, warning_type_propagation]
            - core_stranger.cpp_CStranger_updateWeaponPosition_FUN_005683d0 (64 lines) [pointer_cast, pointer_truncation, stack_alignment_array, unaffected_reg, unrolled_memcpy]
-           - core_stranger.cpp_CStranger_computeWeaponAttachXForm_FUN_00568500 (748 lines) [phantom_float_to_int, pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, suspect_float, unrolled_memcpy]
-           - core_stranger.cpp_CStranger_tryPickupObject_FUN_00569620 (423 lines) [negative_offset, pointer_cast, pointer_truncation, shadow_pointer_walk, stack_alignment_array, stack_param, stack_ref, subfield_vector_pun, unaffected_reg, unknown_field, unrolled_memcpy, warning_type_propagation]
-           - core_stranger.cpp_CStranger_tryClimbLadder_FUN_0056a240 (194 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, sub84_truncation, unaffected_reg, unrolled_memcpy]
-           - core_stranger.cpp_CStranger_tryDescendLadder_FUN_0056a780 (201 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, unaffected_reg, unrolled_memcpy]
+           - core_stranger.cpp_CStranger_computeWeaponAttachXForm_FUN_00568500 (745 lines) [phantom_float_to_int, pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, suspect_float, unrolled_memcpy]
+           - core_stranger.cpp_CStranger_tryPickupObject_FUN_00569620 (415 lines) [negative_offset, pointer_cast, pointer_truncation, shadow_pointer_walk, stack_alignment_array, stack_param, stack_ref, subfield_vector_pun, unknown_field, unrolled_memcpy, warning_type_propagation]
+           - core_stranger.cpp_CStranger_tryClimbLadder_FUN_0056a240 (198 lines) [pointer_cast, pointer_truncation, stack_alignment_array, unrolled_memcpy]
+           - core_stranger.cpp_CStranger_tryDescendLadder_FUN_0056a780 (198 lines) [pointer_cast, pointer_truncation, stack_alignment_array, unrolled_memcpy]
            - core_stranger.cpp_CStranger_tryPlaceObject_FUN_0056acd0 (333 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unrolled_memcpy, warning_type_propagation]
            - core_stranger.cpp_CStranger_renderOpaque_FUN_0056b770 (218 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, unrolled_memcpy, warning_type_propagation]
            - core_stranger.cpp_calculateAimAnglesWithOffset_FUN_0056bd50 (64 lines) [pointer_cast, stack_alignment_array]
@@ -2416,14 +2415,14 @@ FILES BELOW 50%
            - core_stranger.cpp_CStranger_processWeaponTick_FUN_0056eed0 (34 lines) [unaffected_reg, unrolled_memset]
    43.5% | core/boneguy.cpp
          10/23 clean, 13 remaining
-           - core_boneguy.cpp_getLocalBoundingBoxCenter_FUN_00417d60 (58 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, unaffected_reg, unrolled_memcpy]
-           - core_boneguy.cpp_getWorldBoundingBoxCenter_FUN_00417e20 (61 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, unaffected_reg, unrolled_memcpy]
+           - core_boneguy.cpp_getLocalBoundingBoxCenter_FUN_00417d60 (53 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unrolled_memcpy]
+           - core_boneguy.cpp_getWorldBoundingBoxCenter_FUN_00417e20 (61 lines) [pointer_cast, pointer_truncation, stack_alignment_array, unrolled_memcpy]
            - core_boneguy.cpp_hsvToRgb_FUN_00418110 (84 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref]
            - core_boneguy.cpp_CBoneGuy_ctor_FUN_004182d0 (80 lines) [derived_field_index_pun, pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unrolled_strcpy]
-           - core_boneguy.cpp_CBoneGuy_process_FUN_004186c0 (533 lines) [pointer_cast, pointer_truncation, shadow_pointer_walk, stack_alignment_array, stack_param, stack_ref, sub84_truncation, suspect_float, unknown_field, unrolled_memcpy, unrolled_memset]
-           - core_boneguy.cpp_CBoneGuy_getCarryObjToBodyXForm_FUN_004192a0 (142 lines) [pointer_cast, pointer_truncation, self_copy_guard, stack_alignment_array, stack_param, stack_ref, unrolled_memcpy]
-           - core_boneguy.cpp_CBoneGuy_updatePickupBehavior_FUN_00419520 (219 lines) [bit_int_float_compare, phantom_float_to_int, pointer_cast, pointer_truncation, raw_address_pointer_store, stack_alignment_array, stack_param, stack_ref, unaffected_reg, unrolled_memcpy]
-           - core_boneguy.cpp_CBoneGuy_renderTransparent_FUN_00419b80 (40 lines) [memcpy_oversized_source, unaffected_reg, unrolled_memcpy]
+           - core_boneguy.cpp_CBoneGuy_process_FUN_004186c0 (531 lines) [pointer_cast, pointer_truncation, shadow_pointer_walk, stack_alignment_array, stack_param, stack_ref, sub84_truncation, suspect_float, unknown_field, unrolled_memcpy, unrolled_memset]
+           - core_boneguy.cpp_CBoneGuy_getCarryObjToBodyXForm_FUN_004192a0 (142 lines) [pointer_cast, pointer_truncation, self_copy_guard, stack_alignment_array, unrolled_memcpy]
+           - core_boneguy.cpp_CBoneGuy_updatePickupBehavior_FUN_00419520 (220 lines) [bit_int_float_compare, pointer_cast, pointer_truncation, stack_alignment_array, unaffected_reg, unrolled_memcpy]
+           - core_boneguy.cpp_CBoneGuy_renderTransparent_FUN_00419b80 (39 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
            - core_boneguy.cpp_CBoneGuy_archive_FUN_00419c50 (58 lines) [shadow_pointer_walk]
            - core_boneguy.cpp_CBoneGuy_getTargetPoints_FUN_00419f30 (80 lines) [pointer_cast, pointer_truncation, stack_alignment_array, unrolled_memcpy]
            - core_boneguy.cpp_CBoneGuy_explode_FUN_0041a0c0 (90 lines) [pointer_cast, pointer_truncation, shadow_pointer_walk, stack_alignment_array, unrolled_memcpy, warning_type_propagation]
@@ -2446,7 +2445,7 @@ FILES BELOW 50%
            - core_weaver.cpp_CRobin_setup_FUN_005a6030 (23 lines) [warning_type_propagation]
            - core_weaver.cpp_CRobin_processStates_FUN_005a60d0 (20 lines) [warning_type_propagation]
            - core_weaver.cpp_CRobin_processMeleeAttackState_FUN_005a6140 (36 lines) [pointer_cast, warning_type_propagation]
-           - core_weaver.cpp_CRobin_processAI_FUN_005a61f0 (263 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, unnamed_field, unrolled_memcpy]
+           - core_weaver.cpp_CRobin_processAI_FUN_005a61f0 (260 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unnamed_field, unrolled_memcpy]
            - core_weaver.cpp_CRobin_renderTransparent_FUN_005a6760 (11 lines) [warning_type_propagation]
            - core_weaver.cpp_CRobin_getCarryObjToBodyXForm_FUN_005a67a0 (91 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unrolled_memcpy, warning_type_propagation]
    42.6% | cockpit/ckptutil.c
@@ -2496,12 +2495,12 @@ FILES BELOW 50%
            - core_platfrm.cpp_CPlatform_ctor_FUN_005180b0 (87 lines) [negative_offset, pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unrolled_memcpy]
            - core_platfrm.cpp_CPlatform_setup_FUN_00518280 (27 lines) [pointer_cast, shadow_pointer_walk]
            - core_platfrm.cpp_CPlatform_evaluatePosition_FUN_00518310 (96 lines) [pointer_cast, pointer_truncation, stack_alignment_array, unrolled_memcpy]
-           - core_platfrm.cpp_CPlatform_process_FUN_005184c0 (378 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, suspect_float, unknown_field, unrolled_memcpy, unrolled_strcpy]
-           - core_platfrm.cpp_CPlatform_renderOpaque_FUN_00519080 (66 lines) [memcpy_oversized_source, stack_param, stack_ref, unrolled_memcpy]
-           - core_platfrm.cpp_CPlatform_renderBackground_FUN_005191d0 (79 lines) [stack_ref, unaffected_reg, unrolled_memcpy]
+           - core_platfrm.cpp_CPlatform_process_FUN_005184c0 (379 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, suspect_float, unknown_field, unrolled_memcpy, unrolled_strcpy]
+           - core_platfrm.cpp_CPlatform_renderOpaque_FUN_00519080 (65 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
+           - core_platfrm.cpp_CPlatform_renderBackground_FUN_005191d0 (82 lines) [pointer_cast, pointer_truncation, stack_ref, unrolled_memcpy]
            - core_platfrm.cpp_CPlatform_getBoundingBox_FUN_005193b0 (26 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
            - core_platfrm.cpp_CPlatform_archive_FUN_005193f0 (111 lines) [pointer_cast, shadow_pointer_walk]
-           - core_platfrm.cpp_CPlatform_isActorOnPlatform_FUN_005197b0 (96 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unaffected_reg, unrolled_memcpy]
+           - core_platfrm.cpp_CPlatform_isActorOnPlatform_FUN_005197b0 (96 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unaffected_reg, unknown_field, unrolled_memcpy]
            - core_platfrm.cpp_CPlatform_attachActor_FUN_00519a60 (55 lines) [pointer_cast, pointer_truncation, shadow_pointer_walk, unrolled_memcpy]
            - core_platfrm.cpp_CPlatform_updateAttachedActors_FUN_00519ba0 (58 lines) [pointer_cast, pointer_truncation, shadow_pointer_walk, stack_alignment_array, stack_param, stack_ref, unrolled_memcpy]
    41.7% | core/dcamera.cpp
@@ -2621,9 +2620,9 @@ FILES BELOW 50%
            - core_dracbrid.cpp_staticInit_FUN_00462af0 (19 lines) [undefined_data, warning_overlapping_globals]
            - core_dracbrid.cpp_CDraculaBride_ctor_FUN_00462ba0 (38 lines) [shadow_pointer_walk, unrolled_memset]
            - core_dracbrid.cpp_CDraculaBride_process_FUN_00462ff0 (954 lines) [pointer_cast, pointer_truncation, shadow_pointer_walk, stack_alignment_array, unrolled_memcpy, unrolled_memset, warning_type_propagation]
-           - core_dracbrid.cpp_CDraculaBride_explode_FUN_00464700 (124 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unknown_field, unrolled_memcpy]
+           - core_dracbrid.cpp_CDraculaBride_explode_FUN_00464700 (126 lines) [pointer_cast, pointer_truncation, stack_alignment_array, unrolled_memcpy]
            - core_dracbrid.cpp_CDraculaBride_dismemberPart_FUN_00464a00 (22 lines) [warning_type_propagation]
-           - core_dracbrid.cpp_CDraculaBride_renderOpaque_FUN_00464ac0 (91 lines) [bitcast_double_pair, memcpy_oversized_source, stack_param, unrolled_memcpy]
+           - core_dracbrid.cpp_CDraculaBride_renderOpaque_FUN_00464ac0 (88 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
            - core_dracbrid.cpp_CDraculaBride_processDamage_FUN_00464f60 (125 lines) [pointer_cast, pointer_truncation, stack_alignment_array]
            - core_dracbrid.cpp_CDraculaBride_getTargetPoints_FUN_00465270 (54 lines) [pointer_cast, pointer_truncation, stack_alignment_array, unrolled_memcpy]
            - core_dracbrid.cpp_randomizePosition_FUN_00465370 (26 lines) [pointer_cast, stack_alignment_array, stack_ref]
@@ -2635,7 +2634,7 @@ FILES BELOW 50%
          6/15 clean, 9 remaining
            - core_ghoul.cpp_CGhoul_ctor_FUN_004c15e0 (42 lines) [raw_address_constant, suspect_float]
            - core_ghoul.cpp_CGhoul_findDarkWayPoint_FUN_004c1980 (67 lines) [pointer_cast]
-           - core_ghoul.cpp_CGhoul_process_FUN_004c1bb0 (1274 lines) [fast_sqrt_inline, pointer_cast, pointer_truncation, raw_address_constant, self_copy_guard, stack_alignment_array, stack_param, stack_ref, unrolled_memcpy, unrolled_memset, unrolled_strcpy]
+           - core_ghoul.cpp_CGhoul_process_FUN_004c1bb0 (1267 lines) [fast_sqrt_inline, pointer_cast, pointer_truncation, raw_address_constant, self_copy_guard, stack_alignment_array, stack_param, stack_ref, unrolled_memcpy, unrolled_memset, unrolled_strcpy]
            - core_ghoul.cpp_CGhoul_canBeAttracted_FUN_004c3ac0 (145 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unrolled_memcpy]
            - core_ghoul.cpp_CGhoul_getTargetPoint_FUN_004c3da0 (33 lines) [pointer_cast, pointer_truncation, stack_alignment_array, unrolled_memcpy]
            - core_ghoul.cpp_CGhoul_processDismemberment_FUN_004c3e30 (102 lines) [warning_type_propagation]
@@ -2648,7 +2647,7 @@ FILES BELOW 50%
            - core_lever.cpp_CLever_setup_FUN_004e1cf0 (28 lines) [unrolled_strcpy]
            - core_lever.cpp_CLever_process_FUN_004e1d70 (65 lines) [pointer_cast]
            - core_lever.cpp_CLever_setState_FUN_004e1f70 (36 lines) [bit_int_float_compare, pointer_cast]
-           - core_lever.cpp_CLever_renderOpaque_FUN_004e2140 (36 lines) [stack_param, stack_ref, unrolled_memcpy]
+           - core_lever.cpp_CLever_renderOpaque_FUN_004e2140 (35 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
            - core_lever.cpp_CLever_getBoundingBox_FUN_004e21e0 (26 lines) [pointer_cast, pointer_truncation, unrolled_memcpy]
            - core_lever.cpp_CLever_getHandlePosition_FUN_004e2220 (36 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref]
            - core_lever.cpp_CLever_archive_FUN_004e22e0 (59 lines) [unrolled_strcpy]
@@ -2681,7 +2680,7 @@ FILES BELOW 50%
            - core_inv.cpp_CInventory_load_FUN_004dc4b0 (103 lines) [shadow_pointer_walk, unrolled_memcpy, unrolled_strcpy]
            - core_inv.cpp_CInventory_loadItems_FUN_004dc810 (17 lines) [shadow_pointer_walk]
            - core_inv.cpp_setupItems_FUN_004dc850 (20 lines) [shadow_pointer_walk]
-           - core_inv.cpp_CInventory_select_FUN_004dc8c0 (175 lines) [derived_field_index_pun, unrolled_strcat, unrolled_strcpy, unrolled_strlen]
+           - core_inv.cpp_CInventory_select_FUN_004dc8c0 (174 lines) [derived_field_index_pun, unrolled_strcat, unrolled_strcpy, unrolled_strlen]
            - core_inv.cpp_CInventory_updateInventory_FUN_004dccd0 (104 lines) [pointer_cast, pointer_truncation, shadow_pointer_walk, suspect_float]
            - core_inv.cpp_CInventory_calculateTotalBatteryCharge_FUN_004dcfb0 (22 lines) [shadow_pointer_walk]
            - core_inv.cpp_CInventory_renderAllItems_FUN_004dd9b0 (608 lines) [pointer_cast, pointer_truncation, raw_address_constant, self_copy_guard, stack_alignment_array, unknown_field, unrolled_strcat, unrolled_strcpy, unrolled_strlen]
@@ -2697,15 +2696,15 @@ FILES BELOW 50%
            - engine_console.cpp_CConsole_render_FUN_00436970 (51 lines) [pointer_cast, pointer_truncation]
    36.4% | core/mobster.cpp
          8/22 clean, 14 remaining
-           - core_mobster.cpp_getObjectGrabPointLocal_FUN_004fd620 (58 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, unaffected_reg, unrolled_memcpy]
-           - core_mobster.cpp_getObjectGrabPointWorld_FUN_004fd6e0 (61 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, unaffected_reg, unrolled_memcpy]
+           - core_mobster.cpp_getObjectGrabPointLocal_FUN_004fd620 (53 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, unrolled_memcpy]
+           - core_mobster.cpp_getObjectGrabPointWorld_FUN_004fd6e0 (61 lines) [pointer_cast, pointer_truncation, stack_alignment_array, unrolled_memcpy]
            - core_mobster.cpp_CMobster_ctor_FUN_004fd810 (50 lines) [unrolled_strcpy]
            - core_mobster.cpp_CMobster_positionOnVehicle_FUN_004fdc60 (48 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_ref, warning_type_propagation]
            - core_mobster.cpp_CMobster_dismountVehicle_FUN_004fdd50 (49 lines) [pointer_cast, pointer_truncation, stack_alignment_array, warning_type_propagation]
            - core_mobster.cpp_CMobster_process_FUN_004fde80 (711 lines) [pointer_cast, pointer_truncation, stack_alignment_array, stack_param, stack_ref, suspect_float, unrolled_memset]
            - core_mobster.cpp_CMobster_aimTommyGun_FUN_004fef30 (164 lines) [pointer_cast, pointer_truncation, stack_alignment_array, unresolved_funcptr, warning_type_propagation]
            - core_mobster.cpp_CMobster_getCarryObjToBodyXForm_FUN_004ff330 (112 lines) [pointer_cast, pointer_truncation, stack_alignment_array, unrolled_memcpy, warning_type_propagation]
-           - core_mobster.cpp_CMobster_processWeaponPickup_FUN_004ff610 (182 lines) [bit_int_float_compare, partial_struct_copy, phantom_float_to_int, pointer_cast, pointer_truncation, raw_address_pointer_store, stack_alignment_array, stack_param, stack_ref, unrolled_memcpy]
+           - core_mobster.cpp_CMobster_processWeaponPickup_FUN_004ff610 (184 lines) [bit_int_float_compare, pointer_cast, pointer_truncation, raw_address_pointer_store, shadow_pointer_walk, stack_alignment_array, stack_ref, unrolled_memcpy]
            - core_mobster.cpp_CMobster_processDismemberment_FUN_004ffcc0 (131 lines) [warning_type_propagation]
            - core_mobster.cpp_CMobster_processDamage_FUN_00500080 (60 lines) [warning_type_propagation]
            - core_mobster.cpp_CMobster_getTargetPoints_FUN_00500210 (60 lines) [pointer_cast, pointer_truncation, stack_alignment_array, unrolled_memcpy, warning_type_propagation]

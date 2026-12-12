@@ -19,8 +19,8 @@ CMatrix3x4f * __stack3_esi core_xform_cpp_lerpMatrix3x4_FUN_005f7140(CMatrix3x4f
 
   pCVar3 = matrix_a;
   if ((0.0 < t) && (pCVar3 = matrix_b, t < 1.0)) {
-    core_xform_cpp_matrixToQuaternion_FUN_005f7420((CMatrix3x3f *)matrix_a,&local_20);
-    core_xform_cpp_matrixToQuaternion_FUN_005f7420((CMatrix3x3f *)matrix_b,&local_60);
+    core_xform_cpp_matrixToQuaternion_FUN_005f7420(matrix_a,&local_20);
+    core_xform_cpp_matrixToQuaternion_FUN_005f7420(matrix_b,&local_60);
     core_xform_cpp_slerpQuaternion_FUN_005f77e0(&local_20,&local_60,t,&local_50);
     core_xform_cpp_quaternionToMatrix3x3_FUN_005f7280(&local_d0,&local_50);
     fVar1 = 1.0 - t;

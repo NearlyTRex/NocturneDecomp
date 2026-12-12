@@ -19,7 +19,7 @@ CInventory * __cdecl core_inv_cpp_CInventory_ctor_FUN_004f6ed0(CInventory *this_
   this_ptr->inventory_display_timer = 0.0;
   this_ptr->render_mode_flag = 1;
   this_ptr->preserve_items = 0;
-  this_ptr->light_gun_ptr = (CLightGun *)0x0;
+  this_ptr->gas_mask_ptr = (CGasMask *)0x0;
   this_ptr->goggles_ptr = (CGoggles *)0x0;
   this_ptr->message_display_timer = 0.0;
   this_ptr->message_text[0] = '\0';

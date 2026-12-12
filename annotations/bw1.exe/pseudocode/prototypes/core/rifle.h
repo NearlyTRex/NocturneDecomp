@@ -23,7 +23,7 @@ CRifle * __cdecl CRifle::ctor(CRifle *this_ptr);
 
 // Original: core_rifle.cpp_CRifle_getMuzzlePoint_FUN_0053ffb0
 // Address: 0053ffb0
-CVector3f * __cdecl CRifle::getMuzzlePoint(CRifle *this_ptr,CVector3f *out_point);
+CVector3f * __stack_esi CRifle::getMuzzlePoint(CRifle *this_ptr,CVector3f *out_point);
 
 // Original: core_rifle.cpp_CRifle_process_FUN_00540060
 // Address: 00540060

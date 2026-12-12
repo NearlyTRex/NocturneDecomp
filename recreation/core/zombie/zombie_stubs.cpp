@@ -15,24 +15,8 @@ namespace {
 
 } // namespace
 
-void CZombie::process(float /*delta_time*/) {
-    notPorted("process");
-}
-
-int CZombie::renderOpaque() {
-    notPorted("renderOpaque");
-}
-
-int CZombie::renderTransparent() {
-    notPorted("renderTransparent");
-}
-
 int CZombie::getTargetPoints(common::CVector3f * /*out_points_array*/) {
     notPorted("getTargetPoints");
-}
-
-int CZombie::shouldIgnoreForTargeting() {
-    notPorted("shouldIgnoreForTargeting");
 }
 
 int CZombie::isGrabbable(CDemonActor * /*grabber*/) {

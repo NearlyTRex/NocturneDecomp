@@ -1,5 +1,7 @@
 #include "core/actor/demonactortype.h"
 #include "core/npc/npc.h"
+#include "core/path/path.h"
+#include "core/path/pathmap.h"
 #include "core/skeleton/deformablemodelinstance.h"
 #include "tests/mocks/core/actorrenderfixture.h"
 #include "tests/mocks/core/notportedcalls.h"
@@ -63,6 +65,13 @@ TEST(CNPC, AnNPCIsAPriestNobodyCanShoot) {
     EXPECT_FALSE(npc.hasLeftBloodPool());
 }
 
+TEST(CNPC, AnNPCLooksForItsGroundSixTenthsAbout) {
+    CTestClasses classes;
+    const CNPC npc(classes.get());
+    EXPECT_EQ(npc.getGroundProbeRadius(), 0.6F);
+    EXPECT_EQ(npc.getDetectionRange().max, 50.0F);
+}
+
 // CDemonActor's fields and the hit points of a version 1 CCharacter, then the NPC's own.
 TEST(CNPC, AnNPCIsReadWithItsModelAndMotion) {
     CTestClasses classes;
@@ -117,11 +126,18 @@ TEST(CNPC, TheFunctionsNotPortedYetQuit) {
     CTestClasses classes;
     CNPC npc(classes.get());
     const NotPortedCalls calls = {
-        {"process", [&] { npc.process(0.0F); }},
-        {"getPathMap", [&] { static_cast<void>(npc.getPathMap()); }},
         {"processDamage", [&] { npc.processDamage(nullptr); }},
     };
     expectEachQuitsNotPorted("CNPC", calls);
+}
+
+// Made with the NPC, for those heading to it.
+TEST(CNPC, ItKeepsAPathMapAtItself) {
+    CTestClasses classes;
+    const std::size_t maps_before = classes.get().getPathMaps().getPathMapCount();
+    CNPC npc(classes.get());
+    EXPECT_EQ(classes.get().getPathMaps().getPathMapCount(), maps_before + 1);
+    EXPECT_NE(npc.getPathMap(), nullptr);
 }
 
 // An NPC from a version 5 file, in view, whose box is tested only once it is drawn.

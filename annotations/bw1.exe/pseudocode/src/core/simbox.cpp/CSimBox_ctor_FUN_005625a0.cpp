@@ -14,34 +14,33 @@ CSimBox * __cdecl core_simbox_cpp_CSimBox_ctor_FUN_005625a0(CSimBox *this_ptr)
   CKeyFramedModelInstance *pCVar3;
   CBox *pCVar4;
   char *pcVar5;
-  float *pfVar6;
+  CVector3f *pCVar6;
   
   pCVar2 = core_actor_cpp_CDemonActor_ctor_FUN_004085c0(&this_ptr->base);
   pCVar3 = core_dmodel_cpp_CKeyFramedModelInstance_ctor_FUN_00468860
                      ((CKeyFramedModelInstance *)(pCVar2 + 1));
   pCVar4 = core_box_cpp_CBox_ctor_FUN_0041da00((CBox *)(pCVar3[1].model_name + 0xc));
-  pCVar4[-1].linear_velocity_local.z = (float)&g_CSimBoxVTable;
+  pCVar4[-1].linear_velocity_temp.x = (float)&g_CSimBoxVTable;
   core_dmodel_cpp_CKeyFramedModelInstance_setModelName_FUN_00468950
-            ((CKeyFramedModelInstance *)&pCVar4[-1].linear_velocity_temp,"question.kfm");
+            ((CKeyFramedModelInstance *)&pCVar4[-1].linear_velocity_temp.y,"question.kfm");
   pcVar5 = "none";
-  pfVar6 = &pCVar4[-1].scrape_points[5].raytrace_intersection;
+  pCVar6 = &pCVar4[-1].scrape_points[5].raytrace_normal;
   do {
     cVar1 = *pcVar5;
-    *(char *)pfVar6 = cVar1;
+    *(char *)&pCVar6->x = cVar1;
     if (cVar1 == '\0') break;
     cVar1 = pcVar5[1];
     pcVar5 = pcVar5 + 2;
-    *(char *)((int)pfVar6 + 1) = cVar1;
-    pfVar6 = (float *)((int)pfVar6 + 2);
+    *(char *)((int)&pCVar6->x + 1) = cVar1;
+    pCVar6 = (CVector3f *)((int)&pCVar6->x + 2);
   } while (cVar1 != '\0');
-  pCVar4[-1].scrape_points[7].raytrace_normal.x = 0.0;
+  pCVar4[-1].scrape_points[7].raytrace_normal.y = 0.0;
+  pCVar4[-1].scrape_points[7].raytrace_normal.x = pCVar4[-1].scrape_points[7].raytrace_normal.y;
   pCVar4[-1].scrape_points[7].raytrace_intersection = pCVar4[-1].scrape_points[7].raytrace_normal.x;
-  pCVar4[-1].scrape_points[7].previous_position.z =
-       pCVar4[-1].scrape_points[7].raytrace_intersection;
-  pCVar4[-1].is_valid = 0;
+  pCVar4[-1].ground_height = 0.0;
+  pCVar4[-1].is_valid = (int)pCVar4[-1].ground_height;
   pCVar4[-1].scrape_points[7].raytrace_normal.z = (float)pCVar4[-1].is_valid;
-  pCVar4[-1].scrape_points[7].raytrace_normal.y = pCVar4[-1].scrape_points[7].raytrace_normal.z;
-  pCVar4[-1].scrape_points[5].previous_position.y = 0.0;
-  pCVar4[-1].scrape_points[5].previous_position.z = 100.0;
-  return (CSimBox *)&pCVar4[-2].scrape_points[3].local_position.z;
+  pCVar4[-1].scrape_points[5].previous_position.z = 0.0;
+  pCVar4[-1].scrape_points[5].raytrace_intersection = 100.0;
+  return (CSimBox *)&pCVar4[-2].scrape_points[3].transformed_position.y;
 }

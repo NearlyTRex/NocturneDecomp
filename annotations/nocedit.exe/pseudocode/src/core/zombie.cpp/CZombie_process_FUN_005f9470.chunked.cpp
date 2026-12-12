@@ -620,7 +620,7 @@ static int CZombie_process_else_3(CZombie_process_Ctx *ctx) {
     CDoor *&local_58 = ctx->local_58;
 
     if (iVar7 != 0xf) {
-      iVar10 = core_charactr_cpp_CCharacter_isOnGround_FUN_004297e0((CCharacter *)this_ptr);
+      iVar10 = core_charactr_cpp_CCharacter_needsPhysicsUpdate_FUN_004297e0((CCharacter *)this_ptr);
       if (iVar10 != 0) {
         pCVar3 = (this_ptr->base).victim;
         if ((pCVar3 != (CCharacter *)0x0) &&

@@ -27,7 +27,8 @@ TEST(CBat, Constructors) {
 TEST(CBat, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CBat::setup), void (CBat::*)()>);
     static_assert(std::is_same_v<decltype(&CBat::process), void (CBat::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CBat::renderOpaque), int (CBat::*)()>);
+    static_assert(
+        std::is_same_v<decltype(&CBat::renderOpaque), int (CBat::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CBat::getBoundingBox),
                                  CBoundingBox3D *(CBat::*)(CBoundingBox3D *)>);
     static_assert(

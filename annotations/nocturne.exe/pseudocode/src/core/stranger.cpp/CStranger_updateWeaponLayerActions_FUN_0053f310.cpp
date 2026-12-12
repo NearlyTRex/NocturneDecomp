@@ -17,7 +17,7 @@ void __cdecl core_stranger_cpp_CStranger_updateWeaponLayerActions_FUN_0053f310(C
   int iVar4;
   CMotionList *pCVar5;
   int iVar6;
-  CLightGun *pCVar7;
+  CGasMask *pCVar7;
   float fVar8;
   CVector3f *pCVar9;
   CDemonActor *pCVar10;
@@ -101,20 +101,20 @@ LAB_0053f41f:
       }
     }
     else {
-      pCVar7 = core_inv_cpp_CInventory_getActiveLightGun_FUN_004c1830(local_18);
-      if ((pCVar7 != (CLightGun *)0x0) && ((this_ptr->base).is_wearing_gas_mask == GAS_MASK_AWAY))
+      pCVar7 = core_inv_cpp_CInventory_getActiveGasMask_FUN_004c1830(local_18);
+      if ((pCVar7 != (CGasMask *)0x0) && ((this_ptr->base).is_wearing_gas_mask == GAS_MASK_AWAY))
       goto LAB_0053f41f;
-      pCVar7 = core_inv_cpp_CInventory_getActiveLightGun_FUN_004c1830(local_18);
-      if ((pCVar7 == (CLightGun *)0x0) || ((this_ptr->base).is_wearing_gas_mask != GAS_MASK_IN_HAND)
-         ) {
-        pCVar7 = core_inv_cpp_CInventory_getActiveLightGun_FUN_004c1830(local_18);
-        if ((pCVar7 == (CLightGun *)0x0) &&
+      pCVar7 = core_inv_cpp_CInventory_getActiveGasMask_FUN_004c1830(local_18);
+      if ((pCVar7 == (CGasMask *)0x0) || ((this_ptr->base).is_wearing_gas_mask != GAS_MASK_IN_HAND))
+      {
+        pCVar7 = core_inv_cpp_CInventory_getActiveGasMask_FUN_004c1830(local_18);
+        if ((pCVar7 == (CGasMask *)0x0) &&
            ((this_ptr->base).is_wearing_gas_mask == GAS_MASK_ON_FACE)) {
           iVar12 = 10;
         }
         else {
-          pCVar7 = core_inv_cpp_CInventory_getActiveLightGun_FUN_004c1830(local_18);
-          if ((pCVar7 == (CLightGun *)0x0) &&
+          pCVar7 = core_inv_cpp_CInventory_getActiveGasMask_FUN_004c1830(local_18);
+          if ((pCVar7 == (CGasMask *)0x0) &&
              ((this_ptr->base).is_wearing_gas_mask == GAS_MASK_IN_HAND)) goto LAB_0053f41f;
           iVar12 = local_38;
           if (local_38 < 0) {
@@ -355,8 +355,8 @@ LAB_0053f520:
         (this_ptr->base).target_actor = (CDemonActor *)0x0;
       }
       if (iVar4 == 10) {
-        pCVar7 = core_inv_cpp_CInventory_getActiveLightGun_FUN_004c1830(local_18);
-        if (pCVar7 == (CLightGun *)0x0) {
+        pCVar7 = core_inv_cpp_CInventory_getActiveGasMask_FUN_004c1830(local_18);
+        if (pCVar7 == (CGasMask *)0x0) {
 LAB_0053f61d:
           (this_ptr->base).is_wearing_gas_mask = GAS_MASK_IN_HAND;
         }
@@ -365,8 +365,8 @@ LAB_0053f61d:
         }
       }
       else if ((iVar4 == 3) && ((int)(this_ptr->base).is_wearing_gas_mask < 2)) {
-        pCVar7 = core_inv_cpp_CInventory_getActiveLightGun_FUN_004c1830(local_18);
-        if (pCVar7 != (CLightGun *)0x0) goto LAB_0053f61d;
+        pCVar7 = core_inv_cpp_CInventory_getActiveGasMask_FUN_004c1830(local_18);
+        if (pCVar7 != (CGasMask *)0x0) goto LAB_0053f61d;
         (this_ptr->base).is_wearing_gas_mask = GAS_MASK_AWAY;
       }
       if ((this_ptr->action_pending == 7) && ((iVar4 == 0 || (iVar4 == 8)))) {

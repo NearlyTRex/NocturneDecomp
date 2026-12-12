@@ -25,6 +25,8 @@ enum class EGameplayLine : std::uint8_t {
     AlwaysRun,
     Aiming,
     AutoHealth,
+    Autosave,
+    Automap,
     Subtitles,
     TextFont,
     MenuText,
@@ -87,6 +89,12 @@ void CGameplayPage::build(std::vector<SMenuLine> &lines) {
     add(lines, EGameplayLine::Aiming, label(kAimingLabels.at(std::to_underlying(game.aim_mode))));
     add(lines, EGameplayLine::AutoHealth,
         label(game.auto_use_health != 0 ? "gameplay_auto_health_on" : "gameplay_auto_health_off"));
+    add(lines, EGameplayLine::Autosave,
+        label(game.autosave != 0 ? "gameplay_autosave_on" : "gameplay_autosave_off"));
+    if (owners_.content.automap) {
+        add(lines, EGameplayLine::Automap,
+            label(game.automap != 0 ? "gameplay_automap_on" : "gameplay_automap_off"));
+    }
     add(lines, EGameplayLine::Subtitles,
         label(game.subtitle_mode != 0 ? "gameplay_subtitles_on" : "gameplay_subtitles_off"));
     add(lines, EGameplayLine::TextFont,
@@ -119,6 +127,12 @@ EMenuOutcome CGameplayPage::choose(int id, EMenuStep step) {
         break;
     case EGameplayLine::AutoHealth:
         game.auto_use_health = toggle(game.auto_use_health);
+        break;
+    case EGameplayLine::Autosave:
+        game.autosave = toggle(game.autosave);
+        break;
+    case EGameplayLine::Automap:
+        game.automap = toggle(game.automap);
         break;
     case EGameplayLine::Subtitles:
         game.subtitle_mode = toggle(game.subtitle_mode);

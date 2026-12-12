@@ -30,7 +30,7 @@ TEST(CActorDestination, PublicInterface) {
     static_assert(
         std::is_same_v<decltype(&CActorDestination::process), void (CActorDestination::*)(float)>);
     static_assert(std::is_same_v<decltype(&CActorDestination::renderTransparent),
-                                 int (CActorDestination::*)()>);
+                                 int (CActorDestination::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CActorDestination::getBoundingBox),
                                  CBoundingBox3D *(CActorDestination::*)(CBoundingBox3D *)>);
     static_assert(std::is_same_v<decltype(&CActorDestination::getActorType),

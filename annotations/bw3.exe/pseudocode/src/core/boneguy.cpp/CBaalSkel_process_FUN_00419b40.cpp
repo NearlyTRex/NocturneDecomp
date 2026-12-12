@@ -481,7 +481,7 @@ switchD_0041a7ec_caseD_3:
   if (0.0 < (this_ptr->base).base.attack_cooldown) {
     (this_ptr->base).base.attack_cooldown = (this_ptr->base).base.attack_cooldown - delta_time;
   }
-  iVar8 = core_charactr_cpp_CCharacter_isOnGround_FUN_0042ccf0((CCharacter *)this_ptr);
+  iVar8 = core_charactr_cpp_CCharacter_needsPhysicsUpdate_FUN_0042ccf0((CCharacter *)this_ptr);
   if (iVar8 != 0) {
     pCVar5 = (this_ptr->base).base.victim;
     if ((pCVar5 != (CCharacter *)0x0) &&

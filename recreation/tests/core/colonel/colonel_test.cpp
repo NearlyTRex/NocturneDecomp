@@ -1,5 +1,6 @@
 #include "core/actor/demonactortype.h"
 #include "core/colonel/colonel.h"
+#include "tests/mocks/core/actorrenderfixture.h"
 #include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/core/testheroarchive.h"
@@ -31,7 +32,8 @@ TEST(CColonel, Constructors) {
 TEST(CColonel, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CColonel::setup), void (CColonel::*)()>);
     static_assert(std::is_same_v<decltype(&CColonel::process), void (CColonel::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CColonel::renderOpaque), int (CColonel::*)()>);
+    static_assert(std::is_same_v<decltype(&CColonel::renderOpaque),
+                                 int (CColonel::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CColonel::getActorType),
                                  const CDemonActorType &(CColonel::*)() const>);
     static_assert(
@@ -68,13 +70,30 @@ TEST(CColonel, TheFunctionsNotPortedYetQuit) {
     const NotPortedCalls calls = {
         {"setup", [&] { hero.setup(); }},
         {"process", [&] { hero.process(0.0F); }},
-        {"renderOpaque", [&] { static_cast<void>(hero.renderOpaque()); }},
         {"processDamage", [&] { hero.processDamage(nullptr); }},
         {"drawWeapon", [&] { hero.drawWeapon(0); }},
         {"isWeaponDrawn", [&] { static_cast<void>(hero.isWeaponDrawn()); }},
     };
-    EXPECT_EQ(calls.size(), 6U);
+    EXPECT_EQ(calls.size(), 5U);
     expectEachQuitsNotPorted("CColonel", calls);
+}
+
+class CColonelDrawTest : public CActorRenderFixture {
+protected:
+    CColonelDrawTest() {
+        placeInView(hero_);
+        markBoxUntested();
+    }
+
+    CTestClasses classes_;
+    CColonel hero_{classes_.get()};
+};
+
+// He is drawn as a character is: hidden, his box is tested and he is left out.
+TEST_F(CColonelDrawTest, TheColonelIsDrawnAsACharacter) {
+    hideEverything();
+    EXPECT_EQ(hero_.renderOpaque(render_owners_), 0);
+    EXPECT_TRUE(boxTested());
 }
 
 } // namespace

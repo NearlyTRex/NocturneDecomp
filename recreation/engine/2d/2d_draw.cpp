@@ -18,6 +18,39 @@ void fillPixels(std::span<void *> rows, int x, int y, int count, TPixel value) {
     std::fill_n(row + x, count, value);
 }
 
+// The sides of the bounds a point is past, a bit each.
+constexpr unsigned kPastBottom = 1;
+constexpr unsigned kPastTop = 2;
+constexpr unsigned kPastRight = 4;
+constexpr unsigned kPastLeft = 8;
+constexpr int kFixedShift = 16;
+
+// nocedit 0x00402c10
+[[nodiscard]] unsigned computeOutcode(int x, int y, const SClipRect &bounds) {
+    unsigned outcode = y > bounds.bottom ? kPastBottom : 0;
+    if (y < bounds.top) {
+        outcode |= kPastTop;
+    }
+    if (x > bounds.right) {
+        outcode |= kPastRight;
+    }
+    if (x < bounds.left) {
+        outcode |= kPastLeft;
+    }
+    return outcode;
+}
+
+// How far along the line the other coordinate moves as this one goes from from to bound, across
+// being this one's run and along the other's: in 16.16, the quotient cut toward zero and the
+// product's fraction toward negative infinity, as the original's integer steps had it. The end
+// being moved is past the bound and the line crosses it, so across isn't 0 and the quotient is at
+// most 1.
+[[nodiscard]] int stepAlong(int from, int bound, int across, int along) {
+    const auto quotient =
+        static_cast<std::int32_t>((std::int64_t{bound - from} << kFixedShift) / across);
+    return static_cast<std::int32_t>((std::int64_t{quotient} * along) >> kFixedShift);
+}
+
 } // namespace
 
 bool C2d::fillRun(int x, int y, int count) {
@@ -87,6 +120,54 @@ void C2d::drawLine(int x1, int y1, int x2, int y2) {
         ++y;
         error += dx;
     }
+}
+
+// An end past the bounds is moved onto the side it is past, the bottom's first, then the top's,
+// the right's and the left's, the first end's before the second's, until both are inside or both
+// past one side. The original gave up, fatally, after 100 passes; a line takes at most four, as
+// every line near a small window, searched, does.
+// nocedit 0x00402ca0
+void C2d::clipAndDrawLine(int x1, int y1, int x2, int y2, const SClipRect &bounds) {
+    unsigned outside1 = computeOutcode(x1, y1, bounds);
+    unsigned outside2 = computeOutcode(x2, y2, bounds);
+    while (outside1 != 0 || outside2 != 0) {
+        if ((outside1 & outside2) != 0) {
+            return;
+        }
+        const unsigned outside = outside1 != 0 ? outside1 : outside2;
+        const int dx = x2 - x1;
+        const int dy = y2 - y1;
+        int x = 0;
+        int y = 0;
+        if ((outside & kPastBottom) != 0) {
+            y = bounds.bottom;
+            x = x1 + stepAlong(y1, bounds.bottom, dy, dx);
+        } else if ((outside & kPastTop) != 0) {
+            y = bounds.top;
+            x = x1 + stepAlong(y1, bounds.top, dy, dx);
+        } else if ((outside & kPastRight) != 0) {
+            x = bounds.right;
+            y = y1 + stepAlong(x1, bounds.right, dx, dy);
+        } else {
+            x = bounds.left;
+            y = y1 + stepAlong(x1, bounds.left, dx, dy);
+        }
+        if (outside1 == 0) {
+            x2 = x;
+            y2 = y;
+            outside2 = computeOutcode(x2, y2, bounds);
+        } else {
+            x1 = x;
+            y1 = y;
+            outside1 = computeOutcode(x1, y1, bounds);
+        }
+    }
+    drawLine(x1, y1, x2, y2);
+}
+
+// nocedit 0x00402c50
+void C2d::clipLineGlobal(int x1, int y1, int x2, int y2) {
+    clipAndDrawLine(x1, y1, x2, y2, getClipRect());
 }
 
 // nocedit 0x00402ee0

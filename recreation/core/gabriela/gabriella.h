@@ -34,8 +34,8 @@ public:
     // skeleton hasn't it, and nothing pushed, nor a lever or ladder to go to.
     void setup() override;
     void process(float delta_time) override;
-    int renderOpaque() override;
-    int renderTransparent() override;
+    int renderOpaque(const SActorRenderOwners &owners) override;
+    int renderTransparent(const SActorRenderOwners &owners) override;
     [[nodiscard]] const CDemonActorType &getActorType() const override;
     void archive(CActorArchive &actor_archive) override;
     void processDamage(SDamageInfo *damage_info) override;

@@ -40,7 +40,7 @@ PRIORITY 1: Files with 1-2 functions remaining
 
   core/heal.cpp (1 remaining of 8)
     - core_heal.cpp_CHeal_fire_FUN_004d1a10
-      Suspects: unaffected_reg, stack_alignment_array, unaffected_reg, stack_ref, stack_ref, unrolled_memcpy, bit_int_float_compare
+      Suspects: stack_alignment_array, stack_ref, pointer_cast, pointer_truncation, unrolled_memcpy, unrolled_memcpy, unrolled_memcpy, bit_int_float_compare
 
   core/holycrss.cpp (1 remaining of 11)
     - core_holycrss.cpp_CHolycross_fillAttackDamageInfo_FUN_004d51d0
@@ -92,7 +92,7 @@ PRIORITY 1: Files with 1-2 functions remaining
     - core_blundrbs.cpp_CBlunderbus_fire_FUN_00410490
       Suspects: stack_alignment_array, pointer_truncation, pointer_truncation, pointer_truncation, pointer_truncation, pointer_truncation, pointer_truncation, pointer_truncation, pointer_truncation, pointer_truncation, pointer_truncation, pointer_truncation, pointer_truncation, pointer_truncation, pointer_truncation, pointer_truncation, pointer_truncation, pointer_truncation, pointer_truncation, pointer_truncation, pointer_truncation, pointer_truncation, pointer_truncation, pointer_truncation, pointer_truncation, pointer_truncation, pointer_truncation, pointer_truncation, pointer_truncation, pointer_truncation, pointer_truncation, pointer_truncation, pointer_truncation, pointer_truncation, pointer_truncation, pointer_truncation, pointer_truncation, pointer_truncation, pointer_truncation, pointer_truncation, pointer_truncation, pointer_truncation, pointer_truncation, unrolled_memcpy, pointer_cast, pointer_cast, pointer_cast, pointer_cast, pointer_cast, pointer_cast, pointer_cast, pointer_cast, pointer_cast, pointer_cast, pointer_cast, pointer_cast, pointer_cast, pointer_cast, pointer_cast, pointer_cast, pointer_cast, pointer_cast, pointer_cast, pointer_cast, pointer_cast, pointer_cast, pointer_cast, pointer_cast, pointer_cast, pointer_cast, pointer_cast, pointer_cast, pointer_cast, pointer_cast, pointer_cast, pointer_cast, pointer_cast, pointer_cast, pointer_cast, pointer_cast, pointer_cast, pointer_cast, pointer_cast, pointer_cast, pointer_cast, pointer_cast
     - core_blundrbs.cpp_CBlunderbus_getMuzzlePoint_FUN_00411790
-      Suspects: unaffected_reg, stack_alignment_array, unaffected_reg, pointer_cast, unaffected_reg, unaffected_reg, pointer_truncation, pointer_truncation, pointer_truncation, pointer_cast, pointer_cast
+      Suspects: stack_alignment_array, pointer_cast, pointer_truncation, pointer_truncation, pointer_cast, pointer_cast
 
   core/disease.cpp (2 remaining of 8)
     - core_disease.cpp_CDisease_ctor_FUN_0045bf80
@@ -710,6 +710,7 @@ ALL REMAINING FILES
   core/curtain.cpp                                              57.9%  (11/19 clean, 8 remaining)
   core/boxactor.cpp                                             57.6%  (19/33 clean, 14 remaining)
   core/course.cpp                                               57.1%  (4/7 clean, 3 remaining)
+  core/flamecan.cpp                                             57.1%  (8/14 clean, 6 remaining)
   core/gargoyle.cpp                                             57.1%  (8/14 clean, 6 remaining)
   core/setutil.cpp                                              57.1%  (12/21 clean, 9 remaining)
   core/baal.cpp                                                 57.1%  (8/14 clean, 6 remaining)
@@ -739,7 +740,6 @@ ALL REMAINING FILES
   engine/texture.cpp                                            51.6%  (16/31 clean, 15 remaining)
   core/dlight.cpp                                               50.0%  (17/34 clean, 17 remaining)
   core/emitter.cpp                                              50.0%  (7/14 clean, 7 remaining)
-  core/flamecan.cpp                                             50.0%  (7/14 clean, 7 remaining)
   core/prye.cpp                                                 50.0%  (30/60 clean, 30 remaining)
   core/pryemorp.cpp                                             50.0%  (5/10 clean, 5 remaining)
   core/setcolid.cpp                                             50.0%  (16/32 clean, 16 remaining)

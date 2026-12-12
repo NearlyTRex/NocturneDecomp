@@ -1,5 +1,6 @@
 #include "common/random/watcomrandom.h"
 #include "core/actor/actor.h"
+#include "core/event/eventlist.h"
 #include "core/game/game.h"
 #include "core/mission/demonmission.h"
 #include "core/script/script.h"
@@ -33,8 +34,6 @@ constexpr int kDirectorSwitches = 2;
 // deferred: the fire effects' particles moving and burning out, and their textures' frames
 //   stepped, with the fire effects' create functions
 // deferred: BW2's simple particles moving after the fire's, with CSimpleParticleSystem
-// deferred: last frame's raised events becoming this frame's and the event timers counting down,
-//   with the events' raise and setTimer
 // deferred: the gas room's netplay tick (the decomp's nocturne_net_sim_gas_tick), with
 //   CNetGame::initializeNetworkToHost and initializeNetworkToJoin
 // deferred: the cheat codes, with processCheatCodes
@@ -55,6 +54,7 @@ void CGame::process(const SGameSessionOwners &session) {
     processCinematicSkip(session);
     session.set.process();
     session.water.process();
+    session.events.process(delta_time_float_);
     session.terrain.process(getDeltaTimeInt());
     session.weather.update(session.camera);
     session.set.processActors();

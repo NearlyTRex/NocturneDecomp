@@ -5391,7 +5391,7 @@
     ],
     "conv":"__cdecl",
     "importable":true,
-    "name":"core_charactr.cpp_CCharacter_isOnGround_FUN_0042e120",
+    "name":"core_charactr.cpp_CCharacter_needsPhysicsUpdate_FUN_0042e120",
     "ret":"int",
     "vars":{
       "params":[
@@ -43095,7 +43095,7 @@
         "start":"004fd4a0"
       }
     ],
-    "conv":"__cdecl",
+    "conv":"__stack_esi",
     "importable":true,
     "name":"core_ladder.cpp_CLadder_getBoundingBox_FUN_004fd4a0",
     "ret":"CBoundingBox3D*",
@@ -43120,13 +43120,12 @@
         {
           "name":"out_box",
           "storage":{
-            "offset":8,
+            "reg":"ESI",
             "size":4,
-            "stack":true,
             "varnodes":[
               {
-                "addr":"Stack[0x8]",
-                "offset":8,
+                "addr":"register:00000018",
+                "offset":24,
                 "size":4
               }
             ]
@@ -50047,7 +50046,7 @@
           "type":"CVector3f*"
         },
         {
-          "name":"direction_hint",
+          "name":"spread_index",
           "storage":{
             "offset":16,
             "size":4,
@@ -66770,7 +66769,7 @@
               }
             ]
           },
-          "type":"CMatrix3x3f*"
+          "type":"CMatrix3x4f*"
         },
         {
           "name":"quat_out",

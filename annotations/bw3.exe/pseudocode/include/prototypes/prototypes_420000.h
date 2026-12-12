@@ -141,7 +141,7 @@ void __cdecl core_chain_cpp_CChain_setup_FUN_004294a0(CChain *this_ptr);
 void __cdecl core_chain_cpp_CChain_constrainSegmentDistance_FUN_00429660(CChain *this_ptr,SChainVertex *vertex_a,SChainVertex *vertex_b);
 void __cdecl core_chain_cpp_CChain_process_FUN_004298f0(CChain *this_ptr,float delta_time);
 int __cdecl core_chain_cpp_CChain_renderTransparent_FUN_0042a280(CChain *this_ptr);
-CBoundingBox3D * __cdecl core_chain_cpp_CChain_getBoundingBox_FUN_0042a860(CChain *this_ptr,CBoundingBox3D *out_box);
+CBoundingBox3D * __stack_esi core_chain_cpp_CChain_getBoundingBox_FUN_0042a860(CChain *this_ptr,CBoundingBox3D *out_box);
 void __cdecl core_chain_cpp_CChain_archive_FUN_0042a9d0(CChain *this_ptr);
 ECollisionType __cdecl core_chain_cpp_CChain_getCollisionType_FUN_0042ab00(CChain *this_ptr,SCollisionInfo *collision_info);
 float __cdecl core_chain_cpp_fastSqrt_FUN_0042ab10(float value);
@@ -162,7 +162,7 @@ void __cdecl core_charactr_cpp_CCharacter_kill_FUN_0042c0d0(CCharacter *this_ptr
 void __cdecl core_charactr_cpp_CCharacter_applyDamage_FUN_0042c180(CCharacter *this_ptr,int damage_type,float damage_amount);
 void __cdecl core_charactr_cpp_CCharacter_applyGravity_FUN_0042c1e0(CCharacter *this_ptr,float delta_time);
 void __cdecl core_charactr_cpp_CCharacter_moveAndCollide_FUN_0042c230(CCharacter *this_ptr,CVector3f *velocity);
-int __cdecl core_charactr_cpp_CCharacter_isOnGround_FUN_0042ccf0(CCharacter *this_ptr);
+int __cdecl core_charactr_cpp_CCharacter_needsPhysicsUpdate_FUN_0042ccf0(CCharacter *this_ptr);
 void __cdecl core_charactr_cpp_CCharacter_preProcess_FUN_0042cd30(CCharacter *this_ptr);
 int __cdecl core_charactr_cpp_CCharacter_processCharacter_FUN_0042cd70(CCharacter *this_ptr,float delta_time);
 void __cdecl core_charactr_cpp_applyFacePartToHead_FUN_0042d390(CDeformableModel *model,int head_part_index,int face_part_index);

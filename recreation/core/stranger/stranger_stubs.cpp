@@ -19,14 +19,6 @@ void CStranger::process(float /*delta_time*/) {
     notPorted("process");
 }
 
-int CStranger::renderOpaque() {
-    notPorted("renderOpaque");
-}
-
-int CStranger::renderTransparent() {
-    notPorted("renderTransparent");
-}
-
 void CStranger::drop(CDemonActor * /*carrier*/, common::CVector3f * /*drop_position*/) {
     notPorted("drop");
 }
@@ -50,10 +42,6 @@ common::CMatrix3x4f *CStranger::getCarryObjToBodyXForm(int /*hand_index*/,
 
 void CStranger::drawWeapon(int /*drawn*/) {
     notPorted("drawWeapon");
-}
-
-int CStranger::isWeaponDrawn() {
-    notPorted("isWeaponDrawn");
 }
 
 } // namespace nocturne::core

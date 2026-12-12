@@ -1,5 +1,8 @@
 #include "common/error/error.h"
+#include "common/text/scanformat.h"
 #include "core/game/game.h"
+#include "core/mission/demonmission.h"
+#include "core/script/commandchecks.h"
 #include "core/script/script.h"
 #include "core/script/script_functions.h"
 #include "engine/package/gamecontent.h"
@@ -21,15 +24,16 @@ constexpr float kBreakPointSeconds = 5.0F;
 constexpr std::size_t kMaxCallDepth = 8;
 // The longest message debug and gtfo show, one shorter than the original's buffer.
 constexpr std::size_t kMaxText = 300;
+// The longest mission chainToMission names, one shorter than the original's buffer.
+constexpr std::size_t kMaxMissionName = 200;
 // Steps a cinematic's skip may take before it is taken for a loop.
 constexpr int kMaxSkipSteps = 300;
 
 } // namespace
 
 // The original's loop warning in BW1 and BW3 was given no line for its format's. A stopped
-// script runs again while a cinematic skips.
-// deferred: the frame's time handed to the commands that wait, each taking its share of it, with
-//   processTimer
+// script runs again while a cinematic skips. The commands that wait each take their share of the
+// frame's time, the run ending once none is left.
 // deferred: a step at a time in script debug, the script stopping after each, with the script
 //   debug keys
 // deferred: resetting the heroes' input and centring the pointer when a command took the input,
@@ -47,16 +51,16 @@ void CScript::process() {
     if (owners_.game.skipping_cinematic) {
         state_ = EState::Running;
     }
-    const float frame_time = owners_.game.getDeltaTimeFloat();
+    float time_remaining = owners_.game.getDeltaTimeFloat();
     const int max_steps =
         owners_.game.getContent().script.value_or(engine::SScriptRun{}).steps_per_frame;
     std::size_t index = next_cmd_;
     for (int steps = 0; steps < max_steps; ++steps) {
-        if (frame_time <= 0.0F || state_ == EState::Stopped || mission_ended_) {
+        if (time_remaining <= 0.0F || state_ == EState::Stopped || mission_ended_) {
             return;
         }
         index = next_cmd_;
-        const StepResult result = step();
+        const StepResult result = step(time_remaining);
         if (!result) {
             const SScriptLine &line = parsed_lines_[index];
             owners_.editor_tools.showError(
@@ -75,14 +79,15 @@ void CScript::process() {
     }
 }
 
-// The speaker isn't kept yet, so it is only the line that goes.
-// deferred: the speaker forgotten, and the line's time and its sound's time cleared, with
-//   setSpeaker, processTimer and startDialogLine
+// The wait's timer is run out. The speaker isn't kept yet, so it is only the line that goes.
+// deferred: the speaker forgotten, and the line's sound's time cleared, with setSpeaker and
+//   startDialogLine
 // nocedit 0x005602b0
 // bw1 0x0054ae10
 // bw2 0x00529b00
 // bw3 0x00530500
 void CScript::resetDialogState() {
+    wait_timer_ = 0.0F;
     current_message_.clear();
 }
 
@@ -102,7 +107,8 @@ bool CScript::skipCinematic() {
     int steps = 0;
     while (owners_.game.letterbox_mode != ELetterbox::Off && !mission_ended_) {
         const std::size_t index = next_cmd_;
-        if (const StepResult result = step(); !result) {
+        float time_remaining = kStepSeconds;
+        if (const StepResult result = step(time_remaining); !result) {
             const SScriptLine &line = parsed_lines_[index];
             owners_.editor_tools.showError(std::format(
                 "Error processing script to skip cinematic.\nLine: {}\nText: {}\nWhat's "
@@ -118,6 +124,41 @@ bool CScript::skipCinematic() {
         }
     }
     return true;
+}
+
+// nocedit 0x005600c0
+// nocturne 0x00504b70
+// bw1 0x0054ac20
+// bw2 0x00529910
+// bw3 0x00530310
+bool CScript::processTimer(float delta_time, float &time_remaining) {
+    if (delta_time < 0.0F) {
+        common::displayErrorAndQuit("CScript::processTimer - invalidTimeToWait");
+    }
+    const float timer = wait_timer_.value_or(delta_time);
+    if (timer <= time_remaining) {
+        time_remaining -= timer;
+        wait_timer_ = 0.0F;
+        return true;
+    }
+    wait_timer_ = timer - time_remaining;
+    time_remaining = 0.0F;
+    return false;
+}
+
+// "(seconds)": running, the script holds on it until that many seconds have passed.
+CScript::CommandResult CScript::checkWait(CScript &script, SStatement &statement) {
+    float seconds = 0.0F;
+    if (CommandResult parsed =
+            consumeScanned(statement, common::scanPrefix(statement.rest, "(%f)", seconds),
+                           "Error parsing time value on wait statament");
+        !parsed) {
+        return parsed;
+    }
+    if (statement.running && !script.processTimer(seconds, statement.time_remaining)) {
+        statement.end = EScriptStepEnd::Holds;
+    }
+    return {};
 }
 
 // Running, the statement after it is skipped: an if's other branch.
@@ -227,6 +268,21 @@ CScript::CommandResult CScript::checkEnd(CScript &script, SStatement &statement)
     return {};
 }
 
+// Running, the mission ends and asks for the named one next, the script held on it.
+CScript::CommandResult CScript::checkChainToMission(CScript &script, SStatement &statement) {
+    const std::expected<std::string, std::string> name =
+        parseArgument(statement.rest, kMaxMissionName);
+    if (!name) {
+        return std::unexpected(name.error());
+    }
+    if (statement.running) {
+        statement.owners.mission.setMissionName(trimString(*name));
+        script.mission_ended_ = true;
+        statement.end = EScriptStepEnd::Holds;
+    }
+    return {};
+}
+
 // Running, the mission ends with the message shown as an error, the script held on it.
 CScript::CommandResult CScript::checkGtfo(CScript &script, SStatement &statement) {
     const std::expected<std::string, std::string> text = parseArgument(statement.rest, kMaxText);
@@ -240,6 +296,31 @@ CScript::CommandResult CScript::checkGtfo(CScript &script, SStatement &statement
         statement.end = EScriptStepEnd::Holds;
     }
     return {};
+}
+
+CScript::CommandResult CScript::endAct(CScript &script, SStatement &statement, EActEnd end,
+                                       std::string_view error) {
+    if (CommandResult parsed =
+            consumeScanned(statement, common::scanPrefix(statement.rest, " ( )"), error);
+        !parsed) {
+        return parsed;
+    }
+    if (statement.running) {
+        statement.owners.game.act_end = end;
+        script.mission_ended_ = true;
+        statement.end = EScriptStepEnd::Holds;
+    }
+    return {};
+}
+
+// "()": running, the mission ends on the act's stats.
+CScript::CommandResult CScript::checkFinishedAct(CScript &script, SStatement &statement) {
+    return endAct(script, statement, EActEnd::Finished, "Error parsing finishedAct command");
+}
+
+// "()": running, the mission ends on the credits.
+CScript::CommandResult CScript::checkRollCredits(CScript &script, SStatement &statement) {
+    return endAct(script, statement, EActEnd::Credits, "Error parsing rollCredits command");
 }
 
 } // namespace nocturne::core

@@ -21,9 +21,10 @@ import name_vtable_slot_functions
 
 
 REFERENCE = [
-    function(0x401000, "core_actor.cpp_CDemonActor_setup_FUN_00401000", ret = "void",
+    function(0x401000, "core_actor.cpp_CDemonActor_setup_FUN_00401000", ret = "void", conv = "__stdcall",
              vars = {"params": [this_param("CDemonActor*")]}),
-    function(0x401010, "core_actor.cpp_CDemonActor_process_FUN_00401010", ret = "void",
+    # A convention the target program does not define.
+    function(0x401010, "core_actor.cpp_CDemonActor_process_FUN_00401010", ret = "void", conv = "__stack_esi",
              vars = {"params": [this_param("CDemonActor*"), {"name": "delta_time", "type": "float"}]}),
 ]
 # The target: CDemonActor gained slot 2. CHero registers but has no labelled
@@ -106,8 +107,9 @@ def test_fields_take_the_reference_prototype_or_say_they_guess(built):
     demon = {f["name"]: f for f in built["parts"]["CDemonActor_vtable"]}
     assert demon["process"]["funcdef"] == "CDemonActor_process"
     assert demon["process"]["sig"]["params"] == [this_param("CDemonActor*"), {"name": "delta_time", "type": "float"}]
+    assert demon["process"]["sig"]["conv"] == "__stack_esi"
     assert demon["vfunc2"] == {"slot": 2, "name": "vfunc2", "funcdef": "CDemonActor_vfunc2", "guess": True,
-                               "sig": {"ret": "void", "params": [this_param("CDemonActor*")]}}
+                               "sig": {"ret": "void", "conv": "__cdecl", "params": [this_param("CDemonActor*")]}}
     hero = {f["name"]: f for f in built["parts"]["CHero_vtable"]}
     assert hero["drawWeapon"]["sig"] is None and not hero["drawWeapon"]["guess"]
 
@@ -167,7 +169,7 @@ def test_applying_builds_definitions_structs_and_types_the_tables(built):
     out = bvs.apply_structs(program, built)
     assert out == {"part structs": 3, "full structs": 2, "tables typed": 4, "table skipped (size differs)": 1,
                    "guessed slot definitions": 3, "field typed void* (prototype unresolved)": 1,
-                   "placeholder class structs": 1}
+                   "placeholder class structs": 1, "slot definition left without a convention": 1}
     dtm = program.getDataTypeManager()
     hero = dtm.getDataType("/Nocturne/Class/Game/CHero")
     assert (hero.getLength(), hero.getDescription()) == (0, built["placeholders"][0]["description"])
@@ -177,6 +179,10 @@ def test_applying_builds_definitions_structs_and_types_the_tables(built):
     assert [c.getFieldName() for c in demon.getComponents()] == ["setup", "process", "vfunc2"]
     guess = dtm.getDataType("/Nocturne/FunctionDefinition/Game/CDemonActor_vfunc2")
     assert guess.getComment() == bvs.GUESS
+    # Each definition takes its slot's convention, where the program defines it.
+    conventions = {n: dtm.getDataType(f"/Nocturne/FunctionDefinition/Game/CDemonActor_{n}").getCallingConventionName()
+                   for n in ("setup", "process", "vfunc2")}
+    assert conventions == {"setup": "__stdcall", "process": "unknown", "vfunc2": "__cdecl"}
     full = dtm.getDataType("/Nocturne/Class/Game/CStranger_full_vtable")
     assert [c.getFieldName() for c in full.getComponents()] == ["_ub", "_uhero", "_ustranger"]
     data = program.getListing().data

@@ -651,7 +651,7 @@ switchD_0051ded1_caseD_3:
     (this_ptr->base).attack_cooldown = (this_ptr->base).attack_cooldown - delta_time;
   }
   if (this_ptr->vehicle == (CDemonActor *)0x0) {
-    iVar6 = core_charactr_cpp_CCharacter_isOnGround_FUN_0042e120((CCharacter *)this_ptr);
+    iVar6 = core_charactr_cpp_CCharacter_needsPhysicsUpdate_FUN_0042e120((CCharacter *)this_ptr);
     if (iVar6 != 0) {
       pCVar13 = (this_ptr->base).victim;
       if ((pCVar13 != (CCharacter *)0x0) &&

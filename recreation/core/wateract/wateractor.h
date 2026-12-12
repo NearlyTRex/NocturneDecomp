@@ -15,7 +15,7 @@ public:
 
     void setup() override;
     void process(float delta_time) override;
-    int renderTransparent() override;
+    int renderTransparent(const SActorRenderOwners &owners) override;
     CBoundingBox3D *getBoundingBox(CBoundingBox3D *out_box) override;
     ECollisionType getCollisionType(SCollisionInfo *collision_info) override;
     EGroundType getGroundType() override;

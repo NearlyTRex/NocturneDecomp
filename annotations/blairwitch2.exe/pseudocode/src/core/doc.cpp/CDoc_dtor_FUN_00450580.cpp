@@ -26,7 +26,7 @@ CDoc * __cdecl core_doc_cpp_CDoc_dtor_FUN_00450580(CDoc *this_ptr,uint flags)
   core_bwspart_cpp_CSimpleParticleSystem_release_FUN_005a8220(this_ptr_00);
   pCVar1 = core_box_cpp_CBox_dtor_FUN_005b1c70(&(this_ptr->lantern_box).physics_box,0);
   pCVar2 = core_actor_cpp_CDemonActor_dtor_FUN_00408930
-                     ((CDemonActor *)&pCVar1[-3].scrape_points[6].raytrace_normal.y,1);
+                     ((CDemonActor *)&pCVar1[-3].scrape_points[7].local_position.y,1);
   ptr = (CDoc *)core_hero_cpp_CHero_dtor_FUN_004ce3d0((CHero *)&pCVar2[-0xdf].blood_effect_color,1);
   if ((flags & 2) == 0) {
     return ptr;

@@ -28,4 +28,13 @@ template <typename T>
     return *value;
 }
 
+// What the pointer a test's setup found points to; null, the test fails there.
+template <typename T>
+[[nodiscard]] T &required(T *value, std::string_view what = "value") {
+    if (value == nullptr) {
+        failRequired(what);
+    }
+    return *value;
+}
+
 } // namespace nocturne::common

@@ -2,23 +2,23 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 302,
-    "complexity_score": 271,
+    "complexity_score": 275,
     "cross_reference_count": 0,
     "function_call_count": 7,
     "global_count": 6,
     "max_suspect_severity": "moderate",
-    "pseudocode_lines": 126,
+    "pseudocode_lines": 130,
     "suspect_count": 11,
     "suspect_types": [
       "pointer_cast",
       "pointer_truncation",
       "stack_alignment_array",
-      "stack_param",
+      "unknown_field",
       "unresolved_funcptr",
       "unrolled_memcpy",
       "unrolled_memset"
     ],
-    "total_lines": 428
+    "total_lines": 432
   },
   "cross_references": [],
   "function": {
@@ -214,44 +214,44 @@
       "line": 20,
       "match": "afStackY_1054",
       "severity": "moderate",
-      "text": "float afStackY_1054 [988];",
+      "text": "float afStackY_1054 [986];",
       "type": "stack_alignment_array"
     },
     {
-      "description": "Unresolved stack parameter",
-      "line": 21,
-      "match": "in_stack_ffffff28",
-      "severity": "moderate",
-      "text": "CBoundingBox3D *in_stack_ffffff28;",
-      "type": "stack_param"
-    },
-    {
-      "description": "Unresolved stack parameter",
-      "line": 52,
-      "match": "in_stack_ffffff28",
-      "severity": "moderate",
-      "text": "(*pCVar1->getBoundingBox)(&this_ptr->base,in_stack_ffffff28);",
-      "type": "stack_param"
-    },
-    {
       "description": "Complex pointer cast",
-      "line": 112,
+      "line": 117,
       "match": "(int *)((int)g_CDemonSetPtr",
       "severity": "moderate",
       "text": "iVar2 = *(int *)((int)g_CDemonSetPtr->characters + iVar8);",
       "type": "pointer_cast"
     },
     {
-      "description": "Unresolved function pointer (vtable lookup failed)",
+      "description": "Unknown/mangled field access",
       "line": 119,
+      "match": "._4_4_",
+      "severity": "mild",
+      "text": "auStack_d0._4_4_ = this_ptr->damage;",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 120,
+      "match": "._52_4_",
+      "severity": "mild",
+      "text": "auStack_d0._52_4_ = this_ptr;",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unresolved function pointer (vtable lookup failed)",
+      "line": 124,
       "match": "code *",
       "severity": "moderate",
-      "text": "(**(code **)(*(int *)(iVar2 + 0x154) + 0x100))",
+      "text": "(**(code **)(*(int *)(iVar2 + 0x154) + 0x100))(iVar2,pCStack_18,0x3f800000,auStack_d0);",
       "type": "unresolved_funcptr"
     },
     {
       "description": "Pointer value `&CStack_6c` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 40,
+      "line": 43,
       "match": "(int)&CStack_6c",
       "severity": "moderate",
       "text": "afStack_5c[(uint)bVar9 * -2] = *(float *)((int)&CStack_6c + (uint)bVar9 * -8 + 4);",
@@ -259,7 +259,7 @@
     },
     {
       "description": "Pointer value `&CStack_6c` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 42,
+      "line": 45,
       "match": "(int)&CStack_6c",
       "severity": "moderate",
       "text": "*(float *)((int)&CStack_6c + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);",
@@ -267,7 +267,7 @@
     },
     {
       "description": "Watcom loop-unrolled memcpy (countdown for-loop with the `(uint)bool * -N + M` direction idiom \u2014 Watcom's REP MOVSD lowering fingerprint). Replace the whole loop with memcpy(dst, src, count * stride) or a struct assignment in a .keep.",
-      "line": 55,
+      "line": 58,
       "match": "for (...; != 0; ... + -1)",
       "severity": "moderate",
       "text": "for (iVar5 = 6; iVar5 != 0; iVar5 = iVar5 + -1) {",
@@ -275,7 +275,7 @@
     },
     {
       "description": "Watcom cascade constant fill (3 sibling fields chained through prior store of `0.0`). Replace with 3 direct stores of the constant in a .keep.",
-      "line": 101,
+      "line": 105,
       "match": "cascade_constant_fill",
       "severity": "moderate",
       "text": "(this_ptr->vel).z = 0.0;",
@@ -283,7 +283,7 @@
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 40,
+      "line": 43,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
       "text": "afStack_5c[(uint)bVar9 * -2] = *(float *)((int)&CStack_6c + (uint)bVar9 * -8 + 4);",
@@ -291,7 +291,7 @@
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 42,
+      "line": 45,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
       "text": "*(float *)((int)&CStack_6c + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);",

@@ -29,7 +29,7 @@ void __cdecl core_skeledit_cpp_CBoneStructure_fixupMatrices_FUN_0058adb0(CBoneSt
       core_main_c_displayErrorAndQuit_FUN_00506f10
                 ("CBoneStructure::fixupMatrices - %s is singular.",this_ptr->bones[iVar1].name);
     }
-    core_xform_cpp_orthonormalizeMatrix3x3_FUN_005f6690((CMatrix3x3f *)matrix,0);
+    core_xform_cpp_orthonormalizeMatrix3x4_FUN_005f6690(matrix,0);
   }
   core_skeledit_cpp_CBoneStructure_computeLocalMatrices_FUN_0058ac80(this_ptr);
   return;

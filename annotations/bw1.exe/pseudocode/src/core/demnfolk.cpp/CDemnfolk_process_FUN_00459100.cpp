@@ -27,29 +27,34 @@ void __cdecl core_demnfolk_cpp_CDemnfolk_process_FUN_00459100(CDemnfolk *this_pt
   CPathMap *pCVar16;
   CDemonActor *pCVar17;
   uint *puVar18;
-  uint *puVar19;
-  byte bVar20;
-  float10 fVar21;
-  float10 fVar22;
-  double dVar23;
+  float *pfVar19;
+  CBoundingBox3D *pCVar20;
+  float *pfVar21;
+  byte bVar22;
+  float10 fVar23;
+  float10 fVar24;
+  double dVar25;
   float afStackY_1430 [950];
-  CCharacter *pCVar24;
-  CVector3f *pCVar25;
-  CBoundingBox3D *out_box;
-  EBloodType EVar26;
+  CCharacter *pCVar26;
+  CVector3f *pCVar27;
+  EBloodType EVar28;
   CDemnfolk *in_stack_fffffac0;
-  float fVar27;
+  float fVar29;
   float in_stack_fffffac4;
   CDemnfolk *in_stack_fffffac8;
   float fStack_508;
   float fStack_504;
   float fStack_500;
+  CBoundingBox3D CStack_4f0;
+  CBoundingBox3D CStack_4d8;
+  float afStack_4c0 [6];
   float fStack_4a8;
   float fStack_4a4;
   float fStack_4a0;
   float fStack_49c;
   float fStack_498;
   float fStack_494;
+  CBoundingBox3D CStack_490;
   float fStack_478;
   float fStack_474;
   float fStack_470;
@@ -59,6 +64,7 @@ void __cdecl core_demnfolk_cpp_CDemnfolk_process_FUN_00459100(CDemnfolk *this_pt
   float fStack_460;
   float fStack_45c;
   float fStack_458;
+  float afStack_454 [3];
   CVector3f CStack_448;
   float fStack_43c;
   float afStack_438 [4];
@@ -198,7 +204,7 @@ void __cdecl core_demnfolk_cpp_CDemnfolk_process_FUN_00459100(CDemnfolk *this_pt
   float fStack_18;
   CCharacter_full_vtable *pCStack_14;
   
-  bVar20 = 0;
+  bVar22 = 0;
   iVar10 = core_charactr_cpp_CCharacter_processCharacter_FUN_0042e1a0
                      ((CCharacter *)this_ptr,delta_time);
   if (iVar10 == 0) {
@@ -217,15 +223,15 @@ void __cdecl core_demnfolk_cpp_CDemnfolk_process_FUN_00459100(CDemnfolk *this_pt
     core_skeleton_cpp_CDeformableModelInstance_getBoneCachedModelPosition_FUN_00569130
               (&(this_ptr->base).base.model,0,&CStack_1a8);
     pCVar9 = pCStack_14;
-    pCVar24 = pCStack_50;
-    pCVar25 = &CStack_2a4;
+    pCVar26 = pCStack_50;
+    pCVar27 = &CStack_2a4;
     CStack_2a4.x = CStack_1a8.x;
-    *(uint *)((int)&CStack_2a4 + (uint)bVar20 * -8 + 4) =
-         *(uint *)((int)&CStack_1a8 + (uint)bVar20 * -8 + 4);
+    *(uint *)((int)&CStack_2a4 + (uint)bVar22 * -8 + 4) =
+         *(uint *)((int)&CStack_1a8 + (uint)bVar22 * -8 + 4);
     pCVar12 = this_ptr;
-    *(uint *)((int)&CStack_2a4 + (uint)bVar20 * -8 + (uint)bVar20 * -8 + 8) =
-         *(uint *)((int)&CStack_1a8 + (uint)bVar20 * -8 + (uint)bVar20 * -8 + 8);
-    iVar10 = (*(pCVar9->_uc).attractActorToward)(pCVar24,(CDemonActor *)pCVar12,pCVar25);
+    *(uint *)((int)&CStack_2a4 + (uint)bVar22 * -8 + (uint)bVar22 * -8 + 8) =
+         *(uint *)((int)&CStack_1a8 + (uint)bVar22 * -8 + (uint)bVar22 * -8 + 8);
+    iVar10 = (*(pCVar9->_uc).attractActorToward)(pCVar26,(CDemonActor *)pCVar12,pCVar27);
     if (iVar10 != 0) {
       return;
     }
@@ -235,21 +241,21 @@ void __cdecl core_demnfolk_cpp_CDemnfolk_process_FUN_00459100(CDemnfolk *this_pt
   iVar10 = sound_sndmain_cpp_isSfxPlaying_FUN_005735a0(this_ptr->sfx_handles[3]);
   if (iVar10 != 0) {
     if (g_CGamePtr->slow_motion_mode == 1) {
-      fVar27 = (1.0 - g_CGamePtr->slow_motion_timer) * (float)0.5 +
+      fVar29 = (1.0 - g_CGamePtr->slow_motion_timer) * (float)0.5 +
                (float)0.5;
       uVar11 = this_ptr->sfx_handles[3];
-      fStack_a8 = fVar27;
+      fStack_a8 = fVar29;
     }
     else {
       uVar11 = this_ptr->sfx_handles[3];
-      fVar27 = 1.0;
+      fVar29 = 1.0;
     }
-    sound_sndmain_cpp_setSfxBaseFrequency_FUN_00573980(uVar11,fVar27);
+    sound_sndmain_cpp_setSfxBaseFrequency_FUN_00573980(uVar11,fVar29);
   }
   if (0.0 < this_ptr->pain_cooldown) {
     this_ptr->pain_cooldown = this_ptr->pain_cooldown - delta_time;
   }
-  pfStack_60 = (float *)&stack0xfffffbac;
+  pfStack_60 = afStack_454;
   fStack_9c = delta_time * (this_ptr->base).speed * this_ptr->difficulty_speed_scale;
   pfStack_84 = (float *)&stack0xfffffb04;
   pCStack_28 = &(this_ptr->base).base.model;
@@ -286,17 +292,17 @@ LAB_004591e5:
           core_actor_cpp_CDemonActor_localToWorldPoint_FUN_00408b40
                     ((CDemonActor *)this_ptr,&CStack_274,&CStack_208);
           fStack_40c = CStack_208.x;
-          afStack_408[(uint)bVar20 * -2] = *(float *)((int)&CStack_208 + (uint)bVar20 * -8 + 4);
-          afStack_408[(uint)bVar20 * -2 + (uint)bVar20 * -2 + 1] =
-               *(float *)((int)&CStack_208 + (uint)bVar20 * -8 + (uint)bVar20 * -8 + 8);
-          pCVar24 = (this_ptr->base).victim;
-          fStack_280 = fStack_40c - (pCVar24->base).location.position.x;
-          fStack_27c = afStack_408[0] - (pCVar24->base).location.position.y;
-          fStack_278 = afStack_408[1] - (pCVar24->base).location.position.z;
+          afStack_408[(uint)bVar22 * -2] = *(float *)((int)&CStack_208 + (uint)bVar22 * -8 + 4);
+          afStack_408[(uint)bVar22 * -2 + (uint)bVar22 * -2 + 1] =
+               *(float *)((int)&CStack_208 + (uint)bVar22 * -8 + (uint)bVar22 * -8 + 8);
+          pCVar26 = (this_ptr->base).victim;
+          fStack_280 = fStack_40c - (pCVar26->base).location.position.x;
+          fStack_27c = afStack_408[0] - (pCVar26->base).location.position.y;
+          fStack_278 = afStack_408[1] - (pCVar26->base).location.position.z;
           fStack_118 = fStack_280;
-          afStack_114[(uint)bVar20 * -2] = afStack_294[(uint)bVar20 * -2 + 6];
-          afStack_114[(uint)bVar20 * -2 + (uint)bVar20 * -2 + 1] =
-               afStack_294[(uint)bVar20 * -2 + (uint)bVar20 * -2 + 7];
+          afStack_114[(uint)bVar22 * -2] = afStack_294[(uint)bVar22 * -2 + 6];
+          afStack_114[(uint)bVar22 * -2 + (uint)bVar22 * -2 + 1] =
+               afStack_294[(uint)bVar22 * -2 + (uint)bVar22 * -2 + 7];
           afStack_114[0] = 0.0;
           if (SQRT(afStack_114[1] * afStack_114[1] + fStack_118 * fStack_118) <= 1.0) {
             CStack_310.x = 0.0;
@@ -305,16 +311,16 @@ LAB_004591e5:
             core_actor_cpp_CDemonActor_localToWorldPoint_FUN_00408b40
                       ((CDemonActor *)this_ptr,&CStack_310,&CStack_2e0);
             CStack_3dc.x = CStack_2e0.x;
-            *(uint *)((int)&CStack_3dc + (uint)bVar20 * -8 + 4) =
-                 *(uint *)((int)&CStack_2e0 + (uint)bVar20 * -8 + 4);
-            *(uint *)((int)&CStack_3dc + (uint)bVar20 * -8 + (uint)bVar20 * -8 + 8) =
-                 *(uint *)((int)&CStack_2e0 + (uint)bVar20 * -8 + (uint)bVar20 * -8 + 8);
-            pCVar24 = (this_ptr->base).victim;
-            puVar18 = (uint *)((int)pCVar24 + (uint)bVar20 * -8 + 0x24);
-            CStack_1b4.x = (pCVar24->base).location.position.x;
-            *(uint *)((int)&CStack_1b4 + (uint)bVar20 * -8 + 4) = *puVar18;
-            *(uint *)((int)&CStack_1b4 + (uint)bVar20 * -8 + (uint)bVar20 * -8 + 8) =
-                 puVar18[(uint)bVar20 * -2 + 1];
+            *(uint *)((int)&CStack_3dc + (uint)bVar22 * -8 + 4) =
+                 *(uint *)((int)&CStack_2e0 + (uint)bVar22 * -8 + 4);
+            *(uint *)((int)&CStack_3dc + (uint)bVar22 * -8 + (uint)bVar22 * -8 + 8) =
+                 *(uint *)((int)&CStack_2e0 + (uint)bVar22 * -8 + (uint)bVar22 * -8 + 8);
+            pCVar26 = (this_ptr->base).victim;
+            puVar18 = (uint *)((int)pCVar26 + (uint)bVar22 * -8 + 0x24);
+            CStack_1b4.x = (pCVar26->base).location.position.x;
+            *(uint *)((int)&CStack_1b4 + (uint)bVar22 * -8 + 4) = *puVar18;
+            *(uint *)((int)&CStack_1b4 + (uint)bVar22 * -8 + (uint)bVar22 * -8 + 8) =
+                 puVar18[(uint)bVar22 * -2 + 1];
             CStack_1b4.y = CStack_3dc.y;
             core_setcolid_cpp_CDemonSet_init_FUN_00559220(g_CDemonSetPtr);
             core_setcolid_cpp_CDemonSet_ignore_FUN_00559250(g_CDemonSetPtr,(CDemonActor *)this_ptr);
@@ -327,9 +333,9 @@ LAB_004591e5:
             }
             core_setcolid_cpp_CDemonSet_init_FUN_00559220(g_CDemonSetPtr);
             if ((iStack_94 == 0) ||
-               (pCVar24 = (this_ptr->base).victim,
-               iVar10 = (*(((pCVar24->base).vtable._uc)->_uc).getGrabbed)
-                                  (pCVar24,(CDemonActor *)this_ptr,0), iVar10 != 0)) {
+               (pCVar26 = (this_ptr->base).victim,
+               iVar10 = (*(((pCVar26->base).vtable._uc)->_uc).getGrabbed)
+                                  (pCVar26,(CDemonActor *)this_ptr,0), iVar10 != 0)) {
               if (iStack_94 == 0) {
                 core_demnfolk_cpp_CDemnfolk_resetChaseState_FUN_0045d060(this_ptr);
               }
@@ -347,31 +353,31 @@ LAB_004591e5:
       if ((this_ptr->base).victim != (CCharacter *)0x0) {
         core_skeleton_cpp_CDeformableModelInstance_getBoneModelPosition_FUN_00569040
                   (pCStack_28,this_ptr->bone_indices[0],&CStack_448);
-        pCVar25 = &CStack_dc;
+        pCVar27 = &CStack_dc;
         CStack_dc.x = CStack_448.x;
-        *(uint *)((int)&CStack_dc + (uint)bVar20 * -8 + 4) =
-             *(uint *)((int)&CStack_448 + (uint)bVar20 * -8 + 4);
-        *(uint *)((int)&CStack_dc + (uint)bVar20 * -8 + (uint)bVar20 * -8 + 8) =
-             *(uint *)((int)&CStack_448 + (uint)bVar20 * -8 + (uint)bVar20 * -8 + 8);
+        *(uint *)((int)&CStack_dc + (uint)bVar22 * -8 + 4) =
+             *(uint *)((int)&CStack_448 + (uint)bVar22 * -8 + 4);
+        *(uint *)((int)&CStack_dc + (uint)bVar22 * -8 + (uint)bVar22 * -8 + 8) =
+             *(uint *)((int)&CStack_448 + (uint)bVar22 * -8 + (uint)bVar22 * -8 + 8);
         core_actor_cpp_CDemonActor_localToWorldPoint_FUN_00408b40
-                  ((CDemonActor *)this_ptr,pCVar25,&CStack_418);
+                  ((CDemonActor *)this_ptr,pCVar27,&CStack_418);
         CStack_340.x = CStack_418.x;
-        *(uint *)((int)&CStack_340 + (uint)bVar20 * -8 + 4) =
-             *(uint *)((int)&CStack_418 + (uint)bVar20 * -8 + 4);
-        *(uint *)((int)&CStack_340 + ((uint)bVar20 * -2 + (uint)bVar20 * -2) * 4 + 8) =
-             *(uint *)((int)&CStack_418 + (uint)bVar20 * -8 + (uint)bVar20 * -8 + 8);
+        *(uint *)((int)&CStack_340 + (uint)bVar22 * -8 + 4) =
+             *(uint *)((int)&CStack_418 + (uint)bVar22 * -8 + 4);
+        *(uint *)((int)&CStack_340 + ((uint)bVar22 * -2 + (uint)bVar22 * -2) * 4 + 8) =
+             *(uint *)((int)&CStack_418 + (uint)bVar22 * -8 + (uint)bVar22 * -8 + 8);
         if (this_ptr->part_indices[4] < 0) {
-          pCVar24 = (this_ptr->base).victim;
-          fVar27 = CStack_340.x - (pCVar24->base).location.position.x;
-          fVar4 = CStack_340.z - (pCVar24->base).location.position.z;
-          if ((float)1.5 < SQRT(fVar4 * fVar4 + fVar27 * fVar27)) {
+          pCVar26 = (this_ptr->base).victim;
+          fVar29 = CStack_340.x - (pCVar26->base).location.position.x;
+          fVar4 = CStack_340.z - (pCVar26->base).location.position.z;
+          if ((float)1.5 < SQRT(fVar4 * fVar4 + fVar29 * fVar29)) {
             core_demnfolk_cpp_CDemnfolk_resetChaseState_FUN_0045d060(this_ptr);
             goto LAB_004591e5;
           }
         }
         else {
-          pCVar24 = (this_ptr->base).victim;
-          pCVar12 = (CDemnfolk *)(*(((pCVar24->base).vtable._uc)->_uc).getGrabber)(pCVar24);
+          pCVar26 = (this_ptr->base).victim;
+          pCVar12 = (CDemnfolk *)(*(((pCVar26->base).vtable._uc)->_uc).getGrabber)(pCVar26);
           if (pCVar12 != this_ptr) {
             in_stack_fffffac0 = this_ptr;
             core_demnfolk_cpp_CDemnfolk_resetChaseState_FUN_0045d060(this_ptr);
@@ -381,26 +387,26 @@ LAB_004591e5:
         core_charactr_cpp_SDamageInfo_ctor_FUN_0042c010((SDamageInfo *)&stack0xfffffabc);
         pCStack_14 = (CCharacter_full_vtable *)
                      core_actor_cpp_getRandomFloatFromRange_FUN_0040cc00(10.0,20.0);
-        fVar27 = (float)pCStack_14 * this_ptr->difficulty_speed_scale;
-        pCVar24 = (this_ptr->base).victim;
-        (*(((pCVar24->base).vtable._uc)->_uc).processDamage)
-                  (pCVar24,(SDamageInfo *)&stack0xfffffabc);
-        dStack_b4 = (double)fVar27;
+        fVar29 = (float)pCStack_14 * this_ptr->difficulty_speed_scale;
+        pCVar26 = (this_ptr->base).victim;
+        (*(((pCVar26->base).vtable._uc)->_uc).processDamage)
+                  (pCVar26,(SDamageInfo *)&stack0xfffffabc);
+        dStack_b4 = (double)fVar29;
         if (0.0 < dStack_b4) {
           in_stack_fffffac4 = 0.0;
-          fVar27 = 6.390504e-39;
-          dVar23 = round(dStack_b4 * 2.5 * 0.25);
-          iStack_34 = (int)ROUND(dVar23);
+          fVar29 = 6.390504e-39;
+          dVar25 = round(dStack_b4 * 2.5 * 0.25);
+          iStack_34 = (int)ROUND(dVar25);
           core_gore_cpp_CGore_spawnBloodBurst_FUN_004e6060
-                    (g_CGorePtr,&CStack_340,(CVector3f *)0x0,iStack_34,(EBloodType)fVar27);
+                    (g_CGorePtr,&CStack_340,(CVector3f *)0x0,iStack_34,(EBloodType)fVar29);
         }
         in_stack_fffffac0 = (CDemnfolk *)(this_ptr->base).victim;
         EVar13 = (*(((in_stack_fffffac0->base).base.base.vtable._uc)->_uc).getDeathState)
                            ((CCharacter *)in_stack_fffffac0);
         if (0 < (int)EVar13) {
-          pCVar24 = (this_ptr->base).victim;
+          pCVar26 = (this_ptr->base).victim;
           in_stack_fffffac0 = (CDemnfolk *)0x45966c;
-          (*(((pCVar24->base).vtable._uc)->_uc).releaseFromGrab)(pCVar24);
+          (*(((pCVar26->base).vtable._uc)->_uc).releaseFromGrab)(pCVar26);
           in_stack_fffffac4 = 6.390623e-39;
           in_stack_fffffac8 = this_ptr;
           core_demnfolk_cpp_CDemnfolk_resetChaseState_FUN_0045d060(this_ptr);
@@ -449,92 +455,91 @@ LAB_004591e5:
           CStack_2ec.y = 0.0;
           CStack_2ec.z = 1.0;
           if ((this_ptr->base).victim != (CCharacter *)0x0) {
-            out_box = (CBoundingBox3D *)0x4598d2;
             (**(code **)(*(int *)(*(int *)(pcStack_64 + 0x25b0) + 0x154) + 0x1c))();
-            puVar18 = (uint *)&stack0xfffffb40;
-            puVar19 = &stack0xfffffba0;
+            pfVar19 = afStack_4c0;
+            pfVar21 = &fStack_460;
             for (iVar10 = 6; iVar10 != 0; iVar10 = iVar10 + -1) {
-              *puVar19 = *puVar18;
-              puVar18 = puVar18 + (uint)bVar20 * -2 + 1;
-              puVar19 = puVar19 + (uint)bVar20 * -2 + 1;
+              *pfVar21 = *pfVar19;
+              pfVar19 = pfVar19 + (uint)bVar22 * -2 + 1;
+              pfVar21 = pfVar21 + (uint)bVar22 * -2 + 1;
             }
             fStack_244 = fStack_460 + *pfStack_60;
             afStack_240[0] = fStack_45c + pfStack_60[1];
             afStack_240[1] = fStack_458 + pfStack_60[2];
             afStack_438[2] = fStack_460 + *pfStack_60;
-            afStack_438[(uint)bVar20 * -2 + 3] = afStack_240[(uint)bVar20 * -2];
+            afStack_438[(uint)bVar22 * -2 + 3] = afStack_240[(uint)bVar22 * -2];
             pcVar8 = pcStack_64;
-            afStack_438[(uint)bVar20 * -2 + (uint)bVar20 * -2 + 4] =
-                 afStack_240[(uint)bVar20 * -2 + (uint)bVar20 * -2 + 1];
-            pCVar25 = &CStack_214;
+            afStack_438[(uint)bVar22 * -2 + (uint)bVar22 * -2 + 4] =
+                 afStack_240[(uint)bVar22 * -2 + (uint)bVar22 * -2 + 1];
+            pCVar27 = &CStack_214;
             fStack_3ac = afStack_438[2] * 0.5f;
             afStack_3a8[0] = afStack_438[3] * 0.5f;
             afStack_3a8[1] = fStack_428 * 0.5f;
             CStack_214.x = afStack_438[2] * 0.5f;
-            *(float *)((int)&CStack_214 + (uint)bVar20 * -8 + 4) = afStack_3a8[(uint)bVar20 * -2];
-            *(float *)((int)&CStack_214 + (uint)bVar20 * -8 + (uint)bVar20 * -8 + 8) =
-                 afStack_3a8[(uint)bVar20 * -2 + (uint)bVar20 * -2 + 1];
+            *(float *)((int)&CStack_214 + (uint)bVar22 * -8 + 4) = afStack_3a8[(uint)bVar22 * -2];
+            *(float *)((int)&CStack_214 + (uint)bVar22 * -8 + (uint)bVar22 * -8 + 8) =
+                 afStack_3a8[(uint)bVar22 * -2 + (uint)bVar22 * -2 + 1];
             core_actor_cpp_CDemonActor_localToWorldPoint_FUN_00408b40
-                      (*(CDemonActor **)(pcVar8 + 0x25b0),pCVar25,&CStack_25c);
+                      (*(CDemonActor **)(pcVar8 + 0x25b0),pCVar27,&CStack_25c);
             fStack_31c = CStack_25c.x;
-            afStack_318[(uint)bVar20 * -2] = *(float *)((int)&CStack_25c + (uint)bVar20 * -8 + 4);
-            afStack_318[(uint)bVar20 * -2 + (uint)bVar20 * -2 + 1] =
-                 *(float *)((int)&CStack_25c + (uint)bVar20 * -8 + (uint)bVar20 * -8 + 8);
-            pCVar24 = (this_ptr->base).victim;
-            (*((pCVar24->base).vtable._ub)->getBoundingBox)(&pCVar24->base,out_box);
-            puVar18 = (uint *)&stack0xfffffb10;
-            puVar19 = &stack0xfffffaf8;
+            afStack_318[(uint)bVar22 * -2] = *(float *)((int)&CStack_25c + (uint)bVar22 * -8 + 4);
+            afStack_318[(uint)bVar22 * -2 + (uint)bVar22 * -2 + 1] =
+                 *(float *)((int)&CStack_25c + (uint)bVar22 * -8 + (uint)bVar22 * -8 + 8);
+            pCVar26 = (this_ptr->base).victim;
+            (*((pCVar26->base).vtable._ub)->getBoundingBox)(&pCVar26->base,&CStack_4f0);
+            pCVar20 = &CStack_4f0;
+            pfVar19 = &stack0xfffffaf8;
             for (iVar10 = 6; iVar10 != 0; iVar10 = iVar10 + -1) {
-              *puVar19 = *puVar18;
-              puVar18 = puVar18 + (uint)bVar20 * -2 + 1;
-              puVar19 = puVar19 + (uint)bVar20 * -2 + 1;
+              *pfVar19 = (pCVar20->min).x;
+              pCVar20 = (CBoundingBox3D *)((int)pCVar20 + ((uint)bVar22 * -2 + 1) * 4);
+              pfVar19 = pfVar19 + (uint)bVar22 * -2 + 1;
             }
             fStack_3e8 = fStack_508 + *pfStack_84;
             afStack_3e4[0] = fStack_504 + pfStack_84[1];
             afStack_3e4[1] = fStack_500 + pfStack_84[2];
             afStack_354[2] = fStack_508 + *pfStack_84;
-            afStack_354[(uint)bVar20 * -2 + 3] = afStack_3e4[(uint)bVar20 * -2];
-            afStack_354[(uint)bVar20 * -2 + (uint)bVar20 * -2 + 4] =
-                 afStack_3e4[(uint)bVar20 * -2 + (uint)bVar20 * -2 + 1];
+            afStack_354[(uint)bVar22 * -2 + 3] = afStack_3e4[(uint)bVar22 * -2];
+            afStack_354[(uint)bVar22 * -2 + (uint)bVar22 * -2 + 4] =
+                 afStack_3e4[(uint)bVar22 * -2 + (uint)bVar22 * -2 + 1];
             fStack_184 = afStack_354[2] * 0.5f;
             fStack_180 = afStack_354[3] * 0.5f;
             fStack_17c = fStack_344 * 0.5f;
             CStack_250.x = afStack_354[2] * 0.5f;
-            *(float *)((int)&CStack_250 + (uint)bVar20 * -8 + 4) =
-                 afStack_198[(uint)bVar20 * -2 + 6];
-            *(float *)((int)&CStack_250 + (uint)bVar20 * -8 + (uint)bVar20 * -8 + 8) =
-                 afStack_198[(uint)bVar20 * -2 + (uint)bVar20 * -2 + 7];
+            *(float *)((int)&CStack_250 + (uint)bVar22 * -8 + 4) =
+                 afStack_198[(uint)bVar22 * -2 + 6];
+            *(float *)((int)&CStack_250 + (uint)bVar22 * -8 + (uint)bVar22 * -8 + 8) =
+                 afStack_198[(uint)bVar22 * -2 + (uint)bVar22 * -2 + 7];
             core_actor_cpp_CDemonActor_localToWorldPoint_FUN_00408b40
                       (&((this_ptr->base).victim)->base,&CStack_250,&CStack_154);
             fStack_43c = CStack_154.x;
-            afStack_438[(uint)bVar20 * -2] = *(float *)((int)&CStack_154 + (uint)bVar20 * -8 + 4);
-            afStack_438[(uint)bVar20 * -2 + (uint)bVar20 * -2 + 1] =
-                 *(float *)((int)&CStack_154 + (uint)bVar20 * -8 + (uint)bVar20 * -8 + 8);
+            afStack_438[(uint)bVar22 * -2] = *(float *)((int)&CStack_154 + (uint)bVar22 * -8 + 4);
+            afStack_438[(uint)bVar22 * -2 + (uint)bVar22 * -2 + 1] =
+                 *(float *)((int)&CStack_154 + (uint)bVar22 * -8 + (uint)bVar22 * -8 + 8);
             fStack_e8 = fStack_43c - fStack_31c;
             fStack_e4 = afStack_438[0] - afStack_318[0];
             fStack_e0 = afStack_438[1] - afStack_318[1];
             CStack_160.x = fStack_43c - fStack_31c;
-            *(float *)((int)&CStack_160 + (uint)bVar20 * -8 + 4) = afStack_fc[(uint)bVar20 * -2 + 6]
+            *(float *)((int)&CStack_160 + (uint)bVar22 * -8 + 4) = afStack_fc[(uint)bVar22 * -2 + 6]
             ;
-            *(float *)((int)&CStack_160 + ((uint)bVar20 * -2 + (uint)bVar20 * -2) * 4 + 8) =
-                 afStack_fc[(uint)bVar20 * -2 + (uint)bVar20 * -2 + 7];
+            *(float *)((int)&CStack_160 + ((uint)bVar22 * -2 + (uint)bVar22 * -2) * 4 + 8) =
+                 afStack_fc[(uint)bVar22 * -2 + (uint)bVar22 * -2 + 7];
             fStack_a0 = SQRT(CStack_160.z * CStack_160.z +
                              CStack_160.x * CStack_160.x + CStack_160.y * CStack_160.y);
             if (0.0 < fStack_a0) {
               core_actor_cpp_CDemonActor_inverseTransformVector_FUN_00408b00
                         ((CDemonActor *)this_ptr,&CStack_160,&CStack_388);
               fStack_3c4 = CStack_388.x;
-              afStack_3c0[(uint)bVar20 * -2] = *(float *)((int)&CStack_388 + (uint)bVar20 * -8 + 4);
-              afStack_3c0[(uint)bVar20 * -2 + (uint)bVar20 * -2 + 1] =
-                   *(float *)((int)&CStack_388 + (uint)bVar20 * -8 + (uint)bVar20 * -8 + 8);
-              fVar27 = 1.0 / fStack_a0;
-              fStack_2bc = fStack_3c4 * fVar27;
-              afStack_2b8[0] = afStack_3c0[0] * fVar27;
-              afStack_2b8[1] = afStack_3c0[1] * fVar27;
-              CStack_424.x = fStack_3c4 * fVar27;
-              afStack_438[(uint)bVar20 * -2 + 6] = afStack_2b8[(uint)bVar20 * -2];
-              afStack_438[(uint)bVar20 * -2 + (uint)bVar20 * -2 + 7] =
-                   afStack_2b8[(uint)bVar20 * -2 + (uint)bVar20 * -2 + 1];
+              afStack_3c0[(uint)bVar22 * -2] = *(float *)((int)&CStack_388 + (uint)bVar22 * -8 + 4);
+              afStack_3c0[(uint)bVar22 * -2 + (uint)bVar22 * -2 + 1] =
+                   *(float *)((int)&CStack_388 + (uint)bVar22 * -8 + (uint)bVar22 * -8 + 8);
+              fVar29 = 1.0 / fStack_a0;
+              fStack_2bc = fStack_3c4 * fVar29;
+              afStack_2b8[0] = afStack_3c0[0] * fVar29;
+              afStack_2b8[1] = afStack_3c0[1] * fVar29;
+              CStack_424.x = fStack_3c4 * fVar29;
+              afStack_438[(uint)bVar22 * -2 + 6] = afStack_2b8[(uint)bVar22 * -2];
+              afStack_438[(uint)bVar22 * -2 + (uint)bVar22 * -2 + 7] =
+                   afStack_2b8[(uint)bVar22 * -2 + (uint)bVar22 * -2 + 1];
               if (&CStack_2ec != (CVector3f *)(afStack_438 + 5)) {
                 CStack_2ec.x = CStack_424.x;
                 CStack_2ec.y = CStack_424.y;
@@ -563,23 +568,23 @@ LAB_004591e5:
     else if (uVar11 == 0x29a) {
       core_skeleton_cpp_CDeformableModelInstance_getBoneModelPosition_FUN_00569040
                 (pCStack_28,this_ptr->bone_indices[0],&CStack_148);
-      pCVar25 = &CStack_3d0;
+      pCVar27 = &CStack_3d0;
       CStack_3d0.x = CStack_148.x;
-      *(uint *)((int)&CStack_3d0 + (uint)bVar20 * -8 + 4) =
-           *(uint *)((int)&CStack_148 + (uint)bVar20 * -8 + 4);
-      *(uint *)((int)&CStack_3d0 + (uint)bVar20 * -8 + (uint)bVar20 * -8 + 8) =
-           *(uint *)((int)&CStack_148 + (uint)bVar20 * -8 + (uint)bVar20 * -8 + 8);
+      *(uint *)((int)&CStack_3d0 + (uint)bVar22 * -8 + 4) =
+           *(uint *)((int)&CStack_148 + (uint)bVar22 * -8 + 4);
+      *(uint *)((int)&CStack_3d0 + (uint)bVar22 * -8 + (uint)bVar22 * -8 + 8) =
+           *(uint *)((int)&CStack_148 + (uint)bVar22 * -8 + (uint)bVar22 * -8 + 8);
       core_actor_cpp_CDemonActor_localToWorldPoint_FUN_00408b40
-                ((CDemonActor *)this_ptr,pCVar25,&CStack_3b8);
-      EVar26 = BLOOD_TYPE_RED;
+                ((CDemonActor *)this_ptr,pCVar27,&CStack_3b8);
+      EVar28 = BLOOD_TYPE_RED;
       iVar10 = 3;
-      pCVar25 = (CVector3f *)0x0;
+      pCVar27 = (CVector3f *)0x0;
       CStack_328.x = CStack_3b8.x;
-      *(uint *)((int)&CStack_328 + (uint)bVar20 * -8 + 4) =
-           *(uint *)((int)&CStack_3b8 + (uint)bVar20 * -8 + 4);
-      *(uint *)((int)&CStack_328 + (uint)bVar20 * -8 + (uint)bVar20 * -8 + 8) =
-           *(uint *)((int)&CStack_3b8 + (uint)bVar20 * -8 + (uint)bVar20 * -8 + 8);
-      core_gore_cpp_CGore_spawnBloodBurst_FUN_004e6060(g_CGorePtr,&CStack_328,pCVar25,iVar10,EVar26)
+      *(uint *)((int)&CStack_328 + (uint)bVar22 * -8 + 4) =
+           *(uint *)((int)&CStack_3b8 + (uint)bVar22 * -8 + 4);
+      *(uint *)((int)&CStack_328 + (uint)bVar22 * -8 + (uint)bVar22 * -8 + 8) =
+           *(uint *)((int)&CStack_3b8 + (uint)bVar22 * -8 + (uint)bVar22 * -8 + 8);
+      core_gore_cpp_CGore_spawnBloodBurst_FUN_004e6060(g_CGorePtr,&CStack_328,pCVar27,iVar10,EVar28)
       ;
       (*(((this_ptr->base).base.base.vtable._uh)->_uh).canReachPickup)
                 ((CHero *)this_ptr,(CDemonActor *)in_stack_fffffac0,(int)in_stack_fffffac4,
@@ -590,10 +595,10 @@ LAB_004591e5:
     }
     goto LAB_004591e5;
   }
-  fVar27 = (this_ptr->base).speed;
+  fVar29 = (this_ptr->base).speed;
   (this_ptr->base).base.walk_step_speed = (this_ptr->base).base.model.accumulated_root_motion.z;
   core_charactr_cpp_CCharacter_updateTurnSpeed_FUN_00435320
-            ((CCharacter *)this_ptr,delta_time * fVar27);
+            ((CCharacter *)this_ptr,delta_time * fVar29);
   if ((((this_ptr->base).base.model.part_data.visibility_flags[this_ptr->part_indices[3]] == 0) &&
       ((this_ptr->base).base.model.part_data.visibility_flags[this_ptr->part_indices[1]] == 0)) ||
      ((this_ptr->base).base.model.part_data.visibility_flags[this_ptr->part_indices[6]] == 0)) {
@@ -654,7 +659,7 @@ LAB_0045a07d:
       if (iVar10 != 0) {
         (*(((this_ptr->base).base.base.vtable._uh)->_uh).isWeaponDrawn)((CHero *)this_ptr);
       }
-      pCVar24 = (this_ptr->base).victim;
+      pCVar26 = (this_ptr->base).victim;
       (*(((this_ptr->base).base.base.vtable._ue)->_ue).updateVictim)(&this_ptr->base,delta_time);
       if ((this_ptr->base).victim == (CCharacter *)0x0) {
         in_stack_fffffac0 = (CDemnfolk *)0x45a617;
@@ -677,7 +682,7 @@ LAB_0045a07d:
         }
       }
       else {
-        if (pCVar24 == (CCharacter *)0x0) {
+        if (pCVar26 == (CCharacter *)0x0) {
           iVar10 = sound_sndmain_cpp_isSfxPlaying_FUN_005735a0(this_ptr->sfx_handles[1]);
           if (iVar10 == 0) {
             (*(((this_ptr->base).base.base.vtable._uh)->_uh).isWeaponDrawn)((CHero *)this_ptr);
@@ -689,19 +694,19 @@ LAB_0045a07d:
                        core_motion_cpp_CMotionController_frameToMarkerPosition_FUN_00525020
                                  (&pCVar2->base);
           if ((float)0.90000000000000002 < (float)pCStack_14) {
-            pCVar24 = (this_ptr->base).victim;
+            pCVar26 = (this_ptr->base).victim;
             afStack_198[2] =
-                 (pCVar24->base).location.position.x -
+                 (pCVar26->base).location.position.x -
                  (this_ptr->base).base.base.location.position.x;
             afStack_198[3] =
-                 (pCVar24->base).location.position.y -
+                 (pCVar26->base).location.position.y -
                  (this_ptr->base).base.base.location.position.y;
-            fStack_188 = (pCVar24->base).location.position.z -
+            fStack_188 = (pCVar26->base).location.position.z -
                          (this_ptr->base).base.base.location.position.z;
             auStack_1cc._0_4_ = afStack_198[2];
-            afStack_1d4[(uint)bVar20 * -2 + 3] = afStack_198[(uint)bVar20 * -2 + 3];
-            afStack_1d4[(uint)bVar20 * -2 + (uint)bVar20 * -2 + 4] =
-                 afStack_198[(uint)bVar20 * -2 + (uint)bVar20 * -2 + 4];
+            afStack_1d4[(uint)bVar22 * -2 + 3] = afStack_198[(uint)bVar22 * -2 + 3];
+            afStack_1d4[(uint)bVar22 * -2 + (uint)bVar22 * -2 + 4] =
+                 afStack_198[(uint)bVar22 * -2 + (uint)bVar22 * -2 + 4];
             if (&UStack_1c0 != (UOrientationVector *)(afStack_1d4 + 2)) {
               UStack_1c0.vec.x = (float)auStack_1cc._0_4_;
               UStack_1c0.vec.y = (float)auStack_1cc._4_4_;
@@ -744,39 +749,37 @@ LAB_0045a07d:
               pCVar17 != (CDemonActor *)0x0)) && (this_ptr->object_shape_class == 1)) {
             fStack_58 = 1.0;
             if (pCVar17 != (CDemonActor *)0x0) {
-              (*((pCVar17->vtable)._ub)->getBoundingBox)
-                        (pCVar17,(CBoundingBox3D *)in_stack_fffffac0);
-              puVar18 = (uint *)&stack0xfffffb28;
-              puVar19 = &stack0xfffffb88;
+              (*((pCVar17->vtable)._ub)->getBoundingBox)(pCVar17,&CStack_4d8);
+              pCVar20 = &CStack_4d8;
+              pfVar19 = &fStack_478;
               for (iVar10 = 6; iVar10 != 0; iVar10 = iVar10 + -1) {
-                *puVar19 = *puVar18;
-                puVar18 = puVar18 + (uint)bVar20 * -2 + 1;
-                puVar19 = puVar19 + (uint)bVar20 * -2 + 1;
+                *pfVar19 = (pCVar20->min).x;
+                pCVar20 = (CBoundingBox3D *)((int)pCVar20 + ((uint)bVar22 * -2 + 1) * 4);
+                pfVar19 = pfVar19 + (uint)bVar22 * -2 + 1;
               }
-              in_stack_fffffac0 = (CDemnfolk *)0x45a8bf;
               core_actor_cpp_CVector3f_ctor_FUN_0040cfe0(&CStack_364);
               CStack_364.x = fStack_46c - fStack_478;
               CStack_364.y = fStack_468 - fStack_474;
               CStack_364.z = fStack_464 - fStack_470;
               fStack_298 = fStack_46c - fStack_478;
-              afStack_294[(uint)bVar20 * -2] = *(float *)((int)&CStack_364 + (uint)bVar20 * -8 + 4);
-              afStack_294[(uint)bVar20 * -2 + (uint)bVar20 * -2 + 1] =
-                   *(float *)((int)&CStack_364 + ((uint)bVar20 * -2 + (uint)bVar20 * -2) * 4 + 8);
+              afStack_294[(uint)bVar22 * -2] = *(float *)((int)&CStack_364 + (uint)bVar22 * -8 + 4);
+              afStack_294[(uint)bVar22 * -2 + (uint)bVar22 * -2 + 1] =
+                   *(float *)((int)&CStack_364 + ((uint)bVar22 * -2 + (uint)bVar22 * -2) * 4 + 8);
               fStack_58 = afStack_294[1] * (float)0.5 + 1.0;
             }
             fStack_6c = fStack_58;
           }
-          fVar27 = 0.34906584;
-          pCVar25 = (CVector3f *)0x3f8ccccd;
+          fVar29 = 0.34906584;
+          pCVar27 = (CVector3f *)0x3f8ccccd;
           afStack_2d0[2] = 0.0;
           afStack_2d0[4] = fStack_6c;
           afStack_2d0[3] = 0.0;
-          pCVar24 = (this_ptr->base).victim;
-          pCVar16 = (*((pCVar24->base).vtable._ub)->getPathMap)(&pCVar24->base);
+          pCVar26 = (this_ptr->base).victim;
+          pCVar16 = (*((pCVar26->base).vtable._ub)->getPathMap)(&pCVar26->base);
           iVar10 = core_charactr_cpp_CCharacter_walkToPoint_FUN_0042ccf0
                              ((CCharacter *)this_ptr,
-                              &(((this_ptr->base).victim)->base).location.position,pCVar16,pCVar25,
-                              fVar27,(float)in_stack_fffffac0);
+                              &(((this_ptr->base).victim)->base).location.position,pCVar16,pCVar27,
+                              fVar29,(float)in_stack_fffffac0);
           pCStack_30 = &(this_ptr->base).base.model.base;
           if (iVar10 < 0) {
             engine_console_cpp_CConsole_printf_FUN_00445430
@@ -790,36 +793,36 @@ LAB_0045a07d:
             in_stack_fffffac0 = (CDemnfolk *)this_ptr->object_shape_class;
             iStack_54 = core_demnfolk_cpp_CDemnfolk_getPickupHandIndex_FUN_0045bec0
                                   (this_ptr,(int)in_stack_fffffac0);
-            pCVar24 = (this_ptr->base).victim;
+            pCVar26 = (this_ptr->base).victim;
             fStack_334 = (this_ptr->base).base.base.location.position.x -
-                         (pCVar24->base).location.position.x;
+                         (pCVar26->base).location.position.x;
             afStack_330[0] =
                  (this_ptr->base).base.base.location.position.y -
-                 (pCVar24->base).location.position.y;
+                 (pCVar26->base).location.position.y;
             afStack_330[1] =
                  (this_ptr->base).base.base.location.position.z -
-                 (pCVar24->base).location.position.z;
+                 (pCVar26->base).location.position.z;
             fStack_1d8 = fStack_334;
-            afStack_1d4[(uint)bVar20 * -2] = afStack_330[(uint)bVar20 * -2];
-            afStack_1d4[(uint)bVar20 * -2 + (uint)bVar20 * -2 + 1] =
-                 afStack_330[(uint)bVar20 * -2 + (uint)bVar20 * -2 + 1];
+            afStack_1d4[(uint)bVar22 * -2] = afStack_330[(uint)bVar22 * -2];
+            afStack_1d4[(uint)bVar22 * -2 + (uint)bVar22 * -2 + 1] =
+                 afStack_330[(uint)bVar22 * -2 + (uint)bVar22 * -2 + 1];
             if (SQRT(afStack_1d4[1] * afStack_1d4[1] +
                      fStack_1d8 * fStack_1d8 + afStack_1d4[0] * afStack_1d4[0]) <
                 (float)20) {
               core_actor_cpp_CDemonActor_worldToLocalPoint_FUN_00408bb0
-                        ((CDemonActor *)this_ptr,&(pCVar24->base).location.position,&CStack_2b0);
+                        ((CDemonActor *)this_ptr,&(pCVar26->base).location.position,&CStack_2b0);
               in_stack_fffffac0 = (CDemnfolk *)(afStack_300 + 2);
               afStack_300[2] = CStack_2b0.x;
-              afStack_300[(uint)bVar20 * -2 + 3] =
-                   *(float *)((int)&CStack_2b0 + (uint)bVar20 * -8 + 4);
-              afStack_300[(uint)bVar20 * -2 + (uint)bVar20 * -2 + 4] =
-                   *(float *)((int)&CStack_2b0 + (uint)bVar20 * -8 + (uint)bVar20 * -8 + 8);
+              afStack_300[(uint)bVar22 * -2 + 3] =
+                   *(float *)((int)&CStack_2b0 + (uint)bVar22 * -8 + 4);
+              afStack_300[(uint)bVar22 * -2 + (uint)bVar22 * -2 + 4] =
+                   *(float *)((int)&CStack_2b0 + (uint)bVar22 * -8 + (uint)bVar22 * -8 + 8);
               core_vecdir_cpp_convertDirectionVectorToEulerAngles_FUN_005a7520
                         ((CVector3f *)in_stack_fffffac0,&CStack_124);
               fStack_37c = CStack_124.x;
-              afStack_378[(uint)bVar20 * -2] = *(float *)((int)&CStack_124 + (uint)bVar20 * -8 + 4);
-              afStack_378[(uint)bVar20 * -2 + (uint)bVar20 * -2 + 1] =
-                   *(float *)((int)&CStack_124 + (uint)bVar20 * -8 + (uint)bVar20 * -8 + 8);
+              afStack_378[(uint)bVar22 * -2] = *(float *)((int)&CStack_124 + (uint)bVar22 * -8 + 4);
+              afStack_378[(uint)bVar22 * -2 + (uint)bVar22 * -2 + 1] =
+                   *(float *)((int)&CStack_124 + (uint)bVar22 * -8 + (uint)bVar22 * -8 + 8);
               if (((ABS(afStack_378[0]) < (float)0.261799387791667) && (-1 < iStack_54)) &&
                  (uVar11 = this_ptr->object_shape_class, 1 < uVar11)) {
                 if (uVar11 < 3) {
@@ -850,31 +853,31 @@ LAB_0045a07d:
             if (pCVar17 == (CDemonActor *)0x0) {
               if ((iStack_68 < 0) ||
                  ((this_ptr->base).base.carry_hands[iStack_68].carry_actor == (CDemonActor *)0x0)) {
-                pCVar24 = (this_ptr->base).victim;
+                pCVar26 = (this_ptr->base).victim;
                 in_stack_fffffac0 = (CDemnfolk *)&(this_ptr->base).base.model;
-                EVar13 = (*(((pCVar24->base).vtable._uc)->_uc).getDeathState)(pCVar24);
+                EVar13 = (*(((pCVar26->base).vtable._uc)->_uc).getDeathState)(pCVar26);
                 if (EVar13 == DEATH_STATE_ALIVE) {
                   in_stack_fffffac8 = (CDemnfolk *)0x1;
-                  fVar27 = 1.96182e-44;
+                  fVar29 = 1.96182e-44;
                 }
                 else {
                   iVar10 = core_actor_cpp_randomChance_FUN_0040cd00(0.5);
                   if (iVar10 == 0) {
                     in_stack_fffffac8 = (CDemnfolk *)0x1;
-                    fVar27 = 6.16571e-44;
+                    fVar29 = 6.16571e-44;
                   }
                   else {
                     in_stack_fffffac8 = (CDemnfolk *)0x1;
-                    fVar27 = 6.02558e-44;
+                    fVar29 = 6.02558e-44;
                   }
                 }
               }
               else {
-                fVar27 = 1.4013e-45;
+                fVar29 = 1.4013e-45;
                 in_stack_fffffac0 = (CDemnfolk *)0xd;
               }
               core_motion_cpp_CMotionController_setDesiredState_FUN_005247c0
-                        ((CMotionController *)in_stack_fffffac0,(int)fVar27,(int)in_stack_fffffac8);
+                        ((CMotionController *)in_stack_fffffac0,(int)fVar29,(int)in_stack_fffffac8);
               (this_ptr->base).attack_cooldown = 0.8;
             }
           }
@@ -900,8 +903,8 @@ LAB_0045ac61:
       else {
         iVar10 = core_demnfolk_cpp_CDemnfolk_getPickupHandIndex_FUN_0045bec0(this_ptr,1);
         if (((-1 < iVar10) &&
-            (pCVar24 = (this_ptr->base).victim,
-            EVar13 = (*(((pCVar24->base).vtable._uc)->_uc).getDeathState)(pCVar24), (int)EVar13 < 1)
+            (pCVar26 = (this_ptr->base).victim,
+            EVar13 = (*(((pCVar26->base).vtable._uc)->_uc).getDeathState)(pCVar26), (int)EVar13 < 1)
             ) && ((this_ptr->base).base.carry_hands[iVar10].carry_actor != (CDemonActor *)0x0)) {
           in_stack_fffffac0 = (CDemnfolk *)(this_ptr->base).victim;
           pCVar17 = (*(((in_stack_fffffac0->base).base.base.vtable._uc)->_uc).getGrabber)
@@ -910,43 +913,42 @@ LAB_0045ac61:
             pCVar17 = (this_ptr->base).base.carry_hands[iVar10].carry_actor;
             fStack_48 = 1.0;
             if (pCVar17 != (CDemonActor *)0x0) {
-              in_stack_fffffac0 = (CDemnfolk *)0x45ad1c;
-              (*((pCVar17->vtable)._ub)->getBoundingBox)
-                        (pCVar17,(CBoundingBox3D *)in_stack_fffffac8);
-              puVar18 = (uint *)&stack0xfffffb70;
-              puVar19 = &stack0xfffffb58;
+              (*((pCVar17->vtable)._ub)->getBoundingBox)(pCVar17,&CStack_490);
+              pCVar20 = &CStack_490;
+              pfVar19 = &fStack_4a8;
               for (iVar10 = 6; iVar10 != 0; iVar10 = iVar10 + -1) {
-                *puVar19 = *puVar18;
-                puVar18 = puVar18 + (uint)bVar20 * -2 + 1;
-                puVar19 = puVar19 + (uint)bVar20 * -2 + 1;
+                *pfVar19 = (pCVar20->min).x;
+                pCVar20 = (CBoundingBox3D *)((int)pCVar20 + ((uint)bVar22 * -2 + 1) * 4);
+                pfVar19 = pfVar19 + (uint)bVar22 * -2 + 1;
               }
               core_actor_cpp_CVector3f_ctor_FUN_0040cfe0(&CStack_268);
               CStack_268.x = fStack_49c - fStack_4a8;
               CStack_268.y = fStack_498 - fStack_4a4;
               CStack_268.z = fStack_494 - fStack_4a0;
               fStack_22c = fStack_49c - fStack_4a8;
-              afStack_228[(uint)bVar20 * -2] = *(float *)((int)&CStack_268 + (uint)bVar20 * -8 + 4);
-              afStack_228[(uint)bVar20 * -2 + (uint)bVar20 * -2 + 1] =
-                   *(float *)((int)&CStack_268 + ((uint)bVar20 * -2 + (uint)bVar20 * -2) * 4 + 8);
+              afStack_228[(uint)bVar22 * -2] = *(float *)((int)&CStack_268 + (uint)bVar22 * -8 + 4);
+              afStack_228[(uint)bVar22 * -2 + (uint)bVar22 * -2 + 1] =
+                   *(float *)((int)&CStack_268 + ((uint)bVar22 * -2 + (uint)bVar22 * -2) * 4 + 8);
               fStack_19c = fStack_22c;
-              afStack_198[(uint)bVar20 * -2] = afStack_228[(uint)bVar20 * -2];
-              afStack_198[(uint)bVar20 * -2 + (uint)bVar20 * -2 + 1] =
-                   afStack_228[(uint)bVar20 * -2 + (uint)bVar20 * -2 + 1];
+              afStack_198[(uint)bVar22 * -2] = afStack_228[(uint)bVar22 * -2];
+              afStack_198[(uint)bVar22 * -2 + (uint)bVar22 * -2 + 1] =
+                   afStack_228[(uint)bVar22 * -2 + (uint)bVar22 * -2 + 1];
               fStack_16c = fStack_19c;
-              afStack_168[(uint)bVar20 * -2] = afStack_198[(uint)bVar20 * -2];
-              afStack_168[(uint)bVar20 * -2 + (uint)bVar20 * -2 + 1] =
-                   afStack_198[(uint)bVar20 * -2 + (uint)bVar20 * -2 + 1];
+              afStack_168[(uint)bVar22 * -2] = afStack_198[(uint)bVar22 * -2];
+              afStack_168[(uint)bVar22 * -2 + (uint)bVar22 * -2 + 1] =
+                   afStack_198[(uint)bVar22 * -2 + (uint)bVar22 * -2 + 1];
               afStack_378[2] = fStack_16c;
-              afStack_378[(uint)bVar20 * -2 + 3] = afStack_168[(uint)bVar20 * -2];
-              afStack_378[(uint)bVar20 * -2 + (uint)bVar20 * -2 + 4] =
-                   afStack_168[(uint)bVar20 * -2 + (uint)bVar20 * -2 + 1];
+              afStack_378[(uint)bVar22 * -2 + 3] = afStack_168[(uint)bVar22 * -2];
+              afStack_378[(uint)bVar22 * -2 + (uint)bVar22 * -2 + 4] =
+                   afStack_168[(uint)bVar22 * -2 + (uint)bVar22 * -2 + 1];
               fStack_1f0 = afStack_378[2];
-              afStack_1ec[(uint)bVar20 * -2] = afStack_378[(uint)bVar20 * -2 + 3];
-              afStack_1ec[(uint)bVar20 * -2 + (uint)bVar20 * -2 + 1] =
-                   afStack_378[(uint)bVar20 * -2 + (uint)bVar20 * -2 + 4];
+              afStack_1ec[(uint)bVar22 * -2] = afStack_378[(uint)bVar22 * -2 + 3];
+              afStack_1ec[(uint)bVar22 * -2 + (uint)bVar22 * -2 + 1] =
+                   afStack_378[(uint)bVar22 * -2 + (uint)bVar22 * -2 + 4];
               fStack_48 = afStack_1ec[1] * (float)0.5 + fStack_48;
             }
             fStack_1c = fStack_48;
+            in_stack_fffffac0 = (CDemnfolk *)0x45addb;
             fStack_4c = core_motion_cpp_CMotionController_frameToMarkerPosition_FUN_00525020
                                   (&(this_ptr->base).base.model.base);
             dStack_c4 = (double)fStack_4c;
@@ -962,9 +964,9 @@ LAB_0045ac61:
       }
       break;
     case 0xe:
-      pCVar24 = (this_ptr->base).victim;
-      if ((pCVar24 == (CCharacter *)0x0) ||
-         (EVar13 = (*(((pCVar24->base).vtable._uc)->_uc).getDeathState)(pCVar24), 0 < (int)EVar13))
+      pCVar26 = (this_ptr->base).victim;
+      if ((pCVar26 == (CCharacter *)0x0) ||
+         (EVar13 = (*(((pCVar26->base).vtable._uc)->_uc).getDeathState)(pCVar26), 0 < (int)EVar13))
       {
 LAB_0045a676:
         core_demnfolk_cpp_CDemnfolk_resetChaseState_FUN_0045d060(this_ptr);
@@ -990,21 +992,21 @@ LAB_0045a676:
          ((this_ptr->base).base.base.standing_platform == (CPlatform *)0x0)) {
         core_skeleton_cpp_CDeformableModelInstance_getBoneModelPosition_FUN_00569040
                   (&(this_ptr->base).base.model,0,&CStack_d0);
-        pCVar25 = &CStack_3f4;
+        pCVar27 = &CStack_3f4;
         CStack_3f4.x = CStack_d0.x;
-        *(uint *)((int)&CStack_3f4 + (uint)bVar20 * -8 + 4) =
-             *(uint *)((int)&CStack_d0 + (uint)bVar20 * -8 + 4);
-        *(uint *)((int)&CStack_3f4 + (uint)bVar20 * -8 + (uint)bVar20 * -8 + 8) =
-             *(uint *)((int)&CStack_d0 + (uint)bVar20 * -8 + (uint)bVar20 * -8 + 8);
+        *(uint *)((int)&CStack_3f4 + (uint)bVar22 * -8 + 4) =
+             *(uint *)((int)&CStack_d0 + (uint)bVar22 * -8 + 4);
+        *(uint *)((int)&CStack_3f4 + (uint)bVar22 * -8 + (uint)bVar22 * -8 + 8) =
+             *(uint *)((int)&CStack_d0 + (uint)bVar22 * -8 + (uint)bVar22 * -8 + 8);
         core_actor_cpp_CDemonActor_localToWorldPoint_FUN_00408b40
-                  ((CDemonActor *)this_ptr,pCVar25,&CStack_130);
-        EVar26 = BLOOD_TYPE_RED;
+                  ((CDemonActor *)this_ptr,pCVar27,&CStack_130);
+        EVar28 = BLOOD_TYPE_RED;
         CStack_178.x = CStack_130.x;
-        *(uint *)((int)&CStack_178 + (uint)bVar20 * -8 + 4) =
-             *(uint *)((int)&CStack_130 + (uint)bVar20 * -8 + 4);
-        *(uint *)((int)&CStack_178 + (uint)bVar20 * -8 + (uint)bVar20 * -8 + 8) =
-             *(uint *)((int)&CStack_130 + (uint)bVar20 * -8 + (uint)bVar20 * -8 + 8);
-        core_gore_cpp_CGore_createBloodPool_FUN_004e62e0(g_CGorePtr,&CStack_178,EVar26);
+        *(uint *)((int)&CStack_178 + (uint)bVar22 * -8 + 4) =
+             *(uint *)((int)&CStack_130 + (uint)bVar22 * -8 + 4);
+        *(uint *)((int)&CStack_178 + (uint)bVar22 * -8 + (uint)bVar22 * -8 + 8) =
+             *(uint *)((int)&CStack_130 + (uint)bVar22 * -8 + (uint)bVar22 * -8 + 8);
+        core_gore_cpp_CGore_createBloodPool_FUN_004e62e0(g_CGorePtr,&CStack_178,EVar28);
         (this_ptr->base).pool_me = 1;
       }
       break;
@@ -1012,7 +1014,7 @@ LAB_0045a676:
       iVar10 = core_event_cpp_CEventList_evaluateCondition_FUN_004a6c30
                          (g_CEventListPtr,this_ptr->rise_from_grave_condition);
       if ((iVar10 != 0) &&
-         (fVar27 = this_ptr->rise_delay - delta_time, this_ptr->rise_delay = fVar27, fVar27 < 0.0))
+         (fVar29 = this_ptr->rise_delay - delta_time, this_ptr->rise_delay = fVar29, fVar29 < 0.0))
       {
         pCStack_7c = &(this_ptr->base).base.base.location;
         iStack_80 = 0;
@@ -1026,9 +1028,9 @@ LAB_0045a676:
             pCStack_21c = (CPlatform *)(*(float *)(iVar10 + 0x24) - (pCStack_7c->position).y);
             fStack_218 = *(float *)(iVar10 + 0x28) - (pCStack_7c->position).z;
             fStack_100 = afStack_228[2];
-            afStack_fc[(uint)bVar20 * -2] = (float)(&pCStack_21c)[(uint)bVar20 * -2];
-            afStack_fc[(uint)bVar20 * -2 + (uint)bVar20 * -2 + 1] =
-                 (&fStack_218)[(uint)bVar20 * -2 + (uint)bVar20 * -2];
+            afStack_fc[(uint)bVar22 * -2] = (float)(&pCStack_21c)[(uint)bVar22 * -2];
+            afStack_fc[(uint)bVar22 * -2 + (uint)bVar22 * -2 + 1] =
+                 (&fStack_218)[(uint)bVar22 * -2 + (uint)bVar22 * -2];
             if ((ABS(afStack_fc[0]) <= (float)10) &&
                (afStack_fc[0] = 0.0,
                SQRT(afStack_fc[1] * afStack_fc[1] + fStack_100 * fStack_100) <=
@@ -1051,19 +1053,19 @@ LAB_0045a676:
       break;
     case 0x2a:
       (*(((this_ptr->base).base.base.vtable._ue)->_ue).updateVictim)(&this_ptr->base,delta_time);
-      pCVar24 = (this_ptr->base).victim;
-      if ((pCVar24 != (CCharacter *)0x0) &&
-         ((fVar27 = (this_ptr->base).base.base.location.position.x -
-                    (pCVar24->base).location.position.x,
+      pCVar26 = (this_ptr->base).victim;
+      if ((pCVar26 != (CCharacter *)0x0) &&
+         ((fVar29 = (this_ptr->base).base.base.location.position.x -
+                    (pCVar26->base).location.position.x,
           fVar4 = (this_ptr->base).base.base.location.position.z -
-                  (pCVar24->base).location.position.z,
-          SQRT(fVar4 * fVar4 + fVar27 * fVar27) <= (float)3 &&
-          (ABS((this_ptr->base).base.base.location.position.y - (pCVar24->base).location.position.y)
+                  (pCVar26->base).location.position.z,
+          SQRT(fVar4 * fVar4 + fVar29 * fVar29) <= (float)3 &&
+          (ABS((this_ptr->base).base.base.location.position.y - (pCVar26->base).location.position.y)
            <= (float)2)))) {
-        fVar27 = 1.4013e-45;
+        fVar29 = 1.4013e-45;
         in_stack_fffffac0 = (CDemnfolk *)core_actor_cpp_getRandomInt_FUN_0040cc60(0,3);
         core_motion_cpp_CMotionController_setDesiredState_FUN_005247c0
-                  (&pCVar2->base,(int)in_stack_fffffac0,(int)fVar27);
+                  (&pCVar2->base,(int)in_stack_fffffac0,(int)fVar29);
       }
       break;
     case 0x2b:
@@ -1080,24 +1082,24 @@ LAB_0045a676:
                 (g_CDemonSetPtr,(CDemonActor *)this_ptr);
       break;
     case 0x2f:
-      fVar27 = this_ptr->buried_timer - delta_time;
-      this_ptr->buried_timer = fVar27;
-      if (fVar27 <= 0.0) {
+      fVar29 = this_ptr->buried_timer - delta_time;
+      this_ptr->buried_timer = fVar29;
+      if (fVar29 <= 0.0) {
         pCVar6 = (this_ptr->base).base.base.vtable._ue;
         this_ptr->buried_timer = 0.0;
         (*(pCVar6->_ue).updateVictim)(&this_ptr->base,delta_time);
-        pCVar24 = (this_ptr->base).victim;
-        if (pCVar24 != (CCharacter *)0x0) {
+        pCVar26 = (this_ptr->base).victim;
+        if (pCVar26 != (CCharacter *)0x0) {
           afStack_294[2] =
-               (this_ptr->base).base.base.location.position.x - (pCVar24->base).location.position.x;
+               (this_ptr->base).base.base.location.position.x - (pCVar26->base).location.position.x;
           afStack_294[3] =
-               (this_ptr->base).base.base.location.position.y - (pCVar24->base).location.position.y;
+               (this_ptr->base).base.base.location.position.y - (pCVar26->base).location.position.y;
           fStack_284 = (this_ptr->base).base.base.location.position.z -
-                       (pCVar24->base).location.position.z;
+                       (pCVar26->base).location.position.z;
           fStack_358 = afStack_294[2];
-          afStack_354[(uint)bVar20 * -2] = afStack_294[(uint)bVar20 * -2 + 3];
-          afStack_354[(uint)bVar20 * -2 + (uint)bVar20 * -2 + 1] =
-               afStack_294[(uint)bVar20 * -2 + (uint)bVar20 * -2 + 4];
+          afStack_354[(uint)bVar22 * -2] = afStack_294[(uint)bVar22 * -2 + 3];
+          afStack_354[(uint)bVar22 * -2 + (uint)bVar22 * -2 + 1] =
+               afStack_294[(uint)bVar22 * -2 + (uint)bVar22 * -2 + 4];
           if (&fStack_13c != &fStack_358) {
             fStack_13c = fStack_358;
             fStack_138 = afStack_354[0];
@@ -1121,13 +1123,13 @@ LAB_0045a676:
               core_setcolid_cpp_CDemonSet_init_FUN_00559220(g_CDemonSetPtr);
               core_setcolid_cpp_CDemonSet_ignore_FUN_00559250
                         (g_CDemonSetPtr,(CDemonActor *)this_ptr);
-              fVar21 = (float10)fcos((float10)fStack_88);
-              fVar22 = (float10)fsin((float10)fStack_88);
+              fVar23 = (float10)fcos((float10)fStack_88);
+              fVar24 = (float10)fsin((float10)fStack_88);
               fStack_44 = core_setcolid_cpp_CDemonSet_testCylinderCollision_FUN_00558450
                                     (g_CDemonSetPtr,(this_ptr->base).base.base.location.position.x,
                                      (this_ptr->base).base.base.location.position.z,
-                                     (float)(fVar22 * (float10)0.050000000000000003),
-                                     (float)(fVar21 * (float10)0.050000000000000003),
+                                     (float)(fVar24 * (float10)0.050000000000000003),
+                                     (float)(fVar23 * (float10)0.050000000000000003),
                                      (this_ptr->base).base.collision_cylinder_radius,
                                      (this_ptr->base).base.base.location.position.y +
                                      (this_ptr->base).base.collision_cylinder_bottom,
@@ -1146,21 +1148,21 @@ LAB_0045a676:
       }
     }
     if ((0.0 <= fStack_1c) && ((this_ptr->base).victim != (CCharacter *)0x0)) {
-      fVar27 = (this_ptr->base).speed;
+      fVar29 = (this_ptr->base).speed;
       (this_ptr->base).base.walk_step_speed = fStack_98 * (this_ptr->base).speed * delta_time;
       core_charactr_cpp_CCharacter_updateTurnSpeed_FUN_00435320
-                ((CCharacter *)this_ptr,delta_time * fVar27);
-      fVar27 = 0.7853982;
-      pCVar25 = (CVector3f *)0x40400000;
+                ((CCharacter *)this_ptr,delta_time * fVar29);
+      fVar29 = 0.7853982;
+      pCVar27 = (CVector3f *)0x40400000;
       afStack_240[2] = 0.0;
       afStack_240[4] = fStack_1c;
       afStack_240[3] = 0.0;
-      pCVar24 = (this_ptr->base).victim;
-      pCVar16 = (*((pCVar24->base).vtable._ub)->getPathMap)(&pCVar24->base);
+      pCVar26 = (this_ptr->base).victim;
+      pCVar16 = (*((pCVar26->base).vtable._ub)->getPathMap)(&pCVar26->base);
       iVar10 = core_charactr_cpp_CCharacter_walkToPoint_FUN_0042ccf0
                          ((CCharacter *)this_ptr,
-                          &(((this_ptr->base).victim)->base).location.position,pCVar16,pCVar25,
-                          fVar27,(float)in_stack_fffffac0);
+                          &(((this_ptr->base).victim)->base).location.position,pCVar16,pCVar27,
+                          fVar29,(float)in_stack_fffffac0);
       if (iVar10 != 1) {
         engine_console_cpp_CConsole_printf_FUN_00445430(g_CConsolePtr,"%s giving up attack\n")
         ;
@@ -1212,24 +1214,24 @@ LAB_00459d36:
               ((CDemonActor *)this_ptr,pCStack_2c,&CStack_394);
     pCVar1 = &(this_ptr->base).base.base.location;
     afStack_408[2] = CStack_394.x;
-    afStack_408[(uint)bVar20 * -2 + 3] = *(float *)((int)&CStack_394 + (uint)bVar20 * -8 + 4);
-    afStack_408[(uint)bVar20 * -2 + (uint)bVar20 * -2 + 4] =
-         *(float *)((int)&CStack_394 + (uint)bVar20 * -8 + (uint)bVar20 * -8 + 8);
-    fVar27 = (this_ptr->base).base.base.location.position.y;
+    afStack_408[(uint)bVar22 * -2 + 3] = *(float *)((int)&CStack_394 + (uint)bVar22 * -8 + 4);
+    afStack_408[(uint)bVar22 * -2 + (uint)bVar22 * -2 + 4] =
+         *(float *)((int)&CStack_394 + (uint)bVar22 * -8 + (uint)bVar22 * -8 + 8);
+    fVar29 = (this_ptr->base).base.base.location.position.y;
     (pCVar1->position).x = (pCVar1->position).x + afStack_408[2];
     fVar4 = (this_ptr->base).base.base.location.position.z;
-    (this_ptr->base).base.base.location.position.y = fVar27 + afStack_408[3];
+    (this_ptr->base).base.base.location.position.y = fVar29 + afStack_408[3];
     (this_ptr->base).base.base.location.position.z = fVar4 + fStack_3f8;
     pCStack_2c->z = 0.0;
     pCStack_2c->y = pCStack_2c->z;
     pCStack_2c->x = pCStack_2c->y;
   }
   else {
-    iVar10 = core_charactr_cpp_CCharacter_isOnGround_FUN_0042e120((CCharacter *)this_ptr);
+    iVar10 = core_charactr_cpp_CCharacter_needsPhysicsUpdate_FUN_0042e120((CCharacter *)this_ptr);
     if (iVar10 != 0) {
-      pCVar24 = (this_ptr->base).victim;
-      if ((pCVar24 != (CCharacter *)0x0) &&
-         (pCVar12 = (CDemnfolk *)(*(((pCVar24->base).vtable._uc)->_uc).getGrabber)(pCVar24),
+      pCVar26 = (this_ptr->base).victim;
+      if ((pCVar26 != (CCharacter *)0x0) &&
+         (pCVar12 = (CDemnfolk *)(*(((pCVar26->base).vtable._uc)->_uc).getGrabber)(pCVar26),
          pCVar12 == this_ptr)) {
         core_setcolid_cpp_CDemonSet_ignore_FUN_00559250
                   (g_CDemonSetPtr,&((this_ptr->base).victim)->base);
@@ -1239,32 +1241,32 @@ LAB_00459d36:
       afStack_300[0] = (this_ptr->base).base.velocity.y * delta_time;
       afStack_300[1] = (this_ptr->base).base.velocity.z * delta_time;
       afStack_3a8[2] = fStack_304;
-      afStack_3a8[(uint)bVar20 * -2 + 3] = afStack_300[(uint)bVar20 * -2];
-      afStack_3a8[(uint)bVar20 * -2 + (uint)bVar20 * -2 + 4] =
-           afStack_300[(uint)bVar20 * -2 + (uint)bVar20 * -2 + 1];
-      pCVar25 = &(this_ptr->base).base.position_delta;
-      fStack_2d4 = afStack_3a8[2] + pCVar25->x;
+      afStack_3a8[(uint)bVar22 * -2 + 3] = afStack_300[(uint)bVar22 * -2];
+      afStack_3a8[(uint)bVar22 * -2 + (uint)bVar22 * -2 + 4] =
+           afStack_300[(uint)bVar22 * -2 + (uint)bVar22 * -2 + 1];
+      pCVar27 = &(this_ptr->base).base.position_delta;
+      fStack_2d4 = afStack_3a8[2] + pCVar27->x;
       afStack_2d0[0] = afStack_3a8[3] + (this_ptr->base).base.position_delta.y;
       afStack_2d0[1] = fStack_398 + (this_ptr->base).base.position_delta.z;
       afStack_fc[2] = fStack_2d4;
-      afStack_fc[(uint)bVar20 * -2 + 3] = afStack_2d0[(uint)bVar20 * -2];
-      afStack_fc[(uint)bVar20 * -2 + (uint)bVar20 * -2 + 4] =
-           afStack_2d0[(uint)bVar20 * -2 + (uint)bVar20 * -2 + 1];
+      afStack_fc[(uint)bVar22 * -2 + 3] = afStack_2d0[(uint)bVar22 * -2];
+      afStack_fc[(uint)bVar22 * -2 + (uint)bVar22 * -2 + 4] =
+           afStack_2d0[(uint)bVar22 * -2 + (uint)bVar22 * -2 + 1];
       pCVar3 = &(this_ptr->base).base.model.accumulated_root_motion;
       afStack_1ec[2] = afStack_fc[2] + pCVar3->x;
       afStack_1ec[3] = afStack_fc[3] + (this_ptr->base).base.model.accumulated_root_motion.y;
       fStack_1dc = fStack_ec + (this_ptr->base).base.model.accumulated_root_motion.z;
       CStack_10c.x = afStack_1ec[2];
-      *(float *)((int)&CStack_10c + (uint)bVar20 * -8 + 4) = afStack_1ec[(uint)bVar20 * -2 + 3];
-      *(float *)((int)&CStack_10c + (uint)bVar20 * -8 + (uint)bVar20 * -8 + 8) =
-           afStack_1ec[(uint)bVar20 * -2 + (uint)bVar20 * -2 + 4];
+      *(float *)((int)&CStack_10c + (uint)bVar22 * -8 + 4) = afStack_1ec[(uint)bVar22 * -2 + 3];
+      *(float *)((int)&CStack_10c + (uint)bVar22 * -8 + (uint)bVar22 * -8 + 8) =
+           afStack_1ec[(uint)bVar22 * -2 + (uint)bVar22 * -2 + 4];
       (this_ptr->base).base.position_delta.z = 0.0;
       (this_ptr->base).base.position_delta.y = (this_ptr->base).base.position_delta.z;
-      pCVar25->x = (this_ptr->base).base.position_delta.y;
+      pCVar27->x = (this_ptr->base).base.position_delta.y;
       (this_ptr->base).base.model.accumulated_root_motion.z = 0.0;
-      fVar27 = (this_ptr->base).base.model.accumulated_root_motion.z;
-      (this_ptr->base).base.model.accumulated_root_motion.y = fVar27;
-      pCVar3->x = fVar27;
+      fVar29 = (this_ptr->base).base.model.accumulated_root_motion.z;
+      (this_ptr->base).base.model.accumulated_root_motion.y = fVar29;
+      pCVar3->x = fVar29;
       core_charactr_cpp_CCharacter_moveAndCollide_FUN_0042d750((CCharacter *)this_ptr,&CStack_10c);
     }
   }
@@ -1279,7 +1281,7 @@ LAB_00459d36:
     iVar10 = this_ptr->part_indices[5];
     if ((this_ptr->base).base.model.part_data.visibility_flags[iVar10] == 0) {
       iVar15 = this_ptr->bone_indices[10];
-      fVar27 = 0.5;
+      fVar29 = 0.5;
     }
     else {
       core_charactr_cpp_CCharacter_spawnGoreAtBone_FUN_00430a90
@@ -1295,11 +1297,11 @@ LAB_00459d36:
                   ((CCharacter *)this_ptr,this_ptr->part_indices[3],this_ptr->bone_indices[4],0.2);
       }
       iVar15 = this_ptr->bone_indices[0];
-      fVar27 = 0.7;
+      fVar29 = 0.7;
       iVar10 = this_ptr->part_indices[6];
     }
     core_charactr_cpp_CCharacter_spawnBloodAtBone_FUN_00430b60
-              ((CCharacter *)this_ptr,iVar10,iVar15,fVar27);
+              ((CCharacter *)this_ptr,iVar10,iVar15,fVar29);
     if ((this_ptr->part_indices[4] < 0) &&
        ((this_ptr->base).base.model.part_data.visibility_flags[this_ptr->part_indices[5]] != 0)) {
       (this_ptr->base).base.model.part_data.visibility_flags[this_ptr->part_indices[5]] = 0;

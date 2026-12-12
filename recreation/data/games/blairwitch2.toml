@@ -66,6 +66,21 @@ end_line = "end"
 marker = "\\"
 heading = "b"
 
+# The game's stats after the credits, down the right of test_logo, as Nocturne's
+[menu.act_stats.total]
+lines = ["total_time", "total_kills"]
+image = "test_logo"
+fit = "keep_aspect"
+font = "theme"
+column_left = 448
+column_right = 639
+top = 240
+wrap_width = 192
+prompt_right = 639
+prompt_foot = 475
+text_colour = 0xf8
+shadow_colour = 0
+
 # test_logo opaque; BW2 measured "Loading..." and never drew it, as Nocturne did. As a session
 # ends it shows at half alpha
 [menu.startup]
@@ -249,6 +264,21 @@ steps_per_frame = 201
 # A dead hero waits for Enter to end the session; the screen never closes on them
 [features.death]
 fades = false
+
+# No stats show as a chained mission loads, so there are no [sets]; once it has started, the keys
+# held are let go before it goes on
+[features.next_mission]
+continue = "release"
+
+# The credits come straight on, BW2's "To be continued..." having run for no time, and the game's
+# stats after them; an act a script finishes shows them too
+[features.finished_act]
+act_stats = "total"
+stats_after_credits = true
+
+# A torch drawing its corona plays torch.wav
+[features.flame]
+torch_sound = "torch.wav"
 
 # ==================================================================================================
 # weapons: each weapon a hero holds, by the missions or the cheats, by its class and model. The
@@ -727,6 +757,8 @@ gameplay_aiming_kindof_auto = "Aiming : Kindof auto"
 gameplay_aiming_manual = "Aiming : Manual"
 gameplay_auto_health_on = "Auto use health : On"
 gameplay_auto_health_off = "Auto use health : Off"
+gameplay_autosave_on = "Autosave : On"
+gameplay_autosave_off = "Autosave : Off"
 gameplay_subtitles_on = "Subtitles : On"
 gameplay_subtitles_off = "Subtitles : Off"
 gameplay_text_font = "Text font : "

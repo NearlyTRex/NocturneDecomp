@@ -11,20 +11,16 @@ int __cdecl core_charactr_cpp_CCharacter_renderTransparent_FUN_0042f510(CCharact
 {
   bool bVar1;
   int iVar2;
-  uint *puVar3;
-  uint *puVar4;
+  CBoundingBox3D *pCVar3;
+  CBoundingBox3D *pCVar4;
   byte bVar5;
   float10 fVar6;
   float10 fVar7;
-  int in_stack_ffffff90;
-  uint auStack_6c [4];
-  uint local_5c [2];
-  byte auStack_54 [20];
-  float local_40;
-  float local_3c;
-  float local_38;
-  float local_34;
-  float local_30;
+  int skip_shadow_test;
+  CBoundingBox3D local_74;
+  CBoundingBox3D local_5c;
+  CVector3f local_44;
+  CVector3f local_38;
   float local_2c;
   float local_28;
   float local_24;
@@ -41,24 +37,23 @@ int __cdecl core_charactr_cpp_CCharacter_renderTransparent_FUN_0042f510(CCharact
     g_FLOAT_007e2cb0 = (float)fVar6;
     fVar7 = (float10)fsin(fVar6);
     fVar6 = (float10)fcos(fVar6);
-    local_40 = 3.0;
+    local_44.y = 3.0;
     local_14 = (float)fVar7;
     local_18 = (float)fVar6;
-    local_38 = local_14 + (this_ptr->base).location.position.x;
-    local_30 = local_18 + (this_ptr->base).location.position.z;
-    local_34 = (this_ptr->base).location.position.y + 3.0f;
-    auStack_54._16_4_ = local_14;
-    local_3c = local_18;
-    if ((float *)(auStack_54 + 0x10) != &local_38) {
-      auStack_54._16_4_ = local_38;
-      local_40 = local_34;
-      local_3c = local_30;
+    local_38.x = local_14 + (this_ptr->base).location.position.x;
+    local_38.z = local_18 + (this_ptr->base).location.position.z;
+    local_38.y = (this_ptr->base).location.position.y + 3.0f;
+    local_44.x = local_14;
+    local_44.z = local_18;
+    if (&local_44 != &local_38) {
+      local_44.x = local_38.x;
+      local_44.y = local_38.y;
+      local_44.z = local_38.z;
     }
-    local_2c = local_38;
-    local_28 = local_34;
-    local_24 = local_30;
-    core_dglobe_cpp_CDemonGlobe_setPosition_FUN_0045aae0
-              (&g_CDemonGlobe_007e2af0,(CVector3f *)(auStack_54 + 0x10));
+    local_2c = local_38.x;
+    local_28 = local_38.y;
+    local_24 = local_38.z;
+    core_dglobe_cpp_CDemonGlobe_setPosition_FUN_0045aae0(&g_CDemonGlobe_007e2af0,&local_44);
     g_CDemonGlobe_007e2af0.intensity_multiplier = 45000;
     g_CDemonGlobe_007e2af0.intensity.bytes[0] = '+';
     core_dglobe_cpp_CDemonGlobe_precomputeAttenuation_FUN_0045ab30(&g_CDemonGlobe_007e2af0,3.0);
@@ -67,16 +62,16 @@ int __cdecl core_charactr_cpp_CCharacter_renderTransparent_FUN_0042f510(CCharact
     core_set_cpp_CDemonSet_addCoronaGlobe_FUN_005372f0(g_CDemonSetPtr,&g_CDemonGlobe_007e2af0);
   }
   core_actor_cpp_CDemonActor_setupRenderState_FUN_004087f0(&this_ptr->base);
-  (*((this_ptr->base).vtable._ub)->getBoundingBox)(&this_ptr->base,(CBoundingBox3D *)0x0);
-  puVar3 = auStack_6c;
-  puVar4 = local_5c;
+  skip_shadow_test = 0;
+  (*((this_ptr->base).vtable._ub)->getBoundingBox)(&this_ptr->base,&local_74);
+  pCVar3 = &local_74;
+  pCVar4 = &local_5c;
   for (iVar2 = 6; iVar2 != 0; iVar2 = iVar2 + -1) {
-    *puVar4 = *puVar3;
-    puVar3 = puVar3 + (uint)bVar5 * -2 + 1;
-    puVar4 = puVar4 + (uint)bVar5 * -2 + 1;
+    (pCVar4->min).x = *(float *)pCVar3;
+    pCVar3 = (CBoundingBox3D *)((int)pCVar3 + ((uint)bVar5 * -2 + 1) * 4);
+    pCVar4 = (CBoundingBox3D *)((int)pCVar4 + ((uint)bVar5 * -2 + 1) * 4);
   }
-  iVar2 = core_box_cpp_CBoundingBox3D_isVisible_FUN_0041daf0
-                    ((CBoundingBox3D *)auStack_54,in_stack_ffffff90);
+  iVar2 = core_box_cpp_CBoundingBox3D_isVisible_FUN_0041daf0(&local_5c,skip_shadow_test);
   if (iVar2 != 0) {
     this_ptr->was_rendered_opaque = 1;
     core_charactr_cpp_CCharacter_renderCharacter_FUN_0042d8e0(this_ptr);

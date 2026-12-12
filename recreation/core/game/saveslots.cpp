@@ -2,6 +2,8 @@
 
 #include "common/text/ascii.h"
 #include "common/text/path.h"
+#include "core/frontend.h"
+#include "core/game/savefile.h"
 #include "engine/dosio/dosio.h"
 #include "engine/dosio/filefinder.h"
 #include "engine/package/gamecontent.h"
@@ -9,7 +11,6 @@
 #include "platform/filesystem.h"
 #include "shape/edittool/editortools.h"
 #include "shape/edittool/picklist.h"
-#include "support/codec/lzwdecompress.h"
 #include "support/newmsg/newmsg.h"
 
 #include <algorithm>
@@ -28,9 +29,9 @@
 namespace nocturne::core {
 namespace {
 
-constexpr std::string_view kSaveDirectory = "save";
 constexpr std::string_view kSavePattern = "save\\*.noc";
-constexpr std::string_view kAutosaveStem = "AUTO";
+constexpr std::string_view kAutosaveStem =
+    CSaveSlots::kAutosaveFile.substr(0, CSaveSlots::kAutosaveFile.find('.'));
 constexpr std::string_view kSlotPrefix = "SLOT";
 constexpr std::string_view kSlotExtension = ".NOC";
 constexpr int kAutosaveNumber = 0;
@@ -39,17 +40,12 @@ constexpr int kMaxSlotNumber = 99;
 constexpr int kDecimal = 10;
 // The new save's row, ahead of the listed saves'.
 constexpr int kNewSaveRow = 0;
+// No row picked out, as a list opens on none.
+constexpr int kNoRow = -1;
 // What a save's head is read for, which CDemonMission::writeFile writes in its first hundred bytes
 // or so, and how much of the file is read for it: well short of the actors that follow.
 constexpr std::string_view kMissionComment = "// Root name of mission";
 constexpr std::size_t kHeadBytes = 4096;
-// The compressed saves' magic, as saveGame writes it, and the older one loadGame still reads; the
-// stream starts after the four bytes either way.
-constexpr std::string_view kCompressedMagic{"EFD\0", 4};
-constexpr std::string_view kOldCompressedMagic = "LZW";
-constexpr std::size_t kMagicSize = 4;
-constexpr int kDictionarySize = 0x8000;
-constexpr int kValueBits = 8;
 // Room for a row's time, "11/29/26 09:05 PM", and more.
 constexpr std::size_t kTimeLength = 32;
 
@@ -88,13 +84,6 @@ std::string getLineAfter(std::string_view text, std::string_view marker) {
         --end;
     }
     return std::string(text.substr(start, end - start));
-}
-
-std::string toText(std::span<const std::byte> bytes) {
-    std::string text(bytes.size(), '\0');
-    std::ranges::transform(bytes, text.begin(),
-                           [](std::byte byte) { return static_cast<char>(byte); });
-    return text;
 }
 
 } // namespace
@@ -186,47 +175,60 @@ std::optional<std::string> CSaveSlots::pickSaveSlot(const shape::SPickListOwners
     return slots_[static_cast<std::size_t>(choice - 1)].filename;
 }
 
+std::optional<std::string> CSaveSlots::pickLoadSlot(const shape::SPickListOwners &pick_list,
+                                                    shape::CEditorTools &editor_tools,
+                                                    std::string_view current_save) {
+    refresh();
+    if (slots_.empty()) {
+        editor_tools.showError(owners_.messages.getLocalizedString("No files found"));
+        return std::nullopt;
+    }
+    shape::CPickList list(pick_list);
+    int current = kNoRow;
+    for (std::size_t index = 0; index < slots_.size(); ++index) {
+        list.add(formatRow(slots_[index]));
+        if (common::equalsIgnoringAsciiCase(slots_[index].filename, current_save)) {
+            current = static_cast<int>(index);
+        }
+    }
+    const int choice = list.displayChoicesAndWaitForInput(
+        owners_.messages.getLocalizedString("Select file to load"), current);
+    if (choice < 0) {
+        return std::nullopt;
+    }
+    return slots_[static_cast<std::size_t>(choice)].filename;
+}
+
+std::optional<std::string> CSaveSlots::findNewestSave() const {
+    engine::CFileFinder finder(owners_.file_system);
+    static_cast<void>(finder.openSearch(kSavePattern));
+    std::optional<std::string> newest;
+    std::time_t newest_time = 0;
+    while (!finder.getFilename().empty()) {
+        if (!newest || newest_time < finder.getTimestamp()) {
+            newest = finder.getFilename();
+            newest_time = finder.getTimestamp();
+        }
+        finder.findNext();
+    }
+    finder.closeSearch();
+    return newest;
+}
+
 std::string CSaveSlots::readMission(std::string_view filename) const {
     const std::unique_ptr<platform::IFile> file =
         owners_.dosio.getFile(kSaveDirectory, filename, platform::EFileMode::Read);
     if (file == nullptr) {
         return {};
     }
-    std::vector<std::byte> head(kMagicSize + kHeadBytes);
+    std::vector<std::byte> head(kHeadBytes);
     head.resize(file->read(head));
-    if (head.size() < kMagicSize) {
-        return {};
-    }
-    const std::string magic = toText(std::span(head).first(kMagicSize));
-    if (magic != kCompressedMagic && !magic.starts_with(kOldCompressedMagic)) {
-        return getLineAfter(toText(head), kMissionComment);
-    }
-    support::CLZWDecompress decompress(kDictionarySize, kValueBits);
-    decompress.init();
-    std::vector<std::uint8_t> text;
-    decompress.processBuffer(std::span(head).subspan(kMagicSize), text);
-    return getLineAfter(std::string(text.begin(), text.end()), kMissionComment);
+    return getLineAfter(decompressSave(head), kMissionComment);
 }
 
-// The original's chapter names are the place in quotes after the chapter's number; a translation
-// without the quotes is shown whole.
 std::string CSaveSlots::getPlace(std::string_view mission) const {
-    const std::string_view stem = common::pathStem(mission);
-    for (const engine::SGameStory &story : owners_.content.stories) {
-        for (const engine::SGameChapter &chapter : story.chapters) {
-            if (!common::equalsIgnoringAsciiCase(common::pathStem(chapter.mission), stem)) {
-                continue;
-            }
-            const std::string_view name = owners_.messages.getLocalizedString(chapter.name);
-            const std::size_t open = name.find('\'');
-            const std::size_t close = name.rfind('\'');
-            if (open == std::string_view::npos || close == open) {
-                return std::string(name);
-            }
-            return std::string(name.substr(open + 1, close - open - 1));
-        }
-    }
-    return std::string(mission);
+    return getChapterPlace(owners_.content, owners_.messages, mission)
+        .value_or(std::string(mission));
 }
 
 int CSaveSlots::findFreeSlot() const {

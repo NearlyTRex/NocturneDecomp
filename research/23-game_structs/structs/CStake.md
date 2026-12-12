@@ -18,4 +18,3 @@ Offsets in hex; blank where the build's layout does not have the field.
 |---|---|---:|---:|---:|---:|---:|
 | `active` | `int` | 0x0 | 0x0 | 0x0 | 0x0 | 0x0 |
 | `physics_box` | `CBox` | 0x4 | 0x4 | 0x4 | 0x4 | 0x4 |
-| `ground_height` | `float` | 0x25c | 0x25c | 0x25c | 0x25c | 0x25c |

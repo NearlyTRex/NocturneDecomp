@@ -43,6 +43,37 @@ end_line = "end"
 marker = "\\"
 heading = "b"
 
+# After a mission that chains on, the act's time and body count down the right of the stats image
+# as the next one loads; once it has, the prompt to go on in its bottom-right corner
+[menu.act_stats.standard]
+lines = ["time", "kills"]
+image = "stats"
+fit = "keep_aspect"
+font = "theme"
+column_left = 448
+column_right = 639
+top = 240
+wrap_width = 192
+prompt_right = 639
+prompt_foot = 475
+text_colour = 0xf8
+shadow_colour = 0
+
+# Once an act is finished, the game's time and body count so far in the same place
+[menu.act_stats.total]
+lines = ["total_time", "total_kills"]
+image = "stats"
+fit = "keep_aspect"
+font = "theme"
+column_left = 448
+column_right = 639
+top = 240
+wrap_width = 192
+prompt_right = 639
+prompt_foot = 475
+text_colour = 0xf8
+shadow_colour = 0
+
 # The moon turning into place, 30 bats flying three courses across it once it has, two layers of
 # cloud drifting over, and the title's 30 frames on top, 12 a second; past them, held on the first
 [menu.backdrop.sky_scene]
@@ -292,6 +323,59 @@ steps_per_frame = 201
 # A dead hero's screen closes on them after four seconds, unless Enter ends the session first
 [features.death]
 fades = true
+
+# Once a chained mission has started, a key goes on to it
+[features.next_mission]
+continue = "key"
+
+# An act the script finishes shows the game's stats until a key; the credits come after five
+# seconds of "To be continued...", and end the game
+[features.finished_act]
+act_stats = "total"
+
+[features.finished_act.to_be_continued]
+seconds = 5
+
+# A map of the set that fills in as the hero sees it, measured against the castle: seen 22 units
+# around, from 5 above the feet, a storey of 2 below to 11 above; the whole map shows once three
+# quarters of the walls are seen. Its screen zooms from half to 8 times the level's fit, 2.2
+# times a second, and pans 260 units a second at the fit to 40 past the level; the other storeys
+# draw at half brightness, swept 0.9 a second, by a trigger pulled past 0.08. An enemy shows while
+# the hero sees its chest, 3 above its feet, from 3.5 short of it
+[features.automap]
+reveal_radius = 22
+eye_height = 5
+cell_pullback = 5.5
+band_below = 2
+band_above = 11
+completion_percent = 75
+zoom_min = 0.5
+zoom_max = 8
+zoom_rate = 2.2
+pan_rate = 260
+pan_margin = 40
+other_storeys = 0.5
+dim_rate = 0.9
+trigger_deadzone = 0.08
+sight_height = 3
+sight_pullback = 3.5
+
+# A torch drawing its corona plays torch.wav
+[features.flame]
+torch_sound = "torch.wav"
+
+# ==================================================================================================
+# sets: what each set is in the game's terms, by its file's stem; default for the sets without
+# their own
+# ==================================================================================================
+
+# A mission that ends in a set and chains on shows the act's stats
+[sets.default]
+act_stats = "standard"
+
+# The headquarters, where the agents are sent from, shows none
+[sets.hq]
+act_stats = false
 
 # ==================================================================================================
 # weapons: each weapon the missions place, by its class and model. The language's itemlist.txt
@@ -850,6 +934,131 @@ button_margin_divisor = 80
 prompt_padding_chars = 4
 prompt_padding_lines = 2
 
+# The automap screen: its window 24 pixels in from the screen's edges, the hero a red disc on a
+# dark halo with a pale core, and each wall's line coloured by its ground; the other heroes rings
+# on a halo 3 wider, doors, pickups and characters each marked by kind
+[looks.automap]
+margin = 24
+halo_colour = 0x0a0a0e
+halo_radius = 11
+player_colour = 0xff4030
+player_radius = 8
+core_colour = 0xffdcc8
+core_radius = 3
+ring_halo = 3
+
+[looks.automap.ground_colours]
+default = 0xaacdeb
+none = 0xaacdeb
+concrete = 0xa8bac8
+dirt = 0xc6a87c
+grass = 0x84d08a
+metal = 0x98bad6
+water = 0x60acf0
+wood = 0xd6a468
+marble = 0xdedce8
+mud = 0xa4926e
+carpet = 0xd496ba
+blood = 0xe66a68
+glass = 0x96e0e6
+gravel = 0xbab6a6
+
+# A door's box: grey open; closed, green to the hero, orange from one side only, red when locked
+[looks.automap.doors]
+radius = 5
+open_colour = 0x6e826e
+free_colour = 0x3cdc5a
+one_way_colour = 0xff8c14
+locked_colour = 0xeb3c37
+
+# What the hero could take: a diamond, or a chest to search
+[looks.automap.pickups]
+item_colour = 0x5aebd7
+item_radius = 5
+chest_colour = 0xcd7df0
+chest_radius = 5
+
+# Characters by class, the nearest class's marker winning: a body part's cross, another hero's
+# ring, an enemy's disc and anyone else's
+[[looks.automap.markers]]
+class = "CBodyPart"
+shape = "cross"
+colour = 0x962d2d
+radius = 5
+
+[[looks.automap.markers]]
+class = "CHero"
+shape = "ring"
+colour = 0x5aaaff
+radius = 7
+
+[[looks.automap.markers]]
+class = "CEnemy"
+shape = "disc"
+colour = 0xff3c82
+radius = 5
+
+[[looks.automap.markers]]
+class = "CCharacter"
+shape = "disc"
+colour = 0xfac83c
+radius = 5
+
+# The heading, key labels and binding names in the walls' blue, the help line's labels dimmer, 4
+# above and below each band's text
+[looks.automap.text]
+colour = 0xaacdeb
+faded_colour = 0x4a5c74
+padding = 4
+swatch_gap = 3
+item_gap = 10
+control_gap = 14
+
+# The marker key: the hero and the other characters, then the pickups, then the doors
+[[looks.automap.legend]]
+label = "YOU"
+swatch = "player"
+
+[[looks.automap.legend]]
+label = "ALLY"
+class = "CHero"
+
+[[looks.automap.legend]]
+label = "ENEMY"
+class = "CEnemy"
+
+[[looks.automap.legend]]
+label = "NEUTRAL"
+class = "CCharacter"
+
+[[looks.automap.legend]]
+label = "ITEM"
+swatch = "item"
+
+[[looks.automap.legend]]
+label = "SEARCH"
+swatch = "chest"
+
+[[looks.automap.legend]]
+label = "REMAINS"
+class = "CBodyPart"
+
+[[looks.automap.legend]]
+label = "DOOR"
+swatch = "door_free"
+
+[[looks.automap.legend]]
+label = "LOCKED"
+swatch = "door_locked"
+
+[[looks.automap.legend]]
+label = "ONE WAY"
+swatch = "door_one_way"
+
+[[looks.automap.legend]]
+label = "OPEN"
+swatch = "door_open"
+
 # ==================================================================================================
 # stories: the loading pictures and indicator, the story select and the stories
 # ==================================================================================================
@@ -1106,6 +1315,10 @@ gameplay_aiming_kindof_auto = "Aiming : Kindof auto"
 gameplay_aiming_manual = "Aiming : Manual"
 gameplay_auto_health_on = "Auto use health : On"
 gameplay_auto_health_off = "Auto use health : Off"
+gameplay_autosave_on = "Autosave : On"
+gameplay_autosave_off = "Autosave : Off"
+gameplay_automap_on = "Automap : On"
+gameplay_automap_off = "Automap : Off"
 gameplay_subtitles_on = "Subtitles : On"
 gameplay_subtitles_off = "Subtitles : Off"
 gameplay_text_font = "Text font : "
@@ -1257,3 +1470,13 @@ keys_help_mute = "Toggle mute"
 keys_help_quick_save = "Quick save"
 keys_help_quick_load = "Quick load"
 keys_help_pause = "Pause game"
+
+# The automap screen: its heading without a chapter's place, then the help line's controls
+automap_title = "MAP"
+automap_complete = "COMPLETE"
+automap_pan = "PAN "
+automap_zoom = "ZOOM "
+automap_floors = "FLOORS "
+automap_centre = "CENTRE "
+automap_legend = "LEGEND "
+automap_close = "CLOSE "

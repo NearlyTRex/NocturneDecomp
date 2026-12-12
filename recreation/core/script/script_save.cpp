@@ -14,6 +14,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <format>
+#include <optional>
 #include <string>
 #include <string_view>
 
@@ -31,8 +32,10 @@ constexpr int kAllowAttackVersion = 3;
 constexpr int kCallStackVersion = 4;
 constexpr int kFocusLockVersion = 5;
 constexpr int kChecksumVersion = 6;
-// The headed lines between the message and the focus actor that aren't kept.
-constexpr int kPassedOverLines = 3;
+// The headed lines between the wait's timer and the focus actor that aren't kept.
+constexpr int kPassedOverLines = 2;
+// What a timer that isn't running is written as; any time below 0 is read so.
+constexpr float kNoTimer = -1.0F;
 
 // The letterbox mode of that value; one the game doesn't have is none.
 ELetterbox toLetterbox(int value) {
@@ -57,10 +60,10 @@ bool readFlag(common::CTextScanner &scanner, bool fallback) {
 } // namespace
 
 // Each actor is written quoted by name, or as "(none)", as the original's writeActorReference
-// wrote it. The speaker, the focus lock and the line's and its sound's times aren't kept yet, so
-// they are written as none, unlocked and 0.
-// deferred: the speaker, the focus lock and those times, with setSpeaker, setFocusActor and
-//   processTimer
+// wrote it, and a timer that isn't running as -1. The speaker, the focus lock and the line's
+// sound's time aren't kept yet, so they are written as none, unlocked and 0.
+// deferred: the speaker, the focus lock and the sound's time, with setSpeaker, setFocusActor and
+//   startDialogLine
 // nocedit 0x00560b50
 // bw1 0x0054b710
 // bw2 0x0052a400
@@ -73,8 +76,8 @@ void CScript::saveState(CSaveText &save) const {
                            game.allow_damage ? 1 : 0, game.allow_enemy_attack ? 1 : 0));
     save.write(std::format("// letterBoxBlackT\n{:g}\n// nextCmd\n{}\n// currentMessage\n\"{}\"\n",
                            static_cast<double>(letterbox_extension_), next_cmd_, current_message_));
-    save.write(
-        std::format("// cmdTimer\n0\n// dialogWavTime\n0\n// whoIsSpeaking\n\"{}\"\n", kNoActor));
+    save.write(std::format("// cmdTimer\n{:g}\n// dialogWavTime\n0\n// whoIsSpeaking\n\"{}\"\n",
+                           static_cast<double>(wait_timer_.value_or(kNoTimer)), kNoActor));
     const std::string_view focus =
         focus_actor_ == nullptr ? kNoActor : std::string_view(focus_actor_->getActorName());
     save.write(std::format("// focusActor\n\"{}\"\n// focusActorLocked\n0\n", focus));
@@ -86,9 +89,9 @@ void CScript::saveState(CSaveText &save) const {
 }
 
 // A letterbox mode the game doesn't have is read as none. The speaker, the focus lock and the
-// line's and its sound's times aren't kept yet, so they are passed over.
-// deferred: the speaker, the focus lock and those times, with setSpeaker, setFocusActor and
-//   processTimer
+// line's sound's time aren't kept yet, so they are passed over.
+// deferred: the speaker, the focus lock and the sound's time, with setSpeaker, setFocusActor and
+//   startDialogLine
 // nocedit 0x00560820
 // bw1 0x0054b3e0
 // bw2 0x0052a0d0
@@ -121,7 +124,11 @@ void CScript::loadState(common::CTextScanner &scanner) {
     current_message_.clear();
     common::scanFormat(scanner, "\"%[^\"]", current_message_);
     common::scanFormat(scanner, "\"\n");
-    // The line's time, its sound's time, and the speaker.
+    scanner.skipLine();
+    float wait_timer = kNoTimer;
+    common::scanFormat(scanner, "%f\n", wait_timer);
+    wait_timer_ = wait_timer < 0.0F ? std::nullopt : std::optional<float>(wait_timer);
+    // The sound's time and the speaker.
     for (int line = 0; line < kPassedOverLines; ++line) {
         scanner.skipLine();
         scanner.skipLine();

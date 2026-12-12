@@ -174,7 +174,7 @@ CExorcism * __cdecl core_exorcism_cpp_CExorcism_ctor_FUN_0048a310(CExorcism *thi
 void __cdecl core_exorcism_cpp_CExorcism_process_FUN_0048a420(CExorcism *this_ptr,float delta_time);
 int __cdecl core_exorcism_cpp_CExorcism_fire_FUN_0048b020(CExorcism *this_ptr);
 float __cdecl core_exorcism_cpp_CExorcism_getDamage_FUN_0048b5a0(CExorcism *this_ptr);
-CVector3f * __cdecl core_exorcism_cpp_CExorcism_getMuzzlePoint_FUN_0048b5d0(CExorcism *this_ptr,CVector3f *out_point);
+CVector3f * __stack_esi core_exorcism_cpp_CExorcism_getMuzzlePoint_FUN_0048b5d0(CExorcism *this_ptr,CVector3f *out_point);
 void __cdecl core_exorcism_cpp_CExorcism_setWeaponState_FUN_0048b640(CExorcism *this_ptr,int weapon_state);
 void __cdecl core_exorcism_cpp_CExorcism_setup_FUN_0048b690(CExorcism *this_ptr);
 CExorcism * __cdecl core_exorcism_cpp_CExorcism_dtor_FUN_0048b730(CExorcism *this_ptr,uint flags);

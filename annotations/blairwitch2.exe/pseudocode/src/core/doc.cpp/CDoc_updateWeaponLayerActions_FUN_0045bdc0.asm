@@ -59,7 +59,7 @@
 ;   core_dynamite.cpp_CDynamite_isFuseLit_FUN_0047a1a0
 ;   core_dynamite.cpp_CDynamite_lightFuse_FUN_0047a150
 ;   core_hero.cpp_CHero_addCarriedItemToInventory_FUN_004cff90
-;   core_inv.cpp_CInventory_getActiveLightGun_FUN_004dccb0
+;   core_inv.cpp_CInventory_getActiveGasMask_FUN_004dccb0
 ;   core_inv.cpp_CInventory_removeItem_FUN_004db8e0
 ;   core_mission.cpp_CDemonMission_addActorToList_FUN_004fc200
 ;   core_motion.cpp_CMotionController_getMotionList_FUN_00503860
@@ -300,8 +300,8 @@ section .text
         ;   XREF to: 0045c90e (CONDITIONAL_JUMP)  ; LAB_0045c90e
     MOV EAX,dword ptr [ESP + 0x54]      ; 0045c072
     PUSH EAX                            ; 0045c076
-    CALL core_inv.cpp_CInventory_getActiveLightGun_FUN_004dccb0 ; 0045c077
-        ;   XREF to: 004dccb0 (UNCONDITIONAL_CALL)  ; CLightGun * core_inv.cpp_CInventory_getActiveLightGun_FUN_004dccb0(CInventory * this_ptr)
+    CALL core_inv.cpp_CInventory_getActiveGasMask_FUN_004dccb0 ; 0045c077
+        ;   XREF to: 004dccb0 (UNCONDITIONAL_CALL)  ; CGasMask * core_inv.cpp_CInventory_getActiveGasMask_FUN_004dccb0(CInventory * this_ptr)
     ADD ESP,0x4                         ; 0045c07c
     TEST EAX,EAX                        ; 0045c07f
     JNZ 0x0045c8ff                      ; 0045c081
@@ -500,8 +500,8 @@ section .text
     MOV EDX,dword ptr [ESP + 0x54]      ; 0045c2b6
         ;   Label: LAB_0045c2b6
     PUSH EDX                            ; 0045c2ba
-    CALL core_inv.cpp_CInventory_getActiveLightGun_FUN_004dccb0 ; 0045c2bb
-        ;   XREF to: 004dccb0 (UNCONDITIONAL_CALL)  ; CLightGun * core_inv.cpp_CInventory_getActiveLightGun_FUN_004dccb0(CInventory * this_ptr)
+    CALL core_inv.cpp_CInventory_getActiveGasMask_FUN_004dccb0 ; 0045c2bb
+        ;   XREF to: 004dccb0 (UNCONDITIONAL_CALL)  ; CGasMask * core_inv.cpp_CInventory_getActiveGasMask_FUN_004dccb0(CInventory * this_ptr)
     ADD ESP,0x4                         ; 0045c2c0
     TEST EAX,EAX                        ; 0045c2c3
     JZ 0x0045c2dd                       ; 0045c2c5
@@ -515,8 +515,8 @@ section .text
     MOV ESI,dword ptr [ESP + 0x54]      ; 0045c2dd
         ;   Label: LAB_0045c2dd
     PUSH ESI                            ; 0045c2e1
-    CALL core_inv.cpp_CInventory_getActiveLightGun_FUN_004dccb0 ; 0045c2e2
-        ;   XREF to: 004dccb0 (UNCONDITIONAL_CALL)  ; CLightGun * core_inv.cpp_CInventory_getActiveLightGun_FUN_004dccb0(CInventory * this_ptr)
+    CALL core_inv.cpp_CInventory_getActiveGasMask_FUN_004dccb0 ; 0045c2e2
+        ;   XREF to: 004dccb0 (UNCONDITIONAL_CALL)  ; CGasMask * core_inv.cpp_CInventory_getActiveGasMask_FUN_004dccb0(CInventory * this_ptr)
     ADD ESP,0x4                         ; 0045c2e7
     TEST EAX,EAX                        ; 0045c2ea
     JZ 0x0045c304                       ; 0045c2ec
@@ -530,8 +530,8 @@ section .text
     MOV EAX,dword ptr [ESP + 0x54]      ; 0045c304
         ;   Label: LAB_0045c304
     PUSH EAX                            ; 0045c308
-    CALL core_inv.cpp_CInventory_getActiveLightGun_FUN_004dccb0 ; 0045c309
-        ;   XREF to: 004dccb0 (UNCONDITIONAL_CALL)  ; CLightGun * core_inv.cpp_CInventory_getActiveLightGun_FUN_004dccb0(CInventory * this_ptr)
+    CALL core_inv.cpp_CInventory_getActiveGasMask_FUN_004dccb0 ; 0045c309
+        ;   XREF to: 004dccb0 (UNCONDITIONAL_CALL)  ; CGasMask * core_inv.cpp_CInventory_getActiveGasMask_FUN_004dccb0(CInventory * this_ptr)
     ADD ESP,0x4                         ; 0045c30e
     TEST EAX,EAX                        ; 0045c311
     JNZ 0x0045c32b                      ; 0045c313
@@ -545,8 +545,8 @@ section .text
     MOV ECX,dword ptr [ESP + 0x54]      ; 0045c32b
         ;   Label: LAB_0045c32b
     PUSH ECX                            ; 0045c32f
-    CALL core_inv.cpp_CInventory_getActiveLightGun_FUN_004dccb0 ; 0045c330
-        ;   XREF to: 004dccb0 (UNCONDITIONAL_CALL)  ; CLightGun * core_inv.cpp_CInventory_getActiveLightGun_FUN_004dccb0(CInventory * this_ptr)
+    CALL core_inv.cpp_CInventory_getActiveGasMask_FUN_004dccb0 ; 0045c330
+        ;   XREF to: 004dccb0 (UNCONDITIONAL_CALL)  ; CGasMask * core_inv.cpp_CInventory_getActiveGasMask_FUN_004dccb0(CInventory * this_ptr)
     ADD ESP,0x4                         ; 0045c335
     TEST EAX,EAX                        ; 0045c338
     JNZ 0x0045c352                      ; 0045c33a
@@ -1134,8 +1134,8 @@ section .text
         ;   XREF to: 0045c091 (CONDITIONAL_JUMP)  ; LAB_0045c091
     MOV EDI,dword ptr [ESP + 0x54]      ; 0045c924
     PUSH EDI                            ; 0045c928
-    CALL core_inv.cpp_CInventory_getActiveLightGun_FUN_004dccb0 ; 0045c929
-        ;   XREF to: 004dccb0 (UNCONDITIONAL_CALL)  ; CLightGun * core_inv.cpp_CInventory_getActiveLightGun_FUN_004dccb0(CInventory * this_ptr)
+    CALL core_inv.cpp_CInventory_getActiveGasMask_FUN_004dccb0 ; 0045c929
+        ;   XREF to: 004dccb0 (UNCONDITIONAL_CALL)  ; CGasMask * core_inv.cpp_CInventory_getActiveGasMask_FUN_004dccb0(CInventory * this_ptr)
     ADD ESP,0x4                         ; 0045c92e
     TEST EAX,EAX                        ; 0045c931
     JNZ 0x0045c087                      ; 0045c933

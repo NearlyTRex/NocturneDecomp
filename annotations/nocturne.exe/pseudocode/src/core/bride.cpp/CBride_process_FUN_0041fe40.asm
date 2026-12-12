@@ -82,8 +82,8 @@
 ;   core_actor.cpp_getRandomFloatFromRange_FUN_0040dda0
 ;   core_actor.cpp_randomChance_FUN_0040dea0
 ;   core_charactr.cpp_CCharacter_applyGestureLookAt_FUN_0042a150
-;   core_charactr.cpp_CCharacter_isOnGround_FUN_00425960
 ;   core_charactr.cpp_CCharacter_moveAndCollide_FUN_00425050
+;   core_charactr.cpp_CCharacter_needsPhysicsUpdate_FUN_00425960
 ;   core_charactr.cpp_CCharacter_processCharacter_FUN_004259f0
 ;   core_charactr.cpp_CCharacter_processDamageDecals_FUN_004277f0
 ;   core_charactr.cpp_CCharacter_processMotion_FUN_0042add0
@@ -932,8 +932,8 @@ section .text
         ;   XREF to: 0040a000 (UNCONDITIONAL_CALL)  ; void core_actor.cpp_CDemonActor_updateOrientationMatrix_FUN_0040a000(CDemonActor * this_ptr)
     ADD ESP,0x4                         ; 004207c6
     PUSH EBX                            ; 004207c9
-    CALL core_charactr.cpp_CCharacter_isOnGround_FUN_00425960 ; 004207ca
-        ;   XREF to: 00425960 (UNCONDITIONAL_CALL)  ; int core_charactr.cpp_CCharacter_isOnGround_FUN_00425960(CCharacter * this_ptr)
+    CALL core_charactr.cpp_CCharacter_needsPhysicsUpdate_FUN_00425960 ; 004207ca
+        ;   XREF to: 00425960 (UNCONDITIONAL_CALL)  ; int core_charactr.cpp_CCharacter_needsPhysicsUpdate_FUN_00425960(CCharacter * this_ptr)
     ADD ESP,0x4                         ; 004207cf
     TEST EAX,EAX                        ; 004207d2
     JZ 0x00420881                       ; 004207d4

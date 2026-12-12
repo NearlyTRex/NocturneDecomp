@@ -15,7 +15,10 @@ void resetRestoreMemoryAllocator(SCameraTables &tables);
 void getRestoreMemory(SCameraTables &tables, std::size_t pixel_count);
 // Loads the headlight's and the flare sprites' textures; the fuzz is loaded as it is drawn.
 void captureLightTextures(engine::CDemonRenderer &renderer, SLightGlowTextures &glow);
-void renderConeLightGeometry(common::CVector3f *position, common::CVector3f *rotation, float fov,
-                             float falloff);
+// A light's cone, from its place along its turn: rings of quads from the light out to the falloff,
+// spreading wider the narrower the field of view, fading out as they reach it. Not drawn in the
+// shadow pass.
+void renderConeLightGeometry(const SActorRenderOwners &owners, const common::CVector3f &position,
+                             const common::CVector3f &rotation, float fov, float falloff);
 
 } // namespace nocturne::core

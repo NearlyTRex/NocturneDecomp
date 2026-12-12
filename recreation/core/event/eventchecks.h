@@ -13,10 +13,14 @@ namespace nocturne::core {
 
 // What the checks of conditions and commands share.
 
+// The longest name of an event, a flag or a timer, one shorter than the original's buffers.
+inline constexpr std::size_t kMaxEventName = 31;
+
 // What a check looks things up in: the events' owners, and the events, whose actor variables
-// name actors and whose conditions a command can hold.
+// name actors and whose conditions a command can hold; and whether a command is run as well.
 struct SCheckContext : SEventListOwners {
     CEventList &events;
+    bool running;
 };
 
 [[nodiscard]] bool isValidIdentifierChar(char c);

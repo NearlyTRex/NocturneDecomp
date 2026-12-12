@@ -4,6 +4,7 @@
 #include "core/charactr/character.h"
 #include "core/enemy/enemy.h"
 #include "core/game/game.h"
+#include "core/path/pathmap.h"
 #include "core/set/demonset.h"
 #include "core/trigger/trigger.h"
 #include "core/trigger/triggercause.h"
@@ -52,19 +53,15 @@ void CDemonSet::buildActorTypeLists() {
     }
 }
 
-// The actors process by their order, lowest first, those of one order as the set lists them; an
-// actor whose turn changed has its angles brought within pi and its transforms turned. A frame
-// without time processes nothing. The original also checked each actor's pointers before and
+// Each actor is numbered by its place in the list. The actors process by their order, lowest
+// first, those of one order as the set lists them, the set knowing which while it does; each
+// one's path map is then brought up to it, and an actor whose turn changed has its angles brought
+// within pi and its transforms turned. A frame without time processes nothing. The original also checked each actor's pointers before and
 // after, in nocedit alone.
 // deferred: the dynamic lights' and corona globes' counts started again, with the actors that
 //   add them
 // deferred: the frame's actors' process times printed while profiling, the slowest twenty in
 //   order, with processCheatCodes' profile mode
-// deferred: each actor numbered by its place in the list, with the actors' AI that reads it
-// deferred: the actor being processed known while it is, with CHostage::processDamage and
-//   CBarrier::getCollisionType
-// deferred: an actor's path map brought up to date for its place after it processes, with
-//   CHero::getPathMap and CNPC::getPathMap
 // deferred: a living character in an explosion falling apart from its damage, glass in one
 //   shattering when it can break, a damage trigger without a wildcard name taking its damage,
 //   and a flame can in one lit, with CFireEffect::getExplosionEffect's explosions
@@ -78,6 +75,10 @@ void CDemonSet::processActors() {
         return;
     }
     buildCollidableActorList();
+    int list_index = 0;
+    for (CDemonActor *actor : actors_) {
+        actor->setListIndex(list_index++);
+    }
     int order = kFirstProcessOrder;
     do {
         int next = kPastLastProcessOrder;
@@ -89,7 +90,12 @@ void CDemonSet::processActors() {
             const int actor_order = actor.getProcessOrder();
             if (actor_order == order) {
                 const common::CVector3f before = actor.getOrientation();
+                processing_actor_ = &actor;
                 actor.process(delta_time);
+                if (CPathMap *path_map = actor.getPathMap()) {
+                    path_map->updateIfNeeded(actor.getLocation().position, false);
+                }
+                processing_actor_ = nullptr;
                 const common::CVector3f &after = actor.getOrientation();
                 if (after.x != before.x || after.y != before.y || after.z != before.z) {
                     actor.updateOrientationMatrix();

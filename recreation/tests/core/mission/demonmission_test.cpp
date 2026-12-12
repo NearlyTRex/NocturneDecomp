@@ -69,6 +69,8 @@ TEST(CDemonMission, PublicInterface) {
         std::is_same_v<decltype(&CDemonMission::loadScript), bool (CDemonMission::*)(bool)>);
     static_assert(std::is_same_v<decltype(&CDemonMission::createHeros),
                                  bool (CDemonMission::*)(std::unique_ptr<CHero>)>);
+    static_assert(std::is_same_v<decltype(&CDemonMission::setHeroes),
+                                 void (CDemonMission::*)(std::span<CHero *const>)>);
 }
 
 class CDemonMissionTest : public CMissionFixture {};

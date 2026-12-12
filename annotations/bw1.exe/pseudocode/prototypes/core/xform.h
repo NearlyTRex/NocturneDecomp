@@ -81,9 +81,9 @@ CMatrix3x4f * __stack_esi inverse(CMatrix3x4f *matrix_in,CMatrix3x4f *matrix_out
 // Address: 005b65b0
 float __cdecl computeOrthogonalityError(CMatrix3x4f *matrix);
 
-// Original: core_xform.cpp_orthonormalizeMatrix3x3_FUN_005b67e0
+// Original: core_xform.cpp_orthonormalizeMatrix3x4_FUN_005b67e0
 // Address: 005b67e0
-void __cdecl orthonormalizeMatrix3x3(CMatrix3x3f *matrix,int preserve_scale);
+void __cdecl orthonormalizeMatrix3x4(CMatrix3x4f *matrix,int preserve_scale);
 
 // Original: core_xform.cpp_buildRotationX_FUN_005b6d90
 // Address: 005b6d90
@@ -119,7 +119,7 @@ CMatrix3x4f * __stack_esi quaternionToMatrix3x4(CQuaternion4f *quat_in,CMatrix3x
 
 // Original: core_xform.cpp_matrixToQuaternion_FUN_005b75a0
 // Address: 005b75a0
-CQuaternion4f * __stack_esi matrixToQuaternion(CMatrix3x3f *matrix_in,CQuaternion4f *quat_out);
+CQuaternion4f * __stack_esi matrixToQuaternion(CMatrix3x4f *matrix_in,CQuaternion4f *quat_out);
 
 // Original: core_xform.cpp_negateFirstComponent_FUN_005b7750
 // Address: 005b7750
@@ -163,7 +163,7 @@ CVector3f * __stack_esi quaternionToEulerAngles(CQuaternion4f *quat_in,CVector3f
 
 // Original: core_xform.cpp_quaternionToEulerAnglesZYX_FUN_005b7d60
 // Address: 005b7d60
-CVector3f * __stack_esi quaternionToEulerAnglesZYX(CQuaternion4f *quat_in,CVector3f *vector_out);
+CVector3f * __stack_esi quaternionToEulerAnglesZYX(CQuaternion4f *quat_in,CVector3f *euler_out);
 
 // Original: core_xform.cpp_eulerToQuaternion_FUN_005b7ed0
 // Address: 005b7ed0

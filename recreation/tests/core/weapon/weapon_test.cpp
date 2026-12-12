@@ -2,6 +2,8 @@
 #include "common/text/textscanner.h"
 #include "core/actor/actor.h"
 #include "core/actor/actorarchive.h"
+#include "core/actor/collisioninfo.h"
+#include "core/actor/collisiontype.h"
 #include "core/actor/demonactor.h"
 #include "core/actor/demonactortype.h"
 #include "core/ammo/ammotype.h"
@@ -9,10 +11,16 @@
 #include "core/box/box.h"
 #include "core/dmodel/keyframedmodel.h"
 #include "core/game/game.h"
+#include "core/hero/hero.h"
+#include "core/icepick/icepick.h"
 #include "core/weapon/weapon.h"
 #include "core/weapon/weaponstate.h"
+#include "tests/mocks/core/fakeactormission.h"
+#include "tests/mocks/core/fakeactorset.h"
 #include "tests/mocks/core/gameparts.h"
+#include "tests/mocks/core/keyframedactorfixture.h"
 #include "tests/mocks/core/mockactorlookup.h"
+#include "tests/mocks/core/mockactorsounds.h"
 #include "tests/mocks/core/mockdeformablemodels.h"
 #include "tests/mocks/core/mockeventconditions.h"
 #include "tests/mocks/core/mockkeyframedmodels.h"
@@ -21,14 +29,17 @@
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/engine/mockgameclock.h"
 #include "tests/mocks/engine/podfixture.h"
+#include "tests/mocks/sound/mocksfxplayer.h"
 
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
 #include <format>
+#include <numbers>
 #include <string>
 #include <string_view>
 #include <type_traits>
+#include <utility>
 
 namespace nocturne::core {
 namespace {
@@ -48,7 +59,8 @@ TEST(CWeapon, IsAbstract) {
 TEST(CWeapon, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CWeapon::setup), void (CWeapon::*)()>);
     static_assert(std::is_same_v<decltype(&CWeapon::process), void (CWeapon::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CWeapon::renderOpaque), int (CWeapon::*)()>);
+    static_assert(std::is_same_v<decltype(&CWeapon::renderOpaque),
+                                 int (CWeapon::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CWeapon::getBoundingBox),
                                  CBoundingBox3D *(CWeapon::*)(CBoundingBox3D *)>);
     static_assert(std::is_same_v<decltype(&CWeapon::getCollisionType),
@@ -82,6 +94,7 @@ TEST(CWeapon, ItsRecordIsVersion7UnderCDemonActor) {
 class CTestWeapon : public CWeapon {
 public:
     using CWeapon::CWeapon;
+    using CWeapon::getPhysicsBox;
 
     [[nodiscard]] const CDemonActorType &getActorType() const override {
         return kType;
@@ -130,7 +143,12 @@ protected:
     ::testing::NiceMock<MockDeformableModels> models_;
     ::testing::NiceMock<MockKeyFramedModels> keyframed_models_;
     ::testing::NiceMock<MockEventConditions> actor_events_;
-    CActor classes_{game_, crt_, models_, keyframed_models_, actor_events_};
+    CFakeActorSet actor_set_;
+    CFakeActorMission actor_mission_;
+    ::testing::NiceMock<sound::MockSfxPlayer> actor_sfx_;
+    ::testing::NiceMock<MockActorSounds> actor_sounds_;
+    CActor classes_{game_,      crt_,           models_,    keyframed_models_, actor_events_,
+                    actor_set_, actor_mission_, actor_sfx_, actor_sounds_};
     ::testing::NiceMock<MockActorLookup> actors_;
     CTestWeapon weapon_{classes_};
     CTestActor carrier_{kTestBaseType};
@@ -164,6 +182,56 @@ TEST_F(CWeaponArchiveTest, AnOlderWeaponHasFewerFields) {
     EXPECT_EQ(weapon_.getModel().getModelName(), "c.kfm");
 }
 
+// A hero takes it into the inventory; an ice pick, a hero too, or anyone else carries it.
+TEST_F(CWeaponArchiveTest, ALyingWeaponIsTakenByAHeroAndCarriedByAnyoneElse) {
+    CTestActor hero{CHero::kType};
+    CTestActor ice_pick{CIcePick::kType};
+    CTestActor other{kTestBaseType};
+    EXPECT_EQ(weapon_.canPickup(&hero), 2);
+    EXPECT_EQ(weapon_.canPickup(&ice_pick), 3);
+    EXPECT_EQ(weapon_.canPickup(&other), 3);
+}
+
+// Only a hero takes one from the inventory or a hand; one on its hook is carried like one lying.
+TEST_F(CWeaponArchiveTest, AWeaponNotLyingIsTakenOnlyByAHeroUnlessItHangs) {
+    CTestActor hero{CHero::kType};
+    CTestActor other{kTestBaseType};
+    readAs(4, "\"gat.kfm\"\n\"(none)\"\n2\n1\n0\n");
+    EXPECT_EQ(weapon_.canPickup(&hero), 2);
+    EXPECT_EQ(weapon_.canPickup(&other), 0);
+    readAs(4, "\"gat.kfm\"\n\"(none)\"\n1\n1\n0\n");
+    EXPECT_EQ(weapon_.canPickup(&other), 0);
+    readAs(4, "\"gat.kfm\"\n\"(none)\"\n3\n1\n0\n");
+    EXPECT_EQ(weapon_.canPickup(&other), 3);
+}
+
+TEST_F(CWeaponArchiveTest, ACarriedWeaponCantBePickedUp) {
+    CTestActor hero{CHero::kType};
+    readAs(4, "\"gat.kfm\"\n\"Svetlana\"\n0\n1\n0\n");
+    EXPECT_EQ(weapon_.canPickup(&hero), 0);
+}
+
+// Its valid box moving faster than 0.5 along its axes, a lying weapon is still flying; at 0.5, or
+// with its box not valid, it has landed.
+TEST_F(CWeaponArchiveTest, AWeaponStillFlyingCantBePickedUp) {
+    CTestActor hero{CHero::kType};
+    const auto withBox = [this](std::string_view velocity, int validity) {
+        const std::string text =
+            std::format("v\n1\ns\n0,0,0\n0,0,0\n1,1,1\n1\n{}\n0,0,0\n{}\n", velocity, validity);
+        common::CTextScanner scanner(text);
+        weapon_.getPhysicsBox().loadFromFile(scanner);
+    };
+    withBox("0.3,0.4,0.1", 1);
+    EXPECT_EQ(weapon_.canPickup(&hero), 0);
+    withBox("0,0.5,0", 1);
+    EXPECT_EQ(weapon_.canPickup(&hero), 2);
+    withBox("3,4,0", 0);
+    EXPECT_EQ(weapon_.canPickup(&hero), 2);
+    readAs(4, "\"gat.kfm\"\n\"(none)\"\n3\n1\n0\n");
+    withBox("3,4,0", 1);
+    EXPECT_EQ(weapon_.canPickup(&hero), 2);
+}
+
 // A gun of one frame, one unit wide and high and flat, lying at (1,2,3) unturned.
 class CWeaponSetupTest : public engine::CPodFixture {
 protected:
@@ -182,7 +250,7 @@ protected:
 TEST_F(CWeaponSetupTest, AWeaponOfFiveIsPutInThePhysicsWhereItsFirstFrameSits) {
     EXPECT_EQ(weapon_.getWeight(), 5.0F);
     weapon_.setup();
-    const CBox &box = weapon_.getPhysicsBox();
+    const CBox &box = std::as_const(weapon_).getPhysicsBox();
     EXPECT_EQ(box.getValidity(), 1);
     EXPECT_EQ(box.getPosition().x, 1.5F);
     EXPECT_EQ(box.getPosition().y, 2.5F);
@@ -208,15 +276,31 @@ TEST(CWeapon, AModelWithNoFramesHasNoBounds) {
     EXPECT_EQ(weapon.getPhysicsBox().getValidity(), 1);
 }
 
+// Turned a quarter about z, its x becomes y once a frame has passed.
+TEST(CWeapon, AFrameTakesUpTheWeaponsTurn) {
+    CTestClasses classes;
+    CTestWeapon weapon{classes.get()};
+    weapon.setOrientation({.z = std::numbers::pi_v<float> / 2.0F});
+    common::CVector3f local{.x = 1.0F};
+    common::CVector3f world;
+    weapon.process(0.1F);
+    static_cast<void>(weapon.localToWorldPoint(&world, &local));
+    EXPECT_NEAR(world.x, 0.0F, 1e-6F);
+    EXPECT_NEAR(world.y, 1.0F, 1e-6F);
+}
+
+TEST(CWeapon, NothingMeetsAWeapon) {
+    CTestClasses classes;
+    CTestWeapon weapon{classes.get()};
+    SCollisionInfo collision_info;
+    EXPECT_EQ(weapon.getCollisionType(&collision_info), ECollisionType::kNone);
+}
+
 TEST(CWeapon, TheFunctionsNotPortedYetQuit) {
     CTestClasses classes;
     CTestWeapon weapon{classes.get()};
     const NotPortedCalls calls = {
-        {"process", [&] { weapon.process(0.0F); }},
-        {"renderOpaque", [&] { static_cast<void>(weapon.renderOpaque()); }},
-        {"getCollisionType", [&] { static_cast<void>(weapon.getCollisionType(nullptr)); }},
         {"onPickup", [&] { weapon.onPickup(nullptr); }},
-        {"canPickup", [&] { static_cast<void>(weapon.canPickup(nullptr)); }},
         {"pickup", [&] { weapon.pickup(nullptr); }},
         {"onDropped", [&] { weapon.onDropped(nullptr); }},
         {"onFired", [&] { weapon.onFired(); }},
@@ -228,8 +312,28 @@ TEST(CWeapon, TheFunctionsNotPortedYetQuit) {
         {"renderAimBeam", [&] { weapon.renderAimBeam(); }},
         {"updateLighting", [&] { weapon.updateLighting(); }},
     };
-    EXPECT_EQ(calls.size(), 15U);
+    EXPECT_EQ(calls.size(), 11U);
     expectEachQuitsNotPorted("CWeapon", calls);
+}
+
+class CWeaponDrawTest : public CKeyFramedActorFixture {
+protected:
+    CWeaponDrawTest() {
+        ready(weapon_);
+    }
+
+    CTestWeapon weapon_{classes_.get()};
+};
+
+TEST_F(CWeaponDrawTest, AWeaponInViewIsDrawnWithTheOpaqueActors) {
+    EXPECT_EQ(weapon_.renderOpaque(render_owners_), 1);
+    EXPECT_TRUE(drawn());
+}
+
+TEST_F(CWeaponDrawTest, AHiddenWeaponIsNotDrawn) {
+    hideEverything();
+    EXPECT_EQ(weapon_.renderOpaque(render_owners_), 0);
+    EXPECT_FALSE(drawn());
 }
 
 } // namespace

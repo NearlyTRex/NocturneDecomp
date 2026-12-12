@@ -59,7 +59,7 @@ int __cdecl CLantern::canPickup(CLantern *this_ptr,CDemonActor *picker);
 
 // Original: core_lantern.cpp_CLantern_getMuzzlePoint_FUN_0059d0d0
 // Address: 0059d0d0
-CVector3f * __cdecl CLantern::getMuzzlePoint(CLantern *this_ptr,CVector3f *out_point);
+CVector3f * __stack_esi CLantern::getMuzzlePoint(CLantern *this_ptr,CVector3f *out_point);
 
 // Original: core_lantern.cpp_CLantern_dtor_FUN_0059d170
 // Address: 0059d170

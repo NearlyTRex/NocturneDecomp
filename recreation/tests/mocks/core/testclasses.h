@@ -5,11 +5,15 @@
 #include "core/dmodel/keyframedmodel.h"
 #include "core/game/game.h"
 #include "engine/dosio/dosio.h"
+#include "tests/mocks/core/fakeactormission.h"
+#include "tests/mocks/core/fakeactorset.h"
 #include "tests/mocks/core/gameparts.h"
+#include "tests/mocks/core/mockactorsounds.h"
 #include "tests/mocks/core/mockdeformablemodels.h"
 #include "tests/mocks/core/mockeventconditions.h"
 #include "tests/mocks/core/mockkeyframedmodels.h"
 #include "tests/mocks/engine/mockgameclock.h"
+#include "tests/mocks/sound/mocksfxplayer.h"
 
 #include <gmock/gmock.h>
 
@@ -64,6 +68,26 @@ public:
         return actor_events_;
     }
 
+    // The set the actors are in, which holds none until a test gives it some.
+    [[nodiscard]] CFakeActorSet &getSet() {
+        return actor_set_;
+    }
+
+    // The mission the actors are in, which holds no heroes or actors until a test gives it some.
+    [[nodiscard]] CFakeActorMission &getMission() {
+        return actor_mission_;
+    }
+
+    // Where the actors play their sounds; none play unless a test says.
+    [[nodiscard]] sound::MockSfxPlayer &getSfx() {
+        return actor_sfx_;
+    }
+
+    // Where they play sounds by name; none play unless a test says.
+    [[nodiscard]] MockActorSounds &getSounds() {
+        return actor_sounds_;
+    }
+
 private:
     void returnTheOneModel() {
         ON_CALL(keyframed_models_, loadModel(::testing::_))
@@ -77,7 +101,13 @@ private:
     ::testing::NiceMock<MockKeyFramedModels> keyframed_models_;
     CKeyFramedModel keyframed_model_{game_parts_.getDosIo()};
     ::testing::NiceMock<MockEventConditions> actor_events_;
-    CActor classes_{game_parts_.getGame(), crt_, models_, keyframed_models_, actor_events_};
+    CFakeActorSet actor_set_;
+    CFakeActorMission actor_mission_;
+    ::testing::NiceMock<sound::MockSfxPlayer> actor_sfx_;
+    ::testing::NiceMock<MockActorSounds> actor_sounds_;
+    CActor classes_{game_parts_.getGame(), crt_,          models_,
+                    keyframed_models_,     actor_events_, actor_set_,
+                    actor_mission_,        actor_sfx_,    actor_sounds_};
 };
 
 } // namespace nocturne::core

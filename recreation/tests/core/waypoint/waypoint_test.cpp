@@ -2,7 +2,7 @@
 #include "core/actor/demonactortype.h"
 #include "core/trigger/trigger.h"
 #include "core/waypoint/waypoint.h"
-#include "tests/mocks/core/notportedcalls.h"
+#include "tests/mocks/core/renderownersstandin.h"
 #include "tests/mocks/core/testactor.h"
 #include "tests/mocks/core/testarchive.h"
 #include "tests/mocks/core/testclasses.h"
@@ -34,12 +34,14 @@ TEST(CWayPoint, IsConcrete) {
 }
 
 TEST(CWayPoint, Constructors) {
-    static_assert(std::is_constructible_v<CWayPoint>);
+    static_assert(std::is_constructible_v<CWayPoint, CActor &>);
+    static_assert(!std::is_default_constructible_v<CWayPoint>);
 }
 
 TEST(CWayPoint, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CWayPoint::setup), void (CWayPoint::*)()>);
-    static_assert(std::is_same_v<decltype(&CWayPoint::renderOpaque), int (CWayPoint::*)()>);
+    static_assert(std::is_same_v<decltype(&CWayPoint::renderOpaque),
+                                 int (CWayPoint::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CWayPoint::getActorType),
                                  const CDemonActorType &(CWayPoint::*)() const>);
     static_assert(
@@ -59,7 +61,8 @@ TEST(CWayPoint, ItsRecordIsVersion2UnderCTriggerAndMissionsCanCreateOne) {
 }
 
 TEST(CWayPoint, AWayPointIsAHalfByOneByHalfTriggerLeadingNowhere) {
-    const CWayPoint waypoint;
+    CTestClasses classes;
+    const CWayPoint waypoint(classes.get());
     EXPECT_EQ(waypoint.getTriggerSize().x, 0.5F);
     EXPECT_EQ(waypoint.getTriggerSize().y, 1.0F);
     EXPECT_EQ(waypoint.getTriggerSize().z, 0.5F);
@@ -87,7 +90,8 @@ protected:
         EXPECT_TRUE(archive.isFinished());
     }
 
-    CWayPoint waypoint_;
+    CTestClasses classes_;
+    CWayPoint waypoint_{classes_.get()};
     CTestActor first_{kTestBaseType};
     CTestActor second_{kTestBaseType};
 };
@@ -106,7 +110,7 @@ TEST_F(CWayPointArchiveTest, ASavedWayPointWritesTheWaypointsItLeadsTo) {
     read(2, "3\n\"WayPoint1\"\n\"Gone\"\n\"WayPoint2\"\n");
     CTestSaveArchive save(waypoint_);
     waypoint_.archive(save.get());
-    EXPECT_THAT(save.getText(), ::testing::EndsWith("3    // adjCount\n\"WayPoint1\"\n"
+    EXPECT_THAT(save.getText(), ::testing::EndsWith("3\n\"WayPoint1\"\n"
                                                     "\"(none)\"\n\"WayPoint2\"\n"));
     EXPECT_EQ(waypoint_.getAdjacentWaypoints().size(), 3U);
 }
@@ -122,12 +126,10 @@ TEST_F(CWayPointArchiveTest, AVersionOneWayPointsNextIsDropped) {
     EXPECT_TRUE(waypoint_.getAdjacentWaypoints().empty());
 }
 
-TEST(CWayPoint, TheFunctionsNotPortedYetQuit) {
-    CWayPoint waypoint;
-    const NotPortedCalls calls = {
-        {"renderOpaque", [&] { static_cast<void>(waypoint.renderOpaque()); }},
-    };
-    expectEachQuitsNotPorted("CWayPoint", calls);
+TEST(CWayPoint, AWayPointIsNeverDrawn) {
+    CTestClasses classes;
+    CWayPoint waypoint(classes.get());
+    EXPECT_EQ(waypoint.renderOpaque(CRenderOwnersStandIn().get()), 0);
 }
 
 // A waypoint of the creation event given, as a version 7 actor and a version 1 trigger.
@@ -139,7 +141,8 @@ void readCreatedBy(CWayPoint &waypoint, CTestArchive &archive) {
 }
 
 TEST(CWayPoint, AWayPointWithACreationEventIsFatal) {
-    CWayPoint waypoint;
+    CTestClasses classes;
+    CWayPoint waypoint(classes.get());
     CTestArchive archive(waypoint,
                          "3,0,0,0\n0,0,0\n0\n1\n\"bell\"\n0\n0.5,1,0.5\n0\n\"\"\n\"\"\n0\n");
     readCreatedBy(waypoint, archive);
@@ -149,8 +152,9 @@ TEST(CWayPoint, AWayPointWithACreationEventIsFatal) {
 }
 
 TEST(CWayPoint, AWayPointCreatedAlwaysOrByNothingIsSetUp) {
+    CTestClasses classes;
     for (const char *event : {"TRUE", "None", ""}) {
-        CWayPoint waypoint;
+        CWayPoint waypoint(classes.get());
         const std::string text =
             std::format("3,0,0,0\n0,0,0\n0\n1\n\"{}\"\n0\n0.5,1,0.5\n0\n\"\"\n\"\"\n0\n", event);
         CTestArchive archive(waypoint, text);

@@ -72,8 +72,8 @@ public:
     int drawPolygon2(SRenderVertex **vertex_array, int vertex_count, int render_flags) override;
     int drawPolyList(SRenderVertex *vertex_buffer, const SMRGLPrimitiveQuad *const *polygons,
                      int polygon_count, int render_flags) override;
-    int drawPolyList2(SRenderVertex *vertex_buffer, SInputFace **polygons, int polygon_count,
-                      int render_flags) override;
+    int drawPolyList2(SRenderVertex *vertex_buffer, const SInputFace *const *polygons,
+                      int polygon_count, int render_flags) override;
     int addParticle(void *particle_data, int particle_type) override;
     int flushParticleList() override;
     int add3dLine(void *start_point, void *end_point, int line_style) override;

@@ -1,15 +1,22 @@
+#include "common/text/textscanner.h"
 #include "core/actor/actor.h"
 #include "core/actor/demonactortype.h"
+#include "core/motion/motionlist.h"
 #include "core/skeleton/deformablemodelinstance.h"
 #include "core/skeleton/partvisibility.h"
 #include "core/zombie/zombie.h"
+#include "tests/mocks/core/actorrenderfixture.h"
+#include "tests/mocks/core/drawncharacterfixture.h"
 #include "tests/mocks/core/notportedcalls.h"
+#include "tests/mocks/core/renderownersstandin.h"
 #include "tests/mocks/core/testactor.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/core/testfieldsarchive.h"
+#include "tests/mocks/core/testhero.h"
 
 #include <gtest/gtest.h>
 
+#include <format>
 #include <memory>
 #include <string>
 #include <string_view>
@@ -37,8 +44,10 @@ TEST(CZombie, Constructors) {
 TEST(CZombie, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CZombie::setup), void (CZombie::*)()>);
     static_assert(std::is_same_v<decltype(&CZombie::process), void (CZombie::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CZombie::renderOpaque), int (CZombie::*)()>);
-    static_assert(std::is_same_v<decltype(&CZombie::renderTransparent), int (CZombie::*)()>);
+    static_assert(std::is_same_v<decltype(&CZombie::renderOpaque),
+                                 int (CZombie::*)(const SActorRenderOwners &)>);
+    static_assert(std::is_same_v<decltype(&CZombie::renderTransparent),
+                                 int (CZombie::*)(const SActorRenderOwners &)>);
     static_assert(
         std::is_same_v<decltype(&CZombie::getTargetPoints), int (CZombie::*)(common::CVector3f *)>);
     static_assert(std::is_same_v<decltype(&CZombie::shouldIgnoreForTargeting), int (CZombie::*)()>);
@@ -80,6 +89,14 @@ TEST(CZombie, AZombiesReachAndSeedAreDrawnAfterTheEnemys) {
     }
     EXPECT_EQ(zombie.getPickupRangeFactor(), same.get().getRandomFloatFromRange(0.3F, 1.0F));
     EXPECT_EQ(zombie.getPickupSeed(), same.get().getRandomInt(0, 0xff));
+}
+
+TEST(CZombie, AZombieLooksForItsGroundHalfAUnitAboutAndMovesForAHeroFiftyByAHundred) {
+    CTestClasses classes;
+    const CZombie zombie(classes.get());
+    EXPECT_EQ(zombie.getGroundProbeRadius(), 0.5F);
+    EXPECT_EQ(zombie.getDetectionRange().min, 50.0F);
+    EXPECT_EQ(zombie.getDetectionRange().max, 100.0F);
 }
 
 TEST(CZombie, AZombieRisesAlwaysAndChasesAtItsOwnPace) {
@@ -157,11 +174,7 @@ TEST(CZombie, TheFunctionsNotPortedYetQuit) {
     CTestClasses classes;
     CZombie zombie(classes.get());
     const NotPortedCalls calls = {
-        {"process", [&] { zombie.process(0.0F); }},
-        {"renderOpaque", [&] { static_cast<void>(zombie.renderOpaque()); }},
-        {"renderTransparent", [&] { static_cast<void>(zombie.renderTransparent()); }},
         {"getTargetPoints", [&] { static_cast<void>(zombie.getTargetPoints(nullptr)); }},
-        {"shouldIgnoreForTargeting", [&] { static_cast<void>(zombie.shouldIgnoreForTargeting()); }},
         {"isGrabbable", [&] { static_cast<void>(zombie.isGrabbable(nullptr)); }},
         {"canBeGrabbed", [&] { static_cast<void>(zombie.canBeGrabbed(nullptr, 0)); }},
         {"getGrabbed", [&] { static_cast<void>(zombie.getGrabbed(nullptr, 0)); }},
@@ -171,6 +184,128 @@ TEST(CZombie, TheFunctionsNotPortedYetQuit) {
          [&] { static_cast<void>(zombie.getCarryObjToBodyXForm(0, nullptr)); }},
     };
     expectEachQuitsNotPorted("CZombie", calls);
+}
+
+// A zombie at the origin over ground two below, as its first frame finds it.
+class CZombieProcessTest : public ::testing::Test {
+protected:
+    CZombieProcessTest() {
+        classes_.getSet().setGround(-2.0F, nullptr, {.y = 1.0F});
+        classes_.getMission().setHeroes({&hero_});
+    }
+
+    CTestClasses classes_;
+    CZombie zombie_{classes_.get()};
+    CTestHero hero_{classes_.get()};
+};
+
+TEST_F(CZombieProcessTest, AZombieWithNoHeroNearWaitsHavingFoundItsGround) {
+    hero_.setLocation({.position = {.x = 1000.0F}});
+    zombie_.process(0.1F);
+    EXPECT_EQ(classes_.getSet().getGroundProbes().size(), 1U);
+    EXPECT_EQ(zombie_.getGroundHeight(), -2.0F);
+}
+
+TEST_F(CZombieProcessTest, AZombieWithAHeroNearMovesOn) {
+    expectEachQuitsNotPorted("CZombie", {{"process", [&] { zombie_.process(0.1F); }}});
+}
+
+class CZombieDrawTest : public CActorRenderFixture {
+protected:
+    static constexpr int kInGrave = 14;
+
+    CZombieDrawTest() {
+        placeInView(zombie_);
+        markBoxUntested();
+        hideEverything();
+    }
+
+    // Its one motion, in the state given.
+    void standIn(int state) {
+        const std::string text =
+            std::format("// version\n2\n// states\n1\nSTAND\n// motions\n1\n"
+                        "// motion\n\"stand\",30,{},0,1\n// exit\n1,0,0\n// cmd\n1,0,0\n"
+                        "// back\n0,0\n// transitions\n0\n// signals\n0\n// markers\n0\n",
+                        state);
+        common::CTextScanner scanner(text);
+        motions_.load(scanner);
+        zombie_.getModel().setMotionList(motions_);
+    }
+
+    CTestClasses classes_;
+    CMotionList motions_;
+    CZombie zombie_{classes_.get()};
+};
+
+TEST_F(CZombieDrawTest, AZombieInItsGraveIsNotDrawn) {
+    standIn(kInGrave);
+    EXPECT_EQ(zombie_.renderOpaque(render_owners_), 0);
+    EXPECT_FALSE(boxTested());
+}
+
+TEST_F(CZombieDrawTest, OnlyAZombieInItsGraveIsNotThereToAimAt) {
+    standIn(kInGrave);
+    EXPECT_EQ(zombie_.shouldIgnoreForTargeting(), 1);
+    standIn(0);
+    EXPECT_EQ(zombie_.shouldIgnoreForTargeting(), 0);
+}
+
+// Out of its grave it is drawn as a character is: hidden, its box is tested and it is left out.
+TEST_F(CZombieDrawTest, AZombieOutOfItsGraveIsDrawnAsACharacter) {
+    standIn(0);
+    EXPECT_EQ(zombie_.renderOpaque(render_owners_), 0);
+    EXPECT_TRUE(boxTested());
+}
+
+// A zombie on the test model, its lamp's glow on disk. Its body is drawn as a character's, the
+// test model having no motions for its own pass to ask about; the lamp's cone marks the first
+// corner it draws.
+class CZombieLampTest : public CDrawnCharacterFixture<CZombie> {
+protected:
+    static constexpr int kUnlit = -1;
+
+    CZombieLampTest() {
+        givenTexture("LITEFUZZ.RAW");
+    }
+
+    // Read as a version 11 miner of the test model.
+    void readMiner() {
+        CTestFieldsArchive archive(character_, CZombie::kType, 11,
+                                   "100\n1.1\n0\n0.5\n\"test.dfm\"\n{\n0,0\n}\n{\n0\n}\n"
+                                   "\"true\"\n\"(none)\"\n1 // isMinerZombie\n0\n");
+        archive.getClasses().setSavedVersion(CEnemy::kType, 4);
+        character_.archive(archive.get());
+        character_.getModel().preCache();
+    }
+
+    void drawBody() {
+        ASSERT_EQ(character_.CCharacter::renderOpaque(render_owners_), 1);
+        vertex_buffer_[0].a = kUnlit;
+    }
+
+    [[nodiscard]] bool lampShone() const {
+        return vertex_buffer_[0].a != kUnlit;
+    }
+};
+
+TEST_F(CZombieLampTest, AMinerTheOpaquePassDrewShinesHisLamp) {
+    readMiner();
+    drawBody();
+    EXPECT_EQ(character_.renderTransparent(render_owners_), 1);
+    EXPECT_TRUE(lampShone());
+}
+
+TEST_F(CZombieLampTest, AZombieThatIsNoMinerHasNoLamp) {
+    drawBody();
+    EXPECT_EQ(character_.renderTransparent(render_owners_), 1);
+    EXPECT_FALSE(lampShone());
+}
+
+TEST_F(CZombieLampTest, AMinerTheOpaquePassLeftOutIsNotDrawn) {
+    readMiner();
+    vertex_buffer_[0].a = kUnlit;
+    EXPECT_EQ(character_.renderTransparent(render_owners_), 0);
+    EXPECT_FALSE(lampShone());
 }
 
 } // namespace

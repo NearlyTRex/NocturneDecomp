@@ -11,14 +11,14 @@ CMatrix3x4f * __stack2_esi core_boneguy_cpp_CBoneGuy_getCarryObjToBodyXForm_FUN_
 {
   CDemonActor *this_ptr_00;
   int iVar1;
-  float *pfVar2;
+  CBoundingBox3D *pCVar2;
   CMatrix3x4f *pCVar3;
   float *pfVar4;
   CMatrix3x4f *pCVar5;
   byte bVar6;
   float afStackY_10ac [967];
-  CBoundingBox3D *in_stack_fffffe7c;
   CVector3f *this_ptr_01;
+  CMatrix3x4f CStack_184;
   CMatrix3x4f CStack_154;
   CMatrix3x4f CStack_124;
   float fStack_f4;
@@ -27,7 +27,7 @@ CMatrix3x4f * __stack2_esi core_boneguy_cpp_CBoneGuy_getCarryObjToBodyXForm_FUN_
   float fStack_e8;
   float fStack_e4;
   float fStack_e0;
-  float afStack_dc [6];
+  CBoundingBox3D CStack_dc;
   CVector3f CStack_c4;
   float fStack_b8;
   float fStack_b4;
@@ -62,12 +62,12 @@ CMatrix3x4f * __stack2_esi core_boneguy_cpp_CBoneGuy_getCarryObjToBodyXForm_FUN_
   CStack_70.z = 2.536;
   core_xform_cpp_buildMatrixFromEulerAndPositionDirect_FUN_00591c10
             (&CStack_124,&g_ZeroVector,&CStack_70);
-  (*((this_ptr_00->vtable)._ub)->getBoundingBox)(this_ptr_00,in_stack_fffffe7c);
-  pfVar2 = afStack_dc;
+  (*((this_ptr_00->vtable)._ub)->getBoundingBox)(this_ptr_00,&CStack_dc);
+  pCVar2 = &CStack_dc;
   pfVar4 = &fStack_f4;
   for (iVar1 = 6; iVar1 != 0; iVar1 = iVar1 + -1) {
-    *pfVar4 = *pfVar2;
-    pfVar2 = pfVar2 + (uint)bVar6 * -2 + 1;
+    *pfVar4 = (pCVar2->min).x;
+    pCVar2 = (CBoundingBox3D *)((int)pCVar2 + ((uint)bVar6 * -2 + 1) * 4);
     pfVar4 = pfVar4 + (uint)bVar6 * -2 + 1;
   }
   core_actor_cpp_CVector3f_ctor_FUN_0040d340(&CStack_64);
@@ -117,14 +117,14 @@ CMatrix3x4f * __stack2_esi core_boneguy_cpp_CBoneGuy_getCarryObjToBodyXForm_FUN_
   core_xform_cpp_multiplyMatrix3x4_FUN_005916b0
             (&CStack_124,
              (CMatrix3x4f *)
-             (this_ptr->base).base.model.bone_transform.bone_model_matrices[iStack_10].m,
-             (CMatrix3x4f *)&stack0xfffffe7c);
-  pfVar2 = (float *)&stack0xfffffe7c;
-  pCVar3 = &CStack_154;
+             (this_ptr->base).base.model.bone_transform.bone_model_matrices[iStack_10].m,&CStack_184
+            );
+  pCVar3 = &CStack_184;
+  pCVar5 = &CStack_154;
   for (iVar1 = 0xc; iVar1 != 0; iVar1 = iVar1 + -1) {
-    pCVar3->m[0].w = *pfVar2;
-    pfVar2 = pfVar2 + (uint)bVar6 * -2 + 1;
+    pCVar5->m[0].w = pCVar3->m[0].w;
     pCVar3 = (CMatrix3x4f *)((int)pCVar3 + ((uint)bVar6 * -2 + 1) * 4);
+    pCVar5 = (CMatrix3x4f *)((int)pCVar5 + ((uint)bVar6 * -2 + 1) * 4);
   }
   core_xform_cpp_transformVector3x4_FUN_00591530(&CStack_88,&CStack_154,&CStack_c4);
   afStack_54[2] = CStack_c4.x;

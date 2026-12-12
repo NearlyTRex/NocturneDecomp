@@ -3,6 +3,7 @@
 #include "core/actor/demonactortype.h"
 #include "core/game/game.h"
 #include "core/hero/hero.h"
+#include "core/hero/herocontroltype.h"
 #include "core/hero/heroplaceholder.h"
 #include "core/location.h"
 #include "core/mission/demonmission.h"
@@ -10,8 +11,10 @@
 #include "shape/edittool/editortools.h"
 
 #include <algorithm>
+#include <cstddef>
 #include <format>
 #include <memory>
+#include <span>
 #include <utility>
 
 namespace nocturne::core {
@@ -59,8 +62,7 @@ bool CDemonMission::createOneHero(std::size_t index, EHeroType hero_type,
 }
 
 // deferred: making each network player's hero, and noting which is this machine's, with CNetGame
-// deferred: giving the hero the game's aim mode and the player's control, with the hero's aiming
-//   and control
+// deferred: giving the hero the game's aim mode, with the hero's aiming
 // deferred: rebuilding the set's actor lists after, with the set's per-frame readers
 // deferred: reviving a hero carried into the next mission: its most hit points back, a
 //   destroying death undone and STAND forced (the decomp's hero_death.h nocturne_hero_revive),
@@ -75,6 +77,7 @@ bool CDemonMission::createHeros(std::unique_ptr<CHero> existing_hero) {
     if (!createOneHero(0, owners_.game.hero_number, std::move(existing_hero))) {
         return false;
     }
+    heroes_.front()->setControlType(EHeroControlType::kPlayer);
     for (auto placeholder = actors_.begin(); placeholder != actors_.end();) {
         if (isOfClass(placeholder->get(), "CHeroPlaceholder")) {
             removeActor(**placeholder);
@@ -93,6 +96,18 @@ int CDemonMission::getHeroCount() const {
 
 CHero *CDemonMission::getHero(std::size_t index) const {
     return heroes_.at(index);
+}
+
+std::span<CHero *const> CDemonMission::getHeroes() const {
+    return std::span(heroes_).first(static_cast<std::size_t>(hero_count_));
+}
+
+void CDemonMission::setHeroes(std::span<CHero *const> heroes) {
+    const std::span<CHero *const> kept = heroes.first(std::min(heroes.size(), kMaxHeroes));
+    heroes_.fill(nullptr);
+    std::ranges::copy(kept, heroes_.begin());
+    hero_count_ = static_cast<int>(kept.size());
+    owners_.set.setLocalHero(heroes_.front());
 }
 
 CHero *CDemonMission::getLocalHero() const {

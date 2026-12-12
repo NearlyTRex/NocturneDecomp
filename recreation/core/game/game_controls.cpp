@@ -48,6 +48,10 @@ const engine::SControls &CGame::getControls() const {
     return *controls;
 }
 
+bool CGame::isBindingRowShown(EGameAction action) const {
+    return action != EGameAction::Map || !owners_.content.automap || automap != 0;
+}
+
 const engine::SControlMode &CGame::getControlMode() const {
     const std::string_view id = kControlModeIds.at(std::to_underlying(game_control));
     const engine::SControls &controls = getControls();

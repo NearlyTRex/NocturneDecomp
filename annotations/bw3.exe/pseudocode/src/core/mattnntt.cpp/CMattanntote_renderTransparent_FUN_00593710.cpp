@@ -15,14 +15,13 @@ int __cdecl core_mattnntt_cpp_CMattanntote_renderTransparent_FUN_00593710(CMatta
   CCharacter *this_ptr_02;
   int iVar2;
   CDemonActor *this_ptr_03;
-  uint *puVar3;
-  uint *puVar4;
+  CBoundingBox3D *pCVar3;
+  CBoundingBox3D *pCVar4;
   byte bVar5;
   double dVar6;
-  int in_stack_ffffffb0;
-  uint auStack_4c [4];
-  uint auStack_3c [2];
-  CBoundingBox3D CStack_34;
+  int skip_shadow_test;
+  CBoundingBox3D CStack_54;
+  CBoundingBox3D CStack_3c;
   float fStack_1c;
   float fStack_18;
   
@@ -70,16 +69,16 @@ LAB_005937aa:
     }
   }
   core_actor_cpp_CDemonActor_setupRenderState_FUN_004087f0((CDemonActor *)this_ptr);
-  (*((this_ptr->base).base.base.vtable._ub)->getBoundingBox)
-            ((CDemonActor *)this_ptr,(CBoundingBox3D *)0x0);
-  puVar3 = auStack_4c;
-  puVar4 = auStack_3c;
+  skip_shadow_test = 0;
+  (*((this_ptr->base).base.base.vtable._ub)->getBoundingBox)((CDemonActor *)this_ptr,&CStack_54);
+  pCVar3 = &CStack_54;
+  pCVar4 = &CStack_3c;
   for (iVar2 = 6; iVar2 != 0; iVar2 = iVar2 + -1) {
-    *puVar4 = *puVar3;
-    puVar3 = puVar3 + (uint)bVar5 * -2 + 1;
-    puVar4 = puVar4 + (uint)bVar5 * -2 + 1;
+    (pCVar4->min).x = *(float *)pCVar3;
+    pCVar3 = (CBoundingBox3D *)((int)pCVar3 + ((uint)bVar5 * -2 + 1) * 4);
+    pCVar4 = (CBoundingBox3D *)((int)pCVar4 + ((uint)bVar5 * -2 + 1) * 4);
   }
-  iVar2 = core_box_cpp_CBoundingBox3D_isVisible_FUN_0041daf0(&CStack_34,in_stack_ffffffb0);
+  iVar2 = core_box_cpp_CBoundingBox3D_isVisible_FUN_0041daf0(&CStack_3c,skip_shadow_test);
   this_ptr_01 = g_CDemonRenderer_PTR_005f2afc;
   if (iVar2 != 0) {
     iVar2 = this_ptr->opacity;

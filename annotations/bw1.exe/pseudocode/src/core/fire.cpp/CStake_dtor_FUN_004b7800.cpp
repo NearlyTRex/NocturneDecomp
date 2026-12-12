@@ -12,5 +12,5 @@ CStake * __cdecl core_fire_cpp_CStake_dtor_FUN_004b7800(CStake *this_ptr,uint fl
   CBox *pCVar1;
   
   pCVar1 = core_box_cpp_CBox_dtor_FUN_0041dab0(&this_ptr->physics_box,0);
-  return (CStake *)&pCVar1[-1].is_valid;
+  return (CStake *)&pCVar1[-1].ground_height;
 }

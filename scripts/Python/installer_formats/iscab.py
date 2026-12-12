@@ -27,6 +27,11 @@ OFFSET_LIST = struct.Struct("<III")
 VOLUME_HEADER = {5: struct.Struct("<10I"), 6: struct.Struct("<4I6Q")}
 # A version 5 file descriptor: name, directory, flags, sizes, data offset, MD5
 FILE_DESCRIPTOR_5 = struct.Struct("<IIHII20xI16s")
+# The first InstallShield 5 releases name no release in the version field, and their file
+# descriptors stop at the data offset, without an MD5 (the 1999 Nocturne test demo's cabinet)
+EARLY_5_FAMILY = 1
+FILE_DESCRIPTOR_5_EARLY = struct.Struct("<IIHII20xI")
+NO_MD5 = bytes(16)
 # A version 6 file descriptor: flags, sizes, data offset, MD5, name, directory, the link to the
 # file it shares data with, and the volume its data starts in
 FILE_DESCRIPTOR_6 = struct.Struct("<HQQQ16s16xIH12xIIBH")
@@ -156,6 +161,9 @@ class Cabinet:
         if signature != SIGNATURE:
             raise FormatError("not an InstallShield cabinet")
         self.major = major_version(version)
+        self.early = self.major == 0 and version >> 24 == EARLY_5_FAMILY
+        if self.early:
+            self.major = 5
         if self.major < 5:
             raise FormatError(f"InstallShield version {self.major or 'unknown'} cabinets aren't read here")
         if size == 0:
@@ -187,8 +195,13 @@ class Cabinet:
     def _descriptor(self, index):
         if self.major == 5:
             entry, = struct.unpack_from("<I", self.header, self.table + 4 * (self.directory_count + index))
-            (name, directory, flags, expanded, compressed, data_offset,
-             md5) = FILE_DESCRIPTOR_5.unpack_from(self.header, self.table + entry)
+            if self.early:
+                (name, directory, flags, expanded, compressed,
+                 data_offset) = FILE_DESCRIPTOR_5_EARLY.unpack_from(self.header, self.table + entry)
+                md5 = NO_MD5
+            else:
+                (name, directory, flags, expanded, compressed, data_offset,
+                 md5) = FILE_DESCRIPTOR_5.unpack_from(self.header, self.table + entry)
             return _Descriptor(index, name, directory, flags, expanded, compressed, data_offset, md5,
                                0, 0, 0)
         (flags, expanded, compressed, data_offset, md5, name, directory, link_previous, _,

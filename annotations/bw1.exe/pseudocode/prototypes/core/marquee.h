@@ -55,7 +55,7 @@ ECollisionType __cdecl CMarquee::getCollisionType(CMarquee *this_ptr,SCollisionI
 
 // Original: core_marquee.cpp_CMarquee_getBoundingBox_FUN_005071d0
 // Address: 005071d0
-CBoundingBox3D * __cdecl CMarquee::getBoundingBox(CMarquee *this_ptr,CBoundingBox3D *out_box);
+CBoundingBox3D * __stack_esi CMarquee::getBoundingBox(CMarquee *this_ptr,CBoundingBox3D *out_box);
 
 // Original: core_marquee.cpp_CMarquee_dtor_FUN_00507250
 // Address: 00507250

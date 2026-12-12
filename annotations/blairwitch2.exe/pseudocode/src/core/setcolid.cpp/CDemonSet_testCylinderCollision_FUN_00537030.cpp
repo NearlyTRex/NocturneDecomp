@@ -22,26 +22,21 @@ float __cdecl core_setcolid_cpp_CDemonSet_testCylinderCollision_FUN_00537030(CDe
   CKeyFramedModel *this_ptr_00;
   int iVar9;
   CBoundingBox3D *pCVar10;
-  uint *puVar11;
-  float *pfVar12;
-  uint *puVar13;
-  byte bVar14;
+  CBoundingBox3D *pCVar11;
+  byte bVar12;
   float afStackY_108c [859];
-  CDemonActor *in_stack_fffffd08;
-  float *in_stack_fffffd0c;
+  CVector3f *position;
+  CMatrix3x3f *orientation_matrix;
   double dStack_2a0;
   SIntersectXZCylinder SStack_258;
   byte auStack_1fc [88];
   float local_1a4;
-  float local_1a0;
-  float local_19c;
-  byte local_198 [80];
+  byte local_1a0 [88];
   float local_148;
   SCollisionInfo local_144;
-  uint auStack_114 [6];
-  byte auStack_fc [32];
-  float local_dc;
-  float local_d8;
+  CBoundingBox3D CStack_11c;
+  CBoundingBox3D CStack_104;
+  CBoundingBox3D CStack_ec;
   CBoundingBox3D local_d4;
   CBoundingBox3D CStack_bc;
   float fStack_a4;
@@ -56,7 +51,7 @@ float __cdecl core_setcolid_cpp_CDemonSet_testCylinderCollision_FUN_00537030(CDe
   int local_1c;
   CDemonSet *local_18;
   
-  bVar14 = 0;
+  bVar12 = 0;
   core_dtrace_cpp_initIntersectionCylinder_FUN_00473d40
             ((SIntersectXZCylinder *)(auStack_1fc + 0x54),start_x,start_z,dir_x,dir_z,radius,
              bottom_y,top_y);
@@ -69,26 +64,26 @@ float __cdecl core_setcolid_cpp_CDemonSet_testCylinderCollision_FUN_00537030(CDe
   this_ptr->collision_bone_index = -1;
   this_ptr->collision_actor = (CDemonActor *)0x0;
   if (-1 < this_ptr->ignore_list_count) {
-    local_dc = (float)local_198._0_4_ - (float)local_198._16_4_;
-    local_d4.min.y = (float)local_198._0_4_ + (float)local_198._16_4_;
-    if ((float)local_198._8_4_ <= 0.0) {
-      local_dc = local_dc + (float)local_198._8_4_;
+    CStack_ec.max.y = (float)local_1a0._8_4_ - (float)local_1a0._24_4_;
+    local_d4.min.y = (float)local_1a0._8_4_ + (float)local_1a0._24_4_;
+    if ((float)local_1a0._16_4_ <= 0.0) {
+      CStack_ec.max.y = CStack_ec.max.y + (float)local_1a0._16_4_;
     }
     else {
-      local_d4.min.y = local_d4.min.y + (float)local_198._8_4_;
+      local_d4.min.y = local_d4.min.y + (float)local_1a0._16_4_;
     }
-    local_d8 = (float)local_198._24_4_;
-    local_d4.min.x = (float)local_198._4_4_ - (float)local_198._16_4_;
-    local_d4.max.x = (float)local_198._4_4_ + (float)local_198._16_4_;
-    local_d4.min.z = (float)local_198._20_4_;
-    if ((float)local_198._12_4_ <= 0.0) {
-      local_d4.min.x = local_d4.min.x + (float)local_198._12_4_;
+    CStack_ec.max.z = (float)local_1a0._32_4_;
+    local_d4.min.x = (float)local_1a0._12_4_ - (float)local_1a0._24_4_;
+    local_d4.max.x = (float)local_1a0._12_4_ + (float)local_1a0._24_4_;
+    local_d4.min.z = (float)local_1a0._28_4_;
+    if ((float)local_1a0._20_4_ <= 0.0) {
+      local_d4.min.x = local_d4.min.x + (float)local_1a0._20_4_;
     }
     else {
-      local_d4.max.x = local_d4.max.x + (float)local_198._12_4_;
+      local_d4.max.x = local_d4.max.x + (float)local_1a0._20_4_;
     }
-    core_setcolid_cpp_SCollisionInfo_ctor_FUN_00537fa0((SCollisionInfo *)(local_198 + 0x4c));
-    local_198._76_4_ = (this_ptr->ray_query).ray_type;
+    core_setcolid_cpp_SCollisionInfo_ctor_FUN_00537fa0((SCollisionInfo *)(local_1a0 + 0x54));
+    local_1a0._84_4_ = (this_ptr->ray_query).ray_type;
     local_148 = (float)(this_ptr->ray_query).laser_type;
     local_144.ray_query.ray_type = (this_ptr->ray_query).laser_color.r;
     local_144.ray_query.laser_type = (this_ptr->ray_query).laser_color.g;
@@ -103,36 +98,35 @@ float __cdecl core_setcolid_cpp_CDemonSet_testCylinderCollision_FUN_00537030(CDe
            (local_144.cylinder_top_y = fVar8, local_144.cylinder_radius = fVar8,
            bounding_box_type =
                 (*((actor->vtable)._ub)->getCollisionType)
-                          (actor,(SCollisionInfo *)(local_198 + 0x4c)),
+                          (actor,(SCollisionInfo *)(local_1a0 + 0x54)),
            bounding_box_type != COLLISION_TYPE_NONE)) {
           core_actor_cpp_CDemonActor_getWorldBoundingBox_FUN_004090f0
                     (actor,&local_144,bounding_box_type,&CStack_bc);
           pCVar10 = &CStack_bc;
-          pfVar12 = (float *)(auStack_fc + 0x10);
+          pCVar11 = &CStack_ec;
           for (iVar9 = 6; iVar9 != 0; iVar9 = iVar9 + -1) {
-            *pfVar12 = (pCVar10->min).x;
-            pCVar10 = (CBoundingBox3D *)((int)pCVar10 + ((uint)bVar14 * -2 + 1) * 4);
-            pfVar12 = pfVar12 + (uint)bVar14 * -2 + 1;
+            (pCVar11->min).x = (pCVar10->min).x;
+            pCVar10 = (CBoundingBox3D *)((int)pCVar10 + ((uint)bVar12 * -2 + 1) * 4);
+            pCVar11 = (CBoundingBox3D *)((int)pCVar11 + ((uint)bVar12 * -2 + 1) * 4);
           }
-          iVar9 = core_box_cpp_CBoundingBox3D_doesBoxIntersect_FUN_0041b660
-                            (&local_d4,(CBoundingBox3D *)(auStack_fc + 0x10));
+          iVar9 = core_box_cpp_CBoundingBox3D_doesBoxIntersect_FUN_0041b660(&local_d4,&CStack_ec);
           if (iVar9 != 0) {
             if (local_144.keyframed_model == (CKeyFramedModelInstance *)0x0) {
               if (bounding_box_type < COLLISION_TYPE_CYLINDER) {
                 if (bounding_box_type == COLLISION_TYPE_MESH) {
-                  (*((actor->vtable)._ub)->getBoundingBox)(actor,(CBoundingBox3D *)&actor->location)
-                  ;
-                  puVar11 = auStack_114;
-                  puVar13 = (uint *)auStack_fc;
+                  orientation_matrix = &actor->orient_matrix;
+                  position = &(actor->location).position;
+                  (*((actor->vtable)._ub)->getBoundingBox)(actor,&CStack_11c);
+                  pCVar10 = &CStack_11c;
+                  pCVar11 = &CStack_104;
                   for (iVar9 = 6; iVar9 != 0; iVar9 = iVar9 + -1) {
-                    *puVar13 = *puVar11;
-                    puVar11 = puVar11 + (uint)bVar14 * -2 + 1;
-                    puVar13 = puVar13 + (uint)bVar14 * -2 + 1;
+                    (pCVar11->min).x = (pCVar10->min).x;
+                    pCVar10 = (CBoundingBox3D *)((int)pCVar10 + ((uint)bVar12 * -2 + 1) * 4);
+                    pCVar11 = (CBoundingBox3D *)((int)pCVar11 + ((uint)bVar12 * -2 + 1) * 4);
                   }
                   iVar9 = core_setcolid_cpp_CDemonSet_testOBBCylinderCollision_FUN_00536cb0
-                                    (this_ptr,(SIntersectXZCylinder *)local_198,
-                                     (CBoundingBox3D *)auStack_fc,(CVector3f *)in_stack_fffffd08,
-                                     (CMatrix3x3f *)in_stack_fffffd0c);
+                                    (this_ptr,(SIntersectXZCylinder *)local_1a0,&CStack_104,position
+                                     ,orientation_matrix);
                   if (iVar9 != 0) {
                     this_ptr->collision_actor = actor;
                   }
@@ -150,37 +144,38 @@ LAB_005379f7:
                 local_144.cylinder_top_y = local_144.cylinder_top_y + (actor->location).position.y;
                 fVar8 = (actor->location).position.x;
                 fVar1 = (actor->location).position.z;
-                if ((local_144.cylinder_bottom_y < (float)local_198._28_4_) &&
-                   ((float)local_198._32_4_ < local_144.cylinder_top_y)) {
-                  fVar2 = fVar8 - (float)local_198._8_4_;
-                  fVar4 = fVar1 - (float)local_198._12_4_;
-                  fVar5 = local_144.cylinder_radius + (float)local_198._24_4_;
+                if ((local_144.cylinder_bottom_y < (float)local_1a0._36_4_) &&
+                   ((float)local_1a0._40_4_ < local_144.cylinder_top_y)) {
+                  fVar2 = fVar8 - (float)local_1a0._16_4_;
+                  fVar4 = fVar1 - (float)local_1a0._20_4_;
+                  fVar5 = local_144.cylinder_radius + (float)local_1a0._32_4_;
                   fVar6 = fVar5 * fVar5;
                   fVar3 = fVar4 * fVar4 + fVar2 * fVar2;
                   if (fVar6 <= fVar3) {
-                    fVar2 = fVar4 * (float)local_198._48_4_ + fVar2 * (float)local_198._44_4_;
+                    fVar2 = fVar4 * (float)local_1a0._56_4_ + fVar2 * (float)local_1a0._52_4_;
                     if (0.0 < fVar2) {
-                      fVar5 = (float)local_198._44_4_ * fVar2 + (float)local_198._8_4_;
+                      fVar5 = (float)local_1a0._52_4_ * fVar2 + (float)local_1a0._16_4_;
                       fVar3 = fVar8 - fVar5;
-                      fVar4 = (float)local_198._48_4_ * fVar2 + (float)local_198._12_4_;
+                      fVar4 = (float)local_1a0._56_4_ * fVar2 + (float)local_1a0._20_4_;
                       fVar2 = fVar1 - fVar4;
                       fVar2 = fVar2 * fVar2 + fVar3 * fVar3;
                       if (fVar2 < fVar6) {
                         fVar2 = SQRT(fVar6 - fVar2);
-                        fVar5 = fVar5 - (float)local_198._44_4_ * fVar2;
-                        fVar4 = fVar4 - (float)local_198._48_4_ * fVar2;
-                        if (ABS((float)local_198._16_4_) <= ABS((float)local_198._20_4_)) {
-                          fVar2 = (fVar4 - (float)local_198._12_4_) / (float)local_198._20_4_;
+                        fVar5 = fVar5 - (float)local_1a0._52_4_ * fVar2;
+                        fVar4 = fVar4 - (float)local_1a0._56_4_ * fVar2;
+                        if (ABS((float)local_1a0._24_4_) <= ABS((float)local_1a0._28_4_)) {
+                          fVar2 = (fVar4 - (float)local_1a0._20_4_) / (float)local_1a0._28_4_;
                         }
                         else {
-                          fVar2 = (fVar5 - (float)local_198._8_4_) / (float)local_198._16_4_;
+                          fVar2 = (fVar5 - (float)local_1a0._16_4_) / (float)local_1a0._24_4_;
                         }
-                        if (((0.0 <= fVar2) && (fVar2 < local_1a0)) && (fVar2 <= 1.0)) {
-                          local_19c = fVar5 - fVar8;
-                          local_198._4_4_ = fVar4 - fVar1;
-                          local_198._0_4_ = 0.0;
+                        if (((0.0 <= fVar2) && (fVar2 < (float)local_1a0._0_4_)) && (fVar2 <= 1.0))
+                        {
+                          local_1a0._4_4_ = fVar5 - fVar8;
+                          local_1a0._12_4_ = fVar4 - fVar1;
+                          local_1a0._8_4_ = 0.0;
                           this_ptr->collision_actor = actor;
-                          local_1a0 = fVar2;
+                          local_1a0._0_4_ = fVar2;
                         }
                       }
                     }
@@ -190,59 +185,57 @@ LAB_005379f7:
                     if (-0.001 < dStack_2a0) {
                       dStack_2a0 = -0.001;
                     }
-                    if ((float)dStack_2a0 < local_1a0) {
-                      local_19c = -fVar2;
-                      local_198._4_4_ = -fVar4;
-                      local_198._0_4_ = 0.0;
+                    if ((float)dStack_2a0 < (float)local_1a0._0_4_) {
+                      local_1a0._4_4_ = -fVar2;
+                      local_1a0._12_4_ = -fVar4;
+                      local_1a0._8_4_ = 0.0;
                       this_ptr->collision_actor = actor;
-                      local_1a0 = (float)dStack_2a0;
+                      local_1a0._0_4_ = (float)dStack_2a0;
                     }
                   }
                 }
               }
               else {
                 if (bounding_box_type != COLLISION_TYPE_CUSTOM) goto LAB_005379f7;
-                CStack_98.x = (float)local_198._8_4_;
-                CStack_98.z = (float)local_198._12_4_;
+                CStack_98.x = (float)local_1a0._16_4_;
+                CStack_98.z = (float)local_1a0._20_4_;
                 CStack_98.y = (float)local_144.keyframed_model;
                 core_actor_cpp_CDemonActor_worldToLocalPoint_FUN_00408de0
                           (actor,&CStack_98,(CVector3f *)(auStack_84 + 4));
-                uVar7 = local_198._20_4_;
-                aCStack_50[0].x = (float)local_198._16_4_;
+                uVar7 = local_1a0._28_4_;
+                aCStack_50[0].x = (float)local_1a0._24_4_;
                 fStack_a4 = (float)auStack_84._4_4_;
-                afStack_a0[(uint)bVar14 * -2] = afStack_7c[(uint)bVar14 * -2];
-                afStack_a0[(uint)bVar14 * -2 + (uint)bVar14 * -2 + 1] =
-                     afStack_7c[(uint)bVar14 * -2 + (uint)bVar14 * -2 + 1];
+                afStack_a0[(uint)bVar12 * -2] = afStack_7c[(uint)bVar12 * -2];
+                afStack_a0[(uint)bVar12 * -2 + (uint)bVar12 * -2 + 1] =
+                     afStack_7c[(uint)bVar12 * -2 + (uint)bVar12 * -2 + 1];
                 aCStack_50[0].z = (float)uVar7;
                 aCStack_50[0].y = 0.0;
                 core_actor_cpp_CDemonActor_inverseTransformVector_FUN_00408d30
                           (actor,aCStack_50,&CStack_68);
                 afStack_7c[2] = CStack_68.x;
-                afStack_7c[(uint)bVar14 * -2 + 3] =
-                     *(float *)((int)&CStack_68 + (uint)bVar14 * -8 + 4);
-                afStack_7c[(uint)bVar14 * -2 + (uint)bVar14 * -2 + 4] =
-                     *(float *)((int)&CStack_68 + (uint)bVar14 * -8 + (uint)bVar14 * -8 + 8);
+                afStack_7c[(uint)bVar12 * -2 + 3] =
+                     *(float *)((int)&CStack_68 + (uint)bVar12 * -8 + 4);
+                afStack_7c[(uint)bVar12 * -2 + (uint)bVar12 * -2 + 4] =
+                     *(float *)((int)&CStack_68 + (uint)bVar12 * -8 + (uint)bVar12 * -8 + 8);
                 core_dtrace_cpp_initIntersectionCylinder_FUN_00473d40
                           (&SStack_258,fStack_a4,afStack_a0[1],afStack_7c[2],fStack_6c,radius,
                            bottom_y - (actor->location).position.y,
                            top_y - (actor->location).position.y);
-                SStack_258.closest_t = local_1a0;
+                SStack_258.closest_t = (float)local_1a0._0_4_;
                 (*((actor->vtable)._ub)->customIntersectCylinderXZ)(actor,&SStack_258);
-                if (SStack_258.push_normal.y < (float)local_198._0_4_) {
-                  local_198._0_4_ = SStack_258.push_normal.y;
-                  in_stack_fffffd0c = &SStack_258.push_normal.z;
-                  in_stack_fffffd08 = actor;
+                if (SStack_258.push_normal.y < (float)local_1a0._8_4_) {
+                  local_1a0._8_4_ = SStack_258.push_normal.y;
                   core_actor_cpp_CDemonActor_transformVector_FUN_00408cf0
-                            (actor,(CVector3f *)in_stack_fffffd0c,(CVector3f *)auStack_84);
+                            (actor,(CVector3f *)&SStack_258.push_normal.z,(CVector3f *)auStack_84);
                   fStack_54 = (float)auStack_84._0_4_;
-                  *(float *)((int)aCStack_50 + (uint)bVar14 * -8) =
-                       afStack_7c[(uint)bVar14 * -2 + -1];
-                  *(float *)((int)aCStack_50 + (uint)bVar14 * -8 + (uint)bVar14 * -8 + 4) =
-                       afStack_7c[(uint)bVar14 * -2 + (uint)bVar14 * -2];
-                  if ((float *)(local_198 + 4) != &fStack_54) {
-                    local_198._4_4_ = fStack_54;
-                    local_198._8_4_ = aCStack_50[0].x;
-                    local_198._12_4_ = aCStack_50[0].y;
+                  *(float *)((int)aCStack_50 + (uint)bVar12 * -8) =
+                       afStack_7c[(uint)bVar12 * -2 + -1];
+                  *(float *)((int)aCStack_50 + (uint)bVar12 * -8 + (uint)bVar12 * -8 + 4) =
+                       afStack_7c[(uint)bVar12 * -2 + (uint)bVar12 * -2];
+                  if ((float *)(local_1a0 + 0xc) != &fStack_54) {
+                    local_1a0._12_4_ = fStack_54;
+                    local_1a0._16_4_ = aCStack_50[0].x;
+                    local_1a0._20_4_ = aCStack_50[0].y;
                   }
                   this_ptr->collision_actor = actor;
                 }
@@ -258,22 +251,22 @@ LAB_005379f7:
               }
               core_dtrace_cpp_initIntersectionCylinder_FUN_00473d40
                         ((SIntersectXZCylinder *)auStack_1fc,
-                         (float)local_198._8_4_ - (actor->location).position.x,
-                         (float)local_198._12_4_ - (actor->location).position.z,
-                         (float)local_198._16_4_,(float)local_198._20_4_,radius,
+                         (float)local_1a0._16_4_ - (actor->location).position.x,
+                         (float)local_1a0._20_4_ - (actor->location).position.z,
+                         (float)local_1a0._24_4_,(float)local_1a0._28_4_,radius,
                          bottom_y - (actor->location).position.y,
                          top_y - (actor->location).position.y);
-              auStack_1fc._0_4_ = local_1a0;
+              auStack_1fc._0_4_ = local_1a0._0_4_;
               core_dmodel_cpp_CKeyFramedModel_intersectCylinder_FUN_0044f580
                         (this_ptr_00,0,(SIntersectXZCylinder *)auStack_1fc,&(actor->orient).vec);
-              if ((float)auStack_1fc._0_4_ < local_1a0) {
-                if (&local_19c != (float *)(auStack_1fc + 4)) {
-                  local_19c = (float)auStack_1fc._4_4_;
-                  local_198._0_4_ = auStack_1fc._8_4_;
-                  local_198._4_4_ = auStack_1fc._12_4_;
+              if ((float)auStack_1fc._0_4_ < (float)local_1a0._0_4_) {
+                if (local_1a0 + 4 != auStack_1fc + 4) {
+                  local_1a0._4_4_ = auStack_1fc._4_4_;
+                  local_1a0._8_4_ = auStack_1fc._8_4_;
+                  local_1a0._12_4_ = auStack_1fc._12_4_;
                 }
                 this_ptr->collision_actor = actor;
-                local_1a0 = (float)auStack_1fc._0_4_;
+                local_1a0._0_4_ = (float)auStack_1fc._0_4_;
               }
             }
           }
@@ -284,22 +277,23 @@ LAB_005379f7:
     }
   }
   if ((float)auStack_1fc._84_4_ <= 1.0) {
-    fVar8 = SQRT(local_19c * local_19c + local_1a0 * local_1a0 + local_1a4 * local_1a4);
+    fVar8 = SQRT((float)local_1a0._4_4_ * (float)local_1a0._4_4_ +
+                 (float)local_1a0._0_4_ * (float)local_1a0._0_4_ + local_1a4 * local_1a4);
     if (0.0 < fVar8) {
       fVar8 = 1.0 / fVar8;
       local_1a4 = local_1a4 * fVar8;
-      local_1a0 = local_1a0 * fVar8;
-      local_19c = local_19c * fVar8;
+      local_1a0._0_4_ = (float)local_1a0._0_4_ * fVar8;
+      local_1a0._4_4_ = (float)local_1a0._4_4_ * fVar8;
     }
     else {
-      local_1a0 = 0.0;
+      local_1a0._0_4_ = 0.0;
       local_1a4 = 0.0;
-      local_19c = 0.0;
+      local_1a0._4_4_ = 0.0;
     }
     if (&this_ptr->collision_normal != (CVector3f *)&local_1a4) {
       (this_ptr->collision_normal).x = local_1a4;
-      (this_ptr->collision_normal).y = local_1a0;
-      (this_ptr->collision_normal).z = local_19c;
+      (this_ptr->collision_normal).y = (float)local_1a0._0_4_;
+      (this_ptr->collision_normal).z = (float)local_1a0._4_4_;
       return (float)auStack_1fc._84_4_;
     }
   }

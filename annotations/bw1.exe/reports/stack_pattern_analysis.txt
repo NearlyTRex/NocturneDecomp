@@ -93,11 +93,11 @@ MEDIUM SEVERITY - May cause decompiler artifacts
     - [stack_alignment] at 00408d6c: AND ESP,0xfffffff8
 
   core_actor.cpp_CDemonActor_getWorldBoundingBox_FUN_00408ec0
-    File: core/actor.cpp, Suspects: 41
+    File: core/actor.cpp, Suspects: 40
     - [alt_frame_pointer] at 0040904a: MOV ESI,ESP
 
   core_actor.cpp_CDemonActor_rayIntersect_FUN_00409170
-    File: core/actor.cpp, Suspects: 38
+    File: core/actor.cpp, Suspects: 39
     - [stack_alignment] at 0040917c: AND ESP,0xfffffff8
 
   core_actor.cpp_CDemonActor_renderTargetPoints_FUN_00409940
@@ -105,11 +105,11 @@ MEDIUM SEVERITY - May cause decompiler artifacts
     - [alt_frame_pointer] at 00409982: MOV EDI,ESP
 
   core_actor.cpp_CDemonActor_getAllowedMeleeAttackTypes_FUN_00409d70
-    File: core/actor.cpp, Suspects: 32
+    File: core/actor.cpp, Suspects: 4
     - [stack_alignment] at 00409d79: AND ESP,0xfffffff8
 
   core_actor.cpp_CDemonActor_processMeleeHit_FUN_00409f20
-    File: core/actor.cpp, Suspects: 90
+    File: core/actor.cpp, Suspects: 66
     - [stack_alignment] at 00409f2c: AND ESP,0xfffffff8
 
   core_actor.cpp_archiveLocalizedString_FUN_0040b560
@@ -171,7 +171,7 @@ MEDIUM SEVERITY - May cause decompiler artifacts
     - [stack_alignment] at 00410115: AND ESP,0xfffffff8
 
   core_baron.cpp_CBaron_renderTransparent_FUN_004101f0
-    File: core/baron.cpp, Suspects: 3
+    File: core/baron.cpp, Suspects: 5
     - [stack_alignment] at 004101f9: AND ESP,0xfffffff8
 
   core_barrier.cpp_CBarrier_getBoundingBox_FUN_004108c0
@@ -268,5 +268,5 @@ CORRELATION: Stack patterns vs suspect counts
 
 Functions with stack patterns tend to have more suspects:
 
-  With stack patterns:    avg 20.8 suspects/function
-  Without stack patterns: avg 4.6 suspects/function
+  With stack patterns:    avg 20.0 suspects/function
+  Without stack patterns: avg 4.5 suspects/function

@@ -1,6 +1,9 @@
 #include "core/actor/demonactortype.h"
+#include "core/skeleton/deformablemodelinstance.h"
 #include "core/svetlana/svetlana.h"
+#include "tests/mocks/core/drawncharacterfixture.h"
 #include "tests/mocks/core/notportedcalls.h"
+#include "tests/mocks/core/renderownersstandin.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/core/testheroarchive.h"
 
@@ -31,7 +34,8 @@ TEST(CSvetlana, Constructors) {
 TEST(CSvetlana, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CSvetlana::setup), void (CSvetlana::*)()>);
     static_assert(std::is_same_v<decltype(&CSvetlana::process), void (CSvetlana::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CSvetlana::renderOpaque), int (CSvetlana::*)()>);
+    static_assert(std::is_same_v<decltype(&CSvetlana::renderOpaque),
+                                 int (CSvetlana::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CSvetlana::getActorType),
                                  const CDemonActorType &(CSvetlana::*)() const>);
     static_assert(
@@ -68,15 +72,43 @@ TEST(CSvetlana, TheFunctionsNotPortedYetQuit) {
     CTestClasses classes;
     CSvetlana hero(classes.get());
     const NotPortedCalls calls = {
-        {"process", [&] { hero.process(0.0F); }},
-        {"renderOpaque", [&] { static_cast<void>(hero.renderOpaque()); }},
         {"getGrabbed", [&] { static_cast<void>(hero.getGrabbed(nullptr, 0)); }},
         {"processDamage", [&] { hero.processDamage(nullptr); }},
-        {"drawWeapon", [&] { hero.drawWeapon(0); }},
-        {"isWeaponDrawn", [&] { static_cast<void>(hero.isWeaponDrawn()); }},
     };
-    EXPECT_EQ(calls.size(), 6U);
+    EXPECT_EQ(calls.size(), 2U);
     expectEachQuitsNotPorted("CSvetlana", calls);
+}
+
+TEST(CSvetlana, HerBladesAreAwayWithHerHeadAheadUntilToldOtherwise) {
+    CTestClasses classes;
+    CSvetlana hero(classes.get());
+    EXPECT_EQ(hero.isWeaponDrawn(), 0);
+    EXPECT_EQ(hero.getHeadTurn(), 0.0F);
+    hero.drawWeapon(2);
+    EXPECT_EQ(hero.isWeaponDrawn(), 1);
+    hero.drawWeapon(0);
+    EXPECT_EQ(hero.isWeaponDrawn(), 0);
+}
+
+class CSvetlanaDrawTest : public CDrawnModelledCharacterFixture<CSvetlana> {
+protected:
+    CSvetlanaDrawTest() {
+        givenDrawableModel("svetlana.dfm", {});
+        character_.getModel().preCache();
+    }
+};
+
+// Her cape and hair, never loaded, are clear, and leave culling on, which her render state puts
+// back.
+TEST_F(CSvetlanaDrawTest, HerBodyIsDrawnAsACharactersIs) {
+    EXPECT_EQ(character_.renderOpaque(render_owners_), 1);
+    EXPECT_TRUE(character_.wasRenderedOpaque());
+}
+
+TEST_F(CSvetlanaDrawTest, HiddenSheIsNotDrawn) {
+    hideEverything();
+    EXPECT_EQ(character_.renderOpaque(render_owners_), 0);
+    EXPECT_FALSE(character_.wasRenderedOpaque());
 }
 
 } // namespace

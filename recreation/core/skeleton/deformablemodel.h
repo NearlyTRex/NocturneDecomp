@@ -4,6 +4,7 @@
 #include "common/math/vector3f.h"
 #include "core/box/boundingbox3d.h"
 #include "core/fwd.h"
+#include "core/skeleton/partvisibility.h"
 #include "engine/fwd.h"
 #include "platform/inputface.h"
 #include "platform/mrgltexturebasic.h"
@@ -102,11 +103,16 @@ public:
                       std::span<common::CVector3i> output) const;
     common::CVector3f *skinSingleVertex(common::CVector3f *output_pos, int lod_index,
                                         int vertex_index, common::CMatrix3x4f *bone_matrices);
-    void rotateVertices(int lod_index, int *input_vertices);
-    void lightVertices(int lod_index, common::CVector3i *skinned_vertices);
-    void initVertexWRecip(int lod_index, common::CVector3i *lod_vertices);
-    void renderParts(int lod_index, int *part_visibility_flags, int *texture_set_indices,
-                     int render_flags, int skip_texture_capture);
+    // The level's skinned vertices into the renderer's buffer, in eye space and on the screen.
+    void rotateVertices(int lod_index, std::span<const common::CVector3i> skinned,
+                        CDemonSet &set) const;
+    // The buffer's vertices of the level coloured by the set's lights.
+    void lightVertices(int lod_index, CDemonSet &set) const;
+    void initVertexWRecip(int lod_index, const SActorRenderOwners &owners) const;
+    // The level drawn from the renderer's buffer, each part as shown, in its texture set.
+    void renderParts(int lod_index, std::span<const EPartVisibility> part_visibility,
+                     std::span<const int> texture_set_indices, int render_flags,
+                     bool skip_texture_capture, const SActorRenderOwners &owners);
     void renderWireframe(int lod_level);
     void renderSkeleton(int color, common::CMatrix3x4f *bone_matrices, int render_flags);
     void renderBones(common::CMatrix3x4f *bone_matrices);
@@ -121,7 +127,8 @@ public:
     float exactRayTrace(int lod_index, common::CVector3f *ray_origin,
                         common::CVector3f *ray_direction, common::CVector3i *skinned_vertices,
                         std::uint8_t *part_visibility_flags);
-    int selectLOD(CBoundingBox3D *bounding_box);
+    [[nodiscard]] int selectLOD(const CBoundingBox3D &bounding_box,
+                                const SActorRenderOwners &owners) const;
     void shatter(common::CVector3f *center_position, common::CVector3f *orientation_vector,
                  int lod_index, common::CVector3i *skinned_vertices, int *part_visibility_flags,
                  int *texture_set_indices);
@@ -166,6 +173,7 @@ private:
     void computeFarthestChildBones();
     void computePartDominantBones();
     int computeBoneDominantPart(int bone_index);
+    [[nodiscard]] std::size_t getVertexCount(int lod_index) const;
 
     SDeformableModelOwners owners_;
     std::string model_filename_;

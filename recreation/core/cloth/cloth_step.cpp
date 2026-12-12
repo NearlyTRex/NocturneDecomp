@@ -71,7 +71,6 @@ void CCloth::process(const common::CVector3f &position, const common::CVector3f 
 
 // The original also keeps each point's last position, which nothing reads.
 // deferred: a point held by a bone's end, at the bone's end, with CCloth::grabCloth
-// deferred: the model's vertices at the points, with CCloth::render
 // unverified: the pins' skinned sums, not run against the original with a model
 // nocedit 0x0043abb0
 void CCloth::step(const common::CVector3f &position, const common::CVector3f &euler,
@@ -169,6 +168,7 @@ void CCloth::step(const common::CVector3f &position, const common::CVector3f &eu
         }
     }
     applyFriction();
+    movePointsToModel();
 }
 
 void CCloth::followBones(const CDeformableModelInstance &model) {

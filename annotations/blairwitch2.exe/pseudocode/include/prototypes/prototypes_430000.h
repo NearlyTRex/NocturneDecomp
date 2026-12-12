@@ -184,7 +184,7 @@ int __cdecl core_conveyor_cpp_CConveyor_renderOpaque_FUN_00438760(CConveyor *thi
 void __cdecl core_conveyor_cpp_CConveyor_renderBackground_FUN_00438770(CConveyor *this_ptr);
 void __cdecl core_conveyor_cpp_CConveyor_archive_FUN_00438780(CConveyor *this_ptr);
 ECollisionType __cdecl core_conveyor_cpp_CConveyor_getCollisionType_FUN_00438820(CConveyor *this_ptr,SCollisionInfo *collision_info);
-CBoundingBox3D * __cdecl core_conveyor_cpp_CConveyor_getBoundingBox_FUN_00438830(CConveyor *this_ptr,CBoundingBox3D *out_box);
+CBoundingBox3D * __stack_esi core_conveyor_cpp_CConveyor_getBoundingBox_FUN_00438830(CConveyor *this_ptr,CBoundingBox3D *out_box);
 CConveyor * __cdecl core_conveyor_cpp_CConveyor_dtor_FUN_004388b0(CConveyor *this_ptr,uint flags);
 CPlatform * __cdecl core_conveyor_cpp_CPlatform_dtor_FUN_00438920(CPlatform *this_ptr,uint flags);
 CCourse * __cdecl core_course_cpp_CCourse_ctor_FUN_00438a50(CCourse *this_ptr);

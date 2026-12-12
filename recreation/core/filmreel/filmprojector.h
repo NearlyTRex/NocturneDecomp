@@ -14,7 +14,7 @@ public:
 
     void setup() override;
     void process(float delta_time) override;
-    int renderOpaque() override;
+    int renderOpaque(const SActorRenderOwners &owners) override;
     CBoundingBox3D *getBoundingBox(CBoundingBox3D *out_box) override;
     [[nodiscard]] const CDemonActorType &getActorType() const override;
     void archive(CActorArchive &actor_archive) override;

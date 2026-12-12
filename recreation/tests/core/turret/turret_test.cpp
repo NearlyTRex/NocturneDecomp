@@ -27,7 +27,8 @@ TEST(CTurret, Constructors) {
 TEST(CTurret, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CTurret::setup), void (CTurret::*)()>);
     static_assert(std::is_same_v<decltype(&CTurret::process), void (CTurret::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CTurret::renderOpaque), int (CTurret::*)()>);
+    static_assert(std::is_same_v<decltype(&CTurret::renderOpaque),
+                                 int (CTurret::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CTurret::getBoundingBox),
                                  CBoundingBox3D *(CTurret::*)(CBoundingBox3D *)>);
     static_assert(std::is_same_v<decltype(&CTurret::canPickup), int (CTurret::*)(CDemonActor *)>);

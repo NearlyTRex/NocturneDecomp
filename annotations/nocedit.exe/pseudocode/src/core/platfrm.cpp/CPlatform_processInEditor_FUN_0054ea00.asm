@@ -509,7 +509,7 @@ section .text
     PUSH EAX                            ; 0054ef7f
     LEA ESI,[ESP + 0x268]               ; 0054ef80
     CALL core_xform.cpp_matrixToQuaternion_FUN_005f7420 ; 0054ef87
-        ;   XREF to: 005f7420 (UNCONDITIONAL_CALL)  ; CQuaternion4f * core_xform.cpp_matrixToQuaternion_FUN_005f7420(CMatrix3x3f * matrix_in, CQuaternion4f * quat_out)
+        ;   XREF to: 005f7420 (UNCONDITIONAL_CALL)  ; CQuaternion4f * core_xform.cpp_matrixToQuaternion_FUN_005f7420(CMatrix3x4f * matrix_in, CQuaternion4f * quat_out)
     LEA ESI,[ESP + 0x268]               ; 0054ef8c
     ADD ESP,0x4                         ; 0054ef93
     LEA EAX,[ESP + 0xcc]                ; 0054ef96
@@ -548,7 +548,7 @@ section .text
     PUSH EAX                            ; 0054f033
     LEA ESI,[ESP + 0x228]               ; 0054f034
     CALL core_xform.cpp_matrixToQuaternion_FUN_005f7420 ; 0054f03b
-        ;   XREF to: 005f7420 (UNCONDITIONAL_CALL)  ; CQuaternion4f * core_xform.cpp_matrixToQuaternion_FUN_005f7420(CMatrix3x3f * matrix_in, CQuaternion4f * quat_out)
+        ;   XREF to: 005f7420 (UNCONDITIONAL_CALL)  ; CQuaternion4f * core_xform.cpp_matrixToQuaternion_FUN_005f7420(CMatrix3x4f * matrix_in, CQuaternion4f * quat_out)
     LEA ESI,[ESP + 0x228]               ; 0054f040
     LEA EDI,[EBX + 0x344]               ; 0054f047
     JMP 0x0060f58b                      ; 0054f04d

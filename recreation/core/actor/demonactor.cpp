@@ -3,11 +3,14 @@
 #include "common/error/error.h"
 #include "common/text/ascii.h"
 #include "common/text/textscanner.h"
+#include "core/actor/actor.h"
 #include "core/actor/actor_functions.h"
 #include "core/actor/actorarchive.h"
+#include "core/actor/actorsounds.h"
 #include "core/actor/demonactortype.h"
 #include "core/actor/savetext.h"
 #include "core/box/boundingbox3d.h"
+#include "core/path/pathmap.h"
 
 #include <format>
 #include <optional>
@@ -57,19 +60,82 @@ STag readTag(common::CTextScanner &scanner, char brace) {
 constinit const CDemonActorType CDemonActor::kType =
     makeActorType("CDemonActor", nullptr, nullptr, kVersion);
 
-// deferred: the defaults the constructor gives the orientation's matrix, and the platform,
-//   rendering (but for the transparency) and footstep fields, with the steps that read them
+// deferred: the defaults the constructor gives the orientation's matrix, and the rendering (but
+//   for the transparency) fields, with the steps that read them
+// deferred: the bloody trail's timer and colour, with CGore::findBloodTypeAtPosition
 // nocedit 0x004088b0
 // bw1 0x004085c0
 // bw3 0x00408600
+CDemonActor::CDemonActor(const CActor &classes)
+    : sounds_(&classes.getSounds()), set_(&classes.getSet()) {}
+
 CDemonActor::CDemonActor() = default;
 
-// The original also marked the actor freed, for the editor build's check of actor pointers.
+IActorSounds &CDemonActor::getSounds() const {
+    if (sounds_ == nullptr) {
+        common::displayErrorAndQuit(
+            std::format("{} plays no sounds until its constructor is ported", actor_name_));
+    }
+    return *sounds_;
+}
+
+IActorSet &CDemonActor::getSet() const {
+    if (set_ == nullptr) {
+        common::displayErrorAndQuit(
+            std::format("{} is in no set until its constructor is ported", actor_name_));
+    }
+    return *set_;
+}
+
+// nocedit 0x00408f60
+// nocturne 0x0040a2e0
+// bw1 0x00408c20
+// bw2 0x00408e50
+// bw3 0x00408c60
+std::uint32_t CDemonActor::playSound(char *sound_name) {
+    return getSounds().playActorSound(this, sound_name, location_.position);
+}
+
+// nocedit 0x00408f80
+// nocturne 0x0040a300
+// bw1 0x00408c40
+// bw2 0x00408e70
+// bw3 0x00408c80
+std::uint32_t CDemonActor::playAmbientSound(char *sound_name) {
+    return getSounds().playTrackedActorSound(this, sound_name, &location_.position);
+}
+
+// nocedit 0x00408fa0
+// nocturne 0x0040a320
+// bw1 0x00408c60
+// bw2 0x00408e90
+// bw3 0x00408ca0
+std::uint32_t CDemonActor::playSoundWithDelay(char *sound_name, float delay) {
+    return getSounds().playActorPositionalSoundWithDelay(this, sound_name, location_.position,
+                                                         delay);
+}
+
+// nocedit 0x00408fd0
+// nocturne 0x0040a350
+// bw1 0x00408c90
+// bw2 0x00408ec0
+// bw3 0x00408cd0
+std::uint32_t CDemonActor::playAmbientSoundWithDelay(char *sound_name, float delay) {
+    return getSounds().playTrackedActorSoundWithDelay(this, sound_name, &location_.position, delay);
+}
+
+// Its sounds stay where it last was instead of following what is freed: the decomp's
+// ACTOR_DELETE (actor_delete.h nocturne_actor_delete_unbind_sounds). The original also marked
+// the actor freed, for the editor build's check of actor pointers.
 // nocedit 0x00408a30
 // bw1 0x00408730
 // bw2 0x00408930
 // bw3 0x00408770
-CDemonActor::~CDemonActor() = default;
+CDemonActor::~CDemonActor() {
+    if (sounds_ != nullptr) {
+        sounds_->unbindActorSounds(*this);
+    }
+}
 
 // nocedit 0x00408b90
 std::string_view CDemonActor::getActorClassName() const {
@@ -101,11 +167,21 @@ void CDemonActor::setOrientation(const common::CVector3f &orientation) {
 }
 
 // The original also checks the actor is one it made, which an object always is.
-// deferred: clearing the blood effect timer, with handleFootstep
-// deferred: bringing the path map up to the actor's position, with CPathMap::findPathWithRetry
+// deferred: clearing the blood effect timer, with CGore::findBloodTypeAtPosition, which the
+//   footsteps' bloody trail starts from
 // nocedit 0x00408bb0
 void CDemonActor::setup() {
     updateOrientationMatrix();
+    if (CPathMap *path_map = getPathMap()) {
+        path_map->updateIfNeeded(location_.position, true);
+    }
+}
+
+// An actor keeps no path map unless it is a hero or NPC. The original also checked the actor for
+// corruption first.
+// nocedit 0x004090a0
+CPathMap *CDemonActor::getPathMap() {
+    return nullptr;
 }
 
 // The editor build also checked the actor for corruption first; retail doesn't.
@@ -138,6 +214,21 @@ common::CVector3f *CDemonActor::transformVector(common::CVector3f *output,
     return output;
 }
 
+// nocedit 0x00408ea0
+// nocturne 0x0040a220
+// bw1 0x00408b00
+// bw2 0x00408d30
+// bw3 0x00408b40
+common::CVector3f *CDemonActor::inverseTransformVector(common::CVector3f *output_vector,
+                                                       common::CVector3f *input_vector) {
+    *output_vector = orientation_matrix_.transformVectorTranspose(*input_vector);
+    return output_vector;
+}
+
+const common::CMatrix3x3f &CDemonActor::getOrientationMatrix() const {
+    return orientation_matrix_;
+}
+
 // An actor with no shape of its own takes up a box eight across and eight high, standing on its
 // feet.
 // nocedit 0x00408c70
@@ -157,10 +248,18 @@ CBoundingBox3D *CDemonActor::getBoundingBox(CBoundingBox3D *out_box) {
 // bw3 0x004096e0
 void CDemonActor::updateCollisionData(CDemonSet & /*set*/) {}
 
+// An actor with nothing of its own to do in a frame does nothing. nocedit checked the actor's
+// pointers here; retail's are empty.
+// nocedit 0x00408a80
+// bw1 0x00408760
+// bw2 0x00408980
+// bw3 0x004087a0
+void CDemonActor::process(float /*delta_time*/) {}
+
 // Most actors draw nothing opaque or tinted, and say so. Retail's are empty; nocedit's checked the
 // actor's pointers.
 // nocedit 0x00408aa0
-int CDemonActor::renderOpaque() {
+int CDemonActor::renderOpaque(const SActorRenderOwners & /*owners*/) {
     return 0;
 }
 
@@ -168,7 +267,7 @@ int CDemonActor::renderOpaque() {
 // bw1 0x00408790
 // bw2 0x004089b0
 // bw3 0x004087d0
-int CDemonActor::renderTransparent() {
+int CDemonActor::renderTransparent(const SActorRenderOwners & /*owners*/) {
     return 0;
 }
 
@@ -178,6 +277,26 @@ int CDemonActor::renderTransparent() {
 // bw2 0x004089c0
 // bw3 0x004087e0
 void CDemonActor::renderBackground(int /*layer_flag*/, const SActorRenderOwners & /*owners*/) {}
+
+// Most actors can't be picked up. Retail's is a bare 0; nocedit's checked the actor's pointers.
+// nocedit 0x00409000
+int CDemonActor::canPickup(CDemonActor * /*picker*/) {
+    return 0;
+}
+
+// Only characters move. Retail's is a bare 0; nocedit's checked the actor's pointers.
+// nocedit 0x00409f20
+int CDemonActor::isInMotion() {
+    return 0;
+}
+
+// nocedit 0x0040c720
+// bw1 0x0040c5a0
+// bw2 0x0040c890
+// bw3 0x0040c7e0
+int CDemonActor::shouldIgnoreForTargeting() {
+    return 0;
+}
 
 // nocedit 0x00408ec0
 // bw1 0x00408b40
@@ -190,6 +309,19 @@ common::CVector3f *CDemonActor::localToWorldPoint(common::CVector3f *output_worl
                            .y = turned.y + location_.position.y,
                            .z = turned.z + location_.position.z};
     return output_world_point;
+}
+
+// nocedit 0x00408f10
+// bw1 0x00408bb0
+// bw2 0x00408de0
+// bw3 0x00408bf0
+common::CVector3f *CDemonActor::worldToLocalPoint(common::CVector3f *output_local_point,
+                                                  common::CVector3f *input_world_point) {
+    const common::CVector3f moved{.x = input_world_point->x - location_.position.x,
+                                  .y = input_world_point->y - location_.position.y,
+                                  .z = input_world_point->z - location_.position.z};
+    *output_local_point = orientation_matrix_.transformVectorTranspose(moved);
+    return output_local_point;
 }
 
 EActorLifecycleState CDemonActor::getLifecycleState() const {
@@ -254,6 +386,14 @@ int CDemonActor::getProcessOrder() const {
 
 void CDemonActor::setProcessOrder(int process_order) {
     process_order_ = process_order;
+}
+
+int CDemonActor::getListIndex() const {
+    return list_index_;
+}
+
+void CDemonActor::setListIndex(int list_index) {
+    list_index_ = list_index;
 }
 
 bool CDemonActor::isProcessDisabled() const {

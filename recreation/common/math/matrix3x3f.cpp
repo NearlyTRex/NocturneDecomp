@@ -1,5 +1,6 @@
 #include "common/math/matrix3x3f.h"
 
+#include "common/math/extendedfloat.h"
 #include "common/math/math.h"
 
 #include <cmath>
@@ -22,10 +23,13 @@ CVector3f narrow(double x, double y, double z) {
     return {.x = static_cast<float>(x), .y = static_cast<float>(y), .z = static_cast<float>(z)};
 }
 
-// The original's sum order: y and x first, then z.
-double dot(const std::array<double, 3> &row, const CVector3f &v) {
-    return ((static_cast<double>(v.y) * row[1]) + (static_cast<double>(v.x) * row[0])) +
-           (static_cast<double>(v.z) * row[2]);
+// The original's sum order: y and x first, then z. The first sum is held at the x87's precision,
+// which a double rounds differently where the parts nearly cancel.
+float dot(const std::array<double, 3> &row, const CVector3f &v) {
+    const auto part = [](float component, double element) {
+        return CExtendedFloat(static_cast<double>(component) * element);
+    };
+    return ((part(v.y, row[1]) + part(v.x, row[0])) + part(v.z, row[2])).toFloat();
 }
 
 } // namespace
@@ -60,7 +64,7 @@ void CMatrix3x3f::buildRotationMatrix(const CVector3f &euler_angles) {
 // bw3 0x0045b800
 CVector3f CMatrix3x3f::transformVector(const CVector3f &input) const {
     const Rows3x3d rows = widen(m);
-    return narrow(dot(rows[0], input), dot(rows[1], input), dot(rows[2], input));
+    return {.x = dot(rows[0], input), .y = dot(rows[1], input), .z = dot(rows[2], input)};
 }
 
 // nocedit 0x00472030
@@ -72,7 +76,7 @@ CVector3f CMatrix3x3f::transformVectorTranspose(const CVector3f &input) const {
     const std::array<double, 3> column_x = {rows[0][0], rows[1][0], rows[2][0]};
     const std::array<double, 3> column_y = {rows[0][1], rows[1][1], rows[2][1]};
     const std::array<double, 3> column_z = {rows[0][2], rows[1][2], rows[2][2]};
-    return narrow(dot(column_x, input), dot(column_y, input), dot(column_z, input));
+    return {.x = dot(column_x, input), .y = dot(column_y, input), .z = dot(column_z, input)};
 }
 
 // nocedit 0x00472160

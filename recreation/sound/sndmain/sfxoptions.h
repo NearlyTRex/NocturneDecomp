@@ -33,6 +33,8 @@ public:
     // Seconds before the sound starts; kAutoDelay, the original's travel time, starts it at once.
     double delay_remaining = kAutoDelay;
     std::uint32_t flags = 0;
+    // Whoever started the sound, which only unbindSfx reads.
+    const void *user_data = nullptr;
     double playback_position = 0.0;
     EPlaybackPosType playback_position_type = EPlaybackPosType::Samples;
 

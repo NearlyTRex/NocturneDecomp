@@ -35,7 +35,7 @@ void __cdecl CLightPis::updateBeamLight(CLightPis *this_ptr);
 
 // Original: core_lightpis.cpp_CLightPis_getMuzzlePoint_FUN_005018c0
 // Address: 005018c0
-CVector3f * __cdecl CLightPis::getMuzzlePoint(CLightPis *this_ptr,CVector3f *out_point);
+CVector3f * __stack_esi CLightPis::getMuzzlePoint(CLightPis *this_ptr,CVector3f *out_point);
 
 // Original: core_lightpis.cpp_CLightPis_fire_FUN_00501a70
 // Address: 00501a70

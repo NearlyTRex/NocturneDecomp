@@ -1,5 +1,6 @@
 #include "core/actor/demonactortype.h"
 #include "core/haystack/haystack.h"
+#include "tests/mocks/core/actorrenderfixture.h"
 #include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/core/testheroarchive.h"
@@ -31,7 +32,8 @@ TEST(CHaystack, Constructors) {
 TEST(CHaystack, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CHaystack::setup), void (CHaystack::*)()>);
     static_assert(std::is_same_v<decltype(&CHaystack::process), void (CHaystack::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CHaystack::renderOpaque), int (CHaystack::*)()>);
+    static_assert(std::is_same_v<decltype(&CHaystack::renderOpaque),
+                                 int (CHaystack::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CHaystack::getActorType),
                                  const CDemonActorType &(CHaystack::*)() const>);
     static_assert(
@@ -66,14 +68,28 @@ TEST(CHaystack, TheFunctionsNotPortedYetQuit) {
     CTestClasses classes;
     CHaystack hero(classes.get());
     const NotPortedCalls calls = {
-        {"process", [&] { hero.process(0.0F); }},
-        {"renderOpaque", [&] { static_cast<void>(hero.renderOpaque()); }},
         {"processDamage", [&] { hero.processDamage(nullptr); }},
-        {"drawWeapon", [&] { hero.drawWeapon(0); }},
-        {"isWeaponDrawn", [&] { static_cast<void>(hero.isWeaponDrawn()); }},
     };
-    EXPECT_EQ(calls.size(), 5U);
+    EXPECT_EQ(calls.size(), 1U);
     expectEachQuitsNotPorted("CHaystack", calls);
+}
+
+class CHaystackDrawTest : public CActorRenderFixture {
+protected:
+    CHaystackDrawTest() {
+        placeInView(hero_);
+        markBoxUntested();
+    }
+
+    CTestClasses classes_;
+    CHaystack hero_{classes_.get()};
+};
+
+// He is drawn as a character is: hidden, his box is tested and he is left out.
+TEST_F(CHaystackDrawTest, HaystackIsDrawnAsACharacter) {
+    hideEverything();
+    EXPECT_EQ(hero_.renderOpaque(render_owners_), 0);
+    EXPECT_TRUE(boxTested());
 }
 
 } // namespace

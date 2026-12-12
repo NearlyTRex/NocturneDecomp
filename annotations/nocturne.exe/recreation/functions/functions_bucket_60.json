@@ -3323,8 +3323,8 @@
     "cls":"CCharacter",
     "conv":"__cdecl",
     "instructions":19,
-    "method":"isOnGround",
-    "name":"core_charactr.cpp_CCharacter_isOnGround_FUN_00425960",
+    "method":"needsPhysicsUpdate",
+    "name":"core_charactr.cpp_CCharacter_needsPhysicsUpdate_FUN_00425960",
     "receiver":true,
     "ret":{
       "kind":"builtin",
@@ -4111,8 +4111,8 @@
       "005a45a8"
     ],
     "instructions":46,
-    "method":"canLookAt",
-    "name":"core_charactr.cpp_CCharacter_canLookAt_FUN_00429fe0",
+    "method":"isInMotion",
+    "name":"core_charactr.cpp_CCharacter_isInMotion_FUN_00429fe0",
     "receiver":true,
     "ret":{
       "kind":"builtin",
@@ -21701,18 +21701,18 @@
     "name":"core_xform.cpp_quaternionToEulerAnglesZYX_FUN_0055d5e0",
     "params":[
       {
-        "name":"quat_in",
+        "name":"euler_out",
         "type":{
           "kind":"class",
-          "name":"CQuaternion4f",
+          "name":"CVector3f",
           "ptr":1
         }
       },
       {
-        "name":"vector_out",
+        "name":"quat_in",
         "type":{
           "kind":"class",
-          "name":"CVector3f",
+          "name":"CQuaternion4f",
           "ptr":1
         }
       }

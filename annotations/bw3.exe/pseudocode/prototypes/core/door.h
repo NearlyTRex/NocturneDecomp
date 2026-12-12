@@ -51,7 +51,7 @@ void __cdecl CDoor::renderBackground(CDoor *this_ptr,int layer_flag);
 
 // Original: core_door.cpp_CDoor_getBoundingBox_FUN_00464bd0
 // Address: 00464bd0
-CBoundingBox3D * __cdecl CDoor::getBoundingBox(CDoor *this_ptr,CBoundingBox3D *out_box);
+CBoundingBox3D * __stack_esi CDoor::getBoundingBox(CDoor *this_ptr,CBoundingBox3D *out_box);
 
 // Original: core_door.cpp_CDoor_getHandlePosition_FUN_00464c10
 // Address: 00464c10

@@ -15,7 +15,7 @@ public:
 
     void setup() override;
     void process(float delta_time) override;
-    int renderOpaque() override;
+    int renderOpaque(const SActorRenderOwners &owners) override;
     ECollisionType getCollisionType(SCollisionInfo *collision_info) override;
     int getTargetPoints(common::CVector3f *out_points_array) override;
     [[nodiscard]] const CDemonActorType &getActorType() const override;

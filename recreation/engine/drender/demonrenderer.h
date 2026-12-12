@@ -36,6 +36,8 @@ public:
 
     // The buffer the polygons' corners index.
     [[nodiscard]] std::span<platform::SRenderVertex> getVertexBuffer() const;
+    // The projection's scale, in 16.16: the original's g_ProjectionScale.
+    [[nodiscard]] int getProjectionScale() const;
 
     // The buffer's corners filled in the active render colour where they are nearer than the
     // depth already there, writing their depth; nothing for a polygon facing away while plane
@@ -62,7 +64,9 @@ public:
     void renderSolidTexturedPoly(SMRGLPrimitivePoly *poly);
     // Blends against the screen, and skips a polygon wholly past a side of the view.
     void renderDestReadBlendPoly(const platform::SMRGLPrimitiveQuad &poly);
-    void renderVertexAlphaDirect(platform::SMRGLHeaderPrimitive *prim);
+    // Skips a polygon facing away while plane culling is on, or wholly past a side of the view,
+    // and blends the buffer's corners by their own colour and alpha.
+    void renderVertexAlphaDirect(const platform::SMRGLHeaderPrimitive &prim);
     void renderVertexAlphaPoly(SMRGLPrimitivePoly *poly);
     void renderBlendedDirect(platform::SMRGLHeaderPrimitive *prim);
     // Blends against the screen by the render alpha, lit by its corners' colours, testing the
@@ -144,7 +148,8 @@ public:
     // the polygons facing the camera to the hardware renderer as one list.
     void renderQuadBatch(std::span<const platform::SMRGLPrimitiveQuad> primitives,
                          int render_flags);
-    void renderFaceList(platform::SInputFace *face_array, int face_count, int render_flags);
+    // As renderQuadBatch, for triangles with their own 0.16 texture coordinates.
+    void renderFaceList(std::span<const platform::SInputFace> faces, int render_flags);
     // The triangle with its own 0.16 texture coordinates, through the perspective scanline; -1
     // takes kDefaultTexturedFlags. While capturing it is kept instead.
     void renderTexturedFace(const platform::SInputFace &face, int render_flags);
@@ -158,8 +163,12 @@ public:
     // Makes the texture current for the polygons that follow; while capturing it is kept for the
     // triangles that follow it.
     void captureTexture(platform::SMRGLTextureBasic &texture);
+    // Makes the texture current, loading it, without keeping it while capturing.
+    void selectTexture(platform::SMRGLTextureBasic &texture);
     // The texture made current last: its texels and palette are the cache's own.
     [[nodiscard]] const SCurrentTexture &getSelectedTexture() const;
+    // No texture current: no texels and no alpha.
+    void clearSelectedTexture();
     // Makes the texture current again and hands the hardware renderer it with this palette, as
     // just loaded.
     void updateTexture(platform::SMRGLTextureBasic &texture, std::span<std::uint8_t> palette);

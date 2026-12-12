@@ -10,21 +10,19 @@ float __cdecl core_zombie_cpp_getObjectHeightScale_FUN_005ba730(CDemonActor *act
 
 {
   int iVar1;
-  float unaff_ESI;
-  uint *puVar2;
-  CBoundingBox3D *unaff_EDI;
-  uint *puVar3;
+  CBoundingBox3D *pCVar2;
+  float *pfVar3;
   byte bVar4;
-  float afStackY_1000 [1002];
+  float afStackY_1008 [1004];
+  float fStack_50;
+  float fStack_4c;
   float fStack_48;
   float fStack_44;
   float fStack_40;
   float fStack_3c;
-  float fStack_38;
-  float fStack_34;
-  float fStack_18;
-  float fStack_14;
-  float fStack_10;
+  CBoundingBox3D CStack_38;
+  float fStack_20;
+  float afStack_1c [4];
   float fStack_c;
   uint uStack_8;
   
@@ -33,21 +31,20 @@ float __cdecl core_zombie_cpp_getObjectHeightScale_FUN_005ba730(CDemonActor *act
   if (actor == (CDemonActor *)0x0) {
     return 1.0;
   }
-  (*((actor->vtable)._ub)->getBoundingBox)(actor,unaff_EDI);
-  puVar2 = (uint *)&stack0xffffffd0;
-  puVar3 = (uint *)&stack0xffffffb0;
+  (*((actor->vtable)._ub)->getBoundingBox)(actor,&CStack_38);
+  pCVar2 = &CStack_38;
+  pfVar3 = &stack0xffffffb0;
   for (iVar1 = 6; iVar1 != 0; iVar1 = iVar1 + -1) {
-    *puVar3 = *puVar2;
-    puVar2 = puVar2 + (uint)bVar4 * -2 + 1;
-    puVar3 = puVar3 + (uint)bVar4 * -2 + 1;
+    *pfVar3 = (pCVar2->min).x;
+    pCVar2 = (CBoundingBox3D *)((int)pCVar2 + ((uint)bVar4 * -2 + 1) * 4);
+    pfVar3 = pfVar3 + (uint)bVar4 * -2 + 1;
   }
-  fStack_18 = fStack_3c - fStack_48;
-  fStack_14 = fStack_38 - fStack_44;
-  fStack_10 = fStack_34 - fStack_40;
-  fStack_c = fStack_3c - fStack_48;
-  *(uint *)((int)&stack0xfffffff8 + (uint)bVar4 * -8) =
-       *(uint *)((int)&stack0xffffffec + (uint)bVar4 * -8);
-  *(uint *)(&stack0xfffffffc + (uint)bVar4 * -8 + (uint)bVar4 * -8) =
-       *(uint *)((int)&stack0xfffffff0 + (uint)bVar4 * -8 + (uint)bVar4 * -8);
-  return unaff_ESI * (float)0.5 + 1.0;
+  fStack_20 = fStack_44 - fStack_50;
+  afStack_1c[0] = fStack_40 - fStack_4c;
+  afStack_1c[1] = fStack_3c - fStack_48;
+  afStack_1c[2] = fStack_44 - fStack_50;
+  afStack_1c[(uint)bVar4 * -2 + 3] = afStack_1c[(uint)bVar4 * -2];
+  afStack_1c[(uint)bVar4 * -2 + (uint)bVar4 * -2 + 4] =
+       afStack_1c[(uint)bVar4 * -2 + (uint)bVar4 * -2 + 1];
+  return fStack_c * (float)0.5 + 1.0;
 }

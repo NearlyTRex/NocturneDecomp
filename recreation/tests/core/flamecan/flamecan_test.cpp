@@ -27,8 +27,10 @@ TEST(CFlameCan, Constructors) {
 TEST(CFlameCan, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CFlameCan::setup), void (CFlameCan::*)()>);
     static_assert(std::is_same_v<decltype(&CFlameCan::process), void (CFlameCan::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CFlameCan::renderOpaque), int (CFlameCan::*)()>);
-    static_assert(std::is_same_v<decltype(&CFlameCan::renderTransparent), int (CFlameCan::*)()>);
+    static_assert(std::is_same_v<decltype(&CFlameCan::renderOpaque),
+                                 int (CFlameCan::*)(const SActorRenderOwners &)>);
+    static_assert(std::is_same_v<decltype(&CFlameCan::renderTransparent),
+                                 int (CFlameCan::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CFlameCan::getBoundingBox),
                                  CBoundingBox3D *(CFlameCan::*)(CBoundingBox3D *)>);
     static_assert(std::is_same_v<decltype(&CFlameCan::getCollisionType),

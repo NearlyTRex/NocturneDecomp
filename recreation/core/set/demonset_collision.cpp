@@ -4,6 +4,8 @@
 #include "core/actor/demonactor.h"
 #include "core/actor/notported.h"
 #include "core/box/boundingbox3d.h"
+#include "core/charactr/character.h"
+#include "core/charactr/damageinfo.h"
 #include "core/dtrace/demonraytrace.h"
 #include "core/set/demonset.h"
 
@@ -20,16 +22,18 @@ constexpr float kFromRayStart = -1.0F;
 
 } // namespace
 
-// Rays meet the collidable actors.
-// deferred: the actors ignored, collision with characters, exact collisions and the ray type
-//   cleared, with ignore, enableCollision, skipExactCollisions and setRayType
+// Rays meet the collidable actors, none passed by, and their exact triangles.
+// deferred: the ray type cleared, with setRayType
 // nocedit 0x00574180
 // nocturne 0x00511750
 // bw1 0x00559220
 // bw2 0x00537e00
 // bw3 0x0053ebe0
 void CDemonSet::init() {
-    rays_meet_actors_ = true;
+    ray_state_.rays_meet_actors = true;
+    ray_state_.ignored.clear();
+    ray_state_.characters_passed = false;
+    ray_state_.skip_exact_collisions = false;
 }
 
 // Rays pass through every actor until init.
@@ -39,7 +43,8 @@ void CDemonSet::init() {
 // bw2 0x00537e90
 // bw3 0x0053ec70
 void CDemonSet::disableIgnore() {
-    rays_meet_actors_ = false;
+    ray_state_.rays_meet_actors = false;
+    ray_state_.ignored.clear();
 }
 
 // The point's height, from a ray up through it from a unit below it to 150 above: where the ray
@@ -81,14 +86,15 @@ bool CDemonSet::testLineOcclusion(const common::CVector3f &start_pos,
 }
 
 // How far along the ray, up to max_t, it first meets a collidable actor; max_t when it meets
-// none, or while rays pass through actors, and 0 for a max_t of 0 or less. An actor whose
-// collision type is none is passed over.
+// none, or while rays pass through actors, and 0 for a max_t of 0 or less. An actor the set
+// passes by, or whose collision type is none, is passed over.
 // deferred: the met actor, its part and bone cleared, then kept with its normal and its ground
 //   type for the set's, with the collision's callers
-// deferred: the actors the set ignores, and characters while collision with them is on, passed
-//   over, with ignore and enableCollision
 // deferred: each actor's test against the ray, from min_t to the nearest met so far, with
 //   CDemonActor::rayIntersect
+// deferred: the deformable or keyframed model the actor's test fills into its collision info
+//   for the ray to meet, and the set's ray type, with CDemonActor::rayIntersect and
+//   CDemonSet::setRayType
 // nocedit 0x00572a10
 // nocturne 0x0050ffe0
 // bw1 0x005578b0
@@ -96,13 +102,16 @@ bool CDemonSet::testLineOcclusion(const common::CVector3f &start_pos,
 // bw3 0x0053d270
 float CDemonSet::raycastAgainstActors(float /*min_t*/, const common::CVector3f & /*ray_origin*/,
                                       const common::CVector3f & /*ray_target*/, float max_t) const {
-    if (!rays_meet_actors_) {
+    if (!ray_state_.rays_meet_actors) {
         return max_t;
     }
     if (max_t <= 0.0F) {
         return 0.0F;
     }
     for (CDemonActor *actor : collidable_actors_) {
+        if (isActorIgnored(*actor)) {
+            continue;
+        }
         SCollisionInfo collision_info;
         if (actor->getCollisionType(&collision_info) != ECollisionType::kNone) {
             quitNotPorted("CDemonActor", "rayIntersect");
@@ -122,6 +131,42 @@ void CDemonSet::castVoxelShadow(CDemonActor &actor) {
     actor.getBoundingBox(&box);
     owners_.raytrace.markShadowVoxels(actor.getLocation().position, actor.getOrientation(), box.min,
                                       box.max);
+}
+
+// deferred: resetting every path map around the cleared shadow, with resetAllPathMaps and the
+//   path maps
+// nocedit 0x005744d0
+// bw1 0x005594e0
+// bw2 0x005380c0
+// bw3 0x0053eea0
+void CDemonSet::transferVoxelShadow(CDemonActor &actor) {
+    CBoundingBox3D box;
+    actor.getBoundingBox(&box);
+    owners_.raytrace.transferShadowVoxels(actor.getLocation().position, actor.getOrientation(),
+                                          box.min, box.max);
+}
+
+const IRayGeometry &CDemonSet::getGeometry() const {
+    return owners_.raytrace;
+}
+
+const IVoxelGeometry &CDemonSet::getVoxels() const {
+    return owners_.raytrace;
+}
+
+// Each character is given its own copy of the blow, which it may change as it takes it.
+// nocedit 0x005742b0
+// bw1 0x00559350
+// bw2 0x00537f30
+// bw3 0x0053ed10
+void CDemonSet::notifyDamageListeners(const common::CVector3f &start, const common::CVector3f &end,
+                                      const SDamageInfo &damage_info) {
+    common::CVector3f line_start = start;
+    common::CVector3f line_end = end;
+    for (CCharacter *character : characters_) {
+        SDamageInfo blow = damage_info;
+        character->testDamageLine(&line_start, &line_end, &blow, nullptr);
+    }
 }
 
 } // namespace nocturne::core

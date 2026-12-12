@@ -1,6 +1,7 @@
 #include "common/error/fatalerror.h"
 #include "common/serial/binarywriter.h"
 #include "core/dmodel/keyframedmodel.h"
+#include "core/dtrace/dtrace.h"
 #include "tests/mocks/engine/podfixture.h"
 
 #include <gmock/gmock.h>
@@ -8,8 +9,11 @@
 
 #include <cstdint>
 #include <initializer_list>
+#include <numbers>
+#include <span>
 #include <string>
 #include <type_traits>
+#include <utility>
 #include <vector>
 
 namespace nocturne::core {
@@ -38,19 +42,26 @@ TEST(CKeyFramedModel, PublicInterface) {
     static_assert(
         std::is_same_v<decltype(&CKeyFramedModel::prepareForRender),
                        void (CKeyFramedModel::*)(int, int, engine::CDemonRenderer &, CDemonSet &)>);
-    static_assert(std::is_same_v<decltype(&CKeyFramedModel::getFrameVertices),
-                                 std::span<const CVector3i> (CKeyFramedModel::*)(int) const>);
+    static_assert(
+        std::is_same_v<decltype(std::declval<const CKeyFramedModel &>().getFrameVertices(0)),
+                       std::span<const CVector3i>>);
+    static_assert(std::is_same_v<decltype(std::declval<CKeyFramedModel &>().getFrameVertices(0)),
+                                 std::span<CVector3i>>);
+    static_assert(std::is_same_v<decltype(std::declval<const CKeyFramedModel &>().getTextures()),
+                                 std::span<const platform::SMRGLTextureBasic>>);
+    static_assert(std::is_same_v<decltype(std::declval<CKeyFramedModel &>().getTextures()),
+                                 std::span<platform::SMRGLTextureBasic>>);
     static_assert(std::is_same_v<decltype(&CKeyFramedModel::captureTextures),
                                  void (CKeyFramedModel::*)(engine::CDemonRenderer &)>);
-    static_assert(
-        std::is_same_v<decltype(&CKeyFramedModel::intersectRay),
-                       float (CKeyFramedModel::*)(int, CVector3f *, CVector3f *, CVector3f *)>);
+    static_assert(std::is_same_v<decltype(&CKeyFramedModel::intersectRay),
+                                 float (CKeyFramedModel::*)(int, const CVector3f &,
+                                                            const CVector3f &, CVector3f *) const>);
     static_assert(
         std::is_same_v<decltype(&CKeyFramedModel::intersectCylinder),
-                       void (CKeyFramedModel::*)(int, SIntersectXZCylinder *, CVector3f *)>);
-    static_assert(
-        std::is_same_v<decltype(&CKeyFramedModel::getFloorHeight),
-                       int (CKeyFramedModel::*)(int, CVector3f *, float, float *, CVector3f *)>);
+                       void (CKeyFramedModel::*)(int, SIntersectXZCylinder &, const CVector3f &)>);
+    static_assert(std::is_same_v<decltype(&CKeyFramedModel::getFloorHeight),
+                                 bool (CKeyFramedModel::*)(int, const CVector3f &, float, float &,
+                                                           const CVector3f &)>);
 }
 
 MATCHER_P3(IsVector3i, x, y, z, "") {
@@ -214,6 +225,160 @@ TEST_F(CKeyFramedModelTest, FramesClampToTheModel) {
     load(kTwoFrames);
     EXPECT_EQ(model_.getFrameVertices(-1).data(), model_.getFrameVertices(0).data());
     EXPECT_EQ(model_.getFrameVertices(5).data(), model_.getFrameVertices(1).data());
+}
+
+// Down onto the square from 2 above, at the corner the triangle shares with it.
+constexpr CVector3f kAboveSquare{.x = 1.0F, .y = 3.0F, .z = 4.0F};
+constexpr CVector3f kDownFour{.z = -4.0F};
+
+TEST_F(CKeyFramedModelTest, ARayMeetsTheCollisionTrianglesBackFacesWithTheirNormalTurnedToIt) {
+    load(kSquare);
+    CVector3f normal;
+    EXPECT_EQ(model_.intersectRay(0, kAboveSquare, kDownFour, &normal), 0.5F);
+    EXPECT_THAT(normal, IsVector3f(0.0F, 0.0F, 1.0F));
+    EXPECT_EQ(model_.intersectRay(0, kAboveSquare, kDownFour, nullptr), 0.5F);
+}
+
+TEST_F(CKeyFramedModelTest, ARayFramesClampToTheModel) {
+    load(kSquare);
+    EXPECT_EQ(model_.intersectRay(-1, kAboveSquare, kDownFour, nullptr), 0.5F);
+    EXPECT_EQ(model_.intersectRay(5, kAboveSquare, kDownFour, nullptr), 0.5F);
+}
+
+TEST_F(CKeyFramedModelTest, ARayMissingTheBoxOrTheBackFacesMeetsNothingAndLeavesTheNormal) {
+    load(kSquare);
+    CVector3f normal{.x = 7.0F};
+    EXPECT_EQ(model_.intersectRay(0, kAboveSquare, {.z = -1.0F}, &normal), 2.0F);
+    EXPECT_EQ(model_.intersectRay(0, {.x = 1.0F, .y = 3.0F}, {.z = 4.0F}, &normal), 2.0F);
+    EXPECT_THAT(normal, IsVector3f(7.0F, 0.0F, 0.0F));
+}
+
+// Two triangles, at z 2 and then at z 1: the second is met further along.
+TEST_F(CKeyFramedModelTest, ARayKeepsTheNearestTriangleItMeets) {
+    load("/\n5\n;\n6,2,0,0,1\n;\n1\n;\n0,0,512\n1024,0,512\n1024,1024,512\n"
+         "0,0,256\n1024,0,256\n1024,1024,256\n;\n0,3, 0,0,0, 1,0,0, 2,0,0\n"
+         "0,3, 3,0,0, 4,0,0, 5,0,0\n");
+    EXPECT_EQ(model_.intersectRay(0, {.x = 3.0F, .y = 1.0F, .z = 4.0F}, kDownFour, nullptr), 0.5F);
+}
+
+// A triangle level at y 0, from the origin 4 along x and 4 along z, wound both ways so one face
+// is a floor's back face.
+constexpr const char *kLevelFloor = "/\n5\n;\n3,2,0,0,1\n;\n1\n;\n0,0,0\n1024,0,0\n0,0,1024\n"
+                                    ";\n0,3, 0,0,0, 1,0,0, 2,0,0\n0,3, 0,0,0, 2,0,0, 1,0,0\n";
+// The far below a cylinder no ground has been found under yet.
+constexpr float kNoGround = -1e30F;
+
+TEST_F(CKeyFramedModelTest, ACylinderOverTheModelStandsOnItsFloorInAnyFrame) {
+    load(kLevelFloor);
+    for (const int frame : {0, -1, 5}) {
+        float height = kNoGround;
+        EXPECT_TRUE(
+            model_.getFloorHeight(frame, {.x = 1.0F, .y = 1.0F, .z = 1.0F}, 0.25F, height, {}));
+        EXPECT_EQ(height, 0.0F);
+    }
+}
+
+TEST_F(CKeyFramedModelTest, ACylinderBesideTheModelStandsOnNothing) {
+    load(kLevelFloor);
+    float height = kNoGround;
+    EXPECT_FALSE(model_.getFloorHeight(0, {.x = 10.0F, .y = 1.0F, .z = 10.0F}, 0.25F, height, {}));
+    EXPECT_EQ(height, kNoGround);
+}
+
+// Half a turn about x takes the floor to negative z, where it is stood on, and stays.
+TEST_F(CKeyFramedModelTest, TheFloorIsTurnedByNewAnglesAndKeptForTheSame) {
+    load(kLevelFloor);
+    const CVector3f half_turn{.x = std::numbers::pi_v<float>};
+    for (int i = 0; i < 2; ++i) {
+        float height = kNoGround;
+        EXPECT_TRUE(
+            model_.getFloorHeight(0, {.x = 1.0F, .y = 1.0F, .z = -1.0F}, 0.25F, height, half_turn));
+        EXPECT_NEAR(height, 0.0F, 1e-5F);
+    }
+}
+
+// Half a turn about z takes the floor to negative x, and then about y to negative z as well.
+TEST_F(CKeyFramedModelTest, TheFloorIsTurnedByANewTurnAboutYOrZAlone) {
+    load(kLevelFloor);
+    float height = kNoGround;
+    EXPECT_TRUE(model_.getFloorHeight(0, {.x = -1.0F, .y = 1.0F, .z = 1.0F}, 0.25F, height,
+                                      {.z = std::numbers::pi_v<float>}));
+    EXPECT_NEAR(height, 0.0F, 1e-5F);
+    height = kNoGround;
+    EXPECT_TRUE(model_.getFloorHeight(0, {.x = -1.0F, .y = 1.0F, .z = -1.0F}, 0.25F, height,
+                                      {.y = std::numbers::pi_v<float>}));
+    EXPECT_NEAR(height, 0.0F, 1e-5F);
+}
+
+// A cylinder from 1 up to 3 swept 10 along z from the start, across the square's middle.
+SIntersectXZCylinder sweptAlongZ(float start_z, float dir_z) {
+    return initIntersectionCylinder(start_z < 0.0F ? -2.0F : 2.0F, start_z, 0.0F, dir_z, 1.0F, 1.0F,
+                                    3.0F);
+}
+
+// The square at z 2, facing back along z, is met by a cylinder swept toward it from in front of
+// it, in any frame.
+TEST_F(CKeyFramedModelTest, ASweptCylinderMeetsTheCollisionTrianglesBackFaces) {
+    load(kSquare);
+    for (const int frame : {0, -1, 5}) {
+        SIntersectXZCylinder cylinder = sweptAlongZ(5.0F, -10.0F);
+        model_.intersectCylinder(frame, cylinder, {});
+        EXPECT_FLOAT_EQ(cylinder.closest_t, 0.2F);
+        EXPECT_FLOAT_EQ(cylinder.push_normal.z, 1.0F);
+    }
+}
+
+// Half a turn about y takes the square to z -2, facing the other way; about x, out of the
+// cylinder's height; about x and z, to where the turn about y took it.
+TEST_F(CKeyFramedModelTest, ASweptCylinderMeetsTheTrianglesTurnedByNewAngles) {
+    load(kSquare);
+    constexpr float kHalfTurn = std::numbers::pi_v<float>;
+    SIntersectXZCylinder about_y = sweptAlongZ(-5.0F, 10.0F);
+    model_.intersectCylinder(0, about_y, {.y = kHalfTurn});
+    EXPECT_NEAR(about_y.closest_t, 0.2F, 1e-5F);
+    SIntersectXZCylinder about_x = sweptAlongZ(-5.0F, 10.0F);
+    model_.intersectCylinder(0, about_x, {.x = kHalfTurn});
+    EXPECT_EQ(about_x.closest_t, SIntersectXZCylinder::kNothingMet);
+    SIntersectXZCylinder about_x_and_z = sweptAlongZ(-5.0F, 10.0F);
+    model_.intersectCylinder(0, about_x_and_z, {.x = kHalfTurn, .z = kHalfTurn});
+    EXPECT_NEAR(about_x_and_z.closest_t, 0.2F, 1e-5F);
+}
+
+TEST_F(CKeyFramedModelTest, ASweepAgainstAModelWithoutCollisionTrianglesIsFatal) {
+    load("/\n5\n;\n3,1,0,0,1\n;\n0\n;\n0,0,0\n1024,0,0\n0,0,1024\n;\n0,3, 0,0,0, 1,0,0, 2,0,0\n");
+    SIntersectXZCylinder cylinder = sweptAlongZ(5.0F, -10.0F);
+    EXPECT_THAT([&] { model_.intersectCylinder(0, cylinder, {}); },
+                ThrowsMessage<common::CFatalError>(
+                    StrEq("Tried to call CKeyFramedModel::intersectCylinderXZ for model test.kfm "
+                          "but this model does not have a collision triangle list!")));
+}
+
+TEST_F(CKeyFramedModelTest, AFloorHeightFromAModelWithoutCollisionTrianglesIsFatal) {
+    load("/\n5\n;\n3,1,0,0,1\n;\n0\n;\n0,0,0\n1024,0,0\n0,0,1024\n;\n0,3, 0,0,0, 1,0,0, 2,0,0\n");
+    float height = kNoGround;
+    EXPECT_THAT([&] { static_cast<void>(model_.getFloorHeight(0, {}, 1.0F, height, {})); },
+                ThrowsMessage<common::CFatalError>(
+                    StrEq("Tried to call CKeyFramedModel::getFloorHeight for model test.kfm but "
+                          "this model does not have a collision triangle list!")));
+}
+
+TEST_F(CKeyFramedModelTest, AModelOfNoFramesMeetsNoRay) {
+    EXPECT_EQ(model_.intersectRay(0, kAboveSquare, kDownFour, nullptr), 2.0F);
+}
+
+// The triangle from the origin to one along x and over to (1, 1), with a polygon of two corners.
+TEST_F(CKeyFramedModelTest, WithoutCollisionTrianglesARayMeetsEachPolygonFanned) {
+    load("/\n5\n;\n3,2,0,0,1\n;\n0\n;\n0,0,0\n256,0,0\n256,256,0\n"
+         ";\n0,3, 0,0,0, 1,0,0, 2,0,0\n0,2, 0,0,0, 1,0,0\n");
+    ASSERT_THAT(model_.getCollisionTriangles(), IsEmpty());
+    CVector3f normal;
+    EXPECT_EQ(model_.intersectRay(0, {.x = 0.75F, .y = 0.25F, .z = 1.0F}, {.z = -2.0F}, &normal),
+              0.5F);
+    EXPECT_THAT(normal, IsVector3f(0.0F, 0.0F, 1.0F));
+    EXPECT_EQ(model_.intersectRay(0, {.x = 0.25F, .y = 0.75F, .z = 1.0F}, {.z = -2.0F}, &normal),
+              2.0F);
+    EXPECT_EQ(model_.intersectRay(0, {.x = 0.75F, .y = 0.25F, .z = 1.0F}, {.z = -2.0F}, nullptr),
+              0.5F);
 }
 
 TEST_F(CKeyFramedModelTest, FreeEmptiesTheModelButKeepsTheBounds) {

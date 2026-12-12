@@ -15,7 +15,9 @@ class C3d {
 public:
     // Fully opaque.
     static constexpr int kOpaqueAlpha = 0xff;
-    // The blend mode that adds the source to the screen instead of mixing the two.
+    // The blend mode that mixes the source with the screen by its alpha, and the one that adds the
+    // source to the screen instead.
+    static constexpr int kMixedBlend = 0;
     static constexpr int kAdditiveBlend = 1;
 
     explicit C3d(CMatrix &matrix);

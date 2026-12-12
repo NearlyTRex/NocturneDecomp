@@ -1,0 +1,43 @@
+#pragma once
+
+#include "common/text/ascii.h"
+#include "core/actor/actormission.h"
+#include "core/actor/demonactor.h"
+#include "core/fwd.h"
+
+#include <algorithm>
+#include <span>
+#include <string_view>
+#include <utility>
+#include <vector>
+
+namespace nocturne::core {
+
+// A mission that holds only the heroes and named actors a test gives it.
+class CFakeActorMission : public IActorMission {
+public:
+    [[nodiscard]] std::span<CHero *const> getHeroes() const override {
+        return heroes_;
+    }
+
+    [[nodiscard]] CDemonActor *findActorByName(std::string_view name) const override {
+        const auto found = std::ranges::find_if(actors_, [name](const CDemonActor *actor) {
+            return common::equalsIgnoringAsciiCase(actor->getActorName(), name);
+        });
+        return found == actors_.end() ? nullptr : *found;
+    }
+
+    void setHeroes(std::vector<CHero *> heroes) {
+        heroes_ = std::move(heroes);
+    }
+
+    void setActors(std::vector<CDemonActor *> actors) {
+        actors_ = std::move(actors);
+    }
+
+private:
+    std::vector<CHero *> heroes_;
+    std::vector<CDemonActor *> actors_;
+};
+
+} // namespace nocturne::core

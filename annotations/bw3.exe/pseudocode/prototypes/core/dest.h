@@ -35,7 +35,7 @@ ECollisionType __cdecl CActorDestination::getCollisionType(CActorDestination *th
 
 // Original: core_dest.cpp_CActorDestination_getBoundingBox_FUN_00459410
 // Address: 00459410
-CBoundingBox3D * __cdecl CActorDestination::getBoundingBox(CActorDestination *this_ptr,CBoundingBox3D *out_box);
+CBoundingBox3D * __stack_esi CActorDestination::getBoundingBox(CActorDestination *this_ptr,CBoundingBox3D *out_box);
 
 // Original: core_dest.cpp_CActorDestination_acceptsActor_FUN_004594a0
 // Address: 004594a0

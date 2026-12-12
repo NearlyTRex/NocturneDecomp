@@ -37,7 +37,7 @@
 // =============================================================================
 
 void __cdecl core_lightgun_cpp_CLightGun_updateBeamLight_FUN_00500090(CLightGun *this_ptr);
-CVector3f * __cdecl core_lightgun_cpp_CLightGun_getMuzzlePoint_FUN_00500160(CLightGun *this_ptr,CVector3f *out_point);
+CVector3f * __stack_esi core_lightgun_cpp_CLightGun_getMuzzlePoint_FUN_00500160(CLightGun *this_ptr,CVector3f *out_point);
 int __cdecl core_lightgun_cpp_CLightGun_fire_FUN_00500310(CLightGun *this_ptr);
 void __cdecl core_lightgun_cpp_CLightGun_process_FUN_00500d20(CLightGun *this_ptr,float delta_time);
 float __cdecl core_lightgun_cpp_CLightGun_getDamage_FUN_00500f20(CLightGun *this_ptr);
@@ -50,7 +50,7 @@ CLightPis * __cdecl core_lightpis_cpp_CLightPis_ctor_FUN_00501610(CLightPis *thi
 int __cdecl core_lightpis_cpp_isVampireType_FUN_005016d0(CDemonActor *actor);
 int __cdecl core_lightpis_cpp_isLightVulnerable_FUN_00501750(CCharacter *actor);
 void __cdecl core_lightpis_cpp_CLightPis_updateBeamLight_FUN_005017f0(CLightPis *this_ptr);
-CVector3f * __cdecl core_lightpis_cpp_CLightPis_getMuzzlePoint_FUN_005018c0(CLightPis *this_ptr,CVector3f *out_point);
+CVector3f * __stack_esi core_lightpis_cpp_CLightPis_getMuzzlePoint_FUN_005018c0(CLightPis *this_ptr,CVector3f *out_point);
 int __cdecl core_lightpis_cpp_CLightPis_fire_FUN_00501a70(CLightPis *this_ptr);
 void __cdecl core_lightpis_cpp_CLightPis_process_FUN_00502480(CLightPis *this_ptr,float delta_time);
 float __cdecl core_lightpis_cpp_CLightPis_getDamage_FUN_00502680(CLightPis *this_ptr);
@@ -135,7 +135,7 @@ void __cdecl core_marquee_cpp_CMarquee_renderLightBulb_FUN_00506c90(CMarquee *th
 int __cdecl core_marquee_cpp_CMarquee_renderTransparent_FUN_00506e20(CMarquee *this_ptr);
 void __cdecl core_marquee_cpp_CMarquee_archive_FUN_00507140(CMarquee *this_ptr);
 ECollisionType __cdecl core_marquee_cpp_CMarquee_getCollisionType_FUN_005071c0(CMarquee *this_ptr,SCollisionInfo *collision_info);
-CBoundingBox3D * __cdecl core_marquee_cpp_CMarquee_getBoundingBox_FUN_005071d0(CMarquee *this_ptr,CBoundingBox3D *out_box);
+CBoundingBox3D * __stack_esi core_marquee_cpp_CMarquee_getBoundingBox_FUN_005071d0(CMarquee *this_ptr,CBoundingBox3D *out_box);
 CMarquee * __cdecl core_marquee_cpp_CMarquee_dtor_FUN_00507250(CMarquee *this_ptr,uint flags);
 void __cdecl core_marquee_cpp_initializeTrigTables_FUN_005072c0(void);
 void __cdecl core_marquee_cpp_freeTrigTables_FUN_00507340(void);

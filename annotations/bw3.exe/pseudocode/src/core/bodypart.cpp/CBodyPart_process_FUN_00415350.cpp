@@ -17,12 +17,11 @@ void __cdecl core_bodypart_cpp_CBodyPart_process_FUN_00415350(CBodyPart *this_pt
   int iVar6;
   uint *puVar7;
   byte bVar8;
-  uint auStackY_100c [994];
-  CBoundingBox3D *in_stack_ffffff88;
-  SDamageInfo SStack_70;
-  float fStack_24;
-  uint uStack_20;
-  CVector3f CStack_1c;
+  uint auStackY_100c [993];
+  SDamageInfo SStack_78;
+  CBoundingBox3D CStack_3c;
+  CVector3f CStack_24;
+  float fStack_18;
   
   bVar8 = 0;
   if ((this_ptr->vertex_count < 3) || (this_ptr->tri_count < 1)) {
@@ -52,9 +51,9 @@ void __cdecl core_bodypart_cpp_CBodyPart_process_FUN_00415350(CBodyPart *this_pt
         this_ptr->physics_timer = fVar3;
         if (0.0 <= fVar3) {
           puVar7 = (uint *)((int)this_ptr + (uint)bVar8 * -8 + 0x24);
-          fStack_24 = (this_ptr->base).location.position.x;
-          (&uStack_20)[(uint)bVar8 * -2] = *puVar7;
-          *(uint *)((int)&CStack_1c + (uint)bVar8 * -8 + (uint)bVar8 * -8) =
+          CStack_24.x = (this_ptr->base).location.position.x;
+          *(uint *)((int)&CStack_24 + (uint)bVar8 * -8 + 4) = *puVar7;
+          *(uint *)((int)&CStack_24 + (uint)bVar8 * -8 + (uint)bVar8 * -8 + 8) =
                puVar7[(uint)bVar8 * -2 + 1];
           core_box_cpp_CBox_process_FUN_0041b410(&this_ptr->physics_box,delta_time);
           (this_ptr->base).location.position.x = (this_ptr->physics_box).position.x;
@@ -74,15 +73,16 @@ void __cdecl core_bodypart_cpp_CBodyPart_process_FUN_00415350(CBodyPart *this_pt
           if (((float)3 < SQRT(fVar5 * fVar5 + fVar4 * fVar4 + fVar3 * fVar3)) &&
              (iVar6 = core_event_cpp_CEventList_evaluateCondition_FUN_00491aa0
                                 (g_CEventListPtr,"disableBodyPartDamage"), iVar6 == 0)) {
-            (*((this_ptr->base).vtable._ub)->getBoundingBox)(&this_ptr->base,in_stack_ffffff88);
-            core_charactr_cpp_SDamageInfo_ctor_FUN_0042abb0(&SStack_70);
-            SStack_70.damage_amount = core_actor_cpp_getRandomFloatFromRange_FUN_0040ce40(10.0,15.0)
+            (*((this_ptr->base).vtable._ub)->getBoundingBox)(&this_ptr->base,&CStack_3c);
+            core_charactr_cpp_SDamageInfo_ctor_FUN_0042abb0(&SStack_78);
+            SStack_78.damage_amount = core_actor_cpp_getRandomFloatFromRange_FUN_0040ce40(10.0,15.0)
             ;
-            SStack_70.attacker = &this_ptr->base;
-            SStack_70.wielder = &this_ptr->base;
-            SStack_70.damage_type = DAMAGE_TYPE_BODY_PART;
+            SStack_78.attacker = &this_ptr->base;
+            SStack_78.wielder = &this_ptr->base;
+            SStack_78.damage_type = DAMAGE_TYPE_BODY_PART;
+            fStack_18 = SStack_78.damage_amount;
             core_setcolid_cpp_CDemonSet_notifyDamageListeners_FUN_0053ed10
-                      (g_CDemonSetPtr,&CStack_1c,&(this_ptr->base).location.position,&SStack_70);
+                      (g_CDemonSetPtr,&CStack_24,&(this_ptr->base).location.position,&SStack_78);
             core_bodypart_cpp_CBodyPart_processFires_FUN_00415570(this_ptr,delta_time);
             return;
           }

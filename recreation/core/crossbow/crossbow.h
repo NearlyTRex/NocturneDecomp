@@ -14,8 +14,8 @@ public:
     ~CCrossbow() override;
 
     void process(float delta_time) override;
-    int renderOpaque() override;
-    int renderTransparent() override;
+    int renderOpaque(const SActorRenderOwners &owners) override;
+    int renderTransparent(const SActorRenderOwners &owners) override;
     [[nodiscard]] const CDemonActorType &getActorType() const override;
     common::CVector3f *getMuzzlePoint(common::CVector3f *out_point) override;
     int fire() override;

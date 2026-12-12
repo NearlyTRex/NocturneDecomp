@@ -92,7 +92,7 @@ LAB_005e2ed6:
       iVar6 = iVar6 + 1;
       iVar5 = iVar5 + 4;
     }
-    iVar4 = (*((actor_ptr->vtable)._ub)->canLookAt)(actor_ptr);
+    iVar4 = (*((actor_ptr->vtable)._ub)->isInMotion)(actor_ptr);
     if (iVar4 == 0) goto LAB_005e2ed6;
     __arrinit(aCStack_15c,10,&g_CVectorTypeInfo);
     iVar4 = (*((actor_ptr->vtable)._ub)->getTargetPoints)(actor_ptr,aCStack_15c);

@@ -4,8 +4,9 @@
 # manifest the game finds the release its install matches best by POD name and size, the first
 # listed winning a tie, and writes one from it, recording the release's id.
 #
-# Each file is one [[release]], with an id of its own: year, language and game, then anything
-# more (1999-de-nocturne, 2000-en-nocturne-budget), never changed once published. game names the
+# Each file is one [[release]], with an id of its own: year, language and game, then the version
+# its executable gives itself (1999-de-nocturne-1.00.47; extract_release.py --versions reads it
+# off the discs), never changed once published. game names the
 # data/games/ file whose content the manifest is written with, and required the PODs the game
 # can't start without. [[release.pod]] gives each POD the release shipped by name, size in bytes
 # and XXH3-128 as canonical hex. [[release.file]] gives the other files the game runs on (its
@@ -13,15 +14,21 @@
 # hash. Readmes, INIs, which the game rewrites, and the rest of what the installer left are not
 # listed. scripts/Python/catalog_release.py prints a new release's file from its install folder.
 include = [
-    "releases/1999-en-nocturne.toml",
-    "releases/2000-en-blairwitch1.toml",
-    "releases/2000-en-blairwitch2.toml",
-    "releases/2000-en-blairwitch3.toml",
-    "releases/1999-en-nocturne-1.00.toml",
-    "releases/1999-de-nocturne-1.00.toml",
-    "releases/1999-fr-nocturne-1.00.toml",
-    "releases/1999-it-nocturne-1.00.toml",
-    "releases/1999-es-nocturne-1.00.toml",
-    "releases/1999-ja-nocturne-1.00.toml",
-    "releases/2001-pl-nocturne.toml",
+    "releases/1999-en-nocturne-1.00.52.toml",
+    "releases/2000-en-blairwitch1-1.00.50.toml",
+    "releases/2000-en-blairwitch2-0.95RC.toml",
+    "releases/2000-en-blairwitch3-1.00.00.toml",
+    "releases/1999-en-nocturne-1.00.47.toml",
+    "releases/1999-de-nocturne-1.00.47.toml",
+    "releases/1999-fr-nocturne-1.00.47.toml",
+    "releases/1999-it-nocturne-1.00.47.toml",
+    "releases/1999-es-nocturne-1.00.47.toml",
+    "releases/1999-ja-nocturne-1.00.47.toml",
+    "releases/1999-en-nocturne-1.00.49.toml",
+    "releases/1999-de-nocturne-1.00.49.toml",
+    "releases/1999-fr-nocturne-1.00.49.toml",
+    "releases/1999-it-nocturne-1.00.49.toml",
+    "releases/1999-es-nocturne-1.00.49.toml",
+    "releases/1999-ja-nocturne-1.00.49.toml",
+    "releases/2001-pl-nocturne-1.00.52.toml",
 ]

@@ -127,10 +127,6 @@ protected:
                     ThrowsMessage<common::CFatalError>(StrEq("no model gabriela.dfm here")));
     }
 
-    static std::tm localTime(std::time_t /*timestamp*/) {
-        return {};
-    }
-
     // Frames a list may stay open once the keys are pressed, before the test ends.
     static constexpr int kIdleFrameLimit = 6;
 
@@ -139,12 +135,6 @@ protected:
     std::string ini_text_ = "[Game]\r\n";
     ::testing::NiceMock<MockLoadingScreen> loading_screen_;
     engine::CIni ini_{file_system_};
-    shape::CStrList::LocalTime local_time_ = &localTime;
-    shape::SFileSelectionOwners file_selection_{.pick_list = pick_list_owners_,
-                                                .pod = nullptr,
-                                                .file_system = file_system_,
-                                                .local_time = local_time_,
-                                                .messages = messages_};
     SChapterSelectOwners owners_{.messages = messages_,
                                  .editor_tools = editor_tools_,
                                  .pick_list = pick_list_owners_,
@@ -170,9 +160,13 @@ TEST_F(CChapterSelectDeathTest, AListThatNeverClosesEndsTheTest) {
         "runaway loop: a list was still open after the keys ran out after 6 frames");
 }
 
-// The loading screen shows the story's picture as its mission loads.
+// The loading screen shows the story's picture as its mission loads, and the last game's flags
+// are gone.
 TEST_F(CChapterSelectTest, AStoryStartsAtItsFirstChapter) {
-    EXPECT_CALL(loading_screen_, show(10, false, 0));
+    events_.addOrRemoveGameFlag("won", true);
+    EXPECT_CALL(loading_screen_, show(10, false, 0)).WillOnce([this] {
+        EXPECT_FALSE(events_.evaluateCondition("won"));
+    });
     chooseToStart(EChapterSelectMode::kStories, {kReturn});
     EXPECT_EQ(mission_.getMissionName(), "hq-act1");
     EXPECT_EQ(mission_.getHeroCount(), 1);

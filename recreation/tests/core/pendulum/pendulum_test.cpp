@@ -27,7 +27,8 @@ TEST(CPendulum, Constructors) {
 TEST(CPendulum, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CPendulum::setup), void (CPendulum::*)()>);
     static_assert(std::is_same_v<decltype(&CPendulum::process), void (CPendulum::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CPendulum::renderOpaque), int (CPendulum::*)()>);
+    static_assert(std::is_same_v<decltype(&CPendulum::renderOpaque),
+                                 int (CPendulum::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CPendulum::getBoundingBox),
                                  CBoundingBox3D *(CPendulum::*)(CBoundingBox3D *)>);
     static_assert(std::is_same_v<decltype(&CPendulum::getCollisionType),

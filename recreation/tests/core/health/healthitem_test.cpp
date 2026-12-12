@@ -1,9 +1,14 @@
+#include "core/actor/collisioninfo.h"
+#include "core/actor/collisiontype.h"
 #include "core/actor/demonactortype.h"
 #include "core/box/boundingbox3d.h"
 #include "core/dmodel/keyframedmodel.h"
 #include "core/health/healthitem.h"
+#include "core/hero/hero.h"
+#include "tests/mocks/core/keyframedactorfixture.h"
 #include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/oneframemodel.h"
+#include "tests/mocks/core/testactor.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/core/testfieldsarchive.h"
 #include "tests/mocks/engine/podfixture.h"
@@ -36,7 +41,8 @@ TEST(CHealthItem, Constructors) {
 TEST(CHealthItem, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CHealthItem::setup), void (CHealthItem::*)()>);
     static_assert(std::is_same_v<decltype(&CHealthItem::process), void (CHealthItem::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CHealthItem::renderOpaque), int (CHealthItem::*)()>);
+    static_assert(std::is_same_v<decltype(&CHealthItem::renderOpaque),
+                                 int (CHealthItem::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CHealthItem::getBoundingBox),
                                  CBoundingBox3D *(CHealthItem::*)(CBoundingBox3D *)>);
     static_assert(std::is_same_v<decltype(&CHealthItem::getCollisionType),
@@ -103,16 +109,29 @@ TEST(CHealthItem, ProcessingLeavesTheItemAsItIs) {
     EXPECT_EQ(item.getHpRestored(), 50.0F);
 }
 
+TEST(CHealthItem, NothingMeetsAHealthItem) {
+    CTestClasses classes;
+    CHealthItem item{classes.get()};
+    SCollisionInfo collision_info;
+    EXPECT_EQ(item.getCollisionType(&collision_info), ECollisionType::kNone);
+}
+
 TEST(CHealthItem, TheFunctionsNotPortedYetQuit) {
     CTestClasses classes;
     CHealthItem item{classes.get()};
     const NotPortedCalls calls = {
-        {"renderOpaque", [&] { static_cast<void>(item.renderOpaque()); }},
-        {"getCollisionType", [&] { static_cast<void>(item.getCollisionType(nullptr)); }},
         {"onPickup", [&] { item.onPickup(nullptr); }},
-        {"canPickup", [&] { static_cast<void>(item.canPickup(nullptr)); }},
     };
     expectEachQuitsNotPorted("CHealthItem", calls);
+}
+
+TEST(CHealthItem, OnlyAHeroPicksItUpIntoTheInventory) {
+    CTestClasses classes;
+    CHealthItem item{classes.get()};
+    CTestActor hero{CHero::kType};
+    CTestActor other{kTestBaseType};
+    EXPECT_EQ(item.canPickup(&hero), 2);
+    EXPECT_EQ(item.canPickup(&other), 0);
 }
 
 class CHealthItemBoundsTest : public engine::CPodFixture {};
@@ -134,6 +153,26 @@ TEST(CHealthItem, SettingUpFindsItsModel) {
     EXPECT_CALL(classes.getKeyFramedModels(), loadModel(::testing::StrEq("bullet.kfm")))
         .WillOnce(::testing::ReturnRef(classes.getKeyFramedModel()));
     item.setup();
+}
+
+class CHealthItemDrawTest : public CKeyFramedActorFixture {
+protected:
+    CHealthItemDrawTest() {
+        ready(item_);
+    }
+
+    CHealthItem item_{classes_.get()};
+};
+
+TEST_F(CHealthItemDrawTest, AnItemInViewIsDrawnWithTheOpaqueActors) {
+    EXPECT_EQ(item_.renderOpaque(render_owners_), 1);
+    EXPECT_TRUE(drawn());
+}
+
+TEST_F(CHealthItemDrawTest, AHiddenItemIsNotDrawn) {
+    hideEverything();
+    EXPECT_EQ(item_.renderOpaque(render_owners_), 0);
+    EXPECT_FALSE(drawn());
 }
 
 } // namespace

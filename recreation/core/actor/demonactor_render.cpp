@@ -1,6 +1,7 @@
 #include "core/actor/actorrenderowners.h"
 #include "core/actor/demonactor.h"
 #include "core/box/boundingbox3d.h"
+#include "core/dmodel/keyframedmodelinstance.h"
 #include "engine/drender/demonrenderer.h"
 
 #include <functional>
@@ -29,6 +30,14 @@ bool CDemonActor::renderIfBoxVisible(const SActorRenderOwners &owners,
     }
     restoreRenderState(owners.renderer);
     return visible;
+}
+
+bool CDemonActor::renderModelIfBoxVisible(CKeyFramedModelInstance &model, float animation_frame,
+                                          const SActorRenderOwners &owners) {
+    return renderIfBoxVisible(owners, [&model, animation_frame, &owners] {
+        model.prepareForRendering(animation_frame, CKeyFramedModelInstance::kModelsOwnFlags,
+                                  owners.renderer, owners.set);
+    });
 }
 
 } // namespace nocturne::core

@@ -367,13 +367,13 @@ void CActorArchive::archivePartStatus(CDeformableModelInstance &model,
 }
 
 // The rest of the line; a last line without its newline is fatal, as the file's end was.
-// Written, the description is a comment ending the line, and a field with none ends it there.
-// The original could leave the comments out, but nothing ever asked it to.
+// Written, a field's line ends after its value. The original could end it with the description as
+// a comment, which only nocedit's own files kept: retail and BW1-3 turned the comments off before
+// writing a save (g_IncludeCommentsWhenWriting, retail 0x004a3c5d).
 // nocedit 0x0040b290
 void CActorArchive::archiveDescription(std::string_view type, std::string_view description) {
     if (isWriting()) {
-        save_->write(description.empty() ? std::string("\n")
-                                         : std::format("    // {}\n", description));
+        save_->write("\n");
         return;
     }
     static_cast<void>(scanner_->scanUntil('\n'));

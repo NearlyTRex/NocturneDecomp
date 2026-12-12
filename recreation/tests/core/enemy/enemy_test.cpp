@@ -1,13 +1,16 @@
 #include "core/actor/actor.h"
 #include "core/actor/demonactortype.h"
+#include "core/actor/groundtype.h"
 #include "core/charactr/character.h"
 #include "core/enemy/enemy.h"
 #include "tests/mocks/core/actorrenderfixture.h"
+#include "tests/mocks/core/mockactorsounds.h"
 #include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/testactor.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/core/testfieldsarchive.h"
 
+#include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
 #include <format>
@@ -85,6 +88,16 @@ TEST(CEnemy, AnEnemysSpeedAndSizeAreDrawnInTurn) {
     EXPECT_EQ(enemy.getScale().z, same.get().getRandomInt(-0x1fff, 0x1fff) + 0x10000);
     EXPECT_GE(enemy.getSpeed(), 0.9F);
     EXPECT_LE(enemy.getSpeed(), 1.1F);
+}
+
+TEST(CEnemy, AnEnemysStepsAreAnEnemysSound) {
+    CTestClasses classes;
+    CTestEnemy enemy(classes.get());
+    EXPECT_CALL(classes.getSounds(),
+                playActorSound(&enemy, std::string_view("footstep-ene-!-df-?.wav @ 1.000000"),
+                               ::testing::_))
+        .WillOnce(::testing::Return(3U));
+    EXPECT_EQ(enemy.handleFootstep({}, EGroundType::kDefault, 1.0F), 3U);
 }
 
 TEST(CEnemy, AnEnemyCanBeRandomizedAndGuardsAHundredUnitsWithNoVictim) {

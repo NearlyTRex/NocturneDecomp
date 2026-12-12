@@ -60,8 +60,8 @@
 ;   core_dynamite.cpp_CDynamite_isFuseLit_FUN_00492690
 ;   core_dynamite.cpp_CDynamite_lightFuse_FUN_00492640
 ;   core_hero.cpp_CHero_addCarriedItemToInventory_FUN_004ec2c0
+;   core_inv.cpp_CInventory_getActiveGasMask_FUN_004f9ed0
 ;   core_inv.cpp_CInventory_getActiveGoggles_FUN_004f9ef0
-;   core_inv.cpp_CInventory_getActiveLightGun_FUN_004f9ed0
 ;   core_inv.cpp_CInventory_removeItem_FUN_004f8d00
 ;   core_mission.cpp_CDemonMission_addActorToList_FUN_0051b160
 ;   ... and 3 more
@@ -101,8 +101,8 @@ section .text
     LEA ESI,[EBX + 0x1fae8]             ; 0047444d
         ;   Label: LAB_0047444d
     PUSH ESI                            ; 00474453
-    CALL core_inv.cpp_CInventory_getActiveLightGun_FUN_004f9ed0 ; 00474454
-        ;   XREF to: 004f9ed0 (UNCONDITIONAL_CALL)  ; CLightGun * core_inv.cpp_CInventory_getActiveLightGun_FUN_004f9ed0(CInventory * this_ptr)
+    CALL core_inv.cpp_CInventory_getActiveGasMask_FUN_004f9ed0 ; 00474454
+        ;   XREF to: 004f9ed0 (UNCONDITIONAL_CALL)  ; CGasMask * core_inv.cpp_CInventory_getActiveGasMask_FUN_004f9ed0(CInventory * this_ptr)
     ADD ESP,0x4                         ; 00474459
     TEST EAX,EAX                        ; 0047445c
     SETNZ AL                            ; 0047445e

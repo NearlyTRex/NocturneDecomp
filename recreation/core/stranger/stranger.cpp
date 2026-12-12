@@ -1,16 +1,27 @@
 #include "core/stranger/stranger.h"
 
+#include "common/math/matrix3x4f.h"
+#include "common/math/vector3f.h"
 #include "core/actor/actor.h"
 #include "core/actor/actorarchive.h"
+#include "core/actor/actorrenderowners.h"
 #include "core/actor/demonactortype.h"
 #include "core/charactr/deathstate.h"
+#include "core/cloth/clothlist.h"
+#include "core/dmodel/keyframedmodelinstance.h"
 #include "core/event/eventconditions.h"
 #include "core/motion/motionlist.h"
 #include "core/skeleton/deformablemodel.h"
 #include "core/skeleton/deformablemodelinstance.h"
+#include "core/skeleton/partvisibility.h"
+#include "core/skeleton/pose.h"
 #include "core/skeleton/skeleton.h"
+#include "core/xform/xform.h"
+#include "engine/drender/demonrenderer.h"
 
+#include <cstddef>
 #include <memory>
+#include <numbers>
 #include <string_view>
 
 namespace nocturne::core {
@@ -35,6 +46,9 @@ constexpr int kLayerActionVersion = 9;
 constexpr float kPickupReachFrame = 22.0F;
 // The motion a reset stands him in.
 constexpr std::string_view kStandMotion = "stand";
+// Where his hat sits on his head, turned half round to face forward.
+constexpr common::CVector3f kHatPlace{.x = 0.0F, .y = 0.71933335F, .z = 0.185F};
+constexpr common::CVector3f kHatTurn{.x = 0.0F, .y = std::numbers::pi_v<float>, .z = 0.0F};
 
 // Each fatal when the skeleton hasn't it, looked for in the order his setup looks: as a hero's,
 // with his neck before the spine and his pelvis after it.
@@ -173,8 +187,63 @@ bool CStranger::areGunsDrawn() const {
     return guns_drawn_;
 }
 
+// nocedit 0x005c6650
+int CStranger::isWeaponDrawn() {
+    return guns_drawn_ ? 1 : 0;
+}
+
 CDemonActor *CStranger::getWeapon() const {
     return weapon_;
+}
+
+// His body; drawn, his hat on his head while it is shown, and the weapon he has drawn unless a hand
+// carries it or his head is hidden. The Blair Witch games draw no hat.
+// deferred: his cloth put back at rest while his head is hidden, outside the shadow pass, with
+//   CClothList::reset
+// deferred: the laser along his throw once its layer action is past 0.99, from his weapon or what
+//   his left hand carries, with CStranger::getThrowDirection
+// deferred: the weapon's aim beam once its layer action is past 0.95, or a shotgun's while it is
+//   pumped, the second of the pair of guns drawn in his left hand with its own beam, and the
+//   weapon put back in his right hand, with CWeapon::renderAimBeam and
+//   CStranger::updateWeaponPosition
+// deferred: the gas mask on his face or in his right hand, with CInventory::select, which holds
+//   it
+// nocedit 0x005c3150
+int CStranger::renderOpaque(const SActorRenderOwners &owners) {
+    if (CCharacter::renderOpaque(owners) == 0) {
+        return 0;
+    }
+    const CDeformableModelInstance &model = getModel();
+    const bool head_shown =
+        model.getPartVisibility(static_cast<std::size_t>(head_part_)) == EPartVisibility::kShown;
+    engine::CDemonRenderer &renderer = owners.renderer;
+    if (head_shown) {
+        setupRenderState(renderer);
+        const common::CMatrix3x4f hat = multiplyMatrix3x4(
+            buildMatrixFromEulerAndPositionDirect(kHatPlace, kHatTurn),
+            model.getPose().bone_model_matrices.at(static_cast<std::size_t>(bones_.bones.head)));
+        const common::CVector3f hat_place = getTranslation(hat);
+        renderer.applyScaledTransform(matrixToEulerAngles(hat), &hat_place);
+        hat_.prepareForRendering(0.0F, CKeyFramedModelInstance::kModelsOwnFlags, renderer,
+                                 owners.set);
+        renderer.matrixPop();
+        restoreRenderState(renderer);
+    }
+    if (weapon_ != nullptr && weapon_ != getCarriedActor(0) && weapon_ != getCarriedActor(1) &&
+        head_shown) {
+        static_cast<void>(weapon_->renderOpaque(owners));
+    }
+    return 1;
+}
+
+// The body's transparent parts, then the weapon in his hands.
+// nocedit 0x005c3710
+int CStranger::renderTransparent(const SActorRenderOwners &owners) {
+    CCharacter::renderTransparent(owners);
+    if (weapon_ != nullptr) {
+        weapon_->renderTransparent(owners);
+    }
+    return 1;
 }
 
 int CStranger::getActionPending() const {

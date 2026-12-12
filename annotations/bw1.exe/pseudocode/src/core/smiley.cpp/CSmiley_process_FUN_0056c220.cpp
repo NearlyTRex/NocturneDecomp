@@ -430,7 +430,7 @@ switchD_0056cb7d_caseD_3:
     pCStack_14->x = pCStack_14->y;
   }
   else {
-    iVar6 = core_charactr_cpp_CCharacter_isOnGround_FUN_0042e120((CCharacter *)this_ptr);
+    iVar6 = core_charactr_cpp_CCharacter_needsPhysicsUpdate_FUN_0042e120((CCharacter *)this_ptr);
     if (iVar6 != 0) {
       pCVar3 = (this_ptr->base).victim;
       if ((pCVar3 != (CCharacter *)0x0) &&

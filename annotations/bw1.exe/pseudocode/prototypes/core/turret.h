@@ -35,7 +35,7 @@ void __cdecl CTurret::process(CTurret *this_ptr,float delta_time);
 
 // Original: core_turret.cpp_CTurret_getBoundingBox_FUN_005a28c0
 // Address: 005a28c0
-CBoundingBox3D * __cdecl CTurret::getBoundingBox(CTurret *this_ptr,CBoundingBox3D *out_box);
+CBoundingBox3D * __stack_esi CTurret::getBoundingBox(CTurret *this_ptr,CBoundingBox3D *out_box);
 
 // Original: core_turret.cpp_CTurret_getCurFrame_FUN_005a2ae0
 // Address: 005a2ae0

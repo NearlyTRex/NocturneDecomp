@@ -12,16 +12,17 @@ void __cdecl core_health_cpp_CHealthItem_process_FUN_004cdb60(CHealthItem *this_
   CDemonActor_vtable *pCVar1;
   float fVar2;
   int iVar3;
-  uint *puVar4;
-  float *pfVar5;
-  float *pfVar6;
-  uint *puVar7;
-  CMatrix3x4f *pCVar8;
-  byte bVar9;
-  float afStackY_18ac [1480];
-  CBoundingBox3D *in_stack_fffffea0;
+  CBoundingBox3D *pCVar4;
+  uint *puVar5;
+  CMatrix3x4f *pCVar6;
+  float *pfVar7;
+  uint *puVar8;
+  CMatrix3x4f *pCVar9;
+  byte bVar10;
+  float afStackY_18ac [1478];
+  CMatrix3x4f CStack_160;
   CMatrix3x4f CStack_130;
-  float afStack_100 [6];
+  CBoundingBox3D CStack_100;
   float fStack_e8;
   float fStack_e4;
   float fStack_e0;
@@ -52,7 +53,7 @@ void __cdecl core_health_cpp_CHealthItem_process_FUN_004cdb60(CHealthItem *this_
   float fStack_18;
   float fStack_14;
   
-  bVar9 = 0;
+  bVar10 = 0;
   core_bwspart_cpp_CSimpleParticleSystem_process_FUN_005a8180
             ((this_ptr->base).particle_systems,delta_time);
   fVar2 = this_ptr->check_timer - delta_time;
@@ -62,21 +63,21 @@ void __cdecl core_health_cpp_CHealthItem_process_FUN_004cdb60(CHealthItem *this_
   }
   pCVar1 = (this_ptr->base).vtable._ub;
   this_ptr->check_timer = 0.2;
-  (*pCVar1->getBoundingBox)(&this_ptr->base,in_stack_fffffea0);
-  pfVar5 = afStack_100;
-  pfVar6 = &fStack_e8;
+  (*pCVar1->getBoundingBox)(&this_ptr->base,&CStack_100);
+  pCVar4 = &CStack_100;
+  pfVar7 = &fStack_e8;
   for (iVar3 = 6; iVar3 != 0; iVar3 = iVar3 + -1) {
-    *pfVar6 = *pfVar5;
-    pfVar5 = pfVar5 + (uint)bVar9 * -2 + 1;
-    pfVar6 = pfVar6 + (uint)bVar9 * -2 + 1;
+    *pfVar7 = (pCVar4->min).x;
+    pCVar4 = (CBoundingBox3D *)((int)pCVar4 + ((uint)bVar10 * -2 + 1) * 4);
+    pfVar7 = pfVar7 + (uint)bVar10 * -2 + 1;
   }
   fStack_44 = fStack_e8 + fStack_dc;
   afStack_40[0] = fStack_e4 + fStack_d8;
   afStack_40[1] = fStack_e0 + fStack_d4;
   fStack_a4 = fStack_e8 + fStack_dc;
-  afStack_a0[(uint)bVar9 * -2] = afStack_40[(uint)bVar9 * -2];
-  afStack_a0[(uint)bVar9 * -2 + (uint)bVar9 * -2 + 1] =
-       afStack_40[(uint)bVar9 * -2 + (uint)bVar9 * -2 + 1];
+  afStack_a0[(uint)bVar10 * -2] = afStack_40[(uint)bVar10 * -2];
+  afStack_a0[(uint)bVar10 * -2 + (uint)bVar10 * -2 + 1] =
+       afStack_40[(uint)bVar10 * -2 + (uint)bVar10 * -2 + 1];
   fStack_2c = fStack_a4 * 0.5f;
   fStack_28 = afStack_a0[0] * 0.5f;
   fStack_24 = afStack_a0[1] * 0.5f;
@@ -90,45 +91,45 @@ void __cdecl core_health_cpp_CHealthItem_process_FUN_004cdb60(CHealthItem *this_
   CStack_50.y = fStack_18;
   CStack_50.z = fStack_14;
   afStack_88[2] = fStack_2c;
-  afStack_88[(uint)bVar9 * -2 + 3] = afStack_40[(uint)bVar9 * -2 + 6];
-  afStack_88[(uint)bVar9 * -2 + (uint)bVar9 * -2 + 4] =
-       afStack_40[(uint)bVar9 * -2 + (uint)bVar9 * -2 + 7];
+  afStack_88[(uint)bVar10 * -2 + 3] = afStack_40[(uint)bVar10 * -2 + 6];
+  afStack_88[(uint)bVar10 * -2 + (uint)bVar10 * -2 + 4] =
+       afStack_40[(uint)bVar10 * -2 + (uint)bVar10 * -2 + 7];
   core_xform_cpp_eulerToQuaternion_FUN_00594380(&CStack_50,&CStack_c0);
   CStack_d0.w = CStack_c0.w;
-  puVar7 = (uint *)((int)&CStack_d0 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);
-  puVar4 = (uint *)((int)&CStack_c0 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);
-  *(uint *)((int)&CStack_d0 + (uint)bVar9 * -8 + 4) =
-       *(uint *)((int)&CStack_c0 + (uint)bVar9 * -8 + 4);
-  *puVar7 = *puVar4;
-  puVar7[(uint)bVar9 * -2 + 1] = puVar4[(uint)bVar9 * -2 + 1];
-  core_xform_cpp_quaternionToMatrix3x4_FUN_00593a10(&CStack_d0,(CMatrix3x4f *)&stack0xfffffea0);
+  puVar8 = (uint *)((int)&CStack_d0 + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8);
+  puVar5 = (uint *)((int)&CStack_c0 + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8);
+  *(uint *)((int)&CStack_d0 + (uint)bVar10 * -8 + 4) =
+       *(uint *)((int)&CStack_c0 + (uint)bVar10 * -8 + 4);
+  *puVar8 = *puVar5;
+  puVar8[(uint)bVar10 * -2 + 1] = puVar5[(uint)bVar10 * -2 + 1];
+  core_xform_cpp_quaternionToMatrix3x4_FUN_00593a10(&CStack_d0,&CStack_160);
   CStack_68.x = 0.0;
-  pfVar5 = (float *)&stack0xfffffea0;
-  pCVar8 = &CStack_130;
+  pCVar6 = &CStack_160;
+  pCVar9 = &CStack_130;
   for (iVar3 = 0xc; iVar3 != 0; iVar3 = iVar3 + -1) {
-    pCVar8->m[0].w = *pfVar5;
-    pfVar5 = pfVar5 + (uint)bVar9 * -2 + 1;
-    pCVar8 = (CMatrix3x4f *)((int)pCVar8 + ((uint)bVar9 * -2 + 1) * 4);
+    pCVar9->m[0].w = pCVar6->m[0].w;
+    pCVar6 = (CMatrix3x4f *)((int)pCVar6 + ((uint)bVar10 * -2 + 1) * 4);
+    pCVar9 = (CMatrix3x4f *)((int)pCVar9 + ((uint)bVar10 * -2 + 1) * 4);
   }
   CStack_68.y = 0.0;
   CStack_68.z = 0.5;
   core_xform_cpp_transformVector3x4_FUN_00591530(&CStack_68,&CStack_130,&CStack_98);
   fStack_8c = CStack_98.x;
-  afStack_88[(uint)bVar9 * -2] = *(float *)((int)&CStack_98 + (uint)bVar9 * -8 + 4);
-  afStack_88[(uint)bVar9 * -2 + (uint)bVar9 * -2 + 1] =
-       *(float *)((int)&CStack_98 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);
+  afStack_88[(uint)bVar10 * -2] = *(float *)((int)&CStack_98 + (uint)bVar10 * -8 + 4);
+  afStack_88[(uint)bVar10 * -2 + (uint)bVar10 * -2 + 1] =
+       *(float *)((int)&CStack_98 + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8);
   afStack_40[2] = fStack_8c + afStack_88[2];
   afStack_40[3] = afStack_88[0] + afStack_88[3];
   fStack_30 = afStack_88[1] + fStack_78;
   CStack_74.x = fStack_8c + afStack_88[2];
-  *(float *)((int)&CStack_74 + (uint)bVar9 * -8 + 4) = afStack_40[(uint)bVar9 * -2 + 3];
-  *(float *)((int)&CStack_74 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8) =
-       afStack_40[(uint)bVar9 * -2 + (uint)bVar9 * -2 + 4];
+  *(float *)((int)&CStack_74 + (uint)bVar10 * -8 + 4) = afStack_40[(uint)bVar10 * -2 + 3];
+  *(float *)((int)&CStack_74 + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8) =
+       afStack_40[(uint)bVar10 * -2 + (uint)bVar10 * -2 + 4];
   CStack_5c.x = g_ZeroVector.x;
-  *(uint *)((int)&CStack_5c + (uint)bVar9 * -8 + 4) =
-       *(uint *)((int)&g_ZeroVector + (uint)bVar9 * -8 + 4);
-  *(uint *)((int)&CStack_5c + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8) =
-       *(uint *)((uint)bVar9 * -8 + 0x2653714 + (uint)bVar9 * -8);
+  *(uint *)((int)&CStack_5c + (uint)bVar10 * -8 + 4) =
+       *(uint *)((int)&g_ZeroVector + (uint)bVar10 * -8 + 4);
+  *(uint *)((int)&CStack_5c + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8) =
+       *(uint *)((uint)bVar10 * -8 + 0x2653714 + (uint)bVar10 * -8);
   CStack_b0.y = 1.0;
   CStack_b0.x = 0.0;
   CStack_b0.z = 0.0;

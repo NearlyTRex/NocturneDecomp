@@ -72,8 +72,9 @@ void CDemonSet::renderStaticLights() {
         light.beginScene(1);
         buildDisplayList(kSpotlightPasses);
         tables.shadow_light = &light;
+        const SActorRenderOwners render_owners = getActorRenderOwners();
         for (CDemonActor *actor : sorted_render_actors_) {
-            const bool drew = actor->renderOpaque() != 0;
+            const bool drew = actor->renderOpaque(render_owners) != 0;
             markPass(*actor, SDrawnTransform::kSpotlightPass, drew);
             if (drew) {
                 markPass(*actor, SDrawnTransform::kLitBySpotlight, true);
@@ -94,13 +95,7 @@ void CDemonSet::renderStaticLights() {
 // bw2 0x0052dc10
 // bw3 0x005346b0
 void CDemonSet::renderBackgroundActors(int layer_flag) {
-    const SActorRenderOwners render_owners{.renderer = owners_.renderer,
-                                           .three_d = owners_.three_d,
-                                           .special = owners_.special,
-                                           .two_d = owners_.two_d,
-                                           .set = *this,
-                                           .camera_tables = owners_.light_owners.camera.tables,
-                                           .events = owners_.events};
+    const SActorRenderOwners render_owners = getActorRenderOwners();
     for (CDemonActor *actor : sorted_render_actors_) {
         const common::CVector3i &scale = actor->getScale();
         setFlatColor(scale.x, scale.y, scale.z);
@@ -211,13 +206,14 @@ void CDemonSet::checkCameraSelected() const {
 // bw2 0x005301d0
 // bw3 0x00536c90
 void CDemonSet::renderOpaqueActors() {
+    const SActorRenderOwners render_owners = getActorRenderOwners();
     for (CDemonActor *actor : sorted_render_actors_ | std::views::reverse) {
         bool drew = false;
         if (actor->isRenderable()) {
             const common::CVector3i &scale = actor->getScale();
             setFlatColor(scale.x, scale.y, scale.z);
             static_cast<void>(owners_.renderer.setRenderAlpha(kOpaqueRenderAlpha));
-            drew = actor->renderOpaque() != 0;
+            drew = actor->renderOpaque(render_owners) != 0;
             owners_.renderer.enableFaceCapture(true);
             setFlatColor(kUntinted, kUntinted, kUntinted);
         }
@@ -233,12 +229,13 @@ void CDemonSet::renderOpaqueActors() {
 // bw2 0x00530410
 // bw3 0x00536f90
 void CDemonSet::renderTransparentActors() {
+    const SActorRenderOwners render_owners = getActorRenderOwners();
     for (CDemonActor *actor : sorted_render_actors_ | std::views::reverse) {
         bool drew = false;
         if (actor->isTransparent()) {
             const common::CVector3i &scale = actor->getScale();
             setFlatColor(scale.x, scale.y, scale.z);
-            drew = actor->renderTransparent() != 0;
+            drew = actor->renderTransparent(render_owners) != 0;
             owners_.renderer.enableFaceCapture(true);
             setFlatColor(kUntinted, kUntinted, kUntinted);
         }
@@ -305,6 +302,17 @@ SGroundDrawOwners CDemonSet::getGroundDrawOwners() const {
     return {.renderer = owners_.renderer, .special = owners_.special, .matrix = owners_.matrix};
 }
 
+SActorRenderOwners CDemonSet::getActorRenderOwners() {
+    return {.renderer = owners_.renderer,
+            .three_d = owners_.three_d,
+            .special = owners_.special,
+            .two_d = owners_.two_d,
+            .set = *this,
+            .camera_tables = owners_.light_owners.camera.tables,
+            .events = owners_.events,
+            .glow = owners_.light_owners.glow};
+}
+
 SWaterOwners CDemonSet::getWaterOwners() const {
     return {.renderer = owners_.renderer,
             .special = owners_.special,
@@ -325,6 +333,15 @@ SWaterOwners CDemonSet::getWaterOwners() const {
 void CDemonSet::renderPrimitiveBatch(std::span<const platform::SMRGLPrimitiveQuad> primitives,
                                      int render_flags) {
     owners_.renderer.renderQuadBatch(primitives, render_flags);
+}
+
+// deferred: drawing nothing while the game suppresses set geometry, with CGame's cheats and
+//   game session
+// deferred: the env-mapped drawing in the game's env-map render modes, outside the shadow pass,
+//   with renderEnvMapTriangles and the code that sets CGame's render_mode
+// nocedit 0x00570870
+void CDemonSet::renderFaceListOrEnvMap(std::span<const platform::SInputFace> faces, int flags) {
+    owners_.renderer.renderFaceList(faces, flags);
 }
 
 // deferred: drawing nothing while the game suppresses set geometry, with CGame's cheats and

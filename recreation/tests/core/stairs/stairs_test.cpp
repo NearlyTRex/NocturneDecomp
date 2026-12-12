@@ -27,7 +27,8 @@ TEST(CStairs, Constructors) {
 TEST(CStairs, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CStairs::setup), void (CStairs::*)()>);
     static_assert(std::is_same_v<decltype(&CStairs::process), void (CStairs::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CStairs::renderOpaque), int (CStairs::*)()>);
+    static_assert(std::is_same_v<decltype(&CStairs::renderOpaque),
+                                 int (CStairs::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CStairs::getBoundingBox),
                                  CBoundingBox3D *(CStairs::*)(CBoundingBox3D *)>);
     static_assert(std::is_same_v<decltype(&CStairs::getCollisionType),

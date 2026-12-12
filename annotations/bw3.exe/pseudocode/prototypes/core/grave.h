@@ -47,7 +47,7 @@ void __cdecl CGrave::archive(CGrave *this_ptr);
 
 // Original: core_grave.cpp_CGrave_getBoundingBox_FUN_004cf6e0
 // Address: 004cf6e0
-CBoundingBox3D * __cdecl CGrave::getBoundingBox(CGrave *this_ptr,CBoundingBox3D *out_box);
+CBoundingBox3D * __stack_esi CGrave::getBoundingBox(CGrave *this_ptr,CBoundingBox3D *out_box);
 
 // Original: core_grave.cpp_CGrave_getCollisionType_FUN_004cf7f0
 // Address: 004cf7f0

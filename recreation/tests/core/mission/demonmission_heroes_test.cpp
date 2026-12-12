@@ -3,6 +3,7 @@
 #include "core/actor/demonactortype.h"
 #include "core/game/herotype.h"
 #include "core/hero/hero.h"
+#include "core/hero/herocontroltype.h"
 #include "core/hero/heroplaceholder.h"
 #include "core/location.h"
 #include "core/mission/demonmission.h"
@@ -14,6 +15,7 @@
 #include <gtest/gtest.h>
 
 #include <memory>
+#include <span>
 #include <string>
 #include <utility>
 #include <vector>
@@ -103,6 +105,8 @@ TEST_F(CDemonMissionHeroesTest, TheGamesHeroIsMadeAtThePlaceForTheFirstHero) {
     EXPECT_EQ(hero->getLocation().position.x, 1.0F);
     EXPECT_EQ(hero->getLocation().area_id, 4);
     EXPECT_EQ(mission_.getHero(1), nullptr);
+    EXPECT_THAT(mission_.getHeroes(), ::testing::ElementsAre(hero));
+    EXPECT_EQ(hero->getControlType(), EHeroControlType::kPlayer);
 }
 
 // It is put where the place is, in its area, and starts its first motion standing still.
@@ -133,6 +137,16 @@ TEST_F(CDemonMissionHeroesTest, TheFirstHeroIsTheSetsLocalHero) {
     ASSERT_TRUE(mission_.createHeros(std::move(given)));
     set_.buildDisplayList(0);
     EXPECT_THAT(set_.getSortedRenderActors(), ::testing::ElementsAre(hero));
+}
+
+// New actors forget the draw order, which held the last ones, until it is built again.
+TEST_F(CDemonMissionHeroesTest, TheSetsNewActorsForgetTheLastDrawOrder) {
+    addPlaceholder(0);
+    ASSERT_TRUE(mission_.createHeros(std::make_unique<CTestPlacedHero>(actor_)));
+    set_.buildDisplayList(0);
+    ASSERT_FALSE(set_.getSortedRenderActors().empty());
+    set_.setActors({});
+    EXPECT_TRUE(set_.getSortedRenderActors().empty());
 }
 
 // The error waits for a key, and the placeholders stay.
@@ -166,6 +180,31 @@ TEST_F(CDemonMissionHeroesTest, RemovingAnActorNotOnTheListLeavesTheHeroes) {
     const CTestActor stranger(kTestLeafType);
     mission_.removeActor(stranger);
     EXPECT_NE(mission_.getHero(0), nullptr);
+}
+
+// A save's heroes replace the last ones, the fifth and on left out.
+TEST_F(CDemonMissionHeroesTest, ASavesHeroesAreTheMissionsHeroes) {
+    addPlaceholder(0);
+    ASSERT_TRUE(mission_.createHeros(nullptr));
+    std::vector<std::unique_ptr<CTestPlacedHero>> made;
+    std::vector<CHero *> heroes;
+    for (int index = 0; index < 5; ++index) {
+        made.push_back(std::make_unique<CTestPlacedHero>(actor_));
+        heroes.push_back(made.back().get());
+    }
+    mission_.setHeroes(std::span(heroes).first(2));
+    EXPECT_EQ(mission_.getHeroCount(), 2);
+    EXPECT_EQ(mission_.getLocalHero(), heroes[0]);
+    set_.buildDisplayList(0);
+    EXPECT_THAT(set_.getSortedRenderActors(), ::testing::ElementsAre(heroes[0]));
+    EXPECT_EQ(mission_.getHero(1), heroes[1]);
+    EXPECT_EQ(mission_.getHero(2), nullptr);
+    mission_.setHeroes(heroes);
+    EXPECT_EQ(mission_.getHeroCount(), 4);
+    EXPECT_EQ(mission_.getHero(3), heroes[3]);
+    mission_.setHeroes({});
+    EXPECT_EQ(mission_.getHeroCount(), 0);
+    EXPECT_EQ(mission_.getLocalHero(), nullptr);
 }
 
 TEST_F(CDemonMissionHeroesTest, RemovingAllActorsLeavesNoHeroes) {

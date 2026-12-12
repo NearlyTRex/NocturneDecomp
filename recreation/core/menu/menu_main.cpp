@@ -3,6 +3,7 @@
 #include "core/dfont/dfont.h"
 #include "core/game/chapterselectmode.h"
 #include "core/game/game.h"
+#include "core/game/saveslots.h"
 #include "core/menu/attractmovies.h"
 #include "core/menu/menu.h"
 #include "core/menu/menupage.h"
@@ -180,13 +181,11 @@ private:
 };
 
 // The enhanced game's: PLAY, MULTIPLAYER, OPTIONS and QUIT, the dialogs in the Menu text font.
-// PLAY's items and MULTIPLAYER's quit until the screens they lead to are ported. Closing the window
-// quits the menu as Cancel does, which retail's never looked for.
+// PLAY's CONTINUE resumes the newest save, LOAD asks for one, and START opens the stories, each
+// with the moon and music stopped until it is back. MULTIPLAYER's items quit until the screens
+// they lead to are ported. Closing the window quits the menu as Cancel does, which retail's never
+// looked for.
 // deferred: loading the flame and blur bitmaps, with their readers
-// deferred: loading a saved game from PLAY's LOAD, then starting the moon and music again, with
-//   CGame::loadGame
-// deferred: resuming the newest save from PLAY's CONTINUE, or showing "No files found" without
-//   one, then starting the moon and music again, with the save slots and CGame::loadGame
 // deferred: hosting or joining from MULTIPLAYER, or with Ctrl+H or Ctrl+J, the music reset
 //   around the session, with hostNetworkGame and joinNetworkGame
 // deferred: the developer tools on Ctrl+D or Ctrl+L, with showDeveloperToolsMenu
@@ -219,21 +218,32 @@ int CMenu::showMainGameMenu() {
 void CMenu::showPlayMenu() {
     switch (showSubmenu(kPlayItems).value_or(-1)) {
     case kContinueItem:
-    case kLoadItem:
-        quitNotPorted("CGame", "loadGame");
+        leaveMenuFor([this] { continueGame(); });
+        break;
     case kStartItem:
-        startChapterSelect();
+        leaveMenuFor([this] { owners_.show_chapter_select(getChapterSelectMode()); });
+        break;
+    case kLoadItem:
+        leaveMenuFor([this] { owners_.load_game(std::nullopt); });
         break;
     default:
         break;
     }
 }
 
-// The moon and the music stop while the game runs, and start again once it is back.
-void CMenu::startChapterSelect() {
+void CMenu::continueGame() {
+    const std::optional<std::string> newest = owners_.save_slots.findNewestSave();
+    if (!newest) {
+        owners_.editor_tools.showError(owners_.messages.getLocalizedString("No files found"));
+        return;
+    }
+    owners_.load_game(*newest);
+}
+
+void CMenu::leaveMenuFor(const std::function<void()> &play) {
     moon_.free();
     owners_.sound.reset();
-    owners_.show_chapter_select(getChapterSelectMode());
+    play();
     owners_.two_d.clearInputAndWait();
     owners_.textures.clearTextureCache();
     moon_.init();

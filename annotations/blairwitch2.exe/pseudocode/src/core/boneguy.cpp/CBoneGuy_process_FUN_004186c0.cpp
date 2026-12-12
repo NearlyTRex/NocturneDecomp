@@ -24,15 +24,13 @@ void __cdecl core_boneguy_cpp_CBoneGuy_process_FUN_004186c0(CBoneGuy *this_ptr,f
   uint uVar13;
   CPathMap *path_map;
   uint *puVar14;
-  float *pfVar15;
+  CBoundingBox3D *pCVar15;
   uint *puVar16;
   float *pfVar17;
   byte bVar18;
   float afStackY_19a4 [1480];
   CVector3f *pCVar19;
   SDamageInfo *damage_info;
-  CBoundingBox3D *out_box;
-  ulonglong in_stack_fffffd90;
   ulonglong uVar20;
   float in_stack_fffffd98;
   float fVar21;
@@ -44,7 +42,7 @@ void __cdecl core_boneguy_cpp_CBoneGuy_process_FUN_004186c0(CBoneGuy *this_ptr,f
   float fStack_1ec;
   float fStack_1e8;
   float fStack_1e4;
-  float afStack_1e0 [6];
+  CBoundingBox3D CStack_1e0;
   CQuaternion4f CStack_1c8;
   CQuaternion4f CStack_1b8;
   CVector3f CStack_1a8;
@@ -241,7 +239,7 @@ void __cdecl core_boneguy_cpp_CBoneGuy_process_FUN_004186c0(CBoneGuy *this_ptr,f
        (this_ptr->base).base.model.accumulated_root_motion.y;
   afStack_40[0] = delta_time * (this_ptr->base).speed;
   pCVar2 = &(this_ptr->base).base.model;
-  while (out_box = (CBoundingBox3D *)in_stack_fffffd90, 0.0 < afStack_40[0]) {
+  while (0.0 < afStack_40[0]) {
     iVar8 = core_motion_cpp_CMotionController_advance_FUN_005030c0(&pCVar2->base,afStack_40);
     if (iVar8 == 100) {
       pCVar4 = this_ptr->pickup_target;
@@ -372,12 +370,12 @@ void __cdecl core_boneguy_cpp_CBoneGuy_process_FUN_004186c0(CBoneGuy *this_ptr,f
     case 6:
       pCVar4 = (this_ptr->base).base.carry_hands[1].carry_actor;
       if (pCVar4 != (CDemonActor *)0x0) {
-        (*((pCVar4->vtable)._ub)->getBoundingBox)(pCVar4,out_box);
-        pfVar15 = afStack_1e0;
+        (*((pCVar4->vtable)._ub)->getBoundingBox)(pCVar4,&CStack_1e0);
+        pCVar15 = &CStack_1e0;
         pfVar17 = &fStack_1f8;
         for (iVar8 = 6; iVar8 != 0; iVar8 = iVar8 + -1) {
-          *pfVar17 = *pfVar15;
-          pfVar15 = pfVar15 + (uint)bVar18 * -2 + 1;
+          *pfVar17 = (pCVar15->min).x;
+          pCVar15 = (CBoundingBox3D *)((int)pCVar15 + ((uint)bVar18 * -2 + 1) * 4);
           pfVar17 = pfVar17 + (uint)bVar18 * -2 + 1;
         }
         fStack_178 = fStack_1f8 + fStack_1ec;
@@ -468,7 +466,7 @@ LAB_00418dc3:
   if (0.0 < (this_ptr->base).attack_cooldown) {
     (this_ptr->base).attack_cooldown = (this_ptr->base).attack_cooldown - delta_time;
   }
-  iVar8 = core_charactr_cpp_CCharacter_isOnGround_FUN_00424430((CCharacter *)this_ptr);
+  iVar8 = core_charactr_cpp_CCharacter_needsPhysicsUpdate_FUN_00424430((CCharacter *)this_ptr);
   if (iVar8 != 0) {
     pCVar6 = (this_ptr->base).victim;
     if ((pCVar6 != (CCharacter *)0x0) &&

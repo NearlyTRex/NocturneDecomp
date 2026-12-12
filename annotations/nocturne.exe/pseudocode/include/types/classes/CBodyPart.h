@@ -48,7 +48,6 @@ typedef struct CBodyPart {
     int dont_pick_me_up; // 0xcac
     int fire_time_remaining; // 0xcb0
     CBox physics_box; // 0xcb4
-    float ground_height; // 0xf0c
     struct CDemonActor* carried_by_actor; // 0xf10
     int is_visible; // 0xf14
 } CBodyPart;

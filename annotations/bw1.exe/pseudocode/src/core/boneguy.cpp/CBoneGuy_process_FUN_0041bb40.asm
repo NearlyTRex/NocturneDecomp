@@ -33,8 +33,8 @@
 ;   core_boneguy.cpp_CBoneGuy_updatePickupBehavior_FUN_0041c9a0
 ;   core_charactr.cpp_CCharacter_applyGestureLookAt_FUN_00433e80
 ;   core_charactr.cpp_CCharacter_applyGravity_FUN_0042d700
-;   core_charactr.cpp_CCharacter_isOnGround_FUN_0042e120
 ;   core_charactr.cpp_CCharacter_moveAndCollide_FUN_0042d750
+;   core_charactr.cpp_CCharacter_needsPhysicsUpdate_FUN_0042e120
 ;   core_charactr.cpp_CCharacter_pickupObjectNow_FUN_004325b0
 ;   core_charactr.cpp_CCharacter_preProcess_FUN_0042e160
 ;   core_charactr.cpp_CCharacter_processCharacter_FUN_0042e1a0
@@ -479,8 +479,8 @@ section .text
     FSTP float ptr [EBX + 0xc1e4]       ; 0041bffc
     PUSH EBX                            ; 0041c002
         ;   Label: LAB_0041c002
-    CALL core_charactr.cpp_CCharacter_isOnGround_FUN_0042e120 ; 0041c003
-        ;   XREF to: 0042e120 (UNCONDITIONAL_CALL)  ; int core_charactr.cpp_CCharacter_isOnGround_FUN_0042e120(CCharacter * this_ptr)
+    CALL core_charactr.cpp_CCharacter_needsPhysicsUpdate_FUN_0042e120 ; 0041c003
+        ;   XREF to: 0042e120 (UNCONDITIONAL_CALL)  ; int core_charactr.cpp_CCharacter_needsPhysicsUpdate_FUN_0042e120(CCharacter * this_ptr)
     ADD ESP,0x4                         ; 0041c008
     TEST EAX,EAX                        ; 0041c00b
     JZ 0x0041c14b                       ; 0041c00d

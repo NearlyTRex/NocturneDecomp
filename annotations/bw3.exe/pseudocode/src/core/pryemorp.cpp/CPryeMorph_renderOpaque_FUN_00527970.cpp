@@ -11,27 +11,26 @@ int __cdecl core_pryemorp_cpp_CPryeMorph_renderOpaque_FUN_00527970(CPryeMorph *t
 {
   CMorph *this_ptr_00;
   int iVar1;
-  uint *puVar2;
-  int unaff_EDI;
-  uint *puVar3;
+  CBoundingBox3D *pCVar2;
+  CBoundingBox3D *pCVar3;
   byte bVar4;
-  uint auStack_2c [4];
-  uint auStack_1c [6];
+  int skip_shadow_test;
+  CBoundingBox3D CStack_34;
+  CBoundingBox3D CStack_1c;
   
   bVar4 = 0;
   if ((this_ptr->morph_time <= 1.0) && ((this_ptr->base).base.render_active == 0)) {
     core_actor_cpp_CDemonActor_setupRenderState_FUN_004087f0((CDemonActor *)this_ptr);
-    (*((this_ptr->base).base.base.vtable._ub)->getBoundingBox)
-              ((CDemonActor *)this_ptr,(CBoundingBox3D *)0x0);
-    puVar2 = auStack_2c;
-    puVar3 = auStack_1c;
+    skip_shadow_test = 0;
+    (*((this_ptr->base).base.base.vtable._ub)->getBoundingBox)((CDemonActor *)this_ptr,&CStack_34);
+    pCVar2 = &CStack_34;
+    pCVar3 = &CStack_1c;
     for (iVar1 = 6; iVar1 != 0; iVar1 = iVar1 + -1) {
-      *puVar3 = *puVar2;
-      puVar2 = puVar2 + (uint)bVar4 * -2 + 1;
-      puVar3 = puVar3 + (uint)bVar4 * -2 + 1;
+      (pCVar3->min).x = (pCVar2->min).x;
+      pCVar2 = (CBoundingBox3D *)((int)pCVar2 + ((uint)bVar4 * -2 + 1) * 4);
+      pCVar3 = (CBoundingBox3D *)((int)pCVar3 + ((uint)bVar4 * -2 + 1) * 4);
     }
-    iVar1 = core_box_cpp_CBoundingBox3D_isVisible_FUN_0041daf0
-                      ((CBoundingBox3D *)(auStack_1c + 2),unaff_EDI);
+    iVar1 = core_box_cpp_CBoundingBox3D_isVisible_FUN_0041daf0(&CStack_1c,skip_shadow_test);
     if (iVar1 != 0) {
       if (ABS(this_ptr->morph_time) != 0.0) {
         this_ptr_00 = &this_ptr->morph;

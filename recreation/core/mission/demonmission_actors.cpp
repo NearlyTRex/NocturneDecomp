@@ -51,9 +51,6 @@ std::unique_ptr<CDemonActor> CDemonMission::removeActorFromList(const CDemonActo
 //   hands, the inventory's selected weapon and item), which the original left dangling (the
 //   decomp's actor_delete.h nocturne_actor_delete_unbind_heroes, ACTOR_DELETE), with
 //   CStranger's weapon in hand and CInventory's selection
-// deferred: a sound tracking the actor's position finishing where the actor last was instead of
-//   reading it after it is freed (the decomp's actor_delete.h nocturne_actor_delete_unbind_sounds,
-//   ACTOR_DELETE), with CDemonActor::playSound and CSound::playActorSound
 // nocedit 0x00523f20
 // nocedit 0x00408820
 // bw1 0x00408560

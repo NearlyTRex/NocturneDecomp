@@ -639,6 +639,33 @@
   "nocturne_safe": true
  },
  {
+  "nocedit": "0042bc20",
+  "function": "CCharacter::getCollisionType",
+  "builds": [
+   "bw1",
+   "bw3"
+  ],  "difference": "A spectral character (spectralFlag set) skips the death-state check and collides only with rays of type 3, as its mesh, and type 4, as its cylinder; every other ray passes through it. A character that isn't spectral collides as in nocedit.",
+  "evidence": "bw1 CCharacter_getCollisionType_FUN_004310b0 and bw3 00430430: 'if (is_spectral == 0) { getDeathState ... } else if (ray_type != 4) { if (ray_type != 3) return NONE; goto mesh; }'. nocedit 0042bc20 has no is_spectral test.",
+  "source": "actor",
+  "theme": "game-character",
+  "root": "character-bw-fields",
+  "port": "With the spectralFlag field: a spectral character passes rays other than 3 and 4 and skips the death check. Nocturne's characters are never spectral.",
+  "nocturne_safe": true
+ },
+ {
+  "nocedit": "0042bc20",
+  "function": "CCharacter::getCollisionType",
+  "builds": [
+   "bw2"
+  ],  "difference": "A spectral character skips the death-state check and collides only with rays of type 3, as its mesh; every other ray passes through it. BW2 has no type-4 case.",
+  "evidence": "bw2 CCharacter_getCollisionType_FUN_00427680: 'else if (ray_type != 3) return COLLISION_TYPE_NONE;' under is_spectral.",
+  "source": "actor",
+  "theme": "game-character",
+  "root": "character-bw-fields",
+  "port": "As BW1's, without the type-4 cylinder.",
+  "nocturne_safe": true
+ },
+ {
   "nocedit": "0042c580",
   "function": "CCharacter::getDeathState",
   "builds": [
@@ -1423,7 +1450,7 @@
   "source": "actor",
   "theme": "game-script",
   "root": "bw-script-commands",
-  "port": "Add the BW commands as new kCommandFunctions entries (eventlist_command.cpp), each landing with the BW system it drives (field notes, gadgets, puzzles, carried items, doors, sunlight, actor bools). Nocturne's scripts never name them, and nocedit rejected them as 'Unknown meta-function', so they are reached only by BW data. The events.txt dump is a diagnostic and can be skipped or done for every game.",
+  "port": "Add the BW commands as new kCommandFunctions entries (eventlist_command.cpp), each landing with the BW system it drives (field notes, gadgets, puzzles, carried items, doors, sunlight, actor bools). Nocturne's scripts never name them, and nocedit rejected them as 'Unknown meta-function', so they are reached only by BW data. The events.txt dump is done for every game (bw-events-dump).",
   "nocturne_safe": true
  },
  {
@@ -1489,6 +1516,63 @@
   "theme": "game-script",
   "root": "bw-script-commands",
   "port": "As for bw1.",
+  "nocturne_safe": true
+ },
+ {
+  "nocedit": "004aaac0",
+  "function": "CEventList::process",
+  "builds": [
+   "bw1",
+   "bw3"
+  ],  "difference": "After the timers count down, BW calls a new CEventList::updateSfxEntries. It reads each event sound handle's playback position and drops a sound that has finished (position below 0, or no sample info) from the handle list. For a sound still playing it records the position and the sample's file name. bw2 is nocedit's.",
+  "evidence": "bw1 CEventList_process_FUN_004a1a40 ends with updateSfxEntries_FUN_004aa400; bw3 0048c020 with 00495280. bw1 004aa400: getSfxPlaybackPosition(handle,1), getSfxSampleInfo, memmove of the 0x120-byte entries. nocedit 004aaac0 ends after the timers.",
+  "source": "superset",
+  "theme": "game-script",
+  "root": "bw-event-sfx-prune",
+  "port": "Drop finished event sounds each frame, for every game, when the event sounds port with playSfx. A Nocturne script sees no difference, except that a finished handle's slot is freed.",
+  "nocturne_safe": true
+ },
+ {
+  "nocedit": "004b0330",
+  "function": "CEventList::addOrRemovePersistentEvent",
+  "builds": [
+   "bw1",
+   "bw3"
+  ],  "difference": "Before the quit at 100 persistent events, BW writes every flag's name to events.txt, and the message becomes 'Too many persistent events - check events.txt'. The limit is unchanged. bw2 is nocedit's.",
+  "evidence": "bw1 CEventList_addOrRemovePersistentEvent_FUN_004a9870: _fopen(\"events.txt\",\"wt\"), a %s line per flag, then displayErrorAndQuit. bw3 004946f0 the same. nocedit 004b0330: 'Too many persistent events!'.",
+  "source": "superset",
+  "theme": "game-script",
+  "root": "bw-events-dump",
+  "port": "Done for every game: each full list (events, persistent events, game flags) is written to events.txt in the data directory before the quit, with BW's messages. It only adds a file before a fatal error.",
+  "nocturne_safe": true
+ },
+ {
+  "nocedit": "004b0470",
+  "function": "CEventList::addOrRemoveGameFlag",
+  "builds": [
+   "bw1",
+   "bw3"
+  ],  "difference": "BW1 allows 40 game flags and BW3 allows 50, where nocedit and bw2 allow 10. Before the quit, the flags' names are written to events.txt and the message is 'Too many game flags - check events.txt!'.",
+  "evidence": "bw1 CEventList_addOrRemoveGameFlag_FUN_004a9a60: 'if (0x27 < count)'; bw3 004948e0: 'if (0x31 < count)'; nocedit 004b0470 and bw2 00491110: 'if (9 < count)'.",
+  "source": "superset",
+  "theme": "game-script",
+  "root": "bw-game-flag-limit",
+  "port": "Every game allows 100 game flags, as many as persistent events, which holds each game's own. A Nocturne game never sets more than 10, and saves are the recreation's own. The events.txt dump is done for every game (bw-events-dump).",
+  "nocturne_safe": true
+ },
+ {
+  "nocedit": "004b0460",
+  "function": "CEventList::resetGameFlags",
+  "builds": [
+   "bw1",
+   "bw2",
+   "bw3"
+  ],  "difference": "After clearing the game flags, BW raises the game flag puzzleModeHard when CGame's puzzle_difficulty_mode is 1, and combatModeHard when combat_difficulty_mode is 1, so the scripts can test the difficulty.",
+  "evidence": "bw1 CEventList_resetGameFlags_FUN_004a9a00 and bw2 004910b0: addOrRemoveGameFlag(this,\"puzzleModeHard\",1) and (this,\"combatModeHard\",1) under the two mode checks. nocedit 004b0460 only sets the count to 0.",
+  "source": "manifest",
+  "theme": "game-script",
+  "root": "bw-difficulty-flags",
+  "port": "Manifest names for the game flags the hard puzzle and combat difficulties raise, none for Nocturne. Raising them in Nocturne would add them to its saves.",
   "nocturne_safe": true
  },
  {
@@ -2601,7 +2685,7 @@
   "function": "CInventory::CInventory",
   "builds": [
    "bw3"
-  ],  "difference": "render_mode_flag defaults to 1 (detail view on), as in BW1. It also clears cached_mana_count, show_compass, show_sps and two unknown fields at 0x45c/0x460 that sit where nocedit has light_gun_ptr.",
+  ],  "difference": "render_mode_flag defaults to 1 (detail view on), as in BW1. It also clears cached_mana_count, show_compass, show_sps and two unknown fields at 0x45c/0x460, where BW1 keeps gas_mask_ptr and goggles_ptr.",
   "evidence": "bw3 004da360: render_mode_flag=1, field_0x45c/0x460=0, cached_mana_count=0, show_compass/show_sps=0",
   "source": "manifest",
   "theme": "game-hero",
@@ -2614,12 +2698,12 @@
   "function": "CInventory::clear",
   "builds": [
    "bw1"
-  ],  "difference": "After removing items, BW1 also clears goggles_ptr, show_compass, show_sps and light_gun_ptr. Nocedit never resets light_gun_ptr in clear, so it dangles after the items are destroyed. The debug file/line writes are gone (compiler only).",
-  "evidence": "bw1 004f6fa0 tail: goggles_ptr=0, show_compass=0, show_sps=0, light_gun_ptr=0; nocedit 004fd0e0 has none of these",
+  ],  "difference": "After removing items, BW1 also clears goggles_ptr, show_compass, show_sps and gas_mask_ptr. Nocedit never resets gas_mask_ptr in clear, so it dangles after the items are destroyed. The debug file/line writes are gone (compiler only).",
+  "evidence": "bw1 004f6fa0 tail: goggles_ptr=0, show_compass=0, show_sps=0, gas_mask_ptr=0; nocedit 004fd0e0 has none of these",
   "source": "actor",
   "theme": "game-hero",
   "root": "bw1-inventory-hud-features",
-  "port": "Reset the BW1 goggles/compass/SPS fields in clear when those features are ported. The light_gun_ptr reset is a superset fix that can go in now: the recreation's items are unique_ptrs, so a cleared pointer is what Nocturne should have had.",
+  "port": "Reset the BW1 goggles/compass/SPS fields in clear when those features are ported. The gas_mask_ptr reset is a superset fix that can go in now: the recreation's items are unique_ptrs, so a cleared pointer is what Nocturne should have had.",
   "nocturne_safe": true
  },
  {
@@ -2805,6 +2889,34 @@
   "nocturne_safe": true
  },
  {
+  "nocedit": "00504920",
+  "function": "CLever::process",
+  "builds": [
+   "bw1",
+   "bw3"
+  ],  "difference": "A pulled lever plays its sound as it leaves either end: when param rises from 0 or drops below 1 that frame. It throws its linked levers with setState(..., silent = 0). nocedit's process plays no sound; its pulled levers sound only through setState.",
+  "evidence": "bw1 CLever_process_FUN_004ff190 and bw3 004e0250: 'if ((0.0 < param && old <= 0.0) || (param < 1.0 && 1.0 <= old)) playSound(sound)' after the move, then setState(linked, param, 0). nocedit 00504920 has no playSound.",
+  "source": "manifest",
+  "theme": "game-other",
+  "root": "bw-lever-sound",
+  "port": "A manifest key for where a lever sounds: Nocturne's in setState, for pulls and setLeverState alike; BW1's and BW3's in process, for pulls only. Ported with CDemonActor::playSound.",
+  "nocturne_safe": true
+ },
+ {
+  "nocedit": "00504b20",
+  "function": "CLever::setState",
+  "builds": [
+   "bw1",
+   "bw3"
+  ],  "difference": "setState takes a third argument, silent, that skips the sound and is passed on to the linked levers. The setLeverState event command passes 1, so a lever a script sets is silent; process passes 0.",
+  "evidence": "bw1 CLever_setState_FUN_004ff3f0(this, new_state, silent) and bw3 004e04b0: 'if (silent == 0 && (...)) playSound(sound)'; bw1 CEventList_executeCommand_FUN_004a1d00 calls it with the silent flag set. nocedit 00504b20 takes no flag and always sounds.",
+  "source": "manifest",
+  "theme": "game-other",
+  "root": "bw-lever-sound",
+  "port": "The same manifest key as CLever::process: when it says pulls sound in process, setState sounds only when process calls it.",
+  "nocturne_safe": true
+ },
+ {
   "nocedit": "00505900",
   "function": "CLightGun::CLightGun",
   "builds": [
@@ -2828,6 +2940,20 @@
   "theme": "game-other",
   "root": "bw-lightgun-defaults",
   "port": "As for bw1, with BW2's values.",
+  "nocturne_safe": true
+ },
+ {
+  "nocedit": "00506450",
+  "function": "CLightGun::process",
+  "builds": [
+   "bw1",
+   "bw2"
+  ],  "difference": "The gun charges to 2.0 instead of 30.0: the battery charge time is asked for 2.0, the level is capped at 2.0 and the ratio is level / 2.0. It never sets ammo_count from the charge (nocedit: round(ratio * 100)). The in-hand hum's base frequency runs 0.5 to 2.5 with the charge (nocedit 1 to 2); its volume is the same 2 to 2.5. A shot's flash applies spark2.raw instead of lgunmask.raw, and the beam light's antialiasing is not cleared when there is no flash.",
+  "evidence": "bw1 CLightGun_process_FUN_00500d20 and bw2 004e38d0: calculateTotalBatteryCharge(..., 2.0f), 'if (2.0f < level) level = 2.0f', ratio = level / 2.0f, no ammo_count store, base_frequency = 0.5f + (2.5f - 0.5f) * ratio, getFilter(\"spark2.raw\"). nocedit 00506450: 30.0f throughout, ammo_count = ROUND(ratio * 100), 1.0f + (2.0f - 1.0f) * ratio, getFilter(\"lgunmask.raw\"), antialiasing_enabled = 0 without a flash.",
+  "source": "manifest",
+  "theme": "game-other",
+  "root": "bw-lightgun-defaults",
+  "port": "With the CLightGun defaults in the manifest: the full charge (nocturne 30, bw1 and bw2 2), whether the charge shows as rounds, the hum's frequency range and the flash filter. The constructor's starting charge is the same full-charge value.",
   "nocturne_safe": true
  },
  {

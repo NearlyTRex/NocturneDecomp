@@ -2,6 +2,7 @@
 
 #include "common/math/vector3f.h"
 #include "core/actor/actor.h"
+#include "core/actor/actorrenderowners.h"
 #include "core/actor/demonactortype.h"
 #include "core/game/game.h"
 #include "core/hero/herobones.h"
@@ -24,18 +25,13 @@ constexpr int kVersion = 1;
 constinit const CDemonActorType CSvetlana::kType =
     makeActorType("CSvetlana", &CHero::kType, &CSvetlana::create, kVersion);
 
-// deferred: the defaults the constructor gives Svetlana's own fields, with the steps that read
-//   them
 // deferred: a player Svetlana grabbed through CHero::getGrabbed, where the original refuses every
 //   grab, which the NPC keeps (the decomp's hero_svetlana.h), with CSvetlana::getGrabbed
-// deferred: a player Svetlana at zero hit points not regenerating, so the death check sees her
-//   (the decomp's hero_death.h nocturne_hero_regenerates), with CSvetlana::process
 // nocedit 0x005d8850
 // bw1 0x00592e00
 // bw2 0x005701c0
 CSvetlana::CSvetlana(CActor &classes)
-    : CHero(classes), game_(classes.getGame()),
-      cape_(classes.getDosIo(), classes.getKeyFramedModels()),
+    : CHero(classes), classes_(classes), cape_(classes.getDosIo(), classes.getKeyFramedModels()),
       hair_(classes.getDosIo(), classes.getKeyFramedModels()) {
     getModel().init("svetlana.dfm");
 }
@@ -47,17 +43,18 @@ CSvetlana::~CSvetlana() = default;
 
 // With nudity off she wears svetlanax.dfm. The original keeps the bones for every Svetlana in one
 // global; here each keeps her own. Each bone and part is fatal when her model hasn't it.
-// deferred: her blades not drawn, with CSvetlana::drawWeapon and isWeaponDrawn
-// deferred: no sound playing, with CSvetlana::process
+// Her blades are put away.
+// deferred: no sound playing, with CSvetlana::processDamage
 // nocedit 0x005d88e0
 void CSvetlana::setup() {
     CDeformableModelInstance &model = getModel();
-    model.init(game_.nudity_flag == 0 ? "svetlanax.dfm" : "svetlana.dfm");
+    model.init(classes_.getGame().nudity_flag == 0 ? "svetlanax.dfm" : "svetlana.dfm");
     CHero::setup();
     const CSkeleton &skeleton = *model.getSkeletonPtr();
     bones_ = findHeroBones(skeleton);
-    blade_bone_ = skeleton.findBone("Bipblade01", true);
-    ribbon_bone_ = skeleton.findBone("BipR14", true);
+    left_blade_bone_ = skeleton.findBone("Bipblade01", true);
+    right_blade_bone_ = skeleton.findBone("BipR14", true);
+    blades_drawn_ = false;
     const common::CVector3f &position = getLocation().position;
     const common::CVector3f &orientation = getOrientation();
     cape_.load("svetcape.cth");
@@ -73,12 +70,12 @@ const SHeroBones &CSvetlana::getBones() const {
     return bones_;
 }
 
-int CSvetlana::getBladeBone() const {
-    return blade_bone_;
+int CSvetlana::getLeftBladeBone() const {
+    return left_blade_bone_;
 }
 
-int CSvetlana::getRibbonBone() const {
-    return ribbon_bone_;
+int CSvetlana::getRightBladeBone() const {
+    return right_blade_bone_;
 }
 
 int CSvetlana::getLeftBladePart() const {
@@ -97,6 +94,20 @@ const CCloth &CSvetlana::getHair() const {
     return hair_;
 }
 
+float CSvetlana::getHeadTurn() const {
+    return head_turn_;
+}
+
+// nocedit 0x005d9ee0
+void CSvetlana::drawWeapon(int drawn) {
+    blades_drawn_ = drawn != 0;
+}
+
+// nocedit 0x005d9ed0
+int CSvetlana::isWeaponDrawn() {
+    return blades_drawn_ ? 1 : 0;
+}
+
 // nocedit 0x005d8840
 const CDemonActorType &CSvetlana::getActorType() const {
     return kType;
@@ -105,6 +116,27 @@ const CDemonActorType &CSvetlana::getActorType() const {
 // nocedit 0x005d9bb0
 void CSvetlana::archive(CActorArchive &actor_archive) {
     CHero::archive(actor_archive);
+}
+
+// Svetlana's body is drawn as a character's is; drawn, her cape and her hair are drawn after it,
+// at her place, joined to no body.
+// deferred: her lighting without small normals' normalisation, and her blades drawn again,
+//   env-mapped, at 48000 alpha over the body, alone of her parts, while the eye is near and
+//   outside the shadow pass, with skip_normal_normalization, CGame's render_mode and the
+//   env-mapped drawing; bw1 keeps 60 parts' visibility, nocedit 30
+// nocedit 0x005d9bc0
+// bw1 0x00594340
+int CSvetlana::renderOpaque(const SActorRenderOwners &owners) {
+    const int drawn = CCharacter::renderOpaque(owners);
+    if (drawn == 0) {
+        return 0;
+    }
+    engine::CDemonRenderer &renderer = owners.renderer;
+    setupRenderState(renderer);
+    cape_.render(false, owners);
+    hair_.render(false, owners);
+    restoreRenderState(renderer);
+    return drawn;
 }
 
 // nocedit 0x005d8810

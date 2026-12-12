@@ -26,15 +26,32 @@ float scaleToRange(float unit, float min_value, float max_value) {
 
 } // namespace
 
-CActor::CActor(const CGame &game, common::CWatcomRandom &crt_random, IDeformableModels &models,
-               IKeyFramedModels &keyframed_models, IEventConditions &events)
+CActor::CActor(CGame &game, common::CWatcomRandom &crt_random, IDeformableModels &models,
+               IKeyFramedModels &keyframed_models, IEventConditions &events, IActorSet &set,
+               IActorMission &mission, sound::ISfxPlayer &sfx, IActorSounds &sounds)
     : game_(game), crt_random_(crt_random), models_(models), keyframed_models_(keyframed_models),
-      events_(events) {
+      events_(events), set_(set), mission_(mission), sfx_(sfx), sounds_(sounds) {
     registerActorClasses();
 }
 
 IEventConditions &CActor::getEvents() const {
     return events_;
+}
+
+IActorSet &CActor::getSet() const {
+    return set_;
+}
+
+IActorMission &CActor::getMission() const {
+    return mission_;
+}
+
+sound::ISfxPlayer &CActor::getSfx() const {
+    return sfx_;
+}
+
+IActorSounds &CActor::getSounds() const {
+    return sounds_;
 }
 
 IDeformableModels &CActor::getModels() const {
@@ -49,8 +66,20 @@ const engine::CDosIo &CActor::getDosIo() const {
     return game_.getDosIo();
 }
 
-const CGame &CActor::getGame() const {
+CGame &CActor::getGame() const {
     return game_;
+}
+
+CPathMaps &CActor::getPathMaps() {
+    return path_maps_;
+}
+
+int CActor::getSimRand() {
+    if (game_.is_processing != 0) {
+        return static_cast<int>(generateRandomValue() &
+                                static_cast<std::uint32_t>(common::CWatcomRandom::kRandMax));
+    }
+    return crt_random_.rand();
 }
 
 // nocedit 0x0040cb90

@@ -9,8 +9,10 @@
 
 #include <expected>
 #include <format>
+#include <optional>
 #include <string>
 #include <string_view>
+#include <tuple>
 
 namespace nocturne::engine {
 namespace {
@@ -64,9 +66,67 @@ SGameContent fullContent() {
     content.battery_gauge =
         SBatteryGauge{.place = {.anchor = EHudAnchor::TopRight, .x = 9, .y = 12}};
     content.flashlight = SFlashlight{.options = false};
+    content.flame = SFlame{.torch_sound = "env \"torch\".wav"};
     content.difficulty = SDifficulty{.options = true};
     content.script = SScriptRun{.steps_per_frame = 1551};
     content.death = SDeath{.fades = false};
+    content.next_mission = SNextMission{.continue_wait = EContinueWait::Release};
+    content.finished_act = SFinishedAct{
+        .act_stats = "kills.only", .to_be_continued_seconds = 2.5, .stats_after_credits = true};
+    content.automap = SAutomap{.reveal_radius = 30.5,
+                               .eye_height = 0.0,
+                               .cell_pullback = 4.25,
+                               .band_below = 1.5,
+                               .band_above = 1000.0,
+                               .completion_percent = 100,
+                               .zoom_min = 0.25,
+                               .zoom_max = 0.25,
+                               .zoom_rate = 0.0,
+                               .pan_rate = 10000.0,
+                               .pan_margin = 12.5,
+                               .other_storeys = 1.0,
+                               .dim_rate = 1.5,
+                               .trigger_deadzone = 0.0,
+                               .sight_height = -2.5,
+                               .sight_pullback = 0.0};
+    content.automap_look = SAutomapLook{
+        .margin = 0,
+        .halo_colour = 0,
+        .halo_radius = 100,
+        .player_colour = 0xffffff,
+        .player_radius = 0,
+        .core_colour = 0x10,
+        .core_radius = 7,
+        .ground_colours = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 0xffffff},
+        .ring_halo = 0,
+        .doors = {.radius = 100,
+                  .open_colour = 1,
+                  .free_colour = 2,
+                  .one_way_colour = 3,
+                  .locked_colour = 0xffffff},
+        .pickups = {.item_colour = 4, .item_radius = 0, .chest_colour = 5, .chest_radius = 100},
+        .markers =
+            {{.class_name = "CGhoul", .shape = EAutomapShape::kCross, .colour = 6, .radius = 1},
+             {.class_name = "CNPC", .shape = EAutomapShape::kChest, .colour = 7, .radius = 2}},
+        .text = {.colour = 0xffffff,
+                 .faded_colour = 0,
+                 .padding = 1000,
+                 .swatch_gap = 0,
+                 .item_gap = 1,
+                 .control_gap = 2},
+        .legend = {{.label = "Quote \"", .swatch = EAutomapSwatch::kMarker, .class_name = "CNPC"},
+                   {.label = "Locked", .swatch = EAutomapSwatch::kDoorLocked, .class_name = {}},
+                   {.label = "You", .swatch = EAutomapSwatch::kPlayer, .class_name = {}}}};
+    // In the order a read gives them, by name.
+    content.sets = {{.id = "HQ", .act_stats = std::nullopt},
+                    {.id = "default", .act_stats = "standard"}};
+    // A layout of its own ahead of the shipped one, as its name sorts.
+    SActStats kills_only = getShippedGameContent().act_stats.front();
+    kills_only.id = "kills.only";
+    kills_only.lines = {EActStat::Kills, EActStat::TotalKills, EActStat::TotalTime};
+    kills_only.fit = {.fit = EPictureFit::Stretch, .anchor = EPictureAnchor::Centre};
+    kills_only.shadow_colour = -1;
+    content.act_stats = {kills_only, getShippedGameContent().act_stats.front()};
     content.health_bar = SHealthBar{.place = {.anchor = EHudAnchor::Left, .x = 639, .y = 479}};
     content.inventory_panel =
         SInventoryPanel{.place = {.anchor = EHudAnchor::TopLeft, .x = 1, .y = 2}};
@@ -342,6 +402,10 @@ constexpr std::string_view kTwoColumnKeys =
     "centre_left = 100\ncentre_right = 400\nleft_x = 100\nright_x = 300\ntop_strip_bottom = 30\n"
     "bottom_strip_top = 439\nstrip_colour = 0\ntext_colour = 0\nheading_colour = 0\n"
     "shadow_colour = 0\nscroll_speed = 32\nstart_y = 480\n";
+// The act's stats' strings and numbers but wrap_width.
+constexpr std::string_view kActStatsNumbers =
+    "[menu.act_stats.s]\nimage = 'i'\nfont = 'f'\ncolumn_left = 1\ncolumn_right = 2\ntop = 3\n"
+    "prompt_right = 4\nprompt_foot = 5\ntext_colour = 6\nshadow_colour = -1\n";
 
 INSTANTIATE_TEST_SUITE_P(
     Credits, CGameContentErrorTest,
@@ -491,6 +555,9 @@ INSTANTIATE_TEST_SUITE_P(
         SBadCase{"[features.flashlight]\nrange = 1",
                  "features: flashlight: range: not a key this file takes"},
         SBadCase{"[features.flashlight]", "features: flashlight: options: missing"},
+        SBadCase{"[features.flame]\nsound = \"a.wav\"",
+                 "features: flame: sound: not a key this file takes"},
+        SBadCase{"[features.flame]", "features: flame: torch_sound: missing"},
         SBadCase{"[features.difficulty]\nlines = 1",
                  "features: difficulty: lines: not a key this file takes"},
         SBadCase{"[features.difficulty]", "features: difficulty: options: missing"},
@@ -502,6 +569,104 @@ INSTANTIATE_TEST_SUITE_P(
         SBadCase{"[features.death]\nseconds = 4",
                  "features: death: seconds: not a key this file takes"},
         SBadCase{"[features.death]", "features: death: fades: missing"},
+        SBadCase{"[features.next_mission]\nstats = true",
+                 "features: next_mission: stats: not a key this file takes"},
+        SBadCase{"[features.next_mission]\ncontinue = 'click'",
+                 "features: next_mission: continue: not one of key, release, none"},
+        SBadCase{"[features.automap]\nzoom = 1",
+                 "features: automap: zoom: not a key this file takes"},
+        SBadCase{"[features.automap]", "features: automap: reveal_radius: missing"},
+        SBadCase{"[features.automap]\nreveal_radius = 22\neye_height = -1",
+                 "features: automap: eye_height: not from 0 to 1000"},
+        SBadCase{"[features.automap]\nreveal_radius = 22\neye_height = 5\ncell_pullback = 5.5\n"
+                 "band_below = 2\nband_above = 11\nzoom_min = 0",
+                 "features: automap: zoom_min: not from 0.01 to 100"},
+        SBadCase{"[features.automap]\nreveal_radius = 22\neye_height = 5\ncell_pullback = 5.5\n"
+                 "band_below = 2\nband_above = 11\nzoom_min = 0.5\nzoom_max = 8\nzoom_rate = 2\n"
+                 "pan_rate = 260\npan_margin = 40\nother_storeys = 1.5",
+                 "features: automap: other_storeys: not from 0 to 1"},
+        SBadCase{"[features.automap]\nreveal_radius = 22\neye_height = 5\ncell_pullback = 5.5\n"
+                 "band_below = 2\nband_above = 11\nzoom_min = 0.5\nzoom_max = 8\nzoom_rate = 2\n"
+                 "pan_rate = 260\npan_margin = 40\nother_storeys = 0.5\ndim_rate = 1\n"
+                 "trigger_deadzone = 0\nsight_height = 3\nsight_pullback = 3.5\n"
+                 "completion_percent = 0",
+                 "features: automap: completion_percent: not from 1 to 100"},
+        SBadCase{"[features.automap]\nreveal_radius = 22\neye_height = 5\ncell_pullback = 5.5\n"
+                 "band_below = 2\nband_above = 11\nzoom_min = 2\nzoom_max = 1\nzoom_rate = 2\n"
+                 "pan_rate = 260\npan_margin = 40\nother_storeys = 0.5\ndim_rate = 1\n"
+                 "trigger_deadzone = 0\nsight_height = 3\nsight_pullback = 3.5\n"
+                 "completion_percent = 75",
+                 "features: automap: zoom_min: more than zoom_max"},
+        SBadCase{"[features.automap]\nreveal_radius = 22\neye_height = 5\ncell_pullback = 5.5\n"
+                 "band_below = 2\nband_above = 11\nzoom_min = 0.5\nzoom_max = 8\nzoom_rate = 2\n"
+                 "pan_rate = 260\npan_margin = 40\nother_storeys = 0.5\ndim_rate = 1\n"
+                 "trigger_deadzone = 0\nsight_height = 3\nsight_pullback = -1",
+                 "features: automap: sight_pullback: not from 0 to 1000"},
+        SBadCase{"[features.finished_act]\nwait = 1",
+                 "features: finished_act: wait: not a key this file takes"},
+        SBadCase{"[features.finished_act]\nact_stats = 1",
+                 "features: finished_act: act_stats: not a string"},
+        SBadCase{"[features.finished_act]\nact_stats = 'a b'",
+                 "features: finished_act: act_stats: not a name of letters, digits, '.', '_' "
+                 "and '-'"},
+        SBadCase{"[features.finished_act]\nact_stats = ''",
+                 "features: finished_act: act_stats: not a name of letters, digits, '.', '_' "
+                 "and '-'"},
+        SBadCase{"[features.finished_act]\nact_stats = 't'\nstats_after_credits = 1",
+                 "features: finished_act: stats_after_credits: not true or false"},
+        SBadCase{"[features.finished_act]\nact_stats = 't'\nto_be_continued = 5",
+                 "features: finished_act: to_be_continued: not a [to_be_continued] table"},
+        SBadCase{"[features.finished_act.to_be_continued]\nseconds = 5\nfont = 'f'",
+                 "features: finished_act: to_be_continued: font: not a key this file takes"},
+        SBadCase{"[features.finished_act.to_be_continued]\nseconds = 'x'",
+                 "features: finished_act: to_be_continued: seconds: not a number"},
+        SBadCase{"[features.finished_act.to_be_continued]",
+                 "features: finished_act: to_be_continued: seconds: not more than 0 and at most "
+                 "60"},
+        SBadCase{"[features.finished_act.to_be_continued]\nseconds = 0",
+                 "features: finished_act: to_be_continued: seconds: not more than 0 and at most "
+                 "60"},
+        SBadCase{"[features.finished_act.to_be_continued]\nseconds = 61",
+                 "features: finished_act: to_be_continued: seconds: not more than 0 and at most "
+                 "60"},
+        SBadCase{"[features.finished_act.to_be_continued]\nseconds = 5",
+                 "features: finished_act: act_stats: missing, which to_be_continued and "
+                 "stats_after_credits need"},
+        SBadCase{"[features.finished_act]\nstats_after_credits = true",
+                 "features: finished_act: act_stats: missing, which to_be_continued and "
+                 "stats_after_credits need"},
+        SBadCase{"menu.act_stats = 1", "menu: act_stats: not a [act_stats] table"},
+        SBadCase{"[menu.act_stats]\ns = 1", "menu: act_stats.s: not a table"},
+        SBadCase{"[menu.act_stats.'a b']\nimage = 'i'",
+                 "menu: act_stats.a b: not a name of letters, digits, '.', '_' and '-'"},
+        SBadCase{"[menu.act_stats.s]\nmusic = 'm'",
+                 "menu: act_stats.s: music: not a key this file takes"},
+        SBadCase{"[menu.act_stats.s]\nlines = 'time'",
+                 "menu: act_stats.s: lines: not a list of time, kills, total_time, total_kills"},
+        SBadCase{"[menu.act_stats.s]\nlines = []",
+                 "menu: act_stats.s: lines: not a list of time, kills, total_time, total_kills"},
+        SBadCase{"[menu.act_stats.s]\nlines = ['time', 'deaths']",
+                 "menu: act_stats.s: lines: not a list of time, kills, total_time, total_kills"},
+        SBadCase{"[menu.act_stats.s]\nlines = [1]",
+                 "menu: act_stats.s: lines: not a list of time, kills, total_time, total_kills"},
+        SBadCase{"[menu.act_stats.s]\nfont = 'theme'", "menu: act_stats.s: image: missing"},
+        SBadCase{"[menu.act_stats.s]\nimage = 'i'", "menu: act_stats.s: font: missing"},
+        SBadCase{"[menu.act_stats.s]\nimage = 'i'\nfont = 'f'\ncolumn_left = 640",
+                 "menu: act_stats.s: column_left: not from 0 to 639"},
+        SBadCase{std::string(kActStatsNumbers) + "wrap_width = 0",
+                 "menu: act_stats.s: wrap_width: not from 1 to 640"},
+        SBadCase{std::string(kActStatsNumbers) + "wrap_width = 1",
+                 "menu: act_stats.s: fit: missing"},
+        SBadCase{"sets = 1", "sets: not a [sets] table"},
+        SBadCase{"[sets]\nhq = false", "sets.hq: not a table"},
+        SBadCase{"[sets.'h q']\nact_stats = false",
+                 "sets.h q: not a name of letters, digits, '.', '_' and '-'"},
+        SBadCase{"[sets.hq]\nmusic = 'm'", "sets.hq: music: not a key this file takes"},
+        SBadCase{"[sets.hq]", "sets.hq: act_stats: missing"},
+        SBadCase{"[sets.hq]\nact_stats = true", "sets.hq: act_stats: not false or a layout's id"},
+        SBadCase{"[sets.hq]\nact_stats = ''", "sets.hq: act_stats: not false or a layout's id"},
+        SBadCase{"[sets.hq]\nact_stats = 'a b'", "sets.hq: act_stats: not false or a layout's id"},
+        SBadCase{"[sets.hq]\nact_stats = 1", "sets.hq: act_stats: not false or a layout's id"},
         SBadCase{"looks.iris = 1", "looks: iris: not a [iris] table"},
         SBadCase{"[looks.iris]\nspeed = 1", "looks: iris: speed: not a key this file takes"},
         SBadCase{"[looks.iris]\nblack_frames = 1", "looks: iris: opens_session: missing"},
@@ -671,6 +836,35 @@ constexpr std::string_view kListPointer =
 constexpr std::string_view kListScrollBar =
     "[looks.list.scroll_bar]\nfirst_repeat_ticks = 1\nrepeat_ticks = 1\ntrack_fill_colour = 0\n"
     "track_border_colour = 7\n";
+// The automap's look up to each of its tables, in the order a read meets them.
+constexpr std::string_view kAutomapLookKeys =
+    "[looks.automap]\nmargin = 24\nhalo_colour = 0\nhalo_radius = 11\nplayer_colour = 0\n"
+    "player_radius = 8\ncore_colour = 0\ncore_radius = 3\nring_halo = 3\n";
+constexpr std::string_view kAutomapGrounds =
+    "[looks.automap.ground_colours]\ndefault = 0\nnone = 0\nconcrete = 0\ndirt = 0\ngrass = 0\n"
+    "metal = 0\nwater = 0\nwood = 0\nmarble = 0\nmud = 0\ncarpet = 0\nblood = 0\nglass = 0\n"
+    "gravel = 0\n";
+constexpr std::string_view kAutomapDoors =
+    "[looks.automap.doors]\nradius = 5\nopen_colour = 0\nfree_colour = 0\none_way_colour = 0\n"
+    "locked_colour = 0\n";
+constexpr std::string_view kAutomapPickups =
+    "[looks.automap.pickups]\nitem_colour = 0\nitem_radius = 5\nchest_colour = 0\n"
+    "chest_radius = 5\n";
+constexpr std::string_view kAutomapHeroMarker =
+    "[[looks.automap.markers]]\nclass = \"CHero\"\nshape = \"ring\"\ncolour = 0\nradius = 7\n";
+constexpr std::string_view kAutomapText =
+    "[looks.automap.text]\ncolour = 0\nfaded_colour = 0\npadding = 4\nswatch_gap = 3\n"
+    "item_gap = 10\ncontrol_gap = 14\n";
+
+// The automap's look up to its text, then up to its legend.
+std::string getAutomapLookToText() {
+    return std::format("{}{}{}{}{}", kAutomapLookKeys, kAutomapGrounds, kAutomapDoors,
+                       kAutomapPickups, kAutomapHeroMarker);
+}
+
+std::string getAutomapLookToLegend() {
+    return getAutomapLookToText() + std::string(kAutomapText);
+}
 
 INSTANTIATE_TEST_SUITE_P(
     ListAndDialog, CGameContentErrorTest,
@@ -722,7 +916,92 @@ INSTANTIATE_TEST_SUITE_P(
         SBadCase{"[looks.dialog]\nsize = 1", "looks: dialog: size: not a key this file takes"},
         SBadCase{"[looks.dialog]\ncontent_colour = 256",
                  "looks: dialog: content_colour: not from 0 to 255"},
-        SBadCase{"[looks.dialog]\ncontent_colour = 0", "looks: dialog: border_colour: missing"}));
+        SBadCase{"[looks.dialog]\ncontent_colour = 0", "looks: dialog: border_colour: missing"},
+        SBadCase{"[looks.automap]\nwidth = 1", "looks: automap: width: not a key this file takes"},
+        SBadCase{"[looks.automap]", "looks: automap: margin: missing"},
+        SBadCase{"[looks.automap]\nmargin = 24\nhalo_colour = 0x1000000",
+                 "looks: automap: halo_colour: not from 0 to 16777215"},
+        SBadCase{"[looks.automap]\nmargin = 24\nhalo_colour = 0\nhalo_radius = 11\n"
+                 "player_colour = 0\nplayer_radius = 8\ncore_colour = 0\ncore_radius = 3",
+                 "looks: automap: ring_halo: missing"},
+        SBadCase{std::string(kAutomapLookKeys), "looks: automap: ground_colours: missing"},
+        SBadCase{std::format("{}[looks.automap.ground_colours]\nlava = 0", kAutomapLookKeys),
+                 "looks: automap: ground_colours: lava: not a key this file takes"},
+        SBadCase{std::format("{}[looks.automap.ground_colours]\ndefault = 0", kAutomapLookKeys),
+                 "looks: automap: ground_colours: none: missing"},
+        SBadCase{std::format("{}{}", kAutomapLookKeys, kAutomapGrounds),
+                 "looks: automap: doors: missing"},
+        SBadCase{
+            std::format("{}{}[looks.automap.doors]\nwidth = 5", kAutomapLookKeys, kAutomapGrounds),
+            "looks: automap: doors: width: not a key this file takes"},
+        SBadCase{
+            std::format("{}{}[looks.automap.doors]\nradius = 5", kAutomapLookKeys, kAutomapGrounds),
+            "looks: automap: doors: open_colour: missing"},
+        SBadCase{std::format("{}{}{}", kAutomapLookKeys, kAutomapGrounds, kAutomapDoors),
+                 "looks: automap: pickups: missing"},
+        SBadCase{std::format("{}{}{}[looks.automap.pickups]\nheavy_colour = 0", kAutomapLookKeys,
+                             kAutomapGrounds, kAutomapDoors),
+                 "looks: automap: pickups: heavy_colour: not a key this file takes"},
+        SBadCase{std::format("{}{}{}[looks.automap.pickups]\nitem_colour = 0", kAutomapLookKeys,
+                             kAutomapGrounds, kAutomapDoors),
+                 "looks: automap: pickups: item_radius: missing"},
+        SBadCase{std::format("{}{}{}{}", kAutomapLookKeys, kAutomapGrounds, kAutomapDoors,
+                             kAutomapPickups),
+                 "looks: automap: markers: missing"},
+        SBadCase{std::format("{}markers = 1\n{}{}{}", kAutomapLookKeys, kAutomapGrounds,
+                             kAutomapDoors, kAutomapPickups),
+                 "looks: automap: markers: not a list of [[markers]] tables"},
+        SBadCase{std::format("{}{}{}{}[[looks.automap.markers]]\nclass = \"CHero\"\nsize = 1",
+                             kAutomapLookKeys, kAutomapGrounds, kAutomapDoors, kAutomapPickups),
+                 "looks: automap: markers 1: size: not a key this file takes"},
+        SBadCase{std::format("{}{}{}{}[[looks.automap.markers]]\nshape = \"disc\"",
+                             kAutomapLookKeys, kAutomapGrounds, kAutomapDoors, kAutomapPickups),
+                 "looks: automap: markers 1: class: missing"},
+        SBadCase{std::format("{}{}{}{}[[looks.automap.markers]]\nclass = \"CHero\"",
+                             kAutomapLookKeys, kAutomapGrounds, kAutomapDoors, kAutomapPickups),
+                 "looks: automap: markers 1: shape: missing"},
+        SBadCase{std::format("{}{}{}{}[[looks.automap.markers]]\nclass = \"CHero\"\n"
+                             "shape = \"star\"",
+                             kAutomapLookKeys, kAutomapGrounds, kAutomapDoors, kAutomapPickups),
+                 "looks: automap: markers 1: shape: not one of disc, ring, diamond, box, chest "
+                 "or cross"},
+        SBadCase{std::format("{}{}{}{}[[looks.automap.markers]]\nclass = \"CHero\"\n"
+                             "shape = \"ring\"\ncolour = 0\nradius = 101",
+                             kAutomapLookKeys, kAutomapGrounds, kAutomapDoors, kAutomapPickups),
+                 "looks: automap: markers 1: radius: not from 0 to 100"},
+        SBadCase{std::format("{}{}{}{}{}{}", kAutomapLookKeys, kAutomapGrounds, kAutomapDoors,
+                             kAutomapPickups, kAutomapHeroMarker, kAutomapHeroMarker),
+                 "looks: automap: markers 2: class: CHero has another marker"},
+        SBadCase{getAutomapLookToText(), "looks: automap: text: missing"},
+        SBadCase{getAutomapLookToText() + "[looks.automap.text]\nsize = 1",
+                 "looks: automap: text: size: not a key this file takes"},
+        SBadCase{getAutomapLookToText() + "[looks.automap.text]\ncolour = 0",
+                 "looks: automap: text: faded_colour: missing"},
+        SBadCase{getAutomapLookToLegend(), "looks: automap: legend: missing"},
+        SBadCase{std::format("{}legend = 1\n{}{}{}{}{}", kAutomapLookKeys, kAutomapGrounds,
+                             kAutomapDoors, kAutomapPickups, kAutomapHeroMarker, kAutomapText),
+                 "looks: automap: legend: not a list of [[legend]] tables"},
+        SBadCase{getAutomapLookToLegend() + "[[looks.automap.legend]]\nsize = 1",
+                 "looks: automap: legend 1: size: not a key this file takes"},
+        SBadCase{getAutomapLookToLegend() + "[[looks.automap.legend]]\nswatch = \"item\"",
+                 "looks: automap: legend 1: label: missing"},
+        SBadCase{getAutomapLookToLegend() + "[[looks.automap.legend]]\nlabel = \"A\"",
+                 "looks: automap: legend 1: give one of swatch and class"},
+        SBadCase{
+            getAutomapLookToLegend() +
+                "[[looks.automap.legend]]\nlabel = \"A\"\nswatch = \"item\"\nclass = \"CHero\"",
+            "looks: automap: legend 1: give one of swatch and class"},
+        SBadCase{getAutomapLookToLegend() + "[[looks.automap.legend]]\nlabel = \"A\"\nswatch = 1",
+                 "looks: automap: legend 1: swatch: not a string"},
+        SBadCase{getAutomapLookToLegend() +
+                     "[[looks.automap.legend]]\nlabel = \"A\"\nswatch = \"lamp\"",
+                 "looks: automap: legend 1: swatch: not one of player, item, chest, door_open, "
+                 "door_free, door_one_way or door_locked"},
+        SBadCase{getAutomapLookToLegend() + "[[looks.automap.legend]]\nlabel = \"A\"\nclass = 1",
+                 "looks: automap: legend 1: class: not a string"},
+        SBadCase{getAutomapLookToLegend() +
+                     "[[looks.automap.legend]]\nlabel = \"A\"\nclass = \"CGhost\"",
+                 "looks: automap: legend 1: class: CGhost has no marker"}));
 
 TEST(GameContentFile, AWholeListReads) {
     const std::expected<SGameContent, std::string> content =
@@ -1304,6 +1583,107 @@ INSTANTIATE_TEST_SUITE_P(
         SBadCase{"[stories.select.story_list]\nfull_install_probe = 'a.pod'\nloading_frames = 1\n"
                  "[[stories.select.story_list.difficulty]]\nlabel = 'Hard'\npuzzle = 2",
                  "stories: select: story_list: difficulty 1: puzzle: not from 0 to 1"}));
+
+// After a chained mission has started, Nocturne waits for a key under its prompt, BW1 and BW3 go
+// straight on, and BW2, which shows no stats, waits for the keys to be let go; the stats the three
+// show are Nocturne's, down the right of the stats image, after every set but Nocturne's
+// headquarters, where the original checked for hq.geo. BW1's headquarters, HQBW, shows them.
+// The decomp's automap was Nocturne's alone, with its values.
+TEST(GameContentFile, OnlyNocturneHasTheAutomap) {
+    for (const SEmbeddedGame &game : getEmbeddedGames()) {
+        const std::expected<SGameContent, std::string> content = parseGameContent(game.text);
+        ASSERT_TRUE(content.has_value()) << content.error();
+        EXPECT_EQ(content->automap,
+                  game.id == "nocturne" ? std::optional<SAutomap>(SAutomap{}) : std::nullopt)
+            << game.id;
+        EXPECT_EQ(content->automap_look, game.id == "nocturne"
+                                             ? std::optional<SAutomapLook>(SAutomapLook{})
+                                             : std::nullopt)
+            << game.id;
+    }
+}
+
+TEST(GameContentFile, EachGameGoesOnToAChainedMissionAsItsBinaryDoes) {
+    const auto games = getEmbeddedGames();
+    const SActStats stats{.id = "standard",
+                          .image = "stats",
+                          .fit = {.fit = EPictureFit::KeepAspect, .anchor = EPictureAnchor::Centre},
+                          .font = "theme",
+                          .column_left = 0x1c0,
+                          .column_right = 0x27f,
+                          .top = 0xf0,
+                          .wrap_width = 0xc0,
+                          .prompt_right = 0x27f,
+                          .prompt_foot = 0x1db,
+                          .text_colour = 0xf8,
+                          .shadow_colour = 0};
+    for (const auto &[id, wait, shown] : {std::tuple{"nocturne", EContinueWait::Key, true},
+                                          std::tuple{"blairwitch1", EContinueWait::None, true},
+                                          std::tuple{"blairwitch2", EContinueWait::Release, false},
+                                          std::tuple{"blairwitch3", EContinueWait::None, true}}) {
+        const auto game = std::ranges::find(games, id, &SEmbeddedGame::id);
+        ASSERT_NE(game, games.end()) << id;
+        const std::expected<SGameContent, std::string> content = parseGameContent(game->text);
+        ASSERT_TRUE(content.has_value()) << content.error();
+        EXPECT_EQ(content->next_mission, SNextMission{.continue_wait = wait}) << id;
+        SActStats total = stats;
+        total.id = "total";
+        total.lines = {EActStat::TotalTime, EActStat::TotalKills};
+        // BW2's total is over test_logo, and it has no standard.
+        SActStats logo_total = total;
+        logo_total.image = "test_logo";
+        EXPECT_EQ(content->act_stats, (shown ? std::vector{stats, total} : std::vector{logo_total}))
+            << id;
+        for (const std::string_view set : {"forest1", "hqwreck", "hqbw"}) {
+            const SSetMeaning *meaning = findSetMeaning(*content, set);
+            EXPECT_EQ(meaning != nullptr && meaning->act_stats == "standard", shown) << id << set;
+        }
+        const SSetMeaning *hq = findSetMeaning(*content, "HQ");
+        const bool hq_starts_missions = hq != nullptr && !hq->act_stats;
+        EXPECT_EQ(hq_starts_missions, std::string_view(id) == "nocturne") << id;
+    }
+}
+
+// Every game shows the game's stats so far once a script finishes an act. Of the credits, only
+// Nocturne's come after "To be continued...", and only BW2's and BW3's go on to the stats.
+TEST(GameContentFile, EachGameFinishesAnActAsItsBinaryDoes) {
+    const auto games = getEmbeddedGames();
+    const SFinishedAct credits_last{
+        .act_stats = "total", .to_be_continued_seconds = {}, .stats_after_credits = false};
+    const SFinishedAct stats_last{
+        .act_stats = "total", .to_be_continued_seconds = {}, .stats_after_credits = true};
+    const SFinishedAct continued{
+        .act_stats = "total", .to_be_continued_seconds = 5.0, .stats_after_credits = false};
+    for (const auto &[id, finished] :
+         {std::pair{"nocturne", continued}, std::pair{"blairwitch1", credits_last},
+          std::pair{"blairwitch2", stats_last}, std::pair{"blairwitch3", stats_last}}) {
+        const auto game = std::ranges::find(games, id, &SEmbeddedGame::id);
+        ASSERT_NE(game, games.end()) << id;
+        const std::expected<SGameContent, std::string> content = parseGameContent(game->text);
+        ASSERT_TRUE(content.has_value()) << content.error();
+        EXPECT_EQ(content->finished_act, finished) << id;
+    }
+}
+
+// An empty table finishes an act with nothing shown, and is written back as one.
+TEST(GameContentFile, AnEmptyFinishedActIsKept) {
+    SGameContent content;
+    content.finished_act = SFinishedAct{};
+    const std::expected<SGameContent, std::string> read =
+        parseGameContent(formatGameContentKeys(content) + formatGameContentTables(content));
+    ASSERT_TRUE(read.has_value()) << read.error();
+    EXPECT_EQ(read->finished_act, SFinishedAct{});
+}
+
+// A layout that leaves its lines out shows the time then the kills, as the original did.
+TEST(GameContentFile, ALayoutWithoutLinesShowsTheTimeThenTheKills) {
+    const std::expected<SGameContent, std::string> content =
+        parseGameContent(std::string(kActStatsNumbers) + "wrap_width = 1\nfit = 'stretch'\n");
+    ASSERT_TRUE(content.has_value()) << content.error();
+    ASSERT_EQ(content->act_stats.size(), 1U);
+    EXPECT_EQ(content->act_stats[0].id, "s");
+    EXPECT_EQ(content->act_stats[0].lines, (std::vector{EActStat::Time, EActStat::Kills}));
+}
 
 TEST(GameContentFile, BlairWitchOnesDifficultiesReadInOrder) {
     const auto games = getEmbeddedGames();

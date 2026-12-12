@@ -40,7 +40,8 @@ TEST(CClothList, PublicInterface) {
                                             float, float, CDeformableModelInstance *,
                                             const common::CVector3f &)>);
     static_assert(std::is_same_v<decltype(&CClothList::render),
-                                 void (CClothList::*)(CDeformableModelInstance *)>);
+                                 void (CClothList::*)(const CDeformableModelInstance *,
+                                                      const SActorRenderOwners &)>);
 }
 
 // A disk holding a two-point strip of cloth hanging from its top point.

@@ -23,10 +23,6 @@ void CColonel::process(float /*delta_time*/) {
     notPorted("process");
 }
 
-int CColonel::renderOpaque() {
-    notPorted("renderOpaque");
-}
-
 void CColonel::processDamage(SDamageInfo * /*damage_info*/) {
     notPorted("processDamage");
 }

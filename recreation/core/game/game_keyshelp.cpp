@@ -96,6 +96,9 @@ void CGame::showCustomizableKeys(const SGameSessionOwners &session) {
     y += line;
     for (const engine::SBindingRowSpec &row : getControls().bindings) {
         const EGameAction action = requirePlayAction(row.action, "A keys help row");
+        if (!isBindingRowShown(action)) {
+            continue;
+        }
         if (action == EGameAction::Run && always_run != 0) {
             drawBinding(action, label("bindings_walk"));
         } else {

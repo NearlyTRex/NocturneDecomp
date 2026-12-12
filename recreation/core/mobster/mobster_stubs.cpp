@@ -19,10 +19,6 @@ void CMobster::process(float /*delta_time*/) {
     notPorted("process");
 }
 
-ECollisionType CMobster::getCollisionType(SCollisionInfo * /*collision_info*/) {
-    notPorted("getCollisionType");
-}
-
 int CMobster::getTargetPoints(common::CVector3f * /*out_points_array*/) {
     notPorted("getTargetPoints");
 }

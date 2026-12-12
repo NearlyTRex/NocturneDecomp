@@ -36,7 +36,7 @@
 ;   core_course.cpp_CCourse_allocMemory_FUN_00442500
 ;   core_main.c_displayErrorAndQuit_FUN_00506f10
 ;   core_xform.cpp_matrixToQuaternion_FUN_005f7420
-;   core_xform.cpp_orthonormalizeMatrix3x3_FUN_005f6690
+;   core_xform.cpp_orthonormalizeMatrix3x4_FUN_005f6690
 ;   crt_stdio.c_fscanf_FUN_005fe7c0
 ;   shape_edittool.cpp_CEditorTools_updatePercentage_FUN_004a0530
 ;
@@ -151,8 +151,8 @@ section .text
     PUSH 0x0                            ; 00442fa7
     LEA EAX,[ESP + 0xc]                 ; 00442fa9
     PUSH EAX                            ; 00442fad
-    CALL core_xform.cpp_orthonormalizeMatrix3x3_FUN_005f6690 ; 00442fae
-        ;   XREF to: 005f6690 (UNCONDITIONAL_CALL)  ; void core_xform.cpp_orthonormalizeMatrix3x3_FUN_005f6690(CMatrix3x3f * matrix, int preserve_scale)
+    CALL core_xform.cpp_orthonormalizeMatrix3x4_FUN_005f6690 ; 00442fae
+        ;   XREF to: 005f6690 (UNCONDITIONAL_CALL)  ; void core_xform.cpp_orthonormalizeMatrix3x4_FUN_005f6690(CMatrix3x4f * matrix, int preserve_scale)
     ADD ESP,0x8                         ; 00442fb3
     MOV EAX,dword ptr [ESP + 0x14]      ; 00442fb6
     MOV dword ptr [ESP + 0x48],EAX      ; 00442fba
@@ -181,7 +181,7 @@ section .text
     PUSH EAX                            ; 00443001
     LEA ESI,[ESP + 0x3c]                ; 00443002
     CALL core_xform.cpp_matrixToQuaternion_FUN_005f7420 ; 00443006
-        ;   XREF to: 005f7420 (UNCONDITIONAL_CALL)  ; CQuaternion4f * core_xform.cpp_matrixToQuaternion_FUN_005f7420(CMatrix3x3f * matrix_in, CQuaternion4f * quat_out)
+        ;   XREF to: 005f7420 (UNCONDITIONAL_CALL)  ; CQuaternion4f * core_xform.cpp_matrixToQuaternion_FUN_005f7420(CMatrix3x4f * matrix_in, CQuaternion4f * quat_out)
     LEA EAX,[EBX*0x4 + 0x0]             ; 0044300b
     MOV EDX,EAX                         ; 00443012
     SHL EAX,0x3                         ; 00443014

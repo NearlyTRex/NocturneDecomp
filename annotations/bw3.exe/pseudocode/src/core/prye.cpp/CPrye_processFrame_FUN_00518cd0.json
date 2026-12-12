@@ -2,19 +2,21 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 3108,
-    "complexity_score": 3250,
+    "complexity_score": 2962,
     "cross_reference_count": 1,
     "function_call_count": 49,
     "global_count": 60,
     "max_suspect_severity": "moderate",
-    "pseudocode_lines": 1425,
-    "suspect_count": 177,
+    "pseudocode_lines": 1417,
+    "suspect_count": 148,
     "suspect_types": [
       "bit_int_float_compare",
+      "bitcast_double_pair",
       "pointer_cast",
       "pointer_truncation",
       "stack_alignment_array",
       "stack_param",
+      "sub84_truncation",
       "suspect_float",
       "unaffected_reg",
       "unknown_field",
@@ -22,7 +24,7 @@
       "unrolled_memset",
       "warning_type_propagation"
     ],
-    "total_lines": 4533
+    "total_lines": 4525
   },
   "cross_references": [
     {
@@ -826,121 +828,105 @@
     {
       "description": "Unaffected register variable",
       "line": 24,
-      "match": "unaff_ESI",
+      "match": "unaff_EBP",
       "severity": "moderate",
-      "text": "UOrientationVector *unaff_ESI;",
+      "text": "CMotionController *unaff_EBP;",
       "type": "unaffected_reg"
     },
     {
       "description": "StackY array variable (stack alignment artifact)",
-      "line": 30,
-      "match": "afStackY_13b8",
+      "line": 29,
+      "match": "afStackY_13c0",
       "severity": "moderate",
-      "text": "float afStackY_13b8 [944];",
+      "text": "float afStackY_13c0 [945];",
       "type": "stack_alignment_array"
     },
     {
       "description": "Unresolved stack parameter",
-      "line": 31,
-      "match": "in_stack_fffffb10",
+      "line": 33,
+      "match": "in_stack_fffffb20",
       "severity": "moderate",
-      "text": "CBoundingBox3D *in_stack_fffffb10;",
-      "type": "stack_param"
-    },
-    {
-      "description": "Unresolved stack parameter",
-      "line": 35,
-      "match": "in_stack_fffffb18",
-      "severity": "moderate",
-      "text": "UOrientationVector *in_stack_fffffb18;",
-      "type": "stack_param"
-    },
-    {
-      "description": "Unresolved stack parameter",
-      "line": 36,
-      "match": "in_stack_fffffb1c",
-      "severity": "moderate",
-      "text": "UOrientationVector *in_stack_fffffb1c;",
-      "type": "stack_param"
-    },
-    {
-      "description": "Unresolved stack parameter",
-      "line": 165,
-      "match": "in_stack_fffffb10",
-      "severity": "moderate",
-      "text": "(*((pCVar13->vtable)._ub)->getBoundingBox)(pCVar13,in_stack_fffffb10);",
+      "text": "double in_stack_fffffb20;",
       "type": "stack_param"
     },
     {
       "description": "Complex pointer cast",
-      "line": 202,
-      "match": "(uint *)((int)aCStack_e8",
+      "line": 162,
+      "match": "(CBoundingBox3D *)((int)pCVar18",
       "severity": "moderate",
-      "text": "*(uint *)((int)aCStack_e8 + (uint)bVar19 * -8 + -8) =",
-      "type": "pointer_cast"
-    },
-    {
-      "description": "Complex pointer cast",
-      "line": 204,
-      "match": "(uint *)((int)aCStack_e8",
-      "severity": "moderate",
-      "text": "*(uint *)((int)aCStack_e8 + (uint)bVar19 * -8 + (uint)bVar19 * -8 + -4) =",
+      "text": "pCVar18 = (CBoundingBox3D *)((int)pCVar18 + ((uint)bVar19 * -2 + 1) * 4);",
       "type": "pointer_cast"
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 232,
-      "match": "._4_4_",
+      "line": 186,
+      "match": "._0_4_",
       "severity": "mild",
-      "text": "aCStack_268[0].x = (float)auStack_3b0._4_4_;",
+      "text": "auStack_234._0_4_ = afStack_120[3] * 0.5f;",
       "type": "unknown_field"
     },
     {
       "description": "Complex pointer cast",
-      "line": 233,
-      "match": "(float *)((int)aCStack_268",
+      "line": 195,
+      "match": "(uint *)((int)aCStack_fc",
       "severity": "moderate",
-      "text": "*(float *)((int)aCStack_268 + (uint)bVar19 * -8 + 4) = afStack_3a8[(uint)bVar19 * -2];",
+      "text": "*(uint *)((int)aCStack_fc + (uint)bVar19 * -8 + 4) =",
       "type": "pointer_cast"
     },
     {
       "description": "Complex pointer cast",
-      "line": 234,
-      "match": "(float *)((int)aCStack_268",
+      "line": 196,
+      "match": "(uint *)((int)aCStack_198",
       "severity": "moderate",
-      "text": "*(float *)((int)aCStack_268 + (uint)bVar19 * -8 + (uint)bVar19 * -8 + 8) =",
+      "text": "*(uint *)((int)aCStack_198 + (uint)bVar19 * -8 + 4);",
       "type": "pointer_cast"
     },
     {
       "description": "Complex pointer cast",
-      "line": 239,
-      "match": "(uint *)((int)aCStack_3d0",
+      "line": 197,
+      "match": "(uint *)((int)aCStack_fc",
       "severity": "moderate",
-      "text": "*(uint *)((int)aCStack_3d0 + ((uint)bVar19 * -2 + -1) * 4 + 8) =",
+      "text": "*(uint *)((int)aCStack_fc + (uint)bVar19 * -8 + (uint)bVar19 * -8 + 8) =",
       "type": "pointer_cast"
     },
     {
       "description": "Complex pointer cast",
-      "line": 243,
-      "match": "(uint *)((int)aCStack_3d0",
+      "line": 198,
+      "match": "(uint *)((int)aCStack_198",
       "severity": "moderate",
-      "text": "*(uint *)((int)aCStack_3d0 + ((uint)bVar19 * -2 + (uint)bVar19 * -2) * 4 + 8) =",
+      "text": "*(uint *)((int)aCStack_198 + (uint)bVar19 * -8 + (uint)bVar19 * -8 + 8);",
       "type": "pointer_cast"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 225,
+      "match": "._4_4_",
+      "severity": "mild",
+      "text": "CStack_270.x = (float)auStack_3b8._4_4_;",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 231,
+      "match": "._0_4_",
+      "severity": "mild",
+      "text": "fStack_3d8 = (float)auStack_9c._0_4_;",
+      "type": "unknown_field"
     },
     {
       "description": "Likely misinterpreted integer as float",
-      "line": 247,
+      "line": 239,
       "match": "1.4013e-45",
       "severity": "mild",
-      "text": "fStack_3c = 1.4013e-45;",
+      "text": "fStack_44 = 1.4013e-45;",
       "type": "suspect_float"
     },
     {
       "description": "Likely misinterpreted integer as float",
-      "line": 248,
+      "line": 240,
       "match": "1.4013e-45",
       "severity": "mild",
-      "text": "fStack_38 = 1.4013e-45;",
+      "text": "fStack_40 = 1.4013e-45;",
       "type": "suspect_float"
     },
     {
@@ -948,7 +934,7 @@
       "line": 448,
       "match": "1.4013e-45",
       "severity": "mild",
-      "text": "fStack_3c = 1.4013e-45;",
+      "text": "fStack_44 = 1.4013e-45;",
       "type": "suspect_float"
     },
     {
@@ -956,852 +942,852 @@
       "line": 452,
       "match": "1.4013e-45",
       "severity": "mild",
-      "text": "fStack_3c = 1.4013e-45;",
+      "text": "fStack_44 = 1.4013e-45;",
       "type": "suspect_float"
     },
     {
       "description": "Unresolved stack parameter",
-      "line": 641,
-      "match": "in_stack_fffffb18",
+      "line": 499,
+      "match": "in_stack_fffffb20",
       "severity": "moderate",
-      "text": "(&this_ptr_00->base,(CBoundingBox3D *)&in_stack_fffffb18->vec);",
-      "type": "stack_param"
-    },
-    {
-      "description": "Complex pointer cast",
-      "line": 669,
-      "match": "(uint *)((int)aCStack_20c",
-      "severity": "moderate",
-      "text": "*(uint *)((int)aCStack_20c + (uint)bVar19 * -8 + 4);",
-      "type": "pointer_cast"
-    },
-    {
-      "description": "Complex pointer cast",
-      "line": 671,
-      "match": "(uint *)((int)aCStack_20c",
-      "severity": "moderate",
-      "text": "*(uint *)((int)aCStack_20c + (uint)bVar19 * -8 + (uint)bVar19 * -8 + 8);",
-      "type": "pointer_cast"
-    },
-    {
-      "description": "Unknown/mangled field access",
-      "line": 674,
-      "match": "._0_4_",
-      "severity": "mild",
-      "text": "auStack_23c._0_4_ = CStack_b0.x;",
-      "type": "unknown_field"
-    },
-    {
-      "description": "Unknown/mangled field access",
-      "line": 681,
-      "match": "._0_4_",
-      "severity": "mild",
-      "text": "fStack_344 = (float)auStack_3b0._0_4_;",
-      "type": "unknown_field"
-    },
-    {
-      "description": "Unresolved stack parameter",
-      "line": 686,
-      "match": "in_stack_fffffb18",
-      "severity": "moderate",
-      "text": "in_stack_fffffb18 = (UOrientationVector *)0x51aabb;",
+      "text": "in_stack_fffffb20 = (double)fVar12;",
       "type": "stack_param"
     },
     {
       "description": "Unresolved stack parameter",
-      "line": 687,
-      "match": "in_stack_fffffb1c",
+      "line": 501,
+      "match": "in_stack_fffffb20",
       "severity": "moderate",
-      "text": "in_stack_fffffb1c = (UOrientationVector *)CStack_340.x;",
+      "text": "if (0.01 < in_stack_fffffb20) {",
       "type": "stack_param"
     },
     {
       "description": "Complex pointer cast",
+      "line": 645,
+      "match": "(CBoundingBox3D *)((int)pCVar18",
+      "severity": "moderate",
+      "text": "pCVar18 = (CBoundingBox3D *)((int)pCVar18 + ((uint)bVar19 * -2 + 1) * 4);",
+      "type": "pointer_cast"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 673,
+      "match": "._0_4_",
+      "severity": "mild",
+      "text": "auStack_24c._0_4_ = auStack_c8._8_4_;",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 673,
+      "match": "._8_4_",
+      "severity": "mild",
+      "text": "auStack_24c._0_4_ = auStack_c8._8_4_;",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 679,
+      "match": "._8_4_",
+      "severity": "mild",
+      "text": "fStack_354 = (float)auStack_3c8._8_4_;",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 701,
+      "match": "._8_4_",
+      "severity": "mild",
+      "text": "if (((((float)auStack_24c._8_4_ -",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unknown/mangled field access",
       "line": 703,
-      "match": "(uint *)((int)aCStack_e8",
+      "match": "._4_4_",
+      "severity": "mild",
+      "text": "(float)3) && (1.0 < (double)(float)auStack_24c._4_4_)) &&",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 704,
+      "match": "._4_4_",
+      "severity": "mild",
+      "text": "((double)(float)auStack_24c._4_4_ < 5)) &&",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Complex pointer cast",
+      "line": 734,
+      "match": "(uint *)((int)aCStack_384",
       "severity": "moderate",
-      "text": "*(uint *)((int)aCStack_e8 + (uint)bVar19 * -8 + (uint)bVar19 * -8 + -8);",
+      "text": "*(uint *)((int)aCStack_384 + (uint)bVar19 * -8 + 4) =",
+      "type": "pointer_cast"
+    },
+    {
+      "description": "Complex pointer cast",
+      "line": 735,
+      "match": "(uint *)((int)aCStack_144",
+      "severity": "moderate",
+      "text": "*(uint *)((int)aCStack_144 + (uint)bVar19 * -8 + 4);",
+      "type": "pointer_cast"
+    },
+    {
+      "description": "Complex pointer cast",
+      "line": 736,
+      "match": "(uint *)((int)aCStack_384",
+      "severity": "moderate",
+      "text": "*(uint *)((int)aCStack_384 + (uint)bVar19 * -8 + (uint)bVar19 * -8 + 8) =",
+      "type": "pointer_cast"
+    },
+    {
+      "description": "Complex pointer cast",
+      "line": 737,
+      "match": "(uint *)((int)aCStack_144",
+      "severity": "moderate",
+      "text": "*(uint *)((int)aCStack_144 + (uint)bVar19 * -8 + (uint)bVar19 * -8 + 8);",
       "type": "pointer_cast"
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 707,
-      "match": "._4_4_",
-      "severity": "mild",
-      "text": "(float)3) && (1.0 < (double)(float)auStack_23c._4_4_)) &&",
-      "type": "unknown_field"
-    },
-    {
-      "description": "Unknown/mangled field access",
-      "line": 708,
-      "match": "._4_4_",
-      "severity": "mild",
-      "text": "((double)(float)auStack_23c._4_4_ < 5)) &&",
-      "type": "unknown_field"
-    },
-    {
-      "description": "Unresolved stack parameter",
-      "line": 718,
-      "match": "in_stack_fffffb1c",
-      "severity": "moderate",
-      "text": "in_stack_fffffb1c = &(this_ptr->base).base.base.orient;",
-      "type": "stack_param"
-    },
-    {
-      "description": "Unresolved stack parameter",
-      "line": 721,
-      "match": "in_stack_fffffb18",
-      "severity": "moderate",
-      "text": "in_stack_fffffb18 = (UOrientationVector *)this_ptr;",
-      "type": "stack_param"
-    },
-    {
-      "description": "Unresolved stack parameter",
-      "line": 723,
-      "match": "in_stack_fffffb1c",
-      "severity": "moderate",
-      "text": "((CCharacter *)this_ptr,in_stack_fffffb1c);",
-      "type": "stack_param"
-    },
-    {
-      "description": "Unknown/mangled field access",
-      "line": 777,
+      "line": 772,
       "match": "._0_4_",
       "severity": "mild",
-      "text": "auStack_148._0_4_ = CStack_1d8.x;",
+      "text": "auStack_150._0_4_ = CStack_1e0.x;",
       "type": "unknown_field"
     },
     {
       "description": "Unaffected register variable",
-      "line": 793,
-      "match": "unaff_ESI",
+      "line": 787,
+      "match": "unaff_EBP",
       "severity": "moderate",
-      "text": "((CMotionController *)&unaff_ESI->vec,0x2f);",
+      "text": "(unaff_EBP,0x2f);",
       "type": "unaffected_reg"
-    },
-    {
-      "description": "Unresolved stack parameter",
-      "line": 794,
-      "match": "in_stack_fffffb18",
-      "severity": "moderate",
-      "text": "in_stack_fffffb18 = (UOrientationVector *)0x51a2ee;",
-      "type": "stack_param"
     },
     {
       "description": "Unaffected register variable",
-      "line": 796,
-      "match": "unaff_ESI",
+      "line": 789,
+      "match": "unaff_EBP",
       "severity": "moderate",
-      "text": "((CMotionController *)&unaff_ESI->vec,0x30);",
+      "text": "(unaff_EBP,0x30);",
       "type": "unaffected_reg"
-    },
-    {
-      "description": "Unresolved stack parameter",
-      "line": 798,
-      "match": "in_stack_fffffb1c",
-      "severity": "moderate",
-      "text": "in_stack_fffffb1c = (UOrientationVector *)0x51a902;",
-      "type": "stack_param"
-    },
-    {
-      "description": "Unresolved stack parameter",
-      "line": 803,
-      "match": "in_stack_fffffb1c",
-      "severity": "moderate",
-      "text": "(in_stack_fffffb1c = unaff_ESI, g_MouseButtonFlags.dword != 0)) {",
-      "type": "stack_param"
-    },
-    {
-      "description": "Unaffected register variable",
-      "line": 803,
-      "match": "unaff_ESI",
-      "severity": "moderate",
-      "text": "(in_stack_fffffb1c = unaff_ESI, g_MouseButtonFlags.dword != 0)) {",
-      "type": "unaffected_reg"
-    },
-    {
-      "description": "Unresolved stack parameter",
-      "line": 804,
-      "match": "in_stack_fffffb1c",
-      "severity": "moderate",
-      "text": "in_stack_fffffb1c = (UOrientationVector *)0x30;",
-      "type": "stack_param"
-    },
-    {
-      "description": "Unresolved stack parameter",
-      "line": 805,
-      "match": "in_stack_fffffb18",
-      "severity": "moderate",
-      "text": "in_stack_fffffb18 = (UOrientationVector *)&(this_ptr->base).base.model;",
-      "type": "stack_param"
-    },
-    {
-      "description": "Unresolved stack parameter",
-      "line": 807,
-      "match": "in_stack_fffffb18",
-      "severity": "moderate",
-      "text": "((CMotionController *)in_stack_fffffb18,0x30,1);",
-      "type": "stack_param"
-    },
-    {
-      "description": "Unresolved stack parameter",
-      "line": 813,
-      "match": "in_stack_fffffb1c",
-      "severity": "moderate",
-      "text": "in_stack_fffffb1c = (UOrientationVector *)0x0;",
-      "type": "stack_param"
-    },
-    {
-      "description": "Unresolved stack parameter",
-      "line": 814,
-      "match": "in_stack_fffffb18",
-      "severity": "moderate",
-      "text": "in_stack_fffffb18 = (UOrientationVector *)&(this_ptr->base).base.model;",
-      "type": "stack_param"
-    },
-    {
-      "description": "Unresolved stack parameter",
-      "line": 816,
-      "match": "in_stack_fffffb18",
-      "severity": "moderate",
-      "text": "((CMotionController *)in_stack_fffffb18,0,1);",
-      "type": "stack_param"
-    },
-    {
-      "description": "Unresolved stack parameter",
-      "line": 822,
-      "match": "in_stack_fffffb18",
-      "severity": "moderate",
-      "text": "in_stack_fffffb18 = (UOrientationVector *)0x51a894;",
-      "type": "stack_param"
-    },
-    {
-      "description": "Unresolved stack parameter",
-      "line": 823,
-      "match": "in_stack_fffffb1c",
-      "severity": "moderate",
-      "text": "in_stack_fffffb1c = (UOrientationVector *)this_ptr;",
-      "type": "stack_param"
     },
     {
       "description": "Complex pointer cast",
-      "line": 828,
+      "line": 815,
       "match": "(uint *)((int)pCVar13",
       "severity": "moderate",
       "text": "puVar16 = (uint *)((int)pCVar13 + (uint)bVar19 * -8 + 0x34);",
       "type": "pointer_cast"
     },
     {
-      "description": "Unresolved stack parameter",
-      "line": 853,
-      "match": "in_stack_fffffb18",
-      "severity": "moderate",
-      "text": "in_stack_fffffb18 = &UStack_2b4;",
-      "type": "stack_param"
-    },
-    {
-      "description": "Unresolved stack parameter",
-      "line": 857,
-      "match": "in_stack_fffffb18",
-      "severity": "moderate",
-      "text": "(pCVar13,in_stack_fffffb18,&(this_ptr->base).player_input);",
-      "type": "stack_param"
-    },
-    {
-      "description": "Unresolved stack parameter",
-      "line": 859,
-      "match": "in_stack_fffffb1c",
-      "severity": "moderate",
-      "text": "in_stack_fffffb1c = (UOrientationVector *)0x51a8c6;",
-      "type": "stack_param"
-    },
-    {
-      "description": "Unresolved stack parameter",
-      "line": 879,
-      "match": "in_stack_fffffb1c",
-      "severity": "moderate",
-      "text": "in_stack_fffffb1c = (UOrientationVector *)0x51a6e7;",
-      "type": "stack_param"
+      "description": "Unknown/mangled field access",
+      "line": 816,
+      "match": "._0_4_",
+      "severity": "mild",
+      "text": "aUStack_2bc[0]._0_4_ = (pCVar13->orient).vec.x;",
+      "type": "unknown_field"
     },
     {
       "description": "Complex pointer cast",
+      "line": 817,
+      "match": "(uint *)((int)aUStack_2bc",
+      "severity": "moderate",
+      "text": "*(uint *)((int)aUStack_2bc + (uint)bVar19 * -8 + 4) = *puVar16;",
+      "type": "pointer_cast"
+    },
+    {
+      "description": "Complex pointer cast",
+      "line": 818,
+      "match": "(uint *)((int)aUStack_2bc",
+      "severity": "moderate",
+      "text": "*(uint *)((int)aUStack_2bc + (uint)bVar19 * -8 + (uint)bVar19 * -8 + 8) =",
+      "type": "pointer_cast"
+    },
+    {
+      "description": "Unresolved stack parameter",
+      "line": 820,
+      "match": "in_stack_fffffb20",
+      "severity": "moderate",
+      "text": "uVar22 = (uint)((ulonglong)in_stack_fffffb20 >> 0x20);",
+      "type": "stack_param"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 829,
+      "match": "._4_4_",
+      "severity": "mild",
+      "text": "aUStack_2bc[0]._4_4_ =",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 831,
+      "match": "._4_4_",
+      "severity": "mild",
+      "text": "((float)aUStack_2bc[0]._4_4_ + fStack_44);",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 840,
+      "match": "._0_4_",
+      "severity": "mild",
+      "text": "aUStack_2bc[0]._0_4_ =",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 842,
+      "match": "._0_4_",
+      "severity": "mild",
+      "text": "((float)aUStack_2bc[0]._0_4_ + fStack_40);",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unresolved stack parameter",
+      "line": 849,
+      "match": "in_stack_fffffb20",
+      "severity": "moderate",
+      "text": "in_stack_fffffb20 = __BITCAST_DOUBLE(CONCAT44(uVar22,this_ptr));",
+      "type": "stack_param"
+    },
+    {
+      "description": "Two uint locals reconstructed as a double via __BITCAST_DOUBLE(CONCAT44(...)) \u2014 fixable by merging into a single double local",
+      "line": 849,
+      "match": "__BITCAST_DOUBLE(CONCAT44(",
+      "severity": "moderate",
+      "text": "in_stack_fffffb20 = __BITCAST_DOUBLE(CONCAT44(uVar22,this_ptr));",
+      "type": "bitcast_double_pair"
+    },
+    {
+      "description": "Complex pointer cast",
+      "line": 868,
+      "match": "(float *)((int)this_ptr",
+      "severity": "moderate",
+      "text": "pfVar17 = (float *)((int)this_ptr + (uint)bVar19 * -8 + 0x34);",
+      "type": "pointer_cast"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 869,
+      "match": "._8_4_",
+      "severity": "mild",
+      "text": "auStack_24c._8_4_ = (this_ptr->base).base.base.orient.vec.x;",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 876,
+      "match": "._0_4_",
+      "severity": "mild",
+      "text": "auStack_3b8._0_4_ = 0.0;",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 877,
+      "match": "._4_4_",
+      "severity": "mild",
+      "text": "auStack_3b8._4_4_ = 0.0;",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unknown/mangled field access",
       "line": 882,
-      "match": "(uint *)((int)this_ptr",
+      "match": "._0_4_",
+      "severity": "mild",
+      "text": "afStack_2f0[1] = (float)auStack_28c._0_4_;",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 888,
+      "match": "._0_4_",
+      "severity": "mild",
+      "text": "auStack_24c._0_4_ = afStack_2f0[2] - (this_ptr->base).base.base.location.position.y;",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 889,
+      "match": "._4_4_",
+      "severity": "mild",
+      "text": "auStack_24c._4_4_ = afStack_2f0[3] - (this_ptr->base).base.base.location.position.z;",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unresolved stack parameter",
+      "line": 890,
+      "match": "in_stack_fffffb20",
       "severity": "moderate",
-      "text": "puVar16 = (uint *)((int)this_ptr + (uint)bVar19 * -8 + 0x34);",
-      "type": "pointer_cast"
+      "text": "in_stack_fffffb20 = __BITCAST_DOUBLE(CONCAT44(uVar22,afStack_200 + 1));",
+      "type": "stack_param"
     },
     {
-      "description": "Unknown/mangled field access",
-      "line": 883,
-      "match": "._0_4_",
-      "severity": "mild",
-      "text": "auStack_23c._0_4_ = (this_ptr->base).base.base.orient.vec.x;",
-      "type": "unknown_field"
+      "description": "Two uint locals reconstructed as a double via __BITCAST_DOUBLE(CONCAT44(...)) \u2014 fixable by merging into a single double local",
+      "line": 890,
+      "match": "__BITCAST_DOUBLE(CONCAT44(",
+      "severity": "moderate",
+      "text": "in_stack_fffffb20 = __BITCAST_DOUBLE(CONCAT44(uVar22,afStack_200 + 1));",
+      "type": "bitcast_double_pair"
     },
     {
-      "description": "Unknown/mangled field access",
-      "line": 887,
-      "match": "._4_4_",
-      "severity": "mild",
-      "text": "auStack_23c._4_4_ = fVar11 * this_ptr->interact_blend + (float)auStack_23c._4_4_;",
-      "type": "unknown_field"
-    },
-    {
-      "description": "Unknown/mangled field access",
-      "line": 887,
-      "match": "._4_4_",
-      "severity": "mild",
-      "text": "auStack_23c._4_4_ = fVar11 * this_ptr->interact_blend + (float)auStack_23c._4_4_;",
-      "type": "unknown_field"
-    },
-    {
-      "description": "Unknown/mangled field access",
-      "line": 891,
-      "match": "._0_4_",
-      "severity": "mild",
-      "text": "auStack_3b0._0_4_ = 0.0;",
-      "type": "unknown_field"
-    },
-    {
-      "description": "Unknown/mangled field access",
-      "line": 892,
-      "match": "._4_4_",
-      "severity": "mild",
-      "text": "auStack_3b0._4_4_ = 0.0;",
-      "type": "unknown_field"
-    },
-    {
-      "description": "Unknown/mangled field access",
+      "description": "Unresolved stack parameter",
       "line": 896,
-      "match": "._8_4_",
-      "severity": "mild",
-      "text": "CStack_2ec.z = (float)auStack_28c._8_4_;",
-      "type": "unknown_field"
+      "match": "in_stack_fffffb20",
+      "severity": "moderate",
+      "text": "((CDemonActor *)this_ptr,SUB84(__BITCAST_UINT64(in_stack_fffffb20),0),",
+      "type": "stack_param"
+    },
+    {
+      "description": "SUB84 truncation (extracting 32-bit from 64-bit value)",
+      "line": 896,
+      "match": "SUB84(",
+      "severity": "moderate",
+      "text": "((CDemonActor *)this_ptr,SUB84(__BITCAST_UINT64(in_stack_fffffb20),0),",
+      "type": "sub84_truncation"
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 912,
+      "line": 898,
       "match": "._8_4_",
       "severity": "mild",
-      "text": "CStack_d0.z = (float)auStack_148._8_4_;",
+      "text": "fStack_d0 = (float)auStack_150._8_4_;",
       "type": "unknown_field"
     },
     {
       "description": "Complex pointer cast",
-      "line": 1055,
-      "match": "(float *)((int)aCStack_e8",
+      "line": 899,
+      "match": "(float *)((int)aCStack_144",
       "severity": "moderate",
-      "text": "*(float *)((int)aCStack_e8 + (uint)bVar19 * -8 + 4) = afStack_3a8[(uint)bVar19 * -2 + 3];",
+      "text": "(&fStack_cc)[(uint)bVar19 * -2] = *(float *)((int)aCStack_144 + (uint)bVar19 * -8);",
       "type": "pointer_cast"
     },
     {
       "description": "Complex pointer cast",
-      "line": 1056,
-      "match": "(float *)((int)aCStack_e8",
+      "line": 901,
+      "match": "(uint *)((int)aCStack_144",
       "severity": "moderate",
-      "text": "*(float *)((int)aCStack_e8 + (uint)bVar19 * -8 + (uint)bVar19 * -8 + 8) =",
+      "text": "*(uint *)((int)aCStack_144 + (uint)bVar19 * -8 + (uint)bVar19 * -8 + 4);",
       "type": "pointer_cast"
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 1139,
+      "line": 905,
+      "match": "._0_4_",
+      "severity": "mild",
+      "text": "afStack_2a0[1] = (float)auStack_c8._0_4_ * *pfStack_14;",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 982,
+      "match": "._8_4_",
+      "severity": "mild",
+      "text": "afStack_120[0] = (float)auStack_2fc._8_4_;",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 1052,
       "match": "._4_4_",
       "severity": "mild",
-      "text": "afStack_280[3] = (float)auStack_23c._4_4_;",
+      "text": "CStack_12c.y = (float)auStack_9c._4_4_;",
       "type": "unknown_field"
     },
     {
-      "description": "Unresolved stack parameter",
-      "line": 1188,
-      "match": "in_stack_fffffb1c",
-      "severity": "moderate",
-      "text": "in_stack_fffffb1c = (UOrientationVector *)0x1;",
-      "type": "stack_param"
-    },
-    {
-      "description": "Unresolved stack parameter",
-      "line": 1189,
-      "match": "in_stack_fffffb18",
-      "severity": "moderate",
-      "text": "in_stack_fffffb18 = (UOrientationVector *)0x1c;",
-      "type": "stack_param"
-    },
-    {
-      "description": "Unresolved stack parameter",
-      "line": 1192,
-      "match": "in_stack_fffffb18",
-      "severity": "moderate",
-      "text": "(&(this_ptr->base).base.model.base,(int)in_stack_fffffb18,(int)in_stack_fffffb1c);",
-      "type": "stack_param"
-    },
-    {
-      "description": "Unresolved stack parameter",
-      "line": 1192,
-      "match": "in_stack_fffffb1c",
-      "severity": "moderate",
-      "text": "(&(this_ptr->base).base.model.base,(int)in_stack_fffffb18,(int)in_stack_fffffb1c);",
-      "type": "stack_param"
-    },
-    {
-      "description": "Likely misinterpreted integer as float",
-      "line": 1211,
-      "match": "5.60519e-45",
+      "description": "Unknown/mangled field access",
+      "line": 1100,
+      "match": "._0_4_",
       "severity": "mild",
-      "text": "if (fStack_38 == 5.60519e-45) {",
-      "type": "suspect_float"
+      "text": "auStack_c8._0_4_ = CStack_21c.y;",
+      "type": "unknown_field"
     },
     {
       "description": "Likely misinterpreted integer as float",
-      "line": 1216,
+      "line": 1111,
       "match": "3.64338e-44",
       "severity": "mild",
-      "text": "if (fStack_38 != 3.64338e-44) {",
+      "text": "if (fVar12 == 3.64338e-44) {",
       "type": "suspect_float"
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 1230,
+      "line": 1112,
+      "match": "._8_4_",
+      "severity": "mild",
+      "text": "auStack_c8._8_4_ = 0.0;",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 1113,
+      "match": "._4_4_",
+      "severity": "mild",
+      "text": "auStack_c8._4_4_ = 0.0;",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 1114,
       "match": "._0_4_",
       "severity": "mild",
-      "text": "fStack_2a4 = (float)auStack_28c._0_4_;",
+      "text": "auStack_c8._0_4_ = 0.0;",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Likely misinterpreted integer as float",
+      "line": 1119,
+      "match": "3.78351e-44",
+      "severity": "mild",
+      "text": "if (fVar12 == 3.78351e-44) {",
+      "type": "suspect_float"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 1120,
+      "match": "._8_4_",
+      "severity": "mild",
+      "text": "auStack_c8._8_4_ = 0.0;",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 1121,
+      "match": "._4_4_",
+      "severity": "mild",
+      "text": "auStack_c8._4_4_ = 0.0;",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 1122,
+      "match": "._0_4_",
+      "severity": "mild",
+      "text": "auStack_c8._0_4_ = 0.0;",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 1130,
+      "match": "._4_4_",
+      "severity": "mild",
+      "text": "CStack_270.y = (float)auStack_234._4_4_;",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 1149,
+      "match": "._0_4_",
+      "severity": "mild",
+      "text": "auStack_c8._0_4_ = (float)auStack_c8._0_4_ + afStack_17c[0];",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 1149,
+      "match": "._0_4_",
+      "severity": "mild",
+      "text": "auStack_c8._0_4_ = (float)auStack_c8._0_4_ + afStack_17c[0];",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 1150,
+      "match": "._4_4_",
+      "severity": "mild",
+      "text": "auStack_c8._4_4_ = (float)auStack_c8._4_4_ + afStack_17c[1];",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 1150,
+      "match": "._4_4_",
+      "severity": "mild",
+      "text": "auStack_c8._4_4_ = (float)auStack_c8._4_4_ + afStack_17c[1];",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 1151,
+      "match": "._8_4_",
+      "severity": "mild",
+      "text": "auStack_c8._8_4_ = (float)auStack_c8._8_4_ + afStack_17c[2];",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 1151,
+      "match": "._8_4_",
+      "severity": "mild",
+      "text": "auStack_c8._8_4_ = (float)auStack_c8._8_4_ + afStack_17c[2];",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Likely misinterpreted integer as float",
+      "line": 1158,
+      "match": "3.64338e-44",
+      "severity": "mild",
+      "text": "if ((fStack_40 == 3.64338e-44) && ((this_ptr->base).base.is_on_ground != 0)) {",
+      "type": "suspect_float"
+    },
+    {
+      "description": "Likely misinterpreted integer as float",
+      "line": 1162,
+      "match": "3.64338e-44",
+      "severity": "mild",
+      "text": "if (fStack_40 == 3.64338e-44) goto LAB_0051b278;",
+      "type": "suspect_float"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 1171,
+      "match": "._4_4_",
+      "severity": "mild",
+      "text": "auStack_484._4_4_ = fVar3;",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 1173,
+      "match": "._4_4_",
+      "severity": "mild",
+      "text": "auStack_484._4_4_ = 9999.0;",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unresolved stack parameter",
+      "line": 1179,
+      "match": "in_stack_fffffb20",
+      "severity": "moderate",
+      "text": "in_stack_fffffb20 = 2.12199580479911e-314;",
+      "type": "stack_param"
+    },
+    {
+      "description": "Unresolved stack parameter",
+      "line": 1182,
+      "match": "in_stack_fffffb20",
+      "severity": "moderate",
+      "text": "(&(this_ptr->base).base.model.base,SUB84(__BITCAST_UINT64(in_stack_fffffb20),0),",
+      "type": "stack_param"
+    },
+    {
+      "description": "SUB84 truncation (extracting 32-bit from 64-bit value)",
+      "line": 1182,
+      "match": "SUB84(",
+      "severity": "moderate",
+      "text": "(&(this_ptr->base).base.model.base,SUB84(__BITCAST_UINT64(in_stack_fffffb20),0),",
+      "type": "sub84_truncation"
+    },
+    {
+      "description": "Unresolved stack parameter",
+      "line": 1183,
+      "match": "in_stack_fffffb20",
+      "severity": "moderate",
+      "text": "(int)((ulonglong)in_stack_fffffb20 >> 0x20));",
+      "type": "stack_param"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 1201,
+      "match": "._12_4_",
+      "severity": "mild",
+      "text": "auStack_484._12_4_ = fVar12;",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 1203,
+      "match": "._12_4_",
+      "severity": "mild",
+      "text": "auStack_484._12_4_ = fVar12 * (float)2;",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 1205,
+      "match": "._12_4_",
+      "severity": "mild",
+      "text": "if (((float)auStack_484._12_4_ < this_ptr->airborne_timer) ||",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 1221,
+      "match": "._8_4_",
+      "severity": "mild",
+      "text": "afStack_2a0[1] = (float)auStack_28c._8_4_;",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 1356,
+      "match": "._0_4_",
+      "severity": "mild",
+      "text": "CStack_338.x = (float)auStack_2fc._0_4_;",
       "type": "unknown_field"
     },
     {
       "description": "Complex pointer cast",
-      "line": 1368,
-      "match": "(uint *)((int)aCStack_304",
+      "line": 1365,
+      "match": "(uint *)((int)aUStack_2bc",
       "severity": "moderate",
-      "text": "*(uint *)((int)aCStack_304 + (uint)bVar19 * -8 + 4);",
+      "text": "*(uint *)((int)aUStack_2bc + (uint)bVar19 * -8) =",
       "type": "pointer_cast"
     },
     {
       "description": "Complex pointer cast",
-      "line": 1370,
-      "match": "(uint *)((int)aCStack_304",
+      "line": 1367,
+      "match": "(uint *)((int)aUStack_2bc",
       "severity": "moderate",
-      "text": "*(uint *)((int)aCStack_304 + (uint)bVar19 * -8 + (uint)bVar19 * -8 + 8);",
+      "text": "*(uint *)((int)aUStack_2bc + (uint)bVar19 * -8 + (uint)bVar19 * -8 + 4) =",
       "type": "pointer_cast"
     },
     {
-      "description": "Pointer value `&CStack_22c` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 195,
-      "match": "(int)&CStack_22c",
+      "description": "Unknown/mangled field access",
+      "line": 1369,
+      "match": "._0_4_",
+      "severity": "mild",
+      "text": "CStack_1b0.y = fStack_2c0 - (float)auStack_3c8._0_4_;",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 1370,
+      "match": "._0_4_",
+      "severity": "mild",
+      "text": "CStack_1b0.z = (float)aUStack_2bc[0]._0_4_ - (float)auStack_3c8._4_4_;",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 1370,
+      "match": "._4_4_",
+      "severity": "mild",
+      "text": "CStack_1b0.z = (float)aUStack_2bc[0]._0_4_ - (float)auStack_3c8._4_4_;",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 1371,
+      "match": "._4_4_",
+      "severity": "mild",
+      "text": "afStack_1a4[0] = (float)aUStack_2bc[0]._4_4_ - (float)auStack_3c8._8_4_;",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 1371,
+      "match": "._8_4_",
+      "severity": "mild",
+      "text": "afStack_1a4[0] = (float)aUStack_2bc[0]._4_4_ - (float)auStack_3c8._8_4_;",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 1372,
+      "match": "._0_4_",
+      "severity": "mild",
+      "text": "CStack_32c.x = fStack_2c0 - (float)auStack_3c8._0_4_;",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Pointer value `pCVar18` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
+      "line": 162,
+      "match": "(int)pCVar18",
       "severity": "moderate",
-      "text": "*(float *)((int)&CStack_22c + (uint)bVar19 * -8 + 4) = afStack_198[(uint)bVar19 * -2];",
+      "text": "pCVar18 = (CBoundingBox3D *)((int)pCVar18 + ((uint)bVar19 * -2 + 1) * 4);",
       "type": "pointer_truncation"
     },
     {
-      "description": "Pointer value `&CStack_22c` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 196,
-      "match": "(int)&CStack_22c",
+      "description": "Pointer value `pCVar18` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
+      "line": 645,
+      "match": "(int)pCVar18",
       "severity": "moderate",
-      "text": "*(float *)((int)&CStack_22c + (uint)bVar19 * -8 + (uint)bVar19 * -8 + 8) =",
+      "text": "pCVar18 = (CBoundingBox3D *)((int)pCVar18 + ((uint)bVar19 * -2 + 1) * 4);",
       "type": "pointer_truncation"
     },
     {
-      "description": "Pointer value `&CStack_190` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 203,
-      "match": "(int)&CStack_190",
+      "description": "Pointer value `&CStack_90` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
+      "line": 659,
+      "match": "(int)&CStack_90",
       "severity": "moderate",
-      "text": "*(uint *)((int)&CStack_190 + (uint)bVar19 * -8 + 4);",
+      "text": "*(float *)((int)&CStack_90 + (uint)bVar19 * -8 + 4) =",
       "type": "pointer_truncation"
     },
     {
-      "description": "Pointer value `&CStack_190` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 205,
-      "match": "(int)&CStack_190",
-      "severity": "moderate",
-      "text": "*(uint *)((int)&CStack_190 + (uint)bVar19 * -8 + (uint)bVar19 * -8 + 8);",
-      "type": "pointer_truncation"
-    },
-    {
-      "description": "Pointer value `&CStack_1a8` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 209,
-      "match": "(int)&CStack_1a8",
-      "severity": "moderate",
-      "text": "afStack_388[(uint)bVar19 * -2 + 1] = *(float *)((int)&CStack_1a8 + (uint)bVar19 * -8 + 4);",
-      "type": "pointer_truncation"
-    },
-    {
-      "description": "Pointer value `&CStack_1a8` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 211,
-      "match": "(int)&CStack_1a8",
-      "severity": "moderate",
-      "text": "*(float *)((int)&CStack_1a8 + (uint)bVar19 * -8 + (uint)bVar19 * -8 + 8);",
-      "type": "pointer_truncation"
-    },
-    {
-      "description": "Pointer value `&CStack_94` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 240,
-      "match": "(int)&CStack_94",
-      "severity": "moderate",
-      "text": "*(uint *)((int)&CStack_94 + (uint)bVar19 * -8 + 4);",
-      "type": "pointer_truncation"
-    },
-    {
-      "description": "Pointer value `&CStack_94` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 244,
-      "match": "(int)&CStack_94",
-      "severity": "moderate",
-      "text": "*(uint *)((int)&CStack_94 + (uint)bVar19 * -8 + (uint)bVar19 * -8 + 8);",
-      "type": "pointer_truncation"
-    },
-    {
-      "description": "Pointer value `&CStack_80` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 660,
-      "match": "(int)&CStack_80",
-      "severity": "moderate",
-      "text": "*(uint *)((int)&CStack_80 + (uint)bVar19 * -8 + 4) =",
-      "type": "pointer_truncation"
-    },
-    {
-      "description": "Pointer value `&CStack_a0` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
+      "description": "Pointer value `&CStack_90` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
       "line": 661,
-      "match": "(int)&CStack_a0",
+      "match": "(int)&CStack_90",
       "severity": "moderate",
-      "text": "*(uint *)((int)&CStack_a0 + (uint)bVar19 * -8);",
+      "text": "*(float *)((int)&CStack_90 + (uint)bVar19 * -8 + (uint)bVar19 * -8 + 8) =",
       "type": "pointer_truncation"
     },
     {
-      "description": "Pointer value `&CStack_80` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 662,
-      "match": "(int)&CStack_80",
+      "description": "Pointer value `&CStack_360` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
+      "line": 667,
+      "match": "(int)&CStack_360",
       "severity": "moderate",
-      "text": "*(uint *)((int)&CStack_80 + (uint)bVar19 * -8 + (uint)bVar19 * -8 + 8) =",
+      "text": "*(float *)((int)&CStack_360 + (uint)bVar19 * -8 + 4) =",
       "type": "pointer_truncation"
     },
     {
-      "description": "Pointer value `&CStack_a0` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 663,
-      "match": "(int)&CStack_a0",
+      "description": "Pointer value `&CStack_360` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
+      "line": 669,
+      "match": "(int)&CStack_360",
       "severity": "moderate",
-      "text": "*(uint *)((int)&CStack_a0 + (uint)bVar19 * -8 + (uint)bVar19 * -8 + 4);",
+      "text": "*(float *)((int)&CStack_360 + (uint)bVar19 * -8 + (uint)bVar19 * -8 + 8) =",
       "type": "pointer_truncation"
     },
     {
-      "description": "Pointer value `&CStack_350` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 668,
-      "match": "(int)&CStack_350",
+      "description": "Pointer value `&CStack_32c` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
+      "line": 690,
+      "match": "(int)&CStack_32c",
       "severity": "moderate",
-      "text": "*(uint *)((int)&CStack_350 + (uint)bVar19 * -8 + 4) =",
-      "type": "pointer_truncation"
-    },
-    {
-      "description": "Pointer value `&CStack_350` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 670,
-      "match": "(int)&CStack_350",
-      "severity": "moderate",
-      "text": "*(uint *)((int)&CStack_350 + (uint)bVar19 * -8 + (uint)bVar19 * -8 + 8) =",
-      "type": "pointer_truncation"
-    },
-    {
-      "description": "Pointer value `&CStack_b0` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 676,
-      "match": "(int)&CStack_b0",
-      "severity": "moderate",
-      "text": "*(uint *)((int)&CStack_b0 + (uint)bVar19 * -8 + 4);",
-      "type": "pointer_truncation"
-    },
-    {
-      "description": "Pointer value `&CStack_b0` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 678,
-      "match": "(int)&CStack_b0",
-      "severity": "moderate",
-      "text": "*(float *)((int)&CStack_b0 + (uint)bVar19 * -8 + (uint)bVar19 * -8 + 8);",
-      "type": "pointer_truncation"
-    },
-    {
-      "description": "Pointer value `&CStack_340` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 682,
-      "match": "(int)&CStack_340",
-      "severity": "moderate",
-      "text": "*(uint *)((int)&CStack_340 + (uint)bVar19 * -8) =",
-      "type": "pointer_truncation"
-    },
-    {
-      "description": "Pointer value `&CStack_340` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 684,
-      "match": "(int)&CStack_340",
-      "severity": "moderate",
-      "text": "*(float *)((int)&CStack_340 + (uint)bVar19 * -8 + (uint)bVar19 * -8 + 4) =",
-      "type": "pointer_truncation"
-    },
-    {
-      "description": "Pointer value `&CStack_1f4` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 700,
-      "match": "(int)&CStack_1f4",
-      "severity": "moderate",
-      "text": "*(uint *)((int)&CStack_1f4 + ((uint)bVar19 * -2 + -1) * 4 + 8) =",
-      "type": "pointer_truncation"
-    },
-    {
-      "description": "Pointer value `&CStack_f4` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 701,
-      "match": "(int)&CStack_f4",
-      "severity": "moderate",
-      "text": "*(uint *)((int)&CStack_f4 + (uint)bVar19 * -8);",
-      "type": "pointer_truncation"
-    },
-    {
-      "description": "Pointer value `&CStack_1f4` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 702,
-      "match": "(int)&CStack_1f4",
-      "severity": "moderate",
-      "text": "*(uint *)((int)&CStack_1f4 + ((uint)bVar19 * -2 + (uint)bVar19 * -2) * 4 + 8) =",
-      "type": "pointer_truncation"
-    },
-    {
-      "description": "Pointer value `&CStack_37c` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 740,
-      "match": "(int)&CStack_37c",
-      "severity": "moderate",
-      "text": "*(uint *)((int)&CStack_37c + (uint)bVar19 * -8 + 4) =",
-      "type": "pointer_truncation"
-    },
-    {
-      "description": "Pointer value `&CStack_13c` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 741,
-      "match": "(int)&CStack_13c",
-      "severity": "moderate",
-      "text": "*(uint *)((int)&CStack_13c + (uint)bVar19 * -8 + 4);",
-      "type": "pointer_truncation"
-    },
-    {
-      "description": "Pointer value `&CStack_37c` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 742,
-      "match": "(int)&CStack_37c",
-      "severity": "moderate",
-      "text": "*(uint *)((int)&CStack_37c + (uint)bVar19 * -8 + (uint)bVar19 * -8 + 8) =",
-      "type": "pointer_truncation"
-    },
-    {
-      "description": "Pointer value `&CStack_13c` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 743,
-      "match": "(int)&CStack_13c",
-      "severity": "moderate",
-      "text": "*(uint *)((int)&CStack_13c + (uint)bVar19 * -8 + (uint)bVar19 * -8 + 8);",
-      "type": "pointer_truncation"
-    },
-    {
-      "description": "Pointer value `&CStack_124` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 748,
-      "match": "(int)&CStack_124",
-      "severity": "moderate",
-      "text": "*(float *)((int)&CStack_124 + (uint)bVar19 * -8 + 4);",
-      "type": "pointer_truncation"
-    },
-    {
-      "description": "Pointer value `&CStack_124` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 750,
-      "match": "(int)&CStack_124",
-      "severity": "moderate",
-      "text": "*(float *)((int)&CStack_124 + (uint)bVar19 * -8 + (uint)bVar19 * -8 + 8);",
-      "type": "pointer_truncation"
-    },
-    {
-      "description": "Pointer value `&CStack_1d8` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 779,
-      "match": "(int)&CStack_1d8",
-      "severity": "moderate",
-      "text": "*(uint *)((int)&CStack_1d8 + (uint)bVar19 * -8 + 4);",
-      "type": "pointer_truncation"
-    },
-    {
-      "description": "Pointer value `&CStack_1d8` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 781,
-      "match": "(int)&CStack_1d8",
-      "severity": "moderate",
-      "text": "*(uint *)((int)&CStack_1d8 + (uint)bVar19 * -8 + (uint)bVar19 * -8 + 8);",
+      "text": "afStack_17c[(uint)bVar19 * -2] = *(float *)((int)&CStack_32c + (uint)bVar19 * -8);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `pCVar13` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 828,
+      "line": 815,
       "match": "(int)pCVar13",
       "severity": "moderate",
       "text": "puVar16 = (uint *)((int)pCVar13 + (uint)bVar19 * -8 + 0x34);",
       "type": "pointer_truncation"
     },
     {
-      "description": "Pointer value `&UStack_2b4` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 830,
-      "match": "(int)&UStack_2b4",
+      "description": "Pointer value `&CStack_1e0` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
+      "line": 907,
+      "match": "(int)&CStack_1e0",
       "severity": "moderate",
-      "text": "*(uint *)((int)&UStack_2b4 + (uint)bVar19 * -8 + 4) = *puVar16;",
+      "text": "*(float *)((int)&CStack_1e0 + (uint)bVar19 * -8) = afStack_2a0[(uint)bVar19 * -2];",
       "type": "pointer_truncation"
     },
     {
-      "description": "Pointer value `&UStack_2b4` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 831,
-      "match": "(int)&UStack_2b4",
+      "description": "Pointer value `&CStack_1c4` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
+      "line": 1011,
+      "match": "(int)&CStack_1c4",
       "severity": "moderate",
-      "text": "*(uint *)((int)&UStack_2b4 + (uint)bVar19 * -8 + (uint)bVar19 * -8 + 8) =",
+      "text": "*(float *)((int)&CStack_1c4 + (uint)bVar19 * -8) = afStack_320[(uint)bVar19 * -2];",
       "type": "pointer_truncation"
     },
     {
-      "description": "Pointer value `&CStack_1f4` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 906,
-      "match": "(int)&CStack_1f4",
+      "description": "Pointer value `&CStack_1c4` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
+      "line": 1012,
+      "match": "(int)&CStack_1c4",
       "severity": "moderate",
-      "text": "*(float *)((int)&CStack_1f4 + ((uint)bVar19 * -2 + -1) * 4 + 8) =",
+      "text": "*(float *)((int)&CStack_1c4 + (uint)bVar19 * -8 + (uint)bVar19 * -8 + 4) =",
       "type": "pointer_truncation"
     },
     {
-      "description": "Pointer value `&CStack_1f4` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 908,
-      "match": "(int)&CStack_1f4",
+      "description": "Pointer value `&CStack_e0` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
+      "line": 1046,
+      "match": "(int)&CStack_e0",
       "severity": "moderate",
-      "text": "*(float *)((int)&CStack_1f4 + ((uint)bVar19 * -2 + (uint)bVar19 * -2) * 4 + 8) =",
+      "text": "*(float *)((int)&CStack_e0 + (uint)bVar19 * -8 + 4) = afStack_398[(uint)bVar19 * -2 + 1];",
       "type": "pointer_truncation"
     },
     {
-      "description": "Pointer value `&CStack_13c` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 913,
-      "match": "(int)&CStack_13c",
+      "description": "Pointer value `&CStack_e0` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
+      "line": 1047,
+      "match": "(int)&CStack_e0",
       "severity": "moderate",
-      "text": "afStack_c4[(uint)bVar19 * -2] = *(float *)((int)&CStack_13c + (uint)bVar19 * -8);",
+      "text": "*(float *)((int)&CStack_e0 + (uint)bVar19 * -8 + (uint)bVar19 * -8 + 8) =",
       "type": "pointer_truncation"
     },
     {
-      "description": "Pointer value `&CStack_13c` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 915,
-      "match": "(int)&CStack_13c",
+      "description": "Pointer value `&CStack_90` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
+      "line": 1055,
+      "match": "(int)&CStack_90",
       "severity": "moderate",
-      "text": "*(float *)((int)&CStack_13c + (uint)bVar19 * -8 + (uint)bVar19 * -8 + 4);",
+      "text": "*(float *)((int)&CStack_90 + (uint)bVar19 * -8 + (uint)bVar19 * -8);",
       "type": "pointer_truncation"
     },
     {
-      "description": "Pointer value `&CStack_1d8` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 921,
-      "match": "(int)&CStack_1d8",
+      "description": "Pointer value `&CStack_270` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
+      "line": 1140,
+      "match": "(int)&CStack_270",
       "severity": "moderate",
-      "text": "*(float *)((int)&CStack_1d8 + (uint)bVar19 * -8) = afStack_2a0[(uint)bVar19 * -2 + 2];",
+      "text": "*(uint *)((int)&CStack_270 + ((uint)bVar19 * -2 + (uint)bVar19 * -2) * 4) =",
       "type": "pointer_truncation"
     },
     {
-      "description": "Pointer value `&CStack_1d8` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 922,
-      "match": "(int)&CStack_1d8",
+      "description": "Pointer value `&CStack_360` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
+      "line": 1141,
+      "match": "(int)&CStack_360",
       "severity": "moderate",
-      "text": "*(float *)((int)&CStack_1d8 + (uint)bVar19 * -8 + (uint)bVar19 * -8 + 4) =",
+      "text": "*(uint *)((int)&CStack_360 + (uint)bVar19 * -8 + (uint)bVar19 * -8);",
       "type": "pointer_truncation"
     },
     {
-      "description": "Pointer value `&CStack_a0` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 1062,
-      "match": "(int)&CStack_a0",
+      "description": "Pointer value `&CStack_338` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
+      "line": 1357,
+      "match": "(int)&CStack_338",
       "severity": "moderate",
-      "text": "afStack_12c[(uint)bVar19 * -2] = *(float *)((int)&CStack_a0 + (uint)bVar19 * -8 + 4);",
+      "text": "*(uint *)((int)&CStack_338 + (uint)bVar19 * -8 + 4) =",
       "type": "pointer_truncation"
     },
     {
-      "description": "Pointer value `&CStack_a0` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 1064,
-      "match": "(int)&CStack_a0",
+      "description": "Pointer value `&CStack_338` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
+      "line": 1359,
+      "match": "(int)&CStack_338",
       "severity": "moderate",
-      "text": "*(float *)((int)&CStack_a0 + (uint)bVar19 * -8 + (uint)bVar19 * -8 + 8);",
+      "text": "*(float *)((int)&CStack_338 + ((uint)bVar19 * -2 + (uint)bVar19 * -2) * 4 + 8) =",
       "type": "pointer_truncation"
     },
     {
-      "description": "Pointer value `in_stack_fffffb18` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 1192,
-      "match": "(int)in_stack_fffffb18",
+      "description": "Pointer value `&CStack_1c4` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
+      "line": 1366,
+      "match": "(int)&CStack_1c4",
       "severity": "moderate",
-      "text": "(&(this_ptr->base).base.model.base,(int)in_stack_fffffb18,(int)in_stack_fffffb1c);",
+      "text": "*(uint *)((int)&CStack_1c4 + (uint)bVar19 * -8 + 4);",
       "type": "pointer_truncation"
     },
     {
-      "description": "Pointer value `in_stack_fffffb1c` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 1192,
-      "match": "(int)in_stack_fffffb1c",
+      "description": "Pointer value `&CStack_1c4` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
+      "line": 1368,
+      "match": "(int)&CStack_1c4",
       "severity": "moderate",
-      "text": "(&(this_ptr->base).base.model.base,(int)in_stack_fffffb18,(int)in_stack_fffffb1c);",
+      "text": "*(uint *)((int)&CStack_1c4 + (uint)bVar19 * -8 + (uint)bVar19 * -8 + 8);",
       "type": "pointer_truncation"
     },
     {
-      "description": "Pointer value `&CStack_340` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 1367,
-      "match": "(int)&CStack_340",
+      "description": "Pointer value `&CStack_2cc` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
+      "line": 1380,
+      "match": "(int)&CStack_2cc",
       "severity": "moderate",
-      "text": "*(uint *)((int)&CStack_340 + (uint)bVar19 * -8 + 4) =",
+      "text": "afStack_1d4[(uint)bVar19 * -2 + -1] = *(float *)((int)&CStack_2cc + (uint)bVar19 * -8 + 4);",
       "type": "pointer_truncation"
     },
     {
-      "description": "Pointer value `&CStack_340` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 1369,
-      "match": "(int)&CStack_340",
-      "severity": "moderate",
-      "text": "*(uint *)((int)&CStack_340 + (uint)bVar19 * -8 + (uint)bVar19 * -8 + 8) =",
-      "type": "pointer_truncation"
-    },
-    {
-      "description": "Pointer value `&CStack_1cc` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 1375,
-      "match": "(int)&CStack_1cc",
-      "severity": "moderate",
-      "text": "afStack_2c0[(uint)bVar19 * -2 + -1] = *(float *)((int)&CStack_1cc + (uint)bVar19 * -8 + 4);",
-      "type": "pointer_truncation"
-    },
-    {
-      "description": "Pointer value `&CStack_1cc` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 1377,
-      "match": "(int)&CStack_1cc",
-      "severity": "moderate",
-      "text": "*(float *)((int)&CStack_1cc + (uint)bVar19 * -8 + (uint)bVar19 * -8 + 8);",
-      "type": "pointer_truncation"
-    },
-    {
-      "description": "Pointer value `&CStack_334` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
+      "description": "Pointer value `&CStack_2cc` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
       "line": 1382,
-      "match": "(int)&CStack_334",
+      "match": "(int)&CStack_2cc",
       "severity": "moderate",
-      "text": "*(float *)((int)&CStack_334 + (uint)bVar19 * -8 + 4) = afStack_1bc[(uint)bVar19 * -2 + 3];",
-      "type": "pointer_truncation"
-    },
-    {
-      "description": "Pointer value `&CStack_334` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 1383,
-      "match": "(int)&CStack_334",
-      "severity": "moderate",
-      "text": "*(float *)((int)&CStack_334 + (uint)bVar19 * -8 + (uint)bVar19 * -8 + 8) =",
-      "type": "pointer_truncation"
-    },
-    {
-      "description": "Pointer value `&CStack_2d4` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 1389,
-      "match": "(int)&CStack_2d4",
-      "severity": "moderate",
-      "text": "afStack_1e0[(uint)bVar19 * -2] = *(float *)((int)&CStack_2d4 + (uint)bVar19 * -8 + 4);",
-      "type": "pointer_truncation"
-    },
-    {
-      "description": "Pointer value `&CStack_2d4` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 1391,
-      "match": "(int)&CStack_2d4",
-      "severity": "moderate",
-      "text": "*(float *)((int)&CStack_2d4 + (uint)bVar19 * -8 + (uint)bVar19 * -8 + 8);",
+      "text": "*(float *)((int)&CStack_2cc + (uint)bVar19 * -8 + (uint)bVar19 * -8 + 8);",
       "type": "pointer_truncation"
     },
     {
       "description": "Watcom loop-unrolled memcpy (countdown for-loop with the `(uint)bool * -N + M` direction idiom \u2014 Watcom's REP MOVSD lowering fingerprint). Replace the whole loop with memcpy(dst, src, count * stride) or a struct assignment in a .keep.",
-      "line": 168,
+      "line": 160,
       "match": "for (...; != 0; ... + -1)",
       "severity": "moderate",
-      "text": "for (iVar14 = 6; iVar14 != 0; iVar14 = iVar14 + -1) {",
+      "text": "for (iVar15 = 6; iVar15 != 0; iVar15 = iVar15 + -1) {",
       "type": "unrolled_memcpy"
     },
     {
       "description": "Watcom loop-unrolled memcpy (countdown for-loop with the `(uint)bool * -N + M` direction idiom \u2014 Watcom's REP MOVSD lowering fingerprint). Replace the whole loop with memcpy(dst, src, count * stride) or a struct assignment in a .keep.",
-      "line": 644,
+      "line": 643,
       "match": "for (...; != 0; ... + -1)",
       "severity": "moderate",
-      "text": "for (iVar14 = 6; iVar14 != 0; iVar14 = iVar14 + -1) {",
+      "text": "for (iVar15 = 6; iVar15 != 0; iVar15 = iVar15 + -1) {",
       "type": "unrolled_memcpy"
     },
     {
       "description": "Watcom cascade constant fill (3 sibling fields chained through prior store of `0.0`). Replace with 3 direct stores of the constant in a .keep.",
-      "line": 225,
+      "line": 218,
       "match": "cascade_constant_fill",
       "severity": "moderate",
       "text": "(this_ptr->base).base.model.accumulated_root_motion.z = 0.0;",
@@ -1817,7 +1803,7 @@
     },
     {
       "description": "Watcom cascade constant fill (3 sibling fields chained through prior store of `0.0`). Replace with 3 direct stores of the constant in a .keep.",
-      "line": 1091,
+      "line": 1082,
       "match": "cascade_constant_fill",
       "severity": "moderate",
       "text": "(this_ptr->pending_velocity).z = 0.0;",
@@ -1825,7 +1811,7 @@
     },
     {
       "description": "Watcom cascade constant fill (3 sibling fields chained through prior store of `0.0`). Replace with 3 direct stores of the constant in a .keep.",
-      "line": 1113,
+      "line": 1104,
       "match": "cascade_constant_fill",
       "severity": "moderate",
       "text": "(this_ptr->base).base.model.accumulated_root_motion.z = 0.0;",
@@ -1833,82 +1819,26 @@
     },
     {
       "description": "Watcom cascade constant fill (3 sibling fields chained through prior store of `0.0`). Replace with 3 direct stores of the constant in a .keep.",
-      "line": 1117,
+      "line": 1108,
       "match": "cascade_constant_fill",
       "severity": "moderate",
       "text": "(this_ptr->base).base.position_delta.z = 0.0;",
       "type": "unrolled_memset"
     },
     {
-      "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 195,
-      "match": "(int)&NAME used in byte-offset arithmetic",
+      "description": "Watcom cascade constant fill (3 sibling fields chained through prior store of `0.0`). Replace with 3 direct stores of the constant in a .keep.",
+      "line": 1230,
+      "match": "cascade_constant_fill",
       "severity": "moderate",
-      "text": "*(float *)((int)&CStack_22c + (uint)bVar19 * -8 + 4) = afStack_198[(uint)bVar19 * -2];",
-      "type": "pointer_cast"
+      "text": "pCStack_18->z = 0.0;",
+      "type": "unrolled_memset"
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 196,
+      "line": 659,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "*(float *)((int)&CStack_22c + (uint)bVar19 * -8 + (uint)bVar19 * -8 + 8) =",
-      "type": "pointer_cast"
-    },
-    {
-      "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 203,
-      "match": "(int)&NAME used in byte-offset arithmetic",
-      "severity": "moderate",
-      "text": "*(uint *)((int)&CStack_190 + (uint)bVar19 * -8 + 4);",
-      "type": "pointer_cast"
-    },
-    {
-      "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 205,
-      "match": "(int)&NAME used in byte-offset arithmetic",
-      "severity": "moderate",
-      "text": "*(uint *)((int)&CStack_190 + (uint)bVar19 * -8 + (uint)bVar19 * -8 + 8);",
-      "type": "pointer_cast"
-    },
-    {
-      "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 209,
-      "match": "(int)&NAME used in byte-offset arithmetic",
-      "severity": "moderate",
-      "text": "afStack_388[(uint)bVar19 * -2 + 1] = *(float *)((int)&CStack_1a8 + (uint)bVar19 * -8 + 4);",
-      "type": "pointer_cast"
-    },
-    {
-      "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 211,
-      "match": "(int)&NAME used in byte-offset arithmetic",
-      "severity": "moderate",
-      "text": "*(float *)((int)&CStack_1a8 + (uint)bVar19 * -8 + (uint)bVar19 * -8 + 8);",
-      "type": "pointer_cast"
-    },
-    {
-      "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 240,
-      "match": "(int)&NAME used in byte-offset arithmetic",
-      "severity": "moderate",
-      "text": "*(uint *)((int)&CStack_94 + (uint)bVar19 * -8 + 4);",
-      "type": "pointer_cast"
-    },
-    {
-      "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 244,
-      "match": "(int)&NAME used in byte-offset arithmetic",
-      "severity": "moderate",
-      "text": "*(uint *)((int)&CStack_94 + (uint)bVar19 * -8 + (uint)bVar19 * -8 + 8);",
-      "type": "pointer_cast"
-    },
-    {
-      "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 660,
-      "match": "(int)&NAME used in byte-offset arithmetic",
-      "severity": "moderate",
-      "text": "*(uint *)((int)&CStack_80 + (uint)bVar19 * -8 + 4) =",
+      "text": "*(float *)((int)&CStack_90 + (uint)bVar19 * -8 + 4) =",
       "type": "pointer_cast"
     },
     {
@@ -1916,271 +1846,135 @@
       "line": 661,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "*(uint *)((int)&CStack_a0 + (uint)bVar19 * -8);",
+      "text": "*(float *)((int)&CStack_90 + (uint)bVar19 * -8 + (uint)bVar19 * -8 + 8) =",
       "type": "pointer_cast"
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 662,
+      "line": 667,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "*(uint *)((int)&CStack_80 + (uint)bVar19 * -8 + (uint)bVar19 * -8 + 8) =",
+      "text": "*(float *)((int)&CStack_360 + (uint)bVar19 * -8 + 4) =",
       "type": "pointer_cast"
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 663,
+      "line": 669,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "*(uint *)((int)&CStack_a0 + (uint)bVar19 * -8 + (uint)bVar19 * -8 + 4);",
+      "text": "*(float *)((int)&CStack_360 + (uint)bVar19 * -8 + (uint)bVar19 * -8 + 8) =",
       "type": "pointer_cast"
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 668,
+      "line": 690,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "*(uint *)((int)&CStack_350 + (uint)bVar19 * -8 + 4) =",
+      "text": "afStack_17c[(uint)bVar19 * -2] = *(float *)((int)&CStack_32c + (uint)bVar19 * -8);",
       "type": "pointer_cast"
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 670,
+      "line": 907,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "*(uint *)((int)&CStack_350 + (uint)bVar19 * -8 + (uint)bVar19 * -8 + 8) =",
+      "text": "*(float *)((int)&CStack_1e0 + (uint)bVar19 * -8) = afStack_2a0[(uint)bVar19 * -2];",
       "type": "pointer_cast"
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 676,
+      "line": 1011,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "*(uint *)((int)&CStack_b0 + (uint)bVar19 * -8 + 4);",
+      "text": "*(float *)((int)&CStack_1c4 + (uint)bVar19 * -8) = afStack_320[(uint)bVar19 * -2];",
       "type": "pointer_cast"
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 678,
+      "line": 1012,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "*(float *)((int)&CStack_b0 + (uint)bVar19 * -8 + (uint)bVar19 * -8 + 8);",
+      "text": "*(float *)((int)&CStack_1c4 + (uint)bVar19 * -8 + (uint)bVar19 * -8 + 4) =",
       "type": "pointer_cast"
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 682,
+      "line": 1046,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "*(uint *)((int)&CStack_340 + (uint)bVar19 * -8) =",
+      "text": "*(float *)((int)&CStack_e0 + (uint)bVar19 * -8 + 4) = afStack_398[(uint)bVar19 * -2 + 1];",
       "type": "pointer_cast"
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 684,
+      "line": 1047,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "*(float *)((int)&CStack_340 + (uint)bVar19 * -8 + (uint)bVar19 * -8 + 4) =",
+      "text": "*(float *)((int)&CStack_e0 + (uint)bVar19 * -8 + (uint)bVar19 * -8 + 8) =",
       "type": "pointer_cast"
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 700,
+      "line": 1055,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "*(uint *)((int)&CStack_1f4 + ((uint)bVar19 * -2 + -1) * 4 + 8) =",
+      "text": "*(float *)((int)&CStack_90 + (uint)bVar19 * -8 + (uint)bVar19 * -8);",
       "type": "pointer_cast"
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 701,
+      "line": 1140,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "*(uint *)((int)&CStack_f4 + (uint)bVar19 * -8);",
+      "text": "*(uint *)((int)&CStack_270 + ((uint)bVar19 * -2 + (uint)bVar19 * -2) * 4) =",
       "type": "pointer_cast"
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 702,
+      "line": 1141,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "*(uint *)((int)&CStack_1f4 + ((uint)bVar19 * -2 + (uint)bVar19 * -2) * 4 + 8) =",
+      "text": "*(uint *)((int)&CStack_360 + (uint)bVar19 * -8 + (uint)bVar19 * -8);",
       "type": "pointer_cast"
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 740,
+      "line": 1357,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "*(uint *)((int)&CStack_37c + (uint)bVar19 * -8 + 4) =",
+      "text": "*(uint *)((int)&CStack_338 + (uint)bVar19 * -8 + 4) =",
       "type": "pointer_cast"
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 741,
+      "line": 1359,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "*(uint *)((int)&CStack_13c + (uint)bVar19 * -8 + 4);",
+      "text": "*(float *)((int)&CStack_338 + ((uint)bVar19 * -2 + (uint)bVar19 * -2) * 4 + 8) =",
       "type": "pointer_cast"
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 742,
+      "line": 1366,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "*(uint *)((int)&CStack_37c + (uint)bVar19 * -8 + (uint)bVar19 * -8 + 8) =",
+      "text": "*(uint *)((int)&CStack_1c4 + (uint)bVar19 * -8 + 4);",
       "type": "pointer_cast"
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 743,
+      "line": 1368,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "*(uint *)((int)&CStack_13c + (uint)bVar19 * -8 + (uint)bVar19 * -8 + 8);",
+      "text": "*(uint *)((int)&CStack_1c4 + (uint)bVar19 * -8 + (uint)bVar19 * -8 + 8);",
       "type": "pointer_cast"
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 748,
+      "line": 1380,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "*(float *)((int)&CStack_124 + (uint)bVar19 * -8 + 4);",
-      "type": "pointer_cast"
-    },
-    {
-      "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 750,
-      "match": "(int)&NAME used in byte-offset arithmetic",
-      "severity": "moderate",
-      "text": "*(float *)((int)&CStack_124 + (uint)bVar19 * -8 + (uint)bVar19 * -8 + 8);",
-      "type": "pointer_cast"
-    },
-    {
-      "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 779,
-      "match": "(int)&NAME used in byte-offset arithmetic",
-      "severity": "moderate",
-      "text": "*(uint *)((int)&CStack_1d8 + (uint)bVar19 * -8 + 4);",
-      "type": "pointer_cast"
-    },
-    {
-      "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 781,
-      "match": "(int)&NAME used in byte-offset arithmetic",
-      "severity": "moderate",
-      "text": "*(uint *)((int)&CStack_1d8 + (uint)bVar19 * -8 + (uint)bVar19 * -8 + 8);",
-      "type": "pointer_cast"
-    },
-    {
-      "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 830,
-      "match": "(int)&NAME used in byte-offset arithmetic",
-      "severity": "moderate",
-      "text": "*(uint *)((int)&UStack_2b4 + (uint)bVar19 * -8 + 4) = *puVar16;",
-      "type": "pointer_cast"
-    },
-    {
-      "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 831,
-      "match": "(int)&NAME used in byte-offset arithmetic",
-      "severity": "moderate",
-      "text": "*(uint *)((int)&UStack_2b4 + (uint)bVar19 * -8 + (uint)bVar19 * -8 + 8) =",
-      "type": "pointer_cast"
-    },
-    {
-      "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 906,
-      "match": "(int)&NAME used in byte-offset arithmetic",
-      "severity": "moderate",
-      "text": "*(float *)((int)&CStack_1f4 + ((uint)bVar19 * -2 + -1) * 4 + 8) =",
-      "type": "pointer_cast"
-    },
-    {
-      "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 908,
-      "match": "(int)&NAME used in byte-offset arithmetic",
-      "severity": "moderate",
-      "text": "*(float *)((int)&CStack_1f4 + ((uint)bVar19 * -2 + (uint)bVar19 * -2) * 4 + 8) =",
-      "type": "pointer_cast"
-    },
-    {
-      "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 913,
-      "match": "(int)&NAME used in byte-offset arithmetic",
-      "severity": "moderate",
-      "text": "afStack_c4[(uint)bVar19 * -2] = *(float *)((int)&CStack_13c + (uint)bVar19 * -8);",
-      "type": "pointer_cast"
-    },
-    {
-      "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 915,
-      "match": "(int)&NAME used in byte-offset arithmetic",
-      "severity": "moderate",
-      "text": "*(float *)((int)&CStack_13c + (uint)bVar19 * -8 + (uint)bVar19 * -8 + 4);",
-      "type": "pointer_cast"
-    },
-    {
-      "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 921,
-      "match": "(int)&NAME used in byte-offset arithmetic",
-      "severity": "moderate",
-      "text": "*(float *)((int)&CStack_1d8 + (uint)bVar19 * -8) = afStack_2a0[(uint)bVar19 * -2 + 2];",
-      "type": "pointer_cast"
-    },
-    {
-      "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 922,
-      "match": "(int)&NAME used in byte-offset arithmetic",
-      "severity": "moderate",
-      "text": "*(float *)((int)&CStack_1d8 + (uint)bVar19 * -8 + (uint)bVar19 * -8 + 4) =",
-      "type": "pointer_cast"
-    },
-    {
-      "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 1062,
-      "match": "(int)&NAME used in byte-offset arithmetic",
-      "severity": "moderate",
-      "text": "afStack_12c[(uint)bVar19 * -2] = *(float *)((int)&CStack_a0 + (uint)bVar19 * -8 + 4);",
-      "type": "pointer_cast"
-    },
-    {
-      "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 1064,
-      "match": "(int)&NAME used in byte-offset arithmetic",
-      "severity": "moderate",
-      "text": "*(float *)((int)&CStack_a0 + (uint)bVar19 * -8 + (uint)bVar19 * -8 + 8);",
-      "type": "pointer_cast"
-    },
-    {
-      "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 1367,
-      "match": "(int)&NAME used in byte-offset arithmetic",
-      "severity": "moderate",
-      "text": "*(uint *)((int)&CStack_340 + (uint)bVar19 * -8 + 4) =",
-      "type": "pointer_cast"
-    },
-    {
-      "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 1369,
-      "match": "(int)&NAME used in byte-offset arithmetic",
-      "severity": "moderate",
-      "text": "*(uint *)((int)&CStack_340 + (uint)bVar19 * -8 + (uint)bVar19 * -8 + 8) =",
-      "type": "pointer_cast"
-    },
-    {
-      "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 1375,
-      "match": "(int)&NAME used in byte-offset arithmetic",
-      "severity": "moderate",
-      "text": "afStack_2c0[(uint)bVar19 * -2 + -1] = *(float *)((int)&CStack_1cc + (uint)bVar19 * -8 + 4);",
-      "type": "pointer_cast"
-    },
-    {
-      "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 1377,
-      "match": "(int)&NAME used in byte-offset arithmetic",
-      "severity": "moderate",
-      "text": "*(float *)((int)&CStack_1cc + (uint)bVar19 * -8 + (uint)bVar19 * -8 + 8);",
+      "text": "afStack_1d4[(uint)bVar19 * -2 + -1] = *(float *)((int)&CStack_2cc + (uint)bVar19 * -8 + 4);",
       "type": "pointer_cast"
     },
     {
@@ -2188,36 +1982,12 @@
       "line": 1382,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "*(float *)((int)&CStack_334 + (uint)bVar19 * -8 + 4) = afStack_1bc[(uint)bVar19 * -2 + 3];",
-      "type": "pointer_cast"
-    },
-    {
-      "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 1383,
-      "match": "(int)&NAME used in byte-offset arithmetic",
-      "severity": "moderate",
-      "text": "*(float *)((int)&CStack_334 + (uint)bVar19 * -8 + (uint)bVar19 * -8 + 8) =",
-      "type": "pointer_cast"
-    },
-    {
-      "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 1389,
-      "match": "(int)&NAME used in byte-offset arithmetic",
-      "severity": "moderate",
-      "text": "afStack_1e0[(uint)bVar19 * -2] = *(float *)((int)&CStack_2d4 + (uint)bVar19 * -8 + 4);",
-      "type": "pointer_cast"
-    },
-    {
-      "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 1391,
-      "match": "(int)&NAME used in byte-offset arithmetic",
-      "severity": "moderate",
-      "text": "*(float *)((int)&CStack_2d4 + (uint)bVar19 * -8 + (uint)bVar19 * -8 + 8);",
+      "text": "*(float *)((int)&CStack_2cc + (uint)bVar19 * -8 + (uint)bVar19 * -8 + 8);",
       "type": "pointer_cast"
     },
     {
       "description": "Ghidra mistranslated a Watcom float bit-pattern compare as `(int)x`. Hex 0x42c80000 is the IEEE 754 bit pattern of 100f. Rewrite in a .keep as a plain float compare against 100f.",
-      "line": 1181,
+      "line": 1172,
       "match": "0x42c80000 < (int)fVar3)",
       "severity": "moderate",
       "text": "if (0x42c80000 < (int)fVar3) {",
@@ -2225,7 +1995,7 @@
     },
     {
       "description": "Ghidra mistranslated a Watcom float bit-pattern compare as `(int)x`. Hex 0x42c80001 is the IEEE 754 bit pattern of 100f. Rewrite in a .keep as a plain float compare against 100f.",
-      "line": 1187,
+      "line": 1178,
       "match": "(int)fVar3 < 0x42c80001",
       "severity": "moderate",
       "text": "if ((0.0 < (this_ptr->base).base.hit_points) && ((int)fVar3 < 0x42c80001)) {",

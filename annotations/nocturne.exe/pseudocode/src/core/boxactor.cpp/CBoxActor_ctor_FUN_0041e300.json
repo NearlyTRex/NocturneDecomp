@@ -2,18 +2,17 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 54,
-    "complexity_score": 299,
+    "complexity_score": 284,
     "cross_reference_count": 3,
     "function_call_count": 4,
     "global_count": 2,
     "max_suspect_severity": "moderate",
     "pseudocode_lines": 39,
-    "suspect_count": 24,
+    "suspect_count": 23,
     "suspect_types": [
       "negative_offset",
       "pointer_cast",
-      "suspect_float",
-      "unrolled_memset"
+      "suspect_float"
     ],
     "total_lines": 93
   },
@@ -196,7 +195,7 @@
       "line": 13,
       "match": "pCVar3[-1].",
       "severity": "mild",
-      "text": "pCVar3[-1].rotation_matrix.m[0].x = (float)&g_CBoxActorVTable;",
+      "text": "pCVar3[-1].rotation_matrix.m[0].y = (float)&g_CBoxActorVTable;",
       "type": "negative_offset"
     },
     {
@@ -204,7 +203,7 @@
       "line": 14,
       "match": "pCVar3[-1].",
       "severity": "mild",
-      "text": "pCVar3[-1].is_valid = 0;",
+      "text": "pCVar3[-1].ground_height = 0.0;",
       "type": "negative_offset"
     },
     {
@@ -212,7 +211,7 @@
       "line": 15,
       "match": "pCVar3[-1].",
       "severity": "mild",
-      "text": "pCVar3[-1].scrape_points[5].previous_position.x = 20.0;",
+      "text": "pCVar3[-1].scrape_points[5].previous_position.y = 20.0;",
       "type": "negative_offset"
     },
     {
@@ -220,7 +219,7 @@
       "line": 16,
       "match": "pCVar3[-1].",
       "severity": "mild",
-      "text": "pCVar3[-1].scrape_points[5].previous_position.y = 0.0;",
+      "text": "pCVar3[-1].scrape_points[5].previous_position.z = 0.0;",
       "type": "negative_offset"
     },
     {
@@ -228,7 +227,7 @@
       "line": 17,
       "match": "pCVar3[-1].",
       "severity": "mild",
-      "text": "pCVar3[-1].scrape_points[5].transformed_position.z = 0.0;",
+      "text": "pCVar3[-1].scrape_points[5].previous_position.x = 0.0;",
       "type": "negative_offset"
     },
     {
@@ -236,7 +235,7 @@
       "line": 18,
       "match": "pCVar3[-1].",
       "severity": "mild",
-      "text": "pCVar3[-1].scrape_points[5].transformed_position.y =",
+      "text": "pCVar3[-1].scrape_points[5].transformed_position.z =",
       "type": "negative_offset"
     },
     {
@@ -244,7 +243,7 @@
       "line": 19,
       "match": "pCVar3[-1].",
       "severity": "mild",
-      "text": "pCVar3[-1].scrape_points[5].transformed_position.z;",
+      "text": "pCVar3[-1].scrape_points[5].previous_position.x;",
       "type": "negative_offset"
     },
     {
@@ -252,7 +251,7 @@
       "line": 20,
       "match": "pCVar3[-1].",
       "severity": "mild",
-      "text": "pCVar3[-1].scrape_points[5].transformed_position.x =",
+      "text": "pCVar3[-1].scrape_points[5].transformed_position.y =",
       "type": "negative_offset"
     },
     {
@@ -260,7 +259,7 @@
       "line": 21,
       "match": "pCVar3[-1].",
       "severity": "mild",
-      "text": "pCVar3[-1].scrape_points[5].transformed_position.y;",
+      "text": "pCVar3[-1].scrape_points[5].transformed_position.z;",
       "type": "negative_offset"
     },
     {
@@ -268,7 +267,7 @@
       "line": 22,
       "match": "pCVar3[-1].",
       "severity": "mild",
-      "text": "*(byte *)&pCVar3[-1].scrape_points[4].transformed_position.z = 0;",
+      "text": "*(byte *)&pCVar3[-1].scrape_points[4].previous_position.x = 0;",
       "type": "negative_offset"
     },
     {
@@ -276,7 +275,7 @@
       "line": 23,
       "match": "pCVar3[-1].",
       "severity": "mild",
-      "text": "*(byte *)&pCVar3[-1].scrape_points[4].raytrace_normal.x = 0;",
+      "text": "*(byte *)&pCVar3[-1].scrape_points[4].raytrace_normal.y = 0;",
       "type": "negative_offset"
     },
     {
@@ -284,7 +283,7 @@
       "line": 24,
       "match": "pCVar3[-1].",
       "severity": "mild",
-      "text": "pCVar3[-1].scrape_points[5].local_position.z = 0.0;",
+      "text": "pCVar3[-1].scrape_points[5].transformed_position.x = 0.0;",
       "type": "negative_offset"
     },
     {
@@ -292,7 +291,7 @@
       "line": 25,
       "match": "pCVar3[-1].",
       "severity": "mild",
-      "text": "pCVar3[-1].scrape_points[5].previous_position.z = 0.0;",
+      "text": "pCVar3[-1].scrape_points[5].raytrace_intersection = 0.0;",
       "type": "negative_offset"
     },
     {
@@ -300,7 +299,7 @@
       "line": 26,
       "match": "pCVar3[-1].",
       "severity": "mild",
-      "text": "pCVar3[-1].scrape_points[5].raytrace_normal.x = 0.0;",
+      "text": "pCVar3[-1].scrape_points[5].raytrace_normal.y = 0.0;",
       "type": "negative_offset"
     },
     {
@@ -308,7 +307,7 @@
       "line": 27,
       "match": "pCVar3[-1].",
       "severity": "mild",
-      "text": "pCVar3[-1].scrape_points[5].raytrace_intersection = 0.0;",
+      "text": "pCVar3[-1].scrape_points[5].raytrace_normal.x = 0.0;",
       "type": "negative_offset"
     },
     {
@@ -316,7 +315,7 @@
       "line": 28,
       "match": "pCVar3[-1].",
       "severity": "mild",
-      "text": "pCVar3[-1].scrape_points[5].raytrace_normal.y = 0.0;",
+      "text": "pCVar3[-1].scrape_points[5].raytrace_normal.z = 0.0;",
       "type": "negative_offset"
     },
     {
@@ -324,7 +323,7 @@
       "line": 29,
       "match": "pCVar3[-1].",
       "severity": "mild",
-      "text": "*(byte *)&pCVar3[-1].scrape_points[6].local_position.y = 0;",
+      "text": "*(byte *)&pCVar3[-1].scrape_points[6].local_position.z = 0;",
       "type": "negative_offset"
     },
     {
@@ -332,7 +331,7 @@
       "line": 30,
       "match": "pCVar3[-1].",
       "severity": "mild",
-      "text": "pCVar3[-1].scrape_points[5].raytrace_normal.z = 0.0;",
+      "text": "pCVar3[-1].scrape_points[6].local_position.x = 0.0;",
       "type": "negative_offset"
     },
     {
@@ -340,7 +339,7 @@
       "line": 33,
       "match": "pCVar3[-1].",
       "severity": "mild",
-      "text": "((CKeyFramedModelInstance *)&pCVar3[-1].rotation_matrix.m[0].y,\"question.kfm\");",
+      "text": "((CKeyFramedModelInstance *)&pCVar3[-1].rotation_matrix.m[0].z,\"question.kfm\");",
       "type": "negative_offset"
     },
     {
@@ -348,7 +347,7 @@
       "line": 35,
       "match": "1.4013e-45",
       "severity": "mild",
-      "text": "pCVar3[1].position.z = 1.4013e-45;",
+      "text": "pCVar3[1].position.y = 1.4013e-45;",
       "type": "suspect_float"
     },
     {
@@ -356,7 +355,7 @@
       "line": 36,
       "match": "1.4013e-45",
       "severity": "mild",
-      "text": "pCVar3[1].orientation.x = 1.4013e-45;",
+      "text": "pCVar3[1].position.z = 1.4013e-45;",
       "type": "suspect_float"
     },
     {
@@ -364,16 +363,8 @@
       "line": 41,
       "match": "pCVar3[-2].",
       "severity": "mild",
-      "text": "return (CBoxActor *)&pCVar3[-2].scrape_points[2].local_position.z;",
+      "text": "return (CBoxActor *)&pCVar3[-2].scrape_points[2].transformed_position.y;",
       "type": "negative_offset"
-    },
-    {
-      "description": "Watcom cascade constant fill (3 sibling fields chained through prior store of `0.0`). Replace with 3 direct stores of the constant in a .keep.",
-      "line": 17,
-      "match": "cascade_constant_fill",
-      "severity": "moderate",
-      "text": "pCVar3[-1].scrape_points[5].transformed_position.z = 0.0;",
-      "type": "unrolled_memset"
     },
     {
       "description": "Pointer cast of byte-offset arithmetic reaching a struct member via an array-indexed element + sibling field + offset (e.g. `(CMirror *)(p[1].create_event + 0x1c)` -> `&this->mirror`). Replace with the named field/array access in a .keep.",

@@ -111,7 +111,7 @@ CDemonActorType * __cdecl core_filmreel_cpp_CFilmProjector_getActorType_FUN_0049
 CFilmProjector * __cdecl core_filmreel_cpp_CFilmProjector_ctor_FUN_00496460(CFilmProjector *this_ptr);
 void __cdecl core_filmreel_cpp_CFilmProjector_setup_FUN_00496520(CFilmProjector *this_ptr);
 void __cdecl core_filmreel_cpp_CFilmProjector_process_FUN_00496560(CFilmProjector *this_ptr,float delta_time);
-CBoundingBox3D * __cdecl core_filmreel_cpp_CFilmProjector_getBoundingBox_FUN_004966f0(CFilmProjector *this_ptr,CBoundingBox3D *out_box);
+CBoundingBox3D * __stack_esi core_filmreel_cpp_CFilmProjector_getBoundingBox_FUN_004966f0(CFilmProjector *this_ptr,CBoundingBox3D *out_box);
 int __cdecl core_filmreel_cpp_CFilmProjector_renderOpaque_FUN_00496740(CFilmProjector *this_ptr);
 void __cdecl core_filmreel_cpp_CFilmProjector_archive_FUN_00496840(CFilmProjector *this_ptr);
 CFilmReel * __cdecl core_filmreel_cpp_CFilmReel_dtor_FUN_00496890(CFilmReel *this_ptr,uint flags);

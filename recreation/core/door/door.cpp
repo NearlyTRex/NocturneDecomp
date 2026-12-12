@@ -6,14 +6,19 @@
 #include "core/actor/actor.h"
 #include "core/actor/actorarchive.h"
 #include "core/actor/actorrenderowners.h"
+#include "core/actor/actorset.h"
+#include "core/actor/collisioninfo.h"
+#include "core/actor/collisiontype.h"
 #include "core/actor/demonactortype.h"
 #include "core/box/boundingbox3d.h"
 #include "core/dmodel/keyframedmodel.h"
 #include "core/dmodel/keyframedmodelinstance.h"
+#include "core/event/eventconditions.h"
 #include "core/event/rulelist.h"
 #include "core/location.h"
 #include "core/oneshotstate.h"
 #include "core/set/demonset.h"
+#include "engine/drender/demonrenderer.h"
 
 #include <cmath>
 #include <format>
@@ -47,6 +52,13 @@ constexpr float kQuarterTurn = 1.57079632675F;
 constexpr float kReachHeight = 3.5F;
 constexpr float kReachInset = 0.3F;
 
+// How far the time moves a door that moves the whole of its travel in the seconds, at the x87's
+// precision.
+common::CExtendedFloat travelStep(float delta_time, float travel, float seconds) {
+    return (common::CExtendedFloat(delta_time) * common::CExtendedFloat(travel)) /
+           common::CExtendedFloat(seconds);
+}
+
 } // namespace
 
 // nocedit 0x0047fa60
@@ -54,7 +66,8 @@ constinit const CDemonActorType CDoor::kType =
     makeActorType("CDoor", &CDemonActor::kType, &CDoor::create, kVersion);
 
 // nocedit 0x0047fad0
-CDoor::CDoor(CActor &classes) : classes_(classes), model_(classes.getKeyFramedModels()) {
+CDoor::CDoor(CActor &classes)
+    : CDemonActor(classes), classes_(classes), model_(classes.getKeyFramedModels()) {
     model_.setModelName("churchd01.kfm");
 }
 
@@ -117,9 +130,7 @@ void CDoor::reposition() {
         orientation.x = param_ * kQuarterTurn;
         setOrientation(orientation);
         updateOrientationMatrix();
-        reach = {.x = (box.min.x + box.max.x) * 0.5F,
-                 .y = (box.min.y + box.max.y) * 0.5F,
-                 .z = (box.min.z + box.max.z) * 0.5F};
+        reach = box.getCentre();
         break;
     default:
         common::displayErrorAndQuit("CDoor::reposition - Unknown type");
@@ -139,6 +150,74 @@ void CDoor::reposition() {
     }
 }
 
+// A closed door opens once its open event's condition holds, and an open one closes once its
+// close event's does, moving the whole of its travel in its speed's seconds. Each frame it is
+// open or closed it runs its commands for being so. It clears its shadow as it starts to open and
+// casts it again once shut. A one-shot door that has moved stays where it is. Each step is worked
+// out at the x87's precision and stored.
+// deferred: a door that would move into a character's collision cylinder staying where it was,
+//   with CCharacter::getCollisionType and the characters' cylinders
+// nocedit 0x004800c0
+// bw1 0x00477ab0
+// bw2 0x0045f5a0
+// bw3 0x004642f0
+void CDoor::process(float delta_time) {
+    if (one_shot_ > EOneShotState::kYes) {
+        return;
+    }
+    const auto arrive = [this](EDoorState state, float param) {
+        door_state_ = state;
+        param_ = param;
+        if (one_shot_ != EOneShotState::kNo) {
+            one_shot_ = EOneShotState::kDone;
+        }
+    };
+    IEventConditions &events = classes_.getEvents();
+    const common::CExtendedFloat start_param(param_);
+    switch (door_state_) {
+    case EDoorState::kClosed:
+        if (events.evaluateCondition(open_event_)) {
+            door_state_ = EDoorState::kOpening;
+            playDoorSound(open_sound_);
+            classes_.getSet().transferVoxelShadow(*this);
+        }
+        param_ = 0.0F;
+        break;
+    case EDoorState::kOpening:
+        param_ = (travelStep(delta_time, max_param_, open_speed_) + start_param).toFloat();
+        if (max_param_ <= 0.0F ? param_ < max_param_ : param_ > max_param_) {
+            arrive(EDoorState::kOpen, max_param_);
+        }
+        break;
+    case EDoorState::kOpen:
+        if (events.evaluateCondition(close_event_)) {
+            door_state_ = EDoorState::kClosing;
+            playDoorSound(close_sound_);
+        }
+        param_ = max_param_;
+        break;
+    case EDoorState::kClosing:
+        param_ = (start_param - travelStep(delta_time, max_param_, close_speed_)).toFloat();
+        if (max_param_ <= 0.0F ? param_ > 0.0F : param_ < 0.0F) {
+            arrive(EDoorState::kClosed, 0.0F);
+            classes_.getSet().castVoxelShadow(*this);
+        }
+        break;
+    }
+    if (door_state_ == EDoorState::kClosed && !event_when_closed_.empty()) {
+        events.executeCommands(event_when_closed_);
+    } else if (door_state_ == EDoorState::kOpen && !event_when_open_.empty()) {
+        events.executeCommands(event_when_open_);
+    }
+    reposition();
+}
+
+void CDoor::playDoorSound(std::string &sound_name) {
+    if (!sound_name.empty()) {
+        playSound(sound_name.data());
+    }
+}
+
 // A one-shot door that has moved is drawn into the backdrop from then on.
 // nocedit 0x004809e0
 // bw1 0x00478300
@@ -149,9 +228,7 @@ void CDoor::renderBackground(int layer_flag, const SActorRenderOwners &owners) {
         return;
     }
     one_shot_ = EOneShotState::kDoneInBackground;
-    renderIfBoxVisible(owners, [this, &owners] {
-        model_.prepareForRendering(0.0F, -1, owners.renderer, owners.set);
-    });
+    renderModelIfBoxVisible(model_, 0.0F, owners);
 }
 
 // nocedit 0x00480a50
@@ -161,6 +238,32 @@ void CDoor::renderBackground(int layer_flag, const SActorRenderOwners &owners) {
 CBoundingBox3D *CDoor::getBoundingBox(CBoundingBox3D *out_box) {
     *out_box = model_.getModelPtr().getFrameBounds().front();
     return out_box;
+}
+
+// A door drawn into the backdrop isn't drawn again. In the shadow pass one plotted as a box is
+// drawn as its box. The original also drew the editor's selected door's swing, open and shut,
+// while the mission is in the editor, which the game never is.
+// nocedit 0x004807d0
+// bw1 0x00478220
+// bw2 0x0045fd10
+// bw3 0x00464a60
+int CDoor::renderOpaque(const SActorRenderOwners &owners) {
+    if (one_shot_ == EOneShotState::kDoneInBackground) {
+        return 0;
+    }
+    return renderIfBoxVisible(
+               owners,
+               [this, &owners] {
+                   if (plot_as_box_in_shadow_ && owners.renderer.isShadowPass() != 0) {
+                       CBoundingBox3D box;
+                       getBoundingBox(&box)->render(owners);
+                       return;
+                   }
+                   model_.prepareForRendering(0.0F, CKeyFramedModelInstance::kModelsOwnFlags,
+                                              owners.renderer, owners.set);
+               })
+               ? 1
+               : 0;
 }
 
 // The original leaves the doors where they are while the mission is in the editor, which the
@@ -358,6 +461,19 @@ bool CDoor::isPlottedAsBoxInShadow() const {
 
 EDoorOpenSides CDoor::getAllowedSides() const {
     return allowed_sides_;
+}
+
+// Met as its model's exact triangles when it has them.
+// nocedit 0x00480d90
+// nocturne 0x004561d0
+// bw1 0x004787d0
+// bw2 0x004602c0
+// bw3 0x00465010
+ECollisionType CDoor::getCollisionType(SCollisionInfo *collision_info) {
+    if (!model_.getModelPtr().getCollisionTriangles().empty()) {
+        collision_info->keyframed_model = &model_;
+    }
+    return ECollisionType::kMesh;
 }
 
 float CDoor::getSwingRange() const {

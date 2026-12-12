@@ -1,11 +1,13 @@
+#include "core/actor/collisioninfo.h"
+#include "core/actor/collisiontype.h"
 #include "core/actor/demonactortype.h"
 #include "core/actor/groundtype.h"
 #include "core/backgnd/backgroundactor.h"
 #include "core/box/boundingbox3d.h"
 #include "core/dmodel/keyframedmodel.h"
 #include "tests/mocks/core/keyframedactorfixture.h"
-#include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/oneframemodel.h"
+#include "tests/mocks/core/renderownersstandin.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/core/testfieldsarchive.h"
 #include "tests/mocks/engine/podfixture.h"
@@ -40,8 +42,8 @@ TEST(CBackgroundActor, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CBackgroundActor::setup), void (CBackgroundActor::*)()>);
     static_assert(
         std::is_same_v<decltype(&CBackgroundActor::process), void (CBackgroundActor::*)(float)>);
-    static_assert(
-        std::is_same_v<decltype(&CBackgroundActor::renderOpaque), int (CBackgroundActor::*)()>);
+    static_assert(std::is_same_v<decltype(&CBackgroundActor::renderOpaque),
+                                 int (CBackgroundActor::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CBackgroundActor::renderBackground),
                                  void (CBackgroundActor::*)(int, const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CBackgroundActor::getBoundingBox),
@@ -105,17 +107,41 @@ TEST(CBackgroundActor, ProcessingLeavesSceneryAsItIs) {
     EXPECT_EQ(scenery.getModel().getModelName(), "candle.kfm");
 }
 
-TEST(CBackgroundActor, TheFunctionsNotPortedYetQuit) {
+TEST(CBackgroundActor, SceneryNothingCollidesWithIsNeverMet) {
     CTestClasses classes;
     CBackgroundActor scenery{classes.get()};
-    const NotPortedCalls calls = {
-        {"renderOpaque", [&] { static_cast<void>(scenery.renderOpaque()); }},
-        {"getCollisionType", [&] { static_cast<void>(scenery.getCollisionType(nullptr)); }},
-    };
-    expectEachQuitsNotPorted("CBackgroundActor", calls);
+    SCollisionInfo collision_info;
+    EXPECT_EQ(scenery.getCollisionType(&collision_info), ECollisionType::kNone);
+}
+
+// Scenery whose file says it collides, set up.
+void readCollidingScenery(CBackgroundActor &scenery) {
+    CTestFieldsArchive archive(scenery, CBackgroundActor::kType, 1, "\"candle.kfm\"\n1\n");
+    scenery.archive(archive.get());
+    scenery.setup();
+}
+
+TEST(CBackgroundActor, CollidingSceneryWhoseModelHasNoTrianglesIsMetAsItsBox) {
+    CTestClasses classes;
+    CBackgroundActor scenery{classes.get()};
+    readCollidingScenery(scenery);
+    SCollisionInfo collision_info;
+    EXPECT_EQ(scenery.getCollisionType(&collision_info), ECollisionType::kMesh);
+    EXPECT_EQ(collision_info.keyframed_model, nullptr);
 }
 
 class CBackgroundActorBoundsTest : public engine::CPodFixture {};
+
+TEST_F(CBackgroundActorBoundsTest, CollidingSceneryIsMetAsItsModelsTriangles) {
+    givenFile("models\\candle.kfm", oneFrameModel());
+    CTestClasses classes{dosio_};
+    classes.getKeyFramedModel().load("candle.kfm");
+    CBackgroundActor scenery{classes.get()};
+    readCollidingScenery(scenery);
+    SCollisionInfo collision_info;
+    EXPECT_EQ(scenery.getCollisionType(&collision_info), ECollisionType::kMesh);
+    EXPECT_EQ(collision_info.keyframed_model, &scenery.getModel());
+}
 
 TEST_F(CBackgroundActorBoundsTest, ItsBoxIsItsModelsFirstFrames) {
     givenFile("models\\candle.kfm", oneFrameModel());
@@ -165,6 +191,11 @@ TEST_F(CBackgroundActorDrawTest, SceneryIsDrawnIntoTheBackdropInItsLayer) {
 
 TEST_F(CBackgroundActorDrawTest, OutsideItsLayerSceneryIsLeftOut) {
     scenery_.renderBackground(0, render_owners_);
+    EXPECT_FALSE(drawn());
+}
+
+TEST_F(CBackgroundActorDrawTest, SceneryIsLeftOutOfTheOpaquePass) {
+    EXPECT_EQ(scenery_.renderOpaque(render_owners_), 0);
     EXPECT_FALSE(drawn());
 }
 

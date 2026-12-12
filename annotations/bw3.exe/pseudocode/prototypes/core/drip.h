@@ -39,7 +39,7 @@ int __cdecl CDrip::renderOpaque(CDrip *this_ptr);
 
 // Original: core_drip.cpp_CDrip_getBoundingBox_FUN_0046f1f0
 // Address: 0046f1f0
-CBoundingBox3D * __cdecl CDrip::getBoundingBox(CDrip *this_ptr,CBoundingBox3D *out_box);
+CBoundingBox3D * __stack_esi CDrip::getBoundingBox(CDrip *this_ptr,CBoundingBox3D *out_box);
 
 // Original: core_drip.cpp_CDrip_getCollisionType_FUN_0046f270
 // Address: 0046f270

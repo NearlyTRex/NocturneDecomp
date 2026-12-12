@@ -24,12 +24,14 @@ using ::testing::Return;
 constexpr int kAlwaysRun = 0;
 constexpr int kAiming = 1;
 constexpr int kAutoHealth = 2;
-constexpr int kSubtitles = 3;
-constexpr int kTextFont = 4;
-constexpr int kMenuText = 5;
-constexpr int kRating = 6;
-constexpr int kPuzzleDifficulty = 7;
-constexpr int kCombatDifficulty = 8;
+constexpr int kAutosave = 3;
+constexpr int kAutomap = 4;
+constexpr int kSubtitles = 5;
+constexpr int kTextFont = 6;
+constexpr int kMenuText = 7;
+constexpr int kRating = 8;
+constexpr int kPuzzleDifficulty = 9;
+constexpr int kCombatDifficulty = 10;
 
 TEST(CGameplayPage, PublicInterface) {
     static_assert(std::is_base_of_v<CMenuPage, CGameplayPage>);
@@ -74,15 +76,15 @@ TEST_F(CGameplayPageTest, TheTitleIsGameplay) {
 }
 
 TEST_F(CGameplayPageTest, TheLinesShowTheCurrentSettings) {
-    EXPECT_EQ(texts(), (std::vector<std::string>{"Always run : OFF", "Aiming : Auto",
-                                                 "Auto use health : Off", "Subtitles : On",
-                                                 "Text font : Auto", "Menu text : Large",
-                                                 "Rating: Mature"}));
+    EXPECT_EQ(texts(), (std::vector<std::string>{
+                           "Always run : OFF", "Aiming : Auto", "Auto use health : Off",
+                           "Autosave : On", "Automap : On", "Subtitles : On", "Text font : Auto",
+                           "Menu text : Large", "Rating: Mature"}));
 }
 
 TEST_F(CGameplayPageTest, AQuimbyBuildHasNoRating) {
     game_.quimby_flag = 1;
-    EXPECT_EQ(texts().size(), 6U);
+    EXPECT_EQ(texts().size(), 8U);
 }
 
 // BW1's: the puzzle and combat difficulties close the page, each stepping between normal and
@@ -91,9 +93,9 @@ TEST_F(CGameplayPageTest, AGameWithDifficultiesStepsThemOnTheirLines) {
     game_parts_.getContent().difficulty = engine::SDifficulty{.options = true};
     game_.combat_difficulty_mode = 1;
     const std::vector<std::string> lines = texts();
-    ASSERT_EQ(lines.size(), 9U);
-    EXPECT_EQ(lines[7], "Puzzle difficulty: Normal");
-    EXPECT_EQ(lines[8], "Combat difficulty: Hard");
+    ASSERT_EQ(lines.size(), 11U);
+    EXPECT_EQ(lines[9], "Puzzle difficulty: Normal");
+    EXPECT_EQ(lines[10], "Combat difficulty: Hard");
     choose(kPuzzleDifficulty);
     choose(kCombatDifficulty, EMenuStep::Back);
     EXPECT_EQ(game_.puzzle_difficulty_mode, 1);
@@ -118,18 +120,33 @@ TEST_F(CGameplayPageTest, AGameWithoutDifficultiesListsNone) {
     EXPECT_EQ(text(kCombatDifficulty), "");
 }
 
-TEST_F(CGameplayPageTest, AlwaysRunAutoHealthAndSubtitlesToggle) {
+// A game with an automap lists it after the autosave, and it toggles; one without lists none.
+TEST_F(CGameplayPageTest, AGameWithAnAutomapTogglesIt) {
+    choose(kAutomap);
+    EXPECT_EQ(game_.automap, 0);
+    EXPECT_EQ(text(kAutomap), "Automap : Off");
+    choose(kAutomap, EMenuStep::Back);
+    EXPECT_EQ(game_.automap, 1);
+    game_parts_.getContent().automap.reset();
+    EXPECT_EQ(text(kAutomap), "");
+}
+
+TEST_F(CGameplayPageTest, AlwaysRunAutoHealthAutosaveAndSubtitlesToggle) {
     choose(kAlwaysRun);
     choose(kAutoHealth);
+    choose(kAutosave);
     choose(kSubtitles);
     EXPECT_EQ(text(kAlwaysRun), "Always run : ON");
     EXPECT_EQ(text(kAutoHealth), "Auto use health : On");
+    EXPECT_EQ(text(kAutosave), "Autosave : Off");
     EXPECT_EQ(text(kSubtitles), "Subtitles : Off");
     choose(kAlwaysRun, EMenuStep::Back);
     choose(kAutoHealth, EMenuStep::Back);
+    choose(kAutosave, EMenuStep::Back);
     choose(kSubtitles, EMenuStep::Back);
     EXPECT_EQ(game_.always_run, 0);
     EXPECT_EQ(game_.auto_use_health, 0);
+    EXPECT_EQ(game_.autosave, 1);
     EXPECT_EQ(game_.subtitle_mode, 1);
 }
 

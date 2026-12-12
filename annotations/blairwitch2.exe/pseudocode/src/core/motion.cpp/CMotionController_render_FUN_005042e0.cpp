@@ -15,13 +15,13 @@ void __cdecl core_motion_cpp_CMotionController_render_FUN_005042e0(CMotionContro
   SMotion *pSVar3;
   char *pcVar4;
   int iVar5;
-  uint *puVar6;
-  uint *puVar7;
+  CBoundingBox3D *pCVar6;
+  float *pfVar7;
   char *pcVar8;
   byte bVar9;
-  CBoundingBox3D *in_stack_ffffff40;
-  uint local_5c [6];
-  uint local_44 [4];
+  char local_c0 [100];
+  CBoundingBox3D local_5c;
+  float local_44 [4];
   float local_34;
   CVector3i local_2c;
   float local_20;
@@ -33,13 +33,13 @@ void __cdecl core_motion_cpp_CMotionController_render_FUN_005042e0(CMotionContro
   if ((g_RenderMotionDebug != 0) &&
      (local_20 = (float)engine_drender_cpp_CDemonRenderer_isShadowPass_FUN_0046b960
                                   (g_CDemonRenderer_PTR_0060b280), local_20 == 0.0)) {
-    (*((actor->vtable)._ub)->getBoundingBox)(actor,in_stack_ffffff40);
-    puVar6 = local_5c;
-    puVar7 = local_44;
+    (*((actor->vtable)._ub)->getBoundingBox)(actor,&local_5c);
+    pCVar6 = &local_5c;
+    pfVar7 = local_44;
     for (iVar5 = 6; iVar5 != 0; iVar5 = iVar5 + -1) {
-      *puVar7 = *puVar6;
-      puVar6 = puVar6 + (uint)bVar9 * -2 + 1;
-      puVar7 = puVar7 + (uint)bVar9 * -2 + 1;
+      *pfVar7 = (pCVar6->min).x;
+      pCVar6 = (CBoundingBox3D *)((int)pCVar6 + ((uint)bVar9 * -2 + 1) * 4);
+      pfVar7 = pfVar7 + (uint)bVar9 * -2 + 1;
     }
     local_1c = local_34;
     local_18 = 0;
@@ -57,7 +57,7 @@ void __cdecl core_motion_cpp_CMotionController_render_FUN_005042e0(CMotionContro
          (pSVar3 = core_motion_cpp_CMotionController_getCurrentMotion_FUN_005035c0(this_ptr),
          pSVar3->state_index == this_ptr->state_index)) {
         pcVar4 = core_motion_cpp_CMotionController_getCurrentStateName_FUN_00503870(this_ptr);
-        pcVar8 = &stack0xffffff40;
+        pcVar8 = local_c0;
         do {
           cVar1 = *pcVar4;
           *pcVar8 = cVar1;
@@ -71,13 +71,13 @@ void __cdecl core_motion_cpp_CMotionController_render_FUN_005042e0(CMotionContro
       else {
         core_motion_cpp_CMotionController_getMotionList_FUN_00503860(this_ptr);
         core_motion_cpp_CMotionController_getCurrentStateName_FUN_00503870(this_ptr);
-        _sprintf(&stack0xffffff40,"%s -> %s");
+        _sprintf(local_c0,"%s -> %s");
       }
       x = local_14;
-      engine_2d_c_drawText_FUN_00401fe0(&stack0xffffff40,local_14,iVar5 + -0x16);
+      engine_2d_c_drawText_FUN_00401fe0(local_c0,local_14,iVar5 + -0x16);
       core_motion_cpp_CMotionController_getCurrentMotion_FUN_005035c0(this_ptr);
-      _sprintf(&stack0xffffff40,"%s : %5.2f");
-      engine_2d_c_drawText_FUN_00401fe0(&stack0xffffff40,x,iVar5 + -0xb);
+      _sprintf(local_c0,"%s : %5.2f");
+      engine_2d_c_drawText_FUN_00401fe0(local_c0,x,iVar5 + -0xb);
       return;
     }
   }

@@ -11,33 +11,33 @@ int __cdecl core_heal_cpp_CHeal_fire_FUN_004d1a10(CHeal *this_ptr)
 {
   int iVar1;
   CDemonActor *this_ptr_00;
-  CBoundingBox3D *unaff_EBX;
-  uint *puVar2;
-  uint *puVar3;
+  CBoundingBox3D *pCVar2;
+  float *pfVar3;
   byte bVar4;
-  float afStackY_102c [995];
+  float afStackY_1034 [995];
+  float fStack_88;
+  float fStack_84;
   float fStack_80;
   float fStack_7c;
   float fStack_78;
   float fStack_74;
-  float fStack_70;
-  float fStack_6c;
-  float fStack_58;
-  float fStack_54;
-  CVector3f CStack_50;
-  float fStack_44;
-  float afStack_40 [2];
-  CVector3f CStack_38;
-  float fStack_2c;
-  float afStack_28 [2];
-  CVector3f CStack_20;
+  CBoundingBox3D CStack_70;
+  CVector3f CStack_58;
+  float fStack_4c;
+  float afStack_48 [2];
+  CVector3f CStack_40;
+  float fStack_34;
+  float afStack_30 [2];
+  CVector3f CStack_28;
+  float fStack_1c;
+  float fStack_18;
   float fStack_14;
   float fStack_10;
   
   bVar4 = 0;
-  afStack_40[0] = g_ZeroVector.x;
-  afStack_40[1] = g_ZeroVector.y;
-  CStack_38.x = g_ZeroVector.z;
+  CStack_40.x = g_ZeroVector.x;
+  CStack_40.y = g_ZeroVector.y;
+  CStack_40.z = g_ZeroVector.z;
   this_ptr->is_firing = 1;
   if (this_ptr->was_firing_prev_frame != 0) {
     return 0;
@@ -52,42 +52,44 @@ int __cdecl core_heal_cpp_CHeal_fire_FUN_004d1a10(CHeal *this_ptr)
       if (0x42c80000 < (int)this_ptr_00[0x1b].platform_orientation_delta.y) {
         this_ptr_00[0x1b].platform_orientation_delta.y = 100.0;
       }
-      if ((CLocation *)&fStack_58 != &this_ptr_00->location) {
-        fStack_58 = (this_ptr_00->location).position.x;
-        fStack_54 = (this_ptr_00->location).position.y;
-        CStack_50.x = (this_ptr_00->location).position.z;
+      if ((CLocation *)&CStack_58 != &this_ptr_00->location) {
+        CStack_58.x = (this_ptr_00->location).position.x;
+        CStack_58.y = (this_ptr_00->location).position.y;
+        CStack_58.z = (this_ptr_00->location).position.z;
       }
-      (*((this_ptr_00->vtable)._ub)->getBoundingBox)(this_ptr_00,unaff_EBX);
-      puVar2 = (uint *)&stack0xffffff98;
-      puVar3 = (uint *)&stack0xffffff78;
+      (*((this_ptr_00->vtable)._ub)->getBoundingBox)(this_ptr_00,&CStack_70);
+      pCVar2 = &CStack_70;
+      pfVar3 = &stack0xffffff78;
       for (iVar1 = 6; iVar1 != 0; iVar1 = iVar1 + -1) {
-        *puVar3 = *puVar2;
-        puVar2 = puVar2 + (uint)bVar4 * -2 + 1;
-        puVar3 = puVar3 + (uint)bVar4 * -2 + 1;
+        *pfVar3 = (pCVar2->min).x;
+        pCVar2 = (CBoundingBox3D *)((int)pCVar2 + ((uint)bVar4 * -2 + 1) * 4);
+        pfVar3 = pfVar3 + (uint)bVar4 * -2 + 1;
       }
-      fStack_44 = fStack_74 - fStack_80;
-      afStack_40[0] = fStack_70 - fStack_7c;
-      afStack_40[1] = fStack_6c - fStack_78;
-      fStack_2c = fStack_74 - fStack_80;
-      afStack_28[(uint)bVar4 * -2] = afStack_40[(uint)bVar4 * -2];
-      afStack_28[(uint)bVar4 * -2 + (uint)bVar4 * -2 + 1] =
-           afStack_40[(uint)bVar4 * -2 + (uint)bVar4 * -2 + 1];
-      CStack_50.y = afStack_28[0] + 1.0 + CStack_50.y;
+      fStack_4c = fStack_7c - fStack_88;
+      afStack_48[0] = fStack_78 - fStack_84;
+      afStack_48[1] = fStack_74 - fStack_80;
+      fStack_34 = fStack_7c - fStack_88;
+      afStack_30[(uint)bVar4 * -2] = afStack_48[(uint)bVar4 * -2];
+      afStack_30[(uint)bVar4 * -2 + (uint)bVar4 * -2 + 1] =
+           afStack_48[(uint)bVar4 * -2 + (uint)bVar4 * -2 + 1];
+      CStack_58.y = afStack_30[0] + 1.0 + CStack_58.y;
       iVar1 = 0;
       do {
-        fStack_14 = core_actor_cpp_getRandomFloatFromRange_FUN_0040ce40(-5.0,5.0);
-        CStack_20.x = core_actor_cpp_getRandomFloatFromRange_FUN_0040ce40(-5.0,5.0);
-        CStack_20.y = -5.0;
-        CStack_20.z = fStack_14;
-        if (&CStack_38 != (CVector3f *)(afStack_28 + 2)) {
-          CStack_38.y = -5.0;
-          CStack_38.z = fStack_14;
-          CStack_38.x = CStack_20.x;
+        fStack_1c = core_actor_cpp_getRandomFloatFromRange_FUN_0040ce40(-5.0,5.0);
+        CStack_28.x = core_actor_cpp_getRandomFloatFromRange_FUN_0040ce40(-5.0,5.0);
+        fStack_14 = fStack_1c;
+        CStack_28.y = -5.0;
+        CStack_28.z = fStack_1c;
+        if (&CStack_40 != (CVector3f *)(afStack_30 + 2)) {
+          CStack_40.y = -5.0;
+          CStack_40.z = fStack_1c;
+          CStack_40.x = CStack_28.x;
         }
         iVar1 = iVar1 + 1;
-        fStack_10 = CStack_20.x;
+        fStack_18 = CStack_28.x;
+        fStack_10 = CStack_28.x;
         core_fire_cpp_CFireEffect_createSpark_FUN_004a23c0
-                  (g_CFireEffect_PTR_005fc5a0,&CStack_50,&CStack_38,0x20000,0x10000,5,0xffff);
+                  (g_CFireEffect_PTR_005fc5a0,&CStack_58,&CStack_40,0x20000,0x10000,5,0xffff);
       } while (iVar1 < 0x10);
     }
     core_sound_cpp_CSound_playActorSound_FUN_005609d0

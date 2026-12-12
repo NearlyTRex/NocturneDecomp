@@ -1,5 +1,6 @@
 #include "common/error/fatalerror.h"
 #include "common/math/vector3f.h"
+#include "common/math/vector3i.h"
 #include "core/cloth/cloth.h"
 #include "core/dmodel/keyframedmodel.h"
 #include "core/skeleton/deformablemodelinstance.h"
@@ -9,7 +10,9 @@
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
+#include <cstddef>
 #include <format>
+#include <span>
 #include <string>
 #include <string_view>
 
@@ -49,11 +52,12 @@ protected:
         model_.preCache();
     }
 
-    void givenCloth(std::string_view bones) {
+    // Pinned at the point, the first unless given.
+    void givenCloth(std::string_view bones, int pin = 0) {
         givenFile("models\\around.cth",
                   std::format("//\n3\n//\naround.kfm\n//\n0.1,32,0.9,0.1,0.5,0.5,0.1,0.1\n//\n1\n"
-                              "//\n0\n//\n1\n//\n0\n//\n{}",
-                              bones));
+                              "//\n0\n//\n1\n//\n{}\n//\n{}",
+                              pin, bones));
         cloth_.load("around.cth");
     }
 
@@ -78,6 +82,36 @@ TEST_F(CClothModelTest, ThePinsFollowTheNearestVertexsBonesAndTheBonesRunToTheir
     EXPECT_EQ(root.child_distance, 1.0F);
     EXPECT_EQ(root.inv_radius1, 0.01F);
     EXPECT_EQ(cloth_.getCollideBones()[1].child_distance, 7.0F);
+}
+
+// The seventh point, at (0.5, 2.25, 2) with the bias, is nearest the first level's second vertex,
+// and the second level has but one.
+TEST_F(CClothModelTest, EachPinIsJoinedToTheNearestVertexAtEachLevel) {
+    givenCloth("0\n", 6);
+    cloth_.setup({}, {}, &model_);
+    ASSERT_EQ(cloth_.getJoins().size(), 1U);
+    EXPECT_THAT(cloth_.getJoins()[0].body_vertex, ::testing::ElementsAre(1, 0, 0, 0, 0));
+}
+
+// Set up on a body, the model's vertices are the points with its bias, in 24.8; and again after a
+// step.
+TEST_F(CClothModelTest, TheModelsVerticesAreWhereThePointsAre) {
+    givenCloth("0\n");
+    const auto expectModelAtPoints = [this] {
+        const std::span<const common::CVector3i> model_vertices =
+            cloth_.getModel().getFrameVertices(0);
+        ASSERT_EQ(model_vertices.size(), cloth_.getVertices().size());
+        for (std::size_t i = 0; i < model_vertices.size(); ++i) {
+            EXPECT_EQ(model_vertices[i], cloth_.getVertices()[i].position.toFixed8());
+        }
+    };
+    cloth_.setup({}, {}, &model_);
+    EXPECT_EQ(cloth_.getModel().getFrameVertices(0)[0],
+              (common::CVector3i{.x = 128, .y = 128, .z = 32}));
+    expectModelAtPoints();
+    cloth_.process({}, {}, 0.05F, 9999.0F, &model_, {});
+    EXPECT_NE(cloth_.getVertices()[1].position.y, 0.5F);
+    expectModelAtPoints();
 }
 
 TEST_F(CClothModelTest, ABoneWithNoChildIsFatal) {

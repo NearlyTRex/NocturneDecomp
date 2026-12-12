@@ -15,28 +15,12 @@ namespace {
 
 } // namespace
 
-void CSvetlana::process(float /*delta_time*/) {
-    notPorted("process");
-}
-
-int CSvetlana::renderOpaque() {
-    notPorted("renderOpaque");
-}
-
 int CSvetlana::getGrabbed(CDemonActor * /*grabber*/, int /*grab_type*/) {
     notPorted("getGrabbed");
 }
 
 void CSvetlana::processDamage(SDamageInfo * /*damage_info*/) {
     notPorted("processDamage");
-}
-
-void CSvetlana::drawWeapon(int /*drawn*/) {
-    notPorted("drawWeapon");
-}
-
-int CSvetlana::isWeaponDrawn() {
-    notPorted("isWeaponDrawn");
 }
 
 } // namespace nocturne::core

@@ -9,13 +9,13 @@
 
 namespace nocturne::core {
 
-// An invisible box in the set that stops what moves into it. The virtual functions not ported
-// yet quit when called.
+// An invisible box in the set that stops what moves into it.
 class CBarrier : public CDemonActor {
 public:
     static const CDemonActorType kType;
 
-    CBarrier();
+    // In the set the classes hold, which says what it is stopping.
+    explicit CBarrier(CActor &classes);
     ~CBarrier() override;
     CBarrier(const CBarrier &) = delete;
     CBarrier &operator=(const CBarrier &) = delete;
@@ -23,9 +23,11 @@ public:
     CBarrier &operator=(CBarrier &&) = delete;
 
     void setup() override;
-    int renderTransparent() override;
+    int renderTransparent(const SActorRenderOwners &owners) override;
     // Its size about its foot, a tenth below and a tenth above.
     CBoundingBox3D *getBoundingBox(CBoundingBox3D *out_box) override;
+    // Met as its box by a body moving or standing, when the actor processing is of the classes it
+    // stops; passed through by every other ray.
     ECollisionType getCollisionType(SCollisionInfo *collision_info) override;
     // Keeps paths out of the barrier when it is added to the path grid.
     void updateCollisionData(CDemonSet &set) override;

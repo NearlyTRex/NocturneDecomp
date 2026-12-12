@@ -98,7 +98,7 @@ typedef struct CSkeleton_importSkeletonFile_Ctx {
     CMatrix3x4f local_374;
     CMatrix3x4f local_344;
     CMatrix3x4f local_314;
-    CMatrix3x3f local_2e4;
+    CMatrix3x4f local_2e4;
     char local_2b4[40];
     char local_28c[40];
     char local_264[32];
@@ -1180,7 +1180,7 @@ LAB_0059518b:
     return 0;
 }
 
-// Chunk: branch_1_branch_0_check_0_2_chunk_1 (lines 1113-1256 of original)
+// Chunk: branch_1_branch_0_check_0_2_chunk_1 (lines 1113-1255 of original)
 static int CSkeleton_importSkeletonFile_branch_1_branch_0_check_0_2_chunk_1(CSkeleton_importSkeletonFile_Ctx *ctx) {
     CSkeleton *&this_ptr = *ctx->this_ptr;
     int &iVar4 = ctx->iVar4;
@@ -1197,7 +1197,7 @@ static int CSkeleton_importSkeletonFile_branch_1_branch_0_check_0_2_chunk_1(CSke
     CMatrix3x4f &local_374 = ctx->local_374;
     CMatrix3x4f &local_344 = ctx->local_344;
     CMatrix3x4f &local_314 = ctx->local_314;
-    CMatrix3x3f &local_2e4 = ctx->local_2e4;
+    CMatrix3x4f &local_2e4 = ctx->local_2e4;
     CQuaternion4f &local_224 = ctx->local_224;
     CQuaternion4f &local_214 = ctx->local_214;
     float &local_1f8 = ctx->local_1f8;
@@ -1328,8 +1328,7 @@ static int CSkeleton_importSkeletonFile_branch_1_branch_0_check_0_2_chunk_1(CSke
                     local_48 = &local_748c.bones[0].world_matrix;
                     pCVar20 = pCVar20 + iVar4 * iVar16;
                     do {
-                      core_xform_cpp_matrixToQuaternion_FUN_005f7420
-                                ((CMatrix3x3f *)local_48,&local_214);
+                      core_xform_cpp_matrixToQuaternion_FUN_005f7420(local_48,&local_214);
                       pCVar20->w = local_214.w;
                       pCVar20->x = local_214.x;
                       pCVar20->y = local_214.y;
@@ -1382,7 +1381,7 @@ static int CSkeleton_importSkeletonFile_branch_1_branch_0_check_0_2_chunk_1(CSke
     return 0;
 }
 
-// Chunk: branch_1_branch_0_check_0_2_check_0_2 (lines 1261-1337 of original)
+// Chunk: branch_1_branch_0_check_0_2_check_0_2 (lines 1260-1336 of original)
 static int CSkeleton_importSkeletonFile_branch_1_branch_0_check_0_2_check_0_2(CSkeleton_importSkeletonFile_Ctx *ctx) {
     CSkeleton *&this_ptr = *ctx->this_ptr;
     int &iVar4 = ctx->iVar4;
@@ -1479,7 +1478,7 @@ LAB_00595723:
     return 0;
 }
 
-// Chunk: branch_1_check_iVar16_1 (lines 1475-1584 of original)
+// Chunk: branch_1_check_iVar16_1 (lines 1474-1583 of original)
 static int CSkeleton_importSkeletonFile_branch_1_check_iVar16_1(CSkeleton_importSkeletonFile_Ctx *ctx) {
     CSkeleton *&this_ptr = *ctx->this_ptr;
     char *&filename = *ctx->filename;
@@ -1721,7 +1720,7 @@ int __cdecl core_skeledit_cpp_CSkeleton_importSkeletonFile_FUN_00592690(CSkeleto
     CMatrix3x4f &local_374 = ctx->local_374;
     CMatrix3x4f &local_344 = ctx->local_344;
     CMatrix3x4f &local_314 = ctx->local_314;
-    CMatrix3x3f &local_2e4 = ctx->local_2e4;
+    CMatrix3x4f &local_2e4 = ctx->local_2e4;
     auto &local_2b4 = ctx->local_2b4;
     auto &local_28c = ctx->local_28c;
     auto &local_264 = ctx->local_264;

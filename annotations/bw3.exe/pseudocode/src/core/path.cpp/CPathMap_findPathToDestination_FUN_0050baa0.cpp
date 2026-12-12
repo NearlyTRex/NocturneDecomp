@@ -2,11 +2,11 @@
 // Address: 0050baa0
 // Address Range: [[0050baa0, 0050c577]]
 // Convention: __cdecl
-// Signature: int __cdecl core_path_cpp_CPathMap_findPathToDestination_FUN_0050baa0(CPathMap *this_ptr,CVector3f *dest_position,CVector3f *out_euler_angles,int direction_hint)
+// Signature: int __cdecl core_path_cpp_CPathMap_findPathToDestination_FUN_0050baa0(CPathMap *this_ptr,CVector3f *dest_position,CVector3f *out_euler_angles,int spread_index)
 
 #include "nocturne.h"
 
-int __cdecl core_path_cpp_CPathMap_findPathToDestination_FUN_0050baa0(CPathMap *this_ptr,CVector3f *dest_position,CVector3f *out_euler_angles,int direction_hint)
+int __cdecl core_path_cpp_CPathMap_findPathToDestination_FUN_0050baa0(CPathMap *this_ptr,CVector3f *dest_position,CVector3f *out_euler_angles,int spread_index)
 
 {
   int iVar1;
@@ -79,7 +79,7 @@ int __cdecl core_path_cpp_CPathMap_findPathToDestination_FUN_0050baa0(CPathMap *
   local_1b4 = 0;
   local_1b0 = 0;
   local_1ac = 0.0;
-  switch(direction_hint % 9) {
+  switch(spread_index % 9) {
   case 1:
     local_1b4 = 4;
     break;

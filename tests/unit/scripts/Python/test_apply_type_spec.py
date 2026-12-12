@@ -265,6 +265,27 @@ def test_apply_sets_or_creates_a_function_definition():
     assert apply_type_spec.check_funcdefs(dtm, want, True, {}) == (problems, [])
 
 
+def test_a_function_definition_given_a_convention_is_checked_and_set_to_it(capsys):
+    poll = funcdef("CSoundDevice_poll", INT, (PointerDataType(device()), "this_ptr"))
+    stop = funcdef("CSoundDevice_stop", INT, (PointerDataType(device()), "this_ptr"))
+    dtm = program_with(device(), INT, poll, stop).getDataTypeManager()
+    want = {"CSoundDevice_poll": {"ret": "int", "conv": "__cdecl", "params": [["CSoundDevice *", "this_ptr"]]},
+            "CSoundDevice_stop": {"ret": "int", "conv": "__stack_esi", "params": [["CSoundDevice *", "this_ptr"]]}}
+    differs = ["funcdef CSoundDevice_poll: int unknown (CSoundDevice * this_ptr), "
+               "want int __cdecl (CSoundDevice * this_ptr)",
+               "funcdef CSoundDevice_stop: int unknown (CSoundDevice * this_ptr), "
+               "want int __stack_esi (CSoundDevice * this_ptr)"]
+    assert apply_type_spec.check_funcdefs(dtm, want, False, {}) == (differs, [])
+    # A convention the program does not define is left as it was.
+    problems, changes = apply_type_spec.check_funcdefs(dtm, want, True, {})
+    assert changes == ["funcdef CSoundDevice_poll is int __cdecl (CSoundDevice * this_ptr)"]
+    assert problems == [differs[1] + " (no convention __stack_esi in this program)"]
+    assert (poll.getCallingConventionName(), stop.getCallingConventionName()) == ("__cdecl", "unknown")
+    capsys.readouterr()
+    assert apply_type_spec.check_funcdefs(dtm, want, False, {}) == (differs[1:], [])
+    assert "ok  funcdef CSoundDevice_poll" in capsys.readouterr().out
+
+
 SETTINGS = {"size": "0xc", "fields": [["0x0", "float", "volume"], ["0x4", "float", "decay_time"],
                                       ["0x8", "float", "damping"]]}
 
@@ -303,6 +324,47 @@ def test_apply_rebuilds_or_creates_a_struct_keeping_comments():
     assert apply_type_spec.layout(created) == [(0, "float", "volume"), (4, "float", "decay_time"), (8, "float", "damping")]
     assert apply_type_spec.check_structs(dtm, want, False, {})[0] == ["struct SBad: missing"]
     assert apply_type_spec.check_structs(dtm, {"SReverbSettings": SETTINGS}, True, {}) == ([], [])
+
+
+CLEARED = [["CBoxActor", "0x4", "ground_height"]]
+
+
+def box_actor(*fields):
+    return StructureDataType("CBoxActor", fields or [(INT, "state"), (FLOAT, "ground_height")])
+
+
+def test_a_field_to_clear_that_is_still_there_differs():
+    struct = box_actor()
+    dtm = program_with(struct).getDataTypeManager()
+    assert apply_type_spec.check_cleared(dtm, CLEARED, False) == (
+        ["field CBoxActor+0x4 ground_height: still there, want it cleared"], [])
+    assert struct.getComponentAt(4).getFieldName() == "ground_height"
+
+
+def test_apply_clears_the_field_leaving_the_rest():
+    struct = box_actor()
+    dtm = program_with(struct).getDataTypeManager()
+    assert apply_type_spec.check_cleared(dtm, CLEARED, True) == (
+        [], ["field CBoxActor+0x4 ground_height cleared"])
+    assert apply_type_spec.layout(struct) == [(0, "int", "state")]
+    assert apply_type_spec.check_cleared(dtm, CLEARED, False) == ([], [])
+
+
+# Gone, grown over by a field starting before it, or another field in its place
+@pytest.mark.parametrize("fields", [
+    [(INT, "state")],
+    [(StructureDataType("CBox", length = 8), "physics_box")],
+    [(INT, "state"), (FLOAT, "height")],
+])
+def test_a_field_no_longer_there_is_cleared(fields):
+    dtm = program_with(box_actor(*fields)).getDataTypeManager()
+    assert apply_type_spec.check_cleared(dtm, CLEARED, True) == ([], [])
+
+
+def test_a_field_to_clear_in_a_missing_struct_differs():
+    dtm = program_with(INT).getDataTypeManager()
+    assert apply_type_spec.check_cleared(dtm, CLEARED, True) == (
+        ["field CBoxActor+0x4 ground_height: 0 structs named CBoxActor"], [])
 
 
 def test_a_global_is_checked_for_its_type_and_apply_puts_it_there(capsys):

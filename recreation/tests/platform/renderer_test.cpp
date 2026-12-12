@@ -61,8 +61,9 @@ TEST(IRenderer, DrawingInterface) {
     static_assert(std::is_same_v<decltype(&IRenderer::drawPolyList),
                                  int (IRenderer::*)(SRenderVertex *,
                                                     const SMRGLPrimitiveQuad *const *, int, int)>);
-    static_assert(std::is_same_v<decltype(&IRenderer::drawPolyList2),
-                                 int (IRenderer::*)(SRenderVertex *, SInputFace **, int, int)>);
+    static_assert(
+        std::is_same_v<decltype(&IRenderer::drawPolyList2),
+                       int (IRenderer::*)(SRenderVertex *, const SInputFace *const *, int, int)>);
     static_assert(
         std::is_same_v<decltype(&IRenderer::addParticle), int (IRenderer::*)(void *, int)>);
     static_assert(std::is_same_v<decltype(&IRenderer::flushParticleList), int (IRenderer::*)()>);

@@ -234,6 +234,20 @@ int CSpecial::drawPolyList(platform::SRenderVertex *vertex_buffer,
                                   render_flags);
 }
 
+// As drawPolyList, for triangles with their own texture coordinates, without the original's
+// drawPolygon2 fallback.
+// nocedit 0x005b7780
+int CSpecial::drawPolyList2(platform::SRenderVertex *vertex_buffer,
+                            std::span<const platform::SInputFace *const> polygons,
+                            int render_flags) {
+    if (!use_external_renderer_) {
+        return 0;
+    }
+    addRenderedTriangles(static_cast<int>(polygons.size()));
+    return renderer_.drawPolyList2(vertex_buffer, polygons.data(),
+                                   static_cast<int>(polygons.size()), render_flags);
+}
+
 // nocedit 0x005b7a30
 int CSpecial::clear() {
     if (!use_external_renderer_) {

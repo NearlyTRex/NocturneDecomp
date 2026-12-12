@@ -57,7 +57,7 @@ TEST(CDemonRenderer, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CDemonRenderer::renderDestReadBlendPoly),
                                  void (CDemonRenderer::*)(const platform::SMRGLPrimitiveQuad &)>);
     static_assert(std::is_same_v<decltype(&CDemonRenderer::renderVertexAlphaDirect),
-                                 void (CDemonRenderer::*)(platform::SMRGLHeaderPrimitive *)>);
+                                 void (CDemonRenderer::*)(const platform::SMRGLHeaderPrimitive &)>);
     static_assert(std::is_same_v<decltype(&CDemonRenderer::renderVertexAlphaPoly),
                                  void (CDemonRenderer::*)(SMRGLPrimitivePoly *)>);
     static_assert(std::is_same_v<decltype(&CDemonRenderer::renderBlendedDirect),
@@ -147,8 +147,9 @@ TEST(CDemonRenderer, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CDemonRenderer::renderQuadBatch),
                                  void (CDemonRenderer::*)(
                                      std::span<const platform::SMRGLPrimitiveQuad>, int)>);
-    static_assert(std::is_same_v<decltype(&CDemonRenderer::renderFaceList),
-                                 void (CDemonRenderer::*)(platform::SInputFace *, int, int)>);
+    static_assert(
+        std::is_same_v<decltype(&CDemonRenderer::renderFaceList),
+                       void (CDemonRenderer::*)(std::span<const platform::SInputFace>, int)>);
     static_assert(std::is_same_v<decltype(&CDemonRenderer::setTextureCaptureMode),
                                  void (CDemonRenderer::*)(bool)>);
     static_assert(std::is_same_v<decltype(&CDemonRenderer::processCapturedFaces),

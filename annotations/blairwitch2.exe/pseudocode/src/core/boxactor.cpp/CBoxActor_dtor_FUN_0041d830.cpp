@@ -21,7 +21,7 @@ CBoxActor * __cdecl core_boxactor_cpp_CBoxActor_dtor_FUN_0041d830(CBoxActor *thi
   pCVar1 = core_box_cpp_CBox_dtor_FUN_005b1c70(&this_ptr->physics_box,0);
   ptr = (CBoxActor *)
         core_actor_cpp_CDemonActor_dtor_FUN_00408930
-                  ((CDemonActor *)&pCVar1[-3].scrape_points[6].raytrace_normal.y,1);
+                  ((CDemonActor *)&pCVar1[-3].scrape_points[7].local_position.y,1);
   if ((flags & 2) == 0) {
     return ptr;
   }

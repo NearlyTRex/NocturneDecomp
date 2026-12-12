@@ -1,13 +1,13 @@
 ; *****************************************************************************
 ;                               FUNCTION
 ; *****************************************************************************
-; int __cdecl core_path_cpp_CPathMap_findPathWithRetry_FUN_0050c680(CPathMap *this_ptr,CVector3f *dest_position,CVector3f *out_euler_angles,int direction_hint)
+; int __cdecl core_path_cpp_CPathMap_findPathWithRetry_FUN_0050c680(CPathMap *this_ptr,CVector3f *dest_position,CVector3f *out_euler_angles,int spread_index)
 ;
 ; Parameters:
 ; CPathMap *       Stack[0x4]:4   this_ptr
 ; CVector3f *      Stack[0x8]:4   dest_position
 ; CVector3f *      Stack[0xc]:4   out_euler_angles
-; int              Stack[0x10]:4   direction_hint
+; int              Stack[0x10]:4   spread_index
 ;
 ; XREF[7]:
 ;   core_bugs.cpp_CBugs_attackSwarmTarget_FUN_00422570 at 004228b1
@@ -58,7 +58,7 @@ section .text
     PUSH ESI                            ; 0050c6bc
     PUSH EBX                            ; 0050c6bd
     CALL core_path.cpp_CPathMap_findPathToDestination_FUN_0050baa0 ; 0050c6be
-        ;   XREF to: 0050baa0 (UNCONDITIONAL_CALL)  ; int core_path.cpp_CPathMap_findPathToDestination_FUN_0050baa0(CPathMap * this_ptr, CVector3f * dest_position, CVector3f * out_euler_angles, int direction_hint)
+        ;   XREF to: 0050baa0 (UNCONDITIONAL_CALL)  ; int core_path.cpp_CPathMap_findPathToDestination_FUN_0050baa0(CPathMap * this_ptr, CVector3f * dest_position, CVector3f * out_euler_angles, int spread_index)
     ADD ESP,0x10                        ; 0050c6c3
     MOV dword ptr [EBX + 0x138bc],EAX   ; 0050c6c6
     CMP EAX,0x1                         ; 0050c6cc

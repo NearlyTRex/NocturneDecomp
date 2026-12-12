@@ -19,14 +19,6 @@ void CGabriella::process(float /*delta_time*/) {
     notPorted("process");
 }
 
-int CGabriella::renderOpaque() {
-    notPorted("renderOpaque");
-}
-
-int CGabriella::renderTransparent() {
-    notPorted("renderTransparent");
-}
-
 void CGabriella::processDamage(SDamageInfo * /*damage_info*/) {
     notPorted("processDamage");
 }

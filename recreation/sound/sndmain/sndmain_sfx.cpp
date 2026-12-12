@@ -296,6 +296,31 @@ void CSndMain::killUnheldSfx() {
     }
 }
 
+// The decomp's ACTOR_DELETE unbind (actor_delete.h nocturne_actor_delete_unbind_sounds), which
+// the original didn't have: it read a freed actor's position on every mix. A sound's options
+// keep where it was last worked out, so clearing the source leaves it there. A held sound's own
+// copy is unbound too, should the output lose it before the hold ends.
+void CSndMain::unbindSfx(const void *user_data, const common::CVector3f *source) {
+    const auto unbind = [user_data, source](CSfxOptions &options) {
+        const bool started = user_data != nullptr && options.user_data == user_data;
+        if (started || options.position_source_ptr == source) {
+            options.position_source_ptr = nullptr;
+        }
+        if (started || options.velocity_source_ptr == source) {
+            options.velocity_source_ptr = nullptr;
+        }
+        if (started) {
+            options.user_data = nullptr;
+        }
+    };
+    for (CSfxSlot &slot : sfx_slots_) {
+        unbind(slot.options);
+    }
+    for (SHeldSfx &held : held_sfx_) {
+        unbind(held.options);
+    }
+}
+
 // Its slot is free, every sound but the held ones stopped. It starts at once, its delay long
 // since waited out.
 void CSndMain::restartHeldSfx(const SHeldSfx &held) {

@@ -57,9 +57,9 @@ void __cdecl CCharacter::applyDamage(CCharacter *this_ptr,int damage_type,float 
 // Address: 00425050
 void __cdecl CCharacter::moveAndCollide(CCharacter *this_ptr,CVector3f *velocity);
 
-// Original: core_charactr.cpp_CCharacter_isOnGround_FUN_00425960
+// Original: core_charactr.cpp_CCharacter_needsPhysicsUpdate_FUN_00425960
 // Address: 00425960
-int __cdecl CCharacter::isOnGround(CCharacter *this_ptr);
+int __cdecl CCharacter::needsPhysicsUpdate(CCharacter *this_ptr);
 
 // Original: core_charactr.cpp_CCharacter_preProcess_FUN_004259a0
 // Address: 004259a0
@@ -309,9 +309,9 @@ void __cdecl CCharacter::setLookAtTarget(CCharacter *this_ptr,CDemonActor *targe
 // Address: 00429f70
 void __cdecl CCharacter::calculateChecksum(CCharacter *this_ptr,uint *out_crc);
 
-// Original: core_charactr.cpp_CCharacter_canLookAt_FUN_00429fe0
+// Original: core_charactr.cpp_CCharacter_isInMotion_FUN_00429fe0
 // Address: 00429fe0
-int __cdecl CCharacter::canLookAt(CCharacter *this_ptr);
+int __cdecl CCharacter::isInMotion(CCharacter *this_ptr);
 
 // Original: core_charactr.cpp_CCharacter_setOrientation_FUN_0042a060
 // Address: 0042a060

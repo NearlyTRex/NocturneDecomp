@@ -29,11 +29,13 @@
 #include "engine/zraster/zraster.h"
 #include "platform/mrgltexturebasic.h"
 #include "platform/rendervertex.h"
+#include "shape/edittool/fileselection.h"
 #include "shape/edittool/strlist.h"
 #include "sound/sndmain/sndmain.h"
 #include "support/newmsg/newmsg.h"
 #include "tests/mocks/core/gameparts.h"
 #include "tests/mocks/core/geofile.h"
+#include "tests/mocks/core/mockactorsounds.h"
 #include "tests/mocks/core/mockdeformablemodels.h"
 #include "tests/mocks/core/mockkeyframedmodels.h"
 #include "tests/mocks/core/overlayscreen.h"
@@ -73,6 +75,8 @@ protected:
         : CPickListFixture(screen_width, screen_height) {
         ON_CALL(game_parts_.getScreen(), getWindowHeight())
             .WillByDefault(::testing::Return(screen_height));
+        // The sessions played here are about other things; the autosave's tests turn it on.
+        game_.autosave = 0;
     }
 
     CGameParts game_parts_{game_clock_, dosio_};
@@ -80,7 +84,10 @@ protected:
     common::CWatcomRandom crt_random_;
     ::testing::NiceMock<MockDeformableModels> models_;
     ::testing::NiceMock<MockKeyFramedModels> keyframed_models_;
-    CActor actor_{game_, crt_random_, models_, keyframed_models_, events_};
+    // The actors' sounds by name, which none of the mission's tests play.
+    ::testing::NiceMock<MockActorSounds> actor_sounds_;
+    CActor actor_{game_, crt_random_, models_,     keyframed_models_, events_,
+                  set_,  mission_,    sound_main_, actor_sounds_};
     engine::CTexture textures_{{.dosio = dosio_,
                                 .two_d = two_d_,
                                 .screen = screen_,
@@ -179,6 +186,12 @@ protected:
                             .local_time = local_time_,
                             .messages = messages_,
                             .content = game_parts_.getContent()}};
+    // The file dialog's, over the fixture's disk.
+    shape::SFileSelectionOwners file_selection_{.pick_list = pick_list_owners_,
+                                                .pod = nullptr,
+                                                .file_system = file_system_,
+                                                .local_time = local_time_,
+                                                .messages = messages_};
     SGameSessionOwners session_{.console = console_,
                                 .camera = *set_parts_.camera,
                                 .flashlight = *set_parts_.flashlight,
@@ -186,6 +199,7 @@ protected:
                                 .script = script_,
                                 .events = events_,
                                 .save_slots = save_slots_,
+                                .file_selection = file_selection_,
                                 .editor_tools = editor_tools_,
                                 .build_version = "1.2.3 (test)",
                                 .fire = fire_,
@@ -209,6 +223,7 @@ protected:
                                 .water = set_parts_.water,
                                 .terrain = set_parts_.terrain,
                                 .weather = set_parts_.weather,
+                                .automap = set_parts_.automap,
                                 .show_options = [this] { show_options_(); }};
 
     // The game's fonts loaded, and its screen drawing on one as large as any mode a test sets, up
@@ -268,6 +283,24 @@ protected:
         set_.load("one.set");
         set_parts_.camera->init(kHeight);
         set_.setCameraView(0);
+    }
+
+    // Nocturne's automap over a grid of one empty cube.
+    void givenTheAutomap() {
+        set_parts_.content.automap = engine::SAutomap{};
+        set_parts_.content.automap_look = engine::SAutomapLook{};
+        givenFile("data\\map.geo", geoFile(CDemonRaytrace::kGeoFileFormatVersion,
+                                           {.x = 1, .y = 1, .z = 1}, {SGeoCube{}}));
+        ASSERT_TRUE(set_parts_.raytrace.loadAndSyncWithGeoFile("map.geo"));
+        set_parts_.automap.reset("map.geo");
+    }
+
+    // Its screen opened by a press of the map.
+    void openTheAutomap() {
+        givenTheAutomap();
+        int zoom_percent = 0;
+        set_parts_.automap.process({.map = true}, false, {}, 0.0F, zoom_percent);
+        ASSERT_TRUE(set_parts_.automap.isOpen());
     }
 
     CKeyFramedModel effect_model_{dosio_};

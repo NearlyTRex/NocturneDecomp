@@ -15,18 +15,6 @@ namespace {
 
 } // namespace
 
-void CTrigger::process(float /*delta_time*/) {
-    notPorted("process");
-}
-
-int CTrigger::renderTransparent() {
-    notPorted("renderTransparent");
-}
-
-ECollisionType CTrigger::getCollisionType(SCollisionInfo * /*collision_info*/) {
-    notPorted("getCollisionType");
-}
-
 int CTrigger::getTargetPoints(common::CVector3f * /*out_points_array*/) {
     notPorted("getTargetPoints");
 }

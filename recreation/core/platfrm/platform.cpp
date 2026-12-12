@@ -1,14 +1,24 @@
 #include "core/platfrm/platform.h"
 
 #include "common/error/error.h"
+#include "common/math/extendedfloat.h"
 #include "common/math/quaternion4f.h"
 #include "common/math/vector3f.h"
+#include "common/text/ascii.h"
 #include "core/actor/actor.h"
+#include "core/actor/actor_functions.h"
 #include "core/actor/actorarchive.h"
 #include "core/actor/actorrenderowners.h"
+#include "core/actor/actorset.h"
+#include "core/actor/actorsounds.h"
+#include "core/actor/collisioninfo.h"
+#include "core/actor/collisiontype.h"
 #include "core/actor/demonactortype.h"
 #include "core/actor/notported.h"
 #include "core/box/boundingbox3d.h"
+#include "core/charactr/character.h"
+#include "core/charactr/damagetype.h"
+#include "core/charactr/deathstate.h"
 #include "core/course/course.h"
 #include "core/dmodel/keyframedmodel.h"
 #include "core/dmodel/keyframedmodelinstance.h"
@@ -19,11 +29,16 @@
 #include "engine/drender/demonrenderer.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstddef>
+#include <cstdint>
 #include <memory>
-#include <span>
+#include <optional>
+#include <ranges>
 #include <string>
+#include <string_view>
 #include <utility>
+#include <vector>
 
 namespace nocturne::core {
 
@@ -45,6 +60,28 @@ constexpr int kFogVersion = 10;
 constexpr int kShadowVersion = 11;
 // Before the actors it carries.
 constexpr int kProcessOrder = 50;
+// The condition that always holds.
+constexpr std::string_view kAlways = "true";
+// Between the cameras named to show while moving.
+constexpr char kCameraSeparator = ';';
+// How long the camera shown while moving is held, in seconds.
+constexpr float kCameraHoldTime = 999.0F;
+// How far below its box, and out from its sides, it pushes a character.
+constexpr float kPushReachBelow = -20.0F;
+constexpr float kPushReachOut = 10.0F;
+// How far clear of its side a pushed character's cylinder is put.
+constexpr double kPushClearance = 0.05;
+// How far off level, about x or z, it still carries what stands on it.
+constexpr double kLevelTolerance = 0.01;
+// How far below a cylinder's top the ray up to the platform's triangles starts, and its length.
+constexpr float kRayStartBelowTop = -1.0F;
+constexpr common::CVector3f kRayUp{.y = 1.0F};
+
+using common::CExtendedFloat;
+
+CExtendedFloat extended(float value) {
+    return CExtendedFloat(static_cast<double>(value));
+}
 
 } // namespace
 
@@ -53,12 +90,12 @@ constinit const CDemonActorType CPlatform::kType =
     makeActorType("CPlatform", &CDemonActor::kType, &CPlatform::create, kVersion);
 
 // The ends start where the actor is made, at the origin, and turned as it is. A platform is
-// processed before the actors it carries.
-// deferred: the slew mode the editor sets, being drawn in the background and the attached
-//   actors' places, with CPlatform::process
+// processed before the actors it carries. The original also cleared the slew mode only the
+// editor sets.
 // nocedit 0x0054c850
 CPlatform::CPlatform(CActor &classes)
-    : model_(classes.getKeyFramedModels()), course_(classes.getDosIo()) {
+    : CDemonActor(classes), classes_(classes), model_(classes.getKeyFramedModels()),
+      course_(classes.getDosIo()) {
     model_.setModelName("slider1.kfm");
     setProcessOrder(kProcessOrder);
 }
@@ -73,8 +110,8 @@ void CPlatform::setup() {
     }
     evaluatePosition();
     static_cast<void>(model_.preCache());
-    for (CDemonActor *actor : std::exchange(attached_actors_, {})) {
-        attachActor(actor);
+    for (const SAttachedActor &attached : std::exchange(attached_actors_, {})) {
+        attachActor(attached.actor);
     }
 }
 
@@ -108,16 +145,327 @@ void CPlatform::evaluatePosition() {
     setOrientation(orientation);
 }
 
-// deferred: where the actor sits on the platform, with CPlatform::updateAttachedActors
 // nocedit 0x0054e1e0
+// bw1 0x0053adb0
+// bw2 0x00519a60
+// bw3 0x00512aa0
 void CPlatform::attachActor(CDemonActor *actor) {
-    if (actor == nullptr || std::ranges::contains(attached_actors_, actor)) {
+    if (actor == nullptr ||
+        std::ranges::contains(attached_actors_, actor, &SAttachedActor::actor)) {
         return;
     }
     if (attached_actors_.size() == kMaxAttachedActors) {
         common::displayErrorAndQuit("CPlatform::attachActor - too many!");
     }
-    attached_actors_.push_back(actor);
+    const common::CMatrix3x4f into_platform =
+        buildMatrixFromEulerAndPosition(getLocation().position, getOrientation());
+    const common::CMatrix3x4f actor_frame = buildMatrixFromEulerAndPositionDirect(
+        actor->getLocation().position, actor->getOrientation());
+    attached_actors_.push_back(
+        {.actor = actor, .on_platform = multiplyMatrix3x4(actor_frame, into_platform)});
+}
+
+// nocedit 0x0054e320
+// bw1 0x0053aef0
+// bw2 0x00519ba0
+// bw3 0x00512be0
+void CPlatform::updateAttachedActors() {
+    const common::CMatrix3x4f platform_frame =
+        buildMatrixFromEulerAndPositionDirect(getLocation().position, getOrientation());
+    for (const SAttachedActor &attached : attached_actors_) {
+        const common::CMatrix3x4f placed = multiplyMatrix3x4(attached.on_platform, platform_frame);
+        common::CVector3f orientation = matrixToEulerAngles(placed);
+        common::CVector3f position = getTranslation(placed);
+        attached.actor->setPositionAndOrientation(&position, &orientation);
+    }
+}
+
+// One whose one move is done stays where it is. A stop leaves its active sound playing, as the
+// param it holds was the original's sign to leave everything. Its turn is pushed and crushed by
+// as it was before the move, as the original's actor matrix was left. Characters dead or not
+// targeted are passed by. What stands on it is carried with it.
+// nocedit 0x0054cc30
+// bw1 0x00539810
+// bw2 0x005184c0
+// bw3 0x005114f0
+void CPlatform::process(float delta_time) {
+    if (one_shot_ > EOneShotState::kYes) {
+        return;
+    }
+    const float param_before = param_;
+    const SStep step = stepMovement(delta_time);
+    if (render_in_background_when_not_moving_) {
+        if (step.set_off) {
+            showCameraWhileMoving();
+        }
+        if (step.arrived) {
+            classes_.getSet().clearCameraSwitchCooldown();
+        }
+    }
+    if (param_ == param_before) {
+        return;
+    }
+    playActiveSound(step.moving);
+    const float height_before = getLocation().position.y;
+    const common::CMatrix3x4f into_before =
+        buildMatrixFromEulerAndPosition(getLocation().position, getOrientation());
+    evaluatePosition();
+    CBoundingBox3D box;
+    getBoundingBox(&box);
+    for (CCharacter *character : classes_.getSet().getCharacters()) {
+        if (character->getDeathState() > EDeathState::DEATH_STATE_ALIVE ||
+            character->shouldIgnoreForTargeting() != 0) {
+            continue;
+        }
+        if (pushed_) {
+            pushCharacter(*character, box);
+        } else if (getLocation().position.y < height_before && isActorOnPlatform(*character)) {
+            character->kill(static_cast<int>(EDamageType::kCrushed), nullptr, -1.0F);
+        }
+    }
+    carryStandingActors(into_before);
+    updateAttachedActors();
+}
+
+// Each actor standing on it is taken into its frame as it was and out as it is: how far that
+// moves the actor, and how far it turns it about y, are left for the actor to move by.
+void CPlatform::carryStandingActors(const common::CMatrix3x4f &into_before) {
+    const common::CMatrix3x4f out_of_now =
+        buildMatrixFromEulerAndPositionDirect(getLocation().position, getOrientation());
+    for (CDemonActor *actor : classes_.getSet().getActors()) {
+        if (actor->getStandingPlatform() != this) {
+            continue;
+        }
+        const common::CVector3f &position = actor->getLocation().position;
+        const common::CVector3f &orientation = actor->getOrientation();
+        const common::CMatrix3x4f carried = multiplyMatrix3x4(
+            multiplyMatrix3x4(buildMatrixFromEulerAndPositionDirect(position, orientation),
+                              into_before),
+            out_of_now);
+        const common::CVector3f moved_to = getTranslation(carried);
+        const common::CVector3f turned_to = matrixToEulerAngles(carried);
+        actor->setPlatformDeltas(
+            {.x = moved_to.x - position.x,
+             .y = moved_to.y - position.y,
+             .z = moved_to.z - position.z},
+            {.x = 0.0F, .y = normalizeAngleToPi(turned_to.y - orientation.y), .z = 0.0F});
+    }
+}
+
+// At an end it holds its param there, setting off when the other end's event is raised; stopped,
+// it sets off for whichever end's event is raised, the far end first.
+// One in a state of no other is left as it is.
+CPlatform::SStep CPlatform::stepMovement(float delta_time) {
+    IEventConditions &events = classes_.getEvents();
+    const auto hold_at_end = [this, &events](const std::string &event, float other_end,
+                                             float travel_time, float end) {
+        const bool set_off = events.evaluateCondition(event);
+        if (set_off) {
+            startMovement(other_end, 1.0F / travel_time);
+        }
+        param_ = end;
+        return SStep{.set_off = set_off, .arrived = false, .moving = false};
+    };
+    switch (state_) {
+    case EPlatformState::kAtStart:
+        return hold_at_end(to_end_event_, 1.0F, travel_time_to_end_, 0.0F);
+    case EPlatformState::kAtEnd:
+        return hold_at_end(to_start_event_, 0.0F, travel_time_to_start_, 1.0F);
+    case EPlatformState::kStopped:
+        if (events.evaluateCondition(to_end_event_)) {
+            startMovement(1.0F, 1.0F / travel_time_to_end_);
+        } else if (events.evaluateCondition(to_start_event_)) {
+            startMovement(0.0F, 1.0F / travel_time_to_start_);
+        }
+        break;
+    case EPlatformState::kMovingToEnd:
+    case EPlatformState::kMovingToStart:
+        if (!events.evaluateCondition(stop_event_)) {
+            return moveAlong(delta_time);
+        }
+        state_ = EPlatformState::kStopped;
+        if (!stop_sound_.empty()) {
+            playSound(stop_sound_.data());
+        }
+        break;
+    }
+    return {};
+}
+
+// The step is compared with the goal unrounded, as the original's register held it. A one-shot
+// that comes to an end is done.
+CPlatform::SStep CPlatform::moveAlong(float delta_time) {
+    const bool to_end = state_ == EPlatformState::kMovingToEnd;
+    const CExtendedFloat step = extended(delta_time) * extended(current_movement_rate_);
+    const CExtendedFloat moved = to_end ? extended(param_) + step : extended(param_) - step;
+    param_ = moved.toFloat();
+    if (to_end ? moved <= extended(goal_param_) : extended(goal_param_) <= moved) {
+        return {.moving = true};
+    }
+    param_ = goal_param_;
+    if (to_end ? param_ >= 1.0F : param_ <= 0.0F) {
+        state_ = to_end ? EPlatformState::kAtEnd : EPlatformState::kAtStart;
+        if (one_shot_ != EOneShotState::kNo) {
+            one_shot_ = EOneShotState::kDone;
+        }
+        return {.arrived = true};
+    }
+    state_ = EPlatformState::kStopped;
+    return {};
+}
+
+// No longer marked drawn into the backdrop once its camera is shown.
+void CPlatform::showCameraWhileMoving() {
+    IActorSet &set = classes_.getSet();
+    std::string_view names = camera_while_moving_;
+    while (true) {
+        const std::size_t separator = names.find(kCameraSeparator);
+        const std::optional<std::size_t> camera = set.findCameraByName(names.substr(0, separator));
+        if (camera.has_value() && static_cast<int>(*camera) != set.getSelectedCameraIndex()) {
+            set.setPendingCamera(static_cast<int>(*camera), kCameraHoldTime);
+            rendered_in_background_ = false;
+            return;
+        }
+        if (separator == std::string_view::npos) {
+            return;
+        }
+        names.remove_prefix(separator + 1);
+    }
+}
+
+void CPlatform::playActiveSound(bool moving) {
+    IActorSounds &sounds = classes_.getSounds();
+    if (!moving || active_sound_.empty()) {
+        sounds.killSound(sfx_handle_);
+    } else if (!sounds.isSoundPlaying(sfx_handle_)) {
+        sfx_handle_ = playAmbientSound(active_sound_.data());
+    }
+}
+
+// Only a cylinder is pushed, from the nearest point of the box out past its radius, in the
+// platform's frame at the character's height. The sums are the original's, unrounded where its
+// registers held them.
+void CPlatform::pushCharacter(CCharacter &character, const CBoundingBox3D &box) {
+    common::CVector3f position = character.getLocation().position;
+    common::CVector3f local;
+    worldToLocalPoint(&local, &position);
+    if (box.max.y < local.y ||
+        extended(local.y) < extended(box.min.y) + extended(kPushReachBelow)) {
+        return;
+    }
+    const common::CVector3f nearest = box.clampPoint(local);
+    const float out_x = local.x - nearest.x;
+    const float out_z = local.z - nearest.z;
+    if (std::fabs(out_x) > kPushReachOut || std::fabs(out_z) > kPushReachOut) {
+        return;
+    }
+    SCollisionInfo collision{.ray_type = ERayType::kBody};
+    if (character.getCollisionType(&collision) != ECollisionType::kCylinder ||
+        extended(local.y) + extended(collision.cylinder_bottom_y) > extended(box.max.y) ||
+        extended(local.y) + extended(collision.cylinder_top_y) < extended(box.min.y)) {
+        return;
+    }
+    const float radius = collision.cylinder_radius;
+    const float distance_squared =
+        ((extended(out_z) * extended(out_z)) + (extended(out_x) * extended(out_x))).toFloat();
+    if (extended(radius) * extended(radius) < extended(distance_squared)) {
+        return;
+    }
+    const double distance = extended(distance_squared).sqrt().toDouble();
+    if (distance <= 0.0) {
+        return;
+    }
+    const float scale =
+        ((extended(radius) + CExtendedFloat(kPushClearance)) / CExtendedFloat(distance)).toFloat();
+    common::CVector3f clear{
+        .x = nearest.x + (out_x * scale), .y = nearest.y, .z = nearest.z + (out_z * scale)};
+    common::CVector3f world;
+    localToWorldPoint(&world, &clear);
+    world.y = position.y;
+    common::CVector3f orientation = character.getOrientation();
+    character.setPositionAndOrientation(&world, &orientation);
+}
+
+// The platform's turns about x and z are kept taken into -pi to pi.
+// nocedit 0x0054df80
+// bw1 0x0053ab00
+// bw2 0x005197b0
+// bw3 0x005127f0
+bool CPlatform::isActorOnPlatform(CDemonActor &actor) {
+    SCollisionInfo collision{.ray_type = ERayType::kBody};
+    if (actor.getCollisionType(&collision) != ECollisionType::kCylinder) {
+        return false;
+    }
+    common::CVector3f orientation = getOrientation();
+    orientation.x = normalizeAngleToPi(orientation.x);
+    orientation.z = normalizeAngleToPi(orientation.z);
+    setOrientation(orientation);
+    if (static_cast<double>(std::fabs(orientation.x)) > kLevelTolerance ||
+        static_cast<double>(std::fabs(orientation.z)) > kLevelTolerance) {
+        return false;
+    }
+    CBoundingBox3D box;
+    getBoundingBox(&box);
+    common::CVector3f position = actor.getLocation().position;
+    common::CVector3f local;
+    worldToLocalPoint(&local, &position);
+    const CExtendedFloat radius = extended(collision.cylinder_radius);
+    const CExtendedFloat top = extended(local.y) + extended(collision.cylinder_top_y);
+    // A sum that isn't a number is short of the min, as the original's checks fell, and not past
+    // the max.
+    const auto short_of = [](const CExtendedFloat &sum, float min) {
+        return !(sum >= extended(min));
+    };
+    if (short_of(extended(local.x) + radius, box.min.x) ||
+        extended(local.x) - radius > extended(box.max.x) ||
+        short_of(extended(local.z) + radius, box.min.z) ||
+        extended(local.z) - radius > extended(box.max.z) || short_of(top, box.min.y) ||
+        extended(local.y) + extended(collision.cylinder_bottom_y) > extended(box.max.y)) {
+        return false;
+    }
+    const CKeyFramedModel &model = model_.getModelPtr();
+    if (model.getCollisionTriangles().empty()) {
+        return true;
+    }
+    const common::CVector3f origin{
+        .x = local.x,
+        .y = (extended(collision.cylinder_top_y) + extended(kRayStartBelowTop) + extended(local.y))
+                 .toFloat(),
+        .z = local.z};
+    // The model gives no fraction below 0, which the original also turned away.
+    return model.intersectRay(0, origin, kRayUp, nullptr) <= 1.0F;
+}
+
+// A model with collision triangles is met by them.
+// nocedit 0x0054e180
+// bw1 0x0053ad50
+// bw2 0x00519a00
+// bw3 0x00512a40
+ECollisionType CPlatform::getCollisionType(SCollisionInfo *collision_info) {
+    if (!model_.getModelPtr().getCollisionTriangles().empty()) {
+        collision_info->keyframed_model = &model_;
+    }
+    return ECollisionType::kMesh;
+}
+
+// The state is left as it was for a goal at the param, and the original compared the goal as
+// given, before it was held from 0 to 1.
+// nocedit 0x0054d690
+// bw1 0x0053a340
+// bw2 0x00518ff0
+// bw3 0x00512020
+void CPlatform::startMovement(float goal_param, float movement_rate) {
+    goal_param_ = std::min(std::max(goal_param, 0.0F), 1.0F);
+    current_movement_rate_ = movement_rate;
+    if (param_ < goal_param) {
+        state_ = EPlatformState::kMovingToEnd;
+    }
+    if (goal_param < param_) {
+        state_ = EPlatformState::kMovingToStart;
+    }
+    if (!start_sound_.empty()) {
+        playAmbientSound(start_sound_.data());
+    }
 }
 
 // nocedit 0x00442380
@@ -137,11 +485,68 @@ std::unique_ptr<CDemonActor> CPlatform::create(CActor &classes) {
     return std::make_unique<CPlatform>(classes);
 }
 
+// Not in the shadow pass unless it plots there. Outside it, not once drawn into the backdrop: a
+// one-shot done there, or a resting platform until it moves again. A platform looping for ever,
+// both its events "true", isn't drawn along its shorter leg, so the train's scenery isn't seen
+// sweeping back past the windows (the decomp's NOCTURNE_AUTHENTIC_PLATFORM_LOOP_RETURN). In the
+// shadow pass one plotted as a box is drawn as its box. The original also drew the editor's
+// selected platform at its ends while the mission is in the editor, which the game never is.
+// nocedit 0x0054d720
+// bw1 0x0053a3d0
+// bw2 0x00519080
+// bw3 0x005120b0
+int CPlatform::renderOpaque(const SActorRenderOwners &owners) {
+    const bool shadow_pass = owners.renderer.isShadowPass() != 0;
+    if (shadow_pass && !plot_in_shadow_) {
+        return 0;
+    }
+    if (isOnLoopReturn()) {
+        return 0;
+    }
+    if (!shadow_pass && one_shot_ == EOneShotState::kDoneInBackground) {
+        return 0;
+    }
+    if (!shadow_pass && render_in_background_when_not_moving_ && !isMoving() &&
+        rendered_in_background_) {
+        return 0;
+    }
+    return renderIfBoxVisible(owners,
+                              [this, &owners, shadow_pass] {
+                                  if (plot_as_box_in_shadow_ && shadow_pass) {
+                                      CBoundingBox3D box;
+                                      getBoundingBox(&box)->render(owners);
+                                      return;
+                                  }
+                                  model_.prepareForRendering(
+                                      0.0F, CKeyFramedModelInstance::kModelsOwnFlags,
+                                      owners.renderer, owners.set);
+                              })
+               ? 1
+               : 0;
+}
+
+bool CPlatform::isMoving() const {
+    return state_ == EPlatformState::kMovingToEnd || state_ == EPlatformState::kMovingToStart;
+}
+
+bool CPlatform::isOnLoopReturn() const {
+    if (!common::equalsIgnoringAsciiCase(to_start_event_, kAlways) ||
+        !common::equalsIgnoringAsciiCase(to_end_event_, kAlways)) {
+        return false;
+    }
+    if (state_ == EPlatformState::kMovingToStart) {
+        return travel_time_to_start_ < travel_time_to_end_;
+    }
+    if (state_ == EPlatformState::kMovingToEnd) {
+        return travel_time_to_end_ < travel_time_to_start_;
+    }
+    return false;
+}
+
 // A platform on a course has no ends of its own to read.
 // A platform that rests between moves is drawn into the backdrop while it rests and no move is
 // raised; any other only once its one move is done, and from then on. Nothing is drawn in the
-// shadow pass.
-// deferred: marking a resting platform drawn into the backdrop, with renderOpaque and process
+// shadow pass. A resting platform is marked drawn into the backdrop.
 // deferred: the draw lit per pixel with the fog sampled at its place, while recomputeFog is set,
 //   with getFogValueAtPosition and the set's per-pixel lighting
 // nocedit 0x0054d9b0
@@ -153,11 +558,11 @@ void CPlatform::renderBackground(int layer_flag, const SActorRenderOwners &owner
         return;
     }
     if (render_in_background_when_not_moving_) {
-        if (state_ == EPlatformState::kMovingToEnd || state_ == EPlatformState::kMovingToStart ||
-            owners.events.evaluateCondition(to_end_event_) ||
+        if (isMoving() || owners.events.evaluateCondition(to_end_event_) ||
             owners.events.evaluateCondition(to_start_event_)) {
             return;
         }
+        rendered_in_background_ = true;
     } else {
         if (one_shot_ < EOneShotState::kDone) {
             return;
@@ -168,7 +573,8 @@ void CPlatform::renderBackground(int layer_flag, const SActorRenderOwners &owner
         if (fog_recomputed_) {
             quitNotPorted("CPlatform", "renderBackground's per-pixel lit draw");
         }
-        model_.prepareForRendering(0.0F, -1, owners.renderer, owners.set);
+        model_.prepareForRendering(0.0F, CKeyFramedModelInstance::kModelsOwnFlags, owners.renderer,
+                                   owners.set);
     });
 }
 
@@ -235,12 +641,14 @@ void CPlatform::archive(CActorArchive &actor_archive) {
 
 void CPlatform::archiveAttachedActors(CActorArchive &actor_archive) {
     if (actor_archive.isWriting()) {
-        int count = static_cast<int>(std::ranges::count_if(
-            attached_actors_, [](const CDemonActor *actor) { return actor != nullptr; }));
+        int count = static_cast<int>(
+            std::ranges::count_if(attached_actors_, [](const SAttachedActor &attached) {
+                return attached.actor != nullptr;
+            }));
         actor_archive.archiveInteger(count, "attachCount");
-        for (CDemonActor *actor : attached_actors_) {
-            if (actor != nullptr) {
-                actor_archive.archiveActor(actor, "attach actor");
+        for (SAttachedActor &attached : attached_actors_) {
+            if (attached.actor != nullptr) {
+                actor_archive.archiveActor(attached.actor, "attach actor");
             }
         }
         return;
@@ -254,7 +662,7 @@ void CPlatform::archiveAttachedActors(CActorArchive &actor_archive) {
     for (int i = 0; i < count; ++i) {
         CDemonActor *actor = nullptr;
         actor_archive.archiveActor(actor, "attach actor");
-        attached_actors_.push_back(actor);
+        attached_actors_.push_back({.actor = actor, .on_platform = {}});
     }
 }
 
@@ -370,8 +778,13 @@ float CPlatform::getCurrentMovementRate() const {
     return current_movement_rate_;
 }
 
-std::span<CDemonActor *const> CPlatform::getAttachedActors() const {
-    return attached_actors_;
+std::vector<CDemonActor *> CPlatform::getAttachedActors() const {
+    std::vector<CDemonActor *> actors;
+    actors.reserve(attached_actors_.size());
+    for (const SAttachedActor &attached : attached_actors_) {
+        actors.push_back(attached.actor);
+    }
+    return actors;
 }
 
 bool CPlatform::isPushed() const {

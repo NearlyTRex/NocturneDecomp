@@ -15,22 +15,6 @@ namespace {
 
 } // namespace
 
-void CBoxActor::process(float /*delta_time*/) {
-    notPorted("process");
-}
-
-int CBoxActor::renderOpaque() {
-    notPorted("renderOpaque");
-}
-
-int CBoxActor::renderTransparent() {
-    notPorted("renderTransparent");
-}
-
-ECollisionType CBoxActor::getCollisionType(SCollisionInfo * /*collision_info*/) {
-    notPorted("getCollisionType");
-}
-
 void CBoxActor::setPositionAndOrientation(common::CVector3f * /*new_position*/,
                                           common::CVector3f * /*new_orientation*/) {
     notPorted("setPositionAndOrientation");

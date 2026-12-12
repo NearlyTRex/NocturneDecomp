@@ -134,6 +134,19 @@ TEST_F(CKeyBindingsTest, TheRowsAreTheGames) {
     EXPECT_THAT(bindings(EGameAction::Walk), ElementsAre(EInputCodeType::DIK_UP));
 }
 
+// The automap turned off takes its Map row off the list.
+TEST_F(CKeyBindingsTest, TheAutomapTurnedOffHasNoMapRow) {
+    game_.automap = 0;
+    common::required(game_parts_.getContent().controls).bindings = {
+        {.action = "map", .label = "Map", .help = {}},
+        {.action = "fire", .label = "Shoot", .help = {}}};
+    std::vector<EStep> steps = openForward();
+    bindQ(steps);
+    leave(steps);
+    run(std::move(steps));
+    EXPECT_THAT(bindings(EGameAction::Fire), ElementsAre(EInputCodeType::DIK_Q));
+}
+
 TEST_F(CKeyBindingsTest, AddBindingAddsOneAfterTheRest) {
     std::vector<EStep> steps = openForward();
     steps.push_back(tap(EInputCodeType::DIK_DOWN));

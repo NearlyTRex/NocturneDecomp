@@ -137,9 +137,9 @@ int __cdecl CHero::tryUseSelectedItem(CHero *this_ptr);
 // Address: 004cfd60
 bool __cdecl CHero::tryPickupActorOfClass(CHero *this_ptr,char *class_name);
 
-// Original: core_hero.cpp_CHero_canLookAt_FUN_004cfe80
+// Original: core_hero.cpp_CHero_isInMotion_FUN_004cfe80
 // Address: 004cfe80
-int __cdecl CHero::canLookAt(CHero *this_ptr);
+int __cdecl CHero::isInMotion(CHero *this_ptr);
 
 // Original: core_hero.cpp_CHero_executeObjectPickup_FUN_004cff50
 // Address: 004cff50
@@ -207,7 +207,7 @@ CHeroPlaceholder * __cdecl CHeroPlaceholder::dtor(CHeroPlaceholder *this_ptr,uin
 
 // Original: core_hero.cpp_CHeroPlaceholder_getBoundingBox_FUN_004d0a00
 // Address: 004d0a00
-CBoundingBox3D * __cdecl CHeroPlaceholder::getBoundingBox(CHeroPlaceholder *this_ptr,CBoundingBox3D *out_box);
+CBoundingBox3D * __stack_esi CHeroPlaceholder::getBoundingBox(CHeroPlaceholder *this_ptr,CBoundingBox3D *out_box);
 
 // Original: core_hero.cpp_CHeroPlaceholder_createHero_FUN_004d0a40
 // Address: 004d0a40

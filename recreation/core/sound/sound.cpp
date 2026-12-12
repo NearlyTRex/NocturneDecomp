@@ -8,6 +8,7 @@
 #include "common/text/scanformat.h"
 #include "common/text/wildcard.h"
 #include "core/actor/actor.h"
+#include "core/actor/demonactor.h"
 #include "core/dcamera/demoncamera.h"
 #include "core/set/demonset.h"
 #include "core/set/setsounds.h"
@@ -389,6 +390,8 @@ void CSound::process(const SSoundScene &scene, float delta_time) {
 // The vehicle's settings are the set's (docs/formats/set.md), Nocturne's train's by default.
 // deferred: the vehicle's cabin taken for outside and left untested while the goggles are on,
 //   with the goggles
+// unverified: the vehicle's noises' positions, stepped in floats where the original kept the
+//   x87's precision, against a machine-code oracle
 // nocedit 0x005b2770
 // nocturne 0x0052d790
 // bw1 0x0057c580
@@ -436,8 +439,6 @@ void CSound::processVehicle(const SSoundScene &scene, float delta_time) {
 // Every noise playing runs along z and stops past the reach. One may follow after a wait while
 // one of the vehicle's most is free, the last free: a rail noise, a bump or nothing, by their
 // chances and in that order.
-// unverified: the vehicle's noises' positions, stepped in floats where the original kept the
-//   x87's precision, against a machine-code oracle
 void CSound::processVehicleNoises(const SSetVehicle &vehicle, float level, float delta_time) {
     static_assert(kMostVehicleNoises == sound::CSndMain::kSlotCount);
     const std::size_t most =
@@ -492,7 +493,8 @@ void CSound::startVehicleNoise(const SSetVehicle &vehicle, float level, SVehicle
     sound_main_.setNextSfxChannel(kAmbientChannel);
     sound_main_.setNextSfxTrackedVelocity1(&vehicle_velocity_);
     noise.sfx_handle = playTrackedActorSound(
-        std::format("{} @ {:g}", name, static_cast<double>(level * kind.share)), &noise.position);
+        nullptr, std::format("{} @ {:g}", name, static_cast<double>(level * kind.share)),
+        &noise.position);
     sound_main_.popSfxOptions();
 }
 
@@ -629,25 +631,72 @@ void CSound::followEffectsChannel() {
     sound_main_.setSfxChannelVol(kAmbientChannel, sound_main_.getSfxChannelVol(kEffectsChannel));
 }
 
-// deferred: the set as the sound's user data, with the output's user data
+// The original gave the set as the sound's user data, which only matters for an actor's.
 // nocedit 0x005b3a20
 // nocturne 0x0052ea40
 // bw1 0x0057d880
 // bw2 0x0055ae30
 // bw3 0x005609b0
 std::uint32_t CSound::playSound(std::string_view sound_name) {
-    return playSfxInternal(sound_name, common::CVector3f{}, nullptr, sound::kSfxNonPositional);
+    return playSfxInternal(nullptr, sound_name, common::CVector3f{}, nullptr,
+                           sound::kSfxNonPositional);
 }
 
-// deferred: the actor as the sound's user data, with the output's user data
 // nocedit 0x005b3a70
 // nocturne 0x0052ea90
 // bw1 0x0057d8d0
 // bw2 0x0055ae80
 // bw3 0x00560a00
-std::uint32_t CSound::playTrackedActorSound(std::string_view sound_name,
+std::uint32_t CSound::playTrackedActorSound(const CDemonActor *actor, std::string_view sound_name,
                                             const common::CVector3f *position_tracker) {
-    return playSfxInternal(sound_name, common::CVector3f{}, position_tracker, 0);
+    return playSfxInternal(actor, sound_name, common::CVector3f{}, position_tracker, 0);
+}
+
+// nocedit 0x005b3a40
+// nocturne 0x0052ea60
+// bw1 0x0057d8a0
+// bw2 0x0055ae50
+// bw3 0x005609d0
+std::uint32_t CSound::playActorSound(const CDemonActor *actor, std::string_view sound_name,
+                                     const common::CVector3f &position) {
+    return playSfxInternal(actor, sound_name, position, nullptr, 0);
+}
+
+// nocedit 0x005b3ae0
+// nocturne 0x0052eb00
+// bw1 0x0057d940
+// bw2 0x0055aef0
+// bw3 0x00560a70
+std::uint32_t CSound::playActorPositionalSoundWithDelay(const CDemonActor *actor,
+                                                        std::string_view sound_name,
+                                                        const common::CVector3f &position,
+                                                        float delay) {
+    sound_main_.pushSfxOptions();
+    sound_main_.setNextSfxDelay(static_cast<double>(delay));
+    const std::uint32_t handle = playSfxInternal(actor, sound_name, position, nullptr, 0);
+    sound_main_.popSfxOptions();
+    return handle;
+}
+
+// nocedit 0x005b3b30
+// nocturne 0x0052eb50
+// bw1 0x0057d980
+// bw2 0x0055af30
+// bw3 0x00560ab0
+std::uint32_t CSound::playTrackedActorSoundWithDelay(const CDemonActor *actor,
+                                                     std::string_view sound_name,
+                                                     const common::CVector3f *position_tracker,
+                                                     float delay) {
+    sound_main_.pushSfxOptions();
+    sound_main_.setNextSfxDelay(static_cast<double>(delay));
+    const std::uint32_t handle =
+        playSfxInternal(actor, sound_name, common::CVector3f{}, position_tracker, 0);
+    sound_main_.popSfxOptions();
+    return handle;
+}
+
+void CSound::unbindActorSounds(const CDemonActor &actor) {
+    sound_main_.unbindSfx(&actor, &actor.getLocation().position);
 }
 
 // nocedit listed each missing sound and appended it, with the time and who ran the game, to
@@ -657,7 +706,7 @@ std::uint32_t CSound::playTrackedActorSound(std::string_view sound_name,
 // bw1 0x0057bef0
 // bw2 0x005594c0
 // bw3 0x0055f020
-std::uint32_t CSound::playSfxInternal(std::string_view sound_name,
+std::uint32_t CSound::playSfxInternal(const void *user_data, std::string_view sound_name,
                                       const common::CVector3f &position,
                                       const common::CVector3f *position_tracker,
                                       std::uint32_t flags) {
@@ -688,6 +737,7 @@ std::uint32_t CSound::playSfxInternal(std::string_view sound_name,
         sound_main_.setNextSfxTrackedFloatPosition(position_tracker);
     }
     sound_main_.setNextSfxFlags(flags);
+    sound_main_.setNextSfxUserData(user_data);
     sound_main_.setNextSfxVolume(volume);
     sound_main_.setNextSfxBaseFrequency(pitch);
     const std::uint32_t handle = sound_main_.startSfx(file);

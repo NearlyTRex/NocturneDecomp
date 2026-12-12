@@ -61,9 +61,9 @@ void __cdecl CCharacter::applyGravity(CCharacter *this_ptr,float delta_time);
 // Address: 00423a60
 void __cdecl CCharacter::moveAndCollide(CCharacter *this_ptr,CVector3f *velocity);
 
-// Original: core_charactr.cpp_CCharacter_isOnGround_FUN_00424430
+// Original: core_charactr.cpp_CCharacter_needsPhysicsUpdate_FUN_00424430
 // Address: 00424430
-int __cdecl CCharacter::isOnGround(CCharacter *this_ptr);
+int __cdecl CCharacter::needsPhysicsUpdate(CCharacter *this_ptr);
 
 // Original: core_charactr.cpp_CCharacter_preProcess_FUN_00424470
 // Address: 00424470
@@ -329,9 +329,9 @@ void __cdecl CCharacter::setLookAtTarget(CCharacter *this_ptr,CDemonActor *targe
 // Address: 00429c70
 void __cdecl CCharacter::calculateChecksum(CCharacter *this_ptr,uint *out_crc);
 
-// Original: core_charactr.cpp_CCharacter_canLookAt_FUN_00429ce0
+// Original: core_charactr.cpp_CCharacter_isInMotion_FUN_00429ce0
 // Address: 00429ce0
-int __cdecl CCharacter::canLookAt(CCharacter *this_ptr);
+int __cdecl CCharacter::isInMotion(CCharacter *this_ptr);
 
 // Original: core_charactr.cpp_CCharacter_setOrientation_FUN_00429d60
 // Address: 00429d60

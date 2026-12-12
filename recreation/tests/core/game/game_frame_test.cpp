@@ -9,7 +9,9 @@
 #include "core/dcamera/demoncamera.h"
 #include "core/dfont/dfont.h"
 #include "core/dtrace/demonraytrace.h"
+#include "core/game/automap.h"
 #include "core/game/game.h"
+#include "core/game/gameaction.h"
 #include "core/game/irisfade.h"
 #include "core/game/letterbox.h"
 #include "core/hero/hero.h"
@@ -126,8 +128,10 @@ protected:
 
 // The game's frame runs a sim frame seeded from the CRT's next draw: it runs the script, scrolls
 // the terrain a quarter second at Nocturne's speed, ends a spent lightning flash, processes the
-// set's actors and lists them again, the sim frame over.
+// set's actors and lists them again, the sim frame over. The events raised before it hold, and a
+// quarter second's timer runs out.
 TEST_F(CGameFrameTest, AnUnpausedFrameProcessesTheGame) {
+    events_.executeCommands("Open; setTimer(Wait, 0.25)");
     givenFile("world\\m1.scr", "letterbox(true)\nidle\n");
     ASSERT_TRUE(script_.loadScript("m1.scr", true));
     set_parts_.weather.createLightningStrike(-1.0F, false, session_.camera);
@@ -143,8 +147,10 @@ TEST_F(CGameFrameTest, AnUnpausedFrameProcessesTheGame) {
     set_.setActors({&probe});
     // The set reads the frame's time from its own game.
     set_parts_.classes.getGame().slamDT(kQuarterSecond);
+    game_.slamDT(kQuarterSecond);
     game_.is_paused = false;
     game_.processFrame(session_);
+    EXPECT_TRUE(events_.evaluateCondition("open & !wait"));
     EXPECT_EQ(game_.is_processing, 0);
     EXPECT_THAT(set_.getActors(), ::testing::ElementsAre(&hero()));
     game_.is_processing = 1;
@@ -154,6 +160,24 @@ TEST_F(CGameFrameTest, AnUnpausedFrameProcessesTheGame) {
     actor_.setRandomSeed(seed);
     EXPECT_EQ(drawn, actor_.getRandomFloatFromRange(0.0F, 1.0F));
     EXPECT_EQ(game_.letterbox_mode, ELetterbox::On);
+}
+
+// The decomp's AUTOMAP: while its screen is open, the world holds still.
+TEST_F(CGameFrameTest, TheWorldHoldsStillWhileTheAutomapsScreenIsOpen) {
+    openTheAutomap();
+    CTestActor probe{kTestBaseType};
+    int processed = 0;
+    probe.onProcess([&processed](float /*delta_time*/) { ++processed; });
+    set_.setActors({&probe});
+    // The set reads the frame's time from its own game.
+    set_parts_.classes.getGame().slamDT(kQuarterSecond);
+    game_.is_paused = false;
+    game_.processFrame(session_);
+    EXPECT_EQ(processed, 0);
+    EXPECT_TRUE(set_parts_.automap.closeOnCancel());
+    set_.setActors({&probe});
+    game_.processFrame(session_);
+    EXPECT_EQ(processed, 1);
 }
 
 // The frame draws the scene, whose beginning forgets the rectangles marked before it.
@@ -524,6 +548,34 @@ TEST_F(CGameFrameDebugTest, TheEditorsMemoryLineIsTheHeapsAccount) {
     EXPECT_EQ(pixels(), shown);
 }
 
+// The decomp's AUTOMAP: the map key opens its screen, which covers the scene.
+TEST_F(CGameFrameDebugTest, TheMapKeyOpensTheAutomapsScreenOverTheFrame) {
+    givenTheAutomap();
+    game_.is_paused = false;
+    frameWith(game_.controls.getBindings(EGameAction::Map).front().code);
+    EXPECT_TRUE(set_parts_.automap.isOpen());
+    EXPECT_EQ(std::ranges::count(pixels(), kScene), 0);
+}
+
+// Paused, with the option off or with the hero dead the key leaves the screen shut, and the map
+// still keeps what the hero sees: the one cube it stands in.
+TEST_F(CGameFrameDebugTest, TheAutomapsScreenStaysShutWhenTheHeroHasNoSay) {
+    givenTheAutomap();
+    const EInputCodeType map = game_.controls.getBindings(EGameAction::Map).front().code;
+    frameWith(map);
+    EXPECT_FALSE(set_parts_.automap.isOpen());
+    game_.is_paused = false;
+    game_.automap = 0;
+    frameWith(map);
+    EXPECT_FALSE(set_parts_.automap.isOpen());
+    game_.automap = 1;
+    static_cast<CTestHero &>(hero()).death_state = EDeathState::DEATH_STATE_DEAD;
+    frameWith(map);
+    EXPECT_FALSE(set_parts_.automap.isOpen());
+    EXPECT_THAT(common::required(set_parts_.automap.save(), "map").lines,
+                ::testing::ElementsAre("map.geo", "1,1,1,0", "0 1"));
+}
+
 // The pointer is in the middle, inside the border's ring.
 TEST_F(CGameFrameDebugTest, TheFrameHasABlackBorderTwoPixelsWide) {
     ON_CALL(raw_input_, getMouseX()).WillByDefault(Return(kWidth / 2));
@@ -650,6 +702,17 @@ TEST_F(CGameKeysHelpTest, ItListsTheHotkeysThenTheGamesRows) {
     const std::vector<std::uint32_t> shown = helpShown();
     std::vector<std::string> lines(kHotkeyLines.begin(), kHotkeyLines.end());
     lines.insert(lines.end(), {"Up = Forward", "LeftShift = Walk", "1 = Cycle pistols"});
+    EXPECT_EQ(drawnInsteadOfTheHelp(lines), shown);
+}
+
+// The automap turned off leaves its Map row out.
+TEST_F(CGameKeysHelpTest, TheAutomapTurnedOffLeavesTheMapOut) {
+    game_.automap = 0;
+    givenRows({{.action = "map", .label = "Map", .help = {}},
+               {.action = "walk", .label = "Forward", .help = {}}});
+    const std::vector<std::uint32_t> shown = helpShown();
+    std::vector<std::string> lines(kHotkeyLines.begin(), kHotkeyLines.end());
+    lines.emplace_back("Up = Forward");
     EXPECT_EQ(drawnInsteadOfTheHelp(lines), shown);
 }
 

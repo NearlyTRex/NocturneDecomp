@@ -1,0 +1,167 @@
+#include "common/math/vector3f.h"
+#include "core/actor/demonactor.h"
+#include "core/dcamera/fog.h"
+#include "core/game/game.h"
+#include "core/npc/npc.h"
+#include "core/platfrm/platform.h"
+#include "core/skeleton/deformablemodelinstance.h"
+#include "tests/mocks/core/drawncharacterfixture.h"
+#include "tests/mocks/core/notportedcalls.h"
+#include "tests/mocks/core/testactor.h"
+#include "tests/mocks/core/testfieldsarchive.h"
+#include "tests/mocks/core/testhero.h"
+
+#include <gmock/gmock.h>
+#include <gtest/gtest.h>
+
+#include <array>
+#include <string_view>
+
+namespace nocturne::core {
+namespace {
+
+constexpr float kFrame = 0.1F;
+// Shorter than a motion's one frame at 30 a second, so the motion doesn't end.
+constexpr float kShortStep = 0.01F;
+
+// A priest standing, walking, dying and dead, a hero beside it, on ground at 0.
+class CNPCProcessTest : public CDrawnModelledCharacterFixture<CNPC> {
+protected:
+    static constexpr auto kMotions =
+        std::to_array<std::string_view>({"stand", "walk", "die_front", "Dead"});
+
+    CNPCProcessTest() {
+        first_motion_in_state_zero_ = true;
+        givenDrawableModel("priest.dfm", {}, kMotions);
+        character_.setup();
+        game_parts_.getGame().slamDT(kFrame);
+        actor_set_.setGround(0.0F, nullptr, {.y = 1.0F});
+        actor_mission_.setHeroes({&hero_});
+    }
+
+    void play(std::string_view motion) {
+        character_.getModel().jumpToMotionByName(motion, 0.0F);
+    }
+
+    [[nodiscard]] const common::CVector3f &position() const {
+        return character_.getLocation().position;
+    }
+
+    CTestHero hero_{classes_};
+};
+
+// With no hero near, it waits where it is, even in the air.
+TEST_F(CNPCProcessTest, AnNPCWithNoHeroNearWaits) {
+    hero_.setLocation({.position = {.x = 1000.0F}});
+    character_.setLocation({.position = {.y = 5.0F}});
+    character_.process(kFrame);
+    EXPECT_EQ(position().y, 5.0F);
+    EXPECT_TRUE(actor_set_.getSweeps().empty());
+}
+
+// Standing on its ground, it stays there, still.
+TEST_F(CNPCProcessTest, AnNPCOnItsGroundStaysOnIt) {
+    character_.process(kFrame);
+    EXPECT_EQ(position().y, 0.0F);
+    EXPECT_TRUE(actor_set_.getSweeps().empty());
+    EXPECT_EQ(actor_set_.getInits(), 1);
+    EXPECT_THAT(character_.getVelocity(), ::testing::FieldsAre(0.0F, 0.0F, 0.0F));
+}
+
+// Above it, it falls 32 units a second faster each second.
+TEST_F(CNPCProcessTest, AnNPCAboveItsGroundFalls) {
+    character_.setLocation({.position = {.y = 5.0F}});
+    character_.process(kFrame);
+    EXPECT_FLOAT_EQ(position().y, 4.68F);
+    EXPECT_NEAR(character_.getVelocity().y, -3.2F, 1e-5F);
+    EXPECT_EQ(actor_set_.getSweeps().size(), 1U);
+}
+
+// Its move for the frame is taken with it, and cleared.
+TEST_F(CNPCProcessTest, AnNPCIsMovedByItsMoveForTheFrame) {
+    character_.process(kFrame);
+    character_.setPositionDelta({.x = 1.0F});
+    character_.process(kFrame);
+    EXPECT_THAT(character_.getPositionDelta(), ::testing::FieldsAre(0.0F, 0.0F, 0.0F));
+}
+
+// Seen standing in fog below freezing, it would breathe.
+TEST_F(CNPCProcessTest, AnNPCSeenStandingInTheColdBreathes) {
+    actor_set_.setActiveFog(CFakeActorSet::fogAt(20.0F));
+    character_.process(kFrame);
+    ASSERT_EQ(character_.renderOpaque(render_owners_), 1);
+    play("walk");
+    character_.process(kFrame);
+    play("stand");
+    expectEachQuitsNotPorted("CCharacter",
+                             {{"processSmoking", [this] { character_.process(kFrame); }}});
+}
+
+TEST_F(CNPCProcessTest, AnNPCSeenInTheWarmDoesntBreathe) {
+    ASSERT_EQ(character_.renderOpaque(render_owners_), 1);
+    character_.process(kFrame);
+    EXPECT_EQ(position().y, 0.0F);
+}
+
+// Unseen, its cloth swings only while it is dying; a step short of its motion's end keeps it so.
+TEST_F(CNPCProcessTest, AnUnseenNPCsClothSwingsOnlyWhileItIsDying) {
+    play("die_front");
+    character_.process(kShortStep);
+    EXPECT_EQ(character_.getDeathState(), EDeathState::DEATH_STATE_DYING);
+}
+
+// Dead in the mission, off a platform, it would leave its blood pool; one not yet made in the
+// mission, and one lying on a platform, don't.
+TEST_F(CNPCProcessTest, ADeadNPCWouldLeaveItsBloodPool) {
+    play("Dead");
+    character_.process(kShortStep);
+    CPlatform platform{classes_};
+    actor_set_.setGround(0.0F, &platform, {.y = 1.0F});
+    common::CVector3f place;
+    common::CVector3f turn;
+    character_.setPositionAndOrientation(&place, &turn);
+    character_.setLifecycleState(EActorLifecycleState::kCreated);
+    play("Dead");
+    character_.process(kShortStep);
+    ASSERT_EQ(character_.getStandingPlatform(), &platform);
+    actor_set_.setGround(0.0F, nullptr, {.y = 1.0F});
+    play("Dead");
+    expectEachQuitsNotPorted("CNPC",
+                             {{"the blood pool", [this] { character_.process(kShortStep); }}});
+}
+
+// One that has left its pool leaves no other.
+TEST_F(CNPCProcessTest, ADeadNPCThatLeftItsBloodPoolLeavesNoOther) {
+    CTestFieldsArchive archive(character_, CNPC::kType, 5,
+                               "75\n\"priest.dfm\"\n{\n0,0\n}\n0\n1 // poolMe\n");
+    character_.archive(archive.get());
+    ASSERT_TRUE(character_.hasLeftBloodPool());
+    character_.setup();
+    character_.setLocation({});
+    play("Dead");
+    character_.setLifecycleState(EActorLifecycleState::kCreated);
+    character_.process(kShortStep);
+    EXPECT_EQ(character_.getDeathState(), EDeathState::DEATH_STATE_DEAD);
+}
+
+// Carrying something, it can't be posed yet.
+TEST_F(CNPCProcessTest, AnNPCCarryingSomethingQuits) {
+    character_.process(kFrame);
+    CTestActor crate(kTestBaseType);
+    crate.setActorName("Crate");
+    CTestFieldsArchive archive(
+        character_, CNPC::kType, 5,
+        "50\n2\n1\n\"Crate\"\n0\n\"(none)\"\n\"\"\n\"(none)\"\n0\n{\n0\n}\n1.5\n"
+        "2\n\"The Mob\"\n80\n\"priest.dfm\"\n{\n0,0\n}\n0\n0\n");
+    archive.getClasses().setSavedVersion(CCharacter::kType, 6);
+    archive.addActor(crate);
+    character_.archive(archive.get());
+    ASSERT_TRUE(character_.isCarryingAnything());
+    character_.getModel().preCache();
+    character_.setLocation({});
+    expectEachQuitsNotPorted("CCharacter",
+                             {{"updateCarriedObjects", [this] { character_.process(kFrame); }}});
+}
+
+} // namespace
+} // namespace nocturne::core

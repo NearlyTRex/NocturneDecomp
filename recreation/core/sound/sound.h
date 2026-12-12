@@ -2,6 +2,7 @@
 
 #include "common/fwd.h"
 #include "common/math/vector3f.h"
+#include "core/actor/actorsounds.h"
 #include "core/fwd.h"
 #include "engine/fwd.h"
 #include "platform/fwd.h"
@@ -41,7 +42,7 @@ struct SSoundScene {
 };
 
 // The game's sounds, played through the sound system it shuts down when it goes.
-class CSound {
+class CSound : public IActorSounds {
 public:
     // The sound system's channels, as the game plays on them.
     static constexpr int kEffectsChannel = 0;
@@ -51,7 +52,7 @@ public:
     static constexpr int kAmbientChannel = 3;
 
     explicit CSound(SSoundOwners owners);
-    ~CSound();
+    ~CSound() override;
     CSound(const CSound &) = delete;
     CSound &operator=(const CSound &) = delete;
     CSound(CSound &&) = delete;
@@ -95,16 +96,24 @@ public:
     // otherwise, then "@volume" and "*pitch" in either order. A bad range or modifier is fatal;
     // 0 when muted, unnamed, or when no file matches, which the console reports.
     std::uint32_t playSound(std::string_view sound_name);
-    std::uint32_t playActorSound(CDemonActor *actor, char *sound_name, common::CVector3f *position);
+    // As playSound, where the point is as it starts.
+    std::uint32_t playActorSound(const CDemonActor *actor, std::string_view sound_name,
+                                 const common::CVector3f &position) override;
     // As playSound, positioned where the tracker points as it moves.
-    std::uint32_t playTrackedActorSound(std::string_view sound_name,
-                                        const common::CVector3f *position_tracker);
-    std::uint32_t playActorPositionalSoundWithDelay(CDemonActor *actor, char *sound_name,
-                                                    common::CVector3f *position, float delay);
-    std::uint32_t playTrackedActorSoundWithDelay(CDemonActor *actor, char *sound_name,
-                                                 common::CVector3f *position_tracker, float delay);
-    [[nodiscard]] bool isSoundPlaying(std::uint32_t sfx_handle);
-    void killSound(std::uint32_t sfx_handle);
+    std::uint32_t playTrackedActorSound(const CDemonActor *actor, std::string_view sound_name,
+                                        const common::CVector3f *position_tracker) override;
+    // Each as above, heard delay seconds later.
+    std::uint32_t playActorPositionalSoundWithDelay(const CDemonActor *actor,
+                                                    std::string_view sound_name,
+                                                    const common::CVector3f &position,
+                                                    float delay) override;
+    std::uint32_t playTrackedActorSoundWithDelay(const CDemonActor *actor,
+                                                 std::string_view sound_name,
+                                                 const common::CVector3f *position_tracker,
+                                                 float delay) override;
+    void unbindActorSounds(const CDemonActor &actor) override;
+    [[nodiscard]] bool isSoundPlaying(std::uint32_t sfx_handle) override;
+    void killSound(std::uint32_t sfx_handle) override;
     // In seconds, the name ending at an '@', a '*' or whitespace; -1 when there is no such sound.
     [[nodiscard]] float getSoundDuration(std::string_view sound_name);
     void setReverbPreset(int index);
@@ -124,8 +133,10 @@ private:
     void reportMusic(float seconds) const;
     // The menu music at the output's rate, the output opened for it.
     void startMenuMusic();
-    // At position, or with a tracker, at the tracker's point offset by it.
-    std::uint32_t playSfxInternal(std::string_view sound_name, const common::CVector3f &position,
+    // At position, or with a tracker, at the tracker's point offset by it; the user data is
+    // whoever started it.
+    std::uint32_t playSfxInternal(const void *user_data, std::string_view sound_name,
+                                  const common::CVector3f &position,
                                   const common::CVector3f *position_tracker, std::uint32_t flags);
     // The vehicle's sounds: inside or outside it, tested again as the camera changes, the outside
     // heard only outside, its rumble louder outside, and a noise going by now and then.

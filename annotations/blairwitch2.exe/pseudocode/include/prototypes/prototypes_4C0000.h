@@ -159,7 +159,7 @@ int __cdecl core_grave_cpp_CGrave_renderOpaque_FUN_004ca290(CGrave *this_ptr);
 void __cdecl core_grave_cpp_CGrave_renderBackground_FUN_004ca340(CGrave *this_ptr,int layer_flag);
 void __cdecl core_grave_cpp_CGrave_startAnimation_FUN_004ca3e0(CGrave *this_ptr);
 void __cdecl core_grave_cpp_CGrave_archive_FUN_004ca440(CGrave *this_ptr);
-CBoundingBox3D * __cdecl core_grave_cpp_CGrave_getBoundingBox_FUN_004ca540(CGrave *this_ptr,CBoundingBox3D *out_box);
+CBoundingBox3D * __stack_esi core_grave_cpp_CGrave_getBoundingBox_FUN_004ca540(CGrave *this_ptr,CBoundingBox3D *out_box);
 ECollisionType __cdecl core_grave_cpp_CGrave_getCollisionType_FUN_004ca650(CGrave *this_ptr,SCollisionInfo *collision_info);
 CGrave * __cdecl core_grave_cpp_CGrave_dtor_FUN_004ca660(CGrave *this_ptr,uint flags);
 void __cdecl core_ground_cpp_staticInit_FUN_004ca6b0(void);
@@ -252,7 +252,7 @@ void __cdecl core_hero_cpp_CHero_stopNearbyInteraction_FUN_004cfad0(CHero *this_
 int __cdecl core_hero_cpp_CHero_findItemUseTarget_FUN_004cfb00(CHero *this_ptr);
 int __cdecl core_hero_cpp_CHero_tryUseSelectedItem_FUN_004cfc80(CHero *this_ptr);
 bool __cdecl core_hero_cpp_CHero_tryPickupActorOfClass_FUN_004cfd60(CHero *this_ptr,char *class_name);
-int __cdecl core_hero_cpp_CHero_canLookAt_FUN_004cfe80(CHero *this_ptr);
+int __cdecl core_hero_cpp_CHero_isInMotion_FUN_004cfe80(CHero *this_ptr);
 void __cdecl core_hero_cpp_CHero_executeObjectPickup_FUN_004cff50(CHero *this_ptr,int hand_index);
 void __cdecl core_hero_cpp_CHero_addCarriedItemToInventory_FUN_004cff90(CHero *this_ptr,int hand_index);
 

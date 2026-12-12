@@ -1366,7 +1366,7 @@ LAB_0059518b:
                     pCVar20 = pCVar20 + iVar4 * iVar16;
                     do {
                       core_xform_cpp_matrixToQuaternion_FUN_005f7420
-                                ((CMatrix3x3f *)&local_748c.bones[local_60].world_matrix,&local_214);
+                                (&local_748c.bones[local_60].world_matrix,&local_214);
                       *pCVar20 = local_214;
                       local_60 = local_60 + 1;
                       pCVar20 = pCVar20 + 1;
@@ -1400,7 +1400,7 @@ LAB_0059518b:
                       core_xform_cpp_multiplyMatrix3x4_FUN_005f4f10
                                 (&local_748c.bones[local_5c].world_matrix,&local_374,&local_314);
                       core_xform_cpp_matrixToQuaternion_FUN_005f7420
-                                ((CMatrix3x3f *)&local_314,&local_224);
+                                (&local_314,&local_224);
                       *pCVar20 = local_224;
                       local_5c = local_5c + 1;
                       pCVar20 = pCVar20 + 1;

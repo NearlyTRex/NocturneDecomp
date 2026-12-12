@@ -7,6 +7,7 @@
 #include "tests/mocks/common/vector3fequal.h"
 #include "tests/mocks/core/mockeventconditions.h"
 #include "tests/mocks/core/notportedcalls.h"
+#include "tests/mocks/core/renderownersstandin.h"
 #include "tests/mocks/core/testactor.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/core/testheroarchive.h"
@@ -42,8 +43,10 @@ TEST(CStranger, Constructors) {
 TEST(CStranger, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CStranger::setup), void (CStranger::*)()>);
     static_assert(std::is_same_v<decltype(&CStranger::process), void (CStranger::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CStranger::renderOpaque), int (CStranger::*)()>);
-    static_assert(std::is_same_v<decltype(&CStranger::renderTransparent), int (CStranger::*)()>);
+    static_assert(std::is_same_v<decltype(&CStranger::renderOpaque),
+                                 int (CStranger::*)(const SActorRenderOwners &)>);
+    static_assert(std::is_same_v<decltype(&CStranger::renderTransparent),
+                                 int (CStranger::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CStranger::setPositionAndOrientation),
                                  void (CStranger::*)(common::CVector3f *, common::CVector3f *)>);
     static_assert(std::is_same_v<decltype(&CStranger::drop),
@@ -80,9 +83,10 @@ TEST(CStranger, ItsRecordIsAVersionNineHeroThatMissionsCanCreate) {
 
 TEST(CStranger, TheStrangerHasNothingInHandAndNothingPendingUntilToldOtherwise) {
     CTestClasses classes;
-    const CStranger hero(classes.get());
+    CStranger hero(classes.get());
     EXPECT_EQ(hero.getLadderToDescend(), nullptr);
     EXPECT_FALSE(hero.areGunsDrawn());
+    EXPECT_EQ(hero.isWeaponDrawn(), 0);
     EXPECT_EQ(hero.getWeapon(), nullptr);
     EXPECT_EQ(hero.getActionPending(), 0);
     EXPECT_EQ(hero.getLayerActionIndex(), 0);
@@ -119,6 +123,7 @@ TEST_F(CStrangerArchiveTest, TheStrangerIsReadWithAllItsFields) {
     read(archive);
     EXPECT_EQ(hero_.getLadderToDescend(), &ladder_);
     EXPECT_TRUE(hero_.areGunsDrawn());
+    EXPECT_EQ(hero_.isWeaponDrawn(), 1);
     EXPECT_EQ(hero_.getWeapon(), &gun_);
     EXPECT_EQ(hero_.getActionPending(), 5);
     EXPECT_EQ(hero_.getLayerActionIndex(), 2);
@@ -188,6 +193,28 @@ TEST_F(CStrangerArchiveTest, AVersionOneStrangerHasOnlyAHerosFields) {
     EXPECT_EQ(hero_.getLadderToDescend(), nullptr);
 }
 
+// With the transparent actors, the weapon in his hands is drawn after his body, whatever either
+// drew.
+TEST_F(CStrangerArchiveTest, HisWeaponIsDrawnWithTheTransparentActors) {
+    int drawn = 0;
+    gun_.onRenderTransparent([&drawn] {
+        ++drawn;
+        return 0;
+    });
+    CTestHeroArchive archive(hero_, CStranger::kType, 9,
+                             "\"Ladder\" // ladderToDescend\n1 // gunsDrawn\n\"Gun\" // weapon\n"
+                             "5 // actionPending\n2 // layerActionIndex\n0.5 // layerActionT\n");
+    read(archive);
+    EXPECT_EQ(hero_.renderTransparent(CRenderOwnersStandIn().get()), 1);
+    EXPECT_EQ(drawn, 1);
+}
+
+TEST(CStranger, EmptyHandedHeIsDrawnWithTheTransparentActors) {
+    CTestClasses classes;
+    CStranger hero(classes.get());
+    EXPECT_EQ(hero.renderTransparent(CRenderOwnersStandIn().get()), 1);
+}
+
 TEST(CStranger, HeDiesAsACharacterDoes) {
     CTestClasses classes;
     CStranger hero(classes.get());
@@ -221,8 +248,6 @@ TEST(CStranger, TheFunctionsNotPortedYetQuit) {
     CStranger hero(classes.get());
     const NotPortedCalls calls = {
         {"process", [&] { hero.process(0.0F); }},
-        {"renderOpaque", [&] { static_cast<void>(hero.renderOpaque()); }},
-        {"renderTransparent", [&] { static_cast<void>(hero.renderTransparent()); }},
         {"drop", [&] { hero.drop(nullptr, nullptr); }},
         {"getGrabbed", [&] { static_cast<void>(hero.getGrabbed(nullptr, 0)); }},
         {"processDamage", [&] { hero.processDamage(nullptr); }},
@@ -230,9 +255,8 @@ TEST(CStranger, TheFunctionsNotPortedYetQuit) {
         {"getCarryObjToBodyXForm",
          [&] { static_cast<void>(hero.getCarryObjToBodyXForm(0, nullptr)); }},
         {"drawWeapon", [&] { hero.drawWeapon(0); }},
-        {"isWeaponDrawn", [&] { static_cast<void>(hero.isWeaponDrawn()); }},
     };
-    EXPECT_EQ(calls.size(), 10U);
+    EXPECT_EQ(calls.size(), 7U);
     expectEachQuitsNotPorted("CStranger", calls);
 }
 

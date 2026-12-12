@@ -30,7 +30,7 @@ TEST(CMansionPuzzleCircle, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CMansionPuzzleCircle::process),
                                  void (CMansionPuzzleCircle::*)(float)>);
     static_assert(std::is_same_v<decltype(&CMansionPuzzleCircle::renderOpaque),
-                                 int (CMansionPuzzleCircle::*)()>);
+                                 int (CMansionPuzzleCircle::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CMansionPuzzleCircle::getBoundingBox),
                                  CBoundingBox3D *(CMansionPuzzleCircle::*)(CBoundingBox3D *)>);
     static_assert(std::is_same_v<decltype(&CMansionPuzzleCircle::getCollisionType),

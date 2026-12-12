@@ -12,9 +12,9 @@ namespace nocturne::core {
 
 // The enhanced game's Gameplay options: the settings that are neither display nor device, moved
 // from the Graphics and Control Options of the original so that each page fits under the logo.
-// Always run, aiming, auto health, subtitles, the text and menu fonts, and the rating; then a
-// game with difficulties' puzzle and combat difficulty, which BW1 listed on its Options page and
-// only showed.
+// Always run, aiming, auto health, autosave, a game with an automap's automap, subtitles, the text
+// and menu fonts, and the rating; then a game with difficulties' puzzle and combat difficulty,
+// which BW1 listed on its Options page and only showed.
 class CGameplayPage final : public CMenuPage {
 public:
     CGameplayPage(CMenu &menu, const SMenuOwners &owners);

@@ -1,6 +1,7 @@
 #include "core/actor/demonactor.h"
 #include "core/actor/demonactortype.h"
 #include "core/baron/baronweapon.h"
+#include "tests/mocks/core/keyframedactorfixture.h"
 #include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/testclasses.h"
 
@@ -31,7 +32,8 @@ TEST(CBaronWeapon, Constructors) {
 TEST(CBaronWeapon, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CBaronWeapon::setup), void (CBaronWeapon::*)()>);
     static_assert(std::is_same_v<decltype(&CBaronWeapon::process), void (CBaronWeapon::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CBaronWeapon::renderOpaque), int (CBaronWeapon::*)()>);
+    static_assert(std::is_same_v<decltype(&CBaronWeapon::renderOpaque),
+                                 int (CBaronWeapon::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CBaronWeapon::getActorType),
                                  const CDemonActorType &(CBaronWeapon::*)() const>);
     static_assert(
@@ -57,13 +59,29 @@ TEST(CBaronWeapon, TheFunctionsNotPortedYetQuit) {
     const NotPortedCalls calls = {
         {"setup", [&] { weapon.setup(); }},
         {"process", [&] { weapon.process(0.0F); }},
-        {"renderOpaque", [&] { static_cast<void>(weapon.renderOpaque()); }},
         {"setWeaponState", [&] { weapon.setWeaponState(0); }},
         {"fire", [&] { static_cast<void>(weapon.fire()); }},
         {"isReadyToFire", [&] { static_cast<void>(weapon.isReadyToFire()); }},
         {"renderAimBeam", [&] { weapon.renderAimBeam(); }},
     };
     expectEachQuitsNotPorted("CBaronWeapon", calls);
+}
+
+// Its own setup is not ported, so the test finds its model and puts it in view.
+class CBaronWeaponDrawTest : public CKeyFramedActorFixture {
+protected:
+    CBaronWeaponDrawTest() {
+        weapon_.getModel().preCache();
+        placeInView(weapon_);
+        vertex_buffer_[0].r = kUnlit;
+    }
+
+    CBaronWeapon weapon_{classes_.get()};
+};
+
+TEST_F(CBaronWeaponDrawTest, ItIsDrawnAsAWeapon) {
+    EXPECT_EQ(weapon_.renderOpaque(render_owners_), 1);
+    EXPECT_TRUE(drawn());
 }
 
 } // namespace

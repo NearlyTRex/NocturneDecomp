@@ -73,6 +73,36 @@ end_line = "end"
 marker = "\\"
 heading = "b"
 
+# The act's stats as Nocturne shows them; nothing prompts, as nothing waits
+[menu.act_stats.standard]
+lines = ["time", "kills"]
+image = "stats"
+fit = "keep_aspect"
+font = "theme"
+column_left = 448
+column_right = 639
+top = 240
+wrap_width = 192
+prompt_right = 639
+prompt_foot = 475
+text_colour = 0xf8
+shadow_colour = 0
+
+# The game's stats as Nocturne shows them once an act is finished
+[menu.act_stats.total]
+lines = ["total_time", "total_kills"]
+image = "stats"
+fit = "keep_aspect"
+font = "theme"
+column_left = 448
+column_right = 639
+top = 240
+wrap_width = 192
+prompt_right = 639
+prompt_foot = 475
+text_colour = 0xf8
+shadow_colour = 0
+
 [menu.startup]
 fit = "keep_aspect"
 picture_alpha = 0x8000
@@ -239,6 +269,29 @@ steps_per_frame = 1551
 # A dead hero's screen closes on them after four seconds, unless Enter ends the session first
 [features.death]
 fades = true
+
+# A chained mission goes straight on once it has started
+[features.next_mission]
+continue = "none"
+
+# An act a script finishes shows the game's stats until a key; the credits come straight on, and
+# the game's stats after them
+[features.finished_act]
+act_stats = "total"
+stats_after_credits = true
+
+# A torch drawing its corona plays env-torch.wav
+[features.flame]
+torch_sound = "env-torch.wav"
+
+# ==================================================================================================
+# sets: what each set is in the game's terms, by its file's stem; default for the sets without
+# their own
+# ==================================================================================================
+
+# A mission that ends in any set and chains on shows the act's stats
+[sets.default]
+act_stats = "standard"
 
 # ==================================================================================================
 # weapons: each weapon the missions place or the cheats give, by its class and model. The
@@ -872,6 +925,8 @@ gameplay_aiming_kindof_auto = "Aiming : Kindof auto"
 gameplay_aiming_manual = "Aiming : Manual"
 gameplay_auto_health_on = "Auto use health : On"
 gameplay_auto_health_off = "Auto use health : Off"
+gameplay_autosave_on = "Autosave : On"
+gameplay_autosave_off = "Autosave : Off"
 gameplay_subtitles_on = "Subtitles : On"
 gameplay_subtitles_off = "Subtitles : Off"
 gameplay_text_font = "Text font : "

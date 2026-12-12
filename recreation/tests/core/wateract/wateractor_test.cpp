@@ -27,8 +27,8 @@ TEST(CWaterActor, Constructors) {
 TEST(CWaterActor, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CWaterActor::setup), void (CWaterActor::*)()>);
     static_assert(std::is_same_v<decltype(&CWaterActor::process), void (CWaterActor::*)(float)>);
-    static_assert(
-        std::is_same_v<decltype(&CWaterActor::renderTransparent), int (CWaterActor::*)()>);
+    static_assert(std::is_same_v<decltype(&CWaterActor::renderTransparent),
+                                 int (CWaterActor::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CWaterActor::getBoundingBox),
                                  CBoundingBox3D *(CWaterActor::*)(CBoundingBox3D *)>);
     static_assert(std::is_same_v<decltype(&CWaterActor::getCollisionType),

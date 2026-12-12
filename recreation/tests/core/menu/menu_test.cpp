@@ -3,6 +3,7 @@
 #include "core/actor/actor.h"
 #include "core/dfont/dfont.h"
 #include "core/game/game.h"
+#include "core/game/saveslots.h"
 #include "core/inivar/inivar.h"
 #include "core/menu/attractmovies.h"
 #include "core/menu/menu.h"
@@ -30,9 +31,12 @@
 #include "shape/edittool/edcontrols.h"
 #include "shape/edittool/editortools.h"
 #include "shape/edittool/picklist.h"
+#include "shape/edittool/strlist.h"
 #include "support/newmsg/newmsg.h"
+#include "tests/mocks/core/fakeactormission.h"
 #include "tests/mocks/core/gameparts.h"
 #include "tests/mocks/core/menufontfiles.h"
+#include "tests/mocks/core/mockactorsounds.h"
 #include "tests/mocks/core/mockdeformablemodels.h"
 #include "tests/mocks/core/mockeventconditions.h"
 #include "tests/mocks/core/mockkeyframedmodels.h"
@@ -56,6 +60,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <ctime>
 #include <memory>
 #include <optional>
 #include <span>
@@ -248,7 +253,10 @@ protected:
     ::testing::NiceMock<MockDeformableModels> models_;
     ::testing::NiceMock<MockKeyFramedModels> keyframed_models_;
     ::testing::NiceMock<MockEventConditions> actor_events_;
-    CActor actor_{game_, crt_random_, models_, keyframed_models_, actor_events_};
+    CFakeActorMission actor_mission_;
+    ::testing::NiceMock<MockActorSounds> actor_sounds_;
+    CActor actor_{game_, crt_random_,    models_, keyframed_models_, actor_events_,
+                  set_,  actor_mission_, sound_,  actor_sounds_};
     engine::CMenuInput menu_input_{keys_, game_parts_.getGamepad().input};
     engine::CPod pod_{file_system_, dosio_};
     CSound game_sound_{{.sound_main = sound_,
@@ -279,6 +287,12 @@ protected:
                                              .three_d = three_d_,
                                              .screen = screen_};
     CAttractMovies attract_movies_{clock_};
+    shape::CStrList::LocalTime local_time_ = [](std::time_t) { return std::tm{}; };
+    CSaveSlots save_slots_{{.file_system = file_system_,
+                            .dosio = dosio_,
+                            .local_time = local_time_,
+                            .messages = messages_,
+                            .content = engine::getShippedGameContent()}};
     CMenu menu_{{.dosio = dosio_,
                  .screen = screen_,
                  .special = special_,
@@ -306,7 +320,9 @@ protected:
                  .build_version = "X",
                  .attract_movies = attract_movies_,
                  .play_movie = {},
-                 .show_chapter_select = {}}};
+                 .show_chapter_select = {},
+                 .save_slots = save_slots_,
+                 .load_game = {}}};
 };
 
 using CMenuTest = CMenuFixture<kWidth>;

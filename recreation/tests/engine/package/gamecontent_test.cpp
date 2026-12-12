@@ -50,8 +50,11 @@ TEST(GameContent, ALaterPackagesValuesWinAndUnsetOnesLeaveTheEarlier) {
     base.iris = SIris{.opens_session = false, .black_frames = 3};
     base.battery = SBattery{.gauge = false};
     base.flashlight = SFlashlight{.options = false};
+    base.flame = SFlame{.torch_sound = "env-torch.wav"};
     base.script = SScriptRun{.steps_per_frame = 1551};
     base.death = SDeath{.fades = false};
+    base.automap = SAutomap{.completion_percent = 50};
+    base.automap_look = SAutomapLook{.margin = 3};
     base.health_bar = SHealthBar{.place = {.anchor = EHudAnchor::TopLeft, .x = 1, .y = 2}};
     base.inventory_panel = SInventoryPanel{.place = {.anchor = EHudAnchor::Top, .x = 1, .y = 2}};
     base.inventory_detail_view = true;
@@ -81,8 +84,11 @@ TEST(GameContent, ALaterPackagesValuesWinAndUnsetOnesLeaveTheEarlier) {
     EXPECT_EQ(merged.iris, base.iris);
     EXPECT_EQ(merged.battery, base.battery);
     EXPECT_EQ(merged.flashlight, base.flashlight);
+    EXPECT_EQ(merged.flame, base.flame);
     EXPECT_EQ(merged.script, base.script);
     EXPECT_EQ(merged.death, base.death);
+    EXPECT_EQ(merged.automap, base.automap);
+    EXPECT_EQ(merged.automap_look, base.automap_look);
     EXPECT_EQ(merged.health_bar, base.health_bar);
     EXPECT_EQ(merged.inventory_panel, base.inventory_panel);
     EXPECT_EQ(merged.inventory_detail_view, base.inventory_detail_view);
@@ -166,6 +172,91 @@ TEST(GameContent, AStoryNamingWhatNoPackageHasIsNoted) {
                 ElementsAre("the story unpictured names a loading picture gone no package has",
                             "the story needy needs a story absent no package has, so it isn't "
                             "listed"));
+}
+
+SActStats layout(std::string id) {
+    SActStats stats;
+    stats.id = std::move(id);
+    return stats;
+}
+
+// A later package's set replaces the one with its name in any case, and its layout the one with
+// its id; new ones go at the end.
+TEST(GameContent, SetsMergeByNameIgnoringCaseAndLayoutsById) {
+    SGameContent base;
+    base.sets = {{.id = "hq", .act_stats = std::nullopt}, {.id = "town", .act_stats = "a"}};
+    base.act_stats = {layout("a"), layout("b")};
+    SGameContent mod;
+    mod.sets = {{.id = "HQ", .act_stats = "b"}, {.id = "hub", .act_stats = std::nullopt}};
+    SActStats wider = layout("a");
+    wider.wrap_width = 2;
+    mod.act_stats = {wider};
+    const SGameContent merged = merge({&base, &mod}).content;
+    EXPECT_EQ(merged.sets, (std::vector<SSetMeaning>{{.id = "HQ", .act_stats = "b"},
+                                                     {.id = "town", .act_stats = "a"},
+                                                     {.id = "hub", .act_stats = std::nullopt}}));
+    EXPECT_EQ(merged.act_stats, (std::vector{wider, layout("b")}));
+}
+
+TEST(GameContent, ASetNamingALayoutNoPackageHasIsNoted) {
+    SGameContent content;
+    content.sets = {{.id = "hq", .act_stats = std::nullopt},
+                    {.id = "town", .act_stats = "a"},
+                    {.id = "mill", .act_stats = "gone"}};
+    content.act_stats = {layout("a")};
+    EXPECT_THAT(merge({&content}).notes,
+                ElementsAre("the set mill names act stats gone no package has"));
+}
+
+TEST(GameContent, AFinishedActNamingALayoutNoPackageHasIsNoted) {
+    SGameContent content;
+    content.act_stats = {layout("a")};
+    content.finished_act =
+        SFinishedAct{.act_stats = "a", .to_be_continued_seconds = {}, .stats_after_credits = false};
+    EXPECT_THAT(merge({&content}).notes, ::testing::IsEmpty());
+    content.finished_act = SFinishedAct{};
+    EXPECT_THAT(merge({&content}).notes, ::testing::IsEmpty());
+    SGameContent mod;
+    mod.finished_act = SFinishedAct{
+        .act_stats = "gone", .to_be_continued_seconds = 5.0, .stats_after_credits = false};
+    const SMergedGameContent merged = merge({&content, &mod});
+    EXPECT_EQ(merged.content.finished_act, mod.finished_act);
+    EXPECT_THAT(merged.notes, ElementsAre("the finished act names act stats gone no package has"));
+}
+
+// The look can come from another package than the automap's.
+TEST(GameContent, AnAutomapWithoutALookIsDroppedAndNoted) {
+    SGameContent content;
+    content.automap = SAutomap{};
+    SGameContent look;
+    look.automap_look = SAutomapLook{};
+    const SMergedGameContent merged = merge({&content, &look});
+    EXPECT_EQ(merged.content.automap, content.automap);
+    EXPECT_THAT(merged.notes, ::testing::IsEmpty());
+    const SMergedGameContent alone = merge({&content});
+    EXPECT_EQ(alone.content.automap, std::nullopt);
+    EXPECT_THAT(alone.notes,
+                ElementsAre("the automap has no [looks.automap] in any package, so the "
+                            "game has no automap"));
+}
+
+// A set's own table, its name in any case, else the default's, else none.
+TEST(GameContent, ASetsMeaningIsItsOwnOrTheDefaults) {
+    SGameContent content;
+    EXPECT_EQ(findSetMeaning(content, "hq"), nullptr);
+    content.sets = {{.id = "HQ", .act_stats = std::nullopt}};
+    EXPECT_EQ(findSetMeaning(content, "town"), nullptr);
+    EXPECT_EQ(findSetMeaning(content, "hq"), content.sets.data());
+    content.sets.push_back({.id = "Default", .act_stats = "a"});
+    EXPECT_EQ(findSetMeaning(content, "town"), &content.sets[1]);
+    EXPECT_EQ(findSetMeaning(content, "hQ"), content.sets.data());
+}
+
+TEST(GameContent, ALayoutIsFoundByItsId) {
+    SGameContent content;
+    content.act_stats = {layout("a"), layout("b")};
+    EXPECT_EQ(findActStats(content, "b"), &content.act_stats[1]);
+    EXPECT_EQ(findActStats(content, "B"), nullptr);
 }
 
 } // namespace

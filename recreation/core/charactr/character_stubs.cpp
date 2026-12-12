@@ -16,22 +16,6 @@ namespace {
 
 } // namespace
 
-int CCharacter::renderOpaque() {
-    notPorted("renderOpaque");
-}
-
-int CCharacter::renderTransparent() {
-    notPorted("renderTransparent");
-}
-
-ECollisionType CCharacter::getCollisionType(SCollisionInfo * /*collision_info*/) {
-    notPorted("getCollisionType");
-}
-
-int CCharacter::canLookAt() {
-    notPorted("canLookAt");
-}
-
 void CCharacter::drop(CDemonActor * /*carrier*/, common::CVector3f * /*drop_position*/) {
     notPorted("drop");
 }
@@ -67,10 +51,6 @@ int CCharacter::canBeGrabbed(CDemonActor * /*grabber*/, int /*grab_type*/) {
 
 int CCharacter::getGrabbed(CDemonActor * /*grabber*/, int /*grab_type*/) {
     notPorted("getGrabbed");
-}
-
-void CCharacter::releaseFromGrab() {
-    notPorted("releaseFromGrab");
 }
 
 void CCharacter::onVictimLost(CDemonActor * /*lost_actor*/) {

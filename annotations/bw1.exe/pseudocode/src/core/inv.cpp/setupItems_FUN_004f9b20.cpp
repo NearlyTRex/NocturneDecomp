@@ -10,7 +10,7 @@ void __cdecl core_inv_cpp_setupItems_FUN_004f9b20(CInventory *this_ptr)
 
 {
   CDemonActor *this_ptr_00;
-  CLightGun *pCVar1;
+  CGasMask *pCVar1;
   CGoggles *pCVar2;
   CInventory *pCVar3;
   int iVar4;
@@ -32,11 +32,11 @@ void __cdecl core_inv_cpp_setupItems_FUN_004f9b20(CInventory *this_ptr)
                            (this_ptr_00,g_CGogglesClassInfo.name_hash);
         this_ptr->goggles_ptr = pCVar2;
       }
-      if (this_ptr->light_gun_ptr == (CLightGun *)0x0) {
-        pCVar1 = (CLightGun *)
+      if (this_ptr->gas_mask_ptr == (CGasMask *)0x0) {
+        pCVar1 = (CGasMask *)
                  core_actor_cpp_castToClassHash_FUN_0040c600
                            (this_ptr_00,g_CGasMaskClassInfo.name_hash);
-        this_ptr->light_gun_ptr = pCVar1;
+        this_ptr->gas_mask_ptr = pCVar1;
       }
       iVar4 = iVar4 + 1;
       pCVar3 = (CInventory *)&pCVar3->owner;

@@ -63,7 +63,7 @@ public:
     virtual int drawPolyList(SRenderVertex *vertex_buffer,
                              const SMRGLPrimitiveQuad *const *polygons, int polygon_count,
                              int render_flags) = 0;
-    virtual int drawPolyList2(SRenderVertex *vertex_buffer, SInputFace **polygons,
+    virtual int drawPolyList2(SRenderVertex *vertex_buffer, const SInputFace *const *polygons,
                               int polygon_count, int render_flags) = 0;
     virtual int addParticle(void *particle_data, int particle_type) = 0;
     virtual int flushParticleList() = 0;

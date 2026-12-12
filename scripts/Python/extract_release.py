@@ -15,17 +15,19 @@ Windows Installer packages (an .msi and its cabinet). On a disc whose setup offe
 (Nocturne's v1.00.47 carries six), --language picks it, English when not given, and the
 default settings file setup's own script writes comes too. When a disc carries more than one
 installer, the one nearest the top is read; --installer names another. --list prints what
-would be written without writing it. Files already in the output folder are left alone and
-the run refused, unless --force.
+would be written without writing it, and --versions the version each executable and DLL in it
+gives itself (its FileVersion, as 1.00.47), reading only those out of the installer. Files
+already in the output folder are left alone and the run refused, unless --force.
 """
 
 import argparse
+import io
 import os
 import posixpath
 import sys
 import zipfile
 
-from installer_formats import iscab, mscab
+from installer_formats import iscab, mscab, pe_version
 from installer_formats.cfb import CompoundFile
 from installer_formats.errors import FormatError
 from installer_formats.msi import Database
@@ -51,6 +53,9 @@ EMBEDDED_CABINET_PREFIX = "#"
 # Folders a disc carries that the game reads but the installer leaves on the disc, and where
 # they go in the install: Nocturne's attract movies, which the recreation plays from video/.
 DISC_FOLDERS = {"AVI": "video"}
+# The files --versions reads the version resource of
+VERSIONED_SUFFIXES = (".exe", ".dll")
+NO_VERSION = "-"
 PART_SUFFIX = ".part"
 COPY_BLOCK = 1 << 20
 MEBIBYTE = 1 << 20
@@ -58,7 +63,8 @@ MEBIBYTE = 1 << 20
 
 class Plan:
     """Files to write, by path under the install folder, and the pass that writes them:
-    extract(open_output) calls open_output(path) for a handle, writes the file and closes it."""
+    extract(open_output) calls open_output(path) for a handle, writes the file and closes it.
+    A file open_output returns None for is skipped."""
 
     def __init__(self, files, extract):
         self.files = files
@@ -101,8 +107,9 @@ def _cabinet_plan(cabinet, chosen):
     def extract(open_output):
         for cab_file, path in chosen:
             out = open_output(path)
-            cabinet.extract(cab_file, out)
-            out.close()
+            if out is not None:
+                cabinet.extract(cab_file, out)
+                out.close()
 
     return Plan([(path, cab_file.size) for cab_file, path in chosen], extract)
 
@@ -211,6 +218,8 @@ def disc_folder_plan(discs):
     def extract(open_output):
         for source, path, target in copies:
             out = open_output(target)
+            if out is None:
+                continue
             with source.open(path) as handle:
                 while block := handle.read(COPY_BLOCK):
                     out.write(block)
@@ -230,7 +239,10 @@ def plan_release(discs, installer = None, language = None):
             plans.append(support)
     if language is not None and len(plans) == 1:
         raise ValueError(_one_language(language))
-    plans.append(disc_folder_plan(discs))
+    # The disc's own folders belong to the game its top installer puts in, not to the extras a
+    # disc carries in folders of their own (the Polish disc's editor, missions and theme).
+    if "/" not in path:
+        plans.append(disc_folder_plan(discs))
     seen = {}
     for plan in plans:
         for file_path, _ in plan.files:
@@ -291,6 +303,33 @@ def write_release(plans, output, force = False, report = print):
             part.abandon()
 
 
+class _Capture(io.BytesIO):
+    """A versioned file read into memory; closed, it records the version it gives itself."""
+
+    def __init__(self, path, found):
+        super().__init__()
+        self.path = path
+        self.found = found
+
+    def close(self):
+        if not self.closed:
+            self.found.append((self.path, pe_version.file_version(self.getvalue())))
+        super().close()
+
+
+def read_versions(plans):
+    """Each executable and DLL the plans write, by path, with the version its version resource
+    gives, or None when it has none. Only those files are read out of the installer."""
+    found = []
+
+    def open_output(path):
+        return _Capture(path, found) if path.lower().endswith(VERSIONED_SUFFIXES) else None
+
+    for plan in plans:
+        plan.extract(open_output)
+    return sorted(found, key = lambda entry: entry[0].lower())
+
+
 def open_discs(paths):
     sources = []
     for path in paths:
@@ -313,16 +352,22 @@ def main(argv = None):
                                "(English when not given)")
     parser.add_argument("--list", action = "store_true",
                         help = "print what would be written, and write nothing")
+    parser.add_argument("--versions", action = "store_true",
+                        help = "print the version each executable and DLL gives itself, and write nothing")
     parser.add_argument("--force", action = "store_true",
                         help = "replace files already in the output folder")
     args = parser.parse_args(argv)
-    if not args.list and args.output is None:
-        parser.error("--output is needed unless --list")
+    if not args.list and not args.versions and args.output is None:
+        parser.error("--output is needed unless --list or --versions")
     try:
         discs = open_discs(args.sources)
         installer, plans = plan_release(discs, args.installer, args.language)
         files = [entry for plan in plans for entry in plan.files]
         total = sum(size for _, size in files)
+        if args.versions:
+            for path, version in read_versions(plans):
+                print(f"{version or NO_VERSION:<12}  {path}")
+            return
         if args.list:
             for path, size in files:
                 print(f"{size:>12}  {path}")

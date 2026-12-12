@@ -19,10 +19,6 @@ void CMoloch::process(float /*delta_time*/) {
     notPorted("process");
 }
 
-int CMoloch::renderOpaque() {
-    notPorted("renderOpaque");
-}
-
 void CMoloch::drawWeapon(int /*drawn*/) {
     notPorted("drawWeapon");
 }

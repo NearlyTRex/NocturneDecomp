@@ -345,7 +345,7 @@ switchD_00520915_caseD_3:
     pCVar10->x = (this_ptr->base).base.model.accumulated_root_motion.y;
   }
   else {
-    iVar6 = core_charactr_cpp_CCharacter_isOnGround_FUN_00425960((CCharacter *)this_ptr);
+    iVar6 = core_charactr_cpp_CCharacter_needsPhysicsUpdate_FUN_00425960((CCharacter *)this_ptr);
     if (iVar6 != 0) {
       pCVar3 = (this_ptr->base).victim;
       if ((pCVar3 != (CCharacter *)0x0) &&

@@ -47,8 +47,9 @@ protected:
 
     // The first row of voxels of the first cube; 0 for a cube with none yet.
     [[nodiscard]] std::uint8_t firstRow() const {
-        const CDemonCube &cube = *set_parts_.raytrace.getCubeAt(0, 0, 0);
-        return cube.getVoxelBuffer1() ? cube.getVoxelBuffer1()->voxels[0][0] : 0;
+        const std::optional<SVoxelGrid> voxels =
+            set_parts_.raytrace.getCubeAt(0, 0, 0)->getVoxelBuffer1();
+        return voxels ? voxels->voxels[0][0] : 0;
     }
 
     // A door of the type, side, state and swing, closed at the position and turn, as far open as
@@ -69,7 +70,7 @@ protected:
 };
 
 TEST_F(CDemonSetCollisionTest, ABarriersBoxIsItsSizeAboutItsFootWithATenthToSpare) {
-    CBarrier barrier;
+    CBarrier barrier{set_parts_.classes.get()};
     CTestFieldsArchive archive(barrier, CBarrier::kType, 1, "2,4,6\n");
     barrier.archive(archive.get());
     CBoundingBox3D box;
@@ -80,7 +81,7 @@ TEST_F(CDemonSetCollisionTest, ABarriersBoxIsItsSizeAboutItsFootWithATenthToSpar
 
 // A unit barrier at x 2.5 fills voxel 2.
 TEST_F(CDemonSetCollisionTest, ABarrierOnThePathGridKeepsPathsOut) {
-    CBarrier barrier;
+    CBarrier barrier{set_parts_.classes.get()};
     CTestFieldsArchive archive(barrier, CBarrier::kType, 2, "1,1,1\n\"\"\n1\n");
     barrier.archive(archive.get());
     barrier.setLocation({.position = {.x = 2.5F, .y = 1.0F, .z = 1.5F}});
@@ -89,7 +90,7 @@ TEST_F(CDemonSetCollisionTest, ABarrierOnThePathGridKeepsPathsOut) {
 }
 
 TEST_F(CDemonSetCollisionTest, ABarrierOffThePathGridLeavesThemBe) {
-    CBarrier barrier;
+    CBarrier barrier{set_parts_.classes.get()};
     CTestFieldsArchive archive(barrier, CBarrier::kType, 2, "1,1,1\n\"\"\n0\n");
     barrier.archive(archive.get());
     barrier.setLocation({.position = {.x = 2.5F, .y = 1.0F, .z = 1.5F}});
@@ -111,6 +112,14 @@ TEST_F(CDemonSetCollisionTest, AClosedDoorIsPutWhereItClosesAndKeepsPathsOut) {
     door_.updateCollisionData(set_);
     EXPECT_TRUE(door_.getLocation().position.equals({.x = 4.0F, .y = 0.0F, .z = 1.5F}));
     EXPECT_EQ(firstRow(), 0x1c);
+}
+
+// The cubes loaded no voxels, so none are left where the door was.
+TEST_F(CDemonSetCollisionTest, ADoorsShadowIsClearedWhereItStands) {
+    givenDoor(0, 1, 0, 0, "4,0,1.5", "0,0,0", 0.0F);
+    door_.updateCollisionData(set_);
+    set_.transferVoxelShadow(door_);
+    EXPECT_EQ(firstRow(), 0);
 }
 
 TEST_F(CDemonSetCollisionTest, MostActorsKeepNoPathsOut) {
@@ -264,6 +273,13 @@ TEST_F(CDemonSetRayTest, RaysPassThroughActorsUntilInit) {
     set_.init();
     expectRayIntersectNotPorted(
         [this] { static_cast<void>(set_.rayVoxelHeightQuery({.x = 12, .y = 2, .z = 4})); });
+}
+
+TEST_F(CDemonSetRayTest, RaysPassThroughAnIgnoredActor) {
+    solid_.collision_type = ECollisionType::kMesh;
+    givenActors({&solid_});
+    set_.ignore(&solid_);
+    EXPECT_FLOAT_EQ(set_.rayVoxelHeightQuery({.x = 12, .y = 2, .z = 4}), 5.0F);
 }
 
 // A ceiling met at the ray's very start leaves nothing of the ray for an actor to stand in.

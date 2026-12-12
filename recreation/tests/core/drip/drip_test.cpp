@@ -27,7 +27,8 @@ TEST(CDrip, Constructors) {
 TEST(CDrip, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CDrip::setup), void (CDrip::*)()>);
     static_assert(std::is_same_v<decltype(&CDrip::process), void (CDrip::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CDrip::renderOpaque), int (CDrip::*)()>);
+    static_assert(
+        std::is_same_v<decltype(&CDrip::renderOpaque), int (CDrip::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CDrip::getBoundingBox),
                                  CBoundingBox3D *(CDrip::*)(CBoundingBox3D *)>);
     static_assert(std::is_same_v<decltype(&CDrip::getCollisionType),

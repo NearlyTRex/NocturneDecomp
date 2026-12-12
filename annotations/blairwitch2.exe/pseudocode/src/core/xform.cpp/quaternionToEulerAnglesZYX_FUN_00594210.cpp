@@ -2,11 +2,11 @@
 // Address: 00594210
 // Address Range: [[00594210, 00594370]]
 // Convention: __stack_esi
-// Signature: CVector3f * __stack_esi core_xform_cpp_quaternionToEulerAnglesZYX_FUN_00594210(CQuaternion4f *quat_in,CVector3f *vector_out)
+// Signature: CVector3f * __stack_esi core_xform_cpp_quaternionToEulerAnglesZYX_FUN_00594210(CQuaternion4f *quat_in,CVector3f *euler_out)
 
 #include "nocturne.h"
 
-CVector3f * __stack_esi core_xform_cpp_quaternionToEulerAnglesZYX_FUN_00594210(CQuaternion4f *quat_in,CVector3f *vector_out)
+CVector3f * __stack_esi core_xform_cpp_quaternionToEulerAnglesZYX_FUN_00594210(CQuaternion4f *quat_in,CVector3f *euler_out)
 
 {
   CVector3f *extraout_ECX;

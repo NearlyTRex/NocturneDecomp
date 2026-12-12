@@ -112,7 +112,7 @@ void __cdecl core_haystack_cpp_CHaystack_updateAI_FUN_004ccff0(CHaystack *this_p
       }
       iVar6 = core_path_cpp_CPathMap_findPathWithRetry_FUN_00513650
                         (this_ptr_01,&(this_ptr->base).base.base.location.position,&local_d8,
-                         (this_ptr->base).base.base.direction_hint);
+                         (this_ptr->base).base.base.set_list_index);
       if (iVar6 != 0) {
         local_18 = core_actor_cpp_normalizeAngleToPi_FUN_0040d0c0
                              (local_d8.y - (this_ptr->base).base.base.orient.vec.y);

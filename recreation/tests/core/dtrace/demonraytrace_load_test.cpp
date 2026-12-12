@@ -126,6 +126,9 @@ TEST_F(CDemonRaytraceLoadTest, CubesRunDepthThenHeightThenWidth) {
     load(geo(4, {.x = 2, .y = 2, .z = 2}, cubes));
     EXPECT_EQ(raytrace_.getCubeAt(1, 0, 1)->getMinBounds().x, 5.0F);
     EXPECT_EQ(raytrace_.getCubeAt(0, 1, 0)->getMinBounds().x, 2.0F);
+    const std::span<const CDemonCube> all = raytrace_.getCubes();
+    ASSERT_EQ(all.size(), 8U);
+    EXPECT_EQ(&all[5], raytrace_.getCubeAt(1, 0, 1));
 }
 
 TEST_F(CDemonRaytraceLoadTest, AnEmptyCubeHasNoGeometryOrVoxels) {

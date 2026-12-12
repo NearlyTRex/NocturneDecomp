@@ -1,13 +1,21 @@
 #include "core/zombie/zombie.h"
 
+#include "common/math/matrix3x4f.h"
+#include "common/math/vector3f.h"
 #include "common/text/ascii.h"
 #include "core/actor/actor.h"
 #include "core/actor/actorarchive.h"
 #include "core/actor/demonactortype.h"
+#include "core/actor/notported.h"
+#include "core/box/boundingbox3d.h"
+#include "core/dlight/dlight.h"
 #include "core/enemy/bipedbones.h"
+#include "core/motion/motionlist.h"
 #include "core/skeleton/deformablemodel.h"
 #include "core/skeleton/deformablemodelinstance.h"
 #include "core/skeleton/partvisibility.h"
+#include "core/vecdir/vecdir.h"
+#include "core/xform/xform.h"
 
 #include <cstddef>
 #include <memory>
@@ -46,6 +54,17 @@ constexpr std::size_t kLeftArm = 0;
 constexpr std::size_t kLeftForearm = 1;
 constexpr std::size_t kRightArm = 2;
 constexpr std::size_t kRightForearm = 3;
+constexpr std::size_t kWaist = 4;
+constexpr float kZombieRadius = 1.0F;
+constexpr float kZombieGroundProbeRadius = 0.5F;
+constexpr float kBelowModelTop = -0.75F;
+// The state of a zombie still in its grave, waiting to rise.
+constexpr int kInGraveState = 14;
+// A miner's lamp, on his head, and the way it shines, along the head's z.
+constexpr common::CVector3f kLampOnHead{.x = 0.0F, .y = 0.5F, .z = 0.5F};
+constexpr common::CVector3f kAhead{.x = 0.0F, .y = 0.0F, .z = 1.0F};
+constexpr float kLampFieldOfView = 56.0F;
+constexpr float kLampFalloff = 6.0F;
 
 } // namespace
 
@@ -55,8 +74,7 @@ constinit const CDemonActorType CZombie::kType =
 
 // deferred: being a miner when the set's geometry is mine.geo, with CActor::createActorByName
 //   given the set
-// deferred: the collision cylinder, the detection range, what it is picking up and how far it
-//   has come, the door it heads for, the pain cooldown, rising and burial timers, and not finding
+// deferred: what it is picking up and how far it has come, the door it heads for, the pain cooldown, rising and burial timers, and not finding
 //   paths to new targets, with CZombie::process
 // deferred: chasing the hero netplay gives it rather than the local one (the decomp's
 //   nocturne_net_sim_target_for), with CZombie::process
@@ -71,6 +89,9 @@ CZombie::CZombie(CActor &classes)
       pickup_range_factor_(classes.getRandomFloatFromRange(kNearestReach, kFarthestReach)),
       pickup_seed_(classes.getRandomInt(0, kMostPickupSeed)) {
     getModel().init("zombie1.dfm");
+    setCollisionRadius(kZombieRadius);
+    setGroundProbeRadius(kZombieGroundProbeRadius);
+    setDetectionRange(kEnemyDetectionRange);
 }
 
 // nocedit 0x005fcc50
@@ -79,10 +100,10 @@ CZombie::CZombie(CActor &classes)
 // bw3 0x0058d230
 CZombie::~CZombie() = default;
 
-// newzomb1.dfm's arms are named the other way about. A miner is drawn as transparent.
+// newzomb1.dfm's arms are named the other way about. A miner is drawn as transparent. A zombie
+// with a waist collides up to 0.75 below its model's top. The original set that only while its
+// cylinder had no top, which setting it again from the same model leaves the same.
 // deferred: each hand's bone and forearm part as where it carries, with getCarryObjToBodyXForm
-// deferred: a zombie with a waist and no cylinder top of its own taking the model's top less
-//   0.75, with the characters' collision
 // deferred: no bleeding out, whether newzchik.dfm, zombho1.dfm or zombho2.dfm makes it female,
 //   and no sounds playing, with CZombie::process
 // nocedit 0x005f9140
@@ -109,6 +130,27 @@ void CZombie::setup() {
     CEnemy::setup();
     setTransparent(miner_zombie_);
     rise_delay_ = classes_.getRandomFloatFromRange(0.0F, 1.0F);
+    if (parts_[kWaist] >= 0) {
+        setCollisionTop(model.getBoundingBox().max.y + kBelowModelTop);
+    }
+}
+
+// A zombie with no hero near, standing on nothing, waits.
+// deferred: being dragged, its motion's signals, chasing, grabbing, swinging and throwing what it
+//   carries, bashing doors, bleeding out and its blood pool, with CCharacter::processMotion,
+//   CCharacter::processWalking, CEnemy::updateVictim, CZombie::processPickup and
+//   CZombie::resetChaseState
+// deferred: BW3's letting go of its victim when bound, with CCharacter::releaseVictim
+// nocedit 0x005f9470
+// nocturne 0x0055ef50
+// bw1 0x005bafb0
+// bw2 0x00595f30
+// bw3 0x00588ee0
+void CZombie::process(float delta_time) {
+    if (!processCharacter(delta_time)) {
+        return;
+    }
+    quitNotPorted("CZombie", "process");
 }
 
 // nocedit 0x005f8fd0
@@ -196,6 +238,61 @@ std::span<const int> CZombie::getParts() const {
 
 float CZombie::getRiseDelay() const {
     return rise_delay_;
+}
+
+// A zombie in its grave is not drawn. The game is never in the editor, where nocedit drew it with
+// its box.
+// deferred: bw3's grave state, 15, with BW3's zombie states
+// nocedit 0x005fbe20
+// bw1 0x005bdfe0
+// bw2 0x00598f60
+int CZombie::renderOpaque(const SActorRenderOwners &owners) {
+    if (getModel().getCurrentMotion().state_index == kInGraveState) {
+        return 0;
+    }
+    return CCharacter::renderOpaque(owners);
+}
+
+// A zombie in its grave is not there to aim at.
+// deferred: bw3's grave state, 15, with BW3's zombie states
+// nocedit 0x005fc9e0
+// bw1 0x005bed50
+// bw2 0x00599cd0
+int CZombie::shouldIgnoreForTargeting() {
+    if (getModel().getCurrentMotion().state_index == kInGraveState) {
+        return 1;
+    }
+    return CCharacter::shouldIgnoreForTargeting();
+}
+
+// A miner the opaque pass drew shines his lamp: a cone from half a unit up and forward of his
+// head, along the way it faces.
+// nocedit 0x005fbe70
+// bw1 0x005be020
+// bw2 0x00598fa0
+// bw3 0x0058beb0
+int CZombie::renderTransparent(const SActorRenderOwners &owners) {
+    if (wasRenderedOpaque() && miner_zombie_) {
+        common::CMatrix3x4f head;
+        getModel().getBoneModelMatrix(bones_.head, &head);
+        common::CVector3f lamp_on_head = transformVector3x4(kLampOnHead, head);
+        common::CVector3f lamp;
+        localToWorldPoint(&lamp, &lamp_on_head);
+        common::CVector3f head_origin = transformVector3x4({}, head);
+        common::CVector3f head_ahead = transformVector3x4(kAhead, head);
+        common::CVector3f origin;
+        transformVector(&origin, &head_origin);
+        common::CVector3f ahead;
+        transformVector(&ahead, &head_ahead);
+        const common::CVector3f facing{
+            .x = ahead.x - origin.x, .y = ahead.y - origin.y, .z = ahead.z - origin.z};
+        renderConeLightGeometry(owners, lamp, convertDirectionVectorToEulerAngles(facing),
+                                kLampFieldOfView, kLampFalloff);
+    }
+    if (!wasRenderedOpaque()) {
+        return 0;
+    }
+    return CCharacter::renderTransparent(owners);
 }
 
 } // namespace nocturne::core

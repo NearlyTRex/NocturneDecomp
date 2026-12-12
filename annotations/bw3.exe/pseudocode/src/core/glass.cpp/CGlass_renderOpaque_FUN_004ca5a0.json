@@ -2,7 +2,7 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 162,
-    "complexity_score": 164,
+    "complexity_score": 159,
     "cross_reference_count": 0,
     "function_call_count": 9,
     "global_count": 6,
@@ -10,10 +10,9 @@
     "pseudocode_lines": 79,
     "suspect_count": 6,
     "suspect_types": [
-      "memcpy_oversized_source",
+      "pointer_cast",
+      "pointer_truncation",
       "shadow_pointer_walk",
-      "stack_param",
-      "stack_ref",
       "unrolled_memcpy"
     ],
     "total_lines": 241
@@ -209,28 +208,36 @@
   },
   "suspects": [
     {
-      "description": "Unresolved stack parameter",
-      "line": 17,
-      "match": "in_stack_ffffffc0",
+      "description": "Complex pointer cast",
+      "line": 33,
+      "match": "(CBoundingBox3D *)((int)pCVar6",
       "severity": "moderate",
-      "text": "int in_stack_ffffffc0;",
-      "type": "stack_param"
+      "text": "pCVar6 = (CBoundingBox3D *)((int)pCVar6 + ((uint)bVar9 * -2 + 1) * 4);",
+      "type": "pointer_cast"
     },
     {
-      "description": "Direct stack address reference",
-      "line": 30,
-      "match": "&stack0xffffffc0",
+      "description": "Complex pointer cast",
+      "line": 34,
+      "match": "(CBoundingBox3D *)((int)pCVar8",
       "severity": "moderate",
-      "text": "puVar8 = (uint *)&stack0xffffffc0;",
-      "type": "stack_ref"
+      "text": "pCVar8 = (CBoundingBox3D *)((int)pCVar8 + ((uint)bVar9 * -2 + 1) * 4);",
+      "type": "pointer_cast"
     },
     {
-      "description": "Unresolved stack parameter",
-      "line": 36,
-      "match": "in_stack_ffffffc0",
+      "description": "Pointer value `pCVar6` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
+      "line": 33,
+      "match": "(int)pCVar6",
       "severity": "moderate",
-      "text": "iVar2 = core_box_cpp_CBoundingBox3D_isVisible_FUN_0041daf0(&CStack_38,in_stack_ffffffc0);",
-      "type": "stack_param"
+      "text": "pCVar6 = (CBoundingBox3D *)((int)pCVar6 + ((uint)bVar9 * -2 + 1) * 4);",
+      "type": "pointer_truncation"
+    },
+    {
+      "description": "Pointer value `pCVar8` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
+      "line": 34,
+      "match": "(int)pCVar8",
+      "severity": "moderate",
+      "text": "pCVar8 = (CBoundingBox3D *)((int)pCVar8 + ((uint)bVar9 * -2 + 1) * 4);",
+      "type": "pointer_truncation"
     },
     {
       "description": "Watcom loop-unrolled memcpy (countdown for-loop with the `(uint)bool * -N + M` direction idiom \u2014 Watcom's REP MOVSD lowering fingerprint). Replace the whole loop with memcpy(dst, src, count * stride) or a struct assignment in a .keep.",
@@ -239,14 +246,6 @@
       "severity": "moderate",
       "text": "for (iVar2 = 6; iVar2 != 0; iVar2 = iVar2 + -1) {",
       "type": "unrolled_memcpy"
-    },
-    {
-      "description": "Unrolled-memcpy loop reads 6 elements from local array `auStack_20[5]` (declared size 5) \u2014 overruns by 1. Likely Ghidra dropped explicit `auStack_20[k] = ...` stores before the copy, OR the asm has an off-by-one REP MOVSD count. Fix in a .keep by restoring all stores and using a properly-sized memcpy or struct assignment.",
-      "line": 31,
-      "match": "for (iVar2 = 6; iVar2 != 0; iVar2 = iVar2 + -1) {",
-      "severity": "moderate",
-      "text": "for (iVar2 = 6; iVar2 != 0; iVar2 = iVar2 + -1) {",
-      "type": "memcpy_oversized_source"
     },
     {
       "description": "Watcom shadow-pointer walk \u2014 `pCVar5` self-updates via pointer arithmetic on an inner array field reached through a chained field path; the array decays to a pointer and `+ CONST` adds `CONST * sizeof(element)` bytes, matching the outer array stride. Replace `pCVar5->some_field[0]` reads with direct indexing on the original pointer; drop the shadow init and self-update.",

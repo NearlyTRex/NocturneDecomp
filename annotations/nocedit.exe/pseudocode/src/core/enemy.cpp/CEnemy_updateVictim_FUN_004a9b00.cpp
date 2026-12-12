@@ -122,7 +122,7 @@ void __cdecl core_enemy_cpp_CEnemy_updateVictim_FUN_004a9b00(CEnemy *this_ptr,fl
             this_ptr_01 != (CPathMap *)0x0)) &&
            (iVar3 = core_path_cpp_CPathMap_findPathWithRetry_FUN_00547d00
                               (this_ptr_01,&(this_ptr->base).base.location.position,&CStack_48,
-                               (this_ptr->base).base.direction_hint), iVar3 == 1)) {
+                               (this_ptr->base).base.set_list_index), iVar3 == 1)) {
           this_ptr->victim = target;
           return;
         }

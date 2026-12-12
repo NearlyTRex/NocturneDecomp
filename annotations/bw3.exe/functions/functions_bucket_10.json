@@ -2527,7 +2527,7 @@
         "start":"00411790"
       }
     ],
-    "conv":"__cdecl",
+    "conv":"__stack_esi",
     "importable":true,
     "name":"core_blundrbs.cpp_CBlunderbus_getMuzzlePoint_FUN_00411790",
     "ret":"CVector3f*",
@@ -2552,13 +2552,12 @@
         {
           "name":"out_point",
           "storage":{
-            "offset":8,
+            "reg":"ESI",
             "size":4,
-            "stack":true,
             "varnodes":[
               {
-                "addr":"Stack[0x8]",
-                "offset":8,
+                "addr":"register:00000018",
+                "offset":24,
                 "size":4
               }
             ]
@@ -11626,7 +11625,7 @@
         "start":"00459410"
       }
     ],
-    "conv":"__cdecl",
+    "conv":"__stack_esi",
     "importable":true,
     "name":"core_dest.cpp_CActorDestination_getBoundingBox_FUN_00459410",
     "ret":"CBoundingBox3D*",
@@ -11651,13 +11650,12 @@
         {
           "name":"out_box",
           "storage":{
-            "offset":8,
+            "reg":"ESI",
             "size":4,
-            "stack":true,
             "varnodes":[
               {
-                "addr":"Stack[0x8]",
-                "offset":8,
+                "addr":"register:00000018",
+                "offset":24,
                 "size":4
               }
             ]
@@ -27174,7 +27172,7 @@
     ],
     "conv":"__cdecl",
     "importable":true,
-    "name":"core_hero.cpp_CHero_canLookAt_FUN_004d4090",
+    "name":"core_hero.cpp_CHero_isInMotion_FUN_004d4090",
     "ret":"int",
     "vars":{
       "params":[

@@ -75,6 +75,20 @@ TEST_F(CZombieSetupTest, WithoutARightForearmTheSparePartStandsInAndNoWaistIsNon
     EXPECT_EQ(zombie_.getParts()[4], -1);
 }
 
+// The top of its cylinder is three quarters of a unit under its model's.
+TEST_F(CZombieSetupTest, AZombieWithAWaistTakesItsHeightFromItsModel) {
+    givenZombie("zombie1.dfm");
+    zombie_.setup();
+    EXPECT_EQ(zombie_.getCollisionCylinder().top,
+              zombie_.getModel().getBoundingBox().max.y - 0.75F);
+    EXPECT_EQ(zombie_.getCollisionCylinder().radius, 1.0F);
+    givenZombie("zombie2.dfm", "waist01");
+    CZombie waistless{classes_};
+    waistless.getModel().init("zombie2.dfm");
+    waistless.setup();
+    EXPECT_EQ(waistless.getCollisionCylinder().top, CCharacter::kNoCylinderTop);
+}
+
 TEST_F(CZombieSetupTest, ASkeletonWithoutOneOfItsBonesIsFatal) {
     givenZombie("zombie1.dfm", "Bip01 R Foot");
     EXPECT_THAT([this] { zombie_.setup(); },

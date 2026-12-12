@@ -73,9 +73,7 @@ void CGame::calculateIrisFadeCenter(CDemonActor *focus, CDemonCamera &camera) {
     }
     CBoundingBox3D box;
     focus->getBoundingBox(&box);
-    common::CVector3f middle{.x = (box.min.x + box.max.x) * 0.5F,
-                             .y = (box.min.y + box.max.y) * 0.5F,
-                             .z = (box.min.z + box.max.z) * 0.5F};
+    common::CVector3f middle = box.getCentre();
     common::CVector3f world;
     focus->localToWorldPoint(&world, &middle);
     common::CVector3i point = world.toFixed8();

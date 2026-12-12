@@ -35,7 +35,7 @@ float __cdecl CFlashlight::getDamage(CFlashlight *this_ptr);
 
 // Original: core_flashlit.cpp_CFlashlight_getMuzzlePoint_FUN_004b99c0
 // Address: 004b99c0
-CVector3f * __cdecl CFlashlight::getMuzzlePoint(CFlashlight *this_ptr,CVector3f *out_point);
+CVector3f * __stack_esi CFlashlight::getMuzzlePoint(CFlashlight *this_ptr,CVector3f *out_point);
 
 // Original: core_flashlit.cpp_CFlashlight_dtor_FUN_004b9a60
 // Address: 004b9a60

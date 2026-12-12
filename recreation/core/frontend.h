@@ -35,6 +35,12 @@ inline constexpr std::string_view kDirectStartSelect = "direct_start";
 [[nodiscard]] std::string getLabel(const engine::SGameContent &content,
                                    const support::CNewMsg &messages, std::string_view id);
 
+// The place the stories name the mission's chapter by, between the quotes of its translated name;
+// none for a mission they don't list.
+[[nodiscard]] std::optional<std::string> getChapterPlace(const engine::SGameContent &content,
+                                                         const support::CNewMsg &messages,
+                                                         std::string_view mission);
+
 // The text in at most length characters: whole, or its start with "..." for the rest and no
 // space left before the dots.
 [[nodiscard]] std::string shortenToLength(std::string_view text, std::size_t length);

@@ -10,75 +10,77 @@ void __cdecl core_bodypart_cpp_CBodyPart_setupPhysicsBox_FUN_004178c0(CBodyPart 
 
 {
   int iVar1;
-  CBoundingBox3D *unaff_ESI;
-  uint *puVar2;
-  uint *puVar3;
+  CBoundingBox3D *pCVar2;
+  float *pfVar3;
   byte bVar4;
-  float afStackY_1044 [999];
+  float afStackY_104c [999];
   CBox *this_ptr_00;
   CVector3f *position;
   CVector3f *pCVar5;
   CVector3f *extents;
   float volume;
+  CBoundingBox3D local_94;
+  float local_7c;
+  float fStack_78;
   float fStack_74;
   float fStack_70;
   float fStack_6c;
   float fStack_68;
-  float fStack_64;
-  float fStack_60;
-  CVector3f CStack_5c;
-  CVector3f CStack_50;
-  float fStack_44;
-  float afStack_40 [2];
-  CVector3f CStack_38;
-  float fStack_2c;
-  float afStack_28 [2];
-  CVector3f CStack_20;
-  float fStack_14;
-  float afStack_10 [3];
+  CVector3f CStack_64;
+  CVector3f CStack_58;
+  float fStack_4c;
+  float afStack_48 [2];
+  CVector3f CStack_40;
+  float fStack_34;
+  float afStack_30 [2];
+  CVector3f CStack_28;
+  float fStack_1c;
+  float afStack_18 [4];
+  float fStack_8;
   
   bVar4 = 0;
   if ((2 < this_ptr->vertex_count) && (0 < this_ptr->tri_count)) {
-    (*((this_ptr->base).vtable._ub)->getBoundingBox)(&this_ptr->base,unaff_ESI);
-    puVar2 = (uint *)&stack0xffffff74;
-    puVar3 = (uint *)&stack0xffffff84;
+    (*((this_ptr->base).vtable._ub)->getBoundingBox)(&this_ptr->base,&local_94);
+    pCVar2 = &local_94;
+    pfVar3 = &local_7c;
     for (iVar1 = 6; iVar1 != 0; iVar1 = iVar1 + -1) {
-      *puVar3 = *puVar2;
-      puVar2 = puVar2 + (uint)bVar4 * -2 + 1;
-      puVar3 = puVar3 + (uint)bVar4 * -2 + 1;
+      *pfVar3 = (pCVar2->min).x;
+      pCVar2 = (CBoundingBox3D *)((int)pCVar2 + ((uint)bVar4 * -2 + 1) * 4);
+      pfVar3 = pfVar3 + (uint)bVar4 * -2 + 1;
     }
-    fStack_2c = fStack_74 + fStack_68;
-    afStack_28[0] = fStack_70 + fStack_64;
-    afStack_28[1] = fStack_6c + fStack_60;
-    fStack_44 = fStack_74 + fStack_68;
-    afStack_40[(uint)bVar4 * -2] = afStack_28[(uint)bVar4 * -2];
-    afStack_40[(uint)bVar4 * -2 + (uint)bVar4 * -2 + 1] =
-         afStack_28[(uint)bVar4 * -2 + (uint)bVar4 * -2 + 1];
-    pCVar5 = &CStack_50;
-    afStack_10[2] = fStack_44 * 0.5f;
-    CStack_50.x = fStack_44 * 0.5f;
-    *(uint *)((int)&CStack_50 + (uint)bVar4 * -8 + 4) =
-         *(uint *)(&stack0xfffffffc + (uint)bVar4 * -8);
-    *(uint *)((int)&CStack_50 + (uint)bVar4 * -8 + (uint)bVar4 * -8 + 8) =
-         *(uint *)(&stack0x00000000 + (uint)bVar4 * -8 + (uint)bVar4 * -8);
-    core_actor_cpp_CDemonActor_localToWorldPoint_FUN_00408d70(&this_ptr->base,pCVar5,&CStack_5c);
-    extents = &CStack_20;
+    fStack_34 = local_7c + fStack_70;
+    afStack_30[0] = fStack_78 + fStack_6c;
+    afStack_30[1] = fStack_74 + fStack_68;
+    fStack_4c = local_7c + fStack_70;
+    afStack_48[(uint)bVar4 * -2] = afStack_30[(uint)bVar4 * -2];
+    afStack_48[(uint)bVar4 * -2 + (uint)bVar4 * -2 + 1] =
+         afStack_30[(uint)bVar4 * -2 + (uint)bVar4 * -2 + 1];
+    pCVar5 = &CStack_58;
+    afStack_18[2] = fStack_4c * 0.5f;
+    afStack_18[3] = afStack_48[0] * 0.5f;
+    fStack_8 = afStack_48[1] * 0.5f;
+    CStack_58.x = fStack_4c * 0.5f;
+    *(float *)((int)&CStack_58 + (uint)bVar4 * -8 + 4) = afStack_18[(uint)bVar4 * -2 + 3];
+    *(float *)((int)&CStack_58 + (uint)bVar4 * -8 + (uint)bVar4 * -8 + 8) =
+         afStack_18[(uint)bVar4 * -2 + (uint)bVar4 * -2 + 4];
+    core_actor_cpp_CDemonActor_localToWorldPoint_FUN_00408d70(&this_ptr->base,pCVar5,&CStack_64);
+    extents = &CStack_28;
     volume = 5.0;
-    CStack_38.x = CStack_5c.x;
-    *(uint *)((int)&CStack_38 + (uint)bVar4 * -8 + 4) =
-         *(uint *)((int)&CStack_5c + (uint)bVar4 * -8 + 4);
-    *(uint *)((int)&CStack_38 + (uint)bVar4 * -8 + (uint)bVar4 * -8 + 8) =
-         *(uint *)((int)&CStack_5c + (uint)bVar4 * -8 + (uint)bVar4 * -8 + 8);
-    fStack_14 = fStack_68 - fStack_74;
+    CStack_40.x = CStack_64.x;
+    *(uint *)((int)&CStack_40 + (uint)bVar4 * -8 + 4) =
+         *(uint *)((int)&CStack_64 + (uint)bVar4 * -8 + 4);
+    *(uint *)((int)&CStack_40 + (uint)bVar4 * -8 + (uint)bVar4 * -8 + 8) =
+         *(uint *)((int)&CStack_64 + (uint)bVar4 * -8 + (uint)bVar4 * -8 + 8);
+    fStack_1c = fStack_70 - local_7c;
     pCVar5 = (CVector3f *)&(this_ptr->base).orient;
-    afStack_10[0] = fStack_64 - fStack_70;
-    position = &CStack_38;
+    afStack_18[0] = fStack_6c - fStack_78;
+    position = &CStack_40;
     this_ptr_00 = &this_ptr->physics_box;
-    afStack_10[1] = fStack_60 - fStack_6c;
-    CStack_20.x = fStack_68 - fStack_74;
-    *(float *)((int)&CStack_20 + (uint)bVar4 * -8 + 4) = afStack_10[(uint)bVar4 * -2];
-    *(float *)((int)&CStack_20 + (uint)bVar4 * -8 + (uint)bVar4 * -8 + 8) =
-         afStack_10[(uint)bVar4 * -2 + (uint)bVar4 * -2 + 1];
+    afStack_18[1] = fStack_68 - fStack_74;
+    CStack_28.x = fStack_70 - local_7c;
+    *(float *)((int)&CStack_28 + (uint)bVar4 * -8 + 4) = afStack_18[(uint)bVar4 * -2];
+    *(float *)((int)&CStack_28 + (uint)bVar4 * -8 + (uint)bVar4 * -8 + 8) =
+         afStack_18[(uint)bVar4 * -2 + (uint)bVar4 * -2 + 1];
     core_box_cpp_CBox_setupCorners_FUN_005b1c80(this_ptr_00,position,pCVar5,extents,volume);
     return;
   }

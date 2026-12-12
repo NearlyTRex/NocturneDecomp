@@ -1,17 +1,16 @@
 // Name: core_wateract.cpp_CWaterActor_getBoundingBox_FUN_005ab280
 // Address: 005ab280
 // Address Range: [[005ab280, 005ab2f1]]
-// Convention: __cdecl
-// Signature: CBoundingBox3D * __cdecl core_wateract_cpp_CWaterActor_getBoundingBox_FUN_005ab280(CWaterActor *this_ptr,CBoundingBox3D *out_box)
+// Convention: __stack_esi
+// Signature: CBoundingBox3D * __stack_esi core_wateract_cpp_CWaterActor_getBoundingBox_FUN_005ab280(CWaterActor *this_ptr,CBoundingBox3D *out_box)
 
 #include "nocturne.h"
 
-CBoundingBox3D * __cdecl core_wateract_cpp_CWaterActor_getBoundingBox_FUN_005ab280(CWaterActor *this_ptr,CBoundingBox3D *out_box)
+CBoundingBox3D * __stack_esi core_wateract_cpp_CWaterActor_getBoundingBox_FUN_005ab280(CWaterActor *this_ptr,CBoundingBox3D *out_box)
 
 {
   float fVar1;
   int iVar2;
-  CBoundingBox3D *unaff_ESI;
   float *pfVar3;
   CBoundingBox3D *pCVar4;
   float afStack_1c [4];
@@ -26,11 +25,11 @@ CBoundingBox3D * __cdecl core_wateract_cpp_CWaterActor_getBoundingBox_FUN_005ab2
   afStack_1c[2] = -(this_ptr->size).z * fVar1;
   afStack_1c[0] = -(this_ptr->size).x * fVar1;
   pfVar3 = afStack_1c;
-  pCVar4 = unaff_ESI;
+  pCVar4 = out_box;
   for (iVar2 = 6; iVar2 != 0; iVar2 = iVar2 + -1) {
     (pCVar4->min).x = *pfVar3;
     pfVar3 = pfVar3 + 1;
     pCVar4 = (CBoundingBox3D *)&(pCVar4->min).y;
   }
-  return unaff_ESI;
+  return out_box;
 }

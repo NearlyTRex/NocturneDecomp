@@ -65,7 +65,7 @@ Against nocedit.exe, per build: the structs laid out in both whose size differs,
 | [CZombieCow](structs/CZombieCow.md) | -408 | 4 | 0 of 5 |
 | [CZombieDog](structs/CZombieDog.md) | -408 | 2 | 0 of 3 |
 | [CDemonMission](structs/CDemonMission.md) | -52 | 13 | 10 of 27 |
-| [CBodyPart](structs/CBodyPart.md) | -24 | 26 | 0 of 27 |
+| [CBodyPart](structs/CBodyPart.md) | -24 | 25 | 0 of 26 |
 | [CSfxSample](structs/CSfxSample.md) | -24 | 12 | 3 of 17 |
 | [CCrossbow](structs/CCrossbow.md) | -16 | 2 | 0 of 3 |
 | [CCryptVessel](structs/CCryptVessel.md) | -16 | 19 | 0 of 20 |
@@ -82,7 +82,7 @@ Against nocedit.exe, per build: the structs laid out in both whose size differs,
 | [CBarrier](structs/CBarrier.md) | -8 | 3 | 0 of 4 |
 | [CBat](structs/CBat.md) | -8 | 13 | 0 of 14 |
 | [CBattery](structs/CBattery.md) | -8 | 4 | 0 of 5 |
-| [CBoxActor](structs/CBoxActor.md) | -8 | 24 | 0 of 25 |
+| [CBoxActor](structs/CBoxActor.md) | -8 | 23 | 0 of 24 |
 | [CChain](structs/CChain.md) | -8 | 22 | 0 of 23 |
 | [CCrate](structs/CCrate.md) | -8 | 7 | 0 of 8 |
 | [CCurtain](structs/CCurtain.md) | -8 | 24 | 0 of 25 |
@@ -120,7 +120,7 @@ Against nocedit.exe, per build: the structs laid out in both whose size differs,
 | [CSfxSlot](structs/CSfxSlot.md) | -8 | 16 | 1 of 18 |
 | [CShotgun](structs/CShotgun.md) | -8 | 3 | 0 of 4 |
 | [CShovel](structs/CShovel.md) | -8 | 0 | 0 of 1 |
-| [CSimBox](structs/CSimBox.md) | -8 | 10 | 0 of 11 |
+| [CSimBox](structs/CSimBox.md) | -8 | 9 | 0 of 10 |
 | [CSpike](structs/CSpike.md) | -8 | 18 | 0 of 19 |
 | [CStairs](structs/CStairs.md) | -8 | 8 | 0 of 9 |
 | [CTeleport](structs/CTeleport.md) | -8 | 2 | 0 of 3 |
@@ -134,7 +134,7 @@ Against nocedit.exe, per build: the structs laid out in both whose size differs,
 | [CVehicle](structs/CVehicle.md) | -8 | 25 | 0 of 26 |
 | [CWaterActor](structs/CWaterActor.md) | -8 | 24 | 0 of 25 |
 | [CWayPoint](structs/CWayPoint.md) | -8 | 3 | 0 of 4 |
-| [CWeapon](structs/CWeapon.md) | -8 | 19 | 0 of 20 |
+| [CWeapon](structs/CWeapon.md) | -8 | 18 | 0 of 19 |
 | [SBodyPartFire](structs/SBodyPartFire.md) | -8 | 0 | 0 of 2 |
 | [C3DSCamera](structs/C3DSCamera.md) | -4 | 11 | 1 of 17 |
 | [CSfxOptions](structs/CSfxOptions.md) | -4 | 0 | 1 of 15 |
@@ -216,7 +216,7 @@ Against nocedit.exe, per build: the structs laid out in both whose size differs,
 | [CDemonSet](structs/CDemonSet.md) | +24 | 73 | 0 of 87 |
 | [CPickList](structs/CPickList.md) | +24 | 24 | 0 of 26 |
 | [CSfxOptions](structs/CSfxOptions.md) | -16 | 10 | 0 of 15 |
-| [CBoxActor](structs/CBoxActor.md) | +12 | 0 | 0 of 25 |
+| [CBoxActor](structs/CBoxActor.md) | +12 | 0 | 0 of 24 |
 | [CInventory](structs/CInventory.md) | +12 | 17 | 0 of 19 |
 | [CLightActor](structs/CLightActor.md) | +12 | 6 | 0 of 7 |
 | [CSfxSlot](structs/CSfxSlot.md) | -12 | 17 | 0 of 18 |
@@ -237,7 +237,7 @@ Against nocedit.exe, per build: the structs laid out in both whose size differs,
 | [SSimFrame](structs/SSimFrame.md) | +8 | 0 | 0 of 4 |
 | [SSoftwareEdge](structs/SSoftwareEdge.md) | +8 | 0 | 0 of 5 |
 | [CBackgroundActor](structs/CBackgroundActor.md) | +4 | 3 | 0 of 4 |
-| [CBodyPart](structs/CBodyPart.md) | +4 | 5 | 0 of 27 |
+| [CBodyPart](structs/CBodyPart.md) | +4 | 4 | 0 of 26 |
 | [CConsole](structs/CConsole.md) | +4 | 7 | 0 of 8 |
 | [CConveyor](structs/CConveyor.md) | -4 | 6 | 0 of 7 |
 | [CIniFile](structs/CIniFile.md) | +4 | 0 | 0 of 2 |
@@ -318,7 +318,7 @@ Against nocedit.exe, per build: the structs laid out in both whose size differs,
 | [CGabriella](structs/CGabriella.md) | +1836 | 18 | 0 of 19 |
 | [CMimic](structs/CMimic.md) | -1796 | 9 | 0 of 10 |
 | [SMotion](structs/SMotion.md) | -1076 | 4 | 0 of 22 |
-| [CBodyPart](structs/CBodyPart.md) | +1044 | 26 | 0 of 27 |
+| [CBodyPart](structs/CBodyPart.md) | +1044 | 25 | 0 of 26 |
 | [CCrossbow](structs/CCrossbow.md) | +696 | 2 | 0 of 3 |
 | [CCryptVessel](structs/CCryptVessel.md) | +696 | 19 | 0 of 20 |
 | [CFlameCan](structs/CFlameCan.md) | +696 | 6 | 0 of 7 |
@@ -327,7 +327,7 @@ Against nocedit.exe, per build: the structs laid out in both whose size differs,
 | [CEmitter](structs/CEmitter.md) | +392 | 22 | 0 of 23 |
 | [CHeroPlaceholder](structs/CHeroPlaceholder.md) | +380 | 1 | 0 of 2 |
 | [CLightActor](structs/CLightActor.md) | +364 | 6 | 0 of 7 |
-| [CBoxActor](structs/CBoxActor.md) | +360 | 24 | 0 of 25 |
+| [CBoxActor](structs/CBoxActor.md) | +360 | 23 | 0 of 24 |
 | [CTempleStone](structs/CTempleStone.md) | +360 | 1 | 0 of 2 |
 | [CLightGun](structs/CLightGun.md) | +356 | 6 | 0 of 7 |
 | [CWayPoint](structs/CWayPoint.md) | +356 | 3 | 0 of 4 |
@@ -369,7 +369,7 @@ Against nocedit.exe, per build: the structs laid out in both whose size differs,
 | [CPendulum](structs/CPendulum.md) | +348 | 20 | 0 of 21 |
 | [CShotgun](structs/CShotgun.md) | +348 | 3 | 0 of 4 |
 | [CShovel](structs/CShovel.md) | +348 | 0 | 0 of 1 |
-| [CSimBox](structs/CSimBox.md) | +348 | 10 | 0 of 11 |
+| [CSimBox](structs/CSimBox.md) | +348 | 9 | 0 of 10 |
 | [CSpike](structs/CSpike.md) | +348 | 18 | 0 of 19 |
 | [CStairs](structs/CStairs.md) | +348 | 8 | 0 of 9 |
 | [CTeleport](structs/CTeleport.md) | +348 | 2 | 0 of 3 |
@@ -380,7 +380,7 @@ Against nocedit.exe, per build: the structs laid out in both whose size differs,
 | [CTurret](structs/CTurret.md) | +348 | 20 | 0 of 21 |
 | [CVehicle](structs/CVehicle.md) | +348 | 25 | 0 of 26 |
 | [CWaterActor](structs/CWaterActor.md) | +348 | 24 | 0 of 25 |
-| [CWeapon](structs/CWeapon.md) | +348 | 19 | 0 of 20 |
+| [CWeapon](structs/CWeapon.md) | +348 | 18 | 0 of 19 |
 | [SBodyPartFire](structs/SBodyPartFire.md) | +348 | 0 | 0 of 2 |
 | [CConveyor](structs/CConveyor.md) | +344 | 6 | 0 of 7 |
 | [CMineCar](structs/CMineCar.md) | +344 | 1 | 0 of 2 |
@@ -456,7 +456,7 @@ Against nocedit.exe, per build: the structs laid out in both whose size differs,
 | [CDeformableModelInstance](structs/CDeformableModelInstance.md) | +240 | 7 | 0 of 14 |
 | [SPartInstanceData](structs/SPartInstanceData.md) | +240 | 1 | 0 of 2 |
 | [CGame](structs/CGame.md) | +196 | 92 | 1 of 112 |
-| [CBoxActor](structs/CBoxActor.md) | +124 | 2 | 0 of 25 |
+| [CBoxActor](structs/CBoxActor.md) | +124 | 2 | 0 of 24 |
 | [CLightActor](structs/CLightActor.md) | +124 | 6 | 0 of 7 |
 | [CTempleStone](structs/CTempleStone.md) | +124 | 1 | 0 of 2 |
 | [CDoor](structs/CDoor.md) | +108 | 0 | 0 of 29 |
@@ -473,7 +473,7 @@ Against nocedit.exe, per build: the structs laid out in both whose size differs,
 | [CMelee](structs/CMelee.md) | +28 | 13 | 0 of 14 |
 | [CShovel](structs/CShovel.md) | +28 | 0 | 0 of 1 |
 | [CTommyGun](structs/CTommyGun.md) | +28 | 2 | 0 of 3 |
-| [CWeapon](structs/CWeapon.md) | +28 | 2 | 0 of 20 |
+| [CWeapon](structs/CWeapon.md) | +28 | 2 | 0 of 19 |
 | [CDemonSet](structs/CDemonSet.md) | +24 | 73 | 0 of 87 |
 | [CPickList](structs/CPickList.md) | +24 | 24 | 0 of 26 |
 | [CInventory](structs/CInventory.md) | +16 | 16 | 1 of 19 |
@@ -501,7 +501,7 @@ Against nocedit.exe, per build: the structs laid out in both whose size differs,
 | [CAmmo](structs/CAmmo.md) | +4 | 0 | 0 of 5 |
 | [CBloodPool](structs/CBloodPool.md) | +4 | 3 | 0 of 6 |
 | [CBloodSplat](structs/CBloodSplat.md) | +4 | 7 | 0 of 9 |
-| [CBodyPart](structs/CBodyPart.md) | +4 | 5 | 0 of 27 |
+| [CBodyPart](structs/CBodyPart.md) | +4 | 4 | 0 of 26 |
 | [CBulletHole](structs/CBulletHole.md) | +4 | 0 | 0 of 7 |
 | [CConsole](structs/CConsole.md) | +4 | 7 | 0 of 8 |
 | [CExplosion](structs/CExplosion.md) | +4 | 0 | 0 of 5 |
@@ -511,7 +511,7 @@ Against nocedit.exe, per build: the structs laid out in both whose size differs,
 | [CLightningBolt](structs/CLightningBolt.md) | +4 | 0 | 0 of 7 |
 | [CPlatform](structs/CPlatform.md) | -4 | 1 | 1 of 33 |
 | [CScript](structs/CScript.md) | -4 | 15 | 2 of 23 |
-| [CToss](structs/CToss.md) | +4 | 1 | 0 of 6 |
+| [CToss](structs/CToss.md) | +4 | 1 | 0 of 5 |
 | [CTrigger](structs/CTrigger.md) | +4 | 5 | 0 of 23 |
 | [CWaterActor](structs/CWaterActor.md) | +4 | 10 | 0 of 25 |
 | [CWayPoint](structs/CWayPoint.md) | +4 | 3 | 0 of 4 |

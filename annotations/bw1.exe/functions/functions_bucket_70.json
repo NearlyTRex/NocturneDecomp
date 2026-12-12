@@ -11241,7 +11241,7 @@
         "start":"00447af0"
       }
     ],
-    "conv":"__cdecl",
+    "conv":"__stack_esi",
     "importable":true,
     "name":"core_conveyor.cpp_CConveyor_getBoundingBox_FUN_00447af0",
     "ret":"CBoundingBox3D*",
@@ -11266,13 +11266,12 @@
         {
           "name":"out_box",
           "storage":{
-            "offset":8,
+            "reg":"ESI",
             "size":4,
-            "stack":true,
             "varnodes":[
               {
-                "addr":"Stack[0x8]",
-                "offset":8,
+                "addr":"register:00000018",
+                "offset":24,
                 "size":4
               }
             ]

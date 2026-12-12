@@ -1,12 +1,14 @@
 #pragma once
 
 #include <array>
+#include <cstddef>
 #include <cstdint>
 #include <functional>
 #include <map>
 #include <optional>
 #include <span>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace nocturne::engine {
@@ -226,6 +228,37 @@ struct SGameCredits {
     std::optional<SCreditsTwoColumn> two_column;
 
     bool operator==(const SGameCredits &) const = default;
+};
+
+// A stat a stats screen shows: the act's play time or body count, or the game's so far, the
+// act's added.
+enum class EActStat : std::uint8_t {
+    Time,
+    Kills,
+    TotalTime,
+    TotalKills,
+};
+
+// A layout of the act's stats over their picture as the next mission loads, and the prompt to go
+// on once it has; picture points. Each of the lines is its heading and its value, wrapped to
+// wrap_width and centred between the column's inclusive edges from top; the prompt's right edge
+// and foot are at prompt_right and prompt_foot.
+struct SActStats {
+    std::string id;
+    std::vector<EActStat> lines{EActStat::Time, EActStat::Kills};
+    std::string image;
+    SPictureFit fit;
+    std::string font;
+    int column_left = 0;
+    int column_right = 0;
+    int top = 0;
+    int wrap_width = 0;
+    int prompt_right = 0;
+    int prompt_foot = 0;
+    int text_colour = 0;
+    int shadow_colour = 0;
+
+    bool operator==(const SActStats &) const = default;
 };
 
 // An action's default codes in a control mode; none leaves it unbound.
@@ -682,6 +715,15 @@ struct SFlashlight {
     bool operator==(const SFlashlight &) const = default;
 };
 
+// The flames missions place, as the game has them.
+struct SFlame {
+    // The sound a torch plays while it draws its corona, as CSound::playSound names one, without
+    // its pitch: Nocturne's, BW1's and BW2's torch.wav, BW3's env-torch.wav.
+    std::string torch_sound = "torch.wav";
+
+    bool operator==(const SFlame &) const = default;
+};
+
 // The iris the game fades its scenes in and out through.
 struct SIris {
     // The session opens on an iris; BW2's starts on its scene.
@@ -930,6 +972,87 @@ struct SDeath {
     bool operator==(const SDeath &) const = default;
 };
 
+// What a started mission that the last one chained to waits for, after a set that shows the act's
+// stats: a key, under a prompt; the keys held let go; or nothing.
+enum class EContinueWait : std::uint8_t {
+    Key,
+    Release,
+    None,
+};
+
+// Going on to the mission the last one chained to.
+struct SNextMission {
+    // Nocturne's waits for a key, BW2's for the keys to be let go, and BW1's and BW3's for
+    // nothing.
+    EContinueWait continue_wait = EContinueWait::Key;
+
+    bool operator==(const SNextMission &) const = default;
+};
+
+// The end of an act a script finishes. act_stats names the layout the game's stats so far show in
+// until a key is pressed; none shows none. A script that rolls the credits shows, in order,
+// "To be continued..." for to_be_continued_seconds when given, centred on the screen in that
+// layout's font, colours and scale (Nocturne's 5); the credits; then the stats when
+// stats_after_credits is set (BW2's and BW3's).
+struct SFinishedAct {
+    std::optional<std::string> act_stats;
+    std::optional<double> to_be_continued_seconds;
+    bool stats_after_credits = false;
+
+    bool operator==(const SFinishedAct &) const = default;
+};
+
+// The automap: the set's geometry drawn as a map that fills in, cube by cube of the raytrace
+// grid, as the local hero sees it. Distances are world units. The values are the decomp's
+// (AUTOMAP), measured against Nocturne's castle.
+struct SAutomap {
+    // How far across the ground from the hero a cube is seen.
+    double reveal_radius = 22.0;
+    // How far above the hero's feet the sight lines start.
+    double eye_height = 5.0;
+    // How far short of a cube's middle a sight line stops, so that it ends on the face turned to
+    // the hero rather than inside the wall the cube holds: a little over half a cube.
+    double cell_pullback = 5.5;
+    // The storey the hero is on, from below its feet to above them; a cube is seen as far up and
+    // down as the storey is tall.
+    double band_below = 2.0;
+    double band_above = 11.0;
+    // The share of the cubes holding walls seen, as a percentage, past which the whole map shows.
+    int completion_percent = 75;
+    // The screen's zoom, where 1 fits the level's width or depth, the larger, in the map's window:
+    // the least and the most, and how fast a held zoom key changes it, a multiple a second.
+    double zoom_min = 0.5;
+    double zoom_max = 8.0;
+    double zoom_rate = 2.2;
+    // How fast a held pan moves the view, in world units a second at zoom 1, and how far past the
+    // level's bounds it may go.
+    double pan_rate = 260.0;
+    double pan_margin = 40.0;
+    // How brightly the storeys the hero isn't on draw, from 0, not at all, to 1, as brightly as
+    // the hero's own: where it starts, and how far a second a held dim key moves it.
+    double other_storeys = 0.5;
+    double dim_rate = 0.9;
+    // How far a pad's trigger is pulled before it dims, as a resting trigger may read a little.
+    double trigger_deadzone = 0.08;
+    // An enemy's marker shows while the hero can see it: the sight line ends this far above the
+    // enemy's feet, at its chest, and this far short of it, clear of the enemy's own box.
+    double sight_height = 3.0;
+    double sight_pullback = 3.5;
+
+    bool operator==(const SAutomap &) const = default;
+};
+
+// What a set is in the game's terms. act_stats names the layout a mission that ends there and
+// chains on shows the act's stats in; none makes it a place missions start from, as Nocturne's
+// headquarters is: no stats, the next mission loading behind a fixed picture and going straight
+// on. A set without a table, and no default, shows no stats but loads and waits as any other.
+struct SSetMeaning {
+    std::string id;
+    std::optional<std::string> act_stats;
+
+    bool operator==(const SSetMeaning &) const = default;
+};
+
 // A weapon the game knows: a weapon actor of the class, or one it derives from, and of the model
 // and the actor's name when they are given, matched in either case. Each value an actor takes
 // comes from the most specific weapon that gives it: one naming the actor first, then one naming
@@ -1110,6 +1233,150 @@ struct SDialogLook {
     bool operator==(const SDialogLook &) const = default;
 };
 
+// A marker's shape on the automap, filled: a disc; a ring, a disc on a dark halo; a diamond; a
+// box; a chest, a box with a dark lid line across it; a cross of two strokes.
+enum class EAutomapShape : std::uint8_t {
+    kDisc,
+    kRing,
+    kDiamond,
+    kBox,
+    kChest,
+    kCross,
+};
+
+// How the actors of a class, and of the classes under it, are marked; an actor takes its nearest
+// class's marker. Its radius is at the 480-line screen.
+struct SAutomapMarker {
+    std::string class_name;
+    EAutomapShape shape = EAutomapShape::kDisc;
+    int colour = 0;
+    int radius = 0;
+
+    bool operator==(const SAutomapMarker &) const = default;
+};
+
+// A door's box: grey open; closed, green when the hero may open it, orange when only from one side,
+// and red when locked against the hero's keys or from both sides.
+struct SAutomapDoorLook {
+    int radius = 5;
+    int open_colour = 0x6e826e;
+    int free_colour = 0x3cdc5a;
+    int one_way_colour = 0xff8c14;
+    int locked_colour = 0xeb3c37;
+
+    bool operator==(const SAutomapDoorLook &) const = default;
+};
+
+// What the hero could pick up and has no marker of its class: a chest to search through, or a
+// diamond to take.
+struct SAutomapPickupLook {
+    int item_colour = 0x5aebd7;
+    int item_radius = 5;
+    int chest_colour = 0xcd7df0;
+    int chest_radius = 5;
+
+    bool operator==(const SAutomapPickupLook &) const = default;
+};
+
+// The text over and under the map: the heading, the marker key in its place, and the help line of
+// the controls borrowed. Its sizes are at the 480-line screen, in screen pixels.
+struct SAutomapTextLook {
+    // The heading, the key's labels and the help line's binding names.
+    int colour = 0xaacdeb;
+    // The help line's labels: a reminder, not part of the map.
+    int faded_colour = 0x4a5c74;
+    // Above and below the text in its band.
+    int padding = 4;
+    // Between a key's swatch and its label, and between one key item and the next.
+    int swatch_gap = 3;
+    int item_gap = 10;
+    // Between two controls on a row of the help line.
+    int control_gap = 14;
+
+    bool operator==(const SAutomapTextLook &) const = default;
+};
+
+// What a marker key item's swatch is drawn as: a class's marker, the hero's own, or a pickup's or a
+// door's.
+enum class EAutomapSwatch : std::uint8_t {
+    kMarker,
+    kPlayer,
+    kItem,
+    kChest,
+    kDoorOpen,
+    kDoorFree,
+    kDoorOneWay,
+    kDoorLocked,
+};
+
+// One item of the marker key: a swatch and its label, which the message file translates. A
+// marker's swatch names the class whose marker it is.
+struct SAutomapLegendItem {
+    std::string label;
+    EAutomapSwatch swatch = EAutomapSwatch::kMarker;
+    std::string class_name;
+
+    bool operator==(const SAutomapLegendItem &) const = default;
+};
+
+// The automap screen's look. Its colours are 0xRRGGBB, matched to the palette as the map draws,
+// as a palette's index means whatever that palette holds there. The values are the decomp's
+// (AUTOMAP).
+struct SAutomapLook {
+    // The ground types a wall's line is coloured by, in their order in the files.
+    static constexpr std::size_t kGroundCount = 14;
+
+    // How far the map's window is inset from the screen's edges, in screen pixels.
+    int margin = 24;
+    // The hero's marker, a disc on a dark halo with a pale core, its radii at the 480-line screen
+    // the HUD is scaled from; the pointer the way the hero faces is the halo's size, so it has one.
+    int halo_colour = 0x0a0a0e;
+    int halo_radius = 11;
+    int player_colour = 0xff4030;
+    int player_radius = 8;
+    int core_colour = 0xffdcc8;
+    int core_radius = 3;
+    // A wall's line, by its ground type; close in brightness, as the ground is a hint on a
+    // drawing that works without it. Default and none are the ordinary wall's.
+    std::array<int, kGroundCount> ground_colours{0xaacdeb, 0xaacdeb, 0xa8bac8, 0xc6a87c, 0x84d08a,
+                                                 0x98bad6, 0x60acf0, 0xd6a468, 0xdedce8, 0xa4926e,
+                                                 0xd496ba, 0xe66a68, 0x96e0e6, 0xbab6a6};
+    // How far a ring's halo, in the hero's halo colour, reaches past its disc.
+    int ring_halo = 3;
+    SAutomapDoorLook doors{};
+    SAutomapPickupLook pickups{};
+    // A character draws only when a class of its has a marker here; a pickup with one draws with
+    // it in place of its item or chest.
+    std::vector<SAutomapMarker> markers{
+        {.class_name = "CBodyPart",
+         .shape = EAutomapShape::kCross,
+         .colour = 0x962d2d,
+         .radius = 5},
+        {.class_name = "CHero", .shape = EAutomapShape::kRing, .colour = 0x5aaaff, .radius = 7},
+        {.class_name = "CEnemy", .shape = EAutomapShape::kDisc, .colour = 0xff3c82, .radius = 5},
+        {.class_name = "CCharacter",
+         .shape = EAutomapShape::kDisc,
+         .colour = 0xfac83c,
+         .radius = 5}};
+    SAutomapTextLook text{};
+    // The marker key, in its order across the screen: the hero and the other characters, then the
+    // pickups, then the doors.
+    std::vector<SAutomapLegendItem> legend{
+        {.label = "YOU", .swatch = EAutomapSwatch::kPlayer, .class_name = {}},
+        {.label = "ALLY", .swatch = EAutomapSwatch::kMarker, .class_name = "CHero"},
+        {.label = "ENEMY", .swatch = EAutomapSwatch::kMarker, .class_name = "CEnemy"},
+        {.label = "NEUTRAL", .swatch = EAutomapSwatch::kMarker, .class_name = "CCharacter"},
+        {.label = "ITEM", .swatch = EAutomapSwatch::kItem, .class_name = {}},
+        {.label = "SEARCH", .swatch = EAutomapSwatch::kChest, .class_name = {}},
+        {.label = "REMAINS", .swatch = EAutomapSwatch::kMarker, .class_name = "CBodyPart"},
+        {.label = "DOOR", .swatch = EAutomapSwatch::kDoorFree, .class_name = {}},
+        {.label = "LOCKED", .swatch = EAutomapSwatch::kDoorLocked, .class_name = {}},
+        {.label = "ONE WAY", .swatch = EAutomapSwatch::kDoorOneWay, .class_name = {}},
+        {.label = "OPEN", .swatch = EAutomapSwatch::kDoorOpen, .class_name = {}}};
+
+    bool operator==(const SAutomapLook &) const = default;
+};
+
 // The copyright the menus show: in the bitmap fonts, and in the OS fonts, which alone have the
 // (c).
 struct SCopyright {
@@ -1140,6 +1407,15 @@ struct SGameContent {
     std::optional<SDifficulty> difficulty;
     std::optional<SScriptRun> script;
     std::optional<SDeath> death;
+    std::optional<SNextMission> next_mission;
+    // None finishes an act with nothing shown.
+    std::optional<SFinishedAct> finished_act;
+    // None has no automap, as the shipped games had none.
+    std::optional<SAutomap> automap;
+    std::optional<SFlame> flame;
+    // [sets.<name>], by the set file's stem; "default" is the sets' without their own. None
+    // shows no stats, as BW2 shows none.
+    std::vector<SSetMeaning> sets;
     // [[weapons.weapon]], by id.
     std::vector<SWeaponSpec> weapons;
     // Each HUD element none of whose table a package gives is where Nocturne's is.
@@ -1153,12 +1429,16 @@ struct SGameContent {
     std::optional<SStatusBars> status_bars;
     std::optional<SMessageLine> message_line;
     std::optional<SGameCredits> credits;
+    // [menu.act_stats.<id>], by id.
+    std::vector<SActStats> act_stats;
     std::optional<SMenuLayout> menu;
     // By id; a later package's replaces an earlier one's with the same id.
     std::vector<SFontSpec> fonts;
     std::optional<SControls> controls;
     std::optional<SListLook> list;
     std::optional<SDialogLook> dialog;
+    // The automap screen's look, which a game with [features.automap] needs.
+    std::optional<SAutomapLook> automap_look;
     std::optional<SStartup> startup;
     // The sky_scene title backdrop's values.
     std::optional<SSkyScene> sky_scene;
@@ -1189,12 +1469,21 @@ struct SGameContent {
 
 struct SMergedGameContent {
     SGameContent content;
-    // A story naming a loading picture or another story that no package has.
+    // A story naming a loading picture or another story, or a set or the finished act naming act
+    // stats, that no package has.
     std::vector<std::string> notes;
 };
 
 // The packages' content, first loaded first. A later package's value wins, and its story or
 // loading picture replaces an earlier one with the same id where it stands; new ones go at the end.
+// Sets' names are compared ignoring case.
 [[nodiscard]] SMergedGameContent mergeGameContent(std::span<const SGameContent *const> in_order);
+
+// The set's [sets.<name>] table, its name compared ignoring case, or without one the default's;
+// none when there is neither.
+[[nodiscard]] const SSetMeaning *findSetMeaning(const SGameContent &content,
+                                                std::string_view set_name);
+// The act's stats layout by its id, or none when no package has it.
+[[nodiscard]] const SActStats *findActStats(const SGameContent &content, std::string_view id);
 
 } // namespace nocturne::engine

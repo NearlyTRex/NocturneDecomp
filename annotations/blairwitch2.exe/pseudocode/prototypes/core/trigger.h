@@ -39,7 +39,7 @@ int __cdecl CTrigger::renderTransparent(CTrigger *this_ptr);
 
 // Original: core_trigger.cpp_CTrigger_getBoundingBox_FUN_00578060
 // Address: 00578060
-CBoundingBox3D * __cdecl CTrigger::getBoundingBox(CTrigger *this_ptr,CBoundingBox3D *out_box);
+CBoundingBox3D * __stack_esi CTrigger::getBoundingBox(CTrigger *this_ptr,CBoundingBox3D *out_box);
 
 // Original: core_trigger.cpp_CTrigger_archive_FUN_005780e0
 // Address: 005780e0

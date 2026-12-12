@@ -31,7 +31,7 @@ public:
 
     void setup() override;
     void process(float delta_time) override;
-    int renderOpaque() override;
+    int renderOpaque(const SActorRenderOwners &owners) override;
     CBoundingBox3D *getBoundingBox(CBoundingBox3D *out_box) override;
     ECollisionType getCollisionType(SCollisionInfo *collision_info) override;
     void onPickup(CDemonActor *owner) override;
@@ -64,6 +64,9 @@ public:
 protected:
     void setModelName(std::string_view filename);
     void setWeight(float weight);
+    void setAmmoCount(int ammo_count);
+    // For the physics step, which moves it.
+    [[nodiscard]] CBox &getPhysicsBox();
 
 private:
     static constexpr float kDefaultWeight = 5.0F;

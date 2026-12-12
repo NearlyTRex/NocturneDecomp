@@ -125,9 +125,9 @@ int __cdecl CHero::findItemUseTarget(CHero *this_ptr);
 // Address: 004b5b00
 int __cdecl CHero::tryUseSelectedItem(CHero *this_ptr);
 
-// Original: core_hero.cpp_CHero_canLookAt_FUN_004b5b70
+// Original: core_hero.cpp_CHero_isInMotion_FUN_004b5b70
 // Address: 004b5b70
-int __cdecl CHero::canLookAt(CHero *this_ptr);
+int __cdecl CHero::isInMotion(CHero *this_ptr);
 
 // Original: core_hero.cpp_CHero_executeObjectPickup_FUN_004b5c30
 // Address: 004b5c30

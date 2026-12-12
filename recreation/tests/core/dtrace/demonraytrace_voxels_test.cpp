@@ -1,0 +1,74 @@
+#include "common/math/vector3f.h"
+#include "common/math/vector3i.h"
+#include "core/dtrace/demonraytrace.h"
+#include "core/dtrace/voxelgeometry.h"
+#include "tests/mocks/core/geofile.h"
+#include "tests/mocks/engine/podfixture.h"
+
+#include <gtest/gtest.h>
+
+namespace nocturne::core {
+namespace {
+
+// A grid of two cubes up y: the lower with a triangle and voxels counting up from 0, each z's
+// row of 8 layers z * 8 to z * 8 + 7, the upper empty.
+class CDemonRaytraceVoxelsTest : public engine::CPodFixture {
+protected:
+    CDemonRaytraceVoxelsTest() {
+        SGeoCube solid;
+        solid.vertex_count = 3;
+        solid.vertices = {{}, {.x = 1.0F}, {.z = 1.0F}};
+        solid.triangle_count = 1;
+        solid.triangles.resize(1);
+        solid.triangles[0].indices = {0, 1, 2};
+        givenFile("data\\set.geo", geoFile(4, {.x = 1, .y = 2, .z = 1}, {solid, {}}));
+        EXPECT_TRUE(raytrace_.loadAndSyncWithGeoFile("set.geo"));
+    }
+
+    [[nodiscard]] int heightAt(int x, int y, int z) const {
+        return raytrace_.getVoxelHeightAtVoxelCoords({.x = x, .y = y, .z = z});
+    }
+
+    CDemonRaytrace raytrace_{dosio_};
+};
+
+// Down from the voxel, the first layer whose byte has the column's bit.
+TEST_F(CDemonRaytraceVoxelsTest, ItFindsTheHighestSolidLayerAtOrBelow) {
+    EXPECT_EQ(heightAt(0, 5, 0), 5);
+    EXPECT_EQ(heightAt(1, 5, 0), 3);
+    EXPECT_EQ(heightAt(0, 4, 1), 3);
+}
+
+// The empty cube above holds nothing; the lower one's top layer is found.
+TEST_F(CDemonRaytraceVoxelsTest, ItLooksThroughEmptyCubesToTheOnesBelow) {
+    EXPECT_EQ(heightAt(0, 12, 0), 7);
+}
+
+TEST_F(CDemonRaytraceVoxelsTest, AColumnWithNothingSolidHasNoHeight) {
+    EXPECT_EQ(heightAt(3, 7, 0), IVoxelGeometry::kNoVoxelHeight);
+}
+
+TEST_F(CDemonRaytraceVoxelsTest, AVoxelOutsideTheGridHasNoHeight) {
+    EXPECT_EQ(heightAt(8, 0, 0), IVoxelGeometry::kNoVoxelHeight);
+    EXPECT_EQ(heightAt(-8, 0, 0), IVoxelGeometry::kNoVoxelHeight);
+    EXPECT_EQ(heightAt(0, 16, 0), IVoxelGeometry::kNoVoxelHeight);
+    EXPECT_EQ(heightAt(0, 0, 8), IVoxelGeometry::kNoVoxelHeight);
+    EXPECT_EQ(heightAt(0, -8, 0), IVoxelGeometry::kNoVoxelHeight);
+    EXPECT_EQ(heightAt(0, 0, -8), IVoxelGeometry::kNoVoxelHeight);
+}
+
+// The cube is the voxel over 8 rounded toward zero, so a voxel just below the grid reads the
+// lowest cube from its top layer.
+TEST_F(CDemonRaytraceVoxelsTest, AVoxelJustBelowTheGridReadsTheLowestCube) {
+    EXPECT_EQ(heightAt(1, -1, 0), 7);
+}
+
+// 65536 * 65536 * 1 wraps to no cubes, though the voxel is in the grid.
+TEST_F(CDemonRaytraceVoxelsTest, AGridWithoutTheCubeHasNoHeight) {
+    givenFile("data\\wrapped.geo", geoFile(4, {.x = 65536, .y = 65536, .z = 1}, {}));
+    ASSERT_TRUE(raytrace_.loadAndSyncWithGeoFile("wrapped.geo"));
+    EXPECT_EQ(heightAt(0, 0, 0), IVoxelGeometry::kNoVoxelHeight);
+}
+
+} // namespace
+} // namespace nocturne::core

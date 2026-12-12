@@ -5,8 +5,11 @@
 #include "core/actor/savetext.h"
 #include "core/event/eventlist.h"
 #include "core/fire/fireeffect.h"
+#include "core/game/automap.h"
 #include "core/game/game.h"
 #include "core/game/letterbox.h"
+#include "core/game/saveblocks.h"
+#include "core/game/savefile.h"
 #include "core/game/saveslots.h"
 #include "core/hero/hero.h"
 #include "core/mission/demonmission.h"
@@ -18,31 +21,20 @@
 #include "platform/file.h"
 #include "platform/filesystem.h"
 #include "shape/edittool/editortools.h"
-#include "support/codec/lzwcompress.h"
 #include "support/newmsg/newmsg.h"
 
 #include <cstddef>
 #include <format>
 #include <memory>
 #include <optional>
-#include <span>
 #include <string>
 #include <string_view>
-#include <vector>
 
 namespace nocturne::core {
 namespace {
 
 // The version saveGame writes.
 constexpr int kSaveVersion = 9;
-// Where the saves are, and what they end in.
-constexpr std::string_view kSaveDirectory = "save";
-constexpr std::string_view kSaveExtension = ".noc";
-// What a compressed save starts with, its terminator and all.
-constexpr std::string_view kCompressedMagic{"EFD\0", 4};
-// The compression's dictionary, and the bits of each value.
-constexpr int kDictionarySize = 0x8000;
-constexpr int kValueBits = 8;
 // The hero this machine plays is the first, as getLocalHero has it.
 constexpr int kLocalHeroIndex = 0;
 // What a hero that is no longer there is written as.
@@ -59,18 +51,12 @@ void saveHeroes(const CDemonMission &mission, CSaveText &save) {
     }
 }
 
-// The magic, then the text compressed; false when the file won't open or write.
+// The text compressed; false when the file won't open or write.
 bool writeCompressed(const engine::CDosIo &dosio, std::string_view filename,
                      std::string_view text) {
-    const std::span<const std::byte> magic = std::as_bytes(std::span(kCompressedMagic));
-    std::vector<std::byte> bytes(magic.begin(), magic.end());
-    support::CLZWCompress compress(kDictionarySize, kValueBits);
-    compress.init();
-    compress.processBuffer(std::as_bytes(std::span(text)), bytes);
-    compress.finalize(bytes);
     const std::unique_ptr<platform::IFile> file =
         dosio.getFile(kSaveDirectory, filename, platform::EFileMode::Write);
-    return file != nullptr && file->write(bytes);
+    return file != nullptr && file->write(compressSave(text));
 }
 
 } // namespace
@@ -90,18 +76,18 @@ void CGame::loadGameStats(common::CTextScanner &scanner) {
 }
 
 // The original wrote the text to save\$$SAVE$$.TMP and compressed that into the save; here the
-// text is compressed from where it is held. A hero no longer there is written as none.
-// deferred: the rooms the automap has seen (the decomp's AUTOMAP), with the automap
+// text is compressed from where it is held. A hero no longer there is written as none. What the
+// automap has seen follows the last section as a framed block (the decomp's AUTOMAP, unframed).
 // deferred: BW1-3's field notes at version 10, and BW3's .SAV at version 12 with its longer
 //   stats, with a manifest key for the save's layout
 // nocedit 0x004e0cd0
 // bw1 0x004d6420
 // bw2 0x004bb9b0
 // bw3 0x004bda10
-void CGame::saveGame(const SGameSessionOwners &session, std::string_view filename) {
+bool CGame::saveGame(const SGameSessionOwners &session, std::string_view filename) {
     const support::CNewMsg &messages = session.messages;
     if (refuseCinematicSave(session)) {
-        return;
+        return false;
     }
     CSaveText save;
     save.write(std::format("// .NOC file version\n{}\n", kSaveVersion));
@@ -113,12 +99,16 @@ void CGame::saveGame(const SGameSessionOwners &session, std::string_view filenam
     session.set.saveMasterLightStates(save);
     saveGameStats(save);
     session.set.saveStateInfo(save);
+    if (const std::optional<SSaveBlock> map = session.automap.save()) {
+        writeSaveBlock(save, *map);
+    }
     if (!writeCompressed(owners_.dosio, filename, save.getText())) {
         session.editor_tools.showError(
             messages.getLocalizedString("Warning!  Your game didn't save."));
-        return;
+        return false;
     }
     current_save_file_ = filename;
+    return true;
 }
 
 // The decomp's save list is the way in (SAVE_SLOTS), which a pad can work; Ctrl reaches the typed

@@ -20,7 +20,7 @@ CSimBox * __cdecl core_simbox_cpp_CSimBox_dtor_FUN_00540510(CSimBox *this_ptr,ui
   }
   pCVar1 = core_box_cpp_CBox_dtor_FUN_005b1c70(&this_ptr->physics_box,0);
   ptr = (CSimBox *)
-        core_actor_cpp_CDemonActor_dtor_FUN_00408930((CDemonActor *)&pCVar1[-3].is_valid,1);
+        core_actor_cpp_CDemonActor_dtor_FUN_00408930((CDemonActor *)&pCVar1[-2].position.y,1);
   if ((flags & 2) == 0) {
     return ptr;
   }

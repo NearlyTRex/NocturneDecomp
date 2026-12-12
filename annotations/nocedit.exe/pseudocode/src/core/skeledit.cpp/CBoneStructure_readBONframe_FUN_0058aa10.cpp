@@ -68,7 +68,7 @@ LAB_0058aa88:
       *(byte *)((int)&this_ptr->bones[iVar3].world_matrix.m[0].y + 3) = bVar1 ^ 0x80;
       *(byte *)((int)&this_ptr->bones[iVar3].world_matrix.m[0].x + 3) = bVar2 ^ 0x80;
     }
-    core_xform_cpp_orthonormalizeMatrix3x3_FUN_005f6690((CMatrix3x3f *)matrix,1);
+    core_xform_cpp_orthonormalizeMatrix3x4_FUN_005f6690(matrix,1);
   }
   core_skeledit_cpp_CBoneStructure_computeLocalMatrices_FUN_0058ac80(this_ptr);
   if ((file->_flag & 0x20) == 0) {

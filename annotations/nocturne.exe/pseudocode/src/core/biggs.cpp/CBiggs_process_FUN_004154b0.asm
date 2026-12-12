@@ -29,8 +29,8 @@
 ;
 ; Called Functions:
 ;   core_charactr.cpp_CCharacter_applyGestureLookAt_FUN_0042a150
-;   core_charactr.cpp_CCharacter_isOnGround_FUN_00425960
 ;   core_charactr.cpp_CCharacter_moveAndCollide_FUN_00425050
+;   core_charactr.cpp_CCharacter_needsPhysicsUpdate_FUN_00425960
 ;   core_charactr.cpp_CCharacter_preProcess_FUN_004259a0
 ;   core_charactr.cpp_CCharacter_processCharacter_FUN_004259f0
 ;   core_charactr.cpp_CCharacter_processMotion_FUN_0042add0
@@ -135,8 +135,8 @@ section .text
     FSTP float ptr [EBX + 0xbca0]       ; 004155a3
     PUSH EBX                            ; 004155a9
         ;   Label: LAB_004155a9
-    CALL core_charactr.cpp_CCharacter_isOnGround_FUN_00425960 ; 004155aa
-        ;   XREF to: 00425960 (UNCONDITIONAL_CALL)  ; int core_charactr.cpp_CCharacter_isOnGround_FUN_00425960(CCharacter * this_ptr)
+    CALL core_charactr.cpp_CCharacter_needsPhysicsUpdate_FUN_00425960 ; 004155aa
+        ;   XREF to: 00425960 (UNCONDITIONAL_CALL)  ; int core_charactr.cpp_CCharacter_needsPhysicsUpdate_FUN_00425960(CCharacter * this_ptr)
     ADD ESP,0x4                         ; 004155af
     TEST EAX,EAX                        ; 004155b2
     JZ 0x0041567f                       ; 004155b4

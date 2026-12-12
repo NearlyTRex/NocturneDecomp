@@ -1,17 +1,16 @@
 // Name: core_chain.cpp_CChain_getBoundingBox_FUN_0042a860
 // Address: 0042a860
 // Address Range: [[0042a860, 0042a9c8]]
-// Convention: __cdecl
-// Signature: CBoundingBox3D * __cdecl core_chain_cpp_CChain_getBoundingBox_FUN_0042a860(CChain *this_ptr,CBoundingBox3D *out_box)
+// Convention: __stack_esi
+// Signature: CBoundingBox3D * __stack_esi core_chain_cpp_CChain_getBoundingBox_FUN_0042a860(CChain *this_ptr,CBoundingBox3D *out_box)
 
 #include "nocturne.h"
 
 /* WARNING: Type propagation algorithm not settling */
 
-CBoundingBox3D * __cdecl core_chain_cpp_CChain_getBoundingBox_FUN_0042a860(CChain *this_ptr,CBoundingBox3D *out_box)
+CBoundingBox3D * __stack_esi core_chain_cpp_CChain_getBoundingBox_FUN_0042a860(CChain *this_ptr,CBoundingBox3D *out_box)
 
 {
-  CBoundingBox3D *unaff_ESI;
   SChainVertex *pSVar1;
   float *pfVar2;
   int iVar3;
@@ -85,23 +84,23 @@ CBoundingBox3D * __cdecl core_chain_cpp_CChain_getBoundingBox_FUN_0042a860(CChai
        *(uint *)((int)&CStack_48 + (uint)bVar5 * -8 + (uint)bVar5 * -8 + 8);
   if (&stack0xffffffa0 == &stack0xffffffac) {
     pfVar2 = &stack0xffffff94;
-    pCVar4 = unaff_ESI;
+    pCVar4 = out_box;
     for (iVar3 = 6; iVar3 != 0; iVar3 = iVar3 + -1) {
       (pCVar4->min).x = *pfVar2;
       pfVar2 = pfVar2 + (uint)bVar5 * -2 + 1;
       pCVar4 = (CBoundingBox3D *)((int)pCVar4 + (uint)bVar5 * -8 + 4);
     }
-    return unaff_ESI;
+    return out_box;
   }
   fStack_60 = fStack_54;
   fStack_5c = fStack_50;
   uStack_58 = uStack_4c;
   pfVar2 = &stack0xffffff94;
-  pCVar4 = unaff_ESI;
+  pCVar4 = out_box;
   for (iVar3 = 6; iVar3 != 0; iVar3 = iVar3 + -1) {
     (pCVar4->min).x = *pfVar2;
     pfVar2 = pfVar2 + (uint)bVar5 * -2 + 1;
     pCVar4 = (CBoundingBox3D *)((int)pCVar4 + (uint)bVar5 * -8 + 4);
   }
-  return unaff_ESI;
+  return out_box;
 }

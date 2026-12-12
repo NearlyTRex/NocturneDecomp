@@ -14,7 +14,6 @@ typedef struct CToss {
     int toss_type; // 0x0
     CKeyFramedModelInstance model; // 0x4
     CBox physics_box; // 0x180
-    float ground_height; // 0x3d8
     float fuse_timer; // 0x3dc
     float fuse_time; // 0x3e0, Added in this build
     uint sfx_handle; // 0x3e4

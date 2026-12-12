@@ -1503,9 +1503,9 @@ LAB_004d42bf:
         g_CHero_PTR_ARRAY_01cd0c60[2]._0_1_ = (byte)iStack_1b8 ^ (byte)iStack_1bc;
         pCVar5 = (g_CHero_PTR_ARRAY_01d06aa4[g_INT_01d06ab4]->inventory).selected_weapon;
         if (pCVar5 != (CWeapon *)0x0) {
-          if (pCVar5->ammo_type == AMMO_TYPE_FLAMING) {
+          if (*(EAmmoType *)((int)(&pCVar5->physics_box + 1) + 8) == AMMO_TYPE_FLAMING) {
             fVar23 = 5.0;
-            pCVar5->ammo_type = AMMO_TYPE_GENERIC;
+            *(EAmmoType *)((int)(&pCVar5->physics_box + 1) + 8) = AMMO_TYPE_GENERIC;
             pcVar10 = support_newmsg_cpp_getLocalizedString_FUN_00531090
                                 ("Flaming ammo disabled");
           }
@@ -1518,7 +1518,7 @@ LAB_004d42bf:
             }
             else {
               fVar23 = 5.0;
-              pCVar5->ammo_type = AMMO_TYPE_FLAMING;
+              *(EAmmoType *)((int)(&pCVar5->physics_box + 1) + 8) = AMMO_TYPE_FLAMING;
               pcVar10 = support_newmsg_cpp_getLocalizedString_FUN_00531090
                                   ("Flaming ammo enabled.");
             }

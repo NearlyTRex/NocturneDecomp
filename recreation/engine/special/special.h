@@ -93,8 +93,8 @@ public:
     int drawPolyList(platform::SRenderVertex *vertex_buffer,
                      std::span<const platform::SMRGLPrimitiveQuad *const> polygons,
                      int render_flags);
-    int drawPolyList2(platform::SRenderVertex *vertex_buffer, platform::SInputFace **polygons,
-                      int polygon_count, int render_flags);
+    int drawPolyList2(platform::SRenderVertex *vertex_buffer,
+                      std::span<const platform::SInputFace *const> polygons, int render_flags);
     int clear();
     int setFogColor(int red, int green, int blue);
     int sync();

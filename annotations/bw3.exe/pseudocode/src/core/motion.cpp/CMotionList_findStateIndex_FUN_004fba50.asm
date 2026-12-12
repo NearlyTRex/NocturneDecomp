@@ -11,7 +11,7 @@
 ; XREF[16]:
 ;   core_asgaya.cpp_CAsgaya_process_FUN_005a0be0 at 005a10c3
 ;   core_bird.cpp_setRandomMotionVariant_FUN_00410030 at 00410075
-;   core_charactr.cpp_CCharacter_canLookAt_FUN_004331a0 at 004331ee
+;   core_charactr.cpp_CCharacter_isInMotion_FUN_004331a0 at 004331ee
 ;   core_charactr.cpp_CCharacter_setWalkTarget_FUN_00431470 at 004314b9
 ;   core_event.cpp_CEventList_executeCommand_FUN_0048c2e0 at 00490485
 ;   core_hero.cpp_CHero_canBeGrabbed_FUN_004d2aa0 at 004d2acf

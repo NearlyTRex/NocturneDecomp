@@ -3,10 +3,14 @@
 #include "common/random/watcomrandom.h"
 #include "core/actor/actor.h"
 #include "tests/mocks/core/deformablemodelfixture.h"
+#include "tests/mocks/core/fakeactormission.h"
+#include "tests/mocks/core/fakeactorset.h"
 #include "tests/mocks/core/gameparts.h"
+#include "tests/mocks/core/mockactorsounds.h"
 #include "tests/mocks/core/mockeventconditions.h"
 #include "tests/mocks/core/mockkeyframedmodels.h"
 #include "tests/mocks/engine/mockgameclock.h"
+#include "tests/mocks/sound/mocksfxplayer.h"
 
 #include <gmock/gmock.h>
 
@@ -26,12 +30,19 @@ protected:
     static constexpr std::array<std::string_view, 1> kStandMotion = {"stand"};
 
     // models\<model> of one level and the parts, on data\CHAR.SKL: a root, then the bones each
-    // on it, with the motions, each of 30 frames. A bone, part or motion named missing is left
+    // on it, with the motions, each one frame long at 30 a second. A bone, part or motion named missing is left
     // out. A bone's origin is in bone_origins_, by name; otherwise it is at 0.
     void givenCharacterModel(std::string_view model, std::span<const std::string_view> bones,
                              std::span<const std::string_view> parts = kOnePart,
                              std::string_view missing = "",
                              std::span<const std::string_view> motions = kStandMotion) {
+        givenModel(model, characterModelFile(bones, parts, missing, motions));
+    }
+
+    // The skeleton as givenCharacterModel puts it on disk, and the model's file.
+    SDfmFile characterModelFile(std::span<const std::string_view> bones,
+                                std::span<const std::string_view> parts, std::string_view missing,
+                                std::span<const std::string_view> motions) {
         std::string bone_lines = "\"Bip01\",-1\n";
         std::string angles = "1,0,0,0\n";
         std::string origins = originOf("Bip01");
@@ -46,17 +57,21 @@ protected:
                 ++bone_count;
             }
         }
-        // State 0 is S; each motion after it is in a state of its own name.
+        // State 0 is S, unless the first motion takes it; each motion after it is in a state of
+        // its own name.
+        const int first_state = first_motion_in_state_zero_ ? 0 : 1;
         std::string motion_lines;
-        std::string state_lines = "S\n";
+        std::string state_lines = first_motion_in_state_zero_ ? "" : "S\n";
         int motion_count = 0;
         for (const std::string_view motion : motions) {
             if (motion != missing) {
-                ++motion_count;
+                const auto signals = motion_signals_.find(motion);
                 motion_lines += std::format(
                     "// m\n\"{}\",30,{},0,1\n// exit\n1,0,0\n// cmd\n1,0,0\n// back\n0,0\n"
-                    "// transitions\n0\n// signals\n0\n// markers\n0\n",
-                    motion, motion_count);
+                    "// transitions\n0\n// signals\n{}// markers\n0\n",
+                    motion, motion_count + first_state,
+                    signals == motion_signals_.end() ? "0\n" : signals->second);
+                ++motion_count;
                 state_lines += std::format("{}\n", motion);
             }
         }
@@ -64,8 +79,8 @@ protected:
                   std::format("// v\n3\n// counts\n{},1\n// bones\n{}// angles\n{}// roots\n0,0,0\n"
                               "// canceled\n0,0,0\n// motion list version\n2\n// states\n{}\n{}"
                               "// motions\n{}\n{}// origins\n{}",
-                              bone_count, bone_lines, angles, motion_count + 1, state_lines,
-                              motion_count, motion_lines, origins));
+                              bone_count, bone_lines, angles, motion_count + first_state,
+                              state_lines, motion_count, motion_lines, origins));
         std::string part_lines;
         int part_count = 0;
         for (const std::string_view part : parts) {
@@ -74,18 +89,18 @@ protected:
                 ++part_count;
             }
         }
-        givenModel(model, {.counts = std::format("1,1,1,{},{}\n", bone_count, part_count),
-                           .lods = "1,0,0,100,0\n",
-                           .skeleton = "CHAR.SKL\n",
-                           .parts = part_lines,
-                           .vertices = "1\n0,1,0,0,0\n",
-                           .tris = "",
-                           .caps = "",
-                           .textures = "SKIN.RAW\n",
-                           .origins = origins,
-                           .scale = "1,1,1\n",
-                           .bias = "0,0,0\n",
-                           .bone_parts = bone_parts});
+        return {.counts = std::format("1,1,1,{},{}\n", bone_count, part_count),
+                .lods = "1,0,0,100,0\n",
+                .skeleton = "CHAR.SKL\n",
+                .parts = part_lines,
+                .vertices = "1\n0,1,0,0,0\n",
+                .tris = "",
+                .caps = "",
+                .textures = "SKIN.RAW\n",
+                .origins = origins,
+                .scale = "1,1,1\n",
+                .bias = "0,0,0\n",
+                .bone_parts = bone_parts};
     }
 
     [[nodiscard]] std::string originOf(std::string_view bone) const {
@@ -94,12 +109,23 @@ protected:
     }
 
     std::map<std::string_view, std::string_view> bone_origins_;
+    // A motion's signals, by name, as the file lists them: their count, then each frame and value.
+    // A motion not here has none.
+    std::map<std::string_view, std::string_view> motion_signals_;
+    // The first motion in state 0, as a character's stand is, rather than after an empty S.
+    bool first_motion_in_state_zero_ = false;
     ::testing::NiceMock<engine::MockGameClock> clock_;
     CGameParts game_parts_{clock_, dosio_};
     common::CWatcomRandom crt_;
     ::testing::NiceMock<MockKeyFramedModels> keyframed_models_;
     ::testing::NiceMock<MockEventConditions> actor_events_;
-    CActor classes_{game_parts_.getGame(), crt_, models_, keyframed_models_, actor_events_};
+    CFakeActorSet actor_set_;
+    CFakeActorMission actor_mission_;
+    ::testing::NiceMock<sound::MockSfxPlayer> actor_sfx_;
+    ::testing::NiceMock<MockActorSounds> actor_sounds_;
+    CActor classes_{game_parts_.getGame(), crt_,          models_,
+                    keyframed_models_,     actor_events_, actor_set_,
+                    actor_mission_,        actor_sfx_,    actor_sounds_};
 };
 
 } // namespace nocturne::core

@@ -17,17 +17,16 @@ void __cdecl core_spawner_cpp_CSpawner_process_FUN_00563970(CSpawner *this_ptr,f
   CDemonActor *pCVar5;
   CMotionList *this_ptr_01;
   int iVar6;
-  uint *puVar7;
+  CBoundingBox3D *pCVar7;
   char *pcVar8;
   CCharacter *pCVar9;
   char *pcVar10;
-  uint *puVar11;
+  float *pfVar11;
   byte bVar12;
   float in_stack_0000000c;
-  CBoundingBox3D *this_ptr_02;
-  int in_stack_ffffff58;
-  CBoundingBox3D CStack_a4;
-  uint auStack_8c [4];
+  int skip_shadow_test;
+  float error_on_not_found;
+  CBoundingBox3D CStack_94;
   CVector3f CStack_7c;
   CVector3f CStack_70;
   CVector3f CStack_64;
@@ -110,16 +109,17 @@ void __cdecl core_spawner_cpp_CSpawner_process_FUN_00563970(CSpawner *this_ptr,f
     core_setcolid_cpp_CDemonSet_init_FUN_0053ebe0(g_CDemonSetPtr);
     if (1.0 <= fStack_28) {
       if (this_ptr->dont_spawn_when_in_view != 0) {
-        (*((this_ptr->base).vtable._ub)->getBoundingBox)(&this_ptr->base,(CBoundingBox3D *)0x0);
-        this_ptr_02 = &CStack_a4;
-        puVar7 = auStack_8c;
-        puVar11 = (uint *)&stack0xffffff54;
+        skip_shadow_test = 0;
+        (*((this_ptr->base).vtable._ub)->getBoundingBox)(&this_ptr->base,&CStack_94);
+        pCVar7 = &CStack_94;
+        pfVar11 = (float *)&stack0xffffff54;
         for (iVar6 = 6; iVar6 != 0; iVar6 = iVar6 + -1) {
-          *puVar11 = *puVar7;
-          puVar7 = puVar7 + (uint)bVar12 * -2 + 1;
-          puVar11 = puVar11 + (uint)bVar12 * -2 + 1;
+          *pfVar11 = (pCVar7->min).x;
+          pCVar7 = (CBoundingBox3D *)((int)pCVar7 + ((uint)bVar12 * -2 + 1) * 4);
+          pfVar11 = pfVar11 + (uint)bVar12 * -2 + 1;
         }
-        iVar6 = core_box_cpp_CBoundingBox3D_isVisible_FUN_0041daf0(this_ptr_02,in_stack_ffffff58);
+        iVar6 = core_box_cpp_CBoundingBox3D_isVisible_FUN_0041daf0
+                          ((CBoundingBox3D *)&stack0xffffff54,skip_shadow_test);
         if (iVar6 != 0) {
           return;
         }
@@ -169,12 +169,12 @@ void __cdecl core_spawner_cpp_CSpawner_process_FUN_00563970(CSpawner *this_ptr,f
         pCVar5 = (CCharacter *)core_actor_cpp_castToClassHash_FUN_0040c840(pCVar4,g_CCharacterClassInfo.name_hash)
         ;
         if ((pCVar5 != (CDemonActor *)0x0) && (this_ptr->starting_state[0] != '\0')) {
-          iVar6 = 1;
+          error_on_not_found = 1.4013e-45;
           pcVar8 = this_ptr->starting_state;
           this_ptr_01 = core_motion_cpp_CMotionController_getMotionList_FUN_004fc310
                                   ((CMotionController *)(pCVar5 + 1));
-          iVar6 = core_motion_cpp_CMotionList_findMotionIndex_FUN_004fb9c0(this_ptr_01,pcVar8,iVar6)
-          ;
+          iVar6 = core_motion_cpp_CMotionList_findMotionIndex_FUN_004fb9c0
+                            (this_ptr_01,pcVar8,(int)error_on_not_found);
           core_motion_cpp_CMotionController_jumpToMotion_FUN_004fc420
                     ((CMotionController *)(pCVar5 + 1),iVar6,0.0);
           (*((pCVar5->vtable)._ub)->setup)(pCVar5);

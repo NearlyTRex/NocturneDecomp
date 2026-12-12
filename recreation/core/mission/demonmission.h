@@ -2,6 +2,7 @@
 
 #include "common/fwd.h"
 #include "core/actor/actorlookup.h"
+#include "core/actor/actormission.h"
 #include "core/fwd.h"
 #include "engine/fwd.h"
 #include "shape/fwd.h"
@@ -38,7 +39,7 @@ struct SMissionOwners {
 };
 
 // The mission: its file, and the actors it places, in the order its file lists them.
-class CDemonMission : public IActorLookup {
+class CDemonMission : public IActorLookup, public IActorMission {
 public:
     // The most heroes a mission can hold.
     static constexpr std::size_t kMaxHeroes = 4;
@@ -83,12 +84,12 @@ public:
     void removeActor(const CDemonActor &actor);
     // Destroys every actor, first to last, leaving no heroes.
     void removeAllActors();
-    // The first actor so named, ignoring case; null when none is.
-    [[nodiscard]] CDemonActor *findActorByName(std::string_view name) const;
+    [[nodiscard]] CDemonActor *findActorByName(std::string_view name) const override;
     void setTeleportTarget(CLocation *teleport_target);
     void markActorToDelete(CDemonActor *actor, std::uint32_t flags);
     void process();
-    // Loads the set the hero is in, gives it the actors created so far, and plays the session.
+    // Loads the set the hero is in, gives it the actors created so far, and plays the session, then
+    // each mission it chains to; the act the script ended is finished once they end.
     void run(CGame &game, const SGameSessionOwners &session);
     // Asks for the mission to load next, by name.
     void setMissionName(std::string_view name);
@@ -109,6 +110,9 @@ public:
     // is, then takes away every hero placeholder. False, the hero given destroyed, when there is
     // no place for it.
     [[nodiscard]] bool createHeros(std::unique_ptr<CHero> existing_hero);
+    // The heroes a save names, first to last, from the actors already on the list; those past
+    // kMaxHeroes are left out. The first is the set's local hero.
+    void setHeroes(std::span<CHero *const> heroes);
     // The enemies that are no longer alive.
     [[nodiscard]] int countDamageableEnemies() const;
 
@@ -124,6 +128,7 @@ public:
     [[nodiscard]] int getHeroCount() const;
     // The hero of that number, the first being 0; null when it hasn't been made.
     [[nodiscard]] CHero *getHero(std::size_t index) const;
+    [[nodiscard]] std::span<CHero *const> getHeroes() const override;
     // The hero this machine plays; null when it hasn't been made.
     [[nodiscard]] CHero *getLocalHero() const;
     // The sets the mission file names, the first being 0.
@@ -132,6 +137,8 @@ public:
     [[nodiscard]] int getCurrentSetIndex() const;
 
 private:
+    // run's sessions, until one ends without chaining on or a mission chained to won't start.
+    void runMissions(CGame &game, const SGameSessionOwners &session);
     // Gives the set the actors whose place is in it, in list order.
     void buildSetActorList();
     // As buildSetActorList, but only actors that have been created. One not yet created is

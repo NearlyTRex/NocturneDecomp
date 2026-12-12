@@ -17,6 +17,8 @@ class CKeyFramedModelInstance {
 public:
     // The most parts a model can have.
     static constexpr std::size_t kMaxParts = 30;
+    // Render flags that draw the model with the flags it was loaded with.
+    static constexpr int kModelsOwnFlags = -1;
 
     // Its model is found among the models given.
     explicit CKeyFramedModelInstance(IKeyFramedModels &models);

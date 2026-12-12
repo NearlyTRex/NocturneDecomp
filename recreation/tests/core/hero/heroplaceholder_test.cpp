@@ -6,13 +6,17 @@
 #include "core/actor/demonactortype.h"
 #include "core/game/game.h"
 #include "core/hero/heroplaceholder.h"
+#include "tests/mocks/core/fakeactormission.h"
+#include "tests/mocks/core/fakeactorset.h"
 #include "tests/mocks/core/gameparts.h"
 #include "tests/mocks/core/mockactorlookup.h"
+#include "tests/mocks/core/mockactorsounds.h"
 #include "tests/mocks/core/mockdeformablemodels.h"
 #include "tests/mocks/core/mockeventconditions.h"
 #include "tests/mocks/core/mockkeyframedmodels.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/engine/mockgameclock.h"
+#include "tests/mocks/sound/mocksfxplayer.h"
 
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
@@ -63,12 +67,16 @@ TEST(CHeroPlaceholder, ItsRecordIsAVersionOneActorThatMissionsCanCreate) {
 TEST(CHeroPlaceholder, ItsFileSaysWhichHeroItIsFor) {
     ::testing::NiceMock<engine::MockGameClock> clock;
     CGameParts game_parts{clock};
-    const CGame &game = game_parts.getGame();
+    CGame &game = game_parts.getGame();
     common::CWatcomRandom crt;
     ::testing::NiceMock<MockDeformableModels> models;
     ::testing::NiceMock<MockKeyFramedModels> keyframed_models;
     ::testing::NiceMock<MockEventConditions> events;
-    CActor classes{game, crt, models, keyframed_models, events};
+    CFakeActorSet set;
+    CFakeActorMission mission;
+    ::testing::NiceMock<sound::MockSfxPlayer> sfx;
+    ::testing::NiceMock<MockActorSounds> sounds;
+    CActor classes{game, crt, models, keyframed_models, events, set, mission, sfx, sounds};
     ::testing::NiceMock<MockActorLookup> actors;
     CHeroPlaceholder placeholder;
     common::CTextScanner scanner("{ CHeroPlaceholder \"Spot\"\n2,1,2,3\n0,0,0\n0\n1 // index\n"

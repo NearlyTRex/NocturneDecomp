@@ -1,14 +1,32 @@
 #include "core/gore/gore.h"
 
+#include "common/text/textscanner.h"
 #include "core/actor/savetext.h"
 #include "engine/drender/demonrenderer.h"
 #include "platform/mrgltexturebasic.h"
 
 #include <cstddef>
+#include <cstdint>
 #include <format>
 #include <span>
 
 namespace nocturne::core {
+namespace {
+
+// The lines each blood pool and each splat is saved on.
+constexpr int kPoolLines = 3;
+constexpr int kSplatLines = 4;
+
+// A count, then that many entries of so many lines, passed over; the text's end stops it early.
+void skipEntries(common::CTextScanner &scanner, int lines_each) {
+    const std::int64_t count = scanner.scanInteger().value_or(0);
+    scanner.skipLine();
+    for (std::int64_t line = 0; line < count * lines_each && !scanner.atEnd(); ++line) {
+        scanner.skipLine();
+    }
+}
+
+} // namespace
 
 // nocedit 0x004ed730
 CGore::CGore(engine::CDemonRenderer &renderer) : renderer_(renderer) {
@@ -49,6 +67,20 @@ void CGore::loadAssets() {
 // bw3 0x004cf0c0
 void CGore::save(CSaveText &save) {
     save.write("--- Gore ---\n0\n0\n");
+}
+
+// No blood pool or splat is kept yet, so each is passed over. BW3's have one more number on their
+// first line, which leaves their lines as many.
+// deferred: each blood pool and splat, with CBloodPool::load, CBloodSplat::load and the gore's
+//   spawners (createBloodPool, createGroundBloodSplat and createWallBloodSplat)
+// nocedit 0x004ee1e0
+// bw1 0x004e6680
+// bw2 0x004c9e70
+// bw3 0x004cf010
+void CGore::load(common::CTextScanner &scanner) {
+    scanner.skipLine();
+    skipEntries(scanner, kPoolLines);
+    skipEntries(scanner, kSplatLines);
 }
 
 const platform::SMRGLTextureBasic &CGore::getBloodParticleTexture() const {

@@ -11,7 +11,7 @@
 ; undefined4       Stack[-0x10]:4  local_10
 ;
 ; XREF[19]:
-;   core_charactr.cpp_CCharacter_canLookAt_FUN_00429fe0 at 0042a03c
+;   core_charactr.cpp_CCharacter_isInMotion_FUN_00429fe0 at 0042a03c
 ;   core_gabriela.cpp_CGabriella_processMotionEvents_FUN_00497410 at 0049755f
 ;   core_gabriela.cpp_CGabriella_process_FUN_00495a20 at 00496089
 ;   core_ghoul.cpp_CGhoul_canBeAttracted_FUN_004aaf40 at 004aaf60

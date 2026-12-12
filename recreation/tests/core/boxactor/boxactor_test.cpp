@@ -1,3 +1,7 @@
+#include "common/error/fatalerror.h"
+#include "common/math/vector3f.h"
+#include "core/actor/collisioninfo.h"
+#include "core/actor/collisiontype.h"
 #include "core/actor/demonactortype.h"
 #include "core/actor/groundtype.h"
 #include "core/box/boundingbox3d.h"
@@ -6,22 +10,35 @@
 #include "core/boxactor/boxpickuptype.h"
 #include "core/dmodel/keyframedmodel.h"
 #include "core/hero/hero.h"
+#include "sound/sndmain/sampleinfo.h"
+#include "tests/mocks/core/keyframedactorfixture.h"
+#include "tests/mocks/core/mockactorsounds.h"
+#include "tests/mocks/core/moonfiles.h"
 #include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/testactor.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/core/testfieldsarchive.h"
 #include "tests/mocks/engine/podfixture.h"
+#include "tests/mocks/sound/mocksfxplayer.h"
 
+#include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
+#include <bit>
+#include <cstddef>
+#include <cstdint>
 #include <format>
 #include <memory>
+#include <numbers>
 #include <string>
 #include <string_view>
 #include <type_traits>
 
 namespace nocturne::core {
 namespace {
+
+using ::testing::_;
+using ::testing::Return;
 
 TEST(CBoxActor, DerivesFromCDemonActor) {
     static_assert(std::is_base_of_v<CDemonActor, CBoxActor>);
@@ -42,8 +59,10 @@ TEST(CBoxActor, Constructors) {
 TEST(CBoxActor, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CBoxActor::setup), void (CBoxActor::*)()>);
     static_assert(std::is_same_v<decltype(&CBoxActor::process), void (CBoxActor::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CBoxActor::renderOpaque), int (CBoxActor::*)()>);
-    static_assert(std::is_same_v<decltype(&CBoxActor::renderTransparent), int (CBoxActor::*)()>);
+    static_assert(std::is_same_v<decltype(&CBoxActor::renderOpaque),
+                                 int (CBoxActor::*)(const SActorRenderOwners &)>);
+    static_assert(std::is_same_v<decltype(&CBoxActor::renderTransparent),
+                                 int (CBoxActor::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CBoxActor::getBoundingBox),
                                  CBoundingBox3D *(CBoxActor::*)(CBoundingBox3D *)>);
     static_assert(std::is_same_v<decltype(&CBoxActor::getCollisionType),
@@ -298,19 +317,306 @@ TEST(CBoxActor, AModelWithNoFramesHasNoBounds) {
     EXPECT_EQ(box.getPhysicsBox().getValidity(), 1);
 }
 
+TEST(CBoxActor, ABoxWhoseModelHasNoTrianglesIsMetAsItsBox) {
+    CTestClasses classes;
+    CBoxActor box{classes.get()};
+    CTestFieldsArchive archive(box, CBoxActor::kType, 1,
+                               "\"none.kfm\"\n50\n20\n0,0,0\n\"\"\n\"\"\n0\n\"(none)\"\n");
+    box.archive(archive.get());
+    box.setup();
+    SCollisionInfo collision_info;
+    EXPECT_EQ(box.getCollisionType(&collision_info), ECollisionType::kMesh);
+    EXPECT_EQ(collision_info.keyframed_model, nullptr);
+}
+
+TEST(CBoxActor, NothingMeetsACarriedBox) {
+    CTestClasses classes;
+    CBoxActor box{classes.get()};
+    CTestActor carrier(kTestBaseType);
+    box.pickup(&carrier);
+    SCollisionInfo collision_info;
+    EXPECT_EQ(box.getCollisionType(&collision_info), ECollisionType::kNone);
+}
+
+TEST_F(CBoxActorArchiveTest, NothingMeetsABoxWhoseCollisionIsOff) {
+    read(15, "\"CRE.KFM\"\n50\n10\n1,2,3\n\"\"\n\"\"\n4\n\"(none)\"\n0\n\"(none)\"\n5\n"
+             "{\nboxVersion\n1\nboxStateInfo\n1,2,3\n0,0,0\n4,5,6\n7\n0,0,0\n0,0,0\n1\n}\n"
+             "0\n0 // collisionFlag\n0\n0\n\"(none)\"\n\"\"\n0\n\"\"\n0\n");
+    ASSERT_FALSE(box_.isCollisionEnabled());
+    ASSERT_EQ(box_.getCarrier(), nullptr);
+    SCollisionInfo collision_info;
+    EXPECT_EQ(box_.getCollisionType(&collision_info), ECollisionType::kNone);
+}
+
 TEST(CBoxActor, TheFunctionsNotPortedYetQuit) {
     CTestClasses classes;
     CBoxActor box{classes.get()};
     const NotPortedCalls calls = {
-        {"process", [&] { box.process(0.0F); }},
-        {"renderOpaque", [&] { static_cast<void>(box.renderOpaque()); }},
-        {"renderTransparent", [&] { static_cast<void>(box.renderTransparent()); }},
-        {"getCollisionType", [&] { static_cast<void>(box.getCollisionType(nullptr)); }},
         {"setPositionAndOrientation", [&] { box.setPositionAndOrientation(nullptr, nullptr); }},
         {"onPickup", [&] { box.onPickup(nullptr); }},
         {"onDropped", [&] { box.onDropped(nullptr); }},
     };
     expectEachQuitsNotPorted("CBoxActor", calls);
+}
+
+// A box of a four-frame model, read with its rate and turn and then set up.
+class CBoxActorProcessTest : public engine::CPodFixture {
+protected:
+    // nocedit's float, 0x3dd67750.
+    static constexpr float kRadiansPerSecondPerRpm = static_cast<float>(std::numbers::pi / 30.0);
+
+    CBoxActorProcessTest() {
+        givenMoonModel([this](const std::string &name,
+                              const std::string &contents) { givenFile(name, contents); },
+                       "spin.kfm", 4);
+        givenFile("art\\a.raw", std::string(std::size_t{32} * 32, '\x01'));
+        classes_.getKeyFramedModel().load("spin.kfm");
+    }
+
+    void read(std::string_view fps, std::string_view rpm = "0,0,0", std::string_view weight = "0",
+              std::string_view loop = "") {
+        CTestFieldsArchive archive(
+            box_, CBoxActor::kType, 1,
+            std::format("\"spin.kfm\"\n{}\n{}\n{}\n\"{}\"\n\"\"\n0\n\"(none)\"\n", weight, fps, rpm,
+                        loop));
+        box_.archive(archive.get());
+        box_.setup();
+    }
+
+    CTestClasses classes_{dosio_};
+    CBoxActor box_{classes_.get()};
+};
+
+// The rate is frames a game frame, however long the frame took.
+TEST_F(CBoxActorProcessTest, TheFrameMovesOnByTheRateEachFrameAndWrapsWithinTheModels) {
+    read("1.5");
+    box_.process(0.5F);
+    EXPECT_EQ(box_.getAnimFrame(), 1.5F);
+    box_.process(0.01F);
+    EXPECT_EQ(box_.getAnimFrame(), 3.0F);
+    box_.process(0.25F);
+    EXPECT_EQ(box_.getAnimFrame(), 0.5F);
+}
+
+TEST_F(CBoxActorProcessTest, ABackwardRateWrapsFromTheLastFrame) {
+    read("-1.25");
+    box_.process(0.1F);
+    EXPECT_EQ(box_.getAnimFrame(), 2.75F);
+    box_.process(0.1F);
+    EXPECT_EQ(box_.getAnimFrame(), 1.5F);
+}
+
+// A whole backward wrap lands on the frame count itself, which goes back to the first.
+TEST_F(CBoxActorProcessTest, ABackwardRateLandingOnTheFrameCountGoesToTheFirstFrame) {
+    read("-4");
+    box_.process(0.1F);
+    EXPECT_EQ(box_.getAnimFrame(), 0.0F);
+}
+
+TEST_F(CBoxActorProcessTest, ARateOfNoNumberGoesToTheFirstFrame) {
+    read("nan");
+    box_.process(0.1F);
+    EXPECT_EQ(box_.getAnimFrame(), 0.0F);
+}
+
+// The original faulted dividing by the frame count.
+TEST(CBoxActor, AModelWithNoFramesKeepsItsFrameAndStillTurns) {
+    CTestClasses classes;
+    CBoxActor box{classes.get()};
+    CTestFieldsArchive archive(box, CBoxActor::kType, 1,
+                               "\"none.kfm\"\n0\n20\n60,0,0\n\"\"\n\"\"\n0\n\"(none)\"\n");
+    box.archive(archive.get());
+    box.setup();
+    box.setOrientation({});
+    box.process(0.25F);
+    EXPECT_EQ(box.getAnimFrame(), 19.0F);
+    EXPECT_EQ(box.getOrientation().x, 15.0F * static_cast<float>(std::numbers::pi / 30.0));
+}
+
+TEST_F(CBoxActorProcessTest, TheBoxTurnsByItsRevolutionsAMinuteOverTheTime) {
+    read("0", "10,20,-30");
+    box_.setOrientation({.x = 0.0F, .y = 3.0F, .z = 0.0F});
+    box_.process(0.5F);
+    const common::CVector3f &orientation = box_.getOrientation();
+    EXPECT_EQ(orientation.x, 5.0F * kRadiansPerSecondPerRpm);
+    // Past a half turn it comes back round.
+    EXPECT_NEAR(orientation.y, 3.0 + (10.0 * kRadiansPerSecondPerRpm) - (2.0 * std::numbers::pi),
+                1e-6);
+    EXPECT_EQ(orientation.z, -15.0F * kRadiansPerSecondPerRpm);
+}
+
+// z's turn is scaled before it is stored as a float, as the x87 holds it. The value is nocedit's
+// own; storing the turn first, as x's and y's are, gives 0x3a77109d.
+TEST_F(CBoxActorProcessTest, TheZTurnIsScaledAtTheX87sPrecision) {
+    read("0", "0,0,3");
+    box_.setOrientation({});
+    box_.process(0.003F);
+    EXPECT_EQ(std::bit_cast<std::uint32_t>(box_.getOrientation().z), 0x3a77109eU);
+}
+
+// Started at a random point in its sample, then left while it plays.
+TEST_F(CBoxActorProcessTest, ALoopThatHasStoppedStartsAgainPartWayIn) {
+    read("0", "0,0,0", "0", "hum");
+    sound::MockSfxPlayer &sfx = classes_.getSfx();
+    MockActorSounds &sounds = classes_.getSounds();
+    double start = -1.0;
+    {
+        const ::testing::InSequence in_order;
+        EXPECT_CALL(sfx, isSfxPlaying(0U)).WillOnce(Return(false));
+        EXPECT_CALL(sfx, pushSfxOptions());
+        EXPECT_CALL(sfx, setNextSfxTriggerTime(_, sound::EPlaybackPosType::Relative))
+            .WillOnce(::testing::SaveArg<0>(&start));
+        EXPECT_CALL(sounds, playActorSound(&box_, ::testing::StrEq("hum"), _)).WillOnce(Return(6U));
+        EXPECT_CALL(sfx, popSfxOptions());
+        EXPECT_CALL(sfx, isSfxPlaying(6U)).WillOnce(Return(true));
+    }
+    box_.process(0.1F);
+    box_.process(0.1F);
+    EXPECT_GE(start, 0.0);
+    EXPECT_LE(start, 1.0);
+}
+
+TEST_F(CBoxActorProcessTest, ABoxWithoutALoopPlaysNone) {
+    read("0");
+    EXPECT_CALL(classes_.getSfx(), pushSfxOptions()).Times(0);
+    box_.process(0.1F);
+}
+
+// Whether the loop still plays is up to each machine, so its start never draws on the sim stream.
+TEST_F(CBoxActorProcessTest, TheLoopsStartIsDrawnOffTheCrtsStream) {
+    read("0", "0,0,0", "0", "hum");
+    CTestClasses expected;
+    for (CTestClasses *each : {&classes_, &expected}) {
+        each->getGame().is_processing = 1;
+        each->get().setRandomSeed(1);
+    }
+    EXPECT_CALL(classes_.getSounds(), playActorSound).WillOnce(Return(6U));
+    box_.process(0.1F);
+    EXPECT_EQ(classes_.get().getRandomInt(0, 1000), expected.get().getRandomInt(0, 1000));
+}
+
+// With nothing below it, the box and the actor fall together, the actor kept where the box is.
+TEST_F(CBoxActorProcessTest, ABoxWithWeightThatNobodyCarriesFallsWithItsPhysics) {
+    read("0", "0,0,0", "50");
+    const common::CVector3f actor_was = box_.getLocation().position;
+    const common::CVector3f box_was = box_.getPhysicsBox().getPosition();
+    box_.process(0.05F);
+    const common::CVector3f &box_now = box_.getPhysicsBox().getPosition();
+    EXPECT_LT(box_now.y, box_was.y);
+    EXPECT_FLOAT_EQ(box_.getLocation().position.y - actor_was.y, box_now.y - box_was.y);
+    EXPECT_FLOAT_EQ(box_.getLocation().position.x - actor_was.x, box_now.x - box_was.x);
+    EXPECT_TRUE(classes_.getSet().getBlows().empty());
+}
+
+// Faster than three units a second, it harms whoever lies along its way.
+TEST_F(CBoxActorProcessTest, AFastBoxHarmsWhoeverItFallsThrough) {
+    read("0", "0,0,0", "50");
+    const common::CVector3f was = box_.getLocation().position;
+    box_.process(0.1F);
+    ASSERT_EQ(classes_.getSet().getBlows().size(), 1U);
+    const SFakeBlow &blow = classes_.getSet().getBlows().front();
+    EXPECT_TRUE(blow.start.equals(was));
+    EXPECT_TRUE(blow.end.equals(box_.getLocation().position));
+    const float speed = box_.getPhysicsBox().getLinearVelocity().length();
+    EXPECT_NEAR(blow.damage_info.damage_amount, speed * 50.0F * 0.2F, 1e-3);
+    EXPECT_EQ(blow.damage_info.attacker, &box_);
+    EXPECT_EQ(blow.damage_info.wielder, &box_);
+}
+
+// The physics box is the set's geometry's to meet.
+TEST_F(CBoxActorProcessTest, ABoxComesToRestOnTheSetsGround) {
+    read("0", "0,0,0", "50");
+    const float ground = box_.getPhysicsBox().getPosition().y - 5.0F;
+    classes_.getSet().getFloor().setHeight(ground);
+    for (int frame = 0; frame < 1000 && box_.getPhysicsBox().getValidity() != 0; ++frame) {
+        box_.process(0.01F);
+    }
+    EXPECT_EQ(box_.getPhysicsBox().getValidity(), 0);
+    EXPECT_GT(box_.getPhysicsBox().getPosition().y, ground);
+}
+
+TEST_F(CBoxActorProcessTest, ACarriedBoxIsLeftOutOfThePhysics) {
+    read("1", "0,0,0", "50");
+    CTestActor carrier(kTestBaseType);
+    box_.pickup(&carrier);
+    box_.process(0.1F);
+    EXPECT_EQ(box_.getAnimFrame(), 1.0F);
+}
+
+class CBoxActorDrawTest : public CKeyFramedActorFixture {
+protected:
+    CBoxActorDrawTest() {
+        ready(box_);
+    }
+
+    // Drawing into a light's map, here the screen's rows, all far.
+    void startTheShadowPass() {
+        pixels_.fill(0xffffffffU);
+        demon_renderer_.setShadowPass(1);
+    }
+
+    // Read as a version 5 box, kept out of the shadow pass, then set up and put in view.
+    void keepOutOfTheShadowPass() {
+        CTestFieldsArchive archive(
+            box_, CBoxActor::kType, 5,
+            "\"one.kfm\"\n0\n20\n0,0,0\n\"\"\n\"\"\n0\n\"(none)\"\n0\n\"(none)\"\n0\n"
+            "{\nboxVersion\n1\nboxStateInfo\n1,2,3\n0,0,0\n4,5,6\n7\n0,0,0\n0,0,0\n1\n}\n"
+            "0 // plotInShadowFlag\n");
+        box_.archive(archive.get());
+        ready(box_);
+    }
+
+    CBoxActor box_{classes_.get()};
+};
+
+TEST_F(CBoxActorDrawTest, ABoxIsMetAsItsModelsTriangles) {
+    SCollisionInfo collision_info;
+    EXPECT_EQ(box_.getCollisionType(&collision_info), ECollisionType::kMesh);
+    EXPECT_EQ(collision_info.keyframed_model, &box_.getModel());
+}
+
+TEST_F(CBoxActorDrawTest, AnOpaqueBoxIsDrawnAtItsFrameWithTheOpaqueActors) {
+    EXPECT_EQ(box_.renderOpaque(render_owners_), 1);
+    EXPECT_TRUE(drawn());
+}
+
+TEST_F(CBoxActorDrawTest, AHiddenBoxIsNotDrawn) {
+    hideEverything();
+    EXPECT_EQ(box_.renderOpaque(render_owners_), 0);
+    EXPECT_EQ(box_.renderTransparent(render_owners_), 0);
+    EXPECT_FALSE(drawn());
+}
+
+// A transparent box is left to the transparent actors, but still casts its shadow.
+TEST_F(CBoxActorDrawTest, ATransparentBoxIsLeftOutOfTheOpaquePassButNotTheShadowPass) {
+    box_.setTransparent(true);
+    EXPECT_EQ(box_.renderOpaque(render_owners_), 0);
+    EXPECT_FALSE(drawn());
+    startTheShadowPass();
+    EXPECT_EQ(box_.renderOpaque(render_owners_), 1);
+}
+
+TEST_F(CBoxActorDrawTest, ABoxKeptOutOfTheShadowPassIsDrawnOnlyOutsideIt) {
+    keepOutOfTheShadowPass();
+    startTheShadowPass();
+    EXPECT_EQ(box_.renderOpaque(render_owners_), 0);
+    demon_renderer_.setShadowPass(0);
+    EXPECT_EQ(box_.renderOpaque(render_owners_), 1);
+    EXPECT_TRUE(drawn());
+}
+
+TEST_F(CBoxActorDrawTest, ABoxWithNoPolygonsIsNotDrawn) {
+    classes_.getKeyFramedModel().free();
+    EXPECT_EQ(box_.renderOpaque(render_owners_), 0);
+    EXPECT_EQ(box_.renderTransparent(render_owners_), 0);
+}
+
+// With the transparent actors it is drawn fully opaque.
+TEST_F(CBoxActorDrawTest, WithTheTransparentActorsABoxIsDrawnFullyOpaque) {
+    static_cast<void>(demon_renderer_.setRenderAlpha(0));
+    EXPECT_EQ(box_.renderTransparent(render_owners_), 1);
+    EXPECT_TRUE(drawn());
+    EXPECT_EQ(three_d_.getCurrentAlphaValue(), engine::C3d::kOpaqueAlpha);
 }
 
 } // namespace

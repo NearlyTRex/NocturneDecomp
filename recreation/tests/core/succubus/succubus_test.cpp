@@ -27,7 +27,8 @@ TEST(CSuccubus, Constructors) {
 TEST(CSuccubus, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CSuccubus::setup), void (CSuccubus::*)()>);
     static_assert(std::is_same_v<decltype(&CSuccubus::process), void (CSuccubus::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CSuccubus::renderOpaque), int (CSuccubus::*)()>);
+    static_assert(std::is_same_v<decltype(&CSuccubus::renderOpaque),
+                                 int (CSuccubus::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CSuccubus::getCollisionType),
                                  ECollisionType (CSuccubus::*)(SCollisionInfo *)>);
     static_assert(std::is_same_v<decltype(&CSuccubus::getTargetPoints),

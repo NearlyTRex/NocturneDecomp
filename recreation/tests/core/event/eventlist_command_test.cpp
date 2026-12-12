@@ -1,4 +1,6 @@
 #include "common/error/fatalerror.h"
+#include "common/math/vector3f.h"
+#include "core/actor/demonactor.h"
 #include "core/actor/demonactortype.h"
 #include "core/event/eventlist.h"
 #include "core/lever/lever.h"
@@ -6,6 +8,7 @@
 #include "core/skeleton/deformablemodel.h"
 #include "core/skeleton/deformablemodelinstance.h"
 #include "core/skeleton/deformablemodelmanager.h"
+#include "tests/mocks/common/required.h"
 #include "tests/mocks/core/deformablemodelfixture.h"
 #include "tests/mocks/core/scriptfixture.h"
 #include "tests/mocks/core/setfilefixture.h"
@@ -18,10 +21,12 @@
 #include <string>
 #include <string_view>
 #include <utility>
+#include <vector>
 
 namespace nocturne::core {
 namespace {
 
+using ::testing::ElementsAre;
 using ::testing::StrEq;
 using ::testing::ThrowsMessage;
 
@@ -218,6 +223,24 @@ TEST_F(CEventListCommandTest, TheAmbientCommandsTakeAPercentage) {
     expectError("setGroupAmbient(two, 5)", "Error parsing setGroupAmbient parms");
 }
 
+// Run, the percent is a fraction of the camera's ambient; a group takes it for each of its
+// cameras, and another group's are left. Only checked, nothing changes.
+TEST_F(CEventListCommandTest, RunTheAmbientCommandsSetTheCamerasAmbient) {
+    givenSet({.cameras = "3\n" + cameraText("cam1") + cameraText("cam2") + cameraText("cam3"),
+              .pvs = "0\n0\n0\n"});
+    set_.getCameras()[1].setCameraGroup(2);
+    set_.getCameras()[2].setCameraGroup(2);
+    const float loaded = set_.getCameras()[1].getAmbientValue();
+    expectValid("setCameraAmbient(cam2, 50); setGroupAmbient(2, 50)");
+    EXPECT_EQ(set_.getCameras()[1].getAmbientValue(), loaded);
+    events_.executeCommands("setCameraAmbient(cam1, 75)");
+    EXPECT_EQ(set_.getCameras()[0].getAmbientValue(), 75.0F * 0.01F);
+    events_.executeCommands("setGroupAmbient(2, 40)");
+    EXPECT_EQ(set_.getCameras()[0].getAmbientValue(), 75.0F * 0.01F);
+    EXPECT_EQ(set_.getCameras()[1].getAmbientValue(), 40.0F * 0.01F);
+    EXPECT_EQ(set_.getCameras()[2].getAmbientValue(), 40.0F * 0.01F);
+}
+
 // The original's scan of "( counter" had to take five characters.
 TEST_F(CEventListCommandTest, SetCounterTakesACounterAndAValue) {
     expectValid("setCounter(count) ; setCounter( count ,5 )");
@@ -243,6 +266,12 @@ TEST_F(CEventListCommandTest, SetLeverStateTakesALeverAndACondition) {
     expectError("setLeverState(Lever1)", "Error parsing setLeverState command parms");
 }
 
+// The lever's condition, checked, leaves the commands after it only checked as well.
+TEST_F(CEventListCommandTest, CommandsAfterASetLeverStateAreOnlyChecked) {
+    expectValid("setLeverState(Lever1, flag); flagOn(after)");
+    EXPECT_FALSE(events_.evaluateCondition("after"));
+}
+
 // The priest's model's skeleton has the state walk and the motion run, in any case.
 TEST_F(CEventListCommandTest, TheModelCommandsNeedTheModelsStateOrMotion) {
     givenFile("data\\TEST.SKL",
@@ -264,8 +293,13 @@ TEST_F(CEventListCommandTest, TheModelCommandsNeedTheModelsStateOrMotion) {
     auto priest = std::make_unique<CNPC>(actor_);
     priest->setActorName("Priest");
     priest->getModel().preCache();
+    CNPC &placed = *priest;
     mission_.addActorToList(std::move(priest));
     expectValid("setModelState($, walk) ; slamModelToMotion($, run)");
+    EXPECT_EQ(placed.getModel().getStateIndex(), -1);
+    // Run, the priest's model moves to the state; "$", naming no one, moves nothing.
+    events_.executeCommands("setModelState($, walk); setModelState(Priest, Walk)");
+    EXPECT_EQ(placed.getModel().getStateIndex(), 0);
     expectValid("setModelState(Priest, WALK) ; slamModelToMotion( Priest , Run )");
     expectError("setModelState(Priest, run)", "Model priest.dfm does not have state run");
     expectError("slamModelToMotion(Priest, walk)", "Model priest.dfm does not have motion walk");
@@ -311,6 +345,68 @@ TEST_F(CEventListCommandTest, WarpToTakesAnActorAndAPlace) {
     expectError("warpTo(Mob, Nobody)", "Actor \"Nobody\" does not exist.");
     expectError("warpTo(Nobody, 1,2,3)", "Actor \"Nobody\" does not exist.");
     expectError("warpTo(Mob)", "Error parsing warpTo command parms");
+}
+
+// A priest turned 0.1, 0.2, 0.3, and the actors each warp is heard of for.
+class CEventListWarpTest : public CEventListCommandTest {
+protected:
+    CEventListWarpTest() {
+        auto owned = std::make_unique<CNPC>(actor_);
+        owned->setActorName("Priest");
+        common::CVector3f start{};
+        common::CVector3f turn{.x = 0.1F, .y = 0.2F, .z = 0.3F};
+        owned->setPositionAndOrientation(&start, &turn);
+        priest_ = owned.get();
+        mission_.addActorToList(std::move(owned));
+        events_.setWarpListener([this](const CDemonActor &warped) { heard_.push_back(&warped); });
+    }
+
+    void expectPriestAt(const common::CVector3f &position, const common::CVector3f &turn) const {
+        EXPECT_TRUE(priest_->getLocation().position.equals(position));
+        EXPECT_TRUE(priest_->getOrientation().equals(turn));
+    }
+
+    CNPC *priest_ = nullptr;
+    std::vector<const CDemonActor *> heard_;
+};
+
+TEST_F(CEventListWarpTest, APositionAloneKeepsTheActorsTurn) {
+    events_.executeCommands("warpTo(Priest, 1,2,3)");
+    expectPriestAt({.x = 1, .y = 2, .z = 3}, {.x = 0.1F, .y = 0.2F, .z = 0.3F});
+    EXPECT_THAT(heard_, ElementsAre(priest_));
+}
+
+TEST_F(CEventListWarpTest, AFourthNumberIsTheHeading) {
+    events_.executeCommands("warpTo(Priest, 1,2,3,1.5)");
+    expectPriestAt({.x = 1, .y = 2, .z = 3}, {.x = 0.1F, .y = 1.5F, .z = 0.3F});
+}
+
+// The turn is read x, z then y.
+TEST_F(CEventListWarpTest, SixNumbersAreThePositionAndTheWholeTurn) {
+    events_.executeCommands("warpTo(Priest, 1,2,3,0.4,0.5,0.6)");
+    expectPriestAt({.x = 1, .y = 2, .z = 3}, {.x = 0.4F, .y = 0.6F, .z = 0.5F});
+}
+
+TEST_F(CEventListWarpTest, AnActorsPlaceAndTurnAreTakenForAnotherActor) {
+    events_.executeCommands("warpTo(Priest, 1,2,3); warpTo(Lever1, Priest)");
+    const CDemonActor &lever = common::required(mission_.findActorByName("Lever1"), "Lever1");
+    EXPECT_TRUE(lever.getLocation().position.equals({.x = 1, .y = 2, .z = 3}));
+    EXPECT_TRUE(lever.getOrientation().equals({.x = 0.1F, .y = 0.2F, .z = 0.3F}));
+    EXPECT_THAT(heard_, ElementsAre(priest_, &lever));
+}
+
+// "$" names no one: nothing moves, and a place naming no one is wrong.
+TEST_F(CEventListWarpTest, AnActorMissingForNowIsntWarped) {
+    events_.executeCommands("warpTo($, 1,2,3); warpTo(Priest, $)");
+    expectPriestAt({}, {.x = 0.1F, .y = 0.2F, .z = 0.3F});
+    EXPECT_TRUE(heard_.empty());
+}
+
+TEST_F(CEventListWarpTest, WithoutAListenerAWarpIsHeardOfByNoOne) {
+    events_.setWarpListener({});
+    events_.executeCommands("warpTo(Priest, 1,2,3)");
+    expectPriestAt({.x = 1, .y = 2, .z = 3}, {.x = 0.1F, .y = 0.2F, .z = 0.3F});
+    EXPECT_TRUE(heard_.empty());
 }
 
 } // namespace

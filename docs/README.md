@@ -13,7 +13,7 @@ project is built and worked on.
 | [mod-support.md](mod-support.md) | Packages, manifests and the Blair Witch games |
 | [extracting-game-files.md](extracting-game-files.md) | Getting a release's game files out of its discs or images without running the installer |
 | [translations.md](translations.md) | The `translations/` lists of the project's own text, and how the decomp and the recreation merge them |
-| [checksums.md](checksums.md) | Sizes and hashes of every executable, DLL and POD the project was made from |
+| [checksums.md](checksums.md) | Sizes, versions and hashes of each release's discs, executables, DLLs and PODs, with a page per game, the demos and the mods |
 | [recreation-itinerary.md](recreation-itinerary.md) | The order the recreation is ported in, and how far it has got |
 | [building.md](building.md) | Presets, prerequisites, the multilib hazard, build commands |
 | [porting.md](porting.md) | Adding a platform: toolchain, platform and dependencies files, and where the shims meet the OS |

@@ -5,7 +5,8 @@
 #include "core/event/rulelist.h"
 #include "core/lever/lever.h"
 #include "core/lever/levertype.h"
-#include "tests/mocks/core/notportedcalls.h"
+#include "tests/mocks/core/keyframedactorfixture.h"
+#include "tests/mocks/core/mockactorsounds.h"
 #include "tests/mocks/core/oneframemodel.h"
 #include "tests/mocks/core/testactor.h"
 #include "tests/mocks/core/testclasses.h"
@@ -15,13 +16,16 @@
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
+#include <format>
 #include <memory>
+#include <string>
 #include <string_view>
 #include <type_traits>
 
 namespace nocturne::core {
 namespace {
 
+using ::testing::_;
 using ::testing::ElementsAre;
 using ::testing::IsEmpty;
 
@@ -44,7 +48,8 @@ TEST(CLever, Constructors) {
 TEST(CLever, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CLever::setup), void (CLever::*)()>);
     static_assert(std::is_same_v<decltype(&CLever::process), void (CLever::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CLever::renderOpaque), int (CLever::*)()>);
+    static_assert(std::is_same_v<decltype(&CLever::renderOpaque),
+                                 int (CLever::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CLever::getBoundingBox),
                                  CBoundingBox3D *(CLever::*)(CBoundingBox3D *)>);
     static_assert(std::is_same_v<decltype(&CLever::getCollisionType),
@@ -154,14 +159,202 @@ TEST_F(CLeverArchiveTest, AVersionOneLeverHasOnlyItsModelEventsSoundAndPosition)
     EXPECT_EQ(lever_.getAllowedSides(), ELeverOpenSides::kBoth);
 }
 
-TEST(CLever, TheFunctionsNotPortedYetQuit) {
-    CTestClasses classes;
-    CLever lever{classes.get()};
-    const NotPortedCalls calls = {
-        {"process", [&] { lever.process(0.0F); }},
-        {"renderOpaque", [&] { static_cast<void>(lever.renderOpaque()); }},
-    };
-    expectEachQuitsNotPorted("CLever", calls);
+// How a lever stands: how far on, whether it springs back, the actor it is linked to by name or
+// "(none)", and where it is being pulled to, if it is.
+struct SLeverState {
+    float param = 0.0F;
+    bool momentary = true;
+    std::string_view linked = "(none)";
+    bool moving = false;
+    float move_to = 0.0F;
+    bool has_commands = true;
+};
+
+// Levers A, B and C, each running "OnX" as it goes on and "OffX" as it goes off, in a set that
+// holds all three and the crate, which isn't a lever.
+class CLeverStateTest : public ::testing::Test {
+protected:
+    CLeverStateTest() {
+        a_.setActorName("A");
+        b_.setActorName("B");
+        c_.setActorName("C");
+        crate_.setActorName("Crate");
+        classes_.getSet().setActors({&a_, &crate_, &b_, &c_});
+    }
+
+    void given(CLever &lever, const SLeverState &state) {
+        const std::string &name = lever.getActorName();
+        const std::string on = state.has_commands ? "On" + name : "";
+        const std::string off = state.has_commands ? "Off" + name : "";
+        const std::string fields = std::format(
+            "\"g.kfm\"\n0\n\"{}\"\n\"{}\"\n\"\"\n{}\n{}\n\"{}\"\n23\n{}\n{}\n{{\n0\n}}\n0\n1\n", on,
+            off, state.param, state.momentary ? 1 : 0, state.linked, state.moving ? 1 : 0,
+            state.move_to);
+        CTestFieldsArchive archive(lever, CLever::kType, 8, fields);
+        archive.addActor(a_);
+        archive.addActor(b_);
+        archive.addActor(c_);
+        archive.addActor(crate_);
+        lever.archive(archive.get());
+        ASSERT_TRUE(archive.isFinished());
+    }
+
+    void expectRuns(std::string_view commands) {
+        EXPECT_CALL(classes_.getEvents(), executeCommands(commands));
+    }
+
+    void expectRunsNothing() {
+        EXPECT_CALL(classes_.getEvents(), executeCommands(_)).Times(0);
+    }
+
+    CTestClasses classes_;
+    CLever a_{classes_.get()};
+    CLever b_{classes_.get()};
+    CLever c_{classes_.get()};
+    CTestActor crate_{kTestBaseType};
+};
+
+// It moves six times as far as the frame is long.
+TEST_F(CLeverStateTest, AMomentaryLeverPulledOnRunsItsOnCommandsAsItGetsThere) {
+    given(a_, {.moving = true, .move_to = 1.0F});
+    expectRunsNothing();
+    a_.process(0.1F);
+    EXPECT_FLOAT_EQ(a_.getParam(), 0.6F);
+    EXPECT_TRUE(a_.isMoving());
+    ::testing::Mock::VerifyAndClearExpectations(&classes_.getEvents());
+    expectRuns("OnA");
+    a_.process(0.1F);
+    EXPECT_EQ(a_.getParam(), 1.0F);
+    EXPECT_FALSE(a_.isMoving());
+    ::testing::Mock::VerifyAndClearExpectations(&classes_.getEvents());
+    expectRunsNothing();
+    a_.process(0.1F);
+}
+
+TEST_F(CLeverStateTest, AMomentaryLeverPulledOffRunsItsOffCommandsAsItGetsThere) {
+    given(a_, {.param = 1.0F, .moving = true, .move_to = 0.0F});
+    expectRunsNothing();
+    a_.process(0.1F);
+    EXPECT_FLOAT_EQ(a_.getParam(), 0.4F);
+    EXPECT_TRUE(a_.isMoving());
+    ::testing::Mock::VerifyAndClearExpectations(&classes_.getEvents());
+    expectRuns("OffA");
+    a_.process(0.25F);
+    EXPECT_EQ(a_.getParam(), 0.0F);
+    EXPECT_FALSE(a_.isMoving());
+}
+
+TEST_F(CLeverStateTest, AMomentaryLeverStoppingBetweenRunsNothing) {
+    expectRunsNothing();
+    given(a_, {.moving = true, .move_to = 0.5F});
+    a_.process(1.0F);
+    EXPECT_EQ(a_.getParam(), 0.5F);
+    given(a_, {.param = 1.0F, .moving = true, .move_to = 0.5F});
+    a_.process(1.0F);
+    EXPECT_EQ(a_.getParam(), 0.5F);
+}
+
+// A lever that stays thrown runs its commands every frame it is on or off.
+TEST_F(CLeverStateTest, AThrownLeverRunsItsCommandsEveryFrame) {
+    given(a_, {.param = 0.05F, .momentary = false});
+    EXPECT_CALL(classes_.getEvents(), executeCommands(std::string_view("OffA"))).Times(2);
+    a_.process(0.0F);
+    a_.process(0.0F);
+    ::testing::Mock::VerifyAndClearExpectations(&classes_.getEvents());
+    given(a_, {.param = 0.95F, .momentary = false});
+    expectRuns("OnA");
+    a_.process(0.0F);
+    ::testing::Mock::VerifyAndClearExpectations(&classes_.getEvents());
+    given(a_, {.param = 0.5F, .momentary = false});
+    expectRunsNothing();
+    a_.process(0.0F);
+}
+
+TEST_F(CLeverStateTest, AThrownLeverWithoutCommandsRunsNone) {
+    expectRunsNothing();
+    given(a_, {.momentary = false, .has_commands = false});
+    a_.process(0.0F);
+    given(a_, {.param = 1.0F, .momentary = false, .has_commands = false});
+    a_.process(0.0F);
+}
+
+// Pulled to either end, it runs the commands once that frame, as a thrown lever does.
+TEST_F(CLeverStateTest, AThrownLeverPulledRunsItsCommandsOnceAsItGetsThere) {
+    given(a_, {.param = 1.0F, .momentary = false, .moving = true, .move_to = 0.0F});
+    expectRuns("OffA");
+    a_.process(1.0F);
+    ::testing::Mock::VerifyAndClearExpectations(&classes_.getEvents());
+    given(a_, {.momentary = false, .moving = true, .move_to = 1.0F});
+    expectRuns("OnA");
+    a_.process(1.0F);
+}
+
+TEST_F(CLeverStateTest, SettingALeverOnOrOffRunsItsCommands) {
+    given(a_, {.param = 0.5F});
+    expectRuns("OnA");
+    a_.setState(1.0F);
+    EXPECT_EQ(a_.getParam(), 1.0F);
+    ::testing::Mock::VerifyAndClearExpectations(&classes_.getEvents());
+    expectRuns("OffA");
+    a_.setState(0.0F);
+    EXPECT_EQ(a_.getParam(), 0.0F);
+}
+
+// Reaching an end or moving between them is silent.
+TEST_F(CLeverStateTest, ALeverSoundsAsItLeavesEitherEnd) {
+    given(a_, {.param = 0.0F});
+    EXPECT_CALL(classes_.getSounds(), playActorSound).Times(2);
+    a_.setState(0.5F);
+    a_.setState(1.0F);
+    a_.setState(0.75F);
+    a_.setState(0.25F);
+}
+
+TEST_F(CLeverStateTest, SettingALeverWhereItIsOrBetweenRunsNothing) {
+    given(a_, {.param = 1.0F});
+    expectRunsNothing();
+    a_.setState(1.0F);
+    a_.setState(0.5F);
+    a_.setState(0.25F);
+    EXPECT_EQ(a_.getParam(), 0.25F);
+}
+
+// One already on or off isn't reached again by going further.
+TEST_F(CLeverStateTest, SettingALeverFurtherPastAnEndRunsNothing) {
+    expectRunsNothing();
+    given(a_, {.param = 1.0F});
+    a_.setState(1.5F);
+    given(a_, {.param = 0.0F});
+    a_.setState(-0.5F);
+    EXPECT_EQ(a_.getParam(), -0.5F);
+}
+
+// A's linked lever B and the lever C linked to A are thrown with it, and run their commands.
+TEST_F(CLeverStateTest, LinkedLeversAreThrownTogether) {
+    given(a_, {.linked = "B"});
+    given(b_, {});
+    given(c_, {.linked = "A"});
+    expectRuns("OnA");
+    expectRuns("OnB");
+    expectRuns("OnC");
+    a_.setState(1.0F);
+    EXPECT_EQ(b_.getParam(), 1.0F);
+    EXPECT_EQ(c_.getParam(), 1.0F);
+}
+
+TEST_F(CLeverStateTest, APulledLeverThrowsItsLinkedLeversAsItMoves) {
+    given(a_, {.linked = "B", .moving = true, .move_to = 1.0F});
+    given(c_, {.linked = "A"});
+    a_.process(0.1F);
+    EXPECT_FLOAT_EQ(b_.getParam(), 0.6F);
+    EXPECT_FLOAT_EQ(c_.getParam(), 0.6F);
+}
+
+// The original took any actor linked for a lever.
+TEST_F(CLeverStateTest, AnActorLinkedThatIsntALeverIsPassedOver) {
+    given(a_, {.linked = "Crate"});
+    a_.setState(0.5F);
+    EXPECT_EQ(a_.getParam(), 0.5F);
 }
 
 class CLeverBoundsTest : public engine::CPodFixture {};
@@ -175,6 +368,51 @@ TEST_F(CLeverBoundsTest, ItsBoxIsItsModelsFirstFrames) {
     CBoundingBox3D box;
     EXPECT_EQ(lever.getBoundingBox(&box), &box);
     expectOneFrameBounds(box);
+}
+
+// The one-frame model's triangle, then a second frame a quarter unit along x from it.
+constexpr std::string_view kTwoFrameModel =
+    "/\n5\n;\n3,1,1,0,2\n;\n1\n;\n0,0,0\n256,0,0\n0,256,0\n"
+    "64,0,0\n320,0,0\n64,256,0\n;\n0,3, 0,0,0, 1,0,0, 2,0,0\n;\nSKIN.RAW\n";
+
+class CLeverDrawTest : public CKeyFramedActorFixture {
+protected:
+    CLeverDrawTest() {
+        givenFile("models\\two.kfm", std::string(kTwoFrameModel));
+        classes_.getKeyFramedModel().load("two.kfm");
+    }
+
+    // Read as thrown as far as given, then set up and put in view.
+    void throwTo(std::string_view param) {
+        CTestFieldsArchive archive(lever_, CLever::kType, 1,
+                                   std::format("\"two.kfm\"\n0\n\"\"\n\"\"\n\"\"\n{}\n", param));
+        lever_.archive(archive.get());
+        ready(lever_);
+    }
+
+    [[nodiscard]] int firstCornersColumn() const {
+        return vertex_buffer_[0].projected_vertex.screen_x;
+    }
+
+    CLever lever_{classes_.get()};
+};
+
+// Thrown all the way, a lever is drawn at its model's last frame, further along x.
+TEST_F(CLeverDrawTest, ALeverIsDrawnAtTheFrameAsFarThroughAsItIsThrown) {
+    throwTo("0");
+    EXPECT_EQ(lever_.renderOpaque(render_owners_), 1);
+    EXPECT_TRUE(drawn());
+    const int unthrown = firstCornersColumn();
+    throwTo("1");
+    EXPECT_EQ(lever_.renderOpaque(render_owners_), 1);
+    EXPECT_GT(firstCornersColumn(), unthrown);
+}
+
+TEST_F(CLeverDrawTest, AHiddenLeverIsNotDrawn) {
+    throwTo("0");
+    hideEverything();
+    EXPECT_EQ(lever_.renderOpaque(render_owners_), 0);
+    EXPECT_FALSE(drawn());
 }
 
 } // namespace

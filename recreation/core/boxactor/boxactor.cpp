@@ -1,19 +1,31 @@
 #include "core/boxactor/boxactor.h"
 
+#include "common/math/extendedfloat.h"
+#include "common/math/fixed.h"
 #include "core/actor/actor.h"
 #include "core/actor/actor_functions.h"
 #include "core/actor/actorarchive.h"
+#include "core/actor/actorrenderowners.h"
+#include "core/actor/actorset.h"
+#include "core/actor/collisioninfo.h"
+#include "core/actor/collisiontype.h"
 #include "core/actor/demonactortype.h"
 #include "core/box/actorphysicsbox.h"
 #include "core/box/boundingbox3d.h"
 #include "core/box/box.h"
+#include "core/charactr/damageinfo.h"
 #include "core/dmodel/keyframedmodel.h"
 #include "core/dmodel/keyframedmodelinstance.h"
+#include "engine/drender/demonrenderer.h"
+#include "sound/sndmain/sampleinfo.h"
+#include "sound/sndmain/sfxplayer.h"
 
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <cstdint>
 #include <memory>
+#include <numbers>
 #include <span>
 #include <string>
 #include <utility>
@@ -42,8 +54,12 @@ constexpr int kPushSoundVersion = 14;
 constexpr int kBlockDirectorVersion = 15;
 // BW1's and BW2's, which Nocturne never wrote.
 constexpr int kPanelOrientationVersion = 16;
+// The renderer's alpha for drawing fully opaque.
+constexpr int kOpaqueAlpha = 0xffff;
 // A box still to be set up from its model when the mission starts.
 constexpr int kBoxToSetUp = -1;
+// A revolution a minute in radians a second.
+constexpr float kRadiansPerSecondPerRpm = static_cast<float>(std::numbers::pi / 30.0);
 
 } // namespace
 
@@ -52,9 +68,9 @@ constexpr int kBoxToSetUp = -1;
 constinit const CDemonActorType CBoxActor::kType =
     makeActorType("CBoxActor", &CDemonActor::kType, &CBoxActor::create, kVersion);
 
-// deferred: the looping sound's handle, with CBoxActor::process
 // nocedit 0x00421700
-CBoxActor::CBoxActor(CActor &classes) : model_(classes.getKeyFramedModels()) {
+CBoxActor::CBoxActor(CActor &classes)
+    : CDemonActor(classes), classes_(classes), model_(classes.getKeyFramedModels()) {
     model_.setModelName("question.kfm");
     physics_box_.setValidity(kBoxToSetUp);
 }
@@ -152,12 +168,29 @@ void CBoxActor::archive(CActorArchive &actor_archive) {
     }
 }
 
+// Met only while it collides and nothing carries it, as its model's exact triangles when it has
+// them.
+// nocedit 0x00422340
+// nocturne 0x0041ef40
+// bw1 0x00422a60
+// bw2 0x0041caf0
+// bw3 0x0041fed0
+ECollisionType CBoxActor::getCollisionType(SCollisionInfo *collision_info) {
+    if (!collision_enabled_ || carrier_ != nullptr) {
+        return ECollisionType::kNone;
+    }
+    if (!model_.getModelPtr().getCollisionTriangles().empty()) {
+        collision_info->keyframed_model = &model_;
+    }
+    return ECollisionType::kMesh;
+}
+
 const common::CVector3f &CBoxActor::getPanelOrientation() const {
     return panel_orientation_;
 }
 
 // The frame is still the first here, so only a model with no frames moves it: to -1.
-// deferred: no looping sound playing yet, with CBoxActor::process
+// deferred: no push sound playing yet, with CHero::tryPushNearbyBox and CHero::stopPushingBox
 // nocedit 0x00421830
 void CBoxActor::setup() {
     CDemonActor::setup();
@@ -184,6 +217,114 @@ void CBoxActor::setupPhysicsBox() {
     setupPhysicsBoxAround(physics_box_, *this, bounds, weight_in_pounds_);
 }
 
+// The frame moves on, the box turns and its loop plays on. A box nobody carries that has weight
+// then moves with its physics. BW1-3 store z's turn as a float before scaling it, which is less
+// exact; every game keeps nocedit's.
+// deferred: BW3's fade, started once its fade event's condition holds and its timer run down
+//   each frame, with BW3's box fading
+// nocedit 0x004219e0
+// bw1 0x00422000
+// bw2 0x0041c090
+void CBoxActor::process(float delta_time) {
+    advanceFrame();
+    spin(delta_time);
+    keepLoopPlaying();
+    if (carrier_ == nullptr && weight_in_pounds_ > 0.0F) {
+        fall(delta_time);
+    }
+}
+
+// The box moves with its physics, turned as the physics box is and placed so its frame's centre
+// sits at the box's. Faster than three units a second, it harms whoever lies between where it was
+// and where it is, by its speed times its weight times 0.2.
+void CBoxActor::fall(float delta_time) {
+    CLocation location = getLocation();
+    const common::CVector3f was = location.position;
+    physics_box_.process(delta_time, classes_.getSet().getGeometry());
+    setOrientation(physics_box_.getOrientation());
+    updateOrientationMatrix();
+    CBoundingBox3D bounds;
+    getBoundingBox(&bounds);
+    constexpr float kHalf = 0.5F;
+    common::CVector3f off_centre{.x = -((bounds.min.x + bounds.max.x) * kHalf),
+                                 .y = -((bounds.min.y + bounds.max.y) * kHalf),
+                                 .z = -((bounds.min.z + bounds.max.z) * kHalf)};
+    common::CVector3f centre_offset;
+    transformVector(&centre_offset, &off_centre);
+    const common::CVector3f &centre = physics_box_.getPosition();
+    location.position = {.x = centre.x + centre_offset.x,
+                         .y = centre.y + centre_offset.y,
+                         .z = centre.z + centre_offset.z};
+    setLocation(location);
+    const common::CVector3f &velocity = physics_box_.getLinearVelocity();
+    const auto x = static_cast<double>(velocity.x);
+    const auto y = static_cast<double>(velocity.y);
+    const auto z = static_cast<double>(velocity.z);
+    const double speed = std::sqrt((z * z) + (x * x) + (y * y));
+    constexpr double kHarmfulSpeed = 3.0;
+    if (!(speed > kHarmfulSpeed)) {
+        return;
+    }
+    constexpr float kHarmShare = 0.2F;
+    SDamageInfo blow;
+    blow.damage_amount = static_cast<float>(speed * weight_in_pounds_ * kHarmShare);
+    blow.attacker = this;
+    blow.wielder = this;
+    classes_.getSet().notifyDamageListeners(was, location.position, blow);
+}
+
+// A loop that has stopped starts again at a random point in its sample. Whether it still plays
+// differs between machines, so the point is drawn off the CRT's stream, not the sim's.
+void CBoxActor::keepLoopPlaying() {
+    sound::ISfxPlayer &sfx = classes_.getSfx();
+    if (loop_wav_name_.empty() || sfx.isSfxPlaying(loop_sfx_handle_)) {
+        return;
+    }
+    sfx.pushSfxOptions();
+    sfx.setNextSfxTriggerTime(static_cast<double>(classes_.getCosmeticFloatFromRange(0.0F, 1.0F)),
+                              sound::EPlaybackPosType::Relative);
+    loop_sfx_handle_ = playSound(loop_wav_name_.data());
+    sfx.popSfxOptions();
+}
+
+// The frame moves on by the rate each frame, not each second, and wraps within the model's frames.
+// The whole frame is taken from the sum before it is stored as a float. The original divided by
+// the frame count, which faults for a model with none; that model's frame is left where it is.
+void CBoxActor::advanceFrame() {
+    using common::CExtendedFloat;
+    const int frame_count = model_.getModelPtr().getFrameCount();
+    const CExtendedFloat moved = CExtendedFloat(fps_) + CExtendedFloat(anim_frame_);
+    anim_frame_ = moved.toFloat();
+    if (frame_count <= 0) {
+        return;
+    }
+    const std::int32_t whole = common::truncateToInt(std::floor(moved.toDouble()));
+    const float fraction = (CExtendedFloat(anim_frame_) - CExtendedFloat(whole)).toFloat();
+    const std::int32_t wrapped =
+        whole >= 0 ? whole % frame_count
+                   : frame_count - (common::wrappingSubtract(0, whole) % frame_count);
+    anim_frame_ = (CExtendedFloat(wrapped) + CExtendedFloat(fraction)).toFloat();
+    if (!(static_cast<double>(frame_count) > anim_frame_)) {
+        anim_frame_ = 0.0F;
+    }
+}
+
+// The x and y turns are stored as floats at each step; z's turn so far is kept at the x87's
+// precision until it is scaled.
+void CBoxActor::spin(float delta_time) {
+    using common::CExtendedFloat;
+    common::CVector3f orientation = getOrientation();
+    orientation.x += (rpm_.x * delta_time) * kRadiansPerSecondPerRpm;
+    orientation.y += (rpm_.y * delta_time) * kRadiansPerSecondPerRpm;
+    orientation.z += (CExtendedFloat(static_cast<double>(rpm_.z) * delta_time) *
+                      CExtendedFloat(kRadiansPerSecondPerRpm))
+                         .toFloat();
+    orientation.x = normalizeAngleToPi(orientation.x);
+    orientation.y = normalizeAngleToPi(orientation.y);
+    orientation.z = normalizeAngleToPi(orientation.z);
+    setOrientation(orientation);
+}
+
 // The frame is rounded to the nearest and kept within the model's. The original read past the
 // last frame when the frame rounded up to the count, and before the first for a model with none,
 // which has no bounds here.
@@ -201,6 +342,37 @@ CBoundingBox3D *CBoxActor::getBoundingBox(CBoundingBox3D *out_box) {
     const long frame = std::clamp(std::lrint(anim_frame_), 0L, last);
     *out_box = bounds[static_cast<std::size_t>(frame)];
     return out_box;
+}
+
+// A box with a model is drawn at its frame: with the opaque actors unless it is transparent, and
+// into the shadow pass unless it is kept out of it. Says whether its box was visible.
+// nocedit 0x00421e00
+// bw1 0x004224f0
+// bw2 0x0041c580
+// bw3 0x0041f8e0
+int CBoxActor::renderOpaque(const SActorRenderOwners &owners) {
+    const bool shadow_pass = owners.renderer.isShadowPass() != 0;
+    if (model_.getModelPtr().getPolygons().empty() || (!shadow_pass && isTransparent()) ||
+        (shadow_pass && !plot_in_shadow_)) {
+        return 0;
+    }
+    return static_cast<int>(renderModelIfBoxVisible(model_, anim_frame_, owners));
+}
+
+// With the transparent actors, a box with a model is drawn at its frame, fully opaque.
+// deferred: lighting without the directional light while dont_use_normals is set, with
+//   CDemonSet's disable_directional_lighting and the lighting lightVerticies does under it
+// deferred: bw3's fade, its alpha as far through the fade as its timer is, with BW3's fade_timer,
+//   fade_time and fade_alpha fields
+// nocedit 0x00421ef0
+// bw1 0x00422600
+// bw2 0x0041c690
+int CBoxActor::renderTransparent(const SActorRenderOwners &owners) {
+    if (model_.getModelPtr().getPolygons().empty()) {
+        return 0;
+    }
+    static_cast<void>(owners.renderer.setRenderAlpha(kOpaqueAlpha));
+    return static_cast<int>(renderModelIfBoxVisible(model_, anim_frame_, owners));
 }
 
 // nocedit 0x00422330
@@ -250,6 +422,10 @@ float CBoxActor::getWeightInPounds() const {
 
 float CBoxActor::getFps() const {
     return fps_;
+}
+
+float CBoxActor::getAnimFrame() const {
+    return anim_frame_;
 }
 
 const common::CVector3f &CBoxActor::getRpm() const {

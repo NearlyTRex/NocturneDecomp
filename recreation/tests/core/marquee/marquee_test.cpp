@@ -27,8 +27,10 @@ TEST(CMarquee, Constructors) {
 TEST(CMarquee, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CMarquee::setup), void (CMarquee::*)()>);
     static_assert(std::is_same_v<decltype(&CMarquee::process), void (CMarquee::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CMarquee::renderOpaque), int (CMarquee::*)()>);
-    static_assert(std::is_same_v<decltype(&CMarquee::renderTransparent), int (CMarquee::*)()>);
+    static_assert(std::is_same_v<decltype(&CMarquee::renderOpaque),
+                                 int (CMarquee::*)(const SActorRenderOwners &)>);
+    static_assert(std::is_same_v<decltype(&CMarquee::renderTransparent),
+                                 int (CMarquee::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CMarquee::getBoundingBox),
                                  CBoundingBox3D *(CMarquee::*)(CBoundingBox3D *)>);
     static_assert(std::is_same_v<decltype(&CMarquee::getCollisionType),

@@ -83,6 +83,14 @@ def test_the_version_is_read_as_unshield_reads_it(version, major):
     assert iscab.major_version(version) == major
 
 
+def test_an_early_version_5_cabinet_reads_without_md5s():
+    header, volumes = build_installshield(5, GAME, [("Program Files", 0, 2)], DIRECTORIES, early = True)
+    cab = iscab.Cabinet(header, lambda number: io.BytesIO(volumes[number]))
+    assert (cab.major, cab.early) == (5, True)
+    assert [f.path for f in cab.files] == ["STARTUP.POD", "SYSTEM/RENDER.INI", "Support/Html/index.html"]
+    assert [contents(cab, f) for f in cab.files] == [f.data for f in GAME]
+
+
 def test_a_later_release_reads_as_version_6():
     cab = cabinet(6, GAME, version = 0x04000320)
     assert cab.major == 8

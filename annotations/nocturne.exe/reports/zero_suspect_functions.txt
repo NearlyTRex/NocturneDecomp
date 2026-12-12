@@ -488,7 +488,6 @@ annotations/nocturne.exe/pseudocode/src/core/charactr.cpp/CCharacter_applyGestur
 annotations/nocturne.exe/pseudocode/src/core/charactr.cpp/CCharacter_attractActorToward_FUN_00428160.cpp
 annotations/nocturne.exe/pseudocode/src/core/charactr.cpp/CCharacter_blendLayerActionMotion_FUN_0042a700.cpp
 annotations/nocturne.exe/pseudocode/src/core/charactr.cpp/CCharacter_calculateChecksum_FUN_00429f70.cpp
-annotations/nocturne.exe/pseudocode/src/core/charactr.cpp/CCharacter_canLookAt_FUN_00429fe0.cpp
 annotations/nocturne.exe/pseudocode/src/core/charactr.cpp/CCharacter_checkCylinderCollisionWorld_FUN_00428260.cpp
 annotations/nocturne.exe/pseudocode/src/core/charactr.cpp/CCharacter_chooseNextLayerAction_FUN_0042aa50.cpp
 annotations/nocturne.exe/pseudocode/src/core/charactr.cpp/CCharacter_clearDoorTarget_FUN_00428ef0.cpp
@@ -505,9 +504,10 @@ annotations/nocturne.exe/pseudocode/src/core/charactr.cpp/CCharacter_getLayerAct
 annotations/nocturne.exe/pseudocode/src/core/charactr.cpp/CCharacter_getPartDominantBone_FUN_00426570.cpp
 annotations/nocturne.exe/pseudocode/src/core/charactr.cpp/CCharacter_hasDoorTarget_FUN_00428f20.cpp
 annotations/nocturne.exe/pseudocode/src/core/charactr.cpp/CCharacter_initGesture_FUN_00429520.cpp
+annotations/nocturne.exe/pseudocode/src/core/charactr.cpp/CCharacter_isInMotion_FUN_00429fe0.cpp
 annotations/nocturne.exe/pseudocode/src/core/charactr.cpp/CCharacter_isInvulnerable_FUN_00428bf0.cpp
-annotations/nocturne.exe/pseudocode/src/core/charactr.cpp/CCharacter_isOnGround_FUN_00425960.cpp
 annotations/nocturne.exe/pseudocode/src/core/charactr.cpp/CCharacter_isWalkComplete_FUN_00428bc0.cpp
+annotations/nocturne.exe/pseudocode/src/core/charactr.cpp/CCharacter_needsPhysicsUpdate_FUN_00425960.cpp
 annotations/nocturne.exe/pseudocode/src/core/charactr.cpp/CCharacter_pickupObjectNow_FUN_00428f40.cpp
 annotations/nocturne.exe/pseudocode/src/core/charactr.cpp/CCharacter_playSoundWithCooldown_FUN_0042b490.cpp
 annotations/nocturne.exe/pseudocode/src/core/charactr.cpp/CCharacter_preProcess_FUN_004259a0.cpp
@@ -1319,12 +1319,12 @@ annotations/nocturne.exe/pseudocode/src/core/hero.cpp/CHeroPlaceholder_renderTra
 annotations/nocturne.exe/pseudocode/src/core/hero.cpp/CHero_addCarriedItemToInventory_FUN_004b5c70.cpp
 annotations/nocturne.exe/pseudocode/src/core/hero.cpp/CHero_archive_FUN_004b49a0.cpp
 annotations/nocturne.exe/pseudocode/src/core/hero.cpp/CHero_canBeGrabbed_FUN_004b4c20.cpp
-annotations/nocturne.exe/pseudocode/src/core/hero.cpp/CHero_canLookAt_FUN_004b5b70.cpp
 annotations/nocturne.exe/pseudocode/src/core/hero.cpp/CHero_executeLeverPull_FUN_004b5490.cpp
 annotations/nocturne.exe/pseudocode/src/core/hero.cpp/CHero_executeObjectPickup_FUN_004b5c30.cpp
 annotations/nocturne.exe/pseudocode/src/core/hero.cpp/CHero_getGrabbed_FUN_004b4c70.cpp
 annotations/nocturne.exe/pseudocode/src/core/hero.cpp/CHero_getPathMap_FUN_004b4c00.cpp
 annotations/nocturne.exe/pseudocode/src/core/hero.cpp/CHero_isGrabbable_FUN_004b4c10.cpp
+annotations/nocturne.exe/pseudocode/src/core/hero.cpp/CHero_isInMotion_FUN_004b5b70.cpp
 annotations/nocturne.exe/pseudocode/src/core/hero.cpp/CHero_isInvulnerable_FUN_004b4c30.cpp
 annotations/nocturne.exe/pseudocode/src/core/hero.cpp/CHero_kill_FUN_004b5e90.cpp
 annotations/nocturne.exe/pseudocode/src/core/hero.cpp/CHero_releaseFromGrab_FUN_004b4d50.cpp
@@ -1397,7 +1397,7 @@ annotations/nocturne.exe/pseudocode/src/core/inivar.cpp/writeIniData_FUN_004be2d
 annotations/nocturne.exe/pseudocode/src/core/inv.cpp/CInventory_clear_FUN_004bee80.cpp
 annotations/nocturne.exe/pseudocode/src/core/inv.cpp/CInventory_ctor_FUN_004bedc0.cpp
 annotations/nocturne.exe/pseudocode/src/core/inv.cpp/CInventory_dtor_FUN_004bee60.cpp
-annotations/nocturne.exe/pseudocode/src/core/inv.cpp/CInventory_getActiveLightGun_FUN_004c1830.cpp
+annotations/nocturne.exe/pseudocode/src/core/inv.cpp/CInventory_getActiveGasMask_FUN_004c1830.cpp
 annotations/nocturne.exe/pseudocode/src/core/inv.cpp/CInventory_isWeaponInCategory_FUN_004c1bf0.cpp
 annotations/nocturne.exe/pseudocode/src/core/inv.cpp/CInventory_resetInventoryDisplayTimer_FUN_004c1da0.cpp
 annotations/nocturne.exe/pseudocode/src/core/inv.cpp/CInventory_resetItemSwitchTimers_FUN_004c1d70.cpp
@@ -2333,7 +2333,7 @@ annotations/nocturne.exe/pseudocode/src/core/xform.cpp/matrixToQuaternion_FUN_00
 annotations/nocturne.exe/pseudocode/src/core/xform.cpp/multiplyQuaternion_FUN_0055d130.cpp
 annotations/nocturne.exe/pseudocode/src/core/xform.cpp/negateFirstComponent_FUN_0055d0d0.cpp
 annotations/nocturne.exe/pseudocode/src/core/xform.cpp/normalizeMatrix_FUN_0055acd0.cpp
-annotations/nocturne.exe/pseudocode/src/core/xform.cpp/orthonormalizeMatrix3x3_FUN_0055c180.cpp
+annotations/nocturne.exe/pseudocode/src/core/xform.cpp/orthonormalizeMatrix3x4_FUN_0055c180.cpp
 annotations/nocturne.exe/pseudocode/src/core/xform.cpp/quaternionFromAngleX_FUN_0055d4a0.cpp
 annotations/nocturne.exe/pseudocode/src/core/xform.cpp/quaternionFromAngleY_FUN_0055d4e0.cpp
 annotations/nocturne.exe/pseudocode/src/core/xform.cpp/quaternionFromAngleZ_FUN_0055d520.cpp

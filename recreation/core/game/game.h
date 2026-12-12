@@ -3,6 +3,7 @@
 #include "common/fwd.h"
 #include "common/video/presentation.h"
 #include "core/fwd.h"
+#include "core/game/actend.h"
 #include "core/game/aimmode.h"
 #include "core/game/controlbindings.h"
 #include "core/game/controlmode.h"
@@ -20,6 +21,7 @@
 #include <array>
 #include <cstdint>
 #include <functional>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -60,8 +62,9 @@ struct SGameSessionOwners {
     CDemonSet &set;
     CScript &script;
     CEventList &events;
-    // The save list a save not given a name picks from.
+    // The save list a save not given a name picks from, and the file dialog Ctrl opens for a load.
     CSaveSlots &save_slots;
+    const shape::SFileSelectionOwners &file_selection;
     shape::CEditorTools &editor_tools;
     std::string_view build_version;
     CFireEffect &fire;
@@ -96,12 +99,14 @@ struct SGameSessionOwners {
     CWater &water;
     CTerrain &terrain;
     CWeather &weather;
+    // What each frame shows more of the set to, and what a save keeps of it.
+    CAutomap &automap;
     // The Options screen the pause menu opens, in the front end's mode.
     std::function<void()> show_options;
 };
 
 // What chapter select reads the stories' unlock codes from, offers its lists with, and loads the
-// chosen mission with, and the session it plays it in.
+// chosen mission or a save with, and the session it plays it in.
 struct SChapterSelectOwners {
     const support::CNewMsg &messages;
     shape::CEditorTools &editor_tools;
@@ -144,6 +149,9 @@ public:
     // The packages' control modes and bindings rows; without them, or with a mode, action or row
     // this build lacks, fatal.
     [[nodiscard]] const engine::SControls &getControls() const;
+    // Whether the bindings page and the keys help list the action's row: all but the automap's
+    // Map, while the Gameplay options turn the automap off. A game without one keeps its row.
+    [[nodiscard]] bool isBindingRowShown(EGameAction action) const;
     // The game's entry for game_control; one it doesn't offer is fatal.
     [[nodiscard]] const engine::SControlMode &getControlMode() const;
     void restoreDefaultControls();
@@ -173,6 +181,14 @@ public:
     // A bar filled to value, 0 to 1, named and shown for duration seconds, or the bar of that name,
     // in any case, refilled and its time restarted. Five at most.
     void setStatusDisplay(std::string_view name, float value, float duration);
+    struct SStatusLine {
+        std::string name;
+        float value = 0.0F;
+        // Seconds left.
+        float timer = 0.0F;
+    };
+    // The bar of that name, in any case, or null.
+    [[nodiscard]] const SStatusLine *findStatusDisplay(std::string_view name) const;
     // The message, chapter title and status bars counted down by the frame's time; a bar whose
     // time is up goes. Public as playerControls is.
     void updateStatusDisplays();
@@ -181,7 +197,21 @@ public:
     void renderOverlay(const SGameSessionOwners &session);
     // One frame of play, drawn. Public as playerControls is.
     void processFrame(const SGameSessionOwners &session);
-    void loadGame(char *save_filename, int load_mode);
+    // The automap screen's controls as the bindings and the pad hold them. Public as
+    // playerControls is.
+    [[nodiscard]] SAutomapControls getAutomapControls() const;
+    // A session starting: autosaved once under way unless a save started it, the missions a loaded
+    // one chains to included. Public as playerControls is.
+    void startAutosaves();
+    // The frame's autosave to save\AUTO.NOC, saying so: once a session startAutosaves armed is
+    // under way, and as a cutscene's letterbox drops; never while the letterbox is up or with the
+    // hero dead, nor with the option off. Public as playerControls is.
+    void pollAutosave(const SGameSessionOwners &session);
+    // save\save_filename's mission loaded in the menu's font and played, then each save a session
+    // asks for in its place, as a game is loaded. With no name the save is asked for, and asked
+    // for again after one too old to load.
+    void loadGame(const SChapterSelectOwners &owners,
+                  std::optional<std::string_view> save_filename);
     // A story to play, or a chapter of one, then the mission it starts with is loaded and its
     // heroes made.
     void showChapterSelect(const SChapterSelectOwners &owners, EChapterSelectMode select_mode);
@@ -198,20 +228,30 @@ public:
     // recording, for the debug display's key to start and stop. The frame rate is above zero.
     void armMovieRecording(const SMovieSettings &settings);
     [[nodiscard]] bool isMovieRecording() const;
-    void displayActStats();
+    // The act's play time and body count as the layout lays them over its image, both then added
+    // to the game's and the play time started again from nothing.
+    void displayActStats(const support::CNewMsg &messages, const engine::SActStats &layout);
+    // What the packages' next mission waits for once the mission chained to has started: a key,
+    // under a prompt in the corner of the stats' layout when there is one, the keys held let go,
+    // or nothing.
+    void waitToContinue(const support::CNewMsg &messages, const engine::SActStats *layout);
     // The heading, then the act's play time and the game's, in seconds, and the enemies dead as
     // the last session ended and those killed in the acts before, as a save holds them.
     void saveGameStats(CSaveText &save) const;
     // What saveGameStats writes; a stat it can't read is left as it was.
     void loadGameStats(common::CTextScanner &scanner);
     // The game written to save\filename, compressed, which becomes the current save file; outside
-    // a cinematic, which an error box refuses, as does a file that won't write.
-    void saveGame(const SGameSessionOwners &session, std::string_view filename);
+    // a cinematic, which an error box refuses, as does a file that won't write; true once written.
+    bool saveGame(const SGameSessionOwners &session, std::string_view filename);
     // As above, under a name asked for: a slot from the save list, or with Ctrl held one typed into
     // save\, the current save file's offered when it is a .noc, and the name always given that
     // extension.
     void saveGame(const SGameSessionOwners &session);
-    void finishAct();
+    // Once the missions end on an act the script ended: for the credits it rolled, "To be
+    // continued..." and the credits, then the stats if the packages' finished act asks; the stats
+    // are the act's time and body count added to the game's, and the game's so far laid out as
+    // the finished act says until a key.
+    void finishAct(const support::CNewMsg &messages);
     // data\credits.txt up the right of the stats image to the credits music, until the music ends
     // or Cancel is pressed.
     void rollCredits();
@@ -250,6 +290,10 @@ public:
     int y_stick_max = 0;
     EAimMode aim_mode = EAimMode::AIM_MODE_AUTO;
     int auto_use_health = 0;
+    // The game saves to save\AUTO.NOC by itself, as the Gameplay options set it.
+    int autosave = 1;
+    // The automap is shown, as the Gameplay options set it; what it has seen is kept either way.
+    int automap = 1;
     int head_of_horror_cheat = 0;
     // The automap's zoom, in percent.
     int map_zoom = 320;
@@ -285,6 +329,8 @@ public:
     bool is_paused = false;
     // As the script last set it.
     ELetterbox letterbox_mode = ELetterbox::Off;
+    // As the script ended the session's act; none as a session starts.
+    EActEnd act_end = EActEnd::None;
     // A cinematic skipped with no skip label: its frames run undrawn until the letterbox is down.
     bool skipping_cinematic = false;
     // Whether the heroes can be hurt and the enemies attack, as the script last allowed.
@@ -296,17 +342,20 @@ public:
     static constexpr int kMaxGamma = 0x10000;
 
 private:
-    struct SStatusLine {
-        std::string name;
-        float value = 0.0F;
-        // Seconds left.
-        float timer = 0.0F;
-    };
-
     void clearOverlay();
+    // The layout's image, then its lines over it: the act's time and kills as given, and the
+    // game's so far.
+    void drawStats(const support::CNewMsg &messages, const engine::SActStats &layout,
+                   float act_time, int act_kills);
+    // "To be continued..." centred on the screen in the layout's font, for the seconds.
+    void showToBeContinued(const support::CNewMsg &messages, const engine::SActStats &layout,
+                           double seconds);
     // A sim frame: the game moved on by the frame's time.
     void process(const SGameSessionOwners &session);
     void slewLocalHero(const SGameSessionOwners &session);
+    // The automap shown what the hero sees, and its screen's frame.
+    void processAutomap(const SGameSessionOwners &session);
+    [[nodiscard]] SAutomapView getAutomapView(const SGameSessionOwners &session) const;
     void renderFrame(const SGameSessionOwners &session);
     // The frame is the scene's picture: its 4:3 column when pillarboxed, else the whole screen.
     // The letterbox is its bars' height, which the line and the title rise above.
@@ -381,8 +430,33 @@ private:
     void processCinematicSkip(const SGameSessionOwners &session);
     // Under a letterbox, an error box saying there is no save during a cinematic; true then.
     [[nodiscard]] bool refuseCinematicSave(const SGameSessionOwners &session) const;
-    // Shown again until Quit is picked, or the window closes.
-    void showGameOverMenu(const SGameSessionOwners &session) const;
+    // Runs the mission loaded, then each save a session asks for in its place, loaded in the
+    // menu's font, until one asks for none or won't load. The editor's font is as it was after.
+    void playMission(const SChapterSelectOwners &owners);
+    // A save asked for, to be loaded once the session ends; none asked for when backed out.
+    void promptLoadGame(const SGameSessionOwners &session);
+    // The save list, or with Ctrl held the file dialog offering the save in play where it is a
+    // .noc; nothing when backed out.
+    [[nodiscard]] std::optional<std::string> askForSave(const SGameSessionOwners &session) const;
+    // How a save's reading went: its mission started, or not, the save too old to read at all.
+    enum class ESaveRead : std::uint8_t { Started, TooOld, Failed };
+    // save\filename's mission, heroes and state, the mission started; after saying why when it
+    // can't be.
+    [[nodiscard]] ESaveRead readSave(const SChapterSelectOwners &owners, std::string_view filename);
+    // The heroes a save names, as the mission's; false, after an error box, when one isn't a hero
+    // there or there are more than a mission holds.
+    [[nodiscard]] static bool readSaveHeroes(const SChapterSelectOwners &owners,
+                                             common::CTextScanner &scanner);
+    // What a save holds after the heroes, as its version has it.
+    void readSaveState(const SGameSessionOwners &session, common::CTextScanner &scanner,
+                       int version);
+    // The quick save asked for in place of the session once that is confirmed; a message when
+    // there is none.
+    void askQuickLoad(const SGameSessionOwners &session);
+    // The master lights as the save loaded last holds them, if one does, once.
+    void restoreSavedLightStates(CDemonSet &set);
+    // Shown again until Quit is picked, Load game asks for a save, or the window closes.
+    void showGameOverMenu(const SGameSessionOwners &session);
     void processKeyboardControls(const SGameSessionOwners &session, SPlayerInput &input);
     // The keyboard's controls, then the mouse's movement from the screen's centre, where the
     // cursor is put back, turning or strafing and looking where it beats the keys.
@@ -394,6 +468,8 @@ private:
     void applyGamepadSticks(SPlayerInput &input) const;
     // Any of its bindings held.
     [[nodiscard]] bool isActionHeld(EGameAction action) const;
+    // Any of its bindings to a keyboard's key held, rather than a pad's or a mouse's.
+    [[nodiscard]] bool isActionHeldOnKeyboard(EGameAction action) const;
     // Held now and not on the last frame playerControls read, or the other way round.
     [[nodiscard]] bool hasActionChanged(EGameAction action) const;
 
@@ -409,6 +485,15 @@ private:
     int damageable_enemy_count_ = 0;
     int total_kill_count_ = 0;
     std::string current_save_file_;
+    // The save a session asks to be loaded in its place; none when it asks for none.
+    std::optional<std::string> chapter_reload_filename_;
+    // Set as a save is read, for the session it starts, which then has nothing new to autosave.
+    bool started_from_save_ = false;
+    // The session's start not yet autosaved, and a letterbox up since the last autosave.
+    bool autosave_start_due_ = false;
+    bool autosave_letterboxed_ = false;
+    // The master lights' states the save loaded last holds, until a session starts with them.
+    std::optional<std::vector<bool>> saved_light_states_;
     // Each action held as playerControls last read it.
     std::array<bool, kGameActionCount> previous_held_{};
     // The camera the mouse was last measured under; a cut drops that frame's mouse look.

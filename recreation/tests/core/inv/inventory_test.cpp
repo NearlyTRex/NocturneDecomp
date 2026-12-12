@@ -10,13 +10,18 @@
 #include "core/game/game.h"
 #include "core/inv/inventory.h"
 #include "core/weapon/weapon.h"
+#include "tests/mocks/core/fakeactormission.h"
+#include "tests/mocks/core/fakeactorset.h"
 #include "tests/mocks/core/gameparts.h"
 #include "tests/mocks/core/mockactorlookup.h"
+#include "tests/mocks/core/mockactorsounds.h"
 #include "tests/mocks/core/mockdeformablemodels.h"
 #include "tests/mocks/core/mockeventconditions.h"
 #include "tests/mocks/core/mockkeyframedmodels.h"
+#include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/testactor.h"
 #include "tests/mocks/engine/mockgameclock.h"
+#include "tests/mocks/sound/mocksfxplayer.h"
 
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
@@ -68,11 +73,11 @@ TEST(CInventory, PublicInterface) {
     static_assert(
         std::is_same_v<decltype(&CInventory::select), int (CInventory::*)(CDemonActor *)>);
     static_assert(
-        std::is_same_v<decltype(&CInventory::getActiveLightGun), CLightGun *(CInventory::*)()>);
+        std::is_same_v<decltype(&CInventory::getActiveGasMask), CGasMask *(CInventory::*)()>);
     static_assert(
         std::is_same_v<decltype(&CInventory::updateInventory), void (CInventory::*)(float)>);
     static_assert(std::is_same_v<decltype(&CInventory::calculateTotalBatteryCharge),
-                                 float (CInventory::*)(float)>);
+                                 float (CInventory::*)(float) const>);
     static_assert(
         std::is_same_v<decltype(&CInventory::resetWeaponSwitchTimers), void (CInventory::*)(bool)>);
     static_assert(
@@ -97,8 +102,17 @@ const CDemonActorType kItemType = makeActorType("CTestItem", &kTestBaseType, &ma
 // Of a weapon's class, by its record.
 const CDemonActorType kGunType = makeActorType("CTestGun", &CWeapon::kType, &makeGun, 1);
 
+std::unique_ptr<CDemonActor> makeKey(CActor &classes);
+
+// A key's class name, standing in for CKeyActor's own record.
+const CDemonActorType kKeyType = makeActorType("CKeyActor", &kTestBaseType, &makeKey, 1);
+
 std::unique_ptr<CDemonActor> makeItem(CActor & /*classes*/) {
     return std::make_unique<CTestActor>(kItemType);
+}
+
+std::unique_ptr<CDemonActor> makeKey(CActor & /*classes*/) {
+    return std::make_unique<CTestActor>(kKeyType);
 }
 
 std::unique_ptr<CDemonActor> makeGun(CActor & /*classes*/) {
@@ -112,6 +126,17 @@ TEST(CInventory, AnInventoryStartsEmptyWithAFullBattery) {
     EXPECT_EQ(inventory.getBatteryCharge(), 100.0F);
 }
 
+// Without a key, only a door that wants none opens; saying so isn't ported yet.
+TEST(CInventory, WithoutAKeyOnlyAnUnlockedDoorOpens) {
+    CInventory inventory;
+    EXPECT_EQ(inventory.checkHasMatchingKey(0, 0), 1);
+    EXPECT_EQ(inventory.checkHasMatchingKey(0, 1), 1);
+    EXPECT_EQ(inventory.checkHasMatchingKey(4, 0), 0);
+    expectEachQuitsNotPorted("CInventory",
+                             {{"checkHasMatchingKey's messages",
+                               [&] { static_cast<void>(inventory.checkHasMatchingKey(4, 1)); }}});
+}
+
 // A hero's inventory, read for the hero Gabriel, with the item classes registered.
 class CInventoryLoadTest : public ::testing::Test {
 protected:
@@ -119,6 +144,7 @@ protected:
         owner_.setActorName("Gabriel");
         classes_.registerActorClass(kItemType);
         classes_.registerActorClass(kGunType);
+        classes_.registerActorClass(kKeyType);
         ON_CALL(keyframed_models_, loadModel(::testing::_))
             .WillByDefault(::testing::ReturnRef(ammo_model_));
     }
@@ -164,7 +190,12 @@ protected:
     ::testing::NiceMock<MockDeformableModels> models_;
     ::testing::NiceMock<MockKeyFramedModels> keyframed_models_;
     ::testing::NiceMock<MockEventConditions> actor_events_;
-    CActor classes_{game_, crt_, models_, keyframed_models_, actor_events_};
+    CFakeActorSet actor_set_;
+    CFakeActorMission actor_mission_;
+    ::testing::NiceMock<sound::MockSfxPlayer> actor_sfx_;
+    ::testing::NiceMock<MockActorSounds> actor_sounds_;
+    CActor classes_{game_,      crt_,           models_,    keyframed_models_, actor_events_,
+                    actor_set_, actor_mission_, actor_sfx_, actor_sounds_};
     ::testing::NiceMock<MockActorLookup> actors_;
     CTestActor owner_{kTestBaseType};
     CInventory inventory_;
@@ -183,6 +214,16 @@ TEST_F(CInventoryLoadTest, InitializingDrawsAnAngleForEachPlace) {
         EXPECT_NEAR(angle, expected, 1e-5);
     }
     EXPECT_EQ(crt_.rand(), fresh.rand());
+}
+
+// Other items are passed over for a key.
+TEST_F(CInventoryLoadTest, ALockedDoorLooksForAKeyAmongTheItems) {
+    load(text(2, -1, {"CTestItem \"Some_ammo\""}));
+    EXPECT_EQ(inventory_.checkHasMatchingKey(4, 0), 0);
+    load(text(2, -1, {"CTestItem \"Some_ammo\"", "CKeyActor \"Key\""}));
+    expectEachQuitsNotPorted("CInventory",
+                             {{"checkHasMatchingKey's keys",
+                               [&] { static_cast<void>(inventory_.checkHasMatchingKey(4, 0)); }}});
 }
 
 // Items the file doesn't list as carried are made from their class and name.
@@ -236,14 +277,17 @@ TEST_F(CInventoryLoadTest, ASavedInventoryReadsBackAsItWas) {
     EXPECT_EQ(inventory_.getBatteryCharge(), 60.5F);
 }
 
-// With no weapon held, the place written is past the last item.
-TEST_F(CInventoryLoadTest, ASavedInventoryHoldingNoWeaponPlacesItPastTheItems) {
+// With no weapon held, the place written is -1, which reads back as none held.
+TEST_F(CInventoryLoadTest, ASavedInventoryHoldingNoWeaponReadsBackHoldingNone) {
     load(text(2, -1, {"CTestItem \"Some_ammo\""}));
     CSaveText save;
     CActorArchive archive(save, owner_,
                           {.actor_classes = classes_, .actors = actors_, .crt_random = crt_});
     inventory_.save(archive);
-    EXPECT_THAT(save.getText(), ::testing::HasSubstr("// currentWeapon\n\t1\n"));
+    const std::string saved = save.getText();
+    EXPECT_THAT(saved, ::testing::HasSubstr("// currentWeapon\n\t-1\n"));
+    EXPECT_EQ(load(saved + "next"), "next");
+    EXPECT_EQ(inventory_.getSelectedWeapon(), nullptr);
 }
 
 TEST_F(CInventoryLoadTest, OlderInventoriesHaveFewerParts) {

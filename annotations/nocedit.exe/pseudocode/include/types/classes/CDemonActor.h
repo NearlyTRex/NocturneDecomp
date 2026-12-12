@@ -28,7 +28,7 @@ typedef struct CDemonActor {
     int runtime_state; // 0x60
     int process_order; // 0x64
     uintptr_t validation_magic; // 0x68
-    int direction_hint; // 0x6c
+    int set_list_index; // 0x6c
     EActorLifecycleState lifecycle_state; // 0x70
     float create_prob; // 0x74
     char create_event[100]; // 0x78

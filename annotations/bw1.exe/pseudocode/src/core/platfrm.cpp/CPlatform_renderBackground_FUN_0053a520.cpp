@@ -10,13 +10,12 @@ void __cdecl core_platfrm_cpp_CPlatform_renderBackground_FUN_0053a520(CPlatform 
 
 {
   int iVar1;
-  uint *puVar2;
-  int unaff_EDI;
-  uint *puVar3;
+  float *pfVar2;
+  CBoundingBox3D *pCVar3;
   byte bVar4;
-  uint auStack_2c [2];
-  CBoundingBox3D CStack_24;
-  int iStack_c;
+  int skip_shadow_test;
+  CBoundingBox3D CStack_2c;
+  CVector3i CStack_14;
   
   bVar4 = 0;
   iVar1 = engine_drender_cpp_CDemonRenderer_isShadowPass_FUN_00483e60(g_CDemonRenderer_PTR_00612560)
@@ -57,15 +56,17 @@ void __cdecl core_platfrm_cpp_CPlatform_renderBackground_FUN_0053a520(CPlatform 
     }
   }
   core_actor_cpp_CDemonActor_setupRenderState_FUN_004087b0(&this_ptr->base);
-  (*((this_ptr->base).vtable._ub)->getBoundingBox)(&this_ptr->base,(CBoundingBox3D *)0x0);
-  puVar2 = (uint *)&stack0xffffffc4;
-  puVar3 = auStack_2c;
+  skip_shadow_test = 0;
+  (*((this_ptr->base).vtable._ub)->getBoundingBox)
+            (&this_ptr->base,(CBoundingBox3D *)&stack0xffffffbc);
+  pfVar2 = (float *)&stack0xffffffbc;
+  pCVar3 = &CStack_2c;
   for (iVar1 = 6; iVar1 != 0; iVar1 = iVar1 + -1) {
-    *puVar3 = *puVar2;
-    puVar2 = puVar2 + (uint)bVar4 * -2 + 1;
-    puVar3 = puVar3 + (uint)bVar4 * -2 + 1;
+    (pCVar3->min).x = *pfVar2;
+    pfVar2 = pfVar2 + (uint)bVar4 * -2 + 1;
+    pCVar3 = (CBoundingBox3D *)((int)pCVar3 + ((uint)bVar4 * -2 + 1) * 4);
   }
-  iVar1 = core_box_cpp_CBoundingBox3D_isVisible_FUN_004207b0(&CStack_24,unaff_EDI);
+  iVar1 = core_box_cpp_CBoundingBox3D_isVisible_FUN_004207b0(&CStack_2c,skip_shadow_test);
   if (iVar1 != 0) {
     if ((this_ptr->recompute_fog == 0) ||
        (iVar1 = engine_drender_cpp_CDemonRenderer_isShadowPass_FUN_00483e60
@@ -76,10 +77,12 @@ void __cdecl core_platfrm_cpp_CPlatform_renderBackground_FUN_0053a520(CPlatform 
       return;
     }
     g_CDemonSetPtr->per_pixel_lighting_enabled = 1;
-    iStack_c = (int)ROUND((this_ptr->base).location.position.x * 256.0f);
+    CStack_14.x = (int)ROUND((this_ptr->base).location.position.x * 256.0f);
+    CStack_14.y = (int)ROUND((this_ptr->base).location.position.y * 256.0f);
+    CStack_14.z = (int)ROUND((this_ptr->base).location.position.z * 256.0f);
     g_FlatShadingLightLevel =
          (*((g_CurrentSceneCamera->base).vtable)->getFogValueAtPosition)
-                   (g_CurrentSceneCamera,(CVector3i *)&iStack_c,(SProjectedVertex *)0x0);
+                   (g_CurrentSceneCamera,&CStack_14,(SProjectedVertex *)0x0);
     core_dmodel_cpp_CKeyFramedModelInstance_prepareForRendering_FUN_004688a0
               (&this_ptr->model,0.0,-1);
     g_CDemonSetPtr->per_pixel_lighting_enabled = 0;

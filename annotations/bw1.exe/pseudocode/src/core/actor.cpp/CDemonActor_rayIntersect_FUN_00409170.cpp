@@ -13,30 +13,26 @@ float __cdecl core_actor_cpp_CDemonActor_rayIntersect_FUN_00409170(CDemonActor *
   CDeformableModel *this_ptr_01;
   int iVar1;
   float *pfVar2;
-  uint *puVar3;
+  CBoundingBox3D *pCVar3;
   CBoundingBox3D *pCVar4;
-  uint *puVar5;
-  byte bVar6;
+  byte bVar5;
   float afStackY_1084 [977];
+  CVector3f *pCVar6;
   CVector3f *pCVar7;
-  CVector3f *in_stack_fffffed0;
+  CVector3f *pCVar8;
   CDeformableModelInstance *frame_index;
-  CVector3f *in_stack_fffffed4;
-  CVector3f *ray_origin_00;
-  CVector3f *ray_direction_00;
   int triangle_index;
   byte local_118 [8];
   double dStack_110;
   float fStack_108;
   CBoundingBox3D local_fc;
   CBoundingBox3D local_e4;
-  uint local_cc [2];
-  CBoundingBox3D CStack_c4;
-  uint auStack_ac [4];
+  CBoundingBox3D local_cc;
+  CBoundingBox3D local_b4;
   float local_9c;
   float local_98 [6];
-  byte auStack_80 [12];
-  CVector3f CStack_74;
+  byte auStack_80 [16];
+  uint auStack_70 [2];
   byte auStack_68 [12];
   float afStack_5c [2];
   CVector3f local_54;
@@ -45,19 +41,20 @@ float __cdecl core_actor_cpp_CDemonActor_rayIntersect_FUN_00409170(CDemonActor *
   float afStack_34 [2];
   byte auStack_2c [12];
   CVector3f CStack_20;
+  float local_14;
   
-  bVar6 = 0;
+  bVar5 = 0;
   if (bbox_type == 0) {
     return 2.0;
   }
   core_actor_cpp_CDemonActor_getWorldBoundingBox_FUN_00408ec0
             (this_ptr,collision_info,bbox_type,(CBoundingBox3D *)(local_118 + 4));
   pfVar2 = (float *)(local_118 + 4);
-  pCVar4 = &local_fc;
+  pCVar3 = &local_fc;
   for (iVar1 = 6; iVar1 != 0; iVar1 = iVar1 + -1) {
-    (pCVar4->min).x = *pfVar2;
-    pfVar2 = pfVar2 + (uint)bVar6 * -2 + 1;
-    pCVar4 = (CBoundingBox3D *)((int)pCVar4 + ((uint)bVar6 * -2 + 1) * 4);
+    (pCVar3->min).x = *pfVar2;
+    pfVar2 = pfVar2 + (uint)bVar5 * -2 + 1;
+    pCVar3 = (CBoundingBox3D *)((int)pCVar3 + ((uint)bVar5 * -2 + 1) * 4);
   }
   if (ray_bbox == (CBoundingBox3D *)0x0) {
     if (&local_e4 != (CBoundingBox3D *)ray_origin) {
@@ -71,15 +68,15 @@ float __cdecl core_actor_cpp_CDemonActor_rayIntersect_FUN_00409170(CDemonActor *
       local_e4.max.z = ray_origin->z;
     }
     local_9c = ray_origin->x + ray_direction->x;
-    pCVar7 = (CVector3f *)(auStack_2c + 8);
+    pCVar8 = (CVector3f *)(auStack_2c + 8);
     local_98[0] = ray_origin->y + ray_direction->y;
-    pCVar4 = &local_e4;
+    pCVar3 = &local_e4;
     local_98[1] = ray_origin->z + ray_direction->z;
     auStack_2c._8_4_ = local_9c;
-    *(float *)((int)&CStack_20 + (uint)bVar6 * -8) = local_98[(uint)bVar6 * -2];
-    *(float *)((int)&CStack_20 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 4) =
-         local_98[(uint)bVar6 * -2 + (uint)bVar6 * -2 + 1];
-    core_box_cpp_CBoundingBox3D_expand_FUN_00420500(pCVar4,pCVar7);
+    *(float *)((int)&CStack_20 + (uint)bVar5 * -8) = local_98[(uint)bVar5 * -2];
+    *(float *)((int)&CStack_20 + (uint)bVar5 * -8 + (uint)bVar5 * -8 + 4) =
+         local_98[(uint)bVar5 * -2 + (uint)bVar5 * -2 + 1];
+    core_box_cpp_CBoundingBox3D_expand_FUN_00420500(pCVar3,pCVar8);
     iVar1 = core_box_cpp_CBoundingBox3D_doesBoxIntersect_FUN_004215d0(&local_e4,&local_fc);
   }
   else {
@@ -90,64 +87,67 @@ float __cdecl core_actor_cpp_CDemonActor_rayIntersect_FUN_00409170(CDemonActor *
   }
   core_actor_cpp_CDemonActor_worldToLocalPoint_FUN_00408bb0(this_ptr,ray_origin,&local_54);
   auStack_80._8_4_ = local_54.x;
-  *(uint *)(auStack_68 + (uint)bVar6 * -8 + -0xc) =
-       *(uint *)((int)&local_54 + (uint)bVar6 * -8 + 4);
-  *(uint *)(auStack_68 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + -8) =
-       *(uint *)((int)&local_54 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8);
+  auStack_70[(uint)bVar5 * -2 + -1] = *(uint *)((int)&local_54 + (uint)bVar5 * -8 + 4);
+  auStack_70[(uint)bVar5 * -2 + (uint)bVar5 * -2] =
+       *(uint *)((int)&local_54 + (uint)bVar5 * -8 + (uint)bVar5 * -8 + 8);
   core_actor_cpp_CDemonActor_inverseTransformVector_FUN_00408b00
             (this_ptr,ray_direction,(CVector3f *)(auStack_68 + 8));
   local_3c._0_4_ = auStack_68._8_4_;
-  *(float *)(local_3c + (uint)bVar6 * -8 + 4) = afStack_5c[(uint)bVar6 * -2];
-  afStack_34[(uint)bVar6 * -2 + (uint)bVar6 * -2] =
-       afStack_5c[(uint)bVar6 * -2 + (uint)bVar6 * -2 + 1];
+  *(float *)(local_3c + (uint)bVar5 * -8 + 4) = afStack_5c[(uint)bVar5 * -2];
+  afStack_34[(uint)bVar5 * -2 + (uint)bVar5 * -2] =
+       afStack_5c[(uint)bVar5 * -2 + (uint)bVar5 * -2 + 1];
   out_hit->part_index = -1;
   out_hit->lod_index = -1;
   out_hit->triangle_index = -1;
   out_hit->bone_index = -1;
   if ((uint)bbox_type < 2) {
-    if (bbox_type == 1) {
-      pCVar7 = &local_48;
-      (*((this_ptr->vtable)._ub)->getBoundingBox)(this_ptr,(CBoundingBox3D *)(auStack_80 + 8));
-      puVar3 = auStack_ac;
-      puVar5 = local_cc;
-      for (iVar1 = 6; iVar1 != 0; iVar1 = iVar1 + -1) {
-        *puVar5 = *puVar3;
-        puVar3 = puVar3 + (uint)bVar6 * -2 + 1;
-        puVar5 = puVar5 + (uint)bVar6 * -2 + 1;
-      }
-      fStack_108 = core_box_cpp_CBoundingBox3D_doesRayIntersect_FUN_00420ee0
-                             (&CStack_c4,pCVar7,in_stack_fffffed0,in_stack_fffffed4);
+    if (bbox_type != 1) {
+LAB_0040950b:
+      g_CurrentFilename = "..\\core\\actor.cpp";
+      g_CurrentLineNumber = 1196;
+      core_main_c_displayErrorAndQuit_FUN_005030e0("CDemonActor::rayIntersect - Invalid collision type!");
       goto LAB_0040936d;
     }
+    pCVar8 = &local_48;
+    pCVar7 = (CVector3f *)local_3c;
+    pCVar6 = (CVector3f *)(auStack_80 + 8);
+    (*((this_ptr->vtable)._ub)->getBoundingBox)(this_ptr,&local_b4);
+    pCVar3 = &local_b4;
+    pCVar4 = &local_cc;
+    for (iVar1 = 6; iVar1 != 0; iVar1 = iVar1 + -1) {
+      (pCVar4->min).x = (pCVar3->min).x;
+      pCVar3 = (CBoundingBox3D *)((int)pCVar3 + ((uint)bVar5 * -2 + 1) * 4);
+      pCVar4 = (CBoundingBox3D *)((int)pCVar4 + ((uint)bVar5 * -2 + 1) * 4);
+    }
+    local_14 = core_box_cpp_CBoundingBox3D_doesRayIntersect_FUN_00420ee0
+                         (&local_cc,pCVar6,pCVar7,pCVar8);
   }
   else {
-    if ((uint)bbox_type < 3) {
-      fStack_108 = core_actor_cpp_rayCylinderIntersect_FUN_004080c0
-                             (collision_info,(CVector3f *)(auStack_80 + 8),(CVector3f *)local_3c,
-                              &local_48);
-      goto LAB_0040936d;
-    }
-    if (bbox_type == 3) {
-      fStack_108 = (*((this_ptr->vtable)._ub)->customRayIntersect)
-                             (this_ptr,(CVector3f *)(auStack_80 + 8),(CVector3f *)local_3c,
-                              &out_hit->normal);
-      core_actor_cpp_CDemonActor_inverseTransformVector_FUN_00408b00
-                (this_ptr,&out_hit->normal,&CStack_20);
-      afStack_5c[0] = CStack_20.x;
-      afStack_5c[(uint)bVar6 * -2 + 1] = *(float *)((int)&CStack_20 + (uint)bVar6 * -8 + 4);
-      *(uint *)((int)&local_54 + (uint)bVar6 * -8 + (uint)bVar6 * -8) =
-           *(uint *)((int)&CStack_20 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8);
-      if ((float *)(local_3c + 4) != afStack_5c) {
-        local_3c._4_4_ = afStack_5c[0];
-        afStack_34[0] = afStack_5c[1];
-        afStack_34[1] = local_54.x;
+    if (2 < (uint)bbox_type) {
+      if (bbox_type == 3) {
+        fStack_108 = (*((this_ptr->vtable)._ub)->customRayIntersect)
+                               (this_ptr,(CVector3f *)(auStack_80 + 8),(CVector3f *)local_3c,
+                                &out_hit->normal);
+        core_actor_cpp_CDemonActor_inverseTransformVector_FUN_00408b00
+                  (this_ptr,&out_hit->normal,&CStack_20);
+        afStack_5c[0] = CStack_20.x;
+        afStack_5c[(uint)bVar5 * -2 + 1] = *(float *)((int)&CStack_20 + (uint)bVar5 * -8 + 4);
+        *(uint *)((int)&local_54 + (uint)bVar5 * -8 + (uint)bVar5 * -8) =
+             *(uint *)((int)&CStack_20 + (uint)bVar5 * -8 + (uint)bVar5 * -8 + 8);
+        if ((float *)(local_3c + 4) != afStack_5c) {
+          local_3c._4_4_ = afStack_5c[0];
+          afStack_34[0] = afStack_5c[1];
+          afStack_34[1] = local_54.x;
+        }
+        goto LAB_0040936d;
       }
-      goto LAB_0040936d;
+      goto LAB_0040950b;
     }
+    local_14 = core_actor_cpp_rayCylinderIntersect_FUN_004080c0
+                         (collision_info,(CVector3f *)(auStack_80 + 8),(CVector3f *)local_3c,
+                          &local_48);
   }
-  g_CurrentFilename = "..\\core\\actor.cpp";
-  g_CurrentLineNumber = 1196;
-  core_main_c_displayErrorAndQuit_FUN_005030e0("CDemonActor::rayIntersect - Invalid collision type!");
+  local_118._0_4_ = local_14;
 LAB_0040936d:
   dStack_110 = (double)fStack_108;
   if ((dStack_110 < 0.0) || (1.0 < dStack_110)) {
@@ -157,13 +157,13 @@ LAB_0040936d:
     frame_index = collision_info->deformable_model;
     if (frame_index == (CDeformableModelInstance *)0x0) {
       if (collision_info->keyframed_model != (CKeyFramedModelInstance *)0x0) {
-        pCVar7 = (CVector3f *)(local_3c + 4);
-        ray_direction_00 = (CVector3f *)auStack_2c;
-        ray_origin_00 = (CVector3f *)auStack_68;
+        pCVar8 = (CVector3f *)(local_3c + 4);
+        pCVar7 = (CVector3f *)auStack_2c;
+        pCVar6 = (CVector3f *)auStack_68;
         this_ptr_00 = core_dmodel_cpp_CKeyFramedModelInstance_getModelPtr_FUN_00468900
                                 (collision_info->keyframed_model);
         fStack_108 = core_dmodel_cpp_CKeyFramedModel_intersectRay_FUN_00467c00
-                               (this_ptr_00,(int)frame_index,ray_origin_00,ray_direction_00,pCVar7);
+                               (this_ptr_00,(int)frame_index,pCVar6,pCVar7,pCVar8);
         local_118 = (byte  [8])(double)fStack_108;
         if ((double)local_118 < 0.0) {
           return 2.0;
@@ -201,12 +201,11 @@ LAB_0040936d:
     }
   }
   core_actor_cpp_CDemonActor_transformVector_FUN_00408ac0
-            (this_ptr,(CVector3f *)(local_3c + 4),&CStack_74);
-  auStack_80._0_4_ = CStack_74.x;
-  *(uint *)(auStack_80 + (uint)bVar6 * -8 + 4) =
-       *(uint *)(auStack_68 + (uint)bVar6 * -8 + -8);
-  *(uint *)(auStack_80 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8) =
-       *(uint *)(auStack_68 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + -4);
+            (this_ptr,(CVector3f *)(local_3c + 4),(CVector3f *)(auStack_80 + 0xc));
+  auStack_80._0_4_ = auStack_80._12_4_;
+  *(uint *)(auStack_80 + (uint)bVar5 * -8 + 4) = auStack_70[(uint)bVar5 * -2];
+  *(uint *)(auStack_80 + (uint)bVar5 * -8 + (uint)bVar5 * -8 + 8) =
+       auStack_70[(uint)bVar5 * -2 + (uint)bVar5 * -2 + 1];
   if (out_hit != (SActorRayHit *)auStack_80) {
     (out_hit->normal).x = (float)auStack_80._0_4_;
     (out_hit->normal).y = (float)auStack_80._4_4_;

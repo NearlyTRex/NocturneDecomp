@@ -1348,7 +1348,7 @@
       "line": 1020,
       "match": "(EAmmoType *)((int)(&actor_ptr->physics_box + 1) +",
       "severity": "moderate",
-      "text": "if (*(EAmmoType *)((int)(&actor_ptr->physics_box + 1) + 0xc) == AMMO_TYPE_FLAMING) {",
+      "text": "if (*(EAmmoType *)((int)(&actor_ptr->physics_box + 1) + 8) == AMMO_TYPE_FLAMING) {",
       "type": "pointer_cast"
     },
     {
@@ -1356,7 +1356,7 @@
       "line": 1022,
       "match": "(EAmmoType *)((int)(&actor_ptr->physics_box + 1) +",
       "severity": "moderate",
-      "text": "*(EAmmoType *)((int)(&actor_ptr->physics_box + 1) + 0xc) = AMMO_TYPE_GENERIC;",
+      "text": "*(EAmmoType *)((int)(&actor_ptr->physics_box + 1) + 8) = AMMO_TYPE_GENERIC;",
       "type": "pointer_cast"
     },
     {
@@ -1364,7 +1364,7 @@
       "line": 1035,
       "match": "(EAmmoType *)((int)(&actor_ptr->physics_box + 1) +",
       "severity": "moderate",
-      "text": "*(EAmmoType *)((int)(&actor_ptr->physics_box + 1) + 0xc) = AMMO_TYPE_FLAMING;",
+      "text": "*(EAmmoType *)((int)(&actor_ptr->physics_box + 1) + 8) = AMMO_TYPE_FLAMING;",
       "type": "pointer_cast"
     },
     {
@@ -1572,7 +1572,7 @@
       "line": 1020,
       "match": "(int)(&actor_ptr->physics_box + 1)",
       "severity": "moderate",
-      "text": "if (*(EAmmoType *)((int)(&actor_ptr->physics_box + 1) + 0xc) == AMMO_TYPE_FLAMING) {",
+      "text": "if (*(EAmmoType *)((int)(&actor_ptr->physics_box + 1) + 8) == AMMO_TYPE_FLAMING) {",
       "type": "pointer_truncation"
     },
     {
@@ -1580,7 +1580,7 @@
       "line": 1022,
       "match": "(int)(&actor_ptr->physics_box + 1)",
       "severity": "moderate",
-      "text": "*(EAmmoType *)((int)(&actor_ptr->physics_box + 1) + 0xc) = AMMO_TYPE_GENERIC;",
+      "text": "*(EAmmoType *)((int)(&actor_ptr->physics_box + 1) + 8) = AMMO_TYPE_GENERIC;",
       "type": "pointer_truncation"
     },
     {
@@ -1588,7 +1588,7 @@
       "line": 1035,
       "match": "(int)(&actor_ptr->physics_box + 1)",
       "severity": "moderate",
-      "text": "*(EAmmoType *)((int)(&actor_ptr->physics_box + 1) + 0xc) = AMMO_TYPE_FLAMING;",
+      "text": "*(EAmmoType *)((int)(&actor_ptr->physics_box + 1) + 8) = AMMO_TYPE_FLAMING;",
       "type": "pointer_truncation"
     },
     {

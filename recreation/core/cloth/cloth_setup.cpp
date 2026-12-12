@@ -16,6 +16,7 @@
 #include <cstdlib>
 #include <numeric>
 #include <optional>
+#include <ranges>
 #include <span>
 #include <utility>
 
@@ -106,9 +107,7 @@ void orientBoneToChild(SClothBone &bone, CDeformableModelInstance &model) {
 } // namespace
 
 // Ties are taken again from the points at rest.
-// deferred: the model's vertices at the points, with CCloth::render
 // deferred: no point held by a bone's end, with CCloth::grabCloth
-// deferred: each pin's nearest vertex at each of the model's levels, with CCloth::render
 // unverified: the pins' skinned sums and distances, worked in double here, not run against the
 //   original with a model
 // nocedit 0x00439710
@@ -169,6 +168,7 @@ void CCloth::pinToModel(CDeformableModelInstance &model) {
                            .y = vertex.offset_pos.y + bias.y,
                            .z = vertex.offset_pos.z + bias.z};
     }
+    movePointsToModel();
     model.resetToRestPose();
     model.computeBoneTransforms();
     const std::span<const SLodMesh> lods = mesh.getLodMeshes();
@@ -192,7 +192,28 @@ void CCloth::pinToModel(CDeformableModelInstance &model) {
     for (SClothBone &bone : collide_bones_) {
         orientBoneToChild(bone, model);
     }
+    joinToModel(lods, model.getPose());
     model.updateAnimationAndTransforms();
+}
+
+// A level with no vertices joins its first, where the original kept the one it found before.
+void CCloth::joinToModel(std::span<const SLodMesh> lods, const SPose &pose) {
+    static_assert(SClothJoin::kMaxLods == CDeformableModel::kMaxLods);
+    for (std::size_t pin = 0; pin < joins_.size(); ++pin) {
+        const SClothVertex &point =
+            vertices_[static_cast<std::size_t>(locked_vertex_indices_[pin])];
+        for (std::size_t lod = 0; lod < std::min(lods.size(), SClothJoin::kMaxLods); ++lod) {
+            joins_[pin].body_vertex.at(lod) = static_cast<int>(
+                nearestVertex(point.position, lods[lod].vertices, pose).value_or(0));
+        }
+    }
+}
+
+// The points in 24.8, as the model keeps its vertices.
+void CCloth::movePointsToModel() {
+    for (auto [point, vertex] : std::views::zip(vertices_, model_.getFrameVertices(0))) {
+        vertex = point.position.toFixed8();
+    }
 }
 
 } // namespace nocturne::core

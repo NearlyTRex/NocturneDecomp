@@ -127,7 +127,7 @@ CTurret * __cdecl core_turret_cpp_CTurret_ctor_FUN_005a2040(CTurret *this_ptr);
 void __cdecl core_turret_cpp_CTurret_setup_FUN_005a21a0(CTurret *this_ptr);
 int __cdecl core_turret_cpp_CTurret_renderOpaque_FUN_005a2280(CTurret *this_ptr);
 void __cdecl core_turret_cpp_CTurret_process_FUN_005a23b0(CTurret *this_ptr,float delta_time);
-CBoundingBox3D * __cdecl core_turret_cpp_CTurret_getBoundingBox_FUN_005a28c0(CTurret *this_ptr,CBoundingBox3D *out_box);
+CBoundingBox3D * __stack_esi core_turret_cpp_CTurret_getBoundingBox_FUN_005a28c0(CTurret *this_ptr,CBoundingBox3D *out_box);
 float __cdecl core_turret_cpp_CTurret_getCurFrame_FUN_005a2ae0(CTurret *this_ptr,int model_index);
 void __cdecl core_turret_cpp_CTurret_archive_FUN_005a2bf0(CTurret *this_ptr);
 void __cdecl core_turret_cpp_CTurret_updateTargeting_FUN_005a2d00(CTurret *this_ptr,float delta_time);
@@ -230,7 +230,7 @@ void __cdecl core_wateract_cpp_CWaterActor_updateWorldPositions_FUN_005aacd0(CWa
 void __cdecl core_wateract_cpp_CWaterActor_updateLocalPositions_FUN_005aadb0(CWaterActor *this_ptr);
 void __cdecl core_wateract_cpp_CWaterActor_process_FUN_005aaeb0(CWaterActor *this_ptr,float delta_time);
 int __cdecl core_wateract_cpp_CWaterActor_renderTransparent_FUN_005ab030(CWaterActor *this_ptr);
-CBoundingBox3D * __cdecl core_wateract_cpp_CWaterActor_getBoundingBox_FUN_005ab280(CWaterActor *this_ptr,CBoundingBox3D *out_box);
+CBoundingBox3D * __stack_esi core_wateract_cpp_CWaterActor_getBoundingBox_FUN_005ab280(CWaterActor *this_ptr,CBoundingBox3D *out_box);
 void __cdecl core_wateract_cpp_CWaterActor_archive_FUN_005ab300(CWaterActor *this_ptr);
 ECollisionType __cdecl core_wateract_cpp_CWaterActor_getCollisionType_FUN_005ab500(CWaterActor *this_ptr,SCollisionInfo *collision_info);
 EGroundType __cdecl core_wateract_cpp_CWaterActor_getGroundType_FUN_005ab520(CWaterActor *this_ptr);

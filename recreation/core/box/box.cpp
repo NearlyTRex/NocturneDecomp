@@ -1,10 +1,13 @@
 #include "core/box/box.h"
 
+#include "common/math/extendedfloat.h"
 #include "common/math/vector3f.h"
 #include "common/text/scanformat.h"
 #include "common/text/textscanner.h"
 #include "core/actor/savetext.h"
 
+#include <array>
+#include <cstddef>
 #include <format>
 #include <string_view>
 
@@ -13,24 +16,56 @@ namespace {
 
 // The version saveToFile writes.
 constexpr int kVersion = 1;
+// A box's mass to its volume.
+constexpr double kDensity = 0.03125;
+// A solid box's moment of inertia about an axis is its mass times the squares of its other two
+// sides, over 12.
+constexpr double kInertiaCoefficient = 1.0 / 12.0;
+
+// Each corner's side of the centre along x, y and z: the four below, then the four above, each
+// ring from +x +z round by -x to +x -z.
+constexpr std::array<std::array<float, 3>, 8> kCornerSides{{
+    {{1.0F, -1.0F, 1.0F}},
+    {{-1.0F, -1.0F, 1.0F}},
+    {{-1.0F, -1.0F, -1.0F}},
+    {{1.0F, -1.0F, -1.0F}},
+    {{1.0F, 1.0F, 1.0F}},
+    {{-1.0F, 1.0F, 1.0F}},
+    {{-1.0F, 1.0F, -1.0F}},
+    {{1.0F, 1.0F, -1.0F}},
+}};
+
+// The moment of inertia about the axis whose other sides are these.
+float inertiaAbout(float mass, float side_a, float side_b) {
+    const common::CExtendedFloat a(side_a);
+    const common::CExtendedFloat b(side_b);
+    return (common::CExtendedFloat(mass) * common::CExtendedFloat(kInertiaCoefficient) *
+            ((a * a) + (b * b)))
+        .toFloat();
+}
 
 } // namespace
 
-// deferred: the eight scrape points, the mass and the world velocity, with CBox::processPhysics
+// The original left the turn, the momenta and the corners unset until the box is set up.
 // nocedit 0x0041dc50
 CBox::CBox() = default;
 
-// deferred: the eight scrape points at the corners, with CBox::processPhysics
 // nocedit 0x0041dd20
 void CBox::setupCorners(common::CVector3f *position, common::CVector3f *orientation,
                         common::CVector3f *extents, float volume) {
     extents_ = *extents;
+    constexpr float kHalf = 0.5F;
+    for (std::size_t i = 0; i < kCornerCount; ++i) {
+        const std::array<float, 3> &side = kCornerSides.at(i);
+        scrape_points_.at(i).local_position = {.x = side[0] * extents_.x * kHalf,
+                                               .y = side[1] * extents_.y * kHalf,
+                                               .z = side[2] * extents_.z * kHalf};
+    }
+    scrape_point_count_ = kCornerCount;
     updateTransform(*position, *orientation, volume);
 }
 
-// The box comes to rest where it is put.
-// deferred: the turn, the mass from the volume, how hard it is to spin and the scrape points'
-//   places, with CBox::processPhysics
+// The box comes to rest where it is put, its mass and how hard it is to spin from its size.
 // nocedit 0x0041e0e0
 // bw1 0x0041de90
 // bw2 0x005b2050
@@ -39,15 +74,23 @@ void CBox::updateTransform(const common::CVector3f &position, const common::CVec
                            float volume) {
     position_ = position;
     orientation_ = orientation;
+    rotation_matrix_.buildRotationMatrix(orientation_);
     volume_ = volume;
+    mass_ = static_cast<float>(static_cast<double>(volume) * kDensity);
+    moment_of_inertia_ = {.x = inertiaAbout(mass_, extents_.z, extents_.y),
+                          .y = inertiaAbout(mass_, extents_.z, extents_.x),
+                          .z = inertiaAbout(mass_, extents_.y, extents_.x)};
+    linear_momentum_ = {};
+    angular_momentum_ = {};
     linear_velocity_local_ = {};
     angular_velocity_ = {};
+    linear_velocity_ = {};
+    placeCorners();
     validity_ = 1;
 }
 
 // Each read past the end leaves its field as it was, as the original's fscanf did, but for the
 // velocities and validity, which setting the box up has cleared and made 1.
-// deferred: the velocity along the box's axes turned into the world's, with CBox::processPhysics
 // nocedit 0x0041fe90
 // bw1 0x00420140
 // bw2 0x005b4300
@@ -71,6 +114,7 @@ void CBox::loadFromFile(common::CTextScanner &scanner) {
     common::scanFormat(scanner, " %f,%f,%f\n", angular_velocity_.x, angular_velocity_.y,
                        angular_velocity_.z);
     common::scanFormat(scanner, " %d\n", validity_);
+    linear_velocity_ = rotation_matrix_.transformVector(linear_velocity_local_);
 }
 
 // The volume is the one the box was set up with; the original wrote its mass there, a 32nd of
@@ -107,6 +151,10 @@ const common::CVector3f &CBox::getOrientation() const {
 
 const common::CVector3f &CBox::getExtents() const {
     return extents_;
+}
+
+const common::CVector3f &CBox::getLinearVelocity() const {
+    return linear_velocity_;
 }
 
 const common::CVector3f &CBox::getLocalLinearVelocity() const {

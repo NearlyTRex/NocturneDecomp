@@ -194,6 +194,13 @@ void CGame::setStatusDisplay(std::string_view name, float value, float duration)
     }
 }
 
+const CGame::SStatusLine *CGame::findStatusDisplay(std::string_view name) const {
+    const auto line = std::ranges::find_if(status_lines_, [name](const SStatusLine &existing) {
+        return common::equalsIgnoringAsciiCase(existing.name, name);
+    });
+    return line == status_lines_.end() ? nullptr : &*line;
+}
+
 // Laid out as the decomp's HUD lays it, in the scene's picture with its text at the HUD's scale,
 // the message line and chapter title above the bottom letterbox bar, and the bars clear of the
 // battery gauge in a game that has one, which the original drew them over. The bars hide while

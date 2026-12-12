@@ -600,8 +600,6 @@ static_assert(__builtin_offsetof(CBodyPart, fire_time_remaining) == 3272,
               "offsetof(CBodyPart, fire_time_remaining) != 3272");
 static_assert(__builtin_offsetof(CBodyPart, physics_box) == 3276,
               "offsetof(CBodyPart, physics_box) != 3276");
-static_assert(__builtin_offsetof(CBodyPart, ground_height) == 3876,
-              "offsetof(CBodyPart, ground_height) != 3876");
 static_assert(__builtin_offsetof(CBodyPart, carried_by_actor) == 3880,
               "offsetof(CBodyPart, carried_by_actor) != 3880");
 static_assert(__builtin_offsetof(CBodyPart, is_visible) == 3884,
@@ -671,9 +669,9 @@ static_assert(__builtin_offsetof(CBoundingBox3D, min) == 0,
 static_assert(__builtin_offsetof(CBoundingBox3D, max) == 12,
               "offsetof(CBoundingBox3D, max) != 12");
 
-// ---- CBox (600 bytes) ----
-static_assert(sizeof(CBox) == 600,
-              "sizeof(CBox) != 600");
+// ---- CBox (604 bytes) ----
+static_assert(sizeof(CBox) == 604,
+              "sizeof(CBox) != 604");
 static_assert(__builtin_offsetof(CBox, position) == 0,
               "offsetof(CBox, position) != 0");
 static_assert(__builtin_offsetof(CBox, orientation) == 12,
@@ -708,6 +706,8 @@ static_assert(__builtin_offsetof(CBox, scrape_points) == 180,
               "offsetof(CBox, scrape_points) != 180");
 static_assert(__builtin_offsetof(CBox, is_valid) == 596,
               "offsetof(CBox, is_valid) != 596");
+static_assert(__builtin_offsetof(CBox, ground_height) == 600,
+              "offsetof(CBox, ground_height) != 600");
 
 // ---- CBoxActor (1644 bytes) ----
 static_assert(sizeof(CBoxActor) == 1644,
@@ -746,8 +746,6 @@ static_assert(__builtin_offsetof(CBoxActor, weight_in_pounds) == 912,
               "offsetof(CBoxActor, weight_in_pounds) != 912");
 static_assert(__builtin_offsetof(CBoxActor, physics_box) == 916,
               "offsetof(CBoxActor, physics_box) != 916");
-static_assert(__builtin_offsetof(CBoxActor, ground_height) == 1516,
-              "offsetof(CBoxActor, ground_height) != 1516");
 static_assert(__builtin_offsetof(CBoxActor, ground_type) == 1520,
               "offsetof(CBoxActor, ground_type) != 1520");
 static_assert(__builtin_offsetof(CBoxActor, plot_in_shadow_flag) == 1524,
@@ -1790,8 +1788,8 @@ static_assert(__builtin_offsetof(CDemonActor, process_order) == 100,
               "offsetof(CDemonActor, process_order) != 100");
 static_assert(__builtin_offsetof(CDemonActor, validation_magic) == 104,
               "offsetof(CDemonActor, validation_magic) != 104");
-static_assert(__builtin_offsetof(CDemonActor, direction_hint) == 108,
-              "offsetof(CDemonActor, direction_hint) != 108");
+static_assert(__builtin_offsetof(CDemonActor, set_list_index) == 108,
+              "offsetof(CDemonActor, set_list_index) != 108");
 static_assert(__builtin_offsetof(CDemonActor, lifecycle_state) == 112,
               "offsetof(CDemonActor, lifecycle_state) != 112");
 static_assert(__builtin_offsetof(CDemonActor, create_prob) == 116,
@@ -1908,8 +1906,8 @@ static_assert(__builtin_offsetof(CDemonActor_vtable, getTargetPoints) == 76,
               "offsetof(CDemonActor_vtable, getTargetPoints) != 76");
 static_assert(__builtin_offsetof(CDemonActor_vtable, renderTargetPoints) == 80,
               "offsetof(CDemonActor_vtable, renderTargetPoints) != 80");
-static_assert(__builtin_offsetof(CDemonActor_vtable, canLookAt) == 84,
-              "offsetof(CDemonActor_vtable, canLookAt) != 84");
+static_assert(__builtin_offsetof(CDemonActor_vtable, isInMotion) == 84,
+              "offsetof(CDemonActor_vtable, isInMotion) != 84");
 static_assert(__builtin_offsetof(CDemonActor_vtable, evaluateTriggerCondition) == 88,
               "offsetof(CDemonActor_vtable, evaluateTriggerCondition) != 88");
 static_assert(__builtin_offsetof(CDemonActor_vtable, processActionButton) == 92,
@@ -4170,8 +4168,8 @@ static_assert(__builtin_offsetof(CInventory, render_mode_flag) == 1100,
               "offsetof(CInventory, render_mode_flag) != 1100");
 static_assert(__builtin_offsetof(CInventory, preserve_items) == 1104,
               "offsetof(CInventory, preserve_items) != 1104");
-static_assert(__builtin_offsetof(CInventory, light_gun_ptr) == 1108,
-              "offsetof(CInventory, light_gun_ptr) != 1108");
+static_assert(__builtin_offsetof(CInventory, gas_mask_ptr) == 1108,
+              "offsetof(CInventory, gas_mask_ptr) != 1108");
 static_assert(__builtin_offsetof(CInventory, ammo_ptr) == 1112,
               "offsetof(CInventory, ammo_ptr) != 1112");
 static_assert(__builtin_offsetof(CInventory, cached_ammo_count) == 1116,
@@ -6276,8 +6274,6 @@ static_assert(__builtin_offsetof(CSimBox, init_rot_vel) == 844,
               "offsetof(CSimBox, init_rot_vel) != 844");
 static_assert(__builtin_offsetof(CSimBox, physics_box) == 856,
               "offsetof(CSimBox, physics_box) != 856");
-static_assert(__builtin_offsetof(CSimBox, ground_height) == 1456,
-              "offsetof(CSimBox, ground_height) != 1456");
 static_assert(__builtin_offsetof(CSimBox, spawn_position) == 1460,
               "offsetof(CSimBox, spawn_position) != 1460");
 static_assert(__builtin_offsetof(CSimBox, spawn_orientation) == 1472,
@@ -6566,8 +6562,6 @@ static_assert(__builtin_offsetof(CStake, active) == 0,
               "offsetof(CStake, active) != 0");
 static_assert(__builtin_offsetof(CStake, physics_box) == 4,
               "offsetof(CStake, physics_box) != 4");
-static_assert(__builtin_offsetof(CStake, ground_height) == 604,
-              "offsetof(CStake, ground_height) != 604");
 
 // ---- CStrList (16 bytes) ----
 static_assert(sizeof(CStrList) == 16,
@@ -6890,8 +6884,6 @@ static_assert(__builtin_offsetof(CToss, model) == 4,
               "offsetof(CToss, model) != 4");
 static_assert(__builtin_offsetof(CToss, physics_box) == 384,
               "offsetof(CToss, physics_box) != 384");
-static_assert(__builtin_offsetof(CToss, ground_height) == 984,
-              "offsetof(CToss, ground_height) != 984");
 static_assert(__builtin_offsetof(CToss, fuse_timer) == 988,
               "offsetof(CToss, fuse_timer) != 988");
 static_assert(__builtin_offsetof(CToss, sfx_handle) == 992,
@@ -7380,8 +7372,6 @@ static_assert(__builtin_offsetof(CWeapon, carried_by_actor) == 772,
               "offsetof(CWeapon, carried_by_actor) != 772");
 static_assert(__builtin_offsetof(CWeapon, physics_box) == 776,
               "offsetof(CWeapon, physics_box) != 776");
-static_assert(__builtin_offsetof(CWeapon, ground_height) == 1376,
-              "offsetof(CWeapon, ground_height) != 1376");
 static_assert(__builtin_offsetof(CWeapon, weight) == 1380,
               "offsetof(CWeapon, weight) != 1380");
 static_assert(__builtin_offsetof(CWeapon, ammo_count) == 1384,

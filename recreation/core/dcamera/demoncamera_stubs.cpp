@@ -15,11 +15,6 @@ namespace {
 
 } // namespace
 
-int CDemonCamera::getFogValueAtPosition(common::CVector3i * /*world_position*/,
-                                        platform::SProjectedVertex * /*projected_vertex*/) {
-    notPorted("getFogValueAtPosition");
-}
-
 void CDemonCamera::saveAlphaTransform(int /*alpha_index*/) {
     notPorted("saveAlphaTransform");
 }

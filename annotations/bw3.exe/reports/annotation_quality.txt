@@ -14,16 +14,16 @@ SUMMARY STATISTICS
   Total functions analyzed:          5,183
   Unnamed functions (FUN_):          0 ( 0.0%)
   Functions with unnamed params:     0 ( 0.0%)
-  Functions with type issues:        1,221 (23.6%)
+  Functions with type issues:        1,097 (21.2%)
   (Name/address mismatches and duplicate names are reported at the end)
 
   Type issue breakdown:
     Wrong return type (void):          0
     Wrong return type (wide/64-bit):   4
     Missing register params:           3
-    Wrong calling convention:          158
+    Wrong calling convention:          78
     Undefined types in variables:      974
-    Unresolved stack params:           222
+    Unresolved stack params:           111
 
   Excluded (.keep / MMX / by-value):   0 functions
     Wrong calling convention:          0
@@ -81,7 +81,7 @@ Wrong return type (64-bit return via EDX:EAX) (4)
   quaternionToEulerAnglesZYX
     Address: 0x00585f40  File: core/xform.cpp
     Evidence: extraout_EDX, extraout_EDX, extraout_EDX, extraout_EDX, extraout_EDX, extraout_EDX, extraout_EDX
-    Signature: CVector3f * __stack_esi core_xform_cpp_quaternionToEulerAnglesZYX_FUN_00585f40(CQuaternion4f *quat_in,CVector3f *vector_out)
+    Signature: CVector3f * __stack_esi core_xform_cpp_quaternionToEulerAnglesZYX_FUN_00585f40(CQuaternion4f *quat_in,CVector3f *euler_out)
     Suggested: Likely returns 64-bit value (longlong) via EDX:EAX
 
 --------------------------------------------------------------------------------
@@ -107,7 +107,7 @@ Missing register parameters (likely wrong calling convention) (3)
     Suggested: Likely __fastcall (ECX, EDX params)
 
 --------------------------------------------------------------------------------
-Wrong calling convention (unaffected register usage) (158)
+Wrong calling convention (unaffected register usage) (78)
 --------------------------------------------------------------------------------
 
   drawLine3D
@@ -134,40 +134,10 @@ Wrong calling convention (unaffected register usage) (158)
     Signature: void __cdecl engine_3d_c_flushPremiumRenderBuffer_FUN_00406f30(void)
     Suggested: Calling convention may be wrong (preserved registers being used)
 
-  CDemonActor_getWorldBoundingBox
-    Address: 0x00408f00  File: core/actor.cpp
-    Evidence: unaff_EDI, unaff_EDI, unaff_EDI
-    Signature: CBoundingBox3D * __stack3_esi core_actor_cpp_CDemonActor_getWorldBoundingBox_FUN_00408f00(CDemonActor *this_ptr,SCollisionInfo *collision_info,int bounding_box_type,CBoundingBox3D *output_bbox)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
-  CDemonActor_getAllowedMeleeAttackTypes
-    Address: 0x00409db0  File: core/actor.cpp
-    Evidence: unaff_EBP, unaff_EDI, unaff_EBP, unaff_EDI, unaff_EBP, unaff_EDI, unaff_EBP, unaff_EDI, unaff_EDI, unaff_EDI, unaff_EBP, unaff_EDI, unaff_EBP, unaff_EDI, unaff_EDI, unaff_EDI, unaff_EBP, unaff_EDI
-    Signature: int __cdecl core_actor_cpp_CDemonActor_getAllowedMeleeAttackTypes_FUN_00409db0(CDemonActor *this_ptr)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
   CDemonActor_processMeleeHit
     Address: 0x00409f60  File: core/actor.cpp
-    Evidence: unaff_EBX, unaff_EBP, unaff_ESI, unaff_EBP, unaff_EBP, unaff_EBP, unaff_EBP, unaff_EBP, unaff_EBP, unaff_ESI, unaff_ESI, unaff_ESI, unaff_EBP, unaff_EBX, unaff_EBX, unaff_EBX, unaff_EBX, unaff_EBP
+    Evidence: unaff_EDI, unaff_EDI, unaff_EDI, unaff_EDI, unaff_EDI
     Signature: int __cdecl core_actor_cpp_CDemonActor_processMeleeHit_FUN_00409f60(CDemonActor *this_ptr,int hit_type)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
-  CBlunderbus_getMuzzlePoint
-    Address: 0x00411790  File: core/blundrbs.cpp
-    Evidence: unaff_ESI, unaff_ESI, unaff_ESI, unaff_ESI
-    Signature: CVector3f * __cdecl core_blundrbs_cpp_CBlunderbus_getMuzzlePoint_FUN_00411790(CBlunderbus *this_ptr,CVector3f *out_point)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
-  CBodyPart_renderOpaque
-    Address: 0x00414bd0  File: core/bodypart.cpp
-    Evidence: unaff_ESI, unaff_ESI
-    Signature: int __cdecl core_bodypart_cpp_CBodyPart_renderOpaque_FUN_00414bd0(CBodyPart *this_ptr)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
-  CBodyPart_renderBackground
-    Address: 0x00414d40  File: core/bodypart.cpp
-    Evidence: unaff_EDI, unaff_EDI
-    Signature: void __cdecl core_bodypart_cpp_CBodyPart_renderBackground_FUN_00414d40(CBodyPart *this_ptr,int layer_flag)
     Suggested: Calling convention may be wrong (preserved registers being used)
 
   CBodyPart_applyRotation
@@ -182,70 +152,10 @@ Wrong calling convention (unaffected register usage) (158)
     Signature: void __cdecl core_bodypart_cpp_CBodyPart_optimizeBoundingBoxRotation_FUN_00416330(CBodyPart *this_ptr,CVector3i *out_bbox_min,CVector3i *out_bbox_max)
     Suggested: Calling convention may be wrong (preserved registers being used)
 
-  CBodyPart_setupPhysicsBox
-    Address: 0x00416970  File: core/bodypart.cpp
-    Evidence: unaff_ESI, unaff_ESI
-    Signature: void __cdecl core_bodypart_cpp_CBodyPart_setupPhysicsBox_FUN_00416970(CBodyPart *this_ptr)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
-  getLocalBoundingBoxCenter
-    Address: 0x00416e90  File: core/boneguy.cpp
-    Evidence: unaff_EBP, unaff_EBP
-    Signature: CVector3f * __stack_esi core_boneguy_cpp_getLocalBoundingBoxCenter_FUN_00416e90(CDemonActor *actor,CVector3f *out)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
-  getWorldBoundingBoxCenter
-    Address: 0x00416f50  File: core/boneguy.cpp
-    Evidence: unaff_EBP, unaff_EBP
-    Signature: CVector3f * __stack_esi core_boneguy_cpp_getWorldBoundingBoxCenter_FUN_00416f50(CDemonActor *actor,CVector3f *out)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
   CBoneGuy_updatePickupBehavior
     Address: 0x00418930  File: core/boneguy.cpp
-    Evidence: unaff_ESI, unaff_ESI, unaff_ESI, unaff_ESI, unaff_ESI
+    Evidence: unaff_EBP, unaff_EBP, unaff_EBP, unaff_EBP, unaff_EBP
     Signature: int __cdecl core_boneguy_cpp_CBoneGuy_updatePickupBehavior_FUN_00418930(CBoneGuy *this_ptr,float delta_time)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
-  CBoneGuy_renderTransparent
-    Address: 0x00418f90  File: core/boneguy.cpp
-    Evidence: unaff_EDI, unaff_EDI
-    Signature: int __cdecl core_boneguy_cpp_CBoneGuy_renderTransparent_FUN_00418f90(CBoneGuy *this_ptr)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
-  CBoxActor_setupPhysicsBox
-    Address: 0x0041f1e0  File: core/boxactor.cpp
-    Evidence: unaff_ESI, unaff_ESI
-    Signature: void __cdecl core_boxactor_cpp_CBoxActor_setupPhysicsBox_FUN_0041f1e0(CBoxActor *this_ptr)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
-  CBoxActor_renderOpaque
-    Address: 0x0041f8e0  File: core/boxactor.cpp
-    Evidence: unaff_EDI, unaff_EDI
-    Signature: int __cdecl core_boxactor_cpp_CBoxActor_renderOpaque_FUN_0041f8e0(CBoxActor *this_ptr)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
-  CBoxActor_renderTransparent
-    Address: 0x0041f9f0  File: core/boxactor.cpp
-    Evidence: unaff_EDI, unaff_EDI
-    Signature: int __cdecl core_boxactor_cpp_CBoxActor_renderTransparent_FUN_0041f9f0(CBoxActor *this_ptr)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
-  CBoxActor_constrainToExtents
-    Address: 0x004201a0  File: core/boxactor.cpp
-    Evidence: unaff_EDI, unaff_EDI
-    Signature: void __cdecl core_boxactor_cpp_CBoxActor_constrainToExtents_FUN_004201a0(CBoxActor *this_ptr)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
-  CLightActor_setupLightModel
-    Address: 0x004208d0  File: core/boxactor.cpp
-    Evidence: unaff_EBP, unaff_EDI, unaff_EDI, unaff_EDI, unaff_EDI, unaff_EDI, unaff_EDI, unaff_EBP, unaff_EDI, unaff_EDI, unaff_EDI, unaff_EDI, unaff_EDI, unaff_EBP
-    Signature: void __cdecl core_boxactor_cpp_CLightActor_setupLightModel_FUN_004208d0(CLightActor *this_ptr)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
-  CBugs_renderOpaque
-    Address: 0x004215f0  File: core/bugs.cpp
-    Evidence: unaff_ESI, unaff_ESI
-    Signature: int __cdecl core_bugs_cpp_CBugs_renderOpaque_FUN_004215f0(CBugs *this_ptr)
     Suggested: Calling convention may be wrong (preserved registers being used)
 
   CBugs_renderGroundHeightGrid
@@ -266,52 +176,10 @@ Wrong calling convention (unaffected register usage) (158)
     Signature: int __cdecl core_burncrss_cpp_CBurncross_fire_FUN_00424550(CBurncross *this_ptr)
     Suggested: Calling convention may be wrong (preserved registers being used)
 
-  getObjectHeightScale
-    Address: 0x00425580  File: core/carved.cpp
-    Evidence: unaff_ESI, unaff_EDI, unaff_EDI, unaff_ESI
-    Signature: float __cdecl core_carved_cpp_getObjectHeightScale_FUN_00425580(CDemonActor *actor)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
-  getObjectGrabPointLocal
-    Address: 0x00425620  File: core/carved.cpp
-    Evidence: unaff_EBP, unaff_EBP
-    Signature: CVector3f * __stack_esi core_carved_cpp_getObjectGrabPointLocal_FUN_00425620(CDemonActor *actor,CVector3f *out_point)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
-  getObjectGrabPointWorld
-    Address: 0x004256e0  File: core/carved.cpp
-    Evidence: unaff_EBP, unaff_EBP
-    Signature: CVector3f * __stack_esi core_carved_cpp_getObjectGrabPointWorld_FUN_004256e0(CDemonActor *actor,CVector3f *out_point)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
   CCarved_processPickup
     Address: 0x00427bc0  File: core/carved.cpp
-    Evidence: unaff_ESI, unaff_ESI, unaff_ESI, unaff_ESI, unaff_ESI, unaff_ESI
+    Evidence: unaff_EBP, unaff_EBP, unaff_EBP, unaff_EBP, unaff_EBP, unaff_EBP
     Signature: int __cdecl core_carved_cpp_CCarved_processPickup_FUN_00427bc0(CCarved *this_ptr,float delta_time)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
-  CChain_getBoundingBox
-    Address: 0x0042a860  File: core/chain.cpp
-    Evidence: unaff_ESI, unaff_ESI, unaff_ESI, unaff_ESI, unaff_ESI
-    Signature: CBoundingBox3D * __cdecl core_chain_cpp_CChain_getBoundingBox_FUN_0042a860(CChain *this_ptr,CBoundingBox3D *out_box)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
-  CCharacter_renderOpaque
-    Address: 0x0042e220  File: core/charactr.cpp
-    Evidence: unaff_EDI, unaff_EDI
-    Signature: int __cdecl core_charactr_cpp_CCharacter_renderOpaque_FUN_0042e220(CCharacter *this_ptr)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
-  CCharacter_renderBackground
-    Address: 0x0042e300  File: core/charactr.cpp
-    Evidence: unaff_EDI, unaff_EDI
-    Signature: void __cdecl core_charactr_cpp_CCharacter_renderBackground_FUN_0042e300(CCharacter *this_ptr,int layer_flag)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
-  CCharacter_explode
-    Address: 0x0042ffe0  File: core/charactr.cpp
-    Evidence: unaff_ESI, unaff_EDI, unaff_EDI, unaff_ESI
-    Signature: void __cdecl core_charactr_cpp_CCharacter_explode_FUN_0042ffe0(CCharacter *this_ptr,CVector3f *impact_point,float impact_force)
     Suggested: Calling convention may be wrong (preserved registers being used)
 
   CCharacter_moveOutOfHeroWay
@@ -326,76 +194,22 @@ Wrong calling convention (unaffected register usage) (158)
     Signature: void __cdecl core_cloth_cpp_CCloth_renderBone_FUN_0043f160(CCloth *this_ptr,int bone_index,int show_labels)
     Suggested: Calling convention may be wrong (preserved registers being used)
 
-  CCrate_process
-    Address: 0x00445d70  File: core/crate.cpp
-    Evidence: unaff_ESI, unaff_ESI
-    Signature: void __cdecl core_crate_cpp_CCrate_process_FUN_00445d70(CCrate *this_ptr,float delta_time)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
-  CCrate_explode
-    Address: 0x004461c0  File: core/crate.cpp
-    Evidence: unaff_ESI, unaff_ESI
-    Signature: void __cdecl core_crate_cpp_CCrate_explode_FUN_004461c0(CCrate *this_ptr)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
   CDemonCamera_saveBackdrop
     Address: 0x0044f750  File: core/dcamera.cpp
     Evidence: unaff_ESI, unaff_ESI, unaff_ESI, unaff_ESI, unaff_ESI, unaff_ESI, unaff_ESI, unaff_ESI, unaff_ESI, unaff_ESI
     Signature: void __cdecl core_dcamera_cpp_CDemonCamera_saveBackdrop_FUN_0044f750(CDemonCamera *this_ptr)
     Suggested: Calling convention may be wrong (preserved registers being used)
 
-  getObjectHeightScale
-    Address: 0x00454780  File: core/demnfolk.cpp
-    Evidence: unaff_ESI, unaff_EDI, unaff_EDI, unaff_ESI
-    Signature: float __cdecl core_demnfolk_cpp_getObjectHeightScale_FUN_00454780(CDemonActor *actor)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
-  getObjectGrabPointLocal
-    Address: 0x00454820  File: core/demnfolk.cpp
-    Evidence: unaff_EBP, unaff_EBP
-    Signature: CVector3f * __stack_esi core_demnfolk_cpp_getObjectGrabPointLocal_FUN_00454820(CDemonActor *actor,CVector3f *out_point)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
-  getObjectGrabPointWorld
-    Address: 0x004548e0  File: core/demnfolk.cpp
-    Evidence: unaff_EBP, unaff_EBP
-    Signature: CVector3f * __stack_esi core_demnfolk_cpp_getObjectGrabPointWorld_FUN_004548e0(CDemonActor *actor,CVector3f *out_point)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
   CDemnfolk_processPickup
     Address: 0x00457740  File: core/demnfolk.cpp
-    Evidence: unaff_EBP, unaff_ESI, unaff_EBP, unaff_EBP, unaff_EBP, unaff_EBP, unaff_ESI, unaff_ESI, unaff_ESI, unaff_ESI, unaff_ESI
+    Evidence: unaff_EBP, unaff_EBP, unaff_EBP, unaff_EBP, unaff_EBP, unaff_EBP
     Signature: int __cdecl core_demnfolk_cpp_CDemnfolk_processPickup_FUN_00457740(CDemnfolk *this_ptr,float delta_time)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
-  CActorDestination_getBoundingBox
-    Address: 0x00459410  File: core/dest.cpp
-    Evidence: unaff_ESI, unaff_ESI, unaff_ESI
-    Signature: CBoundingBox3D * __cdecl core_dest_cpp_CActorDestination_getBoundingBox_FUN_00459410(CActorDestination *this_ptr,CBoundingBox3D *out_box)
     Suggested: Calling convention may be wrong (preserved registers being used)
 
   CDemonImage_load
     Address: 0x0045b300  File: core/dimage.cpp
     Evidence: unaff_EBX, unaff_ESI, unaff_ESI, unaff_EBX
     Signature: void __cdecl core_dimage_cpp_CDemonImage_load_FUN_0045b300(CDemonImage *this_ptr,char *filename,int width,int height)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
-  CDoor_renderOpaque
-    Address: 0x00464a60  File: core/door.cpp
-    Evidence: unaff_EDI, unaff_EDI
-    Signature: int __cdecl core_door_cpp_CDoor_renderOpaque_FUN_00464a60(CDoor *this_ptr)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
-  CDoor_renderBackground
-    Address: 0x00464b40  File: core/door.cpp
-    Evidence: unaff_EDI, unaff_EDI
-    Signature: void __cdecl core_door_cpp_CDoor_renderBackground_FUN_00464b40(CDoor *this_ptr,int layer_flag)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
-  CDoor_getBoundingBox
-    Address: 0x00464bd0  File: core/door.cpp
-    Evidence: unaff_ESI, unaff_ESI, unaff_ESI
-    Signature: CBoundingBox3D * __cdecl core_door_cpp_CDoor_getBoundingBox_FUN_00464bd0(CDoor *this_ptr,CBoundingBox3D *out_box)
     Suggested: Calling convention may be wrong (preserved registers being used)
 
   reopenFileStream
@@ -408,12 +222,6 @@ Wrong calling convention (unaffected register usage) (158)
     Address: 0x00468530  File: cockpit/drawsurf.cpp
     Evidence: unaff_EBP, unaff_ESI, unaff_EDI, unaff_EBP, unaff_EBP, unaff_ESI, unaff_EBP, unaff_ESI, unaff_EDI, unaff_EDI, unaff_EDI, unaff_ESI
     Signature: void __cdecl cockpit_drawsurf_cpp_CDrawSurface_drawLineBresenham_FUN_00468530(CDrawSurface *this_ptr,int x1,int y1,int x2,int y2)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
-  CDrip_getBoundingBox
-    Address: 0x0046f1f0  File: core/drip.cpp
-    Evidence: unaff_ESI, unaff_ESI, unaff_ESI
-    Signature: CBoundingBox3D * __cdecl core_drip_cpp_CDrip_getBoundingBox_FUN_0046f1f0(CDrip *this_ptr,CBoundingBox3D *out_box)
     Suggested: Calling convention may be wrong (preserved registers being used)
 
   CDemonRaytrace_cylinderGroundCheck
@@ -464,70 +272,16 @@ Wrong calling convention (unaffected register usage) (158)
     Signature: void __cdecl shape_edittool_cpp_CEdCheck_render_FUN_00486810(CEdCheck *this_ptr)
     Suggested: Calling convention may be wrong (preserved registers being used)
 
-  CEmitter_renderBackground
-    Address: 0x00488ac0  File: core/emitter.cpp
-    Evidence: unaff_EDI, unaff_EDI
-    Signature: void __cdecl core_emitter_cpp_CEmitter_renderBackground_FUN_00488ac0(CEmitter *this_ptr,int layer_flag)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
-  CEnemy_canSeeTarget
-    Address: 0x00489600  File: core/enemy.cpp
-    Evidence: unaff_ESI, unaff_ESI
-    Signature: int __cdecl core_enemy_cpp_CEnemy_canSeeTarget_FUN_00489600(CEnemy *this_ptr,CDemonActor *target)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
   CExorcism_process
     Address: 0x0048a420  File: core/exorcism.cpp
     Evidence: unaff_ESI, unaff_ESI
     Signature: void __cdecl core_exorcism_cpp_CExorcism_process_FUN_0048a420(CExorcism *this_ptr,float delta_time)
     Suggested: Calling convention may be wrong (preserved registers being used)
 
-  CExorcism_getMuzzlePoint
-    Address: 0x0048b5d0  File: core/exorcism.cpp
-    Evidence: unaff_ESI, unaff_ESI, unaff_ESI, unaff_ESI
-    Signature: CVector3f * __cdecl core_exorcism_cpp_CExorcism_getMuzzlePoint_FUN_0048b5d0(CExorcism *this_ptr,CVector3f *out_point)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
-  CFilmProjector_getBoundingBox
-    Address: 0x004966f0  File: core/filmreel.cpp
-    Evidence: unaff_ESI, unaff_ESI, unaff_ESI
-    Signature: CBoundingBox3D * __cdecl core_filmreel_cpp_CFilmProjector_getBoundingBox_FUN_004966f0(CFilmProjector *this_ptr,CBoundingBox3D *out_box)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
-  CFlame_renderTransparent
-    Address: 0x004a6090  File: core/flame.cpp
-    Evidence: unaff_EBP, unaff_EDI, unaff_EDI, unaff_EBP
-    Signature: int __cdecl core_flame_cpp_CFlame_renderTransparent_FUN_004a6090(CFlame *this_ptr)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
-  CFlameCan_process
-    Address: 0x004a7160  File: core/flamecan.cpp
-    Evidence: unaff_ESI, unaff_ESI
-    Signature: void __cdecl core_flamecan_cpp_CFlameCan_process_FUN_004a7160(CFlameCan *this_ptr,float delta_time)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
-  CFlashlight_getMuzzlePoint
-    Address: 0x004a7600  File: core/flashlit.cpp
-    Evidence: unaff_ESI, unaff_ESI, unaff_ESI, unaff_ESI
-    Signature: CVector3f * __cdecl core_flashlit_cpp_CFlashlight_getMuzzlePoint_FUN_004a7600(CFlashlight *this_ptr,CVector3f *out_point)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
   CFlintlock_fire
     Address: 0x004ae850  File: core/flintlck.cpp
     Evidence: unaff_ESI, unaff_ESI, unaff_ESI, unaff_ESI
     Signature: int __cdecl core_flintlck_cpp_CFlintlock_fire_FUN_004ae850(CFlintlock *this_ptr)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
-  CGame_beginFadeOut
-    Address: 0x004bd660  File: core/game.cpp
-    Evidence: unaff_EBP, unaff_EDI, unaff_EBP, unaff_EDI
-    Signature: void __cdecl core_game_cpp_CGame_beginFadeOut_FUN_004bd660(CGame *this_ptr)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
-  calculateIrisFadeCenter
-    Address: 0x004bd6a0  File: core/game.cpp
-    Evidence: unaff_EBP, unaff_EDI, unaff_EBP, unaff_EDI
-    Signature: void __cdecl core_game_cpp_calculateIrisFadeCenter_FUN_004bd6a0(void)
     Suggested: Calling convention may be wrong (preserved registers being used)
 
   CGame_displayActStats
@@ -542,52 +296,16 @@ Wrong calling convention (unaffected register usage) (158)
     Signature: void __cdecl core_game_cpp_CGame_processPointAndClickControls_FUN_004c07b0(CGame *this_ptr,SPlayerInput *player_control)
     Suggested: Calling convention may be wrong (preserved registers being used)
 
-  CGoggles_getBoundingBox
-    Address: 0x004cc840  File: core/goggles.cpp
-    Evidence: unaff_ESI, unaff_ESI, unaff_ESI
-    Signature: CBoundingBox3D * __cdecl core_goggles_cpp_CGoggles_getBoundingBox_FUN_004cc840(CGoggles *this_ptr,CBoundingBox3D *out_box)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
-  CGrave_renderOpaque
-    Address: 0x004cf430  File: core/grave.cpp
-    Evidence: unaff_EDI, unaff_EDI
-    Signature: int __cdecl core_grave_cpp_CGrave_renderOpaque_FUN_004cf430(CGrave *this_ptr)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
-  CGrave_renderBackground
-    Address: 0x004cf4e0  File: core/grave.cpp
-    Evidence: unaff_EDI, unaff_EDI
-    Signature: void __cdecl core_grave_cpp_CGrave_renderBackground_FUN_004cf4e0(CGrave *this_ptr,int layer_flag)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
-  CGrave_getBoundingBox
-    Address: 0x004cf6e0  File: core/grave.cpp
-    Evidence: unaff_ESI, unaff_ESI, unaff_ESI, unaff_ESI, unaff_ESI
-    Signature: CBoundingBox3D * __cdecl core_grave_cpp_CGrave_getBoundingBox_FUN_004cf6e0(CGrave *this_ptr,CBoundingBox3D *out_box)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
   CGun_fire
     Address: 0x004d0fc0  File: core/gun.cpp
     Evidence: unaff_EBX, unaff_EBX, unaff_EBX, unaff_EBX, unaff_EBX
     Signature: int __cdecl core_gun_cpp_CGun_fire_FUN_004d0fc0(CGun *this_ptr)
     Suggested: Calling convention may be wrong (preserved registers being used)
 
-  CHeal_fire
-    Address: 0x004d1a10  File: core/heal.cpp
-    Evidence: unaff_EBX, unaff_EBX
-    Signature: int __cdecl core_heal_cpp_CHeal_fire_FUN_004d1a10(CHeal *this_ptr)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
   CHero_tryInteract
     Address: 0x004d2cf0  File: core/hero.cpp
-    Evidence: unaff_EBX, unaff_EDI, unaff_EBX, unaff_EDI, unaff_EBX
+    Evidence: unaff_EDI, unaff_EDI, unaff_EDI
     Signature: int __cdecl core_hero_cpp_CHero_tryInteract_FUN_004d2cf0(CHero *this_ptr)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
-  CHeroPlaceholder_getBoundingBox
-    Address: 0x004d4ba0  File: core/hero.cpp
-    Evidence: unaff_ESI, unaff_ESI, unaff_ESI
-    Signature: CBoundingBox3D * __cdecl core_hero_cpp_CHeroPlaceholder_getBoundingBox_FUN_004d4ba0(CHeroPlaceholder *this_ptr,CBoundingBox3D *out_box)
     Suggested: Calling convention may be wrong (preserved registers being used)
 
   CHolycross_fillAttackDamageInfo
@@ -602,46 +320,16 @@ Wrong calling convention (unaffected register usage) (158)
     Signature: int __cdecl engine_ini_cpp_CIni_getProfileString_FUN_004d8290(CIni *this_ptr,char *section,char *key,char *default_value,char *output_buffer,int buffer_size,char *filename)
     Suggested: Calling convention may be wrong (preserved registers being used)
 
-  CLadder_renderOpaque
-    Address: 0x004df730  File: core/ladder.cpp
-    Evidence: unaff_EDI, unaff_EDI
-    Signature: int __cdecl core_ladder_cpp_CLadder_renderOpaque_FUN_004df730(CLadder *this_ptr)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
-  CLadder_getBoundingBox
-    Address: 0x004df7c0  File: core/ladder.cpp
-    Evidence: unaff_ESI, unaff_ESI, unaff_ESI
-    Signature: CBoundingBox3D * __cdecl core_ladder_cpp_CLadder_getBoundingBox_FUN_004df7c0(CLadder *this_ptr,CBoundingBox3D *out_box)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
   CLadder_updatePositionFromMaster
     Address: 0x004df930  File: core/ladder.cpp
     Evidence: unaff_ESI, unaff_ESI
     Signature: void __cdecl core_ladder_cpp_CLadder_updatePositionFromMaster_FUN_004df930(CLadder *this_ptr)
     Suggested: Calling convention may be wrong (preserved registers being used)
 
-  CLightStaff_fire
-    Address: 0x004e1070  File: core/lightsta.cpp
-    Evidence: unaff_EDI, unaff_EDI
-    Signature: int __cdecl core_lightsta_cpp_CLightStaff_fire_FUN_004e1070(CLightStaff *this_ptr)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
   CLightStaff_process
     Address: 0x004e2050  File: core/lightsta.cpp
     Evidence: unaff_EDI, unaff_EDI, unaff_EDI, unaff_EDI, unaff_EDI, unaff_EDI, unaff_EDI, unaff_EDI
     Signature: void __cdecl core_lightsta_cpp_CLightStaff_process_FUN_004e2050(CLightStaff *this_ptr,float delta_time)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
-  CLightStaff_getMuzzlePoint
-    Address: 0x004e3de0  File: core/lightsta.cpp
-    Evidence: unaff_ESI, unaff_ESI, unaff_ESI, unaff_ESI
-    Signature: CVector3f * __cdecl core_lightsta_cpp_CLightStaff_getMuzzlePoint_FUN_004e3de0(CLightStaff *this_ptr,CVector3f *out_point)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
-  CLightCone_renderTransparent
-    Address: 0x004e40d0  File: core/litecone.cpp
-    Evidence: unaff_EDI, unaff_EDI
-    Signature: int __cdecl core_litecone_cpp_CLightCone_renderTransparent_FUN_004e40d0(CLightCone *this_ptr)
     Suggested: Calling convention may be wrong (preserved registers being used)
 
   CMelee_fillAttackDamageInfo
@@ -680,12 +368,6 @@ Wrong calling convention (unaffected register usage) (158)
     Signature: int __cdecl engine_palette_cpp_CFont_queueText_FUN_00509bc0(CFont *this_ptr,char *text,int x,int y,int foreground_color,int background_color)
     Suggested: Calling convention may be wrong (preserved registers being used)
 
-  CPassenger_renderOpaque
-    Address: 0x0050a9b0  File: core/passngr.cpp
-    Evidence: unaff_EDI, unaff_EDI
-    Signature: int __cdecl core_passngr_cpp_CPassenger_renderOpaque_FUN_0050a9b0(CPassenger *this_ptr)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
   CPathMap_checkAxisAlignedPath
     Address: 0x0050b610  File: core/path.cpp
     Evidence: unaff_EDI, unaff_EDI, unaff_EDI, unaff_EDI, unaff_EDI, unaff_EDI, unaff_EDI, unaff_EDI, unaff_EDI, unaff_EDI, unaff_EDI, unaff_EDI, unaff_EDI, unaff_EDI, unaff_EDI, unaff_EDI, unaff_EDI, unaff_EDI, unaff_EDI, unaff_EDI, unaff_EDI, unaff_EDI, unaff_EDI, unaff_EDI, unaff_EDI, unaff_EDI, unaff_EDI, unaff_EDI, unaff_EDI, unaff_EDI, unaff_EDI, unaff_EDI, unaff_EDI, unaff_EDI, unaff_EDI, unaff_EDI, unaff_EDI, unaff_EDI, unaff_EDI
@@ -695,7 +377,7 @@ Wrong calling convention (unaffected register usage) (158)
   CPathMap_findPathToDestination
     Address: 0x0050baa0  File: core/path.cpp
     Evidence: unaff_EBX, unaff_ESI, unaff_ESI, unaff_ESI, unaff_ESI, unaff_EBX, unaff_EBX, unaff_EBX, unaff_EBX, unaff_ESI, unaff_ESI, unaff_ESI, unaff_EBX, unaff_EBX, unaff_EBX, unaff_EBX, unaff_ESI, unaff_ESI, unaff_ESI, unaff_EBX, unaff_EBX, unaff_EBX, unaff_EBX, unaff_EBX, unaff_EBX, unaff_ESI, unaff_EBX, unaff_ESI, unaff_ESI, unaff_ESI, unaff_EBX, unaff_EBX, unaff_EBX, unaff_EBX, unaff_EBX, unaff_EBX, unaff_ESI, unaff_EBX
-    Signature: int __cdecl core_path_cpp_CPathMap_findPathToDestination_FUN_0050baa0(CPathMap *this_ptr,CVector3f *dest_position,CVector3f *out_euler_angles,int direction_hint)
+    Signature: int __cdecl core_path_cpp_CPathMap_findPathToDestination_FUN_0050baa0(CPathMap *this_ptr,CVector3f *dest_position,CVector3f *out_euler_angles,int spread_index)
     Suggested: Calling convention may be wrong (preserved registers being used)
 
   renderGridQuad
@@ -716,21 +398,15 @@ Wrong calling convention (unaffected register usage) (158)
     Signature: void __cdecl cockpit_pkbmpset_cpp_CPackedBitmapSet_loadJoinedRAW_FUN_00510810(CPackedBitmapSet *this_ptr,char *filename,int bitmap_width,int bitmap_height,int transparency_color,int apply_palette_flag)
     Suggested: Calling convention may be wrong (preserved registers being used)
 
-  CPlatform_renderBackground
-    Address: 0x00512200  File: core/platfrm.cpp
-    Evidence: unaff_EDI, unaff_EDI
-    Signature: void __cdecl core_platfrm_cpp_CPlatform_renderBackground_FUN_00512200(CPlatform *this_ptr,int layer_flag)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
   CPlatform_isActorOnPlatform
     Address: 0x005127f0  File: core/platfrm.cpp
-    Evidence: unaff_ESI, unaff_ESI, unaff_ESI
+    Evidence: unaff_EBP, unaff_EBP, unaff_EBP
     Signature: int __cdecl core_platfrm_cpp_CPlatform_isActorOnPlatform_FUN_005127f0(CPlatform *this_ptr,CDemonActor *actor)
     Suggested: Calling convention may be wrong (preserved registers being used)
 
   CPrye_processFrame
     Address: 0x00518cd0  File: core/prye.cpp
-    Evidence: unaff_ESI, unaff_ESI, unaff_ESI, unaff_ESI
+    Evidence: unaff_EBP, unaff_EBP, unaff_EBP
     Signature: void __cdecl core_prye_cpp_CPrye_processFrame_FUN_00518cd0(CPrye *this_ptr,float delta_time)
     Suggested: Calling convention may be wrong (preserved registers being used)
 
@@ -746,15 +422,9 @@ Wrong calling convention (unaffected register usage) (158)
     Signature: void __cdecl core_prye_cpp_CPrye_updateWeaponPosition_FUN_0051f360(CPrye *this_ptr,int hand_index)
     Suggested: Calling convention may be wrong (preserved registers being used)
 
-  CPrye_tryClimbLadder
-    Address: 0x00520df0  File: core/prye.cpp
-    Evidence: unaff_EBP, unaff_EBP, unaff_EBP, unaff_EBP, unaff_EBP, unaff_EBP, unaff_EBP, unaff_EBP
-    Signature: int __cdecl core_prye_cpp_CPrye_tryClimbLadder_FUN_00520df0(CPrye *this_ptr)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
   CPrye_doHeroAction
     Address: 0x00525a20  File: core/prye.cpp
-    Evidence: unaff_EBX, unaff_EBX
+    Evidence: unaff_EDI, unaff_EDI
     Signature: void __cdecl core_prye_cpp_CPrye_doHeroAction_FUN_00525a20(CPrye *this_ptr)
     Suggested: Calling convention may be wrong (preserved registers being used)
 
@@ -768,18 +438,6 @@ Wrong calling convention (unaffected register usage) (158)
     Address: 0x005263c0  File: core/prye.cpp
     Evidence: unaff_EBX, unaff_EDI, unaff_EDI, unaff_EBX
     Signature: void __cdecl core_prye_cpp_CPrye_handleFireButton_FUN_005263c0(CPrye *this_ptr,float delta_time)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
-  CPryeMorph_renderOpaque
-    Address: 0x00527970  File: core/pryemorp.cpp
-    Evidence: unaff_EDI, unaff_EDI
-    Signature: int __cdecl core_pryemorp_cpp_CPryeMorph_renderOpaque_FUN_00527970(CPryeMorph *this_ptr)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
-  CRifle_getMuzzlePoint
-    Address: 0x00527ca0  File: core/rifle.cpp
-    Evidence: unaff_ESI, unaff_ESI, unaff_ESI, unaff_ESI
-    Signature: CVector3f * __cdecl core_rifle_cpp_CRifle_getMuzzlePoint_FUN_00527ca0(CRifle *this_ptr,CVector3f *out_point)
     Suggested: Calling convention may be wrong (preserved registers being used)
 
   CRifle_fire
@@ -796,25 +454,13 @@ Wrong calling convention (unaffected register usage) (158)
 
   CDemonSet_renderBackgroundActors
     Address: 0x005346b0  File: core/set.cpp
-    Evidence: unaff_EBX, unaff_EBX, unaff_EBX, unaff_EBX
+    Evidence: unaff_EDI, unaff_EDI, unaff_EDI, unaff_EDI
     Signature: void __cdecl core_set_cpp_CDemonSet_renderBackgroundActors_FUN_005346b0(CDemonSet *this_ptr,int layer_flag)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
-  CDemonSet_setCameraView
-    Address: 0x00534890  File: core/set.cpp
-    Evidence: unaff_EBP, unaff_EBP, unaff_EBP
-    Signature: void __cdecl core_set_cpp_CDemonSet_setCameraView_FUN_00534890(CDemonSet *this_ptr,int index)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
-  CDemonSet_buildDisplayList
-    Address: 0x00539f30  File: core/set.cpp
-    Evidence: unaff_EBP, unaff_EBP, unaff_EBP, unaff_EBP, unaff_EBP
-    Signature: void __cdecl core_set_cpp_CDemonSet_buildDisplayList_FUN_00539f30(CDemonSet *this_ptr,uint dirty_flags_mask)
     Suggested: Calling convention may be wrong (preserved registers being used)
 
   CDemonSet_processCollisionTypes
     Address: 0x0053bc80  File: core/setcolid.cpp
-    Evidence: unaff_EBX, unaff_EBP, unaff_ESI, unaff_EDI, unaff_EBP, unaff_EBP, unaff_EBP, unaff_EBP, unaff_EBP, unaff_EBP, unaff_EBP, unaff_EBP, unaff_EBP, unaff_ESI, unaff_ESI, unaff_ESI, unaff_ESI, unaff_EDI, unaff_EDI, unaff_EDI, unaff_EDI, unaff_EBP, unaff_EBP, unaff_EBP, unaff_EBP, unaff_EBP, unaff_EBP, unaff_EBX, unaff_EBX, unaff_EBX, unaff_EBX
+    Evidence: unaff_EBX, unaff_EBP, unaff_EBP, unaff_EBP, unaff_EBP, unaff_EBP, unaff_EBP, unaff_EBP, unaff_EBP, unaff_EBP, unaff_EBP, unaff_EBP, unaff_EBP, unaff_EBP, unaff_EBP, unaff_EBP, unaff_EBP, unaff_EBP, unaff_EBP, unaff_EBP, unaff_EBX, unaff_EBX, unaff_EBX, unaff_EBX
     Signature: float __cdecl core_setcolid_cpp_CDemonSet_processCollisionTypes_FUN_0053bc80(CDemonSet *this_ptr,CVector3f *position,float radius)
     Suggested: Calling convention may be wrong (preserved registers being used)
 
@@ -848,12 +494,6 @@ Wrong calling convention (unaffected register usage) (158)
     Signature: void __cdecl engine_special_cpp_renderScanlineSwapped_FUN_0056325d(int scanline_y,SHardwareEdge *right,SHardwareEdge *left)
     Suggested: Calling convention may be wrong (preserved registers being used)
 
-  CTeleportDest_getBoundingBox
-    Address: 0x00568d70  File: core/teleport.cpp
-    Evidence: unaff_ESI, unaff_ESI, unaff_ESI
-    Signature: CBoundingBox3D * __cdecl core_teleport_cpp_CTeleportDest_getBoundingBox_FUN_00568d70(CTeleportDest *this_ptr,CBoundingBox3D *out_box)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
   CTommyGun_fire
     Address: 0x0056b410  File: core/tommygun.cpp
     Evidence: unaff_EBX, unaff_EBX, unaff_EBX, unaff_EBX, unaff_EBX
@@ -864,18 +504,6 @@ Wrong calling convention (unaffected register usage) (158)
     Address: 0x0056ca00  File: core/toxhand.cpp
     Evidence: unaff_ESI, unaff_ESI
     Signature: int __cdecl core_toxhand_cpp_CTheHand_attractActorToward_FUN_0056ca00(CTheHand *this_ptr,CDemonActor *actor,CVector3f *target_local_point)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
-  CTrigger_evaluateTriggerCondition
-    Address: 0x0056ec60  File: core/trigger.cpp
-    Evidence: unaff_EDI, unaff_EDI, unaff_EDI
-    Signature: float __cdecl core_trigger_cpp_CTrigger_evaluateTriggerCondition_FUN_0056ec60(CTrigger *this_ptr,CDemonActor *querying_actor,CVector3f *query_position)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
-  CTrigger_getTargetPoints
-    Address: 0x0056efa0  File: core/trigger.cpp
-    Evidence: unaff_EBX, unaff_ESI, unaff_EDI, unaff_EDI, unaff_ESI, unaff_EBX
-    Signature: int __cdecl core_trigger_cpp_CTrigger_getTargetPoints_FUN_0056efa0(CTrigger *this_ptr,CVector3f *out_points_array)
     Suggested: Calling convention may be wrong (preserved registers being used)
 
   lookupHostByName
@@ -896,46 +524,10 @@ Wrong calling convention (unaffected register usage) (158)
     Signature: COutStreamMemory * __cdecl support_trstream_cpp_COutStreamMemory_ctorOpen_FUN_00574ac0(COutStreamMemory *this_ptr,char *buffer,int capacity)
     Suggested: Calling convention may be wrong (preserved registers being used)
 
-  CTVBat_renderOpaque
-    Address: 0x00575fe0  File: core/tvbat.cpp
-    Evidence: unaff_EDI, unaff_EDI
-    Signature: int __cdecl core_tvbat_cpp_CTVBat_renderOpaque_FUN_00575fe0(CTVBat *this_ptr)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
-  CCryptVessel_renderOpaque
-    Address: 0x00576c90  File: core/vessel.cpp
-    Evidence: unaff_EDI, unaff_EDI
-    Signature: int __cdecl core_vessel_cpp_CCryptVessel_renderOpaque_FUN_00576c90(CCryptVessel *this_ptr)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
-  CWaterActor_renderTransparent
-    Address: 0x005787f0  File: core/wateract.cpp
-    Evidence: unaff_EDI, unaff_EDI
-    Signature: int __cdecl core_wateract_cpp_CWaterActor_renderTransparent_FUN_005787f0(CWaterActor *this_ptr)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
-  CWaterActor_getBoundingBox
-    Address: 0x00578a70  File: core/wateract.cpp
-    Evidence: unaff_ESI, unaff_ESI, unaff_ESI
-    Signature: CBoundingBox3D * __cdecl core_wateract_cpp_CWaterActor_getBoundingBox_FUN_00578a70(CWaterActor *this_ptr,CBoundingBox3D *out_box)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
   CWeapon_updateLighting
     Address: 0x0057b5c0  File: core/weapon.cpp
     Evidence: unaff_EDI, unaff_EDI, unaff_EDI
     Signature: void __cdecl core_weapon_cpp_CWeapon_updateLighting_FUN_0057b5c0(CWeapon *this_ptr)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
-  CWeapon_setupPhysicsBox
-    Address: 0x0057ba10  File: core/weapon.cpp
-    Evidence: unaff_ESI, unaff_ESI
-    Signature: void __cdecl core_weapon_cpp_CWeapon_setupPhysicsBox_FUN_0057ba10(CWeapon *this_ptr)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
-  CWeather_createLightningStrike
-    Address: 0x0057c2e0  File: core/weather.cpp
-    Evidence: unaff_EDI, unaff_EDI
-    Signature: void __cdecl core_weather_cpp_CWeather_createLightningStrike_FUN_0057c2e0(CWeather *this_ptr,float flash_timer,int play_sound)
     Suggested: Calling convention may be wrong (preserved registers being used)
 
   CWerewolf_renderTransparent
@@ -968,40 +560,10 @@ Wrong calling convention (unaffected register usage) (158)
     Signature: CVector3f * __cdecl core_xform_cpp_matrixToEulerAnglesZYX_FUN_00583fb0(CMatrix3x4f *matrix_ptr,CVector3f *euler_out)
     Suggested: Calling convention may be wrong (preserved registers being used)
 
-  getObjectHeightScale
-    Address: 0x005884f0  File: core/zombie.cpp
-    Evidence: unaff_ESI, unaff_EDI, unaff_EDI, unaff_ESI
-    Signature: float __cdecl core_zombie_cpp_getObjectHeightScale_FUN_005884f0(CDemonActor *actor)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
-  getObjectGrabPointLocal
-    Address: 0x00588590  File: core/zombie.cpp
-    Evidence: unaff_EBP, unaff_EBP
-    Signature: CVector3f * __stack_esi core_zombie_cpp_getObjectGrabPointLocal_FUN_00588590(CDemonActor *actor,CVector3f *out_point)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
-  getObjectGrabPointWorld
-    Address: 0x00588650  File: core/zombie.cpp
-    Evidence: unaff_EBP, unaff_EBP
-    Signature: CVector3f * __stack_esi core_zombie_cpp_getObjectGrabPointWorld_FUN_00588650(CDemonActor *actor,CVector3f *out_point)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
   CZombie_processPickup
     Address: 0x0058b3f0  File: core/zombie.cpp
-    Evidence: unaff_EBP, unaff_ESI, unaff_EBP, unaff_EBP, unaff_EBP, unaff_EBP, unaff_ESI, unaff_ESI, unaff_ESI, unaff_ESI, unaff_ESI
+    Evidence: unaff_EBP, unaff_EBP, unaff_EBP, unaff_EBP, unaff_EBP, unaff_EBP
     Signature: int __cdecl core_zombie_cpp_CZombie_processPickup_FUN_0058b3f0(CZombie *this_ptr,float delta_time)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
-  getObjectGrabPointLocal
-    Address: 0x0058d2f0  File: core/zombiepriest.cpp
-    Evidence: unaff_EBP, unaff_EBP
-    Signature: CVector3f * __stack_esi core_zombiepriest_cpp_getObjectGrabPointLocal_FUN_0058d2f0(CDemonActor *actor,CVector3f *out_point)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
-  getObjectGrabPointWorld
-    Address: 0x0058d3b0  File: core/zombiepriest.cpp
-    Evidence: unaff_EBP, unaff_EBP
-    Signature: CVector3f * __stack_esi core_zombiepriest_cpp_getObjectGrabPointWorld_FUN_0058d3b0(CDemonActor *actor,CVector3f *out_point)
     Suggested: Calling convention may be wrong (preserved registers being used)
 
   CKedward_renderTransparent
@@ -1016,50 +578,8 @@ Wrong calling convention (unaffected register usage) (158)
     Signature: int __cdecl core_tawiscara_cpp_CTawiscara_renderTransparent_FUN_00595d20(CTawiscara *this_ptr)
     Suggested: Calling convention may be wrong (preserved registers being used)
 
-  CHecaitomix_renderTransparent
-    Address: 0x00598480  File: core/hecaitmx.cpp
-    Evidence: unaff_EDI, unaff_EDI
-    Signature: int __cdecl core_hecaitmx_cpp_CHecaitomix_renderTransparent_FUN_00598480(CHecaitomix *this_ptr)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
-  CDarkwolf_renderOpaque
-    Address: 0x00598e00  File: core/darkwolf.cpp
-    Evidence: unaff_EDI, unaff_EDI
-    Signature: int __cdecl core_darkwolf_cpp_CDarkwolf_renderOpaque_FUN_00598e00(CDarkwolf *this_ptr)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
-  CSpiritIndian_renderOpaque
-    Address: 0x0059a760  File: core/spirindi.cpp
-    Evidence: unaff_EDI, unaff_EDI
-    Signature: int __cdecl core_spirindi_cpp_CSpiritIndian_renderOpaque_FUN_0059a760(CSpiritIndian *this_ptr)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
-  CSpiritBear_renderOpaque
-    Address: 0x0059b2e0  File: core/spirbear.cpp
-    Evidence: unaff_EDI, unaff_EDI
-    Signature: int __cdecl core_spirbear_cpp_CSpiritBear_renderOpaque_FUN_0059b2e0(CSpiritBear *this_ptr)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
-  CStyler_renderOpaque
-    Address: 0x0059ddb0  File: core/styler.cpp
-    Evidence: unaff_EDI, unaff_EDI
-    Signature: int __cdecl core_styler_cpp_CStyler_renderOpaque_FUN_0059ddb0(CStyler *this_ptr)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
-  CStylerDemon_renderOpaque
-    Address: 0x005a01c0  File: core/styldemo.cpp
-    Evidence: unaff_EDI, unaff_EDI
-    Signature: int __cdecl core_styldemo_cpp_CStylerDemon_renderOpaque_FUN_005a01c0(CStylerDemon *this_ptr)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
-  CAsgaya_renderOpaque
-    Address: 0x005a1760  File: core/asgaya.cpp
-    Evidence: unaff_EDI, unaff_EDI
-    Signature: int __cdecl core_asgaya_cpp_CAsgaya_renderOpaque_FUN_005a1760(CAsgaya *this_ptr)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
 --------------------------------------------------------------------------------
-Unresolved stack parameters (missing from signature) (222)
+Unresolved stack parameters (missing from signature) (111)
 --------------------------------------------------------------------------------
 
   clipAndDrawLine
@@ -1092,88 +612,10 @@ Unresolved stack parameters (missing from signature) (222)
     Signature: void __cdecl engine_3d_c_drawLine3DFromIndices_FUN_00407db0(int vertex_index1,int vertex_index2)
     Suggested: Signature is missing stack parameters entirely
 
-  CDemonActor_getWorldBoundingBox
-    Address: 0x00408f00  File: core/actor.cpp
-    Evidence: in_stack_ffffff48, in_stack_ffffff48
-    Signature: CBoundingBox3D * __stack3_esi core_actor_cpp_CDemonActor_getWorldBoundingBox_FUN_00408f00(CDemonActor *this_ptr,SCollisionInfo *collision_info,int bounding_box_type,CBoundingBox3D *output_bbox)
-    Suggested: Signature is missing stack parameters entirely
-
-  CDemonActor_rayIntersect
-    Address: 0x004091b0  File: core/actor.cpp
-    Evidence: in_stack_fffffed0, in_stack_fffffed4, in_stack_fffffed0, in_stack_fffffed4
-    Signature: float __cdecl core_actor_cpp_CDemonActor_rayIntersect_FUN_004091b0(CDemonActor *this_ptr,CVector3f *ray_origin,CVector3f *ray_direction,SActorRayHit *out_hit,SCollisionInfo *collision_info,int bbox_type,CBoundingBox3D *ray_bbox)
-    Suggested: Signature is missing stack parameters entirely
-
-  CDemonActor_getAllowedMeleeAttackTypes
-    Address: 0x00409db0  File: core/actor.cpp
-    Evidence: in_stack_ffffff80, in_stack_ffffff80
-    Signature: int __cdecl core_actor_cpp_CDemonActor_getAllowedMeleeAttackTypes_FUN_00409db0(CDemonActor *this_ptr)
-    Suggested: Signature is missing stack parameters entirely
-
-  CDemonActor_processMeleeHit
-    Address: 0x00409f60  File: core/actor.cpp
-    Evidence: in_stack_fffffc58, in_stack_fffffc64, in_stack_fffffc68, in_stack_fffffc58, in_stack_fffffc64, in_stack_fffffc68, in_stack_fffffc64, in_stack_fffffc64, in_stack_fffffc68, in_stack_fffffc64, in_stack_fffffc68, in_stack_fffffc64, in_stack_fffffc68, in_stack_fffffc64, in_stack_fffffc68, in_stack_fffffc64, in_stack_fffffc68, in_stack_fffffc68
-    Signature: int __cdecl core_actor_cpp_CDemonActor_processMeleeHit_FUN_00409f60(CDemonActor *this_ptr,int hit_type)
-    Suggested: Signature is missing stack parameters entirely
-
-  CAmmo_renderOpaque
-    Address: 0x0040df20  File: core/ammo.cpp
-    Evidence: in_stack_ffffffc4, in_stack_ffffffc4
-    Signature: int __cdecl core_ammo_cpp_CAmmo_renderOpaque_FUN_0040df20(CAmmo *this_ptr)
-    Suggested: Signature is missing stack parameters entirely
-
-  CAmmoBox_renderOpaque
-    Address: 0x0040e810  File: core/ammobox.cpp
-    Evidence: in_stack_ffffffc0, in_stack_ffffffc0
-    Signature: int __cdecl core_ammobox_cpp_CAmmoBox_renderOpaque_FUN_0040e810(CAmmoBox *this_ptr)
-    Suggested: Signature is missing stack parameters entirely
-
-  CBat_renderOpaque
-    Address: 0x0040f200  File: core/bat.cpp
-    Evidence: in_stack_ffffffc8, in_stack_ffffffc8
-    Signature: int __cdecl core_bat_cpp_CBat_renderOpaque_FUN_0040f200(CBat *this_ptr)
-    Suggested: Signature is missing stack parameters entirely
-
-  CBattery_renderOpaque
-    Address: 0x0040f590  File: core/battery.cpp
-    Evidence: in_stack_ffffffc8, in_stack_ffffffc8
-    Signature: int __cdecl core_battery_cpp_CBattery_renderOpaque_FUN_0040f590(CBattery *this_ptr)
-    Suggested: Signature is missing stack parameters entirely
-
-  CBodyPart_process
-    Address: 0x00415350  File: core/bodypart.cpp
-    Evidence: in_stack_ffffff88, in_stack_ffffff88
-    Signature: void __cdecl core_bodypart_cpp_CBodyPart_process_FUN_00415350(CBodyPart *this_ptr,float delta_time)
-    Suggested: Signature is missing stack parameters entirely
-
-  getLocalBoundingBoxCenter
-    Address: 0x00416e90  File: core/boneguy.cpp
-    Evidence: in_stack_ffffff90, in_stack_ffffff90
-    Signature: CVector3f * __stack_esi core_boneguy_cpp_getLocalBoundingBoxCenter_FUN_00416e90(CDemonActor *actor,CVector3f *out)
-    Suggested: Signature is missing stack parameters entirely
-
-  getWorldBoundingBoxCenter
-    Address: 0x00416f50  File: core/boneguy.cpp
-    Evidence: in_stack_ffffff78, in_stack_ffffff78
-    Signature: CVector3f * __stack_esi core_boneguy_cpp_getWorldBoundingBoxCenter_FUN_00416f50(CDemonActor *actor,CVector3f *out)
-    Suggested: Signature is missing stack parameters entirely
-
   CBoneGuy_process
     Address: 0x004179b0  File: core/boneguy.cpp
     Evidence: in_stack_fffffdc8, in_stack_fffffdc8
     Signature: void __cdecl core_boneguy_cpp_CBoneGuy_process_FUN_004179b0(CBoneGuy *this_ptr,float delta_time)
-    Suggested: Signature is missing stack parameters entirely
-
-  CBoneGuy_getCarryObjToBodyXForm
-    Address: 0x004186b0  File: core/boneguy.cpp
-    Evidence: in_stack_fffffe7c, in_stack_fffffe7c
-    Signature: CMatrix3x4f * __stack2_esi core_boneguy_cpp_CBoneGuy_getCarryObjToBodyXForm_FUN_004186b0(CBoneGuy *this_ptr,int hand_index,CMatrix3x4f *out_matrix)
-    Suggested: Signature is missing stack parameters entirely
-
-  CBoneGuy_updatePickupBehavior
-    Address: 0x00418930  File: core/boneguy.cpp
-    Evidence: in_stack_fffffeac, in_stack_fffffeac, in_stack_fffffeac, in_stack_fffffeac
-    Signature: int __cdecl core_boneguy_cpp_CBoneGuy_updatePickupBehavior_FUN_00418930(CBoneGuy *this_ptr,float delta_time)
     Suggested: Signature is missing stack parameters entirely
 
   CBaalSkel_process
@@ -1182,34 +624,10 @@ Unresolved stack parameters (missing from signature) (222)
     Signature: void __cdecl core_boneguy_cpp_CBaalSkel_process_FUN_00419b40(CBaalSkel *this_ptr,float delta_time)
     Suggested: Signature is missing stack parameters entirely
 
-  CBoxActor_process
-    Address: 0x0041f360  File: core/boxactor.cpp
-    Evidence: in_stack_fffffeb4, in_stack_fffffeb4
-    Signature: void __cdecl core_boxactor_cpp_CBoxActor_process_FUN_0041f360(CBoxActor *this_ptr,float delta_time)
-    Suggested: Signature is missing stack parameters entirely
-
-  CBoxActor_resolveRayPush
-    Address: 0x0041ff20  File: core/boxactor.cpp
-    Evidence: in_stack_ffffff58, in_stack_ffffff58
-    Signature: void __cdecl core_boxactor_cpp_CBoxActor_resolveRayPush_FUN_0041ff20(CBoxActor *this_ptr,CVector3f *ray_origin,CVector3f *ray_direction)
-    Suggested: Signature is missing stack parameters entirely
-
   CLightActor_process
     Address: 0x00420420  File: core/boxactor.cpp
     Evidence: in_stack_00000010, in_stack_fffffef0, in_stack_00000010, in_stack_fffffef0
     Signature: void __cdecl core_boxactor_cpp_CLightActor_process_FUN_00420420(CLightActor *this_ptr,float delta_time)
-    Suggested: Signature is missing stack parameters entirely
-
-  CLightActor_setupLightModel
-    Address: 0x004208d0  File: core/boxactor.cpp
-    Evidence: in_stack_fffffea0, in_stack_fffffea0, in_stack_fffffea0
-    Signature: void __cdecl core_boxactor_cpp_CLightActor_setupLightModel_FUN_004208d0(CLightActor *this_ptr)
-    Suggested: Signature is missing stack parameters entirely
-
-  CBugs_renderOpaque
-    Address: 0x004215f0  File: core/bugs.cpp
-    Evidence: in_stack_0000000c, in_stack_0000000c, in_stack_0000000c
-    Signature: int __cdecl core_bugs_cpp_CBugs_renderOpaque_FUN_004215f0(CBugs *this_ptr)
     Suggested: Signature is missing stack parameters entirely
 
   CBurncross_process
@@ -1218,34 +636,10 @@ Unresolved stack parameters (missing from signature) (222)
     Signature: void __cdecl core_burncrss_cpp_CBurncross_process_FUN_00424e30(CBurncross *this_ptr,float delta_time)
     Suggested: Signature is missing stack parameters entirely
 
-  getObjectGrabPointLocal
-    Address: 0x00425620  File: core/carved.cpp
-    Evidence: in_stack_ffffff90, in_stack_ffffff90
-    Signature: CVector3f * __stack_esi core_carved_cpp_getObjectGrabPointLocal_FUN_00425620(CDemonActor *actor,CVector3f *out_point)
-    Suggested: Signature is missing stack parameters entirely
-
-  getObjectGrabPointWorld
-    Address: 0x004256e0  File: core/carved.cpp
-    Evidence: in_stack_ffffff78, in_stack_ffffff78
-    Signature: CVector3f * __stack_esi core_carved_cpp_getObjectGrabPointWorld_FUN_004256e0(CDemonActor *actor,CVector3f *out_point)
-    Suggested: Signature is missing stack parameters entirely
-
   CCarved_process
     Address: 0x00425da0  File: core/carved.cpp
-    Evidence: in_stack_fffffb38, in_stack_fffffb40, in_stack_fffffb44, in_stack_fffffb38, in_stack_fffffb40, in_stack_fffffb38, in_stack_fffffb40, in_stack_fffffb38, in_stack_fffffb40, in_stack_fffffb38, in_stack_fffffb38, in_stack_fffffb38, in_stack_fffffb38, in_stack_fffffb38, in_stack_fffffb38, in_stack_fffffb38, in_stack_fffffb38, in_stack_fffffb38, in_stack_fffffb38, in_stack_fffffb44, in_stack_fffffb44, in_stack_fffffb38, in_stack_fffffb38, in_stack_fffffb44, in_stack_fffffb38, in_stack_fffffb38, in_stack_fffffb38, in_stack_fffffb38, in_stack_fffffb38, in_stack_fffffb38, in_stack_fffffb40, in_stack_fffffb38, in_stack_fffffb38, in_stack_fffffb38, in_stack_fffffb38, in_stack_fffffb38
+    Evidence: in_stack_fffffb38, in_stack_fffffb44, in_stack_fffffb38, in_stack_fffffb38, in_stack_fffffb38, in_stack_fffffb38, in_stack_fffffb38, in_stack_fffffb38, in_stack_fffffb38, in_stack_fffffb38, in_stack_fffffb38, in_stack_fffffb38, in_stack_fffffb38, in_stack_fffffb38, in_stack_fffffb38, in_stack_fffffb38, in_stack_fffffb38, in_stack_fffffb44, in_stack_fffffb38, in_stack_fffffb38, in_stack_fffffb38, in_stack_fffffb38, in_stack_fffffb38, in_stack_fffffb38, in_stack_fffffb38, in_stack_fffffb38, in_stack_fffffb38, in_stack_fffffb38, in_stack_fffffb38
     Signature: void __cdecl core_carved_cpp_CCarved_process_FUN_00425da0(CCarved *this_ptr,float delta_time)
-    Suggested: Signature is missing stack parameters entirely
-
-  CCarved_getCarryObjToBodyXForm
-    Address: 0x00427780  File: core/carved.cpp
-    Evidence: in_stack_fffffdf8, in_stack_fffffdf8, in_stack_fffffdf8
-    Signature: CMatrix3x4f * __stack2_esi core_carved_cpp_CCarved_getCarryObjToBodyXForm_FUN_00427780(CCarved *this_ptr,int hand_index,CMatrix3x4f *out_matrix)
-    Suggested: Signature is missing stack parameters entirely
-
-  CCarved_processPickup
-    Address: 0x00427bc0  File: core/carved.cpp
-    Evidence: in_stack_fffffdd4, in_stack_fffffdd4, in_stack_fffffdd4, in_stack_fffffdd4, in_stack_fffffdd4, in_stack_fffffdd4, in_stack_fffffdd4
-    Signature: int __cdecl core_carved_cpp_CCarved_processPickup_FUN_00427bc0(CCarved *this_ptr,float delta_time)
     Suggested: Signature is missing stack parameters entirely
 
   CChain_process
@@ -1254,15 +648,9 @@ Unresolved stack parameters (missing from signature) (222)
     Signature: void __cdecl core_chain_cpp_CChain_process_FUN_004298f0(CChain *this_ptr,float delta_time)
     Suggested: Signature is missing stack parameters entirely
 
-  CChain_renderTransparent
-    Address: 0x0042a280  File: core/chain.cpp
-    Evidence: in_stack_0000000c, in_stack_ffffff30, in_stack_ffffff30, in_stack_0000000c, in_stack_0000000c, in_stack_0000000c
-    Signature: int __cdecl core_chain_cpp_CChain_renderTransparent_FUN_0042a280(CChain *this_ptr)
-    Suggested: Signature is missing stack parameters entirely
-
   CCharacter_processCharacter
     Address: 0x0042cd70  File: core/charactr.cpp
-    Evidence: in_stack_00000014, in_stack_ffffff0c, in_stack_ffffff0c, in_stack_00000014
+    Evidence: in_stack_00000014, in_stack_00000014
     Signature: int __cdecl core_charactr_cpp_CCharacter_processCharacter_FUN_0042cd70(CCharacter *this_ptr,float delta_time)
     Suggested: Signature is missing stack parameters entirely
 
@@ -1270,18 +658,6 @@ Unresolved stack parameters (missing from signature) (222)
     Address: 0x0042e3a0  File: core/charactr.cpp
     Evidence: in_stack_ffffff68, in_stack_ffffff68
     Signature: void __cdecl core_charactr_cpp_CCharacter_renderAttachedModels_FUN_0042e3a0(CCharacter *this_ptr)
-    Suggested: Signature is missing stack parameters entirely
-
-  CCharacter_renderTransparent
-    Address: 0x0042f510  File: core/charactr.cpp
-    Evidence: in_stack_ffffff90, in_stack_ffffff90
-    Signature: int __cdecl core_charactr_cpp_CCharacter_renderTransparent_FUN_0042f510(CCharacter *this_ptr)
-    Suggested: Signature is missing stack parameters entirely
-
-  CCharacter_explode
-    Address: 0x0042ffe0  File: core/charactr.cpp
-    Evidence: in_stack_00000010, in_stack_00000014, in_stack_ffffff7c, in_stack_ffffff7c, in_stack_00000010, in_stack_00000014
-    Signature: void __cdecl core_charactr_cpp_CCharacter_explode_FUN_0042ffe0(CCharacter *this_ptr,CVector3f *impact_point,float impact_force)
     Suggested: Signature is missing stack parameters entirely
 
   CCharacter_dismemberPartInternal
@@ -1292,7 +668,7 @@ Unresolved stack parameters (missing from signature) (222)
 
   CCharacter_updateCarriedObjects
     Address: 0x00431d10  File: core/charactr.cpp
-    Evidence: in_stack_fffffd38, in_stack_fffffd44, in_stack_fffffd38, in_stack_fffffd38, in_stack_fffffd44
+    Evidence: in_stack_fffffd38, in_stack_fffffd38
     Signature: void __cdecl core_charactr_cpp_CCharacter_updateCarriedObjects_FUN_00431d10(CCharacter *this_ptr,float delta_time)
     Suggested: Signature is missing stack parameters entirely
 
@@ -1332,88 +708,16 @@ Unresolved stack parameters (missing from signature) (222)
     Signature: void __cdecl core_course_cpp_CCourse_evaluate_FUN_00444ac0(CCourse *this_ptr,float time,CVector3f *out_pos,CVector3f *out_euler)
     Suggested: Signature is missing stack parameters entirely
 
-  CCrate_setup
-    Address: 0x00445c30  File: core/crate.cpp
-    Evidence: in_stack_ffffffbc, in_stack_ffffffbc
-    Signature: void __cdecl core_crate_cpp_CCrate_setup_FUN_00445c30(CCrate *this_ptr)
-    Suggested: Signature is missing stack parameters entirely
-
-  CCrate_renderOpaque
-    Address: 0x00445fa0  File: core/crate.cpp
-    Evidence: in_stack_ffffffc8, in_stack_ffffffc8
-    Signature: int __cdecl core_crate_cpp_CCrate_renderOpaque_FUN_00445fa0(CCrate *this_ptr)
-    Suggested: Signature is missing stack parameters entirely
-
-  CCrate_getTargetPoints
-    Address: 0x004460f0  File: core/crate.cpp
-    Evidence: in_stack_ffffff94, in_stack_ffffff94
-    Signature: int __cdecl core_crate_cpp_CCrate_getTargetPoints_FUN_004460f0(CCrate *this_ptr,CVector3f *out_points_array)
-    Suggested: Signature is missing stack parameters entirely
-
-  CCurtain_renderMesh
-    Address: 0x00448060  File: core/curtain.cpp
-    Evidence: in_stack_ffffff94, in_stack_ffffff98, in_stack_ffffff94, in_stack_ffffff98
-    Signature: int __cdecl core_curtain_cpp_CCurtain_renderMesh_FUN_00448060(CCurtain *this_ptr)
-    Suggested: Signature is missing stack parameters entirely
-
-  getObjectGrabPointLocal
-    Address: 0x00454820  File: core/demnfolk.cpp
-    Evidence: in_stack_ffffff90, in_stack_ffffff90
-    Signature: CVector3f * __stack_esi core_demnfolk_cpp_getObjectGrabPointLocal_FUN_00454820(CDemonActor *actor,CVector3f *out_point)
-    Suggested: Signature is missing stack parameters entirely
-
-  getObjectGrabPointWorld
-    Address: 0x004548e0  File: core/demnfolk.cpp
-    Evidence: in_stack_ffffff78, in_stack_ffffff78
-    Signature: CVector3f * __stack_esi core_demnfolk_cpp_getObjectGrabPointWorld_FUN_004548e0(CDemonActor *actor,CVector3f *out_point)
-    Suggested: Signature is missing stack parameters entirely
-
   CDemnfolk_process
     Address: 0x00455080  File: core/demnfolk.cpp
-    Evidence: in_stack_fffff9bc, in_stack_fffff9c4, in_stack_fffff9bc, in_stack_fffff9c4, in_stack_fffff9bc, in_stack_fffff9c4, in_stack_fffff9bc, in_stack_fffff9c4, in_stack_fffff9bc, in_stack_fffff9bc, in_stack_fffff9bc, in_stack_fffff9bc, in_stack_fffff9bc, in_stack_fffff9bc, in_stack_fffff9bc, in_stack_fffff9bc, in_stack_fffff9bc, in_stack_fffff9bc, in_stack_fffff9bc, in_stack_fffff9bc, in_stack_fffff9bc, in_stack_fffff9bc, in_stack_fffff9bc, in_stack_fffff9bc, in_stack_fffff9bc, in_stack_fffff9bc, in_stack_fffff9bc, in_stack_fffff9bc, in_stack_fffff9c4, in_stack_fffff9c4, in_stack_fffff9c4, in_stack_fffff9bc, in_stack_fffff9bc, in_stack_fffff9c4, in_stack_fffff9bc, in_stack_fffff9bc, in_stack_fffff9bc, in_stack_fffff9bc, in_stack_fffff9c4, in_stack_fffff9bc, in_stack_fffff9bc, in_stack_fffff9bc, in_stack_fffff9bc, in_stack_fffff9bc, in_stack_fffff9bc, in_stack_fffff9bc, in_stack_fffff9bc, in_stack_fffff9bc, in_stack_fffff9bc, in_stack_fffff9bc, in_stack_fffff9bc
+    Evidence: in_stack_fffff9bc, in_stack_fffff9c4, in_stack_fffff9bc, in_stack_fffff9c4, in_stack_fffff9bc, in_stack_fffff9c4, in_stack_fffff9bc, in_stack_fffff9c4, in_stack_fffff9bc, in_stack_fffff9bc, in_stack_fffff9bc, in_stack_fffff9bc, in_stack_fffff9bc, in_stack_fffff9bc, in_stack_fffff9bc, in_stack_fffff9bc, in_stack_fffff9bc, in_stack_fffff9bc, in_stack_fffff9bc, in_stack_fffff9bc, in_stack_fffff9bc, in_stack_fffff9bc, in_stack_fffff9bc, in_stack_fffff9bc, in_stack_fffff9bc, in_stack_fffff9bc, in_stack_fffff9c4, in_stack_fffff9c4, in_stack_fffff9c4, in_stack_fffff9bc, in_stack_fffff9bc, in_stack_fffff9c4, in_stack_fffff9bc, in_stack_fffff9bc, in_stack_fffff9bc, in_stack_fffff9bc, in_stack_fffff9bc, in_stack_fffff9bc, in_stack_fffff9bc, in_stack_fffff9bc, in_stack_fffff9bc, in_stack_fffff9bc, in_stack_fffff9bc, in_stack_fffff9bc
     Signature: void __cdecl core_demnfolk_cpp_CDemnfolk_process_FUN_00455080(CDemnfolk *this_ptr,float delta_time)
-    Suggested: Signature is missing stack parameters entirely
-
-  CDemnfolk_getCarryObjToBodyXForm
-    Address: 0x00457300  File: core/demnfolk.cpp
-    Evidence: in_stack_fffffdf8, in_stack_fffffdf8, in_stack_fffffdf8
-    Signature: CMatrix3x4f * __stack2_esi core_demnfolk_cpp_CDemnfolk_getCarryObjToBodyXForm_FUN_00457300(CDemnfolk *this_ptr,int hand_index,CMatrix3x4f *out_matrix)
-    Suggested: Signature is missing stack parameters entirely
-
-  CDemnfolk_processPickup
-    Address: 0x00457740  File: core/demnfolk.cpp
-    Evidence: in_stack_fffffdd4, in_stack_fffffdd4, in_stack_fffffdd4, in_stack_fffffdd4, in_stack_fffffdd4, in_stack_fffffdd4, in_stack_fffffdd4
-    Signature: int __cdecl core_demnfolk_cpp_CDemnfolk_processPickup_FUN_00457740(CDemnfolk *this_ptr,float delta_time)
-    Suggested: Signature is missing stack parameters entirely
-
-  CActorDestination_getBoundingBox
-    Address: 0x00459410  File: core/dest.cpp
-    Evidence: in_stack_ffffffac, in_stack_ffffffac
-    Signature: CBoundingBox3D * __cdecl core_dest_cpp_CActorDestination_getBoundingBox_FUN_00459410(CActorDestination *this_ptr,CBoundingBox3D *out_box)
     Suggested: Signature is missing stack parameters entirely
 
   CDemonImage_load
     Address: 0x0045b300  File: core/dimage.cpp
     Evidence: in_stack_00000014, in_stack_00000014
     Signature: void __cdecl core_dimage_cpp_CDemonImage_load_FUN_0045b300(CDemonImage *this_ptr,char *filename,int width,int height)
-    Suggested: Signature is missing stack parameters entirely
-
-  CDoor_reposition
-    Address: 0x00463d80  File: core/door.cpp
-    Evidence: in_stack_fffffea0, in_stack_fffffea0
-    Signature: void __cdecl core_door_cpp_CDoor_reposition_FUN_00463d80(CDoor *this_ptr)
-    Suggested: Signature is missing stack parameters entirely
-
-  CDoor_process
-    Address: 0x004642f0  File: core/door.cpp
-    Evidence: in_stack_fffffef8, in_stack_fffffef8
-    Signature: void __cdecl core_door_cpp_CDoor_process_FUN_004642f0(CDoor *this_ptr,float delta_time)
-    Suggested: Signature is missing stack parameters entirely
-
-  CDoor_renderOpaque
-    Address: 0x00464a60  File: core/door.cpp
-    Evidence: in_stack_ffffff98, in_stack_ffffff98
-    Signature: int __cdecl core_door_cpp_CDoor_renderOpaque_FUN_00464a60(CDoor *this_ptr)
     Suggested: Signature is missing stack parameters entirely
 
   reopenFileStream
@@ -1458,24 +762,6 @@ Unresolved stack parameters (missing from signature) (222)
     Signature: void __cdecl cockpit_drawsurf_cpp_testDrawingSurface_FUN_0046a750(CBitFont *test_font)
     Suggested: Signature is missing stack parameters entirely
 
-  CDrip_process
-    Address: 0x0046ecf0  File: core/drip.cpp
-    Evidence: in_stack_ffffff28, in_stack_ffffff28
-    Signature: void __cdecl core_drip_cpp_CDrip_process_FUN_0046ecf0(CDrip *this_ptr,float delta_time)
-    Suggested: Signature is missing stack parameters entirely
-
-  CDrip_renderOpaque
-    Address: 0x0046f150  File: core/drip.cpp
-    Evidence: in_stack_ffffffc8, in_stack_ffffffc8
-    Signature: int __cdecl core_drip_cpp_CDrip_renderOpaque_FUN_0046f150(CDrip *this_ptr)
-    Suggested: Signature is missing stack parameters entirely
-
-  CDynamite_process
-    Address: 0x0047b270  File: core/dynamite.cpp
-    Evidence: in_stack_ffffff50, in_stack_ffffff50
-    Signature: void __cdecl core_dynamite_cpp_CDynamite_process_FUN_0047b270(CDynamite *this_ptr,float delta_time)
-    Suggested: Signature is missing stack parameters entirely
-
   CEditorTools_showDirectoryBrowser
     Address: 0x0047dd20  File: shape/edittool.cpp
     Evidence: in_stack_0000001c, in_stack_ffffe120, in_stack_ffffe120, in_stack_ffffe120, in_stack_ffffe120, in_stack_ffffe120, in_stack_ffffe120, in_stack_0000001c, in_stack_ffffe120
@@ -1518,40 +804,10 @@ Unresolved stack parameters (missing from signature) (222)
     Signature: int __cdecl core_elephant_cpp_CElephantGun_fire_FUN_00486d40(CElephantGun *this_ptr)
     Suggested: Signature is missing stack parameters entirely
 
-  CEmitter_process
-    Address: 0x00487eb0  File: core/emitter.cpp
-    Evidence: in_stack_fffffe60, in_stack_fffffe60
-    Signature: void __cdecl core_emitter_cpp_CEmitter_process_FUN_00487eb0(CEmitter *this_ptr,float delta_time)
-    Suggested: Signature is missing stack parameters entirely
-
   CEmitter_renderOpaque
     Address: 0x004889b0  File: core/emitter.cpp
     Evidence: in_stack_ffffff20, in_stack_ffffff20, in_stack_ffffff20, in_stack_ffffff20, in_stack_ffffff20, in_stack_ffffff20, in_stack_ffffff20, in_stack_ffffff20, in_stack_ffffff20, in_stack_ffffff20, in_stack_ffffff20, in_stack_ffffff20
     Signature: int __cdecl core_emitter_cpp_CEmitter_renderOpaque_FUN_004889b0(CEmitter *this_ptr)
-    Suggested: Signature is missing stack parameters entirely
-
-  CEmitter_getRandomBoundingBoxPoint
-    Address: 0x00488ea0  File: core/emitter.cpp
-    Evidence: in_stack_ffffffa8, in_stack_ffffffa8
-    Signature: CVector3f * __stack_esi core_emitter_cpp_CEmitter_getRandomBoundingBoxPoint_FUN_00488ea0(CEmitter *this_ptr,CVector3f *out_point)
-    Suggested: Signature is missing stack parameters entirely
-
-  CEnemy_getTargetPoints
-    Address: 0x00489300  File: core/enemy.cpp
-    Evidence: in_stack_ffffff88, in_stack_ffffff88
-    Signature: int __cdecl core_enemy_cpp_CEnemy_getTargetPoints_FUN_00489300(CEnemy *this_ptr,CVector3f *out_points_array)
-    Suggested: Signature is missing stack parameters entirely
-
-  CEnemy_getTargetPoint
-    Address: 0x00489530  File: core/enemy.cpp
-    Evidence: in_stack_ffffff90, in_stack_ffffff90
-    Signature: CVector3f * __stack_esi core_enemy_cpp_CEnemy_getTargetPoint_FUN_00489530(CEnemy *this_ptr,CVector3f *out_point)
-    Suggested: Signature is missing stack parameters entirely
-
-  CEnemy_canSeeTarget
-    Address: 0x00489600  File: core/enemy.cpp
-    Evidence: in_stack_ffffff50, in_stack_ffffff50
-    Signature: int __cdecl core_enemy_cpp_CEnemy_canSeeTarget_FUN_00489600(CEnemy *this_ptr,CDemonActor *target)
     Suggested: Signature is missing stack parameters entirely
 
   CEnemy_randomize
@@ -1562,7 +818,7 @@ Unresolved stack parameters (missing from signature) (222)
 
   CExorcism_process
     Address: 0x0048a420  File: core/exorcism.cpp
-    Evidence: in_stack_0000000c, in_stack_00000010, in_stack_00000014, in_stack_00000018, in_stack_fffffda4, in_stack_0000000c, in_stack_00000014, in_stack_00000018, in_stack_fffffda4, in_stack_00000010
+    Evidence: in_stack_0000000c, in_stack_00000010, in_stack_00000014, in_stack_00000018, in_stack_0000000c, in_stack_00000014, in_stack_00000018, in_stack_00000010
     Signature: void __cdecl core_exorcism_cpp_CExorcism_process_FUN_0048a420(CExorcism *this_ptr,float delta_time)
     Suggested: Signature is missing stack parameters entirely
 
@@ -1570,24 +826,6 @@ Unresolved stack parameters (missing from signature) (222)
     Address: 0x0048c2e0  File: core/event.cpp
     Evidence: in_stack_ffffd204, in_stack_ffffd204
     Signature: int __cdecl core_event_cpp_CEventList_executeCommand_FUN_0048c2e0(CEventList *this_ptr,char *command_buffer)
-    Suggested: Signature is missing stack parameters entirely
-
-  CFilmReel_setup
-    Address: 0x004961e0  File: core/filmreel.cpp
-    Evidence: in_stack_ffffffbc, in_stack_ffffffbc
-    Signature: void __cdecl core_filmreel_cpp_CFilmReel_setup_FUN_004961e0(CFilmReel *this_ptr)
-    Suggested: Signature is missing stack parameters entirely
-
-  CFilmReel_renderOpaque
-    Address: 0x004962e0  File: core/filmreel.cpp
-    Evidence: in_stack_ffffffc8, in_stack_ffffffc8
-    Signature: int __cdecl core_filmreel_cpp_CFilmReel_renderOpaque_FUN_004962e0(CFilmReel *this_ptr)
-    Suggested: Signature is missing stack parameters entirely
-
-  CFilmProjector_renderOpaque
-    Address: 0x00496740  File: core/filmreel.cpp
-    Evidence: in_stack_ffffffac, in_stack_ffffffac
-    Signature: int __cdecl core_filmreel_cpp_CFilmProjector_renderOpaque_FUN_00496740(CFilmProjector *this_ptr)
     Suggested: Signature is missing stack parameters entirely
 
   CFireEffect_traceLaser
@@ -1600,42 +838,6 @@ Unresolved stack parameters (missing from signature) (222)
     Address: 0x004a4dc0  File: core/firestff.cpp
     Evidence: in_stack_00000010, in_stack_00000010
     Signature: void __cdecl core_firestff_cpp_CFirestaff_process_FUN_004a4dc0(CFirestaff *this_ptr,float delta_time)
-    Suggested: Signature is missing stack parameters entirely
-
-  CFlame_renderTransparent
-    Address: 0x004a6090  File: core/flame.cpp
-    Evidence: in_stack_fffffe94, in_stack_fffffe94
-    Signature: int __cdecl core_flame_cpp_CFlame_renderTransparent_FUN_004a6090(CFlame *this_ptr)
-    Suggested: Signature is missing stack parameters entirely
-
-  CFlame_renderBackground
-    Address: 0x004a6a50  File: core/flame.cpp
-    Evidence: in_stack_ffffff9c, in_stack_ffffff9c
-    Signature: void __cdecl core_flame_cpp_CFlame_renderBackground_FUN_004a6a50(CFlame *this_ptr,int layer_flag)
-    Suggested: Signature is missing stack parameters entirely
-
-  CFlameCan_setup
-    Address: 0x004a6fa0  File: core/flamecan.cpp
-    Evidence: in_stack_ffffff78, in_stack_ffffff78
-    Signature: void __cdecl core_flamecan_cpp_CFlameCan_setup_FUN_004a6fa0(CFlameCan *this_ptr)
-    Suggested: Signature is missing stack parameters entirely
-
-  CFlameCan_renderOpaque
-    Address: 0x004a7230  File: core/flamecan.cpp
-    Evidence: in_stack_ffffffc8, in_stack_ffffffc8
-    Signature: int __cdecl core_flamecan_cpp_CFlameCan_renderOpaque_FUN_004a7230(CFlameCan *this_ptr)
-    Suggested: Signature is missing stack parameters entirely
-
-  CFlameCan_getTargetPoints
-    Address: 0x004a7300  File: core/flamecan.cpp
-    Evidence: in_stack_ffffff94, in_stack_ffffff94
-    Signature: int __cdecl core_flamecan_cpp_CFlameCan_getTargetPoints_FUN_004a7300(CFlameCan *this_ptr,CVector3f *out_points_array)
-    Suggested: Signature is missing stack parameters entirely
-
-  CFlies_renderOpaque
-    Address: 0x004addd0  File: core/flies.cpp
-    Evidence: in_stack_ffffff44, in_stack_ffffff44
-    Signature: int __cdecl core_flies_cpp_CFlies_renderOpaque_FUN_004addd0(CFlies *this_ptr)
     Suggested: Signature is missing stack parameters entirely
 
   CFlintlock_fire
@@ -1656,33 +858,9 @@ Unresolved stack parameters (missing from signature) (222)
     Signature: void __cdecl core_game_cpp_CGame_processHotkeys_FUN_004ba540(CGame *this_ptr)
     Suggested: Signature is missing stack parameters entirely
 
-  CGame_beginFadeOut
-    Address: 0x004bd660  File: core/game.cpp
-    Evidence: in_stack_ffffff54, in_stack_ffffff54
-    Signature: void __cdecl core_game_cpp_CGame_beginFadeOut_FUN_004bd660(CGame *this_ptr)
-    Suggested: Signature is missing stack parameters entirely
-
-  calculateIrisFadeCenter
-    Address: 0x004bd6a0  File: core/game.cpp
-    Evidence: in_stack_ffffff54, in_stack_ffffff54
-    Signature: void __cdecl core_game_cpp_calculateIrisFadeCenter_FUN_004bd6a0(void)
-    Suggested: Signature is missing stack parameters entirely
-
-  CGame_processPointAndClickControls
-    Address: 0x004c07b0  File: core/game.cpp
-    Evidence: in_stack_fffff7e8, in_stack_fffff7f0, in_stack_fffff7f8, in_stack_fffff7e8, in_stack_fffff7e8, in_stack_fffff7f0, in_stack_fffff7e8, in_stack_fffff7e8, in_stack_fffff7e8, in_stack_fffff7f0, in_stack_fffff7f0, in_stack_fffff7f8, in_stack_fffff7f8, in_stack_fffff7f0, in_stack_fffff7f0, in_stack_fffff7f8, in_stack_fffff7f8, in_stack_fffff7f8, in_stack_fffff7f8, in_stack_fffff7f0, in_stack_fffff7f0, in_stack_fffff7f8, in_stack_fffff7f8, in_stack_fffff7f8, in_stack_fffff7f8, in_stack_fffff7f8, in_stack_fffff7f8, in_stack_fffff7f8, in_stack_fffff7f0, in_stack_fffff7f0, in_stack_fffff7f0, in_stack_fffff7f0
-    Signature: void __cdecl core_game_cpp_CGame_processPointAndClickControls_FUN_004c07b0(CGame *this_ptr,SPlayerInput *player_control)
-    Suggested: Signature is missing stack parameters entirely
-
-  CGasMask_renderOpaque
-    Address: 0x004c66e0  File: core/gasmask.cpp
-    Evidence: in_stack_ffffffc8, in_stack_ffffffc8
-    Signature: int __cdecl core_gasmask_cpp_CGasMask_renderOpaque_FUN_004c66e0(CGasMask *this_ptr)
-    Suggested: Signature is missing stack parameters entirely
-
   CGhoul_process
     Address: 0x004c6eb0  File: core/ghoul.cpp
-    Evidence: in_stack_fffffb28, in_stack_fffffb2c, in_stack_fffffb30, in_stack_fffffb34, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb2c, in_stack_fffffb28, in_stack_fffffb30, in_stack_fffffb34, in_stack_fffffb2c, in_stack_fffffb34, in_stack_fffffb30, in_stack_fffffb28, in_stack_fffffb30, in_stack_fffffb2c, in_stack_fffffb2c, in_stack_fffffb28, in_stack_fffffb2c, in_stack_fffffb30, in_stack_fffffb34, in_stack_fffffb30, in_stack_fffffb2c, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb34, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb34, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb2c, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb28
+    Evidence: in_stack_fffffb28, in_stack_fffffb2c, in_stack_fffffb34, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb2c, in_stack_fffffb28, in_stack_fffffb34, in_stack_fffffb2c, in_stack_fffffb34, in_stack_fffffb34, in_stack_fffffb34, in_stack_fffffb28, in_stack_fffffb2c, in_stack_fffffb2c, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb34, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb34, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb2c, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb28, in_stack_fffffb28
     Signature: void __cdecl core_ghoul_cpp_CGhoul_process_FUN_004c6eb0(CGhoul *this_ptr,float delta_time)
     Suggested: Signature is missing stack parameters entirely
 
@@ -1692,58 +870,10 @@ Unresolved stack parameters (missing from signature) (222)
     Signature: void __cdecl core_glass_cpp_CGlass_setup_FUN_004c9ce0(CGlass *this_ptr)
     Suggested: Signature is missing stack parameters entirely
 
-  CGlass_renderOpaque
-    Address: 0x004ca5a0  File: core/glass.cpp
-    Evidence: in_stack_ffffffc0, in_stack_ffffffc0
-    Signature: int __cdecl core_glass_cpp_CGlass_renderOpaque_FUN_004ca5a0(CGlass *this_ptr)
-    Suggested: Signature is missing stack parameters entirely
-
-  CGlass_renderTransparent
-    Address: 0x004ca770  File: core/glass.cpp
-    Evidence: in_stack_ffffffc0, in_stack_ffffffc0
-    Signature: int __cdecl core_glass_cpp_CGlass_renderTransparent_FUN_004ca770(CGlass *this_ptr)
-    Suggested: Signature is missing stack parameters entirely
-
-  CGlass_renderBrokenGlass
-    Address: 0x004ca940  File: core/glass.cpp
-    Evidence: in_stack_0000000c, in_stack_ffffffbc, in_stack_ffffffbc, in_stack_0000000c, in_stack_0000000c, in_stack_0000000c, in_stack_0000000c, in_stack_0000000c, in_stack_0000000c, in_stack_0000000c, in_stack_0000000c, in_stack_0000000c, in_stack_0000000c, in_stack_0000000c
-    Signature: void __cdecl core_glass_cpp_CGlass_renderBrokenGlass_FUN_004ca940(CGlass *this_ptr)
-    Suggested: Signature is missing stack parameters entirely
-
-  CGlass_renderBackground
-    Address: 0x004cab40  File: core/glass.cpp
-    Evidence: in_stack_ffffffc8, in_stack_ffffffc8
-    Signature: void __cdecl core_glass_cpp_CGlass_renderBackground_FUN_004cab40(CGlass *this_ptr,int layer_flag)
-    Suggested: Signature is missing stack parameters entirely
-
-  CGoggles_renderOpaque
-    Address: 0x004cc760  File: core/goggles.cpp
-    Evidence: in_stack_ffffffc8, in_stack_ffffffc8
-    Signature: int __cdecl core_goggles_cpp_CGoggles_renderOpaque_FUN_004cc760(CGoggles *this_ptr)
-    Suggested: Signature is missing stack parameters entirely
-
   CGun_fire
     Address: 0x004d0fc0  File: core/gun.cpp
     Evidence: in_stack_fffffe3c, in_stack_fffffe3c, in_stack_fffffe3c, in_stack_fffffe3c
     Signature: int __cdecl core_gun_cpp_CGun_fire_FUN_004d0fc0(CGun *this_ptr)
-    Suggested: Signature is missing stack parameters entirely
-
-  CHealthItem_renderOpaque
-    Address: 0x004d1f10  File: core/health.cpp
-    Evidence: in_stack_ffffffc8, in_stack_ffffffc8
-    Signature: int __cdecl core_health_cpp_CHealthItem_renderOpaque_FUN_004d1f10(CHealthItem *this_ptr)
-    Suggested: Signature is missing stack parameters entirely
-
-  CHero_tryInteract
-    Address: 0x004d2cf0  File: core/hero.cpp
-    Evidence: in_stack_ffffff58, in_stack_ffffff58
-    Signature: int __cdecl core_hero_cpp_CHero_tryInteract_FUN_004d2cf0(CHero *this_ptr)
-    Suggested: Signature is missing stack parameters entirely
-
-  CHero_tryPushNearbyBox
-    Address: 0x004d3500  File: core/hero.cpp
-    Evidence: in_stack_ffffff00, in_stack_ffffff00, in_stack_ffffff00, in_stack_ffffff00
-    Signature: int __cdecl core_hero_cpp_CHero_tryPushNearbyBox_FUN_004d3500(CHero *this_ptr)
     Suggested: Signature is missing stack parameters entirely
 
   CHolycross_fillAttackDamageInfo
@@ -1752,33 +882,21 @@ Unresolved stack parameters (missing from signature) (222)
     Signature: void __cdecl core_holycrss_cpp_CHolycross_fillAttackDamageInfo_FUN_004d51d0(CHolycross *this_ptr,int attack_flags,SDamageInfo *out_damage_info,CDemonActor *victim)
     Suggested: Signature is missing stack parameters entirely
 
-  CKeyActor_renderOpaque
-    Address: 0x004de950  File: core/keyactor.cpp
-    Evidence: in_stack_ffffffc8, in_stack_ffffffc8
-    Signature: int __cdecl core_keyactor_cpp_CKeyActor_renderOpaque_FUN_004de950(CKeyActor *this_ptr)
-    Suggested: Signature is missing stack parameters entirely
-
   CLadder_cacheRelativePosition
     Address: 0x004dfa70  File: core/ladder.cpp
     Evidence: in_stack_ffffff04, in_stack_ffffff04
     Signature: void __cdecl core_ladder_cpp_CLadder_cacheRelativePosition_FUN_004dfa70(CLadder *this_ptr)
     Suggested: Signature is missing stack parameters entirely
 
-  CLever_renderOpaque
-    Address: 0x004e0690  File: core/lever.cpp
-    Evidence: in_stack_ffffffc0, in_stack_ffffffc0
-    Signature: int __cdecl core_lever_cpp_CLever_renderOpaque_FUN_004e0690(CLever *this_ptr)
-    Suggested: Signature is missing stack parameters entirely
-
   CLightStaff_fire
     Address: 0x004e1070  File: core/lightsta.cpp
-    Evidence: in_stack_fffffcec, in_stack_fffffcf4, in_stack_fffffcf8, in_stack_fffffcec, in_stack_fffffcec, in_stack_fffffcec, in_stack_fffffcec, in_stack_fffffcf4, in_stack_fffffcf8
+    Evidence: in_stack_fffffcec, in_stack_fffffcec, in_stack_fffffcec, in_stack_fffffcec, in_stack_fffffcec, in_stack_fffffcec
     Signature: int __cdecl core_lightsta_cpp_CLightStaff_fire_FUN_004e1070(CLightStaff *this_ptr)
     Suggested: Signature is missing stack parameters entirely
 
   CLightStaff_process
     Address: 0x004e2050  File: core/lightsta.cpp
-    Evidence: in_stack_fffff848, in_stack_fffff850, in_stack_fffff854, in_stack_fffff848, in_stack_fffff848, in_stack_fffff848, in_stack_fffff848, in_stack_fffff850, in_stack_fffff854
+    Evidence: in_stack_fffff848, in_stack_fffff84c, in_stack_fffff848, in_stack_fffff848, in_stack_fffff848, in_stack_fffff848, in_stack_fffff84c
     Signature: void __cdecl core_lightsta_cpp_CLightStaff_process_FUN_004e2050(CLightStaff *this_ptr,float delta_time)
     Suggested: Signature is missing stack parameters entirely
 
@@ -1806,40 +924,10 @@ Unresolved stack parameters (missing from signature) (222)
     Signature: int __cdecl engine_mini3d_cpp_userClipPolyList_FUN_004f2e30(float *vertices,int vertex_count,ushort *indices,int triangle_count)
     Suggested: Signature is missing stack parameters entirely
 
-  CMotionController_render
-    Address: 0x004fcdc0  File: core/motion.cpp
-    Evidence: in_stack_ffffff40, in_stack_ffffff40
-    Signature: void __cdecl core_motion_cpp_CMotionController_render_FUN_004fcdc0(CMotionController *this_ptr,CDemonActor *actor)
-    Suggested: Signature is missing stack parameters entirely
-
   CMP3Decoder_decodeFrame
     Address: 0x00502d60  File: sound/mp3.cpp
     Evidence: in_stack_ffff9f34, in_stack_ffff9f38, in_stack_ffff9f38, in_stack_ffff9f34, in_stack_ffff9f38, in_stack_ffff9f34
     Signature: int __cdecl sound_mp3_cpp_CMP3Decoder_decodeFrame_FUN_00502d60(CMP3Decoder *this_ptr,short *pcm_output)
-    Suggested: Signature is missing stack parameters entirely
-
-  CNPC_renderTransparent
-    Address: 0x005095f0  File: core/npc.cpp
-    Evidence: in_stack_ffffffc0, in_stack_ffffffc0
-    Signature: int __cdecl core_npc_cpp_CNPC_renderTransparent_FUN_005095f0(CNPC *this_ptr)
-    Suggested: Signature is missing stack parameters entirely
-
-  CPendulum_setup
-    Address: 0x0050de10  File: core/pendulum.cpp
-    Evidence: in_stack_ffffff7c, in_stack_ffffff7c
-    Signature: void __cdecl core_pendulum_cpp_CPendulum_setup_FUN_0050de10(CPendulum *this_ptr)
-    Suggested: Signature is missing stack parameters entirely
-
-  CPendulum_testCollisionWithActor
-    Address: 0x0050df70  File: core/pendulum.cpp
-    Evidence: in_stack_fffffe44, in_stack_fffffe4c, in_stack_fffffe64, in_stack_fffffe68, in_stack_fffffe44, in_stack_fffffe4c, in_stack_fffffe68, in_stack_fffffe64
-    Signature: void __cdecl core_pendulum_cpp_CPendulum_testCollisionWithActor_FUN_0050df70(CPendulum *this_ptr,CDemonActor *actor,CDemonActor *left_hand_actor,CDemonActor *right_hand_actor)
-    Suggested: Signature is missing stack parameters entirely
-
-  CPendulum_renderOpaque
-    Address: 0x0050ee70  File: core/pendulum.cpp
-    Evidence: in_stack_ffffffc8, in_stack_ffffffc8
-    Signature: int __cdecl core_pendulum_cpp_CPendulum_renderOpaque_FUN_0050ee70(CPendulum *this_ptr)
     Suggested: Signature is missing stack parameters entirely
 
   CPackedBitmap_init
@@ -1928,14 +1016,8 @@ Unresolved stack parameters (missing from signature) (222)
 
   CPlatform_process
     Address: 0x005114f0  File: core/platfrm.cpp
-    Evidence: in_stack_fffffc58, in_stack_fffffc60, in_stack_fffffc64, in_stack_fffffc64, in_stack_fffffc58, in_stack_fffffc60, in_stack_fffffc60, in_stack_fffffc60, in_stack_fffffc60, in_stack_fffffc60, in_stack_fffffc60, in_stack_fffffc60, in_stack_fffffc60, in_stack_fffffc60
+    Evidence: in_stack_fffffc58, in_stack_fffffc64, in_stack_fffffc64, in_stack_fffffc58, in_stack_fffffc58, in_stack_fffffc58, in_stack_fffffc58, in_stack_fffffc58, in_stack_fffffc58, in_stack_fffffc58, in_stack_fffffc58, in_stack_fffffc58
     Signature: void __cdecl core_platfrm_cpp_CPlatform_process_FUN_005114f0(CPlatform *this_ptr,float delta_time)
-    Suggested: Signature is missing stack parameters entirely
-
-  CPlatform_renderOpaque
-    Address: 0x005120b0  File: core/platfrm.cpp
-    Evidence: in_stack_ffffff94, in_stack_ffffff98, in_stack_ffffff94, in_stack_ffffff98
-    Signature: int __cdecl core_platfrm_cpp_CPlatform_renderOpaque_FUN_005120b0(CPlatform *this_ptr)
     Suggested: Signature is missing stack parameters entirely
 
   CPlatform_updateAttachedActors
@@ -1952,7 +1034,7 @@ Unresolved stack parameters (missing from signature) (222)
 
   CPrye_processFrame
     Address: 0x00518cd0  File: core/prye.cpp
-    Evidence: in_stack_fffffb10, in_stack_fffffb18, in_stack_fffffb1c, in_stack_fffffb10, in_stack_fffffb18, in_stack_fffffb18, in_stack_fffffb1c, in_stack_fffffb1c, in_stack_fffffb18, in_stack_fffffb1c, in_stack_fffffb18, in_stack_fffffb1c, in_stack_fffffb1c, in_stack_fffffb1c, in_stack_fffffb18, in_stack_fffffb18, in_stack_fffffb1c, in_stack_fffffb18, in_stack_fffffb18, in_stack_fffffb18, in_stack_fffffb1c, in_stack_fffffb18, in_stack_fffffb18, in_stack_fffffb1c, in_stack_fffffb1c, in_stack_fffffb1c, in_stack_fffffb18, in_stack_fffffb18, in_stack_fffffb1c
+    Evidence: in_stack_fffffb20, in_stack_fffffb20, in_stack_fffffb20, in_stack_fffffb20, in_stack_fffffb20, in_stack_fffffb20, in_stack_fffffb20, in_stack_fffffb20, in_stack_fffffb20, in_stack_fffffb20
     Signature: void __cdecl core_prye_cpp_CPrye_processFrame_FUN_00518cd0(CPrye *this_ptr,float delta_time)
     Suggested: Signature is missing stack parameters entirely
 
@@ -1964,7 +1046,7 @@ Unresolved stack parameters (missing from signature) (222)
 
   CPrye_computeWeaponAttachXForm
     Address: 0x0051f490  File: core/prye.cpp
-    Evidence: in_stack_ffffed50, in_stack_ffffed58, in_stack_ffffed5c, in_stack_ffffed50, in_stack_ffffed58, in_stack_ffffed5c
+    Evidence: in_stack_ffffed50, in_stack_ffffed54, in_stack_ffffed50, in_stack_ffffed54
     Signature: CMatrix3x4f * __stack3_esi core_prye_cpp_CPrye_computeWeaponAttachXForm_FUN_0051f490(CPrye *this_ptr,CDemonActor *carried_actor,int hand_index,CMatrix3x4f *output_matrix)
     Suggested: Signature is missing stack parameters entirely
 
@@ -1982,13 +1064,13 @@ Unresolved stack parameters (missing from signature) (222)
 
   CPrye_doHeroAction
     Address: 0x00525a20  File: core/prye.cpp
-    Evidence: in_stack_ffffff20, in_stack_ffffff28, in_stack_ffffff20, in_stack_ffffff28, in_stack_ffffff28, in_stack_ffffff28, in_stack_ffffff28, in_stack_ffffff28
+    Evidence: in_stack_ffffff20, in_stack_ffffff20, in_stack_ffffff20, in_stack_ffffff20, in_stack_ffffff20, in_stack_ffffff20
     Signature: void __cdecl core_prye_cpp_CPrye_doHeroAction_FUN_00525a20(CPrye *this_ptr)
     Suggested: Signature is missing stack parameters entirely
 
   CPrye_canReachPickup
     Address: 0x005267c0  File: core/prye.cpp
-    Evidence: in_stack_fffffea8, in_stack_fffffea8, in_stack_fffffea8
+    Evidence: in_stack_fffffea8, in_stack_fffffeac, in_stack_fffffeac, in_stack_fffffea8, in_stack_fffffeac, in_stack_fffffea8, in_stack_fffffeac, in_stack_fffffea8
     Signature: int __cdecl core_prye_cpp_CPrye_canReachPickup_FUN_005267c0(CPrye *this_ptr,CDemonActor *item,int pickup_type,float *best_distance)
     Suggested: Signature is missing stack parameters entirely
 
@@ -1998,94 +1080,22 @@ Unresolved stack parameters (missing from signature) (222)
     Signature: int __cdecl core_rifle_cpp_CRifle_fire_FUN_00527d70(CRifle *this_ptr)
     Suggested: Signature is missing stack parameters entirely
 
-  CDemonSet_renderBackgroundActors
-    Address: 0x005346b0  File: core/set.cpp
-    Evidence: in_stack_00000010, in_stack_ffffffa0, in_stack_ffffffa0, in_stack_00000010, in_stack_ffffffa0
-    Signature: void __cdecl core_set_cpp_CDemonSet_renderBackgroundActors_FUN_005346b0(CDemonSet *this_ptr,int layer_flag)
-    Suggested: Signature is missing stack parameters entirely
-
-  CDemonSet_setCameraView
-    Address: 0x00534890  File: core/set.cpp
-    Evidence: in_stack_fffffe08, in_stack_fffffe08, in_stack_fffffe08
-    Signature: void __cdecl core_set_cpp_CDemonSet_setCameraView_FUN_00534890(CDemonSet *this_ptr,int index)
-    Suggested: Signature is missing stack parameters entirely
-
-  CDemonSet_buildDisplayList
-    Address: 0x00539f30  File: core/set.cpp
-    Evidence: in_stack_ffffff2c, in_stack_ffffff2c, in_stack_ffffff2c
-    Signature: void __cdecl core_set_cpp_CDemonSet_buildDisplayList_FUN_00539f30(CDemonSet *this_ptr,uint dirty_flags_mask)
-    Suggested: Signature is missing stack parameters entirely
-
   CDemonSet_setupMirrorRendering
     Address: 0x0053adf0  File: core/set.cpp
     Evidence: in_stack_ffffffbc, in_stack_ffffffbc
     Signature: void __cdecl core_set_cpp_CDemonSet_setupMirrorRendering_FUN_0053adf0(CDemonSet *this_ptr,int mirror_index,int enable_flag)
     Suggested: Signature is missing stack parameters entirely
 
-  CDemonSet_buildMirrorList
-    Address: 0x0053afa0  File: core/set.cpp
-    Evidence: in_stack_ffffffbc, in_stack_ffffffbc, in_stack_ffffffbc
-    Signature: void __cdecl core_set_cpp_CDemonSet_buildMirrorList_FUN_0053afa0(CDemonSet *this_ptr)
-    Suggested: Signature is missing stack parameters entirely
-
   CDemonSet_processCollisionTypes
     Address: 0x0053bc80  File: core/setcolid.cpp
-    Evidence: in_stack_00000014, in_stack_0000001c, in_stack_fffffc50, in_stack_00000014, in_stack_fffffc50, in_stack_0000001c, in_stack_0000001c, in_stack_0000001c, in_stack_0000001c, in_stack_0000001c, in_stack_0000001c, in_stack_0000001c, in_stack_0000001c, in_stack_0000001c, in_stack_0000001c, in_stack_0000001c, in_stack_fffffc50, in_stack_0000001c, in_stack_0000001c, in_stack_00000014, in_stack_fffffc50, in_stack_00000014, in_stack_0000001c
+    Evidence: in_stack_00000014, in_stack_0000001c, in_stack_00000014, in_stack_00000014, in_stack_00000014, in_stack_00000014, in_stack_00000014, in_stack_00000014, in_stack_00000014, in_stack_00000014, in_stack_00000014, in_stack_00000014, in_stack_00000014, in_stack_00000014, in_stack_00000014, in_stack_00000014, in_stack_0000001c
     Signature: float __cdecl core_setcolid_cpp_CDemonSet_processCollisionTypes_FUN_0053bc80(CDemonSet *this_ptr,CVector3f *position,float radius)
-    Suggested: Signature is missing stack parameters entirely
-
-  CDemonSet_testCylinderCollision
-    Address: 0x0053de10  File: core/setcolid.cpp
-    Evidence: in_stack_fffffd08, in_stack_fffffd0c, in_stack_fffffd08, in_stack_fffffd0c, in_stack_fffffd0c, in_stack_fffffd08, in_stack_fffffd0c
-    Signature: float __cdecl core_setcolid_cpp_CDemonSet_testCylinderCollision_FUN_0053de10(CDemonSet *this_ptr,float start_x,float start_z,float dir_x,float dir_z,float radius,float bottom_y,float top_y)
-    Suggested: Signature is missing stack parameters entirely
-
-  CDemonSet_castVoxelShadow
-    Address: 0x0053ee00  File: core/setcolid.cpp
-    Evidence: in_stack_ffffffac, in_stack_ffffffac
-    Signature: void __cdecl core_setcolid_cpp_CDemonSet_castVoxelShadow_FUN_0053ee00(CDemonSet *this_ptr,CDemonActor *actor)
-    Suggested: Signature is missing stack parameters entirely
-
-  CDemonSet_transferVoxelShadow
-    Address: 0x0053eea0  File: core/setcolid.cpp
-    Evidence: in_stack_ffffffac, in_stack_ffffffac
-    Signature: void __cdecl core_setcolid_cpp_CDemonSet_transferVoxelShadow_FUN_0053eea0(CDemonSet *this_ptr,CDemonActor *actor)
-    Suggested: Signature is missing stack parameters entirely
-
-  CDemonSet_isPointInWater
-    Address: 0x0053ef60  File: core/setcolid.cpp
-    Evidence: in_stack_ffffffa4, in_stack_ffffffa4
-    Signature: int __cdecl core_setcolid_cpp_CDemonSet_isPointInWater_FUN_0053ef60(CDemonSet *this_ptr,CVector3f *point)
-    Suggested: Signature is missing stack parameters entirely
-
-  CDemonSet_evaluateVirtualDirector
-    Address: 0x0053f940  File: core/setdir.cpp
-    Evidence: in_stack_fffffc58, in_stack_fffffc68, in_stack_fffffc58, in_stack_fffffc68
-    Signature: int __cdecl core_setdir_cpp_CDemonSet_evaluateVirtualDirector_FUN_0053f940(CDemonSet *this_ptr,CDemonActor *actor,int force_evaluation_mode)
     Suggested: Signature is missing stack parameters entirely
 
   CShadow_process
     Address: 0x005438d0  File: core/shadow.cpp
-    Evidence: in_stack_fffffd20, in_stack_fffffd20, in_stack_fffffd20, in_stack_fffffd20, in_stack_fffffd20, in_stack_fffffd20, in_stack_fffffd20, in_stack_fffffd20, in_stack_fffffd20, in_stack_fffffd20, in_stack_fffffd20, in_stack_fffffd20, in_stack_fffffd20, in_stack_fffffd20, in_stack_fffffd20, in_stack_fffffd20, in_stack_fffffd20, in_stack_fffffd20, in_stack_fffffd20, in_stack_fffffd20, in_stack_fffffd20, in_stack_fffffd20, in_stack_fffffd20, in_stack_fffffd20
+    Evidence: in_stack_fffffd20, in_stack_fffffd20
     Signature: void __cdecl core_shadow_cpp_CShadow_process_FUN_005438d0(CShadow *this_ptr,float delta_time)
-    Suggested: Signature is missing stack parameters entirely
-
-  CShadow_renderTransparent
-    Address: 0x00545710  File: core/shadow.cpp
-    Evidence: in_stack_ffffff9c, in_stack_ffffff9c
-    Signature: int __cdecl core_shadow_cpp_CShadow_renderTransparent_FUN_00545710(CShadow *this_ptr)
-    Suggested: Signature is missing stack parameters entirely
-
-  CSimBox_setup
-    Address: 0x00547280  File: core/simbox.cpp
-    Evidence: in_stack_ffffff94, in_stack_ffffff94
-    Signature: void __cdecl core_simbox_cpp_CSimBox_setup_FUN_00547280(CSimBox *this_ptr)
-    Suggested: Signature is missing stack parameters entirely
-
-  CSimBox_renderOpaque
-    Address: 0x005475a0  File: core/simbox.cpp
-    Evidence: in_stack_ffffffc8, in_stack_ffffffc8
-    Signature: int __cdecl core_simbox_cpp_CSimBox_renderOpaque_FUN_005475a0(CSimBox *this_ptr)
     Suggested: Signature is missing stack parameters entirely
 
   CDeformableModel_renderSkeleton
@@ -2138,26 +1148,8 @@ Unresolved stack parameters (missing from signature) (222)
 
   CSpawner_process
     Address: 0x00563970  File: core/spawner.cpp
-    Evidence: in_stack_0000000c, in_stack_ffffff58, in_stack_0000000c, in_stack_ffffff58
+    Evidence: in_stack_0000000c, in_stack_0000000c
     Signature: void __cdecl core_spawner_cpp_CSpawner_process_FUN_00563970(CSpawner *this_ptr,float delta_time)
-    Suggested: Signature is missing stack parameters entirely
-
-  CSpike_renderOpaque
-    Address: 0x00566db0  File: core/spike.cpp
-    Evidence: in_stack_ffffffc8, in_stack_ffffffc8
-    Signature: int __cdecl core_spike_cpp_CSpike_renderOpaque_FUN_00566db0(CSpike *this_ptr)
-    Suggested: Signature is missing stack parameters entirely
-
-  CSpike_testCollisionWithCharacters
-    Address: 0x00566fd0  File: core/spike.cpp
-    Evidence: in_stack_fffffdb8, in_stack_fffffdb8
-    Signature: void __cdecl core_spike_cpp_CSpike_testCollisionWithCharacters_FUN_00566fd0(CSpike *this_ptr)
-    Suggested: Signature is missing stack parameters entirely
-
-  CTeleport_process
-    Address: 0x00568e40  File: core/teleport.cpp
-    Evidence: in_stack_ffffffac, in_stack_ffffffac
-    Signature: void __cdecl core_teleport_cpp_CTeleport_process_FUN_00568e40(CTeleport *this_ptr,float delta_time)
     Suggested: Signature is missing stack parameters entirely
 
   CTommyGun_fire
@@ -2166,46 +1158,10 @@ Unresolved stack parameters (missing from signature) (222)
     Signature: int __cdecl core_tommygun_cpp_CTommyGun_fire_FUN_0056b410(CTommyGun *this_ptr)
     Suggested: Signature is missing stack parameters entirely
 
-  CTrap_process
-    Address: 0x0056cde0  File: core/trap.cpp
-    Evidence: in_stack_ffffff40, in_stack_ffffff40
-    Signature: void __cdecl core_trap_cpp_CTrap_process_FUN_0056cde0(CTrap *this_ptr,float delta_time)
-    Suggested: Signature is missing stack parameters entirely
-
-  CTrap_renderOpaque
-    Address: 0x0056d000  File: core/trap.cpp
-    Evidence: in_stack_ffffffc4, in_stack_ffffffc4
-    Signature: int __cdecl core_trap_cpp_CTrap_renderOpaque_FUN_0056d000(CTrap *this_ptr)
-    Suggested: Signature is missing stack parameters entirely
-
-  CTrash_renderOpaque
-    Address: 0x0056dd30  File: core/trash.cpp
-    Evidence: in_stack_ffffffa0, in_stack_ffffffa0
-    Signature: int __cdecl core_trash_cpp_CTrash_renderOpaque_FUN_0056dd30(CTrash *this_ptr)
-    Suggested: Signature is missing stack parameters entirely
-
-  CTrigger_process
-    Address: 0x0056e230  File: core/trigger.cpp
-    Evidence: in_stack_ffffff10, in_stack_ffffff10, in_stack_ffffff10
-    Signature: void __cdecl core_trigger_cpp_CTrigger_process_FUN_0056e230(CTrigger *this_ptr,float delta_time)
-    Suggested: Signature is missing stack parameters entirely
-
   CTrigger_evaluateTriggerCondition
     Address: 0x0056ec60  File: core/trigger.cpp
-    Evidence: in_stack_00000018, in_stack_ffffffa8, in_stack_ffffffa8, in_stack_00000018
+    Evidence: in_stack_00000010, in_stack_00000010
     Signature: float __cdecl core_trigger_cpp_CTrigger_evaluateTriggerCondition_FUN_0056ec60(CTrigger *this_ptr,CDemonActor *querying_actor,CVector3f *query_position)
-    Suggested: Signature is missing stack parameters entirely
-
-  CTrigger_calculateTestRadius
-    Address: 0x0056eed0  File: core/trigger.cpp
-    Evidence: in_stack_ffffffa0, in_stack_ffffffa0
-    Signature: void __cdecl core_trigger_cpp_CTrigger_calculateTestRadius_FUN_0056eed0(CTrigger *this_ptr)
-    Suggested: Signature is missing stack parameters entirely
-
-  CTrigger_containsActor
-    Address: 0x0056f080  File: core/trigger.cpp
-    Evidence: in_stack_fffffef0, in_stack_fffffef8, in_stack_fffffef0, in_stack_fffffef8, in_stack_fffffef8
-    Signature: int __cdecl core_trigger_cpp_CTrigger_containsActor_FUN_0056f080(CTrigger *this_ptr,CDemonActor *actor)
     Suggested: Signature is missing stack parameters entirely
 
   httpReceiveResponse
@@ -2226,36 +1182,6 @@ Unresolved stack parameters (missing from signature) (222)
     Signature: int __cdecl support_trisock_cpp_lookupHostByAddr_FUN_00572220(uint ip_address,void *host_info_out)
     Suggested: Signature is missing stack parameters entirely
 
-  CCryptVessel_setup
-    Address: 0x005764b0  File: core/vessel.cpp
-    Evidence: in_stack_ffffffc0, in_stack_ffffffc0
-    Signature: void __cdecl core_vessel_cpp_CCryptVessel_setup_FUN_005764b0(CCryptVessel *this_ptr)
-    Suggested: Signature is missing stack parameters entirely
-
-  CCryptVessel_renderOpaque
-    Address: 0x00576c90  File: core/vessel.cpp
-    Evidence: in_stack_ffffffb4, in_stack_ffffffb4
-    Signature: int __cdecl core_vessel_cpp_CCryptVessel_renderOpaque_FUN_00576c90(CCryptVessel *this_ptr)
-    Suggested: Signature is missing stack parameters entirely
-
-  CWaterActor_customRayIntersect
-    Address: 0x00578d30  File: core/wateract.cpp
-    Evidence: in_stack_ffffff20, in_stack_ffffff24, in_stack_ffffff20, in_stack_ffffff24
-    Signature: float __cdecl core_wateract_cpp_CWaterActor_customRayIntersect_FUN_00578d30(CWaterActor *this_ptr,CVector3f *ray_origin,CVector3f *ray_direction,CVector3f *out_normal)
-    Suggested: Signature is missing stack parameters entirely
-
-  CWeapon_renderOpaque
-    Address: 0x0057af80  File: core/weapon.cpp
-    Evidence: in_stack_ffffffc8, in_stack_ffffffc8
-    Signature: int __cdecl core_weapon_cpp_CWeapon_renderOpaque_FUN_0057af80(CWeapon *this_ptr)
-    Suggested: Signature is missing stack parameters entirely
-
-  CWeapon_renderTransparent
-    Address: 0x0057b040  File: core/weapon.cpp
-    Evidence: in_stack_ffffffc4, in_stack_ffffffc4
-    Signature: int __cdecl core_weapon_cpp_CWeapon_renderTransparent_FUN_0057b040(CWeapon *this_ptr)
-    Suggested: Signature is missing stack parameters entirely
-
   CWeapon_onDropped
     Address: 0x0057b500  File: core/weapon.cpp
     Evidence: in_stack_ffffffd8, in_stack_ffffffdc, in_stack_ffffffdc, in_stack_ffffffd8, in_stack_ffffffd8, in_stack_ffffffdc
@@ -2272,12 +1198,6 @@ Unresolved stack parameters (missing from signature) (222)
     Address: 0x0057bb60  File: core/weapon.cpp
     Evidence: in_stack_fffffef4, in_stack_fffffef4, in_stack_fffffef4, in_stack_fffffef4, in_stack_fffffef4, in_stack_fffffef4, in_stack_fffffef4, in_stack_fffffef4, in_stack_fffffef4, in_stack_fffffef4, in_stack_fffffef4, in_stack_fffffef4
     Signature: void __cdecl core_weapon_cpp_CWeapon_renderAimBeam_FUN_0057bb60(CWeapon *this_ptr)
-    Suggested: Signature is missing stack parameters entirely
-
-  CWeather_createLightningStrike
-    Address: 0x0057c2e0  File: core/weather.cpp
-    Evidence: in_stack_fffffeb0, in_stack_fffffeb0
-    Signature: void __cdecl core_weather_cpp_CWeather_createLightningStrike_FUN_0057c2e0(CWeather *this_ptr,float flash_timer,int play_sound)
     Suggested: Signature is missing stack parameters entirely
 
   CWerewolf_process
@@ -2298,46 +1218,10 @@ Unresolved stack parameters (missing from signature) (222)
     Signature: void __cdecl wincore_winrun_cpp_initController_FUN_005823a0(int controller_index,int controller_type,uint pc_port)
     Suggested: Signature is missing stack parameters entirely
 
-  getObjectGrabPointLocal
-    Address: 0x00588590  File: core/zombie.cpp
-    Evidence: in_stack_ffffff90, in_stack_ffffff90
-    Signature: CVector3f * __stack_esi core_zombie_cpp_getObjectGrabPointLocal_FUN_00588590(CDemonActor *actor,CVector3f *out_point)
-    Suggested: Signature is missing stack parameters entirely
-
-  getObjectGrabPointWorld
-    Address: 0x00588650  File: core/zombie.cpp
-    Evidence: in_stack_ffffff78, in_stack_ffffff78
-    Signature: CVector3f * __stack_esi core_zombie_cpp_getObjectGrabPointWorld_FUN_00588650(CDemonActor *actor,CVector3f *out_point)
-    Suggested: Signature is missing stack parameters entirely
-
   CZombie_process
     Address: 0x00588ee0  File: core/zombie.cpp
-    Evidence: in_stack_fffffa44, in_stack_fffffa4c, in_stack_fffffa44, in_stack_fffffa4c, in_stack_fffffa44, in_stack_fffffa4c, in_stack_fffffa44, in_stack_fffffa4c, in_stack_fffffa44, in_stack_fffffa44, in_stack_fffffa44, in_stack_fffffa44, in_stack_fffffa44, in_stack_fffffa44, in_stack_fffffa44, in_stack_fffffa44, in_stack_fffffa44, in_stack_fffffa44, in_stack_fffffa44, in_stack_fffffa44, in_stack_fffffa44, in_stack_fffffa44, in_stack_fffffa44, in_stack_fffffa44, in_stack_fffffa44, in_stack_fffffa44, in_stack_fffffa44, in_stack_fffffa44, in_stack_fffffa44, in_stack_fffffa44, in_stack_fffffa4c, in_stack_fffffa44, in_stack_fffffa44, in_stack_fffffa4c, in_stack_fffffa4c, in_stack_fffffa44, in_stack_fffffa44, in_stack_fffffa4c, in_stack_fffffa44, in_stack_fffffa44, in_stack_fffffa44, in_stack_fffffa44, in_stack_fffffa4c, in_stack_fffffa44, in_stack_fffffa44, in_stack_fffffa44, in_stack_fffffa44, in_stack_fffffa44, in_stack_fffffa44, in_stack_fffffa44, in_stack_fffffa44
+    Evidence: in_stack_fffffa44, in_stack_fffffa4c, in_stack_fffffa44, in_stack_fffffa4c, in_stack_fffffa44, in_stack_fffffa4c, in_stack_fffffa44, in_stack_fffffa4c, in_stack_fffffa44, in_stack_fffffa44, in_stack_fffffa44, in_stack_fffffa44, in_stack_fffffa44, in_stack_fffffa44, in_stack_fffffa44, in_stack_fffffa44, in_stack_fffffa44, in_stack_fffffa44, in_stack_fffffa44, in_stack_fffffa44, in_stack_fffffa44, in_stack_fffffa44, in_stack_fffffa44, in_stack_fffffa44, in_stack_fffffa44, in_stack_fffffa44, in_stack_fffffa44, in_stack_fffffa44, in_stack_fffffa4c, in_stack_fffffa44, in_stack_fffffa44, in_stack_fffffa4c, in_stack_fffffa4c, in_stack_fffffa44, in_stack_fffffa44, in_stack_fffffa4c, in_stack_fffffa44, in_stack_fffffa44, in_stack_fffffa44, in_stack_fffffa44, in_stack_fffffa44, in_stack_fffffa44, in_stack_fffffa44, in_stack_fffffa44, in_stack_fffffa44, in_stack_fffffa44, in_stack_fffffa44, in_stack_fffffa44
     Signature: void __cdecl core_zombie_cpp_CZombie_process_FUN_00588ee0(CZombie *this_ptr,float delta_time)
-    Suggested: Signature is missing stack parameters entirely
-
-  CZombie_getCarryObjToBodyXForm
-    Address: 0x0058af90  File: core/zombie.cpp
-    Evidence: in_stack_fffffdf4, in_stack_fffffdf4, in_stack_fffffdf4
-    Signature: CMatrix3x4f * __stack2_esi core_zombie_cpp_CZombie_getCarryObjToBodyXForm_FUN_0058af90(CZombie *this_ptr,int hand_index,CMatrix3x4f *out_matrix)
-    Suggested: Signature is missing stack parameters entirely
-
-  CZombie_processPickup
-    Address: 0x0058b3f0  File: core/zombie.cpp
-    Evidence: in_stack_fffffdd4, in_stack_fffffdd4, in_stack_fffffdd4, in_stack_fffffdd4, in_stack_fffffdd4, in_stack_fffffdd4, in_stack_fffffdd4
-    Signature: int __cdecl core_zombie_cpp_CZombie_processPickup_FUN_0058b3f0(CZombie *this_ptr,float delta_time)
-    Suggested: Signature is missing stack parameters entirely
-
-  getObjectGrabPointLocal
-    Address: 0x0058d2f0  File: core/zombiepriest.cpp
-    Evidence: in_stack_ffffff90, in_stack_ffffff90
-    Signature: CVector3f * __stack_esi core_zombiepriest_cpp_getObjectGrabPointLocal_FUN_0058d2f0(CDemonActor *actor,CVector3f *out_point)
-    Suggested: Signature is missing stack parameters entirely
-
-  getObjectGrabPointWorld
-    Address: 0x0058d3b0  File: core/zombiepriest.cpp
-    Evidence: in_stack_ffffff78, in_stack_ffffff78
-    Signature: CVector3f * __stack_esi core_zombiepriest_cpp_getObjectGrabPointWorld_FUN_0058d3b0(CDemonActor *actor,CVector3f *out_point)
     Suggested: Signature is missing stack parameters entirely
 
   CZombiePriest_process
@@ -2346,22 +1230,10 @@ Unresolved stack parameters (missing from signature) (222)
     Signature: void __cdecl core_zombiepriest_cpp_CZombiePriest_process_FUN_0058d960(CZombiePriest *this_ptr,float delta_time)
     Suggested: Signature is missing stack parameters entirely
 
-  CZombiePriest_processWeaponPickup
-    Address: 0x0058efb0  File: core/zombiepriest.cpp
-    Evidence: in_stack_fffffefc, in_stack_fffffefc
-    Signature: int __cdecl core_zombiepriest_cpp_CZombiePriest_processWeaponPickup_FUN_0058efb0(CZombiePriest *this_ptr,float delta_time)
-    Suggested: Signature is missing stack parameters entirely
-
   CMattanntote_process
     Address: 0x00591f30  File: core/mattnntt.cpp
     Evidence: in_stack_fffffcec, in_stack_fffffcf0, in_stack_fffffcf8, in_stack_fffffcec, in_stack_fffffcf0, in_stack_fffffcf0, in_stack_fffffcf8, in_stack_fffffcf8, in_stack_fffffcf8, in_stack_fffffcec, in_stack_fffffcf0, in_stack_fffffcf0, in_stack_fffffcf8, in_stack_fffffcf0, in_stack_fffffcf8, in_stack_fffffcf0, in_stack_fffffcf0, in_stack_fffffcf0, in_stack_fffffcf0, in_stack_fffffcf0, in_stack_fffffcf8, in_stack_fffffcf8, in_stack_fffffcf0, in_stack_fffffcf8, in_stack_fffffcf8, in_stack_fffffcf8, in_stack_fffffcf0, in_stack_fffffcf0, in_stack_fffffcf0, in_stack_fffffcf0, in_stack_fffffcf0, in_stack_fffffcf0, in_stack_fffffcf0, in_stack_fffffcf0, in_stack_fffffcf0, in_stack_fffffcf8, in_stack_fffffcf0, in_stack_fffffcf0, in_stack_fffffcf0, in_stack_fffffcec, in_stack_fffffcec
     Signature: void __cdecl core_mattnntt_cpp_CMattanntote_process_FUN_00591f30(CMattanntote *this_ptr,float delta_time)
-    Suggested: Signature is missing stack parameters entirely
-
-  CMattanntote_renderTransparent
-    Address: 0x00593710  File: core/mattnntt.cpp
-    Evidence: in_stack_ffffffb0, in_stack_ffffffb0
-    Signature: int __cdecl core_mattnntt_cpp_CMattanntote_renderTransparent_FUN_00593710(CMattanntote *this_ptr)
     Suggested: Signature is missing stack parameters entirely
 
   CTawiscara_process
@@ -2370,28 +1242,10 @@ Unresolved stack parameters (missing from signature) (222)
     Signature: void __cdecl core_tawiscara_cpp_CTawiscara_process_FUN_00594000(CTawiscara *this_ptr,float delta_time)
     Suggested: Signature is missing stack parameters entirely
 
-  CBaal_renderTransparent
-    Address: 0x00597970  File: core/baal.cpp
-    Evidence: in_stack_ffffffac, in_stack_ffffffac
-    Signature: int __cdecl core_baal_cpp_CBaal_renderTransparent_FUN_00597970(CBaal *this_ptr)
-    Suggested: Signature is missing stack parameters entirely
-
-  CHino_renderTransparent
-    Address: 0x0059d120  File: core/hino.cpp
-    Evidence: in_stack_ffffffa0, in_stack_ffffffa0, in_stack_ffffffa0
-    Signature: int __cdecl core_hino_cpp_CHino_renderTransparent_FUN_0059d120(CHino *this_ptr)
-    Suggested: Signature is missing stack parameters entirely
-
   CStylerDemon_process
     Address: 0x0059e600  File: core/styldemo.cpp
     Evidence: in_stack_fffffcac, in_stack_fffffcb0, in_stack_fffffcb8, in_stack_fffffcac, in_stack_fffffcb0, in_stack_fffffcac, in_stack_fffffcac, in_stack_fffffcb0, in_stack_fffffcb8
     Signature: void __cdecl core_styldemo_cpp_CStylerDemon_process_FUN_0059e600(CStylerDemon *this_ptr,float delta_time)
-    Suggested: Signature is missing stack parameters entirely
-
-  CAsgaya_renderTransparent
-    Address: 0x005a17e0  File: core/asgaya.cpp
-    Evidence: in_stack_ffffffc0, in_stack_ffffffc0
-    Signature: int __cdecl core_asgaya_cpp_CAsgaya_renderTransparent_FUN_005a17e0(CAsgaya *this_ptr)
     Suggested: Signature is missing stack parameters entirely
 
 --------------------------------------------------------------------------------

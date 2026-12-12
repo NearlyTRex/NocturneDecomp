@@ -5,7 +5,9 @@
 #include "core/dcamera/cameratables.h"
 #include "core/dcamera/demoncamera.h"
 #include "core/dlight/demonlight.h"
+#include "engine/2d/2d.h"
 #include "engine/drender/demonrenderer.h"
+#include "engine/matrix/matrix.h"
 #include "platform/mrglheaderprimitive.h"
 #include "platform/mrglprimitivequad.h"
 #include "platform/projectedvertex.h"
@@ -16,6 +18,7 @@
 #include <gtest/gtest.h>
 
 #include <array>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <span>
@@ -237,6 +240,24 @@ TEST_F(CBoundingBox3DShadowTest, WithoutASpotlightEveryBoxIsDrawn) {
     const CBoundingBox3D wide{.min = {.x = -100.0F, .y = -3.0F, .z = 4.0F},
                               .max = {.x = 100.0F, .y = 3.0F, .z = 6.0F}};
     EXPECT_TRUE(wide.isVisible(render_owners_));
+}
+
+// Two units tall, its centre four in front of the eye: half the screen's half-height at the
+// projection's scale, its centre taking the vertex buffer's last entry.
+TEST_F(CBoundingBox3DVisibilityTest, TheScreenSizeIsTheHeightOverTheCentresDepth) {
+    const CBoundingBox3D box{.min = {.x = -1.0F, .y = -1.0F, .z = 3.0F},
+                             .max = {.x = 1.0F, .y = 1.0F, .z = 5.0F}};
+    const float expected =
+        std::abs(2.0F / 4.0F * static_cast<float>(two_d_.getProjection().neg_half_height_fixed) /
+                 static_cast<float>(matrix_.getProjectionScale()));
+    EXPECT_FLOAT_EQ(box.getBoundingBoxScreenSize(render_owners_), expected);
+    EXPECT_EQ(vertex_buffer_.back().projected_vertex.transformed_z, 4 * 256);
+}
+
+TEST_F(CBoundingBox3DVisibilityTest, ABoxCentredBehindTheEyeIsAsBigAsCanBe) {
+    const CBoundingBox3D box{.min = {.x = -1.0F, .y = -1.0F, .z = -5.0F},
+                             .max = {.x = 1.0F, .y = 1.0F, .z = -3.0F}};
+    EXPECT_EQ(box.getBoundingBoxScreenSize(render_owners_), 99999.0F);
 }
 
 } // namespace

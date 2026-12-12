@@ -141,7 +141,7 @@ void __cdecl core_msnedit_cpp_CDemonMission_replicateActor_FUN_0053bd80(CDemonMi
     pCVar5 = &pCVar4->base;
     do {
       pCVar5 = (CDemonActor *)&(pCVar5->orient_matrix).m[0].z;
-      pCVar5[0x1b].direction_hint = 0;
+      pCVar5[0x1b].set_list_index = 0;
       pCVar5 = pCVar5;
     } while (pCVar5 != (CDemonActor *)((pCVar4->base).create_event + 0x10));
   }

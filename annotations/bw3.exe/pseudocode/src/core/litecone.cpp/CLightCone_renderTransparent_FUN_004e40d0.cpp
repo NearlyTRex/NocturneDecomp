@@ -10,12 +10,12 @@ int __cdecl core_litecone_cpp_CLightCone_renderTransparent_FUN_004e40d0(CLightCo
 
 {
   int iVar1;
-  uint *puVar2;
-  int unaff_EDI;
-  uint *puVar3;
+  CBoundingBox3D *pCVar2;
+  CBoundingBox3D *pCVar3;
   byte bVar4;
-  uint auStack_2c [4];
-  uint auStack_1c [6];
+  int skip_shadow_test;
+  CBoundingBox3D CStack_34;
+  CBoundingBox3D CStack_1c;
   
   bVar4 = 0;
   if (this_ptr->state != 0) {
@@ -23,16 +23,16 @@ int __cdecl core_litecone_cpp_CLightCone_renderTransparent_FUN_004e40d0(CLightCo
                       (g_CDemonRenderer_PTR_005f2afc);
     if (iVar1 == 0) {
       core_actor_cpp_CDemonActor_setupRenderState_FUN_004087f0(&this_ptr->base);
-      (*((this_ptr->base).vtable._ub)->getBoundingBox)(&this_ptr->base,(CBoundingBox3D *)0x0);
-      puVar2 = auStack_2c;
-      puVar3 = auStack_1c;
+      skip_shadow_test = 0;
+      (*((this_ptr->base).vtable._ub)->getBoundingBox)(&this_ptr->base,&CStack_34);
+      pCVar2 = &CStack_34;
+      pCVar3 = &CStack_1c;
       for (iVar1 = 6; iVar1 != 0; iVar1 = iVar1 + -1) {
-        *puVar3 = *puVar2;
-        puVar2 = puVar2 + (uint)bVar4 * -2 + 1;
-        puVar3 = puVar3 + (uint)bVar4 * -2 + 1;
+        (pCVar3->min).x = (pCVar2->min).x;
+        pCVar2 = (CBoundingBox3D *)((int)pCVar2 + ((uint)bVar4 * -2 + 1) * 4);
+        pCVar3 = (CBoundingBox3D *)((int)pCVar3 + ((uint)bVar4 * -2 + 1) * 4);
       }
-      iVar1 = core_box_cpp_CBoundingBox3D_isVisible_FUN_0041daf0
-                        ((CBoundingBox3D *)(auStack_1c + 2),unaff_EDI);
+      iVar1 = core_box_cpp_CBoundingBox3D_isVisible_FUN_0041daf0(&CStack_1c,skip_shadow_test);
       core_actor_cpp_CDemonActor_restoreRenderState_FUN_00408830(&this_ptr->base);
       if (iVar1 != 0) {
         core_dlight_cpp_renderConeLightGeometry_FUN_0045f5a0

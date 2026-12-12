@@ -52,7 +52,7 @@ TEST(CDeformableModelInstance, PublicInterface) {
                            SPoseData *, float, int, CDeformableModel::MotionBlendWeightFunc *)>);
     static_assert(std::is_same_v<decltype(&CDeformableModelInstance::blendBoneRotations),
                                  void (CDeformableModelInstance::*)(
-                                     common::CQuaternion4f *, float, int,
+                                     const common::CQuaternion4f &, float, int,
                                      CDeformableModel::MotionBlendWeightFunc *)>);
     static_assert(std::is_same_v<decltype(&CDeformableModelInstance::getBoneModelMatrix),
                                  common::CMatrix3x4f *(CDeformableModelInstance::*)(
@@ -78,13 +78,20 @@ TEST(CDeformableModelInstance, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CDeformableModelInstance::scalePoseDataForHierarchy),
                                  void (CDeformableModelInstance::*)(float, int)>);
     static_assert(std::is_same_v<decltype(&CDeformableModelInstance::renderWithOptions),
-                                 void (CDeformableModelInstance::*)(int, std::uint32_t, int, int)>);
+                                 void (CDeformableModelInstance::*)(int, std::uint32_t, bool, bool,
+                                                                    const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CDeformableModelInstance::skinVerticesForLOD),
                                  void (CDeformableModelInstance::*)(int)>);
     static_assert(std::is_same_v<decltype(&CDeformableModelInstance::skinAndRotateVertices),
-                                 void (CDeformableModelInstance::*)(int)>);
-    static_assert(std::is_same_v<decltype(&CDeformableModelInstance::renderPolygons),
-                                 void (CDeformableModelInstance::*)(int, int)>);
+                                 void (CDeformableModelInstance::*)(int, CDemonSet &)>);
+    static_assert(std::is_same_v<decltype(&CDeformableModelInstance::skinAndLightVertices),
+                                 void (CDeformableModelInstance::*)(int, CDemonSet &)>);
+    static_assert(
+        std::is_same_v<decltype(&CDeformableModelInstance::skinAndInitWRecip),
+                       void (CDeformableModelInstance::*)(int, const SActorRenderOwners &)>);
+    static_assert(
+        std::is_same_v<decltype(&CDeformableModelInstance::renderPolygons),
+                       void (CDeformableModelInstance::*)(int, bool, const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CDeformableModelInstance::showAllParts),
                                  void (CDeformableModelInstance::*)()>);
     static_assert(std::is_same_v<decltype(&CDeformableModelInstance::clearAllTextureSetIndices),

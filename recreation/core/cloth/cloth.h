@@ -7,6 +7,7 @@
 #include "core/dmodel/keyframedmodel.h"
 #include "core/fwd.h"
 #include "engine/fwd.h"
+#include "platform/fwd.h"
 
 #include <array>
 #include <cstddef>
@@ -40,6 +41,18 @@ struct SClothVertex {
     std::array<int, kMaxBones> bone_index{};
     std::array<common::CVector3f, kMaxBones> bone_positions{};
     std::array<float, kMaxBones> bone_weights{};
+};
+
+// A pin's join to the body it hangs from: the body's vertex nearest it at each of the model's
+// levels, and the colour the body was last lit with there, which the pin is drawn in.
+struct SClothJoin {
+    // The most levels a model has.
+    static constexpr std::size_t kMaxLods = 5;
+
+    std::array<int, kMaxLods> body_vertex{};
+    int r = 0;
+    int g = 0;
+    int b = 0;
 };
 
 // A bone of the character the cloth can't pass through: an elliptic cylinder of the two radii
@@ -86,8 +99,13 @@ public:
     void process(const common::CVector3f &position, const common::CVector3f &euler,
                  float delta_time, float floor_y, CDeformableModelInstance *model_ptr,
                  const common::CVector3f &wind);
-    int saveJoinedLight(CDeformableModelInstance *model_ptr);
-    void render(CDeformableModelInstance *deformable_model);
+    // Each pin takes the colour the renderer's buffer has for its body vertex at the level the
+    // body was last drawn at; how many pins there are. Fatal when the body wasn't drawn.
+    int saveJoinedLight(const CDeformableModelInstance &model,
+                        const engine::CDemonRenderer &renderer);
+    // The cloth drawn as transparent as the file says, and not at all when nearly clear. Joined to
+    // a body, the pins take the body's colour.
+    void render(bool joined_to_body, const SActorRenderOwners &owners);
     void grabCloth(char *bone_name, int vertex_index);
     void resetState(int vertex_index);
     void applyRotation(common::CVector3f *euler);
@@ -96,6 +114,8 @@ public:
     [[nodiscard]] std::span<const SClothVertex> getVertices() const;
     [[nodiscard]] std::span<const SClothBone> getCollideBones() const;
     [[nodiscard]] std::span<const int> getLockedVertexIndices() const;
+    // A pin's each, in the order of the locked points.
+    [[nodiscard]] std::span<const SClothJoin> getJoins() const;
     // The points from the highest down, the nearer the middle first where they are as high.
     [[nodiscard]] std::span<const int> getVertexOrder() const;
     [[nodiscard]] int getVersion() const;
@@ -118,6 +138,13 @@ private:
     void orderFromTheTop();
     // Each pin takes the bones of the nearest of the model's vertices at rest.
     void pinToModel(CDeformableModelInstance &model);
+    // Each pin's nearest vertex of the model at each of its levels, as it is posed.
+    void joinToModel(std::span<const SLodMesh> lods, const SPose &pose);
+    // The model's vertices where the points are.
+    void movePointsToModel();
+    // The polygons lit, the pins in the body's colour when joined, and drawn.
+    void lightAndDraw(std::span<const platform::SMRGLPrimitiveQuad> polygons, bool joined_to_body,
+                      int render_flags, const SActorRenderOwners &owners) const;
     // The pins where their bones now have them, and the bones the points can't pass through.
     void followBones(const CDeformableModelInstance &model);
     void applyFriction();
@@ -141,6 +168,7 @@ private:
     float transparency_ = 0.0F;
     std::vector<SClothBone> collide_bones_;
     std::vector<int> locked_vertex_indices_;
+    std::vector<SClothJoin> joins_;
     std::vector<int> vertex_order_;
     float inv_delta_time_ = 0.0F;
     float floor_y_ = 0.0F;

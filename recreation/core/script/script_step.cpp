@@ -36,7 +36,7 @@ std::string_view leadingWord(std::string_view text) {
 
 } // namespace
 
-// The original also passed each step a quarter second, which only a running command reads.
+// Each step is given a quarter second, which only a running command reads.
 // deferred: clearing the notes of dialogue missing from the database first, with the dbSay
 //   commands and startDialogLine
 // nocedit 0x0055a4b0
@@ -49,7 +49,8 @@ std::optional<CScript::SSyntaxError> CScript::validateSyntax() {
     initRuntime();
     while (next_cmd_ < parsed_lines_.size()) {
         const std::size_t index = next_cmd_;
-        if (StepResult result = step(); !result) {
+        float time_remaining = kStepSeconds;
+        if (StepResult result = step(time_remaining); !result) {
             return SSyntaxError{.line_number = parsed_lines_[index].line_number,
                                 .message = std::move(result.error())};
         }
@@ -77,7 +78,8 @@ void CScript::executeInitSection() {
     next_cmd_ = *start;
     for (int steps = 1;; ++steps) {
         const std::size_t index = next_cmd_;
-        if (StepResult result = step(); !result) {
+        float time_remaining = kStepSeconds;
+        if (StepResult result = step(time_remaining); !result) {
             const SScriptLine &line = parsed_lines_[index];
             common::displayErrorAndQuit(
                 std::format("Error processing script.\nLine: {}\nText: {}\nWhat's wrong: {}\n",
@@ -93,8 +95,9 @@ void CScript::executeInitSection() {
     next_cmd_ = resume;
 }
 
-// deferred: clearing the wait and dialogue timers and the time a message shows for, with
-//   processTimer and startDialogLine
+// No command waits.
+// deferred: clearing the dialogue's timer and the time a message shows for, with
+//   startDialogLine
 // The cameras follow the local hero, the virtual director told to choose for them.
 // deferred: following the first hero placed in an area when the local hero is in none (the
 //   decomp's netplay focus fallback), with CNetGame's sessions, which bring the other heroes
@@ -106,6 +109,7 @@ void CScript::executeInitSection() {
 // nocedit 0x0055a540
 void CScript::initRuntime() {
     next_cmd_ = 0;
+    wait_timer_.reset();
     current_message_.clear();
     focus_actor_ = owners_.mission.getHero(kLocalHero);
     focus_actor_changed_ = true;
@@ -134,15 +138,8 @@ bool CScript::takeFocusActorChanged() {
 }
 
 // The original first set a placeholder message, which every error replaces.
-// deferred: resetting the wait and dialogue timers once a command finishes, with processTimer
-//   and startDialogLine
-// deferred: running advanceLightFilter, createExplosion, deleteActor, displayBitmap,
-//   hurtCharacter, incCounter, fadeSfx, fadeAmbientSound, flagOn, flagOff, gameFlagOn,
-//   gameFlagOff, killCharacter, killHero, killSfx, lightning, playSfx, setCameraAmbient,
-//   setCounter, setGroupAmbient, setLightFilterFrame, setLeverState, setModelState, setTimer,
-//   setWeather, shakeScreen, slamModelToMotion and warpTo, the line run as event commands, with
-//   CEventList::executeCommands
-// deferred: running raise, running its event commands, with CEventList::executeCommands
+// The event list's commands, and raise's, are run by the event list, which quits for those whose
+// work it hasn't ported.
 // deferred: running allowEnemyAttack, setting whether enemies attack by its condition, with
 //   CEventList::evaluateCondition
 // deferred: running allowHeroControls, blocking the heroes' controls unless its condition holds,
@@ -160,8 +157,6 @@ bool CScript::takeFocusActorChanged() {
 // deferred: running cancelWalkTo, stopping the character's walk, or every character's in the
 //   set, with the characters' walk targets
 // deferred: running enableHealthBar, setting the character's health bar, with its health bar
-// deferred: running getTriggerActor, storing who set the trigger off in the variable, with
-//   CTrigger's triggering actor
 // deferred: running lookAt, turning the character's head, with CCharacter::setLookAtTarget
 // deferred: running movePlatform, moving the platform, with CPlatform::startMovement
 // deferred: running openDoor, holding the script until the character has the door open, with
@@ -172,13 +167,10 @@ bool CScript::takeFocusActorChanged() {
 //   from the hero, with CInventory::findItemByName and removeItem
 // deferred: running selectWeapon, cycling the hero's weapons to the class, or saying it can't,
 //   with CInventory::selectWeapon
-// deferred: running setActorVariable, storing the actor in the variable, with
-//   CEventList::setActorVariable
 // deferred: running setCharacterHealth, setting the character's health as a share of its most,
 //   with its hit points
 // deferred: setFocusActor making the actor the focus, the network camera's choice of it
 //   included, while checking too, with the scene camera
-// deferred: running setHeroTask, setting the hero's task, with CHero::setAiTask
 // deferred: setSpeaker making the character the speaker and, unless the focus is locked, the
 //   focus, or clearing the speaker, while checking too, with renderSubtitles and the scene camera
 // deferred: running setVictim, setting the enemy's victim or stopping it choosing one, with
@@ -189,7 +181,6 @@ bool CScript::takeFocusActorChanged() {
 //   walk targets
 // deferred: running walkTo, walking the character to the target, with the characters' walk
 //   targets
-// deferred: running addLightFilter, adding the filter to the light, with C3DSLight::addFilter
 // deferred: running enableCamera, enabling the camera by its condition, with
 //   CDemonSet::setCameraEnabled and CEventList::evaluateCondition
 // deferred: running switchCamera, switching to the camera for the hold time, with
@@ -204,20 +195,14 @@ bool CScript::takeFocusActorChanged() {
 // deferred: running pressButton and releaseButton, pressing or releasing the action in the
 //   hero's input and handing the controls back from the script, with the heroes' input
 // deferred: running dbSay and say, holding the script until the line is said, with
-//   processTimer and setSpeaker
+//   startDialogLine and setSpeaker
 // deferred: noting a line the dialogue database doesn't hold in the script's pick list, while
 //   checking too, with the script editor
 // deferred: running cancelCameraHold, ending the camera's hold, with the virtual director
-// deferred: running chainToMission, naming the next mission and ending this one, with
-//   CDemonMission::setMissionName
-// deferred: running clearActorVariable, clearing the variable, with
-//   CEventList::setActorVariable
 // deferred: end noting the mission's end for the helper-death fix (the decomp's
 //   helper_death.h), with CGame::runGameSession's Game Over menu
 // deferred: running fadeIn and fadeOut, holding the script until the fade finishes, with CGame's
 //   fades
-// deferred: running finishedAct and rollCredits, ending the act and the mission, with
-//   runGameSession's act completion
 // deferred: running getIniInt, reading the INI value into the counter, with CEventList's
 //   counters
 // deferred: letterbox setting the hero's controls and the script's input flag, with their
@@ -228,11 +213,11 @@ bool CScript::takeFocusActorChanged() {
 // deferred: running setIniInt, writing the INI value, with CIniFile::setInteger
 // deferred: running setSayTimeOverride, setting how long lines show for, with startDialogLine
 // deferred: running setTimeFactor, setting the game's speed, with CGame's time scale
-// deferred: running timedDisplay, showing the message for its time, with renderSubtitles and
-//   processTimer
-// deferred: running wait, holding the script for its time, with processTimer
+// deferred: running timedDisplay, showing the message for its time, with renderSubtitles
+// A command that finishes ends the wait's timer.
+// deferred: a finished command ending the dialogue's timer too, with startDialogLine
 // nocedit 0x0055a810
-CScript::StepResult CScript::step() {
+CScript::StepResult CScript::step(float &time_remaining) {
     if (next_cmd_ >= parsed_lines_.size()) {
         common::displayErrorAndQuit(
             "CScript::step - Invalid instruction pointer!\n(This is an internal script processing "
@@ -248,12 +233,16 @@ CScript::StepResult CScript::step() {
                          .running = !checking_,
                          .owners = owners_,
                          .focus = focus_actor_,
-                         .end = EScriptStepEnd::Done};
-    if (CommandResult result = stepLine(statement, index); !result) {
+                         .end = EScriptStepEnd::Done,
+                         .time_remaining = time_remaining};
+    CommandResult result = stepLine(statement, index);
+    time_remaining = statement.time_remaining;
+    if (!result) {
         return std::unexpected(result.error());
     }
     switch (statement.end) {
     case EScriptStepEnd::Done:
+        wait_timer_.reset();
         if (!checking_ && next_cmd_ >= parsed_lines_.size()) {
             return std::unexpected("Overrun past the end of the script.");
         }

@@ -1,7 +1,11 @@
 #include "common/math/vector3f.h"
 #include "common/math/vector3i.h"
 #include "core/dcamera/demoncamera.h"
+#include "core/dfont/dfont.h"
+#include "core/game/automap.h"
+#include "core/game/automapnames.h"
 #include "core/game/game.h"
+#include "core/game/gameaction.h"
 #include "core/hero/hero.h"
 #include "core/inv/inventory.h"
 #include "core/location.h"
@@ -15,13 +19,17 @@
 #include "engine/3d/3d.h"
 #include "engine/console/console.h"
 #include "engine/drender/demonrenderer.h"
+#include "engine/gamepadinput.h"
 #include "engine/pcx/pcx.h"
 #include "engine/rawinput.h"
 #include "engine/screendevice.h"
 #include "engine/special/special.h"
 #include "shape/edittool/editortools.h"
 
+#include <cstddef>
 #include <format>
+#include <utility>
+#include <vector>
 
 namespace nocturne::core {
 namespace {
@@ -50,6 +58,11 @@ constexpr float kSkippedFrameSeconds = 0.25F;
 // the pointer drawn.
 // A cinematic's skipped frame is unpaused and not drawn: the client's frame, the game processed
 // with its sounds left alone, the clock stepped a quarter second, then the server's frame.
+// After the clock, the automap is shown what the hero sees, and takes its frame (the decomp's
+// AUTOMAP). While its screen is open the world holds still; the decomp also emptied the laser
+// beams the scene had drawn, which nothing here keeps.
+// deferred: the world going on under the automap's screen in a network game, which every machine
+//   steps together, with CNetGame::initializeNetworkToHost and initializeNetworkToJoin
 // deferred: a pending sim frame's frame run so, its clock stepped by updateDT, with CNetGame's
 //   sim frames
 // deferred: the screen paint time printed while profiling, with processCheatCodes' profile mode
@@ -59,8 +72,6 @@ constexpr float kSkippedFrameSeconds = 0.25F;
 //   off in (the decomp's GOGGLES_OFF_FRAME), with the goggles
 // deferred: BW1-3's scene and static lights left undrawn while the field notes show or a puzzle is
 //   up, and the puzzle stepped before the client's frame, with CFieldNotes and CPuzzle
-// deferred: the world held still while the automap shows, its frame effects cleared instead, and
-//   the automap stepped after the clock (the decomp's AUTOMAP), with the automap
 // deferred: retail's force feedback stepped after the sound, with CForceFeedback::processEvent
 // The actors are drawn into the spotlights' maps for the next frame's scene.
 // deferred: the static lights left undrawn while the goggles are on, with the goggles
@@ -73,7 +84,9 @@ constexpr float kSkippedFrameSeconds = 0.25F;
 //   NETPLAY), with the network dialogs
 // deferred: the light view while it is on, in a window of its own (the decomp's DEBUG_WINDOW),
 //   with CDemonSet::renderLightDebugView
-// deferred: the automap (the decomp's AUTOMAP), with the automap
+// The automap's screen is drawn after the border (the decomp's AUTOMAP).
+// deferred: a closed door or another actor hiding cubes from the automap as the geometry does
+//   (the decomp's AUTOMAP asked CDemonSet::testLineOcclusion), with CDemonActor::rayIntersect
 // deferred: the performance overlay (the decomp's CHEAT_MENU), with the cheat menu
 // deferred: the camera debug's fudge target line, with processFudge
 // deferred: the camera debug's hardware renderer textures counted by size, with a renderer report
@@ -116,10 +129,13 @@ void CGame::processFrame(const SGameSessionOwners &session) {
     if (is_paused) {
         slewLocalHero(session);
     } else {
-        process(session);
+        if (!session.automap.isOpen()) {
+            process(session);
+        }
         session.sound.process(getSoundScene(session), delta_time_float_);
     }
     updateDT();
+    processAutomap(session);
     session.net_game.processServerFrame();
     session.set.renderStaticLights();
     static_cast<void>(session.renderer.setRenderAlpha(kOpaque));
@@ -127,6 +143,59 @@ void CGame::processFrame(const SGameSessionOwners &session) {
     if (external) {
         owners_.screen.closeScreenDevice();
     }
+}
+
+// The automap keeps what the hero sees whether or not its screen is on; the screen stays shut
+// with the option off, while paused and once the hero is dead.
+void CGame::processAutomap(const SGameSessionOwners &session) {
+    const common::CVector3f &position = session.mission.getLocalHero()->getLocation().position;
+    session.automap.reveal(position);
+    const bool blocked = automap == 0 || is_paused || isLocalHeroDead(session);
+    session.automap.process(getAutomapControls(), blocked, position, delta_time_float_, map_zoom);
+}
+
+SAutomapControls CGame::getAutomapControls() const {
+    return SAutomapControls{.map = isActionHeld(EGameAction::Map),
+                            .recentre = isActionHeld(EGameAction::Run),
+                            .strafe_left = isActionHeld(EGameAction::StrafeLeft),
+                            .strafe_right = isActionHeld(EGameAction::StrafeRight),
+                            .turn_left = isActionHeldOnKeyboard(EGameAction::Left),
+                            .turn_right = isActionHeldOnKeyboard(EGameAction::Right),
+                            .walk = isActionHeld(EGameAction::Walk),
+                            .backup = isActionHeld(EGameAction::Backup),
+                            .zoom_in = isActionHeld(EGameAction::NextWeapon),
+                            .zoom_out = isActionHeld(EGameAction::PrevWeapon),
+                            .brighten = isActionHeld(EGameAction::Fire),
+                            .darken = isActionHeld(EGameAction::Draw),
+                            .legend = isActionHeld(EGameAction::ItemDesc),
+                            .axes = owners_.gamepad.getAxes()};
+}
+
+// The way the local hero faces is its own forward, turned by its orientation.
+SAutomapView CGame::getAutomapView(const SGameSessionOwners &session) const {
+    CHero &hero = *session.mission.getLocalHero();
+    common::CVector3f ahead{.x = 0.0F, .y = 0.0F, .z = 1.0F};
+    common::CVector3f forward;
+    hero.transformVector(&forward, &ahead);
+    std::vector<CHero *> party;
+    party.reserve(CDemonMission::kMaxHeroes);
+    for (std::size_t i = 0; i < CDemonMission::kMaxHeroes; ++i) {
+        party.push_back(session.mission.getHero(i));
+    }
+    return SAutomapView{.width = owners_.screen.getWindowWidth(),
+                        .height = owners_.screen.getWindowHeight(),
+                        .position = hero.getLocation().position,
+                        .forward = forward,
+                        .hero = &hero,
+                        .actors = session.set.getActors(),
+                        .party = std::move(party),
+                        .text = getAutomapText({.content = owners_.content,
+                                                .messages = session.messages,
+                                                .gamepad = owners_.gamepad,
+                                                .bindings = controls,
+                                                .font = owners_.fonts.getThemeFont(),
+                                                .mission = session.mission.getMissionName(),
+                                                .legend = session.automap.getLegend()})};
 }
 
 // The click places the hero where the scene's depth puts the pointer, facing as it was.
@@ -163,6 +232,9 @@ void CGame::renderFrame(const SGameSessionOwners &session) {
     }
     session.mission.getLocalHero()->getInventory().renderAllItems(getInventoryHud(session));
     drawScreenBorder();
+    if (session.automap.isOpen()) {
+        session.automap.render(owners_.two_d, getAutomapView(session));
+    }
     captureDebugMovieFrame();
     static_cast<void>(owners_.three_d.setRenderAlpha(kOpaque));
     session.script.renderSubtitles(getScriptScreen(session));

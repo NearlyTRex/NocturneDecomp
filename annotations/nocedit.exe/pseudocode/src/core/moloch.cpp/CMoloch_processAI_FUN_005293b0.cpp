@@ -78,7 +78,7 @@ void __cdecl core_moloch_cpp_CMoloch_processAI_FUN_005293b0(CMoloch *this_ptr,fl
                               ((CDemonActor *)g_HeroActors[iVar2]);
       iVar6 = core_path_cpp_CPathMap_findPathWithRetry_FUN_00547d00
                         (this_ptr_00,&(this_ptr->base).base.base.location.position,&CStack_68,
-                         (this_ptr->base).base.base.direction_hint);
+                         (this_ptr->base).base.base.set_list_index);
       if (iVar6 != 0) {
         fVar1 = core_actor_cpp_normalizeAngleToPi_FUN_0040cd70
                           (CStack_68.y - (this_ptr->base).base.base.orient.vec.y);

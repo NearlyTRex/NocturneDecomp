@@ -15,8 +15,8 @@ namespace {
 
 } // namespace
 
-int CHero::canLookAt() {
-    notPorted("canLookAt");
+int CHero::isInMotion() {
+    notPorted("isInMotion");
 }
 
 int CHero::testCylinderCollision(SCollisionReturnInfo * /*collision_info*/, float /*tolerance*/) {
@@ -27,10 +27,6 @@ int CHero::testLineIntersection(common::CVector3f * /*line_start*/,
                                 common::CVector3f * /*line_end*/,
                                 common::CVector3f * /*out_intersection_point*/) {
     notPorted("testLineIntersection");
-}
-
-CPathMap *CHero::getPathMap() {
-    notPorted("getPathMap");
 }
 
 void CHero::kill(int /*damage_type*/, common::CVector3f * /*damage_direction*/,
@@ -52,10 +48,6 @@ int CHero::canBeGrabbed(CDemonActor * /*grabber*/, int /*grab_type*/) {
 
 int CHero::getGrabbed(CDemonActor * /*grabber*/, int /*grab_type*/) {
     notPorted("getGrabbed");
-}
-
-void CHero::releaseFromGrab() {
-    notPorted("releaseFromGrab");
 }
 
 void CHero::createDefaultWeapon() {

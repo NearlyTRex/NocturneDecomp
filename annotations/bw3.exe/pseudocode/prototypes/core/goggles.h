@@ -47,7 +47,7 @@ ECollisionType __cdecl CGoggles::getCollisionType(CGoggles *this_ptr,SCollisionI
 
 // Original: core_goggles.cpp_CGoggles_getBoundingBox_FUN_004cc840
 // Address: 004cc840
-CBoundingBox3D * __cdecl CGoggles::getBoundingBox(CGoggles *this_ptr,CBoundingBox3D *out_box);
+CBoundingBox3D * __stack_esi CGoggles::getBoundingBox(CGoggles *this_ptr,CBoundingBox3D *out_box);
 
 // Original: core_goggles.cpp_CGoggles_dtor_FUN_004cc880
 // Address: 004cc880

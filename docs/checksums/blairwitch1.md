@@ -1,0 +1,65 @@
+# Blair Witch Volume 1: Rustin Parr
+
+The English retail release, `2000-en-blairwitch1-1.00.50` in `recreation/data/releases/`. See
+[checksums.md](../checksums.md) for what the columns mean.
+
+## Disc
+
+The US release, one disc (volume label `010111_1138`).
+
+| Image | Size | CRC32 | MD5 | SHA-1 |
+|---|--:|---|---|---|
+| `Blair Witch Volume 1 - Rustin Parr (USA).iso` | 649,717,760 | `eec96c80` | `8f6fb03934ba2f1b6eeb37128334d56c` | `637bb7d70b1c478560a94ac0b245e3e39a190f22` |
+
+## Executables and DLLs
+
+| File | Size | Version | MD5 | SHA-256 |
+|---|--:|---|---|---|
+| `nocturne.exe` | 2,380,288 | 1.00.50 | `d9275a1f1373cef40ca44436d2f12275` | `c30b8ba37ea7a2aae2375e18d07ea6bef8ff20cbb01b980c6192a4175123719f` |
+| `tridx7.dll` | 112,128 | — | `e55edd67494aadaffedcd66818be4066` | `676fd68b1841132d50c81c5aac3fdcc482f57ccc260ceabe11676cdf3782b1cc` |
+
+## PODs
+
+| POD | Size | MD5 | XXH3-128 |
+|---|--:|---|---|
+| `AZCABINSET.POD` | 13,693,872 | `30f323f5ff4b5c7b792dc0e2f31a35bc` | `66ca40206bb2d8574434c932b3770b0d` |
+| `AZLOOPSET.POD` | 29,030,739 | `ce71d3ae7f77ef4d211d0f6775320d7d` | `ac97851c0968c52548cab352827cdbbe` |
+| `BLAIRENEMY.POD` | 41,867,987 | `9f9f660ddbf7bad267e66fc427c39c27` | `a837bd1d1850b0effebe7d777e6e9b9b` |
+| `BLAIRHERO.POD` | 5,066,704 | `7e7d7c5044c2c28c6c7cccd282fab76d` | `1b336b56554ca20c70e53c897c4c7b40` |
+| `BLAIRNPC.POD` | 14,058,040 | `51ceed80efbc6122a8c3c38f14aee62e` | `3e28dda9c97b962d01384ac14980b183` |
+| `BURKTOWNSET.POD` | 52,043,097 | `1d324bfe3b66825ff3830db82249a1b0` | `fad735c97b6acccd2e8f7cc73c4a45c7` |
+| `BWBITMAP.POD` | 12,675,131 | `0f3d1647c5c93dfc7b09c62569b0ca4f` | `caba99a39c22c1e9fcc497d6d7d776a4` |
+| `CHECKINROOMSET.POD` | 6,494,336 | `fd6bd48e46606d345b00406eda218721` | `0163ff105f40fc484f5dee46bcf42050` |
+| `CHINSIDESET.POD` | 10,880,573 | `653344a5e6cdd1a1f7f9b88a8f2016db` | `5f28833249c62ba6272bd701edb7e3e2` |
+| `CHOONLOOPSET.POD` | 24,737,296 | `8f3fb61c7ccf27ef2eb699a5156633f9` | `c25d5c51da2b7c1dc6ff29c33f85e5b1` |
+| `DKPLOOPSET.POD` | 24,711,846 | `eb015a555db8e89501976115bc3042a1` | `dc52999608f18394ffd74f14b1000dea` |
+| `DNINSIDESET.POD` | 10,634,284 | `e973b311196a0180273e3cf757de2961` | `8454d8cfe98fa3cb32354e2d3ae12ad9` |
+| `ENG_DB.POD` | 733,034 | `ab86998a49e314f193774a0c99eaefbb` | `0e1b6549b6fe96bf843508500021f6e8` |
+| `ENGLISH.POD` | 36,868,965 | `247c22081b7ba05aa11dd7c5658bc90d` | `ffccba29a8dd0ef0633986e05d127b7c` |
+| `EXECROOMSET.POD` | 24,498,639 | `28cf9e50d4866c70194be25bb172d6c3` | `a3b76562a022900663c040c50a5533dc` |
+| `FIELDNOTES.POD` | 9,583,571 | `0800a4bafd3868d307920b0e2d96b5d8` | `2cc6f06c5226f96f75930b6238f983c2` |
+| `Forestmsn.pod` | 5,842,746 | `91f207914c5ca3f96802ff5b86fe267f` | `b084f96cb46c6d5822122bf746170abf` |
+| `GEN2LOOPSET.POD` | 16,959,337 | `a3c743598aa4ea76e7bf48dd9443bc6c` | `595eb0bd3483495c56fdbbbbfc9c823a` |
+| `GEN3LOOPSET.POD` | 17,285,801 | `f515235f784f19bdf1abb443fbb08b04` | `06ff04771b59e6b069d5cdab427fcd37` |
+| `GENLOOPSET.POD` | 23,817,716 | `95f4cfa31b266190ed68d13061f96cc1` | `667d6ddea8acec6fed46d8feb97f199b` |
+| `GSTRINSIDESET.POD` | 7,417,235 | `69fa37a262e595c48175894abcfec0a6` | `6e9d7c0c1e30d84b8328012441aa4bbf` |
+| `Hqbwmsn.pod` | 2,842,890 | `6e9e1dc923de3e15eb024ec496b7eba2` | `6be065d44020eaddf42b3d90ee37e976` |
+| `HQBWSET.POD` | 25,196,299 | `45f57831d5467a5057327b824e32e6a6` | `8ef12560e955fa43e44d8c8bd7c6accb` |
+| `LIBINSIDESET.POD` | 7,593,998 | `9df59558a39b849c3eaf0630630bfdda` | `25f7d8891d3f1810fa813ee2cf9099d2` |
+| `M1INSIDESET.POD` | 7,185,272 | `3df1575b740e552cc45d6a518e408448` | `ecd265566618d519e751189b067dc9a0` |
+| `M2INSIDESET.POD` | 11,341,454 | `a05d16c60edc69feb20dcf2768e9296e` | `203dead92046eb7429495cc70c0d9cbb` |
+| `music.pod` | 89,122,629 | `d5c1a8d700a3dd408b1fedf9e0ce8057` | `670bcd9a2f8e56e8b8ed1f1ce4e3f549` |
+| `NEVLOOPSET.POD` | 21,565,170 | `82cfb2a380ca82a6104e06ae3f25e005` | `246044611373b1ab7ccd33d165618c31` |
+| `NEVURGIVNSET.POD` | 21,726,443 | `1ad818ada4f8b83acfcd94f04015ad8f` | `7735d5975b3090bf19ef57befe76554f` |
+| `NPINSIDESET.POD` | 9,006,126 | `858163fc6fafa7d21d27ad320a749a52` | `c85376635bf305eefcc82f6c0acc511e` |
+| `PARRHOUSESET.POD` | 12,956,021 | `1b3719fb8529eaba0d2a73c079923a6d` | `ece950a3ce067defb071d329c4b8b28d` |
+| `PARRLOOPSET.POD` | 25,703,972 | `411fca48456db5830137a135ceb8d003` | `10bafa01dce788a094536b4b31f3b992` |
+| `POINSIDESET.POD` | 3,424,595 | `2755c2e192f3bb286a5d0824416b846e` | `b5de64cbd148dde4cae651de0095036c` |
+| `RWHOUSESET.POD` | 23,542,769 | `df307c474bbded6203226b09611a561c` | `64fc0a138e64b8f8ff159f5bd0875815` |
+| `SCHINSIDESET.POD` | 7,852,403 | `f8aaede0fccd56378904ba96c23f0157` | `933e66eeb9e1e808ac6b4d07b325c2bd` |
+| `SKELETON.POD` | 14,408,918 | `60c9b2915ecbaa882cd3b53ca36c1f69` | `ef142da68abed49b96e73963924f4dc1` |
+| `SOUND.POD` | 205,137,953 | `ce1922f8ee8b69a7327e8ee3cfe298bd` | `30e3ba122e1ff8bd7b670033fb36eb43` |
+| `STARTUP.POD` | 42,156,958 | `0258062098326dc3fb6e10aea3d8f452` | `2e688f8aab3fa9d0a920c1d17c540692` |
+| `THALLINSIDESET.POD` | 13,643,555 | `c86ac74e6d4660589632b41be7d619cf` | `50ff68ac1d56e5a6c6e3f75ed63155f8` |
+| `TOWNLOOPSET.POD` | 26,077,332 | `0133a99c16bf892eef4c4be66e4da241` | `f9cacd584389ae87f460e4598745ff9b` |
+| `Townmsn.pod` | 11,979,163 | `0252efe3500c7b401025dcf6e79d6253` | `ce6b94f6ff68896835ab4eac9df96beb` |

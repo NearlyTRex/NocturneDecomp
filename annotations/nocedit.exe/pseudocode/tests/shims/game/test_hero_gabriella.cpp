@@ -171,7 +171,7 @@ CGasMask *gas_mask(CGabriella *g, bool wanted) {
     std::memset(m, 0, sizeof(*m));
     give_class(&m->base, &g_CGasMaskClassInfo);
     m->carrier = wanted ? &g->base.base.base : nullptr;
-    g->base.inventory.light_gun_ptr = (CLightGun *)m;
+    g->base.inventory.gas_mask_ptr = m;
     return m;
 }
 
@@ -1454,7 +1454,7 @@ NOCTURNE_TEST(the_gas_mask_goes_on_and_comes_off) {
     CHECK_EQ(wearing, 0);
 
     // With no mask in the inventory there is nothing to want.
-    g->base.inventory.light_gun_ptr = nullptr;
+    g->base.inventory.gas_mask_ptr = nullptr;
     nocturne_hero_gabriella_mask_tick(g, 0.1f);
     CHECK_EQ(wearing, 0);
 

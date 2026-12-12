@@ -113,7 +113,7 @@ LAB_00557a94:
   }
   iVar2 = core_path_cpp_CPathMap_findPathWithRetry_FUN_00547d00
                     (this_ptr_00,&(this_ptr->base).base.base.location.position,&CStack_54,
-                     (this_ptr->base).base.base.direction_hint);
+                     (this_ptr->base).base.base.set_list_index);
   if (iVar2 != 0) {
     fStack_18 = core_actor_cpp_normalizeAngleToPi_FUN_0040cd70
                           (CStack_54.y - (this_ptr->base).base.base.orient.vec.y);

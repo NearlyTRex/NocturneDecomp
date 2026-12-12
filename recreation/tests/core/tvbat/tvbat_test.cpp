@@ -27,7 +27,8 @@ TEST(CTVBat, Constructors) {
 TEST(CTVBat, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CTVBat::setup), void (CTVBat::*)()>);
     static_assert(std::is_same_v<decltype(&CTVBat::process), void (CTVBat::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CTVBat::renderOpaque), int (CTVBat::*)()>);
+    static_assert(std::is_same_v<decltype(&CTVBat::renderOpaque),
+                                 int (CTVBat::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CTVBat::getBoundingBox),
                                  CBoundingBox3D *(CTVBat::*)(CBoundingBox3D *)>);
     static_assert(std::is_same_v<decltype(&CTVBat::getCollisionType),

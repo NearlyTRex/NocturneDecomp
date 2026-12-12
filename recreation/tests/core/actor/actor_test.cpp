@@ -8,6 +8,7 @@
 #include "core/baron/baron.h"
 #include "core/baron/baronweapon.h"
 #include "core/barrier/barrier.h"
+#include "core/battery/battery.h"
 #include "core/boxactor/boxactor.h"
 #include "core/charactr/character.h"
 #include "core/colonel/colonel.h"
@@ -38,12 +39,16 @@
 #include "core/weapon/weapon.h"
 #include "core/werewolf/werewolf.h"
 #include "core/zombie/zombie.h"
+#include "tests/mocks/core/fakeactormission.h"
+#include "tests/mocks/core/fakeactorset.h"
 #include "tests/mocks/core/gameparts.h"
+#include "tests/mocks/core/mockactorsounds.h"
 #include "tests/mocks/core/mockdeformablemodels.h"
 #include "tests/mocks/core/mockeventconditions.h"
 #include "tests/mocks/core/mockkeyframedmodels.h"
 #include "tests/mocks/core/testactor.h"
 #include "tests/mocks/engine/mockgameclock.h"
+#include "tests/mocks/sound/mocksfxplayer.h"
 
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
@@ -68,8 +73,13 @@ TEST(CActor, IsConcrete) {
 
 TEST(CActor, Constructors) {
     static_assert(
-        std::is_constructible_v<CActor, const CGame &, common::CWatcomRandom &, IDeformableModels &,
-                                IKeyFramedModels &, IEventConditions &>);
+        std::is_constructible_v<CActor, CGame &, common::CWatcomRandom &, IDeformableModels &,
+                                IKeyFramedModels &, IEventConditions &, IActorSet &,
+                                IActorMission &, sound::ISfxPlayer &, IActorSounds &>);
+    static_assert(
+        !std::is_constructible_v<
+            CActor, const CGame &, common::CWatcomRandom &, IDeformableModels &, IKeyFramedModels &,
+            IEventConditions &, IActorSet &, IActorMission &, sound::ISfxPlayer &, IActorSounds &>);
 }
 
 TEST(CActor, PublicInterface) {
@@ -81,6 +91,7 @@ TEST(CActor, PublicInterface) {
                                  float (CActor::*)(float, float)>);
     static_assert(std::is_same_v<decltype(&CActor::getRandomInt), int (CActor::*)(int, int)>);
     static_assert(std::is_same_v<decltype(&CActor::randomChance), int (CActor::*)(float)>);
+    static_assert(std::is_same_v<decltype(&CActor::getSimRand), int (CActor::*)()>);
     static_assert(std::is_same_v<decltype(&CActor::registerActorClass),
                                  void (CActor::*)(const CDemonActorType &)>);
     static_assert(std::is_same_v<decltype(&CActor::getActorClassByName),
@@ -98,11 +109,29 @@ protected:
     ::testing::NiceMock<MockDeformableModels> models_;
     ::testing::NiceMock<MockKeyFramedModels> keyframed_models_;
     ::testing::NiceMock<MockEventConditions> actor_events_;
-    CActor actor_{game_, crt_, models_, keyframed_models_, actor_events_};
+    CFakeActorSet actor_set_;
+    CFakeActorMission actor_mission_;
+    ::testing::NiceMock<sound::MockSfxPlayer> actor_sfx_;
+    ::testing::NiceMock<MockActorSounds> actor_sounds_;
+    CActor actor_{game_,      crt_,           models_,    keyframed_models_, actor_events_,
+                  actor_set_, actor_mission_, actor_sfx_, actor_sounds_};
 };
 
 TEST_F(CActorRegistryTest, TheActorsItMakesFindTheirModelsInWhatItWasGiven) {
     EXPECT_EQ(&actor_.getModels(), &models_);
+}
+
+TEST_F(CActorRegistryTest, TheActorsItMakesFindTheSetTheyAreInInWhatItWasGiven) {
+    EXPECT_EQ(&actor_.getSet(), &actor_set_);
+}
+
+TEST_F(CActorRegistryTest, TheActorsItMakesFindTheMissionTheyAreInInWhatItWasGiven) {
+    EXPECT_EQ(&actor_.getMission(), &actor_mission_);
+}
+
+TEST_F(CActorRegistryTest, TheActorsItMakesPlayTheirSoundsInWhatItWasGiven) {
+    EXPECT_EQ(&actor_.getSfx(), &actor_sfx_);
+    EXPECT_EQ(&actor_.getSounds(), &actor_sounds_);
 }
 
 TEST_F(CActorRegistryTest, ThePortedClassesAreRegistered) {
@@ -141,7 +170,8 @@ TEST_F(CActorRegistryTest, ThePortedClassesAreRegistered) {
     EXPECT_EQ(actor_.getActorClassByName("CGhoul"), &CGhoul::kType);
     EXPECT_EQ(actor_.getActorClassByName("CFlame"), &CFlame::kType);
     EXPECT_EQ(actor_.getActorClassByName("CLightGun"), &CLightGun::kType);
-    EXPECT_EQ(actor_.getActorClassCount(), 35U);
+    EXPECT_EQ(actor_.getActorClassByName("CBattery"), &CBattery::kType);
+    EXPECT_EQ(actor_.getActorClassCount(), 36U);
 }
 
 TEST_F(CActorRegistryTest, EachHeroIsMadeWithItsOwnModel) {
@@ -217,7 +247,12 @@ protected:
     ::testing::NiceMock<MockDeformableModels> models_;
     ::testing::NiceMock<MockKeyFramedModels> keyframed_models_;
     ::testing::NiceMock<MockEventConditions> actor_events_;
-    CActor actor_{game_, crt_, models_, keyframed_models_, actor_events_};
+    CFakeActorSet actor_set_;
+    CFakeActorMission actor_mission_;
+    ::testing::NiceMock<sound::MockSfxPlayer> actor_sfx_;
+    ::testing::NiceMock<MockActorSounds> actor_sounds_;
+    CActor actor_{game_,      crt_,           models_,    keyframed_models_, actor_events_,
+                  actor_set_, actor_mission_, actor_sfx_, actor_sounds_};
 };
 
 TEST_F(CActorTest, OutsideASimFrameDrawsFromTheCrtStream) {
@@ -248,6 +283,19 @@ TEST_F(CActorTest, ACosmeticDrawComesOffTheCrtStreamEvenInASimFrame) {
     inSimFrame(1);
     EXPECT_EQ(actor_.getCosmeticFloatFromRange(0.0F, 10.0F), 5.13870668F);
     EXPECT_EQ(actor_.getRandomFloatFromRange(-1.0F, 1.0F), -0.625465631F);
+}
+
+TEST_F(CActorTest, TheSimulationsRandOutsideASimFrameIsTheCrts) {
+    common::CWatcomRandom fresh;
+    EXPECT_EQ(actor_.getSimRand(), fresh.rand());
+}
+
+// From seed 1 the sim stream's next is 0x2ff0be, kept within rand's range.
+TEST_F(CActorTest, TheSimulationsRandInASimFrameComesOffTheSimStream) {
+    inSimFrame(1);
+    EXPECT_EQ(actor_.getSimRand(), 0x70be);
+    common::CWatcomRandom untouched;
+    EXPECT_EQ(crt_.rand(), untouched.rand());
 }
 
 TEST_F(CActorTest, AReversedRangeDrawsFromTheMaximumDown) {

@@ -15,20 +15,8 @@ namespace {
 
 } // namespace
 
-int CHealthItem::renderOpaque() {
-    notPorted("renderOpaque");
-}
-
-ECollisionType CHealthItem::getCollisionType(SCollisionInfo * /*collision_info*/) {
-    notPorted("getCollisionType");
-}
-
 void CHealthItem::onPickup(CDemonActor * /*owner*/) {
     notPorted("onPickup");
-}
-
-int CHealthItem::canPickup(CDemonActor * /*picker*/) {
-    notPorted("canPickup");
 }
 
 } // namespace nocturne::core

@@ -16,6 +16,9 @@ namespace nocturne::core {
 class CTestActor : public CDemonActor {
 public:
     explicit CTestActor(const CDemonActorType &type) : type_(type) {}
+    // One that plays its sounds, and looks for its ground, where the classes do.
+    CTestActor(const CDemonActorType &type, const CActor &classes)
+        : CDemonActor(classes), type_(type) {}
 
     [[nodiscard]] const CDemonActorType &getActorType() const override {
         return type_;
@@ -48,6 +51,13 @@ public:
     void onProcess(std::function<void(float)> on_process) {
         on_process_ = std::move(on_process);
     }
+
+    // The path map kept at it, none unless a test gives it one.
+    [[nodiscard]] CPathMap *getPathMap() override {
+        return path_map;
+    }
+
+    CPathMap *path_map = nullptr;
 
     using CDemonActor::setProcessDisabled;
     using CDemonActor::setProcessOrder;
@@ -90,12 +100,13 @@ public:
     }
 
     // Without one, the actor draws nothing opaque or tinted, as every actor does.
-    int renderOpaque() override {
-        return on_render_opaque_ ? on_render_opaque_() : CDemonActor::renderOpaque();
+    int renderOpaque(const SActorRenderOwners &owners) override {
+        return on_render_opaque_ ? on_render_opaque_() : CDemonActor::renderOpaque(owners);
     }
 
-    int renderTransparent() override {
-        return on_render_transparent_ ? on_render_transparent_() : CDemonActor::renderTransparent();
+    int renderTransparent(const SActorRenderOwners &owners) override {
+        return on_render_transparent_ ? on_render_transparent_()
+                                      : CDemonActor::renderTransparent(owners);
     }
 
     void onRenderOpaque(std::function<int()> on_render_opaque) {

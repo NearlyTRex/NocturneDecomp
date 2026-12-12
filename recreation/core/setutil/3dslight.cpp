@@ -11,6 +11,7 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <format>
 #include <memory>
 #include <span>
 #include <utility>
@@ -186,6 +187,26 @@ void C3DSLight::placeLight(CDemonLight &light) const {
 
 std::span<CDemonFilter *const> C3DSLight::getFilters() const {
     return filters_;
+}
+
+// The original wrote before its lists for a light whose file gave a count below none; here the
+// filter is its first.
+// nocedit 0x00586fa0
+// nocturne 0x00515710
+// bw1 0x0055d490
+// bw2 0x0053bbc0
+// bw3 0x00542e50
+void C3DSLight::addFilter(std::string_view filter_name, float duration, int filter_mode,
+                          CFilterCache &filter_cache) {
+    if (filter_count_ >= kMaxFilters) {
+        common::displayErrorAndQuit(
+            std::format("C3DSLight::addFilter - too many filters (max is {})", kMaxFilters));
+    }
+    filter_names_.emplace_back(filter_name);
+    filter_durations_.push_back(duration);
+    filter_indices_.push_back(filter_mode);
+    filters_.push_back(filter_cache.getFilter(filter_name, blend_filter_));
+    filter_count_ = static_cast<int>(filters_.size());
 }
 
 // Each filter's duration, index and name; before 16 a filter had no index, and gets 0.

@@ -12,7 +12,7 @@ int __cdecl core_stranger_cpp_CStranger_renderOpaque_FUN_005c3150(CStranger *thi
 {
   CDemonActor *pCVar1;
   CWeapon *pCVar2;
-  CLightGun *pCVar3;
+  CGasMask *pCVar3;
   bool bVar4;
   int iVar5;
   float fVar6;
@@ -153,7 +153,7 @@ LAB_005c336f:
 LAB_005c33d7:
   if ((((this_ptr->base).is_wearing_gas_mask != 0) &&
       ((this_ptr->base).base.model.part_data.visibility_flags[g_StrangerIndices[0x16]] != 0)) &&
-     (pCVar3 = (this_ptr->base).inventory.light_gun_ptr, pCVar3 != (CLightGun *)0x0)) {
+     (pCVar3 = (this_ptr->base).inventory.gas_mask_ptr, pCVar3 != (CGasMask *)0x0)) {
     core_actor_cpp_CDemonActor_setupRenderState_FUN_00408b00((CDemonActor *)this_ptr);
     if ((this_ptr->base).is_wearing_gas_mask == 2) {
       local_88.z = 0.0;
@@ -193,7 +193,7 @@ LAB_005c33d7:
     engine_drender_cpp_CDemonRenderer_applyScaledTransform_FUN_0048c4f0
               (g_CDemonRendererPtr2,&local_40,&local_4c);
     core_dmodel_cpp_CKeyFramedModelInstance_prepareForRendering_FUN_00478d20
-              (&(pCVar3->base).model,0.0,-1);
+              (&pCVar3->model,0.0,-1);
     engine_drender_cpp_CDemonRenderer_matrixPop_FUN_0048c640(g_CDemonRendererPtr2);
     core_actor_cpp_CDemonActor_restoreRenderState_FUN_00408b40((CDemonActor *)this_ptr);
   }

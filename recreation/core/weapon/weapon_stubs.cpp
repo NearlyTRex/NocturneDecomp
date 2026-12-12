@@ -15,24 +15,8 @@ namespace {
 
 } // namespace
 
-void CWeapon::process(float /*delta_time*/) {
-    notPorted("process");
-}
-
-int CWeapon::renderOpaque() {
-    notPorted("renderOpaque");
-}
-
-ECollisionType CWeapon::getCollisionType(SCollisionInfo * /*collision_info*/) {
-    notPorted("getCollisionType");
-}
-
 void CWeapon::onPickup(CDemonActor * /*owner*/) {
     notPorted("onPickup");
-}
-
-int CWeapon::canPickup(CDemonActor * /*picker*/) {
-    notPorted("canPickup");
 }
 
 void CWeapon::pickup(CDemonActor * /*carrier*/) {

@@ -6,49 +6,43 @@
 
 #include "nocturne.h"
 
-/* WARNING: Type propagation algorithm not settling */
-
 int __cdecl core_prye_cpp_CPrye_canReachPickup_FUN_005267c0(CPrye *this_ptr,CDemonActor *item,int pickup_type,float *best_distance)
 
 {
   float fVar1;
   int iVar2;
-  uint *puVar3;
+  CBoundingBox3D *pCVar3;
   int iVar4;
-  uint *puVar5;
+  float *pfVar5;
   byte bVar6;
   float afStackY_1108 [1002];
-  CBoundingBox3D *in_stack_fffffea8;
   CVector3f *input_local_point;
+  float in_stack_fffffea8;
+  CVector3f *in_stack_fffffeac;
   float fStack_150;
   float fStack_14c;
   float fStack_148;
   float fStack_144;
-  float fStack_140;
-  float fStack_13c;
+  CBoundingBox3D CStack_140;
   CVector3f CStack_120;
-  float fStack_114;
-  float afStack_110 [4];
+  float afStack_114 [4];
+  float fStack_104;
   float fStack_100;
   float fStack_fc;
-  float fStack_f8;
-  float fStack_f4;
   byte auStack_f0 [8];
   float afStack_e8 [4];
   float fStack_d8;
   float afStack_d4 [7];
   uint uStack_b8;
   uint uStack_b4;
-  float afStack_b0 [7];
-  float fStack_94;
-  CVector3f CStack_90;
-  CVector3f CStack_84;
-  uint uStack_78;
-  float fStack_6c;
-  float afStack_68 [4];
-  float fStack_58;
-  CVector3f CStack_54;
-  CVector3f CStack_48;
+  float afStack_b0 [6];
+  CVector3f CStack_98;
+  CVector3f CStack_8c;
+  float afStack_80 [4];
+  float afStack_70 [4];
+  float fStack_60;
+  CVector3f CStack_5c;
+  CVector3f CStack_50;
   CVector3f CStack_3c;
   float fStack_30;
   float afStack_2c [7];
@@ -105,7 +99,7 @@ int __cdecl core_prye_cpp_CPrye_canReachPickup_FUN_005267c0(CPrye *this_ptr,CDem
     uStack_b8 = 0x40400000;
     uStack_b4 = 0x40000000;
     afStack_d4[6] = 0.0;
-    if (afStack_b0 + 3 != afStack_d4 + 6) {
+    if (afStack_b0 + 3 != afStack_e8 + 0xb) {
       afStack_b0[5] = 2.0;
       afStack_b0[4] = 3.0;
       afStack_b0[3] = 0.0;
@@ -120,24 +114,26 @@ int __cdecl core_prye_cpp_CPrye_canReachPickup_FUN_005267c0(CPrye *this_ptr,CDem
        (iVar2 = (*((item->vtable)._ub)->canPickup)(item,(CDemonActor *)this_ptr), iVar2 == 4)) {
       core_actor_cpp_CDemonActor_worldToLocalPoint_FUN_00408bf0
                 (item,&(this_ptr->base).base.base.location.position,(CVector3f *)auStack_f0);
+      in_stack_fffffeac = &CStack_3c;
       CStack_3c.x = (float)auStack_f0._0_4_;
       *(float *)((int)&CStack_3c + (uint)bVar6 * -8 + 4) = afStack_e8[(uint)bVar6 * -2 + -1];
       *(float *)((int)&CStack_3c + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8) =
            afStack_e8[(uint)bVar6 * -2 + (uint)bVar6 * -2];
-      in_stack_fffffea8 = (CBoundingBox3D *)0x526b17;
-      core_vecdir_cpp_convertDirectionVectorToEulerAngles_FUN_00576250(&CStack_3c,&CStack_120);
+      in_stack_fffffea8 = 7.568927e-39;
+      core_vecdir_cpp_convertDirectionVectorToEulerAngles_FUN_00576250
+                (in_stack_fffffeac,&CStack_120);
       fStack_30 = CStack_120.x;
-      afStack_2c[(uint)bVar6 * -2] = *(float *)((int)&CStack_120 + (uint)bVar6 * -8 + 4);
+      afStack_2c[(uint)bVar6 * -2] = afStack_114[(uint)bVar6 * -2 + -2];
       afStack_2c[(uint)bVar6 * -2 + (uint)bVar6 * -2 + 1] =
-           *(float *)((int)&CStack_120 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8);
+           afStack_114[(uint)bVar6 * -2 + (uint)bVar6 * -2 + -1];
       if ((float)20 < ABS(afStack_2c[0])) {
         return 0;
       }
     }
-    CStack_84.y = 0.0;
-    CStack_84.z = 3.0;
-    uStack_78 = 0x40000000;
-    if (afStack_b0 + 3 != &CStack_84.y) {
+    afStack_80[0] = 0.0;
+    afStack_80[1] = 3.0;
+    afStack_80[2] = 2.0;
+    if (afStack_b0 + 3 != afStack_80) {
       afStack_b0[4] = 3.0;
       afStack_b0[5] = 2.0;
       afStack_b0[3] = 0.0;
@@ -147,7 +143,7 @@ int __cdecl core_prye_cpp_CPrye_canReachPickup_FUN_005267c0(CPrye *this_ptr,CDem
     afStack_d4[4] = 0.0;
     afStack_d4[5] = 0.0;
     afStack_d4[3] = 0.0;
-    if (afStack_b0 + 3 != afStack_d4 + 3) {
+    if (afStack_b0 + 3 != afStack_e8 + 8) {
       afStack_b0[4] = 0.0;
       afStack_b0[5] = 0.0;
       afStack_b0[3] = 0.0;
@@ -159,56 +155,56 @@ int __cdecl core_prye_cpp_CPrye_canReachPickup_FUN_005267c0(CPrye *this_ptr,CDem
   afStack_d4[1] = 0.0;
   afStack_d4[2] = 0.0;
   afStack_d4[0] = 0.0;
-  if (afStack_b0 + 3 != afStack_d4) {
+  if (afStack_b0 + 3 != afStack_e8 + 5) {
     afStack_b0[4] = 0.0;
     afStack_b0[5] = 0.0;
     afStack_b0[3] = 0.0;
   }
-  (*((item->vtable)._ub)->getBoundingBox)(item,in_stack_fffffea8);
-  puVar3 = (uint *)&stack0xfffffec8;
-  puVar5 = (uint *)&stack0xfffffea8;
+  (*((item->vtable)._ub)->getBoundingBox)(item,&CStack_140);
+  pCVar3 = &CStack_140;
+  pfVar5 = (float *)&stack0xfffffea8;
   for (iVar2 = 6; iVar2 != 0; iVar2 = iVar2 + -1) {
-    *puVar5 = *puVar3;
-    puVar3 = puVar3 + (uint)bVar6 * -2 + 1;
-    puVar5 = puVar5 + (uint)bVar6 * -2 + 1;
+    *pfVar5 = (pCVar3->min).x;
+    pCVar3 = (CBoundingBox3D *)((int)pCVar3 + ((uint)bVar6 * -2 + 1) * 4);
+    pfVar5 = pfVar5 + (uint)bVar6 * -2 + 1;
   }
-  fStack_6c = fStack_150 + fStack_144;
-  afStack_68[0] = fStack_14c + fStack_140;
-  afStack_68[1] = fStack_148 + fStack_13c;
-  afStack_110[2] = fStack_150 + fStack_144;
-  afStack_110[(uint)bVar6 * -2 + 3] = afStack_68[(uint)bVar6 * -2];
-  afStack_110[(uint)bVar6 * -2 + (uint)bVar6 * -2 + 4] =
-       afStack_68[(uint)bVar6 * -2 + (uint)bVar6 * -2 + 1];
-  input_local_point = &CStack_90;
-  fStack_114 = afStack_110[2] * 0.5f;
-  afStack_110[0] = afStack_110[3] * 0.5f;
-  afStack_110[1] = fStack_100 * 0.5f;
-  CStack_90.x = afStack_110[2] * 0.5f;
-  *(float *)((int)&CStack_90 + (uint)bVar6 * -8 + 4) = afStack_110[(uint)bVar6 * -2];
-  *(float *)((int)&CStack_90 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8) =
-       afStack_110[(uint)bVar6 * -2 + (uint)bVar6 * -2 + 1];
-  core_actor_cpp_CDemonActor_localToWorldPoint_FUN_00408b80(item,input_local_point,&CStack_48);
-  CStack_84.x = CStack_48.x;
-  *(uint *)((int)&CStack_84 + (uint)bVar6 * -8 + 4) =
-       *(uint *)((int)&CStack_48 + (uint)bVar6 * -8 + 4);
-  *(uint *)((int)&CStack_84 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8) =
-       *(uint *)((int)&CStack_48 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8);
+  afStack_80[3] = in_stack_fffffea8 + fStack_14c;
+  afStack_70[0] = (float)in_stack_fffffeac + fStack_148;
+  afStack_70[1] = fStack_150 + fStack_144;
+  afStack_114[1] = in_stack_fffffea8 + fStack_14c;
+  afStack_114[(uint)bVar6 * -2 + 2] = afStack_70[(uint)bVar6 * -2];
+  afStack_114[(uint)bVar6 * -2 + (uint)bVar6 * -2 + 3] =
+       afStack_70[(uint)bVar6 * -2 + (uint)bVar6 * -2 + 1];
+  input_local_point = &CStack_98;
+  CStack_120.y = afStack_114[1] * 0.5f;
+  CStack_120.z = afStack_114[2] * 0.5f;
+  afStack_114[0] = afStack_114[3] * 0.5f;
+  CStack_98.x = afStack_114[1] * 0.5f;
+  *(float *)((int)&CStack_98 + (uint)bVar6 * -8 + 4) = afStack_114[(uint)bVar6 * -2 + -1];
+  *(float *)((int)&CStack_98 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8) =
+       afStack_114[(uint)bVar6 * -2 + (uint)bVar6 * -2];
+  core_actor_cpp_CDemonActor_localToWorldPoint_FUN_00408b80(item,input_local_point,&CStack_50);
+  CStack_8c.x = CStack_50.x;
+  *(uint *)((int)&CStack_8c + (uint)bVar6 * -8 + 4) =
+       *(uint *)((int)&CStack_50 + (uint)bVar6 * -8 + 4);
+  *(uint *)((int)&CStack_8c + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8) =
+       *(uint *)((int)&CStack_50 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8);
   core_actor_cpp_CDemonActor_worldToLocalPoint_FUN_00408bf0
-            ((CDemonActor *)this_ptr,&CStack_84,&CStack_54);
-  afStack_68[2] = CStack_54.x;
-  afStack_68[(uint)bVar6 * -2 + 3] = *(float *)((int)&CStack_54 + (uint)bVar6 * -8 + 4);
-  afStack_68[(uint)bVar6 * -2 + (uint)bVar6 * -2 + 4] =
-       *(float *)((int)&CStack_54 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8);
-  fStack_fc = afStack_68[2] - afStack_b0[5];
-  fStack_f8 = afStack_68[3] - afStack_b0[6];
-  fStack_f4 = fStack_58 - fStack_94;
-  fStack_d8 = afStack_68[2] - afStack_b0[5];
-  afStack_d4[(uint)bVar6 * -2] = afStack_110[(uint)bVar6 * -2 + 6];
-  afStack_d4[(uint)bVar6 * -2 + (uint)bVar6 * -2 + 1] =
-       afStack_110[(uint)bVar6 * -2 + (uint)bVar6 * -2 + 7];
-  if ((ABS(afStack_d4[0]) <= (float)5) &&
-     (((fVar1 = SQRT(fStack_d8 * fStack_d8 + afStack_d4[1] * afStack_d4[1]), pickup_type == 5 ||
-       (fVar1 <= 3.0f)) && (0.0 <= afStack_d4[1])))) {
+            ((CDemonActor *)this_ptr,&CStack_8c,&CStack_5c);
+  afStack_70[2] = CStack_5c.x;
+  afStack_70[(uint)bVar6 * -2 + 3] = *(float *)((int)&CStack_5c + (uint)bVar6 * -8 + 4);
+  afStack_70[(uint)bVar6 * -2 + (uint)bVar6 * -2 + 4] =
+       *(float *)((int)&CStack_5c + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8);
+  fStack_104 = afStack_70[2] - afStack_b0[3];
+  fStack_100 = afStack_70[3] - afStack_b0[4];
+  fStack_fc = fStack_60 - afStack_b0[5];
+  afStack_e8[2] = afStack_70[2] - afStack_b0[3];
+  afStack_e8[(uint)bVar6 * -2 + 3] = afStack_114[(uint)bVar6 * -2 + 5];
+  afStack_e8[(uint)bVar6 * -2 + (uint)bVar6 * -2 + 4] =
+       afStack_114[(uint)bVar6 * -2 + (uint)bVar6 * -2 + 6];
+  if ((ABS(afStack_e8[3]) <= (float)5) &&
+     (((fVar1 = SQRT(afStack_e8[2] * afStack_e8[2] + fStack_d8 * fStack_d8), pickup_type == 5 ||
+       (fVar1 <= 3.0f)) && (0.0 <= fStack_d8)))) {
     if (*best_distance < fVar1) {
       return 0;
     }

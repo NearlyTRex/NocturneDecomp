@@ -4,6 +4,7 @@
 #include "common/math/matrix3x3f.h"
 #include "common/math/vector3f.h"
 #include "common/math/vector3i.h"
+#include "core/actor/actorset.h"
 #include "core/color3i.h"
 #include "core/dcamera/fog.h"
 #include "core/dlight/demonlight.h"
@@ -83,6 +84,8 @@ struct SDemonSetOwners {
     IEventConditions &events;
     // Where the water's visible tiles are reported.
     engine::CConsole &console;
+    // What maps the geometry, started again with each new geometry.
+    CAutomap &automap;
 };
 
 // The inventory whose item panels the scene draws, and the HUD they are laid out in.
@@ -91,7 +94,7 @@ struct SSceneInventory {
     const SInventoryHud &hud;
 };
 
-class CDemonSet {
+class CDemonSet : public IActorSet {
 public:
     // A camera's depth thumb: 64 by 48 depths, row by row.
     static constexpr std::size_t kThumbWidth = 64;
@@ -119,7 +122,7 @@ public:
     static void snapshotActorTransformState(CDemonActor &actor);
     void setCameraView(int index);
     // The camera of that name, compared ignoring case.
-    [[nodiscard]] std::optional<std::size_t> findCameraByName(std::string_view name) const;
+    [[nodiscard]] std::optional<std::size_t> findCameraByName(std::string_view name) const override;
     // The camera sized for that many lines, and the camera shown again.
     void reinitCamera(int screen_height);
     void processActors();
@@ -162,6 +165,8 @@ public:
     // ambient level and the flat colour, by the given normals or by the polygons' faces.
     void lightVerticies(int vertex_count, std::span<const platform::SMRGLPrimitiveQuad> polygons,
                         std::span<const common::CVector3i> vertex_normals);
+    // The same by a triangle list's faces; more than 4000 is fatal.
+    void lightVerticies(int vertex_count, std::span<const platform::SInputFace> faces);
     // A frame of the spotlights: each master light steps its filters and flicker, the shown
     // ones' beams taking their filter frame; the events "<light>on" and "<light>off" switch it,
     // and a light named moon... shows only from outside every virtual director box.
@@ -178,7 +183,8 @@ public:
     // A model's polygons, drawn as the renderer's quad batch.
     void renderPrimitiveBatch(std::span<const platform::SMRGLPrimitiveQuad> primitives,
                               int render_flags);
-    void renderFaceListOrEnvMap(platform::SInputFace *faces, int count, int flags);
+    // A skinned model's triangles, drawn as the renderer's face list.
+    void renderFaceListOrEnvMap(std::span<const platform::SInputFace> faces, int flags);
     // Each primitive filled in the active render colour into the depth.
     void renderPrimitiveList(std::span<const platform::SMRGLHeaderPrimitive> primitives);
     // Whether any pixel of the primitive passes the depth test.
@@ -198,6 +204,10 @@ public:
     // The spotlight of that name, compared ignoring case, and its place among the set's
     // spotlights, which is its master light's.
     [[nodiscard]] std::optional<SSpotlight> addLightFilter(std::string_view light_name) const;
+    // The filter added to that spotlight, after its own, for the duration; none of that name
+    // takes nothing.
+    void addSpotlightFilter(std::string_view light_name, std::string_view filter_name,
+                            float duration);
     void initCameraShake(float peak, float attack, float sustain, float decay);
     void buildActorTypeLists();
     // Each master light on or off as given, when there are as many as there are lights.
@@ -213,36 +223,54 @@ public:
     // What saveStateInfo writes, of any version to its own, onto the cameras there are; false
     // when the save had another count of them. A version the game doesn't know is fatal.
     [[nodiscard]] bool loadStateInfo(common::CTextScanner &scanner);
-    float processCollisionTypes(common::CVector3f *position, float radius);
+    // From 2 above the position, the highest ground under the cylinder of the radius, or for no
+    // radius straight down: the geometry's, or an actor's that rays meet and the set doesn't pass
+    // by. What it meets is kept, with the way it faces and its ground type.
+    float processCollisionTypes(const common::CVector3f &position, float radius) override;
     [[nodiscard]] float rayVoxelHeightQuery(const common::CVector3f &position) const;
     [[nodiscard]] bool testLineOcclusion(const common::CVector3f &start_pos,
                                          const common::CVector3f &end_pos) const;
     int testVoxelRaycast(common::CVector3f *start_pos, common::CVector3f *end_pos);
     float raycast(common::CVector3f *ray_origin, common::CVector3f *ray_target);
     float iterativeRaycast(common::CVector3f *start_pos, common::CVector3f *direction);
-    int testOBBCylinderCollision(SIntersectXZCylinder *cylinder, CBoundingBox3D *bounding_box,
-                                 common::CVector3f *position,
-                                 common::CMatrix3x3f *orientation_matrix);
+    // Whether the swept cylinder meets the box, turned and placed, nearer than the nearest it had
+    // met, which it then keeps.
+    static bool testOBBCylinderCollision(SIntersectXZCylinder &cylinder,
+                                         const CBoundingBox3D &bounding_box,
+                                         const common::CVector3f &position,
+                                         const common::CMatrix3x3f &orientation_matrix);
+    // How far along its sweep, 0 to 1, the cylinder first meets the geometry or an actor the set
+    // doesn't pass by; past 1 when it meets nothing, and below 0 when it starts within an actor's
+    // cylinder, by how far it must be pushed out. The actor met and the way the cylinder is
+    // pushed back are kept.
     float testCylinderCollision(float start_x, float start_z, float dir_x, float dir_z,
-                                float radius, float bottom_y, float top_y);
-    // deferred: the five-deep raytrace state stack, with this
-    // nocedit 0x005715b0
-    void pushRaytraceState();
-    void popRaytraceState();
+                                float radius, float bottom_y, float top_y) override;
+    // Five deep; a sixth, or a pop with none kept, is fatal.
+    void pushRaytraceState() override;
+    void popRaytraceState() override;
+    // Actors are met as their shapes from now on, not their exact triangles.
     void skipExactCollisions();
-    void init();
-    void ignore(CDemonActor *actor);
+    void init() override;
+    // Ten at most; more is fatal. Nothing while rays pass through every actor.
+    void ignore(CDemonActor *actor) override;
     void disableIgnore();
-    void enableCollision();
+    void enableCollision() override;
+    [[nodiscard]] CDemonActor *getCollisionActor() const override;
+    [[nodiscard]] const common::CVector3f &getCollisionNormal() const override;
+    [[nodiscard]] int getCollisionGroundType() const override;
+    [[nodiscard]] const common::CVector3f &getCameraPosition() const override;
+    [[nodiscard]] CDemonActor *getProcessingActor() const override;
     void setRayType(int ray_type);
     void setRayTypeLaser(int laser_type, int color_r, int color_g, int color_b);
-    void notifyDamageListeners(common::CVector3f *position, common::CVector3f *actor_position,
-                               SDamageInfo *damage_info);
+    void notifyDamageListeners(const common::CVector3f &start, const common::CVector3f &end,
+                               const SDamageInfo &damage_info) override;
     void buildCollidableActorList();
     // Marks the voxels the actor's box fills, as the actor is placed and turned, for the path
     // maps to keep out of.
-    void castVoxelShadow(CDemonActor &actor);
-    void transferVoxelShadow(CDemonActor *actor);
+    void castVoxelShadow(CDemonActor &actor) override;
+    // Clears the shadow castVoxelShadow marked for the actor, as it is placed and turned now,
+    // back to the voxels the set loaded.
+    void transferVoxelShadow(CDemonActor &actor) override;
     void commitVoxelBuffer();
     int isPointInWater(common::CVector3f *point);
     // Chooses the camera that shows the actor best and switches to it, returning whether it
@@ -253,12 +281,12 @@ public:
     // nocedit 0x00574790
     int evaluateVirtualDirector(CDemonActor *actor, int force_evaluation_mode);
     // Switches to the camera, holding it for the time unless a script lets go first.
-    void setPendingCamera(int camera_index, float hold_time);
+    void setPendingCamera(int camera_index, float hold_time) override;
     // Lets the next frame end a hold.
-    void clearCameraSwitchCooldown();
+    void clearCameraSwitchCooldown() override;
     // The camera shown, or -1 for none since the scene began; the one shown before it, and how
     // long it is held back from being chosen again.
-    [[nodiscard]] int getSelectedCameraIndex() const;
+    [[nodiscard]] int getSelectedCameraIndex() const override;
     [[nodiscard]] int getPreviousBestCameraIndex() const;
     [[nodiscard]] float getPreviousBestCameraTimer() const;
     // What is left of a switch's hold, and the camera it holds.
@@ -300,13 +328,16 @@ public:
     [[nodiscard]] bool isAboardMovingVehicle() const;
     [[nodiscard]] std::span<const C3DSLight> getLights() const;
     // The mission's actors in this set, which the mission owns.
-    [[nodiscard]] std::span<CDemonActor *const> getActors() const;
+    [[nodiscard]] std::span<CDemonActor *const> getActors() const override;
+    [[nodiscard]] const IRayGeometry &getGeometry() const override;
+    [[nodiscard]] const IVoxelGeometry &getVoxels() const override;
+    // The draw order is forgotten until buildDisplayList sorts these.
     void setActors(std::vector<CDemonActor *> actors);
     // Of the actors, as buildActorTypeLists last sorted them: those drawn opaque or transparent,
     // the characters, the enemies among them, the waypoints, and what auto-aim may turn to.
     [[nodiscard]] std::span<CDemonActor *const> getRenderableActors() const;
-    [[nodiscard]] std::span<CCharacter *const> getCharacters() const;
-    [[nodiscard]] std::span<CEnemy *const> getEnemies() const;
+    [[nodiscard]] std::span<CCharacter *const> getCharacters() const override;
+    [[nodiscard]] std::span<CEnemy *const> getEnemies() const override;
     [[nodiscard]] std::span<CWayPoint *const> getWaypoints() const;
     [[nodiscard]] std::span<CDemonActor *const> getThreats() const;
     // As buildCollidableActorList last listed them.
@@ -335,7 +366,7 @@ public:
     // setGamma.
     [[nodiscard]] std::span<const int> getIntensityToValueLookupTable() const;
     // The fog the scene shows now: the set's own until a camera brings its own.
-    [[nodiscard]] const SFog &getActiveFog() const;
+    [[nodiscard]] const SFog &getActiveFog() const override;
     // One for each of the set's spotlights, in their order, made by initScene.
     [[nodiscard]] std::span<const std::unique_ptr<CDemonLight>> getMasterLights() const;
 
@@ -357,6 +388,9 @@ private:
     [[nodiscard]] SWaterOwners getWaterOwners() const;
     // What the train's terrain is drawn with: the set's renderer and transform.
     [[nodiscard]] SGroundDrawOwners getGroundDrawOwners() const;
+    // What each actor draws itself with: the set's renderer and screen, the set, the camera's
+    // tables and the events.
+    [[nodiscard]] SActorRenderOwners getActorRenderOwners();
     // Frees the enviro model and the terrain.
     void clear();
     std::string loadHeader(common::CTextScanner &scanner);
@@ -433,8 +467,40 @@ private:
     std::string ambient_sound_;
     std::optional<SSetWind> wind_;
     std::optional<SSetWater> water_;
-    // The original's ignore list count of -1, which disableIgnore sets: rays pass through actors.
-    bool rays_meet_actors_ = true;
+    // Whether collisions pass the actor by: ignored, or a character while characters are.
+    [[nodiscard]] bool isActorIgnored(const CDemonActor &actor) const;
+    // Whether the actor, met as its collision type, stands under the cylinder down from top no
+    // lower than the ground found so far at height, which then becomes how high it stands; the
+    // way it faces is kept.
+    // Whether the swept cylinder meets the actor, met as its collision type, nearer than the
+    // nearest it had met, which it then keeps.
+    static bool actorMeetsCylinder(CDemonActor &actor, const SCollisionInfo &collision_info,
+                                   ECollisionType collision_type, SIntersectXZCylinder &cylinder);
+    bool actorFloorHeight(CDemonActor &actor, const SCollisionInfo &collision_info,
+                          ECollisionType collision_type, const common::CVector3f &top, float radius,
+                          float &height);
+
+    // What rays and collisions pass by, and what the last collision met.
+    struct SRaytraceState {
+        // The original's ignore list count of -1, which disableIgnore sets: rays pass through
+        // actors.
+        bool rays_meet_actors = true;
+        std::vector<CDemonActor *> ignored;
+        // The original's collision flag, which enableCollision sets.
+        bool characters_passed = false;
+        bool skip_exact_collisions = false;
+        common::CVector3f collision_normal;
+        int ground_type = 0;
+        CDemonActor *collision_actor = nullptr;
+    };
+    SRaytraceState ray_state_;
+    // The states pushRaytraceState kept, the latest last.
+    // deferred: the ray's type and laser, the ray's ends and the distances and voxel point the
+    //   last cast found, and the part and bone it met, kept with each state, with
+    //   CDemonSet::setRayType, setRayTypeLaser, raycast and testVoxelRaycast
+    // nocedit 0x005715b0
+    std::vector<SRaytraceState> ray_state_stack_;
+    CDemonActor *processing_actor_ = nullptr;
     std::vector<C3DSLight> lights_;
     std::vector<CDemonActor *> actors_;
     std::vector<CDemonActor *> renderable_actors_;

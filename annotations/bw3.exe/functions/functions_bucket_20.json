@@ -6402,7 +6402,7 @@
     ],
     "conv":"__cdecl",
     "importable":true,
-    "name":"core_charactr.cpp_CCharacter_canLookAt_FUN_004331a0",
+    "name":"core_charactr.cpp_CCharacter_isInMotion_FUN_004331a0",
     "ret":"int",
     "vars":{
       "params":[
@@ -33830,7 +33830,7 @@
         "start":"004d4ba0"
       }
     ],
-    "conv":"__cdecl",
+    "conv":"__stack_esi",
     "importable":true,
     "name":"core_hero.cpp_CHeroPlaceholder_getBoundingBox_FUN_004d4ba0",
     "ret":"CBoundingBox3D*",
@@ -33855,13 +33855,12 @@
         {
           "name":"out_box",
           "storage":{
-            "offset":8,
+            "reg":"ESI",
             "size":4,
-            "stack":true,
             "varnodes":[
               {
-                "addr":"Stack[0x8]",
-                "offset":8,
+                "addr":"register:00000018",
+                "offset":24,
                 "size":4
               }
             ]
@@ -34488,8 +34487,8 @@
     ],
     "conv":"__cdecl",
     "importable":true,
-    "name":"core_inv.cpp_CInventory_getActiveLightGun_FUN_004dcda0",
-    "ret":"void*",
+    "name":"core_inv.cpp_CInventory_getActiveGasMask_FUN_004dcda0",
+    "ret":"CGasMask*",
     "vars":{
       "params":[
         {
@@ -41465,7 +41464,7 @@
           "type":"CVector3f*"
         },
         {
-          "name":"direction_hint",
+          "name":"spread_index",
           "storage":{
             "offset":16,
             "size":4,
@@ -42894,7 +42893,7 @@
         "start":"00527ca0"
       }
     ],
-    "conv":"__cdecl",
+    "conv":"__stack_esi",
     "importable":true,
     "name":"core_rifle.cpp_CRifle_getMuzzlePoint_FUN_00527ca0",
     "ret":"CVector3f*",
@@ -42919,13 +42918,12 @@
         {
           "name":"out_point",
           "storage":{
-            "offset":8,
+            "reg":"ESI",
             "size":4,
-            "stack":true,
             "varnodes":[
               {
-                "addr":"Stack[0x8]",
-                "offset":8,
+                "addr":"register:00000018",
+                "offset":24,
                 "size":4
               }
             ]

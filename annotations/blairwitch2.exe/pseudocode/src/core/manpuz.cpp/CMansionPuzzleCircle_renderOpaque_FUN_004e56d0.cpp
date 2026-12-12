@@ -10,51 +10,51 @@ int __cdecl core_manpuz_cpp_CMansionPuzzleCircle_renderOpaque_FUN_004e56d0(CMans
 
 {
   int iVar1;
-  int iVar2;
-  uint *puVar3;
-  uint *puVar4;
-  byte bVar5;
-  int in_stack_ffffffbc;
-  uint uStack_30;
-  CBoundingBox3D CStack_28;
-  int iStack_10;
+  float *pfVar2;
+  CBoundingBox3D *pCVar3;
+  byte bVar4;
+  int iVar5;
+  CBoundingBox3D CStack_30;
+  CVector3i CStack_18;
   
-  bVar5 = 0;
+  bVar4 = 0;
   core_actor_cpp_CDemonActor_setupRenderState_FUN_004089d0(&this_ptr->base);
-  (*((this_ptr->base).vtable._ub)->getBoundingBox)(&this_ptr->base,(CBoundingBox3D *)0x0);
-  puVar3 = (uint *)&stack0xffffffc0;
-  puVar4 = &uStack_30;
+  iVar5 = 0;
+  (*((this_ptr->base).vtable._ub)->getBoundingBox)
+            (&this_ptr->base,(CBoundingBox3D *)&stack0xffffffb8);
+  pfVar2 = (float *)&stack0xffffffb8;
+  pCVar3 = &CStack_30;
   for (iVar1 = 6; iVar1 != 0; iVar1 = iVar1 + -1) {
-    *puVar4 = *puVar3;
-    puVar3 = puVar3 + (uint)bVar5 * -2 + 1;
-    puVar4 = puVar4 + (uint)bVar5 * -2 + 1;
+    (pCVar3->min).x = *pfVar2;
+    pfVar2 = pfVar2 + (uint)bVar4 * -2 + 1;
+    pCVar3 = (CBoundingBox3D *)((int)pCVar3 + ((uint)bVar4 * -2 + 1) * 4);
   }
-  iVar1 = core_box_cpp_CBoundingBox3D_isVisible_FUN_0041a840(&CStack_28,in_stack_ffffffbc);
+  iVar1 = core_box_cpp_CBoundingBox3D_isVisible_FUN_0041a840(&CStack_30,iVar5);
   if (iVar1 != 0) {
-    iStack_10 = (int)ROUND(g_ZeroVector.x * 256.0f);
+    CStack_18.x = (int)ROUND(g_ZeroVector.x * 256.0f);
+    CStack_18.y = (int)ROUND(g_ZeroVector.y * 256.0f);
+    CStack_18.z = (int)ROUND(g_ZeroVector.z * 256.0f);
     engine_special_cpp_transformAndProjectPoint_FUN_0055d723
-              (&g_CDemonRenderer_PTR_0060b280->vertex_buffer_ptr[1000].projected_vertex,
-               (CVector3i *)&iStack_10);
-    iVar2 = 0;
+              (&g_CDemonRenderer_PTR_0060b280->vertex_buffer_ptr[1000].projected_vertex,&CStack_18);
+    iVar5 = 0;
     do {
-      core_manpuz_cpp_CMansionPuzzleCircle_renderPanel_FUN_004e6340(this_ptr,iVar2);
-      core_manpuz_cpp_CMansionPuzzleCircle_renderGem_FUN_004e63c0(this_ptr,iVar2);
-      iVar2 = iVar2 + 1;
-    } while (iVar2 < 0xc);
+      core_manpuz_cpp_CMansionPuzzleCircle_renderPanel_FUN_004e6340(this_ptr,iVar5);
+      core_manpuz_cpp_CMansionPuzzleCircle_renderGem_FUN_004e63c0(this_ptr,iVar5);
+      iVar5 = iVar5 + 1;
+    } while (iVar5 < 0xc);
     if ((g_CDemonMission_PTR_00618170->is_in_editor != 0) &&
-       (iVar2 = engine_drender_cpp_CDemonRenderer_isShadowPass_FUN_0046b960
-                          (g_CDemonRenderer_PTR_0060b280), iVar2 == 0)) {
-      iVar2 = 0;
+       (iVar5 = engine_drender_cpp_CDemonRenderer_isShadowPass_FUN_0046b960
+                          (g_CDemonRenderer_PTR_0060b280), iVar5 == 0)) {
+      iVar5 = 0;
       do {
-        iVar2 = iVar2 + 1;
-      } while (iVar2 < 0xc);
+        iVar5 = iVar5 + 1;
+      } while (iVar5 < 0xc);
     }
-    iVar2 = 0;
+    iVar5 = 0;
     do {
-      core_manpuz_cpp_CMansionPuzzleCircle_renderReflector_FUN_004e6820(this_ptr,iVar2);
-      iVar2 = iVar2 + 1;
-    } while (iVar2 < 2);
-    uStack_30 = 0x4e57b9;
+      core_manpuz_cpp_CMansionPuzzleCircle_renderReflector_FUN_004e6820(this_ptr,iVar5);
+      iVar5 = iVar5 + 1;
+    } while (iVar5 < 2);
     core_actor_cpp_CDemonActor_restoreRenderState_FUN_00408a10(&this_ptr->base);
     return iVar1;
   }

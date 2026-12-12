@@ -15,9 +15,11 @@
 #include <format>
 #include <functional>
 #include <initializer_list>
+#include <iterator>
 #include <limits>
 #include <map>
 #include <optional>
+#include <span>
 #include <string>
 #include <string_view>
 #include <toml++/toml.hpp>
@@ -78,6 +80,17 @@ constexpr std::array<std::pair<std::string_view, EPictureAnchor>, 3> kPictureAnc
     {{"centre", EPictureAnchor::Centre},
      {"left", EPictureAnchor::Left},
      {"right", EPictureAnchor::Right}}};
+constexpr std::array<std::pair<std::string_view, EActStat>, 4> kActStatLines{
+    {{"time", EActStat::Time},
+     {"kills", EActStat::Kills},
+     {"total_time", EActStat::TotalTime},
+     {"total_kills", EActStat::TotalKills}}};
+// The longest "To be continued..." shows for, in seconds.
+constexpr double kMaxContinuedSeconds = 60.0;
+constexpr std::array<std::pair<std::string_view, EContinueWait>, 3> kContinueWaits{
+    {{"key", EContinueWait::Key},
+     {"release", EContinueWait::Release},
+     {"none", EContinueWait::None}}};
 constexpr int kMaxFramesPerSecond = 1000;
 // A hero type's flags fit a byte.
 constexpr int kMaxHeroType = 0xff;
@@ -102,6 +115,17 @@ constexpr int kMaxTitleSeconds = 600;
 constexpr int kMaxIrisBlackFrames = 300;
 // Far more script steps than a frame's run needs.
 constexpr int kMaxScriptStepsPerFrame = 100000;
+// Far further than any set's rooms, in world units.
+constexpr double kMaxAutomapDistance = 1000.0;
+// The automap's zoom, rates a second and pan speed: far past any a screen is read at.
+constexpr double kMinAutomapZoom = 0.01;
+constexpr double kMaxAutomapZoom = 100.0;
+constexpr double kMaxAutomapRate = 100.0;
+constexpr double kMaxAutomapPanRate = 10000.0;
+// The automap's inset, and its marker's radii, in pixels.
+constexpr int kMaxAutomapMargin = 1000;
+constexpr int kMaxAutomapRadius = 100;
+constexpr int kMaxRgb = 0xffffff;
 // The colour cube's last entry, 15 bits of red, green and blue.
 constexpr int kMaxCubeColour = 0x7fff;
 // A minute of game-clock ticks, far more than any delay needs.
@@ -1290,6 +1314,85 @@ TomlResult<SDeath> readDeath(const toml::table &table) {
     return SDeath{.fades = *fades};
 }
 
+TomlResult<SNextMission> readNextMission(const toml::table &table) {
+    constexpr std::string_view kWhere = "next_mission: ";
+    if (TomlResult<void> keys = rejectUnknownKeys(table, kWhere, {"continue"}); !keys) {
+        return std::unexpected(keys.error());
+    }
+    const TomlResult<EContinueWait> wait =
+        readKeyword(table, kWhere, "continue", SNextMission{}.continue_wait, kContinueWaits);
+    if (!wait) {
+        return std::unexpected(wait.error());
+    }
+    return SNextMission{.continue_wait = *wait};
+}
+
+TomlResult<std::optional<double>> readOptionalReal(const toml::table &table, std::string_view where,
+                                                   std::string_view key);
+
+// A layout's id, or none without the key.
+TomlResult<std::optional<std::string>> readLayoutId(const toml::table &table,
+                                                    std::string_view where, std::string_view key) {
+    TomlResult<std::optional<std::string>> id = readString(table, where, key);
+    if (id && *id && (id->value().empty() || !std::ranges::all_of(id->value(), isIdCharacter))) {
+        return std::unexpected(
+            std::format("{}{}: not a name of letters, digits, '.', '_' and '-'", where, key));
+    }
+    return id;
+}
+
+// [to_be_continued]'s seconds, more than 0 and at most kMaxContinuedSeconds; none without the
+// table.
+TomlResult<std::optional<double>> readToBeContinued(const toml::table &table,
+                                                    std::string_view where) {
+    const TomlResult<const toml::table *> found = readTable(table, where, "to_be_continued");
+    if (!found || *found == nullptr) {
+        return found.transform([](const toml::table *) { return std::optional<double>{}; });
+    }
+    const std::string inner = std::format("{}to_be_continued: ", where);
+    if (TomlResult<void> keys = rejectUnknownKeys(**found, inner, {"seconds"}); !keys) {
+        return std::unexpected(keys.error());
+    }
+    const TomlResult<std::optional<double>> seconds = readOptionalReal(**found, inner, "seconds");
+    if (!seconds) {
+        return std::unexpected(seconds.error());
+    }
+    if (!*seconds || **seconds <= 0.0 || **seconds > kMaxContinuedSeconds) {
+        return std::unexpected(
+            std::format("{}seconds: not more than 0 and at most {}", inner, kMaxContinuedSeconds));
+    }
+    return *seconds;
+}
+
+TomlResult<SFinishedAct> readFinishedAct(const toml::table &table) {
+    constexpr std::string_view kWhere = "finished_act: ";
+    if (TomlResult<void> keys = rejectUnknownKeys(
+            table, kWhere, {"act_stats", "stats_after_credits", "to_be_continued"});
+        !keys) {
+        return std::unexpected(keys.error());
+    }
+    TomlResult<std::optional<std::string>> act_stats = readLayoutId(table, kWhere, "act_stats");
+    if (!act_stats) {
+        return std::unexpected(act_stats.error());
+    }
+    const TomlResult<std::optional<bool>> after = readBoolean(table, kWhere, "stats_after_credits");
+    if (!after) {
+        return std::unexpected(after.error());
+    }
+    const TomlResult<std::optional<double>> seconds = readToBeContinued(table, kWhere);
+    if (!seconds) {
+        return std::unexpected(seconds.error());
+    }
+    // "To be continued..." takes the layout's font, and the stats after the credits are its.
+    if (!*act_stats && (*seconds || after->value_or(false))) {
+        return std::unexpected(std::format(
+            "{}act_stats: missing, which to_be_continued and stats_after_credits need", kWhere));
+    }
+    return SFinishedAct{.act_stats = std::move(*act_stats),
+                        .to_be_continued_seconds = *seconds,
+                        .stats_after_credits = after->value_or(false)};
+}
+
 // A one-character string, as a marker in the text.
 TomlResult<char> readCharacter(const toml::table &table, std::string_view where,
                                std::string_view key) {
@@ -1547,6 +1650,137 @@ TomlResult<SGameCredits> readCredits(const toml::table &table) {
     return credits;
 }
 
+// Each of the table's tables under key, by its name, read by read with its errors named under
+// it; none when the key is left out.
+template <typename T>
+TomlResult<std::vector<T>> readNamedTables(const toml::table &table, std::string_view key,
+                                           TomlResult<T> (*read)(const toml::table &,
+                                                                 std::string_view, std::string)) {
+    const TomlResult<const toml::table *> found = readTable(table, "", key);
+    if (!found) {
+        return std::unexpected(found.error());
+    }
+    std::vector<T> tables;
+    if (*found == nullptr) {
+        return tables;
+    }
+    for (const auto &[name, node] : **found) {
+        const std::string where = std::format("{}.{}: ", key, name.str());
+        if (!std::ranges::all_of(name.str(), isIdCharacter)) {
+            return std::unexpected(
+                std::format("{}not a name of letters, digits, '.', '_' and '-'", where));
+        }
+        const toml::table *inner = node.as_table();
+        if (inner == nullptr) {
+            return std::unexpected(std::format("{}not a table", where));
+        }
+        TomlResult<T> value = read(*inner, where, std::string(name.str()));
+        if (!value) {
+            return std::unexpected(value.error());
+        }
+        tables.push_back(std::move(*value));
+    }
+    return tables;
+}
+
+// The stats a layout shows, in order; Nocturne's time then kills when the key is left out.
+TomlResult<std::vector<EActStat>> readActStatLines(const toml::table &table,
+                                                   std::string_view where) {
+    const toml::node *node = table.get("lines");
+    if (node == nullptr) {
+        return SActStats{}.lines;
+    }
+    std::string known;
+    for (const auto &[name, stat] : kActStatLines) {
+        known += std::format("{}{}", known.empty() ? "" : ", ", name);
+    }
+    const toml::array *array = node->as_array();
+    if (array == nullptr || array->empty()) {
+        return std::unexpected(std::format("{}lines: not a list of {}", where, known));
+    }
+    std::vector<EActStat> lines;
+    for (const toml::node &line : *array) {
+        const std::optional<std::string_view> name = line.value<std::string_view>();
+        const auto *const found =
+            name ? std::ranges::find(kActStatLines, *name,
+                                     &std::pair<std::string_view, EActStat>::first)
+                 : kActStatLines.end();
+        if (found == kActStatLines.end()) {
+            return std::unexpected(std::format("{}lines: not a list of {}", where, known));
+        }
+        lines.push_back(found->second);
+    }
+    return lines;
+}
+
+TomlResult<SActStats> readActStats(const toml::table &table, std::string_view where,
+                                   std::string id) {
+    if (TomlResult<void> keys = rejectUnknownKeys(
+            table, where,
+            {"lines", "image", "fit", "anchor", "font", "column_left", "column_right", "top",
+             "wrap_width", "prompt_right", "prompt_foot", "text_colour", "shadow_colour"});
+        !keys) {
+        return std::unexpected(keys.error());
+    }
+    SActStats stats;
+    stats.id = std::move(id);
+    TomlResult<std::vector<EActStat>> lines = readActStatLines(table, where);
+    if (!lines) {
+        return std::unexpected(lines.error());
+    }
+    stats.lines = std::move(*lines);
+    for (const auto &[key, field] :
+         {std::pair{"image", &stats.image}, std::pair{"font", &stats.font}}) {
+        TomlResult<std::string> value = readRequiredString(table, where, key);
+        if (!value) {
+            return std::unexpected(value.error());
+        }
+        *field = std::move(*value);
+    }
+    if (TomlResult<void> read = readIntegers(
+            table, where,
+            {{.key = "column_left", .field = &stats.column_left, .low = 0, .high = kMaxPictureX},
+             {.key = "column_right", .field = &stats.column_right, .low = 0, .high = kMaxPictureX},
+             {.key = "top", .field = &stats.top, .low = 0, .high = kMaxPictureY},
+             {.key = "wrap_width", .field = &stats.wrap_width, .low = 1, .high = kMaxPictureX + 1},
+             {.key = "prompt_right", .field = &stats.prompt_right, .low = 0, .high = kMaxPictureX},
+             {.key = "prompt_foot", .field = &stats.prompt_foot, .low = 0, .high = kMaxPictureY},
+             {.key = "text_colour", .field = &stats.text_colour, .low = 0, .high = kMaxColour},
+             {.key = "shadow_colour",
+              .field = &stats.shadow_colour,
+              .low = kNoMenuShadow,
+              .high = kMaxColour}});
+        !read) {
+        return std::unexpected(read.error());
+    }
+    const TomlResult<SPictureFit> fit = readPictureFit(table, where);
+    if (!fit) {
+        return std::unexpected(fit.error());
+    }
+    stats.fit = *fit;
+    return stats;
+}
+
+// A set's meaning: act_stats, false or the id of the layout it shows the act's stats in.
+TomlResult<SSetMeaning> readSetMeaning(const toml::table &table, std::string_view where,
+                                       std::string id) {
+    if (TomlResult<void> keys = rejectUnknownKeys(table, where, {"act_stats"}); !keys) {
+        return std::unexpected(keys.error());
+    }
+    const toml::node *node = table.get("act_stats");
+    if (node == nullptr) {
+        return std::unexpected(std::format("{}act_stats: missing", where));
+    }
+    SSetMeaning set{.id = std::move(id), .act_stats = std::nullopt};
+    if (const std::optional<std::string_view> layout = node->value<std::string_view>();
+        layout && !layout->empty() && std::ranges::all_of(*layout, isIdCharacter)) {
+        set.act_stats = std::string(*layout);
+    } else if (const std::optional<bool> shows = node->value<bool>(); !shows || *shows) {
+        return std::unexpected(std::format("{}act_stats: not false or a layout's id", where));
+    }
+    return set;
+}
+
 // A fixed-length list of whole numbers from low to high.
 template <std::size_t Count>
 TomlResult<std::array<int, Count>> readIntegerList(const toml::table &table, std::string_view where,
@@ -1592,6 +1826,368 @@ TomlResult<void> readReals(const toml::table &table, std::string_view where,
         *real.field = *value;
     }
     return {};
+}
+
+TomlResult<SAutomap> readAutomap(const toml::table &table) {
+    constexpr std::string_view kWhere = "automap: ";
+    if (TomlResult<void> keys = rejectUnknownKeys(
+            table, kWhere,
+            {"reveal_radius", "eye_height", "cell_pullback", "band_below", "band_above",
+             "completion_percent", "zoom_min", "zoom_max", "zoom_rate", "pan_rate", "pan_margin",
+             "other_storeys", "dim_rate", "trigger_deadzone", "sight_height", "sight_pullback"});
+        !keys) {
+        return std::unexpected(keys.error());
+    }
+    SAutomap automap;
+    if (TomlResult<void> read = readReals(
+            table, kWhere,
+            {{.key = "reveal_radius",
+              .field = &automap.reveal_radius,
+              .low = 0.0,
+              .high = kMaxAutomapDistance},
+             {.key = "eye_height",
+              .field = &automap.eye_height,
+              .low = 0.0,
+              .high = kMaxAutomapDistance},
+             {.key = "cell_pullback",
+              .field = &automap.cell_pullback,
+              .low = 0.0,
+              .high = kMaxAutomapDistance},
+             {.key = "band_below",
+              .field = &automap.band_below,
+              .low = 0.0,
+              .high = kMaxAutomapDistance},
+             {.key = "band_above",
+              .field = &automap.band_above,
+              .low = 0.0,
+              .high = kMaxAutomapDistance},
+             {.key = "zoom_min",
+              .field = &automap.zoom_min,
+              .low = kMinAutomapZoom,
+              .high = kMaxAutomapZoom},
+             {.key = "zoom_max",
+              .field = &automap.zoom_max,
+              .low = kMinAutomapZoom,
+              .high = kMaxAutomapZoom},
+             {.key = "zoom_rate", .field = &automap.zoom_rate, .low = 0.0, .high = kMaxAutomapRate},
+             {.key = "pan_rate",
+              .field = &automap.pan_rate,
+              .low = 0.0,
+              .high = kMaxAutomapPanRate},
+             {.key = "pan_margin",
+              .field = &automap.pan_margin,
+              .low = 0.0,
+              .high = kMaxAutomapDistance},
+             {.key = "other_storeys", .field = &automap.other_storeys, .low = 0.0, .high = 1.0},
+             {.key = "dim_rate", .field = &automap.dim_rate, .low = 0.0, .high = kMaxAutomapRate},
+             {.key = "trigger_deadzone",
+              .field = &automap.trigger_deadzone,
+              .low = 0.0,
+              .high = 1.0},
+             {.key = "sight_height",
+              .field = &automap.sight_height,
+              .low = -kMaxAutomapDistance,
+              .high = kMaxAutomapDistance},
+             {.key = "sight_pullback",
+              .field = &automap.sight_pullback,
+              .low = 0.0,
+              .high = kMaxAutomapDistance}});
+        !read) {
+        return std::unexpected(read.error());
+    }
+    if (automap.zoom_min > automap.zoom_max) {
+        return std::unexpected(std::format("{}zoom_min: more than zoom_max", kWhere));
+    }
+    if (TomlResult<void> read = readIntegers(table, kWhere,
+                                             {{.key = "completion_percent",
+                                               .field = &automap.completion_percent,
+                                               .low = 1,
+                                               .high = kMaxPercent}});
+        !read) {
+        return std::unexpected(read.error());
+    }
+    return automap;
+}
+
+// [looks.automap.ground_colours]'s keys, the ground types in their order in the files.
+constexpr std::array<std::string_view, SAutomapLook::kGroundCount> kGroundNames{
+    "default", "none",   "concrete", "dirt",   "grass", "metal", "water",
+    "wood",    "marble", "mud",      "carpet", "blood", "glass", "gravel"};
+
+TomlResult<void> readAutomapDoors(const toml::table &table, std::string_view where,
+                                  SAutomapDoorLook &doors) {
+    const TomlResult<const toml::table *> found = readRequiredTable(table, where, "doors");
+    if (!found) {
+        return std::unexpected(found.error());
+    }
+    const std::string inner = std::format("{}doors: ", where);
+    if (TomlResult<void> keys = rejectUnknownKeys(
+            **found, inner,
+            {"radius", "open_colour", "free_colour", "one_way_colour", "locked_colour"});
+        !keys) {
+        return keys;
+    }
+    return readIntegers(
+        **found, inner,
+        {{.key = "radius", .field = &doors.radius, .low = 0, .high = kMaxAutomapRadius},
+         {.key = "open_colour", .field = &doors.open_colour, .low = 0, .high = kMaxRgb},
+         {.key = "free_colour", .field = &doors.free_colour, .low = 0, .high = kMaxRgb},
+         {.key = "one_way_colour", .field = &doors.one_way_colour, .low = 0, .high = kMaxRgb},
+         {.key = "locked_colour", .field = &doors.locked_colour, .low = 0, .high = kMaxRgb}});
+}
+
+TomlResult<void> readAutomapPickups(const toml::table &table, std::string_view where,
+                                    SAutomapPickupLook &pickups) {
+    const TomlResult<const toml::table *> found = readRequiredTable(table, where, "pickups");
+    if (!found) {
+        return std::unexpected(found.error());
+    }
+    const std::string inner = std::format("{}pickups: ", where);
+    if (TomlResult<void> keys = rejectUnknownKeys(
+            **found, inner, {"item_colour", "item_radius", "chest_colour", "chest_radius"});
+        !keys) {
+        return keys;
+    }
+    return readIntegers(
+        **found, inner,
+        {{.key = "item_colour", .field = &pickups.item_colour, .low = 0, .high = kMaxRgb},
+         {.key = "item_radius", .field = &pickups.item_radius, .low = 0, .high = kMaxAutomapRadius},
+         {.key = "chest_colour", .field = &pickups.chest_colour, .low = 0, .high = kMaxRgb},
+         {.key = "chest_radius",
+          .field = &pickups.chest_radius,
+          .low = 0,
+          .high = kMaxAutomapRadius}});
+}
+
+// [[looks.automap.markers]]'s shapes, in EAutomapShape's order.
+constexpr std::array<std::string_view, 6> kAutomapShapeNames{"disc", "ring",  "diamond",
+                                                             "box",  "chest", "cross"};
+
+TomlResult<SAutomapMarker> readAutomapMarker(const toml::table &table, std::string_view where) {
+    if (TomlResult<void> keys =
+            rejectUnknownKeys(table, where, {"class", "shape", "colour", "radius"});
+        !keys) {
+        return std::unexpected(keys.error());
+    }
+    TomlResult<std::string> class_name = readRequiredString(table, where, "class");
+    if (!class_name) {
+        return std::unexpected(class_name.error());
+    }
+    const TomlResult<std::string> shape = readRequiredString(table, where, "shape");
+    if (!shape) {
+        return std::unexpected(shape.error());
+    }
+    const auto *const found = std::ranges::find(kAutomapShapeNames, *shape);
+    if (found == kAutomapShapeNames.end()) {
+        return std::unexpected(std::format("{}shape: not one of disc, ring, diamond, box, chest "
+                                           "or cross",
+                                           where));
+    }
+    SAutomapMarker marker{
+        .class_name = std::move(*class_name),
+        .shape = static_cast<EAutomapShape>(std::distance(kAutomapShapeNames.begin(), found)),
+        .colour = 0,
+        .radius = 0};
+    if (TomlResult<void> read = readIntegers(
+            table, where,
+            {{.key = "colour", .field = &marker.colour, .low = 0, .high = kMaxRgb},
+             {.key = "radius", .field = &marker.radius, .low = 0, .high = kMaxAutomapRadius}});
+        !read) {
+        return std::unexpected(read.error());
+    }
+    return marker;
+}
+
+TomlResult<std::vector<SAutomapMarker>> readAutomapMarkers(const toml::table &table,
+                                                           std::string_view where) {
+    const TomlResult<std::vector<const toml::table *>> tables = readTables(table, where, "markers");
+    if (!tables) {
+        return std::unexpected(tables.error());
+    }
+    std::vector<SAutomapMarker> markers;
+    for (std::size_t i = 0; i < tables->size(); ++i) {
+        TomlResult<SAutomapMarker> marker =
+            readAutomapMarker(*(*tables)[i], std::format("{}markers {}: ", where, i + 1));
+        if (!marker) {
+            return std::unexpected(marker.error());
+        }
+        if (std::ranges::contains(markers, marker->class_name, &SAutomapMarker::class_name)) {
+            return std::unexpected(std::format("{}markers {}: class: {} has another marker", where,
+                                               i + 1, marker->class_name));
+        }
+        markers.push_back(std::move(*marker));
+    }
+    if (markers.empty()) {
+        return std::unexpected(std::format("{}markers: missing", where));
+    }
+    return markers;
+}
+
+TomlResult<void> readAutomapText(const toml::table &table, std::string_view where,
+                                 SAutomapTextLook &text) {
+    const TomlResult<const toml::table *> found = readRequiredTable(table, where, "text");
+    if (!found) {
+        return std::unexpected(found.error());
+    }
+    const std::string inner = std::format("{}text: ", where);
+    if (TomlResult<void> keys = rejectUnknownKeys(
+            **found, inner,
+            {"colour", "faded_colour", "padding", "swatch_gap", "item_gap", "control_gap"});
+        !keys) {
+        return std::unexpected(keys.error());
+    }
+    return readIntegers(
+        **found, inner,
+        {{.key = "colour", .field = &text.colour, .low = 0, .high = kMaxRgb},
+         {.key = "faded_colour", .field = &text.faded_colour, .low = 0, .high = kMaxRgb},
+         {.key = "padding", .field = &text.padding, .low = 0, .high = kMaxAutomapMargin},
+         {.key = "swatch_gap", .field = &text.swatch_gap, .low = 0, .high = kMaxAutomapMargin},
+         {.key = "item_gap", .field = &text.item_gap, .low = 0, .high = kMaxAutomapMargin},
+         {.key = "control_gap", .field = &text.control_gap, .low = 0, .high = kMaxAutomapMargin}});
+}
+
+// [[looks.automap.legend]]'s swatches other than a class's marker, in EAutomapSwatch's order
+// from the player's.
+constexpr std::array<std::string_view, 7> kAutomapSwatchNames{
+    "player", "item", "chest", "door_open", "door_free", "door_one_way", "door_locked"};
+
+TomlResult<SAutomapLegendItem> readAutomapLegendItem(const toml::table &table,
+                                                     std::string_view where,
+                                                     std::span<const SAutomapMarker> markers) {
+    if (TomlResult<void> keys = rejectUnknownKeys(table, where, {"label", "swatch", "class"});
+        !keys) {
+        return std::unexpected(keys.error());
+    }
+    TomlResult<std::string> label = readRequiredString(table, where, "label");
+    if (!label) {
+        return std::unexpected(label.error());
+    }
+    SAutomapLegendItem item{
+        .label = std::move(*label), .swatch = EAutomapSwatch::kMarker, .class_name = {}};
+    const bool has_swatch = table.contains("swatch");
+    if (has_swatch == table.contains("class")) {
+        return std::unexpected(std::format("{}give one of swatch and class", where));
+    }
+    if (has_swatch) {
+        const TomlResult<std::string> swatch = readRequiredString(table, where, "swatch");
+        if (!swatch) {
+            return std::unexpected(swatch.error());
+        }
+        const auto *const found = std::ranges::find(kAutomapSwatchNames, *swatch);
+        if (found == kAutomapSwatchNames.end()) {
+            return std::unexpected(std::format("{}swatch: not one of player, item, chest, "
+                                               "door_open, door_free, door_one_way or door_locked",
+                                               where));
+        }
+        item.swatch =
+            static_cast<EAutomapSwatch>(std::distance(kAutomapSwatchNames.begin(), found) +
+                                        static_cast<std::ptrdiff_t>(EAutomapSwatch::kPlayer));
+        return item;
+    }
+    TomlResult<std::string> class_name = readRequiredString(table, where, "class");
+    if (!class_name) {
+        return std::unexpected(class_name.error());
+    }
+    if (!std::ranges::contains(markers, *class_name, &SAutomapMarker::class_name)) {
+        return std::unexpected(std::format("{}class: {} has no marker", where, *class_name));
+    }
+    item.class_name = std::move(*class_name);
+    return item;
+}
+
+TomlResult<std::vector<SAutomapLegendItem>>
+readAutomapLegend(const toml::table &table, std::string_view where,
+                  std::span<const SAutomapMarker> markers) {
+    const TomlResult<std::vector<const toml::table *>> tables = readTables(table, where, "legend");
+    if (!tables) {
+        return std::unexpected(tables.error());
+    }
+    std::vector<SAutomapLegendItem> legend;
+    for (std::size_t i = 0; i < tables->size(); ++i) {
+        TomlResult<SAutomapLegendItem> item = readAutomapLegendItem(
+            *(*tables)[i], std::format("{}legend {}: ", where, i + 1), markers);
+        if (!item) {
+            return std::unexpected(item.error());
+        }
+        legend.push_back(std::move(*item));
+    }
+    if (legend.empty()) {
+        return std::unexpected(std::format("{}legend: missing", where));
+    }
+    return legend;
+}
+
+TomlResult<SAutomapLook> readAutomapLook(const toml::table &table) {
+    constexpr std::string_view kWhere = "automap: ";
+    if (TomlResult<void> keys =
+            rejectUnknownKeys(table, kWhere,
+                              {"margin", "halo_colour", "halo_radius", "player_colour",
+                               "player_radius", "core_colour", "core_radius", "ground_colours",
+                               "ring_halo", "doors", "pickups", "markers", "text", "legend"});
+        !keys) {
+        return std::unexpected(keys.error());
+    }
+    SAutomapLook look;
+    if (TomlResult<void> read = readIntegers(
+            table, kWhere,
+            {{.key = "margin", .field = &look.margin, .low = 0, .high = kMaxAutomapMargin},
+             {.key = "halo_colour", .field = &look.halo_colour, .low = 0, .high = kMaxRgb},
+             {.key = "halo_radius",
+              .field = &look.halo_radius,
+              .low = 1,
+              .high = kMaxAutomapRadius},
+             {.key = "player_colour", .field = &look.player_colour, .low = 0, .high = kMaxRgb},
+             {.key = "player_radius",
+              .field = &look.player_radius,
+              .low = 0,
+              .high = kMaxAutomapRadius},
+             {.key = "core_colour", .field = &look.core_colour, .low = 0, .high = kMaxRgb},
+             {.key = "core_radius",
+              .field = &look.core_radius,
+              .low = 0,
+              .high = kMaxAutomapRadius},
+             {.key = "ring_halo", .field = &look.ring_halo, .low = 0, .high = kMaxAutomapRadius}});
+        !read) {
+        return std::unexpected(read.error());
+    }
+    const TomlResult<const toml::table *> grounds =
+        readRequiredTable(table, kWhere, "ground_colours");
+    if (!grounds) {
+        return std::unexpected(grounds.error());
+    }
+    const std::string inner = std::format("{}ground_colours: ", kWhere);
+    if (TomlResult<void> keys = rejectUnknownKeys(**grounds, inner, {}, kGroundNames); !keys) {
+        return std::unexpected(keys.error());
+    }
+    for (std::size_t ground = 0; ground < kGroundNames.size(); ++ground) {
+        const TomlResult<int> colour =
+            readRequiredIntegerIn(**grounds, inner, kGroundNames.at(ground), 0, kMaxRgb);
+        if (!colour) {
+            return std::unexpected(colour.error());
+        }
+        look.ground_colours.at(ground) = *colour;
+    }
+    if (TomlResult<void> read = readAutomapDoors(table, kWhere, look.doors); !read) {
+        return std::unexpected(read.error());
+    }
+    if (TomlResult<void> read = readAutomapPickups(table, kWhere, look.pickups); !read) {
+        return std::unexpected(read.error());
+    }
+    TomlResult<std::vector<SAutomapMarker>> markers = readAutomapMarkers(table, kWhere);
+    if (!markers) {
+        return std::unexpected(markers.error());
+    }
+    look.markers = std::move(*markers);
+    if (TomlResult<void> read = readAutomapText(table, kWhere, look.text); !read) {
+        return std::unexpected(read.error());
+    }
+    TomlResult<std::vector<SAutomapLegendItem>> legend =
+        readAutomapLegend(table, kWhere, look.markers);
+    if (!legend) {
+        return std::unexpected(legend.error());
+    }
+    look.legend = std::move(*legend);
+    return look;
 }
 
 TomlResult<void> readSkySceneStrings(const toml::table &table, std::string_view where,
@@ -2263,9 +2859,6 @@ TomlResult<void> readStartupVersion(const toml::table &table, std::string_view w
          {.key = "label_y", .field = &version.label_y, .low = 0, .high = version.height - 1}});
 }
 
-TomlResult<std::optional<double>> readOptionalReal(const toml::table &table, std::string_view where,
-                                                   std::string_view key);
-
 // From 0 to kMaxStartupSeconds; 0 when left out.
 TomlResult<double> readStartupSeconds(const toml::table &table, std::string_view where) {
     const TomlResult<std::optional<double>> seconds = readOptionalReal(table, where, "min_seconds");
@@ -2784,6 +3377,18 @@ TomlResult<SFlashlight> readFlashlight(const toml::table &table) {
     return SFlashlight{.options = *options};
 }
 
+TomlResult<SFlame> readFlame(const toml::table &table) {
+    constexpr std::string_view kWhere = "flame: ";
+    if (TomlResult<void> keys = rejectUnknownKeys(table, kWhere, {"torch_sound"}); !keys) {
+        return std::unexpected(keys.error());
+    }
+    TomlResult<std::string> torch_sound = readRequiredString(table, kWhere, "torch_sound");
+    if (!torch_sound) {
+        return std::unexpected(torch_sound.error());
+    }
+    return SFlame{.torch_sound = std::move(*torch_sound)};
+}
+
 TomlResult<SChapterTitle> readChapterTitle(const toml::table &table) {
     constexpr std::string_view kWhere = "chapter_title: ";
     if (TomlResult<void> keys = rejectUnknownKeys(
@@ -2840,7 +3445,7 @@ TomlResult<SMenuLayout> readMenu(const toml::table &table) {
              "text_fonts", "trademark",   "page_tops", "title",      "item",
              "footer",     "calibration", "options",   "sound",      "slider",
              "attract",    "music",       "styles",    "backdrop",   "credits",
-             "startup"});
+             "act_stats",  "startup"});
         !keys) {
         return std::unexpected(keys.error());
     }
@@ -3417,6 +4022,54 @@ std::string formatDialog(const SDialogLook &dialog) {
         dialog.prompt_padding_lines);
 }
 
+std::string formatAutomapLook(const SAutomapLook &look) {
+    std::string text = std::format(
+        "\n[looks.automap]\nmargin = {}\nhalo_colour = 0x{:06x}\nhalo_radius = {}\n"
+        "player_colour = 0x{:06x}\nplayer_radius = {}\ncore_colour = 0x{:06x}\ncore_radius = {}\n"
+        "ring_halo = {}\n\n[looks.automap.ground_colours]\n",
+        look.margin, look.halo_colour, look.halo_radius, look.player_colour, look.player_radius,
+        look.core_colour, look.core_radius, look.ring_halo);
+    for (std::size_t ground = 0; ground < kGroundNames.size(); ++ground) {
+        text +=
+            std::format("{} = 0x{:06x}\n", kGroundNames.at(ground), look.ground_colours.at(ground));
+    }
+    const SAutomapDoorLook &doors = look.doors;
+    text += std::format("\n[looks.automap.doors]\nradius = {}\nopen_colour = 0x{:06x}\n"
+                        "free_colour = 0x{:06x}\none_way_colour = 0x{:06x}\n"
+                        "locked_colour = 0x{:06x}\n",
+                        doors.radius, doors.open_colour, doors.free_colour, doors.one_way_colour,
+                        doors.locked_colour);
+    const SAutomapPickupLook &pickups = look.pickups;
+    text += std::format("\n[looks.automap.pickups]\nitem_colour = 0x{:06x}\nitem_radius = {}\n"
+                        "chest_colour = 0x{:06x}\nchest_radius = {}\n",
+                        pickups.item_colour, pickups.item_radius, pickups.chest_colour,
+                        pickups.chest_radius);
+    for (const SAutomapMarker &marker : look.markers) {
+        text += std::format(
+            "\n[[looks.automap.markers]]\nclass = {}\nshape = {}\ncolour = 0x{:06x}\nradius = {}\n",
+            quoteToml(marker.class_name),
+            quoteToml(kAutomapShapeNames.at(static_cast<std::size_t>(marker.shape))), marker.colour,
+            marker.radius);
+    }
+    const SAutomapTextLook &words = look.text;
+    text += std::format("\n[looks.automap.text]\ncolour = 0x{:06x}\nfaded_colour = 0x{:06x}\n"
+                        "padding = {}\nswatch_gap = {}\nitem_gap = {}\ncontrol_gap = {}\n",
+                        words.colour, words.faded_colour, words.padding, words.swatch_gap,
+                        words.item_gap, words.control_gap);
+    for (const SAutomapLegendItem &item : look.legend) {
+        text += std::format("\n[[looks.automap.legend]]\nlabel = {}\n", quoteToml(item.label));
+        if (item.swatch == EAutomapSwatch::kMarker) {
+            text += std::format("class = {}\n", quoteToml(item.class_name));
+        } else {
+            text += std::format("swatch = {}\n",
+                                quoteToml(kAutomapSwatchNames.at(
+                                    static_cast<std::size_t>(item.swatch) -
+                                    static_cast<std::size_t>(EAutomapSwatch::kPlayer))));
+        }
+    }
+    return text;
+}
+
 std::string formatFont(const SFontSpec &font) {
     std::string offsets;
     for (const SFontYOffset &offset : font.y_offsets) {
@@ -3655,6 +4308,22 @@ std::string formatVersionArt(const auto &version) {
         text += std::format(", width = {}, height = {}", version.width, version.height);
     }
     return text;
+}
+
+std::string formatActStats(const SActStats &stats) {
+    std::string lines;
+    for (const EActStat line : stats.lines) {
+        lines += std::format("{}{}", lines.empty() ? "" : ", ",
+                             quoteToml(getKeywordName(line, kActStatLines)));
+    }
+    return std::format("\n[menu.act_stats.{}]\nimage = {}\n{}font = {}\nlines = [{}]\n"
+                       "column_left = {}\ncolumn_right = {}\ntop = {}\nwrap_width = {}\n"
+                       "prompt_right = {}\nprompt_foot = {}\ntext_colour = 0x{:x}\n"
+                       "shadow_colour = {}\n",
+                       quoteToml(stats.id), quoteToml(stats.image), formatPictureFit(stats.fit),
+                       quoteToml(stats.font), lines, stats.column_left, stats.column_right,
+                       stats.top, stats.wrap_width, stats.prompt_right, stats.prompt_foot,
+                       stats.text_colour, stats.shadow_colour);
 }
 
 std::string formatStartup(const SStartup &startup) {
@@ -3906,11 +4575,11 @@ TomlResult<void> readSteps(const std::array<std::function<TomlResult<void>()>, C
 }
 
 // The menu section's tables beside its own layout.
-constexpr std::array<std::string_view, 4> kMenuSectionTables{"styles", "backdrop", "credits",
-                                                             "startup"};
+constexpr std::array<std::string_view, 5> kMenuSectionTables{"styles", "backdrop", "credits",
+                                                             "act_stats", "startup"};
 
-// [menu]: the parts' styles, the title backdrop, the credits, startup, and the menus' layout when
-// the table has keys of its own.
+// [menu]: the parts' styles, the title backdrop, the credits, the act's stats, startup, and the
+// menus' layout when the table has keys of its own.
 TomlResult<void> readMenuSection(const toml::table &table, SGameContent &content) {
     TomlResult<std::optional<SFrontEndParts>> styles =
         readOptionalTable<SFrontEndParts>(table, "styles", readFrontEnd);
@@ -3918,9 +4587,18 @@ TomlResult<void> readMenuSection(const toml::table &table, SGameContent &content
         return std::unexpected(std::format("menu: {}", styles.error()));
     }
     content.front_end = std::move(*styles).value_or(SFrontEndParts{});
-    if (TomlResult<void> read = readSteps<3>(
+    if (TomlResult<void> read = readSteps<4>(
             {[&] { return readPresentTable(table, "backdrop", content, readTitleBackdrop); },
              [&] { return readInto<SGameCredits>(table, "credits", readCredits, content.credits); },
+             [&] -> TomlResult<void> {
+                 TomlResult<std::vector<SActStats>> layouts =
+                     readNamedTables<SActStats>(table, "act_stats", readActStats);
+                 if (!layouts) {
+                     return std::unexpected(layouts.error());
+                 }
+                 content.act_stats = std::move(*layouts);
+                 return {};
+             },
              [&] { return readInto<SStartup>(table, "startup", readStartup, content.startup); }});
         !read) {
         return std::unexpected(std::format("menu: {}", read.error()));
@@ -4070,7 +4748,7 @@ TomlResult<void> readHudSection(const toml::table &table, SGameContent &content)
 
 // [features]: how the game's own features behave.
 TomlResult<void> readFeaturesSection(const toml::table &table, SGameContent &content) {
-    return readSteps<5>({
+    return readSteps<9>({
         [&] { return readInto<SBattery>(table, "battery", readBattery, content.battery); },
         [&] {
             return readInto<SFlashlight>(table, "flashlight", readFlashlight, content.flashlight);
@@ -4080,6 +4758,16 @@ TomlResult<void> readFeaturesSection(const toml::table &table, SGameContent &con
         },
         [&] { return readInto<SScriptRun>(table, "script", readScriptRun, content.script); },
         [&] { return readInto<SDeath>(table, "death", readDeath, content.death); },
+        [&] {
+            return readInto<SNextMission>(table, "next_mission", readNextMission,
+                                          content.next_mission);
+        },
+        [&] {
+            return readInto<SFinishedAct>(table, "finished_act", readFinishedAct,
+                                          content.finished_act);
+        },
+        [&] { return readInto<SAutomap>(table, "automap", readAutomap, content.automap); },
+        [&] { return readInto<SFlame>(table, "flame", readFlame, content.flame); },
     });
 }
 
@@ -4150,7 +4838,7 @@ TomlResult<void> readWeaponsSection(const toml::table &table, SGameContent &cont
 
 // [looks]: the iris, the fonts, the pick lists and the dialogs.
 TomlResult<void> readLooksSection(const toml::table &table, SGameContent &content) {
-    return readSteps<4>({
+    return readSteps<5>({
         [&] { return readInto<SIris>(table, "iris", readIris, content.iris); },
         [&] -> TomlResult<void> {
             TomlResult<std::vector<SFontSpec>> fonts =
@@ -4163,6 +4851,9 @@ TomlResult<void> readLooksSection(const toml::table &table, SGameContent &conten
         },
         [&] { return readInto<SListLook>(table, "list", readList, content.list); },
         [&] { return readInto<SDialogLook>(table, "dialog", readDialog, content.dialog); },
+        [&] {
+            return readInto<SAutomapLook>(table, "automap", readAutomapLook, content.automap_look);
+        },
     });
 }
 
@@ -4234,6 +4925,12 @@ TomlResult<SGameContent> readGameContent(const toml::table &table) {
             return std::unexpected(result.error());
         }
     }
+    TomlResult<std::vector<SSetMeaning>> sets =
+        readNamedTables<SSetMeaning>(table, "sets", readSetMeaning);
+    if (!sets) {
+        return std::unexpected(sets.error());
+    }
+    content.sets = std::move(*sets);
     TomlResult<std::optional<SControls>> controls =
         readOptionalTable<SControls>(table, "controls", readControls);
     if (!controls) {
@@ -4265,10 +4962,75 @@ std::string formatGameContentKeys(const SGameContent &content) {
     return text;
 }
 
+namespace {
+
+std::string formatFinishedAct(const SFinishedAct &finished) {
+    std::string text = "\n[features.finished_act]\n";
+    if (finished.act_stats) {
+        text += std::format("act_stats = {}\n", quoteToml(*finished.act_stats));
+    }
+    if (finished.stats_after_credits) {
+        text += "stats_after_credits = true\n";
+    }
+    if (const std::optional<double> &seconds = finished.to_be_continued_seconds) {
+        text += std::format("\n[features.finished_act.to_be_continued]\nseconds = {}\n", *seconds);
+    }
+    return text;
+}
+
+// [features]' tables, each the content has.
+std::string formatFeatures(const SGameContent &content) {
+    std::string text;
+    if (const std::optional<SBattery> &battery = content.battery) {
+        text += std::format("\n[features.battery]\ngauge = {}\n", battery->gauge);
+    }
+    if (const std::optional<SFlashlight> &flashlight = content.flashlight) {
+        text += std::format("\n[features.flashlight]\noptions = {}\n", flashlight->options);
+    }
+    if (const std::optional<SDifficulty> &difficulty = content.difficulty) {
+        text += std::format("\n[features.difficulty]\noptions = {}\n", difficulty->options);
+    }
+    if (const std::optional<SScriptRun> &script = content.script) {
+        text += std::format("\n[features.script]\nsteps_per_frame = {}\n", script->steps_per_frame);
+    }
+    if (const std::optional<SDeath> &death = content.death) {
+        text += std::format("\n[features.death]\nfades = {}\n", death->fades);
+    }
+    if (const std::optional<SNextMission> &next = content.next_mission) {
+        text += std::format("\n[features.next_mission]\ncontinue = {}\n",
+                            quoteToml(getKeywordName(next->continue_wait, kContinueWaits)));
+    }
+    if (const std::optional<SFinishedAct> &finished = content.finished_act) {
+        text += formatFinishedAct(*finished);
+    }
+    if (const std::optional<SAutomap> &automap = content.automap) {
+        text += std::format(
+            "\n[features.automap]\nreveal_radius = {}\neye_height = {}\ncell_pullback = {}\n"
+            "band_below = {}\nband_above = {}\ncompletion_percent = {}\nzoom_min = {}\n"
+            "zoom_max = {}\nzoom_rate = {}\npan_rate = {}\npan_margin = {}\nother_storeys = {}\n"
+            "dim_rate = {}\ntrigger_deadzone = {}\nsight_height = {}\nsight_pullback = {}\n",
+            automap->reveal_radius, automap->eye_height, automap->cell_pullback,
+            automap->band_below, automap->band_above, automap->completion_percent,
+            automap->zoom_min, automap->zoom_max, automap->zoom_rate, automap->pan_rate,
+            automap->pan_margin, automap->other_storeys, automap->dim_rate,
+            automap->trigger_deadzone, automap->sight_height, automap->sight_pullback);
+    }
+    if (const std::optional<SFlame> &flame = content.flame) {
+        text +=
+            std::format("\n[features.flame]\ntorch_sound = {}\n", quoteToml(flame->torch_sound));
+    }
+    return text;
+}
+
+} // namespace
+
 std::string formatGameContentTables(const SGameContent &content) {
     std::string text = formatFrontEndParts(content.front_end);
     if (content.credits) {
         text += formatCredits(*content.credits);
+    }
+    for (const SActStats &stats : content.act_stats) {
+        text += formatActStats(stats);
     }
     if (content.menu) {
         text += formatMenu(*content.menu);
@@ -4284,6 +5046,9 @@ std::string formatGameContentTables(const SGameContent &content) {
     }
     if (content.dialog) {
         text += formatDialog(*content.dialog);
+    }
+    if (content.automap_look) {
+        text += formatAutomapLook(*content.automap_look);
     }
     if (const std::optional<SSkyScene> &sky = content.sky_scene) {
         text += formatSkyScene(*sky);
@@ -4306,20 +5071,10 @@ std::string formatGameContentTables(const SGameContent &content) {
         text += std::format("\n[looks.iris]\nopens_session = {}\nblack_frames = {}\n",
                             iris->opens_session, iris->black_frames);
     }
-    if (const std::optional<SBattery> &battery = content.battery) {
-        text += std::format("\n[features.battery]\ngauge = {}\n", battery->gauge);
-    }
-    if (const std::optional<SFlashlight> &flashlight = content.flashlight) {
-        text += std::format("\n[features.flashlight]\noptions = {}\n", flashlight->options);
-    }
-    if (const std::optional<SDifficulty> &difficulty = content.difficulty) {
-        text += std::format("\n[features.difficulty]\noptions = {}\n", difficulty->options);
-    }
-    if (const std::optional<SScriptRun> &script = content.script) {
-        text += std::format("\n[features.script]\nsteps_per_frame = {}\n", script->steps_per_frame);
-    }
-    if (const std::optional<SDeath> &death = content.death) {
-        text += std::format("\n[features.death]\nfades = {}\n", death->fades);
+    text += formatFeatures(content);
+    for (const SSetMeaning &set : content.sets) {
+        text += std::format("\n[sets.{}]\nact_stats = {}\n", quoteToml(set.id),
+                            set.act_stats ? quoteToml(*set.act_stats) : "false");
     }
     text += formatHudPlaces(content);
     for (const SWeaponSpec &weapon : content.weapons) {

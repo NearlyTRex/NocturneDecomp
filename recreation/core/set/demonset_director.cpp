@@ -143,9 +143,7 @@ int CDemonSet::evaluateVirtualDirector(CDemonActor *actor, int force_evaluation_
         ((common::CExtendedFloat(box.getMaximumBound()) * common::CExtendedFloat(kRadiusScale)) +
          common::CExtendedFloat(kRadiusMargin))
             .toFloat();
-    common::CVector3f centre{.x = (box.min.x + box.max.x) * 0.5F,
-                             .y = (box.min.y + box.max.y) * 0.5F,
-                             .z = (box.min.z + box.max.z) * 0.5F};
+    common::CVector3f centre = box.getCentre();
     common::CVector3f world_centre;
     actor->localToWorldPoint(&world_centre, &centre);
     const int area = findVdirBoxAtPosition(world_centre);
@@ -480,6 +478,19 @@ void CDemonSet::setCameraAmbientValue(int index, float value) {
     cameras_.at(static_cast<std::size_t>(index)).setAmbientValue(value);
     if (index == selected_camera_index_) {
         owners_.camera.setEffectIntensity(value);
+    }
+}
+
+// nocedit 0x00570e60
+// nocturne 0x0050e510
+// bw1 0x00555970
+// bw2 0x005346c0
+// bw3 0x0053b300
+void CDemonSet::setCameraAmbientValueByGroup(int group_id, float value) {
+    for (std::size_t i = 0; i < cameras_.size(); ++i) {
+        if (cameras_[i].getCameraGroup() == group_id) {
+            setCameraAmbientValue(static_cast<int>(i), value);
+        }
     }
 }
 

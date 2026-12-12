@@ -55,7 +55,7 @@ void __cdecl core_set_cpp_CDemonSet_processActors_FUN_0056b810(CDemonSet *this_p
     CStack_58.z = fDeltaTime;
     core_setcolid_cpp_CDemonSet_buildCollidableActorList_FUN_005743e0(this_ptr);
     for (iVar2 = 0; iVar2 < this_ptr->actor_count; iVar2 = iVar2 + 1) {
-      this_ptr->actors[iVar2]->direction_hint = iVar2;
+      this_ptr->actors[iVar2]->set_list_index = iVar2;
     }
     if (0.0 < fDeltaTime) {
       local_24 = -999999;

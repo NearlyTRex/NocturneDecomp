@@ -122,8 +122,8 @@ NOCTURNE_TEST(without_a_level_there_is_nothing_to_map) {
     CHECK_EQ(nocturne_automap_active(), 0);
 }
 
-// Each wall is one line on the map: its two triangles share their footprint, a
-// floor or a slope is no wall, and a triangle missing a corner is passed over.
+// Each wall is three lines over one footprint, its foot, its diagonal and its
+// top, one per height its triangles' edges sit at; a floor or a slope is no wall, and a triangle missing a corner is passed over.
 // A material the map has no colour for is drawn as an ordinary wall.
 NOCTURNE_TEST(walls_are_lines_and_floors_are_not) {
     stand.reset();
@@ -144,7 +144,7 @@ NOCTURNE_TEST(walls_are_lines_and_floors_are_not) {
     l.install();
     open_map();
     frame();
-    CHECK_EQ(lines_in(kWall).size(), (size_t)2);
+    CHECK_EQ(lines_in(kWall).size(), (size_t)6);
     // Two cubes hold walls, the sliver's included: one of them is in sight.
     CHECK_EQ(nocturne_automap_explored_percent(), 100);
 }
@@ -174,7 +174,7 @@ NOCTURNE_TEST(a_cube_with_no_triangles_holds_no_wall) {
     start();
     open_map();
     frame();
-    CHECK_EQ(lines_in(kWall).size(), (size_t)1);
+    CHECK_EQ(lines_in(kWall).size(), (size_t)3);
     g_CDemonRaytraceInstance.cube_data[0].triangle_count = 0;
     nocturne_automap_reset();
     open_map();
@@ -800,6 +800,24 @@ NOCTURNE_TEST(from_upstairs_the_ground_floor_is_dimmed) {
     frame();
     CHECK(drew(kWall));
     hero->base.base.location.position = CVector3f{5.0f, 0.0f, 5.0f};
+}
+
+// A wall on the same footprint on two storeys is a line on each: from either
+// storey its own wall is drawn bright.
+NOCTURNE_TEST(a_wall_over_a_wall_is_a_line_on_each_storey) {
+    stand.reset();
+    palette();
+    Level l(4, 2, 4, 10.0f);
+    l.wall(0.0f, 0.0f, 10.0f, 0.0f, 0.0f, 8.0f);
+    l.wall(0.0f, 0.0f, 10.0f, 0.0f, 14.0f, 18.0f);
+    l.install();
+    open_map();
+    hero->base.base.location.position = CVector3f{5.0f, 15.0f, 5.0f};
+    frame();
+    CHECK(drew(kWall));
+    hero->base.base.location.position = CVector3f{5.0f, 0.0f, 5.0f};
+    frame();
+    CHECK(drew(kWall));
 }
 
 // With the set gone from under it, the map draws its walls and the player and

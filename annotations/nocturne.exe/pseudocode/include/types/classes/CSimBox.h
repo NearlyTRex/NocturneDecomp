@@ -21,7 +21,6 @@ typedef struct CSimBox {
     CVector3f initial_velocity; // 0x338
     CVector3f init_rot_vel; // 0x344
     CBox physics_box; // 0x350
-    float ground_height; // 0x5a8
     CVector3f spawn_position; // 0x5ac
     CVector3f spawn_orientation; // 0x5b8
 } CSimBox;

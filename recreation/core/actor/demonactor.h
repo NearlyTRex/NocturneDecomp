@@ -46,6 +46,9 @@ public:
     // Abstract: missions can't hold one.
     static const CDemonActorType kType;
 
+    // Plays its sounds where the classes do.
+    explicit CDemonActor(const CActor &classes);
+    // For a class whose constructor isn't ported yet; such an actor playing a sound is fatal.
     CDemonActor();
     virtual ~CDemonActor();
     CDemonActor(const CDemonActor &) = delete;
@@ -56,20 +59,31 @@ public:
     // Ready for play once the mission has loaded every actor: its angles brought to within pi.
     virtual void setup();
     virtual void process(float delta_time);
-    virtual int renderOpaque();
-    virtual int renderTransparent();
+    virtual int renderOpaque(const SActorRenderOwners &owners);
+    virtual int renderTransparent(const SActorRenderOwners &owners);
     virtual void renderBackground(int layer_flag, const SActorRenderOwners &owners);
     virtual CBoundingBox3D *getBoundingBox(CBoundingBox3D *out_box);
+    // A step where the actor stands, or at the point in its own frame, on the ground there,
+    // heard within 100 of the camera; a handle for its sound, or 0 when none plays.
     virtual std::uint32_t processFootstep(float volume);
-    virtual std::uint32_t processFootstepAtOffset(common::CVector3f *location, float volume);
-    virtual std::uint32_t handleFootstep(common::CVector3f *position, EGroundType ground_type,
+    virtual std::uint32_t processFootstepAtOffset(const common::CVector3f &location, float volume);
+    // The step's sound at the point in the world, for the ground it is on.
+    virtual std::uint32_t handleFootstep(const common::CVector3f &position, EGroundType ground_type,
                                          float volume);
+    // A sound by its name, as CSound::playSound reads one, where the actor is as it starts; a
+    // handle for it, or 0 when none plays.
     virtual std::uint32_t playSound(char *sound_name);
+    // The same, following the actor as it moves.
     virtual std::uint32_t playAmbientSound(char *sound_name);
+    // Each as above, heard delay seconds later.
     virtual std::uint32_t playSoundWithDelay(char *sound_name, float delay);
     virtual std::uint32_t playAmbientSoundWithDelay(char *sound_name, float delay);
     virtual ECollisionType getCollisionType(SCollisionInfo *collision_info);
+    // How high the ground stands under the actor's cylinder of the radius, the geometry or
+    // another actor; the way it faces goes out when asked for. The actor stands on the platform
+    // it finds, if it is one. Fatal for a class whose constructor isn't ported yet.
     virtual float cylinderGroundCheck(float radius, common::CVector3f *out_normal);
+    // What the actor's surface is made of, for the footsteps on it.
     virtual EGroundType getGroundType();
     virtual int getBlockVirtualDirectorFlag();
     virtual int allowBulletHoles();
@@ -78,7 +92,8 @@ public:
     virtual void updateCollisionData(CDemonSet &set);
     virtual int getTargetPoints(common::CVector3f *out_points_array);
     virtual void renderTargetPoints();
-    virtual int canLookAt();
+    // Whether the actor moves, as motion triggers and turrets sense it.
+    virtual int isInMotion();
     virtual float evaluateTriggerCondition(CDemonActor *querying_actor,
                                            common::CVector3f *query_position);
     virtual int processActionButton();
@@ -136,15 +151,21 @@ public:
     // Each angle brought to within pi, and the transforms turned by them from here on.
     void updateOrientationMatrix();
     common::CVector3f *transformVector(common::CVector3f *output, common::CVector3f *input);
+    // Turned back by the orientation as last updated.
     common::CVector3f *inverseTransformVector(common::CVector3f *output_vector,
                                               common::CVector3f *input_vector);
+    // The turn the orientation last updated to.
+    [[nodiscard]] const common::CMatrix3x3f &getOrientationMatrix() const;
     // Turned by the orientation as last updated, then moved to the actor's position.
     common::CVector3f *localToWorldPoint(common::CVector3f *output_world_point,
                                          common::CVector3f *input_local_point);
     common::CVector3f *worldToLocalPoint(common::CVector3f *output_local_point,
                                          common::CVector3f *input_world_point);
-    CBoundingBox3D *getWorldBoundingBox(CBoundingBox3D *output_bbox, SCollisionInfo *collision_info,
-                                        int bounding_box_type);
+    // The box the actor takes up in the world as it collides: its cylinder's from the collision
+    // info, its own box turned and moved to its place for a mesh or a custom shape, and a point
+    // far off for none.
+    [[nodiscard]] CBoundingBox3D getWorldBoundingBox(const SCollisionInfo &collision_info,
+                                                     ECollisionType collision_type);
     float rayIntersect(common::CVector3f *ray_origin, common::CVector3f *ray_direction,
                        SActorRayHit *out_hit, SCollisionInfo *collision_info, int bbox_type,
                        CBoundingBox3D *ray_bbox);
@@ -178,10 +199,23 @@ public:
     [[nodiscard]] const common::CVector3i &getScale() const;
     void setScale(const common::CVector3i &scale);
 
+    // The platform the last ground check found the actor on; null for none.
+    [[nodiscard]] CPlatform *getStandingPlatform() const;
+    // How far the platform the actor stands on carried it, and turned it, since the actor last
+    // moved with it.
+    [[nodiscard]] const common::CVector3f &getPlatformPositionDelta() const;
+    [[nodiscard]] const common::CVector3f &getPlatformOrientationDelta() const;
+    void setPlatformDeltas(const common::CVector3f &position_delta,
+                           const common::CVector3f &orientation_delta);
+
     // The set processes its actors by this, lowest first, those of one order as it lists them.
     [[nodiscard]] int getProcessOrder() const;
     // Left out when the set processes its actors.
     [[nodiscard]] bool isProcessDisabled() const;
+    // Its place in the set's list, which the set numbers as each frame's actors process, so
+    // actors of one class can each start their choices somewhere else.
+    [[nodiscard]] int getListIndex() const;
+    void setListIndex(int list_index);
 
     // A scale of 1 in 16.16.
     static constexpr int kUnitScale = 0x10000;
@@ -191,12 +225,31 @@ public:
 protected:
     void setProcessOrder(int process_order);
     void setProcessDisabled(bool process_disabled);
+    // The platform's carry taken up: the height's, by a character standing in place.
+    void clearPlatformHeightDelta();
+    // The set the actor is in. Fatal for a class whose constructor isn't ported yet.
+    [[nodiscard]] IActorSet &getSet() const;
+
+    // The actor's part of its footstep sounds' names.
+    void setFootstepSoundCode(std::string_view footstep_sound_code);
 
     // In the actor's place and turn, draws only while its box is visible; whether it was.
     bool renderIfBoxVisible(const SActorRenderOwners &owners, const std::function<void()> &draw);
+    // The model at its frame, with the model's own flags, the same way.
+    bool renderModelIfBoxVisible(CKeyFramedModelInstance &model, float animation_frame,
+                                 const SActorRenderOwners &owners);
 
 private:
+    [[nodiscard]] IActorSounds &getSounds() const;
+
+    // Null for a class whose constructor isn't ported yet.
+    IActorSounds *sounds_ = nullptr;
+    IActorSet *set_ = nullptr;
+    CPlatform *standing_platform_ = nullptr;
+    common::CVector3f platform_position_delta_;
+    common::CVector3f platform_orientation_delta_;
     std::string actor_name_;
+    std::string footstep_sound_code_ = "str";
     CLocation location_;
     common::CVector3f orientation_;
     common::CMatrix3x3f orientation_matrix_;
@@ -211,6 +264,8 @@ private:
     // The original's health field, which the set processes its actors in the order of.
     int process_order_ = kDefaultProcessOrder;
     bool process_disabled_ = false;
+    // The original's set_list_index.
+    int list_index_ = 0;
 };
 
 } // namespace nocturne::core

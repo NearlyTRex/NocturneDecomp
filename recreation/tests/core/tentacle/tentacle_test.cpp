@@ -27,7 +27,8 @@ TEST(CTentacle, Constructors) {
 TEST(CTentacle, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CTentacle::setup), void (CTentacle::*)()>);
     static_assert(std::is_same_v<decltype(&CTentacle::process), void (CTentacle::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CTentacle::renderOpaque), int (CTentacle::*)()>);
+    static_assert(std::is_same_v<decltype(&CTentacle::renderOpaque),
+                                 int (CTentacle::*)(const SActorRenderOwners &)>);
     static_assert(
         std::is_same_v<decltype(&CTentacle::shouldIgnoreForTargeting), int (CTentacle::*)()>);
     static_assert(std::is_same_v<decltype(&CTentacle::getActorType),

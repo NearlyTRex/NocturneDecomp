@@ -2,20 +2,25 @@
 
 #include "common/math/extendedfloat.h"
 #include "core/actor/actor.h"
+#include "core/actor/actor_functions.h"
 #include "core/actor/actorarchive.h"
 #include "core/actor/actorrenderowners.h"
+#include "core/actor/actorset.h"
 #include "core/actor/collisiontype.h"
 #include "core/actor/demonactortype.h"
 #include "core/box/boundingbox3d.h"
 #include "core/flame/flametype.h"
 #include "engine/drender/demonrenderer.h"
 
+#include <algorithm>
 #include <memory>
 #include <string>
 
 namespace nocturne::core {
 
 namespace {
+
+using common::CExtendedFloat;
 
 // Of the class's fields, as save files write them.
 constexpr int kVersion = 7;
@@ -25,11 +30,12 @@ constexpr int kOffEventVersion = 4;
 constexpr int kStateVersion = 5;
 constexpr int kFlickerVersion = 6;
 constexpr int kBurnVersion = 7;
-constexpr float kAnimationFrames = 8.0F;
 // The box's margin above and below the flame. The bottom's is a float, the top's a double.
 constexpr float kBoxFloor = -0.1F;
 constexpr double kBoxHeadroom = 0.1;
 constexpr float kHalf = 0.5F;
+// How near another flame's corona leaves a torch without one of its own.
+constexpr double kNearbyCorona = 5.0;
 
 } // namespace
 
@@ -37,16 +43,11 @@ constexpr float kHalf = 0.5F;
 constinit const CDemonActorType CFlame::kType =
     makeActorType("CFlame", &CDemonActor::kType, &CFlame::create, kVersion);
 
-// deferred: the sound handle, the visibility check, the enemy it burns next and the corona flag,
-//   with CFlame::process and CFlame::renderTransparent
-// deferred: setting alight the hero netplay gives it rather than the local one (the decomp's
-//   nocturne_net_sim_target_for), with CFlame::process
-// deferred: drawing the torch sound's pitch and start time from the cosmetic stream (the decomp's
-//   nocturne_rng_fx_range), with CFlame::process
 // deferred: drawing the globe's flicker from the cosmetic stream, with CFlame::updateGlobe
 // nocedit 0x004c9aa0
 CFlame::CFlame(CActor &classes)
-    : classes_(classes), animation_time_(classes.getCosmeticFloatFromRange(0.0F, kAnimationFrames)),
+    : CDemonActor(classes), classes_(classes),
+      animation_time_(classes.getCosmeticFloatFromRange(0.0F, kAnimationFrames)),
       which_flame_(EFlameType::kTorch) {
     setTransparent(true);
 }
@@ -111,18 +112,75 @@ void CFlame::archive(CActorArchive &actor_archive) {
     }
 }
 
-// deferred: whether a lit torch of more than unit size draws its corona, unless a flame within 5
-//   already does, and clearing that and the visibility check first, with renderTransparent
-// Nothing is tested in the shadow pass.
+// From the first backdrop on, the transparent pass keeps the visibility tested here. Nothing is
+// tested in the shadow pass, and a flame draws its corona only when this backdrop says so.
+// unverified: the x87 rounding of the size's length and the distance to another corona, not run
+//   against nocedit's own code
 // nocedit 0x004caa80
 // bw1 0x004b8ac0
 // bw2 0x004a0210
 // bw3 0x004a6a50
 void CFlame::renderBackground(int layer_flag, const SActorRenderOwners &owners) {
+    corona_ = false;
+    tests_visibility_ = false;
     if (owners.renderer.isShadowPass() != 0 || layer_flag == 0) {
         return;
     }
     is_visible_ = renderIfBoxVisible(owners, [] {});
+    corona_ = is_visible_ && drawsCorona();
+}
+
+// The size's length and each distance are summed and rooted at the x87's precision. Of each
+// distance, the x87 squares the stored float but for y and z, which it multiplies by their exact
+// differences.
+bool CFlame::drawsCorona() const {
+    const CExtendedFloat width(flame_size_.x);
+    const CExtendedFloat height(flame_size_.y);
+    const CExtendedFloat depth(flame_size_.z);
+    if (!(((height * height) + (width * width) + (depth * depth)).sqrt() > CExtendedFloat(1.0)) ||
+        !(globe_scalar_ > 0.0F) || which_flame_ != EFlameType::kTorch) {
+        return false;
+    }
+    const common::CVector3f &here = getLocation().position;
+    return std::ranges::none_of(classes_.getSet().getActors(), [&here](const CDemonActor *actor) {
+        const auto *other = castToClass<CFlame>(actor);
+        if (other == nullptr || !other->corona_) {
+            return false;
+        }
+        const common::CVector3f &there = other->getLocation().position;
+        const CExtendedFloat dx((CExtendedFloat(here.x) - CExtendedFloat(there.x)).toFloat());
+        const CExtendedFloat dy = CExtendedFloat(here.y) - CExtendedFloat(there.y);
+        const CExtendedFloat dz = CExtendedFloat(here.z) - CExtendedFloat(there.z);
+        const CExtendedFloat squared =
+            (dy * CExtendedFloat(dy.toFloat())) + (dx * dx) + (dz * CExtendedFloat(dz.toFloat()));
+        return squared.sqrt() < CExtendedFloat(kNearbyCorona);
+    });
+}
+
+bool CFlame::hasCorona() const {
+    return corona_;
+}
+
+// A lit flame, outside the shadow pass, tests its box until a backdrop has, and returns whether it
+// is visible. The original also drew the editor's selected flame's corona and drew unlit flames
+// while the mission is in the editor, which the game never is.
+// deferred: queueing the globe of a visible flame of more than unit size for its corona, with
+//   CDemonSet::addQueuedCoronaGlobe and CFlame::updateGlobe, which sets the globe up
+// deferred: each flame but the light-only one's sprite, turned to face the eye, once or, with the
+//   eye pitched past 45 degrees, three times a sixth of a turn apart, faded by the fog at its place
+//   and its type, then the candle's glow, with CFlame::setup's capture of the frames
+// nocedit 0x004ca110
+// bw1 0x004b8100
+// bw2 0x0049f850
+// bw3 0x004a6090
+int CFlame::renderTransparent(const SActorRenderOwners &owners) {
+    if (!flame_state_ || owners.renderer.isShadowPass() != 0) {
+        return 0;
+    }
+    if (tests_visibility_) {
+        is_visible_ = renderIfBoxVisible(owners, [] {});
+    }
+    return is_visible_ ? 1 : 0;
 }
 
 // nocedit 0x004cac00

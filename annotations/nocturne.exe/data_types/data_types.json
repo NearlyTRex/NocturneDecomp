@@ -441,10 +441,6 @@
       "type":"function_definition"
     },
     {
-      "name":"CDemonActor_canLookAt",
-      "type":"function_definition"
-    },
-    {
       "name":"CDemonActor_canPickup",
       "type":"function_definition"
     },
@@ -518,6 +514,10 @@
     },
     {
       "name":"CDemonActor_initializeInEditor",
+      "type":"function_definition"
+    },
+    {
+      "name":"CDemonActor_isInMotion",
       "type":"function_definition"
     },
     {
@@ -12099,20 +12099,6 @@
       "calling_convention":"__cdecl",
       "cat":"/Nocturne/FunctionDefinition/Game",
       "importable":true,
-      "name":"CDemonActor_canLookAt",
-      "parameters":[
-        {
-          "name":"this_ptr",
-          "type":"CDemonActor*"
-        }
-      ],
-      "return_type":"int",
-      "type":"function_definition"
-    },
-    {
-      "calling_convention":"__cdecl",
-      "cat":"/Nocturne/FunctionDefinition/Game",
-      "importable":true,
       "name":"CDemonActor_canPickup",
       "parameters":[
         {
@@ -12521,6 +12507,20 @@
       "cat":"/Nocturne/FunctionDefinition/Game",
       "importable":true,
       "name":"CDemonActor_initializeInEditor",
+      "parameters":[
+        {
+          "name":"this_ptr",
+          "type":"CDemonActor*"
+        }
+      ],
+      "return_type":"int",
+      "type":"function_definition"
+    },
+    {
+      "calling_convention":"__cdecl",
+      "cat":"/Nocturne/FunctionDefinition/Game",
+      "importable":true,
+      "name":"CDemonActor_isInMotion",
       "parameters":[
         {
           "name":"this_ptr",
@@ -22772,16 +22772,10 @@
           "type":"int"
         },
         {
-          "len":600,
+          "len":604,
           "name":"physics_box",
           "offset":3252,
           "type":"CBox"
-        },
-        {
-          "len":4,
-          "name":"ground_height",
-          "offset":3852,
-          "type":"float"
         },
         {
           "len":4,
@@ -23073,10 +23067,16 @@
           "name":"is_valid",
           "offset":596,
           "type":"int"
+        },
+        {
+          "len":4,
+          "name":"ground_height",
+          "offset":600,
+          "type":"float"
         }
       ],
       "importable":true,
-      "len":600,
+      "len":604,
       "min_alig":1,
       "name":"CBox",
       "pack":false,
@@ -23184,16 +23184,10 @@
           "type":"float"
         },
         {
-          "len":600,
+          "len":604,
           "name":"physics_box",
           "offset":908,
           "type":"CBox"
-        },
-        {
-          "len":4,
-          "name":"ground_height",
-          "offset":1508,
-          "type":"float"
         },
         {
           "len":4,
@@ -25937,7 +25931,7 @@
         },
         {
           "len":4,
-          "name":"direction_hint",
+          "name":"set_list_index",
           "offset":108,
           "type":"int"
         },
@@ -26202,9 +26196,9 @@
         },
         {
           "len":4,
-          "name":"canLookAt",
+          "name":"isInMotion",
           "offset":84,
-          "type":"CDemonActor_canLookAt*"
+          "type":"CDemonActor_isInMotion*"
         },
         {
           "len":4,
@@ -33052,9 +33046,9 @@
         },
         {
           "len":4,
-          "name":"light_gun_ptr",
+          "name":"gas_mask_ptr",
           "offset":1108,
-          "type":"CLightGun*"
+          "type":"CGasMask*"
         },
         {
           "len":4,
@@ -38745,16 +38739,10 @@
           "type":"CVector3f"
         },
         {
-          "len":600,
+          "len":604,
           "name":"physics_box",
           "offset":848,
           "type":"CBox"
-        },
-        {
-          "len":4,
-          "name":"ground_height",
-          "offset":1448,
-          "type":"float"
         },
         {
           "len":12,
@@ -39579,16 +39567,10 @@
           "type":"int"
         },
         {
-          "len":600,
+          "len":604,
           "name":"physics_box",
           "offset":4,
           "type":"CBox"
-        },
-        {
-          "len":4,
-          "name":"ground_height",
-          "offset":604,
-          "type":"float"
         }
       ],
       "importable":true,
@@ -40410,16 +40392,10 @@
           "type":"CKeyFramedModelInstance"
         },
         {
-          "len":600,
+          "len":604,
           "name":"physics_box",
           "offset":384,
           "type":"CBox"
-        },
-        {
-          "len":4,
-          "name":"ground_height",
-          "offset":984,
-          "type":"float"
         },
         {
           "len":4,
@@ -41913,16 +41889,10 @@
           "type":"CDemonActor*"
         },
         {
-          "len":600,
+          "len":604,
           "name":"physics_box",
           "offset":768,
           "type":"CBox"
-        },
-        {
-          "len":4,
-          "name":"ground_height",
-          "offset":1368,
-          "type":"float"
         },
         {
           "len":4,

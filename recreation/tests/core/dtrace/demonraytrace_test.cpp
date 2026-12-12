@@ -2,6 +2,7 @@
 
 #include <gtest/gtest.h>
 
+#include <span>
 #include <type_traits>
 
 namespace nocturne::core {
@@ -20,6 +21,8 @@ TEST(CDemonRaytrace, PublicInterface) {
                                  bool (CDemonRaytrace::*)(std::string_view)>);
     static_assert(std::is_same_v<decltype(&CDemonRaytrace::getCubeAt),
                                  const CDemonCube *(CDemonRaytrace::*)(int, int, int) const>);
+    static_assert(std::is_same_v<decltype(&CDemonRaytrace::getCubes),
+                                 std::span<const CDemonCube> (CDemonRaytrace::*)() const>);
     static_assert(
         std::is_same_v<decltype(&CDemonRaytrace::rayIntersection),
                        common::CVector3f *(CDemonRaytrace::*)(
@@ -31,14 +34,14 @@ TEST(CDemonRaytrace, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CDemonRaytrace::rayVoxelGridTest),
                                  bool (CDemonRaytrace::*)(const common::CVector3f &,
                                                           const common::CVector3f &) const>);
-    static_assert(
-        std::is_same_v<decltype(&CDemonRaytrace::getGroundHeight),
-                       float (CDemonRaytrace::*)(common::CVector3f *, int *, common::CVector3f *)>);
+    static_assert(std::is_same_v<decltype(&CDemonRaytrace::getGroundHeight),
+                                 CDemonRaytrace::SGround (CDemonRaytrace::*)(
+                                     const common::CVector3f &) const>);
     static_assert(std::is_same_v<decltype(&CDemonRaytrace::cylinderGroundCheck),
-                                 float (CDemonRaytrace::*)(common::CVector3f *, float, int *,
-                                                           common::CVector3f *)>);
+                                 CDemonRaytrace::SGround (CDemonRaytrace::*)(
+                                     const common::CVector3f &, float) const>);
     static_assert(std::is_same_v<decltype(&CDemonRaytrace::testCylinderCollision),
-                                 void (CDemonRaytrace::*)(SIntersectXZCylinder *)>);
+                                 void (CDemonRaytrace::*)(SIntersectXZCylinder &) const>);
     static_assert(std::is_same_v<decltype(&CDemonRaytrace::renderFrustumCubes),
                                  void (CDemonRaytrace::*)(float, bool, const SCubeDrawOwners &)>);
     static_assert(std::is_same_v<decltype(&CDemonRaytrace::setPVS),
@@ -53,8 +56,11 @@ TEST(CDemonRaytrace, PublicInterface) {
     static_assert(
         std::is_same_v<decltype(&CDemonRaytrace::worldPositionToVoxelCoords),
                        common::CVector3i (CDemonRaytrace::*)(const common::CVector3f &) const>);
+    static_assert(
+        std::is_same_v<decltype(&CDemonRaytrace::worldPositionToGridCoords),
+                       common::CVector3i (CDemonRaytrace::*)(const common::CVector3f &) const>);
     static_assert(std::is_same_v<decltype(&CDemonRaytrace::getVoxelHeightAtVoxelCoords),
-                                 int (CDemonRaytrace::*)(common::CVector3i *)>);
+                                 int (CDemonRaytrace::*)(const common::CVector3i &) const>);
     static_assert(std::is_same_v<decltype(&CDemonRaytrace::getBBoxMin),
                                  common::CVector3f (CDemonRaytrace::*)() const>);
     static_assert(std::is_same_v<decltype(&CDemonRaytrace::getBBoxMax),
@@ -65,10 +71,10 @@ TEST(CDemonRaytrace, PublicInterface) {
                                      const common::CVector3f &, const common::CVector3f &)>);
     static_assert(
         std::is_same_v<decltype(&CDemonRaytrace::commitShadowBuffer), void (CDemonRaytrace::*)()>);
-    static_assert(
-        std::is_same_v<decltype(&CDemonRaytrace::transferShadowVoxels),
-                       void (CDemonRaytrace::*)(common::CVector3f *, common::CVector3f *,
-                                                common::CVector3f *, common::CVector3f *)>);
+    static_assert(std::is_same_v<decltype(&CDemonRaytrace::transferShadowVoxels),
+                                 void (CDemonRaytrace::*)(
+                                     const common::CVector3f &, const common::CVector3f &,
+                                     const common::CVector3f &, const common::CVector3f &)>);
 }
 
 } // namespace

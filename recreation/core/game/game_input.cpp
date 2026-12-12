@@ -1,6 +1,7 @@
 #include "common/math/extendedfloat.h"
 #include "common/text/ascii.h"
 #include "core/charactr/deathstate.h"
+#include "core/game/automap.h"
 #include "core/game/game.h"
 #include "core/hero/hero.h"
 #include "core/inv/inventory.h"
@@ -119,6 +120,12 @@ bool CGame::isActionHeld(EGameAction action) const {
     });
 }
 
+bool CGame::isActionHeldOnKeyboard(EGameAction action) const {
+    return std::ranges::any_of(controls.getBindings(action), [this](const SKeyChord &chord) {
+        return chord.code < engine::EInputCodeType::PAD_A && isChordHeld(chord, owners_.keys);
+    });
+}
+
 bool CGame::hasActionChanged(EGameAction action) const {
     return isActionHeld(action) != previous_held_.at(static_cast<std::size_t>(action));
 }
@@ -172,8 +179,7 @@ void CGame::playerControls(const SGameSessionOwners &session) {
 }
 
 // The original also took the mouse buttons while screen_clear_condition was set, which nothing
-// sets.
-// deferred: no controls while the automap has them (the decomp's AUTOMAP), with the automap
+// sets. No controls while the automap's screen has them (the decomp's AUTOMAP).
 // deferred: the weapon, item and ammo keys choosing for the hero, by way of the network game's
 //   requests (the decomp's net_weapon.h), with CHero's weapon selection
 // deferred: the infrared key turning the goggles on or off, refused to a dead hero and to an
@@ -182,6 +188,10 @@ void CGame::playerControls(const SGameSessionOwners &session) {
 // unverified: the strafe, turn and look steps, not run against nocedit's own code
 // nocedit 0x004dc3e0
 void CGame::processKeyboardControls(const SGameSessionOwners &session, SPlayerInput &input) {
+    if (session.automap.isOpen()) {
+        input = {};
+        return;
+    }
     const CExtendedFloat delta_time = extend(delta_time_float_);
     const CExtendedFloat strafe_step = delta_time / extend(kStrafeRampTime);
     input.strafe_speed = 0.0F;
@@ -250,7 +260,8 @@ void CGame::processKeyboardControls(const SGameSessionOwners &session, SPlayerIn
 }
 
 // The original also left the mouse alone while screen_clear_condition was set, which nothing
-// sets.
+// sets. While the automap's screen has the controls, the pointer is still put back but doesn't
+// turn the hero, which the decomp's let it do.
 // unverified: the mouse's turn and look products, not run against nocedit's own code
 // nocedit 0x004dccc0
 void CGame::processMouseControls(const SGameSessionOwners &session, SPlayerInput &input) {
@@ -260,7 +271,7 @@ void CGame::processMouseControls(const SGameSessionOwners &session, SPlayerInput
     const int moved_x = owners_.raw_input.getMouseX() - centre_x;
     const int moved_y = owners_.raw_input.getMouseY() - centre_y;
     owners_.raw_input.setCursorPosition(centre_x, centre_y);
-    if (session.set.getSelectedCameraIndex() != stored_camera_index_) {
+    if (session.set.getSelectedCameraIndex() != stored_camera_index_ || session.automap.isOpen()) {
         return;
     }
     const CExtendedFloat unit(kSensitivityUnit);
@@ -287,14 +298,15 @@ void CGame::resetKeyState() {
 }
 
 // The pad's sticks drive the hero as well as its bindings (the decomp's gamepad.h
-// nocturne_gamepad_apply_analog).
-// deferred: the sticks left alone while the automap has the controls (the decomp's AUTOMAP),
-//   with the automap
+// nocturne_gamepad_apply_analog), unless the automap's screen has the controls (the decomp's
+// AUTOMAP).
 // nocedit 0x004dc230
 void CGame::processJoystickControls(const SGameSessionOwners &session, SPlayerInput &input) {
     resetKeyState();
     processKeyboardControls(session, input);
-    applyGamepadSticks(input);
+    if (!session.automap.isOpen()) {
+        applyGamepadSticks(input);
+    }
 }
 
 void CGame::applyGamepadSticks(SPlayerInput &input) const {

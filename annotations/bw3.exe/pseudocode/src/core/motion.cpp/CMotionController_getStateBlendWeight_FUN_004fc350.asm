@@ -12,7 +12,7 @@
 ;
 ; XREF[15]:
 ;   core_carved.cpp_CCarved_canBeAttracted_FUN_004286c0 at 004286d5
-;   core_charactr.cpp_CCharacter_canLookAt_FUN_004331a0 at 004331fc
+;   core_charactr.cpp_CCharacter_isInMotion_FUN_004331a0 at 004331fc
 ;   core_demnfolk.cpp_CDemnfolk_canBeAttracted_FUN_00458530 at 00458545
 ;   core_ghoul.cpp_CGhoul_canBeAttracted_FUN_004c8dd0 at 004c8def
 ;   core_ghoul.cpp_CGhoul_process_FUN_004c6eb0 at 004c6f29

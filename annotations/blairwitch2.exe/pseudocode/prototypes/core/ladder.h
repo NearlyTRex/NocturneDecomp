@@ -35,7 +35,7 @@ int __cdecl CLadder::renderOpaque(CLadder *this_ptr);
 
 // Original: core_ladder.cpp_CLadder_getBoundingBox_FUN_004e00d0
 // Address: 004e00d0
-CBoundingBox3D * __cdecl CLadder::getBoundingBox(CLadder *this_ptr,CBoundingBox3D *out_box);
+CBoundingBox3D * __stack_esi CLadder::getBoundingBox(CLadder *this_ptr,CBoundingBox3D *out_box);
 
 // Original: core_ladder.cpp_CLadder_archive_FUN_004e0190
 // Address: 004e0190

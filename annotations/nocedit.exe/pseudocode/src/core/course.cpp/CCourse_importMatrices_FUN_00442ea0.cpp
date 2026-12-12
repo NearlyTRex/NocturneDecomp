@@ -49,7 +49,7 @@ LAB_00442f35:
       } while (iVar2 != 3);
       iVar2 = _fscanf(file_handle,"%f,%f,%f\n",local_58.m + 1,&local_58.m[2].y,&local_2c);
     } while (iVar2 != 3);
-    core_xform_cpp_orthonormalizeMatrix3x3_FUN_005f6690(&local_58,0);
+    core_xform_cpp_orthonormalizeMatrix3x4_FUN_005f6690((CMatrix3x4f *)&local_58,0);
     local_18.x = local_58.m[1].x;
     local_18.y = local_58.m[2].y;
     local_18.z = local_2c;
@@ -59,7 +59,7 @@ LAB_00442f35:
       (pCVar3->pos).y = local_58.m[2].y;
       (pCVar3->pos).z = local_2c;
     }
-    core_xform_cpp_matrixToQuaternion_FUN_005f7420(&local_58,&local_28);
+    core_xform_cpp_matrixToQuaternion_FUN_005f7420((CMatrix3x4f *)&local_58,&local_28);
     pCVar1 = &this_ptr->frames[iVar4].orient;
     iVar4 = iVar4 + 1;
     pCVar1->w = local_28.w;

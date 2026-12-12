@@ -1,5 +1,6 @@
 #include "core/actor/demonactortype.h"
 #include "core/icepick/icepick.h"
+#include "tests/mocks/core/actorrenderfixture.h"
 #include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/core/testheroarchive.h"
@@ -31,7 +32,8 @@ TEST(CIcePick, Constructors) {
 TEST(CIcePick, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CIcePick::setup), void (CIcePick::*)()>);
     static_assert(std::is_same_v<decltype(&CIcePick::process), void (CIcePick::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CIcePick::renderOpaque), int (CIcePick::*)()>);
+    static_assert(std::is_same_v<decltype(&CIcePick::renderOpaque),
+                                 int (CIcePick::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CIcePick::getActorType),
                                  const CDemonActorType &(CIcePick::*)() const>);
     static_assert(
@@ -70,15 +72,32 @@ TEST(CIcePick, TheFunctionsNotPortedYetQuit) {
     const NotPortedCalls calls = {
         {"setup", [&] { hero.setup(); }},
         {"process", [&] { hero.process(0.0F); }},
-        {"renderOpaque", [&] { static_cast<void>(hero.renderOpaque()); }},
         {"processDamage", [&] { hero.processDamage(nullptr); }},
         {"getCarryObjToBodyXForm",
          [&] { static_cast<void>(hero.getCarryObjToBodyXForm(0, nullptr)); }},
         {"drawWeapon", [&] { hero.drawWeapon(0); }},
         {"isWeaponDrawn", [&] { static_cast<void>(hero.isWeaponDrawn()); }},
     };
-    EXPECT_EQ(calls.size(), 7U);
+    EXPECT_EQ(calls.size(), 6U);
     expectEachQuitsNotPorted("CIcePick", calls);
+}
+
+class CIcePickDrawTest : public CActorRenderFixture {
+protected:
+    CIcePickDrawTest() {
+        placeInView(hero_);
+        markBoxUntested();
+    }
+
+    CTestClasses classes_;
+    CIcePick hero_{classes_.get()};
+};
+
+// He is drawn as a character is: hidden, his box is tested and he is left out.
+TEST_F(CIcePickDrawTest, IcePickIsDrawnAsACharacter) {
+    hideEverything();
+    EXPECT_EQ(hero_.renderOpaque(render_owners_), 0);
+    EXPECT_TRUE(boxTested());
 }
 
 } // namespace

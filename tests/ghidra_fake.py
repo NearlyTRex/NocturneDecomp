@@ -558,6 +558,10 @@ class StructureDataType(CompositeLayout, Structure):
     def growStructure(self, amount):
         self.length += amount
 
+    # The component holding the byte gone, its bytes left undefined, as Ghidra's
+    def clearAtOffset(self, offset):
+        self.components.remove(self.getComponentAt(offset))
+
     # Every component gone and no length left, as a non-packed Ghidra struct's
     def deleteAll(self):
         self.components = []

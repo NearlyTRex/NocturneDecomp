@@ -14,16 +14,15 @@ int __cdecl core_charactr_cpp_CCharacter_processCharacter_FUN_0042e1a0(CCharacte
   CScript *this_ptr_00;
   float fVar3;
   int iVar4;
-  CCharacter *pCVar5;
-  uint *puVar6;
+  int iVar5;
+  CCharacter *pCVar6;
   uint *puVar7;
-  byte bVar8;
-  CBoundingBox3D *this_ptr_01;
-  int in_stack_ffffffcc;
-  CBoundingBox3D CStack_30;
-  uint auStack_18 [2];
+  CBoundingBox3D *pCVar8;
+  byte bVar9;
+  CBoundingBox3D CStack_38;
+  uint auStack_20 [4];
   
-  bVar8 = 0;
+  bVar9 = 0;
   fVar3 = this_ptr->sound_cooldown - delta_time;
   this_ptr->sound_cooldown = fVar3;
   if (fVar3 < 0.0) {
@@ -50,15 +49,15 @@ int __cdecl core_charactr_cpp_CCharacter_processCharacter_FUN_0042e1a0(CCharacte
   if (this_ptr->render_active == 0) {
     if (this_ptr->closest_distance_threshold == 9999.0f) {
       iVar4 = 0;
-      pCVar5 = this_ptr;
+      pCVar6 = this_ptr;
       do {
-        if ((pCVar5->carry_hands[0].carry_actor != (CDemonActor *)0x0) &&
-           (pCVar5->carry_hands[0].has_carry_offset == 0)) {
+        if ((pCVar6->carry_hands[0].carry_actor != (CDemonActor *)0x0) &&
+           (pCVar6->carry_hands[0].has_carry_offset == 0)) {
           core_charactr_cpp_CCharacter_computePickup_FUN_00432690
                     (this_ptr,iVar4,0.0,(CMatrix3x4f *)0x0);
         }
         iVar4 = iVar4 + 1;
-        pCVar5 = (CCharacter *)(pCVar5->base).create_event;
+        pCVar6 = (CCharacter *)(pCVar6->base).create_event;
       } while (iVar4 < 2);
     }
     fVar3 = (this_ptr->base).platform_position_delta.y;
@@ -82,16 +81,16 @@ int __cdecl core_charactr_cpp_CCharacter_processCharacter_FUN_0042e1a0(CCharacte
        (iVar4 = core_hero_cpp_isAnyHeroWithinCylinder_FUN_004ea770
                           (&(this_ptr->base).location.position,this_ptr->ai_detection_range_max,
                            this_ptr->ai_detection_range_min), iVar4 == 0)) {
-      (*((this_ptr->base).vtable._ub)->getBoundingBox)(&this_ptr->base,(CBoundingBox3D *)0x0);
-      this_ptr_01 = &CStack_30;
-      puVar6 = auStack_18;
-      puVar7 = (uint *)&stack0xffffffc8;
-      for (iVar4 = 6; iVar4 != 0; iVar4 = iVar4 + -1) {
-        *puVar7 = *puVar6;
-        puVar6 = puVar6 + (uint)bVar8 * -2 + 1;
-        puVar7 = puVar7 + (uint)bVar8 * -2 + 1;
+      (*((this_ptr->base).vtable._ub)->getBoundingBox)(&this_ptr->base,(CBoundingBox3D *)auStack_20)
+      ;
+      puVar7 = auStack_20;
+      pCVar8 = &CStack_38;
+      for (iVar5 = 6; iVar5 != 0; iVar5 = iVar5 + -1) {
+        *(uint *)pCVar8 = *puVar7;
+        puVar7 = puVar7 + (uint)bVar9 * -2 + 1;
+        pCVar8 = (CBoundingBox3D *)((int)pCVar8 + ((uint)bVar9 * -2 + 1) * 4);
       }
-      iVar4 = core_box_cpp_CBoundingBox3D_isVisible_FUN_004207b0(this_ptr_01,in_stack_ffffffcc);
+      iVar4 = core_box_cpp_CBoundingBox3D_isVisible_FUN_004207b0(&CStack_38,iVar4);
       if (iVar4 != 0) {
         sound_sndmain_cpp_killSfx_FUN_00573a80(this_ptr->sfx_handle);
         return 0;

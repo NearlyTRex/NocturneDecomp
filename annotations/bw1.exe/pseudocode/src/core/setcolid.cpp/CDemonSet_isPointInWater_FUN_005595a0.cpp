@@ -12,18 +12,19 @@ int __cdecl core_setcolid_cpp_CDemonSet_isPointInWater_FUN_005595a0(CDemonSet *t
   CDemonActor *this_ptr_00;
   CDemonSet *pCVar1;
   int iVar2;
-  uint *puVar3;
-  uint *puVar4;
+  CBoundingBox3D *pCVar3;
+  float *pfVar4;
   byte bVar5;
   float afStackY_1014 [1004];
-  CBoundingBox3D *in_stack_ffffffa4;
+  CBoundingBox3D local_5c;
+  float local_44;
+  float fStack_40;
   float fStack_3c;
   float fStack_38;
   float fStack_34;
   float fStack_30;
   float local_2c;
-  float fStack_28;
-  float fStack_24;
+  float afStack_28 [2];
   CVector3f local_20;
   int local_14;
   
@@ -38,22 +39,22 @@ int __cdecl core_setcolid_cpp_CDemonSet_isPointInWater_FUN_005595a0(CDemonSet *t
         if (this_ptr_00 != (CDemonActor *)0x0) {
           core_actor_cpp_CDemonActor_worldToLocalPoint_FUN_00408bb0(this_ptr_00,point,&local_20);
           local_2c = local_20.x;
-          *(uint *)((int)&stack0xffffffd8 + (uint)bVar5 * -8) =
-               *(uint *)((int)&local_20 + (uint)bVar5 * -8 + 4);
-          *(uint *)((int)&stack0xffffffdc + (uint)bVar5 * -8 + (uint)bVar5 * -8) =
-               *(uint *)((int)&local_20 + (uint)bVar5 * -8 + (uint)bVar5 * -8 + 8);
-          (*((this_ptr_00->vtable)._ub)->getBoundingBox)(this_ptr_00,in_stack_ffffffa4);
-          puVar3 = (uint *)&stack0xffffffac;
-          puVar4 = (uint *)&stack0xffffffbc;
+          afStack_28[(uint)bVar5 * -2] = *(float *)((int)&local_20 + (uint)bVar5 * -8 + 4);
+          afStack_28[(uint)bVar5 * -2 + (uint)bVar5 * -2 + 1] =
+               *(float *)((int)&local_20 + (uint)bVar5 * -8 + (uint)bVar5 * -8 + 8);
+          (*((this_ptr_00->vtable)._ub)->getBoundingBox)(this_ptr_00,&local_5c);
+          pCVar3 = &local_5c;
+          pfVar4 = &local_44;
           for (iVar2 = 6; iVar2 != 0; iVar2 = iVar2 + -1) {
-            *puVar4 = *puVar3;
-            puVar3 = puVar3 + (uint)bVar5 * -2 + 1;
-            puVar4 = puVar4 + (uint)bVar5 * -2 + 1;
+            *pfVar4 = *(float *)pCVar3;
+            pCVar3 = (CBoundingBox3D *)((int)pCVar3 + ((uint)bVar5 * -2 + 1) * 4);
+            pfVar4 = pfVar4 + (uint)bVar5 * -2 + 1;
           }
-          fStack_38 = fStack_38 + -10.0f;
-          if ((((fStack_3c <= fStack_24) && (fStack_38 <= local_20.x)) && (fStack_34 <= local_20.y))
-             && (((fStack_24 <= fStack_30 && (local_20.x <= local_2c)) && (local_20.y <= fStack_28))
-                )) {
+          fStack_40 = fStack_40 + -10.0f;
+          if ((((local_44 <= local_2c) && (fStack_40 <= afStack_28[0])) &&
+              (fStack_3c <= afStack_28[1])) &&
+             (((local_2c <= fStack_38 && (afStack_28[0] <= fStack_34)) &&
+              (afStack_28[1] <= fStack_30)))) {
             return 1;
           }
         }

@@ -10,34 +10,33 @@ int __cdecl core_hino_cpp_CHino_renderTransparent_FUN_0059d120(CHino *this_ptr)
 
 {
   CDeformableModelInstance *this_ptr_00;
-  double value;
   CDemonRenderer *this_ptr_01;
   CCharacter *this_ptr_02;
   int iVar1;
-  uint *puVar2;
-  uint *puVar3;
+  float *pfVar2;
+  CBoundingBox3D *pCVar3;
   byte bVar4;
   double dVar5;
-  int in_stack_ffffffa0;
-  uint auStack_4c [4];
-  uint auStack_3c [2];
-  byte auStack_34 [28];
+  int skip_shadow_test;
+  byte auStack_58 [28];
+  CBoundingBox3D CStack_3c;
+  double dStack_20;
   int iStack_18;
   
   bVar4 = 0;
-  if (0.0 < (double)this_ptr->vanish_timer) {
-    dVar5 = (double)this_ptr->vanish_timer * 4;
+  auStack_58._0_8_ = (ulonglong)this_ptr->vanish_timer;
+  if (0.0 < (double)auStack_58._0_8_) {
+    dVar5 = (double)auStack_58._0_8_ * 4;
     if (this_ptr->vanishing == 0) {
       iStack_18 = core_hino_cpp_percentToFixedAlpha_FUN_0059b740(100);
-      value = (double)iStack_18 * dVar5;
+      dVar5 = (double)iStack_18 * dVar5;
     }
     else {
-      auStack_34._20_8_ = 1.0 - dVar5;
+      dStack_20 = 1.0 - dVar5;
       iStack_18 = core_hino_cpp_percentToFixedAlpha_FUN_0059b740(100);
-      value = (double)iStack_18 * (double)auStack_34._20_8_;
+      dVar5 = (double)iStack_18 * dStack_20;
     }
-    in_stack_ffffffa0 = SUB84(__BITCAST_UINT64(dVar5),0);
-    dVar5 = round(value);
+    dVar5 = round(dVar5);
     this_ptr->render_alpha = (int)ROUND(dVar5);
     this_ptr_02 = (CCharacter *)
                   core_actor_cpp_castToClassHash_FUN_0040c840
@@ -57,17 +56,17 @@ int __cdecl core_hino_cpp_CHino_renderTransparent_FUN_0059d120(CHino *this_ptr)
     }
   }
   core_actor_cpp_CDemonActor_setupRenderState_FUN_004087f0((CDemonActor *)this_ptr);
+  skip_shadow_test = 0;
   (*((this_ptr->base).base.base.vtable._ub)->getBoundingBox)
-            ((CDemonActor *)this_ptr,(CBoundingBox3D *)0x0);
-  puVar2 = auStack_4c;
-  puVar3 = auStack_3c;
+            ((CDemonActor *)this_ptr,(CBoundingBox3D *)(auStack_58 + 4));
+  pfVar2 = (float *)(auStack_58 + 4);
+  pCVar3 = &CStack_3c;
   for (iVar1 = 6; iVar1 != 0; iVar1 = iVar1 + -1) {
-    *puVar3 = *puVar2;
-    puVar2 = puVar2 + (uint)bVar4 * -2 + 1;
-    puVar3 = puVar3 + (uint)bVar4 * -2 + 1;
+    (pCVar3->min).x = *pfVar2;
+    pfVar2 = pfVar2 + (uint)bVar4 * -2 + 1;
+    pCVar3 = (CBoundingBox3D *)((int)pCVar3 + ((uint)bVar4 * -2 + 1) * 4);
   }
-  iVar1 = core_box_cpp_CBoundingBox3D_isVisible_FUN_0041daf0
-                    ((CBoundingBox3D *)auStack_34,in_stack_ffffffa0);
+  iVar1 = core_box_cpp_CBoundingBox3D_isVisible_FUN_0041daf0(&CStack_3c,skip_shadow_test);
   this_ptr_01 = g_CDemonRenderer_PTR_005f2afc;
   if (iVar1 != 0) {
     iVar1 = this_ptr->render_alpha;

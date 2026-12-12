@@ -2,21 +2,21 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 151,
-    "complexity_score": 184,
+    "complexity_score": 192,
     "cross_reference_count": 0,
     "function_call_count": 7,
     "global_count": 9,
     "max_suspect_severity": "moderate",
-    "pseudocode_lines": 69,
-    "suspect_count": 9,
+    "pseudocode_lines": 67,
+    "suspect_count": 10,
     "suspect_types": [
       "bit_int_float_compare",
       "derived_field_index_pun",
-      "memcpy_oversized_source",
-      "stack_param",
+      "pointer_cast",
+      "pointer_truncation",
       "unrolled_memcpy"
     ],
-    "total_lines": 220
+    "total_lines": 218
   },
   "cross_references": [],
   "function": {
@@ -229,40 +229,48 @@
   },
   "suspects": [
     {
-      "description": "Unresolved stack parameter",
-      "line": 14,
-      "match": "in_stack_ffffffb0",
+      "description": "Complex pointer cast",
+      "line": 31,
+      "match": "(CBoundingBox3D *)((int)pCVar4",
       "severity": "moderate",
-      "text": "ulonglong in_stack_ffffffb0;",
-      "type": "stack_param"
+      "text": "pCVar4 = (CBoundingBox3D *)((int)pCVar4 + ((uint)bVar6 * -2 + 1) * 4);",
+      "type": "pointer_cast"
     },
     {
-      "description": "Unresolved stack parameter",
-      "line": 20,
-      "match": "in_stack_ffffffb0",
+      "description": "Complex pointer cast",
+      "line": 32,
+      "match": "(CBoundingBox3D *)((int)pCVar5",
       "severity": "moderate",
-      "text": "iVar3 = (int)((ulonglong)in_stack_ffffffb0 >> 0x20);",
-      "type": "stack_param"
+      "text": "pCVar5 = (CBoundingBox3D *)((int)pCVar5 + ((uint)bVar6 * -2 + 1) * 4);",
+      "type": "pointer_cast"
+    },
+    {
+      "description": "Pointer value `pCVar4` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
+      "line": 31,
+      "match": "(int)pCVar4",
+      "severity": "moderate",
+      "text": "pCVar4 = (CBoundingBox3D *)((int)pCVar4 + ((uint)bVar6 * -2 + 1) * 4);",
+      "type": "pointer_truncation"
+    },
+    {
+      "description": "Pointer value `pCVar5` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
+      "line": 32,
+      "match": "(int)pCVar5",
+      "severity": "moderate",
+      "text": "pCVar5 = (CBoundingBox3D *)((int)pCVar5 + ((uint)bVar6 * -2 + 1) * 4);",
+      "type": "pointer_truncation"
     },
     {
       "description": "Watcom loop-unrolled memcpy (countdown for-loop with the `(uint)bool * -N + M` direction idiom \u2014 Watcom's REP MOVSD lowering fingerprint). Replace the whole loop with memcpy(dst, src, count * stride) or a struct assignment in a .keep.",
-      "line": 31,
+      "line": 29,
       "match": "for (...; != 0; ... + -1)",
       "severity": "moderate",
-      "text": "for (iVar4 = 6; iVar4 != 0; iVar4 = iVar4 + -1) {",
+      "text": "for (iVar3 = 6; iVar3 != 0; iVar3 = iVar3 + -1) {",
       "type": "unrolled_memcpy"
     },
     {
-      "description": "Unrolled-memcpy loop reads 6 elements from local array `auStack_44[4]` (declared size 4) \u2014 overruns by 2. Likely Ghidra dropped explicit `auStack_44[k] = ...` stores before the copy, OR the asm has an off-by-one REP MOVSD count. Fix in a .keep by restoring all stores and using a properly-sized memcpy or struct assignment.",
-      "line": 31,
-      "match": "for (iVar4 = 6; iVar4 != 0; iVar4 = iVar4 + -1) {",
-      "severity": "moderate",
-      "text": "for (iVar4 = 6; iVar4 != 0; iVar4 = iVar4 + -1) {",
-      "type": "memcpy_oversized_source"
-    },
-    {
       "description": "Ghidra mistranslated a Watcom float bit-pattern compare as `(int)x`. Hex 0x4400c000 is the IEEE 754 bit pattern of 515f. Rewrite in a .keep as a plain float compare against 515f.",
-      "line": 42,
+      "line": 40,
       "match": "(int)fVar1 < 0x4400c000",
       "severity": "moderate",
       "text": "if ((int)fVar1 < 0x4400c000) {",
@@ -270,7 +278,7 @@
     },
     {
       "description": "Ghidra mistranslated a Watcom float bit-pattern compare as `(int)x`. Hex 0x44e10000 is the IEEE 754 bit pattern of 1800f. Rewrite in a .keep as a plain float compare against 1800f.",
-      "line": 45,
+      "line": 43,
       "match": "(int)fVar1 < 0x44e10000",
       "severity": "moderate",
       "text": "else if ((int)fVar1 < 0x44e10000) {",
@@ -278,7 +286,7 @@
     },
     {
       "description": "Ghidra mistranslated a Watcom float bit-pattern compare as `(int)x`. Hex 0x44ed8000 is the IEEE 754 bit pattern of 1900f. Rewrite in a .keep as a plain float compare against 1900f.",
-      "line": 48,
+      "line": 46,
       "match": "(int)fVar1 < 0x44ed8000",
       "severity": "moderate",
       "text": "else if ((int)fVar1 < 0x44ed8000) {",
@@ -286,7 +294,7 @@
     },
     {
       "description": "Ghidra mistranslated a Watcom float bit-pattern compare as `(int)x`. Hex 0x44fa0000 is the IEEE 754 bit pattern of 2000f. Rewrite in a .keep as a plain float compare against 2000f.",
-      "line": 51,
+      "line": 49,
       "match": "(int)fVar1 < 0x44fa0000",
       "severity": "moderate",
       "text": "else if ((int)fVar1 < 0x44fa0000) {",
@@ -294,7 +302,7 @@
     },
     {
       "description": "'pCVar2[1].actor_name + 4' walks 1 x sizeof(CDemonActor) (0x2b4) + offsetof(actor_name) (0x0) + 0x4 = 0x2b8, which is exactly offsetof(CFrankenstienMachine, master_frame). Ghidra had no CFrankenstienMachine type here and reached the field by index arithmetic; write it as ((CFrankenstienMachine *)pCVar2)->master_frame (\u00a7de-pun/\u00a712).",
-      "line": 24,
+      "line": 21,
       "severity": "moderate",
       "text": "this_ptr->master_frame = *(float *)(pCVar2[1].actor_name + 4);",
       "type": "derived_field_index_pun"

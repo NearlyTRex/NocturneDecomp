@@ -4,7 +4,7 @@
 
 // Forward declarations
 struct CAmmo;
-struct CLightGun;
+struct CGasMask;
 
 // Dependencies
 #include "system/basetypes.h"
@@ -32,7 +32,7 @@ typedef struct CInventory {
     float ammo_detail_timer; // 0x350
     char message_text[256]; // 0x354
     int render_mode_flag; // 0x454
-    struct CLightGun* light_gun_ptr; // 0x458
+    struct CGasMask* gas_mask_ptr; // 0x458
     int cached_ammo_count; // 0x45c
     int preserve_items; // 0x460
     struct CAmmo* ammo_ptr; // 0x464

@@ -1,7 +1,11 @@
 #include "core/npc/npc.h"
 
+#include "common/math/vector3f.h"
+#include "core/actor/actor.h"
 #include "core/actor/actorarchive.h"
 #include "core/actor/demonactortype.h"
+#include "core/actor/notported.h"
+#include "core/charactr/deathstate.h"
 #include "core/skeleton/deformablemodelinstance.h"
 
 #include <memory>
@@ -17,6 +21,12 @@ constexpr int kCharacterVersion = 2;
 constexpr int kModelVersion = 3;
 constexpr int kShootableVersion = 4;
 constexpr int kBloodPoolVersion = 5;
+// As tall as its model.
+constexpr CCharacter::SCollisionCylinder kNpcCylinder{
+    .radius = 0.9F, .bottom = 1.6F, .top = CCharacter::kNoCylinderTop};
+constexpr float kNpcGroundProbeRadius = 0.6F;
+// How fast its fall quickens, in units a second each second.
+constexpr float kGravity = 32.0F;
 
 } // namespace
 
@@ -24,11 +34,12 @@ constexpr int kBloodPoolVersion = 5;
 constinit const CDemonActorType CNPC::kType =
     makeActorType("CNPC", &CCharacter::kType, &CNPC::create, kVersion);
 
-// deferred: the path map, the collision cylinder and catching fire from a gun's flame, with
-//   CCharacter::process
+// deferred: catching fire from a gun's flame, with CCharacter::process
 // nocedit 0x005447e0
-CNPC::CNPC(CActor &classes) : CCharacter(classes) {
+CNPC::CNPC(CActor &classes) : CCharacter(classes), path_map_(classes.getPathMaps()) {
     getModel().init("priest.dfm");
+    setCollisionCylinder(kNpcCylinder);
+    setGroundProbeRadius(kNpcGroundProbeRadius);
 }
 
 // deferred: a priest, priest.dfm in any case, bleeding nothing, with CCharacter::processDamage
@@ -44,6 +55,15 @@ void CNPC::setup() {
 // bw3 0x00509af0
 CNPC::~CNPC() = default;
 
+// nocedit 0x00544e30
+// nocturne 0x004eefa0
+// bw1 0x00531ea0
+// bw2 0x00510c90
+// bw3 0x00509ae0
+CPathMap *CNPC::getPathMap() {
+    return &path_map_;
+}
+
 // nocedit 0x005447d0
 const CDemonActorType &CNPC::getActorType() const {
     return kType;
@@ -55,6 +75,51 @@ const CDemonActorType &CNPC::getActorType() const {
 // bw3 0x00508f10
 std::unique_ptr<CDemonActor> CNPC::create(CActor &classes) {
     return std::make_unique<CNPC>(classes);
+}
+
+// Near a hero, or on a platform: its breath, its motion played on with each signal it gives, then
+// moved by that motion and by its fall, and posed.
+// deferred: a dead NPC's blood pool, spread once under its root bone where it lies off a
+//   platform, with CGore::createBloodPool
+// deferred: the walk toward a walk or door target, at the motion's step and half a turn a
+//   second, standing, walking or running as it goes, with CCharacter::processWalking, which
+//   setWalkTarget and setDoorTarget start
+// deferred: BW1's NPC speed, playing its motion and turning that much faster, with the speed
+//   BW1's CNPC::archive reads
+// nocedit 0x005448b0
+// nocturne 0x004eea20
+// bw1 0x005317c0
+// bw2 0x005105b0
+// bw3 0x00509120
+void CNPC::process(float delta_time) {
+    if (!processCharacter(delta_time)) {
+        return;
+    }
+    processSmoking(delta_time);
+    CDeformableModelInstance &model = getModel();
+    model.setAccumulatedRootMotion({});
+    float remaining = delta_time;
+    while (0.0F < remaining) {
+        static_cast<void>(processMotion(model.advance(remaining)));
+    }
+    if (getDeathState() > EDeathState::DEATH_STATE_DYING &&
+        getLifecycleState() == EActorLifecycleState::kCreated && !left_blood_pool_ &&
+        getStandingPlatform() == nullptr) {
+        quitNotPorted("CNPC", "the blood pool");
+    }
+    const common::CVector3f &velocity = getVelocity();
+    const common::CVector3f &delta = getPositionDelta();
+    const common::CVector3f &root_motion = model.getAccumulatedRootMotion();
+    const float fall = velocity.y - (delta_time * kGravity);
+    const common::CVector3f move{.x = (velocity.x * delta_time) + delta.x + root_motion.x,
+                                 .y = (fall * delta_time) + delta.y + root_motion.y,
+                                 .z = (velocity.z * delta_time) + delta.z + root_motion.z};
+    setPositionDelta({});
+    model.setAccumulatedRootMotion({});
+    moveAndCollide(move);
+    preProcess();
+    model.updateAnimation();
+    applyGestureLookAt(delta_time);
 }
 
 // A body left lying where it fell is drawn into the camera's backdrop.

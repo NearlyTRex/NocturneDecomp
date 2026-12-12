@@ -58,6 +58,10 @@ struct SMenuOwners {
     std::function<bool(std::string_view, std::string_view)> play_movie;
     // START's chapter select, which plays the mission chosen.
     std::function<void(EChapterSelectMode)> show_chapter_select;
+    // The saves CONTINUE resumes the newest of.
+    const CSaveSlots &save_slots;
+    // LOAD's and CONTINUE's load, which plays the save given, or with none asks for one.
+    std::function<void(std::optional<std::string_view>)> load_game;
 };
 
 // The menu screens' state: the moon behind them, and what the last menu frame read from the keys.
@@ -166,7 +170,11 @@ private:
     [[nodiscard]] int getAudioSpectrumFrame(int column) const;
     // PLAY's Continue, Start and Load.
     void showPlayMenu();
-    void startChapterSelect();
+    // The game played away from the menu: the moon and the music stop, and start again once it
+    // is back.
+    void leaveMenuFor(const std::function<void()> &play);
+    // CONTINUE's save, the newest; an error box when there is none.
+    void continueGame();
     [[nodiscard]] EChapterSelectMode getChapterSelectMode() const;
     // MULTIPLAYER's Host and Join.
     void showMultiplayerMenu();

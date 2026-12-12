@@ -1,6 +1,7 @@
 #pragma once
 
 #include "common/fwd.h"
+#include "common/math/matrix3x3f.h"
 #include "common/math/vector3i.h"
 #include "core/box/boundingbox3d.h"
 #include "core/dtri/demontriangle.h"
@@ -41,16 +42,30 @@ public:
                           CDemonSet &set);
     // Out-of-range frames clamp to the first or last.
     [[nodiscard]] std::span<const common::CVector3i> getFrameVertices(int frame_index) const;
+    // The same, to move them.
+    [[nodiscard]] std::span<common::CVector3i> getFrameVertices(int frame_index);
     // Each texture captured by the renderer, loading it.
     void captureTextures(engine::CDemonRenderer &renderer);
     // The name it was last loaded from; empty before.
     [[nodiscard]] const std::string &getModelFilename() const;
-    float intersectRay(int frame_index, common::CVector3f *ray_origin,
-                       common::CVector3f *ray_direction, common::CVector3f *output_normal);
-    void intersectCylinder(int frame_index, SIntersectXZCylinder *cylinder,
-                           common::CVector3f *transform_vector);
-    int getFloorHeight(int frame_index, common::CVector3f *position, float search_radius,
-                       float *out_height, common::CVector3f *transform_vector);
+    // How far along the ray, 0 to 1, it first meets the back face of one of the frame's
+    // triangles, the frame clamped to the model's; 2 when it meets none or misses the frame's box.
+    // The normal, when given, takes the face's, turned to face the ray.
+    [[nodiscard]] float intersectRay(int frame_index, const common::CVector3f &ray_origin,
+                                     const common::CVector3f &ray_direction,
+                                     common::CVector3f *output_normal) const;
+    // Each of the frame's collision triangles, turned by the angles, is tested against the swept
+    // cylinder, which keeps the nearest met. The frame clamps to the model's. A model with no
+    // collision triangles is fatal.
+    void intersectCylinder(int frame_index, SIntersectXZCylinder &cylinder,
+                           const common::CVector3f &angles);
+    // Whether one of the frame's collision triangles, turned by the angles, stands under the
+    // cylinder down from the position, no lower than height, which then becomes the highest one
+    // stands, as floorUnderCylinder finds. The frame clamps to the model's. A model with no
+    // collision triangles is fatal.
+    [[nodiscard]] bool getFloorHeight(int frame_index, const common::CVector3f &position,
+                                      float search_radius, float &height,
+                                      const common::CVector3f &angles);
 
     [[nodiscard]] int getVertexCount() const;
     [[nodiscard]] int getFrameCount() const;
@@ -61,6 +76,8 @@ public:
     // Per polygon, when the model has them.
     [[nodiscard]] std::span<const std::uint8_t> getEnvMapOpacities() const;
     [[nodiscard]] std::span<const platform::SMRGLTextureBasic> getTextures() const;
+    // The same, to load them.
+    [[nodiscard]] std::span<platform::SMRGLTextureBasic> getTextures();
     [[nodiscard]] std::span<const SPart> getParts() const;
     // In world units: every frame's box, and each frame's own.
     [[nodiscard]] const CBoundingBox3D &getBounds() const;
@@ -72,6 +89,13 @@ public:
     [[nodiscard]] int getDisableBackfaceCulling() const;
 
 private:
+    // Where a frame's vertices start among all the frames', and how many; none of no frames.
+    struct SFrameExtent {
+        std::size_t first = 0;
+        std::size_t count = 0;
+    };
+
+    [[nodiscard]] SFrameExtent getFrameExtent(int frame_index) const;
     void readBinaryModel(std::span<const std::byte> data);
     void readTextModel(std::string_view text);
     void allocate(int vertex_count, int poly_count, int texture_count, int part_count,
@@ -101,6 +125,9 @@ private:
     std::vector<CBoundingBox3D> frame_bounds_;
     std::vector<CDemonTriangle> collision_triangles_;
     int collision_triangle_count_ = 0;
+    // The angles the collision triangles were built at, and their turn.
+    common::CVector3f collision_angles_;
+    common::CMatrix3x3f collision_rotation_;
     int transparent_pixel_flag_ = 0;
     int disable_backface_culling_ = 0;
 };

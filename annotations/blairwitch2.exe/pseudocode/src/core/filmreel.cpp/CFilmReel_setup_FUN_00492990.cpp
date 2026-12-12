@@ -12,29 +12,28 @@ void __cdecl core_filmreel_cpp_CFilmReel_setup_FUN_00492990(CFilmReel *this_ptr)
   float fVar1;
   float fVar2;
   int iVar3;
-  uint *puVar4;
-  uint *puVar5;
+  CBoundingBox3D *pCVar4;
+  float *pfVar5;
   byte bVar6;
-  CBoundingBox3D *in_stack_ffffffbc;
+  float afStack_44 [2];
   float fStack_3c;
-  float fStack_34;
+  float fStack_38;
   float fStack_30;
-  float fStack_28;
-  uint auStack_24 [6];
+  CBoundingBox3D CStack_2c;
   
   bVar6 = 0;
   core_actor_cpp_CDemonActor_setup_FUN_00408a80(&this_ptr->base);
   core_dmodel_cpp_CKeyFramedModelInstance_preCache_FUN_0044fd00(&this_ptr->model);
-  (*((this_ptr->base).vtable._ub)->getBoundingBox)(&this_ptr->base,in_stack_ffffffbc);
-  puVar4 = auStack_24;
-  puVar5 = (uint *)&stack0xffffffbc;
+  (*((this_ptr->base).vtable._ub)->getBoundingBox)(&this_ptr->base,&CStack_2c);
+  pCVar4 = &CStack_2c;
+  pfVar5 = afStack_44;
   for (iVar3 = 6; iVar3 != 0; iVar3 = iVar3 + -1) {
-    *puVar5 = *puVar4;
-    puVar4 = puVar4 + (uint)bVar6 * -2 + 1;
-    puVar5 = puVar5 + (uint)bVar6 * -2 + 1;
+    *pfVar5 = (pCVar4->min).x;
+    pCVar4 = (CBoundingBox3D *)((int)pCVar4 + ((uint)bVar6 * -2 + 1) * 4);
+    pfVar5 = pfVar5 + (uint)bVar6 * -2 + 1;
   }
-  fVar1 = (fStack_30 - fStack_3c) * (float)0.5;
-  fVar2 = (fStack_28 - fStack_34) * (float)0.5;
+  fVar1 = (fStack_38 - afStack_44[0]) * (float)0.5;
+  fVar2 = (fStack_30 - fStack_3c) * (float)0.5;
   if (fVar1 < fVar2) {
     fVar2 = fVar1;
   }

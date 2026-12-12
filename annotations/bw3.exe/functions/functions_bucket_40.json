@@ -25997,7 +25997,7 @@
         "start":"004cc840"
       }
     ],
-    "conv":"__cdecl",
+    "conv":"__stack_esi",
     "importable":true,
     "name":"core_goggles.cpp_CGoggles_getBoundingBox_FUN_004cc840",
     "ret":"CBoundingBox3D*",
@@ -26022,13 +26022,12 @@
         {
           "name":"out_box",
           "storage":{
-            "offset":8,
+            "reg":"ESI",
             "size":4,
-            "stack":true,
             "varnodes":[
               {
-                "addr":"Stack[0x8]",
-                "offset":8,
+                "addr":"register:00000018",
+                "offset":24,
                 "size":4
               }
             ]
@@ -28750,7 +28749,7 @@
         "start":"004df7c0"
       }
     ],
-    "conv":"__cdecl",
+    "conv":"__stack_esi",
     "importable":true,
     "name":"core_ladder.cpp_CLadder_getBoundingBox_FUN_004df7c0",
     "ret":"CBoundingBox3D*",
@@ -28775,13 +28774,12 @@
         {
           "name":"out_box",
           "storage":{
-            "offset":8,
+            "reg":"ESI",
             "size":4,
-            "stack":true,
             "varnodes":[
               {
-                "addr":"Stack[0x8]",
-                "offset":8,
+                "addr":"register:00000018",
+                "offset":24,
                 "size":4
               }
             ]
@@ -52532,7 +52530,7 @@
     ],
     "conv":"__cdecl",
     "importable":true,
-    "name":"core_xform.cpp_orthonormalizeMatrix3x3_FUN_005849c0",
+    "name":"core_xform.cpp_orthonormalizeMatrix3x4_FUN_005849c0",
     "ret":"void",
     "vars":{
       "params":[
@@ -52550,7 +52548,7 @@
               }
             ]
           },
-          "type":"CMatrix3x3f*"
+          "type":"CMatrix3x4f*"
         },
         {
           "name":"preserve_scale",
@@ -52680,7 +52678,7 @@
           "type":"CQuaternion4f*"
         },
         {
-          "name":"vector_out",
+          "name":"euler_out",
           "storage":{
             "reg":"ESI",
             "size":4,

@@ -1120,7 +1120,7 @@ LAB_0059f642:
   if (0.0 < this_ptr->summon_cooldown) {
     this_ptr->summon_cooldown = this_ptr->summon_cooldown - delta_time;
   }
-  iVar8 = core_charactr_cpp_CCharacter_isOnGround_FUN_0042ccf0((CCharacter *)this_ptr);
+  iVar8 = core_charactr_cpp_CCharacter_needsPhysicsUpdate_FUN_0042ccf0((CCharacter *)this_ptr);
   if (iVar8 != 0) {
     core_charactr_cpp_CCharacter_applyGravity_FUN_0042c1e0((CCharacter *)this_ptr,delta_time);
     fStack_a8 = (this_ptr->base).base.velocity.x * delta_time;

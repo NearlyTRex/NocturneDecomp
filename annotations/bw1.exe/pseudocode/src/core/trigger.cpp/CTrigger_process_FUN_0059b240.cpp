@@ -17,35 +17,38 @@ void __cdecl core_trigger_cpp_CTrigger_process_FUN_0059b240(CTrigger *this_ptr,f
   CDemonActor *pCVar5;
   int iVar6;
   int iVar7;
-  uint *puVar8;
-  uint *puVar9;
+  CBoundingBox3D *pCVar8;
+  float *pfVar9;
   int iVar10;
   byte bVar11;
-  float afStackY_1068 [985];
-  CBoundingBox3D *in_stack_ffffff10;
+  float afStackY_1070 [987];
+  CBoundingBox3D CStack_e8;
+  float fStack_d0;
+  float fStack_cc;
   float fStack_c8;
   float fStack_c4;
   float fStack_c0;
   float fStack_bc;
-  float fStack_b8;
-  float fStack_b4;
+  CBoundingBox3D CStack_b8;
+  float fStack_a0;
+  float fStack_9c;
   float fStack_98;
-  float fStack_94;
-  float fStack_90;
-  CVector3i CStack_8c;
-  float fStack_80;
-  float afStack_7c [4];
-  float fStack_6c;
-  CVector3f CStack_68;
-  float fStack_5c;
-  float afStack_58 [2];
-  CVector3f CStack_50;
-  float fStack_44;
-  float afStack_40 [7];
+  CVector3i CStack_94;
+  float fStack_88;
+  float afStack_84 [4];
+  float fStack_74;
+  CVector3f CStack_70;
+  float fStack_64;
+  float afStack_60 [2];
+  CVector3f CStack_58;
+  float fStack_4c;
+  float afStack_48 [5];
+  float fStack_34;
   int iStack_24;
   char *pcStack_20;
   char *pcStack_1c;
   CLocation *pCStack_18;
+  int iStack_14;
   
   bVar11 = 0;
   this_ptr->triggering_actor = (CDemonActor *)0x0;
@@ -55,7 +58,7 @@ void __cdecl core_trigger_cpp_CTrigger_process_FUN_0059b240(CTrigger *this_ptr,f
     iVar6 = core_hero_cpp_isAnyHeroWithinRadius_FUN_004ea6f0
                       (&(this_ptr->base).location.position,this_ptr->test_radius);
     if (iVar6 != 0) {
-      (*((this_ptr->base).vtable._ub)->getBoundingBox)(&this_ptr->base,in_stack_ffffff10);
+      (*((this_ptr->base).vtable._ub)->getBoundingBox)(&this_ptr->base,&CStack_e8);
       iVar6 = 0;
       if (0 < g_HeroCount) {
         iVar10 = 0;
@@ -64,7 +67,6 @@ void __cdecl core_trigger_cpp_CTrigger_process_FUN_0059b240(CTrigger *this_ptr,f
                             (this_ptr,*(CDemonActor **)((int)g_CHero_PTR_ARRAY_01d06aa4 + iVar10));
           if (iVar7 != 0) {
             pCVar5 = *(CDemonActor **)((int)g_CHero_PTR_ARRAY_01d06aa4 + iVar10);
-            pcStack_1c = (char *)0x1;
             goto LAB_0059b2e5;
           }
           iVar6 = iVar6 + 1;
@@ -89,8 +91,8 @@ void __cdecl core_trigger_cpp_CTrigger_process_FUN_0059b240(CTrigger *this_ptr,f
        (iVar6 = core_trigger_cpp_CTrigger_containsActor_FUN_0059c090(this_ptr,pCVar5), iVar6 != 0))
     {
       pCVar5 = this_ptr->cached_actor;
-      iStack_24 = 1;
 LAB_0059b2e5:
+      iStack_24 = 1;
       this_ptr->triggering_actor = pCVar5;
     }
     break;
@@ -98,47 +100,47 @@ LAB_0059b2e5:
     iVar6 = core_hero_cpp_isAnyHeroWithinRadius_FUN_004ea6f0
                       (&(this_ptr->base).location.position,this_ptr->test_radius);
     if (iVar6 != 0) {
-      (*((this_ptr->base).vtable._ub)->getBoundingBox)(&this_ptr->base,in_stack_ffffff10);
-      puVar8 = (uint *)&stack0xffffff50;
-      puVar9 = (uint *)&stack0xffffff30;
+      (*((this_ptr->base).vtable._ub)->getBoundingBox)(&this_ptr->base,&CStack_b8);
+      pCVar8 = &CStack_b8;
+      pfVar9 = &fStack_d0;
       for (iVar6 = 6; iVar6 != 0; iVar6 = iVar6 + -1) {
-        *puVar9 = *puVar8;
-        puVar8 = puVar8 + (uint)bVar11 * -2 + 1;
-        puVar9 = puVar9 + (uint)bVar11 * -2 + 1;
+        *pfVar9 = (pCVar8->min).x;
+        pCVar8 = (CBoundingBox3D *)((int)pCVar8 + ((uint)bVar11 * -2 + 1) * 4);
+        pfVar9 = pfVar9 + (uint)bVar11 * -2 + 1;
       }
-      fStack_5c = fStack_c8 + fStack_bc;
-      afStack_58[0] = fStack_c4 + fStack_b8;
-      afStack_58[1] = fStack_c0 + fStack_b4;
-      fStack_80 = fStack_c8 + fStack_bc;
-      afStack_7c[(uint)bVar11 * -2] = afStack_58[(uint)bVar11 * -2];
-      afStack_7c[(uint)bVar11 * -2 + (uint)bVar11 * -2 + 1] =
-           afStack_58[(uint)bVar11 * -2 + (uint)bVar11 * -2 + 1];
-      afStack_7c[2] = fStack_80 * 0.5f;
-      afStack_7c[3] = afStack_7c[0] * 0.5f;
-      fStack_6c = afStack_7c[1] * 0.5f;
-      CStack_68.x = fStack_80 * 0.5f;
-      *(float *)((int)&CStack_68 + (uint)bVar11 * -8 + 4) = afStack_7c[(uint)bVar11 * -2 + 3];
-      *(float *)((int)&CStack_68 + (uint)bVar11 * -8 + (uint)bVar11 * -8 + 8) =
-           afStack_7c[(uint)bVar11 * -2 + (uint)bVar11 * -2 + 4];
+      fStack_64 = fStack_d0 + fStack_c4;
+      afStack_60[0] = fStack_cc + fStack_c0;
+      afStack_60[1] = fStack_c8 + fStack_bc;
+      fStack_88 = fStack_d0 + fStack_c4;
+      afStack_84[(uint)bVar11 * -2] = afStack_60[(uint)bVar11 * -2];
+      afStack_84[(uint)bVar11 * -2 + (uint)bVar11 * -2 + 1] =
+           afStack_60[(uint)bVar11 * -2 + (uint)bVar11 * -2 + 1];
+      afStack_84[2] = fStack_88 * 0.5f;
+      afStack_84[3] = afStack_84[0] * 0.5f;
+      fStack_74 = afStack_84[1] * 0.5f;
+      CStack_70.x = fStack_88 * 0.5f;
+      *(float *)((int)&CStack_70 + (uint)bVar11 * -8 + 4) = afStack_84[(uint)bVar11 * -2 + 3];
+      *(float *)((int)&CStack_70 + (uint)bVar11 * -8 + (uint)bVar11 * -8 + 8) =
+           afStack_84[(uint)bVar11 * -2 + (uint)bVar11 * -2 + 4];
       core_actor_cpp_CDemonActor_localToWorldPoint_FUN_00408b40
-                (&this_ptr->base,&CStack_68,&CStack_50);
-      fStack_44 = CStack_50.x;
-      afStack_40[(uint)bVar11 * -2] = *(float *)((int)&CStack_50 + (uint)bVar11 * -8 + 4);
-      afStack_40[(uint)bVar11 * -2 + (uint)bVar11 * -2 + 1] =
-           *(float *)((int)&CStack_50 + (uint)bVar11 * -8 + (uint)bVar11 * -8 + 8);
-      if (&stack0xffffff68 != &fStack_44) {
-        fStack_98 = fStack_44;
-        fStack_94 = afStack_40[0];
-        fStack_90 = afStack_40[1];
+                (&this_ptr->base,&CStack_70,&CStack_58);
+      fStack_4c = CStack_58.x;
+      afStack_48[(uint)bVar11 * -2] = *(float *)((int)&CStack_58 + (uint)bVar11 * -8 + 4);
+      afStack_48[(uint)bVar11 * -2 + (uint)bVar11 * -2 + 1] =
+           *(float *)((int)&CStack_58 + (uint)bVar11 * -8 + (uint)bVar11 * -8 + 8);
+      if (&fStack_a0 != &fStack_4c) {
+        fStack_a0 = fStack_4c;
+        fStack_9c = afStack_48[0];
+        fStack_98 = afStack_48[1];
       }
-      CStack_8c.x = (int)ROUND(fStack_98 * 256.0f);
-      CStack_8c.y = (int)ROUND(fStack_94 * 256.0f);
-      CStack_8c.z = (int)ROUND(fStack_90 * 256.0f);
-      iVar6 = core_set_cpp_CDemonSet_calculateSpatialLighting_FUN_00552490
-                        (g_CDemonSetPtr,&CStack_8c,(CVector3i *)0x0);
-      if ((this_ptr->light_min * (float)65536 <= (float)iVar6) &&
-         ((float)iVar6 <= this_ptr->light_max * (float)65536)) {
-        pcStack_1c = (char *)0x1;
+      CStack_94.x = (int)ROUND(fStack_a0 * 256.0f);
+      CStack_94.y = (int)ROUND(fStack_9c * 256.0f);
+      CStack_94.z = (int)ROUND(fStack_98 * 256.0f);
+      iStack_14 = core_set_cpp_CDemonSet_calculateSpatialLighting_FUN_00552490
+                            (g_CDemonSetPtr,&CStack_94,(CVector3i *)0x0);
+      if ((this_ptr->light_min * (float)65536 <= (float)iStack_14) &&
+         ((float)iStack_14 <= this_ptr->light_max * (float)65536)) {
+        iStack_24 = 1;
       }
     }
     break;
@@ -156,10 +158,10 @@ LAB_0059b2e5:
       fVar2 = (this_ptr->trigger_size).x;
       fVar3 = (this_ptr->trigger_size).y;
       fVar4 = (this_ptr->trigger_size).z;
-      afStack_40[3] = fVar4 * fVar4 + fVar3 * fVar3 + fVar2 * fVar2;
+      fStack_34 = fVar4 * fVar4 + fVar3 * fVar3 + fVar2 * fVar2;
       iStack_24 = core_fire_cpp_CFireEffect_getExplosionEffect_FUN_004b6ce0
                             (g_CFireEffectPtr,&pCVar1->position,
-                             (float)(((int)afStack_40[3] >> 1) + g_FastSqrtMagic),(CVector3f *)0x0,
+                             (float)(((int)fStack_34 >> 1) + g_FastSqrtMagic),(CVector3f *)0x0,
                              (float *)0x0);
     }
     break;
@@ -183,7 +185,7 @@ LAB_0059b2e5:
       iVar10 = 0;
       for (iVar6 = 0; iVar6 < g_CDemonSetPtr->actor_count; iVar6 = iVar6 + 1) {
         pCVar5 = *(CDemonActor **)((int)g_CDemonSetPtr->actors + iVar10);
-        iVar7 = (*((pCVar5->vtable)._ub)->canLookAt)(pCVar5);
+        iVar7 = (*((pCVar5->vtable)._ub)->isInMotion)(pCVar5);
         if ((iVar7 != 0) &&
            (iVar7 = core_trigger_cpp_CTrigger_containsActor_FUN_0059c090(this_ptr,pCVar5),
            iVar7 != 0)) {

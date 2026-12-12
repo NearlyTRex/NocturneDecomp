@@ -1,3 +1,4 @@
+#include "common/error/fatalerror.h"
 #include "common/math/matrix3x3f.h"
 #include "common/text/textscanner.h"
 #include "core/dfilter/demonfilter.h"
@@ -8,6 +9,7 @@
 #include "tests/mocks/core/setfilefixture.h"
 #include "tests/mocks/engine/demonrendererfixture.h"
 
+#include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
 #include <memory>
@@ -53,6 +55,28 @@ TEST_F(C3DSLightSceneTest, ALightsMasterLightIsPlacedTurnedNamedAndInitialised) 
     ASSERT_NE(light_.getFilters()[0], nullptr);
     EXPECT_EQ(light_.getFilters()[0]->getName(), "glow.raw");
     EXPECT_EQ(light_.getFilters()[1], cache_.findFilter("dim.raw"));
+}
+
+// After the file's two, with its time and mode, taken from the cache.
+TEST_F(C3DSLightSceneTest, AnAddedFilterComesAfterTheRest) {
+    light_.addFilter("dim.raw", 4.5F, 2, cache_);
+    EXPECT_EQ(light_.getFilterCount(), 3);
+    ASSERT_EQ(light_.getFilters().size(), 3U);
+    EXPECT_EQ(light_.getFilterNames()[2], "dim.raw");
+    EXPECT_EQ(light_.getFilterDurations()[2], 4.5F);
+    EXPECT_EQ(light_.getFilterIndices()[2], 2);
+    ASSERT_NE(light_.getFilters()[2], nullptr);
+    EXPECT_EQ(light_.getFilters()[2], cache_.findFilter("dim.raw"));
+}
+
+TEST_F(C3DSLightSceneTest, AThirtyThirdFilterIsFatal) {
+    for (int i = 2; i < C3DSLight::kMaxFilters; ++i) {
+        light_.addFilter("glow.raw", 1.0F, 0, cache_);
+    }
+    EXPECT_EQ(light_.getFilterCount(), 32);
+    EXPECT_THAT([this] { light_.addFilter("glow.raw", 1.0F, 0, cache_); },
+                ::testing::ThrowsMessage<common::CFatalError>(
+                    ::testing::StrEq("C3DSLight::addFilter - too many filters (max is 32)")));
 }
 
 // With no filters a light's shadow is circular.
@@ -166,7 +190,8 @@ TEST(C3DSLight, PublicInterface) {
     static_assert(std::is_same_v<decltype(&C3DSLight::setFilterFrame),
                                  void (C3DSLight::*)(int, CDemonLight *)>);
     static_assert(
-        std::is_same_v<decltype(&C3DSLight::addFilter), void (C3DSLight::*)(char *, float, int)>);
+        std::is_same_v<decltype(&C3DSLight::addFilter),
+                       void (C3DSLight::*)(std::string_view, float, int, CFilterCache &)>);
     static_assert(std::is_same_v<decltype(&C3DSLight::isVisible), int (C3DSLight::*)()>);
 }
 

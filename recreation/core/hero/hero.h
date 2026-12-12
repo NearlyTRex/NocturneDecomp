@@ -7,6 +7,7 @@
 #include "core/hero/herocontroltype.h"
 #include "core/hero/herotask.h"
 #include "core/inv/inventory.h"
+#include "core/path/pathmap.h"
 #include "core/playerinput.h"
 
 #include <cstdint>
@@ -29,7 +30,7 @@ public:
 
     // Finds its model, sets the character up, then each item it carries.
     void setup() override;
-    int canLookAt() override;
+    int isInMotion() override;
     int testCylinderCollision(SCollisionReturnInfo *collision_info, float tolerance) override;
     int testLineIntersection(common::CVector3f *line_start, common::CVector3f *line_end,
                              common::CVector3f *out_intersection_point) override;
@@ -60,7 +61,11 @@ public:
     void executeObjectPickup(int hand_index);
     void addCarriedItemToInventory(int hand_index);
     void removeMatchingKeys(std::uint32_t key_mask);
-    void setAiTask(int ai_task);
+    // The task, the hero's controls let go.
+    void setAiTask(EHeroTask ai_task);
+    void setControlType(EHeroControlType control_type);
+    // The nearest live enemy with a point to aim at, counting height double, and how far it is;
+    // none about 100 away or more, and then 9999.9.
     CEnemy *closestEnemy(float *out_distance);
 
     [[nodiscard]] EHeroControlType getControlType() const;
@@ -84,6 +89,9 @@ protected:
     void clearPushLeverAndLadder();
 
 private:
+    CActor &classes_;
+    // Kept at the hero, for those following it to find their way by.
+    CPathMap path_map_;
     CInventory inventory_;
     SPlayerInput player_input_;
     EHeroControlType control_type_ = EHeroControlType::kAi;

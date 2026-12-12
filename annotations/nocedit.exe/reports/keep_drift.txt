@@ -2,11 +2,11 @@
 # Regenerated on every export; re-check by hand with
 #   python3 scripts/Python/check_keep_drift.py
 
-2644 .keep files, each compared with the export beside it
+2645 .keep files, each compared with the export beside it
   identical      4   (+0 using shim/AUTHENTIC switches)
-  near         191   (+26 using shim/AUTHENTIC switches)
-  partial     1016   (+145 using shim/AUTHENTIC switches)
-  rewritten   1131   (+131 using shim/AUTHENTIC switches)
+  near         191   (+27 using shim/AUTHENTIC switches)
+  partial     1014   (+145 using shim/AUTHENTIC switches)
+  rewritten   1133   (+131 using shim/AUTHENTIC switches)
   no export      0   (+0 using shim/AUTHENTIC switches)
 
 -- REDUNDANT: identical code, no shim switch - can be deleted --  0
@@ -210,7 +210,7 @@
   0.950    1 line(s) differ  core/msnedit.cpp/CDemonMission_deleteActorWithConfirm_FUN_0053bc80.keep.cpp
   0.950    2 line(s) differ  engine/model.c/loadModelChunk_FUN_00528970.keep.c
 
--- PARTIAL: most lines shared with the export --  1016
+-- PARTIAL: most lines shared with the export --  1014
   0.950    4 line(s) differ  wincore/wddvmem.cpp/setupColorPalette_FUN_005ed8f0.keep.cpp
   0.949   19 line(s) differ  shape/design.c/mergeTrianglesIntoQuad_FUN_00462190.keep.c
   0.949    5 line(s) differ  engine/2d.c/drawCharacter_FUN_00401610.keep.c
@@ -263,7 +263,6 @@
   0.943    5 line(s) differ  core/skeledit.cpp/CDeformableModel_importGeometryS3D_FUN_0058b660.keep.cpp
   0.943    9 line(s) differ  engine/light.cpp/calculatePhongLighting_FUN_00505530.keep.cpp
   0.943    2 line(s) differ  cockpit/ckptutil.c/rasterizeEdgeEndpoints_FUN_004336e0.keep.c
-  0.943   18 line(s) differ  core/stranger.cpp/CStranger_renderOpaque_FUN_005c3150.keep.cpp
   0.943    3 line(s) differ  core/xform.cpp/quaternionToAxisAngle_FUN_005f7730.keep.cpp
   0.942    6 line(s) differ  core/ground.cpp/CGround_getHeightAtPosition_FUN_004efd30.keep.cpp
   0.942    4 line(s) differ  core/dtrace.cpp/CDemonRaytrace_setPVS_FUN_00498e50.keep.cpp
@@ -320,6 +319,7 @@
   0.936    5 line(s) differ  core/manpuz.cpp/CMansionPuzzleCircle_process_FUN_005091d0.keep.cpp
   0.936    5 line(s) differ  core/motion.cpp/CMotionController_advanceFrameAndCheckSignals_FUN_0052de70.keep.cpp
   0.935    3 line(s) differ  engine/matrix.c/normalizeVector3DFloat_FUN_0050d9f0.keep.c
+  0.935   20 line(s) differ  core/stranger.cpp/CStranger_renderOpaque_FUN_005c3150.keep.cpp
   0.935   10 line(s) differ  core/scat.cpp/CScat_scoreAimTarget_FUN_00558cf0.keep.cpp
   0.935    4 line(s) differ  core/setcolid.cpp/CDemonSet_isPointInWater_FUN_00574580.keep.cpp
   0.935   10 line(s) differ  sound/sndmain.cpp/readIni_FUN_005abf20.keep.cpp
@@ -728,8 +728,8 @@
   0.885    6 line(s) differ  engine/fileio.cpp/CFileManager_deleteLocalFilesFromPod_FUN_004bca50.keep.cpp
   0.885   17 line(s) differ  core/event.cpp/CEventList_render_FUN_004addf0.keep.cpp
   0.885   18 line(s) differ  engine/font.cpp/CBitFont_wrapText_FUN_004d0010.keep.cpp
-  0.885  258 line(s) differ  core/skeledit.cpp/CSkeleton_importSkeletonFile_FUN_00592690.keep.cpp
   0.885    5 line(s) differ  core/set.cpp/CDemonSet_getReverbPresetAtPosition_FUN_0056fac0.keep.cpp
+  0.884  258 line(s) differ  core/skeledit.cpp/CSkeleton_importSkeletonFile_FUN_00592690.keep.cpp
   0.884   10 line(s) differ  shape/design.c/removeDuplicatePolygons_FUN_004651b0.keep.c
   0.884   15 line(s) differ  engine/font.cpp/CBitFont_loadBitmap_FUN_004ccff0.keep.cpp
   0.884   19 line(s) differ  shape/design.c/simpleTexture_FUN_00467350.keep.c
@@ -993,7 +993,6 @@
   0.843   10 line(s) differ  cockpit/ckptutil.c/blendPixelWithSourcePalette_FUN_004342f0.keep.c
   0.842   77 line(s) differ  core/smiley.cpp/CSmiley_process_FUN_005a2800.keep.cpp
   0.842    4 line(s) differ  cockpit/ckptutil.c/applyActPalette_FUN_004319b0.keep.c
-  0.842   13 line(s) differ  core/course.cpp/CCourse_importMatrices_FUN_00442ea0.keep.cpp
   0.842    8 line(s) differ  core/curtain.cpp/CCurtain_updateLocalPositions_FUN_00449f10.keep.cpp
   0.842    5 line(s) differ  core/dcube.cpp/CDemonCube_testAABBIntersection_FUN_00457ca0.keep.cpp
   0.842   12 line(s) differ  core/netgame.cpp/CNetGame_processChatOut_FUN_00541e40.keep.cpp
@@ -1039,7 +1038,6 @@
   0.836   11 line(s) differ  core/gore.cpp/CBloodParticle_setupRenderState_FUN_004eb9d0.keep.cpp
   0.836   10 line(s) differ  core/ladder.cpp/CLadder_updatePositionFromMaster_FUN_00502a70.keep.cpp
   0.835   42 line(s) differ  core/door.cpp/CDoor_process_FUN_004800c0.keep.cpp
-  0.835  175 line(s) differ  core/box.cpp/CBox_processPhysics_FUN_0041e350.keep.cpp
   0.835   18 line(s) differ  core/passngr.cpp/CPassenger_setup_FUN_00545d30.keep.cpp
   0.834   20 line(s) differ  core/crate.cpp/CCrate_process_FUN_00448660.keep.cpp
   0.834   30 line(s) differ  core/cloth.cpp/CCloth_showMenu_FUN_0043ddf0.keep.cpp
@@ -1228,7 +1226,7 @@
   0.800    5 line(s) differ  sound/sndwav.cpp/CWavInDevice_reset_FUN_005b0f10.keep.cpp
   0.800    5 line(s) differ  support/trisock.cpp/CSocket_sendSocketData_FUN_005e1ca0.keep.cpp
 
--- REWRITTEN: under 80% shared with the export --  1131
+-- REWRITTEN: under 80% shared with the export --  1133
   0.799   53 line(s) differ  core/dlight.cpp/CDemonLight_renderLightGlowSprites_FUN_00473f90.keep.cpp
   0.798  112 line(s) differ  shape/meshlod.cpp/CLodMesh_computeEdgeCollapseCost_FUN_00518910.keep.cpp
   0.797   28 line(s) differ  shape/design.c/centerVerticesAroundPoint_FUN_0045ea90.keep.c
@@ -1851,6 +1849,7 @@
   0.632    6 line(s) differ  core/xform.cpp/invertAndGetTranslation_FUN_005f6140.keep.cpp
   0.631  151 line(s) differ  shape/design.c/loadModelFile_FUN_00458ac0.keep.c
   0.631   75 line(s) differ  core/set.cpp/CDemonSet_precomputeLightVisibility_FUN_0056a470.keep.cpp
+  0.631   26 line(s) differ  core/course.cpp/CCourse_importMatrices_FUN_00442ea0.keep.cpp
   0.629   98 line(s) differ  core/fire.cpp/CFireball_render_FUN_004c0e70.keep.cpp
   0.629   27 line(s) differ  core/event.cpp/CEventList_updateSfxEntries_FUN_004b0db0.keep.cpp
   0.629   12 line(s) differ  core/actor.cpp/CActorPropertyList_addChoice_FUN_0040e350.keep.cpp
@@ -2185,6 +2184,7 @@
   0.424   17 line(s) differ  shape/memdbg.cpp/SMemHead_recordSourceFile_FUN_0050eea0.keep.cpp
   0.422   68 line(s) differ  sound/sndmain.cpp/nextMixingBuffer_FUN_005a59c0.keep.cpp
   0.421    8 line(s) differ  engine/colquant.c/doubleMax_FUN_00441790.keep.c
+  0.420  587 line(s) differ  core/box.cpp/CBox_processPhysics_FUN_0041e350.keep.cpp
   0.419  115 line(s) differ  shape/quantize.cpp/CColorQuantizer_applyQuantization_FUN_00556180.keep.cpp
   0.418   36 line(s) differ  core/passngr.cpp/CPassenger_ctor_FUN_00545b30.keep.cpp
   0.415   23 line(s) differ  support/codec.cpp/CCodec_processFiles_FUN_0043ec30.keep.cpp
@@ -2361,7 +2361,7 @@
   0.040  836 line(s) differ  engine/special.cpp/renderMMXPerspectiveScanline32_FUN_005b4031.keep.cpp
   0.039  861 line(s) differ  engine/special.cpp/renderMMXPerspectiveScanline16_FUN_005b4823.keep.cpp
 
--- SHIM: uses a shim/AUTHENTIC switch - carries behaviour, kept whatever its ratio --  302
+-- SHIM: uses a shim/AUTHENTIC switch - carries behaviour, kept whatever its ratio --  303
   0.984    4 line(s) differ  core/batman.cpp/CBatman_processDismemberment_FUN_00417660.keep.cpp  [near]
   0.980    4 line(s) differ  core/imp.cpp/CImp_processDismemberment_FUN_004fab60.keep.cpp  [near]
   0.980    4 line(s) differ  core/gargoyle.cpp/CGargoyle_processDismemberment_FUN_004e5530.keep.cpp  [near]
@@ -2385,6 +2385,7 @@
   0.960    4 line(s) differ  engine/dosio.cpp/CFileFinder_convertStruct_FUN_00481dc0.keep.cpp  [near]
   0.959    8 line(s) differ  core/level.cpp/CLevelLoader_show_FUN_00503dc0.keep.cpp  [near]
   0.957   13 line(s) differ  core/netgame.cpp/CNetGame_disconnect_FUN_0053fd00.keep.cpp  [near]
+  0.953    5 line(s) differ  core/game.cpp/CGame_processMouseControls_FUN_004dccc0.keep.cpp  [near]
   0.953   11 line(s) differ  core/dcamera.cpp/CDemonCamera_beginScene_FUN_0044c430.keep.cpp  [near]
   0.952   13 line(s) differ  core/game.cpp/CGame_process_FUN_004e3190.keep.cpp  [near]
   0.950    6 line(s) differ  core/menu.cpp/showOptionsScreen_FUN_00512d30.keep.cpp  [near]
@@ -2474,12 +2475,12 @@
   0.860   33 line(s) differ  core/game.cpp/CGame_renderOverlay_FUN_004d8040.keep.cpp  [partial]
   0.859   23 line(s) differ  core/baron.cpp/CBaron_performLightningAttack_FUN_004136b0.keep.cpp  [partial]
   0.858   40 line(s) differ  core/dracbrid.cpp/CDraculaBride_startFreakySound_FUN_004864c0.keep.cpp  [partial]
-  0.858   67 line(s) differ  core/stranger.cpp/CStranger_updateWeaponLayerActions_FUN_005c5270.keep.cpp  [partial]
   0.855   64 line(s) differ  shape/edittool.cpp/showMultiChoiceDialog_FUN_0049e9d0.keep.cpp  [partial]
   0.854   55 line(s) differ  core/emitter.cpp/CEmitter_process_FUN_004a8070.keep.cpp  [partial]
   0.854   66 line(s) differ  core/gabriela.cpp/CGabriella_updateWeaponAndAimAnimation_FUN_004d4d80.keep.cpp  [partial]
   0.851    6 line(s) differ  sound/snddx.cpp/enumerateDirectSoundDevice_FUN_005b0390.keep.cpp  [partial]
   0.851   16 line(s) differ  core/icepick.cpp/CIcePick_processDamage_FUN_004f95b0.keep.cpp  [partial]
+  0.850   70 line(s) differ  core/stranger.cpp/CStranger_updateWeaponLayerActions_FUN_005c5270.keep.cpp  [partial]
   0.848   37 line(s) differ  sound/snddx.cpp/CDirectSoundDevice_applySfxChanges_FUN_005af750.keep.cpp  [partial]
   0.848   58 line(s) differ  core/haystack.cpp/CHaystack_process_FUN_004f0e40.keep.cpp  [partial]
   0.846    8 line(s) differ  core/actor.cpp/getRandomInt_FUN_0040cc70.keep.cpp  [partial]
@@ -2598,9 +2599,9 @@
   0.692   29 line(s) differ  core/colonel.cpp/CColonel_processDamage_FUN_004404b0.keep.cpp  [rewritten]
   0.689   86 line(s) differ  core/dlight.cpp/CDemonLight_drawShadowDepthBuffer_FUN_00476670.keep.cpp  [rewritten]
   0.688   24 line(s) differ  core/mirror.cpp/CMirror_renderMirrorQuadDepth_FUN_00522800.keep.cpp  [rewritten]
-  0.688  299 line(s) differ  core/game.cpp/CGame_runGameSession_FUN_004daf80.keep.cpp  [rewritten]
   0.687   17 line(s) differ  core/mission.cpp/CDemonMission_generateUniqueActorName_FUN_00524660.keep.cpp  [rewritten]
   0.686  105 line(s) differ  core/moloch.cpp/CMoloch_process_FUN_00528d20.keep.cpp  [rewritten]
+  0.685  303 line(s) differ  core/game.cpp/CGame_runGameSession_FUN_004daf80.keep.cpp  [rewritten]
   0.685   87 line(s) differ  core/game.cpp/CGame_saveGame_FUN_004e0cd0.keep.cpp  [rewritten]
   0.682   26 line(s) differ  core/gabriela.cpp/CGabriella_renderOpaque_FUN_004d6140.keep.cpp  [rewritten]
   0.681   12 line(s) differ  core/set.cpp/CDemonSet_addDynamicLight_FUN_0056d090.keep.cpp  [rewritten]

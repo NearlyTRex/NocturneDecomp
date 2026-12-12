@@ -11,31 +11,30 @@ int __cdecl core_weapon_cpp_CWeapon_renderTransparent_FUN_0057b040(CWeapon *this
 {
   CDemonRenderer *this_ptr_00;
   int iVar1;
-  int iVar2;
-  uint *puVar3;
-  uint *puVar4;
-  byte bVar5;
-  int in_stack_ffffffc4;
-  uint auStack_38 [4];
-  uint auStack_28 [6];
+  CBoundingBox3D *pCVar2;
+  CBoundingBox3D *pCVar3;
+  byte bVar4;
+  int iVar5;
+  CBoundingBox3D CStack_40;
+  CBoundingBox3D CStack_28;
   
-  bVar5 = 0;
-  (*((this_ptr->base).vtable._ub)->getBoundingBox)(&this_ptr->base,(CBoundingBox3D *)0x0);
-  puVar3 = auStack_38;
-  puVar4 = auStack_28;
-  for (iVar2 = 6; iVar2 != 0; iVar2 = iVar2 + -1) {
-    *puVar4 = *puVar3;
-    puVar3 = puVar3 + (uint)bVar5 * -2 + 1;
-    puVar4 = puVar4 + (uint)bVar5 * -2 + 1;
+  bVar4 = 0;
+  iVar5 = 0;
+  (*((this_ptr->base).vtable._ub)->getBoundingBox)(&this_ptr->base,&CStack_40);
+  pCVar2 = &CStack_40;
+  pCVar3 = &CStack_28;
+  for (iVar1 = 6; iVar1 != 0; iVar1 = iVar1 + -1) {
+    (pCVar3->min).x = (pCVar2->min).x;
+    pCVar2 = (CBoundingBox3D *)((int)pCVar2 + ((uint)bVar4 * -2 + 1) * 4);
+    pCVar3 = (CBoundingBox3D *)((int)pCVar3 + ((uint)bVar4 * -2 + 1) * 4);
   }
-  iVar2 = core_box_cpp_CBoundingBox3D_isVisible_FUN_0041daf0
-                    ((CBoundingBox3D *)(auStack_28 + 2),in_stack_ffffffc4);
+  iVar1 = core_box_cpp_CBoundingBox3D_isVisible_FUN_0041daf0(&CStack_28,iVar5);
   if (this_ptr->render_alpha == 0x10000) {
     core_actor_cpp_CDemonActor_renderTransparent_FUN_004087d0(&this_ptr->base);
   }
   else {
     core_actor_cpp_CDemonActor_setupRenderState_FUN_004087f0(&this_ptr->base);
-    if (iVar2 != 0) {
+    if (iVar1 != 0) {
       engine_drender_cpp_CDemonRenderer_setRenderAlpha_FUN_0046d4c0
                 (g_CDemonRenderer_PTR_005f2afc,this_ptr->render_alpha);
       core_dmodel_cpp_CKeyFramedModelInstance_prepareForRendering_FUN_00462540
@@ -44,11 +43,11 @@ int __cdecl core_weapon_cpp_CWeapon_renderTransparent_FUN_0057b040(CWeapon *this
     core_actor_cpp_CDemonActor_restoreRenderState_FUN_00408830(&this_ptr->base);
     this_ptr_00 = g_CDemonRenderer_PTR_005f2afc;
     this_ptr->is_rendered = 0;
-    iVar1 = engine_drender_cpp_CDemonRenderer_isShadowPass_FUN_0046d540(this_ptr_00);
-    if ((iVar1 == 0) && (iVar2 != 0)) {
+    iVar5 = engine_drender_cpp_CDemonRenderer_isShadowPass_FUN_0046d540(this_ptr_00);
+    if ((iVar5 == 0) && (iVar1 != 0)) {
       this_ptr->is_rendered = 1;
-      return iVar2;
+      return iVar1;
     }
   }
-  return iVar2;
+  return iVar1;
 }

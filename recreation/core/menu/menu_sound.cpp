@@ -3,6 +3,7 @@
 #include "core/game/game.h"
 #include "core/menu/menu.h"
 #include "core/menu/soundoptionspage.h"
+#include "engine/3d/3d.h"
 #include "engine/drender/demonrenderer.h"
 #include "engine/package/gamecontent.h"
 #include "engine/screendevice.h"
@@ -35,8 +36,6 @@ constexpr int kTexelShift = 16;
 constexpr int kTextureInsetLow = 8 << kTexelShift;
 constexpr int kTextureInsetHigh = 248 << kTexelShift;
 constexpr int kFullAlpha = 0xffff;
-constexpr int kAddBlend = 1;
-constexpr int kNoBlend = 0;
 constexpr int kBarFlags =
     static_cast<int>(common::kRenderTextured | common::kRenderBlend | common::kRenderSourceAlpha);
 constexpr int kFixedShift = 16;
@@ -159,11 +158,11 @@ void CMenu::renderAudioSpectrumBar(const SAudioSpectrumBar &bar, int y_top, int 
     buffer[3].u = kTextureInsetLow;
     buffer[3].v = kTextureInsetLow;
     renderer.setRenderAlpha(alpha);
-    renderer.setBlendMode(kAddBlend);
+    renderer.setBlendMode(engine::C3d::kAdditiveBlend);
     renderer.captureTexture(audio_spectrum_textures_.at(static_cast<std::size_t>(bar.frame)));
     renderer.renderTexturedDirect({.surface_normal = {}, .vertex_indices = {0, 1, 2, 3}},
                                   kBarFlags);
-    renderer.setBlendMode(kNoBlend);
+    renderer.setBlendMode(engine::C3d::kMixedBlend);
     renderer.setRenderAlpha(kFullAlpha);
 }
 

@@ -11,29 +11,28 @@ int __cdecl core_boneguy_cpp_CBoneGuy_renderTransparent_FUN_0041d000(CBoneGuy *t
 {
   CDemonRenderer *pCVar1;
   int iVar2;
-  uint *puVar3;
-  int unaff_EDI;
-  uint *puVar4;
+  CBoundingBox3D *pCVar3;
+  CBoundingBox3D *pCVar4;
   byte bVar5;
-  uint auStack_38 [2];
-  CBoundingBox3D CStack_30;
-  uint auStack_18 [4];
+  int skip_shadow_test;
+  CBoundingBox3D CStack_38;
+  CBoundingBox3D CStack_20;
   
   bVar5 = 0;
   if ((this_ptr->base).base.render_active != 0) {
     return 0;
   }
   core_actor_cpp_CDemonActor_setupRenderState_FUN_004087b0((CDemonActor *)this_ptr);
-  (*((this_ptr->base).base.base.vtable._ub)->getBoundingBox)
-            ((CDemonActor *)this_ptr,(CBoundingBox3D *)0x0);
-  puVar3 = auStack_18;
-  puVar4 = auStack_38;
+  skip_shadow_test = 0;
+  (*((this_ptr->base).base.base.vtable._ub)->getBoundingBox)((CDemonActor *)this_ptr,&CStack_20);
+  pCVar3 = &CStack_20;
+  pCVar4 = &CStack_38;
   for (iVar2 = 6; iVar2 != 0; iVar2 = iVar2 + -1) {
-    *puVar4 = *puVar3;
-    puVar3 = puVar3 + (uint)bVar5 * -2 + 1;
-    puVar4 = puVar4 + (uint)bVar5 * -2 + 1;
+    (pCVar4->min).x = (pCVar3->min).x;
+    pCVar3 = (CBoundingBox3D *)((int)pCVar3 + ((uint)bVar5 * -2 + 1) * 4);
+    pCVar4 = (CBoundingBox3D *)((int)pCVar4 + ((uint)bVar5 * -2 + 1) * 4);
   }
-  iVar2 = core_box_cpp_CBoundingBox3D_isVisible_FUN_004207b0(&CStack_30,unaff_EDI);
+  iVar2 = core_box_cpp_CBoundingBox3D_isVisible_FUN_004207b0(&CStack_38,skip_shadow_test);
   if (iVar2 != 0) {
     engine_drender_cpp_CDemonRenderer_setTextureCaptureMode_FUN_00484a40
               (g_CDemonRenderer_PTR_00612560,0);

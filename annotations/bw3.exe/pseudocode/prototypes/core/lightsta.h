@@ -35,7 +35,7 @@ float __cdecl CLightStaff::getDamage(CLightStaff *this_ptr);
 
 // Original: core_lightsta.cpp_CLightStaff_getMuzzlePoint_FUN_004e3de0
 // Address: 004e3de0
-CVector3f * __cdecl CLightStaff::getMuzzlePoint(CLightStaff *this_ptr,CVector3f *out_point);
+CVector3f * __stack_esi CLightStaff::getMuzzlePoint(CLightStaff *this_ptr,CVector3f *out_point);
 
 // Original: core_lightsta.cpp_CLightStaff_setWeaponState_FUN_004e3e60
 // Address: 004e3e60

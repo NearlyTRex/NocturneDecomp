@@ -6,33 +6,50 @@
 #include "core/actor/demonactortype.h"
 #include "core/actor/savetext.h"
 #include "core/charactr/character.h"
+#include "core/charactr/deathstate.h"
 #include "core/charactr/healthbarmode.h"
 #include "core/dmodel/keyframedmodel.h"
+#include "core/enemy/enemy.h"
 #include "core/game/game.h"
 #include "core/hero/gasmaskstate.h"
 #include "core/hero/hero.h"
 #include "core/hero/herocontroltype.h"
 #include "core/hero/herotask.h"
 #include "core/inv/inventory.h"
+#include "core/mobster/mobster.h"
+#include "core/path/path.h"
+#include "core/path/pathmap.h"
 #include "core/skeleton/deformablemodelinstance.h"
 #include "core/skeleton/partvisibility.h"
+#include "tests/mocks/core/charactermodelfixture.h"
+#include "tests/mocks/core/fakeactormission.h"
+#include "tests/mocks/core/fakeactorset.h"
 #include "tests/mocks/core/gameparts.h"
 #include "tests/mocks/core/mockactorlookup.h"
+#include "tests/mocks/core/mockactorsounds.h"
 #include "tests/mocks/core/mockdeformablemodels.h"
 #include "tests/mocks/core/mockeventconditions.h"
 #include "tests/mocks/core/mockkeyframedmodels.h"
 #include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/testactor.h"
 #include "tests/mocks/core/testclasses.h"
+#include "tests/mocks/core/testenemy.h"
+#include "tests/mocks/core/testfieldsarchive.h"
 #include "tests/mocks/engine/mockgameclock.h"
+#include "tests/mocks/sound/mocksfxplayer.h"
 
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
+#include <array>
+#include <deque>
 #include <format>
+#include <span>
 #include <string>
 #include <string_view>
 #include <type_traits>
+#include <utility>
+#include <vector>
 
 namespace nocturne::core {
 namespace {
@@ -51,7 +68,7 @@ TEST(CHero, IsAbstract) {
 
 TEST(CHero, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CHero::setup), void (CHero::*)()>);
-    static_assert(std::is_same_v<decltype(&CHero::canLookAt), int (CHero::*)()>);
+    static_assert(std::is_same_v<decltype(&CHero::isInMotion), int (CHero::*)()>);
     static_assert(std::is_same_v<decltype(&CHero::testCylinderCollision),
                                  int (CHero::*)(SCollisionReturnInfo *, float)>);
     static_assert(std::is_same_v<decltype(&CHero::testLineIntersection),
@@ -87,7 +104,9 @@ TEST(CHero, PublicInterface) {
         std::is_same_v<decltype(&CHero::addCarriedItemToInventory), void (CHero::*)(int)>);
     static_assert(
         std::is_same_v<decltype(&CHero::removeMatchingKeys), void (CHero::*)(std::uint32_t)>);
-    static_assert(std::is_same_v<decltype(&CHero::setAiTask), void (CHero::*)(int)>);
+    static_assert(std::is_same_v<decltype(&CHero::setAiTask), void (CHero::*)(EHeroTask)>);
+    static_assert(
+        std::is_same_v<decltype(&CHero::setControlType), void (CHero::*)(EHeroControlType)>);
     static_assert(std::is_same_v<decltype(&CHero::closestEnemy), CEnemy *(CHero::*)(float *)>);
 }
 
@@ -124,6 +143,14 @@ TEST(CHero, AHeroIsSteeredByTheGameToKillUntilToldOtherwise) {
     EXPECT_EQ(hero.getHealthBarMode(), EHealthBarMode::kWhenHurt);
     EXPECT_EQ(hero.getObjectToPickUp(), nullptr);
     EXPECT_EQ(hero.getPushedObject(), nullptr);
+}
+
+TEST(CHero, AHeroLooksForItsGroundSixTenthsAboutAndIsAlwaysNearAHero) {
+    CTestClasses classes;
+    const CTestHero hero(classes.get());
+    EXPECT_EQ(hero.getGroundProbeRadius(), 0.6F);
+    EXPECT_EQ(hero.getDetectionRange().min, 1e6F);
+    EXPECT_EQ(hero.getDetectionRange().max, 1e6F);
 }
 
 // The game's [hud.inventory] says whether a hero's panels start in the description view, as
@@ -197,7 +224,12 @@ protected:
     ::testing::NiceMock<MockKeyFramedModels> keyframed_models_;
     CKeyFramedModel ammo_model_{game_parts_.getDosIo()};
     ::testing::NiceMock<MockEventConditions> actor_events_;
-    CActor classes_{game_, crt_, models_, keyframed_models_, actor_events_};
+    CFakeActorSet actor_set_;
+    CFakeActorMission actor_mission_;
+    ::testing::NiceMock<sound::MockSfxPlayer> actor_sfx_;
+    ::testing::NiceMock<MockActorSounds> actor_sounds_;
+    CActor classes_{game_,      crt_,           models_,    keyframed_models_, actor_events_,
+                    actor_set_, actor_mission_, actor_sfx_, actor_sounds_};
     ::testing::NiceMock<MockActorLookup> actors_;
     CTestHero hero_{classes_};
     CTestActor box_{kTestBaseType};
@@ -212,9 +244,9 @@ TEST_F(CHeroArchiveTest, ASavedHeroEndsWithItsInventory) {
     CSaveText save;
     hero_.save(save, {.actor_classes = classes_, .actors = actors_, .crt_random = crt_});
     EXPECT_THAT(save.getText(),
-                ::testing::EndsWith("\t2    // isWearingGasMask\n\t{ // Inventory\n"
+                ::testing::EndsWith("\t2\n\t{ // Inventory\n"
                                     "\t\t// fileVersion\n\t\t2\n\t\t// itemCount\n\t\t0\n"
-                                    "\t\t// currentWeapon\n\t\t0\n\t\t// battery strength\n"
+                                    "\t\t// currentWeapon\n\t\t-1\n\t\t// battery strength\n"
                                     "\t\t40.000000\n\t\t// actor name list\n"
                                     "\t\t// actor data list\n\t} // End inventory\n"
                                     "} CHero \"Gabriel\"\n"));
@@ -298,26 +330,169 @@ TEST_F(CHeroArchiveTest, AVeryOldHeroHasFewerFields) {
     EXPECT_EQ(hero_.getHitPoints(), 40.0F);
 }
 
+// A hero whose model has the motions, each in a state of its name, the first playing.
+class CHeroGrabTest : public CCharacterModelFixture {
+protected:
+    void givenMotions(std::span<const std::string_view> motions) {
+        givenCharacterModel("hero.dfm", {}, kOnePart, "", motions);
+        hero_.getModel().init("hero.dfm");
+        hero_.getModel().preCache();
+    }
+
+    [[nodiscard]] int wantedState() {
+        return hero_.getModel().getStateIndex();
+    }
+
+    CTestHero hero_{classes_};
+};
+
+constexpr auto kGrabbedAndStand = std::to_array<std::string_view>({"getgrabbed", "stand"});
+// State 0 is the fixture's own, so stand's is 2.
+constexpr int kStandState = 2;
+
+TEST_F(CHeroGrabTest, AHeroBeingGrabbedStandsUpAsItIsLetGo) {
+    givenMotions(kGrabbedAndStand);
+    hero_.releaseFromGrab();
+    EXPECT_EQ(wantedState(), kStandState);
+}
+
+TEST_F(CHeroGrabTest, AHeroNotBeingGrabbedIsLeftAsItIs) {
+    givenMotions(kGrabbedAndStand);
+    hero_.getModel().jumpToMotion(1, 0.0F);
+    hero_.releaseFromGrab();
+    EXPECT_EQ(wantedState(), -1);
+}
+
+TEST_F(CHeroGrabTest, AModelThatCantBeGrabbedIsLeftAsItIs) {
+    givenMotions(kStandMotion);
+    hero_.releaseFromGrab();
+    EXPECT_EQ(wantedState(), -1);
+}
+
+TEST_F(CHeroGrabTest, AHeroWithoutAModelIsOnlyLetGo) {
+    hero_.releaseFromGrab();
+    EXPECT_EQ(hero_.getGrabber(), nullptr);
+}
+
+TEST(CHero, AHeroTakesTheControlItIsGiven) {
+    CTestClasses classes;
+    CTestHero hero(classes.get());
+    hero.setControlType(EHeroControlType::kPlayer);
+    EXPECT_EQ(hero.getControlType(), EHeroControlType::kPlayer);
+}
+
+// A mobster lying dead.
+class CDeadMobster : public CMobster {
+public:
+    using CMobster::CMobster;
+
+    EDeathState getDeathState() override {
+        return EDeathState::DEATH_STATE_DEAD;
+    }
+};
+
+// A hero at the origin among the set's enemies.
+class CHeroClosestEnemyTest : public ::testing::Test {
+protected:
+    CTestEnemy &addEnemy(const common::CVector3f &position) {
+        CTestEnemy &enemy = enemies_.emplace_back(classes_.get());
+        enemy.setLocation({.position = position});
+        return enemy;
+    }
+
+    void listEnemies(std::vector<CEnemy *> more = {}) {
+        for (CTestEnemy &enemy : enemies_) {
+            more.push_back(&enemy);
+        }
+        classes_.getSet().setEnemies(std::move(more));
+    }
+
+    CTestClasses classes_;
+    CTestHero hero_{classes_.get()};
+    std::deque<CTestEnemy> enemies_;
+    float distance_ = 0.0F;
+};
+
+TEST_F(CHeroClosestEnemyTest, WithNoEnemyThereIsNoneAtTheMostDistance) {
+    listEnemies();
+    EXPECT_EQ(hero_.closestEnemy(&distance_), nullptr);
+    EXPECT_EQ(distance_, 9999.9F);
+}
+
+// One two up is four away, further than one three and a half across; of two as near, the
+// first is kept.
+TEST_F(CHeroClosestEnemyTest, TheNearestEnemyCountsHeightDouble) {
+    addEnemy({.y = 2.0F});
+    const CTestEnemy &nearest = addEnemy({.x = 3.5F});
+    addEnemy({.z = -3.5F});
+    addEnemy({.x = 5.0F});
+    listEnemies();
+    EXPECT_EQ(hero_.closestEnemy(&distance_), &nearest);
+    EXPECT_EQ(distance_, 3.5F);
+}
+
+// Its square is held to 9999.9.
+TEST_F(CHeroClosestEnemyTest, AnEnemyAHundredAwayIsntFound) {
+    addEnemy({.x = 100.0F});
+    listEnemies();
+    EXPECT_EQ(hero_.closestEnemy(&distance_), nullptr);
+    EXPECT_EQ(distance_, 9999.9F);
+}
+
+// HeroDummy of HQ-ACT1.MSN sits in a car.
+TEST_F(CHeroClosestEnemyTest, TheDeadThePassedOverTheUnaimableAndAMobsterInACarArent) {
+    addEnemy({.x = 1.0F}).death_state = EDeathState::DEATH_STATE_DYING;
+    addEnemy({.x = 1.0F}).ignored = 1;
+    addEnemy({.x = 1.0F}).target_points = 0;
+    CMobster in_car(classes_.get());
+    CTestActor car(kTestBaseType);
+    car.setActorName("Car");
+    CTestFieldsArchive archive(in_car, CMobster::kType, 7,
+                               "100\n1.1\n0\n1.09231\n\"mobster1.dfm\"\n{\n\"stand\",0\n}\n1\n"
+                               "\"(none)\"\n\"Car\"\n1\n1\n\"@ambush\"\n");
+    archive.getClasses().setSavedVersion(CEnemy::kType, 4);
+    archive.addActor(car);
+    in_car.archive(archive.get());
+    ASSERT_EQ(in_car.getVehicle(), &car);
+    CDeadMobster dead(classes_.get());
+    listEnemies({&in_car, &dead});
+    EXPECT_EQ(hero_.closestEnemy(&distance_), nullptr);
+    EXPECT_EQ(distance_, 9999.9F);
+}
+
 TEST(CHero, TheFunctionsNotPortedYetQuit) {
     CTestClasses classes;
     CTestHero hero(classes.get());
     const NotPortedCalls calls = {
-        {"canLookAt", [&] { static_cast<void>(hero.canLookAt()); }},
+        {"isInMotion", [&] { static_cast<void>(hero.isInMotion()); }},
         {"testCylinderCollision",
          [&] { static_cast<void>(hero.testCylinderCollision(nullptr, 0.0F)); }},
         {"testLineIntersection",
          [&] { static_cast<void>(hero.testLineIntersection(nullptr, nullptr, nullptr)); }},
-        {"getPathMap", [&] { static_cast<void>(hero.getPathMap()); }},
         {"kill", [&] { hero.kill(0, nullptr, 0.0F); }},
         {"isInvulnerable", [&] { static_cast<void>(hero.isInvulnerable()); }},
         {"isGrabbable", [&] { static_cast<void>(hero.isGrabbable(nullptr)); }},
         {"canBeGrabbed", [&] { static_cast<void>(hero.canBeGrabbed(nullptr, 0)); }},
         {"getGrabbed", [&] { static_cast<void>(hero.getGrabbed(nullptr, 0)); }},
-        {"releaseFromGrab", [&] { hero.releaseFromGrab(); }},
         {"createDefaultWeapon", [&] { hero.createDefaultWeapon(); }},
     };
-    EXPECT_EQ(calls.size(), 11U);
+    EXPECT_EQ(calls.size(), 9U);
     expectEachQuitsNotPorted("CHero", calls);
+}
+
+// Made with the hero and kept at it once it is set up, for those following it.
+TEST(CHero, ItKeepsAPathMapAtItself) {
+    CTestClasses classes;
+    const std::size_t maps_before = classes.get().getPathMaps().getPathMapCount();
+    {
+        CTestHero hero(classes.get());
+        EXPECT_EQ(classes.get().getPathMaps().getPathMapCount(), maps_before + 1);
+        ASSERT_NE(hero.getPathMap(), nullptr);
+        hero.setLocation({.position = {.x = 3.5F, .y = 1.5F, .z = -2.5F}});
+        hero.CDemonActor::setup();
+        EXPECT_TRUE(hero.getPathMap()->isCentredOn({.x = 3, .y = 1, .z = -3}));
+    }
+    EXPECT_EQ(classes.get().getPathMaps().getPathMapCount(), maps_before);
 }
 
 } // namespace

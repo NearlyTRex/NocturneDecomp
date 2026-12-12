@@ -11,7 +11,7 @@
 ; undefined4       Stack[-0x10]:4  local_10
 ;
 ; XREF[27]:
-;   core_charactr.cpp_CCharacter_canLookAt_FUN_00429ce0 at 00429d3c
+;   core_charactr.cpp_CCharacter_isInMotion_FUN_00429ce0 at 00429d3c
 ;   core_doc.cpp_CDoc_canDoHeroAction_FUN_0045d0c0 at 0045d0f4
 ;   core_doc.cpp_CDoc_makeDrawDecision_FUN_004555c0 at 00455665
 ;   core_doc.cpp_CDoc_processFrame_FUN_00450c60 at 00450fc0

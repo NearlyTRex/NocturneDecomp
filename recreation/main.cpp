@@ -17,6 +17,7 @@
 #include "core/dtrace/demonraytrace.h"
 #include "core/event/eventlist.h"
 #include "core/fire/fireeffect.h"
+#include "core/game/automap.h"
 #include "core/game/chapterselectmode.h"
 #include "core/game/game.h"
 #include "core/game/saveslots.h"
@@ -313,6 +314,7 @@ private:
         vertex_buffer_,   special_, prim_,   zraster_,
         current_texture_, texture_, screen_, &core::transformAndClipGeometry};
     core::CDemonRaytrace raytrace_{dosio_};
+    core::CAutomap automap_{raytrace_, pod_.getGameContent()};
     // nocedit 0x004eeb90
     core::CGround ground_{dosio_, kGroundSize, kGroundSize};
     core::CTerrain terrain_{ground_};
@@ -322,7 +324,9 @@ private:
     nocturne::common::CWatcomRandom crt_random_;
     core::CDeformableModelManager deformable_models_{dosio_, demon_renderer_};
     core::CKeyFramedModelManager keyframed_models_{dosio_, demon_renderer_};
-    core::CActor actor_{game_, crt_random_, deformable_models_, keyframed_models_, events_};
+    core::CActor actor_{game_,   crt_random_, deformable_models_, keyframed_models_,
+                        events_, set_,        mission_,           sound_main_,
+                        sound_};
     core::SCameraTables camera_tables_;
     core::SLightGlowTextures light_glow_;
     core::SDemonLightOwners light_owners_{.camera = {.tables = camera_tables_,
@@ -365,7 +369,8 @@ private:
                           .game = game_,
                           .sky_dome = sky_dome_,
                           .events = events_,
-                          .console = console_}};
+                          .console = console_,
+                          .automap = automap_}};
     nocturne::shape::CEdControls controls_{{.two_d = two_d_,
                                             .screen = screen_,
                                             .raw_input = winrun_,
@@ -409,6 +414,11 @@ private:
                        .show_chapter_select =
                            [this](core::EChapterSelectMode mode) {
                                game_.showChapterSelect(chapter_select_owners_, mode);
+                           },
+                       .save_slots = save_slots_,
+                       .load_game =
+                           [this](std::optional<std::string_view> save_filename) {
+                               game_.loadGame(chapter_select_owners_, save_filename);
                            }}};
     core::CLevelLoader level_loader_{{.dosio = dosio_,
                                       .screen = screen_,
@@ -468,6 +478,7 @@ private:
         .script = script_,
         .events = events_,
         .save_slots = save_slots_,
+        .file_selection = file_selection_owners_,
         .editor_tools = editor_tools_,
         .build_version = nocturne::kBuildVersion,
         .fire = fire_effect_,
@@ -491,6 +502,7 @@ private:
         .water = water_,
         .terrain = terrain_,
         .weather = weather_,
+        .automap = automap_,
         .show_options = [this] { menu_.showOptionsScreen(1); }};
     core::SChapterSelectOwners chapter_select_owners_{.messages = messages_,
                                                       .editor_tools = editor_tools_,

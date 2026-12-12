@@ -2,6 +2,7 @@
 #include "common/render/renderstate.h"
 #include "core/xform/xform.h"
 #include "engine/clipper/clipplane.h"
+#include "platform/projectedvertex.h"
 #include "platform/rendervertex.h"
 
 #include <cstddef>
@@ -70,6 +71,59 @@ void clipInterpolateBottomPlane(const SRenderVertex &vertex_a, const SRenderVert
     clipToPlane(vertex_a, vertex_b, render_flags, engine::kNegativeYPlane, vertex_out);
 }
 
+// nocedit 0x005f7ed0
+void clipPolygonStage1(std::span<const SRenderVertex> input, std::uint32_t render_flags,
+                       std::vector<SRenderVertex> &output) {
+    clipPolygonToPlane(input, engine::kPositiveXPlane, clipInterpolateRightPlane, render_flags,
+                       output);
+}
+
+// nocedit 0x005f8040
+void clipPolygonStage2(std::span<const SRenderVertex> input, std::uint32_t render_flags,
+                       std::vector<SRenderVertex> &output) {
+    clipPolygonToPlane(input, engine::kNegativeXPlane, clipInterpolateLeftPlane, render_flags,
+                       output);
+}
+
+// nocedit 0x005f81c0
+void clipPolygonStage3(std::span<const SRenderVertex> input, std::uint32_t render_flags,
+                       std::vector<SRenderVertex> &output) {
+    clipPolygonToPlane(input, engine::kPositiveYPlane, clipInterpolateTopPlane, render_flags,
+                       output);
+}
+
+// nocedit 0x005f8330
+// bw1 0x005b9da0
+void clipPolygonStage4(std::span<const SRenderVertex> input, std::uint32_t render_flags,
+                       std::vector<SRenderVertex> &output) {
+    clipPolygonToPlane(input, engine::kNegativeYPlane, clipInterpolateBottomPlane, render_flags,
+                       output);
+}
+
+// nocedit 0x005f84a0
+void clampClippedVertices(std::span<SRenderVertex> vertices) {
+    for (SRenderVertex &vertex : vertices) {
+        platform::SProjectedVertex &point = vertex.projected_vertex;
+        const int depth = point.transformed_z;
+        if (depth == 0) {
+            point.transformed_z = 1;
+            point.transformed_x = 0;
+            point.transformed_y = 0;
+            continue;
+        }
+        const int below = common::wrappingSubtract(0, depth);
+        if (point.transformed_x > depth) {
+            point.transformed_x = depth;
+        } else if (point.transformed_x < below) {
+            point.transformed_x = below;
+        } else if (point.transformed_y > depth) {
+            point.transformed_y = depth;
+        } else if (point.transformed_y < below) {
+            point.transformed_y = below;
+        }
+    }
+}
+
 // The original's stage buffers held 32 vertices and its output 16, unchecked.
 // nocedit 0x005f8550
 void transformAndClipGeometry(std::span<const SRenderVertex> vertices,
@@ -91,27 +145,21 @@ void transformAndClipGeometry(std::span<const SRenderVertex> vertices,
     std::vector<SRenderVertex> after_left;
     std::vector<SRenderVertex> after_top;
     clipped.clear();
-    clipPolygonToPlane(polygon, engine::kPositiveXPlane, clipInterpolateRightPlane, render_flags,
-                       after_right);
+    clipPolygonStage1(polygon, render_flags, after_right);
     if (after_right.size() < kSmallestPolygon) {
         return;
     }
-    clipPolygonToPlane(after_right, engine::kNegativeXPlane, clipInterpolateLeftPlane, render_flags,
-                       after_left);
+    clipPolygonStage2(after_right, render_flags, after_left);
     if (after_left.size() < kSmallestPolygon) {
         return;
     }
-    clipPolygonToPlane(after_left, engine::kPositiveYPlane, clipInterpolateTopPlane, render_flags,
-                       after_top);
+    clipPolygonStage3(after_left, render_flags, after_top);
     if (after_top.size() < kSmallestPolygon) {
         return;
     }
     // A pass gives none or three or more, so the original's check of the last one is dropped.
-    clipPolygonToPlane(after_top, engine::kNegativeYPlane, clipInterpolateBottomPlane, render_flags,
-                       clipped);
-    for (SRenderVertex &vertex : clipped) {
-        engine::pullOntoView(vertex.projected_vertex);
-    }
+    clipPolygonStage4(after_top, render_flags, clipped);
+    clampClippedVertices(clipped);
 }
 
 } // namespace nocturne::core

@@ -7,6 +7,7 @@
 #include "core/rect.h"
 #include "core/set/demonset.h"
 #include "engine/2d/2d.h"
+#include "platform/inputface.h"
 #include "platform/mrglprimitivequad.h"
 #include "platform/projectedvertex.h"
 #include "platform/rendervertex.h"
@@ -17,6 +18,7 @@
 #include <gtest/gtest.h>
 
 #include <cstddef>
+#include <cstdint>
 #include <span>
 #include <vector>
 
@@ -36,6 +38,11 @@ SMRGLPrimitiveQuad over(const std::vector<int> &indices) {
         poly.vertices.push_back({.vertex_index = index});
     }
     return poly;
+}
+
+platform::SInputFace triangle(std::uint16_t first, std::uint16_t second, std::uint16_t third) {
+    return {.vertex_indices = {
+                .vertex_index_0 = first, .vertex_index_1 = second, .vertex_index_2 = third}};
 }
 
 class CDemonSetLightTest : public engine::CDemonRendererFixture {
@@ -256,6 +263,43 @@ TEST_F(CDemonSetLightTest, APolygonOfFiveCornersLightsItsFirstThree) {
     EXPECT_GT(vertex_buffer_[2].r, 0);
     EXPECT_EQ(vertex_buffer_[3].r, 0);
     EXPECT_EQ(vertex_buffer_[4].r, 0);
+}
+
+// A triangle list lights each corner by its faces' normals, as the quads do.
+TEST_F(CDemonSetLightTest, ATriangleListLightsItsCorners) {
+    placeTheSquare();
+    set_.setAmbientBaseQuick(100);
+    const std::vector<platform::SInputFace> faces{triangle(0, 1, 2), triangle(0, 2, 3)};
+    set_.lightVerticies(5, faces);
+    constexpr int kHalfLit = 100 + (kOne / 2);
+    constexpr int kTolerance = kOne / 16;
+    for (std::size_t i = 0; i < 4; ++i) {
+        EXPECT_NEAR(vertex_buffer_[i].r, kHalfLit, kTolerance) << i;
+    }
+    EXPECT_EQ(vertex_buffer_[4].r, 100);
+}
+
+TEST_F(CDemonSetLightTest, ATriangleListInTheShadowPassLeavesTheColoursAlone) {
+    placeTheSquare();
+    vertex_buffer_[0].r = 3;
+    const std::vector<platform::SInputFace> faces{triangle(0, 1, 2)};
+    demon_renderer_.setShadowPass(1);
+    set_.lightVerticies(3, faces);
+    demon_renderer_.setShadowPass(0);
+    EXPECT_EQ(vertex_buffer_[0].r, 3);
+}
+
+TEST_F(CDemonSetLightTest, AnEmptyTriangleListIsFatalOnlyWithVertices) {
+    EXPECT_THROW(set_.lightVerticies(1, std::span<const platform::SInputFace>{}),
+                 common::CFatalError);
+    EXPECT_NO_THROW(set_.lightVerticies(0, std::span<const platform::SInputFace>{}));
+}
+
+TEST_F(CDemonSetLightTest, MoreThan4000TrianglesAreFatal) {
+    const std::vector<platform::SInputFace> faces(4001);
+    EXPECT_THAT([&] { set_.lightVerticies(1, faces); },
+                ::testing::ThrowsMessage<common::CFatalError>(
+                    ::testing::StrEq("Too many normals on this packed tri list")));
 }
 
 // Turned half round, the camera sees the square's back: its world normal faces away.

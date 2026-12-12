@@ -1,9 +1,11 @@
 #include "common/error/fatalerror.h"
 #include "common/math/vector3f.h"
+#include "common/text/scanformat.h"
 #include "common/text/textscanner.h"
 #include "core/actor/actorarchive.h"
 #include "core/actor/demonactor.h"
 #include "core/actor/demonactortype.h"
+#include "core/actor/savetext.h"
 #include "core/dlight/demonlight.h"
 #include "core/event/eventlist.h"
 #include "core/game/game.h"
@@ -15,6 +17,7 @@
 #include "core/setutil/3dscamera.h"
 #include "tests/mocks/core/geofile.h"
 #include "tests/mocks/core/missionfixture.h"
+#include "tests/mocks/core/moonfiles.h"
 #include "tests/mocks/core/setfilefixture.h"
 #include "tests/mocks/core/testactor.h"
 #include "tests/mocks/core/testhero.h"
@@ -23,6 +26,7 @@
 #include <gtest/gtest.h>
 
 #include <algorithm>
+#include <cstddef>
 #include <format>
 #include <functional>
 #include <memory>
@@ -37,6 +41,7 @@ namespace {
 using ::testing::_;
 using ::testing::InSequence;
 using ::testing::Return;
+using ::testing::StartsWith;
 using ::testing::StrEq;
 using ::testing::ThrowsMessage;
 
@@ -279,13 +284,134 @@ TEST_F(CDemonMissionRunTest, AnEndedSessionWithNoMissionToGoOnToEndsIt) {
     EXPECT_EQ(mission_.getLocalHero(), nullptr);
 }
 
-TEST_F(CDemonMissionRunTest, GoingOnToTheNextMissionIsNotPortedYet) {
+// A script that finishes the act ends the missions on the game's stats, a key waited for under
+// them, the act's time added to the game's.
+TEST_F(CDemonMissionRunTest, AFinishedActEndsTheMissionsOnTheGamesStats) {
     addHero();
-    givenAnEndingScript();
-    givenASession(kGuardFrames, [this] { mission_.setMissionName("Next"); });
-    EXPECT_THAT([this] { mission_.run(game_, session_); },
-                ThrowsMessage<common::CFatalError>(
-                    StrEq("CDemonMission::run's next mission is not ported yet")));
+    givenFile("world\\finish.scr", "finishedAct()\n");
+    ASSERT_TRUE(script_.loadScript("finish.scr", true));
+    script_.initRuntime();
+    givenFile("art\\stats.raw", std::string(std::size_t{640} * 480, '\x01'));
+    givenFile("art\\stats.act", std::string(768, '\x10'));
+    givenASession(kGuardFrames, [] {});
+    EXPECT_CALL(game_parts_.getRawInput(), getNextKeypress(_)).WillOnce(Return('x'));
+    mission_.run(game_, session_);
+    EXPECT_LT(frames_, kGuardFrames);
+    EXPECT_EQ(game_.act_end, EActEnd::Finished);
+    CSaveText save;
+    game_.saveGameStats(save);
+    EXPECT_THAT(save.getText(), StartsWith("Game stats\n0.000000,0.250000,"));
+}
+
+// A session that ends asking for Next.msn, whose own script ends it at once with no mission to go
+// on to. The hero each session plays, and how far the hero has been set up, are noted.
+class CDemonMissionChainTest : public CDemonMissionRunTest {
+protected:
+    CDemonMissionChainTest() {
+        addHero();
+        givenAnEndingScript();
+        givenFile("world\\Next.msn",
+                  "; mission\n7,4\n; name\nNext\n; sets\n2\nfirst.set\nsecond.set\n; types\n0\n"
+                  "; actors\n1\n; carried\n0\n; list\nCHeroPlaceholder \"Start\"\n; bodies\n"
+                  "{ CHeroPlaceholder \"Start\"\n1,0,0,0\n0,0,0\n0\n0\n} CHeroPlaceholder "
+                  "\"Start\"\n");
+        givenFile("world\\Next.scr", "end\n");
+        givenMoonModel([this](const std::string &name,
+                              const std::string &contents) { givenFile(name, contents); },
+                       "moon.kfm", 1);
+        givenFile("art\\MOONGLOW.RAW", std::string(std::size_t{32} * 32, '\x01'));
+        givenPicture("stats");
+        givenPicture("load2");
+        givenASession(kGuardFrames, [this] { mission_.setMissionName("Next.msn"); });
+        on_frame_ = [this] {
+            if (mission_.getMissionName() == "Next") {
+                next_hero_ = mission_.getLocalHero();
+                next_setups_ = hero_->setups;
+            }
+        };
+        ON_CALL(game_parts_.getScreen(), swapBuffers()).WillByDefault([this] {
+            if (frames_++ == 0) {
+                during_();
+            }
+            on_frame_();
+            time_ += kFrameTicks;
+        });
+        common::CTextScanner stats("Game stats\n0,5,0,0\n");
+        game_.loadGameStats(stats);
+    }
+
+    void givenPicture(std::string_view name) {
+        givenFile(std::format("art\\{}.raw", name), std::string(std::size_t{640} * 480, '\x01'));
+        givenFile(std::format("art\\{}.act", name), std::string(768, '\x10'));
+    }
+
+    // The game's time once the missions are over.
+    [[nodiscard]] float gameTime() const {
+        CSaveText save;
+        game_.saveGameStats(save);
+        common::CTextScanner scanner(save.getText());
+        scanner.skipLine();
+        float play_time = 0.0F;
+        float game_time = 0.0F;
+        common::scanFormat(scanner, "%f,%f", play_time, game_time);
+        return game_time;
+    }
+
+    std::function<void()> on_frame_;
+    const CHero *next_hero_ = nullptr;
+    int next_setups_ = 0;
+};
+
+// The hero goes on to the next mission and is set up again for it; away from headquarters the
+// act's time is counted and a key waited for once the mission has started.
+TEST_F(CDemonMissionChainTest, AnEndedSessionGoesOnToTheMissionItAskedForWithItsHero) {
+    const CHero *hero = hero_;
+    EXPECT_CALL(game_parts_.getRawInput(), getNextKeypress(_)).WillOnce(Return('x'));
+    mission_.run(game_, session_);
+    EXPECT_EQ(next_hero_, hero);
+    EXPECT_EQ(next_setups_, 2);
+    EXPECT_GT(gameTime(), 5.0F);
+    EXPECT_EQ(mission_.getLocalHero(), nullptr);
+    EXPECT_TRUE(mission_.getActors().empty());
+}
+
+// After a set the packages make a place missions start from, as headquarters is, its name in
+// any case, nothing is counted or waited for.
+TEST_F(CDemonMissionChainTest, AfterASetMissionsStartFromTheNextMissionGoesStraightOn) {
+    game_parts_.getContent().sets.push_back({.id = "SECOND", .act_stats = std::nullopt});
+    EXPECT_CALL(game_parts_.getRawInput(), getNextKeypress(_)).Times(0);
+    mission_.run(game_, session_);
+    EXPECT_NE(next_hero_, nullptr);
+    EXPECT_EQ(gameTime(), 5.0F);
+}
+
+// Packages without sets, as BW2's, show no stats and leave the act's time uncounted; the wait
+// the packages ask for still comes.
+TEST_F(CDemonMissionChainTest, WithoutSetsTheActIsntCounted) {
+    game_parts_.getContent().sets.clear();
+    EXPECT_CALL(game_parts_.getRawInput(), getNextKeypress(_)).WillOnce(Return('x'));
+    mission_.run(game_, session_);
+    EXPECT_NE(next_hero_, nullptr);
+    EXPECT_EQ(gameTime(), 5.0F);
+}
+
+// A set naming a layout no package has is as one without stats.
+TEST_F(CDemonMissionChainTest, ASetNamingAMissingLayoutShowsNoStats) {
+    game_parts_.getContent().sets = {{.id = "default", .act_stats = "missing"}};
+    EXPECT_CALL(game_parts_.getRawInput(), getNextKeypress(_)).WillOnce(Return('x'));
+    mission_.run(game_, session_);
+    EXPECT_NE(next_hero_, nullptr);
+    EXPECT_EQ(gameTime(), 5.0F);
+}
+
+// A next mission whose script won't load ends the run there, its error answered and no key
+// waited for to go on.
+TEST_F(CDemonMissionChainTest, ANextMissionThatCantStartEndsTheRun) {
+    givenFile("world\\Next.scr", std::string("\0\x01\x02", 3));
+    EXPECT_CALL(raw_input_, getNextKeypress(_)).WillOnce(Return('x'));
+    EXPECT_CALL(game_parts_.getRawInput(), getNextKeypress(_)).Times(0);
+    mission_.run(game_, session_);
+    EXPECT_EQ(next_hero_, nullptr);
 }
 
 TEST_F(CDemonMissionRunTest, RunningWithoutAHeroIsFatal) {

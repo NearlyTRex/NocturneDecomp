@@ -22,7 +22,9 @@ public:
     // drawn for, passes its depths and is not lost in its fog. Its corners take the vertex
     // buffer's first eight entries.
     [[nodiscard]] bool isVisible(const SActorRenderOwners &owners) const;
-    float getBoundingBoxScreenSize();
+    // How many pixels tall the box looks from its centre's depth; 99999 for a centre not in front
+    // of the eye. The vertex buffer's last entry takes the centre.
+    [[nodiscard]] float getBoundingBoxScreenSize(const SActorRenderOwners &owners) const;
     // Where the segment from ray_origin to ray_origin + ray_direction enters the box, as a fraction
     // of ray_direction: -1 when it misses, 0 when it starts inside. out_normal, when given, takes
     // the face it enters by, or the reversed direction normalised when it starts inside.
@@ -30,11 +32,16 @@ public:
                                          const common::CVector3f &ray_direction,
                                          common::CVector3f *out_normal) const;
     void reset();
-    int doesBoxIntersect(CBoundingBox3D *other);
+    // Whether the boxes overlap on every axis, touching counting.
+    [[nodiscard]] bool doesBoxIntersect(const CBoundingBox3D &other) const;
     // The largest of the max corner's coordinates.
     [[nodiscard]] float getMaximumBound() const;
-    void render();
-    common::CVector3f *clampPoint(common::CVector3f *out_point, common::CVector3f *in_point);
+    // Halfway between the corners.
+    [[nodiscard]] common::CVector3f getCentre() const;
+    // Its six faces drawn with the renderer, in its current space.
+    void render(const SActorRenderOwners &owners) const;
+    // The point moved in onto the box along each axis.
+    [[nodiscard]] common::CVector3f clampPoint(const common::CVector3f &point) const;
     int doesSphereIntersect(common::CVector3f *sphere_center, float radius);
 
     static constexpr std::uint32_t kCorners = 8;

@@ -15,24 +15,8 @@ namespace {
 
 } // namespace
 
-void CHaystack::process(float /*delta_time*/) {
-    notPorted("process");
-}
-
-int CHaystack::renderOpaque() {
-    notPorted("renderOpaque");
-}
-
 void CHaystack::processDamage(SDamageInfo * /*damage_info*/) {
     notPorted("processDamage");
-}
-
-void CHaystack::drawWeapon(int /*drawn*/) {
-    notPorted("drawWeapon");
-}
-
-int CHaystack::isWeaponDrawn() {
-    notPorted("isWeaponDrawn");
 }
 
 } // namespace nocturne::core

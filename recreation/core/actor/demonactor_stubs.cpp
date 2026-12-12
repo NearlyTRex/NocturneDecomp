@@ -16,52 +16,6 @@ namespace {
 
 } // namespace
 
-void CDemonActor::process(float /*delta_time*/) {
-    notPorted("process");
-}
-
-std::uint32_t CDemonActor::processFootstep(float /*volume*/) {
-    notPorted("processFootstep");
-}
-
-std::uint32_t CDemonActor::processFootstepAtOffset(common::CVector3f * /*location*/,
-                                                   float /*volume*/) {
-    notPorted("processFootstepAtOffset");
-}
-
-std::uint32_t CDemonActor::handleFootstep(common::CVector3f * /*position*/,
-                                          EGroundType /*ground_type*/, float /*volume*/) {
-    notPorted("handleFootstep");
-}
-
-std::uint32_t CDemonActor::playSound(char * /*sound_name*/) {
-    notPorted("playSound");
-}
-
-std::uint32_t CDemonActor::playAmbientSound(char * /*sound_name*/) {
-    notPorted("playAmbientSound");
-}
-
-std::uint32_t CDemonActor::playSoundWithDelay(char * /*sound_name*/, float /*delay*/) {
-    notPorted("playSoundWithDelay");
-}
-
-std::uint32_t CDemonActor::playAmbientSoundWithDelay(char * /*sound_name*/, float /*delay*/) {
-    notPorted("playAmbientSoundWithDelay");
-}
-
-ECollisionType CDemonActor::getCollisionType(SCollisionInfo * /*collision_info*/) {
-    notPorted("getCollisionType");
-}
-
-float CDemonActor::cylinderGroundCheck(float /*radius*/, common::CVector3f * /*out_normal*/) {
-    notPorted("cylinderGroundCheck");
-}
-
-EGroundType CDemonActor::getGroundType() {
-    notPorted("getGroundType");
-}
-
 int CDemonActor::getBlockVirtualDirectorFlag() {
     notPorted("getBlockVirtualDirectorFlag");
 }
@@ -78,10 +32,6 @@ void CDemonActor::renderTargetPoints() {
     notPorted("renderTargetPoints");
 }
 
-int CDemonActor::canLookAt() {
-    notPorted("canLookAt");
-}
-
 float CDemonActor::evaluateTriggerCondition(CDemonActor * /*querying_actor*/,
                                             common::CVector3f * /*query_position*/) {
     notPorted("evaluateTriggerCondition");
@@ -93,10 +43,6 @@ int CDemonActor::processActionButton() {
 
 void CDemonActor::onPickup(CDemonActor * /*owner*/) {
     notPorted("onPickup");
-}
-
-int CDemonActor::shouldIgnoreForTargeting() {
-    notPorted("shouldIgnoreForTargeting");
 }
 
 int CDemonActor::getAllowedMeleeAttackTypes() {
@@ -115,10 +61,6 @@ void CDemonActor::fillAttackDamageInfo(int /*attack_flags*/, SDamageInfo * /*out
 void CDemonActor::playAttackHitEffects(int /*attack_flags*/, SDamageInfo * /*damage_info*/,
                                        CDemonActor * /*victim*/) {
     notPorted("playAttackHitEffects");
-}
-
-int CDemonActor::canPickup(CDemonActor * /*picker*/) {
-    notPorted("canPickup");
 }
 
 void CDemonActor::pickup(CDemonActor * /*carrier*/) {
@@ -186,10 +128,6 @@ void CDemonActor::customIntersectCylinderXZ(SIntersectXZCylinder * /*cylinder*/)
 int CDemonActor::customGetFloorHeight(common::CVector3f * /*position*/, float /*search_radius*/,
                                       float * /*out_floor_height*/) {
     notPorted("customGetFloorHeight");
-}
-
-CPathMap *CDemonActor::getPathMap() {
-    notPorted("getPathMap");
 }
 
 void CDemonActor::calculateChecksum(std::uint32_t * /*out_crc*/) {

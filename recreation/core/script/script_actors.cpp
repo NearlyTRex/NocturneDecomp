@@ -1,5 +1,6 @@
 #include "common/text/ascii.h"
 #include "common/text/scanformat.h"
+#include "core/actor/actor_functions.h"
 #include "core/actor/demonactor.h"
 #include "core/actor/demonactortype.h"
 #include "core/actor/notported.h"
@@ -8,6 +9,7 @@
 #include "core/enemy/enemy.h"
 #include "core/event/eventlist.h"
 #include "core/hero/hero.h"
+#include "core/hero/herotask.h"
 #include "core/platfrm/platform.h"
 #include "core/script/commandchecks.h"
 #include "core/script/script.h"
@@ -19,6 +21,7 @@
 #include <cstddef>
 #include <expected>
 #include <format>
+#include <iterator>
 #include <optional>
 #include <span>
 #include <string>
@@ -33,6 +36,7 @@ using Result = ScriptCheckResult;
 constexpr std::size_t kMaxActorName = 100;
 constexpr std::size_t kMaxWalker = 200;
 constexpr std::array<std::string_view, 3> kHealthBarModes = {"false", "true", "always"};
+// In EHeroTask's order.
 constexpr std::array<std::string_view, 5> kHeroTasks = {"stand", "follow", "kill", "guard",
                                                         "suspend"};
 
@@ -233,7 +237,18 @@ Result checkGetTriggerActor(CScript & /*script*/, SScriptStatement &statement) {
         !valid) {
         return valid;
     }
-    return missing(statement, pair->second, CTrigger::kType).value_or(Result{});
+    if (const std::optional<Result> stop = missing(statement, pair->second, CTrigger::kType)) {
+        return *stop;
+    }
+    if (!statement.running) {
+        return {};
+    }
+    const auto found =
+        getActor(pair->second, CTrigger::kType, statement.owners.mission, statement.owners.events);
+    if (const CTrigger *trigger = found ? castToClass<CTrigger>(*found) : nullptr) {
+        statement.owners.events.setActorVariable(pair->first, trigger->getTriggeringActor());
+    }
+    return {};
 }
 
 // "(character, parts...": the character's model must have each part, which reading the parts
@@ -379,7 +394,7 @@ Result checkSelectWeapon(CScript & /*script*/, SScriptStatement &statement) {
 }
 
 // A missing actor fails only when it wasn't named through a variable, and the rest of the line is
-// still checked.
+// still checked. Run, it stores the actor, and a missing one clears the variable.
 Result checkSetActorVariable(CScript & /*script*/, SScriptStatement &statement) {
     const std::expected<SPair, std::string> pair =
         scanPair(statement, "(%[^,], %[^)])", "Error parsing setActorVariable command parms");
@@ -392,6 +407,10 @@ Result checkSetActorVariable(CScript & /*script*/, SScriptStatement &statement) 
     }
     const auto actor = getActor(pair->second, CDemonActor::kType, statement.owners.mission,
                                 statement.owners.events);
+    if (statement.running) {
+        statement.owners.events.setActorVariable(pair->first, actor.value_or(nullptr));
+        return {};
+    }
     if (!actor && !actor.error().by_variable) {
         return std::unexpected(actor.error().message);
     }
@@ -424,8 +443,19 @@ Result checkSetHeroTask(CScript & /*script*/, SScriptStatement &statement) {
     if (const std::optional<Result> stop = missing(statement, pair->first, CHero::kType)) {
         return *stop;
     }
-    if (!isOneOf(pair->second, kHeroTasks)) {
+    const auto *task = std::ranges::find_if(kHeroTasks, [&pair](std::string_view candidate) {
+        return common::equalsIgnoringAsciiCase(pair->second, candidate);
+    });
+    if (task == kHeroTasks.end()) {
         return std::unexpected(std::format("Invalid Task: {}", pair->second));
+    }
+    if (statement.running) {
+        // The hero is there: missing found it.
+        CDemonActor *hero =
+            getActor(pair->first, CHero::kType, statement.owners.mission, statement.owners.events)
+                .value();
+        static_cast<CHero *>(hero)->setAiTask(
+            static_cast<EHeroTask>(std::distance(kHeroTasks.begin(), task)));
     }
     return {};
 }

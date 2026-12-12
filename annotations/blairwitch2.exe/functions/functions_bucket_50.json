@@ -29898,7 +29898,7 @@
         "start":"004e00d0"
       }
     ],
-    "conv":"__cdecl",
+    "conv":"__stack_esi",
     "importable":true,
     "name":"core_ladder.cpp_CLadder_getBoundingBox_FUN_004e00d0",
     "ret":"CBoundingBox3D*",
@@ -29923,13 +29923,12 @@
         {
           "name":"out_box",
           "storage":{
-            "offset":8,
+            "reg":"ESI",
             "size":4,
-            "stack":true,
             "varnodes":[
               {
-                "addr":"Stack[0x8]",
-                "offset":8,
+                "addr":"register:00000018",
+                "offset":24,
                 "size":4
               }
             ]
@@ -35941,7 +35940,7 @@
           "type":"CVector3f*"
         },
         {
-          "name":"direction_hint",
+          "name":"spread_index",
           "storage":{
             "offset":16,
             "size":4,
@@ -55307,7 +55306,7 @@
         "start":"00587650"
       }
     ],
-    "conv":"__cdecl",
+    "conv":"__stack_esi",
     "importable":true,
     "name":"core_wateract.cpp_CWaterActor_getBoundingBox_FUN_00587650",
     "ret":"CBoundingBox3D*",
@@ -55332,13 +55331,12 @@
         {
           "name":"out_box",
           "storage":{
-            "offset":8,
+            "reg":"ESI",
             "size":4,
-            "stack":true,
             "varnodes":[
               {
-                "addr":"Stack[0x8]",
-                "offset":8,
+                "addr":"register:00000018",
+                "offset":24,
                 "size":4
               }
             ]
@@ -56884,7 +56882,7 @@
               }
             ]
           },
-          "type":"CMatrix3x3f*"
+          "type":"CMatrix3x4f*"
         },
         {
           "name":"quat_out",
@@ -57912,7 +57910,7 @@
         "start":"0059d0d0"
       }
     ],
-    "conv":"__cdecl",
+    "conv":"__stack_esi",
     "importable":true,
     "name":"core_lantern.cpp_CLantern_getMuzzlePoint_FUN_0059d0d0",
     "ret":"CVector3f*",
@@ -57937,13 +57935,12 @@
         {
           "name":"out_point",
           "storage":{
-            "offset":8,
+            "reg":"ESI",
             "size":4,
-            "stack":true,
             "varnodes":[
               {
-                "addr":"Stack[0x8]",
-                "offset":8,
+                "addr":"register:00000018",
+                "offset":24,
                 "size":4
               }
             ]

@@ -64,7 +64,7 @@ int __cdecl core_inv_cpp_CInventory_addItem_FUN_004bf360(CInventory *this_ptr,CD
       pcVar11 = pcVar11 + 2;
     } while (cVar1 != '\0');
     if (pCVar5 != (CDemonActor *)0x0) {
-      _sprintf(acStack_134,"%d ",pCVar5[2].direction_hint);
+      _sprintf(acStack_134,"%d ",pCVar5[2].set_list_index);
       pcVar11 = acStack_134;
       iVar9 = -1;
       pcVar6 = acStack_334;
@@ -952,7 +952,7 @@ int __cdecl core_inv_cpp_CInventory_addItem_FUN_004bf360(CInventory *this_ptr,CD
             (iVar7 = _strcmp
                                (pcStack_2c,(char *)&pCVar5[2].location.area_id), iVar7 == 0)) &&
            (pCVar5[2].lifecycle_state == pCStack_24->ammo_type)) {
-          pCVar5[2].direction_hint = pCVar5[2].direction_hint + pCStack_24->ammo_count;
+          pCVar5[2].set_list_index = pCVar5[2].set_list_index + pCStack_24->ammo_count;
           engine_console_cpp_CConsole_printf_FUN_0043ac60
                     (g_CConsolePtr,"Found existing ammo, but no weapon\n");
           core_mission_cpp_CDemonMission_markActorToDelete_FUN_004d9110
@@ -1098,7 +1098,7 @@ LAB_004bfff1:
             core_mission_cpp_CDemonMission_generateActorName_FUN_004d9720
                       (g_CDemonMission_PTR_005baf90,actor);
             (*((actor->vtable)._ub)->setup)(actor);
-            actor[4].location.position.x = (float)pCVar8[2].direction_hint;
+            actor[4].location.position.x = (float)pCVar8[2].set_list_index;
             actor[4].location.position.y = (float)pCVar8[2].lifecycle_state;
             (*((actor->vtable)._ub)->pickup)(actor,this_ptr->owner);
             (*((actor->vtable)._ub)->onPickup)(actor,(CDemonActor *)this_ptr);

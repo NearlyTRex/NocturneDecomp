@@ -97,8 +97,8 @@
 ;   core_actor.cpp_randomChance_FUN_0040dea0
 ;   core_batman.cpp_CBatman_pickRandomMovementState_FUN_00413780
 ;   core_charactr.cpp_CCharacter_applyGestureLookAt_FUN_0042a150
-;   core_charactr.cpp_CCharacter_isOnGround_FUN_00425960
 ;   core_charactr.cpp_CCharacter_moveAndCollide_FUN_00425050
+;   core_charactr.cpp_CCharacter_needsPhysicsUpdate_FUN_00425960
 ;   core_charactr.cpp_CCharacter_preProcess_FUN_004259a0
 ;   core_charactr.cpp_CCharacter_processCharacter_FUN_004259f0
 ;   core_charactr.cpp_CCharacter_processMotion_FUN_0042add0
@@ -204,8 +204,8 @@ section .text
     FSTP float ptr [EBX + 0xbca0]       ; 0041391b
     PUSH EBX                            ; 00413921
         ;   Label: LAB_00413921
-    CALL core_charactr.cpp_CCharacter_isOnGround_FUN_00425960 ; 00413922
-        ;   XREF to: 00425960 (UNCONDITIONAL_CALL)  ; int core_charactr.cpp_CCharacter_isOnGround_FUN_00425960(CCharacter * this_ptr)
+    CALL core_charactr.cpp_CCharacter_needsPhysicsUpdate_FUN_00425960 ; 00413922
+        ;   XREF to: 00425960 (UNCONDITIONAL_CALL)  ; int core_charactr.cpp_CCharacter_needsPhysicsUpdate_FUN_00425960(CCharacter * this_ptr)
     ADD ESP,0x4                         ; 00413927
     TEST EAX,EAX                        ; 0041392a
     JZ 0x00413a03                       ; 0041392c

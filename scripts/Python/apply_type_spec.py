@@ -31,16 +31,20 @@ The other types, each section keyed "*" or by program like "enums":
                         "ret": "int", "params": [["CSoundDevice *", "this_ptr"]]}}},
     "structs":      {"bw1.exe": {"SReverbSettings": {"size": "0xc", "category": "/Nocturne/Struct/Game",
                         "fields": [["0x0", "float", "volume"], ["0x4", "float", "decay_time"]]}}},
-    "globals":      {"nocedit.exe": [["03f693e8", "SReverbSettings"]]}
+    "globals":      {"nocedit.exe": [["03f693e8", "SReverbSettings"]]},
+    "cleared":      {"bw1.exe": [["CBoxActor", "0x5ec", "ground_height"]]}
 
 A type rename renames whatever single type has the old name (not a pointer or array), once
 nothing has the new one. "absent" names types that must be gone. A function definition is
-checked for its return and parameter types and names; --apply creates a missing one in its
-"category" (or "/") and sets both, all or nothing. A struct is checked for its whole layout:
+checked for its return and parameter types and names, and for its calling convention where it
+gives a "conv"; --apply creates a missing one in its "category" (or "/") and sets them. A
+convention the program does not define is reported, and the definition keeps its own. A struct is checked for its whole layout:
 its size and every defined field, at its offset, with its type and name. --apply creates a
 missing one, and rebuilds one that differs to exactly the spec's fields, keeping the comment
 of a field the spec keeps at the same offset. A global is checked for the data type at its
-address, and --apply puts it there.
+address, and --apply puts it there. A cleared field is one that must no longer start at its
+offset under its name, as when a member grows over it; --apply leaves its bytes undefined,
+before the structs are laid out, so refit_embedded_members.py can grow the member over them.
 
     python3 scripts/Python/apply_type_spec.py <project_dir> <project_name> <program> <spec.json>
     python3 scripts/Python/apply_type_spec.py ... --apply
@@ -213,8 +217,8 @@ def single(dtm, name, wanted_class, kind):
     return None, f"{kind} {name}: {'missing' if not hits else f'{len(hits)} of them'}"
 
 
-def funcdef_text(ret, params):
-    return "%s (%s)" % (ret, ", ".join(f"{t} {n}" for t, n in params))
+def funcdef_text(ret, params, conv=None):
+    return "%s%s (%s)" % (ret, f" {conv}" if conv else "", ", ".join(f"{t} {n}" for t, n in params))
 
 
 def resolve_all(dtm, texts, cache):
@@ -237,19 +241,23 @@ def category(path):
 def check_funcdefs(dtm, funcdefs, apply, cache):
     from ghidra.program.model.data import (DataTypeConflictHandler, FunctionDefinition,
                                            FunctionDefinitionDataType, ParameterDefinitionImpl)
+    from ghidra.util.exception import InvalidInputException
     problems, changes = [], []
     for name, want in funcdefs.items():
         want_params = [tuple(p) for p in want.get("params", [])]
+        want_conv = want.get("conv")
         found, why = single(dtm, name, FunctionDefinition, "funcdef")
         if found is not None:
             have_params = [(type_name(a.getDataType()), a.getName()) for a in found.getArguments()]
             have = (type_key(type_name(found.getReturnType())), [(type_key(t), n) for t, n in have_params])
-            if have == (type_key(want["ret"]), [(type_key(t), n) for t, n in want_params]):
+            have_conv = str(found.getCallingConventionName()) if want_conv else None
+            if (have == (type_key(want["ret"]), [(type_key(t), n) for t, n in want_params])
+                    and have_conv == want_conv):
                 if not apply:
                     print(f"  ok  funcdef {name}")
                 continue
-            problem = (f"funcdef {name}: {funcdef_text(type_name(found.getReturnType()), have_params)}, "
-                       f"want {funcdef_text(want['ret'], want_params)}")
+            problem = (f"funcdef {name}: {funcdef_text(type_name(found.getReturnType()), have_params, have_conv)}, "
+                       f"want {funcdef_text(want['ret'], want_params, want_conv)}")
         elif why.endswith("missing"):
             problem = why
         else:
@@ -267,7 +275,13 @@ def check_funcdefs(dtm, funcdefs, apply, cache):
                                     DataTypeConflictHandler.DEFAULT_HANDLER)
         found.setReturnType(types[0])
         found.setArguments([ParameterDefinitionImpl(n, dt, None) for (_, n), dt in zip(want_params, types[1:])])
-        changes.append(f"funcdef {name} is {funcdef_text(want['ret'], want_params)}")
+        try:
+            if want_conv:
+                found.setCallingConvention(want_conv)
+        except InvalidInputException:
+            problems.append(f"{problem} (no convention {want_conv} in this program)")
+            continue
+        changes.append(f"funcdef {name} is {funcdef_text(want['ret'], want_params, want_conv)}")
     return problems, changes
 
 
@@ -323,6 +337,25 @@ def check_structs(dtm, structs, apply, cache):
             offset = int(offset_text, 16)
             found.replaceAtOffset(offset, dt, dt.getLength(), field_name, comments.get((offset, field_name)))
         changes.append(f"struct {name} laid out ({len(fields)} fields, {size:#x} bytes)")
+    return problems, changes
+
+
+# One line per field still starting at its offset under its name; with apply, its bytes cleared
+def check_cleared(dtm, rows, apply):
+    problems, changes = [], []
+    for struct_name, offset_text, field_name in rows:
+        where = f"field {struct_name}+{offset_text} {field_name}"
+        struct, component, why = find_component(dtm, struct_name, int(offset_text, 16))
+        if why == "no field starts there" or (component is not None and component.getFieldName() != field_name):
+            continue
+        if why:
+            problems.append(f"{where}: {why}")
+            continue
+        if apply:
+            struct.clearAtOffset(component.getOffset())
+            changes.append(f"{where} cleared")
+        else:
+            problems.append(f"{where}: still there, want it cleared")
     return problems, changes
 
 
@@ -407,6 +440,7 @@ def run(program, spec, program_name, apply):
     funcdefs = section(spec, "funcdefs", program_name)
     structs = section(spec, "structs", program_name)
     global_rows = section(spec, "globals", program_name)
+    cleared = section(spec, "cleared", program_name)
     cache = {}
     changes = []
     if apply:
@@ -419,6 +453,8 @@ def run(program, spec, program_name, apply):
             # before the structs whose fields point to them
             changes += check_renames(dtm, renames, True)[1]
             changes += check_funcdefs(dtm, funcdefs, True, cache)[1]
+            # Cleared before a struct grows, so the bytes are free for its holders' fields
+            changes += check_cleared(dtm, cleared, True)[1]
             changes += check_structs(dtm, structs, True, cache)[1]
             changes += check_fields(dtm, fields, True, cache)[1]
             changes += check_globals(program, global_rows, True, cache)[1]
@@ -428,7 +464,8 @@ def run(program, spec, program_name, apply):
         report("fixed", changes)
     problems = (check_enums(dtm, enums) + check_renames(dtm, renames, False)[0]
                 + check_absent(dtm, section(spec, "absent", program_name))
-                + check_funcdefs(dtm, funcdefs, False, cache)[0] + check_structs(dtm, structs, False, cache)[0]
+                + check_funcdefs(dtm, funcdefs, False, cache)[0] + check_cleared(dtm, cleared, False)[0]
+                + check_structs(dtm, structs, False, cache)[0]
                 + check_fields(dtm, fields, False)[0] + check_globals(program, global_rows, False, cache)[0])
     report("DIFFERS", problems)
     if changes:

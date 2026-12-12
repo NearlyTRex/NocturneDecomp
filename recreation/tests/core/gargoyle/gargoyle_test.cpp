@@ -27,7 +27,8 @@ TEST(CGargoyle, Constructors) {
 TEST(CGargoyle, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CGargoyle::setup), void (CGargoyle::*)()>);
     static_assert(std::is_same_v<decltype(&CGargoyle::process), void (CGargoyle::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CGargoyle::renderOpaque), int (CGargoyle::*)()>);
+    static_assert(std::is_same_v<decltype(&CGargoyle::renderOpaque),
+                                 int (CGargoyle::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CGargoyle::getCollisionType),
                                  ECollisionType (CGargoyle::*)(SCollisionInfo *)>);
     static_assert(std::is_same_v<decltype(&CGargoyle::getTargetPoints),

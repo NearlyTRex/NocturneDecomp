@@ -2,6 +2,7 @@
 
 #include "core/charactr/character.h"
 #include "core/fwd.h"
+#include "core/path/pathmap.h"
 
 #include <memory>
 
@@ -38,6 +39,8 @@ public:
 private:
     static std::unique_ptr<CDemonActor> create(CActor &classes);
 
+    // Kept at the NPC, for those heading to it to find their way by.
+    CPathMap path_map_;
     bool shootable_ = false;
     bool left_blood_pool_ = false;
 };

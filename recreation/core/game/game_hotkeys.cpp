@@ -4,13 +4,18 @@
 #include "core/game/gameaction.h"
 #include "core/game/keychord.h"
 #include "core/game/letterbox.h"
+#include "core/game/savefile.h"
 #include "core/script/script.h"
 #include "core/set/demonset.h"
 #include "core/setutil/3dscamera.h"
 #include "core/sound/sound.h"
+#include "engine/dosio/dosio.h"
 #include "engine/keys/keys.h"
 #include "engine/rawinput.h"
 #include "engine/screendevice.h"
+#include "platform/file.h"
+#include "platform/filesystem.h"
+#include "shape/edittool/editortools.h"
 #include "sound/sndmain/sndmain.h"
 #include "support/newmsg/newmsg.h"
 
@@ -78,9 +83,9 @@ void stepAmbientLight(const SGameSessionOwners &session, float step) {
 // deferred: the debug display's virtual directors, its key left to a debug movie while one is
 //   armed, with CDemonSet::renderVirtualDirectors
 // Neither a save nor a quick save is offered under a letterbox, and the quick save's message shows
-// whether it wrote or not. The original saved on every frame F2 and F6 were held.
-// deferred: loading, and quick loading after asking, neither in a network game, with
-//   promptLoadGame
+// whether it wrote or not. The original saved, or asked to load, on every frame F2, F3, F6 or F9
+// was held.
+// deferred: no load asked for in a network game (the decomp's NETPLAY), with CNetGame's sessions
 // deferred: the script debug keys while not paused: running or stopping the script in the script
 //   view, resuming it, and resetting its dialog, with CScript::resetDialogState
 // nocedit 0x004dcee0
@@ -104,9 +109,15 @@ void CGame::processHotkeys(const SGameSessionOwners &session) {
     if (takeAction(EGameAction::SaveGame) && letterbox_mode == ELetterbox::Off) {
         saveGame(session);
     }
-    if (takeAction(EGameAction::QuickSave) && letterbox_mode == ELetterbox::Off) {
-        saveGame(session, kQuickSaveFile);
+    if (takeAction(EGameAction::LoadGame)) {
+        promptLoadGame(session);
+    }
+    if (takeAction(EGameAction::QuickSave) && letterbox_mode == ELetterbox::Off &&
+        saveGame(session, kQuickSaveFile)) {
         displayMessage(session.messages.getLocalizedString("Quick Save"), kQuickSaveMessageSeconds);
+    }
+    if (takeAction(EGameAction::QuickLoad)) {
+        askQuickLoad(session);
     }
     if (takeAction(EGameAction::KeysHelp)) {
         show_customizable_keys = !show_customizable_keys;
@@ -142,6 +153,21 @@ void CGame::processEditModeKeys(const SGameSessionOwners &session) {
     }
     if (!game_active) {
         stepEditModeCamera(session);
+    }
+}
+
+void CGame::askQuickLoad(const SGameSessionOwners &session) {
+    const support::CNewMsg &messages = session.messages;
+    if (owners_.dosio.getFile(kSaveDirectory, kQuickSaveFile, platform::EFileMode::Read) ==
+        nullptr) {
+        displayMessage(messages.getLocalizedString("No quicked saved game to load"),
+                       kQuickSaveMessageSeconds);
+        return;
+    }
+    if (shape::CEditorTools::showDestructiveActionConfirmDialog(
+            session.pick_list, messages,
+            messages.getLocalizedString("Restore quick saved game?"))) {
+        chapter_reload_filename_ = kQuickSaveFile;
     }
 }
 

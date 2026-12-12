@@ -23,18 +23,6 @@ void CBaron::process(float /*delta_time*/) {
     notPorted("process");
 }
 
-int CBaron::renderOpaque() {
-    notPorted("renderOpaque");
-}
-
-int CBaron::renderTransparent() {
-    notPorted("renderTransparent");
-}
-
-ECollisionType CBaron::getCollisionType(SCollisionInfo * /*collision_info*/) {
-    notPorted("getCollisionType");
-}
-
 int CBaron::isGrabbable(CDemonActor * /*grabber*/) {
     notPorted("isGrabbable");
 }

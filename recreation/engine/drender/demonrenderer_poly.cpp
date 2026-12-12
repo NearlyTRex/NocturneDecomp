@@ -42,16 +42,31 @@ constexpr std::uint32_t kDestReadBlendFlags = common::kRenderTextured | common::
 // The blended polygon's are the dest-read blend's, but for writing the depth.
 constexpr std::uint32_t kBlendedFlags = kDestReadBlendFlags & ~common::kRenderDepthWrite;
 constexpr std::uint32_t kDecalFlags = common::kRenderTextured | common::kRenderDepthTest;
+constexpr std::uint32_t kVertexAlphaFlags = common::kRenderTextured | common::kRenderBlend |
+                                            common::kRenderSmooth | common::kRenderSourceAlpha |
+                                            common::kRenderDepthTest | common::kRenderVertexAlpha |
+                                            common::kRenderVertexColor;
+
+// Whether every corner the indices name is past one same side of the view.
+bool areCornersWhollyPastASide(std::span<const SRenderVertex> vertex_buffer,
+                               std::span<const int> vertex_indices) {
+    std::vector<const SRenderVertex *> corners;
+    corners.reserve(vertex_indices.size());
+    for (const int index : vertex_indices) {
+        corners.push_back(&vertex_buffer[static_cast<std::size_t>(index)]);
+    }
+    return isWhollyPastASide(corners);
+}
 
 // Whether every corner of the polygon is past one same side of the view.
 bool isPolyWhollyPastASide(std::span<const SRenderVertex> vertex_buffer,
                            const SMRGLPrimitiveQuad &poly) {
-    std::vector<const SRenderVertex *> corners;
-    corners.reserve(poly.vertices.size());
+    std::vector<int> vertex_indices;
+    vertex_indices.reserve(poly.vertices.size());
     for (const platform::SMRGLVertex &corner : poly.vertices) {
-        corners.push_back(&vertex_buffer[static_cast<std::size_t>(corner.vertex_index)]);
+        vertex_indices.push_back(corner.vertex_index);
     }
-    return isWhollyPastASide(corners);
+    return areCornersWhollyPastASide(vertex_buffer, vertex_indices);
 }
 
 // The row's pixels from the further left edge through the further right, each texel straight
@@ -182,6 +197,19 @@ void CDemonRenderer::renderTexturedDirect(const platform::SMRGLHeaderPrimitive &
                     shadow_pass_ ? getShadowState()
                                  : getPerspectiveState(static_cast<std::uint32_t>(
                                        render_flags == -1 ? kDefaultTexturedFlags : render_flags)));
+}
+
+// In the shadow pass only the depth is drawn, into the light's map.
+// deferred: the scanline's light level and solid colour, 0 until set, with the scene camera's
+//   fog setup
+// nocedit 0x0048bad0
+void CDemonRenderer::renderVertexAlphaDirect(const platform::SMRGLHeaderPrimitive &prim) {
+    if (!isFacing(prim.surface_normal) ||
+        areCornersWhollyPastASide(vertex_buffer_, prim.vertex_indices)) {
+        return;
+    }
+    clipAndFillPoly(prim.vertex_indices,
+                    shadow_pass_ ? getShadowState() : getPerspectiveState(kVertexAlphaFlags));
 }
 
 // In the shadow pass only the depth is drawn, into the light's map, and the corners keep their

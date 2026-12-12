@@ -4,8 +4,8 @@
 
 // Forward declarations
 struct CAmmo;
+struct CGasMask;
 struct CGoggles;
-struct CLightGun;
 struct CWeapon;
 
 // Dependencies
@@ -34,7 +34,7 @@ typedef struct CInventory {
     char message_text[256]; // 0x354
     int render_mode_flag; // 0x454
     int preserve_items; // 0x458
-    struct CLightGun* light_gun_ptr; // 0x45c
+    struct CGasMask* gas_mask_ptr; // 0x45c
     struct CGoggles* goggles_ptr; // 0x460, Added in this build
     struct CAmmo* ammo_ptr; // 0x464
     int cached_ammo_count; // 0x468

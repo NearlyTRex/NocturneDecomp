@@ -9,6 +9,7 @@
 #include "core/dmodel/keyframedmodelinstance.h"
 #include "core/fwd.h"
 
+#include <cstdint>
 #include <memory>
 #include <string>
 
@@ -30,8 +31,8 @@ public:
 
     void setup() override;
     void process(float delta_time) override;
-    int renderOpaque() override;
-    int renderTransparent() override;
+    int renderOpaque(const SActorRenderOwners &owners) override;
+    int renderTransparent(const SActorRenderOwners &owners) override;
     CBoundingBox3D *getBoundingBox(CBoundingBox3D *out_box) override;
     ECollisionType getCollisionType(SCollisionInfo *collision_info) override;
     EGroundType getGroundType() override;
@@ -57,8 +58,11 @@ public:
     [[nodiscard]] const common::CVector3f &getPanelOrientation() const;
     // 0 for a box the physics doesn't move.
     [[nodiscard]] float getWeightInPounds() const;
-    // The model's animation rate, in frames a second.
+    // The frames the model moves on by each frame of the game, though its files call it frames a
+    // second.
     [[nodiscard]] float getFps() const;
+    // The model's frame, with how far it is toward the next.
+    [[nodiscard]] float getAnimFrame() const;
     // How fast the box turns about each axis.
     [[nodiscard]] const common::CVector3f &getRpm() const;
     [[nodiscard]] const std::string &getLoopWavName() const;
@@ -83,13 +87,19 @@ private:
 
     // A box with weight is put into the physics where its model's frame sits.
     void setupPhysicsBox();
+    void advanceFrame();
+    void spin(float delta_time);
+    void keepLoopPlaying();
+    void fall(float delta_time);
 
+    CActor &classes_;
     CKeyFramedModelInstance model_;
     float anim_frame_ = 0.0F;
     float weight_in_pounds_ = 0.0F;
     float fps_ = kDefaultFps;
     common::CVector3f rpm_;
     std::string loop_wav_name_;
+    std::uint32_t loop_sfx_handle_ = 0;
     std::string collision_wav_name_;
     EBoxPickupType pickup_type_ = EBoxPickupType::kCant;
     CDemonActor *carrier_ = nullptr;

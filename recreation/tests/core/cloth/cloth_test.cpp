@@ -28,9 +28,10 @@ TEST(CCloth, PublicInterface) {
                                         float, CDeformableModelInstance *,
                                         const common::CVector3f &)>);
     static_assert(std::is_same_v<decltype(&CCloth::saveJoinedLight),
-                                 int (CCloth::*)(CDeformableModelInstance *)>);
-    static_assert(
-        std::is_same_v<decltype(&CCloth::render), void (CCloth::*)(CDeformableModelInstance *)>);
+                                 int (CCloth::*)(const CDeformableModelInstance &,
+                                                 const engine::CDemonRenderer &)>);
+    static_assert(std::is_same_v<decltype(&CCloth::render),
+                                 void (CCloth::*)(bool, const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CCloth::grabCloth), void (CCloth::*)(char *, int)>);
     static_assert(std::is_same_v<decltype(&CCloth::resetState), void (CCloth::*)(int)>);
     static_assert(

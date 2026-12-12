@@ -56,7 +56,7 @@ int __cdecl core_yow_cpp_CYow_getTargetPoints_FUN_005b9290(CYow *this_ptr,float 
   iStack_1c = 0;
   iStack_14 = 1;
   do {
-    switch((iStack_1c + (this_ptr->base).base.base.direction_hint) % 4) {
+    switch((iStack_1c + (this_ptr->base).base.base.set_list_index) % 4) {
     case 0:
       if ((this_ptr->base).base.model.part_data.visibility_flags[this_ptr->bone_indices[2]] != 0) {
         core_skeleton_cpp_CDeformableModelInstance_getBoneCachedModelPosition_FUN_00569130

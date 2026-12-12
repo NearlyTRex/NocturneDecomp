@@ -8,6 +8,7 @@
 #include "common/math/vector3i.h"
 #include "core/dcamera/cameratables.h"
 #include "core/dcamera/demoncamera.h"
+#include "core/dcamera/foggrid.h"
 #include "core/dlight/demonlight.h"
 #include "core/dlight/lightmappixel.h"
 #include "core/dstrender/dstrender.h"
@@ -65,8 +66,6 @@ constexpr int kMovingScreenDepthBias = 0x100;
 } // namespace
 
 // Rows 1 to the frame's last but one, as the original drew them.
-// deferred: the fog grid's drift moved on as the fog drifts to its next plane, with
-//   updateFogScrollOffset's reader getFogValueAtPosition
 // deferred: the backdrop moved on the screen as the camera shakes, with initCameraShake
 // deferred: the backdrop's edge pixels blended one at a time, with precomputeNormals' edge list
 // nocedit 0x00453270
@@ -76,6 +75,7 @@ void CDemonCamera::compositeLightmapToFramebuffer(int frame_time) {
     if (tables.fog_drift_fraction > kWholeFogPlane) {
         tables.fog_drift_fraction -= kWholeFogPlane;
         tables.fog_drift_plane = getNextFogPlane(tables.fog_drift_plane);
+        updateFogScrollOffset(tables.fog_grid, tables.fog_drift_plane, tables.fog_drift_fraction);
     }
     blurCoronaBufferAndClearEdges();
     const SLightmapLook look{.palette = tables.lightmap_palette, .fog_color = getFogColor()};
@@ -235,12 +235,12 @@ void CDemonCamera::precomputeNormals() {
 //   with processCorona's still-fog copy
 // deferred: a camera without a .fog given one, its fog sampled along each pixel's ray and
 //   written to backdrop\, with sampleFogAlongRay and CLZWCompress
-// deferred: the fog grid's sampling offset started over, with getFogValueAtPosition
 // nocedit 0x004529b0
 void CDemonCamera::saveBackdrop() {
     SCameraTables &tables = owners_.tables;
     tables.fog_drift_plane = 0;
     tables.fog_drift_fraction = 0;
+    resetFogSamplingOffset(tables.fog_grid);
     const common::CVector3i &drift = tables.fog_grid.scroll_vector;
     tables.fog_plane_count = drift.x == 0 && drift.y == 0 && drift.z == 0
                                  ? 1

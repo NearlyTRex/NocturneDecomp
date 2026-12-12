@@ -1,12 +1,16 @@
 #include "core/ghoul/ghoul.h"
 
+#include "common/math/extendedfloat.h"
 #include "common/math/fixed.h"
+#include "common/math/vector3f.h"
 #include "core/actor/actor.h"
 #include "core/actor/actorarchive.h"
 #include "core/actor/demonactortype.h"
+#include "core/actor/notported.h"
 #include "core/enemy/bipedbones.h"
 #include "core/skeleton/deformablemodel.h"
 #include "core/skeleton/deformablemodelinstance.h"
+#include "core/skeleton/partvisibility.h"
 
 #include <array>
 #include <cstddef>
@@ -17,6 +21,8 @@
 namespace nocturne::core {
 
 namespace {
+
+using common::CExtendedFloat;
 
 // Of the class's fields, as save files write them.
 constexpr int kVersion = 7;
@@ -35,6 +41,34 @@ constexpr float kSoonestSpasm = 4.0F;
 constexpr float kLatestSpasm = 10.0F;
 constexpr int kFewestLives = 1;
 constexpr int kMostLives = 3;
+constexpr float kGhoulRadius = 1.5F;
+constexpr float kGhoulGroundProbeRadius = 0.75F;
+
+// Of its parts, as getParts gives them.
+constexpr std::size_t kRightUpperArmPart = 0;
+constexpr std::size_t kLeftUpperArmPart = 2;
+constexpr std::size_t kUpperTorsoPart = 9;
+constexpr std::size_t kHeadPart = 10;
+
+// A place a hero may aim at while its part shows; an arm's is drawn toward the spine.
+struct STargetLimb {
+    std::size_t part = 0;
+    int SBipedBones::*bone = nullptr;
+    bool toward_spine = false;
+};
+
+// The arms' parts each aim at the bone of the other side's name.
+constexpr std::array<STargetLimb, 4> kTargetLimbs = {{
+    {.part = kRightUpperArmPart, .bone = &SBipedBones::left_upper_arm, .toward_spine = true},
+    {.part = kLeftUpperArmPart, .bone = &SBipedBones::right_upper_arm, .toward_spine = true},
+    {.part = kHeadPart, .bone = &SBipedBones::head, .toward_spine = false},
+    {.part = kUpperTorsoPart, .bone = &SBipedBones::spine2, .toward_spine = false},
+}};
+constexpr std::size_t kMostTargetPoints = kTargetLimbs.size() + 1;
+// An arm's point is drawn halfway across to the spine, and three tenths of the way down.
+constexpr double kArmAcross = 0.5;
+constexpr double kArmHeight = 0.7;
+constexpr double kSpineHeight = 0.3;
 
 // Seconds as 16.16, chopped as the original's round and FISTP leave them.
 int drawFixedSeconds(CActor &classes, float soonest, float latest) {
@@ -48,8 +82,8 @@ int drawFixedSeconds(CActor &classes, float soonest, float latest) {
 constinit const CDemonActorType CGhoul::kType =
     makeActorType("CGhoul", &CEnemy::kType, &CGhoul::create, kVersion);
 
-// deferred: the collision cylinder, the detection range, the eating state, flinching, the stun,
-//   heal and stuck timers, the dark waypoint and going berserk, with CGhoul::process
+// deferred: the eating state, flinching, the stun, heal and stuck timers, the dark waypoint and
+//   going berserk, with CGhoul::process
 // deferred: chasing the hero netplay gives it rather than the local one (the decomp's
 //   nocturne_net_sim_target_for), with CGhoul::process
 // deferred: drawing the part a blow takes off from the simulation's random numbers rather than
@@ -63,6 +97,9 @@ CGhoul::CGhoul(CActor &classes)
       spasm_timer_(drawFixedSeconds(classes, kSoonestSpasm, kLatestSpasm)),
       lives_left_(classes.getRandomInt(kFewestLives, kMostLives)) {
     getModel().init("guul.dfm");
+    setCollisionRadius(kGhoulRadius);
+    setGroundProbeRadius(kGhoulGroundProbeRadius);
+    setDetectionRange(kEnemyDetectionRange);
 }
 
 // nocedit 0x004e8f10
@@ -95,6 +132,44 @@ const SBipedBones &CGhoul::getBones() const {
 
 std::span<const int> CGhoul::getParts() const {
     return parts_;
+}
+
+// Its spine, then whichever of its upper arms, head and upper torso still show, the first looked
+// at turning with its place in the set's list, so ghouls side by side are aimed at differently.
+// nocedit 0x004e8bc0
+// nocturne 0x004ab830
+// bw1 0x004e0c50
+// bw2 0x004c44d0
+// bw3 0x004c97e0
+int CGhoul::getTargetPoints(common::CVector3f *out_points_array) {
+    const std::span<common::CVector3f, kMostTargetPoints> points(out_points_array,
+                                                                 kMostTargetPoints);
+    CDeformableModelInstance &model = getModel();
+    common::CVector3f spine;
+    model.getBoneCachedModelPosition(&spine, bones_.spine);
+    points[0] = spine;
+    std::size_t count = 1;
+    constexpr int kLimbs = static_cast<int>(kTargetLimbs.size());
+    for (int i = 0; i < kLimbs; ++i) {
+        const STargetLimb &limb =
+            kTargetLimbs.at(static_cast<std::size_t>((i + getListIndex()) % kLimbs));
+        if (model.getPartVisibility(static_cast<std::size_t>(parts_.at(limb.part))) ==
+            EPartVisibility::kHidden) {
+            continue;
+        }
+        common::CVector3f point;
+        model.getBoneCachedModelPosition(&point, bones_.*limb.bone);
+        if (limb.toward_spine) {
+            point.y = ((CExtendedFloat(spine.y) * CExtendedFloat(kSpineHeight)) +
+                       (CExtendedFloat(point.y) * CExtendedFloat(kArmHeight)))
+                          .toFloat();
+            point.x = ((CExtendedFloat(spine.x) * CExtendedFloat(kArmAcross)) +
+                       (CExtendedFloat(point.x) * CExtendedFloat(kArmAcross)))
+                          .toFloat();
+        }
+        points[count++] = point;
+    }
+    return static_cast<int>(count);
 }
 
 // nocedit 0x004e6020
@@ -165,6 +240,21 @@ int CGhoul::getSpasmCount() const {
 
 int CGhoul::getAriseTimer() const {
     return arise_timer_;
+}
+
+// A ghoul with no hero near, standing on nothing, waits.
+// deferred: its motion, footsteps, states, attacks and gore, with CCharacter::moveAndCollide,
+//   CCharacter::processMotion and the ghoul's states
+// nocedit 0x004e6600
+// nocturne 0x004a9270
+// bw1 0x004de330
+// bw2 0x004c1bb0
+// bw3 0x004c6eb0
+void CGhoul::process(float delta_time) {
+    if (!processCharacter(delta_time)) {
+        return;
+    }
+    quitNotPorted("CGhoul", "process");
 }
 
 } // namespace nocturne::core

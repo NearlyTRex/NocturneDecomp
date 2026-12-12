@@ -1,4 +1,5 @@
 #include "engine/drender/demonrenderer.h"
+#include "platform/inputface.h"
 #include "platform/mrglheaderprimitive.h"
 #include "platform/mrglprimitivequad.h"
 #include "platform/projectedvertex.h"
@@ -17,6 +18,7 @@
 namespace nocturne::engine {
 namespace {
 
+using platform::SInputFace;
 using platform::SMRGLHeaderPrimitive;
 using platform::SMRGLPrimitiveQuad;
 using platform::SRenderVertex;
@@ -101,6 +103,11 @@ TEST_F(CDemonRendererShadowTest, ADirectTexturedPolygonDrawsOnlyItsDepth) {
     expectTheTriangleDrawn();
 }
 
+TEST_F(CDemonRendererShadowTest, ADirectVertexAlphaPolygonDrawsOnlyItsDepth) {
+    demon_renderer_.renderVertexAlphaDirect({.surface_normal = {}, .vertex_indices = {1, 2, 3}});
+    expectTheTriangleDrawn();
+}
+
 TEST_F(CDemonRendererShadowTest, ATexturedPolygonDrawsOnlyItsDepthAndLeavesTheCorners) {
     demon_renderer_.renderTexturedPoly(over({1, 2, 3}), -1);
     expectTheTriangleDrawn();
@@ -160,6 +167,22 @@ TEST_F(CDemonRendererShadowTest, TheBatchsStraightPathDrawsOnlyTheDepths) {
     demon_renderer_.setRenderingState(true);
     const std::vector<SMRGLPrimitiveQuad> polys{over({1, 2, 3}), over({1, 3, 2})};
     demon_renderer_.renderQuadBatch(polys, -1);
+    expectTheTriangleDrawn();
+    expectTheCornersKeptTheirCoordinates();
+}
+
+// The face list's straight path draws only the depths too, its own texture coordinates unused.
+TEST_F(CDemonRendererShadowTest, TheFaceListsStraightPathDrawsOnlyTheDepths) {
+    demon_renderer_.setRenderingState(true);
+    const auto face = [](std::uint16_t second, std::uint16_t third) {
+        return SInputFace{.vertex_indices = {.vertex_index_0 = 1,
+                                             .vertex_index_1 = second,
+                                             .vertex_index_2 = third},
+                          .u_coord_0 = 1,
+                          .v_coord_0 = 1};
+    };
+    const std::vector<SInputFace> faces{face(2, 3), face(3, 2)};
+    demon_renderer_.renderFaceList(faces, -1);
     expectTheTriangleDrawn();
     expectTheCornersKeptTheirCoordinates();
 }

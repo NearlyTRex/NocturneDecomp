@@ -1,14 +1,18 @@
 #include "core/health/healthitem.h"
 
 #include "core/actor/actor.h"
+#include "core/actor/actor_functions.h"
 #include "core/actor/actorarchive.h"
+#include "core/actor/collisiontype.h"
 #include "core/actor/demonactortype.h"
 #include "core/box/boundingbox3d.h"
+#include "core/boxactor/boxpickuptype.h"
 #include "core/dmodel/keyframedmodel.h"
 #include "core/dmodel/keyframedmodelinstance.h"
 
 #include <memory>
 #include <string>
+#include <utility>
 
 namespace nocturne::core {
 
@@ -26,7 +30,8 @@ constinit const CDemonActorType CHealthItem::kType =
     makeActorType("CHealthItem", &CDemonActor::kType, &CHealthItem::create, kVersion);
 
 // nocedit 0x004f1dd0
-CHealthItem::CHealthItem(CActor &classes) : model_(classes.getKeyFramedModels()) {
+CHealthItem::CHealthItem(CActor &classes)
+    : CDemonActor(classes), model_(classes.getKeyFramedModels()) {
     model_.setModelName("bullet.kfm");
 }
 
@@ -56,6 +61,15 @@ void CHealthItem::setup() {
     CDemonActor::setup();
 }
 
+// deferred: bw3's frame, turning as time passes, with BW3's anim_frame field and its
+//   CHealthItem::process
+// nocedit 0x004f1e60
+// bw1 0x004ea3c0
+// bw2 0x004cdda0
+int CHealthItem::renderOpaque(const SActorRenderOwners &owners) {
+    return static_cast<int>(renderModelIfBoxVisible(model_, 0.0F, owners));
+}
+
 // Version 2 held a shown name, which is read and dropped.
 // nocedit 0x004f1f20
 // bw2 0x004cdee0
@@ -80,6 +94,24 @@ void CHealthItem::process(float /*delta_time*/) {}
 CBoundingBox3D *CHealthItem::getBoundingBox(CBoundingBox3D *out_box) {
     *out_box = model_.getModelPtr().getFrameBounds().front();
     return out_box;
+}
+
+// deferred: bw3's 5, used as it is picked up, for an item used automatically, with BW3's
+//   automatic_use field
+// nocedit 0x004f1fb0
+// bw1 0x004ea510
+// bw2 0x004cdf70
+int CHealthItem::canPickup(CDemonActor *picker) {
+    return isOfClass(picker, "CHero") ? std::to_underlying(EBoxPickupType::kInventory) : 0;
+}
+
+// nocedit 0x004f1fa0
+// nocturne 0x004b43c0
+// bw1 0x004ea500
+// bw2 0x004cdf60
+// bw3 0x004d2080
+ECollisionType CHealthItem::getCollisionType(SCollisionInfo * /*collision_info*/) {
+    return ECollisionType::kNone;
 }
 
 const CKeyFramedModelInstance &CHealthItem::getModel() const {

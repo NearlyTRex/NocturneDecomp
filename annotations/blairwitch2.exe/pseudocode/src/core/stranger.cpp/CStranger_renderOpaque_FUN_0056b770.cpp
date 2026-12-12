@@ -19,7 +19,7 @@ int __cdecl core_stranger_cpp_CStranger_renderOpaque_FUN_0056b770(CStranger *thi
   CMatrix3x4f *pCVar5;
   byte bVar6;
   float afStackY_10b4 [36];
-  CLightGun *apCStackY_1024 [912];
+  CGasMask *apCStackY_1024 [912];
   CVector3f *pCVar7;
   CVector3f *pCVar8;
   CVector3f *in_stack_fffffe44;
@@ -41,7 +41,7 @@ int __cdecl core_stranger_cpp_CStranger_renderOpaque_FUN_0056b770(CStranger *thi
   float afStack_50 [2];
   CVector3f CStack_48;
   uint uStack_3c;
-  CLightGun *apCStack_38 [6];
+  CGasMask *apCStack_38 [6];
   CMatrix3x4f *pCStack_20;
   float fStack_1c;
   CVector3f *pCStack_18;
@@ -153,23 +153,23 @@ LAB_0056b99f:
 LAB_0056ba07:
   if ((((this_ptr->base).is_wearing_gas_mask != GAS_MASK_AWAY) &&
       ((this_ptr->base).base.model.part_data.visibility_flags[g_StrangerIndices[0x16]] != 0)) &&
-     (apCStack_38[5] = (this_ptr->base).inventories[0].light_gun_ptr,
-     apCStack_38[5] != (CLightGun *)0x0)) {
+     (apCStack_38[5] = (this_ptr->base).inventories[0].gas_mask_ptr,
+     apCStack_38[5] != (CGasMask *)0x0)) {
     core_actor_cpp_CDemonActor_setupRenderState_FUN_004089d0((CDemonActor *)this_ptr);
     pCStack_20 = (this_ptr->base).base.model.bone_transform.bone_model_matrices;
     if ((this_ptr->base).is_wearing_gas_mask == GAS_MASK_ON_FACE) {
       pCVar8 = &CStack_60;
-      apCStack_38[2] = (CLightGun *)0xbe0fd3f6;
-      apCStack_38[4] = (CLightGun *)0x0;
-      apCStack_38[3] = (CLightGun *)0xc04507c8;
+      apCStack_38[2] = (CGasMask *)0xbe0fd3f6;
+      apCStack_38[4] = (CGasMask *)0x0;
+      apCStack_38[3] = (CGasMask *)0xc04507c8;
       CStack_48.y = 0.283614;
       CStack_48.x = 0.00604827;
       pCVar7 = &CStack_48;
       pCVar4 = &CStack_18c;
       CStack_48.z = 0.537644;
       CStack_60.x = -0.140457;
-      *(CLightGun **)((int)&CStack_60 + (uint)bVar6 * -8 + 4) = apCStack_38[(uint)bVar6 * -2 + 3];
-      *(CLightGun **)((int)&CStack_60 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8) =
+      *(CGasMask **)((int)&CStack_60 + (uint)bVar6 * -8 + 4) = apCStack_38[(uint)bVar6 * -2 + 3];
+      *(CGasMask **)((int)&CStack_60 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8) =
            apCStack_38[(uint)bVar6 * -2 + (uint)bVar6 * -2 + 4];
       core_xform_cpp_buildMatrixFromEulerAndPositionDirect_FUN_00591c10(pCVar4,pCVar7,pCVar8);
       core_xform_cpp_multiplyMatrix3x4_FUN_005916b0
@@ -178,12 +178,12 @@ LAB_0056ba07:
     }
     else {
       uStack_3c = 0x3f94bac7;
-      apCStack_38[1] = (CLightGun *)0x3d488e0e;
+      apCStack_38[1] = (CGasMask *)0x3d488e0e;
       pCVar8 = &CStack_84;
-      apCStack_38[0] = (CLightGun *)0x3ebc7410;
+      apCStack_38[0] = (CGasMask *)0x3ebc7410;
       CStack_84.x = 1.16195;
-      *(CLightGun **)((int)&CStack_84 + (uint)bVar6 * -8 + 4) = apCStack_38[(uint)bVar6 * -2];
-      *(CLightGun **)((int)&CStack_84 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8) =
+      *(CGasMask **)((int)&CStack_84 + (uint)bVar6 * -8 + 4) = apCStack_38[(uint)bVar6 * -2];
+      *(CGasMask **)((int)&CStack_84 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8) =
            apCStack_38[(uint)bVar6 * -2 + (uint)bVar6 * -2 + 1];
       CStack_9c.z = 0.130713;
       CStack_9c.x = 0.512623;
@@ -215,7 +215,7 @@ LAB_0056ba07:
     engine_drender_cpp_CDemonRenderer_applyScaledTransform_FUN_0046b350
               (g_CDemonRenderer_PTR_0060b280,&CStack_c0,pCVar8);
     core_dmodel_cpp_CKeyFramedModelInstance_prepareForRendering_FUN_0044fcc0
-              (&(apCStack_38[5]->base).model,0.0,-1);
+              (&apCStack_38[5]->model,0.0,-1);
     engine_drender_cpp_pop_FUN_0046b4a0();
     core_actor_cpp_CDemonActor_restoreRenderState_FUN_00408a10((CDemonActor *)this_ptr);
   }

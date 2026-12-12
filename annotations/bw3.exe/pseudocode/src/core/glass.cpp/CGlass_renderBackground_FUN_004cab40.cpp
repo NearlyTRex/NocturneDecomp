@@ -14,15 +14,14 @@ void __cdecl core_glass_cpp_CGlass_renderBackground_FUN_004cab40(CGlass *this_pt
   CVector3f *pCVar2;
   CVector3i *pCVar3;
   CGlass *pCVar4;
-  uint *puVar5;
+  CBoundingBox3D *pCVar5;
   SMRGLPrimitivePoly *poly;
-  uint *puVar6;
+  CBoundingBox3D *pCVar6;
   byte bVar7;
-  CBoundingBox3D *this_ptr_01;
-  int in_stack_ffffffc8;
+  int skip_shadow_test;
   SMRGLTextureBasic *texture;
-  CBoundingBox3D CStack_34;
-  uint auStack_1c [4];
+  CBoundingBox3D CStack_3c;
+  CBoundingBox3D CStack_24;
   
   bVar7 = 0;
   if (this_ptr->background_flag == 0) {
@@ -34,16 +33,16 @@ void __cdecl core_glass_cpp_CGlass_renderBackground_FUN_004cab40(CGlass *this_pt
   else if ((layer_flag != 0) || (this_ptr->pending_background_render != 0)) {
     this_ptr->pending_background_render = 0;
     core_actor_cpp_CDemonActor_setupRenderState_FUN_004087f0(&this_ptr->base);
-    (*((this_ptr->base).vtable._ub)->getBoundingBox)(&this_ptr->base,(CBoundingBox3D *)0x0);
-    this_ptr_01 = &CStack_34;
-    puVar5 = auStack_1c;
-    puVar6 = (uint *)&stack0xffffffc4;
+    skip_shadow_test = 0;
+    (*((this_ptr->base).vtable._ub)->getBoundingBox)(&this_ptr->base,&CStack_24);
+    pCVar5 = &CStack_24;
+    pCVar6 = &CStack_3c;
     for (iVar1 = 6; iVar1 != 0; iVar1 = iVar1 + -1) {
-      *puVar6 = *puVar5;
-      puVar5 = puVar5 + (uint)bVar7 * -2 + 1;
-      puVar6 = puVar6 + (uint)bVar7 * -2 + 1;
+      (pCVar6->min).x = (pCVar5->min).x;
+      pCVar5 = (CBoundingBox3D *)((int)pCVar5 + ((uint)bVar7 * -2 + 1) * 4);
+      pCVar6 = (CBoundingBox3D *)((int)pCVar6 + ((uint)bVar7 * -2 + 1) * 4);
     }
-    core_box_cpp_CBoundingBox3D_isVisible_FUN_0041daf0(this_ptr_01,in_stack_ffffffc8);
+    core_box_cpp_CBoundingBox3D_isVisible_FUN_0041daf0(&CStack_3c,skip_shadow_test);
     if (this_ptr->shattered == 0) {
       texture = (SMRGLTextureBasic *)&this_ptr->glass_texture;
     }

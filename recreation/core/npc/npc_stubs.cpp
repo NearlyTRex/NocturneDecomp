@@ -15,14 +15,6 @@ namespace {
 
 } // namespace
 
-void CNPC::process(float /*delta_time*/) {
-    notPorted("process");
-}
-
-CPathMap *CNPC::getPathMap() {
-    notPorted("getPathMap");
-}
-
 void CNPC::processDamage(SDamageInfo * /*damage_info*/) {
     notPorted("processDamage");
 }

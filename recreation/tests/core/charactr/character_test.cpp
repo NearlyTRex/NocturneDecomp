@@ -3,6 +3,8 @@
 #include "common/text/textscanner.h"
 #include "core/actor/actor.h"
 #include "core/actor/actorarchive.h"
+#include "core/actor/collisioninfo.h"
+#include "core/actor/collisiontype.h"
 #include "core/actor/demonactor.h"
 #include "core/actor/demonactortype.h"
 #include "core/actor/savetext.h"
@@ -12,25 +14,32 @@
 #include "core/cloth/clothlist.h"
 #include "core/game/game.h"
 #include "core/npc/npc.h"
+#include "core/platfrm/platform.h"
 #include "core/skeleton/deformablemodelinstance.h"
 #include "tests/mocks/common/vector3fequal.h"
 #include "tests/mocks/core/actorrenderfixture.h"
 #include "tests/mocks/core/charactermodelfixture.h"
+#include "tests/mocks/core/fakeactormission.h"
+#include "tests/mocks/core/fakeactorset.h"
 #include "tests/mocks/core/gameparts.h"
 #include "tests/mocks/core/mockactorlookup.h"
+#include "tests/mocks/core/mockactorsounds.h"
 #include "tests/mocks/core/mockdeformablemodels.h"
 #include "tests/mocks/core/mockeventconditions.h"
 #include "tests/mocks/core/mockkeyframedmodels.h"
 #include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/testactor.h"
 #include "tests/mocks/core/testclasses.h"
+#include "tests/mocks/core/testhero.h"
 #include "tests/mocks/engine/mockgameclock.h"
+#include "tests/mocks/sound/mocksfxplayer.h"
 
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
 #include <array>
 #include <format>
+#include <functional>
 #include <string>
 #include <string_view>
 #include <type_traits>
@@ -56,15 +65,17 @@ TEST(CCharacter, IsAbstract) {
 
 TEST(CCharacter, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CCharacter::setup), void (CCharacter::*)()>);
-    static_assert(std::is_same_v<decltype(&CCharacter::renderOpaque), int (CCharacter::*)()>);
-    static_assert(std::is_same_v<decltype(&CCharacter::renderTransparent), int (CCharacter::*)()>);
+    static_assert(std::is_same_v<decltype(&CCharacter::renderOpaque),
+                                 int (CCharacter::*)(const SActorRenderOwners &)>);
+    static_assert(std::is_same_v<decltype(&CCharacter::renderTransparent),
+                                 int (CCharacter::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CCharacter::renderBackground),
                                  void (CCharacter::*)(int, const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CCharacter::getBoundingBox),
                                  CBoundingBox3D *(CCharacter::*)(CBoundingBox3D *)>);
     static_assert(std::is_same_v<decltype(&CCharacter::getCollisionType),
                                  ECollisionType (CCharacter::*)(SCollisionInfo *)>);
-    static_assert(std::is_same_v<decltype(&CCharacter::canLookAt), int (CCharacter::*)()>);
+    static_assert(std::is_same_v<decltype(&CCharacter::isInMotion), int (CCharacter::*)()>);
     static_assert(std::is_same_v<decltype(&CCharacter::setPositionAndOrientation),
                                  void (CCharacter::*)(common::CVector3f *, common::CVector3f *)>);
     static_assert(std::is_same_v<decltype(&CCharacter::drop),
@@ -128,12 +139,14 @@ TEST(CCharacter, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CCharacter::turnTowardPoint),
                                  void (CCharacter::*)(common::CVector3f *)>);
     static_assert(std::is_same_v<decltype(&CCharacter::moveAndCollide),
-                                 void (CCharacter::*)(common::CVector3f *)>);
-    static_assert(std::is_same_v<decltype(&CCharacter::isOnGround), int (CCharacter::*)()>);
+                                 void (CCharacter::*)(const common::CVector3f &)>);
+    static_assert(
+        std::is_same_v<decltype(&CCharacter::needsPhysicsUpdate), bool (CCharacter::*)()>);
     static_assert(std::is_same_v<decltype(&CCharacter::preProcess), void (CCharacter::*)()>);
     static_assert(
-        std::is_same_v<decltype(&CCharacter::processCharacter), int (CCharacter::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CCharacter::renderCharacter), void (CCharacter::*)()>);
+        std::is_same_v<decltype(&CCharacter::processCharacter), bool (CCharacter::*)(float)>);
+    static_assert(std::is_same_v<decltype(&CCharacter::renderCharacter),
+                                 void (CCharacter::*)(const SActorRenderOwners &)>);
     static_assert(
         std::is_same_v<decltype(&CCharacter::renderAttachedModels), void (CCharacter::*)()>);
     static_assert(std::is_same_v<decltype(&CCharacter::igniteBone),
@@ -170,8 +183,8 @@ TEST(CCharacter, PublicInterface) {
                                  void (CCharacter::*)(float, int)>);
     static_assert(std::is_same_v<decltype(&CCharacter::setLookAtTarget),
                                  void (CCharacter::*)(CDemonActor *)>);
-    static_assert(std::is_same_v<decltype(&CCharacter::setOrientation),
-                                 void (CCharacter::*)(common::UOrientationVector *)>);
+    static_assert(std::is_same_v<decltype(&CCharacter::setCharacterOrientation),
+                                 void (CCharacter::*)(const common::CVector3f &)>);
     static_assert(
         std::is_same_v<decltype(&CCharacter::applyGestureLookAt), void (CCharacter::*)(float)>);
     static_assert(std::is_same_v<decltype(&CCharacter::updateWanderToWaypoint),
@@ -193,10 +206,15 @@ TEST(CCharacter, PublicInterface) {
         std::is_same_v<decltype(&CCharacter::playSoundWithCooldown), void (CCharacter::*)(char *)>);
 }
 
+// The ground height of a character that hasn't looked for it.
+constexpr float kNoGroundYet = 9999.0F;
+
 // A character of no class but its own, so its calls reach CCharacter's.
 class CTestCharacter : public CCharacter {
 public:
     using CCharacter::CCharacter;
+    using CCharacter::regainHitPoints;
+    using CCharacter::setRenderActive;
 
     [[nodiscard]] const CDemonActorType &getActorType() const override {
         return kType;
@@ -223,6 +241,16 @@ TEST(CCharacter, ACharacterStartsWithFullHealthCarryingNothing) {
     EXPECT_TRUE(character.getClothList().getFilenames().empty());
 }
 
+TEST(CCharacter, ACharacterLooksForItsGroundAUnitAboutAndMovesForAHeroTwentyByFifty) {
+    CTestClasses classes;
+    const CTestCharacter character(classes.get());
+    EXPECT_EQ(character.getGroundProbeRadius(), 1.0F);
+    EXPECT_EQ(character.getDetectionRange().min, 20.0F);
+    EXPECT_EQ(character.getDetectionRange().max, 50.0F);
+    EXPECT_EQ(character.getGroundHeight(), kNoGroundYet);
+    EXPECT_FALSE(character.isOnGround());
+}
+
 // An actor that says what carries it, and keeps what picks it up.
 class CCarriable : public CTestActor {
 public:
@@ -241,6 +269,18 @@ public:
 };
 
 // A character Mob, whose actor fields name the actors Crate and Hook.
+// A character that grabs, noting the victim it loses.
+class CGrabbingCharacter : public CTestCharacter {
+public:
+    using CTestCharacter::CTestCharacter;
+
+    void onVictimLost(CDemonActor *lost_actor) override {
+        lost = lost_actor;
+    }
+
+    CDemonActor *lost = nullptr;
+};
+
 class CCharacterArchiveTest : public ::testing::Test {
 protected:
     CCharacterArchiveTest() {
@@ -253,6 +293,9 @@ protected:
                 const std::string_view line = scanner.readLine();
                 if (line.starts_with("\"Crate\"")) {
                     return &crate_;
+                }
+                if (line.starts_with("\"Grabber\"")) {
+                    return &grabber_;
                 }
                 return line.starts_with("\"Hook\"") ? &hook_ : nullptr;
             });
@@ -275,12 +318,30 @@ protected:
     ::testing::NiceMock<MockDeformableModels> models_;
     ::testing::NiceMock<MockKeyFramedModels> keyframed_models_;
     ::testing::NiceMock<MockEventConditions> actor_events_;
-    CActor classes_{game_, crt_, models_, keyframed_models_, actor_events_};
+    CFakeActorSet actor_set_;
+    CFakeActorMission actor_mission_;
+    ::testing::NiceMock<sound::MockSfxPlayer> actor_sfx_;
+    ::testing::NiceMock<MockActorSounds> actor_sounds_;
+    CActor classes_{game_,      crt_,           models_,    keyframed_models_, actor_events_,
+                    actor_set_, actor_mission_, actor_sfx_, actor_sounds_};
     ::testing::NiceMock<MockActorLookup> actors_;
     CTestCharacter character_{classes_};
     CCarriable crate_{kTestBaseType};
     CTestActor hook_{kTestBaseType};
+    CGrabbingCharacter grabber_{classes_};
 };
+
+// The grabber lets go and is told; with no one holding it, nothing happens.
+TEST_F(CCharacterArchiveTest, ReleasedFromAGrabTheGrabberIsToldItLostItsVictim) {
+    readAs(6, "50\n0\n\"\"\n\"Grabber\"\n3\n{\n0\n}\n1\n0\n\"\"\n80\n");
+    ASSERT_EQ(character_.getGrabber(), &grabber_);
+    character_.releaseFromGrab();
+    EXPECT_EQ(character_.getGrabber(), nullptr);
+    EXPECT_EQ(grabber_.lost, &character_);
+    grabber_.lost = nullptr;
+    character_.releaseFromGrab();
+    EXPECT_EQ(grabber_.lost, nullptr);
+}
 
 // Mob carries Crate in its second hand, wears no cloth and is called The Mob.
 constexpr std::string_view kCarryingFields =
@@ -337,9 +398,7 @@ TEST_F(CCharacterArchiveTest, ASavedCharacterWritesTheHandsThatCarry) {
     CSaveText save;
     character_.save(save, {.actor_classes = classes_, .actors = actors_, .crt_random = crt_});
     EXPECT_THAT(save.getText(),
-                ::testing::HasSubstr("\t50    // hitPoints\n\t1    // numCarryHands\n"
-                                     "\t1    // carry hand\n\t\"Crate\"\t\t// carry actor\n"
-                                     "\t\"\"    // talkToMeEvent\n"));
+                ::testing::HasSubstr("\t50\n\t1\n\t1\n\t\"Crate\"\t\t// carry actor\n\t\"\"\n"));
 }
 
 TEST_F(CCharacterArchiveTest, ACharacterIsReadWithAllItsFields) {
@@ -358,6 +417,18 @@ TEST_F(CCharacterArchiveTest, ACharacterIsReadWithAllItsFields) {
     EXPECT_EQ(character_.getHealthBarMode(), EHealthBarMode::kAlways);
     EXPECT_EQ(character_.getDescriptiveName(), "The Mob");
     EXPECT_EQ(character_.getMaxHitPoints(), 80.0F);
+}
+
+// Hit points regained stop at 100, whatever the most it may have; above 100 it keeps them all.
+TEST_F(CCharacterArchiveTest, ACharacterRegainsHitPointsUpToAHundred) {
+    readAs(6, "99.5\n0\n\"\"\n\"(none)\"\n0\n{\n0\n}\n1\n0\n\"\"\n150\n");
+    character_.regainHitPoints(0.25F);
+    EXPECT_EQ(character_.getHitPoints(), 99.75F);
+    character_.regainHitPoints(0.5F);
+    EXPECT_EQ(character_.getHitPoints(), 100.0F);
+    readAs(6, "120\n0\n\"\"\n\"(none)\"\n0\n{\n0\n}\n1\n0\n\"\"\n150\n");
+    character_.regainHitPoints(1.0F);
+    EXPECT_EQ(character_.getHitPoints(), 120.0F);
 }
 
 // Before version 6 the most hit points aren't saved, and are the hit points read.
@@ -380,6 +451,113 @@ TEST_F(CCharacterArchiveTest, AHandPastTheTwoIsFatal) {
     }
 }
 
+// Mob, its bar always shown at 50 of 80 hit points and called The Mob, carrying nothing, over
+// ground one below.
+class CCharacterProcessTest : public CCharacterArchiveTest {
+protected:
+    CCharacterProcessTest() {
+        actor_set_.setGround(-1.0F, nullptr, {.y = 1.0F});
+        actor_mission_.setHeroes({&hero_});
+        hero_.setLocation({.position = {.x = 1000.0F}});
+    }
+
+    void readAlwaysShown() {
+        readAs(6, "50\n0\n\"\"\n\"(none)\"\n0\n{\n0\n}\n1\n2\n\"The Mob\"\n80\n");
+    }
+
+    CTestHero hero_{classes_};
+};
+
+TEST_F(CCharacterProcessTest, ACharacterWhoseBarIsAlwaysShownPostsItForTwoSeconds) {
+    readAlwaysShown();
+    static_cast<void>(character_.processCharacter(0.1F));
+    const CGame::SStatusLine *bar = game_.findStatusDisplay("the mob");
+    ASSERT_NE(bar, nullptr);
+    EXPECT_EQ(bar->value, 0.625F);
+    EXPECT_EQ(bar->timer, 2.0F);
+}
+
+TEST_F(CCharacterProcessTest, ACharacterWhoseBarIsntAlwaysShownPostsNone) {
+    readAs(6, "50\n0\n\"\"\n\"(none)\"\n0\n{\n0\n}\n1\n1\n\"The Mob\"\n80\n");
+    static_cast<void>(character_.processCharacter(0.1F));
+    EXPECT_EQ(game_.findStatusDisplay("The Mob"), nullptr);
+}
+
+TEST_F(CCharacterProcessTest, ACharacterDrawnIntoTheBackdropPostsItsBarButGoesNoFurther) {
+    readAlwaysShown();
+    character_.setRenderActive(true);
+    EXPECT_FALSE(character_.processCharacter(0.1F));
+    EXPECT_NE(game_.findStatusDisplay("The Mob"), nullptr);
+    EXPECT_TRUE(actor_set_.getGroundProbes().empty());
+}
+
+TEST_F(CCharacterProcessTest, ACharacterCarryingSomethingBeforeItKnowsItsGroundQuits) {
+    readAs(6, kCarryingFields);
+    character_.setup();
+    expectEachQuitsNotPorted(
+        "CCharacter",
+        {{"computePickup", [this] { static_cast<void>(character_.processCharacter(0.1F)); }}});
+}
+
+// Its ground is looked for a unit about its place, once.
+TEST_F(CCharacterProcessTest, ACharacterFindsItsGroundOnceAndWaitsWithNoHeroNear) {
+    character_.setLocation({.position = {.x = 1.0F, .y = 2.0F, .z = 3.0F}});
+    EXPECT_FALSE(character_.processCharacter(0.1F));
+    EXPECT_FALSE(character_.processCharacter(0.1F));
+    ASSERT_EQ(actor_set_.getGroundProbes().size(), 1U);
+    EXPECT_THAT(actor_set_.getGroundProbes()[0].position, ::testing::FieldsAre(1.0F, 2.0F, 3.0F));
+    EXPECT_EQ(actor_set_.getGroundProbes()[0].radius, 1.0F);
+    EXPECT_EQ(character_.getGroundHeight(), -1.0F);
+    EXPECT_FALSE(character_.isOnGround());
+}
+
+// Placed again, it looks again.
+TEST_F(CCharacterProcessTest, APlacedCharacterLooksForItsGroundAgain) {
+    static_cast<void>(character_.processCharacter(0.1F));
+    common::CVector3f place{.y = 5.0F};
+    common::CVector3f turn;
+    character_.setPositionAndOrientation(&place, &turn);
+    EXPECT_EQ(character_.getGroundHeight(), kNoGroundYet);
+    static_cast<void>(character_.processCharacter(0.1F));
+    EXPECT_EQ(actor_set_.getGroundProbes().size(), 2U);
+}
+
+TEST_F(CCharacterProcessTest, ACharacterWithinAHundredthAboveItsGroundIsOnIt) {
+    character_.setLocation({.position = {.y = -0.991F}});
+    static_cast<void>(character_.processCharacter(0.1F));
+    EXPECT_TRUE(character_.isOnGround());
+}
+
+TEST_F(CCharacterProcessTest, APlatformRaisesTheCharacterByItsRiseOnce) {
+    character_.setLocation({.position = {.y = 1.0F}});
+    character_.setPlatformDeltas({.x = 4.0F, .y = 2.0F}, {.y = 0.5F});
+    static_cast<void>(character_.processCharacter(0.1F));
+    EXPECT_EQ(character_.getLocation().position.y, 3.0F);
+    EXPECT_EQ(character_.getLocation().position.x, 0.0F);
+    EXPECT_THAT(character_.getPlatformPositionDelta(), ::testing::FieldsAre(4.0F, 0.0F, 0.0F));
+    EXPECT_EQ(actor_set_.getGroundProbes()[0].position.y, 3.0F);
+}
+
+// On a platform the ground moves, so it is looked for every frame.
+TEST_F(CCharacterProcessTest, ACharacterOnAPlatformLooksForItsGroundEachFrameAndMoves) {
+    CPlatform platform{classes_};
+    actor_set_.setGround(-1.0F, &platform, {.y = 1.0F});
+    EXPECT_TRUE(character_.processCharacter(0.1F));
+    EXPECT_TRUE(character_.processCharacter(0.1F));
+    EXPECT_EQ(actor_set_.getGroundProbes().size(), 2U);
+}
+
+// Within 50 across and 20 above or below.
+TEST_F(CCharacterProcessTest, ACharacterWithAHeroNearMoves) {
+    hero_.setLocation({.position = {.x = 49.0F, .y = 20.0F}});
+    EXPECT_TRUE(character_.processCharacter(0.1F));
+}
+
+TEST_F(CCharacterProcessTest, ACharacterWithAHeroTooFarAboveWaits) {
+    hero_.setLocation({.position = {.y = 20.5F}});
+    EXPECT_FALSE(character_.processCharacter(0.1F));
+}
+
 // A character holds no victim to let go of, so placing it is the actor's placing.
 TEST(CCharacter, PlacingACharacterMovesAndTurnsIt) {
     CTestClasses classes;
@@ -395,10 +573,6 @@ TEST(CCharacter, TheFunctionsNotPortedYetQuit) {
     CTestClasses classes;
     CTestCharacter character(classes.get());
     const NotPortedCalls calls = {
-        {"renderOpaque", [&] { static_cast<void>(character.renderOpaque()); }},
-        {"renderTransparent", [&] { static_cast<void>(character.renderTransparent()); }},
-        {"getCollisionType", [&] { static_cast<void>(character.getCollisionType(nullptr)); }},
-        {"canLookAt", [&] { static_cast<void>(character.canLookAt()); }},
         {"drop", [&] { character.drop(nullptr, nullptr); }},
         {"spawnFlies", [&] { character.spawnFlies(0, 0.0F); }},
         {"calculateChecksum", [&] { character.calculateChecksum(nullptr); }},
@@ -408,7 +582,6 @@ TEST(CCharacter, TheFunctionsNotPortedYetQuit) {
         {"isGrabbable", [&] { static_cast<void>(character.isGrabbable(nullptr)); }},
         {"canBeGrabbed", [&] { static_cast<void>(character.canBeGrabbed(nullptr, 0)); }},
         {"getGrabbed", [&] { static_cast<void>(character.getGrabbed(nullptr, 0)); }},
-        {"releaseFromGrab", [&] { character.releaseFromGrab(); }},
         {"onVictimLost", [&] { character.onVictimLost(nullptr); }},
         {"checkCylinderCollisionWorld",
          [&] { static_cast<void>(character.checkCylinderCollisionWorld(nullptr, 0.0F, nullptr)); }},
@@ -430,7 +603,7 @@ TEST(CCharacter, TheFunctionsNotPortedYetQuit) {
         {"setWalkTimeout", [&] { character.setWalkTimeout(0.0F); }},
         {"isWalkComplete", [&] { static_cast<void>(character.isWalkComplete()); }},
     };
-    EXPECT_EQ(calls.size(), 30U);
+    EXPECT_EQ(calls.size(), 25U);
     expectEachQuitsNotPorted("CCharacter", calls);
 }
 
@@ -469,10 +642,40 @@ TEST_F(CCharacterDeathStateTest, ADestroyedCharacterIsDeadWhateverItsMotion) {
     EXPECT_EQ(deathStateIn(0), EDeathState::DEATH_STATE_DEAD);
 }
 
+ECollisionType collisionFor(CCharacter &character, ERayType ray_type, SCollisionInfo &info) {
+    info = {.ray_type = ray_type};
+    return character.getCollisionType(&info);
+}
+
+// An NPC's cylinder has no top of its own, so its model's top stands in.
+TEST_F(CCharacterDeathStateTest, ABodyMeetsACharacterAsItsCylinder) {
+    SCollisionInfo info;
+    EXPECT_EQ(collisionFor(character_, ERayType::kBody, info), ECollisionType::kCylinder);
+    EXPECT_EQ(info.cylinder_radius, 0.9F);
+    EXPECT_EQ(info.cylinder_bottom_y, 1.6F);
+    EXPECT_EQ(info.cylinder_top_y, character_.getModel().getBoundingBox().max.y);
+    static_cast<void>(deathStateIn(1));
+    EXPECT_EQ(collisionFor(character_, ERayType::kBody, info), ECollisionType::kCylinder);
+}
+
+TEST_F(CCharacterDeathStateTest, ShotsAndLasersMeetACharacterAsItsModelsMesh) {
+    for (const ERayType ray_type : {ERayType::kShot, ERayType::kLaser}) {
+        SCollisionInfo info;
+        EXPECT_EQ(collisionFor(character_, ray_type, info), ECollisionType::kMesh);
+        EXPECT_EQ(info.deformable_model, &character_.getModel());
+    }
+}
+
+TEST_F(CCharacterDeathStateTest, SightPassesThroughACharacterAndAnythingPassesThroughTheDead) {
+    SCollisionInfo info;
+    EXPECT_EQ(collisionFor(character_, ERayType::kSight, info), ECollisionType::kNone);
+    static_cast<void>(deathStateIn(2));
+    EXPECT_EQ(collisionFor(character_, ERayType::kBody, info), ECollisionType::kNone);
+}
+
 // A character with a unit box from its place, which the test can mark as drawn into the backdrop.
 class CBackdropCharacter : public CTestCharacter {
 public:
-    using CCharacter::setRenderActive;
     using CTestCharacter::CTestCharacter;
 
     CBoundingBox3D *getBoundingBox(CBoundingBox3D *out_box) override {
@@ -497,16 +700,35 @@ TEST_F(CCharacterBackgroundTest, ACharacterNotInTheBackdropIsLeftOut) {
     EXPECT_FALSE(boxTested());
 }
 
-// Its draw isn't ported, so a body seen in the backdrop quits there.
+// The test body has no model, so drawing it quits as it reaches for one.
+void expectTheModelIsDrawn(const std::function<void()> &render) {
+    EXPECT_THAT(render, ::testing::ThrowsMessage<common::CFatalError>(::testing::StrEq(
+                            "CDeformableModelInstance::getModelPtr - modelPtr=NULL, and no name "
+                            "specified.")));
+}
+
 TEST_F(CCharacterBackgroundTest, ACharacterInTheBackdropIsDrawnWhileItsBoxIsVisible) {
     character_.setRenderActive(true);
     hideEverything();
     character_.renderBackground(0, render_owners_);
     EXPECT_TRUE(boxTested());
     depths_.fill(kFarthest);
-    EXPECT_THAT([this] { character_.renderBackground(0, render_owners_); },
-                ::testing::ThrowsMessage<common::CFatalError>(
-                    ::testing::StrEq("CCharacter::renderCharacter is not ported yet")));
+    expectTheModelIsDrawn([this] { character_.renderBackground(0, render_owners_); });
+}
+
+// A body in the backdrop isn't drawn again with the opaque actors.
+TEST_F(CCharacterBackgroundTest, ACharacterInTheBackdropIsLeftOutOfTheOpaquePass) {
+    character_.setRenderActive(true);
+    EXPECT_EQ(character_.renderOpaque(render_owners_), 0);
+    EXPECT_FALSE(boxTested());
+    EXPECT_EQ(character_.renderTransparent(render_owners_), 0);
+}
+
+TEST_F(CCharacterBackgroundTest, AHiddenCharacterIsNotDrawnInTheOpaquePass) {
+    hideEverything();
+    EXPECT_EQ(character_.renderOpaque(render_owners_), 0);
+    EXPECT_TRUE(boxTested());
+    EXPECT_EQ(character_.renderTransparent(render_owners_), 0);
 }
 
 } // namespace

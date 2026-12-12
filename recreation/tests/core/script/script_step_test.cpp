@@ -44,6 +44,8 @@ TEST_F(CScriptStepTest, AnUnknownCommandIsAnErrorNamingTheFileLine) {
 TEST_F(CScriptStepTest, ANameEndsAtTheFirstCharacterThatIsNoLetterOrDigit) {
     expectSyntaxError("waitx(1)\n", 1, "Unknown command on line 1: waitx(1)");
     expectSyntaxError("wait_x(1)\n", 1, "Error parsing time value on wait statament");
+    // Only running a negative wait is fatal.
+    expectPasses("wait(-1)\n");
 }
 
 TEST_F(CScriptStepTest, WhatACommandLeavesIsAnError) {
@@ -213,8 +215,29 @@ TEST_F(CScriptInitSectionTest, ACheckedScriptRunsItsSectionToo) {
 }
 
 TEST_F(CScriptInitSectionTest, RunningACommandNotPortedYetQuits) {
-    expectRunQuits(":initSection\nwait(1)\n:initSectionEnd\n",
-                   "CScript::step running wait is not ported yet");
+    expectRunQuits(":initSection\nsetTimeFactor(1)\n:initSectionEnd\n",
+                   "CScript::step running setTimeFactor is not ported yet");
+}
+
+// The line is the event list's to run, and raise's argument too.
+TEST_F(CScriptInitSectionTest, EventCommandsAreRunByTheEventList) {
+    run(":initSection\ngameFlagOn(won)\nflagOn(door)\nsetCounter(keys, 3)\n"
+        "raise( incCounter(keys) )\n:initSectionEnd\n");
+    EXPECT_TRUE(events_.evaluateCondition("WON"));
+    EXPECT_TRUE(events_.evaluateCondition("door"));
+    EXPECT_EQ(events_.getCounterValue("keys"), 4);
+}
+
+// Run, a command the event list can't is only printed, as the original's event list did.
+TEST_F(CScriptInitSectionTest, AnEventCommandThatFailsWhenRunIsPassedBy) {
+    run(":initSection\nsetCounter(keys, 3) junk\nsetCameraGroup(near, 9)\n:initSectionEnd\n");
+    EXPECT_EQ(group(0), 9);
+}
+
+// The event list names the function whose work it hasn't ported.
+TEST_F(CScriptInitSectionTest, AnEventFunctionNotPortedYetQuitsInTheEventList) {
+    expectRunQuits(":initSection\nlightning()\n:initSectionEnd\n",
+                   "CEventList::executeCommand's lightning function is not ported yet");
 }
 
 // Each begins the game's iris; checking alone begins none.

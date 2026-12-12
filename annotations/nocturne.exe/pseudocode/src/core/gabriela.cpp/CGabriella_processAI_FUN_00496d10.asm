@@ -467,7 +467,7 @@ section .text
     PUSH EAX                            ; 00497275
     PUSH EDX                            ; 00497276
     CALL core_path.cpp_CPathMap_findPathWithRetry_FUN_004f1600 ; 00497277
-        ;   XREF to: 004f1600 (UNCONDITIONAL_CALL)  ; int core_path.cpp_CPathMap_findPathWithRetry_FUN_004f1600(CPathMap * this_ptr, CVector3f * dest_position, CVector3f * out_euler_angles, int direction_hint)
+        ;   XREF to: 004f1600 (UNCONDITIONAL_CALL)  ; int core_path.cpp_CPathMap_findPathWithRetry_FUN_004f1600(CPathMap * this_ptr, CVector3f * dest_position, CVector3f * out_euler_angles, int spread_index)
     ADD ESP,0x10                        ; 0049727c
     TEST EAX,EAX                        ; 0049727f
     JZ 0x00496f15                       ; 00497281

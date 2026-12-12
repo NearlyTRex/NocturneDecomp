@@ -22,6 +22,16 @@ public:
     // Abstract: missions can't hold one.
     static const CDemonActorType kType;
 
+    // The cylinder a character collides as, at its model's size: its radius, and its bottom and
+    // top up from its place. A top below the bottom stands for the model's own top.
+    struct SCollisionCylinder {
+        float radius = 0.0F;
+        float bottom = 0.0F;
+        float top = 0.0F;
+    };
+    // A top that leaves the model's own.
+    static constexpr float kNoCylinderTop = -999.0F;
+
     // Its model is found among those the classes hold.
     explicit CCharacter(CActor &classes);
     ~CCharacter() override;
@@ -33,13 +43,15 @@ public:
     // Picks up what it carries, finds its model at its size, takes the box its bones make and
     // loads its cloth. With no descriptive name, it is named after its class.
     void setup() override;
-    int renderOpaque() override;
-    int renderTransparent() override;
+    int renderOpaque(const SActorRenderOwners &owners) override;
+    int renderTransparent(const SActorRenderOwners &owners) override;
     void renderBackground(int layer_flag, const SActorRenderOwners &owners) override;
     // The box computeBoundingBox last took.
     CBoundingBox3D *getBoundingBox(CBoundingBox3D *out_box) override;
+    // Passed through by a line of sight and once dead; met as its body by a shot or a laser,
+    // and as its cylinder by anything else.
     ECollisionType getCollisionType(SCollisionInfo *collision_info) override;
-    int canLookAt() override;
+    int isInMotion() override;
     void setPositionAndOrientation(common::CVector3f *new_position,
                                    common::CVector3f *new_orientation) override;
     void drop(CDemonActor *carrier, common::CVector3f *drop_position) override;
@@ -80,11 +92,19 @@ public:
     int walkToPoint(common::CVector3f *target_pos, CPathMap *path_map, common::CVector3f *direction,
                     float min_distance, float max_distance);
     void turnTowardPoint(common::CVector3f *target);
-    void moveAndCollide(common::CVector3f *velocity);
-    int isOnGround();
+    // Moved by the velocity, in its own frame, against the set, then put on its ground.
+    void moveAndCollide(const common::CVector3f &velocity);
+    // Whether it still needs moving: not while standing still on its ground.
+    [[nodiscard]] bool needsPhysicsUpdate();
+    // The turn gathered over the frame taken.
     void preProcess();
-    int processCharacter(float delta_time);
-    void renderCharacter();
+    // The frame's start for every character: its health bar posted when it is always shown, its
+    // ground found again when it doesn't know it or stands on a platform, which raises it with the
+    // platform first. Whether it goes on to move: not when drawn into the camera's backdrop, nor
+    // standing on nothing with no hero near.
+    [[nodiscard]] bool processCharacter(float delta_time);
+    // The body, skinned and lit at the level its size on the screen picks.
+    void renderCharacter(const SActorRenderOwners &owners);
     void renderAttachedModels();
     void igniteBone(common::CVector3f *position, int fire_type, int flame_type, float flame_scale,
                     int include_hero);
@@ -107,15 +127,20 @@ public:
     void computeBoundingBox();
     void findSomethingToLookAt(float delta_time, int disable_search);
     void setLookAtTarget(CDemonActor *target);
-    void setOrientation(common::UOrientationVector *orientation);
+    // Turned to the orientation, the frame's root motion and move turning with it.
+    void setCharacterOrientation(const common::CVector3f &orientation);
+    // The pose finished for the frame: its bones, its box, and its cloth while it is seen or
+    // dying.
     void applyGestureLookAt(float delta_time);
     int updateWanderToWaypoint(float delta_time, char *pattern);
     int advanceLayerAction(float *remaining_time, int target_bone_index);
     void addLayerAction(int from_bone_index, int to_bone_index, char *motion_name, int direction);
     float getLayerActionBlendWeight(int state_index);
     void chooseNextLayerAction(int layer_action_index);
+    // Its breath, seen standing in fog below freezing.
     void processSmoking(float delta_time);
-    int processMotion(int bone_index);
+    // A motion's signal: a foot landing steps, louder running.
+    int processMotion(int signal);
     int moveOutOfHeroWay(float delta_time);
     void playSoundWithCooldown(char *sound_name);
 
@@ -138,6 +163,31 @@ public:
     // The layer action the character is in, and how far through it.
     [[nodiscard]] int getLayerActionIndex() const;
     [[nodiscard]] float getLayerActionT() const;
+    // Whether this frame's opaque pass drew the body.
+    [[nodiscard]] bool wasRenderedOpaque() const;
+    [[nodiscard]] const SCollisionCylinder &getCollisionCylinder() const;
+    // How high the ground under it stands, and whether it is on it.
+    [[nodiscard]] float getGroundHeight() const;
+    [[nodiscard]] bool isOnGround() const;
+    // How fast it rose or fell as it last moved.
+    [[nodiscard]] const common::CVector3f &getVelocity() const;
+    // How far it is moved this frame besides its motion, in its own frame.
+    [[nodiscard]] const common::CVector3f &getPositionDelta() const;
+    void setPositionDelta(const common::CVector3f &position_delta);
+    // The turn gathered over the frame, which preProcess takes.
+    [[nodiscard]] float getTurnAngleAccumulator() const;
+    void setTurnAngleAccumulator(float turn_angle);
+    // The first actor its last move met; null for none.
+    [[nodiscard]] CDemonActor *getLastCollisionActor() const;
+
+    // How near a hero must come for a character standing on nothing to move: within max across,
+    // and min above or below.
+    struct SDetectionRange {
+        float min = 0.0F;
+        float max = 0.0F;
+    };
+    [[nodiscard]] float getGroundProbeRadius() const;
+    [[nodiscard]] const SDetectionRange &getDetectionRange() const;
 
     // One for each hand.
     static constexpr std::size_t kCarryHands = 2;
@@ -156,6 +206,8 @@ protected:
     void archiveClothList(CActorArchive &actor_archive);
     void archiveLayerAction(CActorArchive &actor_archive);
     void clearGrabbedType();
+    // Below full, the amount back, up to full; over full, as many as it has.
+    void regainHitPoints(float amount);
     // Nothing grabbing it, and nothing carried, without dropping what was.
     void forgetGrabAndCarried();
     // The first layer action, from its start.
@@ -166,7 +218,15 @@ private:
     void archiveCarriedActors(CActorArchive &actor_archive);
 
 protected:
+    void setVelocity(const common::CVector3f &velocity);
+    void setCollisionCylinder(const SCollisionCylinder &collision_cylinder);
+    void setCollisionRadius(float radius);
+    void setCollisionTop(float top);
     void setHealthBarMode(EHealthBarMode health_bar_mode);
+    // The radius the ground is looked for under the character with, which the original named its
+    // collision cylinder's height.
+    void setGroundProbeRadius(float radius);
+    void setDetectionRange(const SDetectionRange &detection_range);
     // Drawn into the camera's backdrop: a body left lying where it fell.
     void setRenderActive(bool render_active);
 
@@ -175,10 +235,17 @@ private:
     // The step the cloth is moved on by as it is set up, and the floor below it then: none.
     static constexpr float kClothSettleTime = 0.05F;
     static constexpr float kNoFloor = 9999.0F;
-    static constexpr common::CVector3f kNoWind{};
+    static constexpr SCollisionCylinder kDefaultCylinder{
+        .radius = 2.0F, .bottom = 2.0F, .top = kNoCylinderTop};
+    static constexpr float kDefaultGroundProbeRadius = 1.0F;
+    static constexpr SDetectionRange kDefaultDetectionRange{.min = 20.0F, .max = 50.0F};
 
+    CActor &classes_;
     CDeformableModelInstance model_;
+    SCollisionCylinder collision_cylinder_ = kDefaultCylinder;
     bool render_active_ = false;
+    // Whether the opaque pass drew it last, which the tinted pass draws its flames over.
+    bool was_rendered_opaque_ = false;
     float hit_points_ = kFullHitPoints;
     float max_hit_points_ = kFullHitPoints;
     std::array<CDemonActor *, kCarryHands> carried_actors_{};
@@ -192,6 +259,16 @@ private:
     int layer_action_index_ = 0;
     float layer_action_t_ = 0.0F;
     CBoundingBox3D bounding_box_;
+    // The original's closest distance threshold: kNoFloor until the ground is found.
+    float ground_height_ = kNoFloor;
+    bool on_ground_ = false;
+    common::CVector3f velocity_;
+    common::CVector3f position_delta_;
+    float turn_angle_accumulator_ = 0.0F;
+    // The original's g_LastCollisionActor.
+    CDemonActor *last_collision_actor_ = nullptr;
+    float ground_probe_radius_ = kDefaultGroundProbeRadius;
+    SDetectionRange detection_range_ = kDefaultDetectionRange;
 };
 
 } // namespace nocturne::core

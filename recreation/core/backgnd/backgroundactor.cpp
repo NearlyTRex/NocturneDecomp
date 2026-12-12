@@ -3,6 +3,8 @@
 #include "core/actor/actor.h"
 #include "core/actor/actorarchive.h"
 #include "core/actor/actorrenderowners.h"
+#include "core/actor/collisioninfo.h"
+#include "core/actor/collisiontype.h"
 #include "core/actor/demonactortype.h"
 #include "core/box/boundingbox3d.h"
 #include "core/dmodel/keyframedmodel.h"
@@ -26,7 +28,8 @@ constinit const CDemonActorType CBackgroundActor::kType =
     makeActorType("CBackgroundActor", &CDemonActor::kType, &CBackgroundActor::create, kVersion);
 
 // nocedit 0x004127b0
-CBackgroundActor::CBackgroundActor(CActor &classes) : model_(classes.getKeyFramedModels()) {
+CBackgroundActor::CBackgroundActor(CActor &classes)
+    : CDemonActor(classes), model_(classes.getKeyFramedModels()) {
     model_.setModelName("candle.kfm");
 }
 
@@ -58,9 +61,15 @@ void CBackgroundActor::renderBackground(int layer_flag, const SActorRenderOwners
     if (layer_flag == 0) {
         return;
     }
-    renderIfBoxVisible(owners, [this, &owners] {
-        model_.prepareForRendering(0.0F, -1, owners.renderer, owners.set);
-    });
+    renderModelIfBoxVisible(model_, 0.0F, owners);
+}
+
+// The game is never in the editor, where the original drew these in the opaque pass.
+// nocedit 0x004128d0
+// bw1 0x0040f000
+// bw2 0x0040f480
+int CBackgroundActor::renderOpaque(const SActorRenderOwners & /*owners*/) {
+    return 0;
 }
 
 // nocedit 0x00412990
@@ -88,6 +97,21 @@ EGroundType CBackgroundActor::getGroundType() {
 CBoundingBox3D *CBackgroundActor::getBoundingBox(CBoundingBox3D *out_box) {
     *out_box = model_.getModelPtr().getFrameBounds().front();
     return out_box;
+}
+
+// Met only when collided with, as its model's exact triangles when it has them.
+// nocedit 0x004129f0
+// nocturne 0x004100a0
+// bw1 0x0040f0e0
+// bw2 0x0040f560
+ECollisionType CBackgroundActor::getCollisionType(SCollisionInfo *collision_info) {
+    if (!collide_with_me_) {
+        return ECollisionType::kNone;
+    }
+    if (!model_.getModelPtr().getCollisionTriangles().empty()) {
+        collision_info->keyframed_model = &model_;
+    }
+    return ECollisionType::kMesh;
 }
 
 const CKeyFramedModelInstance &CBackgroundActor::getModel() const {

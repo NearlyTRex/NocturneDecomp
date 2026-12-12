@@ -57,6 +57,24 @@ SWide alignRight(std::uint64_t mantissa, int count) {
     return {.hi = 0, .lo = 1};
 }
 
+SWide shiftLeft(const SWide &value, unsigned count) {
+    return {.hi = (value.hi << count) | (value.lo >> (64U - count)), .lo = value.lo << count};
+}
+
+bool isBelow(const SWide &a, const SWide &b) {
+    return a.hi < b.hi || (a.hi == b.hi && a.lo < b.lo);
+}
+
+SWide subtractWide(const SWide &a, const SWide &b) {
+    const std::uint64_t borrow = a.lo < b.lo ? 1U : 0U;
+    return {.hi = a.hi - b.hi - borrow, .lo = a.lo - b.lo};
+}
+
+// Bit index of a mantissa, 0 past either end.
+std::uint64_t bitOf(std::uint64_t mantissa, int index) {
+    return index >= 0 && index < 64 ? (mantissa >> static_cast<unsigned>(index)) & 1U : 0U;
+}
+
 // The top bits of a mantissa above shift, rounded to nearest with ties to even.
 std::uint64_t roundBelow(std::uint64_t mantissa, int shift) {
     if (shift > 64) {
@@ -105,6 +123,42 @@ const CExtendedFloat *CExtendedFloat::findNaN(const CExtendedFloat &other) const
         return other.kind_ == EKind::NaN && negative_ ? &other : this;
     }
     return other.kind_ == EKind::NaN ? &other : nullptr;
+}
+
+CExtendedFloat CExtendedFloat::sqrt() const {
+    if (kind_ == EKind::NaN || isZero()) {
+        return *this;
+    }
+    if (negative_) {
+        return indefinite();
+    }
+    if (kind_ == EKind::Infinite) {
+        return *this;
+    }
+    // Digit by digit, two bits of the radicand to each bit of the root, to 66 root bits, then one
+    // more for whether anything was left over. The mantissa sits at the top of the radicand's 132
+    // bits, one lower when the scale is odd so that the scale below the radicand is even.
+    constexpr int kRootBits = 66;
+    constexpr int kRadicandBits = 2 * kRootBits;
+    const int shift = kRadicandBits - 64 - ((scale_ % 2) != 0 ? 1 : 0);
+    SWide remainder;
+    SWide root;
+    for (int digit = 0; digit < kRootBits; ++digit) {
+        const int top = kRadicandBits - 1 - (2 * digit) - shift;
+        remainder = shiftLeft(remainder, 2);
+        remainder.lo |= (bitOf(mantissa_, top) << 1U) | bitOf(mantissa_, top - 1);
+        SWide trial = shiftLeft(root, 2);
+        trial.lo |= 1U;
+        root = shiftLeft(root, 1);
+        if (!isBelow(remainder, trial)) {
+            remainder = subtractWide(remainder, trial);
+            root.lo |= 1U;
+        }
+    }
+    const bool inexact = remainder.hi != 0 || remainder.lo != 0;
+    root = shiftLeft(root, 1);
+    root.lo |= static_cast<std::uint64_t>(inexact);
+    return round(false, root.hi, root.lo, ((scale_ - shift) / 2) - 1);
 }
 
 CExtendedFloat CExtendedFloat::round(bool negative, std::uint64_t hi, std::uint64_t lo, int scale) {

@@ -13,6 +13,7 @@ class CSfxSlot;
 class CSfxStream;
 class CSfxVoice;
 class CSndMain;
+class ISfxPlayer;
 enum class EPlaybackPosType : std::uint8_t;
 struct SSoundDeviceInfo;
 struct SSoundMemoryStats;

@@ -13,6 +13,7 @@
 #include "types/classes/CDemonActor.h"
 #include "types/classes/CDemonActorType.h"
 #include "types/classes/CEnemy.h"
+#include "types/classes/CGasMask.h"
 #include "types/classes/CGround.h"
 #include "types/classes/CGun.h"
 #include "types/classes/CHeal.h"
@@ -132,7 +133,7 @@ void __cdecl core_hero_cpp_CHero_stopNearbyInteraction_FUN_004d3af0(CHero *this_
 int __cdecl core_hero_cpp_CHero_findItemUseTarget_FUN_004d3b20(CHero *this_ptr);
 int __cdecl core_hero_cpp_CHero_tryUseSelectedItem_FUN_004d3c90(CHero *this_ptr);
 bool __cdecl core_hero_cpp_CHero_tryPickupActorOfClass_FUN_004d3e20(CHero *this_ptr,char *class_name);
-int __cdecl core_hero_cpp_CHero_canLookAt_FUN_004d4090(CHero *this_ptr);
+int __cdecl core_hero_cpp_CHero_isInMotion_FUN_004d4090(CHero *this_ptr);
 void __cdecl core_hero_cpp_CHero_executeObjectPickup_FUN_004d4160(CHero *this_ptr,int hand_index);
 void __cdecl core_hero_cpp_CHero_addCarriedItemToInventory_FUN_004d41a0(CHero *this_ptr,int hand_index);
 void __cdecl core_hero_cpp_CHero_removeMatchingKeys_FUN_004d41e0(CHero *this_ptr,uint key_mask);
@@ -149,7 +150,7 @@ CHeroPlaceholder * __cdecl core_hero_cpp_factoryFuncHeroPlaceholder_FUN_004d4ab0
 CDemonActorType * __cdecl core_hero_cpp_CHeroPlaceholder_getActorType_FUN_004d4ad0(CHeroPlaceholder *this_ptr);
 CHeroPlaceholder * __cdecl core_hero_cpp_CHeroPlaceholder_ctor_FUN_004d4ae0(CHeroPlaceholder *this_ptr);
 CHeroPlaceholder * __cdecl core_hero_cpp_CHeroPlaceholder_dtor_FUN_004d4b40(CHeroPlaceholder *this_ptr,uint flags);
-CBoundingBox3D * __cdecl core_hero_cpp_CHeroPlaceholder_getBoundingBox_FUN_004d4ba0(CHeroPlaceholder *this_ptr,CBoundingBox3D *out_box);
+CBoundingBox3D * __stack_esi core_hero_cpp_CHeroPlaceholder_getBoundingBox_FUN_004d4ba0(CHeroPlaceholder *this_ptr,CBoundingBox3D *out_box);
 CHero * __cdecl core_hero_cpp_CHeroPlaceholder_createHero_FUN_004d4be0(CHeroPlaceholder *this_ptr,EHeroType hero_type);
 void __cdecl core_hero_cpp_CHeroPlaceholder_archive_FUN_004d4c90(CHeroPlaceholder *this_ptr);
 void __cdecl core_hero_cpp_initializeColorMasks_FUN_004d4ce0(void);
@@ -257,7 +258,7 @@ void __cdecl core_inv_cpp_CInventory_load_FUN_004dc750(CInventory *this_ptr,_FIL
 void __cdecl core_inv_cpp_CInventory_loadItems_FUN_004dca90(CInventory *this_ptr);
 void __cdecl core_inv_cpp_setupItems_FUN_004dcad0(CInventory *this_ptr);
 int __cdecl core_inv_cpp_CInventory_select_FUN_004dcb40(CInventory *this_ptr,CDemonActor *actor_ptr);
-void * __cdecl core_inv_cpp_CInventory_getActiveLightGun_FUN_004dcda0(CInventory *this_ptr);
+CGasMask * __cdecl core_inv_cpp_CInventory_getActiveGasMask_FUN_004dcda0(CInventory *this_ptr);
 void __cdecl core_inv_cpp_CInventory_updateInventory_FUN_004dcdb0(CInventory *this_ptr);
 void __cdecl core_inv_cpp_CInventory_updateSelectedWeaponAmmoDisplay_FUN_004dd2d0(CInventory *this_ptr,int ammo_type);
 int __cdecl core_inv_cpp_CInventory_isWeaponInCategory_FUN_004dd310(CInventory *this_ptr,CDemonActor *weapon_actor,int weapon_category);
@@ -305,7 +306,7 @@ CLadder * __cdecl core_ladder_cpp_CLadder_ctor_FUN_004df650(CLadder *this_ptr);
 void __cdecl core_ladder_cpp_CLadder_setup_FUN_004df700(CLadder *this_ptr);
 void __cdecl core_ladder_cpp_CLadder_process_FUN_004df720(CLadder *this_ptr,float delta_time);
 int __cdecl core_ladder_cpp_CLadder_renderOpaque_FUN_004df730(CLadder *this_ptr);
-CBoundingBox3D * __cdecl core_ladder_cpp_CLadder_getBoundingBox_FUN_004df7c0(CLadder *this_ptr,CBoundingBox3D *out_box);
+CBoundingBox3D * __stack_esi core_ladder_cpp_CLadder_getBoundingBox_FUN_004df7c0(CLadder *this_ptr,CBoundingBox3D *out_box);
 void __cdecl core_ladder_cpp_CLadder_archive_FUN_004df880(CLadder *this_ptr);
 ECollisionType __cdecl core_ladder_cpp_CLadder_getCollisionType_FUN_004df900(CLadder *this_ptr,SCollisionInfo *collision_info);
 void __cdecl core_ladder_cpp_CLadder_updatePositionFromMaster_FUN_004df930(CLadder *this_ptr);

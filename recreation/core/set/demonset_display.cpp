@@ -1,4 +1,4 @@
-#include "common/math/extendedfloat.h"
+#include "common/math/distance.h"
 #include "common/math/vector3f.h"
 #include "core/actor/demonactor.h"
 #include "core/box/boundingbox3d.h"
@@ -79,21 +79,12 @@ void CDemonSet::buildDisplayList(std::uint32_t dirty_flags_mask) {
         }
         CBoundingBox3D box;
         actor->getBoundingBox(&box);
-        common::CVector3f centre{.x = (box.min.x + box.max.x) * 0.5F,
-                                 .y = (box.min.y + box.max.y) * 0.5F,
-                                 .z = (box.min.z + box.max.z) * 0.5F};
+        common::CVector3f centre = box.getCentre();
         common::CVector3f world;
         actor->localToWorldPoint(&world, &centre);
-        const auto square = [](float from, float to) {
-            const common::CExtendedFloat gap =
-                common::CExtendedFloat(from) - common::CExtendedFloat(to);
-            return gap * gap;
-        };
         entries.push_back(
             {.actor = actor,
-             .distance_squared = ((square(camera.x, world.x) + square(camera.y, world.y)) +
-                                  square(camera.z, world.z))
-                                     .toFloat()});
+             .distance_squared = common::extendedDistanceSquared(camera, world).toFloat()});
     }
     std::ranges::sort(entries, {}, &SDisplayEntry::distance_squared);
     sorted_render_actors_.clear();

@@ -69,7 +69,6 @@ constexpr int kFadingFlags =
     static_cast<int>(common::kRenderTextured | common::kRenderBlend | common::kRenderSmooth |
                      common::kRenderSourceAlpha | common::kRenderDepthTest |
                      common::kRenderDepthWrite | common::kRenderVertexColor);
-constexpr int kModelsOwnFlags = -1;
 
 // A background's corner: on the screen in 16.16, a depth, and its place in the panel texture in
 // 8.24.
@@ -302,7 +301,7 @@ void CInventory::renderItemModel(const SInventoryHud &hud, const SInventoryPanel
         model.prepareForRendering(0.0F, kFadingFlags, renderer, set);
         renderer.processCapturedFaces();
     } else {
-        model.prepareForRendering(0.0F, kModelsOwnFlags, renderer, set);
+        model.prepareForRendering(0.0F, CKeyFramedModelInstance::kModelsOwnFlags, renderer, set);
     }
     renderer.matrixPop();
     renderer.matrixPop();

@@ -10,6 +10,7 @@
 #include "types/classes/CDemonActor.h"
 #include "types/classes/CDemonActorType.h"
 #include "types/classes/CDemonTriangle.h"
+#include "types/classes/CGasMask.h"
 #include "types/classes/CInventory.h"
 #include "types/classes/CKeyActor.h"
 #include "types/classes/CKeys.h"
@@ -62,7 +63,7 @@ void __cdecl core_inv_cpp_CInventory_load_FUN_004c1190(CInventory *this_ptr,_FIL
 void __cdecl core_inv_cpp_CInventory_loadItems_FUN_004c14d0(CInventory *this_ptr);
 void __cdecl core_inv_cpp_CInventory_setupItems_FUN_004c1510(CInventory *this_ptr);
 int __cdecl core_inv_cpp_CInventory_select_FUN_004c1580(CInventory *this_ptr,CDemonActor *actor_ptr);
-CLightGun * __cdecl core_inv_cpp_CInventory_getActiveLightGun_FUN_004c1830(CInventory *this_ptr);
+CGasMask * __cdecl core_inv_cpp_CInventory_getActiveGasMask_FUN_004c1830(CInventory *this_ptr);
 void __cdecl core_inv_cpp_CInventory_updateInventory_FUN_004c1850(CInventory *this_ptr);
 float __cdecl core_inv_cpp_CInventory_calculateTotalBatteryCharge_FUN_004c1b20(CInventory *this_ptr,float max_charge);
 void __cdecl core_inv_cpp_CInventory_updateSelectedWeaponAmmoDisplay_FUN_004c1b90(CInventory *this_ptr,int ammo_type);

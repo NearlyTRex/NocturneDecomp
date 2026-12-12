@@ -2,7 +2,9 @@
 
 #include "common/fwd.h"
 #include "core/fwd.h"
+#include "core/path/path.h"
 #include "engine/fwd.h"
+#include "sound/fwd.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -16,16 +18,18 @@ namespace nocturne::core {
 
 // actor.cpp's shared state: the actor classes missions can name, and the game's random draws.
 // Those come off its sim stream while a sim frame runs and off the CRT's stream outside one; only
-// the sim stream is seeded alike on every machine. The actors it makes find their models, and the
-// events they ask about, in it.
+// the sim stream is seeded alike on every machine. The actors it makes find their models, the
+// events they ask about and run, the set and mission they are in and where they play their
+// sounds, and the path maps they find their way by, in it.
 class CActor {
 public:
     // The most actor classes there can be.
     static constexpr std::size_t kMaxActorTypes = 200;
 
     // Registers the actor classes ported so far.
-    CActor(const CGame &game, common::CWatcomRandom &crt_random, IDeformableModels &models,
-           IKeyFramedModels &keyframed_models, IEventConditions &events);
+    CActor(CGame &game, common::CWatcomRandom &crt_random, IDeformableModels &models,
+           IKeyFramedModels &keyframed_models, IEventConditions &events, IActorSet &set,
+           IActorMission &mission, sound::ISfxPlayer &sfx, IActorSounds &sounds);
 
     // More than kMaxActorTypes is fatal.
     void registerActorClass(const CDemonActorType &type);
@@ -53,14 +57,27 @@ public:
     [[nodiscard]] int getRandomInt(int min_value, int max_value);
     // 1 when a draw from 0 to 1 falls below the threshold.
     [[nodiscard]] int randomChance(float probability_threshold);
+    // The CRT's rand where the simulation draws it: in a sim frame off the sim stream, within
+    // rand's range, so netplay agrees on it; outside one off the CRT's stream.
+    [[nodiscard]] int getSimRand();
 
     [[nodiscard]] IDeformableModels &getModels() const;
     [[nodiscard]] IKeyFramedModels &getKeyFramedModels() const;
     [[nodiscard]] IEventConditions &getEvents() const;
+    // The set the actors are in.
+    [[nodiscard]] IActorSet &getSet() const;
+    // The mission the actors are in.
+    [[nodiscard]] IActorMission &getMission() const;
+    // Where the actors play their sounds.
+    [[nodiscard]] sound::ISfxPlayer &getSfx() const;
+    // Where they play sounds by name.
+    [[nodiscard]] IActorSounds &getSounds() const;
     // Where the game reads its files from.
     [[nodiscard]] const engine::CDosIo &getDosIo() const;
-    // Its options, which some actors follow.
-    [[nodiscard]] const CGame &getGame() const;
+    // Its options, which some actors follow, and its status bars, which characters post.
+    [[nodiscard]] CGame &getGame() const;
+    // The path maps the actors find their way by.
+    [[nodiscard]] CPathMaps &getPathMaps();
 
 private:
     void registerActorClasses();
@@ -69,15 +86,20 @@ private:
     // 0 to 1 from whichever stream is current.
     float drawUnitFloat();
 
-    const CGame &game_;
+    CGame &game_;
     common::CWatcomRandom &crt_random_;
     IDeformableModels &models_;
     IKeyFramedModels &keyframed_models_;
     IEventConditions &events_;
+    IActorSet &set_;
+    IActorMission &mission_;
+    sound::ISfxPlayer &sfx_;
+    IActorSounds &sounds_;
     std::uint32_t random_seed_value_ = 0;
     std::vector<const CDemonActorType *> registrations_;
     // Only the classes the file listed; the rest read as version 1.
     std::unordered_map<const CDemonActorType *, int> saved_versions_;
+    CPathMaps path_maps_{*this};
 };
 
 // From min_value to max_value off the CRT's stream, as getRandomFloatFromRange draws outside a

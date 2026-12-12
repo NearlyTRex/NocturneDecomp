@@ -26,8 +26,10 @@ TEST(CCrossbow, Constructors) {
 
 TEST(CCrossbow, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CCrossbow::process), void (CCrossbow::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CCrossbow::renderOpaque), int (CCrossbow::*)()>);
-    static_assert(std::is_same_v<decltype(&CCrossbow::renderTransparent), int (CCrossbow::*)()>);
+    static_assert(std::is_same_v<decltype(&CCrossbow::renderOpaque),
+                                 int (CCrossbow::*)(const SActorRenderOwners &)>);
+    static_assert(std::is_same_v<decltype(&CCrossbow::renderTransparent),
+                                 int (CCrossbow::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CCrossbow::getActorType),
                                  const CDemonActorType &(CCrossbow::*)() const>);
     static_assert(std::is_same_v<decltype(&CCrossbow::getMuzzlePoint),

@@ -43,6 +43,8 @@ public:
 
     // The most saves listed.
     static constexpr std::size_t kMaxSlots = 128;
+    // The autosave's file in save\, which the game writes by itself.
+    static constexpr std::string_view kAutosaveFile = "AUTO.NOC";
 
     explicit CSaveSlots(const SSaveSlotsOwners &owners);
 
@@ -56,6 +58,14 @@ public:
     // to overwrite once that is confirmed; nothing when backed out. With every slot taken, the new
     // save can't be picked, nor ever the autosave.
     [[nodiscard]] std::optional<std::string> pickSaveSlot(const shape::SPickListOwners &pick_list);
+    // The load list, from save\ as it is now, on the save in play where it is listed; nothing
+    // when backed out, or after an error box when there is no save.
+    [[nodiscard]] std::optional<std::string> pickLoadSlot(const shape::SPickListOwners &pick_list,
+                                                          shape::CEditorTools &editor_tools,
+                                                          std::string_view current_save);
+    // The save in save\ written last, which CONTINUE resumes; the first found of any written at
+    // once. Nothing when there is none.
+    [[nodiscard]] std::optional<std::string> findNewestSave() const;
 
 private:
     struct SKept {

@@ -7,15 +7,15 @@
   "compile_source": "keep.cpp",
   "complexity": {
     "assembly_lines": 1764,
-    "complexity_score": 779,
+    "complexity_score": 775,
     "cross_reference_count": 2,
     "function_call_count": 5,
     "global_count": 15,
     "max_suspect_severity": "clean",
-    "pseudocode_lines": 779,
+    "pseudocode_lines": 775,
     "suspect_count": 0,
     "suspect_types": [],
-    "total_lines": 2543
+    "total_lines": 2539
   },
   "cross_references": [
     {
@@ -244,8 +244,53 @@
   },
   "resolved_suspects": [
     {
+      "description": "Direct stack address reference",
+      "line": 228,
+      "match": "&stack0xfffffef0",
+      "resolution_source": "keep",
+      "severity": "moderate",
+      "text": "if ((CBox *)&stack0xfffffef0 != this_ptr) {",
+      "type": "stack_ref"
+    },
+    {
+      "description": "Direct stack address reference",
+      "line": 233,
+      "match": "&stack0xfffffcbc",
+      "resolution_source": "keep",
+      "severity": "moderate",
+      "text": "if ((CBox *)&stack0xfffffcbc != this_ptr) {",
+      "type": "stack_ref"
+    },
+    {
+      "description": "Direct stack address reference",
+      "line": 241,
+      "match": "&stack0xfffffef0",
+      "resolution_source": "keep",
+      "severity": "moderate",
+      "text": "(&g_CDemonRaytraceInstance,(CVector3f *)&stack0xfffffef0,",
+      "type": "stack_ref"
+    },
+    {
+      "description": "Direct stack address reference",
+      "line": 242,
+      "match": "&stack0xfffffcbc",
+      "resolution_source": "keep",
+      "severity": "moderate",
+      "text": "(CVector3f *)&stack0xfffffcbc,(CVector3f *)&stack0xfffffe0c,(int *)0x0);",
+      "type": "stack_ref"
+    },
+    {
+      "description": "Direct stack address reference",
+      "line": 242,
+      "match": "&stack0xfffffe0c",
+      "resolution_source": "keep",
+      "severity": "moderate",
+      "text": "(CVector3f *)&stack0xfffffcbc,(CVector3f *)&stack0xfffffe0c,(int *)0x0);",
+      "type": "stack_ref"
+    },
+    {
       "description": "Complex pointer cast (int-cast of parenthesized pointer arithmetic)",
-      "line": 157,
+      "line": 257,
       "match": "(CVector3f *)((int)(pCVar14 + 4) +",
       "resolution_source": "keep",
       "severity": "moderate",
@@ -254,7 +299,7 @@
     },
     {
       "description": "Complex pointer cast (int-cast of parenthesized pointer arithmetic)",
-      "line": 158,
+      "line": 258,
       "match": "(CVector3f *)((int)(pCVar16 + 4) +",
       "resolution_source": "keep",
       "severity": "moderate",
@@ -262,8 +307,62 @@
       "type": "pointer_cast"
     },
     {
+      "description": "Direct stack address reference",
+      "line": 264,
+      "match": "&stack0xfffffd04",
+      "resolution_source": "keep",
+      "severity": "moderate",
+      "text": "(&this_ptr->rotation_matrix,(CVector3f *)&stack0xfffffd04,",
+      "type": "stack_ref"
+    },
+    {
+      "description": "Direct stack address reference",
+      "line": 265,
+      "match": "&stack0xfffffce0",
+      "resolution_source": "keep",
+      "severity": "moderate",
+      "text": "(CVector3f *)&stack0xfffffce0);",
+      "type": "stack_ref"
+    },
+    {
+      "description": "Direct stack address reference",
+      "line": 274,
+      "match": "&stack0xfffffd1c",
+      "resolution_source": "keep",
+      "severity": "moderate",
+      "text": "if (&this_ptr->linear_velocity_temp != (CVector3f *)&stack0xfffffd1c) {",
+      "type": "stack_ref"
+    },
+    {
+      "description": "Direct stack address reference",
+      "line": 294,
+      "match": "&stack0xfffffd40",
+      "resolution_source": "keep",
+      "severity": "moderate",
+      "text": "(&this_ptr->rotation_matrix,(CVector3f *)&stack0xfffffd40,",
+      "type": "stack_ref"
+    },
+    {
+      "description": "Direct stack address reference",
+      "line": 304,
+      "match": "&stack0xfffffd7c",
+      "resolution_source": "keep",
+      "severity": "moderate",
+      "text": "(&this_ptr->rotation_matrix,(CVector3f *)&stack0xfffffd7c,pCVar14);",
+      "type": "stack_ref"
+    },
+    {
+      "description": "Direct stack address reference",
+      "line": 337,
+      "match": "&stack0xfffffe84",
+      "resolution_source": "keep",
+      "severity": "moderate",
+      "text": "(&local_420,(CVector3f *)&stack0xfffffe84);",
+      "type": "stack_ref"
+    },
+    {
       "description": "Complex pointer cast",
-      "line": 273,
+      "line": 368,
       "match": "(CMatrix3x3f *)((int)pCVar15",
       "resolution_source": "keep",
       "severity": "moderate",
@@ -271,8 +370,26 @@
       "type": "pointer_cast"
     },
     {
+      "description": "Direct stack address reference",
+      "line": 375,
+      "match": "&stack0xfffffe90",
+      "resolution_source": "keep",
+      "severity": "moderate",
+      "text": "(&this_ptr->rotation_matrix,(CVector3f *)&stack0xfffffe90);",
+      "type": "stack_ref"
+    },
+    {
+      "description": "Direct stack address reference",
+      "line": 386,
+      "match": "&stack0xfffffdf4",
+      "resolution_source": "keep",
+      "severity": "moderate",
+      "text": "(&this_ptr->rotation_matrix,(CVector3f *)&stack0xfffffdf4,",
+      "type": "stack_ref"
+    },
+    {
       "description": "Complex pointer cast (int-cast of parenthesized pointer arithmetic)",
-      "line": 304,
+      "line": 397,
       "match": "(CVector3f *)((int)(pCVar14 + 4) +",
       "resolution_source": "keep",
       "severity": "moderate",
@@ -280,8 +397,107 @@
       "type": "pointer_cast"
     },
     {
+      "description": "Direct stack address reference",
+      "line": 469,
+      "match": "&stack0xfffffe6c",
+      "resolution_source": "keep",
+      "severity": "moderate",
+      "text": "(&this_ptr->rotation_matrix,(CVector3f *)&stack0xfffffe6c,",
+      "type": "stack_ref"
+    },
+    {
+      "description": "Direct stack address reference",
+      "line": 484,
+      "match": "&stack0xfffffec0",
+      "resolution_source": "keep",
+      "severity": "moderate",
+      "text": "if (&stack0xfffffec0 != &stack0xfffffe18) {",
+      "type": "stack_ref"
+    },
+    {
+      "description": "Direct stack address reference",
+      "line": 484,
+      "match": "&stack0xfffffe18",
+      "resolution_source": "keep",
+      "severity": "moderate",
+      "text": "if (&stack0xfffffec0 != &stack0xfffffe18) {",
+      "type": "stack_ref"
+    },
+    {
+      "description": "Direct stack address reference",
+      "line": 529,
+      "match": "&stack0xfffffe78",
+      "resolution_source": "keep",
+      "severity": "moderate",
+      "text": "(&this_ptr->rotation_matrix,(CVector3f *)&stack0xfffffe78,&local_8c);",
+      "type": "stack_ref"
+    },
+    {
+      "description": "Direct stack address reference",
+      "line": 568,
+      "match": "&stack0xffffff08",
+      "resolution_source": "keep",
+      "severity": "moderate",
+      "text": "pCVar14 = (CVector3f *)&stack0xffffff08;",
+      "type": "stack_ref"
+    },
+    {
+      "description": "Direct stack address reference",
+      "line": 575,
+      "match": "&stack0xfffffe3c",
+      "resolution_source": "keep",
+      "severity": "moderate",
+      "text": "pCVar14 = (CVector3f *)&stack0xfffffe3c;",
+      "type": "stack_ref"
+    },
+    {
+      "description": "Direct stack address reference",
+      "line": 584,
+      "match": "&stack0xfffffcc8",
+      "resolution_source": "keep",
+      "severity": "moderate",
+      "text": "if ((CVector3f *)&stack0xfffffcc8 != pCVar14) {",
+      "type": "stack_ref"
+    },
+    {
+      "description": "Direct stack address reference",
+      "line": 602,
+      "match": "&stack0xfffffe30",
+      "resolution_source": "keep",
+      "severity": "moderate",
+      "text": "if (&stack0xfffffe30 != &local_d4) {",
+      "type": "stack_ref"
+    },
+    {
+      "description": "Direct stack address reference",
+      "line": 662,
+      "match": "&stack0xfffffd34",
+      "resolution_source": "keep",
+      "severity": "moderate",
+      "text": "(&this_ptr->rotation_matrix,(CVector3f *)&stack0xfffffd34,",
+      "type": "stack_ref"
+    },
+    {
+      "description": "Direct stack address reference",
+      "line": 663,
+      "match": "&stack0xfffffd10",
+      "resolution_source": "keep",
+      "severity": "moderate",
+      "text": "(CVector3f *)&stack0xfffffd10);",
+      "type": "stack_ref"
+    },
+    {
+      "description": "Direct stack address reference",
+      "line": 665,
+      "match": "&stack0xfffffd10",
+      "resolution_source": "keep",
+      "severity": "moderate",
+      "text": "if ((CVector3f *)&stack0xfffffd10 != pCVar14) {",
+      "type": "stack_ref"
+    },
+    {
       "description": "Complex pointer cast",
-      "line": 686,
+      "line": 696,
       "match": "(int *)((int)local_3d0",
       "resolution_source": "keep",
       "severity": "moderate",
@@ -289,8 +505,44 @@
       "type": "pointer_cast"
     },
     {
+      "description": "Direct stack address reference",
+      "line": 708,
+      "match": "&stack0xfffffea8",
+      "resolution_source": "keep",
+      "severity": "moderate",
+      "text": "(local_3c = iVar11, local_30 = fVar12, &local_380 != &stack0xfffffea8)) {",
+      "type": "stack_ref"
+    },
+    {
+      "description": "Direct stack address reference",
+      "line": 724,
+      "match": "&stack0xfffffd88",
+      "resolution_source": "keep",
+      "severity": "moderate",
+      "text": "(&this_ptr->rotation_matrix,(CVector3f *)&stack0xfffffd88,",
+      "type": "stack_ref"
+    },
+    {
+      "description": "Direct stack address reference",
+      "line": 729,
+      "match": "&stack0xfffffd58",
+      "resolution_source": "keep",
+      "severity": "moderate",
+      "text": "if (&stack0xfffffd58 != (float *)&stack0xfffffde8) {",
+      "type": "stack_ref"
+    },
+    {
+      "description": "Direct stack address reference",
+      "line": 729,
+      "match": "&stack0xfffffde8",
+      "resolution_source": "keep",
+      "severity": "moderate",
+      "text": "if (&stack0xfffffd58 != (float *)&stack0xfffffde8) {",
+      "type": "stack_ref"
+    },
+    {
       "description": "Pointer value `(pCVar14 + 4)` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 157,
+      "line": 257,
       "match": "(int)(pCVar14 + 4)",
       "resolution_source": "keep",
       "severity": "moderate",
@@ -299,7 +551,7 @@
     },
     {
       "description": "Pointer value `(pCVar16 + 4)` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 158,
+      "line": 258,
       "match": "(int)(pCVar16 + 4)",
       "resolution_source": "keep",
       "severity": "moderate",
@@ -308,7 +560,7 @@
     },
     {
       "description": "Pointer value `pCVar15` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 273,
+      "line": 368,
       "match": "(int)pCVar15",
       "resolution_source": "keep",
       "severity": "moderate",
@@ -317,7 +569,7 @@
     },
     {
       "description": "Pointer value `(pCVar14 + 4)` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 304,
+      "line": 397,
       "match": "(int)(pCVar14 + 4)",
       "resolution_source": "keep",
       "severity": "moderate",
@@ -326,7 +578,7 @@
     },
     {
       "description": "Watcom loop-unrolled memcpy (countdown for-loop with the `(uint)bool * -N + M` direction idiom \u2014 Watcom's REP MOVSD lowering fingerprint). Replace the whole loop with memcpy(dst, src, count * stride) or a struct assignment in a .keep.",
-      "line": 272,
+      "line": 367,
       "match": "for (...; != 0; ... + -1)",
       "resolution_source": "keep",
       "severity": "moderate",
@@ -335,16 +587,7 @@
     },
     {
       "description": "Watcom field-by-field struct copy (3 consecutive `dst.field = src.field;` lines). Replace with `dst = src;` or `memcpy(&dst, &src, sizeof(...));` in a .keep \u2014 but only once the run (together with any sibling runs for the same dst/src pair) covers every byte of the struct. Collapsing a run that leaves a gap WIDENS the copy and changes behaviour; see `partial_struct_copy` (\u00a731) for that case.",
-      "line": 130,
-      "match": "field-by-field struct copy",
-      "resolution_source": "keep",
-      "severity": "moderate",
-      "text": "local_344.position.x = (this_ptr->position).x;",
-      "type": "unrolled_memcpy"
-    },
-    {
-      "description": "Watcom field-by-field struct copy (3 consecutive `dst.field = src.field;` lines). Replace with `dst = src;` or `memcpy(&dst, &src, sizeof(...));` in a .keep \u2014 but only once the run (together with any sibling runs for the same dst/src pair) covers every byte of the struct. Collapsing a run that leaves a gap WIDENS the copy and changes behaviour; see `partial_struct_copy` (\u00a731) for that case.",
-      "line": 153,
+      "line": 253,
       "match": "field-by-field struct copy",
       "resolution_source": "keep",
       "severity": "moderate",
@@ -353,7 +596,7 @@
     },
     {
       "description": "Watcom field-by-field struct copy (3 consecutive `dst.field = src.field;` lines). Replace with `dst = src;` or `memcpy(&dst, &src, sizeof(...));` in a .keep \u2014 but only once the run (together with any sibling runs for the same dst/src pair) covers every byte of the struct. Collapsing a run that leaves a gap WIDENS the copy and changes behaviour; see `partial_struct_copy` (\u00a731) for that case.",
-      "line": 208,
+      "line": 306,
       "match": "field-by-field struct copy",
       "resolution_source": "keep",
       "severity": "moderate",
@@ -362,7 +605,7 @@
     },
     {
       "description": "Watcom field-by-field struct copy (3 consecutive `dst.field = src.field;` lines). Replace with `dst = src;` or `memcpy(&dst, &src, sizeof(...));` in a .keep \u2014 but only once the run (together with any sibling runs for the same dst/src pair) covers every byte of the struct. Collapsing a run that leaves a gap WIDENS the copy and changes behaviour; see `partial_struct_copy` (\u00a731) for that case.",
-      "line": 283,
+      "line": 377,
       "match": "field-by-field struct copy",
       "resolution_source": "keep",
       "severity": "moderate",
@@ -371,7 +614,7 @@
     },
     {
       "description": "Watcom field-by-field struct copy (3 consecutive `dst.field = src.field;` lines). Replace with `dst = src;` or `memcpy(&dst, &src, sizeof(...));` in a .keep \u2014 but only once the run (together with any sibling runs for the same dst/src pair) covers every byte of the struct. Collapsing a run that leaves a gap WIDENS the copy and changes behaviour; see `partial_struct_copy` (\u00a731) for that case.",
-      "line": 335,
+      "line": 428,
       "match": "field-by-field struct copy",
       "resolution_source": "keep",
       "severity": "moderate",
@@ -380,7 +623,7 @@
     },
     {
       "description": "Watcom field-by-field struct copy (3 consecutive `dst.field = src.field;` lines). Replace with `dst = src;` or `memcpy(&dst, &src, sizeof(...));` in a .keep \u2014 but only once the run (together with any sibling runs for the same dst/src pair) covers every byte of the struct. Collapsing a run that leaves a gap WIDENS the copy and changes behaviour; see `partial_struct_copy` (\u00a731) for that case.",
-      "line": 472,
+      "line": 531,
       "match": "field-by-field struct copy",
       "resolution_source": "keep",
       "severity": "moderate",
@@ -388,26 +631,8 @@
       "type": "unrolled_memcpy"
     },
     {
-      "description": "Watcom field-by-field struct copy (3 consecutive `dst.field = src.field;` lines). Replace with `dst = src;` or `memcpy(&dst, &src, sizeof(...));` in a .keep \u2014 but only once the run (together with any sibling runs for the same dst/src pair) covers every byte of the struct. Collapsing a run that leaves a gap WIDENS the copy and changes behaviour; see `partial_struct_copy` (\u00a731) for that case.",
-      "line": 542,
-      "match": "field-by-field struct copy",
-      "resolution_source": "keep",
-      "severity": "moderate",
-      "text": "local_344.orientation.x = pCVar14->x;",
-      "type": "unrolled_memcpy"
-    },
-    {
-      "description": "Watcom field-by-field struct copy (3 consecutive `dst.field = src.field;` lines). Replace with `dst = src;` or `memcpy(&dst, &src, sizeof(...));` in a .keep \u2014 but only once the run (together with any sibling runs for the same dst/src pair) covers every byte of the struct. Collapsing a run that leaves a gap WIDENS the copy and changes behaviour; see `partial_struct_copy` (\u00a731) for that case.",
-      "line": 626,
-      "match": "field-by-field struct copy",
-      "resolution_source": "keep",
-      "severity": "moderate",
-      "text": "local_344.scrape_points[0].local_position.x = (pSVar2->local_position).x;",
-      "type": "unrolled_memcpy"
-    },
-    {
       "description": "Watcom cascade constant fill (3 sibling fields chained through prior store of `0.0`). Replace with 3 direct stores of the constant in a .keep.",
-      "line": 187,
+      "line": 287,
       "match": "cascade_constant_fill",
       "resolution_source": "keep",
       "severity": "moderate",
@@ -416,7 +641,7 @@
     },
     {
       "description": "Watcom cascade constant fill (3 sibling fields chained through prior store of `0.0`). Replace with 3 direct stores of the constant in a .keep.",
-      "line": 190,
+      "line": 290,
       "match": "cascade_constant_fill",
       "resolution_source": "keep",
       "severity": "moderate",
@@ -425,7 +650,7 @@
     },
     {
       "description": "Watcom cascade constant fill (3 sibling fields chained through prior store of `0.0`). Replace with 3 direct stores of the constant in a .keep.",
-      "line": 443,
+      "line": 506,
       "match": "cascade_constant_fill",
       "resolution_source": "keep",
       "severity": "moderate",
@@ -434,7 +659,7 @@
     },
     {
       "description": "Watcom cascade constant fill (3 sibling fields chained through prior store of `0.0`). Replace with 3 direct stores of the constant in a .keep.",
-      "line": 594,
+      "line": 624,
       "match": "cascade_constant_fill",
       "resolution_source": "keep",
       "severity": "moderate",
@@ -443,16 +668,25 @@
     },
     {
       "description": "Watcom cascade constant fill (3 sibling fields chained through prior store of `0.0`). Replace with 3 direct stores of the constant in a .keep.",
-      "line": 754,
+      "line": 750,
       "match": "cascade_constant_fill",
       "resolution_source": "keep",
       "severity": "moderate",
       "text": "(this_ptr->angular_velocity).z = 0.0;",
       "type": "unrolled_memset"
+    },
+    {
+      "description": "Tautological address-of guard: `if (... != ...)` comparing a null literal against `&local_d4` is always TRUE (the address of `local_d4` is never null), so the guard never skips its body. Drop the if-wrapper in a .keep, leaving the body unconditional.",
+      "line": 602,
+      "match": "if ((T *)0x0 != &local_d4)",
+      "resolution_source": "keep",
+      "severity": "moderate",
+      "text": "if (&stack0xfffffe30 != &local_d4) {",
+      "type": "tautological_addr_guard"
     },
     {
       "description": "Watcom shadow-pointer walk \u2014 `pCVar14` self-updates via element-arithmetic `(int)(pCVar14 + N) + M`, where `N*sizeof(*pCVar14) + M` equals the larger struct stride being walked (the pointer is typed to a sub-element). Replace `pCVar14->field` reads with direct indexing on the original pointer; drop the shadow init and self-update.",
-      "line": 157,
+      "line": 257,
       "match": "pCVar14 = (T *)((int)(pCVar14 + N) + M)",
       "resolution_source": "keep",
       "severity": "moderate",
@@ -461,7 +695,7 @@
     },
     {
       "description": "Watcom shadow-pointer walk \u2014 `pCVar16` self-updates via element-arithmetic `(int)(pCVar16 + N) + M`, where `N*sizeof(*pCVar16) + M` equals the larger struct stride being walked (the pointer is typed to a sub-element). Replace `pCVar16->field` reads with direct indexing on the original pointer; drop the shadow init and self-update.",
-      "line": 158,
+      "line": 258,
       "match": "pCVar16 = (T *)((int)(pCVar16 + N) + M)",
       "resolution_source": "keep",
       "severity": "moderate",
@@ -470,7 +704,7 @@
     },
     {
       "description": "Watcom shadow-pointer walk \u2014 `pCVar14` self-updates via element-arithmetic `(int)(pCVar14 + N) + M`, where `N*sizeof(*pCVar14) + M` equals the larger struct stride being walked (the pointer is typed to a sub-element). Replace `pCVar14->field` reads with direct indexing on the original pointer; drop the shadow init and self-update.",
-      "line": 304,
+      "line": 397,
       "match": "pCVar14 = (T *)((int)(pCVar14 + N) + M)",
       "resolution_source": "keep",
       "severity": "moderate",
@@ -479,7 +713,7 @@
     },
     {
       "description": "Watcom shadow-pointer walk \u2014 `pCVar14` self-updates via the address of a constant index into itself plus a subfield path, where `N*sizeof(*pCVar14) + offsetof(subfield)` equals the real array stride. Replace `pCVar14->some_field[0]` (or the zero-index access) reads with direct indexing on the original pointer; drop the shadow init and self-update.",
-      "line": 352,
+      "line": 445,
       "match": "pCVar14 = (T *)&pCVar14[N].SUBFIELD",
       "resolution_source": "keep",
       "severity": "moderate",
@@ -488,7 +722,7 @@
     },
     {
       "description": "Watcom shadow-pointer walk \u2014 `local_6c` self-updates via the address of a constant index into itself plus a subfield path, where `N*sizeof(*local_6c) + offsetof(subfield)` equals the real array stride. Replace `local_6c->some_field[0]` (or the zero-index access) reads with direct indexing on the original pointer; drop the shadow init and self-update.",
-      "line": 353,
+      "line": 446,
       "match": "local_6c = (T *)&local_6c[N].SUBFIELD",
       "resolution_source": "keep",
       "severity": "moderate",
@@ -497,7 +731,7 @@
     },
     {
       "description": "Watcom shadow-pointer walk \u2014 `pCVar17` self-updates via the address of a sibling field whose byte offset equals the array stride. Replace `pCVar17->some_field[0]` reads with direct indexing on the original pointer; drop the shadow init and self-update.",
-      "line": 355,
+      "line": 448,
       "match": "pCVar17 = (T *)&(pCVar17->FIELD).SUBFIELD",
       "resolution_source": "keep",
       "severity": "moderate",
@@ -506,7 +740,7 @@
     },
     {
       "description": "Watcom shadow-pointer walk \u2014 `pCVar13` self-updates via the address of a sibling field whose byte offset equals the array stride. Replace `pCVar13->some_field[0]` reads with direct indexing on the original pointer; drop the shadow init and self-update.",
-      "line": 772,
+      "line": 768,
       "match": "pCVar13 = (T *)&(pCVar13->FIELD).SUBFIELD",
       "resolution_source": "keep",
       "severity": "moderate",
@@ -826,7 +1060,7 @@
         "is_param": false,
         "name": "local_344",
         "offset": -836,
-        "size": 600,
+        "size": 604,
         "type": "CBox"
       },
       {

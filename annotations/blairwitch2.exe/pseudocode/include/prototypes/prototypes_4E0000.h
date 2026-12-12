@@ -41,7 +41,7 @@
 void __cdecl core_ladder_cpp_CLadder_setup_FUN_004e0010(CLadder *this_ptr);
 void __cdecl core_ladder_cpp_CLadder_process_FUN_004e0030(CLadder *this_ptr,float delta_time);
 int __cdecl core_ladder_cpp_CLadder_renderOpaque_FUN_004e0040(CLadder *this_ptr);
-CBoundingBox3D * __cdecl core_ladder_cpp_CLadder_getBoundingBox_FUN_004e00d0(CLadder *this_ptr,CBoundingBox3D *out_box);
+CBoundingBox3D * __stack_esi core_ladder_cpp_CLadder_getBoundingBox_FUN_004e00d0(CLadder *this_ptr,CBoundingBox3D *out_box);
 void __cdecl core_ladder_cpp_CLadder_archive_FUN_004e0190(CLadder *this_ptr);
 ECollisionType __cdecl core_ladder_cpp_CLadder_getCollisionType_FUN_004e0210(CLadder *this_ptr,SCollisionInfo *collision_info);
 void __cdecl core_ladder_cpp_CLadder_updatePositionFromMaster_FUN_004e0240(CLadder *this_ptr);
@@ -93,7 +93,7 @@ CDemonActorType * __cdecl core_lightgun_cpp_CLightGun_getActorType_FUN_004e2a10(
 CLightGun * __cdecl core_lightgun_cpp_CLightGun_ctor_FUN_004e2a20(CLightGun *this_ptr);
 int __cdecl core_lightgun_cpp_CLightGun_isVampireType_FUN_004e2ae0(CLightGun *this_ptr);
 void __cdecl core_lightgun_cpp_CLightGun_updateBeamLight_FUN_004e2bf0(CLightGun *this_ptr);
-CVector3f * __cdecl core_lightgun_cpp_CLightGun_getMuzzlePoint_FUN_004e2cc0(CLightGun *this_ptr,CVector3f *out_point);
+CVector3f * __stack_esi core_lightgun_cpp_CLightGun_getMuzzlePoint_FUN_004e2cc0(CLightGun *this_ptr,CVector3f *out_point);
 int __cdecl core_lightgun_cpp_CLightGun_fire_FUN_004e2e70(CLightGun *this_ptr);
 void __cdecl core_lightgun_cpp_CLightGun_process_FUN_004e38d0(CLightGun *this_ptr,float delta_time);
 float __cdecl core_lightgun_cpp_CLightGun_getDamage_FUN_004e3ad0(CLightGun *this_ptr);
@@ -178,7 +178,7 @@ void __cdecl core_marquee_cpp_CMarquee_renderLightBulb_FUN_004e7ff0(CMarquee *th
 int __cdecl core_marquee_cpp_CMarquee_renderTransparent_FUN_004e8180(CMarquee *this_ptr);
 void __cdecl core_marquee_cpp_CMarquee_archive_FUN_004e84a0(CMarquee *this_ptr);
 ECollisionType __cdecl core_marquee_cpp_CMarquee_getCollisionType_FUN_004e8520(CMarquee *this_ptr,SCollisionInfo *collision_info);
-CBoundingBox3D * __cdecl core_marquee_cpp_CMarquee_getBoundingBox_FUN_004e8530(CMarquee *this_ptr,CBoundingBox3D *out_box);
+CBoundingBox3D * __stack_esi core_marquee_cpp_CMarquee_getBoundingBox_FUN_004e8530(CMarquee *this_ptr,CBoundingBox3D *out_box);
 CMarquee * __cdecl core_marquee_cpp_CMarquee_dtor_FUN_004e85b0(CMarquee *this_ptr,uint flags);
 void __cdecl core_marquee_cpp_initializeTrigTables_FUN_004e8620(void);
 void __cdecl core_marquee_cpp_freeTrigTables_FUN_004e86a0(void);

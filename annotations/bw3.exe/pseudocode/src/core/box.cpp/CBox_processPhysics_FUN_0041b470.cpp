@@ -270,10 +270,10 @@ void __cdecl core_box_cpp_CBox_processPhysics_FUN_0041b470(CBox *this_ptr,float 
                        (&g_CDemonRaytraceInstance,(CVector3f *)local_548,(CVector3f *)local_2d8,
                         &local_578,(int *)0x0);
   if (((float)local_2c <= 0.0) || (1.0 <= (float)local_2c)) {
-    this_ptr[1].position.x = -9999.0;
+    this_ptr->ground_height = -9999.0;
   }
   else {
-    this_ptr[1].position.x =
+    this_ptr->ground_height =
          ((float)local_2d8._4_4_ - (float)local_548._4_4_) * (float)local_2c +
          (float)local_548._4_4_;
   }
@@ -287,7 +287,7 @@ void __cdecl core_box_cpp_CBox_processPhysics_FUN_0041b470(CBox *this_ptr,float 
     }
     pCVar5 = (CVector3f *)((int)(pCVar5 + 4) + 4);
     pCVar9 = (CVector3f *)((int)(pCVar9 + 4) + 4);
-  } while (pCVar5 != (CVector3f *)&this_ptr[1].position.z);
+  } while (pCVar5 != (CVector3f *)&this_ptr[1].position.y);
   local_5a8.z = 0.0;
   local_5a8.x = 0.0;
   local_5a8.y = -this_ptr->mass * (float)32;
@@ -482,7 +482,7 @@ void __cdecl core_box_cpp_CBox_processPhysics_FUN_0041b470(CBox *this_ptr,float 
   if (0 < this_ptr->scrape_point_count) {
     local_44 = this_ptr->scrape_points;
     do {
-      if (this_ptr[1].position.x <= local_48->scrape_points[0].transformed_position.y) {
+      if (this_ptr->ground_height <= local_48->scrape_points[0].transformed_position.y) {
         local_388[2] = local_4c->x - local_50->x;
         local_388[3] = local_4c->y - local_50->y;
         local_378 = local_4c->z - local_50->z;
@@ -512,9 +512,9 @@ void __cdecl core_box_cpp_CBox_processPhysics_FUN_0041b470(CBox *this_ptr,float 
         }
         fVar1 = local_48->scrape_points[0].transformed_position.y;
         local_48->scrape_points[0].previous_position.y =
-             this_ptr[1].position.x + (float)0.5;
+             this_ptr->ground_height + (float)0.5;
         fVar2 = local_48->scrape_points[0].previous_position.y;
-        fVar3 = this_ptr[1].position.x;
+        fVar3 = this_ptr->ground_height;
         fVar4 = local_48->scrape_points[0].previous_position.y;
         local_48->scrape_points[0].raytrace_normal.x = 0.0;
         local_48->scrape_points[0].raytrace_normal.y = 1.0;
@@ -1035,7 +1035,7 @@ LAB_0041cd53:
     pCVar8 = this_ptr;
     if (0 < this_ptr->scrape_point_count) {
       do {
-        if (ABS(pCVar8->scrape_points[0].transformed_position.y - this_ptr[1].position.x) <
+        if (ABS(pCVar8->scrape_points[0].transformed_position.y - this_ptr->ground_height) <
             (float)0.10000000000000001) {
           iVar13 = iVar13 + 1;
         }

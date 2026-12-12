@@ -30,7 +30,7 @@ TEST(CFrankenstienMachine, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CFrankenstienMachine::process),
                                  void (CFrankenstienMachine::*)(float)>);
     static_assert(std::is_same_v<decltype(&CFrankenstienMachine::renderOpaque),
-                                 int (CFrankenstienMachine::*)()>);
+                                 int (CFrankenstienMachine::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CFrankenstienMachine::getBoundingBox),
                                  CBoundingBox3D *(CFrankenstienMachine::*)(CBoundingBox3D *)>);
     static_assert(std::is_same_v<decltype(&CFrankenstienMachine::getCollisionType),

@@ -2,19 +2,18 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 52,
-    "complexity_score": 360,
+    "complexity_score": 335,
     "cross_reference_count": 2,
     "function_call_count": 3,
     "global_count": 3,
     "max_suspect_severity": "moderate",
     "pseudocode_lines": 35,
-    "suspect_count": 30,
+    "suspect_count": 28,
     "suspect_types": [
       "negative_offset",
       "pointer_cast",
       "pointer_truncation",
-      "suspect_float",
-      "unrolled_memset"
+      "suspect_float"
     ],
     "total_lines": 87
   },
@@ -199,7 +198,7 @@
       "line": 15,
       "match": "pCVar3[-5].",
       "severity": "mild",
-      "text": "pCVar3[-5].dead = (int)&g_CBodyPartVTable;",
+      "text": "pCVar3[-5].linear_velocity_local.y = (float)&g_CBodyPartVTable;",
       "type": "negative_offset"
     },
     {
@@ -207,7 +206,7 @@
       "line": 17,
       "match": "pCVar3[-5].",
       "severity": "mild",
-      "text": "pCVar3[-5].linear_velocity_temp.y = 0.0;",
+      "text": "pCVar3[-5].angular_velocity.x = 0.0;",
       "type": "negative_offset"
     },
     {
@@ -215,7 +214,7 @@
       "line": 18,
       "match": "pCVar3[-5].",
       "severity": "mild",
-      "text": "pCVar3[-5].linear_velocity_temp.z = 0.0;",
+      "text": "pCVar3[-5].angular_velocity.y = 0.0;",
       "type": "negative_offset"
     },
     {
@@ -223,7 +222,7 @@
       "line": 19,
       "match": "pCVar3[-5].",
       "severity": "mild",
-      "text": "pCVar3[-5].linear_momentum.x = 0.0;",
+      "text": "pCVar3[-5].angular_velocity.z = 0.0;",
       "type": "negative_offset"
     },
     {
@@ -231,7 +230,7 @@
       "line": 20,
       "match": "pCVar3[-5].",
       "severity": "mild",
-      "text": "pCVar3[-5].linear_momentum.y = 0.0;",
+      "text": "pCVar3[-5].angular_velocity_temp.x = 0.0;",
       "type": "negative_offset"
     },
     {
@@ -239,7 +238,7 @@
       "line": 21,
       "match": "pCVar3[-5].",
       "severity": "mild",
-      "text": "pCVar3[-5].linear_momentum.z = 0.0;",
+      "text": "pCVar3[-5].angular_velocity_temp.y = 0.0;",
       "type": "negative_offset"
     },
     {
@@ -247,7 +246,7 @@
       "line": 22,
       "match": "pCVar3[-5].",
       "severity": "mild",
-      "text": "pCVar3[-5].angular_velocity.x = 0.0;",
+      "text": "pCVar3[-5].angular_velocity_temp.z = 0.0;",
       "type": "negative_offset"
     },
     {
@@ -255,7 +254,7 @@
       "line": 23,
       "match": "pCVar3[-5].",
       "severity": "mild",
-      "text": "pCVar3[-5].angular_velocity.y = 0.0;",
+      "text": "pCVar3[-5].angular_momentum.x = 0.0;",
       "type": "negative_offset"
     },
     {
@@ -263,7 +262,7 @@
       "line": 24,
       "match": "pCVar3[-5].",
       "severity": "mild",
-      "text": "pCVar3[-5].linear_velocity.x = 0.0;",
+      "text": "pCVar3[-5].linear_velocity_local.z = 0.0;",
       "type": "negative_offset"
     },
     {
@@ -271,7 +270,7 @@
       "line": 25,
       "match": "pCVar3[-5].",
       "severity": "mild",
-      "text": "pCVar3[-5].scrape_points[3].previous_position.z = 0.0;",
+      "text": "pCVar3[-5].scrape_points[4].local_position.x = 0.0;",
       "type": "negative_offset"
     },
     {
@@ -279,7 +278,7 @@
       "line": 26,
       "match": "pCVar3[-5].",
       "severity": "mild",
-      "text": "pCVar3[-5].scrape_points[3].previous_position.y = pCVar3[-5].scrape_points[3].previous_position.z;",
+      "text": "pCVar3[-5].scrape_points[3].raytrace_normal.z = pCVar3[-5].scrape_points[4].local_position.x;",
       "type": "negative_offset"
     },
     {
@@ -287,7 +286,7 @@
       "line": 26,
       "match": "pCVar3[-5].",
       "severity": "mild",
-      "text": "pCVar3[-5].scrape_points[3].previous_position.y = pCVar3[-5].scrape_points[3].previous_position.z;",
+      "text": "pCVar3[-5].scrape_points[3].raytrace_normal.z = pCVar3[-5].scrape_points[4].local_position.x;",
       "type": "negative_offset"
     },
     {
@@ -295,7 +294,7 @@
       "line": 27,
       "match": "pCVar3[-5].",
       "severity": "mild",
-      "text": "pCVar3[-5].scrape_points[3].previous_position.x = pCVar3[-5].scrape_points[3].previous_position.y;",
+      "text": "pCVar3[-5].scrape_points[3].raytrace_normal.y = pCVar3[-5].scrape_points[3].raytrace_normal.z;",
       "type": "negative_offset"
     },
     {
@@ -303,7 +302,7 @@
       "line": 27,
       "match": "pCVar3[-5].",
       "severity": "mild",
-      "text": "pCVar3[-5].scrape_points[3].previous_position.x = pCVar3[-5].scrape_points[3].previous_position.y;",
+      "text": "pCVar3[-5].scrape_points[3].raytrace_normal.y = pCVar3[-5].scrape_points[3].raytrace_normal.z;",
       "type": "negative_offset"
     },
     {
@@ -311,7 +310,7 @@
       "line": 28,
       "match": "pCVar3[-3].",
       "severity": "mild",
-      "text": "pCVar3[-3].scrape_points[4].local_position.x = 0.0;",
+      "text": "pCVar3[-3].scrape_points[4].transformed_position.x = 0.0;",
       "type": "negative_offset"
     },
     {
@@ -319,7 +318,7 @@
       "line": 29,
       "match": "pCVar3[-5].",
       "severity": "mild",
-      "text": "pCVar3[-5].scrape_points[3].raytrace_intersection = 0.0;",
+      "text": "pCVar3[-5].scrape_points[4].local_position.y = 0.0;",
       "type": "negative_offset"
     },
     {
@@ -327,7 +326,7 @@
       "line": 30,
       "match": "pCVar3[-1].",
       "severity": "mild",
-      "text": "pCVar3[-1].scrape_points[7].raytrace_intersection = 5.0;",
+      "text": "pCVar3[-1].scrape_points[7].raytrace_normal.x = 5.0;",
       "type": "negative_offset"
     },
     {
@@ -335,7 +334,7 @@
       "line": 31,
       "match": "pCVar3[-1].",
       "severity": "mild",
-      "text": "pCVar3[-1].scrape_points[7].previous_position.z = 0.0;",
+      "text": "pCVar3[-1].scrape_points[7].raytrace_intersection = 0.0;",
       "type": "negative_offset"
     },
     {
@@ -343,7 +342,7 @@
       "line": 32,
       "match": "pCVar3[-1].",
       "severity": "mild",
-      "text": "pCVar3[-1].scrape_points[7].raytrace_normal.x = 9.18341e-41;",
+      "text": "pCVar3[-1].scrape_points[7].raytrace_normal.y = 9.18341e-41;",
       "type": "negative_offset"
     },
     {
@@ -351,7 +350,7 @@
       "line": 32,
       "match": "9.18341e-41",
       "severity": "mild",
-      "text": "pCVar3[-1].scrape_points[7].raytrace_normal.x = 9.18341e-41;",
+      "text": "pCVar3[-1].scrape_points[7].raytrace_normal.y = 9.18341e-41;",
       "type": "suspect_float"
     },
     {
@@ -359,7 +358,7 @@
       "line": 34,
       "match": "pCVar3[-1].",
       "severity": "mild",
-      "text": "pCVar3[-1].scrape_points[7].raytrace_normal.y = 0.0;",
+      "text": "pCVar3[-1].scrape_points[7].raytrace_normal.z = 0.0;",
       "type": "negative_offset"
     },
     {
@@ -367,7 +366,7 @@
       "line": 35,
       "match": "pCVar3[-1].",
       "severity": "mild",
-      "text": "pCVar3[-1].scrape_points[7].raytrace_normal.z = 0.0;",
+      "text": "pCVar3[-1].is_valid = 0;",
       "type": "negative_offset"
     },
     {
@@ -375,7 +374,7 @@
       "line": 36,
       "match": "pCVar3[-1].",
       "severity": "mild",
-      "text": "pCVar3[-1].is_valid = 0;",
+      "text": "pCVar3[-1].ground_height = 0.0;",
       "type": "negative_offset"
     },
     {
@@ -383,7 +382,7 @@
       "line": 37,
       "match": "pCVar3[-6].",
       "severity": "mild",
-      "text": "return (CBodyPart *)&pCVar3[-6].scrape_points[2].raytrace_intersection;",
+      "text": "return (CBodyPart *)&pCVar3[-6].scrape_points[3].local_position.z;",
       "type": "negative_offset"
     },
     {
@@ -401,22 +400,6 @@
       "severity": "moderate",
       "text": "pCVar3 = core_box_cpp_CBox_ctor_FUN_0041ad40((CBox *)((int)pvVar2 + 0x580));",
       "type": "pointer_truncation"
-    },
-    {
-      "description": "Pointer value `&g_CBodyPartVTable` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 15,
-      "match": "(int)&g_CBodyPartVTable",
-      "severity": "moderate",
-      "text": "pCVar3[-5].dead = (int)&g_CBodyPartVTable;",
-      "type": "pointer_truncation"
-    },
-    {
-      "description": "Watcom cascade constant fill (3 sibling fields chained through prior store of `0.0`). Replace with 3 direct stores of the constant in a .keep.",
-      "line": 25,
-      "match": "cascade_constant_fill",
-      "severity": "moderate",
-      "text": "pCVar3[-5].scrape_points[3].previous_position.z = 0.0;",
-      "type": "unrolled_memset"
     }
   ],
   "vtable_info": {

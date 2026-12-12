@@ -1,10 +1,14 @@
 #include "core/ammo/ammo.h"
 
 #include "core/actor/actor.h"
+#include "core/actor/actor_functions.h"
 #include "core/actor/actorarchive.h"
 #include "core/actor/demonactortype.h"
 #include "core/actor/notported.h"
 #include "core/ammo/ammotype.h"
+#include "core/box/boundingbox3d.h"
+#include "core/boxactor/boxpickuptype.h"
+#include "core/dmodel/keyframedmodel.h"
 #include "core/dmodel/keyframedmodelinstance.h"
 
 #include <algorithm>
@@ -72,7 +76,7 @@ constinit const CDemonActorType CAmmo::kType =
     makeActorType("CAmmo", &CDemonActor::kType, &CAmmo::create, kVersion);
 
 // nocedit 0x00410dc0
-CAmmo::CAmmo(CActor &classes) : model_(classes.getKeyFramedModels()) {
+CAmmo::CAmmo(CActor &classes) : CDemonActor(classes), model_(classes.getKeyFramedModels()) {
     model_.setModelName("bullet.kfm");
 }
 
@@ -163,20 +167,34 @@ void CAmmo::process(float /*delta_time*/) {
     notPorted("process");
 }
 
-int CAmmo::renderOpaque() {
-    notPorted("renderOpaque");
+// deferred: bw3's frame, turning as time passes, with BW3's anim_frame field and its
+//   CAmmo::process
+// nocedit 0x00410e80
+// bw1 0x0040dc80
+// bw2 0x0040e0f0
+int CAmmo::renderOpaque(const SActorRenderOwners &owners) {
+    return static_cast<int>(renderModelIfBoxVisible(model_, 0.0F, owners));
 }
 
-CBoundingBox3D *CAmmo::getBoundingBox(CBoundingBox3D * /*out_box*/) {
-    notPorted("getBoundingBox");
+// nocedit 0x00410ef0
+// bw1 0x0040dd00
+// bw2 0x0040e170
+// bw3 0x0040dfc0
+CBoundingBox3D *CAmmo::getBoundingBox(CBoundingBox3D *out_box) {
+    *out_box = model_.getModelPtr().getFrameBounds().front();
+    return out_box;
 }
 
 ECollisionType CAmmo::getCollisionType(SCollisionInfo * /*collision_info*/) {
     notPorted("getCollisionType");
 }
 
-int CAmmo::canPickup(CDemonActor * /*picker*/) {
-    notPorted("canPickup");
+// deferred: bw3's 5, used as it is picked up, for mana and bullets, with BW3's ammunition
+// nocedit 0x004111c0
+// bw1 0x0040dfe0
+// bw2 0x0040e490
+int CAmmo::canPickup(CDemonActor *picker) {
+    return isOfClass(picker, "CHero") ? std::to_underlying(EBoxPickupType::kInventory) : 0;
 }
 
 } // namespace nocturne::core

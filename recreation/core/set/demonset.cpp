@@ -113,8 +113,11 @@ std::span<CDemonActor *const> CDemonSet::getActors() const {
     return actors_;
 }
 
+// The original kept the last draw order, whose actors a cleared mission had freed, and drew them
+// with the next mission's first camera.
 void CDemonSet::setActors(std::vector<CDemonActor *> actors) {
     actors_ = std::move(actors);
+    sorted_render_actors_.clear();
 }
 
 std::span<const C3DSCamera> CDemonSet::getCameras() const {

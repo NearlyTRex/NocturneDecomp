@@ -9,6 +9,7 @@
 #include "types/classes/CCharacter.h"
 #include "types/classes/CDemonActor.h"
 #include "types/classes/CDemonActorType.h"
+#include "types/classes/CGasMask.h"
 #include "types/classes/CGoggles.h"
 #include "types/classes/CHighPriestOfGardath.h"
 #include "types/classes/CHotDemon.h"
@@ -148,7 +149,7 @@ void __cdecl core_inv_cpp_CInventory_load_FUN_004f97a0(CInventory *this_ptr,_FIL
 void __cdecl core_inv_cpp_CInventory_loadItems_FUN_004f9ae0(CInventory *this_ptr);
 void __cdecl core_inv_cpp_setupItems_FUN_004f9b20(CInventory *this_ptr);
 int __cdecl core_inv_cpp_CInventory_select_FUN_004f9bd0(CInventory *this_ptr,CDemonActor *actor_ptr);
-CLightGun * __cdecl core_inv_cpp_CInventory_getActiveLightGun_FUN_004f9ed0(CInventory *this_ptr);
+CGasMask * __cdecl core_inv_cpp_CInventory_getActiveGasMask_FUN_004f9ed0(CInventory *this_ptr);
 CGoggles * __cdecl core_inv_cpp_CInventory_getActiveGoggles_FUN_004f9ef0(CInventory *this_ptr);
 void __cdecl core_inv_cpp_CInventory_updateInventory_FUN_004f9f10(CInventory *this_ptr);
 float __cdecl core_inv_cpp_CInventory_calculateTotalBatteryCharge_FUN_004fa470(CInventory *this_ptr,float max_charge);
@@ -200,7 +201,7 @@ CLadder * __cdecl core_ladder_cpp_CLadder_ctor_FUN_004fd330(CLadder *this_ptr);
 void __cdecl core_ladder_cpp_CLadder_setup_FUN_004fd3e0(CLadder *this_ptr);
 void __cdecl core_ladder_cpp_CLadder_process_FUN_004fd400(CLadder *this_ptr,float delta_time);
 int __cdecl core_ladder_cpp_CLadder_renderOpaque_FUN_004fd410(CLadder *this_ptr);
-CBoundingBox3D * __cdecl core_ladder_cpp_CLadder_getBoundingBox_FUN_004fd4a0(CLadder *this_ptr,CBoundingBox3D *out_box);
+CBoundingBox3D * __stack_esi core_ladder_cpp_CLadder_getBoundingBox_FUN_004fd4a0(CLadder *this_ptr,CBoundingBox3D *out_box);
 void __cdecl core_ladder_cpp_CLadder_archive_FUN_004fd560(CLadder *this_ptr);
 ECollisionType __cdecl core_ladder_cpp_CLadder_getCollisionType_FUN_004fd5e0(CLadder *this_ptr,SCollisionInfo *collision_info);
 void __cdecl core_ladder_cpp_CLadder_updatePositionFromMaster_FUN_004fd610(CLadder *this_ptr);

@@ -89,7 +89,7 @@ void __cdecl core_bugs_cpp_CBugs_attackSwarmTarget_FUN_00422570(CBugs *this_ptr,
       pCStack_18 = &(this_ptr->base).base.base.location;
       iVar4 = core_path_cpp_CPathMap_findPathWithRetry_FUN_0050c680
                         (this_ptr_01,&pCStack_18->position,&CStack_b8,
-                         (this_ptr->base).base.base.direction_hint);
+                         (this_ptr->base).base.base.set_list_index);
       if (iVar4 != 0) {
         core_dirmat_cpp_CMatrix3x3f_buildRotationMatrix_FUN_0045b550(&CStack_ec,&CStack_b8);
         CStack_ac.z = 6.0f * delta_time;

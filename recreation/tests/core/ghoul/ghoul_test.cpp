@@ -7,6 +7,7 @@
 #include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/core/testfieldsarchive.h"
+#include "tests/mocks/core/testhero.h"
 
 #include <gtest/gtest.h>
 
@@ -134,12 +135,49 @@ TEST_F(CGhoulArchiveTest, AVersionOneGhoulHasItsSpeedAndModel) {
     EXPECT_EQ(ghoul_.getLivesLeft(), lives);
 }
 
+// A ghoul at the origin over ground two below, as its first frame finds it.
+class CGhoulProcessTest : public ::testing::Test {
+protected:
+    CGhoulProcessTest() {
+        classes_.getSet().setGround(-2.0F, nullptr, {.y = 1.0F});
+        classes_.getMission().setHeroes({&hero_});
+    }
+
+    CTestClasses classes_;
+    CGhoul ghoul_{classes_.get()};
+    CTestHero hero_{classes_.get()};
+};
+
+TEST_F(CGhoulProcessTest, AGhoulMovesForAHeroFiftyByAHundred) {
+    EXPECT_EQ(ghoul_.getDetectionRange().min, 50.0F);
+    EXPECT_EQ(ghoul_.getDetectionRange().max, 100.0F);
+}
+
+// Its ground is looked for three quarters of a unit about it.
+TEST_F(CGhoulProcessTest, AGhoulWithNoHeroNearWaitsHavingFoundItsGround) {
+    hero_.setLocation({.position = {.x = 100.0F}});
+    ghoul_.process(0.1F);
+    ASSERT_EQ(classes_.getSet().getGroundProbes().size(), 1U);
+    EXPECT_EQ(classes_.getSet().getGroundProbes()[0].radius, 0.75F);
+    EXPECT_EQ(ghoul_.getGroundHeight(), -2.0F);
+    EXPECT_FALSE(ghoul_.isOnGround());
+}
+
+TEST_F(CGhoulProcessTest, AGhoulWithAHeroFiftyAboveWaits) {
+    hero_.setLocation({.position = {.y = 50.5F}});
+    ghoul_.process(0.1F);
+    EXPECT_EQ(ghoul_.getGroundHeight(), -2.0F);
+}
+
+TEST_F(CGhoulProcessTest, AGhoulWithAHeroNearMovesOn) {
+    hero_.setLocation({.position = {.x = 99.0F, .y = 50.0F}});
+    expectEachQuitsNotPorted("CGhoul", {{"process", [&] { ghoul_.process(0.1F); }}});
+}
+
 TEST(CGhoul, TheFunctionsNotPortedYetQuit) {
     CTestClasses classes;
     CGhoul ghoul(classes.get());
     const NotPortedCalls calls = {
-        {"process", [&] { ghoul.process(0.0F); }},
-        {"getTargetPoints", [&] { static_cast<void>(ghoul.getTargetPoints(nullptr)); }},
         {"processDamage", [&] { ghoul.processDamage(nullptr); }},
         {"canBeAttracted", [&] { static_cast<void>(ghoul.canBeAttracted(nullptr)); }},
         {"getTargetPoint", [&] { static_cast<void>(ghoul.getTargetPoint(nullptr)); }},

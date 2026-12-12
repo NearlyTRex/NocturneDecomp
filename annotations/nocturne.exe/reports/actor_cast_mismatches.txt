@@ -14,7 +14,7 @@ SUMMARY
 ----------------------------------------------------------------------------------------------------
 
   Total resolution calls found:  271
-  Type mismatches found:         125
+  Type mismatches found:         124
   Unresolved (indirect variable): 14
 
   Calls by function:
@@ -52,7 +52,6 @@ SUMMARY
     CWayPoint                 1 mismatches
     CVehicle                  1 mismatches
     CGun                      1 mismatches
-    CGasMask                  1 mismatches
     CGabriella                1 mismatches
     CHeroPlaceholder          1 mismatches
     CElephantGun              1 mismatches
@@ -66,7 +65,6 @@ SUMMARY
     CDemonActor               105 times (should be: CActorDestination, CAmmo, CBaronWeapon, CBatman, CBattery, CBoxActor, CCharacter, CCrate, CDraculaBride, CDynamite, CElephantGun, CEnemy, CFilmReel, CFlame, CFrankenstienMachine, CGabriella, CGlass, CGun, CHealthItem, CHero, CHeroPlaceholder, CKeyActor, CLightActor, CLightGun, CMelee, CMobster, CStranger, CTommyGun, CTrap, CTrigger, CVehicle, CWaterActor, CWayPoint, CWeapon)
     CCharacter                13 times (should be: CDynamite, CEnemy, CTVBat, CWeapon)
     CDemonSet                 2 times (should be: CCharacter)
-    CLightGun                 1 times (should be: CGasMask)
     CEnemy                    1 times (should be: CHero)
     CDeformableModelInstance  1 times (should be: CSpike)
     CFlameCan                 1 times (should be: CGlass)
@@ -428,11 +426,7 @@ DETAILED FINDINGS
   core/inv.cpp/CInventory_select_FUN_004c1580.cpp
 --------------------------------------------------------------------------------
 
-  Line 36: castToClassHash()
-    Expected class: CGasMask             (CGasMask -> CDemonActor)
-    Actual cast:    CLightGun            (CLightGun -> CWeapon -> CDemonActor)
-
-  Line 45: castToClassHash()
+  Line 44: castToClassHash()
     Expected class: CBoxActor            (CBoxActor -> CDemonActor)
     Actual cast:    CDemonActor          (CDemonActor)
 

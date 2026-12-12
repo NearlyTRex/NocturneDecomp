@@ -28,7 +28,8 @@ TEST(CDraculaBride, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CDraculaBride::setup), void (CDraculaBride::*)()>);
     static_assert(
         std::is_same_v<decltype(&CDraculaBride::process), void (CDraculaBride::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CDraculaBride::renderOpaque), int (CDraculaBride::*)()>);
+    static_assert(std::is_same_v<decltype(&CDraculaBride::renderOpaque),
+                                 int (CDraculaBride::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CDraculaBride::getCollisionType),
                                  ECollisionType (CDraculaBride::*)(SCollisionInfo *)>);
     static_assert(std::is_same_v<decltype(&CDraculaBride::getTargetPoints),

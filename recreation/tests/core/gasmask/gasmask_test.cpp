@@ -27,7 +27,8 @@ TEST(CGasMask, Constructors) {
 TEST(CGasMask, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CGasMask::setup), void (CGasMask::*)()>);
     static_assert(std::is_same_v<decltype(&CGasMask::process), void (CGasMask::*)(float)>);
-    static_assert(std::is_same_v<decltype(&CGasMask::renderOpaque), int (CGasMask::*)()>);
+    static_assert(std::is_same_v<decltype(&CGasMask::renderOpaque),
+                                 int (CGasMask::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CGasMask::getBoundingBox),
                                  CBoundingBox3D *(CGasMask::*)(CBoundingBox3D *)>);
     static_assert(std::is_same_v<decltype(&CGasMask::getCollisionType),

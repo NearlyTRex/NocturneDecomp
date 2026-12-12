@@ -38,8 +38,8 @@ named under it, `[hud.health_bar]` in `hud`, so a table's name says where it is 
 where it sits in the games' files, which are laid out in the same order. A table a package
 leaves out is Nocturne's.
 
-When several packages set these, a scalar takes the last value set, stories and loading screens
-merge by id, and labels and translations merge per key.
+When several packages set these, a scalar takes the last value set, stories, loading screens and
+act stats layouts merge by id, sets by name, and labels and translations merge per key.
 
 ### The game
 
@@ -57,12 +57,13 @@ merge by id, and labels and translations merge per key.
 | `[menu.backdrop.figure_scene]` | A still backdrop with animated models before a fixed camera, and the title animation; the backdrop and models are optional |
 | `[menu.backdrop.tiled_scroll]` | A picture tiled and scrolling, a picture over it fading in and out, and an overlay |
 | `[menu.credits]` | Credits text, image and music, and in `[menu.credits.column_scroll]`, `[menu.credits.fade_loop]` or `[menu.credits.two_column]` how they scroll and look |
+| `[menu.act_stats.<id>]` | A layout of the act's stats, shown over `image` as a mission that chains on loads the next, by the id a set names it by (`sets`, below): `lines`, the stats in order, each `"time"` (the act's play time), `"kills"` (its body count), `"total_time"` or `"total_kills"` (the game's so far, the act's added), the act's time then its kills when left out; the column they are centred in (`column_left`, `column_right`, from `top`), `wrap_width`, `font` and colours, and where "Press any key to continue..." ends (`prompt_right`, `prompt_foot`). Nocturne's, BW1's and BW3's `standard`, and their `total` for a finished act (`[features.finished_act]`), are the same; BW2 has only `total`, over `test_logo`. A mod's layout with an id taken replaces it |
 | `[menu.startup]` | The picture and "Loading..." label while the game starts, and the opening movie. An optional `min_seconds` (0 to 60) keeps the loading screen up at least that long, so a quick load still shows it |
 | `[menu]` and its other tables | Where the menus sit and how they look: alignment, a point per main-menu line, colours, fonts, spacing, glow, a drop copy under each line, each page's top, where the copyright and build line go, calibration, slider, sound page, music and attract movies |
 
 Each still picture's table (`[menu.startup]`, `[[stories.loading]]`,
 `[menu.backdrop.figure_scene]`, `[menu.backdrop.tiled_scroll]`, `[menu.credits]`,
-`[menu.calibration]`) says how it fills a wide screen: `fit = "keep_aspect"` with an optional
+`[menu.act_stats.<id>]`, `[menu.calibration]`) says how it fills a wide screen: `fit = "keep_aspect"` with an optional
 `anchor = "centre" | "left" | "right"`, or `fit = "stretch"`. What stands on the picture, such as
 BW1's figures or the credits' lines, moves with it. A footer line's `edge = "backdrop"` keeps it
 in the title picture's corner.
@@ -138,6 +139,34 @@ two axes, and BW2's axes, melee weapon and cross.
 | `[features.difficulty]` | The puzzle and combat difficulty: `options`, the gameplay page's lines for them (BW1's alone) |
 | `[features.script]` | The mission script: `steps_per_frame`, from 1 to 100000, the most steps a frame's run takes before the script warns of a loop (Nocturne's and BW2's 201, BW1's and BW3's 1551) |
 | `[features.death]` | A dead hero's wait: `fades`, whether the screen closes on the hero four seconds after the death and ends the session, as Enter does at any time (Nocturne's, BW1's and BW3's; BW2's waits for Enter alone) |
+| `[features.next_mission]` | Going on to a mission the last one chained to, after a set missions don't start from (`sets`, below): `continue`, what the started mission waits for, `"key"` (a key, under the prompt when the set shows the act's stats; Nocturne's and the default), `"release"` (the keys held let go; BW2's) or `"none"` (BW1's and BW3's) |
+| `[features.automap]` | A map of the set's raytrace grid that fills in, cube by cube, as the hero sees it, and is kept in the save; without the table the game has none (Nocturne's alone, measured against its castle). Every key is needed, in world units but the last: `reveal_radius`, how far across the ground a cube is seen (22); `eye_height`, how far above the feet sight lines start (5); `cell_pullback`, how far short of a cube's middle a sight line stops, so it ends on the face turned to the hero rather than inside the wall the cube holds (5.5); `band_below` and `band_above`, the storey the hero is on, below and above the feet, as far up and down as a cube is seen (2 and 11); and `completion_percent`, from 1 to 100, the share of the cubes holding walls seen past which the whole map shows (75). The distances run from 0 to 1000 |
+| `[features.flame]` | The flames missions place: `torch_sound`, the sound a torch plays while it draws its corona, without its pitch (Nocturne's, BW1's and BW2's `torch.wav`, BW3's `env-torch.wav`; the default is `torch.wav`) |
+| `[features.finished_act]` | The end of an act a script ends with `finishedAct()` or `rollCredits()`, once the missions are over: `act_stats`, the id of the `[menu.act_stats.<id>]` layout the game's stats so far show in until a key (every game's `total`; BW2's over `test_logo`). After `finishedAct()` the stats show. After `rollCredits()`, in order: "To be continued..." when the table has a `[features.finished_act.to_be_continued]` table, for its `seconds` (more than 0, at most 60), centred on the screen in the layout's font, colours and scale (Nocturne's 5); the credits; then the stats when `stats_after_credits = true` (BW2's and BW3's). Both need `act_stats`. Without the table, or with a layout no package has, the act's time and body count are still added to the game's but nothing shows |
+
+### `sets`: what each set is in the game's terms
+
+A set's file is the level designer's: its geometry, places, speeds and sounds (`docs/formats/set.md`).
+What the set means to the game, whatever its geometry, is here, in a table named by the set
+file's stem in any case, `[sets.hq]` for `HQ.SET`; `[sets.default]` is for the sets without
+their own.
+
+| Key | What it sets |
+|---|---|
+| `act_stats` | When a mission that ends in the set chains to another: the id of the `[menu.act_stats.<id>]` layout the act's stats show in as the next one loads, or `false` for a place missions start from, as Nocturne's headquarters is (the original checked for its geometry, `hq.geo`): no stats, the next mission loading behind its loading screen's second picture and going straight on |
+
+```toml
+[sets.default]
+act_stats = "standard"
+
+[sets.hq]
+act_stats = false
+```
+
+Nocturne's headquarters starts missions; BW1's, HQBW, shows the stats as its game did, since
+the original's check names Nocturne's geometry. BW2 has no sets: after every set it loads and
+waits as any other but shows no stats, and doesn't add each act's time and kills to the game's. A
+layout no package has shows no stats, and is noted.
 
 ### `weapons`: the weapons the game knows
 

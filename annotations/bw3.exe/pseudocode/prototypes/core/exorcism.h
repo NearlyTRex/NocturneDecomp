@@ -35,7 +35,7 @@ float __cdecl CExorcism::getDamage(CExorcism *this_ptr);
 
 // Original: core_exorcism.cpp_CExorcism_getMuzzlePoint_FUN_0048b5d0
 // Address: 0048b5d0
-CVector3f * __cdecl CExorcism::getMuzzlePoint(CExorcism *this_ptr,CVector3f *out_point);
+CVector3f * __stack_esi CExorcism::getMuzzlePoint(CExorcism *this_ptr,CVector3f *out_point);
 
 // Original: core_exorcism.cpp_CExorcism_setWeaponState_FUN_0048b640
 // Address: 0048b640
