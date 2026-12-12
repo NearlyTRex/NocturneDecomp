@@ -153,6 +153,39 @@ def build_pe(imports = None, exports = None, resources = None, pe32_plus = True,
     return bytes(image) + raw
 
 
+def _pad4(blob):
+    return blob + b"\0" * (-len(blob) % 4)
+
+
+# One VS_VERSIONINFO block: its key, its value (text is counted in characters) and its children
+def version_block(key, value = b"", text = False, children = ()):
+    body = bytearray(struct.pack("<HHH", 0, len(value) // 2 if text else len(value), 1 if text else 0))
+    body += key.encode("utf-16-le") + b"\0\0"
+    body = bytearray(_pad4(bytes(body)) + value)
+    for child in children:
+        body = bytearray(_pad4(bytes(body)) + child)
+    struct.pack_into("<H", body, 0, len(body))
+    return bytes(body)
+
+
+def version_text(text):
+    return text.encode("utf-16-le") + b"\0\0"
+
+
+# A version resource: a fixed file version (four numbers) when given, then a string table with
+# the given strings, and a VarFileInfo block as linkers write one
+def version_resource(fixed = None, strings = None):
+    value = b""
+    if fixed is not None:
+        high, low = (fixed[0] << 16) | fixed[1], (fixed[2] << 16) | fixed[3]
+        value = struct.pack("<13I", 0xFEEF04BD, 0x10000, high, low, high, low, *[0] * 7)
+    entries = [version_block(name, version_text(text), text = True) for name, text in (strings or {}).items()]
+    table = version_block("040904b0", children = entries)
+    children = [version_block("VarFileInfo", children = [version_block("Translation", b"\x09\x04\xb0\x04")]),
+                version_block("StringFileInfo", children = [table])]
+    return version_block("VS_VERSION_INFO", value, children = children)
+
+
 def write_pe(path, **kwargs):
     path.write_bytes(build_pe(**kwargs))
     return path

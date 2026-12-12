@@ -192,8 +192,8 @@ TEST(ReleaseCatalog, TheCompiledInCatalogueKnowsTheEnglishRelease) {
     // Nocturne first, so it wins a tie in recognising an install
     ASSERT_FALSE(catalog->empty());
     const SRelease &english = catalog->front();
-    EXPECT_EQ(english.id, "1999-en-nocturne");
-    EXPECT_EQ(english.name, "Nocturne (1999, English)");
+    EXPECT_EQ(english.id, "1999-en-nocturne-1.00.52");
+    EXPECT_EQ(english.name, "Nocturne (1999, English, v1.00.52)");
     EXPECT_EQ(english.required, std::vector<std::string>{"STARTUP.POD"});
     EXPECT_EQ(english.pods.size(), 41U);
     EXPECT_THAT(english.pods,
@@ -223,7 +223,8 @@ TEST(ReleaseCatalog, LoadingTheCatalogueGivesItsReleasesAndABrokenOneIsFatal) {
     for (const SRelease &release : releases) {
         EXPECT_TRUE(release.content.front_end.title_backdrop.has_value()) << release.id;
     }
-    const auto coffin_rock = std::ranges::find(releases, "2000-en-blairwitch2", &SRelease::id);
+    const auto coffin_rock =
+        std::ranges::find(releases, "2000-en-blairwitch2-0.95RC", &SRelease::id);
     ASSERT_NE(coffin_rock, releases.end());
     EXPECT_THAT(
         coffin_rock->files,

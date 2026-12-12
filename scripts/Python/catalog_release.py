@@ -9,12 +9,13 @@ WORLD/) by their paths. Readmes, the INIs the game rewrites, and the rest of
 what an installer leaves are not listed. --exclude leaves out a game file the
 installer wrote rather than shipped, such as an uninstaller's .exe.
 
-    python3 scripts/Python/catalog_release.py --id 1999-de-nocturne --name "Nocturne (1999, German)" --game nocturne /path/to/Nocturne > recreation/data/releases/1999-de-nocturne.toml
+    python3 scripts/Python/catalog_release.py --id 1999-de-nocturne-1.00.47 --name "Nocturne (1999, German, v1.00.47)" --game nocturne /path/to/Nocturne > recreation/data/releases/1999-de-nocturne-1.00.47.toml
 
 then add the file to the include list in recreation/data/releases.toml.
 
-The id is the release's year, language and game, with anything more after them
-(2000-en-nocturne-budget). The game names the recreation/data/games/ file whose content
+The id is the release's year, language and game, then the version its executable gives
+itself (extract_release.py --versions reads it off the discs). The game names the
+recreation/data/games/ file whose content
 the release's manifest is written with. STARTUP.POD is required where there is
 one; --required names others in its place. It needs the xxhash module: pip install
 xxhash
@@ -121,8 +122,9 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("folder", nargs="?", default=".", help="the install folder")
-    parser.add_argument("--id", required=True, help="the release's id, as 1999-de-nocturne")
-    parser.add_argument("--name", required=True, help='as "Nocturne (1999, German)"')
+    parser.add_argument("--id", required=True,
+                        help="the release's id, as 1999-de-nocturne-1.00.47")
+    parser.add_argument("--name", required=True, help='as "Nocturne (1999, German, v1.00.47)"')
     parser.add_argument("--game", required=True,
                         help="the game it is a release of, by its data/games/ file, as nocturne")
     parser.add_argument("--required", action="append", metavar="POD",
