@@ -103,4 +103,8 @@ int nocturne_vsync_get(void) {
     return stand.vsync;
 }
 
+void nocturne_frame_limit_wait(void) {
+    stand.limit_waits.push_back(stand.swaps);
+}
+
 } // extern "C"

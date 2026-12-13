@@ -3,6 +3,7 @@
 #include "common/video/framebuffer.h"
 #include "common/video/presentation.h"
 #include "platform/display.h"
+#include "platform/framelimiter.h"
 #include "platform/fwd.h"
 #include "platform/gl/glapi.h"
 #include "platform/gl/glframepresenter.h"
@@ -28,7 +29,8 @@ class CSdlWindow;
 // swaps; a hardware frame is drawn the same way from the renderer's scene.
 class CSdlDisplay final : public IDisplay, public gl::IGlFramePresenter {
 public:
-    CSdlDisplay(CSdlWindow &window, ILog &log);
+    // The clock times the frame limit.
+    CSdlDisplay(CSdlWindow &window, ILog &log, IClock &clock);
     ~CSdlDisplay() override;
     CSdlDisplay(const CSdlDisplay &) = delete;
     CSdlDisplay &operator=(const CSdlDisplay &) = delete;
@@ -48,6 +50,8 @@ public:
     [[nodiscard]] int getRefreshRate() const override;
     void setVsync(bool on) override;
     [[nodiscard]] bool getVsync() const override;
+    void setFrameLimit(int frames_per_second) override;
+    [[nodiscard]] int getFrameLimit() const override;
     [[nodiscard]] std::vector<SDisplayInfo> getDisplays() const override;
     void setUpscaler(EUpscaler upscaler) override;
     [[nodiscard]] EUpscaler getUpscaler() const override;
@@ -80,6 +84,7 @@ private:
 
     CSdlWindow &window_;
     ILog &log_;
+    CFrameLimiter frame_limiter_;
     CLogRate unconverted_rate_{4, 300};
     std::unique_ptr<SDL_GLContextState, SContextDeleter> context_;
     gl::SGlApi gl_;

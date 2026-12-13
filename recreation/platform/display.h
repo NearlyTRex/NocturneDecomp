@@ -51,6 +51,10 @@ public:
     [[nodiscard]] virtual int getRefreshRate() const = 0;
     virtual void setVsync(bool on) = 0;
     [[nodiscard]] virtual bool getVsync() const = 0;
+    // The most frames shown a second, each held at the present until it is due; none at
+    // CFrameLimiter::kNoLimit.
+    virtual void setFrameLimit(int frames_per_second) = 0;
+    [[nodiscard]] virtual int getFrameLimit() const = 0;
     // The primary first; empty when none can be queried.
     [[nodiscard]] virtual std::vector<SDisplayInfo> getDisplays() const = 0;
     // How the frame is enlarged onto the window, from the next frame.

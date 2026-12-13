@@ -131,4 +131,19 @@ NOCTURNE_TEST(vsync_turns_off_and_on) {
     SDL_QuitSubSystem(SDL_INIT_VIDEO);
 }
 
+// A rate of the player's own is kept, and the line steps from the start; then
+// through the common rates either way, wrapping, each saved.
+NOCTURNE_TEST(the_frame_limit_steps_through_the_common_rates) {
+    ini_support::save("Graphics", "frameLimit", "75");
+    CHECK_EQ(nocturne_frame_limit_get(), 75);
+    CHECK_EQ(nocturne_frame_limit_cycle(1), 30);
+    CHECK_EQ(saved("frameLimit"), std::string("30"));
+    CHECK_EQ(nocturne_frame_limit_cycle(1), 60);
+    CHECK_EQ(nocturne_frame_limit_cycle(-1), 30);
+    CHECK_EQ(nocturne_frame_limit_cycle(-1), 0);
+    CHECK_EQ(nocturne_frame_limit_get(), 0);
+    CHECK_EQ(nocturne_frame_limit_cycle(-1), 240);
+    CHECK_EQ(nocturne_frame_limit_cycle(1), 0);
+}
+
 NOCTURNE_TEST_MAIN()

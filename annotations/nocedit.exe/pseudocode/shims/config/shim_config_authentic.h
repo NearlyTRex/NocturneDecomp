@@ -59,6 +59,7 @@
 // | `NOCTURNE_AUTHENTIC_ENVMAP_OVERLAY` | 0 | defect | a reflection comes out whole rather than speckled |
 // | `NOCTURNE_AUTHENTIC_MENU_LIGHTING` | 0 | defect | the menu's moon puts back the lighting it found |
 // | `NOCTURNE_AUTHENTIC_MENU_BAT_WRAP` | 0 | defect | a menu bat does not flash across the moon as its path wraps |
+// | `NOCTURNE_AUTHENTIC_PLATFORM_LOOP_RETURN` | 0 | defect | a looping platform is not drawn sweeping back to its start |
 // | `NOCTURNE_AUTHENTIC_CAMERA_SHAKE_TRACE` | 0 | defect | the shake trace prints its value and a newline |
 // | `NOCTURNE_AUTHENTIC_FOG_PLANE_SCALE` | 0 | defect | the fog plane is resampled onto the camera grid, not cropped to it |
 // | `NOCTURNE_AUTHENTIC_BACKDROP_FILTER` | 0 | defect | a rescaled backdrop keeps its own brightness |
@@ -93,6 +94,7 @@
 // | `NOCTURNE_AUTHENTIC_HW_SFX_FALLOFF` | 0 | defect | hardware-mixed positional sounds fall off as the software mixer's do |
 // | `NOCTURNE_AUTHENTIC_CUE_RETRIGGER` | 0 | defect | a script music cue does not stack copies of itself while it plays |
 // | `NOCTURNE_AUTHENTIC_SCRIPT_QUIRKS` | 0 | defect | listed defects in the shipped mission scripts are corrected as they run |
+// | `NOCTURNE_AUTHENTIC_STATE_BLEND_WEIGHT` | 0 | defect | a motion tweening into its own state keeps the state's full weight |
 // | `NOCTURNE_AUTHENTIC_GOGGLES_OFF_FRAME` | 0 | defect | a cutscene that switches the goggles off does not flash the untextured room |
 // | `NOCTURNE_AUTHENTIC_GOGGLES_CAMERA_HOLD` | 0 | defect | a script's timed camera hold runs out while the goggles are on |
 // | `NOCTURNE_AUTHENTIC_LIGHT_FILTER_LOAD` | 0 | defect | the HQ projector keeps its briefing slides after a save load |
@@ -2648,6 +2650,10 @@
 //          THIRD_PARTY_NOTICES.txt). With acceleration, Anti-aliasing picks
 //          Off or FXAA, one pass over the renderer's scene before the 2D is
 //          drawn over it (shims/gl/antialias.h, shims/gl/antialias_shaders.h).
+//        - Display Options (game/options_menu). Frame limit holds each frame
+//          until its share of a second has passed, for those who don't want
+//          the game drawing as fast as it can: off, or 30 to 240 frames a
+//          second (shims/gl/frame_limit.h).
 //        - Gameplay, first on Options. Always run, aiming, auto health,
 //          subtitles and the rating, with Text font picking bitmap or system
 //          text from the next launch (shims/core/os_font.h) and Menu text the
@@ -2665,8 +2671,8 @@
 //        - Options. A Cheats line, and in the editor build Developer tools.
 //        - The chosen line's shimmer takes the cosmetic random stream.
 //      Settings persist in system\nocturne.ini: [Graphics] windowMode,
-//      widescreen, upscaler, fsrSharpness and osFont, [Control] movement, and
-//      [Sound] MovieVolume.
+//      widescreen, upscaler, fsrSharpness, frameLimit and osFont, [Control]
+//      movement, and [Sound] MovieVolume.
 //
 //   THE PAGES CARRY EVERY ADDITION. MENU_FONT, CHEAT_MENU, AUTOSAVE,
 //   ATTRACT_MOVIES, NETPLAY, GAMEPAD, RNG and AUTOMAP also reach play outside

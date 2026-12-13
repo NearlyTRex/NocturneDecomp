@@ -25,6 +25,8 @@ public:
     MOCK_METHOD(int, getRefreshRate, (), (const, override));
     MOCK_METHOD(void, setVsync, (bool on), (override));
     MOCK_METHOD(bool, getVsync, (), (const, override));
+    MOCK_METHOD(void, setFrameLimit, (int frames_per_second), (override));
+    MOCK_METHOD(int, getFrameLimit, (), (const, override));
     MOCK_METHOD(std::vector<SDisplayInfo>, getDisplays, (), (const, override));
     MOCK_METHOD(void, setUpscaler, (EUpscaler upscaler), (override));
     MOCK_METHOD(EUpscaler, getUpscaler, (), (const, override));

@@ -33,6 +33,7 @@ private:
     void stepDisplay(EMenuStep step);
     void stepFullscreenSize(EMenuStep step);
     void stepRefreshRate(EMenuStep step);
+    void stepFrameLimit(EMenuStep step);
     void stepWidescreen(EMenuStep step);
 };
 

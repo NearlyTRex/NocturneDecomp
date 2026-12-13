@@ -329,6 +329,15 @@ NOCTURNE_TEST(a_picture_keeps_its_own_shape) {
     CHECK_EQ(stand.swaps, 2);
 }
 
+// Each frame waits out the frame limit just before its swap.
+NOCTURNE_TEST(each_frame_waits_for_the_frame_limit_before_its_swap) {
+    up();
+    present(640, 480);
+    present(640, 480);
+    CHECK(stand.limit_waits == std::vector<int>({0, 1}));
+    CHECK_EQ(stand.swaps, 2);
+}
+
 // The time inside each swap is added up, and a shutdown does not take it back.
 NOCTURNE_TEST(the_time_in_the_swap_is_added_up) {
     up();

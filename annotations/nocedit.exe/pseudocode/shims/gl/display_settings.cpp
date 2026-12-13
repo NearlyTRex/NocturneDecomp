@@ -24,9 +24,15 @@ const char kDisplayKey[] = "displayIndex";
 const char kSizeKey[] = "fullscreenSize";
 const char kRefreshKey[] = "refreshRate";
 const char kVsyncKey[] = "vsync";
+const char kFrameLimitKey[] = "frameLimit";
 
 const int kVsyncOn = 1;
 const int kVsyncStates = 2;
+
+// No limit, then the rates the Options line offers: half and whole of the
+// common refresh rates, and the faster displays'.
+const int kFrameLimits[] = {0, 30, 60, 90, 120, 144, 165, 240};
+const int kFrameLimitCount = (int)(sizeof(kFrameLimits) / sizeof(kFrameLimits[0]));
 
 // One ini integer, read on first use.
 struct Setting {
@@ -59,6 +65,7 @@ Setting s_display = {kDisplayKey, 0, 0, false};
 Setting s_size = {kSizeKey, NOCTURNE_FULLSCREEN_SIZE_GAME, 0, false};
 Setting s_refresh = {kRefreshKey, 0, 0, false};
 Setting s_vsync = {kVsyncKey, kVsyncOn, 0, false};
+Setting s_frame_limit = {kFrameLimitKey, 0, 0, false};
 
 int display_count() {
     const int count = SDL_GetNumVideoDisplays();
@@ -151,6 +158,18 @@ extern "C" int nocturne_vsync_get(void) {
 
 extern "C" int nocturne_vsync_cycle(int step) {
     return s_vsync.set(nocturne_ini_cycle(nocturne_vsync_get(), step, kVsyncStates));
+}
+
+extern "C" int nocturne_frame_limit_get(void) {
+    const int saved = s_frame_limit.get();
+    return saved > 0 ? saved : 0;
+}
+
+extern "C" int nocturne_frame_limit_cycle(int step) {
+    const int *end = kFrameLimits + kFrameLimitCount;
+    const int *at = std::find(kFrameLimits, end, nocturne_frame_limit_get());
+    const int current = at == end ? 0 : (int)(at - kFrameLimits);
+    return s_frame_limit.set(kFrameLimits[nocturne_ini_cycle(current, step, kFrameLimitCount)]);
 }
 
 extern "C" int nocturne_display_fullscreen_mode(int width, int height, void *out) {

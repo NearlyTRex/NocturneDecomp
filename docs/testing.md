@@ -80,6 +80,7 @@ macros and a runner. This is those two things.
 | `shims_debug_dump` | The gdb dump tools, each writing into a temporary directory, over a stand-in for the engine state and calls they reach |
 | `shims_gl` | Shader program building, the present quad and the pixel-format helpers, against the recorder; the window mode, the resolution list and the widescreen crop, on SDL's dummy video driver, with the shim settings in `nocturne.ini` through a stand-in for the engine's CIni |
 | `shims_gl_api` | Loading the GL entry points, from a stand-in for `SDL_GL_GetProcAddress` |
+| `shims_gl_frame_limit` | The frame limit's wait, its clock and sleep a stand-in that advances as it is read |
 | `shims_gl_present` | The presenter: context, scene target, the scene's reframe, letterboxed presents and the mouse mapping, its GL calls to the recorder and SDL's GL calls to a stand-in |
 | `shims_renderer` | `trigl` batching, state, texture, vertex handling, the built-in DLL registry, and the mirror pass's field of view |
 | `shims_renderer_gl` | `trigl` GL call sequences, the device and golden traces (`test_*_sequence.cpp`) |

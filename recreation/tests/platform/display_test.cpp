@@ -38,6 +38,8 @@ TEST(IDisplay, PublicInterface) {
     static_assert(std::is_same_v<decltype(&IDisplay::getRefreshRate), int (IDisplay::*)() const>);
     static_assert(std::is_same_v<decltype(&IDisplay::setVsync), void (IDisplay::*)(bool)>);
     static_assert(std::is_same_v<decltype(&IDisplay::getVsync), bool (IDisplay::*)() const>);
+    static_assert(std::is_same_v<decltype(&IDisplay::setFrameLimit), void (IDisplay::*)(int)>);
+    static_assert(std::is_same_v<decltype(&IDisplay::getFrameLimit), int (IDisplay::*)() const>);
     static_assert(std::is_same_v<decltype(&IDisplay::getDisplays),
                                  std::vector<SDisplayInfo> (IDisplay::*)() const>);
     static_assert(std::is_same_v<decltype(&IDisplay::setUpscaler), void (IDisplay::*)(EUpscaler)>);

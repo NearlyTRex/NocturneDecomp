@@ -191,7 +191,7 @@ private:
     wincore::CWinRun &winrun_;
     engine::CGamepadInput &gamepad_;
     nocturne::platform::CFileLog log_{file_system_};
-    sdl::CSdlDisplay display_{window_, log_};
+    sdl::CSdlDisplay display_{window_, log_, clock_};
     // Declared after the display, so it is gone before the context it draws in. The engine calls
     // init, with its bridge, only when the INI turns acceleration on.
     nocturne::platform::gl::CGlRenderer renderer_{display_.getGlApi(), display_, log_};

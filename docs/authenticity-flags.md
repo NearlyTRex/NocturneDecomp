@@ -81,7 +81,7 @@ flag.
 
 ## What is gated
 
-79 toggles. The kinds below are the same ones the header's table names, and a flag's kind is the
+87 toggles. The kinds below are the same ones the header's table names, and a flag's kind is the
 honest reason its default is what it is.
 
 **`host` — the shipped behaviour depends on Win32 + DirectDraw and cannot be reproduced**
@@ -121,6 +121,7 @@ shipped", but it is not a bug in the retail game.
 | `ENVMAP_OVERLAY` | a reflection comes out whole rather than speckled |
 | `MENU_LIGHTING` | the menu's moon puts back the lighting it found |
 | `MENU_BAT_WRAP` | a menu bat does not flash across the moon as its path wraps |
+| `PLATFORM_LOOP_RETURN` | the train's passing scenery (the telephone pole and the windmill) is not drawn sweeping back past the camera as it returns to its start |
 | `CAMERA_SHAKE_TRACE` | the shake trace prints its value and a newline |
 | `FOG_PLANE_SCALE` | fog covers the view at modes whose camera grid is not 320 wide |
 | `BACKDROP_FILTER` | a backdrop rescaled to the camera framebuffer keeps its own brightness |
@@ -148,6 +149,7 @@ shipped", but it is not a bug in the retail game.
 | `HW_SFX_FALLOFF` | hardware-mixed positional sounds fall off as the software mixer's do |
 | `CUE_RETRIGGER` | a script music cue does not stack copies of itself while it plays, as ACT1's river drowning did |
 | `SCRIPT_QUIRKS` | listed defects in the shipped mission scripts are corrected as they run: a hero falling off the train comes apart instead of vanishing, and the gas room's lines take the speaking hero's name |
+| `STATE_BLEND_WEIGHT` | a motion tweening into its own state keeps the state's full weight, so a drowned Stranger with his guns out no longer flashes upright with his aim beams on each loop |
 | `GOGGLES_OFF_FRAME` | a cutscene that switches the goggles off draws its first frame instead of presenting the untextured background bake |
 | `GOGGLES_CAMERA_HOLD` | a script's timed camera hold (a scare cut such as CASTLE1's ghoul spook) runs out while the goggles are on, instead of cutting the view away when they next come off |
 | `LIGHT_FILTER_LOAD` | the HQ projector keeps the briefing slides its script added when a save is loaded, instead of showing one image throughout |
@@ -190,7 +192,7 @@ shipped", but it is not a bug in the retail game.
 | `HUD` | the in-game HUD is shim code laid out in boxes inside the scene's picture: the inventory panels drawn over the finished scene with their text on them at any size, the pickup help under the top letterbox, the death banner clear of the message line and the Game Over dialog, and letterbox bars that keep their proportion on a wider screen |
 | `STATUS_BAR_WIDTH` | another player's or a companion's status bar is as long as its maximum health, 100 being the shipped width |
 | `PUSH_SOUND` | a pushed box scrapes on every shove of a long push, not only the first |
-| `MENU` | the front end's screens are shim pages carrying every menu addition: titles below the logo, a Gameplay page beside Graphic Options, PLAY and MULTIPLAYER, window mode, the resolution table applied at once with 16:9 modes and a 4:3 mode at each of their heights up to 3840x2160, widescreen pillarbox or pan-and-scan, a choice of upscaling filters (FSR, Lanczos, GSR, NIS, xBR), FXAA anti-aliasing, system text, Movie Vol, the gamepad's tuning, tank or camera movement, bindings that follow the control type, and the build's version in the corner |
+| `MENU` | the front end's screens are shim pages carrying every menu addition: titles below the logo, a Gameplay page beside Graphic Options, PLAY and MULTIPLAYER, window mode, the resolution table applied at once with 16:9 modes and a 4:3 mode at each of their heights up to 3840x2160, widescreen pillarbox or pan-and-scan, a choice of upscaling filters (FSR, Lanczos, GSR, NIS, xBR), FXAA anti-aliasing, a frame limit, system text, Movie Vol, the gamepad's tuning, tank or camera movement, bindings that follow the control type, and the build's version in the corner |
 | `CONSOLE` | the console fills the window and keeps scrollback |
 | `DEBUG_WINDOW` | the script and light debug views open in a resizable window of their own, and the game's camera keeps the whole screen |
 | `ATTRACT_MOVIES` | the menu cycles NOC1..NOC4 after its splash music |
