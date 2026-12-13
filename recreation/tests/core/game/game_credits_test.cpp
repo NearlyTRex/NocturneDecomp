@@ -212,9 +212,11 @@ using CCreditsTest = CCreditsFixture<kWidth>;
 // The front end at 16:9.
 constexpr int kWideWidth = 848;
 using CWideCreditsTest = CCreditsFixture<kWideWidth>;
-constexpr int kFullHdWidth = 1440;
-constexpr int kFullHdHeight = 1080;
-using CFullHdCreditsTest = CCreditsFixture<kFullHdWidth, kFullHdHeight>;
+// A screen half as tall again as the layout, whose picture is scaled between whole pixels. Each
+// frame scales the whole picture, so it is no taller than it needs to be.
+constexpr int kHalfAgainWidth = 960;
+constexpr int kHalfAgainHeight = 720;
+using CHalfAgainCreditsTest = CCreditsFixture<kHalfAgainWidth, kHalfAgainHeight>;
 
 // BW2's credits over the fixture's image.
 class CFadeCreditsTest : public CCreditsTest {
@@ -465,24 +467,26 @@ TEST_F(CCreditsTest, TheCreditsRiseThirtyTwoRowsASecond) {
     EXPECT_EQ(screen_.swaps, kFrames);
 }
 
-// At 1080 lines the layout is 2.25 times as tall, so a row of scroll is two screen rows or three.
-// Each line still moves with the one above it: the gap between them never changes.
-TEST_F(CFullHdCreditsTest, LinesScrollTogetherAtAScaleBetweenWholePixels) {
+// At 720 lines the layout is 1.5 times as tall, so a row of scroll is one screen row or two. Each
+// line still moves with the one above it: the gap between them never changes.
+TEST_F(CHalfAgainCreditsTest, LinesScrollTogetherAtAScaleBetweenWholePixels) {
     givenCredits("XX\nXX\nend\n");
     // On the screen from the start, a row of scroll a frame.
     common::required(common::required(content_.credits).column_scroll).start_y = 200;
     step_ = kQuarterSecond / kRowsPerFrame;
     constexpr int kFrames = 20;
     // The column, at the screen's scale.
-    constexpr int kFullHdColumnLeft = kColumnLeft * kFullHdHeight / kHeight;
+    constexpr int kScaledColumnLeft = kColumnLeft * kHalfAgainHeight / kHeight;
+    // Lines a gap apart that scales to whole pixels would keep it however each were placed.
+    ASSERT_NE((lineHeight() * kHalfAgainHeight) % kHeight, 0);
     std::set<int> gaps;
     int samples = 0;
     on_tick_ = [&](int tick) {
         std::vector<int> starts;
         bool in_line = false;
-        for (int y = 0; y < kFullHdHeight; ++y) {
+        for (int y = 0; y < kHalfAgainHeight; ++y) {
             bool lit = false;
-            for (int x = kFullHdColumnLeft; x < kFullHdWidth && !lit; ++x) {
+            for (int x = kScaledColumnLeft; x < kHalfAgainWidth && !lit; ++x) {
                 lit = screen_.pixel(x, y) == kTextPixel;
             }
             if (lit && !in_line) {

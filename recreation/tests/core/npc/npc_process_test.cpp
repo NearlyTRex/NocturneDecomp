@@ -1,10 +1,14 @@
 #include "common/math/vector3f.h"
 #include "core/actor/demonactor.h"
+#include "core/cloth/cloth.h"
+#include "core/cloth/clothlist.h"
 #include "core/dcamera/fog.h"
+#include "core/dmodel/keyframedmodel.h"
 #include "core/game/game.h"
 #include "core/npc/npc.h"
 #include "core/platfrm/platform.h"
 #include "core/skeleton/deformablemodelinstance.h"
+#include "tests/mocks/core/clothfixture.h"
 #include "tests/mocks/core/drawncharacterfixture.h"
 #include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/testactor.h"
@@ -108,6 +112,24 @@ TEST_F(CNPCProcessTest, AnUnseenNPCsClothSwingsOnlyWhileItIsDying) {
     play("die_front");
     character_.process(kShortStep);
     EXPECT_EQ(character_.getDeathState(), EDeathState::DEATH_STATE_DYING);
+}
+
+// Unseen, its cloth isn't stepped but follows it, so when next seen it doesn't swing from wherever
+// it was last seen.
+TEST_F(CNPCProcessTest, AnUnseenNPCsClothFollowsIt) {
+    ON_CALL(keyframed_models_, loadOwnedModel)
+        .WillByDefault([](CKeyFramedModel &model, std::string_view name) { model.load(name); });
+    givenFile("models\\flap.kfm",
+              clothModelText("0,0,0\n128,0,0\n0,-128,0\n", 3, "0,3, 0,0,0, 1,0,0, 2,0,0\n", 1));
+    givenFile("models\\flap.cth",
+              clothText("flap.kfm", "0.1,32,0.9,0.1,0.5,0.5,0.1,0.1", "2\n0\n1\n", "0\n"));
+    character_.getClothList().setFilenames({"flap.cth"});
+    character_.setup();
+    character_.setLocation({.position = {.x = 3.0F}});
+    character_.process(kShortStep);
+    ASSERT_EQ(character_.getClothList().getCloths().size(), 1U);
+    EXPECT_EQ(character_.getClothList().getCloths()[0]->getLastPosition().x, position().x);
+    EXPECT_EQ(position().x, 3.0F);
 }
 
 // Dead in the mission, off a platform, it would leave its blood pool; one not yet made in the

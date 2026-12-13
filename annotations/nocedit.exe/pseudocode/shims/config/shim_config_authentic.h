@@ -77,6 +77,7 @@
 // | `NOCTURNE_AUTHENTIC_INPUT_REPEAT` | 0 | defect | an empty weapon's click repeats at a rate, not every frame |
 // | `NOCTURNE_AUTHENTIC_TEXT_RENDER_ALPHA` | 0 | defect | 2D text blends at its own alpha, not the last pass's leftover |
 // | `NOCTURNE_AUTHENTIC_BOTTOMLESS_FALL` | 0 | defect | a fall out of the world kills at once, not on chance geometry |
+// | `NOCTURNE_AUTHENTIC_CLOTH` | 0 | defect | cloth comes to rest against the body, outside it, at any frame rate |
 // | `NOCTURNE_AUTHENTIC_FILE_TIME` | 0 | defect | a file written under daylight saving is dated its own hour |
 // | `NOCTURNE_AUTHENTIC_MISSING_INI` | 0 | defect | an install with no nocturne.ini is given the installer's instead of quitting |
 // | `NOCTURNE_AUTHENTIC_MENU_FONT` | 0 | defect | menus use the game's dialog font from the first launch |
@@ -1405,6 +1406,38 @@
 //   Override with -DNOCTURNE_AUTHENTIC_PUSH_SOUND=1.
 #ifndef NOCTURNE_AUTHENTIC_PUSH_SOUND
 #define NOCTURNE_AUTHENTIC_PUSH_SOUND 0
+#endif
+
+// NOCTURNE_AUTHENTIC_CLOTH
+//   Whether character cloth comes to rest against the body. As shipped,
+//   CCloth::applyConstraints pushes a vertex inside a collision bone to 1.05
+//   times its radius, past its surface, and the push becomes speed, so cloth
+//   resting on the body bounces off it. On a bone wider than deep the push
+//   puts the vertex at the angle it was at rather than out along its own line
+//   from the axis, so each touch also slides it round the bone, and the cloth
+//   circles. And a character not drawn skips its cloth
+//   (CCharacter::applyGestureLookAt), which on its return swings by the whole
+//   way the character went unseen, in one step. The bones are thinner than
+//   the body they stand for, so cloth sinks into the arms, chest and legs it
+//   lies on, and cloth lying on the body is drawn at its own depth, which the
+//   depth buffer cannot tell from the body's, so the body shows through.
+//   CCloth::process steps cloth once a frame by the frame's time, and
+//   every setting is per step, so cloth swings more the faster the game runs:
+//   Svetlana's cape sways with her idle five times as far at 60 frames a
+//   second as at 30.
+//   1: shipped behaviour.
+//   0: a vertex inside a bone goes straight out from the bone's axis to its
+//      surface, a vertex a little inside the body's own mesh (on the cloth's
+//      bones) is put just outside it, cloth is drawn 0.11 ft nearer the
+//      viewer, and an unseen character's cloth follows it. Cloth steps 30
+//      times a second whatever the frame rate, and is drawn between its last
+//      two steps. The bones keep their shapes, the step is unchanged, and no
+//      .CTH changes. See
+//      shims/game/cloth_settle.h, and research 26 and 27.
+//
+//   Override with -DNOCTURNE_AUTHENTIC_CLOTH=1.
+#ifndef NOCTURNE_AUTHENTIC_CLOTH
+#define NOCTURNE_AUTHENTIC_CLOTH 0
 #endif
 
 // NOCTURNE_AUTHENTIC_TEXT_RENDER_ALPHA

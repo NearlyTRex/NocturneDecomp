@@ -31,6 +31,8 @@ public:
     void process(const common::CVector3f &position, const common::CVector3f &euler,
                  float delta_time, float floor_y, CDeformableModelInstance *model_ptr,
                  const common::CVector3f &wind);
+    // Each piece takes the character's place and turn while it isn't moved on.
+    void follow(const common::CVector3f &position, const common::CVector3f &euler);
     // Each piece drawn; on a body, in its colour where pinned. Fatal when the body wasn't drawn.
     void render(const CDeformableModelInstance *model, const SActorRenderOwners &owners);
     [[nodiscard]] std::span<const std::string> getFilenames() const;

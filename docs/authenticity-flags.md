@@ -156,6 +156,7 @@ shipped", but it is not a bug in the retail game.
 | `INPUT_REPEAT` | holding fire on an empty weapon clicks at a rate rather than every frame |
 | `TEXT_RENDER_ALPHA` | 2D text blends at its own alpha, not the last pass's leftover |
 | `BOTTOMLESS_FALL` | a fall out of the world kills at once, rather than on whatever geometry it happens to strike |
+| `CLOTH` | character cloth comes to rest against the body instead of bouncing and circling round it, stays outside the body instead of sinking into it or showing it through, doesn't jolt when its character comes back into view, and moves the same at any frame rate instead of swinging more the faster the game runs |
 | `FILE_TIME` | a file written while daylight saving is in force is dated with its own hour |
 | `MISSING_INI` | an install with no `system\nocturne.ini` (v1.00.47's cabinets have none; its installer's script wrote it) is given the installer's own file instead of quitting with "Please copy Nocturne to your hard drive" |
 | `MENU_FONT` | menus use one dialog font from the first launch, not only after a mission, chosen on Graphics Options (Menu text: Large/Small) |

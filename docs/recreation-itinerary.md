@@ -42,7 +42,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 | 21 | Not reached from startup: `cockpit/` | 4 | 178 | 11527 | 0 | 0 | 0.0% | 24 | 0 |
 | 22 | Not reached from startup: `shape/` | 2 | 42 | 3178 | 4 | 2 | 9.5% | 14 | 1 |
 | 23 | Not reached from startup: `core/` (part 1 of 9) | 18 | 295 | 16062 | 98 | 9 | 33.2% | 161 | 32 |
-| 24 | Not reached from startup: `core/` (part 2 of 9) | 11 | 277 | 24965 | 48 | 16 | 17.3% | 162 | 25 |
+| 24 | Not reached from startup: `core/` (part 2 of 9) | 11 | 277 | 24965 | 49 | 15 | 17.6% | 162 | 25 |
 | 25 | Not reached from startup: `core/` (part 3 of 9) | 24 | 278 | 24134 | 64 | 14 | 23.0% | 116 | 14 |
 | 26 | Not reached from startup: `core/` (part 4 of 9) | 17 | 289 | 19797 | 53 | 11 | 18.3% | 135 | 14 |
 | 27 | Not reached from startup: `core/` (part 5 of 9) | 21 | 261 | 17995 | 82 | 18 | 31.4% | 146 | 32 |
@@ -51,7 +51,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 | 30 | Not reached from startup: `core/` (part 8 of 9) | 20 | 300 | 31826 | 51 | 15 | 17.0% | 162 | 19 |
 | 31 | Not reached from startup: `core/` (part 9 of 9) | 5 | 111 | 10905 | 67 | 14 | 60.3% | 68 | 32 |
 | 32 | Not reached from startup: `wincore/` | 2 | 12 | 521 | 4 | 0 | 33.3% | 3 | 3 |
-| | **All** | | **4487** | **402625** | **1613** | **308** | **35.9%** | **2032** | **546** |
+| | **All** | | **4487** | **402625** | **1614** | **307** | **35.9%** | **2032** | **546** |
 
 ## Step 0: Math value types
 
@@ -5361,7 +5361,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [ ] `passthroughInt2` 0x00431340 (2)
   - [x] `fastSqrt` 0x00431350 (5)
 
-### `core/cloth.cpp` (35 functions, 4019 instructions, 16 done, 4 partial)
+### `core/cloth.cpp` (35 functions, 4019 instructions, 17 done, 3 partial)
 - class `CClothList`
   - [x] `ctor` 0x0043bf40 (18)
   - [x] `process` 0x0043c2d0 (32)
@@ -5381,8 +5381,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 - class `CCloth`
   - [x] `computeBoneTransform` 0x0043a2b0 (172)
     - BW: [x] bw1 0x0043fbd0 = bw2 0x005af3b0 = bw3 0x0043d830 (logic-change)
-  - [~] `applyConstraints` 0x0043a420 (448)
-    - unverified: the push out of a bone, as its assembly reads, not run against the original with a model
+  - [x] `applyConstraints` 0x0043a420 (448)
     - BW: [x] bw1 0x0043fd50 = bw2 0x005af530 (logic-change); [x] bw3 0x0043d9b0 (logic-change)
   - [~] `step` 0x0043abb0 (750)
     - deferred: a point held by a bone's end, at the bone's end, with CCloth::grabCloth

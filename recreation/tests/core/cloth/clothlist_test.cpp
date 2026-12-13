@@ -42,6 +42,9 @@ TEST(CClothList, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CClothList::render),
                                  void (CClothList::*)(const CDeformableModelInstance *,
                                                       const SActorRenderOwners &)>);
+    static_assert(
+        std::is_same_v<decltype(&CClothList::follow),
+                       void (CClothList::*)(const common::CVector3f &, const common::CVector3f &)>);
 }
 
 // A disk holding a two-point strip of cloth hanging from its top point.
@@ -88,6 +91,16 @@ TEST_F(CClothListTest, EachPieceIsSetUpAndMovedOn) {
     for (const std::unique_ptr<CCloth> &cloth : cloth_list_.getCloths()) {
         EXPECT_NE(cloth->getVertices()[1].secondary_velocity.y, 0.0F);
         EXPECT_EQ(cloth->getVertices()[0].position.y, 0.0F);
+    }
+}
+
+TEST_F(CClothListTest, EachPieceFollowsTheCharacter) {
+    cloth_list_.setFilenames({"strip.cth", "strip.cth"});
+    cloth_list_.load();
+    cloth_list_.setup(kOrigin, kOrigin, nullptr);
+    cloth_list_.follow({.x = 4.0F}, kOrigin);
+    for (const std::unique_ptr<CCloth> &cloth : cloth_list_.getCloths()) {
+        EXPECT_EQ(cloth->getLastPosition().x, 4.0F);
     }
 }
 

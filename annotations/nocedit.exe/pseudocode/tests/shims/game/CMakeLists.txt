@@ -208,6 +208,13 @@ nocturne_test_suite(shims_game_box_push
         shims/game/box_push.cpp
 )
 
+# Cloth that comes to rest against the body.
+nocturne_test_suite(shims_game_cloth_settle
+    TESTS test_cloth_settle.cpp
+    SUBJECTS
+        shims/game/cloth_settle.cpp
+)
+
 # The pause menu's hold on the sound, against a shutdown, init and mixer hold
 # that only say they were called.
 nocturne_test_suite(shims_game_pause_sound

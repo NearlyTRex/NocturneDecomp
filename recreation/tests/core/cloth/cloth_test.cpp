@@ -36,6 +36,11 @@ TEST(CCloth, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CCloth::resetState), void (CCloth::*)(int)>);
     static_assert(
         std::is_same_v<decltype(&CCloth::applyRotation), void (CCloth::*)(common::CVector3f *)>);
+    static_assert(
+        std::is_same_v<decltype(&CCloth::follow),
+                       void (CCloth::*)(const common::CVector3f &, const common::CVector3f &)>);
+    static_assert(std::is_same_v<decltype(&CCloth::getLastPosition),
+                                 const common::CVector3f &(CCloth::*)() const>);
 }
 
 } // namespace

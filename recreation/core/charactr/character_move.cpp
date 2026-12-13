@@ -251,7 +251,9 @@ int CCharacter::isInMotion() {
 }
 
 // The posed bones taken for the frame, and the box around them; the cloth swings with the
-// character while it is seen, and while it falls dying, in the scene's wind.
+// character while it is seen, and while it falls dying, in the scene's wind. Otherwise it follows
+// the character, where the original left it to swing, when next seen, by all the way the
+// character had gone unseen.
 // deferred: a gesture's motion blended over the bones from its branch root, with
 //   CCharacter::initGesture, which starts one
 // deferred: the head turned toward what the character looks at, with CCharacter::setLookAtTarget
@@ -268,6 +270,7 @@ void CCharacter::applyGestureLookAt(float delta_time) {
         quitNotPorted("CCharacter", "updateCarriedObjects");
     }
     if (!was_rendered_opaque_ && getDeathState() != EDeathState::DEATH_STATE_DYING) {
+        cloth_list_.follow(getLocation().position, getOrientation());
         return;
     }
     cloth_list_.process(getLocation().position, getOrientation(), delta_time, ground_height_,

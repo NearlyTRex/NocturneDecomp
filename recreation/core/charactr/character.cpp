@@ -384,6 +384,10 @@ const CClothList &CCharacter::getClothList() const {
     return cloth_list_;
 }
 
+CClothList &CCharacter::getClothList() {
+    return cloth_list_;
+}
+
 float CCharacter::getSizeScale() const {
     return size_scale_;
 }

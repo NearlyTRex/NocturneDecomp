@@ -49,6 +49,12 @@ void CClothList::process(const common::CVector3f &position, const common::CVecto
     }
 }
 
+void CClothList::follow(const common::CVector3f &position, const common::CVector3f &euler) {
+    for (const std::unique_ptr<CCloth> &cloth : cloths_) {
+        cloth->follow(position, euler);
+    }
+}
+
 // On a body, each piece first keeps the body's colour where it is pinned, before any piece is
 // drawn over the buffer it was lit in.
 // nocedit 0x0043c320

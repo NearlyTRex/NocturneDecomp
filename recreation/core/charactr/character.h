@@ -155,6 +155,7 @@ public:
     // How the grabber holds the character, kOrdinaryGrab unless it says otherwise.
     [[nodiscard]] int getGrabbedType() const;
     [[nodiscard]] const CClothList &getClothList() const;
+    [[nodiscard]] CClothList &getClothList();
     // The character's size, as a multiple of its model's.
     [[nodiscard]] float getSizeScale() const;
     [[nodiscard]] EHealthBarMode getHealthBarMode() const;

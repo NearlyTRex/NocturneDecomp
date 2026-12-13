@@ -352,6 +352,13 @@ void nocturne_trigl_envmap_pass_end(void);
 // there on NOCTURNE_AUTHENTIC_PUSH_SOUND.
 #include "game/box_push.h"
 
+// Cloth that comes to rest against the body, outside it, at any frame rate
+// (nocturne_cloth_*), reached from CCloth::process,
+// CCloth::applyConstraints, CCloth::step and CCloth::render, and
+// from CCharacter::applyGestureLookAt for an unseen character. Gated there on
+// NOCTURNE_AUTHENTIC_CLOTH.
+#include "game/cloth_settle.h"
+
 // Status bars sized by a hero's maximum health (nocturne_status_bar_*), noted
 // from CCharacter::process and processDamage and read by CGame::renderOverlay.
 // Gated at those call sites on NOCTURNE_AUTHENTIC_STATUS_BAR_WIDTH.

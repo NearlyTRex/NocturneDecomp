@@ -223,6 +223,10 @@ std::span<const int> CCloth::getVertexOrder() const {
     return vertex_order_;
 }
 
+const common::CVector3f &CCloth::getLastPosition() const {
+    return last_position_;
+}
+
 int CCloth::getVersion() const {
     return version_;
 }
