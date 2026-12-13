@@ -53,6 +53,12 @@ nocturne_test_suite(shims_debug_window
 # that throws, for a test to catch.
 set_source_files_properties("${NOCTURNE_PSEUDOCODE_DIR}/shims/debug/cutscene_sim.cpp"
     PROPERTIES COMPILE_DEFINITIONS "NOCTURNE_CUTSCENE_SIM_EXIT=cutscene_sim_support_exit")
+if(CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
+    set_source_files_properties(
+        "${NOCTURNE_PSEUDOCODE_DIR}/shims/debug/cutscene_sim.cpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/test_cutscene_sim.cpp"
+        PROPERTIES COMPILE_OPTIONS "/EHc-")
+endif()
 
 nocturne_test_suite(shims_debug_cutscene_sim
     TESTS test_cutscene_sim.cpp
