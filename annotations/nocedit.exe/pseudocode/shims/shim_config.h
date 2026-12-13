@@ -245,6 +245,11 @@ void nocturne_trigl_envmap_pass_end(void);
 // NOCTURNE_AUTHENTIC_DEBUG_WINDOW.
 #include "debug/debug_window.h"
 
+// The cutscene simulation (nocturne_cutscene_sim_*): started in place of the
+// main menu, timed and watched from CGame::processFrame, and passing over
+// movies in playMovie. Compiled in by NOCTURNE_CUTSCENE_SIM.
+#include "debug/cutscene_sim.h"
+
 // The HQ missions' refusal of the draw and flashlight keys
 // (nocturne_hq_filter_input), applied in CGame::playerControls. Gated by
 // NOCTURNE_AUTHENTIC_FLASHLIGHT_DRAW.
@@ -259,6 +264,17 @@ void nocturne_trigl_envmap_pass_end(void);
 // The forward-step scale for scripted walks (nocturne_walk_turn_scale), reached
 // from CCharacter::walkToPoint and gated there by NOCTURNE_AUTHENTIC_WALK_TURN.
 #include "game/walk_turn.h"
+
+// How near a scripted walk steps straight onto its target
+// (nocturne_walk_arrive_window), reached from CCharacter::walkToPoint and gated
+// there by NOCTURNE_AUTHENTIC_WALK_ARRIVE.
+#include "game/walk_arrive.h"
+
+// A scripted walker pinned on a doorframe sidesteps, then is put on its target
+// (nocturne_walk_unpin_update, nocturne_walk_unpin_bias), reached from
+// CCharacter::processWalking and walkToPoint and gated there by
+// NOCTURNE_AUTHENTIC_WALK_UNPIN.
+#include "game/walk_unpin.h"
 
 // Whether a looping platform is on its way back (nocturne_platform_loop_return),
 // reached from CPlatform::renderOpaque and gated there by

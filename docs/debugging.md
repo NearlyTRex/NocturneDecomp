@@ -68,6 +68,26 @@ call (int)nocturne_dump_collision_grid("/tmp/grid.txt", 0)
 `nocturne_auto_capture` drives a sequence of frames from a per-frame breakpoint, for capturing a
 window of gameplay rather than a single moment.
 
+## Cutscene simulation
+
+Scripted walks can get stuck: a character pinned on a door frame or a wall keeps the script
+waiting for an arrival that never comes. Whether it happens depends on frame timing, so one
+playthrough says little. `scripts/Python/cutscene_sim.py` plays a mission's opening many times
+headless, each at its own seeded frame rate, and reports which walks stuck and where:
+
+```sh
+python3 scripts/Python/cutscene_sim.py scripts/Python/cutscene_scenes/hq-act1-intro.txt --runs 40 --jobs 6
+python3 scripts/Python/cutscene_sim.py --summary build/cutscene_sim/hq-act1-intro
+```
+
+Each seed runs in `build/cutscene_sim/<scene>/seed-N/`, with its own user directory (vsync and the
+frame limit off) and the run's report, trace and output. `summary.txt` counts the outcomes and
+groups the stucks by walker and target. The game side is `shims/debug/cutscene_sim.cpp`. Its header
+describes the scene file: the mission, the label that ends the scene, the frame-rate range, how
+long a walker can make no progress before it counts as stuck, and the walks that stand in for the
+player where the script hands over control. A seed replays exactly, so a stuck run can be watched
+again with `draw on`.
+
 ## FPU trap
 
 NaN symptoms usually appear a long way from the operation that produced them — a loop that hangs

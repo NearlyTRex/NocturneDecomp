@@ -22,6 +22,7 @@ int __cdecl core_charactr_cpp_CCharacter_walkToPoint_FUN_004286e0(CCharacter *th
   float fVar6;
   float fVar7;
   float local_fc;
+  float slide_window;
   CVector3f local_f8;
   CVector3f local_ec;
   float local_e0;
@@ -79,6 +80,9 @@ int __cdecl core_charactr_cpp_CCharacter_walkToPoint_FUN_004286e0(CCharacter *th
                 (g_CConsolePtr,"CCharacter::walkToPoint - go somewhere failed\n");
       return -1;
     }
+#if !NOCTURNE_AUTHENTIC_WALK_UNPIN
+    local_74.y = local_74.y + nocturne_walk_unpin_bias(this_ptr);
+#endif
     pfVar1 = &(this_ptr->position_delta).z;
     fVar8 = -fVar9;
     fVar5 = fVar3 - fVar2;
@@ -103,7 +107,14 @@ int __cdecl core_charactr_cpp_CCharacter_walkToPoint_FUN_004286e0(CCharacter *th
     this_ptr->turn_angle_accumulator = this_ptr->turn_angle_accumulator + fVar9;
   }
   else {
-    if (fVar9 * (float)4 + fVar2 <= fVar3) {
+#if NOCTURNE_AUTHENTIC_WALK_ARRIVE
+    slide_window = fVar9 * (float)4;
+#else
+    slide_window = nocturne_walk_arrive_window
+                             ((this_ptr->walk_to_target != (CDemonActor *)0x0) ||
+                              (this_ptr->door_target != (CDoor *)0x0),fVar9,fVar4);
+#endif
+    if (slide_window + fVar2 <= fVar3) {
       pfVar2 = &(this_ptr->position_delta).z;
       fVar8 = -fVar9;
       fVar5 = fVar3 - fVar2;

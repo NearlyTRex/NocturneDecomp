@@ -5150,6 +5150,8 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [~] `ctor` 0x00427e20 (125)
     - deferred: the collision points, fires and flames, and the defaults the constructor gives the movement, walking, looking, carrying bones, smoking fields and the layer action fields other than the current action and its time, with the steps that read them
     - deferred: a scripted walk's forward step scaled by how far the facing is off the path heading, full speed to 30 degrees and stopped at 90, so the walker turns before arcing through a doorway (the decomp's walk_turn.h, WALK_TURN), with CCharacter::walkToPoint
+    - deferred: a scripted walk stepping onto its target from its turning radius (step over turn) as well as from four steps, so it arrives rather than circling the target at a high frame rate (the decomp's walk_arrive.h, WALK_ARRIVE), with CCharacter::walkToPoint
+    - deferred: a scripted walker neither moving nor turning for 0.75 s sidestepping, its path heading bent 45 degrees for a second to alternate sides, and after four tries put on its target with its walk ended (the decomp's walk_unpin.h, WALK_UNPIN), with CCharacter::processWalking and CCharacter::walkToPoint
     - BW: [ ] bw1 0x0042c080 (logic-change); [ ] bw2 0x00422340 (logic-change); [ ] bw3 0x0042ac20 (logic-change)
   - [ ] `detachBodyPart` 0x0042bcc0 (45)
   - [ ] `dismember` 0x0042b9e0 (178)

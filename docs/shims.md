@@ -23,7 +23,7 @@ APIs. The rest is permanent.
 | `core/` | Logging, file search, FPU trap, window icon, audio backend name, ini settings, menu screens, fonts, UI scale, console |
 | `game/` | Additions that live at the game layer — gamepad, cheats, chapter select, hero interactions |
 | `net/` | Netplay: session state, packets, lockstep simulation, RNG funnel, sync, respawn, menus |
-| `debug/` | In-process dump tools, sound error reports, frame-rate overlay |
+| `debug/` | In-process dump tools, sound error reports, frame-rate overlay, cutscene simulation |
 | `config/` | The flag headers — see [authenticity-flags.md](authenticity-flags.md) |
 | `tests/` | Unit tests — see [testing.md](testing.md) |
 

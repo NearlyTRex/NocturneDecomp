@@ -60,6 +60,7 @@
 // | `NOCTURNE_AUTHENTIC_MENU_LIGHTING` | 0 | defect | the menu's moon puts back the lighting it found |
 // | `NOCTURNE_AUTHENTIC_MENU_BAT_WRAP` | 0 | defect | a menu bat does not flash across the moon as its path wraps |
 // | `NOCTURNE_AUTHENTIC_PLATFORM_LOOP_RETURN` | 0 | defect | a looping platform is not drawn sweeping back to its start |
+// | `NOCTURNE_AUTHENTIC_WALK_ARRIVE` | 0 | defect | a scripted walk arrives instead of circling its target at a high frame rate |
 // | `NOCTURNE_AUTHENTIC_CAMERA_SHAKE_TRACE` | 0 | defect | the shake trace prints its value and a newline |
 // | `NOCTURNE_AUTHENTIC_FOG_PLANE_SCALE` | 0 | defect | the fog plane is resampled onto the camera grid, not cropped to it |
 // | `NOCTURNE_AUTHENTIC_BACKDROP_FILTER` | 0 | defect | a rescaled backdrop keeps its own brightness |
@@ -129,6 +130,7 @@
 // | `NOCTURNE_AUTHENTIC_NET_CONFIG` | 0 | addition | network parameters come from system/netplay.ini |
 // | `NOCTURNE_AUTHENTIC_RNG` | 0 | addition | every draw goes through the sim/cosmetic funnel |
 // | `NOCTURNE_AUTHENTIC_WALK_TURN` | 0 | addition | a scripted walk slows to turn instead of arcing into doorframes |
+// | `NOCTURNE_AUTHENTIC_WALK_UNPIN` | 0 | addition | a scripted walker pinned on a doorframe sidesteps, then is put on its target |
 // | `NOCTURNE_EDITOR_BUILD` | 0 | binary | (default) the build presents as retail nocturne.exe |
 // | `NOCTURNE_AUTHENTIC_D3D_OPTIONS` | 0 | binary | hardware acceleration can be turned on |
 
@@ -593,6 +595,27 @@
 //   Override with -DNOCTURNE_AUTHENTIC_PLATFORM_LOOP_RETURN=1.
 #ifndef NOCTURNE_AUTHENTIC_PLATFORM_LOOP_RETURN
 #define NOCTURNE_AUTHENTIC_PLATFORM_LOOP_RETURN 0
+#endif
+
+// NOCTURNE_AUTHENTIC_WALK_ARRIVE
+//   How near a scripted walk has to come before it steps onto its target.
+//
+//   CCharacter::walkToPoint steps a character straight onto a nearby target
+//   only within four of its steps (0x004288db: walk_step_speed times the
+//   constant 4.0, against the distance at 0x004288e8); further out it walks
+//   forward and turns at no more than turn_speed. walk_step_speed is one
+//   frame's walk, so the window shrinks as the frame rate rises, while the
+//   circle the character turns in does not. In HQ-ACT1 the Colonel, walked onto
+//   WayPointCSecretElevatorDow, arrives in 4 s at 20 fps, circles for 7-11 s at
+//   30-60 fps, and circles for good above about 120.
+//
+//   1: four steps, as shipped.
+//   0: for a scripted walk, at least the turning radius (step over turn), which
+//      every lap of such a circle comes within (nocturne_walk_arrive_window).
+//
+//   Override with -DNOCTURNE_AUTHENTIC_WALK_ARRIVE=1.
+#ifndef NOCTURNE_AUTHENTIC_WALK_ARRIVE
+#define NOCTURNE_AUTHENTIC_WALK_ARRIVE 0
 #endif
 
 // NOCTURNE_AUTHENTIC_CAMERA_SHAKE_TRACE
@@ -2939,6 +2962,27 @@
 //   Override with -DNOCTURNE_AUTHENTIC_WALK_TURN=1.
 #ifndef NOCTURNE_AUTHENTIC_WALK_TURN
 #define NOCTURNE_AUTHENTIC_WALK_TURN 0
+#endif
+
+// NOCTURNE_AUTHENTIC_WALK_UNPIN
+//   Whether a scripted walker pinned against a doorframe or wall gets free.
+//
+//   The path planner's grid does not know how wide a character is, so past a
+//   doorway's edge it can send one straight into the frame, and it answers the
+//   same spot the same way every frame. Cutscene walks have no recovery unless
+//   the script set a timeout, so the script waits on that walk forever: in
+//   HQ-ACT1 the Stranger on the proxy office's door jamb, and the Colonel on
+//   the wall by the secret panel, about one run in ten.
+//
+//   1: the walker presses on, as shipped.
+//   0: a walker that has neither moved nor turned for 0.75 s has its path
+//      heading bent 45 degrees for a second, to alternate sides; after four
+//      tries it is put on its target as a timed-out walk is, and the walk ends
+//      (shims/game/walk_unpin.cpp).
+//
+//   Override with -DNOCTURNE_AUTHENTIC_WALK_UNPIN=1.
+#ifndef NOCTURNE_AUTHENTIC_WALK_UNPIN
+#define NOCTURNE_AUTHENTIC_WALK_UNPIN 0
 #endif
 
 // =============================================================================

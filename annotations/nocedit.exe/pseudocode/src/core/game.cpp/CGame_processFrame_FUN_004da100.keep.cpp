@@ -132,6 +132,9 @@ void __cdecl core_game_cpp_CGame_processFrame_FUN_004da100(CGame *this_ptr)
       }
     }
     core_game_cpp_CGame_updateDT_FUN_004d7d90(this_ptr);
+#if NOCTURNE_CUTSCENE_SIM
+    nocturne_cutscene_sim_frame(this_ptr);
+#endif
 #if !NOCTURNE_AUTHENTIC_AUTOMAP
     nocturne_automap_update();
 #endif

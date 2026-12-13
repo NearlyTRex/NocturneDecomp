@@ -81,7 +81,7 @@ flag.
 
 ## What is gated
 
-87 toggles. The kinds below are the same ones the header's table names, and a flag's kind is the
+89 toggles. The kinds below are the same ones the header's table names, and a flag's kind is the
 honest reason its default is what it is.
 
 **`host` — the shipped behaviour depends on Win32 + DirectDraw and cannot be reproduced**
@@ -122,6 +122,7 @@ shipped", but it is not a bug in the retail game.
 | `MENU_LIGHTING` | the menu's moon puts back the lighting it found |
 | `MENU_BAT_WRAP` | a menu bat does not flash across the moon as its path wraps |
 | `PLATFORM_LOOP_RETURN` | the train's passing scenery (the telephone pole and the windmill) is not drawn sweeping back past the camera as it returns to its start |
+| `WALK_ARRIVE` | a cutscene character walked onto a spot steps onto it instead of circling it, which it does for longer the higher the frame rate |
 | `CAMERA_SHAKE_TRACE` | the shake trace prints its value and a newline |
 | `FOG_PLANE_SCALE` | fog covers the view at modes whose camera grid is not 320 wide |
 | `BACKDROP_FILTER` | a backdrop rescaled to the camera framebuffer keeps its own brightness |
@@ -201,6 +202,7 @@ shipped", but it is not a bug in the retail game.
 | `NET_CONFIG` | network parameters come from `system/netplay.ini` |
 | `RNG` | every draw goes through the sim/cosmetic funnel |
 | `WALK_TURN` | a scripted walk slows to turn instead of arcing into doorframes |
+| `WALK_UNPIN` | a cutscene character pinned on a doorframe or wall sidesteps off it, and after a few tries is put where it was walking to, so the scene does not wait on it forever |
 
 **`binary` — which of the two binaries this build is**
 

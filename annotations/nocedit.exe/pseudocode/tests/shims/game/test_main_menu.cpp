@@ -34,6 +34,15 @@ Press idle() {
 
 } // namespace
 
+// A cutscene simulation plays its scene in place of the menu.
+NOCTURNE_TEST(a_cutscene_simulation_has_no_menu) {
+    stand.reset();
+    stand.cutscene_sim = 1;
+    CHECK_EQ(nocturne_main_menu(), 0);
+    CHECK(stand.calls == (std::vector<std::string>{"cutsceneSim"}));
+    CHECK(stand.frames.empty());
+}
+
 NOCTURNE_TEST(a_short_window_has_no_menu) {
     stand.reset();
     g_WindowHeight = 400;

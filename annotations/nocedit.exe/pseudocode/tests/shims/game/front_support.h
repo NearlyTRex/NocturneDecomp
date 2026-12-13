@@ -58,6 +58,7 @@ struct Stand {
     int vsync = 1;        // nocturne_vsync_get
     int refresh_rate = 0; // nocturne_refresh_rate_get
     int frame_limit = 0;  // nocturne_frame_limit_get
+    int cutscene_sim = 0; // nocturne_cutscene_sim_requested
     // What getLocalizedString translates; anything else comes back as asked.
     std::map<std::string, std::string> translations;
 

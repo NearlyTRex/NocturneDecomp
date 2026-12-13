@@ -79,3 +79,19 @@
 #ifndef NOCTURNE_DUMP_TOOLS
 #define NOCTURNE_DUMP_TOOLS 1
 #endif
+
+// NOCTURNE_CUTSCENE_SIM
+//   1: compile in the cutscene simulation (debug/cutscene_sim.h): with
+//      NOCTURNE_CUTSCENE_SIM naming a scene file, the game plays that stretch
+//      of a mission with nobody at the keys, at a frame rate picked from a
+//      seed, reports every scripted walk that stops making progress, and
+//      exits. scripts/Python/cutscene_sim.py runs a scene over many seeds.
+//      Without the variable nothing changes.
+//
+//   0: compiled out, its hooks in the main menu, CGame::processFrame and
+//      playMovie with it.
+//
+//   Override with -DNOCTURNE_CUTSCENE_SIM=0 to omit at compile time.
+#ifndef NOCTURNE_CUTSCENE_SIM
+#define NOCTURNE_CUTSCENE_SIM 1
+#endif
