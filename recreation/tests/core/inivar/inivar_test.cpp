@@ -226,12 +226,13 @@ TEST_F(CInivarTest, TheWindowModeIsAppliedAfterTheSizeUnlessItIsOutOfRange) {
 // Before the mode, so full screen starts on the chosen display at the chosen mode.
 TEST_F(CInivarTest, TheDisplaySettingsAreAppliedBeforeTheWindowMode) {
     text_ = "[Graphics]\r\ngamePIXX=800\r\ngamePIXY=600\r\nwindowMode=1\r\ndisplayIndex=1\r\n"
-            "fullscreenSize=1\r\nrefreshRate=144\r\nvsync=0\r\n";
+            "fullscreenSize=1\r\nrefreshRate=144\r\nvsync=0\r\nframeLimit=60\r\n";
     const ::testing::InSequence in_order;
     EXPECT_CALL(display_, setDisplayIndex(1));
     EXPECT_CALL(display_, setFullscreenSize(platform::EFullscreenSize::Desktop));
     EXPECT_CALL(display_, setRefreshRate(144));
     EXPECT_CALL(display_, setVsync(false));
+    EXPECT_CALL(display_, setFrameLimit(60));
     EXPECT_CALL(display_, setWindowSize(800, 600));
     EXPECT_CALL(display_, setWindowMode(platform::EWindowMode::Fullscreen));
     read();
@@ -243,10 +244,12 @@ TEST_F(CInivarTest, MissingDisplaySettingsKeepTheirs) {
         .WillByDefault(Return(platform::EFullscreenSize::Desktop));
     ON_CALL(display_, getRefreshRate()).WillByDefault(Return(60));
     ON_CALL(display_, getVsync()).WillByDefault(Return(true));
+    ON_CALL(display_, getFrameLimit()).WillByDefault(Return(144));
     EXPECT_CALL(display_, setDisplayIndex(2));
     EXPECT_CALL(display_, setFullscreenSize(platform::EFullscreenSize::Desktop));
     EXPECT_CALL(display_, setRefreshRate(60));
     EXPECT_CALL(display_, setVsync(true));
+    EXPECT_CALL(display_, setFrameLimit(144));
     read();
 }
 
@@ -254,11 +257,14 @@ TEST_F(CInivarTest, MissingDisplaySettingsKeepTheirs) {
 TEST_F(CInivarTest, DisplaySettingsOutOfRangeKeepTheirs) {
     ON_CALL(display_, getDisplayIndex()).WillByDefault(Return(1));
     ON_CALL(display_, getRefreshRate()).WillByDefault(Return(120));
-    text_ = "[Graphics]\r\ndisplayIndex=-1\r\nfullscreenSize=2\r\nrefreshRate=-60\r\nvsync=7\r\n";
+    ON_CALL(display_, getFrameLimit()).WillByDefault(Return(90));
+    text_ = "[Graphics]\r\ndisplayIndex=-1\r\nfullscreenSize=2\r\nrefreshRate=-60\r\nvsync=7\r\n"
+            "frameLimit=-30\r\n";
     EXPECT_CALL(display_, setDisplayIndex(1));
     EXPECT_CALL(display_, setFullscreenSize(platform::EFullscreenSize::Game));
     EXPECT_CALL(display_, setRefreshRate(120));
     EXPECT_CALL(display_, setVsync(true));
+    EXPECT_CALL(display_, setFrameLimit(90));
     read();
 }
 
@@ -268,11 +274,13 @@ TEST_F(CInivarTest, TheDisplaySettingsAreWritten) {
         .WillByDefault(Return(platform::EFullscreenSize::Desktop));
     ON_CALL(display_, getRefreshRate()).WillByDefault(Return(144));
     ON_CALL(display_, getVsync()).WillByDefault(Return(true));
+    ON_CALL(display_, getFrameLimit()).WillByDefault(Return(120));
     writeIniData(ini_, owners_);
     EXPECT_THAT(text_, HasSubstr("displayIndex=1\r\n"));
     EXPECT_THAT(text_, HasSubstr("fullscreenSize=1\r\n"));
     EXPECT_THAT(text_, HasSubstr("refreshRate=144\r\n"));
     EXPECT_THAT(text_, HasSubstr("vsync=1\r\n"));
+    EXPECT_THAT(text_, HasSubstr("frameLimit=120\r\n"));
     ON_CALL(display_, getVsync()).WillByDefault(Return(false));
     writeIniData(ini_, owners_);
     EXPECT_THAT(text_, HasSubstr("vsync=0\r\n"));

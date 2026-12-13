@@ -1,0 +1,16 @@
+# HQ-ACT1's opening: the Stranger leaves the elevator and follows the Colonel
+# through the proxy office, the Colonel walks on past the secret panel, and
+# once the Stranger reaches the far elevator both ride down to the briefing.
+# The player's walk to that elevator is stood in for by a scripted one. The
+# scene ends where the script waits for the player before the briefing.
+mission hq-act1.msn
+end HQPreBriefingLoop
+fps 20 240
+stuck 8
+giveup 60
+limit 600
+draw off
+# Through the waypoints to the far elevator, then on into its trigger, which is
+# further than the walker would set out for from the proxy office.
+at proxyOfficeLoop walk $ WayPointHeroToElevator2 1
+at proxyOfficeLoop walk $ TriggerStrangerAtElevator 1

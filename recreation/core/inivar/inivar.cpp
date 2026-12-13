@@ -89,6 +89,8 @@ void readGraphics(const engine::CIniFile &file, const SIniDataOwners &owners) {
     owners.display.setRefreshRate(
         readNonNegative(file, "refreshRate", owners.display.getRefreshRate()));
     owners.display.setVsync(file.getInteger("vsync", owners.display.getVsync() ? 1 : 0) != 0);
+    owners.display.setFrameLimit(
+        readNonNegative(file, "frameLimit", owners.display.getFrameLimit()));
     owners.display.setWindowSize(game.game_pixx, game.game_pixy);
     owners.display.setWindowMode(static_cast<platform::EWindowMode>(
         readEnumValue(file, "windowMode", static_cast<int>(owners.display.getWindowMode()),
@@ -139,6 +141,7 @@ void writeGraphics(engine::CIniFile &file, const SIniDataOwners &owners) {
     file.setInteger("fullscreenSize", static_cast<int>(owners.display.getFullscreenSize()));
     file.setInteger("refreshRate", owners.display.getRefreshRate());
     file.setInteger("vsync", owners.display.getVsync() ? 1 : 0);
+    file.setInteger("frameLimit", owners.display.getFrameLimit());
     file.setInteger("upscaler", static_cast<int>(owners.display.getUpscaler()));
     file.setInteger("upscalerSharpness", owners.display.getUpscalerSharpness());
     file.setInteger("antialias", static_cast<int>(owners.display.getAntialias()));

@@ -7,6 +7,7 @@
 #include "engine/special/special.h"
 #include "platform/display.h"
 #include "platform/displaymodes.h"
+#include "platform/framelimiter.h"
 #include "tests/mocks/core/menufixture.h"
 #include "tests/mocks/engine/fontsheet.h"
 
@@ -35,8 +36,10 @@ constexpr int kWindow = 2;
 constexpr int kFullscreenSize = 3;
 constexpr int kRefreshRate = 4;
 constexpr int kVsync = 5;
-constexpr int kWidescreen = 6;
-constexpr int kCalibration = 7;
+// Not kFrameLimit: the menu fixture's own is how many frames a test may run.
+constexpr int kFrameLimitLine = 6;
+constexpr int kWidescreen = 7;
+constexpr int kCalibration = 8;
 
 constexpr common::SExtent kDesktop{.width = 2560, .height = 1440};
 
@@ -130,8 +133,8 @@ TEST_F(CDisplayOptionsPageTest, TheLinesAreTheDisplays) {
     CDisplayOptionsPage page(menu_, menu_owners_);
     EXPECT_EQ(texts(page),
               (std::vector<std::string>{"Display : 1", "Resolution : 640x480", "Window : Windowed",
-                                        "Vertical sync : On", "Widescreen : Stretch",
-                                        "Monitor calibration"}));
+                                        "Vertical sync : On", "Frame limit : Off",
+                                        "Widescreen : Stretch", "Monitor calibration"}));
 }
 
 TEST_F(CDisplayOptionsPageTest, TheWidescreenFramingIsNamed) {
@@ -382,6 +385,29 @@ TEST_F(CDisplayOptionsPageTest, VerticalSyncTogglesEitherWay) {
     EXPECT_EQ(text(page, kVsync), "Vertical sync : Off");
     EXPECT_CALL(display_, setVsync(true));
     EXPECT_EQ(page.choose(kVsync, EMenuStep::On), EMenuOutcome::Stay);
+}
+
+// A limit is shown in frames a second.
+TEST_F(CDisplayOptionsPageTest, TheFrameLimitIsNamed) {
+    CDisplayOptionsPage page(menu_, menu_owners_);
+    ON_CALL(display_, getFrameLimit()).WillByDefault(Return(144));
+    EXPECT_EQ(text(page, kFrameLimitLine), "Frame limit : 144 fps");
+}
+
+// Through none and the common rates either way, wrapping; a rate of the player's own steps from
+// none.
+TEST_F(CDisplayOptionsPageTest, TheFrameLimitStepsThroughTheCommonRates) {
+    CDisplayOptionsPage page(menu_, menu_owners_);
+    EXPECT_CALL(display_, setFrameLimit(30));
+    EXPECT_EQ(page.choose(kFrameLimitLine, EMenuStep::On), EMenuOutcome::Stay);
+    EXPECT_CALL(display_, setFrameLimit(240));
+    EXPECT_EQ(page.choose(kFrameLimitLine, EMenuStep::Back), EMenuOutcome::Stay);
+    ON_CALL(display_, getFrameLimit()).WillByDefault(Return(240));
+    EXPECT_CALL(display_, setFrameLimit(platform::CFrameLimiter::kNoLimit));
+    EXPECT_EQ(page.choose(kFrameLimitLine, EMenuStep::On), EMenuOutcome::Stay);
+    ON_CALL(display_, getFrameLimit()).WillByDefault(Return(75));
+    EXPECT_CALL(display_, setFrameLimit(30));
+    EXPECT_EQ(page.choose(kFrameLimitLine, EMenuStep::On), EMenuOutcome::Stay);
 }
 
 TEST_F(CDisplayOptionsPageTest, AResolutionLargerThanTheDesktopIsSkipped) {

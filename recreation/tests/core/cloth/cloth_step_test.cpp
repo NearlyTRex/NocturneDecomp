@@ -50,8 +50,25 @@ protected:
         return true;
     }
 
+    // Within rounding: the character's way shared out over steps comes out a bit or so off the
+    // places given one at a time.
+    static bool closePoints(const CCloth &a, const CCloth &b) {
+        constexpr float kRounding = 1e-4F;
+        for (std::size_t i = 0; i < a.getVertices().size(); ++i) {
+            const common::CVector3f &p = a.getVertices()[i].position;
+            const common::CVector3f &q = b.getVertices()[i].position;
+            if (std::hypot(p.x - q.x, p.y - q.y, p.z - q.z) > kRounding) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     static constexpr common::CVector3f kOrigin{};
     static constexpr float kNoFloor = 9999.0F;
+    static constexpr float kHalfStep = CCloth::kStepTime / 2.0F;
+    static constexpr float kThreeAndAHalfSteps = CCloth::kStepTime * 3.5F;
+    static constexpr float kLongFrame = 10.0F;
     CCloth first_{dosio_, models_};
     CCloth second_{dosio_, models_};
 };
@@ -101,11 +118,75 @@ TEST_F(CClothStepTest, AFloorHoldsThePointsUp) {
     EXPECT_TRUE(samePoints(first_, second_));
 }
 
-TEST_F(CClothStepTest, AStepShorterThanAHundredthIsAHundredth) {
+// Two frames of half a step take the one step a frame of a whole step does; the first takes none.
+TEST_F(CClothStepTest, ClothStepsThirtyTimesASecondWhateverTheFrameRate) {
     setUp(first_);
-    step(first_, 0.001F);
     setUp(second_);
-    step(second_, 0.01F);
+    step(first_, kHalfStep);
+    EXPECT_TRUE(samePoints(first_, second_));
+    step(first_, kHalfStep);
+    step(second_, CCloth::kStepTime);
+    EXPECT_NE(first_.getVertices()[3].position.y, -0.75F);
+    EXPECT_TRUE(samePoints(first_, second_));
+}
+
+// A long frame, a load or a pause, takes four steps and drops the rest of its time.
+TEST_F(CClothStepTest, ALongFrameCatchesUpFourStepsAtMost) {
+    setUp(first_);
+    step(first_, kLongFrame);
+    setUp(second_);
+    for (int i = 0; i < CCloth::kMostStepsAFrame; ++i) {
+        step(second_, CCloth::kStepTime);
+    }
+    EXPECT_TRUE(samePoints(first_, second_));
+    step(first_, kHalfStep);
+    EXPECT_TRUE(samePoints(first_, second_));
+}
+
+// Steps taken in one frame share out the way the character went and turned over it, the last
+// step where it now is.
+TEST_F(CClothStepTest, StepsTakenTogetherShareOutTheWayTheCharacterWent) {
+    setUp(first_);
+    step(first_, kThreeAndAHalfSteps, kNoFloor, {.x = 3.0F}, {.y = 0.75F});
+    setUp(second_);
+    step(second_, CCloth::kStepTime, kNoFloor, {.x = 1.0F}, {.y = 0.25F});
+    step(second_, CCloth::kStepTime, kNoFloor, {.x = 2.0F}, {.y = 0.5F});
+    step(second_, CCloth::kStepTime, kNoFloor, {.x = 3.0F}, {.y = 0.75F});
+    EXPECT_TRUE(closePoints(first_, second_));
+}
+
+// Turning from just short of a half turn one way to just short of it the other is a short turn
+// across the back, not most of a turn the long way round.
+TEST_F(CClothStepTest, StepsTakenTogetherTurnTheShortWayRound) {
+    constexpr float kFrom = 3.0F;
+    constexpr float kTo = -3.0F;
+    const float across = (kTo - kFrom) + (2.0F * std::numbers::pi_v<float>);
+    const auto turnedTo = [this](float from, float middle, float to) {
+        setUp(second_);
+        step(second_, CCloth::kStepTime, kNoFloor, kOrigin, {.y = from});
+        step(second_, CCloth::kStepTime, kNoFloor, kOrigin, {.y = middle});
+        step(second_, CCloth::kStepTime, kNoFloor, kOrigin, {.y = to});
+    };
+    setUp(first_);
+    step(first_, CCloth::kStepTime, kNoFloor, kOrigin, {.y = kFrom});
+    step(first_, 2.0F * CCloth::kStepTime, kNoFloor, kOrigin, {.y = kTo});
+    turnedTo(kFrom, kFrom + (across / 2.0F), kTo);
+    EXPECT_TRUE(closePoints(first_, second_));
+    turnedTo(kFrom, 0.0F, kTo);
+    EXPECT_FALSE(closePoints(first_, second_));
+}
+
+// Followed while it isn't stepped, the cloth takes the character's new place and turn as where it
+// is, not as a swing.
+TEST_F(CClothStepTest, AClothFollowedUnsteppedDoesntSwing) {
+    const common::CVector3f far = {.x = 50.0F, .z = -20.0F};
+    const common::CVector3f turned = {.y = 2.0F};
+    setUp(first_);
+    first_.follow(far, turned);
+    EXPECT_EQ(first_.getLastPosition().x, 50.0F);
+    setUp(second_);
+    step(first_, 0.05F, kNoFloor, far, turned);
+    step(second_, 0.05F);
     EXPECT_TRUE(samePoints(first_, second_));
 }
 

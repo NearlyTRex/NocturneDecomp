@@ -43,6 +43,7 @@
 #include <string>
 #include <string_view>
 #include <type_traits>
+#include <utility>
 
 namespace nocturne::core {
 namespace {
@@ -238,7 +239,7 @@ TEST(CCharacter, ACharacterStartsWithFullHealthCarryingNothing) {
     EXPECT_EQ(character.getGrabber(), nullptr);
     EXPECT_EQ(character.getSizeScale(), 1.0F);
     EXPECT_EQ(character.getTalkToMeEvent(), "");
-    EXPECT_TRUE(character.getClothList().getFilenames().empty());
+    EXPECT_TRUE(std::as_const(character).getClothList().getFilenames().empty());
 }
 
 TEST(CCharacter, ACharacterLooksForItsGroundAUnitAboutAndMovesForAHeroTwentyByFifty) {

@@ -19,11 +19,11 @@ APIs. The rest is permanent.
 | `directx/` | DirectDraw and DirectSound, SDL2-backed |
 | `watcom/` | Watcom C++ runtime and CRT bridge |
 | `renderer/` | `trigl` — our own renderer, the built-in DLL registry, and the mirror pass's camera state |
-| `gl/` | GL context, present/blit, shader programs, window mode, resolution list, GL version query |
+| `gl/` | GL context, present/blit, shader programs, window mode, resolution list, frame limit, GL version query |
 | `core/` | Logging, file search, FPU trap, window icon, audio backend name, ini settings, menu screens, fonts, UI scale, console |
 | `game/` | Additions that live at the game layer — gamepad, cheats, chapter select, hero interactions |
 | `net/` | Netplay: session state, packets, lockstep simulation, RNG funnel, sync, respawn, menus |
-| `debug/` | In-process dump tools, sound error reports, frame-rate overlay |
+| `debug/` | In-process dump tools, sound error reports, frame-rate overlay, cutscene simulation |
 | `config/` | The flag headers — see [authenticity-flags.md](authenticity-flags.md) |
 | `tests/` | Unit tests — see [testing.md](testing.md) |
 

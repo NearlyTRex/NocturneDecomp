@@ -22,6 +22,33 @@ is never tested, so every joint has a wedge-shaped gap.
 **Only vertices collide, once per frame, with no substeps.** Edges and triangles pass through
 thin limbs freely.
 
+**CONFIRMED in game (Stranger, Doc, Svetlana): a cut-down option 8 plus the render-only
+fallback.** Both the recreation (`recreation/core/cloth/`, all four games) and the decomp (behind
+`NOCTURNE_AUTHENTIC_CLOTH`, `shims/game/cloth_settle.{h,cpp}`) do this, with the bone fix from
+[27](../27-cloth_motion_settling/README.md):
+- After each step, a free vertex less than 0.1 ft inside the skinned body (lod 0) is put 0.02 ft
+  outside the nearest triangle, and its speed into it is cancelled. Only triangles with two
+  corners mostly on the cloth's own `.CTH` bones count, so Svetlana's blades and hands are no
+  surface. Deeper vertices are left to the bones: the nearest surface may be the far side.
+- Cloth is drawn 0.11 ft (28 eye units) nearer the viewer, in depth only. The Stranger's chest
+  stands a steady 0.097 ft through the two collar triangles pinned across it; no cloth motion
+  can fix that.
+
+Measured offline (coat samples inside the body while walking): Stranger 10.3% → 4.0% (>0.1 ft:
+3.5% → 0.9%), Svetlana >0.05 ft 0.2% → 0.1%, Doc shallow only.
+
+**DON'T RE-CHASE — measured worse or no better:**
+- Option 1, end caps: flattens the chest panels, opening holes at the collar.
+- Option 3, collision-only passes: each adds push velocity with no springs between. More jitter.
+- Option 6, radii fitted to the body: capsules overlap and fight; Doc 0.2% → 5%, 5× jerk.
+  Fitting only very thin bones helps standing and hurts walking. Hand capsules: no change.
+- Option 7 as a coat-face test against body points: the collar bulge sits by the pinned edge,
+  which can't move. Walking got worse, jerk doubled.
+- Body push over all triangles: Svetlana's blades and neckline flip the cape through her.
+
+**Left:** the Stranger's hands pass 0.4–0.8 ft through the coat's side panels while walking. That
+needs the coat pushed by moving limbs, and is unexplored.
+
 ## How it works today
 
 ### The step [V]

@@ -26,6 +26,13 @@ switches it on.** See *The dormant timeout*.
 
 **No decomp or 64-bit bug was found on this path.** DON'T RE-CHASE one without new evidence.
 
+**Measured, and fixed for HQ-ACT1's opening.** Two mechanisms stall it:
+- a walker circling its target, which is frame-rate tied (failure 8);
+- a walker pinned head-on against a door jamb or wall.
+
+`WALK_ARRIVE` and `WALK_UNPIN` take it from 6 of 40 seeds finishing cleanly to 40 of 40. See
+*Measured: HQ-ACT1's opening*.
+
 ## How a scripted walk runs
 
 ### Script side [V]
@@ -76,13 +83,18 @@ switches it on.** See *The dormant timeout*.
   - the mover is outside the grid;
   - the goal's floor is more than 3 voxels from the mover's height (line 177);
   - the BFS fails (line 240).
-- **`searchGrid`** (`…005487a0.keep.cpp`) is a BFS from the goal outward over a 5000-entry ring
-  queue. `g_PathfindingVisited` holds each cell's parent direction (1–4).
+- **`searchGrid`** (`…005487a0.keep.cpp`) is a BFS from the mover to the goal over a 5000-entry
+  ring queue. `g_PathfindingVisited` holds each cell's parent direction (1–4).
   - A neighbour is accepted when the height difference is below `g_PathfindingMaxClimbHeight`.
   - A cell is expanded only if *all four* of its neighbours are within the climb limit, except
     for the start and goal. That keeps paths off ledges.
-  - The globals' names are backwards: `g_PathfindingCurrentX/Z` is the goal cell (the grid
-    centre, 50,50) and `g_PathfindingDestX/Z` is the mover.
+  - It seeds the queue at `g_PathfindingCurrentX/Z`, the mover's cell, and stops once
+    `g_PathfindingDestX/Z` is reached, the grid centre (50,50), which is the goal
+    (`findPathToDestination:114-117`). The globals are named right. The misleading name is
+    `CPathMap::dest_voxel_coords`, which holds the *mover's* cell, because `findPathWithRetry`
+    passes the mover's position as `dest_position`. `findPathToDestination` then walks the
+    parents back from the goal, and the direction of the last step, the one out of the mover's
+    cell, is the heading (`:189-237`).
 - **Heights:** `getCachedVoxelHeight` reads a cell lazily, scanning down from `h+5` through the
   static set (`CDemonRaytrace::getVoxelHeightAtVoxelCoords`), tagged by the query height. This is
   integer-only and read-only.
@@ -100,6 +112,11 @@ constructor, `setWalkTarget` and `setWalkTargetImmediate` all set the timeout to
 Latent bug: the timeout branch reads `walk_to_target` even on a door-only walk, where it is null
 (line 41). It's harmless while the timeout is never armed; guard it before arming one.
 
+Second latent bug: after the snap it leaves `walk_timeout` at 0, not −1. The next frame `0 ≥ 0`
+holds again, so the walker is snapped onto its target every frame until the next
+`setWalkTarget`. That's harmless for a waypoint, but a walk to a character glues the walker to
+it. `WALK_UNPIN` does its own snap rather than arming this timeout.
+
 ## Why scripted walkers stick
 
 | # | Failure | Why | Verified |
@@ -111,6 +128,39 @@ Latent bug: the timeout branch reads `walk_to_target` even on a door-only walk, 
 | 5 | Keeps a stale heading after the world changes | The heading is cached by the mover's exact position, so a pinned walker never replans | V |
 | 6 | Plan fails outright beyond 49 voxels | The grid is 100×100, centred on the goal | V |
 | 7 | Oscillates at corners | Tank steering, plus the `walk_turn` shim's zero forward step beyond 90° | I |
+| 8 | Circles its target, longer the higher the frame rate | `walkToPoint` only steps straight onto a target within 4 × `walk_step_speed` (0x004288db), which is one frame's walk. The circle it turns in (step over turn) is the same at any frame rate | V, measured |
+
+## Measured: HQ-ACT1's opening
+
+`scripts/Python/cutscene_sim.py` plays a scene headless over many seeds, each at its own frame
+rate, and reports every walk that stops making progress (see `docs/debugging.md`). The scene is
+`scripts/Python/cutscene_scenes/hq-act1-intro.txt`: from the elevator, through the proxy office,
+past the secret panel and down the secret elevator. The run used 40 seeds at 20–240 fps. A seed
+replays exactly.
+
+| | Shipped | `WALK_ARRIVE` + `WALK_UNPIN` |
+|---|---|---|
+| Finished cleanly | 6 | 40 |
+| Finished, after a walker stuck a while | 4 | 0 |
+| Stalled: Colonel circling `WayPointCSecretElevatorDow` (failure 8) | 26 | 0 |
+| Stalled: Stranger on the `DoorProxyOffice` latch jamb, sometimes with the Colonel jammed in the doorway (failures 1, 5) | 3 | 0 |
+| Stalled: Colonel on the wall by `PlatformSecretPanel` (failures 1, 5) | 1 | 0 |
+
+- **Failure 8 is frame-rate tied.** The Colonel's walk onto the elevator spot, with fixed frame
+  rates and six seeds each:
+  - 20 fps: about 4 s;
+  - 30–60 fps: 7–11 s, a lap or two of circling first;
+  - 90–115 fps: sometimes escapes;
+  - above about 130 fps: never.
+
+  With `WALK_ARRIVE` it takes 4.4–4.5 s at every frame rate. The original, running slowly, mostly
+  escaped; this is what a player sees as an NPC "turning a bunch of times" before its next line.
+- **The pins are not frame-rate tied.** They happened at 58–182 fps. The walker is frozen to the
+  hundredth, facing the planner's heading, and the planner's answer for that exact spot never
+  changes. With `WALK_UNPIN`, every pin cleared on its first or second sidestep. No walker was
+  ever put on its target.
+- `WALK_TURN` was on throughout. It acts only on the path-following branch, so it covers neither
+  mechanism. Whether it still earns its place needs an on/off run of the same seeds.
 
 ## Constraints on any fix
 
@@ -141,6 +191,19 @@ Latent bug: the timeout branch reads `walk_to_target` even on a door-only walk, 
 
 The snap is the original game's own. Its cost is a visible jump if it fires on camera. A is
 worth doing even alongside B, as the backstop that guarantees no cutscene can stall.
+
+**Done:**
+- **A3 is `WALK_UNPIN`** (`shims/game/walk_unpin.cpp`). A walker that has neither moved nor
+  turned for 0.75 s sidesteps: its path heading is bent 45° for a second, alternating sides. After
+  four tries it is snapped onto its target and the walk ends. It snaps by itself rather than
+  through the timeout, because of the re-snap bug above.
+- **Failure 8 is `WALK_ARRIVE`** (`shims/game/walk_arrive.cpp`). Within the walker's turning
+  radius it steps straight onto the target, as well as within four steps. This replaces A4 for
+  the case that measured: the arrival floor was never the problem, since the walker does reach
+  0.01 once it steps straight on.
+- **Still open:** A1 (a script-wide timeout) and A2 (dead ends: "confused" and "can't figure").
+  Neither showed in this scene. NO_PATH counts as not complete in `isWalkComplete`, so a dead end
+  still stalls.
 
 ### B. Real pathing around the level and around actors (expensive)
 
@@ -219,7 +282,8 @@ If B is too much at once, each of these helps on its own:
 
 ## Suggested order
 
-1. A1 + A2 + A4, so no cutscene can stall. Small, and keeps the shipped feel.
+1. A2 (and A1 if a cutscene needs it), joining `WALK_ARRIVE` and `WALK_UNPIN`, so no cutscene
+   can stall. Measure each with `cutscene_sim.py` on more missions' cutscenes.
 2. B1 + B2 + B3 behind their own flag, scripted walks only.
 3. B4, then B5 and B6 as the cutscenes show they are needed.
 

@@ -27,7 +27,7 @@ enum { OPT_GAMEPLAY, OPT_GRAPHIC, OPT_DISPLAY, OPT_SOUND, OPT_CONTROL, OPT_CHEAT
 enum { G_ACCEL, G_API, G_CARD, G_BITS, G_UPSCALER, G_NEXT };
 const int G_HALO = G_NEXT;
 // Windowed, where Fullscreen's two lines are not listed.
-enum { D_MONITOR, D_RESOLUTION, D_WINDOW, D_VSYNC, D_WIDESCREEN, D_CALIBRATION };
+enum { D_MONITOR, D_RESOLUTION, D_WINDOW, D_VSYNC, D_FRAME_LIMIT, D_WIDESCREEN, D_CALIBRATION };
 enum { P_ALWAYS_RUN, P_AIMING, P_AUTO_HEALTH, P_SUBTITLES, P_FONT, P_MENU_FONT, P_RATING };
 
 const char kGraphic[] = "Graphic Options";
@@ -221,9 +221,10 @@ NOCTURNE_TEST(display_options_reads_the_display) {
     display({});
     CHECK_EQ(g_CurrentGraphicsBoard, 0); // the cards listed here too
     CHECK(stand.in_order({"saveClockTime", "buildCardList", "swap"}));
-    const std::vector<std::string> lines = {"Display : 1 (Screen)",    "Resolution : 640x480",
-                                            "Window : Windowed",       "Vertical sync : On",
-                                            "Widescreen : Pan & scan", "Monitor calibration"};
+    const std::vector<std::string> lines = {"Display : 1 (Screen)", "Resolution : 640x480",
+                                            "Window : Windowed",    "Vertical sync : On",
+                                            "Frame limit : Off",    "Widescreen : Pan & scan",
+                                            "Monitor calibration"};
     CHECK(lines_of(kDisplay) == lines);
     CHECK_EQ(last().y, nocturne_menu_titled_y((int)lines.size()));
 
@@ -231,9 +232,11 @@ NOCTURNE_TEST(display_options_reads_the_display) {
     stand.reset();
     g_nocturne_fixed_display = 1;
     stand.vsync = 0;
+    stand.frame_limit = 60;
     display({});
     const std::vector<std::string> owned = {"Resolution : 640x480", "Vertical sync : Off",
-                                            "Widescreen : Pan & scan", "Monitor calibration"};
+                                            "Frame limit : 60 fps", "Widescreen : Pan & scan",
+                                            "Monitor calibration"};
     CHECK(lines_of(kDisplay) == owned);
     g_nocturne_fixed_display = 0;
 
@@ -259,16 +262,19 @@ NOCTURNE_TEST(the_display_lines_translate_label_and_value) {
     stand.reset();
     stand.window_mode = 1;
     stand.refresh_rate = 60;
+    stand.frame_limit = 144;
     stand.translations = {{"Window : ", "Tryb okna: "},         {"Fullscreen", "Pełny ekran"},
                           {"Fullscreen size : ", "Rozmiar: "},  {"Game", "Jak w grze"},
                           {"Refresh rate : ", "Odświeżanie: "}, {"Vertical sync : On", "VSync: Wł"},
+                          {"Frame limit : ", "Limit klatek: "}, {" fps", " kl./s"},
                           {"Widescreen : ", "Panorama: "}};
     display({});
     CHECK_EQ(display_line(D_WINDOW), std::string("Tryb okna: Pełny ekran"));
     CHECK_EQ(display_line(3), std::string("Rozmiar: Jak w grze"));
     CHECK_EQ(display_line(4), std::string("Odświeżanie: 60 Hz"));
     CHECK_EQ(display_line(5), std::string("VSync: Wł"));
-    CHECK_EQ(display_line(6), std::string("Panorama: Pan & scan"));
+    CHECK_EQ(display_line(6), std::string("Limit klatek: 144 kl./s"));
+    CHECK_EQ(display_line(7), std::string("Panorama: Pan & scan"));
 }
 
 // The halo cycles through its three modes either way; one past them is taken
@@ -477,11 +483,12 @@ NOCTURNE_TEST(the_other_graphic_lines) {
 // push it at once; Fullscreen's refresh rates are those of the size it shows.
 NOCTURNE_TEST(the_display_lines_step_and_apply) {
     stand.reset();
-    display({pick(D_WINDOW, true), pick(D_MONITOR), pick(D_VSYNC, true), pick(D_WIDESCREEN, true),
-             pick(D_CALIBRATION)});
+    display({pick(D_WINDOW, true), pick(D_MONITOR), pick(D_VSYNC, true), pick(D_FRAME_LIMIT, true),
+             pick(D_WIDESCREEN, true), pick(D_CALIBRATION)});
     CHECK_EQ(stand.count("windowCycle -1"), 1);
     CHECK(stand.in_order({"displayCycle 1", "reapply"}));
     CHECK_EQ(stand.count("vsyncCycle -1"), 1);
+    CHECK_EQ(stand.count("frameLimitCycle -1"), 1);
     CHECK_EQ(stand.count("widescreenCycle -1"), 1);
     CHECK_EQ(stand.count("calibration"), 1);
 

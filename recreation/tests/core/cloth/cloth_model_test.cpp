@@ -1,20 +1,29 @@
 #include "common/error/fatalerror.h"
+#include "common/math/matrix3x3f.h"
+#include "common/math/quaternion4f.h"
 #include "common/math/vector3f.h"
 #include "common/math/vector3i.h"
 #include "core/cloth/cloth.h"
+#include "core/cloth/cloth_functions.h"
 #include "core/dmodel/keyframedmodel.h"
 #include "core/skeleton/deformablemodelinstance.h"
+#include "tests/mocks/core/clothfixture.h"
 #include "tests/mocks/core/deformablemodelfixture.h"
 #include "tests/mocks/core/mockkeyframedmodels.h"
 
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
+#include <algorithm>
+#include <cmath>
 #include <cstddef>
 #include <format>
+#include <numbers>
+#include <optional>
 #include <span>
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace nocturne::core {
 namespace {
@@ -61,6 +70,16 @@ protected:
         cloth_.load("around.cth");
     }
 
+    // Every bone turned all the way.
+    static float wholly(int /*bone*/, int /*bone_index*/, float weight, int /*distance*/,
+                        CDeformableModelInstance & /*model*/) {
+        return weight;
+    }
+
+    // A quarter turn about y.
+    static constexpr common::CQuaternion4f kQuarterTurn{.w = std::numbers::sqrt2_v<float> / 2.0F,
+                                                        .y = std::numbers::sqrt2_v<float> / 2.0F};
+
     ::testing::NiceMock<MockKeyFramedModels> keyframed_models_;
     CDeformableModelInstance model_{models_};
     CCloth cloth_{dosio_, keyframed_models_};
@@ -93,8 +112,9 @@ TEST_F(CClothModelTest, EachPinIsJoinedToTheNearestVertexAtEachLevel) {
     EXPECT_THAT(cloth_.getJoins()[0].body_vertex, ::testing::ElementsAre(1, 0, 0, 0, 0));
 }
 
-// Set up on a body, the model's vertices are the points with its bias, in 24.8; and again after a
-// step.
+// Set up on a body, the model's vertices are the points with its bias, in 24.8. A whole step's
+// time leaves none over, so the free points are drawn where they were before the step, a step
+// behind; the pin is drawn where its bone has it.
 TEST_F(CClothModelTest, TheModelsVerticesAreWhereThePointsAre) {
     givenCloth("0\n");
     const auto expectModelAtPoints = [this] {
@@ -109,9 +129,56 @@ TEST_F(CClothModelTest, TheModelsVerticesAreWhereThePointsAre) {
     EXPECT_EQ(cloth_.getModel().getFrameVertices(0)[0],
               (common::CVector3i{.x = 128, .y = 128, .z = 32}));
     expectModelAtPoints();
-    cloth_.process({}, {}, 0.05F, 9999.0F, &model_, {});
+    const std::vector<common::CVector3i> at_setup(cloth_.getModel().getFrameVertices(0).begin(),
+                                                  cloth_.getModel().getFrameVertices(0).end());
+    cloth_.process({}, {}, CCloth::kStepTime, 9999.0F, &model_, {});
     EXPECT_NE(cloth_.getVertices()[1].position.y, 0.5F);
-    expectModelAtPoints();
+    const std::span<const common::CVector3i> after = cloth_.getModel().getFrameVertices(0);
+    EXPECT_EQ(after[0], cloth_.getVertices()[0].position.toFixed8());
+    EXPECT_THAT(after.subspan(1), ::testing::ElementsAreArray(std::span(at_setup).subspan(1)));
+}
+
+// The time left over past the last step puts the free points that far between where they were
+// before it and where it left them; the pin is where its bone now has it, even with no step.
+TEST_F(CClothModelTest, TheModelIsDrawnBetweenTheLastTwoSteps) {
+    givenCloth("0\n");
+    cloth_.setup({}, {}, &model_);
+    cloth_.process({}, {}, CCloth::kStepTime, 9999.0F, &model_, {});
+    const std::vector<SClothVertex> before(cloth_.getVertices().begin(),
+                                           cloth_.getVertices().end());
+    const auto expectModelBetween = [this, &before](float along) {
+        const std::span<const common::CVector3i> model_vertices =
+            cloth_.getModel().getFrameVertices(0);
+        EXPECT_EQ(model_vertices[0], cloth_.getVertices()[0].position.toFixed8());
+        for (std::size_t i = 1; i < model_vertices.size(); ++i) {
+            const common::CVector3f &from = before[i].position;
+            const common::CVector3f &to = cloth_.getVertices()[i].position;
+            const common::CVector3f between = {.x = from.x + ((to.x - from.x) * along),
+                                               .y = from.y + ((to.y - from.y) * along),
+                                               .z = from.z + ((to.z - from.z) * along)};
+            EXPECT_EQ(model_vertices[i], between.toFixed8()) << "point " << i;
+        }
+    };
+    cloth_.process({}, {}, CCloth::kStepTime * 1.25F, 9999.0F, &model_, {});
+    EXPECT_NE(cloth_.getVertices()[1].position.y, before[1].position.y);
+    expectModelBetween(0.25F);
+    const common::CVector3f pinned = cloth_.getVertices()[0].position;
+    model_.blendBoneRotations(kQuarterTurn, 1.0F, 0, wholly);
+    model_.computeBoneTransforms();
+    cloth_.process({}, {}, CCloth::kStepTime * 0.5F, 9999.0F, &model_, {});
+    EXPECT_NE(cloth_.getVertices()[0].position.toFixed8(), pinned.toFixed8());
+    expectModelBetween(0.75F);
+}
+
+// A cloth on no body has its pins drawn where they are.
+TEST_F(CClothModelTest, AClothOnNoBodyHasItsPinsDrawnWhereTheyAre) {
+    givenCloth("0\n");
+    cloth_.setup({}, {}, nullptr);
+    cloth_.process({}, {}, CCloth::kStepTime * 0.5F, 9999.0F, nullptr, {});
+    const std::span<const common::CVector3i> model_vertices = cloth_.getModel().getFrameVertices(0);
+    for (std::size_t i = 0; i < model_vertices.size(); ++i) {
+        EXPECT_EQ(model_vertices[i], cloth_.getVertices()[i].position.toFixed8());
+    }
 }
 
 TEST_F(CClothModelTest, ABoneWithNoChildIsFatal) {
@@ -134,6 +201,121 @@ TEST_F(CClothModelTest, ABoneThePointsHaveGoneIntoPushesThemOut) {
     EXPECT_EQ(cloth_.getVertices()[0].position.x, 0.5F);
 }
 
+// A tube of cloth, sixteen points round and eleven rows down, as wide as the root bone it hangs
+// around from its top row: the coat pressed against a leg that the original never let rest.
+class CClothTubeTest : public CClothModelTest {
+protected:
+    static constexpr int kAround = 16;
+    static constexpr int kRows = 11;
+    // Half a unit, the bone's radius, in 24.8; the model's bias takes x half a unit over.
+    static constexpr double kRadius = 128.0;
+    static constexpr int kTop = 160;
+    static constexpr int kRowSpacing = 16;
+    // How far a point may be left inside a bone: rounding.
+    static constexpr float kHair = 1e-4F;
+
+    CClothTubeTest() {
+        std::string vertices;
+        for (int row = 0; row < kRows; ++row) {
+            for (int k = 0; k < kAround; ++k) {
+                const double angle = 2.0 * std::numbers::pi * k / kAround;
+                vertices +=
+                    std::format("{},{},{}\n", std::lround((std::cos(angle) - 1.0) * kRadius),
+                                kTop - (row * kRowSpacing), std::lround(std::sin(angle) * kRadius));
+            }
+        }
+        std::string polygons;
+        for (int row = 0; row + 1 < kRows; ++row) {
+            for (int k = 0; k < kAround; ++k) {
+                const int a = (row * kAround) + k;
+                const int b = (row * kAround) + ((k + 1) % kAround);
+                polygons += std::format("0,3, {},0,0, {},0,0, {},0,0\n", a, b, a + kAround);
+                polygons +=
+                    std::format("0,3, {},0,0, {},0,0, {},0,0\n", b, b + kAround, a + kAround);
+            }
+        }
+        givenFile("models\\tube.kfm",
+                  clothModelText(vertices, kRows * kAround, polygons, 2 * (kRows - 1) * kAround));
+        std::string pins;
+        for (int k = 0; k < kAround; ++k) {
+            pins += std::format("{}\n", k);
+        }
+        givenFile("models\\tube.cth",
+                  clothText("tube.kfm", kPhysics, std::format("{}\n{}", kAround, pins),
+                            "1\n\"root\",0.5,0.5, 0,0,0, 0,0,0, 0\n"));
+        cloth_.load("tube.cth");
+        cloth_.setup({}, {}, &model_);
+    }
+
+    void stepOnce() {
+        cloth_.process({}, {}, kStep, kNoFloor, &model_, {});
+    }
+
+    // How far the point is inside the bone: from where it is in the bone's own frame to where the
+    // bone would push it.
+    [[nodiscard]] static float depthInside(const SClothBone &bone, const SClothVertex &point) {
+        const common::CMatrix3x3f &m = bone.local_matrix;
+        const common::CVector3f r = {.x = point.position.x - bone.position_offset.x,
+                                     .y = point.position.y - bone.position_offset.y,
+                                     .z = point.position.z - bone.position_offset.z};
+        const common::CVector3f local = {
+            .x = (r.x * m.m[0].x) + (r.y * m.m[1].x) + (r.z * m.m[2].x),
+            .y = (r.x * m.m[0].y) + (r.y * m.m[1].y) + (r.z * m.m[2].y),
+            .z = (r.x * m.m[0].z) + (r.y * m.m[1].z) + (r.z * m.m[2].z)};
+        const std::optional<common::CVector3f> out = pushOutOfBone(bone, local);
+        if (!out) {
+            return 0.0F;
+        }
+        return std::hypot(out->x - local.x, out->y - local.y, out->z - local.z);
+    }
+
+    [[nodiscard]] float deepestInside() const {
+        float deepest = 0.0F;
+        for (const SClothVertex &point : cloth_.getVertices()) {
+            for (const SClothBone &bone : cloth_.getCollideBones()) {
+                deepest = std::max(deepest, depthInside(bone, point));
+            }
+        }
+        return deepest;
+    }
+
+    static constexpr float kNoFloor = 9999.0F;
+    // A step's time each, as many to the second as the cloth steps.
+    static constexpr int kStepsPerSecond = static_cast<int>(CCloth::kStepsPerSecond);
+    static constexpr float kStep = CCloth::kStepTime;
+    // The most a point moves a step once the cloth has all but come to rest: a hundredth of a
+    // foot, under three of the model's units.
+    static constexpr float kStillEnough = 0.01F;
+    static constexpr std::string_view kPhysics = "0.5,32,0.95,0.0025,0.5,0.5,0.05,0.15";
+};
+
+// Every step leaves no point inside the bone, and after twenty seconds against it the cloth has
+// all but come to rest, some of it still touching. The cloth bunched below the bone keeps a slow
+// whirl, its slack ties' one-sided spring pushing it round; with no spring it comes wholly to rest.
+TEST_F(CClothTubeTest, ClothPressedAgainstABoneComesToRestOutsideIt) {
+    constexpr int kSettleSteps = 20 * kStepsPerSecond;
+    for (int i = 0; i < kSettleSteps; ++i) {
+        stepOnce();
+        ASSERT_LT(deepestInside(), kHair) << "after step " << i;
+    }
+    float largest_move = 0.0F;
+    for (int i = 0; i < kStepsPerSecond; ++i) {
+        const std::vector<SClothVertex> last(cloth_.getVertices().begin(),
+                                             cloth_.getVertices().end());
+        stepOnce();
+        for (std::size_t p = 0; p < last.size(); ++p) {
+            const common::CVector3f &was = last[p].position;
+            const common::CVector3f &now = cloth_.getVertices()[p].position;
+            largest_move =
+                std::max(largest_move, std::hypot(now.x - was.x, now.y - was.y, now.z - was.z));
+        }
+    }
+    EXPECT_LT(largest_move, kStillEnough);
+    const auto touching = std::ranges::count_if(
+        cloth_.getVertices(), [](const SClothVertex &point) { return point.body_collision; });
+    EXPECT_GT(touching, 0);
+}
+
 // A model of no vertices, at no level or at one, has none for the pin to follow.
 TEST_F(CClothModelTest, APinOnAModelWithNoVerticesFollowsNoBones) {
     for (const char *counts : {"0,1,1,6,0\n", "1,1,1,6,0\n"}) {
@@ -151,7 +333,31 @@ TEST_F(CClothModelTest, APinOnAModelWithNoVerticesFollowsNoBones) {
         givenCloth("0\n");
         cloth_.setup({}, {}, &empty);
         EXPECT_EQ(cloth_.getVertices()[0].bone_influence_count, 0);
+        // With no body to keep off, the step moves the points as the ties and the bones do.
+        cloth_.process({}, {}, 0.05F, 9999.0F, &empty, {});
+        EXPECT_NE(cloth_.getVertices()[1].position.y, 0.5F);
         models_.freeAllModels();
+    }
+}
+
+// A floor of body on the root bone, at half a unit up where the cloth's second row hangs: the
+// points of the row that fall into it over a step are put just outside it, no longer moving in;
+// the pinned one stays where its bone has it.
+TEST_F(CClothModelTest, ThePointsAreKeptJustOutsideTheBody) {
+    givenModel("floor.dfm", {.vertices = "1\n0,1,-10,0.5,-10\n1\n0,1,-10,0.5,30\n"
+                                         "1\n0,1,30,0.5,-10\n1\n5,1,9,9,9\n",
+                             .tris = "1,0,0,0,1,0,0,2,0,0\n0,2,0,0,1,0,0,0,0,0\n"
+                                     "0,0,0,0,0,0,0,0,0,0\n"});
+    CDeformableModelInstance floor{models_};
+    floor.init("floor.dfm");
+    floor.preCache();
+    givenCloth("1\n\"root\",0.001,0.001, 0,0,0, 0,0,0, 0\n", 4);
+    cloth_.setup({}, {}, &floor);
+    cloth_.process({}, {}, 0.05F, 9999.0F, &floor, {});
+    for (std::size_t i = 0; i < 4; ++i) {
+        const SClothVertex &point = cloth_.getVertices()[i];
+        EXPECT_NEAR(point.position.y, 0.5F + CCloth::kBodyClearance, 1e-5F) << "point " << i;
+        EXPECT_GE(point.secondary_velocity.y, 0.0F) << "point " << i;
     }
 }
 

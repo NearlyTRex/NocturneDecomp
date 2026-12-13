@@ -201,6 +201,7 @@ enum DisplayLine {
     DISPLAY_FULLSCREEN_SIZE,
     DISPLAY_REFRESH_RATE,
     DISPLAY_VSYNC,
+    DISPLAY_FRAME_LIMIT,
     DISPLAY_WIDESCREEN,
     DISPLAY_CALIBRATION
 };
@@ -237,6 +238,12 @@ public:
         }
         lines.add_localized(DISPLAY_VSYNC, nocturne_vsync_get() != 0 ? "Vertical sync : On"
                                                                      : "Vertical sync : Off");
+        const int limit = nocturne_frame_limit_get();
+        if (limit > 0)
+            lines.add(DISPLAY_FRAME_LIMIT, "%s%d%s", localized("Frame limit : "), limit,
+                      localized(" fps"));
+        else
+            lines.add_localized(DISPLAY_FRAME_LIMIT, "Frame limit : Off");
         lines.add(DISPLAY_WIDESCREEN, "%s%s", localized("Widescreen : "),
                   localized(nocturne_widescreen_name(nocturne_widescreen_get())));
         lines.add_localized(DISPLAY_CALIBRATION, "Monitor calibration");
@@ -266,6 +273,9 @@ public:
             break;
         case DISPLAY_VSYNC:
             nocturne_vsync_cycle(step);
+            break;
+        case DISPLAY_FRAME_LIMIT:
+            nocturne_frame_limit_cycle(step);
             break;
         case DISPLAY_WIDESCREEN:
             nocturne_widescreen_cycle(step);

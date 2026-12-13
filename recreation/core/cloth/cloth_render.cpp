@@ -1,7 +1,9 @@
 #include "common/error/error.h"
+#include "common/math/vector3i.h"
 #include "common/render/renderstate.h"
 #include "core/actor/actorrenderowners.h"
 #include "core/cloth/cloth.h"
+#include "core/cloth/cloth_functions.h"
 #include "core/set/demonset.h"
 #include "core/skeleton/deformablemodelinstance.h"
 #include "engine/drender/demonrenderer.h"
@@ -66,14 +68,19 @@ int CCloth::saveJoinedLight(const CDeformableModelInstance &model,
 // Culled by winding, the cloth is lit and drawn in two halves: a single-sided cloth's file holds
 // its fronts, then its backs; a double-sided one's backs are its polygons turned round, the first
 // 1000 of them. Only the fronts take the body's colour. Nearly clear, it is left with culling on.
-// The original also asked whether this is the shadow pass, and didn't use the answer.
+// The original also asked whether this is the shadow pass, and didn't use the answer. It drew the
+// cloth at its own depth, and a coat lies on the body closer than the depth buffer tells apart, so
+// the body showed through it in patches that came and went as it moved; it is drawn a little
+// nearer the viewer, where it is on screen.
 // nocedit 0x0043bae0
 // bw1 0x00441800
 // bw2 0x005b0fe0
 // bw3 0x0043f460
 void CCloth::render(bool joined_to_body, const SActorRenderOwners &owners) {
     engine::CDemonRenderer &renderer = owners.renderer;
-    owners.set.rotateVerticies(model_.getFrameVertices(0));
+    const std::span<const common::CVector3i> points = model_.getFrameVertices(0);
+    owners.set.rotateVerticies(points);
+    pullNearer(renderer.getVertexBuffer().first(points.size()), kDepthPull);
     renderer.setRenderingState(true);
     renderer.setRenderAlpha(kOpaqueAlpha);
     const auto alpha =

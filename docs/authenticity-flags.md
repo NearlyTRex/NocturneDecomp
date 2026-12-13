@@ -81,7 +81,7 @@ flag.
 
 ## What is gated
 
-79 toggles. The kinds below are the same ones the header's table names, and a flag's kind is the
+89 toggles. The kinds below are the same ones the header's table names, and a flag's kind is the
 honest reason its default is what it is.
 
 **`host` — the shipped behaviour depends on Win32 + DirectDraw and cannot be reproduced**
@@ -121,6 +121,8 @@ shipped", but it is not a bug in the retail game.
 | `ENVMAP_OVERLAY` | a reflection comes out whole rather than speckled |
 | `MENU_LIGHTING` | the menu's moon puts back the lighting it found |
 | `MENU_BAT_WRAP` | a menu bat does not flash across the moon as its path wraps |
+| `PLATFORM_LOOP_RETURN` | the train's passing scenery (the telephone pole and the windmill) is not drawn sweeping back past the camera as it returns to its start |
+| `WALK_ARRIVE` | a cutscene character walked onto a spot steps onto it instead of circling it, which it does for longer the higher the frame rate |
 | `CAMERA_SHAKE_TRACE` | the shake trace prints its value and a newline |
 | `FOG_PLANE_SCALE` | fog covers the view at modes whose camera grid is not 320 wide |
 | `BACKDROP_FILTER` | a backdrop rescaled to the camera framebuffer keeps its own brightness |
@@ -148,6 +150,7 @@ shipped", but it is not a bug in the retail game.
 | `HW_SFX_FALLOFF` | hardware-mixed positional sounds fall off as the software mixer's do |
 | `CUE_RETRIGGER` | a script music cue does not stack copies of itself while it plays, as ACT1's river drowning did |
 | `SCRIPT_QUIRKS` | listed defects in the shipped mission scripts are corrected as they run: a hero falling off the train comes apart instead of vanishing, and the gas room's lines take the speaking hero's name |
+| `STATE_BLEND_WEIGHT` | a motion tweening into its own state keeps the state's full weight, so a drowned Stranger with his guns out no longer flashes upright with his aim beams on each loop |
 | `GOGGLES_OFF_FRAME` | a cutscene that switches the goggles off draws its first frame instead of presenting the untextured background bake |
 | `GOGGLES_CAMERA_HOLD` | a script's timed camera hold (a scare cut such as CASTLE1's ghoul spook) runs out while the goggles are on, instead of cutting the view away when they next come off |
 | `LIGHT_FILTER_LOAD` | the HQ projector keeps the briefing slides its script added when a save is loaded, instead of showing one image throughout |
@@ -156,6 +159,7 @@ shipped", but it is not a bug in the retail game.
 | `INPUT_REPEAT` | holding fire on an empty weapon clicks at a rate rather than every frame |
 | `TEXT_RENDER_ALPHA` | 2D text blends at its own alpha, not the last pass's leftover |
 | `BOTTOMLESS_FALL` | a fall out of the world kills at once, rather than on whatever geometry it happens to strike |
+| `CLOTH` | character cloth comes to rest against the body instead of bouncing and circling round it, stays outside the body instead of sinking into it or showing it through, doesn't jolt when its character comes back into view, and moves the same at any frame rate instead of swinging more the faster the game runs |
 | `FILE_TIME` | a file written while daylight saving is in force is dated with its own hour |
 | `MISSING_INI` | an install with no `system\nocturne.ini` (v1.00.47's cabinets have none; its installer's script wrote it) is given the installer's own file instead of quitting with "Please copy Nocturne to your hard drive" |
 | `MENU_FONT` | menus use one dialog font from the first launch, not only after a mission, chosen on Graphics Options (Menu text: Large/Small) |
@@ -189,7 +193,7 @@ shipped", but it is not a bug in the retail game.
 | `HUD` | the in-game HUD is shim code laid out in boxes inside the scene's picture: the inventory panels drawn over the finished scene with their text on them at any size, the pickup help under the top letterbox, the death banner clear of the message line and the Game Over dialog, and letterbox bars that keep their proportion on a wider screen |
 | `STATUS_BAR_WIDTH` | another player's or a companion's status bar is as long as its maximum health, 100 being the shipped width |
 | `PUSH_SOUND` | a pushed box scrapes on every shove of a long push, not only the first |
-| `MENU` | the front end's screens are shim pages carrying every menu addition: titles below the logo, a Gameplay page beside Graphic Options, PLAY and MULTIPLAYER, window mode, the resolution table applied at once with 16:9 modes and a 4:3 mode at each of their heights up to 3840x2160, widescreen pillarbox or pan-and-scan, a choice of upscaling filters (FSR, Lanczos, GSR, NIS, xBR), FXAA anti-aliasing, system text, Movie Vol, the gamepad's tuning, tank or camera movement, bindings that follow the control type, and the build's version in the corner |
+| `MENU` | the front end's screens are shim pages carrying every menu addition: titles below the logo, a Gameplay page beside Graphic Options, PLAY and MULTIPLAYER, window mode, the resolution table applied at once with 16:9 modes and a 4:3 mode at each of their heights up to 3840x2160, widescreen pillarbox or pan-and-scan, a choice of upscaling filters (FSR, Lanczos, GSR, NIS, xBR), FXAA anti-aliasing, a frame limit, system text, Movie Vol, the gamepad's tuning, tank or camera movement, bindings that follow the control type, and the build's version in the corner |
 | `CONSOLE` | the console fills the window and keeps scrollback |
 | `DEBUG_WINDOW` | the script and light debug views open in a resizable window of their own, and the game's camera keeps the whole screen |
 | `ATTRACT_MOVIES` | the menu cycles NOC1..NOC4 after its splash music |
@@ -198,6 +202,7 @@ shipped", but it is not a bug in the retail game.
 | `NET_CONFIG` | network parameters come from `system/netplay.ini` |
 | `RNG` | every draw goes through the sim/cosmetic funnel |
 | `WALK_TURN` | a scripted walk slows to turn instead of arcing into doorframes |
+| `WALK_UNPIN` | a cutscene character pinned on a doorframe or wall sidesteps off it, and after a few tries is put where it was walking to, so the scene does not wait on it forever |
 
 **`binary` — which of the two binaries this build is**
 

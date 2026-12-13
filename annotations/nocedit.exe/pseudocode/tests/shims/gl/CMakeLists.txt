@@ -3,7 +3,7 @@
 # works to, on SDL's dummy video driver, their ini settings through a stand-in
 # for the engine's CIni.
 nocturne_test_suite(shims_gl
-    EXCLUDE "/test_gl_(api|api_missing|present|pixels_gles)\\.cpp$"
+    EXCLUDE "/test_(gl_(api|api_missing|present|pixels_gles)|frame_limit)\\.cpp$"
     SUBJECTS
         shims/gl/gl_program.cpp
         shims/gl/gl_blit.cpp
@@ -75,4 +75,19 @@ nocturne_test_suite(shims_gl_present
         ../renderer/gl_recorder.cpp
         sdl_gl_support.cpp
         ini_support.cpp
+)
+
+# The frame limit, its clock and sleep renamed in this directory's build of it,
+# for frame_clock_support.cpp to answer, with the limit the stand's.
+set(_frame_limit_sdl SDL_GetPerformanceCounter SDL_GetPerformanceFrequency SDL_Delay)
+list(TRANSFORM _frame_limit_sdl REPLACE "^(.+)$" "\\1=frame_clock_support_\\1")
+set_source_files_properties("${NOCTURNE_PSEUDOCODE_DIR}/shims/gl/frame_limit.cpp"
+    PROPERTIES COMPILE_DEFINITIONS "${_frame_limit_sdl}")
+
+nocturne_test_suite(shims_gl_frame_limit
+    TESTS test_frame_limit.cpp
+    SUBJECTS
+        shims/gl/frame_limit.cpp
+    SUPPORT
+        frame_clock_support.cpp
 )

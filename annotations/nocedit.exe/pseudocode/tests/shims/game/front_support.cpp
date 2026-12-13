@@ -535,6 +535,24 @@ int nocturne_vsync_cycle(int step) {
     return 0;
 }
 
+int nocturne_frame_limit_get(void) {
+    return stand.frame_limit;
+}
+
+int nocturne_frame_limit_cycle(int step) {
+    front_support::log("frameLimitCycle " + std::to_string(step));
+    return 0;
+}
+
+int nocturne_cutscene_sim_requested(void) {
+    return stand.cutscene_sim;
+}
+
+int nocturne_cutscene_sim_run(void) {
+    front_support::log("cutsceneSim");
+    return 0;
+}
+
 const char *nocturne_upscaler_name(int mode) {
     return mode == NOCTURNE_UPSCALER_FSR ? "FSR" : "Standard";
 }

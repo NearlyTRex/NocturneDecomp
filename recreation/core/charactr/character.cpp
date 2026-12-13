@@ -58,6 +58,13 @@ constinit const CDemonActorType CCharacter::kType =
 // deferred: a scripted walk's forward step scaled by how far the facing is off the path heading,
 //   full speed to 30 degrees and stopped at 90, so the walker turns before arcing through a
 //   doorway (the decomp's walk_turn.h, WALK_TURN), with CCharacter::walkToPoint
+// deferred: a scripted walk stepping onto its target from its turning radius (step over turn) as
+//   well as from four steps, so it arrives rather than circling the target at a high frame rate
+//   (the decomp's walk_arrive.h, WALK_ARRIVE), with CCharacter::walkToPoint
+// deferred: a scripted walker neither moving nor turning for 0.75 s sidestepping, its path heading
+//   bent 45 degrees for a second to alternate sides, and after four tries put on its target with
+//   its walk ended (the decomp's walk_unpin.h, WALK_UNPIN), with CCharacter::processWalking and
+//   CCharacter::walkToPoint
 // nocedit 0x00427e20
 CCharacter::CCharacter(CActor &classes)
     : CDemonActor(classes), classes_(classes), model_(classes.getModels()),
@@ -381,6 +388,10 @@ int CCharacter::getGrabbedType() const {
 }
 
 const CClothList &CCharacter::getClothList() const {
+    return cloth_list_;
+}
+
+CClothList &CCharacter::getClothList() {
     return cloth_list_;
 }
 

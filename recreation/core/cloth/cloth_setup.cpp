@@ -3,6 +3,7 @@
 #include "common/math/vector3f.h"
 #include "common/math/vector3i.h"
 #include "core/cloth/cloth.h"
+#include "core/cloth/cloth_functions.h"
 #include "core/skeleton/deformablemodel.h"
 #include "core/skeleton/deformablemodelinstance.h"
 #include "core/skeleton/pose.h"
@@ -26,20 +27,6 @@ namespace {
 // Farther than any vertex of a model.
 constexpr float kFarthest = 1e30F;
 
-// The vertex where the pose's bones take it.
-common::CVector3f skin(const SVert &vertex, const SPose &pose) {
-    common::CVector3f sum;
-    for (std::size_t k = 0; k < vertex.num_bone_influences; ++k) {
-        const common::CVector3f p = transformVector3x4(
-            vertex.bone_offsets[k], pose.bone_model_matrices[vertex.bone_indices[k]]);
-        const auto weight = static_cast<double>(vertex.bone_weights[k]);
-        sum = {.x = static_cast<float>(sum.x + (p.x * weight)),
-               .y = static_cast<float>(sum.y + (p.y * weight)),
-               .z = static_cast<float>(sum.z + (p.z * weight))};
-    }
-    return sum;
-}
-
 float distanceSquared(const common::CVector3f &a, const common::CVector3f &b) {
     const auto dx = static_cast<double>(a.x - b.x);
     const auto dy = static_cast<double>(a.y - b.y);
@@ -53,7 +40,7 @@ std::optional<std::size_t> nearestVertex(const common::CVector3f &point,
     float nearest_distance = kFarthest;
     std::optional<std::size_t> nearest;
     for (std::size_t v = 0; v < vertices.size(); ++v) {
-        const float distance = distanceSquared(point, skin(vertices[v], pose));
+        const float distance = distanceSquared(point, skinVertex(vertices[v], pose));
         if (distance < nearest_distance) {
             nearest = v;
             nearest_distance = distance;
@@ -119,8 +106,10 @@ void CCloth::setup(const common::CVector3f &position, const common::CVector3f &e
     orderFromTheTop();
     last_position_ = position;
     last_euler_ = euler;
+    unstepped_time_ = 0.0F;
     for (SClothVertex &vertex : vertices_) {
         vertex.position = vertex.offset_pos;
+        vertex.previous_position = vertex.position;
         vertex.force = {};
         vertex.velocity = {};
         vertex.secondary_velocity = {};
@@ -213,6 +202,21 @@ void CCloth::joinToModel(std::span<const SLodMesh> lods, const SPose &pose) {
 void CCloth::movePointsToModel() {
     for (auto [point, vertex] : std::views::zip(vertices_, model_.getFrameVertices(0))) {
         vertex = point.position.toFixed8();
+    }
+}
+
+void CCloth::movePointsToModelBetweenSteps(float along) {
+    for (auto [point, vertex] : std::views::zip(vertices_, model_.getFrameVertices(0))) {
+        if (point.locked) {
+            vertex = point.position.toFixed8();
+            continue;
+        }
+        const common::CVector3f &from = point.previous_position;
+        const common::CVector3f &to = point.position;
+        vertex = common::CVector3f{.x = from.x + ((to.x - from.x) * along),
+                                   .y = from.y + ((to.y - from.y) * along),
+                                   .z = from.z + ((to.z - from.z) * along)}
+                     .toFixed8();
     }
 }
 

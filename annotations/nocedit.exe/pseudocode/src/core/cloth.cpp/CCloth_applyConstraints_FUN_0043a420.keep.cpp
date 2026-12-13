@@ -126,6 +126,9 @@ void __cdecl core_cloth_cpp_CCloth_applyConstraints_FUN_0043a420(CCloth *this_pt
       local_18 = local_24;
     } while (iVar6 < vertex->connected_count);
   }
+#if !NOCTURNE_AUTHENTIC_CLOTH
+  nocturne_cloth_collide_with_bones(this_ptr,vertex);
+#else
   local_20 = 0;
   if (0 < this_ptr->collide_bone_count) {
     local_30 = &this_ptr->inv_delta_time;
@@ -184,5 +187,6 @@ void __cdecl core_cloth_cpp_CCloth_applyConstraints_FUN_0043a420(CCloth *this_pt
       local_20 = local_20 + 1;
     } while (local_20 < this_ptr->collide_bone_count);
   }
+#endif
   return;
 }

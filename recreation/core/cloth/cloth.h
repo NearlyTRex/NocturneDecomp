@@ -27,6 +27,8 @@ struct SClothVertex {
     static constexpr std::size_t kMaxBones = 3;
 
     common::CVector3f position;
+    // Where it was before the last step.
+    common::CVector3f previous_position;
     common::CVector3f force;
     common::CVector3f velocity;
     common::CVector3f secondary_velocity;
@@ -79,6 +81,23 @@ class CCloth {
 public:
     // The newest version of the file it reads.
     static constexpr int kLatestVersion = 3;
+    // How far inside the body a point can be and still be pushed out of it, and how far outside
+    // its surface it is put, in feet. Further in, the nearest surface may be the far side of an
+    // arm or a leg, and the bones keep it out instead.
+    static constexpr float kBodyReach = 0.1F;
+    static constexpr float kBodyClearance = 0.02F;
+    // How far the cloth is drawn nearer the viewer than it is, in eye-space units, 256 to the
+    // foot: a ninth of a foot, as far as the Stranger's chest stands through the coat pinned
+    // across it, whatever the cloth does.
+    static constexpr int kDepthPull = 28;
+    // How often the cloth steps, whatever the frame rate, and each step's time. Every setting is
+    // per step: stepped once a frame, Svetlana's cape swayed with her idle over a foot at 60
+    // frames a second and over two and a half at 144, against a fifth of a foot at 30.
+    static constexpr float kStepsPerSecond = 30.0F;
+    static constexpr float kStepTime = 1.0F / kStepsPerSecond;
+    // The most steps one frame catches up on. A longer frame, a load or a pause, drops the rest
+    // rather than stepping on and on to make it up.
+    static constexpr int kMostStepsAFrame = 4;
 
     // Its model is loaded from disk, its textures captured by the models.
     CCloth(const engine::CDosIo &dosio, IKeyFramedModels &models);
@@ -95,10 +114,15 @@ public:
     void setup(const common::CVector3f &position, const common::CVector3f &euler,
                CDeformableModelInstance *model_ptr);
     // The cloth moved on by the time, the character's movement and turn swinging it, the wind
-    // blowing it and the floor and the character's bones stopping it.
+    // blowing it and the floor and the character's bones stopping it. It steps a steady 30 times
+    // a second, the time short of a step carried to the next call, and its model is put that far
+    // between its last two steps, the pins where the bones now have them.
     void process(const common::CVector3f &position, const common::CVector3f &euler,
                  float delta_time, float floor_y, CDeformableModelInstance *model_ptr,
                  const common::CVector3f &wind);
+    // The character's place and turn taken as the cloth's while it isn't moved on, so it doesn't
+    // swing from where it was last moved on when it next is.
+    void follow(const common::CVector3f &position, const common::CVector3f &euler);
     // Each pin takes the colour the renderer's buffer has for its body vertex at the level the
     // body was last drawn at; how many pins there are. Fatal when the body wasn't drawn.
     int saveJoinedLight(const CDeformableModelInstance &model,
@@ -118,6 +142,8 @@ public:
     [[nodiscard]] std::span<const SClothJoin> getJoins() const;
     // The points from the highest down, the nearer the middle first where they are as high.
     [[nodiscard]] std::span<const int> getVertexOrder() const;
+    // Where the character was when the cloth was last moved on or followed it.
+    [[nodiscard]] const common::CVector3f &getLastPosition() const;
     [[nodiscard]] int getVersion() const;
     [[nodiscard]] float getWeight() const;
     [[nodiscard]] float getGravity() const;
@@ -142,13 +168,24 @@ private:
     void joinToModel(std::span<const SLodMesh> lods, const SPose &pose);
     // The model's vertices where the points are.
     void movePointsToModel();
+    // The model's vertices the share along of the way from where the free points were before the
+    // last step to where they are, and where the pins are.
+    void movePointsToModelBetweenSteps(float along);
     // The polygons lit, the pins in the body's colour when joined, and drawn.
     void lightAndDraw(std::span<const platform::SMRGLPrimitiveQuad> polygons, bool joined_to_body,
                       int render_flags, const SActorRenderOwners &owners) const;
     // The pins where their bones now have them, and the bones the points can't pass through.
     void followBones(const CDeformableModelInstance &model);
+    // The pins where their bones now have them.
+    void followPins(const CDeformableModelInstance &model);
     void applyFriction();
     void applyConstraints(SClothVertex &vertex);
+    // The point pushed out of each bone it has gone into.
+    void collideWithBones(SClothVertex &vertex);
+    // Each free point a little inside the body put just outside it, no longer moving in. Only the
+    // body's triangles on the bones the cloth collides with count, so a blade or a hand held in
+    // front of the cloth is no surface it is pushed off.
+    void pushOutOfBody(CDeformableModelInstance &model);
     void step(const common::CVector3f &position, const common::CVector3f &euler, float delta_time,
               float floor_y, CDeformableModelInstance *model_ptr, const common::CVector3f &wind);
 
@@ -174,6 +211,8 @@ private:
     float floor_y_ = 0.0F;
     common::CVector3f last_position_;
     common::CVector3f last_euler_;
+    // The time it has been moved on by and not yet stepped.
+    float unstepped_time_ = 0.0F;
     int version_ = 0;
 };
 

@@ -1,7 +1,8 @@
 #pragma once
 
 // =============================================================================
-// DISPLAY SETTINGS — which monitor, what fullscreen asks of it, and vsync
+// DISPLAY SETTINGS — which monitor, what fullscreen asks of it, vsync and the
+// frame limit
 // =============================================================================
 //
 // An addition, not a reconstruction. Some monitors refuse a mode change they
@@ -17,6 +18,8 @@
 //   [Graphics] refreshRate     Fullscreen's refresh rate in Hz; 0, the
 //                              default, lets SDL choose
 //   [Graphics] vsync           1, the default, waits for the display; 0 not
+//   [Graphics] frameLimit      the most frames shown a second; 0, the
+//                              default, no limit
 //
 // Each is read from nocturne.ini on first use. The defaults are what the
 // window mode did before any of these existed, and under NOCTURNE_AUTHENTIC_MENU
@@ -54,6 +57,12 @@ int nocturne_refresh_rate_cycle(int step, int width, int height);
 
 int nocturne_vsync_get(void);
 int nocturne_vsync_cycle(int step);
+
+// The saved limit in frames a second, or 0 for none. Any rate can be saved;
+// the Options line steps through 0 and the common ones, wrapping, and a saved
+// rate not among them steps from the start.
+int nocturne_frame_limit_get(void);
+int nocturne_frame_limit_cycle(int step);
 
 // The mode Fullscreen should ask the display for, when the game is `width` x
 // `height`. 0, with *out untouched, where nothing is asked beyond the window's

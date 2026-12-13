@@ -223,6 +223,10 @@ private:
 } // namespace
 
 extern "C" int nocturne_main_menu(void) {
+#if NOCTURNE_CUTSCENE_SIM
+    if (nocturne_cutscene_sim_requested() != 0)
+        return nocturne_cutscene_sim_run();
+#endif
     if (g_WindowHeight < kMenuMinHeight)
         return NOCTURNE_MAIN_MENU_TOO_SHORT;
     if (g_ThemeFont != nullptr &&

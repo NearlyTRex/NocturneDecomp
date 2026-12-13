@@ -50,6 +50,11 @@ int __cdecl core_charactr_cpp_CCharacter_processWalking_FUN_0042ca70(CCharacter 
     }
     return 1;
   }
+#if !NOCTURNE_AUTHENTIC_WALK_UNPIN
+  if (nocturne_walk_unpin_update(this_ptr,delta_time) != 0) {
+    return 1;
+  }
+#endif
   this_ptr_00 = &(this_ptr->base).location;
   if (this_ptr->door_target == (CDoor *)0x0) {
     actor_ptr = (CWayPoint *)this_ptr->walk_to_target;

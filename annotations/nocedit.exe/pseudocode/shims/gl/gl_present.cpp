@@ -17,6 +17,7 @@
 
 #include "gl/antialias.h"
 #include "gl/display_settings.h"
+#include "gl/frame_limit.h"
 #include "gl/gl_api.h"
 #include "gl/gl_blit.h"
 #include "gl/gl_pixels.h"
@@ -600,6 +601,7 @@ void present_to_window(GLuint texture, int fallback_w, int fallback_h, bool flip
     }
 
     apply_vsync();
+    nocturne_frame_limit_wait();
     const Uint64 swap_start = SDL_GetPerformanceCounter();
     SDL_GL_SwapWindow(g_gl.window);
     s_swap_ticks += SDL_GetPerformanceCounter() - swap_start;

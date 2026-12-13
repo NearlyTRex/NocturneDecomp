@@ -59,6 +59,8 @@
 // | `NOCTURNE_AUTHENTIC_ENVMAP_OVERLAY` | 0 | defect | a reflection comes out whole rather than speckled |
 // | `NOCTURNE_AUTHENTIC_MENU_LIGHTING` | 0 | defect | the menu's moon puts back the lighting it found |
 // | `NOCTURNE_AUTHENTIC_MENU_BAT_WRAP` | 0 | defect | a menu bat does not flash across the moon as its path wraps |
+// | `NOCTURNE_AUTHENTIC_PLATFORM_LOOP_RETURN` | 0 | defect | a looping platform is not drawn sweeping back to its start |
+// | `NOCTURNE_AUTHENTIC_WALK_ARRIVE` | 0 | defect | a scripted walk arrives instead of circling its target at a high frame rate |
 // | `NOCTURNE_AUTHENTIC_CAMERA_SHAKE_TRACE` | 0 | defect | the shake trace prints its value and a newline |
 // | `NOCTURNE_AUTHENTIC_FOG_PLANE_SCALE` | 0 | defect | the fog plane is resampled onto the camera grid, not cropped to it |
 // | `NOCTURNE_AUTHENTIC_BACKDROP_FILTER` | 0 | defect | a rescaled backdrop keeps its own brightness |
@@ -77,6 +79,7 @@
 // | `NOCTURNE_AUTHENTIC_INPUT_REPEAT` | 0 | defect | an empty weapon's click repeats at a rate, not every frame |
 // | `NOCTURNE_AUTHENTIC_TEXT_RENDER_ALPHA` | 0 | defect | 2D text blends at its own alpha, not the last pass's leftover |
 // | `NOCTURNE_AUTHENTIC_BOTTOMLESS_FALL` | 0 | defect | a fall out of the world kills at once, not on chance geometry |
+// | `NOCTURNE_AUTHENTIC_CLOTH` | 0 | defect | cloth comes to rest against the body, outside it, at any frame rate |
 // | `NOCTURNE_AUTHENTIC_FILE_TIME` | 0 | defect | a file written under daylight saving is dated its own hour |
 // | `NOCTURNE_AUTHENTIC_MISSING_INI` | 0 | defect | an install with no nocturne.ini is given the installer's instead of quitting |
 // | `NOCTURNE_AUTHENTIC_MENU_FONT` | 0 | defect | menus use the game's dialog font from the first launch |
@@ -92,6 +95,7 @@
 // | `NOCTURNE_AUTHENTIC_HW_SFX_FALLOFF` | 0 | defect | hardware-mixed positional sounds fall off as the software mixer's do |
 // | `NOCTURNE_AUTHENTIC_CUE_RETRIGGER` | 0 | defect | a script music cue does not stack copies of itself while it plays |
 // | `NOCTURNE_AUTHENTIC_SCRIPT_QUIRKS` | 0 | defect | listed defects in the shipped mission scripts are corrected as they run |
+// | `NOCTURNE_AUTHENTIC_STATE_BLEND_WEIGHT` | 0 | defect | a motion tweening into its own state keeps the state's full weight |
 // | `NOCTURNE_AUTHENTIC_GOGGLES_OFF_FRAME` | 0 | defect | a cutscene that switches the goggles off does not flash the untextured room |
 // | `NOCTURNE_AUTHENTIC_GOGGLES_CAMERA_HOLD` | 0 | defect | a script's timed camera hold runs out while the goggles are on |
 // | `NOCTURNE_AUTHENTIC_LIGHT_FILTER_LOAD` | 0 | defect | the HQ projector keeps its briefing slides after a save load |
@@ -126,6 +130,7 @@
 // | `NOCTURNE_AUTHENTIC_NET_CONFIG` | 0 | addition | network parameters come from system/netplay.ini |
 // | `NOCTURNE_AUTHENTIC_RNG` | 0 | addition | every draw goes through the sim/cosmetic funnel |
 // | `NOCTURNE_AUTHENTIC_WALK_TURN` | 0 | addition | a scripted walk slows to turn instead of arcing into doorframes |
+// | `NOCTURNE_AUTHENTIC_WALK_UNPIN` | 0 | addition | a scripted walker pinned on a doorframe sidesteps, then is put on its target |
 // | `NOCTURNE_EDITOR_BUILD` | 0 | binary | (default) the build presents as retail nocturne.exe |
 // | `NOCTURNE_AUTHENTIC_D3D_OPTIONS` | 0 | binary | hardware acceleration can be turned on |
 
@@ -590,6 +595,27 @@
 //   Override with -DNOCTURNE_AUTHENTIC_PLATFORM_LOOP_RETURN=1.
 #ifndef NOCTURNE_AUTHENTIC_PLATFORM_LOOP_RETURN
 #define NOCTURNE_AUTHENTIC_PLATFORM_LOOP_RETURN 0
+#endif
+
+// NOCTURNE_AUTHENTIC_WALK_ARRIVE
+//   How near a scripted walk has to come before it steps onto its target.
+//
+//   CCharacter::walkToPoint steps a character straight onto a nearby target
+//   only within four of its steps (0x004288db: walk_step_speed times the
+//   constant 4.0, against the distance at 0x004288e8); further out it walks
+//   forward and turns at no more than turn_speed. walk_step_speed is one
+//   frame's walk, so the window shrinks as the frame rate rises, while the
+//   circle the character turns in does not. In HQ-ACT1 the Colonel, walked onto
+//   WayPointCSecretElevatorDow, arrives in 4 s at 20 fps, circles for 7-11 s at
+//   30-60 fps, and circles for good above about 120.
+//
+//   1: four steps, as shipped.
+//   0: for a scripted walk, at least the turning radius (step over turn), which
+//      every lap of such a circle comes within (nocturne_walk_arrive_window).
+//
+//   Override with -DNOCTURNE_AUTHENTIC_WALK_ARRIVE=1.
+#ifndef NOCTURNE_AUTHENTIC_WALK_ARRIVE
+#define NOCTURNE_AUTHENTIC_WALK_ARRIVE 0
 #endif
 
 // NOCTURNE_AUTHENTIC_CAMERA_SHAKE_TRACE
@@ -1405,6 +1431,38 @@
 //   Override with -DNOCTURNE_AUTHENTIC_PUSH_SOUND=1.
 #ifndef NOCTURNE_AUTHENTIC_PUSH_SOUND
 #define NOCTURNE_AUTHENTIC_PUSH_SOUND 0
+#endif
+
+// NOCTURNE_AUTHENTIC_CLOTH
+//   Whether character cloth comes to rest against the body. As shipped,
+//   CCloth::applyConstraints pushes a vertex inside a collision bone to 1.05
+//   times its radius, past its surface, and the push becomes speed, so cloth
+//   resting on the body bounces off it. On a bone wider than deep the push
+//   puts the vertex at the angle it was at rather than out along its own line
+//   from the axis, so each touch also slides it round the bone, and the cloth
+//   circles. And a character not drawn skips its cloth
+//   (CCharacter::applyGestureLookAt), which on its return swings by the whole
+//   way the character went unseen, in one step. The bones are thinner than
+//   the body they stand for, so cloth sinks into the arms, chest and legs it
+//   lies on, and cloth lying on the body is drawn at its own depth, which the
+//   depth buffer cannot tell from the body's, so the body shows through.
+//   CCloth::process steps cloth once a frame by the frame's time, and
+//   every setting is per step, so cloth swings more the faster the game runs:
+//   Svetlana's cape sways with her idle five times as far at 60 frames a
+//   second as at 30.
+//   1: shipped behaviour.
+//   0: a vertex inside a bone goes straight out from the bone's axis to its
+//      surface, a vertex a little inside the body's own mesh (on the cloth's
+//      bones) is put just outside it, cloth is drawn 0.11 ft nearer the
+//      viewer, and an unseen character's cloth follows it. Cloth steps 30
+//      times a second whatever the frame rate, and is drawn between its last
+//      two steps. The bones keep their shapes, the step is unchanged, and no
+//      .CTH changes. See
+//      shims/game/cloth_settle.h, and research 26 and 27.
+//
+//   Override with -DNOCTURNE_AUTHENTIC_CLOTH=1.
+#ifndef NOCTURNE_AUTHENTIC_CLOTH
+#define NOCTURNE_AUTHENTIC_CLOTH 0
 #endif
 
 // NOCTURNE_AUTHENTIC_TEXT_RENDER_ALPHA
@@ -2615,6 +2673,10 @@
 //          THIRD_PARTY_NOTICES.txt). With acceleration, Anti-aliasing picks
 //          Off or FXAA, one pass over the renderer's scene before the 2D is
 //          drawn over it (shims/gl/antialias.h, shims/gl/antialias_shaders.h).
+//        - Display Options (game/options_menu). Frame limit holds each frame
+//          until its share of a second has passed, for those who don't want
+//          the game drawing as fast as it can: off, or 30 to 240 frames a
+//          second (shims/gl/frame_limit.h).
 //        - Gameplay, first on Options. Always run, aiming, auto health,
 //          subtitles and the rating, with Text font picking bitmap or system
 //          text from the next launch (shims/core/os_font.h) and Menu text the
@@ -2632,8 +2694,8 @@
 //        - Options. A Cheats line, and in the editor build Developer tools.
 //        - The chosen line's shimmer takes the cosmetic random stream.
 //      Settings persist in system\nocturne.ini: [Graphics] windowMode,
-//      widescreen, upscaler, fsrSharpness and osFont, [Control] movement, and
-//      [Sound] MovieVolume.
+//      widescreen, upscaler, fsrSharpness, frameLimit and osFont, [Control]
+//      movement, and [Sound] MovieVolume.
 //
 //   THE PAGES CARRY EVERY ADDITION. MENU_FONT, CHEAT_MENU, AUTOSAVE,
 //   ATTRACT_MOVIES, NETPLAY, GAMEPAD, RNG and AUTOMAP also reach play outside
@@ -2900,6 +2962,27 @@
 //   Override with -DNOCTURNE_AUTHENTIC_WALK_TURN=1.
 #ifndef NOCTURNE_AUTHENTIC_WALK_TURN
 #define NOCTURNE_AUTHENTIC_WALK_TURN 0
+#endif
+
+// NOCTURNE_AUTHENTIC_WALK_UNPIN
+//   Whether a scripted walker pinned against a doorframe or wall gets free.
+//
+//   The path planner's grid does not know how wide a character is, so past a
+//   doorway's edge it can send one straight into the frame, and it answers the
+//   same spot the same way every frame. Cutscene walks have no recovery unless
+//   the script set a timeout, so the script waits on that walk forever: in
+//   HQ-ACT1 the Stranger on the proxy office's door jamb, and the Colonel on
+//   the wall by the secret panel, about one run in ten.
+//
+//   1: the walker presses on, as shipped.
+//   0: a walker that has neither moved nor turned for 0.75 s has its path
+//      heading bent 45 degrees for a second, to alternate sides; after four
+//      tries it is put on its target as a timed-out walk is, and the walk ends
+//      (shims/game/walk_unpin.cpp).
+//
+//   Override with -DNOCTURNE_AUTHENTIC_WALK_UNPIN=1.
+#ifndef NOCTURNE_AUTHENTIC_WALK_UNPIN
+#define NOCTURNE_AUTHENTIC_WALK_UNPIN 0
 #endif
 
 // =============================================================================

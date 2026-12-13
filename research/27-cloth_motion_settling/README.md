@@ -28,6 +28,66 @@ to the surface, which settles the model with everything else as shipped.
 **Not a port bug.** `fastSqrt` and its magic constant match the asm, and the 1.05 factor is in
 the original. This is how the 1999 game behaves.
 
+**CONFIRMED in game: options 1 and 5, with the push made radial.** Both the recreation
+(`recreation/core/cloth/`, all four games) and the decomp (behind `NOCTURNE_AUTHENTIC_CLOTH`,
+`shims/game/cloth_settle.{h,cpp}`) do this, with [26](../26-cloth_body_collision/README.md)'s body
+push:
+- A vertex inside a bone goes to 1.0 × its surface, straight out from the axis:
+  `local / sqrt((x/r1)² + (y/r2)²)`, with an exact square root. The original's surface point is
+  `(r1·x/|xy|, r2·y/|xy|)`, the ellipse point at the vertex's angle, not along its ray. On an oval
+  bone each touch slides the vertex round it, which keeps cloth circling. The push still goes into
+  velocity, as every correction of the step does.
+- An unseen character's cloth takes its position and yaw as given (`CClothList` follow).
+
+**CONFIRMED in game: option 4 at 30 steps a second, drawn between steps.** `CCloth::process`
+(`0x0043ab80`) is the hook, not `CClothList::process`: Svetlana's cape and hair, Gabriella's
+coat, the Mimic and the vampire boss call `CCloth::process` directly. Each frame adds its time to
+the cloth's untaken time, steps at 1/30 s (four steps at most, the rest dropped), and shares the
+character's movement and yaw over the steps, the yaw the short way round, the last step at the
+exact place. The model is then put between each free vertex's place before and after the last
+step, by the leftover time; pins go where the bones now have them. The original's
+`prev_position`, written every step and read by nothing, holds the place before.
+
+Why 30: every setting is per step, and the one-sided compression spring pumps energy into the
+sway. The spring pushes only the lower vertex of a slack edge, adds the push to its velocity, and
+does so six times a step: a non-reciprocal force. Only `SVETCAPE.CTH` ships `spring` 0.1, against
+0.025 or less everywhere else. Hem sway range in ft, offline on the real meshes **[M]**:
+
+| | 30 fps | 60 fps | 144 fps |
+|---|---|---|---|
+| Svetlana standing | 0.186 | 1.350 | 2.711 |
+| Svetlana walking | 1.218 | 1.561 | 2.777 |
+| Stranger standing | 0.192 | 0.481 | 1.313 |
+| Doc standing | 0.024 | 0.036 | 0.066 |
+
+Clipping is the same or lower at 30. Animations are keyed at 30. With the spring at 0 the sway
+gain is 1.1 (the cape follows its pins), and `CClothTubeTest` comes wholly to rest; with it, the
+tube's cloth bunched below the bone keeps a slow whirl of about 0.005 ft a step.
+
+Measured offline: on a frozen pose the Stranger's coat settles fully (105 of 105 vertices still,
+against 6 in the original), and Svetlana's cape too (77 of 77, against 1). Standing jerk p99 0.048
+→ 0.011. `CClothTubeTest` in `cloth_model_test.cpp` is the tube experiment as a test.
+
+**DON'T RE-CHASE — measured worse:**
+- Option 2, removing only the inward velocity: velocity must equal net displacement ÷ dt. Springs
+  pull in five times a step and add velocity; a push that doesn't add its own leaves theirs, which
+  pumps energy. This was the jitter seen in game.
+- Option 4, a fixed step without render interpolation: judders at high refresh, 3× the jerk at
+  144 fps.
+- Option 10, BW's rest freeze: not ported; it hides the bounce rather than removing it.
+- For Svetlana's sway at 60 fps (1.350 ft standing, 1.561 walking unless said):
+  - damping relative to the pins' velocity: worse;
+  - damping along each edge at 0.1: 1.218, barely helps;
+  - two-sided springs: explodes;
+  - the compression push without its velocity: 3.1;
+  - half its velocity: 0.68;
+  - the push shared between both ends: the cape flies up, 6.7;
+  - `dampen` 0.8: standing 0.66, but the walking swing dies (0.35);
+  - compression 0.05: 0.25 at 60 fps but 1.6 at 144.
+- About 0.2 ft of resting-shape difference is noise: the cape has several equilibria.
+
+**Left:** nothing found in game. The tube's whirl above is under 2 model units a step.
+
 ## How the step moves a vertex [V]
 
 `CCloth_step_FUN_0043abb0.keep.cpp` runs once per frame per cloth, in the character's local frame:
@@ -148,7 +208,7 @@ relying on it.
 | 1 | **Push out to the surface** (1.0 × radius, or a hair over), not 1.05. | `applyConstraints`, collision | Settles the model as shipped **[M]**. |
 | 2 | **Don't add the collision push to velocity outward.** Remove only the velocity component *into* the bone. | `applyConstraints`, collision | Contact stops being a bounce; standard practice. |
 | 3 | **Exact square root in the springs.** | `applyConstraints`, springs | Settles the model **[M]**. Cloth hangs up to 6% longer than in the original; check a few coats. |
-| 4 | **Fixed cloth timestep.** Accumulate frame time and step at a fixed 1/60 s, at most a few steps a frame. | `CCloth_step` caller | Removes the frame-time jitter, the >100 fps speed-up and the wind's frame-rate dependence. |
+| 4 | **Fixed cloth timestep.** Accumulate frame time and step at a fixed 1/30 s, at most a few steps a frame, drawn between steps. | `CCloth::process` | Removes the frame-time jitter, the >100 fps speed-up and the wind's frame-rate dependence. Done; see STATE. |
 | 5 | **Cap the return kick.** When a cloth wasn't stepped last frame, take its position and yaw as given instead of as motion. | `CCloth_step`, body-motion terms | No jolt when a character comes back on screen. |
 
 1 or 2 alone fixes the bounce in the model. 1 + 4 is the smallest change that also removes
@@ -161,6 +221,7 @@ frame-rate effects. 3 changes how cloth hangs, so it is a look decision.
 | 6 | **Damping per second.** `dampen^(dt × 60)` instead of once per frame. | Needed with 4 left out, so cloth behaves the same at every frame rate. |
 | 7 | **Sleep.** When the body and its bones are still and every vertex has moved less than ε for N frames, stop stepping until a bone, the position or the wind changes. | Hides any residual flutter. Must wake reliably, or cloth freezes mid-swing. |
 | 8 | **Contact friction from the normal force.** Not the flat `body_friction` scale on any vertex that touched. | Cloth would cling to the body instead of sliding; affects the look. |
+| 10 | **Rest freeze, as Blair Witch 1–3 ship it.** While the character's current motion has `state_index` 0, a vertex whose `secondary_velocity` is below 0.1 skips integration and constraints. | BW's own patch over this defect ([29](../29-blair_witch_engine_changes/themes/game-effects.md), `cloth-rest-freeze`). It hides the bounce rather than removing it, and cloth can freeze mid-swing when it slows below 0.1. Kept in reserve if 1, 2 and 4 fall short in game. |
 
 ### Expensive
 

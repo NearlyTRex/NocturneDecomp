@@ -7,6 +7,7 @@
 #include "engine/screendevice.h"
 #include "platform/display.h"
 #include "platform/displaymodes.h"
+#include "platform/framelimiter.h"
 
 #include <algorithm>
 #include <array>
@@ -33,6 +34,7 @@ enum class EDisplayLine : std::uint8_t {
     FullscreenSize,
     RefreshRate,
     Vsync,
+    FrameLimit,
     Widescreen,
     Calibration,
 };
@@ -83,6 +85,11 @@ constexpr std::array<std::string_view, platform::kFullscreenSizeCount> kFullscre
 // By EWidescreen.
 constexpr std::array<std::string_view, common::kWidescreenCount> kWidescreenNames{
     "display_widescreen_stretch", "display_widescreen_pillarbox", "display_widescreen_pan_scan"};
+
+// No limit, then the rates the frame limit offers: half and whole of the common refresh rates,
+// and the faster displays'.
+constexpr std::array<int, 8> kFrameLimits{
+    platform::CFrameLimiter::kNoLimit, 30, 60, 90, 120, 144, 165, 240};
 
 // One step on or back through those that fit, wrapping; at least one must. A resolution not in
 // the list, or one that doesn't fit, goes to the nearest by height, then width, instead.
@@ -153,6 +160,12 @@ void CDisplayOptionsPage::build(std::vector<SMenuLine> &lines) {
     }
     addLine(lines, EDisplayLine::Vsync,
             label(owners.display.getVsync() ? "display_vsync_on" : "display_vsync_off"));
+    const int frame_limit = owners.display.getFrameLimit();
+    addLine(lines, EDisplayLine::FrameLimit,
+            frame_limit == platform::CFrameLimiter::kNoLimit
+                ? label("display_frame_limit_off")
+                : std::format("{}{}{}", label("display_frame_limit"), frame_limit,
+                              label("display_frame_limit_unit")));
     addLine(lines, EDisplayLine::Widescreen,
             label("display_widescreen") + label(kWidescreenNames.at(static_cast<std::size_t>(
                                               owners.display.getWidescreen()))));
@@ -181,6 +194,9 @@ EMenuOutcome CDisplayOptionsPage::choose(int id, EMenuStep step) {
         break;
     case EDisplayLine::Vsync:
         owners.display.setVsync(!owners.display.getVsync());
+        break;
+    case EDisplayLine::FrameLimit:
+        stepFrameLimit(step);
         break;
     case EDisplayLine::Widescreen:
         stepWidescreen(step);
@@ -288,6 +304,18 @@ void CDisplayOptionsPage::stepRefreshRate(EMenuStep step) {
     const int index = found == rates.end() ? 0 : static_cast<int>(found - rates.begin());
     owners.display.setRefreshRate(
         rates.at(static_cast<std::size_t>((index + std::to_underlying(step) + count) % count)));
+}
+
+// The original drew as fast as it could. A rate of the player's own, set in the INI, steps from
+// no limit.
+void CDisplayOptionsPage::stepFrameLimit(EMenuStep step) {
+    platform::IDisplay &display = getOwners().display;
+    constexpr auto kCount = static_cast<int>(kFrameLimits.size());
+    const auto *found = std::ranges::find(kFrameLimits, display.getFrameLimit());
+    const int index =
+        found == kFrameLimits.end() ? 0 : static_cast<int>(found - kFrameLimits.begin());
+    display.setFrameLimit(kFrameLimits.at(
+        static_cast<std::size_t>((index + std::to_underlying(step) + kCount) % kCount)));
 }
 
 // The enhanced game's: the original had no mode wider than 4:3.

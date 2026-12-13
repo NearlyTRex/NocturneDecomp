@@ -6,6 +6,7 @@
 #include "core/chain/chain_functions.h"
 #include "core/cloth/cloth.h"
 #include "core/cloth/cloth_functions.h"
+#include "core/skeleton/deformablemodel.h"
 #include "core/skeleton/deformablemodelinstance.h"
 #include "core/skeleton/pose.h"
 #include "core/xform/xform.h"
@@ -13,7 +14,10 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <optional>
+#include <span>
 #include <utility>
+#include <vector>
 
 namespace nocturne::core {
 namespace {
@@ -23,12 +27,8 @@ using X = common::CExtendedFloat;
 // A floor this high or higher is none.
 constexpr float kNoFloor = 9999.0F;
 constexpr float kFarBelow = -9999.0F;
-// The shortest step the cloth takes, a double in the original's comparison.
-constexpr double kShortestStep = 0.01;
 // How many times the ties are pulled back into shape after the points move.
 constexpr int kConstraintPasses = 5;
-// A point pushed out of a bone lands this much past its surface, a double in the original.
-constexpr double kBoneClearance = 1.05;
 // The wind of the cloth's own the original adds to the fog's, which nothing sets; added still, so
 // a zero's sign comes out as the original's does.
 constexpr float kUnsetWind = 0.0F;
@@ -62,14 +62,53 @@ void computeBoneTransform(SClothBone &bone, const CDeformableModelInstance &mode
 
 } // namespace
 
+// The original stepped once a frame by the frame's time, so cloth swung more the faster the game
+// ran. Steps taken together share out the character's movement and turn, the turn the short way
+// round, the last step where the character now is.
 // nocedit 0x0043ab80
 void CCloth::process(const common::CVector3f &position, const common::CVector3f &euler,
                      float delta_time, float floor_y, CDeformableModelInstance *model_ptr,
                      const common::CVector3f &wind) {
-    step(position, euler, delta_time, floor_y, model_ptr, wind);
+    unstepped_time_ = std::min(unstepped_time_ + delta_time, kMostStepsAFrame * kStepTime);
+    const int steps = static_cast<int>(unstepped_time_ / kStepTime);
+    unstepped_time_ -= static_cast<float>(steps) * kStepTime;
+    const common::CVector3f from_position = last_position_;
+    const common::CVector3f from_euler = last_euler_;
+    const common::CVector3f moved = {.x = position.x - from_position.x,
+                                     .y = position.y - from_position.y,
+                                     .z = position.z - from_position.z};
+    const common::CVector3f turned = {.x = euler.x - from_euler.x,
+                                      .y = normalizeAngleToPi(euler.y - from_euler.y),
+                                      .z = euler.z - from_euler.z};
+    const auto shared = [](const common::CVector3f &from, const common::CVector3f &way,
+                           float share) {
+        return common::CVector3f{.x = from.x + (way.x * share),
+                                 .y = from.y + (way.y * share),
+                                 .z = from.z + (way.z * share)};
+    };
+    for (int i = 1; i < steps; ++i) {
+        const float share = static_cast<float>(i) / static_cast<float>(steps);
+        step(shared(from_position, moved, share), shared(from_euler, turned, share), kStepTime,
+             floor_y, model_ptr, wind);
+    }
+    if (steps > 0) {
+        step(position, euler, kStepTime, floor_y, model_ptr, wind);
+    }
+    if (model_ptr != nullptr) {
+        followPins(*model_ptr);
+    }
+    movePointsToModelBetweenSteps(unstepped_time_ / kStepTime);
 }
 
-// The original also keeps each point's last position, which nothing reads.
+// The original left the cloth where the character was when it was last seen, so it swung from
+// there by the whole way the character had gone, all in one step.
+void CCloth::follow(const common::CVector3f &position, const common::CVector3f &euler) {
+    last_position_ = position;
+    last_euler_ = euler;
+}
+
+// Each point's place before the step is kept, to draw it between steps. The original's shortest
+// step, a hundredth of a second, is shorter than every step taken.
 // deferred: a point held by a bone's end, at the bone's end, with CCloth::grabCloth
 // unverified: the pins' skinned sums, not run against the original with a model
 // nocedit 0x0043abb0
@@ -78,9 +117,6 @@ void CCloth::step(const common::CVector3f &position, const common::CVector3f &eu
                   const common::CVector3f &wind) {
     if (floor_y >= kNoFloor) {
         floor_y = kFarBelow;
-    }
-    if (static_cast<double>(delta_time) < kShortestStep) {
-        delta_time = static_cast<float>(kShortestStep);
     }
     inv_delta_time_ = 1.0F / delta_time;
     floor_y_ = floor_y - position.y;
@@ -124,6 +160,7 @@ void CCloth::step(const common::CVector3f &position, const common::CVector3f &eu
         vertex.force = {};
         vertex.body_collision = false;
         vertex.floor_collision = false;
+        vertex.previous_position = vertex.position;
     }
     const common::CVector3f gravity = turn.transformVectorTranspose({.y = -weight_});
     const float mass = weight_ / gravity_;
@@ -168,10 +205,19 @@ void CCloth::step(const common::CVector3f &position, const common::CVector3f &eu
         }
     }
     applyFriction();
-    movePointsToModel();
+    if (model_ptr != nullptr) {
+        pushOutOfBody(*model_ptr);
+    }
 }
 
 void CCloth::followBones(const CDeformableModelInstance &model) {
+    followPins(model);
+    for (SClothBone &bone : collide_bones_) {
+        computeBoneTransform(bone, model);
+    }
+}
+
+void CCloth::followPins(const CDeformableModelInstance &model) {
     const SPose &pose = model.getPose();
     for (const int index : locked_vertex_indices_) {
         SClothVertex &pin = vertices_[static_cast<std::size_t>(index)];
@@ -185,9 +231,6 @@ void CCloth::followBones(const CDeformableModelInstance &model) {
                             .y = pin.position.y + (p.y * weight),
                             .z = pin.position.z + (p.z * weight)};
         }
-    }
-    for (SClothBone &bone : collide_bones_) {
-        computeBoneTransform(bone, model);
     }
 }
 
@@ -206,10 +249,7 @@ void CCloth::applyFriction() {
     }
 }
 
-// The floor and the ties hold the point, then each bone it has gone into pushes it out. A point
-// whose place along a bone isn't a number passes the original's range checks.
-// unverified: the push out of a bone, as its assembly reads, not run against the original with a
-//   model
+// The floor and the ties hold the point, then each bone it has gone into pushes it out.
 // nocedit 0x0043a420
 // bw1 0x0043fd50
 // bw2 0x005af530
@@ -257,39 +297,61 @@ void CCloth::applyConstraints(SClothVertex &vertex) {
                 .z = vertex.secondary_velocity.z + (push.z * inv_delta_time_)};
         }
     }
+    collideWithBones(vertex);
+}
+
+// Out onto the bone's surface, the push added to its speed as every correction of the step is, so
+// its speed stays the way it has moved over the step.
+void CCloth::collideWithBones(SClothVertex &vertex) {
     for (const SClothBone &bone : collide_bones_) {
         const common::CMatrix3x3f &m = bone.local_matrix;
         const common::CVector3f r = {.x = vertex.position.x - bone.position_offset.x,
                                      .y = vertex.position.y - bone.position_offset.y,
                                      .z = vertex.position.z - bone.position_offset.z};
-        const X along_exact = dotYXZ(r, m.m[0].z, m.m[1].z, m.m[2].z);
-        const float along = along_exact.toFloat();
-        if (along_exact < X(0.0) || along > bone.child_distance) {
+        const std::optional<common::CVector3f> out =
+            pushOutOfBone(bone, {.x = dotYXZ(r, m.m[0].x, m.m[1].x, m.m[2].x).toFloat(),
+                                 .y = dotYXZ(r, m.m[0].y, m.m[1].y, m.m[2].y).toFloat(),
+                                 .z = dotYXZ(r, m.m[0].z, m.m[1].z, m.m[2].z).toFloat()});
+        if (!out) {
             continue;
         }
-        const float across = dotYXZ(r, m.m[0].x, m.m[1].x, m.m[2].x).toFloat();
-        const float up = dotYXZ(r, m.m[0].y, m.m[1].y, m.m[2].y).toFloat();
-        const X a = widen(across) * widen(bone.inv_radius1);
-        const X b = widen(up) * widen(bone.inv_radius2);
-        if (!(fastSqrt(((a * a) + (b * b)).toFloat()) < 1.0F)) {
-            continue;
-        }
-        const float scale =
-            fastInvSqrt(((widen(up) * widen(up)) + (widen(across) * widen(across))).toFloat());
-        const X clearance(kBoneClearance);
-        const common::CVector3f out = m.transformVector(
-            {.x = (widen(bone.radius1) * clearance * widen(across * scale)).toFloat(),
-             .y = (clearance * widen(bone.radius2) * widen(up * scale)).toFloat(),
-             .z = along});
-        const common::CVector3f surface = {.x = bone.position_offset.x + out.x,
-                                           .y = bone.position_offset.y + out.y,
-                                           .z = bone.position_offset.z + out.z};
+        const common::CVector3f onto = m.transformVector(*out);
+        const common::CVector3f surface = {.x = bone.position_offset.x + onto.x,
+                                           .y = bone.position_offset.y + onto.y,
+                                           .z = bone.position_offset.z + onto.z};
         vertex.secondary_velocity = {
             .x = vertex.secondary_velocity.x + ((surface.x - vertex.position.x) * inv_delta_time_),
             .y = vertex.secondary_velocity.y + ((surface.y - vertex.position.y) * inv_delta_time_),
             .z = vertex.secondary_velocity.z + ((surface.z - vertex.position.z) * inv_delta_time_)};
         vertex.position = surface;
         vertex.body_collision = true;
+    }
+}
+
+// The original kept the cloth off the body with its bones alone, and they are thinner than the
+// body they stand for, so a coat sank into the arms, chest and legs it lay against. A point deeper
+// than the reach is left to the bones: the nearest surface could be the body's far side.
+void CCloth::pushOutOfBody(CDeformableModelInstance &model) {
+    const std::span<const SLodMesh> lods = model.getModelPtr()->getLodMeshes();
+    if (lods.empty()) {
+        return;
+    }
+    std::vector<int> bones;
+    bones.reserve(collide_bones_.size());
+    for (const SClothBone &bone : collide_bones_) {
+        bones.push_back(bone.parent_bone_index);
+    }
+    const std::vector<SBodyTriangle> triangles =
+        bodyTrianglesOn(lods.front(), model.getPose(), bones);
+    for (SClothVertex &vertex : vertices_) {
+        if (vertex.locked) {
+            continue;
+        }
+        if (const std::optional<SBodyPush> push =
+                pushOffTriangles(vertex.position, triangles, kBodyReach, kBodyClearance)) {
+            vertex.position = push->position;
+            vertex.secondary_velocity = stopMovingAgainst(vertex.secondary_velocity, push->normal);
+        }
     }
 }
 

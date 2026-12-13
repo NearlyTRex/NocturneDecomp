@@ -1,9 +1,13 @@
 nocturne_test_suite(shims_game
-    TESTS test_walk_turn.cpp test_platform_loop.cpp test_pad_tuning.cpp test_movie_audio.cpp
-          test_movie_audio_saved.cpp
+    TESTS test_walk_turn.cpp test_walk_arrive.cpp test_walk_unpin.cpp test_platform_loop.cpp
+          test_pad_tuning.cpp test_movie_audio.cpp test_movie_audio_saved.cpp
     SUBJECTS
         # Arithmetic on two arguments; no engine state.
         shims/game/walk_turn.cpp
+        # Arithmetic on three arguments; no engine state.
+        shims/game/walk_arrive.cpp
+        # A walker's place, facing and walk fields; no engine calls.
+        shims/game/walk_unpin.cpp
         # A platform's state, events and travel times; no engine state.
         shims/game/platform_loop.cpp
         # Read nocturne.ini through a stand-in for the engine's CIni.
@@ -206,6 +210,13 @@ nocturne_test_suite(shims_game_box_push
     TESTS test_box_push.cpp
     SUBJECTS
         shims/game/box_push.cpp
+)
+
+# Cloth that comes to rest against the body.
+nocturne_test_suite(shims_game_cloth_settle
+    TESTS test_cloth_settle.cpp
+    SUBJECTS
+        shims/game/cloth_settle.cpp
 )
 
 # The pause menu's hold on the sound, against a shutdown, init and mixer hold

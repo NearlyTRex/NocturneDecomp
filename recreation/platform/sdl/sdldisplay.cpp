@@ -93,7 +93,8 @@ void CSdlDisplay::SContextDeleter::operator()(SDL_GLContextState *context) const
     SDL_GL_DestroyContext(context);
 }
 
-CSdlDisplay::CSdlDisplay(CSdlWindow &window, ILog &log) : window_(window), log_(log) {
+CSdlDisplay::CSdlDisplay(CSdlWindow &window, ILog &log, IClock &clock)
+    : window_(window), log_(log), frame_limiter_(clock) {
     // 3.3 core is the floor the hardware renderer needs, and asking for exactly it keeps the
     // driver from handing back anything older.
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
@@ -168,11 +169,13 @@ void CSdlDisplay::present(std::span<const std::byte> pixels, int pitch) {
                       format.type, upload->pixels.data());
     gl_.PixelStorei(GL_UNPACK_ROW_LENGTH, 0);
     drawFrame(texture_, logical_, gl::EQuadRows::TopFirst);
+    frame_limiter_.wait();
     SDL_GL_SwapWindow(window_.getSdlWindow());
 }
 
 void CSdlDisplay::presentScene(GLuint texture, int width, int height) {
     drawFrame(texture, {.width = width, .height = height}, gl::EQuadRows::BottomFirst);
+    frame_limiter_.wait();
     SDL_GL_SwapWindow(window_.getSdlWindow());
 }
 
@@ -299,6 +302,14 @@ void CSdlDisplay::setVsync(bool on) {
 
 bool CSdlDisplay::getVsync() const {
     return vsync_;
+}
+
+void CSdlDisplay::setFrameLimit(int frames_per_second) {
+    frame_limiter_.setLimit(frames_per_second);
+}
+
+int CSdlDisplay::getFrameLimit() const {
+    return frame_limiter_.getLimit();
 }
 
 std::vector<SDisplayInfo> CSdlDisplay::getDisplays() const {

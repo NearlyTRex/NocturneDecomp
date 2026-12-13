@@ -7,7 +7,7 @@ set_source_files_properties("${NOCTURNE_PSEUDOCODE_DIR}/shims/debug/perf_overlay
         "SDL_GetPerformanceCounter=debug_support_SDL_GetPerformanceCounter;SDL_GetPerformanceFrequency=debug_support_SDL_GetPerformanceFrequency")
 
 nocturne_test_suite(shims_debug
-    EXCLUDE "/test_(dump|debug_window)\\.cpp$"
+    EXCLUDE "/test_(dump|debug_window|cutscene_sim)\\.cpp$"
     SUBJECTS
         shims/debug/focus_trace.cpp
         shims/debug/net_trace.cpp
@@ -46,4 +46,24 @@ nocturne_test_suite(shims_debug_window
     SUPPORT
         debug_window_support.cpp
     LIBRARIES ${SDL2_LIBRARIES}
+)
+
+# The cutscene simulation, playing a mission cutscene_sim_support.cpp stands in
+# for. Its exit is renamed in this directory's build of cutscene_sim.cpp to one
+# that throws, for a test to catch.
+set_source_files_properties("${NOCTURNE_PSEUDOCODE_DIR}/shims/debug/cutscene_sim.cpp"
+    PROPERTIES COMPILE_DEFINITIONS "NOCTURNE_CUTSCENE_SIM_EXIT=cutscene_sim_support_exit")
+if(CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
+    set_source_files_properties(
+        "${NOCTURNE_PSEUDOCODE_DIR}/shims/debug/cutscene_sim.cpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/test_cutscene_sim.cpp"
+        PROPERTIES COMPILE_OPTIONS "/EHc-")
+endif()
+
+nocturne_test_suite(shims_debug_cutscene_sim
+    TESTS test_cutscene_sim.cpp
+    SUBJECTS
+        shims/debug/cutscene_sim.cpp
+    SUPPORT
+        cutscene_sim_support.cpp
 )

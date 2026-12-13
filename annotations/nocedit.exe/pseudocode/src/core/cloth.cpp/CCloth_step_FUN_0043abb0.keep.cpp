@@ -325,6 +325,9 @@ void __cdecl core_cloth_cpp_CCloth_step_FUN_0043abb0(CCloth *this_ptr,CVector3f 
       iVar15 = iVar15 + 1;
     } while (iVar15 < (this_ptr->model).vertex_count);
   }
+#if !NOCTURNE_AUTHENTIC_CLOTH
+  nocturne_cloth_push_out_of_body(this_ptr,model_ptr);
+#endif
   iVar15 = 0;
   if (0 < (this_ptr->model).vertex_count) {
     pSVar11 = this_ptr->vertices;
