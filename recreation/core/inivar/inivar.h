@@ -19,6 +19,7 @@ struct SIniDataOwners {
     engine::CConsole &console;
     engine::CSpecial &special;
     platform::IDisplay &display;
+    platform::IWindow &window;
     CDFont &fonts;
     engine::CGamepadInput &gamepad;
     support::CNewMsg &messages;

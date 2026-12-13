@@ -15,6 +15,10 @@ TEST(IWindow, IsAbstractWithVirtualDestructor) {
 TEST(IWindow, PublicInterface) {
     static_assert(std::is_same_v<decltype(&IWindow::pollEvent), bool (IWindow::*)(SWindowEvent &)>);
     static_assert(std::is_same_v<decltype(&IWindow::warpMouse), void (IWindow::*)(int, int)>);
+    static_assert(
+        std::is_same_v<decltype(&IWindow::setMouseCapture), void (IWindow::*)(EMouseCapture)>);
+    static_assert(
+        std::is_same_v<decltype(&IWindow::getMouseCapture), EMouseCapture (IWindow::*)() const>);
     static_assert(std::is_same_v<decltype(&IWindow::getScancodeName),
                                  std::string (IWindow::*)(std::uint16_t)>);
     static_assert(std::is_same_v<decltype(&IWindow::showMessageBox),

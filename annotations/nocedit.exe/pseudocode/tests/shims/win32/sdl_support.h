@@ -7,6 +7,9 @@
 // What they answer, and what they were handed. A test sets the answers it
 // needs and reads back the rest; reset() puts both back.
 
+#include <utility>
+#include <vector>
+
 namespace sdl_support {
 
 struct Stand {
@@ -37,6 +40,20 @@ struct Stand {
 
     // nocturne_os_font_double_byte: the message file's double-byte switch.
     int double_byte = 0;
+
+    // The mouse capture (win32/mouse_capture.h): whether it holds the pointer,
+    // the game's point it keeps, and what the next update answers, once.
+    // Movement moves the point by its own amount and placing puts it there;
+    // both are written down, as is the focus each update was given.
+    int capture_held = 0;
+    int capture_x = 0;
+    int capture_y = 0;
+    int capture_let_go = 0;
+    int capture_updates = 0;
+    int capture_focused = -1;
+    int capture_puts = 0; // nocturne_mouse_capture_cursor_put
+    std::vector<std::pair<int, int>> capture_moves;
+    std::vector<std::pair<int, int>> capture_places;
 
     void reset() {
         *this = Stand();

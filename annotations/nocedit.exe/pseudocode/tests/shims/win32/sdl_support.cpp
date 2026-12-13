@@ -13,6 +13,9 @@
 #include "game/gamepad.h"
 #include "game/movie_audio.h"
 #include "gl/gl_present.h"
+#include "win32/mouse_capture.h"
+
+#include <SDL.h>
 
 namespace sdl_support {
 
@@ -95,6 +98,41 @@ unsigned int nocturne_debug_window_id(void) {
 void nocturne_debug_window_close(void) {
     ++stand.debug_closes;
     stand.debug_window_id = 0;
+}
+
+int nocturne_mouse_capture_update(SDL_Window *, int focused) {
+    ++stand.capture_updates;
+    stand.capture_focused = focused;
+    const int let_go = stand.capture_let_go;
+    stand.capture_let_go = 0;
+    return let_go;
+}
+
+void nocturne_mouse_capture_cursor_put(void) {
+    ++stand.capture_puts;
+}
+
+int nocturne_mouse_capture_held(void) {
+    return stand.capture_held;
+}
+
+void nocturne_mouse_capture_move(int dx, int dy, int *x, int *y) {
+    stand.capture_moves.emplace_back(dx, dy);
+    stand.capture_x += dx;
+    stand.capture_y += dy;
+    *x = stand.capture_x;
+    *y = stand.capture_y;
+}
+
+void nocturne_mouse_capture_point(int *x, int *y) {
+    *x = stand.capture_x;
+    *y = stand.capture_y;
+}
+
+void nocturne_mouse_capture_place(int x, int y) {
+    stand.capture_places.emplace_back(x, y);
+    stand.capture_x = x;
+    stand.capture_y = y;
 }
 
 } // extern "C"

@@ -81,7 +81,7 @@ flag.
 
 ## What is gated
 
-89 toggles. The kinds below are the same ones the header's table names, and a flag's kind is the
+90 toggles. The kinds below are the same ones the header's table names, and a flag's kind is the
 honest reason its default is what it is.
 
 **`host` — the shipped behaviour depends on Win32 + DirectDraw and cannot be reproduced**
@@ -203,6 +203,7 @@ shipped", but it is not a bug in the retail game.
 | `RNG` | every draw goes through the sim/cosmetic funnel |
 | `WALK_TURN` | a scripted walk slows to turn instead of arcing into doorframes |
 | `WALK_UNPIN` | a cutscene character pinned on a doorframe or wall sidesteps off it, and after a few tries is put where it was walking to, so the scene does not wait on it forever |
+| `MOUSE_CAPTURE` | the focused window holds the mouse pointer and reads only its movement, so it cannot leave the window and macOS does not take mouse-look for a shake and draw its giant pointer; Control Options' Mouse capture line holds it in game (the default), always, or never |
 
 **`binary` — which of the two binaries this build is**
 
@@ -216,8 +217,9 @@ four places, so folding it in would leave an editor build unable to render an ac
 
 ## Keeping the list honest
 
-`scripts/Python/check_authentic_flags.py` checks five things, each because one of them got
-through review once:
+`scripts/Python/check_authentic_flags.py` checks six things, each because one of them got
+through review once, and `tests/unit/meta/test_authentic_flags.py` runs it on the tree with the
+rest of the Python suite:
 
 1. every flag has at least one gate site outside `config/`
 2. every flag referenced in the tree is defined in the header
@@ -226,6 +228,8 @@ through review once:
 4. this document names exactly the header's flags, and the header's index table matches its
    `#define`s
 5. every doc comment has a `1:` line, a `0:` line and an override line
+6. this document's count of flags is the header's, and `docs/releasing.md` shows what a vanilla
+   build makes of the index table: how many flags it sets, and which `host` flags it leaves
 
 Reviewed exemptions live in `scripts/Python/check_authentic_flags_skip.txt`, each with the
 reason it is one.

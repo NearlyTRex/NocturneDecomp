@@ -54,11 +54,12 @@ struct Stand {
     int upscaler = NOCTURNE_UPSCALER_STANDARD;
     int antialias = NOCTURNE_ANTIALIAS_OFF;
     const char *gl_version = "";
-    int window_mode = 0;  // nocturne_window_mode_get
-    int vsync = 1;        // nocturne_vsync_get
-    int refresh_rate = 0; // nocturne_refresh_rate_get
-    int frame_limit = 0;  // nocturne_frame_limit_get
-    int cutscene_sim = 0; // nocturne_cutscene_sim_requested
+    int window_mode = 0;   // nocturne_window_mode_get
+    int vsync = 1;         // nocturne_vsync_get
+    int refresh_rate = 0;  // nocturne_refresh_rate_get
+    int frame_limit = 0;   // nocturne_frame_limit_get
+    int mouse_capture = 1; // nocturne_mouse_capture_get: In game
+    int cutscene_sim = 0;  // nocturne_cutscene_sim_requested
     // What getLocalizedString translates; anything else comes back as asked.
     std::map<std::string, std::string> translations;
 

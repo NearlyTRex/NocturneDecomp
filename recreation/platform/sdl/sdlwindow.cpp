@@ -35,9 +35,17 @@ common::SPoint toLogical(const common::SPresentation &presentation, float x, flo
                                    {.x = static_cast<int>(x), .y = static_cast<int>(y)});
 }
 
+// Where a click or the wheel happened: the held point while the pointer is held, which the
+// system's still pointer is not.
+common::SPoint pointerPoint(const CMouseCapture &capture, const common::SPresentation &presentation,
+                            float x, float y) {
+    return capture.isHeld() ? capture.getPoint(presentation) : toLogical(presentation, x, y);
+}
+
 void queueButton(EWindowEventType type, const SDL_MouseButtonEvent &button,
-                 const common::SPresentation &presentation, std::deque<SWindowEvent> &out) {
-    const common::SPoint point = toLogical(presentation, button.x, button.y);
+                 const CMouseCapture &capture, const common::SPresentation &presentation,
+                 std::deque<SWindowEvent> &out) {
+    const common::SPoint point = pointerPoint(capture, presentation, button.x, button.y);
     SWindowEvent event{.type = type, .x = point.x, .y = point.y};
     switch (button.button) {
     case SDL_BUTTON_LEFT:
@@ -55,8 +63,8 @@ void queueButton(EWindowEventType type, const SDL_MouseButtonEvent &button,
     out.push_back(event);
 }
 
-void queueWheel(const SDL_MouseWheelEvent &wheel, const common::SPresentation &presentation,
-                std::deque<SWindowEvent> &out) {
+void queueWheel(const SDL_MouseWheelEvent &wheel, const CMouseCapture &capture,
+                const common::SPresentation &presentation, std::deque<SWindowEvent> &out) {
     constexpr int kWheelDelta = 120;
     // Whole notches only; a high-resolution wheel's fractions accumulate until one completes.
     const int sign = wheel.direction == SDL_MOUSEWHEEL_FLIPPED ? -1 : 1;
@@ -64,15 +72,15 @@ void queueWheel(const SDL_MouseWheelEvent &wheel, const common::SPresentation &p
     if (notches == 0) {
         return;
     }
-    const common::SPoint point = toLogical(presentation, wheel.mouse_x, wheel.mouse_y);
+    const common::SPoint point = pointerPoint(capture, presentation, wheel.mouse_x, wheel.mouse_y);
     out.push_back({.type = EWindowEventType::MouseWheel,
                    .x = point.x,
                    .y = point.y,
                    .wheel_delta = notches * kWheelDelta});
 }
 
-void queueEvents(const SDL_Event &event, const common::SPresentation &presentation,
-                 std::deque<SWindowEvent> &out) {
+void queueEvents(const SDL_Event &event, CMouseCapture &capture,
+                 const common::SPresentation &presentation, std::deque<SWindowEvent> &out) {
     switch (event.type) {
     case SDL_EVENT_QUIT:
         out.push_back({.type = EWindowEventType::Quit});
@@ -93,18 +101,21 @@ void queueEvents(const SDL_Event &event, const common::SPresentation &presentati
         queueText(event.text.text, out);
         break;
     case SDL_EVENT_MOUSE_MOTION: {
-        const common::SPoint point = toLogical(presentation, event.motion.x, event.motion.y);
+        // Held, only the pointer's movement is read.
+        const common::SPoint point =
+            capture.isHeld() ? capture.move(event.motion.xrel, event.motion.yrel, presentation)
+                             : toLogical(presentation, event.motion.x, event.motion.y);
         out.push_back({.type = EWindowEventType::MouseMove, .x = point.x, .y = point.y});
         break;
     }
     case SDL_EVENT_MOUSE_BUTTON_DOWN:
-        queueButton(EWindowEventType::MouseButtonDown, event.button, presentation, out);
+        queueButton(EWindowEventType::MouseButtonDown, event.button, capture, presentation, out);
         break;
     case SDL_EVENT_MOUSE_BUTTON_UP:
-        queueButton(EWindowEventType::MouseButtonUp, event.button, presentation, out);
+        queueButton(EWindowEventType::MouseButtonUp, event.button, capture, presentation, out);
         break;
     case SDL_EVENT_MOUSE_WHEEL:
-        queueWheel(event.wheel, presentation, out);
+        queueWheel(event.wheel, capture, presentation, out);
         break;
     default:
         break;
@@ -117,7 +128,8 @@ void CSdlWindow::SWindowDeleter::operator()(SDL_Window *window) const {
     SDL_DestroyWindow(window);
 }
 
-CSdlWindow::CSdlWindow(std::string_view title, int width, int height) {
+CSdlWindow::CSdlWindow(std::string_view title, int width, int height, IClock &clock)
+    : capture_(clock) {
     // Hidden until the first display mode sizes it, so no default-sized window flashes up.
     window_.reset(SDL_CreateWindow(std::string(title).c_str(), width, height,
                                    SDL_WINDOW_OPENGL | SDL_WINDOW_HIDDEN));
@@ -142,9 +154,10 @@ void CSdlWindow::setLogicalSize(common::SExtent logical) {
 bool CSdlWindow::pollEvent(SWindowEvent &event) {
     SDL_Event sdl_event;
     while (pending_.empty() && SDL_PollEvent(&sdl_event)) {
-        queueEvents(sdl_event, getPresentation(), pending_);
+        queueEvents(sdl_event, capture_, getPresentation(), pending_);
     }
     if (pending_.empty()) {
+        settlePointer();
         return false;
     }
     event = pending_.front();
@@ -153,8 +166,55 @@ bool CSdlWindow::pollEvent(SWindowEvent &event) {
 }
 
 void CSdlWindow::warpMouse(int x, int y) {
-    const common::SPoint point = common::logicalToWindow(getPresentation(), {.x = x, .y = y});
-    SDL_WarpMouseInWindow(window_.get(), static_cast<float>(point.x), static_cast<float>(point.y));
+    capture_.noteWarp();
+    warpTo({.x = x, .y = y});
+}
+
+void CSdlWindow::setMouseCapture(EMouseCapture capture) {
+    capture_.setMode(capture);
+}
+
+EMouseCapture CSdlWindow::getMouseCapture() const {
+    return capture_.getMode();
+}
+
+void CSdlWindow::settlePointer() {
+    constexpr SDL_WindowFlags kNotShown = SDL_WINDOW_HIDDEN | SDL_WINDOW_MINIMIZED;
+    const SDL_WindowFlags flags = SDL_GetWindowFlags(window_.get());
+    const bool focused = (flags & SDL_WINDOW_INPUT_FOCUS) != 0 && (flags & kNotShown) == 0;
+    const bool wanted = capture_.isWanted(focused);
+    if (wanted == capture_.isHeld()) {
+        return;
+    }
+    if (!wanted) {
+        SDL_SetWindowRelativeMouseMode(window_.get(), false);
+        capture_.release();
+        if (focused) {
+            warpTo(capture_.getPoint(getPresentation()));
+        }
+        return;
+    }
+    // The system's own acceleration, so the sensitivity settings feel as they did with the
+    // pointer free.
+    SDL_SetHint(SDL_HINT_MOUSE_RELATIVE_SYSTEM_SCALE, "1");
+    if (!SDL_SetWindowRelativeMouseMode(window_.get(), true)) {
+        capture_.refuse();
+        return;
+    }
+    float x = 0.0F;
+    float y = 0.0F;
+    SDL_GetMouseState(&x, &y);
+    capture_.hold(x, y, getPresentation());
+}
+
+// Held, the system's pointer stays where it is and the game's point moves.
+void CSdlWindow::warpTo(common::SPoint point) {
+    if (capture_.isHeld()) {
+        capture_.place(point, getPresentation());
+        return;
+    }
+    const common::SPoint at = common::logicalToWindow(getPresentation(), point);
+    SDL_WarpMouseInWindow(window_.get(), static_cast<float>(at.x), static_cast<float>(at.y));
 }
 
 std::string CSdlWindow::getScancodeName(std::uint16_t scancode) {

@@ -5,6 +5,7 @@
 #include "front_support.h"
 
 #include "gl/display_settings.h"
+#include "win32/mouse_capture.h"
 
 #include <cctype>
 #include <cstdarg>
@@ -541,6 +542,15 @@ int nocturne_frame_limit_get(void) {
 
 int nocturne_frame_limit_cycle(int step) {
     front_support::log("frameLimitCycle " + std::to_string(step));
+    return 0;
+}
+
+int nocturne_mouse_capture_get(void) {
+    return stand.mouse_capture;
+}
+
+int nocturne_mouse_capture_cycle(int step) {
+    front_support::log("mouseCaptureCycle " + std::to_string(step));
     return 0;
 }
 

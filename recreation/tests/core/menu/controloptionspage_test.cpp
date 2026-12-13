@@ -31,11 +31,12 @@ constexpr int kKeys = 1;
 constexpr int kXSensitivity = 2;
 constexpr int kYSensitivity = 3;
 constexpr int kInvertY = 4;
-constexpr int kPadDeadzone = 5;
-constexpr int kPadTurnRate = 6;
-constexpr int kPadLookRate = 7;
-constexpr int kPadInvertLook = 8;
-constexpr int kCalibrate = 9;
+constexpr int kMouseCapture = 5;
+constexpr int kPadDeadzone = 6;
+constexpr int kPadTurnRate = 7;
+constexpr int kPadLookRate = 8;
+constexpr int kPadInvertLook = 9;
+constexpr int kCalibrate = 10;
 
 TEST(CControlOptionsPage, PublicInterface) {
     static_assert(std::is_base_of_v<CMenuPage, CControlOptionsPage>);
@@ -70,26 +71,41 @@ TEST_F(CControlOptionsPageTest, TheTitleIsControlOptions) {
 
 TEST_F(CControlOptionsPageTest, TheKeyboardHasItsTypeTheBindingsAndTheSensitivities) {
     game_.x_mouse_sensitivity = 0x18000;
-    EXPECT_EQ(texts(), (std::vector<std::string>{"Control : Keyboard", "Customize Keys",
-                                                 "X-axis sensitivity :  1.50",
-                                                 "Y-axis sensitivity :  1.00"}));
+    EXPECT_EQ(texts(), (std::vector<std::string>{
+                           "Control : Keyboard", "Customize Keys", "X-axis sensitivity :  1.50",
+                           "Y-axis sensitivity :  1.00", "Mouse capture : In game"}));
 }
 
 TEST_F(CControlOptionsPageTest, TheMouseAddsItsInversion) {
     setControlMode(EControlMode::CONTROL_MODE_MOUSE);
     EXPECT_EQ(texts().front(), "Control : Keyboard/Mouse");
-    EXPECT_EQ(texts().back(), "Invert Y Axis : OFF");
+    EXPECT_EQ(texts().at(kInvertY), "Invert Y Axis : OFF");
     EXPECT_EQ(page_.choose(kInvertY, EMenuStep::On), EMenuOutcome::Stay);
-    EXPECT_EQ(texts().back(), "Invert Y Axis : ON");
+    EXPECT_EQ(texts().at(kInvertY), "Invert Y Axis : ON");
     EXPECT_EQ(page_.choose(kInvertY, EMenuStep::On), EMenuOutcome::Stay);
     EXPECT_EQ(game_.invert_mouse_y_axis, 0);
+}
+
+// Off, In game and Always, either way, wrapping; the window holds the setting.
+TEST_F(CControlOptionsPageTest, TheMouseCaptureStepsEitherWayAndWraps) {
+    setControlMode(EControlMode::CONTROL_MODE_MOUSE);
+    EXPECT_EQ(texts().at(kMouseCapture), "Mouse capture : In game");
+    EXPECT_EQ(page_.choose(kMouseCapture, EMenuStep::On), EMenuOutcome::Stay);
+    EXPECT_EQ(window_.getMouseCapture(), platform::EMouseCapture::Always);
+    EXPECT_EQ(texts().at(kMouseCapture), "Mouse capture : Always");
+    static_cast<void>(page_.choose(kMouseCapture, EMenuStep::On));
+    EXPECT_EQ(texts().at(kMouseCapture), "Mouse capture : Off");
+    static_cast<void>(page_.choose(kMouseCapture, EMenuStep::Back));
+    EXPECT_EQ(window_.getMouseCapture(), platform::EMouseCapture::Always);
+    static_cast<void>(page_.choose(kMouseCapture, EMenuStep::Back));
+    EXPECT_EQ(window_.getMouseCapture(), platform::EMouseCapture::InGame);
 }
 
 TEST_F(CControlOptionsPageTest, TheGamepadAddsCalibrate) {
     setControlMode(EControlMode::CONTROL_MODE_GAMEPAD);
     EXPECT_EQ(texts().front(), "Control : Gamepad");
     EXPECT_EQ(texts().back(), "Calibrate");
-    EXPECT_EQ(texts().size(), 9U);
+    EXPECT_EQ(texts().size(), 10U);
     EXPECT_THAT(
         [this] { static_cast<void>(page_.choose(kCalibrate, EMenuStep::On)); },
         ThrowsMessage<common::CFatalError>(StrEq("CMenu::calibrateGamepad is not ported yet")));
@@ -99,7 +115,8 @@ TEST_F(CControlOptionsPageTest, TheGamepadAddsCalibrate) {
 TEST_F(CControlOptionsPageTest, TheGamepadShowsItsSticksTuning) {
     setControlMode(EControlMode::CONTROL_MODE_GAMEPAD);
     const std::vector<std::string> lines = texts();
-    EXPECT_EQ(std::vector<std::string>(lines.begin() + 4, lines.end() - 1),
+    // The pad has no Invert Y line, so the tuning follows the mouse capture's fifth line.
+    EXPECT_EQ(std::vector<std::string>(lines.begin() + 5, lines.end() - 1),
               (std::vector<std::string>{"Stick deadzone : 20%", "Stick turn speed : 25",
                                         "Stick look speed : 25", "Invert stick look : OFF"}));
 }
@@ -122,7 +139,7 @@ TEST_F(CControlOptionsPageTest, TheTuningLinesStepAndWrap) {
     EXPECT_EQ(tuning.look_rate, 5);
     static_cast<void>(page_.choose(kPadInvertLook, EMenuStep::On));
     EXPECT_TRUE(tuning.invert_look);
-    EXPECT_EQ(texts().at(7), "Invert stick look : ON");
+    EXPECT_EQ(texts().at(8), "Invert stick look : ON");
     static_cast<void>(page_.choose(kPadInvertLook, EMenuStep::Back));
     EXPECT_FALSE(tuning.invert_look);
 }

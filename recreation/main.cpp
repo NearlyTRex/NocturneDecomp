@@ -256,6 +256,7 @@ private:
                                      .console = console_,
                                      .special = special_,
                                      .display = display_,
+                                     .window = window_,
                                      .fonts = fonts_,
                                      .gamepad = gamepad_,
                                      .messages = messages_,
@@ -546,8 +547,8 @@ int run(std::span<const std::string_view> args) {
         return 1;
     }
     nocturne::platform::CLayeredFileSystem file_system(host, roots.getFolders());
-    sdl::CSdlWindow window(wincore::CWinRun::kApplicationTitle, kWidth, kHeight);
     sdl::CSdlClock clock;
+    sdl::CSdlWindow window(wincore::CWinRun::kApplicationTitle, kWidth, kHeight, clock);
     sdl::CSdlGamepad gamepad;
     engine::CGamepadInput gamepad_input(gamepad, file_system, clock);
     wincore::CWinRun winrun(window, clock, gamepad_input);

@@ -91,7 +91,9 @@ has the order, `tests/shims/core/test_path_roots.cpp` the choice, and
 
 The controller's deadzone, turn and look speeds and inverted look are read from `[Control]` in
 `nocturne.ini` (`padDeadzone`, `padTurnRate`, `padLookRate`, `invertPadYAxis`;
-`shims/game/pad_tuning.h`), so a front end can set those the same way.
+`shims/game/pad_tuning.h`), so a front end can set those the same way. So is when the window
+holds the mouse pointer, `mouseCapture` (0 never, 1 in game, the default, 2 always;
+`shims/win32/mouse_capture.h`, `recreation/platform/mousecapture.h`).
 
 A delete or rename in the user directory cannot hide a shipped file; the game never needs it
 to, since everything it deletes is something it wrote.

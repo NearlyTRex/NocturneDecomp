@@ -10,6 +10,7 @@
 
 #include "core/menu_page.h"
 #include "nocturne.h"
+#include "win32/mouse_capture.h"
 
 #include <cstdio>
 
@@ -47,7 +48,8 @@ enum ControlLine {
     CONTROL_KEYS,
     CONTROL_X_SENSITIVITY,
     CONTROL_Y_SENSITIVITY,
-    CONTROL_INVERT_Y,  // the mouse's
+    CONTROL_INVERT_Y, // the mouse's
+    CONTROL_MOUSE_CAPTURE,
     CONTROL_CALIBRATE, // the gamepad's, after its tuning lines
     CONTROL_PAD_FIRST  // one line per gamepad tuning setting from here
 };
@@ -117,6 +119,14 @@ public:
             lines.add_localized(CONTROL_INVERT_Y, game->invert_mouse_y_axis != 0
                                                       ? "Invert Y Axis : ON"
                                                       : "Invert Y Axis : OFF");
+#if !NOCTURNE_AUTHENTIC_MOUSE_CAPTURE
+        // Every type: the menus' pointer is the mouse's whatever plays.
+        const int capture = nocturne_mouse_capture_get();
+        lines.add_localized(CONTROL_MOUSE_CAPTURE,
+                            capture == NOCTURNE_MOUSE_CAPTURE_ALWAYS    ? "Mouse capture : Always"
+                            : capture == NOCTURNE_MOUSE_CAPTURE_IN_GAME ? "Mouse capture : In game"
+                                                                        : "Mouse capture : Off");
+#endif
         if (is_gamepad()) {
             add_pad_lines(lines);
             lines.add_localized(CONTROL_CALIBRATE, "Calibrate");
@@ -145,6 +155,9 @@ public:
             break;
         case CONTROL_INVERT_Y:
             game->invert_mouse_y_axis = (int)(game->invert_mouse_y_axis == 0);
+            break;
+        case CONTROL_MOUSE_CAPTURE:
+            nocturne_mouse_capture_cycle(step);
             break;
         case CONTROL_CALIBRATE:
             core_menu_cpp_calibrateGamepad_FUN_005104d0();

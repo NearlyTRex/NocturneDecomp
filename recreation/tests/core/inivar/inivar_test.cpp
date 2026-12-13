@@ -29,6 +29,7 @@
 #include "tests/mocks/platform/mockdisplay.h"
 #include "tests/mocks/platform/mockosfontfactory.h"
 #include "tests/mocks/platform/mockrenderer.h"
+#include "tests/mocks/platform/mockwindow.h"
 #include "tests/mocks/sound/sndmainfixture.h"
 
 #include <gmock/gmock.h>
@@ -80,6 +81,7 @@ protected:
 
     std::string text_ = "[Graphics]\r\n[Sound]\r\n[Control]\r\n[Debug]\r\n";
     ::testing::NiceMock<platform::MockDisplay> display_;
+    ::testing::NiceMock<platform::MockWindow> window_;
     ::testing::NiceMock<platform::MockRenderer> renderer_;
     ::testing::NiceMock<engine::MockScreenDevice> screen_;
     ::testing::NiceMock<engine::MockRawInput> raw_input_;
@@ -120,6 +122,7 @@ protected:
                            .console = console_,
                            .special = special_,
                            .display = display_,
+                           .window = window_,
                            .fonts = fonts_,
                            .gamepad = game_parts_.getGamepad().input,
                            .messages = messages_,
@@ -553,6 +556,7 @@ TEST_F(CInivarTest, WhatIsWrittenReadsBackTheSame) {
                                 .console = console_,
                                 .special = special_,
                                 .display = display_,
+                                .window = window_,
                                 .fonts = fonts_,
                                 .gamepad = copy_parts.getGamepad().input,
                                 .messages = copy_messages,
@@ -594,6 +598,23 @@ TEST_F(CInivarTest, ThePadsTuningIsHeldToItsRange) {
     EXPECT_EQ(tuning.turn_rate, 5);
     EXPECT_EQ(tuning.look_rate, 25);
     EXPECT_FALSE(tuning.invert_look);
+}
+
+// The window's mouse capture is beside the controls (the decomp's mouse_capture.h); a value
+// out of range keeps the setting.
+TEST_F(CInivarTest, TheMouseCaptureIsReadAndWrittenInTheControlSection) {
+    text_ = "[Control]\r\nmouseCapture=2\r\n";
+    read();
+    EXPECT_EQ(window_.getMouseCapture(), platform::EMouseCapture::Always);
+    text_ = "[Control]\r\nmouseCapture=3\r\n";
+    read();
+    EXPECT_EQ(window_.getMouseCapture(), platform::EMouseCapture::Always);
+    text_ = "[Control]\r\nmouseCapture=-1\r\n";
+    read();
+    EXPECT_EQ(window_.getMouseCapture(), platform::EMouseCapture::Always);
+    window_.setMouseCapture(platform::EMouseCapture::Off);
+    writeIniData(ini_, owners_);
+    EXPECT_THAT(text_, HasSubstr("mouseCapture=0\r\n"));
 }
 
 } // namespace

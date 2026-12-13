@@ -131,6 +131,7 @@
 // | `NOCTURNE_AUTHENTIC_RNG` | 0 | addition | every draw goes through the sim/cosmetic funnel |
 // | `NOCTURNE_AUTHENTIC_WALK_TURN` | 0 | addition | a scripted walk slows to turn instead of arcing into doorframes |
 // | `NOCTURNE_AUTHENTIC_WALK_UNPIN` | 0 | addition | a scripted walker pinned on a doorframe sidesteps, then is put on its target |
+// | `NOCTURNE_AUTHENTIC_MOUSE_CAPTURE` | 0 | addition | the focused window holds the mouse pointer, as Control Options sets |
 // | `NOCTURNE_EDITOR_BUILD` | 0 | binary | (default) the build presents as retail nocturne.exe |
 // | `NOCTURNE_AUTHENTIC_D3D_OPTIONS` | 0 | binary | hardware acceleration can be turned on |
 
@@ -2685,8 +2686,10 @@
 //        - Control Options (game/control_options). Movement picks tank
 //          controls or movement relative to the camera (game/movement.h,
 //          applied in CGame::playerControls as the controls SPlayerInput
-//          already carries). The gamepad's tuning lines, with Calibrate after
-//          them.
+//          already carries). Mouse capture, unless
+//          NOCTURNE_AUTHENTIC_MOUSE_CAPTURE is set, holds the pointer in the
+//          focused window: Off, In game or Always (win32/mouse_capture.h). The gamepad's tuning lines,
+//          with Calibrate after them.
 //          A change of control type applies that type's defaults, any binding
 //          can be moved onto a key, and Restore defaults goes back to Control
 //          Options. The shipped screen did none of the three, so a type whose
@@ -2695,7 +2698,7 @@
 //        - The chosen line's shimmer takes the cosmetic random stream.
 //      Settings persist in system\nocturne.ini: [Graphics] windowMode,
 //      widescreen, upscaler, fsrSharpness, frameLimit and osFont, [Control]
-//      movement, and [Sound] MovieVolume.
+//      movement and mouseCapture, and [Sound] MovieVolume.
 //
 //   THE PAGES CARRY EVERY ADDITION. MENU_FONT, CHEAT_MENU, AUTOSAVE,
 //   ATTRACT_MOVIES, NETPLAY, GAMEPAD, RNG and AUTOMAP also reach play outside
@@ -2983,6 +2986,30 @@
 //   Override with -DNOCTURNE_AUTHENTIC_WALK_UNPIN=1.
 #ifndef NOCTURNE_AUTHENTIC_WALK_UNPIN
 #define NOCTURNE_AUTHENTIC_WALK_UNPIN 0
+#endif
+
+// NOCTURNE_AUTHENTIC_MOUSE_CAPTURE
+//   Whether the game window holds the mouse pointer while it has the focus.
+//
+//   Mouse-look puts the hidden cursor back in the middle of the screen with
+//   SetCursorPos every frame, so the system's pointer is flung about and
+//   pulled back all through play. On Windows nothing watched it. macOS takes a
+//   quick flick for a shake and draws its giant locate-me pointer over the
+//   game, and a flick faster than a frame leaves the window, where a click is
+//   another program's.
+//
+//   1: the pointer is warped every frame, as shipped, and Control Options has
+//      no Mouse capture line.
+//   0: the pointer is held in SDL's relative mode and only its movement is
+//      read; the game's point is kept by the window shim and SetCursorPos
+//      moves that instead (shims/win32/mouse_capture.h). The [Control]
+//      mouseCapture setting picks when: Off, In game (the default) while
+//      mouse-look runs, or Always. Only while the window is shown and
+//      focused: losing the focus lets it go.
+//
+//   Override with -DNOCTURNE_AUTHENTIC_MOUSE_CAPTURE=1.
+#ifndef NOCTURNE_AUTHENTIC_MOUSE_CAPTURE
+#define NOCTURNE_AUTHENTIC_MOUSE_CAPTURE 0
 #endif
 
 // =============================================================================

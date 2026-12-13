@@ -11,6 +11,7 @@
 #include "front_support.h"
 #include "game/control_options.h"
 #include "nocturne_test.h"
+#include "win32/mouse_capture.h"
 
 #include <string>
 #include <vector>
@@ -22,8 +23,9 @@ using front_support::lines_of;
 using front_support::Press;
 using front_support::stand;
 
-// Where each line sits: the mouse's invert, or the gamepad's tuning lines,
-// follow the sensitivities, and the gamepad's Calibrate comes last.
+// Where each line sits: the mouse's invert follows the sensitivities, Mouse
+// capture comes next on every type, then the gamepad's tuning lines, and the
+// gamepad's Calibrate comes last.
 enum {
     TYPE,
     MOVEMENT,
@@ -31,7 +33,9 @@ enum {
     X_SENS,
     Y_SENS,
     INVERT_Y,
-    PAD_FIRST = INVERT_Y,
+    CAPTURE = INVERT_Y,           // without the mouse's invert
+    MOUSE_CAPTURE = INVERT_Y + 1, // after it
+    PAD_FIRST = CAPTURE + 1,
     CALIBRATE = PAD_FIRST + 4
 };
 
@@ -59,9 +63,12 @@ NOCTURNE_TEST(each_type_lists_its_lines) {
     game->x_mouse_sensitivity = 0x10000;
     game->y_mouse_sensitivity = 0x18000;
     control({});
-    const std::vector<std::string> keyboard = {"Control : Keyboard", "Movement : Tank",
-                                               "Customize Keys", "X-axis sensitivity :  1.00",
-                                               "Y-axis sensitivity :  1.50"};
+    const std::vector<std::string> keyboard = {"Control : Keyboard",
+                                               "Movement : Tank",
+                                               "Customize Keys",
+                                               "X-axis sensitivity :  1.00",
+                                               "Y-axis sensitivity :  1.50",
+                                               "Mouse capture : In game"};
     CHECK(lines_of(kControl) == keyboard);
 
     stand.reset();
@@ -69,17 +76,19 @@ NOCTURNE_TEST(each_type_lists_its_lines) {
     game->invert_mouse_y_axis = 1;
     control({});
     const std::vector<std::string> mouse = lines_of(kControl);
-    CHECK_EQ(mouse.size(), (size_t)6);
+    CHECK_EQ(mouse.size(), (size_t)7);
     CHECK_EQ(mouse[0], std::string("Control : Keyboard/Mouse"));
     CHECK_EQ(mouse[INVERT_Y], std::string("Invert Y Axis : ON"));
+    CHECK_EQ(mouse[MOUSE_CAPTURE], std::string("Mouse capture : In game"));
 
     stand.reset();
     game->game_control = CONTROL_MODE_GAMEPAD;
     game->x_center = 1;
     control({});
     const std::vector<std::string> pad = lines_of(kControl);
-    CHECK_EQ(pad.size(), (size_t)10);
+    CHECK_EQ(pad.size(), (size_t)11);
     CHECK_EQ(pad[0], std::string("Control : Gamepad"));
+    CHECK_EQ(pad[CAPTURE], std::string("Mouse capture : In game"));
     CHECK_EQ(pad[PAD_FIRST], std::string("Stick deadzone : 0%"));
     CHECK_EQ(pad[PAD_FIRST + 1], std::string("Stick turn speed : 10"));
     CHECK_EQ(pad[PAD_FIRST + 2], std::string("Stick look speed : 20"));
@@ -116,6 +125,24 @@ NOCTURNE_TEST(the_movement_line_steps_the_scheme) {
     stand.reset();
     control({pick(MOVEMENT), pick(MOVEMENT, true)});
     CHECK(stand.in_order({"movementCycle 1", "movementCycle -1"}));
+}
+
+// The capture line steps the setting either way, and reads it as Off, In game
+// or Always.
+NOCTURNE_TEST(the_capture_line_steps_the_setting) {
+    stand.reset();
+    control({pick(CAPTURE), pick(CAPTURE, true)});
+    CHECK(stand.in_order({"mouseCaptureCycle 1", "mouseCaptureCycle -1"}));
+
+    stand.reset();
+    stand.mouse_capture = NOCTURNE_MOUSE_CAPTURE_OFF;
+    control({});
+    CHECK_EQ(lines_of(kControl)[CAPTURE], std::string("Mouse capture : Off"));
+
+    stand.reset();
+    stand.mouse_capture = NOCTURNE_MOUSE_CAPTURE_ALWAYS;
+    control({});
+    CHECK_EQ(lines_of(kControl)[CAPTURE], std::string("Mouse capture : Always"));
 }
 
 // The type steps either way, wrapping, and brings its defaults.
