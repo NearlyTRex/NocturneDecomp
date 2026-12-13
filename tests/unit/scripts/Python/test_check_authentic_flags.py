@@ -27,7 +27,20 @@ GOOD_HEADER = (
     "// | `NOCTURNE_EDITOR_BUILD` | 0 | which binary |\n\n"
     + doc_block("NOCTURNE_AUTHENTIC_A", 0) + doc_block("NOCTURNE_AUTHENTIC_BB", 1)
     + doc_block("NOCTURNE_EDITOR_BUILD", 0))
-GOOD_DOC = "| `A` | 0 |\n| `NOCTURNE_AUTHENTIC_BB` | 1 |\nThe `EDITOR_BUILD` axis, then `START` in prose.\n"
+GOOD_DOC = ("3 toggles. Then:\n| `A` | 0 |\n| `NOCTURNE_AUTHENTIC_BB` | 1 |\n"
+            "The `EDITOR_BUILD` axis, then `START` in prose.\n")
+
+# The index table with its kind column, and the releasing doc's vanilla lines
+# that agree with it: A and BB are set, HOST_ONE and HOST_TWO left, the binary
+# toggle neither.
+KINDS_TABLE = (
+    "// | `NOCTURNE_AUTHENTIC_A` | 0 | addition | the a |\n"
+    "// | `NOCTURNE_AUTHENTIC_HOST_ONE` | 0 | host | the h |\n"
+    "// | `NOCTURNE_AUTHENTIC_BB` | 1 | defect | the b |\n"
+    "// | `NOCTURNE_AUTHENTIC_HOST_TWO` | 1 | host | the h |\n"
+    "// | `NOCTURNE_EDITOR_BUILD` | 0 | binary | which binary |\n")
+GOOD_RELEASING = ("```sh\n-- vanilla: 2 toggles set to the shipped behaviour\n"
+                  "-- vanilla: 2 left at their defaults (host): HOST_ONE,\n   HOST_TWO\n```\n")
 
 
 @pytest.fixture(name = "tree")
@@ -38,7 +51,8 @@ def fixture_tree(tmp_path, monkeypatch):
     config.mkdir(parents = True)
     (tmp_path / "docs").mkdir()
     paths = {"ROOT": tmp_path, "TREE": tree, "CONFIG_DIR": config, "HEADER": config / "shim_config_authentic.h",
-             "DOC": tmp_path / "docs" / "authenticity-flags.md", "SKIP": tmp_path / "skip.txt"}
+             "DOC": tmp_path / "docs" / "authenticity-flags.md", "SKIP": tmp_path / "skip.txt",
+             "RELEASING": tmp_path / "docs" / "releasing.md"}
     for name, path in paths.items():
         monkeypatch.setattr(caf, name, str(path))
     paths["HEADER"].write_text(GOOD_HEADER)
@@ -193,3 +207,49 @@ def test_the_script_runs_as_main(monkeypatch, capsys):
         runpy.run_path(os.path.join(SCRIPTS_DIR, "check_authentic_flags.py"), run_name = "__main__")
     assert exc.value.code == 1
     assert "toggles in annotations/nocedit.exe/pseudocode" in capsys.readouterr().out
+
+
+def kinds_header():
+    """GOOD_HEADER with the kind column, and the two host toggles it names."""
+    return (KINDS_TABLE + "\n" + GOOD_HEADER.split("\n\n", 1)[1]
+            + doc_block("NOCTURNE_AUTHENTIC_HOST_ONE", 0) + doc_block("NOCTURNE_AUTHENTIC_HOST_TWO", 1))
+
+
+def test_the_docs_counts_follow_the_header(tree, capsys):
+    tree["HEADER"].write_text(kinds_header())
+    (tree["TREE"] / "src" / "h.cpp").write_text("NOCTURNE_AUTHENTIC_HOST_ONE NOCTURNE_AUTHENTIC_HOST_TWO\n")
+    tree["DOC"].write_text(GOOD_DOC.replace("3 toggles", "5 toggles") + "`HOST_ONE` `HOST_TWO`\n")
+    tree["RELEASING"].write_text(GOOD_RELEASING)
+    code, out = run(capsys)
+    assert code == 0
+    assert "ok   docs/authenticity-flags.md counts 5 toggles" in out.out
+    assert "ok   docs/releasing.md shows vanilla setting 2, leaving 2 host toggles" in out.out
+
+    # A toggle added without the counts following.
+    tree["DOC"].write_text(GOOD_DOC + "`HOST_ONE` `HOST_TWO`\n")
+    tree["RELEASING"].write_text(GOOD_RELEASING.replace("HOST_ONE,\n", ""))
+    code, out = run(capsys)
+    assert code == 1
+    assert "FAIL docs/authenticity-flags.md says 3 toggles, the header has 5" in out.out
+    assert ("FAIL docs/releasing.md shows vanilla setting (2, 2, ['HOST_TWO']), "
+            "the index table gives (2, 2, ['HOST_ONE', 'HOST_TWO'])") in out.out
+
+
+def test_missing_counts_fail(tree, capsys):
+    tree["HEADER"].write_text(kinds_header())
+    (tree["TREE"] / "src" / "h.cpp").write_text("NOCTURNE_AUTHENTIC_HOST_ONE NOCTURNE_AUTHENTIC_HOST_TWO\n")
+    tree["DOC"].write_text("| `A` | `BB` | `EDITOR_BUILD` | `HOST_ONE` | `HOST_TWO` |\n")
+    tree["RELEASING"].write_text("-- vanilla: 2 toggles set to the shipped behaviour\n")
+    code, out = run(capsys)
+    assert code == 1
+    assert "says None toggles" in out.out and "shows vanilla setting None" in out.out
+    os.remove(tree["RELEASING"])
+    assert caf.vanilla_claims() is None
+    os.remove(tree["DOC"])
+    assert caf.toggle_count_claim() is None
+
+
+def test_without_a_kind_column_vanilla_is_not_checked(tree, capsys):
+    code, out = run(capsys)
+    assert code == 0 and "note the index table has no kind column" in out.out
+    assert caf.short_name("NOCTURNE_AUTHENTIC_X") == "X" and caf.short_name("NOCTURNE_EDITOR_BUILD") == "EDITOR_BUILD"

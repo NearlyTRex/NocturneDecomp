@@ -18,7 +18,7 @@ set(_win32_sdl_tests
     test_mci_video.cpp test_mmsystem.cpp test_shim_init.cpp test_user32.cpp test_wingdi.cpp)
 
 nocturne_test_suite(shims_win32
-    EXCLUDE "/(test_mci_video|test_mmsystem|test_shim_init|test_user32|test_wingdi)\\.cpp$"
+    EXCLUDE "/(test_mci_video|test_mmsystem|test_shim_init|test_user32|test_wingdi|test_mouse_capture)\\.cpp$"
     SUBJECTS
         shims/win32/advapi32.cpp
         shims/win32/kernel32.cpp
@@ -101,4 +101,22 @@ nocturne_test_suite(shims_win32_sdl
     LIBRARIES ${SDL2_LIBRARIES} ${SDL2TTF_LIBRARIES} nocturne_test_ffmpeg
         ${_win32_platform_libraries}
     DEFINITIONS ${_test_font_define}
+)
+
+# The mouse capture, its SDL calls renamed in this directory's build of it, for
+# mouse_capture_support.cpp to answer with the INI and the game's coordinates.
+set(_mouse_capture_sdl
+    SDL_GetWindowFlags SDL_GetWindowSize SDL_GetTicks SDL_GetMouseState SDL_SetRelativeMouseMode
+    SDL_SetHint)
+list(TRANSFORM _mouse_capture_sdl REPLACE "^(.+)$" "\\1=mouse_capture_support_\\1")
+set_source_files_properties("${NOCTURNE_PSEUDOCODE_DIR}/shims/win32/mouse_capture.cpp"
+    PROPERTIES COMPILE_DEFINITIONS "${_mouse_capture_sdl}")
+
+nocturne_test_suite(shims_win32_mouse_capture
+    TESTS test_mouse_capture.cpp
+    SUBJECTS
+        shims/win32/mouse_capture.cpp
+    SUPPORT
+        mouse_capture_support.cpp
+    LIBRARIES ${SDL2_LIBRARIES}
 )

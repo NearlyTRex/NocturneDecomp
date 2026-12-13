@@ -13,6 +13,7 @@
 #include "platform/display.h"
 #include "platform/filesystem.h"
 #include "platform/upscaler.h"
+#include "platform/window.h"
 #include "sound/sndmain/sndmain.h"
 #include "support/newmsg/newmsg.h"
 
@@ -243,7 +244,7 @@ void writePodSettings(engine::CIniFile &file, const engine::SPodSettings &settin
 // their lines are left as they are; retail has no Editor section. The window opens at the
 // resolution the game will run at, as the decomp's menu resolution change has it, on the
 // enhanced game's display, in its window mode and upscaler. The pad's tuning is the decomp's
-// (pad_tuning.h). The language, which picks the packages' translations, is the enhanced game's,
+// (pad_tuning.h), as is the mouse capture (mouse_capture.h). The language, which picks the packages' translations, is the enhanced game's,
 // as are the checks on the pods. The controls wait for readIniControls, since their defaults
 // are the packages', which aren't loaded yet. A game whose folder ships no ini, as Blair Witch's
 // empty SYSTEM, is given an empty one, so it starts from the defaults the reads give; only one
@@ -269,6 +270,9 @@ void readIniData(engine::CIni &ini, platform::IFileSystem &file_system,
     owners.sound_main.readIni(file);
     file.readIniHeader("Control");
     readGamepadTuning(file, owners.gamepad.tuning);
+    owners.window.setMouseCapture(static_cast<platform::EMouseCapture>(
+        readEnumValue(file, "mouseCapture", static_cast<int>(owners.window.getMouseCapture()),
+                      platform::kMouseCaptureCount - 1)));
     file.readIniHeader("Debug");
     readFlag(file, "logConsoleFlag", owners.console.file_logging_enabled);
     readFlag(file, "headOfHorrorCheat", owners.game.head_of_horror_cheat);
@@ -293,6 +297,7 @@ void writeIniData(engine::CIni &ini, const SIniDataOwners &owners) {
     file.readIniHeader("Control");
     writeControls(file, owners.game);
     writeGamepadTuning(file, owners.gamepad.tuning);
+    file.setInteger("mouseCapture", static_cast<int>(owners.window.getMouseCapture()));
     file.readIniHeader("Debug");
     file.setInteger("logConsoleFlag", owners.console.file_logging_enabled);
     file.setInteger("headOfHorrorCheat", owners.game.head_of_horror_cheat);

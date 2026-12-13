@@ -29,6 +29,7 @@
 #include "tests/mocks/platform/mockclock.h"
 #include "tests/mocks/platform/mockdisplay.h"
 #include "tests/mocks/platform/mockosfontfactory.h"
+#include "tests/mocks/platform/mockwindow.h"
 #include "tests/mocks/runawayguard.h"
 #include "tests/mocks/sound/wavfile.h"
 
@@ -121,6 +122,7 @@ protected:
     ::testing::NiceMock<platform::MockClock> wall_clock_;
     ::testing::NiceMock<platform::MockClipboard> clipboard_;
     ::testing::NiceMock<platform::MockDisplay> display_;
+    ::testing::NiceMock<platform::MockWindow> window_;
     shape::CEditorTools editor_tools_{{.two_d = two_d_,
                                        .matrix = matrix_,
                                        .three_d = three_d_,
@@ -161,6 +163,7 @@ protected:
                                .console = console_,
                                .special = special_,
                                .display = display_,
+                               .window = window_,
                                .fonts = fonts_,
                                .gamepad = game_parts_.getGamepad().input,
                                .messages = messages_,

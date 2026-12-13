@@ -23,8 +23,12 @@ Each check below exists because one of those got through review.
   4. DOC SYNC   docs/authenticity-flags.md names exactly the header's toggles,
                 and the header's own index table matches its #defines
   5. DOC SHAPE  every doc block has a "1:" line, a "0:" line and an override line
+  6. COUNTS     docs/authenticity-flags.md's "N toggles." is the header's count,
+                and docs/releasing.md shows what cmake/vanilla.cmake makes of
+                the index table's kinds: how many it sets, and which host
+                toggles it leaves
 
-Checks 1, 2, 4 and 5 fail the run. Check 3 only reports: a nested gate is
+Checks 1, 2, 4, 5 and 6 fail the run. Check 3 only reports: a nested gate is
 sometimes correct (CEdButton::paint scales the label of a button that only the
 editor draws) and sometimes a dead flag (RESOLUTION_STEP). Reviewed-and-correct
 nestings go in check_authentic_flags_skip.txt so the report stays actionable.
@@ -42,6 +46,7 @@ TREE = os.path.join(ROOT, 'annotations', 'nocedit.exe', 'pseudocode')
 CONFIG_DIR = os.path.join(TREE, 'shims', 'config')
 HEADER = os.path.join(CONFIG_DIR, 'shim_config_authentic.h')
 DOC = os.path.join(ROOT, 'docs', 'authenticity-flags.md')
+RELEASING = os.path.join(ROOT, 'docs', 'releasing.md')
 SKIP = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                     'check_authentic_flags_skip.txt')
 
@@ -252,6 +257,45 @@ def parse_index_table(header_text):
     return rows or None
 
 
+def index_kinds(header_text):
+    """The index table's (flag, kind) pairs, in table order; [] before it has a
+    kind column. cmake/vanilla.cmake reads the same column."""
+    row_re = re.compile(
+        r'^//\s*\|\s*`(NOCTURNE_[A-Z0-9_]+)`\s*\|\s*[01]\s*\|\s*([a-z]+)\s*\|', re.M)
+    return row_re.findall(header_text)
+
+
+def toggle_count_claim():
+    """The "N toggles." docs/authenticity-flags.md opens its list with, or None."""
+    if not os.path.exists(DOC):
+        return None
+    with open(DOC) as f:
+        found = re.search(r'^(\d+) toggles\.', f.read(), re.M)
+    return int(found.group(1)) if found else None
+
+
+def vanilla_claims():
+    """What docs/releasing.md shows cmake/vanilla.cmake printing: the toggles it
+    sets, and the host toggles it leaves, by short name in table order. None
+    when the doc or its vanilla lines are missing."""
+    if not os.path.exists(RELEASING):
+        return None
+    with open(RELEASING) as f:
+        text = f.read()
+    count = re.search(r'^-- vanilla: (\d+) toggles set to the shipped behaviour', text, re.M)
+    host = re.search(r'^-- vanilla: (\d+) left at their defaults \(host\):(.*?)^```', text,
+                     re.M | re.S)
+    if not count or not host:
+        return None
+    names = [n.strip() for n in host.group(2).split(',') if n.strip()]
+    return int(count.group(1)), int(host.group(1)), names
+
+
+def short_name(name):
+    """A toggle as vanilla.cmake prints it: AUTHENTIC_ and NOCTURNE_ dropped."""
+    return name.removeprefix('NOCTURNE_').removeprefix('AUTHENTIC_')
+
+
 BACKTICKED = re.compile(r'`([A-Z][A-Z0-9_]*)`')
 
 
@@ -422,6 +466,30 @@ def main():
     if not shape_failures:
         print(f'  ok   all {len(family)} doc blocks well formed')
     failures += shape_failures
+
+    # 6 -- the counts the docs give.
+    print('\n[6] counts')
+    claimed_total = toggle_count_claim()
+    if claimed_total != len(family):
+        print(f'  FAIL {rel(DOC)} says {claimed_total} toggles, the header has {len(family)}')
+        failures += 1
+    else:
+        print(f'  ok   {rel(DOC)} counts {len(family)} toggles')
+    kinds = index_kinds(header_text)
+    if not kinds:
+        print('  note the index table has no kind column; vanilla counts not checked')
+    else:
+        host = [short_name(n) for n, kind in kinds if kind == 'host']
+        shipped = sum(1 for _, kind in kinds if kind not in ('host', 'binary'))
+        expected = (shipped, len(host), host)
+        claims = vanilla_claims()
+        if claims != expected:
+            print(f'  FAIL {rel(RELEASING)} shows vanilla setting {claims}, '
+                  f'the index table gives {expected}')
+            failures += 1
+        else:
+            print(f'  ok   {rel(RELEASING)} shows vanilla setting {shipped}, '
+                  f'leaving {len(host)} host toggles')
 
     print(f'\n{"FAIL" if failures else "PASS"}: {failures} problem(s)')
     return 1 if failures else 0

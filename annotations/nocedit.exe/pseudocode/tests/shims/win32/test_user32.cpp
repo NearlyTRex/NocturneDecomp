@@ -133,6 +133,7 @@ NOCTURNE_TEST(before_the_window_is_made_the_answers_are_the_defaults) {
     CHECK(g_BringWindowToTopFunc(0));
     CHECK(g_SetForegroundWindowFunc(0));
     CHECK(g_SetCursorPosFunc(1, 1));
+    CHECK_EQ(stand.capture_puts, 0); // with no window, nothing to look in
 }
 
 // -----------------------------------------------------------------------------
@@ -774,6 +775,110 @@ NOCTURNE_TEST(unfocused_the_cursor_is_never_warped_and_motion_is_not_the_games) 
     CHECK_EQ(got.size(), (size_t)1);
     if (got.size() == 1)
         CHECK_EQ(got[0], (2L << 16) | 1L);
+}
+
+// Held by the mouse capture, the pointer's movement moves the held point, a
+// click or the wheel is at that point wherever the system's pointer is, and
+// setting the cursor places the held point without warping.
+NOCTURNE_TEST(a_held_pointer_reports_the_held_point) {
+    start();
+    if (g_sdlWindow == nullptr)
+        g_CreateWindowExAFunc(0, "Nocturne", nullptr, 0, 0, 0, 640, 480, 0, 0, 0, nullptr);
+    drain();
+    stand.capture_held = 1;
+    stand.capture_x = 10;
+    stand.capture_y = 20;
+    SDL_Event ev;
+    memset(&ev, 0, sizeof(ev));
+    ev.type = SDL_MOUSEMOTION;
+    ev.motion.windowID = SDL_GetWindowID(g_sdlWindow);
+    ev.motion.x = 300;
+    ev.motion.y = 300;
+    ev.motion.xrel = 3;
+    ev.motion.yrel = -2;
+    SDL_PushEvent(&ev);
+    memset(&ev, 0, sizeof(ev));
+    ev.type = SDL_MOUSEBUTTONDOWN;
+    ev.button.button = SDL_BUTTON_LEFT;
+    ev.button.x = 500;
+    ev.button.y = 400;
+    SDL_PushEvent(&ev);
+    memset(&ev, 0, sizeof(ev));
+    ev.type = SDL_MOUSEWHEEL;
+    ev.wheel.y = 1;
+    ev.wheel.mouseX = 500;
+    ev.wheel.mouseY = 400;
+    SDL_PushEvent(&ev);
+    std::vector<MSG> got = drain();
+    nocturne_mouse_wheel_take();
+    const long held = (18L << 16) | 13L;
+    using Pairs = std::vector<std::pair<int, int>>;
+    CHECK((stand.capture_moves == Pairs{{3, -2}}));
+    CHECK(moves(got) == std::vector<long>({held}));
+    int clicks = 0, wheels = 0;
+    for (const MSG &m : got) {
+        if (m.message == 0x0201) {
+            ++clicks;
+            CHECK_EQ((long)m.lParam, held);
+        } else if (m.message == (UINT)NOCTURNE_WM_MOUSEWHEEL) {
+            ++wheels;
+            CHECK_EQ((long)m.lParam, held);
+        }
+    }
+    CHECK_EQ(clicks, 1);
+    CHECK_EQ(wheels, 1);
+
+    stand.capture_puts = 0;
+    int before_x = -1, before_y = -1;
+    SDL_GetMouseState(&before_x, &before_y);
+    CHECK(g_SetCursorPosFunc(50, 40));
+    CHECK(moves(drain()) == std::vector<long>({(40L << 16) | 50L}));
+    CHECK((stand.capture_places == Pairs{{50, 40}}));
+    // The game putting the cursor is what In game watches for.
+    CHECK_EQ(stand.capture_puts, 1);
+    int after_x = -1, after_y = -1;
+    SDL_GetMouseState(&after_x, &after_y);
+    CHECK_EQ(after_x, before_x);
+    CHECK_EQ(after_y, before_y);
+    stand.reset();
+}
+
+// Each drain tells the capture whether the window has the focus. A pointer it
+// lets go of in the focused window is warped to the game's point; let go
+// unfocused, it is left where the player took it.
+NOCTURNE_TEST(a_pointer_let_go_is_put_at_the_games_point) {
+    start();
+    if (g_sdlWindow == nullptr)
+        g_CreateWindowExAFunc(0, "Nocturne", nullptr, 0, 0, 0, 640, 480, 0, 0, 0, nullptr);
+    drain();
+    CHECK(stand.capture_updates > 0);
+    CHECK_EQ(stand.capture_focused, 1);
+    stand.logical_scale = 2;
+    stand.capture_x = 30;
+    stand.capture_y = 20;
+    stand.capture_let_go = 1;
+    CHECK(moves(drain()) == std::vector<long>({(20L << 16) | 30L}));
+    int x = -1, y = -1;
+    SDL_GetMouseState(&x, &y);
+    CHECK_EQ(x, 60);
+    CHECK_EQ(y, 40);
+    // That put was the window shim's, not the game's.
+    CHECK_EQ(stand.capture_puts, 0);
+    drain(); // the warp's echo
+
+    push_focus(SDL_WINDOWEVENT_FOCUS_LOST);
+    stand.capture_x = 70;
+    stand.capture_let_go = 1;
+    drain();
+    CHECK_EQ(stand.capture_focused, 0);
+    // Unfocused, the game's puts are not mouse-look either.
+    CHECK(g_SetCursorPosFunc(5, 5));
+    CHECK_EQ(stand.capture_puts, 0);
+    SDL_GetMouseState(&x, &y);
+    CHECK_EQ(x, 60);
+    push_focus(SDL_WINDOWEVENT_FOCUS_GAINED);
+    drain();
+    stand.reset();
 }
 
 // The wheel goes to the extra-message hook in whole notches, natural scrolling

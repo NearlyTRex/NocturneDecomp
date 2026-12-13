@@ -3,12 +3,15 @@
 #include "core/actor/notported.h"
 #include "core/game/controlmode.h"
 #include "core/game/game.h"
+#include "core/inivar/inivar.h"
 #include "core/menu/menu.h"
 #include "engine/gamepadinput.h"
 #include "engine/package/gamecontent.h"
+#include "platform/window.h"
 #include "support/newmsg/newmsg.h"
 
 #include <algorithm>
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <format>
@@ -27,6 +30,7 @@ enum class EControlLine : std::uint8_t {
     XSensitivity,
     YSensitivity,
     InvertY,
+    MouseCapture,
     PadDeadzone,
     PadTurnRate,
     PadLookRate,
@@ -47,6 +51,11 @@ int stepTuning(int value, EMenuStep step, int least, int most) {
 
 // The sensitivities are 16.16.
 constexpr double kFixedOne = 65536.0;
+
+// By platform::EMouseCapture.
+constexpr std::array<std::string_view, platform::kMouseCaptureCount> kMouseCaptureLabels{
+    "controls_mouse_capture_off", "controls_mouse_capture_in_game",
+    "controls_mouse_capture_always"};
 
 void addLine(std::vector<SMenuLine> &lines, EControlLine line, std::string text) {
     lines.push_back({.id = std::to_underlying(line), .text = std::move(text)});
@@ -80,6 +89,10 @@ void CControlOptionsPage::build(std::vector<SMenuLine> &lines) {
                 label(game.invert_mouse_y_axis != 0 ? "controls_invert_y_on"
                                                     : "controls_invert_y_off"));
     }
+    // Every type: the menus' pointer is the mouse's whatever plays.
+    addLine(lines, EControlLine::MouseCapture,
+            label(kMouseCaptureLabels.at(
+                static_cast<std::size_t>(owners_.ini_owners.window.getMouseCapture()))));
     if (game.game_control == EControlMode::CONTROL_MODE_GAMEPAD) {
         const engine::SGamepadTuning &tuning = owners_.gamepad.tuning;
         addLine(lines, EControlLine::PadDeadzone,
@@ -117,6 +130,9 @@ EMenuOutcome CControlOptionsPage::choose(int id, EMenuStep step) {
     case EControlLine::InvertY:
         game.invert_mouse_y_axis = game.invert_mouse_y_axis == 0 ? 1 : 0;
         break;
+    case EControlLine::MouseCapture:
+        stepMouseCapture(step);
+        break;
     case EControlLine::PadDeadzone:
         tuning.deadzone =
             stepTuning(tuning.deadzone, step, Tuning::kMinDeadzone, Tuning::kMaxDeadzone);
@@ -153,6 +169,15 @@ std::string CControlOptionsPage::label(std::string_view id) const {
 
 std::string CControlOptionsPage::getSensitivityText(std::string_view id, int sensitivity) const {
     return std::format("{}{:5.2f}", label(id), sensitivity / kFixedOne);
+}
+
+// The enhanced game's: the original warped the pointer every frame of mouse-look.
+void CControlOptionsPage::stepMouseCapture(EMenuStep step) {
+    platform::IWindow &window = owners_.ini_owners.window;
+    const int next = (static_cast<int>(window.getMouseCapture()) + std::to_underlying(step) +
+                      platform::kMouseCaptureCount) %
+                     platform::kMouseCaptureCount;
+    window.setMouseCapture(static_cast<platform::EMouseCapture>(next));
 }
 
 // The original stepped on as well as back, but left the bindings as they were, so a type whose

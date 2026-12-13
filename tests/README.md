@@ -54,3 +54,9 @@ is ever added to them.
 `unit/meta/test_testrex.py` runs pytest-testrex's rules over every test file: a test that
 checks nothing, a file in the wrong place, a duplicated helper and any pylint message all fail
 the run. `[tool.testrex]` in `pyproject.toml` configures it.
+
+Two more hold the tree to what its own checkers say. `unit/meta/test_authentic_flags.py` runs
+`check_authentic_flags.py`: every authenticity flag gated, documented and counted in the docs.
+`unit/meta/test_translations.py` runs `check_translations.py`: every literal string a shim hands
+to the game's translation has a line in each region's `translations/nocturne/` list, unless the
+shipped game has it, and the regions agree on their keys.

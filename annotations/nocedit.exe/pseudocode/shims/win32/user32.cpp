@@ -8,6 +8,7 @@
 #include "gl/gl_present.h"
 #include "shim_config.h"
 #include "win32/mci_video.h"
+#include "win32/mouse_capture.h"
 #include "win32/window_message.h"
 
 #include <SDL.h>
@@ -342,6 +343,15 @@ static void queueMouseMoveAt(MSG msg, int mx, int my) {
     s_msgQueue.push(msg);
 }
 
+// Where a click or the wheel happened, in the game's coordinates: the held
+// point while the pointer is held, which the system's frozen pointer is not.
+static void mousePoint(int window_x, int window_y, int *x, int *y) {
+    if (nocturne_mouse_capture_held() != 0)
+        nocturne_mouse_capture_point(x, y);
+    else
+        nocturne_gl_window_to_logical(window_x, window_y, x, y);
+}
+
 // Mouse-look reads the cursor's distance from the middle and puts it back
 // there with SetCursorPos every frame, so the game keeps running unfocused
 // would warp the pointer back into the window as fast as it is moved out.
@@ -361,6 +371,13 @@ static int s_warpY = 0;
 static void queueMouseMove(MSG msg, const SDL_MouseMotionEvent &motion) {
     if (!s_windowFocused)
         return;
+    // Held, only the pointer's movement is read (win32/mouse_capture.h).
+    if (nocturne_mouse_capture_held() != 0) {
+        int mx = 0, my = 0;
+        nocturne_mouse_capture_move(motion.xrel, motion.yrel, &mx, &my);
+        queueMouseMoveAt(msg, mx, my);
+        return;
+    }
     if (s_warpPending && motion.x == s_warpX && motion.y == s_warpY) {
         s_warpPending = false;
         return;
@@ -391,7 +408,7 @@ static void queueMouseWheel(MSG msg, const SDL_MouseWheelEvent &wheel) {
     msg.wParam =
         (WPARAM)((unsigned int)(unsigned short)(short)(notches * NOCTURNE_WHEEL_DELTA) << 16);
     int wx = 0, wy = 0;
-    nocturne_gl_window_to_logical(wheel.mouseX, wheel.mouseY, &wx, &wy);
+    mousePoint(wheel.mouseX, wheel.mouseY, &wx, &wy);
     msg.lParam = (wy << 16) | (wx & 0xFFFF);
     s_msgQueue.push(msg);
 #endif
@@ -514,7 +531,7 @@ static void translateSdlEvent(const SDL_Event &ev) {
             break;
         {
             int bx = 0, by = 0;
-            nocturne_gl_window_to_logical(ev.button.x, ev.button.y, &bx, &by);
+            mousePoint(ev.button.x, ev.button.y, &bx, &by);
             msg.lParam = (by << 16) | (bx & 0xFFFF);
         }
         s_msgQueue.push(msg);
@@ -531,7 +548,7 @@ static void translateSdlEvent(const SDL_Event &ev) {
             break;
         {
             int bx = 0, by = 0;
-            nocturne_gl_window_to_logical(ev.button.x, ev.button.y, &bx, &by);
+            mousePoint(ev.button.x, ev.button.y, &bx, &by);
             msg.lParam = (by << 16) | (bx & 0xFFFF);
         }
         s_msgQueue.push(msg);
@@ -761,6 +778,39 @@ static BOOL shim_OpenClipboard(HWND hWndNewOwner) {
     return 1;
 }
 
+// The cursor put at the game's point: reported back as a move at once and,
+// focused, warped there, or the held point placed there while it is held.
+static void putCursor(int X, int Y) {
+    if (g_sdlWindow == nullptr)
+        return;
+    MSG msg;
+    memset(&msg, 0, sizeof(msg));
+    msg.hwnd = (HWND)(intptr_t)g_sdlWindow;
+    queueMouseMoveAt(msg, X, Y);
+    if (!s_windowFocused)
+        return;
+    // Held, the system's pointer stays where it is; the game's point moves.
+    if (nocturne_mouse_capture_held() != 0) {
+        nocturne_mouse_capture_place(X, Y);
+        return;
+    }
+    nocturne_gl_logical_to_window(X, Y, &s_warpX, &s_warpY);
+    s_warpPending = true;
+    SDL_WarpMouseInWindow(g_sdlWindow, s_warpX, s_warpY);
+}
+
+// After a drain, the pointer held or let go as the setting, the focus and
+// mouse-look now say. A pointer let go in the focused window is put where the
+// game's point was, so the game's cursor does not jump; that is not the game
+// putting it.
+static void settlePointer() {
+    if (nocturne_mouse_capture_update(g_sdlWindow, s_windowFocused ? 1 : 0) == 0)
+        return;
+    int x = 0, y = 0;
+    nocturne_mouse_capture_point(&x, &y);
+    putCursor(x, y);
+}
+
 static BOOL shim_PeekMessageA(LPMSG lpMsg, HWND hWnd, unsigned int wMsgFilterMin,
                               unsigned int wMsgFilterMax, unsigned int wRemoveMsg) {
     // Drain SDL events into our Win32 message queue
@@ -769,6 +819,7 @@ static BOOL shim_PeekMessageA(LPMSG lpMsg, HWND hWnd, unsigned int wMsgFilterMin
         translateSdlEvent(ev);
     }
     settleAppFocus();
+    settlePointer();
     // Return next queued Win32 message
     if (!s_msgQueue.empty()) {
         if (lpMsg) {
@@ -836,17 +887,10 @@ static HCURSOR shim_SetCursor(HCURSOR hCursor) {
 // The game names the point in its own coordinates, and SDL warps in the
 // window's; like Win32's, the move is reported back as a WM_MOUSEMOVE.
 static BOOL shim_SetCursorPos(int X, int Y) {
-    if (g_sdlWindow == nullptr)
-        return 1;
-    MSG msg;
-    memset(&msg, 0, sizeof(msg));
-    msg.hwnd = (HWND)(intptr_t)g_sdlWindow;
-    queueMouseMoveAt(msg, X, Y);
-    if (!s_windowFocused)
-        return 1;
-    nocturne_gl_logical_to_window(X, Y, &s_warpX, &s_warpY);
-    s_warpPending = true;
-    SDL_WarpMouseInWindow(g_sdlWindow, s_warpX, s_warpY);
+    // Mouse-look puts it every frame; menus seldom (win32/mouse_capture.h).
+    if (g_sdlWindow != nullptr && s_windowFocused)
+        nocturne_mouse_capture_cursor_put();
+    putCursor(X, Y);
     return 1;
 }
 

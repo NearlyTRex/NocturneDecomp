@@ -74,6 +74,7 @@ macros and a runner. This is those two things.
 | `shims_core_hud_layout` | The HUD's frame, the camera's space on its corner, anchoring and the letterbox proportion |
 | `shims_watcom` | The Watcom C library and its iostream stand-ins, path resolution, the C++ runtime's array helpers |
 | `shims_win32` | `kernel32`, `advapi32`, Winsock on loopback, window messages and the built-in DLL registry |
+| `shims_win32_mouse_capture` | The mouse capture: when it holds the pointer, the held point it keeps and its setting, against stand-ins for SDL, the INI and the game's coordinates |
 | `shims_win32_sdl` | `user32`, `wingdi`, `mmsystem`, MCI movies and `shim_init`, on SDL's dummy video and audio drivers; the movies are written by the tests with FFmpeg, and what no movie makes fail, `ffmpeg_faults.h` does |
 | `shims_directx` | DirectDraw's display mode, flip chain, Lock and Flip, through GL and through an SDL renderer, on SDL's dummy video driver; DirectSound's mixing, read back from SDL's disk audio driver |
 | `shims_debug` | The focus trace, the frame-rate overlay and the sound-error report, over a stand-in for the game state they read |

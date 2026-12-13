@@ -60,6 +60,7 @@
 #include "tests/mocks/platform/mockenvironment.h"
 #include "tests/mocks/platform/mockosfontfactory.h"
 #include "tests/mocks/platform/mockrenderer.h"
+#include "tests/mocks/platform/mockwindow.h"
 #include "tests/mocks/sound/sndmainfixture.h"
 
 #include <gmock/gmock.h>
@@ -184,6 +185,7 @@ protected:
     engine::CMemoryScreen screen_{ScreenWidth, kHeight, 32};
     NiceMock<engine::MockRawInput> raw_input_;
     NiceMock<platform::MockDisplay> display_;
+    NiceMock<platform::MockWindow> window_;
     NiceMock<platform::MockRenderer> renderer_;
     NiceMock<platform::MockClock> clock_;
     NiceMock<platform::MockOsFontFactory> os_fonts_;
@@ -236,6 +238,7 @@ protected:
                                .console = console_,
                                .special = special_,
                                .display = display_,
+                               .window = window_,
                                .fonts = fonts_,
                                .gamepad = gamepad_.input,
                                .messages = messages_,

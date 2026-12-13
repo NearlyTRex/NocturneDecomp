@@ -1,5 +1,7 @@
 #pragma once
 
+#include "platform/mousecapture.h"
+
 #include <cstdint>
 #include <string>
 #include <string_view>
@@ -39,7 +41,12 @@ public:
 
     // False once no event is waiting.
     [[nodiscard]] virtual bool pollEvent(SWindowEvent &event) = 0;
+    // The game's own warp, which mouse-look makes every frame. A held pointer stays where it is
+    // and only the game's point moves (CMouseCapture).
     virtual void warpMouse(int x, int y) = 0;
+    // When the window holds the pointer, from the next event polled.
+    virtual void setMouseCapture(EMouseCapture capture) = 0;
+    [[nodiscard]] virtual EMouseCapture getMouseCapture() const = 0;
     // Empty when the OS has no name for the key.
     [[nodiscard]] virtual std::string getScancodeName(std::uint16_t scancode) = 0;
     // A warning box with an OK button, as MessageBoxA with MB_ICONWARNING.
