@@ -17,11 +17,28 @@
 #include <fstream>
 #include <sstream>
 #include <string>
-#include <unistd.h>
 
 namespace {
 
 namespace fs = std::filesystem;
+
+void set_env(const char *name, const std::string &value) {
+#if defined(_WIN32)
+    _putenv_s(name, value.c_str());
+#else
+    setenv(name, value.c_str(), 1);
+#endif
+}
+
+// On Windows an empty value removes the variable, which the simulation reads
+// as unset either way.
+void unset_env(const char *name) {
+#if defined(_WIN32)
+    _putenv_s(name, "");
+#else
+    unsetenv(name);
+#endif
+}
 using cutscene_sim_support::add_actor;
 using cutscene_sim_support::add_character;
 using cutscene_sim_support::Exited;
@@ -63,10 +80,10 @@ void prepare(const std::string &scene) {
     fs::remove_all(dir(), ec);
     fs::create_directories(dir());
     std::ofstream(dir() / "scene.txt") << scene;
-    setenv("NOCTURNE_CUTSCENE_SIM", (dir() / "scene.txt").c_str(), 1);
-    setenv("NOCTURNE_CUTSCENE_SIM_LOG", (dir() / "report.txt").c_str(), 1);
-    unsetenv("NOCTURNE_CUTSCENE_SIM_TRACE");
-    unsetenv("NOCTURNE_CUTSCENE_SIM_SEED");
+    set_env("NOCTURNE_CUTSCENE_SIM", (dir() / "scene.txt").string());
+    set_env("NOCTURNE_CUTSCENE_SIM_LOG", (dir() / "report.txt").string());
+    unset_env("NOCTURNE_CUTSCENE_SIM_TRACE");
+    unset_env("NOCTURNE_CUTSCENE_SIM_SEED");
     stand.reset();
     cutscene_sim_support::clear_world();
 }
@@ -99,11 +116,11 @@ const int kDone = 5;
 } // namespace
 
 NOCTURNE_TEST(the_variable_names_the_scene) {
-    unsetenv("NOCTURNE_CUTSCENE_SIM");
+    unset_env("NOCTURNE_CUTSCENE_SIM");
     CHECK_EQ(nocturne_cutscene_sim_requested(), 0);
-    setenv("NOCTURNE_CUTSCENE_SIM", "", 1);
+    set_env("NOCTURNE_CUTSCENE_SIM", "");
     CHECK_EQ(nocturne_cutscene_sim_requested(), 0);
-    setenv("NOCTURNE_CUTSCENE_SIM", "scene.txt", 1);
+    set_env("NOCTURNE_CUTSCENE_SIM", "scene.txt");
     CHECK_EQ(nocturne_cutscene_sim_requested(), 1);
 }
 
@@ -117,7 +134,7 @@ NOCTURNE_TEST(a_frame_outside_a_run_is_left_alone) {
 
 NOCTURNE_TEST(a_report_that_cannot_be_written_ends_the_run_at_once) {
     prepare(kScene);
-    setenv("NOCTURNE_CUTSCENE_SIM_LOG", (dir() / "missing" / "report.txt").c_str(), 1);
+    set_env("NOCTURNE_CUTSCENE_SIM_LOG", (dir() / "missing" / "report.txt").string());
     CHECK_EQ(play(), kFailed);
     CHECK(stand.calls.empty());
 }
@@ -125,8 +142,8 @@ NOCTURNE_TEST(a_report_that_cannot_be_written_ends_the_run_at_once) {
 // The report goes to the working directory unless it is put elsewhere.
 NOCTURNE_TEST(without_a_scene_the_run_is_an_error) {
     prepare(kScene);
-    unsetenv("NOCTURNE_CUTSCENE_SIM");
-    unsetenv("NOCTURNE_CUTSCENE_SIM_LOG");
+    unset_env("NOCTURNE_CUTSCENE_SIM");
+    unset_env("NOCTURNE_CUTSCENE_SIM_LOG");
     const fs::path was = fs::current_path();
     fs::current_path(dir());
     CHECK_EQ(play(), kFailed);
@@ -214,7 +231,7 @@ NOCTURNE_TEST(each_frame_is_given_the_runs_time) {
     CHECK_EQ(play(), kStalled);
 
     prepare(std::string(kScene) + "draw off\nfps 1000000 1000000\n");
-    setenv("NOCTURNE_CUTSCENE_SIM_SEED", "7", 1);
+    set_env("NOCTURNE_CUTSCENE_SIM_SEED", "7");
     stand.run = [] {
         frames(1);
         CHECK_EQ(game().delta_time_int, 1);
@@ -229,7 +246,7 @@ NOCTURNE_TEST(the_seed_picks_the_frame_rate) {
     std::string first;
     for (const char *seed : {"3", "3", "4"}) {
         prepare("mission m.msn\nend done\nfps 20 240\n");
-        setenv("NOCTURNE_CUTSCENE_SIM_SEED", seed, 1);
+        set_env("NOCTURNE_CUTSCENE_SIM_SEED", seed);
         CHECK_EQ(play(), kStalled);
         const std::string text = report();
         const std::string line = text.substr(text.find("fps"), text.find('\n') - text.find("fps"));
@@ -474,7 +491,7 @@ NOCTURNE_TEST(a_walk_with_no_one_to_walk_is_an_error) {
 // Four times a second, every walker's place, facing, target and state.
 NOCTURNE_TEST(the_trace_follows_the_walkers) {
     prepare(kScene);
-    setenv("NOCTURNE_CUTSCENE_SIM_TRACE", (dir() / "trace.txt").c_str(), 1);
+    set_env("NOCTURNE_CUTSCENE_SIM_TRACE", (dir() / "trace.txt").string());
     stand.run = [] {
         set_script(kLines, kIntro);
         CCharacter *stranger = add_character("Stranger", 1, 2);
@@ -499,7 +516,7 @@ NOCTURNE_TEST(the_trace_follows_the_walkers) {
 // A trace that cannot be written is gone without.
 NOCTURNE_TEST(a_trace_that_cannot_be_written_is_left_out) {
     prepare(kScene);
-    setenv("NOCTURNE_CUTSCENE_SIM_TRACE", (dir() / "missing" / "trace.txt").c_str(), 1);
+    set_env("NOCTURNE_CUTSCENE_SIM_TRACE", (dir() / "missing" / "trace.txt").string());
     stand.run = [] {
         set_script(kLines, kIntro);
         CCharacter *stranger = add_character("Stranger", 1, 2);
