@@ -193,6 +193,51 @@ TEST_F(CClothModelTest, TheModelIsDrawnBetweenTheLastTwoSteps) {
     expectModelBetween(0.75F);
 }
 
+// Unseen over half a second on a body posed as it was, or its pin a quarter of a foot off, the
+// cloth steps on when next drawn; with its pin feet off, it comes to rest.
+TEST_F(CClothModelTest, AClothUnseenWhileTheBodyChangedPoseComesToRest) {
+    constexpr float kUnseenFrame = 0.3F;
+    // The point two feet up and two out along z, turned an eighth of a radian about the root:
+    // a quarter of a foot.
+    constexpr int kFarPoint = 6;
+    constexpr float kSwayHalfAngle = 0.0625F;
+    const common::CQuaternion4f sway{.w = std::cos(kSwayHalfAngle), .y = std::sin(kSwayHalfAngle)};
+    givenCloth("0\n", kFarPoint);
+    CCloth seen{dosio_, keyframed_models_};
+    seen.load("around.cth");
+    for (CCloth *cloth : {&cloth_, &seen}) {
+        cloth->setup({}, {}, &model_);
+        cloth->process({}, {}, 0.0F, 9999.0F, &model_, {});
+    }
+    const auto same = [&seen, this] {
+        for (std::size_t i = 0; i < seen.getVertices().size(); ++i) {
+            if (seen.getVertices()[i].position.toFixed8() !=
+                cloth_.getVertices()[i].position.toFixed8()) {
+                return false;
+            }
+        }
+        return true;
+    };
+    const auto unseen = [this] {
+        cloth_.follow({}, {}, kUnseenFrame, 9999.0F, {});
+        cloth_.follow({}, {}, kUnseenFrame, 9999.0F, {});
+        cloth_.catchUp(&model_);
+    };
+    unseen();
+    seen.process({}, {}, kUnseenFrame + kUnseenFrame, 9999.0F, &model_, {});
+    EXPECT_TRUE(same());
+    model_.blendBoneRotations(sway, 1.0F, 0, wholly);
+    model_.computeBoneTransforms();
+    unseen();
+    seen.process({}, {}, kUnseenFrame + kUnseenFrame, 9999.0F, &model_, {});
+    EXPECT_TRUE(same());
+    model_.blendBoneRotations(kQuarterTurn, 1.0F, 0, wholly);
+    model_.computeBoneTransforms();
+    unseen();
+    seen.process({}, {}, kUnseenFrame + kUnseenFrame, 9999.0F, &model_, {});
+    EXPECT_FALSE(same());
+}
+
 // A cloth on no body has its pins drawn where they are.
 TEST_F(CClothModelTest, AClothOnNoBodyHasItsPinsDrawnWhereTheyAre) {
     givenCloth("0\n");

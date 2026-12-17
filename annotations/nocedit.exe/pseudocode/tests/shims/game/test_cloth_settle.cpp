@@ -261,6 +261,8 @@ NOCTURNE_TEST(a_vertex_pulled_onto_a_bone_rests_on_it) {
     }
 }
 
+// Each piece is drawn where the character was followed to, and not moved
+// before.
 NOCTURNE_TEST(each_piece_of_a_characters_cloth_follows_it) {
     static CCloth coat;
     static CCloth hair;
@@ -272,7 +274,9 @@ NOCTURNE_TEST(each_piece_of_a_characters_cloth_follows_it) {
     list.cloths[1] = &hair;
     CVector3f position = at(1.0f, 2.0f, 3.0f);
     CVector3f euler = at(0.0f, 0.5f, 0.0f);
-    nocturne_cloth_list_follow(&list, &position, &euler, 0.0f);
+    nocturne_cloth_list_follow(&list, &position, &euler, 0.0f, 0.0f);
+    check_vector(coat.last_position, 0.0f, 0.0f, 0.0f);
+    nocturne_cloth_list_catch_up(&list, nullptr);
     check_vector(coat.last_position, 1.0f, 2.0f, 3.0f);
     check_vector(hair.last_position, 1.0f, 2.0f, 3.0f);
     check_vector(hair.last_euler, 0.0f, 0.5f, 0.0f);
@@ -298,6 +302,9 @@ float g_step_shrink = 1.0f;
 constexpr float kStepTime = 1.0f / 30.0f;
 // Five seconds of steps, the most a cloth settles for.
 constexpr size_t kMostSettleSteps = 150;
+// Two of these unseen are over half a second.
+constexpr float kUnseenFrame = 0.3f;
+constexpr size_t kFrames = 10;
 
 // A cloth of three vertices: 0 free, 1 pinned to the cloth's bone at (2, 3,
 // 4), 2 hung on a collision bone. Each is its own cloth, as steps are kept by
@@ -459,22 +466,24 @@ NOCTURNE_TEST(the_model_is_put_between_the_last_two_steps) {
 }
 
 // A cloth first seen is stepped where the character stands, facing as it
-// faces, until no free vertex has moved a hundredth of a foot a step for half
-// a second, then once more at once. The way the character went while it was
-// unseen is no swing.
+// faces, until its free vertices have moved no more than a hundredth of a
+// foot a step on average for half a second, then once more at once. The way
+// the character went while it was unseen is no swing.
 NOCTURNE_TEST(a_cloth_first_seen_settles_where_the_character_stands) {
     CCloth *cloth = stepping_cloth();
     cloth->last_position = at(50.0f, 0.0f, 0.0f);
     cloth->last_euler = at(0.0f, 2.0f, 0.0f);
     CVector3f position = at(4.0f, 0.0f, 1.0f);
     CVector3f euler = at(0.0f, 0.5f, 0.0f);
-    // 1, 1/2, ... 1/128, the eighth step, is the first under a hundredth;
-    // fifteen such in a row end with the twenty-second.
+    // One free vertex moves 1, 1/2, ... and the one hung on a bone stays: on
+    // average 1/128, the seventh step, is the first no more than a hundredth,
+    // though the moving vertex alone is over it; fifteen such in a row end
+    // with the twenty-first.
     g_step_move = 1.0f;
     g_step_shrink = 0.5f;
     g_steps.clear();
     nocturne_cloth_process(cloth, &position, &euler, 0.0f, 2.0f, nullptr);
-    CHECK_EQ(g_steps.size(), size_t{23});
+    CHECK_EQ(g_steps.size(), size_t{22});
     for (const StepCall &step : g_steps) {
         check_vector(step.position, 4.0f, 0.0f, 1.0f);
         check_vector(step.euler, 0.0f, 0.5f, 0.0f);
@@ -508,9 +517,10 @@ NOCTURNE_TEST(a_cloth_set_up_again_settles_again) {
     g_step_move = 1.0f;
 }
 
-// Followed while unseen, a cloth comes to rest before it is next drawn: where
-// it was followed to, on the floor there and the body it is drawn on, its
-// model where it then is. Drawn again, or stepped, it doesn't settle again.
+// Followed unseen over half a second, a cloth comes to rest before it is next
+// drawn: where it was followed to, on the floor there and the body it is
+// drawn on, then steps at once, its model where it then is. Drawn again, or
+// stepped, it doesn't settle again.
 NOCTURNE_TEST(a_cloth_followed_unseen_settles_before_it_is_drawn) {
     CCloth *cloth = seen_cloth();
     CCloth *seen = seen_cloth();
@@ -520,11 +530,12 @@ NOCTURNE_TEST(a_cloth_followed_unseen_settles_before_it_is_drawn) {
     list.cloths[0] = cloth;
     CVector3f position = at(4.0f, 0.0f, 1.0f);
     CVector3f euler = at(0.0f, 0.5f, 0.0f);
-    nocturne_cloth_list_follow(&list, &position, &euler, 2.5f);
+    nocturne_cloth_list_follow(&list, &position, &euler, kUnseenFrame, 2.5f);
+    nocturne_cloth_list_follow(&list, &position, &euler, kUnseenFrame, 2.5f);
     CHECK_EQ(g_steps.size(), size_t{0});
     g_step_move = 0.0f;
     nocturne_cloth_list_catch_up(&list, model);
-    CHECK_EQ(g_steps.size(), size_t{15});
+    CHECK_EQ(g_steps.size(), size_t{16});
     for (const StepCall &step : g_steps) {
         check_vector(step.position, 4.0f, 0.0f, 1.0f);
         check_vector(step.euler, 0.0f, 0.5f, 0.0f);
@@ -534,29 +545,135 @@ NOCTURNE_TEST(a_cloth_followed_unseen_settles_before_it_is_drawn) {
     check_model_at(*cloth, 1, 512, 768, 1024);
     nocturne_cloth_list_catch_up(&list, model);
     nocturne_cloth_process(cloth, &position, &euler, kStepTime, 0.0f, model);
-    CHECK_EQ(g_steps.size(), size_t{16});
+    CHECK_EQ(g_steps.size(), size_t{17});
     // A cloth not followed, seen or never stepped, is left as it is.
     CClothList others = {};
     others.count = 2;
     others.cloths[0] = seen;
     others.cloths[1] = stepping_cloth();
     nocturne_cloth_list_catch_up(&others, model);
-    CHECK_EQ(g_steps.size(), size_t{16});
+    CHECK_EQ(g_steps.size(), size_t{17});
     g_step_move = 1.0f;
 }
 
-// Followed and stepped without being drawn, as a dying character's cloth is,
-// a cloth settles as it steps.
+// Followed and drawn every frame, a cloth steps on by each frame's time, as
+// one stepped does.
+NOCTURNE_TEST(a_cloth_followed_and_drawn_each_frame_steps_on) {
+    CCloth *cloth = seen_cloth();
+    CClothList list = {};
+    list.count = 1;
+    list.cloths[0] = cloth;
+    CVector3f origin = at(0.0f, 0.0f, 0.0f);
+    for (size_t frame = 1; frame <= kFrames; ++frame) {
+        nocturne_cloth_list_follow(&list, &origin, &origin, kStepTime, 0.0f);
+        nocturne_cloth_list_catch_up(&list, nullptr);
+        CHECK_EQ(g_steps.size(), frame);
+    }
+}
+
+// Unseen for less than half a second, or for one long frame, a cloth steps on
+// by the time when next drawn, four steps at most.
+NOCTURNE_TEST(a_cloth_unseen_briefly_steps_on_when_it_is_drawn) {
+    CCloth *cloth = seen_cloth();
+    CClothList list = {};
+    list.count = 1;
+    list.cloths[0] = cloth;
+    CVector3f origin = at(0.0f, 0.0f, 0.0f);
+    nocturne_cloth_list_follow(&list, &origin, &origin, kStepTime, 0.0f);
+    nocturne_cloth_list_follow(&list, &origin, &origin, kStepTime, 0.0f);
+    nocturne_cloth_list_catch_up(&list, nullptr);
+    CHECK_EQ(g_steps.size(), size_t{2});
+    nocturne_cloth_list_follow(&list, &origin, &origin, 10.0f, 0.0f);
+    nocturne_cloth_list_catch_up(&list, nullptr);
+    CHECK_EQ(g_steps.size(), size_t{6});
+}
+
+// Followed one frame to somewhere further than anyone on foot goes, the
+// character was put there: the cloth comes to rest there when it is drawn.
+NOCTURNE_TEST(a_cloth_followed_to_somewhere_new_settles_there) {
+    CCloth *cloth = seen_cloth();
+    CClothList list = {};
+    list.count = 1;
+    list.cloths[0] = cloth;
+    CVector3f far = at(50.0f, 0.0f, 0.0f);
+    CVector3f origin = at(0.0f, 0.0f, 0.0f);
+    nocturne_cloth_list_follow(&list, &far, &origin, kStepTime, 0.0f);
+    g_step_move = 0.0f;
+    nocturne_cloth_list_catch_up(&list, nullptr);
+    CHECK_EQ(g_steps.size(), size_t{16});
+    check_vector(g_steps[0].position, 50.0f, 0.0f, 0.0f);
+    g_step_move = 1.0f;
+}
+
+// Followed unseen over half a second somewhere new and stepped there without
+// being drawn, as a dying character's cloth is, a cloth settles as it steps;
+// followed a frame, it steps on.
 NOCTURNE_TEST(a_cloth_followed_then_stepped_settles_first) {
     CCloth *cloth = seen_cloth();
     CClothList list = {};
     list.count = 1;
     list.cloths[0] = cloth;
     CVector3f origin = at(0.0f, 0.0f, 0.0f);
-    nocturne_cloth_list_follow(&list, &origin, &origin, 0.0f);
-    g_step_move = 0.0f;
+    CVector3f away = at(1.0f, 0.0f, 0.0f);
+    nocturne_cloth_list_follow(&list, &origin, &origin, kStepTime, 0.0f);
     nocturne_cloth_process(cloth, &origin, &origin, 0.0f, 0.0f, nullptr);
-    CHECK_EQ(g_steps.size(), size_t{16});
+    CHECK_EQ(g_steps.size(), size_t{1});
+    nocturne_cloth_list_follow(&list, &away, &origin, kUnseenFrame, 0.0f);
+    nocturne_cloth_list_follow(&list, &away, &origin, kUnseenFrame, 0.0f);
+    g_step_move = 0.0f;
+    nocturne_cloth_process(cloth, &away, &origin, 0.0f, 0.0f, nullptr);
+    CHECK_EQ(g_steps.size(), size_t{17});
+    g_step_move = 1.0f;
+}
+
+// Unseen over half a second standing where it was, the character's cloth is
+// still at rest: it steps on by the time when next drawn, four steps at most.
+// Turned, it settles.
+NOCTURNE_TEST(a_cloth_unseen_while_its_character_stood_steps_on) {
+    CCloth *cloth = seen_cloth();
+    CClothList list = {};
+    list.count = 1;
+    list.cloths[0] = cloth;
+    CVector3f origin = at(0.0f, 0.0f, 0.0f);
+    CVector3f turned = at(0.0f, 0.2f, 0.0f);
+    nocturne_cloth_list_follow(&list, &origin, &origin, kUnseenFrame, 0.0f);
+    nocturne_cloth_list_follow(&list, &origin, &origin, kUnseenFrame, 0.0f);
+    nocturne_cloth_list_catch_up(&list, nullptr);
+    CHECK_EQ(g_steps.size(), size_t{4});
+    nocturne_cloth_list_follow(&list, &origin, &turned, kUnseenFrame, 0.0f);
+    nocturne_cloth_list_follow(&list, &origin, &turned, kUnseenFrame, 0.0f);
+    g_step_move = 0.0f;
+    nocturne_cloth_list_catch_up(&list, nullptr);
+    CHECK_EQ(g_steps.size(), size_t{20});
+    g_step_move = 1.0f;
+}
+
+// Unseen over half a second on a body posed as it was, or its pin a quarter
+// of a foot off, a cloth steps on; with its pin feet off, it settles.
+NOCTURNE_TEST(a_cloth_unseen_while_the_body_changed_pose_settles) {
+    CCloth *cloth = seen_cloth();
+    CDeformableModelInstance *model = body();
+    CClothList list = {};
+    list.count = 1;
+    list.cloths[0] = cloth;
+    CVector3f origin = at(0.0f, 0.0f, 0.0f);
+    const auto unseen = [&list, &origin] {
+        nocturne_cloth_list_follow(&list, &origin, &origin, kUnseenFrame, 0.0f);
+        nocturne_cloth_list_follow(&list, &origin, &origin, kUnseenFrame, 0.0f);
+    };
+    nocturne_cloth_process(cloth, &origin, &origin, 0.0f, 0.0f, model);
+    unseen();
+    nocturne_cloth_list_catch_up(&list, model);
+    CHECK_EQ(g_steps.size(), size_t{4});
+    model->bone_transform.bone_model_matrices[kClothBone].m[1].z += 0.25f;
+    unseen();
+    nocturne_cloth_list_catch_up(&list, model);
+    CHECK_EQ(g_steps.size(), size_t{8});
+    set_identity(model->bone_transform.bone_model_matrices[kClothBone]);
+    unseen();
+    g_step_move = 0.0f;
+    nocturne_cloth_list_catch_up(&list, model);
+    CHECK_EQ(g_steps.size(), size_t{24});
     g_step_move = 1.0f;
 }
 

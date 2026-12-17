@@ -1463,10 +1463,11 @@
 //      surface, a vertex a little inside the body's own mesh (on the cloth's
 //      bones) is put just outside it, cloth is drawn 0.11 ft nearer the
 //      viewer along its line of sight, an unseen character's cloth follows
-//      it, and cloth first seen since it was set up or followed, or whose
-//      character went or turned further than anyone on foot can (60 ft or
-//      two turns a second), is stepped where the character stands until it
-//      is still, before it is drawn. Cloth steps 30
+//      it, and cloth first seen since it was set up or unseen over half a
+//      second while its character moved or changed pose, or whose
+//      character went or turned further than anyone on
+//      foot can (60 ft or two turns a second), is stepped where the
+//      character stands until it is still, before it is drawn. Cloth steps 30
 //      times a second whatever the frame rate, and is drawn between its last
 //      two steps. The bones keep their shapes, the step is unchanged, and no
 //      .CTH changes. See

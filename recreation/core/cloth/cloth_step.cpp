@@ -60,6 +60,21 @@ void computeBoneTransform(SClothBone &bone, const CDeformableModelInstance &mode
     bone.position_offset = {.x = back.m[0][3], .y = back.m[1][3], .z = back.m[2][3]};
 }
 
+// Where the pin's bones have it in the pose.
+common::CVector3f getPinnedPosition(const SClothVertex &pin, const SPose &pose) {
+    common::CVector3f position;
+    for (std::size_t k = 0; std::cmp_less(k, pin.bone_influence_count); ++k) {
+        const common::CVector3f p = transformVector3x4(
+            pin.bone_positions[k],
+            pose.bone_model_matrices[static_cast<std::size_t>(pin.bone_index[k])]);
+        const float weight = pin.bone_weights[k];
+        position = {.x = position.x + (p.x * weight),
+                    .y = position.y + (p.y * weight),
+                    .z = position.z + (p.z * weight)};
+    }
+    return position;
+}
+
 } // namespace
 
 // The original stepped once a frame by the frame's time, so cloth swung more the faster the game
@@ -72,21 +87,29 @@ void computeBoneTransform(SClothBone &bone, const CDeformableModelInstance &mode
 void CCloth::process(const common::CVector3f &position, const common::CVector3f &euler,
                      float delta_time, float floor_y, CDeformableModelInstance *model_ptr,
                      const common::CVector3f &wind) {
+    float unseen_time = followed_time_;
+    const bool unseen_long = followed_frames_ > 1 && followed_time_ > kLongestUnseen;
     followed_ = false;
-    const float elapsed = unstepped_time_ + delta_time;
-    const float reach = kFastestMove * elapsed;
-    const bool jumped =
-        std::hypot(position.x - last_position_.x, position.y - last_position_.y,
-                   position.z - last_position_.z) > reach ||
-        std::abs(normalizeAngleToPi(euler.y - last_euler_.y)) > kFastestTurn * elapsed;
-    if (jumped) {
+    followed_time_ = 0.0F;
+    followed_frames_ = 0;
+    const float elapsed = unstepped_time_ + unseen_time + delta_time;
+    const float distance = std::hypot(position.x - last_position_.x, position.y - last_position_.y,
+                                      position.z - last_position_.z);
+    const float turn = std::abs(normalizeAngleToPi(euler.y - last_euler_.y));
+    const bool jumped = distance > kFastestMove * elapsed || turn > kFastestTurn * elapsed;
+    const bool changed_unseen =
+        unseen_long && (distance > kMovedUnseen || turn > kTurnedUnseen ||
+                        (model_ptr != nullptr && havePinsMoved(*model_ptr)));
+    if (jumped || changed_unseen) {
         settled_ = false;
     }
     if (!settled_) {
         settle(position, euler, floor_y, model_ptr, wind);
         settled_ = true;
+        unseen_time = 0.0F;
     }
-    unstepped_time_ = std::min(unstepped_time_ + delta_time, kMostStepsAFrame * kStepTime);
+    unstepped_time_ =
+        std::min(unstepped_time_ + unseen_time + delta_time, kMostStepsAFrame * kStepTime);
     const int steps = static_cast<int>(unstepped_time_ / kStepTime);
     unstepped_time_ -= static_cast<float>(steps) * kStepTime;
     const common::CVector3f from_position = last_position_;
@@ -125,20 +148,22 @@ void CCloth::settle(const common::CVector3f &position, const common::CVector3f &
     int still = 0;
     for (int i = 0; i < kMostSettleSteps && still < kStillSteps; ++i) {
         step(position, euler, kStepTime, floor_y, model_ptr, wind);
-        still = (getLargestStepMove() < kStillEnough) ? still + 1 : 0;
+        still = wasStepStill() ? still + 1 : 0;
     }
 }
 
-float CCloth::getLargestStepMove() const {
-    float largest = 0.0F;
+bool CCloth::wasStepStill() const {
+    float moved = 0.0F;
+    int free_points = 0;
     for (const SClothVertex &vertex : vertices_) {
         if (!vertex.locked) {
-            largest = std::max(largest, std::hypot(vertex.position.x - vertex.previous_position.x,
-                                                   vertex.position.y - vertex.previous_position.y,
-                                                   vertex.position.z - vertex.previous_position.z));
+            moved += std::hypot(vertex.position.x - vertex.previous_position.x,
+                                vertex.position.y - vertex.previous_position.y,
+                                vertex.position.z - vertex.previous_position.z);
+            ++free_points;
         }
     }
-    return largest;
+    return moved <= kStillEnough * static_cast<float>(free_points);
 }
 
 // The original left the cloth where the character was when it was last seen, so it swung from
@@ -146,26 +171,23 @@ float CCloth::getLargestStepMove() const {
 // the character was seen again before it was moved on, as it was moved on only once drawn: in the
 // shape it was last seen in, on a body that may since have been posed and put anywhere.
 void CCloth::follow(const common::CVector3f &position, const common::CVector3f &euler,
-                    float floor_y, const common::CVector3f &wind) {
-    last_position_ = position;
-    last_euler_ = euler;
-    settled_ = false;
+                    float delta_time, float floor_y, const common::CVector3f &wind) {
     followed_ = true;
+    followed_position_ = position;
+    followed_euler_ = euler;
     followed_floor_y_ = floor_y;
     followed_wind_ = wind;
+    followed_time_ += delta_time;
+    ++followed_frames_;
 }
 
 void CCloth::catchUp(CDeformableModelInstance *model_ptr) {
     if (!followed_) {
         return;
     }
-    const common::CVector3f position = last_position_;
-    const common::CVector3f euler = last_euler_;
-    settle(position, euler, followed_floor_y_, model_ptr, followed_wind_);
-    followed_ = false;
-    settled_ = true;
-    unstepped_time_ = 0.0F;
-    movePointsToModelBetweenSteps(0.0F);
+    const common::CVector3f position = followed_position_;
+    const common::CVector3f euler = followed_euler_;
+    process(position, euler, 0.0F, followed_floor_y_, model_ptr, followed_wind_);
 }
 
 // Each point's place before the step is kept, to draw it between steps. The original's shortest
@@ -279,20 +301,19 @@ void CCloth::followBones(const CDeformableModelInstance &model) {
 }
 
 void CCloth::followPins(const CDeformableModelInstance &model) {
-    const SPose &pose = model.getPose();
     for (const int index : locked_vertex_indices_) {
         SClothVertex &pin = vertices_[static_cast<std::size_t>(index)];
-        pin.position = {};
-        for (std::size_t k = 0; std::cmp_less(k, pin.bone_influence_count); ++k) {
-            const common::CVector3f p = transformVector3x4(
-                pin.bone_positions[k],
-                pose.bone_model_matrices[static_cast<std::size_t>(pin.bone_index[k])]);
-            const float weight = pin.bone_weights[k];
-            pin.position = {.x = pin.position.x + (p.x * weight),
-                            .y = pin.position.y + (p.y * weight),
-                            .z = pin.position.z + (p.z * weight)};
-        }
+        pin.position = getPinnedPosition(pin, model.getPose());
     }
+}
+
+bool CCloth::havePinsMoved(const CDeformableModelInstance &model) const {
+    return std::ranges::any_of(locked_vertex_indices_, [this, &model](int index) {
+        const SClothVertex &pin = vertices_[static_cast<std::size_t>(index)];
+        const common::CVector3f now = getPinnedPosition(pin, model.getPose());
+        return std::hypot(now.x - pin.position.x, now.y - pin.position.y, now.z - pin.position.z) >
+               kPosedUnseen;
+    });
 }
 
 // Points against a bone or the floor are slowed by its friction.

@@ -83,6 +83,9 @@ protected:
     static constexpr float kHalfStep = CCloth::kStepTime / 2.0F;
     static constexpr float kThreeAndAHalfSteps = CCloth::kStepTime * 3.5F;
     static constexpr float kLongFrame = 10.0F;
+    // Two of these unseen are over half a second.
+    static constexpr float kUnseenFrame = 0.3F;
+    static constexpr int kFrames = 10;
     CCloth first_{dosio_, models_};
     CCloth second_{dosio_, models_};
 };
@@ -108,8 +111,8 @@ TEST_F(CClothStepTest, SetUpThePointsRestAndAreTakenFromTheTopDown) {
 }
 
 // Moved on for the first time, the cloth comes to rest where the character stands before it is
-// drawn: the way the character went unseen is no swing, and a step on moves no point a hundredth
-// of a foot.
+// drawn: the way the character went unseen is no swing, and a step on moves its free points under
+// a hundredth of a foot on average.
 TEST_F(CClothStepTest, FirstMovedOnTheClothSettlesWhereTheCharacterStands) {
     const common::CVector3f far = {.x = 50.0F, .z = -20.0F};
     const common::CVector3f turned = {.y = 2.0F};
@@ -120,12 +123,17 @@ TEST_F(CClothStepTest, FirstMovedOnTheClothSettlesWhereTheCharacterStands) {
     const std::vector<SClothVertex> rested(first_.getVertices().begin(),
                                            first_.getVertices().end());
     step(first_, CCloth::kStepTime, kNoFloor, far, turned);
+    float moved = 0.0F;
+    int free_points = 0;
     for (std::size_t i = 0; i < rested.size(); ++i) {
         const common::CVector3f &was = rested[i].position;
         const common::CVector3f &now = first_.getVertices()[i].position;
-        EXPECT_LT(std::hypot(now.x - was.x, now.y - was.y, now.z - was.z), CCloth::kStillEnough)
-            << "point " << i;
+        if (!rested[i].locked) {
+            moved += std::hypot(now.x - was.x, now.y - was.y, now.z - was.z);
+            ++free_points;
+        }
     }
+    EXPECT_LT(moved / static_cast<float>(free_points), CCloth::kStillEnough);
 }
 
 // Set up again, as a Mimic's cloth is when it changes, a cloth already moved on is back in the
@@ -151,19 +159,21 @@ TEST_F(CClothStepTest, AClothThatNeverStillsSettlesFiveSeconds) {
     EXPECT_EQ(first_.getVertices()[0].position.y, fallen);
 }
 
-// Followed while the character went unseen, the cloth comes to rest before it is next drawn, where
-// it was followed to, and not again until it is followed again. One never followed is left as it
-// is. Pinned nowhere, it falls five seconds each time it settles.
+// Followed while the character went unseen over half a second, the cloth comes to rest before it
+// is next drawn, where it was followed to, and not again until it is followed again. One never
+// followed is left as it is. Pinned nowhere, it falls five seconds each time it settles.
 TEST_F(CClothStepTest, AClothFollowedUnseenComesToRestBeforeItIsDrawn) {
-    const common::CVector3f far = {.x = 50.0F, .z = -20.0F};
+    const common::CVector3f far = {.x = 1.0F, .z = -2.0F};
     first_.load("loose.cth");
     first_.setup(kOrigin, kOrigin, nullptr);
     step(first_, 0.0F);
     const float seen = fallenY(first_);
-    first_.follow(far, kOrigin, kNoFloor, kOrigin);
-    EXPECT_EQ(first_.getLastPosition().x, 50.0F);
+    first_.follow(far, kOrigin, kUnseenFrame, kNoFloor, kOrigin);
+    first_.follow(far, kOrigin, kUnseenFrame, kNoFloor, kOrigin);
+    EXPECT_EQ(first_.getLastPosition().x, 0.0F);
     EXPECT_EQ(fallenY(first_), seen);
     first_.catchUp(nullptr);
+    EXPECT_EQ(first_.getLastPosition().x, 1.0F);
     const float caught_up = fallenY(first_);
     EXPECT_LT(caught_up, seen - 3.0F);
     first_.catchUp(nullptr);
@@ -177,16 +187,93 @@ TEST_F(CClothStepTest, AClothFollowedUnseenComesToRestBeforeItIsDrawn) {
     EXPECT_EQ(fallenY(second_), never_followed);
 }
 
-// Followed and moved on without being drawn, as a dying character's cloth is, it comes to rest
-// as it is moved on.
-TEST_F(CClothStepTest, AClothFollowedThenMovedOnComesToRestFirst) {
+// Unseen over half a second standing where it was, or near enough, the character's cloth is still
+// at rest: it steps on by the time when next drawn, four steps at most. Turned, it comes to rest.
+TEST_F(CClothStepTest, AClothUnseenWhileTheCharacterStoodStepsOn) {
+    const common::CVector3f near = {.x = CCloth::kMovedUnseen / 2.0F};
+    first_.load("loose.cth");
+    first_.setup(kOrigin, kOrigin, nullptr);
+    step(first_, 0.0F);
+    second_.load("loose.cth");
+    second_.setup(kOrigin, kOrigin, nullptr);
+    step(second_, 0.0F);
+    first_.follow(near, kOrigin, kUnseenFrame, kNoFloor, kOrigin);
+    first_.follow(near, kOrigin, kUnseenFrame, kNoFloor, kOrigin);
+    first_.catchUp(nullptr);
+    step(second_, kUnseenFrame + kUnseenFrame, kNoFloor, near);
+    EXPECT_TRUE(samePoints(first_, second_));
+    const float seen = fallenY(first_);
+    const common::CVector3f turned = {.y = 2.0F * CCloth::kTurnedUnseen};
+    first_.follow(near, turned, kUnseenFrame, kNoFloor, kOrigin);
+    first_.follow(near, turned, kUnseenFrame, kNoFloor, kOrigin);
+    first_.catchUp(nullptr);
+    EXPECT_LT(fallenY(first_), seen - 3.0F);
+}
+
+// Followed and drawn every frame, the cloth steps on by each frame's time, as one moved on does.
+TEST_F(CClothStepTest, AClothFollowedAndDrawnEachFrameStepsOn) {
+    first_.load("loose.cth");
+    first_.setup(kOrigin, kOrigin, nullptr);
+    step(first_, 0.0F);
+    second_.load("loose.cth");
+    second_.setup(kOrigin, kOrigin, nullptr);
+    step(second_, 0.0F);
+    for (int frame = 0; frame < kFrames; ++frame) {
+        first_.follow(kOrigin, kOrigin, kHalfStep, kNoFloor, kOrigin);
+        first_.catchUp(nullptr);
+        step(second_, kHalfStep);
+    }
+    EXPECT_TRUE(samePoints(first_, second_));
+}
+
+// Unseen for less than half a second, or for one long frame, the cloth steps on by the time when
+// next drawn, four steps at most.
+TEST_F(CClothStepTest, AClothUnseenBrieflyStepsOnWhenItIsDrawn) {
+    first_.load("loose.cth");
+    first_.setup(kOrigin, kOrigin, nullptr);
+    step(first_, 0.0F);
+    second_.load("loose.cth");
+    second_.setup(kOrigin, kOrigin, nullptr);
+    step(second_, 0.0F);
+    first_.follow(kOrigin, kOrigin, kThreeAndAHalfSteps, kNoFloor, kOrigin);
+    first_.follow(kOrigin, kOrigin, kHalfStep, kNoFloor, kOrigin);
+    first_.catchUp(nullptr);
+    step(second_, kThreeAndAHalfSteps + kHalfStep);
+    EXPECT_TRUE(samePoints(first_, second_));
+    first_.follow(kOrigin, kOrigin, kLongFrame, kNoFloor, kOrigin);
+    first_.catchUp(nullptr);
+    step(second_, kLongFrame);
+    EXPECT_TRUE(samePoints(first_, second_));
+}
+
+// Followed one frame to somewhere further than anyone on foot goes, the character was put there:
+// the cloth comes to rest there when it is drawn.
+TEST_F(CClothStepTest, AClothFollowedToSomewhereNewComesToRestThere) {
     first_.load("loose.cth");
     first_.setup(kOrigin, kOrigin, nullptr);
     step(first_, 0.0F);
     const float seen = fallenY(first_);
-    first_.follow(kOrigin, kOrigin, kNoFloor, kOrigin);
-    step(first_, 0.0F);
+    first_.follow({.x = 50.0F}, kOrigin, kHalfStep, kNoFloor, kOrigin);
+    first_.catchUp(nullptr);
     EXPECT_LT(fallenY(first_), seen - 3.0F);
+}
+
+// Followed unseen over half a second somewhere new and moved on there without being drawn, as a
+// dying character's cloth is, it comes to rest as it is moved on; followed a frame, it steps on.
+TEST_F(CClothStepTest, AClothFollowedThenMovedOnComesToRestFirst) {
+    const common::CVector3f away = {.x = 1.0F};
+    first_.load("loose.cth");
+    first_.setup(kOrigin, kOrigin, nullptr);
+    step(first_, 0.0F);
+    const float seen = fallenY(first_);
+    first_.follow(kOrigin, kOrigin, kHalfStep, kNoFloor, kOrigin);
+    step(first_, kHalfStep);
+    EXPECT_GT(fallenY(first_), seen - 1.0F);
+    const float stepped = fallenY(first_);
+    first_.follow(away, kOrigin, kUnseenFrame, kNoFloor, kOrigin);
+    first_.follow(away, kOrigin, kUnseenFrame, kNoFloor, kOrigin);
+    step(first_, 0.0F, kNoFloor, away);
+    EXPECT_LT(fallenY(first_), stepped - 3.0F);
 }
 
 // A character gone further since the cloth last stepped than anyone on foot can, or turned
@@ -298,8 +385,7 @@ TEST_F(CClothStepTest, AClothFollowedUnsteppedDoesntSwing) {
     const common::CVector3f far = {.x = 50.0F, .z = -20.0F};
     const common::CVector3f turned = {.y = 2.0F};
     setUp(first_);
-    first_.follow(far, turned, kNoFloor, kOrigin);
-    EXPECT_EQ(first_.getLastPosition().x, 50.0F);
+    first_.follow(far, turned, 0.0F, kNoFloor, kOrigin);
     setUp(second_);
     step(first_, 0.05F, kNoFloor, far, turned);
     step(second_, 0.05F);

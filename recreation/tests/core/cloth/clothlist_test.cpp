@@ -45,7 +45,7 @@ TEST(CClothList, PublicInterface) {
     static_assert(
         std::is_same_v<decltype(&CClothList::follow),
                        void (CClothList::*)(const common::CVector3f &, const common::CVector3f &,
-                                            float, const common::CVector3f &)>);
+                                            float, float, const common::CVector3f &)>);
     static_assert(std::is_same_v<decltype(&CClothList::catchUp),
                                  void (CClothList::*)(CDeformableModelInstance *)>);
 }
@@ -98,11 +98,13 @@ TEST_F(CClothListTest, EachPieceIsSetUpAndMovedOn) {
     }
 }
 
+// Each piece is drawn where the character was followed to.
 TEST_F(CClothListTest, EachPieceFollowsTheCharacter) {
     cloth_list_.setFilenames({"strip.cth", "strip.cth"});
     cloth_list_.load();
     cloth_list_.setup(kOrigin, kOrigin, nullptr);
-    cloth_list_.follow({.x = 4.0F}, kOrigin, kNoFloor, kOrigin);
+    cloth_list_.follow({.x = 4.0F}, kOrigin, 0.0F, kNoFloor, kOrigin);
+    cloth_list_.catchUp(nullptr);
     for (const std::unique_ptr<CCloth> &cloth : cloth_list_.getCloths()) {
         EXPECT_EQ(cloth->getLastPosition().x, 4.0F);
     }
@@ -114,7 +116,7 @@ TEST_F(CClothListTest, EachPieceFollowedComesToRestBeforeItIsDrawn) {
     cloth_list_.setFilenames({"strip.cth", "strip.cth"});
     cloth_list_.load();
     cloth_list_.setup(kOrigin, kOrigin, nullptr);
-    cloth_list_.follow(kOrigin, kOrigin, kNoFloor, {.z = -20.0F});
+    cloth_list_.follow(kOrigin, kOrigin, 0.0F, kNoFloor, {.z = -20.0F});
     for (const std::unique_ptr<CCloth> &cloth : cloth_list_.getCloths()) {
         EXPECT_EQ(cloth->getVertices()[1].position.z, 0.0F);
     }

@@ -99,9 +99,10 @@ public:
     // The most steps one frame catches up on. A longer frame, a load or a pause, drops the rest
     // rather than stepping on and on to make it up.
     static constexpr int kMostStepsAFrame = 4;
-    // Cloth set up and not yet moved on is stepped where the character stands until no free
-    // point has moved this far a step, in feet, for half a second: a hundredth of a foot, under
-    // three of the model's units. One still step can be a swing turning back. Five seconds at
+    // Cloth set up and not yet moved on is stepped where the character stands until its free
+    // points have moved no further a step on average, in feet, for half a second: a hundredth
+    // of a foot, under three of the model's units. On average, as a point pressed between a bone
+    // and the body can keep jittering. One still step can be a swing turning back. Five seconds at
     // most, as cloth bunched against a bone can keep a slow whirl.
     static constexpr float kStillEnough = 0.01F;
     static constexpr int kStillSteps = static_cast<int>(kStepsPerSecond) / 2;
@@ -111,6 +112,18 @@ public:
     // comes to rest there instead of swinging by the whole way at once.
     static constexpr float kFastestMove = 60.0F;
     static constexpr float kFastestTurn = 2.0F * 2.0F * std::numbers::pi_v<float>;
+    // Followed unseen over more than one frame and this many seconds, the cloth comes to rest
+    // where the character is when it is next drawn or moved on. A shorter while, or one long
+    // frame, it steps on by the time.
+    static constexpr float kLongestUnseen = 0.5F;
+    // Unseen that long, it only comes to rest if the character went more than this many feet or
+    // turned more than this many radians since its last step, or was posed anew. A cloth already
+    // at rest on a body standing as it was is still at rest, and steps on.
+    static constexpr float kMovedUnseen = 0.1F;
+    static constexpr float kTurnedUnseen = 0.1F;
+    // Posed anew is a pin more than this many feet from where the body is now posed to have it:
+    // an idle sways pins a fraction of a foot, which steps follow; a new pose moves them feet.
+    static constexpr float kPosedUnseen = 0.5F;
 
     // Its model is loaded from disk, its textures captured by the models.
     CCloth(const engine::CDosIo &dosio, IKeyFramedModels &models);
@@ -131,17 +144,17 @@ public:
     // a second, the time short of a step carried to the next call, and its model is put that far
     // between its last two steps, the pins where the bones now have them. Moved on for the first
     // time since it was set up or followed, or with the character gone or turned further since
-    // its last step than anyone on foot can, it first comes to rest where the character stands.
+    // its last step than anyone on foot can, or followed unseen too long, it first comes to rest
+    // where the character stands. The time it was followed unseen is moved on by too.
     void process(const common::CVector3f &position, const common::CVector3f &euler,
                  float delta_time, float floor_y, CDeformableModelInstance *model_ptr,
                  const common::CVector3f &wind);
-    // The character's place and turn taken as the cloth's while it isn't moved on, so it doesn't
-    // swing from where it was last moved on when it next is, and the floor and wind there kept
-    // for when it is next drawn.
-    void follow(const common::CVector3f &position, const common::CVector3f &euler, float floor_y,
-                const common::CVector3f &wind);
-    // Followed since it was last moved on, it comes to rest on the model where it was followed
-    // to, before it is drawn.
+    // The character's place and turn, the floor and wind there and the frame's time kept while
+    // the cloth isn't moved on, for when it next is.
+    void follow(const common::CVector3f &position, const common::CVector3f &euler, float delta_time,
+                float floor_y, const common::CVector3f &wind);
+    // Followed since it was last moved on, it is moved on to where it was followed to, before it
+    // is drawn.
     void catchUp(CDeformableModelInstance *model_ptr);
     // Each pin takes the colour the renderer's buffer has for its body vertex at the level the
     // body was last drawn at; how many pins there are. Fatal when the body wasn't drawn.
@@ -162,7 +175,7 @@ public:
     [[nodiscard]] std::span<const SClothJoin> getJoins() const;
     // The points from the highest down, the nearer the middle first where they are as high.
     [[nodiscard]] std::span<const int> getVertexOrder() const;
-    // Where the character was when the cloth was last moved on or followed it.
+    // Where the character was when the cloth was last moved on.
     [[nodiscard]] const common::CVector3f &getLastPosition() const;
     [[nodiscard]] int getVersion() const;
     [[nodiscard]] float getWeight() const;
@@ -198,6 +211,8 @@ private:
     void followBones(const CDeformableModelInstance &model);
     // The pins where their bones now have them.
     void followPins(const CDeformableModelInstance &model);
+    // Whether a pin is more than kPosedUnseen from where its bones now have it.
+    [[nodiscard]] bool havePinsMoved(const CDeformableModelInstance &model) const;
     void applyFriction();
     void applyConstraints(SClothVertex &vertex);
     // The point pushed out of each bone it has gone into.
@@ -211,8 +226,8 @@ private:
     // Stepped with the character standing still until it has been still for half a second.
     void settle(const common::CVector3f &position, const common::CVector3f &euler, float floor_y,
                 CDeformableModelInstance *model_ptr, const common::CVector3f &wind);
-    // The most any free point moved in the last step, in feet.
-    [[nodiscard]] float getLargestStepMove() const;
+    // Whether the free points moved no further than kStillEnough in the last step on average.
+    [[nodiscard]] bool wasStepStill() const;
 
     const engine::CDosIo &dosio_;
     IKeyFramedModels &models_;
@@ -240,10 +255,15 @@ private:
     float unstepped_time_ = 0.0F;
     // Whether it has come to rest since it was set up or followed.
     bool settled_ = false;
-    // Whether it was followed since it was last moved on, and the floor and wind then.
+    // Whether it was followed since it was last moved on: where to, the floor and wind there, and
+    // for how long and how many frames.
     bool followed_ = false;
+    common::CVector3f followed_position_;
+    common::CVector3f followed_euler_;
     float followed_floor_y_ = 0.0F;
     common::CVector3f followed_wind_;
+    float followed_time_ = 0.0F;
+    int followed_frames_ = 0;
     int version_ = 0;
 };
 

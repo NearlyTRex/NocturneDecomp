@@ -114,8 +114,8 @@ TEST_F(CNPCProcessTest, AnUnseenNPCsClothSwingsOnlyWhileItIsDying) {
     EXPECT_EQ(character_.getDeathState(), EDeathState::DEATH_STATE_DYING);
 }
 
-// Unseen, its cloth isn't stepped but follows it, so when next seen it doesn't swing from wherever
-// it was last seen.
+// Unseen, its cloth isn't stepped but follows it, so when next drawn it is where the NPC is, not
+// swinging from wherever it was last seen.
 TEST_F(CNPCProcessTest, AnUnseenNPCsClothFollowsIt) {
     ON_CALL(keyframed_models_, loadOwnedModel)
         .WillByDefault([](CKeyFramedModel &model, std::string_view name) { model.load(name); });
@@ -128,6 +128,7 @@ TEST_F(CNPCProcessTest, AnUnseenNPCsClothFollowsIt) {
     character_.setLocation({.position = {.x = 3.0F}});
     character_.process(kShortStep);
     ASSERT_EQ(character_.getClothList().getCloths().size(), 1U);
+    character_.getClothList().catchUp(nullptr);
     EXPECT_EQ(character_.getClothList().getCloths()[0]->getLastPosition().x, position().x);
     EXPECT_EQ(position().x, 3.0F);
 }

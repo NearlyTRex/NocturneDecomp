@@ -38,22 +38,24 @@ void nocturne_cloth_set_up(struct CCloth *cloth);
 // As CCloth::process, but steps `cloth` a steady 30 times a second whatever the
 // frame rate, catching up on `delta_time` and carrying what is left to the next
 // call, then puts its model between its last two steps by that leftover, with
-// its pinned vertices where `model` now is. A cloth first seen since it was
-// set up or followed, or whose character has gone or turned further since its
-// last step than anyone on foot can, is first stepped where the character
-// stands until it has been still for half a second.
+// its pinned vertices where `model` now is. The time it was followed unseen is
+// caught up on too. A cloth first seen since it was set up, followed unseen
+// over half a second across more than one frame, or whose character has gone
+// or turned further since its last step than anyone on foot can, is first
+// stepped where the character stands until it has been still for half a
+// second.
 void nocturne_cloth_process(struct CCloth *cloth, struct CVector3f *position,
                             struct CVector3f *euler, float delta_time, float floor_y,
                             struct CDeformableModelInstance *model);
 
-// Takes `position` and `euler` as where each piece of a character's cloth now
-// is, without swinging it there, and `floor_y` as the floor below, for when it
-// is next drawn.
+// Keeps `position` and `euler` as where each piece of a character's cloth is
+// to go, `floor_y` as the floor below and `delta_time` as time it has not
+// stepped, for when it next steps.
 void nocturne_cloth_list_follow(struct CClothList *list, struct CVector3f *position,
-                                struct CVector3f *euler, float floor_y);
+                                struct CVector3f *euler, float delta_time, float floor_y);
 
-// Each piece of cloth followed since it last stepped comes to rest on `model`
-// where it was followed to, before it is drawn.
+// Each piece of cloth followed since it last stepped is stepped on to where
+// it was followed to, on `model`, before it is drawn.
 void nocturne_cloth_list_catch_up(struct CClothList *list,
                                   struct CDeformableModelInstance *model);
 
