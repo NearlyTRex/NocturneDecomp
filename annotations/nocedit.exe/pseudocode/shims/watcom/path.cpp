@@ -344,3 +344,13 @@ std::vector<std::string> watcom_resolve_fs_dirs(const char *directory) {
     dirs.push_back(r.data.empty() ? resolve_case_insensitive(relative) : under(r.data, relative));
     return dirs;
 }
+
+std::string watcom_log_path(const char *name) {
+    const WatcomPathRoots &r = roots();
+    const std::string &dir = !r.user.empty() ? r.user : r.data;
+    const std::string folder =
+        dir.empty() ? std::string(kWatcomLogFolder) : dir + "/" + kWatcomLogFolder;
+    std::error_code ignored;
+    std::filesystem::create_directories(folder, ignored);
+    return folder + "/" + name;
+}

@@ -20,6 +20,7 @@
 
 #include <array>
 #include <cstdint>
+#include <ctime>
 #include <functional>
 #include <optional>
 #include <string>
@@ -45,8 +46,11 @@ struct SGameOwners {
     engine::CGamepadInput &gamepad;
     // The packages' content: the credits, and the stories to choose from.
     const engine::SGameContent &content;
-    // Its Upscaler, which the credits' image is enlarged as.
-    const platform::IDisplay &display;
+    // Its Upscaler, which the credits' image is enlarged as, and the frames it keeps for
+    // screenshots.
+    platform::IDisplay &display;
+    // The player's clock, which a screenshot is named by.
+    std::function<std::tm()> local_time;
 };
 
 // What a session plays with besides the game's own: the console it reports to, the scene camera,
@@ -387,8 +391,11 @@ private:
     // Edit mode's previous or next camera, as the keys ask.
     void stepEditModeCamera(const SGameSessionOwners &session);
     void togglePause();
-    // demon1.png and on, counted from the run's first and over any left by an earlier run.
-    void saveScreenshot();
+    // The frame the display kept for a screenshot, saved, and the player told whether it was.
+    void saveCapturedScreenshot(const SGameSessionOwners &session);
+    // The picture as a PNG in the screenshots folder, named by when it was taken; false when it
+    // wasn't written.
+    [[nodiscard]] bool writeScreenshot(const platform::SWindowPicture &picture) const;
     // Over the frame, scrolled by its own keys and the wheel.
     void renderConsole(const SGameSessionOwners &session);
     // While it is off, its averages start again.
@@ -506,8 +513,6 @@ private:
     std::string chapter_title_;
     float chapter_title_timer_ = 0.0F;
     std::vector<SStatusLine> status_lines_;
-    // The last screenshot's number.
-    int screenshot_index_ = 0;
     // The frames and seconds the camera debug's average frame rate is over.
     int debug_frames_ = 0;
     double debug_seconds_ = 0.0;

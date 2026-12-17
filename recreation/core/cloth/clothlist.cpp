@@ -49,9 +49,16 @@ void CClothList::process(const common::CVector3f &position, const common::CVecto
     }
 }
 
-void CClothList::follow(const common::CVector3f &position, const common::CVector3f &euler) {
+void CClothList::follow(const common::CVector3f &position, const common::CVector3f &euler,
+                        float floor_y, const common::CVector3f &wind) {
     for (const std::unique_ptr<CCloth> &cloth : cloths_) {
-        cloth->follow(position, euler);
+        cloth->follow(position, euler, floor_y, wind);
+    }
+}
+
+void CClothList::catchUp(CDeformableModelInstance *model_ptr) {
+    for (const std::unique_ptr<CCloth> &cloth : cloths_) {
+        cloth->catchUp(model_ptr);
     }
 }
 

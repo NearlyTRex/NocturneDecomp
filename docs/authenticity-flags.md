@@ -81,7 +81,7 @@ flag.
 
 ## What is gated
 
-90 toggles. The kinds below are the same ones the header's table names, and a flag's kind is the
+91 toggles. The kinds below are the same ones the header's table names, and a flag's kind is the
 honest reason its default is what it is.
 
 **`host` — the shipped behaviour depends on Win32 + DirectDraw and cannot be reproduced**
@@ -159,7 +159,7 @@ shipped", but it is not a bug in the retail game.
 | `INPUT_REPEAT` | holding fire on an empty weapon clicks at a rate rather than every frame |
 | `TEXT_RENDER_ALPHA` | 2D text blends at its own alpha, not the last pass's leftover |
 | `BOTTOMLESS_FALL` | a fall out of the world kills at once, rather than on whatever geometry it happens to strike |
-| `CLOTH` | character cloth comes to rest against the body instead of bouncing and circling round it, stays outside the body instead of sinking into it or showing it through, doesn't jolt when its character comes back into view, and moves the same at any frame rate instead of swinging more the faster the game runs |
+| `CLOTH` | character cloth comes to rest against the body instead of bouncing and circling round it, stays outside the body instead of sinking into it or showing it through, doesn't jolt when its character comes back into view, is warped or is placed by a skipped cutscene, or fall into place the first time it is seen, and moves the same at any frame rate instead of swinging more the faster the game runs |
 | `FILE_TIME` | a file written while daylight saving is in force is dated with its own hour |
 | `MISSING_INI` | an install with no `system\nocturne.ini` (v1.00.47's cabinets have none; its installer's script wrote it) is given the installer's own file instead of quitting with "Please copy Nocturne to your hard drive" |
 | `MENU_FONT` | menus use one dialog font from the first launch, not only after a mission, chosen on Graphics Options (Menu text: Large/Small) |
@@ -180,6 +180,7 @@ shipped", but it is not a bug in the retail game.
 | Flag | Off |
 |---|---|
 | `AUTOMAP` | a bindable Doom-style map that fills in as you explore |
+| `HOTKEYS` | F1's quick help lists every key; F4 saves a PNG screenshot, F7 shows the frame rate and F8 turns logging on or off, for everyone; Alt+M is a developer key; Ctrl+E says when edit mode changes, Ctrl+H's lights come back, and Alt+M's motion debug and Ctrl+V's director view show under the hardware renderer, Alt+M's over the characters at any resolution; every debug view on the cheats' Debug page has a developer key (Ctrl+W, Ctrl+Z, Alt+M, Ctrl+V, Ctrl+P, Ctrl+L, Ctrl+N, Ctrl+U, Ctrl+O) that keeps its line in step |
 | `GOGGLE_LOOK` | the goggle view looks up and down with empty hands, not only with a gun drawn, and for every hero rather than only the Stranger; every hero's goggle view is held level as the Stranger's is, rather than swaying with the head's animation |
 | `HERO_LOOK_AIM` | Scat's aim follows look input under auto-aim until a target takes it, as the Stranger's does |
 | `SAVE_SLOTS` | saves are picked from a slot list instead of typed |

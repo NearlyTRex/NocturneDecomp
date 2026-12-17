@@ -5,7 +5,7 @@ STATIC ANALYSIS DETAILED REPORT
 All static analysis diagnostics grouped by tool and check type.
 
 ====================================================================================================
-Clang Static Analyzer (quick) (1167 diagnostics)
+Clang Static Analyzer (quick) (1166 diagnostics)
 ====================================================================================================
 
 ----------------------------------------------------------------------------------------------------
@@ -512,7 +512,7 @@ security.insecureAPI.strcpy (731)
     File: core/game.cpp
     Call to function 'strcpy' is insecure as it does not provide bounding of the memory buffer. Replace unbounded copy functions with analogous functions that support length arguments such as 'strlcpy'. CWE-119
 
-  core_game.cpp_CGame_processFrame_FUN_004da100      line 404
+  core_game.cpp_CGame_processFrame_FUN_004da100      line 412
     File: core/game.cpp
     Call to function 'strcpy' is insecure as it does not provide bounding of the memory buffer. Replace unbounded copy functions with analogous functions that support length arguments such as 'strlcpy'. CWE-119
 
@@ -1224,7 +1224,7 @@ security.insecureAPI.strcpy (731)
     File: core/morph.cpp
     Call to function 'strcpy' is insecure as it does not provide bounding of the memory buffer. Replace unbounded copy functions with analogous functions that support length arguments such as 'strlcpy'. CWE-119
 
-  core_motion.cpp_CMotionController_render_FUN_0052e line 42
+  core_motion.cpp_CMotionController_render_FUN_0052e line 50
     File: core/motion.cpp
     Call to function 'strcpy' is insecure as it does not provide bounding of the memory buffer. Replace unbounded copy functions with analogous functions that support length arguments such as 'strlcpy'. CWE-119
 
@@ -2937,7 +2937,7 @@ security.insecureAPI.strcpy (731)
     Call to function 'strcpy' is insecure as it does not provide bounding of the memory buffer. Replace unbounded copy functions with analogous functions that support length arguments such as 'strlcpy'. CWE-119
 
 ----------------------------------------------------------------------------------------------------
-deadcode.DeadStores (366)
+deadcode.DeadStores (365)
 ----------------------------------------------------------------------------------------------------
 
   cockpit_ckptutil.c_rotateBitmap_FUN_00434870       line 28
@@ -3352,25 +3352,21 @@ deadcode.DeadStores (366)
     File: core/game.cpp
     Value stored to 'bVar22' is never read
 
-  core_game.cpp_CGame_processFrame_FUN_004da100      line 320
+  core_game.cpp_CGame_processFrame_FUN_004da100      line 328
     File: core/game.cpp
     Value stored to 'local_14' is never read
 
-  core_game.cpp_CGame_processFrame_FUN_004da100      line 384
+  core_game.cpp_CGame_processFrame_FUN_004da100      line 392
     File: core/game.cpp
     Value stored to 'death_message_y' is never read
 
-  core_game.cpp_CGame_processFrame_FUN_004da100      line 393
+  core_game.cpp_CGame_processFrame_FUN_004da100      line 401
     File: core/game.cpp
     Value stored to 'death_message_y' is never read
 
-  core_game.cpp_CGame_processHotkeys_FUN_004dcee0    line 102
+  core_game.cpp_CGame_processHotkeys_FUN_004dcee0    line 125
     File: core/game.cpp
     Although the value stored to 'iVar4' is used in the enclosing expression, the value is never actually read from 'iVar4'
-
-  core_game.cpp_CGame_processHotkeys_FUN_004dcee0    line 106
-    File: core/game.cpp
-    Value stored to 'iVar4' is never read
 
   core_game.cpp_CGame_runGameSession_FUN_004daf80    line 54
     File: core/game.cpp
@@ -3656,7 +3652,7 @@ deadcode.DeadStores (366)
     File: core/set.cpp
     Value stored to 'iVar5' is never read
 
-  core_set.cpp_CDemonSet_renderScene_FUN_0056c1a0    line 53
+  core_set.cpp_CDemonSet_renderScene_FUN_0056c1a0    line 56
     File: core/set.cpp
     Value stored to 'iVar7' is never read
 
@@ -4412,7 +4408,7 @@ core.UndefinedBinaryOperatorResult (27)
     File: core/cloth.cpp
     The right operand of '+' is a garbage value
 
-  core_game.cpp_CGame_processFrame_FUN_004da100      line 150
+  core_game.cpp_CGame_processFrame_FUN_004da100      line 153
     File: core/game.cpp
     The right operand of '-' is a garbage value
 
@@ -4448,7 +4444,7 @@ core.UndefinedBinaryOperatorResult (27)
     File: core/set.cpp
     The right operand of '-' is a garbage value
 
-  core_set.cpp_CDemonSet_renderScene_FUN_0056c1a0    line 202
+  core_set.cpp_CDemonSet_renderScene_FUN_0056c1a0    line 205
     File: core/set.cpp
     The left operand of '-' is a garbage value
 
@@ -4676,7 +4672,7 @@ core.uninitialized.ArraySubscript (3)
 core.DivideZero (3)
 ----------------------------------------------------------------------------------------------------
 
-  core_game.cpp_CGame_processFrame_FUN_004da100      line 250
+  core_game.cpp_CGame_processFrame_FUN_004da100      line 258
     File: core/game.cpp
     Division by zero
 

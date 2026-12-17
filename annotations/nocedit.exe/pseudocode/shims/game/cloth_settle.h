@@ -5,8 +5,8 @@
 // =============================================================================
 //
 // Gated by NOCTURNE_AUTHENTIC_CLOTH, which carries the reasoning. Reached from
-// CCloth::process, CCloth::applyConstraints, CCloth::step, CCloth::render
-// and CCharacter::applyGestureLookAt.
+// CCloth::setup, CCloth::process, CCloth::applyConstraints, CCloth::step,
+// CCloth::render, CClothList::render and CCharacter::applyGestureLookAt.
 
 #ifdef __cplusplus
 extern "C" {
@@ -31,18 +31,31 @@ void nocturne_cloth_collide_with_bones(struct CCloth *cloth, struct SClothVertex
 int nocturne_cloth_push_out_of_bone(const struct SClothBone *bone, const struct CVector3f *local,
                                     struct CVector3f *surface);
 
+// `cloth` has just been put back in the shape it was made in: the next
+// nocturne_cloth_process settles it before it is drawn.
+void nocturne_cloth_set_up(struct CCloth *cloth);
+
 // As CCloth::process, but steps `cloth` a steady 30 times a second whatever the
 // frame rate, catching up on `delta_time` and carrying what is left to the next
 // call, then puts its model between its last two steps by that leftover, with
-// its pinned vertices where `model` now is.
+// its pinned vertices where `model` now is. A cloth first seen since it was
+// set up or followed, or whose character has gone or turned further since its
+// last step than anyone on foot can, is first stepped where the character
+// stands until it has been still for half a second.
 void nocturne_cloth_process(struct CCloth *cloth, struct CVector3f *position,
                             struct CVector3f *euler, float delta_time, float floor_y,
                             struct CDeformableModelInstance *model);
 
 // Takes `position` and `euler` as where each piece of a character's cloth now
-// is, without swinging it there.
+// is, without swinging it there, and `floor_y` as the floor below, for when it
+// is next drawn.
 void nocturne_cloth_list_follow(struct CClothList *list, struct CVector3f *position,
-                                struct CVector3f *euler);
+                                struct CVector3f *euler, float floor_y);
+
+// Each piece of cloth followed since it last stepped comes to rest on `model`
+// where it was followed to, before it is drawn.
+void nocturne_cloth_list_catch_up(struct CClothList *list,
+                                  struct CDeformableModelInstance *model);
 
 // Puts each free vertex of `cloth` that is a little way inside the body of
 // `model` just outside it, and stops it moving further in. Only the body's
@@ -52,9 +65,9 @@ void nocturne_cloth_list_follow(struct CClothList *list, struct CVector3f *posit
 // put it on the wrong side of the body.
 void nocturne_cloth_push_out_of_body(struct CCloth *cloth, struct CDeformableModelInstance *model);
 
-// Moves the depth of the first `count` vertices the renderer has just
-// projected a little toward the viewer, where they are drawn, without moving
-// them on screen. Cloth that lies on the body wins where the two touch instead
+// Moves the first `count` vertices the renderer has just projected a little
+// toward the viewer along their lines of sight, where they are drawn, without
+// moving them on screen or across a screen edge for the clipper. Cloth that lies on the body wins where the two touch instead
 // of the body showing through it.
 void nocturne_cloth_draw_nearer(int count);
 

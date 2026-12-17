@@ -107,6 +107,7 @@ void CCloth::setup(const common::CVector3f &position, const common::CVector3f &e
     last_position_ = position;
     last_euler_ = euler;
     unstepped_time_ = 0.0F;
+    settled_ = false;
     for (SClothVertex &vertex : vertices_) {
         vertex.position = vertex.offset_pos;
         vertex.previous_position = vertex.position;

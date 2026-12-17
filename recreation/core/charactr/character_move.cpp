@@ -270,7 +270,8 @@ void CCharacter::applyGestureLookAt(float delta_time) {
         quitNotPorted("CCharacter", "updateCarriedObjects");
     }
     if (!was_rendered_opaque_ && getDeathState() != EDeathState::DEATH_STATE_DYING) {
-        cloth_list_.follow(getLocation().position, getOrientation());
+        cloth_list_.follow(getLocation().position, getOrientation(), ground_height_,
+                           classes_.getSet().getActiveFog().scroll);
         return;
     }
     cloth_list_.process(getLocation().position, getOrientation(), delta_time, ground_height_,

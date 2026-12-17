@@ -138,7 +138,9 @@ void C3DSLight::apply(CDemonLight &light) {
 }
 
 // A light the file gave a negative filter count, which the original took as having filters, has
-// none. The original's check for a light was for its callers' null.
+// none. The original's check for a light was for its callers' null. Lights on again give a steady
+// light back as it was as they went off; the original left it out for the rest of the set, as
+// only a cycling light's cycle set it again.
 // nocedit 0x00586cb0
 void C3DSLight::process(CDemonLight &light, bool apply_filter, float delta_time, int delta_time_int,
                         bool lights_on) {
@@ -164,7 +166,8 @@ void C3DSLight::process(CDemonLight &light, bool apply_filter, float delta_time,
                               filter_pos_.y);
         }
     }
-    if (on_time_ < 1.0F) {
+    const bool cycling = on_time_ < 1.0F;
+    if (cycling) {
         cycle_elapsed_ += delta_time;
         if (cycle_time_ < cycle_elapsed_) {
             cycle_elapsed_ -= cycle_time_;
@@ -172,8 +175,16 @@ void C3DSLight::process(CDemonLight &light, bool apply_filter, float delta_time,
         light.setLightEnabled(cycle_elapsed_ <= on_time_);
     }
     if (!lights_on) {
+        if (!lit_before_lights_off_) {
+            lit_before_lights_off_ = light.isLightEnabled();
+        }
         light.setLightEnabled(false);
+        return;
     }
+    if (lit_before_lights_off_ && !cycling) {
+        light.setLightEnabled(*lit_before_lights_off_);
+    }
+    lit_before_lights_off_.reset();
 }
 
 void C3DSLight::placeLight(CDemonLight &light) const {

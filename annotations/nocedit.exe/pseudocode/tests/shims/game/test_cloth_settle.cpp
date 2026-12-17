@@ -8,11 +8,15 @@
 // unseen character's cloth follows it; cloth steps 30 times a second and is
 // drawn between its last two steps.
 
+#include "core/debug_log.h"
 #include "game/cloth_settle.h"
 #include "nocturne.h"
 #include "nocturne_test.h"
 
+#include <fstream>
+#include <iterator>
 #include <limits>
+#include <string>
 #include <vector>
 
 CDemonRenderer *g_CDemonRendererPtr2 = nullptr;
@@ -268,7 +272,7 @@ NOCTURNE_TEST(each_piece_of_a_characters_cloth_follows_it) {
     list.cloths[1] = &hair;
     CVector3f position = at(1.0f, 2.0f, 3.0f);
     CVector3f euler = at(0.0f, 0.5f, 0.0f);
-    nocturne_cloth_list_follow(&list, &position, &euler);
+    nocturne_cloth_list_follow(&list, &position, &euler, 0.0f);
     check_vector(coat.last_position, 1.0f, 2.0f, 3.0f);
     check_vector(hair.last_position, 1.0f, 2.0f, 3.0f);
     check_vector(hair.last_euler, 0.0f, 0.5f, 0.0f);
@@ -286,14 +290,21 @@ struct StepCall {
 };
 std::vector<StepCall> g_steps;
 
+// How far the stand-in step moves the free vertex, in feet, and what that is
+// multiplied by after each step.
+float g_step_move = 1.0f;
+float g_step_shrink = 1.0f;
+
 constexpr float kStepTime = 1.0f / 30.0f;
+// Five seconds of steps, the most a cloth settles for.
+constexpr size_t kMostSettleSteps = 150;
 
 // A cloth of three vertices: 0 free, 1 pinned to the cloth's bone at (2, 3,
 // 4), 2 hung on a collision bone. Each is its own cloth, as steps are kept by
 // cloth.
 CCloth *stepping_cloth() {
     auto *cloth = new CCloth{};
-    static CVector3i vertex_lists[16][3];
+    static CVector3i vertex_lists[32][3];
     static int made = 0;
     cloth->model.vertex_list = vertex_lists[made++];
     cloth->model.vertex_count = 3;
@@ -319,10 +330,24 @@ void check_model_at(const CCloth &cloth, int i, int x, int y, int z) {
     CHECK_EQ(cloth.model.vertex_list[i].z, z);
 }
 
+// A cloth already seen: settled still where the character stands at the
+// origin, stepped once at once, with nothing left over, and its free vertex
+// moving a foot a step from here on.
+CCloth *seen_cloth() {
+    CCloth *cloth = stepping_cloth();
+    CVector3f origin = {0.0f, 0.0f, 0.0f};
+    g_step_move = 0.0f;
+    g_step_shrink = 1.0f;
+    nocturne_cloth_process(cloth, &origin, &origin, 0.0f, 0.0f, nullptr);
+    g_step_move = 1.0f;
+    g_steps.clear();
+    return cloth;
+}
+
 } // namespace
 
 // Stands in for CCloth::step: notes what it was given, takes it as where the
-// character is, and moves the free vertex one foot along x.
+// character is, and moves the free vertex g_step_move along x.
 void __cdecl core_cloth_cpp_CCloth_step_FUN_0043abb0(CCloth *cloth, CVector3f *position,
                                                      CVector3f *euler, float delta_time,
                                                      float floor_y,
@@ -330,18 +355,23 @@ void __cdecl core_cloth_cpp_CCloth_step_FUN_0043abb0(CCloth *cloth, CVector3f *p
     g_steps.push_back({*position, *euler, delta_time, floor_y, model});
     cloth->last_position = *position;
     cloth->last_euler = *euler;
+    for (int i = 0; i < cloth->model.vertex_count; ++i) {
+        cloth->vertices[i].prev_position = cloth->vertices[i].position;
+    }
     SClothVertex &free_vertex = cloth->vertices[0];
-    free_vertex.prev_position = free_vertex.position;
-    free_vertex.position.x += 1.0f;
+    free_vertex.position.x += g_step_move;
+    g_step_move *= g_step_shrink;
 }
 
 NOCTURNE_TEST(cloth_steps_thirty_times_a_second_whatever_the_frame_rate) {
     CCloth *cloth = stepping_cloth();
     CVector3f position = at(0.0f, 0.0f, 0.0f);
     CVector3f euler = at(0.0f, 0.0f, 0.0f);
-    // New, it steps at once; then each step waits for a thirtieth of a second.
+    // New, it settles, already still, in half a second's steps, and steps at
+    // once; then each step waits for a thirtieth of a second.
     const float frames[] = {0.02f, 0.02f, 0.02f, 0.0f};
-    const size_t steps_after[] = {1, 2, 2, 2};
+    const size_t steps_after[] = {16, 17, 17, 17};
+    g_step_move = 0.0f;
     g_steps.clear();
     for (int i = 0; i < 4; ++i) {
         nocturne_cloth_process(cloth, &position, &euler, frames[i], 1.5f, nullptr);
@@ -354,10 +384,9 @@ NOCTURNE_TEST(cloth_steps_thirty_times_a_second_whatever_the_frame_rate) {
 }
 
 NOCTURNE_TEST(a_long_frame_catches_up_four_steps_at_most) {
-    CCloth *cloth = stepping_cloth();
+    CCloth *cloth = seen_cloth();
     CVector3f position = at(0.0f, 0.0f, 0.0f);
     CVector3f euler = at(0.0f, 0.0f, 0.0f);
-    g_steps.clear();
     nocturne_cloth_process(cloth, &position, &euler, 10.0f, 0.0f, nullptr);
     CHECK_EQ(g_steps.size(), size_t{4});
     // Nothing is left over: the next frame waits a whole step.
@@ -365,24 +394,44 @@ NOCTURNE_TEST(a_long_frame_catches_up_four_steps_at_most) {
     CHECK_EQ(g_steps.size(), size_t{4});
 }
 
+// A slow frame is logged once, however many cloths step in it, with the time
+// it took; so is each settle, with why.
+NOCTURNE_TEST(a_slow_frame_and_a_settle_are_logged) {
+    CCloth *cloth = stepping_cloth();
+    CCloth *other = seen_cloth();
+    CVector3f origin = at(0.0f, 0.0f, 0.0f);
+    g_step_move = 0.0f;
+    nocturne_cloth_process(cloth, &origin, &origin, 2.0f, 0.0f, nullptr);
+    nocturne_cloth_process(other, &origin, &origin, 2.0f, 0.0f, nullptr);
+    g_step_move = 1.0f;
+    std::ifstream in(watcom_log_path("nocturne_cloth.log"));
+    const std::string log((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+    size_t slow = 0;
+    for (size_t at = log.find("slow frame 2000.0 ms"); at != std::string::npos;
+         at = log.find("slow frame 2000.0 ms", at + 1)) {
+        ++slow;
+    }
+    CHECK_EQ(slow, size_t{1});
+    CHECK(log.find("settle set up") != std::string::npos);
+}
+
 // Three steps in a frame go a third of the way each, and turn the short way
 // round: from 3 to -3 radians is a turn of 2π - 6, not -6.
 NOCTURNE_TEST(steps_taken_together_share_out_the_way_the_character_went) {
-    CCloth *cloth = stepping_cloth();
+    CCloth *cloth = seen_cloth();
     CDeformableModelInstance *model = body();
     cloth->last_euler = at(0.3f, 3.0f, 0.0f);
-    CVector3f position = at(9.0f, 0.0f, -3.0f);
+    CVector3f position = at(3.0f, 0.0f, -1.5f);
     CVector3f euler = at(0.6f, -3.0f, 0.0f);
-    g_steps.clear();
-    nocturne_cloth_process(cloth, &position, &euler, 0.09f, 0.0f, model);
+    nocturne_cloth_process(cloth, &position, &euler, 0.11f, 0.0f, model);
     CHECK_EQ(g_steps.size(), size_t{3});
     const float turn = 6.2831853f - 6.0f;
-    check_vector(g_steps[0].position, 3.0f, 0.0f, -1.0f);
-    check_vector(g_steps[1].position, 6.0f, 0.0f, -2.0f);
+    check_vector(g_steps[0].position, 1.0f, 0.0f, -0.5f);
+    check_vector(g_steps[1].position, 2.0f, 0.0f, -1.0f);
     check_vector(g_steps[0].euler, 0.4f, 3.0f + (turn / 3.0f), 0.0f);
     check_vector(g_steps[1].euler, 0.5f, 3.0f + (turn * 2.0f / 3.0f), 0.0f);
     // The last is given just where the character is.
-    CHECK_EQ(g_steps[2].position.x, 9.0f);
+    CHECK_EQ(g_steps[2].position.x, 3.0f);
     CHECK_EQ(g_steps[2].euler.y, -3.0f);
     CHECK(g_steps[2].model == model);
 }
@@ -391,13 +440,13 @@ NOCTURNE_TEST(steps_taken_together_share_out_the_way_the_character_went) {
 // last: the free vertex between where it was and is, the pinned one where the
 // body now is, and one hung on a bone where its step put it.
 NOCTURNE_TEST(the_model_is_put_between_the_last_two_steps) {
-    CCloth *cloth = stepping_cloth();
+    CCloth *cloth = seen_cloth();
     CDeformableModelInstance *model = body();
     CVector3f position = at(0.0f, 0.0f, 0.0f);
     CVector3f euler = at(0.0f, 0.0f, 0.0f);
-    // New, it steps from 0 to 1 at once, with 0.3 of the next step left: 76.8
-    // model units, cut to 76 as the step cuts them.
-    nocturne_cloth_process(cloth, &position, &euler, kStepTime * 0.3f, 0.0f, model);
+    // It steps from 0 to 1, with 0.3 of the next step left: 76.8 model units,
+    // cut to 76 as the step cuts them.
+    nocturne_cloth_process(cloth, &position, &euler, kStepTime * 1.3f, 0.0f, model);
     check_model_at(*cloth, 0, 76, 0, 0);
     check_model_at(*cloth, 1, 512, 768, 1024);
     check_model_at(*cloth, 2, 1280, 0, 0);
@@ -405,9 +454,138 @@ NOCTURNE_TEST(the_model_is_put_between_the_last_two_steps) {
     nocturne_cloth_process(cloth, &position, &euler, kStepTime * 0.4f, 0.0f, model);
     check_model_at(*cloth, 0, 179, 0, 0);
     // With no body, a pinned vertex stays where its step put it.
-    CCloth *loose = stepping_cloth();
-    nocturne_cloth_process(loose, &position, &euler, 0.0f, 0.0f, nullptr);
+    CCloth *loose = seen_cloth();
     check_model_at(*loose, 1, 2304, 2304, 2304);
+}
+
+// A cloth first seen is stepped where the character stands, facing as it
+// faces, until no free vertex has moved a hundredth of a foot a step for half
+// a second, then once more at once. The way the character went while it was
+// unseen is no swing.
+NOCTURNE_TEST(a_cloth_first_seen_settles_where_the_character_stands) {
+    CCloth *cloth = stepping_cloth();
+    cloth->last_position = at(50.0f, 0.0f, 0.0f);
+    cloth->last_euler = at(0.0f, 2.0f, 0.0f);
+    CVector3f position = at(4.0f, 0.0f, 1.0f);
+    CVector3f euler = at(0.0f, 0.5f, 0.0f);
+    // 1, 1/2, ... 1/128, the eighth step, is the first under a hundredth;
+    // fifteen such in a row end with the twenty-second.
+    g_step_move = 1.0f;
+    g_step_shrink = 0.5f;
+    g_steps.clear();
+    nocturne_cloth_process(cloth, &position, &euler, 0.0f, 2.0f, nullptr);
+    CHECK_EQ(g_steps.size(), size_t{23});
+    for (const StepCall &step : g_steps) {
+        check_vector(step.position, 4.0f, 0.0f, 1.0f);
+        check_vector(step.euler, 0.0f, 0.5f, 0.0f);
+        CHECK_NEAR(step.delta_time, kStepTime, 1e-7f);
+        CHECK_EQ(step.floor_y, 2.0f);
+    }
+    g_step_shrink = 1.0f;
+}
+
+// Cloth that never comes to rest settles for five seconds, then is drawn.
+NOCTURNE_TEST(a_cloth_that_never_stills_settles_five_seconds) {
+    CCloth *cloth = stepping_cloth();
+    CVector3f origin = at(0.0f, 0.0f, 0.0f);
+    g_step_move = 1.0f;
+    g_steps.clear();
+    nocturne_cloth_process(cloth, &origin, &origin, 0.0f, 0.0f, nullptr);
+    CHECK_EQ(g_steps.size(), kMostSettleSteps + 1);
+}
+
+// Set up again, as a Mimic's cloth is when it changes, a cloth already seen
+// is back in the shape it was made in, and settles again.
+NOCTURNE_TEST(a_cloth_set_up_again_settles_again) {
+    CCloth *cloth = seen_cloth();
+    CVector3f origin = at(0.0f, 0.0f, 0.0f);
+    g_step_move = 0.0f;
+    nocturne_cloth_process(cloth, &origin, &origin, 0.0f, 0.0f, nullptr);
+    CHECK_EQ(g_steps.size(), size_t{0});
+    nocturne_cloth_set_up(cloth);
+    nocturne_cloth_process(cloth, &origin, &origin, 0.0f, 0.0f, nullptr);
+    CHECK_EQ(g_steps.size(), size_t{16});
+    g_step_move = 1.0f;
+}
+
+// Followed while unseen, a cloth comes to rest before it is next drawn: where
+// it was followed to, on the floor there and the body it is drawn on, its
+// model where it then is. Drawn again, or stepped, it doesn't settle again.
+NOCTURNE_TEST(a_cloth_followed_unseen_settles_before_it_is_drawn) {
+    CCloth *cloth = seen_cloth();
+    CCloth *seen = seen_cloth();
+    CDeformableModelInstance *model = body();
+    CClothList list = {};
+    list.count = 1;
+    list.cloths[0] = cloth;
+    CVector3f position = at(4.0f, 0.0f, 1.0f);
+    CVector3f euler = at(0.0f, 0.5f, 0.0f);
+    nocturne_cloth_list_follow(&list, &position, &euler, 2.5f);
+    CHECK_EQ(g_steps.size(), size_t{0});
+    g_step_move = 0.0f;
+    nocturne_cloth_list_catch_up(&list, model);
+    CHECK_EQ(g_steps.size(), size_t{15});
+    for (const StepCall &step : g_steps) {
+        check_vector(step.position, 4.0f, 0.0f, 1.0f);
+        check_vector(step.euler, 0.0f, 0.5f, 0.0f);
+        CHECK_EQ(step.floor_y, 2.5f);
+        CHECK(step.model == model);
+    }
+    check_model_at(*cloth, 1, 512, 768, 1024);
+    nocturne_cloth_list_catch_up(&list, model);
+    nocturne_cloth_process(cloth, &position, &euler, kStepTime, 0.0f, model);
+    CHECK_EQ(g_steps.size(), size_t{16});
+    // A cloth not followed, seen or never stepped, is left as it is.
+    CClothList others = {};
+    others.count = 2;
+    others.cloths[0] = seen;
+    others.cloths[1] = stepping_cloth();
+    nocturne_cloth_list_catch_up(&others, model);
+    CHECK_EQ(g_steps.size(), size_t{16});
+    g_step_move = 1.0f;
+}
+
+// Followed and stepped without being drawn, as a dying character's cloth is,
+// a cloth settles as it steps.
+NOCTURNE_TEST(a_cloth_followed_then_stepped_settles_first) {
+    CCloth *cloth = seen_cloth();
+    CClothList list = {};
+    list.count = 1;
+    list.cloths[0] = cloth;
+    CVector3f origin = at(0.0f, 0.0f, 0.0f);
+    nocturne_cloth_list_follow(&list, &origin, &origin, 0.0f);
+    g_step_move = 0.0f;
+    nocturne_cloth_process(cloth, &origin, &origin, 0.0f, 0.0f, nullptr);
+    CHECK_EQ(g_steps.size(), size_t{16});
+    g_step_move = 1.0f;
+}
+
+// A character gone further since the cloth last stepped than 60 feet a second,
+// or turned further than twice round a second, was put there: its cloth
+// settles where it now is. Any slower, it swings there.
+NOCTURNE_TEST(a_cloth_whose_character_was_put_somewhere_new_settles_there) {
+    CCloth *cloth = seen_cloth();
+    g_step_move = 0.0f;
+    CVector3f euler = at(0.0f, 0.0f, 0.0f);
+    // A foot and a half in a thirtieth of a second steps once.
+    CVector3f near = at(1.5f, 0.0f, 0.0f);
+    nocturne_cloth_process(cloth, &near, &euler, kStepTime, 0.0f, nullptr);
+    CHECK_EQ(g_steps.size(), size_t{1});
+    // Three and a half more is too far: it settles, then steps the step it
+    // settled for and the frame's.
+    CVector3f far = at(5.0f, 0.0f, 0.0f);
+    nocturne_cloth_process(cloth, &far, &euler, kStepTime, 0.0f, nullptr);
+    CHECK_EQ(g_steps.size(), size_t{18});
+    check_vector(g_steps[1].position, 5.0f, 0.0f, 0.0f);
+    // A fifth of a radian in a thirtieth of a second is no turn too far; two
+    // more radians is.
+    CVector3f turned = at(0.0f, 0.2f, 0.0f);
+    nocturne_cloth_process(cloth, &far, &turned, kStepTime, 0.0f, nullptr);
+    CHECK_EQ(g_steps.size(), size_t{19});
+    turned.y = 2.2f;
+    nocturne_cloth_process(cloth, &far, &turned, kStepTime, 0.0f, nullptr);
+    CHECK_EQ(g_steps.size(), size_t{36});
+    g_step_move = 1.0f;
 }
 
 // --- the body's own surface --------------------------------------------------
@@ -526,6 +704,25 @@ NOCTURNE_TEST(cloth_is_drawn_a_ninth_of_a_foot_nearer) {
     CHECK_EQ(g_projected[1].projected_vertex.inv_z, 0x7fffffff / 2560);
     CHECK_EQ(g_projected[2].projected_vertex.transformed_z, 20);
     CHECK_EQ(g_projected[3].projected_vertex.transformed_z, 5000);
+}
+
+// A vertex just inside the screen's left and bottom edges, where the clipper
+// tests x and y against the depth, stays inside them; one outside stays out.
+NOCTURNE_TEST(cloth_drawn_nearer_stays_on_its_side_of_the_screen_edges) {
+    project_all();
+    g_projected[0].projected_vertex.transformed_x = -2559;
+    g_projected[0].projected_vertex.transformed_y = -2560;
+    g_projected[1].projected_vertex.transformed_x = 2600;
+    g_projected[1].projected_vertex.transformed_y = 1280;
+    nocturne_cloth_draw_nearer(2);
+    const SProjectedVertex &inside = g_projected[0].projected_vertex;
+    CHECK_EQ(inside.transformed_x, -2531);
+    CHECK_EQ(inside.transformed_y, -2532);
+    CHECK(-inside.transformed_z <= inside.transformed_x);
+    const SProjectedVertex &outside = g_projected[1].projected_vertex;
+    CHECK_EQ(outside.transformed_x, 2571);
+    CHECK_EQ(outside.transformed_y, 1266);
+    CHECK(outside.transformed_x > outside.transformed_z);
 }
 
 NOCTURNE_TEST(with_no_renderer_nothing_is_pulled) {

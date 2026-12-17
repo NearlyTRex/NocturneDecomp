@@ -265,7 +265,7 @@ LAB_004ba56c:
   if (((this_ptr->developer_mode_enabled != 0) &&
       (iVar5 = (*g_CKeysPtr->vtable->getKeyState)(g_CKeysPtr,DIK_LCONTROL), iVar5 != 0)) &&
      (iVar5 = (*g_CKeysPtr->vtable->getAndClearKeyState)(g_CKeysPtr,DIK_H), iVar5 != 0)) {
-    g_CDemonSetPtr->camera_enabled_flag = (uint)(g_CDemonSetPtr->camera_enabled_flag == 0);
+    g_CDemonSetPtr->set_lights_enabled = (uint)(g_CDemonSetPtr->set_lights_enabled == 0);
   }
   if (((this_ptr->developer_mode_enabled != 0) &&
       (iVar5 = (*g_CKeysPtr->vtable->getKeyState)(g_CKeysPtr,DIK_LMENU), iVar5 != 0)) &&

@@ -37,6 +37,9 @@ void __cdecl core_set_cpp_CDemonSet_renderScene_FUN_0056c1a0(CDemonSet *this_ptr
      (iVar3 = core_set_cpp_CDemonSet_isCameraPanning_FUN_00571320(this_ptr), iVar3 != 0)) {
     return;
   }
+#if !NOCTURNE_AUTHENTIC_HOTKEYS
+  nocturne_scene_overlay_open();
+#endif
   if (skip_prerender == 0) {
     g_DynamicLightCount = skip_prerender;
     g_CoronaGlobeCount = skip_prerender;
@@ -218,5 +221,8 @@ void __cdecl core_set_cpp_CDemonSet_renderScene_FUN_0056c1a0(CDemonSet *this_ptr
       pUVar2->vec = (pCVar2->orient).vec;
     }
   }
+#if !NOCTURNE_AUTHENTIC_HOTKEYS
+  nocturne_scene_overlay_close();
+#endif
   return;
 }

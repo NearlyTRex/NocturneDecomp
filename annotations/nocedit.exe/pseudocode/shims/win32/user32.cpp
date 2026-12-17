@@ -285,6 +285,17 @@ static char winTypedChar(const SDL_Keysym &key) {
         return pad[key.scancode - SDL_SCANCODE_KP_1];
     }
     const SDL_Keycode sym = key.sym;
+    // Ctrl with a letter types that letter's control character, as Win32 does,
+    // and SDL's text input does not: the developer's Ctrl+R is read from the
+    // typed characters. Not the four that are Backspace, Tab, the line feed and
+    // Enter by another name (Ctrl+H, I, J, M), which would also act as those
+    // keys where the game reads them as typed.
+    if ((key.mod & KMOD_CTRL) != 0 && sym >= 'a' && sym <= 'z') {
+        const char control = (char)(sym - 'a' + 1);
+        const bool aliases_a_key = control == 0x08 || control == 0x09 || control == 0x0A ||
+                                   control == 0x0D;
+        return aliases_a_key ? '\0' : control;
+    }
     const bool printable = sym >= 0x20 && sym < 0x7F;
     const bool control = sym == 0x08 || sym == 0x09 || sym == 0x0D || sym == 0x1B;
     if (!printable && !control)

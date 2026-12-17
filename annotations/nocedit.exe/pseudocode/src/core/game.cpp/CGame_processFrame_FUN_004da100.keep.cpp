@@ -161,6 +161,10 @@ void __cdecl core_game_cpp_CGame_processFrame_FUN_004da100(CGame *this_ptr)
       if (this_ptr->goggles_active != 0) {
         core_set_cpp_CDemonSet_renderGogglesView_FUN_0056c990(g_CDemonSetPtr);
       }
+#if !NOCTURNE_AUTHENTIC_HOTKEYS
+      nocturne_scene_overlay_draw();
+#endif
+#if NOCTURNE_AUTHENTIC_HOTKEYS
       if (((this_ptr->developer_mode_enabled != 0) ||
           (pcVar7 = getenv("SPOOKHOUSE"), pcVar7 != (char *)0x0)) &&
          (iVar5 = (*g_CKeysPtr->vtable->getAndClearKeyState)(g_CKeysPtr,DIK_F4), iVar5 != 0)) {
@@ -168,6 +172,7 @@ void __cdecl core_game_cpp_CGame_processFrame_FUN_004da100(CGame *this_ptr)
         _sprintf(g_ScreenshotFilename,"demon%d.pcx",g_ScreenshotIndex);
         engine_pcx_c_saveScreenshotGeneral_FUN_005490c0(g_ScreenshotFilename);
       }
+#endif
 #if !NOCTURNE_AUTHENTIC_NETPLAY
       if (g_ModalDialogActive != 0) {
         nocturne_ui_push_screen_clip();
@@ -189,7 +194,7 @@ void __cdecl core_game_cpp_CGame_processFrame_FUN_004da100(CGame *this_ptr)
 #if !NOCTURNE_AUTHENTIC_AUTOMAP
       nocturne_automap_render();
 #endif
-#if !NOCTURNE_AUTHENTIC_CHEAT_MENU
+#if !NOCTURNE_AUTHENTIC_HOTKEYS
       nocturne_perf_overlay_render();
 #endif
       if (g_MovieRecordingArmed != 0) {
@@ -414,7 +419,11 @@ void __cdecl core_game_cpp_CGame_processFrame_FUN_004da100(CGame *this_ptr)
 #endif
       }
       if (this_ptr->show_customizable_keys != 0) {
+#if NOCTURNE_AUTHENTIC_HOTKEYS
         core_game_cpp_CGame_showCustomizableKeys_FUN_004d89d0(this_ptr);
+#else
+        nocturne_keys_help_render(this_ptr);
+#endif
       }
       if (this_ptr->console_enabled != 0) {
         engine_console_cpp_CConsole_render_FUN_00441b00(g_CConsolePtr);

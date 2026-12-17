@@ -64,11 +64,28 @@ void computeBoneTransform(SClothBone &bone, const CDeformableModelInstance &mode
 
 // The original stepped once a frame by the frame's time, so cloth swung more the faster the game
 // ran. Steps taken together share out the character's movement and turn, the turn the short way
-// round, the last step where the character now is.
+// round, the last step where the character now is. The original set cloth up in the shape it was
+// made in, on the body at rest, and moved it on only while it was drawn, so the first time a
+// character was seen its cloth fell from that shape into place on screen. A character put
+// somewhere new swung its cloth by the whole way at once.
 // nocedit 0x0043ab80
 void CCloth::process(const common::CVector3f &position, const common::CVector3f &euler,
                      float delta_time, float floor_y, CDeformableModelInstance *model_ptr,
                      const common::CVector3f &wind) {
+    followed_ = false;
+    const float elapsed = unstepped_time_ + delta_time;
+    const float reach = kFastestMove * elapsed;
+    const bool jumped =
+        std::hypot(position.x - last_position_.x, position.y - last_position_.y,
+                   position.z - last_position_.z) > reach ||
+        std::abs(normalizeAngleToPi(euler.y - last_euler_.y)) > kFastestTurn * elapsed;
+    if (jumped) {
+        settled_ = false;
+    }
+    if (!settled_) {
+        settle(position, euler, floor_y, model_ptr, wind);
+        settled_ = true;
+    }
     unstepped_time_ = std::min(unstepped_time_ + delta_time, kMostStepsAFrame * kStepTime);
     const int steps = static_cast<int>(unstepped_time_ / kStepTime);
     unstepped_time_ -= static_cast<float>(steps) * kStepTime;
@@ -100,11 +117,55 @@ void CCloth::process(const common::CVector3f &position, const common::CVector3f 
     movePointsToModelBetweenSteps(unstepped_time_ / kStepTime);
 }
 
-// The original left the cloth where the character was when it was last seen, so it swung from
-// there by the whole way the character had gone, all in one step.
-void CCloth::follow(const common::CVector3f &position, const common::CVector3f &euler) {
+void CCloth::settle(const common::CVector3f &position, const common::CVector3f &euler,
+                    float floor_y, CDeformableModelInstance *model_ptr,
+                    const common::CVector3f &wind) {
     last_position_ = position;
     last_euler_ = euler;
+    int still = 0;
+    for (int i = 0; i < kMostSettleSteps && still < kStillSteps; ++i) {
+        step(position, euler, kStepTime, floor_y, model_ptr, wind);
+        still = (getLargestStepMove() < kStillEnough) ? still + 1 : 0;
+    }
+}
+
+float CCloth::getLargestStepMove() const {
+    float largest = 0.0F;
+    for (const SClothVertex &vertex : vertices_) {
+        if (!vertex.locked) {
+            largest = std::max(largest, std::hypot(vertex.position.x - vertex.previous_position.x,
+                                                   vertex.position.y - vertex.previous_position.y,
+                                                   vertex.position.z - vertex.previous_position.z));
+        }
+    }
+    return largest;
+}
+
+// The original left the cloth where the character was when it was last seen, so it swung from
+// there by the whole way the character had gone, all in one step. And it was drawn the first frame
+// the character was seen again before it was moved on, as it was moved on only once drawn: in the
+// shape it was last seen in, on a body that may since have been posed and put anywhere.
+void CCloth::follow(const common::CVector3f &position, const common::CVector3f &euler,
+                    float floor_y, const common::CVector3f &wind) {
+    last_position_ = position;
+    last_euler_ = euler;
+    settled_ = false;
+    followed_ = true;
+    followed_floor_y_ = floor_y;
+    followed_wind_ = wind;
+}
+
+void CCloth::catchUp(CDeformableModelInstance *model_ptr) {
+    if (!followed_) {
+        return;
+    }
+    const common::CVector3f position = last_position_;
+    const common::CVector3f euler = last_euler_;
+    settle(position, euler, followed_floor_y_, model_ptr, followed_wind_);
+    followed_ = false;
+    settled_ = true;
+    unstepped_time_ = 0.0F;
+    movePointsToModelBetweenSteps(0.0F);
 }
 
 // Each point's place before the step is kept, to draw it between steps. The original's shortest

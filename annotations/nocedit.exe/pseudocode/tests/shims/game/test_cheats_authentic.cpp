@@ -12,6 +12,8 @@ NOCTURNE_TEST(there_are_no_presets) {
     nocturne_cheats_apply();
     CHECK_EQ(nocturne_cheat_active(NOCTURNE_CHEAT_GOD_MODE), 0);
     CHECK_EQ(nocturne_cheat_local(NOCTURNE_CHEAT_GOD_MODE), 0);
+    nocturne_cheat_set_local(NOCTURNE_CHEAT_CAMERA_DEBUG, 1);
+    CHECK_EQ(nocturne_cheat_local(NOCTURNE_CHEAT_CAMERA_DEBUG), 0);
 
     unsigned char state[NOCTURNE_CHEAT_COUNT] = {1};
     CHECK_EQ(nocturne_cheats_pack(state, NOCTURNE_CHEAT_COUNT), 0);

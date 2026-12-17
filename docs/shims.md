@@ -59,5 +59,7 @@ hidden inside a helper. See [authenticity-flags.md](authenticity-flags.md).
 
 **Logging is per subsystem.** `DLOG("render", ...)` writes `nocturne_render.log`; the existing
 subsystems are `render`, `netplay`, `sound`, `frontend`, `fileio` and `input`. `DWARN`/`DERROR`
-go to `nocturne_debug.log` and mirror to stderr. Prefer an existing subsystem over minting a new
+go to `nocturne_debug.log` and mirror to stderr. Every log goes in a `logs` folder in the user
+directory (else the data or working directory, see `watcom_log_path`), and F8 in the game turns
+them all off and on. Prefer an existing subsystem over minting a new
 one — the value of a per-subsystem file is that everything about a subsystem is in one place.

@@ -18,6 +18,8 @@ nocturne_test_suite(shims_renderer
         ${_trigl_pure}
         shims/renderer/builtin_dll.cpp
         shims/renderer/mirror_projection.cpp
+        # Where the debug log goes.
+        shims/watcom/path.cpp
     SUPPORT
         trigl_exports_support.cpp
         viewport_globals_support.cpp
@@ -46,6 +48,8 @@ nocturne_test_suite(shims_renderer_gl
         shims/renderer/trigl_gl.cpp
         shims/renderer/trigl_device.cpp
         shims/renderer/trigl_exports.cpp
+        # Where the debug log goes.
+        shims/watcom/path.cpp
     SUPPORT
         gl_recorder.cpp
         gl_present_support.cpp

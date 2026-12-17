@@ -93,11 +93,13 @@ const CheatDef kCheats[NOCTURNE_CHEAT_COUNT] = {
     {(char *)"Gas mask", (char *)"gasMask", CHEAT_PAGE_ITEMS, 2},                // IFARTED
     {(char *)"Scat's Magic Powder", (char *)"baronWeapon", CHEAT_PAGE_ITEMS, 2}, // SATURDAY
 
-    {(char *)"Developer mode", (char *)"developerMode", CHEAT_PAGE_DEBUG, 2},      // GOLDMODE
     {(char *)"Geometry debug", (char *)"geometryDebug", CHEAT_PAGE_DEBUG, 2},      // PORTER
     {(char *)"Collision render", (char *)"collisionDebug", CHEAT_PAGE_DEBUG, 2},   // COLLISION
     {(char *)"Event debug", (char *)"eventDebug", CHEAT_PAGE_DEBUG, 2},            // EVENT
     {(char *)"Script debug", (char *)"scriptDebug", CHEAT_PAGE_DEBUG, 2},          // SCRIPT
+    {(char *)"Camera debug", (char *)"cameraDebug", CHEAT_PAGE_DEBUG, 2},          // Ctrl+Z
+    {(char *)"Motion debug", (char *)"motionDebug", CHEAT_PAGE_DEBUG, 2},          // Alt+M
+    {(char *)"Director debug", (char *)"directorDebug", CHEAT_PAGE_DEBUG, 2},      // Ctrl+V
     {(char *)"Memory debug", (char *)"memoryDebug", CHEAT_PAGE_DEBUG, 2},          // MEMORY
     {(char *)"Sound debug", (char *)"soundDebug", CHEAT_PAGE_DEBUG, 2},            // SFXDEBUG
     {(char *)"Environment mapping", (char *)"renderMode", CHEAT_PAGE_DEBUG, 2},    // T2000
@@ -106,7 +108,6 @@ const CheatDef kCheats[NOCTURNE_CHEAT_COUNT] = {
     // Puts WARPS on the pause menu. Nothing is applied from here — see the
     // visibility-switch note in cheats.h.
     {(char *)"Mission warps", (char *)"missionWarps", CHEAT_PAGE_DEBUG, 2},
-    {(char *)"FPS counter", (char *)"perfStats", CHEAT_PAGE_DEBUG, 2},
 };
 
 // One CHealthItem, as a set file describes one: a model, a number of uses and
@@ -931,37 +932,17 @@ void applyOne(int index, int value) {
         }
         break;
 
-    case NOCTURNE_CHEAT_DEV_MODE:
-        g_CGamePtr->developer_mode_enabled = value;
-        break;
     case NOCTURNE_CHEAT_GEOMETRY_DEBUG:
-        g_CGamePtr->geometry_debug_enabled = value;
-        break;
     case NOCTURNE_CHEAT_COLLISION_DEBUG:
-        g_CGamePtr->collision_render_enabled = value;
-        break;
     case NOCTURNE_CHEAT_EVENT_DEBUG:
-        g_CGamePtr->event_processing_enabled = value;
-        break;
     case NOCTURNE_CHEAT_SCRIPT_DEBUG:
-        // SCRIPT does three things at once: the flag, the framebuffer clear it
-        // needs, and a camera reinit that shrinks the 3D view to 240 lines so
-        // the debug text has somewhere to go. The debug window
-        // (debug/debug_window.h) gives the text a window of its own instead.
-        g_CGamePtr->subtitle_system_enabled = value;
-        g_CGamePtr->screen_clear_enabled = value;
-#if NOCTURNE_AUTHENTIC_DEBUG_WINDOW
-        if (g_CDemonSetPtr != (CDemonSet *)0) {
-            core_set_cpp_CDemonSet_reinitCamera_FUN_0056b7e0(g_CDemonSetPtr, 0, 0,
-                                                             value != 0 ? 0xf0 : g_WindowHeight);
-        }
-#endif
-        break;
+    case NOCTURNE_CHEAT_CAMERA_DEBUG:
+    case NOCTURNE_CHEAT_MOTION_DEBUG:
+    case NOCTURNE_CHEAT_DIRECTOR_DEBUG:
     case NOCTURNE_CHEAT_MEMORY_DEBUG:
-        g_CGamePtr->editor_tools_enabled = value;
-        break;
     case NOCTURNE_CHEAT_SOUND_DEBUG:
-        g_SoundDebugEnabled = value;
+        // The developer keys switch these too (debug_views.h).
+        nocturne_debug_view_set(index, value);
         break;
     case NOCTURNE_CHEAT_RENDER_MODE:
         g_CGamePtr->render_mode = value;
@@ -972,11 +953,9 @@ void applyOne(int index, int value) {
 
     case NOCTURNE_CHEAT_INF_BATTERY:
     case NOCTURNE_CHEAT_WARPS:
-    case NOCTURNE_CHEAT_PERF_STATS:
         // Nothing to apply — each is read where it takes effect: updateInventory
-        // every frame for the battery, the pause menu as it is built for the
-        // warps, and the frame-rate overlay as it draws. Listed so the switch
-        // stays a complete account of every line.
+        // every frame for the battery, and the pause menu as it is built for the
+        // warps. Listed so the switch stays a complete account of every line.
         break;
 
     case NOCTURNE_CHEAT_EASTER_EGGS:
@@ -1191,6 +1170,15 @@ int nocturne_cheat_local(int index) {
     return s_state[index];
 }
 
+void nocturne_cheat_set_local(int index, int value) {
+    if ((index < 0) || (NOCTURNE_CHEAT_COUNT <= index)) {
+        return;
+    }
+    loadSettings();
+    s_state[index] = value;
+    saveSetting(index);
+}
+
 int nocturne_cheats_pack(unsigned char *out, int out_size) {
     int i;
 
@@ -1251,6 +1239,11 @@ int nocturne_cheat_active(int index) {
 int nocturne_cheat_local(int index) {
     (void)index;
     return 0;
+}
+
+void nocturne_cheat_set_local(int index, int value) {
+    (void)index;
+    (void)value;
 }
 
 int nocturne_cheats_pack(unsigned char *out, int out_size) {

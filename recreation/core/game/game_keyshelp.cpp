@@ -39,23 +39,28 @@ struct SHelpHotkey {
     std::string_view label;
 };
 
-// The original's F1, F2, F3, F5, F6 and F9; Escape after them is the pause menu's own.
+// The original's F1, F2, F3, F5, F6 and F9, and the F4, F11 and F12 it left out; Escape after
+// them is the pause menu's own.
 constexpr auto kHelpHotkeys = std::to_array<SHelpHotkey>({
     {.action = EGameAction::KeysHelp, .label = "keys_help_toggle"},
     {.action = EGameAction::SaveGame, .label = "keys_help_save"},
     {.action = EGameAction::LoadGame, .label = "keys_help_restore"},
+    {.action = EGameAction::Screenshot, .label = "hotkey_screenshot"},
     {.action = EGameAction::Mute, .label = "keys_help_mute"},
     {.action = EGameAction::QuickSave, .label = "keys_help_quick_save"},
     {.action = EGameAction::QuickLoad, .label = "keys_help_quick_load"},
+    {.action = EGameAction::GammaDown, .label = "hotkey_gamma_down"},
+    {.action = EGameAction::GammaUp, .label = "hotkey_gamma_up"},
 });
 
 } // namespace
 
 // The game's hotkeys, then its bindings rows, each "keys = what it does", down from the top left
-// in columns a third of the screen apart. The original named fixed keys and each action's one
-// code; each line now names the action's chords as the bindings page does, the rows and their
-// names are the game's, and the text keeps its share of a taller screen. BW1's and BW3's help
-// listed the rows in an order of its own.
+// in columns a third of the screen apart, and in developer mode the developer's keys. The
+// original named fixed keys and each action's one code, and left out F4, F11, F12 and every
+// developer key; each line now names the action's chords as the bindings page does, under a
+// heading for its kind, the rows and their names are the game's, and the text keeps its share of
+// a taller screen. BW1's and BW3's help listed the rows in an order of its own.
 // nocedit 0x004d89d0
 // bw1 0x004ccc40
 // bw2 0x004b3c50
@@ -88,12 +93,14 @@ void CGame::showCustomizableKeys(const SGameSessionOwners &session) {
     };
     draw(label("keys_help_title"));
     y += line;
+    draw(label("keys_help_hotkeys"));
     for (const SHelpHotkey &hotkey : kHelpHotkeys) {
         drawBinding(hotkey.action, label(hotkey.label));
     }
     draw(std::format("{} = {}", getKeyDisplayName(names, engine::EInputCodeType::DIK_ESCAPE),
                      label("keys_help_pause")));
     y += line;
+    draw(label("keys_help_controls"));
     for (const engine::SBindingRowSpec &row : getControls().bindings) {
         const EGameAction action = requirePlayAction(row.action, "A keys help row");
         if (!isBindingRowShown(action)) {
@@ -103,6 +110,16 @@ void CGame::showCustomizableKeys(const SGameSessionOwners &session) {
             drawBinding(action, label("bindings_walk"));
         } else {
             drawBinding(action, session.messages.getLocalizedString(row.help.value_or(row.label)));
+        }
+    }
+    if (!developer_mode) {
+        return;
+    }
+    y += line;
+    draw(label("keys_help_developer"));
+    for (const SActionLabel &hotkey : getHotkeyLabels()) {
+        if (getGameActionInfo(hotkey.action).developer) {
+            drawBinding(hotkey.action, label(hotkey.label));
         }
     }
 }

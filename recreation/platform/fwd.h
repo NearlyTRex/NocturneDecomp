@@ -41,6 +41,7 @@ struct SRenderVertex;
 struct STextMask;
 struct STrianglePackedIndices;
 struct SWindowEvent;
+struct SWindowPicture;
 enum class EAntialias : std::uint8_t;
 enum class EFileMode : std::uint8_t;
 enum class EGamepadAxis : std::uint8_t;

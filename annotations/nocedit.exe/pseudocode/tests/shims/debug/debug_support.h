@@ -5,7 +5,7 @@
 // =============================================================================
 //
 // The globals they look at, defined here, zeroed; the engine's console, the
-// cheat switches, the HUD's text drawing and the front-buffer dump, stood in
+// ini settings, the HUD's text drawing and the front-buffer dump, stood in
 // for and recording what they were handed; and a clock for the frame-rate
 // overlay, which this directory's build of perf_overlay.cpp reads in place of
 // SDL's performance counter (CMakeLists.txt beside this), with the GL
@@ -29,8 +29,10 @@ struct Stand {
     // The console, a line per CConsole::printf.
     std::vector<std::string> console;
 
-    // nocturne_cheat_local(NOCTURNE_CHEAT_PERF_STATS).
+    // What the ini holds as [Debug] perfStats, and each setting saved, as
+    // "section/key=value".
     int perf_stats = 0;
+    std::vector<std::string> saved;
 
     // The HUD's text drawing: every string drawn, and the font it was in.
     std::vector<Text> drawn;

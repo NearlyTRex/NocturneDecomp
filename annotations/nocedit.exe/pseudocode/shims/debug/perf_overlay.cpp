@@ -6,10 +6,10 @@
 
 #include "shim_config.h"
 
-#if !NOCTURNE_AUTHENTIC_CHEAT_MENU
+#if !NOCTURNE_AUTHENTIC_HOTKEYS
 
+#include "core/ini_setting.h"
 #include "core/ui_scale.h"
-#include "game/cheats.h"
 #include "gl/gl_present.h"
 #include "nocturne.h"
 
@@ -23,6 +23,11 @@ const double kWindowSeconds = 0.5;
 
 // Gap between the text and the screen edges, in 640x480 pixels.
 const int kMargin = 4;
+
+const char kIniSection[] = "Debug";
+const char kIniKey[] = "perfStats";
+
+bool s_shown;
 
 Uint64 s_last; // counter at the previous call, 0 before the first
 Uint64 s_window_start;
@@ -74,8 +79,18 @@ void sample(void) {
 
 } // namespace
 
+extern "C" void nocturne_perf_overlay_load(void) {
+    s_shown = nocturne_ini_get_int(kIniSection, kIniKey, 0) != 0;
+}
+
+extern "C" int nocturne_perf_overlay_toggle(void) {
+    s_shown = !s_shown;
+    nocturne_ini_set_int(kIniSection, kIniKey, s_shown ? 1 : 0);
+    return s_shown ? 1 : 0;
+}
+
 extern "C" void nocturne_perf_overlay_render(void) {
-    if (nocturne_cheat_local(NOCTURNE_CHEAT_PERF_STATS) == 0) {
+    if (!s_shown) {
         // Restart the measurement when shown again, rather than reporting the
         // gap while it was hidden as one long frame.
         s_last = 0;
@@ -106,6 +121,12 @@ extern "C" void nocturne_perf_overlay_render(void) {
 }
 
 #else
+
+extern "C" void nocturne_perf_overlay_load(void) {}
+
+extern "C" int nocturne_perf_overlay_toggle(void) {
+    return 0;
+}
 
 extern "C" void nocturne_perf_overlay_render(void) {}
 

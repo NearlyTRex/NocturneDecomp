@@ -59,14 +59,15 @@ inline const WatcomPathRoots &watcom_path_roots() {
     return watcom_path_roots_storage();
 }
 
-// Where a log file named `name` is written: the user directory, else the data
-// directory, else the working directory. Logs are never read back, so unlike
-// a game write nothing is copied or looked up.
-inline std::string watcom_log_path(const char *name) {
-    const WatcomPathRoots &roots = watcom_path_roots();
-    const std::string &dir = !roots.user.empty() ? roots.user : roots.data;
-    return dir.empty() ? std::string(name) : dir + "/" + name;
-}
+// The folder every log goes in, so they gather in one place rather than among
+// the game's files.
+inline constexpr const char *kWatcomLogFolder = "logs";
+
+// Where a log file named `name` is written: the logs folder in the user
+// directory, else in the data directory, else in the working directory, made
+// if it is not there yet. Logs are never read back, so unlike a game write
+// nothing is copied or looked up.
+std::string watcom_log_path(const char *name);
 
 // What the caller is about to do with the path. A write goes to the user
 // directory, creating the directories above it there; a read takes the user

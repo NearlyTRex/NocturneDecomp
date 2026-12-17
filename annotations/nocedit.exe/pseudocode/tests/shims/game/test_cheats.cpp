@@ -21,7 +21,7 @@ namespace {
 // The first line of each page, in picker order, and one past the last page.
 const int kPageStarts[] = {NOCTURNE_CHEAT_GOD_MODE,  NOCTURNE_CHEAT_ALL_GUNS,
                            NOCTURNE_CHEAT_ALL_MELEE, NOCTURNE_CHEAT_ITEM_TONIC,
-                           NOCTURNE_CHEAT_DEV_MODE,  NOCTURNE_CHEAT_COUNT};
+                           NOCTURNE_CHEAT_GEOMETRY_DEBUG, NOCTURNE_CHEAT_COUNT};
 
 // Opens the line's page, steps the line once and backs out of both menus.
 void step(int index) {
@@ -106,7 +106,7 @@ NOCTURNE_TEST(the_menu_lists_pages_and_steps_lines) {
     CHECK_EQ(heroes[0]->base.hit_points, 100.0f);
 
     // Each page holds its run of lines.
-    const size_t sizes[] = {8, 12, 8, 8, 11};
+    const size_t sizes[] = {8, 12, 8, 8, 12};
     for (int page = 0; page < 5; page++) {
         stand.frames.clear();
         stand.choices = {page, -1};
@@ -163,10 +163,12 @@ NOCTURNE_TEST(flag_lines_follow_the_line) {
     const Case cases[] = {
         {NOCTURNE_CHEAT_FREEZE, &game->freeze_enemies_enabled},
         {NOCTURNE_CHEAT_DISMEMBER, &game->gratuitous_dismemberment},
-        {NOCTURNE_CHEAT_DEV_MODE, &game->developer_mode_enabled},
         {NOCTURNE_CHEAT_GEOMETRY_DEBUG, &game->geometry_debug_enabled},
         {NOCTURNE_CHEAT_COLLISION_DEBUG, &game->collision_render_enabled},
         {NOCTURNE_CHEAT_EVENT_DEBUG, &game->event_processing_enabled},
+        {NOCTURNE_CHEAT_CAMERA_DEBUG, &game->camera_debug_enabled},
+        {NOCTURNE_CHEAT_MOTION_DEBUG, &g_RenderMotionDebug},
+        {NOCTURNE_CHEAT_DIRECTOR_DEBUG, &game->debug_toggle_flag},
         {NOCTURNE_CHEAT_MEMORY_DEBUG, &game->editor_tools_enabled},
         {NOCTURNE_CHEAT_SOUND_DEBUG, &g_SoundDebugEnabled},
         {NOCTURNE_CHEAT_RENDER_MODE, &game->render_mode},
@@ -197,8 +199,7 @@ NOCTURNE_TEST(script_debug_leaves_the_view_whole) {
 NOCTURNE_TEST(lines_read_in_place_apply_nothing) {
     fresh();
     place_heroes(1);
-    const int lines[] = {NOCTURNE_CHEAT_INF_BATTERY, NOCTURNE_CHEAT_WARPS,
-                         NOCTURNE_CHEAT_PERF_STATS};
+    const int lines[] = {NOCTURNE_CHEAT_INF_BATTERY, NOCTURNE_CHEAT_WARPS};
     for (int index : lines) {
         step(index);
         CHECK_EQ_AT(nocturne_cheat_active(index), 1, std::to_string(index));

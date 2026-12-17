@@ -38,7 +38,7 @@ GUEST_SIM = """1 F seed=1 draws=0
 
 def write(tmp_path, side, sim = None, rng = None):
     folder = tmp_path / side
-    folder.mkdir(exist_ok = True)
+    folder.mkdir(parents = True, exist_ok = True)
     if sim is not None:
         (folder / "nocturne_simtrace.log").write_text(sim)
     if rng is not None:
@@ -124,9 +124,9 @@ def test_the_rng_diff_walks_frames_where_one_side_drew_nothing(tmp_path, capsys)
 
 
 def test_main_skips_a_trace_missing_on_one_side(tmp_path, capsys):
-    host = write(tmp_path, "h", HOST_SIM, "1 0 +5\n")
-    guest = write(tmp_path, "g", GUEST_SIM)
-    ntd.main([host, guest])
+    host = write(tmp_path / "h", "logs", HOST_SIM, "1 0 +5\n")
+    guest = write(tmp_path / "g", "logs", GUEST_SIM)
+    ntd.main([os.path.dirname(host), os.path.dirname(guest)])
     out = capsys.readouterr().out
     assert "=== RNG stream ===\n  missing nocturne_rngtrace.log on one side; skipped" in out
     assert "=== sim state ===\n  frames compared: 3" in out

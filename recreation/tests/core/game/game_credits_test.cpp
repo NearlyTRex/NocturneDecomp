@@ -39,6 +39,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <ctime>
 #include <functional>
 #include <set>
 #include <span>
@@ -201,7 +202,8 @@ protected:
                  .raw_input = raw_input_,
                  .gamepad = gamepad_.input,
                  .content = content_,
-                 .display = display_}};
+                 .display = display_,
+                 .local_time = [] { return std::tm{}; }}};
     int now_ = 0;
     int step_ = kQuarterSecond;
     int ticks_ = 0;

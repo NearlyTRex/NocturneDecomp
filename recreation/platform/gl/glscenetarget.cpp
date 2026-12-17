@@ -4,7 +4,8 @@
 #include "platform/gl/glformat.h"
 #include "platform/gl/glquad.h"
 
-#include <algorithm>
+#include <cstddef>
+#include <span>
 
 namespace nocturne::platform::gl {
 namespace {
@@ -14,15 +15,6 @@ void setNearestClamped(const SGlApi &gl) {
     gl.TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
     gl.TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     gl.TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-}
-
-// GL reads from the bottom row up; the engine's image runs top down.
-void flipRows(std::span<std::byte> pixels, int pitch, int height) {
-    const auto row = static_cast<std::size_t>(pitch);
-    for (int top = 0, bottom = height - 1; top < bottom; ++top, --bottom) {
-        std::ranges::swap_ranges(pixels.subspan(static_cast<std::size_t>(top) * row, row),
-                                 pixels.subspan(static_cast<std::size_t>(bottom) * row, row));
-    }
 }
 
 } // namespace

@@ -79,7 +79,8 @@ public:
                                                    .raw_input = raw_input_,
                                                    .gamepad = gamepad_.input,
                                                    .content = content,
-                                                   .display = game_display_});
+                                                   .display = game_display_,
+                                                   .local_time = [this] { return local_time_; }});
     }
 
     // The keys and buttons the game reads as held, by input code, and its mouse.
@@ -144,6 +145,16 @@ public:
         return three_d_;
     }
 
+    // The display the game's screenshots are taken from.
+    ::testing::NiceMock<platform::MockDisplay> &getDisplay() {
+        return game_display_;
+    }
+
+    // The time the game reads as the player's clock's.
+    void setLocalTime(const std::tm &when) {
+        local_time_ = when;
+    }
+
 private:
     engine::IGameClock &clock_;
     ::testing::NiceMock<platform::MockFileSystem> file_system_;
@@ -187,6 +198,7 @@ private:
     // The shipped game's, for a test to change before the game reads it.
     engine::SGameContent content_ = engine::getShippedGameContent();
     ::testing::NiceMock<platform::MockDisplay> game_display_;
+    std::tm local_time_{};
     CGame game_{{.clock = clock_,
                  .dosio = dosio_,
                  .screen = screen_,
@@ -200,7 +212,8 @@ private:
                  .raw_input = raw_input_,
                  .gamepad = gamepad_.input,
                  .content = content_,
-                 .display = game_display_}};
+                 .display = game_display_,
+                 .local_time = [this] { return local_time_; }}};
 };
 
 } // namespace nocturne::core

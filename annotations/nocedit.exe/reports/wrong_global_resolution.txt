@@ -12,15 +12,15 @@ SUMMARY
 ----------------------------------------------------------------------------------------------------
 
   Functions checked: 6911
-  Functions with suspicious globals: 94
-  Total suspicious global references: 150
+  Functions with suspicious globals: 95
+  Total suspicious global references: 152
 
   Most commonly misresolved globals:
     g_SfxOptions                                       13 functions
     g_KeyboardState                                    9 functions
     g_CKeysPtr                                         6 functions
-    g_WindowHeight                                     5 functions
-    g_WindowWidth                                      5 functions
+    g_WindowHeight                                     6 functions
+    g_WindowWidth                                      6 functions
     g_RenderVertexBuffer                               5 functions
     g_ColorCubeLookup                                  4 functions
     g_UseDirect3D                                      4 functions
@@ -37,7 +37,7 @@ SUMMARY
     g_CommandTemplates                                 2 functions
     g_MirrorSceneCameraState                           2 functions
 
-  .keep files with issues: 60 (these need manual review)
+  .keep files with issues: 61 (these need manual review)
   Raw .cpp files with issues: 34
 
 ====================================================================================================
@@ -177,11 +177,11 @@ core_game.cpp_CGame_processFrame_FUN_004da100  [.keep]  (2 suspicious globals)
   File: core/game.cpp
 
   g_ColorCubeLookup
-    Used at lines: 408
+    Used at lines: 416
     NOT found in function reference list
 
   g_ModalDialogActive
-    Used at lines: 169, 182
+    Used at lines: 177, 190
     NOT found in function reference list
 
 ----------------------------------------------------------------------------------------------------
@@ -206,6 +206,18 @@ core_main.c_initializeGameSystems_FUN_00507a60  [.keep]  (2 suspicious globals)
 
   g_RendererDllPath
     Used at lines: 54
+    NOT found in function reference list
+
+----------------------------------------------------------------------------------------------------
+core_motion.cpp_CMotionController_render_FUN_0052e700  [.keep]  (2 suspicious globals)
+  File: core/motion.cpp
+
+  g_WindowHeight
+    Used at lines: 40, 41
+    NOT found in function reference list
+
+  g_WindowWidth
+    Used at lines: 41
     NOT found in function reference list
 
 ----------------------------------------------------------------------------------------------------
@@ -489,7 +501,7 @@ core_setdir.cpp_CZThumb_render_FUN_00574f20  [.keep]  (1 suspicious globals)
   File: core/setdir.cpp
 
   g_ColorCubeLookup
-    Used at lines: 53
+    Used at lines: 58
     NOT found in function reference list
 
 ----------------------------------------------------------------------------------------------------

@@ -20,7 +20,7 @@
 ;   undefined4 g_CGameInstance.delta_time_float
 ;   char* g_CurrentFilename
 ;   int g_CurrentLineNumber
-;   undefined4 g_CDemonSetInstance.camera_enabled_flag
+;   undefined4 g_CDemonSetInstance.set_lights_enabled
 ;
 ; Called Functions:
 ;   core_dlight.cpp_CDemonLight_applyFilter_FUN_00463e30
@@ -140,7 +140,7 @@ section .text
     MOV dword ptr [ESI + 0x1cb4],0x0    ; 0055d302
     MOV EAX,[0x00622c18]                ; 0055d30c | g_CDemonSetPtr
         ;   Label: LAB_0055d30c
-    MOV EAX,dword ptr [EAX + 0x15aeb4]  ; 0055d311 | g_CDemonSetInstance.camera_enabled_flag
+    MOV EAX,dword ptr [EAX + 0x15aeb4]  ; 0055d311 | g_CDemonSetInstance.set_lights_enabled
     TEST EAX,EAX                        ; 0055d317
     JZ 0x0055d354                       ; 0055d319
         ;   XREF to: 0055d354 (CONDITIONAL_JUMP)  ; LAB_0055d354

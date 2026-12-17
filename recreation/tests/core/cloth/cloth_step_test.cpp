@@ -24,6 +24,8 @@ protected:
                                  "0,3, 0,0,0, 1,0,0, 3,0,0\n0,3, 0,0,0, 3,0,0, 2,0,0\n", 2));
         givenFile("models\\square.cth",
                   clothText("square.kfm", kPhysics, "2\n// list\n0\n1\n", "0\n"));
+        // Pinned nowhere, it falls for ever.
+        givenFile("models\\loose.cth", clothText("square.kfm", kPhysics, "0\n", "0\n"));
     }
 
     static void setUp(CCloth &cloth) {
@@ -31,11 +33,23 @@ protected:
         cloth.setup(kOrigin, kOrigin, nullptr);
     }
 
+    // Set up and moved on by no time with the character at the origin, as a cloth already seen
+    // is: come to rest there, with no time left over.
+    static void setUpSeen(CCloth &cloth) {
+        setUp(cloth);
+        step(cloth, 0.0F);
+    }
+
     static void step(CCloth &cloth, float delta_time, float floor_y = kNoFloor,
                      const common::CVector3f &position = kOrigin,
                      const common::CVector3f &euler = kOrigin,
                      const common::CVector3f &wind = kOrigin) {
         cloth.process(position, euler, delta_time, floor_y, nullptr, wind);
+    }
+
+    // How high the loose cloth's first point has fallen to.
+    static float fallenY(const CCloth &cloth) {
+        return cloth.getVertices()[0].position.y;
     }
 
     static bool samePoints(const CCloth &a, const CCloth &b) {
@@ -93,6 +107,108 @@ TEST_F(CClothStepTest, SetUpThePointsRestAndAreTakenFromTheTopDown) {
     EXPECT_FLOAT_EQ(points[3].rest_lengths[1], std::hypot(1.5F, 0.75F));
 }
 
+// Moved on for the first time, the cloth comes to rest where the character stands before it is
+// drawn: the way the character went unseen is no swing, and a step on moves no point a hundredth
+// of a foot.
+TEST_F(CClothStepTest, FirstMovedOnTheClothSettlesWhereTheCharacterStands) {
+    const common::CVector3f far = {.x = 50.0F, .z = -20.0F};
+    const common::CVector3f turned = {.y = 2.0F};
+    setUp(first_);
+    step(first_, 0.0F, kNoFloor, far, turned);
+    EXPECT_EQ(first_.getLastPosition().x, 50.0F);
+    EXPECT_NE(first_.getVertices()[3].position.y, -0.75F);
+    const std::vector<SClothVertex> rested(first_.getVertices().begin(),
+                                           first_.getVertices().end());
+    step(first_, CCloth::kStepTime, kNoFloor, far, turned);
+    for (std::size_t i = 0; i < rested.size(); ++i) {
+        const common::CVector3f &was = rested[i].position;
+        const common::CVector3f &now = first_.getVertices()[i].position;
+        EXPECT_LT(std::hypot(now.x - was.x, now.y - was.y, now.z - was.z), CCloth::kStillEnough)
+            << "point " << i;
+    }
+}
+
+// Set up again, as a Mimic's cloth is when it changes, a cloth already moved on is back in the
+// shape it was made in, and comes to rest again.
+TEST_F(CClothStepTest, AClothSetUpAgainSettlesAgain) {
+    setUpSeen(first_);
+    setUpSeen(first_);
+    setUp(second_);
+    EXPECT_FALSE(samePoints(first_, second_));
+    step(second_, 0.0F);
+    EXPECT_TRUE(samePoints(first_, second_));
+}
+
+// Cloth that never comes to rest, as one pinned nowhere falls for ever, settles for five seconds
+// and no more.
+TEST_F(CClothStepTest, AClothThatNeverStillsSettlesFiveSeconds) {
+    first_.load("loose.cth");
+    first_.setup(kOrigin, kOrigin, nullptr);
+    step(first_, 0.0F);
+    const float fallen = first_.getVertices()[0].position.y;
+    EXPECT_LT(fallen, -3.0F);
+    step(first_, 0.0F);
+    EXPECT_EQ(first_.getVertices()[0].position.y, fallen);
+}
+
+// Followed while the character went unseen, the cloth comes to rest before it is next drawn, where
+// it was followed to, and not again until it is followed again. One never followed is left as it
+// is. Pinned nowhere, it falls five seconds each time it settles.
+TEST_F(CClothStepTest, AClothFollowedUnseenComesToRestBeforeItIsDrawn) {
+    const common::CVector3f far = {.x = 50.0F, .z = -20.0F};
+    first_.load("loose.cth");
+    first_.setup(kOrigin, kOrigin, nullptr);
+    step(first_, 0.0F);
+    const float seen = fallenY(first_);
+    first_.follow(far, kOrigin, kNoFloor, kOrigin);
+    EXPECT_EQ(first_.getLastPosition().x, 50.0F);
+    EXPECT_EQ(fallenY(first_), seen);
+    first_.catchUp(nullptr);
+    const float caught_up = fallenY(first_);
+    EXPECT_LT(caught_up, seen - 3.0F);
+    first_.catchUp(nullptr);
+    step(first_, 0.0F, kNoFloor, far);
+    EXPECT_EQ(fallenY(first_), caught_up);
+    second_.load("loose.cth");
+    second_.setup(kOrigin, kOrigin, nullptr);
+    step(second_, 0.0F);
+    const float never_followed = fallenY(second_);
+    second_.catchUp(nullptr);
+    EXPECT_EQ(fallenY(second_), never_followed);
+}
+
+// Followed and moved on without being drawn, as a dying character's cloth is, it comes to rest
+// as it is moved on.
+TEST_F(CClothStepTest, AClothFollowedThenMovedOnComesToRestFirst) {
+    first_.load("loose.cth");
+    first_.setup(kOrigin, kOrigin, nullptr);
+    step(first_, 0.0F);
+    const float seen = fallenY(first_);
+    first_.follow(kOrigin, kOrigin, kNoFloor, kOrigin);
+    step(first_, 0.0F);
+    EXPECT_LT(fallenY(first_), seen - 3.0F);
+}
+
+// A character gone further since the cloth last stepped than anyone on foot can, or turned
+// further, was put there: the cloth comes to rest where it now is. Any slower, it steps there.
+TEST_F(CClothStepTest, AClothWhoseCharacterWasPutSomewhereNewComesToRestThere) {
+    constexpr float kNear = CCloth::kFastestMove * CCloth::kStepTime / 2.0F;
+    constexpr float kTurnedNear = CCloth::kFastestTurn * CCloth::kStepTime / 2.0F;
+    first_.load("loose.cth");
+    first_.setup(kOrigin, kOrigin, nullptr);
+    step(first_, 0.0F);
+    const auto fallsThisFar = [this](const common::CVector3f &position,
+                                     const common::CVector3f &euler) {
+        const float before = fallenY(first_);
+        step(first_, CCloth::kStepTime, kNoFloor, position, euler);
+        return before - fallenY(first_);
+    };
+    EXPECT_LT(fallsThisFar({.x = kNear}, kOrigin), 1.0F);
+    EXPECT_GT(fallsThisFar({.x = 4.0F * kNear}, kOrigin), 3.0F);
+    EXPECT_LT(fallsThisFar({.x = 4.0F * kNear}, {.y = kTurnedNear}), 1.0F);
+    EXPECT_GT(fallsThisFar({.x = 4.0F * kNear}, {.y = 4.0F * kTurnedNear}), 3.0F);
+}
+
 TEST_F(CClothStepTest, PinnedPointsStayAndTheRestFall) {
     setUp(first_);
     step(first_, 0.05F);
@@ -120,8 +236,8 @@ TEST_F(CClothStepTest, AFloorHoldsThePointsUp) {
 
 // Two frames of half a step take the one step a frame of a whole step does; the first takes none.
 TEST_F(CClothStepTest, ClothStepsThirtyTimesASecondWhateverTheFrameRate) {
-    setUp(first_);
-    setUp(second_);
+    setUpSeen(first_);
+    setUpSeen(second_);
     step(first_, kHalfStep);
     EXPECT_TRUE(samePoints(first_, second_));
     step(first_, kHalfStep);
@@ -146,9 +262,9 @@ TEST_F(CClothStepTest, ALongFrameCatchesUpFourStepsAtMost) {
 // Steps taken in one frame share out the way the character went and turned over it, the last
 // step where it now is.
 TEST_F(CClothStepTest, StepsTakenTogetherShareOutTheWayTheCharacterWent) {
-    setUp(first_);
+    setUpSeen(first_);
     step(first_, kThreeAndAHalfSteps, kNoFloor, {.x = 3.0F}, {.y = 0.75F});
-    setUp(second_);
+    setUpSeen(second_);
     step(second_, CCloth::kStepTime, kNoFloor, {.x = 1.0F}, {.y = 0.25F});
     step(second_, CCloth::kStepTime, kNoFloor, {.x = 2.0F}, {.y = 0.5F});
     step(second_, CCloth::kStepTime, kNoFloor, {.x = 3.0F}, {.y = 0.75F});
@@ -182,7 +298,7 @@ TEST_F(CClothStepTest, AClothFollowedUnsteppedDoesntSwing) {
     const common::CVector3f far = {.x = 50.0F, .z = -20.0F};
     const common::CVector3f turned = {.y = 2.0F};
     setUp(first_);
-    first_.follow(far, turned);
+    first_.follow(far, turned, kNoFloor, kOrigin);
     EXPECT_EQ(first_.getLastPosition().x, 50.0F);
     setUp(second_);
     step(first_, 0.05F, kNoFloor, far, turned);
@@ -203,12 +319,12 @@ TEST_F(CClothStepTest, OnlyAWindAgainstTheFacingBlowsTheCloth) {
 }
 
 TEST_F(CClothStepTest, MovingAndTurningSwingTheCloth) {
-    setUp(first_);
+    setUpSeen(first_);
     step(first_, 0.05F);
-    setUp(second_);
+    setUpSeen(second_);
     step(second_, 0.05F, kNoFloor, {.x = 0.5F});
     EXPECT_FALSE(samePoints(first_, second_));
-    setUp(second_);
+    setUpSeen(second_);
     step(second_, 0.05F, kNoFloor, kOrigin, {.y = std::numbers::pi_v<float> / 4.0F});
     EXPECT_FALSE(samePoints(first_, second_));
 }

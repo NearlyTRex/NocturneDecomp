@@ -236,8 +236,8 @@ void nocturne_trigl_envmap_pass_end(void);
 // the menu and mission TUs. Both are no-ops under NOCTURNE_AUTHENTIC_CHEAT_MENU.
 #include "game/cheats.h"
 
-// The Debug page's frame-rate readout (nocturne_perf_overlay_render), drawn from
-// CGame::processFrame after the HUD. Inert under NOCTURNE_AUTHENTIC_CHEAT_MENU.
+// F7's frame-rate readout (nocturne_perf_overlay_*), drawn from
+// CGame::processFrame after the HUD. Inert under NOCTURNE_AUTHENTIC_HOTKEYS.
 #include "debug/perf_overlay.h"
 
 // The script and light debug views in a window of their own
@@ -369,11 +369,26 @@ void nocturne_trigl_envmap_pass_end(void);
 #include "game/box_push.h"
 
 // Cloth that comes to rest against the body, outside it, at any frame rate
-// (nocturne_cloth_*), reached from CCloth::process,
-// CCloth::applyConstraints, CCloth::step and CCloth::render, and
-// from CCharacter::applyGestureLookAt for an unseen character. Gated there on
-// NOCTURNE_AUTHENTIC_CLOTH.
+// (nocturne_cloth_*), reached from CCloth::setup, CCloth::process,
+// CCloth::applyConstraints, CCloth::step, CCloth::render and
+// CClothList::render, and from CCharacter::applyGestureLookAt for an unseen
+// character. Gated there on NOCTURNE_AUTHENTIC_CLOTH.
 #include "game/cloth_settle.h"
+
+// The keys added beside the shipped ones (nocturne_hotkeys_*) and the quick
+// help listing every key (nocturne_keys_help_*), reached from
+// CGame::processHotkeys and CGame::processFrame; the logging switch they
+// toggle (nocturne_logging_*), read in from readIniData; and the screenshot
+// one of them takes (nocturne_screenshot_*). Gated at those call sites on
+// NOCTURNE_AUTHENTIC_HOTKEYS. The debug views (nocturne_debug_view_*) are
+// shared by the developer keys and the cheats' Debug page.
+#include "core/logging_setting.h"
+#include "game/debug_views.h"
+#include "game/hotkeys.h"
+#include "game/keys_help.h"
+#include "game/screenshot.h"
+#include "game/set_lights.h"
+#include "debug/scene_overlay.h"
 
 // Status bars sized by a hero's maximum health (nocturne_status_bar_*), noted
 // from CCharacter::process and processDamage and read by CGame::renderOverlay.

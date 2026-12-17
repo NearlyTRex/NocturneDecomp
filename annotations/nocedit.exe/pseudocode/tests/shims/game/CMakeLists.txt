@@ -165,11 +165,43 @@ nocturne_test_suite(shims_game_front
         shims/game/options_menu.cpp
         shims/game/sound_options.cpp
         shims/game/control_options.cpp
+        shims/game/bindings.cpp
         shims/game/key_names.cpp
         shims/watcom/path.cpp
         shims/core/file_search.cpp
     SUPPORT
         front_support.cpp
+)
+
+# F4, F7 and F8, and the quick help listing every key, against the keys, the
+# messages, the text routines and the shims hotkeys_support.cpp stands in for.
+nocturne_test_suite(shims_game_hotkeys
+    TESTS test_hotkeys.cpp test_keys_help.cpp
+    SUBJECTS
+        shims/game/hotkeys.cpp
+        shims/game/keys_help.cpp
+        shims/game/bindings.cpp
+    SUPPORT
+        hotkeys_support.cpp
+)
+
+# Ctrl+H's set lights, put out and given back; no engine state.
+nocturne_test_suite(shims_game_set_lights
+    TESTS test_set_lights.cpp
+    SUBJECTS
+        shims/game/set_lights.cpp
+)
+
+# The frame on screen saved under screenshots\, against a frame read back and a
+# PNG writer screenshot_support.cpp stands in for; the real path resolver.
+nocturne_test_suite(shims_game_screenshot
+    TESTS test_screenshot.cpp
+    SUBJECTS
+        shims/game/screenshot.cpp
+        shims/watcom/path.cpp
+        shims/core/file_search.cpp
+    SUPPORT
+        screenshot_support.cpp
 )
 
 # Camera movement and the widescreen crop's look at the focus, against the
@@ -217,6 +249,8 @@ nocturne_test_suite(shims_game_cloth_settle
     TESTS test_cloth_settle.cpp
     SUBJECTS
         shims/game/cloth_settle.cpp
+        # Where its log goes.
+        shims/watcom/path.cpp
 )
 
 # The pause menu's hold on the sound, against a shutdown, init and mixer hold
@@ -232,9 +266,11 @@ nocturne_test_suite(shims_game_pause_sound
 # The cheat presets, against the menu, the inventory and the world
 # cheats_support.cpp stands in for. Their settings go through a stand-in for the
 # engine's CIni, and the Watcom runtime brings _stricmp. Settings load once a
-# process, so a saved INI is a binary of its own.
+# process, so a saved INI is a binary of its own. The debug views the Debug page
+# and the developer keys share come along.
 set(_cheats_subjects
     shims/game/cheats.cpp
+    shims/game/debug_views.cpp
     shims/core/ini_setting.cpp
     shims/watcom/crt.cpp
     shims/watcom/path.cpp
@@ -243,7 +279,7 @@ set(_cheats_support cheats_support.cpp hero_support.cpp class_support.cpp
     ../gl/ini_support.cpp ../watcom/rng_audit_support.cpp)
 
 nocturne_test_suite(shims_game_cheats
-    TESTS test_cheats.cpp test_cheats_saved.cpp
+    TESTS test_cheats.cpp test_cheats_saved.cpp test_debug_views.cpp
     SUBJECTS ${_cheats_subjects}
     SUPPORT ${_cheats_support}
 )

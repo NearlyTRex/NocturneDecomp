@@ -167,6 +167,39 @@ TEST_F(C3DSLightSceneTest, ALightOnAllTheTimeIsOnlyTurnedOffWithTheLights) {
     EXPECT_FALSE(made->isLightEnabled());
 }
 
+// With the lights on again, a steady light is given back as it was before they went off: lit if
+// it was, out if it was. The original left every steady light out for the rest of the set.
+TEST_F(C3DSLightSceneTest, LightsOnAgainGiveASteadyLightBackAsItWas) {
+    C3DSLight plain;
+    const std::unique_ptr<CDemonLight> made = plain.create(
+        parts_.owners(screen_, special_, demon_renderer_, dosio_, matrix_, two_d_), cache_);
+    made->setLightEnabled(true);
+    plain.process(*made, true, 5.0F, 0x10000, false);
+    plain.process(*made, true, 5.0F, 0x10000, false);
+    EXPECT_FALSE(made->isLightEnabled());
+    plain.process(*made, true, 5.0F, 0x10000, true);
+    EXPECT_TRUE(made->isLightEnabled());
+    made->setLightEnabled(false);
+    plain.process(*made, true, 5.0F, 0x10000, false);
+    plain.process(*made, true, 5.0F, 0x10000, true);
+    EXPECT_FALSE(made->isLightEnabled());
+    // Given back once: after that, the light is left as anything else sets it.
+    made->setLightEnabled(true);
+    plain.process(*made, true, 5.0F, 0x10000, true);
+    EXPECT_TRUE(made->isLightEnabled());
+}
+
+// A light on a cycle is set by its cycle as the lights come on again, not given back.
+TEST_F(C3DSLightSceneTest, LightsOnAgainLeaveACyclingLightToItsCycle) {
+    const std::unique_ptr<CDemonLight> made = light_.create(
+        parts_.owners(screen_, special_, demon_renderer_, dosio_, matrix_, two_d_), cache_);
+    ASSERT_LT(light_.getOnTime(), 1.0F);
+    made->setLightEnabled(false);
+    light_.process(*made, false, 0.0F, 0, false);
+    light_.process(*made, false, 0.0F, 0, true);
+    EXPECT_TRUE(made->isLightEnabled());
+}
+
 TEST(C3DSLight, IsConcrete) {
     static_assert(!std::is_abstract_v<C3DSLight>);
 }

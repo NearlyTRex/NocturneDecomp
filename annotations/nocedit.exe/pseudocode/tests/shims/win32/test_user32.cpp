@@ -536,6 +536,18 @@ NOCTURNE_TEST(a_key_types_what_win32_would_type) {
     CHECK_EQ(press(SDL_SCANCODE_F1, SDLK_F1).typed, 0);
     CHECK_EQ(press(SDL_SCANCODE_DELETE, SDLK_DELETE).typed, 0);
     CHECK_EQ(press(SDL_SCANCODE_UNKNOWN, 0x05).typed, 0);
+
+    // Ctrl with a letter: its control character, but not those that would be
+    // Backspace, Tab, a line feed or Enter; Ctrl with anything else as before.
+    CHECK_EQ(press(SDL_SCANCODE_R, 'r', KMOD_LCTRL).typed, 0x12);
+    CHECK_EQ(press(SDL_SCANCODE_A, 'a', KMOD_RCTRL | KMOD_SHIFT).typed, 0x01);
+    CHECK_EQ(press(SDL_SCANCODE_Z, 'z', KMOD_LCTRL).typed, 0x1A);
+    CHECK_EQ(press(SDL_SCANCODE_H, 'h', KMOD_LCTRL).typed, 0);
+    CHECK_EQ(press(SDL_SCANCODE_I, 'i', KMOD_LCTRL).typed, 0);
+    CHECK_EQ(press(SDL_SCANCODE_J, 'j', KMOD_LCTRL).typed, 0);
+    CHECK_EQ(press(SDL_SCANCODE_M, 'm', KMOD_LCTRL).typed, 0);
+    CHECK_EQ(press(SDL_SCANCODE_1, '1', KMOD_LCTRL).typed, (int)'1');
+    CHECK_EQ(press(SDL_SCANCODE_UNKNOWN, '{', KMOD_LCTRL).typed, (int)'{');
 }
 
 // What SDL's text input sends, as the bytes the game's font indexes: ASCII and
@@ -567,8 +579,10 @@ NOCTURNE_TEST(text_input_types_in_the_keyboards_own_layout) {
         CHECK_EQ(typed[3], (int)'!');
     }
 
-    // With text input on, a key types only what has no text.
+    // With text input on, a key types only what has no text: Ctrl+R's control
+    // character among them, which SDL sends no text for.
     CHECK_EQ(press(SDL_SCANCODE_A, 'a').typed, 0);
+    CHECK_EQ(press(SDL_SCANCODE_R, 'r', KMOD_LCTRL).typed, 0x12);
     CHECK_EQ(press(SDL_SCANCODE_BACKSPACE, SDLK_BACKSPACE).typed, 0x08);
     CHECK_EQ(press(SDL_SCANCODE_KP_ENTER, SDLK_KP_ENTER).typed, (int)'\r');
 }

@@ -34,10 +34,10 @@
 //
 // startMission therefore prepares the *next* mission and the loop then re-enters
 // CGame::runGameSession, whose prologue clears god_mode_enabled,
-// freeze_enemies_enabled, gratuitous_dismemberment, developer_mode_enabled,
-// event_processing_enabled, subtitle_system_enabled, screen_clear_enabled,
+// freeze_enemies_enabled, gratuitous_dismemberment, event_processing_enabled,
+// subtitle_system_enabled, screen_clear_enabled, camera_debug_enabled, debug_toggle_flag,
 // editor_tools_enabled, geometry_debug_enabled, collision_render_enabled,
-// render_mode and suppress_set_geometry — every flag on this list. Applying
+// render_mode and suppress_set_geometry — nearly every flag on this list. Applying
 // them at the end of startMission, which is where a mission first looks ready,
 // gets them wiped before a frame draws. (This is also why typing GODGAMES and
 // then walking into the next chapter loses god mode in the shipped game: the
@@ -245,7 +245,7 @@
 // The ALLWEAPONS cheat's own side effects are dropped: it forces god mode on
 // and refills health, and a line reading "God mode : Off" must not be
 // contradicted by the line below it. The Debug page likewise applies its
-// toggles whether or not Developer mode is armed — in the shipped binary most
+// toggles whether or not developer mode is on — in the shipped binary most
 // of those codes are unreachable without GOLDMODE first, but a player who has
 // opened a page called Debug and switched one on has already said what they
 // meant.
@@ -334,26 +334,29 @@ extern "C" {
 #define NOCTURNE_CHEAT_ITEM_GAS_MASK 34
 #define NOCTURNE_CHEAT_ITEM_BARON 35 // a2s2-pouch.kfm
 
-// Debug. Developer mode leads, so the flat apply loop sets it before the codes
-// the shipped binary gates behind it.
-#define NOCTURNE_CHEAT_DEV_MODE 36
-#define NOCTURNE_CHEAT_GEOMETRY_DEBUG 37
-#define NOCTURNE_CHEAT_COLLISION_DEBUG 38
-#define NOCTURNE_CHEAT_EVENT_DEBUG 39
-#define NOCTURNE_CHEAT_SCRIPT_DEBUG 40
-#define NOCTURNE_CHEAT_MEMORY_DEBUG 41
-#define NOCTURNE_CHEAT_SOUND_DEBUG 42
-#define NOCTURNE_CHEAT_RENDER_MODE 43
+// Debug. Developer mode has no line: the page is at its thirteen, and
+// --dev (VELOCITY) and the typed GOLDMODE still turn it on. Every line from
+// geometry to sound debug is a view a developer key also switches, keeping
+// the line in step (shims/game/debug_views.h). The frame-rate overlay is not
+// a line either: it is F7's, kept on its own (shims/debug/perf_overlay.h).
+#define NOCTURNE_CHEAT_GEOMETRY_DEBUG 36
+#define NOCTURNE_CHEAT_COLLISION_DEBUG 37
+#define NOCTURNE_CHEAT_EVENT_DEBUG 38
+#define NOCTURNE_CHEAT_SCRIPT_DEBUG 39
+#define NOCTURNE_CHEAT_CAMERA_DEBUG 40
+#define NOCTURNE_CHEAT_MOTION_DEBUG 41
+#define NOCTURNE_CHEAT_DIRECTOR_DEBUG 42
+#define NOCTURNE_CHEAT_MEMORY_DEBUG 43
+#define NOCTURNE_CHEAT_SOUND_DEBUG 44
+#define NOCTURNE_CHEAT_RENDER_MODE 45
 // NOD3D. Suppresses set geometry: all five CDemonSet batch render paths open
 // with a test of the field this sets.
-#define NOCTURNE_CHEAT_HIDE_SET_GEOMETRY 44
+#define NOCTURNE_CHEAT_HIDE_SET_GEOMETRY 46
 // Nothing to apply: it decides whether the pause menu offers WARPS, so it is
 // read where that menu is built rather than written into engine state at
 // mission start. See shims/game/warps.h.
-#define NOCTURNE_CHEAT_WARPS 45
-// Nothing to apply: a frame-rate readout drawn by shims/debug/perf_overlay.h.
-#define NOCTURNE_CHEAT_PERF_STATS 46
-#define NOCTURNE_CHEAT_COUNT 47
+#define NOCTURNE_CHEAT_WARPS 47
+#define NOCTURNE_CHEAT_COUNT 48
 
 // The weather line's states, in cycle order.
 #define NOCTURNE_CHEAT_WEATHER_OFF 0
@@ -405,6 +408,11 @@ int nocturne_cheat_active(int index);
 // This machine's own setting for one line, ignoring a host's override. For a
 // line that only changes what this machine displays, where a host has no say.
 int nocturne_cheat_local(int index);
+
+// Sets one of this machine's own lines to `value` and keeps it, applying
+// nothing: for a caller that has already changed what the line stands for,
+// such as a developer key switching a debug view.
+void nocturne_cheat_set_local(int index, int value);
 
 // Applies every armed cheat to the mission that is about to run. Called from
 // CGame::runGameSession, just after the prologue that clears the flags — see

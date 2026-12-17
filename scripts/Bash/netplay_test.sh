@@ -8,7 +8,7 @@
 # see shims/net_config.h.
 #
 # It also writes its state (SYSTEM/nocturne.ini, gtfo.txt, stderr.txt, the
-# nocturne_*.log files, save games) into the working directory, so two copies
+# logs folder, save games) into the working directory, so two copies
 # sharing one directory would fight over all of it. Each instance runs in its
 # own directory under build/netplay/, with the bulk game data symlinked back to
 # the repo (22 GB — nothing is copied except the small writable bits).
@@ -76,7 +76,7 @@ for entry in "${GAME_DIR}"/* "${GAME_DIR}"/.[!.]*; do
     # shellcheck disable=SC2016
     case "${base}" in
         system|SYSTEM|save|build|.git) continue ;;
-        nocturne_*.log)             continue ;;
+        logs|nocturne_*.log)        continue ;;
         stderr.txt|gtfo.txt|console.txt|sounderr.txt) continue ;;
         '$$UNDO$$.TMP')             continue ;;
     esac

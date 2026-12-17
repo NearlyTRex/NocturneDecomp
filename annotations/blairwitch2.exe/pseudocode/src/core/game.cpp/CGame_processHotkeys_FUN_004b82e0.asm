@@ -475,11 +475,11 @@ section .text
     JZ 0x004b8786                       ; 004b8768
         ;   XREF to: 004b8786 (CONDITIONAL_JUMP)  ; LAB_004b8786
     MOV EAX,[0x0061b5a8]                ; 004b876a | g_CDemonSetPtr
-    MOV EDX,dword ptr [EAX + 0x15aeb4]  ; 004b876f | g_CDemonSetInstance.camera_enabled_flag
+    MOV EDX,dword ptr [EAX + 0x15aeb4]  ; 004b876f | g_CDemonSetInstance.set_lights_enabled
     TEST EDX,EDX                        ; 004b8775
     SETZ DL                             ; 004b8777
     AND EDX,0xff                        ; 004b877a
-    MOV dword ptr [EAX + 0x15aeb4],EDX  ; 004b8780 | g_CDemonSetInstance.camera_enabled_flag
+    MOV dword ptr [EAX + 0x15aeb4],EDX  ; 004b8780 | g_CDemonSetInstance.set_lights_enabled
     MOV EAX,dword ptr [EBP + 0x14]      ; 004b8786
         ;   Label: LAB_004b8786
     CMP dword ptr [EAX + 0x22c],0x0     ; 004b8789

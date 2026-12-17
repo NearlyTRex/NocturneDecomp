@@ -5,8 +5,8 @@
 #include "debug_support.h"
 
 #include "core/ui_scale.h"
+#include "core/ini_setting.h"
 #include "debug/dump.h"
-#include "game/cheats.h"
 #include "net/net_session.h"
 #include "nocturne.h"
 #include "renderer/trigl_gl.h"
@@ -14,6 +14,7 @@
 #include <SDL.h>
 #include <cstdarg>
 #include <cstdio>
+#include <string>
 
 namespace debug_support {
 
@@ -90,8 +91,13 @@ void __cdecl engine_console_cpp_CConsole_printf_FUN_00441890(CConsole *, char *f
 
 // --- the shims they call -----------------------------------------------------
 
-int nocturne_cheat_local(int index) {
-    return index == NOCTURNE_CHEAT_PERF_STATS ? stand.perf_stats : 0;
+int nocturne_ini_get_int(const char *section, const char *key, int fallback) {
+    const std::string name = std::string(section) + "/" + key;
+    return name == "Debug/perfStats" ? stand.perf_stats : fallback;
+}
+
+void nocturne_ini_set_int(const char *section, const char *key, int value) {
+    stand.saved.push_back(std::string(section) + "/" + key + "=" + std::to_string(value));
 }
 
 int nocturne_ui_scale(void) {
