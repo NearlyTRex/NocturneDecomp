@@ -207,9 +207,9 @@ public:
     // A session starting: autosaved once under way unless a save started it, the missions a loaded
     // one chains to included. Public as playerControls is.
     void startAutosaves();
-    // The frame's autosave to save\AUTO.NOC, saying so: once a session startAutosaves armed is
-    // under way, and as a cutscene's letterbox drops; never while the letterbox is up or with the
-    // hero dead, nor with the option off. Public as playerControls is.
+    // The frame's autosave to save\AUTO.NOC, saying so: half a second of frames after a session
+    // startAutosaves armed is under way, and after a cutscene's letterbox drops; never while the
+    // letterbox is up or with the hero dead, nor with the option off. Public as playerControls is.
     void pollAutosave(const SGameSessionOwners &session);
     // save\save_filename's mission loaded in the menu's font and played, then each save a session
     // asks for in its place, as a game is loaded. With no name the save is asked for, and asked
@@ -496,8 +496,10 @@ private:
     std::optional<std::string> chapter_reload_filename_;
     // Set as a save is read, for the session it starts, which then has nothing new to autosave.
     bool started_from_save_ = false;
-    // The session's start not yet autosaved, and a letterbox up since the last autosave.
-    bool autosave_start_due_ = false;
+    // The session's start or a cutscene's end waiting to be autosaved, the seconds played since,
+    // and a letterbox up since the last autosave.
+    bool autosave_due_ = false;
+    float autosave_waited_ = 0.0F;
     bool autosave_letterboxed_ = false;
     // The master lights' states the save loaded last holds, until a session starts with them.
     std::optional<std::vector<bool>> saved_light_states_;

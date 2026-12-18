@@ -226,6 +226,10 @@ void nocturne_trigl_envmap_pass_end(void);
 // Gated by NOCTURNE_AUTHENTIC_LIGHT_FILTER_LOAD.
 #include "game/light_filter_load.h"
 
+// Standing NPCs a save caught mid-walk (nocturne_stand_loaded_walkers), reached
+// from game.cpp's loadGame. Gated by NOCTURNE_AUTHENTIC_LOAD_WALK.
+#include "game/loaded_walkers.h"
+
 // A helper's death ending on Game Over with the hero held still
 // (nocturne_helper_death_*), reached from script.cpp's step, game.cpp's
 // runGameSession and playerControls. Gated by NOCTURNE_AUTHENTIC_HELPER_DEATH.

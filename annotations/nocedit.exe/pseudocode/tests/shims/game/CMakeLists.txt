@@ -244,6 +244,23 @@ nocturne_test_suite(shims_game_box_push
         shims/game/box_push.cpp
 )
 
+# NPCs a save caught mid-walk, and whether a scripted walk is under way: the
+# engine's class tests are class_support.cpp's.
+nocturne_test_suite(shims_game_loaded_walkers
+    TESTS test_loaded_walkers.cpp
+    SUBJECTS
+        shims/game/loaded_walkers.cpp
+    SUPPORT class_support.cpp
+)
+
+nocturne_test_suite(shims_game_loaded_walkers_authentic
+    TESTS test_loaded_walkers_authentic.cpp
+    SUBJECTS
+        shims/game/loaded_walkers.cpp
+    SUPPORT class_support.cpp
+    DEFINITIONS NOCTURNE_AUTHENTIC_LOAD_WALK=1
+)
+
 # Cloth that comes to rest against the body.
 nocturne_test_suite(shims_game_cloth_settle
     TESTS test_cloth_settle.cpp

@@ -99,6 +99,7 @@
 // | `NOCTURNE_AUTHENTIC_GOGGLES_OFF_FRAME` | 0 | defect | a cutscene that switches the goggles off does not flash the untextured room |
 // | `NOCTURNE_AUTHENTIC_GOGGLES_CAMERA_HOLD` | 0 | defect | a script's timed camera hold runs out while the goggles are on |
 // | `NOCTURNE_AUTHENTIC_LIGHT_FILTER_LOAD` | 0 | defect | the HQ projector keeps its briefing slides after a save load |
+// | `NOCTURNE_AUTHENTIC_LOAD_WALK` | 0 | defect | an NPC saved mid-walk stands when the save loads instead of walking on for ever |
 // | `NOCTURNE_AUTHENTIC_HELPER_DEATH` | 0 | defect | a companion's death holds the hero still and ends on Game Over |
 // | `NOCTURNE_AUTHENTIC_PAUSE_SOUND` | 0 | defect | pausing holds every sound where it is, dialogue and music included |
 // | `NOCTURNE_AUTHENTIC_PICKUP_WIELDS` | 0 | choice | a pickup is never drawn without the player asking |
@@ -2023,6 +2024,26 @@
 #define NOCTURNE_AUTHENTIC_LIGHT_FILTER_LOAD 0
 #endif
 
+// NOCTURNE_AUTHENTIC_LOAD_WALK
+//   What an NPC saved part way through a scripted walk does when the save
+//   loads.
+//
+//   A save keeps each character's motion and frame, not where a script sent
+//   it, and a loaded motion controller wants no state. CNPC::process picks
+//   STAND or WALK only while a walk is under way, so an NPC loaded in its walk
+//   or run motion plays it on with nothing to stop it, and its root motion
+//   carries it forward for ever. HQ-ACT1's intro leaves the Colonel's walk to
+//   WayPointCToElevator2 running when the cutscene ends.
+//
+//   1: shipped behaviour - the NPC walks on.
+//   0: after a load, an NPC with no walk under way whose motion is in the WALK
+//      or RUN state is told to stand. See shims/game/loaded_walkers.h.
+//
+//   Override with -DNOCTURNE_AUTHENTIC_LOAD_WALK=1.
+#ifndef NOCTURNE_AUTHENTIC_LOAD_WALK
+#define NOCTURNE_AUTHENTIC_LOAD_WALK 0
+#endif
+
 // NOCTURNE_AUTHENTIC_HELPER_DEATH
 //   What happens when a companion the mission needs (Svetlana in ACT1, Scat in
 //   ACT2, Icepick in ACT3) dies.
@@ -2517,7 +2538,8 @@
 //   0: save\AUTO.NOC is written when the game leaves a cinematic
 //      (CGame::letterbox_mode dropping to 0) and when a mission starts that
 //      was not reached by loading a save. One file, overwritten each time, and
-//      the slot list refuses a manual save into it.
+//      the slot list refuses a manual save into it. The write waits half a
+//      second of play, for the lines a script runs as its cutscene ends.
 //
 //   This also decides whether the single-player submenu offers Continue, since
 //   Continue resumes the most recent save and is only worth offering to a game

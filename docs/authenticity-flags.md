@@ -81,7 +81,7 @@ flag.
 
 ## What is gated
 
-91 toggles. The kinds below are the same ones the header's table names, and a flag's kind is the
+92 toggles. The kinds below are the same ones the header's table names, and a flag's kind is the
 honest reason its default is what it is.
 
 **`host` — the shipped behaviour depends on Win32 + DirectDraw and cannot be reproduced**
@@ -154,6 +154,7 @@ shipped", but it is not a bug in the retail game.
 | `GOGGLES_OFF_FRAME` | a cutscene that switches the goggles off draws its first frame instead of presenting the untextured background bake |
 | `GOGGLES_CAMERA_HOLD` | a script's timed camera hold (a scare cut such as CASTLE1's ghoul spook) runs out while the goggles are on, instead of cutting the view away when they next come off |
 | `LIGHT_FILTER_LOAD` | the HQ projector keeps the briefing slides its script added when a save is loaded, instead of showing one image throughout |
+| `LOAD_WALK` | an NPC saved part way through a scripted walk stands when the save loads, instead of walking forward for ever (the Colonel after HQ-ACT1's intro) |
 | `HELPER_DEATH` | when a companion the mission needs dies, the hero is held still through the death sequence and the game ends on the Game Over menu instead of dropping to the main menu |
 | `PAUSE_SOUND` | the pause menu holds every sound where it is, so Return, Save or a visit to Options carries on mid-line and mid-song, even across a switch of mixing, rate or device, instead of killing them all and restarting only the ambience and the music from the top |
 | `INPUT_REPEAT` | holding fire on an empty weapon clicks at a rate rather than every frame |
