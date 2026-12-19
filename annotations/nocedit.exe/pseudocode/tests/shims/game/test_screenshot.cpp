@@ -23,8 +23,9 @@ namespace {
 namespace fs = std::filesystem;
 using screenshot_support::stand;
 
-// The seconds a test's screenshot could be named for.
-constexpr int kSecondsCovered = 3;
+// How far past the clock names are taken, for the seconds a test could still
+// be running in after taking them.
+constexpr int kSecondsAhead = 2;
 
 // A fresh working directory with nothing in it.
 void fresh(const char *name) {
@@ -47,18 +48,20 @@ fs::path on_disk(const std::string &name) {
     return fs::path(path);
 }
 
-// Takes names 1 to `last` for each second from now on that the test could
-// still be running in.
-void take_names(int last) {
+// Takes names 1 to `last` for each second from now until kSecondsAhead past
+// the clock, however long the taking takes (seconds, on Windows under full page
+// heap); the seconds it took them for.
+int take_names(int last) {
     std::error_code ec;
     fs::create_directories("screenshots", ec);
-    const std::time_t now = std::time(nullptr);
-    for (int s = 0; s < kSecondsCovered; ++s) {
-        const std::time_t then = now + s;
+    const std::time_t first = std::time(nullptr);
+    std::time_t then = first;
+    for (; then <= std::time(nullptr) + kSecondsAhead; ++then) {
         const std::tm when = *std::localtime(&then);
         for (int n = 1; n <= last; ++n)
             std::ofstream(on_disk(nocturne_screenshot_name(when, n))) << "taken";
     }
+    return (int)(then - first);
 }
 
 int files_in_screenshots() {
@@ -112,11 +115,11 @@ NOCTURNE_TEST(the_frame_asked_for_is_saved_once) {
 // A name already taken is passed over for the next number.
 NOCTURNE_TEST(a_taken_name_is_passed_over) {
     fresh("nocturne_screenshot_numbered");
-    take_names(1);
+    const int seconds = take_names(1);
     nocturne_screenshot_request();
     nocturne_screenshot_on_present();
     CHECK_EQ(nocturne_screenshot_result(), 1);
-    CHECK_EQ(files_in_screenshots(), (kSecondsCovered * 1) + 1);
+    CHECK_EQ(files_in_screenshots(), (seconds * 1) + 1);
     bool numbered = false;
     std::error_code ec;
     for (const auto &entry : fs::directory_iterator("screenshots", ec)) {
@@ -157,12 +160,12 @@ NOCTURNE_TEST(a_file_that_cannot_be_made_is_not_saved) {
 // Every name the second allows already taken, none is overwritten.
 NOCTURNE_TEST(a_second_with_every_name_taken_saves_nothing) {
     fresh("nocturne_screenshot_full");
-    take_names(99);
+    const int seconds = take_names(99);
     nocturne_screenshot_request();
     nocturne_screenshot_on_present();
     CHECK_EQ(stand.writes, 0);
     CHECK_EQ(nocturne_screenshot_result(), -1);
-    CHECK_EQ(files_in_screenshots(), kSecondsCovered * 99);
+    CHECK_EQ(files_in_screenshots(), seconds * 99);
 }
 
 NOCTURNE_TEST_MAIN()
