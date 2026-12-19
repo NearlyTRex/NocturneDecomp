@@ -17,6 +17,7 @@
 #include "core/skeleton/pose.h"
 #include "core/stranger/stranger.h"
 #include "core/stranger/strangerstates.h"
+#include "core/weapon/weapon.h"
 #include "core/xform/xform.h"
 #include "tests/mocks/core/charactermodelfixture.h"
 #include "tests/mocks/core/clothfixture.h"
@@ -280,7 +281,7 @@ protected:
 
     // His frame, as far as it is ported.
     void frame(float delta_time = kStep) {
-        frameQuittingAt("autoAimAtThreat", delta_time);
+        stranger_.runFrame(delta_time);
     }
 
     // His frame, quitting at what of his isn't ported.
@@ -715,9 +716,14 @@ TEST_F(CStrangerFrameTest, FallingFastHeFalls) {
 }
 
 // His frame, from his process, as far as it is ported.
+// His frame ends with his inventory's, which charges a light gun he holds but not in hand.
 TEST_F(CStrangerFrameTest, HisProcessRunsHisFrame) {
+    givenWeapon("CLightGun");
     standIn(kStand);
-    expectEachQuitsNotPorted("CStranger", {{"autoAimAtThreat", [&] { stranger_.process(kStep); }}});
+    const auto &gun = dynamic_cast<const CWeapon &>(*stranger_.getInventory().getItems()[0]);
+    const int rounds = gun.getAmmoCount();
+    stranger_.process(1.0F);
+    EXPECT_GT(gun.getAmmoCount(), rounds);
 }
 
 // One step, then the game's own put back.

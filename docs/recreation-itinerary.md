@@ -8364,6 +8364,10 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - deferred: his walk speed, and walks the script gives him, with CCharacter::processWalking
     - deferred: the share he looks toward a nearby actor rising and falling, and his turning to use it, with CHero::tryApproachNearbyActor
     - deferred: his aims and turn angle turning with him, with his aiming
+    - deferred: each arm's aim turned toward the nearest threat in sight, or by his look controls, with CStranger::autoAimAtThreat and the code that reads the aims (the decomp's GOGGLE_LOOK aiming his look with the goggles on, with the goggles)
+    - deferred: his fire button swinging what his right hand carries, or firing his weapon, with CStranger::handleFireButton, his frame quitting on a weapon and on carrying until then
+    - deferred: his weapon's own frame, and dynamite whose fuse has burned out going off in his hand, with CStranger::processWeaponTick, and a see-through weapon making him see-through, his frame quitting on a weapon until then
+    - deferred: the goggles' sounds, switched on and off with them, with the goggles
     - deferred: BW1 and BW2's frames, whose permissions differ, and BW1's running and walking strafes, with a read of their bodies
     - BW: [x] bw1 0x00585b00 (logic-change); [x] bw2 0x00563060 (logic-change)
   - [x] `process` 0x005bb830 (61)

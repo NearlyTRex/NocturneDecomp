@@ -119,6 +119,7 @@ void CStranger::process(float delta_time) {
 // sits or is hurt his arms play on toward their pose, and steering with no action under way his
 // action button acts. Then he is posed. A weapon in his hands may be a gun he aims by hand. His
 // coat is held and blown as his arms and climbing have it, and his pose finished for the frame.
+// Then his inventory's frame.
 // The original also eases a share of his guns being drawn in and out, and clears a field, which
 // nothing reads.
 // deferred: letting go of his box once he no longer pushes, and a push past its motion's first
@@ -141,6 +142,15 @@ void CStranger::process(float delta_time) {
 // deferred: the share he looks toward a nearby actor rising and falling, and his turning to use
 //   it, with CHero::tryApproachNearbyActor
 // deferred: his aims and turn angle turning with him, with his aiming
+// deferred: each arm's aim turned toward the nearest threat in sight, or by his look controls,
+//   with CStranger::autoAimAtThreat and the code that reads the aims (the decomp's GOGGLE_LOOK
+//   aiming his look with the goggles on, with the goggles)
+// deferred: his fire button swinging what his right hand carries, or firing his weapon, with
+//   CStranger::handleFireButton, his frame quitting on a weapon and on carrying until then
+// deferred: his weapon's own frame, and dynamite whose fuse has burned out going off in his hand,
+//   with CStranger::processWeaponTick, and a see-through weapon making him see-through, his frame
+//   quitting on a weapon until then
+// deferred: the goggles' sounds, switched on and off with them, with the goggles
 // deferred: BW1 and BW2's frames, whose permissions differ, and BW1's running and walking strafes,
 //   with a read of their bodies
 // nocedit 0x005bb960
@@ -209,7 +219,7 @@ void CStranger::processFrame(float delta_time) {
     }
     updateClothSimulation();
     applyGestureLookAt(delta_time);
-    quitNotPorted("CStranger", "autoAimAtThreat");
+    getInventory().updateInventory(delta_time);
 }
 
 bool CStranger::movesThisFrame() {

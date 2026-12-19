@@ -399,6 +399,9 @@ void report(int fd, int sig) {
 
 void on_signal(int sig) {
     const int saved_errno = errno;
+    // SA_RESETHAND does not reset SIGILL or SIGTRAP on the BSDs and macOS, so
+    // the default goes back by hand; raised again, the handler would rerun.
+    signal(sig, SIG_DFL);
     report(STDERR_FILENO, sig);
     char path[sizeof(s_dir) + 32];
     path[0] = '\0';
@@ -416,8 +419,8 @@ void on_signal(int sig) {
     __llvm_profile_write_file();
 #endif
     errno = saved_errno;
-    // SA_RESETHAND put the default back: raising again ends the process the
-    // way the fault would have.
+    // With the default back, raising again ends the process the way the
+    // fault would have.
     raise(sig);
 }
 
