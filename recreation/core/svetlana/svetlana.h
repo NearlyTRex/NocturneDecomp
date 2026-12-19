@@ -60,7 +60,7 @@ private:
     void processAI(float delta_time);
     [[nodiscard]] STarget chooseTarget(CHero &leader);
     void fightNear(const common::CVector3f &to_target);
-    void keepNearLeader(CHero &leader);
+    void keepNearLeader(CHero &leader, float delta_time);
     // Whether she goes on to move: not lying dead.
     [[nodiscard]] bool chooseMove(float turn_speed);
     void moveByControls(float turn_speed);

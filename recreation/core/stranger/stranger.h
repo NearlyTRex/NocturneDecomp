@@ -68,9 +68,46 @@ public:
     [[nodiscard]] const CKeyFramedModelInstance &getHat() const;
     [[nodiscard]] int getHeadPart() const;
 
+protected:
+    // One step of his frame, which process takes in quarters for the finer motions. Virtual only
+    // so a test can stand in for it; the original's isn't.
+    virtual void processFrame(float delta_time);
+    // His motion played on by the time, with each signal it gives.
+    void processMotionEvents(float delta_time);
+
 private:
     static std::unique_ptr<CDemonActor> create(CActor &classes);
 
+    // Whether his controls move him this frame: not while he picks something up, opens a door,
+    // sits, or is hurt or dead.
+    [[nodiscard]] bool maySteer();
+    // The move his controls ask for, his turn over the frame and his strafe, and a jump from it.
+    void steerByControls(float delta_time, float turn_speed);
+    // Whether any of the motion playing is in the state, or a NaN share of it.
+    [[nodiscard]] bool isInState(int state_index);
+    // Whether he moves this frame: not sitting on his ground, off a platform.
+    [[nodiscard]] bool movesThisFrame();
+    // Moved by his motion, and through his jumps and falls, landing and falling as they end.
+    void moveForFrame(float delta_time);
+    // His jump's descent slowing by the deceleration, until he falls.
+    void descend(float deceleration, float delta_time, common::CVector3f &move,
+                 common::CVector3f &velocity);
+    // The landing that ends the state's fall or jump, hurt from a high fall.
+    void land(int state);
+
+    void handleMotionSignal(int signal);
+    // A step of the foot's bone: on a ladder at its rungs' ground, else on the ground while he
+    // walks, runs or backs up.
+    void stepWith(int foot_bone);
+    // The object he reached for in hand, or forgotten when it can't be picked up.
+    void takeInHand();
+    // A kick at the enemy grabbing him, which lets him go.
+    void kickGrabber();
+    // A grunt for a blow from a grabber in front of him.
+    void gruntAtGrabber();
+    void jump(float speed);
+
+    CActor &classes_;
     IEventConditions &events_;
     SStrangerBones bones_;
     common::CVector3f pickup_right_hand_position_;
@@ -81,6 +118,12 @@ private:
     bool guns_drawn_ = false;
     CDemonActor *weapon_ = nullptr;
     int action_pending_ = 0;
+    // His jump's speed forward.
+    float jump_speed_ = 0.0F;
+    // How long he has been off the ground.
+    float airborne_time_ = 0.0F;
+    // How fast he rose or fell as his last move started.
+    float fall_speed_ = 0.0F;
 };
 
 } // namespace nocturne::core

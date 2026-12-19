@@ -92,7 +92,8 @@ constinit const CDemonActorType CStranger::kType =
 // nocedit 0x005bb120
 // bw2 0x005627f0
 CStranger::CStranger(CActor &classes)
-    : CHero(classes), events_(classes.getEvents()), hat_(classes.getKeyFramedModels()) {
+    : CHero(classes), classes_(classes), events_(classes.getEvents()),
+      hat_(classes.getKeyFramedModels()) {
     getModel().init("stranger.dfm");
 }
 

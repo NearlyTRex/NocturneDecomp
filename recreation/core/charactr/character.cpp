@@ -171,6 +171,18 @@ void CCharacter::clearGrabbedType() {
     grabbed_type_ = kOrdinaryGrab;
 }
 
+void CCharacter::clearGrabbedBy() {
+    grabbed_by_ = nullptr;
+}
+
+void CCharacter::leaveGround() {
+    on_ground_ = false;
+}
+
+void CCharacter::touchGround() {
+    on_ground_ = true;
+}
+
 void CCharacter::forgetGrabAndCarried() {
     grabbed_by_ = nullptr;
     carried_actors_.fill(nullptr);

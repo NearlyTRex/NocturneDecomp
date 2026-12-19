@@ -126,6 +126,10 @@ void CHero::setup() {
     inventory_.setupItems();
 }
 
+void CHero::clearObjectToPickUp() {
+    object_to_pick_up_ = nullptr;
+}
+
 void CHero::clearPushLeverAndLadder() {
     pushed_object_ = nullptr;
     lever_to_pull_ = nullptr;

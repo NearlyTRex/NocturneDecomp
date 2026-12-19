@@ -225,11 +225,9 @@ void CSvetlana::moveForFrame(float delta_time) {
 // leader's path map, or the one kept at the enemy's place while fighting, running 10 units off or
 // more or while fighting.
 // deferred: the netplay leader the simulation picks, with CNetGame
-// deferred: following him 6 units off or more, moving out of his way while his weapon is away,
-//   with CCharacter::moveOutOfHeroWay
-// deferred: near him and not fighting, moving out of his way while his weapon is away, and
-//   steering a quarter toward any turn that leaves her, with CCharacter::moveOutOfHeroWay
-// deferred: the hero-proximity time cleared while fighting, with CCharacter::moveOutOfHeroWay
+// deferred: walking, or running too, as moving out of his way says, with CCharacter::walkToPoint
+// deferred: steering a quarter toward any turn moving out of his way leaves, with
+//   CCharacter::walkToPoint
 // unverified: BW1 and BW2 hold 1/pi and pi as floats, nocedit as doubles; which lands nearer the
 //   exact steering and head turn, with the machine-code oracle
 // nocedit 0x005d9260
@@ -248,18 +246,21 @@ void CSvetlana::processAI(float delta_time) {
     const float distance = lengthOf(to_target);
     if (static_cast<double>(distance) >= kNearLeader) {
         CPathMap *path_map = nullptr;
-        if (!target.fighting) {
+        if (target.fighting) {
+            resetHeroProximityTimer();
+        } else {
             path_map = leader.getPathMap();
             if (leader.isWeaponDrawn() == 0) {
-                quitNotPorted("CCharacter", "moveOutOfHeroWay");
+                static_cast<void>(moveOutOfHeroWay(delta_time));
             }
         }
         followPath(*this, path_map, classes_.getPathMaps(), *target.actor,
                    distance >= kRunFrom || target.fighting);
     } else if (target.fighting) {
         fightNear(to_target);
+        resetHeroProximityTimer();
     } else {
-        keepNearLeader(leader);
+        keepNearLeader(leader, delta_time);
     }
     head_turn_ = headTurnToward(head_turn_, to_target, getOrientation().y, delta_time);
 }
@@ -305,13 +306,13 @@ void CSvetlana::fightNear(const common::CVector3f &to_target) {
     }
 }
 
-// Her blades put away from her fighting stance.
-void CSvetlana::keepNearLeader(CHero &leader) {
+// Her blades put away from her fighting stance, and out of his way while his weapon is away.
+void CSvetlana::keepNearLeader(CHero &leader, float delta_time) {
     if (getModel().getCurrentMotion().state_index == kFightingStanceState && blades_drawn_) {
         getPlayerInput().action_state.draw = true;
     }
     if (leader.isWeaponDrawn() == 0) {
-        quitNotPorted("CCharacter", "moveOutOfHeroWay");
+        static_cast<void>(moveOutOfHeroWay(delta_time));
     }
 }
 

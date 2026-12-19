@@ -15,10 +15,6 @@ namespace {
 
 } // namespace
 
-void CStranger::process(float /*delta_time*/) {
-    notPorted("process");
-}
-
 void CStranger::drop(CDemonActor * /*carrier*/, common::CVector3f * /*drop_position*/) {
     notPorted("drop");
 }

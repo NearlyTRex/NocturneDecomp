@@ -247,7 +247,6 @@ TEST(CStranger, TheFunctionsNotPortedYetQuit) {
     CTestClasses classes;
     CStranger hero(classes.get());
     const NotPortedCalls calls = {
-        {"process", [&] { hero.process(0.0F); }},
         {"drop", [&] { hero.drop(nullptr, nullptr); }},
         {"getGrabbed", [&] { static_cast<void>(hero.getGrabbed(nullptr, 0)); }},
         {"processDamage", [&] { hero.processDamage(nullptr); }},
@@ -256,7 +255,7 @@ TEST(CStranger, TheFunctionsNotPortedYetQuit) {
          [&] { static_cast<void>(hero.getCarryObjToBodyXForm(0, nullptr)); }},
         {"drawWeapon", [&] { hero.drawWeapon(0); }},
     };
-    EXPECT_EQ(calls.size(), 7U);
+    EXPECT_EQ(calls.size(), 6U);
     expectEachQuitsNotPorted("CStranger", calls);
 }
 
