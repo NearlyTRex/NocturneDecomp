@@ -37,8 +37,7 @@ extern "C" void nocturne_stand_loaded_walkers(CDemonSet *set) {
     for (int i = 0; i < set->actor_count; i++) {
         CCharacter *npc = (CCharacter *)core_actor_cpp_castToClassHash_FUN_0040c790(
             set->actors[i], g_CNPCClassInfo.name_hash);
-        if ((npc == nullptr) || (npc->walk_to_target != nullptr) ||
-            (npc->door_target != nullptr)) {
+        if ((npc == nullptr) || (npc->walk_to_target != nullptr) || (npc->door_target != nullptr)) {
             continue;
         }
         const char *state = motion_state(&npc->model.base);

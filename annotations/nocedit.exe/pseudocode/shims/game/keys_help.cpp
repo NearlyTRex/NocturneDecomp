@@ -27,11 +27,11 @@ struct KeyLine {
 // The function keys and their shortcuts, in the game (shims/game/hotkeys.h for
 // F4, F7 and F8).
 const KeyLine kHotkeys[] = {
-    {"F1", "Toggle help"},       {"F2", "Save game"},         {"F3", "Restore game"},
-    {"F4", "Screenshot"},        {"F5", "Toggle mute"},       {"F6", "Quick save"},
-    {"F7", "Performance stats"}, {"F8", "Logging"},           {"F9", "Quick load"},
-    {"F10", "Enter cheat code"}, {"F11", "Gamma down"},       {"F12", "Gamma up"},
-    {"Ctrl+S", "Save game"},     {"Ctrl+M", "Toggle mute"},   {"ESC", "Pause game"},
+    {"F1", "Toggle help"},       {"F2", "Save game"},       {"F3", "Restore game"},
+    {"F4", "Screenshot"},        {"F5", "Toggle mute"},     {"F6", "Quick save"},
+    {"F7", "Performance stats"}, {"F8", "Logging"},         {"F9", "Quick load"},
+    {"F10", "Enter cheat code"}, {"F11", "Gamma down"},     {"F12", "Gamma up"},
+    {"Ctrl+S", "Save game"},     {"Ctrl+M", "Toggle mute"}, {"ESC", "Pause game"},
 };
 
 // The main menu's.
@@ -146,7 +146,8 @@ Layout layout_at(int scale) {
 
 // Lays `rows` out down `layout`'s columns, a gap at the top of one dropped,
 // handing each row and where it goes to `place`; how many columns that took.
-template <typename Place> int lay_out(Rows &rows, const Layout &layout, Place place) {
+template <typename Place>
+int lay_out(Rows &rows, const Layout &layout, Place place) {
     int column = 0;
     int y = layout.top;
     for (std::string &row : rows) {

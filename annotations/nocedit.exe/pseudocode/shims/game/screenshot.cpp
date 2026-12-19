@@ -60,8 +60,8 @@ extern "C" void nocturne_screenshot_on_present(void) {
     const std::tm when = *std::localtime(&now);
     std::error_code ec;
     for (int n = 1; n <= kMostInASecond; ++n) {
-        const std::string path = watcom_resolve_fs_path(
-            nocturne_screenshot_name(when, n).c_str(), WatcomPathUse::Write);
+        const std::string path =
+            watcom_resolve_fs_path(nocturne_screenshot_name(when, n).c_str(), WatcomPathUse::Write);
         if (std::filesystem::exists(path, ec)) {
             continue;
         }

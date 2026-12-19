@@ -19,8 +19,8 @@ using namespace cheats_support;
 namespace {
 
 // The first line of each page, in picker order, and one past the last page.
-const int kPageStarts[] = {NOCTURNE_CHEAT_GOD_MODE,  NOCTURNE_CHEAT_ALL_GUNS,
-                           NOCTURNE_CHEAT_ALL_MELEE, NOCTURNE_CHEAT_ITEM_TONIC,
+const int kPageStarts[] = {NOCTURNE_CHEAT_GOD_MODE,       NOCTURNE_CHEAT_ALL_GUNS,
+                           NOCTURNE_CHEAT_ALL_MELEE,      NOCTURNE_CHEAT_ITEM_TONIC,
                            NOCTURNE_CHEAT_GEOMETRY_DEBUG, NOCTURNE_CHEAT_COUNT};
 
 // Opens the line's page, steps the line once and backs out of both menus.

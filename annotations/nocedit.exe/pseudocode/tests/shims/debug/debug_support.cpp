@@ -4,8 +4,8 @@
 
 #include "debug_support.h"
 
-#include "core/ui_scale.h"
 #include "core/ini_setting.h"
+#include "core/ui_scale.h"
 #include "debug/dump.h"
 #include "net/net_session.h"
 #include "nocturne.h"

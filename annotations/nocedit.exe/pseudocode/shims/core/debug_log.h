@@ -130,8 +130,7 @@ inline FILE *_dlog_get_file() {
 // One message to a log that may not have opened, flushed. A function rather than
 // the macros' own `if`, so that check is one branch here and not one at every
 // call site.
-inline void
-_dlog_vwrite(FILE *f, const char *fmt, va_list args) {
+inline void _dlog_vwrite(FILE *f, const char *fmt, va_list args) {
     if (!f)
         return;
     vfprintf(f, fmt, args);

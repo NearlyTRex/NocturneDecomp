@@ -292,8 +292,8 @@ static char winTypedChar(const SDL_Keysym &key) {
     // keys where the game reads them as typed.
     if ((key.mod & KMOD_CTRL) != 0 && sym >= 'a' && sym <= 'z') {
         const char control = (char)(sym - 'a' + 1);
-        const bool aliases_a_key = control == 0x08 || control == 0x09 || control == 0x0A ||
-                                   control == 0x0D;
+        const bool aliases_a_key =
+            control == 0x08 || control == 0x09 || control == 0x0A || control == 0x0D;
         return aliases_a_key ? '\0' : control;
     }
     const bool printable = sym >= 0x20 && sym < 0x7F;

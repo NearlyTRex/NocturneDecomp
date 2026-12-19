@@ -106,13 +106,12 @@ NOCTURNE_TEST(ctrl_and_a_letter_switch_a_debug_view_and_say_so) {
     stand.translations["On"] = "An";
     stand.pressed = {DIK_P, DIK_L, DIK_N, DIK_U, DIK_O};
     nocturne_hotkeys_poll(game);
-    CHECK(stand.views_toggled ==
-          (Views{NOCTURNE_CHEAT_GEOMETRY_DEBUG, NOCTURNE_CHEAT_COLLISION_DEBUG,
-                 NOCTURNE_CHEAT_EVENT_DEBUG, NOCTURNE_CHEAT_MEMORY_DEBUG,
-                 NOCTURNE_CHEAT_SOUND_DEBUG}));
-    CHECK(stand.messages == (Messages{"Geometry debug : An", "Collision render : An",
-                                      "Event debug : An", "Memory debug : An",
-                                      "Sound-Debug : An"}));
+    CHECK(stand.views_toggled == (Views{NOCTURNE_CHEAT_GEOMETRY_DEBUG,
+                                        NOCTURNE_CHEAT_COLLISION_DEBUG, NOCTURNE_CHEAT_EVENT_DEBUG,
+                                        NOCTURNE_CHEAT_MEMORY_DEBUG, NOCTURNE_CHEAT_SOUND_DEBUG}));
+    CHECK(stand.messages ==
+          (Messages{"Geometry debug : An", "Collision render : An", "Event debug : An",
+                    "Memory debug : An", "Sound-Debug : An"}));
     stand.messages.clear();
     stand.pressed = {DIK_P};
     nocturne_hotkeys_poll(game);

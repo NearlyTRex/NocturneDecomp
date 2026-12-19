@@ -387,12 +387,12 @@ void nocturne_trigl_envmap_pass_end(void);
 // NOCTURNE_AUTHENTIC_HOTKEYS. The debug views (nocturne_debug_view_*) are
 // shared by the developer keys and the cheats' Debug page.
 #include "core/logging_setting.h"
+#include "debug/scene_overlay.h"
 #include "game/debug_views.h"
 #include "game/hotkeys.h"
 #include "game/keys_help.h"
 #include "game/screenshot.h"
 #include "game/set_lights.h"
-#include "debug/scene_overlay.h"
 
 // Status bars sized by a hero's maximum health (nocturne_status_bar_*), noted
 // from CCharacter::process and processDamage and read by CGame::renderOverlay.

@@ -34,16 +34,16 @@ struct Stand {
     std::vector<Drawn> drawn;          // nocturne_ui_draw_text
     int alpha = -1;                    // the last setRenderAlpha
 
-    int ui_scale = 1;            // nocturne_ui_scale
+    int ui_scale = 1;              // nocturne_ui_scale
     std::string map_label = "Map"; // nocturne_automap_key_label
-    int map_key = 50;            // its binding
+    int map_key = 50;              // its binding
 
-    int screenshots_asked = 0; // nocturne_screenshot_request
-    int screenshot_result = 0; // nocturne_screenshot_result, then 0
-    bool logging = true;       // what nocturne_logging_toggle flips
-    int perf_toggles = 0;            // nocturne_perf_overlay_toggle
-    std::vector<int> views_toggled;  // nocturne_debug_view_toggle's views
-    std::map<int, int> views_on;     // and what nocturne_debug_view_on says
+    int screenshots_asked = 0;      // nocturne_screenshot_request
+    int screenshot_result = 0;      // nocturne_screenshot_result, then 0
+    bool logging = true;            // what nocturne_logging_toggle flips
+    int perf_toggles = 0;           // nocturne_perf_overlay_toggle
+    std::vector<int> views_toggled; // nocturne_debug_view_toggle's views
+    std::map<int, int> views_on;    // and what nocturne_debug_view_on says
 
     // What getLocalizedString translates; anything else comes back as asked.
     std::map<std::string, std::string> translations;

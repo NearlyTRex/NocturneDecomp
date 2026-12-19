@@ -90,8 +90,7 @@ extern "C" void nocturne_hotkeys_poll(CGame *game) {
         say(game, (nocturne_logging_toggle() != 0) ? "Logging on" : "Logging off");
     }
     // Not in edit mode either, where the editors take Ctrl and these letters.
-    if ((game->developer_mode_enabled == 0) || (game->is_game_active == 0) ||
-        !held(DIK_LCONTROL)) {
+    if ((game->developer_mode_enabled == 0) || (game->is_game_active == 0) || !held(DIK_LCONTROL)) {
         return;
     }
     for (const DebugKey &key : kDebugKeys) {

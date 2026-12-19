@@ -56,8 +56,7 @@ void nocturne_cloth_list_follow(struct CClothList *list, struct CVector3f *posit
 
 // Each piece of cloth followed since it last stepped is stepped on to where
 // it was followed to, on `model`, before it is drawn.
-void nocturne_cloth_list_catch_up(struct CClothList *list,
-                                  struct CDeformableModelInstance *model);
+void nocturne_cloth_list_catch_up(struct CClothList *list, struct CDeformableModelInstance *model);
 
 // Puts each free vertex of `cloth` that is a little way inside the body of
 // `model` just outside it, and stops it moving further in. Only the body's

@@ -143,8 +143,8 @@ NOCTURNE_TEST(logs_go_in_a_logs_folder) {
 // and the ones already there carry on.
 NOCTURNE_TEST(a_full_table_turns_new_subsystems_away) {
     log_dir();
-    static const char *const names[] = {"s1", "s2",  "s3",  "s4",  "s5",  "s6",
-                                        "s7", "s8",  "s9",  "s10", "s11", "s12"};
+    static const char *const names[] = {"s1", "s2", "s3", "s4",  "s5",  "s6",
+                                        "s7", "s8", "s9", "s10", "s11", "s12"};
     for (const char *name : names)
         DLOG(name, "filling");
     std::error_code ec;

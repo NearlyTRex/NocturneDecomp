@@ -15,6 +15,7 @@
 
 #if NOCTURNE_GL_PRESENT
 
+#include "game/screenshot.h"
 #include "gl/antialias.h"
 #include "gl/display_settings.h"
 #include "gl/frame_limit.h"
@@ -23,7 +24,6 @@
 #include "gl/gl_pixels.h"
 #include "gl/upscale_shaders.h"
 #include "gl/upscaler.h"
-#include "game/screenshot.h"
 
 #include <cmath>
 #include <stdlib.h>

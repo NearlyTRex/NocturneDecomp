@@ -11,6 +11,8 @@
 
 #if !NOCTURNE_AUTHENTIC_CLOTH
 
+#include "core/debug_log.h"
+
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -18,8 +20,6 @@
 #include <limits>
 #include <unordered_map>
 #include <vector>
-
-#include "core/debug_log.h"
 
 namespace {
 
@@ -310,14 +310,13 @@ void settle(CCloth *cloth, const CVector3f *position, const CVector3f *euler, fl
          "%10.1f ms  settle %-12s %s  steps=%d%s  took=%.2f ms  at=(%.2f,%.2f,%.2f) "
          "facing=%.2f  moved=%.2f ft  turned=%.2f rad  pins=%.2f ft",
          started, why, cloth->model.model_filename, steps,
-         still < kStillSteps ? " (never still)" : "", finished - started, position->x,
-         position->y, position->z, euler->y, std::sqrt(dot(moved, moved)), turned, pin_gap);
+         still < kStillSteps ? " (never still)" : "", finished - started, position->x, position->y,
+         position->z, euler->y, std::sqrt(dot(moved, moved)), turned, pin_gap);
 }
 
 // Whether the character has gone or turned further since `cloth` last stepped,
 // `elapsed` ago, than anyone on foot can.
-bool jumped(const CCloth *cloth, const CVector3f &position, const CVector3f &euler,
-            float elapsed) {
+bool jumped(const CCloth *cloth, const CVector3f &position, const CVector3f &euler, float elapsed) {
     const CVector3f moved = sub(position, cloth->last_position);
     const float reach = kFastestMove * elapsed;
     const float turned = std::fabs(std::remainder(euler.y - cloth->last_euler.y, kFullTurn));
@@ -347,9 +346,8 @@ void move_on(CCloth *cloth, ClothState &state, CVector3f *position, CVector3f *e
     state.followed_frames = 0;
     const bool moved_unseen = unseen_long && changed_while_unseen(cloth, *position, *euler, model);
     const char *why = "set up";
-    if (state.settled &&
-        (moved_unseen ||
-         jumped(cloth, *position, *euler, state.unstepped + unseen_time + delta_time))) {
+    if (state.settled && (moved_unseen || jumped(cloth, *position, *euler,
+                                                 state.unstepped + unseen_time + delta_time))) {
         state.settled = false;
         why = moved_unseen ? "drawn again" : "jumped";
     }
@@ -456,8 +454,8 @@ extern "C" int nocturne_cloth_push_out_of_bone(const SClothBone *bone, const CVe
 // step. And it was drawn the first frame the character was seen again before
 // it stepped, as it stepped only once drawn: in the shape it was last seen in,
 // on a body that may since have been posed and put anywhere.
-extern "C" void nocturne_cloth_list_follow(CClothList *list, CVector3f *position,
-                                           CVector3f *euler, float delta_time, float floor_y) {
+extern "C" void nocturne_cloth_list_follow(CClothList *list, CVector3f *position, CVector3f *euler,
+                                           float delta_time, float floor_y) {
     for (int i = 0; i < list->count; ++i) {
         ClothState &state = cloth_states()[list->cloths[i]];
         state.followed = true;
