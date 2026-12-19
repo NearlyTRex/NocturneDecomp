@@ -63,6 +63,7 @@ public:
     // dropping any transition or tween under way.
     void jumpToMotion(int target_motion_index, float target_frame_number);
     float frameToMarkerPosition();
+    // The motion's frame at the place among its markers.
     float markerPositionToFrame(int motion_index, float marker_position);
     // From the motion's first frame up to its last; past the last, towards where its forward
     // exit jumps to when it jumps from there.

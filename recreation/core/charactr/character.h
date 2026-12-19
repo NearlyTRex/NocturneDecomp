@@ -233,6 +233,15 @@ protected:
     void forgetGrabAndCarried();
     // The first layer action, from its start.
     void resetLayerAction();
+    struct SLayerAction {
+        int from_pose = 0;
+        int to_pose = 0;
+        std::string motion_name;
+        int direction = kEitherWayLayerAction;
+        float duration = 0.0F;
+    };
+    // One of the layer actions added, in the order they were.
+    [[nodiscard]] const SLayerAction &getLayerAction(int index) const;
     // The nearest hero's time in its way started over.
     void resetHeroProximityTimer();
 
@@ -283,13 +292,6 @@ private:
     std::string descriptive_name_;
     int layer_action_index_ = 0;
     float layer_action_t_ = 0.0F;
-    struct SLayerAction {
-        int from_pose = 0;
-        int to_pose = 0;
-        std::string motion_name;
-        int direction = kEitherWayLayerAction;
-        float duration = 0.0F;
-    };
     // Room for any game's: Nocturne held 20 of each, BW1 and BW2 22, BW3 33.
     static constexpr std::size_t kMaxLayerActions = 33;
     static constexpr std::size_t kPoseCount = 33;

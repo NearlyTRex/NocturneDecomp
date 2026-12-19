@@ -920,5 +920,42 @@ TEST_F(CMotionControllerAdvanceTest, ATweenDroppedBeforeItsMidpointIsntTurnedBac
     EXPECT_EQ(controller_.getTweenProgress(), -1.0F);
 }
 
+// Twenty frames with markers at frames 5 and 10, then one with a marker before its start.
+class CMotionControllerMarkerTest : public ::testing::Test {
+protected:
+    CMotionControllerMarkerTest() {
+        const auto motion = [](std::string_view markers) {
+            return std::format("// motion\n\"m\",30,0,0,20\n// exit\n19,0,0\n// cmd\n1,0,0\n"
+                               "// back\n0,0\n// transitions\n0\n// signals\n0\n// markers\n{}\n",
+                               markers);
+        };
+        const std::string text =
+            "// version\n2\n// states\n0\n// motions\n2\n" + motion("2 5 10") + motion("1 -10");
+        common::CTextScanner scanner(text);
+        list_.load(scanner);
+        controller_.setMotionList(list_);
+    }
+
+    CMotionList list_;
+    CMotionController controller_;
+};
+
+TEST_F(CMotionControllerMarkerTest, BetweenMarkersTheFrameRunsFromOneToTheNext) {
+    EXPECT_EQ(controller_.markerPositionToFrame(0, 0.5F), 2.5F);
+    EXPECT_EQ(controller_.markerPositionToFrame(0, 1.5F), 7.5F);
+    EXPECT_EQ(controller_.markerPositionToFrame(0, 2.5F), 15.0F);
+}
+
+TEST_F(CMotionControllerMarkerTest, TheFrameIsKeptToTheMotions) {
+    constexpr float kNaN = std::numeric_limits<float>::quiet_NaN();
+    for (const float before : {0.0F, -1.0F, kNaN}) {
+        EXPECT_EQ(controller_.markerPositionToFrame(0, before), 0.0F) << before;
+    }
+    for (const float after : {3.0F, 2.95F}) {
+        EXPECT_EQ(controller_.markerPositionToFrame(0, after), 19.0F) << after;
+    }
+    EXPECT_EQ(controller_.markerPositionToFrame(1, 0.5F), 0.0F);
+}
+
 } // namespace
 } // namespace nocturne::core

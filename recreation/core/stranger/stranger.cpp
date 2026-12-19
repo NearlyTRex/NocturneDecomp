@@ -151,10 +151,9 @@ EDeathState CStranger::getDeathState() {
 }
 
 // The original keeps the bones and motions for every Stranger in one global; here each keeps his
-// own. Each bone, motion and part is fatal when his model hasn't it. He is left in the pickup pose
-// he was measured in.
+// own. Each bone, motion and part is fatal when his model hasn't it. Measured in the pickup pose,
+// he is then posed as his motion has him.
 // deferred: his hands as the bones each hand carries at, with getCarryObjToBodyXForm
-// deferred: posing him as his motion, turn and aim have him, with updateProceduralAnimation
 // deferred: clearing his grab timer, ladder blend, fall speed and goggle sounds, with the steps
 //   that read them
 // nocedit 0x005bb4b0
@@ -168,6 +167,7 @@ void CStranger::setup() {
     model.updateMotionAtFrame(motions.findMotionIndex("pickup", true), kPickupReachFrame);
     model.getBoneModelPosition(&pickup_right_hand_position_, bones_.bones.right_hand);
     model.getBoneModelPosition(&pickup_right_upper_arm_position_, bones_.bones.right_upper_arm);
+    updateProceduralAnimation();
     hat_.setModelName("stranger-hat.kfm");
     hat_.preCache();
     head_part_ = model.getModelPtr()->findPartByName("head01", true);

@@ -428,6 +428,10 @@ float CCharacter::getLayerActionT() const {
     return layer_action_t_;
 }
 
+const CCharacter::SLayerAction &CCharacter::getLayerAction(int index) const {
+    return layer_actions_.at(static_cast<std::size_t>(index));
+}
+
 bool CCharacter::wasRenderedOpaque() const {
     return was_rendered_opaque_;
 }

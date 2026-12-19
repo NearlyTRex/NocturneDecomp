@@ -96,6 +96,12 @@ private:
     [[nodiscard]] int chooseWeaponPose();
     // The action button: fire acts.
     void handleActionButton();
+    // Posed as his motion has him, his arms' layer action over it, and turned to what he reaches
+    // for.
+    void updateProceduralAnimation();
+    // His arms' layer action blended over his upper body, by as much as it is away from his stand
+    // and his state lets it.
+    void makeDrawDecision();
     // The move his controls ask for, his turn over the frame and his strafe, and a jump from it.
     void steerByControls(float delta_time, float turn_speed);
     // Whether any of the motion playing is in the state, or a NaN share of it.

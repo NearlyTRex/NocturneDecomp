@@ -24,13 +24,20 @@ constexpr int kFallingState = 15;
 constexpr int kFallEndState = 16;
 constexpr int kFallEndHurtState = 17;
 constexpr int kFallEndSplatState = 18;
-// The last of his pick-ups and put-downs away from a shelf but one, then that one.
+// His pick-ups and put-downs: from the ground, at his waist, and of a crate, from a shelf too.
+constexpr int kPickUpState = 19;
+constexpr int kPickUpWaistState = 21;
+constexpr int kPutDownWaistState = 22;
 constexpr int kPickUpCrateState = 23;
+constexpr int kPickUpCrateShelfState = 24;
 constexpr int kPutDownCrateState = 25;
+constexpr int kPutDownCrateShelfState = 26;
 constexpr int kRummageState = 27;
 constexpr int kOpenDoorState = 28;
 constexpr int kOpenDoorSlideLeftState = 29;
 constexpr int kOpenDoorSlideRightState = 30;
+constexpr int kPullLeverState = 31;
+constexpr int kGetGrabbedState = 34;
 constexpr int kHurtState = 36;
 constexpr int kDieState = 40;
 constexpr int kDeadState = 41;
@@ -62,12 +69,19 @@ constexpr int kShotgunRecoilPose = 11;
 constexpr int kSpearSwingPose = 12;
 
 // His layer actions, in the order he has them, as their motions name them.
+constexpr int kStandToHolstersLayerAction = 0;
+constexpr int kHolstersToAimPistolsLayerAction = 1;
+constexpr int kCoatPocketToAimShotgunLayerAction = 3;
+constexpr int kCoatPocketToAimFlameThrowerLayerAction = 4;
 constexpr int kStandToTossAimLayerAction = 6;
 constexpr int kTossAimToStandLayerAction = 7;
 constexpr int kShotgunRecoilLayerAction = 8;
+constexpr int kCoatPocketToAimTommyLayerAction = 9;
 constexpr int kSpearStabLayerAction = 12;
 constexpr int kSpearSwingLayerAction = 13;
 // The layer action of an object taken up in hand.
 constexpr int kTakeUpLayerAction = 14;
+// His last layer action.
+constexpr int kLastLayerAction = 16;
 
 } // namespace nocturne::core::stranger

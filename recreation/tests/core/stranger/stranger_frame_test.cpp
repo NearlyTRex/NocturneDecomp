@@ -1,3 +1,5 @@
+#include "common/error/fatalerror.h"
+#include "common/math/quaternion4f.h"
 #include "common/math/vector3f.h"
 #include "core/actor/demonactortype.h"
 #include "core/ammobox/ammobox.h"
@@ -7,9 +9,12 @@
 #include "core/game/game.h"
 #include "core/hero/gasmaskstate.h"
 #include "core/hero/hero.h"
+#include "core/hero/herobones.h"
 #include "core/platfrm/platform.h"
 #include "core/playerinput.h"
+#include "core/skeleton/pose.h"
 #include "core/stranger/stranger.h"
+#include "core/xform/xform.h"
 #include "tests/mocks/core/charactermodelfixture.h"
 #include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/strangermotions.h"
@@ -65,6 +70,8 @@ constexpr int kFallEnd = 16;
 constexpr int kFallEndHurt = 17;
 constexpr int kFallEndSplat = 18;
 constexpr int kPickUp = 19;
+constexpr int kPickUpWaist = 21;
+constexpr int kPutDownWaist = 22;
 constexpr int kPickUpCrate = 23;
 constexpr int kPickUpCrateShelf = 24;
 constexpr int kPutDownCrate = 25;
@@ -73,6 +80,8 @@ constexpr int kRummage = 27;
 constexpr int kOpenDoor = 28;
 constexpr int kOpenDoorSlideLeft = 29;
 constexpr int kOpenDoorSlideRight = 30;
+constexpr int kPullLever = 31;
+constexpr int kGetGrabbed = 34;
 constexpr int kHurt = 36;
 constexpr int kDie = 40;
 constexpr int kDead = 41;
@@ -143,8 +152,14 @@ protected:
     }
 };
 
+// The turns of his spine1 and forearms his layer actions' motions and his sitting give them, a
+// quarter turn each, about his up and his side.
+constexpr std::string_view kTurnedSpine = "0.70710678,0,0.70710678,0";
+constexpr std::string_view kTurnedForearm = "0.70710678,0.70710678,0,0";
+
 // The Stranger at the origin on ground at 0, a motion in each of his states, and a ladder, door,
-// box and ammo box for the records to name.
+// box and ammo box for the records to name. His layer actions' motions turn his spine1 and
+// forearms, as sitting does.
 class CStrangerFrameTest : public CCharacterModelFixture {
 protected:
     CStrangerFrameTest() {
@@ -158,6 +173,11 @@ protected:
         motion_names_.insert(motion_names_.end(), kStrangerLayerMotions.begin(),
                              kStrangerLayerMotions.end());
         motions_.assign(motion_names_.begin(), motion_names_.end());
+        turned_bones_ = {{"Bip01 Spine1", kTurnedSpine},
+                         {"Bip01 R ForeArm", kTurnedForearm},
+                         {"Bip01 L ForeArm", kTurnedForearm}};
+        turned_motions_.insert(kStrangerLayerMotions.begin(), kStrangerLayerMotions.end());
+        turned_motions_.insert("state46");
         ON_CALL(keyframed_models_, loadModel(::testing::StrEq("stranger-hat.kfm")))
             .WillByDefault(::testing::ReturnRef(hat_model_));
         actor_set_.setGround(0.0F, nullptr, {.y = 1.0F});
@@ -250,8 +270,12 @@ protected:
 
     // His frame, as far as it is ported.
     void frame(float delta_time = kStep) {
-        expectEachQuitsNotPorted(
-            "CStranger", {{"updateProceduralAnimation", [&] { stranger_.runFrame(delta_time); }}});
+        frameQuittingAt("updateClothSimulation", delta_time);
+    }
+
+    // His frame, quitting at what of his isn't ported.
+    void frameQuittingAt(std::string_view what, float delta_time = kStep) {
+        expectEachQuitsNotPorted("CStranger", {{what, [&] { stranger_.runFrame(delta_time); }}});
     }
 
     [[nodiscard]] const common::CVector3f &position() {
@@ -684,7 +708,7 @@ TEST_F(CStrangerFrameTest, FallingFastHeFalls) {
 TEST_F(CStrangerFrameTest, HisProcessRunsHisFrame) {
     standIn(kStand);
     expectEachQuitsNotPorted("CStranger",
-                             {{"updateProceduralAnimation", [&] { stranger_.process(kStep); }}});
+                             {{"updateClothSimulation", [&] { stranger_.process(kStep); }}});
 }
 
 // One step, then the game's own put back.
@@ -799,12 +823,12 @@ TEST_F(CStrangerArmsTest, WithoutAWeaponThatTakesItHisFlashlightStaysOut) {
 // Sitting or hurt, his controls and arms rest.
 TEST_F(CStrangerArmsTest, SittingOrHurtHisArmsRest) {
     for (const int state : {kSitting, kHurt}) {
-        givenLayerAction(14);
+        givenLayerAction(15);
         standIn(state);
         input().action_state.draw = true;
         frame();
         EXPECT_FALSE(stranger_.areGunsDrawn()) << state;
-        EXPECT_EQ(stranger_.getLayerActionIndex(), 14) << state;
+        EXPECT_EQ(stranger_.getLayerActionIndex(), 15) << state;
     }
 }
 
@@ -815,7 +839,7 @@ TEST_F(CStrangerArmsTest, HisTakingUpEndsWithNothingInHisRightHand) {
     givenInHisRightHand("\"Box\"");
     givenLayerAction(14);
     standIn(kStand);
-    frame();
+    frameQuittingAt("holding a crate");
     EXPECT_EQ(stranger_.getLayerActionIndex(), 14);
     givenInHisRightHand("\"(none)\"");
     givenLayerAction(14);
@@ -833,7 +857,7 @@ TEST_F(CStrangerArmsTest, HisArmsPlayOnTowardTheirPose) {
     EXPECT_NEAR(stranger_.getLayerActionT(), 0.7F, 1e-5F);
     givenLayerAction(1);
     standIn(kStand);
-    frame(0.0F);
+    frameQuittingAt("applyArmAimRotation", 0.0F);
     EXPECT_EQ(stranger_.getLayerActionIndex(), 1);
 }
 
@@ -916,6 +940,126 @@ TEST_F(CStrangerArmsTest, WhatIsntPortedOfHisArmsQuits) {
     given(SFields{.weapon = "\"Box\"", .action = 2});
     standIn(kStand);
     expectEachQuitsNotPorted("CStranger", {{"putting his weapon away", run}});
+}
+
+constexpr float kRootHalf = 0.70710678F;
+
+class CStrangerPoseTest : public CStrangerFrameTest {
+protected:
+    static constexpr common::CQuaternion4f kUnturned{.w = 1.0F};
+    static constexpr common::CQuaternion4f kSpine{.w = kRootHalf, .y = kRootHalf};
+    static constexpr common::CQuaternion4f kForearm{.w = kRootHalf, .x = kRootHalf};
+
+    // His frame, in the layer action that far through, standing in the state, with no time for
+    // his arms to play on.
+    void poseIn(int state, int layer_action, float layer_action_t) {
+        givenLayerAction(layer_action, layer_action_t);
+        standIn(state);
+        frame(0.0F);
+    }
+
+    [[nodiscard]] common::CQuaternion4f rotation(int bone) {
+        return stranger_.getModel().getPose().pose_data.bone_rotations.at(
+            static_cast<std::size_t>(bone));
+    }
+
+    [[nodiscard]] common::CQuaternion4f spine1() {
+        return rotation(stranger_.getBones().spine1);
+    }
+};
+
+// Away from his stand, his layer action's motion poses his spine1 wholly, and nothing else of his.
+TEST_F(CStrangerPoseTest, AwayFromHisStandHisLayerActionPosesHisUpperBody) {
+    poseIn(kStand, 15, 0.4F);
+    EXPECT_EQ(spine1(), slerpQuaternion(kUnturned, kSpine, 1.0F));
+    EXPECT_EQ(rotation(stranger_.getBones().bones.right_forearm), kUnturned);
+}
+
+// From his stand by how far through he is, back to it by how far he has to go, and no more than
+// wholly.
+TEST_F(CStrangerPoseTest, FromOrToHisStandItIsBlendedByHowFarAwayItIs) {
+    struct SCase {
+        int layer_action = 0;
+        float through = 0.0F;
+        float blend = 0.0F;
+    };
+    for (const SCase &test : {SCase{.layer_action = 2, .through = 0.25F, .blend = 0.25F},
+                              SCase{.layer_action = 16, .through = 0.25F, .blend = 0.75F},
+                              SCase{.layer_action = 2, .through = 2.0F, .blend = 1.0F}}) {
+        poseIn(kStand, test.layer_action, test.through);
+        EXPECT_EQ(spine1(), slerpQuaternion(kUnturned, kSpine, test.blend))
+            << test.layer_action << " at " << test.through;
+    }
+}
+
+TEST_F(CStrangerPoseTest, AtHisStandHisLayerActionIsLeftOff) {
+    poseIn(kStand, 0, 0.0F);
+    EXPECT_EQ(spine1(), kUnturned);
+}
+
+TEST_F(CStrangerPoseTest, GrabbedHurtDyingOrDeadHisLayerActionIsLeftOff) {
+    for (const int state : {kGetGrabbed, kHurt, kDie, kDead}) {
+        poseIn(state, 15, 0.0F);
+        EXPECT_EQ(spine1(), kUnturned) << state;
+    }
+}
+
+// Reaching his holsters, his hands turn as far toward his forearms as he is through it.
+TEST_F(CStrangerPoseTest, ReachingHisHolstersHisHandsTurnWithHisForearms) {
+    const SHeroBones &bones = stranger_.getBones().bones;
+    poseIn(kSitting, 0, 0.5F);
+    const common::CQuaternion4f half = slerpQuaternion(kUnturned, kForearm, 0.5F);
+    EXPECT_EQ(rotation(bones.right_hand), half);
+    EXPECT_EQ(rotation(bones.left_hand), half);
+    poseIn(kSitting, 2, 0.5F);
+    EXPECT_EQ(rotation(bones.right_hand), kUnturned);
+}
+
+// Sitting, his arms don't play on, so each is reached as it was given.
+TEST_F(CStrangerPoseTest, WhatIsntPortedOfHisPoseQuits) {
+    for (const int state : {kPickUp, kPickUpWaist, kPutDownWaist, kPickUpCrate, kPickUpCrateShelf,
+                            kPutDownCrate, kPutDownCrateShelf, kPullLever}) {
+        standIn(state);
+        frameQuittingAt("turning toward what he reaches for");
+    }
+    givenLayerAction(14);
+    standIn(kSitting);
+    frameQuittingAt("holding a crate");
+    givenLayerAction(1);
+    standIn(kSitting);
+    frameQuittingAt("applyArmAimRotation");
+    for (const int layer_action : {3, 4, 6, 7, 8, 9}) {
+        givenLayerAction(layer_action, 0.5F);
+        standIn(kSitting);
+        frameQuittingAt("turning his upper body to his aim");
+    }
+    given(SFields{.weapon = "\"Box\""});
+    standIn(kSitting);
+    frameQuittingAt("aiming his gun by hand");
+}
+
+// Blended by no more than a ten thousandth, or a NaN share, his layer action is left off, and so
+// is what of it isn't ported.
+TEST_F(CStrangerPoseTest, ALayerActionBarelyBlendedIsLeftOff) {
+    for (const float through : {0.0001F, std::numeric_limits<float>::quiet_NaN(), -0.5F}) {
+        givenLayerAction(6, through);
+        standIn(kSitting);
+        frame();
+    }
+    givenLayerAction(6, 0.00011F);
+    standIn(kSitting);
+    frameQuittingAt("turning his upper body to his aim");
+}
+
+TEST_F(CStrangerPoseTest, ALayerActionPastHisLastIsFatal) {
+    for (const int layer_action : {17, -1}) {
+        givenLayerAction(layer_action);
+        standIn(kSitting);
+        EXPECT_THAT([&] { stranger_.runFrame(kStep); },
+                    ::testing::ThrowsMessage<common::CFatalError>(::testing::StrEq(
+                        "CStranger::makeDrawDecision - draw motion out of range!")))
+            << layer_action;
+    }
 }
 
 } // namespace

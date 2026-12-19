@@ -145,7 +145,7 @@ void CStranger::process(float delta_time) {
 // jumps are in the air; then he moves, unless sitting still. Steering, his draw and light
 // controls work; his flashlight goes out whenever his selected weapon can't take it. Unless he
 // sits or is hurt his arms play on toward their pose, and steering with no action under way his
-// action button acts.
+// action button acts. Then he is posed. A weapon in his hands may be a gun he aims by hand.
 // The original also eases a share of his guns being drawn in and out, and clears a field, which
 // nothing reads.
 // deferred: each arm's recoil dying away over a fifth of a second, with
@@ -158,7 +158,7 @@ void CStranger::process(float delta_time) {
 //   invincibility first, with CHero::isInvulnerable and the actions that wait on them
 // deferred: the point between his hands, and the other permissions his frame works out (to act
 //   and fire), with the parts of his frame that read them
-// deferred: his turn on the spot blending in and out, with CStranger::updateProceduralAnimation
+// deferred: his turn on the spot blending in and out, with CStranger::updateTurnBlending
 // deferred: his walk speed, and walks the script gives him, with CCharacter::processWalking
 // deferred: the share he looks toward a nearby actor rising and falling, and his turning to use
 //   it, with CHero::tryApproachNearbyActor
@@ -225,7 +225,11 @@ void CStranger::processFrame(float delta_time) {
     if (may_steer && !isBusyWithAction(action_pending_)) {
         handleActionButton();
     }
-    quitNotPorted("CStranger", "updateProceduralAnimation");
+    updateProceduralAnimation();
+    if (weapon_ != nullptr) {
+        quitNotPorted("CStranger", "aiming his gun by hand");
+    }
+    quitNotPorted("CStranger", "updateClothSimulation");
 }
 
 bool CStranger::movesThisFrame() {

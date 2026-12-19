@@ -131,6 +131,8 @@ public:
     [[nodiscard]] float getScaleFactor() const;
     void setScaleFactor(float scale_factor);
     [[nodiscard]] const SPose &getPose() const;
+    // The bone turned to the rotation, as the original writes into its pose.
+    void setBoneRotation(int bone_index, const common::CQuaternion4f &rotation);
     // Where each bone sits on its parent, at the model's size.
     [[nodiscard]] std::span<const common::CVector3f> getBoneOrigins() const;
     // In 24.8 fixed point.

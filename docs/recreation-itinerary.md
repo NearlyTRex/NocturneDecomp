@@ -46,12 +46,12 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 | 25 | Not reached from startup: `core/` (part 3 of 9) | 24 | 278 | 24134 | 64 | 14 | 23.0% | 116 | 14 |
 | 26 | Not reached from startup: `core/` (part 4 of 9) | 17 | 289 | 19797 | 53 | 11 | 18.3% | 135 | 14 |
 | 27 | Not reached from startup: `core/` (part 5 of 9) | 21 | 261 | 17995 | 83 | 18 | 31.8% | 146 | 32 |
-| 28 | Not reached from startup: `core/` (part 6 of 9) | 17 | 297 | 21844 | 65 | 16 | 21.8% | 132 | 27 |
+| 28 | Not reached from startup: `core/` (part 6 of 9) | 17 | 297 | 21844 | 66 | 16 | 22.2% | 132 | 28 |
 | 29 | Not reached from startup: `core/` (part 7 of 9) | 20 | 296 | 26063 | 100 | 17 | 33.7% | 161 | 59 |
-| 30 | Not reached from startup: `core/` (part 8 of 9) | 20 | 300 | 31826 | 52 | 19 | 17.3% | 162 | 24 |
+| 30 | Not reached from startup: `core/` (part 8 of 9) | 20 | 300 | 31826 | 52 | 21 | 17.3% | 162 | 26 |
 | 31 | Not reached from startup: `core/` (part 9 of 9) | 5 | 111 | 10905 | 67 | 14 | 60.3% | 68 | 32 |
 | 32 | Not reached from startup: `wincore/` | 2 | 12 | 521 | 4 | 0 | 33.3% | 3 | 3 |
-| | **All** | | **4487** | **402625** | **1623** | **314** | **36.1%** | **2032** | **558** |
+| | **All** | | **4487** | **402625** | **1624** | **316** | **36.1%** | **2032** | **561** |
 
 ## Step 0: Math value types
 
@@ -7538,7 +7538,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [ ] `countTrianglesFromPolygons` 0x0052a490 (19)
   - [ ] `addInts` 0x0052cc40 (3)
 
-### `core/motion.cpp` (23 functions, 1941 instructions, 19 done, 0 partial)
+### `core/motion.cpp` (23 functions, 1941 instructions, 20 done, 0 partial)
 - class `CMotionController`
   - [x] `load` 0x0052e5d0 (50)
   - [x] `save` 0x0052e670 (50)
@@ -7568,8 +7568,8 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [ ] `frameToMarkerPosition` 0x0052e2b0 (83)
     - BW: [ ] bw1 0x00525020 = bw3 0x004fc930 (logic-change); [ ] bw2 0x00503e60 (logic-change)
   - [x] `jumpToMotionByName` 0x0052ddb0 (17)
-  - [ ] `markerPositionToFrame` 0x0052e3a0 (98)
-    - BW: [ ] bw1 0x00525110 = bw3 0x004fca20 (logic-change); [ ] bw2 0x00503f50 (logic-change)
+  - [x] `markerPositionToFrame` 0x0052e3a0 (98)
+    - BW: [x] bw1 0x00525110 = bw3 0x004fca20 (logic-change); [x] bw2 0x00503f50 (logic-change)
 - class `CMotionList`
   - [x] `load` 0x0052cd70 (332)
     - BW: [x] bw1 0x00523980 = bw3 0x004fb280 (logic-change); [x] bw2 0x00502820 (logic-change)
@@ -8287,7 +8287,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 
 ## Step 30: Not reached from startup: `core/` (part 8 of 9)
 
-### `core/stranger.cpp` (57 functions, 13459 instructions, 11 done, 7 partial)
+### `core/stranger.cpp` (57 functions, 13459 instructions, 11 done, 9 partial)
 - class `CStranger`
   - [~] `ctor` 0x005bb120 (207)
     - deferred: naming the gun's model gat.kfm, with the weapon classes
@@ -8310,10 +8310,15 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [ ] bw1 0x00589f10 (logic-change); [ ] bw2 0x00567430 (logic-change)
   - [ ] `applyArmAimRotation` 0x005c02b0 (398)
     - BW: [ ] bw1 0x0058aab0 = bw2 0x00567fd0 (logic-change)
-  - [ ] `makeDrawDecision` 0x005bfb60 (573)
-    - BW: [ ] bw1 0x0058a360 (logic-change); [ ] bw2 0x00567880 (logic-change)
-  - [ ] `updateProceduralAnimation` 0x005be520 (1297)
-    - BW: [ ] bw1 0x00588ad0 (logic-change); [ ] bw2 0x00565ff0 (logic-change)
+  - [~] `makeDrawDecision` 0x005bfb60 (573)
+    - deferred: BW1 and BW2's, which have more layer actions and states, with a read of their bodies
+    - BW: [x] bw1 0x0058a360 (logic-change); [x] bw2 0x00567880 (logic-change)
+  - [~] `updateProceduralAnimation` 0x005be520 (1297)
+    - deferred: his turn on the spot blended into his pose, with CStranger::updateTurnBlending and CStranger::extractTurnPose
+    - deferred: his head pitched to his right arm's aim while the goggles are on (the decomp's GOGGLE_LOOK: always, where the original did only with his guns drawn and a weapon), with the goggles
+    - deferred: draw_holsters2aimPistols blended into his upper body by the share he looks toward a nearby actor, with CHero::tryApproachNearbyActor
+    - deferred: BW1 and BW2's, whose states differ, with a read of their bodies
+    - BW: [x] bw1 0x00588ad0 (logic-change); [x] bw2 0x00565ff0 (logic-change)
   - [ ] `updateTurnBlending` 0x005bf800 (211)
   - [ ] `computeWeaponAttachXForm` 0x005c07b0 (1497)
     - BW: [ ] bw1 0x0058afe0 (logic-change); [ ] bw2 0x00568500 (logic-change)
@@ -8355,7 +8360,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - deferred: the middle of what his right hand carries, kept the first frame after he takes it up, with the code that carries it
     - deferred: his invincibility and action times running down, and a hurting landing ending his invincibility first, with CHero::isInvulnerable and the actions that wait on them
     - deferred: the point between his hands, and the other permissions his frame works out (to act and fire), with the parts of his frame that read them
-    - deferred: his turn on the spot blending in and out, with CStranger::updateProceduralAnimation
+    - deferred: his turn on the spot blending in and out, with CStranger::updateTurnBlending
     - deferred: his walk speed, and walks the script gives him, with CCharacter::processWalking
     - deferred: the share he looks toward a nearby actor rising and falling, and his turning to use it, with CHero::tryApproachNearbyActor
     - deferred: his aims and turn angle turning with him, with his aiming
@@ -8391,7 +8396,6 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `dtor` 0x005c69c0 (31)
   - [~] `setup` 0x005bb4b0 (232)
     - deferred: his hands as the bones each hand carries at, with getCarryObjToBodyXForm
-    - deferred: posing him as his motion, turn and aim have him, with updateProceduralAnimation
     - deferred: clearing his grab timer, ladder blend, fall speed and goggle sounds, with the steps that read them
     - BW: [ ] bw1 0x00585670 (logic-change); [ ] bw2 0x00562b90 (logic-change)
   - [ ] `getCarryLightIntensity` 0x005be430 (26)
