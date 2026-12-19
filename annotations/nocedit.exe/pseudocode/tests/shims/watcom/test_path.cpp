@@ -208,9 +208,11 @@ NOCTURNE_TEST(a_doubled_separator_or_a_dot_is_no_step) {
     CHECK(Tree::opens(dotted));
 #if !defined(_WIN32)
     // Where case matters the walk spells it out; where it does not, the path as
-    // asked already opens and comes back as it was.
-    CHECK_EQ(doubled, std::string("SYSTEM/nocturne.ini"));
-    CHECK_EQ(dotted, std::string("SYSTEM/nocturne.ini"));
+    // asked already opens and comes back as it was. macOS's filesystem folds
+    // case by default.
+    const bool folds = Tree::opens("system/NOCTURNE.INI");
+    CHECK_EQ(doubled, std::string(folds ? "system//NOCTURNE.INI" : "SYSTEM/nocturne.ini"));
+    CHECK_EQ(dotted, std::string(folds ? "system/./NOCTURNE.INI" : "SYSTEM/nocturne.ini"));
 #endif
 }
 

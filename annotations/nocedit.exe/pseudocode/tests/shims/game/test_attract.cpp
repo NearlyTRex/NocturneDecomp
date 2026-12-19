@@ -48,12 +48,13 @@ NOCTURNE_TEST(the_movie_fires_once_as_the_music_ends) {
 // movie waits for the end of the one now playing.
 NOCTURNE_TEST(a_pass_that_ends_away_from_the_menu_is_let_go) {
     nocturne_attract_set_opening_played(1);
-    nocturne_attract_set_music_duration(0.3f);
-    // Two passes end 0.05s and 0.35s in, both behind the gap; the next ends at
-    // 0.65s, a little after the menu comes back.
-    wait(0.62);
+    nocturne_attract_set_music_duration(0.35f);
+    // Two passes end 0.10s and 0.45s in, both behind the gap; the next ends at
+    // 0.80s, after the menu comes back. A sleep that runs long on a busy
+    // machine has a fifth of a second either side.
+    wait(0.55);
     CHECK_EQ(nocturne_attract_tick(), 0);
-    wait(0.15);
+    wait(0.3);
     CHECK_EQ(nocturne_attract_tick(), 1);
 }
 

@@ -1262,10 +1262,19 @@ static ssize_t host_program_path(char *out, size_t cap) {
     out[len] = '\0';
     return (ssize_t)len;
 #elif defined(__APPLE__)
-    uint32_t size = (uint32_t)cap;
-    if (_NSGetExecutablePath(out, &size) != 0)
+    // It fails rather than truncates, so the whole path is had first and cut
+    // to the buffer here.
+    uint32_t size = 0;
+    _NSGetExecutablePath(nullptr, &size);
+    std::string path(size, '\0');
+    if (_NSGetExecutablePath(path.data(), &size) != 0)
         return -1;
-    return (ssize_t)strlen(out);
+    size_t len = strlen(path.c_str());
+    if (len > cap - 1)
+        len = cap - 1;
+    memcpy(out, path.c_str(), len);
+    out[len] = '\0';
+    return (ssize_t)len;
 #else
     return readlink("/proc/self/exe", out, cap - 1);
 #endif

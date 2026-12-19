@@ -151,12 +151,17 @@ NOCTURNE_TEST(socket_options_are_set_with_winsocks_numbers) {
     // Another level goes through as it is: IPPROTO_IP's TTL.
     CHECK_EQ(g_setsockoptFunc(s, 0, 4, value, 4), 0);
 
-    // A broadcast datagram can now be sent.
+    g_closesocketFunc(s);
+
+    // With it on, a broadcast datagram can be sent: from a socket not bound to
+    // loopback, as the lobby's is not, which macOS will not broadcast from.
+    _SOCKET lobby = g_socketFunc(kAfInet, kSockDgram, 0);
+    CHECK_EQ(g_setsockoptFunc(lobby, kSolSocket, 0x0020, value, 4), 0); // SO_BROADCAST
     SOCKADDR everyone = loopback(port_of(here));
     everyone.sin_addr = (int)inet_addr("255.255.255.255");
     char ping[] = "x";
-    CHECK(g_sendtoFunc(s, ping, 1, 0, &everyone, (int)sizeof(everyone)) >= 0);
-    g_closesocketFunc(s);
+    CHECK(g_sendtoFunc(lobby, ping, 1, 0, &everyone, (int)sizeof(everyone)) >= 0);
+    g_closesocketFunc(lobby);
 }
 
 // A stream connection end to end: listen, connect, accept, send, receive, shut.
