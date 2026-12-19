@@ -16,11 +16,9 @@ namespace nocturne::core {
 
 namespace {
 
-using stranger::kBackUpState;
+using stranger::EStrangerState;
 using stranger::kNoAction;
 using stranger::kPickUpAction;
-using stranger::kRunState;
-using stranger::kWalkState;
 
 // The signals his motions give.
 constexpr int kLeftStepSignal = 1;
@@ -63,7 +61,7 @@ constexpr std::string_view kFallSound = "fall-1.wav";
 } // namespace
 
 // The original ends the loop once the time left is no more than none, so a NaN ends it too.
-// deferred: BW1's state numbers, its run state 4, with the Stranger's BW1 states
+// deferred: the rest of BW1's, whose body is longer, with a read of it
 // deferred: the editor's warnings when the action waiting isn't the one a signal ends, or a door
 //   or object to pick up is gone, with editor tools the actor classes reach
 // deferred: an object picked up into the inventory taking the action waiting, and one carried
@@ -145,11 +143,10 @@ void CStranger::stepWith(int foot_bone) {
     if (!isOnGround()) {
         return;
     }
-    const CDeformableModelInstance &model = getModel();
-    if (static_cast<double>(model.getStateBlendWeight(kRunState)) > kStepping) {
+    if (static_cast<double>(stateBlendWeight(EStrangerState::kRun)) > kStepping) {
         static_cast<void>(processFootstepAtOffset(foot, kRunStepVolume));
-    } else if (static_cast<double>(model.getStateBlendWeight(kWalkState)) > kStepping ||
-               static_cast<double>(model.getStateBlendWeight(kBackUpState)) > kStepping) {
+    } else if (static_cast<double>(stateBlendWeight(EStrangerState::kWalk)) > kStepping ||
+               static_cast<double>(stateBlendWeight(EStrangerState::kBackUp)) > kStepping) {
         static_cast<void>(processFootstepAtOffset(foot, kStepVolume));
     }
 }

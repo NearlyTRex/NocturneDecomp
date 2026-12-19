@@ -48,10 +48,10 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 | 27 | Not reached from startup: `core/` (part 5 of 9) | 21 | 261 | 17995 | 83 | 18 | 31.8% | 146 | 32 |
 | 28 | Not reached from startup: `core/` (part 6 of 9) | 17 | 297 | 21844 | 66 | 16 | 22.2% | 132 | 28 |
 | 29 | Not reached from startup: `core/` (part 7 of 9) | 20 | 296 | 26063 | 100 | 17 | 33.7% | 161 | 59 |
-| 30 | Not reached from startup: `core/` (part 8 of 9) | 20 | 300 | 31826 | 52 | 22 | 17.3% | 162 | 27 |
+| 30 | Not reached from startup: `core/` (part 8 of 9) | 20 | 300 | 31826 | 54 | 20 | 18.0% | 162 | 27 |
 | 31 | Not reached from startup: `core/` (part 9 of 9) | 5 | 111 | 10905 | 67 | 14 | 60.3% | 68 | 32 |
 | 32 | Not reached from startup: `wincore/` | 2 | 12 | 521 | 4 | 0 | 33.3% | 3 | 3 |
-| | **All** | | **4487** | **402625** | **1626** | **317** | **36.2%** | **2032** | **562** |
+| | **All** | | **4487** | **402625** | **1628** | **315** | **36.2%** | **2032** | **562** |
 
 ## Step 0: Math value types
 
@@ -8285,7 +8285,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 
 ## Step 30: Not reached from startup: `core/` (part 8 of 9)
 
-### `core/stranger.cpp` (57 functions, 13459 instructions, 11 done, 10 partial)
+### `core/stranger.cpp` (57 functions, 13459 instructions, 13 done, 8 partial)
 - class `CStranger`
   - [~] `ctor` 0x005bb120 (207)
     - deferred: naming the gun's model gat.kfm, with the weapon classes
@@ -8297,7 +8297,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [ ] `dropRightHandObject` 0x005c1f80 (22)
     - BW: [ ] bw2 0x0056a1e0 (operand-change)
   - [~] `processMotionEvents` 0x005bdd20 (482)
-    - deferred: BW1's state numbers, its run state 4, with the Stranger's BW1 states
+    - deferred: the rest of BW1's, whose body is longer, with a read of it
     - deferred: the editor's warnings when the action waiting isn't the one a signal ends, or a door or object to pick up is gone, with editor tools the actor classes reach
     - deferred: an object picked up into the inventory taking the action waiting, and one carried in hand its layer action, with CHero::executeObjectPickup
     - deferred: blood a fifth of a kick's blow, and the kick's sound, for a kick that does harm, with CGore::spawnBloodBurst and the gore the actor classes reach
@@ -8309,13 +8309,13 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [ ] `applyArmAimRotation` 0x005c02b0 (398)
     - BW: [ ] bw1 0x0058aab0 = bw2 0x00567fd0 (logic-change)
   - [~] `makeDrawDecision` 0x005bfb60 (573)
-    - deferred: BW1 and BW2's, which have more layer actions and states, with a read of their bodies
+    - deferred: BW1 and BW2's, which have more layer actions, with a read of their bodies
     - BW: [x] bw1 0x0058a360 (logic-change); [x] bw2 0x00567880 (logic-change)
   - [~] `updateProceduralAnimation` 0x005be520 (1297)
     - deferred: his turn on the spot blended into his pose, with CStranger::updateTurnBlending and CStranger::extractTurnPose
     - deferred: his head pitched to his right arm's aim while the goggles are on (the decomp's GOGGLE_LOOK: always, where the original did only with his guns drawn and a weapon), with the goggles
     - deferred: draw_holsters2aimPistols blended into his upper body by the share he looks toward a nearby actor, with CHero::tryApproachNearbyActor
-    - deferred: BW1 and BW2's, whose states differ, with a read of their bodies
+    - deferred: BW1 and BW2's, which are longer, with a read of their bodies
     - BW: [x] bw1 0x00588ad0 (logic-change); [x] bw2 0x00565ff0 (logic-change)
   - [ ] `updateTurnBlending` 0x005bf800 (211)
   - [ ] `computeWeaponAttachXForm` 0x005c07b0 (1497)
@@ -8349,8 +8349,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [x] bw1 0x00591120 (logic-change); [x] bw2 0x0056e4d0 (logic-change)
   - [ ] `handleFireButton` 0x005c5f10 (206)
     - BW: [ ] bw1 0x005914a0 (logic-change); [ ] bw2 0x0056e850 (operand-change)
-  - [~] `updateClothSimulation` 0x005c6220 (274)
-    - deferred: BW1 and BW2's, whose ladder states differ, with a read of their bodies
+  - [x] `updateClothSimulation` 0x005c6220 (274)
     - BW: [x] bw1 0x005917b0 (operand-change); [x] bw2 0x0056eb60 (operand-change)
   - [ ] `processWeaponTick` 0x005c6590 (53)
   - [~] `processFrame` 0x005bb960 (2235)
@@ -8365,10 +8364,9 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - deferred: his walk speed, and walks the script gives him, with CCharacter::processWalking
     - deferred: the share he looks toward a nearby actor rising and falling, and his turning to use it, with CHero::tryApproachNearbyActor
     - deferred: his aims and turn angle turning with him, with his aiming
-    - deferred: BW1 and BW2's frames, whose permissions and states differ, with a read of their bodies
+    - deferred: BW1 and BW2's frames, whose permissions differ, and BW1's running and walking strafes, with a read of their bodies
     - BW: [x] bw1 0x00585b00 (logic-change); [x] bw2 0x00563060 (logic-change)
-  - [~] `process` 0x005bb830 (61)
-    - deferred: BW1's states, numbered 11 higher, with a read of its STRANGER.SKL
+  - [x] `process` 0x005bb830 (61)
     - BW: [x] bw1 0x00585a10 (operand-change)
   - [x] `setPositionAndOrientation` 0x005bfb10 (27)
     - BW: [x] bw1 0x0058a320 = bw2 0x00567840 (logic-change)

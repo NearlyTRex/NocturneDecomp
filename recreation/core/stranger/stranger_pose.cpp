@@ -24,6 +24,7 @@ namespace nocturne::core {
 namespace {
 
 using common::CExtendedFloat;
+using stranger::EStrangerState;
 using stranger::kStandPose;
 
 // A layer action blended by no more than this is left off, as a double.
@@ -31,9 +32,9 @@ constexpr double kLeastLayerBlend = 0.0001;
 // The states he turns toward what he reaches for in: picking up and putting down at his waist, a
 // crate, and pulling a lever.
 constexpr auto kReachingStates = std::to_array(
-    {stranger::kPickUpState, stranger::kPickUpWaistState, stranger::kPutDownWaistState,
-     stranger::kPickUpCrateState, stranger::kPickUpCrateShelfState, stranger::kPutDownCrateState,
-     stranger::kPutDownCrateShelfState, stranger::kPullLeverState});
+    {EStrangerState::kPickUp, EStrangerState::kPickUpWaist, EStrangerState::kPutDownWaist,
+     EStrangerState::kPickUpCrate, EStrangerState::kPickUpCrateShelf, EStrangerState::kPutDownCrate,
+     EStrangerState::kPutDownCrateShelf, EStrangerState::kPullLever});
 // The layer actions his upper body turns to his right arm's aim in.
 constexpr auto kAimingLayerActions = std::to_array(
     {stranger::kCoatPocketToAimShotgunLayerAction,
@@ -96,7 +97,7 @@ bool inSpan(std::span<const SLayerSpan> spans, int layer_action, float through) 
 //   goggles
 // deferred: draw_holsters2aimPistols blended into his upper body by the share he looks toward a
 //   nearby actor, with CHero::tryApproachNearbyActor
-// deferred: BW1 and BW2's, whose states differ, with a read of their bodies
+// deferred: BW1 and BW2's, which are longer, with a read of their bodies
 // nocedit 0x005be520
 // nocturne 0x005384d0
 // bw1 0x00588ad0
@@ -105,7 +106,7 @@ void CStranger::updateProceduralAnimation() {
     CDeformableModelInstance &model = getModel();
     model.updateAnimation();
     makeDrawDecision();
-    if (std::ranges::contains(kReachingStates, model.getCurrentMotion().state_index)) {
+    if (std::ranges::contains(kReachingStates, currentState())) {
         quitNotPorted("CStranger", "turning toward what he reaches for");
     }
 }
@@ -115,7 +116,7 @@ void CStranger::updateProceduralAnimation() {
 // the x87's precision. A NaN blend is left off. Over his spine1 and the bones below it. Reaching
 // his holsters, his hands turn with his forearms as far as he is through it.
 // An index past his last is fatal.
-// deferred: BW1 and BW2's, which have more layer actions and states, with a read of their bodies
+// deferred: BW1 and BW2's, which have more layer actions, with a read of their bodies
 // nocedit 0x005bfb60
 // nocturne 0x00539b10
 // bw1 0x0058a360
@@ -134,13 +135,11 @@ void CStranger::makeDrawDecision() {
     if (action.to_pose == kStandPose) {
         weight = static_cast<float>((1.0 - through) * weight);
     }
-    CDeformableModelInstance &model = getModel();
-    const float dying = model.getStateBlendWeight(stranger::kDieState) +
-                        model.getStateBlendWeight(stranger::kDeadState);
-    const float hurt = model.getStateBlendWeight(stranger::kHurtState) + dying;
+    const float dying =
+        stateBlendWeight(EStrangerState::kDie) + stateBlendWeight(EStrangerState::kDead);
+    const float hurt = stateBlendWeight(EStrangerState::kHurt) + dying;
     const CExtendedFloat taken =
-        CExtendedFloat(model.getStateBlendWeight(stranger::kGetGrabbedState)) +
-        CExtendedFloat(hurt);
+        CExtendedFloat(stateBlendWeight(EStrangerState::kGetGrabbed)) + CExtendedFloat(hurt);
     weight = ((CExtendedFloat(1.0) - taken) * CExtendedFloat(weight)).toFloat();
     weight = std::max(weight, 0.0F);
     if (!(weight > kLeastLayerBlend)) {
@@ -156,6 +155,7 @@ void CStranger::makeDrawDecision() {
     if (std::ranges::contains(kAimingLayerActions, index)) {
         quitNotPorted("CStranger", "turning his upper body to his aim");
     }
+    CDeformableModelInstance &model = getModel();
     const int motion = model.getMotionList()->findMotionIndex(action.motion_name, true);
     model.blendMotion(motion, model.markerPositionToFrame(motion, through), weight, bones_.spine1,
                       blendWeightCallback);
@@ -173,7 +173,6 @@ void CStranger::makeDrawDecision() {
 
 // Only his first cloth, his coat, and only while he isn't dead. The pocket's points are held or
 // let go after the sleeves', so the one they share is held by either only as the pocket's is.
-// deferred: BW1 and BW2's, whose ladder states differ, with a read of their bodies
 // nocedit 0x005c6220
 // nocturne 0x005402f0
 // bw1 0x005917b0
@@ -204,10 +203,10 @@ void CStranger::updateClothSimulation() {
     hold(kLeftSleeve, kLeftForearm, sleeves_held);
     hold(kRightSleeve, kRightForearm, sleeves_held);
     hold(kPocket, kLeftForearm, pocket_held);
-    const int state = getModel().getCurrentMotion().state_index;
-    if (state == stranger::kLadderUpState) {
+    const EStrangerState state = currentState();
+    if (state == EStrangerState::kLadderUp) {
         coat.setWindVelocity({.z = -kClimbingWind});
-    } else if (state == stranger::kLadderDownState) {
+    } else if (state == EStrangerState::kLadderDown) {
         coat.setWindVelocity({.z = kClimbingWind});
     }
 }

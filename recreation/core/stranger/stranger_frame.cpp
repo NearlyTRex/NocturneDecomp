@@ -26,38 +26,12 @@ namespace nocturne::core {
 namespace {
 
 using common::CExtendedFloat;
-using stranger::kBackUpState;
-using stranger::kDeadState;
-using stranger::kDieState;
-using stranger::kFallEndHurtState;
-using stranger::kFallEndSplatState;
-using stranger::kFallEndState;
-using stranger::kFallingState;
-using stranger::kHurtState;
+using stranger::EStrangerState;
 using stranger::kMeleeAction;
 using stranger::kOpenDoorAction;
-using stranger::kOpenDoorSlideLeftState;
-using stranger::kOpenDoorSlideRightState;
-using stranger::kOpenDoorState;
 using stranger::kPickUpAction;
-using stranger::kPickUpCrateState;
-using stranger::kPutDownCrateState;
-using stranger::kRummageState;
-using stranger::kRunJumpEndState;
-using stranger::kRunJumpLandState;
-using stranger::kRunJumpMiddleState;
-using stranger::kRunJumpStartState;
-using stranger::kRunState;
-using stranger::kSittingState;
-using stranger::kStandJumpEndState;
-using stranger::kStandJumpLandState;
-using stranger::kStandJumpMiddleState;
-using stranger::kStandJumpStartState;
-using stranger::kStandState;
-using stranger::kStrafeLeftState;
-using stranger::kStrafeRightState;
 using stranger::kTakeUpLayerAction;
-using stranger::kWalkState;
+using enum stranger::EStrangerState;
 
 // A finer motion's frame step, of the whole.
 constexpr float kQuarter = 0.25F;
@@ -100,9 +74,9 @@ constexpr float kLandingLoudness = 0.025F;
 constexpr std::string_view kSplatSound = "fall-?.wav";
 
 // His jumps, falls, pick-ups and put-downs but at a shelf, and his rummaging.
-bool takesQuarterSteps(int state) {
-    return (state >= kRunJumpStartState && state <= kPickUpCrateState) ||
-           state == kPutDownCrateState || state == kRummageState;
+bool takesQuarterSteps(EStrangerState state) {
+    return (state >= kRunJumpStart && state <= kPickUpCrate) || state == kPutDownCrate ||
+           state == kRummage;
 }
 
 // Stashing in his inventory, placing, tossing or putting something down, or attacking hand to
@@ -118,7 +92,6 @@ bool isBusyWithAction(int action) {
 
 // Once his character's frame lets him move, his frame is taken in quarters while he attacks hand
 // to hand or is in a finer motion, then the game's step is put back as it was.
-// deferred: BW1's states, numbered 11 higher, with a read of its STRANGER.SKL
 // nocedit 0x005bb830
 // nocturne 0x005357d0
 // bw1 0x00585a10
@@ -130,8 +103,7 @@ void CStranger::process(float delta_time) {
     CGame &game = classes_.getGame();
     const float game_step = game.getDeltaTimeFloat();
     float step = delta_time;
-    if (action_pending_ == kMeleeAction ||
-        takesQuarterSteps(getModel().getCurrentMotion().state_index)) {
+    if (action_pending_ == kMeleeAction || takesQuarterSteps(currentState())) {
         step = delta_time * kQuarter;
         processFrame(step);
         processFrame(step);
@@ -169,8 +141,8 @@ void CStranger::process(float delta_time) {
 // deferred: the share he looks toward a nearby actor rising and falling, and his turning to use
 //   it, with CHero::tryApproachNearbyActor
 // deferred: his aims and turn angle turning with him, with his aiming
-// deferred: BW1 and BW2's frames, whose permissions and states differ, with a read of their
-//   bodies
+// deferred: BW1 and BW2's frames, whose permissions differ, and BW1's running and walking strafes,
+//   with a read of their bodies
 // nocedit 0x005bb960
 // nocturne 0x00535900
 // bw1 0x00585b00
@@ -183,8 +155,8 @@ void CStranger::processFrame(float delta_time) {
     processMotionEvents(delta_time);
     const bool may_steer = maySteer();
     const float turn_speed = delta_time * kTurnRate;
-    const int state = model.getCurrentMotion().state_index;
-    if (state == kStrafeLeftState || state == kStrafeRightState) {
+    const EStrangerState state = currentState();
+    if (state == kStrafeLeft || state == kStrafeRight) {
         common::CVector3f root = model.getAccumulatedRootMotion();
         root.x *= kStrafeStepScale;
         model.setAccumulatedRootMotion(root);
@@ -202,15 +174,15 @@ void CStranger::processFrame(float delta_time) {
         quitNotPorted("CStranger", "pushing a box");
     }
     if (may_steer) {
-        if (state <= kStrafeRightState) {
+        if (state <= kStrafeRight) {
             if (isOnGround()) {
                 steerByControls(delta_time, turn_speed);
             }
-        } else if (state >= kRunJumpStartState && state <= kStandJumpEndState) {
+        } else if (state >= kRunJumpStart && state <= kStandJumpEnd) {
             leaveGround();
         }
     }
-    if (model.getCurrentMotion().state_index == kRummageState &&
+    if (currentState() == kRummage &&
         castToClassHash(getObjectToPickUp(), CAmmoBox::kType.name_hash) != nullptr) {
         quitNotPorted("CAmmoBox", "openBox");
     }
@@ -241,7 +213,7 @@ void CStranger::processFrame(float delta_time) {
 }
 
 bool CStranger::movesThisFrame() {
-    return !isInState(kSittingState) || getStandingPlatform() != nullptr ||
+    return !isInState(kSitting) || getStandingPlatform() != nullptr ||
            std::islessgreater(getLocation().position.y, getGroundHeight());
 }
 
@@ -252,7 +224,7 @@ bool CStranger::movesThisFrame() {
 // The original also adds a pushed velocity, which its turn blending has always just cleared.
 void CStranger::moveForFrame(float delta_time) {
     CDeformableModelInstance &model = getModel();
-    const int state = model.getCurrentMotion().state_index;
+    const EStrangerState state = currentState();
     const common::CVector3f &root = model.getAccumulatedRootMotion();
     const common::CVector3f &delta = getPositionDelta();
     common::CVector3f move{.x = root.x + delta.x, .y = root.y + delta.y, .z = root.z + delta.z};
@@ -262,45 +234,45 @@ void CStranger::moveForFrame(float delta_time) {
     const float run_jump_step = kRunJumpSpeed * delta_time;
     const float gravity_step = delta_time * kGravity;
     switch (state) {
-    case kRunJumpStartState:
+    case kRunJumpStart:
         move = {.x = 0.0F, .y = 0.0F, .z = run_jump_step};
         jump_speed_ = kRunJumpSpeed;
         airborne_time_ = 0.0F;
         break;
-    case kRunJumpMiddleState:
+    case kRunJumpMiddle:
         move = {.x = 0.0F, .y = 0.0F, .z = run_jump_step};
         jump_speed_ = kRunJumpSpeed;
         airborne_time_ = 0.0F;
         velocity.y -= gravity_step;
         break;
-    case kRunJumpLandState:
+    case kRunJumpLand:
         descend(kRunJumpDeceleration, delta_time, move, velocity);
         break;
-    case kRunJumpEndState:
+    case kRunJumpEnd:
         move = {.x = 0.0F, .y = 0.0F, .z = run_jump_step};
         break;
-    case kStandJumpStartState:
+    case kStandJumpStart:
         airborne_time_ = 0.0F;
         jump_speed_ = kStandJumpSpeed;
         break;
-    case kStandJumpMiddleState:
+    case kStandJumpMiddle:
         move = {.x = 0.0F, .y = 0.0F, .z = kStandJumpSpeed * delta_time};
         jump_speed_ = kStandJumpSpeed;
         airborne_time_ = 0.0F;
         velocity.y -= gravity_step;
         break;
-    case kStandJumpLandState:
+    case kStandJumpLand:
         descend(kStandJumpDeceleration, delta_time, move, velocity);
         break;
-    case kStandJumpEndState:
+    case kStandJumpEnd:
         move.y = 0.0F;
         break;
-    case kFallingState:
+    case kFalling:
         move = {};
         airborne_time_ = kLongAirborne;
         velocity.y -= gravity_step;
         break;
-    case kFallEndState:
+    case kFallEnd:
         move = {};
         velocity.y -= gravity_step;
         break;
@@ -318,8 +290,7 @@ void CStranger::moveForFrame(float delta_time) {
           CExtendedFloat(getGroundHeight()) + CExtendedFloat(kLandingHeight))) {
         touchGround();
     }
-    if ((state == kFallingState || state == kRunJumpLandState || state == kStandJumpLandState) &&
-        isOnGround()) {
+    if ((state == kFalling || state == kRunJumpLand || state == kStandJumpLand) && isOnGround()) {
         land(state);
     }
     if (isOnGround()) {
@@ -327,10 +298,10 @@ void CStranger::moveForFrame(float delta_time) {
         return;
     }
     airborne_time_ += delta_time;
-    const float airborne_limit = state == kRunState ? kRunAirborneLimit : kAirborneLimit;
+    const float airborne_limit = state == kRun ? kRunAirborneLimit : kAirborneLimit;
     if (airborne_limit < airborne_time_ || !(fall_speed_ >= -kFallingSpeed)) {
-        if (state != kFallingState) {
-            model.setDesiredState(kFallingState, true);
+        if (state != kFalling) {
+            setDesiredState(kFalling, true);
         }
         leaveGround();
     }
@@ -347,7 +318,7 @@ void CStranger::descend(float deceleration, float delta_time, common::CVector3f 
     velocity.y -= delta_time * kGravity;
     if (jump_speed_ < 0.0F) {
         jump_speed_ = 0.0F;
-        getModel().setDesiredState(kFallingState, true);
+        setDesiredState(kFalling, true);
     }
 }
 
@@ -359,17 +330,16 @@ void CStranger::descend(float deceleration, float delta_time, common::CVector3f 
 // was spent on (the decomp's NOCTURNE_AUTHENTIC_FATAL_FALL_HEAL). A fall his damage handling
 // takes all the harm from, as god mode or a script allowing no damage does, is not fatal, where
 // the original's still was (the decomp's NOCTURNE_AUTHENTIC_GOD_MODE_FALL).
-void CStranger::land(int state) {
-    CDeformableModelInstance &model = getModel();
+void CStranger::land(EStrangerState state) {
     const float fall = -fall_speed_;
     if (!(fall >= kFallingSpeed)) {
-        int landing = kFallEndState;
-        if (state == kStandJumpLandState) {
-            landing = kStandJumpEndState;
-        } else if (state == kRunJumpLandState) {
-            landing = kRunJumpEndState;
+        EStrangerState landing = kFallEnd;
+        if (state == kStandJumpLand) {
+            landing = kStandJumpEnd;
+        } else if (state == kRunJumpLand) {
+            landing = kRunJumpEnd;
         }
-        model.setDesiredState(landing, true);
+        setDesiredState(landing, true);
     } else {
         SDamageInfo damage;
         damage.damage_amount = ((CExtendedFloat(fall) - CExtendedFloat(kFallingSpeed)) *
@@ -386,12 +356,12 @@ void CStranger::land(int state) {
             fatal = false;
         }
         if (getHitPoints() <= 0.0F || fatal) {
-            model.setDesiredState(kFallEndSplatState, true);
+            setDesiredState(kFallEndSplat, true);
             std::string sound(kSplatSound);
             static_cast<void>(playSound(sound.data()));
             return;
         }
-        model.setDesiredState(kFallEndHurtState, true);
+        setDesiredState(kFallEndHurt, true);
     }
     const float volume =
         (CExtendedFloat(fall) * CExtendedFloat(kLandingLoudness) + CExtendedFloat(1.0)).toFloat();
@@ -405,51 +375,65 @@ bool CStranger::maySteer() {
     if (isHurtOrDead()) {
         return false;
     }
-    if (isInState(kOpenDoorState) || isInState(kOpenDoorSlideLeftState) ||
-        isInState(kOpenDoorSlideRightState) || action_pending_ == kOpenDoorAction ||
-        getDoorToOpen() != nullptr) {
+    if (isInState(kOpenDoor) || isInState(kOpenDoorSlideLeft) || isInState(kOpenDoorSlideRight) ||
+        action_pending_ == kOpenDoorAction || getDoorToOpen() != nullptr) {
         return false;
     }
-    return !isInState(kSittingState);
+    return !isInState(kSitting);
 }
 
 bool CStranger::mayWield() {
-    return !isHurtOrDead() && !isInState(kSittingState);
+    return !isHurtOrDead() && !isInState(kSitting);
 }
 
 bool CStranger::isHurtOrDead() {
-    return isInState(kHurtState) || isInState(kDieState) || isInState(kDeadState) ||
-           getHitPoints() <= 0.0F;
+    return isInState(kHurt) || isInState(kDie) || isInState(kDead) || getHitPoints() <= 0.0F;
 }
 
-bool CStranger::isInState(int state_index) {
-    return !(getModel().getStateBlendWeight(state_index) <= 0.0F);
+bool CStranger::isInState(EStrangerState state) {
+    return !(stateBlendWeight(state) <= 0.0F);
+}
+
+int CStranger::stateIndex(EStrangerState state) const {
+    return state_indices_.at(static_cast<std::size_t>(state));
+}
+
+EStrangerState CStranger::currentState() {
+    const int current = getModel().getCurrentMotion().state_index;
+    return static_cast<EStrangerState>(std::ranges::find(state_indices_, current) -
+                                       state_indices_.begin());
+}
+
+float CStranger::stateBlendWeight(EStrangerState state) {
+    return getModel().getStateBlendWeight(stateIndex(state));
+}
+
+void CStranger::setDesiredState(EStrangerState state, bool force_immediate) {
+    getModel().setDesiredState(stateIndex(state), force_immediate);
 }
 
 // Each share of the motion's strafe is stored as a float as it is added; the rest is held at the
 // x87's precision until it moves him. A NaN strafe strafes left.
 void CStranger::steerByControls(float delta_time, float turn_speed) {
-    CDeformableModelInstance &model = getModel();
-    const int current = model.getCurrentMotion().state_index;
+    const EStrangerState current = currentState();
     const SPlayerInput &input = getPlayerInput();
     const SPlayerActionState &action = input.action_state;
-    int move = kStandState;
+    EStrangerState move = kStand;
     if (action.walk) {
-        move = action.run ? kRunState : kWalkState;
+        move = action.run ? kRun : kWalk;
     } else if (action.backup) {
-        move = kBackUpState;
+        move = kBackUp;
     } else if (!(static_cast<double>(input.strafe_speed) >= -kStrafeDeadZone)) {
-        move = kStrafeLeftState;
+        move = kStrafeLeft;
     } else if (static_cast<double>(input.strafe_speed) > kStrafeDeadZone) {
-        move = kStrafeRightState;
+        move = kStrafeRight;
     }
-    const float walk_share = model.getStateBlendWeight(kWalkState) * kWalkStrafe;
-    const float run_share =
-        (CExtendedFloat(model.getStateBlendWeight(kRunState)) * CExtendedFloat(kRunStrafe) +
-         CExtendedFloat(walk_share))
-            .toFloat();
+    const float walk_share = stateBlendWeight(kWalk) * kWalkStrafe;
+    const float run_share = (CExtendedFloat(stateBlendWeight(kRun)) * CExtendedFloat(kRunStrafe) +
+                             CExtendedFloat(walk_share))
+                                .toFloat();
     const CExtendedFloat strafe_scale =
-        CExtendedFloat(model.getStateBlendWeight(kBackUpState)) * CExtendedFloat(kBackUpStrafe) +
+        CExtendedFloat(stateBlendWeight(kBackUp)) * CExtendedFloat(kBackUpStrafe) +
         CExtendedFloat(run_share);
     setTurnAngleAccumulator(input.turn_speed * turn_speed);
     common::CVector3f delta = getPositionDelta();
@@ -459,10 +443,10 @@ void CStranger::steerByControls(float delta_time, float turn_speed) {
     setPositionDelta(delta);
     if (action.jump && getLayerActionIndex() != kTakeUpLayerAction) {
         leaveGround();
-        move = current == kRunState ? kRunJumpStartState : kStandJumpStartState;
+        move = current == kRun ? kRunJumpStart : kStandJumpStart;
     }
     if (move != current) {
-        model.setDesiredState(move, true);
+        setDesiredState(move, true);
     }
     if (action.use_item) {
         quitNotPorted("CHero", "tryUseSelectedItem");

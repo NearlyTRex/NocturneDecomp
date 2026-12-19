@@ -1,49 +1,132 @@
 #pragma once
 
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <string_view>
+
 namespace nocturne::core::stranger {
 
-// His states, as STRANGER.SKL numbers them.
-constexpr int kStandState = 0;
-constexpr int kWalkState = 1;
-constexpr int kBackUpState = 2;
-constexpr int kRunState = 3;
-constexpr int kStrafeLeftState = 4;
-constexpr int kStrafeRightState = 5;
-// His jumps: the start, the rise, the descent he lands from, and the landing.
-constexpr int kRunJumpStartState = 7;
-constexpr int kRunJumpMiddleState = 8;
-constexpr int kRunJumpLandState = 9;
-constexpr int kRunJumpEndState = 10;
-constexpr int kStandJumpStartState = 11;
-constexpr int kStandJumpMiddleState = 12;
-constexpr int kStandJumpLandState = 13;
-// The last state of his jumps, all off the ground.
-constexpr int kStandJumpEndState = 14;
-// A fall, and its landing: softly, hurt, or dead.
-constexpr int kFallingState = 15;
-constexpr int kFallEndState = 16;
-constexpr int kFallEndHurtState = 17;
-constexpr int kFallEndSplatState = 18;
-// His pick-ups and put-downs: from the ground, at his waist, and of a crate, from a shelf too.
-constexpr int kPickUpState = 19;
-constexpr int kPickUpWaistState = 21;
-constexpr int kPutDownWaistState = 22;
-constexpr int kPickUpCrateState = 23;
-constexpr int kPickUpCrateShelfState = 24;
-constexpr int kPutDownCrateState = 25;
-constexpr int kPutDownCrateShelfState = 26;
-constexpr int kRummageState = 27;
-constexpr int kOpenDoorState = 28;
-constexpr int kOpenDoorSlideLeftState = 29;
-constexpr int kOpenDoorSlideRightState = 30;
-constexpr int kPullLeverState = 31;
-constexpr int kGetGrabbedState = 34;
-constexpr int kHurtState = 36;
-constexpr int kDieState = 40;
-constexpr int kDeadState = 41;
-constexpr int kLadderUpState = 42;
-constexpr int kLadderDownState = 43;
-constexpr int kSittingState = 46;
+// His states, in Nocturne's STRANGER.SKL's order. A skeleton numbers them its own way: BW1's puts
+// running and walking strafes after his back-up and door pushes and pulls after his door
+// slides, so they are found by name. The order is kept for the runs of states his code
+// takes together, as his jumps.
+enum class EStrangerState : std::uint8_t {
+    kStand,
+    kWalk,
+    kBackUp,
+    kRun,
+    kStrafeLeft,
+    kStrafeRight,
+    kPush,
+    // His jumps: the start, the rise, the descent he lands from, and the landing.
+    kRunJumpStart,
+    kRunJumpMiddle,
+    kRunJumpLand,
+    kRunJumpEnd,
+    kStandJumpStart,
+    kStandJumpMiddle,
+    kStandJumpLand,
+    kStandJumpEnd,
+    // A fall, and its landing: softly, hurt, or dead.
+    kFalling,
+    kFallEnd,
+    kFallEndHurt,
+    kFallEndSplat,
+    // His pick-ups and put-downs: from the ground, at his waist, and of a crate, from a shelf too.
+    kPickUp,
+    kPutDown,
+    kPickUpWaist,
+    kPutDownWaist,
+    kPickUpCrate,
+    kPickUpCrateShelf,
+    kPutDownCrate,
+    kPutDownCrateShelf,
+    kRummage,
+    kOpenDoor,
+    kOpenDoorSlideLeft,
+    kOpenDoorSlideRight,
+    kPullLever,
+    kGetGrabbedFront,
+    kGetGrabbedBack,
+    kGetGrabbed,
+    kEscapeGrab,
+    kHurt,
+    kDie1,
+    kDie2,
+    kDieDrown,
+    kDie,
+    kDead,
+    kLadderUp,
+    kLadderDown,
+    kAxePickUpWall,
+    kAxeSwing,
+    kSitting,
+    kDumbWaiterUp,
+    kDumbWaiterDown,
+    kManhole,
+    kSitGesture1,
+    kSitGesture2,
+    kSitGesture3,
+    // A state of his skeleton's that isn't one of these.
+    kOther,
+};
+
+// The names his skeleton gives his states, in their order.
+constexpr auto kStateNames = std::to_array<std::string_view>({"STAND",
+                                                              "WALK",
+                                                              "BACKUP",
+                                                              "RUN",
+                                                              "STRAFE_L",
+                                                              "STRAFE_R",
+                                                              "PUSH",
+                                                              "RUNJUMPSTART",
+                                                              "RUNJUMPMIDDLE",
+                                                              "RUNJUMPLAND",
+                                                              "RUNJUMPEND",
+                                                              "STANDJUMPSTART",
+                                                              "STANDJUMPMIDDLE",
+                                                              "STANDJUMPLAND",
+                                                              "STANDJUMPEND",
+                                                              "FALLING",
+                                                              "FALLEND",
+                                                              "FALLEND_HURT",
+                                                              "FALLEND_SPLAT",
+                                                              "PICKUP",
+                                                              "PUTDOWN",
+                                                              "PICKUP_WAIST",
+                                                              "PUTDOWN_WAIST",
+                                                              "PICKUP_CRATE",
+                                                              "PICKUP_CRATE_SHELF",
+                                                              "PUTDOWN_CRATE",
+                                                              "PUTDOWN_CRATE_SHELF",
+                                                              "RUMMAGE",
+                                                              "OPEN_DOOR",
+                                                              "OPEN_DOOR_SLIDE_LEFT",
+                                                              "OPEN_DOOR_SLIDE_RIGHT",
+                                                              "PULL_LEVER",
+                                                              "GETGRABBED_FRONT",
+                                                              "GETGRABBED_BACK",
+                                                              "GETGRABBED",
+                                                              "ESCAPEGRAB",
+                                                              "HURT",
+                                                              "DIE_1",
+                                                              "DIE_2",
+                                                              "DIE_DROWN",
+                                                              "DIE",
+                                                              "DEAD",
+                                                              "LADDER_UP",
+                                                              "LADDER_DOWN",
+                                                              "AXEPICKUPWALL",
+                                                              "AXESWING",
+                                                              "SITTING",
+                                                              "DUMBWAITER_UP",
+                                                              "DUMBWAITER_DOWN",
+                                                              "MANHOLE",
+                                                              "SITGES1",
+                                                              "SITGES2",
+                                                              "SITGES3"});
+static_assert(kStateNames.size() == static_cast<std::size_t>(EStrangerState::kOther));
 
 // The actions that wait on a motion's signal, and none.
 constexpr int kNoAction = 0;

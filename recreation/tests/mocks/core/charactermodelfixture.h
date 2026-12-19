@@ -72,7 +72,7 @@ protected:
             root_lines += "0,0,0\n";
         }
         // State 0 is S, unless the first motion takes it; each motion after it is in a state of
-        // its own name.
+        // its own, named as state_names_ has it.
         const int first_state = first_motion_in_state_zero_ ? 0 : 1;
         std::string motion_lines;
         std::string state_lines = first_motion_in_state_zero_ ? "" : "S\n";
@@ -88,7 +88,9 @@ protected:
                     motion_count + first_state, turned_motions_.contains(motion) ? 1 : 0,
                     signals == motion_signals_.end() ? "0\n" : signals->second);
                 ++motion_count;
-                state_lines += std::format("{}\n", motion);
+                const auto state_name = state_names_.find(motion);
+                state_lines += std::format(
+                    "{}\n", state_name == state_names_.end() ? motion : state_name->second);
             }
         }
         givenFile("data\\CHAR.SKL",
@@ -134,6 +136,8 @@ protected:
     std::map<std::string_view, int> motion_fps_;
     // The first motion in state 0, as a character's stand is, rather than after an empty S.
     bool first_motion_in_state_zero_ = false;
+    // The name of a motion's own state, by the motion's; a motion not here names its state.
+    std::map<std::string_view, std::string_view> state_names_;
     // A second frame, in which the bones here, by name, are turned as given (w,x,y,z) and the
     // rest aren't; none without any. The motions named play it.
     std::map<std::string_view, std::string_view> turned_bones_;

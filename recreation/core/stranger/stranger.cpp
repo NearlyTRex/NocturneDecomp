@@ -20,6 +20,7 @@
 #include "core/xform/xform.h"
 #include "engine/drender/demonrenderer.h"
 
+#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <memory>
@@ -151,8 +152,9 @@ EDeathState CStranger::getDeathState() {
 }
 
 // The original keeps the bones and motions for every Stranger in one global; here each keeps his
-// own. Each bone, motion and part is fatal when his model hasn't it. Measured in the pickup pose,
-// he is then posed as his motion has him.
+// own. Each bone, motion and part is fatal when his model hasn't it. His states are found by name,
+// where the original's code numbered them as its own game's skeleton did; one his skeleton lacks
+// is none. Measured in the pickup pose, he is then posed as his motion has him.
 // deferred: his hands as the bones each hand carries at, with getCarryObjToBodyXForm
 // deferred: clearing his grab timer, ladder blend, fall speed and goggle sounds, with the steps
 //   that read them
@@ -162,6 +164,9 @@ void CStranger::setup() {
     CDeformableModelInstance &model = getModel();
     bones_ = findStrangerBones(*model.getSkeletonPtr());
     const CMotionList &motions = *model.getMotionList();
+    std::ranges::transform(
+        stranger::kStateNames, state_indices_.begin(),
+        [&motions](std::string_view name) { return motions.findStateIndex(name, false); });
     bones_.turn_left_start_motion = motions.findMotionIndex("turnlstart", true);
     bones_.turn_right_start_motion = motions.findMotionIndex("turnrstart", true);
     model.updateMotionAtFrame(motions.findMotionIndex("pickup", true), kPickupReachFrame);

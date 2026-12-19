@@ -6,7 +6,9 @@
 #include "core/fwd.h"
 #include "core/hero/hero.h"
 #include "core/hero/herobones.h"
+#include "core/stranger/strangerstates.h"
 
+#include <array>
 #include <memory>
 
 namespace nocturne::core {
@@ -78,6 +80,12 @@ protected:
     void processMotionEvents(float delta_time);
 
 private:
+    static constexpr auto kNoStateIndices = [] {
+        std::array<int, stranger::kStateNames.size()> indices{};
+        indices.fill(-1);
+        return indices;
+    }();
+
     static std::unique_ptr<CDemonActor> create(CActor &classes);
 
     // Whether his controls move him this frame: not while he picks something up, opens a door,
@@ -107,7 +115,17 @@ private:
     // The move his controls ask for, his turn over the frame and his strafe, and a jump from it.
     void steerByControls(float delta_time, float turn_speed);
     // Whether any of the motion playing is in the state, or a NaN share of it.
-    [[nodiscard]] bool isInState(int state_index);
+    [[nodiscard]] bool isInState(stranger::EStrangerState state);
+    // His skeleton's number for the state, -1 where it has none.
+    [[nodiscard]] int stateIndex(stranger::EStrangerState state) const;
+    // The state of the motion playing, by its name.
+    [[nodiscard]] stranger::EStrangerState currentState();
+    // How much of the motion playing is in the state: none of a state his skeleton lacks, which
+    // no motion is in.
+    [[nodiscard]] float stateBlendWeight(stranger::EStrangerState state);
+    // The state asked of his motion; asking for one his skeleton lacks asks for none, as asking
+    // for a state numbered below 0 always did.
+    void setDesiredState(stranger::EStrangerState state, bool force_immediate);
     // Whether he moves this frame: not sitting on his ground, off a platform.
     [[nodiscard]] bool movesThisFrame();
     // Moved by his motion, and through his jumps and falls, landing and falling as they end.
@@ -116,7 +134,7 @@ private:
     void descend(float deceleration, float delta_time, common::CVector3f &move,
                  common::CVector3f &velocity);
     // The landing that ends the state's fall or jump, hurt from a high fall.
-    void land(int state);
+    void land(stranger::EStrangerState state);
 
     void handleMotionSignal(int signal);
     // A step of the foot's bone: on a ladder at its rungs' ground, else on the ground while he
@@ -133,6 +151,8 @@ private:
     CActor &classes_;
     IEventConditions &events_;
     SStrangerBones bones_;
+    // His skeleton's number for each of his states, by name, -1 where it has none.
+    std::array<int, stranger::kStateNames.size()> state_indices_ = kNoStateIndices;
     common::CVector3f pickup_right_hand_position_;
     common::CVector3f pickup_right_upper_arm_position_;
     CKeyFramedModelInstance hat_;

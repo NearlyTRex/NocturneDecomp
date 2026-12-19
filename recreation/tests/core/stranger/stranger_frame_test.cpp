@@ -16,6 +16,7 @@
 #include "core/playerinput.h"
 #include "core/skeleton/pose.h"
 #include "core/stranger/stranger.h"
+#include "core/stranger/strangerstates.h"
 #include "core/xform/xform.h"
 #include "tests/mocks/core/charactermodelfixture.h"
 #include "tests/mocks/core/clothfixture.h"
@@ -35,6 +36,7 @@
 #include <format>
 #include <limits>
 #include <list>
+#include <span>
 #include <string>
 #include <string_view>
 #include <tuple>
@@ -165,9 +167,11 @@ constexpr std::string_view kTurnedForearm = "0.70710678,0.70710678,0,0";
 // forearms, as sitting does.
 class CStrangerFrameTest : public CCharacterModelFixture {
 protected:
-    CStrangerFrameTest() {
+    // His skeleton's states named as given.
+    explicit CStrangerFrameTest(std::span<const std::string_view> state_names =
+                                    std::span(stranger::kStateNames).first(kStateCount)) {
         first_motion_in_state_zero_ = true;
-        for (int state = 0; state < kStateCount; ++state) {
+        for (std::size_t state = 0; state < state_names.size(); ++state) {
             motion_names_.push_back(std::format("state{}", state));
         }
         for (const std::string_view setup_motion : {"pickup", "turnlstart", "turnrstart"}) {
@@ -176,6 +180,9 @@ protected:
         motion_names_.insert(motion_names_.end(), kStrangerLayerMotions.begin(),
                              kStrangerLayerMotions.end());
         motions_.assign(motion_names_.begin(), motion_names_.end());
+        for (std::size_t state = 0; state < state_names.size(); ++state) {
+            state_names_[motions_[state]] = state_names[state];
+        }
         turned_bones_ = {{"Bip01 Spine1", kTurnedSpine},
                          {"Bip01 R ForeArm", kTurnedForearm},
                          {"Bip01 L ForeArm", kTurnedForearm}};
@@ -948,6 +955,8 @@ constexpr float kRootHalf = 0.70710678F;
 
 class CStrangerPoseTest : public CStrangerFrameTest {
 protected:
+    using CStrangerFrameTest::CStrangerFrameTest;
+
     static constexpr common::CQuaternion4f kUnturned{.w = 1.0F};
     static constexpr common::CQuaternion4f kSpine{.w = kRootHalf, .y = kRootHalf};
     static constexpr common::CQuaternion4f kForearm{.w = kRootHalf, .x = kRootHalf};
@@ -1075,7 +1084,9 @@ protected:
     static constexpr int kRight = 1;
     static constexpr int kFree = -1;
 
-    CStrangerClothTest() {
+    explicit CStrangerClothTest(std::span<const std::string_view> state_names =
+                                    std::span(stranger::kStateNames).first(kStateCount))
+        : CStrangerPoseTest(state_names) {
         ON_CALL(keyframed_models_, loadOwnedModel)
             .WillByDefault([](CKeyFramedModel &model, std::string_view name) { model.load(name); });
         std::string points;
@@ -1158,6 +1169,87 @@ TEST_F(CStrangerClothTest, ClimbingBlowsHisCoat) {
     EXPECT_EQ(coat().getWindVelocity().z, 20.0F);
     poseIn(kStand, 0, 0.0F);
     EXPECT_EQ(coat().getWindVelocity().z, 20.0F);
+}
+
+// BW1's skeleton's states up to his ladders: running and walking strafes after his back-up, and
+// door pushes and pulls after his door slides.
+constexpr auto kBw1StateNames = std::to_array<std::string_view>({"STAND",
+                                                                 "WALK",
+                                                                 "BACKUP",
+                                                                 "RUN_BACKUP",
+                                                                 "RUN",
+                                                                 "STRAFE_L",
+                                                                 "STRAFE_R",
+                                                                 "RUN_STRAFE_L",
+                                                                 "RUN_STRAFE_R",
+                                                                 "RUNNING_STRAFE_L",
+                                                                 "RUNNING_STRAFE_R",
+                                                                 "WALKING_STRAFE_L",
+                                                                 "WALKING_STRAFE_R",
+                                                                 "RUNNING_STRAFE_BACK_L",
+                                                                 "RUNNING_STRAFE_BACK_R",
+                                                                 "WALKING_STRAFE_BACK_L",
+                                                                 "WALKING_STRAFE_BACK_R",
+                                                                 "PUSH",
+                                                                 "RUNJUMPSTART",
+                                                                 "RUNJUMPMIDDLE",
+                                                                 "RUNJUMPLAND",
+                                                                 "RUNJUMPEND",
+                                                                 "STANDJUMPSTART",
+                                                                 "STANDJUMPMIDDLE",
+                                                                 "STANDJUMPLAND",
+                                                                 "STANDJUMPEND",
+                                                                 "FALLING",
+                                                                 "FALLEND",
+                                                                 "FALLEND_HURT",
+                                                                 "FALLEND_SPLAT",
+                                                                 "PICKUP",
+                                                                 "PUTDOWN",
+                                                                 "PICKUP_WAIST",
+                                                                 "PUTDOWN_WAIST",
+                                                                 "PICKUP_CRATE",
+                                                                 "PICKUP_CRATE_SHELF",
+                                                                 "PUTDOWN_CRATE",
+                                                                 "PUTDOWN_CRATE_SHELF",
+                                                                 "RUMMAGE",
+                                                                 "OPEN_DOOR",
+                                                                 "OPEN_DOOR_SLIDE_LEFT",
+                                                                 "OPEN_DOOR_SLIDE_RIGHT",
+                                                                 "OPEN_DOOR_PUSH",
+                                                                 "OPEN_DOOR_PULL",
+                                                                 "PULL_LEVER",
+                                                                 "GETGRABBED_FRONT",
+                                                                 "GETGRABBED_BACK",
+                                                                 "GETGRABBED",
+                                                                 "ESCAPEGRAB",
+                                                                 "HURT",
+                                                                 "DIE_1",
+                                                                 "DIE_2",
+                                                                 "DIE_DROWN",
+                                                                 "DIE",
+                                                                 "DEAD",
+                                                                 "LADDER_UP",
+                                                                 "LADDER_DOWN"});
+constexpr int kBw1LadderUp = 55;
+constexpr int kBw1LadderDown = 56;
+constexpr int kBw1Hurt = 49;
+
+class CStrangerBw1ClothTest : public CStrangerClothTest {
+protected:
+    CStrangerBw1ClothTest() : CStrangerClothTest(kBw1StateNames) {}
+};
+
+// His states are found by name, so BW1's ladders blow his coat at its own numbers, and Nocturne's
+// numbers, BW1's door push and pull, don't.
+TEST_F(CStrangerBw1ClothTest, HisStatesAreFoundByName) {
+    poseIn(kBw1LadderUp, 0, 0.0F);
+    EXPECT_EQ(coat().getWindVelocity().z, -20.0F);
+    poseIn(kBw1LadderDown, 0, 0.0F);
+    EXPECT_EQ(coat().getWindVelocity().z, 20.0F);
+    poseIn(kLadderUp, 0, 0.0F);
+    EXPECT_EQ(coat().getWindVelocity().z, 20.0F);
+    poseIn(kBw1Hurt, 0, 0.8F);
+    EXPECT_EQ(heldBy(51), kLeft);
 }
 
 } // namespace
