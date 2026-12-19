@@ -16,9 +16,11 @@
 #include "core/skeleton/partvisibility.h"
 #include "core/skeleton/pose.h"
 #include "core/skeleton/skeleton.h"
+#include "core/stranger/strangerstates.h"
 #include "core/xform/xform.h"
 #include "engine/drender/demonrenderer.h"
 
+#include <array>
 #include <cstddef>
 #include <memory>
 #include <numbers>
@@ -49,6 +51,42 @@ constexpr std::string_view kStandMotion = "stand";
 // Where his hat sits on his head, turned half round to face forward.
 constexpr common::CVector3f kHatPlace{.x = 0.0F, .y = 0.71933335F, .z = 0.185F};
 constexpr common::CVector3f kHatTurn{.x = 0.0F, .y = std::numbers::pi_v<float>, .z = 0.0F};
+
+// His layer actions: the pose each starts from and ends at, its motion, and the way it plays.
+struct SStrangerLayerAction {
+    int from_pose = 0;
+    int to_pose = 0;
+    std::string_view motion_name;
+    int direction = CCharacter::kEitherWayLayerAction;
+};
+consteval SStrangerLayerAction layer(int from_pose, int to_pose, std::string_view motion_name,
+                                     int direction = CCharacter::kEitherWayLayerAction) {
+    return {.from_pose = from_pose,
+            .to_pose = to_pose,
+            .motion_name = motion_name,
+            .direction = direction};
+}
+constexpr int kForward = CCharacter::kForwardLayerAction;
+constexpr auto kLayerActions = std::to_array<SStrangerLayerAction>({
+    layer(stranger::kStandPose, stranger::kHolstersPose, "draw_stand2holsters"),
+    layer(stranger::kHolstersPose, stranger::kAimPistolsPose, "draw_holsters2aimPistols"),
+    layer(stranger::kStandPose, stranger::kCoatPocketPose, "draw_stand2coatPocket"),
+    layer(stranger::kCoatPocketPose, stranger::kAimShotgunPose, "draw_coatPocket2aimShotgun"),
+    layer(stranger::kCoatPocketPose, stranger::kAimFlameThrowerPose,
+          "draw_coatPocket2aimFlameThrower"),
+    layer(stranger::kHolstersPose, stranger::kCoatPocketPose, "draw_holsters2CoatPocket"),
+    layer(stranger::kStandPose, stranger::kTossAimPose, "draw_stand2TossAim", kForward),
+    layer(stranger::kTossAimPose, stranger::kStandPose, "draw_tossAim2Stand", kForward),
+    layer(stranger::kShotgunRecoilPose, stranger::kAimShotgunPose, "draw_shotGunRecoil", kForward),
+    layer(stranger::kCoatPocketPose, stranger::kAimTommyPose, "draw_coatPocket2aimTommy"),
+    layer(stranger::kAimTommyPose, stranger::kAimTommyPose, "draw_tommyRecoil"),
+    layer(stranger::kStandPose, stranger::kSpearHoldPose, "draw_stand2spearhold"),
+    layer(stranger::kSpearSwingPose, stranger::kSpearHoldPose, "draw_spearStab", kForward),
+    layer(stranger::kSpearSwingPose, stranger::kSpearHoldPose, "draw_spearOverheadswing", kForward),
+    layer(stranger::kHoldCratePose, stranger::kHoldCratePose, "draw_holdCrate"),
+    layer(stranger::kCoatPocketPose, stranger::kGasMaskPose, "draw_coatPocket2GasMask"),
+    layer(stranger::kGasMaskPose, stranger::kStandPose, "draw_gasMask2Stand"),
+});
 
 // Each fatal when the skeleton hasn't it, looked for in the order his setup looks: as a hero's,
 // with his neck before the spine and his pelvis after it.
@@ -86,7 +124,7 @@ constinit const CDemonActorType CStranger::kType =
     makeActorType("CStranger", &CHero::kType, &CStranger::create, kVersion);
 
 // deferred: naming the gun's model gat.kfm, with the weapon classes
-// deferred: adding the layer actions that draw each weapon, with addLayerAction
+// He has the layer actions that draw each weapon, his gas mask, and a crate he holds.
 // deferred: the defaults the constructor gives the Stranger's aiming, recoil, melee, turning,
 //   carried object and airborne fields, with the steps that read them
 // nocedit 0x005bb120
@@ -95,6 +133,9 @@ CStranger::CStranger(CActor &classes)
     : CHero(classes), classes_(classes), events_(classes.getEvents()),
       hat_(classes.getKeyFramedModels()) {
     getModel().init("stranger.dfm");
+    for (const SStrangerLayerAction &action : kLayerActions) {
+        addLayerAction(action.from_pose, action.to_pose, action.motion_name, action.direction);
+    }
 }
 
 // nocedit 0x005c69c0
@@ -186,6 +227,10 @@ CDemonActor *CStranger::getLadderToDescend() const {
 
 bool CStranger::areGunsDrawn() const {
     return guns_drawn_;
+}
+
+bool CStranger::isFlashlightOn() const {
+    return flashlight_on_;
 }
 
 // nocedit 0x005c6650

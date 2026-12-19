@@ -58,12 +58,11 @@ void __cdecl core_doc_cpp_CDoc_makeDrawDecision_FUN_0046ea80(CDoc *this_ptr)
     core_main_c_displayErrorAndQuit_FUN_005030e0("CDoc::makeDrawDecision - draw motion out of range!");
   }
   local_f0 = 1.0;
-  if ((this_ptr->base).base.layer_actions[(this_ptr->base).base.layer_action_index].from_bone_index
-      == 0) {
+  if ((this_ptr->base).base.layer_actions[(this_ptr->base).base.layer_action_index].from_pose == 0)
+  {
     local_f0 = (this_ptr->base).base.layer_action_t;
   }
-  if ((this_ptr->base).base.layer_actions[(this_ptr->base).base.layer_action_index].to_bone_index ==
-      0) {
+  if ((this_ptr->base).base.layer_actions[(this_ptr->base).base.layer_action_index].to_pose == 0) {
     local_f0 = (1.0 - (this_ptr->base).base.layer_action_t) * local_f0;
   }
   pCVar11 = &(this_ptr->base).base.model;

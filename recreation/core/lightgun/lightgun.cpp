@@ -39,6 +39,7 @@ constexpr float kHumFrequencyFull = 2.0F;
 constinit const CDemonActorType CLightGun::kType =
     makeActorType("CLightGun", &CWeapon::kType, &CLightGun::create, kVersion);
 
+// No flashlight can be lit on it.
 // deferred: the defaults the constructor gives the firing fields, the flash and the hit flag,
 //   with CLightGun::fire
 // deferred: lighting the beam with the carrying hero's own light rather than the one shared light
@@ -47,6 +48,7 @@ constinit const CDemonActorType CLightGun::kType =
 CLightGun::CLightGun(CActor &classes) : CWeapon(classes), sfx_(classes.getSfx()) {
     setModelName("cre.kfm");
     setWeight(kWeight);
+    setCanAttachLight(false);
 }
 
 // nocedit 0x00506a50

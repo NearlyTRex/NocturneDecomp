@@ -56,6 +56,8 @@ public:
     // The ladder the Stranger was on the way down; null for none.
     [[nodiscard]] CDemonActor *getLadderToDescend() const;
     [[nodiscard]] bool areGunsDrawn() const;
+    // His own flashlight, each hero having one (the decomp's hero_light.h).
+    [[nodiscard]] bool isFlashlightOn() const;
     // The weapon in the Stranger's hands; null for none.
     [[nodiscard]] CDemonActor *getWeapon() const;
     // The action waiting to start, 0 for none.
@@ -81,6 +83,19 @@ private:
     // Whether his controls move him this frame: not while he picks something up, opens a door,
     // sits, or is hurt or dead.
     [[nodiscard]] bool maySteer();
+    // Whether he handles his weapons: not while he sits, or is hurt or dead.
+    [[nodiscard]] bool mayWield();
+    [[nodiscard]] bool isHurtOrDead();
+    // His draw control drawing his guns or putting them away, a put-away putting his flashlight
+    // out; his light control lighting it or putting it out, where his weapon can take it.
+    void drawAndLight();
+    // His arms' layer actions played on toward the pose his weapons, his gas mask and his actions
+    // call for, in up to two goes.
+    void updateWeaponLayerActions(float delta_time);
+    // The pose his arms are to take, part of updateWeaponLayerActions in the original.
+    [[nodiscard]] int chooseWeaponPose();
+    // The action button: fire acts.
+    void handleActionButton();
     // The move his controls ask for, his turn over the frame and his strafe, and a jump from it.
     void steerByControls(float delta_time, float turn_speed);
     // Whether any of the motion playing is in the state, or a NaN share of it.
@@ -124,6 +139,7 @@ private:
     float airborne_time_ = 0.0F;
     // How fast he rose or fell as his last move started.
     float fall_speed_ = 0.0F;
+    bool flashlight_on_ = false;
 };
 
 } // namespace nocturne::core

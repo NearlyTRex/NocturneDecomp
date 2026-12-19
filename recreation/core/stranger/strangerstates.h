@@ -38,10 +38,35 @@ constexpr int kSittingState = 46;
 
 // The actions that wait on a motion's signal, and none.
 constexpr int kNoAction = 0;
+constexpr int kStashAction = 1;
+constexpr int kPlaceAction = 2;
+constexpr int kTossAction = 3;
 constexpr int kPickUpAction = 4;
 constexpr int kOpenDoorAction = 5;
+constexpr int kPutDownAction = 6;
 constexpr int kMeleeAction = 7;
 
+// The poses his arms are drawn between by his layer actions.
+constexpr int kStandPose = 0;
+constexpr int kHolstersPose = 1;
+constexpr int kAimPistolsPose = 2;
+constexpr int kCoatPocketPose = 3;
+constexpr int kAimShotgunPose = 4;
+constexpr int kAimFlameThrowerPose = 5;
+constexpr int kTossAimPose = 6;
+constexpr int kAimTommyPose = 7;
+constexpr int kSpearHoldPose = 8;
+constexpr int kHoldCratePose = 9;
+constexpr int kGasMaskPose = 10;
+constexpr int kShotgunRecoilPose = 11;
+constexpr int kSpearSwingPose = 12;
+
+// His layer actions, in the order he has them, as their motions name them.
+constexpr int kStandToTossAimLayerAction = 6;
+constexpr int kTossAimToStandLayerAction = 7;
+constexpr int kShotgunRecoilLayerAction = 8;
+constexpr int kSpearStabLayerAction = 12;
+constexpr int kSpearSwingLayerAction = 13;
 // The layer action of an object taken up in hand.
 constexpr int kTakeUpLayerAction = 14;
 

@@ -128,7 +128,7 @@ section .text
     PUSH 0x0                            ; 005352e0
     PUSH EBX                            ; 005352e2
     CALL core_charactr.cpp_CCharacter_addLayerAction_FUN_0042a760 ; 005352e3
-        ;   XREF to: 0042a760 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_0042a760(CCharacter * this_ptr, int from_bone_index, int to_bone_index, char * motion_name, ...)
+        ;   XREF to: 0042a760 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_0042a760(CCharacter * this_ptr, int from_pose, int to_pose, char * motion_name, ...)
     ADD ESP,0x14                        ; 005352e8
     PUSH 0x0                            ; 005352eb
     PUSH 0x595218                       ; 005352ed | = "draw_holsters2aimPistols"
@@ -136,7 +136,7 @@ section .text
     PUSH 0x1                            ; 005352f4
     PUSH EBX                            ; 005352f6
     CALL core_charactr.cpp_CCharacter_addLayerAction_FUN_0042a760 ; 005352f7
-        ;   XREF to: 0042a760 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_0042a760(CCharacter * this_ptr, int from_bone_index, int to_bone_index, char * motion_name, ...)
+        ;   XREF to: 0042a760 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_0042a760(CCharacter * this_ptr, int from_pose, int to_pose, char * motion_name, ...)
     ADD ESP,0x14                        ; 005352fc
     PUSH 0x0                            ; 005352ff
     PUSH 0x595231                       ; 00535301 | = "draw_stand2coatPocket"
@@ -144,7 +144,7 @@ section .text
     PUSH 0x0                            ; 00535308
     PUSH EBX                            ; 0053530a
     CALL core_charactr.cpp_CCharacter_addLayerAction_FUN_0042a760 ; 0053530b
-        ;   XREF to: 0042a760 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_0042a760(CCharacter * this_ptr, int from_bone_index, int to_bone_index, char * motion_name, ...)
+        ;   XREF to: 0042a760 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_0042a760(CCharacter * this_ptr, int from_pose, int to_pose, char * motion_name, ...)
     ADD ESP,0x14                        ; 00535310
     PUSH 0x0                            ; 00535313
     PUSH 0x595247                       ; 00535315 | = "draw_coatPocket2aimShotgun"
@@ -152,7 +152,7 @@ section .text
     PUSH 0x3                            ; 0053531c
     PUSH EBX                            ; 0053531e
     CALL core_charactr.cpp_CCharacter_addLayerAction_FUN_0042a760 ; 0053531f
-        ;   XREF to: 0042a760 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_0042a760(CCharacter * this_ptr, int from_bone_index, int to_bone_index, char * motion_name, ...)
+        ;   XREF to: 0042a760 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_0042a760(CCharacter * this_ptr, int from_pose, int to_pose, char * motion_name, ...)
     ADD ESP,0x14                        ; 00535324
     PUSH 0x0                            ; 00535327
     PUSH 0x595262                       ; 00535329 | = "draw_coatPocket2aimFlameThrower"
@@ -160,7 +160,7 @@ section .text
     PUSH 0x3                            ; 00535330
     PUSH EBX                            ; 00535332
     CALL core_charactr.cpp_CCharacter_addLayerAction_FUN_0042a760 ; 00535333
-        ;   XREF to: 0042a760 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_0042a760(CCharacter * this_ptr, int from_bone_index, int to_bone_index, char * motion_name, ...)
+        ;   XREF to: 0042a760 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_0042a760(CCharacter * this_ptr, int from_pose, int to_pose, char * motion_name, ...)
     ADD ESP,0x14                        ; 00535338
     PUSH 0x0                            ; 0053533b
     PUSH 0x595282                       ; 0053533d | = "draw_holsters2CoatPocket"
@@ -168,7 +168,7 @@ section .text
     PUSH 0x1                            ; 00535344
     PUSH EBX                            ; 00535346
     CALL core_charactr.cpp_CCharacter_addLayerAction_FUN_0042a760 ; 00535347
-        ;   XREF to: 0042a760 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_0042a760(CCharacter * this_ptr, int from_bone_index, int to_bone_index, char * motion_name, ...)
+        ;   XREF to: 0042a760 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_0042a760(CCharacter * this_ptr, int from_pose, int to_pose, char * motion_name, ...)
     ADD ESP,0x14                        ; 0053534c
     PUSH 0x1                            ; 0053534f
     PUSH 0x59529b                       ; 00535351 | = "draw_stand2TossAim"
@@ -176,7 +176,7 @@ section .text
     PUSH 0x0                            ; 00535358
     PUSH EBX                            ; 0053535a
     CALL core_charactr.cpp_CCharacter_addLayerAction_FUN_0042a760 ; 0053535b
-        ;   XREF to: 0042a760 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_0042a760(CCharacter * this_ptr, int from_bone_index, int to_bone_index, char * motion_name, ...)
+        ;   XREF to: 0042a760 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_0042a760(CCharacter * this_ptr, int from_pose, int to_pose, char * motion_name, ...)
     ADD ESP,0x14                        ; 00535360
     PUSH 0x1                            ; 00535363
     PUSH 0x5952ae                       ; 00535365 | = "draw_tossAim2Stand"
@@ -184,7 +184,7 @@ section .text
     PUSH 0x6                            ; 0053536c
     PUSH EBX                            ; 0053536e
     CALL core_charactr.cpp_CCharacter_addLayerAction_FUN_0042a760 ; 0053536f
-        ;   XREF to: 0042a760 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_0042a760(CCharacter * this_ptr, int from_bone_index, int to_bone_index, char * motion_name, ...)
+        ;   XREF to: 0042a760 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_0042a760(CCharacter * this_ptr, int from_pose, int to_pose, char * motion_name, ...)
     ADD ESP,0x14                        ; 00535374
     PUSH 0x1                            ; 00535377
     PUSH 0x5952c1                       ; 00535379 | = "draw_shotGunRecoil"
@@ -192,7 +192,7 @@ section .text
     PUSH 0xb                            ; 00535380
     PUSH EBX                            ; 00535382
     CALL core_charactr.cpp_CCharacter_addLayerAction_FUN_0042a760 ; 00535383
-        ;   XREF to: 0042a760 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_0042a760(CCharacter * this_ptr, int from_bone_index, int to_bone_index, char * motion_name, ...)
+        ;   XREF to: 0042a760 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_0042a760(CCharacter * this_ptr, int from_pose, int to_pose, char * motion_name, ...)
     ADD ESP,0x14                        ; 00535388
     PUSH 0x0                            ; 0053538b
     PUSH 0x5952d4                       ; 0053538d | = "draw_coatPocket2aimTommy"
@@ -200,7 +200,7 @@ section .text
     PUSH 0x3                            ; 00535394
     PUSH EBX                            ; 00535396
     CALL core_charactr.cpp_CCharacter_addLayerAction_FUN_0042a760 ; 00535397
-        ;   XREF to: 0042a760 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_0042a760(CCharacter * this_ptr, int from_bone_index, int to_bone_index, char * motion_name, ...)
+        ;   XREF to: 0042a760 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_0042a760(CCharacter * this_ptr, int from_pose, int to_pose, char * motion_name, ...)
     ADD ESP,0x14                        ; 0053539c
     PUSH 0x0                            ; 0053539f
     PUSH 0x5952ed                       ; 005353a1 | = "draw_tommyRecoil"
@@ -208,7 +208,7 @@ section .text
     PUSH 0x7                            ; 005353a8
     PUSH EBX                            ; 005353aa
     CALL core_charactr.cpp_CCharacter_addLayerAction_FUN_0042a760 ; 005353ab
-        ;   XREF to: 0042a760 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_0042a760(CCharacter * this_ptr, int from_bone_index, int to_bone_index, char * motion_name, ...)
+        ;   XREF to: 0042a760 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_0042a760(CCharacter * this_ptr, int from_pose, int to_pose, char * motion_name, ...)
     ADD ESP,0x14                        ; 005353b0
     PUSH 0x0                            ; 005353b3
     PUSH 0x5952fe                       ; 005353b5 | = "draw_stand2spearhold"
@@ -216,7 +216,7 @@ section .text
     PUSH 0x0                            ; 005353bc
     PUSH EBX                            ; 005353be
     CALL core_charactr.cpp_CCharacter_addLayerAction_FUN_0042a760 ; 005353bf
-        ;   XREF to: 0042a760 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_0042a760(CCharacter * this_ptr, int from_bone_index, int to_bone_index, char * motion_name, ...)
+        ;   XREF to: 0042a760 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_0042a760(CCharacter * this_ptr, int from_pose, int to_pose, char * motion_name, ...)
     ADD ESP,0x14                        ; 005353c4
     PUSH 0x1                            ; 005353c7
     PUSH 0x595313                       ; 005353c9 | = "draw_spearStab"
@@ -224,7 +224,7 @@ section .text
     PUSH 0xc                            ; 005353d0
     PUSH EBX                            ; 005353d2
     CALL core_charactr.cpp_CCharacter_addLayerAction_FUN_0042a760 ; 005353d3
-        ;   XREF to: 0042a760 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_0042a760(CCharacter * this_ptr, int from_bone_index, int to_bone_index, char * motion_name, ...)
+        ;   XREF to: 0042a760 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_0042a760(CCharacter * this_ptr, int from_pose, int to_pose, char * motion_name, ...)
     ADD ESP,0x14                        ; 005353d8
     PUSH 0x1                            ; 005353db
     PUSH 0x595322                       ; 005353dd | = "draw_spearOverheadswing"
@@ -232,7 +232,7 @@ section .text
     PUSH 0xc                            ; 005353e4
     PUSH EBX                            ; 005353e6
     CALL core_charactr.cpp_CCharacter_addLayerAction_FUN_0042a760 ; 005353e7
-        ;   XREF to: 0042a760 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_0042a760(CCharacter * this_ptr, int from_bone_index, int to_bone_index, char * motion_name, ...)
+        ;   XREF to: 0042a760 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_0042a760(CCharacter * this_ptr, int from_pose, int to_pose, char * motion_name, ...)
     ADD ESP,0x14                        ; 005353ec
     PUSH 0x0                            ; 005353ef
     PUSH 0x59533a                       ; 005353f1 | = "draw_holdCrate"
@@ -240,7 +240,7 @@ section .text
     PUSH 0x9                            ; 005353f8
     PUSH EBX                            ; 005353fa
     CALL core_charactr.cpp_CCharacter_addLayerAction_FUN_0042a760 ; 005353fb
-        ;   XREF to: 0042a760 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_0042a760(CCharacter * this_ptr, int from_bone_index, int to_bone_index, char * motion_name, ...)
+        ;   XREF to: 0042a760 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_0042a760(CCharacter * this_ptr, int from_pose, int to_pose, char * motion_name, ...)
     ADD ESP,0x14                        ; 00535400
     PUSH 0x0                            ; 00535403
     PUSH 0x595349                       ; 00535405 | = "draw_coatPocket2GasMask"
@@ -248,7 +248,7 @@ section .text
     PUSH 0x3                            ; 0053540c
     PUSH EBX                            ; 0053540e
     CALL core_charactr.cpp_CCharacter_addLayerAction_FUN_0042a760 ; 0053540f
-        ;   XREF to: 0042a760 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_0042a760(CCharacter * this_ptr, int from_bone_index, int to_bone_index, char * motion_name, ...)
+        ;   XREF to: 0042a760 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_0042a760(CCharacter * this_ptr, int from_pose, int to_pose, char * motion_name, ...)
     ADD ESP,0x14                        ; 00535414
     PUSH 0x0                            ; 00535417
     PUSH 0x595361                       ; 00535419 | = "draw_gasMask2Stand"
@@ -256,7 +256,7 @@ section .text
     PUSH 0xa                            ; 00535420
     PUSH EBX                            ; 00535422
     CALL core_charactr.cpp_CCharacter_addLayerAction_FUN_0042a760 ; 00535423
-        ;   XREF to: 0042a760 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_0042a760(CCharacter * this_ptr, int from_bone_index, int to_bone_index, char * motion_name, ...)
+        ;   XREF to: 0042a760 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_0042a760(CCharacter * this_ptr, int from_pose, int to_pose, char * motion_name, ...)
     ADD ESP,0x14                        ; 00535428
     PUSH 0x595374                       ; 0053542b | = "strcoat.cth"
     LEA EAX,[EBX + 0x2a8c]              ; 00535430

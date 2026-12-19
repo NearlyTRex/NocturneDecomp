@@ -5,20 +5,24 @@
 #include "core/charactr/damagetype.h"
 #include "core/dmodel/keyframedmodel.h"
 #include "core/game/game.h"
+#include "core/hero/gasmaskstate.h"
 #include "core/hero/hero.h"
 #include "core/platfrm/platform.h"
 #include "core/playerinput.h"
 #include "core/stranger/stranger.h"
 #include "tests/mocks/core/charactermodelfixture.h"
 #include "tests/mocks/core/notportedcalls.h"
+#include "tests/mocks/core/strangermotions.h"
 #include "tests/mocks/core/testactor.h"
 #include "tests/mocks/core/testfieldsarchive.h"
 
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstddef>
 #include <cstdint>
 #include <format>
 #include <limits>
@@ -88,6 +92,7 @@ class CFramedStranger : public CStranger {
 public:
     using CStranger::CStranger;
     using CStranger::leaveGround;
+    using CStranger::setGasMaskState;
     using CStranger::setVelocity;
 
     void runFrame(float delta_time) {
@@ -150,6 +155,8 @@ protected:
         for (const std::string_view setup_motion : {"pickup", "turnlstart", "turnrstart"}) {
             motion_names_.emplace_back(setup_motion);
         }
+        motion_names_.insert(motion_names_.end(), kStrangerLayerMotions.begin(),
+                             kStrangerLayerMotions.end());
         motions_.assign(motion_names_.begin(), motion_names_.end());
         ON_CALL(keyframed_models_, loadModel(::testing::StrEq("stranger-hat.kfm")))
             .WillByDefault(::testing::ReturnRef(hat_model_));
@@ -170,12 +177,45 @@ protected:
         read(std::format("{}\n{}\n\"(none)\"\n{}\n{}\n", object, door, climb, descend), 4, 1);
     }
 
-    void givenActionPending(int action) {
-        read(std::format("\"(none)\"\n0\n\"(none)\"\n{}\n0\n0\n", action), 9, 1);
+    // His own fields as a version 9 record gives them.
+    struct SFields {
+        bool guns_drawn = false;
+        std::string_view weapon = "\"(none)\"";
+        int action = 0;
+        int layer_action = 0;
+        float layer_action_t = 0.0F;
+    };
+    void given(const SFields &fields) {
+        read(std::format("\"(none)\"\n{}\n{}\n{}\n{}\n{}\n", fields.guns_drawn ? 1 : 0,
+                         fields.weapon, fields.action, fields.layer_action, fields.layer_action_t),
+             9, 1);
     }
 
-    void givenLayerAction(int layer_action) {
-        read(std::format("\"(none)\"\n0\n\"(none)\"\n0\n{}\n0\n", layer_action), 9, 1);
+    void givenActionPending(int action) {
+        given(SFields{.action = action});
+    }
+
+    void givenLayerAction(int layer_action, float layer_action_t = 0.0F) {
+        given(SFields{.layer_action = layer_action, .layer_action_t = layer_action_t});
+    }
+
+    // A version 2 record's, carrying the actor named, or "(none)", in his right hand.
+    void givenInHisRightHand(std::string_view actor) {
+        read(std::format("\"(none)\"\n\"(none)\"\n\"(none)\"\n\"(none)\"\n\"(none)\"\n{}\n", actor),
+             2, 1);
+    }
+
+    // A version 12 hero's, his gas mask away and his inventory holding a weapon of the class,
+    // selected.
+    void givenWeapon(std::string_view class_name) {
+        read(std::format(
+                 "60\n{{\n0,0\n}}\n{{\n0\n}}\n0\n\"(none)\"\n\"(none)\"\n\"(none)\"\n\"(none)\"\n"
+                 "\"(none)\"\n3\n0\n{{ // Inventory\n// fileVersion\n2\n// itemCount\n1\n"
+                 "// currentWeapon\n0\n// battery strength\n40\n// actor name list\n"
+                 "{0} \"Held\"\n// actor data list\n{{ {0} \"Held\"\n3,0,0,0\n0,0,0\n0\n"
+                 "\"gat.kfm\"\n}} {0} \"Held\"\n}}\n",
+                 class_name),
+             1, 12);
     }
 
     // A version 3 hero's: his motion, parts, grabber and hit points.
@@ -210,8 +250,8 @@ protected:
 
     // His frame, as far as it is ported.
     void frame(float delta_time = kStep) {
-        expectEachQuitsNotPorted("CStranger",
-                                 {{"drawing his guns", [&] { stranger_.runFrame(delta_time); }}});
+        expectEachQuitsNotPorted(
+            "CStranger", {{"updateProceduralAnimation", [&] { stranger_.runFrame(delta_time); }}});
     }
 
     [[nodiscard]] const common::CVector3f &position() {
@@ -644,7 +684,7 @@ TEST_F(CStrangerFrameTest, FallingFastHeFalls) {
 TEST_F(CStrangerFrameTest, HisProcessRunsHisFrame) {
     standIn(kStand);
     expectEachQuitsNotPorted("CStranger",
-                             {{"drawing his guns", [&] { stranger_.process(kStep); }}});
+                             {{"updateProceduralAnimation", [&] { stranger_.process(kStep); }}});
 }
 
 // One step, then the game's own put back.
@@ -697,6 +737,185 @@ TEST_F(CStrangerFrameTest, FallingHeIsntSentToFallAgain) {
     frame();
     EXPECT_EQ(wanted(), -1);
     EXPECT_FALSE(stranger_.isOnGround());
+}
+
+class CStrangerArmsTest : public CStrangerFrameTest {
+protected:
+    // His frame, as far as it is ported with his guns drawn.
+    void drawnFrame() {
+        expectEachQuitsNotPorted(
+            "CStranger", {{"choosing the weapon he draws", [&] { stranger_.runFrame(kStep); }}});
+    }
+
+    [[nodiscard]] std::ptrdiff_t clicks() const {
+        return std::ranges::count(stranger_.sounds, "flashlit.wav");
+    }
+};
+
+TEST_F(CStrangerArmsTest, HisDrawControlDrawsHisGunsThenPutsThemAway) {
+    standIn(kStand);
+    input().action_state.draw = true;
+    drawnFrame();
+    EXPECT_TRUE(stranger_.areGunsDrawn());
+    frame();
+    EXPECT_FALSE(stranger_.areGunsDrawn());
+    EXPECT_EQ(clicks(), 0);
+}
+
+// Lit, his guns are drawn; put away, his flashlight goes out.
+TEST_F(CStrangerArmsTest, HisLightControlLightsHisFlashlightOnAWeaponThatTakesIt) {
+    givenWeapon("CGun");
+    standIn(kStand);
+    input().action_state.light = true;
+    drawnFrame();
+    EXPECT_TRUE(stranger_.isFlashlightOn());
+    EXPECT_TRUE(stranger_.areGunsDrawn());
+    EXPECT_EQ(clicks(), 1);
+    drawnFrame();
+    EXPECT_FALSE(stranger_.isFlashlightOn());
+    EXPECT_TRUE(stranger_.areGunsDrawn());
+    EXPECT_EQ(clicks(), 2);
+    drawnFrame();
+    input().action_state.light = false;
+    input().action_state.draw = true;
+    frame();
+    EXPECT_FALSE(stranger_.isFlashlightOn());
+    EXPECT_FALSE(stranger_.areGunsDrawn());
+    EXPECT_EQ(clicks(), 4);
+}
+
+TEST_F(CStrangerArmsTest, WithoutAWeaponThatTakesItHisFlashlightStaysOut) {
+    standIn(kStand);
+    input().action_state.light = true;
+    frame();
+    givenWeapon("CLightGun");
+    standIn(kStand);
+    frame();
+    EXPECT_FALSE(stranger_.isFlashlightOn());
+    EXPECT_FALSE(stranger_.areGunsDrawn());
+    EXPECT_EQ(clicks(), 0);
+}
+
+// Sitting or hurt, his controls and arms rest.
+TEST_F(CStrangerArmsTest, SittingOrHurtHisArmsRest) {
+    for (const int state : {kSitting, kHurt}) {
+        givenLayerAction(14);
+        standIn(state);
+        input().action_state.draw = true;
+        frame();
+        EXPECT_FALSE(stranger_.areGunsDrawn()) << state;
+        EXPECT_EQ(stranger_.getLayerActionIndex(), 14) << state;
+    }
+}
+
+// Taking something up ends once his right hand has nothing in it. He finds his ground first, which
+// carrying anything he would need computePickup to.
+TEST_F(CStrangerArmsTest, HisTakingUpEndsWithNothingInHisRightHand) {
+    standIn(kStand);
+    givenInHisRightHand("\"Box\"");
+    givenLayerAction(14);
+    standIn(kStand);
+    frame();
+    EXPECT_EQ(stranger_.getLayerActionIndex(), 14);
+    givenInHisRightHand("\"(none)\"");
+    givenLayerAction(14);
+    standIn(kStand);
+    frame();
+    EXPECT_EQ(stranger_.getLayerActionIndex(), 0);
+}
+
+// From his holsters he heads back for his stand, the way he came.
+TEST_F(CStrangerArmsTest, HisArmsPlayOnTowardTheirPose) {
+    givenLayerAction(1);
+    standIn(kStand);
+    frame();
+    EXPECT_EQ(stranger_.getLayerActionIndex(), 0);
+    EXPECT_NEAR(stranger_.getLayerActionT(), 0.7F, 1e-5F);
+    givenLayerAction(1);
+    standIn(kStand);
+    frame(0.0F);
+    EXPECT_EQ(stranger_.getLayerActionIndex(), 1);
+}
+
+// Reaching his coat pocket puts his gas mask away; then he heads for his stand.
+TEST_F(CStrangerArmsTest, WithHisGasMaskInHandHisArmsPutItInHisCoatPocket) {
+    givenLayerAction(15);
+    stranger_.setGasMaskState(EGasMaskState::kInHand);
+    standIn(kStand);
+    frame();
+    EXPECT_EQ(stranger_.getGasMaskState(), EGasMaskState::kAway);
+    EXPECT_EQ(stranger_.getLayerActionIndex(), 2);
+    EXPECT_EQ(stranger_.getLayerActionT(), 1.0F);
+}
+
+// Reaching its pose takes it in hand, and from there it goes back to his coat pocket; reaching his
+// coat pocket on the way leaves it on his face.
+TEST_F(CStrangerArmsTest, WithHisGasMaskOnHisFaceHisArmsGoToIt) {
+    givenLayerAction(15);
+    stranger_.setGasMaskState(EGasMaskState::kOnFace);
+    standIn(kStand);
+    frame(0.05F);
+    EXPECT_EQ(stranger_.getGasMaskState(), EGasMaskState::kInHand);
+    EXPECT_EQ(stranger_.getLayerActionIndex(), 15);
+    EXPECT_NEAR(stranger_.getLayerActionT(), 0.5F, 1e-4F);
+    givenLayerAction(2, 1.0F);
+    stranger_.setGasMaskState(EGasMaskState::kOnFace);
+    standIn(kStand);
+    frame();
+    EXPECT_EQ(stranger_.getGasMaskState(), EGasMaskState::kOnFace);
+    EXPECT_EQ(stranger_.getLayerActionIndex(), 15);
+    EXPECT_NEAR(stranger_.getLayerActionT(), 0.3F, 1e-4F);
+}
+
+// Back at his stand, an attack hand to hand is done, though not at his coat pocket; placing
+// something, he stands, his action button resting.
+TEST_F(CStrangerArmsTest, AtHisStandAnAttackHandToHandIsDone) {
+    given(SFields{.action = 7, .layer_action = 15});
+    stranger_.setGasMaskState(EGasMaskState::kInHand);
+    standIn(kStand);
+    frame();
+    EXPECT_EQ(stranger_.getActionPending(), 7);
+    givenActionPending(7);
+    standIn(kStand);
+    frame();
+    EXPECT_EQ(stranger_.getActionPending(), 0);
+    given(SFields{.action = 2, .layer_action = 1});
+    standIn(kStand);
+    input().action_state.fire = true;
+    frame();
+    EXPECT_EQ(stranger_.getActionPending(), 2);
+    EXPECT_EQ(stranger_.getLayerActionIndex(), 0);
+}
+
+TEST_F(CStrangerArmsTest, FireWithNoActionUnderWayActs) {
+    standIn(kStand);
+    input().action_state.fire = true;
+    expectEachQuitsNotPorted("CStranger",
+                             {{"tryThrowDynamite", [&] { stranger_.runFrame(kStep); }}});
+}
+
+TEST_F(CStrangerArmsTest, WhatIsntPortedOfHisArmsQuits) {
+    const auto run = [&] { stranger_.runFrame(kStep); };
+    for (const int layer_action : {6, 7, 8, 12, 13}) {
+        givenLayerAction(layer_action);
+        standIn(kStand);
+        expectEachQuitsNotPorted("CStranger", {{"a weapon's layer action", run}});
+    }
+    givenActionPending(1);
+    standIn(kStand);
+    frame();
+    EXPECT_EQ(stranger_.getLayerActionIndex(), 2);
+    expectEachQuitsNotPorted("CHero",
+                             {{"addCarriedItemToInventory", [&] { stranger_.runFrame(0.05F); }}});
+    givenActionPending(3);
+    standIn(kStand);
+    expectEachQuitsNotPorted("CStranger", {{"tossing", run}});
+    given(SFields{.weapon = "\"Box\""});
+    standIn(kStand);
+    expectEachQuitsNotPorted("CStranger", {{"holding his weapon", run}});
+    given(SFields{.weapon = "\"Box\"", .action = 2});
+    standIn(kStand);
+    expectEachQuitsNotPorted("CStranger", {{"putting his weapon away", run}});
 }
 
 } // namespace

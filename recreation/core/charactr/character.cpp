@@ -310,8 +310,6 @@ void CCharacter::setPositionAndOrientation(common::CVector3f *new_position,
 // deferred: the model's head bone looked at, "bip01 head", with applyLookAt
 // deferred: an ethereal character's flames, one on every bone, the first twice its size, with
 //   getPropertyList's Etheral, the only way a character becomes one
-// deferred: each layer action's motion and length, and the cheapest time between any two of
-//   their bones, with advanceLayerAction
 // deferred: no sound playing, with processFire
 // nocedit 0x00428140
 void CCharacter::setup() {
@@ -341,6 +339,7 @@ void CCharacter::setup() {
     cloth_list_.setup(position, orientation, &model_);
     cloth_list_.process(position, orientation, kClothSettleTime, kNoFloor, &model_,
                         classes_.getSet().getActiveFog().scroll);
+    buildLayerActionTimes();
     if (descriptive_name_.empty()) {
         descriptive_name_ = getActorClassName().substr(1);
     }

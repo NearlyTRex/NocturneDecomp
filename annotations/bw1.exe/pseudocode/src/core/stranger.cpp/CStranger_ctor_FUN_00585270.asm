@@ -113,7 +113,7 @@ section .text
     PUSH 0x0                            ; 00585490
     PUSH EBX                            ; 00585492
     CALL core_charactr.cpp_CCharacter_addLayerAction_FUN_00434320 ; 00585493
-        ;   XREF to: 00434320 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_00434320(CCharacter * this_ptr, int from_bone_index, int to_bone_index, char * motion_name, ...)
+        ;   XREF to: 00434320 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_00434320(CCharacter * this_ptr, int from_pose, int to_pose, char * motion_name, ...)
     ADD ESP,0x14                        ; 00585498
     PUSH 0x0                            ; 0058549b
     PUSH 0x5f63ea                       ; 0058549d
@@ -121,7 +121,7 @@ section .text
     PUSH 0x1                            ; 005854a4
     PUSH EBX                            ; 005854a6
     CALL core_charactr.cpp_CCharacter_addLayerAction_FUN_00434320 ; 005854a7
-        ;   XREF to: 00434320 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_00434320(CCharacter * this_ptr, int from_bone_index, int to_bone_index, char * motion_name, ...)
+        ;   XREF to: 00434320 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_00434320(CCharacter * this_ptr, int from_pose, int to_pose, char * motion_name, ...)
     ADD ESP,0x14                        ; 005854ac
     PUSH 0x0                            ; 005854af
     PUSH 0x5f6403                       ; 005854b1
@@ -129,7 +129,7 @@ section .text
     PUSH 0x0                            ; 005854b8
     PUSH EBX                            ; 005854ba
     CALL core_charactr.cpp_CCharacter_addLayerAction_FUN_00434320 ; 005854bb
-        ;   XREF to: 00434320 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_00434320(CCharacter * this_ptr, int from_bone_index, int to_bone_index, char * motion_name, ...)
+        ;   XREF to: 00434320 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_00434320(CCharacter * this_ptr, int from_pose, int to_pose, char * motion_name, ...)
     ADD ESP,0x14                        ; 005854c0
     PUSH 0x0                            ; 005854c3
     PUSH 0x5f6419                       ; 005854c5
@@ -137,7 +137,7 @@ section .text
     PUSH 0x3                            ; 005854cc
     PUSH EBX                            ; 005854ce
     CALL core_charactr.cpp_CCharacter_addLayerAction_FUN_00434320 ; 005854cf
-        ;   XREF to: 00434320 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_00434320(CCharacter * this_ptr, int from_bone_index, int to_bone_index, char * motion_name, ...)
+        ;   XREF to: 00434320 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_00434320(CCharacter * this_ptr, int from_pose, int to_pose, char * motion_name, ...)
     ADD ESP,0x14                        ; 005854d4
     PUSH 0x0                            ; 005854d7
     PUSH 0x5f6434                       ; 005854d9
@@ -145,7 +145,7 @@ section .text
     PUSH 0x3                            ; 005854e0
     PUSH EBX                            ; 005854e2
     CALL core_charactr.cpp_CCharacter_addLayerAction_FUN_00434320 ; 005854e3
-        ;   XREF to: 00434320 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_00434320(CCharacter * this_ptr, int from_bone_index, int to_bone_index, char * motion_name, ...)
+        ;   XREF to: 00434320 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_00434320(CCharacter * this_ptr, int from_pose, int to_pose, char * motion_name, ...)
     ADD ESP,0x14                        ; 005854e8
     PUSH 0x0                            ; 005854eb
     PUSH 0x5f6454                       ; 005854ed
@@ -153,7 +153,7 @@ section .text
     PUSH 0x1                            ; 005854f4
     PUSH EBX                            ; 005854f6
     CALL core_charactr.cpp_CCharacter_addLayerAction_FUN_00434320 ; 005854f7
-        ;   XREF to: 00434320 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_00434320(CCharacter * this_ptr, int from_bone_index, int to_bone_index, char * motion_name, ...)
+        ;   XREF to: 00434320 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_00434320(CCharacter * this_ptr, int from_pose, int to_pose, char * motion_name, ...)
     ADD ESP,0x14                        ; 005854fc
     PUSH 0x1                            ; 005854ff
     PUSH 0x5f646d                       ; 00585501
@@ -161,7 +161,7 @@ section .text
     PUSH 0x0                            ; 00585508
     PUSH EBX                            ; 0058550a
     CALL core_charactr.cpp_CCharacter_addLayerAction_FUN_00434320 ; 0058550b
-        ;   XREF to: 00434320 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_00434320(CCharacter * this_ptr, int from_bone_index, int to_bone_index, char * motion_name, ...)
+        ;   XREF to: 00434320 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_00434320(CCharacter * this_ptr, int from_pose, int to_pose, char * motion_name, ...)
     ADD ESP,0x14                        ; 00585510
     PUSH 0x1                            ; 00585513
     PUSH 0x5f6480                       ; 00585515
@@ -169,7 +169,7 @@ section .text
     PUSH 0x6                            ; 0058551c
     PUSH EBX                            ; 0058551e
     CALL core_charactr.cpp_CCharacter_addLayerAction_FUN_00434320 ; 0058551f
-        ;   XREF to: 00434320 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_00434320(CCharacter * this_ptr, int from_bone_index, int to_bone_index, char * motion_name, ...)
+        ;   XREF to: 00434320 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_00434320(CCharacter * this_ptr, int from_pose, int to_pose, char * motion_name, ...)
     ADD ESP,0x14                        ; 00585524
     PUSH 0x1                            ; 00585527
     PUSH 0x5f6493                       ; 00585529
@@ -177,7 +177,7 @@ section .text
     PUSH 0xc                            ; 00585530
     PUSH EBX                            ; 00585532
     CALL core_charactr.cpp_CCharacter_addLayerAction_FUN_00434320 ; 00585533
-        ;   XREF to: 00434320 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_00434320(CCharacter * this_ptr, int from_bone_index, int to_bone_index, char * motion_name, ...)
+        ;   XREF to: 00434320 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_00434320(CCharacter * this_ptr, int from_pose, int to_pose, char * motion_name, ...)
     ADD ESP,0x14                        ; 00585538
     PUSH 0x0                            ; 0058553b
     PUSH 0x5f64a6                       ; 0058553d
@@ -185,7 +185,7 @@ section .text
     PUSH 0x3                            ; 00585544
     PUSH EBX                            ; 00585546
     CALL core_charactr.cpp_CCharacter_addLayerAction_FUN_00434320 ; 00585547
-        ;   XREF to: 00434320 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_00434320(CCharacter * this_ptr, int from_bone_index, int to_bone_index, char * motion_name, ...)
+        ;   XREF to: 00434320 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_00434320(CCharacter * this_ptr, int from_pose, int to_pose, char * motion_name, ...)
     ADD ESP,0x14                        ; 0058554c
     PUSH 0x0                            ; 0058554f
     PUSH 0x5f64bf                       ; 00585551
@@ -193,7 +193,7 @@ section .text
     PUSH 0x7                            ; 00585558
     PUSH EBX                            ; 0058555a
     CALL core_charactr.cpp_CCharacter_addLayerAction_FUN_00434320 ; 0058555b
-        ;   XREF to: 00434320 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_00434320(CCharacter * this_ptr, int from_bone_index, int to_bone_index, char * motion_name, ...)
+        ;   XREF to: 00434320 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_00434320(CCharacter * this_ptr, int from_pose, int to_pose, char * motion_name, ...)
     ADD ESP,0x14                        ; 00585560
     PUSH 0x0                            ; 00585563
     PUSH 0x5f64d0                       ; 00585565
@@ -201,7 +201,7 @@ section .text
     PUSH 0x0                            ; 0058556c
     PUSH EBX                            ; 0058556e
     CALL core_charactr.cpp_CCharacter_addLayerAction_FUN_00434320 ; 0058556f
-        ;   XREF to: 00434320 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_00434320(CCharacter * this_ptr, int from_bone_index, int to_bone_index, char * motion_name, ...)
+        ;   XREF to: 00434320 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_00434320(CCharacter * this_ptr, int from_pose, int to_pose, char * motion_name, ...)
     ADD ESP,0x14                        ; 00585574
     PUSH 0x1                            ; 00585577
     PUSH 0x5f64e5                       ; 00585579
@@ -209,7 +209,7 @@ section .text
     PUSH 0xd                            ; 00585580
     PUSH EBX                            ; 00585582
     CALL core_charactr.cpp_CCharacter_addLayerAction_FUN_00434320 ; 00585583
-        ;   XREF to: 00434320 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_00434320(CCharacter * this_ptr, int from_bone_index, int to_bone_index, char * motion_name, ...)
+        ;   XREF to: 00434320 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_00434320(CCharacter * this_ptr, int from_pose, int to_pose, char * motion_name, ...)
     ADD ESP,0x14                        ; 00585588
     PUSH 0x1                            ; 0058558b
     PUSH 0x5f64f4                       ; 0058558d
@@ -217,7 +217,7 @@ section .text
     PUSH 0xd                            ; 00585594
     PUSH EBX                            ; 00585596
     CALL core_charactr.cpp_CCharacter_addLayerAction_FUN_00434320 ; 00585597
-        ;   XREF to: 00434320 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_00434320(CCharacter * this_ptr, int from_bone_index, int to_bone_index, char * motion_name, ...)
+        ;   XREF to: 00434320 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_00434320(CCharacter * this_ptr, int from_pose, int to_pose, char * motion_name, ...)
     ADD ESP,0x14                        ; 0058559c
     PUSH 0x0                            ; 0058559f
     PUSH 0x5f650c                       ; 005855a1
@@ -225,7 +225,7 @@ section .text
     PUSH 0x9                            ; 005855a8
     PUSH EBX                            ; 005855aa
     CALL core_charactr.cpp_CCharacter_addLayerAction_FUN_00434320 ; 005855ab
-        ;   XREF to: 00434320 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_00434320(CCharacter * this_ptr, int from_bone_index, int to_bone_index, char * motion_name, ...)
+        ;   XREF to: 00434320 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_00434320(CCharacter * this_ptr, int from_pose, int to_pose, char * motion_name, ...)
     ADD ESP,0x14                        ; 005855b0
     PUSH 0x0                            ; 005855b3
     PUSH 0x5f651b                       ; 005855b5
@@ -233,7 +233,7 @@ section .text
     PUSH 0x3                            ; 005855bc
     PUSH EBX                            ; 005855be
     CALL core_charactr.cpp_CCharacter_addLayerAction_FUN_00434320 ; 005855bf
-        ;   XREF to: 00434320 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_00434320(CCharacter * this_ptr, int from_bone_index, int to_bone_index, char * motion_name, ...)
+        ;   XREF to: 00434320 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_00434320(CCharacter * this_ptr, int from_pose, int to_pose, char * motion_name, ...)
     ADD ESP,0x14                        ; 005855c4
     PUSH 0x0                            ; 005855c7
     PUSH 0x5f6533                       ; 005855c9
@@ -241,7 +241,7 @@ section .text
     PUSH 0xa                            ; 005855d0
     PUSH EBX                            ; 005855d2
     CALL core_charactr.cpp_CCharacter_addLayerAction_FUN_00434320 ; 005855d3
-        ;   XREF to: 00434320 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_00434320(CCharacter * this_ptr, int from_bone_index, int to_bone_index, char * motion_name, ...)
+        ;   XREF to: 00434320 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_00434320(CCharacter * this_ptr, int from_pose, int to_pose, char * motion_name, ...)
     ADD ESP,0x14                        ; 005855d8
     PUSH 0x0                            ; 005855db
     PUSH 0x5f6546                       ; 005855dd
@@ -249,7 +249,7 @@ section .text
     PUSH 0x3                            ; 005855e4
     PUSH EBX                            ; 005855e6
     CALL core_charactr.cpp_CCharacter_addLayerAction_FUN_00434320 ; 005855e7
-        ;   XREF to: 00434320 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_00434320(CCharacter * this_ptr, int from_bone_index, int to_bone_index, char * motion_name, ...)
+        ;   XREF to: 00434320 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_00434320(CCharacter * this_ptr, int from_pose, int to_pose, char * motion_name, ...)
     ADD ESP,0x14                        ; 005855ec
     PUSH 0x0                            ; 005855ef
     PUSH 0x5f655f                       ; 005855f1
@@ -257,7 +257,7 @@ section .text
     PUSH 0xf                            ; 005855f8
     PUSH EBX                            ; 005855fa
     CALL core_charactr.cpp_CCharacter_addLayerAction_FUN_00434320 ; 005855fb
-        ;   XREF to: 00434320 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_00434320(CCharacter * this_ptr, int from_bone_index, int to_bone_index, char * motion_name, ...)
+        ;   XREF to: 00434320 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_00434320(CCharacter * this_ptr, int from_pose, int to_pose, char * motion_name, ...)
     ADD ESP,0x14                        ; 00585600
     PUSH 0x0                            ; 00585603
     PUSH 0x5f656e                       ; 00585605
@@ -265,7 +265,7 @@ section .text
     PUSH 0x1                            ; 0058560c
     PUSH EBX                            ; 0058560e
     CALL core_charactr.cpp_CCharacter_addLayerAction_FUN_00434320 ; 0058560f
-        ;   XREF to: 00434320 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_00434320(CCharacter * this_ptr, int from_bone_index, int to_bone_index, char * motion_name, ...)
+        ;   XREF to: 00434320 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_00434320(CCharacter * this_ptr, int from_pose, int to_pose, char * motion_name, ...)
     ADD ESP,0x14                        ; 00585614
     PUSH 0x0                            ; 00585617
     PUSH 0x5f658a                       ; 00585619
@@ -273,7 +273,7 @@ section .text
     PUSH 0x3                            ; 00585620
     PUSH EBX                            ; 00585622
     CALL core_charactr.cpp_CCharacter_addLayerAction_FUN_00434320 ; 00585623
-        ;   XREF to: 00434320 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_00434320(CCharacter * this_ptr, int from_bone_index, int to_bone_index, char * motion_name, ...)
+        ;   XREF to: 00434320 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_00434320(CCharacter * this_ptr, int from_pose, int to_pose, char * motion_name, ...)
     ADD ESP,0x14                        ; 00585628
     PUSH 0x0                            ; 0058562b
     PUSH 0x5f65a2                       ; 0058562d
@@ -281,7 +281,7 @@ section .text
     PUSH 0xb                            ; 00585634
     PUSH EBX                            ; 00585636
     CALL core_charactr.cpp_CCharacter_addLayerAction_FUN_00434320 ; 00585637
-        ;   XREF to: 00434320 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_00434320(CCharacter * this_ptr, int from_bone_index, int to_bone_index, char * motion_name, ...)
+        ;   XREF to: 00434320 (UNCONDITIONAL_CALL)  ; void core_charactr.cpp_CCharacter_addLayerAction_FUN_00434320(CCharacter * this_ptr, int from_pose, int to_pose, char * motion_name, ...)
     ADD ESP,0x14                        ; 0058563c
     PUSH 0x5f65b5                       ; 0058563f
     LEA EAX,[EBX + 0x2ca0]              ; 00585644

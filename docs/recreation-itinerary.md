@@ -42,16 +42,16 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 | 21 | Not reached from startup: `cockpit/` | 4 | 178 | 11527 | 0 | 0 | 0.0% | 24 | 0 |
 | 22 | Not reached from startup: `shape/` | 2 | 42 | 3178 | 4 | 2 | 9.5% | 14 | 1 |
 | 23 | Not reached from startup: `core/` (part 1 of 9) | 18 | 295 | 16062 | 98 | 9 | 33.2% | 161 | 32 |
-| 24 | Not reached from startup: `core/` (part 2 of 9) | 11 | 277 | 24965 | 49 | 16 | 17.6% | 162 | 26 |
+| 24 | Not reached from startup: `core/` (part 2 of 9) | 11 | 277 | 24965 | 53 | 16 | 19.1% | 162 | 30 |
 | 25 | Not reached from startup: `core/` (part 3 of 9) | 24 | 278 | 24134 | 64 | 14 | 23.0% | 116 | 14 |
 | 26 | Not reached from startup: `core/` (part 4 of 9) | 17 | 289 | 19797 | 53 | 11 | 18.3% | 135 | 14 |
 | 27 | Not reached from startup: `core/` (part 5 of 9) | 21 | 261 | 17995 | 83 | 18 | 31.8% | 146 | 32 |
 | 28 | Not reached from startup: `core/` (part 6 of 9) | 17 | 297 | 21844 | 65 | 16 | 21.8% | 132 | 27 |
 | 29 | Not reached from startup: `core/` (part 7 of 9) | 20 | 296 | 26063 | 100 | 17 | 33.7% | 161 | 59 |
-| 30 | Not reached from startup: `core/` (part 8 of 9) | 20 | 300 | 31826 | 51 | 18 | 17.0% | 162 | 22 |
+| 30 | Not reached from startup: `core/` (part 8 of 9) | 20 | 300 | 31826 | 52 | 19 | 17.3% | 162 | 24 |
 | 31 | Not reached from startup: `core/` (part 9 of 9) | 5 | 111 | 10905 | 67 | 14 | 60.3% | 68 | 32 |
 | 32 | Not reached from startup: `wincore/` | 2 | 12 | 521 | 4 | 0 | 33.3% | 3 | 3 |
-| | **All** | | **4487** | **402625** | **1618** | **313** | **36.0%** | **2032** | **552** |
+| | **All** | | **4487** | **402625** | **1623** | **314** | **36.1%** | **2032** | **558** |
 
 ## Step 0: Math value types
 
@@ -4701,7 +4701,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `staticInit` 0x00412b20 (20)
 - class `CBaronWeapon`
   - [~] `ctor` 0x00413d40 (12)
-    - deferred: the defaults the constructor gives the weapon type, firing and light fields, and the Baron it belongs to, with the steps that read them
+    - deferred: the defaults the constructor gives the weapon type, firing and other light fields, and the Baron it belongs to, with the steps that read them
     - deferred: each Baron weapon claiming a Baron of its own in a network game, where the original shares the set's first (the decomp's hero_baron.h), with findOrCreateBaron and CNetGame
     - BW: [ ] bw2 0x004108e0 (operand-change)
   - [x] `getActorType` 0x00413d30 (2)
@@ -5146,7 +5146,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [ ] `getBugState` 0x00427b60 (3)
   - [ ] `swapIntegers` 0x00427b80 (8)
 
-### `core/charactr.cpp` (91 functions, 8559 instructions, 17 done, 11 partial)
+### `core/charactr.cpp` (91 functions, 8559 instructions, 21 done, 11 partial)
 - class `CCharacter`
   - [~] `ctor` 0x00427e20 (125)
     - deferred: the collision points, fires and flames, and the defaults the constructor gives the movement, walking, looking, carrying bones, smoking fields and the layer action fields other than the current action and its time, with the steps that read them
@@ -5272,8 +5272,8 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `renderBackground` 0x0042a390 (31)
     - BW: [x] bw1 0x0042f320 = bw2 0x00425a00 = bw3 0x0042e300 (logic-change)
   - [x] `doNothing` 0x0042bf70 (1)
-  - [ ] `buildLayerActionTransitionCosts` 0x0042e670 (134)
-    - BW: [ ] bw1 0x004343c0 (operand-change); [ ] bw2 0x0042a3d0 (operand-change); [ ] bw3 0x00433880 (operand-change)
+  - [x] `buildLayerActionTransitionCosts` 0x0042e670 (134)
+    - BW: [x] bw1 0x004343c0 (operand-change); [x] bw2 0x0042a3d0 (operand-change); [x] bw3 0x00433880 (operand-change)
   - [x] `dtor` 0x0042f9f0 (62)
     - BW: [x] bw1 0x00415a90 (logic-change); [ ] bw2 0x0042c000 (logic-change); [x] bw3 0x00410290 (logic-change)
   - [~] `setup` 0x00428140 (178)
@@ -5281,7 +5281,6 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - deferred: the stake model the characters share, stake_b.kfm, set and loaded, with renderAttachedModels
     - deferred: the model's head bone looked at, "bip01 head", with applyLookAt
     - deferred: an ethereal character's flames, one on every bone, the first twice its size, with getPropertyList's Etheral, the only way a character becomes one
-    - deferred: each layer action's motion and length, and the cheapest time between any two of their bones, with advanceLayerAction
     - deferred: no sound playing, with processFire
     - BW: [ ] bw1 0x0042c510 (logic-change); [ ] bw2 0x00422930 (logic-change); [ ] bw3 0x0042b0e0 (logic-change)
   - [~] `moveAndCollide` 0x00428f40 (585)
@@ -5311,15 +5310,15 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [x] bw1 0x00432c40 = bw2 0x00429180 = bw3 0x00432060 (operand-change)
   - [ ] `findSomethingToLookAt` 0x0042d5a0 (481)
     - BW: [ ] bw1 0x00432f10 (logic-change); [ ] bw2 0x00429420 (logic-change); [ ] bw3 0x00432330 (logic-change)
-  - [ ] `advanceLayerAction` 0x0042e370 (153)
-    - BW: [ ] bw1 0x004340b0 = bw2 0x0042a0c0 (logic-change); [ ] bw3 0x00433580 (logic-change)
+  - [x] `advanceLayerAction` 0x0042e370 (153)
+    - BW: [x] bw1 0x004340b0 = bw2 0x0042a0c0 (logic-change); [x] bw3 0x00433580 (logic-change)
   - [ ] `blendLayerActionMotion` 0x0042e570 (27)
     - BW: [ ] bw2 0x0042a2d0 (operand-change)
-  - [ ] `addLayerAction` 0x0042e5d0 (48)
-    - BW: [ ] bw1 0x00434320 = bw2 0x0042a330 (operand-change); [ ] bw3 0x004337e0 (operand-change)
+  - [x] `addLayerAction` 0x0042e5d0 (48)
+    - BW: [x] bw1 0x00434320 = bw2 0x0042a330 (operand-change); [x] bw3 0x004337e0 (operand-change)
   - [ ] `getLayerActionBlendWeight` 0x0042e840 (45)
-  - [ ] `chooseNextLayerAction` 0x0042e8c0 (108)
-    - BW: [ ] bw1 0x00434610 = bw2 0x0042a620 (operand-change); [ ] bw3 0x00433ae0 (operand-change)
+  - [x] `chooseNextLayerAction` 0x0042e8c0 (108)
+    - BW: [x] bw1 0x00434610 = bw2 0x0042a620 (operand-change); [x] bw3 0x00433ae0 (operand-change)
   - [x] `processSmoking` 0x0042ea40 (165)
     - BW: [x] bw1 0x00434790 (logic-change); [x] bw2 0x0042a7a0 (logic-change); [x] bw3 0x00433c60 (logic-change)
   - [~] `moveOutOfHeroWay` 0x0042ede0 (345)
@@ -8288,11 +8287,10 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 
 ## Step 30: Not reached from startup: `core/` (part 8 of 9)
 
-### `core/stranger.cpp` (57 functions, 13459 instructions, 10 done, 6 partial)
+### `core/stranger.cpp` (57 functions, 13459 instructions, 11 done, 7 partial)
 - class `CStranger`
   - [~] `ctor` 0x005bb120 (207)
     - deferred: naming the gun's model gat.kfm, with the weapon classes
-    - deferred: adding the layer actions that draw each weapon, with addLayerAction
     - deferred: the defaults the constructor gives the Stranger's aiming, recoil, melee, turning, carried object and airborne fields, with the steps that read them
     - BW: [ ] bw1 0x00585270 (logic-change); [x] bw2 0x005627f0 (logic-change)
   - [x] `getActorType` 0x005bb110 (2)
@@ -8329,8 +8327,12 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [ ] bw1 0x00590020 (logic-change); [ ] bw2 0x0056d3d0 (logic-change)
   - [ ] `getThrowDirection` 0x005c51c0 (34)
     - BW: [ ] bw1 0x005906e0 = bw2 0x0056da90 (logic-change)
-  - [ ] `updateWeaponLayerActions` 0x005c5270 (594)
-    - BW: [ ] bw1 0x005907a0 (logic-change); [ ] bw2 0x0056db50 (logic-change)
+  - [~] `updateWeaponLayerActions` 0x005c5270 (594)
+    - deferred: putting his weapons away beside an actor he can use, with CHero::tryApproachNearbyActor, which finds it
+    - deferred: BW1 and BW2's, whose poses and gas mask differ, with a read of their bodies
+    - deferred: the gas mask selected in his inventory, which nothing selects yet, put on at its pose and fetched from his coat pocket, with CInventory::select
+    - deferred: an item from his inventory he places, fetched from his coat pocket, with CHero::tryUseSelectedItem, which chooses it
+    - BW: [x] bw1 0x005907a0 (logic-change); [x] bw2 0x0056db50 (logic-change)
   - [ ] `tryPickupObject` 0x005c1680 (591)
     - BW: [ ] bw1 0x0058c260 (logic-change); [ ] bw2 0x00569620 (logic-change)
   - [ ] `tryClimbLadder` 0x005c1fe0 (284)
@@ -8340,14 +8342,15 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [ ] `tryPlaceObject` 0x005c2850 (534)
     - BW: [ ] bw1 0x0058d910 (logic-change); [ ] bw2 0x0056acd0 (logic-change)
   - [ ] `tryThrowDynamite` 0x005c5e80 (33)
-  - [ ] `handleActionButton` 0x005c5b90 (255)
-    - BW: [ ] bw1 0x00591120 (logic-change); [ ] bw2 0x0056e4d0 (logic-change)
+  - [x] `handleActionButton` 0x005c5b90 (255)
+    - BW: [x] bw1 0x00591120 (logic-change); [x] bw2 0x0056e4d0 (logic-change)
   - [ ] `handleFireButton` 0x005c5f10 (206)
     - BW: [ ] bw1 0x005914a0 (logic-change); [ ] bw2 0x0056e850 (operand-change)
   - [ ] `updateClothSimulation` 0x005c6220 (274)
     - BW: [ ] bw1 0x005917b0 (operand-change); [ ] bw2 0x0056eb60 (operand-change)
   - [ ] `processWeaponTick` 0x005c6590 (53)
   - [~] `processFrame` 0x005bb960 (2235)
+    - deferred: each arm's recoil dying away over a fifth of a second, with CStranger::updateArmRecoilBlend
     - deferred: the console's notes of what holds him, while DebugActionPending holds, and of the speed he lands at, with a console the actor classes reach
     - deferred: the middle of what his right hand carries, kept the first frame after he takes it up, with the code that carries it
     - deferred: his invincibility and action times running down, and a hurting landing ending his invincibility first, with CHero::isInvulnerable and the actions that wait on them
@@ -8883,12 +8886,12 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 ### `core/weapon.cpp` (25 functions, 852 instructions, 10 done, 4 partial)
 - class `CWeapon`
   - [~] `ctor` 0x005ede70 (42)
-    - deferred: the defaults the constructor gives the firing, light, muzzle flash and rendering fields, with the steps that read them
+    - deferred: the defaults the constructor gives the firing, other light, muzzle flash and rendering fields, with the steps that read them
     - BW: [ ] bw1 0x005ad4c0 (logic-change); [x] bw2 0x005899d0 (operand-change); [ ] bw3 0x0057ad70 (logic-change)
   - [~] `process` 0x005ee110 (95)
     - deferred: the time before it can fire again counted down, with CWeapon::fire, which sets it
     - deferred: a weapon lying around while its sim timer runs moved by its box's physics, and the timer counted down to zero, with CBox::process and CBox::processPhysics, and with CWeapon::onDropped, which starts the timer
-    - deferred: its light set up and the beam added to the set's dynamic lights while its carrier's flashlight is on and it can carry a light, each hero with his own beam (the decomp's hero_light.h, NOCTURNE_AUTHENTIC_NETPLAY), with CStranger::processFrame's flashlight switch, CWeapon::updateLighting and CDemonSet::addDynamicLight
+    - deferred: its light set up and the beam added to the set's dynamic lights while its carrier's flashlight is on and it can carry a light, each hero with his own beam (the decomp's hero_light.h, NOCTURNE_AUTHENTIC_NETPLAY), with CWeapon::updateLighting and CDemonSet::addDynamicLight
     - BW: [ ] bw2 0x00589c80 (logic-change)
   - [~] `renderOpaque` 0x005ee030 (48)
     - deferred: is_rendered, set while drawn outside the shadow pass and cleared otherwise, with CTommyGun::fire, which reads it

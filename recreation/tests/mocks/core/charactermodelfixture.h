@@ -30,7 +30,7 @@ protected:
     static constexpr std::array<std::string_view, 1> kStandMotion = {"stand"};
 
     // models\<model> of one level and the parts, on data\CHAR.SKL: a root, then the bones each
-    // on it, with the motions, each one frame long at 30 a second. A bone, part or motion named missing is left
+    // on it, with the motions, each one frame long, at motion_fps_'s speed. A bone, part or motion named missing is left
     // out. A bone's origin is in bone_origins_, by name; otherwise it is at 0.
     void givenCharacterModel(std::string_view model, std::span<const std::string_view> bones,
                              std::span<const std::string_view> parts = kOnePart,
@@ -66,10 +66,12 @@ protected:
         for (const std::string_view motion : motions) {
             if (motion != missing) {
                 const auto signals = motion_signals_.find(motion);
+                const auto fps = motion_fps_.find(motion);
                 motion_lines += std::format(
-                    "// m\n\"{}\",30,{},0,1\n// exit\n1,0,0\n// cmd\n1,0,0\n// back\n0,0\n"
+                    "// m\n\"{}\",{},{},0,1\n// exit\n1,0,0\n// cmd\n1,0,0\n// back\n0,0\n"
                     "// transitions\n0\n// signals\n{}// markers\n0\n",
-                    motion, motion_count + first_state,
+                    motion, fps == motion_fps_.end() ? kMotionFps : fps->second,
+                    motion_count + first_state,
                     signals == motion_signals_.end() ? "0\n" : signals->second);
                 ++motion_count;
                 state_lines += std::format("{}\n", motion);
@@ -112,6 +114,9 @@ protected:
     // A motion's signals, by name, as the file lists them: their count, then each frame and value.
     // A motion not here has none.
     std::map<std::string_view, std::string_view> motion_signals_;
+    // A motion's frames a second, by name; a motion not here plays kMotionFps.
+    static constexpr int kMotionFps = 30;
+    std::map<std::string_view, int> motion_fps_;
     // The first motion in state 0, as a character's stand is, rather than after an empty S.
     bool first_motion_in_state_zero_ = false;
     ::testing::NiceMock<engine::MockGameClock> clock_;

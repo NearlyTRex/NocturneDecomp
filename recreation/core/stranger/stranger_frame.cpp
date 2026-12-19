@@ -7,12 +7,16 @@
 #include "core/charactr/damageinfo.h"
 #include "core/charactr/damagetype.h"
 #include "core/game/game.h"
+#include "core/inv/inventory.h"
 #include "core/motion/motionlist.h"
 #include "core/playerinput.h"
 #include "core/skeleton/deformablemodelinstance.h"
 #include "core/stranger/stranger.h"
 #include "core/stranger/strangerstates.h"
+#include "core/weapon/weapon.h"
 
+#include <algorithm>
+#include <array>
 #include <cmath>
 #include <string>
 #include <string_view>
@@ -101,6 +105,15 @@ bool takesQuarterSteps(int state) {
            state == kPutDownCrateState || state == kRummageState;
 }
 
+// Stashing in his inventory, placing, tossing or putting something down, or attacking hand to
+// hand.
+bool isBusyWithAction(int action) {
+    static constexpr auto kBusyActions =
+        std::to_array({stranger::kStashAction, stranger::kPlaceAction, stranger::kTossAction,
+                       stranger::kPutDownAction, kMeleeAction});
+    return std::ranges::contains(kBusyActions, action);
+}
+
 } // namespace
 
 // Once his character's frame lets him move, his frame is taken in quarters while he attacks hand
@@ -129,7 +142,14 @@ void CStranger::process(float delta_time) {
 }
 
 // His controls move him while he stands, walks, runs, backs up or strafes on the ground, and his
-// jumps are in the air; then he moves, unless sitting still.
+// jumps are in the air; then he moves, unless sitting still. Steering, his draw and light
+// controls work; his flashlight goes out whenever his selected weapon can't take it. Unless he
+// sits or is hurt his arms play on toward their pose, and steering with no action under way his
+// action button acts.
+// The original also eases a share of his guns being drawn in and out, and clears a field, which
+// nothing reads.
+// deferred: each arm's recoil dying away over a fifth of a second, with
+//   CStranger::updateArmRecoilBlend
 // deferred: the console's notes of what holds him, while DebugActionPending holds, and of the
 //   speed he lands at, with a console the actor classes reach
 // deferred: the middle of what his right hand carries, kept the first frame after he takes it
@@ -192,7 +212,20 @@ void CStranger::processFrame(float delta_time) {
     if (movesThisFrame()) {
         moveForFrame(delta_time);
     }
-    quitNotPorted("CStranger", "drawing his guns");
+    if (may_steer) {
+        drawAndLight();
+    }
+    const CWeapon *selected = castToClass<CWeapon>(getInventory().getSelectedWeapon());
+    if (selected == nullptr || !selected->canAttachLight()) {
+        flashlight_on_ = false;
+    }
+    if (mayWield()) {
+        updateWeaponLayerActions(delta_time);
+    }
+    if (may_steer && !isBusyWithAction(action_pending_)) {
+        handleActionButton();
+    }
+    quitNotPorted("CStranger", "updateProceduralAnimation");
 }
 
 bool CStranger::movesThisFrame() {
@@ -357,8 +390,7 @@ bool CStranger::maySteer() {
     if (getObjectToPickUp() != nullptr || action_pending_ == kPickUpAction) {
         return false;
     }
-    if (isInState(kHurtState) || isInState(kDieState) || isInState(kDeadState) ||
-        getHitPoints() <= 0.0F) {
+    if (isHurtOrDead()) {
         return false;
     }
     if (isInState(kOpenDoorState) || isInState(kOpenDoorSlideLeftState) ||
@@ -367,6 +399,15 @@ bool CStranger::maySteer() {
         return false;
     }
     return !isInState(kSittingState);
+}
+
+bool CStranger::mayWield() {
+    return !isHurtOrDead() && !isInState(kSittingState);
+}
+
+bool CStranger::isHurtOrDead() {
+    return isInState(kHurtState) || isInState(kDieState) || isInState(kDeadState) ||
+           getHitPoints() <= 0.0F;
 }
 
 bool CStranger::isInState(int state_index) {

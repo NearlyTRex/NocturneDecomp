@@ -6,6 +6,7 @@
 #include "core/stranger/stranger.h"
 #include "tests/mocks/core/charactermodelfixture.h"
 #include "tests/mocks/core/notportedcalls.h"
+#include "tests/mocks/core/strangermotions.h"
 #include "tests/mocks/core/testactor.h"
 #include "tests/mocks/core/testenemy.h"
 #include "tests/mocks/core/testheroarchive.h"
@@ -155,7 +156,7 @@ protected:
             motion_signals_[motion] =
                 signal_lines_.emplace_back("1\n0," + std::to_string(signal) + "\n");
         }
-        givenCharacterModel("stranger.dfm", kBones, kParts, "", kMotions);
+        givenCharacterModel("stranger.dfm", kBones, kParts, "", withStrangerLayerMotions(kMotions));
         stranger_.setup();
         place();
     }

@@ -24,12 +24,11 @@ void __cdecl core_scat_cpp_CScat_blendLayerAction_FUN_005582c0(CScat *this_ptr)
   CDeformableModelInstance *pCVar1;
   
   local_28 = 1.0;
-  if ((this_ptr->base).base.layer_actions[(this_ptr->base).base.layer_action_index].from_bone_index
-      == 0) {
+  if ((this_ptr->base).base.layer_actions[(this_ptr->base).base.layer_action_index].from_pose == 0)
+  {
     local_28 = (this_ptr->base).base.layer_action_t;
   }
-  if ((this_ptr->base).base.layer_actions[(this_ptr->base).base.layer_action_index].to_bone_index ==
-      0) {
+  if ((this_ptr->base).base.layer_actions[(this_ptr->base).base.layer_action_index].to_pose == 0) {
     local_28 = (1.0 - (this_ptr->base).base.layer_action_t) * local_28;
   }
   pCVar2 = &(this_ptr->base).base.model;

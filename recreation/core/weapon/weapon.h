@@ -60,10 +60,13 @@ public:
     [[nodiscard]] float getSimTimer() const;
     [[nodiscard]] const CBox &getPhysicsBox() const;
     [[nodiscard]] float getWeight() const;
+    // Whether the hero's flashlight can be lit on it.
+    [[nodiscard]] bool canAttachLight() const;
 
 protected:
     void setModelName(std::string_view filename);
     void setWeight(float weight);
+    void setCanAttachLight(bool can_attach_light);
     void setAmmoCount(int ammo_count);
     // For the physics step, which moves it.
     [[nodiscard]] CBox &getPhysicsBox();
@@ -77,6 +80,7 @@ private:
     CKeyFramedModelInstance model_;
     CBox physics_box_;
     float weight_ = kDefaultWeight;
+    bool can_attach_light_ = true;
     CDemonActor *carried_by_actor_ = nullptr;
     EWeaponState weapon_state_ = EWeaponState::kLyingAround;
     int ammo_count_ = kStartingAmmo;

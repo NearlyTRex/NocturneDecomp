@@ -59,12 +59,11 @@ void __cdecl core_prye_cpp_CPrye_makeDrawDecision_FUN_0051e6d0(CPrye *this_ptr)
     core_main_c_displayErrorAndQuit_FUN_004e4330("CPrye::makeDrawDecision - draw motion out of range!");
   }
   local_e8 = 1.0;
-  if ((this_ptr->base).base.layer_actions[(this_ptr->base).base.layer_action_index].from_bone_index
-      == 0) {
+  if ((this_ptr->base).base.layer_actions[(this_ptr->base).base.layer_action_index].from_pose == 0)
+  {
     local_e8 = (this_ptr->base).base.layer_action_t;
   }
-  if ((this_ptr->base).base.layer_actions[(this_ptr->base).base.layer_action_index].to_bone_index ==
-      0) {
+  if ((this_ptr->base).base.layer_actions[(this_ptr->base).base.layer_action_index].to_pose == 0) {
     local_e8 = (1.0 - (this_ptr->base).base.layer_action_t) * local_e8;
   }
   pCVar12 = &(this_ptr->base).base.model;

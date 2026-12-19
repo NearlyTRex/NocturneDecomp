@@ -5427,13 +5427,13 @@ core_charactr.cpp_CCharacter_buildLayerActionTransitionCosts_FUN_00433880 (9 sus
 ====================================================================================================
   Line 21 [shadow_pointer_walk]: pCVar4 = (CCharacter *)((pCVar4->base).create_event + 0xc);
   Line 24 [shadow_pointer_walk]: pCVar3 = (CCharacter *)((pCVar5->base).actor_name + 4);
-  Line 58 [pointer_cast]: *(uint *)((int)pCVar4->motion_transition_costs[0] + iVar6) = 0;
-  Line 60 [shadow_pointer_walk]: pCVar4 = (CCharacter *)((pCVar4->base).create_event + 0xc);
-  Line 68 [shadow_pointer_walk]: pCVar4 = (CCharacter *)((pCVar4->base).create_event + 0xc);
-  Line 76 [shadow_pointer_walk]: pCVar3 = (CCharacter *)((pCVar3->base).actor_name + 4);
-  Line 77 [shadow_pointer_walk]: pCVar5 = (CCharacter *)((pCVar5->base).actor_name + 4);
-  Line 80 [shadow_pointer_walk]: local_18 = (CCharacter *)((local_18->base).actor_name + 4);
-  Line 82 [shadow_pointer_walk]: local_20 = (CCharacter *)((local_20->base).create_event + 0xc);
+  Line 56 [pointer_cast]: *(uint *)((int)pCVar4->motion_transition_costs[0] + iVar6) = 0;
+  Line 58 [shadow_pointer_walk]: pCVar4 = (CCharacter *)((pCVar4->base).create_event + 0xc);
+  Line 66 [shadow_pointer_walk]: pCVar4 = (CCharacter *)((pCVar4->base).create_event + 0xc);
+  Line 74 [shadow_pointer_walk]: pCVar3 = (CCharacter *)((pCVar3->base).actor_name + 4);
+  Line 75 [shadow_pointer_walk]: pCVar5 = (CCharacter *)((pCVar5->base).actor_name + 4);
+  Line 78 [shadow_pointer_walk]: local_18 = (CCharacter *)((local_18->base).actor_name + 4);
+  Line 80 [shadow_pointer_walk]: local_20 = (CCharacter *)((local_20->base).create_event + 0xc);
 
 ====================================================================================================
 core_charactr.cpp_CCharacter_checkCylinderCollisionWorld_FUN_004309a0 (5 suspects)
@@ -22592,48 +22592,48 @@ core_prye.cpp_CPrye_makeDrawDecision_FUN_0051e6d0 (45 suspects)
   Line 2 [warning_type_propagation]: /* WARNING: Type propagation algorithm not settling */
   Line 18 [stack_alignment_array]: float afStackY_18bc [1515];
   Line 24 [unresolved_funcptr]: code *pcVar16;
-  Line 98 [bit_int_float_compare]: if ((int)local_1c < 0x3f800001) {
-  Line 149 [pointer_truncation]: pfVar5 = (float *)((int)&local_60 + (uint)bVar11 * -8 + (uint)bVar11 * -8 + 8);
-  Line 149 [pointer_cast]: pfVar5 = (float *)((int)&local_60 + (uint)bVar11 * -8 + (uint)bVar11 * -8 + 8);
-  Line 150 [pointer_truncation]: *pfVar9 = *(float *)((int)&local_60 + (uint)bVar11 * -8 + 4);
-  Line 150 [pointer_cast]: *pfVar9 = *(float *)((int)&local_60 + (uint)bVar11 * -8 + 4);
-  Line 160 [pointer_truncation]: pfVar5 = (float *)((int)&local_50 + (uint)bVar11 * -8 + (uint)bVar11 * -8 + 8);
-  Line 160 [pointer_cast]: pfVar5 = (float *)((int)&local_50 + (uint)bVar11 * -8 + (uint)bVar11 * -8 + 8);
-  Line 161 [pointer_truncation]: *pfVar9 = *(float *)((int)&local_50 + (uint)bVar11 * -8 + 4);
-  Line 161 [pointer_cast]: *pfVar9 = *(float *)((int)&local_50 + (uint)bVar11 * -8 + 4);
-  Line 189 [pointer_truncation]: puVar7 = (uint *)((int)&local_e0 + (uint)bVar11 * -8 + (uint)bVar11 * -8 + 8);
-  Line 189 [pointer_cast]: puVar7 = (uint *)((int)&local_e0 + (uint)bVar11 * -8 + (uint)bVar11 * -8 + 8);
-  Line 190 [pointer_truncation]: puVar8 = (uint *)((int)&local_a0 + (uint)bVar11 * -8 + (uint)bVar11 * -8 + 8);
-  Line 190 [pointer_cast]: puVar8 = (uint *)((int)&local_a0 + (uint)bVar11 * -8 + (uint)bVar11 * -8 + 8);
-  Line 191 [pointer_truncation]: *(uint *)((int)&local_e0 + (uint)bVar11 * -8 + 4) =
-  Line 191 [pointer_cast]: *(uint *)((int)&local_e0 + (uint)bVar11 * -8 + 4) =
-  Line 192 [pointer_truncation]: *(uint *)((int)&local_a0 + (uint)bVar11 * -8 + 4);
-  Line 192 [pointer_cast]: *(uint *)((int)&local_a0 + (uint)bVar11 * -8 + 4);
-  Line 205 [pointer_truncation]: puVar7 = (uint *)((int)&local_80 + (uint)bVar11 * -8 + (uint)bVar11 * -8 + 8);
-  Line 205 [pointer_cast]: puVar7 = (uint *)((int)&local_80 + (uint)bVar11 * -8 + (uint)bVar11 * -8 + 8);
-  Line 206 [pointer_truncation]: puVar8 = (uint *)((int)&local_70 + (uint)bVar11 * -8 + (uint)bVar11 * -8 + 8);
-  Line 206 [pointer_cast]: puVar8 = (uint *)((int)&local_70 + (uint)bVar11 * -8 + (uint)bVar11 * -8 + 8);
-  Line 207 [pointer_truncation]: *(uint *)((int)&local_80 + (uint)bVar11 * -8 + 4) =
-  Line 207 [pointer_cast]: *(uint *)((int)&local_80 + (uint)bVar11 * -8 + 4) =
-  Line 208 [pointer_truncation]: *(uint *)((int)&local_70 + (uint)bVar11 * -8 + 4);
-  Line 208 [pointer_cast]: *(uint *)((int)&local_70 + (uint)bVar11 * -8 + 4);
-  Line 236 [pointer_cast]: puVar7 = (uint *)((int)this_ptr + (uint)bVar11 * -8 + iVar15 * 0x10 + 0x80c);
-  Line 257 [pointer_truncation]: puVar7 = (uint *)((int)&local_c0 + (uint)bVar11 * -8 + (uint)bVar11 * -8 + 8);
-  Line 257 [pointer_cast]: puVar7 = (uint *)((int)&local_c0 + (uint)bVar11 * -8 + (uint)bVar11 * -8 + 8);
-  Line 258 [pointer_truncation]: puVar8 = (uint *)((int)&local_b0 + (uint)bVar11 * -8 + (uint)bVar11 * -8 + 8);
-  Line 258 [pointer_cast]: puVar8 = (uint *)((int)&local_b0 + (uint)bVar11 * -8 + (uint)bVar11 * -8 + 8);
-  Line 259 [pointer_truncation]: *(uint *)((int)&local_c0 + (uint)bVar11 * -8 + 4) =
-  Line 259 [pointer_cast]: *(uint *)((int)&local_c0 + (uint)bVar11 * -8 + 4) =
-  Line 260 [pointer_truncation]: *(uint *)((int)&local_b0 + (uint)bVar11 * -8 + 4);
-  Line 260 [pointer_cast]: *(uint *)((int)&local_b0 + (uint)bVar11 * -8 + 4);
-  Line 275 [pointer_truncation]: puVar7 = (uint *)((int)&local_d0 + (uint)bVar11 * -8 + (uint)bVar11 * -8 + 8);
-  Line 275 [pointer_cast]: puVar7 = (uint *)((int)&local_d0 + (uint)bVar11 * -8 + (uint)bVar11 * -8 + 8);
-  Line 276 [pointer_truncation]: puVar8 = (uint *)((int)&local_90 + (uint)bVar11 * -8 + (uint)bVar11 * -8 + 8);
-  Line 276 [pointer_cast]: puVar8 = (uint *)((int)&local_90 + (uint)bVar11 * -8 + (uint)bVar11 * -8 + 8);
-  Line 277 [pointer_truncation]: *(uint *)((int)&local_d0 + (uint)bVar11 * -8 + 4) =
-  Line 277 [pointer_cast]: *(uint *)((int)&local_d0 + (uint)bVar11 * -8 + 4) =
-  Line 278 [pointer_truncation]: *(uint *)((int)&local_90 + (uint)bVar11 * -8 + 4);
-  Line 278 [pointer_cast]: *(uint *)((int)&local_90 + (uint)bVar11 * -8 + 4);
+  Line 97 [bit_int_float_compare]: if ((int)local_1c < 0x3f800001) {
+  Line 148 [pointer_truncation]: pfVar5 = (float *)((int)&local_60 + (uint)bVar11 * -8 + (uint)bVar11 * -8 + 8);
+  Line 148 [pointer_cast]: pfVar5 = (float *)((int)&local_60 + (uint)bVar11 * -8 + (uint)bVar11 * -8 + 8);
+  Line 149 [pointer_truncation]: *pfVar9 = *(float *)((int)&local_60 + (uint)bVar11 * -8 + 4);
+  Line 149 [pointer_cast]: *pfVar9 = *(float *)((int)&local_60 + (uint)bVar11 * -8 + 4);
+  Line 159 [pointer_truncation]: pfVar5 = (float *)((int)&local_50 + (uint)bVar11 * -8 + (uint)bVar11 * -8 + 8);
+  Line 159 [pointer_cast]: pfVar5 = (float *)((int)&local_50 + (uint)bVar11 * -8 + (uint)bVar11 * -8 + 8);
+  Line 160 [pointer_truncation]: *pfVar9 = *(float *)((int)&local_50 + (uint)bVar11 * -8 + 4);
+  Line 160 [pointer_cast]: *pfVar9 = *(float *)((int)&local_50 + (uint)bVar11 * -8 + 4);
+  Line 188 [pointer_truncation]: puVar7 = (uint *)((int)&local_e0 + (uint)bVar11 * -8 + (uint)bVar11 * -8 + 8);
+  Line 188 [pointer_cast]: puVar7 = (uint *)((int)&local_e0 + (uint)bVar11 * -8 + (uint)bVar11 * -8 + 8);
+  Line 189 [pointer_truncation]: puVar8 = (uint *)((int)&local_a0 + (uint)bVar11 * -8 + (uint)bVar11 * -8 + 8);
+  Line 189 [pointer_cast]: puVar8 = (uint *)((int)&local_a0 + (uint)bVar11 * -8 + (uint)bVar11 * -8 + 8);
+  Line 190 [pointer_truncation]: *(uint *)((int)&local_e0 + (uint)bVar11 * -8 + 4) =
+  Line 190 [pointer_cast]: *(uint *)((int)&local_e0 + (uint)bVar11 * -8 + 4) =
+  Line 191 [pointer_truncation]: *(uint *)((int)&local_a0 + (uint)bVar11 * -8 + 4);
+  Line 191 [pointer_cast]: *(uint *)((int)&local_a0 + (uint)bVar11 * -8 + 4);
+  Line 204 [pointer_truncation]: puVar7 = (uint *)((int)&local_80 + (uint)bVar11 * -8 + (uint)bVar11 * -8 + 8);
+  Line 204 [pointer_cast]: puVar7 = (uint *)((int)&local_80 + (uint)bVar11 * -8 + (uint)bVar11 * -8 + 8);
+  Line 205 [pointer_truncation]: puVar8 = (uint *)((int)&local_70 + (uint)bVar11 * -8 + (uint)bVar11 * -8 + 8);
+  Line 205 [pointer_cast]: puVar8 = (uint *)((int)&local_70 + (uint)bVar11 * -8 + (uint)bVar11 * -8 + 8);
+  Line 206 [pointer_truncation]: *(uint *)((int)&local_80 + (uint)bVar11 * -8 + 4) =
+  Line 206 [pointer_cast]: *(uint *)((int)&local_80 + (uint)bVar11 * -8 + 4) =
+  Line 207 [pointer_truncation]: *(uint *)((int)&local_70 + (uint)bVar11 * -8 + 4);
+  Line 207 [pointer_cast]: *(uint *)((int)&local_70 + (uint)bVar11 * -8 + 4);
+  Line 235 [pointer_cast]: puVar7 = (uint *)((int)this_ptr + (uint)bVar11 * -8 + iVar15 * 0x10 + 0x80c);
+  Line 256 [pointer_truncation]: puVar7 = (uint *)((int)&local_c0 + (uint)bVar11 * -8 + (uint)bVar11 * -8 + 8);
+  Line 256 [pointer_cast]: puVar7 = (uint *)((int)&local_c0 + (uint)bVar11 * -8 + (uint)bVar11 * -8 + 8);
+  Line 257 [pointer_truncation]: puVar8 = (uint *)((int)&local_b0 + (uint)bVar11 * -8 + (uint)bVar11 * -8 + 8);
+  Line 257 [pointer_cast]: puVar8 = (uint *)((int)&local_b0 + (uint)bVar11 * -8 + (uint)bVar11 * -8 + 8);
+  Line 258 [pointer_truncation]: *(uint *)((int)&local_c0 + (uint)bVar11 * -8 + 4) =
+  Line 258 [pointer_cast]: *(uint *)((int)&local_c0 + (uint)bVar11 * -8 + 4) =
+  Line 259 [pointer_truncation]: *(uint *)((int)&local_b0 + (uint)bVar11 * -8 + 4);
+  Line 259 [pointer_cast]: *(uint *)((int)&local_b0 + (uint)bVar11 * -8 + 4);
+  Line 274 [pointer_truncation]: puVar7 = (uint *)((int)&local_d0 + (uint)bVar11 * -8 + (uint)bVar11 * -8 + 8);
+  Line 274 [pointer_cast]: puVar7 = (uint *)((int)&local_d0 + (uint)bVar11 * -8 + (uint)bVar11 * -8 + 8);
+  Line 275 [pointer_truncation]: puVar8 = (uint *)((int)&local_90 + (uint)bVar11 * -8 + (uint)bVar11 * -8 + 8);
+  Line 275 [pointer_cast]: puVar8 = (uint *)((int)&local_90 + (uint)bVar11 * -8 + (uint)bVar11 * -8 + 8);
+  Line 276 [pointer_truncation]: *(uint *)((int)&local_d0 + (uint)bVar11 * -8 + 4) =
+  Line 276 [pointer_cast]: *(uint *)((int)&local_d0 + (uint)bVar11 * -8 + 4) =
+  Line 277 [pointer_truncation]: *(uint *)((int)&local_90 + (uint)bVar11 * -8 + 4);
+  Line 277 [pointer_cast]: *(uint *)((int)&local_90 + (uint)bVar11 * -8 + 4);
 
 ====================================================================================================
 core_prye.cpp_CPrye_processFrame_FUN_00518cd0 (148 suspects)

@@ -60,12 +60,11 @@ void __cdecl core_stranger_cpp_CStranger_makeDrawDecision_FUN_0058a360(CStranger
     core_main_c_displayErrorAndQuit_FUN_005030e0("CStranger::makeDrawDecision - draw motion out of range!");
   }
   local_f8 = 1.0;
-  if ((this_ptr->base).base.layer_actions[(this_ptr->base).base.layer_action_index].from_bone_index
-      == 0) {
+  if ((this_ptr->base).base.layer_actions[(this_ptr->base).base.layer_action_index].from_pose == 0)
+  {
     local_f8 = (this_ptr->base).base.layer_action_t;
   }
-  if ((this_ptr->base).base.layer_actions[(this_ptr->base).base.layer_action_index].to_bone_index ==
-      0) {
+  if ((this_ptr->base).base.layer_actions[(this_ptr->base).base.layer_action_index].to_pose == 0) {
     local_f8 = (1.0 - (this_ptr->base).base.layer_action_t) * local_f8;
   }
   pCVar12 = &(this_ptr->base).base.model;
