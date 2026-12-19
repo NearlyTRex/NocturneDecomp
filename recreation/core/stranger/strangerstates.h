@@ -41,6 +41,8 @@ constexpr int kGetGrabbedState = 34;
 constexpr int kHurtState = 36;
 constexpr int kDieState = 40;
 constexpr int kDeadState = 41;
+constexpr int kLadderUpState = 42;
+constexpr int kLadderDownState = 43;
 constexpr int kSittingState = 46;
 
 // The actions that wait on a motion's signal, and none.
@@ -71,8 +73,10 @@ constexpr int kSpearSwingPose = 12;
 // His layer actions, in the order he has them, as their motions name them.
 constexpr int kStandToHolstersLayerAction = 0;
 constexpr int kHolstersToAimPistolsLayerAction = 1;
+constexpr int kStandToCoatPocketLayerAction = 2;
 constexpr int kCoatPocketToAimShotgunLayerAction = 3;
 constexpr int kCoatPocketToAimFlameThrowerLayerAction = 4;
+constexpr int kHolstersToCoatPocketLayerAction = 5;
 constexpr int kStandToTossAimLayerAction = 6;
 constexpr int kTossAimToStandLayerAction = 7;
 constexpr int kShotgunRecoilLayerAction = 8;
@@ -81,6 +85,7 @@ constexpr int kSpearStabLayerAction = 12;
 constexpr int kSpearSwingLayerAction = 13;
 // The layer action of an object taken up in hand.
 constexpr int kTakeUpLayerAction = 14;
+constexpr int kCoatPocketToGasMaskLayerAction = 15;
 // His last layer action.
 constexpr int kLastLayerAction = 16;
 

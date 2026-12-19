@@ -36,6 +36,8 @@ struct SClothVertex {
     std::vector<int> connected_indices;
     std::vector<float> rest_lengths;
     bool locked = false;
+    // The bone whose end holds it; -1 for none.
+    int collide_bone_index = -1;
     bool body_collision = false;
     bool floor_collision = false;
     // Where the cloth's model has it, in world units.
@@ -163,8 +165,13 @@ public:
     // The cloth drawn as transparent as the file says, and not at all when nearly clear. Joined to
     // a body, the pins take the body's colour.
     void render(bool joined_to_body, const SActorRenderOwners &owners);
-    void grabCloth(char *bone_name, int vertex_index);
+    // The point held at the end of the bone it collides with of that name, fatal when it has none.
+    void grabCloth(std::string_view bone_name, int vertex_index);
+    // The point let go, free.
     void resetState(int vertex_index);
+    // A wind of the cloth's own, blowing it on its next step only.
+    [[nodiscard]] const common::CVector3f &getWindVelocity() const;
+    void setWindVelocity(const common::CVector3f &wind_velocity);
     void applyRotation(common::CVector3f *euler);
 
     [[nodiscard]] const CKeyFramedModel &getModel() const;
@@ -251,6 +258,7 @@ private:
     float floor_y_ = 0.0F;
     common::CVector3f last_position_;
     common::CVector3f last_euler_;
+    common::CVector3f wind_velocity_;
     // The time it has been moved on by and not yet stepped.
     float unstepped_time_ = 0.0F;
     // Whether it has come to rest since it was set up or followed.

@@ -5,6 +5,8 @@
 #include "core/ammobox/ammobox.h"
 #include "core/charactr/damageinfo.h"
 #include "core/charactr/damagetype.h"
+#include "core/cloth/cloth.h"
+#include "core/cloth/clothlist.h"
 #include "core/dmodel/keyframedmodel.h"
 #include "core/game/game.h"
 #include "core/hero/gasmaskstate.h"
@@ -16,6 +18,7 @@
 #include "core/stranger/stranger.h"
 #include "core/xform/xform.h"
 #include "tests/mocks/core/charactermodelfixture.h"
+#include "tests/mocks/core/clothfixture.h"
 #include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/strangermotions.h"
 #include "tests/mocks/core/testactor.h"
@@ -270,7 +273,7 @@ protected:
 
     // His frame, as far as it is ported.
     void frame(float delta_time = kStep) {
-        frameQuittingAt("updateClothSimulation", delta_time);
+        frameQuittingAt("autoAimAtThreat", delta_time);
     }
 
     // His frame, quitting at what of his isn't ported.
@@ -707,8 +710,7 @@ TEST_F(CStrangerFrameTest, FallingFastHeFalls) {
 // His frame, from his process, as far as it is ported.
 TEST_F(CStrangerFrameTest, HisProcessRunsHisFrame) {
     standIn(kStand);
-    expectEachQuitsNotPorted("CStranger",
-                             {{"updateClothSimulation", [&] { stranger_.process(kStep); }}});
+    expectEachQuitsNotPorted("CStranger", {{"autoAimAtThreat", [&] { stranger_.process(kStep); }}});
 }
 
 // One step, then the game's own put back.
@@ -1060,6 +1062,102 @@ TEST_F(CStrangerPoseTest, ALayerActionPastHisLastIsFatal) {
                         "CStranger::makeDrawDecision - draw motion out of range!")))
             << layer_action;
     }
+}
+
+constexpr int kLadderUp = 42;
+constexpr int kLadderDown = 43;
+
+// His coat of 56 points, colliding with his forearms, left then right. Unseen, it isn't stepped,
+// so it keeps the wind his frame gives it. Hurt, his layer actions aren't blended, so none quits.
+class CStrangerClothTest : public CStrangerPoseTest {
+protected:
+    static constexpr int kLeft = 0;
+    static constexpr int kRight = 1;
+    static constexpr int kFree = -1;
+
+    CStrangerClothTest() {
+        ON_CALL(keyframed_models_, loadOwnedModel)
+            .WillByDefault([](CKeyFramedModel &model, std::string_view name) { model.load(name); });
+        std::string points;
+        for (int point = 0; point < 56; ++point) {
+            points += "0,0,0\n";
+        }
+        givenFile("models\\coat.kfm", clothModelText(points, 56, "", 0));
+        givenFile("models\\coat.cth",
+                  clothText("coat.kfm", "0.1,32,0.9,0.1,0.5,0.5,0.1,0.1", "0\n// list\n",
+                            "2\n\"Bip01 L Forearm\",0.1,0.1, 0,0,0, 0,0,0, 1\n"
+                            "\"Bip01 R Forearm\",0.1,0.1, 0,0,0, 0,0,0, 1\n"));
+        CClothList &cloths = stranger_.getClothList();
+        cloths.setFilenames({"coat.cth"});
+        cloths.load();
+        cloths.setup({}, {}, nullptr);
+    }
+
+    [[nodiscard]] const CCloth &coat() {
+        return *stranger_.getClothList().getCloths().front();
+    }
+
+    // The bone whose end holds the point, or kFree.
+    [[nodiscard]] int heldBy(int point) {
+        return coat().getVertices()[static_cast<std::size_t>(point)].collide_bone_index;
+    }
+};
+
+// Late reaching his holsters, and early leaving them, his forearms hold his sleeves' ends; the
+// pocket's point the left sleeve shares is let go again.
+TEST_F(CStrangerClothTest, AtHisHolstersHisForearmsHoldHisSleeves) {
+    for (const auto [layer_action, through] : {std::pair{0, 0.8F}, std::pair{1, 0.29F}}) {
+        poseIn(kHurt, layer_action, through);
+        for (const int point : {51, 52, 53, 54, 55}) {
+            EXPECT_EQ(heldBy(point), kLeft) << layer_action << " point " << point;
+        }
+        for (const int point : {32, 33, 34, 35, 36, 37}) {
+            EXPECT_EQ(heldBy(point), kRight) << layer_action << " point " << point;
+        }
+        EXPECT_EQ(heldBy(50), kFree);
+        EXPECT_EQ(heldBy(47), kFree);
+    }
+    for (const auto [layer_action, through] :
+         {std::pair{0, 0.7F}, std::pair{1, 0.3F}, std::pair{2, 0.8F}}) {
+        poseIn(kHurt, layer_action, through);
+        EXPECT_EQ(heldBy(51), kFree) << layer_action << " at " << through;
+        EXPECT_EQ(heldBy(32), kFree) << layer_action << " at " << through;
+    }
+}
+
+// Over the middle of reaching into his coat pocket, his left forearm holds it open.
+TEST_F(CStrangerClothTest, AtHisCoatPocketHisLeftForearmHoldsItOpen) {
+    for (const auto [layer_action, through] :
+         {std::pair{2, 0.6F}, std::pair{3, 0.49F}, std::pair{4, 0.39F}, std::pair{5, 0.61F},
+          std::pair{9, 0.39F}, std::pair{15, 0.79F}}) {
+        poseIn(kHurt, layer_action, through);
+        EXPECT_EQ(heldBy(47), kLeft) << layer_action << " at " << through;
+        EXPECT_EQ(heldBy(50), kLeft) << layer_action << " at " << through;
+        EXPECT_EQ(heldBy(51), kFree) << layer_action << " at " << through;
+    }
+    for (const auto [layer_action, through] :
+         {std::pair{2, 0.5F}, std::pair{15, 0.3F}, std::pair{15, 0.8F}}) {
+        poseIn(kHurt, layer_action, through);
+        EXPECT_EQ(heldBy(47), kFree) << layer_action << " at " << through;
+    }
+}
+
+TEST_F(CStrangerClothTest, DeadHisForearmsLetGo) {
+    poseIn(kHurt, 0, 0.8F);
+    EXPECT_EQ(heldBy(51), kLeft);
+    stranger_.setLifecycleState(EActorLifecycleState::kDestroyed);
+    poseIn(kHurt, 0, 0.8F);
+    EXPECT_EQ(heldBy(51), kFree);
+}
+
+// Climbing up the air blows down his coat, climbing down up it.
+TEST_F(CStrangerClothTest, ClimbingBlowsHisCoat) {
+    poseIn(kLadderUp, 0, 0.0F);
+    EXPECT_EQ(coat().getWindVelocity().z, -20.0F);
+    poseIn(kLadderDown, 0, 0.0F);
+    EXPECT_EQ(coat().getWindVelocity().z, 20.0F);
+    poseIn(kStand, 0, 0.0F);
+    EXPECT_EQ(coat().getWindVelocity().z, 20.0F);
 }
 
 } // namespace

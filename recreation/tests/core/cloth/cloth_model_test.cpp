@@ -421,5 +421,46 @@ TEST_F(CClothModelTest, ThePointsAreKeptJustOutsideTheBody) {
     }
 }
 
+// Held by bone two's end, seven along it, a point stays there as the rest fall; let go, it falls
+// too.
+TEST_F(CClothModelTest, APointHeldByABonesEndStaysThere) {
+    givenCloth("2\n\"root\",0.001,0.001, 0,0,0, 0,0,0, 0\n\"two\",0.001,0.001, 0,0,0, 0,0,0, 7\n");
+    cloth_.setup({}, {}, &model_);
+    cloth_.grabCloth("two", 5);
+    cloth_.process({}, {}, 0.05F, 9999.0F, &model_, {});
+    const SClothBone &two = cloth_.getCollideBones()[1];
+    const common::CVector3f end = two.local_matrix.transformVector({.z = two.child_distance});
+    const SClothVertex &held = cloth_.getVertices()[5];
+    EXPECT_TRUE(held.locked);
+    EXPECT_EQ(held.collide_bone_index, 1);
+    EXPECT_EQ(held.position.x, two.position_offset.x + end.x);
+    EXPECT_EQ(held.position.y, two.position_offset.y + end.y);
+    EXPECT_EQ(held.position.z, two.position_offset.z + end.z);
+    const float held_y = held.position.y;
+    cloth_.resetState(5);
+    EXPECT_FALSE(held.locked);
+    EXPECT_EQ(held.collide_bone_index, -1);
+    cloth_.process({}, {}, 0.05F, 9999.0F, &model_, {});
+    EXPECT_LT(held.position.y, held_y);
+}
+
+// Set up again, nothing is held.
+TEST_F(CClothModelTest, SetUpTheClothLetsGoOfWhatTheBonesHeld) {
+    givenCloth("1\n\"two\",0.001,0.001, 0,0,0, 0,0,0, 7\n");
+    cloth_.setup({}, {}, &model_);
+    cloth_.grabCloth("two", 5);
+    cloth_.setup({}, {}, &model_);
+    EXPECT_EQ(cloth_.getVertices()[5].collide_bone_index, -1);
+}
+
+// The name is matched as it is written.
+TEST_F(CClothModelTest, GrabbingWithABoneItDoesntCollideWithIsFatal) {
+    givenCloth("1\n\"two\",0.001,0.001, 0,0,0, 0,0,0, 7\n");
+    cloth_.setup({}, {}, &model_);
+    EXPECT_THAT(
+        [this] { cloth_.grabCloth("Two", 5); },
+        ThrowsMessage<common::CFatalError>(StrEq("CCloth::grabCloth - Can't find bone Two")));
+}
+
 } // namespace
 } // namespace nocturne::core

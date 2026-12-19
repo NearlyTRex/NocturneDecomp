@@ -271,4 +271,39 @@ bool CCloth::isDoubleSided() const {
     return double_sided_;
 }
 
+const common::CVector3f &CCloth::getWindVelocity() const {
+    return wind_velocity_;
+}
+
+void CCloth::setWindVelocity(const common::CVector3f &wind_velocity) {
+    wind_velocity_ = wind_velocity;
+}
+
+// The bone's name matched as it is written.
+// nocedit 0x0043e0d0
+// nocturne 0x004386b0
+// bw1 0x00442100
+// bw2 0x005b18e0
+// bw3 0x0043fd60
+void CCloth::grabCloth(std::string_view bone_name, int vertex_index) {
+    const auto bone = std::ranges::find(collide_bones_, bone_name, &SClothBone::name);
+    if (bone == collide_bones_.end()) {
+        common::displayErrorAndQuit(
+            std::format("CCloth::grabCloth - Can't find bone {}", bone_name));
+    }
+    SClothVertex &vertex = vertices_.at(static_cast<std::size_t>(vertex_index));
+    vertex.locked = true;
+    vertex.collide_bone_index = static_cast<int>(bone - collide_bones_.begin());
+}
+
+// nocedit 0x0043e170
+// nocturne 0x00438750
+// bw1 0x004421a0
+// bw2 0x005b1980
+void CCloth::resetState(int vertex_index) {
+    SClothVertex &vertex = vertices_.at(static_cast<std::size_t>(vertex_index));
+    vertex.collide_bone_index = -1;
+    vertex.locked = false;
+}
+
 } // namespace nocturne::core

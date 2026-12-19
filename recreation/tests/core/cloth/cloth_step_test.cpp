@@ -404,6 +404,21 @@ TEST_F(CClothStepTest, OnlyAWindAgainstTheFacingBlowsTheCloth) {
     EXPECT_FALSE(samePoints(first_, second_));
 }
 
+// Its own wind blows whichever way the cloth faces, for its next step only; set up, it is calm.
+TEST_F(CClothStepTest, ItsOwnWindBlowsItOneStep) {
+    setUpSeen(first_);
+    step(first_, CCloth::kStepTime);
+    setUpSeen(second_);
+    second_.setWindVelocity({.z = 2.0F});
+    EXPECT_EQ(second_.getWindVelocity().z, 2.0F);
+    step(second_, CCloth::kStepTime);
+    EXPECT_FALSE(samePoints(first_, second_));
+    EXPECT_EQ(second_.getWindVelocity().z, 0.0F);
+    second_.setWindVelocity({.z = 2.0F});
+    setUp(second_);
+    EXPECT_EQ(second_.getWindVelocity().z, 0.0F);
+}
+
 TEST_F(CClothStepTest, MovingAndTurningSwingTheCloth) {
     setUpSeen(first_);
     step(first_, 0.05F);

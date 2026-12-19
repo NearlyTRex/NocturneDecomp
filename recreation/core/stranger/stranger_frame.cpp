@@ -145,9 +145,15 @@ void CStranger::process(float delta_time) {
 // jumps are in the air; then he moves, unless sitting still. Steering, his draw and light
 // controls work; his flashlight goes out whenever his selected weapon can't take it. Unless he
 // sits or is hurt his arms play on toward their pose, and steering with no action under way his
-// action button acts. Then he is posed. A weapon in his hands may be a gun he aims by hand.
+// action button acts. Then he is posed. A weapon in his hands may be a gun he aims by hand. His
+// coat is held and blown as his arms and climbing have it, and his pose finished for the frame.
 // The original also eases a share of his guns being drawn in and out, and clears a field, which
 // nothing reads.
+// deferred: letting go of his box once he no longer pushes, and a push past its motion's first
+//   marker pushing it on (with the decomp's push sound), with CHero::stopPushingBox and
+//   CBoxActor::resolveRayPush, his frame quitting on pushing until then
+// deferred: his weapon moved to his hand, with CStranger::updateWeaponPosition, his frame quitting
+//   on a weapon until then
 // deferred: each arm's recoil dying away over a fifth of a second, with
 //   CStranger::updateArmRecoilBlend
 // deferred: the console's notes of what holds him, while DebugActionPending holds, and of the
@@ -229,7 +235,9 @@ void CStranger::processFrame(float delta_time) {
     if (weapon_ != nullptr) {
         quitNotPorted("CStranger", "aiming his gun by hand");
     }
-    quitNotPorted("CStranger", "updateClothSimulation");
+    updateClothSimulation();
+    applyGestureLookAt(delta_time);
+    quitNotPorted("CStranger", "autoAimAtThreat");
 }
 
 bool CStranger::movesThisFrame() {

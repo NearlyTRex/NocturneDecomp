@@ -102,6 +102,8 @@ private:
     // His arms' layer action blended over his upper body, by as much as it is away from his stand
     // and his state lets it.
     void makeDrawDecision();
+    // His coat held by his forearms as his arms pass it, and blown by his climbing.
+    void updateClothSimulation();
     // The move his controls ask for, his turn over the frame and his strafe, and a jump from it.
     void steerByControls(float delta_time, float turn_speed);
     // Whether any of the motion playing is in the state, or a NaN share of it.

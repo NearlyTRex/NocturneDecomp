@@ -42,16 +42,16 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 | 21 | Not reached from startup: `cockpit/` | 4 | 178 | 11527 | 0 | 0 | 0.0% | 24 | 0 |
 | 22 | Not reached from startup: `shape/` | 2 | 42 | 3178 | 4 | 2 | 9.5% | 14 | 1 |
 | 23 | Not reached from startup: `core/` (part 1 of 9) | 18 | 295 | 16062 | 98 | 9 | 33.2% | 161 | 32 |
-| 24 | Not reached from startup: `core/` (part 2 of 9) | 11 | 277 | 24965 | 53 | 16 | 19.1% | 162 | 30 |
+| 24 | Not reached from startup: `core/` (part 2 of 9) | 11 | 277 | 24965 | 55 | 16 | 19.8% | 162 | 30 |
 | 25 | Not reached from startup: `core/` (part 3 of 9) | 24 | 278 | 24134 | 64 | 14 | 23.0% | 116 | 14 |
 | 26 | Not reached from startup: `core/` (part 4 of 9) | 17 | 289 | 19797 | 53 | 11 | 18.3% | 135 | 14 |
 | 27 | Not reached from startup: `core/` (part 5 of 9) | 21 | 261 | 17995 | 83 | 18 | 31.8% | 146 | 32 |
 | 28 | Not reached from startup: `core/` (part 6 of 9) | 17 | 297 | 21844 | 66 | 16 | 22.2% | 132 | 28 |
 | 29 | Not reached from startup: `core/` (part 7 of 9) | 20 | 296 | 26063 | 100 | 17 | 33.7% | 161 | 59 |
-| 30 | Not reached from startup: `core/` (part 8 of 9) | 20 | 300 | 31826 | 52 | 21 | 17.3% | 162 | 26 |
+| 30 | Not reached from startup: `core/` (part 8 of 9) | 20 | 300 | 31826 | 52 | 22 | 17.3% | 162 | 27 |
 | 31 | Not reached from startup: `core/` (part 9 of 9) | 5 | 111 | 10905 | 67 | 14 | 60.3% | 68 | 32 |
 | 32 | Not reached from startup: `wincore/` | 2 | 12 | 521 | 4 | 0 | 33.3% | 3 | 3 |
-| | **All** | | **4487** | **402625** | **1624** | **316** | **36.1%** | **2032** | **561** |
+| | **All** | | **4487** | **402625** | **1626** | **317** | **36.2%** | **2032** | **562** |
 
 ## Step 0: Math value types
 
@@ -5367,7 +5367,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [ ] `passthroughInt2` 0x00431340 (2)
   - [x] `fastSqrt` 0x00431350 (5)
 
-### `core/cloth.cpp` (35 functions, 4019 instructions, 17 done, 3 partial)
+### `core/cloth.cpp` (35 functions, 4019 instructions, 19 done, 3 partial)
 - class `CClothList`
   - [x] `ctor` 0x0043bf40 (18)
   - [x] `process` 0x0043c2d0 (32)
@@ -5390,7 +5390,6 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `applyConstraints` 0x0043a420 (448)
     - BW: [x] bw1 0x0043fd50 = bw2 0x005af530 (logic-change); [x] bw3 0x0043d9b0 (logic-change)
   - [~] `step` 0x0043abb0 (750)
-    - deferred: a point held by a bone's end, at the bone's end, with CCloth::grabCloth
     - unverified: the pins' skinned sums, not run against the original with a model
     - BW: [ ] bw1 0x00440640 = bw2 0x005afe20 (logic-change); [ ] bw3 0x0043e2a0 (logic-change)
   - [x] `process` 0x0043ab80 (17)
@@ -5413,7 +5412,6 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - unverified: the children's lengths and the radii's reciprocals, worked in double here, not run against the original with a model
     - BW: [x] bw1 0x0043fa20 = bw2 0x005af200 = bw3 0x0043d680 (logic-change)
   - [~] `setup` 0x00439710 (620)
-    - deferred: no point held by a bone's end, with CCloth::grabCloth
     - unverified: the pins' skinned sums and distances, worked in double here, not run against the original with a model
     - BW: [x] bw1 0x0043eea0 = bw3 0x0043cb00 (logic-change); [x] bw2 0x005ae680 (logic-change)
   - [ ] `renderBone` 0x0043b7e0 (163)
@@ -5421,8 +5419,8 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [ ] `renderCollisionBones` 0x0043b790 (26)
   - [ ] `applyRotation` 0x0043e1a0 (84)
     - BW: [ ] bw1 0x004421d0 = bw2 0x005b19b0 (logic-change)
-  - [ ] `grabCloth` 0x0043e0d0 (46)
-  - [ ] `resetState` 0x0043e170 (11)
+  - [x] `grabCloth` 0x0043e0d0 (46)
+  - [x] `resetState` 0x0043e170 (11)
 - free functions
   - [x] `fastInvSqrt` 0x0043e2a0 (6)
   - [ ] `addVector` 0x0043e2f0 (12)
@@ -8287,7 +8285,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 
 ## Step 30: Not reached from startup: `core/` (part 8 of 9)
 
-### `core/stranger.cpp` (57 functions, 13459 instructions, 11 done, 9 partial)
+### `core/stranger.cpp` (57 functions, 13459 instructions, 11 done, 10 partial)
 - class `CStranger`
   - [~] `ctor` 0x005bb120 (207)
     - deferred: naming the gun's model gat.kfm, with the weapon classes
@@ -8351,10 +8349,13 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [x] bw1 0x00591120 (logic-change); [x] bw2 0x0056e4d0 (logic-change)
   - [ ] `handleFireButton` 0x005c5f10 (206)
     - BW: [ ] bw1 0x005914a0 (logic-change); [ ] bw2 0x0056e850 (operand-change)
-  - [ ] `updateClothSimulation` 0x005c6220 (274)
-    - BW: [ ] bw1 0x005917b0 (operand-change); [ ] bw2 0x0056eb60 (operand-change)
+  - [~] `updateClothSimulation` 0x005c6220 (274)
+    - deferred: BW1 and BW2's, whose ladder states differ, with a read of their bodies
+    - BW: [x] bw1 0x005917b0 (operand-change); [x] bw2 0x0056eb60 (operand-change)
   - [ ] `processWeaponTick` 0x005c6590 (53)
   - [~] `processFrame` 0x005bb960 (2235)
+    - deferred: letting go of his box once he no longer pushes, and a push past its motion's first marker pushing it on (with the decomp's push sound), with CHero::stopPushingBox and CBoxActor::resolveRayPush, his frame quitting on pushing until then
+    - deferred: his weapon moved to his hand, with CStranger::updateWeaponPosition, his frame quitting on a weapon until then
     - deferred: each arm's recoil dying away over a fifth of a second, with CStranger::updateArmRecoilBlend
     - deferred: the console's notes of what holds him, while DebugActionPending holds, and of the speed he lands at, with a console the actor classes reach
     - deferred: the middle of what his right hand carries, kept the first frame after he takes it up, with the code that carries it

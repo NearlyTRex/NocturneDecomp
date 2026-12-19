@@ -29,9 +29,6 @@ constexpr float kNoFloor = 9999.0F;
 constexpr float kFarBelow = -9999.0F;
 // How many times the ties are pulled back into shape after the points move.
 constexpr int kConstraintPasses = 5;
-// The wind of the cloth's own the original adds to the fog's, which nothing sets; added still, so
-// a zero's sign comes out as the original's does.
-constexpr float kUnsetWind = 0.0F;
 
 X widen(float value) {
     return X(static_cast<double>(value));
@@ -191,8 +188,9 @@ void CCloth::catchUp(CDeformableModelInstance *model_ptr) {
 }
 
 // Each point's place before the step is kept, to draw it between steps. The original's shortest
-// step, a hundredth of a second, is shorter than every step taken.
-// deferred: a point held by a bone's end, at the bone's end, with CCloth::grabCloth
+// step, a hundredth of a second, is shorter than every step taken. A point held by a bone's end is
+// put there, as the model posed the bone when it was last followed. The cloth's own wind is added
+// to the fog's and then calms.
 // unverified: the pins' skinned sums, not run against the original with a model
 // nocedit 0x0043abb0
 void CCloth::step(const common::CVector3f &position, const common::CVector3f &euler,
@@ -205,6 +203,17 @@ void CCloth::step(const common::CVector3f &position, const common::CVector3f &eu
     floor_y_ = floor_y - position.y;
     if (model_ptr != nullptr) {
         followBones(*model_ptr);
+    }
+    for (SClothVertex &vertex : vertices_) {
+        if (vertex.collide_bone_index == -1) {
+            continue;
+        }
+        const SClothBone &bone =
+            collide_bones_.at(static_cast<std::size_t>(vertex.collide_bone_index));
+        const common::CVector3f end = bone.local_matrix.transformVector({.z = bone.child_distance});
+        vertex.position = {.x = bone.position_offset.x + end.x,
+                           .y = bone.position_offset.y + end.y,
+                           .z = bone.position_offset.z + end.z};
     }
     common::CMatrix3x3f turn;
     turn.buildRotationMatrix(euler);
@@ -220,8 +229,12 @@ void CCloth::step(const common::CVector3f &position, const common::CVector3f &eu
     const float facing =
         std::min(dotYXZ(wind_direction, turn.m[0].z, turn.m[1].z, turn.m[2].z).toFloat(), 0.0F);
     const float against = facing * -1.0F;
-    const common::CVector3f blown = turn.transformVectorTranspose(
+    const common::CVector3f fog_blown = turn.transformVectorTranspose(
         {.x = wind.x * against, .y = wind.y * against, .z = wind.z * against});
+    const common::CVector3f blown = {.x = fog_blown.x + wind_velocity_.x,
+                                     .y = fog_blown.y + wind_velocity_.y,
+                                     .z = fog_blown.z + wind_velocity_.z};
+    wind_velocity_ = {};
     const common::CVector3f moved =
         turn.transformVectorTranspose({.x = position.x - last_position_.x,
                                        .y = position.y - last_position_.y,
@@ -229,7 +242,7 @@ void CCloth::step(const common::CVector3f &position, const common::CVector3f &eu
     last_position_ = position;
     const X per_second = X(1.0) / widen(delta_time);
     const auto accelerate = [&per_second](const X &speed, float blow) {
-        return ((speed - widen(blow + kUnsetWind)) * per_second).toFloat();
+        return ((speed - widen(blow)) * per_second).toFloat();
     };
     // y's speed is stored as a float before the wind is taken from it; x's and z's are not.
     const common::CVector3f acceleration = {
