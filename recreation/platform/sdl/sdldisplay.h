@@ -61,6 +61,8 @@ public:
     [[nodiscard]] EAntialias getAntialias() const override;
     void setWidescreen(common::EWidescreen widescreen) override;
     [[nodiscard]] common::EWidescreen getWidescreen() const override;
+    void captureNextFrame() override;
+    [[nodiscard]] std::optional<SWindowPicture> takeCapturedFrame() override;
     void presentScene(GLuint texture, int width, int height) override;
     [[nodiscard]] std::optional<common::SSceneReframe> getSceneReframe(int width,
                                                                        int height) const override;
@@ -81,6 +83,8 @@ private:
     void applyVsync() const;
     void placeOnDisplay();
     void drawFrame(GLuint texture, common::SExtent frame, gl::EQuadRows rows);
+    // The frame drawn and not yet shown, kept when one was asked for.
+    void captureIfAsked();
 
     CSdlWindow &window_;
     ILog &log_;
@@ -106,6 +110,8 @@ private:
     int upscaler_sharpness_ = kUpscalerSharpnessDefault;
     EAntialias antialias_ = EAntialias::Off;
     common::EWidescreen widescreen_ = common::EWidescreen::PanAndScan;
+    bool capture_asked_ = false;
+    std::optional<SWindowPicture> captured_;
 };
 
 } // namespace nocturne::platform::sdl

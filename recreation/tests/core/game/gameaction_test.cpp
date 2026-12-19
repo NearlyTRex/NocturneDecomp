@@ -6,8 +6,11 @@
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
+#include <algorithm>
+#include <cstddef>
 #include <optional>
 #include <set>
+#include <span>
 #include <string_view>
 
 namespace nocturne::core {
@@ -50,6 +53,23 @@ TEST(GameAction, TheHotkeysHaveTheOriginalsKeys) {
               (SKeyChord{.code = EInputCodeType::DIK_A, .alt = true, .shift = true}));
     EXPECT_TRUE(ambient_down.developer);
     EXPECT_EQ(getGameActionInfo(EGameAction::ScriptResetDialog).ini_key, "keyScriptResetDialog");
+}
+
+// Every hotkey has one label, and none of the play actions has one.
+TEST(GameAction, EveryHotkeyHasOneLabel) {
+    const std::span<const SActionLabel> labels = getHotkeyLabels();
+    ASSERT_EQ(labels.size(), kGameActionCount - static_cast<std::size_t>(kFirstHotkey));
+    std::set<EGameAction> listed;
+    for (const SActionLabel &label : labels) {
+        EXPECT_TRUE(isHotkeyAction(label.action));
+        EXPECT_TRUE(listed.insert(label.action).second);
+        EXPECT_TRUE(label.label.starts_with("hotkey_"));
+    }
+    EXPECT_EQ(labels.front().label, "hotkey_mute");
+    const auto set_lights =
+        std::ranges::find(labels, EGameAction::SetLights, &SActionLabel::action);
+    ASSERT_NE(set_lights, labels.end());
+    EXPECT_EQ(set_lights->label, "hotkey_set_lights");
 }
 
 // The keys the original reused in script debug and in edit mode are theirs there.

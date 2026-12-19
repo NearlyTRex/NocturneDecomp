@@ -55,7 +55,7 @@ included.
 
 ```sh
 cmake --preset exe-linux-vanilla-x86_64
--- vanilla: 81 toggles set to the shipped behaviour
+-- vanilla: 83 toggles set to the shipped behaviour
 -- vanilla: 7 left at their defaults (host): FORMAT_STRINGS, WINDOWS,
    UI_CURSOR_WARP, SOUND_DEVICE, RENDERER_DLL, HEAP_REPORT, SOUND_ERROR_LOG
 ```

@@ -36,7 +36,7 @@ NOCTURNE_TEST(in_play_the_frame_hits_and_parts_are_traced) {
     nocturne_sim_trace_frame(2);
     nocturne_sim_trace_reset();
 
-    std::ifstream in("nocturne_simtrace.log");
+    std::ifstream in("logs/nocturne_simtrace.log");
     std::stringstream text;
     text << in.rdbuf();
     CHECK(text.str().find(" D hero0") != std::string::npos);

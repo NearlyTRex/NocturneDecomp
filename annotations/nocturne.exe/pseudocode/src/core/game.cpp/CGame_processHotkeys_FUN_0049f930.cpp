@@ -261,7 +261,7 @@ LAB_0049fc23:
       iVar4 != 0)) &&
      (iVar4 = (*g_CKeys_PTR_005bac64->vtable->getAndClearKeyState)(g_CKeys_PTR_005bac64,DIK_H),
      iVar4 != 0)) {
-    g_CDemonSetPtr->camera_enabled_flag = (uint)(g_CDemonSetPtr->camera_enabled_flag == 0);
+    g_CDemonSetPtr->set_lights_enabled = (uint)(g_CDemonSetPtr->set_lights_enabled == 0);
   }
   if (((this_ptr->developer_mode_enabled != 0) &&
       (iVar4 = (*g_CKeys_PTR_005bac64->vtable->getKeyState)(g_CKeys_PTR_005bac64,DIK_LMENU),

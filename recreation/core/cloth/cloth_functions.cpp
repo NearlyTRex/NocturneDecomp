@@ -226,7 +226,13 @@ void pullNearer(std::span<platform::SRenderVertex> vertices, int distance) {
         if (p.transformed_z <= 2 * distance) {
             continue;
         }
-        p.transformed_z -= distance;
+        // Moving the depth alone would move a vertex near a screen edge across it for the
+        // clipper, which tests x and y against the depth, and cut the cloth there. Scaled toward
+        // zero, a vertex inside an edge stays inside it.
+        const std::int64_t nearer = p.transformed_z - distance;
+        p.transformed_x = static_cast<int>(p.transformed_x * nearer / p.transformed_z);
+        p.transformed_y = static_cast<int>(p.transformed_y * nearer / p.transformed_z);
+        p.transformed_z = static_cast<int>(nearer);
         if (p.screen_x >= 0) {
             p.inv_z = static_cast<int>(kInverseDepthNumerator / p.transformed_z);
         }

@@ -16,7 +16,9 @@ void __cdecl core_game_cpp_CGame_processHotkeys_FUN_004dcee0(CGame *this_ptr)
   int iVar5;
   _FILE *file_ptr;
   char *pcVar6;
+#if NOCTURNE_AUTHENTIC_HOTKEYS
   uint clear_enabled;
+#endif
   float fVar8;
   float fStack_184;
   char acStack_118 [232];
@@ -28,6 +30,9 @@ void __cdecl core_game_cpp_CGame_processHotkeys_FUN_004dcee0(CGame *this_ptr)
 #if !NOCTURNE_AUTHENTIC_NETPLAY
       nocturne_net_skip_poll();
 #endif
+#if !NOCTURNE_AUTHENTIC_HOTKEYS
+      iVar5 = this_ptr->is_game_active;
+#endif
       if ((((this_ptr->developer_mode_enabled != 0) &&
            (iVar4 = (*g_CKeysPtr->vtable->getKeyState)(g_CKeysPtr,DIK_LCONTROL), iVar4 != 0)) &&
           (iVar4 = (*g_CKeysPtr->vtable->getAndClearKeyState)(g_CKeysPtr,DIK_E), iVar4 != 0)) &&
@@ -36,6 +41,11 @@ void __cdecl core_game_cpp_CGame_processHotkeys_FUN_004dcee0(CGame *this_ptr)
                   (g_CDemonSetPtr,g_CScriptPtr->focus_actor,1);
         g_CScriptPtr->focus_actor_changed = 0;
       }
+#if !NOCTURNE_AUTHENTIC_HOTKEYS
+      if (this_ptr->is_game_active != iVar5) {
+        nocturne_hotkeys_edit_mode_changed(this_ptr);
+      }
+#endif
       if ((this_ptr->is_game_active == 0) &&
          (iVar4 = (*g_CKeysPtr->vtable->getAndClearKeyState)(g_CKeysPtr,DIK_C), iVar4 != 0)) {
         iVar4 = (*g_CKeysPtr->vtable->getKeyState)(g_CKeysPtr,DIK_LSHIFT);
@@ -75,12 +85,25 @@ void __cdecl core_game_cpp_CGame_processHotkeys_FUN_004dcee0(CGame *this_ptr)
          (pcVar6 = getenv("SPOOKHOUSE"), pcVar6 != (char *)0x0)) &&
         (iVar4 = (*g_CKeysPtr->vtable->getKeyState)(g_CKeysPtr,DIK_LCONTROL), iVar4 != 0)) &&
        (iVar4 = (*g_CKeysPtr->vtable->getAndClearKeyState)(g_CKeysPtr,DIK_Z), iVar4 != 0)) {
+#if NOCTURNE_AUTHENTIC_HOTKEYS
       this_ptr->camera_debug_enabled = 1 - this_ptr->camera_debug_enabled;
+#else
+      nocturne_debug_view_toggle(NOCTURNE_CHEAT_CAMERA_DEBUG);
+#endif
     }
     iVar4 = (*g_CKeysPtr->vtable->getKeyState)(g_CKeysPtr,DIK_LMENU);
+#if !NOCTURNE_AUTHENTIC_HOTKEYS
+    if (this_ptr->developer_mode_enabled == 0) {
+      iVar4 = 0;
+    }
+#endif
     if ((iVar4 != 0) &&
        (iVar4 = (*g_CKeysPtr->vtable->getAndClearKeyState)(g_CKeysPtr,DIK_M), iVar4 != 0)) {
+#if NOCTURNE_AUTHENTIC_HOTKEYS
       g_RenderMotionDebug = (int)(g_RenderMotionDebug == 0);
+#else
+      nocturne_debug_view_toggle(NOCTURNE_CHEAT_MOTION_DEBUG);
+#endif
     }
     if (((this_ptr->subtitle_system_enabled == 0) &&
         (iVar4 = (*g_CKeysPtr->vtable->getAndClearKeyState)(g_CKeysPtr,DIK_F5), iVar4 != 0)) ||
@@ -100,6 +123,7 @@ void __cdecl core_game_cpp_CGame_processHotkeys_FUN_004dcee0(CGame *this_ptr)
          (iVar4 = (*g_CKeysPtr->vtable->getKeyState)(g_CKeysPtr,DIK_LCONTROL), iVar4 != 0)) &&
         (iVar5 = (*g_CKeysPtr->vtable->getAndClearKeyState)(g_CKeysPtr,DIK_W),
         iVar4 = g_WindowHeight, iVar5 != 0)) && (0x1df < g_WindowHeight)) {
+#if NOCTURNE_AUTHENTIC_HOTKEYS
       iVar5 = 1 - this_ptr->screen_clear_enabled;
       this_ptr->screen_clear_enabled = iVar5;
       if (iVar5 != 0) {
@@ -112,12 +136,19 @@ void __cdecl core_game_cpp_CGame_processHotkeys_FUN_004dcee0(CGame *this_ptr)
 #else
       (void)clear_enabled;
 #endif
+#else
+      nocturne_debug_view_toggle(NOCTURNE_CHEAT_SCRIPT_DEBUG);
+#endif
     }
     if (((this_ptr->developer_mode_enabled != 0) && (g_MovieRecordingArmed == 0)) &&
        ((iVar4 = (*g_CKeysPtr->vtable->getKeyState)(g_CKeysPtr,DIK_LCONTROL), iVar4 != 0 &&
         ((iVar4 = (*g_CKeysPtr->vtable->getAndClearKeyState)(g_CKeysPtr,DIK_V), iVar4 != 0 &&
          (0x1df < g_WindowHeight)))))) {
+#if NOCTURNE_AUTHENTIC_HOTKEYS
       this_ptr->debug_toggle_flag = (uint)(this_ptr->debug_toggle_flag == 0);
+#else
+      nocturne_debug_view_toggle(NOCTURNE_CHEAT_DIRECTOR_DEBUG);
+#endif
     }
     iVar4 = (*g_CKeysPtr->vtable->getKeyState)(g_CKeysPtr,DIK_LCONTROL);
     if (((iVar4 != 0) &&
@@ -171,6 +202,9 @@ void __cdecl core_game_cpp_CGame_processHotkeys_FUN_004dcee0(CGame *this_ptr)
     if (iVar4 != 0) {
       this_ptr->show_customizable_keys = (uint)(this_ptr->show_customizable_keys == 0);
     }
+#if !NOCTURNE_AUTHENTIC_HOTKEYS
+    nocturne_hotkeys_poll(this_ptr);
+#endif
     if (((this_ptr->developer_mode_enabled != 0) ||
         (pcVar6 = getenv("SPOOKHOUSE"), pcVar6 != (char *)0x0)) &&
        (iVar4 = (*g_CKeysPtr->vtable->getAndClearKeyState)(g_CKeysPtr,DIK_TAB), iVar4 != 0)) {
@@ -237,7 +271,7 @@ void __cdecl core_game_cpp_CGame_processHotkeys_FUN_004dcee0(CGame *this_ptr)
     if (((this_ptr->developer_mode_enabled != 0) &&
         (iVar4 = (*g_CKeysPtr->vtable->getKeyState)(g_CKeysPtr,DIK_LCONTROL), iVar4 != 0)) &&
        (iVar4 = (*g_CKeysPtr->vtable->getAndClearKeyState)(g_CKeysPtr,DIK_H), iVar4 != 0)) {
-      g_CDemonSetPtr->camera_enabled_flag = (uint)(g_CDemonSetPtr->camera_enabled_flag == 0);
+      g_CDemonSetPtr->set_lights_enabled = (uint)(g_CDemonSetPtr->set_lights_enabled == 0);
     }
     if (((this_ptr->developer_mode_enabled != 0) &&
         (iVar4 = (*g_CKeysPtr->vtable->getKeyState)(g_CKeysPtr,DIK_LMENU), iVar4 != 0)) &&

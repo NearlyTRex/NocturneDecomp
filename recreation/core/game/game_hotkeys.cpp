@@ -42,6 +42,8 @@ constexpr double kBlendUnit = 1.0 / 65535.0;
 // The quick save's file, and how long its message shows.
 constexpr std::string_view kQuickSaveFile = "quicksavedgame.noc";
 constexpr float kQuickSaveMessageSeconds = 2.0F;
+// How long edit mode's message shows: the gamma message's.
+constexpr float kEditModeMessageSeconds = kGammaMessageSeconds;
 
 // From where the camera's blend stands, for every camera, held between none and full.
 void stepAmbientLight(const SGameSessionOwners &session, float step) {
@@ -132,7 +134,7 @@ void CGame::processHotkeys(const SGameSessionOwners &session) {
     if (takeAction(EGameAction::GammaUp)) {
         stepGamma(session, kGammaStep);
     }
-    if (developer_mode && takeAction(EGameAction::CameraToggle)) {
+    if (developer_mode && takeAction(EGameAction::SetLights)) {
         session.set.toggleLights();
     }
     if (developer_mode && takeAction(EGameAction::AmbientDown)) {
@@ -142,10 +144,14 @@ void CGame::processHotkeys(const SGameSessionOwners &session) {
     }
 }
 
-// Leaving edit mode lets the director choose again.
+// Leaving edit mode lets the director choose again. Which way it went is said, as the original
+// showed nothing to say edit mode was on.
 void CGame::processEditModeKeys(const SGameSessionOwners &session) {
     if (developer_mode && takeAction(EGameAction::EditMode)) {
         game_active = !game_active;
+        displayMessage(
+            session.messages.getLocalizedString(game_active ? "Edit mode off" : "Edit mode on"),
+            kEditModeMessageSeconds);
         if (game_active) {
             static_cast<void>(
                 session.set.evaluateVirtualDirector(session.script.getFocusActor(), 1));

@@ -20,7 +20,12 @@ void __cdecl core_setdir_cpp_CZThumb_render_FUN_00574f20(CZThumb *this_ptr,int s
   int local_20;
   int local_1c;
   int local_14;
-  
+
+#if !NOCTURNE_AUTHENTIC_HOTKEYS
+  if (nocturne_scene_overlay_keep_thumb(this_ptr,screen_x,screen_y) != 0) {
+    return;
+  }
+#endif
   if ((((-1 < screen_x) && (-1 < screen_y)) && (screen_x + this_ptr->width < g_WindowWidth)) &&
      (this_ptr->height + screen_y < g_WindowHeight)) {
     if (g_BitsPerPixel == 0x20) {

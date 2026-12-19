@@ -70,8 +70,9 @@ struct SBodyPush {
 [[nodiscard]] common::CVector3f stopMovingAgainst(const common::CVector3f &velocity,
                                                   const common::CVector3f &way);
 
-// The vertices' depths moved the distance toward the viewer, in eye-space units, without moving
-// them on screen; a vertex within twice the distance of the viewer keeps its depth.
+// The vertices moved the distance toward the viewer along their lines of sight, in eye-space
+// units, so they stay where they are on screen and on the same side of each screen edge for the
+// clipper; a vertex within twice the distance of the viewer stays where it is.
 void pullNearer(std::span<platform::SRenderVertex> vertices, int distance);
 
 } // namespace nocturne::core

@@ -1,9 +1,11 @@
+#include "common/error/fatalerror.h"
 #include "common/math/vector3f.h"
 #include "core/hero/hero_functions.h"
 #include "core/location.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/core/testhero.h"
 
+#include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
 #include <array>
@@ -14,7 +16,8 @@ namespace nocturne::core {
 namespace {
 
 TEST(CoreHeroFunctions, PublicInterface) {
-    static_assert(std::is_same_v<decltype(&closestHeroToPoint), CHero *(*)(CLocation *)>);
+    static_assert(std::is_same_v<decltype(&closestHeroToPoint),
+                                 CHero &(*)(std::span<CHero *const>, const CLocation &)>);
     static_assert(
         std::is_same_v<decltype(&isAnyHeroWithinRadius),
                        bool (*)(std::span<CHero *const>, const common::CVector3f &, float)>);
@@ -59,6 +62,31 @@ TEST_F(IsAnyHeroWithinRadiusTest, TheRadiussSquareIsStoredAsAFloat) {
     near_.setLocation({.position = {.x = 0.1F}});
     const std::array<CHero *, 1> heroes{&near_};
     EXPECT_TRUE(isAnyHeroWithinRadius(heroes, {}, 0.1F));
+}
+
+using ClosestHeroToPointTest = IsAnyHeroWithinRadiusTest;
+
+TEST_F(ClosestHeroToPointTest, TheNearestHeroIsTheClosest) {
+    const std::array<CHero *, 2> heroes{&far_, &near_};
+    EXPECT_EQ(&closestHeroToPoint(heroes, {}), &near_);
+    EXPECT_EQ(&closestHeroToPoint(heroes, {.position = {.x = 9.0F}}), &far_);
+}
+
+// Neither nearer, the first stays the closest.
+TEST_F(ClosestHeroToPointTest, OfTwoAsNearTheFirstIsTheClosest) {
+    far_.setLocation({.position = {.x = 5.0F}});
+    EXPECT_EQ(&closestHeroToPoint(std::array<CHero *, 2>{&far_, &near_}, {}), &far_);
+    EXPECT_EQ(&closestHeroToPoint(std::array<CHero *, 2>{&near_, &far_}, {}), &near_);
+}
+
+TEST_F(ClosestHeroToPointTest, AHeroNotMadeYetIsPassedOver) {
+    EXPECT_EQ(&closestHeroToPoint(std::array<CHero *, 2>{nullptr, &far_}, {}), &far_);
+}
+
+TEST_F(ClosestHeroToPointTest, WithNoHeroMadeItIsFatal) {
+    EXPECT_THAT([] { static_cast<void>(closestHeroToPoint(std::array<CHero *, 1>{}, {})); },
+                ::testing::ThrowsMessage<common::CFatalError>(
+                    ::testing::StrEq("closestHeroToPoint - no heros!")));
 }
 
 using IsAnyHeroWithinCylinderTest = IsAnyHeroWithinRadiusTest;

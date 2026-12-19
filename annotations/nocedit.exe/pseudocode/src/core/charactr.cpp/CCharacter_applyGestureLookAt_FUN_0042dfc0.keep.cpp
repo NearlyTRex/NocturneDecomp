@@ -23,7 +23,7 @@ void __cdecl core_charactr_cpp_CCharacter_applyGestureLookAt_FUN_0042dfc0(CChara
 #if !NOCTURNE_AUTHENTIC_CLOTH
       nocturne_cloth_list_follow
                 (&this_ptr->cloth_list,&(this_ptr->base).location.position,
-                 &(this_ptr->base).orient.vec);
+                 &(this_ptr->base).orient.vec,delta_time,this_ptr->closest_distance_threshold);
 #endif
       return;
     }

@@ -23,6 +23,7 @@ CEventList *g_CEventListPtr = nullptr;
 CWeather *g_CWeatherPtr = nullptr;
 int g_WindowHeight = 0;
 int g_SoundDebugEnabled = 0;
+int g_RenderMotionDebug = 0;
 int g_MenuLeftRightPressed = 0;
 
 namespace cheats_support {
@@ -154,6 +155,7 @@ void Stand::reset() {
     g_CWeatherPtr = &s_weather;
     g_WindowHeight = 480;
     g_SoundDebugEnabled = 0;
+    g_RenderMotionDebug = 0;
     g_MenuLeftRightPressed = 0;
 }
 

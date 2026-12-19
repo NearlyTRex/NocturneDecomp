@@ -62,7 +62,7 @@ void __cdecl core_setutil_cpp_C3DSLight_process_FUN_0053b8d0(C3DSLight *this_ptr
       light->light_enabled_flag = 0;
     }
   }
-  if (g_CDemonSetPtr->camera_enabled_flag != 0) {
+  if (g_CDemonSetPtr->set_lights_enabled != 0) {
     return;
   }
   light->light_enabled_flag = 0;

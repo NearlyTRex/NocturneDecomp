@@ -230,6 +230,15 @@ NOCTURNE_TEST(the_submenu_answers_what_was_picked) {
     CHECK_EQ(nocturne_single_player_menu(), NOCTURNE_SP_MENU_CANCEL);
 }
 
+// The seconds of play an autosave due waits.
+const float kSaveDelay = 0.5f;
+
+// `seconds` more of play, then a frame's poll.
+void play(float seconds) {
+    game->total_play_time += seconds;
+    nocturne_autosave_poll(game);
+}
+
 // The autosave writes on entering a mission by play, not by loading, and on
 // leaving each cutscene; never during one, and not in a network game.
 NOCTURNE_TEST(the_autosave_follows_missions_and_cutscenes) {
@@ -237,25 +246,28 @@ NOCTURNE_TEST(the_autosave_follows_missions_and_cutscenes) {
     nocturne_autosave_session_start();
     run_mission("castle1");
     nocturne_autosave_poll(game);
+    play(kSaveDelay);
     CHECK(stand.saved == std::vector<std::string>({"AUTO.NOC"}));
     CHECK(stand.messages == std::vector<std::string>({"Autosaved"}));
 
     // Same mission, nothing new.
-    nocturne_autosave_poll(game);
+    play(kSaveDelay);
     CHECK_EQ(stand.saved.size(), (size_t)1);
     // A cutscene, then out of it.
     game->letterbox_mode = 1;
-    nocturne_autosave_poll(game);
-    nocturne_autosave_poll(game);
+    play(kSaveDelay);
+    play(kSaveDelay);
     CHECK_EQ(stand.saved.size(), (size_t)1);
     game->letterbox_mode = 0;
     nocturne_autosave_poll(game);
+    play(kSaveDelay);
     CHECK_EQ(stand.saved.size(), (size_t)2);
 
     // A mission reached by loading is not written over.
     game->is_loading = 1;
     run_mission("grave");
     nocturne_autosave_poll(game);
+    play(kSaveDelay);
     CHECK_EQ(stand.saved.size(), (size_t)2);
     game->is_loading = 0;
 
@@ -263,9 +275,11 @@ NOCTURNE_TEST(the_autosave_follows_missions_and_cutscenes) {
     run_mission("mansion");
     game->letterbox_mode = 1;
     nocturne_autosave_poll(game);
+    play(kSaveDelay);
     CHECK_EQ(stand.saved.size(), (size_t)2);
     game->letterbox_mode = 0;
     nocturne_autosave_poll(game);
+    play(kSaveDelay);
     CHECK_EQ(stand.saved.size(), (size_t)3);
 
     // Netplay forgets where it was, so the first mission after is new again.
@@ -273,6 +287,7 @@ NOCTURNE_TEST(the_autosave_follows_missions_and_cutscenes) {
     nocturne_autosave_poll(game);
     stand.net_active = 0;
     nocturne_autosave_poll(game);
+    play(kSaveDelay);
     CHECK_EQ(stand.saved.size(), (size_t)4);
 
     // No game, no mission, no party: nothing.
@@ -284,6 +299,59 @@ NOCTURNE_TEST(the_autosave_follows_missions_and_cutscenes) {
     g_CDemonMissionPtr = nullptr;
     nocturne_autosave_poll(game);
     CHECK_EQ(stand.saved.size(), (size_t)4);
+}
+
+// A save due waits half a second of play after the cutscene ends; another
+// cutscene before then starts the wait again when it ends.
+NOCTURNE_TEST(the_autosave_waits_a_moment_after_a_cutscene) {
+    stand.reset();
+    nocturne_autosave_session_start();
+    run_mission("hq-act1");
+    game->letterbox_mode = 1;
+    nocturne_autosave_poll(game);
+    game->letterbox_mode = 0;
+    nocturne_autosave_poll(game);
+    play(0.25f);
+    CHECK(stand.saved.empty());
+    play(0.25f);
+    CHECK_EQ(stand.saved.size(), (size_t)1);
+    play(kSaveDelay);
+    CHECK_EQ(stand.saved.size(), (size_t)1);
+
+    // Another cutscene while it waits: none during it, and the wait starts
+    // again from its end.
+    game->letterbox_mode = 1;
+    nocturne_autosave_poll(game);
+    game->letterbox_mode = 0;
+    play(0.25f);
+    game->letterbox_mode = 1;
+    play(kSaveDelay);
+    game->letterbox_mode = 0;
+    play(0.0f);
+    play(0.25f);
+    CHECK_EQ(stand.saved.size(), (size_t)1);
+    play(0.25f);
+    CHECK_EQ(stand.saved.size(), (size_t)2);
+
+    // Play time starting again (a new act) ends the wait.
+    game->letterbox_mode = 1;
+    nocturne_autosave_poll(game);
+    game->letterbox_mode = 0;
+    nocturne_autosave_poll(game);
+    game->total_play_time = 0.0f;
+    nocturne_autosave_poll(game);
+    CHECK_EQ(stand.saved.size(), (size_t)3);
+
+    // A load while it waits: the loaded mission is not saved over.
+    game->letterbox_mode = 1;
+    nocturne_autosave_poll(game);
+    game->letterbox_mode = 0;
+    nocturne_autosave_poll(game);
+    game->is_loading = 1;
+    run_mission("grave");
+    nocturne_autosave_poll(game);
+    play(kSaveDelay);
+    CHECK_EQ(stand.saved.size(), (size_t)3);
 }
 
 NOCTURNE_TEST_MAIN()

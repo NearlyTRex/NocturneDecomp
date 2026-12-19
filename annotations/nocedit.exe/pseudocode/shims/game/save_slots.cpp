@@ -660,12 +660,19 @@ extern "C" int nocturne_save_continue_target(char *, int) {
 
 namespace {
 
+// The seconds of play a save due waits, so the lines a script runs as its
+// cutscene ends have run.
+const float kSaveDelay = 0.5f;
+
 int s_prev_letterbox = 0;
 char s_prev_mission[256] = {'\0'};
+int s_due = 0;
+float s_due_since = 0.0f; // CGame::total_play_time when the save fell due
 
 void autosave_write(CGame *game) {
     char *message;
 
+    s_due = 0;
     // CGame::saveGame ends by pointing g_CurrentSaveFile at what it just wrote,
     // so an autosave becomes the save in play, exactly as F6's quicksave does.
     core_game_cpp_CGame_saveGame_FUN_004e0cd0(game, (char *)k_auto_name);
@@ -679,47 +686,51 @@ void autosave_write(CGame *game) {
 extern "C" void nocturne_autosave_session_start(void) {
     s_prev_mission[0] = '\0';
     s_prev_letterbox = 0;
+    s_due = 0;
 }
 
 extern "C" void nocturne_autosave_poll(CGame *game) {
     const char *mission;
     int letterbox;
-    int mission_changed;
+    int falls_due;
+    float waited;
 
     if ((game == (CGame *)0x0) || (g_CDemonMissionPtr == (CDemonMission *)0x0) ||
         (g_HeroCount < 1)) {
         return;
     }
     if (nocturne_net_session_active() != 0) {
-        s_prev_mission[0] = '\0';
-        s_prev_letterbox = 0;
+        nocturne_autosave_session_start();
         return;
     }
 
     mission = g_CDemonMissionPtr->mission_name;
     letterbox = game->letterbox_mode;
-    mission_changed = (_stricmp(s_prev_mission, (char *)mission) != 0);
 
-    if (mission_changed) {
+    if (_stricmp(s_prev_mission, (char *)mission) != 0) {
         snprintf(s_prev_mission, sizeof(s_prev_mission), "%s", mission);
         // A mission reached by loading is already saved — that is what was
         // loaded. CGame::loadGame holds is_loading up across the session it
         // starts, and CGame::showChapterSelect drops it, so this separates the
         // two ways in.
-        if (game->is_loading != 0) {
-            s_prev_letterbox = letterbox;
-            return;
-        }
-    } else if ((s_prev_letterbox == 0) || (letterbox != 0)) {
-        s_prev_letterbox = letterbox;
-        return;
+        falls_due = (game->is_loading == 0);
+        s_due = 0;
+    } else {
+        falls_due = (s_prev_letterbox != 0) && (letterbox == 0);
     }
-
     s_prev_letterbox = letterbox;
+    if (falls_due) {
+        s_due = 1;
+        s_due_since = game->total_play_time;
+    }
 
     // CGame::saveGame refuses outright during a cinematic, with an error box.
     // A mission that opens in one is caught by the cutscene edge instead.
-    if (letterbox != 0) {
+    if ((s_due == 0) || (letterbox != 0)) {
+        return;
+    }
+    waited = game->total_play_time - s_due_since;
+    if ((waited >= 0.0f) && (waited < kSaveDelay)) {
         return;
     }
     autosave_write(game);

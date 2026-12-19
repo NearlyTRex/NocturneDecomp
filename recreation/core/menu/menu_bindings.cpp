@@ -19,7 +19,6 @@
 #include "support/newmsg/newmsg.h"
 
 #include <algorithm>
-#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <format>
@@ -36,40 +35,6 @@ namespace nocturne::core {
 namespace {
 
 using engine::EInputCodeType;
-
-struct SBindingRow {
-    EGameAction action;
-    std::string_view label;
-};
-
-// The original's hotkeys, its developers' after the rest; the labels' ids.
-constexpr auto kHotkeyRows = std::to_array<SBindingRow>({
-    {.action = EGameAction::Mute, .label = "hotkey_mute"},
-    {.action = EGameAction::SaveGame, .label = "hotkey_save_game"},
-    {.action = EGameAction::LoadGame, .label = "hotkey_load_game"},
-    {.action = EGameAction::QuickSave, .label = "hotkey_quick_save"},
-    {.action = EGameAction::QuickLoad, .label = "hotkey_quick_load"},
-    {.action = EGameAction::KeysHelp, .label = "hotkey_keys_help"},
-    {.action = EGameAction::GammaDown, .label = "hotkey_gamma_down"},
-    {.action = EGameAction::GammaUp, .label = "hotkey_gamma_up"},
-    {.action = EGameAction::Screenshot, .label = "hotkey_screenshot"},
-    {.action = EGameAction::MotionDebug, .label = "hotkey_motion_debug"},
-    {.action = EGameAction::EditMode, .label = "hotkey_edit_mode"},
-    {.action = EGameAction::Pause, .label = "hotkey_pause"},
-    {.action = EGameAction::CameraDebug, .label = "hotkey_camera_debug"},
-    {.action = EGameAction::ScriptView, .label = "hotkey_script_view"},
-    {.action = EGameAction::DebugDisplay, .label = "hotkey_debug_display"},
-    {.action = EGameAction::Console, .label = "hotkey_console"},
-    {.action = EGameAction::CameraToggle, .label = "hotkey_camera_toggle"},
-    {.action = EGameAction::AmbientUp, .label = "hotkey_ambient_up"},
-    {.action = EGameAction::AmbientDown, .label = "hotkey_ambient_down"},
-    {.action = EGameAction::NextCamera, .label = "hotkey_next_camera"},
-    {.action = EGameAction::PrevCamera, .label = "hotkey_prev_camera"},
-    {.action = EGameAction::ScriptRun, .label = "hotkey_script_run"},
-    {.action = EGameAction::ScriptResume, .label = "hotkey_script_resume"},
-    {.action = EGameAction::ScriptResetDialog, .label = "hotkey_script_reset_dialog"},
-});
-static_assert(kHotkeyRows.size() == kGameActionCount - static_cast<std::size_t>(kFirstHotkey));
 
 constexpr auto kFirstCode = static_cast<std::size_t>(EInputCodeType::DIK_ESCAPE);
 
@@ -161,7 +126,7 @@ void CMenu::configureCustomKeyBindings() {
         list.setForcedColumnCount(true);
         setBindingButtons(list);
         list.add(label("bindings_restore_defaults"));
-        std::vector<SBindingRow> rows;
+        std::vector<SActionLabel> rows;
         // The rows' own labels are the game's, from its [[controls.binding]].
         std::vector<std::string> labels;
         for (const engine::SBindingRowSpec &spec : game.getControls().bindings) {
@@ -201,16 +166,17 @@ void CMenu::configureCustomKeyBindings() {
 // The enhanced game's: the hotkeys the original read from fixed keys, the developers' only in
 // developer mode, though they are kept in nocturne.ini either way.
 void CMenu::configureHotkeyBindings() {
-    std::vector<SBindingRow> rows;
-    std::ranges::copy_if(kHotkeyRows, std::back_inserter(rows), [this](const SBindingRow &row) {
-        return owners_.game.developer_mode || !getGameActionInfo(row.action).developer;
-    });
+    std::vector<SActionLabel> rows;
+    std::ranges::copy_if(
+        getHotkeyLabels(), std::back_inserter(rows), [this](const SActionLabel &row) {
+            return owners_.game.developer_mode || !getGameActionInfo(row.action).developer;
+        });
     int cursor = 0;
     while (true) {
         shape::CPickList list(owners_.pick_list);
         list.setForcedColumnCount(true);
         setBindingButtons(list);
-        for (const SBindingRow &row : rows) {
+        for (const SActionLabel &row : rows) {
             list.add(std::format("{}\t{}", label(row.label), getBindingNames(row.action)));
         }
         const int choice = list.displayChoicesAndWaitForInput(label("bindings_hotkeys"), cursor);
@@ -218,7 +184,7 @@ void CMenu::configureHotkeyBindings() {
             return;
         }
         cursor = choice;
-        const SBindingRow &row = rows.at(static_cast<std::size_t>(choice));
+        const SActionLabel &row = rows.at(static_cast<std::size_t>(choice));
         editActionBindings(row.action, label(row.label));
     }
 }

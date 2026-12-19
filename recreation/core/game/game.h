@@ -20,6 +20,7 @@
 
 #include <array>
 #include <cstdint>
+#include <ctime>
 #include <functional>
 #include <optional>
 #include <string>
@@ -45,8 +46,11 @@ struct SGameOwners {
     engine::CGamepadInput &gamepad;
     // The packages' content: the credits, and the stories to choose from.
     const engine::SGameContent &content;
-    // Its Upscaler, which the credits' image is enlarged as.
-    const platform::IDisplay &display;
+    // Its Upscaler, which the credits' image is enlarged as, and the frames it keeps for
+    // screenshots.
+    platform::IDisplay &display;
+    // The player's clock, which a screenshot is named by.
+    std::function<std::tm()> local_time;
 };
 
 // What a session plays with besides the game's own: the console it reports to, the scene camera,
@@ -203,9 +207,9 @@ public:
     // A session starting: autosaved once under way unless a save started it, the missions a loaded
     // one chains to included. Public as playerControls is.
     void startAutosaves();
-    // The frame's autosave to save\AUTO.NOC, saying so: once a session startAutosaves armed is
-    // under way, and as a cutscene's letterbox drops; never while the letterbox is up or with the
-    // hero dead, nor with the option off. Public as playerControls is.
+    // The frame's autosave to save\AUTO.NOC, saying so: half a second of frames after a session
+    // startAutosaves armed is under way, and after a cutscene's letterbox drops; never while the
+    // letterbox is up or with the hero dead, nor with the option off. Public as playerControls is.
     void pollAutosave(const SGameSessionOwners &session);
     // save\save_filename's mission loaded in the menu's font and played, then each save a session
     // asks for in its place, as a game is loaded. With no name the save is asked for, and asked
@@ -387,8 +391,11 @@ private:
     // Edit mode's previous or next camera, as the keys ask.
     void stepEditModeCamera(const SGameSessionOwners &session);
     void togglePause();
-    // demon1.png and on, counted from the run's first and over any left by an earlier run.
-    void saveScreenshot();
+    // The frame the display kept for a screenshot, saved, and the player told whether it was.
+    void saveCapturedScreenshot(const SGameSessionOwners &session);
+    // The picture as a PNG in the screenshots folder, named by when it was taken; false when it
+    // wasn't written.
+    [[nodiscard]] bool writeScreenshot(const platform::SWindowPicture &picture) const;
     // Over the frame, scrolled by its own keys and the wheel.
     void renderConsole(const SGameSessionOwners &session);
     // While it is off, its averages start again.
@@ -489,8 +496,10 @@ private:
     std::optional<std::string> chapter_reload_filename_;
     // Set as a save is read, for the session it starts, which then has nothing new to autosave.
     bool started_from_save_ = false;
-    // The session's start not yet autosaved, and a letterbox up since the last autosave.
-    bool autosave_start_due_ = false;
+    // The session's start or a cutscene's end waiting to be autosaved, the seconds played since,
+    // and a letterbox up since the last autosave.
+    bool autosave_due_ = false;
+    float autosave_waited_ = 0.0F;
     bool autosave_letterboxed_ = false;
     // The master lights' states the save loaded last holds, until a session starts with them.
     std::optional<std::vector<bool>> saved_light_states_;
@@ -506,8 +515,6 @@ private:
     std::string chapter_title_;
     float chapter_title_timer_ = 0.0F;
     std::vector<SStatusLine> status_lines_;
-    // The last screenshot's number.
-    int screenshot_index_ = 0;
     // The frames and seconds the camera debug's average frame rate is over.
     int debug_frames_ = 0;
     double debug_seconds_ = 0.0;

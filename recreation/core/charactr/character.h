@@ -141,7 +141,11 @@ public:
     void processSmoking(float delta_time);
     // A motion's signal: a foot landing steps, louder running.
     int processMotion(int signal);
+    // A step aside from the nearest hero's way: kStayPut, kWalkAside or kRunAside.
     int moveOutOfHeroWay(float delta_time);
+    static constexpr int kStayPut = 0;
+    static constexpr int kWalkAside = 1;
+    static constexpr int kRunAside = 2;
     void playSoundWithCooldown(char *sound_name);
 
     // The character's body and the motions it plays.
@@ -207,12 +211,20 @@ protected:
     void archiveClothList(CActorArchive &actor_archive);
     void archiveLayerAction(CActorArchive &actor_archive);
     void clearGrabbedType();
+    // Nothing grabbing it, however it was held.
+    void clearGrabbedBy();
+    // Off the ground, as a jump leaves it, until it next finds it.
+    void leaveGround();
+    // On the ground, as a landing finds it.
+    void touchGround();
     // Below full, the amount back, up to full; over full, as many as it has.
     void regainHitPoints(float amount);
     // Nothing grabbing it, and nothing carried, without dropping what was.
     void forgetGrabAndCarried();
     // The first layer action, from its start.
     void resetLayerAction();
+    // The nearest hero's time in its way started over.
+    void resetHeroProximityTimer();
 
 private:
     // Written: how many hands carry something, then each such hand and what it carries.
@@ -270,6 +282,8 @@ private:
     CDemonActor *last_collision_actor_ = nullptr;
     float ground_probe_radius_ = kDefaultGroundProbeRadius;
     SDetectionRange detection_range_ = kDefaultDetectionRange;
+    // How long the nearest hero has stood in its way.
+    float hero_proximity_timer_ = 0.0F;
 };
 
 } // namespace nocturne::core

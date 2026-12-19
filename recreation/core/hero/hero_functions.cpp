@@ -1,5 +1,6 @@
 #include "core/hero/hero_functions.h"
 
+#include "common/error/error.h"
 #include "common/math/distance.h"
 #include "common/math/extendedfloat.h"
 #include "common/math/vector3f.h"
@@ -11,6 +12,34 @@
 #include <span>
 
 namespace nocturne::core {
+
+// The nearest square yet is stored as a float, each hero's held at the x87's precision.
+// nocedit 0x004f2170
+// nocturne 0x004b4500
+// bw1 0x004ea640
+// bw2 0x004ce050
+// bw3 0x004d22c0
+CHero &closestHeroToPoint(std::span<CHero *const> heroes, const CLocation &location) {
+    // Farther than any hero, as the original's first nearest square.
+    constexpr float kFarthest = 1e30F;
+    CHero *closest = nullptr;
+    float closest_squared = kFarthest;
+    for (CHero *hero : heroes) {
+        if (hero == nullptr) {
+            continue;
+        }
+        const common::CExtendedFloat squared =
+            common::extendedDistanceSquared(hero->getLocation().position, location.position);
+        if (!(squared >= common::CExtendedFloat(closest_squared))) {
+            closest = hero;
+            closest_squared = squared.toFloat();
+        }
+    }
+    if (closest == nullptr) {
+        common::displayErrorAndQuit("closestHeroToPoint - no heros!");
+    }
+    return *closest;
+}
 
 // The radius's square is stored as a float; each distance's is held at the x87's precision.
 // nocedit 0x004f2220

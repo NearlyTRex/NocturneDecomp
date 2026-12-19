@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Diff a host/guest pair of netplay traces and name the first divergence.
 
-Reads the files shims/sim_trace.cpp and shims/rng.cpp write on each machine:
+Reads the files shims/sim_trace.cpp and shims/rng.cpp write in each machine's
+logs folder:
 
   nocturne_simtrace.log   per-frame header + one line per character + the
                           actors whose position/area changed that frame
@@ -218,13 +219,17 @@ def diff_rng(host_path, guest_path):
           "\n    nm -C --defined-only build/exe-linux-asan-x86_64/nocturne")
 
 
+# Where each machine's game folder keeps its logs (shims/watcom/path.h).
+LOG_FOLDER = 'logs'
+
+
 def main(argv):
     host = argv[0] if len(argv) > 0 else 'build/netplay/Host'
     guest = argv[1] if len(argv) > 1 else 'build/netplay/Client'
 
     for label, name, fn in (('RNG stream', 'nocturne_rngtrace.log', diff_rng),
                             ('sim state', 'nocturne_simtrace.log', diff_sim)):
-        hp, gp = os.path.join(host, name), os.path.join(guest, name)
+        hp, gp = os.path.join(host, LOG_FOLDER, name), os.path.join(guest, LOG_FOLDER, name)
         print(f"=== {label} ===")
         if not (os.path.exists(hp) and os.path.exists(gp)):
             print(f"  missing {name} on one side; skipped")

@@ -7,6 +7,7 @@
 #include <cstddef>
 #include <format>
 #include <optional>
+#include <span>
 #include <string>
 #include <string_view>
 
@@ -88,6 +89,8 @@ constexpr std::array<SGameActionInfo, kGameActionCount> kGameActions = {{
     {.ini_key = "keyConsole", .keyboard = key(EInputCodeType::DIK_TAB), .developer = true},
     // processFrame's own key, which the original read there and only for its developers.
     {.ini_key = "keyScreenshot", .keyboard = key(EInputCodeType::DIK_F4)},
+    // Its saved key keeps the name it was first given, so the binding players have kept still
+    // loads.
     {.ini_key = "keyCameraToggle", .keyboard = ctrl(EInputCodeType::DIK_H), .developer = true},
     {.ini_key = "keyAmbientUp", .keyboard = alt(EInputCodeType::DIK_A), .developer = true},
     {.ini_key = "keyAmbientDown",
@@ -117,10 +120,42 @@ constexpr std::array<SGameActionInfo, kGameActionCount> kGameActions = {{
 
 constexpr std::string_view kIniKeyPrefix = "key";
 
+constexpr auto kHotkeyLabels = std::to_array<SActionLabel>({
+    {.action = EGameAction::Mute, .label = "hotkey_mute"},
+    {.action = EGameAction::SaveGame, .label = "hotkey_save_game"},
+    {.action = EGameAction::LoadGame, .label = "hotkey_load_game"},
+    {.action = EGameAction::QuickSave, .label = "hotkey_quick_save"},
+    {.action = EGameAction::QuickLoad, .label = "hotkey_quick_load"},
+    {.action = EGameAction::KeysHelp, .label = "hotkey_keys_help"},
+    {.action = EGameAction::GammaDown, .label = "hotkey_gamma_down"},
+    {.action = EGameAction::GammaUp, .label = "hotkey_gamma_up"},
+    {.action = EGameAction::Screenshot, .label = "hotkey_screenshot"},
+    {.action = EGameAction::MotionDebug, .label = "hotkey_motion_debug"},
+    {.action = EGameAction::EditMode, .label = "hotkey_edit_mode"},
+    {.action = EGameAction::Pause, .label = "hotkey_pause"},
+    {.action = EGameAction::CameraDebug, .label = "hotkey_camera_debug"},
+    {.action = EGameAction::ScriptView, .label = "hotkey_script_view"},
+    {.action = EGameAction::DebugDisplay, .label = "hotkey_debug_display"},
+    {.action = EGameAction::Console, .label = "hotkey_console"},
+    {.action = EGameAction::SetLights, .label = "hotkey_set_lights"},
+    {.action = EGameAction::AmbientUp, .label = "hotkey_ambient_up"},
+    {.action = EGameAction::AmbientDown, .label = "hotkey_ambient_down"},
+    {.action = EGameAction::NextCamera, .label = "hotkey_next_camera"},
+    {.action = EGameAction::PrevCamera, .label = "hotkey_prev_camera"},
+    {.action = EGameAction::ScriptRun, .label = "hotkey_script_run"},
+    {.action = EGameAction::ScriptResume, .label = "hotkey_script_resume"},
+    {.action = EGameAction::ScriptResetDialog, .label = "hotkey_script_reset_dialog"},
+});
+static_assert(kHotkeyLabels.size() == kGameActionCount - static_cast<std::size_t>(kFirstHotkey));
+
 } // namespace
 
 const SGameActionInfo &getGameActionInfo(EGameAction action) {
     return kGameActions.at(static_cast<std::size_t>(action));
+}
+
+std::span<const SActionLabel> getHotkeyLabels() {
+    return kHotkeyLabels;
 }
 
 bool isHotkeyAction(EGameAction action) {

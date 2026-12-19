@@ -273,6 +273,28 @@ TEST(CoreClothFunctions, ClothIsDrawnNearerWhereItIsOnScreen) {
     EXPECT_EQ(vertices[2].projected_vertex.transformed_z, 20);
 }
 
+// Along its line of sight: a vertex just inside the screen's left and bottom edges, where the
+// clipper tests x and y against the depth, stays inside them, and one outside stays outside.
+TEST(CoreClothFunctions, ClothDrawnNearerStaysOnItsSideOfTheScreenEdges) {
+    constexpr int kOnScreen = 0;
+    std::array<platform::SRenderVertex, 2> vertices = {
+        projected(2560, kOnScreen), projected(2560, platform::SProjectedVertex::kClipNear)};
+    vertices[0].projected_vertex.transformed_x = -2559;
+    vertices[0].projected_vertex.transformed_y = -2560;
+    vertices[1].projected_vertex.transformed_x = 2600;
+    vertices[1].projected_vertex.transformed_y = 1280;
+    pullNearer(vertices, 28);
+    const platform::SProjectedVertex &inside = vertices[0].projected_vertex;
+    EXPECT_EQ(inside.transformed_z, 2532);
+    EXPECT_EQ(inside.transformed_x, -2531);
+    EXPECT_EQ(inside.transformed_y, -2532);
+    EXPECT_LE(-inside.transformed_z, inside.transformed_x);
+    const platform::SProjectedVertex &outside = vertices[1].projected_vertex;
+    EXPECT_EQ(outside.transformed_x, 2571);
+    EXPECT_EQ(outside.transformed_y, 1266);
+    EXPECT_GT(outside.transformed_x, outside.transformed_z);
+}
+
 TEST(CoreClothFunctions, TheReciprocalSquareRootIsExactAtPowersOfFour) {
     EXPECT_EQ(fastInvSqrt(1.0F), 1.0F);
     EXPECT_EQ(fastInvSqrt(4.0F), 0.5F);

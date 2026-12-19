@@ -231,7 +231,8 @@ protected:
                  .raw_input = raw_input_,
                  .gamepad = gamepad_.input,
                  .content = content_,
-                 .display = display_}};
+                 .display = display_,
+                 .local_time = [] { return std::tm{}; }}};
     engine::CIni ini_{file_system_};
     SIniDataOwners ini_owners_{.game = game_,
                                .sound_main = sound_,

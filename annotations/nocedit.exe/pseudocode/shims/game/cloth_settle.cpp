@@ -11,8 +11,12 @@
 
 #if !NOCTURNE_AUTHENTIC_CLOTH
 
+#include "core/debug_log.h"
+
 #include <algorithm>
+#include <chrono>
 #include <cmath>
+#include <cstdint>
 #include <limits>
 #include <unordered_map>
 #include <vector>
@@ -33,14 +37,63 @@ constexpr int kMostStepsAFrame = 4;
 
 // A whole turn, in radians.
 constexpr float kFullTurn = 6.2831853f;
+constexpr float kFastestTurn = 2.0f * kFullTurn;
 
 // The model's units to the foot.
 constexpr float kModelUnitsPerFoot = 256.0f;
 
-// The time each cloth has not yet stepped, by cloth.
-std::unordered_map<const CCloth *, float> &unstepped_times() {
-    static std::unordered_map<const CCloth *, float> times;
-    return times;
+// Cloth not seen since it was set up is stepped where the character stands
+// until it is still, before it is drawn: its free vertices moving no more
+// than a hundredth of a foot a step on average for half a second. On average,
+// as a vertex pressed between a bone and the body can keep jittering; for half
+// a second, as one still step can be a swing turning back. Five seconds at
+// most, as cloth bunched against a bone can keep a slow whirl.
+constexpr float kStillEnough = 0.01f;
+constexpr int kStillSteps = static_cast<int>(kStepsPerSecond) / 2;
+constexpr int kMostSettleSteps = 5 * static_cast<int>(kStepsPerSecond);
+
+// No one on foot goes 60 feet a second or turns twice round in a second: a
+// character that does was put there, by a warp or a skipped cutscene.
+constexpr float kFastestMove = 60.0f;
+
+// Followed unseen over more than one frame and this many seconds, a cloth
+// comes to rest where the character is when it next steps. A shorter while,
+// or one long frame, it steps on by the time.
+constexpr float kLongestUnseen = 0.5f;
+
+// Unseen that long, it only comes to rest if the character went more than
+// this many feet or turned more than this many radians since its last step,
+// or was posed anew. A cloth already at rest on a body standing as it was is
+// still at rest, and steps on.
+constexpr float kMovedUnseen = 0.1f;
+constexpr float kTurnedUnseen = 0.1f;
+// Posed anew is a pin more than this many feet from where the body is now
+// posed to have it: an idle sways pins a fraction of a foot, which steps
+// follow; a new pose moves them feet.
+constexpr float kPosedUnseen = 0.5f;
+
+// A frame longer than this, in seconds, is logged: under 20 frames a second.
+constexpr float kLoggedSlowFrame = 0.05f;
+
+// Where each cloth is in its steps.
+struct ClothState {
+    // The time it has not yet stepped.
+    float unstepped = 0.0f;
+    // Whether it has come to rest since it was set up.
+    bool settled = false;
+    // Whether it was followed since it last stepped: where to, the floor
+    // there, and for how long and how many frames.
+    bool followed = false;
+    CVector3f followed_position = {0.0f, 0.0f, 0.0f};
+    CVector3f followed_euler = {0.0f, 0.0f, 0.0f};
+    float floor_y = 0.0f;
+    float followed_time = 0.0f;
+    int followed_frames = 0;
+};
+
+std::unordered_map<const CCloth *, ClothState> &cloth_states() {
+    static std::unordered_map<const CCloth *, ClothState> states;
+    return states;
 }
 
 // How far inside the body a cloth vertex can be and still be pushed out of it,
@@ -194,17 +247,118 @@ void place_between_steps(CCloth *cloth, const CDeformableModelInstance *model, f
     }
 }
 
-} // namespace
+// Whether the free vertices of `cloth` moved no more than kStillEnough in its
+// last step on average.
+bool step_was_still(const CCloth *cloth) {
+    float moved = 0.0f;
+    int free_vertices = 0;
+    for (int i = 0; i < cloth->model.vertex_count; ++i) {
+        const SClothVertex &vertex = cloth->vertices[i];
+        if (vertex.locked == 0) {
+            const CVector3f step = sub(vertex.position, vertex.prev_position);
+            moved += std::sqrt(dot(step, step));
+            ++free_vertices;
+        }
+    }
+    return moved <= kStillEnough * static_cast<float>(free_vertices);
+}
 
-// The original stepped once a frame by the frame's time, so cloth swung more
-// the faster the game ran.
-extern "C" void nocturne_cloth_process(CCloth *cloth, CVector3f *position, CVector3f *euler,
-                                       float delta_time, float floor_y,
-                                       CDeformableModelInstance *model) {
-    // A cloth not seen before steps at once, so its model is never left
-    // between a step it has not taken and one it has.
-    float &unstepped = unstepped_times().try_emplace(cloth, kStepTime).first->second;
-    unstepped = std::min(unstepped + delta_time, kMostStepsAFrame * kStepTime);
+// Milliseconds since the cloth log's first line, so a settle can be matched to
+// a stutter.
+double log_ms() {
+    using Clock = std::chrono::steady_clock;
+    static const Clock::time_point started = Clock::now();
+    return std::chrono::duration<double, std::milli>(Clock::now() - started).count();
+}
+
+// The furthest any pin of `cloth` is from where `model` now has it, in feet;
+// 0 with no model.
+float largest_pin_gap(const CCloth *cloth, const CDeformableModelInstance *model) {
+    float largest = 0.0f;
+    if (model == nullptr) {
+        return largest;
+    }
+    for (int i = 0; i < cloth->locked_vertex_count; ++i) {
+        const SClothVertex &pin = cloth->vertices[cloth->locked_vertex_indices[i]];
+        const CVector3f gap = sub(pinned_on(pin, *model), pin.position);
+        largest = std::fmax(largest, std::sqrt(dot(gap, gap)));
+    }
+    return largest;
+}
+
+// Steps `cloth` with the character standing at `position`, facing `euler`,
+// until it has been still for half a second. `why` names the cause in the
+// cloth log.
+void settle(CCloth *cloth, const CVector3f *position, const CVector3f *euler, float floor_y,
+            CDeformableModelInstance *model, const char *why) {
+    const CVector3f moved = sub(*position, cloth->last_position);
+    const float turned = std::remainder(euler->y - cloth->last_euler.y, kFullTurn);
+    const float pin_gap = largest_pin_gap(cloth, model);
+    const double started = log_ms();
+    cloth->last_position = *position;
+    cloth->last_euler = *euler;
+    int still = 0;
+    int steps = 0;
+    for (; steps < kMostSettleSteps && still < kStillSteps; ++steps) {
+        CVector3f at = *position;
+        CVector3f facing = *euler;
+        core_cloth_cpp_CCloth_step_FUN_0043abb0(cloth, &at, &facing, kStepTime, floor_y, model);
+        still = step_was_still(cloth) ? still + 1 : 0;
+    }
+    const double finished = log_ms();
+    DLOG("cloth",
+         "%10.1f ms  settle %-12s %s  steps=%d%s  took=%.2f ms  at=(%.2f,%.2f,%.2f) "
+         "facing=%.2f  moved=%.2f ft  turned=%.2f rad  pins=%.2f ft",
+         started, why, cloth->model.model_filename, steps,
+         still < kStillSteps ? " (never still)" : "", finished - started, position->x, position->y,
+         position->z, euler->y, std::sqrt(dot(moved, moved)), turned, pin_gap);
+}
+
+// Whether the character has gone or turned further since `cloth` last stepped,
+// `elapsed` ago, than anyone on foot can.
+bool jumped(const CCloth *cloth, const CVector3f &position, const CVector3f &euler, float elapsed) {
+    const CVector3f moved = sub(position, cloth->last_position);
+    const float reach = kFastestMove * elapsed;
+    const float turned = std::fabs(std::remainder(euler.y - cloth->last_euler.y, kFullTurn));
+    return dot(moved, moved) > reach * reach || turned > kFastestTurn * elapsed;
+}
+
+// Whether the character has gone or turned noticeably since `cloth` last
+// stepped, or been posed anew.
+bool changed_while_unseen(const CCloth *cloth, const CVector3f &position, const CVector3f &euler,
+                          const CDeformableModelInstance *model) {
+    const CVector3f moved = sub(position, cloth->last_position);
+    const float turned = std::fabs(std::remainder(euler.y - cloth->last_euler.y, kFullTurn));
+    return dot(moved, moved) > kMovedUnseen * kMovedUnseen || turned > kTurnedUnseen ||
+           largest_pin_gap(cloth, model) > kPosedUnseen;
+}
+
+// Steps `cloth` on by `delta_time` and the time it was followed unseen. A
+// cloth not at rest since it was set up, followed unseen too long or put
+// somewhere new comes to rest where the character stands, then steps at once,
+// so its model is never left between a step it has not taken and one it has.
+void move_on(CCloth *cloth, ClothState &state, CVector3f *position, CVector3f *euler,
+             float delta_time, float floor_y, CDeformableModelInstance *model) {
+    float unseen_time = state.followed_time;
+    const bool unseen_long = state.followed_frames > 1 && state.followed_time > kLongestUnseen;
+    state.followed = false;
+    state.followed_time = 0.0f;
+    state.followed_frames = 0;
+    const bool moved_unseen = unseen_long && changed_while_unseen(cloth, *position, *euler, model);
+    const char *why = "set up";
+    if (state.settled && (moved_unseen || jumped(cloth, *position, *euler,
+                                                 state.unstepped + unseen_time + delta_time))) {
+        state.settled = false;
+        why = moved_unseen ? "drawn again" : "jumped";
+    }
+    if (!state.settled) {
+        settle(cloth, position, euler, floor_y, model, why);
+        state.settled = true;
+        state.unstepped = kStepTime;
+        unseen_time = 0.0f;
+    }
+    float &unstepped = state.unstepped;
+    unstepped = std::min(unstepped + unseen_time + delta_time, kMostStepsAFrame * kStepTime);
     const int steps = static_cast<int>(unstepped / kStepTime);
     unstepped -= static_cast<float>(steps) * kStepTime;
 
@@ -221,6 +375,30 @@ extern "C" void nocturne_cloth_process(CCloth *cloth, CVector3f *position, CVect
         core_cloth_cpp_CCloth_step_FUN_0043abb0(cloth, &at, &facing, kStepTime, floor_y, model);
     }
     place_between_steps(cloth, model, unstepped / kStepTime);
+}
+
+} // namespace
+
+// The original set cloth up in the shape it was made in, on the body at rest,
+// and stepped it only while it was drawn, so the first time a character was
+// seen its cloth fell from that shape into place on screen.
+extern "C" void nocturne_cloth_set_up(CCloth *cloth) {
+    cloth_states().erase(cloth);
+}
+
+// The original stepped once a frame by the frame's time, so cloth swung more
+// the faster the game ran. A character put somewhere new swung its cloth by
+// the whole way at once.
+extern "C" void nocturne_cloth_process(CCloth *cloth, CVector3f *position, CVector3f *euler,
+                                       float delta_time, float floor_y,
+                                       CDeformableModelInstance *model) {
+    // Every cloth stepped in a frame is given its time: one line a slow frame.
+    static float logged_slow_frame = 0.0f;
+    if (delta_time > kLoggedSlowFrame && delta_time != logged_slow_frame) {
+        DLOG("cloth", "%10.1f ms  slow frame %.1f ms", log_ms(), delta_time * 1000.0f);
+    }
+    logged_slow_frame = delta_time;
+    move_on(cloth, cloth_states()[cloth], position, euler, delta_time, floor_y, model);
 }
 
 // The push is added to the vertex's speed, as every correction the step makes
@@ -273,12 +451,33 @@ extern "C" int nocturne_cloth_push_out_of_bone(const SClothBone *bone, const CVe
 
 // The original left the cloth where the character was when it was last seen,
 // so it swung from there by the whole way the character had gone, all in one
-// step.
-extern "C" void nocturne_cloth_list_follow(CClothList *list, CVector3f *position,
-                                           CVector3f *euler) {
+// step. And it was drawn the first frame the character was seen again before
+// it stepped, as it stepped only once drawn: in the shape it was last seen in,
+// on a body that may since have been posed and put anywhere.
+extern "C" void nocturne_cloth_list_follow(CClothList *list, CVector3f *position, CVector3f *euler,
+                                           float delta_time, float floor_y) {
     for (int i = 0; i < list->count; ++i) {
-        list->cloths[i]->last_position = *position;
-        list->cloths[i]->last_euler = *euler;
+        ClothState &state = cloth_states()[list->cloths[i]];
+        state.followed = true;
+        state.followed_position = *position;
+        state.followed_euler = *euler;
+        state.floor_y = floor_y;
+        state.followed_time += delta_time;
+        ++state.followed_frames;
+    }
+}
+
+extern "C" void nocturne_cloth_list_catch_up(CClothList *list, CDeformableModelInstance *model) {
+    for (int i = 0; i < list->count; ++i) {
+        CCloth *cloth = list->cloths[i];
+        const auto entry = cloth_states().find(cloth);
+        if (entry == cloth_states().end() || !entry->second.followed) {
+            continue;
+        }
+        ClothState &state = entry->second;
+        CVector3f position = state.followed_position;
+        CVector3f euler = state.followed_euler;
+        move_on(cloth, state, &position, &euler, 0.0f, state.floor_y, model);
     }
 }
 
@@ -404,7 +603,14 @@ extern "C" void nocturne_cloth_draw_nearer(int count) {
         if (p.transformed_z <= 2 * kDepthPull) {
             continue;
         }
-        p.transformed_z -= kDepthPull;
+        // Along its line of sight: moving the depth alone would move a
+        // vertex near a screen edge across it for the clipper, which tests x
+        // and y against the depth, and cut the cloth there. Scaled toward
+        // zero, a vertex inside an edge stays inside it.
+        const int64_t nearer = p.transformed_z - kDepthPull;
+        p.transformed_x = static_cast<int>(p.transformed_x * nearer / p.transformed_z);
+        p.transformed_y = static_cast<int>(p.transformed_y * nearer / p.transformed_z);
+        p.transformed_z = static_cast<int>(nearer);
         if ((static_cast<unsigned>(p.screen_x) & kClippedBit) == 0) {
             p.inv_z = kInverseDepthNumerator / p.transformed_z;
         }

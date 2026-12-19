@@ -136,9 +136,10 @@ jobs:
       os-floor-paths: dist/*
 
   # Compiled, linked and packaged, which holds every binary in the app to the
-  # deployment target: macOS cannot run the tests headless. The runner is Apple
-  # silicon, so the x86_64 leg is also the check that Apple clang's cross build
-  # works. Xcode's clang and CMake are on the runner.
+  # deployment target, then the unit tests, on SDL's dummy video driver as on
+  # the other runners. The runner is Apple silicon, so the x86_64 leg is also
+  # the check that Apple clang's cross build works, and its tests run under
+  # Rosetta 2. Xcode's clang and CMake are on the runner.
   build-macos:
     name: Build (${{ matrix.preset }})
     uses: NearlyTRex/Workflows/.github/workflows/cpp-build.yml@8d2df6641034b3c12bcea6ff8c0f2054e314fd9d # v0.2.32
@@ -165,6 +166,9 @@ jobs:
       cache-key: ${{ matrix.preset }}
       build-command: |
         ci-phase Package ./scripts/Bash/package_release.sh ${{ matrix.preset }}
+        ci-phase "Build tests" cmake --build build/${{ matrix.preset }} --target nocturne_tests
+      test-command: |
+        ci-phase Tests ctest --test-dir build/${{ matrix.preset }} --output-on-failure
       os-floors: macos:11.0
       os-floor-paths: dist/*
 

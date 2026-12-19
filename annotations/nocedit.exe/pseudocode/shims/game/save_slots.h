@@ -161,6 +161,9 @@ int nocturne_save_continue_target(char *out, int out_size);
 // player's own Ctrl+S, rather than part-way through CScript::step with the
 // actor list mid-update.
 //
+// A save due waits half a second of play; a new cutscene before then holds
+// it until that one ends.
+//
 // A network session never autosaves. CGame::saveGame writes one machine's
 // world; restoring it on one peer of a lockstep session would desync it.
 void nocturne_autosave_poll(struct CGame *game);

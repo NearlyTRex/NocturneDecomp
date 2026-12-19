@@ -10,7 +10,7 @@ set_source_files_properties("${NOCTURNE_PSEUDOCODE_DIR}/shims/core/version.cpp"
     PROPERTIES COMPILE_DEFINITIONS "NOCTURNE_VERSION_GENERATED=1")
 
 nocturne_test_suite(shims_core
-    EXCLUDE "/test_(console|ui_scale|menu_font|menu_font_saved|menu_font_negative|os_font|os_font_scale|menu_screen|menu_render|moon_render|front_end_layout|loading_screen|act_screens|calibration_screens|audio_backend|window_icon|hud_layout|message_lists|ini_setting|shift_jis)\\.cpp$"
+    EXCLUDE "/test_(console|ui_scale|menu_font|menu_font_saved|menu_font_negative|os_font|os_font_scale|menu_screen|menu_render|moon_render|front_end_layout|loading_screen|act_screens|calibration_screens|audio_backend|window_icon|hud_layout|message_lists|ini_setting|logging_setting|png_write|shift_jis)\\.cpp$"
     SUBJECTS
         # Reaches the filesystem but nothing else; tested against a directory
         # the test builds itself.
@@ -40,8 +40,10 @@ nocturne_test_suite(shims_core_ui
     TESTS test_console.cpp test_ui_scale.cpp test_menu_font.cpp test_menu_font_saved.cpp
           test_menu_font_negative.cpp test_os_font.cpp test_menu_screen.cpp
           test_front_end_layout.cpp test_os_font_scale.cpp test_ini_setting.cpp
+          test_logging_setting.cpp
     SUBJECTS
         shims/core/console.cpp
+        shims/core/logging_setting.cpp
         shims/core/ui_scale.cpp
         shims/core/os_font_scale.cpp
         shims/core/menu_font.cpp
@@ -54,6 +56,13 @@ nocturne_test_suite(shims_core_ui
     SUPPORT
         ui_support.cpp
         ../gl/ini_support.cpp
+)
+
+# Pixels as a PNG, read back here as a reader would; no engine state.
+nocturne_test_suite(shims_core_png_write
+    TESTS test_png_write.cpp
+    SUBJECTS
+        shims/core/png_write.cpp
 )
 
 # The HUD's boxes, over the widescreen setting that decides its frame, read
@@ -117,6 +126,8 @@ nocturne_test_suite(shims_core_sdl
     SUBJECTS
         shims/core/audio_backend.cpp
         shims/core/window_icon.cpp
+        # Where the debug log goes.
+        shims/watcom/path.cpp
     SUPPORT
         sdl_support.cpp
     LIBRARIES ${SDL2_LIBRARIES}
@@ -137,5 +148,7 @@ nocturne_test_suite(shims_core_message_lists
     TESTS test_message_lists.cpp
     SUBJECTS
         shims/core/message_lists.cpp
+        # Where the debug log goes.
+        shims/watcom/path.cpp
     LIBRARIES nocturne_xxhash
 )

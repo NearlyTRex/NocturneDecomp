@@ -3,6 +3,7 @@
 
 #include <gtest/gtest.h>
 
+#include <optional>
 #include <type_traits>
 #include <vector>
 
@@ -57,6 +58,17 @@ TEST(IDisplay, PublicInterface) {
                                  void (IDisplay::*)(common::EWidescreen)>);
     static_assert(std::is_same_v<decltype(&IDisplay::getWidescreen),
                                  common::EWidescreen (IDisplay::*)() const>);
+    static_assert(std::is_same_v<decltype(&IDisplay::captureNextFrame), void (IDisplay::*)()>);
+    static_assert(std::is_same_v<decltype(&IDisplay::takeCapturedFrame),
+                                 std::optional<SWindowPicture> (IDisplay::*)()>);
+}
+
+// A picture starts empty: no size and no pixels.
+TEST(SWindowPicture, StartsEmpty) {
+    const SWindowPicture picture;
+    EXPECT_EQ(picture.width, 0);
+    EXPECT_EQ(picture.height, 0);
+    EXPECT_TRUE(picture.rgb.empty());
 }
 
 TEST(EAntialias, KeepsThePersistedValues) {

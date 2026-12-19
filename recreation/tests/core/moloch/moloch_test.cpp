@@ -2,7 +2,6 @@
 #include "core/actor/demonactortype.h"
 #include "core/moloch/moloch.h"
 #include "tests/mocks/core/actorrenderfixture.h"
-#include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/core/testheroarchive.h"
 
@@ -80,16 +79,11 @@ TEST(CMoloch, MolochIsReadWithItsFormAndMorph) {
     EXPECT_TRUE(archive.isFinished());
 }
 
-TEST(CMoloch, TheFunctionsNotPortedYetQuit) {
+TEST(CMoloch, HeHoldsNoWeaponToDraw) {
     CTestClasses classes;
     CMoloch hero(classes.get());
-    const NotPortedCalls calls = {
-        {"process", [&] { hero.process(0.0F); }},
-        {"drawWeapon", [&] { hero.drawWeapon(0); }},
-        {"isWeaponDrawn", [&] { static_cast<void>(hero.isWeaponDrawn()); }},
-    };
-    EXPECT_EQ(calls.size(), 3U);
-    expectEachQuitsNotPorted("CMoloch", calls);
+    hero.drawWeapon(1);
+    EXPECT_EQ(hero.isWeaponDrawn(), 0);
 }
 
 class CMolochDrawTest : public CActorRenderFixture {

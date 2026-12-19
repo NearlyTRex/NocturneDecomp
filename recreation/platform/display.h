@@ -8,6 +8,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <span>
 #include <vector>
 
@@ -20,6 +21,13 @@ enum class EWindowMode : std::uint8_t {
     Fullscreen,
     // Desktop-sized, without decorations.
     Borderless,
+};
+
+// The window as the player sees it: red, green and blue bytes, rows top down.
+struct SWindowPicture {
+    int width = 0;
+    int height = 0;
+    std::vector<std::uint8_t> rgb;
 };
 
 // The game's software framebuffer on screen, one frame per present, as swapBuffers copied
@@ -69,6 +77,12 @@ public:
     // How a camera's scene fills a screen wider than 4:3, from the next frame.
     virtual void setWidescreen(common::EWidescreen widescreen) = 0;
     [[nodiscard]] virtual common::EWidescreen getWidescreen() const = 0;
+    // The next frame shown is kept as the window shows it, enlarged, framed and all, the hardware
+    // renderer's or the engine's.
+    virtual void captureNextFrame() = 0;
+    // The frame kept since this was last asked, once; nothing when none was asked for or none
+    // has been shown since. Its picture is empty when the window couldn't be read.
+    [[nodiscard]] virtual std::optional<SWindowPicture> takeCapturedFrame() = 0;
 };
 
 } // namespace nocturne::platform

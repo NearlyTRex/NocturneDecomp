@@ -34,7 +34,10 @@ CDemonSet * __cdecl core_set_cpp_CDemonSet_ctor_FUN_005690c0(CDemonSet *this_ptr
   ADJ(pvVar5)->sorted_render_actor_count = 0;
   ADJ(pvVar5)->collidable_actor_count = 0;
   ADJ(pvVar5)->renderable_actor_count = 0;
-  ADJ(pvVar5)->camera_enabled_flag = 1;
+  ADJ(pvVar5)->set_lights_enabled = 1;
+#if !NOCTURNE_AUTHENTIC_HOTKEYS
+  nocturne_set_lights_forget();
+#endif
   ADJ(pvVar5)->selected_camera_index = -1;
   ADJ(pvVar5)->previous_best_camera_index = -1;
   ADJ(pvVar5)->previous_best_camera_timer = 0.0;

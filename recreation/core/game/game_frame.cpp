@@ -1,3 +1,4 @@
+#include "common/image/png.h"
 #include "common/math/vector3f.h"
 #include "common/math/vector3i.h"
 #include "core/dcamera/demoncamera.h"
@@ -18,16 +19,27 @@
 #include "engine/2d/2d.h"
 #include "engine/3d/3d.h"
 #include "engine/console/console.h"
+#include "engine/dosio/dosio.h"
 #include "engine/drender/demonrenderer.h"
 #include "engine/gamepadinput.h"
-#include "engine/pcx/pcx.h"
 #include "engine/rawinput.h"
 #include "engine/screendevice.h"
 #include "engine/special/special.h"
+#include "platform/display.h"
+#include "platform/file.h"
+#include "platform/filesystem.h"
 #include "shape/edittool/editortools.h"
+#include "support/newmsg/newmsg.h"
 
 #include <cstddef>
+#include <cstdint>
+#include <ctime>
 #include <format>
+#include <memory>
+#include <optional>
+#include <span>
+#include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -49,6 +61,26 @@ constexpr float kSkippedFrameSeconds = 0.25F;
     return {.x = static_cast<float>(static_cast<double>(point.x) * kFixed8ToFloat),
             .y = static_cast<float>(static_cast<double>(point.y) * kFixed8ToFloat),
             .z = static_cast<float>(static_cast<double>(point.z) * kFixed8ToFloat)};
+}
+
+// Where screenshots go, and how many in one second are told apart before one is refused.
+constexpr std::string_view kScreenshotFolder = "screenshots";
+constexpr int kMostScreenshotsInASecond = 99;
+// How long whether one was saved shows: the gamma message's.
+constexpr float kScreenshotMessageSeconds = 1.0F;
+// std::tm counts years from this one and months from 0.
+constexpr int kTmFirstYear = 1900;
+
+// nocturne-<year><month><day>-<hour><minute><second>.png, the second and later in one second
+// numbered from 2.
+[[nodiscard]] std::string getScreenshotName(const std::tm &when, int number) {
+    std::string name =
+        std::format("nocturne-{:04}{:02}{:02}-{:02}{:02}{:02}", when.tm_year + kTmFirstYear,
+                    when.tm_mon + 1, when.tm_mday, when.tm_hour, when.tm_min, when.tm_sec);
+    if (number > 1) {
+        name += std::format("-{}", number);
+    }
+    return name + ".png";
 }
 
 } // namespace
@@ -221,14 +253,16 @@ void CGame::slewLocalHero(const SGameSessionOwners &session) {
     raw_input.releaseLeftMouseButton();
 }
 
-// Text is drawn opaque whatever alpha the scene left (the decomp's TEXT_RENDER_ALPHA). The
-// screenshot is the scene before the text goes over it; the original took one only for its
-// developers.
+// Text is drawn opaque whatever alpha the scene left (the decomp's TEXT_RENDER_ALPHA). A
+// screenshot is the frame being drawn as the window shows it, saved the frame after, so whether
+// it was saved isn't in it. The original saved the CPU's buffer, which held none of the hardware
+// renderer's scene, and only for its developers.
 void CGame::renderFrame(const SGameSessionOwners &session) {
     engine::CSpecial &special = owners_.special;
     static_cast<void>(special.lockFrame());
+    saveCapturedScreenshot(session);
     if (takeAction(EGameAction::Screenshot)) {
-        saveScreenshot();
+        owners_.display.captureNextFrame();
     }
     session.mission.getLocalHero()->getInventory().renderAllItems(getInventoryHud(session));
     drawScreenBorder();
@@ -280,10 +314,34 @@ void CGame::drawScreenBorder() {
     two_d.drawLine(right - 1, 2, right - 1, bottom - 2);
 }
 
-void CGame::saveScreenshot() {
-    ++screenshot_index_;
-    engine::saveScreenshotGeneral(owners_.screen, owners_.two_d, owners_.dosio,
-                                  std::format("demon{}.png", screenshot_index_));
+void CGame::saveCapturedScreenshot(const SGameSessionOwners &session) {
+    const std::optional<platform::SWindowPicture> picture = owners_.display.takeCapturedFrame();
+    if (!picture) {
+        return;
+    }
+    displayMessage(session.messages.getLocalizedString(
+                       writeScreenshot(*picture) ? "Screenshot saved" : "Screenshot not saved"),
+                   kScreenshotMessageSeconds);
+}
+
+// An empty picture, of a window that couldn't be read, makes no PNG.
+bool CGame::writeScreenshot(const platform::SWindowPicture &picture) const {
+    const std::optional<std::vector<std::uint8_t>> png =
+        common::encodePng(picture.width, picture.height, picture.rgb, common::kPngFastest);
+    if (!png) {
+        return false;
+    }
+    const std::tm when = owners_.local_time();
+    for (int number = 1; number <= kMostScreenshotsInASecond; ++number) {
+        const std::string name = getScreenshotName(when, number);
+        if (owners_.dosio.getFileSize(kScreenshotFolder, name) >= 0) {
+            continue;
+        }
+        const std::unique_ptr<platform::IFile> file =
+            owners_.dosio.getFile(kScreenshotFolder, name, platform::EFileMode::Write);
+        return file != nullptr && file->write(std::as_bytes(std::span(*png)));
+    }
+    return false;
 }
 
 // The console's scrolling is the decomp's console shim's, which read its keys as it drew.

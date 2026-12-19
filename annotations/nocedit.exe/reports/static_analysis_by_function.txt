@@ -10,7 +10,7 @@ SUMMARY
 ----------------------------------------------------------------------------------------------------
 
   Functions with findings: 460
-  Total diagnostics: 1231
+  Total diagnostics: 1230
   Functions flagged by multiple tools: 8
   .keep.cpp files: 450, raw .cpp files: 10
 
@@ -705,12 +705,12 @@ core_game.cpp_CGame_displayActStats_FUN_004e3800  [.keep] [Clang Static Analyzer
 core_game.cpp_CGame_processFrame_FUN_004da100  [.keep] [Clang Static Analyzer (quick)]
   File: core/game.cpp  (6 diagnostics)
 
-  Line  150: [core.UndefinedBinaryOperatorResult] The right operand of '-' is a garbage value
-  Line  250: [core.DivideZero] Division by zero
-  Line  320: [deadcode.DeadStores] Value stored to 'local_14' is never read
-  Line  384: [deadcode.DeadStores] Value stored to 'death_message_y' is never read
-  Line  393: [deadcode.DeadStores] Value stored to 'death_message_y' is never read
-  Line  404: [security.insecureAPI.strcpy] Call to function 'strcpy' is insecure as it does not provide bounding of the memory buffer. Replace unbounded copy functions with analogous functions that support length arguments such as 'strlcpy'. CWE-119
+  Line  153: [core.UndefinedBinaryOperatorResult] The right operand of '-' is a garbage value
+  Line  258: [core.DivideZero] Division by zero
+  Line  328: [deadcode.DeadStores] Value stored to 'local_14' is never read
+  Line  392: [deadcode.DeadStores] Value stored to 'death_message_y' is never read
+  Line  401: [deadcode.DeadStores] Value stored to 'death_message_y' is never read
+  Line  412: [security.insecureAPI.strcpy] Call to function 'strcpy' is insecure as it does not provide bounding of the memory buffer. Replace unbounded copy functions with analogous functions that support length arguments such as 'strlcpy'. CWE-119
 
 ----------------------------------------------------------------------------------------------------
 core_lightgun.cpp_CLightGun_renderAimBeam_FUN_005066b0  [.keep] [Clang Static Analyzer (quick)]
@@ -1557,13 +1557,6 @@ core_gabriela.cpp_CGabriella_findAndPickupNearbyObject_FUN_004d5870  [.keep] [Cl
   Line  119: [core.uninitialized.ArraySubscript] Array subscript is undefined
 
 ----------------------------------------------------------------------------------------------------
-core_game.cpp_CGame_processHotkeys_FUN_004dcee0  [.keep] [Clang Static Analyzer (quick)]
-  File: core/game.cpp  (2 diagnostics)
-
-  Line  102: [deadcode.DeadStores] Although the value stored to 'iVar4' is used in the enclosing expression, the value is never actually read from 'iVar4'
-  Line  106: [deadcode.DeadStores] Value stored to 'iVar4' is never read
-
-----------------------------------------------------------------------------------------------------
 core_game.cpp_CGame_promptLoadGame_FUN_004e36f0  [.keep] [Clang Static Analyzer (quick)]
   File: core/game.cpp  (2 diagnostics)
 
@@ -1714,8 +1707,8 @@ core_script.cpp_CScript_processEditorInput_FUN_00565130  [.keep] [Clang Static A
 core_set.cpp_CDemonSet_renderScene_FUN_0056c1a0  [.keep] [Clang Static Analyzer (quick)]
   File: core/set.cpp  (2 diagnostics)
 
-  Line   53: [deadcode.DeadStores] Value stored to 'iVar7' is never read
-  Line  202: [core.UndefinedBinaryOperatorResult] The left operand of '-' is a garbage value
+  Line   56: [deadcode.DeadStores] Value stored to 'iVar7' is never read
+  Line  205: [core.UndefinedBinaryOperatorResult] The left operand of '-' is a garbage value
 
 ----------------------------------------------------------------------------------------------------
 core_setedit.cpp_CDemonSet_positionLight_FUN_0057ae50  [.keep] [Clang Static Analyzer (quick)]
@@ -2368,6 +2361,12 @@ core_game.cpp_CGame_processCheatCodes_FUN_004ddaf0  [.keep] [Clang Static Analyz
   Line   97: [deadcode.DeadStores] Value stored to 'bVar22' is never read
 
 ----------------------------------------------------------------------------------------------------
+core_game.cpp_CGame_processHotkeys_FUN_004dcee0  [.keep] [Clang Static Analyzer (quick)]
+  File: core/game.cpp  (1 diagnostics)
+
+  Line  125: [deadcode.DeadStores] Although the value stored to 'iVar4' is used in the enclosing expression, the value is never actually read from 'iVar4'
+
+----------------------------------------------------------------------------------------------------
 core_game.cpp_CGame_process_FUN_004e3190  [.keep] [Clang Static Analyzer (quick)]
   File: core/game.cpp  (1 diagnostics)
 
@@ -2509,7 +2508,7 @@ core_morph.cpp_CMorphModel_rotatePoints_FUN_0052af70  [.keep] [Clang Static Anal
 core_motion.cpp_CMotionController_render_FUN_0052e700  [.keep] [Clang Static Analyzer (quick)]
   File: core/motion.cpp  (1 diagnostics)
 
-  Line   42: [security.insecureAPI.strcpy] Call to function 'strcpy' is insecure as it does not provide bounding of the memory buffer. Replace unbounded copy functions with analogous functions that support length arguments such as 'strlcpy'. CWE-119
+  Line   50: [security.insecureAPI.strcpy] Call to function 'strcpy' is insecure as it does not provide bounding of the memory buffer. Replace unbounded copy functions with analogous functions that support length arguments such as 'strlcpy'. CWE-119
 
 ----------------------------------------------------------------------------------------------------
 core_msnedit.cpp_CDemonMission_addSet_FUN_00538d60  [.keep] [Clang Static Analyzer (quick)]

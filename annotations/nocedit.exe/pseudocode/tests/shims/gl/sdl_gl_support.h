@@ -32,6 +32,7 @@ struct Stand {
     int contexts = 0; // made and not deleted
     int swaps = 0;
     std::vector<int> limit_waits;     // the swaps made by each nocturne_frame_limit_wait
+    std::vector<int> screenshots;     // the swaps made by each nocturne_screenshot_on_present
     unsigned long long counter = 0;   // SDL_GetPerformanceCounter
     unsigned long long swap_cost = 0; // what each swap advances it by
     std::vector<int> intervals;       // asked of SDL_GL_SetSwapInterval

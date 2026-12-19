@@ -86,6 +86,46 @@ against 6 in the original), and Svetlana's cape too (77 of 77, against 1). Stand
   - compression 0.05: 0.25 at 60 fps but 1.6 at 144.
 - About 0.2 ft of resting-shape difference is noise: the cape has several equilibria.
 
+**Seen in game, fixed, CONFIRMED in game: cloth first seen fell into place on
+screen.** `CCloth_setup` puts every
+free vertex in its authored shape on the rest pose, and cloth is stepped only while drawn, so the
+first time a character is seen its cloth falls from that shape into the idle pose on screen;
+after that, following keeps it settled. Now cloth first moved on since setup is stepped where
+the character stands until its free vertices have moved no more than 0.01 ft a step on average
+for half a second (one quiet step can be a swing turning back), five seconds at most. Decomp:
+`nocturne_cloth_set_up` from `CCloth_setup`, settled in `nocturne_cloth_process`; recreation:
+`CCloth::settle`.
+
+**CONFIRMED in game: stillness is the average move.** Measured on the largest move, a vertex or
+two pressed between a bone and the body kept nearly every cloth settling the full five seconds.
+
+**Seen in game, fixed, fix not yet checked in game: the first frame after a cutscene skip or a
+warp showed the cloth falling.** `CCharacter_applyGestureLookAt` steps cloth only if
+`was_rendered_opaque`, which `CCharacter_renderOpaque` sets while drawing, after the process. So
+the first frame a character is drawn again its cloth is as last seen, on a body since posed and
+moved. Now following keeps where the character went and for how long, and `CClothList_render`
+moves a followed cloth on to there before drawing it (decomp: `nocturne_cloth_list_catch_up`;
+recreation: `CCloth::catchUp` from `CCharacter::renderCharacter`). Unseen over half a second
+across more than one frame, it settles there if the character went over 0.1 ft, turned over
+0.1 rad or was posed so a pin is over 0.5 ft from where it was; a shorter while, one long frame,
+or a character standing as it was, it steps on by the time. An idle moves the Doctor's and the
+Stranger's pins 0.1–0.25 ft in a few seconds **[M]** (cloth log); a new pose moves them feet. A character still drawn but moved over 60 ft/s or turned over two turns/s since the
+last step was put there; its cloth settles there too.
+
+**CONFIRMED in game: only a long time unseen settles.** `CCharacter_renderBackground` draws a
+character without setting `was_rendered_opaque`, and `CCharacter_renderOpaque` clears it when a
+later pass doesn't see the character, so such a character is followed and drawn every frame.
+Settling on every catch-up cost about 200 ms a frame there.
+
+**Seen in game, fixed, fix not yet checked in game: cloth cut at a screen edge was our depth
+pull.** Drawing cloth 28 units
+nearer moved only `transformed_z`. The clipper tests `|x|,|y| <= z` on those values, so a cloth
+vertex just inside a screen edge counted as outside, was clipped at the wrong place, and its
+re-projected pieces no longer met their neighbours: chunks of coat vanished at the edge,
+flickering with the idle. Now x, y and z are scaled together toward the eye. Bodies don't take
+the pull, and nothing else in the character path drops edge triangles (traced and matched to the
+asm).
+
 **Left:** nothing found in game. The tube's whirl above is under 2 model units a step.
 
 ## How the step moves a vertex [V]

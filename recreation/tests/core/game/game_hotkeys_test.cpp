@@ -260,6 +260,23 @@ TEST_F(CGameHotkeysTest, EditModeStepsThroughTheCameras) {
     EXPECT_TRUE(game_.game_active);
 }
 
+// Ctrl+E says which way edit mode went, as nothing else on screen does.
+TEST_F(CGameHotkeysTest, EditModeSaysWhenItGoesOnAndOff) {
+    drawGameOnto(game_parts_, screen_,
+                 [this](const std::string &name, const std::string &contents) {
+                     givenFile(name, contents);
+                 });
+    ::testing::NiceMock<engine::MockFont> theme_text;
+    game_parts_.getFonts().getThemeFont()->setWinFont(theme_text);
+    EXPECT_CALL(theme_text, drawText(std::string_view("Edit mode on"), _, _, _, _));
+    EXPECT_CALL(theme_text, drawText(std::string_view("Edit mode off"), _, _, _, _));
+    game_.developer_mode = true;
+    press({EInputCodeType::DIK_LCONTROL, EInputCodeType::DIK_E});
+    game_.renderOverlay(session_);
+    press({EInputCodeType::DIK_LCONTROL, EInputCodeType::DIK_E});
+    game_.renderOverlay(session_);
+}
+
 // While a cinematic skips, edit mode doesn't toggle, nor do its cameras step.
 TEST_F(CGameHotkeysTest, ACinematicsSkipLeavesEditModeAlone) {
     game_.developer_mode = true;

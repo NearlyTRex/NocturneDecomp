@@ -32,19 +32,11 @@ constinit const CDemonActorType CMoloch::kType =
 //   CCharacter::processDamage
 // deferred: regenerating a player's Moloch 5 hit points a second up to its most, with the heroes'
 //   per-frame update (the decomp's nocturne_moloch_regenerate)
-// deferred: fire attacking in demon form, alternating PUNCH and OVERHEADSMASH with the hit
-//   landing at a fixed frame from either hand bone, morphs held off while attacking, and attacks
-//   starting over at the punch as a mission builds its heroes (the decomp's nocturne_moloch_fire,
-//   _attack_hit, _is_attacking and _reset), with CMoloch::process
-// deferred: leaving Moloch out of fall damage, which reaches the other heroes through their
-//   process (the decomp's hero_fall.h), with CMoloch::process
-// deferred: a player Moloch's fire opening doors, pulling levers and talking, which the original
-//   never reaches (the decomp's hero_interact.h nocturne_hero_fire_interact), with
-//   CMoloch::process
 // nocedit 0x00528b30
 // bw1 0x005202f0
 // bw2 0x00501340
-CMoloch::CMoloch(CActor &classes) : CHero(classes), other_form_model_(classes.getModels()) {
+CMoloch::CMoloch(CActor &classes)
+    : CHero(classes), classes_(classes), other_form_model_(classes.getModels()) {
     getModel().init(kHumanModel);
 }
 
@@ -52,11 +44,15 @@ CMoloch::CMoloch(CActor &classes) : CHero(classes), other_form_model_(classes.ge
 // deferred: the morph between the two, ready to draw, with CMoloch::renderOpaque
 // nocedit 0x00528c70
 void CMoloch::setup() {
+    initFormModels();
+    CHero::setup();
+}
+
+void CMoloch::initFormModels() {
     getModel().init(in_human_form_ ? kHumanModel : kDemonModel);
     other_form_model_.init(in_human_form_ ? kDemonModel : kHumanModel);
     getModel().preCache();
     other_form_model_.preCache();
-    CHero::setup();
 }
 
 CDeformableModelInstance &CMoloch::getOtherFormModel() {
@@ -103,6 +99,21 @@ bool CMoloch::isMorphing() const {
 
 float CMoloch::getMorphTimer() const {
     return morph_timer_;
+}
+
+// He holds no weapon.
+// nocedit 0x005299d0
+// nocturne 0x004de750
+// bw1 0x00521280
+// bw2 0x005022d0
+void CMoloch::drawWeapon(int /*drawn*/) {}
+
+// nocedit 0x005299e0
+// nocturne 0x004de760
+// bw1 0x00521290
+// bw2 0x005022e0
+int CMoloch::isWeaponDrawn() {
+    return 0;
 }
 
 // Moloch in one form is drawn as a character is. Morphing quits, not ported yet.

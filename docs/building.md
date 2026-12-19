@@ -256,7 +256,7 @@ that folder; saves and settings stay there. Or pass `--data-dir`:
 build/exe-macos-arm64/run.sh --data-dir ~/Games/Nocturne
 ```
 
-These lanes are built in CI on `macos-latest`; they have not been run on a Mac.
+CI builds both lanes on a `macos-26` runner and runs their unit tests there.
 
 ### Arm Linux
 

@@ -99,6 +99,7 @@
 // | `NOCTURNE_AUTHENTIC_GOGGLES_OFF_FRAME` | 0 | defect | a cutscene that switches the goggles off does not flash the untextured room |
 // | `NOCTURNE_AUTHENTIC_GOGGLES_CAMERA_HOLD` | 0 | defect | a script's timed camera hold runs out while the goggles are on |
 // | `NOCTURNE_AUTHENTIC_LIGHT_FILTER_LOAD` | 0 | defect | the HQ projector keeps its briefing slides after a save load |
+// | `NOCTURNE_AUTHENTIC_LOAD_WALK` | 0 | defect | an NPC saved mid-walk stands when the save loads instead of walking on for ever |
 // | `NOCTURNE_AUTHENTIC_HELPER_DEATH` | 0 | defect | a companion's death holds the hero still and ends on Game Over |
 // | `NOCTURNE_AUTHENTIC_PAUSE_SOUND` | 0 | defect | pausing holds every sound where it is, dialogue and music included |
 // | `NOCTURNE_AUTHENTIC_PICKUP_WIELDS` | 0 | choice | a pickup is never drawn without the player asking |
@@ -108,6 +109,7 @@
 // | `NOCTURNE_AUTHENTIC_BUILD_STAMP` | 0 | choice | the console banner dates this build, not Terminal Reality's |
 // | `NOCTURNE_AUTHENTIC_ENEMY_RETAIN` | 0 | choice | an enemy drops a victim it can neither see nor path to |
 // | `NOCTURNE_AUTHENTIC_AUTOMAP` | 0 | addition | a bindable Doom-style map that fills in as you explore |
+// | `NOCTURNE_AUTHENTIC_HOTKEYS` | 0 | addition | the quick help lists every key; F4 screenshot, F7 frame rate, F8 logging for everyone; the developer keys all work |
 // | `NOCTURNE_AUTHENTIC_GOGGLE_LOOK` | 0 | addition | the goggle view looks up and down with empty hands, for every hero, and is held level as the Stranger's is |
 // | `NOCTURNE_AUTHENTIC_HERO_LOOK_AIM` | 0 | addition | Scat's aim follows look input under auto-aim until a target takes it |
 // | `NOCTURNE_AUTHENTIC_SAVE_SLOTS` | 0 | addition | saves are picked from a slot list, not typed |
@@ -1443,7 +1445,13 @@
 //   from the axis, so each touch also slides it round the bone, and the cloth
 //   circles. And a character not drawn skips its cloth
 //   (CCharacter::applyGestureLookAt), which on its return swings by the whole
-//   way the character went unseen, in one step. The bones are thinner than
+//   way the character went unseen, in one step; cloth is set up in the shape
+//   it was made in, so the first time it is seen it falls into place on
+//   screen. Whether cloth steps is decided by the frame before's drawing, so
+//   the first frame a character is drawn again shows its cloth as last seen,
+//   on a body since posed and moved anywhere, and a character warped or put
+//   in place by a skipped cutscene swings its cloth by the whole way at once.
+//   The bones are thinner than
 //   the body they stand for, so cloth sinks into the arms, chest and legs it
 //   lies on, and cloth lying on the body is drawn at its own depth, which the
 //   depth buffer cannot tell from the body's, so the body shows through.
@@ -1455,7 +1463,12 @@
 //   0: a vertex inside a bone goes straight out from the bone's axis to its
 //      surface, a vertex a little inside the body's own mesh (on the cloth's
 //      bones) is put just outside it, cloth is drawn 0.11 ft nearer the
-//      viewer, and an unseen character's cloth follows it. Cloth steps 30
+//      viewer along its line of sight, an unseen character's cloth follows
+//      it, and cloth first seen since it was set up or unseen over half a
+//      second while its character moved or changed pose, or whose
+//      character went or turned further than anyone on
+//      foot can (60 ft or two turns a second), is stepped where the
+//      character stands until it is still, before it is drawn. Cloth steps 30
 //      times a second whatever the frame rate, and is drawn between its last
 //      two steps. The bones keep their shapes, the step is unchanged, and no
 //      .CTH changes. See
@@ -2011,6 +2024,26 @@
 #define NOCTURNE_AUTHENTIC_LIGHT_FILTER_LOAD 0
 #endif
 
+// NOCTURNE_AUTHENTIC_LOAD_WALK
+//   What an NPC saved part way through a scripted walk does when the save
+//   loads.
+//
+//   A save keeps each character's motion and frame, not where a script sent
+//   it, and a loaded motion controller wants no state. CNPC::process picks
+//   STAND or WALK only while a walk is under way, so an NPC loaded in its walk
+//   or run motion plays it on with nothing to stop it, and its root motion
+//   carries it forward for ever. HQ-ACT1's intro leaves the Colonel's walk to
+//   WayPointCToElevator2 running when the cutscene ends.
+//
+//   1: shipped behaviour - the NPC walks on.
+//   0: after a load, an NPC with no walk under way whose motion is in the WALK
+//      or RUN state is told to stand. See shims/game/loaded_walkers.h.
+//
+//   Override with -DNOCTURNE_AUTHENTIC_LOAD_WALK=1.
+#ifndef NOCTURNE_AUTHENTIC_LOAD_WALK
+#define NOCTURNE_AUTHENTIC_LOAD_WALK 0
+#endif
+
 // NOCTURNE_AUTHENTIC_HELPER_DEATH
 //   What happens when a companion the mission needs (Svetlana in ACT1, Scat in
 //   ACT2, Icepick in ACT3) dies.
@@ -2199,6 +2232,49 @@
 //   Override with -DNOCTURNE_AUTHENTIC_AUTOMAP=1.
 #ifndef NOCTURNE_AUTHENTIC_AUTOMAP
 #define NOCTURNE_AUTHENTIC_AUTOMAP 0
+#endif
+
+// NOCTURNE_AUTHENTIC_HOTKEYS
+//   Which keys the game offers, and what F1's quick help lists. As shipped,
+//   CGame::showCustomizableKeys lists seven function keys and the bindings,
+//   leaving out F10, F11, F12, Ctrl+S, Ctrl+M and every developer key. F4
+//   saves demon<n>.pcx from the software back buffer, which holds none of the
+//   hardware renderer's scene, and only in developer mode. The stats display
+//   (camera, frame rate, triangles, memory) is Ctrl+Z, also only in developer
+//   mode. Alt+M switches the motion debug for anyone, so strafing on Left Alt
+//   while pressing M for the map switches it too. Logging, which the shipped
+//   game never did, would be on or off only as built. Of the developer keys,
+//   Ctrl+E's edit mode shows nothing to say it is on; Ctrl+H puts out the
+//   set's lights but a steady one never comes back; and Alt+M's motion debug
+//   and Ctrl+V's director view draw into the CPU frame during the 3D pass,
+//   which the hardware renderer's finished scene then covers, so neither shows.
+//   Alt+M's names are placed in the scene's 640x480, so above 480 lines they
+//   land away from their characters. Ctrl+W is the light view alone, where the
+//   SCRIPT code's view is the light view and the script together. Geometry,
+//   collision, event, memory and sound debug have no key, only their codes.
+//   1: shipped behaviour.
+//   0: the quick help lists every key: the function keys and shortcuts, every
+//      binding the key bindings page has (the automap's among them), the main
+//      menu's keys, and the developer's in developer mode, at the largest HUD
+//      scale it fits. F4 saves the frame on screen as a PNG in screenshots\,
+//      F7 shows or hides the frame rate overlay and keeps that in nocturne.ini
+//      ([Debug] perfStats, off to begin with), F8 turns logging on or off and
+//      keeps that too ([Debug] logging, on to begin with), and Alt+M is a
+//      developer key. Ctrl+E says when edit mode goes on or off; Ctrl+H gives
+//      each light back as it was; the 2D drawn during the 3D pass waits for the
+//      frame to be locked; and Alt+M's names are placed on the screen's
+//      picture of the scene. Every debug view on the Debug page has a
+//      developer key, which switches its line too, so key and line always
+//      agree: Ctrl+W script (the light view and the script, as SCRIPT),
+//      Ctrl+Z camera, Alt+M motion, Ctrl+V director, and, saying which way
+//      they went, Ctrl+P geometry, Ctrl+L collision, Ctrl+N event, Ctrl+U
+//      memory and Ctrl+O sound. See shims/game/hotkeys.h, keys_help.h,
+//      set_lights.h, debug_views.h, shims/debug/perf_overlay.h and
+//      scene_overlay.h.
+//
+//   Override with -DNOCTURNE_AUTHENTIC_HOTKEYS=1.
+#ifndef NOCTURNE_AUTHENTIC_HOTKEYS
+#define NOCTURNE_AUTHENTIC_HOTKEYS 0
 #endif
 
 // NOCTURNE_AUTHENTIC_SAVE_SLOTS
@@ -2462,7 +2538,8 @@
 //   0: save\AUTO.NOC is written when the game leaves a cinematic
 //      (CGame::letterbox_mode dropping to 0) and when a mission starts that
 //      was not reached by loading a save. One file, overwritten each time, and
-//      the slot list refuses a manual save into it.
+//      the slot list refuses a manual save into it. The write waits half a
+//      second of play, for the lines a script runs as its cutscene ends.
 //
 //   This also decides whether the single-player submenu offers Continue, since
 //   Continue resumes the most recent save and is only worth offering to a game
@@ -2573,8 +2650,8 @@
 //      them; this flag gates that entry too.
 //
 //   Independent of NOCTURNE_EDITOR_BUILD: the developer-tools menu and the
-//   cheats the editor gates behind developer mode are a different feature, and
-//   "Developer mode" is one of the lines this list can arm. The Options screen
+//   cheats the editor gates behind developer mode are a different feature.
+//   Developer mode itself has no line; --dev and GOLDMODE turn it on. The Options screen
 //   builds its entry list from both, so the two appear together in one #if
 //   there, but neither decides the other.
 //

@@ -43,6 +43,8 @@ nocturne_test_suite(shims_gl_api
     TESTS test_gl_api.cpp test_gl_api_missing.cpp
     SUBJECTS
         shims/gl/gl_api.cpp
+        # Where the debug log goes.
+        shims/watcom/path.cpp
     SUPPORT
         proc_address_support.cpp
 )

@@ -107,4 +107,8 @@ void nocturne_frame_limit_wait(void) {
     stand.limit_waits.push_back(stand.swaps);
 }
 
+void nocturne_screenshot_on_present(void) {
+    stand.screenshots.push_back(stand.swaps);
+}
+
 } // extern "C"

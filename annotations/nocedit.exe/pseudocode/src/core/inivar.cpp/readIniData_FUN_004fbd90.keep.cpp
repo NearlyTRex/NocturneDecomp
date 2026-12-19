@@ -17,6 +17,10 @@ void __cdecl core_inivar_cpp_readIniData_FUN_004fbd90(void)
 #if !NOCTURNE_AUTHENTIC_MISSING_INI
   nocturne_ini_create();
 #endif
+#if !NOCTURNE_AUTHENTIC_HOTKEYS
+  nocturne_logging_load();
+  nocturne_perf_overlay_load();
+#endif
   DVar2 = _chmod(".\\system\\nocturne.ini",0x180);
   if (DVar2 != 0) {
     g_CurrentFilename = "..\\core\\inivar.cpp";

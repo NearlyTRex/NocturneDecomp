@@ -31,6 +31,8 @@ namespace {
 
 // Shorter than a motion's one frame at 30 a second, so the motion doesn't end.
 constexpr float kStep = 0.01F;
+// More than enough steps for a hero standing in her way to have stood there 1.75 seconds.
+constexpr int kFramesToStepAside = 200;
 // Her turn at full control over the step: two full turns a second.
 constexpr float kFullTurn = kStep * 12.566371F;
 // Her head's most turn over the step, half a turn a second.
@@ -294,10 +296,19 @@ TEST_F(CSvetlanaProcessTest, BesideHerLeaderSheWaitsWithHerHeadAhead) {
     EXPECT_EQ(svetlana_.getHeadTurn(), 0.0F);
 }
 
+// In front of him for 1.75 seconds.
 TEST_F(CSvetlanaProcessTest, BesideHerLeaderWithHisWeaponAwaySheMovesOutOfHisWay) {
+    hero_.setLocation({.position = {.z = -3.0F}});
+    hero_.updateOrientationMatrix();
     hero_.weapon_drawn = 0;
-    expectEachQuitsNotPorted("CCharacter",
-                             {{"moveOutOfHeroWay", [&] { svetlana_.process(kStep); }}});
+    svetlana_.process(kStep);
+    EXPECT_EQ(wanted(), -1);
+    expectEachQuitsNotPorted("CCharacter", {{"walkToPoint", [&] {
+                                                 for (int frame = 0; frame < kFramesToStepAside;
+                                                      ++frame) {
+                                                     svetlana_.process(kStep);
+                                                 }
+                                             }}});
 }
 
 // 6 or more off, with his weapon drawn, she walks along her leader's path map, steering toward
@@ -319,11 +330,14 @@ TEST_F(CSvetlanaProcessTest, FarFromHerLeaderSheFollowsAlongHisPathMap) {
     EXPECT_EQ(classes_.getPathMaps().getPathMapCount(), maps_before);
 }
 
-TEST_F(CSvetlanaProcessTest, FarFromHerLeaderWithHisWeaponAwaySheMovesOutOfHisWay) {
+// Behind him, she is out of his way.
+TEST_F(CSvetlanaProcessTest, FarFromHerLeaderWithHisWeaponAwaySheStillFollows) {
     hero_.setLocation({.position = {.z = 25.0F}});
+    hero_.updateOrientationMatrix();
+    hero_.getPathMap()->updateIfNeeded(hero_.getLocation().position, true);
     hero_.weapon_drawn = 0;
-    expectEachQuitsNotPorted("CCharacter",
-                             {{"moveOutOfHeroWay", [&] { svetlana_.process(kStep); }}});
+    svetlana_.process(kStep);
+    EXPECT_TRUE(input().action_state.walk);
 }
 
 TEST_F(CSvetlanaProcessTest, InHerStanceBesideHerLeaderSheTakesUpHerBlades) {
@@ -407,8 +421,9 @@ TEST_F(CSvetlanaProcessTest, SheFightsFurtherFromHerLeaderWhileHisWeaponIsDrawn)
     svetlana_.setLocation({});
     enemyAt({.z = 25.0F});
     hero_.weapon_drawn = 0;
-    expectEachQuitsNotPorted("CCharacter",
-                             {{"moveOutOfHeroWay", [&] { svetlana_.process(kStep); }}});
+    svetlana_.process(kStep);
+    EXPECT_FALSE(input().action_state.walk);
+    EXPECT_FALSE(input().action_state.run);
 }
 
 TEST_F(CSvetlanaProcessTest, WithNoEnemyNearSheTakesUpHerBlades) {
