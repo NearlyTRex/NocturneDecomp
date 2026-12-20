@@ -60,8 +60,8 @@ std::optional<CScript::SSyntaxError> CScript::validateSyntax() {
     return std::nullopt;
 }
 
-// deferred: resetting the heroes' input and centring the pointer when a command in the section
-//   took the input, with pressButton and releaseButton
+// The original also let go of the heroes' input when a command in the section took it, which the
+// session does as it starts after.
 // nocedit 0x0055a6c0
 void CScript::executeInitSection() {
     checking_ = false;
@@ -101,7 +101,8 @@ void CScript::executeInitSection() {
 // The cameras follow the local hero, the virtual director told to choose for them.
 // deferred: following the first hero placed in an area when the local hero is in none (the
 //   decomp's netplay focus fallback), with CNetGame's sessions, which bring the other heroes
-// deferred: clearing the speaker and the focus lock, with setFocusActor and setSpeaker
+// The focus isn't locked.
+// deferred: clearing the speaker, with setSpeaker
 // The heroes can be hurt and the enemies attack.
 // The letterbox is down and drawn so, and no line is shown.
 // The set's ambient sound is the one its file gives, or its geometry's stem as a .wav, the
@@ -113,6 +114,7 @@ void CScript::initRuntime() {
     current_message_.clear();
     focus_actor_ = owners_.mission.getHero(kLocalHero);
     focus_actor_changed_ = true;
+    focus_actor_locked_ = false;
     owners_.game.allow_damage = true;
     owners_.game.allow_enemy_attack = true;
     owners_.game.letterbox_mode = ELetterbox::Off;
@@ -140,18 +142,6 @@ bool CScript::takeFocusActorChanged() {
 // The original first set a placeholder message, which every error replaces.
 // The event list's commands, and raise's, are run by the event list, which quits for those whose
 // work it hasn't ported.
-// deferred: running allowEnemyAttack, setting whether enemies attack by its condition, with
-//   CEventList::evaluateCondition
-// deferred: running allowHeroControls, blocking the heroes' controls unless its condition holds,
-//   with CEventList::evaluateCondition
-// deferred: running allowHeroDamage, setting whether heroes take damage by its condition, with
-//   CEventList::evaluateCondition
-// deferred: running lockFocusActor, locking the focus actor by its condition, with
-//   CEventList::evaluateCondition
-// deferred: running if, skipping the next statement, and an else after it, when its condition
-//   is false, with CEventList::evaluateCondition
-// deferred: running waitFor, holding the script until its condition holds, with
-//   CEventList::evaluateCondition
 // deferred: running addItemToInventory, adding the item to the hero's inventory, with
 //   CInventory::addItem
 // deferred: running lookAt, turning the character's head, with CCharacter::setLookAtTarget
@@ -191,8 +181,6 @@ bool CScript::takeFocusActorChanged() {
 //   fades
 // deferred: running getIniInt, reading the INI value into the counter, with CEventList's
 //   counters
-// deferred: letterbox setting the hero's controls and the script's input flag, with their
-//   readers
 // deferred: letterbox turning the goggles off and choosing the focus's camera again, with the
 //   goggles
 // deferred: running removeKeys, taking the keys from every hero, with CHero::removeMatchingKeys
@@ -321,11 +309,10 @@ std::optional<std::size_t> CScript::findLabelIndex(std::string_view label_name) 
 
 // One statement from start: a command, a { } block, or an if or else with its own statement.
 // An if is only taken in as the first line or inside a block, as the original's strnicmp has
-// it, so a line that merely starts with "if" counts as one.
-// deferred: stopping at an else on the top level, to skip only an if's own statement, with
-//   running if
+// it, so a line that merely starts with "if" counts as one. From an if, an else on the top level
+// is a statement of its own, so the if's statement ends before it.
 // nocedit 0x005601c0
-std::optional<std::size_t> CScript::skipCommands(std::size_t start) const {
+std::optional<std::size_t> CScript::skipCommands(std::size_t start, bool from_if) const {
     int depth = 0;
     for (std::size_t line = start; line < parsed_lines_.size();) {
         const std::string_view text = parsed_lines_[line].text;
@@ -340,9 +327,10 @@ std::optional<std::size_t> CScript::skipCommands(std::size_t start) const {
             --depth;
             ++line;
         } else if ((common::startsWithIgnoringAsciiCase(text, "if") && (depth >= 1 || is_first)) ||
-                   common::startsWithIgnoringAsciiCase(text, "else")) {
+                   (common::startsWithIgnoringAsciiCase(text, "else") &&
+                    (depth >= 1 || !from_if))) {
             // An inner skip that runs off the end ends this one too.
-            line = skipCommands(line + 1).value_or(parsed_lines_.size());
+            line = skipCommands(line + 1, false).value_or(parsed_lines_.size());
         } else {
             if (depth == 0) {
                 return is_first ? line + 1 : line;

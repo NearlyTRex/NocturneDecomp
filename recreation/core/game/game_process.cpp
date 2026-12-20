@@ -51,6 +51,9 @@ void CGame::process(const SGameSessionOwners &session) {
     session.actor.setRandomSeed(static_cast<std::uint32_t>(session.crt_random.rand()));
     updateFadeTransition();
     session.script.process();
+    if (session.script.takeInputTaken()) {
+        resetInputAndCenterCursor(session);
+    }
     processCinematicSkip(session);
     session.set.process();
     session.water.process();

@@ -168,6 +168,25 @@ TEST_F(CGameFrameTest, AnUnpausedFrameProcessesTheGame) {
     EXPECT_EQ(game_.letterbox_mode, ELetterbox::On);
 }
 
+// A script that takes the heroes' controls lets go of their input and centres the pointer once
+// its run is over; one that doesn't leaves them.
+TEST_F(CGameFrameTest, TheScriptTakingTheControlsLetsGoOfTheInput) {
+    givenFile("world\\m1.scr", "idle\nletterbox(true)\nidle\n");
+    ASSERT_TRUE(script_.loadScript("m1.scr", true));
+    set_parts_.classes.getGame().slamDT(kQuarterSecond);
+    game_.is_paused = false;
+    hero().getPlayerInput().action_state.walk = true;
+    EXPECT_CALL(game_input_, setCursorPosition(::testing::_, ::testing::_)).Times(0);
+    game_.processFrame(session_);
+    EXPECT_TRUE(hero().getPlayerInput().action_state.walk);
+    ::testing::Mock::VerifyAndClearExpectations(&game_input_);
+    EXPECT_CALL(game_input_, setCursorPosition(::testing::_, ::testing::_));
+    game_.slamDT(kQuarterSecond);
+    game_.processFrame(session_);
+    EXPECT_FALSE(hero().getPlayerInput().action_state.walk);
+    EXPECT_TRUE(game_.hero_controls_blocked);
+}
+
 // The decomp's AUTOMAP: while its screen is open, the world holds still.
 TEST_F(CGameFrameTest, TheWorldHoldsStillWhileTheAutomapsScreenIsOpen) {
     openTheAutomap();

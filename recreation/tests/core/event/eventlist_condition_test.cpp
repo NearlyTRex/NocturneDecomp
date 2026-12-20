@@ -5,14 +5,17 @@
 #include "core/glass/glass.h"
 #include "tests/mocks/core/scriptfixture.h"
 #include "tests/mocks/core/setfilefixture.h"
+#include "tests/mocks/core/testhero.h"
 
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
 #include <expected>
 #include <format>
+#include <memory>
 #include <string>
 #include <string_view>
+#include <utility>
 
 namespace nocturne::core {
 namespace {
@@ -257,17 +260,70 @@ TEST_F(CEventListConditionTest, AConditionThatCantBeEvaluatedSaysWhyOnTheConsole
 }
 
 TEST_F(CEventListConditionTest, AFunctionsValueIsNotPortedYet) {
-    EXPECT_THAT([this] { static_cast<void>(events_.evaluateCondition("isDead(Mob)")); },
+    EXPECT_THAT([this] { static_cast<void>(events_.evaluateCondition("isTalking(Mob)")); },
                 ::testing::ThrowsMessage<common::CFatalError>(::testing::StrEq(
-                    "CEventList::evaluateAtom's isDead function is not ported yet")));
-    EXPECT_FALSE(events_.evaluateCondition("isDead(Nobody)"));
+                    "CEventList::evaluateAtom's isTalking function is not ported yet")));
+    EXPECT_FALSE(events_.evaluateCondition("isTalking(Nobody)"));
 }
 
-// A check evaluates nothing it can't, before or after a condition is evaluated.
+// A check evaluates nothing it can't, before or after a condition is evaluated, and asks no actor
+// for its value.
 TEST_F(CEventListConditionTest, CheckingAConditionStillAsksNoFunctionForItsValue) {
-    expectValid("isDead(Mob)");
+    expectValid("isTalking(Mob)");
     EXPECT_FALSE(events_.evaluateCondition("false"));
-    expectValid("isDead(Mob) | TRUE");
+    expectValid("isTalking(Mob) | TRUE");
+    expectValid("isDead(Mob) | isWeaponDrawn(Gabriel) | reachedDest(Mob)");
+}
+
+// A hero Ana, as dead, as armed and as far on her walk as the test says.
+class CEventListValueTest : public CEventListConditionTest {
+protected:
+    CEventListValueTest() {
+        auto hero = std::make_unique<CTestHero>(actor_);
+        hero->setActorName("Ana");
+        ana_ = hero.get();
+        mission_.addActorToList(std::move(hero));
+    }
+
+    CTestHero *ana_ = nullptr;
+};
+
+// An actor of the mission's exists; one it doesn't hold, or a variable unset, doesn't.
+TEST_F(CEventListValueTest, ExistsHoldsForAnActorOfTheMissions) {
+    EXPECT_TRUE(events_.evaluateCondition("exists(Ana)"));
+    EXPECT_FALSE(events_.evaluateCondition("exists(Nobody)"));
+    EXPECT_FALSE(events_.evaluateCondition("exists(@who)"));
+}
+
+// Dying isn't dead yet; no one is dead for an unset variable.
+TEST_F(CEventListValueTest, IsDeadHoldsOnceDead) {
+    EXPECT_FALSE(events_.evaluateCondition("isDead(Ana)"));
+    ana_->death_state = EDeathState::DEATH_STATE_DYING;
+    EXPECT_FALSE(events_.evaluateCondition("isDead(Ana)"));
+    ana_->death_state = EDeathState::DEATH_STATE_DEAD;
+    EXPECT_TRUE(events_.evaluateCondition("isDead(Ana)"));
+    EXPECT_FALSE(events_.evaluateCondition("isDead(@who)"));
+}
+
+TEST_F(CEventListValueTest, IsWeaponDrawnAsksTheHero) {
+    EXPECT_FALSE(events_.evaluateCondition("isWeaponDrawn(Ana)"));
+    ana_->weapon_drawn = 1;
+    EXPECT_TRUE(events_.evaluateCondition("isWeaponDrawn(Ana)"));
+    EXPECT_FALSE(events_.evaluateCondition("isWeaponDrawn(@who)"));
+}
+
+// With nowhere to walk the character has reached it; on a walk, not until it is complete.
+TEST_F(CEventListValueTest, ReachedDestHoldsOnceTheWalkIsComplete) {
+    EXPECT_TRUE(events_.evaluateCondition("reachedDest(Ana)"));
+    ana_->setWalkTargetImmediate(mission_.findActorByName("Mob"));
+    EXPECT_FALSE(events_.evaluateCondition("reachedDest(Ana)"));
+    EXPECT_FALSE(events_.evaluateCondition("reachedDest(@who)"));
+}
+
+// The chance is drawn from the C library's generator, a sure one holding and none never.
+TEST_F(CEventListValueTest, RandBoolHoldsByItsChance) {
+    EXPECT_TRUE(events_.evaluateCondition("randBool(1.5)"));
+    EXPECT_FALSE(events_.evaluateCondition("randBool(0)"));
 }
 
 } // namespace

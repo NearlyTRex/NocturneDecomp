@@ -36,8 +36,7 @@ constexpr int kMaxSkipSteps = 300;
 // frame's time, the run ending once none is left.
 // deferred: a step at a time in script debug, the script stopping after each, with the script
 //   debug keys
-// deferred: resetting the heroes' input and centring the pointer when a command took the input,
-//   with pressButton and releaseButton
+// A command in the run that takes the heroes' controls is noted for the play loop.
 // deferred: the line cut off once its speaker is dead, with setSpeaker
 // nocedit 0x00559960
 // bw1 0x005437f0
@@ -48,6 +47,7 @@ void CScript::process() {
     if (parsed_lines_.empty()) {
         return;
     }
+    input_taken_ = false;
     if (owners_.game.skipping_cinematic) {
         state_ = EState::Running;
     }
@@ -163,7 +163,7 @@ CScript::CommandResult CScript::checkWait(CScript &script, SStatement &statement
 
 // Running, the statement after it is skipped: an if's other branch.
 CScript::CommandResult CScript::checkElse(CScript &script, SStatement &statement) {
-    const std::optional<std::size_t> after = script.skipCommands(script.next_cmd_);
+    const std::optional<std::size_t> after = script.skipCommands(script.next_cmd_, false);
     if (!after) {
         return std::unexpected(std::format(
             "Can't skip next command after else statement on line {}", statement.line_number));

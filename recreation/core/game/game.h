@@ -340,6 +340,8 @@ public:
     // Whether the heroes can be hurt and the enemies attack, as the script last allowed.
     bool allow_damage = true;
     bool allow_enemy_attack = true;
+    // The script has the heroes' controls: under a letterbox, or until it allows them again.
+    bool hero_controls_blocked = false;
 
     // The gamma a session plays at is held between a half and one, 16.16.
     static constexpr int kMinGamma = 0x8000;

@@ -141,6 +141,9 @@ public:
     // Whether the focus changed since the last take, which clears it; the virtual director then
     // chooses again.
     [[nodiscard]] bool takeFocusActorChanged();
+    // Whether a command in the frame's run took the heroes' controls, which clears it; the play
+    // loop then lets go of their input and centres the pointer.
+    [[nodiscard]] bool takeInputTaken();
 
 private:
     using SStatement = SScriptStatement;
@@ -189,9 +192,16 @@ private:
     [[nodiscard]] CommandResult stepCommand(SStatement &statement, std::string_view word);
     [[nodiscard]] CommandResult checkLabel(std::size_t index, const SStatement &statement) const;
     [[nodiscard]] std::optional<std::size_t> findLabelIndex(std::string_view label_name) const;
-    [[nodiscard]] std::optional<std::size_t> skipCommands(std::size_t start) const;
+    // From an if, an else on the top level ends the statement rather than being skipped with it.
+    [[nodiscard]] std::optional<std::size_t> skipCommands(std::size_t start, bool from_if) const;
     [[nodiscard]] static const SCommand *findCommand(std::string_view name);
+    static CommandResult checkIf(CScript &script, SStatement &statement);
     static CommandResult checkElse(CScript &script, SStatement &statement);
+    static CommandResult checkWaitFor(CScript &script, SStatement &statement);
+    static CommandResult checkAllowEnemyAttack(CScript &script, SStatement &statement);
+    static CommandResult checkAllowHeroControls(CScript &script, SStatement &statement);
+    static CommandResult checkAllowHeroDamage(CScript &script, SStatement &statement);
+    static CommandResult checkLockFocusActor(CScript &script, SStatement &statement);
     static CommandResult checkGoto(CScript &script, SStatement &statement);
     static CommandResult checkGosub(CScript &script, SStatement &statement);
     static CommandResult checkReturn(CScript &script, SStatement &statement);
@@ -247,6 +257,10 @@ private:
     bool loop_warning_shown_ = false;
     // The focus changed since the play loop's director last took it.
     bool focus_actor_changed_ = false;
+    // Held on the focus as lockFocusActor set it.
+    bool focus_actor_locked_ = false;
+    // A command in the frame's run took the heroes' controls.
+    bool input_taken_ = false;
 };
 
 } // namespace nocturne::core

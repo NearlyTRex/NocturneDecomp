@@ -6,6 +6,7 @@
 #include "core/actor/demonactor.h"
 #include "core/actor/notported.h"
 #include "core/charactr/character.h"
+#include "core/charactr/deathstate.h"
 #include "core/event/eventchecks.h"
 #include "core/event/eventlist.h"
 #include "core/glass/glass.h"
@@ -30,6 +31,7 @@ namespace nocturne::core {
 namespace {
 
 using Result = CEventList::CheckResult;
+using Value = std::expected<bool, std::string>;
 
 // How a cmp compares its two sides, numbered as the original numbers them.
 enum class EComparisonOp : std::uint8_t {
@@ -107,6 +109,24 @@ Result checkNamedActor(const SCheckContext &owners, std::string_view &rest, std:
     return checkActor(owners, *name, expected_class);
 }
 
+// The named actor, of the class, while the events run; none while they're checked, or for one
+// missing for now.
+std::expected<CDemonActor *, std::string> scanNamedActor(const SCheckContext &owners,
+                                                         std::string_view &rest,
+                                                         std::string_view error,
+                                                         const CDemonActorType &expected_class) {
+    const std::expected<std::string, std::string> name = scanName(rest, error);
+    if (!name) {
+        return std::unexpected(name.error());
+    }
+    std::expected<CDemonActor *, std::string> actor =
+        resolveActorByName(owners, *name, expected_class);
+    if (actor && !owners.running) {
+        return nullptr;
+    }
+    return actor;
+}
+
 // "{x, y, z}", or an actor whose place it is.
 // nocedit 0x004aa530
 Result parseVectorLocation(const SCheckContext &owners, std::string_view &rest) {
@@ -145,13 +165,15 @@ Result checkCmp(const SCheckContext & /*owners*/, std::string_view &rest) {
 }
 
 // Whether the actor exists is the value, so a missing one is no error.
-Result checkExists(const SCheckContext & /*owners*/, std::string_view &rest) {
+Value valueExists(const SCheckContext &owners, std::string_view &rest) {
     const std::expected<std::string, std::string> name =
         scanName(rest, "Error parsing exists parameters.");
     if (!name) {
         return std::unexpected(name.error());
     }
-    return {};
+    const std::expected<CDemonActor *, std::string> actor =
+        resolveActorByName(owners, *name, CDemonActor::kType);
+    return owners.running && actor && *actor != nullptr;
 }
 
 // The shipped game refused hasItem in a network game; there it asks every hero.
@@ -213,8 +235,15 @@ Result checkIsCurrentCamera(const SCheckContext & /*owners*/, std::string_view &
     return {};
 }
 
-Result checkIsDead(const SCheckContext &owners, std::string_view &rest) {
-    return checkNamedActor(owners, rest, "Error parsing isDead parameters.", CCharacter::kType);
+// Dying isn't dead yet.
+Value valueIsDead(const SCheckContext &owners, std::string_view &rest) {
+    const std::expected<CDemonActor *, std::string> actor =
+        scanNamedActor(owners, rest, "Error parsing isDead parameters.", CCharacter::kType);
+    if (!actor) {
+        return std::unexpected(actor.error());
+    }
+    return *actor != nullptr &&
+           static_cast<CCharacter *>(*actor)->getDeathState() > EDeathState::DEATH_STATE_DYING;
 }
 
 Result checkIsFadeFinished(const SCheckContext & /*owners*/, std::string_view &rest) {
@@ -319,8 +348,13 @@ Result checkIsVictim(const SCheckContext &owners, std::string_view &rest) {
     return checkNamedActor(owners, rest, "Error parsing isVictim parameters.", CCharacter::kType);
 }
 
-Result checkIsWeaponDrawn(const SCheckContext &owners, std::string_view &rest) {
-    return checkNamedActor(owners, rest, "Error parsing isWeaponDrawn parameters.", CHero::kType);
+Value valueIsWeaponDrawn(const SCheckContext &owners, std::string_view &rest) {
+    const std::expected<CDemonActor *, std::string> hero =
+        scanNamedActor(owners, rest, "Error parsing isWeaponDrawn parameters.", CHero::kType);
+    if (!hero) {
+        return std::unexpected(hero.error());
+    }
+    return *hero != nullptr && static_cast<CHero *>(*hero)->isWeaponDrawn() != 0;
 }
 
 Result checkIsWearingGasMask(const SCheckContext &owners, std::string_view &rest) {
@@ -329,37 +363,43 @@ Result checkIsWearingGasMask(const SCheckContext &owners, std::string_view &rest
 }
 
 // The chance is drawn while checking too.
-Result checkRandBool(const SCheckContext &owners, std::string_view &rest) {
+Value valueRandBool(const SCheckContext &owners, std::string_view &rest) {
     float chance = 0.0F;
     if (Result scanned = consume(rest, common::scanPrefix(rest, " ( %f )", chance),
                                  "Error parsing randBool parameters.");
         !scanned) {
-        return scanned;
+        return std::unexpected(scanned.error());
     }
-    static_cast<void>(owners.actor.randomChance(chance));
-    return {};
+    return owners.actor.randomChance(chance) != 0;
 }
 
-Result checkReachedDest(const SCheckContext &owners, std::string_view &rest) {
-    return checkNamedActor(owners, rest, "Error parsing reachedDest parameters.",
-                           CCharacter::kType);
+// The named character has nowhere left to walk.
+Value valueReachedDest(const SCheckContext &owners, std::string_view &rest) {
+    const std::expected<CDemonActor *, std::string> actor =
+        scanNamedActor(owners, rest, "Error parsing reachedDest parameters.", CCharacter::kType);
+    if (!actor) {
+        return std::unexpected(actor.error());
+    }
+    return *actor != nullptr && static_cast<CCharacter *>(*actor)->isWalkComplete() != 0;
 }
 
-// The functions a condition can call, by name, and their checks.
+// The functions a condition can call, by name, and how each is checked, or, where its value is
+// ported, given while the events run and false while they're checked.
 struct SMetaFunction {
     std::string_view name;
-    Result (*check)(const SCheckContext &owners, std::string_view &rest);
+    Result (*check)(const SCheckContext &owners, std::string_view &rest) = nullptr;
+    Value (*value)(const SCheckContext &owners, std::string_view &rest) = nullptr;
 };
 
 constexpr std::array kMetaFunctions{
     SMetaFunction{.name = "cmp", .check = &checkCmp},
-    SMetaFunction{.name = "exists", .check = &checkExists},
+    SMetaFunction{.name = "exists", .value = &valueExists},
     SMetaFunction{.name = "hasItem", .check = &checkHasItem},
     SMetaFunction{.name = "hasItemType", .check = &checkHasItemType},
     SMetaFunction{.name = "hasKeyMask", .check = &checkHasKeyMask},
     SMetaFunction{.name = "isBroken", .check = &checkIsBroken},
     SMetaFunction{.name = "isCurrentCamera", .check = &checkIsCurrentCamera},
-    SMetaFunction{.name = "isDead", .check = &checkIsDead},
+    SMetaFunction{.name = "isDead", .value = &valueIsDead},
     SMetaFunction{.name = "isFadeFinished", .check = &checkIsFadeFinished},
     SMetaFunction{.name = "isInRange", .check = &checkIsInRange},
     SMetaFunction{.name = "isOfType", .check = &checkIsOfType},
@@ -369,10 +409,10 @@ constexpr std::array kMetaFunctions{
     SMetaFunction{.name = "isSfxActive", .check = &checkIsSfxActive},
     SMetaFunction{.name = "isTalking", .check = &checkIsTalking},
     SMetaFunction{.name = "isVictim", .check = &checkIsVictim},
-    SMetaFunction{.name = "isWeaponDrawn", .check = &checkIsWeaponDrawn},
+    SMetaFunction{.name = "isWeaponDrawn", .value = &valueIsWeaponDrawn},
     SMetaFunction{.name = "isWearingGasMask", .check = &checkIsWearingGasMask},
-    SMetaFunction{.name = "randBool", .check = &checkRandBool},
-    SMetaFunction{.name = "reachedDest", .check = &checkReachedDest},
+    SMetaFunction{.name = "randBool", .value = &valueRandBool},
+    SMetaFunction{.name = "reachedDest", .value = &valueReachedDest},
 };
 
 } // namespace
@@ -443,9 +483,12 @@ CEventList::ValueResult CEventList::evaluateLogicalExpr(std::string_view express
 
 // A parenthesised expression, "!" before an atom, a function of the table's, or a flag's name.
 // A '.' before any of them is passed over.
-// deferred: the functions' values while a condition is evaluated: the counters a cmp compares,
-//   the heroes' items and keys, the actors' state, the camera, the fade, the nudity setting and
-//   the event sounds, with the game state each reads
+// The values of exists, isDead, isWeaponDrawn, randBool and reachedDest are given while a
+// condition is evaluated, and false while it is checked, but for randBool's draw.
+// deferred: the other functions' values while a condition is evaluated: the counters a cmp
+//   compares, the heroes' items, keys and gas masks, the glass, the actors' types, places,
+//   facing, talking and victims, the camera, the fade, the nudity setting and the event sounds,
+//   with the game state each reads
 // deferred: hasItem and hasKeyMask asking every hero in a network game, isCurrentCamera asking
 //   the network camera, and isWearingGasMask holding for the hero the gas room spares, with
 //   CNetGame's sessions
@@ -497,16 +540,25 @@ CEventList::ValueResult CEventList::evaluateAtom(std::string_view expression,
         return std::unexpected("Invalid meta-function");
     }
     std::string_view rest = expression.substr(position);
-    if (Result checked = function->check(SCheckContext{owners_, *this, !dry_run_}, rest);
-        !checked) {
-        return std::unexpected(checked.error());
-    }
-    if (!dry_run_) {
-        quitNotPorted("CEventList", std::format("evaluateAtom's {} function", function->name));
+    const SCheckContext context{owners_, *this, !dry_run_};
+    bool value = false;
+    if (function->value != nullptr) {
+        const Value given = function->value(context, rest);
+        if (!given) {
+            return std::unexpected(given.error());
+        }
+        value = *given;
+    } else {
+        if (Result checked = function->check(context, rest); !checked) {
+            return std::unexpected(checked.error());
+        }
+        if (!dry_run_) {
+            quitNotPorted("CEventList", std::format("evaluateAtom's {} function", function->name));
+        }
     }
     position = expression.size() - rest.size();
     skipSpaces(expression, position);
-    return false;
+    return value;
 }
 
 // TRUE holds, and so does an event raised last frame, a persistent event, a game flag or a timer

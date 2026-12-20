@@ -331,6 +331,13 @@ TEST_F(CGameSessionTest, TheDebugDisplaysStartOff) {
     EXPECT_FALSE(game_.show_customizable_keys);
 }
 
+// The heroes' controls start each session given back.
+TEST_F(CGameSessionTest, TheHeroesControlsStartGivenBack) {
+    game_.hero_controls_blocked = true;
+    play();
+    EXPECT_FALSE(game_.hero_controls_blocked);
+}
+
 TEST_F(CGameSessionTest, SpookHouseTurnsDeveloperModeOnToo) {
     ON_CALL(environment_, getVariable(std::string_view("SPOOKHOUSE")))
         .WillByDefault(Return(std::optional<std::string>("")));

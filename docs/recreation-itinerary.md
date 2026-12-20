@@ -29,8 +29,8 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 | 8 | `renderMenuAndGetChoice`, `CMoon::free`, `CSound::reset`, `CEditorTools::showFileSelectionDialog` | 8 | 63 | 5314 | 62 | 1 | 98.4% | 26 | 12 |
 | 9 | `CPickList::enableItem`, `CEventList::resetGameFlags`, `CLevelLoader::show`, `CDemonMission::load` | 15 | 56 | 3298 | 39 | 11 | 69.6% | 28 | 11 |
 | 10 | `CDemonMission::createHeros`, `CDemonMission::prepareAllActors`, `CEventList::reset`, `CDemonMission::loadSet` | 15 | 42 | 5112 | 35 | 6 | 83.3% | 24 | 17 |
-| 11 | `CScript::loadScript` | 63 | 579 | 67400 | 265 | 72 | 45.7% | 268 | 90 |
-| 12 | `CDemonMission::loadScript`, `CScript::executeInitSection`, `CDemonMission::startMission`, `CDemonMission::buildActiveSetActorList`, `CConsole::reset`, `CEditorTools::displayMemoryDiagnostics`, `CGame::setGameRes`, `CDemonLight::init`, `CDemonSet::initScene` | 12 | 26 | 1658 | 20 | 6 | 76.9% | 14 | 8 |
+| 11 | `CScript::loadScript` | 63 | 579 | 67400 | 266 | 71 | 45.9% | 268 | 90 |
+| 12 | `CDemonMission::loadScript`, `CScript::executeInitSection`, `CDemonMission::startMission`, `CDemonMission::buildActiveSetActorList`, `CConsole::reset`, `CEditorTools::displayMemoryDiagnostics`, `CGame::setGameRes`, `CDemonLight::init`, `CDemonSet::initScene` | 12 | 26 | 1658 | 21 | 5 | 80.7% | 14 | 8 |
 | 13 | `CFireEffect::init`, `CDemonSet::loadMasterLightStates`, `CDemonSet::setGamma`, `CGame::clearOverlay`, `CGame::loadAssets` | 7 | 27 | 735 | 17 | 2 | 62.9% | 7 | 1 |
 | 14 | `CNetGame::syncPlayers`, `CNetGame::processServerFrame`, `CLevelLoader::cleanup`, `CKeys::toggleInputMask`, `CGame::processHotkeys` | 17 | 51 | 5302 | 28 | 14 | 54.9% | 19 | 13 |
 | 15 | `CGame::updateStatusDisplays`, `CGame::processFudge`, `CGame::playerControls`, `CGame::processFrame` | 43 | 189 | 28837 | 56 | 29 | 29.6% | 69 | 23 |
@@ -51,7 +51,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 | 30 | Not reached from startup: `core/` (part 8 of 9) | 20 | 300 | 31826 | 55 | 21 | 18.3% | 162 | 28 |
 | 31 | Not reached from startup: `core/` (part 9 of 9) | 5 | 111 | 10905 | 67 | 14 | 60.3% | 68 | 32 |
 | 32 | Not reached from startup: `wincore/` | 2 | 12 | 521 | 4 | 0 | 33.3% | 3 | 3 |
-| | **All** | | **4487** | **402625** | **1641** | **321** | **36.5%** | **2032** | **570** |
+| | **All** | | **4487** | **402625** | **1643** | **319** | **36.6%** | **2032** | **570** |
 
 ## Step 0: Math value types
 
@@ -1751,7 +1751,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [ ] `updateSfxEntries` 0x004b0db0 (95)
   - [ ] `getSfxHandle` 0x004b0c40 (22)
   - [~] `evaluateAtom` 0x004ae140 (2676)
-    - deferred: the functions' values while a condition is evaluated: the counters a cmp compares, the heroes' items and keys, the actors' state, the camera, the fade, the nudity setting and the event sounds, with the game state each reads
+    - deferred: the other functions' values while a condition is evaluated: the counters a cmp compares, the heroes' items, keys and gas masks, the glass, the actors' types, places, facing, talking and victims, the camera, the fade, the nudity setting and the event sounds, with the game state each reads
     - deferred: hasItem and hasKeyMask asking every hero in a network game, isCurrentCamera asking the network camera, and isWearingGasMask holding for the hero the gas room spares, with CNetGame's sessions
     - BW: [ ] bw1 0x004a70d0 (logic-change); [ ] bw2 0x0048e7e0 (logic-change); [ ] bw3 0x00491f40 (logic-change)
   - [x] `evaluateLogicalExpr` 0x004b0270 (74)
@@ -2583,7 +2583,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `testSphereInFrustum` 0x00585970 (66)
     - BW: [x] bw1 0x0055c6f0 = bw2 0x0053ae20 = bw3 0x005420b0 (logic-change)
 
-### `core/script.cpp` (25 functions, 7596 instructions, 12 done, 9 partial)
+### `core/script.cpp` (25 functions, 7596 instructions, 13 done, 8 partial)
 - class `CScript`
   - [x] `freeParsedLines` 0x005598f0 (40)
     - BW: [x] bw1 0x00543790 = bw2 0x00521680 = bw3 0x00528da0 (logic-change)
@@ -2595,7 +2595,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [~] `initRuntime` 0x0055a540 (120)
     - deferred: clearing the dialogue's timer and the time a message shows for, with startDialogLine
     - deferred: following the first hero placed in an area when the local hero is in none (the decomp's netplay focus fallback), with CNetGame's sessions, which bring the other heroes
-    - deferred: clearing the speaker and the focus lock, with setFocusActor and setSpeaker
+    - deferred: clearing the speaker, with setSpeaker
     - BW: [ ] bw1 0x00544190 = bw2 0x00522080 = bw3 0x005297a0 (logic-change)
   - [~] `startDialogLine` 0x0055ff00 (148)
     - deferred: the line's length: the number the sound is, the sound's own, or two hundredths of a second a character and 0.4 more for a missing sound, which the script's pick list notes, with CSound::getSoundDuration and the script editor
@@ -2605,16 +2605,9 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `processTimer` 0x005600c0 (46)
   - [ ] `setSpeaker` 0x00560140 (8)
   - [x] `findLabelIndex` 0x00560160 (42)
-  - [~] `skipCommands` 0x005601c0 (104)
-    - deferred: stopping at an else on the top level, to skip only an if's own statement, with running if
+  - [x] `skipCommands` 0x005601c0 (104)
   - [x] `findDialogEntry` 0x005606e0 (48)
   - [~] `step` 0x0055a810 (5702)
-    - deferred: running allowEnemyAttack, setting whether enemies attack by its condition, with CEventList::evaluateCondition
-    - deferred: running allowHeroControls, blocking the heroes' controls unless its condition holds, with CEventList::evaluateCondition
-    - deferred: running allowHeroDamage, setting whether heroes take damage by its condition, with CEventList::evaluateCondition
-    - deferred: running lockFocusActor, locking the focus actor by its condition, with CEventList::evaluateCondition
-    - deferred: running if, skipping the next statement, and an else after it, when its condition is false, with CEventList::evaluateCondition
-    - deferred: running waitFor, holding the script until its condition holds, with CEventList::evaluateCondition
     - deferred: running addItemToInventory, adding the item to the hero's inventory, with CInventory::addItem
     - deferred: running lookAt, turning the character's head, with CCharacter::setLookAtTarget
     - deferred: running openDoor, holding the script until the character has the door open, with the characters' door targets
@@ -2635,7 +2628,6 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - deferred: end noting the mission's end for the helper-death fix (the decomp's helper_death.h), with CGame::runGameSession's Game Over menu
     - deferred: running fadeIn and fadeOut, holding the script until the fade finishes, with CGame's fades
     - deferred: running getIniInt, reading the INI value into the counter, with CEventList's counters
-    - deferred: letterbox setting the hero's controls and the script's input flag, with their readers
     - deferred: letterbox turning the goggles off and choosing the focus's camera again, with the goggles
     - deferred: running removeKeys, taking the keys from every hero, with CHero::removeMatchingKeys
     - deferred: running setIniInt, writing the INI value, with CIniFile::setInteger
@@ -2673,10 +2665,9 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 
 ## Step 12: `CDemonMission::loadScript`, `CScript::executeInitSection`, `CDemonMission::startMission`, `CDemonMission::buildActiveSetActorList`, `CConsole::reset`, `CEditorTools::displayMemoryDiagnostics`, `CGame::setGameRes`, `CDemonLight::init`, `CDemonSet::initScene`
 
-### `core/script.cpp` (1 functions, 99 instructions, 0 done, 1 partial)
+### `core/script.cpp` (1 functions, 99 instructions, 1 done, 0 partial)
 - class `CScript`
-  - [~] `executeInitSection` 0x0055a6c0 (99)
-    - deferred: resetting the heroes' input and centring the pointer when a command in the section took the input, with pressButton and releaseButton
+  - [x] `executeInitSection` 0x0055a6c0 (99)
 
 ### `core/mission.cpp` (3 functions, 193 instructions, 2 done, 1 partial)
 - class `CDemonMission`
@@ -2932,7 +2923,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 - class `CScript`
   - [x] `computeChecksum` 0x00560d80 (40)
   - [~] `saveState` 0x00560b50 (173)
-    - deferred: the speaker, the focus lock and the sound's time, with setSpeaker, setFocusActor and startDialogLine
+    - deferred: the speaker and the sound's time, with setSpeaker and startDialogLine
   - [~] `resetDialogState` 0x005602b0 (11)
     - deferred: the speaker forgotten, and the line's sound's time cleared, with setSpeaker and startDialogLine
 
@@ -3142,7 +3133,6 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `getLetterboxHeight` 0x00559ac0 (28)
   - [~] `process` 0x00559960 (112)
     - deferred: a step at a time in script debug, the script stopping after each, with the script debug keys
-    - deferred: resetting the heroes' input and centring the pointer when a command took the input, with pressButton and releaseButton
     - deferred: the line cut off once its speaker is dead, with setSpeaker
     - BW: [x] bw1 0x005437f0 = bw3 0x00528e00 (operand-change)
   - [~] `renderSubtitles` 0x00559b20 (183)
@@ -3437,7 +3427,6 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [~] `playerControls` 0x004dbd80 (73)
     - deferred: no controls while a modal dialog is up, the input forgotten, with the pause menu's network dialogs
     - deferred: no controls while the script camera is on a dead character who is not a player hero (the decomp's helper_death.h nocturne_helper_death_hold_hero), with CHero's death
-    - deferred: no controls while paused or while the script has them off, with processHotkeys' pause and CScript::step's allowHeroControls
     - deferred: camera-relative movement (the decomp's movement.h, MENU), with the hero's turn rate from its frame and CDemonCamera::updateTransformMatrices
     - deferred: noting the local input for the network game (the decomp's NETPLAY), with CNetGame::initializeNetworkToHost
     - BW: [ ] bw1 0x004d0860 = bw3 0x004b92e0 (logic-change); [ ] bw2 0x004b7050 (logic-change)
@@ -3655,7 +3644,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `readActorReference` 0x00560760 (39)
 - class `CScript`
   - [~] `loadState` 0x00560820 (240)
-    - deferred: the speaker, the focus lock and the sound's time, with setSpeaker, setFocusActor and startDialogLine
+    - deferred: the speaker and the sound's time, with setSpeaker and startDialogLine
     - BW: [x] bw1 0x0054b3e0 = bw2 0x0052a0d0 (operand-change); [x] bw3 0x00530ad0 (operand-change)
 
 ### `core/set.cpp` (1 functions, 75 instructions, 1 done, 0 partial)

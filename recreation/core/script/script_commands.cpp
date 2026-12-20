@@ -80,16 +80,6 @@ Result checkClearActorVariable(CScript & /*script*/, SScriptStatement &statement
     return {};
 }
 
-// A command that takes only a condition.
-Result checkCondition(CScript & /*script*/, SScriptStatement &statement) {
-    const std::expected<std::string, std::string> condition =
-        parseConditionExpr(statement.rest, statement.owners.events);
-    if (!condition) {
-        return std::unexpected(condition.error());
-    }
-    return {};
-}
-
 // An event command: the whole line goes to the events, more commands after a ';' included.
 // Running, the commands are run, and one that fails is only printed; checking, they're checked.
 Result runOrCheckEventCommands(const SScriptStatement &statement, std::string_view commands) {
@@ -305,7 +295,7 @@ Result checkTimedDisplay(CScript & /*script*/, SScriptStatement &statement) {
 } // namespace
 
 // Running, it sets the game's letterbox, under which the heroes can't be hurt nor the enemies
-// attack, and forgets the skip label.
+// attack and the heroes' controls are taken, and forgets the skip label.
 CScript::CommandResult CScript::checkLetterbox(CScript &script, SStatement &statement) {
     const std::expected<std::string, std::string> mode =
         parseArgument(statement.rest, kMaxShortArgument);
@@ -325,7 +315,9 @@ CScript::CommandResult CScript::checkLetterbox(CScript &script, SStatement &stat
         game.letterbox_mode = static_cast<ELetterbox>(std::distance(kModes.begin(), found));
         game.allow_damage = game.letterbox_mode == ELetterbox::Off;
         game.allow_enemy_attack = game.allow_damage;
+        game.hero_controls_blocked = !game.allow_damage;
         script.skip_label_.reset();
+        script.input_taken_ = true;
     }
     return {};
 }
@@ -357,9 +349,9 @@ const CScript::SCommand *CScript::findCommand(std::string_view name) {
         SCommand{.name = "addItemToInventory", .check = &checkAddItemToInventory},
         SCommand{.name = "addLightFilter", .check = &checkAddLightFilter, .runs = true},
         SCommand{.name = "advanceLightFilter", .check = &checkEventCommand, .runs = true},
-        SCommand{.name = "allowEnemyAttack", .check = &checkCondition},
-        SCommand{.name = "allowHeroControls", .check = &checkCondition},
-        SCommand{.name = "allowHeroDamage", .check = &checkCondition},
+        SCommand{.name = "allowEnemyAttack", .check = &checkAllowEnemyAttack, .runs = true},
+        SCommand{.name = "allowHeroControls", .check = &checkAllowHeroControls, .runs = true},
+        SCommand{.name = "allowHeroDamage", .check = &checkAllowHeroDamage, .runs = true},
         SCommand{
             .name = "attachActorToPlatform", .check = &checkAttachActorToPlatform, .runs = true},
         SCommand{.name = "beginFadeIn", .check = &checkBeginFadeIn, .runs = true},
@@ -400,14 +392,14 @@ const CScript::SCommand *CScript::findCommand(std::string_view name) {
         SCommand{.name = "holsterWeapon", .check = &checkHolsterWeapon},
         SCommand{.name = "hurtCharacter", .check = &checkEventCommand, .runs = true},
         SCommand{.name = "idle", .check = &checkIdle, .runs = true},
-        SCommand{.name = "if", .check = &checkCondition},
+        SCommand{.name = "if", .check = &checkIf, .runs = true},
         SCommand{.name = "incCounter", .check = &checkEventCommand, .runs = true},
         SCommand{.name = "killCharacter", .check = &checkEventCommand, .runs = true},
         SCommand{.name = "killHero", .check = &checkEventCommand, .runs = true},
         SCommand{.name = "killSfx", .check = &checkEventCommand, .runs = true},
         SCommand{.name = "letterbox", .check = &checkLetterbox, .runs = true},
         SCommand{.name = "lightning", .check = &checkEventCommand, .runs = true},
-        SCommand{.name = "lockFocusActor", .check = &checkCondition},
+        SCommand{.name = "lockFocusActor", .check = &checkLockFocusActor, .runs = true},
         SCommand{.name = "lookAt", .check = &checkLookAt},
         SCommand{.name = "movePlatform", .check = &checkMovePlatform, .runs = true},
         SCommand{.name = "openDoor", .check = &checkOpenDoor},
@@ -450,7 +442,7 @@ const CScript::SCommand *CScript::findCommand(std::string_view name) {
         SCommand{.name = "timedDisplay", .check = &checkTimedDisplay},
         SCommand{.name = "turnToFace", .check = &checkTurnToFace},
         SCommand{.name = "wait", .check = &checkWait, .runs = true},
-        SCommand{.name = "waitFor", .check = &checkCondition},
+        SCommand{.name = "waitFor", .check = &checkWaitFor, .runs = true},
         SCommand{.name = "walkTo", .check = &checkWalkTo, .runs = true},
         SCommand{.name = "warpTo", .check = &checkEventCommand, .runs = true},
     };
