@@ -1,6 +1,7 @@
 #pragma once
 
 #include "common/math/vector3f.h"
+#include "common/math/vector3i.h"
 #include "core/actor/actorset.h"
 #include "core/charactr/damageinfo.h"
 #include "core/dcamera/fog.h"
@@ -199,6 +200,26 @@ public:
         active_fog_ = fog;
     }
 
+    // The level every point takes, noting each point asked about.
+    int calculateSpatialLighting(const common::CVector3i &world_position,
+                                 const std::optional<common::CVector3i> &surface_normal) override {
+        lit_points_.push_back({.world_position = world_position, .surface_normal = surface_normal});
+        return spatial_level_;
+    }
+
+    void setSpatialLevel(int level) {
+        spatial_level_ = level;
+    }
+
+    struct SLitPoint {
+        common::CVector3i world_position;
+        std::optional<common::CVector3i> surface_normal;
+    };
+
+    [[nodiscard]] const std::vector<SLitPoint> &getLitPoints() const {
+        return lit_points_;
+    }
+
     // A still fog at the temperature.
     [[nodiscard]] static SFog fogAt(float temperature) {
         SFog fog;
@@ -335,6 +356,8 @@ private:
     int ground_type_ = 0;
     common::CVector3f camera_position_;
     SFog active_fog_ = fogAt(SFog::kDefaultTemperature);
+    int spatial_level_ = 0;
+    std::vector<SLitPoint> lit_points_;
     int ray_state_depth_ = 0;
     std::vector<CDemonActor *> ignored_;
     int collisions_enabled_ = 0;

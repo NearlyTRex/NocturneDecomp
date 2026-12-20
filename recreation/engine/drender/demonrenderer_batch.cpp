@@ -51,8 +51,6 @@ constexpr int kToBufferCoordinate = 8;
 // path draws only the depth, into the light's map, the corners keeping their texture coordinates.
 // deferred: keeping the buffer's own texture coordinates while skip_uv_extraction is set, with
 //   CCharacter::renderEthereal
-// deferred: the scanline's light level and solid colour, 0 until set, with the scene camera's
-//   fog setup
 // nocedit 0x0048cf00
 void CDemonRenderer::renderFacetList(std::span<const SMRGLPrimitiveQuad> primitives,
                                      int render_flags) {
@@ -109,8 +107,6 @@ void CDemonRenderer::renderQuadBatch(std::span<const SMRGLPrimitiveQuad> primiti
 // The original quit past 1999 triangles facing the camera.
 // deferred: keeping the buffer's own texture coordinates while skip_uv_extraction is set, with
 //   CCharacter::renderEthereal
-// deferred: the scanline's light level and solid colour, 0 until set, with the scene camera's
-//   fog setup
 // nocedit 0x0048d170
 void CDemonRenderer::renderFaceList(std::span<const SInputFace> faces, int render_flags) {
     const int flags = render_flags == -1 ? kDefaultTexturedFlags : render_flags;

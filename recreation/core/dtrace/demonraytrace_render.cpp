@@ -173,8 +173,8 @@ SWalkAxes getWalkAxes(const CVector3i &forward) {
 // only the editor changes.
 // deferred: counting the cubes tested, holding voxels, in view and drawn, and the triangles
 //   drawn, with CGame's frame stats display
-// deferred: taking the debug cube's base point through processCameraRelativePoint, for the point
-//   it stores, with CBoundingBox3D::isVisible and CDemonRenderer::copyAndTransform3DPoint
+// The cubes' corners are projected from the camera: the original took the camera relative to its
+// debug cube's base point, which nothing writes, so to the world's origin.
 // unverified: the walk's order and bounds against the original's code, by running both over a
 //   grid and comparing the cubes each draws
 // nocedit 0x00497e50
@@ -242,6 +242,7 @@ void CDemonRaytrace::renderFrustumCubes(float reach_distance, bool use_pvs,
     }
     // The frame's count starts again here, so the camera debug shows the cubes' alone.
     owners.special.setRenderedTriangleCount(0);
+    owners.renderer.copyAndTransform3DPoint({});
     owners.renderer.setRGBAColor(kWhite, kWhite, kWhite);
     const SWalkAxes walk = getWalkAxes(inverse.m[2]);
     walkOutward(camera.*walk.main, bounds.min.*walk.main, bounds.max.*walk.main,

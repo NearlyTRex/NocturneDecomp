@@ -92,6 +92,11 @@ void CDemonRenderer::setupCameraAndProjection(const common::CMatrix3x3f &transfo
     matrix_.invertTransformMatrix();
 }
 
+// nocedit 0x0048c420
+void CDemonRenderer::copyAndTransform3DPoint(const CVector3i &point) {
+    three_d_.processCameraRelativePoint(point);
+}
+
 // nocedit 0x0048c450
 void CDemonRenderer::processCameraRelativeVertex(const CVector3f &world_position) {
     three_d_.processCameraRelativePoint(toFixed(world_position));
@@ -114,6 +119,12 @@ void CDemonRenderer::matrixPush() {
 // nocedit 0x0048c640
 void CDemonRenderer::matrixPop() {
     matrix_.pop();
+}
+
+void CDemonRenderer::setTransform(const common::CMatrix3x3i &transform,
+                                  const CVector3i &relative_origin) {
+    matrix_.setTransformMatrix(transform);
+    matrix_.setRelativeOrigin(relative_origin);
 }
 
 // nocedit 0x0048c650

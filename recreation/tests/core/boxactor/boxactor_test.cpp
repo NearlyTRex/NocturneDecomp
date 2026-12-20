@@ -1,5 +1,6 @@
 #include "common/error/fatalerror.h"
 #include "common/math/vector3f.h"
+#include "common/math/vector3i.h"
 #include "core/actor/collisioninfo.h"
 #include "core/actor/collisiontype.h"
 #include "core/actor/demonactortype.h"
@@ -8,8 +9,10 @@
 #include "core/box/box.h"
 #include "core/boxactor/boxactor.h"
 #include "core/boxactor/boxpickuptype.h"
+#include "core/dcamera/demoncamera.h"
 #include "core/dmodel/keyframedmodel.h"
 #include "core/hero/hero.h"
+#include "core/set/demonset.h"
 #include "sound/sndmain/sampleinfo.h"
 #include "tests/mocks/core/keyframedactorfixture.h"
 #include "tests/mocks/core/mockactorsounds.h"
@@ -33,6 +36,7 @@
 #include <string>
 #include <string_view>
 #include <type_traits>
+#include <vector>
 
 namespace nocturne::core {
 namespace {
@@ -609,6 +613,32 @@ TEST_F(CBoxActorDrawTest, ABoxWithNoPolygonsIsNotDrawn) {
     classes_.getKeyFramedModel().free();
     EXPECT_EQ(box_.renderOpaque(render_owners_), 0);
     EXPECT_EQ(box_.renderTransparent(render_owners_), 0);
+}
+
+// A box drawn without its normals is drawn, and leaves the set lighting by normals again.
+TEST_F(CBoxActorDrawTest, ABoxWithoutNormalsLeavesTheSetLightingByNormals) {
+    CTestFieldsArchive archive(
+        box_, CBoxActor::kType, 15,
+        "\"one.kfm\"\n0\n20\n0,0,0\n\"\"\n\"\"\n0\n\"(none)\"\n0\n\"(none)\"\n0\n"
+        "{\nboxVersion\n1\nboxStateInfo\n1,2,3\n0,0,0\n4,5,6\n7\n0,0,0\n0,0,0\n1\n}\n"
+        "1\n1\n0\n1\n\"(none)\"\n\"\"\n0\n\"\"\n0\n");
+    box_.archive(archive.get());
+    ASSERT_TRUE(box_.isDrawnWithoutNormals());
+    ready(box_);
+    EXPECT_EQ(box_.renderTransparent(render_owners_), 1);
+    EXPECT_TRUE(drawn());
+    set_.setGamma(0x10000);
+    set_parts_.camera->setEffectIntensity(0.5F);
+    matrix_.setTransformMatrix(
+        {.m = {common::CVector3i{.x = 0x10000}, common::CVector3i{.y = 0x10000},
+               common::CVector3i{.z = 0x10000}}});
+    matrix_.invertTransformMatrix();
+    const auto litFacing = [this](int x) {
+        const std::vector<common::CVector3i> normals{{.x = x}};
+        set_.lightVerticies(1, {}, normals);
+        return vertex_buffer_[0].r;
+    };
+    EXPECT_NE(litFacing(0x10000), litFacing(-0x10000));
 }
 
 // With the transparent actors it is drawn fully opaque.

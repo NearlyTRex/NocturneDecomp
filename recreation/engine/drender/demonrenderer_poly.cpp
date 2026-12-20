@@ -185,8 +185,6 @@ void CDemonRenderer::clipAndFillPoly(std::span<const int> vertex_indices, SPolyg
 }
 
 // In the shadow pass only the depth is drawn, into the light's map.
-// deferred: the scanline's light level and solid colour, 0 until set, with the scene camera's
-//   fog setup
 // nocedit 0x0048ae10
 void CDemonRenderer::renderTexturedDirect(const platform::SMRGLHeaderPrimitive &prim,
                                           int render_flags) {
@@ -200,8 +198,6 @@ void CDemonRenderer::renderTexturedDirect(const platform::SMRGLHeaderPrimitive &
 }
 
 // In the shadow pass only the depth is drawn, into the light's map.
-// deferred: the scanline's light level and solid colour, 0 until set, with the scene camera's
-//   fog setup
 // nocedit 0x0048bad0
 void CDemonRenderer::renderVertexAlphaDirect(const platform::SMRGLHeaderPrimitive &prim) {
     if (!isFacing(prim.surface_normal) ||
@@ -216,8 +212,6 @@ void CDemonRenderer::renderVertexAlphaDirect(const platform::SMRGLHeaderPrimitiv
 // texture coordinates. While capturing the polygon is kept instead.
 // deferred: keeping the buffer's own texture coordinates while skip_uv_extraction is set, with
 //   CCharacter::renderEthereal
-// deferred: the scanline's light level and solid colour, 0 until set, with the scene camera's
-//   fog setup
 // nocedit 0x0048aeb0
 void CDemonRenderer::renderTexturedPoly(const SMRGLPrimitiveQuad &poly, int render_flags) {
     if (texture_capture_ != ETextureCapture::Off) {
@@ -241,8 +235,6 @@ void CDemonRenderer::renderTexturedPoly(const SMRGLPrimitiveQuad &poly, int rend
 // texture coordinates.
 // deferred: keeping the buffer's own texture coordinates while skip_uv_extraction is set, with
 //   CCharacter::renderEthereal
-// deferred: the scanline's light level and solid colour, 0 until set, with the scene camera's
-//   fog setup
 // nocedit 0x0048b1e0
 void CDemonRenderer::renderAlphaBlendedPoly(const SMRGLPrimitiveQuad &poly) {
     if (!isFacing(poly.surface_normal)) {
@@ -260,8 +252,6 @@ void CDemonRenderer::renderAlphaBlendedPoly(const SMRGLPrimitiveQuad &poly) {
 // with the corners' texture coordinates left as the buffer has them.
 // deferred: keeping the buffer's own texture coordinates while skip_uv_extraction is set, with
 //   CCharacter::renderEthereal
-// deferred: the scanline's light level and solid colour, 0 until set, with the scene camera's
-//   fog setup
 // nocedit 0x0048b970
 void CDemonRenderer::renderDestReadBlendPoly(const SMRGLPrimitiveQuad &poly) {
     if (!isFacing(poly.surface_normal) || isPolyWhollyPastASide(vertex_buffer_, poly)) {
@@ -312,8 +302,6 @@ void CDemonRenderer::renderDecalPoly(const SMRGLPrimitiveQuad &poly) {
 // texture coordinates.
 // deferred: keeping the buffer's own texture coordinates while skip_uv_extraction is set, with
 //   CCharacter::renderEthereal
-// deferred: the scanline's light level and solid colour, 0 until set, with the scene camera's
-//   fog setup
 // nocedit 0x0048bdc0
 void CDemonRenderer::renderBlendedPoly(const SMRGLPrimitiveQuad &poly) {
     if (!isFacing(poly.surface_normal) || isPolyWhollyPastASide(vertex_buffer_, poly)) {

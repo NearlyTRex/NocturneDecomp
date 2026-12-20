@@ -21,8 +21,6 @@ TEST(EngineKeyframeFunctions, PublicInterface) {
                        SClipPlane (*)(std::span<const CVector3i>, const SMRGLPrimitiveQuad &)>);
     static_assert(
         std::is_same_v<decltype(&loadAndInterpolateKeyframes), void (*)(SMRGLKeyframeModel *)>);
-    static_assert(std::is_same_v<decltype(&interpolateCubicKeyframes),
-                                 SMRGLHeaderExtended *(*)(SMRGLKeyframeModel *)>);
 }
 
 SMRGLPrimitiveQuad polygonOf(std::initializer_list<int> indices) {

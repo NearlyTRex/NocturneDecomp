@@ -268,8 +268,7 @@ void CDemonCamera::setSceneCamera(int skip_clear_buffers) {
     owners_.tables.kept_camera = skip_clear_buffers != 0 ? this : nullptr;
 }
 
-// The original also set the fog's colour as the blends' solid colour, which the composite works
-// out again before it blends.
+// The fog's colour becomes the colour solid-alpha scanlines mix toward.
 // nocedit 0x004537d0
 void CDemonCamera::setupPerspectiveAndFog(common::CVector3f *position,
                                           platform::SProjectedVertex *projected_vertex) {
@@ -280,6 +279,7 @@ void CDemonCamera::setupPerspectiveAndFog(common::CVector3f *position,
     }
     common::CVector3i world_position = position->toFixed8();
     tables.perspective_reciprocal = getFogValueAtPosition(&world_position, projected_vertex);
+    owners_.special.setSolidColor(getFogColor());
 }
 
 // The fog gathered from the camera to the place, as a level 0 to 255 in the top byte. The ray's

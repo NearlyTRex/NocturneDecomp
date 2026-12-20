@@ -1,7 +1,9 @@
 #include "common/error/fatalerror.h"
 #include "common/math/matrix3x3f.h"
+#include "common/math/matrix3x3i.h"
 #include "common/math/vector3f.h"
 #include "common/math/vector3i.h"
+#include "core/box/boundingbox3d.h"
 #include "core/dcamera/cameratables.h"
 #include "core/dcamera/demoncamera.h"
 #include "core/dfilter/demonfilter.h"
@@ -9,6 +11,7 @@
 #include "core/dlight/demonlight.h"
 #include "core/dlight/lightmappixel.h"
 #include "core/rect.h"
+#include "engine/matrix/matrix.h"
 #include "tests/mocks/common/vector3fequal.h"
 #include "tests/mocks/core/lightparts.h"
 #include "tests/mocks/engine/demonrendererfixture.h"
@@ -268,6 +271,153 @@ TEST_F(CDemonCameraLightTest, TheLightsBeamIsAddedWhereItReaches) {
     EXPECT_EQ(corona[(3 * 320) + 6], 250);
     EXPECT_EQ(corona[(3 * 320) + 9], 250);
     EXPECT_EQ(corona[(4 * 320) + 4], 250);
+}
+
+// The light through a filter of 16 everywhere, which its intensity of a quarter makes a beam of
+// 4, 4 << 10 being a sixteenth of full.
+class CDemonCameraSpatialTest : public CDemonCameraLightTest {
+protected:
+    // Two thirds of a sixteenth, and a sixteenth: one sample's level unfaced, and facing
+    // squarely.
+    static constexpr int kUnfacedSample = 2730;
+    static constexpr int kFacingSample = 4096;
+    // 32 world units ahead of the light, in 24.8.
+    static constexpr common::CVector3i kAhead{.x = 0, .y = 0, .z = kDepth};
+    // The light's map is this many pixels each way.
+    static constexpr int kMapSize = 256;
+
+    CDemonCameraSpatialTest() {
+        givenFile("art\\flat.raw", std::string(std::size_t{64} * 64, '\x10'));
+        frame(48);
+        light_.applyFilter(*cache_.getFilter("flat.raw", 0), 0, 0, 0);
+    }
+
+    [[nodiscard]] common::CVector3i screenOf(common::CVector3i world) {
+        common::CVector3i screen;
+        light_.worldToScreenWithFrustumCull(&world, &screen);
+        return screen;
+    }
+
+    // The light's map at the point's own pixel brought to the depth.
+    void setShadowDepthAt(const common::CVector3i &world, std::uint16_t depth) {
+        const common::CVector3i screen = screenOf(world);
+        light_.beginScene(1);
+        static_cast<std::uint16_t *>(rows_.at(static_cast<std::size_t>(
+            screen.y >> 16)))[static_cast<std::size_t>(screen.x >> 16)] = depth;
+        light_.endScene(0);
+    }
+
+    // The light's view through a viewport other than its map's, whose projection reaches no
+    // further than a pixel inside each edge: a larger one, or one starting above the map, lets a
+    // point sit on the map's edge pixels. The scene ends on the map's own viewport, and beginning
+    // the light's scene takes the view back to the map's.
+    void viewThrough(int left, int top, int right, int bottom) {
+        light_.beginScene(1);
+        two_d_.setupViewportAndClipping(left, top, right, bottom);
+        light_.updateTransformMatrices();
+        two_d_.setupViewportAndClipping(0, 0, kMapSize - 1, kMapSize - 1);
+        light_.endScene(0);
+    }
+
+    // A point kDepth ahead, moved along one axis in 24.8 until its map pixel along that axis is
+    // the one asked for.
+    [[nodiscard]] common::CVector3i pointAtPixel(int common::CVector3i::*axis, int pixel) {
+        for (int offset = -kDepth; offset <= kDepth; ++offset) {
+            common::CVector3i world = kAhead;
+            world.*axis = offset;
+            const common::CVector3i screen = screenOf(world);
+            if (screen.z > 0 && (screen.*axis >> 16) == pixel) {
+                return world;
+            }
+        }
+        ADD_FAILURE() << "no point at pixel " << pixel;
+        return kAhead;
+    }
+};
+
+// Unfaced, the point takes two thirds of the beam, averaged over its pixel and the four beside
+// it; a pixel the light's map hides past the bias adds nothing but still counts.
+TEST_F(CDemonCameraSpatialTest, TheBeamIsAveragedOverThePointAndItsNeighbours) {
+    EXPECT_EQ(CDemonCamera::sampleLightingAntialiased(kAhead, light_, 0xaaaa), kUnfacedSample);
+    const int depth = screenOf(kAhead).z;
+    setShadowDepthAt(kAhead, static_cast<std::uint16_t>(depth - 0x90 + 1));
+    EXPECT_EQ(CDemonCamera::sampleLightingAntialiased(kAhead, light_, 0xaaaa), kUnfacedSample);
+    setShadowDepthAt(kAhead, static_cast<std::uint16_t>(depth - 0x90));
+    EXPECT_EQ(CDemonCamera::sampleLightingAntialiased(kAhead, light_, 0xaaaa),
+              (4 * kUnfacedSample) / 5);
+}
+
+// At the map's edges the neighbours past it aren't counted, here the column left of the second.
+// With the point's own pixel hidden, three lit of four counted is three quarters.
+TEST_F(CDemonCameraSpatialTest, NeighboursPastTheMapsEdgesAreLeftOut) {
+    const common::CVector3i world = pointAtPixel(&common::CVector3i::x, 1);
+    setShadowDepthAt(world, 0);
+    EXPECT_EQ(CDemonCamera::sampleLightingAntialiased(world, light_, 0xaaaa),
+              (3 * kUnfacedSample) / 4);
+}
+
+// A view larger than the map reaches its last column and row, and one starting above it its first
+// row: the neighbours past each are left out too.
+TEST_F(CDemonCameraSpatialTest, NeighboursPastTheMapsOtherEdgesAreLeftOut) {
+    constexpr int kLast = kMapSize - 1;
+    constexpr int kWide = (2 * kMapSize) - 1;
+    const auto threeOfFour = [this](const std::array<int, 4> &viewport,
+                                    int common::CVector3i::*axis, int pixel) {
+        const auto [left, top, right, bottom] = viewport;
+        viewThrough(left, top, right, bottom);
+        const common::CVector3i world = pointAtPixel(axis, pixel);
+        setShadowDepthAt(world, 0);
+        viewThrough(left, top, right, bottom);
+        return CDemonCamera::sampleLightingAntialiased(world, light_, 0xaaaa);
+    };
+    EXPECT_EQ(threeOfFour({0, 0, kWide, kLast}, &common::CVector3i::x, kLast),
+              (3 * kUnfacedSample) / 4);
+    EXPECT_EQ(threeOfFour({0, 0, kLast, kWide}, &common::CVector3i::y, kLast),
+              (3 * kUnfacedSample) / 4);
+    EXPECT_EQ(threeOfFour({0, -kMapSize, kLast, kLast}, &common::CVector3i::y, 0),
+              (3 * kUnfacedSample) / 4);
+}
+
+TEST_F(CDemonCameraSpatialTest, APointOutOfTheLightsViewIsUnlit) {
+    EXPECT_EQ(CDemonCamera::sampleLightingAntialiased({.z = -kDepth}, light_, 0xaaaa), 0);
+}
+
+// A normal facing the light squarely takes all of it, one side on or facing away none.
+TEST_F(CDemonCameraSpatialTest, TheLightIsAsStrongAsTheNormalFacesIt) {
+    EXPECT_EQ(CDemonCamera::calculateAttenuatedDirectionalLight(kAhead, light_, std::nullopt),
+              kUnfacedSample);
+    EXPECT_EQ(CDemonCamera::calculateAttenuatedDirectionalLight(kAhead, light_,
+                                                                common::CVector3i{.z = -0x10000}),
+              kFacingSample);
+    EXPECT_EQ(CDemonCamera::calculateAttenuatedDirectionalLight(kAhead, light_,
+                                                                common::CVector3i{.x = 0x10000}),
+              0);
+    EXPECT_EQ(CDemonCamera::calculateAttenuatedDirectionalLight(kAhead, light_,
+                                                                common::CVector3i{.z = 0x10000}),
+              0);
+}
+
+// A box is seen unless all its corners are past one side of the light's view, placed and turned
+// by the actor's place and turn; the renderer's transform is left as it was.
+TEST_F(CDemonCameraSpatialTest, ABoxIsSeenUnlessItsCornersAreAllPastOneSide) {
+    const CBoundingBox3D ahead{.min = {.x = -1.0F, .y = -1.0F, .z = 10.0F},
+                               .max = {.x = 1.0F, .y = 1.0F, .z = 12.0F}};
+    const CBoundingBox3D around{.min = {.x = -1.0F, .y = -1.0F, .z = -1.0F},
+                                .max = {.x = 1.0F, .y = 1.0F, .z = 1.0F}};
+    const CBoundingBox3D across{.min = {.x = -100.0F, .y = -1.0F, .z = 10.0F},
+                                .max = {.x = 100.0F, .y = 1.0F, .z = 12.0F}};
+    const CBoundingBox3D right{.min = {.x = 100.0F, .y = -1.0F, .z = 10.0F},
+                               .max = {.x = 101.0F, .y = 1.0F, .z = 12.0F}};
+    matrix_.setRelativeOrigin({.x = 5});
+    const common::CMatrix3x3i transform = matrix_.getTransformMatrix();
+    EXPECT_TRUE(light_.isBoundingBoxVisible({}, {}, ahead));
+    EXPECT_FALSE(light_.isBoundingBoxVisible({}, {.y = 3.14159265F}, ahead));
+    EXPECT_TRUE(light_.isBoundingBoxVisible({.z = 20.0F}, {}, around));
+    EXPECT_FALSE(light_.isBoundingBoxVisible({.z = -20.0F}, {}, around));
+    EXPECT_TRUE(light_.isBoundingBoxVisible({}, {}, across));
+    EXPECT_FALSE(light_.isBoundingBoxVisible({}, {}, right));
+    EXPECT_EQ(matrix_.getRelativeOrigin(), (common::CVector3i{.x = 5}));
+    EXPECT_EQ(matrix_.getTransformMatrix(), transform);
 }
 
 } // namespace

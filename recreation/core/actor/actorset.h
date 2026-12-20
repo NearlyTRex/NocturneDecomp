@@ -1,6 +1,7 @@
 #pragma once
 
 #include "common/fwd.h"
+#include "common/math/vector3i.h"
 #include "core/fwd.h"
 
 #include <cstddef>
@@ -69,6 +70,11 @@ public:
     [[nodiscard]] virtual const common::CVector3f &getCameraPosition() const = 0;
     // The fog the scene shows now, whose drift is the wind and whose cold shows breath.
     [[nodiscard]] virtual const SFog &getActiveFog() const = 0;
+    // The spatial lights' level at the world point in 24.8, 0xffff full: by how squarely the
+    // surface's normal faces each light, or two thirds of each light without one.
+    virtual int
+    calculateSpatialLighting(const common::CVector3i &world_position,
+                             const std::optional<common::CVector3i> &surface_normal) = 0;
 };
 
 } // namespace nocturne::core

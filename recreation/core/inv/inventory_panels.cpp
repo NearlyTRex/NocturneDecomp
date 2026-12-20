@@ -231,9 +231,8 @@ void CInventory::drawItemIconBackground(const SInventoryHud &hud,
 // The model's view comes from the game's [[hud.inventory.view]], each value it leaves out from
 // the item's class: a gun stands twice as far back. The original turned its two axes' models by
 // their names here, as Nocturne's manifest now does. The set's light is put back after, where
-// the original left the panels' light on the set.
-// deferred: switching the set to quick lighting for the model and back again, with
-//   setRenderingMode
+// the original left the panels' light on the set. The model is lit by the quick light, the set
+// going back to its spatial lights after.
 // BW1's and BW2's turn a box by its own orientation and their games' models by name, which their
 // manifests' views give; BW2's cross takes its turn whole, without the panel's. Their viewport
 // was scaled into 640x480 on a wider window, which the overlay's layout does here.
@@ -253,6 +252,7 @@ void CInventory::renderItemModel(const SInventoryHud &hud, const SInventoryPanel
     engine::CDemonRenderer &renderer = owners.renderer;
     const common::CVector3i light_direction = set.getLightDirection();
     const int ambient = set.getAmbientBaseQuick();
+    set.setQuickLighting(true);
     panel_light_angle_ =
         common::wrappingAdd(panel_light_angle_, owners.delta_time / kLightTurnDivisor);
     set.setLightDirection(
@@ -307,6 +307,7 @@ void CInventory::renderItemModel(const SInventoryHud &hud, const SInventoryPanel
     renderer.matrixPop();
     renderer.matrixPop();
     renderer.popViewport();
+    set.setQuickLighting(false);
     set.setLightDirection(light_direction);
     set.setAmbientBaseQuick(ambient);
 }

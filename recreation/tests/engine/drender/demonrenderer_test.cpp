@@ -75,7 +75,7 @@ TEST(CDemonRenderer, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CDemonRenderer::setupCameraAndProjection),
                                  void (CDemonRenderer::*)(const common::CMatrix3x3f &)>);
     static_assert(std::is_same_v<decltype(&CDemonRenderer::copyAndTransform3DPoint),
-                                 void (CDemonRenderer::*)(common::CVector3i *)>);
+                                 void (CDemonRenderer::*)(const common::CVector3i &)>);
     static_assert(std::is_same_v<decltype(&CDemonRenderer::processCameraRelativeVertex),
                                  void (CDemonRenderer::*)(const common::CVector3f &)>);
     static_assert(

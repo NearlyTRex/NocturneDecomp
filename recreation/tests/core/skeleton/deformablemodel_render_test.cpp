@@ -171,6 +171,7 @@ TEST_F(CDeformableModelRenderTest, RotatingPutsTheLevelsVerticesInEyeSpace) {
 // Lit from in front, the level's corners facing it take the light; its cap doesn't count.
 TEST_F(CDeformableModelRenderTest, LightingTakesTheLevelsTrianglesAlone) {
     load({});
+    set_.setQuickLighting(true);
     set_.setLightDirection({.z = -kOne / 2});
     set_.setAmbientBaseQuick(100);
     vertex_buffer_[0].projected_vertex = {.transformed_x = 0, .transformed_y = 0};
@@ -297,12 +298,13 @@ TEST_F(CDeformableModelInstanceRenderTest, UnlitTheAlphaTakesTheFogUnlessKept) {
     EXPECT_EQ(alphaAfterRendering(0x80000100U), kFog);
 }
 
-// Lit, the vertices take the set's light and the alpha is left.
+// Lit, the vertices take the set's quick light and the fog.
 TEST_F(CDeformableModelInstanceRenderTest, LitTheVerticesTakeTheSetsLight) {
+    set_.setQuickLighting(true);
     set_.setAmbientBaseQuick(100);
     vertex_buffer_[0].a = 0;
     instance_.renderWithOptions(0, kTextured, true, false, render_owners_);
-    EXPECT_EQ(vertex_buffer_[0].a, 0);
+    EXPECT_EQ(vertex_buffer_[0].a, kFog);
     EXPECT_GE(vertex_buffer_[0].r, 100);
 }
 

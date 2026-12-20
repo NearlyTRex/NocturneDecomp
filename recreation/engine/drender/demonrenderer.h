@@ -81,7 +81,8 @@ public:
     // Takes the camera's rotation, and bakes the projection scale and the clip rectangle's
     // aspect into the transform, so a transformed point's x and y divide by z to the screen.
     void setupCameraAndProjection(const common::CMatrix3x3f &transform_matrix);
-    void copyAndTransform3DPoint(common::CVector3i *input_point);
+    // Puts the camera relative to a point in 24.8.
+    void copyAndTransform3DPoint(const common::CVector3i &point);
     void processCameraRelativeVertex(const common::CVector3f &world_position);
     void applyDirectTransform(common::CVector3i *position, common::CVector3i *rotation);
     // Pushes a turn by the angles in radians, then a move by the translation if there is one.
@@ -89,6 +90,10 @@ public:
                               const common::CVector3f *translation);
     void matrixPush();
     void matrixPop();
+    // Draws through another view's transform, the eye at relative_origin in 24.8 from the
+    // transforms that follow: a push first keeps the camera's.
+    void setTransform(const common::CMatrix3x3i &transform,
+                      const common::CVector3i &relative_origin);
     // The field of view in the original's units, 18 being the unit projection scale.
     void setProjectionScale(float field_of_view);
     // The projection scale as a multiple of the unit one.

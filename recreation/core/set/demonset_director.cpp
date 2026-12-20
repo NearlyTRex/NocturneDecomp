@@ -5,6 +5,7 @@
 #include "common/math/vector3i.h"
 #include "core/actor/demonactor.h"
 #include "core/box/boundingbox3d.h"
+#include "core/dcamera/cameratables.h"
 #include "core/dcamera/demoncamera.h"
 #include "core/dlight/demonlight.h"
 #include "core/dlight/dlight.h"
@@ -325,21 +326,17 @@ float CDemonSet::calculateActorVisibility(std::size_t camera_index, const CDemon
 // The last camera's spotlights get their master depths back and let them go, and the budget for
 // them starts over.
 // deferred: restoring the dynamic lights' dirty regions, with addDynamicLight
-// deferred: the full lighting mode and the directional light ratio while the background draws,
-//   and no omni or corona lights gathered yet, the coronas kept for the same camera (the decomp's
-//   windowed reswitch fix), with lightVerticies' quality modes, the spatial lights and
-//   addCoronaGlobe
-// deferred: the actors' backgrounds lit without the quality modes while the depths are taken
-//   (g_InMirrorRenderPass), with lightVerticies' quality modes
+// The actors' backgrounds are lit white, and black while the depths are taken, until the lit
+// frame, and their colours are over the light without their normals until it is drawn; no
+// light is gathered until the camera's are.
+// deferred: no corona globes gathered yet, the coronas kept for the same camera (the decomp's
+//   windowed reswitch fix), with addCoronaGlobe and addQueuedCoronaGlobe
 // The original also reset the raytrace's drawing mode, which only the editor changes.
 // Still water is drawn after the geometry in hardware, and into the lit frame after the actors.
-// deferred: the omni lights the camera sees, with the spatial lights
 // Each shown spotlight keeps its map as master depths, which the actors' backgrounds are drawn
 // into and its map takes back, before its light is precomputed; once the lit frame is drawn,
 // the actors are drawn into the spotlights' maps. Retail has no panning camera, for which the
 // original left the lights unprecomputed.
-// deferred: the normal lighting mode, no perspective reciprocal and the directional light ratio
-//   off for the lit frame, with lightVerticies' quality modes
 // deferred: the gore and fire decals in the lit frame, with CGore::renderDecals,
 //   CFireEffect::renderDecals and their decal pools' writers
 // deferred: checking the camera's or the set's reverb preset, with CSound::setReverbPreset (the
@@ -361,6 +358,10 @@ void CDemonSet::setCameraView(int index) {
         shown.light->freeMasterZBuffer();
     }
     resetRestoreMemoryAllocator(owners_.light_owners.camera.tables);
+    lighting_quality_ = ELightingQuality::kFull;
+    directional_light_ratio_ = true;
+    spotlights_.clear();
+    omni_lights_.clear();
     if (index != selected_camera_index_) {
         previous_best_camera_timer_ = kPreviousBestHold;
         previous_best_camera_index_ = selected_camera_index_;
@@ -378,7 +379,9 @@ void CDemonSet::setCameraView(int index) {
     buildDisplayList(kBackgroundDisplayListFlags);
     renderSceneGeometry(kBackgroundReach, kDrawCameraPVS);
     owners_.camera.saveZBufferScanlines();
+    lighting_black_ = true;
     renderBackgroundActors(1);
+    lighting_black_ = false;
     owners_.camera.precomputeNormals();
     owners_.camera.restoreZBufferScanlines();
     owners_.camera.loadImage(camera.getName() + ".raw");
@@ -393,7 +396,7 @@ void CDemonSet::setCameraView(int index) {
         renderBackgroundActors(1);
     }
     owners_.camera.endScene(0);
-    gatherSpotlights(static_cast<std::size_t>(index));
+    gatherCameraLights(static_cast<std::size_t>(index));
     process();
     for (const SShownSpotlight &shown : spotlights_) {
         CDemonLight &light = *shown.light;
@@ -406,8 +409,10 @@ void CDemonSet::setCameraView(int index) {
         light.restoreDirtyRegions();
         owners_.camera.precomputeLight(light, shown.bounds);
     }
+    lighting_quality_ = ELightingQuality::kNormal;
     owners_.camera.beginScene(1);
     owners_.camera.beginBackgroundScene();
+    owners_.light_owners.camera.tables.perspective_reciprocal = 0;
     if (has_sky_) {
         owners_.sky_dome.renderSkyDome(sky_texture_name_, sky_brightness_);
     }
@@ -417,6 +422,7 @@ void CDemonSet::setCameraView(int index) {
     }
     owners_.camera.endBackgroundScene(0);
     owners_.camera.endScene(0);
+    directional_light_ratio_ = false;
     renderStaticLights();
     for (CDemonActor *actor : actors_) {
         snapshotActorTransformState(*actor);

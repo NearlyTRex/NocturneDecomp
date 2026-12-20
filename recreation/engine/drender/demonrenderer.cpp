@@ -109,8 +109,7 @@ void CDemonRenderer::updateTexture(platform::SMRGLTextureBasic &texture,
     textures_.loadAndUpdateTexture(texture, palette);
 }
 
-// deferred: setting the vertex-processing flag, with 3d.c's dispatchMRGLBlockChain and
-//   transformAndBufferVertices, which read it
+// dropped: setting the vertex-processing flag, which only 3d.c's MRGL interpreter read
 // nocedit 0x0048caa0
 void CDemonRenderer::enableFaceCapture(bool enabled) {
     face_capture_enabled_ = enabled;

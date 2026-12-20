@@ -5,6 +5,7 @@
 #include "common/math/vector3f.h"
 #include "common/math/vector3i.h"
 #include "core/actor/actorset.h"
+#include "core/box/boundingbox3d.h"
 #include "core/color3i.h"
 #include "core/dcamera/fog.h"
 #include "core/dlight/demonlight.h"
@@ -143,13 +144,33 @@ public:
     // As a session ends: the master lights gone, the lights' restore memory freed and the scene
     // camera's buffers with it.
     void clearLights();
-    void setLightingParameters(common::CVector3f *position, common::UOrientationVector *orientation,
-                               common::CVector3f *aabb_min, common::CVector3f *aabb_max,
-                               common::CMatrix3x3f *rotation_matrix);
-    int calculateSpatialLighting(common::CVector3i *world_position,
-                                 common::CVector3i *surface_normal);
-    void computeLighting(common::CVector3i *world_position, common::CVector3i *surface_normal,
-                         int start_vertex_index, int vertex_count);
+    // What is lit next: its place, its turn in radians, its box about its place and its turn's
+    // matrix.
+    struct SLightingReference {
+        common::CVector3f position;
+        common::CVector3f orientation;
+        CBoundingBox3D box;
+        common::CMatrix3x3f rotation_matrix;
+    };
+    // The spatial lights are gathered again, the next time a point is lit, for what is lit next:
+    // those whose light reaches its box, or with none every light the camera sees.
+    void setLightingParameters(const std::optional<SLightingReference> &reference);
+    int calculateSpatialLighting(const common::CVector3i &world_position,
+                                 const std::optional<common::CVector3i> &surface_normal) override;
+    // The renderer's vertex at the start index lit at the point, and the count less one after it
+    // given its colour.
+    void computeLighting(const common::CVector3i &world_position,
+                         const std::optional<common::CVector3i> &surface_normal,
+                         std::size_t start_vertex_index, std::size_t vertex_count);
+    // Whether what is drawn is lit by the quick light's direction and ambient level alone, as
+    // the front end's and the panels' models are, rather than by the camera's spatial lights.
+    void setQuickLighting(bool quick_lighting);
+    [[nodiscard]] bool isQuickLighting() const;
+    // Whether what is drawn is lit as though it had no normals, by the lights' levels alone.
+    void setDisableDirectionalLighting(bool disable);
+    // The omni lights reaching what was last lit, and their colour over it.
+    [[nodiscard]] std::span<const C3DSLight *const> getLitOmniLights() const;
+    [[nodiscard]] const CColor3i &getOmniTint() const;
     // The renderer's vertex at the index lit by the omni lights at the point offset from the
     // place, grey without any.
     void computeVertexOmniLighting(const common::CVector3f &vertex_position,
@@ -161,8 +182,9 @@ public:
     // Puts each vertex into the renderer's buffer in eye space and on the screen, and turns face
     // capture off when every one is in view, then marks the screen box they reach.
     void rotateVerticies(std::span<const common::CVector3i> input_vertices);
-    // Gives the buffer's first vertex_count vertices their colour from the light direction, the
-    // ambient level and the flat colour, by the given normals or by the polygons' faces.
+    // Gives the buffer's first vertex_count vertices their colour, tinted by the flat colour, and
+    // their fog as their alpha: by the given normals turned into the world, or by the polygons'
+    // faces, or without normals when there are neither. The quick light needs normals.
     void lightVerticies(int vertex_count, std::span<const platform::SMRGLPrimitiveQuad> polygons,
                         std::span<const common::CVector3i> vertex_normals);
     // The same by a triangle list's faces; more than 4000 is fatal.
@@ -371,14 +393,36 @@ public:
     [[nodiscard]] std::span<const std::unique_ptr<CDemonLight>> getMasterLights() const;
 
 private:
-    void lightVertexColor(const common::CVector3i &surface_normal,
-                          platform::SRenderVertex &vertex) const;
+    // How lightVerticies lights while setCameraView draws the actors into the backdrop: as the
+    // lights say, or white.
+    enum class ELightingQuality : std::uint8_t { kNormal, kFull };
+    // When the spatial lights are next gathered: not until what is lit changes, for every light
+    // the camera sees, or for the lighting reference.
+    enum class ELightsDue : std::uint8_t { kNone, kAll, kForReference };
+    // The world point's colour in the vertex: by the quick light, or by the spatial lights.
+    void lightVertexColor(const common::CVector3i &world_position,
+                          const std::optional<common::CVector3i> &surface_normal,
+                          platform::SRenderVertex &vertex);
+    // The buffer's vertices' colours while the quality isn't normal.
+    void lightByQuality(std::span<platform::SRenderVertex> vertices);
+    // Each vertex lit at its world point without a normal, its alpha the fog.
+    void lightWithoutNormals(std::span<platform::SRenderVertex> vertices);
+    // Each vertex lit at its world point by its normal, its alpha the fog.
+    void lightByNormals(std::span<platform::SRenderVertex> vertices,
+                        std::span<const common::CVector3i> world_positions,
+                        std::span<const common::CVector3i> normals);
+    // The spatial lights whose light reaches what is lit, and the omni lights' colour over it.
+    void gatherVisibleLights();
+    // The lighting reference of the actor at its place and turn.
+    void setLightingParametersFor(CDemonActor &actor);
     // Each actor of the display list draws its background, opaque and tinted by its scale.
     void renderBackgroundActors(int layer_flag);
     // Fatal unless a camera is shown.
     void checkCameraSelected() const;
-    // The spotlights the camera sees, with their master lights.
-    void gatherSpotlights(std::size_t camera_index);
+    // The lights the camera sees: its spotlights, with their master lights, and its omni lights.
+    void gatherCameraLights(std::size_t camera_index);
+    // No camera's lights, nor those the last lit point was gathered for.
+    void forgetGatheredLights();
     // The display list from its far end, each renderable or transparent actor drawing that pass,
     // tinted by its scale, its bit for the pass kept while it drew something.
     void renderOpaqueActors();
@@ -535,6 +579,26 @@ private:
     bool corona_due_ = false;
     std::vector<SShownSpotlight> spotlights_;
     bool lights_on_ = true;
+    // The original's rendering_mode other than 0.
+    bool quick_lighting_ = false;
+    ELightingQuality lighting_quality_ = ELightingQuality::kNormal;
+    // While the backdrop's depths are taken, the actors are drawn black (the original's
+    // g_InMirrorRenderPass).
+    bool lighting_black_ = false;
+    // While the backdrop is drawn, each colour is over the light without the normal, so the
+    // backdrop's own lighting isn't taken twice.
+    bool directional_light_ratio_ = false;
+    bool disable_directional_lighting_ = false;
+    // The omni lights the shown camera sees, no more than kMaxOmniLights.
+    std::vector<const C3DSLight *> omni_lights_;
+    ELightsDue lights_due_ = ELightsDue::kNone;
+    SLightingReference lighting_reference_;
+    // The shown spotlights that are on and reach what is lit, and the omni lights that reach it.
+    std::vector<CDemonLight *> lit_by_spotlights_;
+    std::vector<const C3DSLight *> lit_by_omni_lights_;
+    // The omni lights' colour over what is lit, each channel 0xffff full, which the spatial
+    // lights' level is tinted by while an omni light reaches it.
+    CColor3i omni_tint_;
 };
 
 } // namespace nocturne::core

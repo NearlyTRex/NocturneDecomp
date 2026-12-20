@@ -1,5 +1,6 @@
 #include "common/error/fatalerror.h"
 #include "common/math/vector3f.h"
+#include "common/math/vector3i.h"
 #include "core/actor/collisioninfo.h"
 #include "core/actor/collisiontype.h"
 #include "core/actor/demonactor.h"
@@ -9,6 +10,7 @@
 #include "core/trigger/triggercause.h"
 #include "core/trigger/triggereventtype.h"
 #include "core/trigger/triggershape.h"
+#include "tests/mocks/core/fakeactorset.h"
 #include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/renderownersstandin.h"
 #include "tests/mocks/core/testactor.h"
@@ -366,6 +368,8 @@ struct STriggerFields {
     int cause = 0;
     const char *actor_name = "";
     const char *actor_types = "";
+    float light_min = 0.0F;
+    float light_max = 0.0F;
     float hit_points = 0.0F;
     bool pressure_plate = false;
     float test_radius = 10.0F;
@@ -385,11 +389,11 @@ protected:
         CTestFieldsArchive archive(
             trigger_, CTrigger::kType, 11,
             std::format(
-                "0\n{}\n{}\n\"on\"\n\"off\"\n{}\n\"{}\"\n\"{}\"\n0\n0\n0\n{}\n{}\n{}\n1\n{}\n"
+                "0\n{}\n{}\n\"on\"\n\"off\"\n{}\n\"{}\"\n\"{}\"\n{}\n{}\n0\n{}\n{}\n{}\n1\n{}\n"
                 "\"\"\n",
                 fields.size, fields.event_type, fields.cause, fields.actor_name, fields.actor_types,
-                fields.hit_points, fields.pressure_plate ? 1 : 0, fields.test_radius,
-                fields.shape));
+                fields.light_min, fields.light_max, fields.hit_points,
+                fields.pressure_plate ? 1 : 0, fields.test_radius, fields.shape));
         trigger_.archive(archive.get());
         ASSERT_TRUE(archive.isFinished());
         trigger_.setup();
@@ -475,17 +479,42 @@ TEST_F(CTriggerProcessTest, APressurePlateTakesTheActorAtItsFeet) {
     expectProcessRuns("on");
 }
 
-TEST_F(CTriggerProcessTest, ALightOrExplosionTriggerNearAHeroQuits) {
+TEST_F(CTriggerProcessTest, AnExplosionTriggerNearAHeroQuits) {
     place(hero_, {.x = 20.0F});
-    for (const auto &[cause, name] : {std::pair{2, "CDemonSet::calculateSpatialLighting"},
-                                      std::pair{6, "CFireEffect::getExplosionEffect"}}) {
-        read({.cause = cause});
-        expectProcessRuns("off");
-        read({.cause = cause, .test_radius = 30.0F});
-        EXPECT_THAT([&] { trigger_.process(kFrame); },
-                    ::testing::ThrowsMessage<common::CFatalError>(
-                        ::testing::StrEq(std::format("{} is not ported yet", name))));
+    read({.cause = 6});
+    expectProcessRuns("off");
+    read({.cause = 6, .test_radius = 30.0F});
+    EXPECT_THAT([&] { trigger_.process(kFrame); },
+                ::testing::ThrowsMessage<common::CFatalError>(
+                    ::testing::StrEq("CFireEffect::getExplosionEffect is not ported yet")));
+}
+
+// A light trigger near a hero is set off while the light at its box's centre, unfaced and in
+// 24.8, is between its levels, ends included; with no hero near the light isn't asked.
+TEST_F(CTriggerProcessTest, ALightTriggerNearAHeroIsSetOffBetweenItsLevels) {
+    place(hero_, {.x = 20.0F});
+    place(trigger_, {.x = 1.0F, .y = 2.0F, .z = 3.0F});
+    CFakeActorSet &set = classes_.getSet();
+    read({.cause = 2, .light_min = 0.25F, .light_max = 0.5F});
+    set.setSpatialLevel(0x8000);
+    expectProcessRuns("off");
+    EXPECT_TRUE(set.getLitPoints().empty());
+    read({.cause = 2, .light_min = 0.25F, .light_max = 0.5F, .test_radius = 30.0F});
+    for (const auto &[level, event] : {std::pair{0x3fff, "off"}, std::pair{0x4000, "on"},
+                                       std::pair{0x8000, "on"}, std::pair{0x8001, "off"}}) {
+        set.setSpatialLevel(level);
+        expectProcessRuns(event);
     }
+    ASSERT_FALSE(set.getLitPoints().empty());
+    CBoundingBox3D box;
+    trigger_.getBoundingBox(&box);
+    common::CVector3f centre{.x = (box.min.x + box.max.x) * 0.5F,
+                             .y = (box.min.y + box.max.y) * 0.5F,
+                             .z = (box.min.z + box.max.z) * 0.5F};
+    common::CVector3f world;
+    trigger_.localToWorldPoint(&world, &centre);
+    EXPECT_EQ(set.getLitPoints().back().world_position, world.toFixed8());
+    EXPECT_FALSE(set.getLitPoints().back().surface_normal.has_value());
 }
 
 // Nothing hits a trigger yet, and a cause past the editor's list sets nothing off.

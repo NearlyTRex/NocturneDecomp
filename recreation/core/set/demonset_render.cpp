@@ -89,9 +89,7 @@ void CDemonSet::renderStaticLights() {
 }
 
 // The game is never in the editor, where the original drew every actor's background as though
-// not asked for its own layer.
-// deferred: each actor's place, turn and box for the spatial lights, with setLightingParameters
-//   and calculateSpatialLighting
+// not asked for its own layer. Each actor is lit by the spatial lights reaching its box.
 // nocedit 0x0056aca0
 // bw1 0x0054eef0
 // bw2 0x0052dc10
@@ -99,6 +97,7 @@ void CDemonSet::renderStaticLights() {
 void CDemonSet::renderBackgroundActors(int layer_flag) {
     const SActorRenderOwners render_owners = getActorRenderOwners();
     for (CDemonActor *actor : sorted_render_actors_) {
+        setLightingParametersFor(*actor);
         const common::CVector3i &scale = actor->getScale();
         setFlatColor(scale.x, scale.y, scale.z);
         static_cast<void>(owners_.renderer.setRenderAlpha(kOpaqueRenderAlpha));
@@ -206,8 +205,7 @@ void CDemonSet::checkCameraSelected() const {
     }
 }
 
-// deferred: each actor's place, turn and box for the spatial lights, with setLightingParameters
-//   and calculateSpatialLighting
+// Each actor is lit by the spatial lights reaching its box.
 // deferred: each actor drawn again in each mirror, with buildMirrorList, setupMirrorRendering
 //   and restoreCameraAfterMirror
 // nocedit 0x0056cd60
@@ -219,6 +217,7 @@ void CDemonSet::renderOpaqueActors() {
     for (CDemonActor *actor : sorted_render_actors_ | std::views::reverse) {
         bool drew = false;
         if (actor->isRenderable()) {
+            setLightingParametersFor(*actor);
             const common::CVector3i &scale = actor->getScale();
             setFlatColor(scale.x, scale.y, scale.z);
             static_cast<void>(owners_.renderer.setRenderAlpha(kOpaqueRenderAlpha));
@@ -230,8 +229,7 @@ void CDemonSet::renderOpaqueActors() {
     }
 }
 
-// deferred: each actor's place, turn and box for the spatial lights, with setLightingParameters
-//   and calculateSpatialLighting
+// Each actor is lit by the spatial lights reaching its box.
 // deferred: each actor drawn again in each mirror, with buildMirrorList, setupMirrorRendering
 //   and restoreCameraAfterMirror
 // nocedit 0x0056cf00
@@ -243,6 +241,7 @@ void CDemonSet::renderTransparentActors() {
     for (CDemonActor *actor : sorted_render_actors_ | std::views::reverse) {
         bool drew = false;
         if (actor->isTransparent()) {
+            setLightingParametersFor(*actor);
             const common::CVector3i &scale = actor->getScale();
             setFlatColor(scale.x, scale.y, scale.z);
             drew = actor->renderTransparent(render_owners) != 0;

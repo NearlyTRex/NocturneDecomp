@@ -1,7 +1,11 @@
 #include "common/error/fatalerror.h"
+#include "common/math/matrix3x3f.h"
+#include "common/math/vector3f.h"
+#include "common/math/vector3i.h"
 #include "common/text/textscanner.h"
 #include "core/actor/demonactor.h"
 #include "core/actor/savetext.h"
+#include "core/color3i.h"
 #include "core/dcamera/cameratables.h"
 #include "core/dcamera/demoncamera.h"
 #include "core/dcamera/fog.h"
@@ -19,6 +23,7 @@
 #include "core/weather/weathertype.h"
 #include "engine/drender/demonrenderer.h"
 #include "platform/mrgltexturebasic.h"
+#include "platform/rendervertex.h"
 #include "tests/mocks/core/geofile.h"
 #include "tests/mocks/core/setfilefixture.h"
 #include "tests/mocks/core/setparts.h"
@@ -32,7 +37,9 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <cstdlib>
 #include <format>
+#include <optional>
 #include <span>
 #include <string>
 #include <string_view>
@@ -524,6 +531,260 @@ TEST_F(CDemonSetAssetsTest, AMissingWaterFrameIsFatal) {
     EXPECT_THAT([this] { set_.loadAssets(); },
                 ThrowsMessage<common::CFatalError>(::testing::StartsWith(
                     "CTextureCache::load - Bad texture length : WATER15.RAW")));
+}
+
+const common::CMatrix3x3f kUnturned{.m = {common::CVector3f{.x = 1.0F},
+                                          common::CVector3f{.y = 1.0F},
+                                          common::CVector3f{.z = 1.0F}}};
+
+// A point lit is lit by the shown spotlights that are on, gathered once for what is lit: with no
+// reference every one, and for one those that see its box.
+TEST_F(CDemonSetSpotlightTest, APointIsLitByTheShownSpotlightsThatAreOn) {
+    set_.setCameraView(0);
+    const common::CVector3i point{.x = 0x100, .y = 0x200, .z = 0x1000};
+    const common::CVector3i normal{.z = -0x10000};
+    const auto levelOf = [&point, &normal](CDemonLight &light) {
+        return CDemonCamera::calculateAttenuatedDirectionalLight(point, light, normal);
+    };
+    set_.setLightingParameters(std::nullopt);
+    EXPECT_EQ(set_.calculateSpatialLighting(point, normal),
+              levelOf(master(0)) + levelOf(master(2)));
+    master(2).setLightEnabled(false);
+    EXPECT_EQ(set_.calculateSpatialLighting(point, normal),
+              levelOf(master(0)) + levelOf(master(2)));
+    set_.setLightingParameters(std::nullopt);
+    EXPECT_EQ(set_.calculateSpatialLighting(point, normal), levelOf(master(0)));
+    master(2).setLightEnabled(true);
+    const CDemonSet::SLightingReference reference{
+        .position = {.x = 1.0F, .y = 2.0F, .z = 10.0F},
+        .orientation = {},
+        .box = {.min = {.x = -1.0F, .y = -1.0F, .z = -1.0F},
+                .max = {.x = 1.0F, .y = 1.0F, .z = 1.0F}},
+        .rotation_matrix = kUnturned};
+    set_.setLightingParameters(reference);
+    int seen = 0;
+    for (const std::size_t index : {std::size_t{0}, std::size_t{2}}) {
+        if (master(index).isBoundingBoxVisible(reference.position, reference.orientation,
+                                               reference.box)) {
+            seen += levelOf(master(index));
+        }
+    }
+    EXPECT_EQ(set_.calculateSpatialLighting(point, normal), seen);
+}
+
+// For a box, a spotlight that is off, or that doesn't see the box, adds nothing.
+TEST_F(CDemonSetSpotlightTest, ForABoxASpotlightOffOrNotSeeingItAddsNothing) {
+    set_.setCameraView(0);
+    const common::CVector3i point{.x = 0x100, .y = 0x200, .z = 0x1000};
+    const common::CVector3i normal{.z = -0x10000};
+    const auto referenceAt = [](float z) {
+        return CDemonSet::SLightingReference{.position = {.x = 1.0F, .y = 2.0F, .z = z},
+                                             .orientation = {},
+                                             .box = {.min = {.x = -1.0F, .y = -1.0F, .z = -1.0F},
+                                                     .max = {.x = 1.0F, .y = 1.0F, .z = 1.0F}},
+                                             .rotation_matrix = kUnturned};
+    };
+    // A box each light sees, and one ahead or behind them that neither does.
+    std::optional<CDemonSet::SLightingReference> seen_by_both;
+    std::optional<CDemonSet::SLightingReference> seen_by_neither;
+    for (const float z : {-1000.0F, -100.0F, -10.0F, 10.0F, 100.0F, 1000.0F}) {
+        const CDemonSet::SLightingReference reference = referenceAt(z);
+        const auto sees = [&reference](CDemonLight &light) {
+            return light.isBoundingBoxVisible(reference.position, reference.orientation,
+                                              reference.box);
+        };
+        if (sees(master(0)) && sees(master(2))) {
+            seen_by_both = reference;
+        } else if (!sees(master(0)) && !sees(master(2))) {
+            seen_by_neither = reference;
+        }
+    }
+    ASSERT_TRUE(seen_by_both.has_value());
+    ASSERT_TRUE(seen_by_neither.has_value());
+    set_.setLightingParameters(seen_by_neither);
+    EXPECT_EQ(set_.calculateSpatialLighting(point, normal), 0);
+    master(0).setLightEnabled(false);
+    master(2).setLightEnabled(false);
+    set_.setLightingParameters(seen_by_both);
+    EXPECT_EQ(set_.calculateSpatialLighting(point, normal), 0);
+}
+
+// A shown camera seeing two omni lights of three: one with a reach of 4 at the origin, in the
+// colour given, and one with no reach at (10, 0, 0), half red, a quarter green and full blue.
+class CDemonSetOmniLightTest : public CDemonSetInitSceneTest {
+protected:
+    CDemonSetOmniLightTest() {
+        givenFile("data\\pier.geo", geoFile(CDemonRaytrace::kGeoFileFormatVersion,
+                                            {.x = 1, .y = 1, .z = 1}, {SGeoCube{}}));
+    }
+
+    static std::string omni(const std::string &name, std::string_view place,
+                            std::string_view colour) {
+        std::string text = lightText(name, 1);
+        text.replace(text.find("1,2,3"), std::string_view("1,2,3").size(), place);
+        text.replace(text.find("0.5,0.6,0.7,10,4"), std::string_view("0.5,0.6,0.7,10,4").size(),
+                     colour);
+        text.replace(text.find("visible\n0\n"), std::string_view("visible\n0\n").size(),
+                     "visible\n1\n0,2,300,4,200\n");
+        return text;
+    }
+
+    void show(std::string_view reaching_colour) {
+        load({.lights = "3\n" + omni("Near", "0,0,0", std::format("{},10,4", reaching_colour)) +
+                        omni("Sun", "10,0,0", "128,64,300,10,0") + lightText("Unseen", 1),
+              .cameras = "1\n" + cameraText("Door"),
+              .pvs = "1\n\t0\n"});
+        set_parts_.camera->init(480);
+        set_.setCameraView(0);
+    }
+
+    // A point at the place, its box the point alone.
+    void litAt(float x) {
+        set_.setLightingParameters(
+            CDemonSet::SLightingReference{.position = {.x = x, .y = 0.0F, .z = 0.0F},
+                                          .orientation = {},
+                                          .box = {},
+                                          .rotation_matrix = kUnturned});
+        static_cast<void>(set_.calculateSpatialLighting({}, std::nullopt));
+    }
+
+    [[nodiscard]] platform::SRenderVertex omniLitAt(float x) {
+        set_.computeVertexOmniLighting({.x = x, .y = 0.0F, .z = 0.0F}, {.x = 1.0F}, 3);
+        return vertex_buffer_[3];
+    }
+};
+
+// Each omni light the camera sees adds its colour, less with the distance out to its reach, to
+// 255 a channel; one with no reach adds nothing.
+TEST_F(CDemonSetOmniLightTest, AVertexIsLitByTheOmniLightsTheCameraSees) {
+    show("100,150,400");
+    const platform::SRenderVertex near = omniLitAt(0.0F);
+    EXPECT_EQ(near.r, 75 << 8);
+    EXPECT_EQ(near.g, 112 << 8);
+    EXPECT_EQ(near.b, 255 << 8);
+    EXPECT_EQ(omniLitAt(1.0F).b, 200 << 8);
+    EXPECT_EQ(omniLitAt(5.0F).r, 0);
+}
+
+// The omni lights whose reach takes in the box tint it: one with no reach by its colour, and
+// with none such two thirds, and each with a reach adding its colour less with the distance to
+// the box's far corner, by four thirds at the light; every channel at most 0xffff.
+TEST_F(CDemonSetOmniLightTest, TheOmniLightsReachingTheBoxTintIt) {
+    show("3,0,300");
+    litAt(10.0F);
+    ASSERT_EQ(set_.getLitOmniLights().size(), 1U);
+    EXPECT_EQ(set_.getLitOmniLights()[0]->getName(), "Sun");
+    EXPECT_EQ(set_.getOmniTint(), (CColor3i{.r = 0x8000, .g = 0x4000, .b = 0xffff}));
+    litAt(2.0F);
+    ASSERT_EQ(set_.getLitOmniLights().size(), 1U);
+    EXPECT_EQ(set_.getLitOmniLights()[0]->getName(), "Near");
+    EXPECT_EQ(set_.getOmniTint(), (CColor3i{.r = 0xaaaa + 511, .g = 0xaaaa, .b = 0xffff}));
+    litAt(5.0F);
+    EXPECT_TRUE(set_.getLitOmniLights().empty());
+    set_.setLightingParameters(std::nullopt);
+    static_cast<void>(set_.calculateSpatialLighting({}, std::nullopt));
+    EXPECT_EQ(set_.getLitOmniLights().size(), 2U);
+    EXPECT_EQ(set_.getOmniTint(), (CColor3i{.r = 0xaaaa + 511, .g = 0xaaaa, .b = 0xffff}));
+}
+
+// The omni lights reaching what is lit tint the spotlights' level channel by channel: under the
+// sun's half red, quarter green and full blue, blue comes out brightest and green dimmest.
+TEST_F(CDemonSetOmniLightTest, TheOmniTintColoursTheSpotlightsLevel) {
+    std::string lamp = lightText("Lamp", 0);
+    lamp.replace(lamp.find("visible\n0\n"), std::string_view("visible\n0\n").size(),
+                 "visible\n1\n0,2,300,4,200\n");
+    load({.lights = "2\n" + lamp + omni("Sun", "10,0,0", "128,64,300,10,0"),
+          .cameras = "1\n" + cameraText("Door"),
+          .pvs = "1\n\t0\n"});
+    set_.initScene();
+    set_parts_.camera->init(480);
+    set_.setCameraView(0);
+    set_.setGamma(0x10000);
+    // No coronas' glow, which would add to every channel alike.
+    set_parts_.camera->setEffectIntensity(0.0F);
+    // A box taking in the sun and every point searched: with no box the tint isn't worked out.
+    constexpr float kReach = 200.0F;
+    set_.setLightingParameters(
+        CDemonSet::SLightingReference{.position = {},
+                                      .orientation = {},
+                                      .box = {.min = {.x = -kReach, .y = -kReach, .z = -kReach},
+                                              .max = {.x = kReach, .y = kReach, .z = kReach}},
+                                      .rotation_matrix = kUnturned});
+    // The point the lamp lights nearest half of full, searched for around it in steps of 10
+    // world units, so that no channel is lit past full or tinted down to nothing.
+    constexpr int kHalf = 0x8000;
+    std::optional<common::CVector3i> lit;
+    int nearest = 0;
+    constexpr int kStep = 10 * 256;
+    for (int x = -10; x <= 10; ++x) {
+        for (int y = -10; y <= 10; ++y) {
+            for (int z = -10; z <= 10; ++z) {
+                const common::CVector3i point{.x = x * kStep, .y = y * kStep, .z = z * kStep};
+                const int level = set_.calculateSpatialLighting(point, std::nullopt);
+                if (level > 0 && (!lit || std::abs(level - kHalf) < std::abs(nearest - kHalf))) {
+                    lit = point;
+                    nearest = level;
+                }
+            }
+        }
+    }
+    ASSERT_TRUE(lit.has_value());
+    ASSERT_EQ(set_.getLitOmniLights().size(), 1U);
+    ASSERT_EQ(set_.getOmniTint(), (CColor3i{.r = 0x8000, .g = 0x4000, .b = 0xffff}));
+    // The lamp is dim here; scaling every channel sixteen times keeps them apart through the
+    // gamma table's steps.
+    constexpr int kSixteenTimes = 16 << 16;
+    set_.setFlatColor(kSixteenTimes, kSixteenTimes, kSixteenTimes);
+    set_.computeLighting(*lit, std::nullopt, 0, 1);
+    EXPECT_GT(vertex_buffer_[0].b, vertex_buffer_[0].r);
+    EXPECT_GT(vertex_buffer_[0].r, vertex_buffer_[0].g);
+}
+
+// An omni light past the box's far side, or level with it but above or beside it, reaches none
+// of it.
+TEST_F(CDemonSetOmniLightTest, AnOmniLightPastTheBoxOnAnyAxisLightsNothing) {
+    show("3,0,300");
+    litAt(-5.0F);
+    EXPECT_TRUE(set_.getLitOmniLights().empty());
+    set_.setLightingParameters(
+        CDemonSet::SLightingReference{.position = {.x = 0.0F, .y = 10.0F, .z = 0.0F},
+                                      .orientation = {},
+                                      .box = {},
+                                      .rotation_matrix = kUnturned});
+    static_cast<void>(set_.calculateSpatialLighting({}, std::nullopt));
+    EXPECT_TRUE(set_.getLitOmniLights().empty());
+    set_.setLightingParameters(
+        CDemonSet::SLightingReference{.position = {.x = 10.0F, .y = 0.0F, .z = 10.0F},
+                                      .orientation = {},
+                                      .box = {},
+                                      .rotation_matrix = kUnturned});
+    static_cast<void>(set_.calculateSpatialLighting({}, std::nullopt));
+    EXPECT_TRUE(set_.getLitOmniLights().empty());
+}
+
+// An omni light reaching the box, but not its far corner, adds none of its colour.
+TEST_F(CDemonSetOmniLightTest, AnOmniLightShortOfTheFarCornerAddsNothing) {
+    show("3,0,300");
+    set_.setLightingParameters(CDemonSet::SLightingReference{
+        .position = {.x = 3.0F, .y = 0.0F, .z = 0.0F},
+        .orientation = {},
+        .box = {.min = {.x = 0.0F, .y = 0.0F, .z = 0.0F}, .max = {.x = 2.0F, .y = 0.0F, .z = 0.0F}},
+        .rotation_matrix = kUnturned});
+    static_cast<void>(set_.calculateSpatialLighting({}, std::nullopt));
+    ASSERT_EQ(set_.getLitOmniLights().size(), 1U);
+    EXPECT_EQ(set_.getOmniTint(), (CColor3i{.r = 0xaaaa, .g = 0xaaaa, .b = 0xaaaa}));
+}
+
+TEST_F(CDemonSetOmniLightTest, MoreThan199OmniLightsSeenIsFatal) {
+    std::string lights = "200\n";
+    for (int i = 0; i < 200; ++i) {
+        lights += omni("Omni", "0,0,0", "1,1,1,10,4");
+    }
+    load({.lights = lights, .cameras = "1\n" + cameraText("Door"), .pvs = "1\n\t0\n"});
+    set_parts_.camera->init(480);
+    EXPECT_THAT([this] { set_.setCameraView(0); },
+                ::testing::ThrowsMessage<common::CFatalError>(
+                    ::testing::StrEq("CDemonSet::setCameraView - Too many omni lights")));
 }
 
 } // namespace

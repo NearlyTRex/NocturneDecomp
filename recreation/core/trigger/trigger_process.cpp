@@ -20,6 +20,7 @@
 
 #include <algorithm>
 #include <format>
+#include <optional>
 #include <span>
 #include <utility>
 
@@ -32,6 +33,9 @@ constexpr int kOn = 1;
 // A cylinder's floor is the ellipse inside its box: a point is on it while x^2 + z^2 is within a
 // quarter of the width times the depth.
 constexpr double kEllipseScale = 0.25;
+constexpr float kHalf = 0.5F;
+// A light trigger's levels are fractions of full light, 0x10000 in the spatial lights' level.
+constexpr double kFullLight = 65536.0;
 
 // The first of the actors the test holds for, or null.
 template <typename Actor, typename Test>
@@ -45,8 +49,8 @@ Actor *findFirst(std::span<Actor *const> actors, Test test) {
 // The cause is tested, the event type turns it into the state, and the on or off event runs every
 // frame. The original kept the actor it found by name even once that actor was deleted; it is
 // found each frame. It also took its own box unused, and nocedit checked that actor's pointers.
-// deferred: a light trigger set off while the light at its box's centre, near a hero, is between
-//   its levels, with CDemonSet::calculateSpatialLighting
+// A light trigger near a hero is set off while the spatial lights at its box's centre are between
+// its levels, unfaced.
 // deferred: an explosion trigger set off by an explosion reaching its box's diagonal, near a
 //   hero (BW3 passing it one argument more), with CFireEffect::getExplosionEffect
 // deferred: a damage trigger's cooldown running down by the frame's time to 0, with
@@ -80,10 +84,7 @@ bool CTrigger::isSetOff() {
     case ETriggerCause::kActor:
         return isSetOffByNamedActor();
     case ETriggerCause::kLight:
-        if (isAnyHeroNear()) {
-            quitNotPorted("CDemonSet", "calculateSpatialLighting");
-        }
-        return false;
+        return isAnyHeroNear() && isLitBetweenLevels();
     case ETriggerCause::kActionButton:
     case ETriggerCause::kBullet:
     case ETriggerCause::kLaser:
@@ -106,6 +107,18 @@ bool CTrigger::isSetOff() {
 bool CTrigger::isAnyHeroNear() const {
     return isAnyHeroWithinRadius(classes_.getMission().getHeroes(), getLocation().position,
                                  test_radius_);
+}
+
+bool CTrigger::isLitBetweenLevels() {
+    CBoundingBox3D box;
+    getBoundingBox(&box);
+    common::CVector3f centre{.x = (box.min.x + box.max.x) * kHalf,
+                             .y = (box.min.y + box.max.y) * kHalf,
+                             .z = (box.min.z + box.max.z) * kHalf};
+    common::CVector3f world;
+    localToWorldPoint(&world, &centre);
+    const double level = getSet().calculateSpatialLighting(world.toFixed8(), std::nullopt);
+    return double{light_min_} * kFullLight <= level && level <= double{light_max_} * kFullLight;
 }
 
 bool CTrigger::isSetOffByHero() {

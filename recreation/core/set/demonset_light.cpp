@@ -1,5 +1,6 @@
 #include "common/error/error.h"
 #include "common/math/fixed.h"
+#include "common/math/matrix3x3i.h"
 #include "common/math/vector3f.h"
 #include "common/math/vector3i.h"
 #include "common/text/ascii.h"
@@ -11,6 +12,7 @@
 #include "core/set/set.h"
 #include "engine/2d/2d.h"
 #include "engine/drender/demonrenderer.h"
+#include "engine/matrix/matrix.h"
 #include "engine/special/special.h"
 #include "platform/inputface.h"
 #include "platform/mrglprimitivequad.h"
@@ -41,9 +43,13 @@ using platform::SRenderVertex;
 // A normal's length in the fixed point the lighting dots it in.
 constexpr double kUnitNormal = 65535.0;
 constexpr int kBrightest = 0xffff;
-// Without omni lights a vertex is grey, each channel 128 of 255.
-constexpr int kUnlitOmniLevel = 128;
-constexpr int kOmniLevelShift = 8;
+// The most of the coronas' glow a surface takes by how it faces the camera.
+constexpr int kMaxCoronaGlow = 0x1000;
+// The largest whole part of a colour over the light without the normal.
+constexpr std::uint32_t kMaxRatioWhole = 0x7fff;
+constexpr unsigned kFixedShift = 16;
+constexpr unsigned kSignShift = 31;
+constexpr unsigned kWordBits = 32;
 // The screen's positions are 16.16.
 constexpr int kScreenFractionBits = 16;
 // The most triangles a packed list's normals have room for.
@@ -103,31 +109,76 @@ struct SFaceCorners {
     std::size_t count = 0;
 };
 
-// Each of the first `count` vertices' normal: the faces' normals it is a corner of, summed, in
-// world space.
-std::vector<CVector3i> getVertexNormals(std::span<const SRenderVertex> buffer, std::size_t count,
-                                        std::span<const SFaceCorners> faces,
-                                        const engine::CMatrix &matrix) {
-    std::vector<CVector3i> world(count);
-    for (std::size_t i = 0; i < count; ++i) {
-        const platform::SProjectedVertex &point = buffer[i].projected_vertex;
-        world[i] = transformToWorldSpace(
-            {.x = point.transformed_x, .y = point.transformed_y, .z = point.transformed_z}, matrix);
+// The vertex's place in the world, back from its eye-space place.
+CVector3i getWorldPosition(const SRenderVertex &vertex, const engine::CMatrix &matrix) {
+    const platform::SProjectedVertex &point = vertex.projected_vertex;
+    return transformToWorldSpace(
+        {.x = point.transformed_x, .y = point.transformed_y, .z = point.transformed_z}, matrix);
+}
+
+std::vector<CVector3i> getWorldPositions(std::span<const SRenderVertex> vertices,
+                                         const engine::CMatrix &matrix) {
+    std::vector<CVector3i> world;
+    world.reserve(vertices.size());
+    for (const SRenderVertex &vertex : vertices) {
+        world.push_back(getWorldPosition(vertex, matrix));
     }
+    return world;
+}
+
+// The vector through the matrix's columns, each product's 16.16 kept apart as SHRD leaves it.
+CVector3i turnByColumns(const common::CMatrix3x3i &matrix, const CVector3i &vector) {
+    const auto column = [&](int CVector3i::*axis) {
+        return wrappingAdd(wrappingAdd(common::fixedMultiply(matrix.m[0].*axis, vector.x),
+                                       common::fixedMultiply(matrix.m[1].*axis, vector.y)),
+                           common::fixedMultiply(matrix.m[2].*axis, vector.z));
+    };
+    return {.x = column(&CVector3i::x), .y = column(&CVector3i::y), .z = column(&CVector3i::z)};
+}
+
+// A model's normal turned into the world: through the model's transform into the eye, and back
+// out by the camera's inverse.
+CVector3i turnToWorld(const CVector3i &normal, const engine::CMatrix &matrix) {
+    return turnByColumns(matrix.getInverseMatrix(),
+                         turnByColumns(matrix.getTransformMatrix(), normal));
+}
+
+// The first `count` vertices' places in the world, and each one's normal: the faces' normals it
+// is a corner of, summed, in world space.
+struct SVertexNormals {
+    std::vector<CVector3i> world;
+    std::vector<CVector3i> normals;
+};
+
+SVertexNormals getVertexNormals(std::span<const SRenderVertex> buffer, std::size_t count,
+                                std::span<const SFaceCorners> faces,
+                                const engine::CMatrix &matrix) {
+    SVertexNormals lit{.world = getWorldPositions(buffer.first(count), matrix), .normals = {}};
     std::vector<CVector3f> sums(count);
     for (const SFaceCorners &face : faces) {
-        const CVector3f normal =
-            getFaceNormal(world[face.corner[0]], world[face.corner[1]], world[face.corner[2]]);
+        const CVector3f normal = getFaceNormal(lit.world[face.corner[0]], lit.world[face.corner[1]],
+                                               lit.world[face.corner[2]]);
         for (std::size_t i = 0; i < face.count; ++i) {
             addTo(sums[face.corner.at(i)], normal);
         }
     }
-    std::vector<CVector3i> normals;
-    normals.reserve(count);
+    lit.normals.reserve(count);
     for (const CVector3f &sum : sums) {
-        normals.push_back(toUnitNormal(sum));
+        lit.normals.push_back(toUnitNormal(sum));
     }
-    return normals;
+    return lit;
+}
+
+// The colour over the level in 16.16, as the original divided it: the magnitude's whole part
+// capped, its fraction from the remainder, and the sign put back by flipping the bits.
+int divideByLevel(int colour, int level) {
+    const std::uint32_t sign = static_cast<std::uint32_t>(colour) >> kSignShift == 0 ? 0U : ~0U;
+    const std::uint32_t magnitude = static_cast<std::uint32_t>(colour) ^ sign;
+    const auto divisor = static_cast<std::uint32_t>(level);
+    const std::uint32_t whole = std::min(magnitude / divisor, kMaxRatioWhole);
+    const auto fraction = static_cast<std::uint32_t>(
+        ((std::uint64_t{magnitude % divisor} << kWordBits) / divisor) >> kFixedShift);
+    return static_cast<int>(((whole << kFixedShift) | fraction) ^ sign);
 }
 
 [[nodiscard]] bool isSpotlightNamed(const C3DSLight &light, std::string_view light_name) {
@@ -211,13 +262,10 @@ void CDemonSet::pushScreenBoundsToCamera(int vertex_count) const {
 
 // The original used the polygons' planes as scratch space for the face normals, as floats.
 // Nothing reads them as planes: every caller draws them with plane culling off or zeroes them.
-// deferred: lighting by the spatial lights while rendering_mode is 0, the given normals turned
-//   by the camera first, with the scene's lights
-// deferred: the quality modes' lighting, with setCameraView and the actors that set
-//   lighting_quality_mode
+// Nothing sets the original's third quality mode, which lit by full light and the flat colour.
+// deferred: the quality modes the actors set, the flat colour alone for CGargoyle::renderOpaque
+//   and full light for CMuzzleFlash::render, with those renders and a flat colour mode
 // deferred: the cached mirror colour, with cacheMirrorLighting
-// deferred: lighting without the directional light, with the actors that set
-//   disable_directional_lighting
 // deferred: skipping small normals' normalisation while skip_normal_normalization is set, with
 //   CSvetlana::renderOpaque
 // deferred: packed quad face lists, with the callers that pass them
@@ -234,17 +282,31 @@ void CDemonSet::lightVerticies(int vertex_count,
         return;
     }
     const auto count = static_cast<std::size_t>(vertex_count);
+    const std::span<SRenderVertex> vertices = buffer.first(count);
+    if (lighting_quality_ != ELightingQuality::kNormal) {
+        lightByQuality(vertices);
+        return;
+    }
+    if (disable_directional_lighting_) {
+        lightWithoutNormals(vertices);
+        return;
+    }
     if (!vertex_normals.empty()) {
-        for (std::size_t i = 0; i < count; ++i) {
-            lightVertexColor(vertex_normals[i], buffer[i]);
+        // The quick light takes the normals as they are, and needs no places.
+        std::vector<CVector3i> world(count);
+        const std::span<const CVector3i> given = vertex_normals.first(count);
+        std::vector<CVector3i> normals(given.begin(), given.end());
+        if (!quick_lighting_) {
+            world = getWorldPositions(vertices, owners_.matrix);
+            for (CVector3i &normal : normals) {
+                normal = turnToWorld(normal, owners_.matrix);
+            }
         }
+        lightByNormals(vertices, world, normals);
         return;
     }
     if (polygons.empty()) {
-        if (count > 0) {
-            common::displayErrorAndQuit(
-                "CDemonSet::lightVertexColor - Quick light mode with no normal");
-        }
+        lightWithoutNormals(vertices);
         return;
     }
     std::vector<SFaceCorners> faces;
@@ -257,10 +319,8 @@ void CDemonSet::lightVerticies(int vertex_count,
         }
         faces.push_back(face);
     }
-    const std::vector<CVector3i> normals = getVertexNormals(buffer, count, faces, owners_.matrix);
-    for (std::size_t i = 0; i < count; ++i) {
-        lightVertexColor(normals[i], buffer[i]);
-    }
+    const SVertexNormals lit = getVertexNormals(buffer, count, faces, owners_.matrix);
+    lightByNormals(vertices, lit.world, lit.normals);
 }
 
 // The triangle list's branch of the function above, for a skinned model's packed triangles,
@@ -275,11 +335,13 @@ void CDemonSet::lightVerticies(int vertex_count, std::span<const platform::SInpu
         return;
     }
     const auto count = static_cast<std::size_t>(vertex_count);
-    if (faces.empty()) {
-        if (count > 0) {
-            common::displayErrorAndQuit(
-                "CDemonSet::lightVertexColor - Quick light mode with no normal");
-        }
+    const std::span<SRenderVertex> vertices = buffer.first(count);
+    if (lighting_quality_ != ELightingQuality::kNormal) {
+        lightByQuality(vertices);
+        return;
+    }
+    if (disable_directional_lighting_ || faces.empty()) {
+        lightWithoutNormals(vertices);
         return;
     }
     if (faces.size() > kMaxPackedFaces) {
@@ -293,43 +355,106 @@ void CDemonSet::lightVerticies(int vertex_count, std::span<const platform::SInpu
             {.corner = {indices.vertex_index_0, indices.vertex_index_1, indices.vertex_index_2, 0},
              .count = 3});
     }
-    const std::vector<CVector3i> normals = getVertexNormals(buffer, count, corners, owners_.matrix);
-    for (std::size_t i = 0; i < count; ++i) {
-        lightVertexColor(normals[i], buffer[i]);
+    const SVertexNormals lit = getVertexNormals(buffer, count, corners, owners_.matrix);
+    lightByNormals(vertices, lit.world, lit.normals);
+}
+
+// While the backdrop's depths are taken every vertex is black; otherwise white. The fog is
+// cleared with the alpha.
+void CDemonSet::lightByQuality(std::span<SRenderVertex> vertices) {
+    const int level = lighting_black_ ? 0 : kBrightest;
+    for (SRenderVertex &vertex : vertices) {
+        vertex.r = level;
+        vertex.g = level;
+        vertex.b = level;
+        vertex.a = 0;
+    }
+    owners_.light_owners.camera.tables.perspective_reciprocal = 0;
+}
+
+void CDemonSet::lightWithoutNormals(std::span<SRenderVertex> vertices) {
+    for (SRenderVertex &vertex : vertices) {
+        lightVertexColor(getWorldPosition(vertex, owners_.matrix), std::nullopt, vertex);
+        vertex.a = owners_.light_owners.camera.tables.perspective_reciprocal;
     }
 }
 
-// deferred: the perspective reciprocal as the alpha, 0 until set, with the scene camera's
-//   perspective setup
-// deferred: the spatial lighting outside quick light, with the scene's lights and
-//   CDemonSet::calculateSpatialLighting
+void CDemonSet::lightByNormals(std::span<SRenderVertex> vertices,
+                               std::span<const CVector3i> world_positions,
+                               std::span<const CVector3i> normals) {
+    for (std::size_t i = 0; i < vertices.size(); ++i) {
+        lightVertexColor(world_positions[i], normals[i], vertices[i]);
+        vertices[i].a = owners_.light_owners.camera.tables.perspective_reciprocal;
+    }
+}
+
+// Outside the quick light, the spatial lights' level gains the coronas' glow on a surface facing
+// the camera's side of the set, and is tinted by the omni lights reaching what is lit, or else
+// takes the coronas' glow whole; while the backdrop is drawn each colour is taken over the
+// light without the normal. The level picks its gamma-corrected value, black until a gamma is
+// set as the original's table was. The original read before its table for a level below none,
+// which is none here.
 // nocedit 0x0056ddb0
 // bw1 0x00552710
 // bw2 0x00531460
 // bw3 0x005380a0
-void CDemonSet::lightVertexColor(const CVector3i &surface_normal, SRenderVertex &vertex) const {
-    const int facing = wrappingSubtract(
-        0, wrappingAdd(wrappingAdd(common::fixedMultiply(light_direction_.x, surface_normal.x),
-                                   common::fixedMultiply(light_direction_.y, surface_normal.y)),
-                       common::fixedMultiply(light_direction_.z, surface_normal.z)));
-    const int level = std::min(wrappingAdd(std::max(facing, 0), ambient_base_quick_), kBrightest);
-    vertex.r = common::fixedMultiply(flat_color_.r, level);
-    vertex.g = common::fixedMultiply(flat_color_.g, level);
-    vertex.b = common::fixedMultiply(flat_color_.b, level);
-    vertex.a = 0;
-}
-
-// The original's 0 to 255 per channel, in the vertex's 8.8.
-// deferred: each omni light the camera sees adding its colour, less with its distance out to its
-//   reach and each channel up to 255, with the spatial lights
-// nocedit 0x0056e3e0
-void CDemonSet::computeVertexOmniLighting(const common::CVector3f & /*vertex_position*/,
-                                          const common::CVector3f & /*position_offset*/,
-                                          std::size_t vertex_index) const {
-    SRenderVertex &vertex = owners_.renderer.getVertexBuffer()[vertex_index];
-    vertex.r = kUnlitOmniLevel << kOmniLevelShift;
-    vertex.g = kUnlitOmniLevel << kOmniLevelShift;
-    vertex.b = kUnlitOmniLevel << kOmniLevelShift;
+void CDemonSet::lightVertexColor(const CVector3i &world_position,
+                                 const std::optional<CVector3i> &surface_normal,
+                                 SRenderVertex &vertex) {
+    if (quick_lighting_) {
+        if (!surface_normal) {
+            common::displayErrorAndQuit(
+                "CDemonSet::lightVertexColor - Quick light mode with no normal");
+        }
+        const int facing = wrappingSubtract(
+            0,
+            wrappingAdd(wrappingAdd(common::fixedMultiply(light_direction_.x, surface_normal->x),
+                                    common::fixedMultiply(light_direction_.y, surface_normal->y)),
+                        common::fixedMultiply(light_direction_.z, surface_normal->z)));
+        const int level =
+            std::min(wrappingAdd(std::max(facing, 0), ambient_base_quick_), kBrightest);
+        vertex.r = common::fixedMultiply(flat_color_.r, level);
+        vertex.g = common::fixedMultiply(flat_color_.g, level);
+        vertex.b = common::fixedMultiply(flat_color_.b, level);
+        vertex.a = owners_.light_owners.camera.tables.perspective_reciprocal;
+        return;
+    }
+    int level = calculateSpatialLighting(world_position, surface_normal);
+    const int glow = owners_.camera.getCoronaBlendFactor();
+    if (glow > 0 && surface_normal) {
+        const int facing_glow = std::min(glow, kMaxCoronaGlow);
+        const CVector3i origin = owners_.matrix.getCameraOrigin();
+        const int across = common::fixedMultiply(facing_glow, surface_normal->x);
+        const int along = common::fixedMultiply(facing_glow, surface_normal->z);
+        level = wrappingAdd(level, origin.x < 0 ? wrappingSubtract(0, across) : across);
+        level = wrappingAdd(level, origin.z < 0 ? wrappingSubtract(0, along) : along);
+        level = std::max(level, 0);
+    }
+    const auto tinted = [&](int tint) {
+        return wrappingAdd(common::fixedMultiply(level, tint), glow);
+    };
+    const bool omni_lit = !lit_by_omni_lights_.empty();
+    const int lit = wrappingAdd(level, glow);
+    std::array<int, 3> colour{
+        common::fixedMultiply(omni_lit ? tinted(omni_tint_.r) : lit, flat_color_.r),
+        common::fixedMultiply(omni_lit ? tinted(omni_tint_.g) : lit, flat_color_.g),
+        common::fixedMultiply(omni_lit ? tinted(omni_tint_.b) : lit, flat_color_.b)};
+    if (directional_light_ratio_) {
+        const int unfaced =
+            wrappingAdd(calculateSpatialLighting(world_position, std::nullopt), glow);
+        if (unfaced > 0) {
+            for (int &channel : colour) {
+                channel = divideByLevel(channel, unfaced);
+            }
+        }
+    }
+    const auto value = [this](int channel) {
+        const auto index = static_cast<std::size_t>(std::clamp(channel, 0, kBrightest));
+        return index < intensity_to_value_.size() ? intensity_to_value_[index] : 0;
+    };
+    vertex.r = value(colour[0]);
+    vertex.g = value(colour[1]);
+    vertex.b = value(colour[2]);
 }
 
 // nocedit 0x00570f10

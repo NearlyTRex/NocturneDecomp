@@ -32,6 +32,8 @@ constexpr int kIntensityScale = 0x10000;
 constexpr int kMinIntensityValue = 0x100;
 // The most spotlights a scene can light.
 constexpr std::size_t kMaxMasterLights = 96;
+// The most omni lights a camera may see.
+constexpr std::size_t kMaxOmniLights = 199;
 // How far out a master light's shadow map takes the set's geometry: everything.
 constexpr float kShadowMapReach = 9999.9F;
 // A light whose name starts so is the moon, seen only from outside the virtual director boxes.
@@ -40,10 +42,11 @@ constexpr std::string_view kMoonPrefix = "moon";
 } // namespace
 
 // The original quit when the last scene's master lights were still there; this scene's replace
-// them.
+// them. The lights the last lit point was gathered for go with them, where the original kept
+// them until the next was lit.
 // deferred: forgetting the dynamic lights and the mirror glass actors, with addDynamicLight and
 //   buildMirrorList
-// deferred: no omni or corona lights gathered, with the spatial lights and addCoronaGlobe
+// deferred: no corona globes gathered, with addCoronaGlobe and addQueuedCoronaGlobe
 // nocedit 0x0056aa10
 void CDemonSet::initScene() {
     owners_.loading_screen.update(owners_.messages.getLocalizedString("Initializing scene"), false);
@@ -54,6 +57,7 @@ void CDemonSet::initScene() {
     owners_.camera.initCameraFog(scene_fog_);
     active_fog_ = scene_fog_;
     owners_.camera.setEffectIntensity(min_ambient_value_);
+    forgetGatheredLights();
     master_lights_.clear();
     for (C3DSLight &light : lights_) {
         if (light.getLightType() != C3DSLight::kSpotlightType) {
@@ -73,7 +77,6 @@ void CDemonSet::initScene() {
         renderSceneGeometry(kShadowMapReach, kDrawReachedGeometry);
         master->endScene(0);
     }
-    spotlights_.clear();
     selected_camera_index_ = -1;
     previous_best_camera_index_ = -1;
     previous_best_camera_timer_ = 0.0F;
@@ -92,7 +95,7 @@ std::span<const std::unique_ptr<CDemonLight>> CDemonSet::getMasterLights() const
     return master_lights_;
 }
 
-// The spotlights the shown camera saw go with their master lights.
+// The lights the shown camera saw go with their master lights.
 // dropped: C3DSLight::doNothing, called on each light, has an empty body
 // nocedit 0x0056d2d0
 // nocturne 0x0050ad20
@@ -100,7 +103,7 @@ std::span<const std::unique_ptr<CDemonLight>> CDemonSet::getMasterLights() const
 // bw2 0x005308e0
 // bw3 0x00537520
 void CDemonSet::clearLights() {
-    spotlights_.clear();
+    forgetGatheredLights();
     master_lights_.clear();
     resetRestoreMemoryAllocator(owners_.light_owners.camera.tables);
     owners_.camera.free();
@@ -129,11 +132,27 @@ void CDemonSet::loadAssets() {
     owners_.water.captureTextures(owners_.renderer);
 }
 
-// A set shown before initScene made its master lights has no spotlight to show.
-void CDemonSet::gatherSpotlights(std::size_t camera_index) {
+void CDemonSet::forgetGatheredLights() {
     spotlights_.clear();
+    omni_lights_.clear();
+    lit_by_spotlights_.clear();
+    lit_by_omni_lights_.clear();
+}
+
+// A set shown before initScene made its master lights has no spotlight to show. More than
+// kMaxOmniLights omni lights is fatal.
+void CDemonSet::gatherCameraLights(std::size_t camera_index) {
+    spotlights_.clear();
+    omni_lights_.clear();
     std::size_t spotlight = 0;
     for (const C3DSLight &light : lights_) {
+        if (light.getLightType() == C3DSLight::kOmniType &&
+            light.getVisibleFlags()[camera_index] != 0) {
+            omni_lights_.push_back(&light);
+            if (omni_lights_.size() > kMaxOmniLights) {
+                common::displayErrorAndQuit("CDemonSet::setCameraView - Too many omni lights");
+            }
+        }
         if (light.getLightType() != C3DSLight::kSpotlightType) {
             continue;
         }

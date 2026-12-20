@@ -97,6 +97,9 @@ public:
                       std::span<const platform::SInputFace *const> polygons, int render_flags);
     int clear();
     int setFogColor(int red, int green, int blue);
+    // The colour solid-alpha scanlines mix toward, packed as the screen's pixels are.
+    void setSolidColor(std::uint32_t color);
+    [[nodiscard]] std::uint32_t getSolidColor() const;
     int sync();
     int clearZBuffer();
     void presentToExternalRenderer();
@@ -140,6 +143,9 @@ private:
     static constexpr int kFullScreenQuadDepth = 0x10000;
     // 1 from the start; the renderer reads it as the bilinear filtering switch.
     static constexpr int kSystemInitialized = 1;
+    // 1 from the start, which only 3d.c's MRGL interpreter changed; the renderer reads it as
+    // the mipmapping switch.
+    static constexpr int kRenderingQuality = 1;
 
     // The renderer keeps these addresses for as long as it runs.
     platform::CExternalRendererBridge bridge_;
@@ -158,6 +164,8 @@ private:
     int fog_red_ = 0;
     int fog_green_ = 0;
     int fog_blue_ = 0;
+    // The colour a solid-alpha scanline mixes toward, packed as the screen's pixels are.
+    std::uint32_t solid_color_ = 0;
 };
 
 } // namespace nocturne::engine

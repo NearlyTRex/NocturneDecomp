@@ -109,8 +109,18 @@ public:
     // scene drew: the depths through the scene's inverse projection, the normal from the
     // pixel's colour. The farthest depth is the camera's reach.
     void precomputeNormals();
-    int calculateAttenuatedDirectionalLight(common::CVector3i *world_pos, CDemonLight *light_source,
-                                            common::CVector3i *light_direction);
+    // The light's level at the point in 24.8, 0xffff full: by how squarely the surface's normal
+    // faces the light, two thirds without one, and none facing away, then how much of it gets
+    // past the light's shadows there.
+    [[nodiscard]] static int
+    calculateAttenuatedDirectionalLight(const common::CVector3i &world_pos,
+                                        CDemonLight &light_source,
+                                        const std::optional<common::CVector3i> &surface_normal);
+    // The intensity times the light's beam at the point, averaged over it and the four map
+    // pixels beside it that the light's map has, each counted where the light's shadow map does
+    // not hide it; none out of the light's view.
+    [[nodiscard]] static int sampleLightingAntialiased(const common::CVector3i &world_pos,
+                                                       CDemonLight &light_source, int intensity);
     // A backdrop's .ACT palette, from backdrop or art, then its .fog and its image: the fog's
     // density grid and planes, the image scaled into the frame and shrunk into the backdrop
     // texture. Nothing without the palette; the fog or image missing is skipped.
@@ -129,8 +139,12 @@ public:
     // second, and the hardware renderer's scene begun.
     void lockAndRenderToBuffer(int frame_time);
     void renderGlobeCoronas(CDemonGlobe *globe, int force_render);
-    int isBoundingBoxVisible(common::CVector3f *position, common::CVector3f *orientation,
-                             common::CVector3f *bbox_min, common::CVector3f *bbox_max);
+    // Whether any of the box's sides, turned by the orientation in radians and placed at the
+    // position, could be in this camera's view: false only when all eight corners are past one
+    // side of it.
+    [[nodiscard]] bool isBoundingBoxVisible(const common::CVector3f &position,
+                                            const common::CVector3f &orientation,
+                                            const CBoundingBox3D &box);
     int isSphereVisible(common::CVector3f *position, float radius);
     // From 0 to 1.
     void setEffectIntensity(float intensity);

@@ -353,7 +353,7 @@ TEST_F(CSpecialTest, LoadingSharesTheColourChannelsAndSelectsTheCard) {
     EXPECT_EQ(special_.selectCard(2), 1);
 }
 
-TEST_F(CSpecialTest, LoadingSharesTheBlendModeAndAlphaButNotTheLightOrQuality) {
+TEST_F(CSpecialTest, LoadingSharesTheBlendModeAndAlphaButNotTheLight) {
     special_.setUseDirect3D(true);
     platform::CExternalRendererBridge shared;
     EXPECT_CALL(renderer_, init(_)).WillOnce([&shared](platform::CExternalRendererBridge *bridge) {
@@ -364,11 +364,11 @@ TEST_F(CSpecialTest, LoadingSharesTheBlendModeAndAlphaButNotTheLightOrQuality) {
     EXPECT_EQ(shared.blend_mode, &three_d_.getBlendMode());
     EXPECT_EQ(shared.current_alpha, &three_d_.getCurrentAlphaValue());
     EXPECT_EQ(shared.current_lighting, nullptr);
-    EXPECT_EQ(shared.rendering_quality, nullptr);
 }
 
-// As startup leaves them: depth normalised against 0x10000, and bilinear filtering on.
-TEST_F(CSpecialTest, LoadingSharesTheQuadDepthAndTheInitialisedFlag) {
+// As startup leaves them: depth normalised against 0x10000, bilinear filtering and the
+// rendering quality on.
+TEST_F(CSpecialTest, LoadingSharesTheQuadDepthTheInitialisedFlagAndTheQuality) {
     special_.setUseDirect3D(true);
     platform::CExternalRendererBridge shared;
     EXPECT_CALL(renderer_, init(_)).WillOnce([&shared](platform::CExternalRendererBridge *bridge) {
@@ -380,6 +380,8 @@ TEST_F(CSpecialTest, LoadingSharesTheQuadDepthAndTheInitialisedFlag) {
     ASSERT_NE(shared.system_initialized, nullptr);
     EXPECT_EQ(*shared.full_screen_quad_depth, 0x10000);
     EXPECT_EQ(*shared.system_initialized, 1);
+    ASSERT_NE(shared.rendering_quality, nullptr);
+    EXPECT_EQ(*shared.rendering_quality, 1);
 }
 
 // The renderer reads the blend mode as it changes.

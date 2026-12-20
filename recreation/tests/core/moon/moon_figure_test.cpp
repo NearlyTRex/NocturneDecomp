@@ -313,6 +313,7 @@ TEST_F(CMoonFigureTest, TheLightingFoundIsPutBack) {
     EXPECT_EQ(set_.getLightDirection(), (common::CVector3i{.x = 1, .y = 2, .z = 3}));
     EXPECT_EQ(set_.getAmbientBaseQuick(), 0x123);
     EXPECT_EQ(set_.getFlatColor(), (CColor3i{.r = 0x1000, .g = 0x2000, .b = 0x3000}));
+    EXPECT_FALSE(set_.isQuickLighting());
 }
 
 TEST_F(CMoonFigureTest, WithoutAFigureSceneTheBackdropIsFatal) {

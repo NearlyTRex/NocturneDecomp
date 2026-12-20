@@ -104,6 +104,15 @@ TEST_F(CDemonRaytraceRenderTest, AlongZTheCubesAreDrawnOutFromTheCamerasCube) {
     EXPECT_THAT(walk(), ElementsAre(3, 0, 4, 1, 5, 2));
 }
 
+// An actor drawn before leaves the camera relative to itself; the walk puts it back to the
+// world's before projecting the cubes.
+TEST_F(CDemonRaytraceRenderTest, TheWalkProjectsFromTheCameraWhereverTheLastDrawLeftIt) {
+    givenGrid({.x = 2, .y = 1, .z = 3});
+    lookFrom({.x = 8.0F, .y = 8.0F, .z = -40.0F});
+    clipping_renderer_.processCameraRelativeVertex({.x = -66.0F, .y = 3.0F, .z = -22.0F});
+    EXPECT_THAT(walk(), ElementsAre(3, 0, 4, 1, 5, 2));
+}
+
 // The camera's own slab and the next are drawn whatever the depth already there.
 TEST_F(CDemonRaytraceRenderTest, PastTheFirstTwoSlabsACubeBehindTheDepthIsNotDrawn) {
     givenGrid({.x = 2, .y = 1, .z = 3});

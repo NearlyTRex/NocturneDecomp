@@ -247,6 +247,41 @@ TEST_F(CDemonSetBackgroundTest, EachActorDrawsWithTheSetsOwners) {
     EXPECT_EQ(&owners->events, &set_parts_.events);
 }
 
+// A skinned model's triangle list is lit black for the backdrop's depths, then white over it, the
+// fog cleared each time; the lit frame lights it by the set's lights.
+TEST_F(CDemonSetBackgroundTest, ATriangleListIsLitBlackThenWhiteBeforeTheLitFrame) {
+    std::vector<std::string> lit;
+    near_.onRenderBackground([this, &lit](int) {
+        vertex_buffer_[0].a = 7;
+        const std::array<platform::SInputFace, 1> faces{
+            {{.vertex_indices = {.vertex_index_0 = 0, .vertex_index_1 = 1, .vertex_index_2 = 2}}}};
+        set_.lightVerticies(3, faces);
+        lit.push_back(std::format("{:#x} {}", vertex_buffer_[0].r, vertex_buffer_[0].a));
+    });
+    showTheCamera();
+    ASSERT_EQ(lit.size(), 3U);
+    EXPECT_EQ(lit[0], "0x0 0");
+    EXPECT_EQ(lit[1], "0xffff 0");
+}
+
+// In the lit frame each colour is taken over the light without the normal, here the coronas'
+// glow alone: a full channel comes out full, and one scaled below nothing comes out as one scaled
+// to nothing.
+TEST_F(CDemonSetBackgroundTest, TheLitFrameTakesEachColourOverTheUnfacedLight) {
+    set_.setGamma(0x10000);
+    set_parts_.camera->setEffectIntensity(0.5F);
+    near_.setScale({.x = -1, .y = 0x10000, .z = 0});
+    std::vector<std::string> lit;
+    near_.onRenderBackground([this, &lit](int) {
+        set_.lightVerticies(1, {}, {});
+        lit.push_back(std::format("{:#x} {:#x} {:#x}", vertex_buffer_[0].r, vertex_buffer_[0].g,
+                                  vertex_buffer_[0].b));
+    });
+    showTheCamera();
+    ASSERT_EQ(lit.size(), 3U);
+    EXPECT_EQ(lit[2], "0x100 0xffff 0x100");
+}
+
 // An actor that turns face capture off leaves it on for the next.
 TEST_F(CDemonSetBackgroundTest, EachActorsBackgroundStartsWithFaceCaptureOn) {
     near_.onRenderBackground([this](int) { demon_renderer_.enableFaceCapture(false); });
@@ -329,6 +364,69 @@ TEST_F(CDemonSetBackgroundTest, ASceneNeedsACameraShown) {
     EXPECT_THAT([this] { set_.renderScene(); },
                 ::testing::ThrowsMessage<common::CFatalError>(
                     ::testing::StrEq("CDemonSet::isCameraPanning - no camera selected")));
+}
+
+constexpr int kOne = 0x10000;
+
+// The set's gamma leaving each level itself, the coronas' glow 0x7fff, and the flat colour a
+// quarter, the near actor's background lights a vertex facing away from the camera's side, its
+// alpha first 7, and notes its colour and alpha.
+class CDemonSetBackdropLightingTest : public CDemonSetBackgroundTest {
+protected:
+    CDemonSetBackdropLightingTest() {
+        set_.setGamma(kOne);
+        near_.onRenderBackground([this](int) { lit_.push_back(lightAway()); });
+    }
+
+    SRenderVertex lightAway() {
+        set_parts_.camera->setEffectIntensity(0.5F);
+        set_.setFlatColor(kOne / 4, kOne / 4, kOne / 4);
+        vertex_buffer_[0].a = 7;
+        const std::vector<common::CVector3i> normals{{.x = -kOne}};
+        set_.lightVerticies(1, {}, normals);
+        return vertex_buffer_[0];
+    }
+
+    std::vector<SRenderVertex> lit_;
+};
+
+// Black for the backdrop's depths and white over the backdrop, without fog; then by the spatial
+// lights, here the glow alone, a quarter of it, taken over the glow, with the frame's fog.
+TEST_F(CDemonSetBackdropLightingTest, TheBackdropsActorsAreLitBlackThenWhiteThenByTheLights) {
+    showTheCamera();
+    ASSERT_EQ(lit_.size(), 3U);
+    EXPECT_EQ(lit_[0].r, 0);
+    EXPECT_EQ(lit_[0].a, 0);
+    EXPECT_EQ(lit_[1].g, 0xffff);
+    EXPECT_EQ(lit_[1].a, 0);
+    EXPECT_EQ(lit_[2].b, 0x3ffe);
+    EXPECT_EQ(lit_[2].a, 0);
+}
+
+// With no light at all the colour isn't taken over it.
+TEST_F(CDemonSetBackdropLightingTest, WithNoLightTheBackdropsColourStaysUnlit) {
+    near_.onRenderBackground([this](int) {
+        static_cast<void>(lightAway());
+        set_parts_.camera->setEffectIntensity(0.0F);
+        const std::vector<common::CVector3i> normals{{.x = -kOne}};
+        set_.lightVerticies(1, {}, normals);
+        lit_.push_back(vertex_buffer_[0]);
+    });
+    showTheCamera();
+    ASSERT_EQ(lit_.size(), 3U);
+    EXPECT_EQ(lit_[2].r, 0x100);
+}
+
+// Past the backdrop the glow is a colour of its own; the side facing the camera's side of the
+// set takes up to 0x1000 more, and the fog is the frame's.
+TEST_F(CDemonSetBackdropLightingTest, PastTheBackdropTheGlowLightsTheSideFacingTheCamera) {
+    showTheCamera();
+    set_parts_.tables.perspective_reciprocal = 5;
+    const SRenderVertex away = lightAway();
+    EXPECT_EQ(away.r, 0x1fff);
+    EXPECT_EQ(away.a, 5);
+    matrix_.setCameraOrigin(-1, 0, -1);
+    EXPECT_EQ(lightAway().r, 0x23ff);
 }
 
 // The background test's set with its camera shown.

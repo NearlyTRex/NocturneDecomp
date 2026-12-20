@@ -86,6 +86,8 @@ private:
     // Whether its cause sets it off this frame, noting the actor that does.
     [[nodiscard]] bool isSetOff();
     [[nodiscard]] bool isAnyHeroNear() const;
+    // Whether the spatial lights' level at the box's centre is between the trigger's levels.
+    [[nodiscard]] bool isLitBetweenLevels();
     [[nodiscard]] bool isSetOffByHero();
     [[nodiscard]] bool isSetOffByNamedActor();
     [[nodiscard]] bool isSetOffByMovingActor();

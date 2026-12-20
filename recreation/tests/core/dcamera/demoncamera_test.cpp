@@ -85,9 +85,6 @@ TEST(CDemonCamera, PublicInterface) {
                                  void (CDemonCamera::*)(CDemonLight &, const CRect &)>);
     static_assert(
         std::is_same_v<decltype(&CDemonCamera::precomputeNormals), void (CDemonCamera::*)()>);
-    static_assert(std::is_same_v<decltype(&CDemonCamera::calculateAttenuatedDirectionalLight),
-                                 int (CDemonCamera::*)(common::CVector3i *, CDemonLight *,
-                                                       common::CVector3i *)>);
     static_assert(std::is_same_v<decltype(&CDemonCamera::renderLightCoronas),
                                  void (CDemonCamera::*)(CDemonLight *)>);
     static_assert(std::is_same_v<decltype(&CDemonCamera::addLightmapToCorona),
@@ -101,9 +98,6 @@ TEST(CDemonCamera, PublicInterface) {
                                  void (CDemonCamera::*)(int)>);
     static_assert(std::is_same_v<decltype(&CDemonCamera::renderGlobeCoronas),
                                  void (CDemonCamera::*)(CDemonGlobe *, int)>);
-    static_assert(std::is_same_v<decltype(&CDemonCamera::isBoundingBoxVisible),
-                                 int (CDemonCamera::*)(common::CVector3f *, common::CVector3f *,
-                                                       common::CVector3f *, common::CVector3f *)>);
     static_assert(std::is_same_v<decltype(&CDemonCamera::isSphereVisible),
                                  int (CDemonCamera::*)(common::CVector3f *, float)>);
     static_assert(
@@ -743,6 +737,24 @@ protected:
 // At a scale of one each row of the frame but the first and last is blended onto the screen, the
 // even rows with their dither and the odd with theirs, by the coronas' light blurred dark at the
 // display's edges and the fog's row.
+// Each place an actor is fogged at, solid-alpha scanlines mix toward the fog's colour, as the
+// screen packs it; without a place the last colour stays.
+TEST_F(CDemonCameraCompositeTest, ThePerspectiveFogSetsTheSolidColour) {
+    for (const int bits : {32, 16}) {
+        frame(240, bits);
+        tables_.fog_color_index = {.r = 1, .g = 2, .b = 3};
+        tables_.lightmap_palette[1] = 0x11;
+        tables_.lightmap_palette[2] = 0x22;
+        tables_.lightmap_palette[3] = 0x33;
+        common::CVector3f place{.x = 1.0F};
+        camera_.setupPerspectiveAndFog(&place, nullptr);
+        EXPECT_EQ(special_.getSolidColor(), fogColor());
+        tables_.lightmap_palette[1] = 0x44;
+        camera_.setupPerspectiveAndFog(nullptr, nullptr);
+        EXPECT_NE(special_.getSolidColor(), fogColor());
+    }
+}
+
 TEST_F(CDemonCameraCompositeTest, TheBackdropIsLitAndFoggedOntoTheScreen) {
     frame(48);
     camera_.lockAndRenderToBuffer(0);

@@ -64,9 +64,8 @@ constexpr std::size_t kFadingCorner = 1;
 } // namespace
 
 // BW2's progress bar is drawn before the frame counts on, and its moon never is: the original
-// set the moon's camera up for nothing. BW3's icon is drawn after, with no status line.
-// deferred: switching the set to quick lighting while the moon is drawn and back after, with
-//   setRenderingMode
+// set the moon's camera up for nothing. BW3's icon is drawn after, with no status line. The moon
+// is lit by the quick light, the set going back to its spatial lights after.
 // bw3 0x004e0000
 // bw2 0x004e1600
 // nocedit 0x00504160
@@ -156,8 +155,10 @@ void CLevelLoader::renderMoon() {
          .z = common::fixedMultiply(owners_.matrix.interpolatedCos(angle), look.light_reach)});
     set.setAmbientBaseQuick(look.ambient);
     set.setFlatColor(color_.r, color_.g, color_.b);
+    set.setQuickLighting(true);
     renderGlow();
     moon_.prepareForRender(0, kMoonFlags, renderer, set);
+    set.setQuickLighting(false);
 }
 
 // A square of the glow texture in front of the moon, faded in by one corner's alpha.
