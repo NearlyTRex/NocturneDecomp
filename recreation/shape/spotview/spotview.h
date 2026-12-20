@@ -6,7 +6,7 @@ namespace nocturne::shape {
 
 class CSpotView {
 public:
-    // deferred: the game's spot view, with this constructor
+    // deferred: the game's spot view, with this constructor (CSpotView::ctor)
     // nocedit 0x005b95b0
     CSpotView();
 };

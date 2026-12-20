@@ -194,6 +194,8 @@ void CActorArchive::archiveLocalizedString(std::string &value, std::string_view 
 // Written, as the original's CDemonMission::saveActor wrote it, its description two tabs on.
 // deferred: a script's marker for no victim written as a hex number, with save games' loading of
 //   it
+// dropped: saveActor, this function writes the actor's quoted name (or the no-actor name) and
+//   the description itself
 // nocedit 0x0040b870
 void CActorArchive::archiveActor(CDemonActor *&actor, std::string_view description) {
     if (!isWriting()) {

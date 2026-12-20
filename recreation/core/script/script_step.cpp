@@ -100,7 +100,8 @@ void CScript::executeInitSection() {
 //   startDialogLine
 // The cameras follow the local hero, the virtual director told to choose for them.
 // deferred: following the first hero placed in an area when the local hero is in none (the
-//   decomp's netplay focus fallback), with CNetGame's sessions, which bring the other heroes
+//   decomp's netplay focus fallback, NOCTURNE_AUTHENTIC_NETPLAY), with CNetGame's sessions,
+//   which bring the other heroes
 // The focus isn't locked.
 // deferred: clearing the speaker, with setSpeaker
 // The heroes can be hurt and the enemies attack.
@@ -152,20 +153,24 @@ bool CScript::takeFocusActorChanged() {
 // deferred: running removeItemFromInventory, taking the item the local hero holds by that name
 //   from the hero, with CInventory::findItemByName and removeItem
 // deferred: running selectWeapon, cycling the hero's weapons to the class, or saying it can't,
-//   with CInventory::selectWeapon
+//   with CInventory::selectWeapon (and its getSelectedWeapon)
 // deferred: setFocusActor making the actor the focus, the network camera's choice of it
-//   included, while checking too, with the scene camera
+//   included (the decomp's NOCTURNE_AUTHENTIC_NETPLAY), while checking too, with the scene camera
 // deferred: setSpeaker making the character the speaker and, unless the focus is locked, the
 //   focus, or clearing the speaker, while checking too, with renderSubtitles and the scene camera
 // deferred: running setVictim, setting the enemy's victim or stopping it choosing one, with
 //   CEnemy::setVictim
 // deferred: running turnToFace, turning the character to face the target, with the characters'
 //   walk targets
-// deferred: gesture, the motion the character's model must have and starting it, with
-//   CMotionList::findMotionIndex and CCharacter::initGesture
+// deferred: gesture, the motion the character's model must have (named by its
+//   getDeformableModelName) and starting it, with CMotionList::findMotionIndex and
+//   CCharacter::initGesture
 // deferred: dismember, the parts the character's model must have, the direction and spread,
-//   drawing the spread's two random angles while checking too, and cutting the parts off, with
-//   parseBodyPartMask and createBodyPart
+//   drawing the spread's two random angles while checking too, and cutting the parts off
+//   (makeVector, copyVector, CCharacter::dismemberPartInternal and
+//   CBodyPart::finalizeGeometry), with parseBodyPartMask and createBodyPart
+// dropped: subtractVector, snapToFace's direction, which checkSnapToFace takes by its own
+//   subtraction
 // deferred: running holsterWeapon, holstering the weapon when its condition holds and drawing it
 //   otherwise, with CHero::drawWeapon and CEventList::evaluateCondition
 // deferred: running pressButton and releaseButton, pressing or releasing the action in the
@@ -176,14 +181,19 @@ bool CScript::takeFocusActorChanged() {
 //   checking too, with the script editor
 // deferred: running cancelCameraHold, ending the camera's hold, with the virtual director
 // deferred: end noting the mission's end for the helper-death fix (the decomp's
-//   helper_death.h), with CGame::runGameSession's Game Over menu
+//   helper_death.h, NOCTURNE_AUTHENTIC_HELPER_DEATH), with CGame::runGameSession's Game Over
+//   menu
 // deferred: running fadeIn and fadeOut, holding the script until the fade finishes, with CGame's
 //   fades
 // deferred: running getIniInt, reading the INI value into the counter, with CEventList's
 //   counters
-// deferred: letterbox turning the goggles off and choosing the focus's camera again, with the
-//   goggles
-// deferred: running removeKeys, taking the keys from every hero, with CHero::removeMatchingKeys
+// deferred: letterbox turning the goggles off and choosing the focus's camera again (by
+//   getSelectedCameraIndex), with the goggles
+// deferred: running removeKeys, taking the keys from every hero, in a network game too, which the
+//   original refused (the decomp's NOCTURNE_AUTHENTIC_NETPLAY), with CHero::removeMatchingKeys
+// deferred: a false if skipping the whole of an unbraced body of several commands where the
+//   script quirks' table names that if (the decomp's NOCTURNE_AUTHENTIC_SCRIPT_QUIRKS), with the
+//   quirks' table
 // deferred: running setIniInt, writing the INI value, with CIniFile::setInteger
 // deferred: running setSayTimeOverride, setting how long lines show for, with startDialogLine
 // deferred: running setTimeFactor, setting the game's speed, with CGame's time scale

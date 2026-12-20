@@ -122,9 +122,24 @@ void CStranger::process(float delta_time) {
 // Then his inventory's frame.
 // The original also eases a share of his guns being drawn in and out, and clears a field, which
 // nothing reads.
+// A hard landing is CStranger::land's, with the enhanced game's fatal fall and god mode fall (the
+// decomp's NOCTURNE_AUTHENTIC_FATAL_FALL_HEAL and NOCTURNE_AUTHENTIC_GOD_MODE_FALL). His
+// flashlight switch is his own, flashlight_on_, as the enhanced game keeps each hero's (the
+// decomp's nocturne_hero_flashlight, NOCTURNE_AUTHENTIC_NETPLAY).
 // deferred: letting go of his box once he no longer pushes, and a push past its motion's first
-//   marker pushing it on (with the decomp's push sound), with CHero::stopPushingBox and
-//   CBoxActor::resolveRayPush, his frame quitting on pushing until then
+//   marker (frameToMarkerPosition) by the way his hands' midpoint went (getHandsMidpoint) pushing
+//   it on, with the box's scrape (the decomp's nocturne_box_push_sound,
+//   NOCTURNE_AUTHENTIC_PUSH_SOUND), with CHero::stopPushingBox and CBoxActor::resolveRayPush, his
+//   frame quitting on pushing until then
+// deferred: an ammo box he rummages in opened as far as his motion's marker (CAmmoBox::openBox,
+//   frameToMarkerPosition), with CAmmoBox::openBox, his frame quitting on it until then
+// deferred: his use button using the selected item (tryUseSelectedItem), with
+//   CHero::tryUseSelectedItem, his steering quitting on it until then
+// deferred: a manually aimed gun's left pistol aimed by hand (aimLeftPistol), with
+//   CStranger::aimLeftPistol, his frame quitting on a weapon until then
+// deferred: using the nearby actor he holds, turned and pitched by his controls within its limits
+//   until it lets him go (stopNearbyInteraction), with CHero::tryApproachNearbyActor, which gives
+//   him one
 // deferred: his weapon moved to his hand, with CStranger::updateWeaponPosition, his frame quitting
 //   on a weapon until then
 // deferred: each arm's recoil dying away over a fifth of a second, with
@@ -135,8 +150,8 @@ void CStranger::process(float delta_time) {
 //   up, with the code that carries it
 // deferred: his invincibility and action times running down, and a hurting landing ending his
 //   invincibility first, with CHero::isInvulnerable and the actions that wait on them
-// deferred: the point between his hands, and the other permissions his frame works out (to act
-//   and fire), with the parts of his frame that read them
+// deferred: the point between his hands (getHandsMidpoint), and the other permissions his frame
+//   works out (to act and fire), with the parts of his frame that read them
 // deferred: his turn on the spot blending in and out, with CStranger::updateTurnBlending
 // deferred: the console's note that he's confused on a walk with no way, with a console the actor
 //   classes reach

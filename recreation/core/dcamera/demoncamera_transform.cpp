@@ -153,7 +153,8 @@ common::CVector3i *CDemonCamera::screenToWorldTransform(common::CVector3i *input
 }
 
 // deferred: a point projected through the alpha pass's own transform while the renderer's alpha
-//   mask is set, with setAlphaMask's callers and saveAlphaTransform
+//   mask is set (CDemonRenderer::getAlphaMask), with setAlphaMask's callers and
+//   saveAlphaTransform
 // nocedit 0x0044d7d0
 // bw1 0x0044e2a0
 // bw2 0x0043cbe0

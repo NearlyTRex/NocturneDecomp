@@ -93,7 +93,7 @@ constexpr float kMostSteer = 0.25F;
 // deferred: a player's fire with his fists down interacting with an actor, a door, someone to talk
 //   to or a lever near him, and punching when there is none, where the enhancements never punch
 //   (the decomp's NOCTURNE_AUTHENTIC_HERO_ACTIONS), with CHero::tryInteract, tryOpenNearbyDoor,
-//   tryTalkToNearbyCharacter and tryPullLever
+//   tryOpenDoor, tryTalkToNearbyCharacter, tryPullLever and executeLeverPull
 // deferred: while held, turning toward his grabber at half a turn a second, pulled to it at his
 //   root, standing when it lets go and pushing off on fire, with CCharacter::attractActorToward
 //   and CDeformableModelInstance::getBoneCachedModelPosition
@@ -136,7 +136,8 @@ void CHaystack::process(float delta_time) {
 
 // A blow of his left or right hand strikes, and his next punch is the other attack. His
 // sparring's swings sound where they can be heard, and its punches two in five times. A NaN time
-// stops after one step, where the original's loop never ends.
+// stops after one step, where the original's loop never ends. The punch's chance is a cosmetic
+// draw, the enhanced game's fx door (the decomp's NOCTURNE_AUTHENTIC_RNG).
 // nocedit 0x004f1970
 // nocturne 0x004b3e00
 // bw1 0x004e9f20
@@ -288,7 +289,8 @@ void CHaystack::moveForFrame(float delta_time) {
 // head toward whom he heads for. 6 units off or more he follows the path to them, along the
 // leader's path map, or the one kept at the enemy's place while fighting, running 10 units off or
 // more or while fighting.
-// deferred: the netplay leader the simulation picks, with CNetGame
+// deferred: the netplay leader the simulation picks, the first targetable hero (the decomp's
+//   nocturne_net_sim_leader_hero, NOCTURNE_AUTHENTIC_NETPLAY), with CNetGame
 // unverified: BW1 and BW2 hold 1/pi and pi as floats, nocedit as doubles; which lands nearer the
 //   exact steering and head turn, with the machine-code oracle
 // nocedit 0x004f13f0

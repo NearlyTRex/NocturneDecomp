@@ -124,6 +124,8 @@ void CPrim::renderIndexedPolygon(std::span<SRenderVertex> vertex_buffer,
                    state.draw_scanline, walk);
 }
 
+// dropped: renderScanline, a jump through the scanline function pointer; the state's
+//   draw_scanline that rasterizeEdges hands raster::walkScanlines is that pointer
 // nocedit 0x00552510
 // bw1 0x0053e120
 // bw2 0x0051cb20
@@ -134,6 +136,8 @@ void CPrim::renderPolygonSoftware(std::span<SRenderVertex> vertices, const SPoly
 
 // The original also took preprocessing 1's edge depth as 0x7fffffff less z for a processor type
 // other than 0, which neither build ever sets.
+// dropped: renderScanline, a jump through the scanline function pointer; the state's
+//   draw_scanline that rasterizeEdges hands raster::walkScanlines is that pointer
 // nocedit 0x00552a40
 // bw1 0x0053e650
 // bw2 0x0051d050
@@ -144,6 +148,8 @@ void CPrim::renderIndexedPolygonSoftware(std::span<SRenderVertex> vertex_buffer,
     renderIndexedPolygon(vertex_buffer, vertex_indices, state, EVariant::Simple);
 }
 
+// dropped: renderScanline, a jump through the scanline function pointer; the state's
+//   draw_scanline that rasterizeEdges hands raster::walkScanlines is that pointer
 // nocedit 0x00553470
 // bw1 0x0053f080
 // bw2 0x0051da80
@@ -154,6 +160,8 @@ void CPrim::renderScanlinePolygon(std::span<SRenderVertex> vertices, const SPoly
 
 // The original also took preprocessing 1's edge depth as 0x7fffffff less z for a processor type
 // other than 0, which neither build ever sets.
+// dropped: renderScanline, a jump through the scanline function pointer; the state's
+//   draw_scanline that rasterizeEdges hands raster::walkScanlines is that pointer
 // nocedit 0x00553b10
 // bw1 0x0053f720
 // bw2 0x0051e130

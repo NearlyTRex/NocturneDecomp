@@ -67,7 +67,8 @@ constexpr int kMovingScreenDepthBias = 0x100;
 
 // Rows 1 to the frame's last but one, as the original drew them.
 // deferred: the backdrop moved on the screen as the camera shakes, with initCameraShake
-// deferred: the backdrop's edge pixels blended one at a time, with precomputeNormals' edge list
+// deferred: the backdrop's edge pixels blended one at a time, with precomputeNormals' edge list,
+//   CDemonCamera::blendLightmapPixel32 and CDemonCamera::blendLightmapPixel16
 // nocedit 0x00453270
 void CDemonCamera::compositeLightmapToFramebuffer(int frame_time) {
     SCameraTables &tables = owners_.tables;
@@ -161,8 +162,8 @@ void CDemonCamera::blurCoronaBufferAndClearEdges() {
 }
 
 // deferred: a still fog's one plane copied into the fog over the display, scaled to it (the
-//   decomp's fog plane scale fix), once a light has drawn its corona over the backdrop, with
-//   renderLightCoronas and saveBackdrop
+//   decomp's NOCTURNE_AUTHENTIC_FOG_PLANE_SCALE), once a light has drawn its corona over the
+//   backdrop, with renderLightCoronas and saveBackdrop
 // nocedit 0x00451130
 void CDemonCamera::processCorona() {
     SCameraTables &tables = owners_.tables;
@@ -234,7 +235,8 @@ void CDemonCamera::precomputeNormals() {
 // deferred: the still fog's plane copied into the fog over the display once a backdrop is saved,
 //   with processCorona's still-fog copy
 // deferred: a camera without a .fog given one, its fog sampled along each pixel's ray and
-//   written to backdrop\, with sampleFogAlongRay and CLZWCompress
+//   written to backdrop\, with sampleFogAlongRay, CDemonCamera::copyFogPlaneToBuffer and
+//   CLZWCompress (its CCodec::processFromBuffer, CLZWDictionary::dtor and CCodec::dtor)
 // nocedit 0x004529b0
 void CDemonCamera::saveBackdrop() {
     SCameraTables &tables = owners_.tables;

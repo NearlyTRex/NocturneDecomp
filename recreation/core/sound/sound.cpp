@@ -205,7 +205,9 @@ void CSound::reset() {
 // device read. The music plays without a position, and is the game's: Nocturne's and BW1's
 // splash music, BW2's XBLAIRMENU.wav at either rate. Over the held sounds (the decomp's
 // PAUSE_SOUND), the game's levels and listener are theirs, and only the menu's own sounds stop,
-// so the music never plays twice.
+// so the music never plays twice. The music's length goes to the music handler, which arms
+// CAttractMovies for the end of each pass (the decomp's NOCTURNE_AUTHENTIC_ATTRACT_MOVIES).
+// deferred: the reverb turned off for the menus, with setReverb and the output's reverb
 // nocedit 0x005b3830
 // bw1 0x0057d6a0
 // bw2 0x0055ac50
@@ -288,7 +290,7 @@ void CSound::playAmbientSound(std::string_view sound_name) {
 // deferred: the volume fade's multipliers back to 1, with fadeAmbientSound
 // deferred: BW2's leaving the set's ambient sound unstarted, with a manifest key for it
 // deferred: the event list's looping sounds started again where they were, with the events'
-//   playSfx
+//   playSfx and CEventList::restartSfxEntries
 // nocedit 0x005b2dd0
 // nocturne 0x0052ddf0
 // bw1 0x0057cc00
@@ -363,6 +365,8 @@ void CSound::resumeSounds(const SSoundScene &scene) {
 //   x87's precision, against a machine-code oracle
 // deferred: the ambient channel's volume faded to the event's target, with fadeAmbientSound
 // deferred: BW1's and BW3's streams polled at the frame's end, with the output's streams
+// The vehicle's noises, which the original drew here inline, are processVehicle's, off the CRT
+// stream as cosmetic draws (the decomp's NOCTURNE_AUTHENTIC_RNG).
 // nocedit 0x005b2fd0
 // nocturne 0x0052dff0
 // bw1 0x0057ce10
@@ -392,6 +396,8 @@ void CSound::process(const SSoundScene &scene, float delta_time) {
 //   with the goggles
 // unverified: the vehicle's noises' positions, stepped in floats where the original kept the
 //   x87's precision, against a machine-code oracle
+// processVehicleNoises and startVehicleNoise draw the noise's wait, kind and place off the CRT
+// stream, cosmetic draws (the decomp's NOCTURNE_AUTHENTIC_RNG).
 // nocedit 0x005b2770
 // nocturne 0x0052d790
 // bw1 0x0057c580
@@ -764,7 +770,7 @@ std::string CSound::findRoomSoundFile(std::string_view pattern, const common::CV
 }
 
 // The decomp draws the pick from its effects stream (nocturne_rng_fx); here it is the CRT's,
-// which no sim frame draws from.
+// which no sim frame draws from (the decomp's NOCTURNE_AUTHENTIC_RNG).
 // nocedit 0x005b1ed0
 // nocturne 0x0052d030
 // bw1 0x0057be00

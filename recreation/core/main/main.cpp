@@ -169,8 +169,14 @@ void initFilters(const SGameSystemOwners &owners) {
 // MMX, which every host has; warned below 64MB of RAM and 200MB of swap, which no host the
 // enhanced game runs on is short of; and set a Matrox driver's registry value.
 // The save folder and each save's mission are read beside the sound files (the decomp's
-// save_slots.h nocturne_save_slots_prewarm, SAVE_SLOTS), so the save list opens with nothing left
-// to read.
+// save_slots.h nocturne_save_slots_prewarm, NOCTURNE_AUTHENTIC_SAVE_SLOTS), so the save list opens
+// with nothing left to read. The front end starts in its own mode and the loading picture is
+// placed in its layout (the decomp's NOCTURNE_AUTHENTIC_MENU), and the opening movie's having
+// played is noted for the attract movies (the decomp's NOCTURNE_AUTHENTIC_ATTRACT_MOVIES).
+// dropped: initTextureCache, 3d.c's forwarder to the texture cache's, which CTexture's is
+// dropped: calibrateCPUSpeed, the Win32 timer's calibration, which the platform clock's counter
+//   and frequency replace
+// dropped: initJoystick, winmm's joystick, which the input pump's gamepad replaces
 // nocedit 0x00507a60
 void initializeGameSystems(const SGameSystemOwners &owners) {
     // The ini is the game's, read before its pods mount, since it sets the checks they mount with.
@@ -226,7 +232,8 @@ void initializeGameSystems(const SGameSystemOwners &owners) {
     holdLoadingScreen(owners, shown, startup.min_seconds);
 }
 
-// A jump to showMainGameMenu in the original.
+// A jump to showMainGameMenu in the original; showMainGameMenu is the enhanced game's main menu
+// (the decomp's NOCTURNE_AUTHENTIC_MENU).
 // nocedit 0x00507a50
 int enterMainGameMenu(CMenu &menu) {
     return menu.showMainGameMenu();

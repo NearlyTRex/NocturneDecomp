@@ -107,6 +107,8 @@ constinit const CDemonActorType CHero::kType =
 //   with CNetGame::applySimFrameHistory
 // The inventory starts in the description view where the game's [hud.inventory] says, as BW1's
 // and BW3's constructors set it.
+// deferred: the default weapon (createDefaultWeapon), a CGun named Your_weapon with 100 rounds put
+//   in the inventory and selected, with CHero::createDefaultWeapon and the weapon classes
 // nocedit 0x004f2340
 CHero::CHero(CActor &classes)
     : CCharacter(classes), classes_(classes), path_map_(classes.getPathMaps()),

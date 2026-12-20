@@ -43,7 +43,8 @@ void CEdButton::setBoundsAndText(int left, int top, int right, int bottom,
     bottom_ = bottom;
 }
 
-// The editor's also outlined a focused button and underlined its shortcut key.
+// The editor's also outlined a focused button and underlined its shortcut key. The text is
+// measured and drawn at the HUD scale (the decomp's NOCTURNE_AUTHENTIC_HUD_SCALE).
 // nocedit 0x004a65e0
 void CEdButton::paint() {
     CEditorTools &tools = controls_.getOwners().editor_tools;

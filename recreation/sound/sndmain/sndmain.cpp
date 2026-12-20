@@ -106,6 +106,7 @@ bool CSndMain::isSoundBusy() const {
     return isSoundSystemActive() && sound_busy_flag_;
 }
 
+// dropped: freeMixBuffers, resetting mixer_ frees the mixer and its buffers
 // nocedit 0x005ab130
 void CSndMain::resetSoundDevice() {
     killAllSfx();
@@ -126,6 +127,8 @@ void CSndMain::closeSoundDevice() {
     sound_device_active_ = false;
 }
 
+// dropped: getDirectSoundDevice and getWavOutDevice, which opened the Windows API's device; the
+//   audio device opens on the chosen one in setSoundOutputMode
 // nocedit 0x005ab5b0
 void CSndMain::initializeSoundDevice() {
     closeSoundDevice();
@@ -147,6 +150,8 @@ void CSndMain::selectSoundDevice(int device_id) {
 
 // The host audio API's devices, after its default. The label is the decomp's: the API that is
 // really playing, where the shipped game said DirectSound.
+// dropped: enumerateDirectSoundDevice and enumerateWavOutDevice, the Windows APIs' lists; the
+//   audio device's getDeviceNames lists the host API's
 // nocedit 0x005ab2e0
 int CSndMain::getSoundDeviceCount() {
     if (sound_devices_.empty()) {
@@ -187,6 +192,7 @@ int CSndMain::getCurrentSoundDevice() const {
 // The output is mixed and sent in float, so the bit depth only keeps the Sound Options' choice.
 // The original only set the format here; the stream opens here to check it, and plays silence
 // until enableSoundSystem.
+// dropped: allocMixBuffers, a new CSfxMixer holds the buffers for the mode
 // nocedit 0x005ab170
 bool CSndMain::setSoundOutputMode(int bits_per_sample, int channels, int sample_rate) {
     if (isSoundBusy()) {

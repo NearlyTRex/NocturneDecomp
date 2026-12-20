@@ -43,6 +43,8 @@ constexpr double kNearbyCorona = 5.0;
 constinit const CDemonActorType CFlame::kType =
     makeActorType("CFlame", &CDemonActor::kType, &CFlame::create, kVersion);
 
+// Its animation starts at a frame drawn from the cosmetic stream, the enhanced game's fx door (the
+// decomp's NOCTURNE_AUTHENTIC_RNG).
 // deferred: drawing the globe's flicker from the cosmetic stream, with CFlame::updateGlobe
 // nocedit 0x004c9aa0
 CFlame::CFlame(CActor &classes)
@@ -53,7 +55,7 @@ CFlame::CFlame(CActor &classes)
 }
 
 // The flip is drawn from the cosmetic stream, as the decomp's nocturne_rng_fx draws it, so
-// netplay can't fall out of step over it.
+// netplay can't fall out of step over it (the decomp's NOCTURNE_AUTHENTIC_RNG).
 // deferred: capturing every flame's eight frames, the torch's F, the candle's CAN and the other
 //   three's BF, with CFlame::renderTransparent
 // nocedit 0x004c9b90
@@ -168,7 +170,10 @@ bool CFlame::hasCorona() const {
 //   CDemonSet::addQueuedCoronaGlobe and CFlame::updateGlobe, which sets the globe up
 // deferred: each flame but the light-only one's sprite, turned to face the eye, once or, with the
 //   eye pitched past 45 degrees, three times a sixth of a turn apart, faded by the fog at its place
-//   and its type, then the candle's glow, with CFlame::setup's capture of the frames
+//   and its type, then the candle's glow (the renderer's getCameraRotationFixed,
+//   applyDirectTransform and getCameraRotationRadians), with CFlame::setup's capture of the frames
+// deferred: the editor's selected flame's corona (CDemonGlobe::renderCoronaTextured), with the
+//   editor's mission mode
 // nocedit 0x004ca110
 // bw1 0x004b8100
 // bw2 0x0049f850

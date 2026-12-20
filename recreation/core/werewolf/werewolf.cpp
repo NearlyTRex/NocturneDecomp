@@ -77,7 +77,12 @@ constexpr int kDeadState = 13;
 // A werewolf with no hero near, standing on nothing, waits.
 // deferred: stopping its eating sound while it waits, its phase, motion's signals, chase,
 //   pounces, bites, howls and blood pool, with CCharacter::processMotion,
-//   CCharacter::processWalking and CEnemy::updateVictim
+//   CCharacter::processWalking and CEnemy::updateVictim: its bite's reach (testAttackRadius), its
+//   patrol (updatePatrol), blood (CGore::spawnBloodBurst, createBloodPool), its body deleted
+//   (CDemonMission::markActorToDelete), its howl (playHowl) and its chain (processChainConstraint);
+//   it quits until then
+// deferred: chasing the hero netplay gives it rather than the local one (the decomp's
+//   nocturne_net_sim_target_for, NOCTURNE_AUTHENTIC_NETPLAY), with netplay's sim targets
 // nocedit 0x005efde0
 // nocturne 0x00555c60
 // bw1 0x005af4a0

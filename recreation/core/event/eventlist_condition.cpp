@@ -488,10 +488,11 @@ CEventList::ValueResult CEventList::evaluateLogicalExpr(std::string_view express
 // deferred: the other functions' values while a condition is evaluated: the counters a cmp
 //   compares, the heroes' items, keys and gas masks, the glass, the actors' types, places,
 //   facing, talking and victims, the camera, the fade, the nudity setting and the event sounds,
-//   with the game state each reads
+//   with the game state each reads (hasItem's CInventory::findItemByName, hasItemType's
+//   CInventory::hasItemOfClass, isSfxActive's CEventList::getSfxHandle)
 // deferred: hasItem and hasKeyMask asking every hero in a network game, isCurrentCamera asking
 //   the network camera, and isWearingGasMask holding for the hero the gas room spares, with
-//   CNetGame's sessions
+//   CNetGame's sessions (the decomp's NOCTURNE_AUTHENTIC_NETPLAY)
 // nocedit 0x004ae140
 CEventList::ValueResult CEventList::evaluateAtom(std::string_view expression,
                                                  std::size_t &position) {
@@ -563,6 +564,7 @@ CEventList::ValueResult CEventList::evaluateAtom(std::string_view expression,
 
 // TRUE holds, and so does an event raised last frame, a persistent event, a game flag or a timer
 // still counting down, of that name.
+// dropped: findPersistentEvent and findGameFlag, the case-blind searches here do their lookups
 // nocedit 0x004adc10
 bool CEventList::resolveVariable(std::string_view identifier) const {
     const auto named = [identifier](const std::string &name) {

@@ -17,7 +17,11 @@ methods arrive as startup needs them; its header already declares them all. Tran
 and functions come leaves first. A function counts as done when the recreation has its
 `// nocedit 0x...` line, and as partial when the comment above that line also holds a
 `// deferred: <what>, with <what brings it>` or `// unverified: <what>, <how>` item, which may run
-on over lines starting `//` and two or more spaces.
+on over lines starting `//` and two or more spaces. A ported function is also partial when the
+original's body calls a function the recreation hasn't ported and none of its items names it; a
+`// dropped: <what>, <why>` item names a call the port leaves out for good without making the
+function partial. The decompilation's shim enhancements follow, with how far the recreation has
+carried each (itinerary_shims.py).
 
 The Blair Witch builds add two kinds of work (itinerary_bw.py): under a function, the builds whose
 body differs from nocedit's, each done by its `// bwN 0x...` line; and at the end, the Blair Witch
@@ -41,10 +45,13 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import itinerary_bw  # noqa: E402
+import itinerary_shims  # noqa: E402
 import scaffold_recreation as scaffold  # noqa: E402
 
 ROOT = scaffold.ROOT
 SOURCE = os.path.join(scaffold.ANNOTATIONS, "nocedit.exe", "pseudocode", "src")
+SHIMS = os.path.join(scaffold.ANNOTATIONS, "nocedit.exe", "pseudocode", "shims")
+SHIM_CONFIG = os.path.join(SHIMS, "config", "shim_config_authentic.h")
 RETAIL_SOURCE = os.path.join(scaffold.ANNOTATIONS, "nocturne.exe", "pseudocode", "src")
 MAPPING = os.path.join(scaffold.ANNOTATIONS, "nocturne.exe", "reports",
                        "sibling_verified_mapping.json")
@@ -90,7 +97,12 @@ UNITS = [
 CALL = re.compile(r"FUN_([0-9a-f]{8})")
 # Indented for a template defined in its class.
 DONE = re.compile(r"^[ \t]*// nocedit 0x([0-9a-f]{8})$")
-DEFERRED = re.compile(r"^[ \t]*// ((?:deferred|unverified): .+)$")
+DEFERRED = re.compile(r"^[ \t]*// ((?:deferred|unverified|dropped): .+)$")
+DROPPED_ITEM = "dropped: "
+# Calls the recreation answers with the language instead of a port, which a ported caller needn't
+# explain: the debug heap's allocations, which ownership replaces, and the MMX copy.
+LANGUAGE_TUS = {"shape/memdbg.cpp"}
+LANGUAGE_CALLS = {"00492001"}
 CONTINUED = re.compile(r"^[ \t]*//  +(\S.*)$")
 COMMENT = re.compile(r"^[ \t]*//")
 SOURCE_SUFFIXES = (".c", ".cpp")
@@ -113,7 +125,8 @@ def source_files(source):
 def deferred_items(lines):
     """Each address line's deferred and unverified items, from the comment block just above it;
     the items of a function only the Blair Witch builds have, by (build, addr); and the line
-    number of each item no address line follows. A nocedit line takes the items above it. A
+    number of each item no address line follows. A nocedit line takes the items above it, and
+    nocedit lines stacked together, the originals one function stands for, each take them all. A
     Blair Witch line takes them only when its comment block has no nocedit line, as the
     builds' lines beside a nocedit function's are its variants, which share its items."""
     found = {}
@@ -125,7 +138,9 @@ def deferred_items(lines):
 
     def end_block():
         """The block's items to its Blair Witch lines, or to the orphans."""
-        if builds and not has_nocedit:
+        if has_nocedit:
+            return []
+        if builds:
             for key in builds:
                 bw_found.setdefault(key, []).extend(item for _, item in block)
             return []
@@ -135,7 +150,6 @@ def deferred_items(lines):
         done = DONE.match(line)
         if done:
             found.setdefault(done.group(1), []).extend(item for _, item in block)
-            block = []
             has_nocedit = True
             continue
         build = itinerary_bw.PORTED.match(line)
@@ -144,6 +158,9 @@ def deferred_items(lines):
             continue
         deferred = DEFERRED.match(line)
         continued = CONTINUED.match(line)
+        if has_nocedit and COMMENT.match(line):
+            # A comment after the address lines begins the next function's block.
+            block, builds, has_nocedit = [], [], False
         if deferred:
             block.append((number, deferred.group(1)))
         elif continued and block:
@@ -225,8 +242,20 @@ class Itinerary:
         # empty static initializer.
         self.generated = {a for a in self.in_scope if self.is_compiler_generated(self.functions[a])}
         ported, bw_deferred = done_addresses()
-        self.deferred = {a: items for a, items in ported.items() if items}
-        self.done = (set(ported) - set(self.deferred)) | self.generated
+        self.explanations = {a: " ".join(items) for a, items in ported.items()}
+        self.deferred = {a: kept for a, items in ported.items()
+                         if (kept := [i for i in items if not i.startswith(DROPPED_ITEM)])}
+        self.unexplained = self.unexplained_calls(set(ported))
+        self.shims = itinerary_shims.scan(itinerary_shims.read_flags(SHIM_CONFIG), RECREATION)
+        hooks = itinerary_shims.keep_hooks(SOURCE, itinerary_shims.shim_call_flags(SHIMS),
+                                           {flag.name for flag in self.shims})
+        blocks, self.places = itinerary_shims.comment_blocks(RECREATION)
+        self.unaccounted = itinerary_shims.unaccounted_hooks(hooks, blocks,
+                                                             set(ported) & self.in_scope)
+        self.partial = set(self.deferred) | set(self.unexplained) | set(self.unaccounted)
+        self.done = (set(ported) - self.partial) | self.generated
+        bw_deferred = {key: kept for key, items in bw_deferred.items()
+                       if (kept := [i for i in items if not i.startswith(DROPPED_ITEM)])}
         self.vtable_slots = collections.defaultdict(set)
         for table in self.model.vtables:
             for slot in table["slots"]:
@@ -236,6 +265,27 @@ class Itinerary:
         self.steps = []
         self.bw = itinerary_bw.BlairWitch.load(RECREATION)
         self.bw.deferred = bw_deferred
+
+    def unexplained_calls(self, ported):
+        """Each ported function's calls in the original to a function not yet ported that none of
+        its deferred, unverified or dropped items names, by the callee's method name or address:
+        a call the port left out without saying so. The calls the walk doesn't follow, and those
+        the language answers, need no word."""
+        found = {}
+        answered = ported | self.generated | self.dropped | THROWS | LANGUAGE_CALLS
+        for addr in sorted(ported & self.in_scope):
+            said = self.explanations[addr]
+            missing = []
+            for callee in sorted(set(self.functions[addr].get("calls", [])) & self.walkable):
+                f = self.functions[callee]
+                if callee in answered or f["tu"] in LANGUAGE_TUS:
+                    continue
+                named = re.search(r"\b%s\b" % re.escape(f["method"]), said, re.IGNORECASE)
+                if not named and ("0x" + callee) not in said:
+                    missing.append(callee)
+            if missing:
+                found[addr] = missing
+        return found
 
     def is_compiler_generated(self, f):
         method = f["method"]
@@ -414,15 +464,30 @@ class Itinerary:
 
     def counts(self, addrs):
         instructions = sum(self.functions[a]["instructions"] for a in addrs)
-        return (len(addrs), instructions, len(addrs & self.done),
-                len(addrs & set(self.deferred)))
+        return (len(addrs), instructions, len(addrs & self.done), len(addrs & self.partial))
+
+    def flagged(self):
+        """A line for each `[!]` function, with where its tags go and what it leaves out."""
+        lines = []
+        for addr in sorted(set(self.unexplained) | set(self.unaccounted)):
+            left = ["call %s" % self.label(callee) for callee in self.unexplained.get(addr, [])]
+            left += ["hook %s" % flag for flag, _ in self.unaccounted.get(addr, [])]
+            lines.append("[!] %s 0x%s %s: %s" % (self.label(addr), addr,
+                                                 self.places[addr], ", ".join(left)))
+        return lines
 
     def function_lines(self, addr):
         f = self.functions[addr]
-        mark = "x" if addr in self.done else "~" if addr in self.deferred else " "
+        flagged = addr in self.unexplained or addr in self.unaccounted
+        mark = ("x" if addr in self.done else "!" if flagged
+                else "~" if addr in self.deferred else " ")
         note = ", compiler-generated" if addr in self.generated else ""
         lines = ["  - [%s] `%s` 0x%s (%d%s)" % (mark, f["method"], addr, f["instructions"], note)]
         lines += ["    - %s" % item for item in self.deferred.get(addr, [])]
+        lines += ["    - unexplained call: %s 0x%s" % (self.label(callee), callee)
+                  for callee in self.unexplained.get(addr, [])]
+        lines += ["    - unaccounted shim hook: `%s` (%s)" % (flag, ", ".join(calls))
+                  for flag, calls in self.unaccounted.get(addr, [])]
         return lines + self.bw.variant_lines(addr)
 
     def render(self):
@@ -437,8 +502,13 @@ class Itinerary:
             "and functions come leaves first. A box is ticked when the recreation has the",
             "function's `// nocedit` address line, or when pass 1 left it to the compiler. It is",
             "marked `[~]`, partial, when the function still defers part of the original or has a",
-            "path not yet verified against it, and each such item is listed under it. Partial",
-            "functions don't count as done. Sizes are in instructions.",
+            "path not yet verified against it, and each such item is listed under it. It is",
+            "marked `[!]` when the original calls a function the recreation hasn't ported and no",
+            "`deferred:`, `unverified:` or `dropped: <what>, <why>` item above its address line",
+            "names that function: a call left out without a word; or when its keep has a shim hook,",
+            "an `#if NOCTURNE_AUTHENTIC_*` or a call into a shim that flag gates, and its comment",
+            "doesn't name the flag. Each is listed under it. Partial and `[!]` functions don't count",
+            "as done. Sizes are in instructions.",
             "",
             "A `BW:` line under a function lists the Blair Witch builds whose body differs from",
             "nocedit's, builds sharing one body together, each ticked when the recreation has its",
@@ -472,7 +542,8 @@ class Itinerary:
                     for addr in members:
                         lines += self.function_lines(addr)
         lines += self.bw.only_lines()
-        stray = sorted(set(self.deferred) - self.in_scope)
+        lines += itinerary_shims.render(self.shims)
+        stray =sorted(set(self.deferred) - self.in_scope)
         if stray:
             lines += ["", "## Partial outside the itinerary", ""]
             for addr in stray:
@@ -494,6 +565,14 @@ def main():
     itinerary.build()
     text = itinerary.render()
     out = os.path.relpath(args.out, ROOT)
+    flagged = itinerary.flagged()
+    for line in flagged:
+        print(line, file=sys.stderr)
+    if args.check and flagged:
+        print("%d ported functions leave a call or a shim hook unaccounted for: each needs the"
+              " flag named where it is carried, or a deferred: or dropped: item" % len(flagged),
+              file=sys.stderr)
+        return 1
     if args.check:
         try:
             with open(args.out, encoding="utf-8") as f:

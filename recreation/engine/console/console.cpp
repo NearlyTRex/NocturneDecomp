@@ -3,6 +3,7 @@
 #include "engine/2d/2d.h"
 #include "engine/keys/inputcodetype.h"
 #include "engine/keys/keys.h"
+#include "engine/screendevice.h"
 #include "platform/filesystem.h"
 
 #include <algorithm>
@@ -50,6 +51,13 @@ CConsole::CConsole(platform::IFileSystem &file_system, int width, int height, in
     reset();
 }
 
+CConsole::CConsole(platform::IFileSystem &file_system, const IScreenDevice &screen, int screen_x,
+                   int screen_y)
+    : CConsole(file_system, kMaxColumns, kMaxRows, screen_x, screen_y) {
+    screen_ = &screen;
+    fitToScreen(screen.getWindowWidth(), screen.getWindowHeight());
+}
+
 void CConsole::fitToScreen(int screen_width, int screen_height) {
     scale_ = 1;
     while (scale_ < kMaxScale &&
@@ -61,11 +69,17 @@ void CConsole::fitToScreen(int screen_width, int screen_height) {
     console_height_ = fittingRows(screen_height, screen_y_, scale_);
 }
 
+// It fits the grid to the screen it follows, then writes into it through writeChar, so a line
+// written before the first render wraps at the width shown (the decomp's
+// NOCTURNE_AUTHENTIC_CONSOLE).
 // nocedit 0x00441890
 // bw1 0x00445430
 // bw2 0x00436710
 // bw3 0x00441ff0
 void CConsole::printf(std::string_view text) {
+    if (screen_ != nullptr) {
+        fitToScreen(screen_->getWindowWidth(), screen_->getWindowHeight());
+    }
     for (const char character : text) {
         writeChar(character);
     }
@@ -75,7 +89,8 @@ void CConsole::printf(std::string_view text) {
     }
 }
 
-// A NUL ends the row's text at the cursor without moving it.
+// A NUL ends the row's text at the cursor without moving it. The cursor runs to the grid's last
+// row, not the screen's, through newLine (the decomp's NOCTURNE_AUTHENTIC_CONSOLE).
 // nocedit 0x00441970
 void CConsole::writeChar(char character) {
     if (character == '\n') {
@@ -102,6 +117,7 @@ void CConsole::newLine() {
     }
 }
 
+// It moves the whole grid and a held window with it (the decomp's NOCTURNE_AUTHENTIC_CONSOLE).
 // nocedit 0x00441a80
 // bw1 0x00445610
 // bw2 0x004368f0
@@ -115,6 +131,8 @@ void CConsole::scrollUp() {
     }
 }
 
+// It clears the whole grid and follows the newest line again (the decomp's
+// NOCTURNE_AUTHENTIC_CONSOLE).
 // nocedit 0x00441a40
 void CConsole::reset() {
     std::ranges::fill(grid_, '\0');
@@ -145,7 +163,10 @@ void CConsole::processInput(CKeys &keys, int wheel_notches) {
 // The original drew 40 x 32 cells at 1x inside a box of lines around them; the decomp's console
 // shim fits the console to the screen, draws the window into its history, and leaves the box out,
 // which sat off the text at any scale that doesn't divide the screen. A cursor past the fitted
-// width starts its row again.
+// width starts its row again. That is the decomp's NOCTURNE_AUTHENTIC_CONSOLE; its paging keys
+// are processInput, which the frame calls just before this.
+// dropped: drawString, which drew each cell at 1x; C2d::drawCharacterMaskedColor draws it at the
+//   console's scale
 // nocedit 0x00441b00
 // bw1 0x00445690
 // bw2 0x00436970

@@ -55,6 +55,8 @@ void waitForMovie(const SMovieOwners &owners) {
 
 // The original also raised the thread's priority while the movie played. Its sound is at the
 // enhanced game's movie volume, and silent while muted; MCI played it at the desktop's.
+// dropped: closeMovie, MCI's close and the window's repaint; the movie player's closeMovie closes
+//   the movie, and its openMovie closes one still open first
 // nocedit 0x005f4a00
 // bw1 0x005b4cd0
 // bw2 0x00591190

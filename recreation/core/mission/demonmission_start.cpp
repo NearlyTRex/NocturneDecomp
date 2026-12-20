@@ -30,8 +30,8 @@ constexpr int kChainedLoadingPicture = 1;
 } // namespace
 
 // deferred: the local hero being the one netplay gives this machine, and the set loaded being
-//   the area netplay respawns it in (the decomp's nocturne_net_respawn_world_area), with
-//   CNetGame's sessions
+//   the area netplay respawns it in (the decomp's nocturne_net_respawn_world_area,
+//   NOCTURNE_AUTHENTIC_NETPLAY), with CNetGame's sessions
 // deferred: clearing the pending teleport to area -1 at the origin, with setTeleportTarget
 // deferred: clearing the letterbox, with CGame's readers of it
 // nocedit 0x00524760
@@ -65,11 +65,15 @@ bool CDemonMission::startMission() {
 // straight on. Leaving any other, it loads with the loading indicator in a window, over the act's
 // stats when the set's layout is one a package has, and waits as the packages say once it has
 // started. The act's time and kills are counted only when the stats show, so BW2, which has none,
-// leaves them uncounted. Once the missions end, an act the script ended is finished.
+// leaves them uncounted. Once the missions end, an act the script ended is finished. The prompt
+// to continue is CGame::waitToContinue's, placed and scaled in the layout's corner as the
+// enhanced game's is (the decomp's NOCTURNE_AUTHENTIC_MENU).
+// dropped: CBitFont::drawTextRight, the shipped prompt's right-aligned draw, which
+//   waitToContinue's scaled draw at the layout's corner replaces
 // deferred: the set loaded being the area netplay respawns the hero in (the decomp's
 //   nocturne_net_respawn_world_area), with CNetGame's sessions
 // deferred: netplay agreeing on the next mission and skipping the key to continue (the decomp's
-//   nocturne_net_mission_*), with CNetGame's sessions
+//   nocturne_net_mission_*, NOCTURNE_AUTHENTIC_NETPLAY), with CNetGame's sessions
 // deferred: BW1-3's field notes cleared once the missions end, with CFieldNotes::clear
 // nocedit 0x00524420
 // bw1 0x0051bad0

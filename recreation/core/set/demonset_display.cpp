@@ -63,9 +63,12 @@ void CDemonSet::snapshotActorTransformState(CDemonActor &actor) {
 
 // The distances are worked out at the x87's precision and stored. Retail has no panning camera,
 // and the game is never in the editor, whose hidden actors the original passed over.
+// A destroyed local hero is left off the list, his parts drawn alone (the decomp's
+// NOCTURNE_AUTHENTIC_DESTROYED_HERO).
 // deferred: the dynamic lights' and the goggles' pass, with addDynamicLight and the goggles
 // deferred: listing the local hero only while netplay has it in the world (the decomp's
-//   nocturne_net_respawn_hero_in_world), with CNetGame's sessions
+//   nocturne_net_respawn_hero_in_world), with CNetGame's sessions (the decomp's
+//   NOCTURNE_AUTHENTIC_NETPLAY)
 // deferred: the time the list took, in profile mode, with processHotkeys
 // nocedit 0x0056fbd0
 void CDemonSet::buildDisplayList(std::uint32_t dirty_flags_mask) {

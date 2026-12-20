@@ -234,7 +234,8 @@ void CInputString::handleControlKeys(engine::CKeys &keys, CEditorTools &tools) {
 }
 
 // The original's stars went through a buffer of 1024, too big a field being fatal, which no field
-// of 299 can be.
+// of 299 can be. The width is at the caller's scale, the HUD scale (the decomp's
+// NOCTURNE_AUTHENTIC_HUD_SCALE).
 // nocedit 0x0049d8f0
 // bw1 0x004933e0
 // bw2 0x0047aef0
@@ -246,6 +247,8 @@ int CInputString::calcX(int index, const engine::CBitFont &font, int scale) cons
     return font.getTextWidth(shown(std::min(index, getLength())), scale);
 }
 
+// The text is drawn at the owners' scale, the HUD scale (the decomp's
+// NOCTURNE_AUTHENTIC_HUD_SCALE).
 // nocedit 0x0049d9b0
 // bw1 0x004934b0
 // bw2 0x0047afb0

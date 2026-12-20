@@ -139,7 +139,12 @@ void CZombie::setup() {
 // deferred: being dragged, its motion's signals, chasing, grabbing, swinging and throwing what it
 //   carries, bashing doors, bleeding out and its blood pool, with CCharacter::processMotion,
 //   CCharacter::processWalking, CEnemy::updateVictim, CZombie::processPickup and
-//   CZombie::resetChaseState
+//   CZombie::resetChaseState: its damage decals (processDamageDecals), gore and blood at its bones
+//   (spawnGoreAtBone, spawnBloodAtBone, CGore::spawnBloodBurst, createBloodPool), picking up what
+//   it throws (pickupObjectNow, getPickupHandIndex), its patrol (updatePatrol), its grave rising
+//   (CGrave::startAnimation) and its motion's markers (frameToMarkerPosition); it quits until then
+// deferred: chasing the hero netplay gives it rather than the local one (the decomp's
+//   nocturne_net_sim_target_for, NOCTURNE_AUTHENTIC_NETPLAY), with netplay's sim targets
 // deferred: BW3's letting go of its victim when bound, with CCharacter::releaseVictim
 // nocedit 0x005f9470
 // nocturne 0x0055ef50

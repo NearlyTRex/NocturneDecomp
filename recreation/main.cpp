@@ -230,11 +230,14 @@ private:
     core::CDFont fonts_{dosio_,    screen_,       two_d_,
                         three_d_,  colors_,       os_fonts_,
                         messages_, editor_tools_, pod_.getGameContent()};
+    // It follows the screen, fitted to its mode before each line is written (the decomp's
+    // NOCTURNE_AUTHENTIC_CONSOLE).
     // nocedit 0x004417e0
-    engine::CConsole console_{game_files_, engine::CConsole::kMaxColumns,
-                              engine::CConsole::kMaxRows, 1, 1};
+    engine::CConsole console_{game_files_, screen_, 1, 1};
     nocturne::sound::CSndMain sound_main_{dosio_, game_files_, audio_, console_, &getLocalTime};
     engine::CMenuInput menu_input_{keys_, gamepad_};
+    // deferred: the defaults the original's CGame::ctor sets, which game_'s member defaults
+    //   stand for unchecked, with CGame's constructor's own port
     // nocedit 0x004d76d0
     core::CGame game_{{.clock = winrun_,
                        .dosio = dosio_,
@@ -280,7 +283,7 @@ private:
                          }}};
     core::CAttractMovies attract_movies_{clock_};
     // deferred: the filter cache and filter effects, with CFilterCache's and CFilterFX's
-    //   constructors
+    //   constructors (CFilterFX::ctor; the cache is filter_cache_, built further down)
     // nocedit 0x0046ff50
     std::array<core::CDemonFilter, 8> global_filters_;
     std::array<core::CDemonFilter, 4> player_filters_;
@@ -348,6 +351,8 @@ private:
     core::CWeather weather_{actor_};
     core::CSkyDome sky_dome_{demon_renderer_, special_, raytrace_};
     // deferred: the 4000 face normals, with lightVerticies' face lists
+    // deferred: the state the original's CDemonSet::ctor sets, which set_'s constructor stands
+    //   for unchecked, with CDemonSet's constructor's own port
     // nocedit 0x00569040
     core::CDemonSet set_{{.renderer = demon_renderer_,
                           .three_d = three_d_,

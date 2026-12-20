@@ -43,9 +43,11 @@ int CPickList::getColumnsNeeded() const {
 }
 
 // Retail put the OS cursor back where it was once the list closed; the enhanced game never moves
-// it (the decomp's UI_CURSOR_WARP).
+// it (the decomp's UI_CURSOR_WARP). Its metrics are at the HUD scale (the decomp's
+// NOCTURNE_AUTHENTIC_HUD_SCALE).
 // deferred: servicing the network each frame the list waits, which the enhanced game does so a
-//   netplay peer doesn't time out, with CNetGame's keepalive
+//   netplay peer doesn't time out, with CNetGame's keepalive (the decomp's
+//   NOCTURNE_AUTHENTIC_NETPLAY)
 // nocedit 0x004a3e20
 int CPickList::displayChoicesAndWaitForInput(std::string_view dialog_title,
                                              int initial_selected_index) {
@@ -83,7 +85,7 @@ void CPickList::initializeDialog(std::string_view dialog_title, int initial_sele
 }
 
 // The padding and the text are at the HUD scale, as the enhanced game draws them; the gaps and
-// the margins are not.
+// the margins are not (the decomp's NOCTURNE_AUTHENTIC_HUD_SCALE).
 // nocedit 0x004a45d0
 void CPickList::calculateLayoutAndCreateComponents(std::string_view dialog_title,
                                                    std::uint32_t window_flags) {
@@ -265,7 +267,8 @@ void CPickList::validateScrollBounds() {
     scroll_top_ = std::max(scroll_top_, 0);
 }
 
-// The original also left the pointer undrawn while a flag nothing sets was set.
+// The original also left the pointer undrawn while a flag nothing sets was set. The items are
+// drawn at the HUD scale (the decomp's NOCTURNE_AUTHENTIC_HUD_SCALE).
 // nocedit 0x004a4d40
 void CPickList::renderDialog() {
     const SEdControlsOwners &controls = owners_.controls.getOwners();

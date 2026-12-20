@@ -293,7 +293,8 @@ void drawColumnStrips(const engine::SCreditsColumnScroll &scroll, const SCredits
 // on Cancel. The image, and the lines over it, are where the credits' fit puts the picture. A
 // column_scroll's column may run on past a picture that keeps its shape to the screen's right
 // edge, with its strips, over the image's black right side, as Nocturne's and BW1's kept to the
-// left do; the strips also cover the screen's top and foot. BW2's fade_loop draws its image at
+// left do; the strips also cover the screen's top and foot, as the enhanced credits run (the
+// decomp's NOCTURNE_AUTHENTIC_MENU). BW2's fade_loop draws its image at
 // its point on the picture and its lines over the middle, starting over once they are far enough
 // up, until the music ends. BW3's two_column draws no image, letterboxes the picture, leaves the
 // menu's music playing, and starts over once its lines are all gone.

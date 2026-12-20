@@ -13,6 +13,7 @@
 #include "core/game/game.h"
 #include "core/game/gameaction.h"
 #include "core/game/irisfade.h"
+#include "core/game/keyshelplayout.h"
 #include "core/game/letterbox.h"
 #include "core/hero/hero.h"
 #include "core/hero/heroplaceholder.h"
@@ -765,9 +766,10 @@ TEST_F(CGameFrameDebugTest, AGameWithoutABannerShowsNoneForTheDead) {
     EXPECT_EQ(pixels(), alive);
 }
 
-// The keys help's frames, with the pointer out of the way, and its lines as the original lays
-// them out: down from 4 lines and 4 characters in, each a line below the last, and once one is
-// within 4 lines of the bottom, the next column a third of the way across from 6 lines down.
+// The keys help's frames, with the pointer out of the way, and its lines as the decomp's shim lays
+// them out: the title 4 lines down and the rest from 6 lines down, all 4 characters in, each a
+// line below the last; a line that would end within 4 lines of the bottom goes to the top of the
+// next column, a third of the way across, where a gap is dropped.
 class CGameKeysHelpTest : public CGameFrameDebugTest {
 protected:
     CGameKeysHelpTest() {
@@ -783,18 +785,21 @@ protected:
         engine::CBitFont &font = *game_parts_.getFonts().getThemeFont();
         const int line = font.getCharHeight('X');
         int x = font.getCharWidth('X') * 4;
-        int y = line * 4;
-        for (const std::string &text : lines) {
+        font.drawText(lines.front(), x, line * 4, 7, engine::CBitFont::kNoShadow);
+        int y = line * 6;
+        for (const std::string &text : lines.subspan(1)) {
+            if (y + line > kHeight - (line * 4)) {
+                y = line * 6;
+                x += kWidth / 3;
+            }
             if (text.empty()) {
-                y += line;
+                if (y != line * 6) {
+                    y += line;
+                }
                 continue;
             }
             font.drawText(text, x, y, 7, engine::CBitFont::kNoShadow);
             y += line;
-            if (y > kHeight - (line * 4)) {
-                y = line * 6;
-                x += kWidth / 3;
-            }
         }
         return pixels();
     }
@@ -877,6 +882,36 @@ TEST_F(CGameKeysHelpTest, ALongListGoesOnInTheNextColumn) {
     std::vector<std::string> lines(kHotkeyLines.begin(), kHotkeyLines.end());
     lines.insert(lines.end(), 300, "LeftShift = Run");
     EXPECT_EQ(drawnInsteadOfTheHelp(lines), shown);
+}
+
+// On a 1080-line screen the help keeps the screen's text scale, 2.25, while its rows fit.
+TEST_F(CGameKeysHelpTest, OnATallScreenTheHelpKeepsTheTextScaleWhileItFits) {
+    const engine::CBitFont &font = *game_parts_.getFonts().getThemeFont();
+    const SKeysHelpLayout layout = fitKeysHelp(font, {"", "F1 = Toggle help"}, 1920, 1080);
+    EXPECT_EQ(layout.scale, 2.25F);
+    const int line = font.getCharHeightScaled('X', 2.25F);
+    EXPECT_EQ(layout.line, line);
+    EXPECT_EQ(layout.title, line * 4);
+    EXPECT_EQ(layout.top, line * 6);
+    EXPECT_EQ(layout.bottom, 1080 - (line * 4));
+    EXPECT_EQ(layout.column, 640);
+}
+
+// A row wider than its column takes the text down a half at a time until it fits.
+TEST_F(CGameKeysHelpTest, ARowTooWideForItsColumnShrinksTheText) {
+    const engine::CBitFont &font = *game_parts_.getFonts().getThemeFont();
+    std::string row = "X";
+    while (fitKeysHelp(font, {row}, 1920, 1080).scale == 2.25F) {
+        row += 'X';
+    }
+    EXPECT_EQ(fitKeysHelp(font, {row}, 1920, 1080).scale, 2.0F);
+}
+
+// More rows than three columns hold even at 1 take it down through 2 and 1.5 to 1, below which it
+// never goes.
+TEST_F(CGameKeysHelpTest, MoreRowsThanThreeColumnsHoldShrinkTheTextToOne) {
+    const engine::CBitFont &font = *game_parts_.getFonts().getThemeFont();
+    EXPECT_EQ(fitKeysHelp(font, std::vector<std::string>(1000, "A"), 1920, 1080).scale, 1.0F);
 }
 
 // A movie of the screen, half its size, armed but not yet recording.

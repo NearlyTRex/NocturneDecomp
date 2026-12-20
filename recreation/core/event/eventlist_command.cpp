@@ -808,9 +808,16 @@ CEventList::CheckResult CEventList::executeCommandString(std::string_view comman
 // deferred: each function's work but the flags', counters', timers', model states', warps' and
 //   camera ambients': the sounds, the actors' deaths, damage, deletion and motions, the set's
 //   lights, camera switches and shake, the weather and the fire effects, with the functions they
-//   call
-// deferred: playSfx not starting a cue again while it plays, killHero killing the hero who set
-//   the trigger off or every hero in a network game, with CNetGame's sessions and the cue sounds
+//   call (advanceLightFilter's C3DSLight::advanceFilter, setLightFilterFrame's
+//   C3DSLight::setFilterFrame, createExplosion's CFireEffect::createExplosion, displayBitmap's
+//   CGame::displayBitmap, fadeAmbientSound's CSound::setVolumeFade, shakeScreen's
+//   CDemonSet::initCameraShake, and the event sounds' CEventList::getSfxHandle, setSfxHandle
+//   and updateSfxEntries)
+// deferred: playSfx not starting a cue again while it plays (the decomp's
+//   NOCTURNE_AUTHENTIC_CUE_RETRIGGER), with the cue sounds
+// deferred: killHero killing the hero who set the trigger off or every hero in a network game,
+//   with CNetGame's sessions (the decomp's NOCTURNE_AUTHENTIC_NETPLAY)
+// dropped: formatEventError, each error is the std::format text the result carries
 // deferred: the commands after a setLeverState in the same string running while checking, and
 //   their errors only printed, as the original's condition check ends the dry run, with
 //   CLever::setState

@@ -53,8 +53,10 @@ constexpr double kReachPerSize = 0.25;
 //   CFireEffect::createSmokeParticle
 // deferred: the globe moved to half its height, its intensity flickering by its randomness, and
 //   its reach twice its height by its globe scalar, with CFlame::updateGlobe and CDemonGlobe
+// The torch sound's pitch and start are cosmetic draws, the enhanced game's fx door (the decomp's
+// NOCTURNE_AUTHENTIC_RNG).
 // deferred: testing the hero netplay gives the flame rather than the local one (the decomp's
-//   nocturne_net_sim_target_for), with netplay's sim targets
+//   nocturne_net_sim_target_for, NOCTURNE_AUTHENTIC_NETPLAY), with netplay's sim targets
 // deferred: setting alight at the flame's base, at a flame scale of 2, the hero within its reach
 //   or the enemy within it, then moving on to the next enemy, with CCharacter::igniteBone
 // deferred: BW3's seventh igniteBone argument, a float 2, with BW3's CCharacter::igniteBone

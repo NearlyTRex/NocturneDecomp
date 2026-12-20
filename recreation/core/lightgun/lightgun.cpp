@@ -78,7 +78,11 @@ float CLightGun::getChargeLevel() const {
 // alongside, and shows its charge as rounds; in hand it hums with it.
 // It charges from its carrier's batteries where the original took the local hero's: the same while
 // the local hero carries it, and alike on every machine in a network game. One nothing carries
-// charges by itself.
+// charges by itself. That stands in for the enhanced game's charge from the hero netplay gives the
+// gun (the decomp's nocturne_net_sim_target_for, NOCTURNE_AUTHENTIC_NETPLAY).
+// deferred: the flash and beam lit in the carrier's own light rather than the one shared light
+//   (the decomp's nocturne_hero_light, NOCTURNE_AUTHENTIC_NETPLAY), with CLightGun::updateBeamLight
+//   and the heroes' lights
 // deferred: the beam's light, and the flash of a shot through lgunmask.raw with a lightning
 //   strike, added to the set's dynamic lights, with CLightGun::updateBeamLight, CLightGun::fire
 //   and CDemonSet::addDynamicLight

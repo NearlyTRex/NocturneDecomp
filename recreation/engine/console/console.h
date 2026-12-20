@@ -20,6 +20,10 @@ public:
     static constexpr int kWheelLines = 3;
 
     CConsole(platform::IFileSystem &file_system, int width, int height, int screen_x, int screen_y);
+    // Fitted to the screen's current mode before each printf, so a line wraps at the width shown
+    // even before the first render.
+    CConsole(platform::IFileSystem &file_system, const IScreenDevice &screen, int screen_x,
+             int screen_y);
 
     // Sizes the console to fill a screen_width x screen_height framebuffer, scaling the glyphs up
     // while the grid that fits stays at least 72 x 40.
@@ -55,6 +59,8 @@ private:
     void scrollView(int rows);
 
     platform::IFileSystem &file_system_;
+    // The screen printf fits the grid to, when the console follows one.
+    const IScreenDevice *screen_ = nullptr;
     int console_width_;
     int console_height_;
     int scale_ = 1;

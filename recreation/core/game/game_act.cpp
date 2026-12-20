@@ -58,7 +58,8 @@ std::string formatStat(const support::CNewMsg &messages, engine::EActStat stat,
 } // namespace
 
 // The original drew the time then the body count at 640x480 whatever the screen; the layout
-// names its stats in its own order, placed and scaled by its fit.
+// names its stats in its own order, placed and scaled by its fit, as the enhanced stats screen
+// centres and scales them (the decomp's NOCTURNE_AUTHENTIC_MENU).
 // nocedit 0x004e3800
 // bw1 0x004d8700
 // bw2 0x004bdc20
@@ -109,7 +110,8 @@ void CGame::drawStats(const support::CNewMsg &messages, const engine::SActStats 
 // displayActStats has it. Nocturne showed "To be continued..." in the small editor font on a
 // screen under 480 wide; here it is the layout's font, scaled. BW2's "To be continued..." ran
 // for no time, and BW2 and BW3 went on from the credits to the stats; the packages say whether
-// each comes.
+// each comes. The whole time and the scaled layout are the enhanced screen's (the decomp's
+// NOCTURNE_AUTHENTIC_MENU).
 // nocedit 0x004e3b90
 // bw1 0x004d8a90
 // bw2 0x004bdfb0

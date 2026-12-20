@@ -62,7 +62,8 @@ void CGame::beginFadeOut(CDemonActor *focus, CDemonCamera &camera) {
 }
 
 // The original scaled a point of the camera's 640x480 space to a taller screen as the renderer
-// stretches the scene; here it lands where a pillarboxed or panned picture shows it too.
+// stretches the scene; here it lands where a pillarboxed or panned picture shows it too, as the
+// enhanced game's widescreen asks (the decomp's NOCTURNE_AUTHENTIC_MENU).
 // nocedit 0x004e09a0
 // bw1 0x004d60b0
 // bw2 0x004bb2c0
@@ -150,7 +151,8 @@ engine::SIris CGame::getIrisContent() const {
 
 // An opening iris keeps the centre it began with. The original re-centred it every frame too, so
 // one that began while its actor was off the screen jumped onto him part-way, reading as the
-// fade starting over (the decomp's AUTHENTIC_IRIS_FADE); a closing one still follows him. At 16
+// fade starting over (the decomp's NOCTURNE_AUTHENTIC_IRIS_FADE); a closing one still follows him.
+// At 16
 // bits the original left the disc's outside as it was. BW2's tinted the outside red instead of
 // blacking it, but nothing in BW2 begins an iris.
 // deferred: BW1-3's iris left undrawn while the field notes show, with CFieldNotes

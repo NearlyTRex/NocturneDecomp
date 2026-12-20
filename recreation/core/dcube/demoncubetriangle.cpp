@@ -42,6 +42,8 @@ float CDemonCubeTriangle::rayTriangleIntersection(std::span<const common::CVecto
 
 // unverified: floorUnderCylinder's lean and crossings worked in floats where the original kept
 //   the x87's precision, against a machine-code oracle
+// dropped: intersectVerticalCylinderSegment, floorUnderCylinder's rayEdgeHeightTest is the same
+//   edge-against-circle quadratic
 // nocedit 0x00456040
 // nocturne 0x00449d30
 // bw1 0x00456cd0

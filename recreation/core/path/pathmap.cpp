@@ -132,7 +132,8 @@ CPathMap::~CPathMap() {
 }
 
 // The place is set before the voxel is found from it, and the time is counted down by the
-// frame's whether the map moves or not.
+// frame's whether the map moves or not. A forced update's time is a sim draw, CActor::getSimRand
+// through drawRandom (the decomp's NOCTURNE_AUTHENTIC_RNG).
 // nocedit 0x00546a60
 // nocturne 0x004f0360
 // bw1 0x005334f0
@@ -523,6 +524,8 @@ bool CPathMap::isCentredOn(const common::CVector3i &voxel) const {
     return centred_voxel_ == voxel;
 }
 
+// The update time is a sim draw, CActor::getSimRand through drawRandom (the decomp's
+// NOCTURNE_AUTHENTIC_RNG).
 // nocedit 0x00548510
 // nocturne 0x004f1e10
 // bw1 0x00535200

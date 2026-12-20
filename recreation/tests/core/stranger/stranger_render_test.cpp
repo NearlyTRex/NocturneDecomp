@@ -1,3 +1,4 @@
+#include "core/cloth/clothlist.h"
 #include "core/dmodel/keyframedmodel.h"
 #include "core/skeleton/deformablemodelinstance.h"
 #include "core/skeleton/partvisibility.h"
@@ -40,6 +41,8 @@ protected:
     static constexpr std::size_t kHatOnlyVertex = 3;
 
     CStrangerDrawTest() {
+        // Without his coat.
+        character_.getClothList().setFilenames({});
         givenFile("models\\stranger-hat.kfm", std::string(kHat));
         givenFile("art\\SKIN.RAW", std::string(std::size_t{32} * 32, '\x01'));
         hat_model_.load("stranger-hat.kfm");

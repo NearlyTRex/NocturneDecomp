@@ -168,6 +168,9 @@ void C2d::drawTextMultiline(std::string_view text, int x_start, int y_start, int
     }
 }
 
+// deferred: text drawn during the scene kept and drawn once the frame is locked, so the motion
+//   debug's names show over the hardware scene (the decomp's NOCTURNE_AUTHENTIC_HOTKEYS), with
+//   the scene overlay that CGame's frame defers with those debug views
 // nocedit 0x00401fd0
 void C2d::drawText(std::string_view text, int x, int y) {
     if (text_wrap_enabled_) {

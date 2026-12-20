@@ -7,6 +7,7 @@
 #include <memory>
 #include <span>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -16,6 +17,7 @@ namespace nocturne::core {
 CClothList::CClothList(const engine::CDosIo &dosio, IKeyFramedModels &models)
     : dosio_(dosio), models_(models) {}
 
+// dropped: reset, cloths_ deletes each piece it owns
 // nocedit 0x0043bf80
 CClothList::~CClothList() = default;
 
@@ -30,6 +32,12 @@ void CClothList::load() {
         cloths_.push_back(std::make_unique<CCloth>(dosio_, models_));
         cloths_.back()->load(filename);
     }
+}
+
+// The original allowed ten names; any number are kept here.
+// nocedit 0x0043c0f0
+void CClothList::add(std::string_view filename) {
+    filenames_.emplace_back(filename);
 }
 
 // nocedit 0x0043c290
@@ -63,7 +71,8 @@ void CClothList::catchUp(CDeformableModelInstance *model_ptr) {
 }
 
 // On a body, each piece first keeps the body's colour where it is pinned, before any piece is
-// drawn over the buffer it was lit in.
+// drawn over the buffer it was lit in. The enhanced game's catch-up of cloth followed unseen
+// (the decomp's NOCTURNE_AUTHENTIC_CLOTH) is CCharacter::renderCharacter's catchUp, just before.
 // nocedit 0x0043c320
 // bw1 0x00441ff0
 // bw2 0x005b17d0

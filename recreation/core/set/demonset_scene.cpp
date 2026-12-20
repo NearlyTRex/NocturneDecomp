@@ -92,8 +92,8 @@ std::span<const std::unique_ptr<CDemonLight>> CDemonSet::getMasterLights() const
     return master_lights_;
 }
 
-// The spotlights the shown camera saw go with their master lights. The original also called each
-// light's doNothing.
+// The spotlights the shown camera saw go with their master lights.
+// dropped: C3DSLight::doNothing, called on each light, has an empty body
 // nocedit 0x0056d2d0
 // nocturne 0x0050ad20
 // bw1 0x00551b90

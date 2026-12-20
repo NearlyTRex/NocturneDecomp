@@ -72,8 +72,9 @@ CKeyFramedModelInstance &getItemModel(CDemonActor &actor) {
 
 // A weapon the list lacks takes the text the caller gives, as the game's [[weapons.weapon]] give
 // it; a hero's own weapon's text, Moloch's amulet, the Colonel's sidearm and Scat's pistol, comes
-// ahead of the list from the caller (the decomp's hero_weapon.h, HERO_WEAPON).
-// deferred: the heroes given those weapons, with the network game's heroes' weapons
+// ahead of the list from the caller (the decomp's hero_weapon.h, NOCTURNE_AUTHENTIC_HERO_WEAPON).
+// deferred: the heroes given those weapons, with the network game's heroes' weapons (the decomp's
+//   NOCTURNE_AUTHENTIC_HERO_WEAPON)
 // nocedit 0x004fcf00
 // bw1 0x004f62e0
 // bw2 0x004d9f10
@@ -88,7 +89,7 @@ std::string getItemDisplayName(const CDemonActor &actor, std::span<const SInvent
 }
 
 // deferred: a hero's own item's description ahead of the list (the decomp's hero_weapon.h,
-//   HERO_WEAPON), with the network game's heroes' weapons
+//   NOCTURNE_AUTHENTIC_HERO_WEAPON), with the network game's heroes' weapons
 // nocedit 0x004fcf70
 // bw1 0x004f6350
 // bw2 0x004d9f80

@@ -111,7 +111,8 @@ void CInventory::resetInventoryDisplayTimer() {
 // deferred: the battery drained while the hero's own flashlight or goggles are on, by 100 over 30
 //   seconds and each battery's discharge time, and charged otherwise, by 100 over 120 seconds and
 //   each battery's recharge time, held to 0..100 and kept full by the cheat menu's infinite
-//   battery (the decomp's hero_light.h, NETPLAY; CHEAT_MENU), with the per-hero flashlight and
+//   battery (the decomp's hero_light.h, NOCTURNE_AUTHENTIC_NETPLAY;
+//   NOCTURNE_AUTHENTIC_CHEAT_MENU), with the per-hero flashlight and
 //   goggles switches and CBattery's times
 // deferred: the message counted down and emptied when its time is up, with CInventory::addItem
 // deferred: BW1's panels and message put away while the goggles, the field notes, a puzzle or the

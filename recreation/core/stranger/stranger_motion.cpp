@@ -68,6 +68,11 @@ constexpr std::string_view kFallSound = "fall-1.wav";
 //   in hand its layer action, with CHero::executeObjectPickup
 // deferred: blood a fifth of a kick's blow, and the kick's sound, for a kick that does harm,
 //   with CGore::spawnBloodBurst and the gore the actor classes reach
+// deferred: the signals that quit until their callees come: putting down what his right hand
+//   holds (dropRightHandObject), a pick-up finishing (processPickupComplete), stowing what he
+//   carries, his weapon let go if it was that (CHero::addCarriedItemToInventory), the door he
+//   reaches for opened, or standing if it won't (CHero::tryOpenDoor), and the lever pulled
+//   (CHero::executeLeverPull), each ending the action waiting, with those functions
 // nocedit 0x005bdd20
 // nocturne 0x00537cd0
 // bw1 0x005881d0

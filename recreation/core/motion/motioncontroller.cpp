@@ -88,6 +88,8 @@ SSignalStep findSignal(const SMotion &motion, float frame, float end) {
 
 } // namespace
 
+// The tween's fields start zeroed and past its midpoint, as a finished tween leaves them, so
+// there is no stale tween to turn back (the decomp's NOCTURNE_AUTHENTIC_MOTION_TWEEN_INIT).
 // nocedit 0x0052d570
 CMotionController::CMotionController() {
     reset();
@@ -151,6 +153,10 @@ std::string_view CMotionController::getCurrentStateName() const {
     return motion_list_->getStateNames()[static_cast<std::size_t>(getCurrentMotion().state_index)];
 }
 
+// While a tween runs between two motions both in the state, the state has its whole weight. The
+// original gave the target's share alone, so a state tweening into itself dipped to 0 at the
+// tween's ends: a drowned Stranger flashed upright with his guns out each loop (the decomp's
+// NOCTURNE_AUTHENTIC_STATE_BLEND_WEIGHT).
 // nocedit 0x0052dd20
 // nocturne 0x004e18d0
 // bw1 0x00524a40
@@ -161,7 +167,7 @@ float CMotionController::getStateBlendWeight(int desired_state_index) const {
         return motion_list_->getMotions()[static_cast<std::size_t>(motion_index)].state_index;
     };
     if (tween_progress_ > 0.0F && desired_state_index == stateOf(tween_target_motion_)) {
-        return tween_progress_;
+        return desired_state_index == stateOf(current_motion_index_) ? 1.0F : tween_progress_;
     }
     if (desired_state_index != stateOf(current_motion_index_)) {
         return 0.0F;

@@ -52,7 +52,7 @@ Actor *findFirst(std::span<Actor *const> actors, Test test) {
 // deferred: a damage trigger's cooldown running down by the frame's time to 0, with
 //   acceptsDamageFrom and applyDamage
 // deferred: noting the hero that set the trigger off for the network game's frame (the decomp's
-//   nocturne_net_sim_note_trigger_hero), with CNetGame's sessions
+//   nocturne_net_sim_note_trigger_hero, NOCTURNE_AUTHENTIC_NETPLAY), with CNetGame's sessions
 // nocedit 0x005dfac0
 // bw1 0x0059b240
 // bw2 0x005779d0

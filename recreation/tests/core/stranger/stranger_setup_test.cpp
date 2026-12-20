@@ -1,4 +1,5 @@
 #include "common/error/fatalerror.h"
+#include "core/cloth/clothlist.h"
 #include "core/dmodel/keyframedmodel.h"
 #include "core/hero/herobones.h"
 #include "core/stranger/stranger.h"
@@ -33,6 +34,8 @@ constexpr auto kMotions =
 class CStrangerSetupTest : public CCharacterModelFixture {
 protected:
     CStrangerSetupTest() {
+        // Without his coat.
+        stranger_.getClothList().setFilenames({});
         bone_origins_ = {
             {"Bip01", "0,10,0"}, {"Bip01 R Hand", "1,2,3"}, {"Bip01 R UpperArm", "4,5,6"}};
         ON_CALL(keyframed_models_, loadModel(StrEq("stranger-hat.kfm")))

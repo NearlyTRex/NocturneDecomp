@@ -84,7 +84,7 @@ constexpr float kMostSteer = 0.25F;
 // deferred: a player's fire with her blades away interacting with an actor, a door, someone to
 //   talk to or a lever near her, and attacking when there is none, where the enhancements never
 //   attack (the decomp's NOCTURNE_AUTHENTIC_HERO_ACTIONS), with CHero::tryInteract,
-//   tryOpenNearbyDoor, tryTalkToNearbyCharacter and tryPullLever
+//   tryOpenNearbyDoor, tryOpenDoor, tryTalkToNearbyCharacter, tryPullLever and executeLeverPull
 // deferred: while held, turning toward her grabber at half a turn a second, pulled to it at her
 //   root, standing when it lets go and pushing off on fire, with CCharacter::attractActorToward
 //   and CDeformableModelInstance::getBoneCachedModelPosition
@@ -250,7 +250,8 @@ void CSvetlana::moveForFrame(float delta_time) {
 // head toward whom she heads for. 6 units off or more she follows the path to them, along the
 // leader's path map, or the one kept at the enemy's place while fighting, running 10 units off or
 // more or while fighting.
-// deferred: the netplay leader the simulation picks, with CNetGame
+// deferred: the netplay leader the simulation picks, the first targetable hero (the decomp's
+//   nocturne_net_sim_leader_hero, NOCTURNE_AUTHENTIC_NETPLAY), with CNetGame
 // deferred: walking, or running too, as moving out of his way says, with
 //   CCharacter::moveOutOfHeroWay's walk aside
 // deferred: steering a quarter toward any turn moving out of his way leaves, with

@@ -243,6 +243,8 @@ CBoundingBox3D *CDoor::getBoundingBox(CBoundingBox3D *out_box) {
 // A door drawn into the backdrop isn't drawn again. In the shadow pass one plotted as a box is
 // drawn as its box. The original also drew the editor's selected door's swing, open and shut,
 // while the mission is in the editor, which the game never is.
+// deferred: the editor's selected door's swing, its open and shut boxes and lines to its open
+//   position (draw3DProjectedLine), with the editor's mission mode
 // nocedit 0x004807d0
 // bw1 0x00478220
 // bw2 0x0045fd10

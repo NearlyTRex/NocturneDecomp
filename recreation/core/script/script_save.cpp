@@ -63,6 +63,7 @@ bool readFlag(common::CTextScanner &scanner, bool fallback) {
 // wrote it, and a timer that isn't running as -1. The speaker and the line's sound's time aren't
 // kept yet, so they are written as none and 0.
 // deferred: the speaker and the sound's time, with setSpeaker and startDialogLine
+// dropped: writeActorReference, its quoted name or "(none)" written in place here
 // nocedit 0x00560b50
 // bw1 0x0054b710
 // bw2 0x0052a400

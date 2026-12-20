@@ -131,7 +131,8 @@ float getHalfExtent(const CBoundingBox3D &bounds) {
 } // namespace
 
 // The original drew the panels in the corner of the window's pixels; the camera's space is laid
-// onto the box [hud.inventory] places the panels' text in, as the decomp's HUD draws them, or,
+// onto the box [hud.inventory] places the panels' text in, as the decomp's HUD
+// (NOCTURNE_AUTHENTIC_HUD) draws them, or,
 // without the hardware renderer's overlay, the panels are drawn at the box's own pixels. The
 // original drew only the local hero's.
 // deferred: BW2's weapon and item for the player group in play, with BW2's shared inventory

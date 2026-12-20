@@ -39,9 +39,11 @@ bool isFilenameCharacter(int key) {
 
 } // namespace
 
-// The original's waited on a closed window, which here cancels as Escape does.
+// The original's waited on a closed window, which here cancels as Escape does. Its window, label
+// and field are measured and drawn at the HUD scale (the decomp's NOCTURNE_AUTHENTIC_HUD_SCALE).
 // deferred: the system's own keyboard brought up while it is open, where the platform doesn't
-//   type by itself (the decomp's TEXT_PROMPTS), with a platform switch for text input
+//   type by itself (the decomp's NOCTURNE_AUTHENTIC_TEXT_PROMPTS), with a platform switch for
+//   text input
 // nocedit 0x0049fb70
 // bw1 0x004958d0
 // bw2 0x0047d270

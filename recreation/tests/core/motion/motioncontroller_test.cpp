@@ -384,6 +384,16 @@ TEST_F(CMotionControllerStateTest, InATweenEachEndsStateHasItsShare) {
     EXPECT_EQ(controller_.getStateBlendWeight(kRun), 0.0F);
 }
 
+// Stand tweens into its own frame 5: both ends are stand, so stand keeps its whole weight rather
+// than the target's thousandth.
+TEST_F(CMotionControllerStateTest, InATweenWithinOneStateTheStateHasItsWholeWeight) {
+    controller_.setDesiredState(kSelf, true);
+    ASSERT_GT(controller_.getTweenProgress(), 0.0F);
+    ASSERT_LT(controller_.getTweenProgress(), 1.0F);
+    EXPECT_EQ(controller_.getStateBlendWeight(0), 1.0F);
+    EXPECT_EQ(controller_.getStateBlendWeight(kWalk), 0.0F);
+}
+
 TEST_F(CMotionControllerStateTest, AStateIsWantedByItsNameInAnyCase) {
     controller_.setDesiredStateByName("run", true);
     EXPECT_EQ(controller_.getStateIndex(), kRun);

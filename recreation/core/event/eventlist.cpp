@@ -83,6 +83,8 @@ void CEventList::reset() {
 }
 
 // deferred: BW1's and BW3's event sounds stepped after the timers, with playSfx
+// deferred: a network game's gas room escape raised for a choking hero who walked out, with
+//   CNetGame's sim hooks (the decomp's NOCTURNE_AUTHENTIC_NETPLAY)
 // nocedit 0x004aaac0
 void CEventList::process(float delta_time) {
     current_events_ = std::exchange(events_, {});
@@ -93,6 +95,7 @@ void CEventList::process(float delta_time) {
 }
 
 // The full list goes to events.txt before the quit, as BW1 and BW3 have it.
+// dropped: findPersistentEvent, findFlag's case-blind search of the list does its lookup
 // nocedit 0x004b0330
 // bw1 0x004a9870
 // bw3 0x004946f0
@@ -101,6 +104,7 @@ void CEventList::addOrRemovePersistentEvent(std::string_view name, bool add) {
 }
 
 // The full list goes to events.txt before the quit, as BW1 and BW3 have it.
+// dropped: findGameFlag, findFlag's case-blind search of the list does its lookup
 // nocedit 0x004b0470
 void CEventList::addOrRemoveGameFlag(std::string_view name, bool add) {
     addOrRemoveFlag(game_flags_, name, add, "Too many game flags - check events.txt!");

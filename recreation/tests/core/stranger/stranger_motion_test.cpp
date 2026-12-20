@@ -2,6 +2,7 @@
 #include "core/actor/demonactortype.h"
 #include "core/actor/groundtype.h"
 #include "core/charactr/damageinfo.h"
+#include "core/cloth/clothlist.h"
 #include "core/dmodel/keyframedmodel.h"
 #include "core/stranger/stranger.h"
 #include "tests/mocks/core/charactermodelfixture.h"
@@ -126,6 +127,8 @@ public:
 class CStrangerMotionTest : public CCharacterModelFixture {
 protected:
     CStrangerMotionTest() {
+        // Without his coat.
+        stranger_.getClothList().setFilenames({});
         first_motion_in_state_zero_ = true;
         bone_origins_ = {
             {"Bip01 L Foot", "1,0,0"}, {"Bip01 R Foot", "-1,0,0"}, {"Bip01 R Calf", "-1,2,0"}};

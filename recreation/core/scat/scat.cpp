@@ -17,7 +17,7 @@ constexpr int kVersion = 1;
 constinit const CDemonActorType CScat::kType =
     makeActorType("CScat", &CHero::kType, &CScat::create, kVersion);
 
-// deferred: creating Scat's default weapon, with the weapon classes
+// deferred: creating Scat's default weapon (createDefaultWeapon), with the weapon classes
 // deferred: adding the layer actions that draw the pistols, with addLayerAction
 // deferred: the defaults the constructor gives Scat's own fields, with the steps that read them
 // deferred: a player Scat's fire opening doors, pulling levers and talking with the weapon away,
@@ -44,8 +44,8 @@ const CDemonActorType &CScat::getActorType() const {
 
 // Drawn as a character is.
 // deferred: the weapon in his hands after a drawn body, and its aim beam once his layer action
-//   is nearly on the aim for the weapon's type, with weapon_actor, CScat::createDefaultWeapon,
-//   the layer actions and CWeapon::renderAimBeam
+//   is nearly on the aim for the weapon's type (getLayerActionBlendWeight), with weapon_actor,
+//   CScat::createDefaultWeapon, the layer actions and CWeapon::renderAimBeam
 // nocedit 0x00557df0
 int CScat::renderOpaque(const SActorRenderOwners &owners) {
     return CCharacter::renderOpaque(owners);

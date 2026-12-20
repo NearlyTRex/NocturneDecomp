@@ -97,6 +97,9 @@ void CSpecial::clearZBufferNative() {
 // which the game never sets.
 // deferred: sharing the light level, with the scene camera's fog setup
 // deferred: sharing the rendering quality, with 3d.c's setRenderingQuality
+// dropped: shutdownExternalRenderer, CExternalRenderer::ctor and CExternalRenderer::validate,
+//   which freed a DLL that failed to load and checked its version block; the built-in renderer
+//   has no DLL to check
 // nocedit 0x005b6750
 int CSpecial::loadExternalRenderer() {
     if (!use_direct3d_) {
@@ -348,6 +351,8 @@ void CSpecial::presentToExternalRenderer() {
 
 // The original then unloaded the DLL and cleared its entry points; the adapter keeps the
 // renderer, and what goes is the game's hold on it until the next load.
+// dropped: shutdownExternalRenderer, which freed the DLL and its entry points; clearing loaded_
+//   and use_external_renderer_ here is the rest of it
 // nocedit 0x005b71e0
 int CSpecial::kill() {
     if (!loaded_) {

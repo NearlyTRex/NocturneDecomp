@@ -97,7 +97,8 @@ int CScript::getFullLetterbox(const SScriptScreen &screen) {
     return (height - ((picture * kPercent) / kBandWidthPercent)) / 2;
 }
 
-// The original measured the band over the whole window.
+// The original measured the band over the whole window; here it is measured over the 4:3 picture
+// and holds three lines, as the decomp's HUD (NOCTURNE_AUTHENTIC_HUD) has it.
 // nocedit 0x00559ac0
 // bw1 0x00543950
 // bw2 0x00521840
@@ -110,9 +111,11 @@ int CScript::getLetterboxHeight(const SScriptScreen &screen) const {
 // The lines are wrapped to the picture's width at the HUD's text scale and centred in it,
 // clipped to the bottom bar while they and their room fit a full one; a longer block rises over
 // the shot instead, and never nearer the screen's bottom than half a line (the decomp's hud.h,
-// HUD). The original drew in the window's middle at the fonts' own size.
+// NOCTURNE_AUTHENTIC_HUD, its text scaled and clipped as NOCTURNE_AUTHENTIC_HUD_SCALE describes).
+// The original drew in the window's middle at the fonts' own size.
+// dropped: getGameDeltaTime, which only read the game's delta time, CGame::getDeltaTimeFloat here
 // deferred: the bars and the lines kept to the screen while a network dialog is up (the decomp's
-//   NETPLAY), with the network dialogs
+//   NOCTURNE_AUTHENTIC_NETPLAY), with the network dialogs
 // nocedit 0x00559b20
 // bw1 0x005439b0
 // bw2 0x005218a0

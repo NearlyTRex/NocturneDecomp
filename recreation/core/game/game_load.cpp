@@ -80,12 +80,20 @@ std::optional<int> readSaveVersion(common::CTextScanner &scanner) {
 // for the same file after an old one, read on from the file it had closed after a missing hero,
 // and wrote past its list for a fifth. The local hero is the first, as getLocalHero has it,
 // whatever the save's index says. The blocks after the last section follow, read once the mission
-// has started: what the automap has seen (the decomp's AUTOMAP, which wrote its block unframed).
+// has started: what the automap has seen (the decomp's NOCTURNE_AUTHENTIC_AUTOMAP, which wrote its
+// block unframed). As in the enhanced game, the save is picked from the save list's rows, Ctrl
+// giving the file dialog (the decomp's NOCTURNE_AUTHENTIC_SAVE_SLOTS; the
+// NOCTURNE_AUTHENTIC_MENU its header also names gates the main menu's PLAY page, not the list),
+// and the editor font is the menu font while loading and put back
+// however the load ends (the decomp's NOCTURNE_AUTHENTIC_MENU_FONT).
+// dropped: CLZWDecompress::finalize, CLZWDictionary::dtor and CCodec::dtor, the temporary file's
+//   codec stream, which decompressSave's in-memory read has no need of
 // deferred: the light filters the script added before its first wait put back (the decomp's
-//   LIGHT_FILTER_LOAD), with the shim's nocturne_light_filter_load_replay
+//   NOCTURNE_AUTHENTIC_LIGHT_FILTER_LOAD), with the shim's nocturne_light_filter_load_replay
 // deferred: each NPC with no walk under way whose motion is in its WALK or RUN state told to
 //   stand, as the save keeps the motion but not where a script sent it (the decomp's
-//   loaded_walkers.h, LOAD_WALK), with CCharacter::setWalkTarget and CNPC::process's walking
+//   loaded_walkers.h, NOCTURNE_AUTHENTIC_LOAD_WALK), with CCharacter::setWalkTarget and
+//   CNPC::process's walking
 // deferred: emptying the gore for a save before version 4, with CGore::reset
 // deferred: starting the fire effects again for a save before version 7, with CFireEffect::init
 // deferred: BW1-3's field notes cleared before and after, and read at version 10, with
@@ -117,6 +125,9 @@ void CGame::loadGame(const SChapterSelectOwners &owners,
     owners.editor_tools.setEditorFont(font);
 }
 
+// The save is picked from askForSave's save list, Ctrl giving the file dialog (the decomp's
+// NOCTURNE_AUTHENTIC_SAVE_SLOTS; the NOCTURNE_AUTHENTIC_MENU its header also names gates the main
+// menu's PLAY page, not the list).
 // deferred: BW3's .sav saves, with a manifest key for the save's layout
 // nocedit 0x004e36f0
 // nocturne 0x004a6570

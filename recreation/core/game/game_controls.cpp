@@ -62,7 +62,9 @@ const engine::SControlMode &CGame::getControlMode() const {
     return *found;
 }
 
-// The hotkeys take their own defaults, and the play actions the mode's.
+// The hotkeys take their own defaults, and the play actions the mode's. The modes' defaults bind
+// the map, M or the pad's Back (the decomp's NOCTURNE_AUTHENTIC_AUTOMAP), and the gamepad's are
+// the enhanced pad layout, its calibration seeded (the decomp's NOCTURNE_AUTHENTIC_GAMEPAD).
 // nocedit 0x004dbbc0
 void CGame::restoreDefaultControls() {
     const engine::SControlMode &mode = getControlMode();

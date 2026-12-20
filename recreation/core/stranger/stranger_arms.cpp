@@ -77,10 +77,22 @@ void CStranger::drawAndLight() {
 // deferred: putting his weapons away beside an actor he can use, with
 //   CHero::tryApproachNearbyActor, which finds it
 // deferred: BW1 and BW2's, whose poses and gas mask differ, with a read of their bodies
-// deferred: the gas mask selected in his inventory, which nothing selects yet, put on at its pose
-//   and fetched from his coat pocket, with CInventory::select
-// deferred: an item from his inventory he places, fetched from his coat pocket, with
+// deferred: the gas mask selected in his inventory (CInventory::getActiveGasMask), which nothing
+//   selects yet, put on at its pose and fetched from his coat pocket, with CInventory::select
+// deferred: an item from his inventory he places, fetched from his coat pocket, taken out of it
+//   (CInventory::removeItem) into his right hand (pickupObjectNow), with
 //   CHero::tryUseSelectedItem, which chooses it
+// deferred: the weapon he draws: what his right hand carries, but not an object he is still
+//   picking up, so a pickup is never drawn unasked (the decomp's
+//   NOCTURNE_AUTHENTIC_PICKUP_WIELDS), else the one selected; quitting on drawn guns until then,
+//   with the weapon classes
+// deferred: what he stashes put in his inventory at his coat pocket (addCarriedItemToInventory),
+//   quitting until then, with CHero::addCarriedItemToInventory
+// deferred: the weapons' layer actions, quitting until then: dynamite's fuse lit and thrown along
+//   his throw (CDynamite's isFuseLit and lightFuse, getThrowDirection), the toss's aim waiting on
+//   its layer action (getLayerActionBlendWeight), and a shell ejected working a shotgun or, as the
+//   enhanced game has it, the elephant gun (the decomp's nocturne_hero_weapon_ejects_shell,
+//   NOCTURNE_AUTHENTIC_ELEPHANT_GUN_SHELL), with the weapon classes
 // nocedit 0x005c5270
 // nocturne 0x0053f310
 // bw1 0x005907a0
@@ -146,6 +158,14 @@ int CStranger::chooseWeaponPose() {
 }
 
 // The original also checks no action is under way, which its frame already makes sure of.
+// deferred: all his action button does, quitting on fire until then: dynamite thrown
+//   (tryThrowDynamite); with guns away and standing or walking, a nearby door opened by the way
+//   it moves (tryOpenNearbyDoor, tryOpenDoor); then placing what he carries (tryPlaceObject),
+//   picking up (tryPickupObject), using an actor (tryInteract), talking (tryTalkToNearbyCharacter)
+//   and pushing a box (tryPushNearbyBox); then, empty-handed with his arms at rest
+//   (getLayerActionBlendWeight), a lever (tryPullLever), a ladder up or down (tryClimbLadder,
+//   tryDescendLadder), a usable actor (tryApproachNearbyActor) and a body part picked up, with
+//   those CHero and CStranger functions
 // nocedit 0x005c5b90
 // nocturne 0x0053fc60
 // bw1 0x00591120

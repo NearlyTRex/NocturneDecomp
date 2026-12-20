@@ -68,12 +68,18 @@ void stepAmbientLight(const SGameSessionOwners &session, float step) {
 // original shut the sound down and started it again. The light view leaves the camera the whole
 // screen: the original shrank it to 240 lines for room beside it, laid out only for 640x480.
 // deferred: the light view in a debug window of its own, the shadow maps in a grid, closing it
-//   turning the view off (the decomp's debug_window, DEBUG_WINDOW), with
+//   turning the view off (the decomp's debug_window, NOCTURNE_AUTHENTIC_DEBUG_WINDOW), with
 //   CDemonSet::renderLightDebugView and a second platform window
 // deferred: nothing while a modal dialog is up, with the pause menu's network dialogs
-// Edit mode and its cameras are left alone while a cinematic skips.
-// deferred: the agreed skip polled (the decomp's net_skip.h nocturne_net_skip_poll), with the
-//   host's and the client's skip votes
+// Edit mode and its cameras are left alone while a cinematic skips. Edit mode says which way it
+// went, and the camera debug and script view keys are a developer's, as in the enhanced game
+// (the decomp's NOCTURNE_AUTHENTIC_HOTKEYS).
+// deferred: F7's frame rate overlay and F8's logging, kept in nocturne.ini, and a developer key
+//   for each Debug page view (Alt+M motion, Ctrl+V director, Ctrl+P geometry, Ctrl+L collision,
+//   Ctrl+N event, Ctrl+U memory, Ctrl+O sound) switching its line too, with the debug views and
+//   the Debug page (the decomp's NOCTURNE_AUTHENTIC_HOTKEYS)
+// deferred: the agreed skip polled (the decomp's net_skip.h nocturne_net_skip_poll,
+//   NOCTURNE_AUTHENTIC_NETPLAY), with the host's and the client's skip votes
 // deferred: the script's change of focus forgotten as edit mode ends, with the teleport
 //   CDemonMission::process takes from setTeleportTarget
 // deferred: the sound shut down as the game pauses and started again as it resumes, with
@@ -87,7 +93,8 @@ void stepAmbientLight(const SGameSessionOwners &session, float step) {
 // Neither a save nor a quick save is offered under a letterbox, and the quick save's message shows
 // whether it wrote or not. The original saved, or asked to load, on every frame F2, F3, F6 or F9
 // was held.
-// deferred: no load asked for in a network game (the decomp's NETPLAY), with CNetGame's sessions
+// deferred: no load asked for in a network game (the decomp's NOCTURNE_AUTHENTIC_NETPLAY), with
+//   CNetGame's sessions
 // deferred: the script debug keys while not paused: running or stopping the script in the script
 //   view, resuming it, and resetting its dialog, with CScript::resetDialogState
 // nocedit 0x004dcee0

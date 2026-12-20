@@ -207,8 +207,8 @@ void CCharacter::renderBackground(int /*layer_flag*/, const SActorRenderOwners &
 }
 
 // A body drawn into the backdrop isn't drawn again. Says whether its box was visible.
-// deferred: keeping whether it was drawn while a mirror's reflection is drawn, with the alpha
-//   mask setupMirrorRendering sets
+// deferred: keeping whether it was drawn while a mirror's reflection is drawn (getAlphaMask), with
+//   the alpha mask setupMirrorRendering sets
 // deferred: the motion's debug drawing and the target points outside the shadow pass, with the
 //   motion debug switch and CMotionController::render
 // nocedit 0x0042a2c0
@@ -302,8 +302,8 @@ void CCharacter::setPositionAndOrientation(common::CVector3f *new_position,
 // deferred: the stake model the characters share, stake_b.kfm, set and loaded, with
 //   renderAttachedModels
 // deferred: the model's head bone looked at, "bip01 head", with applyLookAt
-// deferred: an ethereal character's flames, one on every bone, the first twice its size, with
-//   getPropertyList's Etheral, the only way a character becomes one
+// deferred: an ethereal character's flames, one on every bone (spawnFireOnBone), the first twice
+//   its size, with getPropertyList's Etheral, the only way a character becomes one
 // deferred: no sound playing, with processFire
 // nocedit 0x00428140
 void CCharacter::setup() {
@@ -506,19 +506,24 @@ void CCharacter::setDetectionRange(const SDetectionRange &detection_range) {
 // The health bar is posted whatever the character is doing. BW1 and BW3 also go quiet only while
 // the character's box is out of view, and BW3 shakes and sounds a bound character.
 // deferred: the sound cooldown run down, with playSoundWithCooldown
-// deferred: burning, the burn's loop sound killed when the character goes quiet, with igniteBone
-// deferred: the gesture played on, with initGesture
+// deferred: burning (processFire), the burn's loop sound killed when the character goes quiet,
+//   with igniteBone
+// deferred: the gesture played on (advanceGesture), with initGesture
 // deferred: the stagger run down, with CCharacter::setStaggerAmount
-// deferred: the speech timer run down, the script's speaker let go when it runs out, with
-//   CScript::startDialogLine, which sets it
+// deferred: the speech timer run down, the script's speaker let go when it runs out (setSpeaker),
+//   with CScript::startDialogLine, which sets it
 // deferred: a character walking to an actor kept moving, with setWalkTarget
+// deferred: what it carries put in its hands when its ground is unknown (computePickup; it quits
+//   here until then), with CCharacter::computePickup
 // deferred: a hero's bar recorded at its most hit points (the decomp's status_bar.h,
-//   STATUS_BAR_WIDTH), with CGame::renderOverlay's bar widths and CCharacter::processDamage
+//   NOCTURNE_AUTHENTIC_STATUS_BAR_WIDTH), with CGame::renderOverlay's bar widths and
+//   CCharacter::processDamage
 // deferred: a living character more than 32 units below the collision grid taking 9999 fall
 //   damage, and the Stranger playing his splat (the decomp's hero_fall.h
-//   nocturne_fall_out_of_world, BOTTOMLESS_FALL), with CCharacter::processDamage
+//   nocturne_fall_out_of_world, NOCTURNE_AUTHENTIC_BOTTOMLESS_FALL), with
+//   CCharacter::processDamage
 // deferred: every character moving in a network game, drawn into the backdrop or not (the
-//   decomp's NETPLAY), with CNetGame's sessions
+//   decomp's NOCTURNE_AUTHENTIC_NETPLAY), with CNetGame's sessions
 // nocedit 0x00429870
 // nocturne 0x004259f0
 // bw2 0x004244b0
@@ -604,21 +609,25 @@ int CCharacter::checkCylinderCollisionWorld(common::CVector3f *world_point, floa
 // What a blow does to a character, beyond the hit points its class takes off: its kind's harm,
 // and a character whose bar shows when hurt, but for the hero this machine plays, shows it for
 // five seconds. A blow that deals nothing does nothing.
-// deferred: the kind's harm: an explosion blowing it apart, falling apart or chopped
-//   dismembering it, shattering, and a stake leaving a damage decal, from the impact point when
-//   there is one, the quits naming them until then
+// deferred: the kind's harm: an explosion blowing it apart (explode), falling apart or chopped
+//   dismembering it (dismember), shattering (shatter), and a stake leaving a damage decal
+//   (addDamageDecal), from the impact point when there is one, the quits naming them until then,
+//   with CCharacter::explode, dismember, shatter and addDamageDecal
 // deferred: electrocution staggering it 2 (3 in BW1), and BW1's and BW3's stagger ammo 0.5, with
 //   what reads the stagger
-// deferred: flaming ammo igniting the part hit, and gore bursting blood the damage times the gore
-//   multiplier, rounded, and one more, the quits naming them until then
-// deferred: a character at no hit points dropping all it carries, the quit naming it until then
+// deferred: flaming ammo igniting the part hit (igniteBone), and gore bursting blood the damage
+//   times the gore multiplier, rounded, and one more (CGore::spawnBloodBurst), the quits naming
+//   them until then, with CCharacter::igniteBone and CGore::spawnBloodBurst
+// deferred: a character at no hit points dropping all it carries (dropAllCarriedObjects), the
+//   quit naming it until then, with CCharacter::dropAllCarriedObjects
 // deferred: BW1-3's invulnerable character running the ShotInvulnerable event instead, with the
 //   invulnerableFlag CCharacter::archive reads from BW1-3's files and the events the actor classes
 //   reach
 // deferred: a hero's bar recorded at its most hit points (the decomp's status_bar.h,
-//   STATUS_BAR_WIDTH), with CGame::renderOverlay's bar widths
-// deferred: friendly fire between network players refused, and the blow traced for desync hunts
-//   (the decomp's NETPLAY nocturne_net_friendly_fire_block, nocturne_sim_trace_damage), with
+//   NOCTURNE_AUTHENTIC_STATUS_BAR_WIDTH), with CGame::renderOverlay's bar widths
+// deferred: a hero's blow on another hero in a network game zeroed (the decomp's
+//   NOCTURNE_AUTHENTIC_FRIENDLY_FIRE, nocturne_net_friendly_fire_block), and the blow traced for
+//   desync hunts (the decomp's NOCTURNE_AUTHENTIC_NETPLAY, nocturne_sim_trace_damage), with
 //   CNetGame's sessions
 // nocedit 0x0042c3c0
 // nocturne 0x00428510

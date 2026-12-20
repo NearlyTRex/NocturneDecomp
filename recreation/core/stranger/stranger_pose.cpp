@@ -90,11 +90,15 @@ bool inSpan(std::span<const SLayerSpan> spans, int layer_action, float through) 
 
 } // namespace
 
-// deferred: his turn on the spot blended into his pose, with CStranger::updateTurnBlending and
-//   CStranger::extractTurnPose
+// deferred: his turn on the spot blended into his pose (blendWithPoseData), with
+//   CStranger::updateTurnBlending and CStranger::extractTurnPose
 // deferred: his head pitched to his right arm's aim while the goggles are on (the decomp's
-//   GOGGLE_LOOK: always, where the original did only with his guns drawn and a weapon), with the
-//   goggles
+//   NOCTURNE_AUTHENTIC_GOGGLE_LOOK: always, where the original did only with his guns drawn and a
+//   weapon), with the goggles
+// deferred: his body turned toward what he reaches for while picking up, putting down or pulling
+//   a lever (applyRotationToHierarchy), toward the lever's handle (CLever::getHandlePosition) and
+//   by the carried object's height (getCarriedObjectVerticalOffset), with CLever and the code
+//   that carries, his pose quitting in those states until then
 // deferred: draw_holsters2aimPistols blended into his upper body by the share he looks toward a
 //   nearby actor, with CHero::tryApproachNearbyActor
 // deferred: BW1 and BW2's, which are longer, with a read of their bodies
@@ -117,6 +121,11 @@ void CStranger::updateProceduralAnimation() {
 // his holsters, his hands turn with his forearms as far as he is through it.
 // An index past his last is fatal.
 // deferred: BW1 and BW2's, which have more layer actions, with a read of their bodies
+// deferred: the quits' poses: holding a crate, its weight by his motion's marker
+//   (frameToMarkerPosition) and his arms turned round its width (applyRotationToHierarchy); his
+//   arms turned to their aims drawing his pistols (applyArmAimRotation); and his upper body turned
+//   to his aim by the aiming layer action's weight (getLayerActionBlendWeight), with
+//   CStranger::applyArmAimRotation and the code that carries
 // nocedit 0x005bfb60
 // nocturne 0x00539b10
 // bw1 0x0058a360

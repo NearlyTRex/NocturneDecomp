@@ -63,7 +63,12 @@ std::uint8_t cloudTexel(std::span<const std::uint8_t> texels, std::uint32_t x, s
 } // namespace
 
 // The original also processed the sound queue here, which the audio device pulls on its own
-// thread, and left the set lit for the bats; the lighting it found is put back.
+// thread, and left the set lit for the bats; the lighting it found is put back (the decomp's
+// NOCTURNE_AUTHENTIC_MENU_LIGHTING). The sky is drawn at the front end's layout: the 3D widened
+// by beginWideScene, the clouds over the whole screen at the layout's scale and the logo placed
+// by displayInLayout (the decomp's NOCTURNE_AUTHENTIC_MENU). renderBats leaves a bat past its
+// course's last frame undrawn (the decomp's NOCTURNE_AUTHENTIC_MENU_BAT_WRAP).
+// dropped: processAudio, the audio device pulls the sound queue on its own thread
 // deferred: switching the set to quick lighting for the moon and bats and back again, with
 //   setRenderingMode
 // nocedit 0x00529ed0

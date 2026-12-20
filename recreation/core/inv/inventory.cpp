@@ -55,6 +55,8 @@ CInventory::~CInventory() = default;
 
 // The original took each item out through removeItem, destroying it unless the mission still held
 // it.
+// dropped: CInventory::removeItem, as the inventory owns its items, which the list's clearing
+//   destroys, and a claimed item is off the mission's list already
 // deferred: BW1's SPS and compass flags and its cached goggles and light gun cleared, with the
 //   SPS meter, the compass and the goggles
 // deferred: BW2's selections cleared for each of its five players, and its SPS and compass flags,
@@ -68,7 +70,8 @@ void CInventory::clear() {
     ammo_.reset();
 }
 
-// Each angle is a draw from the C library's generator, so a hundred are drawn.
+// Each angle is a draw from the C library's generator, so a hundred are drawn: a cosmetic draw,
+// the door the enhanced game's fx draw takes (the decomp's NOCTURNE_AUTHENTIC_RNG).
 // deferred: BW3's caches of the hero's own two kinds of rounds cleared, and its angles from a
 //   float pi, with BW3's hero ammunition
 // nocedit 0x004fd190

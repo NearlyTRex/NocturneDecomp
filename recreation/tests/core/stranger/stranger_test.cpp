@@ -2,6 +2,7 @@
 #include "core/actor/demonactor.h"
 #include "core/actor/demonactortype.h"
 #include "core/charactr/deathstate.h"
+#include "core/cloth/clothlist.h"
 #include "core/motion/motionlist.h"
 #include "core/stranger/stranger.h"
 #include "tests/mocks/common/vector3fequal.h"
@@ -91,6 +92,12 @@ TEST(CStranger, TheStrangerHasNothingInHandAndNothingPendingUntilToldOtherwise) 
     EXPECT_EQ(hero.getActionPending(), 0);
     EXPECT_EQ(hero.getLayerActionIndex(), 0);
     EXPECT_EQ(hero.getLayerActionT(), 0.0F);
+}
+
+TEST(CStranger, HeWearsHisCoat) {
+    CTestClasses classes;
+    const CStranger hero(classes.get());
+    EXPECT_THAT(hero.getClothList().getFilenames(), ::testing::ElementsAre("strcoat.cth"));
 }
 
 // A Stranger with the actors Ladder and Gun to name.

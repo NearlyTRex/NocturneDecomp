@@ -66,6 +66,9 @@ const CDemonActorType &CWayPoint::getActorType() const {
 
 // Waypoints are never drawn. The original drew a box at each and lines to its neighbours, with the
 // selected one's path coverage, while the mission is in the editor, which the game never is.
+// deferred: the editor's waypoint boxes and lines to their neighbours (drawLine2DFromIndices), and
+//   the selected one's path map searched and drawn (CPathMap's setupPathSearch and
+//   renderPathMap), with the editor's mission mode
 // nocedit 0x005ebf70
 // bw1 0x005abad0
 // bw2 0x00587e90

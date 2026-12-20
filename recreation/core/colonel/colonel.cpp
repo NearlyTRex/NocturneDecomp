@@ -49,7 +49,8 @@ void CColonel::archive(CActorArchive &actor_archive) {
 }
 
 // deferred: the enhanced game's drawn pistol, and its laser sight once the arm is on the aim,
-//   after a drawn body, with CColonel::process's aim and its CWeapon::renderAimBeam
+//   after a drawn body, with CColonel::process's aim and its CWeapon::renderAimBeam (the decomp's
+//   nocturne_colonel_render_gun, NOCTURNE_AUTHENTIC_HERO_ACTIONS)
 // nocedit 0x004404a0
 int CColonel::renderOpaque(const SActorRenderOwners &owners) {
     return CCharacter::renderOpaque(owners);

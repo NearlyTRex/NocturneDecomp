@@ -141,7 +141,7 @@ std::expected<void, std::string> validateActorVariableName(std::string_view vari
 // "$" is the local hero, which is the first outside a network game. Anything wrong with an actor
 // named through a variable counts as missing through it, its class included.
 // deferred: the hero "$" means in a network game, the gas room's unmasked hero else the first,
-//   with CNetGame's sessions
+//   with CNetGame's sessions (the decomp's NOCTURNE_AUTHENTIC_NETPLAY)
 // nocedit 0x005594e0
 std::expected<CDemonActor *, SActorLookupError> getActor(std::string_view specifier,
                                                          const CDemonActorType &expected_class,

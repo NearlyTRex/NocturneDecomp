@@ -32,6 +32,8 @@ constexpr int kCraterLines = 9;
 
 // The original's constructor does nothing; the models and pools are the game's statics, made
 // with it.
+// deferred: every particle pool emptied and its counts zeroed (init), with CFireEffect::init and
+//   the particle pools
 // nocedit 0x004c6c60
 CFireEffect::CFireEffect(const SFireEffectOwners &owners)
     : owners_(owners), stake_model_(owners.keyframed_models),

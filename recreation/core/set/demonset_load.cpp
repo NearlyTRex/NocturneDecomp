@@ -387,7 +387,7 @@ std::string thumbsFilename(std::string_view geometry_filename) {
 
 } // namespace
 
-// The automap starts again with new geometry (the decomp's AUTOMAP).
+// The automap starts again with new geometry (the decomp's NOCTURNE_AUTHENTIC_AUTOMAP).
 // deferred: committing the voxel buffer when the geometry is the last set's, with
 //   commitVoxelBuffer and the voxel shadows it commits
 // deferred: resetting every path map after new geometry, with resetAllPathMaps and the path maps

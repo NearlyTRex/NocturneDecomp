@@ -174,7 +174,7 @@ SWalkAxes getWalkAxes(const CVector3i &forward) {
 // deferred: counting the cubes tested, holding voxels, in view and drawn, and the triangles
 //   drawn, with CGame's frame stats display
 // deferred: taking the debug cube's base point through processCameraRelativePoint, for the point
-//   it stores, with CBoundingBox3D::isVisible
+//   it stores, with CBoundingBox3D::isVisible and CDemonRenderer::copyAndTransform3DPoint
 // unverified: the walk's order and bounds against the original's code, by running both over a
 //   grid and comparing the cubes each draws
 // nocedit 0x00497e50

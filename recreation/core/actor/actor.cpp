@@ -100,6 +100,11 @@ float CActor::drawUnitFloat() {
     return drawCrtUnitFloat(crt_random_);
 }
 
+// Draws off the sim stream while a frame runs and the CRT's outside one, as the enhanced game's
+// game and off-frame doors do (the decomp's NOCTURNE_AUTHENTIC_RNG), here and in getRandomInt
+// and randomChance.
+// deferred: each draw counted and logged by its caller for the desync audit, and an off-frame
+//   draw reported, with CNetGame's sim trace (the decomp's NOCTURNE_AUTHENTIC_RNG)
 // nocedit 0x0040cc10
 float CActor::getRandomFloatFromRange(float min_value, float max_value) {
     return scaleToRange(drawUnitFloat(), min_value, max_value);
@@ -118,6 +123,9 @@ int CActor::getCosmeticRand() {
     return crt_random_.rand();
 }
 
+// Draws as getRandomFloatFromRange does (the decomp's NOCTURNE_AUTHENTIC_RNG).
+// deferred: each draw counted and logged by its caller for the desync audit, and an off-frame
+//   draw reported, with CNetGame's sim trace (the decomp's NOCTURNE_AUTHENTIC_RNG)
 // nocedit 0x0040cc70
 int CActor::getRandomInt(int min_value, int max_value) {
     const double span =
@@ -134,6 +142,9 @@ int CActor::getRandomInt(int min_value, int max_value) {
 }
 
 // A NaN threshold counts as a hit, as the original's unordered compare sets the carry.
+// Draws as getRandomFloatFromRange does (the decomp's NOCTURNE_AUTHENTIC_RNG).
+// deferred: each draw counted and logged by its caller for the desync audit, and an off-frame
+//   draw reported, with CNetGame's sim trace (the decomp's NOCTURNE_AUTHENTIC_RNG)
 // nocedit 0x0040cd10
 int CActor::randomChance(float probability_threshold) {
     return drawUnitFloat() >= probability_threshold ? 0 : 1;

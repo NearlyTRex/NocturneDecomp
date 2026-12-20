@@ -79,6 +79,8 @@ std::vector<std::uint8_t> readScreenRgb(IScreenDevice &screen, const C2d &two_d)
 
 // The original wrote an 8-bit screen as a PCX and a 16- or 32-bit one as a raw dump of its rows;
 // every depth is now a PNG, which any viewer opens.
+// dropped: writePCXScanline, saveScreenRaw16 and saveScreenRaw32, the PCX and raw writers;
+//   readScreenRgb reads every depth's rows for the PNG instead
 // nocedit 0x005490c0
 // bw1 0x00535d80
 // bw2 0x00514a30

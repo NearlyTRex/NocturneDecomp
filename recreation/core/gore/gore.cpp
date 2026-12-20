@@ -28,6 +28,8 @@ void skipEntries(common::CTextScanner &scanner, int lines_each) {
 
 } // namespace
 
+// deferred: the blood particles, splats, pools and footsteps emptied and their counts zeroed
+//   (reset), with CGore::reset and the gore's spawners
 // nocedit 0x004ed730
 CGore::CGore(engine::CDemonRenderer &renderer) : renderer_(renderer) {
     for (std::size_t shape = 0; shape < kSplatShapeCount; ++shape) {
@@ -59,8 +61,8 @@ void CGore::loadAssets() {
 }
 
 // There are none of either yet, so both counts are 0.
-// deferred: each blood pool and splat, with the gore's spawners (createBloodPool,
-//   createGroundBloodSplat and createWallBloodSplat), which make them
+// deferred: each blood pool and splat (CBloodPool::save, CBloodSplat::save), with the gore's
+//   spawners (createBloodPool, createGroundBloodSplat and createWallBloodSplat), which make them
 // nocedit 0x004ee290
 // bw1 0x004e6730
 // bw2 0x004c9f20

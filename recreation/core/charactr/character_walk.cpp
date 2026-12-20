@@ -377,8 +377,10 @@ bool CCharacter::unpinWalk(float delta_time) {
 // each turn its turn step at most, toward a NaN heading the least of each. Distances and turns
 // are worked at the x87's precision, and where the original's x87 rounded a part to a float, it
 // is rounded too. Its motion's move is dropped either way.
-// A scripted walker turns before it steps (the decomp's walk_turn.h), arrives from its turning
-// radius (walk_arrive.h) and sidesteps while pinned (walk_unpin.h).
+// A scripted walker turns before it steps (the decomp's walk_turn.h,
+// NOCTURNE_AUTHENTIC_WALK_TURN), arrives from its turning radius (walk_arrive.h,
+// NOCTURNE_AUTHENTIC_WALK_ARRIVE) and sidesteps while pinned (walk_unpin.h,
+// NOCTURNE_AUTHENTIC_WALK_UNPIN).
 // The original also gave -1, and a note on the console, when the path map found no way, which a
 // path map never does: with none it heads straight.
 // deferred: BW1-3's spectral character drifting straight at the point, rising and falling
@@ -599,7 +601,8 @@ int CCharacter::walkToWaypointOrTarget() {
 // it was a turn on the spot. The original set no timeout and, had one run out, kept the target and
 // put it there again each frame; BW1-3 end it once. Each left the timeout at 0, so a door given
 // alone after it timed out at once and crashed; here none is left, and one that times out anyway
-// is fatal.
+// is fatal. A walker pinned too long is put on its target by unpinWalk (the decomp's
+// NOCTURNE_AUTHENTIC_WALK_UNPIN).
 // deferred: the console's note when no waypoint on the way can be reached, with a console the
 //   actor classes reach
 // deferred: BW1-3's spectral character following its target straight rather than along the

@@ -38,6 +38,7 @@ constexpr int kMaxSkipSteps = 300;
 //   debug keys
 // A command in the run that takes the heroes' controls is noted for the play loop.
 // deferred: the line cut off once its speaker is dead, with setSpeaker
+// dropped: getGameDeltaTime, which only read the game's delta time, CGame::getDeltaTimeFloat here
 // nocedit 0x00559960
 // bw1 0x005437f0
 // bw2 0x005216e0

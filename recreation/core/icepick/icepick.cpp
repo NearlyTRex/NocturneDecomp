@@ -20,8 +20,8 @@ constinit const CDemonActorType CIcePick::kType =
 // deferred: the defaults the constructor gives Ice Pick's own fields, with the steps that read
 //   them
 // deferred: 300 hit points, and 300 the most, where the original left the most at CCharacter's
-//   100, so health items and the health bar measure against Ice Pick's own (the decomp's HERO_ACTIONS
-//   in the constructor), with CCharacter's hit point setters
+//   100, so health items and the health bar measure against Ice Pick's own (the decomp's
+//   NOCTURNE_AUTHENTIC_HERO_ACTIONS in the constructor), with CCharacter's hit point setters
 // nocedit 0x004f7df0
 // bw2 0x004d4990
 CIcePick::CIcePick(CActor &classes) : CHero(classes) {

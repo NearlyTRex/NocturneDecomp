@@ -55,7 +55,8 @@ constexpr int kBlueBitPosition = 0;
 }
 
 // Filled x by y by z with the CRT stream's low bytes, then smoothed in place in the same order,
-// so each density averages neighbours already smoothed with ones not yet.
+// so each density averages neighbours already smoothed with ones not yet. The draws are cosmetic,
+// off the CRT stream and never the sim's (the decomp's NOCTURNE_AUTHENTIC_RNG).
 // nocedit 0x0044bba0
 void generateFogGrid(SFogGrid &fog, common::CWatcomRandom &crt_random) {
     for (std::size_t x = 0; x < SFogGrid::kSize; ++x) {
@@ -200,6 +201,8 @@ const std::string &CDemonCamera::getCameraName() const {
 // screen's size.
 // deferred: the camera shake's attack, sustain and decay and the screen's jitter, which stay
 //   still until a shake starts, with initCameraShake
+// deferred: each frame's console trace of the shake's stage, completed with its level and a
+//   newline, with initCameraShake (the decomp's NOCTURNE_AUTHENTIC_CAMERA_SHAKE_TRACE)
 // The original also kept the frame as the scene's viewport, which only told restoreZBufferRect
 // whether a rectangle met the frame.
 // nocedit 0x0044c430

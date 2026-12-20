@@ -50,6 +50,8 @@ CNetGame::~CNetGame() = default;
 // deferred: disconnect(0)'s other resets: server_player_index -1, mission_name emptied,
 //   player_count 0, has_pending_sim_frame 0, g_RemoteSyncStage 0 and the game-settings version
 //   g_NetNextPlayerId 0, with CNetGame::disconnect
+// deferred: starting Winsock (startupWinsock), with the platform's sockets and
+//   CNetGame::initializeNetworkToHost
 // nocedit 0x0053f780
 void CNetGame::init() {
     owners_.file_system.removeFile("netlog.txt");
@@ -67,6 +69,8 @@ void CNetGame::init() {
 //   CNetGame::initializeNetworkToHost
 // deferred: the client's wait for the host's code for the stage, up to stage 3, given up with
 //   Escape, with CNetGame::initializeNetworkToJoin
+// deferred: the waits' messages (CNetGame::receivePackets, send and updatePing), with the
+//   sockets CNetGame::initializeNetworkToHost and initializeNetworkToJoin open
 // nocedit 0x005401e0
 // bw1 0x0052cf90
 // bw2 0x0050bdb0
@@ -82,9 +86,12 @@ int CNetGame::syncPlayers(int sync_stage) {
 // deferred: the host's frame: pinging and hearing from the players, dropping one who stopped
 //   answering, trimming the sim history to the slowest player, recording this frame's seed, time
 //   step and inputs, and sending each client up to five frames it lacks, with
-//   CNetGame::initializeNetworkToHost
+//   CNetGame::initializeNetworkToHost (CNetGame::receivePackets, send, updatePing and
+//   applySimFrameHistory; the decomp's NOCTURNE_AUTHENTIC_NETPLAY)
 // deferred: keeping the seed, which CGame::process seeds a network game's frame from, with
 //   CNetGame::initializeNetworkToHost and initializeNetworkToJoin
+// Outside a network game the seed is a draw from the C library's generator, the enhanced game's
+// declared seed draw (the decomp's NOCTURNE_AUTHENTIC_RNG).
 // nocedit 0x00543150
 // bw1 0x0052fee0
 // bw2 0x0050ecb0
@@ -98,6 +105,7 @@ void CNetGame::processServerFrame() {
 // deferred: the client's frame: pinging the host and hearing from it, the error when this machine
 //   isn't in the player list, applying the sim frame it is on, acknowledging it, dropping older
 //   ones, and marking the next one pending if it came, with CNetGame::initializeNetworkToJoin
+//   (CNetGame::receivePackets, updatePing, applySimFrameHistory and sendSimFrameAck)
 // deferred: BW1-3's client frames over their own sim frame records, with
 //   CNetGame::initializeNetworkToJoin
 // nocedit 0x005435a0

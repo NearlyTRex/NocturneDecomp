@@ -134,9 +134,10 @@ void CGabriella::archive(CActorArchive &actor_archive) {
 // deferred: the weapon's aim beam once it is drawn past 0.9, but for dynamite not yet tossed,
 //   with CGabriella::process, which draws the weapon, CWeapon::renderAimBeam and CDynamite
 // deferred: the gas mask in her hand or on her head, a carried part's and charging dynamite's
-//   throw arcs, and the weapon in her hand rather than the one selected (THE GAS MASK, A CARRIED
-//   PART IS PUT DOWN OR THROWN, DYNAMITE IS THROWN UNLIT, A SWITCH SWAPS THE WEAPON IN HER HAND),
-//   with CGabriella::process
+//   throw arcs, the weapon in her hand rather than the one selected, and no weapon drawn while
+//   her dynamite hand holds no stick (THE GAS MASK, A CARRIED PART IS PUT DOWN OR THROWN, DYNAMITE
+//   IS THROWN UNLIT, A SWITCH SWAPS THE WEAPON IN HER HAND; the decomp's hero_gabriella.h,
+//   NOCTURNE_AUTHENTIC_HERO_ACTIONS), with CGabriella::process
 // nocedit 0x004d6140
 // bw1 0x004c9fa0
 // bw2 0x004b1060
@@ -158,7 +159,7 @@ int CGabriella::renderOpaque(const SActorRenderOwners &owners) {
 // The weapon she holds, then her body's transparent parts. The original read through a missing
 // weapon.
 // deferred: the weapon in her hand rather than the one selected (A SWITCH SWAPS THE WEAPON IN HER
-//   HAND), with CGabriella::process
+//   HAND; the decomp's NOCTURNE_AUTHENTIC_HERO_ACTIONS), with CGabriella::process
 // nocedit 0x004d6230
 // bw1 0x004ca090
 // bw2 0x004b1160

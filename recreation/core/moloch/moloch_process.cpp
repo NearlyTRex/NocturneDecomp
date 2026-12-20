@@ -58,14 +58,21 @@ constexpr double kNearLeader = 6.0;
 //   and CDeformableModelInstance::getBoneCachedModelPosition
 // deferred: a player's fire interacting with an actor, a door, someone to talk to or a lever near
 //   him, which the original never does (the decomp's hero_interact.h
-//   nocturne_hero_fire_interact), with CHero::tryInteract, tryOpenNearbyDoor,
-//   tryTalkToNearbyCharacter and tryPullLever
+//   nocturne_hero_fire_interact, NOCTURNE_AUTHENTIC_HERO_ACTIONS), with CHero::tryInteract,
+//   tryOpenNearbyDoor, tryTalkToNearbyCharacter and tryPullLever
 // deferred: a player's fire with nothing to interact with attacking in demon form, alternating
 //   PUNCH and OVERHEADSMASH from the stand with the hit landing at a fixed frame from either hand
 //   bone, and morphs held off while attacking (the decomp's nocturne_moloch_fire, _attack_hit and
-//   _is_attacking), with CHero::tryInteract
+//   _is_attacking, NOCTURNE_AUTHENTIC_HERO_ACTIONS), with CHero::tryInteract
+// deferred: a player's Moloch's per-frame hero additions, the death check, health items and
+//   regeneration (the decomp's hero_frame.h nocturne_hero_frame,
+//   NOCTURNE_AUTHENTIC_HERO_ACTIONS), with the heroes' per-frame update
+// deferred: breaking out of a grab on the Stranger's 1.5 second timer, through
+//   CHero::releaseFromGrab with GETGRABBED and ESCAPEGRAB or PUSHOFF (the decomp's hero_grab.h
+//   nocturne_hero_grab_escape, NOCTURNE_AUTHENTIC_HERO_ACTIONS), with the held branch above
 // deferred: the morph made ready between the forms once they swap, with
 //   CMorph::setupModelFromDeformable and CMorph::getReady
+// dropped: getBoneTransform, its copy of the other form's pose went to a local nothing reads
 // deferred: BW1's and BW2's turn rate by character, in a cutscene and as a ghost, and a spectral
 //   character's velocity dropped, with BW's characters
 // nocedit 0x00528d20
@@ -167,7 +174,8 @@ void CMoloch::moveForFrame(float delta_time) {
 // Only following does anything: more than 6 units from the leading hero he walks the leader's
 // path map toward him, never running; nearer, he moves out of his way while his weapon is away.
 // The original also turns a head angle toward the leader that nothing reads.
-// deferred: the netplay leader the simulation picks, with CNetGame
+// deferred: the netplay leader the simulation picks, the first targetable hero (the decomp's
+//   nocturne_net_sim_leader_hero, NOCTURNE_AUTHENTIC_NETPLAY), with CNetGame
 // deferred: walking, or running too, as moving out of his way says, with
 //   CCharacter::moveOutOfHeroWay's walk aside
 // deferred: steering a quarter toward any turn moving out of his way leaves, with

@@ -171,6 +171,8 @@ protected:
     // His skeleton's states named as given.
     explicit CStrangerFrameTest(std::span<const std::string_view> state_names =
                                     std::span(stranger::kStateNames).first(kStateCount)) {
+        // Without his coat, which the cloth tests give him.
+        stranger_.getClothList().setFilenames({});
         first_motion_in_state_zero_ = true;
         for (std::size_t state = 0; state < state_names.size(); ++state) {
             motion_names_.push_back(std::format("state{}", state));

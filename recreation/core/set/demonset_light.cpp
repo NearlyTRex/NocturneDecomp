@@ -301,7 +301,8 @@ void CDemonSet::lightVerticies(int vertex_count, std::span<const platform::SInpu
 
 // deferred: the perspective reciprocal as the alpha, 0 until set, with the scene camera's
 //   perspective setup
-// deferred: the spatial lighting outside quick light, with the scene's lights
+// deferred: the spatial lighting outside quick light, with the scene's lights and
+//   CDemonSet::calculateSpatialLighting
 // nocedit 0x0056ddb0
 // bw1 0x00552710
 // bw2 0x00531460

@@ -244,7 +244,13 @@ int CGhoul::getAriseTimer() const {
 
 // A ghoul with no hero near, standing on nothing, waits.
 // deferred: its motion, footsteps, states, attacks and gore, with CCharacter::moveAndCollide,
-//   CCharacter::processMotion and the ghoul's states
+//   CCharacter::processMotion and the ghoul's states: its damage decals (processDamageDecals),
+//   gore and blood at its bones (spawnGoreAtBone, spawnBloodAtBone, CGore::spawnBloodBurst,
+//   createBloodPool), its attack reach (testAttackRadius), its patrol (updatePatrol), a dark
+//   waypoint to hide at (findDarkWayPoint), and its motion's markers (frameToMarkerPosition);
+//   it quits until then
+// deferred: chasing the hero netplay gives it rather than the local one (the decomp's
+//   nocturne_net_sim_target_for, NOCTURNE_AUTHENTIC_NETPLAY), with netplay's sim targets
 // nocedit 0x004e6600
 // nocturne 0x004a9270
 // bw1 0x004de330

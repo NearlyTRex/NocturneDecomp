@@ -58,6 +58,8 @@ void markPass(CDemonActor &actor, std::uint32_t pass, bool drew) {
 // deferred: the gore's particles and the fire's effects drawn into each spotlight's map, with
 //   CGore::renderParticles and CFireEffect::render
 // deferred: the time it took, printed while profiling, with processHotkeys' profile mode
+// deferred: each actor drawn again into a dynamic light's map through each mirror glass, with
+//   setupMirrorRendering and restoreCameraAfterMirror (no mirror is drawn anywhere yet)
 // nocedit 0x0056be80
 void CDemonSet::renderStaticLights() {
     if (owners_.game.shadow_flag == 0) {
@@ -118,7 +120,13 @@ void CDemonSet::renderBackgroundActors(int layer_flag) {
 //   addQueuedCoronaGlobe
 // deferred: the pan-and-scan crop told where the script's focus actor is in the shot, the
 //   camera, the letterbox and the player's look (the decomp's widescreen_focus.h), with the
-//   crop's focus tracking
+//   crop's focus tracking (the decomp's NOCTURNE_AUTHENTIC_MENU)
+// deferred: 2D drawn during the scene kept from the scene's start to its end, for the motion
+//   debug's names and the director view's thumbnails, with those debug views (the decomp's
+//   NOCTURNE_AUTHENTIC_HOTKEYS)
+// deferred: every "in each mirror" pass here, each mirror glass's view set up and the shown
+//   camera's put back after it, with setupMirrorRendering and restoreCameraAfterMirror; no
+//   mirror reflection is drawn anywhere yet
 // Waving water is drawn over the frame between the opaque and the tinted actors, a set's moving
 // ground after them, and still water into the backdrop.
 // deferred: the gore's particles and the fire's effects, in each mirror too, and the weather's
@@ -200,7 +208,8 @@ void CDemonSet::checkCameraSelected() const {
 
 // deferred: each actor's place, turn and box for the spatial lights, with setLightingParameters
 //   and calculateSpatialLighting
-// deferred: each actor drawn again in each mirror, with buildMirrorList and setupMirrorRendering
+// deferred: each actor drawn again in each mirror, with buildMirrorList, setupMirrorRendering
+//   and restoreCameraAfterMirror
 // nocedit 0x0056cd60
 // bw1 0x00551480
 // bw2 0x005301d0
@@ -223,7 +232,8 @@ void CDemonSet::renderOpaqueActors() {
 
 // deferred: each actor's place, turn and box for the spatial lights, with setLightingParameters
 //   and calculateSpatialLighting
-// deferred: each actor drawn again in each mirror, with buildMirrorList and setupMirrorRendering
+// deferred: each actor drawn again in each mirror, with buildMirrorList, setupMirrorRendering
+//   and restoreCameraAfterMirror
 // nocedit 0x0056cf00
 // bw1 0x005516c0
 // bw2 0x00530410
@@ -252,7 +262,8 @@ bool CDemonSet::renderSinglePrimitive(const platform::SMRGLHeaderPrimitive &prim
 
 // A camera that has no PVS saves the one the walk draws. A selected camera may be none, which
 // draws a PVS already set, whichever camera set it.
-// deferred: the ambient light at a quarter, with CLight::calculateLighting's callers
+// deferred: the ambient light at a quarter (CDemonRenderer::setLightIntensity), with
+//   CLight::calculateLighting's callers
 // Outside the shadow pass the software renderer finds the water's visible tiles, and draws still
 // water blended in and a set's moving ground. The original's switch to leave the water out is
 // the editors' alone.

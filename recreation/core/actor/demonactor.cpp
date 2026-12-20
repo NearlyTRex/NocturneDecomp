@@ -66,6 +66,8 @@ constinit const CDemonActorType CDemonActor::kType =
 // deferred: the defaults the constructor gives the orientation's matrix, and the rendering (but
 //   for the transparency) fields, with the steps that read them
 // deferred: the bloody trail's timer and colour, with CGore::findBloodTypeAtPosition
+// dropped: initTransformCache, SDrawnTransform's member initializers start drawn_transform_ at
+//   the origin with every pass due
 // nocedit 0x004088b0
 // bw1 0x004085c0
 // bw3 0x00408600
@@ -452,6 +454,8 @@ void CDemonActor::archive(CActorArchive &actor_archive) {
 }
 
 // The original also quit on an error writing its file, which writing text can't have.
+// dropped: syncActorTypeIDs, CActorArchive::getSavedVersion answers each class's latest version
+//   while writing
 // nocedit 0x0040af30
 // bw1 0x0040adb0
 // bw2 0x0040b0a0

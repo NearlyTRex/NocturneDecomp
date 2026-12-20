@@ -133,9 +133,16 @@ void drawDescription(engine::C2d &two_d, engine::CBitFont &font, std::string_vie
 
 } // namespace
 
-// Drawn as the decomp's HUD draws it: each panel's text in the panel's box, the camera's space
-// laid onto the corner of the scene's picture, at the HUD's text scale, and the health bar and its
-// pictures at the HUD's scale where the game's [hud.health_bar] places it.
+// Drawn as the decomp's HUD (NOCTURNE_AUTHENTIC_HUD) draws it: each panel's text in the panel's
+// box, the camera's space laid onto the corner of the scene's picture, at the HUD's text scale,
+// and the health bar and its pictures at the HUD's scale where the game's [hud.health_bar] places
+// it. The bar's fill is the hero's share of its own most health (the decomp's
+// NOCTURNE_AUTHENTIC_HERO_ACTIONS), and the weapons that show no count are the game's
+// [[weapons.weapon]], the Baron's and the shovel among them (the decomp's
+// NOCTURNE_AUTHENTIC_HERO_WEAPON).
+// dropped: CInventory::isWeaponInCategory, the [[weapons.weapon]] rows saying which weapons show a
+//   count and which name their rounds in its place
+// dropped: CAlphaBitmap::render, the health bar's cut fill drawn by displayScaledWithin's clip
 // deferred: the battery gauge while the hero's own flashlight or goggles are on, filled by its
 //   charge, where the game's [hud.battery_gauge] places it, with the per-hero flashlight and goggles
 //   switches

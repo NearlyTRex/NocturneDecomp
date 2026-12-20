@@ -48,7 +48,8 @@ void CDemonMission::loadSet(int set_index) {
 
 // The loading screen moves on as the first quarter, half and three quarters are set up, once for
 // each of those a count falls on, so twice at once for some short lists.
-// deferred: setting a hero up as the local hero in a network game, with CNetGame's sessions
+// deferred: setting a hero up as the local hero in a network game, with CNetGame's sessions (the
+//   decomp's NOCTURNE_AUTHENTIC_NETPLAY)
 // nocedit 0x00523cf0
 void CDemonMission::prepareAllActors() {
     const std::string step(owners_.messages.getLocalizedString("Setting up actors"));
@@ -91,7 +92,8 @@ void CDemonMission::buildSetActorList() {
 // deferred: a pending teleport putting the local hero at its place and, in another set,
 //   "Changing sets..." shown while that set loads with its lights and scene and the script's
 //   focus marked changed; BW1 and BW3 blank the frames instead and BW2 shows nothing, with
-//   setTeleportTarget
+//   setTeleportTarget; the enhanced game teleports every placed hero, not only the local one
+//   (the decomp's NOCTURNE_AUTHENTIC_NETPLAY)
 // nocedit 0x00524250
 // bw1 0x0051b8d0
 // bw2 0x004fc940

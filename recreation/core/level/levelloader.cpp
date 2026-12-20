@@ -24,6 +24,7 @@ constexpr int kOpaque = 0xffff;
 } // namespace
 
 // What staticInit constructed is the members; the glow's texture is named as the moon shows.
+// dropped: CLevelLoader::reset, which only cleared enabled, the member's initializer here
 // nocedit 0x00503d80
 CLevelLoader::CLevelLoader(const SLevelLoaderOwners &owners)
     : owners_(owners), moon_(owners.dosio), icon_(owners.dosio, owners.screen, owners.special) {}
@@ -63,7 +64,10 @@ const engine::SProgressBarIndicator &CLevelLoader::getProgressBarIndicator() con
 // only read with a window. BW2's progress bar loaded the moon and set its window but never drew
 // it; a window still keeps the status line off the screen. BW3's icon takes its own count of
 // updates and, with always_random, a random picture whatever it was given, and loads the
-// picture's icon.
+// picture's icon. The picture is placed in the screen's picture area, as the enhanced front end's
+// width has it (the decomp's NOCTURNE_AUTHENTIC_MENU), and a random one is a cosmetic draw from
+// the C library's generator, the door the enhanced fx draw takes (the decomp's
+// NOCTURNE_AUTHENTIC_RNG).
 // bw3 0x004dfc50
 // nocedit 0x00503dc0
 void CLevelLoader::show(int total_frames, bool use_custom_viewport, int image_variant) {
