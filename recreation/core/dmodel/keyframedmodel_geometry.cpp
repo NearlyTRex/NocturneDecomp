@@ -1,4 +1,5 @@
 #include "common/error/error.h"
+#include "common/math/extendedfloat.h"
 #include "common/math/fixed.h"
 #include "common/math/matrix3x3f.h"
 #include "core/dmodel/keyframedmodel.h"
@@ -7,7 +8,6 @@
 #include "engine/keyframe/keyframe.h"
 
 #include <algorithm>
-#include <cmath>
 #include <cstddef>
 #include <format>
 #include <span>
@@ -38,8 +38,6 @@ common::CVector3f toWorld(std::span<const common::CVector3i> vertices, int index
 
 // Each vertex takes the sum of the planes of the polygons using it, scaled to unit length. A
 // corner off the vertex list, a stray write in the original, adds to nothing.
-// unverified: the scale and its products, which the x87 kept in extended precision before the
-//   chop, by running calcNormals against nocedit's own code with axis-aligned and large sums
 // nocedit 0x00477e60
 void CKeyFramedModel::calcNormals() {
     if (frame_count_ != 1) {
@@ -60,20 +58,26 @@ void CKeyFramedModel::calcNormals() {
         }
     }
     for (common::CVector3i &normal : vertex_normals_) {
-        const double x = normal.x;
-        const double y = normal.y;
-        const double z = normal.z;
-        const double length = std::sqrt((x * x) + (y * y) + (z * z));
-        if (length > 0.0) {
-            // The CRT round the original calls chops toward zero.
-            const double scale = kUnitLength / length;
-            normal = {.x = static_cast<int>(std::trunc(x * scale)),
-                      .y = static_cast<int>(std::trunc(y * scale)),
-                      .z = static_cast<int>(std::trunc(z * scale))};
-        } else {
-            normal = {};
-        }
+        normal = toUnitNormal(normal);
     }
+}
+
+// The squares are summed and rooted at the x87's precision and the length stored as a double;
+// the scale and its products are kept at that precision, then chopped toward zero by the CRT
+// round the original calls.
+common::CVector3i CKeyFramedModel::toUnitNormal(const common::CVector3i &sum) {
+    const common::CExtendedFloat x(static_cast<double>(sum.x));
+    const common::CExtendedFloat y(static_cast<double>(sum.y));
+    const common::CExtendedFloat z(static_cast<double>(sum.z));
+    const double length = (((x * x) + (y * y)) + (z * z)).sqrt().toDouble();
+    if (!(length > 0.0)) {
+        return {};
+    }
+    const common::CExtendedFloat scale =
+        common::CExtendedFloat(kUnitLength) / common::CExtendedFloat(length);
+    return {.x = (x * scale).truncateToInt(),
+            .y = (y * scale).truncateToInt(),
+            .z = (z * scale).truncateToInt()};
 }
 
 // A frame without vertices keeps an empty box, where the original read past its list.

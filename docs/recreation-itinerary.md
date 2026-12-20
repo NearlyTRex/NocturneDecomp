@@ -24,12 +24,12 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 | 3 | Sound system: `sndmain`, `CSound` lifetime, `readIniData` | 7 | 124 | 8365 | 119 | 4 | 95.9% | 76 | 41 |
 | 4 | `initFonts`, `CEditorTools::showWarning` | 11 | 46 | 4804 | 45 | 1 | 97.8% | 16 | 5 |
 | 5 | `showCalibrationTest`, `playMovie`, `CAlphaBitmap::ctor`, `CAlphaBitmap::dtor`, `CSound::findAllSoundFiles`, `CDemonMission::reset`, `CDemonFilter::init`, `CMouse::load`, `CNetGame::init` | 14 | 50 | 4789 | 32 | 3 | 64.0% | 27 | 10 |
-| 6 | `initializeGameSystems`, `CAlphaBitmap::scale`, `clearTextureCache`, `CMoon::init`, `CGame::saveClockTime`, `CGame::updateDT` | 11 | 25 | 2988 | 23 | 2 | 92.0% | 16 | 11 |
+| 6 | `initializeGameSystems`, `CAlphaBitmap::scale`, `clearTextureCache`, `CMoon::init`, `CGame::saveClockTime`, `CGame::updateDT` | 11 | 25 | 2988 | 24 | 1 | 96.0% | 16 | 11 |
 | 7 | `CMoon::update`, `CMoon::render` | 17 | 120 | 17616 | 91 | 14 | 75.8% | 40 | 20 |
-| 8 | `renderMenuAndGetChoice`, `CMoon::free`, `CSound::reset`, `CEditorTools::showFileSelectionDialog` | 8 | 63 | 5314 | 61 | 2 | 96.8% | 26 | 12 |
+| 8 | `renderMenuAndGetChoice`, `CMoon::free`, `CSound::reset`, `CEditorTools::showFileSelectionDialog` | 8 | 63 | 5314 | 62 | 1 | 98.4% | 26 | 12 |
 | 9 | `CPickList::enableItem`, `CEventList::resetGameFlags`, `CLevelLoader::show`, `CDemonMission::load` | 15 | 56 | 3298 | 39 | 11 | 69.6% | 28 | 11 |
 | 10 | `CDemonMission::createHeros`, `CDemonMission::prepareAllActors`, `CEventList::reset`, `CDemonMission::loadSet` | 15 | 42 | 5112 | 35 | 6 | 83.3% | 24 | 17 |
-| 11 | `CScript::loadScript` | 63 | 579 | 67400 | 264 | 72 | 45.5% | 268 | 90 |
+| 11 | `CScript::loadScript` | 63 | 579 | 67400 | 265 | 72 | 45.7% | 268 | 90 |
 | 12 | `CDemonMission::loadScript`, `CScript::executeInitSection`, `CDemonMission::startMission`, `CDemonMission::buildActiveSetActorList`, `CConsole::reset`, `CEditorTools::displayMemoryDiagnostics`, `CGame::setGameRes`, `CDemonLight::init`, `CDemonSet::initScene` | 12 | 26 | 1658 | 20 | 6 | 76.9% | 14 | 8 |
 | 13 | `CFireEffect::init`, `CDemonSet::loadMasterLightStates`, `CDemonSet::setGamma`, `CGame::clearOverlay`, `CGame::loadAssets` | 7 | 27 | 735 | 17 | 2 | 62.9% | 7 | 1 |
 | 14 | `CNetGame::syncPlayers`, `CNetGame::processServerFrame`, `CLevelLoader::cleanup`, `CKeys::toggleInputMask`, `CGame::processHotkeys` | 17 | 51 | 5302 | 28 | 14 | 54.9% | 19 | 13 |
@@ -51,7 +51,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 | 30 | Not reached from startup: `core/` (part 8 of 9) | 20 | 300 | 31826 | 54 | 20 | 18.0% | 162 | 27 |
 | 31 | Not reached from startup: `core/` (part 9 of 9) | 5 | 111 | 10905 | 67 | 14 | 60.3% | 68 | 32 |
 | 32 | Not reached from startup: `wincore/` | 2 | 12 | 521 | 4 | 0 | 33.3% | 3 | 3 |
-| | **All** | | **4487** | **402625** | **1629** | **320** | **36.3%** | **2032** | **566** |
+| | **All** | | **4487** | **402625** | **1632** | **318** | **36.3%** | **2032** | **566** |
 
 ## Step 0: Math value types
 
@@ -746,7 +746,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 - class `CBoundingBox3D`
   - [x] `expand` 0x00420240 (47)
 
-### `core/dmodel.cpp` (9 functions, 1490 instructions, 8 done, 1 partial)
+### `core/dmodel.cpp` (9 functions, 1490 instructions, 9 done, 0 partial)
 - class `CKeyFramedModel`
   - [x] `free` 0x00477690 (89)
     - BW: [x] bw1 0x00467160 = bw2 0x0044e590 = bw3 0x00460e10 (logic-change)
@@ -760,8 +760,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [x] bw1 0x004669f0 = bw2 0x0044de20 = bw3 0x004606a0 (operand-change)
   - [x] `readTextModel` 0x00477110 (446)
     - BW: [x] bw1 0x00466be0 = bw2 0x0044e010 = bw3 0x00460890 (logic-change)
-  - [~] `calcNormals` 0x00477e60 (135)
-    - unverified: the scale and its products, which the x87 kept in extended precision before the chop, by running calcNormals against nocedit's own code with axis-aligned and large sums
+  - [x] `calcNormals` 0x00477e60 (135)
   - [x] `calculateFrameBounds` 0x00478010 (121)
     - BW: [x] bw1 0x00467a30 (logic-change)
   - [x] `load` 0x00476db0 (112)
@@ -1058,7 +1057,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 - class `CBitFont`
   - [x] `getCharYOffset` 0x004d0200 (12)
 
-### `shape/edittool.cpp` (54 functions, 4786 instructions, 52 done, 2 partial)
+### `shape/edittool.cpp` (54 functions, 4786 instructions, 53 done, 1 partial)
 - class `CEditorTools`
   - [x] `showError` 0x0049e740 (22)
     - BW: [x] bw1 0x004943a0 = bw3 0x0047cf40 (logic-change)
@@ -1083,8 +1082,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [x] bw1 0x00499510 = bw2 0x00480eb0 = bw3 0x004820b0 (logic-change)
   - [x] `remove` 0x004a2e00 (65)
     - BW: [x] bw1 0x00499730 = bw2 0x004810d0 = bw3 0x004822d0 (logic-change)
-  - [~] `sort` 0x004a2f00 (36)
-    - unverified: the order left among strings equal ignoring case, which the original's Watcom _qsort decides, by running its _qsort on such a list in the machine-code oracle
+  - [x] `sort` 0x004a2f00 (36)
   - [x] `swap` 0x004a31f0 (50)
   - [x] `dtor` 0x004a2a40 (29)
   - [x] `copyToClipboard` 0x004a3270 (90)
@@ -2470,7 +2468,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [ ] `setOriginAndRotation` 0x005ef940 (154)
     - BW: [ ] bw3 0x0057d1a0 (logic-change)
 
-### `core/set.cpp` (27 functions, 2403 instructions, 10 done, 7 partial)
+### `core/set.cpp` (27 functions, 2403 instructions, 11 done, 7 partial)
 - class `CDemonSet`
   - [x] `getReverbPresetAtPosition` 0x0056fac0 (77)
     - BW: [ ] bw1 0x00554440 = bw3 0x00539dd0 (logic-change); [ ] bw2 0x00533190 (logic-change)
@@ -2507,7 +2505,6 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `snapshotActorTransformState` 0x0056ade0 (30)
   - [x] `isCameraPanning` 0x00571320 (21)
   - [~] `buildDisplayList` 0x0056fbd0 (291)
-    - unverified: the order left among actors at the same distance, which the original's Watcom _qsort decides, by running its _qsort on such a list in the machine-code oracle
     - deferred: the dynamic lights' and the goggles' pass, with addDynamicLight and the goggles
     - deferred: listing the local hero only while netplay has it in the world (the decomp's nocturne_net_respawn_hero_in_world), with CNetGame's sessions
     - deferred: the time the list took, in profile mode, with processHotkeys
@@ -2530,7 +2527,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `setCameraEnabled` 0x00570ea0 (5)
   - [x] `setCameraEnabledByGroup` 0x00570ec0 (30)
 - free functions
-  - [ ] `qsortByDisplayListEntry` 0x0056fba0 (18)
+  - [x] `qsortByDisplayListEntry` 0x0056fba0 (18)
 
 ### `core/box.cpp` (11 functions, 944 instructions, 10 done, 0 partial)
 - class `CBox`

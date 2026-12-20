@@ -1,12 +1,13 @@
 #include "common/math/distance.h"
 #include "common/math/vector3f.h"
+#include "common/sort/watcomqsort.h"
 #include "core/actor/demonactor.h"
 #include "core/box/boundingbox3d.h"
 #include "core/location.h"
 #include "core/set/demonset.h"
 #include "engine/drender/demonrenderer.h"
 
-#include <algorithm>
+#include <cstddef>
 #include <cstdint>
 #include <span>
 #include <vector>
@@ -29,6 +30,18 @@ struct SDisplayEntry {
     float distance_squared = 0.0F;
 };
 
+// The original's entries were 8 bytes, which its qsort swapped into place.
+constexpr std::size_t kOriginalDisplayEntrySize = 8;
+
+// Nearer first; a NaN distance sorts before any other.
+// nocedit 0x0056fba0
+[[nodiscard]] int qsortByDisplayListEntry(const SDisplayEntry &a, const SDisplayEntry &b) {
+    if (a.distance_squared > b.distance_squared) {
+        return 1;
+    }
+    return a.distance_squared >= b.distance_squared ? 0 : -1;
+}
+
 [[nodiscard]] bool isWhereDrawn(const CDemonActor &actor) {
     const SDrawnTransform &drawn = actor.getDrawnTransform();
     const common::CVector3f &position = actor.getLocation().position;
@@ -50,8 +63,6 @@ void CDemonSet::snapshotActorTransformState(CDemonActor &actor) {
 
 // The distances are worked out at the x87's precision and stored. Retail has no panning camera,
 // and the game is never in the editor, whose hidden actors the original passed over.
-// unverified: the order left among actors at the same distance, which the original's Watcom
-//   _qsort decides, by running its _qsort on such a list in the machine-code oracle
 // deferred: the dynamic lights' and the goggles' pass, with addDynamicLight and the goggles
 // deferred: listing the local hero only while netplay has it in the world (the decomp's
 //   nocturne_net_respawn_hero_in_world), with CNetGame's sessions
@@ -86,7 +97,7 @@ void CDemonSet::buildDisplayList(std::uint32_t dirty_flags_mask) {
             {.actor = actor,
              .distance_squared = common::extendedDistanceSquared(camera, world).toFloat()});
     }
-    std::ranges::sort(entries, {}, &SDisplayEntry::distance_squared);
+    common::watcomQsort(std::span(entries), kOriginalDisplayEntrySize, qsortByDisplayListEntry);
     sorted_render_actors_.clear();
     // The original drew a hero blown or torn apart frozen and whole where he died; his parts are
     // actors of their own.

@@ -292,7 +292,6 @@ struct SDamageInfo;
 struct SDeformableModelOwners;
 struct SDemonCameraOwners;
 struct SDemonLightOwners;
-struct SDisplayListSortEntry;
 struct SFireEffectOwners;
 struct SFog;
 struct SFogGrid;

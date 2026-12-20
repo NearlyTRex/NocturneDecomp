@@ -573,5 +573,20 @@ TEST_F(CKeyFramedModelTest, ShortOrEmptyBinaryBlocksAreFatal) {
     }
 }
 
+// The scaled normals are what nocedit's own calcNormals made of the same sums.
+TEST(CKeyFramedModel, ASummedNormalIsScaledAsTheOriginalScaledIt) {
+    const auto unit = [](common::CVector3i sum) {
+        const common::CVector3i scaled = CKeyFramedModel::toUnitNormal(sum);
+        return std::vector<int>{scaled.x, scaled.y, scaled.z};
+    };
+    EXPECT_EQ(unit({}), (std::vector<int>{0, 0, 0}));
+    EXPECT_EQ(unit({.x = 3, .y = 3, .z = -3}), (std::vector<int>{37836, 37836, -37836}));
+    EXPECT_EQ(unit({.x = -3, .y = 1, .z = 1}), (std::vector<int>{-59278, 19759, 19759}));
+    EXPECT_EQ(unit({.x = INT32_MIN, .y = INT32_MIN, .z = INT32_MAX}),
+              (std::vector<int>{-37836, -37836, 37836}));
+    EXPECT_EQ(unit({.x = 1300986445, .y = 673491986, .z = -826019500}),
+              (std::vector<int>{50695, 26244, -32187}));
+}
+
 } // namespace
 } // namespace nocturne::core

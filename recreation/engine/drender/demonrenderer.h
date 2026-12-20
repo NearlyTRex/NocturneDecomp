@@ -185,10 +185,11 @@ private:
         int depth = 0;
     };
 
-    [[nodiscard]] static bool isNearerCapturedFace(const SCapturedFace &first,
-                                                   const SCapturedFace &second);
-    [[nodiscard]] static bool isFartherCapturedFace(const SCapturedFace &first,
-                                                    const SCapturedFace &second);
+    // Below, at or above 0 as the first face sorts before, with or after the second.
+    [[nodiscard]] static int qsortByCapturedFaceDepthAscending(const SCapturedFace &first,
+                                                               const SCapturedFace &second);
+    [[nodiscard]] static int qsortByCapturedFaceDepthDescending(const SCapturedFace &first,
+                                                                const SCapturedFace &second);
     // The polygon's first three corners kept, and with four or more its first, third and fourth.
     void processQuadPrimitive(const platform::SMRGLPrimitiveQuad &poly, int render_flags);
     // Kept unless it faces away or, while face capture is on, lies wholly past one side.
