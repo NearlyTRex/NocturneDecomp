@@ -338,7 +338,7 @@ public:
     [[nodiscard]] std::span<CDemonActor *const> getRenderableActors() const;
     [[nodiscard]] std::span<CCharacter *const> getCharacters() const override;
     [[nodiscard]] std::span<CEnemy *const> getEnemies() const override;
-    [[nodiscard]] std::span<CWayPoint *const> getWaypoints() const;
+    [[nodiscard]] std::span<CWayPoint *const> getWaypoints() const override;
     [[nodiscard]] std::span<CDemonActor *const> getThreats() const;
     // As buildCollidableActorList last listed them.
     [[nodiscard]] std::span<CDemonActor *const> getCollidableActors() const;

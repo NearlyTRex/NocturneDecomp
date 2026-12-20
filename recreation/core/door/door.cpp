@@ -280,6 +280,56 @@ const common::CVector3f &CDoor::getOpenPosition() const {
     return open_position_;
 }
 
+// What opens the door holds once whoever walked to it has turned to it.
+// nocedit 0x0047fcf0
+// bw2 0x0045efc0
+void CDoor::onOpened() {
+    classes_.getEvents().executeCommands(open_event_);
+}
+
+// Where to stand to open the door, at its height: off where it is reached for by the direction,
+// turned with the door, on the actor's side of a swinging, vertical or sliding door. The direction
+// is taken pointing along +z. A tilting door is opened from where it is reached for itself. An
+// unknown type is fatal.
+// nocedit 0x00480e20
+// bw1 0x00478860
+// bw2 0x00460350
+// bw3 0x004650a0
+common::CVector3f *CDoor::getOpenStandPos(common::CVector3f *out_pos, common::CVector3f *direction,
+                                          common::CVector3f *actor_pos) {
+    common::CVector3f offset = *direction;
+    if (offset.z < 0.0F) {
+        offset = {.x = -offset.x, .y = -offset.y, .z = -offset.z};
+    }
+    switch (door_type_) {
+    case EDoorType::kSwing:
+    case EDoorType::kVertical:
+    case EDoorType::kSlide: {
+        common::CVector3f local;
+        worldToLocalPoint(&local, actor_pos);
+        common::CVector3f turned;
+        transformVector(&turned, &offset);
+        if (local.z <= 0.0F) {
+            *out_pos = {.x = open_position_.x - turned.x,
+                        .y = open_position_.y - turned.y,
+                        .z = open_position_.z - turned.z};
+        } else {
+            *out_pos = {.x = open_position_.x + turned.x,
+                        .y = open_position_.y + turned.y,
+                        .z = open_position_.z + turned.z};
+        }
+        break;
+    }
+    case EDoorType::kTilt:
+        *out_pos = open_position_;
+        break;
+    default:
+        common::displayErrorAndQuit("CDoor::getOpenStandPos - invalid doorType");
+    }
+    out_pos->y = getLocation().position.y;
+    return out_pos;
+}
+
 // nocedit 0x0047fac0
 const CDemonActorType &CDoor::getActorType() const {
     return kType;

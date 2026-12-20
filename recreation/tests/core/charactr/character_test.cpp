@@ -169,7 +169,7 @@ TEST(CCharacter, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CCharacter::dismemberPartInternal),
                                  void (CCharacter::*)(CBodyPart *, int, int)>);
     static_assert(std::is_same_v<decltype(&CCharacter::followActor),
-                                 void (CCharacter::*)(CDemonActor *, float, float, int *)>);
+                                 void (CCharacter::*)(CDemonActor *, float, float, EWalkState &)>);
     static_assert(
         std::is_same_v<decltype(&CCharacter::processWalking), int (CCharacter::*)(float)>);
     static_assert(std::is_same_v<decltype(&CCharacter::pickupObjectNow),
@@ -673,17 +673,11 @@ TEST(CCharacter, TheFunctionsNotPortedYetQuit) {
          [&] { static_cast<void>(character.attractActorToward(nullptr, nullptr)); }},
         {"canBeAttracted", [&] { static_cast<void>(character.canBeAttracted(nullptr)); }},
         {"getPartDominantBone", [&] { static_cast<void>(character.getPartDominantBone(0)); }},
-        {"setDoorTarget", [&] { character.setDoorTarget(nullptr); }},
-        {"clearDoorTarget", [&] { character.clearDoorTarget(); }},
-        {"hasDoorTarget", [&] { static_cast<void>(character.hasDoorTarget()); }},
         {"dropCarriedObject", [&] { character.dropCarriedObject(0, nullptr); }},
         {"getCarryObjToBodyXForm",
          [&] { static_cast<void>(character.getCarryObjToBodyXForm(0, nullptr)); }},
-        {"setWalkTargetImmediate", [&] { character.setWalkTargetImmediate(nullptr); }},
-        {"setWalkTimeout", [&] { character.setWalkTimeout(0.0F); }},
-        {"isWalkComplete", [&] { static_cast<void>(character.isWalkComplete()); }},
     };
-    EXPECT_EQ(calls.size(), 22U);
+    EXPECT_EQ(calls.size(), 16U);
     expectEachQuitsNotPorted("CCharacter", calls);
 }
 

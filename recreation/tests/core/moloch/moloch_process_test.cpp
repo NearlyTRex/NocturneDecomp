@@ -23,6 +23,7 @@
 #include <format>
 #include <string>
 #include <string_view>
+#include <tuple>
 
 namespace nocturne::core {
 namespace {
@@ -125,6 +126,22 @@ protected:
     CMoloch moloch_{classes_};
     CTestHero hero_{classes_};
 };
+
+// On a walk he is given, he walks or stands as it goes, walking where it runs, and stands with no
+// way, in place of his AI and controls.
+TEST_F(CMolochProcessTest, OnAWalkHeWalksOrStandsAsItGoes) {
+    CTestHero target{classes_};
+    for (const auto &[height, least, most, move] :
+         {std::tuple{0.0F, 1.0F, 20.0F, kWalk}, std::tuple{0.0F, 20.0F, 30.0F, kStand},
+          std::tuple{0.0F, 1.0F, 2.0F, kWalk}, std::tuple{30.0F, 1.0F, 20.0F, kStand}}) {
+        play(kBackUp);
+        target.setLocation({.position = {.y = height, .z = 10.0F}});
+        moloch_.setWalkTarget(&target, least, most);
+        input().action_state.backup = true;
+        moloch_.process(kStep);
+        EXPECT_EQ(wanted(), move) << move;
+    }
+}
 
 TEST_F(CMolochProcessTest, HeldByTheGameHeDoesNothing) {
     moloch_.setAiTask(EHeroTask::kSuspend);
@@ -380,8 +397,8 @@ TEST_F(CMolochProcessTest, NearHisUnarmedLeaderHeMovesOutOfHisWay) {
     hero_.setLocation({.position = {.z = -3.0F}});
     moloch_.process(kStandFacing);
     expectNoControls();
-    expectEachQuitsNotPorted("CCharacter",
-                             {{"walkToPoint", [&] { moloch_.process(kStandFacing); }}});
+    expectEachQuitsNotPorted(
+        "CCharacter", {{"walking out of a hero's way", [&] { moloch_.process(kStandFacing); }}});
 }
 
 } // namespace

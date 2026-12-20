@@ -20,6 +20,7 @@ public:
     [[nodiscard]] virtual std::span<CDemonActor *const> getActors() const = 0;
     [[nodiscard]] virtual std::span<CCharacter *const> getCharacters() const = 0;
     [[nodiscard]] virtual std::span<CEnemy *const> getEnemies() const = 0;
+    [[nodiscard]] virtual std::span<CWayPoint *const> getWaypoints() const = 0;
     [[nodiscard]] virtual const IRayGeometry &getGeometry() const = 0;
     // Its voxels, which the path maps read the ground from.
     [[nodiscard]] virtual const IVoxelGeometry &getVoxels() const = 0;

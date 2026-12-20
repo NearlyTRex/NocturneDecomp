@@ -365,6 +365,24 @@ TEST_F(CStrangerFrameTest, HisControlsChooseHisMove) {
     }
 }
 
+// On a walk he is given, he walks, runs or stands as it goes, and stands with no way, whatever
+// his controls say.
+TEST_F(CStrangerFrameTest, OnAWalkHeMovesAsItGoes) {
+    CFramedStranger target{classes_};
+    for (const auto &[height, least, most, move] :
+         {std::tuple{0.0F, 1.0F, 20.0F, kWalk}, std::tuple{0.0F, 20.0F, 30.0F, kStand},
+          std::tuple{0.0F, 1.0F, 2.0F, kRun}, std::tuple{30.0F, 1.0F, 20.0F, kStand}}) {
+        standIn(kBackUp);
+        target.setLocation({.position = {.y = height, .z = 10.0F}});
+        stranger_.setWalkTarget(&target, least, most);
+        input() = {};
+        input().action_state.walk = true;
+        input().action_state.backup = true;
+        frame();
+        EXPECT_EQ(wanted(), move) << move;
+    }
+}
+
 // Standing, nothing changes; strafe control of no more than 0.01 either way doesn't strafe.
 TEST_F(CStrangerFrameTest, WithoutControlsHeStands) {
     standIn(kStand);

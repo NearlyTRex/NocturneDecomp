@@ -80,17 +80,29 @@ public:
     virtual int attractActorToward(CDemonActor *actor, common::CVector3f *target_local_point);
     virtual int canBeAttracted(common::CVector3f *out_attract_position);
     virtual int getPartDominantBone(int part_index);
+    // The door to walk to, stand at and turn to.
     virtual void setDoorTarget(CDoor *door_target);
+    // Its door opened, when it has one, and no door to walk to.
     virtual void clearDoorTarget();
+    // 1 while it has no door to walk to, for all the original's name says.
     virtual int hasDoorTarget();
     virtual void dropCarriedObject(int hand_index, common::CVector3f *drop_direction);
     virtual common::CMatrix3x4f *getCarryObjToBodyXForm(int hand_index,
                                                         common::CMatrix3x4f *out_matrix);
+    // A walk to the target, to within the least distance of it and hurrying past the most; to
+    // what isn't a character it gives up in time. None stops the walk.
     virtual void setWalkTarget(CDemonActor *target, float min_distance, float max_distance);
+    // Turning on the spot to face the target, given up in time where it stands.
     virtual void setWalkTargetImmediate(CDemonActor *target);
+    // The seconds before a walk gives up and puts it on its target; below 0 for none.
     virtual void setWalkTimeout(float timeout);
+    // 1 once it has nowhere to walk or has stopped, with no door to walk to.
     virtual int isWalkComplete();
 
+    // A step toward the point, along the path map's way while far or up or down from it and
+    // straight on near it, the direction kept off it, turned with the character, and as far as
+    // it may turn toward it. 1 once within the least distance of being that far off and the
+    // most of facing that way, otherwise 0.
     int walkToPoint(common::CVector3f *target_pos, CPathMap *path_map, common::CVector3f *direction,
                     float min_distance, float max_distance);
     void turnTowardPoint(common::CVector3f *target);
@@ -118,7 +130,13 @@ public:
     void detachBodyPart(int part_index, common::CVector3f *initial_velocity,
                         int render_in_background);
     void dismemberPartInternal(CBodyPart *body_part, int part_index, int render_in_background);
-    void followActor(CDemonActor *actor, float min_dist, float max_dist, int *out_state);
+    // A frame of a walk after the actor, the state it leaves: standing within the least distance,
+    // walking out to the most, running beyond it, or no path. With no least distance it turns on
+    // the spot to face the actor instead, walking while it turns.
+    void followActor(CDemonActor *actor, float min_distance, float max_distance,
+                     EWalkState &walk_state);
+    // A frame of the walk the character was given, which moves it in place of its controls; 0
+    // with none, 1 otherwise.
     int processWalking(float delta_time);
     void pickupObjectNow(int hand_index, CDemonActor *object, float blend_time);
     void dropAllCarriedObjects();
@@ -197,6 +215,13 @@ public:
     void setTurnAngleAccumulator(float turn_angle);
     // The first actor its last move met; null for none.
     [[nodiscard]] CDemonActor *getLastCollisionActor() const;
+    // What it was told to walk to, and how the walk goes.
+    [[nodiscard]] CDemonActor *getWalkTarget() const;
+    [[nodiscard]] EWalkState getWalkState() const;
+    [[nodiscard]] float getWalkTimeout() const;
+    // How far its motion steps it this frame and how far it may turn, which its walk goes by;
+    // each character's frame gives them before it walks.
+    void setWalkSteps(float walk_step, float turn_step);
 
     // How near a hero must come for a character standing on nothing to move: within max across,
     // and min above or below.
@@ -275,6 +300,9 @@ private:
         .radius = 2.0F, .bottom = 2.0F, .top = kNoCylinderTop};
     static constexpr float kDefaultGroundProbeRadius = 1.0F;
     static constexpr SDetectionRange kDefaultDetectionRange{.min = 20.0F, .max = 50.0F};
+    static constexpr float kDefaultWalkMinDistance = 3.0F;
+    static constexpr float kNoWalkMaxDistance = 1e30F;
+    static constexpr float kNoWalkTimeout = -1.0F;
 
     CActor &classes_;
     CDeformableModelInstance model_;
@@ -316,6 +344,42 @@ private:
     // What the script last told it to walk to, and how far along it is.
     CDemonActor *walk_to_target_ = nullptr;
     EWalkState walk_state_ = EWalkState::kIdle;
+    // How near the walk brings it, below 0 to turn to the target on the spot, and how far it may
+    // fall behind before running.
+    float walk_min_distance_ = kDefaultWalkMinDistance;
+    float walk_max_distance_ = kNoWalkMaxDistance;
+    // The seconds left before the walk gives up; below 0 for none.
+    float walk_timeout_ = kNoWalkTimeout;
+    // Whether the walk is a turn on the spot, which gives up where it stands.
+    bool walk_immediate_ = false;
+    CDoor *door_target_ = nullptr;
+    float walk_step_ = 0.0F;
+    float turn_step_ = 0.0F;
+
+    // Where a scripted walker last stood and faced, how long it has stood still or moved freely,
+    // the sidestep under way and the side of the next, and the sidesteps tried.
+    struct SWalkPin {
+        const CDemonActor *target = nullptr;
+        common::CVector3f position;
+        float heading = 0.0F;
+        float still_time = 0.0F;
+        float free_time = 0.0F;
+        float sidestep = 0.0F;
+        float sidestep_time = 0.0F;
+        float side = 1.0F;
+        int tries = 0;
+    };
+    // A scripted walker stuck on what it walks into: true when it was put on its target.
+    bool unpinWalk(float delta_time);
+    // A walk's step to its next waypoint or its target, or to the door to stand at and turn to.
+    int walkToWaypointOrTarget();
+    int walkToDoor();
+    // The scripted walk's forward step scaled down by how far it faces off its heading, and how
+    // near it steps straight onto its point.
+    [[nodiscard]] float scaleScriptedStep(float heading_error) const;
+    [[nodiscard]] float getArrivalWindow() const;
+    [[nodiscard]] bool isScriptedWalk() const;
+    SWalkPin walk_pin_;
 };
 
 } // namespace nocturne::core

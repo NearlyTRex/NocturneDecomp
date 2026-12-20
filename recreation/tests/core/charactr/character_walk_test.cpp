@@ -1,6 +1,8 @@
 #include "common/math/vector3f.h"
 #include "core/actor/demonactortype.h"
 #include "core/charactr/character.h"
+#include "core/charactr/walkstate.h"
+#include "core/door/door.h"
 #include "tests/mocks/core/charactermodelfixture.h"
 #include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/testclasses.h"
@@ -42,8 +44,8 @@ protected:
 
     void expectToWalkAside(float delta_time) {
         expectEachQuitsNotPorted(
-            "CCharacter",
-            {{"walkToPoint", [&] { static_cast<void>(character_.moveOutOfHeroWay(delta_time)); }}});
+            "CCharacter", {{"walking out of a hero's way",
+                            [&] { static_cast<void>(character_.moveOutOfHeroWay(delta_time)); }}});
     }
 
     CTestClasses classes_;
@@ -130,12 +132,6 @@ protected:
         return character_.getModel().getStateIndex();
     }
 
-    void expectToWalk() {
-        expectEachQuitsNotPorted(
-            "CCharacter",
-            {{"processWalking", [&] { static_cast<void>(character_.processWalking(0.1F)); }}});
-    }
-
     CWalkingCharacter character_{classes_};
     CWalkingCharacter target_{classes_};
 };
@@ -144,9 +140,11 @@ TEST_F(CWalkTargetTest, WithNoWalkItIsLeftToItsOwnControls) {
     EXPECT_EQ(character_.processWalking(0.1F), 0);
 }
 
-TEST_F(CWalkTargetTest, GivenATargetItWalks) {
+// On the target already, it stands there.
+TEST_F(CWalkTargetTest, GivenATargetItIsOnItsWay) {
     character_.setWalkTarget(&target_, 0.0F, 0.0F);
-    expectToWalk();
+    EXPECT_EQ(character_.processWalking(0.1F), 1);
+    EXPECT_EQ(character_.getWalkState(), EWalkState::kIdle);
 }
 
 TEST_F(CWalkTargetTest, StoppedOnItsWayItStandsAtOnce) {
@@ -159,6 +157,20 @@ TEST_F(CWalkTargetTest, StoppedOnItsWayItStandsAtOnce) {
 
 TEST_F(CWalkTargetTest, StoppedWithNoWalkItIsLeftAsItIs) {
     givenMotions(kGrabbedAndStand);
+    character_.setWalkTarget(nullptr, 0.0F, 0.0F);
+    EXPECT_EQ(wantedState(), -1);
+}
+
+// Walking to a door with no target, stopping leaves it walking as it is.
+TEST_F(CWalkTargetTest, StoppedOnItsWayToADoorAloneItIsLeftAsItIs) {
+    givenMotions(kGrabbedAndStand);
+    CDoor door(classes_);
+    door.updateOrientationMatrix();
+    character_.setLocation({.position = {.z = 20.0F}});
+    character_.updateOrientationMatrix();
+    character_.setDoorTarget(&door);
+    EXPECT_EQ(character_.processWalking(0.1F), 1);
+    EXPECT_EQ(character_.getWalkState(), EWalkState::kWalking);
     character_.setWalkTarget(nullptr, 0.0F, 0.0F);
     EXPECT_EQ(wantedState(), -1);
 }

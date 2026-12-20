@@ -44,14 +44,15 @@ constexpr double kNearLeader = 6.0;
 // Unless the game holds him, the frame is his: his motion plays on, the game steers him when it
 // controls him, and on the ground he stands, walks or backs up as his controls say, turning two
 // full turns a second, a third of that while the letterbox is up, and draw starts a morph. He
-// falls, moved by his motion, what pushed him and his velocity. His gestures follow. Out of a
-// morph, the event condition for leaving his form starts one; in one, it plays on.
+// falls, moved by his motion, what pushed him and his velocity. On a walk he is given he stands or
+// walks as it goes in place of his AI and controls, walking where it runs, and stands with no
+// way. His gestures follow. Out of a morph, the event condition for leaving his form starts one;
+// in one, it plays on.
 // The original also asks his death state, and drops the answer.
 // deferred: the invincibility left after a hit running down, with CHero::isInvulnerable and
 //   CHero::kill
-// deferred: the walk toward a walk or door target, standing or walking as it goes, and saying he
-//   is confused when it finds no path, with CCharacter::processWalking, which setWalkTarget and
-//   setDoorTarget start
+// deferred: the console's note that he's confused on a walk with no way, with a console the actor
+//   classes reach
 // deferred: while held, turning toward his grabber at half a turn a second, pulled to it at his
 //   root, standing when it lets go and pushing off on fire, with CCharacter::attractActorToward
 //   and CDeformableModelInstance::getBoneCachedModelPosition
@@ -82,11 +83,16 @@ void CMoloch::process(float delta_time) {
     if (classes_.getGame().letterbox_mode != ELetterbox::Off) {
         turn_speed = (CExtendedFloat(turn_speed) * CExtendedFloat(kLetterboxTurnShare)).toFloat();
     }
-    if (getControlType() == EHeroControlType::kAi) {
-        processAI(delta_time);
-    }
-    if (model.getCurrentMotion().state_index <= kBackUpState && isOnGround()) {
-        moveByControls(turn_speed);
+    setWalkSteps(model.getAccumulatedRootMotion().z, turn_speed);
+    if (processWalking(delta_time) != 0) {
+        walkAsScripted();
+    } else {
+        if (getControlType() == EHeroControlType::kAi) {
+            processAI(delta_time);
+        }
+        if (model.getCurrentMotion().state_index <= kBackUpState && isOnGround()) {
+            moveByControls(turn_speed);
+        }
     }
     if (getGrabber() != nullptr) {
         quitNotPorted("CMoloch", "being dragged");
@@ -107,6 +113,12 @@ void CMoloch::advanceMotion(float delta_time) {
     while (0.0F < remaining) {
         static_cast<void>(processMotion(getModel().advance(remaining)));
     }
+}
+
+void CMoloch::walkAsScripted() {
+    const EWalkState walk_state = getWalkState();
+    const bool walking = walk_state == EWalkState::kWalking || walk_state == EWalkState::kRunning;
+    getModel().setDesiredState(walking ? kWalkState : kStandState, true);
 }
 
 // Standing unless he walks or backs up. Draw starts a morph unless one is under way. Fire is only
@@ -156,9 +168,10 @@ void CMoloch::moveForFrame(float delta_time) {
 // path map toward him, never running; nearer, he moves out of his way while his weapon is away.
 // The original also turns a head angle toward the leader that nothing reads.
 // deferred: the netplay leader the simulation picks, with CNetGame
-// deferred: walking, or running too, as moving out of his way says, with CCharacter::walkToPoint
+// deferred: walking, or running too, as moving out of his way says, with
+//   CCharacter::moveOutOfHeroWay's walk aside
 // deferred: steering a quarter toward any turn moving out of his way leaves, with
-//   CCharacter::walkToPoint
+//   CCharacter::moveOutOfHeroWay's walk aside
 // unverified: BW1 and BW2 hold 1/pi as a float, nocedit as a double; which lands nearer the exact
 //   steering, with the machine-code oracle
 // nocedit 0x005293b0

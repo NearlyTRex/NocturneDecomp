@@ -75,18 +75,6 @@ int CCharacter::getPartDominantBone(int /*part_index*/) {
     notPorted("getPartDominantBone");
 }
 
-void CCharacter::setDoorTarget(CDoor * /*door_target*/) {
-    notPorted("setDoorTarget");
-}
-
-void CCharacter::clearDoorTarget() {
-    notPorted("clearDoorTarget");
-}
-
-int CCharacter::hasDoorTarget() {
-    notPorted("hasDoorTarget");
-}
-
 void CCharacter::dropCarriedObject(int /*hand_index*/, common::CVector3f * /*drop_direction*/) {
     notPorted("dropCarriedObject");
 }
@@ -94,18 +82,6 @@ void CCharacter::dropCarriedObject(int /*hand_index*/, common::CVector3f * /*dro
 common::CMatrix3x4f *CCharacter::getCarryObjToBodyXForm(int /*hand_index*/,
                                                         common::CMatrix3x4f * /*out_matrix*/) {
     notPorted("getCarryObjToBodyXForm");
-}
-
-void CCharacter::setWalkTargetImmediate(CDemonActor * /*target*/) {
-    notPorted("setWalkTargetImmediate");
-}
-
-void CCharacter::setWalkTimeout(float /*timeout*/) {
-    notPorted("setWalkTimeout");
-}
-
-int CCharacter::isWalkComplete() {
-    notPorted("isWalkComplete");
 }
 
 } // namespace nocturne::core

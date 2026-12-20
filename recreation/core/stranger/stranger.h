@@ -114,6 +114,9 @@ private:
     void updateClothSimulation();
     // The move his controls ask for, his turn over the frame and his strafe, and a jump from it.
     void steerByControls(float delta_time, float turn_speed);
+    // On a walk he is given: standing, walking or running as it goes, standing with no way, his
+    // own motion's move dropped.
+    void walkAsScripted();
     // Whether any of the motion playing is in the state, or a NaN share of it.
     [[nodiscard]] bool isInState(stranger::EStrangerState state);
     // His skeleton's number for the state, -1 where it has none.

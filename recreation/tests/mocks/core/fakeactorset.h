@@ -51,6 +51,10 @@ public:
         return enemies_;
     }
 
+    [[nodiscard]] std::span<CWayPoint *const> getWaypoints() const override {
+        return waypoints_;
+    }
+
     [[nodiscard]] std::optional<std::size_t>
     findCameraByName(std::string_view name) const override {
         const auto camera = std::ranges::find(camera_names_, name);
@@ -78,6 +82,10 @@ public:
 
     void setEnemies(std::vector<CEnemy *> enemies) {
         enemies_ = std::move(enemies);
+    }
+
+    void setWaypoints(std::vector<CWayPoint *> waypoints) {
+        waypoints_ = std::move(waypoints);
     }
 
     // Each camera's name, in order, compared exactly.
@@ -312,6 +320,7 @@ private:
     std::vector<CDemonActor *> actors_;
     std::vector<CCharacter *> characters_;
     std::vector<CEnemy *> enemies_;
+    std::vector<CWayPoint *> waypoints_;
     std::vector<std::string> camera_names_;
     int selected_camera_index_ = -1;
     std::vector<SCameraSwitch> camera_switches_;
