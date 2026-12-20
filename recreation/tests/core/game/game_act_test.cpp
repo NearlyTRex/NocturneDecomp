@@ -36,6 +36,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <ctime>
 #include <span>
 #include <string>
 #include <string_view>
@@ -190,7 +191,8 @@ protected:
                  .raw_input = raw_input_,
                  .gamepad = gamepad_.input,
                  .content = content_,
-                 .display = display_}};
+                 .display = display_,
+                 .local_time = [] { return std::tm{}; }}};
 };
 
 // The act's play time and body count go to the game's, and the act's time starts again.

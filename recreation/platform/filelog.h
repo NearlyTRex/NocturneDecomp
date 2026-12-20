@@ -8,7 +8,8 @@
 
 namespace nocturne::platform {
 
-// The logs as files in the game's directory, nocturne_<subsystem>.log as the decomp named them.
+// The logs as files in the logs folder, made where the game writes, nocturne_<subsystem>.log as
+// the decomp named them.
 // A run's first line empties its file; every line is written through, so a crash keeps what came
 // before it.
 class CFileLog final : public ILog {

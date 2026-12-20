@@ -371,7 +371,7 @@ void __cdecl CCharacter::blendLayerActionMotion(CCharacter *this_ptr,float blend
 
 // Original: core_charactr.cpp_CCharacter_addLayerAction_FUN_00434320
 // Address: 00434320
-void __cdecl CCharacter::addLayerAction(CCharacter *this_ptr,int from_bone_index,int to_bone_index,char *motion_name,int direction);
+void __cdecl CCharacter::addLayerAction(CCharacter *this_ptr,int from_pose,int to_pose,char *motion_name,int direction);
 
 // Original: core_charactr.cpp_CCharacter_buildLayerActionTransitionCosts_FUN_004343c0
 // Address: 004343c0

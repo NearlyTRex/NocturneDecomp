@@ -12,10 +12,10 @@ float __cdecl core_charactr_cpp_CCharacter_getLayerActionBlendWeight_FUN_0043459
   float local_18;
   
   local_18 = 0.0;
-  if (state_index == this_ptr->layer_actions[this_ptr->layer_action_index].to_bone_index) {
+  if (state_index == this_ptr->layer_actions[this_ptr->layer_action_index].to_pose) {
     local_18 = this_ptr->layer_action_t;
   }
-  if (state_index != this_ptr->layer_actions[this_ptr->layer_action_index].from_bone_index) {
+  if (state_index != this_ptr->layer_actions[this_ptr->layer_action_index].from_pose) {
     return local_18;
   }
   return (1.0 - this_ptr->layer_action_t) + local_18;

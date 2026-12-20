@@ -91,7 +91,7 @@ typedef struct CDemonSet {
     float set_scale_factor; // 0x15aea8
     int dead1; // 0x15aeac
     int dead2; // 0x15aeb0
-    int camera_enabled_flag; // 0x15aeb4
+    int set_lights_enabled; // 0x15aeb4
     int selected_camera_index; // 0x15aeb8
     int previous_best_camera_index; // 0x15aebc
     float previous_best_camera_timer; // 0x15aec0

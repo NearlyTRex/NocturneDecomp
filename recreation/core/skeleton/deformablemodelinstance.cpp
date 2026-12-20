@@ -141,6 +141,11 @@ const SPose &CDeformableModelInstance::getPose() const {
     return bone_transform_;
 }
 
+void CDeformableModelInstance::setBoneRotation(int bone_index,
+                                               const common::CQuaternion4f &rotation) {
+    bone_transform_.pose_data.bone_rotations.at(static_cast<std::size_t>(bone_index)) = rotation;
+}
+
 std::span<const common::CVector3f> CDeformableModelInstance::getBoneOrigins() const {
     return bone_origins_;
 }

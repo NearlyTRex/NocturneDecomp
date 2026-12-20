@@ -126,6 +126,14 @@ void CHero::setup() {
     inventory_.setupItems();
 }
 
+void CHero::clearObjectToPickUp() {
+    object_to_pick_up_ = nullptr;
+}
+
+void CHero::setGasMaskState(EGasMaskState gas_mask_state) {
+    gas_mask_state_ = gas_mask_state;
+}
+
 void CHero::clearPushLeverAndLadder() {
     pushed_object_ = nullptr;
     lever_to_pull_ = nullptr;

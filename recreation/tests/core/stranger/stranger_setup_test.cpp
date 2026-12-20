@@ -3,6 +3,7 @@
 #include "core/hero/herobones.h"
 #include "core/stranger/stranger.h"
 #include "tests/mocks/core/charactermodelfixture.h"
+#include "tests/mocks/core/strangermotions.h"
 
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
@@ -39,7 +40,8 @@ protected:
     }
 
     void givenStranger(std::string_view missing = "") {
-        givenCharacterModel("stranger.dfm", kBones, kParts, missing, kMotions);
+        givenCharacterModel("stranger.dfm", kBones, kParts, missing,
+                            withStrangerLayerMotions(kMotions));
     }
 
     CKeyFramedModel hat_model_{dosio_};
@@ -93,6 +95,13 @@ TEST_F(CStrangerSetupTest, ASkeletonWithoutHisPickupIsFatal) {
     givenStranger("pickup");
     EXPECT_THAT([this] { stranger_.setup(); }, ThrowsMessage<common::CFatalError>(StrEq(
                                                    "Can't find motion \"pickup\" in motion list")));
+}
+
+TEST_F(CStrangerSetupTest, ASkeletonWithoutOneOfHisLayerActionsMotionsIsFatal) {
+    givenStranger("draw_gasMask2Stand");
+    EXPECT_THAT([this] { stranger_.setup(); },
+                ThrowsMessage<common::CFatalError>(
+                    StrEq("Can't find motion \"draw_gasMask2Stand\" in motion list")));
 }
 
 TEST_F(CStrangerSetupTest, AModelWithoutHisHeadIsFatal) {

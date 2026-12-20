@@ -261,6 +261,9 @@ LAB_004e14f5:
 #if !NOCTURNE_AUTHENTIC_LIGHT_FILTER_LOAD
         nocturne_light_filter_load_replay(g_CScriptPtr);
 #endif
+#if !NOCTURNE_AUTHENTIC_LOAD_WALK
+        nocturne_stand_loaded_walkers(g_CDemonSetPtr);
+#endif
         if (local_34 < 4) {
           core_gore_cpp_CGore_reset_FUN_004ed760(g_CGorePtr);
         }

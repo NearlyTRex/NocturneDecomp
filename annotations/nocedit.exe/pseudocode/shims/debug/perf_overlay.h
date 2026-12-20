@@ -4,9 +4,10 @@
 // PERF OVERLAY — frame rate in the top-right corner
 // =============================================================================
 //
-// An addition. Drawn while the Debug page's "FPS counter" line is on
-// (NOCTURNE_CHEAT_PERF_STATS), which is read as this machine's own setting: it
-// changes nothing in the simulation, so a netplay host has no say in it.
+// An addition, switched by F7 (game/hotkeys.h) and kept in nocturne.ini as
+// [Debug] perfStats, off to begin with. It changes nothing in the simulation,
+// so it is this machine's own: a netplay host has no say in it. Gated by
+// NOCTURNE_AUTHENTIC_HOTKEYS.
 //
 // Four lines, right-aligned in the HUD's font and colour:
 //   the frame rate, the mean and worst frame time over the last half second,
@@ -20,8 +21,15 @@
 extern "C" {
 #endif
 
-// Called once per rendered game frame, after the HUD. Costs one cheat lookup
-// while the line is off.
+// Takes the saved setting. Called once the ini is there, as the game reads its
+// own settings.
+void nocturne_perf_overlay_load(void);
+
+// Shows or hides the overlay and saves it. Returns 1 when it is now shown.
+int nocturne_perf_overlay_toggle(void);
+
+// Called once per rendered game frame, after the HUD. Costs one test while
+// the overlay is hidden.
 void nocturne_perf_overlay_render(void);
 
 #ifdef __cplusplus

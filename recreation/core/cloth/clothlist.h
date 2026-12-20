@@ -31,8 +31,13 @@ public:
     void process(const common::CVector3f &position, const common::CVector3f &euler,
                  float delta_time, float floor_y, CDeformableModelInstance *model_ptr,
                  const common::CVector3f &wind);
-    // Each piece takes the character's place and turn while it isn't moved on.
-    void follow(const common::CVector3f &position, const common::CVector3f &euler);
+    // Each piece keeps the character's place and turn, the floor and wind there and the frame's
+    // time while it isn't moved on, for when it next is.
+    void follow(const common::CVector3f &position, const common::CVector3f &euler, float delta_time,
+                float floor_y, const common::CVector3f &wind);
+    // Each piece followed since it was last moved on is moved on to where it was followed to
+    // before it is drawn.
+    void catchUp(CDeformableModelInstance *model_ptr);
     // Each piece drawn; on a body, in its colour where pinned. Fatal when the body wasn't drawn.
     void render(const CDeformableModelInstance *model, const SActorRenderOwners &owners);
     [[nodiscard]] std::span<const std::string> getFilenames() const;

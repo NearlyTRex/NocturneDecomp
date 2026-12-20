@@ -33,12 +33,15 @@ common::CVector3f towards(const CDemonActor &from, const CDemonActor &to) {
     return {.x = there.x - here.x, .y = there.y - here.y, .z = there.z - here.z};
 }
 
-float lengthOf(const common::CVector3f &vector) {
+CExtendedFloat extendedLengthOf(const common::CVector3f &vector) {
     return ((CExtendedFloat(vector.y) * CExtendedFloat(vector.y)) +
             (CExtendedFloat(vector.x) * CExtendedFloat(vector.x)) +
             (CExtendedFloat(vector.z) * CExtendedFloat(vector.z)))
-        .sqrt()
-        .toFloat();
+        .sqrt();
+}
+
+float lengthOf(const common::CVector3f &vector) {
+    return extendedLengthOf(vector).toFloat();
 }
 
 float distanceApart(const common::CVector3f &here, const common::CVector3f &there) {

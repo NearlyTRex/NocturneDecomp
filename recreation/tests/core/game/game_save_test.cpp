@@ -235,12 +235,13 @@ TEST_F(CGameSaveTest, BackingOutOfTheListSavesNothing) {
     EXPECT_EQ(game_.getCurrentSaveFile(), "");
 }
 
-// The autosave's frames, the option on as it starts, the camera 480 lines high so the message
-// takes the theme font.
+// The autosave's frames, half a second each so each due autosave writes on the frame it falls due,
+// the option on as it starts, the camera 480 lines high so the message takes the theme font.
 class CAutosaveTest : public CGameSaveTest {
 protected:
     CAutosaveTest() {
         game_.autosave = 1;
+        game_.slamDT(kAutosaveDelay);
         session_.camera.init(kCameraHeight);
     }
 
@@ -257,6 +258,8 @@ protected:
     }
 
     static constexpr int kCameraHeight = 480;
+    static constexpr float kAutosaveDelay = 0.5F;
+    static constexpr float kQuarterSecond = 0.25F;
 };
 
 // A session no save started is autosaved on its first frame, and once only; the autosave is the
@@ -294,6 +297,28 @@ TEST_F(CAutosaveTest, ACutsceneIsAutosavedAsItsLetterboxDrops) {
     game_.letterbox_mode = ELetterbox::On;
     game_.pollAutosave(session_);
     game_.letterbox_mode = ELetterbox::Off;
+    game_.pollAutosave(session_);
+    EXPECT_EQ(autosaves(), 1);
+}
+
+// A due autosave waits half a second of frames; a cutscene before then starts the wait again from
+// its end.
+TEST_F(CAutosaveTest, AnAutosaveWaitsHalfASecond) {
+    game_.slamDT(kQuarterSecond);
+    game_.startAutosaves();
+    game_.pollAutosave(session_);
+    EXPECT_EQ(autosaves(), 0);
+    game_.pollAutosave(session_);
+    EXPECT_EQ(autosaves(), 1);
+    game_.letterbox_mode = ELetterbox::On;
+    game_.pollAutosave(session_);
+    game_.letterbox_mode = ELetterbox::Off;
+    game_.pollAutosave(session_);
+    game_.letterbox_mode = ELetterbox::On;
+    game_.pollAutosave(session_);
+    game_.letterbox_mode = ELetterbox::Off;
+    game_.pollAutosave(session_);
+    EXPECT_EQ(autosaves(), 0);
     game_.pollAutosave(session_);
     EXPECT_EQ(autosaves(), 1);
 }

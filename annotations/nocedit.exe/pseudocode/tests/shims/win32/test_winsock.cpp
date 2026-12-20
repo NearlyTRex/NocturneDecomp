@@ -44,6 +44,7 @@ _SOCKET bound_udp(SOCKADDR *where) {
     CHECK_EQ(g_bindFunc(s, &address, (int)sizeof(address)), 0);
     int length = (int)sizeof(*where);
     CHECK_EQ(g_getsocknameFunc(s, where, &length), 0);
+    CHECK_EQ(where->sin_family, (short)kAfInet);
     return s;
 }
 
@@ -90,7 +91,9 @@ NOCTURNE_TEST(a_datagram_reaches_the_port_it_was_sent_to) {
     int from_length = (int)sizeof(from);
     CHECK_EQ(g_recvfromFunc(s, got, (int)sizeof(got), 0, &from, &from_length), 5);
     CHECK_EQ(std::string(got), std::string("hello"));
+    CHECK_EQ(from.sin_family, (short)kAfInet);
     CHECK_EQ(port_of(from), port_of(here));
+    CHECK_EQ(from_length, (int)sizeof(from));
 
     // Who it came from is optional to ask.
     CHECK_EQ(g_sendtoFunc(s, hello, 5, 0, &here, (int)sizeof(here)), 5);
@@ -108,6 +111,13 @@ NOCTURNE_TEST(a_socket_can_be_made_non_blocking_with_the_games_fionbio) {
     CHECK_EQ(g_ioctlsocketFunc(s, kFionbio, &on), 0);
     char got[4];
     CHECK_EQ(g_recvFunc(s, got, (int)sizeof(got), 0), -1);
+    // A read that fails leaves the sender's address untouched.
+    SOCKADDR from;
+    memset(&from, 0x5A, sizeof(from));
+    int from_length = (int)sizeof(from);
+    CHECK_EQ(g_recvfromFunc(s, got, (int)sizeof(got), 0, &from, &from_length), -1);
+    CHECK_EQ((unsigned char)from.zero[0], 0x5Au);
+    CHECK_EQ(from_length, (int)sizeof(from));
     ULONG off = 0;
     CHECK_EQ(g_ioctlsocketFunc(s, kFionbio, &off), 0);
     // Nowhere to read the setting from is a fault, as Winsock has it.
@@ -141,12 +151,19 @@ NOCTURNE_TEST(socket_options_are_set_with_winsocks_numbers) {
     // Another level goes through as it is: IPPROTO_IP's TTL.
     CHECK_EQ(g_setsockoptFunc(s, 0, 4, value, 4), 0);
 
-    // A broadcast datagram can now be sent.
+    g_closesocketFunc(s);
+
+    // With it on, a broadcast datagram can be sent: from a socket not bound to
+    // loopback, as the lobby's is not, which macOS will not broadcast from.
+#if !defined(__APPLE__)
+    _SOCKET lobby = g_socketFunc(kAfInet, kSockDgram, 0);
+    CHECK_EQ(g_setsockoptFunc(lobby, kSolSocket, 0x0020, value, 4), 0); // SO_BROADCAST
     SOCKADDR everyone = loopback(port_of(here));
     everyone.sin_addr = (int)inet_addr("255.255.255.255");
     char ping[] = "x";
-    CHECK(g_sendtoFunc(s, ping, 1, 0, &everyone, (int)sizeof(everyone)) >= 0);
-    g_closesocketFunc(s);
+    CHECK(g_sendtoFunc(lobby, ping, 1, 0, &everyone, (int)sizeof(everyone)) >= 0);
+    g_closesocketFunc(lobby);
+#endif
 }
 
 // A stream connection end to end: listen, connect, accept, send, receive, shut.
@@ -165,6 +182,8 @@ NOCTURNE_TEST(a_stream_connection_carries_bytes_both_ways) {
     int peer_length = (int)sizeof(peer);
     _SOCKET accepted = g_acceptFunc(server, &peer, &peer_length);
     CHECK(accepted != (_SOCKET)-1);
+    CHECK_EQ(peer.sin_family, (short)kAfInet);
+    CHECK_EQ(peer.sin_addr, (int)inet_addr("127.0.0.1"));
 
     char word[] = "abc";
     CHECK_EQ(g_sendFunc(client, word, 3, 0), 3);
@@ -220,6 +239,67 @@ NOCTURNE_TEST(any_address_is_the_configured_bind_address_when_there_is_one) {
     CHECK(g_bindFunc(s, nullptr, 0) != 0);
     g_closesocketFunc(s);
 }
+
+#if !defined(_WIN32)
+// The host's address layout is the backend's business: whatever length the game
+// gives, the address it means is the one used, and one too short is refused.
+NOCTURNE_TEST(addresses_of_any_length_reach_the_host_in_its_own_layout) {
+    shims_init_winsock();
+    SOCKADDR here;
+    _SOCKET s = bound_udp(&here);
+
+    // Longer than any host address: the address at its front is the one meant.
+    unsigned char roomy[256] = {};
+    memcpy(roomy, &here, sizeof(here));
+    char ping[] = "x";
+    CHECK_EQ(g_sendtoFunc(s, ping, 1, 0, (SOCKADDR *)roomy, (int)sizeof(roomy)), 1);
+    char got[4];
+    CHECK_EQ(g_recvFunc(s, got, (int)sizeof(got), 0), 1);
+
+    // Too short to hold a family.
+    _SOCKET other = g_socketFunc(kAfInet, kSockDgram, 0);
+    CHECK(g_bindFunc(other, &here, 1) != 0);
+    g_closesocketFunc(other);
+
+    // A buffer too short for the family gets what fits, and the length needed.
+    SOCKADDR partial;
+    memset(&partial, 0x5A, sizeof(partial));
+    int length = 1;
+    CHECK_EQ(g_getsocknameFunc(s, &partial, &length), 0);
+    CHECK_EQ(length, (int)sizeof(partial));
+    CHECK_EQ((unsigned char)partial.zero[0], 0x5Au);
+
+    // A bigger buffer gets the whole address, and how long it is.
+    unsigned char spacious[64];
+    length = (int)sizeof(spacious);
+    CHECK_EQ(g_getsocknameFunc(s, (SOCKADDR *)spacious, &length), 0);
+    CHECK_EQ(length, (int)sizeof(SOCKADDR));
+    CHECK_EQ(memcmp(spacious, &here, sizeof(here)), 0);
+
+    // An address with no length to say how much fits is left alone.
+    CHECK_EQ(g_sendtoFunc(s, ping, 1, 0, &here, (int)sizeof(here)), 1);
+    memset(&partial, 0x5A, sizeof(partial));
+    CHECK_EQ(g_recvfromFunc(s, got, (int)sizeof(got), 0, &partial, nullptr), 1);
+    CHECK_EQ((unsigned char)partial.zero[0], 0x5Au);
+    g_closesocketFunc(s);
+
+    _SOCKET server = g_socketFunc(kAfInet, kSockStream, 0);
+    SOCKADDR address = loopback(0);
+    CHECK_EQ(g_bindFunc(server, &address, (int)sizeof(address)), 0);
+    length = (int)sizeof(address);
+    CHECK_EQ(g_getsocknameFunc(server, &address, &length), 0);
+    CHECK_EQ(g_listenFunc(server, 1), 0);
+    _SOCKET client = g_socketFunc(kAfInet, kSockStream, 0);
+    CHECK_EQ(g_connectFunc(client, &address, (int)sizeof(address)), 0);
+    memset(&partial, 0x5A, sizeof(partial));
+    _SOCKET accepted = g_acceptFunc(server, &partial, nullptr);
+    CHECK(accepted != (_SOCKET)-1);
+    CHECK_EQ((unsigned char)partial.zero[0], 0x5Au);
+    g_closesocketFunc(accepted);
+    g_closesocketFunc(client);
+    g_closesocketFunc(server);
+}
+#endif
 
 // The lookups go to the host's resolver.
 NOCTURNE_TEST(names_resolve_through_the_host) {

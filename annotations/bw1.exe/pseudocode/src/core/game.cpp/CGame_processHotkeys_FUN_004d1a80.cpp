@@ -290,7 +290,7 @@ LAB_004d1aac:
       iVar5 != 0)) &&
      (iVar5 = (*g_CKeys_PTR_0061f2a4->vtable->getAndClearKeyState)(g_CKeys_PTR_0061f2a4,DIK_H),
      iVar5 != 0)) {
-    g_CDemonSetPtr->camera_enabled_flag = (uint)(g_CDemonSetPtr->camera_enabled_flag == 0);
+    g_CDemonSetPtr->set_lights_enabled = (uint)(g_CDemonSetPtr->set_lights_enabled == 0);
   }
   if (((this_ptr->developer_mode_enabled != 0) &&
       (iVar5 = (*g_CKeys_PTR_0061f2a4->vtable->getKeyState)(g_CKeys_PTR_0061f2a4,DIK_LMENU),

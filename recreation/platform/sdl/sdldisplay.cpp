@@ -1,6 +1,7 @@
 #include "platform/sdl/sdldisplay.h"
 
 #include "platform/gl/glformat.h"
+#include "platform/gl/glwindowpicture.h"
 #include "platform/log.h"
 #include "platform/sdl/sdlwindow.h"
 
@@ -14,6 +15,7 @@
 #include <stdexcept>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 namespace nocturne::platform::sdl {
@@ -169,14 +171,39 @@ void CSdlDisplay::present(std::span<const std::byte> pixels, int pitch) {
                       format.type, upload->pixels.data());
     gl_.PixelStorei(GL_UNPACK_ROW_LENGTH, 0);
     drawFrame(texture_, logical_, gl::EQuadRows::TopFirst);
+    captureIfAsked();
     frame_limiter_.wait();
     SDL_GL_SwapWindow(window_.getSdlWindow());
 }
 
 void CSdlDisplay::presentScene(GLuint texture, int width, int height) {
     drawFrame(texture, {.width = width, .height = height}, gl::EQuadRows::BottomFirst);
+    captureIfAsked();
     frame_limiter_.wait();
     SDL_GL_SwapWindow(window_.getSdlWindow());
+}
+
+void CSdlDisplay::captureNextFrame() {
+    capture_asked_ = true;
+}
+
+std::optional<SWindowPicture> CSdlDisplay::takeCapturedFrame() {
+    return std::exchange(captured_, std::nullopt);
+}
+
+void CSdlDisplay::captureIfAsked() {
+    if (!capture_asked_) {
+        return;
+    }
+    capture_asked_ = false;
+    SWindowPicture picture;
+    if (!SDL_GetWindowSizeInPixels(window_.getSdlWindow(), &picture.width, &picture.height) ||
+        picture.width <= 0 || picture.height <= 0) {
+        captured_ = SWindowPicture{};
+        return;
+    }
+    picture.rgb = gl::readWindowRgb(gl_, picture.width, picture.height);
+    captured_ = std::move(picture);
 }
 
 const gl::SGlApi &CSdlDisplay::getGlApi() const {

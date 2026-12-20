@@ -63,6 +63,9 @@ constexpr float kDeathFadeBegun = -1.0F;
 constexpr int kNoSelection = -1;
 // How long "Autosaved" shows, as the quick save's message does.
 constexpr float kAutosaveMessageSeconds = 2.0F;
+// The seconds of frames an autosave waits, so the lines a script runs as its cutscene ends have
+// run.
+constexpr float kAutosaveDelaySeconds = 0.5F;
 // The pause menu's lines, Return first; a full letterbox's skip comes after them.
 constexpr std::array<std::string_view, 5> kPauseMenuItems = {"Return", "Options", "Load game",
                                                              "Save game", "Quit"};
@@ -147,9 +150,10 @@ void CGame::setScreenResolutionAndDisplayFangs(const SGameSessionOwners &session
 // deferred: forgetting each hero's own light, the Baron's state and a helper's death (the decomp's
 //   hero_light, baron and helper_death resets), with CHero, CBaron and the helper's death hold
 // The decomp's autosave (AUTOSAVE): a session no save started, a chained mission's among them, is
-// autosaved once under way, and each cutscene as its letterbox drops. The decomp watched the
-// mission's name and CGame::is_loading, which stays up for the missions a loaded one chains to,
-// so those were never autosaved.
+// autosaved half a second into play, and each cutscene half a second after its letterbox drops,
+// so the lines its script runs as it ends have run. The decomp watched the mission's name and
+// CGame::is_loading, which stays up for the missions a loaded one chains to, so those were never
+// autosaved.
 // Developer mode is on for a session with VELOCITY set, and off for any other.
 // A loaded save's master lights are set once the scene is.
 // deferred: starting the fire effects when no save's lights are waiting, with CFireEffect::init
@@ -385,7 +389,8 @@ bool CGame::isLocalHeroDead(const SGameSessionOwners &session) {
 }
 
 void CGame::startAutosaves() {
-    autosave_start_due_ = !std::exchange(started_from_save_, false);
+    autosave_due_ = !std::exchange(started_from_save_, false);
+    autosave_waited_ = 0.0F;
     autosave_letterboxed_ = false;
 }
 
@@ -395,10 +400,19 @@ void CGame::pollAutosave(const SGameSessionOwners &session) {
         autosave_letterboxed_ = true;
         return;
     }
-    const bool due = autosave_start_due_ || autosave_letterboxed_;
-    autosave_start_due_ = false;
-    autosave_letterboxed_ = false;
-    if (!due || autosave == 0 || isLocalHeroDead(session)) {
+    if (std::exchange(autosave_letterboxed_, false)) {
+        autosave_due_ = true;
+        autosave_waited_ = 0.0F;
+    }
+    if (!autosave_due_) {
+        return;
+    }
+    autosave_waited_ += delta_time_float_;
+    if (autosave_waited_ < kAutosaveDelaySeconds) {
+        return;
+    }
+    autosave_due_ = false;
+    if (autosave == 0 || isLocalHeroDead(session)) {
         return;
     }
     if (saveGame(session, CSaveSlots::kAutosaveFile)) {

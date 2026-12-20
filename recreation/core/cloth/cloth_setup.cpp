@@ -93,8 +93,8 @@ void orientBoneToChild(SClothBone &bone, CDeformableModelInstance &model) {
 
 } // namespace
 
-// Ties are taken again from the points at rest.
-// deferred: no point held by a bone's end, with CCloth::grabCloth
+// Ties are taken again from the points at rest. No point is held by a bone's end, and its own wind
+// is calm.
 // unverified: the pins' skinned sums and distances, worked in double here, not run against the
 //   original with a model
 // nocedit 0x00439710
@@ -107,6 +107,7 @@ void CCloth::setup(const common::CVector3f &position, const common::CVector3f &e
     last_position_ = position;
     last_euler_ = euler;
     unstepped_time_ = 0.0F;
+    settled_ = false;
     for (SClothVertex &vertex : vertices_) {
         vertex.position = vertex.offset_pos;
         vertex.previous_position = vertex.position;
@@ -121,6 +122,10 @@ void CCloth::setup(const common::CVector3f &position, const common::CVector3f &e
     if (model_ptr != nullptr) {
         pinToModel(*model_ptr);
     }
+    for (SClothVertex &vertex : vertices_) {
+        vertex.collide_bone_index = -1;
+    }
+    wind_velocity_ = {};
 }
 
 // The original's own exchange sort, by the model's vertices as loaded.

@@ -171,6 +171,18 @@ void CCharacter::clearGrabbedType() {
     grabbed_type_ = kOrdinaryGrab;
 }
 
+void CCharacter::clearGrabbedBy() {
+    grabbed_by_ = nullptr;
+}
+
+void CCharacter::leaveGround() {
+    on_ground_ = false;
+}
+
+void CCharacter::touchGround() {
+    on_ground_ = true;
+}
+
 void CCharacter::forgetGrabAndCarried() {
     grabbed_by_ = nullptr;
     carried_actors_.fill(nullptr);
@@ -226,7 +238,8 @@ int CCharacter::renderTransparent(const SActorRenderOwners & /*owners*/) {
     return was_rendered_opaque_ ? 1 : 0;
 }
 
-// The body, and its cloth over it in its colour where pinned.
+// The body, and its cloth over it in its colour where pinned, the cloth first come to rest if it
+// was followed while the character went unseen.
 // deferred: no body once the fire has burned it away, with the fire's burning
 // deferred: the char of a burn and the shimmer of a stagger outside the shadow pass, with
 //   renderBurn and renderEthereal
@@ -235,6 +248,7 @@ int CCharacter::renderTransparent(const SActorRenderOwners & /*owners*/) {
 // nocedit 0x00429aa0
 void CCharacter::renderCharacter(const SActorRenderOwners &owners) {
     model_.renderWithOptions(kPickedLod, kDefaultRenderFlags, true, false, owners);
+    cloth_list_.catchUp(&model_);
     cloth_list_.render(&model_, owners);
 }
 
@@ -296,8 +310,6 @@ void CCharacter::setPositionAndOrientation(common::CVector3f *new_position,
 // deferred: the model's head bone looked at, "bip01 head", with applyLookAt
 // deferred: an ethereal character's flames, one on every bone, the first twice its size, with
 //   getPropertyList's Etheral, the only way a character becomes one
-// deferred: each layer action's motion and length, and the cheapest time between any two of
-//   their bones, with advanceLayerAction
 // deferred: no sound playing, with processFire
 // nocedit 0x00428140
 void CCharacter::setup() {
@@ -327,6 +339,7 @@ void CCharacter::setup() {
     cloth_list_.setup(position, orientation, &model_);
     cloth_list_.process(position, orientation, kClothSettleTime, kNoFloor, &model_,
                         classes_.getSet().getActiveFog().scroll);
+    buildLayerActionTimes();
     if (descriptive_name_.empty()) {
         descriptive_name_ = getActorClassName().substr(1);
     }
@@ -413,6 +426,10 @@ int CCharacter::getLayerActionIndex() const {
 
 float CCharacter::getLayerActionT() const {
     return layer_action_t_;
+}
+
+const CCharacter::SLayerAction &CCharacter::getLayerAction(int index) const {
+    return layer_actions_.at(static_cast<std::size_t>(index));
 }
 
 bool CCharacter::wasRenderedOpaque() const {

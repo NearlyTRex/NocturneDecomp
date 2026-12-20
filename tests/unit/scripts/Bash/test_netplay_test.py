@@ -11,7 +11,8 @@ pytestmark = pytest.mark.requires_binary("bash", "find", "cp", "ln")
 
 # What a game folder holds: data to share, state to copy, and what the game writes
 GAME_FILES = ["ACT1.POD", "video/OPENING.AVI", "system/nocturne.ini", "save/SLOT01.NOC",
-              "build/nocturne", ".git/HEAD", ".hidden", "nocturne_render.log", "stderr.txt",
+              "build/nocturne", ".git/HEAD", ".hidden", "nocturne_render.log",
+              "logs/nocturne_render.log", "stderr.txt",
               "gtfo.txt", "console.txt", "sounderr.txt", "$$UNDO$$.TMP"]
 
 

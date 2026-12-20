@@ -57,7 +57,6 @@ struct Stand {
     // --- the other shims --------------------------------------------------------
     int warps_cheat = 1; // nocturne_cheat_active(NOCTURNE_CHEAT_WARPS)
     int net_active = 0;
-
     void reset();
 };
 

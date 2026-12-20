@@ -8,7 +8,8 @@ namespace nocturne::core {
 
 // The way from one actor to another.
 [[nodiscard]] common::CVector3f towards(const CDemonActor &from, const CDemonActor &to);
-// Its squares summed at the x87's precision.
+// Its squares summed at the x87's precision, and the length kept there or stored as a float.
+[[nodiscard]] common::CExtendedFloat extendedLengthOf(const common::CVector3f &vector);
 [[nodiscard]] float lengthOf(const common::CVector3f &vector);
 // How far apart two points are as the heroes' AI measures it: the distance across stored as a
 // float, the height and depth held at the x87's precision, each squared by itself stored as one.

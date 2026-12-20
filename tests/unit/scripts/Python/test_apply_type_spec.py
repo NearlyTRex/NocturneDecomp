@@ -445,6 +445,17 @@ def test_apply_fixes_checks_again_and_saves(capsys):
     assert "saved 3 change(s) to nocedit.exe" in out
 
 
+def test_the_shared_fields_are_checked_in_every_program_before_its_own():
+    door_field = ["CDoor", "0x0", "int", "door_side"]
+    spec = {"fields": {"*": [door_field], "nocedit.exe": FIRE_FIELD}}
+    program = program_with(fire_mode(), weapon(), door((INT, "x"), (INT, "door_swing")))
+    assert apply_type_spec.run(program, spec, "nocedit.exe", False) == [
+        "field CDoor+0x0: int x, want int door_side",
+        "field CWeapon+0x4: int fire_mode, want EFireMode fire_mode"]
+    assert apply_type_spec.run(program, spec, "nocturne.exe", False) == [
+        "field CDoor+0x0: int x, want int door_side"]
+
+
 def test_apply_with_nothing_to_change_does_not_save():
     program = program_with(fire_mode())
     assert apply_type_spec.run(program, {"enums": {"*": WANT_FIRE_MODE}}, "nocturne.exe", True) == []

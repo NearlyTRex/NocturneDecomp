@@ -12,6 +12,7 @@
 #include <cstdint>
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace nocturne::core {
 
@@ -133,15 +134,28 @@ public:
     // dying.
     void applyGestureLookAt(float delta_time);
     int updateWanderToWaypoint(float delta_time, char *pattern);
-    int advanceLayerAction(float *remaining_time, int target_bone_index);
-    void addLayerAction(int from_bone_index, int to_bone_index, char *motion_name, int direction);
+    // The layer action played on toward the pose, as far as the time takes it, which is taken:
+    // the pose it ended at, or -1 while it is still under way.
+    int advanceLayerAction(float &remaining_time, int target_pose);
+    // A motion layered over the body taking its arms from one pose to another: played forward
+    // only (kForwardLayerAction), back only (kBackLayerAction), or either way (kEitherWayLayerAction).
+    void addLayerAction(int from_pose, int to_pose, std::string_view motion_name, int direction);
+    static constexpr int kForwardLayerAction = 1;
+    static constexpr int kBackLayerAction = -1;
+    static constexpr int kEitherWayLayerAction = 0;
     float getLayerActionBlendWeight(int state_index);
-    void chooseNextLayerAction(int layer_action_index);
+    // At either end of its layer action, the action starting the quickest way from there toward
+    // the pose.
+    void chooseNextLayerAction(int target_pose);
     // Its breath, seen standing in fog below freezing.
     void processSmoking(float delta_time);
     // A motion's signal: a foot landing steps, louder running.
     int processMotion(int signal);
+    // A step aside from the nearest hero's way: kStayPut, kWalkAside or kRunAside.
     int moveOutOfHeroWay(float delta_time);
+    static constexpr int kStayPut = 0;
+    static constexpr int kWalkAside = 1;
+    static constexpr int kRunAside = 2;
     void playSoundWithCooldown(char *sound_name);
 
     // The character's body and the motions it plays.
@@ -207,16 +221,35 @@ protected:
     void archiveClothList(CActorArchive &actor_archive);
     void archiveLayerAction(CActorArchive &actor_archive);
     void clearGrabbedType();
+    // Nothing grabbing it, however it was held.
+    void clearGrabbedBy();
+    // Off the ground, as a jump leaves it, until it next finds it.
+    void leaveGround();
+    // On the ground, as a landing finds it.
+    void touchGround();
     // Below full, the amount back, up to full; over full, as many as it has.
     void regainHitPoints(float amount);
     // Nothing grabbing it, and nothing carried, without dropping what was.
     void forgetGrabAndCarried();
     // The first layer action, from its start.
     void resetLayerAction();
+    struct SLayerAction {
+        int from_pose = 0;
+        int to_pose = 0;
+        std::string motion_name;
+        int direction = kEitherWayLayerAction;
+        float duration = 0.0F;
+    };
+    // One of the layer actions added, in the order they were.
+    [[nodiscard]] const SLayerAction &getLayerAction(int index) const;
+    // The nearest hero's time in its way started over.
+    void resetHeroProximityTimer();
 
 private:
     // Written: how many hands carry something, then each such hand and what it carries.
     void archiveCarriedActors(CActorArchive &actor_archive);
+    // Each layer action's length from its motion, and the quickest time between any two poses.
+    void buildLayerActionTimes();
 
 protected:
     void setVelocity(const common::CVector3f &velocity);
@@ -259,6 +292,12 @@ private:
     std::string descriptive_name_;
     int layer_action_index_ = 0;
     float layer_action_t_ = 0.0F;
+    // Room for any game's: Nocturne held 20 of each, BW1 and BW2 22, BW3 33.
+    static constexpr std::size_t kMaxLayerActions = 33;
+    static constexpr std::size_t kPoseCount = 33;
+    std::vector<SLayerAction> layer_actions_;
+    // The seconds the quickest way from one pose to another takes, as the original worked it.
+    std::array<std::array<float, kPoseCount>, kPoseCount> pose_times_{};
     CBoundingBox3D bounding_box_;
     // The original's closest distance threshold: kNoFloor until the ground is found.
     float ground_height_ = kNoFloor;
@@ -270,6 +309,8 @@ private:
     CDemonActor *last_collision_actor_ = nullptr;
     float ground_probe_radius_ = kDefaultGroundProbeRadius;
     SDetectionRange detection_range_ = kDefaultDetectionRange;
+    // How long the nearest hero has stood in its way.
+    float hero_proximity_timer_ = 0.0F;
 };
 
 } // namespace nocturne::core

@@ -33,6 +33,7 @@
 #include "engine/special/pixel16.h"
 #include "engine/special/special.h"
 #include "engine/texture/texture.h"
+#include "platform/display.h"
 #include "sound/sndmain/sampleinfo.h"
 #include "sound/sndmain/sndmain.h"
 #include "sound/sndmain/soundmemorystats.h"
@@ -45,7 +46,10 @@
 #include "tests/mocks/core/setfilefixture.h"
 #include "tests/mocks/core/testactor.h"
 #include "tests/mocks/core/testhero.h"
+#include "tests/mocks/engine/mockfont.h"
 #include "tests/mocks/engine/twodfixture.h"
+#include "tests/mocks/platform/memoryfile.h"
+#include "tests/mocks/platform/mockdisplay.h"
 #include "tests/mocks/platform/mockrenderer.h"
 #include "tests/mocks/sound/wavfile.h"
 
@@ -56,6 +60,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <ctime>
 #include <format>
 #include <iterator>
 #include <map>
@@ -64,6 +69,7 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 namespace nocturne::core {
@@ -359,27 +365,127 @@ protected:
     std::map<std::string, std::string> written_;
 };
 
-// The message and the pointer are drawn after it, so the picture is the scene alone. Any player
-// can take one; the original needed developer mode or SPOOKHOUSE.
-TEST_F(CGameFrameDebugTest, F4SavesTheSceneAsNumberedPngs) {
-    game_.displayMessage("Paused", 10.0F);
-    frameWith(EInputCodeType::DIK_F4);
-    const std::optional<common::SPngImage> first = screenshot("demon1.png");
-    ASSERT_TRUE(first.has_value());
-    EXPECT_EQ(first->width, kWidth);
-    EXPECT_EQ(first->height, kHeight);
-    EXPECT_EQ(first->rgb.size(), static_cast<std::size_t>(kWidth * kHeight * 3));
-    for (int y = 0; y < kHeight; ++y) {
-        for (int x = 0; x < kWidth; ++x) {
-            ASSERT_EQ(first->pixel(x, y), sceneAt(y)) << x << ", " << y;
-        }
+// A file that opens and takes nothing written to it.
+class CRefusingFile final : public platform::CMemoryFile {
+public:
+    bool write(std::span<const std::byte> /*data*/) override {
+        return false;
     }
+};
+
+// The screenshots' frames: the display keeps the frame asked for as the given picture, and the
+// local time is the one the names are made from.
+class CGameScreenshotTest : public CGameFrameDebugTest {
+protected:
+    CGameScreenshotTest() {
+        game_parts_.setLocalTime(taken());
+        ON_CALL(game_parts_.getDisplay(), captureNextFrame()).WillByDefault([this] {
+            kept_ = picture_;
+        });
+        ON_CALL(game_parts_.getDisplay(), takeCapturedFrame()).WillByDefault([this] {
+            return std::exchange(kept_, std::nullopt);
+        });
+        // The message line takes the theme font, or the small editor font on a narrow camera.
+        game_parts_.getFonts().getThemeFont()->setWinFont(message_text_);
+        game_parts_.getFonts().getSmallEditorFont()->setWinFont(message_text_);
+    }
+
+    // 3 by 2, each pixel's channels apart.
+    static platform::SWindowPicture smallPicture() {
+        platform::SWindowPicture picture{.width = 3, .height = 2, .rgb = {}};
+        for (std::uint8_t value = 0; value < 18; ++value) {
+            picture.rgb.push_back(value);
+        }
+        return picture;
+    }
+
+    // 2001-02-03 04:05:06: tm counts years from 1900 and months from 0.
+    static std::tm taken() {
+        std::tm when{};
+        when.tm_year = 101;
+        when.tm_mon = 1;
+        when.tm_mday = 3;
+        when.tm_hour = 4;
+        when.tm_min = 5;
+        when.tm_sec = 6;
+        return when;
+    }
+    static constexpr std::string_view kName = "screenshots\\nocturne-20010203-040506.png";
+
+    platform::SWindowPicture picture_ = smallPicture();
+    std::optional<platform::SWindowPicture> kept_;
+    ::testing::NiceMock<engine::MockFont> message_text_;
+};
+
+// F4 has the display keep the frame being drawn, as the window shows it with everything on it,
+// and the next frame saves it named by when it was taken and says so, the message not in the
+// picture. Any player can take one; the original saved the CPU's buffer, which held none of the
+// hardware renderer's scene, and only in developer mode.
+TEST_F(CGameScreenshotTest, F4SavesTheFrameShownAsAPngNamedByTheTime) {
+    EXPECT_CALL(game_parts_.getDisplay(), captureNextFrame());
     frameWith(EInputCodeType::DIK_F4);
-    EXPECT_TRUE(screenshot("demon2.png").has_value());
+    EXPECT_TRUE(written_.empty());
+    EXPECT_CALL(message_text_, drawText(std::string_view("Screenshot saved"), _, _, _, _));
+    frame();
+    const std::optional<common::SPngImage> saved = screenshot(std::string(kName));
+    ASSERT_TRUE(saved.has_value());
+    EXPECT_EQ(saved->width, 3);
+    EXPECT_EQ(saved->height, 2);
+    EXPECT_EQ(saved->rgb, picture_.rgb);
 }
 
-TEST_F(CGameFrameDebugTest, AFrameWithoutF4SavesNothing) {
+// Another in the same second is told apart by its number, the first's kept.
+TEST_F(CGameScreenshotTest, AnotherInTheSameSecondIsNumbered) {
+    givenFile(std::string(kName), "taken");
+    frameWith(EInputCodeType::DIK_F4);
+    frame();
+    EXPECT_TRUE(screenshot("screenshots\\nocturne-20010203-040506-2.png").has_value());
+    EXPECT_FALSE(written_.contains(std::string(kName)));
+}
+
+// Every name in a second taken, the frame isn't saved, and the player is told.
+TEST_F(CGameScreenshotTest, ASecondWithNoNameLeftSavesNothing) {
+    givenFile(std::string(kName), "taken");
+    for (int number = 2; number <= 99; ++number) {
+        givenFile(std::format("screenshots\\nocturne-20010203-040506-{}.png", number), "taken");
+    }
+    EXPECT_CALL(message_text_, drawText(std::string_view("Screenshot not saved"), _, _, _, _));
+    frameWith(EInputCodeType::DIK_F4);
+    frame();
+    EXPECT_TRUE(written_.empty());
+}
+
+// A window that couldn't be read gives an empty picture: nothing is written, and the player is
+// told.
+TEST_F(CGameScreenshotTest, AnUnreadWindowSavesNothing) {
+    picture_ = {};
+    EXPECT_CALL(message_text_, drawText(std::string_view("Screenshot not saved"), _, _, _, _));
+    frameWith(EInputCodeType::DIK_F4);
+    frame();
+    EXPECT_TRUE(written_.empty());
+}
+
+// A file that won't open or won't take the picture is no screenshot.
+TEST_F(CGameScreenshotTest, AFileThatWontWriteSavesNothing) {
+    EXPECT_CALL(file_system_, openFile(_, platform::EFileMode::Write))
+        .WillOnce([](std::string_view, platform::EFileMode) { return nullptr; })
+        .WillOnce([](std::string_view, platform::EFileMode) {
+            return std::make_unique<CRefusingFile>();
+        });
+    // The message shows for a second, over several frames.
+    EXPECT_CALL(message_text_, drawText(std::string_view("Screenshot not saved"), _, _, _, _))
+        .Times(::testing::AtLeast(1));
+    EXPECT_CALL(message_text_, drawText(std::string_view("Screenshot saved"), _, _, _, _)).Times(0);
+    frameWith(EInputCodeType::DIK_F4);
+    frame();
+    frameWith(EInputCodeType::DIK_F4);
+    frame();
+}
+
+TEST_F(CGameScreenshotTest, AFrameWithoutF4SavesNothing) {
+    EXPECT_CALL(game_parts_.getDisplay(), captureNextFrame()).Times(0);
     EXPECT_CALL(file_system_, openFile(_, platform::EFileMode::Write)).Times(0);
+    frame();
     frame();
 }
 
@@ -684,14 +790,42 @@ protected:
         common::required(game_parts_.getContent().controls).bindings = std::move(rows);
     }
 
-    // The title and the hotkeys, each named by its bindings.
-    static constexpr std::array<std::string_view, 10> kHotkeyLines{
-        "Quick help",        "",
-        "F1 = Toggle help",  "Ctrl+S, F2 = Save game",
-        "F3 = Restore game", "F5, Ctrl+M = Toggle mute",
-        "F6 = Quick save",   "F9 = Quick load",
-        "Esc = Pause game",  ""};
+    // The title, the hotkeys each named by its bindings, and the controls' heading.
+    static constexpr auto kHotkeyLines = std::to_array<std::string_view>({
+        "Quick help",
+        "",
+        "Hotkeys",
+        "F1 = Toggle help",
+        "Ctrl+S, F2 = Save game",
+        "F3 = Restore game",
+        "F4 = Screenshot",
+        "F5, Ctrl+M = Toggle mute",
+        "F6 = Quick save",
+        "F9 = Quick load",
+        "F11 = Gamma down",
+        "F12 = Gamma up",
+        "Esc = Pause game",
+        "",
+        "Controls",
+    });
 };
+
+// In developer mode the developer's keys follow the rows, as the bindings page lists them.
+TEST_F(CGameKeysHelpTest, DeveloperModeListsTheDevelopersKeysLast) {
+    givenRows({{.action = "walk", .label = "Forward", .help = {}}});
+    game_.developer_mode = true;
+    const std::vector<std::uint32_t> shown = helpShown();
+    std::vector<std::string> lines(kHotkeyLines.begin(), kHotkeyLines.end());
+    lines.insert(lines.end(),
+                 {"Up = Forward", "", "Developer mode", "Alt+M = Motion debug",
+                  "Ctrl+E = Edit mode", "Ctrl+Y = Pause", "Ctrl+Z = Camera debug",
+                  "Ctrl+W = Script view", "Ctrl+V = Debug display", "Tab = Console",
+                  "Ctrl+H = Set lights on/off", "Alt+A = Ambient light up",
+                  "Alt+Shift+A = Ambient light down", "C = Next camera (edit mode)",
+                  "Shift+C = Previous camera (edit mode)", "F5 = Run or stop script (script debug)",
+                  "F10 = Resume script (script debug)", "F9 = Reset dialog (script debug)"});
+    EXPECT_EQ(drawnInsteadOfTheHelp(lines), shown);
+}
 
 // A row's help names it where the game gives one, and Run is Walk while the hero always runs.
 TEST_F(CGameKeysHelpTest, ItListsTheHotkeysThenTheGamesRows) {

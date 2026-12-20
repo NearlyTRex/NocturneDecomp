@@ -254,5 +254,8 @@ void __cdecl core_cloth_cpp_CCloth_setup_FUN_00439710(CCloth *this_ptr,CVector3f
   (this_ptr->wind_velocity).z = 0.0;
   (this_ptr->wind_velocity).y = 0.0;
   (this_ptr->wind_velocity).x = 0.0;
+#if !NOCTURNE_AUTHENTIC_CLOTH
+  nocturne_cloth_set_up(this_ptr);
+#endif
   return;
 }

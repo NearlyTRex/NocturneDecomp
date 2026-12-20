@@ -39,11 +39,11 @@ void __cdecl core_charactr_cpp_CCharacter_buildLayerActionTransitionCosts_FUN_00
         pSVar7->duration =
              (float)pSVar7->frame_count / this_ptr_00->motions[pSVar7->motion_index].fps;
         if (-1 < pSVar7->direction) {
-          this_ptr->motion_transition_costs[pSVar7->from_bone_index][pSVar7->to_bone_index] =
+          this_ptr->motion_transition_costs[pSVar7->from_pose][pSVar7->to_pose] =
                pSVar7->duration;
         }
         if (pSVar7->direction < 1) {
-          this_ptr->motion_transition_costs[pSVar7->to_bone_index][pSVar7->from_bone_index] =
+          this_ptr->motion_transition_costs[pSVar7->to_pose][pSVar7->from_pose] =
                pSVar7->duration;
         }
         iVar6 = iVar6 + 1;

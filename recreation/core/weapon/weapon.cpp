@@ -40,8 +40,9 @@ constexpr int kTimedVersion = 7;
 constinit const CDemonActorType CWeapon::kType =
     makeActorType("CWeapon", &CDemonActor::kType, nullptr, kVersion);
 
-// deferred: the defaults the constructor gives the firing, light, muzzle flash and rendering
-//   fields, with the steps that read them
+// A flashlight can be lit on it.
+// deferred: the defaults the constructor gives the firing, other light, muzzle flash and
+//   rendering fields, with the steps that read them
 // nocedit 0x005ede70
 // bw2 0x005899d0
 CWeapon::CWeapon(CActor &classes) : CDemonActor(classes), model_(classes.getKeyFramedModels()) {
@@ -101,8 +102,8 @@ CBoundingBox3D *CWeapon::getBoundingBox(CBoundingBox3D *out_box) {
 //   CWeapon::onDropped, which starts the timer
 // deferred: its light set up and the beam added to the set's dynamic lights while its carrier's
 //   flashlight is on and it can carry a light, each hero with his own beam (the decomp's
-//   hero_light.h, NOCTURNE_AUTHENTIC_NETPLAY), with CStranger::processFrame's flashlight switch,
-//   CWeapon::updateLighting and CDemonSet::addDynamicLight
+//   hero_light.h, NOCTURNE_AUTHENTIC_NETPLAY), with CWeapon::updateLighting and
+//   CDemonSet::addDynamicLight
 // nocedit 0x005ee110
 void CWeapon::process(float /*delta_time*/) {
     updateOrientationMatrix();
@@ -214,6 +215,14 @@ float CWeapon::getWeight() const {
 
 void CWeapon::setWeight(float weight) {
     weight_ = weight;
+}
+
+bool CWeapon::canAttachLight() const {
+    return can_attach_light_;
+}
+
+void CWeapon::setCanAttachLight(bool can_attach_light) {
+    can_attach_light_ = can_attach_light;
 }
 
 void CWeapon::setAmmoCount(int ammo_count) {

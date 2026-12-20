@@ -28,6 +28,8 @@
 //   "frontend"  attract movies and fullscreen bitmap screens
 //   "fileio"    POD mounts, findFile, search handlers
 //   "input"     controller attach/detach, mappings, binding defaults
+//   "cloth"     cloth coming to rest at once, and slow frames, each line timed
+//               so a settle can be matched to a stutter
 //
 // Rationale: hot shim traces (renderer, sound) fire hundreds of times per
 // second and drown out game-side findFile / allocator traces in a shared log.
@@ -53,9 +55,25 @@
 
 #include "watcom/path.h" // logs go where the other writes go
 
+#include <atomic>
 #include <cstdarg>
 #include <cstdio>
 #include <cstring>
+
+// Whether DLOG and DLOG_RL write: one switch for every subsystem's log, on
+// until something turns it off. The player's setting is read and kept by
+// shims/core/logging_setting.h. DWARN and DERROR write whatever it says, as a
+// warning is worth more than a quiet log. Atomic, as the sound thread logs.
+inline std::atomic<bool> &nocturne_logging_storage() {
+    static std::atomic<bool> enabled{true};
+    return enabled;
+}
+inline bool nocturne_logging_enabled() {
+    return nocturne_logging_storage().load(std::memory_order_relaxed);
+}
+inline void nocturne_set_logging_enabled(bool enabled) {
+    nocturne_logging_storage().store(enabled, std::memory_order_relaxed);
+}
 
 // Strip the directory prefix from __FILE__.
 constexpr const char *_dlog_leaf_after(const char *path, const char *leaf) {
@@ -74,7 +92,7 @@ constexpr const char *_dlog_leaf(const char *path) {
 // shims/game instrumentation will ever use. Strings are pointer-compared first
 // (fast path for string-literal call sites), then strcmp-compared as a fallback.
 inline FILE *_dlog_get_file_named(const char *subsys) {
-    enum { _DLOG_MAX_LOGS = 8 };
+    enum { _DLOG_MAX_LOGS = 16 };
     static const char *s_names[_DLOG_MAX_LOGS];
     static FILE *s_files[_DLOG_MAX_LOGS];
     static int s_count = 0;
@@ -112,18 +130,38 @@ inline FILE *_dlog_get_file() {
 // One message to a log that may not have opened, flushed. A function rather than
 // the macros' own `if`, so that check is one branch here and not one at every
 // call site.
+inline void _dlog_vwrite(FILE *f, const char *fmt, va_list args) {
+    if (!f)
+        return;
+    vfprintf(f, fmt, args);
+    fflush(f);
+}
+
 #if defined(__GNUC__) || defined(__clang__)
 __attribute__((format(printf, 2, 3)))
 #endif
 inline void
 _dlog_write(FILE *f, const char *fmt, ...) {
-    if (!f)
+    va_list args;
+    va_start(args, fmt);
+    _dlog_vwrite(f, fmt, args);
+    va_end(args);
+}
+
+// One message to a subsystem's log, unless logging is switched off, in which
+// case its file is not even opened. The switch is tested here rather than in
+// DLOG, so a call site carries no branch of its own.
+#if defined(__GNUC__) || defined(__clang__)
+__attribute__((format(printf, 2, 3)))
+#endif
+inline void
+_dlog_write_named(const char *subsys, const char *fmt, ...) {
+    if (!nocturne_logging_enabled())
         return;
     va_list args;
     va_start(args, fmt);
-    vfprintf(f, fmt, args);
+    _dlog_vwrite(_dlog_get_file_named(subsys), fmt, args);
     va_end(args);
-    fflush(f);
 }
 
 // -- Symbolized backtrace -----------------------------------------------------
@@ -169,10 +207,10 @@ inline void _dlog_print_backtrace() {}
 
 #else
 
-// Write to a named subsystem log: nocturne_<subsys>.log
+// Write to a named subsystem log: nocturne_<subsys>.log. Nothing is written,
+// and no file is opened, while logging is switched off.
 #define DLOG(subsys, fmt, ...)                                                                     \
-    _dlog_write(_dlog_get_file_named(subsys), "[%s:%d] " fmt "\n", _DLOG_FILE, __LINE__,           \
-                ##__VA_ARGS__)
+    _dlog_write_named(subsys, "[%s:%d] " fmt "\n", _DLOG_FILE, __LINE__, ##__VA_ARGS__)
 
 // Rate-limited log: log the first `first_n` calls, then every `every_n`-th call.
 // The tick number is prepended to the message as "#N ". Each call site has its

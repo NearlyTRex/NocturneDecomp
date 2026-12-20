@@ -6,6 +6,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <optional>
+#include <span>
 #include <string>
 #include <string_view>
 
@@ -66,7 +67,8 @@ enum class EGameAction : std::uint8_t {
     DebugDisplay,
     Console,
     Screenshot,
-    CameraToggle,
+    // The set's lights off and on.
+    SetLights,
     AmbientUp,
     AmbientDown,
     NextCamera,
@@ -101,7 +103,16 @@ struct SGameActionInfo {
     bool developer = false;
 };
 
+// An action and the id of the label it is listed by.
+struct SActionLabel {
+    EGameAction action;
+    std::string_view label;
+};
+
 [[nodiscard]] const SGameActionInfo &getGameActionInfo(EGameAction action);
+// Every hotkey, by its label's id, in the order the bindings page and the keys help list them:
+// the original's, its developers' after the rest.
+[[nodiscard]] std::span<const SActionLabel> getHotkeyLabels();
 [[nodiscard]] bool isHotkeyAction(EGameAction action);
 // The action's name in a package: its INI key without "key", in snake case (strafe_left).
 [[nodiscard]] std::string getGameActionId(EGameAction action);

@@ -6,6 +6,8 @@ nocturne_test_suite(shims_directx
         shims/directx/ddraw.cpp
         shims/directx/dsound.cpp
         src/globals/globals_610000.cpp
+        # Where the debug log goes.
+        shims/watcom/path.cpp
     SUPPORT
         directx_support.cpp
     LIBRARIES ${SDL2_LIBRARIES}

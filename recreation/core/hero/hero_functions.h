@@ -7,7 +7,8 @@
 
 namespace nocturne::core {
 
-CHero *closestHeroToPoint(CLocation *location);
+// A hero not made yet is passed over; with none made it is fatal.
+[[nodiscard]] CHero &closestHeroToPoint(std::span<CHero *const> heroes, const CLocation &location);
 // Strictly within; a hero not made yet is passed over.
 [[nodiscard]] bool isAnyHeroWithinRadius(std::span<CHero *const> heroes,
                                          const common::CVector3f &point, float radius);

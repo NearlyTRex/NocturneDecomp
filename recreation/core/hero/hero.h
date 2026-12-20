@@ -87,6 +87,8 @@ protected:
     void archiveInteractionTargets(CActorArchive &actor_archive);
     // Nothing pushed, and no lever or ladder to go to.
     void clearPushLeverAndLadder();
+    void clearObjectToPickUp();
+    void setGasMaskState(EGasMaskState gas_mask_state);
 
 private:
     CActor &classes_;

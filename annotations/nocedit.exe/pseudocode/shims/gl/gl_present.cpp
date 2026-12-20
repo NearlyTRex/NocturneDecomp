@@ -15,6 +15,7 @@
 
 #if NOCTURNE_GL_PRESENT
 
+#include "game/screenshot.h"
 #include "gl/antialias.h"
 #include "gl/display_settings.h"
 #include "gl/frame_limit.h"
@@ -600,6 +601,9 @@ void present_to_window(GLuint texture, int fallback_w, int fallback_h, bool flip
         DLOG_RL("render", 1, 600, "gl_present: present quad unavailable — frame not drawn");
     }
 
+#if !NOCTURNE_AUTHENTIC_HOTKEYS
+    nocturne_screenshot_on_present();
+#endif
     apply_vsync();
     nocturne_frame_limit_wait();
     const Uint64 swap_start = SDL_GetPerformanceCounter();

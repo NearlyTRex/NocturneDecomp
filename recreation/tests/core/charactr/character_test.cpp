@@ -191,9 +191,9 @@ TEST(CCharacter, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CCharacter::updateWanderToWaypoint),
                                  int (CCharacter::*)(float, char *)>);
     static_assert(std::is_same_v<decltype(&CCharacter::advanceLayerAction),
-                                 int (CCharacter::*)(float *, int)>);
+                                 int (CCharacter::*)(float &, int)>);
     static_assert(std::is_same_v<decltype(&CCharacter::addLayerAction),
-                                 void (CCharacter::*)(int, int, char *, int)>);
+                                 void (CCharacter::*)(int, int, std::string_view, int)>);
     static_assert(std::is_same_v<decltype(&CCharacter::getLayerActionBlendWeight),
                                  float (CCharacter::*)(int)>);
     static_assert(

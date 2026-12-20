@@ -10,6 +10,7 @@
 #include <array>
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <span>
 #include <string>
 #include <string_view>
@@ -41,7 +42,8 @@ public:
     void doNothing();
     // A frame of the light, delta_time in seconds and delta_time_int in 65536ths: its filters
     // step on as each one's time runs out and drift, the beam taking the frame's filter when
-    // asked, and a light on less than all the time flickers in its cycle. Lights off turn it off.
+    // asked, and a light on less than all the time flickers in its cycle. Lights off turn it off,
+    // and lights on again give a steady one back as it was.
     void process(CDemonLight &light, bool apply_filter, float delta_time, int delta_time_int,
                  bool lights_on);
     void advanceFilter(CDemonLight *light);
@@ -119,6 +121,8 @@ private:
     // How long the filter frame and the on and off cycle have run, in seconds.
     float filter_frame_elapsed_ = 0.0F;
     float cycle_elapsed_ = 0.0F;
+    // Whether the light was lit as the lights went off, until they come on again.
+    std::optional<bool> lit_before_lights_off_;
 };
 
 } // namespace nocturne::core

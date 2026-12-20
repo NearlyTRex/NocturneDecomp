@@ -10,12 +10,13 @@ The spec is JSON:
         "nocedit.exe": {"EPlatformSlewMode": {"PLATFORM_SLEW_DISABLED": 0}}
       },
       "fields": {
+        "*":           [["SLayerAction", "0x0", "int", "from_pose"]],
         "nocedit.exe": [["CWeapon", "0x2dc", "EFireMode", "fire_mode"]]
       },
       "new_enums": {"EFireMode": 4}
     }
 
-"*" holds the enums every program has. "new_enums" gives the size of each enum that is new
+"*" holds the enums every program has, and the fields every program has before its own. "new_enums" gives the size of each enum that is new
 to the game: --apply creates it in /Nocturne/Enum/Game where the program lacks it. Without --apply the program is only read, and each
 enum and field that differs is listed. With --apply the renames are made, each listed number
 gets the spec's name for it, and each field takes the spec's type and name, before the
@@ -435,7 +436,7 @@ def run(program, spec, program_name, apply):
     dtm = program.getDataTypeManager()
     enums = dict(spec.get("enums", {}).get("*", {}))
     enums.update(spec.get("enums", {}).get(program_name, {}))
-    fields = spec.get("fields", {}).get(program_name, [])
+    fields = section(spec, "fields", program_name)
     renames = section(spec, "type_renames", program_name)
     funcdefs = section(spec, "funcdefs", program_name)
     structs = section(spec, "structs", program_name)

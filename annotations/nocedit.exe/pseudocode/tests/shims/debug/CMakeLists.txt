@@ -7,7 +7,7 @@ set_source_files_properties("${NOCTURNE_PSEUDOCODE_DIR}/shims/debug/perf_overlay
         "SDL_GetPerformanceCounter=debug_support_SDL_GetPerformanceCounter;SDL_GetPerformanceFrequency=debug_support_SDL_GetPerformanceFrequency")
 
 nocturne_test_suite(shims_debug
-    EXCLUDE "/test_(dump|debug_window|cutscene_sim)\\.cpp$"
+    EXCLUDE "/test_(dump|debug_window|cutscene_sim|scene_overlay)\\.cpp$"
     SUBJECTS
         shims/debug/focus_trace.cpp
         shims/debug/net_trace.cpp
@@ -27,6 +27,14 @@ nocturne_test_suite(shims_debug
 set_source_files_properties("${NOCTURNE_PSEUDOCODE_DIR}/shims/debug/dump.cpp"
     PROPERTIES COMPILE_DEFINITIONS
         "SDL_GetRendererOutputSize=dump_support_SDL_GetRendererOutputSize;SDL_RenderReadPixels=dump_support_SDL_RenderReadPixels")
+
+# The 2D a scene draws, kept for the locked frame, against a drawText and a
+# CZThumb::render that ask it first, as the engine's do.
+nocturne_test_suite(shims_debug_scene_overlay
+    TESTS test_scene_overlay.cpp
+    SUBJECTS
+        shims/debug/scene_overlay.cpp
+)
 
 nocturne_test_suite(shims_debug_dump
     TESTS test_dump.cpp

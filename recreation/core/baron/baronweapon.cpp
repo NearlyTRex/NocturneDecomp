@@ -23,12 +23,15 @@ constexpr int kVersion = 1;
 constinit const CDemonActorType CBaronWeapon::kType =
     makeActorType("CBaronWeapon", &CWeapon::kType, &CBaronWeapon::create, kVersion);
 
-// deferred: the defaults the constructor gives the weapon type, firing and light fields, and
-//   the Baron it belongs to, with the steps that read them
+// No flashlight can be lit on it.
+// deferred: the defaults the constructor gives the weapon type, firing and other light fields,
+//   and the Baron it belongs to, with the steps that read them
 // deferred: each Baron weapon claiming a Baron of its own in a network game, where the original
 //   shares the set's first (the decomp's hero_baron.h), with findOrCreateBaron and CNetGame
 // nocedit 0x00413d40
-CBaronWeapon::CBaronWeapon(CActor &classes) : CWeapon(classes) {}
+CBaronWeapon::CBaronWeapon(CActor &classes) : CWeapon(classes) {
+    setCanAttachLight(false);
+}
 
 // nocedit 0x004140b0
 CBaronWeapon::~CBaronWeapon() = default;

@@ -453,13 +453,13 @@ section .text
     JZ 0x0049fd92                       ; 0049fd6d
         ;   XREF to: 0049fd92 (CONDITIONAL_JUMP)  ; LAB_0049fd92
     MOV EAX,[0x005be368]                ; 0049fd6f | g_CDemonSetPtr
-    MOV EAX,dword ptr [EAX + 0x15aab8]  ; 0049fd74 | g_CDemonSetInstance.camera_enabled_flag
+    MOV EAX,dword ptr [EAX + 0x15aab8]  ; 0049fd74 | g_CDemonSetInstance.set_lights_enabled
     TEST EAX,EAX                        ; 0049fd7a
     SETZ AL                             ; 0049fd7c
     MOV EDI,EAX                         ; 0049fd7f
     MOV EAX,[0x005be368]                ; 0049fd81 | g_CDemonSetPtr
     AND EDI,0xff                        ; 0049fd86
-    MOV dword ptr [EAX + 0x15aab8],EDI  ; 0049fd8c | g_CDemonSetInstance.camera_enabled_flag
+    MOV dword ptr [EAX + 0x15aab8],EDI  ; 0049fd8c | g_CDemonSetInstance.set_lights_enabled
     CMP dword ptr [EBX + 0x210],0x0     ; 0049fd92
         ;   Label: LAB_0049fd92
     JNZ 0x004a019b                      ; 0049fd99

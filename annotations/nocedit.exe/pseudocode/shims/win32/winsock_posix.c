@@ -27,20 +27,68 @@ int nocturne_socket_socket(int domain, int type, int protocol) {
     return socket(domain, type, protocol);
 }
 
-int nocturne_socket_accept(int sockfd, struct sockaddr *addr, unsigned int *addrlen) {
-    return accept(sockfd, addr, addrlen);
+/* Addresses arrive and leave in Winsock's layout, which opens with a 16-bit
+ * family. Linux's matches it; BSD's, macOS's among them, opens with a length
+ * byte and an 8-bit family, so a family the host wrote reads as 0x0210 and the
+ * game refuses it. Everything after the family is laid out alike. */
+static const struct sockaddr *host_address(const void *win, unsigned int *len,
+                                           struct sockaddr_storage *host) {
+    unsigned short family;
+    if (win == NULL || *len < sizeof(family))
+        return (const struct sockaddr *)win;
+    if (*len > sizeof(*host))
+        *len = sizeof(*host);
+    memcpy(host, win, *len);
+    memcpy(&family, win, sizeof(family));
+    host->ss_family = (sa_family_t)family;
+#if defined(__APPLE__)
+    host->ss_len = (unsigned char)*len;
+#endif
+    return (const struct sockaddr *)host;
 }
 
-int nocturne_socket_bind(int sockfd, const struct sockaddr *addr, unsigned int addrlen) {
-    return bind(sockfd, addr, addrlen);
+/* Hands back an address the host filled in, truncated to the caller's buffer
+ * as POSIX does, and reports the host's length. */
+static void win32_address(const struct sockaddr_storage *host, socklen_t host_len, void *win,
+                          unsigned int *win_len) {
+    unsigned short family = (unsigned short)host->ss_family;
+    unsigned int copied = host_len < *win_len ? (unsigned int)host_len : *win_len;
+    memcpy(win, host, copied);
+    if (copied >= sizeof(family))
+        memcpy(win, &family, sizeof(family));
+    *win_len = (unsigned int)host_len;
 }
 
-int nocturne_socket_connect(int sockfd, const struct sockaddr *addr, unsigned int addrlen) {
-    return connect(sockfd, addr, addrlen);
+int nocturne_socket_accept(int sockfd, void *addr, unsigned int *addrlen) {
+    if (addr == NULL || addrlen == NULL)
+        return accept(sockfd, NULL, NULL);
+    struct sockaddr_storage host;
+    socklen_t host_len = sizeof(host);
+    int result = accept(sockfd, (struct sockaddr *)&host, &host_len);
+    if (result >= 0)
+        win32_address(&host, host_len, addr, addrlen);
+    return result;
 }
 
-int nocturne_socket_getsockname(int sockfd, struct sockaddr *addr, unsigned int *addrlen) {
-    return getsockname(sockfd, addr, addrlen);
+int nocturne_socket_bind(int sockfd, const void *addr, unsigned int addrlen) {
+    struct sockaddr_storage host;
+    const struct sockaddr *address = host_address(addr, &addrlen, &host);
+    return bind(sockfd, address, addrlen);
+}
+
+int nocturne_socket_connect(int sockfd, const void *addr, unsigned int addrlen) {
+    struct sockaddr_storage host;
+    const struct sockaddr *address = host_address(addr, &addrlen, &host);
+    return connect(sockfd, address, addrlen);
+}
+
+int nocturne_socket_getsockname(int sockfd, void *addr, unsigned int *addrlen) {
+    struct sockaddr_storage host;
+    socklen_t host_len = sizeof(host);
+    int result = getsockname(sockfd, (struct sockaddr *)&host, &host_len);
+    if (result == 0)
+        win32_address(&host, host_len, addr, addrlen);
+    return result;
 }
 
 int nocturne_socket_listen(int sockfd, int backlog) {
@@ -51,9 +99,16 @@ int nocturne_socket_recv(int sockfd, void *buf, unsigned long len, int flags) {
     return (int)recv(sockfd, buf, len, flags);
 }
 
-int nocturne_socket_recvfrom(int sockfd, void *buf, unsigned long len, int flags,
-                             struct sockaddr *from, unsigned int *fromlen) {
-    return (int)recvfrom(sockfd, buf, len, flags, from, fromlen);
+int nocturne_socket_recvfrom(int sockfd, void *buf, unsigned long len, int flags, void *from,
+                             unsigned int *fromlen) {
+    if (from == NULL || fromlen == NULL)
+        return (int)recvfrom(sockfd, buf, len, flags, NULL, NULL);
+    struct sockaddr_storage host;
+    socklen_t host_len = sizeof(host);
+    int result = (int)recvfrom(sockfd, buf, len, flags, (struct sockaddr *)&host, &host_len);
+    if (result >= 0)
+        win32_address(&host, host_len, from, fromlen);
+    return result;
 }
 
 int nocturne_socket_send(int sockfd, const void *buf, unsigned long len, int flags) {
@@ -61,8 +116,10 @@ int nocturne_socket_send(int sockfd, const void *buf, unsigned long len, int fla
 }
 
 int nocturne_socket_sendto(int sockfd, const void *buf, unsigned long len, int flags,
-                           const struct sockaddr *to, unsigned int tolen) {
-    return (int)sendto(sockfd, buf, len, flags, to, tolen);
+                           const void *to, unsigned int tolen) {
+    struct sockaddr_storage host;
+    const struct sockaddr *address = host_address(to, &tolen, &host);
+    return (int)sendto(sockfd, buf, len, flags, address, tolen);
 }
 
 /* The game passes Winsock's numbers for the socket-level options: SOL_SOCKET is

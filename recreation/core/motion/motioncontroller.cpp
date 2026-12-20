@@ -169,6 +169,37 @@ float CMotionController::getStateBlendWeight(int desired_state_index) const {
     return tween_progress_ > 0.0F ? 1.0F - tween_progress_ : 1.0F;
 }
 
+// A marker position counts the motion's markers from 1: from n to n + 1 the frame runs on from
+// marker n to marker n + 1, the motion's start standing before the first and its frame count after
+// the last. Kept to the motion's frames; at or below 0, or NaN, its first; from one past its
+// markers, its last. A double holds the x87's sums exactly.
+// nocedit 0x0052e3a0
+// nocturne 0x004e1f50
+// bw1 0x00525110
+// bw2 0x00503f50
+// bw3 0x004fca20
+float CMotionController::markerPositionToFrame(int motion_index, float marker_position) {
+    const SMotion &motion = motion_list_->getMotions()[static_cast<std::size_t>(motion_index)];
+    const auto marker_count = static_cast<int>(motion.markers.size());
+    const auto last_frame = static_cast<float>(motion.frame_count - 1);
+    if (!(marker_position > 0.0F)) {
+        return 0.0F;
+    }
+    if (!(static_cast<double>(marker_count + 1) > marker_position)) {
+        return last_frame;
+    }
+    const auto marker = static_cast<int>(marker_position);
+    const double along = marker_position - static_cast<float>(marker);
+    const int from = marker > 0 ? motion.markers[static_cast<std::size_t>(marker - 1)] : 0;
+    const int to = marker < marker_count ? motion.markers[static_cast<std::size_t>(marker)]
+                                         : motion.frame_count;
+    const double frame = (from * (1.0 - along)) + (to * along);
+    if (frame < 0.0) {
+        return 0.0F;
+    }
+    return std::min(static_cast<float>(frame), last_frame);
+}
+
 // nocedit 0x0052db90
 // nocturne 0x004e1740
 // bw1 0x00524850

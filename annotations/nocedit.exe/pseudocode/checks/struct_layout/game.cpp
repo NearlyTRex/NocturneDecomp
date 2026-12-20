@@ -2478,8 +2478,8 @@ static_assert(__builtin_offsetof(CDemonSet, dead1) == 1420952,
               "offsetof(CDemonSet, dead1) != 1420952");
 static_assert(__builtin_offsetof(CDemonSet, dead2) == 1420956,
               "offsetof(CDemonSet, dead2) != 1420956");
-static_assert(__builtin_offsetof(CDemonSet, camera_enabled_flag) == 1420960,
-              "offsetof(CDemonSet, camera_enabled_flag) != 1420960");
+static_assert(__builtin_offsetof(CDemonSet, set_lights_enabled) == 1420960,
+              "offsetof(CDemonSet, set_lights_enabled) != 1420960");
 static_assert(__builtin_offsetof(CDemonSet, selected_camera_index) == 1420964,
               "offsetof(CDemonSet, selected_camera_index) != 1420964");
 static_assert(__builtin_offsetof(CDemonSet, previous_best_camera_index) == 1420968,

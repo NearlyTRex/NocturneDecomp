@@ -20,7 +20,7 @@ void __cdecl core_motion_cpp_CMotionController_render_FUN_0052e700(CMotionContro
   CBoundingBox3D local_44;
   CVector3i local_2c;
   SRenderVertex *pSVar2;
-  
+
   if ((g_RenderMotionDebug != 0) &&
      (iVar3 = engine_drender_cpp_CDemonRenderer_isShadowPass_FUN_0048cae0(g_CDemonRendererPtr2),
      iVar3 == 0)) {
@@ -33,7 +33,15 @@ void __cdecl core_motion_cpp_CMotionController_render_FUN_0052e700(CMotionContro
     pSVar2 = g_CDemonRendererPtr2->vertex_buffer_ptr;
     if ((int)(pSVar2[19999].projected_vertex.screen_x & -0x80000000) == 0) {
       iVar6 = pSVar2[19999].projected_vertex.screen_y >> 0x10;
+#if NOCTURNE_AUTHENTIC_HOTKEYS
       iVar3 = (pSVar2[19999].projected_vertex.screen_x >> 0x10) + -0x23;
+#else
+      iVar3 = pSVar2[19999].projected_vertex.screen_x >> 0x10;
+      if (0x1e0 < g_WindowHeight) {
+        nocturne_widescreen_scene_to_screen(g_WindowWidth,g_WindowHeight,iVar3,iVar6,&iVar3,&iVar6);
+      }
+      iVar3 = iVar3 + -0x23;
+#endif
       engine_2d_c_drawText_FUN_00401fd0(actor->actor_name,iVar3,iVar6 + -0x21);
       if ((this_ptr->state_index < 0) ||
          (pSVar4 = core_motion_cpp_CMotionController_getCurrentMotion_FUN_0052dab0(this_ptr),

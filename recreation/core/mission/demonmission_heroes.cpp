@@ -27,7 +27,7 @@ namespace nocturne::core {
 // deferred: putting every hero's shoves, grab hold, Gabriella's throw, switch, pump, mask, ladder
 //   and held presses, Moloch's attacks and the Colonel's aim back at rest as the first hero is
 //   built (the decomp's hero_*_reset calls), with CColonel::process, CGabriella::process,
-//   CMoloch::process and the grab escape and shoves in CHero
+//   CHero::tryInteract for Moloch's attacks, and the grab escape and shoves in CHero
 // nocedit 0x00524920
 // bw2 0x004fcf70
 bool CDemonMission::createOneHero(std::size_t index, EHeroType hero_type,

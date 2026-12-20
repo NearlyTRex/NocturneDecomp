@@ -28,7 +28,7 @@ using debug_support::stand;
 #if NOCTURNE_NETPLAY_RNG_TRACE
 
 std::string netplay_log() {
-    std::ifstream in("nocturne_netplay.log");
+    std::ifstream in("logs/nocturne_netplay.log");
     std::stringstream text;
     text << in.rdbuf();
     return text.str();

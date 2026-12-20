@@ -1008,7 +1008,10 @@ NOCTURNE_TEST(a_full_path_need_not_exist_and_is_normalised) {
     Tree tree;
     char buffer[4096];
     CHECK(g_GetFullPathNameAFunc("ghost/../missing.txt", sizeof(buffer), buffer, nullptr) > 0);
-    CHECK(fs::path(buffer) == (fs::absolute(tree.root) / "missing.txt").lexically_normal());
+    // Against the working directory as the system reports it: macOS's temp
+    // directory is reached through a link the report has resolved.
+    std::error_code ec;
+    CHECK(fs::path(buffer) == (fs::current_path(ec) / "missing.txt").lexically_normal());
 }
 
 NOCTURNE_TEST(a_full_path_too_long_for_the_buffer_reports_the_size_it_needs) {

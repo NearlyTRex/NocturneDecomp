@@ -34,7 +34,8 @@ const fs::path &log_dir() {
 }
 
 std::string contents(const char *subsys) {
-    std::ifstream in((log_dir() / (std::string("nocturne_") + subsys + ".log")).string().c_str());
+    std::ifstream in(
+        (log_dir() / "logs" / (std::string("nocturne_") + subsys + ".log")).string().c_str());
     return std::string(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
 }
 
@@ -94,26 +95,60 @@ NOCTURNE_TEST(warnings_and_errors_reach_the_debug_log) {
     CHECK(has(text, "broken"));
 }
 
-// A log that cannot be opened costs the messages for it and nothing else.
+// Switched off, a message opens no file and writes nothing; back on, it does.
+NOCTURNE_TEST(logging_switched_off_writes_nothing) {
+    log_dir();
+    nocturne_set_logging_enabled(false);
+    DLOG("delta", "quiet");
+    DLOG_RL("delta", 1, 1, "quiet too");
+    std::error_code ec;
+    CHECK(!fs::exists(log_dir() / "logs" / "nocturne_delta.log", ec));
+    nocturne_set_logging_enabled(true);
+    DLOG("delta", "heard");
+    CHECK(has(contents("delta"), "heard"));
+}
+
+// A log that cannot be opened costs the messages for it and nothing else: here
+// the user directory is a file, so no logs folder can be made in it.
 NOCTURNE_TEST(a_log_that_cannot_be_opened_is_skipped) {
     log_dir();
-    watcom_set_path_roots({"", "/nonexistent_nocturne_log_root/deeper"});
+    std::ofstream("not_a_directory") << "in the way";
+    watcom_set_path_roots({"", (log_dir() / "not_a_directory").string()});
     DLOG("gamma", "lost");
     DLOG("gamma", "lost again");
     watcom_set_path_roots({});
     std::error_code ec;
-    CHECK(!fs::exists(log_dir() / "nocturne_gamma.log", ec));
+    CHECK(!fs::exists(log_dir() / "logs" / "nocturne_gamma.log", ec));
+}
+
+// Logs go in a logs folder, made when the first is opened: in the user
+// directory, else the data directory, else the working directory.
+NOCTURNE_TEST(logs_go_in_a_logs_folder) {
+    log_dir();
+    const fs::path user = log_dir() / "user";
+    const fs::path data = log_dir() / "data";
+    CHECK_EQ(watcom_log_path("x.log"), std::string("logs/x.log"));
+    watcom_set_path_roots({data.string(), user.string()});
+    CHECK_EQ(watcom_log_path("x.log"), user.string() + "/logs/x.log");
+    watcom_set_path_roots({data.string(), ""});
+    CHECK_EQ(watcom_log_path("x.log"), data.string() + "/logs/x.log");
+    watcom_set_path_roots({});
+    std::error_code ec;
+    CHECK(fs::is_directory(log_dir() / "logs", ec));
+    CHECK(fs::is_directory(user / "logs", ec));
+    CHECK(fs::is_directory(data / "logs", ec));
 }
 
 // The table is small and fixed; once it is full a new subsystem logs nowhere,
 // and the ones already there carry on.
 NOCTURNE_TEST(a_full_table_turns_new_subsystems_away) {
     log_dir();
-    static const char *const names[] = {"s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8"};
+    static const char *const names[] = {"s1", "s2", "s3", "s4",  "s5",  "s6",
+                                        "s7", "s8", "s9", "s10", "s11", "s12"};
     for (const char *name : names)
         DLOG(name, "filling");
     std::error_code ec;
-    CHECK(!fs::exists(log_dir() / "nocturne_s8.log", ec));
+    CHECK(!fs::exists(log_dir() / "logs" / "nocturne_s12.log", ec));
     DLOG("alpha", "still here");
     CHECK(has(contents("alpha"), "still here"));
 }

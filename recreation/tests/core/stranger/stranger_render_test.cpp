@@ -3,6 +3,7 @@
 #include "core/skeleton/partvisibility.h"
 #include "core/stranger/stranger.h"
 #include "tests/mocks/core/drawncharacterfixture.h"
+#include "tests/mocks/core/strangermotions.h"
 #include "tests/mocks/core/testactor.h"
 #include "tests/mocks/core/testheroarchive.h"
 
@@ -49,7 +50,7 @@ protected:
             ++gun_draws_;
             return 1;
         });
-        givenDrawableModel("stranger.dfm", kBones, kMotions, kParts);
+        givenDrawableModel("stranger.dfm", kBones, withStrangerLayerMotions(kMotions), kParts);
     }
 
     // Read as a version 9 Stranger with his weapon, then set up.

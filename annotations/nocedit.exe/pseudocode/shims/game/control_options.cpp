@@ -9,6 +9,7 @@
 #include "game/control_options.h"
 
 #include "core/menu_page.h"
+#include "game/bindings.h"
 #include "nocturne.h"
 #include "win32/mouse_capture.h"
 
@@ -189,65 +190,20 @@ const int kInputCodes = 600;
 // held_code's answer with two codes down.
 const int kTwoHeld = -2;
 
-struct Binding {
-    const char *label;
-    int CGame::*key;
-};
-
-// The shipped list, in its order; Run reads Walk under always-run.
-const Binding kBindings[] = {
-    {"Forward", &CGame::key_walk},
-    {"Back", &CGame::key_backup},
-    {"Run", &CGame::key_run},
-    {"Strafe on", &CGame::key_strafe},
-    {"Strafe left", &CGame::key_strafe_left},
-    {"Strafe right", &CGame::key_strafe_right},
-    {"Turn left", &CGame::key_left},
-    {"Turn right", &CGame::key_right},
-    {"Fire / Action", &CGame::key_fire},
-    {"Use item", &CGame::key_use_item},
-    {"Light", &CGame::key_light},
-    {"Night Vision", &CGame::key_infrared},
-    {"Draw", &CGame::key_draw},
-    {"Point up", &CGame::key_point_up},
-    {"Point down", &CGame::key_point_down},
-    {"Jump", &CGame::key_jump},
-    {"Select pistol weapons", &CGame::key_weapon_1},
-    {"Select assault weapons", &CGame::key_weapon_2},
-    {"Select flame weapons", &CGame::key_weapon_3},
-    {"Select grenade weapons", &CGame::key_weapon_4},
-    {"Select melee weapons", &CGame::key_weapon_5},
-    {"Next weapon", &CGame::key_next_weapon},
-    {"Previous weapon", &CGame::key_prev_weapon},
-    {"Next item", &CGame::key_next_item},
-    {"Previous item", &CGame::key_prev_item},
-    {"Item description", &CGame::key_item_desc},
-    {"Next ammo", &CGame::key_next_ammo},
-};
-const int kBindingCount = (int)(sizeof(kBindings) / sizeof(kBindings[0]));
-
-// The shipped bindings and the automap's, as the list shows them.
+// The shipped bindings and the automap's, as the list shows them (bindings.h).
 struct Row {
     char *label;
     int *key;
 };
 
-const int kRowCount = kBindingCount + 1;
-
-char *binding_label(int index) {
-    const char *label = kBindings[index].label;
-    if (kBindings[index].key == &CGame::key_run && g_CGamePtr->always_run != 0)
-        label = "Walk";
-    return localized(label);
-}
+const int kBindingCount = NOCTURNE_SHIPPED_BINDING_COUNT;
+const int kRowCount = NOCTURNE_BINDING_COUNT;
 
 void collect(Row *rows) {
-    for (int i = 0; i < kBindingCount; i++) {
-        rows[i].label = binding_label(i);
-        rows[i].key = &(g_CGamePtr->*kBindings[i].key);
+    for (int i = 0; i < kRowCount; i++) {
+        rows[i].label = nocturne_binding_label(i);
+        rows[i].key = nocturne_binding_key(i);
     }
-    rows[kBindingCount].label = nocturne_automap_key_label();
-    rows[kBindingCount].key = nocturne_automap_key_binding();
 }
 
 // The one code held this frame, -1 for none, kTwoHeld for more.
@@ -318,7 +274,7 @@ void validate() {
     bool valid = true;
     for (int i = 0; i < kBindingCount; i++) {
         if (core_menu_cpp_isKeyCodeValidForMode_FUN_00513720(
-                (EInputCodeType *)&(g_CGamePtr->*kBindings[i].key), binding_label(i)) != 0)
+                (EInputCodeType *)nocturne_binding_key(i), nocturne_binding_label(i)) != 0)
             valid = false;
     }
     if (valid)

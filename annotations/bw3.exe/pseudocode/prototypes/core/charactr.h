@@ -367,7 +367,7 @@ int __cdecl CCharacter::advanceLayerAction(CCharacter *this_ptr,float *remaining
 
 // Original: core_charactr.cpp_CCharacter_addLayerAction_FUN_004337e0
 // Address: 004337e0
-void __cdecl CCharacter::addLayerAction(CCharacter *this_ptr,int from_bone_index,int to_bone_index,char *motion_name,int direction);
+void __cdecl CCharacter::addLayerAction(CCharacter *this_ptr,int from_pose,int to_pose,char *motion_name,int direction);
 
 // Original: core_charactr.cpp_CCharacter_buildLayerActionTransitionCosts_FUN_00433880
 // Address: 00433880

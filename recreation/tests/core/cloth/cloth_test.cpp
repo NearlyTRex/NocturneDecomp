@@ -32,13 +32,17 @@ TEST(CCloth, PublicInterface) {
                                                  const engine::CDemonRenderer &)>);
     static_assert(std::is_same_v<decltype(&CCloth::render),
                                  void (CCloth::*)(bool, const SActorRenderOwners &)>);
-    static_assert(std::is_same_v<decltype(&CCloth::grabCloth), void (CCloth::*)(char *, int)>);
+    static_assert(
+        std::is_same_v<decltype(&CCloth::grabCloth), void (CCloth::*)(std::string_view, int)>);
     static_assert(std::is_same_v<decltype(&CCloth::resetState), void (CCloth::*)(int)>);
     static_assert(
         std::is_same_v<decltype(&CCloth::applyRotation), void (CCloth::*)(common::CVector3f *)>);
     static_assert(
         std::is_same_v<decltype(&CCloth::follow),
-                       void (CCloth::*)(const common::CVector3f &, const common::CVector3f &)>);
+                       void (CCloth::*)(const common::CVector3f &, const common::CVector3f &, float,
+                                        float, const common::CVector3f &)>);
+    static_assert(
+        std::is_same_v<decltype(&CCloth::catchUp), void (CCloth::*)(CDeformableModelInstance *)>);
     static_assert(std::is_same_v<decltype(&CCloth::getLastPosition),
                                  const common::CVector3f &(CCloth::*)() const>);
 }

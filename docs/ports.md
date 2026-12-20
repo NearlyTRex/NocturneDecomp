@@ -19,8 +19,8 @@ bug report.
 |---|---|:---:|:---:|---|
 | Linux x86_64 | `exe-linux-x86_64` (default), `exe-linux-asan-x86_64`, `exe-linux-gles-x86_64` | Yes | Yes | Playable; the main development platform |
 | Windows x86_64 | `exe-windows-x86_64` (cross from Linux), `exe-windows-msys2`, `exe-windows-msvc` | Yes, tests under wine and on Windows | Yes | Playable |
-| macOS Apple silicon | `exe-macos-arm64` | Yes | No | Builds; needs testing |
-| macOS Intel | `exe-macos-x86_64` | Yes | No | Builds; needs testing |
+| macOS Apple silicon | `exe-macos-arm64` | Yes, with the unit tests | No | Builds; needs testing |
+| macOS Intel | `exe-macos-x86_64` | Yes, with the unit tests under Rosetta 2 | No | Builds; needs testing |
 | Linux aarch64 | `exe-linux-aarch64` | Yes, with the unit tests | No | Builds; needs testing |
 | Consoles | none yet | No | No | Planned, built from the recreation |
 
@@ -40,8 +40,8 @@ a Windows runner for MSVC. Played and working.
 
 ## macOS
 
-Apple silicon and Intel both build in CI, and macOS asks for a forward-compatible OpenGL 3.3
-context. Neither has been played. Reports wanted.
+Apple silicon and Intel both build and pass the unit tests in CI, and macOS asks for a
+forward-compatible OpenGL 3.3 context. Neither has been played. Reports wanted.
 
 ## Linux aarch64
 
