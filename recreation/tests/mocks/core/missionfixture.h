@@ -87,7 +87,7 @@ protected:
     // The actors' sounds by name, which none of the mission's tests play.
     ::testing::NiceMock<MockActorSounds> actor_sounds_;
     CActor actor_{game_, crt_random_, models_,     keyframed_models_, events_,
-                  set_,  mission_,    sound_main_, actor_sounds_};
+                  set_,  mission_,    sound_main_, actor_sounds_,     console_};
     engine::CTexture textures_{{.dosio = dosio_,
                                 .two_d = two_d_,
                                 .screen = screen_,

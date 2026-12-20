@@ -258,7 +258,7 @@ protected:
     CFakeActorMission actor_mission_;
     ::testing::NiceMock<MockActorSounds> actor_sounds_;
     CActor actor_{game_, crt_random_,    models_, keyframed_models_, actor_events_,
-                  set_,  actor_mission_, sound_,  actor_sounds_};
+                  set_,  actor_mission_, sound_,  actor_sounds_,     console_};
     engine::CMenuInput menu_input_{keys_, game_parts_.getGamepad().input};
     engine::CPod pod_{file_system_, dosio_};
     CSound game_sound_{{.sound_main = sound_,

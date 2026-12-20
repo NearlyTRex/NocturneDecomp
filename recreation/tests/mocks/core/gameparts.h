@@ -97,6 +97,11 @@ public:
         return sound_main_;
     }
 
+    // What the game and its sound write notes to.
+    engine::CConsole &getConsole() {
+        return console_;
+    }
+
     // What the game's sound plays through.
     ::testing::NiceMock<platform::MockAudioDevice> &getAudioDevice() {
         return audio_device_;

@@ -72,14 +72,20 @@ TEST(CActor, IsConcrete) {
 }
 
 TEST(CActor, Constructors) {
+    static_assert(std::is_constructible_v<CActor, CGame &, common::CWatcomRandom &,
+                                          IDeformableModels &, IKeyFramedModels &,
+                                          IEventConditions &, IActorSet &, IActorMission &,
+                                          sound::ISfxPlayer &, IActorSounds &, engine::CConsole &>);
     static_assert(
-        std::is_constructible_v<CActor, CGame &, common::CWatcomRandom &, IDeformableModels &,
-                                IKeyFramedModels &, IEventConditions &, IActorSet &,
-                                IActorMission &, sound::ISfxPlayer &, IActorSounds &>);
+        !std::is_constructible_v<CActor, const CGame &, common::CWatcomRandom &,
+                                 IDeformableModels &, IKeyFramedModels &, IEventConditions &,
+                                 IActorSet &, IActorMission &, sound::ISfxPlayer &, IActorSounds &,
+                                 engine::CConsole &>);
     static_assert(
-        !std::is_constructible_v<
-            CActor, const CGame &, common::CWatcomRandom &, IDeformableModels &, IKeyFramedModels &,
-            IEventConditions &, IActorSet &, IActorMission &, sound::ISfxPlayer &, IActorSounds &>);
+        !std::is_constructible_v<CActor, CGame &, common::CWatcomRandom &, IDeformableModels &,
+                                 IKeyFramedModels &, IEventConditions &, IActorSet &,
+                                 IActorMission &, sound::ISfxPlayer &, IActorSounds &,
+                                 const engine::CConsole &>);
 }
 
 TEST(CActor, PublicInterface) {
@@ -113,8 +119,9 @@ protected:
     CFakeActorMission actor_mission_;
     ::testing::NiceMock<sound::MockSfxPlayer> actor_sfx_;
     ::testing::NiceMock<MockActorSounds> actor_sounds_;
-    CActor actor_{game_,      crt_,           models_,    keyframed_models_, actor_events_,
-                  actor_set_, actor_mission_, actor_sfx_, actor_sounds_};
+    CActor actor_{
+        game_,      crt_,           models_,    keyframed_models_, actor_events_,
+        actor_set_, actor_mission_, actor_sfx_, actor_sounds_,     game_parts_.getConsole()};
 };
 
 TEST_F(CActorRegistryTest, TheActorsItMakesFindTheirModelsInWhatItWasGiven) {
@@ -132,6 +139,10 @@ TEST_F(CActorRegistryTest, TheActorsItMakesFindTheMissionTheyAreInInWhatItWasGiv
 TEST_F(CActorRegistryTest, TheActorsItMakesPlayTheirSoundsInWhatItWasGiven) {
     EXPECT_EQ(&actor_.getSfx(), &actor_sfx_);
     EXPECT_EQ(&actor_.getSounds(), &actor_sounds_);
+}
+
+TEST_F(CActorRegistryTest, TheActorsItMakesWriteTheirNotesToTheConsoleItWasGiven) {
+    EXPECT_EQ(&actor_.getConsole(), &game_parts_.getConsole());
 }
 
 TEST_F(CActorRegistryTest, ThePortedClassesAreRegistered) {
@@ -251,8 +262,9 @@ protected:
     CFakeActorMission actor_mission_;
     ::testing::NiceMock<sound::MockSfxPlayer> actor_sfx_;
     ::testing::NiceMock<MockActorSounds> actor_sounds_;
-    CActor actor_{game_,      crt_,           models_,    keyframed_models_, actor_events_,
-                  actor_set_, actor_mission_, actor_sfx_, actor_sounds_};
+    CActor actor_{
+        game_,      crt_,           models_,    keyframed_models_, actor_events_,
+        actor_set_, actor_mission_, actor_sfx_, actor_sounds_,     game_parts_.getConsole()};
 };
 
 TEST_F(CActorTest, OutsideASimFrameDrawsFromTheCrtStream) {

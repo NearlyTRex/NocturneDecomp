@@ -138,6 +138,9 @@ public:
     // A frame of the walk the character was given, which moves it in place of its controls; 0
     // with none, 1 otherwise.
     int processWalking(float delta_time);
+    // The console's note that a walk the script gave found no way, as a hero that stands for it
+    // writes it.
+    void noteLostWalk() const;
     void pickupObjectNow(int hand_index, CDemonActor *object, float blend_time);
     void dropAllCarriedObjects();
     void updateCarriedObjects(float delta_time);

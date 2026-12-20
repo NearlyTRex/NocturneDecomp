@@ -5189,11 +5189,9 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - deferred: BW1-3's spectral character drifting straight at the point, rising and falling toward it a step at most, with BW's characters
     - BW: [ ] bw1 0x0042ccf0 (logic-change); [ ] bw2 0x00423000 (logic-change); [ ] bw3 0x0042b9e0 (logic-change)
   - [~] `followActor` 0x0042c5f0 (268)
-    - deferred: the console's notes on an actor that is none or too far off, with a console the actor classes reach
     - deferred: BW1-3's spectral character never too far off, with BW's characters
     - BW: [ ] bw1 0x00431cc0 = bw2 0x00428260 = bw3 0x004310e0 (logic-change)
   - [~] `processWalking` 0x0042ca70 (228)
-    - deferred: the console's note when no waypoint on the way can be reached, with a console the actor classes reach
     - deferred: BW1-3's spectral character following its target straight rather than along the waypoints, with BW's characters
     - BW: [x] bw1 0x00432240 (logic-change); [x] bw2 0x004287f0 (logic-change); [x] bw3 0x00431660 (logic-change)
   - [ ] `updateCarriedObjects` 0x0042d090 (335)
@@ -5350,7 +5348,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [x] bw1 0x00434790 (logic-change); [x] bw2 0x0042a7a0 (logic-change); [x] bw3 0x00433c60 (logic-change)
   - [~] `moveOutOfHeroWay` 0x0042ede0 (345)
     - deferred: in an armed hero's aim, running to the first place a walk can be found to, tried at six headings off the way from the hero (3/4, 5/4, 1/2, 3/2, 1/4 and 7/4 of a half turn, each pair the other way round when left of the hero) from 6.5 off down a unit at a time while more than 2.4, its walk lasting 4 seconds, with the walk aside's place and stuck time
-    - deferred: in the way for 1.75 seconds, walking to the first place a walk can be found to, tried straight out from the hero then an eighth of a quarter turn more each side in turn out to a quarter turn, from 4.5 off down a unit at a time while more than 2.4, its walk lasting 5 seconds, and the console's note when there is none, with the walk aside's place and stuck time and a console the actor classes reach
+    - deferred: in the way for 1.75 seconds, walking to the first place a walk can be found to, tried straight out from the hero then an eighth of a quarter turn more each side in turn out to a quarter turn, from 4.5 off down a unit at a time while more than 2.4, its walk lasting 5 seconds, and the console's note when there is none, with the walk aside's place and stuck time
     - deferred: a walk aside under way kept up until its time runs out, it stops, or it has gone nowhere for more than 1.5 seconds, with the walk aside's place and stuck time
     - unverified: BW1-3 hold an eighth, a twelfth and a quarter of a turn as floats, nocedit as doubles; which lands nearer the exact cones and headings, with the machine-code oracle
     - BW: [x] bw1 0x00434c60 (logic-change); [x] bw2 0x0042abe0 (logic-change); [x] bw3 0x00434190 (logic-change)
@@ -7499,7 +7497,6 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `startMorph` 0x00529900 (18)
   - [~] `process` 0x00528d20 (456)
     - deferred: the invincibility left after a hit running down, with CHero::isInvulnerable and CHero::kill
-    - deferred: the console's note that he's confused on a walk with no way, with a console the actor classes reach
     - deferred: while held, turning toward his grabber at half a turn a second, pulled to it at his root, standing when it lets go and pushing off on fire, with CCharacter::attractActorToward and CDeformableModelInstance::getBoneCachedModelPosition
     - deferred: a player's fire interacting with an actor, a door, someone to talk to or a lever near him, which the original never does (the decomp's hero_interact.h nocturne_hero_fire_interact, NOCTURNE_AUTHENTIC_HERO_ACTIONS), with CHero::tryInteract, tryOpenNearbyDoor, tryTalkToNearbyCharacter and tryPullLever
     - deferred: a player's fire with nothing to interact with attacking in demon form, alternating PUNCH and OVERHEADSMASH from the stand with the hit landing at a fixed frame from either hand bone, and morphs held off while attacking (the decomp's nocturne_moloch_fire, _attack_hit and _is_attacking, NOCTURNE_AUTHENTIC_HERO_ACTIONS), with CHero::tryInteract
@@ -8411,12 +8408,10 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - deferred: using the nearby actor he holds, turned and pitched by his controls within its limits until it lets him go (stopNearbyInteraction), with CHero::tryApproachNearbyActor, which gives him one
     - deferred: his weapon moved to his hand, with CStranger::updateWeaponPosition, his frame quitting on a weapon until then
     - deferred: each arm's recoil dying away over a fifth of a second, with CStranger::updateArmRecoilBlend
-    - deferred: the console's notes of what holds him, while DebugActionPending holds, and of the speed he lands at, with a console the actor classes reach
     - deferred: the middle of what his right hand carries, kept the first frame after he takes it up, with the code that carries it
     - deferred: his invincibility and action times running down, and a hurting landing ending his invincibility first, with CHero::isInvulnerable and the actions that wait on them
     - deferred: the point between his hands (getHandsMidpoint), and the other permissions his frame works out (to act and fire), with the parts of his frame that read them
     - deferred: his turn on the spot blending in and out, with CStranger::updateTurnBlending
-    - deferred: the console's note that he's confused on a walk with no way, with a console the actor classes reach
     - deferred: the share he looks toward a nearby actor rising and falling, and his turning to use it, with CHero::tryApproachNearbyActor
     - deferred: his aims and turn angle turning with him, with his aiming
     - deferred: each arm's aim turned toward the nearest threat in sight, or by his look controls, with CStranger::autoAimAtThreat and the code that reads the aims (the decomp's GOGGLE_LOOK aiming his look with the goggles on, with the goggles)
@@ -8513,7 +8508,6 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - deferred: a blow of her left or right blade, the other hand attacking next, with CSvetlana::performBladeAttack
   - [~] `process` 0x005d8ba0 (497)
     - deferred: the invincibility left after a hit running down, with CHero::isInvulnerable and CHero::kill
-    - deferred: the console's note that she's confused on a walk with no way, with a console the actor classes reach
     - deferred: a player's fire with her blades away interacting with an actor, a door, someone to talk to or a lever near her, and attacking when there is none, where the enhancements never attack (the decomp's NOCTURNE_AUTHENTIC_HERO_ACTIONS), with CHero::tryInteract, tryOpenNearbyDoor, tryOpenDoor, tryTalkToNearbyCharacter, tryPullLever and executeLeverPull
     - deferred: while held, turning toward her grabber at half a turn a second, pulled to it at her root, standing when it lets go and pushing off on fire, with CCharacter::attractActorToward and CDeformableModelInstance::getBoneCachedModelPosition
     - deferred: BW1's and BW2's turn rate by character, in a cutscene and as a ghost, and a spectral character's velocity dropped, with BW's characters

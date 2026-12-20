@@ -88,6 +88,11 @@ public:
         return actor_sounds_;
     }
 
+    // Where the actors write their notes.
+    [[nodiscard]] engine::CConsole &getConsole() {
+        return game_parts_.getConsole();
+    }
+
 private:
     void returnTheOneModel() {
         ON_CALL(keyframed_models_, loadModel(::testing::_))
@@ -105,9 +110,10 @@ private:
     CFakeActorMission actor_mission_;
     ::testing::NiceMock<sound::MockSfxPlayer> actor_sfx_;
     ::testing::NiceMock<MockActorSounds> actor_sounds_;
-    CActor classes_{game_parts_.getGame(), crt_,          models_,
-                    keyframed_models_,     actor_events_, actor_set_,
-                    actor_mission_,        actor_sfx_,    actor_sounds_};
+    CActor classes_{game_parts_.getGame(),   crt_,          models_,
+                    keyframed_models_,       actor_events_, actor_set_,
+                    actor_mission_,          actor_sfx_,    actor_sounds_,
+                    game_parts_.getConsole()};
 };
 
 } // namespace nocturne::core

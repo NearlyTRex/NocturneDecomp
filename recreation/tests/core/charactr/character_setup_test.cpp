@@ -72,9 +72,10 @@ protected:
     CFakeActorMission actor_mission_;
     ::testing::NiceMock<sound::MockSfxPlayer> actor_sfx_;
     ::testing::NiceMock<MockActorSounds> actor_sounds_;
-    CActor classes_{game_parts_.getGame(), crt_,          models_,
-                    keyframed_models_,     actor_events_, actor_set_,
-                    actor_mission_,        actor_sfx_,    actor_sounds_};
+    CActor classes_{game_parts_.getGame(),   crt_,          models_,
+                    keyframed_models_,       actor_events_, actor_set_,
+                    actor_mission_,          actor_sfx_,    actor_sounds_,
+                    game_parts_.getConsole()};
     ::testing::NiceMock<MockActorLookup> actors_;
     CModelledCharacter character_{classes_};
 };

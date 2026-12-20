@@ -78,6 +78,9 @@ protected:
     virtual void processFrame(float delta_time);
     // His motion played on by the time, with each signal it gives.
     void processMotionEvents(float delta_time);
+    // While the DebugActionPending condition holds, the console's line for each thing that holds
+    // him back this frame.
+    void noteWhatHoldsHim();
 
 private:
     static constexpr auto kNoStateIndices = [] {
@@ -94,6 +97,10 @@ private:
     // Whether he handles his weapons: not while he sits, or is hurt or dead.
     [[nodiscard]] bool mayWield();
     [[nodiscard]] bool isHurtOrDead();
+    // Picking something up, or about to.
+    [[nodiscard]] bool isPickingUp() const;
+    // Opening a door, or about to.
+    [[nodiscard]] bool isOpeningDoor();
     // His draw control drawing his guns or putting them away, a put-away putting his flashlight
     // out; his light control lighting it or putting it out, where his weapon can take it.
     void drawAndLight();

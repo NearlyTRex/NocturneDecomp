@@ -46,13 +46,11 @@ constexpr double kNearLeader = 6.0;
 // full turns a second, a third of that while the letterbox is up, and draw starts a morph. He
 // falls, moved by his motion, what pushed him and his velocity. On a walk he is given he stands or
 // walks as it goes in place of his AI and controls, walking where it runs, and stands with no
-// way. His gestures follow. Out of a morph, the event condition for leaving his form starts one;
+// way, noting it on the console. His gestures follow. Out of a morph, the event condition for leaving his form starts one;
 // in one, it plays on.
 // The original also asks his death state, and drops the answer.
 // deferred: the invincibility left after a hit running down, with CHero::isInvulnerable and
 //   CHero::kill
-// deferred: the console's note that he's confused on a walk with no way, with a console the actor
-//   classes reach
 // deferred: while held, turning toward his grabber at half a turn a second, pulled to it at his
 //   root, standing when it lets go and pushing off on fire, with CCharacter::attractActorToward
 //   and CDeformableModelInstance::getBoneCachedModelPosition
@@ -126,6 +124,9 @@ void CMoloch::walkAsScripted() {
     const EWalkState walk_state = getWalkState();
     const bool walking = walk_state == EWalkState::kWalking || walk_state == EWalkState::kRunning;
     getModel().setDesiredState(walking ? kWalkState : kStandState, true);
+    if (walk_state == EWalkState::kNoPath) {
+        noteLostWalk();
+    }
 }
 
 // Standing unless he walks or backs up. Draw starts a morph unless one is under way. Fire is only

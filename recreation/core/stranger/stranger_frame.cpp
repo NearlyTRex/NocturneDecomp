@@ -6,6 +6,7 @@
 #include "core/ammobox/ammobox.h"
 #include "core/charactr/damageinfo.h"
 #include "core/charactr/damagetype.h"
+#include "core/event/eventconditions.h"
 #include "core/game/game.h"
 #include "core/inv/inventory.h"
 #include "core/motion/motionlist.h"
@@ -14,12 +15,15 @@
 #include "core/stranger/stranger.h"
 #include "core/stranger/strangerstates.h"
 #include "core/weapon/weapon.h"
+#include "engine/console/console.h"
 
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <format>
 #include <string>
 #include <string_view>
+#include <utility>
 
 namespace nocturne::core {
 
@@ -32,6 +36,17 @@ using stranger::kOpenDoorAction;
 using stranger::kPickUpAction;
 using stranger::kTakeUpLayerAction;
 using enum stranger::EStrangerState;
+
+// What has the console say what holds him back each frame.
+constexpr std::string_view kDebugActionsCondition = "DebugActionPending";
+// The console's line for each action that waits on a motion's signal.
+constexpr std::array<std::pair<int, std::string_view>, 5> kActionNotes{{
+    {stranger::kStashAction, "stashinventory\n"},
+    {stranger::kPlaceAction, "placeobject\n"},
+    {stranger::kPutDownAction, "putdownobject\n"},
+    {stranger::kTossAction, "toss\n"},
+    {kMeleeAction, "attackmelee\n"},
+}};
 
 // A finer motion's frame step, of the whole.
 constexpr float kQuarter = 0.25F;
@@ -119,7 +134,8 @@ void CStranger::process(float delta_time) {
 // sits or is hurt his arms play on toward their pose, and steering with no action under way his
 // action button acts. Then he is posed. A weapon in his hands may be a gun he aims by hand. His
 // coat is held and blown as his arms and climbing have it, and his pose finished for the frame.
-// Then his inventory's frame.
+// Then his inventory's frame. While DebugActionPending holds, the console says what holds him
+// back each frame; it notes the speed he lands at, and a walk given him with no way.
 // The original also eases a share of his guns being drawn in and out, and clears a field, which
 // nothing reads.
 // A hard landing is CStranger::land's, with the enhanced game's fatal fall and god mode fall (the
@@ -144,8 +160,6 @@ void CStranger::process(float delta_time) {
 //   on a weapon until then
 // deferred: each arm's recoil dying away over a fifth of a second, with
 //   CStranger::updateArmRecoilBlend
-// deferred: the console's notes of what holds him, while DebugActionPending holds, and of the
-//   speed he lands at, with a console the actor classes reach
 // deferred: the middle of what his right hand carries, kept the first frame after he takes it
 //   up, with the code that carries it
 // deferred: his invincibility and action times running down, and a hurting landing ending his
@@ -153,8 +167,6 @@ void CStranger::process(float delta_time) {
 // deferred: the point between his hands (getHandsMidpoint), and the other permissions his frame
 //   works out (to act and fire), with the parts of his frame that read them
 // deferred: his turn on the spot blending in and out, with CStranger::updateTurnBlending
-// deferred: the console's note that he's confused on a walk with no way, with a console the actor
-//   classes reach
 // deferred: the share he looks toward a nearby actor rising and falling, and his turning to use
 //   it, with CHero::tryApproachNearbyActor
 // deferred: his aims and turn angle turning with him, with his aiming
@@ -179,6 +191,7 @@ void CStranger::processFrame(float delta_time) {
     CDeformableModelInstance &model = getModel();
     model.setAccumulatedRootMotion({});
     processMotionEvents(delta_time);
+    noteWhatHoldsHim();
     const bool may_steer = maySteer();
     const float turn_speed = delta_time * kTurnRate;
     setWalkSteps(model.getAccumulatedRootMotion().z, turn_speed);
@@ -320,6 +333,7 @@ void CStranger::moveForFrame(float delta_time) {
         touchGround();
     }
     if ((state == kFalling || state == kRunJumpLand || state == kStandJumpLand) && isOnGround()) {
+        classes_.getConsole().printf(std::format("Splat at {:3.2f} fps\n", getVelocity().y));
         land(state);
     }
     if (isOnGround()) {
@@ -398,17 +412,51 @@ void CStranger::land(EStrangerState state) {
 }
 
 bool CStranger::maySteer() {
-    if (getObjectToPickUp() != nullptr || action_pending_ == kPickUpAction) {
-        return false;
+    return !isPickingUp() && !isHurtOrDead() && !isOpeningDoor() && !isInState(kSitting);
+}
+
+bool CStranger::isPickingUp() const {
+    return getObjectToPickUp() != nullptr || action_pending_ == kPickUpAction;
+}
+
+bool CStranger::isOpeningDoor() {
+    return isInState(kOpenDoor) || isInState(kOpenDoorSlideLeft) ||
+           isInState(kOpenDoorSlideRight) || action_pending_ == kOpenDoorAction ||
+           getDoorToOpen() != nullptr;
+}
+
+// In the original's order; only one action waits at a time.
+void CStranger::noteWhatHoldsHim() {
+    if (!events_.evaluateCondition(kDebugActionsCondition)) {
+        return;
+    }
+    engine::CConsole &console = classes_.getConsole();
+    if (const CDemonActor *grabber = getGrabber()) {
+        console.printf(std::format("grabbedBy={}\n", grabber->getActorName()));
+    }
+    if (const CDemonActor *pushed = getPushedObject()) {
+        console.printf(std::format("pushedObject={}\n", pushed->getActorName()));
+    }
+    if (getLadderToClimb() != nullptr || ladder_to_descend_ != nullptr) {
+        console.printf("ladder\n");
+    }
+    if (isPickingUp()) {
+        console.printf("pickup\n");
     }
     if (isHurtOrDead()) {
-        return false;
+        console.printf("hurt\n");
     }
-    if (isInState(kOpenDoor) || isInState(kOpenDoorSlideLeft) || isInState(kOpenDoorSlideRight) ||
-        action_pending_ == kOpenDoorAction || getDoorToOpen() != nullptr) {
-        return false;
+    if (isOpeningDoor()) {
+        console.printf("door\n");
     }
-    return !isInState(kSitting);
+    if (isInState(kSitting)) {
+        console.printf("sitting\n");
+    }
+    for (const auto &[action, note] : kActionNotes) {
+        if (action_pending_ == action) {
+            console.printf(note);
+        }
+    }
 }
 
 bool CStranger::mayWield() {
@@ -448,6 +496,10 @@ void CStranger::walkAsScripted() {
         break;
     case EWalkState::kRunning:
         setDesiredState(kRun, true);
+        break;
+    case EWalkState::kNoPath:
+        setDesiredState(kStand, true);
+        noteLostWalk();
         break;
     default:
         setDesiredState(kStand, true);

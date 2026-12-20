@@ -114,7 +114,7 @@ TEST_F(CNetGameTest, AClientFrameWithoutAHostDoesNothing) {
 TEST_F(CNetGameTest, AServerFrameSeedsTheSimStreamFromTheCrt) {
     common::CWatcomRandom expected_crt;
     CActor expected{game_, expected_crt, models_,     keyframed_models_, events_,
-                    set_,  mission_,     sound_main_, actor_sounds_};
+                    set_,  mission_,     sound_main_, actor_sounds_,     console_};
     expected.setRandomSeed(static_cast<std::uint32_t>(expected_crt.rand()));
     net_game_.processServerFrame();
     game_.is_processing = 1;

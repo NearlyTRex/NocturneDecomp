@@ -120,10 +120,12 @@ TEST_F(CSvetlanaProcessTest, WithNoHeroNearSheWaitsHavingFoundHerGround) {
     EXPECT_EQ(position().y, 5.0F);
 }
 
-// On a walk she is given, she walks, runs or stands as it goes, and stands with no way, in place
-// of her AI and controls, in a long or castle jump too.
+// On a walk she is given, she walks, runs or stands as it goes, and stands with no way, noting it
+// on the console, in place of her AI and controls, in a long or castle jump too.
 TEST_F(CSvetlanaProcessTest, OnAWalkSheMovesAsItGoes) {
+    svetlana_.setActorName("Svetlana");
     CTestHero target{classes_};
+    target.setActorName("Target");
     constexpr int kCastleJump = kLongJump + 1;
     for (const auto &[playing, height, least, most, move] :
          {std::tuple{kBackUp, 0.0F, 1.0F, 20.0F, kWalk},
@@ -137,6 +139,10 @@ TEST_F(CSvetlanaProcessTest, OnAWalkSheMovesAsItGoes) {
         svetlana_.process(kStep);
         EXPECT_EQ(wanted(), move) << move;
     }
+    const engine::CConsole &console = game_parts_.getConsole();
+    EXPECT_EQ(console.getRow(0), "Svetlana confused while following Target");
+    EXPECT_EQ(console.getRow(1), "Svetlana confused while walking to scriptDest!");
+    EXPECT_EQ(console.getCurrentRow(), 2);
 }
 
 TEST_F(CSvetlanaProcessTest, SuspendedSheWaitsWithAHeroNear) {

@@ -98,6 +98,10 @@ protected:
         return classes_.getEvents();
     }
 
+    [[nodiscard]] engine::CConsole &console() {
+        return classes_.getConsole();
+    }
+
     CTestClasses classes_;
     CWalker character_{classes_.get()};
     CWalker target_{classes_.get()};
@@ -245,9 +249,11 @@ TEST_F(CWalkTest, OnAWalkATighterRadiusOrNoTurnLeavesFourSteps) {
 }
 
 TEST_F(CWalkTest, FollowingNoActorFindsNoWay) {
+    character_.setActorName("Walker");
     EWalkState state = EWalkState::kIdle;
     character_.followActor(nullptr, 0.0F, 0.0F, state);
     EXPECT_EQ(state, EWalkState::kNoPath);
+    EXPECT_EQ(console().getRow(0), "Walker tried to follow NULL actor!");
 }
 
 TEST_F(CWalkTest, AnActorTooFarAboveBelowOrAcrossFindsNoWay) {
@@ -256,6 +262,21 @@ TEST_F(CWalkTest, AnActorTooFarAboveBelowOrAcrossFindsNoWay) {
         target_.setLocation({.position = place});
         EXPECT_EQ(follow(EWalkState::kIdle, 3.0F, 6.0F), EWalkState::kNoPath);
     }
+}
+
+TEST_F(CWalkTest, AnActorTooFarOffIsNotedOnTheConsole) {
+    character_.setActorName("Walker");
+    target_.setActorName("Target");
+    target_.setLocation({.position = off(41.0F, 0.0F)});
+    static_cast<void>(follow(EWalkState::kIdle, 3.0F, 6.0F));
+    EXPECT_EQ(console().getRow(0), "Walker confused while following Target");
+    EXPECT_EQ(console().getCurrentRow(), 1);
+}
+
+TEST_F(CWalkTest, AWalkTheScriptGaveThatIsLostIsNotedOnTheConsole) {
+    character_.setActorName("Walker");
+    character_.noteLostWalk();
+    EXPECT_EQ(console().getRow(0), "Walker confused while walking to scriptDest!");
 }
 
 // Standing, it stays so within a tenth more than the least distance; walking, it walks on to a
@@ -512,17 +533,22 @@ TEST_F(CDoorWalkTest, TurnedFromTheDoorItTurnsToIt) {
     EXPECT_EQ(character_.getWalkState(), EWalkState::kIdle);
 }
 
-// A waypoint the walker reaches is walked to; one it doesn't, through none, isn't.
+// A waypoint the walker reaches is walked to; one it doesn't, through none, isn't, and the
+// console says so.
 TEST_F(CWalkTest, AWalkToAWaypointHeadsForOneItReaches) {
     CWayPoint waypoint(classes_.get());
     waypoint.setLocation({.position = off(0.0F, 10.0F)});
     character_.setWalkTarget(&waypoint, 3.0F, 6.0F);
     EXPECT_EQ(character_.processWalking(kFrame), 1);
     EXPECT_EQ(character_.getWalkState(), EWalkState::kRunning);
+    EXPECT_EQ(console().getCurrentRow(), 0);
+    character_.setActorName("Walker");
+    waypoint.setActorName("Far");
     waypoint.setLocation({.position = off(0.0F, 35.0F)});
     character_.setWalkTarget(&waypoint, 3.0F, 6.0F);
     EXPECT_EQ(character_.processWalking(kFrame), 1);
     EXPECT_EQ(character_.getWalkState(), EWalkState::kWalking);
+    EXPECT_EQ(console().getRow(0), "Walker can't figure out next waypoint trying to reach Far");
 }
 
 // Turning on the spot to a waypoint, it turns to that one, reached or not.

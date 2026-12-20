@@ -74,13 +74,12 @@ constexpr float kMostSteer = 0.25F;
 // controls her, and on the ground she stands, walks, runs, backs up, draws or puts away her
 // blades or attacks as her controls say, turning two full turns a second. Dead, she lies still.
 // On a walk she is given, she stands, walks or runs as it goes in place of her AI and controls,
-// and stands with no way, her motion's move dropped outside a long or castle jump.
+// and stands with no way, noting it on the console, her motion's move dropped outside a long or
+// castle jump.
 // She falls, rises in a long jump, and stays where she is while sitting. Alive, her head turns
 // as her AI last turned it; her gestures, cape and hair follow.
 // deferred: the invincibility left after a hit running down, with CHero::isInvulnerable and
 //   CHero::kill
-// deferred: the console's note that she's confused on a walk with no way, with a console the actor
-//   classes reach
 // deferred: a player's fire with her blades away interacting with an actor, a door, someone to
 //   talk to or a lever near her, and attacking when there is none, where the enhancements never
 //   attack (the decomp's NOCTURNE_AUTHENTIC_HERO_ACTIONS), with CHero::tryInteract,
@@ -162,6 +161,10 @@ void CSvetlana::walkAsScripted() {
         break;
     case EWalkState::kRunning:
         model.setDesiredState(kRunState, true);
+        break;
+    case EWalkState::kNoPath:
+        model.setDesiredState(kStandState, true);
+        noteLostWalk();
         break;
     default:
         model.setDesiredState(kStandState, true);

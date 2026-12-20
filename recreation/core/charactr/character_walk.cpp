@@ -17,6 +17,7 @@
 #include "core/path/pathmap.h"
 #include "core/vecdir/vecdir.h"
 #include "core/waypoint/waypoint.h"
+#include "engine/console/console.h"
 
 #include <cmath>
 #include <format>
@@ -125,7 +126,7 @@ float turnedBetween(float from, float to) {
 //   straight out from the hero then an eighth of a quarter turn more each side in turn out to a
 //   quarter turn, from 4.5 off down a unit at a time while more than 2.4, its walk lasting 5
 //   seconds, and the console's note when there is none, with the walk aside's place and stuck
-//   time and a console the actor classes reach
+//   time
 // deferred: a walk aside under way kept up until its time runs out, it stops, or it has gone
 //   nowhere for more than 1.5 seconds, with the walk aside's place and stuck time
 // unverified: BW1-3 hold an eighth, a twelfth and a quarter of a turn as floats, nocedit as
@@ -485,15 +486,16 @@ int CCharacter::walkToPoint(common::CVector3f *target_pos, CPathMap *path_map,
 // the least distance's way while in its state, the least never under 0.01; a most below 0 is
 // none. Turning on the spot, it starts when more than 10 degrees off and stops within 2, turning
 // its turn step at most, toward a NaN heading the least, with its motion's move dropped.
-// The original also gave up on a walk with no way, which a path map never answers.
-// deferred: the console's notes on an actor that is none or too far off, with a console the actor
-//   classes reach
+// An actor that is none, or too far off, is noted on the console. The original also gave up on a
+// walk with no way, which a path map never answers.
 // deferred: BW1-3's spectral character never too far off, with BW's characters
 // nocedit 0x0042c5f0
 // nocturne 0x00428780
 void CCharacter::followActor(CDemonActor *actor, float min_distance, float max_distance,
                              EWalkState &walk_state) {
     if (actor == nullptr) {
+        classes_.getConsole().printf(
+            std::format("{} tried to follow NULL actor!\n", getActorName()));
         walk_state = EWalkState::kNoPath;
         return;
     }
@@ -521,6 +523,8 @@ void CCharacter::followActor(CDemonActor *actor, float min_distance, float max_d
     }
     if (std::abs(offset.y) > kMostFollowHeight || std::abs(offset.x) > kMostFollowAcross ||
         std::abs(offset.z) > kMostFollowAcross) {
+        classes_.getConsole().printf(
+            std::format("{} confused while following {}\n", getActorName(), actor->getActorName()));
         walk_state = EWalkState::kNoPath;
         return;
     }
@@ -580,14 +584,23 @@ int CCharacter::walkToDoor() {
     return 1;
 }
 
+void CCharacter::noteLostWalk() const {
+    classes_.getConsole().printf(
+        std::format("{} confused while walking to scriptDest!\n", getActorName()));
+}
+
 // A walk to a waypoint heads for the nearest waypoint on the way to it that can be reached, and
-// with none goes nowhere this frame; turning on the spot, it turns to the waypoint itself.
+// with none goes nowhere this frame, noted on the console; turning on the spot, it turns to the
+// waypoint itself.
 int CCharacter::walkToWaypointOrTarget() {
     CDemonActor *next = walk_to_target_;
     if (!(walk_min_distance_ < 0.0F)) {
         if (auto *waypoint = castToClass<CWayPoint>(walk_to_target_)) {
             next = waypoint->findNearestReachable(getLocation().position);
             if (next == nullptr) {
+                classes_.getConsole().printf(
+                    std::format("{} can't figure out next waypoint trying to reach {}\n",
+                                getActorName(), walk_to_target_->getActorName()));
                 return 1;
             }
         }
@@ -603,8 +616,6 @@ int CCharacter::walkToWaypointOrTarget() {
 // alone after it timed out at once and crashed; here none is left, and one that times out anyway
 // is fatal. A walker pinned too long is put on its target by unpinWalk (the decomp's
 // NOCTURNE_AUTHENTIC_WALK_UNPIN).
-// deferred: the console's note when no waypoint on the way can be reached, with a console the
-//   actor classes reach
 // deferred: BW1-3's spectral character following its target straight rather than along the
 //   waypoints, with BW's characters
 // nocedit 0x0042ca70

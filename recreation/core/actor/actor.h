@@ -19,8 +19,8 @@ namespace nocturne::core {
 // actor.cpp's shared state: the actor classes missions can name, and the game's random draws.
 // Those come off its sim stream while a sim frame runs and off the CRT's stream outside one; only
 // the sim stream is seeded alike on every machine. The actors it makes find their models, the
-// events they ask about and run, the set and mission they are in and where they play their
-// sounds, and the path maps they find their way by, in it.
+// events they ask about and run, the set and mission they are in, where they play their sounds,
+// the console they write notes to, and the path maps they find their way by, in it.
 class CActor {
 public:
     // The most actor classes there can be.
@@ -29,7 +29,8 @@ public:
     // Registers the actor classes ported so far.
     CActor(CGame &game, common::CWatcomRandom &crt_random, IDeformableModels &models,
            IKeyFramedModels &keyframed_models, IEventConditions &events, IActorSet &set,
-           IActorMission &mission, sound::ISfxPlayer &sfx, IActorSounds &sounds);
+           IActorMission &mission, sound::ISfxPlayer &sfx, IActorSounds &sounds,
+           engine::CConsole &console);
 
     // More than kMaxActorTypes is fatal.
     void registerActorClass(const CDemonActorType &type);
@@ -72,6 +73,8 @@ public:
     [[nodiscard]] sound::ISfxPlayer &getSfx() const;
     // Where they play sounds by name.
     [[nodiscard]] IActorSounds &getSounds() const;
+    // Where they write their notes for the developers.
+    [[nodiscard]] engine::CConsole &getConsole() const;
     // Where the game reads its files from.
     [[nodiscard]] const engine::CDosIo &getDosIo() const;
     // Its options, which some actors follow, and its status bars, which characters post.
@@ -95,6 +98,7 @@ private:
     IActorMission &mission_;
     sound::ISfxPlayer &sfx_;
     IActorSounds &sounds_;
+    engine::CConsole &console_;
     std::uint32_t random_seed_value_ = 0;
     std::vector<const CDemonActorType *> registrations_;
     // Only the classes the file listed; the rest read as version 1.

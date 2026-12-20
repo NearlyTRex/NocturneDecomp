@@ -76,7 +76,8 @@ TEST(CHeroPlaceholder, ItsFileSaysWhichHeroItIsFor) {
     CFakeActorMission mission;
     ::testing::NiceMock<sound::MockSfxPlayer> sfx;
     ::testing::NiceMock<MockActorSounds> sounds;
-    CActor classes{game, crt, models, keyframed_models, events, set, mission, sfx, sounds};
+    CActor classes{game, crt,     models, keyframed_models, events,
+                   set,  mission, sfx,    sounds,           game_parts.getConsole()};
     ::testing::NiceMock<MockActorLookup> actors;
     CHeroPlaceholder placeholder;
     common::CTextScanner scanner("{ CHeroPlaceholder \"Spot\"\n2,1,2,3\n0,0,0\n0\n1 // index\n"

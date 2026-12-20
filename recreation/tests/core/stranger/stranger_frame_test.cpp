@@ -107,6 +107,7 @@ class CFramedStranger : public CStranger {
 public:
     using CStranger::CStranger;
     using CStranger::leaveGround;
+    using CStranger::noteWhatHoldsHim;
     using CStranger::setGasMaskState;
     using CStranger::setVelocity;
 
@@ -304,6 +305,18 @@ protected:
         return stranger_.getPlayerInput();
     }
 
+    // The lines written to the console since it was last read, which it then forgets.
+    [[nodiscard]] std::vector<std::string> consoleLines() {
+        engine::CConsole &console = game_parts_.getConsole();
+        std::vector<std::string> lines;
+        lines.reserve(static_cast<std::size_t>(console.getCurrentRow()));
+        for (int row = 0; row < console.getCurrentRow(); ++row) {
+            lines.emplace_back(console.getRow(row));
+        }
+        console.reset();
+        return lines;
+    }
+
     std::vector<std::string> motion_names_;
     std::vector<std::string_view> motions_;
     CKeyFramedModel hat_model_{dosio_};
@@ -367,10 +380,12 @@ TEST_F(CStrangerFrameTest, HisControlsChooseHisMove) {
     }
 }
 
-// On a walk he is given, he walks, runs or stands as it goes, and stands with no way, whatever
-// his controls say.
+// On a walk he is given, he walks, runs or stands as it goes, and stands with no way, noting it on
+// the console, whatever his controls say.
 TEST_F(CStrangerFrameTest, OnAWalkHeMovesAsItGoes) {
+    stranger_.setActorName("Stranger");
     CFramedStranger target{classes_};
+    target.setActorName("Target");
     for (const auto &[height, least, most, move] :
          {std::tuple{0.0F, 1.0F, 20.0F, kWalk}, std::tuple{0.0F, 20.0F, 30.0F, kStand},
           std::tuple{0.0F, 1.0F, 2.0F, kRun}, std::tuple{30.0F, 1.0F, 20.0F, kStand}}) {
@@ -383,6 +398,68 @@ TEST_F(CStrangerFrameTest, OnAWalkHeMovesAsItGoes) {
         frame();
         EXPECT_EQ(wanted(), move) << move;
     }
+    EXPECT_THAT(consoleLines(),
+                ::testing::ElementsAre("Stranger confused while following Target",
+                                       "Stranger confused while walking to scriptDest!"));
+}
+
+// While DebugActionPending holds, his frame has the console say what holds him back, before
+// what isn't ported of his frame quits.
+TEST_F(CStrangerFrameTest, WhileDebugActionPendingHoldsTheConsoleSaysWhatHoldsHim) {
+    standIn(kStand);
+    stranger_.grabber = &box_;
+    frameQuittingAt("being dragged");
+    EXPECT_THAT(consoleLines(), ::testing::IsEmpty());
+    ON_CALL(actor_events_, evaluateCondition(::testing::Eq("DebugActionPending")))
+        .WillByDefault(::testing::Return(true));
+    frameQuittingAt("being dragged");
+    EXPECT_THAT(consoleLines(), ::testing::ElementsAre("grabbedBy=Box"));
+}
+
+// Each thing that holds him back has its line, in the original's order.
+TEST_F(CStrangerFrameTest, EachThingThatHoldsHimHasItsLine) {
+    using ::testing::ElementsAre;
+    const auto notes = [&] {
+        stranger_.noteWhatHoldsHim();
+        return consoleLines();
+    };
+    ON_CALL(actor_events_, evaluateCondition(::testing::Eq("DebugActionPending")))
+        .WillByDefault(::testing::Return(true));
+    standIn(kStand);
+    EXPECT_THAT(notes(), ::testing::IsEmpty());
+    stranger_.grabber = &box_;
+    EXPECT_THAT(notes(), ElementsAre("grabbedBy=Box"));
+    stranger_.grabber = nullptr;
+    for (const auto &[object, door, climb, descend, line] :
+         {std::tuple{"\"(none)\"", "\"(none)\"", "\"Ladder\"", "\"(none)\"", "ladder"},
+          std::tuple{"\"(none)\"", "\"(none)\"", "\"(none)\"", "\"Ladder\"", "ladder"},
+          std::tuple{"\"Box\"", "\"(none)\"", "\"(none)\"", "\"(none)\"", "pickup"},
+          std::tuple{"\"(none)\"", "\"Door\"", "\"(none)\"", "\"(none)\"", "door"}}) {
+        given(object, door, climb, descend);
+        EXPECT_THAT(notes(), ElementsAre(line));
+    }
+    given("\"(none)\"", "\"(none)\"", "\"(none)\"", "\"(none)\"");
+    for (const auto &[action, line] : {std::pair{stranger::kPickUpAction, "pickup"},
+                                       std::pair{stranger::kOpenDoorAction, "door"},
+                                       std::pair{stranger::kStashAction, "stashinventory"},
+                                       std::pair{stranger::kPlaceAction, "placeobject"},
+                                       std::pair{stranger::kPutDownAction, "putdownobject"},
+                                       std::pair{stranger::kTossAction, "toss"},
+                                       std::pair{stranger::kMeleeAction, "attackmelee"}}) {
+        givenActionPending(action);
+        EXPECT_THAT(notes(), ElementsAre(line)) << action;
+    }
+    givenActionPending(stranger::kNoAction);
+    for (const auto &[state, line] :
+         {std::pair{kOpenDoor, "door"}, std::pair{kOpenDoorSlideLeft, "door"},
+          std::pair{kOpenDoorSlideRight, "door"}, std::pair{kSitting, "sitting"},
+          std::pair{kHurt, "hurt"}}) {
+        standIn(state);
+        EXPECT_THAT(notes(), ElementsAre(line)) << state;
+    }
+    standIn(kStand);
+    givenPushing();
+    EXPECT_THAT(notes(), ElementsAre("pushedObject=Box"));
 }
 
 // Standing, nothing changes; strafe control of no more than 0.01 either way doesn't strafe.
@@ -647,6 +724,7 @@ TEST_F(CStrangerFrameTest, HeLandsSoftly) {
         EXPECT_EQ(position().y, 0.0F);
         EXPECT_THAT(stranger_.footsteps, ::testing::ElementsAre(1.0F + (6.0F * 0.025F)));
         EXPECT_TRUE(stranger_.damage.empty());
+        EXPECT_THAT(consoleLines(), ::testing::ElementsAre("Splat at -1.60 fps"));
     }
 }
 

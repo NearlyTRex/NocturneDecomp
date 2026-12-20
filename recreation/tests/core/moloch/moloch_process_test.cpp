@@ -128,9 +128,11 @@ protected:
 };
 
 // On a walk he is given, he walks or stands as it goes, walking where it runs, and stands with no
-// way, in place of his AI and controls.
+// way, noting it on the console, in place of his AI and controls.
 TEST_F(CMolochProcessTest, OnAWalkHeWalksOrStandsAsItGoes) {
+    moloch_.setActorName("Moloch");
     CTestHero target{classes_};
+    target.setActorName("Target");
     for (const auto &[height, least, most, move] :
          {std::tuple{0.0F, 1.0F, 20.0F, kWalk}, std::tuple{0.0F, 20.0F, 30.0F, kStand},
           std::tuple{0.0F, 1.0F, 2.0F, kWalk}, std::tuple{30.0F, 1.0F, 20.0F, kStand}}) {
@@ -141,6 +143,10 @@ TEST_F(CMolochProcessTest, OnAWalkHeWalksOrStandsAsItGoes) {
         moloch_.process(kStep);
         EXPECT_EQ(wanted(), move) << move;
     }
+    const engine::CConsole &console = game_parts_.getConsole();
+    EXPECT_EQ(console.getRow(0), "Moloch confused while following Target");
+    EXPECT_EQ(console.getRow(1), "Moloch confused while walking to scriptDest!");
+    EXPECT_EQ(console.getCurrentRow(), 2);
 }
 
 TEST_F(CMolochProcessTest, HeldByTheGameHeDoesNothing) {
