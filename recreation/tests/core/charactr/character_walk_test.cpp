@@ -1,13 +1,17 @@
 #include "common/math/vector3f.h"
 #include "core/actor/demonactortype.h"
 #include "core/charactr/character.h"
+#include "tests/mocks/core/charactermodelfixture.h"
 #include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/core/testhero.h"
 
 #include <gtest/gtest.h>
 
+#include <array>
 #include <numbers>
+#include <span>
+#include <string_view>
 
 namespace nocturne::core {
 namespace {
@@ -107,6 +111,69 @@ TEST_F(CMoveOutOfHeroWayTest, TheWayIsWhereTheHeroFaces) {
     hero_.localToWorldPoint(&place, &ahead);
     at(place);
     expectToWalkAside(2.0F);
+}
+
+// A character on a model whose states are the fixture's own, then getgrabbed's and stand's.
+class CWalkTargetTest : public CCharacterModelFixture {
+protected:
+    static constexpr auto kGrabbedAndStand =
+        std::to_array<std::string_view>({"getgrabbed", "stand"});
+    static constexpr int kStandState = 2;
+
+    void givenMotions(std::span<const std::string_view> motions) {
+        givenCharacterModel("walker.dfm", {}, kOnePart, "", motions);
+        character_.getModel().init("walker.dfm");
+        character_.getModel().preCache();
+    }
+
+    [[nodiscard]] int wantedState() {
+        return character_.getModel().getStateIndex();
+    }
+
+    void expectToWalk() {
+        expectEachQuitsNotPorted(
+            "CCharacter",
+            {{"processWalking", [&] { static_cast<void>(character_.processWalking(0.1F)); }}});
+    }
+
+    CWalkingCharacter character_{classes_};
+    CWalkingCharacter target_{classes_};
+};
+
+TEST_F(CWalkTargetTest, WithNoWalkItIsLeftToItsOwnControls) {
+    EXPECT_EQ(character_.processWalking(0.1F), 0);
+}
+
+TEST_F(CWalkTargetTest, GivenATargetItWalks) {
+    character_.setWalkTarget(&target_, 0.0F, 0.0F);
+    expectToWalk();
+}
+
+TEST_F(CWalkTargetTest, StoppedOnItsWayItStandsAtOnce) {
+    givenMotions(kGrabbedAndStand);
+    character_.setWalkTarget(&target_, 0.0F, 0.0F);
+    character_.setWalkTarget(nullptr, 0.0F, 0.0F);
+    EXPECT_EQ(wantedState(), kStandState);
+    EXPECT_EQ(character_.processWalking(0.1F), 0);
+}
+
+TEST_F(CWalkTargetTest, StoppedWithNoWalkItIsLeftAsItIs) {
+    givenMotions(kGrabbedAndStand);
+    character_.setWalkTarget(nullptr, 0.0F, 0.0F);
+    EXPECT_EQ(wantedState(), -1);
+}
+
+TEST_F(CWalkTargetTest, AModelThatCantStandIsLeftAsItIs) {
+    givenMotions(std::to_array<std::string_view>({"getgrabbed"}));
+    character_.setWalkTarget(&target_, 0.0F, 0.0F);
+    character_.setWalkTarget(nullptr, 0.0F, 0.0F);
+    EXPECT_EQ(wantedState(), -1);
+}
+
+TEST_F(CWalkTargetTest, WithoutAModelItOnlyStops) {
+    character_.setWalkTarget(&target_, 0.0F, 0.0F);
+    character_.setWalkTarget(nullptr, 0.0F, 0.0F);
+    EXPECT_EQ(character_.processWalking(0.1F), 0);
 }
 
 } // namespace

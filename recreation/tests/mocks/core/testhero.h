@@ -6,6 +6,7 @@
 #include "core/hero/hero.h"
 
 #include <memory>
+#include <utility>
 
 namespace nocturne::core {
 
@@ -45,14 +46,18 @@ public:
         return weapon_drawn;
     }
 
-    void setWalkTarget(CDemonActor * /*target*/, float /*min_distance*/,
-                       float /*max_distance*/) override {}
+    void setWalkTarget(CDemonActor *target, float min_distance, float max_distance) override {
+        walk_target = target;
+        walk_distances = {min_distance, max_distance};
+    }
 
     EDeathState getDeathState() override {
         return death_state;
     }
 
     int setups = 0;
+    CDemonActor *walk_target = nullptr;
+    std::pair<float, float> walk_distances;
     EDeathState death_state = EDeathState::DEATH_STATE_ALIVE;
     int weapon_drawn = 0;
 };

@@ -126,6 +126,18 @@ void CHero::setup() {
     inventory_.setupItems();
 }
 
+// A hero is met as every actor is.
+// deferred: none while invincible after a hit or in god mode, with the invincibility
+//   CHero::kill and the heroes' processDamage leave and the god mode cheat
+// nocedit 0x004f2580
+// nocturne 0x004b4910
+// bw1 0x004eaa70
+// bw2 0x004ce500
+// bw3 0x004d2720
+int CHero::testCylinderCollision(SCollisionReturnInfo *collision_info, float tolerance) {
+    return CDemonActor::testCylinderCollision(collision_info, tolerance);
+}
+
 void CHero::clearObjectToPickUp() {
     object_to_pick_up_ = nullptr;
 }

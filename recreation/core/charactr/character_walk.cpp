@@ -4,10 +4,12 @@
 #include "core/actor/actormission.h"
 #include "core/actor/notported.h"
 #include "core/charactr/character.h"
+#include "core/charactr/walkstate.h"
 #include "core/hero/hero.h"
 #include "core/hero/hero_functions.h"
 #include "core/hero/herosteering.h"
 #include "core/location.h"
+#include "core/motion/motionlist.h"
 #include "core/vecdir/vecdir.h"
 
 #include <cmath>
@@ -73,6 +75,50 @@ int CCharacter::moveOutOfHeroWay(float delta_time) {
 
 void CCharacter::resetHeroProximityTimer() {
     hero_proximity_timer_ = 0.0F;
+}
+
+// A walk to the target begins; none stops the walk, a character that was on its way standing.
+// The original also asks that it had a target, which any walk here has.
+// deferred: how near the walk is to bring it and how far it may fall behind before hurrying, and
+//   the walk's timeout put away, with CCharacter::processWalking's walk
+// deferred: BW1-3's walk to what isn't a character timing out after half its distance in seconds,
+//   5 to 60 (twice that for BW2's basic enemies), with the walk's timeout
+// nocedit 0x0042c920
+// nocturne 0x00428ab0
+// bw1 0x00432050
+// bw2 0x004285f0
+// bw3 0x00431470
+void CCharacter::setWalkTarget(CDemonActor *target, float /*min_distance*/,
+                               float /*max_distance*/) {
+    if (target == nullptr) {
+        const CMotionList *motions = model_.getMotionList();
+        if (walk_state_ != EWalkState::kIdle && motions != nullptr &&
+            motions->findStateIndex("STAND", false) >= 0) {
+            model_.setDesiredStateByName("STAND", true);
+        }
+        walk_state_ = EWalkState::kIdle;
+    } else {
+        walk_state_ = EWalkState::kWalking;
+    }
+    walk_to_target_ = target;
+}
+
+// With no walk to go on, nothing, and the character's own controls move it.
+// deferred: a walk timed out put at its target, turned as it is, with its door target cleared,
+//   with the walk's timeout
+// deferred: the walk along the waypoints to the target, or to the door to stand where it opens
+//   and turn to it, quitting until then (the decomp's WALK_UNPIN sidestepping a walker pinned on
+//   a doorframe), with CWayPoint::findNearestReachable, CCharacter::followActor and walkToPoint
+// nocedit 0x0042ca70
+// nocturne 0x00428c00
+// bw1 0x00432240
+// bw2 0x004287f0
+// bw3 0x00431660
+int CCharacter::processWalking(float /*delta_time*/) {
+    if (walk_to_target_ == nullptr) {
+        return 0;
+    }
+    quitNotPorted("CCharacter", "processWalking");
 }
 
 } // namespace nocturne::core

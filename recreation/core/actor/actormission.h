@@ -14,6 +14,8 @@ public:
 
     // As many as the mission asked for, first to last; one not made yet is null.
     [[nodiscard]] virtual std::span<CHero *const> getHeroes() const = 0;
+    // The hero this machine plays; null when it hasn't been made.
+    [[nodiscard]] virtual CHero *getLocalHero() const = 0;
     // The first actor so named, ignoring case; null when none is.
     [[nodiscard]] virtual CDemonActor *findActorByName(std::string_view name) const = 0;
 };

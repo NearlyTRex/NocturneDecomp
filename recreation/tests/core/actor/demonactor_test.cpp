@@ -35,6 +35,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <functional>
+#include <limits>
 #include <numbers>
 #include <optional>
 #include <string>
@@ -416,6 +417,48 @@ TEST(CDemonActor, ALocalPointIsTurnedAsLastUpdatedThenMovedToTheActor) {
     EXPECT_NEAR(std::abs(turned.y), 1.0F, 1e-6F);
 }
 
+// An actor met as a cylinder 2 across, from 1 to 3 up, unless the test says otherwise.
+class CCylinderActor : public CTestActor {
+public:
+    CCylinderActor() : CTestActor(kTestLeafType) {
+        collision_type = ECollisionType::kCylinder;
+    }
+
+    ECollisionType getCollisionType(SCollisionInfo *collision_info) override {
+        collision_info->cylinder_bottom_y = 1.0F;
+        collision_info->cylinder_top_y = 3.0F;
+        collision_info->cylinder_radius = 2.0F;
+        return collision_type;
+    }
+
+    int test(common::CVector3f point, float tolerance) {
+        SCollisionReturnInfo info{.position = point};
+        return testCylinderCollision(&info, tolerance);
+    }
+};
+
+// Tolerance widens the cylinder each way, and its edges are inside.
+TEST(CDemonActor, APointWithinReachOfItsCylinderIsInside) {
+    CCylinderActor actor;
+    EXPECT_EQ(actor.test({.x = 2.5F, .y = 0.5F}, 0.5F), 1);
+    EXPECT_EQ(actor.test({.y = 3.5F, .z = -2.5F}, 0.5F), 1);
+    EXPECT_EQ(actor.test({.x = 1.5F, .y = 2.0F, .z = 1.5F}, 0.5F), 1);
+}
+
+TEST(CDemonActor, APointBelowAboveOrBesideItsCylinderIsOutside) {
+    CCylinderActor actor;
+    EXPECT_EQ(actor.test({.y = 0.4F}, 0.5F), 0);
+    EXPECT_EQ(actor.test({.y = 3.6F}, 0.5F), 0);
+    EXPECT_EQ(actor.test({.x = 2.0F, .y = 2.0F, .z = 1.6F}, 0.5F), 0);
+    EXPECT_EQ(actor.test({.y = std::numeric_limits<float>::quiet_NaN()}, 0.5F), 0);
+}
+
+TEST(CDemonActor, AnActorNotMetAsACylinderHasNoInside) {
+    CCylinderActor actor;
+    actor.collision_type = ECollisionType::kMesh;
+    EXPECT_EQ(actor.test({.y = 2.0F}, 0.5F), 0);
+}
+
 TEST(CDemonActor, AWorldPointIsMovedFromTheActorThenTurnedBack) {
     CTestActor actor(kTestLeafType);
     actor.setLocation({.position = {.x = 1.0F, .y = 2.0F, .z = 3.0F}});
@@ -686,8 +729,6 @@ TEST(CDemonActor, TheFunctionsNotPortedYetQuit) {
          [&] { static_cast<void>(actor.updateInteraction(nullptr, nullptr)); }},
         {"stopInteraction", [&] { actor.stopInteraction(nullptr); }},
         {"spawnFlies", [&] { actor.spawnFlies(0, 0.0F); }},
-        {"testCylinderCollision",
-         [&] { static_cast<void>(actor.testCylinderCollision(nullptr, 0.0F)); }},
         {"testLineIntersection",
          [&] { static_cast<void>(actor.testLineIntersection(nullptr, nullptr, nullptr)); }},
         {"onLaserHit", [&] { actor.onLaserHit(nullptr); }},
@@ -698,7 +739,7 @@ TEST(CDemonActor, TheFunctionsNotPortedYetQuit) {
          [&] { static_cast<void>(actor.customGetFloorHeight(nullptr, 0.0F, nullptr)); }},
         {"calculateChecksum", [&] { actor.calculateChecksum(nullptr); }},
     };
-    EXPECT_EQ(calls.size(), 27U);
+    EXPECT_EQ(calls.size(), 26U);
     for (const auto &[name, call] : calls) {
         EXPECT_THAT(call, ThrowsMessage<common::CFatalError>(
                               StrEq("CDemonActor::" + std::string(name) + " is not ported yet")));

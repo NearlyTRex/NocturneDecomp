@@ -1,7 +1,9 @@
+#include "core/charactr/healthbarmode.h"
 #include "core/hero/hero.h"
 #include "core/hero/herotask.h"
 #include "core/platfrm/platform.h"
 #include "core/trigger/trigger.h"
+#include "core/vecdir/vecdir.h"
 #include "tests/mocks/common/required.h"
 #include "tests/mocks/core/scriptfixture.h"
 #include "tests/mocks/core/testclasses.h"
@@ -27,6 +29,21 @@ protected:
         addActor("Door1", kScriptDoorType);
         addActor("Lift", kScriptPlatformType);
         addActor("Trip", kScriptTriggerType);
+    }
+
+    // Runs the lines as the script's init section.
+    void run(const std::string &lines) {
+        givenFile("world\\m1.scr", ":initSection\n" + lines + ":initSectionEnd\n");
+        ASSERT_TRUE(script_.loadScript("m1.scr", true));
+        script_.executeInitSection();
+    }
+
+    // The game's hero, a test hero that keeps its walks.
+    CTestHero &addTestHero() {
+        auto owned = std::make_unique<CTestHero>(actor_);
+        CTestHero &hero = *owned;
+        addHero(std::move(owned));
+        return hero;
     }
 
     // The message for an actor of the wrong class.
@@ -195,6 +212,80 @@ TEST_F(CScriptActorsTest, RunningSetHeroTaskSetsTheHerosTask) {
     script_.executeInitSection();
     EXPECT_EQ(hero.getAiTask(), EHeroTask::kGuard);
     EXPECT_EQ(hero.getPlayerInput().turn_speed, 0.0F);
+}
+
+// The character walks to the target, to it and never hurrying unless told; through a variable
+// naming no one, walker or target, nothing.
+TEST_F(CScriptActorsTest, RunningWalkToWalksTheCharacterToTheTarget) {
+    const CTestHero &hero = addTestHero();
+    const CDemonActor &door = common::required(mission_.findActorByName("Door1"), "the door");
+    run("walkTo(@nobody, Door1)\nwalkTo($, @nobody)\n");
+    EXPECT_EQ(hero.walk_target, nullptr);
+    run("walkTo($, Door1)\n");
+    EXPECT_EQ(hero.walk_target, &door);
+    EXPECT_EQ(hero.walk_distances, std::make_pair(0.0F, 1e10F));
+    run("walkTo($, Door1, 2, 3)\n");
+    EXPECT_EQ(hero.walk_distances, std::make_pair(2.0F, 3.0F));
+}
+
+// The character's walk stops, or every character's in the set; through a variable naming no
+// one, nothing.
+TEST_F(CScriptActorsTest, RunningCancelWalkToStopsTheWalk) {
+    const CTestHero &hero = addTestHero();
+    putActorsInSet();
+    run("walkTo($, Door1)\ncancelWalkTo(@nobody)\n");
+    EXPECT_NE(hero.walk_target, nullptr);
+    run("walkTo($, Door1)\ncancelWalkTo($)\n");
+    EXPECT_EQ(hero.walk_target, nullptr);
+    EXPECT_EQ(hero.walk_distances, std::make_pair(0.0F, 0.0F));
+    run("walkTo($, Door1)\ncancelWalkTo(all)\n");
+    EXPECT_EQ(hero.walk_target, nullptr);
+}
+
+TEST_F(CScriptActorsTest, RunningEnableHealthBarSetsItsMode) {
+    const CTestHero &hero = addTestHero();
+    run("enableHealthBar($, ALWAYS)\n");
+    EXPECT_EQ(hero.getHealthBarMode(), EHealthBarMode::kAlways);
+    run("enableHealthBar($, true)\n");
+    EXPECT_EQ(hero.getHealthBarMode(), EHealthBarMode::kWhenHurt);
+    run("enableHealthBar(@nobody, false)\n");
+    EXPECT_EQ(hero.getHealthBarMode(), EHealthBarMode::kWhenHurt);
+}
+
+TEST_F(CScriptActorsTest, RunningSetCharacterHealthGivesAShareOfItsMost) {
+    const CTestHero &hero = addTestHero();
+    run("setCharacterHealth(@nobody, 0.5)\n");
+    EXPECT_EQ(hero.getHitPoints(), hero.getMaxHitPoints());
+    run("setCharacterHealth($, 0.25)\n");
+    EXPECT_EQ(hero.getHitPoints(), hero.getMaxHitPoints() * 0.25F);
+}
+
+// The first actor turns about its height to face the second, keeping its pitch and bank.
+TEST_F(CScriptActorsTest, RunningSnapToFaceTurnsTheFirstActorToTheSecond) {
+    CDemonActor &door = common::required(mission_.findActorByName("Door1"), "the door");
+    CDemonActor &mob = common::required(mission_.findActorByName("Mob"), "the character");
+    door.setOrientation({.x = 0.25F, .z = 0.5F});
+    mob.setLocation({.position = {.x = 3.0F, .z = 3.0F}});
+    run("snapToFace(Door1, @nobody)\n");
+    EXPECT_EQ(door.getOrientation().y, 0.0F);
+    run("snapToFace(Door1, Mob)\n");
+    EXPECT_EQ(door.getOrientation().x, 0.25F);
+    EXPECT_EQ(door.getOrientation().y,
+              convertDirectionVectorToEulerAngles({.x = 3.0F, .z = 3.0F}).y);
+    EXPECT_NE(door.getOrientation().y, 0.0F);
+    EXPECT_EQ(door.getOrientation().z, 0.5F);
+}
+
+TEST_F(CScriptActorsTest, RunningMovePlatformStartsThePlatform) {
+    auto owned = std::make_unique<CPlatform>(actor_);
+    owned->setActorName("Elevator");
+    const CPlatform &elevator = *owned;
+    mission_.addActorToList(std::move(owned));
+    run("movePlatform(@nowhere, 0.5, 2)\n");
+    EXPECT_EQ(elevator.getCurrentMovementRate(), 0.0F);
+    run("movePlatform(Elevator, 0.5, 2)\n");
+    EXPECT_EQ(elevator.getGoalParam(), 0.5F);
+    EXPECT_EQ(elevator.getCurrentMovementRate(), 2.0F);
 }
 
 // The focus is the game's hero; only warping it marks the focus changed.

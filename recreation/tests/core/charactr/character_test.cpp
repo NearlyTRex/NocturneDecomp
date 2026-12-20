@@ -8,7 +8,10 @@
 #include "core/actor/demonactor.h"
 #include "core/actor/demonactortype.h"
 #include "core/actor/savetext.h"
+#include "core/ammo/ammotype.h"
 #include "core/charactr/character.h"
+#include "core/charactr/damageinfo.h"
+#include "core/charactr/damagetype.h"
 #include "core/charactr/deathstate.h"
 #include "core/charactr/healthbarmode.h"
 #include "core/cloth/clothlist.h"
@@ -492,6 +495,86 @@ TEST_F(CCharacterProcessTest, ACharacterDrawnIntoTheBackdropPostsItsBarButGoesNo
     EXPECT_TRUE(actor_set_.getGroundProbes().empty());
 }
 
+// The Mob as CCharacterProcessTest reads it, but its bar shown when hurt, and a blow of 10.
+class CCharacterDamageTest : public CCharacterProcessTest {
+protected:
+    CCharacterDamageTest() {
+        damage_.damage_amount = 10.0F;
+    }
+
+    void readShownWhenHurt(std::string_view hit_points = "50") {
+        readAs(6, std::format("{}\n0\n\"\"\n\"(none)\"\n0\n{{\n0\n}}\n1\n1\n\"The Mob\"\n80\n",
+                              hit_points));
+    }
+
+    SDamageInfo damage_;
+};
+
+// The class takes the hit points off; the bar shows what is left.
+TEST_F(CCharacterDamageTest, AHurtCharacterShowsItsBarForFiveSeconds) {
+    readShownWhenHurt();
+    character_.processDamage(&damage_);
+    const CGame::SStatusLine *bar = game_.findStatusDisplay("The Mob");
+    ASSERT_NE(bar, nullptr);
+    EXPECT_EQ(bar->value, 0.625F);
+    EXPECT_EQ(bar->timer, 5.0F);
+    EXPECT_EQ(character_.getHitPoints(), 50.0F);
+}
+
+TEST_F(CCharacterDamageTest, ACharacterWhoseBarIsAlwaysShownShowsNoneForABlow) {
+    readAlwaysShown();
+    character_.processDamage(&damage_);
+    EXPECT_EQ(game_.findStatusDisplay("The Mob"), nullptr);
+}
+
+TEST_F(CCharacterDamageTest, ABlowDealingNothingDoesNothing) {
+    readShownWhenHurt();
+    damage_.damage_amount = 0.0F;
+    damage_.damage_type = EDamageType::kExplode;
+    character_.processDamage(&damage_);
+    EXPECT_EQ(game_.findStatusDisplay("The Mob"), nullptr);
+}
+
+// Electrocution only staggers, which nothing reads yet.
+TEST_F(CCharacterDamageTest, AnElectrocutedCharacterIsOnlyHurt) {
+    readShownWhenHurt();
+    damage_.damage_type = EDamageType::kElectrocute;
+    character_.processDamage(&damage_);
+    EXPECT_NE(game_.findStatusDisplay("The Mob"), nullptr);
+}
+
+TEST_F(CCharacterDamageTest, TheHarmsNotPortedYetQuit) {
+    readShownWhenHurt();
+    const auto struck = [this](EDamageType damage_type) {
+        return [this, damage_type] {
+            damage_.damage_type = damage_type;
+            character_.processDamage(&damage_);
+        };
+    };
+    expectEachQuitsNotPorted("CCharacter", {{"explode", struck(EDamageType::kExplode)},
+                                            {"dismember", struck(EDamageType::kFallApart)},
+                                            {"dismember", struck(EDamageType::kChopped)},
+                                            {"shatter", struck(EDamageType::kShatter)},
+                                            {"addDamageDecal", struck(EDamageType::kAttackStake)}});
+}
+
+TEST_F(CCharacterDamageTest, FlamingAmmoAndGoreQuit) {
+    readShownWhenHurt();
+    damage_.ammo_type = EAmmoType::kFlaming;
+    expectEachQuitsNotPorted("CCharacter",
+                             {{"igniteBone", [this] { character_.processDamage(&damage_); }}});
+    damage_.ammo_type = EAmmoType::kGeneric;
+    damage_.gore_multiplier = 1.0F;
+    expectEachQuitsNotPorted("CGore",
+                             {{"spawnBloodBurst", [this] { character_.processDamage(&damage_); }}});
+}
+
+TEST_F(CCharacterDamageTest, ACharacterWithNoHitPointsLeftQuitsDroppingWhatItCarries) {
+    readShownWhenHurt("0");
+    expectEachQuitsNotPorted(
+        "CCharacter", {{"dropAllCarriedObjects", [this] { character_.processDamage(&damage_); }}});
+}
+
 TEST_F(CCharacterProcessTest, ACharacterCarryingSomethingBeforeItKnowsItsGroundQuits) {
     readAs(6, kCarryingFields);
     character_.setup();
@@ -584,11 +667,8 @@ TEST(CCharacter, TheFunctionsNotPortedYetQuit) {
         {"canBeGrabbed", [&] { static_cast<void>(character.canBeGrabbed(nullptr, 0)); }},
         {"getGrabbed", [&] { static_cast<void>(character.getGrabbed(nullptr, 0)); }},
         {"onVictimLost", [&] { character.onVictimLost(nullptr); }},
-        {"checkCylinderCollisionWorld",
-         [&] { static_cast<void>(character.checkCylinderCollisionWorld(nullptr, 0.0F, nullptr)); }},
         {"testDamageLine",
          [&] { static_cast<void>(character.testDamageLine(nullptr, nullptr, nullptr, nullptr)); }},
-        {"processDamage", [&] { character.processDamage(nullptr); }},
         {"attractActorToward",
          [&] { static_cast<void>(character.attractActorToward(nullptr, nullptr)); }},
         {"canBeAttracted", [&] { static_cast<void>(character.canBeAttracted(nullptr)); }},
@@ -599,13 +679,67 @@ TEST(CCharacter, TheFunctionsNotPortedYetQuit) {
         {"dropCarriedObject", [&] { character.dropCarriedObject(0, nullptr); }},
         {"getCarryObjToBodyXForm",
          [&] { static_cast<void>(character.getCarryObjToBodyXForm(0, nullptr)); }},
-        {"setWalkTarget", [&] { character.setWalkTarget(nullptr, 0.0F, 0.0F); }},
         {"setWalkTargetImmediate", [&] { character.setWalkTargetImmediate(nullptr); }},
         {"setWalkTimeout", [&] { character.setWalkTimeout(0.0F); }},
         {"isWalkComplete", [&] { static_cast<void>(character.isWalkComplete()); }},
     };
-    EXPECT_EQ(calls.size(), 25U);
+    EXPECT_EQ(calls.size(), 22U);
     expectEachQuitsNotPorted("CCharacter", calls);
+}
+
+// A character that says where a blow met it and whether it was inside, and keeps what hurt it.
+class CStruckCharacter : public CTestCharacter {
+public:
+    using CTestCharacter::CTestCharacter;
+
+    int testCylinderCollision(SCollisionReturnInfo *collision_info, float tolerance) override {
+        tested_at = collision_info->position;
+        tested_with = tolerance;
+        return static_cast<int>(inside);
+    }
+
+    void processDamage(SDamageInfo *damage_info) override {
+        hurt_by = damage_info;
+    }
+
+    bool inside = false;
+    common::CVector3f tested_at;
+    float tested_with = 0.0F;
+    SDamageInfo *hurt_by = nullptr;
+};
+
+class CCharacterBlowTest : public ::testing::Test {
+protected:
+    CCharacterBlowTest() {
+        character_.setLocation({.position = {.x = 1.0F, .y = 2.0F, .z = 3.0F}});
+        character_.updateOrientationMatrix();
+        damage_.damage_amount = 10.0F;
+    }
+
+    int strike() {
+        return character_.checkCylinderCollisionWorld(&blow_, 0.5F, &damage_);
+    }
+
+    CTestClasses classes_;
+    CStruckCharacter character_{classes_.get()};
+    common::CVector3f blow_{.x = 2.0F, .y = 4.0F, .z = 3.0F};
+    SDamageInfo damage_;
+};
+
+// Tested in its own space, a blow inside hurts it with the damage it carries.
+TEST_F(CCharacterBlowTest, ABlowInsideItsCylinderHurtsIt) {
+    character_.inside = true;
+    EXPECT_EQ(strike(), 1);
+    EXPECT_TRUE(common::isSameVector(character_.tested_at, {.x = 1.0F, .y = 2.0F, .z = 0.0F}));
+    EXPECT_EQ(character_.tested_with, 0.5F);
+    EXPECT_EQ(character_.hurt_by, &damage_);
+    EXPECT_EQ(damage_.damage_amount, 10.0F);
+}
+
+TEST_F(CCharacterBlowTest, ABlowThatMissesDoesNoDamage) {
+    EXPECT_EQ(strike(), 0);
+    EXPECT_EQ(character_.hurt_by, nullptr);
+    EXPECT_EQ(damage_.damage_amount, 0.0F);
 }
 
 // A character's motions, one state each, with a dying one, a dead one and their look-alikes.

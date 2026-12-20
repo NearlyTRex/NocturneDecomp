@@ -2,10 +2,12 @@
 #include "common/text/textscanner.h"
 #include "core/actor/actor.h"
 #include "core/actor/actorarchive.h"
+#include "core/actor/collisioninfo.h"
 #include "core/actor/demonactor.h"
 #include "core/actor/demonactortype.h"
 #include "core/actor/savetext.h"
 #include "core/charactr/character.h"
+#include "core/charactr/damageinfo.h"
 #include "core/charactr/deathstate.h"
 #include "core/charactr/healthbarmode.h"
 #include "core/dmodel/keyframedmodel.h"
@@ -374,6 +376,33 @@ TEST_F(CHeroGrabTest, AHeroWithoutAModelIsOnlyLetGo) {
     EXPECT_EQ(hero_.getGrabber(), nullptr);
 }
 
+// A standing hero, whose cylinder is 0.9 across and from 1.6 to 6 up.
+using CHeroCylinderTest = CHeroGrabTest;
+
+TEST_F(CHeroCylinderTest, ABlowIsTestedAgainstAHerosCylinder) {
+    givenMotions(kStandMotion);
+    SCollisionReturnInfo within{.position = {.x = 0.9F, .y = 6.0F}};
+    EXPECT_EQ(hero_.testCylinderCollision(&within, 0.0F), 1);
+    SCollisionReturnInfo above{.position = {.y = 6.5F}};
+    EXPECT_EQ(hero_.testCylinderCollision(&above, 0.0F), 0);
+}
+
+// Set up, the hero is named after its class.
+using CHeroDamageTest = CHeroGrabTest;
+
+TEST_F(CHeroDamageTest, AHurtHerosBarShowsButForTheHeroThisMachinePlays) {
+    givenMotions(kStandMotion);
+    hero_.setup();
+    SDamageInfo damage;
+    damage.damage_amount = 10.0F;
+    actor_mission_.setHeroes({&hero_});
+    hero_.processDamage(&damage);
+    EXPECT_EQ(game_parts_.getGame().findStatusDisplay("Hero"), nullptr);
+    actor_mission_.setHeroes({});
+    hero_.processDamage(&damage);
+    EXPECT_NE(game_parts_.getGame().findStatusDisplay("Hero"), nullptr);
+}
+
 TEST(CHero, AHeroTakesTheControlItIsGiven) {
     CTestClasses classes;
     CTestHero hero(classes.get());
@@ -465,8 +494,6 @@ TEST(CHero, TheFunctionsNotPortedYetQuit) {
     CTestHero hero(classes.get());
     const NotPortedCalls calls = {
         {"isInMotion", [&] { static_cast<void>(hero.isInMotion()); }},
-        {"testCylinderCollision",
-         [&] { static_cast<void>(hero.testCylinderCollision(nullptr, 0.0F)); }},
         {"testLineIntersection",
          [&] { static_cast<void>(hero.testLineIntersection(nullptr, nullptr, nullptr)); }},
         {"kill", [&] { hero.kill(0, nullptr, 0.0F); }},
@@ -476,7 +503,7 @@ TEST(CHero, TheFunctionsNotPortedYetQuit) {
         {"getGrabbed", [&] { static_cast<void>(hero.getGrabbed(nullptr, 0)); }},
         {"createDefaultWeapon", [&] { hero.createDefaultWeapon(); }},
     };
-    EXPECT_EQ(calls.size(), 9U);
+    EXPECT_EQ(calls.size(), 8U);
     expectEachQuitsNotPorted("CHero", calls);
 }
 

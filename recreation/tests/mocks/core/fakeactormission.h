@@ -20,6 +20,11 @@ public:
         return heroes_;
     }
 
+    // The first hero, as a mission's is.
+    [[nodiscard]] CHero *getLocalHero() const override {
+        return heroes_.empty() ? nullptr : heroes_.front();
+    }
+
     [[nodiscard]] CDemonActor *findActorByName(std::string_view name) const override {
         const auto found = std::ranges::find_if(actors_, [name](const CDemonActor *actor) {
             return common::equalsIgnoringAsciiCase(actor->getActorName(), name);

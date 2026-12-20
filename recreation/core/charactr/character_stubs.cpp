@@ -57,18 +57,9 @@ void CCharacter::onVictimLost(CDemonActor * /*lost_actor*/) {
     notPorted("onVictimLost");
 }
 
-int CCharacter::checkCylinderCollisionWorld(common::CVector3f * /*world_point*/,
-                                            float /*tolerance*/, SDamageInfo * /*damage_info*/) {
-    notPorted("checkCylinderCollisionWorld");
-}
-
 int CCharacter::testDamageLine(common::CVector3f * /*start*/, common::CVector3f * /*end*/,
                                SDamageInfo * /*damage_info*/, common::CVector3f * /*out_hit*/) {
     notPorted("testDamageLine");
-}
-
-void CCharacter::processDamage(SDamageInfo * /*damage_info*/) {
-    notPorted("processDamage");
 }
 
 int CCharacter::attractActorToward(CDemonActor * /*actor*/,
@@ -103,11 +94,6 @@ void CCharacter::dropCarriedObject(int /*hand_index*/, common::CVector3f * /*dro
 common::CMatrix3x4f *CCharacter::getCarryObjToBodyXForm(int /*hand_index*/,
                                                         common::CMatrix3x4f * /*out_matrix*/) {
     notPorted("getCarryObjToBodyXForm");
-}
-
-void CCharacter::setWalkTarget(CDemonActor * /*target*/, float /*min_distance*/,
-                               float /*max_distance*/) {
-    notPorted("setWalkTarget");
 }
 
 void CCharacter::setWalkTargetImmediate(CDemonActor * /*target*/) {

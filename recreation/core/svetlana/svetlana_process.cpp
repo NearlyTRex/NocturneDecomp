@@ -76,9 +76,9 @@ constexpr float kMostSteer = 0.25F;
 // as her AI last turned it; her gestures, cape and hair follow.
 // deferred: the invincibility left after a hit running down, with CHero::isInvulnerable and
 //   CHero::kill
-// deferred: the walk toward a walk or door target, standing, walking or running as it goes, and
-//   the root motion dropped outside a long or castle jump, with CCharacter::processWalking, which
-//   setWalkTarget and setDoorTarget start
+// deferred: on a walk toward a walk or door target, standing, walking or running as it goes, and
+//   the root motion dropped outside a long or castle jump, in place of her AI and controls, with
+//   CCharacter::processWalking's walk, which quits until then
 // deferred: a player's fire with her blades away interacting with an actor, a door, someone to
 //   talk to or a lever near her, and attacking when there is none, where the enhancements never
 //   attack (the decomp's NOCTURNE_AUTHENTIC_HERO_ACTIONS), with CHero::tryInteract,
@@ -102,6 +102,7 @@ void CSvetlana::process(float delta_time) {
     CDeformableModelInstance &model = getModel();
     model.setAccumulatedRootMotion({});
     advanceMotion(delta_time);
+    static_cast<void>(processWalking(delta_time));
     if (getControlType() == EHeroControlType::kAi) {
         processAI(delta_time);
     }

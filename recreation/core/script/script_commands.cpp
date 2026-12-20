@@ -141,7 +141,7 @@ Result checkAddLightFilter(CScript & /*script*/, SScriptStatement &statement) {
     return {};
 }
 
-// "(camera, condition)".
+// "(camera, condition)". Run, the camera is enabled while the condition holds.
 Result checkEnableCamera(CScript & /*script*/, SScriptStatement &statement) {
     std::string camera;
     std::string condition;
@@ -151,8 +151,15 @@ Result checkEnableCamera(CScript & /*script*/, SScriptStatement &statement) {
         !scanned) {
         return scanned;
     }
-    if (!statement.owners.set.findCameraByName(trimString(camera))) {
+    const std::optional<std::size_t> index =
+        statement.owners.set.findCameraByName(trimString(camera));
+    if (!index) {
         return std::unexpected(std::format("Camera \"{}\" does not exist.", trimString(camera)));
+    }
+    if (statement.running) {
+        statement.owners.set.setCameraEnabled(
+            *index, statement.owners.events.evaluateCondition(trimString(condition)));
+        return {};
     }
     return statement.owners.events.validateCondition(trimString(condition));
 }
@@ -179,7 +186,7 @@ Result checkSetCameraGroup(CScript & /*script*/, SScriptStatement &statement) {
 }
 
 // "(camera[, seconds])". Without the seconds the camera holds as long as it can, which no hold
-// may outlast.
+// may outlast. Run, the director switches to the camera and holds it.
 Result checkSwitchCamera(CScript & /*script*/, SScriptStatement &statement) {
     constexpr std::size_t kMaxArgument = 200;
     constexpr float kHoldForever = 1e10F;
@@ -194,15 +201,20 @@ Result checkSwitchCamera(CScript & /*script*/, SScriptStatement &statement) {
         return std::unexpected("Error parsing out camera name");
     }
     const std::string_view camera = trimString(std::string_view(*argument).substr(0, comma));
-    if (!statement.owners.set.findCameraByName(camera)) {
+    const std::optional<std::size_t> index = statement.owners.set.findCameraByName(camera);
+    if (!index) {
         return std::unexpected(std::format("Camera \"{}\" doesn't exist.", camera));
     }
+    float hold = kHoldForever;
     if (comma != std::string::npos) {
-        const float hold =
+        hold =
             common::scanFloat(std::string_view(*argument).substr(comma + 1)).value_or(kHoldForever);
         if (hold < 0.0F || hold > kMaxHold) {
             return std::unexpected("Invalid hold time value");
         }
+    }
+    if (statement.running) {
+        statement.owners.set.setPendingCamera(static_cast<int>(*index), hold);
     }
     return {};
 }
@@ -354,7 +366,7 @@ const CScript::SCommand *CScript::findCommand(std::string_view name) {
         SCommand{.name = "beginFadeOut", .check = &checkBeginFadeOut, .runs = true},
         SCommand{.name = "breakPoint", .check = &checkBreakPoint, .runs = true},
         SCommand{.name = "cancelCameraHold", .check = &checkNothing},
-        SCommand{.name = "cancelWalkTo", .check = &checkCancelWalkTo},
+        SCommand{.name = "cancelWalkTo", .check = &checkCancelWalkTo, .runs = true},
         SCommand{.name = "chainToMission", .check = &checkChainToMission, .runs = true},
         SCommand{.name = "clearActorVariable", .check = &checkClearActorVariable, .runs = true},
         SCommand{.name = "createExplosion", .check = &checkEventCommand, .runs = true},
@@ -366,9 +378,9 @@ const CScript::SCommand *CScript::findCommand(std::string_view name) {
         SCommand{.name = "display", .check = &checkDisplay, .runs = true},
         SCommand{.name = "displayBitmap", .check = &checkEventCommand, .runs = true},
         SCommand{.name = "else", .check = &checkElse, .runs = true},
-        SCommand{.name = "enableCamera", .check = &checkEnableCamera},
+        SCommand{.name = "enableCamera", .check = &checkEnableCamera, .runs = true},
         SCommand{.name = "enableCameraGroup", .check = &checkEnableCameraGroup, .runs = true},
-        SCommand{.name = "enableHealthBar", .check = &checkEnableHealthBar},
+        SCommand{.name = "enableHealthBar", .check = &checkEnableHealthBar, .runs = true},
         SCommand{.name = "end", .check = &checkEnd, .runs = true},
         SCommand{.name = "fadeAmbientSound", .check = &checkEventCommand, .runs = true},
         SCommand{.name = "fadeIn", .check = &checkNothing},
@@ -397,7 +409,7 @@ const CScript::SCommand *CScript::findCommand(std::string_view name) {
         SCommand{.name = "lightning", .check = &checkEventCommand, .runs = true},
         SCommand{.name = "lockFocusActor", .check = &checkCondition},
         SCommand{.name = "lookAt", .check = &checkLookAt},
-        SCommand{.name = "movePlatform", .check = &checkMovePlatform},
+        SCommand{.name = "movePlatform", .check = &checkMovePlatform, .runs = true},
         SCommand{.name = "openDoor", .check = &checkOpenDoor},
         SCommand{.name = "playSfx", .check = &checkEventCommand, .runs = true},
         SCommand{.name = "pressButton", .check = &checkPressButton},
@@ -414,7 +426,7 @@ const CScript::SCommand *CScript::findCommand(std::string_view name) {
         SCommand{.name = "setAmbientSound", .check = &checkSetAmbientSound, .runs = true},
         SCommand{.name = "setCameraAmbient", .check = &checkEventCommand, .runs = true},
         SCommand{.name = "setCameraGroup", .check = &checkSetCameraGroup, .runs = true},
-        SCommand{.name = "setCharacterHealth", .check = &checkSetCharacterHealth},
+        SCommand{.name = "setCharacterHealth", .check = &checkSetCharacterHealth, .runs = true},
         SCommand{.name = "setCounter", .check = &checkEventCommand, .runs = true},
         SCommand{.name = "setFocusActor", .check = &checkSetFocusActor},
         SCommand{.name = "setGroupAmbient", .check = &checkEventCommand, .runs = true},
@@ -432,14 +444,14 @@ const CScript::SCommand *CScript::findCommand(std::string_view name) {
         SCommand{.name = "setWeather", .check = &checkEventCommand, .runs = true},
         SCommand{.name = "shakeScreen", .check = &checkEventCommand, .runs = true},
         SCommand{.name = "slamModelToMotion", .check = &checkEventCommand, .runs = true},
-        SCommand{.name = "snapToFace", .check = &checkSnapToFace},
+        SCommand{.name = "snapToFace", .check = &checkSnapToFace, .runs = true},
         SCommand{.name = "startSay", .check = &checkSay},
-        SCommand{.name = "switchCamera", .check = &checkSwitchCamera},
+        SCommand{.name = "switchCamera", .check = &checkSwitchCamera, .runs = true},
         SCommand{.name = "timedDisplay", .check = &checkTimedDisplay},
         SCommand{.name = "turnToFace", .check = &checkTurnToFace},
         SCommand{.name = "wait", .check = &checkWait, .runs = true},
         SCommand{.name = "waitFor", .check = &checkCondition},
-        SCommand{.name = "walkTo", .check = &checkWalkTo},
+        SCommand{.name = "walkTo", .check = &checkWalkTo, .runs = true},
         SCommand{.name = "warpTo", .check = &checkEventCommand, .runs = true},
     };
     const auto *command = std::ranges::find_if(kCommands, [name](const SCommand &candidate) {

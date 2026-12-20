@@ -270,6 +270,7 @@ enum class EPlatformState : std::uint8_t;
 enum class ETriggerCause : std::uint8_t;
 enum class ETriggerEventType : std::uint8_t;
 enum class ETriggerShape : std::uint8_t;
+enum class EWalkState : std::uint8_t;
 enum class EWeaponState : std::uint8_t;
 enum class EWeatherType : std::uint8_t;
 enum class EWerewolfType : std::uint8_t;

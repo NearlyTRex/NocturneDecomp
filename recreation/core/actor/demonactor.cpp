@@ -1,12 +1,15 @@
 #include "core/actor/demonactor.h"
 
 #include "common/error/error.h"
+#include "common/math/extendedfloat.h"
 #include "common/text/ascii.h"
 #include "common/text/textscanner.h"
 #include "core/actor/actor.h"
 #include "core/actor/actor_functions.h"
 #include "core/actor/actorarchive.h"
 #include "core/actor/actorsounds.h"
+#include "core/actor/collisioninfo.h"
+#include "core/actor/collisiontype.h"
 #include "core/actor/demonactortype.h"
 #include "core/actor/savetext.h"
 #include "core/box/boundingbox3d.h"
@@ -322,6 +325,32 @@ common::CVector3f *CDemonActor::worldToLocalPoint(common::CVector3f *output_loca
                                   .z = input_world_point->z - location_.position.z};
     *output_local_point = orientation_matrix_.transformVectorTranspose(moved);
     return output_local_point;
+}
+
+// Whether a point in the actor's space is within `tolerance` of the cylinder a body meets it as:
+// between its bottom and top, and no further from its axis than its radius. An actor met any
+// other way is never inside.
+// nocedit 0x004090c0
+// nocturne 0x0040a390
+// bw1 0x00408cd0
+// bw2 0x00408f00
+// bw3 0x00408d10
+int CDemonActor::testCylinderCollision(SCollisionReturnInfo *collision_info, float tolerance) {
+    SCollisionInfo cylinder;
+    if (getCollisionType(&cylinder) != ECollisionType::kCylinder) {
+        return 0;
+    }
+    const common::CExtendedFloat reach(tolerance);
+    const common::CVector3f &point = collision_info->position;
+    const common::CExtendedFloat height(point.y);
+    if (!(common::CExtendedFloat(cylinder.cylinder_bottom_y) - reach <= height &&
+          height <= common::CExtendedFloat(cylinder.cylinder_top_y) + reach)) {
+        return 0;
+    }
+    const common::CExtendedFloat radius = common::CExtendedFloat(cylinder.cylinder_radius) + reach;
+    const common::CExtendedFloat across(point.x);
+    const common::CExtendedFloat depth(point.z);
+    return static_cast<int>((across * across) + (depth * depth) <= radius * radius);
 }
 
 EActorLifecycleState CDemonActor::getLifecycleState() const {

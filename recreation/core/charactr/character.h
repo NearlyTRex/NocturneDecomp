@@ -3,6 +3,7 @@
 #include "common/fwd.h"
 #include "core/actor/demonactor.h"
 #include "core/charactr/healthbarmode.h"
+#include "core/charactr/walkstate.h"
 #include "core/cloth/clothlist.h"
 #include "core/fwd.h"
 #include "core/skeleton/deformablemodelinstance.h"
@@ -162,6 +163,7 @@ public:
     [[nodiscard]] CDeformableModelInstance &getModel();
     [[nodiscard]] float getHitPoints() const;
     [[nodiscard]] float getMaxHitPoints() const;
+    void setHitPoints(float hit_points);
     // What the hand carries; null for nothing.
     [[nodiscard]] CDemonActor *getCarriedActor(std::size_t hand) const;
     // The event raised when the hero talks to the character.
@@ -173,6 +175,7 @@ public:
     // The character's size, as a multiple of its model's.
     [[nodiscard]] float getSizeScale() const;
     [[nodiscard]] EHealthBarMode getHealthBarMode() const;
+    void setHealthBarMode(EHealthBarMode health_bar_mode);
     // The name the character is shown by, marked for translation.
     [[nodiscard]] const std::string &getDescriptiveName() const;
     // The layer action the character is in, and how far through it.
@@ -256,7 +259,6 @@ protected:
     void setCollisionCylinder(const SCollisionCylinder &collision_cylinder);
     void setCollisionRadius(float radius);
     void setCollisionTop(float top);
-    void setHealthBarMode(EHealthBarMode health_bar_mode);
     // The radius the ground is looked for under the character with, which the original named its
     // collision cylinder's height.
     void setGroundProbeRadius(float radius);
@@ -311,6 +313,9 @@ private:
     SDetectionRange detection_range_ = kDefaultDetectionRange;
     // How long the nearest hero has stood in its way.
     float hero_proximity_timer_ = 0.0F;
+    // What the script last told it to walk to, and how far along it is.
+    CDemonActor *walk_to_target_ = nullptr;
+    EWalkState walk_state_ = EWalkState::kIdle;
 };
 
 } // namespace nocturne::core

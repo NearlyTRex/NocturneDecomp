@@ -154,11 +154,7 @@ bool CScript::takeFocusActorChanged() {
 //   CEventList::evaluateCondition
 // deferred: running addItemToInventory, adding the item to the hero's inventory, with
 //   CInventory::addItem
-// deferred: running cancelWalkTo, stopping the character's walk, or every character's in the
-//   set, with the characters' walk targets
-// deferred: running enableHealthBar, setting the character's health bar, with its health bar
 // deferred: running lookAt, turning the character's head, with CCharacter::setLookAtTarget
-// deferred: running movePlatform, moving the platform, with CPlatform::startMovement
 // deferred: running openDoor, holding the script until the character has the door open, with
 //   the characters' door targets
 // deferred: running removeAllItemsFromInventory, emptying the hero's inventory, with
@@ -167,24 +163,14 @@ bool CScript::takeFocusActorChanged() {
 //   from the hero, with CInventory::findItemByName and removeItem
 // deferred: running selectWeapon, cycling the hero's weapons to the class, or saying it can't,
 //   with CInventory::selectWeapon
-// deferred: running setCharacterHealth, setting the character's health as a share of its most,
-//   with its hit points
 // deferred: setFocusActor making the actor the focus, the network camera's choice of it
 //   included, while checking too, with the scene camera
 // deferred: setSpeaker making the character the speaker and, unless the focus is locked, the
 //   focus, or clearing the speaker, while checking too, with renderSubtitles and the scene camera
 // deferred: running setVictim, setting the enemy's victim or stopping it choosing one, with
 //   CEnemy::setVictim
-// deferred: running snapToFace, turning the first actor to face the second, with the actors'
-//   orientation
 // deferred: running turnToFace, turning the character to face the target, with the characters'
 //   walk targets
-// deferred: running walkTo, walking the character to the target, with the characters' walk
-//   targets
-// deferred: running enableCamera, enabling the camera by its condition, with
-//   CDemonSet::setCameraEnabled and CEventList::evaluateCondition
-// deferred: running switchCamera, switching to the camera for the hold time, with
-//   CDemonSet::setPendingCamera
 // deferred: gesture, the motion the character's model must have and starting it, with
 //   CMotionList::findMotionIndex and CCharacter::initGesture
 // deferred: dismember, the parts the character's model must have, the direction and spread,

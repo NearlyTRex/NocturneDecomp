@@ -138,7 +138,10 @@ void CStranger::process(float delta_time) {
 // deferred: the point between his hands, and the other permissions his frame works out (to act
 //   and fire), with the parts of his frame that read them
 // deferred: his turn on the spot blending in and out, with CStranger::updateTurnBlending
-// deferred: his walk speed, and walks the script gives him, with CCharacter::processWalking
+// deferred: his walk speed, with what reads it
+// deferred: on a walk the script gives him, standing, walking or running as it says, or standing
+//   and noting on the console that he's confused, his own motion's move dropped, in place of his
+//   controls, with CCharacter::processWalking's walk, which quits until then
 // deferred: the share he looks toward a nearby actor rising and falling, and his turning to use
 //   it, with CHero::tryApproachNearbyActor
 // deferred: his aims and turn angle turning with him, with his aiming
@@ -183,6 +186,7 @@ void CStranger::processFrame(float delta_time) {
     if (getPushedObject() != nullptr) {
         quitNotPorted("CStranger", "pushing a box");
     }
+    static_cast<void>(processWalking(delta_time));
     if (may_steer) {
         if (state <= kStrafeRight) {
             if (isOnGround()) {

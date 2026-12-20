@@ -65,12 +65,13 @@ protected:
         set_.setActors(std::move(actors));
     }
 
-    // The game's hero, as the mission makes it at the place for the first hero.
-    void addHero() {
+    // The game's hero, as the mission makes it at the place for the first hero, or carried there
+    // from the last mission.
+    void addHero(std::unique_ptr<CHero> carried = nullptr) {
         auto placeholder = std::make_unique<CHeroPlaceholder>();
         placeholder->setIndex(0);
         mission_.addActorToList(std::move(placeholder));
-        ASSERT_TRUE(mission_.createHeros(nullptr));
+        ASSERT_TRUE(mission_.createHeros(std::move(carried)));
     }
 
     // Loads the text as world\m1.scr and checks its syntax.
