@@ -2,9 +2,12 @@
 #include "common/math/vector3f.h"
 #include "core/charactr/character.h"
 #include "core/charactr/deathstate.h"
+#include "core/dglobe/demonglobe.h"
+#include "core/dglobe/globecorona.h"
 #include "core/flame/flame.h"
 #include "engine/package/gamecontent.h"
 #include "sound/sndmain/sampleinfo.h"
+#include "tests/mocks/common/vector3fequal.h"
 #include "tests/mocks/core/actorrenderfixture.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/core/testenemy.h"
@@ -14,6 +17,7 @@
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
+#include <cmath>
 #include <cstdint>
 #include <format>
 #include <functional>
@@ -139,6 +143,35 @@ TEST_F(CFlameProcessTest, ALitFlameStandsUpright) {
     EXPECT_TRUE(flame_.getOrientation().equals({}));
 }
 
+// Lit, its globe sits halfway up it and reaches twice its height by its globe scalar, its light
+// the flame's intensity of 0.5 flickering by 0.05 and its corona's intensity that over 1024; its
+// corona is a flame's.
+TEST_F(CFlameProcessTest, ALitFlamesGlobeSitsHalfwayUpAndFlickers) {
+    read({.size = "1,3,1"});
+    flame_.setLocation({.position = {.x = 3.0F, .y = 4.0F, .z = 5.0F}});
+    flame_.process(0.0F);
+    const CDemonGlobe &globe = flame_.getGlobe();
+    EXPECT_TRUE(common::isSameVector(globe.getPosition(), {.x = 3.0F, .y = 5.5F, .z = 5.0F}));
+    EXPECT_EQ(globe.getRadius(), 6.0F);
+    EXPECT_EQ(globe.getCoronaMode(), EGlobeCorona::kFlame);
+    EXPECT_GE(globe.getIntensityMultiplier(), static_cast<int>(0.45 * 65535.0));
+    EXPECT_LE(globe.getIntensityMultiplier(), static_cast<int>(0.55 * 65535.0) + 1);
+    EXPECT_EQ(globe.getIntensity(), globe.getIntensityMultiplier() / 1024);
+}
+
+// The flicker is the cosmetic stream's next draw, so it never moves the sim stream.
+TEST_F(CFlameProcessTest, TheGlobesFlickerIsACosmeticDraw) {
+    CTestClasses expected;
+    const CFlame flame(expected.get());
+    const CBurnableHero hero(expected.get());
+    const CBurnableEnemy first_enemy(expected.get());
+    const CBurnableEnemy second_enemy(expected.get());
+    const float flicker = expected.get().getCosmeticFloatFromRange(-0.05F, 0.05F);
+    flame_.process(0.0F);
+    EXPECT_EQ(flame_.getGlobe().getIntensityMultiplier(),
+              static_cast<int>(std::nearbyint((double{flicker} + 0.5) * 65535.0)));
+}
+
 TEST_F(CFlameProcessTest, AnUnlitFlameStaysAsItIs) {
     read({.lit = 0, .burn_hero = 1, .burn_enemy = 1});
     flame_.setOrientation({.y = 2.0F});
@@ -210,6 +243,7 @@ TEST_F(CFlameProcessTest, ATorchWithACoronaStartsItsSoundAtACosmeticPitchAndPoin
     const CBurnableHero hero(expected.get());
     const CBurnableEnemy first_enemy(expected.get());
     const CBurnableEnemy second_enemy(expected.get());
+    static_cast<void>(expected.get().getCosmeticFloatFromRange(-0.05F, 0.05F));
     const float expected_pitch = expected.get().getCosmeticFloatFromRange(0.95F, 1.05F);
     const float expected_start = expected.get().getCosmeticFloatFromRange(0.0F, 1.0F);
     {

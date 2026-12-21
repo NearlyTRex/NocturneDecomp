@@ -184,6 +184,26 @@ void CDemonRenderer::clipAndFillPoly(std::span<const int> vertex_indices, SPolyg
     }
 }
 
+// The original also left its flags and preprocessing as the renderer's for whatever drew next,
+// which sets its own.
+// nocedit 0x0048c8d0
+void CDemonRenderer::renderCustomScanline(const platform::SMRGLHeaderPrimitive &prim,
+                                          const CustomScanlineDrawer &scanline_renderer) {
+    if (!isFacing(prim.surface_normal) || shadow_pass_) {
+        return;
+    }
+    SPolygonState state;
+    state.mode.render_flags =
+        common::kRenderSmooth | common::kRenderDepthTest | common::kRenderDepthWrite;
+    state.mode.vertex_preprocess_mode = SScanlineMode::kReplaceWithDepth;
+    std::vector<SRenderVertex> clipped;
+    clip_geometry_(vertex_buffer_, prim.vertex_indices, state.mode.render_flags, clipped);
+    if (clipped.size() < 3) {
+        return;
+    }
+    zraster_.rasterizePolygonCustom(clipped, state, scanline_renderer);
+}
+
 // In the shadow pass only the depth is drawn, into the light's map.
 // nocedit 0x0048ae10
 void CDemonRenderer::renderTexturedDirect(const platform::SMRGLHeaderPrimitive &prim,

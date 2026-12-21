@@ -18,15 +18,7 @@ void renderPerspectiveCorrectTextured16xCached(engine::SSoftwareEdge *left_edge,
                                                engine::SSoftwareEdge *right_edge, int scanline_y);
 void renderTexturedDecalMMXScanline(engine::SSoftwareEdge *left_edge,
                                     engine::SSoftwareEdge *right_edge, int scanline_y);
-void blendLightmapSharedU32toU32NoBiasPx1MMX(std::uint32_t *output_pixel,
-                                             std::uint32_t *texture_pixel,
-                                             std::uint8_t *texture_index,
-                                             std::uint8_t *lightmap_index);
 void memcpyMMX(void *dest, void *src, int byte_count);
-void blendLightmapSharedU32toU16pNoBiasPx1MMX(std::uint16_t *output_pixel,
-                                              std::uint32_t *texture_pixel,
-                                              std::uint8_t *texture_index,
-                                              std::uint8_t *lightmap_index);
 
 // What a row of the backdrop is lit and fogged with: the light-map palette, a light level's
 // colour in each byte, and the fog's colour, 8-8-8.
@@ -78,6 +70,14 @@ void blendHalfLightRow16Odd(std::span<std::uint16_t> output,
                             std::span<const std::uint8_t> light_below,
                             std::span<const std::uint8_t> fog, const SLightmapLook &look,
                             const engine::SColorMasks &masks);
+
+// One backdrop pixel lit and fogged as the rows' are, by its light and fog levels, without
+// their dither.
+[[nodiscard]] std::uint32_t blendLightPixel32(std::uint32_t backdrop, std::uint8_t light,
+                                              std::uint8_t fog, const SLightmapLook &look);
+[[nodiscard]] std::uint16_t blendLightPixel16(std::uint32_t backdrop, std::uint8_t light,
+                                              std::uint8_t fog, const SLightmapLook &look,
+                                              const engine::SColorMasks &masks);
 
 // The display row of a buffer of rows 320 wide, each pixel the 1-2-1 by 1-2-1 weighted mean of
 // it and its eight neighbours, from the second pixel to count's.

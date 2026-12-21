@@ -46,6 +46,8 @@ public:
     virtual void drawWeapon(int drawn) = 0;
     virtual int isWeaponDrawn() = 0;
     virtual void reset();
+    // Whether the hero's flashlight is on: only the Stranger has one to switch.
+    [[nodiscard]] virtual bool isFlashlightOn() const;
 
     int tryInteract();
     int tryTalkToNearbyCharacter();

@@ -1,3 +1,4 @@
+#include "common/error/error.h"
 #include "common/math/fixed.h"
 #include "common/math/matrix3x3f.h"
 #include "common/math/vector3f.h"
@@ -7,6 +8,7 @@
 #include "core/chain/chain_functions.h"
 #include "core/color3f.h"
 #include "core/dcamera/demoncamera.h"
+#include "core/dglobe/demonglobe.h"
 #include "core/dlight/demonlight.h"
 #include "core/location.h"
 #include "core/set/demonset.h"
@@ -17,8 +19,10 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <initializer_list>
 #include <optional>
 #include <span>
+#include <vector>
 
 namespace nocturne::core {
 namespace {
@@ -27,6 +31,8 @@ using common::CVector3f;
 using common::CVector3i;
 
 constexpr int kBrightest = 0xffff;
+// A globe's 24.8 radius must pass this for its corona.
+constexpr int kLeastCoronaRadius = 0xff;
 // The level an omni light's colour gives what no unattenuated omni light reaches: two thirds.
 constexpr int kUnlitOmniTint = 0xaaaa;
 // An omni light's 0 to 1 colour as a 16.16 tint.
@@ -84,6 +90,57 @@ void CDemonSet::setDisableDirectionalLighting(bool disable) {
     disable_directional_lighting_ = disable;
 }
 
+// deferred: in a network game another hero's beam giving way when the list is full, dropped
+//   itself or making room (the decomp's hero_light.h, NOCTURNE_AUTHENTIC_NETPLAY), with each
+//   hero's own beam
+// nocedit 0x0056d090
+void CDemonSet::addDynamicLight(CDemonLight &light) {
+    if (!light.isLightEnabled() || std::ranges::contains(dynamic_lights_, &light)) {
+        return;
+    }
+    if (dynamic_lights_.size() >= kMaxDynamicLights) {
+        common::displayErrorAndQuit("Too many dynamic lights!");
+    }
+    dynamic_lights_.push_back(&light);
+}
+
+std::span<CDemonLight *const> CDemonSet::getDynamicLights() const {
+    return dynamic_lights_;
+}
+
+CDemonLight &CDemonSet::getFlashlight() const {
+    return owners_.flashlight;
+}
+
+// nocedit 0x0056d110
+void CDemonSet::addCoronaGlobe(CDemonGlobe &globe) {
+    if (globe.getLinearRadiusScaled() > kLeastCoronaRadius &&
+        corona_globes_.size() < kMaxCoronaGlobes) {
+        corona_globes_.push_back(&globe);
+    }
+}
+
+// deferred: the mirror each globe was drawn in, its corona drawn there and not lighting the
+//   scene (the renderer's alpha mask), with CDemonRenderer::getAlphaMask and the mirror passes
+// nocedit 0x0056d140
+void CDemonSet::addQueuedCoronaGlobe(CDemonGlobe &globe) {
+    if (queued_corona_globes_.size() < kMaxCoronaGlobes) {
+        queued_corona_globes_.push_back(&globe);
+    }
+}
+
+std::span<CDemonGlobe *const> CDemonSet::getCoronaGlobes() const {
+    return corona_globes_;
+}
+
+std::span<CDemonGlobe *const> CDemonSet::getQueuedCoronaGlobes() const {
+    return queued_corona_globes_;
+}
+
+std::span<CDemonGlobe *const> CDemonSet::getVisibleCoronaGlobes() const {
+    return visible_corona_globes_;
+}
+
 std::span<const C3DSLight *const> CDemonSet::getLitOmniLights() const {
     return lit_by_omni_lights_;
 }
@@ -92,35 +149,63 @@ const CColor3i &CDemonSet::getOmniTint() const {
     return omni_tint_;
 }
 
+// With every light due, any that is on; for the reference, one that is on and sees its box.
+bool CDemonSet::isLitBy(CDemonLight &light) const {
+    if (!light.isLightEnabled()) {
+        return false;
+    }
+    if (lights_due_ == ELightsDue::kAll) {
+        return true;
+    }
+    const SLightingReference &reference = lighting_reference_;
+    return light.isBoundingBoxVisible(reference.position, reference.orientation, reference.box);
+}
+
+// With every light due, the globes added this frame; for the reference, those and the queued
+// globes the last coronas took up whose ball takes in its box.
+void CDemonSet::gatherGlobes() {
+    if (lights_due_ == ELightsDue::kAll) {
+        lit_by_globes_ = corona_globes_;
+        return;
+    }
+    lit_by_globes_.clear();
+    const SLightingReference &reference = lighting_reference_;
+    for (const std::vector<CDemonGlobe *> *globes : {&corona_globes_, &visible_corona_globes_}) {
+        for (CDemonGlobe *globe : *globes) {
+            if (globe->intersectAABB(reference.position, reference.rotation_matrix,
+                                     reference.box.min, reference.box.max)) {
+                lit_by_globes_.push_back(globe);
+            }
+        }
+    }
+}
+
 // An omni light reaches the box when the box, grown by the light's reach, takes in the light,
 // in the box's own turn. The tint is each omni light's colour: whole for a light with no reach,
 // two thirds for none of them, and for a light reaching the box's far corner its colour less with
 // the distance out to its reach, by four thirds at the light. Gathering every light leaves the
 // tint as the last reference had it.
-// deferred: the dynamic lights that are on and reach the box, with addDynamicLight
-// deferred: the corona globes and the queued ones whose light reaches the box, with
-//   addCoronaGlobe, addQueuedCoronaGlobe, CDemonGlobe::intersectAABB and CFlame::updateGlobe,
-//   which sets the globes up
 // nocedit 0x0056d4a0
 void CDemonSet::gatherVisibleLights() {
+    lit_by_dynamic_lights_.clear();
     lit_by_spotlights_.clear();
-    if (lights_due_ == ELightsDue::kAll) {
-        for (const SShownSpotlight &shown : spotlights_) {
-            if (shown.light->isLightEnabled()) {
-                lit_by_spotlights_.push_back(shown.light);
-            }
+    for (CDemonLight *light : dynamic_lights_) {
+        if (isLitBy(*light)) {
+            lit_by_dynamic_lights_.push_back(light);
         }
+    }
+    for (const SShownSpotlight &shown : spotlights_) {
+        if (isLitBy(*shown.light)) {
+            lit_by_spotlights_.push_back(shown.light);
+        }
+    }
+    gatherGlobes();
+    if (lights_due_ == ELightsDue::kAll) {
         lit_by_omni_lights_ = omni_lights_;
         return;
     }
     const SLightingReference &reference = lighting_reference_;
     const CBoundingBox3D &box = reference.box;
-    for (const SShownSpotlight &shown : spotlights_) {
-        if (shown.light->isLightEnabled() &&
-            shown.light->isBoundingBoxVisible(reference.position, reference.orientation, box)) {
-            lit_by_spotlights_.push_back(shown.light);
-        }
-    }
     lit_by_omni_lights_.clear();
     for (const C3DSLight *omni : omni_lights_) {
         const CVector3f &at = omni->getPos();
@@ -183,8 +268,7 @@ void CDemonSet::gatherVisibleLights() {
                   .b = std::min(common::wrappingAdd(toTint(attenuated.b), base.b), kBrightest)};
 }
 
-// deferred: the dynamic lights' and the corona globes' light added in, with addDynamicLight,
-//   addCoronaGlobe and CDemonGlobe::getAttenuationAtVertex
+// The globes reaching it add their light after the dynamic lights and spotlights.
 // deferred: the dynamic lights' light reflected in each mirror glass added in, with
 //   buildMirrorList, CMirrorReflection::transformMirrorVertex and
 //   CMirrorReflection::transformMirrorEdgeToIntegerSpace
@@ -196,9 +280,15 @@ int CDemonSet::calculateSpatialLighting(const CVector3i &world_position,
         lights_due_ = ELightsDue::kNone;
     }
     int level = 0;
-    for (CDemonLight *light : lit_by_spotlights_) {
-        level = common::wrappingAdd(level, CDemonCamera::calculateAttenuatedDirectionalLight(
-                                               world_position, *light, surface_normal));
+    for (const std::vector<CDemonLight *> *lit : {&lit_by_dynamic_lights_, &lit_by_spotlights_}) {
+        for (CDemonLight *light : *lit) {
+            level = common::wrappingAdd(level, CDemonCamera::calculateAttenuatedDirectionalLight(
+                                                   world_position, *light, surface_normal));
+        }
+    }
+    for (const CDemonGlobe *globe : lit_by_globes_) {
+        level = common::wrappingAdd(level,
+                                    globe->getAttenuationAtVertex(world_position, surface_normal));
     }
     return level;
 }

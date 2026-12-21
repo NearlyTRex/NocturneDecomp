@@ -42,11 +42,9 @@ constexpr std::string_view kMoonPrefix = "moon";
 } // namespace
 
 // The original quit when the last scene's master lights were still there; this scene's replace
-// them. The lights the last lit point was gathered for go with them, where the original kept
-// them until the next was lit.
-// deferred: forgetting the dynamic lights and the mirror glass actors, with addDynamicLight and
-//   buildMirrorList
-// deferred: no corona globes gathered, with addCoronaGlobe and addQueuedCoronaGlobe
+// them. The lights and globes the last lit point was gathered for go with them, where the
+// original kept them until the next was lit; no corona globe is gathered.
+// deferred: forgetting the mirror glass actors, with buildMirrorList
 // nocedit 0x0056aa10
 void CDemonSet::initScene() {
     owners_.loading_screen.update(owners_.messages.getLocalizedString("Initializing scene"), false);
@@ -133,10 +131,16 @@ void CDemonSet::loadAssets() {
 }
 
 void CDemonSet::forgetGatheredLights() {
+    dynamic_lights_.clear();
     spotlights_.clear();
     omni_lights_.clear();
+    corona_globes_.clear();
+    queued_corona_globes_.clear();
+    visible_corona_globes_.clear();
+    lit_by_dynamic_lights_.clear();
     lit_by_spotlights_.clear();
     lit_by_omni_lights_.clear();
+    lit_by_globes_.clear();
 }
 
 // A set shown before initScene made its master lights has no spotlight to show. More than

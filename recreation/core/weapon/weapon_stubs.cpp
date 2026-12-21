@@ -35,10 +35,6 @@ void CWeapon::setWeaponState(int /*weapon_state*/) {
     notPorted("setWeaponState");
 }
 
-common::CVector3f *CWeapon::getMuzzlePoint(common::CVector3f * /*out_point*/) {
-    notPorted("getMuzzlePoint");
-}
-
 int CWeapon::fire() {
     notPorted("fire");
 }
@@ -53,11 +49,6 @@ float CWeapon::getDamage() {
 
 void CWeapon::renderAimBeam() {
     notPorted("renderAimBeam");
-}
-
-// Ported, it reaches CGame::getFlashlightRange, the originals' 32 unless the player chose Long.
-void CWeapon::updateLighting() {
-    notPorted("updateLighting");
 }
 
 } // namespace nocturne::core

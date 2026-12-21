@@ -114,6 +114,7 @@ endforeach()
 set(_hot_paths
     "/engine/(2d|3d|clipper|drender|font|matrix|prim|special|zraster)/"
     "/engine/rasteredges\\.cpp$" "/core/dstrender/" "/core/dcamera/demoncamera_lightmap\\.cpp$"
+    "/core/dcamera/demoncamera_corona\\.cpp$" "/core/dcamera/dcamera\\.cpp$"
     "/common/(render|video)/" "/platform/(gl|sdl)/")
 string(JOIN "|" _hot_regex ${_hot_paths})
 set(_vectorize_remarks -Rpass=loop-vectorize -Rpass-missed=loop-vectorize

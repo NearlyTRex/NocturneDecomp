@@ -28,6 +28,7 @@ enum class EActorLifecycleState : std::uint8_t {
 // spotlight's map it stays lit by one until the camera changes.
 struct SDrawnTransform {
     static constexpr std::uint32_t kEveryPass = 0x1f;
+    static constexpr std::uint32_t kDynamicLightPass = 0x1;
     static constexpr std::uint32_t kSpotlightPass = 0x2;
     static constexpr std::uint32_t kOpaquePass = 0x4;
     static constexpr std::uint32_t kTransparentPass = 0x8;

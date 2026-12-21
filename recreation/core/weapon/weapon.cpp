@@ -1,8 +1,12 @@
 #include "core/weapon/weapon.h"
 
+#include "common/math/matrix3x3f.h"
+#include "common/math/vector3f.h"
 #include "core/actor/actor.h"
 #include "core/actor/actor_functions.h"
 #include "core/actor/actorarchive.h"
+#include "core/actor/actormission.h"
+#include "core/actor/actorset.h"
 #include "core/actor/collisiontype.h"
 #include "core/actor/demonactortype.h"
 #include "core/ammo/ammotype.h"
@@ -10,10 +14,17 @@
 #include "core/box/boundingbox3d.h"
 #include "core/box/box.h"
 #include "core/boxactor/boxpickuptype.h"
+#include "core/dglobe/demonglobe.h"
+#include "core/dglobe/globecorona.h"
+#include "core/dlight/demonlight.h"
 #include "core/dmodel/keyframedmodel.h"
 #include "core/dmodel/keyframedmodelinstance.h"
+#include "core/game/game.h"
+#include "core/hero/hero.h"
+#include "core/inv/inventory.h"
 #include "core/weapon/weaponstate.h"
 
+#include <cstdint>
 #include <span>
 #include <string>
 #include <string_view>
@@ -33,6 +44,17 @@ constexpr int kCarriedVersion = 3;
 constexpr int kStateVersion = 4;
 constexpr int kNamedVersion = 5;
 constexpr int kTimedVersion = 7;
+// The flashlight's beam is tipped this far about its x axis from the weapon's turn, 20 degrees,
+// and focused as a 32 mm lens.
+constexpr float kBeamTilt = 0.3490658F;
+constexpr float kFlashlightFocalLength = 32.0F;
+// Below this charge the beam dims with it, to nothing at none.
+constexpr float kDimmingCharge = 15.0F;
+constexpr float kChargeToIntensity = 0.06666667F;
+// The lens's globe: half a light at its centre, its corona's intensity, and its reach.
+constexpr int kLensLight = 0x8000;
+constexpr std::uint8_t kLensCoronaIntensity = 32;
+constexpr float kLensReach = 3.0F;
 
 } // namespace
 
@@ -45,7 +67,8 @@ constinit const CDemonActorType CWeapon::kType =
 //   rendering fields, with the steps that read them
 // nocedit 0x005ede70
 // bw2 0x005899d0
-CWeapon::CWeapon(CActor &classes) : CDemonActor(classes), model_(classes.getKeyFramedModels()) {
+CWeapon::CWeapon(CActor &classes)
+    : CDemonActor(classes), classes_(classes), model_(classes.getKeyFramedModels()) {
     setCollisionDisabled(true);
     model_.setModelName("gat.kfm");
 }
@@ -100,13 +123,77 @@ CBoundingBox3D *CWeapon::getBoundingBox(CBoundingBox3D *out_box) {
 // deferred: a weapon lying around while its sim timer runs moved by its box's physics, and the
 //   timer counted down to zero, with CBox::process and CBox::processPhysics, and with
 //   CWeapon::onDropped, which starts the timer
-// deferred: its light set up and the beam added to the set's dynamic lights while its carrier's
-//   flashlight is on and it can carry a light, each hero with his own beam (the decomp's
-//   hero_light.h, NOCTURNE_AUTHENTIC_NETPLAY), with CWeapon::updateLighting and
-//   CDemonSet::addDynamicLight
+// While the local hero carries it with his flashlight on and it can take the light, it aims the
+// flashlight, whose beam then lights the scene while it has any intensity.
+// deferred: each network player's hero lighting his own beam (the decomp's hero_light.h,
+//   NOCTURNE_AUTHENTIC_NETPLAY), with CNetGame's sessions
 // nocedit 0x005ee110
 void CWeapon::process(float /*delta_time*/) {
     updateOrientationMatrix();
+    const CHero *local_hero = classes_.getMission().getLocalHero();
+    if (local_hero == nullptr || carried_by_actor_ != local_hero || !local_hero->isFlashlightOn() ||
+        !can_attach_light_) {
+        return;
+    }
+    updateLighting();
+    CDemonLight &flashlight = getSet().getFlashlight();
+    if (flashlight.getVolumetricIntensity() > 0.0F) {
+        getSet().addDynamicLight(flashlight);
+    }
+}
+
+// nocedit 0x005ee670
+common::CVector3f *CWeapon::getMuzzlePoint(common::CVector3f *out_point) {
+    const common::CVector3f &top_front = model_.getModelPtr().getBounds().max;
+    *out_point = {.x = 0.0F, .y = top_front.y, .z = top_front.z};
+    return out_point;
+}
+
+// The original set the flashlight's reach to 32 every frame; it is the game's flashlight range,
+// 32 unless the player chose Long.
+// deferred: each network player's hero's own light, lens globe and switch (the decomp's
+//   hero_light.h, NOCTURNE_AUTHENTIC_NETPLAY), with CNetGame's sessions
+// While the local hero's flashlight is on, the lens's globe lights what is within 3 of the
+// muzzle at half a light, its corona drawn with the halos. The original kept one lens globe for
+// every weapon; only the one carrying the flashlight adds it.
+// deferred: its volumetric beam on, with the volumetric shafts that read it
+// nocedit 0x005ee4a0
+void CWeapon::updateLighting() {
+    common::CVector3f muzzle;
+    common::CVector3f world;
+    localToWorldPoint(&world, getMuzzlePoint(&muzzle));
+    CDemonLight &flashlight = getSet().getFlashlight();
+    flashlight.setLightEnabled(true);
+    flashlight.setPosition(world);
+    const common::CVector3f &turn = getOrientation();
+    common::CMatrix3x3f aim;
+    aim.buildRotationMatrix({.x = turn.x + kBeamTilt, .y = turn.y, .z = turn.z});
+    flashlight.setRotationMatrix(aim);
+    flashlight.setMaxDistance(static_cast<float>(classes_.getGame().getFlashlightRange()));
+    flashlight.setFocalLength(kFlashlightFocalLength);
+    flashlight.setAntialiasingEnabled(true);
+    float intensity = 1.0F;
+    if (auto *hero = castToClass<CHero>(getCarrier())) {
+        const float charge = hero->getInventory().getBatteryCharge();
+        if (charge < kDimmingCharge) {
+            intensity = charge * kChargeToIntensity;
+        }
+    }
+    flashlight.setVolumetricIntensity(intensity);
+    const CHero *local_hero = classes_.getMission().getLocalHero();
+    if (local_hero == nullptr || !local_hero->isFlashlightOn()) {
+        return;
+    }
+    lens_globe_.setPosition(world);
+    lens_globe_.setIntensityMultiplier(kLensLight);
+    lens_globe_.setIntensity(kLensCoronaIntensity);
+    lens_globe_.precomputeAttenuation(kLensReach);
+    lens_globe_.setCoronaMode(EGlobeCorona::kWithHalos);
+    getSet().addCoronaGlobe(lens_globe_);
+}
+
+const CDemonGlobe &CWeapon::getLensGlobe() const {
+    return lens_globe_;
 }
 
 // Version 5 held a shown name, which is read and dropped.

@@ -108,8 +108,8 @@ TEST(CDemonRenderer, PublicInterface) {
     static_assert(
         std::is_same_v<decltype(&CDemonRenderer::popViewport), void (CDemonRenderer::*)()>);
     static_assert(std::is_same_v<decltype(&CDemonRenderer::renderCustomScanline),
-                                 void (CDemonRenderer::*)(platform::SMRGLHeaderPrimitive *,
-                                                          CustomScanlineFunc *)>);
+                                 void (CDemonRenderer::*)(const platform::SMRGLHeaderPrimitive &,
+                                                          const CustomScanlineDrawer &)>);
     static_assert(std::is_same_v<decltype(&CDemonRenderer::setCurrentPolygonColor),
                                  void (CDemonRenderer::*)(int)>);
     static_assert(std::is_same_v<decltype(&CDemonRenderer::setRGBAColor),

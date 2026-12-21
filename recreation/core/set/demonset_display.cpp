@@ -65,7 +65,9 @@ void CDemonSet::snapshotActorTransformState(CDemonActor &actor) {
 // and the game is never in the editor, whose hidden actors the original passed over.
 // A destroyed local hero is left off the list, his parts drawn alone (the decomp's
 // NOCTURNE_AUTHENTIC_DESTROYED_HERO).
-// deferred: the dynamic lights' and the goggles' pass, with addDynamicLight and the goggles
+// While a dynamic light is added, an actor due in its pass is listed too.
+// deferred: listing an actor due in the dynamic lights' pass while the goggles are on, with the
+//   goggles
 // deferred: listing the local hero only while netplay has it in the world (the decomp's
 //   nocturne_net_respawn_hero_in_world), with CNetGame's sessions (the decomp's
 //   NOCTURNE_AUTHENTIC_NETPLAY)
@@ -75,7 +77,9 @@ void CDemonSet::buildDisplayList(std::uint32_t dirty_flags_mask) {
     common::CVector3f camera;
     owners_.renderer.getCameraOriginWorld(&camera);
     std::vector<SDisplayEntry> entries;
-    const std::uint32_t listed = kAlwaysDrawnPasses | (spotlights_.empty() ? 0U : kSpotlightPasses);
+    const std::uint32_t listed =
+        kAlwaysDrawnPasses | (dynamic_lights_.empty() ? 0U : SDrawnTransform::kDynamicLightPass) |
+        (spotlights_.empty() ? 0U : kSpotlightPasses);
     for (CDemonActor *actor : renderable_actors_) {
         if (actor == local_hero_) {
             continue;

@@ -137,9 +137,23 @@ public:
     // drawn. A camera must be shown.
     void renderScene(const SSceneInventory *local_inventory = nullptr);
     void renderGogglesView();
-    void addDynamicLight(CDemonLight *light);
-    void addCoronaGlobe(CDemonGlobe *globe);
-    void addQueuedCoronaGlobe(CDemonGlobe *globe);
+    // The light lights this frame's scene along with the spotlights, if it is on: each light
+    // once, no more than kMaxDynamicLights. The list starts over each frame the actors process.
+    void addDynamicLight(CDemonLight &light) override;
+    [[nodiscard]] std::span<CDemonLight *const> getDynamicLights() const;
+    [[nodiscard]] CDemonLight &getFlashlight() const override;
+    static constexpr std::size_t kMaxDynamicLights = 4;
+    // A globe whose 24.8 radius passes 255 lights this frame's scene and draws its corona, up to
+    // kMaxCoronaGlobes. The list starts over each frame the actors process.
+    void addCoronaGlobe(CDemonGlobe &globe) override;
+    // A globe drawn this frame draws its corona next frame, and lights that frame's scene, up to
+    // kMaxCoronaGlobes. The original also skipped it in the editor, which the game never is.
+    void addQueuedCoronaGlobe(CDemonGlobe &globe) override;
+    [[nodiscard]] std::span<CDemonGlobe *const> getCoronaGlobes() const;
+    [[nodiscard]] std::span<CDemonGlobe *const> getQueuedCoronaGlobes() const;
+    // The queued globes taken up by the last frame whose coronas were drawn.
+    [[nodiscard]] std::span<CDemonGlobe *const> getVisibleCoronaGlobes() const;
+    static constexpr std::size_t kMaxCoronaGlobes = 100;
     void renderLightDebugView();
     // As a session ends: the master lights gone, the lights' restore memory freed and the scene
     // camera's buffers with it.
@@ -413,6 +427,9 @@ private:
                         std::span<const common::CVector3i> normals);
     // The spatial lights whose light reaches what is lit, and the omni lights' colour over it.
     void gatherVisibleLights();
+    // Whether the dynamic light or spotlight reaches what is lit, as the lights are due.
+    [[nodiscard]] bool isLitBy(CDemonLight &light) const;
+    void gatherGlobes();
     // The lighting reference of the actor at its place and turn.
     void setLightingParametersFor(CDemonActor &actor);
     // Each actor of the display list draws its background, opaque and tinted by its scale.
@@ -593,9 +610,16 @@ private:
     std::vector<const C3DSLight *> omni_lights_;
     ELightsDue lights_due_ = ELightsDue::kNone;
     SLightingReference lighting_reference_;
-    // The shown spotlights that are on and reach what is lit, and the omni lights that reach it.
+    std::vector<CDemonLight *> dynamic_lights_;
+    std::vector<CDemonGlobe *> corona_globes_;
+    std::vector<CDemonGlobe *> queued_corona_globes_;
+    std::vector<CDemonGlobe *> visible_corona_globes_;
+    // The dynamic lights and shown spotlights that are on and reach what is lit, the omni lights
+    // and globes that reach it.
+    std::vector<CDemonLight *> lit_by_dynamic_lights_;
     std::vector<CDemonLight *> lit_by_spotlights_;
     std::vector<const C3DSLight *> lit_by_omni_lights_;
+    std::vector<CDemonGlobe *> lit_by_globes_;
     // The omni lights' colour over what is lit, each channel 0xffff full, which the spatial
     // lights' level is tinted by while an omni light reaches it.
     CColor3i omni_tint_;

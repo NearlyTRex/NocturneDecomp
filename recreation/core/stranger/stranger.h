@@ -59,7 +59,7 @@ public:
     [[nodiscard]] CDemonActor *getLadderToDescend() const;
     [[nodiscard]] bool areGunsDrawn() const;
     // His own flashlight, each hero having one (the decomp's hero_light.h).
-    [[nodiscard]] bool isFlashlightOn() const;
+    [[nodiscard]] bool isFlashlightOn() const override;
     // The weapon in the Stranger's hands; null for none.
     [[nodiscard]] CDemonActor *getWeapon() const;
     // The action waiting to start, 0 for none.

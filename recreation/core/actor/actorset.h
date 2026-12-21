@@ -75,6 +75,15 @@ public:
     virtual int
     calculateSpatialLighting(const common::CVector3i &world_position,
                              const std::optional<common::CVector3i> &surface_normal) = 0;
+    // The flashlight's light, which the local hero's lit weapon aims each frame.
+    [[nodiscard]] virtual CDemonLight &getFlashlight() const = 0;
+    // The light lights this frame's scene along with the spotlights, if it is on: each light
+    // once, no more than four.
+    virtual void addDynamicLight(CDemonLight &light) = 0;
+    // The globe lights this frame's scene and draws its corona, if its radius is enough.
+    virtual void addCoronaGlobe(CDemonGlobe &globe) = 0;
+    // The globe of what was drawn this frame draws its corona, and lights the scene, next frame.
+    virtual void addQueuedCoronaGlobe(CDemonGlobe &globe) = 0;
 };
 
 } // namespace nocturne::core

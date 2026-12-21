@@ -323,14 +323,13 @@ float CDemonSet::calculateActorVisibility(std::size_t camera_index, const CDemon
 
 // Switching to the camera already shown leaves the camera shown before it and its hold as they
 // were, where the original held that camera back again (the decomp's windowed reswitch fix).
-// The last camera's spotlights get their master depths back and let them go, and the budget for
-// them starts over.
-// deferred: restoring the dynamic lights' dirty regions, with addDynamicLight
+// The dynamic lights and the last camera's spotlights get their master depths back, the
+// spotlights let theirs go, and the budget for them starts over.
 // The actors' backgrounds are lit white, and black while the depths are taken, until the lit
 // frame, and their colours are over the light without their normals until it is drawn; no
 // light is gathered until the camera's are.
-// deferred: no corona globes gathered yet, the coronas kept for the same camera (the decomp's
-//   windowed reswitch fix), with addCoronaGlobe and addQueuedCoronaGlobe
+// Another camera forgets the globes added and queued; the same one keeps them (the decomp's
+// windowed reswitch fix).
 // The original also reset the raytrace's drawing mode, which only the editor changes.
 // Still water is drawn after the geometry in hardware, and into the lit frame after the actors.
 // Each shown spotlight keeps its map as master depths, which the actors' backgrounds are drawn
@@ -351,6 +350,9 @@ void CDemonSet::setCameraView(int index) {
         common::displayErrorAndQuit(
             std::format("CDemonSet::setCameraView - invalid index: {}", index));
     }
+    for (CDemonLight *light : dynamic_lights_) {
+        light->restoreDirtyRegions();
+    }
     for (const SShownSpotlight &shown : spotlights_) {
         shown.light->restoreDirtyRegions();
     }
@@ -365,6 +367,8 @@ void CDemonSet::setCameraView(int index) {
     if (index != selected_camera_index_) {
         previous_best_camera_timer_ = kPreviousBestHold;
         previous_best_camera_index_ = selected_camera_index_;
+        corona_globes_.clear();
+        queued_corona_globes_.clear();
     }
     selected_camera_index_ = index;
     for (CDemonActor *actor : actors_) {

@@ -10,6 +10,7 @@
 #include "core/dcamera/demoncamera.h"
 #include "core/dcamera/fog.h"
 #include "core/dfilter/filtercache.h"
+#include "core/dglobe/demonglobe.h"
 #include "core/dlight/demonlight.h"
 #include "core/dlight/lightglow.h"
 #include "core/dlight/lightmappixel.h"
@@ -47,6 +48,10 @@
 
 namespace nocturne::core {
 namespace {
+
+const common::CMatrix3x3f kUnturned{.m = {common::CVector3f{.x = 1.0F},
+                                          common::CVector3f{.y = 1.0F},
+                                          common::CVector3f{.z = 1.0F}}};
 
 class CDemonSetSceneTest : public engine::CDemonRendererFixture {
 protected:
@@ -414,6 +419,292 @@ TEST_F(CDemonSetSpotlightActorTest, TheMapsGetTheirMasterDepthsBack) {
               mapSize() + master(2).getShadowDepthBuffer().size() + 16);
 }
 
+// The same set with the flashlight to add as a dynamic light, and a light more.
+class CDemonSetDynamicLightTest : public CDemonSetSpotlightActorTest {
+protected:
+    CDemonSetDynamicLightTest() {
+        flashlight().init();
+        extra_.init();
+        drawing_.onRenderOpaque([this] {
+            drawn_in_.push_back(set_parts_.tables.scene_camera);
+            return 1;
+        });
+    }
+
+    [[nodiscard]] CDemonLight &flashlight() const {
+        return *set_parts_.flashlight;
+    }
+
+    CDemonLight extra_{
+        set_parts_.light_parts.owners(screen_, special_, demon_renderer_, dosio_, matrix_, two_d_),
+        CSetParts::kFlashlightSize, CSetParts::kFlashlightSize};
+    std::vector<const CDemonCamera *> drawn_in_;
+};
+
+// A light that is on is added once, one that is off not at all; a fifth is fatal.
+TEST_F(CDemonSetDynamicLightTest, ALightThatIsOnIsAddedOnce) {
+    EXPECT_EQ(&set_.getFlashlight(), &flashlight());
+    set_.addDynamicLight(flashlight());
+    set_.addDynamicLight(flashlight());
+    master(1).setLightEnabled(false);
+    set_.addDynamicLight(master(1));
+    EXPECT_THAT(set_.getDynamicLights(), ::testing::ElementsAre(&flashlight()));
+    master(1).setLightEnabled(true);
+    for (std::size_t index = 0; index < 3; ++index) {
+        set_.addDynamicLight(master(index));
+    }
+    EXPECT_EQ(set_.getDynamicLights().size(), CDemonSet::kMaxDynamicLights);
+    EXPECT_THAT([this] { set_.addDynamicLight(extra_); },
+                ::testing::ThrowsMessage<common::CFatalError>(
+                    ::testing::StrEq("Too many dynamic lights!")));
+}
+
+// The list starts over as the actors process, with time or without, and with the scene's lights.
+TEST_F(CDemonSetDynamicLightTest, TheDynamicLightsStartOverEachFrame) {
+    set_.addDynamicLight(flashlight());
+    set_.processActors();
+    EXPECT_TRUE(set_.getDynamicLights().empty());
+    set_.addDynamicLight(flashlight());
+    set_.clearLights();
+    EXPECT_TRUE(set_.getDynamicLights().empty());
+}
+
+// Showing a camera forgets what was drawn into a dynamic light's map, as the map is cleared each
+// time it is drawn.
+TEST_F(CDemonSetDynamicLightTest, ShowingACameraForgetsWhatADynamicLightsMapWasDrawnOver) {
+    set_.addDynamicLight(flashlight());
+    flashlight().pushRect({.x_min = 1, .x_max = 2, .y_min = 1, .y_max = 2});
+    set_.setCameraView(0);
+    EXPECT_TRUE(flashlight().getDirtyRects().empty());
+}
+
+// While shadows are on, each dynamic light that is on has the actors drawn into its map before
+// the spotlights do, keeping its reach; one not antialiased has its map cleared but nothing drawn
+// into it, and one that is off is passed over.
+TEST_F(CDemonSetDynamicLightTest, EachDynamicLightHasTheActorsDrawnIntoItsMap) {
+    set_.setCameraView(0);
+    set_.addDynamicLight(flashlight());
+    flashlight().setMaxDistance(40.0F);
+    drawn_in_.clear();
+    set_.renderStaticLights();
+    EXPECT_EQ(drawn_in_, (std::vector<const CDemonCamera *>{&flashlight(), &master(0)}));
+    EXPECT_EQ(flashlight().getMaxDistance(), 40.0F);
+    EXPECT_FALSE(flashlight().isSceneOpen());
+    flashlight().setAntialiasingEnabled(false);
+    drawn_in_.clear();
+    set_.renderStaticLights();
+    EXPECT_EQ(drawn_in_, std::vector<const CDemonCamera *>{&master(0)});
+    flashlight().setLightEnabled(false);
+    flashlight().setAntialiasingEnabled(true);
+    drawn_in_.clear();
+    set_.renderStaticLights();
+    EXPECT_EQ(drawn_in_, std::vector<const CDemonCamera *>{&master(0)});
+}
+
+// With a dynamic light added, an actor due only in its pass is listed.
+TEST_F(CDemonSetDynamicLightTest, AnActorDueInTheDynamicLightsPassIsListedWhileOneIsAdded) {
+    for (CTestActor *actor : {&drawing_, &empty_}) {
+        SDrawnTransform drawn = actor->getDrawnTransform();
+        drawn.dirty_flags = 0;
+        actor->setDrawnTransform(drawn);
+    }
+    SDrawnTransform due = drawing_.getDrawnTransform();
+    due.dirty_flags = SDrawnTransform::kDynamicLightPass;
+    drawing_.setDrawnTransform(due);
+    set_.buildDisplayList(0);
+    EXPECT_TRUE(set_.getSortedRenderActors().empty());
+    set_.addDynamicLight(flashlight());
+    set_.buildDisplayList(0);
+    EXPECT_THAT(set_.getSortedRenderActors(), ::testing::ElementsAre(&drawing_));
+}
+
+// A dynamic light that is on lights what it reaches along with the spotlights: every one when
+// every light is due, or those whose view takes in the box. Here the lamp, shown as a spotlight,
+// is added too, so lights the point twice.
+TEST_F(CDemonSetDynamicLightTest, ADynamicLightLightsWhatItReaches) {
+    set_.setCameraView(0);
+    master(2).setLightEnabled(false);
+    // A point the lamp lights, searched for around it in steps of 10 world units.
+    const std::optional<common::CVector3i> normal;
+    common::CVector3i point;
+    int once = 0;
+    constexpr int kStep = 10 * 256;
+    set_.setLightingParameters(std::nullopt);
+    for (int x = -10; x <= 10 && once == 0; ++x) {
+        for (int y = -10; y <= 10 && once == 0; ++y) {
+            for (int z = -10; z <= 10 && once == 0; ++z) {
+                point = {.x = x * kStep, .y = y * kStep, .z = z * kStep};
+                once = set_.calculateSpatialLighting(point, normal);
+            }
+        }
+    }
+    ASSERT_GT(once, 0);
+    set_.addDynamicLight(master(0));
+    set_.setLightingParameters(std::nullopt);
+    const int lit = set_.calculateSpatialLighting(point, normal);
+    EXPECT_EQ(lit, 2 * once);
+    const auto referenceAt = [](float z) {
+        return CDemonSet::SLightingReference{.position = {.x = 1.0F, .y = 2.0F, .z = z},
+                                             .orientation = {},
+                                             .box = {.min = {.x = -1.0F, .y = -1.0F, .z = -1.0F},
+                                                     .max = {.x = 1.0F, .y = 1.0F, .z = 1.0F}},
+                                             .rotation_matrix = kUnturned};
+    };
+    for (const float z : {-1000.0F, -100.0F, -10.0F, 10.0F, 100.0F, 1000.0F}) {
+        const CDemonSet::SLightingReference reference = referenceAt(z);
+        const bool sees = master(0).isBoundingBoxVisible(reference.position, reference.orientation,
+                                                         reference.box);
+        set_.setLightingParameters(reference);
+        EXPECT_EQ(set_.calculateSpatialLighting(point, normal), sees ? lit : 0) << z;
+    }
+    master(0).setLightEnabled(false);
+    set_.setLightingParameters(std::nullopt);
+    EXPECT_EQ(set_.calculateSpatialLighting(point, normal), 0);
+    for (const float z : {-10.0F, 10.0F}) {
+        set_.setLightingParameters(referenceAt(z));
+        EXPECT_EQ(set_.calculateSpatialLighting(point, normal), 0) << z;
+    }
+}
+
+// A scene's coronas take each dynamic light's beam, of one that is on and antialiased: having
+// drawn it, a still fog is copied over the display again at the next scene.
+TEST_F(CDemonSetDynamicLightTest, TheSceneDrawsTheCoronaOfEachDynamicLightOnAndAntialiased) {
+    set_.setCameraView(0);
+    SCameraTables &tables = set_parts_.tables;
+    tables.fog_plane_count = 1;
+    std::ranges::fill(std::span(tables.fog_planes).first(SCameraTables::kFogPlaneSize), 7);
+    set_.addDynamicLight(master(0));
+    const auto copiedAfter = [this, &tables] {
+        set_.renderScene();
+        std::ranges::fill(tables.fog_mix, 0);
+        set_.renderScene();
+        return tables.fog_mix[0] == 7;
+    };
+    master(0).setAntialiasingEnabled(false);
+    EXPECT_FALSE(copiedAfter());
+    master(0).setAntialiasingEnabled(true);
+    EXPECT_TRUE(copiedAfter());
+    master(0).setLightEnabled(false);
+    EXPECT_FALSE(copiedAfter());
+}
+
+// The same set with globes of radius 2 and half a light, and the master lights off.
+class CDemonSetGlobeTest : public CDemonSetDynamicLightTest {
+protected:
+    static constexpr int kHalfLight = 0x8000;
+
+    CDemonSetGlobeTest() {
+        for (CDemonGlobe &globe : globes_) {
+            globe.setIntensityMultiplier(kHalfLight);
+            globe.precomputeAttenuation(2.0F);
+        }
+        for (std::size_t index = 0; index < 3; ++index) {
+            master(index).setLightEnabled(false);
+        }
+    }
+
+    // A box of 1 about the place, unturned.
+    [[nodiscard]] static CDemonSet::SLightingReference boxAt(const common::CVector3f &position) {
+        return {.position = position,
+                .orientation = {},
+                .box = {.min = {.x = -1.0F, .y = -1.0F, .z = -1.0F},
+                        .max = {.x = 1.0F, .y = 1.0F, .z = 1.0F}},
+                .rotation_matrix = kUnturned};
+    }
+
+    std::array<CDemonGlobe, CDemonSet::kMaxCoronaGlobes + 1> globes_;
+};
+
+// A globe whose 24.8 radius passes 255 is added, up to a hundred; one of 255 is not.
+TEST_F(CDemonSetGlobeTest, AGlobeOfEnoughRadiusIsAddedUpToAHundred) {
+    CDemonGlobe small;
+    small.precomputeAttenuation(255.0F / 256.0F);
+    set_.addCoronaGlobe(small);
+    EXPECT_TRUE(set_.getCoronaGlobes().empty());
+    for (CDemonGlobe &globe : globes_) {
+        set_.addCoronaGlobe(globe);
+    }
+    ASSERT_EQ(set_.getCoronaGlobes().size(), CDemonSet::kMaxCoronaGlobes);
+    EXPECT_EQ(set_.getCoronaGlobes().back(), &globes_[CDemonSet::kMaxCoronaGlobes - 1]);
+}
+
+// Any globe is queued, up to a hundred.
+TEST_F(CDemonSetGlobeTest, AGlobeIsQueuedUpToAHundred) {
+    CDemonGlobe small;
+    set_.addQueuedCoronaGlobe(small);
+    for (CDemonGlobe &globe : globes_) {
+        set_.addQueuedCoronaGlobe(globe);
+    }
+    ASSERT_EQ(set_.getQueuedCoronaGlobes().size(), CDemonSet::kMaxCoronaGlobes);
+    EXPECT_EQ(set_.getQueuedCoronaGlobes().front(), &small);
+}
+
+// The globes added start over as the actors process; another camera forgets those added and
+// queued, the same one keeps them, and the scene's lights going forget every globe.
+TEST_F(CDemonSetGlobeTest, TheGlobesStartOverWithTheActorsAndAnotherCamera) {
+    set_.addCoronaGlobe(globes_[0]);
+    set_.processActors();
+    EXPECT_TRUE(set_.getCoronaGlobes().empty());
+    set_.addCoronaGlobe(globes_[0]);
+    set_.addQueuedCoronaGlobe(globes_[1]);
+    set_.setCameraView(0);
+    EXPECT_TRUE(set_.getCoronaGlobes().empty());
+    EXPECT_TRUE(set_.getQueuedCoronaGlobes().empty());
+    set_.addCoronaGlobe(globes_[0]);
+    set_.addQueuedCoronaGlobe(globes_[1]);
+    set_.setCameraView(0);
+    EXPECT_THAT(set_.getCoronaGlobes(), ::testing::ElementsAre(globes_.data()));
+    EXPECT_THAT(set_.getQueuedCoronaGlobes(), ::testing::ElementsAre(&globes_[1]));
+    set_.renderScene();
+    ASSERT_THAT(set_.getVisibleCoronaGlobes(), ::testing::ElementsAre(&globes_[1]));
+    set_.clearLights();
+    EXPECT_TRUE(set_.getCoronaGlobes().empty());
+    EXPECT_TRUE(set_.getVisibleCoronaGlobes().empty());
+}
+
+// The coronas take up the queued globes, which then light the frames after; with shadows off,
+// once the camera's first scene has drawn them, the queue waits.
+TEST_F(CDemonSetGlobeTest, TheCoronasTakeUpTheQueuedGlobes) {
+    set_.setCameraView(0);
+    CGame &game = set_parts_.classes.getGame();
+    game.shadow_flag = 0;
+    set_.addCoronaGlobe(globes_[2]);
+    set_.addQueuedCoronaGlobe(globes_[0]);
+    set_.renderScene();
+    EXPECT_THAT(set_.getVisibleCoronaGlobes(), ::testing::ElementsAre(globes_.data()));
+    EXPECT_TRUE(set_.getQueuedCoronaGlobes().empty());
+    set_.addQueuedCoronaGlobe(globes_[1]);
+    set_.renderScene();
+    EXPECT_THAT(set_.getVisibleCoronaGlobes(), ::testing::ElementsAre(globes_.data()));
+    EXPECT_THAT(set_.getQueuedCoronaGlobes(), ::testing::ElementsAre(&globes_[1]));
+    game.shadow_flag = 1;
+    set_.renderScene();
+    EXPECT_THAT(set_.getVisibleCoronaGlobes(), ::testing::ElementsAre(&globes_[1]));
+}
+
+// A globe added lights what it reaches: every point when every light is due, or a box its ball
+// takes in. The queued globes the coronas took up light only a box.
+TEST_F(CDemonSetGlobeTest, AGlobeLightsWhatItReaches) {
+    set_.setCameraView(0);
+    const common::CVector3f at{.x = 30.0F, .y = 5.0F, .z = -20.0F};
+    const common::CVector3i point{.x = 30 * 256, .y = 5 * 256, .z = -20 * 256};
+    globes_[0].setPosition(at);
+    globes_[1].setPosition(at);
+    set_.addCoronaGlobe(globes_[0]);
+    set_.setLightingParameters(std::nullopt);
+    EXPECT_EQ(set_.calculateSpatialLighting(point, std::nullopt), kHalfLight);
+    set_.setLightingParameters(boxAt(at));
+    EXPECT_EQ(set_.calculateSpatialLighting(point, std::nullopt), kHalfLight);
+    set_.setLightingParameters(boxAt({.x = 40.0F, .y = 5.0F, .z = -20.0F}));
+    EXPECT_EQ(set_.calculateSpatialLighting(point, std::nullopt), 0);
+    set_.addQueuedCoronaGlobe(globes_[1]);
+    set_.renderScene();
+    set_.setLightingParameters(std::nullopt);
+    EXPECT_EQ(set_.calculateSpatialLighting(point, std::nullopt), kHalfLight);
+    set_.setLightingParameters(boxAt(at));
+    EXPECT_EQ(set_.calculateSpatialLighting(point, std::nullopt), 2 * kHalfLight);
+}
+
 // Shown before its master lights are made, a set shows no spotlight and leaves them alone.
 TEST_F(CDemonSetInitSceneTest, ASetWithoutMasterLightsShowsNoSpotlight) {
     std::string text = lightText("Lamp", 0);
@@ -532,10 +823,6 @@ TEST_F(CDemonSetAssetsTest, AMissingWaterFrameIsFatal) {
                 ThrowsMessage<common::CFatalError>(::testing::StartsWith(
                     "CTextureCache::load - Bad texture length : WATER15.RAW")));
 }
-
-const common::CMatrix3x3f kUnturned{.m = {common::CVector3f{.x = 1.0F},
-                                          common::CVector3f{.y = 1.0F},
-                                          common::CVector3f{.z = 1.0F}}};
 
 // A point lit is lit by the shown spotlights that are on, gathered once for what is lit: with no
 // reference every one, and for one those that see its box.

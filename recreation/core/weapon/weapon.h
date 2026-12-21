@@ -4,6 +4,7 @@
 #include "core/actor/demonactor.h"
 #include "core/ammo/ammotype.h"
 #include "core/box/box.h"
+#include "core/dglobe/demonglobe.h"
 #include "core/dmodel/keyframedmodelinstance.h"
 #include "core/fwd.h"
 #include "core/weapon/weaponstate.h"
@@ -43,11 +44,15 @@ public:
     void archive(CActorArchive &actor_archive) override;
     virtual void onFired();
     virtual void setWeaponState(int weapon_state);
+    // Where its shots leave from, in its own space: its model's top front.
     virtual common::CVector3f *getMuzzlePoint(common::CVector3f *out_point);
     virtual int fire();
     virtual int isReadyToFire();
     virtual float getDamage();
     virtual void renderAimBeam();
+    // The flashlight on, at its muzzle, aimed along it tipped down a little, reaching the game's
+    // flashlight range, its beam's intensity from its carrier's battery: dimming below a charge
+    // of 15 when a hero carries it. While the local hero's flashlight is on, its lens globe glows.
     virtual void updateLighting();
 
     [[nodiscard]] const CKeyFramedModelInstance &getModel() const;
@@ -62,6 +67,8 @@ public:
     [[nodiscard]] float getWeight() const;
     // Whether the hero's flashlight can be lit on it.
     [[nodiscard]] bool canAttachLight() const;
+    // The glow at its muzzle while it carries the lit flashlight.
+    [[nodiscard]] const CDemonGlobe &getLensGlobe() const;
 
 protected:
     void setModelName(std::string_view filename);
@@ -77,8 +84,10 @@ private:
     // Put into the physics where the model's first frame sits.
     void setupPhysicsBox();
 
+    CActor &classes_;
     CKeyFramedModelInstance model_;
     CBox physics_box_;
+    CDemonGlobe lens_globe_;
     float weight_ = kDefaultWeight;
     bool can_attach_light_ = true;
     CDemonActor *carried_by_actor_ = nullptr;

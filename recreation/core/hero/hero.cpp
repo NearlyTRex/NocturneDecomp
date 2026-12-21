@@ -246,6 +246,10 @@ CInventory &CHero::getInventory() {
     return inventory_;
 }
 
+bool CHero::isFlashlightOn() const {
+    return false;
+}
+
 SPlayerInput &CHero::getPlayerInput() {
     return player_input_;
 }

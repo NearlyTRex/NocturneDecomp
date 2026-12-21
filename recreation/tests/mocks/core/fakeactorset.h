@@ -14,6 +14,7 @@
 #include <deque>
 #include <optional>
 #include <span>
+#include <stdexcept>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -211,6 +212,45 @@ public:
         spatial_level_ = level;
     }
 
+    // The light given; without one it is an error.
+    [[nodiscard]] CDemonLight &getFlashlight() const override {
+        if (flashlight_ == nullptr) {
+            throw std::logic_error("CFakeActorSet::getFlashlight - no flashlight given");
+        }
+        return *flashlight_;
+    }
+
+    void setFlashlight(CDemonLight &flashlight) {
+        flashlight_ = &flashlight;
+    }
+
+    // Each light added in turn, as many times as it was added.
+    void addDynamicLight(CDemonLight &light) override {
+        dynamic_lights_.push_back(&light);
+    }
+
+    [[nodiscard]] const std::vector<CDemonLight *> &getDynamicLights() const {
+        return dynamic_lights_;
+    }
+
+    // Each globe added in turn, as many times as it was added.
+    void addCoronaGlobe(CDemonGlobe &globe) override {
+        corona_globes_.push_back(&globe);
+    }
+
+    [[nodiscard]] const std::vector<CDemonGlobe *> &getCoronaGlobes() const {
+        return corona_globes_;
+    }
+
+    // Each globe queued in turn, as many times as it was queued.
+    void addQueuedCoronaGlobe(CDemonGlobe &globe) override {
+        queued_corona_globes_.push_back(&globe);
+    }
+
+    [[nodiscard]] const std::vector<CDemonGlobe *> &getQueuedCoronaGlobes() const {
+        return queued_corona_globes_;
+    }
+
     struct SLitPoint {
         common::CVector3i world_position;
         std::optional<common::CVector3i> surface_normal;
@@ -358,6 +398,10 @@ private:
     SFog active_fog_ = fogAt(SFog::kDefaultTemperature);
     int spatial_level_ = 0;
     std::vector<SLitPoint> lit_points_;
+    CDemonLight *flashlight_ = nullptr;
+    std::vector<CDemonLight *> dynamic_lights_;
+    std::vector<CDemonGlobe *> corona_globes_;
+    std::vector<CDemonGlobe *> queued_corona_globes_;
     int ray_state_depth_ = 0;
     std::vector<CDemonActor *> ignored_;
     int collisions_enabled_ = 0;

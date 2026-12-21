@@ -86,7 +86,7 @@ TEST(CDemonCamera, PublicInterface) {
     static_assert(
         std::is_same_v<decltype(&CDemonCamera::precomputeNormals), void (CDemonCamera::*)()>);
     static_assert(std::is_same_v<decltype(&CDemonCamera::renderLightCoronas),
-                                 void (CDemonCamera::*)(CDemonLight *)>);
+                                 void (CDemonCamera::*)(CDemonLight &)>);
     static_assert(std::is_same_v<decltype(&CDemonCamera::addLightmapToCorona),
                                  void (CDemonCamera::*)(const CDemonLight &)>);
     static_assert(std::is_same_v<decltype(&CDemonCamera::isCoronaSufficientlyVisible),
@@ -97,7 +97,7 @@ TEST(CDemonCamera, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CDemonCamera::lockAndRenderToBuffer),
                                  void (CDemonCamera::*)(int)>);
     static_assert(std::is_same_v<decltype(&CDemonCamera::renderGlobeCoronas),
-                                 void (CDemonCamera::*)(CDemonGlobe *, int)>);
+                                 void (CDemonCamera::*)(const CDemonGlobe &, bool)>);
     static_assert(std::is_same_v<decltype(&CDemonCamera::isSphereVisible),
                                  int (CDemonCamera::*)(common::CVector3f *, float)>);
     static_assert(
@@ -821,6 +821,43 @@ TEST_F(CDemonCameraCompositeTest, ASixteenBitScreenAtAScaleOfTwoSharesTheDisplay
     blendHalfLightRow16Odd(odd, backdropRow(5), displayRow(light, 2), displayRow(light, 3),
                            displayRow(tables_.fog_mix, 2), look(), masks_);
     EXPECT_THAT(screenRow16(5), ::testing::ElementsAreArray(odd));
+}
+
+// After its row, each backdrop edge's pixel is blended again by its display pixel's light and fog,
+// without the row's dither; the rest of the row is as the row's blend left it.
+TEST_F(CDemonCameraCompositeTest, EachEdgesPixelIsLitByTheDisplayPixelItTakes) {
+    for (const int bits : {32, 16}) {
+        frame(480, bits);
+        for (std::size_t at = 0; at < tables_.corona_light.size(); ++at) {
+            tables_.corona_light[at] = static_cast<std::uint8_t>(at * 7);
+        }
+        tables_.backdrop_edges[0] = {.x = 101, .y = 51, .offset = 1};
+        tables_.backdrop_edges[1] = {.x = 103, .y = 51, .offset = -320};
+        tables_.backdrop_edges[2] = {.x = 7, .y = 52, .offset = -1};
+        tables_.backdrop_edge_count = 3;
+        camera_.lockAndRenderToBuffer(0);
+        const std::vector<std::uint8_t> &light = tables_.blurred_light;
+        const auto expected = [&](std::size_t x, std::size_t y, std::size_t at) -> std::uint32_t {
+            const std::uint32_t backdrop = backdropRow(y)[x];
+            if (bits == 16) {
+                return blendLightPixel16(backdrop, light[at], tables_.fog_mix[at], look(), masks_);
+            }
+            return blendLightPixel32(backdrop, light[at], tables_.fog_mix[at], look());
+        };
+        const auto shown = [&](std::size_t x, std::size_t y) -> std::uint32_t {
+            return bits == 16 ? screenRow16(y)[x] : screenRow(y)[x];
+        };
+        EXPECT_EQ(shown(101, 51), expected(101, 51, (25 * 320) + 51));
+        EXPECT_EQ(shown(103, 51), expected(103, 51, (24 * 320) + 51));
+        EXPECT_EQ(shown(7, 52), expected(7, 52, (26 * 320) + 2));
+        std::vector<std::uint32_t> row(width_);
+        blendHalfLightRow32Odd(row, backdropRow(51), displayRow(light, 25), displayRow(light, 26),
+                               displayRow(tables_.fog_mix, 25), look());
+        if (bits == 32) {
+            EXPECT_EQ(shown(102, 51), row[102]);
+        }
+        tables_.backdrop_edge_count = 0;
+    }
 }
 
 // The fog drifts four planes a second, in 65536ths of a plane, past the last plane to the first.

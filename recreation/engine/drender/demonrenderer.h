@@ -116,8 +116,10 @@ public:
     // The open window's projection shaped as width by height, whatever the window's own shape,
     // as CMatrix::setProjectionAspect has it.
     void setProjectionShape(int width, int height);
-    void renderCustomScanline(platform::SMRGLHeaderPrimitive *prim,
-                              CustomScanlineFunc *scanline_renderer);
+    // A polygon facing the eye, outside the shadow pass, clipped and drawn row by row through the
+    // caller's routine, its colour ramped across and its depth taken for its reciprocal.
+    void renderCustomScanline(const platform::SMRGLHeaderPrimitive &prim,
+                              const CustomScanlineDrawer &scanline_renderer);
     void setCurrentPolygonColor(int color);
     // The active render colour from 8-bit levels: packed into the screen's channels at 32 bits,
     // 8-8-8 otherwise.

@@ -9,6 +9,7 @@
 #include "core/actor/collisiontype.h"
 #include "core/actor/demonactortype.h"
 #include "core/box/boundingbox3d.h"
+#include "core/dglobe/demonglobe.h"
 #include "core/flame/flametype.h"
 #include "engine/drender/demonrenderer.h"
 
@@ -45,7 +46,6 @@ constinit const CDemonActorType CFlame::kType =
 
 // Its animation starts at a frame drawn from the cosmetic stream, the enhanced game's fx door (the
 // decomp's NOCTURNE_AUTHENTIC_RNG).
-// deferred: drawing the globe's flicker from the cosmetic stream, with CFlame::updateGlobe
 // nocedit 0x004c9aa0
 CFlame::CFlame(CActor &classes)
     : CDemonActor(classes), classes_(classes),
@@ -163,11 +163,24 @@ bool CFlame::hasCorona() const {
     return corona_;
 }
 
+// The size's length, by the globe scalar, at the x87's precision.
+bool CFlame::queuesGlobe() const {
+    const CExtendedFloat width(flame_size_.x);
+    const CExtendedFloat height(flame_size_.y);
+    const CExtendedFloat depth(flame_size_.z);
+    return ((depth * depth) + (width * width) + (height * height)).sqrt() *
+               CExtendedFloat(globe_scalar_) >
+           CExtendedFloat(1.0);
+}
+
+const CDemonGlobe &CFlame::getGlobe() const {
+    return globe_;
+}
+
 // A lit flame, outside the shadow pass, tests its box until a backdrop has, and returns whether it
-// is visible. The original also drew the editor's selected flame's corona and drew unlit flames
-// while the mission is in the editor, which the game never is.
-// deferred: queueing the globe of a visible flame of more than unit size for its corona, with
-//   CDemonSet::addQueuedCoronaGlobe and CFlame::updateGlobe, which sets the globe up
+// is visible; a visible one whose size by its globe scalar passes one queues its globe. The
+// original also drew the editor's selected flame's corona and drew unlit flames while the mission
+// is in the editor, which the game never is.
 // deferred: each flame but the light-only one's sprite, turned to face the eye, once or, with the
 //   eye pitched past 45 degrees, three times a sixth of a turn apart, faded by the fog at its place
 //   and its type, then the candle's glow (the renderer's getCameraRotationFixed,
@@ -184,6 +197,9 @@ int CFlame::renderTransparent(const SActorRenderOwners &owners) {
     }
     if (tests_visibility_) {
         is_visible_ = renderIfBoxVisible(owners, [] {});
+    }
+    if (is_visible_ && queuesGlobe()) {
+        classes_.getSet().addQueuedCoronaGlobe(globe_);
     }
     return is_visible_ ? 1 : 0;
 }

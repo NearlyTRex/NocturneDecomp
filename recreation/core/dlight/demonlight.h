@@ -78,6 +78,8 @@ public:
     // For a circular shadow, the map's corners outside its circle at depth 0, which nothing is
     // in front of.
     void clearCircularShadowMapEdges();
+    // The beam's shape over the display into the tables' corona outline: its cone, unless the
+    // eye is inside it, which makes it the whole display, and the cap at its reach.
     void renderCoronaGeometry();
     void renderLightBloomQuad();
     void renderLightGlowSprites();
@@ -97,6 +99,10 @@ public:
 
     [[nodiscard]] bool isLightEnabled() const;
     void setLightEnabled(bool light_enabled);
+    // Whether the light's beam is sampled antialiased, and its map drawn with the scene as a
+    // dynamic light; on from the start.
+    [[nodiscard]] bool isAntialiasingEnabled() const;
+    void setAntialiasingEnabled(bool antialiasing_enabled);
     // 0 for a rectangular shadow, 1 for a circular one.
     [[nodiscard]] int getShadowBoundsMode() const;
     void setShadowBoundsMode(int shadow_bounds_mode);
@@ -143,6 +149,7 @@ private:
     std::span<const CDemonFilter> global_filters_;
     std::span<const CDemonFilter> player_filters_;
     bool light_enabled_ = true;
+    bool antialiasing_enabled_ = true;
     int shadow_bounds_mode_ = 1;
     int shadow_map_width_;
     int shadow_map_height_;

@@ -108,6 +108,8 @@ protected:
         tables.fog_color_index = {.r = kFogLevel, .g = kFogLevel, .b = kFogLevel};
         tables.lightmap_palette.at(kFogLevel) = 0x40404040U;
         tables.fog_plane_count = 1;
+        std::ranges::fill(std::span(tables.fog_planes).first(SCameraTables::kFogPlaneSize),
+                          kSceneFog);
         std::ranges::fill(tables.fog_mix, kSceneFog);
         // As the session loads them, so a frame finds them at the screen's size.
         inventory_assets_.loadAssets();
@@ -984,10 +986,17 @@ TEST_F(CGameMovieTest, TheFileItWroteIsNamedOverTheFrame) {
 
 // Each of the movie's pixels is the mean of the block of the screen's it covers: the second
 // pixel down and across, clear of the border, is the mean of the screen's 2x2 block at 2, 2,
-// whose first pixel's thicker fog paints it 0x0c0c0c.
+// whose first pixel's thicker fog, from the still fog's plane scaled to the display, paints it
+// 0x0c0c0c.
 TEST_F(CGameMovieTest, APixelIsTheMeanOfItsBlock) {
     arm();
-    set_parts_.tables.fog_mix.at((2 * SCameraTables::kFogPlaneWidth) + 2) = kSceneFog * 3;
+    const auto scaled = [](int at, int display, int plane) {
+        return static_cast<std::size_t>(at * plane / display);
+    };
+    const CDemonCamera &camera = session_.camera;
+    set_parts_.tables.fog_planes.at(
+        (scaled(2, camera.getDisplayHeight(), 240) * SCameraTables::kFogPlaneWidth) +
+        scaled(2, camera.getDisplayWidth(), 320)) = kSceneFog * 3;
     hold(EInputCodeType::DIK_LCONTROL);
     hold(EInputCodeType::DIK_V);
     game_.processFrame(session_);

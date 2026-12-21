@@ -55,11 +55,16 @@ public:
         return death_state;
     }
 
+    [[nodiscard]] bool isFlashlightOn() const override {
+        return flashlight_on;
+    }
+
     int setups = 0;
     CDemonActor *walk_target = nullptr;
     std::pair<float, float> walk_distances;
     EDeathState death_state = EDeathState::DEATH_STATE_ALIVE;
     int weapon_drawn = 0;
+    bool flashlight_on = false;
 };
 
 inline std::unique_ptr<CDemonActor> makeTestHero(CActor &classes) {

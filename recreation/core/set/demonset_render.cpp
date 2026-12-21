@@ -53,8 +53,11 @@ void markPass(CDemonActor &actor, std::uint32_t pass, bool drew) {
 // While shadows are on, each shown spotlight that is on has the actors in its view drawn into
 // its map, over what the map kept, nearest first; one that draws something there stays lit by a
 // spotlight. The original also reset the raytrace's drawing mode, which only the editor changes.
-// deferred: each dynamic light's map drawn with the set's geometry and its actors, in each mirror
-//   too, with addDynamicLight
+// First each dynamic light that is on has its map cleared outside its circle and, while it is
+// antialiased, the set's geometry out to its reach, the actors' backgrounds and every actor
+// drawn into it; its reach is put back after.
+// deferred: the gore's particles and the fire's effects drawn into each antialiased dynamic
+//   light's map, with CGore::renderParticles and CFireEffect::render
 // deferred: the gore's particles and the fire's effects drawn into each spotlight's map, with
 //   CGore::renderParticles and CFireEffect::render
 // deferred: the time it took, printed while profiling, with processHotkeys' profile mode
@@ -64,6 +67,27 @@ void markPass(CDemonActor &actor, std::uint32_t pass, bool drew) {
 void CDemonSet::renderStaticLights() {
     if (owners_.game.shadow_flag == 0) {
         return;
+    }
+    for (CDemonLight *const dynamic : dynamic_lights_) {
+        CDemonLight &light = *dynamic;
+        if (!light.isLightEnabled()) {
+            continue;
+        }
+        const float reach = light.getMaxDistance();
+        light.beginScene(0);
+        light.clearCircularShadowMapEdges();
+        if (light.isAntialiasingEnabled()) {
+            renderSceneGeometry(light.getMaxDistance(), kDrawReachedGeometry);
+            buildDisplayList(SDrawnTransform::kDynamicLightPass);
+            renderBackgroundActors(0);
+            const SActorRenderOwners render_owners = getActorRenderOwners();
+            for (CDemonActor *actor : sorted_render_actors_) {
+                static_cast<void>(actor->renderOpaque(render_owners));
+                owners_.renderer.enableFaceCapture(true);
+            }
+        }
+        light.endScene(1);
+        light.setMaxDistance(reach);
     }
     SCameraTables &tables = owners_.light_owners.camera.tables;
     for (const SShownSpotlight &shown : spotlights_) {
@@ -113,10 +137,11 @@ void CDemonSet::renderBackgroundActors(int layer_flag) {
 // deferred: the shown camera's view set up again once a mirror has marked it, with
 //   markMirrorCameraDirty's caller CGlass::shatter and restoreCameraView
 // The coronas start over while shadows are on, which the game's shadowFlag has them by default,
-// or once a camera has just been shown, each shown spotlight that is on adding its light.
-// deferred: the dynamic lights', the globes' and the queued globes' coronas drawn, in each
-//   mirror too, with renderLightCoronas, renderGlobeCoronas, addDynamicLight and
-//   addQueuedCoronaGlobe
+// or once a camera has just been shown, each shown spotlight that is on adding its light, then
+// each dynamic light's corona, of one that is on and antialiased, and the globes' coronas and the
+// queued globes'; the queued globes then light the next frames, and are taken up.
+// deferred: the coronas in each mirror, and a queued globe a mirror's reflection drew drawn there
+//   alone, with renderGlobeCoronas' forced draw
 // deferred: the pan-and-scan crop told where the script's focus actor is in the shot, the
 //   camera, the letterbox and the player's look (the decomp's widescreen_focus.h), with the
 //   crop's focus tracking (the decomp's NOCTURNE_AUTHENTIC_MENU)
@@ -158,6 +183,20 @@ void CDemonSet::renderScene(const SSceneInventory *local_inventory) {
                 camera.addLightmapToCorona(*shown.light);
             }
         }
+        for (CDemonLight *light : dynamic_lights_) {
+            if (light->isLightEnabled() && light->isAntialiasingEnabled()) {
+                camera.renderLightCoronas(*light);
+            }
+        }
+        const bool halos = owners_.game.halo_mode != EHaloMode::Off;
+        for (const CDemonGlobe *globe : corona_globes_) {
+            camera.renderGlobeCoronas(*globe, halos);
+        }
+        for (const CDemonGlobe *globe : queued_corona_globes_) {
+            camera.renderGlobeCoronas(*globe, halos);
+        }
+        visible_corona_globes_.swap(queued_corona_globes_);
+        queued_corona_globes_.clear();
     }
     camera.lockAndRenderToBuffer(owners_.game.getDeltaTimeInt());
     buildDisplayList(kScenePasses);

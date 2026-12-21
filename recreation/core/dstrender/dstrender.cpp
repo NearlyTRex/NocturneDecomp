@@ -212,6 +212,19 @@ void blendHalfLightRow16Odd(std::span<std::uint16_t> output,
     }
 }
 
+// nocedit 0x00491f90
+std::uint32_t blendLightPixel32(std::uint32_t backdrop, std::uint8_t light, std::uint8_t fog,
+                                const SLightmapLook &look) {
+    return blendPixel(backdrop, look.palette[light], getFogWeight(fog + (light >> 1U)),
+                      look.fog_color, 0);
+}
+
+// nocedit 0x004937b6
+std::uint16_t blendLightPixel16(std::uint32_t backdrop, std::uint8_t light, std::uint8_t fog,
+                                const SLightmapLook &look, const engine::SColorMasks &masks) {
+    return engine::packPixel16(blendLightPixel32(backdrop, light, fog, look), masks);
+}
+
 // The original also blurred the row's first and last pixels, reading one before the buffer and
 // one after it; the caller clears both.
 // nocedit 0x00492042

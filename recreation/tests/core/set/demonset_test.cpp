@@ -40,11 +40,11 @@ TEST(CDemonSet, PublicInterface) {
                                  void (CDemonSet::*)(const SSceneInventory *)>);
     static_assert(std::is_same_v<decltype(&CDemonSet::renderGogglesView), void (CDemonSet::*)()>);
     static_assert(
-        std::is_same_v<decltype(&CDemonSet::addDynamicLight), void (CDemonSet::*)(CDemonLight *)>);
+        std::is_same_v<decltype(&CDemonSet::addDynamicLight), void (CDemonSet::*)(CDemonLight &)>);
     static_assert(
-        std::is_same_v<decltype(&CDemonSet::addCoronaGlobe), void (CDemonSet::*)(CDemonGlobe *)>);
+        std::is_same_v<decltype(&CDemonSet::addCoronaGlobe), void (CDemonSet::*)(CDemonGlobe &)>);
     static_assert(std::is_same_v<decltype(&CDemonSet::addQueuedCoronaGlobe),
-                                 void (CDemonSet::*)(CDemonGlobe *)>);
+                                 void (CDemonSet::*)(CDemonGlobe &)>);
     static_assert(
         std::is_same_v<decltype(&CDemonSet::renderLightDebugView), void (CDemonSet::*)()>);
     static_assert(std::is_same_v<decltype(&CDemonSet::clearLights), void (CDemonSet::*)()>);

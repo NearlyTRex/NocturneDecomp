@@ -1,6 +1,7 @@
 #pragma once
 
 #include "core/color3i.h"
+#include "core/dcamera/coronaoutline.h"
 #include "core/dcamera/foggrid.h"
 #include "core/fwd.h"
 #include "engine/screendevice.h"
@@ -21,8 +22,19 @@ struct SBackgroundSave {
     engine::SColorChannels channels;
 };
 
+// A frame pixel on the backdrop's depth edges, and the display pixel whose light and fog it takes
+// in place of its own, as an offset from its own, 320 a row.
+struct SBackdropEdge {
+    int x = 0;
+    int y = 0;
+    int offset = 0;
+
+    friend bool operator==(const SBackdropEdge &, const SBackdropEdge &) = default;
+};
+
 // What every camera and light draws with, which the scene camera fills.
 struct SCameraTables {
+    static constexpr std::size_t kMaxBackdropEdges = 10000;
     static constexpr std::size_t kLookupSize = 64;
     static constexpr int kDefaultFogColorIndex = 0x40;
     static constexpr std::size_t kFogPlaneWidth = 320;
@@ -52,6 +64,13 @@ struct SCameraTables {
     std::vector<std::uint8_t> corona_light = std::vector<std::uint8_t>(kFogPlaneSize);
     std::vector<std::uint8_t> blurred_light =
         std::vector<std::uint8_t>(kFogPlaneSize + kFogPlaneWidth);
+    // The shape of the corona being drawn.
+    SCoronaOutline corona_outline;
+    // The pixels on the shown camera's backdrop's depth edges, row by row, the first
+    // backdrop_edge_count of them. A pixel's search for its offset starts from what its entry
+    // last held.
+    std::vector<SBackdropEdge> backdrop_edges = std::vector<SBackdropEdge>(kMaxBackdropEdges);
+    std::size_t backdrop_edge_count = 0;
     // The texture the backdrop's image is copied into for the hardware renderer.
     platform::SMRGLTextureBasic backdrop_texture{.texture_name = "BACKGND.RAW"};
     // Each light-map level after gamma, the level repeated in all four bytes.

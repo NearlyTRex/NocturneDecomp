@@ -8,8 +8,6 @@
 
 namespace nocturne::engine {
 
-using CustomScanlineFunc = void(int, SSoftwareEdge *, SSoftwareEdge *);
-
 // The shadow pass's row: depth as 16-bit pixels into the screen rows, each shifted down by 8 and
 // kept where it is nearer, up to but not including the further right edge.
 void drawShadowDepthRow(const SSoftwareEdge &left_edge, const SSoftwareEdge &right_edge,

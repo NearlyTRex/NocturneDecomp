@@ -145,6 +145,7 @@ TEST(CHero, AHeroIsSteeredByTheGameToKillUntilToldOtherwise) {
     EXPECT_EQ(hero.getHealthBarMode(), EHealthBarMode::kWhenHurt);
     EXPECT_EQ(hero.getObjectToPickUp(), nullptr);
     EXPECT_EQ(hero.getPushedObject(), nullptr);
+    EXPECT_FALSE(hero.isFlashlightOn());
 }
 
 TEST(CHero, AHeroLooksForItsGroundSixTenthsAboutAndIsAlwaysNearAHero) {
