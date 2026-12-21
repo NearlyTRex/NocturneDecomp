@@ -1,10 +1,13 @@
 #include "common/error/error.h"
 #include "common/text/scanformat.h"
+#include "core/charactr/character.h"
+#include "core/charactr/deathstate.h"
 #include "core/game/game.h"
 #include "core/mission/demonmission.h"
 #include "core/script/commandchecks.h"
 #include "core/script/script.h"
 #include "core/script/script_functions.h"
+#include "core/sound/sound.h"
 #include "engine/package/gamecontent.h"
 #include "shape/edittool/editortools.h"
 
@@ -36,8 +39,8 @@ constexpr int kMaxSkipSteps = 300;
 // frame's time, the run ending once none is left.
 // deferred: a step at a time in script debug, the script stopping after each, with the script
 //   debug keys
-// A command in the run that takes the heroes' controls is noted for the play loop.
-// deferred: the line cut off once its speaker is dead, with setSpeaker
+// A command in the run that takes the heroes' controls is noted for the play loop. A speaker that
+// is dying or dead has its line's sound killed, its caption left to run out.
 // dropped: getGameDeltaTime, which only read the game's delta time, CGame::getDeltaTimeFloat here
 // nocedit 0x00559960
 // bw1 0x005437f0
@@ -52,6 +55,13 @@ void CScript::process() {
     if (owners_.game.skipping_cinematic) {
         state_ = EState::Running;
     }
+    runFrame();
+    if (speaker_ != nullptr && speaker_->getDeathState() != EDeathState::DEATH_STATE_ALIVE) {
+        owners_.sound.killSound(line_sound_);
+    }
+}
+
+void CScript::runFrame() {
     float time_remaining = owners_.game.getDeltaTimeFloat();
     const int max_steps =
         owners_.game.getContent().script.value_or(engine::SScriptRun{}).steps_per_frame;
@@ -80,16 +90,15 @@ void CScript::process() {
     }
 }
 
-// The wait's timer is run out. The speaker isn't kept yet, so it is only the line that goes.
-// deferred: the speaker forgotten, and the line's sound's time cleared, with setSpeaker and
-//   startDialogLine
+// The wait's timer and the line's length are run out, so a say holding on its line ends at once.
 // nocedit 0x005602b0
 // bw1 0x0054ae10
 // bw2 0x00529b00
 // bw3 0x00530500
 void CScript::resetDialogState() {
+    setSpeaker(speaker_);
     wait_timer_ = 0.0F;
-    current_message_.clear();
+    line_length_ = 0.0F;
 }
 
 // The original reported the line after the last step, past the script's end after an overrun;

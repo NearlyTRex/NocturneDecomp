@@ -8,6 +8,7 @@
 #include "core/npc/npc.h"
 #include "core/platfrm/platform.h"
 #include "core/skeleton/deformablemodelinstance.h"
+#include "engine/console/console.h"
 #include "tests/mocks/core/clothfixture.h"
 #include "tests/mocks/core/drawncharacterfixture.h"
 #include "tests/mocks/core/notportedcalls.h"
@@ -19,6 +20,7 @@
 #include <gtest/gtest.h>
 
 #include <array>
+#include <span>
 #include <string_view>
 
 namespace nocturne::core {
@@ -34,9 +36,9 @@ protected:
     static constexpr auto kMotions =
         std::to_array<std::string_view>({"stand", "walk", "die_front", "Dead"});
 
-    CNPCProcessTest() {
+    explicit CNPCProcessTest(std::span<const std::string_view> motions = kMotions) {
         first_motion_in_state_zero_ = true;
-        givenDrawableModel("priest.dfm", {}, kMotions);
+        givenDrawableModel("priest.dfm", {}, motions);
         character_.setup();
         game_parts_.getGame().slamDT(kFrame);
         actor_set_.setGround(0.0F, nullptr, {.y = 1.0F});
@@ -165,6 +167,51 @@ TEST_F(CNPCProcessTest, ADeadNPCThatLeftItsBloodPoolLeavesNoOther) {
     character_.setLifecycleState(EActorLifecycleState::kCreated);
     character_.process(kShortStep);
     EXPECT_EQ(character_.getDeathState(), EDeathState::DEATH_STATE_DEAD);
+}
+
+// The same NPC, with a target 10 ahead it is given to walk to, and no hero near.
+class CNPCWalkTest : public CNPCProcessTest {
+protected:
+    using CNPCProcessTest::CNPCProcessTest;
+
+    // Its state once it has set off from the motion for a walk to within least of the target,
+    // hurrying further off than most, the target at the height.
+    int walkTo(float height, float least, float most, std::string_view from) {
+        character_.setActorName("Colonel");
+        hero_.setLocation({.position = {.x = 1000.0F}});
+        target_.setActorName("Target");
+        play(from);
+        target_.setLocation({.position = {.y = height, .z = 10.0F}});
+        character_.setWalkTarget(&target_, least, most);
+        character_.process(kShortStep);
+        return character_.getModel().getStateIndex();
+    }
+
+    CTestHero target_{classes_};
+};
+
+// The NPC with a run as well, after its other motions.
+class CNPCRunningWalkTest : public CNPCWalkTest {
+protected:
+    static constexpr auto kRunningMotions =
+        std::to_array<std::string_view>({"stand", "walk", "die_front", "Dead", "run"});
+    static constexpr int kRun = 4;
+
+    CNPCRunningWalkTest() : CNPCWalkTest(kRunningMotions) {}
+};
+
+// On a walk it walks or stands as it goes, walking where it would run, as it has no run, and
+// stands with no way, noting it on the console; with no hero near, its walk keeps it going.
+TEST_F(CNPCWalkTest, OnAWalkItWalksOrStandsAsItGoes) {
+    EXPECT_EQ(walkTo(0.0F, 1.0F, 20.0F, "stand"), 1);
+    EXPECT_EQ(walkTo(0.0F, 20.0F, 30.0F, "walk"), 0);
+    EXPECT_EQ(walkTo(0.0F, 1.0F, 2.0F, "stand"), 1);
+    EXPECT_EQ(walkTo(30.0F, 1.0F, 20.0F, "walk"), 0);
+    EXPECT_EQ(game_parts_.getConsole().getRow(1), "Colonel confused while walking to scriptDest!");
+}
+
+TEST_F(CNPCRunningWalkTest, FallingBehindItRuns) {
+    EXPECT_EQ(walkTo(0.0F, 1.0F, 2.0F, "stand"), kRun);
 }
 
 // Carrying something, it can't be posed yet.

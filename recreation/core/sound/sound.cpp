@@ -648,6 +648,14 @@ std::uint32_t CSound::playSound(std::string_view sound_name) {
                            sound::kSfxNonPositional);
 }
 
+std::uint32_t CSound::playDialogSound(std::string_view sound_name) {
+    sound_main_.pushSfxOptions();
+    sound_main_.setNextSfxChannel(kDialogChannel);
+    const std::uint32_t handle = playSound(sound_name);
+    sound_main_.popSfxOptions();
+    return handle;
+}
+
 // nocedit 0x005b3a70
 // nocturne 0x0052ea90
 // bw1 0x0057d8d0

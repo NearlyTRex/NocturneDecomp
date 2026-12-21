@@ -35,7 +35,6 @@ ScriptCheckResult checkSetActorVariable(CScript &script, SScriptStatement &state
 ScriptCheckResult checkSetCharacterHealth(CScript &script, SScriptStatement &statement);
 ScriptCheckResult checkSetFocusActor(CScript &script, SScriptStatement &statement);
 ScriptCheckResult checkSetHeroTask(CScript &script, SScriptStatement &statement);
-ScriptCheckResult checkSetSpeaker(CScript &script, SScriptStatement &statement);
 ScriptCheckResult checkSetVictim(CScript &script, SScriptStatement &statement);
 ScriptCheckResult checkSnapToFace(CScript &script, SScriptStatement &statement);
 ScriptCheckResult checkTurnToFace(CScript &script, SScriptStatement &statement);

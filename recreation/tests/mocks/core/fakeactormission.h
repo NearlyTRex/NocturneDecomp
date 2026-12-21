@@ -32,6 +32,15 @@ public:
         return found == actors_.end() ? nullptr : *found;
     }
 
+    // Kept, the latest last.
+    void releaseSpeaker(const CDemonActor &actor) override {
+        released_speakers_.push_back(&actor);
+    }
+
+    [[nodiscard]] std::span<const CDemonActor *const> getReleasedSpeakers() const {
+        return released_speakers_;
+    }
+
     void setHeroes(std::vector<CHero *> heroes) {
         heroes_ = std::move(heroes);
     }
@@ -43,6 +52,7 @@ public:
 private:
     std::vector<CHero *> heroes_;
     std::vector<CDemonActor *> actors_;
+    std::vector<const CDemonActor *> released_speakers_;
 };
 
 } // namespace nocturne::core

@@ -596,6 +596,27 @@ TEST_F(CCharacterProcessTest, ACharacterFindsItsGroundOnceAndWaitsWithNoHeroNear
     EXPECT_FALSE(character_.isOnGround());
 }
 
+// One walking to an actor keeps on with no hero near, until its walk ends.
+TEST_F(CCharacterProcessTest, ACharacterWalkingToAnActorKeepsOnWithNoHeroNear) {
+    character_.setWalkTarget(&hero_, 0.0F, 0.0F);
+    EXPECT_TRUE(character_.processCharacter(0.1F));
+    character_.setWalkTarget(nullptr, 0.0F, 0.0F);
+    EXPECT_FALSE(character_.processCharacter(0.1F));
+}
+
+// Its line runs down with the frames, and once it has run out the script's speaker is let go of
+// it, once.
+TEST_F(CCharacterProcessTest, ACharactersLineRunsOutAndLetsTheSpeakerGo) {
+    character_.setSpeechTimer(0.15F);
+    static_cast<void>(character_.processCharacter(0.1F));
+    EXPECT_FLOAT_EQ(character_.getSpeechTimer(), 0.05F);
+    EXPECT_TRUE(actor_mission_.getReleasedSpeakers().empty());
+    static_cast<void>(character_.processCharacter(0.1F));
+    static_cast<void>(character_.processCharacter(0.1F));
+    EXPECT_EQ(character_.getSpeechTimer(), 0.0F);
+    EXPECT_THAT(actor_mission_.getReleasedSpeakers(), ElementsAre(&character_));
+}
+
 // Placed again, it looks again.
 TEST_F(CCharacterProcessTest, APlacedCharacterLooksForItsGroundAgain) {
     static_cast<void>(character_.processCharacter(0.1F));

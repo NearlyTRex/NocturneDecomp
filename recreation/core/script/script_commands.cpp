@@ -39,6 +39,14 @@ Result checkNothing(CScript & /*script*/, SScriptStatement & /*statement*/) {
     return {};
 }
 
+// Running, the camera's hold ends, so the director may switch cameras at once.
+Result checkCancelCameraHold(CScript & /*script*/, SScriptStatement &statement) {
+    if (statement.running) {
+        statement.owners.set.clearCameraSwitchCooldown();
+    }
+    return {};
+}
+
 // Running, the iris opens on the script's focus.
 Result checkBeginFadeIn(CScript & /*script*/, SScriptStatement &statement) {
     if (statement.running) {
@@ -249,22 +257,6 @@ Result checkRemoveKeys(CScript & /*script*/, SScriptStatement &statement) {
                           "Error parsing removeKeys() command parms");
 }
 
-// Either "()" or "(seconds)", with whitespace anywhere around them.
-Result checkSetSayTimeOverride(CScript & /*script*/, SScriptStatement &statement) {
-    constexpr std::string_view kError = "Error parsing setSayTimeOverride parameters.";
-    if (Result opened =
-            consumeScanned(statement, common::scanPrefix(statement.rest, " ( "), kError);
-        !opened) {
-        return opened;
-    }
-    if (statement.rest.starts_with(')')) {
-        statement.rest.remove_prefix(1);
-        return {};
-    }
-    float seconds = 0.0F;
-    return consumeScanned(statement, common::scanPrefix(statement.rest, "%f )", seconds), kError);
-}
-
 Result checkSetTimeFactor(CScript & /*script*/, SScriptStatement &statement) {
     const std::expected<std::string, std::string> factor =
         parseArgument(statement.rest, kMaxShortArgument);
@@ -357,13 +349,13 @@ const CScript::SCommand *CScript::findCommand(std::string_view name) {
         SCommand{.name = "beginFadeIn", .check = &checkBeginFadeIn, .runs = true},
         SCommand{.name = "beginFadeOut", .check = &checkBeginFadeOut, .runs = true},
         SCommand{.name = "breakPoint", .check = &checkBreakPoint, .runs = true},
-        SCommand{.name = "cancelCameraHold", .check = &checkNothing},
+        SCommand{.name = "cancelCameraHold", .check = &checkCancelCameraHold, .runs = true},
         SCommand{.name = "cancelWalkTo", .check = &checkCancelWalkTo, .runs = true},
         SCommand{.name = "chainToMission", .check = &checkChainToMission, .runs = true},
         SCommand{.name = "clearActorVariable", .check = &checkClearActorVariable, .runs = true},
         SCommand{.name = "createExplosion", .check = &checkEventCommand, .runs = true},
-        SCommand{.name = "dbSay", .check = &checkDbSay},
-        SCommand{.name = "dbStartSay", .check = &checkDbSay},
+        SCommand{.name = "dbSay", .check = &checkDbSay, .runs = true},
+        SCommand{.name = "dbStartSay", .check = &checkDbStartSay, .runs = true},
         SCommand{.name = "debug", .check = &checkDebug, .runs = true},
         SCommand{.name = "deleteActor", .check = &checkEventCommand, .runs = true},
         SCommand{.name = "dismember", .check = &checkDismember},
@@ -412,7 +404,7 @@ const CScript::SCommand *CScript::findCommand(std::string_view name) {
         SCommand{.name = "removeKeys", .check = &checkRemoveKeys},
         SCommand{.name = "return", .check = &checkReturn, .runs = true},
         SCommand{.name = "rollCredits", .check = &checkRollCredits, .runs = true},
-        SCommand{.name = "say", .check = &checkSay},
+        SCommand{.name = "say", .check = &checkSay, .runs = true},
         SCommand{.name = "selectWeapon", .check = &checkSelectWeapon},
         SCommand{.name = "setActorVariable", .check = &checkSetActorVariable, .runs = true},
         SCommand{.name = "setAmbientSound", .check = &checkSetAmbientSound, .runs = true},
@@ -420,16 +412,16 @@ const CScript::SCommand *CScript::findCommand(std::string_view name) {
         SCommand{.name = "setCameraGroup", .check = &checkSetCameraGroup, .runs = true},
         SCommand{.name = "setCharacterHealth", .check = &checkSetCharacterHealth, .runs = true},
         SCommand{.name = "setCounter", .check = &checkEventCommand, .runs = true},
-        SCommand{.name = "setFocusActor", .check = &checkSetFocusActor},
+        SCommand{.name = "setFocusActor", .check = &checkSetFocusActor, .runs = true},
         SCommand{.name = "setGroupAmbient", .check = &checkEventCommand, .runs = true},
         SCommand{.name = "setHeroTask", .check = &checkSetHeroTask, .runs = true},
         SCommand{.name = "setIniInt", .check = &checkSetIniInt},
         SCommand{.name = "setLeverState", .check = &checkEventCommand, .runs = true},
         SCommand{.name = "setLightFilterFrame", .check = &checkEventCommand, .runs = true},
         SCommand{.name = "setModelState", .check = &checkEventCommand, .runs = true},
-        SCommand{.name = "setSayTimeOverride", .check = &checkSetSayTimeOverride},
+        SCommand{.name = "setSayTimeOverride", .check = &checkSetSayTimeOverride, .runs = true},
         SCommand{.name = "setSkipLabel", .check = &checkSetSkipLabel, .runs = true},
-        SCommand{.name = "setSpeaker", .check = &checkSetSpeaker},
+        SCommand{.name = "setSpeaker", .check = &checkSetSpeaker, .runs = true},
         SCommand{.name = "setTimeFactor", .check = &checkSetTimeFactor},
         SCommand{.name = "setTimer", .check = &checkEventCommand, .runs = true},
         SCommand{.name = "setVictim", .check = &checkSetVictim},
@@ -437,10 +429,10 @@ const CScript::SCommand *CScript::findCommand(std::string_view name) {
         SCommand{.name = "shakeScreen", .check = &checkEventCommand, .runs = true},
         SCommand{.name = "slamModelToMotion", .check = &checkEventCommand, .runs = true},
         SCommand{.name = "snapToFace", .check = &checkSnapToFace, .runs = true},
-        SCommand{.name = "startSay", .check = &checkSay},
+        SCommand{.name = "startSay", .check = &checkStartSay, .runs = true},
         SCommand{.name = "switchCamera", .check = &checkSwitchCamera, .runs = true},
         SCommand{.name = "timedDisplay", .check = &checkTimedDisplay},
-        SCommand{.name = "turnToFace", .check = &checkTurnToFace},
+        SCommand{.name = "turnToFace", .check = &checkTurnToFace, .runs = true},
         SCommand{.name = "wait", .check = &checkWait, .runs = true},
         SCommand{.name = "waitFor", .check = &checkWaitFor, .runs = true},
         SCommand{.name = "walkTo", .check = &checkWalkTo, .runs = true},

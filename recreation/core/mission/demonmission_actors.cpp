@@ -6,6 +6,7 @@
 #include "core/enemy/enemy.h"
 #include "core/hero/hero.h"
 #include "core/mission/demonmission.h"
+#include "core/script/script.h"
 
 #include <algorithm>
 #include <format>
@@ -91,6 +92,10 @@ CDemonActor *CDemonMission::findActorByName(std::string_view name) const {
         return common::equalsIgnoringAsciiCase(actor->getActorName(), name);
     });
     return found == actors_.end() ? nullptr : found->get();
+}
+
+void CDemonMission::releaseSpeaker(const CDemonActor &actor) {
+    owners_.script.setSpeaker(&actor);
 }
 
 // A number is whatever sscanf's "%d" reads after the base name, so "Door-2" counts as -2. The

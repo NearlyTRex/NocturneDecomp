@@ -159,16 +159,6 @@ Result checkButton(SScriptStatement &statement, std::string_view error) {
     return {};
 }
 
-// One actor after a parenthesised argument the parse reads.
-Result checkArgumentActor(SScriptStatement &statement, std::size_t max_length,
-                          const CDemonActorType &expected_class) {
-    const std::expected<std::string, std::string> actor = parseArgument(statement.rest, max_length);
-    if (!actor) {
-        return std::unexpected(actor.error());
-    }
-    return missing(statement, *actor, expected_class).value_or(Result{});
-}
-
 } // namespace
 
 Result checkAddItemToInventory(CScript & /*script*/, SScriptStatement &statement) {
@@ -478,8 +468,21 @@ Result checkSetCharacterHealth(CScript & /*script*/, SScriptStatement &statement
     return {};
 }
 
-Result checkSetFocusActor(CScript & /*script*/, SScriptStatement &statement) {
-    return checkArgumentActor(statement, kMaxActorName, CDemonActor::kType);
+// The actor becomes the focus while checking too, as the original made it.
+Result checkSetFocusActor(CScript &script, SScriptStatement &statement) {
+    const std::expected<std::string, std::string> name =
+        parseArgument(statement.rest, kMaxActorName);
+    if (!name) {
+        return std::unexpected(name.error());
+    }
+    if (const std::optional<Result> stop = missing(statement, *name, CDemonActor::kType)) {
+        return *stop;
+    }
+    // It is there: missing found it.
+    script.setFocusActor(
+        *getActor(*name, CDemonActor::kType, statement.owners.mission, statement.owners.events)
+             .value());
+    return {};
 }
 
 Result checkSetHeroTask(CScript & /*script*/, SScriptStatement &statement) {
@@ -506,19 +509,6 @@ Result checkSetHeroTask(CScript & /*script*/, SScriptStatement &statement) {
             static_cast<EHeroTask>(std::distance(kHeroTasks.begin(), task)));
     }
     return {};
-}
-
-// "()" names no one: the speaker is cleared.
-Result checkSetSpeaker(CScript & /*script*/, SScriptStatement &statement) {
-    const std::expected<std::string, std::string> speaker =
-        parseArgument(statement.rest, kMaxActorName);
-    if (!speaker) {
-        return std::unexpected(speaker.error());
-    }
-    if (speaker->empty()) {
-        return {};
-    }
-    return missing(statement, *speaker, CCharacter::kType).value_or(Result{});
 }
 
 // The victim may be "disable", which stops the enemy choosing one.
@@ -561,9 +551,26 @@ Result checkSnapToFace(CScript & /*script*/, SScriptStatement &statement) {
     return {};
 }
 
+// Run, the character turns on the spot to face the target.
 Result checkTurnToFace(CScript & /*script*/, SScriptStatement &statement) {
-    return checkPairOfActors(statement, "(%[^,], %[^)])", "Error parsing turnToFace command parms",
-                             CCharacter::kType, CDemonActor::kType, false);
+    const std::expected<SPair, std::string> pair =
+        scanPair(statement, "(%[^,], %[^)])", "Error parsing turnToFace command parms");
+    if (!pair) {
+        return std::unexpected(pair.error());
+    }
+    if (Result checked =
+            checkBoth(statement, pair->first, CCharacter::kType, pair->second, CDemonActor::kType);
+        !checked || !statement.running) {
+        return checked;
+    }
+    const auto character =
+        getActor(pair->first, CCharacter::kType, statement.owners.mission, statement.owners.events);
+    const auto target = getActor(pair->second, CDemonActor::kType, statement.owners.mission,
+                                 statement.owners.events);
+    if (character && target) {
+        static_cast<CCharacter *>(*character)->setWalkTargetImmediate(*target);
+    }
+    return {};
 }
 
 // "(character, target[, near[, behind]])", looked up once the whole of it is read. Run, the

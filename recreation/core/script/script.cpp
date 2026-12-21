@@ -35,8 +35,8 @@ CScript::~CScript() {
 }
 
 // nocedit also freed a cross-reference table, which retail doesn't have.
-// deferred: clearing the notes of dialogue missing from the database, with the dbSay commands
-//   and startDialogLine
+// deferred: clearing the notes of dialogue missing from the database, with the script editor,
+//   which the dbSay commands and startDialogLine note them for
 // nocedit 0x00559870
 // bw1 0x00543740
 // bw2 0x00521630

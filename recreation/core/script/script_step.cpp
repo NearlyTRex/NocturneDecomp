@@ -37,8 +37,8 @@ std::string_view leadingWord(std::string_view text) {
 } // namespace
 
 // Each step is given a quarter second, which only a running command reads.
-// deferred: clearing the notes of dialogue missing from the database first, with the dbSay
-//   commands and startDialogLine
+// deferred: clearing the notes of dialogue missing from the database first, with the script
+//   editor, which the dbSay commands and startDialogLine note them for
 // nocedit 0x0055a4b0
 // bw1 0x00544100
 // bw2 0x00521ff0
@@ -95,15 +95,12 @@ void CScript::executeInitSection() {
     next_cmd_ = resume;
 }
 
-// No command waits.
-// deferred: clearing the dialogue's timer and the time a message shows for, with
-//   startDialogLine
+// No command waits, and lines are timed by their sounds.
 // The cameras follow the local hero, the virtual director told to choose for them.
 // deferred: following the first hero placed in an area when the local hero is in none (the
 //   decomp's netplay focus fallback, NOCTURNE_AUTHENTIC_NETPLAY), with CNetGame's sessions,
 //   which bring the other heroes
-// The focus isn't locked.
-// deferred: clearing the speaker, with setSpeaker
+// The focus isn't locked, and no one speaks.
 // The heroes can be hurt and the enemies attack.
 // The letterbox is down and drawn so, and no line is shown.
 // The set's ambient sound is the one its file gives, or its geometry's stem as a .wav, the
@@ -112,10 +109,13 @@ void CScript::executeInitSection() {
 void CScript::initRuntime() {
     next_cmd_ = 0;
     wait_timer_.reset();
+    line_length_.reset();
+    say_time_override_.reset();
     current_message_.clear();
     focus_actor_ = owners_.mission.getHero(kLocalHero);
     focus_actor_changed_ = true;
     focus_actor_locked_ = false;
+    speaker_ = nullptr;
     owners_.game.allow_damage = true;
     owners_.game.allow_enemy_attack = true;
     owners_.game.letterbox_mode = ELetterbox::Off;
@@ -130,6 +130,13 @@ void CScript::initRuntime() {
 
 CDemonActor *CScript::getFocusActor() const {
     return focus_actor_;
+}
+
+void CScript::setFocusActor(CDemonActor &actor) {
+    if (&actor != focus_actor_) {
+        focus_actor_changed_ = true;
+        focus_actor_ = &actor;
+    }
 }
 
 bool CScript::isMissionEnded() const {
@@ -154,14 +161,10 @@ bool CScript::takeFocusActorChanged() {
 //   from the hero, with CInventory::findItemByName and removeItem
 // deferred: running selectWeapon, cycling the hero's weapons to the class, or saying it can't,
 //   with CInventory::selectWeapon (and its getSelectedWeapon)
-// deferred: setFocusActor making the actor the focus, the network camera's choice of it
-//   included (the decomp's NOCTURNE_AUTHENTIC_NETPLAY), while checking too, with the scene camera
-// deferred: setSpeaker making the character the speaker and, unless the focus is locked, the
-//   focus, or clearing the speaker, while checking too, with renderSubtitles and the scene camera
+// deferred: setFocusActor in a network game taking the focus the network camera chooses in its
+//   place (the decomp's NOCTURNE_AUTHENTIC_NETPLAY), with CNetGame's sessions
 // deferred: running setVictim, setting the enemy's victim or stopping it choosing one, with
 //   CEnemy::setVictim
-// deferred: running turnToFace, turning the character to face the target, with the characters'
-//   walk targets
 // deferred: gesture, the motion the character's model must have (named by its
 //   getDeformableModelName) and starting it, with CMotionList::findMotionIndex and
 //   CCharacter::initGesture
@@ -175,11 +178,8 @@ bool CScript::takeFocusActorChanged() {
 //   otherwise, with CHero::drawWeapon and CEventList::evaluateCondition
 // deferred: running pressButton and releaseButton, pressing or releasing the action in the
 //   hero's input and handing the controls back from the script, with the heroes' input
-// deferred: running dbSay and say, holding the script until the line is said, with
-//   startDialogLine and setSpeaker
 // deferred: noting a line the dialogue database doesn't hold in the script's pick list, while
 //   checking too, with the script editor
-// deferred: running cancelCameraHold, ending the camera's hold, with the virtual director
 // deferred: end noting the mission's end for the helper-death fix (the decomp's
 //   helper_death.h, NOCTURNE_AUTHENTIC_HELPER_DEATH), with CGame::runGameSession's Game Over
 //   menu
@@ -195,11 +195,9 @@ bool CScript::takeFocusActorChanged() {
 //   script quirks' table names that if (the decomp's NOCTURNE_AUTHENTIC_SCRIPT_QUIRKS), with the
 //   quirks' table
 // deferred: running setIniInt, writing the INI value, with CIniFile::setInteger
-// deferred: running setSayTimeOverride, setting how long lines show for, with startDialogLine
 // deferred: running setTimeFactor, setting the game's speed, with CGame's time scale
 // deferred: running timedDisplay, showing the message for its time, with renderSubtitles
-// A command that finishes ends the wait's timer.
-// deferred: a finished command ending the dialogue's timer too, with startDialogLine
+// A command that finishes ends the wait's timer and its line's length.
 // nocedit 0x0055a810
 CScript::StepResult CScript::step(float &time_remaining) {
     if (next_cmd_ >= parsed_lines_.size()) {
@@ -227,6 +225,7 @@ CScript::StepResult CScript::step(float &time_remaining) {
     switch (statement.end) {
     case EScriptStepEnd::Done:
         wait_timer_.reset();
+        line_length_.reset();
         if (!checking_ && next_cmd_ >= parsed_lines_.size()) {
             return std::unexpected("Overrun past the end of the script.");
         }

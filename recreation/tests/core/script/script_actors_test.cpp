@@ -1,4 +1,5 @@
 #include "core/charactr/healthbarmode.h"
+#include "core/charactr/walkstate.h"
 #include "core/hero/hero.h"
 #include "core/hero/herotask.h"
 #include "core/platfrm/platform.h"
@@ -385,18 +386,21 @@ TEST_F(CScriptActorsTest, SetFocusActorTakesAnyActor) {
     expectSyntaxError("setFocusActor Door1\n", 1, "No opening parenthesis");
 }
 
+// The actor becomes the focus, marked as a change only the first time.
+TEST_F(CScriptActorsTest, RunningSetFocusActorMakesItTheFocus) {
+    run("setFocusActor(Door1)\n");
+    EXPECT_EQ(script_.getFocusActor(), mission_.findActorByName("Door1"));
+    EXPECT_TRUE(script_.takeFocusActorChanged());
+    script_.executeInitSection();
+    EXPECT_FALSE(script_.takeFocusActorChanged());
+}
+
 TEST_F(CScriptActorsTest, SetHeroTaskTakesAHeroAndATask) {
     expectPasses("setHeroTask (Gabriel, STAND)\nsetHeroTask(Gabriel, suspend)\n");
     expectSyntaxError("setHeroTask(Gabriel, dance)\n", 1, "Invalid Task: dance");
     expectSyntaxError("setHeroTask(Mob, follow)\n", 1,
                       wrongClass("Mob", "CTestCharacter", "CHero"));
     expectSyntaxError("setHeroTask(Gabriel)\n", 1, "Error parsing setHeroTask parameters.");
-}
-
-TEST_F(CScriptActorsTest, SetSpeakerTakesACharacterOrNoOne) {
-    expectPasses("setSpeaker()\nsetSpeaker(Mob)\n");
-    expectSyntaxError("setSpeaker(Door1)\n", 1, wrongClass("Door1", "CTestDoor", "CCharacter"));
-    expectSyntaxError("setSpeaker Mob\n", 1, "No opening parenthesis");
 }
 
 TEST_F(CScriptActorsTest, SetVictimTakesAnEnemyAndMaybeACharacterOrDisable) {
@@ -419,6 +423,18 @@ TEST_F(CScriptActorsTest, TurnToFaceTakesACharacterAndATarget) {
     expectSyntaxError("turnToFace(Door1, Mob)\n", 1,
                       wrongClass("Door1", "CTestDoor", "CCharacter"));
     expectSyntaxError("turnToFace(Mob)\n", 1, "Error parsing turnToFace command parms");
+}
+
+// The character turns to face the target where it stands; through a variable naming no one,
+// nothing.
+TEST_F(CScriptActorsTest, RunningTurnToFaceTurnsTheCharacterToTheTarget) {
+    const CTestHero &hero = addTestHero();
+    const CDemonActor &door = common::required(mission_.findActorByName("Door1"), "the door");
+    run("turnToFace($, @nobody)\nturnToFace(@nobody, Door1)\n");
+    EXPECT_EQ(hero.getWalkTarget(), nullptr);
+    run("turnToFace($, Door1)\n");
+    EXPECT_EQ(hero.getWalkTarget(), &door);
+    EXPECT_EQ(hero.getWalkState(), EWalkState::kWalking);
 }
 
 TEST_F(CScriptActorsTest, WalkToTakesACharacterATargetAndUpToTwoNumbers) {

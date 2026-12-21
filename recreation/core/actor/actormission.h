@@ -18,6 +18,8 @@ public:
     [[nodiscard]] virtual CHero *getLocalHero() const = 0;
     // The first actor so named, ignoring case; null when none is.
     [[nodiscard]] virtual CDemonActor *findActorByName(std::string_view name) const = 0;
+    // The line the script's speaker says cut off, when the actor is that speaker.
+    virtual void releaseSpeaker(const CDemonActor &actor) = 0;
 };
 
 } // namespace nocturne::core

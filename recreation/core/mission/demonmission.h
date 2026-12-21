@@ -85,6 +85,7 @@ public:
     // Destroys every actor, first to last, leaving no heroes.
     void removeAllActors();
     [[nodiscard]] CDemonActor *findActorByName(std::string_view name) const override;
+    void releaseSpeaker(const CDemonActor &actor) override;
     void setTeleportTarget(CLocation *teleport_target);
     void markActorToDelete(CDemonActor *actor, std::uint32_t flags);
     void process();

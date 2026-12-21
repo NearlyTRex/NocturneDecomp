@@ -38,6 +38,8 @@ public:
 
 private:
     static std::unique_ptr<CDemonActor> create(CActor &classes);
+    // Its motion as its walk goes.
+    void walkAsScripted();
 
     // Kept at the NPC, for those heading to it to find their way by.
     CPathMap path_map_;

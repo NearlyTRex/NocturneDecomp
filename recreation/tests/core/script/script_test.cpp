@@ -32,7 +32,8 @@ TEST(CScript, PublicInterface) {
         std::is_same_v<decltype(&CScript::loadScript), bool (CScript::*)(std::string_view, bool)>);
     static_assert(std::is_same_v<decltype(&CScript::initRuntime), void (CScript::*)()>);
     static_assert(std::is_same_v<decltype(&CScript::executeInitSection), void (CScript::*)()>);
-    static_assert(std::is_same_v<decltype(&CScript::setSpeaker), void (CScript::*)(CDemonActor *)>);
+    static_assert(
+        std::is_same_v<decltype(&CScript::setSpeaker), void (CScript::*)(const CDemonActor *)>);
     static_assert(std::is_same_v<decltype(&CScript::getParsedLines),
                                  std::span<const SScriptLine> (CScript::*)() const>);
     static_assert(std::is_same_v<decltype(&CScript::getDialogEntries),

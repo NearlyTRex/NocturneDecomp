@@ -96,6 +96,8 @@ public:
     // otherwise, then "@volume" and "*pitch" in either order. A bad range or modifier is fatal;
     // 0 when muted, unnamed, or when no file matches, which the console reports.
     std::uint32_t playSound(std::string_view sound_name);
+    // As playSound, on the dialogue channel.
+    std::uint32_t playDialogSound(std::string_view sound_name);
     // As playSound, where the point is as it starts.
     std::uint32_t playActorSound(const CDemonActor *actor, std::string_view sound_name,
                                  const common::CVector3f &position) override;

@@ -112,10 +112,10 @@ public:
     [[nodiscard]] bool needsPhysicsUpdate();
     // The turn gathered over the frame taken.
     void preProcess();
-    // The frame's start for every character: its health bar posted when it is always shown, its
-    // ground found again when it doesn't know it or stands on a platform, which raises it with the
-    // platform first. Whether it goes on to move: not when drawn into the camera's backdrop, nor
-    // standing on nothing with no hero near.
+    // The frame's start for every character: its line run down, its health bar posted when it is
+    // always shown, its ground found again when it doesn't know it or stands on a platform, which
+    // raises it with the platform first. Whether it goes on to move: not when drawn into the
+    // camera's backdrop, nor standing on nothing, with no hero near and nowhere to walk.
     [[nodiscard]] bool processCharacter(float delta_time);
     // The body, skinned and lit at the level its size on the screen picks.
     void renderCharacter(const SActorRenderOwners &owners);
@@ -141,6 +141,9 @@ public:
     // The console's note that a walk the script gave found no way, as a hero that stands for it
     // writes it.
     void noteLostWalk() const;
+    // How long its line lasts; when that runs out, the script's speaker is let go of it.
+    void setSpeechTimer(float seconds);
+    [[nodiscard]] float getSpeechTimer() const;
     void pickupObjectNow(int hand_index, CDemonActor *object, float blend_time);
     void dropAllCarriedObjects();
     void updateCarriedObjects(float delta_time);
@@ -307,6 +310,8 @@ private:
     static constexpr float kNoWalkMaxDistance = 1e30F;
     static constexpr float kNoWalkTimeout = -1.0F;
 
+    void runDownSpeech(float delta_time);
+
     CActor &classes_;
     CDeformableModelInstance model_;
     SCollisionCylinder collision_cylinder_ = kDefaultCylinder;
@@ -344,6 +349,8 @@ private:
     SDetectionRange detection_range_ = kDefaultDetectionRange;
     // How long the nearest hero has stood in its way.
     float hero_proximity_timer_ = 0.0F;
+    // The seconds left of the line it says; 0 for none.
+    float speech_timer_ = 0.0F;
     // What the script last told it to walk to, and how far along it is.
     CDemonActor *walk_to_target_ = nullptr;
     EWalkState walk_state_ = EWalkState::kIdle;

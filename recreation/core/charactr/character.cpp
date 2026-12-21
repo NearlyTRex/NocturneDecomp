@@ -502,6 +502,25 @@ void CCharacter::setDetectionRange(const SDetectionRange &detection_range) {
     detection_range_ = detection_range;
 }
 
+void CCharacter::setSpeechTimer(float seconds) {
+    speech_timer_ = seconds;
+}
+
+float CCharacter::getSpeechTimer() const {
+    return speech_timer_;
+}
+
+void CCharacter::runDownSpeech(float delta_time) {
+    if (speech_timer_ <= 0.0F) {
+        return;
+    }
+    speech_timer_ -= delta_time;
+    if (speech_timer_ < 0.0F) {
+        speech_timer_ = 0.0F;
+        classes_.getMission().releaseSpeaker(*this);
+    }
+}
+
 // A character is on the ground within a hundredth above it, the sum held at the x87's precision.
 // The health bar is posted whatever the character is doing. BW1 and BW3 also go quiet only while
 // the character's box is out of view, and BW3 shakes and sounds a bound character.
@@ -510,9 +529,6 @@ void CCharacter::setDetectionRange(const SDetectionRange &detection_range) {
 //   with igniteBone
 // deferred: the gesture played on (advanceGesture), with initGesture
 // deferred: the stagger run down, with CCharacter::setStaggerAmount
-// deferred: the speech timer run down, the script's speaker let go when it runs out (setSpeaker),
-//   with CScript::startDialogLine, which sets it
-// deferred: a character walking to an actor kept moving, with setWalkTarget
 // deferred: what it carries put in its hands when its ground is unknown (computePickup; it quits
 //   here until then), with CCharacter::computePickup
 // deferred: a hero's bar recorded at its most hit points (the decomp's status_bar.h,
@@ -527,11 +543,12 @@ void CCharacter::setDetectionRange(const SDetectionRange &detection_range) {
 // nocedit 0x00429870
 // nocturne 0x004259f0
 // bw2 0x004244b0
-bool CCharacter::processCharacter(float /*delta_time*/) {
+bool CCharacter::processCharacter(float delta_time) {
     // How long a posted health bar shows.
     constexpr float kHealthBarTime = 2.0F;
     // How far above its ground a character still stands on it.
     constexpr float kOnGroundTolerance = 0.01F;
+    runDownSpeech(delta_time);
     if (health_bar_mode_ == EHealthBarMode::kAlways) {
         classes_.getGame().setStatusDisplay(descriptive_name_, hit_points_ / max_hit_points_,
                                             kHealthBarTime);
@@ -554,7 +571,7 @@ bool CCharacter::processCharacter(float /*delta_time*/) {
         common::CExtendedFloat(ground_height_) + common::CExtendedFloat(kOnGroundTolerance);
     position_delta_ = {};
     turn_angle_accumulator_ = 0.0F;
-    return getStandingPlatform() != nullptr ||
+    return getStandingPlatform() != nullptr || walk_to_target_ != nullptr ||
            isAnyHeroWithinCylinder(classes_.getMission().getHeroes(), location.position,
                                    detection_range_.max, detection_range_.min);
 }

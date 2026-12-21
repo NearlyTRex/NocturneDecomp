@@ -1,11 +1,14 @@
 #include "core/npc/npc.h"
 
+#include "common/math/extendedfloat.h"
 #include "common/math/vector3f.h"
 #include "core/actor/actor.h"
 #include "core/actor/actorarchive.h"
 #include "core/actor/demonactortype.h"
 #include "core/actor/notported.h"
 #include "core/charactr/deathstate.h"
+#include "core/charactr/walkstate.h"
+#include "core/motion/motionlist.h"
 #include "core/skeleton/deformablemodelinstance.h"
 
 #include <memory>
@@ -27,6 +30,9 @@ constexpr CCharacter::SCollisionCylinder kNpcCylinder{
 constexpr float kNpcGroundProbeRadius = 0.6F;
 // How fast its fall quickens, in units a second each second.
 constexpr float kGravity = 32.0F;
+// It turns half a turn a second on a walk.
+constexpr auto kPi = static_cast<float>(3.1415926535000001);
+constexpr float kHalfTurnPerPi = 0.5F;
 
 } // namespace
 
@@ -69,6 +75,24 @@ const CDemonActorType &CNPC::getActorType() const {
     return kType;
 }
 
+// The motion's move is dropped: the walk moves it.
+void CNPC::walkAsScripted() {
+    CDeformableModelInstance &model = getModel();
+    const EWalkState state = getWalkState();
+    const int run = model.getMotionList()->findStateIndex("RUN", false);
+    if (state == EWalkState::kRunning && run >= 0) {
+        model.setDesiredState(run, true);
+    } else if (state == EWalkState::kWalking || state == EWalkState::kRunning) {
+        model.setDesiredStateByName("WALK", true);
+    } else {
+        model.setDesiredStateByName("STAND", true);
+        if (state == EWalkState::kNoPath) {
+            noteLostWalk();
+        }
+    }
+    model.setAccumulatedRootMotion({});
+}
+
 // nocedit 0x005447a0
 // bw1 0x00531640
 // bw2 0x00510430
@@ -77,13 +101,12 @@ std::unique_ptr<CDemonActor> CNPC::create(CActor &classes) {
     return std::make_unique<CNPC>(classes);
 }
 
-// Near a hero, or on a platform: its breath, its motion played on with each signal it gives, then
-// moved by that motion and by its fall, and posed.
+// Near a hero, on a platform or with somewhere to walk: its breath, its motion played on with each
+// signal it gives; on a walk it walks at the motion's step and half a turn a second, standing,
+// walking or running as it goes and standing with no way, noting it on the console. Then moved by
+// that and by its fall, and posed.
 // deferred: a dead NPC's blood pool, spread once under its root bone where it lies off a
 //   platform, with CGore::createBloodPool
-// deferred: the walk toward a walk or door target, at the motion's step and half a turn a
-//   second, standing, walking or running as it goes, with CCharacter::processWalking, which
-//   setWalkTarget and setDoorTarget start
 // deferred: BW1's NPC speed, playing its motion and turning that much faster, with the speed
 //   BW1's CNPC::archive reads
 // nocedit 0x005448b0
@@ -106,6 +129,13 @@ void CNPC::process(float delta_time) {
         getLifecycleState() == EActorLifecycleState::kCreated && !left_blood_pool_ &&
         getStandingPlatform() == nullptr) {
         quitNotPorted("CNPC", "the blood pool");
+    }
+    setWalkSteps(model.getAccumulatedRootMotion().z,
+                 (common::CExtendedFloat(delta_time) * common::CExtendedFloat(kPi) *
+                  common::CExtendedFloat(kHalfTurnPerPi))
+                     .toFloat());
+    if (processWalking(delta_time) != 0) {
+        walkAsScripted();
     }
     const common::CVector3f &velocity = getVelocity();
     const common::CVector3f &delta = getPositionDelta();
