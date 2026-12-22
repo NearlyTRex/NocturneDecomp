@@ -41,14 +41,6 @@ int CDemonActor::processActionButton() {
     notPorted("processActionButton");
 }
 
-void CDemonActor::onPickup(CDemonActor * /*owner*/) {
-    notPorted("onPickup");
-}
-
-int CDemonActor::getAllowedMeleeAttackTypes() {
-    notPorted("getAllowedMeleeAttackTypes");
-}
-
 int CDemonActor::processMeleeHit(int /*hit_type*/) {
     notPorted("processMeleeHit");
 }
@@ -63,20 +55,8 @@ void CDemonActor::playAttackHitEffects(int /*attack_flags*/, SDamageInfo * /*dam
     notPorted("playAttackHitEffects");
 }
 
-void CDemonActor::pickup(CDemonActor * /*carrier*/) {
-    notPorted("pickup");
-}
-
-void CDemonActor::onDropped(common::CVector3f * /*drop_position*/) {
-    notPorted("onDropped");
-}
-
 void CDemonActor::drop(CDemonActor * /*carrier*/, common::CVector3f * /*drop_position*/) {
     notPorted("drop");
-}
-
-CDemonActor *CDemonActor::getCarrier() {
-    notPorted("getCarrier");
 }
 
 void CDemonActor::getInteractionInfo(SInteractionInfo * /*out_info*/) {

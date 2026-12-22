@@ -4,6 +4,7 @@
 #include "core/actor/collisiontype.h"
 #include "core/actor/demonactor.h"
 #include "core/actor/demonactortype.h"
+#include "core/box/boundingbox3d.h"
 
 #include <functional>
 #include <optional>
@@ -58,6 +59,17 @@ public:
     }
 
     CPathMap *path_map = nullptr;
+
+    // The bounds the test gives it, else those every actor has.
+    CBoundingBox3D *getBoundingBox(CBoundingBox3D *out_box) override {
+        if (!bounds.has_value()) {
+            return CDemonActor::getBoundingBox(out_box);
+        }
+        *out_box = *bounds;
+        return out_box;
+    }
+
+    std::optional<CBoundingBox3D> bounds;
 
     using CDemonActor::setProcessDisabled;
     using CDemonActor::setProcessOrder;

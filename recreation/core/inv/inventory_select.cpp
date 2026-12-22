@@ -1,5 +1,6 @@
 #include "core/actor/actor_functions.h"
 #include "core/actor/demonactor.h"
+#include "core/actor/notported.h"
 #include "core/ammo/ammo.h"
 #include "core/inv/inventory.h"
 #include "core/lightgun/lightgun.h"
@@ -17,6 +18,9 @@
 namespace nocturne::core {
 namespace {
 
+// The frame the weapon put down gets as another is chosen.
+constexpr float kPutDownFrameSeconds = 0.1F;
+
 bool isSelectableItem(const CDemonActor &item) {
     return !isOfClassHash(&item, CWeapon::kType.name_hash) &&
            !isOfClassHash(&item, CAmmo::kType.name_hash);
@@ -28,6 +32,65 @@ void countDown(float &timer, float delta_time) {
 }
 
 } // namespace
+
+// With no items, none is held. The search gives up after a hundred places, finding none, and
+// leaves the weapon held. The one put down gets a tenth of a second's frame first.
+// deferred: BW2's selection for each of its players, from the items that player owns, with BW2's
+//   shared inventory
+// nocedit 0x004feb10
+// nocturne 0x004c0850
+// bw1 0x004f8dc0
+// bw3 0x004dbb40
+void CInventory::selectWeapon(CDemonActor *specific_weapon, int weapon_category, int direction) {
+    if (items_.empty()) {
+        selected_weapon_ = nullptr;
+        return;
+    }
+    resetWeaponSwitchTimers(true);
+    const auto count = static_cast<int>(items_.size());
+    auto index = static_cast<int>(
+        std::distance(items_.begin(), std::ranges::find(items_, selected_weapon_,
+                                                        &std::unique_ptr<CDemonActor>::get)));
+    CDemonActor *weapon = nullptr;
+    for (std::size_t tries = 0; weapon == nullptr; ++tries) {
+        if (tries == kMaxItems) {
+            return;
+        }
+        index += direction;
+        if (index >= count) {
+            index = 0;
+        } else if (index < 0) {
+            index = count - 1;
+        }
+        CDemonActor *item = items_[static_cast<std::size_t>(index)].get();
+        if (isOfClassHash(item, CWeapon::kType.name_hash) &&
+            isWeaponInCategory(*item, weapon_category) &&
+            (specific_weapon == nullptr || item == specific_weapon)) {
+            weapon = item;
+        }
+    }
+    if (selected_weapon_ == weapon) {
+        return;
+    }
+    if (selected_weapon_ != nullptr) {
+        selected_weapon_->process(kPutDownFrameSeconds);
+    }
+    selected_weapon_ = weapon;
+    updateSelectedWeaponAmmoDisplay();
+}
+
+// The weapon groups but next and previous weapon's differ between the games.
+// deferred: the weapon keys' groups: Nocturne's pistols, assault weapons, flame weapons, melee
+//   weapons and dynamite, with the manifest's weapon groups
+// deferred: BW1's, BW2's and BW3's groups, with the manifest's weapon groups
+// nocedit 0x004ffe70
+// nocturne 0x004c1bf0
+bool CInventory::isWeaponInCategory(const CDemonActor & /*weapon*/, int weapon_category) {
+    if (weapon_category == kAnyWeaponGroup) {
+        return true;
+    }
+    quitNotPorted("CInventory", "isWeaponInCategory's weapon keys");
+}
 
 // Only the local hero's inventory is drawn, so the original's check that this was the local
 // hero's, here and in the other timers' resets, is dropped: another's times are never read.

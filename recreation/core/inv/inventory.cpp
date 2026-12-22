@@ -2,7 +2,6 @@
 
 #include "common/error/error.h"
 #include "common/math/extendedfloat.h"
-#include "common/random/watcomrandom.h"
 #include "common/text/scanformat.h"
 #include "common/text/textscanner.h"
 #include "core/actor/actor.h"
@@ -15,6 +14,7 @@
 #include "core/actor/savetext.h"
 #include "core/ammo/ammo.h"
 #include "core/battery/battery.h"
+#include "core/melee/melee.h"
 #include "core/weapon/weapon.h"
 
 #include <algorithm>
@@ -47,7 +47,8 @@ constexpr double kTwo = 2.0;
 // deferred: BW2's player group and each item's group cleared, and five players' selections, with
 //   BW2's shared inventory
 // nocedit 0x004fd020
-CInventory::CInventory(bool detail_view) : detail_view_(detail_view) {}
+CInventory::CInventory(bool detail_view, CDemonActor *owner)
+    : owner_(owner), detail_view_(detail_view) {}
 
 // The items go with it, as clear destroyed them.
 // nocedit 0x004fd0c0
@@ -77,10 +78,10 @@ void CInventory::clear() {
 // nocedit 0x004fd190
 // bw1 0x004f7050
 // bw2 0x004da900
-void CInventory::initialize(common::CWatcomRandom &crt_random, CActor &classes) {
+void CInventory::initialize(CActor &classes) {
     clear();
     for (float &angle : item_angles_) {
-        const common::CExtendedFloat draw(static_cast<double>(crt_random.rand()));
+        const common::CExtendedFloat draw(static_cast<double>(classes.getCosmeticRand()));
         angle = (draw * common::CExtendedFloat(kCrtRandomScale) * common::CExtendedFloat(kPi) *
                  common::CExtendedFloat(kTwo))
                     .toFloat();
@@ -88,6 +89,61 @@ void CInventory::initialize(common::CWatcomRandom &crt_random, CActor &classes) 
     ammo_ = std::make_unique<CAmmo>(classes);
     ammo_->setup();
     cached_ammo_count_ = 0;
+}
+
+// The original passed onPickup the inventory itself, which no class reads. It also selected a
+// weapon taken while none was held; here taking one never does (the decomp's
+// NOCTURNE_AUTHENTIC_PICKUP_WIELDS).
+// dropped: CDemonMission::markActorToDelete, the caller takes an item lying in the world off the
+//   mission's list first, so the inventory owns it
+// deferred: telling the local hero what was found and, for some items, how to use it, unless the
+//   letterbox is up, with the item pickups that ask for it
+// deferred: ammunition added to a weapon or ammunition held for it, made into a weapon of its
+//   own, or dynamite made from it, with CAmmo pickups
+// deferred: a weapon's rounds added to one of its class and kind held, the tommy gun holding 200
+//   at most, or ammunition held for it made into the weapon, with weapon pickups
+// deferred: a melee weapon kept apart from the others, a second of a model held destroyed (the
+//   decomp's NOCTURNE_AUTHENTIC_MELEE_PICKUP), with CMelee
+// deferred: BW1's goggles and gas mask noted as taken, with BW1's goggles
+// deferred: BW2's items each in the group that took them, with BW2's shared inventory
+// deferred: BW3's light actors and the hero's own rounds and health taken, and its weapons
+//   checked for room at 100, with BW3's hero ammunition
+// nocedit 0x004fd600
+std::unique_ptr<CDemonActor> CInventory::addItem(std::unique_ptr<CDemonActor> item,
+                                                 bool show_tutorial_message) {
+    if (items_.size() >= kMaxItems) {
+        return item;
+    }
+    if (item->getCarrier() != owner_) {
+        item->onDropped(nullptr);
+        if (owner_ != nullptr) {
+            item->pickup(owner_);
+        }
+    }
+    if (show_tutorial_message) {
+        quitNotPorted("CInventory", "addItem's message");
+    }
+    if (isOfClassHash(item.get(), CAmmo::kType.name_hash)) {
+        quitNotPorted("CInventory", "addItem's ammunition");
+    }
+    if (isOfClassHash(item.get(), CWeapon::kType.name_hash)) {
+        if (isOfClassHash(item.get(), CMelee::kType.name_hash)) {
+            quitNotPorted("CInventory", "addItem's melee weapons");
+        }
+        const bool held = std::ranges::any_of(items_, [&](const std::unique_ptr<CDemonActor> &it) {
+            const auto *ammo = castToClass<CAmmo>(it.get());
+            return (isOfClassHash(it.get(), CWeapon::kType.name_hash) &&
+                    it->getActorClassName() == item->getActorClassName()) ||
+                   (ammo != nullptr && ammo->getWeaponClassName() == item->getActorClassName());
+        });
+        if (held) {
+            quitNotPorted("CInventory", "addItem's weapons held");
+        }
+    }
+    CDemonActor &taken = *item;
+    items_.push_back(std::move(item));
+    taken.onPickup(owner_);
+    return nullptr;
 }
 
 // The original read each heading with fgets, 254 characters at most. A version it couldn't read
@@ -102,7 +158,7 @@ void CInventory::initialize(common::CWatcomRandom &crt_random, CActor &classes) 
 void CInventory::load(CActorArchive &actor_archive) {
     common::CTextScanner &scanner = actor_archive.getScanner();
     const SActorArchiveOwners &owners = actor_archive.getOwners();
-    initialize(owners.crt_random, owners.actor_classes);
+    initialize(owners.actor_classes);
     scanner.skipLine();
     scanner.skipLine();
     int version = 0;

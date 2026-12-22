@@ -15,7 +15,9 @@
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
+#include <format>
 #include <memory>
+#include <string>
 #include <string_view>
 
 namespace nocturne::core {
@@ -47,20 +49,33 @@ protected:
         character_.getModel().preCache();
     }
 
-    // Read as a version 6 hero, her inventory holding the gun.
-    void arm() {
+    // Read as a version 6 hero, her inventory holding what the lists give.
+    void readInventory(std::string_view count_and_held, std::string_view names,
+                       std::string_view bodies) {
         classes_.setSavedVersion(CHero::kType, 6);
         classes_.setSavedVersion(CGabriella::kType, 1);
-        classes_.registerActorClass(kGunType);
-        common::CTextScanner scanner(
-            "3,0,0,0\n0,0,0\n0\n100\n{\n0,0\n}\n{\n0\n}\n\"(none)\"\n0\n{ // Inventory\n"
-            "// fileVersion\n2\n// itemCount\n1\n// currentWeapon\n0\n// battery strength\n40\n"
-            "// actor name list\nCTestGun \"Gun\"\n// actor data list\n{ CTestGun \"Gun\"\n"
-            "} CTestGun \"Gun\"\n}\n");
+        const std::string text = std::format(
+            "3,0,0,0\n0,0,0\n0\n100\n{{\n0,0\n}}\n{{\n0\n}}\n\"(none)\"\n0\n{{ // Inventory\n"
+            "// fileVersion\n2\n{}// battery strength\n40\n// actor name list\n{}"
+            "// actor data list\n{}}}\n",
+            count_and_held, names, bodies);
+        common::CTextScanner scanner(text);
         CActorArchive archive(scanner, character_,
                               {.actor_classes = classes_, .actors = actors_, .crt_random = crt_});
         character_.archive(archive);
         ASSERT_TRUE(scanner.atEnd());
+    }
+
+    // Holding nothing at all.
+    void disarm() {
+        readInventory("// itemCount\n0\n// currentWeapon\n-1\n", "", "");
+    }
+
+    // Holding the gun.
+    void arm() {
+        classes_.registerActorClass(kGunType);
+        readInventory("// itemCount\n1\n// currentWeapon\n0\n", "CTestGun \"Gun\"\n",
+                      "{ CTestGun \"Gun\"\n} CTestGun \"Gun\"\n");
         auto *gun = dynamic_cast<CTestActor *>(character_.getInventory().getSelectedWeapon());
         ASSERT_NE(gun, nullptr);
         gun->onRenderOpaque([this] {
@@ -89,6 +104,7 @@ TEST_F(CGabriellaDrawTest, HerBodyIsDrawnThenTheWeaponSheHolds) {
 }
 
 TEST_F(CGabriellaDrawTest, EmptyHandedOnlyHerBodyIsDrawn) {
+    disarm();
     EXPECT_EQ(character_.renderOpaque(render_owners_), 1);
     EXPECT_TRUE(character_.wasRenderedOpaque());
 }
@@ -107,6 +123,7 @@ TEST_F(CGabriellaDrawTest, HerWeaponIsDrawnWithTheTransparentActors) {
 }
 
 TEST_F(CGabriellaDrawTest, EmptyHandedSheIsStillDrawnWithTheTransparentActors) {
+    disarm();
     EXPECT_EQ(character_.renderTransparent(render_owners_), 1);
 }
 

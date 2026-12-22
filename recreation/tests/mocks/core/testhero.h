@@ -16,11 +16,16 @@ inline std::unique_ptr<CDemonActor> makeTestHero(CActor &classes);
 inline const CDemonActorType kTestHeroType =
     makeActorType("CTestHero", &CHero::kType, &makeTestHero, 1);
 
-// A hero from the last mission, which counts how often it is set up, is as dead and as armed as
-// the test says, draws nothing, and does nothing else of its own.
+// A hero from the last mission, its items set up there, which counts how often it is set up, is
+// as dead and as armed as the test says, draws nothing, and does nothing else of its own but set
+// up its items.
 class CTestHero : public CHero {
 public:
-    using CHero::CHero;
+    explicit CTestHero(CActor &classes) : CHero(classes) {
+        getInventory().setupItems();
+        // His pistol's panel, shown as he took it, long faded.
+        getInventory().updateInventory(CInventory::kDisplaySeconds);
+    }
 
     [[nodiscard]] const CDemonActorType &getActorType() const override {
         return kTestHeroType;
@@ -34,8 +39,10 @@ public:
         return 0;
     }
 
+    // Only its items, read again from a save, are set up.
     void setup() override {
         ++setups;
+        getInventory().setupItems();
     }
 
     void updateCollisionData(CDemonSet & /*set*/) override {}

@@ -11,6 +11,7 @@
 #include "core/actor/collisioninfo.h"
 #include "core/actor/collisiontype.h"
 #include "core/actor/demonactortype.h"
+#include "core/actor/meleeattacktypes.h"
 #include "core/actor/savetext.h"
 #include "core/box/boundingbox3d.h"
 #include "core/path/pathmap.h"
@@ -30,6 +31,10 @@ constexpr int kCreationVersion = 6;
 // The box of an actor with no shape of its own.
 constexpr float kDefaultHalfWidth = 4.0F;
 constexpr float kDefaultHeight = 8.0F;
+// In units along z: the lengths a slender actor held in the hand is swung or held out at.
+constexpr float kShortestHeldOut = 1.0F;
+constexpr float kShortestSwung = 2.0F;
+constexpr float kLongestSwung = 6.0F;
 
 struct STag {
     std::string class_name;
@@ -492,6 +497,56 @@ void CDemonActor::load(common::CTextScanner &scanner, const SActorArchiveOwners 
         common::displayErrorAndQuit(std::format(
             "End of actor file tag mismatch for class {} name \"{}\"", class_name, actor_name_));
     }
+}
+
+// By its bounds: under a unit across both ways and longer along z than either, it is swung when
+// 2 to 6 units long and held out when 1 to 2. The editor build also checked the actor for
+// corruption first; retail doesn't.
+// deferred: BW1 and BW3's, which also hold out an actor 0.7 to 2 units along each axis, with
+//   BW1 and BW3's hand-held actors
+// nocedit 0x0040a0f0
+// nocturne 0x0040b200
+// bw2 0x00409f20
+int CDemonActor::getAllowedMeleeAttackTypes() {
+    CBoundingBox3D box;
+    const CBoundingBox3D &bounds = *getBoundingBox(&box);
+    const float width = bounds.max.x - bounds.min.x;
+    const float height = bounds.max.y - bounds.min.y;
+    const float length = bounds.max.z - bounds.min.z;
+    const bool slender = width < 1.0F && height < 1.0F && length > width && length > height;
+    if (!slender) {
+        return 0;
+    }
+    int types = 0;
+    if (length > kShortestSwung && length < kLongestSwung) {
+        types |= kSwingAttack;
+    }
+    if (length > kShortestHeldOut && length < kShortestSwung) {
+        types |= kHeldOutAttack;
+    }
+    return types;
+}
+
+// The editor build also checked the actor for corruption; retail doesn't.
+// nocedit 0x0040a010
+// nocturne 0x0040b1a0
+// bw1 0x00409d10
+// bw2 0x00409ec0
+// bw3 0x00409d50
+void CDemonActor::onPickup(CDemonActor * /*owner*/) {}
+
+// The editor build also checked the actor for corruption; retail doesn't.
+// nocedit 0x00409020
+void CDemonActor::pickup(CDemonActor * /*carrier*/) {}
+
+// The editor build also checked the actor for corruption; retail doesn't.
+// nocedit 0x00409040
+void CDemonActor::onDropped(common::CVector3f * /*drop_position*/) {}
+
+// The editor build also checked the actor for corruption; retail doesn't.
+// nocedit 0x00409060
+CDemonActor *CDemonActor::getCarrier() {
+    return nullptr;
 }
 
 } // namespace nocturne::core

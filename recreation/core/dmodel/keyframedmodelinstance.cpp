@@ -65,4 +65,8 @@ EPartVisibility CKeyFramedModelInstance::getPartVisibility(std::size_t part) con
     return part_visibility_.at(part);
 }
 
+bool CKeyFramedModelInstance::isModelFound() const {
+    return model_ptr_ != nullptr;
+}
+
 } // namespace nocturne::core

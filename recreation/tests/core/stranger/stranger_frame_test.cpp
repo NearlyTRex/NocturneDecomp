@@ -252,6 +252,15 @@ protected:
              1, 12);
     }
 
+    // A version 12 hero's, his gas mask away and his inventory empty, his own pistol gone.
+    void givenEmptyHanded() {
+        read("60\n{\n0,0\n}\n{\n0\n}\n0\n\"(none)\"\n\"(none)\"\n\"(none)\"\n\"(none)\"\n"
+             "\"(none)\"\n3\n0\n{ // Inventory\n// fileVersion\n2\n// itemCount\n0\n"
+             "// currentWeapon\n-1\n// battery strength\n40\n// actor name list\n"
+             "// actor data list\n}\n",
+             1, 12);
+    }
+
     // A version 3 hero's: his motion, parts, grabber and hit points.
     void givenHitPoints(float hit_points) {
         read(std::format("{{\n0,0\n}}\n{{\n0\n}}\n\"(none)\"\n{}\n", hit_points), 1, 3);
@@ -922,6 +931,7 @@ TEST_F(CStrangerArmsTest, HisLightControlLightsHisFlashlightOnAWeaponThatTakesIt
 }
 
 TEST_F(CStrangerArmsTest, WithoutAWeaponThatTakesItHisFlashlightStaysOut) {
+    givenEmptyHanded();
     standIn(kStand);
     input().action_state.light = true;
     frame();

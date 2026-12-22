@@ -11,6 +11,7 @@
 #include "core/charactr/healthbarmode.h"
 #include "core/enemy/enemy.h"
 #include "core/game/game.h"
+#include "core/gun/gun.h"
 #include "core/hero/herocontroltype.h"
 #include "core/hero/herotask.h"
 #include "core/mobster/mobster.h"
@@ -21,7 +22,10 @@
 #include <array>
 #include <cstddef>
 #include <format>
+#include <memory>
 #include <string>
+#include <string_view>
+#include <utility>
 
 namespace nocturne::core {
 
@@ -56,6 +60,9 @@ constexpr CCharacter::SDetectionRange kHeroDetectionRange{.min = 1e6F, .max = 1e
 constexpr float kNoEnemyDistance = 9999.9F;
 constexpr std::size_t kMaxTargetPoints = 10;
 constexpr double kHeightWeight = 2.0;
+// The gun every hero starts with.
+constexpr std::string_view kDefaultWeaponName = "Your_weapon";
+constexpr int kDefaultWeaponRounds = 100;
 
 } // namespace
 
@@ -63,10 +70,8 @@ constexpr double kHeightWeight = 2.0;
 constinit const CDemonActorType CHero::kType =
     makeActorType("CHero", &CCharacter::kType, nullptr, kVersion);
 
-// deferred: the path map and input, the inventory's owner, and the defaults the constructor gives
-//   invincibility, aiming, nearby actor, target and flame fields, with the
-//   steps that read them
-// deferred: creating the default weapon, with the weapon classes
+// deferred: the path map and input, and the defaults the constructor gives invincibility, aiming,
+//   nearby actor, target and flame fields, with the steps that read them
 // deferred: a hero breaking out of a non-scripted grab after 1.5 s held, steered through STAND
 //   into GETGRABBED, then ESCAPEGRAB or PUSHOFF, released once neither is blended in, with fire
 //   consumed while held (the decomp's hero_grab.h nocturne_hero_grab_escape), with
@@ -106,17 +111,34 @@ constinit const CDemonActorType CHero::kType =
 //   on with the weapon away, and off with a click on holstering (the decomp's gun_flashlight.h),
 //   with CNetGame::applySimFrameHistory
 // The inventory starts in the description view where the game's [hud.inventory] says, as BW1's
-// and BW3's constructors set it.
-// deferred: the default weapon (createDefaultWeapon), a CGun named Your_weapon with 100 rounds put
-//   in the inventory and selected, with CHero::createDefaultWeapon and the weapon classes
+// and BW3's constructors set it. It carries what it takes, and starts with its own gun.
 // nocedit 0x004f2340
 CHero::CHero(CActor &classes)
     : CCharacter(classes), classes_(classes), path_map_(classes.getPathMaps()),
-      inventory_(classes.getGame().getContent().inventory_detail_view.value_or(false)) {
+      inventory_(classes.getGame().getContent().inventory_detail_view.value_or(false), this) {
     setHealthBarMode(EHealthBarMode::kWhenHurt);
     setCollisionCylinder(kHeroCylinder);
     setGroundProbeRadius(kHeroGroundProbeRadius);
     setDetectionRange(kHeroDetectionRange);
+    CHero::createDefaultWeapon();
+}
+
+// A pistol named Your_weapon with 100 rounds, in an emptied inventory, and held. The original
+// made it by class name, and asked addItem to say what was found, which it says only to the
+// local hero; a hero being made isn't him yet.
+// deferred: BW2's and BW3's, which give none, the inventory only emptied, with BW2's and BW3's
+//   heroes
+// nocedit 0x004f2a30
+// nocturne 0x004b4dd0
+// bw1 0x004eafd0
+void CHero::createDefaultWeapon() {
+    inventory_.initialize(classes_);
+    auto gun = std::make_unique<CGun>(classes_);
+    CGun &weapon = *gun;
+    weapon.setActorName(kDefaultWeaponName);
+    static_cast<void>(inventory_.addItem(std::move(gun), false));
+    inventory_.selectWeapon(nullptr, CInventory::kAnyWeaponGroup, 1);
+    weapon.setAmmoCount(kDefaultWeaponRounds);
 }
 
 // The model is found before the character is set up, and so found twice.

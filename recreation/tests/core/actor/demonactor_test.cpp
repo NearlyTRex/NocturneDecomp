@@ -11,6 +11,7 @@
 #include "core/actor/demonactor.h"
 #include "core/actor/demonactortype.h"
 #include "core/actor/groundtype.h"
+#include "core/actor/meleeattacktypes.h"
 #include "core/box/boundingbox3d.h"
 #include "core/game/game.h"
 #include "core/platfrm/platform.h"
@@ -702,6 +703,65 @@ TEST(CDemonActor, AnActorOfItsOwnIsNeverInMotion) {
     EXPECT_EQ(actor.isInMotion(), 0);
 }
 
+// The attacks a hero can make with an actor of the given size, its box's corner at the origin.
+int attacksWithActorOfSize(float width, float height, float length) {
+    CTestActor actor(kTestLeafType);
+    actor.bounds = CBoundingBox3D{.min = {}, .max = {.x = width, .y = height, .z = length}};
+    return actor.getAllowedMeleeAttackTypes();
+}
+
+TEST(CDemonActor, AnActorTwoToSixUnitsLongAndUnderAUnitAcrossIsSwung) {
+    EXPECT_EQ(attacksWithActorOfSize(0.5F, 0.5F, 4.0F), kSwingAttack);
+    EXPECT_EQ(attacksWithActorOfSize(0.9F, 0.9F, 5.9F), kSwingAttack);
+}
+
+TEST(CDemonActor, AnActorOneToTwoUnitsLongAndUnderAUnitAcrossIsHeldOut) {
+    EXPECT_EQ(attacksWithActorOfSize(0.5F, 0.5F, 1.5F), kHeldOutAttack);
+    EXPECT_EQ(attacksWithActorOfSize(0.5F, 0.8F, 1.1F), kHeldOutAttack);
+}
+
+// Exactly 2 is neither swung nor held out; 1 and 6 likewise fall outside.
+TEST(CDemonActor, AnActorAtTheEdgeOfALengthIsNeither) {
+    EXPECT_EQ(attacksWithActorOfSize(0.5F, 0.5F, 2.0F), 0);
+    EXPECT_EQ(attacksWithActorOfSize(0.5F, 0.5F, 1.0F), 0);
+    EXPECT_EQ(attacksWithActorOfSize(0.5F, 0.5F, 6.0F), 0);
+}
+
+TEST(CDemonActor, AnActorAUnitAcrossOrNotLongestAlongZCantBeAttackedWith) {
+    EXPECT_EQ(attacksWithActorOfSize(1.0F, 0.5F, 4.0F), 0);
+    EXPECT_EQ(attacksWithActorOfSize(0.5F, 1.0F, 4.0F), 0);
+    EXPECT_EQ(attacksWithActorOfSize(0.5F, 0.5F, 0.5F), 0);
+    EXPECT_EQ(attacksWithActorOfSize(0.8F, 0.5F, 0.6F), 0);
+    EXPECT_EQ(attacksWithActorOfSize(0.5F, 0.8F, 0.6F), 0);
+}
+
+// The original's comparisons all fail for a NaN extent.
+TEST(CDemonActor, AnActorOfNoSizeAtAllCantBeAttackedWith) {
+    const float nan = std::numeric_limits<float>::quiet_NaN();
+    EXPECT_EQ(attacksWithActorOfSize(nan, 0.5F, 4.0F), 0);
+    EXPECT_EQ(attacksWithActorOfSize(0.5F, nan, 4.0F), 0);
+    EXPECT_EQ(attacksWithActorOfSize(0.5F, 0.5F, nan), 0);
+}
+
+TEST(CDemonActor, AnActorWithNoShapeIsTooBigToAttackWith) {
+    CTestActor actor(kTestLeafType);
+    EXPECT_EQ(actor.getAllowedMeleeAttackTypes(), 0);
+}
+
+// Picked up, dropped and picked up again, an actor of its own is carried by no one throughout.
+TEST(CDemonActor, AnActorOfItsOwnIsNeverCarried) {
+    CTestActor actor(kTestLeafType);
+    CTestActor carrier(kTestLeafType);
+    common::CVector3f velocity{.x = 1.0F, .y = 2.0F, .z = 3.0F};
+    const common::CVector3f was = actor.getLocation().position;
+    actor.pickup(&carrier);
+    actor.onPickup(&carrier);
+    EXPECT_EQ(actor.getCarrier(), nullptr);
+    actor.onDropped(&velocity);
+    EXPECT_EQ(actor.getCarrier(), nullptr);
+    EXPECT_TRUE(common::isSameVector(actor.getLocation().position, was));
+}
+
 // Each quits, naming itself, until its function is ported.
 TEST(CDemonActor, TheFunctionsNotPortedYetQuit) {
     CTestActor actor(kTestLeafType);
@@ -714,16 +774,10 @@ TEST(CDemonActor, TheFunctionsNotPortedYetQuit) {
         {"evaluateTriggerCondition",
          [&] { static_cast<void>(actor.evaluateTriggerCondition(nullptr, nullptr)); }},
         {"processActionButton", [&] { static_cast<void>(actor.processActionButton()); }},
-        {"onPickup", [&] { actor.onPickup(nullptr); }},
-        {"getAllowedMeleeAttackTypes",
-         [&] { static_cast<void>(actor.getAllowedMeleeAttackTypes()); }},
         {"processMeleeHit", [&] { static_cast<void>(actor.processMeleeHit(0)); }},
         {"fillAttackDamageInfo", [&] { actor.fillAttackDamageInfo(0, nullptr, nullptr); }},
         {"playAttackHitEffects", [&] { actor.playAttackHitEffects(0, nullptr, nullptr); }},
-        {"pickup", [&] { actor.pickup(nullptr); }},
-        {"onDropped", [&] { actor.onDropped(nullptr); }},
         {"drop", [&] { actor.drop(nullptr, nullptr); }},
-        {"getCarrier", [&] { static_cast<void>(actor.getCarrier()); }},
         {"getInteractionInfo", [&] { actor.getInteractionInfo(nullptr); }},
         {"startInteraction", [&] { static_cast<void>(actor.startInteraction(nullptr)); }},
         {"updateInteraction",
@@ -740,7 +794,7 @@ TEST(CDemonActor, TheFunctionsNotPortedYetQuit) {
          [&] { static_cast<void>(actor.customGetFloorHeight(nullptr, 0.0F, nullptr)); }},
         {"calculateChecksum", [&] { actor.calculateChecksum(nullptr); }},
     };
-    EXPECT_EQ(calls.size(), 26U);
+    EXPECT_EQ(calls.size(), 21U);
     for (const auto &[name, call] : calls) {
         EXPECT_THAT(call, ThrowsMessage<common::CFatalError>(
                               StrEq("CDemonActor::" + std::string(name) + " is not ported yet")));

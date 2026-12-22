@@ -21,6 +21,7 @@
 #include "core/icepick/icepick.h"
 #include "core/weapon/weapon.h"
 #include "core/weapon/weaponstate.h"
+#include "core/weapon/weapontype.h"
 #include "tests/mocks/common/vector3fequal.h"
 #include "tests/mocks/core/fakeactormission.h"
 #include "tests/mocks/core/fakeactorset.h"
@@ -124,6 +125,59 @@ TEST(CWeapon, AWeaponLiesAroundWithTwentyRoundsUntilCarried) {
     EXPECT_EQ(weapon.getAmmoCount(), 20);
     EXPECT_EQ(weapon.getAmmoType(), EAmmoType::kGeneric);
     EXPECT_EQ(weapon.getSimTimer(), 0.0F);
+}
+
+TEST(CWeapon, AWeaponIsAGunFiringAutomaticallyAtTwoHundredUnitsASecondAndHarmingNoOne) {
+    CTestClasses classes;
+    CTestWeapon weapon{classes.get()};
+    EXPECT_EQ(weapon.getWeaponType(), EWeaponType::kGun);
+    EXPECT_EQ(weapon.getFireMode(), EFireMode::kAutomatic);
+    EXPECT_FALSE(weapon.canPenetrate());
+    EXPECT_EQ(weapon.getBoltVelocity(), 200.0F);
+    EXPECT_EQ(weapon.getFireCooldownTimer(), 0.0F);
+    EXPECT_EQ(weapon.isReadyToFire(), 1);
+    EXPECT_EQ(weapon.getDamage(), 0.0F);
+}
+
+TEST(CWeapon, FiringSpendsARound) {
+    CTestClasses classes;
+    CTestWeapon weapon{classes.get()};
+    EXPECT_NE(weapon.fire(), 0);
+    EXPECT_EQ(weapon.getAmmoCount(), 19);
+    EXPECT_EQ(weapon.isReadyToFire(), 1);
+}
+
+// The decomp's NOCTURNE_AUTHENTIC_INPUT_REPEAT fix: the original could click every frame.
+TEST(CWeapon, AnEmptyWeaponWaitsThreeTenthsOfASecondBeforeItCanClickAgain) {
+    CTestClasses classes;
+    CTestWeapon weapon{classes.get()};
+    weapon.setAmmoCount(0);
+    EXPECT_EQ(weapon.fire(), 0);
+    EXPECT_EQ(weapon.getAmmoCount(), 0);
+    EXPECT_EQ(weapon.getFireCooldownTimer(), 0.3F);
+    EXPECT_EQ(weapon.isReadyToFire(), 0);
+    weapon.process(0.2F);
+    EXPECT_FLOAT_EQ(weapon.getFireCooldownTimer(), 0.1F);
+    EXPECT_EQ(weapon.isReadyToFire(), 0);
+    weapon.process(0.2F);
+    EXPECT_EQ(weapon.getFireCooldownTimer(), 0.0F);
+    EXPECT_EQ(weapon.isReadyToFire(), 1);
+}
+
+TEST(CWeapon, ItsStateIsSetByNumber) {
+    CTestClasses classes;
+    CTestWeapon weapon{classes.get()};
+    weapon.setWeaponState(std::to_underlying(EWeaponState::kInHand));
+    EXPECT_EQ(weapon.getWeaponState(), EWeaponState::kInHand);
+}
+
+TEST(CWeapon, FiringLeavesAWeaponOfNoKindAsItWas) {
+    CTestClasses classes;
+    CTestWeapon weapon{classes.get()};
+    weapon.onFired();
+    EXPECT_EQ(weapon.getAmmoCount(), 20);
+    EXPECT_EQ(weapon.getWeaponState(), EWeaponState::kLyingAround);
+    EXPECT_EQ(weapon.getFireCooldownTimer(), 0.0F);
 }
 
 // A weapon whose carriedByActor field finds the actor Svetlana.
@@ -278,6 +332,84 @@ TEST_F(CWeaponSetupTest, AWeaponOfFiveIsPutInThePhysicsWhereItsFirstFrameSits) {
     EXPECT_EQ(bounds.max.y, 1.0F);
 }
 
+TEST_F(CWeaponSetupTest, APickedUpWeaponIsCarriedByWhoTookIt) {
+    CTestActor carrier{kTestBaseType};
+    weapon_.pickup(&carrier);
+    weapon_.onPickup(&carrier);
+    EXPECT_EQ(weapon_.getCarrier(), &carrier);
+}
+
+// A weapon dropped before its model is found lies around, but out of the physics.
+TEST_F(CWeaponSetupTest, AWeaponWhoseModelIsntFoundIsLeftOutOfThePhysics) {
+    const int validity = std::as_const(weapon_).getPhysicsBox().getValidity();
+    weapon_.onDropped(nullptr);
+    EXPECT_EQ(std::as_const(weapon_).getPhysicsBox().getValidity(), validity);
+    EXPECT_EQ(weapon_.getWeaponState(), EWeaponState::kLyingAround);
+    EXPECT_EQ(weapon_.getSimTimer(), 5.0F);
+}
+
+// The gun, set up.
+class CWeaponDropTest : public CWeaponSetupTest {
+protected:
+    CWeaponDropTest() {
+        weapon_.setup();
+    }
+};
+
+// Dropped, it lies around and is put back into the physics where it is, still, for five seconds.
+TEST_F(CWeaponDropTest, ADroppedWeaponLiesAroundInThePhysicsForFiveSeconds) {
+    CTestActor carrier{kTestBaseType};
+    weapon_.pickup(&carrier);
+    weapon_.setWeaponState(std::to_underlying(EWeaponState::kInHand));
+    weapon_.onDropped(nullptr);
+    EXPECT_EQ(weapon_.getCarrier(), nullptr);
+    EXPECT_EQ(weapon_.getWeaponState(), EWeaponState::kLyingAround);
+    EXPECT_EQ(weapon_.getSimTimer(), 5.0F);
+    const CBox &box = std::as_const(weapon_).getPhysicsBox();
+    EXPECT_EQ(box.getValidity(), 1);
+    EXPECT_THAT(box.getPosition(), ::testing::FieldsAre(1.5F, 2.5F, 3.0F));
+    EXPECT_THAT(box.getLinearVelocity(), ::testing::FieldsAre(0.0F, 0.0F, 0.0F));
+}
+
+// Thrown, its box moves at the velocity given, the same along its own axes as it lies unturned.
+TEST_F(CWeaponDropTest, AThrownWeaponMovesAtTheVelocityGiven) {
+    common::CVector3f velocity{.x = 2.0F, .y = 1.0F, .z = -3.0F};
+    weapon_.onDropped(&velocity);
+    const CBox &box = std::as_const(weapon_).getPhysicsBox();
+    EXPECT_THAT(box.getLinearVelocity(), ::testing::FieldsAre(2.0F, 1.0F, -3.0F));
+    EXPECT_THAT(box.getLocalLinearVelocity(), ::testing::FieldsAre(2.0F, 1.0F, -3.0F));
+}
+
+// While its timer runs the weapon goes where its box does; once it has run out it rests.
+TEST_F(CWeaponDropTest, ADroppedWeaponFallsWithItsBoxUntilItsTimerRunsOut) {
+    common::CVector3f velocity{.x = 2.0F};
+    weapon_.onDropped(&velocity);
+    const CBox &box = std::as_const(weapon_).getPhysicsBox();
+    weapon_.process(0.5F);
+    EXPECT_EQ(weapon_.getSimTimer(), 4.5F);
+    EXPECT_GT(box.getPosition().x, 1.5F);
+    EXPECT_TRUE(common::isSameVector(weapon_.getLocation().position, box.getPosition()));
+    weapon_.process(5.0F);
+    EXPECT_EQ(weapon_.getSimTimer(), 0.0F);
+    const common::CVector3f rested = weapon_.getLocation().position;
+    weapon_.process(0.5F);
+    EXPECT_TRUE(common::isSameVector(weapon_.getLocation().position, rested));
+}
+
+// Neither a carried weapon nor one in a hand is moved by its box, nor is its timer counted down.
+TEST_F(CWeaponDropTest, OnlyAWeaponLyingAroundFalls) {
+    CTestActor carrier{kTestBaseType};
+    weapon_.onDropped(nullptr);
+    weapon_.pickup(&carrier);
+    weapon_.process(0.5F);
+    EXPECT_EQ(weapon_.getSimTimer(), 5.0F);
+    weapon_.pickup(nullptr);
+    weapon_.setWeaponState(std::to_underlying(EWeaponState::kInHand));
+    weapon_.process(0.5F);
+    EXPECT_EQ(weapon_.getSimTimer(), 5.0F);
+    EXPECT_THAT(weapon_.getLocation().position, ::testing::FieldsAre(1.0F, 2.0F, 3.0F));
+}
+
 // The test classes' one model has no frames until it is loaded.
 TEST(CWeapon, AModelWithNoFramesHasNoBounds) {
     CTestClasses classes;
@@ -314,17 +446,9 @@ TEST(CWeapon, TheFunctionsNotPortedYetQuit) {
     CTestClasses classes;
     CTestWeapon weapon{classes.get()};
     const NotPortedCalls calls = {
-        {"onPickup", [&] { weapon.onPickup(nullptr); }},
-        {"pickup", [&] { weapon.pickup(nullptr); }},
-        {"onDropped", [&] { weapon.onDropped(nullptr); }},
-        {"onFired", [&] { weapon.onFired(); }},
-        {"setWeaponState", [&] { weapon.setWeaponState(0); }},
-        {"fire", [&] { static_cast<void>(weapon.fire()); }},
-        {"isReadyToFire", [&] { static_cast<void>(weapon.isReadyToFire()); }},
-        {"getDamage", [&] { static_cast<void>(weapon.getDamage()); }},
         {"renderAimBeam", [&] { weapon.renderAimBeam(); }},
     };
-    EXPECT_EQ(calls.size(), 9U);
+    EXPECT_EQ(calls.size(), 1U);
     expectEachQuitsNotPorted("CWeapon", calls);
 }
 

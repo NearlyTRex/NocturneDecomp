@@ -1,6 +1,7 @@
 #include "core/actor/demonactor.h"
 #include "core/actor/demonactortype.h"
 #include "core/gun/gun.h"
+#include "core/weapon/weapontype.h"
 #include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/testclasses.h"
 
@@ -45,10 +46,14 @@ TEST(CGun, ItsRecordIsAVersion1WeaponThatMissionsCanCreate) {
     EXPECT_EQ(&gun->getActorType(), &CGun::kType);
 }
 
-TEST(CGun, AGunIsTheGatlingModel) {
+TEST(CGun, AGunIsTheGatlingModelFiringOnceAPressThroughWhoItHitsAtFiftyUnitsASecond) {
     CTestClasses classes;
     const CGun gun{classes.get()};
     EXPECT_EQ(gun.getModel().getModelName(), "gat.kfm");
+    EXPECT_EQ(gun.getWeaponType(), EWeaponType::kGun);
+    EXPECT_EQ(gun.getFireMode(), EFireMode::kSingle);
+    EXPECT_TRUE(gun.canPenetrate());
+    EXPECT_EQ(gun.getBoltVelocity(), 50.0F);
 }
 
 TEST(CGun, TheFunctionsNotPortedYetQuit) {

@@ -34,7 +34,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 | 8 | `renderMenuAndGetChoice`, `CMoon::free`, `CSound::reset`, `CEditorTools::showFileSelectionDialog` | 8 | 63 | 5314 | 62 | 1 | 98.4% | 26 | 12 |
 | 9 | `CPickList::enableItem`, `CEventList::resetGameFlags`, `CLevelLoader::show`, `CDemonMission::load` | 15 | 56 | 3298 | 38 | 12 | 67.8% | 28 | 11 |
 | 10 | `CDemonMission::createHeros`, `CDemonMission::prepareAllActors`, `CEventList::reset`, `CDemonMission::loadSet` | 15 | 42 | 5112 | 34 | 7 | 80.9% | 24 | 17 |
-| 11 | `CScript::loadScript` | 63 | 579 | 67400 | 275 | 71 | 47.4% | 268 | 91 |
+| 11 | `CScript::loadScript` | 63 | 579 | 67400 | 276 | 75 | 47.6% | 268 | 92 |
 | 12 | `CDemonMission::loadScript`, `CScript::executeInitSection`, `CDemonMission::startMission`, `CDemonMission::buildActiveSetActorList`, `CConsole::reset`, `CEditorTools::displayMemoryDiagnostics`, `CGame::setGameRes`, `CDemonLight::init`, `CDemonSet::initScene` | 12 | 26 | 1658 | 21 | 5 | 80.7% | 14 | 8 |
 | 13 | `CFireEffect::init`, `CDemonSet::loadMasterLightStates`, `CDemonSet::setGamma`, `CGame::clearOverlay`, `CGame::loadAssets` | 7 | 27 | 735 | 17 | 2 | 62.9% | 7 | 1 |
 | 14 | `CNetGame::syncPlayers`, `CNetGame::processServerFrame`, `CLevelLoader::cleanup`, `CKeys::toggleInputMask`, `CGame::processHotkeys` | 17 | 51 | 5302 | 30 | 12 | 58.8% | 19 | 13 |
@@ -50,13 +50,13 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 | 24 | Not reached from startup: `core/` (part 2 of 9) | 11 | 277 | 24965 | 60 | 24 | 21.6% | 162 | 35 |
 | 25 | Not reached from startup: `core/` (part 3 of 9) | 24 | 278 | 24134 | 65 | 15 | 23.3% | 116 | 16 |
 | 26 | Not reached from startup: `core/` (part 4 of 9) | 17 | 289 | 19797 | 51 | 13 | 17.6% | 135 | 14 |
-| 27 | Not reached from startup: `core/` (part 5 of 9) | 21 | 261 | 17995 | 83 | 19 | 31.8% | 146 | 32 |
+| 27 | Not reached from startup: `core/` (part 5 of 9) | 21 | 261 | 17995 | 83 | 20 | 31.8% | 146 | 32 |
 | 28 | Not reached from startup: `core/` (part 6 of 9) | 17 | 297 | 21844 | 65 | 17 | 21.8% | 132 | 28 |
 | 29 | Not reached from startup: `core/` (part 7 of 9) | 20 | 296 | 26063 | 99 | 18 | 33.4% | 161 | 59 |
 | 30 | Not reached from startup: `core/` (part 8 of 9) | 20 | 300 | 31826 | 53 | 23 | 17.6% | 162 | 28 |
-| 31 | Not reached from startup: `core/` (part 9 of 9) | 5 | 111 | 10905 | 68 | 15 | 61.2% | 68 | 32 |
+| 31 | Not reached from startup: `core/` (part 9 of 9) | 5 | 111 | 10905 | 74 | 17 | 66.6% | 68 | 33 |
 | 32 | Not reached from startup: `wincore/` | 2 | 12 | 521 | 4 | 0 | 33.3% | 3 | 3 |
-| | **All** | | **4407** | **397152** | **1660** | **334** | **37.6%** | **2019** | **572** |
+| | **All** | | **4407** | **397152** | **1667** | **341** | **37.8%** | **2019** | **574** |
 
 ## Step 0: Math value types
 
@@ -1518,7 +1518,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [ ] `archive` 0x005dab30 (17)
   - [ ] `dtor` 0x005dae50 (31)
 
-### `core/actor.cpp` (66 functions, 3653 instructions, 34 done, 7 partial)
+### `core/actor.cpp` (66 functions, 3653 instructions, 35 done, 8 partial)
 - free functions
   - [ ] `copyVector` 0x00410360 (12)
   - [ ] `rayCylinderIntersect` 0x00408340 (354)
@@ -1600,14 +1600,15 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [ ] bw1 0x00409c90 = bw2 0x00409e40 = bw3 0x00409cd0 (logic-change)
   - [x] `setPositionAndOrientation` 0x00409fb0 (34)
     - BW: [x] bw1 0x00409cc0 = bw2 0x00409e70 = bw3 0x00409d00 (logic-change)
-  - [ ] `onPickup` 0x0040a010 (7)
-    - BW: [ ] bw1 0x00409d10 = bw2 0x00409ec0 = bw3 0x00409d50 (logic-change)
+  - [x] `onPickup` 0x0040a010 (7)
+    - BW: [x] bw1 0x00409d10 = bw2 0x00409ec0 = bw3 0x00409d50 (logic-change)
   - [ ] `getInteractionInfo` 0x0040a030 (18)
     - BW: [ ] bw1 0x00409d20 = bw2 0x00409ed0 = bw3 0x00409d60 (logic-change)
   - [ ] `stopInteraction` 0x0040a0d0 (7)
     - BW: [ ] bw1 0x00409d60 = bw2 0x00409f10 = bw3 0x00409da0 (logic-change)
-  - [ ] `getAllowedMeleeAttackTypes` 0x0040a0f0 (107)
-    - BW: [ ] bw1 0x00409d70 = bw3 0x00409db0 (logic-change); [ ] bw2 0x00409f20 (logic-change)
+  - [~] `getAllowedMeleeAttackTypes` 0x0040a0f0 (107)
+    - deferred: BW1 and BW3's, which also hold out an actor 0.7 to 2 units along each axis, with BW1 and BW3's hand-held actors
+    - BW: [ ] bw1 0x00409d70 = bw3 0x00409db0 (logic-change); [x] bw2 0x00409f20 (logic-change)
   - [x] `inverseTransformVector` 0x00408ea0 (13)
     - BW: [x] bw1 0x00408b00 = bw2 0x00408d30 = bw3 0x00408b40 (logic-change)
   - [ ] `rayIntersect` 0x00409470 (414)
@@ -1848,7 +1849,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `getKeyDisplayName` 0x005134e0 (161)
     - BW: [ ] bw1 0x0050d220 = bw3 0x004eaa60 (logic-change)
 
-### `core/inv.cpp` (15 functions, 2404 instructions, 1 done, 7 partial)
+### `core/inv.cpp` (15 functions, 2404 instructions, 1 done, 10 partial)
 - class `CInventory`
   - [ ] `findItemByName` 0x004fe9d0 (35)
     - BW: [ ] bw2 0x004db830 (logic-change)
@@ -1872,12 +1873,22 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - deferred: BW2's held weapon per player, with BW2's shared inventory
     - deferred: BW3's counter keeping the rounds it named, its count and kind alone changed, with BW3's hero ammunition
     - BW: [ ] bw2 0x004dd020 (logic-change); [ ] bw3 0x004dd2d0 (logic-change)
-  - [ ] `isWeaponInCategory` 0x004ffe70 (114)
+  - [~] `isWeaponInCategory` 0x004ffe70 (114)
+    - deferred: the weapon keys' groups: Nocturne's pistols, assault weapons, flame weapons, melee weapons and dynamite, with the manifest's weapon groups
+    - deferred: BW1's, BW2's and BW3's groups, with the manifest's weapon groups
     - BW: [ ] bw1 0x004fa540 (logic-change); [ ] bw2 0x004dd0a0 (logic-change); [ ] bw3 0x004dd310 (logic-change)
   - [x] `resetWeaponSwitchTimers` 0x004fffa0 (16)
-  - [ ] `selectWeapon` 0x004feb10 (99)
+  - [~] `selectWeapon` 0x004feb10 (99)
+    - deferred: BW2's selection for each of its players, from the items that player owns, with BW2's shared inventory
     - BW: [ ] bw2 0x004db9d0 (logic-change)
-  - [ ] `addItem` 0x004fd600 (1627)
+  - [~] `addItem` 0x004fd600 (1627)
+    - deferred: telling the local hero what was found and, for some items, how to use it, unless the letterbox is up, with the item pickups that ask for it
+    - deferred: ammunition added to a weapon or ammunition held for it, made into a weapon of its own, or dynamite made from it, with CAmmo pickups
+    - deferred: a weapon's rounds added to one of its class and kind held, the tommy gun holding 200 at most, or ammunition held for it made into the weapon, with weapon pickups
+    - deferred: a melee weapon kept apart from the others, a second of a model held destroyed (the decomp's NOCTURNE_AUTHENTIC_MELEE_PICKUP), with CMelee
+    - deferred: BW1's goggles and gas mask noted as taken, with BW1's goggles
+    - deferred: BW2's items each in the group that took them, with BW2's shared inventory
+    - deferred: BW3's light actors and the hero's own rounds and health taken, and its weapons checked for room at 100, with BW3's hero ammunition
     - BW: [ ] bw1 0x004f7690 (logic-change); [ ] bw2 0x004dadb0 (logic-change); [ ] bw3 0x004da880 (logic-change)
 - free functions
   - [~] `getItemModel` 0x004fcda0 (107)
@@ -4580,7 +4591,9 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `staticInit` 0x00412b20 (20)
 - class `CBaronWeapon`
   - [~] `ctor` 0x00413d40 (12)
-    - deferred: the defaults the constructor gives the weapon type, firing and other light fields, and the Baron it belongs to, with the steps that read them
+    - deferred: fire_cooldown, zeroed, with CGabriella::process, which reads it
+    - deferred: the Baron it belongs to, none, with CBaronWeapon::process and fire, which read it
+    - deferred: BW2's, whose weapon kinds are numbered with the Baron's as 9, with BW2's weapons
     - deferred: each Baron weapon claiming a Baron of its own in a network game, where the original shares the set's first (the decomp's hero_baron.h), with findOrCreateBaron and CNetGame
     - BW: [ ] bw2 0x004108e0 (operand-change)
   - [x] `getActorType` 0x00413d30 (2)
@@ -6579,7 +6592,8 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [ ] bw1 0x004e8ef0 (logic-change); [ ] bw2 0x004cc680 (const-change); [ ] bw3 0x004d1880 (const-change)
   - [x] `dtor` 0x004f0b50 (31)
   - [~] `ctor` 0x004f02f0 (20)
-    - deferred: the defaults the constructor gives the firing fields, with fire
+    - deferred: fire_cooldown, zeroed, with CGabriella::process, which reads it
+    - deferred: BW2's, which loads it with 6 rounds, with BW2's weapons
     - BW: [ ] bw2 0x004cbd50 (logic-change)
 - free functions
   - [x] `factoryFuncGun` 0x004f02b0 (12)
@@ -6650,7 +6664,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `staticInit` 0x004f1d60 (9)
     - BW: [ ] bw3 0x004d1d00 (logic-change)
 
-### `core/hero.cpp` (35 functions, 2025 instructions, 8 done, 5 partial)
+### `core/hero.cpp` (35 functions, 2025 instructions, 8 done, 6 partial)
 - free functions
   - [x] `isAnyHeroWithinCylinder` 0x004f22a0 (63)
     - BW: [x] bw1 0x004ea770 = bw2 0x004ce180 = bw3 0x004d23f0 (logic-change)
@@ -6660,11 +6674,11 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `staticInit` 0x004f2120 (17)
     - BW: [ ] bw1 0x004ea5f0 (const-change); [ ] bw2 0x004ce000 (const-change); [ ] bw3 0x004d2270 (const-change)
 - class `CHero`
-  - [ ] `createDefaultWeapon` 0x004f2a30 (59)
-    - BW: [ ] bw1 0x004eafd0 (const-change); [ ] bw2 0x004cec30 (logic-change); [ ] bw3 0x004d2cd0 (logic-change)
+  - [~] `createDefaultWeapon` 0x004f2a30 (59)
+    - deferred: BW2's and BW3's, which give none, the inventory only emptied, with BW2's and BW3's heroes
+    - BW: [x] bw1 0x004eafd0 (const-change); [ ] bw2 0x004cec30 (logic-change); [ ] bw3 0x004d2cd0 (logic-change)
   - [~] `ctor` 0x004f2340 (48)
-    - deferred: the path map and input, the inventory's owner, and the defaults the constructor gives invincibility, aiming, nearby actor, target and flame fields, with the steps that read them
-    - deferred: creating the default weapon, with the weapon classes
+    - deferred: the path map and input, and the defaults the constructor gives invincibility, aiming, nearby actor, target and flame fields, with the steps that read them
     - deferred: a hero breaking out of a non-scripted grab after 1.5 s held, steered through STAND into GETGRABBED, then ESCAPEGRAB or PUSHOFF, released once neither is blended in, with fire consumed while held (the decomp's hero_grab.h nocturne_hero_grab_escape), with CColonel::process, CGabriella::process, CHaystack::process, CIcePick::process, CMoloch::process, CScat::process and CSvetlana::process
     - deferred: a sentinel carrying a grabbed hero to its claws through CCharacter::moveAndCollide, where the original writes the position through walls and out of the level (the decomp's hero_grab.h nocturne_grab_carry_move), with CSentinel::attractActorToward
     - deferred: a player hero's use_item spending a selected health item, and the health bar's timer ticking (the decomp's hero_items.h nocturne_hero_items_process), with CColonel::process, CGabriella::process, CHaystack::process, CIcePick::process, CMoloch::process, CScat::process and CSvetlana::process
@@ -6675,7 +6689,6 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - deferred: what a player hero may hold by class (the Stranger anything, Gabriella guns, ammo, dynamite and the Baron, the rest health items, keys and plain items for all) and weapons not in hand put back in the inventory each frame (the decomp's hero_weapon.h), with CInventory's items
     - deferred: each network player's own flashlight switch, beam, lens glow, goggles flag and battery drain, another hero's beam giving way when the dynamic lights are full (the decomp's hero_light.h), with CNetGame and the weapons' lights
     - deferred: the light button toggling a player Gabriella's, Scat's or the Colonel's gun light by the Stranger's rules: only while the selected weapon takes a light, drawing it when switched on with the weapon away, and off with a click on holstering (the decomp's gun_flashlight.h), with CNetGame::applySimFrameHistory
-    - deferred: the default weapon (createDefaultWeapon), a CGun named Your_weapon with 100 rounds put in the inventory and selected, with CHero::createDefaultWeapon and the weapon classes
     - BW: [ ] bw1 0x004ea830 (logic-change); [ ] bw2 0x004ce240 (logic-change); [ ] bw3 0x004d24b0 (logic-change)
   - [~] `closestEnemy` 0x004f3960 (120)
     - unverified: BW1-3 round each difference to a float before squaring it, where nocedit keeps the height's and depth's unrounded; which lands nearer the exact distance, with the machine-code oracle
@@ -7034,7 +7047,8 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [ ] bw1 0x00500f90 = bw2 0x004e3b10 (logic-change)
   - [x] `dtor` 0x00506a50 (31)
   - [~] `ctor` 0x00505900 (31)
-    - deferred: the defaults the constructor gives the firing fields, the flash and the hit flag, with CLightGun::fire
+    - deferred: fire_cooldown, set, with CGabriella::process, which reads it
+    - deferred: the flash and the hit flag, cleared, with CLightGun::fire
     - deferred: lighting the beam with the carrying hero's own light rather than the one shared light (the decomp's nocturne_hero_light), with CLightGun::fire and CLightGun::updateBeamLight
     - BW: [ ] bw1 0x004ffeb0 (logic-change); [ ] bw2 0x004e2a20 (logic-change)
   - [ ] `isVampireType` 0x005059c0 (31)
@@ -8801,24 +8815,28 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 
 ## Step 31: Not reached from startup: `core/` (part 9 of 9)
 
-### `core/weapon.cpp` (25 functions, 852 instructions, 11 done, 5 partial)
+### `core/weapon.cpp` (25 functions, 852 instructions, 17 done, 7 partial)
 - class `CWeapon`
   - [~] `ctor` 0x005ede70 (42)
-    - deferred: the defaults the constructor gives the firing, other light, muzzle flash and rendering fields, with the steps that read them
+    - deferred: fire_cooldown, zeroed, with CGabriella::process, which reads it
+    - deferred: the muzzle flash's colour, red, with CWeapon::renderAimBeam
+    - deferred: is_rendered, cleared, with CTommyGun::fire, which reads it
+    - deferred: BW1's, which leaves a weapon's collision on, with a check of what BW1's weapons meet
+    - deferred: BW3's, which also gives a weapon one round a shot, not from the hero's own stock, not infinite, and its other added fields, with BW3's hero ammunition
     - BW: [ ] bw1 0x005ad4c0 (logic-change); [x] bw2 0x005899d0 (operand-change); [ ] bw3 0x0057ad70 (logic-change)
   - [~] `process` 0x005ee110 (95)
-    - deferred: the time before it can fire again counted down, with CWeapon::fire, which sets it
-    - deferred: a weapon lying around while its sim timer runs moved by its box's physics, and the timer counted down to zero, with CBox::process and CBox::processPhysics, and with CWeapon::onDropped, which starts the timer
     - deferred: each network player's hero lighting his own beam (the decomp's hero_light.h, NOCTURNE_AUTHENTIC_NETPLAY), with CNetGame's sessions
+    - deferred: BW2's, which never aims or adds the flashlight from the weapon, with BW2's flashlight
     - BW: [ ] bw2 0x00589c80 (logic-change)
   - [~] `renderOpaque` 0x005ee030 (48)
     - deferred: is_rendered, set while drawn outside the shadow pass and cleared otherwise, with CTommyGun::fire, which reads it
     - BW: [x] bw1 0x005ad680 = bw2 0x00589b90 = bw3 0x0057af80 (logic-change)
-  - [ ] `setWeaponState` 0x005ee640 (4)
+  - [x] `setWeaponState` 0x005ee640 (4)
   - [x] `dtor` 0x005edf80 (38)
     - BW: [x] bw2 0x00589ae0 (operand-change)
-  - [ ] `fire` 0x005ee6e0 (11)
-    - BW: [ ] bw1 0x005adde0 (logic-change); [ ] bw3 0x0057b880 (logic-change)
+  - [~] `fire` 0x005ee6e0 (11)
+    - deferred: BW3's, which spends a shot's rounds from the carrying hero's mana or bullets, never from an infinite weapon, with BW3's hero ammunition
+    - BW: [x] bw1 0x005adde0 (logic-change); [ ] bw3 0x0057b880 (logic-change)
   - [x] `archive` 0x005ee250 (57)
     - BW: [x] bw2 0x00589d60 (operand-change); [ ] bw3 0x0057b2a0 (logic-change)
   - [x] `getBoundingBox` 0x005ee0c0 (28)
@@ -8827,25 +8845,26 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [x] bw1 0x005ad990 = bw3 0x0057b430 (logic-change)
   - [x] `canPickup` 0x005ee340 (58)
     - BW: [x] bw1 0x005ad9a0 = bw2 0x00589e50 = bw3 0x0057b440 (logic-change)
-  - [ ] `pickup` 0x005ee3e0 (4)
+  - [x] `pickup` 0x005ee3e0 (4)
   - [x] `setupPhysicsBox` 0x005ee740 (74)
     - BW: [x] bw1 0x005ade40 = bw3 0x0057ba10 (logic-change); [x] bw2 0x0058a2f0 (logic-change)
-  - [ ] `onDropped` 0x005ee3f0 (47)
-    - BW: [ ] bw1 0x005ada60 = bw2 0x00589f10 = bw3 0x0057b500 (logic-change)
+  - [x] `onDropped` 0x005ee3f0 (47)
+    - BW: [x] bw1 0x005ada60 = bw2 0x00589f10 = bw3 0x0057b500 (logic-change)
   - [x] `getCarrier` 0x005ee490 (3)
   - [~] `updateLighting` 0x005ee4a0 (114)
     - deferred: each network player's hero's own light, lens globe and switch (the decomp's hero_light.h, NOCTURNE_AUTHENTIC_NETPLAY), with CNetGame's sessions
     - deferred: its volumetric beam on, with the volumetric shafts that read it
     - BW: [ ] bw1 0x005adb20 = bw2 0x00589fd0 = bw3 0x0057b5c0 (logic-change)
-  - [ ] `onPickup` 0x005ee650 (7)
+  - [x] `onPickup` 0x005ee650 (7)
   - [x] `getMuzzlePoint` 0x005ee670 (35)
     - BW: [ ] bw1 0x005add80 = bw3 0x0057b820 (logic-change); [ ] bw2 0x0058a230 (logic-change)
-  - [ ] `isReadyToFire` 0x005ee710 (5)
+  - [~] `isReadyToFire` 0x005ee710 (5)
+    - deferred: BW3's, which also waits out a hero's mana lock, and with too little of the hero's mana or bullets for a shot refuses, the mana's empty sound playing and a second's wait set, with BW3's hero ammunition
     - BW: [ ] bw3 0x0057b930 (logic-change)
-  - [ ] `getDamage` 0x005ee730 (3)
+  - [x] `getDamage` 0x005ee730 (3)
   - [ ] `renderAimBeam` 0x005ee830 (148)
     - BW: [ ] bw1 0x005adf90 (logic-change); [ ] bw2 0x0058a440 (logic-change); [ ] bw3 0x0057bb60 (logic-change)
-  - [ ] `onFired` 0x005ee860 (1)
+  - [x] `onFired` 0x005ee860 (1)
   - [~] `setup` 0x005edff0 (15)
     - deferred: clearing is_rendered, with CTommyGun::fire, which reads it
 - free functions
@@ -11337,7 +11356,7 @@ second binary.
 
 | Flags | Carried | Pending | Not carried | Not started |
 |---|---|---|---|---|
-| 83 | 32 | 30 | 0 | 21 |
+| 83 | 33 | 31 | 0 | 19 |
 
 - [ ] `NOCTURNE_AUTHENTIC_MIRROR_CULL` (defect): actors appear in mirrors
 - [ ] `NOCTURNE_AUTHENTIC_MIRROR_PROJECTION` (defect): accelerated geometry lines up with the backdrop
@@ -11391,7 +11410,8 @@ second binary.
   - [~] `core/moloch/moloch.cpp`
   - [~] `core/moloch/moloch_process.cpp`
   - [~] `core/svetlana/svetlana_process.cpp`
-- [ ] `NOCTURNE_AUTHENTIC_INPUT_REPEAT` (defect): an empty weapon's click repeats at a rate, not every frame
+- [x] `NOCTURNE_AUTHENTIC_INPUT_REPEAT` (defect): an empty weapon's click repeats at a rate, not every frame
+  - [x] `core/weapon/weapon.cpp`
 - [x] `NOCTURNE_AUTHENTIC_TEXT_RENDER_ALPHA` (defect): 2D text blends at its own alpha, not the last pass's leftover
   - [x] `core/game/game_frame.cpp`
 - [~] `NOCTURNE_AUTHENTIC_BOTTOMLESS_FALL` (defect): a fall out of the world kills at once, not on chance geometry
@@ -11414,7 +11434,8 @@ second binary.
   - [x] `core/game/game_chapters.cpp`
 - [~] `NOCTURNE_AUTHENTIC_FRIENDLY_FIRE` (defect): heroes cannot damage each other in a network game
   - [~] `core/charactr/character.cpp`
-- [ ] `NOCTURNE_AUTHENTIC_MELEE_PICKUP` (defect): a melee weapon already held does not take a second slot
+- [~] `NOCTURNE_AUTHENTIC_MELEE_PICKUP` (defect): a melee weapon already held does not take a second slot
+  - [~] `core/inv/inventory.cpp`
 - [~] `NOCTURNE_AUTHENTIC_ELEPHANT_GUN_SHELL` (defect): the elephant gun ejects a shell after a shot, as the shotgun does
   - [~] `core/stranger/stranger_arms.cpp`
 - [ ] `NOCTURNE_AUTHENTIC_HELD_WEAPON_STATE` (defect): Gabriella's tommy gun keeps its firing loop; her weapon state is set only when it changes
@@ -11448,6 +11469,7 @@ second binary.
   - [x] `core/game/game_session.cpp`
   - [x] `sound/sndmain/sfxslot.cpp`
 - [~] `NOCTURNE_AUTHENTIC_PICKUP_WIELDS` (choice): a pickup is never drawn without the player asking
+  - [x] `core/inv/inventory.cpp`
   - [~] `core/stranger/stranger_arms.cpp`
 - [x] `NOCTURNE_AUTHENTIC_OPTIONS_RESUMES_GAME` (choice): leaving Options returns to the pause menu
   - [x] `core/game/game_session.cpp`

@@ -11,6 +11,7 @@ namespace {
 
 // Of the class's fields, as save files write them.
 constexpr int kVersion = 1;
+constexpr float kBoltVelocity = 50.0F;
 
 } // namespace
 
@@ -18,10 +19,17 @@ constexpr int kVersion = 1;
 constinit const CDemonActorType CGun::kType =
     makeActorType("CGun", &CWeapon::kType, &CGun::create, kVersion);
 
-// deferred: the defaults the constructor gives the firing fields, with fire
+// One shot a press, going on through the first character it hits, at 50 units a second. The
+// original also zeroed is_spread_weapon, which nothing reads.
+// deferred: fire_cooldown, zeroed, with CGabriella::process, which reads it
+// deferred: BW2's, which loads it with 6 rounds, with BW2's weapons
 // nocedit 0x004f02f0
+// nocturne 0x004b2760
 CGun::CGun(CActor &classes) : CWeapon(classes) {
     setModelName("gat.kfm");
+    setFireMode(EFireMode::kSingle);
+    setCanPenetrate(true);
+    setBoltVelocity(kBoltVelocity);
 }
 
 // nocedit 0x004f0b50

@@ -79,8 +79,10 @@ TEST_F(CStrangerSetupTest, HisReachIsMeasuredInThePickupPose) {
         stranger_.getPickupRightUpperArmPosition().equals({.x = 4.0F, .y = 15.0F, .z = 6.0F}));
 }
 
+// His own pistol's model is found as his items are set up.
 TEST_F(CStrangerSetupTest, HeWearsHisHat) {
     givenStranger();
+    EXPECT_CALL(keyframed_models_, loadModel(StrEq("gat.kfm")));
     EXPECT_CALL(keyframed_models_, loadModel(StrEq("stranger-hat.kfm")));
     stranger_.setup();
     EXPECT_EQ(stranger_.getHat().getModelName(), "stranger-hat.kfm");

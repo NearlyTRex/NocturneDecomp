@@ -46,8 +46,4 @@ int CHero::getGrabbed(CDemonActor * /*grabber*/, int /*grab_type*/) {
     notPorted("getGrabbed");
 }
 
-void CHero::createDefaultWeapon() {
-    notPorted("createDefaultWeapon");
-}
-
 } // namespace nocturne::core

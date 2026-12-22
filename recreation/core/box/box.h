@@ -41,6 +41,8 @@ public:
     // 1 for a box the physics moves, 0 for none, -1 for one still to be set up from its actor.
     [[nodiscard]] int getValidity() const;
     void setValidity(int validity);
+    // In world space; the box keeps it along its own axes too.
+    void setLinearVelocity(const common::CVector3f &velocity);
 
 private:
     static constexpr std::size_t kCornerCount = 8;

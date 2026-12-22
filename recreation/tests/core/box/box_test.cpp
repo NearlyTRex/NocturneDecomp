@@ -452,5 +452,19 @@ TEST(CBox, SettingItsCornersPutsItAtRestWhereItIsPut) {
     EXPECT_EQ(box.getValidity(), 1);
 }
 
+// Turned a quarter about z, a velocity along x is along its own -y.
+TEST(CBox, AVelocityGivenIsKeptAlongItsOwnAxesToo) {
+    CBox box;
+    common::CVector3f position;
+    common::CVector3f orientation{.z = std::numbers::pi_v<float> / 2.0F};
+    common::CVector3f extents{.x = 1.0F, .y = 1.0F, .z = 1.0F};
+    box.setupCorners(&position, &orientation, &extents, 1.0F);
+    box.setLinearVelocity({.x = 2.0F});
+    expectVector(box.getLinearVelocity(), {.x = 2.0F});
+    EXPECT_NEAR(box.getLocalLinearVelocity().x, 0.0F, 1e-6F);
+    EXPECT_NEAR(box.getLocalLinearVelocity().y, -2.0F, 1e-6F);
+    EXPECT_NEAR(box.getLocalLinearVelocity().z, 0.0F, 1e-6F);
+}
+
 } // namespace
 } // namespace nocturne::core

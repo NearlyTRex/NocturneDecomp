@@ -1,6 +1,7 @@
 #include "common/random/watcomrandom.h"
 #include "common/text/textscanner.h"
 #include "core/actor/actor.h"
+#include "core/actor/actor_functions.h"
 #include "core/actor/actorarchive.h"
 #include "core/actor/collisioninfo.h"
 #include "core/actor/demonactor.h"
@@ -13,6 +14,7 @@
 #include "core/dmodel/keyframedmodel.h"
 #include "core/enemy/enemy.h"
 #include "core/game/game.h"
+#include "core/gun/gun.h"
 #include "core/hero/gasmaskstate.h"
 #include "core/hero/hero.h"
 #include "core/hero/herocontroltype.h"
@@ -46,6 +48,7 @@
 #include <array>
 #include <deque>
 #include <format>
+#include <memory>
 #include <span>
 #include <string>
 #include <string_view>
@@ -503,10 +506,33 @@ TEST(CHero, TheFunctionsNotPortedYetQuit) {
         {"isGrabbable", [&] { static_cast<void>(hero.isGrabbable(nullptr)); }},
         {"canBeGrabbed", [&] { static_cast<void>(hero.canBeGrabbed(nullptr, 0)); }},
         {"getGrabbed", [&] { static_cast<void>(hero.getGrabbed(nullptr, 0)); }},
-        {"createDefaultWeapon", [&] { hero.createDefaultWeapon(); }},
     };
-    EXPECT_EQ(calls.size(), 8U);
+    EXPECT_EQ(calls.size(), 7U);
     expectEachQuitsNotPorted("CHero", calls);
+}
+
+// A pistol named Your_weapon with 100 rounds, the only item, carried by the hero and held.
+TEST(CHero, AHeroStartsHoldingHisOwnPistol) {
+    CTestClasses classes;
+    CTestHero hero(classes.get());
+    const std::span<const std::unique_ptr<CDemonActor>> items = hero.getInventory().getItems();
+    ASSERT_THAT(items, ::testing::SizeIs(1));
+    auto *gun = castToClass<CGun>(items[0].get());
+    ASSERT_NE(gun, nullptr);
+    EXPECT_EQ(gun->getActorName(), "Your_weapon");
+    EXPECT_EQ(gun->getAmmoCount(), 100);
+    EXPECT_EQ(gun->getCarrier(), &hero);
+    EXPECT_EQ(hero.getInventory().getSelectedWeapon(), gun);
+}
+
+// Making it again empties the inventory first.
+TEST(CHero, MakingItsPistolAgainLeavesOnlyTheNewOne) {
+    CTestClasses classes;
+    CTestHero hero(classes.get());
+    castToClass<CGun>(hero.getInventory().getItems()[0].get())->setAmmoCount(3);
+    hero.createDefaultWeapon();
+    ASSERT_THAT(hero.getInventory().getItems(), ::testing::SizeIs(1));
+    EXPECT_EQ(castToClass<CGun>(hero.getInventory().getItems()[0].get())->getAmmoCount(), 100);
 }
 
 // Made with the hero and kept at it once it is set up, for those following it.

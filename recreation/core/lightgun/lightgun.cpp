@@ -24,6 +24,7 @@ namespace {
 constexpr int kVersion = 1;
 // Heavier than the other weapons' 5.
 constexpr float kWeight = 8.0F;
+constexpr float kBoltVelocity = 32.0F;
 // The rounds a full charge shows as.
 constexpr double kRoundsWhenFull = 100.0;
 // The hum it charges with, louder and higher the fuller it is.
@@ -39,14 +40,19 @@ constexpr float kHumFrequencyFull = 2.0F;
 constinit const CDemonActorType CLightGun::kType =
     makeActorType("CLightGun", &CWeapon::kType, &CLightGun::create, kVersion);
 
-// No flashlight can be lit on it.
-// deferred: the defaults the constructor gives the firing fields, the flash and the hit flag,
-//   with CLightGun::fire
+// No flashlight can be lit on it; it fires while held, its beam stopping at the first character
+// it hits and reaching 32 units a second. The original also zeroed is_spread_weapon, which
+// nothing reads.
+// deferred: fire_cooldown, set, with CGabriella::process, which reads it
+// deferred: the flash and the hit flag, cleared, with CLightGun::fire
 // deferred: lighting the beam with the carrying hero's own light rather than the one shared light
 //   (the decomp's nocturne_hero_light), with CLightGun::fire and CLightGun::updateBeamLight
 // nocedit 0x00505900
+// nocturne 0x004c6e30
 CLightGun::CLightGun(CActor &classes) : CWeapon(classes), sfx_(classes.getSfx()) {
     setModelName("cre.kfm");
+    setWeaponType(EWeaponType::kLightGun);
+    setBoltVelocity(kBoltVelocity);
     setWeight(kWeight);
     setCanAttachLight(false);
 }

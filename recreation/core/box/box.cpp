@@ -173,4 +173,9 @@ void CBox::setValidity(int validity) {
     validity_ = validity;
 }
 
+void CBox::setLinearVelocity(const common::CVector3f &velocity) {
+    linear_velocity_local_ = rotation_matrix_.transformVectorTranspose(velocity);
+    linear_velocity_ = velocity;
+}
+
 } // namespace nocturne::core
