@@ -110,6 +110,35 @@ TEST_F(CCharacterLayerTest, ALayerActionBelowTheFirstIsFatal) {
     EXPECT_THAT([this] { character_.chooseNextLayerAction(0); },
                 ThrowsMessage<common::CFatalError>(
                     StrEq("CCharacter::chooseNextLayerAction - invalid layerActionIndex")));
+    EXPECT_THAT([this] { static_cast<void>(character_.getLayerActionBlendWeight(0)); },
+                ThrowsMessage<common::CFatalError>(
+                    StrEq("CCharacter::getLayerActionBlendWeight - invalid layerActionIndex")));
+}
+
+TEST_F(CCharacterLayerTest, ALayerActionPastTheLastIsFatalToItsBlend) {
+    givenLayerActions();
+    at(3, 0.0F);
+    EXPECT_THAT([this] { static_cast<void>(character_.getLayerActionBlendWeight(0)); },
+                ThrowsMessage<common::CFatalError>(
+                    StrEq("CCharacter::getLayerActionBlendWeight - invalid layerActionIndex")));
+}
+
+// A quarter of the way from pose 0 to pose 1, the arms are a quarter at 1, three quarters still at
+// 0, and nowhere at 2.
+TEST_F(CCharacterLayerTest, ItsBlendAtAPoseIsHowFarItIsTowardOrFromIt) {
+    givenLayerActions();
+    at(0, 0.25F);
+    EXPECT_EQ(character_.getLayerActionBlendWeight(1), 0.25F);
+    EXPECT_EQ(character_.getLayerActionBlendWeight(0), 0.75F);
+    EXPECT_EQ(character_.getLayerActionBlendWeight(2), 0.0F);
+}
+
+// An action from a pose back to itself has the arms wholly there throughout.
+TEST_F(CCharacterLayerTest, AnActionFromAPoseToItselfIsWhollyThere) {
+    character_.addLayerAction(1, 1, "half", CCharacter::kEitherWayLayerAction);
+    character_.setup();
+    at(0, 0.25F);
+    EXPECT_EQ(character_.getLayerActionBlendWeight(1), 1.0F);
 }
 
 // Even both ways, it goes forward, the pose it starts from being the slower.

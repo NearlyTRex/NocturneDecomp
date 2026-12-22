@@ -4,8 +4,8 @@
 #include "core/skeleton/partvisibility.h"
 #include "core/stranger/stranger.h"
 #include "tests/mocks/core/drawncharacterfixture.h"
+#include "tests/mocks/core/kindweapon.h"
 #include "tests/mocks/core/strangermotions.h"
-#include "tests/mocks/core/testactor.h"
 #include "tests/mocks/core/testheroarchive.h"
 
 #include <gmock/gmock.h>
@@ -49,10 +49,10 @@ protected:
         ON_CALL(keyframed_models_, loadModel(::testing::StrEq("stranger-hat.kfm")))
             .WillByDefault(::testing::ReturnRef(hat_model_));
         gun_.setActorName("Gun");
-        gun_.onRenderOpaque([this] {
+        gun_.on_render_opaque = [this] {
             ++gun_draws_;
             return 1;
-        });
+        };
         givenDrawableModel("stranger.dfm", kBones, withStrangerLayerMotions(kMotions), kParts);
     }
 
@@ -76,7 +76,7 @@ protected:
     }
 
     CKeyFramedModel hat_model_{dosio_};
-    CTestActor gun_{kTestBaseType};
+    CKindWeapon gun_{classes_};
     int gun_draws_ = 0;
 };
 

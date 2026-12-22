@@ -182,8 +182,8 @@ void CCharacter::forgetGrabAndCarried() {
     carried_actors_.fill(nullptr);
 }
 
-void CCharacter::resetLayerAction() {
-    layer_action_index_ = 0;
+void CCharacter::startLayerAction(int index) {
+    layer_action_index_ = index;
     layer_action_t_ = 0.0F;
 }
 

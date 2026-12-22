@@ -32,6 +32,7 @@
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
+#include <array>
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
@@ -762,6 +763,12 @@ TEST(CDemonActor, AnActorOfItsOwnIsNeverCarried) {
     EXPECT_TRUE(common::isSameVector(actor.getLocation().position, was));
 }
 
+TEST(CDemonActor, AnActorHasNoPointsToAimAtOfItsOwn) {
+    CTestActor actor(kTestLeafType);
+    std::array<common::CVector3f, 10> points{};
+    EXPECT_EQ(actor.getTargetPoints(points.data()), 0);
+}
+
 // Each quits, naming itself, until its function is ported.
 TEST(CDemonActor, TheFunctionsNotPortedYetQuit) {
     CTestActor actor(kTestLeafType);
@@ -769,7 +776,6 @@ TEST(CDemonActor, TheFunctionsNotPortedYetQuit) {
         {"getBlockVirtualDirectorFlag",
          [&] { static_cast<void>(actor.getBlockVirtualDirectorFlag()); }},
         {"allowBulletHoles", [&] { static_cast<void>(actor.allowBulletHoles()); }},
-        {"getTargetPoints", [&] { static_cast<void>(actor.getTargetPoints(nullptr)); }},
         {"renderTargetPoints", [&] { actor.renderTargetPoints(); }},
         {"evaluateTriggerCondition",
          [&] { static_cast<void>(actor.evaluateTriggerCondition(nullptr, nullptr)); }},
@@ -794,7 +800,7 @@ TEST(CDemonActor, TheFunctionsNotPortedYetQuit) {
          [&] { static_cast<void>(actor.customGetFloorHeight(nullptr, 0.0F, nullptr)); }},
         {"calculateChecksum", [&] { actor.calculateChecksum(nullptr); }},
     };
-    EXPECT_EQ(calls.size(), 21U);
+    EXPECT_EQ(calls.size(), 20U);
     for (const auto &[name, call] : calls) {
         EXPECT_THAT(call, ThrowsMessage<common::CFatalError>(
                               StrEq("CDemonActor::" + std::string(name) + " is not ported yet")));

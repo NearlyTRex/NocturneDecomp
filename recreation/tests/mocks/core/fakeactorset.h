@@ -57,6 +57,32 @@ public:
         return waypoints_;
     }
 
+    [[nodiscard]] std::span<CDemonActor *const> getThreats() const override {
+        return threats_;
+    }
+
+    void setThreats(std::vector<CDemonActor *> threats) {
+        threats_ = std::move(threats);
+    }
+
+    // Blocked only toward an end point given as blocked; each line asked about is kept.
+    [[nodiscard]] bool testLineOcclusion(const common::CVector3f &start_pos,
+                                         const common::CVector3f &end_pos) const override {
+        tested_lines_.push_back({start_pos, end_pos});
+        return std::ranges::any_of(blocked_ends_, [&end_pos](const common::CVector3f &blocked) {
+            return blocked.equals(end_pos);
+        });
+    }
+
+    void setBlockedEnds(std::vector<common::CVector3f> ends) {
+        blocked_ends_ = std::move(ends);
+    }
+
+    [[nodiscard]] const std::vector<std::pair<common::CVector3f, common::CVector3f>> &
+    getTestedLines() const {
+        return tested_lines_;
+    }
+
     [[nodiscard]] std::optional<std::size_t>
     findCameraByName(std::string_view name) const override {
         const auto camera = std::ranges::find(camera_names_, name);
@@ -382,6 +408,9 @@ private:
     std::vector<CCharacter *> characters_;
     std::vector<CEnemy *> enemies_;
     std::vector<CWayPoint *> waypoints_;
+    std::vector<CDemonActor *> threats_;
+    std::vector<common::CVector3f> blocked_ends_;
+    mutable std::vector<std::pair<common::CVector3f, common::CVector3f>> tested_lines_;
     std::vector<std::string> camera_names_;
     int selected_camera_index_ = -1;
     std::vector<SCameraSwitch> camera_switches_;

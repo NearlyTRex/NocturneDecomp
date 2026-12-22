@@ -2,7 +2,9 @@
 #include "common/math/quaternion4f.h"
 #include "common/math/vector3f.h"
 #include "core/actor/demonactortype.h"
+#include "core/actor/meleeattacktypes.h"
 #include "core/ammobox/ammobox.h"
+#include "core/box/boundingbox3d.h"
 #include "core/charactr/damageinfo.h"
 #include "core/charactr/damagetype.h"
 #include "core/cloth/cloth.h"
@@ -12,18 +14,27 @@
 #include "core/hero/gasmaskstate.h"
 #include "core/hero/hero.h"
 #include "core/hero/herobones.h"
+#include "core/inv/inventory.h"
+#include "core/melee/melee.h"
 #include "core/platfrm/platform.h"
 #include "core/playerinput.h"
+#include "core/skeleton/deformablemodelinstance.h"
 #include "core/skeleton/pose.h"
 #include "core/stranger/stranger.h"
+#include "core/stranger/stranger_functions.h"
 #include "core/stranger/strangerstates.h"
+#include "core/vecdir/vecdir.h"
 #include "core/weapon/weapon.h"
+#include "core/weapon/weaponstate.h"
+#include "core/weapon/weapontype.h"
 #include "core/xform/xform.h"
 #include "tests/mocks/core/charactermodelfixture.h"
 #include "tests/mocks/core/clothfixture.h"
+#include "tests/mocks/core/kindweapon.h"
 #include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/strangermotions.h"
 #include "tests/mocks/core/testactor.h"
+#include "tests/mocks/core/testenemy.h"
 #include "tests/mocks/core/testfieldsarchive.h"
 
 #include <gmock/gmock.h>
@@ -37,6 +48,7 @@
 #include <format>
 #include <limits>
 #include <list>
+#include <memory>
 #include <span>
 #include <string>
 #include <string_view>
@@ -106,10 +118,17 @@ constexpr float kGravityStep = kStep * 32.0F;
 class CFramedStranger : public CStranger {
 public:
     using CStranger::CStranger;
+    using CStranger::EAimLock;
+    using CStranger::EArmSide;
+    using CStranger::handleFireButton;
     using CStranger::leaveGround;
+    using CStranger::left_arm_aim_;
     using CStranger::noteWhatHoldsHim;
+    using CStranger::right_arm_aim_;
     using CStranger::setGasMaskState;
     using CStranger::setVelocity;
+    using CStranger::tryThrowDynamite;
+    using CStranger::updateWeaponPosition;
 
     void runFrame(float delta_time) {
         processFrame(delta_time);
@@ -200,6 +219,8 @@ protected:
         door_.setActorName("Door");
         box_.setActorName("Box");
         ammo_box_.setActorName("Ammo");
+        spear_.setActorName("Spear");
+        spear_.bounds = CBoundingBox3D{.min = {}, .max = {.x = 0.5F, .y = 0.5F, .z = 4.0F}};
         givenCharacterModel("stranger.dfm", kBones, kParts, "", motions_);
         stranger_.setup();
     }
@@ -233,10 +254,14 @@ protected:
         given(SFields{.layer_action = layer_action, .layer_action_t = layer_action_t});
     }
 
-    // A version 2 record's, carrying the actor named, or "(none)", in his right hand.
-    void givenInHisRightHand(std::string_view actor) {
-        read(std::format("\"(none)\"\n\"(none)\"\n\"(none)\"\n\"(none)\"\n\"(none)\"\n{}\n", actor),
+    // A version 2 record's, carrying the actors named, or "(none)", in his left and right hands.
+    void givenInHisHands(std::string_view left, std::string_view right) {
+        read(std::format("\"(none)\"\n\"(none)\"\n\"(none)\"\n\"(none)\"\n{}\n{}\n", left, right),
              2, 1);
+    }
+
+    void givenInHisRightHand(std::string_view actor) {
+        givenInHisHands("\"(none)\"", actor);
     }
 
     // A version 12 hero's, his gas mask away and his inventory holding a weapon of the class,
@@ -337,6 +362,10 @@ protected:
     CTestActor box_{kTestBaseType};
     // Of the class, though no CAmmoBox can be made yet.
     CTestActor ammo_box_{CAmmoBox::kType};
+    // Long and slender enough to swing.
+    CTestActor spear_{kTestBaseType};
+    // The weapons a record may also name.
+    std::vector<CDemonActor *> weapons_;
 
 private:
     void read(const std::string &fields, int version, int hero_version) {
@@ -345,8 +374,11 @@ private:
         archive.getClasses().setSavedVersion(CHero::kType, hero_version);
         archive.getClasses().setSavedVersion(CCharacter::kType, 1);
         for (CDemonActor *actor :
-             std::array<CDemonActor *, 4>{&ladder_, &door_, &box_, &ammo_box_}) {
+             std::array<CDemonActor *, 5>{&ladder_, &door_, &box_, &ammo_box_, &spear_}) {
             archive.addActor(*actor);
+        }
+        for (CDemonActor *weapon : weapons_) {
+            archive.addActor(*weapon);
         }
         // The inventory's ammunition counter finds a model, any will do.
         ON_CALL(dynamic_cast<MockKeyFramedModels &>(archive.getClasses().getKeyFramedModels()),
@@ -885,23 +917,69 @@ TEST_F(CStrangerFrameTest, FallingHeIsntSentToFallAgain) {
     EXPECT_FALSE(stranger_.isOnGround());
 }
 
+// A class of weapon for each kind, so his inventory takes one of each.
+constexpr auto kKindTypes =
+    std::to_array<CDemonActorType>({makeActorType("CKindGun", &CWeapon::kType, nullptr, 1),
+                                    makeActorType("CKindShotgun", &CWeapon::kType, nullptr, 1),
+                                    makeActorType("CKindLightGun", &CWeapon::kType, nullptr, 1),
+                                    makeActorType("CKindDynamite", &CWeapon::kType, nullptr, 1),
+                                    makeActorType("CKindTommyGun", &CWeapon::kType, nullptr, 1),
+                                    makeActorType("CKindFlashlight", &CWeapon::kType, nullptr, 1),
+                                    makeActorType("CKindUnused", &CWeapon::kType, nullptr, 1),
+                                    makeActorType("CKindMelee", &CWeapon::kType, nullptr, 1),
+                                    makeActorType("CKindBaron", &CWeapon::kType, nullptr, 1)});
+constexpr CDemonActorType kTestMeleeType = makeActorType("CTestMelee", &CMelee::kType, nullptr, 1);
+
 class CStrangerArmsTest : public CStrangerFrameTest {
 protected:
-    // His frame, as far as it is ported with his guns drawn.
-    void drawnFrame() {
-        expectEachQuitsNotPorted(
-            "CStranger", {{"choosing the weapon he draws", [&] { stranger_.runFrame(kStep); }}});
-    }
-
     [[nodiscard]] std::ptrdiff_t clicks() const {
         return std::ranges::count(stranger_.sounds, "flashlit.wav");
+    }
+
+    // A weapon of the kind, named for it, taken into his inventory and selected.
+    CKindWeapon &giveWeapon(EWeaponType kind) {
+        const CDemonActorType &type = kKindTypes.at(std::to_underlying(kind));
+        auto made = std::make_unique<CKindWeapon>(classes_, kind, type);
+        CKindWeapon &weapon = *made;
+        weapon.setActorName(type.class_name);
+        EXPECT_EQ(stranger_.getInventory().addItem(std::move(made), false), nullptr);
+        stranger_.getInventory().selectWeapon(&weapon, CInventory::kAnyWeaponGroup, 1);
+        weapons_.push_back(&weapon);
+        return weapon;
+    }
+
+    // His guns drawn or not, holding the weapon named or "(none)", his arms as far through the
+    // layer action as given.
+    void givenArms(bool guns_drawn, std::string_view weapon, int layer_action,
+                   float layer_action_t) {
+        given(SFields{.guns_drawn = guns_drawn,
+                      .weapon = weapon,
+                      .layer_action = layer_action,
+                      .layer_action_t = layer_action_t});
+        standIn(kStand);
+    }
+
+    // His frame, which past his arms quits at what of his pose and aim isn't ported.
+    void armsFrame(float delta_time = kStep) {
+        EXPECT_THROW(frame(delta_time), common::CFatalError);
+    }
+
+    // The actor named, or "(none)", in his right hand, his ground found first.
+    void carrying(std::string_view actor) {
+        standIn(kStand);
+        givenInHisRightHand(actor);
+    }
+
+    // The layer action his arms are in and how far through.
+    [[nodiscard]] std::pair<int, float> arms() const {
+        return {stranger_.getLayerActionIndex(), stranger_.getLayerActionT()};
     }
 };
 
 TEST_F(CStrangerArmsTest, HisDrawControlDrawsHisGunsThenPutsThemAway) {
     standIn(kStand);
     input().action_state.draw = true;
-    drawnFrame();
+    frame();
     EXPECT_TRUE(stranger_.areGunsDrawn());
     frame();
     EXPECT_FALSE(stranger_.areGunsDrawn());
@@ -913,15 +991,15 @@ TEST_F(CStrangerArmsTest, HisLightControlLightsHisFlashlightOnAWeaponThatTakesIt
     givenWeapon("CGun");
     standIn(kStand);
     input().action_state.light = true;
-    drawnFrame();
+    frame();
     EXPECT_TRUE(stranger_.isFlashlightOn());
     EXPECT_TRUE(stranger_.areGunsDrawn());
     EXPECT_EQ(clicks(), 1);
-    drawnFrame();
+    frame();
     EXPECT_FALSE(stranger_.isFlashlightOn());
     EXPECT_TRUE(stranger_.areGunsDrawn());
     EXPECT_EQ(clicks(), 2);
-    drawnFrame();
+    frame();
     input().action_state.light = false;
     input().action_state.draw = true;
     frame();
@@ -980,7 +1058,7 @@ TEST_F(CStrangerArmsTest, HisArmsPlayOnTowardTheirPose) {
     EXPECT_NEAR(stranger_.getLayerActionT(), 0.7F, 1e-5F);
     givenLayerAction(1);
     standIn(kStand);
-    frameQuittingAt("applyArmAimRotation", 0.0F);
+    frame(0.0F);
     EXPECT_EQ(stranger_.getLayerActionIndex(), 1);
 }
 
@@ -1037,8 +1115,28 @@ TEST_F(CStrangerArmsTest, AtHisStandAnAttackHandToHandIsDone) {
 TEST_F(CStrangerArmsTest, FireWithNoActionUnderWayActs) {
     standIn(kStand);
     input().action_state.fire = true;
-    expectEachQuitsNotPorted("CStranger",
-                             {{"tryThrowDynamite", [&] { stranger_.runFrame(kStep); }}});
+    expectEachQuitsNotPorted("CStranger", {{"his action button with his guns away",
+                                            [&] { stranger_.runFrame(kStep); }}});
+}
+
+// With dynamite drawn, or an actor in his right hand he holds out, fire readies a throw.
+TEST_F(CStrangerArmsTest, FireWithDynamiteDrawnReadiesAThrow) {
+    giveWeapon(EWeaponType::kDynamite);
+    givenArms(true, "\"CKindDynamite\"", stranger::kStandToHolstersLayerAction, 0.0F);
+    input().action_state.fire = true;
+    frameQuittingAt("processWeaponTick");
+    EXPECT_EQ(stranger_.getActionPending(), stranger::kTossAction);
+    CKindWeapon &stick = giveWeapon(EWeaponType::kMelee);
+    for (const int attacks : {kHeldOutAttack, kStabAttack}) {
+        stick.melee_attacks = attacks;
+        givenArms(true, "\"(none)\"", stranger::kStandToHolstersLayerAction, 0.0F);
+        givenInHisRightHand("\"CKindMelee\"");
+        EXPECT_EQ(stranger_.tryThrowDynamite(), attacks == kHeldOutAttack) << attacks;
+    }
+    givenArms(true, "\"(none)\"", stranger::kStandToHolstersLayerAction, 0.0F);
+    givenInHisRightHand("\"(none)\"");
+    EXPECT_FALSE(stranger_.tryThrowDynamite());
+    EXPECT_EQ(stranger_.getActionPending(), stranger::kNoAction);
 }
 
 TEST_F(CStrangerArmsTest, WhatIsntPortedOfHisArmsQuits) {
@@ -1057,12 +1155,654 @@ TEST_F(CStrangerArmsTest, WhatIsntPortedOfHisArmsQuits) {
     givenActionPending(3);
     standIn(kStand);
     expectEachQuitsNotPorted("CStranger", {{"tossing", run}});
-    given(SFields{.weapon = "\"Box\""});
+}
+
+// From his stand with his guns drawn, his arms head for where the weapon selected is kept: his
+// pistol at his holsters, his other guns in his coat pocket.
+TEST_F(CStrangerArmsTest, HisArmsReachWhereTheWeaponSelectedIsKept) {
+    givenArms(true, "\"(none)\"", stranger::kStandToHolstersLayerAction, 0.0F);
+    frame();
+    EXPECT_EQ(arms().first, stranger::kStandToHolstersLayerAction);
+    EXPECT_GT(arms().second, 0.0F);
+    for (const EWeaponType kind :
+         {EWeaponType::kShotgun, EWeaponType::kLightGun, EWeaponType::kDynamite,
+          EWeaponType::kTommyGun, EWeaponType::kFlashlight, EWeaponType::kUnused}) {
+        giveWeapon(kind);
+        givenArms(true, "\"(none)\"", stranger::kStandToHolstersLayerAction, 0.0F);
+        frame();
+        EXPECT_EQ(arms().first, stranger::kStandToCoatPocketLayerAction)
+            << std::to_underlying(kind);
+    }
+}
+
+// Reaching his holsters he takes his pistol in hand, and his arms go on to aim it.
+TEST_F(CStrangerArmsTest, ReachingWhereItIsKeptHeTakesTheWeaponInHand) {
+    const CWeapon &pistol = giveWeapon(EWeaponType::kGun);
+    givenArms(true, "\"(none)\"", stranger::kStandToHolstersLayerAction, 1.0F);
+    armsFrame();
+    EXPECT_EQ(stranger_.getWeapon(), &pistol);
+    EXPECT_EQ(pistol.getWeaponState(), EWeaponState::kInHand);
+    EXPECT_EQ(arms().first, stranger::kHolstersToAimPistolsLayerAction);
+}
+
+// A weapon hand to hand, or the Baron's, is kept in his hands, so taken up at his stand.
+TEST_F(CStrangerArmsTest, AWeaponHandToHandIsTakenUpAtHisStand) {
+    for (const EWeaponType kind : {EWeaponType::kMelee, EWeaponType::kBaron}) {
+        const CWeapon &weapon = giveWeapon(kind);
+        givenArms(true, "\"(none)\"", stranger::kStandToHolstersLayerAction, 0.0F);
+        frameQuittingAt("processWeaponTick");
+        EXPECT_EQ(stranger_.getWeapon(), &weapon) << std::to_underlying(kind);
+        EXPECT_EQ(weapon.getWeaponState(), EWeaponState::kInHand);
+    }
+}
+
+// Held, each weapon is held as its kind is: aimed, a weapon hand to hand at the spear's hold, and
+// the rest at his stand.
+TEST_F(CStrangerArmsTest, AWeaponHeldIsHeldAsItsKindIs) {
+    struct SCase {
+        EWeaponType kind = EWeaponType::kGun;
+        // The layer action his arms are at an end of, and the one they then head along.
+        int from = 0;
+        int heading = 0;
+        float through = 1.0F;
+    };
+    using enum EWeaponType;
+    using namespace stranger;
+    constexpr int kAtHolsters = kStandToHolstersLayerAction;
+    constexpr int kAtCoatPocket = kStandToCoatPocketLayerAction;
+    for (const SCase &test :
+         {SCase{.kind = kGun, .from = kAtHolsters, .heading = kHolstersToAimPistolsLayerAction},
+          SCase{.kind = kFlashlight,
+                .from = kAtHolsters,
+                .heading = kHolstersToAimPistolsLayerAction},
+          SCase{.kind = kShotgun,
+                .from = kAtCoatPocket,
+                .heading = kCoatPocketToAimShotgunLayerAction},
+          SCase{.kind = kLightGun,
+                .from = kAtCoatPocket,
+                .heading = kCoatPocketToAimFlameThrowerLayerAction},
+          SCase{.kind = kTommyGun,
+                .from = kAtCoatPocket,
+                .heading = kCoatPocketToAimTommyLayerAction},
+          SCase{.kind = kMelee,
+                .from = kStandToHolstersLayerAction,
+                .heading = kStandToSpearHoldLayerAction,
+                .through = 0.0F},
+          SCase{.kind = kDynamite, .from = kAtCoatPocket, .heading = kAtCoatPocket},
+          SCase{.kind = kUnused, .from = kAtCoatPocket, .heading = kAtCoatPocket},
+          SCase{.kind = kBaron, .from = kAtCoatPocket, .heading = kAtCoatPocket}}) {
+        const CWeapon &weapon = giveWeapon(test.kind);
+        givenArms(true, std::format("\"{}\"", weapon.getActorName()), test.from, test.through);
+        armsFrame();
+        EXPECT_EQ(arms().first, test.heading) << std::to_underlying(test.kind);
+        EXPECT_NE(arms().second, test.through) << std::to_underlying(test.kind);
+    }
+}
+
+// His guns away, reaching where it is kept he puts the weapon held away; elsewhere he keeps it.
+TEST_F(CStrangerArmsTest, HisGunsAwayHePutsTheWeaponHeldAwayWhereItIsKept) {
+    CWeapon &shotgun = giveWeapon(EWeaponType::kShotgun);
+    shotgun.setWeaponState(std::to_underlying(EWeaponState::kInHand));
+    givenArms(false, "\"CKindShotgun\"", stranger::kStandToHolstersLayerAction, 1.0F);
+    armsFrame(0.001F);
+    EXPECT_EQ(stranger_.getWeapon(), &shotgun);
+    EXPECT_EQ(arms().first, stranger::kHolstersToCoatPocketLayerAction);
+    givenArms(false, "\"CKindShotgun\"", stranger::kStandToCoatPocketLayerAction, 1.0F);
+    frame(0.001F);
+    EXPECT_EQ(stranger_.getWeapon(), nullptr);
+    EXPECT_EQ(shotgun.getWeaponState(), EWeaponState::kInInventory);
+}
+
+// His right hand's weapon is the one he draws, unless he is stashing it; then the one selected.
+TEST_F(CStrangerArmsTest, HeDrawsTheWeaponHisRightHandCarries) {
+    const CWeapon &shotgun = giveWeapon(EWeaponType::kShotgun);
+    carrying("\"CKindShotgun\"");
+    giveWeapon(EWeaponType::kTommyGun);
+    givenArms(true, "\"(none)\"", stranger::kStandToCoatPocketLayerAction, 1.0F);
+    armsFrame();
+    EXPECT_EQ(stranger_.getWeapon(), &shotgun);
+    const CWeapon &pistol = giveWeapon(EWeaponType::kGun);
+    carrying("\"CKindShotgun\"");
+    given(SFields{.guns_drawn = true,
+                  .action = stranger::kStashAction,
+                  .layer_action = stranger::kStandToHolstersLayerAction,
+                  .layer_action_t = 1.0F});
     standIn(kStand);
-    expectEachQuitsNotPorted("CStranger", {{"holding his weapon", run}});
-    given(SFields{.weapon = "\"Box\"", .action = 2});
+    armsFrame(0.001F);
+    EXPECT_EQ(stranger_.getWeapon(), &pistol);
+}
+
+// Nothing to draw in his right hand, his guns go away; something there he can swing is held at
+// the spear's hold, and the weapon he held let go of at his stand.
+TEST_F(CStrangerArmsTest, AnActorHeCanSwingIsHeldAtTheSpearsHold) {
+    carrying("\"Box\"");
+    givenArms(true, "\"(none)\"", stranger::kStandToHolstersLayerAction, 0.0F);
+    armsFrame();
+    EXPECT_FALSE(stranger_.areGunsDrawn());
+    const CWeapon &pistol = giveWeapon(EWeaponType::kGun);
+    carrying("\"Spear\"");
+    givenArms(true, "\"CKindGun\"", stranger::kStandToHolstersLayerAction, 0.0F);
+    armsFrame();
+    EXPECT_TRUE(stranger_.areGunsDrawn());
+    EXPECT_EQ(stranger_.getWeapon(), nullptr);
+    EXPECT_EQ(pistol.getWeaponState(), EWeaponState::kLyingAround);
+    EXPECT_EQ(arms().first, stranger::kStandToSpearHoldLayerAction);
+}
+
+TEST_F(CStrangerArmsTest, WhetherAMeleeWeaponGoesInHisInventoryIsntPorted) {
+    CKindWeapon spear(classes_, EWeaponType::kMelee, kTestMeleeType);
+    spear.setActorName("Melee");
+    weapons_.push_back(&spear);
+    carrying("\"Melee\"");
+    givenArms(true, "\"(none)\"", stranger::kStandToHolstersLayerAction, 0.0F);
+    expectEachQuitsNotPorted(
+        "CMelee", {{"whether it goes in the inventory", [&] { stranger_.runFrame(kStep); }}});
+}
+
+// A weapon's hold on his right hand, from its place and turn.
+common::CMatrix3x4f holdAt(common::CVector3f place, common::CVector3f turn) {
+    return buildMatrixFromEulerAndPositionDirect(place, turn);
+}
+
+// His weapon in his hand, his bones posed and his arms halfway from his stand to his coat
+// pocket.
+class CStrangerWeaponPlaceTest : public CStrangerArmsTest {
+protected:
+    // The weapon of the kind held through a frame, and where its hold on his hand puts it.
+    void expectHeldAt(EWeaponType kind, const common::CMatrix3x4f &hold) {
+        const CWeapon &weapon = giveWeapon(kind);
+        givenArms(true, std::format("\"{}\"", weapon.getActorName()),
+                  stranger::kStandToCoatPocketLayerAction, 0.5F);
+        stranger_.getModel().computeBoneTransforms();
+        frameQuittingAt("processWeaponTick", 0.0F);
+        const common::CMatrix3x4f placed = multiplyMatrix3x4(
+            multiplyMatrix3x4(hold,
+                              stranger_.getModel().getPose().bone_model_matrices.at(
+                                  static_cast<std::size_t>(stranger_.getBones().bones.right_hand))),
+            buildMatrixFromEulerAndPositionDirect(stranger_.getLocation().position,
+                                                  stranger_.getOrientation()));
+        EXPECT_TRUE(weapon.getLocation().position.equals(getTranslation(placed)))
+            << std::to_underlying(kind);
+        EXPECT_TRUE(weapon.getOrientation().equals(matrixToEulerAngles(placed)))
+            << std::to_underlying(kind);
+        EXPECT_FALSE(weapon.getLocation().position.equals({})) << std::to_underlying(kind);
+    }
+};
+
+// Halfway to his coat pocket, a shotgun, light gun or tommy gun is held halfway between its hold
+// at his pocket and its hold away; so, halfway from his stand, is a weapon hand to hand.
+TEST_F(CStrangerWeaponPlaceTest, AWeaponDrawnIsHeldBetweenItsHolds) {
+    expectHeldAt(EWeaponType::kShotgun,
+                 lerpMatrix3x4(holdAt({.x = 0.53949F, .y = -0.235855F, .z = -0.412366F},
+                                      {.x = 0.191601F, .y = 2.2981F, .z = 0.969617F}),
+                               holdAt({.x = 0.40292F, .y = 0.095011F, .z = 0.26139F},
+                                      {.x = -0.414435F, .y = 0.934256F, .z = 1.83791F}),
+                               0.5F));
+    expectHeldAt(EWeaponType::kLightGun,
+                 lerpMatrix3x4(holdAt({.x = 0.412537F, .y = -0.0957868F, .z = -0.233186F},
+                                      {.x = 0.183005F, .y = 2.24986F, .z = 1.66375F}),
+                               holdAt({.x = 0.483848F, .y = 0.0729828F, .z = 0.0731532F},
+                                      {.x = -0.288645F, .y = 1.34731F, .z = 1.72744F}),
+                               0.5F));
+    expectHeldAt(EWeaponType::kTommyGun,
+                 lerpMatrix3x4(holdAt({.x = 0.334258F, .y = -0.18522F, .z = -0.409418F},
+                                      {.x = 0.192169F, .y = 2.30755F, .z = 1.6361F}),
+                               holdAt({.x = 0.381162F, .y = 0.0692056F, .z = -0.225393F},
+                                      {.x = -0.464445F, .y = 1.15525F, .z = 1.77515F}),
+                               0.5F));
+    expectHeldAt(EWeaponType::kMelee,
+                 lerpMatrix3x4(holdAt({.x = 0.414782F, .y = -0.161673F, .z = -0.489897F},
+                                      {.x = -0.0900813F, .y = -0.242916F, .z = 0.649052F}),
+                               holdAt({.x = 0.303704F, .y = 0.0649791F, .z = -0.273446F},
+                                      {.x = 0.30057F, .y = -0.133049F, .z = 0.64525F}),
+                               0.5F));
+}
+
+TEST_F(CStrangerWeaponPlaceTest, DynamiteAndAFlashlightHaveOneHoldEach) {
+    expectHeldAt(EWeaponType::kDynamite,
+                 holdAt({.x = 0.238337F, .y = -0.0656786F, .z = 0.0335054F},
+                        {.x = -0.743729F, .y = 0.693486F, .z = -0.808348F}));
+    expectHeldAt(EWeaponType::kFlashlight, holdAt({.x = 0.62F, .y = 0.0F, .z = 0.217F},
+                                                  {.x = 0.0F, .y = 1.57F, .z = -1.57F}));
+}
+
+// Every other kind is held as a pistol is, turned a quarter about his up and his side.
+TEST_F(CStrangerWeaponPlaceTest, AnyOtherWeaponIsHeldAsAPistol) {
+    const common::CMatrix3x4f pistol =
+        multiplyMatrix3x4(multiplyMatrix3x4(buildRotationY(1.5707964F), buildRotationX(1.5707964F)),
+                          holdAt({.x = 0.523F, .y = 0.056F, .z = 0.126F}, {}));
+    for (const EWeaponType kind : {EWeaponType::kGun, EWeaponType::kUnused, EWeaponType::kBaron}) {
+        expectHeldAt(kind, pistol);
+    }
+}
+
+// In his left hand a pistol is turned the other way about his up and held across to his left, at
+// his left hand's bone.
+TEST_F(CStrangerWeaponPlaceTest, HisLeftHandHoldsAPistolTheOtherWay) {
+    const CWeapon &pistol = giveWeapon(EWeaponType::kGun);
+    givenArms(true, "\"CKindGun\"", stranger::kHolstersToAimPistolsLayerAction, 1.0F);
+    stranger_.getModel().computeBoneTransforms();
+    stranger_.updateWeaponPosition(CFramedStranger::EArmSide::kLeft);
+    const common::CMatrix3x4f hold = multiplyMatrix3x4(
+        multiplyMatrix3x4(buildRotationY(-1.5707964F), buildRotationX(1.5707964F)),
+        holdAt({.x = -0.523F, .y = 0.056F, .z = 0.126F}, {}));
+    const common::CMatrix3x4f placed = multiplyMatrix3x4(
+        multiplyMatrix3x4(hold,
+                          stranger_.getModel().getPose().bone_model_matrices.at(
+                              static_cast<std::size_t>(stranger_.getBones().bones.left_hand))),
+        buildMatrixFromEulerAndPositionDirect(stranger_.getLocation().position,
+                                              stranger_.getOrientation()));
+    EXPECT_TRUE(pistol.getLocation().position.equals(getTranslation(placed)));
+    EXPECT_TRUE(pistol.getOrientation().equals(matrixToEulerAngles(placed)));
+}
+
+// A weapon either hand carries is left where it is; carrying, his frame quits before.
+TEST_F(CStrangerWeaponPlaceTest, AWeaponAHandCarriesIsntMoved) {
+    CWeapon &shotgun = giveWeapon(EWeaponType::kShotgun);
+    givenArms(true, "\"CKindShotgun\"", stranger::kStandToCoatPocketLayerAction, 0.5F);
+    stranger_.getModel().computeBoneTransforms();
+    const common::CVector3f place{.x = 3.0F};
+    for (const bool left : {true, false}) {
+        common::CVector3f moved_to = place;
+        common::CVector3f turn{};
+        shotgun.setPositionAndOrientation(&moved_to, &turn);
+        givenInHisHands(left ? "\"CKindShotgun\"" : "\"(none)\"",
+                        left ? "\"(none)\"" : "\"CKindShotgun\"");
+        stranger_.updateWeaponPosition(CFramedStranger::EArmSide::kRight);
+        EXPECT_TRUE(shotgun.getLocation().position.equals(place)) << left;
+    }
+    givenInHisHands("\"(none)\"", "\"(none)\"");
+    stranger_.updateWeaponPosition(CFramedStranger::EArmSide::kRight);
+    EXPECT_FALSE(shotgun.getLocation().position.equals(place));
+}
+
+// A frame long enough for any arm to turn wholly to its aim.
+constexpr float kLongStep = 0.5F;
+
+// His weapon drawn and a threat in the set, at the origin, unturned, whose points the test gives.
+class CStrangerAimTest : public CStrangerArmsTest {
+protected:
+    CStrangerAimTest() {
+        actor_set_.setThreats({&enemy_});
+        enemy_.setLocation({});
+        enemy_.updateOrientationMatrix();
+    }
+
+    // A weapon of the kind given him and drawn.
+    void draw(EWeaponType kind) {
+        const CWeapon &weapon = giveWeapon(kind);
+        givenArms(true, std::format("\"{}\"", weapon.getActorName()),
+                  stranger::kStandToHolstersLayerAction, 0.0F);
+    }
+
+    void aimedFrame(float delta_time = kLongStep) {
+        frameQuittingAt("processWeaponTick", delta_time);
+    }
+
+    // The pitch and yaw from the bone to the point, as he stands.
+    [[nodiscard]] common::CVector3f anglesTo(int bone, common::CVector3f point) {
+        common::CVector3f from;
+        static_cast<void>(stranger_.getModel().getBoneModelPosition(&from, bone));
+        common::CVector3f local;
+        static_cast<void>(stranger_.worldToLocalPoint(&local, &point));
+        return convertDirectionVectorToEulerAngles(
+            {.x = local.x - from.x, .y = local.y - from.y, .z = local.z - from.z});
+    }
+
+    [[nodiscard]] const SHeroBones &bones() const {
+        return stranger_.getBones().bones;
+    }
+
+    CTestEnemy enemy_{classes_};
+};
+
+// A pistol aims from each upper arm, any other weapon from each hand, at a threat's point ahead,
+// all the way in a long frame, and keeps none of its draw's motion's kick.
+TEST_F(CStrangerAimTest, EachArmAimsAtAThreatAhead) {
+    const common::CVector3f point{.x = 1.0F, .y = 2.0F, .z = 20.0F};
+    enemy_.points = {point};
+    struct SCase {
+        EWeaponType kind = EWeaponType::kGun;
+        int left_bone = 0;
+        int right_bone = 0;
+    };
+    for (const SCase &test : {SCase{.kind = EWeaponType::kGun,
+                                    .left_bone = bones().left_upper_arm,
+                                    .right_bone = bones().right_upper_arm},
+                              SCase{.kind = EWeaponType::kShotgun,
+                                    .left_bone = bones().left_hand,
+                                    .right_bone = bones().right_hand}}) {
+        draw(test.kind);
+        aimedFrame();
+        const common::CVector3f left = anglesTo(test.left_bone, point);
+        const common::CVector3f right = anglesTo(test.right_bone, point);
+        EXPECT_FLOAT_EQ(stranger_.left_arm_aim_.target_yaw, left.y);
+        EXPECT_FLOAT_EQ(stranger_.left_arm_aim_.target_pitch, left.x);
+        EXPECT_FLOAT_EQ(stranger_.right_arm_aim_.target_yaw, right.y);
+        EXPECT_FLOAT_EQ(stranger_.right_arm_aim_.target_pitch, right.x);
+        EXPECT_EQ(stranger_.right_arm_aim_.kickback_factor, 1.0F);
+        EXPECT_NE(right.y, 0.0F);
+    }
+}
+
+// A pistol's arm turns a half turn and a half a second, any other a half turn.
+TEST_F(CStrangerAimTest, AnArmTurnsNoFasterThanItCan) {
+    enemy_.points = {{.x = 8.0F, .z = 20.0F}};
+    draw(EWeaponType::kGun);
+    aimedFrame(kStep);
+    EXPECT_FLOAT_EQ(stranger_.right_arm_aim_.target_yaw, kStep * 3.14159265F * 1.5F);
+    draw(EWeaponType::kShotgun);
+    stranger_.right_arm_aim_.target_yaw = 0.0F;
+    aimedFrame(kStep);
+    EXPECT_FLOAT_EQ(stranger_.right_arm_aim_.target_yaw, kStep * 3.14159265F * 0.5F);
+}
+
+// Of two points, the nearer and more squarely ahead is aimed at.
+TEST_F(CStrangerAimTest, TheThreatsPointScoringLeastIsAimedAt) {
+    const common::CVector3f near{.x = 1.0F, .z = 12.0F};
+    enemy_.points = {{.x = -2.0F, .z = 25.0F}, near, {.x = 3.0F, .z = 25.0F}};
+    draw(EWeaponType::kShotgun);
+    aimedFrame();
+    EXPECT_FLOAT_EQ(stranger_.right_arm_aim_.target_yaw, anglesTo(bones().right_hand, near).y);
+}
+
+// Behind, past 30 ahead, pitched past a twelfth of a turn 10 or more ahead, out past the arm's
+// turn, or with the line to it blocked, a point isn't aimed at; nor is a dead or ignored
+// threat's.
+TEST_F(CStrangerAimTest, APointOutOfReachOrSightIsntAimedAt) {
+    draw(EWeaponType::kShotgun);
+    const common::CVector3f blocked{.x = 1.0F, .z = 20.0F};
+    actor_set_.setBlockedEnds({blocked});
+    for (const common::CVector3f &point :
+         {common::CVector3f{.x = 1.0F, .z = -5.0F}, common::CVector3f{.x = 1.0F, .z = 31.0F},
+          common::CVector3f{.x = 1.0F, .y = 20.0F, .z = 15.0F},
+          common::CVector3f{.x = 20.0F, .z = 15.0F}, common::CVector3f{.x = -20.0F, .z = 15.0F},
+          blocked}) {
+        enemy_.points = {point};
+        stranger_.right_arm_aim_.target_yaw = 0.0F;
+        aimedFrame();
+        EXPECT_EQ(stranger_.right_arm_aim_.target_yaw, 0.0F) << point.x << " " << point.z;
+    }
+    enemy_.points = {{.x = 1.0F, .z = 15.0F}};
+    for (const bool dead : {true, false}) {
+        enemy_.death_state = dead ? EDeathState::DEATH_STATE_DEAD : EDeathState::DEATH_STATE_ALIVE;
+        enemy_.ignored = dead ? 0 : 1;
+        aimedFrame();
+        EXPECT_EQ(stranger_.right_arm_aim_.target_yaw, 0.0F) << dead;
+    }
+}
+
+// Nearer than 10 a point is aimed at pitched past a twelfth of a turn; a threat that isn't a
+// character is aimed at.
+TEST_F(CStrangerAimTest, ANearPointMayBePitchedFurther) {
+    draw(EWeaponType::kShotgun);
+    const common::CVector3f point{.x = 1.0F, .y = 3.5F, .z = 5.0F};
+    CTestActor post(kTestLeafType);
+    post.updateOrientationMatrix();
+    actor_set_.setThreats({&post, &enemy_});
+    enemy_.points = {point};
+    aimedFrame();
+    EXPECT_FLOAT_EQ(stranger_.right_arm_aim_.target_pitch, anglesTo(bones().right_hand, point).x);
+    EXPECT_NE(stranger_.right_arm_aim_.target_pitch, 0.0F);
+}
+
+// With dynamite he aims ahead, his look pitching it, and tests no line.
+TEST_F(CStrangerAimTest, WithDynamiteHeAimsAhead) {
+    enemy_.points = {{.x = 1.0F, .z = 20.0F}};
+    draw(EWeaponType::kDynamite);
+    stranger_.right_arm_aim_.target_yaw = 0.3F;
+    aimedFrame();
+    EXPECT_EQ(stranger_.right_arm_aim_.target_yaw, 0.0F);
+    EXPECT_TRUE(actor_set_.getTestedLines().empty());
+}
+
+// His look pitches his arms a whole turn a second at full, within their limits; without a weapon
+// his aims are put straight.
+TEST_F(CStrangerAimTest, HisLookPitchesHisArms) {
+    draw(EWeaponType::kDynamite);
+    input().look_up_down_speed = 0.1F;
+    aimedFrame(kStep);
+    const float pitched = 0.1F * 3.14159265F * 2.0F * kStep;
+    EXPECT_FLOAT_EQ(stranger_.right_arm_aim_.aim_pitch, pitched);
+    input().look_up_down_speed = 1.0F;
+    aimedFrame(1.0F);
+    EXPECT_EQ(stranger_.right_arm_aim_.aim_pitch, 1.22173F);
+    input().look_up_down_speed = -1.0F;
+    aimedFrame(1.0F);
+    aimedFrame(1.0F);
+    EXPECT_EQ(stranger_.left_arm_aim_.aim_pitch, -1.047198F);
+    given(SFields{});
     standIn(kStand);
-    expectEachQuitsNotPorted("CStranger", {{"putting his weapon away", run}});
+    frame();
+    EXPECT_EQ(stranger_.left_arm_aim_.aim_pitch, 0.0F);
+    EXPECT_EQ(stranger_.left_arm_aim_.target_pitch, 0.0F);
+    EXPECT_EQ(stranger_.left_arm_aim_.target_yaw, 0.0F);
+}
+
+// An arm's yaw is held within how far it turns: his left further out to his left, his right
+// with a pistol further out to his right.
+TEST_F(CStrangerAimTest, AnArmsYawIsHeldWithinItsTurn) {
+    struct SCase {
+        EWeaponType kind = EWeaponType::kGun;
+        float right_most = 0.0F;
+    };
+    for (const SCase &test : {SCase{.kind = EWeaponType::kGun, .right_most = 1.3089969F},
+                              SCase{.kind = EWeaponType::kShotgun, .right_most = 0.5235988F}}) {
+        draw(test.kind);
+        for (const float yaw : {-3.0F, 3.0F}) {
+            stranger_.left_arm_aim_.target_yaw = yaw;
+            stranger_.right_arm_aim_.target_yaw = yaw;
+            aimedFrame(0.0F);
+            const bool out_left = yaw < 0.0F;
+            EXPECT_EQ(stranger_.left_arm_aim_.target_yaw, out_left ? -1.3089969F : 0.5235988F);
+            EXPECT_EQ(stranger_.right_arm_aim_.target_yaw,
+                      out_left ? -0.5235988F : test.right_most);
+        }
+    }
+}
+
+// Turning, his arms' aims turn back by as much, to stay on what they aim at.
+TEST_F(CStrangerAimTest, TurningHisAimsTurnBack) {
+    draw(EWeaponType::kShotgun);
+    input().turn_speed = 1.0F;
+    aimedFrame(kStep);
+    EXPECT_LT(stranger_.right_arm_aim_.target_yaw, 0.0F);
+    EXPECT_LT(stranger_.left_arm_aim_.target_yaw, 0.0F);
+}
+
+// His fire button pressed, his weapon drawn as far into his arms' layer action as given.
+class CStrangerFireTest : public CStrangerAimTest {
+protected:
+    CKindWeapon &drawnTo(EWeaponType kind, int layer_action, float layer_action_t) {
+        CKindWeapon &weapon = giveWeapon(kind);
+        givenArms(true, std::format("\"{}\"", weapon.getActorName()), layer_action, layer_action_t);
+        input().action_state.fire = true;
+        return weapon;
+    }
+
+    void fireFrame(float delta_time = 0.0F) {
+        frameQuittingAt("processWeaponTick", delta_time);
+    }
+};
+
+// Each weapon fires once held at least 0.99 of the way into its aim; dynamite never does.
+TEST_F(CStrangerFireTest, AWeaponFiresHeldFullyAimed) {
+    struct SCase {
+        EWeaponType kind = EWeaponType::kGun;
+        int layer_action = 0;
+    };
+    for (const SCase &test :
+         {SCase{.kind = EWeaponType::kGun,
+                .layer_action = stranger::kHolstersToAimPistolsLayerAction},
+          SCase{.kind = EWeaponType::kShotgun,
+                .layer_action = stranger::kCoatPocketToAimShotgunLayerAction},
+          SCase{.kind = EWeaponType::kLightGun,
+                .layer_action = stranger::kCoatPocketToAimFlameThrowerLayerAction},
+          SCase{.kind = EWeaponType::kTommyGun,
+                .layer_action = stranger::kCoatPocketToAimTommyLayerAction},
+          SCase{.kind = EWeaponType::kMelee,
+                .layer_action = stranger::kStandToSpearHoldLayerAction}}) {
+        const CKindWeapon &weapon = drawnTo(test.kind, test.layer_action, 0.98F);
+        fireFrame();
+        EXPECT_EQ(weapon.shots, 0) << std::to_underlying(test.kind);
+        givenArms(true, std::format("\"{}\"", weapon.getActorName()), test.layer_action, 0.99F);
+        fireFrame();
+        EXPECT_EQ(weapon.shots, 1) << std::to_underlying(test.kind);
+    }
+    const CKindWeapon &dynamite =
+        drawnTo(EWeaponType::kDynamite, stranger::kStandToTossAimLayerAction, 1.0F);
+    stranger_.handleFireButton();
+    EXPECT_EQ(dynamite.shots, 0);
+}
+
+// Not pressed, his guns away, something under way, held by a grabber, his weapon not ready, or
+// his aim still keeping its draw's motion, he doesn't fire.
+TEST_F(CStrangerFireTest, HeFiresOnlyPressedArmedFreeAndReady) {
+    CKindWeapon &weapon =
+        drawnTo(EWeaponType::kShotgun, stranger::kCoatPocketToAimShotgunLayerAction, 1.0F);
+    const auto shoot = [&] {
+        stranger_.handleFireButton();
+        return std::exchange(weapon.shots, 0);
+    };
+    stranger_.right_arm_aim_.kickback_factor = 1.0F;
+    EXPECT_EQ(shoot(), 1);
+    input().action_state.fire = false;
+    EXPECT_EQ(shoot(), 0);
+    input().action_state.fire = true;
+    stranger_.grabber = &box_;
+    EXPECT_EQ(shoot(), 0);
+    stranger_.grabber = nullptr;
+    weapon.ready = 0;
+    EXPECT_EQ(shoot(), 0);
+    weapon.ready = 1;
+    stranger_.right_arm_aim_.kickback_factor = 0.5F;
+    EXPECT_EQ(shoot(), 0);
+    stranger_.right_arm_aim_.kickback_factor = 1.0F;
+    given(SFields{.guns_drawn = true,
+                  .weapon = "\"CKindShotgun\"",
+                  .action = stranger::kPlaceAction,
+                  .layer_action = stranger::kCoatPocketToAimShotgunLayerAction,
+                  .layer_action_t = 1.0F});
+    EXPECT_EQ(shoot(), 0);
+    givenArms(false, "\"CKindShotgun\"", stranger::kCoatPocketToAimShotgunLayerAction, 1.0F);
+    EXPECT_EQ(shoot(), 0);
+}
+
+// A pump gun's recoil plays from its start once it fires; a gun that fires otherwise holds its
+// aim.
+TEST_F(CStrangerFireTest, APumpGunsRecoilPlaysAsItFires) {
+    CKindWeapon &weapon =
+        drawnTo(EWeaponType::kShotgun, stranger::kCoatPocketToAimShotgunLayerAction, 1.0F);
+    fireFrame();
+    EXPECT_EQ(stranger_.getLayerActionIndex(), stranger::kCoatPocketToAimShotgunLayerAction);
+    weapon.setFireMode(EFireMode::kPump);
+    fireFrame();
+    EXPECT_EQ(stranger_.getLayerActionIndex(), stranger::kShotgunRecoilLayerAction);
+    EXPECT_EQ(stranger_.getLayerActionT(), 0.0F);
+    EXPECT_EQ(weapon.shots, 2);
+}
+
+// His pistols take turns, his right first, each fired from its own hand and put back in his right
+// after; while only one arm's aim has reached its threat, that one keeps the turn.
+TEST_F(CStrangerFireTest, HisPistolsTakeTurns) {
+    CKindWeapon &pistol =
+        drawnTo(EWeaponType::kGun, stranger::kHolstersToAimPistolsLayerAction, 1.0F);
+    common::CVector3f fired_from;
+    pistol.on_fire = [&] { fired_from = pistol.getLocation().position; };
+    // Whether the frame's shot was fired from where his right hand holds the pistol after.
+    const auto firedFromHisRight = [&](float delta_time) {
+        fireFrame(delta_time);
+        return fired_from.equals(pistol.getLocation().position);
+    };
+    EXPECT_TRUE(firedFromHisRight(0.0F));
+    EXPECT_FALSE(firedFromHisRight(0.0F));
+    enemy_.points = {{.x = -20.0F, .z = 15.0F}};
+    EXPECT_FALSE(firedFromHisRight(kLongStep));
+    EXPECT_EQ(stranger_.left_arm_aim_.lock, CFramedStranger::EAimLock::kReached);
+    EXPECT_EQ(stranger_.right_arm_aim_.lock, CFramedStranger::EAimLock::kNone);
+    EXPECT_FALSE(firedFromHisRight(kLongStep));
+    enemy_.points.clear();
+    EXPECT_TRUE(firedFromHisRight(kLongStep));
+    enemy_.points = {{.x = 0.5F, .z = 15.0F}};
+    EXPECT_FALSE(firedFromHisRight(kLongStep));
+    EXPECT_EQ(stranger_.left_arm_aim_.lock, CFramedStranger::EAimLock::kReached);
+    EXPECT_EQ(stranger_.right_arm_aim_.lock, CFramedStranger::EAimLock::kReached);
+    EXPECT_TRUE(firedFromHisRight(kLongStep));
+    EXPECT_EQ(pistol.shots, 7);
+}
+
+// An arm locks on the threat it aims at, and has reached it once it is turned there.
+TEST_F(CStrangerAimTest, AnArmLocksOnItsThreat) {
+    draw(EWeaponType::kShotgun);
+    aimedFrame();
+    EXPECT_EQ(stranger_.right_arm_aim_.lock, CFramedStranger::EAimLock::kNone);
+    enemy_.points = {{.x = 4.0F, .z = 20.0F}};
+    aimedFrame(kStep);
+    EXPECT_EQ(stranger_.right_arm_aim_.lock, CFramedStranger::EAimLock::kTurning);
+    aimedFrame();
+    EXPECT_EQ(stranger_.right_arm_aim_.lock, CFramedStranger::EAimLock::kReached);
+    enemy_.points = {{.x = 4.0F, .y = 4.0F, .z = 20.0F}};
+    aimedFrame(kStep);
+    EXPECT_EQ(stranger_.right_arm_aim_.lock, CFramedStranger::EAimLock::kTurning);
+}
+
+// His weapon hand to hand, or without a weapon an actor his right hand carries, he swings by
+// turns as it allows, stabbing or swinging; allowing neither, he doesn't fire; allowing none, a
+// weapon fires.
+TEST_F(CStrangerFireTest, HeSwingsAWeaponHandToHand) {
+    CKindWeapon &weapon =
+        drawnTo(EWeaponType::kMelee, stranger::kStandToSpearHoldLayerAction, 1.0F);
+    stranger_.right_arm_aim_.kickback_factor = 1.0F;
+    const auto swing = [&](int attacks) {
+        weapon.melee_attacks = attacks;
+        givenArms(true, "\"CKindMelee\"", stranger::kStandToSpearHoldLayerAction, 1.0F);
+        stranger_.handleFireButton();
+        return stranger_.getLayerActionIndex();
+    };
+    EXPECT_EQ(swing(kHandToHandAttacks), stranger::kSpearSwingLayerAction);
+    EXPECT_EQ(stranger_.getActionPending(), stranger::kMeleeAction);
+    EXPECT_EQ(stranger_.getLayerActionT(), 0.0F);
+    EXPECT_EQ(swing(kHandToHandAttacks), stranger::kSpearStabLayerAction);
+    EXPECT_EQ(swing(kStabAttack), stranger::kSpearStabLayerAction);
+    EXPECT_EQ(swing(kSwingAttack), stranger::kSpearSwingLayerAction);
+    EXPECT_EQ(swing(kHeldOutAttack), stranger::kStandToSpearHoldLayerAction);
+    EXPECT_EQ(weapon.shots, 0);
+    EXPECT_EQ(swing(0), stranger::kStandToSpearHoldLayerAction);
+    EXPECT_EQ(weapon.shots, 1);
+    weapon.melee_attacks = kStabAttack;
+    givenArms(true, "\"(none)\"", stranger::kStandToSpearHoldLayerAction, 1.0F);
+    givenInHisRightHand("\"CKindMelee\"");
+    stranger_.handleFireButton();
+    EXPECT_EQ(stranger_.getLayerActionIndex(), stranger::kSpearStabLayerAction);
+    givenArms(true, "\"(none)\"", stranger::kStandToSpearHoldLayerAction, 1.0F);
+    givenInHisRightHand("\"(none)\"");
+    stranger_.handleFireButton();
+    EXPECT_EQ(stranger_.getLayerActionIndex(), stranger::kStandToSpearHoldLayerAction);
+    EXPECT_EQ(weapon.shots, 1);
+}
+
+// The frame after his tommy gun fires, wholly aimed, its recoil is played from a random place,
+// drawn from the game's random stream.
+TEST_F(CStrangerFireTest, HisTommyGunsRecoilPlaysTheFrameAfterItFires) {
+    CKindWeapon &tommy =
+        drawnTo(EWeaponType::kTommyGun, stranger::kCoatPocketToAimTommyLayerAction, 1.0F);
+    const auto nextRandomAfter = [&](int fires, float through) {
+        tommy.fires = fires;
+        givenArms(true, "\"CKindTommyGun\"", stranger::kCoatPocketToAimTommyLayerAction, through);
+        input().action_state.fire = true;
+        classes_.getGame().is_processing = 1;
+        classes_.setRandomSeed(1);
+        fireFrame();
+        input().action_state.fire = false;
+        fireFrame();
+        const float next = classes_.getRandomFloatFromRange(0.0F, 1.0F);
+        classes_.getGame().is_processing = 0;
+        return next;
+    };
+    const float unrecoiled = nextRandomAfter(0, 1.0F);
+    EXPECT_NE(nextRandomAfter(1, 1.0F), unrecoiled);
+    EXPECT_EQ(nextRandomAfter(1, 0.99F), unrecoiled);
+    EXPECT_EQ(tommy.shots, 3);
 }
 
 constexpr float kRootHalf = 0.70710678F;
@@ -1150,30 +1890,118 @@ TEST_F(CStrangerPoseTest, WhatIsntPortedOfHisPoseQuits) {
     givenLayerAction(14);
     standIn(kSitting);
     frameQuittingAt("holding a crate");
-    givenLayerAction(1);
+    CKindWeapon gun(classes_);
+    gun.setActorName("Gun");
+    weapons_.push_back(&gun);
+    given(SFields{.weapon = "\"Gun\""});
     standIn(kSitting);
-    frameQuittingAt("applyArmAimRotation");
-    for (const int layer_action : {3, 4, 6, 7, 8, 9}) {
-        givenLayerAction(layer_action, 0.5F);
-        standIn(kSitting);
-        frameQuittingAt("turning his upper body to his aim");
-    }
-    given(SFields{.weapon = "\"Box\""});
-    standIn(kSitting);
-    frameQuittingAt("aiming his gun by hand");
+    frameQuittingAt("processWeaponTick");
 }
 
-// Blended by no more than a ten thousandth, or a NaN share, his layer action is left off, and so
-// is what of it isn't ported.
+// Blended by no more than a ten thousandth, or a NaN share, his layer action is left off, his
+// hands left as they were. Reaching his holsters, his blend is how far through he is.
 TEST_F(CStrangerPoseTest, ALayerActionBarelyBlendedIsLeftOff) {
+    const int hand = stranger_.getBones().bones.right_hand;
     for (const float through : {0.0001F, std::numeric_limits<float>::quiet_NaN(), -0.5F}) {
-        givenLayerAction(6, through);
-        standIn(kSitting);
-        frame();
+        poseIn(kSitting, 0, through);
+        EXPECT_EQ(rotation(hand), kUnturned) << through;
     }
-    givenLayerAction(6, 0.00011F);
-    standIn(kSitting);
-    frameQuittingAt("turning his upper body to his aim");
+    poseIn(kSitting, 0, 0.00011F);
+    EXPECT_EQ(rotation(hand), slerpQuaternion(kUnturned, kForearm, 0.00011F));
+    EXPECT_NE(rotation(hand), kUnturned);
+}
+
+// Drawing his pistols, each arm is aimed by (1 - t) * t, a quarter halfway: its motion blended
+// over its upper arm, which the motion leaves unturned, then its upper arm turned nineteen
+// twentieths of the way to its side and its forearm wholly to its side and ahead, by that much.
+// His hands turn with his forearms.
+TEST_F(CStrangerPoseTest, DrawingHisPistolsHisArmsTurnToTheirAims) {
+    poseIn(kSitting, 1, 0.5F);
+    const SHeroBones &bones = stranger_.getBones().bones;
+    const common::CQuaternion4f no_aim =
+        multiplyQuaternion(quaternionFromAngleX(0.0F), quaternionFromAngleY(0.0F));
+    for (const float side : {1.5707964F, -1.5707964F}) {
+        const bool left = side > 0.0F;
+        const common::CQuaternion4f to_side = quaternionFromAngleY(side);
+        const common::CQuaternion4f upper = slerpQuaternion(
+            kUnturned, multiplyQuaternion(slerpQuaternion(kUnturned, to_side, 0.95F), no_aim),
+            0.25F);
+        const common::CQuaternion4f forearm = slerpQuaternion(
+            kForearm,
+            multiplyQuaternion(multiplyQuaternion(to_side, quaternionFromAngleZ(side)), no_aim),
+            0.25F);
+        EXPECT_EQ(rotation(left ? bones.left_upper_arm : bones.right_upper_arm), upper) << side;
+        EXPECT_EQ(rotation(left ? bones.left_forearm : bones.right_forearm), forearm) << side;
+        EXPECT_EQ(rotation(left ? bones.left_hand : bones.right_hand), forearm) << side;
+    }
+}
+
+// Drawing his pistols his spine1 leans to their mean pitch past its dead zone, by up to six tenths
+// of the way on to its limit, four tenths of that at his spine1 itself.
+TEST_F(CStrangerPoseTest, DrawingHisPistolsHisSpineLeansToTheirPitch) {
+    const auto leanedBy = [this](float left_pitch, float right_pitch) {
+        givenLayerAction(1, 0.5F);
+        standIn(kSitting);
+        stranger_.left_arm_aim_.target_pitch = left_pitch;
+        stranger_.right_arm_aim_.target_pitch = right_pitch;
+        frame(0.0F);
+        return spine1();
+    };
+    const common::CQuaternion4f upright = slerpQuaternion(kSpine, kSpine, 1.0F);
+    EXPECT_EQ(leanedBy(-0.2F, -0.3F), upright);
+    EXPECT_EQ(leanedBy(0.2F, 0.3F), upright);
+    struct SCase {
+        float pitch = 0.0F;
+        float lean = 0.0F;
+    };
+    for (const SCase &test :
+         {SCase{.pitch = -1.0F, .lean = (-1.0F + 0.3490658F) / (-1.047198F + 0.3490658F) * 0.6F},
+          SCase{.pitch = 1.0F, .lean = (1.0F - 0.2617994F) / (1.22173F - 0.2617994F) * 0.6F}}) {
+        const SAxisAngle turn = quaternionToAxisAngle(quaternionFromAngleX(test.pitch));
+        const common::CQuaternion4f expected = multiplyQuaternion(
+            upright, quaternionFromAxisAngle(0.4F * test.lean * turn.angle, turn.axis));
+        const common::CQuaternion4f leaned = leanedBy(test.pitch, test.pitch);
+        EXPECT_NEAR(leaned.w, expected.w, 1e-6F) << test.pitch;
+        EXPECT_NEAR(leaned.x, expected.x, 1e-6F) << test.pitch;
+        EXPECT_NEAR(leaned.y, expected.y, 1e-6F) << test.pitch;
+        EXPECT_NEAR(leaned.z, expected.z, 1e-6F) << test.pitch;
+        EXPECT_NE(leaned, upright) << test.pitch;
+    }
+}
+
+// At the start of the draw from his holsters he isn't aimed at all; his hands still take his
+// forearms' turn.
+TEST_F(CStrangerPoseTest, AtTheStartOfHisDrawHisArmsArentAimed) {
+    poseIn(kSitting, 1, 0.0F);
+    const SHeroBones &bones = stranger_.getBones().bones;
+    EXPECT_EQ(rotation(bones.right_upper_arm), kUnturned);
+    EXPECT_EQ(rotation(bones.right_forearm), kForearm);
+    EXPECT_EQ(rotation(bones.right_hand), kForearm);
+    EXPECT_EQ(rotation(bones.left_hand), kForearm);
+}
+
+// Aiming another weapon his upper body turns to his right arm's aim, which nothing yet aims
+// away from ahead, so his spine1 is as his layer action's motion has it, by half to or from his
+// stand.
+TEST_F(CStrangerPoseTest, AimingAnotherWeaponHisUpperBodyTurnsToHisAim) {
+    for (const int layer_action : {3, 4, 6, 7, 8, 9}) {
+        poseIn(kSitting, layer_action, 0.5F);
+        const bool by_stand = layer_action == 6 || layer_action == 7;
+        EXPECT_EQ(spine1(), slerpQuaternion(kSpine, kSpine, by_stand ? 0.5F : 1.0F))
+            << layer_action;
+    }
+}
+
+// Four tenths of a turn at the bone, seven tenths one below it, and all of it further down.
+TEST_F(CStrangerPoseTest, HisUpperBodyTakesATurnLessNearItsBone) {
+    CDeformableModelInstance &model = stranger_.getModel();
+    EXPECT_EQ(stranger::blendWeightCallback(0, 0, 0.5F, 0, model),
+              static_cast<float>(0.5 * static_cast<double>(0.4F)));
+    EXPECT_EQ(stranger::blendWeightCallback(0, 0, 0.5F, -1, model),
+              static_cast<float>(0.5 * static_cast<double>(0.4F)));
+    EXPECT_EQ(stranger::blendWeightCallback(0, 0, 0.5F, 1, model),
+              static_cast<float>(0.5 * static_cast<double>(0.7F)));
+    EXPECT_EQ(stranger::blendWeightCallback(0, 0, 0.5F, 2, model), 0.5F);
 }
 
 TEST_F(CStrangerPoseTest, ALayerActionPastHisLastIsFatal) {

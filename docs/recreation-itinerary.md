@@ -47,16 +47,16 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 | 21 | Not reached from startup: `cockpit/` | 4 | 178 | 11527 | 0 | 0 | 0.0% | 24 | 0 |
 | 22 | Not reached from startup: `shape/` | 2 | 42 | 3178 | 2 | 4 | 4.7% | 14 | 1 |
 | 23 | Not reached from startup: `core/` (part 1 of 9) | 18 | 295 | 16062 | 98 | 9 | 33.2% | 161 | 32 |
-| 24 | Not reached from startup: `core/` (part 2 of 9) | 11 | 277 | 24965 | 60 | 24 | 21.6% | 162 | 35 |
+| 24 | Not reached from startup: `core/` (part 2 of 9) | 11 | 277 | 24965 | 61 | 24 | 22.0% | 162 | 35 |
 | 25 | Not reached from startup: `core/` (part 3 of 9) | 24 | 278 | 24134 | 65 | 15 | 23.3% | 116 | 16 |
 | 26 | Not reached from startup: `core/` (part 4 of 9) | 17 | 289 | 19797 | 51 | 13 | 17.6% | 135 | 14 |
 | 27 | Not reached from startup: `core/` (part 5 of 9) | 21 | 261 | 17995 | 83 | 20 | 31.8% | 146 | 32 |
 | 28 | Not reached from startup: `core/` (part 6 of 9) | 17 | 297 | 21844 | 65 | 17 | 21.8% | 132 | 28 |
-| 29 | Not reached from startup: `core/` (part 7 of 9) | 20 | 296 | 26063 | 99 | 18 | 33.4% | 161 | 59 |
-| 30 | Not reached from startup: `core/` (part 8 of 9) | 20 | 300 | 31826 | 53 | 23 | 17.6% | 162 | 28 |
+| 29 | Not reached from startup: `core/` (part 7 of 9) | 20 | 296 | 26063 | 100 | 18 | 33.7% | 161 | 60 |
+| 30 | Not reached from startup: `core/` (part 8 of 9) | 20 | 300 | 31826 | 55 | 28 | 18.3% | 162 | 33 |
 | 31 | Not reached from startup: `core/` (part 9 of 9) | 5 | 111 | 10905 | 74 | 17 | 66.6% | 68 | 33 |
 | 32 | Not reached from startup: `wincore/` | 2 | 12 | 521 | 4 | 0 | 33.3% | 3 | 3 |
-| | **All** | | **4407** | **397152** | **1667** | **341** | **37.8%** | **2019** | **574** |
+| | **All** | | **4407** | **397152** | **1671** | **346** | **37.9%** | **2019** | **580** |
 
 ## Step 0: Math value types
 
@@ -5037,7 +5037,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [ ] `getBugState` 0x00427b60 (3)
   - [ ] `swapIntegers` 0x00427b80 (8)
 
-### `core/charactr.cpp` (91 functions, 8559 instructions, 26 done, 18 partial)
+### `core/charactr.cpp` (91 functions, 8559 instructions, 27 done, 18 partial)
 - class `CCharacter`
   - [~] `ctor` 0x00427e20 (125)
     - deferred: the collision points, fires and flames, and the defaults the constructor gives the movement, wandering, walk aside, looking, carrying bones, smoking fields and the layer action fields other than the current action and its time, with the steps that read them
@@ -5216,7 +5216,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [ ] bw2 0x0042a2d0 (operand-change)
   - [x] `addLayerAction` 0x0042e5d0 (48)
     - BW: [x] bw1 0x00434320 = bw2 0x0042a330 (operand-change); [x] bw3 0x004337e0 (operand-change)
-  - [ ] `getLayerActionBlendWeight` 0x0042e840 (45)
+  - [x] `getLayerActionBlendWeight` 0x0042e840 (45)
   - [x] `chooseNextLayerAction` 0x0042e8c0 (108)
     - BW: [x] bw1 0x00434610 = bw2 0x0042a620 (operand-change); [x] bw3 0x00433ae0 (operand-change)
   - [~] `processSmoking` 0x0042ea40 (165)
@@ -7917,7 +7917,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [ ] bw1 0x00562570 = bw3 0x00547190 (logic-change); [ ] bw2 0x0053ff80 (logic-change)
   - [x] `staticInit` 0x00588cd0 (9)
 
-### `core/skeleton.cpp` (88 functions, 8882 instructions, 58 done, 3 partial)
+### `core/skeleton.cpp` (88 functions, 8882 instructions, 59 done, 3 partial)
 - class `CDeformableModelInstance`
   - [x] `showAllParts` 0x005a0410 (8)
     - BW: [x] bw1 0x00569ae0 = bw3 0x0054e670 (const-change)
@@ -7977,8 +7977,8 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [x] bw1 0x00568d60 = bw2 0x005466c0 = bw3 0x0054d8f0 (logic-change)
   - [x] `getBoneCachedModelPosition` 0x0059fb00 (15)
     - BW: [x] bw1 0x00569130 = bw2 0x00546a90 = bw3 0x0054dcc0 (logic-change)
-  - [ ] `applyRotationToHierarchy` 0x0059ff20 (191)
-    - BW: [ ] bw1 0x005695e0 = bw2 0x00546f40 = bw3 0x0054e170 (logic-change)
+  - [x] `applyRotationToHierarchy` 0x0059ff20 (191)
+    - BW: [x] bw1 0x005695e0 = bw2 0x00546f40 = bw3 0x0054e170 (logic-change)
   - [ ] `blendWithQuaternions` 0x0059f260 (311)
     - BW: [ ] bw1 0x00568860 = bw2 0x005461c0 = bw3 0x0054d3f0 (logic-change)
   - [ ] `blendWithPoseData` 0x0059f230 (16)
@@ -8201,7 +8201,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 
 ## Step 30: Not reached from startup: `core/` (part 8 of 9)
 
-### `core/stranger.cpp` (57 functions, 13459 instructions, 12 done, 9 partial)
+### `core/stranger.cpp` (57 functions, 13459 instructions, 14 done, 14 partial)
 - class `CStranger`
   - [~] `ctor` 0x005bb120 (207)
     - deferred: naming the gun's model gat.kfm, with the weapon classes
@@ -8223,11 +8223,12 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [ ] bw1 0x00588a10 (logic-change); [ ] bw2 0x00565f30 (logic-change)
   - [ ] `extractTurnPose` 0x005bf720 (74)
     - BW: [ ] bw1 0x00589f10 (logic-change); [ ] bw2 0x00567430 (logic-change)
-  - [ ] `applyArmAimRotation` 0x005c02b0 (398)
-    - BW: [ ] bw1 0x0058aab0 = bw2 0x00567fd0 (logic-change)
+  - [~] `applyArmAimRotation` 0x005c02b0 (398)
+    - deferred: his upper arm raised by his gun's recoil (arm_recoil_blend), with CStranger::updateArmRecoilBlend, which raises it
+    - BW: [x] bw1 0x0058aab0 = bw2 0x00567fd0 (logic-change)
   - [~] `makeDrawDecision` 0x005bfb60 (573)
     - deferred: BW1 and BW2's, which have more layer actions, with a read of their bodies
-    - deferred: the quits' poses: holding a crate, its weight by his motion's marker (frameToMarkerPosition) and his arms turned round its width (applyRotationToHierarchy); his arms turned to their aims drawing his pistols (applyArmAimRotation); and his upper body turned to his aim by the aiming layer action's weight (getLayerActionBlendWeight), with CStranger::applyArmAimRotation and the code that carries
+    - deferred: the quit's pose holding a crate, its weight by his motion's marker (frameToMarkerPosition) and his arms turned round its width (applyRotationToHierarchy), with the code that carries
     - BW: [x] bw1 0x0058a360 (logic-change); [x] bw2 0x00567880 (logic-change)
   - [~] `updateProceduralAnimation` 0x005be520 (1297)
     - deferred: his turn on the spot blended into his pose (blendWithPoseData), with CStranger::updateTurnBlending and CStranger::extractTurnPose
@@ -8237,12 +8238,18 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - deferred: BW1 and BW2's, which are longer, with a read of their bodies
     - BW: [x] bw1 0x00588ad0 (logic-change); [x] bw2 0x00565ff0 (logic-change)
   - [ ] `updateTurnBlending` 0x005bf800 (211)
-  - [ ] `computeWeaponAttachXForm` 0x005c07b0 (1497)
-    - BW: [ ] bw1 0x0058afe0 (logic-change); [ ] bw2 0x00568500 (logic-change)
-  - [ ] `updateWeaponPosition` 0x005c06b0 (129)
-    - BW: [ ] bw1 0x0058aeb0 = bw2 0x005683d0 (logic-change)
-  - [ ] `autoAimAtThreat` 0x005c3960 (597)
-    - BW: [ ] bw1 0x0058eb50 (logic-change); [ ] bw2 0x0056bf00 (logic-change)
+  - [~] `computeWeaponAttachXForm` 0x005c07b0 (1497)
+    - deferred: an actor that isn't a weapon carried: at the middle of his hands lifted by what he holds up (getCarriedObjectVerticalOffset), a light at its middle, a flashlight turned to its hand, and an actor he can swing as a weapon hand to hand is, with the code that carries
+    - deferred: BW1's, whose two weapon kinds of its own are held their own ways, and BW2's, with a read of their bodies
+    - BW: [x] bw1 0x0058afe0 (logic-change); [x] bw2 0x00568500 (logic-change)
+  - [x] `updateWeaponPosition` 0x005c06b0 (129)
+    - BW: [x] bw1 0x0058aeb0 = bw2 0x005683d0 (logic-change)
+  - [~] `autoAimAtThreat` 0x005c3960 (597)
+    - deferred: his look's pitch while he holds no weapon and the goggles are on, and a dead hero's look not turning it then (the decomp's NOCTURNE_AUTHENTIC_GOGGLE_LOOK), with the goggles
+    - deferred: an actor carried he can stab with (attack type 4) aimed with as dynamite is, with the code that carries
+    - deferred: the manual and semi-automatic aim modes, aiming ahead and his left pistol left to CStranger::aimLeftPistol, with the hero's aim mode, which CDemonMission::createHeros gives
+    - deferred: the line's ray type, a bullet's (setRayType), with CDemonSet::setRayType
+    - BW: [x] bw1 0x0058eb50 (logic-change); [x] bw2 0x0056bf00 (logic-change)
   - [ ] `aimLeftPistol` 0x005c4370 (341)
     - BW: [ ] bw1 0x0058f660 = bw2 0x0056ca10 (logic-change)
   - [ ] `updateArmRecoilBlend` 0x005c4c20 (378)
@@ -8251,10 +8258,9 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [ ] bw1 0x005906e0 = bw2 0x0056da90 (logic-change)
   - [~] `updateWeaponLayerActions` 0x005c5270 (594)
     - deferred: putting his weapons away beside an actor he can use, with CHero::tryApproachNearbyActor, which finds it
-    - deferred: BW1 and BW2's, whose poses and gas mask differ, with a read of their bodies
+    - deferred: BW1 and BW2's, whose poses and gas mask differ, and BW1's two weapon kinds of its own held at a pose of their own, with a read of their bodies
     - deferred: the gas mask selected in his inventory (CInventory::getActiveGasMask), which nothing selects yet, put on at its pose and fetched from his coat pocket, with CInventory::select
     - deferred: an item from his inventory he places, fetched from his coat pocket, taken out of it (CInventory::removeItem) into his right hand (pickupObjectNow), with CHero::tryUseSelectedItem, which chooses it
-    - deferred: the weapon he draws: what his right hand carries, but not an object he is still picking up, so a pickup is never drawn unasked (the decomp's NOCTURNE_AUTHENTIC_PICKUP_WIELDS), else the one selected; quitting on drawn guns until then, with the weapon classes
     - deferred: what he stashes put in his inventory at his coat pocket (addCarriedItemToInventory), quitting until then, with CHero::addCarriedItemToInventory
     - deferred: the weapons' layer actions, quitting until then: dynamite's fuse lit and thrown along his throw (CDynamite's isFuseLit and lightFuse, getThrowDirection), the toss's aim waiting on its layer action (getLayerActionBlendWeight), and a shell ejected working a shotgun or, as the enhanced game has it, the elephant gun (the decomp's nocturne_hero_weapon_ejects_shell, NOCTURNE_AUTHENTIC_ELEPHANT_GUN_SHELL), with the weapon classes
     - BW: [x] bw1 0x005907a0 (logic-change); [x] bw2 0x0056db50 (logic-change)
@@ -8266,12 +8272,15 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [ ] bw1 0x0058d3c0 (logic-change); [ ] bw2 0x0056a780 (logic-change)
   - [ ] `tryPlaceObject` 0x005c2850 (534)
     - BW: [ ] bw1 0x0058d910 (logic-change); [ ] bw2 0x0056acd0 (logic-change)
-  - [ ] `tryThrowDynamite` 0x005c5e80 (33)
+  - [~] `tryThrowDynamite` 0x005c5e80 (33)
+    - deferred: his throw's speed, set to 10 (aim_speed_factor), with the tossing of CStranger::updateWeaponLayerActions and CStranger::getThrowDirection, which read it
   - [~] `handleActionButton` 0x005c5b90 (255)
-    - deferred: all his action button does, quitting on fire until then: dynamite thrown (tryThrowDynamite); with guns away and standing or walking, a nearby door opened by the way it moves (tryOpenNearbyDoor, tryOpenDoor); then placing what he carries (tryPlaceObject), picking up (tryPickupObject), using an actor (tryInteract), talking (tryTalkToNearbyCharacter) and pushing a box (tryPushNearbyBox); then, empty-handed with his arms at rest (getLayerActionBlendWeight), a lever (tryPullLever), a ladder up or down (tryClimbLadder, tryDescendLadder), a usable actor (tryApproachNearbyActor) and a body part picked up, with those CHero and CStranger functions
+    - deferred: the rest of what his action button does with his guns away, quitting until then: standing or walking (getStateBlendWeight), a nearby door opened by the way it moves (tryOpenNearbyDoor, tryOpenDoor); then placing what he carries (tryPlaceObject), picking up (tryPickupObject), using an actor (tryInteract), talking (tryTalkToNearbyCharacter) and pushing a box (tryPushNearbyBox); then, empty-handed with his arms at rest (getLayerActionBlendWeight), a lever (tryPullLever), a ladder up or down (tryClimbLadder, tryDescendLadder), a usable actor (tryApproachNearbyActor) and a body part picked up, with those CHero and CStranger functions
     - BW: [x] bw1 0x00591120 (logic-change); [x] bw2 0x0056e4d0 (logic-change)
-  - [ ] `handleFireButton` 0x005c5f10 (206)
-    - BW: [ ] bw1 0x005914a0 (logic-change); [ ] bw2 0x0056e850 (operand-change)
+  - [~] `handleFireButton` 0x005c5f10 (206)
+    - deferred: the manual and semi-automatic aim modes, whose pistols take turns by shots alone, with the hero's aim mode, which CDemonMission::createHeros gives
+    - deferred: BW1's, whose two weapon kinds of its own are aimed at a pose of their own, with BW1's weapons
+    - BW: [x] bw1 0x005914a0 (logic-change); [x] bw2 0x0056e850 (operand-change)
   - [x] `updateClothSimulation` 0x005c6220 (274)
     - BW: [x] bw1 0x005917b0 (operand-change); [x] bw2 0x0056eb60 (operand-change)
   - [ ] `processWeaponTick` 0x005c6590 (53)
@@ -8279,18 +8288,15 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - deferred: letting go of his box once he no longer pushes, and a push past its motion's first marker (frameToMarkerPosition) by the way his hands' midpoint went (getHandsMidpoint) pushing it on, with the box's scrape (the decomp's nocturne_box_push_sound, NOCTURNE_AUTHENTIC_PUSH_SOUND), with CHero::stopPushingBox and CBoxActor::resolveRayPush, his frame quitting on pushing until then
     - deferred: an ammo box he rummages in opened as far as his motion's marker (CAmmoBox::openBox, frameToMarkerPosition), with CAmmoBox::openBox, his frame quitting on it until then
     - deferred: his use button using the selected item (tryUseSelectedItem), with CHero::tryUseSelectedItem, his steering quitting on it until then
-    - deferred: a manually aimed gun's left pistol aimed by hand (aimLeftPistol), with CStranger::aimLeftPistol, his frame quitting on a weapon until then
+    - deferred: a manually aimed gun's left pistol aimed by hand, his bones posed first (computeBoneTransforms) and his gun moved to his hand, then posed again, with CStranger::aimLeftPistol and the hero's aim mode, which CDemonMission::createHeros gives
     - deferred: using the nearby actor he holds, turned and pitched by his controls within its limits until it lets him go (stopNearbyInteraction), with CHero::tryApproachNearbyActor, which gives him one
-    - deferred: his weapon moved to his hand, with CStranger::updateWeaponPosition, his frame quitting on a weapon until then
     - deferred: each arm's recoil dying away over a fifth of a second, with CStranger::updateArmRecoilBlend
     - deferred: the middle of what his right hand carries, kept the first frame after he takes it up, with the code that carries it
     - deferred: his invincibility and action times running down, and a hurting landing ending his invincibility first, with CHero::isInvulnerable and the actions that wait on them
     - deferred: the point between his hands (getHandsMidpoint), and the other permissions his frame works out (to act and fire), with the parts of his frame that read them
     - deferred: his turn on the spot blending in and out, with CStranger::updateTurnBlending
     - deferred: the share he looks toward a nearby actor rising and falling, and his turning to use it, with CHero::tryApproachNearbyActor
-    - deferred: his aims and turn angle turning with him, with his aiming
-    - deferred: each arm's aim turned toward the nearest threat in sight, or by his look controls, with CStranger::autoAimAtThreat and the code that reads the aims (the decomp's GOGGLE_LOOK aiming his look with the goggles on, with the goggles)
-    - deferred: his fire button swinging what his right hand carries, or firing his weapon, with CStranger::handleFireButton, his frame quitting on a weapon and on carrying until then
+    - deferred: his turn angle and his arms' look yaw (aim_yaw) turning with him, with CStranger::updateTurnBlending and CStranger::aimLeftPistol, which read them
     - deferred: his weapon's own frame, and dynamite whose fuse has burned out going off in his hand, with CStranger::processWeaponTick, and a see-through weapon making him see-through, his frame quitting on a weapon until then
     - deferred: the goggles' sounds, switched on and off with them, with the goggles
     - deferred: BW1 and BW2's frames, whose permissions differ, and BW1's running and walking strafes, with a read of their bodies
@@ -8304,7 +8310,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [~] `renderOpaque` 0x005c3150 (463)
     - deferred: his cloth put back at rest while his head is hidden, outside the shadow pass, with CClothList::reset
     - deferred: the laser along his throw once its layer action is past 0.99 (getLayerActionBlendWeight), from his weapon or what his left hand carries, cast as a ray of type 1 to the first thing it hits, or 10 off (CDemonSet's setRayType and iterativeRaycast), and laid by CFireEffect::createLaserPath, with CStranger::getThrowDirection
-    - deferred: the weapon's aim beam once its layer action is past 0.95, or a shotgun's while it is pumped, the second of the pair of guns drawn in his left hand with its own beam, and the weapon put back in his right hand, with CWeapon::renderAimBeam and CStranger::updateWeaponPosition
+    - deferred: the weapon's aim beam once its layer action is past 0.95, or a shotgun's while it is pumped, the second of the pair of guns drawn in his left hand with its own beam, and the weapon put back in his right hand, with CWeapon::renderAimBeam
     - deferred: the gas mask on his face or in his right hand, with CInventory::select, which holds it
     - BW: [ ] bw1 0x0058e3c0 (logic-change); [ ] bw2 0x0056b770 (logic-change)
   - [x] `renderTransparent` 0x005c3710 (19)
@@ -8331,7 +8337,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `factoryFuncStranger` 0x005bb0e0 (12)
     - BW: [x] bw1 0x00585240 (logic-change); [x] bw2 0x005627c0 (logic-change)
   - [x] `staticInit` 0x005bae80 (23)
-  - [ ] `blendWeightCallback` 0x005baee0 (20)
+  - [x] `blendWeightCallback` 0x005baee0 (20)
   - [ ] `canPickupObject` 0x005bafe0 (15)
   - [ ] `getCarriedObjectVerticalOffset` 0x005bb010 (78)
     - BW: [ ] bw2 0x005626f0 (const-change)
@@ -9178,7 +9184,7 @@ Sizes are in instructions.
 | `core/spirindi.cpp` | 14 | 14 | 823 | 0 |
 | `core/sps.cpp` | 7 | 7 | 104 | 0 |
 | `core/storm.cpp` | 8 | 8 | 170 | 0 |
-| `core/stranger.cpp` | 1 | 1 | 20 | 0 |
+| `core/stranger.cpp` | 1 | 1 | 20 | 1 |
 | `core/styldemo.cpp` | 16 | 16 | 2911 | 0 |
 | `core/styler.cpp` | 11 | 11 | 690 | 0 |
 | `core/tawiscara.cpp` | 16 | 16 | 2886 | 0 |
@@ -9214,7 +9220,7 @@ Sizes are in instructions.
 | `support/trisock.cpp` | 32 | 32 | 2512 | 0 |
 | `support/trstream.cpp` | 80 | 80 | 3087 | 0 |
 | `wincore/winrun.cpp` | 16 | 16 | 874 | 0 |
-| **All** | **1858** | **1858** | **155537** | **0** |
+| **All** | **1858** | **1858** | **155537** | **1** |
 
 ### `core/actor.cpp`
 - [ ] `CDemonActor::markResourcesInUse` bw1 0x00408890, bw2 0x00408ac0, bw3 0x004088d0 (1)
@@ -10732,7 +10738,7 @@ Sizes are in instructions.
 - [ ] `CStorm::dtor` bw3 0x00568c80 (31)
 
 ### `core/stranger.cpp`
-- [ ] `aimPitchBlendWeightCallback` bw1 0x00585040, bw2 0x005625c0 (20)
+- [x] `aimPitchBlendWeightCallback` bw1 0x00585040, bw2 0x005625c0 (20)
 
 ### `core/styldemo.cpp`
 - [ ] `staticInit` bw3 0x0059e010 (9)
@@ -11356,7 +11362,7 @@ second binary.
 
 | Flags | Carried | Pending | Not carried | Not started |
 |---|---|---|---|---|
-| 83 | 33 | 31 | 0 | 19 |
+| 83 | 34 | 30 | 0 | 19 |
 
 - [ ] `NOCTURNE_AUTHENTIC_MIRROR_CULL` (defect): actors appear in mirrors
 - [ ] `NOCTURNE_AUTHENTIC_MIRROR_PROJECTION` (defect): accelerated geometry lines up with the backdrop
@@ -11468,9 +11474,9 @@ second binary.
 - [x] `NOCTURNE_AUTHENTIC_PAUSE_SOUND` (defect): pausing holds every sound where it is, dialogue and music included
   - [x] `core/game/game_session.cpp`
   - [x] `sound/sndmain/sfxslot.cpp`
-- [~] `NOCTURNE_AUTHENTIC_PICKUP_WIELDS` (choice): a pickup is never drawn without the player asking
+- [x] `NOCTURNE_AUTHENTIC_PICKUP_WIELDS` (choice): a pickup is never drawn without the player asking
   - [x] `core/inv/inventory.cpp`
-  - [~] `core/stranger/stranger_arms.cpp`
+  - [x] `core/stranger/stranger_arms.cpp`
 - [x] `NOCTURNE_AUTHENTIC_OPTIONS_RESUMES_GAME` (choice): leaving Options returns to the pause menu
   - [x] `core/game/game_session.cpp`
 - [ ] `NOCTURNE_AUTHENTIC_CONFIRM_PROMPTS` (choice): no bracketed hotkey letters, and a short form when the long one will not fit
@@ -11499,6 +11505,7 @@ second binary.
 - [~] `NOCTURNE_AUTHENTIC_GOGGLE_LOOK` (addition): the goggle view looks up and down with empty hands, for every hero, and is held level as the Stranger's is
   - [~] `core/game/game_input.cpp`
   - [~] `core/game/game_process.cpp`
+  - [~] `core/stranger/stranger_aim.cpp`
   - [~] `core/stranger/stranger_pose.cpp`
 - [ ] `NOCTURNE_AUTHENTIC_HERO_LOOK_AIM` (addition): Scat's aim follows look input under auto-aim until a target takes it
 - [x] `NOCTURNE_AUTHENTIC_SAVE_SLOTS` (addition): saves are picked from a slot list, not typed

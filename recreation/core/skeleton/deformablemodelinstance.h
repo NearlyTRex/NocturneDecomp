@@ -74,7 +74,10 @@ public:
     // moves it.
     void computeBoneTransformsForFrame(int motion_index, float animation_time,
                                        SPose &output_bone_data);
-    void applyRotationToHierarchy(common::CQuaternion4f *rotation_quat, float blend_weight,
+    // Each bone of the branch from the bone turned on by its share of the rotation's angle about
+    // the rotation's axis; for a bone_index below 0 every bone, and the root's place turned by the
+    // weight's share.
+    void applyRotationToHierarchy(const common::CQuaternion4f &rotation, float blend_weight,
                                   int bone_index,
                                   CDeformableModel::MotionBlendWeightFunc *blend_callback);
     void scalePoseDataForHierarchy(float scale_factor, int target_bone_index);

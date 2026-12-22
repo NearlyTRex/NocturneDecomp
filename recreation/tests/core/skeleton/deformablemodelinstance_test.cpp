@@ -73,7 +73,7 @@ TEST(CDeformableModelInstance, PublicInterface) {
         std::is_same_v<decltype(&blendWeightCallback), CDeformableModel::MotionBlendWeightFunc *>);
     static_assert(std::is_same_v<decltype(&CDeformableModelInstance::applyRotationToHierarchy),
                                  void (CDeformableModelInstance::*)(
-                                     common::CQuaternion4f *, float, int,
+                                     const common::CQuaternion4f &, float, int,
                                      CDeformableModel::MotionBlendWeightFunc *)>);
     static_assert(std::is_same_v<decltype(&CDeformableModelInstance::scalePoseDataForHierarchy),
                                  void (CDeformableModelInstance::*)(float, int)>);

@@ -300,6 +300,13 @@ int CDemonActor::isInMotion() {
     return 0;
 }
 
+// None: an actor has points to aim at only as its class gives them. The editor build checked the
+// actor for corruption first (doCheckForInvalidPointers); retail doesn't.
+// nocedit 0x004098e0
+int CDemonActor::getTargetPoints(common::CVector3f * /*out_points_array*/) {
+    return 0;
+}
+
 // nocedit 0x0040c720
 // bw1 0x0040c5a0
 // bw2 0x0040c890

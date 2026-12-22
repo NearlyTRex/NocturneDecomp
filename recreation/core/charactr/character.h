@@ -168,7 +168,9 @@ public:
     static constexpr int kForwardLayerAction = 1;
     static constexpr int kBackLayerAction = -1;
     static constexpr int kEitherWayLayerAction = 0;
-    float getLayerActionBlendWeight(int state_index);
+    // How far the layer action has the arms at the pose: as far through as it is toward its end
+    // pose, and as far as it has to go from its start pose.
+    [[nodiscard]] float getLayerActionBlendWeight(int pose);
     // At either end of its layer action, the action starting the quickest way from there toward
     // the pose.
     void chooseNextLayerAction(int target_pose);
@@ -265,8 +267,8 @@ protected:
     void regainHitPoints(float amount);
     // Nothing grabbing it, and nothing carried, without dropping what was.
     void forgetGrabAndCarried();
-    // The first layer action, from its start.
-    void resetLayerAction();
+    // The layer action, from its start.
+    void startLayerAction(int index);
     struct SLayerAction {
         int from_pose = 0;
         int to_pose = 0;

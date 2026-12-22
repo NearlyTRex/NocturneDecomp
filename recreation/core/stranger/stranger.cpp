@@ -3,6 +3,7 @@
 #include "common/math/matrix3x4f.h"
 #include "common/math/vector3f.h"
 #include "core/actor/actor.h"
+#include "core/actor/actor_functions.h"
 #include "core/actor/actorarchive.h"
 #include "core/actor/actorrenderowners.h"
 #include "core/actor/demonactortype.h"
@@ -17,6 +18,7 @@
 #include "core/skeleton/pose.h"
 #include "core/skeleton/skeleton.h"
 #include "core/stranger/strangerstates.h"
+#include "core/weapon/weapon.h"
 #include "core/xform/xform.h"
 #include "engine/drender/demonrenderer.h"
 
@@ -186,6 +188,7 @@ const CDemonActorType &CStranger::getActorType() const {
     return kType;
 }
 
+// His weapon is read as none when the actor named isn't one, which a file he saved never names.
 // nocedit 0x005c2fe0
 // bw1 0x0058e240
 // bw2 0x0056b600
@@ -205,7 +208,9 @@ void CStranger::archive(CActorArchive &actor_archive) {
         actor_archive.archiveFlag(guns_drawn_, "gunsDrawn");
     }
     if (saved_version >= kWeaponVersion) {
-        actor_archive.archiveActor(weapon_, "weapon");
+        CDemonActor *weapon = weapon_;
+        actor_archive.archiveActor(weapon, "weapon");
+        weapon_ = castToClass<CWeapon>(weapon);
     }
     if (saved_version >= kActionVersion) {
         actor_archive.archiveInteger(action_pending_, "actionPending");
@@ -224,7 +229,7 @@ void CStranger::reset() {
     ladder_to_descend_ = nullptr;
     weapon_ = nullptr;
     action_pending_ = 0;
-    resetLayerAction();
+    startLayerAction(stranger::kStandToHolstersLayerAction);
     getModel().jumpToMotionByName(kStandMotion, 0.0F);
     getModel().setDesiredState(0, true);
 }
@@ -260,8 +265,7 @@ CDemonActor *CStranger::getWeapon() const {
 //   and laid by CFireEffect::createLaserPath, with CStranger::getThrowDirection
 // deferred: the weapon's aim beam once its layer action is past 0.95, or a shotgun's while it is
 //   pumped, the second of the pair of guns drawn in his left hand with its own beam, and the
-//   weapon put back in his right hand, with CWeapon::renderAimBeam and
-//   CStranger::updateWeaponPosition
+//   weapon put back in his right hand, with CWeapon::renderAimBeam
 // deferred: the gas mask on his face or in his right hand, with CInventory::select, which holds
 //   it
 // nocedit 0x005c3150

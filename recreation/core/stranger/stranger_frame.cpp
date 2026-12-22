@@ -151,13 +151,12 @@ void CStranger::process(float delta_time) {
 //   frameToMarkerPosition), with CAmmoBox::openBox, his frame quitting on it until then
 // deferred: his use button using the selected item (tryUseSelectedItem), with
 //   CHero::tryUseSelectedItem, his steering quitting on it until then
-// deferred: a manually aimed gun's left pistol aimed by hand (aimLeftPistol), with
-//   CStranger::aimLeftPistol, his frame quitting on a weapon until then
+// deferred: a manually aimed gun's left pistol aimed by hand, his bones posed first
+//   (computeBoneTransforms) and his gun moved to his hand, then posed again, with
+//   CStranger::aimLeftPistol and the hero's aim mode, which CDemonMission::createHeros gives
 // deferred: using the nearby actor he holds, turned and pitched by his controls within its limits
 //   until it lets him go (stopNearbyInteraction), with CHero::tryApproachNearbyActor, which gives
 //   him one
-// deferred: his weapon moved to his hand, with CStranger::updateWeaponPosition, his frame quitting
-//   on a weapon until then
 // deferred: each arm's recoil dying away over a fifth of a second, with
 //   CStranger::updateArmRecoilBlend
 // deferred: the middle of what his right hand carries, kept the first frame after he takes it
@@ -169,12 +168,8 @@ void CStranger::process(float delta_time) {
 // deferred: his turn on the spot blending in and out, with CStranger::updateTurnBlending
 // deferred: the share he looks toward a nearby actor rising and falling, and his turning to use
 //   it, with CHero::tryApproachNearbyActor
-// deferred: his aims and turn angle turning with him, with his aiming
-// deferred: each arm's aim turned toward the nearest threat in sight, or by his look controls,
-//   with CStranger::autoAimAtThreat and the code that reads the aims (the decomp's GOGGLE_LOOK
-//   aiming his look with the goggles on, with the goggles)
-// deferred: his fire button swinging what his right hand carries, or firing his weapon, with
-//   CStranger::handleFireButton, his frame quitting on a weapon and on carrying until then
+// deferred: his turn angle and his arms' look yaw (aim_yaw) turning with him, with
+//   CStranger::updateTurnBlending and CStranger::aimLeftPistol, which read them
 // deferred: his weapon's own frame, and dynamite whose fuse has burned out going off in his hand,
 //   with CStranger::processWeaponTick, and a see-through weapon making him see-through, his frame
 //   quitting on a weapon until then
@@ -246,12 +241,16 @@ void CStranger::processFrame(float delta_time) {
         handleActionButton();
     }
     updateProceduralAnimation();
-    if (weapon_ != nullptr) {
-        quitNotPorted("CStranger", "aiming his gun by hand");
-    }
     updateClothSimulation();
     applyGestureLookAt(delta_time);
+    updateWeaponPosition(EArmSide::kRight);
+    autoAimAtThreat(EArmSide::kLeft, delta_time);
+    autoAimAtThreat(EArmSide::kRight, delta_time);
+    handleFireButton();
     getInventory().updateInventory(delta_time);
+    if (weapon_ != nullptr) {
+        quitNotPorted("CStranger", "processWeaponTick");
+    }
 }
 
 bool CStranger::movesThisFrame() {
@@ -531,7 +530,11 @@ void CStranger::steerByControls(float delta_time, float turn_speed) {
     const CExtendedFloat strafe_scale =
         CExtendedFloat(stateBlendWeight(kBackUp)) * CExtendedFloat(kBackUpStrafe) +
         CExtendedFloat(run_share);
-    setTurnAngleAccumulator(input.turn_speed * turn_speed);
+    const float turn = input.turn_speed * turn_speed;
+    setTurnAngleAccumulator(turn);
+    for (SArmAim *aim : {&left_arm_aim_, &right_arm_aim_}) {
+        aim->target_yaw = (CExtendedFloat(aim->target_yaw) - CExtendedFloat(turn)).toFloat();
+    }
     common::CVector3f delta = getPositionDelta();
     delta.x = (CExtendedFloat(input.strafe_speed) * CExtendedFloat(delta_time) * strafe_scale +
                CExtendedFloat(delta.x))

@@ -12,6 +12,7 @@
 
 #include <array>
 #include <cmath>
+#include <cstddef>
 #include <limits>
 #include <string>
 #include <string_view>
@@ -241,6 +242,44 @@ TEST_F(CDeformableModelInstanceBlendTest, BlendingTowardARotationByUnderAThousan
     model_.blendBoneRotations({.w = 0.6F, .x = 0.0F, .y = 0.8F, .z = 0.0F}, 0.0009F, kArm,
                               blendWeightCallback);
     EXPECT_EQ(rotations(), before);
+}
+
+// The arm's share is none, so it is left; the hand turns on by a tenth of the angle.
+TEST_F(CDeformableModelInstanceBlendTest, RotatingABranchTurnsItOnByItsSharesOfTheAngle) {
+    model_.updateMotion(kStand, 1.0F, -1);
+    const std::array<common::CQuaternion4f, 4> before = rotations();
+    const common::CVector3f root = pose().pose_data.root_position;
+    const common::CQuaternion4f turn{.w = 0.6F, .x = 0.0F, .y = 0.8F, .z = 0.0F};
+    const SAxisAngle axis_angle = quaternionToAxisAngle(turn);
+    model_.applyRotationToHierarchy(turn, 0.5F, kArm, shareByDepth);
+    EXPECT_EQ(rotation(kRoot), before[kRoot]);
+    EXPECT_EQ(rotation(kLeg), before[kLeg]);
+    EXPECT_EQ(rotation(kArm), before[kArm]);
+    EXPECT_EQ(rotation(kHand),
+              multiplyQuaternion(before[kHand], quaternionFromAxisAngle(0.1F * axis_angle.angle,
+                                                                        axis_angle.axis)));
+    EXPECT_TRUE(pose().pose_data.root_position.equals(root));
+}
+
+// Every bone turns by its share, and the root's place by the weight's share of the angle.
+TEST_F(CDeformableModelInstanceBlendTest, RotatingTheWholeModelTurnsTheRootsPlaceToo) {
+    model_.updateMotion(kStand, 1.0F, -1);
+    const std::array<common::CQuaternion4f, 4> before = rotations();
+    common::CVector3f root = pose().pose_data.root_position;
+    const common::CQuaternion4f turn{.w = 0.6F, .x = 0.0F, .y = 0.8F, .z = 0.0F};
+    const SAxisAngle axis_angle = quaternionToAxisAngle(turn);
+    model_.applyRotationToHierarchy(turn, 0.5F, -1, shareByDepth);
+    const auto turnedBy = [&](int bone, float share) {
+        return multiplyQuaternion(
+            before.at(static_cast<std::size_t>(bone)),
+            quaternionFromAxisAngle(share * axis_angle.angle, axis_angle.axis));
+    };
+    EXPECT_EQ(rotation(kRoot), turnedBy(kRoot, 1.0F * 0.1F));
+    EXPECT_EQ(rotation(kHand), turnedBy(kHand, 3.0F * 0.1F));
+    transformVector3x4InPlace(root, quaternionToMatrix3x4(quaternionFromAxisAngle(
+                                        axis_angle.angle * 0.5F, axis_angle.axis)));
+    EXPECT_TRUE(pose().pose_data.root_position.equals(root));
+    EXPECT_FALSE(root.equals(common::CVector3f{}));
 }
 
 TEST_F(CDeformableModelInstanceBlendTest, BlendingABranchLeavesTheRestAndTheRoot) {

@@ -265,7 +265,7 @@ public:
     float processCollisionTypes(const common::CVector3f &position, float radius) override;
     [[nodiscard]] float rayVoxelHeightQuery(const common::CVector3f &position) const;
     [[nodiscard]] bool testLineOcclusion(const common::CVector3f &start_pos,
-                                         const common::CVector3f &end_pos) const;
+                                         const common::CVector3f &end_pos) const override;
     int testVoxelRaycast(common::CVector3f *start_pos, common::CVector3f *end_pos);
     float raycast(common::CVector3f *ray_origin, common::CVector3f *ray_target);
     float iterativeRaycast(common::CVector3f *start_pos, common::CVector3f *direction);
@@ -375,7 +375,7 @@ public:
     [[nodiscard]] std::span<CCharacter *const> getCharacters() const override;
     [[nodiscard]] std::span<CEnemy *const> getEnemies() const override;
     [[nodiscard]] std::span<CWayPoint *const> getWaypoints() const override;
-    [[nodiscard]] std::span<CDemonActor *const> getThreats() const;
+    [[nodiscard]] std::span<CDemonActor *const> getThreats() const override;
     // As buildCollidableActorList last listed them.
     [[nodiscard]] std::span<CDemonActor *const> getCollidableActors() const;
     [[nodiscard]] std::span<const C3DSCamera> getCameras() const;

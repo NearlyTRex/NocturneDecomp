@@ -164,6 +164,8 @@ constexpr int kStandToTossAimLayerAction = 6;
 constexpr int kTossAimToStandLayerAction = 7;
 constexpr int kShotgunRecoilLayerAction = 8;
 constexpr int kCoatPocketToAimTommyLayerAction = 9;
+constexpr int kTommyRecoilLayerAction = 10;
+constexpr int kStandToSpearHoldLayerAction = 11;
 constexpr int kSpearStabLayerAction = 12;
 constexpr int kSpearSwingLayerAction = 13;
 // The layer action of an object taken up in hand.

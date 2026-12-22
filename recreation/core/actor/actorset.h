@@ -22,6 +22,11 @@ public:
     [[nodiscard]] virtual std::span<CCharacter *const> getCharacters() const = 0;
     [[nodiscard]] virtual std::span<CEnemy *const> getEnemies() const = 0;
     [[nodiscard]] virtual std::span<CWayPoint *const> getWaypoints() const = 0;
+    // The actors heroes aim at.
+    [[nodiscard]] virtual std::span<CDemonActor *const> getThreats() const = 0;
+    // Whether something stands between the two points.
+    [[nodiscard]] virtual bool testLineOcclusion(const common::CVector3f &start_pos,
+                                                 const common::CVector3f &end_pos) const = 0;
     [[nodiscard]] virtual const IRayGeometry &getGeometry() const = 0;
     // Its voxels, which the path maps read the ground from.
     [[nodiscard]] virtual const IVoxelGeometry &getVoxels() const = 0;

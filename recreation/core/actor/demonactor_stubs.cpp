@@ -24,10 +24,6 @@ int CDemonActor::allowBulletHoles() {
     notPorted("allowBulletHoles");
 }
 
-int CDemonActor::getTargetPoints(common::CVector3f * /*out_points_array*/) {
-    notPorted("getTargetPoints");
-}
-
 void CDemonActor::renderTargetPoints() {
     notPorted("renderTargetPoints");
 }

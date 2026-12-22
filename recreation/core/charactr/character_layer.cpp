@@ -198,4 +198,25 @@ void CCharacter::chooseNextLayerAction(int target_pose) {
     }
 }
 
+// Summed at the x87's precision. An index past the actions is fatal, where the original read
+// past them.
+// nocedit 0x0042e840
+// nocturne 0x0042a9d0
+// bw1 0x00434590
+// bw2 0x0042a5a0
+// bw3 0x00433a60
+float CCharacter::getLayerActionBlendWeight(int pose) {
+    if (layer_action_index_ < 0 ||
+        static_cast<std::size_t>(layer_action_index_) >= layer_actions_.size()) {
+        invalidLayerAction("getLayerActionBlendWeight");
+    }
+    const SLayerAction &action = layer_actions_[static_cast<std::size_t>(layer_action_index_)];
+    const float toward = pose == action.to_pose ? layer_action_t_ : 0.0F;
+    if (pose != action.from_pose) {
+        return toward;
+    }
+    return ((CExtendedFloat(1.0) - CExtendedFloat(layer_action_t_)) + CExtendedFloat(toward))
+        .toFloat();
+}
+
 } // namespace nocturne::core
