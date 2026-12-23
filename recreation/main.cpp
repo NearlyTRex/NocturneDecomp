@@ -329,9 +329,9 @@ private:
     nocturne::common::CWatcomRandom crt_random_;
     core::CDeformableModelManager deformable_models_{dosio_, demon_renderer_};
     core::CKeyFramedModelManager keyframed_models_{dosio_, demon_renderer_};
-    core::CActor actor_{game_,   crt_random_, deformable_models_, keyframed_models_,
-                        events_, set_,        mission_,           sound_main_,
-                        sound_,  console_};
+    core::CActor actor_{
+        game_,       crt_random_, deformable_models_, keyframed_models_, events_, set_, mission_,
+        sound_main_, sound_,      fire_effect_,       console_};
     core::SCameraTables camera_tables_;
     core::SLightGlowTextures light_glow_;
     core::SDemonLightOwners light_owners_{.camera = {.tables = camera_tables_,
@@ -346,6 +346,11 @@ private:
                                           .player_filters = player_filters_,
                                           .glow = light_glow_};
     core::CDemonCamera camera_{light_owners_.camera};
+    // Outlives the mission's actors, whose going it is told of.
+    core::CFireEffect fire_effect_{{.renderer = demon_renderer_,
+                                    .keyframed_models = keyframed_models_,
+                                    .actor = actor_,
+                                    .camera = camera_}};
     core::CDemonLight flashlight_{light_owners_, kFlashlightSize, kFlashlightSize};
     core::CFilterCache filter_cache_{dosio_};
     core::CWeather weather_{actor_};
@@ -472,8 +477,6 @@ private:
                                   .local_time = local_time_,
                                   .messages = messages_,
                                   .content = pod_.getGameContent()}};
-    core::CFireEffect fire_effect_{
-        {.renderer = demon_renderer_, .keyframed_models = keyframed_models_}};
     core::CGore gore_{demon_renderer_};
     core::CInventoryAssets inventory_assets_{
         {.dosio = dosio_, .screen = screen_, .special = special_, .game = game_}};

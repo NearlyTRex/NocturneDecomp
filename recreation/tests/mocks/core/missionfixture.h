@@ -86,8 +86,8 @@ protected:
     ::testing::NiceMock<MockKeyFramedModels> keyframed_models_;
     // The actors' sounds by name, which none of the mission's tests play.
     ::testing::NiceMock<MockActorSounds> actor_sounds_;
-    CActor actor_{game_, crt_random_, models_,     keyframed_models_, events_,
-                  set_,  mission_,    sound_main_, actor_sounds_,     console_};
+    CActor actor_{game_,       crt_random_,   models_, keyframed_models_, events_, set_, mission_,
+                  sound_main_, actor_sounds_, fire_,   console_};
     engine::CTexture textures_{{.dosio = dosio_,
                                 .two_d = two_d_,
                                 .screen = screen_,
@@ -102,6 +102,11 @@ protected:
     CSetParts set_parts_{dosio_};
     CDemonSet set_{set_parts_.owners(demon_renderer_, three_d_, matrix_, special_, two_d_, screen_,
                                      raw_input_)};
+    // Outlives the mission's actors, whose going it is told of.
+    CFireEffect fire_{{.renderer = demon_renderer_,
+                       .keyframed_models = keyframed_models_,
+                       .actor = actor_,
+                       .camera = *set_parts_.camera}};
     ::testing::NiceMock<platform::MockOsFontFactory> os_fonts_;
     support::CNewMsg messages_{dosio_};
     CDFont fonts_{dosio_,    screen_,       two_d_,
@@ -160,7 +165,6 @@ protected:
                      .sound = sound_,
                      .game = game_,
                      .camera = *set_parts_.camera}};
-    CFireEffect fire_{{.renderer = demon_renderer_, .keyframed_models = keyframed_models_}};
     CGore gore_{demon_renderer_};
     CInventoryAssets inventory_assets_{
         {.dosio = dosio_, .screen = screen_, .special = special_, .game = game_}};

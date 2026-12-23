@@ -82,6 +82,7 @@ public:
     // corner on x or z reads the far side of the first cube's column, as the original's does.
     [[nodiscard]] int
     getVoxelHeightAtVoxelCoords(const common::CVector3i &voxel_coords) const override;
+    [[nodiscard]] bool testVoxelAtCoords(const common::CVector3i &voxel_coords) const override;
     [[nodiscard]] common::CVector3f getBBoxMin() const;
     [[nodiscard]] common::CVector3f getBBoxMax() const;
     // Marks the voxels a box fills, turned by the angles and moved to the position: the box is

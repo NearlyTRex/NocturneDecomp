@@ -11,7 +11,10 @@
 #include "core/dglobe/globecorona.h"
 #include "core/enemy/enemy.h"
 #include "core/event/eventconditions.h"
+#include "core/fire/fireeffects.h"
+#include "core/fire/spark.h"
 #include "core/flame/flame.h"
+#include "core/flame/flametype.h"
 #include "core/game/game.h"
 #include "core/hero/hero.h"
 #include "engine/package/gamecontent.h"
@@ -21,6 +24,7 @@
 #include <cmath>
 #include <cstdint>
 #include <format>
+#include <optional>
 #include <span>
 #include <string>
 
@@ -47,6 +51,12 @@ constexpr double kWholeLight = 65535.0;
 constexpr double kGlobeReach = 2.0;
 // The original cut the light by 256, then by 4.
 constexpr int kCoronaIntensityDivisor = 1024;
+// What it throws as an event lights it, and how fast the smoke it leaves rises by its height.
+constexpr int kSparks = 10;
+constexpr int kSparkType = 1;
+constexpr SSparkBurn kSparkBurn{
+    .intensity_target = 0x4000, .intensity_scale = 0x10000, .fade_rate = 0xffff};
+constexpr float kSmokeRisePerHeight = 0.5F;
 
 } // namespace
 
@@ -55,12 +65,8 @@ constexpr int kCoronaIntensityDivisor = 1024;
 // has a corona, and it
 // tests the local hero and the next of the set's enemies for being within its reach. The original
 // also resets a negative enemy index, which it never holds.
-// deferred: ten sparks at a torch, a blue flame or a burning body as an event lights it, with
-//   CFireEffect::createSpark and the fire effect's particle pools
-// deferred: a puff of smoke at half its height as an event puts out any flame but the light-only
-//   one, with CFireEffect::createSmokeParticle and the fire effect's particle pools
-// deferred: BW3's puff of smoke at a quarter of the opacity, with
-//   CFireEffect::createSmokeParticle
+// An event lighting it throws ten sparks but from a candle or a light alone, and one putting it out
+// leaves a puff of smoke but from a light alone.
 // The torch sound's pitch and start are cosmetic draws, the enhanced game's fx door (the decomp's
 // NOCTURNE_AUTHENTIC_RNG).
 // deferred: testing the hero netplay gives the flame rather than the local one (the decomp's
@@ -99,11 +105,27 @@ void CFlame::process(float delta_time) {
 void CFlame::lightOrPutOut() {
     IEventConditions &events = classes_.getEvents();
     if (!on_event_.empty() && !flame_state_ && events.evaluateCondition(on_event_)) {
+        if (which_flame_ != EFlameType::kCandle && which_flame_ != EFlameType::kNone) {
+            throwSparks();
+        }
         is_visible_ = true;
         flame_state_ = true;
     }
     if (!off_event_.empty() && flame_state_ && events.evaluateCondition(off_event_)) {
         flame_state_ = false;
+        if (which_flame_ != EFlameType::kNone) {
+            const engine::SSmoke smoke =
+                classes_.getGame().getContent().smoke.value_or(engine::SSmoke{});
+            classes_.getFireEffects().createSmokeParticle(
+                getLocation().position, flame_size_.y * kSmokeRisePerHeight, {}, smoke.opacity);
+        }
+    }
+}
+
+void CFlame::throwSparks() {
+    for (int spark = 0; spark < kSparks; ++spark) {
+        classes_.getFireEffects().createSpark(getLocation().position, std::nullopt, kSparkBurn,
+                                              kSparkType);
     }
 }
 

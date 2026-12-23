@@ -12,9 +12,9 @@ public:
     CGlassParticle();
     ~CGlassParticle() override;
 
-    void process() override;
+    void process(CActor &classes) override;
     void render() override;
-    int onCollision(common::CVector3f *collision_normal) override;
+    bool onCollision(const common::CVector3f &collision_normal, CActor &classes) override;
 
     void init(STriangleVertices *triangle_vertices, common::CVector3i *uv_u_per_vertex,
               common::CVector3i *uv_v_per_vertex, platform::SMRGLTextureBasic *texture,

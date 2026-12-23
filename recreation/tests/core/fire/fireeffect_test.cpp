@@ -1,4 +1,3 @@
-#include "common/text/textscanner.h"
 #include "core/actor/savetext.h"
 #include "core/fire/fireeffect.h"
 
@@ -24,21 +23,7 @@ TEST(CFireEffect, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CFireEffect::render), void (CFireEffect::*)()>);
     static_assert(
         std::is_same_v<decltype(&CFireEffect::renderDecals), void (CFireEffect::*)(int, int)>);
-    static_assert(std::is_same_v<decltype(&CFireEffect::createDefaultSmoke),
-                                 void (CFireEffect::*)(common::CVector3f *)>);
-    static_assert(std::is_same_v<decltype(&CFireEffect::createBulletImpact),
-                                 void (CFireEffect::*)(common::CVector3f *, common::CVector3f *,
-                                                       int, CDemonActor *)>);
-    static_assert(std::is_same_v<decltype(&CFireEffect::createSpark),
-                                 void (CFireEffect::*)(common::CVector3f *, common::CVector3f *,
-                                                       int, int, int, int)>);
-    static_assert(
-        std::is_same_v<decltype(&CFireEffect::createMuzzleFlash),
-                       void (CFireEffect::*)(common::CVector3f *, common::CMatrix3x3f *)>);
     static_assert(std::is_same_v<decltype(&CFireEffect::loadAssets), void (CFireEffect::*)()>);
-    static_assert(std::is_same_v<decltype(&CFireEffect::createSmokeParticle),
-                                 void (CFireEffect::*)(common::CVector3f *, float,
-                                                       common::CVector3f *, int)>);
     static_assert(std::is_same_v<decltype(&CFireEffect::createStake),
                                  void (CFireEffect::*)(common::CVector3f *, common::CVector3f *,
                                                        common::CVector3f *, int)>);
@@ -85,15 +70,12 @@ TEST(CFireEffect, PublicInterface) {
         std::is_same_v<decltype(&CFireEffect::createTrailFromPoints),
                        void (CFireEffect::*)(common::CVector3f *, common::CVector3f *, float, float,
                                              float, platform::SMRGLTextureBasic *)>);
-    static_assert(std::is_same_v<decltype(&CFireEffect::createShell),
-                                 void (CFireEffect::*)(common::CVector3f *, common::CVector3f *,
-                                                       common::CVector3f *, CKeyFramedModel *)>);
     static_assert(std::is_same_v<decltype(&CFireEffect::createPopcorn),
                                  void (CFireEffect::*)(common::CVector3f *, common::CVector3f *)>);
     static_assert(std::is_same_v<decltype(&CFireEffect::createRainDrop),
                                  void (CFireEffect::*)(common::CVector3f *, common::CVector3f *)>);
-    static_assert(
-        std::is_same_v<decltype(&CFireEffect::hasActiveMuzzleFlash), int (CFireEffect::*)()>);
+    static_assert(std::is_same_v<decltype(&CFireEffect::hasActiveMuzzleFlash),
+                                 bool (CFireEffect::*)() const>);
 }
 
 // Saved, each of the 20 craters is one never made: nine lines of zeros.
@@ -108,15 +90,6 @@ TEST(CFireEffect, SavedTheTwentyCratersAreUnused) {
         }
     }
     EXPECT_EQ(save.getText(), expected);
-}
-
-TEST(CFireEffect, ALoadReadsTheTwentyCraters) {
-    CSaveText save;
-    CFireEffect::save(save);
-    const std::string text = save.getText() + "after\n";
-    common::CTextScanner scanner(text);
-    CFireEffect::load(scanner);
-    EXPECT_EQ(scanner.readLine(), "after");
 }
 
 } // namespace

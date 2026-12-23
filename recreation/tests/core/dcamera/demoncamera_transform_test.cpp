@@ -31,6 +31,14 @@ protected:
             .WillByDefault(Return(std::span<std::uint32_t *>(depth_rows_)));
     }
 
+    // A scene seen from the origin along z, opened and closed.
+    void lookAlongZ() {
+        common::CMatrix3x3f unturned;
+        unturned.buildRotationMatrix({});
+        camera_.setRotationMatrix(unturned);
+        static_cast<void>(openAndCloseScene());
+    }
+
     // A scene opened and closed, and the projection it had while open.
     [[nodiscard]] engine::SProjectionParams openAndCloseScene() {
         camera_.beginScene(1);
@@ -63,6 +71,25 @@ protected:
     std::array<std::uint32_t, 64> depth_row_{};
     std::array<std::uint32_t *, 48> depth_rows_{};
 };
+
+TEST_F(CDemonCameraTransformTest, ABallIsVisibleAheadOrAroundTheCamera) {
+    lookAlongZ();
+    EXPECT_TRUE(camera_.isSphereVisible({}, 0.5F));
+    EXPECT_TRUE(camera_.isSphereVisible({.z = 10.0F}, 0.5F));
+    EXPECT_FALSE(camera_.isSphereVisible({.z = -50.0F}, 0.5F));
+    EXPECT_TRUE(camera_.isSphereVisible({.z = -50.0F}, 60.0F));
+}
+
+// It is in view while any of it is within the side.
+TEST_F(CDemonCameraTransformTest, ABallOffAnySideIsNotVisible) {
+    lookAlongZ();
+    for (const common::CVector3f &aside :
+         {common::CVector3f{.x = 100.0F, .z = 1.0F}, common::CVector3f{.x = -100.0F, .z = 1.0F},
+          common::CVector3f{.y = 100.0F, .z = 1.0F}, common::CVector3f{.y = -100.0F, .z = 1.0F}}) {
+        EXPECT_FALSE(camera_.isSphereVisible(aside, 0.5F));
+        EXPECT_TRUE(camera_.isSphereVisible(aside, 200.0F));
+    }
+}
 
 // 16.16 on screen, the depth 0x7fffffff over the stored word, or farthest where nothing was drawn.
 TEST_F(CDemonCameraTransformTest, AScreenPointTakesItsDepthFromTheZBuffer) {

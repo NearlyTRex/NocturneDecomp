@@ -261,6 +261,15 @@ EDeathState CCharacter::getDeathState() {
     return EDeathState::DEATH_STATE_ALIVE;
 }
 
+// nocedit 0x0042ca60
+// nocturne 0x00428bf0
+// bw1 0x00432230
+// bw2 0x004287e0
+// bw3 0x00431650
+int CCharacter::isInvulnerable() {
+    return 0;
+}
+
 // nocedit 0x0042bf80
 CDemonActor *CCharacter::getGrabber() {
     return grabbed_by_;

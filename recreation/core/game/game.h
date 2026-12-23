@@ -462,8 +462,9 @@ private:
     // The quick save asked for in place of the session once that is confirmed; a message when
     // there is none.
     void askQuickLoad(const SGameSessionOwners &session);
-    // The master lights as the save loaded last holds them, if one does, once.
-    void restoreSavedLightStates(CDemonSet &set);
+    // The master lights as the save loaded last holds them, if one does, once; the fire effects
+    // start over otherwise.
+    void restoreSavedLightStates(const SGameSessionOwners &session);
     // Shown again until Quit is picked, Load game asks for a save, or the window closes.
     void showGameOverMenu(const SGameSessionOwners &session);
     void processKeyboardControls(const SGameSessionOwners &session, SPlayerInput &input);

@@ -284,7 +284,7 @@ void CCharacter::applyGestureLookAt(float delta_time) {
 // Only a character seen, standing, in fog below freezing breathes.
 // deferred: its breath, a smoke puff from the head every 0.2 s (createSmokeParticle), and every
 //   1.5 s, with the head out of water (isPointInWater), the breath toggled on or off, with
-//   CFireEffect::createSmokeParticle and CDemonSet::isPointInWater; it quits here until then
+//   CDemonSet::isPointInWater; it quits here until then
 // nocedit 0x0042ea40
 // nocturne 0x0042abd0
 // bw1 0x00434790

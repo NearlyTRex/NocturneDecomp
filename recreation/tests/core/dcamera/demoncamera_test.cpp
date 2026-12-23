@@ -99,7 +99,7 @@ TEST(CDemonCamera, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CDemonCamera::renderGlobeCoronas),
                                  void (CDemonCamera::*)(const CDemonGlobe &, bool)>);
     static_assert(std::is_same_v<decltype(&CDemonCamera::isSphereVisible),
-                                 int (CDemonCamera::*)(common::CVector3f *, float)>);
+                                 bool (CDemonCamera::*)(const common::CVector3f &, float) const>);
     static_assert(
         std::is_same_v<decltype(&CDemonCamera::setEffectIntensity), void (CDemonCamera::*)(float)>);
     static_assert(std::is_same_v<decltype(&CDemonCamera::initCameraFog),

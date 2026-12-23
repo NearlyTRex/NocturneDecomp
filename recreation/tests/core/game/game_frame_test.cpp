@@ -145,6 +145,7 @@ TEST_F(CGameFrameTest, AnUnpausedFrameProcessesTheGame) {
     ASSERT_TRUE(script_.loadScript("m1.scr", true));
     set_parts_.weather.createLightningStrike(-1.0F, false, session_.camera);
     ASSERT_TRUE(set_parts_.weather.isLightningActive());
+    session_.fire.createDefaultSmoke({});
     common::CWatcomRandom draws = crt_random_;
     const auto seed = static_cast<std::uint32_t>(draws.rand());
     // An actor of the set's that draws from the sim stream as it processes.
@@ -159,6 +160,7 @@ TEST_F(CGameFrameTest, AnUnpausedFrameProcessesTheGame) {
     game_.slamDT(kQuarterSecond);
     game_.is_paused = false;
     game_.processFrame(session_);
+    EXPECT_GT(session_.fire.getSmoke().front().getAge(), 0.0F);
     EXPECT_TRUE(events_.evaluateCondition("open & !wait"));
     EXPECT_EQ(game_.is_processing, 0);
     EXPECT_THAT(set_.getActors(), ::testing::ElementsAre(&hero()));

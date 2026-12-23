@@ -1,6 +1,7 @@
 #include "common/random/watcomrandom.h"
 #include "core/actor/actor.h"
 #include "core/event/eventlist.h"
+#include "core/fire/fireeffect.h"
 #include "core/game/game.h"
 #include "core/mission/demonmission.h"
 #include "core/script/script.h"
@@ -34,8 +35,6 @@ constexpr int kDirectorSwitches = 2;
 // deferred: the blood's drops, splats and pools aging (CGore::process), with the gore's spawners
 //   (CGore's spawnBloodParticles, createGroundBloodSplat, createWallBloodSplat and
 //   createBloodPool)
-// deferred: the fire effects' particles moving and burning out, and their textures' frames
-//   stepped (CFireEffect::process), with the fire effects' create functions
 // deferred: BW2's simple particles moving after the fire's, with CSimpleParticleSystem
 // deferred: the gas room's netplay tick (the decomp's nocturne_net_sim_gas_tick), with
 //   CNetGame::initializeNetworkToHost and initializeNetworkToJoin
@@ -60,6 +59,7 @@ void CGame::process(const SGameSessionOwners &session) {
     processCinematicSkip(session);
     session.set.process();
     session.water.process();
+    session.fire.process();
     session.events.process(delta_time_float_);
     session.terrain.process(getDeltaTimeInt());
     session.weather.update(session.camera);

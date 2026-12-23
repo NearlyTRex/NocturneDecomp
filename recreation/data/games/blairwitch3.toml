@@ -284,6 +284,14 @@ stats_after_credits = true
 [features.flame]
 torch_sound = "env-torch.wav"
 
+# A shot's and a put-out flame's smoke starts a quarter as solid as the other games'
+[features.smoke]
+opacity = 0x4000
+
+# Bullets leave holes in floors and ceilings as well as walls
+[features.bullet_holes]
+on_level_ground = true
+
 # ==================================================================================================
 # sets: what each set is in the game's terms, by its file's stem; default for the sets without
 # their own
@@ -299,6 +307,13 @@ act_stats = "standard"
 # Nocturne's for its models, stand in for one it lacks. A melee weapon's damage, attack and sounds
 # are the mission's, on each of its actors
 # ==================================================================================================
+
+# What a pistol's shots do, whichever model
+[[weapons.weapon]]
+id = "pistols"
+class = "CGun"
+damage_min = 10
+damage_max = 25
 
 [[weapons.weapon]]
 id = "flintlock"

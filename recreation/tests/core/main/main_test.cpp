@@ -46,6 +46,7 @@
 #include "support/newmsg/newmsg.h"
 #include "tests/mocks/common/required.h"
 #include "tests/mocks/core/menufontfiles.h"
+#include "tests/mocks/core/mockfireeffects.h"
 #include "tests/mocks/core/setparts.h"
 #include "tests/mocks/engine/fontsheet.h"
 #include "tests/mocks/engine/gamepadinputparts.h"
@@ -287,8 +288,9 @@ protected:
     common::CWatcomRandom crt_random_;
     CDeformableModelManager deformable_models_{dosio_, demon_renderer_};
     CKeyFramedModelManager keyframed_models_{dosio_, demon_renderer_};
+    ::testing::NiceMock<MockFireEffects> fire_effects_;
     CActor actor_{game_,    crt_random_, deformable_models_, keyframed_models_, events_, set_,
-                  mission_, sound_,      game_sound_,        console_};
+                  mission_, sound_,      game_sound_,        fire_effects_,     console_};
     shape::CEdControls controls_{{.two_d = two_d_,
                                   .screen = screen_,
                                   .raw_input = raw_input_,

@@ -46,11 +46,10 @@ constexpr double kNearLeader = 6.0;
 // full turns a second, a third of that while the letterbox is up, and draw starts a morph. He
 // falls, moved by his motion, what pushed him and his velocity. On a walk he is given he stands or
 // walks as it goes in place of his AI and controls, walking where it runs, and stands with no
-// way, noting it on the console. His gestures follow. Out of a morph, the event condition for leaving his form starts one;
-// in one, it plays on.
+// way, noting it on the console. His gestures follow. Out of a morph, the event condition for
+// leaving his form starts one; in one, it plays on.
 // The original also asks his death state, and drops the answer.
-// deferred: the invincibility left after a hit running down, with CHero::isInvulnerable and
-//   CHero::kill
+// deferred: the invincibility left after a hit running down, with CHero::kill
 // deferred: while held, turning toward his grabber at half a turn a second, pulled to it at his
 //   root, standing when it lets go and pushing off on fire, with CCharacter::attractActorToward
 //   and CDeformableModelInstance::getBoneCachedModelPosition

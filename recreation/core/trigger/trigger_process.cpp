@@ -17,6 +17,7 @@
 #include "core/trigger/triggercause.h"
 #include "core/trigger/triggereventtype.h"
 #include "core/trigger/triggershape.h"
+#include "engine/console/console.h"
 
 #include <algorithm>
 #include <format>
@@ -36,6 +37,7 @@ constexpr double kEllipseScale = 0.25;
 constexpr float kHalf = 0.5F;
 // A light trigger's levels are fractions of full light, 0x10000 in the spatial lights' level.
 constexpr double kFullLight = 65536.0;
+constexpr float kDamageCooldownSeconds = 1.0F;
 
 // The first of the actors the test holds for, or null.
 template <typename Actor, typename Test>
@@ -53,16 +55,18 @@ Actor *findFirst(std::span<Actor *const> actors, Test test) {
 // its levels, unfaced.
 // deferred: an explosion trigger set off by an explosion reaching its box's diagonal, near a
 //   hero (BW3 passing it one argument more), with CFireEffect::getExplosionEffect
-// deferred: a damage trigger's cooldown running down by the frame's time to 0, with
-//   acceptsDamageFrom and applyDamage
+// A damage trigger's time before it takes damage again runs down first.
 // deferred: noting the hero that set the trigger off for the network game's frame (the decomp's
 //   nocturne_net_sim_note_trigger_hero, NOCTURNE_AUTHENTIC_NETPLAY), with CNetGame's sessions
 // nocedit 0x005dfac0
 // bw1 0x0059b240
 // bw2 0x005779d0
 // bw3 0x0056e230
-void CTrigger::process(float /*delta_time*/) {
+void CTrigger::process(float delta_time) {
     triggering_actor_ = nullptr;
+    if (trigger_cause_ == ETriggerCause::kDamage) {
+        damage_cooldown_ = std::max(damage_cooldown_ - delta_time, 0.0F);
+    }
     const bool set_off = isSetOff();
     updateTriggerState(set_off);
     was_set_off_ = set_off;
@@ -216,6 +220,46 @@ bool CTrigger::containsActor(CDemonActor &actor) {
     common::CVector3f local;
     worldToLocalPoint(&local, &point);
     return containsLocalPoint(local);
+}
+
+// nocedit 0x005e0aa0
+// nocturne 0x00548580
+// bw1 0x0059bdd0
+// bw2 0x00578550
+// bw3 0x0056edc0
+void CTrigger::onProjectileHit() {
+    if (trigger_cause_ == ETriggerCause::kBullet) {
+        event_flag_ = true;
+    }
+}
+
+// nocedit 0x005e0ac0
+// nocturne 0x005485a0
+// bw1 0x0059bdf0
+// bw2 0x00578570
+// bw3 0x0056ede0
+bool CTrigger::acceptsDamageFrom(const CDemonActor *actor) const {
+    if (actor == nullptr || trigger_cause_ != ETriggerCause::kDamage) {
+        return false;
+    }
+    return damage_actor_wildcard_.empty() ||
+           common::matchesWildcard(damage_actor_wildcard_, actor->getActorName());
+}
+
+// nocedit 0x005e0b00
+// nocturne 0x005485e0
+// bw1 0x0059be30
+// bw2 0x005785b0
+// bw3 0x0056ee20
+void CTrigger::applyDamage(float hit_points) {
+    if (trigger_cause_ != ETriggerCause::kDamage || damage_cooldown_ > 0.0F) {
+        return;
+    }
+    hit_points_ = std::max(hit_points_ - hit_points, 0.0F);
+    classes_.getConsole().printf(std::format("{} received {:g} damage, hitpoints {:g}\n",
+                                             getActorName(), static_cast<double>(hit_points),
+                                             static_cast<double>(hit_points_)));
+    damage_cooldown_ = kDamageCooldownSeconds;
 }
 
 // A box takes its edges in; a cylinder stands on the ellipse inside its box.

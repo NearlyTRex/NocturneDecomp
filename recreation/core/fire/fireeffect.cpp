@@ -30,10 +30,8 @@ constexpr int kCraterLines = 9;
 
 } // namespace
 
-// The original's constructor does nothing; the models and pools are the game's statics, made
-// with it.
-// deferred: every particle pool emptied and its counts zeroed (init), with CFireEffect::init and
-//   the particle pools
+// The original's constructor does nothing but empty the pools, which are made empty here; the
+// models and pools are the game's statics, made with it.
 // nocedit 0x004c6c60
 CFireEffect::CFireEffect(const SFireEffectOwners &owners)
     : owners_(owners), stake_model_(owners.keyframed_models),
@@ -185,13 +183,13 @@ void CFireEffect::save(CSaveText &save) {
 }
 
 // No crater is kept yet, so each is passed over.
-// deferred: starting the fire effects again, and each crater's state, with init, createCrater
-//   and CCrater::load
+// deferred: each crater's state, with createCrater and CCrater::load
 // nocedit 0x004c9300
 // bw1 0x004b7370
 // bw2 0x0049ea80
 // bw3 0x004a4030
 void CFireEffect::load(common::CTextScanner &scanner) {
+    init();
     scanner.skipLine();
     scanner.skipLine();
     for (int line = 0; line < kCraterCount * kCraterLines; ++line) {

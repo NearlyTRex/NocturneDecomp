@@ -20,10 +20,6 @@ int CDemonActor::getBlockVirtualDirectorFlag() {
     notPorted("getBlockVirtualDirectorFlag");
 }
 
-int CDemonActor::allowBulletHoles() {
-    notPorted("allowBulletHoles");
-}
-
 void CDemonActor::renderTargetPoints() {
     notPorted("renderTargetPoints");
 }

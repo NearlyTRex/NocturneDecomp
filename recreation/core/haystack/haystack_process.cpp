@@ -85,8 +85,7 @@ constexpr float kMostSteer = 0.25F;
 // he lies still. He falls, moved by his motion, what pushed him and his velocity, standing his
 // ground while throwing a punch. Alive and not sparring, his head turns as his AI last turned it;
 // his gestures follow.
-// deferred: the invincibility left after a hit running down, with CHero::isInvulnerable and
-//   CHero::kill
+// deferred: the invincibility left after a hit running down, with CHero::kill
 // deferred: the walk toward a walk or door target, standing, walking or running as it goes, and
 //   saying he is confused when it finds no path, with CCharacter::processWalking, which
 //   setWalkTarget and setDoorTarget start

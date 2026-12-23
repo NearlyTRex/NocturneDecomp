@@ -23,6 +23,7 @@
 #include "tests/mocks/core/mockactorsounds.h"
 #include "tests/mocks/core/mockdeformablemodels.h"
 #include "tests/mocks/core/mockeventconditions.h"
+#include "tests/mocks/core/mockfireeffects.h"
 #include "tests/mocks/core/mockkeyframedmodels.h"
 #include "tests/mocks/core/renderownersstandin.h"
 #include "tests/mocks/core/testactor.h"
@@ -248,9 +249,18 @@ protected:
     CFakeActorMission actor_mission_;
     ::testing::NiceMock<sound::MockSfxPlayer> actor_sfx_;
     ::testing::NiceMock<MockActorSounds> actor_sounds_;
-    CActor classes_{
-        game_,      crt_,           models_,    keyframed_models_, actor_events_,
-        actor_set_, actor_mission_, actor_sfx_, actor_sounds_,     game_parts_.getConsole()};
+    ::testing::NiceMock<MockFireEffects> fire_effects_;
+    CActor classes_{game_,
+                    crt_,
+                    models_,
+                    keyframed_models_,
+                    actor_events_,
+                    actor_set_,
+                    actor_mission_,
+                    actor_sfx_,
+                    actor_sounds_,
+                    fire_effects_,
+                    game_parts_.getConsole()};
     ::testing::NiceMock<MockActorLookup> actors_;
     const SActorArchiveOwners owners_{
         .actor_classes = classes_, .actors = actors_, .crt_random = crt_};
@@ -316,9 +326,22 @@ TEST_F(CDemonActorSoundTest, AnActorGoingUnbindsItsSounds) {
     actor.reset();
 }
 
+TEST_F(CDemonActorSoundTest, TheFireEffectsForgetAnActorAsItGoes) {
+    std::optional<CTestActor> actor(std::in_place, kTestLeafType, classes_);
+    const CDemonActor *gone = &*actor;
+    EXPECT_CALL(fire_effects_, forgetActor(::testing::Ref(*gone)));
+    actor.reset();
+}
+
+TEST(CDemonActor, BulletsLeaveNoHolesInOneUnlessItsClassSaysSo) {
+    CTestActor actor(kTestLeafType);
+    EXPECT_EQ(actor.allowBulletHoles(), 0);
+}
+
 // Its class's constructor isn't ported, so it can't have played any.
 TEST_F(CDemonActorSoundTest, AnActorMadeWithoutTheClassesUnbindsNothing) {
     EXPECT_CALL(actor_sounds_, unbindActorSounds).Times(0);
+    EXPECT_CALL(fire_effects_, forgetActor).Times(0);
     {
         const CTestActor actor(kTestLeafType);
     }
@@ -776,7 +799,6 @@ TEST(CDemonActor, TheFunctionsNotPortedYetQuit) {
     const std::vector<std::pair<std::string_view, std::function<void()>>> calls = {
         {"getBlockVirtualDirectorFlag",
          [&] { static_cast<void>(actor.getBlockVirtualDirectorFlag()); }},
-        {"allowBulletHoles", [&] { static_cast<void>(actor.allowBulletHoles()); }},
         {"renderTargetPoints", [&] { actor.renderTargetPoints(); }},
         {"evaluateTriggerCondition",
          [&] { static_cast<void>(actor.evaluateTriggerCondition(nullptr, nullptr)); }},
@@ -799,7 +821,7 @@ TEST(CDemonActor, TheFunctionsNotPortedYetQuit) {
          [&] { static_cast<void>(actor.customGetFloorHeight(nullptr, 0.0F, nullptr)); }},
         {"calculateChecksum", [&] { actor.calculateChecksum(nullptr); }},
     };
-    EXPECT_EQ(calls.size(), 19U);
+    EXPECT_EQ(calls.size(), 18U);
     for (const auto &[name, call] : calls) {
         EXPECT_THAT(call, ThrowsMessage<common::CFatalError>(
                               StrEq("CDemonActor::" + std::string(name) + " is not ported yet")));

@@ -115,6 +115,8 @@ constexpr int kMaxTitleSeconds = 600;
 constexpr int kMaxIrisBlackFrames = 300;
 // Far more script steps than a frame's run needs.
 constexpr int kMaxScriptStepsPerFrame = 100000;
+// A puff of smoke nothing shows through.
+constexpr int kWholeOpacity = 0xffff;
 // Far further than any set's rooms, in world units.
 constexpr double kMaxAutomapDistance = 1000.0;
 // The automap's zoom, rates a second and pan speed: far past any a screen is read at.
@@ -3389,6 +3391,33 @@ TomlResult<SFlame> readFlame(const toml::table &table) {
     return SFlame{.torch_sound = std::move(*torch_sound)};
 }
 
+TomlResult<SSmoke> readSmoke(const toml::table &table) {
+    constexpr std::string_view kWhere = "smoke: ";
+    if (TomlResult<void> keys = rejectUnknownKeys(table, kWhere, {"opacity"}); !keys) {
+        return std::unexpected(keys.error());
+    }
+    SSmoke smoke;
+    if (TomlResult<void> read = readIntegers(
+            table, kWhere,
+            {{.key = "opacity", .field = &smoke.opacity, .low = 0, .high = kWholeOpacity}});
+        !read) {
+        return std::unexpected(read.error());
+    }
+    return smoke;
+}
+
+TomlResult<SBulletHoles> readBulletHoles(const toml::table &table) {
+    constexpr std::string_view kWhere = "bullet_holes: ";
+    if (TomlResult<void> keys = rejectUnknownKeys(table, kWhere, {"on_level_ground"}); !keys) {
+        return std::unexpected(keys.error());
+    }
+    const TomlResult<bool> level = readRequiredBoolean(table, kWhere, "on_level_ground");
+    if (!level) {
+        return std::unexpected(level.error());
+    }
+    return SBulletHoles{.on_level_ground = *level};
+}
+
 TomlResult<SChapterTitle> readChapterTitle(const toml::table &table) {
     constexpr std::string_view kWhere = "chapter_title: ";
     if (TomlResult<void> keys = rejectUnknownKeys(
@@ -4463,7 +4492,16 @@ std::string formatWeapon(const SWeaponSpec &weapon) {
         }
     }
     for (const auto &[key, value] :
-         {std::pair{"counted", weapon.counted}, std::pair{"names_rounds", weapon.names_rounds}}) {
+         {std::pair{"damage_min", weapon.damage_min}, std::pair{"damage_max", weapon.damage_max},
+          std::pair{"dismember_chance", weapon.dismember_chance},
+          std::pair{"seconds_between_shots", weapon.seconds_between_shots}}) {
+        if (value) {
+            text += std::format("{} = {}\n", key, *value);
+        }
+    }
+    for (const auto &[key, value] :
+         {std::pair{"counted", weapon.counted}, std::pair{"names_rounds", weapon.names_rounds},
+          std::pair{"harmless_blanks", weapon.harmless_blanks}}) {
         if (value) {
             text += std::format("{} = {}\n", key, *value);
         }
@@ -4748,7 +4786,7 @@ TomlResult<void> readHudSection(const toml::table &table, SGameContent &content)
 
 // [features]: how the game's own features behave.
 TomlResult<void> readFeaturesSection(const toml::table &table, SGameContent &content) {
-    return readSteps<9>({
+    return readSteps<11>({
         [&] { return readInto<SBattery>(table, "battery", readBattery, content.battery); },
         [&] {
             return readInto<SFlashlight>(table, "flashlight", readFlashlight, content.flashlight);
@@ -4768,15 +4806,52 @@ TomlResult<void> readFeaturesSection(const toml::table &table, SGameContent &con
         },
         [&] { return readInto<SAutomap>(table, "automap", readAutomap, content.automap); },
         [&] { return readInto<SFlame>(table, "flame", readFlame, content.flame); },
+        [&] { return readInto<SSmoke>(table, "smoke", readSmoke, content.smoke); },
+        [&] {
+            return readInto<SBulletHoles>(table, "bullet_holes", readBulletHoles,
+                                          content.bullet_holes);
+        },
     });
 }
 
+// What a weapon's shots do: each number none without its key, and none below 0; the chance at
+// most 1, and the damage's two both or neither, the least first.
+TomlResult<void> readWeaponShot(const toml::table &table, std::string_view where,
+                                SWeaponSpec &weapon) {
+    for (const auto &[key, field] :
+         {std::pair{"damage_min", &weapon.damage_min}, std::pair{"damage_max", &weapon.damage_max},
+          std::pair{"dismember_chance", &weapon.dismember_chance},
+          std::pair{"seconds_between_shots", &weapon.seconds_between_shots}}) {
+        const TomlResult<std::optional<double>> given = readOptionalReal(table, where, key);
+        if (!given) {
+            return std::unexpected(given.error());
+        }
+        if (given->has_value() && **given < 0.0) {
+            return std::unexpected(std::format("{}{}: less than 0", where, key));
+        }
+        *field = *given;
+    }
+    if (weapon.dismember_chance > 1.0) {
+        return std::unexpected(std::format("{}dismember_chance: more than 1", where));
+    }
+    if (weapon.damage_min.has_value() != weapon.damage_max.has_value()) {
+        return std::unexpected(
+            std::format("{}damage_min, damage_max: one without the other", where));
+    }
+    if (weapon.damage_min > weapon.damage_max) {
+        return std::unexpected(std::format("{}damage_max: less than damage_min", where));
+    }
+    return {};
+}
+
 // A weapon: its id, its class, the model and actor it is narrowed to, its name and description,
-// and how its panel shows.
+// how its panel shows, and what its shots do.
 TomlResult<SWeaponSpec> readWeapon(const toml::table &table, std::string_view where) {
-    if (TomlResult<void> keys = rejectUnknownKeys(
-            table, where,
-            {"id", "class", "model", "actor", "name", "description", "counted", "names_rounds"});
+    if (TomlResult<void> keys =
+            rejectUnknownKeys(table, where,
+                              {"id", "class", "model", "actor", "name", "description", "counted",
+                               "names_rounds", "damage_min", "damage_max", "dismember_chance",
+                               "seconds_between_shots", "harmless_blanks"});
         !keys) {
         return std::unexpected(keys.error());
     }
@@ -4788,14 +4863,9 @@ TomlResult<SWeaponSpec> readWeapon(const toml::table &table, std::string_view wh
     if (!class_name) {
         return std::unexpected(class_name.error());
     }
-    SWeaponSpec weapon{.id = std::move(*id),
-                       .class_name = std::move(*class_name),
-                       .model = {},
-                       .actor = {},
-                       .name = {},
-                       .description = {},
-                       .counted = std::nullopt,
-                       .names_rounds = std::nullopt};
+    SWeaponSpec weapon;
+    weapon.id = std::move(*id);
+    weapon.class_name = std::move(*class_name);
     for (const auto &[key, field] :
          {std::pair{"model", &weapon.model}, std::pair{"actor", &weapon.actor},
           std::pair{"name", &weapon.name}, std::pair{"description", &weapon.description}}) {
@@ -4806,12 +4876,16 @@ TomlResult<SWeaponSpec> readWeapon(const toml::table &table, std::string_view wh
         *field = given->value_or("");
     }
     for (const auto &[key, field] :
-         {std::pair{"counted", &weapon.counted}, std::pair{"names_rounds", &weapon.names_rounds}}) {
+         {std::pair{"counted", &weapon.counted}, std::pair{"names_rounds", &weapon.names_rounds},
+          std::pair{"harmless_blanks", &weapon.harmless_blanks}}) {
         TomlResult<std::optional<bool>> given = readBoolean(table, where, key);
         if (!given) {
             return std::unexpected(given.error());
         }
         *field = *given;
+    }
+    if (TomlResult<void> shot = readWeaponShot(table, where, weapon); !shot) {
+        return std::unexpected(shot.error());
     }
     return weapon;
 }
@@ -5018,6 +5092,13 @@ std::string formatFeatures(const SGameContent &content) {
     if (const std::optional<SFlame> &flame = content.flame) {
         text +=
             std::format("\n[features.flame]\ntorch_sound = {}\n", quoteToml(flame->torch_sound));
+    }
+    if (const std::optional<SSmoke> &smoke = content.smoke) {
+        text += std::format("\n[features.smoke]\nopacity = 0x{:x}\n", smoke->opacity);
+    }
+    if (const std::optional<SBulletHoles> &holes = content.bullet_holes) {
+        text += std::format("\n[features.bullet_holes]\non_level_ground = {}\n",
+                            holes->on_level_ground);
     }
     return text;
 }

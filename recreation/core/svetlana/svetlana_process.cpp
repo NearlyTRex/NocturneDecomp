@@ -78,8 +78,7 @@ constexpr float kMostSteer = 0.25F;
 // castle jump.
 // She falls, rises in a long jump, and stays where she is while sitting. Alive, her head turns
 // as her AI last turned it; her gestures, cape and hair follow.
-// deferred: the invincibility left after a hit running down, with CHero::isInvulnerable and
-//   CHero::kill
+// deferred: the invincibility left after a hit running down, with CHero::kill
 // deferred: a player's fire with her blades away interacting with an actor, a door, someone to
 //   talk to or a lever near her, and attacking when there is none, where the enhancements never
 //   attack (the decomp's NOCTURNE_AUTHENTIC_HERO_ACTIONS), with CHero::tryInteract,

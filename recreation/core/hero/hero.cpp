@@ -392,6 +392,16 @@ CEnemy *CHero::closestEnemy(float *out_distance) {
     return closest;
 }
 
+// To the shots of others' guns, which stop at a hero.
+// nocedit 0x004f28a0
+// nocturne 0x004b4c30
+// bw1 0x004eadb0
+// bw2 0x004cea10
+// bw3 0x004d2ab0
+int CHero::isInvulnerable() {
+    return 1;
+}
+
 EGasMaskState CHero::getGasMaskState() const {
     return gas_mask_state_;
 }

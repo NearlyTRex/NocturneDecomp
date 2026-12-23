@@ -30,10 +30,6 @@ void CHero::kill(int /*damage_type*/, common::CVector3f * /*damage_direction*/,
     notPorted("kill");
 }
 
-int CHero::isInvulnerable() {
-    notPorted("isInvulnerable");
-}
-
 int CHero::isGrabbable(CDemonActor * /*grabber*/) {
     notPorted("isGrabbable");
 }

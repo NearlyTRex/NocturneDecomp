@@ -65,7 +65,7 @@ void CDemonSet::buildActorTypeLists() {
 // deferred: a living character in an explosion falling apart from its damage, glass in one
 //   shattering when it can break, a damage trigger without a wildcard name taking its damage,
 //   and a flame can in one lit, with CFireEffect::getExplosionEffect's explosions,
-//   CGlass::checkBreakableCondition, CGlass::shatter, CTrigger::applyDamage and CFlameCan::ignite
+//   CGlass::checkBreakableCondition, CGlass::shatter and CFlameCan::ignite
 // nocedit 0x0056b810
 // bw1 0x0054fc20
 // bw2 0x0052e940

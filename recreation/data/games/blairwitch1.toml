@@ -313,6 +313,14 @@ act_stats = "total"
 [features.flame]
 torch_sound = "torch.wav"
 
+# A shot's and a put-out flame's smoke starts solid
+[features.smoke]
+opacity = 0xffff
+
+# Bullets leave holes in walls, not in floors or ceilings
+[features.bullet_holes]
+on_level_ground = false
+
 # ==================================================================================================
 # sets: what each set is in the game's terms, by its file's stem; default for the sets without
 # their own
@@ -331,6 +339,15 @@ act_stats = "standard"
 # ==================================================================================================
 
 # The guns; the pistols and long guns name the rounds they load
+# What the pistols' shots do, whichever model
+[[weapons.weapon]]
+id = "pistols"
+class = "CGun"
+damage_min = 15
+damage_max = 25
+seconds_between_shots = 0.666
+harmless_blanks = true
+
 [[weapons.weapon]]
 id = "luger"
 class = "CGun"

@@ -95,7 +95,6 @@ std::optional<int> readSaveVersion(common::CTextScanner &scanner) {
 //   loaded_walkers.h, NOCTURNE_AUTHENTIC_LOAD_WALK), with CCharacter::setWalkTarget and
 //   CNPC::process's walking
 // deferred: emptying the gore for a save before version 4, with CGore::reset
-// deferred: starting the fire effects again for a save before version 7, with CFireEffect::init
 // deferred: BW1-3's field notes cleared before and after, and read at version 10, with
 //   CFieldNotes
 // deferred: BW3's .sav saves, their longer stats and the JustLoadedGame event raised before the
@@ -233,7 +232,9 @@ void CGame::readSaveState(const SGameSessionOwners &session, common::CTextScanne
         CGore::load(scanner);
     }
     if (version >= kFireSaveVersion) {
-        CFireEffect::load(scanner);
+        session.fire.load(scanner);
+    } else {
+        session.fire.init();
     }
     saved_light_states_.reset();
     if (version >= kLightSaveVersion) {

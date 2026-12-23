@@ -19,8 +19,9 @@ namespace nocturne::core {
 // actor.cpp's shared state: the actor classes missions can name, and the game's random draws.
 // Those come off its sim stream while a sim frame runs and off the CRT's stream outside one; only
 // the sim stream is seeded alike on every machine. The actors it makes find their models, the
-// events they ask about and run, the set and mission they are in, where they play their sounds,
-// the console they write notes to, and the path maps they find their way by, in it.
+// events they ask about and run, the set and mission they are in, where they play their sounds and
+// show their shots' and flames' effects, the console they write notes to, and the path maps they
+// find their way by, in it.
 class CActor {
 public:
     // The most actor classes there can be.
@@ -30,7 +31,7 @@ public:
     CActor(CGame &game, common::CWatcomRandom &crt_random, IDeformableModels &models,
            IKeyFramedModels &keyframed_models, IEventConditions &events, IActorSet &set,
            IActorMission &mission, sound::ISfxPlayer &sfx, IActorSounds &sounds,
-           engine::CConsole &console);
+           IFireEffects &fire_effects, engine::CConsole &console);
 
     // More than kMaxActorTypes is fatal.
     void registerActorClass(const CDemonActorType &type);
@@ -54,6 +55,9 @@ public:
     [[nodiscard]] float getCosmeticFloatFromRange(float min_value, float max_value);
     // The CRT's rand, off its stream as the cosmetic float is.
     [[nodiscard]] int getCosmeticRand();
+    // As getRandomInt and randomChance draw, off that stream too.
+    [[nodiscard]] int getCosmeticInt(int min_value, int max_value);
+    [[nodiscard]] bool isCosmeticChance(float probability_threshold);
     // A draw past either end is clamped to it.
     [[nodiscard]] int getRandomInt(int min_value, int max_value);
     // 1 when a draw from 0 to 1 falls below the threshold.
@@ -73,6 +77,8 @@ public:
     [[nodiscard]] sound::ISfxPlayer &getSfx() const;
     // Where they play sounds by name.
     [[nodiscard]] IActorSounds &getSounds() const;
+    // Where they show the effects of their shots and flames.
+    [[nodiscard]] IFireEffects &getFireEffects() const;
     // Where they write their notes for the developers.
     [[nodiscard]] engine::CConsole &getConsole() const;
     // Where the game reads its files from.
@@ -98,6 +104,7 @@ private:
     IActorMission &mission_;
     sound::ISfxPlayer &sfx_;
     IActorSounds &sounds_;
+    IFireEffects &fire_effects_;
     engine::CConsole &console_;
     std::uint32_t random_seed_value_ = 0;
     std::vector<const CDemonActorType *> registrations_;

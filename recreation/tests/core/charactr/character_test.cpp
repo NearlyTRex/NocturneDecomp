@@ -29,6 +29,7 @@
 #include "tests/mocks/core/mockactorsounds.h"
 #include "tests/mocks/core/mockdeformablemodels.h"
 #include "tests/mocks/core/mockeventconditions.h"
+#include "tests/mocks/core/mockfireeffects.h"
 #include "tests/mocks/core/mockkeyframedmodels.h"
 #include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/testactor.h"
@@ -326,9 +327,18 @@ protected:
     CFakeActorMission actor_mission_;
     ::testing::NiceMock<sound::MockSfxPlayer> actor_sfx_;
     ::testing::NiceMock<MockActorSounds> actor_sounds_;
-    CActor classes_{
-        game_,      crt_,           models_,    keyframed_models_, actor_events_,
-        actor_set_, actor_mission_, actor_sfx_, actor_sounds_,     game_parts_.getConsole()};
+    ::testing::NiceMock<MockFireEffects> fire_effects_;
+    CActor classes_{game_,
+                    crt_,
+                    models_,
+                    keyframed_models_,
+                    actor_events_,
+                    actor_set_,
+                    actor_mission_,
+                    actor_sfx_,
+                    actor_sounds_,
+                    fire_effects_,
+                    game_parts_.getConsole()};
     ::testing::NiceMock<MockActorLookup> actors_;
     CTestCharacter character_{classes_};
     CCarriable crate_{kTestBaseType};
@@ -675,6 +685,12 @@ TEST(CCharacter, PlacingACharacterMovesAndTurnsIt) {
     EXPECT_TRUE(common::isSameVector(character.getOrientation(), turn));
 }
 
+TEST(CCharacter, ItCanBeHurt) {
+    CTestClasses classes;
+    CTestCharacter character(classes.get());
+    EXPECT_EQ(character.isInvulnerable(), 0);
+}
+
 TEST(CCharacter, TheFunctionsNotPortedYetQuit) {
     CTestClasses classes;
     CTestCharacter character(classes.get());
@@ -684,7 +700,6 @@ TEST(CCharacter, TheFunctionsNotPortedYetQuit) {
         {"calculateChecksum", [&] { character.calculateChecksum(nullptr); }},
         {"applyDamage", [&] { character.applyDamage(0, 0.0F); }},
         {"kill", [&] { character.kill(0, nullptr, 0.0F); }},
-        {"isInvulnerable", [&] { static_cast<void>(character.isInvulnerable()); }},
         {"isGrabbable", [&] { static_cast<void>(character.isGrabbable(nullptr)); }},
         {"canBeGrabbed", [&] { static_cast<void>(character.canBeGrabbed(nullptr, 0)); }},
         {"getGrabbed", [&] { static_cast<void>(character.getGrabbed(nullptr, 0)); }},
@@ -699,7 +714,7 @@ TEST(CCharacter, TheFunctionsNotPortedYetQuit) {
         {"getCarryObjToBodyXForm",
          [&] { static_cast<void>(character.getCarryObjToBodyXForm(0, nullptr)); }},
     };
-    EXPECT_EQ(calls.size(), 16U);
+    EXPECT_EQ(calls.size(), 15U);
     expectEachQuitsNotPorted("CCharacter", calls);
 }
 

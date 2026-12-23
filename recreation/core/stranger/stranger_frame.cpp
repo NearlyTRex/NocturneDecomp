@@ -162,7 +162,7 @@ void CStranger::process(float delta_time) {
 // deferred: the middle of what his right hand carries, kept the first frame after he takes it
 //   up, with the code that carries it
 // deferred: his invincibility and action times running down, and a hurting landing ending his
-//   invincibility first, with CHero::isInvulnerable and the actions that wait on them
+//   invincibility first, with CHero::kill and the actions that wait on them
 // deferred: the point between his hands (getHandsMidpoint), and the other permissions his frame
 //   works out (to act and fire), with the parts of his frame that read them
 // deferred: his turn on the spot blending in and out, with CStranger::updateTurnBlending

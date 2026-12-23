@@ -287,8 +287,10 @@ TEST_F(CGameLoadTest, AnOlderSaveLoadsTheVersionsParts) {
     for (const auto &[version, text] : saves) {
         givenSave("old.noc", text);
         givenStats(kOtherStats);
+        session_.fire.createDefaultSmoke({});
         EXPECT_EQ(statsOnFirstFrame("old.noc"), "Game stats\n1.000000,2.000000,4,8\n") << version;
         EXPECT_EQ(frames_, kOneFramePlayed) << version;
+        EXPECT_TRUE(session_.fire.getSmoke().empty()) << version;
     }
 }
 

@@ -69,6 +69,8 @@ protected:
                      .finished_act = {},
                      .automap = {},
                      .flame = {},
+                     .smoke = {},
+                     .bullet_holes = {},
                      .sets = {},
                      .weapons = {},
                      .battery_gauge = {},

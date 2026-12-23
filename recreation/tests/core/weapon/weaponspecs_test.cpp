@@ -21,14 +21,12 @@ using ::testing::IsEmpty;
 
 SWeaponSpec weapon(std::string_view id, std::string_view class_name, std::string_view model = {},
                    std::string_view actor = {}) {
-    return {.id = std::string(id),
-            .class_name = std::string(class_name),
-            .model = std::string(model),
-            .actor = std::string(actor),
-            .name = {},
-            .description = {},
-            .counted = std::nullopt,
-            .names_rounds = std::nullopt};
+    SWeaponSpec spec;
+    spec.id = id;
+    spec.class_name = class_name;
+    spec.model = model;
+    spec.actor = actor;
+    return spec;
 }
 
 // The Colonel's sidearm: a pistol of its own model and name.
@@ -116,6 +114,26 @@ TEST_F(CWeaponSpecsTest, AWeaponNoneSpeaksForIsCountedAndNamesNoRounds) {
     content_.weapons = {weapon("pistol", "CGun")};
     EXPECT_TRUE(isWeaponCounted(content_, sidearm_));
     EXPECT_FALSE(doesWeaponNameRounds(content_, sidearm_));
+}
+
+TEST_F(CWeaponSpecsTest, ANumberIsTheMostSpecificWeaponsOrElseTheClasssOwn) {
+    constexpr float kOwn = 0.333F;
+    const auto delay = [this] {
+        return getWeaponNumber(content_, sidearm_, &SWeaponSpec::seconds_between_shots, kOwn);
+    };
+    content_.weapons = {weapon("pistol", "CGun"), weapon("sidearm", "CGun", "colt.kfm")};
+    EXPECT_EQ(delay(), kOwn);
+    content_.weapons[0].seconds_between_shots = 0.5;
+    EXPECT_EQ(delay(), 0.5F);
+    content_.weapons[1].seconds_between_shots = 0.0;
+    EXPECT_EQ(delay(), 0.0F);
+}
+
+TEST_F(CWeaponSpecsTest, BlanksDoHarmUnlessAWeaponSaysOtherwise) {
+    EXPECT_FALSE(areBlanksHarmless(content_, sidearm_));
+    content_.weapons = {weapon("pistol", "CGun")};
+    content_.weapons[0].harmless_blanks = true;
+    EXPECT_TRUE(areBlanksHarmless(content_, sidearm_));
 }
 
 // An actor that is no weapon has no model, so only a weapon of its class alone is it.

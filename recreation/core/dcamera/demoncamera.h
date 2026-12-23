@@ -159,7 +159,8 @@ public:
     [[nodiscard]] bool isBoundingBoxVisible(const common::CVector3f &position,
                                             const common::CVector3f &orientation,
                                             const CBoundingBox3D &box);
-    int isSphereVisible(common::CVector3f *position, float radius);
+    // Whether any of the ball could be in this camera's view, or it is about the camera.
+    [[nodiscard]] bool isSphereVisible(const common::CVector3f &position, float radius) const;
     // From 0 to 1.
     void setEffectIntensity(float intensity);
     // The fog's colour goes to the renderer; its drift, thinning height and density to the fog

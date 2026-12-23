@@ -448,6 +448,14 @@ void CWeapon::setBoltVelocity(float bolt_velocity) {
     bolt_velocity_ = bolt_velocity;
 }
 
+void CWeapon::setFireCooldownTimer(float seconds) {
+    fire_cooldown_timer_ = seconds;
+}
+
+CActor &CWeapon::getClasses() const {
+    return classes_;
+}
+
 float CWeapon::getFireCooldownTimer() const {
     return fire_cooldown_timer_;
 }

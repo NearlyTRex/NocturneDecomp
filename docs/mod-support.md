@@ -142,6 +142,8 @@ two axes, and BW2's axes, melee weapon and cross.
 | `[features.next_mission]` | Going on to a mission the last one chained to, after a set missions don't start from (`sets`, below): `continue`, what the started mission waits for, `"key"` (a key, under the prompt when the set shows the act's stats; Nocturne's and the default), `"release"` (the keys held let go; BW2's) or `"none"` (BW1's and BW3's) |
 | `[features.automap]` | A map of the set's raytrace grid that fills in, cube by cube, as the hero sees it, and is kept in the save; without the table the game has none (Nocturne's alone, measured against its castle). Every key is needed, in world units but the last: `reveal_radius`, how far across the ground a cube is seen (22); `eye_height`, how far above the feet sight lines start (5); `cell_pullback`, how far short of a cube's middle a sight line stops, so it ends on the face turned to the hero rather than inside the wall the cube holds (5.5); `band_below` and `band_above`, the storey the hero is on, below and above the feet, as far up and down as a cube is seen (2 and 11); and `completion_percent`, from 1 to 100, the share of the cubes holding walls seen past which the whole map shows (75). The distances run from 0 to 1000 |
 | `[features.flame]` | The flames missions place: `torch_sound`, the sound a torch plays while it draws its corona, without its pitch (Nocturne's, BW1's and BW2's `torch.wav`, BW3's `env-torch.wav`; the default is `torch.wav`) |
+| `[features.smoke]` | The smoke of shots and put-out flames: `opacity`, how solid a puff starts, from 0 to 65535 (Nocturne's, BW1's and BW2's 0xffff, the default; BW3's 0x4000) |
+| `[features.bullet_holes]` | The holes bullets leave: `on_level_ground`, whether floors and ceilings take them as walls do (BW3's; the others' and the default are walls alone) |
 | `[features.finished_act]` | The end of an act a script ends with `finishedAct()` or `rollCredits()`, once the missions are over: `act_stats`, the id of the `[menu.act_stats.<id>]` layout the game's stats so far show in until a key (every game's `total`; BW2's over `test_logo`). After `finishedAct()` the stats show. After `rollCredits()`, in order: "To be continued..." when the table has a `[features.finished_act.to_be_continued]` table, for its `seconds` (more than 0, at most 60), centred on the screen in the layout's font, colours and scale (Nocturne's 5); the credits; then the stats when `stats_after_credits = true` (BW2's and BW3's). Both need `act_stats`. Without the table, or with a layout no package has, the act's time and body count are still added to the game's but nothing shows |
 
 ### `sets`: what each set is in the game's terms
@@ -181,7 +183,15 @@ model = "colt.kfm"       # optional: only a weapon of this model
 actor = "Sidearm"        # optional: only a weapon actor of this name
 counted = false          # optional: its panel shows no count (shown when none says)
 names_rounds = true      # optional: its description names the rounds it loads (not when none says)
+damage_min = 10          # optional, both or neither: what each hit takes,
+damage_max = 15          #   drawn between the two
+dismember_chance = 0.15  # optional: from 0 to 1, that a hit takes off a limb
+seconds_between_shots = 0.333  # optional: before it can fire again
+harmless_blanks = false  # optional: blanks do no damage (they do when none says)
 ```
+
+The five from `damage_min` on are a `CGun`'s; its values above are the ones it has when no weapon
+gives them, which are Nocturne's.
 
 An actor is each weapon whose class it is of and whose model and name, where given, it has, in
 either case. Each value it takes comes from the most specific of them that gives it: a weapon

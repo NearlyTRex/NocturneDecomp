@@ -51,6 +51,8 @@ TEST(GameContent, ALaterPackagesValuesWinAndUnsetOnesLeaveTheEarlier) {
     base.battery = SBattery{.gauge = false};
     base.flashlight = SFlashlight{.options = false};
     base.flame = SFlame{.torch_sound = "env-torch.wav"};
+    base.smoke = SSmoke{.opacity = 0x4000};
+    base.bullet_holes = SBulletHoles{.on_level_ground = true};
     base.script = SScriptRun{.steps_per_frame = 1551};
     base.death = SDeath{.fades = false};
     base.automap = SAutomap{.completion_percent = 50};
@@ -85,6 +87,8 @@ TEST(GameContent, ALaterPackagesValuesWinAndUnsetOnesLeaveTheEarlier) {
     EXPECT_EQ(merged.battery, base.battery);
     EXPECT_EQ(merged.flashlight, base.flashlight);
     EXPECT_EQ(merged.flame, base.flame);
+    EXPECT_EQ(merged.smoke, base.smoke);
+    EXPECT_EQ(merged.bullet_holes, base.bullet_holes);
     EXPECT_EQ(merged.script, base.script);
     EXPECT_EQ(merged.death, base.death);
     EXPECT_EQ(merged.automap, base.automap);
@@ -115,14 +119,10 @@ TEST(GameContent, AStoryOrPictureWithAnIdTakenReplacesItWhereItStands) {
                                   .spin = std::nullopt};
     };
     const auto weapon = [](std::string_view id, std::string_view class_name) {
-        return SWeaponSpec{.id = std::string(id),
-                           .class_name = std::string(class_name),
-                           .model = {},
-                           .actor = {},
-                           .name = {},
-                           .description = {},
-                           .counted = {},
-                           .names_rounds = {}};
+        SWeaponSpec spec;
+        spec.id = id;
+        spec.class_name = class_name;
+        return spec;
     };
     base.weapons = {weapon("pistol", "CGun"), weapon("melee", "CMelee")};
     mod.weapons = {weapon("melee", "CAxe"), weapon("colonel_sidearm", "CGun")};

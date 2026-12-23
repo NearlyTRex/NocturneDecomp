@@ -31,6 +31,11 @@ public:
         return std::min(top, voxel_coords.y);
     }
 
+    [[nodiscard]] bool testVoxelAtCoords(const common::CVector3i &voxel_coords) const override {
+        const auto column = columns_.find({voxel_coords.x, voxel_coords.z});
+        return voxel_coords.y <= (column == columns_.end() ? ground_ : column->second);
+    }
+
     void setGround(int height) {
         ground_ = height;
     }

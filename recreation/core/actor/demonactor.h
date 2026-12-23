@@ -257,6 +257,7 @@ private:
 
     // Null for a class whose constructor isn't ported yet.
     IActorSounds *sounds_ = nullptr;
+    IFireEffects *fire_effects_ = nullptr;
     IActorSet *set_ = nullptr;
     CPlatform *standing_platform_ = nullptr;
     common::CVector3f platform_position_delta_;

@@ -65,6 +65,7 @@ private:
     static std::unique_ptr<CDemonActor> create(CActor &classes);
 
     void lightOrPutOut();
+    void throwSparks();
     void keepTorchSoundPlaying();
     // Whether the character's cylinder stands within the flame's reach.
     [[nodiscard]] bool reaches(CDemonActor &character) const;

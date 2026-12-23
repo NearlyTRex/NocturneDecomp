@@ -121,4 +121,18 @@ bool doesWeaponNameRounds(const engine::SGameContent &content, const CDemonActor
     return findFlag(content, weapon, &engine::SWeaponSpec::names_rounds, false);
 }
 
+float getWeaponNumber(const engine::SGameContent &content, const CDemonActor &weapon,
+                      std::optional<double> engine::SWeaponSpec::*field, float class_own) {
+    for (const engine::SWeaponSpec *spec : findWeaponSpecs(content, weapon)) {
+        if (const std::optional<double> &value = spec->*field) {
+            return static_cast<float>(*value);
+        }
+    }
+    return class_own;
+}
+
+bool areBlanksHarmless(const engine::SGameContent &content, const CDemonActor &weapon) {
+    return findFlag(content, weapon, &engine::SWeaponSpec::harmless_blanks, false);
+}
+
 } // namespace nocturne::core

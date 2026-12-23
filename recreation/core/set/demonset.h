@@ -271,7 +271,7 @@ public:
     int testVoxelRaycast(common::CVector3f *start_pos, common::CVector3f *end_pos);
     // How far along the ray, 0 to 1, it first meets the geometry or an actor, past 1 for nothing.
     // The ray, where it met and what it met are kept.
-    float raycast(const common::CVector3f &start_pos, const common::CVector3f &end_pos);
+    float raycast(const common::CVector3f &start_pos, const common::CVector3f &end_pos) override;
     float iterativeRaycast(common::CVector3f *start_pos, common::CVector3f *direction);
     // Whether the swept cylinder meets the box, turned and placed, nearer than the nearest it had
     // met, which it then keeps.
@@ -300,13 +300,13 @@ public:
     [[nodiscard]] int getCollisionGroundType() const override;
     // The part and bone of the actor's skinned model the last collision met, SActorRayHit::kNone
     // for none.
-    [[nodiscard]] int getCollisionPart() const;
+    [[nodiscard]] int getCollisionPart() const override;
     [[nodiscard]] int getCollisionBone() const;
     // Where the last raycast to meet something met it.
-    [[nodiscard]] const common::CVector3f &getImpactPosition() const;
+    [[nodiscard]] const common::CVector3f &getImpactPosition() const override;
     // The last raycast's ends.
-    [[nodiscard]] const common::CVector3f &getRayOrigin() const;
-    [[nodiscard]] const common::CVector3f &getRayTarget() const;
+    [[nodiscard]] const common::CVector3f &getRayOrigin() const override;
+    [[nodiscard]] const common::CVector3f &getRayTarget() const override;
     [[nodiscard]] const common::CVector3f &getCameraPosition() const override;
     [[nodiscard]] CDemonActor *getProcessingActor() const override;
     void setRayType(ERayType ray_type) override;

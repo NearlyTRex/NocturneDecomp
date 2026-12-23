@@ -2,6 +2,7 @@
 
 #include "common/math/vector3f.h"
 #include "common/math/vector3i.h"
+#include "core/actor/actorrayhit.h"
 #include "core/actor/actorset.h"
 #include "core/actor/collisioninfo.h"
 #include "core/charactr/damageinfo.h"
@@ -333,6 +334,64 @@ public:
         return result.along;
     }
 
+    // What a raycast finds: how far along it something is met, and what is met there.
+    struct SRayResult {
+        float along = 0.0F;
+        CDemonActor *actor = nullptr;
+        common::CVector3f impact{};
+        common::CVector3f normal{};
+        int ground_type = 0;
+        int part = SActorRayHit::kNone;
+    };
+
+    // A raycast asked of the set, what it was cast for and the actors it passed by.
+    struct SRaycast {
+        common::CVector3f start;
+        common::CVector3f end;
+        ERayType ray_type = ERayType::kBody;
+        std::vector<CDemonActor *> ignored;
+    };
+
+    // What each raycast in turn finds; those past the last meet nothing.
+    void setRayResults(std::vector<SRayResult> results) {
+        ray_results_ = std::move(results);
+    }
+
+    [[nodiscard]] const std::vector<SRaycast> &getRaycasts() const {
+        return raycasts_;
+    }
+
+    float raycast(const common::CVector3f &start_pos, const common::CVector3f &end_pos) override {
+        raycasts_.push_back(
+            {.start = start_pos, .end = end_pos, .ray_type = ray_type_, .ignored = ignored_});
+        if (raycasts_.size() > ray_results_.size()) {
+            return kNothingSwept;
+        }
+        const SRayResult &result = ray_results_[raycasts_.size() - 1];
+        collision_actor_ = result.actor;
+        collision_normal_ = result.normal;
+        ground_type_ = result.ground_type;
+        impact_position_ = result.impact;
+        collision_part_ = result.part;
+        return result.along;
+    }
+
+    [[nodiscard]] const common::CVector3f &getRayOrigin() const override {
+        return raycasts_.back().start;
+    }
+
+    [[nodiscard]] const common::CVector3f &getRayTarget() const override {
+        return raycasts_.back().end;
+    }
+
+    [[nodiscard]] const common::CVector3f &getImpactPosition() const override {
+        return impact_position_;
+    }
+
+    [[nodiscard]] int getCollisionPart() const override {
+        return collision_part_;
+    }
+
     void init() override {
         ++inits_;
         ignored_.clear();
@@ -451,6 +510,10 @@ private:
     std::vector<SGroundProbe> ground_probes_;
     std::vector<SSweep> sweeps_;
     std::vector<SSweepResult> sweep_results_;
+    std::vector<SRaycast> raycasts_;
+    std::vector<SRayResult> ray_results_;
+    common::CVector3f impact_position_;
+    int collision_part_ = SActorRayHit::kNone;
     int inits_ = 0;
     float ground_height_ = 0.0F;
     CDemonActor *collision_actor_ = nullptr;

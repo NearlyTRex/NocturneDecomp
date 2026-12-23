@@ -14,6 +14,7 @@
 #include "core/actor/meleeattacktypes.h"
 #include "core/actor/savetext.h"
 #include "core/box/boundingbox3d.h"
+#include "core/fire/fireeffects.h"
 #include "core/path/pathmap.h"
 
 #include <format>
@@ -77,7 +78,8 @@ constinit const CDemonActorType CDemonActor::kType =
 // bw1 0x004085c0
 // bw3 0x00408600
 CDemonActor::CDemonActor(const CActor &classes)
-    : sounds_(&classes.getSounds()), set_(&classes.getSet()) {}
+    : sounds_(&classes.getSounds()), fire_effects_(&classes.getFireEffects()),
+      set_(&classes.getSet()) {}
 
 CDemonActor::CDemonActor() = default;
 
@@ -135,7 +137,8 @@ std::uint32_t CDemonActor::playAmbientSoundWithDelay(char *sound_name, float del
 }
 
 // Its sounds stay where it last was instead of following what is freed: the decomp's
-// ACTOR_DELETE (actor_delete.h nocturne_actor_delete_unbind_sounds). The original also marked
+// ACTOR_DELETE (actor_delete.h nocturne_actor_delete_unbind_sounds). The bullet holes in it go
+// too, where the original's went on reading the freed actor's place. The original also marked
 // the actor freed, for the editor build's check of actor pointers.
 // nocedit 0x00408a30
 // bw1 0x00408730
@@ -144,6 +147,9 @@ std::uint32_t CDemonActor::playAmbientSoundWithDelay(char *sound_name, float del
 CDemonActor::~CDemonActor() {
     if (sounds_ != nullptr) {
         sounds_->unbindActorSounds(*this);
+    }
+    if (fire_effects_ != nullptr) {
+        fire_effects_->forgetActor(*this);
     }
 }
 
@@ -304,6 +310,12 @@ int CDemonActor::isInMotion() {
 // actor for corruption first (doCheckForInvalidPointers); retail doesn't.
 // nocedit 0x004098e0
 int CDemonActor::getTargetPoints(common::CVector3f * /*out_points_array*/) {
+    return 0;
+}
+
+// Only the classes a bullet marks, doors and platforms among them, say otherwise.
+// nocedit 0x004098a0
+int CDemonActor::allowBulletHoles() {
     return 0;
 }
 

@@ -407,14 +407,10 @@ TEST_F(CInventoryRender480Test, TheGamePlacesTheHealthBar) {
 
 // The game's [[weapons.weapon]] say which weapons show no count.
 TEST_F(CInventoryRender480Test, TheGamesWeaponsSayWhatShowsNoCount) {
-    game_parts_.getContent().weapons = {{.id = "club",
-                                         .class_name = "CGun",
-                                         .model = {},
-                                         .actor = {},
-                                         .name = {},
-                                         .description = {},
-                                         .counted = false,
-                                         .names_rounds = {}}};
+    engine::SWeaponSpec club;
+    club.class_name = "CGun";
+    club.counted = false;
+    game_parts_.getContent().weapons = {club};
     holdPistol();
     load(0);
     inventory_.resetWeaponSwitchTimers(false);

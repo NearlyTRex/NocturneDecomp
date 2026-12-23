@@ -37,10 +37,6 @@ void CCharacter::kill(int /*damage_type*/, common::CVector3f * /*damage_directio
     notPorted("kill");
 }
 
-int CCharacter::isInvulnerable() {
-    notPorted("isInvulnerable");
-}
-
 int CCharacter::isGrabbable(CDemonActor * /*grabber*/) {
     notPorted("isGrabbable");
 }

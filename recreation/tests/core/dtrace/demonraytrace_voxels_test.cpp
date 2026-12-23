@@ -29,8 +29,28 @@ protected:
         return raytrace_.getVoxelHeightAtVoxelCoords({.x = x, .y = y, .z = z});
     }
 
+    [[nodiscard]] bool isSolid(int x, int y, int z) const {
+        return raytrace_.testVoxelAtCoords({.x = x, .y = y, .z = z});
+    }
+
     CDemonRaytrace raytrace_{dosio_};
 };
+
+// Layer 5 of the first row holds 5, columns 0 and 2.
+TEST_F(CDemonRaytraceVoxelsTest, AVoxelIsSolidWhereItsLayersByteHasTheColumnsBit) {
+    EXPECT_TRUE(isSolid(0, 5, 0));
+    EXPECT_FALSE(isSolid(1, 5, 0));
+    EXPECT_TRUE(isSolid(2, 5, 0));
+    EXPECT_TRUE(isSolid(3, 0, 1));
+}
+
+TEST_F(CDemonRaytraceVoxelsTest, NothingIsSolidInAnEmptyCubeOrOutsideTheGrid) {
+    EXPECT_FALSE(isSolid(0, 13, 0));
+    EXPECT_FALSE(isSolid(8, 5, 0));
+    EXPECT_FALSE(isSolid(-1, 5, 0));
+    EXPECT_FALSE(isSolid(0, -1, 0));
+    EXPECT_FALSE(isSolid(0, 5, -1));
+}
 
 // Down from the voxel, the first layer whose byte has the column's bit.
 TEST_F(CDemonRaytraceVoxelsTest, ItFindsTheHighestSolidLayerAtOrBelow) {

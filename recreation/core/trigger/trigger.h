@@ -40,8 +40,11 @@ public:
     [[nodiscard]] const CDemonActorType &getActorType() const override;
     void archive(CActorArchive &actor_archive) override;
 
+    // Sets off a bullet trigger the next frame.
     void onProjectileHit();
-    int acceptsDamageFrom(CDemonActor *actor);
+    // Whether it is a damage trigger that the actor's damage, by the actor's name, counts for.
+    [[nodiscard]] bool acceptsDamageFrom(const CDemonActor *actor) const;
+    // Off a damage trigger's hit points, no more than once a second.
     void applyDamage(float hit_points);
 
     // Width, height and depth.
@@ -118,6 +121,8 @@ private:
     float test_radius_ = kUntestedRadius;
     bool auto_aim_at_me_ = true;
     std::string damage_actor_wildcard_;
+    // Seconds before it takes damage again.
+    float damage_cooldown_ = 0.0F;
     bool was_set_off_ = false;
     // Raised by the action button, a bullet or a laser, for the next frame to take.
     bool event_flag_ = false;

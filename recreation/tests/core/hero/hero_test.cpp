@@ -33,6 +33,7 @@
 #include "tests/mocks/core/mockactorsounds.h"
 #include "tests/mocks/core/mockdeformablemodels.h"
 #include "tests/mocks/core/mockeventconditions.h"
+#include "tests/mocks/core/mockfireeffects.h"
 #include "tests/mocks/core/mockkeyframedmodels.h"
 #include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/testactor.h"
@@ -234,9 +235,18 @@ protected:
     CFakeActorMission actor_mission_;
     ::testing::NiceMock<sound::MockSfxPlayer> actor_sfx_;
     ::testing::NiceMock<MockActorSounds> actor_sounds_;
-    CActor classes_{
-        game_,      crt_,           models_,    keyframed_models_, actor_events_,
-        actor_set_, actor_mission_, actor_sfx_, actor_sounds_,     game_parts_.getConsole()};
+    ::testing::NiceMock<MockFireEffects> fire_effects_;
+    CActor classes_{game_,
+                    crt_,
+                    models_,
+                    keyframed_models_,
+                    actor_events_,
+                    actor_set_,
+                    actor_mission_,
+                    actor_sfx_,
+                    actor_sounds_,
+                    fire_effects_,
+                    game_parts_.getConsole()};
     ::testing::NiceMock<MockActorLookup> actors_;
     CTestHero hero_{classes_};
     CTestActor box_{kTestBaseType};
@@ -494,6 +504,12 @@ TEST_F(CHeroClosestEnemyTest, TheDeadThePassedOverTheUnaimableAndAMobsterInACarA
     EXPECT_EQ(distance_, 9999.9F);
 }
 
+TEST(CHero, AShotCantHurtOne) {
+    CTestClasses classes;
+    CTestHero hero(classes.get());
+    EXPECT_EQ(hero.isInvulnerable(), 1);
+}
+
 TEST(CHero, TheFunctionsNotPortedYetQuit) {
     CTestClasses classes;
     CTestHero hero(classes.get());
@@ -502,12 +518,11 @@ TEST(CHero, TheFunctionsNotPortedYetQuit) {
         {"testLineIntersection",
          [&] { static_cast<void>(hero.testLineIntersection(nullptr, nullptr, nullptr)); }},
         {"kill", [&] { hero.kill(0, nullptr, 0.0F); }},
-        {"isInvulnerable", [&] { static_cast<void>(hero.isInvulnerable()); }},
         {"isGrabbable", [&] { static_cast<void>(hero.isGrabbable(nullptr)); }},
         {"canBeGrabbed", [&] { static_cast<void>(hero.canBeGrabbed(nullptr, 0)); }},
         {"getGrabbed", [&] { static_cast<void>(hero.getGrabbed(nullptr, 0)); }},
     };
-    EXPECT_EQ(calls.size(), 7U);
+    EXPECT_EQ(calls.size(), 6U);
     expectEachQuitsNotPorted("CHero", calls);
 }
 

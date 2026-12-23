@@ -94,6 +94,8 @@ protected:
     void setFireMode(EFireMode fire_mode);
     void setCanPenetrate(bool can_penetrate);
     void setBoltVelocity(float bolt_velocity);
+    void setFireCooldownTimer(float seconds);
+    [[nodiscard]] CActor &getClasses() const;
     // For the physics step, which moves it.
     [[nodiscard]] CBox &getPhysicsBox();
 

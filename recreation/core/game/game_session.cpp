@@ -164,8 +164,8 @@ void CGame::setScreenResolutionAndDisplayFangs(const SGameSessionOwners &session
 // Escape is not taken while the local hero is dead, and an open automap takes it first, in
 // takePauseMenu (the decomp's NOCTURNE_AUTHENTIC_DEATH_FADE_SKIP and NOCTURNE_AUTHENTIC_AUTOMAP).
 // Developer mode is on for a session with VELOCITY set, and off for any other.
-// A loaded save's master lights are set once the scene is.
-// deferred: starting the fire effects when no save's lights are waiting, with CFireEffect::init
+// A loaded save's master lights are set once the scene is; the fire effects start over when none
+// are waiting.
 // The original also cleared its one pick list; here each dialog makes its own.
 // The game is made active as a session starts, edit mode left, so the virtual director chooses the
 // first camera for the script's focus; the camera view the game keeps is for when it isn't.
@@ -273,7 +273,7 @@ int CGame::runGameSession(const SGameSessionOwners &session) {
     // sets its own.
     session.flashlight.setMaxDistance(static_cast<float>(getFlashlightRange()));
     session.set.initScene();
-    restoreSavedLightStates(session.set);
+    restoreSavedLightStates(session);
     gamma = std::clamp(gamma, kMinGamma, kMaxGamma);
     session.set.setGamma(gamma);
     clearOverlay();
@@ -544,11 +544,12 @@ void CGame::showGameOverMenu(const SGameSessionOwners &session) {
     }
 }
 
-void CGame::restoreSavedLightStates(CDemonSet &set) {
+void CGame::restoreSavedLightStates(const SGameSessionOwners &session) {
     if (!saved_light_states_) {
+        session.fire.init();
         return;
     }
-    set.loadMasterLightStates(*saved_light_states_);
+    session.set.loadMasterLightStates(*saved_light_states_);
     saved_light_states_.reset();
 }
 

@@ -66,6 +66,15 @@ public:
     // met and the way the cylinder is pushed back are kept.
     virtual float testCylinderCollision(float start_x, float start_z, float dir_x, float dir_z,
                                         float radius, float bottom_y, float top_y) = 0;
+    // How far along the ray, 0 to 1, it first meets the geometry or an actor, past 1 for nothing.
+    // The ray, where it met and what it met are kept.
+    virtual float raycast(const common::CVector3f &start_pos, const common::CVector3f &end_pos) = 0;
+    // The last raycast's ends, and where the last to meet something met it.
+    [[nodiscard]] virtual const common::CVector3f &getRayOrigin() const = 0;
+    [[nodiscard]] virtual const common::CVector3f &getRayTarget() const = 0;
+    [[nodiscard]] virtual const common::CVector3f &getImpactPosition() const = 0;
+    // The part of the actor's skinned model the last collision met, SActorRayHit::kNone for none.
+    [[nodiscard]] virtual int getCollisionPart() const = 0;
     // Collisions meet every actor again, none passed by.
     virtual void init() = 0;
     // The actor the last collision met; null for none.

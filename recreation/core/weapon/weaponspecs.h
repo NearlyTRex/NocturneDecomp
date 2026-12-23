@@ -2,6 +2,7 @@
 
 #include "core/fwd.h"
 #include "engine/fwd.h"
+#include "engine/package/gamecontent.h"
 
 #include <optional>
 #include <string>
@@ -45,5 +46,14 @@ getWeaponDescriptionText(const engine::SGameContent &content, const CDemonActor 
 // Whether its description names the rounds it loads, likewise; no when none says.
 [[nodiscard]] bool doesWeaponNameRounds(const engine::SGameContent &content,
                                         const CDemonActor &weapon);
+
+// A number of its shots, damage_min and the like, as the most specific of its weapons giving it
+// has it; its class's own when none does.
+[[nodiscard]] float getWeaponNumber(const engine::SGameContent &content, const CDemonActor &weapon,
+                                    std::optional<double> engine::SWeaponSpec::*field,
+                                    float class_own);
+// Whether its blanks do no harm, likewise; no when none says.
+[[nodiscard]] bool areBlanksHarmless(const engine::SGameContent &content,
+                                     const CDemonActor &weapon);
 
 } // namespace nocturne::core

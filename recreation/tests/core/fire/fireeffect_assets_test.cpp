@@ -1,9 +1,13 @@
 #include "common/error/fatalerror.h"
+#include "common/random/watcomrandom.h"
+#include "core/dcamera/cameratables.h"
+#include "core/dcamera/demoncamera.h"
 #include "core/dmodel/keyframedmodel.h"
 #include "core/dmodel/keyframedmodelinstance.h"
 #include "core/fire/fireeffect.h"
 #include "platform/mrgltexturebasic.h"
 #include "tests/mocks/core/mockkeyframedmodels.h"
+#include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/engine/demonrendererfixture.h"
 
 #include <gmock/gmock.h>
@@ -60,7 +64,21 @@ protected:
     std::array<std::uint32_t, 256> palette32_{};
     ::testing::NiceMock<MockKeyFramedModels> models_;
     CKeyFramedModel model_{dosio_};
-    CFireEffect fire_{{.renderer = demon_renderer_, .keyframed_models = models_}};
+    CTestClasses classes_;
+    SCameraTables tables_;
+    common::CWatcomRandom crt_;
+    CDemonCamera camera_{{.tables = tables_,
+                          .screen = screen_,
+                          .special = special_,
+                          .crt_random = crt_,
+                          .renderer = demon_renderer_,
+                          .dosio = dosio_,
+                          .matrix = matrix_,
+                          .two_d = two_d_}};
+    CFireEffect fire_{{.renderer = demon_renderer_,
+                       .keyframed_models = models_,
+                       .actor = classes_.get(),
+                       .camera = camera_}};
 };
 
 TEST_F(CFireEffectAssetsTest, TheBoltsAreNamedFromTheStart) {
