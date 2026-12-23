@@ -111,14 +111,15 @@ TEST(CDemonSet, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CDemonSet::processCollisionTypes),
                                  float (CDemonSet::*)(const common::CVector3f &, float)>);
     static_assert(std::is_same_v<decltype(&CDemonSet::rayVoxelHeightQuery),
-                                 float (CDemonSet::*)(const common::CVector3f &) const>);
-    static_assert(std::is_same_v<decltype(&CDemonSet::testLineOcclusion),
-                                 bool (CDemonSet::*)(const common::CVector3f &,
-                                                     const common::CVector3f &) const>);
+                                 float (CDemonSet::*)(const common::CVector3f &)>);
+    static_assert(
+        std::is_same_v<decltype(&CDemonSet::testLineOcclusion),
+                       bool (CDemonSet::*)(const common::CVector3f &, const common::CVector3f &)>);
     static_assert(std::is_same_v<decltype(&CDemonSet::testVoxelRaycast),
                                  int (CDemonSet::*)(common::CVector3f *, common::CVector3f *)>);
-    static_assert(std::is_same_v<decltype(&CDemonSet::raycast),
-                                 float (CDemonSet::*)(common::CVector3f *, common::CVector3f *)>);
+    static_assert(
+        std::is_same_v<decltype(&CDemonSet::raycast),
+                       float (CDemonSet::*)(const common::CVector3f &, const common::CVector3f &)>);
     static_assert(std::is_same_v<decltype(&CDemonSet::iterativeRaycast),
                                  float (CDemonSet::*)(common::CVector3f *, common::CVector3f *)>);
     static_assert(std::is_same_v<decltype(&CDemonSet::testOBBCylinderCollision),
@@ -142,7 +143,7 @@ TEST(CDemonSet, PublicInterface) {
         std::is_same_v<decltype(&CDemonSet::getCollisionGroundType), int (CDemonSet::*)() const>);
     static_assert(std::is_same_v<decltype(&CDemonSet::getProcessingActor),
                                  CDemonActor *(CDemonSet::*)() const>);
-    static_assert(std::is_same_v<decltype(&CDemonSet::setRayType), void (CDemonSet::*)(int)>);
+    static_assert(std::is_same_v<decltype(&CDemonSet::setRayType), void (CDemonSet::*)(ERayType)>);
     static_assert(std::is_same_v<decltype(&CDemonSet::setRayTypeLaser),
                                  void (CDemonSet::*)(int, int, int, int)>);
     static_assert(

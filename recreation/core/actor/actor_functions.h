@@ -6,6 +6,7 @@
 #include "core/fwd.h"
 
 #include <cstdint>
+#include <optional>
 #include <string_view>
 
 namespace nocturne::core {
@@ -33,6 +34,11 @@ template <typename T>
 void syncActorTypeIDs();
 // The angle moved by whole turns to within pi of 0; one already there is left as it is.
 [[nodiscard]] float normalizeAngleToPi(float angle_radians);
+// Where the ray first meets the collision info's cylinder, standing at the origin, by its side or
+// an end; at its start, facing back along it, when it starts inside; none when it misses.
+[[nodiscard]] std::optional<SActorRayHit>
+rayCylinderIntersect(const SCollisionInfo &collision_info, const common::CVector3f &ray_origin,
+                     const common::CVector3f &ray_direction);
 void crc32ProcessByte(std::uint32_t *crc_state, std::uint8_t input_byte);
 void crc32ProcessInt(std::uint32_t *crc_state, int value);
 void crc32ProcessString(std::uint32_t *crc_state, char *string);

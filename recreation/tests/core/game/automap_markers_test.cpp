@@ -1,4 +1,5 @@
 #include "common/math/vector3f.h"
+#include "core/actor/collisiontype.h"
 #include "core/actor/demonactor.h"
 #include "core/actor/demonactortype.h"
 #include "core/boxactor/boxpickuptype.h"
@@ -182,7 +183,7 @@ protected:
                                            {.x = 32.0F, .y = 16.0F, .z = 24.0F}));
         EXPECT_TRUE(set_parts_.raytrace.loadAndSyncWithGeoFile(kGeometry));
         automap_.reset(kGeometry);
-        automap_.reveal({.x = 4.0F, .y = 2.0F, .z = 12.0F});
+        automap_.reveal({.x = 4.0F, .y = 2.0F, .z = 12.0F}, set_);
         place(hero_, 12, 12);
     }
 
@@ -252,7 +253,8 @@ protected:
         two_d_map_.fillRectColor(0, 0, kSize - 1, kSize - 1, kBlack);
         std::vector<CHero *> party = party_;
         party.insert(party.begin(), &hero_);
-        automap_.render(two_d_map_, SAutomapView{.width = kSize,
+        automap_.render(two_d_map_, SAutomapView{.set = set_,
+                                                 .width = kSize,
                                                  .height = kSize,
                                                  .position = hero_.getLocation().position,
                                                  .forward = {.x = 0, .y = 0, .z = 1},
@@ -415,16 +417,30 @@ TEST_F(CAutomapMarkersTest, APlaceIsSeenInACubeSeenAndNowhereOutsideTheGrid) {
 }
 
 TEST_F(CAutomapMarkersTest, CompleteTheMapShowsEverywhere) {
-    automap_.reveal({.x = 28.0F, .y = 2.0F, .z = 12.0F});
+    automap_.reveal({.x = 28.0F, .y = 2.0F, .z = 12.0F}, set_);
     EXPECT_TRUE(automap_.isSeen({.x = -100, .y = 2, .z = 12}));
 }
 
 // The wall at z 16 hides a character's chest from the eye, unless it stands within the pullback.
 TEST_F(CAutomapMarkersTest, ACharacterIsInSightUnlessTheGeometryHidesIt) {
     const common::CVector3f eye{.x = 12, .y = 7, .z = 12};
-    EXPECT_TRUE(automap_.isInSight(eye, {.x = 12, .y = 2, .z = 4}));
-    EXPECT_FALSE(automap_.isInSight(eye, {.x = 12, .y = 2, .z = 22}));
-    EXPECT_TRUE(automap_.isInSight({.x = 12, .y = 7, .z = 15}, {.x = 12, .y = 2, .z = 17}));
+    EXPECT_TRUE(automap_.isInSight(eye, {.x = 12, .y = 2, .z = 4}, set_));
+    EXPECT_FALSE(automap_.isInSight(eye, {.x = 12, .y = 2, .z = 22}, set_));
+    EXPECT_TRUE(automap_.isInSight({.x = 12, .y = 7, .z = 15}, {.x = 12, .y = 2, .z = 17}, set_));
+}
+
+// A shut door stands between as a wall does.
+TEST_F(CAutomapMarkersTest, ACharacterBehindAnotherActorIsntInSight) {
+    CTestActor between(kTestBaseType);
+    between.collision_type = ECollisionType::kMesh;
+    between.bounds = {.min = {.x = -4, .y = 0, .z = -0.25F}, .max = {.x = 4, .y = 10, .z = 0.25F}};
+    between.updateOrientationMatrix();
+    place(between, 12, 10);
+    set_.setActors({&between});
+    set_.buildCollidableActorList();
+    const common::CVector3f eye{.x = 12, .y = 7, .z = 12};
+    EXPECT_FALSE(automap_.isInSight(eye, {.x = 12, .y = 2, .z = 4}, set_));
+    EXPECT_TRUE(automap_.isInSight(eye, {.x = 4, .y = 2, .z = 12}, set_));
 }
 
 } // namespace

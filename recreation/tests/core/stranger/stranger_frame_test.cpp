@@ -1,6 +1,7 @@
 #include "common/error/fatalerror.h"
 #include "common/math/quaternion4f.h"
 #include "common/math/vector3f.h"
+#include "core/actor/collisioninfo.h"
 #include "core/actor/demonactortype.h"
 #include "core/actor/meleeattacktypes.h"
 #include "core/ammobox/ammobox.h"
@@ -1523,6 +1524,9 @@ TEST_F(CStrangerAimTest, APointOutOfReachOrSightIsntAimedAt) {
         aimedFrame();
         EXPECT_EQ(stranger_.right_arm_aim_.target_yaw, 0.0F) << point.x << " " << point.z;
     }
+    // Every line asked about was one of sight.
+    EXPECT_FALSE(actor_set_.getTestedRayTypes().empty());
+    EXPECT_THAT(actor_set_.getTestedRayTypes(), ::testing::Each(ERayType::kSight));
     enemy_.points = {{.x = 1.0F, .z = 15.0F}};
     for (const bool dead : {true, false}) {
         enemy_.death_state = dead ? EDeathState::DEATH_STATE_DEAD : EDeathState::DEATH_STATE_ALIVE;

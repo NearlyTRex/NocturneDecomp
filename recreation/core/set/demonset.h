@@ -4,7 +4,9 @@
 #include "common/math/matrix3x3f.h"
 #include "common/math/vector3f.h"
 #include "common/math/vector3i.h"
+#include "core/actor/actorrayhit.h"
 #include "core/actor/actorset.h"
+#include "core/actor/collisioninfo.h"
 #include "core/box/boundingbox3d.h"
 #include "core/color3i.h"
 #include "core/dcamera/fog.h"
@@ -263,11 +265,13 @@ public:
     // radius straight down: the geometry's, or an actor's that rays meet and the set doesn't pass
     // by. What it meets is kept, with the way it faces and its ground type.
     float processCollisionTypes(const common::CVector3f &position, float radius) override;
-    [[nodiscard]] float rayVoxelHeightQuery(const common::CVector3f &position) const;
+    [[nodiscard]] float rayVoxelHeightQuery(const common::CVector3f &position);
     [[nodiscard]] bool testLineOcclusion(const common::CVector3f &start_pos,
-                                         const common::CVector3f &end_pos) const override;
+                                         const common::CVector3f &end_pos) override;
     int testVoxelRaycast(common::CVector3f *start_pos, common::CVector3f *end_pos);
-    float raycast(common::CVector3f *ray_origin, common::CVector3f *ray_target);
+    // How far along the ray, 0 to 1, it first meets the geometry or an actor, past 1 for nothing.
+    // The ray, where it met and what it met are kept.
+    float raycast(const common::CVector3f &start_pos, const common::CVector3f &end_pos);
     float iterativeRaycast(common::CVector3f *start_pos, common::CVector3f *direction);
     // Whether the swept cylinder meets the box, turned and placed, nearer than the nearest it had
     // met, which it then keeps.
@@ -294,9 +298,18 @@ public:
     [[nodiscard]] CDemonActor *getCollisionActor() const override;
     [[nodiscard]] const common::CVector3f &getCollisionNormal() const override;
     [[nodiscard]] int getCollisionGroundType() const override;
+    // The part and bone of the actor's skinned model the last collision met, SActorRayHit::kNone
+    // for none.
+    [[nodiscard]] int getCollisionPart() const;
+    [[nodiscard]] int getCollisionBone() const;
+    // Where the last raycast to meet something met it.
+    [[nodiscard]] const common::CVector3f &getImpactPosition() const;
+    // The last raycast's ends.
+    [[nodiscard]] const common::CVector3f &getRayOrigin() const;
+    [[nodiscard]] const common::CVector3f &getRayTarget() const;
     [[nodiscard]] const common::CVector3f &getCameraPosition() const override;
     [[nodiscard]] CDemonActor *getProcessingActor() const override;
-    void setRayType(int ray_type);
+    void setRayType(ERayType ray_type) override;
     void setRayTypeLaser(int laser_type, int color_r, int color_g, int color_b);
     void notifyDamageListeners(const common::CVector3f &start, const common::CVector3f &end,
                                const SDamageInfo &damage_info) override;
@@ -465,10 +478,11 @@ private:
     // what the terrain block asks for, and the ambient sound.
     void loadExtensions(common::CTextScanner &scanner, std::string_view geometry_name);
     // How far along the ray from origin to target, up to max_t, it first meets an actor past
-    // min_t.
+    // min_t, which is kept with how it was met.
     [[nodiscard]] float raycastAgainstActors(float min_t, const common::CVector3f &ray_origin,
-                                             const common::CVector3f &ray_target,
-                                             float max_t) const;
+                                             const common::CVector3f &ray_target, float max_t);
+    // No actor met by the collision about to be looked for.
+    void forgetMetActor();
     void showMissingGeometryWarning();
     static void skipDeprecatedVirtualDirectorData(common::CTextScanner &scanner);
     int findVdirBoxRoot(int box_index);
@@ -550,15 +564,19 @@ private:
         // The original's collision flag, which enableCollision sets.
         bool characters_passed = false;
         bool skip_exact_collisions = false;
+        ERayType ray_type = ERayType::kBody;
+        common::CVector3f ray_origin;
+        common::CVector3f ray_target;
+        common::CVector3f impact_position;
         common::CVector3f collision_normal;
         int ground_type = 0;
         CDemonActor *collision_actor = nullptr;
+        int collision_part = SActorRayHit::kNone;
+        int collision_bone = SActorRayHit::kNone;
     };
     SRaytraceState ray_state_;
     // The states pushRaytraceState kept, the latest last.
-    // deferred: the ray's type and laser, the ray's ends and the distances and voxel point the
-    //   last cast found, and the part and bone it met, kept with each state, with
-    //   CDemonSet::setRayType, setRayTypeLaser, raycast and testVoxelRaycast
+    // deferred: the ray's laser kept with each state, with CDemonSet::setRayTypeLaser
     // nocedit 0x005715b0
     std::vector<SRaytraceState> ray_state_stack_;
     CDemonActor *processing_actor_ = nullptr;

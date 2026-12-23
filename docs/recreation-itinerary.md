@@ -34,11 +34,11 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 | 8 | `renderMenuAndGetChoice`, `CMoon::free`, `CSound::reset`, `CEditorTools::showFileSelectionDialog` | 8 | 63 | 5314 | 62 | 1 | 98.4% | 26 | 12 |
 | 9 | `CPickList::enableItem`, `CEventList::resetGameFlags`, `CLevelLoader::show`, `CDemonMission::load` | 15 | 56 | 3298 | 38 | 12 | 67.8% | 28 | 11 |
 | 10 | `CDemonMission::createHeros`, `CDemonMission::prepareAllActors`, `CEventList::reset`, `CDemonMission::loadSet` | 15 | 42 | 5112 | 34 | 7 | 80.9% | 24 | 17 |
-| 11 | `CScript::loadScript` | 63 | 579 | 67400 | 276 | 75 | 47.6% | 268 | 92 |
+| 11 | `CScript::loadScript` | 63 | 579 | 67400 | 284 | 75 | 49.0% | 268 | 97 |
 | 12 | `CDemonMission::loadScript`, `CScript::executeInitSection`, `CDemonMission::startMission`, `CDemonMission::buildActiveSetActorList`, `CConsole::reset`, `CEditorTools::displayMemoryDiagnostics`, `CGame::setGameRes`, `CDemonLight::init`, `CDemonSet::initScene` | 12 | 26 | 1658 | 21 | 5 | 80.7% | 14 | 8 |
 | 13 | `CFireEffect::init`, `CDemonSet::loadMasterLightStates`, `CDemonSet::setGamma`, `CGame::clearOverlay`, `CGame::loadAssets` | 7 | 27 | 735 | 17 | 2 | 62.9% | 7 | 1 |
-| 14 | `CNetGame::syncPlayers`, `CNetGame::processServerFrame`, `CLevelLoader::cleanup`, `CKeys::toggleInputMask`, `CGame::processHotkeys` | 17 | 51 | 5302 | 30 | 12 | 58.8% | 19 | 13 |
-| 15 | `CGame::updateStatusDisplays`, `CGame::processFudge`, `CGame::playerControls`, `CGame::processFrame` | 43 | 189 | 28837 | 64 | 33 | 33.8% | 69 | 23 |
+| 14 | `CNetGame::syncPlayers`, `CNetGame::processServerFrame`, `CLevelLoader::cleanup`, `CKeys::toggleInputMask`, `CGame::processHotkeys` | 17 | 51 | 5302 | 31 | 11 | 60.7% | 19 | 13 |
+| 15 | `CGame::updateStatusDisplays`, `CGame::processFudge`, `CGame::playerControls`, `CGame::processFrame` | 43 | 189 | 28837 | 65 | 32 | 34.3% | 69 | 23 |
 | 16 | `CGame::setScreenResolutionAndDisplayFangs`, `showOptionsScreen`, `CScript::skipCinematic`, `CGame::showFullscreenBitmap`, `CDemonMission::countDamageableEnemies`, `freeInventory`, `CGame::runGameSession`, `CGame::displayActStats` | 10 | 25 | 6938 | 12 | 6 | 48.0% | 14 | 4 |
 | 17 | `CGame::finishAct`, `CDemonMission::run`, `CGame::loadGame`, `CGame::showChapterSelect`, `showDeveloperToolsMenu` | 12 | 26 | 3707 | 12 | 3 | 46.1% | 13 | 5 |
 | 18 | `enterMainGameMenu`, `finalizeGameSystems` | 11 | 13 | 539 | 3 | 0 | 23.0% | 5 | 0 |
@@ -56,7 +56,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 | 30 | Not reached from startup: `core/` (part 8 of 9) | 20 | 300 | 31826 | 55 | 28 | 18.3% | 162 | 33 |
 | 31 | Not reached from startup: `core/` (part 9 of 9) | 5 | 111 | 10905 | 74 | 17 | 66.6% | 68 | 33 |
 | 32 | Not reached from startup: `wincore/` | 2 | 12 | 521 | 4 | 0 | 33.3% | 3 | 3 |
-| | **All** | | **4407** | **397152** | **1671** | **346** | **37.9%** | **2019** | **580** |
+| | **All** | | **4407** | **397152** | **1681** | **344** | **38.1%** | **2019** | **585** |
 
 ## Step 0: Math value types
 
@@ -1518,11 +1518,12 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [ ] `archive` 0x005dab30 (17)
   - [ ] `dtor` 0x005dae50 (31)
 
-### `core/actor.cpp` (66 functions, 3653 instructions, 35 done, 8 partial)
+### `core/actor.cpp` (66 functions, 3653 instructions, 36 done, 10 partial)
 - free functions
   - [ ] `copyVector` 0x00410360 (12)
-  - [ ] `rayCylinderIntersect` 0x00408340 (354)
-    - BW: [ ] bw1 0x004080c0 = bw2 0x00408290 = bw3 0x00408100 (logic-change)
+  - [~] `rayCylinderIntersect` 0x00408340 (354)
+    - unverified: worked in doubles where the original kept the x87's precision, against a machine-code oracle
+    - BW: [x] bw1 0x004080c0 = bw2 0x00408290 = bw3 0x00408100 (logic-change)
   - [x] `crc32ProcessByte` 0x0040ce30 (71)
   - [ ] `crc32ProcessBuffer` 0x0040cf10 (24)
   - [ ] `crc32ProcessInt` 0x0040cf50 (8)
@@ -1562,8 +1563,8 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [x] bw1 0x00408910 = bw2 0x00408b40 = bw3 0x00408950 (logic-change)
   - [x] `getCollisionType` 0x00408ca0 (8)
     - BW: [x] bw1 0x00408950 = bw2 0x00408b80 = bw3 0x00408990 (logic-change)
-  - [ ] `customRayIntersect` 0x00408cc0 (20)
-    - BW: [ ] bw1 0x00408960 = bw2 0x00408b90 = bw3 0x004089a0 (logic-change)
+  - [x] `customRayIntersect` 0x00408cc0 (20)
+    - BW: [x] bw1 0x00408960 = bw2 0x00408b90 = bw3 0x004089a0 (logic-change)
   - [ ] `customIntersectCylinderXZ` 0x00408d10 (16)
     - BW: [ ] bw1 0x00408990 = bw2 0x00408bc0 = bw3 0x004089d0 (logic-change)
   - [ ] `customGetFloorHeight` 0x00408d50 (17)
@@ -1611,8 +1612,9 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [ ] bw1 0x00409d70 = bw3 0x00409db0 (logic-change); [x] bw2 0x00409f20 (logic-change)
   - [x] `inverseTransformVector` 0x00408ea0 (13)
     - BW: [x] bw1 0x00408b00 = bw2 0x00408d30 = bw3 0x00408b40 (logic-change)
-  - [ ] `rayIntersect` 0x00409470 (414)
-    - BW: [ ] bw1 0x00409170 = bw3 0x004091b0 (logic-change); [ ] bw2 0x004093a0 (logic-change)
+  - [~] `rayIntersect` 0x00409470 (414)
+    - deferred: BW1's and BW3's shape of its own filling in the whole hit, its part and bone too, and its normal in the world, with CDjien::customRayIntersect
+    - BW: [x] bw1 0x00409170 = bw3 0x004091b0 (logic-change); [x] bw2 0x004093a0 (logic-change)
   - [ ] `processMeleeHit` 0x0040a210 (651)
     - BW: [ ] bw1 0x00409f20 (logic-change); [ ] bw2 0x0040a050 (logic-change); [ ] bw3 0x00409f60 (logic-change)
   - [ ] `fillAttackDamageInfo` 0x0040abc0 (21)
@@ -1917,11 +1919,11 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `startMovement` 0x0054d690 (38)
   - [x] `attachActor` 0x0054e1e0 (112)
 
-### `core/skeleton.cpp` (13 functions, 1277 instructions, 6 done, 0 partial)
+### `core/skeleton.cpp` (13 functions, 1277 instructions, 9 done, 0 partial)
 - class `CDeformableModel`
-  - [ ] `findMaxWeightBone` 0x0059dca0 (69)
-  - [ ] `exactRayTrace` 0x0059cba0 (199)
-    - BW: [ ] bw1 0x005660c0 = bw2 0x00543a40 = bw3 0x0054ac50 (logic-change)
+  - [x] `findMaxWeightBone` 0x0059dca0 (69)
+  - [x] `exactRayTrace` 0x0059cba0 (199)
+    - BW: [x] bw1 0x005660c0 = bw2 0x00543a40 = bw3 0x0054ac50 (logic-change)
   - [x] `skinVertices` 0x0059a880 (122)
     - BW: [x] bw1 0x00563cb0 = bw2 0x00541640 = bw3 0x00548850 (logic-change)
   - [ ] `getBonePart` 0x0059c2d0 (8)
@@ -1933,7 +1935,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 - class `CDeformableModelInstance`
   - [x] `getModelPtr` 0x005a07a0 (36)
   - [x] `skinVerticesForLOD` 0x005a01d0 (20)
-  - [ ] `rayIntersect` 0x005a10e0 (47)
+  - [x] `rayIntersect` 0x005a10e0 (47)
   - [x] `getSkeletonPtr` 0x005a0820 (8)
   - [ ] `findClosestBone` 0x005a1160 (214)
     - BW: [ ] bw1 0x0056a8f0 = bw2 0x00548250 = bw3 0x0054f480 (logic-change)
@@ -2439,27 +2441,23 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `playSfxInternal` 0x005b1fd0 (505)
     - BW: [x] bw1 0x0057bef0 = bw2 0x005594c0 = bw3 0x0055f020 (logic-change)
 
-### `core/setcolid.cpp` (13 functions, 1626 instructions, 7 done, 3 partial)
+### `core/setcolid.cpp` (13 functions, 1626 instructions, 11 done, 1 partial)
 - class `CDemonSet`
   - [x] `isActorIgnored` 0x00572e20 (39)
-  - [~] `processCollisionTypes` 0x005716b0 (771)
-    - deferred: the met part and bone cleared, with CDemonSet::raycast, which keeps them
+  - [x] `processCollisionTypes` 0x005716b0 (771)
     - BW: [x] bw1 0x005562c0 = bw2 0x00534ea0 = bw3 0x0053bc80 (logic-change)
   - [x] `pushRaytraceState` 0x00573e10 (122)
   - [x] `popRaytraceState` 0x00573fc0 (121)
   - [x] `ignore` 0x005741b0 (27)
   - [x] `enableCollision` 0x00574220 (3)
   - [~] `raycastAgainstActors` 0x00572a10 (290)
-    - deferred: the met actor, its part and bone cleared, then kept with its normal and its ground type for the set's, with the collision's callers
-    - deferred: each actor's test against the ray, from min_t to the nearest met so far, with CDemonActor::rayIntersect
-    - deferred: the deformable or keyframed model the actor's test fills into its collision info for the ray to meet, and the set's ray type, with CDemonActor::rayIntersect and CDemonSet::setRayType
+    - deferred: the set's laser handed to the actors' collision tests, with CDemonSet::setRayTypeLaser
     - BW: [x] bw1 0x005578b0 = bw2 0x00536490 = bw3 0x0053d270 (logic-change)
-  - [ ] `raycast` 0x00572530 (128)
-    - BW: [ ] bw1 0x00557300 = bw2 0x00535ee0 = bw3 0x0053ccc0 (logic-change)
+  - [x] `raycast` 0x00572530 (128)
+    - BW: [x] bw1 0x00557300 = bw2 0x00535ee0 = bw3 0x0053ccc0 (logic-change)
   - [x] `skipExactCollisions` 0x00574170 (3)
-  - [ ] `setRayType` 0x00574230 (16)
-  - [~] `init` 0x00574180 (6)
-    - deferred: the ray type cleared, with setRayType
+  - [x] `setRayType` 0x00574230 (16)
+  - [x] `init` 0x00574180 (6)
   - [ ] `isPointInWater` 0x00574580 (97)
     - BW: [ ] bw1 0x005595a0 = bw2 0x00538180 = bw3 0x0053ef60 (logic-change)
   - [x] `disableIgnore` 0x00574210 (3)
@@ -2932,10 +2930,9 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `saveState` 0x004b1380 (232)
   - [ ] `restartSfxEntries` 0x004b0f00 (45)
 
-### `core/setcolid.cpp` (1 functions, 88 instructions, 0 done, 1 partial)
+### `core/setcolid.cpp` (1 functions, 88 instructions, 1 done, 0 partial)
 - class `CDemonSet`
-  - [~] `rayVoxelHeightQuery` 0x00572340 (88)
-    - deferred: the met geometry's normal and ground type kept, the set's default for a ground of type 0, with the collision's callers
+  - [x] `rayVoxelHeightQuery` 0x00572340 (88)
 
 ### `core/sound.cpp` (3 functions, 565 instructions, 1 done, 2 partial)
 - free functions
@@ -3388,10 +3385,9 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - unverified: the cells' positions, fractions and error terms, worked in floats and doubles where the original kept the x87's precision, against a machine-code oracle
     - BW: [x] bw1 0x0048b880 = bw2 0x00473390 = bw3 0x00474400 (logic-change)
 
-### `core/setcolid.cpp` (1 functions, 54 instructions, 0 done, 1 partial)
+### `core/setcolid.cpp` (1 functions, 54 instructions, 1 done, 0 partial)
 - class `CDemonSet`
-  - [~] `testLineOcclusion` 0x00572460 (54)
-    - deferred: an actor met within the line standing between them, with CDemonActor::rayIntersect
+  - [x] `testLineOcclusion` 0x00572460 (54)
 
 ### `core/sound.cpp` (1 functions, 508 instructions, 0 done, 1 partial)
 - class `CSound`
@@ -3475,7 +3471,6 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - deferred: BW2's blood timer's seconds centred above the scene, with CEventList's timers
     - deferred: the inventory held to the screen's 4:3 while a modal dialog is up (the decomp's NOCTURNE_AUTHENTIC_NETPLAY, by NOCTURNE_AUTHENTIC_HUD_SCALE's screen clip), with the network dialogs
     - deferred: the light view while it is on, in a window of its own (the decomp's NOCTURNE_AUTHENTIC_DEBUG_WINDOW), with CDemonSet::renderLightDebugView
-    - deferred: a closed door or another actor hiding cubes from the automap as the geometry does (the decomp's NOCTURNE_AUTHENTIC_AUTOMAP asked CDemonSet::testLineOcclusion), with CDemonActor::rayIntersect
     - deferred: the performance overlay (the decomp's CHEAT_MENU), with the cheat menu
     - deferred: the camera debug's fudge target line, with processFudge
     - deferred: the camera debug's hardware renderer textures counted by size, with a renderer report of them
@@ -7809,8 +7804,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `testOBBCylinderCollision` 0x00573140 (248)
     - BW: [x] bw1 0x005580d0 = bw2 0x00536cb0 = bw3 0x0053da90 (logic-change)
   - [~] `testCylinderCollision` 0x00573470 (580)
-    - deferred: the met part and bone cleared, with CDemonSet::raycast, which keeps them
-    - deferred: the set's ray type and laser handed to the actors' collision tests, with CDemonSet::setRayType and setRayTypeLaser
+    - deferred: the set's laser handed to the actors' collision tests, with CDemonSet::setRayTypeLaser
     - BW: [x] bw1 0x00558450 = bw2 0x00537030 = bw3 0x0053de10 (logic-change)
   - [ ] `setRayTypeLaser` 0x00574270 (11)
   - [~] `castVoxelShadow` 0x00574440 (46)
@@ -7828,7 +7822,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [ ] bw1 0x00557630 = bw2 0x00536210 = bw3 0x0053cff0 (logic-change)
 - free functions
   - [~] `staticInit` 0x005715b0 (6)
-    - deferred: the ray's type and laser, the ray's ends and the distances and voxel point the last cast found, and the part and bone it met, kept with each state, with CDemonSet::setRayType, setRayTypeLaser, raycast and testVoxelRaycast
+    - deferred: the ray's laser kept with each state, with CDemonSet::setRayTypeLaser
   - [ ] `rayTestQuadFloor` 0x005715d0 (83)
   - [ ] `intersectXZCylinder` 0x00572e80 (192)
   - [ ] `testCylinderQuadCollision` 0x005730d0 (41)
@@ -8248,7 +8242,6 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - deferred: his look's pitch while he holds no weapon and the goggles are on, and a dead hero's look not turning it then (the decomp's NOCTURNE_AUTHENTIC_GOGGLE_LOOK), with the goggles
     - deferred: an actor carried he can stab with (attack type 4) aimed with as dynamite is, with the code that carries
     - deferred: the manual and semi-automatic aim modes, aiming ahead and his left pistol left to CStranger::aimLeftPistol, with the hero's aim mode, which CDemonMission::createHeros gives
-    - deferred: the line's ray type, a bullet's (setRayType), with CDemonSet::setRayType
     - BW: [x] bw1 0x0058eb50 (logic-change); [x] bw2 0x0056bf00 (logic-change)
   - [ ] `aimLeftPistol` 0x005c4370 (341)
     - BW: [ ] bw1 0x0058f660 = bw2 0x0056ca10 (logic-change)
@@ -11362,7 +11355,7 @@ second binary.
 
 | Flags | Carried | Pending | Not carried | Not started |
 |---|---|---|---|---|
-| 83 | 34 | 30 | 0 | 19 |
+| 83 | 35 | 29 | 0 | 19 |
 
 - [ ] `NOCTURNE_AUTHENTIC_MIRROR_CULL` (defect): actors appear in mirrors
 - [ ] `NOCTURNE_AUTHENTIC_MIRROR_PROJECTION` (defect): accelerated geometry lines up with the backdrop
@@ -11485,9 +11478,9 @@ second binary.
 - [x] `NOCTURNE_AUTHENTIC_BUILD_STAMP` (choice): the console banner dates this build, not Terminal Reality's
   - [x] `core/game/game_session.cpp`
 - [ ] `NOCTURNE_AUTHENTIC_ENEMY_RETAIN` (choice): an enemy drops a victim it can neither see nor path to
-- [~] `NOCTURNE_AUTHENTIC_AUTOMAP` (addition): a bindable Doom-style map that fills in as you explore
+- [x] `NOCTURNE_AUTHENTIC_AUTOMAP` (addition): a bindable Doom-style map that fills in as you explore
   - [x] `core/game/game_controls.cpp`
-  - [~] `core/game/game_frame.cpp`
+  - [x] `core/game/game_frame.cpp`
   - [x] `core/game/game_input.cpp`
   - [x] `core/game/game_load.cpp`
   - [x] `core/game/game_save.cpp`

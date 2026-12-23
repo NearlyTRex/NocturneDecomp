@@ -14,6 +14,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <span>
 #include <string>
 #include <string_view>
@@ -118,7 +119,10 @@ public:
     // root offsets are. None unless the end is after the start.
     [[nodiscard]] common::CVector3f getRootMotionDelta(float start_frame, float end_frame);
     void dismemberPart(CBodyPart *body_part, int part_index);
-    float rayIntersect(common::CVector3f *ray_origin, common::CVector3f *ray_direction);
+    // Where the ray, in the model's own space, first meets its triangles as it is posed, of the
+    // parts shown; none when it meets none.
+    [[nodiscard]] std::optional<SModelRayHit> rayIntersect(const common::CVector3f &ray_origin,
+                                                           const common::CVector3f &ray_direction);
     int findClosestBone(common::CVector3f *point);
     void shatter(common::CVector3f *center_position, common::CVector3f *orientation_vector,
                  int desired_lod_index);

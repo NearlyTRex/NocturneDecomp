@@ -615,8 +615,9 @@ void CDeformableModelInstance::skinVerticesForLOD(int lod_index) {
     cached_skinned_lod_index_ = lod_index;
 }
 
-// The padding is a twentieth of the extent at the x87's precision, then stored as a float. With
-// no vertices, the box is the inverted one between the extremes it starts from.
+// The first level's box. The padding is a twentieth of the extent at the x87's precision, then
+// stored as a float. With no vertices, the box is the inverted one between the extremes it starts
+// from.
 // nocedit 0x005a05e0
 // bw1 0x00569cc0
 // bw2 0x00547620
@@ -630,7 +631,9 @@ void CDeformableModelInstance::computeBoundingBoxFromVertices() {
     common::CVector3i max{.x = -std::numeric_limits<std::int32_t>::max(),
                           .y = -std::numeric_limits<std::int32_t>::max(),
                           .z = -std::numeric_limits<std::int32_t>::max()};
-    for (const common::CVector3i &vertex : skinned_vertices_) {
+    const std::span<const SLodMesh> meshes = getModelPtr()->getLodMeshes();
+    const std::size_t vertex_count = meshes.empty() ? 0 : meshes.front().vertices.size();
+    for (const common::CVector3i &vertex : std::span(skinned_vertices_).first(vertex_count)) {
         min = {.x = std::min(min.x, vertex.x),
                .y = std::min(min.y, vertex.y),
                .z = std::min(min.z, vertex.z)};

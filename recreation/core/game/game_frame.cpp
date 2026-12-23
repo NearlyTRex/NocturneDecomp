@@ -127,9 +127,6 @@ constexpr int kTmFirstYear = 1900;
 // deferred: the light view while it is on, in a window of its own (the decomp's
 //   NOCTURNE_AUTHENTIC_DEBUG_WINDOW), with CDemonSet::renderLightDebugView
 // The automap's screen is drawn after the border (the decomp's NOCTURNE_AUTHENTIC_AUTOMAP).
-// deferred: a closed door or another actor hiding cubes from the automap as the geometry does
-//   (the decomp's NOCTURNE_AUTHENTIC_AUTOMAP asked CDemonSet::testLineOcclusion), with
-//   CDemonActor::rayIntersect
 // deferred: the performance overlay (the decomp's CHEAT_MENU), with the cheat menu
 // deferred: the camera debug's fudge target line, with processFudge
 // deferred: the camera debug's hardware renderer textures counted by size, with a renderer report
@@ -192,7 +189,7 @@ void CGame::processFrame(const SGameSessionOwners &session) {
 // with the option off, while paused and once the hero is dead.
 void CGame::processAutomap(const SGameSessionOwners &session) {
     const common::CVector3f &position = session.mission.getLocalHero()->getLocation().position;
-    session.automap.reveal(position);
+    session.automap.reveal(position, session.set);
     const bool blocked = automap == 0 || is_paused || isLocalHeroDead(session);
     session.automap.process(getAutomapControls(), blocked, position, delta_time_float_, map_zoom);
 }
@@ -225,7 +222,8 @@ SAutomapView CGame::getAutomapView(const SGameSessionOwners &session) const {
     for (std::size_t i = 0; i < CDemonMission::kMaxHeroes; ++i) {
         party.push_back(session.mission.getHero(i));
     }
-    return SAutomapView{.width = owners_.screen.getWindowWidth(),
+    return SAutomapView{.set = session.set,
+                        .width = owners_.screen.getWindowWidth(),
                         .height = owners_.screen.getWindowHeight(),
                         .position = hero.getLocation().position,
                         .forward = forward,

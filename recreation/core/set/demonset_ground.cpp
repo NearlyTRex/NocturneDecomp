@@ -127,7 +127,6 @@ bool CDemonSet::isActorIgnored(const CDemonActor &actor) const {
 // reaches the line the search runs down. The original meant a box the cylinder's width from 2
 // above the position to 10 below that, but its min was overwritten by its max, leaving the line
 // up the cylinder's corner furthest along x and z.
-// deferred: the met part and bone cleared, with CDemonSet::raycast, which keeps them
 // nocedit 0x005716b0
 // nocturne 0x0050ec80
 // bw1 0x005562c0
@@ -140,7 +139,7 @@ float CDemonSet::processCollisionTypes(const common::CVector3f &position, float 
     ray_state_.ground_type =
         ground.ground_type == kUnsetGroundType ? default_ground_type_ : ground.ground_type;
     ray_state_.collision_normal = ground.normal;
-    ray_state_.collision_actor = nullptr;
+    forgetMetActor();
     float height = ground.height;
     if (!ray_state_.rays_meet_actors) {
         return height;
@@ -272,11 +271,9 @@ bool CDemonSet::testOBBCylinderCollision(SIntersectXZCylinder &cylinder,
 
 // The geometry is met first, unless the cylinder doesn't move; then each collidable actor the set
 // doesn't pass by whose box in the world reaches the box the sweep covers. The way the nearest
-// met pushes back is kept, of length 1, and it is the actor met when it is one. The ray met them
-// as a body's, setRayType not keeping any other yet.
-// deferred: the met part and bone cleared, with CDemonSet::raycast, which keeps them
-// deferred: the set's ray type and laser handed to the actors' collision tests, with
-//   CDemonSet::setRayType and setRayTypeLaser
+// met pushes back is kept, of length 1, and it is the actor met when it is one.
+// deferred: the set's laser handed to the actors' collision tests, with
+//   CDemonSet::setRayTypeLaser
 // nocedit 0x00573470
 // nocturne 0x00510a40
 // bw1 0x00558450
@@ -290,7 +287,7 @@ float CDemonSet::testCylinderCollision(float start_x, float start_z, float dir_x
         owners_.raytrace.testCylinderCollision(cylinder);
     }
     ray_state_.ground_type = kSweptGroundType;
-    ray_state_.collision_actor = nullptr;
+    forgetMetActor();
     if (ray_state_.rays_meet_actors) {
         CBoundingBox3D reach{
             .min = {.x = cylinder.center_x - radius,
@@ -303,7 +300,7 @@ float CDemonSet::testCylinderCollision(float start_x, float start_z, float dir_x
             if (isActorIgnored(*actor)) {
                 continue;
             }
-            SCollisionInfo collision_info;
+            SCollisionInfo collision_info{.ray_type = ray_state_.ray_type};
             const ECollisionType collision_type = actor->getCollisionType(&collision_info);
             if (collision_type == ECollisionType::kNone ||
                 !reach.doesBoxIntersect(

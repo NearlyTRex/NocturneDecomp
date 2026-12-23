@@ -4,6 +4,7 @@
 #include "core/actor/actor.h"
 #include "core/actor/actor_functions.h"
 #include "core/actor/actorset.h"
+#include "core/actor/collisioninfo.h"
 #include "core/charactr/character.h"
 #include "core/charactr/deathstate.h"
 #include "core/playerinput.h"
@@ -113,7 +114,6 @@ std::optional<float> scorePoint(const CVector3f &toward, const CVector3f &angles
 //   code that carries
 // deferred: the manual and semi-automatic aim modes, aiming ahead and his left pistol left to
 //   CStranger::aimLeftPistol, with the hero's aim mode, which CDemonMission::createHeros gives
-// deferred: the line's ray type, a bullet's (setRayType), with CDemonSet::setRayType
 // dropped: the weapon's muzzle point (getMuzzlePoint), which it reads into nothing
 // nocedit 0x005c3960
 // nocturne 0x0053d910
@@ -191,7 +191,8 @@ void CStranger::autoAimAtThreat(EArmSide side, float delta_time) {
     }
 }
 
-// Part of autoAimAtThreat in the original. The line is tested ignoring him and the threat.
+// Part of autoAimAtThreat in the original. The line is one of sight, which passes through
+// characters, tested ignoring him and the threat.
 void CStranger::searchThreatsPoints(CDemonActor &threat, SAimSearch &search) {
     IActorSet &set = classes_.getSet();
     std::array<CVector3f, kMostTargetPoints> points{};
@@ -212,6 +213,7 @@ void CStranger::searchThreatsPoints(CDemonActor &threat, SAimSearch &search) {
             continue;
         }
         set.init();
+        set.setRayType(ERayType::kSight);
         set.ignore(this);
         set.ignore(&threat);
         const bool blocked = set.testLineOcclusion(search.world_from, world);

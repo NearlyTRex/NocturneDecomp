@@ -5,6 +5,7 @@
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
+#include <optional>
 #include <string_view>
 #include <type_traits>
 
@@ -111,8 +112,8 @@ TEST(CDeformableModelInstance, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CDeformableModelInstance::dismemberPart),
                                  void (CDeformableModelInstance::*)(CBodyPart *, int)>);
     static_assert(std::is_same_v<decltype(&CDeformableModelInstance::rayIntersect),
-                                 float (CDeformableModelInstance::*)(common::CVector3f *,
-                                                                     common::CVector3f *)>);
+                                 std::optional<SModelRayHit> (CDeformableModelInstance::*)(
+                                     const common::CVector3f &, const common::CVector3f &)>);
     static_assert(std::is_same_v<decltype(&CDeformableModelInstance::findClosestBone),
                                  int (CDeformableModelInstance::*)(common::CVector3f *)>);
     static_assert(std::is_same_v<decltype(&CDeformableModelInstance::shatter),

@@ -211,6 +211,16 @@ TEST_F(CDemonRaytraceRayTest, ARayThatMeetsNothingIsAMiss) {
     EXPECT_EQ(cast({.x = 2, .y = 6, .z = 4}, {.x = 2, .y = 0, .z = 4}).ground_type, 1);
 }
 
+// Either is left out by a caller that doesn't want it.
+TEST_F(CDemonRaytraceRayTest, TheNormalAndGroundTypeMayBeUnwanted) {
+    EXPECT_FLOAT_EQ(raytrace_.rayVoxelIntersection({.x = 10, .y = 6, .z = 4},
+                                                   {.x = 10, .y = 0, .z = 4}, nullptr, nullptr),
+                    4.0F / 6.0F);
+    EXPECT_EQ(raytrace_.rayVoxelIntersection({.x = 2, .y = 6, .z = 4}, {.x = 2, .y = 0, .z = 4},
+                                             nullptr, nullptr),
+              -1.0F);
+}
+
 // A ray wholly to one side of the grid isn't walked, and reports no ground type.
 TEST_F(CDemonRaytraceRayTest, ARayBesideTheGridIsntWalked) {
     for (const auto &[start, end] : std::vector<std::pair<CVector3f, CVector3f>>{

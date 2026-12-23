@@ -4,6 +4,7 @@
 #include "common/text/ascii.h"
 #include "common/text/textscanner.h"
 #include "common/text/values.h"
+#include "core/actor/actorset.h"
 #include "core/actor/groundtype.h"
 #include "core/dcube/demoncube.h"
 #include "core/dcube/demoncubetriangle.h"
@@ -216,7 +217,7 @@ std::span<const SAutomapLine> CAutomap::getLines() const {
 
 // The cubes in reach are a circle across the ground, its radius counted in whole cubes of the
 // grid's x, and a storey up and down.
-void CAutomap::reveal(const common::CVector3f &position) {
+void CAutomap::reveal(const common::CVector3f &position, IActorSet &set) {
     if (settings_ == nullptr) {
         return;
     }
@@ -235,7 +236,7 @@ void CAutomap::reveal(const common::CVector3f &position) {
     for (int dx = -x_reach; dx <= x_reach; ++dx) {
         for (int dz = -z_reach; dz <= z_reach; ++dz) {
             if ((dx * dx) + (dz * dz) <= x_reach * x_reach) {
-                revealColumn(eye, centre, {.x = dx, .y = y_reach, .z = dz});
+                revealColumn(eye, centre, {.x = dx, .y = y_reach, .z = dz}, set);
             }
         }
     }
@@ -307,7 +308,7 @@ void CAutomap::see(std::size_t index) {
 
 // The column of cubes offset.x and offset.z from the centre's, offset.y up and down from it.
 void CAutomap::revealColumn(const common::CVector3f &eye, const common::CVector3i &centre,
-                            const common::CVector3i &offset) {
+                            const common::CVector3i &offset, IActorSet &set) {
     const std::int64_t x = static_cast<std::int64_t>(centre.x) + offset.x;
     const std::int64_t z = static_cast<std::int64_t>(centre.z) + offset.z;
     if (x < 0 || x >= grid_.x || z < 0 || z >= grid_.z) {
@@ -320,7 +321,7 @@ void CAutomap::revealColumn(const common::CVector3f &eye, const common::CVector3
         const common::CVector3i cube{
             .x = static_cast<int>(x), .y = static_cast<int>(y), .z = static_cast<int>(z)};
         const std::size_t index = getCubeIndex(cube);
-        if (!seen_[index] && canSee(eye, cube)) {
+        if (!seen_[index] && canSee(eye, cube, set)) {
             see(index);
         }
     }
@@ -328,15 +329,16 @@ void CAutomap::revealColumn(const common::CVector3f &eye, const common::CVector3
 
 // The sight line stops short of the cube's middle, on the face turned to the eye: a cube that
 // holds a wall has its middle inside the wall, so a line to the middle would always be blocked.
-// Only the geometry blocks it here, not the actors the decomp's line also met.
-bool CAutomap::canSee(const common::CVector3f &eye, const common::CVector3i &cube) const {
+// An actor blocks it too, as a closed door is one; an enemy in the way moves on.
+bool CAutomap::canSee(const common::CVector3f &eye, const common::CVector3i &cube,
+                      IActorSet &set) const {
     const common::CVector3f corner = raytrace_.getBBoxMin();
     const common::CVector3f &cell = raytrace_.getCellSize();
     const common::CVector3f middle{.x = corner.x + ((static_cast<float>(cube.x) + kHalf) * cell.x),
                                    .y = corner.y + ((static_cast<float>(cube.y) + kHalf) * cell.y),
                                    .z = corner.z + ((static_cast<float>(cube.z) + kHalf) * cell.z)};
     const auto pullback = static_cast<float>(settings_->cell_pullback);
-    return !raytrace_.rayVoxelGridTest(eye, pullBack(eye, middle, pullback).value_or(middle));
+    return !set.testLineOcclusion(eye, pullBack(eye, middle, pullback).value_or(middle));
 }
 
 // Complete, the map shows even what lies outside the grid.
@@ -353,15 +355,14 @@ bool CAutomap::isSeen(const common::CVector3f &position) const {
 }
 
 // The sight line ends at the character's chest, short of it by the manifest's pullback, clear
-// of its own box. A character closer than that stands over the hero, and is seen. Only the
-// geometry hides it here, not the actors between, closed doors among them, that the decomp's
-// line also met.
-bool CAutomap::isInSight(const common::CVector3f &eye, const common::CVector3f &feet) const {
+// of its own box. A character closer than that stands over the hero, and is seen.
+bool CAutomap::isInSight(const common::CVector3f &eye, const common::CVector3f &feet,
+                         IActorSet &set) const {
     const common::CVector3f chest{
         .x = feet.x, .y = feet.y + static_cast<float>(settings_->sight_height), .z = feet.z};
     const std::optional<common::CVector3f> end =
         pullBack(eye, chest, static_cast<float>(settings_->sight_pullback));
-    return !end || !raytrace_.rayVoxelGridTest(eye, *end);
+    return !end || !set.testLineOcclusion(eye, *end);
 }
 
 bool CAutomap::loadRuns(std::span<const std::string> lines) {

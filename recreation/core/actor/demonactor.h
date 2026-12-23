@@ -10,6 +10,7 @@
 
 #include <cstdint>
 #include <functional>
+#include <optional>
 #include <string>
 #include <string_view>
 
@@ -123,6 +124,9 @@ public:
     virtual int testLineIntersection(common::CVector3f *line_start, common::CVector3f *line_end,
                                      common::CVector3f *out_intersection_point);
     virtual void onLaserHit(SLaserInfo *laser_info);
+    // For a class with a shape of its own: how far along the ray, 0 to 1, it meets the shape, in
+    // the actor's own frame, and the way the shape faces there; any other number for a miss.
+    // Fatal for any other class.
     virtual float customRayIntersect(common::CVector3f *ray_origin,
                                      common::CVector3f *ray_direction,
                                      common::CVector3f *out_normal);
@@ -167,9 +171,13 @@ public:
     // far off for none.
     [[nodiscard]] CBoundingBox3D getWorldBoundingBox(const SCollisionInfo &collision_info,
                                                      ECollisionType collision_type);
-    float rayIntersect(common::CVector3f *ray_origin, common::CVector3f *ray_direction,
-                       SActorRayHit *out_hit, SCollisionInfo *collision_info, int bbox_type,
-                       CBoundingBox3D *ray_bbox);
+    // Where the ray, from its origin as far as its direction reaches and boxed as given, meets the
+    // actor as its collision type and info say, by its model's exact triangles unless they are
+    // skipped; none when it misses. The normal is in the world.
+    [[nodiscard]] std::optional<SActorRayHit>
+    rayIntersect(const common::CVector3f &ray_origin, const common::CVector3f &ray_direction,
+                 const CBoundingBox3D &ray_bbox, const SCollisionInfo &collision_info,
+                 ECollisionType collision_type, bool skip_exact_collisions);
     // Writes the actor as load reads it, its fields a level further in than its tags. An actor
     // with no name is fatal.
     void save(CSaveText &save, const SActorArchiveOwners &owners);
@@ -241,6 +249,10 @@ protected:
                                  const SActorRenderOwners &owners);
 
 private:
+    [[nodiscard]] std::optional<SActorRayHit> rayMeetsShape(const common::CVector3f &ray_origin,
+                                                            const common::CVector3f &ray_direction,
+                                                            const SCollisionInfo &collision_info,
+                                                            ECollisionType collision_type);
     [[nodiscard]] IActorSounds &getSounds() const;
 
     // Null for a class whose constructor isn't ported yet.

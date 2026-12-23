@@ -8,6 +8,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <span>
 #include <string_view>
 #include <type_traits>
@@ -70,10 +71,11 @@ TEST(CDeformableModel, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CDeformableModel::dismember),
                                  void (CDeformableModel::*)(int, CBodyPart *, int,
                                                             common::CVector3i *, int)>);
-    static_assert(
-        std::is_same_v<decltype(&CDeformableModel::exactRayTrace),
-                       float (CDeformableModel::*)(int, common::CVector3f *, common::CVector3f *,
-                                                   common::CVector3i *, std::uint8_t *)>);
+    static_assert(std::is_same_v<decltype(&CDeformableModel::exactRayTrace),
+                                 std::optional<SModelRayHit> (CDeformableModel::*)(
+                                     int, const common::CVector3f &, const common::CVector3f &,
+                                     std::span<const common::CVector3i>,
+                                     std::span<const EPartVisibility>) const>);
     static_assert(std::is_same_v<decltype(&CDeformableModel::selectLOD),
                                  int (CDeformableModel::*)(const CBoundingBox3D &,
                                                            const SActorRenderOwners &) const>);
@@ -82,7 +84,7 @@ TEST(CDeformableModel, PublicInterface) {
                        void (CDeformableModel::*)(common::CVector3f *, common::CVector3f *, int,
                                                   common::CVector3i *, int *, int *)>);
     static_assert(std::is_same_v<decltype(&CDeformableModel::findMaxWeightBone),
-                                 int (CDeformableModel::*)(int, int)>);
+                                 int (CDeformableModel::*)(int, int) const>);
 }
 
 class CDeformableModelTest : public CDeformableModelFixture {

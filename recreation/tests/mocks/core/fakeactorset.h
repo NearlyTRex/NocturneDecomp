@@ -3,6 +3,7 @@
 #include "common/math/vector3f.h"
 #include "common/math/vector3i.h"
 #include "core/actor/actorset.h"
+#include "core/actor/collisioninfo.h"
 #include "core/charactr/damageinfo.h"
 #include "core/dcamera/fog.h"
 #include "core/fwd.h"
@@ -67,8 +68,9 @@ public:
 
     // Blocked only toward an end point given as blocked; each line asked about is kept.
     [[nodiscard]] bool testLineOcclusion(const common::CVector3f &start_pos,
-                                         const common::CVector3f &end_pos) const override {
+                                         const common::CVector3f &end_pos) override {
         tested_lines_.push_back({start_pos, end_pos});
+        tested_ray_types_.push_back(ray_type_);
         return std::ranges::any_of(blocked_ends_, [&end_pos](const common::CVector3f &blocked) {
             return blocked.equals(end_pos);
         });
@@ -81,6 +83,15 @@ public:
     [[nodiscard]] const std::vector<std::pair<common::CVector3f, common::CVector3f>> &
     getTestedLines() const {
         return tested_lines_;
+    }
+
+    // What rays were cast for as each line was asked about.
+    [[nodiscard]] const std::vector<ERayType> &getTestedRayTypes() const {
+        return tested_ray_types_;
+    }
+
+    void setRayType(ERayType ray_type) override {
+        ray_type_ = ray_type;
     }
 
     [[nodiscard]] std::optional<std::size_t>
@@ -325,6 +336,7 @@ public:
     void init() override {
         ++inits_;
         ignored_.clear();
+        ray_type_ = ERayType::kBody;
     }
 
     [[nodiscard]] CDemonActor *getCollisionActor() const override {
@@ -410,7 +422,9 @@ private:
     std::vector<CWayPoint *> waypoints_;
     std::vector<CDemonActor *> threats_;
     std::vector<common::CVector3f> blocked_ends_;
-    mutable std::vector<std::pair<common::CVector3f, common::CVector3f>> tested_lines_;
+    std::vector<std::pair<common::CVector3f, common::CVector3f>> tested_lines_;
+    std::vector<ERayType> tested_ray_types_;
+    ERayType ray_type_ = ERayType::kBody;
     std::vector<std::string> camera_names_;
     int selected_camera_index_ = -1;
     std::vector<SCameraSwitch> camera_switches_;

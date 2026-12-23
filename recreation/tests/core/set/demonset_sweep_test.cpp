@@ -9,6 +9,7 @@
 #include "core/dtrace/dtrace.h"
 #include "core/set/demonset.h"
 #include "tests/mocks/core/geofile.h"
+#include "tests/mocks/core/raymodel.h"
 #include "tests/mocks/core/setfilefixture.h"
 #include "tests/mocks/core/testactor.h"
 
@@ -42,11 +43,6 @@ SGeoCube wallCube() {
                        .dominant_axis = 0}};
     return cube;
 }
-
-// A square from x 0 to 4 and y 0 to 4 at z 2, facing back along z.
-constexpr const char *kSquareModel = "/\n5\n;\n4,1,0,0,1\n;\n1\n;\n"
-                                     "0,0,512\n1024,0,512\n1024,1024,512\n0,1024,512\n"
-                                     ";\n0,4, 0,0,0, 1,0,0, 2,0,0, 3,0,0\n";
 
 // An actor met as its type says: a cylinder of radius 1 from its foot to 4 up, exactly by the
 // model given, or as its own shape, which meets the sweep where the test says.
@@ -134,6 +130,15 @@ TEST_F(CDemonSetSweepTest, AMeshActorIsMetByItsBoxesFaces) {
     EXPECT_FLOAT_EQ(sweep(8.0F, 12.0F, 5.0F, 0.0F), 0.2F);
     EXPECT_EQ(set_.getCollisionActor(), &box);
     expectPushedBack({.x = -1.0F});
+}
+
+// An actor is asked what it is met as by the ray the set was told of.
+TEST_F(CDemonSetSweepTest, AnActorIsAskedForTheSetsRayType) {
+    CTestActor asked(kTestBaseType);
+    place({{&asked, {.x = 14.0F, .z = 12.0F}}});
+    set_.setRayType(ERayType::kSight);
+    EXPECT_EQ(sweep(8.0F, 12.0F, 5.0F, 0.0F), kNothingMet);
+    EXPECT_EQ(asked.asked_ray_type, ERayType::kSight);
 }
 
 // Its box in reach of the sweep, but swept away from, it isn't met.

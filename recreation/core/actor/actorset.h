@@ -24,9 +24,12 @@ public:
     [[nodiscard]] virtual std::span<CWayPoint *const> getWaypoints() const = 0;
     // The actors heroes aim at.
     [[nodiscard]] virtual std::span<CDemonActor *const> getThreats() const = 0;
-    // Whether something stands between the two points.
+    // Whether something stands between the two points: the geometry, or an actor the set's rays
+    // meet, which is kept as the last collision's.
     [[nodiscard]] virtual bool testLineOcclusion(const common::CVector3f &start_pos,
-                                                 const common::CVector3f &end_pos) const = 0;
+                                                 const common::CVector3f &end_pos) = 0;
+    // What rays are cast for from now on, until init; a laser is fatal.
+    virtual void setRayType(ERayType ray_type) = 0;
     [[nodiscard]] virtual const IRayGeometry &getGeometry() const = 0;
     // Its voxels, which the path maps read the ground from.
     [[nodiscard]] virtual const IVoxelGeometry &getVoxels() const = 0;

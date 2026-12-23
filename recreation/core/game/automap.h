@@ -64,10 +64,12 @@ struct SAutomapControls {
     engine::SGamepadAxes axes{};
 };
 
-// What the automap screen is drawn for: the screen's size, and where the hero stands and which way
-// it faces; the hero, the set's actors and the mission's heroes, whom it marks, none without a
-// hero; and its text.
+// What the automap screen is drawn for: the set, the screen's size, and where the hero stands and
+// which way it faces; the hero, the set's actors and the mission's heroes, whom it marks, none
+// without a hero; and its text.
 struct SAutomapView {
+    // Whose lines of sight show the enemies.
+    IActorSet &set;
     int width = 0;
     int height = 0;
     common::CVector3f position{};
@@ -95,9 +97,9 @@ public:
     // The walls' lines, an edge at one height once whichever triangles have it; none without a
     // grid.
     [[nodiscard]] std::span<const SAutomapLine> getLines() const;
-    // The cubes within reach of the hero's position that the geometry lets the hero see, seen.
-    // Past the manifest's share of the walls seen, the map is complete, and stays so.
-    void reveal(const common::CVector3f &position);
+    // The cubes within reach of the hero's position that nothing in the set hides from the hero,
+    // seen. Past the manifest's share of the walls seen, the map is complete, and stays so.
+    void reveal(const common::CVector3f &position, IActorSet &set);
     // What has been seen: the geometry's name, the grid's size and whether the map is complete,
     // then the cubes in the grid's order as runs, alternately unseen and seen, unseen first, 20
     // to a line. None without a grid.
@@ -130,16 +132,18 @@ public:
     [[nodiscard]] std::span<const engine::SAutomapLegendItem> getLegend() const;
     // Whether the map shows the place: the cube it is in seen, or the map complete.
     [[nodiscard]] bool isSeen(const common::CVector3f &position) const;
-    // Whether, from the eye, nothing in the geometry hides a character standing there.
-    [[nodiscard]] bool isInSight(const common::CVector3f &eye, const common::CVector3f &feet) const;
+    // Whether, from the eye, nothing in the set hides a character standing there.
+    [[nodiscard]] bool isInSight(const common::CVector3f &eye, const common::CVector3f &feet,
+                                 IActorSet &set) const;
 
 private:
     [[nodiscard]] std::size_t getCubeIndex(const common::CVector3i &cube) const;
     // A cube not seen yet.
     void see(std::size_t index);
     void revealColumn(const common::CVector3f &eye, const common::CVector3i &centre,
-                      const common::CVector3i &offset);
-    [[nodiscard]] bool canSee(const common::CVector3f &eye, const common::CVector3i &cube) const;
+                      const common::CVector3i &offset, IActorSet &set);
+    [[nodiscard]] bool canSee(const common::CVector3f &eye, const common::CVector3i &cube,
+                              IActorSet &set) const;
     // The runs' cubes seen; false for a negative run.
     [[nodiscard]] bool loadRuns(std::span<const std::string> lines);
     void clearSeen();

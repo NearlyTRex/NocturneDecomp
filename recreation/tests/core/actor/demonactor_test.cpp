@@ -188,10 +188,11 @@ TEST(CDemonActor, PublicInterface) {
     static_assert(
         std::is_same_v<decltype(&CDemonActor::getWorldBoundingBox),
                        CBoundingBox3D (CDemonActor::*)(const SCollisionInfo &, ECollisionType)>);
-    static_assert(std::is_same_v<decltype(&CDemonActor::rayIntersect),
-                                 float (CDemonActor::*)(common::CVector3f *, common::CVector3f *,
-                                                        SActorRayHit *, SCollisionInfo *, int,
-                                                        CBoundingBox3D *)>);
+    static_assert(
+        std::is_same_v<decltype(&CDemonActor::rayIntersect),
+                       std::optional<SActorRayHit> (CDemonActor::*)(
+                           const common::CVector3f &, const common::CVector3f &,
+                           const CBoundingBox3D &, const SCollisionInfo &, ECollisionType, bool)>);
     static_assert(
         std::is_same_v<decltype(&CDemonActor::load),
                        void (CDemonActor::*)(common::CTextScanner &, const SActorArchiveOwners &)>);
@@ -793,14 +794,12 @@ TEST(CDemonActor, TheFunctionsNotPortedYetQuit) {
         {"testLineIntersection",
          [&] { static_cast<void>(actor.testLineIntersection(nullptr, nullptr, nullptr)); }},
         {"onLaserHit", [&] { actor.onLaserHit(nullptr); }},
-        {"customRayIntersect",
-         [&] { static_cast<void>(actor.customRayIntersect(nullptr, nullptr, nullptr)); }},
         {"customIntersectCylinderXZ", [&] { actor.customIntersectCylinderXZ(nullptr); }},
         {"customGetFloorHeight",
          [&] { static_cast<void>(actor.customGetFloorHeight(nullptr, 0.0F, nullptr)); }},
         {"calculateChecksum", [&] { actor.calculateChecksum(nullptr); }},
     };
-    EXPECT_EQ(calls.size(), 20U);
+    EXPECT_EQ(calls.size(), 19U);
     for (const auto &[name, call] : calls) {
         EXPECT_THAT(call, ThrowsMessage<common::CFatalError>(
                               StrEq("CDemonActor::" + std::string(name) + " is not ported yet")));

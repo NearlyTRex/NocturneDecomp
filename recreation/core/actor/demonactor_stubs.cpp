@@ -86,12 +86,6 @@ void CDemonActor::onLaserHit(SLaserInfo * /*laser_info*/) {
     notPorted("onLaserHit");
 }
 
-float CDemonActor::customRayIntersect(common::CVector3f * /*ray_origin*/,
-                                      common::CVector3f * /*ray_direction*/,
-                                      common::CVector3f * /*out_normal*/) {
-    notPorted("customRayIntersect");
-}
-
 void CDemonActor::customIntersectCylinderXZ(SIntersectXZCylinder * /*cylinder*/) {
     notPorted("customIntersectCylinderXZ");
 }

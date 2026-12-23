@@ -10,6 +10,7 @@
 #include "core/skeleton/pose.h"
 #include "core/skeleton/skeleton.h"
 
+#include <algorithm>
 #include <cstddef>
 #include <format>
 #include <span>
@@ -105,15 +106,19 @@ void CDeformableModelInstance::initializeFromModel(CDeformableModel &model) {
     updateAnimationAndTransforms();
 }
 
-// The original quit when it couldn't have the room, where this throws.
+// Room for the largest level, where the original kept the first's and overran it with a larger one
+// after. The original quit when it couldn't have the room, where this throws.
 // nocedit 0x0059deb0
 // bw1 0x00567450
 // bw2 0x00544db0
 // bw3 0x0054bfe0
 void CDeformableModelInstance::allocPointList() {
     free();
-    const std::span<const SLodMesh> meshes = getModelPtr()->getLodMeshes();
-    skinned_vertices_.assign(meshes.empty() ? 0 : meshes.front().vertices.size(), {});
+    std::size_t most_vertices = 0;
+    for (const SLodMesh &mesh : getModelPtr()->getLodMeshes()) {
+        most_vertices = std::max(most_vertices, mesh.vertices.size());
+    }
+    skinned_vertices_.assign(most_vertices, {});
     cached_skinned_lod_index_ = kNoSkinnedLod;
 }
 
