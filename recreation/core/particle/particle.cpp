@@ -16,8 +16,6 @@ namespace nocturne::core {
 namespace {
 
 constexpr float kLifetimeSeconds = 5.0F;
-// What it falls by, in units a second a second.
-constexpr double kGravity = -32.0;
 // Without a velocity it is thrown at this speed, from an eighth of a turn up to straight up.
 constexpr double kThrownSpeed = 10.0;
 constexpr float kLowestThrow = std::numbers::pi_v<float> / 4.0F;
@@ -139,7 +137,7 @@ void CParticle::meetGeometry(CActor &classes, const common::CVector3f &previous)
 // bw1 0x005326d0
 // bw2 0x00511370
 // bw3 0x0050a3b0
-void CParticle::render() {
+void CParticle::render(const SActorRenderOwners & /*owners*/) {
     common::displayErrorAndQuit("Base class shouldn't render");
 }
 

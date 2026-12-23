@@ -24,7 +24,8 @@ TEST(CBloodParticle, Constructors) {
 }
 
 TEST(CBloodParticle, PublicInterface) {
-    static_assert(std::is_same_v<decltype(&CBloodParticle::render), void (CBloodParticle::*)()>);
+    static_assert(std::is_same_v<decltype(&CBloodParticle::render),
+                                 void (CBloodParticle::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CBloodParticle::onCollision),
                                  bool (CBloodParticle::*)(const common::CVector3f &, CActor &)>);
     static_assert(std::is_same_v<

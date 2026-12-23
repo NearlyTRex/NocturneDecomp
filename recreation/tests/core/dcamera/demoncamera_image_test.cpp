@@ -2,6 +2,8 @@
 #include "common/random/watcomrandom.h"
 #include "core/dcamera/cameratables.h"
 #include "core/dcamera/demoncamera.h"
+#include "platform/projectedvertex.h"
+#include "platform/rendervertex.h"
 #include "tests/mocks/engine/demonrendererfixture.h"
 #include "tests/mocks/support/lzwstream.h"
 
@@ -65,6 +67,18 @@ std::string fogFile(std::string_view after_grid) {
 // The planes' values compressed as the original's .fog writer does.
 std::string compressedPlanes(const std::vector<std::uint8_t> &values) {
     return support::compressLzw(values, kFogDictionarySize, kFogValueBits);
+}
+
+platform::SRenderVertex pointAt(int x, int y) {
+    platform::SRenderVertex point;
+    point.projected_vertex = {.screen_x = x * 0x10000, .screen_y = y * 0x10000};
+    return point;
+}
+
+auto isColored(int red, int green, int blue) {
+    return ::testing::AllOf(::testing::Field(&platform::SRenderVertex::r, red),
+                            ::testing::Field(&platform::SRenderVertex::g, green),
+                            ::testing::Field(&platform::SRenderVertex::b, blue));
 }
 
 // A camera "cam" over a frame 640 wide, whose backdrop texture is in the art.
@@ -142,6 +156,45 @@ TEST_F(CDemonCameraImageTest, AtFullDepthTheColoursGoWhereTheScreensChannelsAre)
     givenFlatBackdrop(palette({{1, 1, 2, 3}}));
     camera_.loadImage("cam.raw");
     EXPECT_THAT(camera_.getFramebuffer(), Each(0x030201U));
+}
+
+// The colour is 0 to 0xff00 a channel.
+TEST_F(CDemonCameraImageTest, APointTakesTheBackdropsColourBehindIt) {
+    camera_.init(480);
+    givenFile("backdrop\\cam.ACT", palette({{1, 1, 2, 3}}));
+    givenFile("backdrop\\cam.raw",
+              image([](std::size_t x, std::size_t y) { return x == 639 && y == 479 ? 1 : 0; }));
+    camera_.loadImage("cam.raw");
+    platform::SRenderVertex point = pointAt(639, 479);
+    camera_.sampleFramebufferPixel(point);
+    EXPECT_THAT(point, isColored(0x100, 0x200, 0x300));
+    point = pointAt(638, 479);
+    camera_.sampleFramebufferPixel(point);
+    EXPECT_THAT(point, isColored(0, 0, 0));
+}
+
+TEST_F(CDemonCameraImageTest, AtFullDepthAPointsColourIsReadAsTheScreensChannelsAre) {
+    ON_CALL(screen_, getBitsPerPixel()).WillByDefault(Return(32));
+    channels_.red.bit_position = 0;
+    channels_.green.bit_position = 8;
+    channels_.blue.bit_position = 16;
+    camera_.init(480);
+    givenFlatBackdrop(palette({{1, 1, 2, 3}}));
+    camera_.loadImage("cam.raw");
+    platform::SRenderVertex point = pointAt(0, 0);
+    camera_.sampleFramebufferPixel(point);
+    EXPECT_THAT(point, isColored(0x100, 0x200, 0x300));
+}
+
+TEST_F(CDemonCameraImageTest, APointOffTheBackdropIsBlack) {
+    camera_.init(480);
+    givenFlatBackdrop(palette({{1, 1, 2, 3}}));
+    camera_.loadImage("cam.raw");
+    for (platform::SRenderVertex point : {pointAt(-1, 0), pointAt(640, 0), pointAt(0, 480)}) {
+        point.r = 5;
+        camera_.sampleFramebufferPixel(point);
+        EXPECT_THAT(point, isColored(0, 0, 0));
+    }
 }
 
 // Each of the four loses its channels' two low bits.

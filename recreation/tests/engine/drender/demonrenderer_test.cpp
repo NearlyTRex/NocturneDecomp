@@ -61,7 +61,7 @@ TEST(CDemonRenderer, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CDemonRenderer::renderVertexAlphaPoly),
                                  void (CDemonRenderer::*)(SMRGLPrimitivePoly *)>);
     static_assert(std::is_same_v<decltype(&CDemonRenderer::renderBlendedDirect),
-                                 void (CDemonRenderer::*)(platform::SMRGLHeaderPrimitive *)>);
+                                 void (CDemonRenderer::*)(const platform::SMRGLHeaderPrimitive &)>);
     static_assert(std::is_same_v<decltype(&CDemonRenderer::renderBlendedPoly),
                                  void (CDemonRenderer::*)(const platform::SMRGLPrimitiveQuad &)>);
     static_assert(std::is_same_v<decltype(&CDemonRenderer::renderOverlayDirect),
@@ -78,9 +78,8 @@ TEST(CDemonRenderer, PublicInterface) {
                                  void (CDemonRenderer::*)(const common::CVector3i &)>);
     static_assert(std::is_same_v<decltype(&CDemonRenderer::processCameraRelativeVertex),
                                  void (CDemonRenderer::*)(const common::CVector3f &)>);
-    static_assert(
-        std::is_same_v<decltype(&CDemonRenderer::applyDirectTransform),
-                       void (CDemonRenderer::*)(common::CVector3i *, common::CVector3i *)>);
+    static_assert(std::is_same_v<decltype(&CDemonRenderer::applyDirectTransform),
+                                 void (CDemonRenderer::*)(const common::CVector3i &)>);
     static_assert(std::is_same_v<decltype(&CDemonRenderer::applyScaledTransform),
                                  void (CDemonRenderer::*)(const common::CVector3f &,
                                                           const common::CVector3f *)>);
@@ -98,7 +97,7 @@ TEST(CDemonRenderer, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CDemonRenderer::getCameraOriginWorld),
                                  common::CVector3f *(CDemonRenderer::*)(common::CVector3f *)>);
     static_assert(std::is_same_v<decltype(&CDemonRenderer::getCameraRotationFixed),
-                                 common::CVector3i *(CDemonRenderer::*)(common::CVector3i *)>);
+                                 common::CVector3i (CDemonRenderer::*)() const>);
     static_assert(std::is_same_v<decltype(&CDemonRenderer::getCameraRotationRadians),
                                  common::CVector3f *(CDemonRenderer::*)(common::CVector3f *)>);
     static_assert(std::is_same_v<decltype(&CDemonRenderer::calculateProjectionFactor),
@@ -157,7 +156,7 @@ TEST(CDemonRenderer, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CDemonRenderer::captureTexture),
                                  void (CDemonRenderer::*)(platform::SMRGLTextureBasic &)>);
     static_assert(std::is_same_v<decltype(&CDemonRenderer::depthTest),
-                                 int (CDemonRenderer::*)(platform::SRenderVertex *)>);
+                                 bool (CDemonRenderer::*)(platform::SRenderVertex &)>);
 }
 
 // A polygon over buffer corners 1 to 3 whose plane faces away from the camera at the origin, or

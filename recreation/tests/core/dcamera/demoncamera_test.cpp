@@ -10,6 +10,7 @@
 #include "core/dstrender/dstrender.h"
 #include "core/rect.h"
 #include "engine/matrix/matrix.h"
+#include "platform/rendervertex.h"
 #include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/engine/demonrendererfixture.h"
 
@@ -108,6 +109,8 @@ TEST(CDemonCamera, PublicInterface) {
         std::is_same_v<decltype(&CDemonCamera::generateGammaPalette), void (CDemonCamera::*)(int)>);
     static_assert(std::is_same_v<decltype(&CDemonCamera::clearFramebufferAndWorkBuffers),
                                  void (CDemonCamera::*)(int)>);
+    static_assert(std::is_same_v<decltype(&CDemonCamera::sampleFramebufferPixel),
+                                 void (CDemonCamera::*)(platform::SRenderVertex &) const>);
     static_assert(std::is_same_v<decltype(&CDemonCamera::initCameraShake),
                                  void (CDemonCamera::*)(float, float, float, float)>);
     static_assert(std::is_same_v<decltype(&CDemonCamera::computeVisibleFrustumBounds),

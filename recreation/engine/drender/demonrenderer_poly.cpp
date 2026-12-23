@@ -228,6 +228,21 @@ void CDemonRenderer::renderVertexAlphaDirect(const platform::SMRGLHeaderPrimitiv
                     shadow_pass_ ? getShadowState() : getPerspectiveState(kVertexAlphaFlags));
 }
 
+// In the shadow pass only the depth is drawn, into the light's map.
+// nocedit 0x0048bcf0
+// nocturne 0x004602a0
+// bw1 0x00483050
+// bw2 0x0046ab50
+// bw3 0x0046c730
+void CDemonRenderer::renderBlendedDirect(const platform::SMRGLHeaderPrimitive &prim) {
+    if (!isFacing(prim.surface_normal) ||
+        areCornersWhollyPastASide(vertex_buffer_, prim.vertex_indices)) {
+        return;
+    }
+    clipAndFillPoly(prim.vertex_indices,
+                    shadow_pass_ ? getShadowState() : getPerspectiveState(kBlendedFlags));
+}
+
 // In the shadow pass only the depth is drawn, into the light's map, and the corners keep their
 // texture coordinates. While capturing the polygon is kept instead.
 // deferred: keeping the buffer's own texture coordinates while skip_uv_extraction is set, with

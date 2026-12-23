@@ -11,7 +11,7 @@ public:
     CPopcorn();
     ~CPopcorn() override;
 
-    void render() override;
+    void render(const SActorRenderOwners &owners) override;
     bool onCollision(const common::CVector3f &collision_normal, CActor &classes) override;
 };
 

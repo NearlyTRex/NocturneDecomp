@@ -378,6 +378,7 @@ private:
                           .filter_cache = filter_cache_,
                           .light_owners = light_owners_,
                           .weather = weather_,
+                          .fire = fire_effect_,
                           .game = game_,
                           .sky_dome = sky_dome_,
                           .events = events_,

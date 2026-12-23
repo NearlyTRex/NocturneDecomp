@@ -736,6 +736,10 @@ struct SSmoke {
 struct SBulletHoles {
     // On floors and ceilings too, as BW3's; the others' are left only in walls.
     bool on_level_ground = false;
+    // How solid they are, up to 0xffff: Nocturne's whole, BW1's to BW3's half.
+    int opacity = 0xffff;
+    // Those in the set take the colour of what is behind them, as Nocturne's; else white.
+    bool tinted_by_backdrop = true;
 
     bool operator==(const SBulletHoles &) const = default;
 };

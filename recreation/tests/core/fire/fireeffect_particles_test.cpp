@@ -1,3 +1,4 @@
+#include "common/error/fatalerror.h"
 #include "common/math/matrix3x3f.h"
 #include "common/math/vector3f.h"
 #include "common/random/watcomrandom.h"
@@ -20,6 +21,7 @@
 #include <gtest/gtest.h>
 
 #include <algorithm>
+#include <format>
 #include <optional>
 #include <string>
 #include <utility>
@@ -175,8 +177,28 @@ TEST_F(CFireEffectParticlesTest, ABulletInHardGroundInViewThrowsChipsAndSparks) 
         fire_.createBulletImpact(kInView, kWall, static_cast<int>(ground), nullptr);
         EXPECT_THAT(fire_.getSmoke(), SizeIs(8));
         EXPECT_THAT(fire_.getSparks(), SizeIs(8));
-        EXPECT_THAT(fire_.getSparks(), Each(Property(&CSpark::getSparkType, 0)));
+        EXPECT_THAT(fire_.getSparks(),
+                    Each(Property(&CSpark::getTexture, &fire_.getSparkTexture())));
         EXPECT_THAT(fire_.getBulletHoles(), SizeIs(1));
+    }
+}
+
+TEST_F(CFireEffectParticlesTest, ASparksTypeIsItsTexture) {
+    for (const auto &[type, texture] :
+         {std::pair{0, "SPARK.RAW"}, std::pair{1, "BLUSPARK.RAW"}, std::pair{2, "GRNSPARK.RAW"},
+          std::pair{3, "REDSPARK.RAW"}}) {
+        fire_.createSpark(kInView, common::CVector3f{}, kBurn, type);
+        EXPECT_EQ(fire_.getSparks().back().getTexture()->texture_name, texture);
+    }
+}
+
+TEST_F(CFireEffectParticlesTest, ASparkOfNoTypeThereIsIsFatal) {
+    for (const int type : {-1, 4}) {
+        const auto create = [this, type] {
+            fire_.createSpark(kInView, common::CVector3f{}, kBurn, type);
+        };
+        EXPECT_THAT(create, ::testing::ThrowsMessage<common::CFatalError>(StrEq(std::format(
+                                "CFireEffect::createSpark - no spark of type {}", type))));
     }
 }
 

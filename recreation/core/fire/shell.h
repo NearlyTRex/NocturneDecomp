@@ -27,7 +27,9 @@ public:
     CShell &operator=(CShell &&) = delete;
 
     void process(CActor &classes) override;
-    void render() override;
+    // Its model, in the lights' maps too; nothing once its time is up or while its middle is
+    // hidden.
+    void render(const SActorRenderOwners &owners) override;
     bool onCollision(const common::CVector3f &collision_normal, CActor &classes) override;
 
     // To last three seconds, its landing heard through the sounds. Its angles are in radians.

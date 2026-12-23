@@ -4,6 +4,7 @@
 #include "core/game/game.h"
 #include "core/particle/particle.h"
 #include "tests/mocks/common/vector3fequal.h"
+#include "tests/mocks/core/renderownersstandin.h"
 #include "tests/mocks/core/testclasses.h"
 
 #include <gmock/gmock.h>
@@ -35,7 +36,8 @@ TEST(CParticle, PublicInterface) {
                        void (CParticle::*)(const common::CVector3f &,
                                            const std::optional<common::CVector3f> &, CActor &)>);
     static_assert(std::is_same_v<decltype(&CParticle::process), void (CParticle::*)(CActor &)>);
-    static_assert(std::is_same_v<decltype(&CParticle::render), void (CParticle::*)()>);
+    static_assert(std::is_same_v<decltype(&CParticle::render),
+                                 void (CParticle::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CParticle::onCollision),
                                  bool (CParticle::*)(const common::CVector3f &, CActor &)>);
 }
@@ -147,9 +149,11 @@ TEST_F(CParticleTest, GeometryAtTheVeryEndOfItsStepIsntMet) {
 }
 
 TEST_F(CParticleTest, ItCantBeDrawnItself) {
+    const CRenderOwnersStandIn owners;
     CParticle particle;
-    EXPECT_THAT([&] { particle.render(); }, ::testing::ThrowsMessage<common::CFatalError>(
-                                                ::testing::StrEq("Base class shouldn't render")));
+    EXPECT_THAT([&] { particle.render(owners.get()); },
+                ::testing::ThrowsMessage<common::CFatalError>(
+                    ::testing::StrEq("Base class shouldn't render")));
 }
 
 } // namespace

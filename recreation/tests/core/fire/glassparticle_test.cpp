@@ -26,7 +26,8 @@ TEST(CGlassParticle, Constructors) {
 TEST(CGlassParticle, PublicInterface) {
     static_assert(
         std::is_same_v<decltype(&CGlassParticle::process), void (CGlassParticle::*)(CActor &)>);
-    static_assert(std::is_same_v<decltype(&CGlassParticle::render), void (CGlassParticle::*)()>);
+    static_assert(std::is_same_v<decltype(&CGlassParticle::render),
+                                 void (CGlassParticle::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CGlassParticle::onCollision),
                                  bool (CGlassParticle::*)(const common::CVector3f &, CActor &)>);
     static_assert(std::is_same_v<decltype(&CGlassParticle::init),

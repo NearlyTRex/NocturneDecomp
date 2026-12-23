@@ -3,10 +3,15 @@
 #include "common/math/vector3f.h"
 #include "common/text/ascii.h"
 #include "core/actor/actor.h"
+#include "core/actor/actorrenderowners.h"
 #include "core/actor/actorsounds.h"
-#include "core/actor/notported.h"
+#include "core/dcamera/demoncamera.h"
 #include "core/dmodel/keyframedmodel.h"
+#include "core/dmodel/keyframedmodelinstance.h"
+#include "core/fire/billboard.h"
 #include "core/game/game.h"
+#include "core/set/demonset.h"
+#include "engine/drender/demonrenderer.h"
 
 #include <algorithm>
 #include <numbers>
@@ -89,8 +94,30 @@ void CShell::process(CActor &classes) {
     euler_angles_.y = turn(euler_angles_.y, angular_velocity_.y);
 }
 
-void CShell::render() {
-    quitNotPorted("CShell", "render");
+// It is lit as a point, its box left empty.
+// nocedit 0x004c6200
+// nocturne 0x004896d0
+// bw1 0x004b4090
+// bw2 0x0049b6f0
+// bw3 0x004a09f0
+void CShell::render(const SActorRenderOwners &owners) {
+    if (!isAlive() || !isPointVisible(owners, getPosition())) {
+        return;
+    }
+    engine::CDemonRenderer &renderer = owners.renderer;
+    if (renderer.isShadowPass() == 0) {
+        common::CVector3f at = getPosition();
+        getSceneCamera(owners).setupPerspectiveAndFog(&at, nullptr);
+    }
+    owners.set.setLightingParameters(CDemonSet::SLightingReference{
+        .position = getPosition(),
+        .orientation = euler_angles_,
+        .box = {},
+        .rotation_matrix = {.m = {{{.x = 1.0F}, {.y = 1.0F}, {.z = 1.0F}}}}});
+    renderer.processCameraRelativeVertex(getPosition());
+    renderer.applyScaledTransform(euler_angles_, nullptr);
+    model_->prepareForRender(0, CKeyFramedModelInstance::kModelsOwnFlags, renderer, owners.set);
+    renderer.matrixPop();
 }
 
 // Its tumbling is a cosmetic draw, the enhanced game's (the decomp's NOCTURNE_AUTHENTIC_RNG).

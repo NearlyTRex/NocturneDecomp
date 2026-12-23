@@ -58,7 +58,7 @@ constexpr int kOmniLevelShift = 8;
 
 } // namespace
 
-// The original copied a missing matrix as none; every caller passes the actor's.
+// The original took a missing matrix, a shell's, as no turn; every caller passes one here.
 // nocedit 0x0056d380
 void CDemonSet::setLightingParameters(const std::optional<SLightingReference> &reference) {
     if (!reference) {
@@ -76,6 +76,10 @@ void CDemonSet::setLightingParametersFor(CDemonActor &actor) {
                                              .orientation = actor.getOrientation(),
                                              .box = box,
                                              .rotation_matrix = actor.getOrientationMatrix()});
+}
+
+void CDemonSet::setFullLight(bool full_light) {
+    lighting_quality_ = full_light ? ELightingQuality::kFull : ELightingQuality::kNormal;
 }
 
 void CDemonSet::setQuickLighting(bool quick_lighting) {

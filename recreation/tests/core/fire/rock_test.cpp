@@ -25,7 +25,8 @@ TEST(CRock, Constructors) {
 
 TEST(CRock, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CRock::process), void (CRock::*)(CActor &)>);
-    static_assert(std::is_same_v<decltype(&CRock::render), void (CRock::*)()>);
+    static_assert(
+        std::is_same_v<decltype(&CRock::render), void (CRock::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CRock::onCollision),
                                  bool (CRock::*)(const common::CVector3f &, CActor &)>);
     static_assert(std::is_same_v<

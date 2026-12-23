@@ -45,6 +45,7 @@ class IRawInput;
 class IScreenDevice;
 struct SAspect;
 struct SBaseManifest;
+struct SBulletHoles;
 struct SChosenGame;
 struct SClipRect;
 struct SColorChannels;

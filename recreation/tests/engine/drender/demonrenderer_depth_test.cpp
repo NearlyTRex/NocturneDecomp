@@ -172,6 +172,22 @@ TEST_F(CDemonRendererDepthTest, AProfiledPolygonBehindTheDepthsIsHidden) {
     EXPECT_FALSE(demon_renderer_.renderDepthProfiledDirect(cornersOneToThree()));
 }
 
+TEST_F(CDemonRendererDepthTest, APointIsHiddenBehindWhatIsDrawnNearer) {
+    depths_.fill(kNearer);
+    depth(3, 2) = kDepth;
+    SRenderVertex point = at(3, 2);
+    EXPECT_TRUE(demon_renderer_.depthTest(point));
+    EXPECT_EQ(point.projected_vertex.transformed_z, static_cast<int>(kDepth));
+    point = at(2, 3);
+    EXPECT_FALSE(demon_renderer_.depthTest(point));
+}
+
+TEST_F(CDemonRendererDepthTest, APointOffTheScreenIsHidden) {
+    for (SRenderVertex point : {at(-1, 0), at(8, 0), at(0, 8)}) {
+        EXPECT_FALSE(demon_renderer_.depthTest(point));
+    }
+}
+
 // Only the even rows' even pixels are tested.
 TEST_F(CDemonRendererDepthTest, AProfiledPolygonTestsEveryOtherPixelOfEveryOtherRow) {
     depths_.fill(kNearer);

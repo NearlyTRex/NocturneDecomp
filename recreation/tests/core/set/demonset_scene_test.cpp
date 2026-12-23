@@ -15,6 +15,7 @@
 #include "core/dlight/lightglow.h"
 #include "core/dlight/lightmappixel.h"
 #include "core/dtrace/demonraytrace.h"
+#include "core/fire/fireeffect.h"
 #include "core/game/game.h"
 #include "core/rect.h"
 #include "core/set/demonset.h"
@@ -499,6 +500,30 @@ TEST_F(CDemonSetDynamicLightTest, EachDynamicLightHasTheActorsDrawnIntoItsMap) {
     drawn_in_.clear();
     set_.renderStaticLights();
     EXPECT_EQ(drawn_in_, std::vector<const CDemonCamera *>{&master(0)});
+}
+
+// A shell is looked for in each light's map once the actors are in it: its place goes to the
+// first vertex.
+TEST_F(CDemonSetDynamicLightTest, TheFireIsDrawnIntoEachLightsMapAfterTheActors) {
+    set_.setCameraView(0);
+    set_.addDynamicLight(flashlight());
+    constexpr int kUntouched = 0x12345678;
+    int &first = vertex_buffer_[0].projected_vertex.transformed_z;
+    drawing_.onRenderOpaque([&first] {
+        first = kUntouched;
+        return 1;
+    });
+    set_.renderStaticLights();
+    EXPECT_EQ(first, kUntouched);
+    set_parts_.fire->createShell({.x = 100.0F, .y = 100.0F, .z = 100.0F}, {}, {},
+                                 set_parts_.classes.getKeyFramedModel());
+    flashlight().setLightEnabled(false);
+    set_.renderStaticLights();
+    EXPECT_NE(first, kUntouched);
+    flashlight().setLightEnabled(true);
+    master(0).setLightEnabled(false);
+    set_.renderStaticLights();
+    EXPECT_NE(first, kUntouched);
 }
 
 // With a dynamic light added, an actor due only in its pass is listed.

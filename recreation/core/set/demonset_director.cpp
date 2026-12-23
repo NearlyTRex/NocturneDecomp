@@ -3,6 +3,7 @@
 #include "common/math/fixed.h"
 #include "common/math/vector3f.h"
 #include "common/math/vector3i.h"
+#include "core/actor/actorrenderowners.h"
 #include "core/actor/demonactor.h"
 #include "core/box/boundingbox3d.h"
 #include "core/dcamera/cameratables.h"
@@ -10,6 +11,7 @@
 #include "core/dlight/demonlight.h"
 #include "core/dlight/dlight.h"
 #include "core/dskybox/dskybox.h"
+#include "core/fire/fireeffect.h"
 #include "core/game/game.h"
 #include "core/location.h"
 #include "core/set/demonset.h"
@@ -336,8 +338,9 @@ float CDemonSet::calculateActorVisibility(std::size_t camera_index, const CDemon
 // into and its map takes back, before its light is precomputed; once the lit frame is drawn,
 // the actors are drawn into the spotlights' maps. Retail has no panning camera, for which the
 // original left the lights unprecomputed.
-// deferred: the gore and fire decals in the lit frame, with CGore::renderDecals,
-//   CFireEffect::renderDecals and their decal pools' writers
+// The fire's decals go into the lit frame after the actors, all of them.
+// deferred: the gore's decals before the fire's, with CGore::renderDecals and its decal pools'
+//   writers
 // deferred: checking the camera's or the set's reverb preset, with CSound::setReverbPreset (the
 //   preset's EAX volume, decay time and damping went only to DirectSound)
 // deferred: the weather's origin and turn at the camera, with CWeather::setOriginAndRotation's
@@ -421,6 +424,7 @@ void CDemonSet::setCameraView(int index) {
         owners_.sky_dome.renderSkyDome(sky_texture_name_, sky_brightness_);
     }
     renderBackgroundActors(1);
+    owners_.fire.renderDecals(getActorRenderOwners(), true);
     if (!water.getWaveAnimationEnabled()) {
         water.render(0, getWaterOwners());
     }

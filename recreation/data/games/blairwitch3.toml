@@ -288,9 +288,11 @@ torch_sound = "env-torch.wav"
 [features.smoke]
 opacity = 0x4000
 
-# Bullets leave holes in floors and ceilings as well as walls
+# Bullets leave holes in floors and ceilings as well as walls, half see-through
 [features.bullet_holes]
 on_level_ground = true
+opacity = 0x8000
+tinted_by_backdrop = false
 
 # ==================================================================================================
 # sets: what each set is in the game's terms, by its file's stem; default for the sets without

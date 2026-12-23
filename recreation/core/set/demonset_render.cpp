@@ -7,6 +7,7 @@
 #include "core/dcube/cubedrawowners.h"
 #include "core/dlight/demonlight.h"
 #include "core/dtrace/demonraytrace.h"
+#include "core/fire/fireeffect.h"
 #include "core/game/game.h"
 #include "core/ground/ground.h"
 #include "core/inv/inventory.h"
@@ -56,10 +57,9 @@ void markPass(CDemonActor &actor, std::uint32_t pass, bool drew) {
 // First each dynamic light that is on has its map cleared outside its circle and, while it is
 // antialiased, the set's geometry out to its reach, the actors' backgrounds and every actor
 // drawn into it; its reach is put back after.
-// deferred: the gore's particles and the fire's effects drawn into each antialiased dynamic
-//   light's map, with CGore::renderParticles and CFireEffect::render
-// deferred: the gore's particles and the fire's effects drawn into each spotlight's map, with
-//   CGore::renderParticles and CFireEffect::render
+// The fire's effects go into each antialiased dynamic light's map and each spotlight's, after
+// the actors.
+// deferred: the gore's particles drawn into those maps before them, with CGore::renderParticles
 // deferred: the time it took, printed while profiling, with processHotkeys' profile mode
 // deferred: each actor drawn again into a dynamic light's map through each mirror glass, with
 //   setupMirrorRendering and restoreCameraAfterMirror (no mirror is drawn anywhere yet)
@@ -85,6 +85,7 @@ void CDemonSet::renderStaticLights() {
                 static_cast<void>(actor->renderOpaque(render_owners));
                 owners_.renderer.enableFaceCapture(true);
             }
+            owners_.fire.render(render_owners);
         }
         light.endScene(1);
         light.setMaxDistance(reach);
@@ -107,6 +108,7 @@ void CDemonSet::renderStaticLights() {
             }
             owners_.renderer.enableFaceCapture(true);
         }
+        owners_.fire.render(render_owners);
         tables.shadow_light = nullptr;
         light.endScene(0);
     }
@@ -152,14 +154,14 @@ void CDemonSet::renderBackgroundActors(int layer_flag) {
 //   camera's put back after it, with setupMirrorRendering and restoreCameraAfterMirror; no
 //   mirror reflection is drawn anywhere yet
 // Waving water is drawn over the frame between the opaque and the tinted actors, a set's moving
-// ground after them, and still water into the backdrop.
-// deferred: the gore's particles and the fire's effects, in each mirror too, and the weather's
-//   particles, with CGore::renderParticles, CFireEffect::render and CWeather::renderParticles
+// ground after them, then the fire's effects; the fire's new decals and then still water go into
+// the backdrop.
+// deferred: the gore's particles before the fire's effects, in each mirror too, and the weather's
+//   after them, with CGore::renderParticles and CWeather::renderParticles
 // deferred: each dynamic light's bloom, and after the backgrounds its glow sprites, fogged at the
 //   light, in each mirror too, with renderLightBloomQuad and renderLightGlowSprites
-// deferred: the gore's and the fire's decals before the still water, and each glass's backdrop
-//   after it, drawn into the camera's frame, with CGore::renderDecals, CFireEffect::renderDecals
-//   and CGlass
+// deferred: the gore's decals before the fire's, and each glass's backdrop after the still water,
+//   drawn into the camera's frame, with CGore::renderDecals and CGlass
 // The item panels go over the scene last; the original drew them for the local hero outside the
 // editor, which the game checks.
 // The spotlights' maps get their master depths back where the actors were drawn into them.
@@ -210,7 +212,10 @@ void CDemonSet::renderScene(const SSceneInventory *local_inventory) {
     if (has_terrain_) {
         owners_.terrain.render(0, getGroundDrawOwners());
     }
+    const SActorRenderOwners render_owners = getActorRenderOwners();
+    owners_.fire.render(render_owners);
     camera.beginBackgroundScene();
+    owners_.fire.renderDecals(render_owners, false);
     if (!water.getWaveAnimationEnabled()) {
         water.render(0, getWaterOwners());
     }

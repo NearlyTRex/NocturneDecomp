@@ -68,7 +68,8 @@ public:
     // and blends the buffer's corners by their own colour and alpha.
     void renderVertexAlphaDirect(const platform::SMRGLHeaderPrimitive &prim);
     void renderVertexAlphaPoly(SMRGLPrimitivePoly *poly);
-    void renderBlendedDirect(platform::SMRGLHeaderPrimitive *prim);
+    // As renderBlendedPoly, for the buffer's corners as they are.
+    void renderBlendedDirect(const platform::SMRGLHeaderPrimitive &prim);
     // Blends against the screen by the render alpha, lit by its corners' colours, testing the
     // depth but not writing it; skips a polygon wholly past a side of the view.
     void renderBlendedPoly(const platform::SMRGLPrimitiveQuad &poly);
@@ -84,7 +85,8 @@ public:
     // Puts the camera relative to a point in 24.8.
     void copyAndTransform3DPoint(const common::CVector3i &point);
     void processCameraRelativeVertex(const common::CVector3f &world_position);
-    void applyDirectTransform(common::CVector3i *position, common::CVector3i *rotation);
+    // Pushes a turn by the fixed-point angles, as getCameraRotationFixed gives them.
+    void applyDirectTransform(const common::CVector3i &angles);
     // Pushes a turn by the angles in radians, then a move by the translation if there is one.
     void applyScaledTransform(const common::CVector3f &euler_angles,
                               const common::CVector3f *translation);
@@ -107,7 +109,8 @@ public:
     void setLightDirection(const common::CVector3i &direction);
     [[nodiscard]] common::CVector3i getCameraOriginFixed() const;
     common::CVector3f *getCameraOriginWorld(common::CVector3f *output);
-    common::CVector3i *getCameraRotationFixed(common::CVector3i *output);
+    // The camera's pitch, roll and yaw, 65536 to a turn.
+    [[nodiscard]] common::CVector3i getCameraRotationFixed() const;
     common::CVector3f *getCameraRotationRadians(common::CVector3f *output);
     float calculateProjectionFactor();
     // Draws into the rectangle as its own 3D window until the matching pop.
@@ -179,7 +182,9 @@ public:
     // Makes the texture current again and hands the hardware renderer it with this palette, as
     // just loaded.
     void updateTexture(platform::SMRGLTextureBasic &texture, std::span<std::uint8_t> palette);
-    int depthTest(platform::SRenderVertex *vertex_ptr);
+    // Whether the projected point is on the screen with nothing drawn in front of it; outside the
+    // shadow pass its depth becomes its reciprocal depth.
+    [[nodiscard]] bool depthTest(platform::SRenderVertex &vertex);
 
 private:
     enum class ETextureCapture : std::uint8_t { Off, FarthestFirst, NearestFirst };

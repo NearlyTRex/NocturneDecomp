@@ -1,3 +1,4 @@
+#include "common/error/error.h"
 #include "common/math/vector3f.h"
 #include "core/actor/actor.h"
 #include "core/actor/actorsounds.h"
@@ -15,10 +16,12 @@
 #include "engine/package/gamecontent.h"
 
 #include <algorithm>
+#include <cstddef>
 #include <format>
 #include <optional>
 #include <span>
 #include <string>
+#include <utility>
 
 namespace nocturne::core {
 namespace {
@@ -146,7 +149,9 @@ void CFireEffect::createSmokeParticle(const common::CVector3f &position, float d
 }
 
 // How bright it is lit is a cosmetic draw, the enhanced game's (the decomp's
-// NOCTURNE_AUTHENTIC_RNG).
+// NOCTURNE_AUTHENTIC_RNG). A type past the last, which nothing makes, is fatal here; the original
+// drew it with whatever texture was left.
+// deferred: BW3's types 4 to 6, with its rings and storms
 // nocedit 0x004c79d0
 // nocturne 0x0048ae90
 // bw1 0x004b59e0
@@ -155,9 +160,13 @@ void CFireEffect::createSmokeParticle(const common::CVector3f &position, float d
 void CFireEffect::createSpark(const common::CVector3f &position,
                               const std::optional<common::CVector3f> &velocity,
                               const SSparkBurn &burn, int spark_type) {
+    if (spark_type < 0 || std::cmp_greater_equal(spark_type, spark_textures_.size())) {
+        common::displayErrorAndQuit(
+            std::format("CFireEffect::createSpark - no spark of type {}", spark_type));
+    }
     CSpark &spark = sparks_.take();
     spark.setup(position, velocity, owners_.actor);
-    spark.light(burn, spark_type, owners_.actor);
+    spark.light(burn, spark_textures_.at(static_cast<std::size_t>(spark_type)), owners_.actor);
 }
 
 // nocedit 0x004c7a60
@@ -207,10 +216,8 @@ void CFireEffect::createBulletImpact(const common::CVector3f &impact_pos,
 bool CFireEffect::takesBulletHole(const common::CVector3f &impact_pos,
                                   const common::CVector3f &surface_normal,
                                   CDemonActor *hit_actor) const {
-    const engine::SBulletHoles holes =
-        owners_.actor.getGame().getContent().bullet_holes.value_or(engine::SBulletHoles{});
     const bool level = surface_normal.y >= kLevelNormal || surface_normal.y <= -kLevelNormal;
-    if (level && !holes.on_level_ground) {
+    if (level && !getBulletHoleLook().on_level_ground) {
         return false;
     }
     if (hit_actor != nullptr && hit_actor->allowBulletHoles() == 0) {

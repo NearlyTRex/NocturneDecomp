@@ -68,7 +68,8 @@ SGameContent fullContent() {
     content.flashlight = SFlashlight{.options = false};
     content.flame = SFlame{.torch_sound = "env \"torch\".wav"};
     content.smoke = SSmoke{.opacity = 0x4000};
-    content.bullet_holes = SBulletHoles{.on_level_ground = true};
+    content.bullet_holes =
+        SBulletHoles{.on_level_ground = true, .opacity = 0x8000, .tinted_by_backdrop = false};
     content.difficulty = SDifficulty{.options = true};
     content.script = SScriptRun{.steps_per_frame = 1551};
     content.death = SDeath{.fades = false};
@@ -584,6 +585,10 @@ INSTANTIATE_TEST_SUITE_P(
         SBadCase{"[features.bullet_holes]\nsize = 1",
                  "features: bullet_holes: size: not a key this file takes"},
         SBadCase{"[features.bullet_holes]", "features: bullet_holes: on_level_ground: missing"},
+        SBadCase{"[features.bullet_holes]\non_level_ground = true",
+                 "features: bullet_holes: opacity: missing"},
+        SBadCase{"[features.bullet_holes]\non_level_ground = true\nopacity = 0xffff",
+                 "features: bullet_holes: tinted_by_backdrop: missing"},
         SBadCase{"[features.difficulty]\nlines = 1",
                  "features: difficulty: lines: not a key this file takes"},
         SBadCase{"[features.difficulty]", "features: difficulty: options: missing"},

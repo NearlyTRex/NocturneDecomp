@@ -156,6 +156,25 @@ TEST_F(CDemonRendererPolyTest, AVertexAlphaPolygonBlendsByItsCorners) {
     EXPECT_EQ(hardware_flags_, std::vector<int>{kVertexAlphaFlags});
 }
 
+TEST_F(CDemonRendererPolyTest, ADirectBlendedPolygonDrawsTheBuffersCornersAsTheyAre) {
+    startRenderer();
+    vertex_buffer_[2].u = 7;
+    demon_renderer_.renderBlendedDirect({.surface_normal = {}, .vertex_indices = {1, 2, 3}});
+    EXPECT_EQ(vertex_buffer_[2].u, 7);
+    EXPECT_EQ(hardware_flags_, std::vector<int>{kBlendedFlags});
+}
+
+TEST_F(CDemonRendererPolyTest, ADirectBlendedPolygonFacingAwayOrPastASideIsSkipped) {
+    startRenderer();
+    demon_renderer_.renderBlendedDirect(
+        {.surface_normal = {.a = 1, .d = 1}, .vertex_indices = {1, 2, 3}});
+    for (std::size_t corner = 1; corner <= 3; ++corner) {
+        vertex_buffer_[corner].projected_vertex.screen_x = platform::SProjectedVertex::kClipLeft;
+    }
+    demon_renderer_.renderBlendedDirect({.surface_normal = {}, .vertex_indices = {1, 2, 3}});
+    EXPECT_TRUE(hardware_flags_.empty());
+}
+
 TEST_F(CDemonRendererPolyTest, AVertexAlphaPolygonFacingAwayOrPastASideIsSkipped) {
     startRenderer();
     demon_renderer_.renderVertexAlphaDirect(

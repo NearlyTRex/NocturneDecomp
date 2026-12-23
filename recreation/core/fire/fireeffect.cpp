@@ -17,6 +17,11 @@ namespace {
 
 // The number in the first gun flame frame's name, fr46190.raw; the rest count on from it.
 constexpr int kFirstGunFlameFrame = 190;
+// The same of the smoke's, SPFB0050.RAW.
+constexpr std::size_t kFirstSmokeFrame = 50;
+// The spark types loaded with the rest.
+constexpr std::size_t kPlainSpark = 0;
+constexpr std::size_t kBlueSpark = 1;
 // The craters a save holds, used or not, and the version of their state.
 constexpr int kCraterCount = 20;
 constexpr int kCraterVersion = 1;
@@ -45,14 +50,18 @@ CFireEffect::CFireEffect(const SFireEffectOwners &owners)
     for (std::size_t bolt = 0; bolt < lightning_bolt_textures_.size(); ++bolt) {
         lightning_bolt_textures_.at(bolt).texture_name = std::format("BOLT{}.RAW", bolt + 1);
     }
+    for (std::size_t frame = 0; frame < smoke_textures_.size(); ++frame) {
+        smoke_textures_.at(frame).texture_name =
+            std::format("SPFB{:04}.RAW", kFirstSmokeFrame + frame);
+    }
 }
 
 // Each model is fatal when it can't be found.
 // nocedit 0x004c7ab0
 void CFireEffect::loadAssets() {
     owners_.renderer.captureTexture(black_hole_texture_);
-    owners_.renderer.captureTexture(spark_texture_);
-    owners_.renderer.captureTexture(blue_spark_texture_);
+    owners_.renderer.captureTexture(spark_textures_.at(kPlainSpark));
+    owners_.renderer.captureTexture(spark_textures_.at(kBlueSpark));
     loadStakeAssets();
     loadFireBallAssets();
     loadRockAssets();
@@ -152,11 +161,11 @@ const platform::SMRGLTextureBasic &CFireEffect::getBlackHoleTexture() const {
 }
 
 const platform::SMRGLTextureBasic &CFireEffect::getSparkTexture() const {
-    return spark_texture_;
+    return spark_textures_.at(kPlainSpark);
 }
 
 const platform::SMRGLTextureBasic &CFireEffect::getBlueSparkTexture() const {
-    return blue_spark_texture_;
+    return spark_textures_.at(kBlueSpark);
 }
 
 std::span<const platform::SMRGLTextureBasic> CFireEffect::getGunFlameTextures() const {

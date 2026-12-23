@@ -8,6 +8,7 @@
 #include "core/dcamera/demoncamera.h"
 #include "core/dskybox/dskybox.h"
 #include "core/dtrace/demonraytrace.h"
+#include "core/fire/fireeffect.h"
 #include "core/game/game.h"
 #include "core/location.h"
 #include "core/rect.h"
@@ -535,6 +536,38 @@ TEST_F(CDemonSetFrameTest, EachActorStartsWithFaceCaptureOn) {
     });
     set_.renderScene();
     EXPECT_TRUE(near_capturing);
+}
+
+// A shell is looked for in the scene once the actors are in it: its place goes to the first
+// vertex.
+TEST_F(CDemonSetFrameTest, TheFireIsDrawnAfterTheActors) {
+    constexpr int kUntouched = 0x12345678;
+    int &first = vertex_buffer_[0].projected_vertex.transformed_z;
+    near_.setTransparent(true);
+    near_.onRenderTransparent([&first] {
+        first = kUntouched;
+        return 1;
+    });
+    set_.renderScene();
+    EXPECT_EQ(first, kUntouched);
+    set_parts_.fire->createShell({.z = 100.0F}, {}, {}, set_parts_.classes.getKeyFramedModel());
+    set_.renderScene();
+    EXPECT_NE(first, kUntouched);
+}
+
+// A hole goes into the backdrop shown in the next scene, and into each camera's as it is shown.
+TEST_F(CDemonSetFrameTest, TheHolesGoIntoTheBackdrop) {
+    for (const char *name : {"art\\BHOLE.RAW", "art\\SPFB0050.RAW"}) {
+        givenFile(name, std::string(std::size_t{256} * 256, '\0'));
+    }
+    CFireEffect &fire = *set_parts_.fire;
+    fire.createBulletImpact({.z = 100.0F}, {.x = 1.0F}, 0, nullptr);
+    ASSERT_FALSE(fire.getBulletHoles().front().isInBackdrop());
+    set_.renderScene();
+    EXPECT_TRUE(fire.getBulletHoles().front().isInBackdrop());
+    fire.createBulletImpact({.z = 200.0F}, {.x = 1.0F}, 0, nullptr);
+    showTheCamera();
+    EXPECT_TRUE(fire.getBulletHoles().back().isInBackdrop());
 }
 
 // The scene keeps the camera's buffers, so what its actors draw marks the camera, and the next

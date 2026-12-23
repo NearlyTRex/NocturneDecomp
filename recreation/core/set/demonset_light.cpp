@@ -263,8 +263,8 @@ void CDemonSet::pushScreenBoundsToCamera(int vertex_count) const {
 // The original used the polygons' planes as scratch space for the face normals, as floats.
 // Nothing reads them as planes: every caller draws them with plane culling off or zeroes them.
 // Nothing sets the original's third quality mode, which lit by full light and the flat colour.
-// deferred: the quality modes the actors set, the flat colour alone for CGargoyle::renderOpaque
-//   and full light for CMuzzleFlash::render, with those renders and a flat colour mode
+// deferred: the flat colour alone for CGargoyle::renderOpaque, with that render and a flat colour
+//   mode
 // deferred: the cached mirror colour, with cacheMirrorLighting
 // deferred: skipping small normals' normalisation while skip_normal_normalization is set, with
 //   CSvetlana::renderOpaque

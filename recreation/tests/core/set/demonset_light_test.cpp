@@ -197,6 +197,16 @@ TEST_F(CDemonSetLightTest, GivenNormalsEachVertexIsLitByItsOwn) {
     EXPECT_EQ(vertex_buffer_[1].r, 0);
 }
 
+TEST_F(CDemonSetLightTest, InFullLightEachVertexIsWhiteWhateverItFaces) {
+    const std::vector<CVector3i> normals{{.z = -kOne}};
+    set_.setFullLight(true);
+    set_.lightVerticies(1, {}, normals);
+    EXPECT_EQ(vertex_buffer_[0].r, 0xffff);
+    set_.setFullLight(false);
+    set_.lightVerticies(1, {}, normals);
+    EXPECT_EQ(vertex_buffer_[0].r, 0);
+}
+
 // The shadow pass draws only depths, so the colours stay as they were.
 TEST_F(CDemonSetLightTest, TheShadowPassLeavesTheColoursAlone) {
     const std::vector<CVector3i> normals{{.z = kOne}};

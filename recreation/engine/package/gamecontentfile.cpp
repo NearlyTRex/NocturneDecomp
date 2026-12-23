@@ -3408,14 +3408,28 @@ TomlResult<SSmoke> readSmoke(const toml::table &table) {
 
 TomlResult<SBulletHoles> readBulletHoles(const toml::table &table) {
     constexpr std::string_view kWhere = "bullet_holes: ";
-    if (TomlResult<void> keys = rejectUnknownKeys(table, kWhere, {"on_level_ground"}); !keys) {
+    if (TomlResult<void> keys =
+            rejectUnknownKeys(table, kWhere, {"on_level_ground", "opacity", "tinted_by_backdrop"});
+        !keys) {
         return std::unexpected(keys.error());
     }
     const TomlResult<bool> level = readRequiredBoolean(table, kWhere, "on_level_ground");
     if (!level) {
         return std::unexpected(level.error());
     }
-    return SBulletHoles{.on_level_ground = *level};
+    SBulletHoles holes{.on_level_ground = *level};
+    if (TomlResult<void> read = readIntegers(
+            table, kWhere,
+            {{.key = "opacity", .field = &holes.opacity, .low = 0, .high = kWholeOpacity}});
+        !read) {
+        return std::unexpected(read.error());
+    }
+    const TomlResult<bool> tinted = readRequiredBoolean(table, kWhere, "tinted_by_backdrop");
+    if (!tinted) {
+        return std::unexpected(tinted.error());
+    }
+    holes.tinted_by_backdrop = *tinted;
+    return holes;
 }
 
 TomlResult<SChapterTitle> readChapterTitle(const toml::table &table) {
@@ -5097,8 +5111,9 @@ std::string formatFeatures(const SGameContent &content) {
         text += std::format("\n[features.smoke]\nopacity = 0x{:x}\n", smoke->opacity);
     }
     if (const std::optional<SBulletHoles> &holes = content.bullet_holes) {
-        text += std::format("\n[features.bullet_holes]\non_level_ground = {}\n",
-                            holes->on_level_ground);
+        text += std::format("\n[features.bullet_holes]\non_level_ground = {}\nopacity = 0x{:x}\n"
+                            "tinted_by_backdrop = {}\n",
+                            holes->on_level_ground, holes->opacity, holes->tinted_by_backdrop);
     }
     return text;
 }

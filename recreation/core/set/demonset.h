@@ -80,6 +80,8 @@ struct SDemonSetOwners {
     // What the scene's master lights are made with.
     SDemonLightOwners light_owners;
     CWeather &weather;
+    // The shots, smoke and sparks drawn with each scene.
+    CFireEffect &fire;
     // Whose frame time the virtual director counts its holds down by.
     const CGame &game;
     CSkyDome &sky_dome;
@@ -171,6 +173,8 @@ public:
     // The spatial lights are gathered again, the next time a point is lit, for what is lit next:
     // those whose light reaches its box, or with none every light the camera sees.
     void setLightingParameters(const std::optional<SLightingReference> &reference);
+    // While on, models are drawn white, whatever lights reach them, and without fog.
+    void setFullLight(bool full_light);
     int calculateSpatialLighting(const common::CVector3i &world_position,
                                  const std::optional<common::CVector3i> &surface_normal) override;
     // The renderer's vertex at the start index lit at the point, and the count less one after it
@@ -420,8 +424,8 @@ public:
     [[nodiscard]] std::span<const std::unique_ptr<CDemonLight>> getMasterLights() const;
 
 private:
-    // How lightVerticies lights while setCameraView draws the actors into the backdrop: as the
-    // lights say, or white.
+    // How lightVerticies lights: as the lights say, or white, as while setCameraView draws the
+    // actors into the backdrop.
     enum class ELightingQuality : std::uint8_t { kNormal, kFull };
     // When the spatial lights are next gathered: not until what is lit changes, for every light
     // the camera sees, or for the lighting reference.

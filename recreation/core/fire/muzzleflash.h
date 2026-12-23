@@ -15,7 +15,9 @@ public:
               IActorSet &set);
     // A frame on. The smoke is made as its last frame begins.
     void process(IFireEffects &effects);
-    void render();
+    // In its first frame, three of the model crossed about the barrel, turned and lit at random.
+    void render(const SActorRenderOwners &owners, CKeyFramedModelInstance &model,
+                CActor &classes) const;
     // Without the smoke.
     void putOut();
 

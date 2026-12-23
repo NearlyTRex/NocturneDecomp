@@ -4,6 +4,7 @@
 #include "engine/drender/demonrenderer.h"
 #include "engine/drender/drender.h"
 #include "engine/polygonstate.h"
+#include "engine/prim/prim.h"
 #include "engine/scanlinespan.h"
 #include "engine/screendevice.h"
 #include "engine/softwareedge.h"
@@ -12,7 +13,10 @@
 #include "engine/texture/currenttexture.h"
 #include "platform/mrglheaderprimitive.h"
 #include "platform/mrglprimitivequad.h"
+#include "platform/projectedvertex.h"
+#include "platform/rendervertex.h"
 
+#include <bit>
 #include <cstddef>
 #include <cstdint>
 #include <span>
@@ -20,6 +24,9 @@
 
 namespace nocturne::engine {
 namespace {
+
+// A projected point's place on the screen is in 16.16.
+constexpr int kScreenFractionBits = 16;
 
 // A 32-bit row's depths from the row's first pixel.
 std::uint32_t *getDepthRow(IScreenDevice &screen, int scanline_y, int left_x) {
@@ -297,6 +304,32 @@ bool CDemonRenderer::renderDepthProfiledDirect(const platform::SMRGLHeaderPrimit
     }
     special_.setRenderedTriangleCount(rendered_triangles);
     return pixels.counted >= pixels.budget;
+}
+
+// In the shadow pass the original read two of the light's 16-bit depths as one (the decomp's
+// NOCTURNE_AUTHENTIC_SHADOW_DEPTH_READ) and kept the points behind what was drawn, not those in
+// front. A point can round to the pixel past the view's edge, where the original read past it.
+// nocedit 0x0048dc50
+// nocturne 0x00461f80
+// bw1 0x00484fd0
+// bw2 0x0046cad0
+// bw3 0x0046e6b0
+bool CDemonRenderer::depthTest(platform::SRenderVertex &vertex) {
+    const platform::SProjectedVertex &point = vertex.projected_vertex;
+    if (point.screen_x < 0) {
+        return false;
+    }
+    const int x = point.screen_x >> kScreenFractionBits;
+    const int y = point.screen_y >> kScreenFractionBits;
+    const SClipRect view = two_d_.getClipRect();
+    if (x > view.right || y > view.bottom) {
+        return false;
+    }
+    if (shadow_pass_) {
+        return std::cmp_less_equal(point.transformed_z, *getShadowRow(screen_, y, x));
+    }
+    replaceWWithDepth(std::span(&vertex, 1));
+    return point.transformed_z >= std::bit_cast<std::int32_t>(*getDepthRow(screen_, y, x));
 }
 
 } // namespace nocturne::engine

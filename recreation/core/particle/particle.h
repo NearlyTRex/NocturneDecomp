@@ -24,7 +24,7 @@ public:
                        const std::optional<common::CVector3f> &velocity, CActor &classes);
     // Moved on by the game's frame.
     virtual void process(CActor &classes);
-    virtual void render();
+    virtual void render(const SActorRenderOwners &owners);
     // As it meets geometry facing along the normal: whether it ends there, else it bounces.
     virtual bool onCollision(const common::CVector3f &collision_normal, CActor &classes);
 
@@ -37,6 +37,9 @@ public:
     void setLifetime(float seconds);
 
 protected:
+    // What it falls by, in units a second a second.
+    static constexpr double kGravity = -32.0;
+
     // Moved on by the time, falling and meeting the geometry.
     void move(CActor &classes, float delta_time);
 

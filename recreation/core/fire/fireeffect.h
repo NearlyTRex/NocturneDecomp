@@ -56,8 +56,11 @@ public:
     void init();
     // A frame of the game's time for each.
     void process();
-    void render();
-    void renderDecals(int render_mode, int render_completeness);
+    // Over the scene; into a light's map only what casts a shadow.
+    void render(const SActorRenderOwners &owners);
+    // The holes in the set drawn into the backdrop: those it hasn't yet, or into one drawn anew
+    // all of them.
+    void renderDecals(const SActorRenderOwners &owners, bool whole_backdrop);
     void createDefaultSmoke(const common::CVector3f &position) override;
     // The camera sees chips, and sparks off hard ground, only where it is looking; a ricochet is
     // heard one time in six.
@@ -156,6 +159,8 @@ private:
     [[nodiscard]] bool takesBulletHole(const common::CVector3f &impact_pos,
                                        const common::CVector3f &surface_normal,
                                        CDemonActor *hit_actor) const;
+    void renderHole(const SActorRenderOwners &owners, const CBulletHole &hole);
+    [[nodiscard]] engine::SBulletHoles getBulletHoleLook() const;
     void throwChips(const common::CVector3f &impact_pos, EGroundType ground);
     void playRicochet(const common::CVector3f &impact_pos, EGroundType ground);
 
@@ -173,8 +178,12 @@ private:
     CKeyFramedModelInstance gun_flash_model_;
     std::array<CKeyFramedModelInstance, kDebrisModelCount> debris_models_;
     platform::SMRGLTextureBasic black_hole_texture_{.texture_name = "BHOLE.RAW"};
-    platform::SMRGLTextureBasic spark_texture_{.texture_name = "SPARK.RAW"};
-    platform::SMRGLTextureBasic blue_spark_texture_{.texture_name = "BLUSPARK.RAW"};
+    // By a spark's type: plain, blue, green and red.
+    std::array<platform::SMRGLTextureBasic, 4> spark_textures_{{{.texture_name = "SPARK.RAW"},
+                                                                {.texture_name = "BLUSPARK.RAW"},
+                                                                {.texture_name = "GRNSPARK.RAW"},
+                                                                {.texture_name = "REDSPARK.RAW"}}};
+    std::array<platform::SMRGLTextureBasic, CSmokeParticle::kFrameCount> smoke_textures_;
     std::array<platform::SMRGLTextureBasic, kGunFlameFrameCount> gun_flame_textures_;
     std::array<platform::SMRGLTextureBasic, kLightningBoltTextureCount> lightning_bolt_textures_;
 };

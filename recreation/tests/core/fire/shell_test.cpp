@@ -1,16 +1,18 @@
-#include "common/error/fatalerror.h"
+#include "common/math/matrix3x3i.h"
 #include "common/math/vector3f.h"
 #include "core/actor/actor.h"
 #include "core/dmodel/keyframedmodel.h"
 #include "core/fire/shell.h"
 #include "core/game/game.h"
 #include "tests/mocks/common/vector3fequal.h"
+#include "tests/mocks/core/firerenderfixture.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/engine/podfixture.h"
 
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
+#include <cstdlib>
 #include <numbers>
 #include <type_traits>
 
@@ -39,7 +41,8 @@ TEST(CShell, Constructors) {
 
 TEST(CShell, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CShell::process), void (CShell::*)(CActor &)>);
-    static_assert(std::is_same_v<decltype(&CShell::render), void (CShell::*)()>);
+    static_assert(
+        std::is_same_v<decltype(&CShell::render), void (CShell::*)(const SActorRenderOwners &)>);
     static_assert(std::is_same_v<decltype(&CShell::onCollision),
                                  bool (CShell::*)(const common::CVector3f &, CActor &)>);
 }
@@ -136,9 +139,55 @@ TEST_F(CShellTest, NoMoreThanThreeAreHeardAtOnce) {
     EXPECT_EQ(sounds_, (CShell::LandingSounds{1U, 9U, 3U}));
 }
 
-TEST_F(CShellTest, DrawingItIsNotPortedYet) {
-    EXPECT_THAT([&] { shell_.render(); }, ::testing::ThrowsMessage<common::CFatalError>(
-                                              StrEq("CShell::render is not ported yet")));
+// A shell of the one-frame model, in view.
+class CShellRenderTest : public CFireRenderFixture {
+protected:
+    CShellRenderTest() {
+        eject({});
+    }
+
+    void eject(const common::CVector3f &euler_angles) {
+        shell_.setup(kInView, euler_angles, {}, classes_.getKeyFramedModel(), sounds_,
+                     classes_.get());
+    }
+
+    CShell::LandingSounds sounds_{};
+    CShell shell_;
+};
+
+TEST_F(CShellRenderTest, ItIsItsModelTurnedAsItIs) {
+    const common::CMatrix3x3i before = matrix_.getTransformMatrix();
+    shell_.render(render_owners_);
+    ASSERT_EQ(drawn_.size(), 1U);
+    EXPECT_EQ(drawn_.front().texture, "SKIN.RAW");
+    EXPECT_EQ(vertex_buffer_[1].projected_vertex.transformed_x, 256);
+    EXPECT_EQ(vertex_buffer_[1].projected_vertex.transformed_z, 512);
+    EXPECT_EQ(matrix_.getTransformMatrix(), before);
+    eject({.z = std::numbers::pi_v<float> / 2.0F});
+    shell_.render(render_owners_);
+    EXPECT_NEAR(vertex_buffer_[1].projected_vertex.transformed_x, 0, 1);
+    EXPECT_NEAR(std::abs(vertex_buffer_[1].projected_vertex.transformed_y), 256, 1);
+}
+
+TEST_F(CShellRenderTest, ItIsFoggedWhereItIsButInALightsMap) {
+    shell_.render(render_owners_);
+    ASSERT_EQ(camera_.fogged_at.size(), 1U);
+    EXPECT_TRUE(common::isSameVector(camera_.fogged_at.front(), kInView));
+    pixels_.fill(0xffffffffU);
+    demon_renderer_.setShadowPass(1);
+    vertex_buffer_[1].projected_vertex.transformed_x = 0;
+    shell_.render(render_owners_);
+    EXPECT_EQ(camera_.fogged_at.size(), 1U);
+    EXPECT_EQ(vertex_buffer_[1].projected_vertex.transformed_x, 256);
+}
+
+TEST_F(CShellRenderTest, OnceItsTimeIsUpOrWithItsMiddleHiddenNoneOfItShows) {
+    shell_.setLifetime(0.0F);
+    shell_.render(render_owners_);
+    eject({});
+    hideEverything();
+    shell_.render(render_owners_);
+    EXPECT_TRUE(drawn_.empty());
 }
 
 } // namespace

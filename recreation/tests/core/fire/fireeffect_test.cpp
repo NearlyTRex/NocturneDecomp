@@ -20,9 +20,10 @@ TEST(CFireEffect, Constructors) {
 TEST(CFireEffect, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CFireEffect::init), void (CFireEffect::*)()>);
     static_assert(std::is_same_v<decltype(&CFireEffect::process), void (CFireEffect::*)()>);
-    static_assert(std::is_same_v<decltype(&CFireEffect::render), void (CFireEffect::*)()>);
-    static_assert(
-        std::is_same_v<decltype(&CFireEffect::renderDecals), void (CFireEffect::*)(int, int)>);
+    static_assert(std::is_same_v<decltype(&CFireEffect::render),
+                                 void (CFireEffect::*)(const SActorRenderOwners &)>);
+    static_assert(std::is_same_v<decltype(&CFireEffect::renderDecals),
+                                 void (CFireEffect::*)(const SActorRenderOwners &, bool)>);
     static_assert(std::is_same_v<decltype(&CFireEffect::loadAssets), void (CFireEffect::*)()>);
     static_assert(std::is_same_v<decltype(&CFireEffect::createStake),
                                  void (CFireEffect::*)(common::CVector3f *, common::CVector3f *,

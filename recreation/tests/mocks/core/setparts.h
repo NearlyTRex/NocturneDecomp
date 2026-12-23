@@ -7,6 +7,7 @@
 #include "core/dmodel/keyframedmodel.h"
 #include "core/dskybox/dskybox.h"
 #include "core/dtrace/demonraytrace.h"
+#include "core/fire/fireeffect.h"
 #include "core/game/automap.h"
 #include "core/ground/ground.h"
 #include "core/set/demonset.h"
@@ -54,6 +55,11 @@ public:
             flashlight =
                 std::make_unique<CDemonLight>(light_owners, kFlashlightSize, kFlashlightSize);
             sky_dome = std::make_unique<CSkyDome>(renderer, special, raytrace);
+            fire = std::make_unique<CFireEffect>(
+                SFireEffectOwners{.renderer = renderer,
+                                  .keyframed_models = classes.getKeyFramedModels(),
+                                  .actor = classes.get(),
+                                  .camera = *camera});
         }
         return {.renderer = renderer,
                 .three_d = three_d,
@@ -74,6 +80,7 @@ public:
                 .filter_cache = filter_cache,
                 .light_owners = light_owners,
                 .weather = weather,
+                .fire = *fire,
                 .game = classes.getGame(),
                 .sky_dome = *sky_dome,
                 .events = events,
@@ -98,6 +105,8 @@ public:
     std::unique_ptr<CSkyDome> sky_dome;
     CFilterCache filter_cache;
     CTestClasses classes;
+    // Made with the camera, nothing going on.
+    std::unique_ptr<CFireEffect> fire;
     CWeather weather{classes.get()};
     ::testing::NiceMock<MockEventConditions> events;
     ::testing::NiceMock<platform::MockFileSystem> console_files;

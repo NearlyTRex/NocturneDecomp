@@ -2,12 +2,21 @@
 
 #include "common/math/matrix3x3f.h"
 #include "common/math/vector3f.h"
+#include "common/render/renderstate.h"
+#include "core/actor/actor.h"
+#include "core/actor/actorrenderowners.h"
 #include "core/actor/actorset.h"
 #include "core/dglobe/demonglobe.h"
 #include "core/dglobe/globecorona.h"
+#include "core/dmodel/keyframedmodelinstance.h"
 #include "core/fire/fireeffects.h"
+#include "core/set/demonset.h"
+#include "engine/3d/3d.h"
+#include "engine/drender/demonrenderer.h"
 
+#include <array>
 #include <cstdint>
+#include <numbers>
 
 namespace nocturne::core {
 namespace {
@@ -18,6 +27,14 @@ constexpr int kLastFrame = 1;
 constexpr int kLight = 0x8000;
 constexpr float kReach = 8.0F;
 constexpr std::uint8_t kCoronaIntensity = 32;
+constexpr float kWholeTurn = 2.0F * std::numbers::pi_v<float>;
+constexpr std::array<float, 3> kCrossedTurns{0.0F, std::numbers::pi_v<float> / 2.0F,
+                                             std::numbers::pi_v<float> / 4.0F};
+// How strongly it is added to the screen: this, and at random up to the spread more.
+constexpr int kLeastAlpha = 0x1800;
+constexpr int kAlphaSpread = 0x3fff;
+constexpr int kModelFlags = static_cast<int>(common::kRenderTextured | common::kRenderBlend |
+                                             common::kRenderDepthTest | common::kRenderSourceAlpha);
 
 } // namespace
 
@@ -52,6 +69,37 @@ void CMuzzleFlash::process(IFireEffects &effects) {
     if (isInLastFrame()) {
         effects.createDefaultSmoke(position_);
     }
+}
+
+// The draws are cosmetic, the enhanced game's fx door (the decomp's NOCTURNE_AUTHENTIC_RNG).
+// nocedit 0x004c1a30
+// nocturne 0x00484f00
+// bw1 0x004af430
+// bw2 0x00496a90
+// bw3 0x0049a480
+void CMuzzleFlash::render(const SActorRenderOwners &owners, CKeyFramedModelInstance &model,
+                          CActor &classes) const {
+    if (frames_remaining_ != kFrames) {
+        return;
+    }
+    engine::CDemonRenderer &renderer = owners.renderer;
+    renderer.processCameraRelativeVertex(position_);
+    renderer.applyScaledTransform(rotation_, nullptr);
+    renderer.applyScaledTransform({.z = classes.getCosmeticFloatFromRange(0.0F, kWholeTurn)},
+                                  nullptr);
+    owners.set.setFullLight(true);
+    renderer.setBlendMode(engine::C3d::kAdditiveBlend);
+    static_cast<void>(
+        renderer.setRenderAlpha((classes.getCosmeticRand() & kAlphaSpread) + kLeastAlpha));
+    for (const float turn : kCrossedTurns) {
+        renderer.applyScaledTransform({.z = turn}, nullptr);
+        model.prepareForRendering(0.0F, kModelFlags, renderer, owners.set);
+        renderer.matrixPop();
+    }
+    owners.set.setFullLight(false);
+    renderer.matrixPop();
+    renderer.matrixPop();
+    renderer.setBlendMode(engine::C3d::kMixedBlend);
 }
 
 void CMuzzleFlash::putOut() {

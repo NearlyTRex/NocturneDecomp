@@ -189,6 +189,9 @@ public:
     [[nodiscard]] int getDisplayHeight() const;
     // A pixel a word, row by row; empty until init.
     [[nodiscard]] std::span<const std::uint32_t> getFramebuffer() const;
+    // The projected vertex takes the colour of the frame's pixel under it, black outside the
+    // frame, while a background scene draws there.
+    void sampleFramebufferPixel(platform::SRenderVertex &vertex) const;
     [[nodiscard]] std::span<const std::uint32_t> getZBuffer() const;
     // 0xffff is full.
     [[nodiscard]] int getCoronaBlendFactor() const;

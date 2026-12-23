@@ -1,13 +1,26 @@
 #include "core/fire/smokeparticle.h"
 
+#include "common/error/error.h"
+#include "common/math/fixed.h"
 #include "common/math/vector3f.h"
 #include "core/actor/actor.h"
+#include "core/actor/actorrenderowners.h"
 #include "core/actor/actorset.h"
 #include "core/dcamera/fog.h"
+#include "core/fire/billboard.h"
 #include "core/game/game.h"
+#include "core/set/demonset.h"
+#include "engine/drender/demonrenderer.h"
+#include "platform/mrglheaderprimitive.h"
+#include "platform/mrgltexturebasic.h"
+
+#include <cstddef>
+#include <span>
 
 namespace nocturne::core {
 namespace {
+
+constexpr std::size_t kCorners = 4;
 
 constexpr double kAgePerSecond = 30.0;
 // Each puff rises a little slower or faster than the next.
@@ -77,6 +90,34 @@ void CSmokeParticle::process(CActor &classes) {
         position_, {.x = wander_x, .y = vertical_accel_ * drag_factor_, .z = wander_z}, seconds);
     position_ = carried(position_, wind_influence_, seconds);
     position_ = carried(position_, classes.getSet().getActiveFog().scroll, seconds);
+}
+
+// The drag factor is its size too.
+// nocedit 0x004bf4c0
+// nocturne 0x00482950
+// bw1 0x004ac0b0
+// bw2 0x00493710
+// bw3 0x00496f60
+void CSmokeParticle::render(const SActorRenderOwners &owners,
+                            std::span<platform::SMRGLTextureBasic, kFrameCount> frames) const {
+    if (!isPointVisible(owners, position_)) {
+        return;
+    }
+    const auto frame = static_cast<std::size_t>(common::truncateToInt(static_cast<double>(age_)));
+    if (frame >= kFrameCount) {
+        common::displayErrorAndQuit("CSmokeParticle::render - Frame out of range");
+    }
+    engine::CDemonRenderer &renderer = owners.renderer;
+    renderer.captureTexture(frames[frame]);
+    const SBillboardView view = getBillboardView(owners);
+    renderer.processCameraRelativeVertex(position_);
+    renderer.applyDirectTransform(view.angles);
+    placeBillboard(owners, drag_factor_);
+    owners.set.computeLighting(position_.toFixed8(), view.normal, 0, kCorners);
+    static_cast<void>(renderer.setRenderAlpha(
+        common::fixedMultiply(getShareThroughFog(owners, position_), alpha_value_)));
+    renderer.renderBlendedDirect(getBillboardPrimitive());
+    renderer.matrixPop();
 }
 
 bool CSmokeParticle::isActive() const {

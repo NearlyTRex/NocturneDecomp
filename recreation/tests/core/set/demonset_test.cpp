@@ -51,6 +51,7 @@ TEST(CDemonSet, PublicInterface) {
     static_assert(
         std::is_same_v<decltype(&CDemonSet::setLightingParameters),
                        void (CDemonSet::*)(const std::optional<CDemonSet::SLightingReference> &)>);
+    static_assert(std::is_same_v<decltype(&CDemonSet::setFullLight), void (CDemonSet::*)(bool)>);
     static_assert(std::is_same_v<decltype(&CDemonSet::calculateSpatialLighting),
                                  int (CDemonSet::*)(const common::CVector3i &,
                                                     const std::optional<common::CVector3i> &)>);
