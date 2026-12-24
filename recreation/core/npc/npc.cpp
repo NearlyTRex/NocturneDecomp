@@ -2,16 +2,19 @@
 
 #include "common/math/extendedfloat.h"
 #include "common/math/vector3f.h"
+#include "common/text/ascii.h"
 #include "core/actor/actor.h"
 #include "core/actor/actorarchive.h"
 #include "core/actor/demonactortype.h"
-#include "core/actor/notported.h"
 #include "core/charactr/deathstate.h"
 #include "core/charactr/walkstate.h"
+#include "core/gore/bloodtype.h"
+#include "core/gore/goreeffects.h"
 #include "core/motion/motionlist.h"
 #include "core/skeleton/deformablemodelinstance.h"
 
 #include <memory>
+#include <string_view>
 
 namespace nocturne::core {
 
@@ -24,6 +27,9 @@ constexpr int kCharacterVersion = 2;
 constexpr int kModelVersion = 3;
 constexpr int kShootableVersion = 4;
 constexpr int kBloodPoolVersion = 5;
+// What it is unless its mission says otherwise.
+constexpr std::string_view kPriestModel = "priest.dfm";
+constexpr int kRootBone = 0;
 // As tall as its model.
 constexpr CCharacter::SCollisionCylinder kNpcCylinder{
     .radius = 0.9F, .bottom = 1.6F, .top = CCharacter::kNoCylinderTop};
@@ -42,17 +48,24 @@ constinit const CDemonActorType CNPC::kType =
 
 // deferred: catching fire from a gun's flame, with CCharacter::process
 // nocedit 0x005447e0
-CNPC::CNPC(CActor &classes) : CCharacter(classes), path_map_(classes.getPathMaps()) {
-    getModel().init("priest.dfm");
+CNPC::CNPC(CActor &classes)
+    : CCharacter(classes), classes_(classes), path_map_(classes.getPathMaps()) {
+    getModel().init(kPriestModel);
     setCollisionCylinder(kNpcCylinder);
     setGroundProbeRadius(kNpcGroundProbeRadius);
 }
 
-// deferred: a priest, priest.dfm in any case, bleeding nothing, with CCharacter::processDamage
-//   and the gore it spawns
+// A priest bleeds nothing.
 // nocedit 0x00544870
+// nocturne 0x004ee9e0
+// bw1 0x00531720
+// bw2 0x00510510
+// bw3 0x00509020
 void CNPC::setup() {
     CCharacter::setup();
+    if (common::equalsIgnoringAsciiCase(getModel().getModelName(), kPriestModel)) {
+        setBloodType(EBloodType::kNone);
+    }
 }
 
 // nocedit 0x004f4700
@@ -105,8 +118,7 @@ std::unique_ptr<CDemonActor> CNPC::create(CActor &classes) {
 // signal it gives; on a walk it walks at the motion's step and half a turn a second, standing,
 // walking or running as it goes and standing with no way, noting it on the console. Then moved by
 // that and by its fall, and posed.
-// deferred: a dead NPC's blood pool, spread once under its root bone where it lies off a
-//   platform, with CGore::createBloodPool
+// A dead one off a platform leaves one pool under its root bone, red whatever it bleeds.
 // deferred: BW1's NPC speed, playing its motion and turning that much faster, with the speed
 //   BW1's CNPC::archive reads
 // nocedit 0x005448b0
@@ -128,7 +140,12 @@ void CNPC::process(float delta_time) {
     if (getDeathState() > EDeathState::DEATH_STATE_DYING &&
         getLifecycleState() == EActorLifecycleState::kCreated && !left_blood_pool_ &&
         getStandingPlatform() == nullptr) {
-        quitNotPorted("CNPC", "the blood pool");
+        common::CVector3f root;
+        model.getBoneModelPosition(&root, kRootBone);
+        common::CVector3f at;
+        localToWorldPoint(&at, &root);
+        classes_.getGoreEffects().createBloodPool(at, EBloodType::kRed);
+        left_blood_pool_ = true;
     }
     setWalkSteps(model.getAccumulatedRootMotion().z,
                  (common::CExtendedFloat(delta_time) * common::CExtendedFloat(kPi) *

@@ -1,6 +1,7 @@
 #include "common/error/fatalerror.h"
 #include "common/math/matrix3x3f.h"
 #include "common/math/vector3i.h"
+#include "core/color3i.h"
 #include "core/fire/billboard.h"
 #include "platform/mrglheaderprimitive.h"
 #include "platform/rendervertex.h"
@@ -55,6 +56,12 @@ TEST_F(CBillboardTest, APointIsVisibleWithNothingInFrontOfIt) {
     EXPECT_FALSE(isPointVisible(render_owners_, kInView));
 }
 
+TEST_F(CBillboardTest, APointIsOnTheScreenWhateverIsInFrontOfIt) {
+    hideEverything();
+    EXPECT_TRUE(isPointOnScreen(render_owners_, kInView));
+    EXPECT_FALSE(isPointOnScreen(render_owners_, {.z = -2.0F}));
+}
+
 TEST_F(CBillboardTest, TheFogTakesItsShareOfTheLight) {
     camera_.fog = 0x4000;
     EXPECT_EQ(getShareThroughFog(render_owners_, kInView), 0xbfff);
@@ -86,6 +93,33 @@ TEST_F(CBillboardTest, MostShowAllOfTheTextureButItsBorder) {
     EXPECT_EQ(vertex_buffer_[0].v, 0xf80000);
     EXPECT_EQ(vertex_buffer_[2].u, 0xf80000);
     EXPECT_EQ(vertex_buffer_[2].v, 0x80000);
+}
+
+TEST_F(CBillboardTest, OnTheGroundItLiesFlat) {
+    demon_renderer_.processCameraRelativeVertex({.y = -1.0F, .z = 4.0F});
+    placeGroundSquare(render_owners_, 0.5F);
+    const std::vector<CVector3i> places{{.x = -128, .y = -256, .z = 896},
+                                        {.x = 128, .y = -256, .z = 896},
+                                        {.x = 128, .y = -256, .z = 1152},
+                                        {.x = -128, .y = -256, .z = 1152}};
+    for (std::size_t i = 0; i < places.size(); ++i) {
+        EXPECT_EQ(vertex_buffer_[i].projected_vertex.transformed_x, places[i].x);
+        EXPECT_EQ(vertex_buffer_[i].projected_vertex.transformed_y, places[i].y);
+        EXPECT_EQ(vertex_buffer_[i].projected_vertex.transformed_z, places[i].z);
+    }
+    EXPECT_EQ(vertex_buffer_[0].v, 0xf80000);
+    EXPECT_EQ(vertex_buffer_[2].v, 0x80000);
+}
+
+TEST_F(CBillboardTest, OneColourGoesToItsFourCorners) {
+    vertex_buffer_[4].r = 7;
+    colorBillboard(render_owners_, {.r = 1, .g = 2, .b = 3});
+    for (std::size_t i = 0; i < 4; ++i) {
+        EXPECT_EQ(vertex_buffer_[i].r, 1);
+        EXPECT_EQ(vertex_buffer_[i].g, 2);
+        EXPECT_EQ(vertex_buffer_[i].b, 3);
+    }
+    EXPECT_EQ(vertex_buffer_[4].r, 7);
 }
 
 TEST(GetBillboardPrimitive, IsTheFirstFourCorners) {

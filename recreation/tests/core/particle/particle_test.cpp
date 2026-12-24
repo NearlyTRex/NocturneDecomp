@@ -148,6 +148,26 @@ TEST_F(CParticleTest, GeometryAtTheVeryEndOfItsStepIsntMet) {
     EXPECT_FALSE(particle.met.has_value());
 }
 
+class CTailed : public CParticle {
+public:
+    using CParticle::getTail;
+};
+
+// 0.0175, 0.01225 and 0.008575 seconds back in turn, each step seven tenths the one before.
+TEST_F(CParticleTest, ItsTailGoesBackTheWayItCame) {
+    CTailed particle;
+    particle.setup({.y = 50.0F}, common::CVector3f{.x = 100.0F}, actor_);
+    const auto tail = particle.getTail();
+    ASSERT_EQ(tail.size(), 3U);
+    EXPECT_NEAR(tail[0].position.x, -1.75F, 0.001F);
+    EXPECT_NEAR(tail[1].position.x, -2.975F, 0.001F);
+    EXPECT_NEAR(tail[2].position.x, -3.8325F, 0.001F);
+    EXPECT_LT(tail[2].position.y, 50.0F);
+    EXPECT_FLOAT_EQ(tail[0].scale, 0.7F);
+    EXPECT_FLOAT_EQ(tail[1].scale, 0.49F);
+    EXPECT_FLOAT_EQ(tail[2].scale, 0.343F);
+}
+
 TEST_F(CParticleTest, ItCantBeDrawnItself) {
     const CRenderOwnersStandIn owners;
     CParticle particle;

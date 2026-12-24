@@ -1,6 +1,7 @@
 #include "common/error/fatalerror.h"
 #include "core/gore/gore.h"
 #include "platform/mrgltexturebasic.h"
+#include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/engine/demonrendererfixture.h"
 
 #include <gmock/gmock.h>
@@ -51,7 +52,8 @@ protected:
 
     std::array<std::uint16_t, 256> palette16_{};
     std::array<std::uint32_t, 256> palette32_{};
-    CGore gore_{demon_renderer_};
+    CTestClasses classes_;
+    CGore gore_{{.renderer = demon_renderer_, .actor = classes_.get()}};
 };
 
 TEST_F(CGoreAssetsTest, EachTextureIsNamedForItsShapeAndFrame) {

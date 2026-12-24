@@ -6,6 +6,7 @@
 #include "core/charactr/walkstate.h"
 #include "core/cloth/clothlist.h"
 #include "core/fwd.h"
+#include "core/gore/bloodtype.h"
 #include "core/skeleton/deformablemodelinstance.h"
 
 #include <array>
@@ -210,6 +211,7 @@ public:
     // Whether this frame's opaque pass drew the body.
     [[nodiscard]] bool wasRenderedOpaque() const;
     [[nodiscard]] const SCollisionCylinder &getCollisionCylinder() const;
+    [[nodiscard]] EBloodType getBloodType() const;
     // How high the ground under it stands, and whether it is on it.
     [[nodiscard]] float getGroundHeight() const;
     [[nodiscard]] bool isOnGround() const;
@@ -298,6 +300,7 @@ protected:
     void setDetectionRange(const SDetectionRange &detection_range);
     // Drawn into the camera's backdrop: a body left lying where it fell.
     void setRenderActive(bool render_active);
+    void setBloodType(EBloodType blood_type);
 
 private:
     static constexpr float kFullHitPoints = 100.0F;
@@ -329,6 +332,7 @@ private:
     CClothList cloth_list_;
     float size_scale_ = 1.0F;
     EHealthBarMode health_bar_mode_ = EHealthBarMode::kNone;
+    EBloodType blood_type_ = EBloodType::kRed;
     std::string descriptive_name_;
     int layer_action_index_ = 0;
     float layer_action_t_ = 0.0F;

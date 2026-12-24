@@ -36,6 +36,8 @@ struct SMissionOwners {
     const shape::SPickListOwners &pick_list;
     CScript &script;
     CEventList &events;
+    // The blood its file ends with.
+    CGore &gore;
 };
 
 // The mission: its file, and the actors it places, in the order its file lists them.

@@ -41,6 +41,11 @@ TEST(CVector3f, ToFixed8RoundsHalvesToEven) {
     EXPECT_EQ(v.toFixed8(), (CVector3i{.x = 0, .y = 2, .z = -2}));
 }
 
+TEST(CVector3f, ToFixed16ScalesBySixtyFiveThousandAndRoundsHalvesToEven) {
+    const CVector3f v{.x = 1.5F, .y = -1.0F, .z = 2.5F / 65536.0F};
+    EXPECT_EQ(v.toFixed16(), (CVector3i{.x = 0x18000, .y = -0x10000, .z = 2}));
+}
+
 TEST(CVector3f, EqualsComparesEveryComponentExactly) {
     const CVector3f a{.x = 1.0F, .y = 2.0F, .z = 3.0F};
     EXPECT_TRUE(a.equals(a));

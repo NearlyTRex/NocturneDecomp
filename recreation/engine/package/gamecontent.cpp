@@ -114,6 +114,7 @@ SMergedGameContent mergeGameContent(std::span<const SGameContent *const> in_orde
         mergeValue(content.flame, from->flame);
         mergeValue(content.smoke, from->smoke);
         mergeValue(content.bullet_holes, from->bullet_holes);
+        mergeValue(content.blood, from->blood);
         mergeSets(content.sets, from->sets);
         mergeValue(content.health_bar, from->health_bar);
         mergeValue(content.inventory_panel, from->inventory_panel);

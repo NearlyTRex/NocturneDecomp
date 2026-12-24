@@ -744,6 +744,17 @@ struct SBulletHoles {
     bool operator==(const SBulletHoles &) const = default;
 };
 
+// The blood that isn't red, and how the splats of all of it are drawn, as the game has them.
+struct SBlood {
+    // The colour of the blood of those who don't bleed red, by channel up to 0xffff: Nocturne's,
+    // BW1's and BW3's green, BW2's a pale violet.
+    std::array<int, 3> ichor_colour{0, 0x7f80, 0};
+    // How solid a splat is, up to 0xffff: Nocturne's, BW1's and BW3's whole, BW2's half.
+    int splat_opacity = 0xffff;
+
+    bool operator==(const SBlood &) const = default;
+};
+
 // The iris the game fades its scenes in and out through.
 struct SIris {
     // The session opens on an iris; BW2's starts on its scene.
@@ -1443,6 +1454,7 @@ struct SGameContent {
     std::optional<SFlame> flame;
     std::optional<SSmoke> smoke;
     std::optional<SBulletHoles> bullet_holes;
+    std::optional<SBlood> blood;
     // [sets.<name>], by the set file's stem; "default" is the sets' without their own. None
     // shows no stats, as BW2 shows none.
     std::vector<SSetMeaning> sets;

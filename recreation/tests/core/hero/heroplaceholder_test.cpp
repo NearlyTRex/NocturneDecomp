@@ -14,6 +14,7 @@
 #include "tests/mocks/core/mockdeformablemodels.h"
 #include "tests/mocks/core/mockeventconditions.h"
 #include "tests/mocks/core/mockfireeffects.h"
+#include "tests/mocks/core/mockgoreeffects.h"
 #include "tests/mocks/core/mockkeyframedmodels.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/engine/mockgameclock.h"
@@ -78,8 +79,9 @@ TEST(CHeroPlaceholder, ItsFileSaysWhichHeroItIsFor) {
     ::testing::NiceMock<sound::MockSfxPlayer> sfx;
     ::testing::NiceMock<MockActorSounds> sounds;
     ::testing::NiceMock<MockFireEffects> fire_effects;
-    CActor classes{game, crt,    models,       keyframed_models,       events, set, mission,
-                   sfx,  sounds, fire_effects, game_parts.getConsole()};
+    ::testing::NiceMock<MockGoreEffects> gore_effects;
+    CActor classes{game,    crt, models, keyframed_models, events,       set,
+                   mission, sfx, sounds, fire_effects,     gore_effects, game_parts.getConsole()};
     ::testing::NiceMock<MockActorLookup> actors;
     CHeroPlaceholder placeholder;
     common::CTextScanner scanner("{ CHeroPlaceholder \"Spot\"\n2,1,2,3\n0,0,0\n0\n1 // index\n"

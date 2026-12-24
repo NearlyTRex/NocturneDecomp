@@ -13,6 +13,7 @@
 #include "core/dskybox/dskybox.h"
 #include "core/fire/fireeffect.h"
 #include "core/game/game.h"
+#include "core/gore/gore.h"
 #include "core/location.h"
 #include "core/set/demonset.h"
 #include "core/setutil/3dscamera.h"
@@ -338,9 +339,7 @@ float CDemonSet::calculateActorVisibility(std::size_t camera_index, const CDemon
 // into and its map takes back, before its light is precomputed; once the lit frame is drawn,
 // the actors are drawn into the spotlights' maps. Retail has no panning camera, for which the
 // original left the lights unprecomputed.
-// The fire's decals go into the lit frame after the actors, all of them.
-// deferred: the gore's decals before the fire's, with CGore::renderDecals and its decal pools'
-//   writers
+// The gore's and then the fire's decals go into the lit frame after the actors, all of them.
 // deferred: checking the camera's or the set's reverb preset, with CSound::setReverbPreset (the
 //   preset's EAX volume, decay time and damping went only to DirectSound)
 // deferred: the weather's origin and turn at the camera, with CWeather::setOriginAndRotation's
@@ -424,7 +423,9 @@ void CDemonSet::setCameraView(int index) {
         owners_.sky_dome.renderSkyDome(sky_texture_name_, sky_brightness_);
     }
     renderBackgroundActors(1);
-    owners_.fire.renderDecals(getActorRenderOwners(), true);
+    const SActorRenderOwners render_owners = getActorRenderOwners();
+    owners_.gore.renderDecals(render_owners, true);
+    owners_.fire.renderDecals(render_owners, true);
     if (!water.getWaveAnimationEnabled()) {
         water.render(0, getWaterOwners());
     }

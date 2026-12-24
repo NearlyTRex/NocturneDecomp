@@ -30,6 +30,7 @@
 #include "tests/mocks/core/mockdeformablemodels.h"
 #include "tests/mocks/core/mockeventconditions.h"
 #include "tests/mocks/core/mockfireeffects.h"
+#include "tests/mocks/core/mockgoreeffects.h"
 #include "tests/mocks/core/mockkeyframedmodels.h"
 #include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/testactor.h"
@@ -328,17 +329,10 @@ protected:
     ::testing::NiceMock<sound::MockSfxPlayer> actor_sfx_;
     ::testing::NiceMock<MockActorSounds> actor_sounds_;
     ::testing::NiceMock<MockFireEffects> fire_effects_;
-    CActor classes_{game_,
-                    crt_,
-                    models_,
-                    keyframed_models_,
-                    actor_events_,
-                    actor_set_,
-                    actor_mission_,
-                    actor_sfx_,
-                    actor_sounds_,
-                    fire_effects_,
-                    game_parts_.getConsole()};
+    ::testing::NiceMock<MockGoreEffects> gore_effects_;
+    CActor classes_{game_,         crt_,          models_,        keyframed_models_,
+                    actor_events_, actor_set_,    actor_mission_, actor_sfx_,
+                    actor_sounds_, fire_effects_, gore_effects_,  game_parts_.getConsole()};
     ::testing::NiceMock<MockActorLookup> actors_;
     CTestCharacter character_{classes_};
     CCarriable crate_{kTestBaseType};
@@ -569,15 +563,36 @@ TEST_F(CCharacterDamageTest, TheHarmsNotPortedYetQuit) {
                                             {"addDamageDecal", struck(EDamageType::kAttackStake)}});
 }
 
-TEST_F(CCharacterDamageTest, FlamingAmmoAndGoreQuit) {
+TEST_F(CCharacterDamageTest, FlamingAmmoQuits) {
     readShownWhenHurt();
     damage_.ammo_type = EAmmoType::kFlaming;
     expectEachQuitsNotPorted("CCharacter",
                              {{"igniteBone", [this] { character_.processDamage(&damage_); }}});
-    damage_.ammo_type = EAmmoType::kGeneric;
-    damage_.gore_multiplier = 1.0F;
-    expectEachQuitsNotPorted("CGore",
-                             {{"spawnBloodBurst", [this] { character_.processDamage(&damage_); }}});
+}
+
+// Where it lands on the character, the way it was going: a drop for each point of harm by its
+// gore, whole ones only, and one more.
+TEST_F(CCharacterDamageTest, AGoryBlowDrawsBlood) {
+    readShownWhenHurt();
+    character_.setLocation({.position = {.x = 5.0F}});
+    character_.updateOrientationMatrix();
+    damage_.gore_multiplier = 0.79F;
+    damage_.impact_direction = {.x = 1.0F, .y = 2.0F, .z = 3.0F};
+    damage_.impact_point = {.z = 8.0F};
+    const auto is = [](const common::CVector3f &expected) {
+        return ::testing::Truly(
+            [expected](const common::CVector3f &vector) { return vector.equals(expected); });
+    };
+    EXPECT_CALL(gore_effects_,
+                spawnBloodBurst(is({.x = 6.0F, .y = 2.0F, .z = 3.0F}),
+                                ::testing::Optional(is({.z = 8.0F})), 8, EBloodType::kRed));
+    character_.processDamage(&damage_);
+}
+
+TEST_F(CCharacterDamageTest, ABlowWithNoGoreDrawsNone) {
+    readShownWhenHurt();
+    EXPECT_CALL(gore_effects_, spawnBloodBurst).Times(0);
+    character_.processDamage(&damage_);
 }
 
 TEST_F(CCharacterDamageTest, ACharacterWithNoHitPointsLeftQuitsDroppingWhatItCarries) {

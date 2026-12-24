@@ -70,6 +70,7 @@ SGameContent fullContent() {
     content.smoke = SSmoke{.opacity = 0x4000};
     content.bullet_holes =
         SBulletHoles{.on_level_ground = true, .opacity = 0x8000, .tinted_by_backdrop = false};
+    content.blood = SBlood{.ichor_colour = {0x9000, 0x9a80, 0xb100}, .splat_opacity = 0x8000};
     content.difficulty = SDifficulty{.options = true};
     content.script = SScriptRun{.steps_per_frame = 1551};
     content.death = SDeath{.fades = false};
@@ -589,6 +590,12 @@ INSTANTIATE_TEST_SUITE_P(
                  "features: bullet_holes: opacity: missing"},
         SBadCase{"[features.bullet_holes]\non_level_ground = true\nopacity = 0xffff",
                  "features: bullet_holes: tinted_by_backdrop: missing"},
+        SBadCase{"[features.blood]\nred = 1", "features: blood: red: not a key this file takes"},
+        SBadCase{"[features.blood]", "features: blood: ichor_colour: not a list of 3"},
+        SBadCase{"[features.blood]\nichor_colour = [0, 0x10000, 2]",
+                 "features: blood: ichor_colour: not from 0 to 65535"},
+        SBadCase{"[features.blood]\nichor_colour = [0, 1, 2]",
+                 "features: blood: splat_opacity: missing"},
         SBadCase{"[features.difficulty]\nlines = 1",
                  "features: difficulty: lines: not a key this file takes"},
         SBadCase{"[features.difficulty]", "features: difficulty: options: missing"},

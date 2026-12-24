@@ -32,14 +32,6 @@ constexpr int kPictureFarEdge = 0x780000;
 // A vertex's full colour, and a normal's length.
 constexpr int kWhite = 0xffff;
 constexpr int kFacing = 0xffff;
-constexpr double kFixedOne = 65536.0;
-
-common::CVector3i toFixed16(const common::CVector3f &vector) {
-    const auto fixed = [](float along) {
-        return static_cast<int>(std::nearbyint(static_cast<double>(along) * kFixedOne));
-    };
-    return {.x = fixed(vector.x), .y = fixed(vector.y), .z = fixed(vector.z)};
-}
 
 } // namespace
 
@@ -138,7 +130,7 @@ void CBulletHole::render(const SActorRenderOwners &owners, bool tinted_by_backdr
         common::CVector3f in_actor = normal_in_actor_;
         common::CVector3f normal;
         actor_->transformVector(&normal, &in_actor);
-        owners.set.computeLighting(position_.toFixed8(), toFixed16(normal), 0, kCorners);
+        owners.set.computeLighting(position_.toFixed8(), normal.toFixed16(), 0, kCorners);
     } else {
         for (platform::SRenderVertex &corner : renderer.getVertexBuffer().first(kCorners)) {
             if (tinted_by_backdrop) {

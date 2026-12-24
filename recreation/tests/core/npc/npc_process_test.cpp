@@ -135,9 +135,11 @@ TEST_F(CNPCProcessTest, AnUnseenNPCsClothFollowsIt) {
     EXPECT_EQ(position().x, 3.0F);
 }
 
-// Dead in the mission, off a platform, it would leave its blood pool; one not yet made in the
-// mission, and one lying on a platform, don't.
-TEST_F(CNPCProcessTest, ADeadNPCWouldLeaveItsBloodPool) {
+// Dead in the mission, off a platform, it leaves one blood pool under its root, red though a
+// priest bleeds nothing; one not yet made in the mission, and one lying on a platform, don't.
+TEST_F(CNPCProcessTest, ADeadNPCLeavesOneBloodPool) {
+    ASSERT_EQ(character_.getBloodType(), EBloodType::kNone);
+    EXPECT_CALL(gore_effects_, createBloodPool).Times(0);
     play("Dead");
     character_.process(kShortStep);
     CPlatform platform{classes_};
@@ -149,10 +151,33 @@ TEST_F(CNPCProcessTest, ADeadNPCWouldLeaveItsBloodPool) {
     play("Dead");
     character_.process(kShortStep);
     ASSERT_EQ(character_.getStandingPlatform(), &platform);
+    EXPECT_FALSE(character_.hasLeftBloodPool());
+    ::testing::Mock::VerifyAndClearExpectations(&gore_effects_);
     actor_set_.setGround(0.0F, nullptr, {.y = 1.0F});
+    character_.setPositionAndOrientation(&place, &turn);
+    common::CVector3f root;
+    character_.getModel().getBoneModelPosition(&root, 0);
+    common::CVector3f at;
+    character_.localToWorldPoint(&at, &root);
+    EXPECT_CALL(gore_effects_,
+                createBloodPool(::testing::Truly([at](const common::CVector3f &position) {
+                                    return position.equals(at);
+                                }),
+                                EBloodType::kRed));
     play("Dead");
-    expectEachQuitsNotPorted("CNPC",
-                             {{"the blood pool", [this] { character_.process(kShortStep); }}});
+    character_.process(kShortStep);
+    EXPECT_TRUE(character_.hasLeftBloodPool());
+    play("Dead");
+    character_.process(kShortStep);
+}
+
+TEST_F(CNPCProcessTest, OnlyAPriestBleedsNothing) {
+    EXPECT_EQ(character_.getBloodType(), EBloodType::kNone);
+    CNPC other(classes_);
+    givenDrawableModel("nun.dfm", {}, kMotions);
+    other.getModel().init("nun.dfm");
+    other.setup();
+    EXPECT_EQ(other.getBloodType(), EBloodType::kRed);
 }
 
 // One that has left its pool leaves no other.

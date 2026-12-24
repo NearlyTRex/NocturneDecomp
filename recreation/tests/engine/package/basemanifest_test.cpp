@@ -71,6 +71,7 @@ protected:
                      .flame = {},
                      .smoke = {},
                      .bullet_holes = {},
+                     .blood = {},
                      .sets = {},
                      .weapons = {},
                      .battery_gauge = {},

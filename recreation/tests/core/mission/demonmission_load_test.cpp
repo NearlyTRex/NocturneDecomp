@@ -5,6 +5,7 @@
 #include "core/actor/demonactor.h"
 #include "core/actor/demonactortype.h"
 #include "core/ammo/ammo.h"
+#include "core/gore/gore.h"
 #include "core/gun/gun.h"
 #include "core/hero/hero.h"
 #include "core/hero/heroplaceholder.h"
@@ -228,20 +229,29 @@ TEST_F(CDemonMissionLoadTest, TheBloodTheMissionEndsWithIsRead) {
     const std::string text =
         mission("0\n", 1, 0, "CTestDoor \"a\"\n", body("CTestDoor", "a")) +
         "--- Gore ---\n1\n1,2,3\n0,1\n2,0.5,1,2,3\n1\n1,2,3\n0,1,0\n0,0,0\n1,1,2,3,0,0,1\nnext\n";
+    showACamera();
+    gore_.createBloodPool({}, EBloodType::kRed);
+    gore_.createBloodPool({}, EBloodType::kRed);
     common::CTextScanner scanner(text);
     mission_.readMissionFile(scanner, true);
     EXPECT_EQ(names(), (std::vector<std::string>{"a"}));
     EXPECT_EQ(scanner.readLine(), "next");
+    EXPECT_EQ(gore_.getPools().size(), 1U);
+    EXPECT_EQ(gore_.getSplats().size(), 1U);
 }
 
-// Before version 4 two lines stood where the blood is; from 4 to 6 there is none.
+// Before version 4 two lines stood where the blood is; from 4 to 6 there is none. The last
+// mission's goes all the same.
 TEST_F(CDemonMissionLoadTest, AnOlderMissionEndsOnTwoLinesOrNone) {
+    showACamera();
+    gore_.createBloodPool({}, EBloodType::kRed);
     const std::string old_text = "; mission\n3,4\n; name\nOld\n; sets\n0\n; types\n0\n; actors\n1\n"
                                  "; list\nCTestDoor \"a\"\n; bodies\n" +
                                  body("CTestDoor", "a") + "0\n0\nnext\n";
     common::CTextScanner old_scanner(old_text);
     mission_.readMissionFile(old_scanner, true);
     EXPECT_EQ(old_scanner.readLine(), "next");
+    EXPECT_TRUE(gore_.getPools().empty());
     const std::string text = "; mission\n6,4\n; name\nOld\n; sets\n0\n; types\n0\n; actors\n1\n"
                              "; carried\n0\n; list\nCTestDoor \"a\"\n; bodies\n" +
                              body("CTestDoor", "a") + "next\n";

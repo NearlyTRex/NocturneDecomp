@@ -19,16 +19,6 @@ namespace {
 constexpr float kReach = 0.4F;
 constexpr std::size_t kCorners = 4;
 constexpr int kWhite = 0xffff;
-// Each step of the tail goes back seven tenths the time of the one before it, and is seven tenths
-// its size.
-constexpr int kTailSteps = 3;
-constexpr float kTailSeconds = 0.025F;
-constexpr double kTailShrink = 0.7;
-
-float scaled(float value, double by) {
-    return static_cast<float>(static_cast<double>(value) * by);
-}
-
 // The least and most of its intensity scale a spark starts at, 16.16.
 constexpr int kLeastShare = 0xc000;
 constexpr int kMostShare = 0xffff;
@@ -82,19 +72,8 @@ void CSpark::render(const SActorRenderOwners &owners) {
     }
     owners.renderer.captureTexture(*texture_);
     renderAt(owners, getPosition(), kReach);
-    common::CVector3f position = getPosition();
-    common::CVector3f velocity = getVelocity();
-    float seconds = kTailSeconds;
-    float scale = 1.0F;
-    for (int step = 0; step < kTailSteps; ++step) {
-        seconds = scaled(seconds, kTailShrink);
-        scale = scaled(scale, kTailShrink);
-        const auto back = static_cast<double>(seconds);
-        velocity.y = static_cast<float>(static_cast<double>(velocity.y) - (back * kGravity));
-        position = {.x = position.x - scaled(velocity.x, back),
-                    .y = position.y - scaled(velocity.y, back),
-                    .z = position.z - scaled(velocity.z, back)};
-        renderAt(owners, position, kReach * scale);
+    for (const STailStep &step : getTail()) {
+        renderAt(owners, step.position, kReach * step.scale);
     }
 }
 

@@ -1,14 +1,17 @@
+#include "common/math/fixed.h"
 #include "common/math/vector3f.h"
 #include "core/actor/actor.h"
 #include "core/actor/actor_functions.h"
 #include "core/actor/notported.h"
 #include "core/charactr/damageinfo.h"
 #include "core/enemy/enemy.h"
+#include "core/gore/goreeffects.h"
 #include "core/location.h"
 #include "core/skeleton/deformablemodelinstance.h"
 #include "core/stranger/stranger.h"
 #include "core/stranger/strangerstates.h"
 
+#include <optional>
 #include <string>
 #include <string_view>
 
@@ -55,6 +58,9 @@ constexpr int kCannotPickUp = 0;
 // A kick does 10 to 15.
 constexpr float kLeastKick = 10.0F;
 constexpr float kMostKick = 15.0F;
+// The drops of blood it draws for each point of harm, over the first.
+constexpr double kKickDropsPerDamage = 0.2;
+constexpr std::string_view kKickSound = "kick1.wav";
 constexpr std::string_view kGruntSound = "hit-gh[4,7].wav";
 constexpr std::string_view kFallSound = "fall-1.wav";
 
@@ -66,8 +72,6 @@ constexpr std::string_view kFallSound = "fall-1.wav";
 //   or object to pick up is gone, with editor tools the actor classes reach
 // deferred: an object picked up into the inventory taking the action waiting, and one carried
 //   in hand its layer action, with CHero::executeObjectPickup
-// deferred: blood a fifth of a kick's blow, and the kick's sound, for a kick that does harm,
-//   with CGore::spawnBloodBurst and the gore the actor classes reach
 // deferred: the signals that quit until their callees come: putting down what his right hand
 //   holds (dropRightHandObject), a pick-up finishing (processPickupComplete), stowing what he
 //   carries, his weapon let go if it was that (CHero::addCarriedItemToInventory), the door he
@@ -171,7 +175,8 @@ void CStranger::takeInHand() {
     quitNotPorted("CHero", "executeObjectPickup");
 }
 
-// The kick lands from his right calf, struck by him with his own leg.
+// The kick lands from his right calf, struck by him with his own leg; one that does harm draws
+// blood and is heard. The original's blood was red whatever the enemy bleeds.
 void CStranger::kickGrabber() {
     auto *const enemy = castToClass<CEnemy>(getGrabber());
     if (enemy != nullptr) {
@@ -186,7 +191,13 @@ void CStranger::kickGrabber() {
         damage.wielder = this;
         enemy->processDamage(&damage);
         if (0.0F < damage.damage_amount) {
-            quitNotPorted("CGore", "spawnBloodBurst");
+            const int drops = common::truncateToInt(static_cast<double>(damage.damage_amount) *
+                                                    kKickDropsPerDamage) +
+                              1;
+            classes_.getGoreEffects().spawnBloodBurst(at, std::nullopt, drops,
+                                                      enemy->getBloodType());
+            std::string sound(kKickSound);
+            static_cast<void>(playSound(sound.data()));
         }
     }
     clearGrabbedBy();

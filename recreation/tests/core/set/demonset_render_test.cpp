@@ -1,4 +1,5 @@
 #include "common/error/fatalerror.h"
+#include "common/math/vector3f.h"
 #include "common/math/vector3i.h"
 #include "common/render/renderstate.h"
 #include "core/actor/actorrenderowners.h"
@@ -10,6 +11,7 @@
 #include "core/dtrace/demonraytrace.h"
 #include "core/fire/fireeffect.h"
 #include "core/game/game.h"
+#include "core/gore/gore.h"
 #include "core/location.h"
 #include "core/rect.h"
 #include "core/set/demonset.h"
@@ -20,6 +22,7 @@
 #include "platform/inputface.h"
 #include "platform/mrglheaderprimitive.h"
 #include "platform/mrglprimitivequad.h"
+#include "platform/mrgltexturebasic.h"
 #include "platform/rendervertex.h"
 #include "tests/mocks/core/geofile.h"
 #include "tests/mocks/core/setfilefixture.h"
@@ -553,6 +556,44 @@ TEST_F(CDemonSetFrameTest, TheFireIsDrawnAfterTheActors) {
     set_parts_.fire->createShell({.z = 100.0F}, {}, {}, set_parts_.classes.getKeyFramedModel());
     set_.renderScene();
     EXPECT_NE(first, kUntouched);
+}
+
+// A drop is looked for in the scene, its place going to the first vertex, before the tinted
+// actors draw.
+TEST_F(CDemonSetFrameTest, TheBloodIsDrawnBetweenTheOpaqueAndTheTintedActors) {
+    constexpr int kUntouched = 0x12345678;
+    int &first = vertex_buffer_[0].projected_vertex.transformed_z;
+    near_.onRenderOpaque([&first] {
+        first = kUntouched;
+        return 1;
+    });
+    near_.setTransparent(true);
+    int found = 0;
+    near_.onRenderTransparent([&first, &found] {
+        found = first;
+        return 1;
+    });
+    set_.renderScene();
+    EXPECT_EQ(found, kUntouched);
+    set_parts_.gore->spawnBloodParticles({.z = -100.0F}, common::CVector3f{}, EBloodType::kRed);
+    set_.renderScene();
+    EXPECT_NE(found, kUntouched);
+}
+
+// As a hole does.
+TEST_F(CDemonSetFrameTest, TheBloodOnTheGroundGoesIntoTheBackdrop) {
+    CGore &gore = *set_parts_.gore;
+    for (const platform::SMRGLTextureBasic &texture : gore.getSplatTextures()) {
+        givenFile(std::format("art\\{}", std::string_view(texture.texture_name)),
+                  std::string(std::size_t{256} * 256, '\0'));
+    }
+    gore.createGroundBloodSplat({.z = 100.0F}, EBloodType::kRed);
+    ASSERT_FALSE(gore.getSplats().front().isInBackdrop());
+    set_.renderScene();
+    EXPECT_TRUE(gore.getSplats().front().isInBackdrop());
+    gore.createGroundBloodSplat({.z = 200.0F}, EBloodType::kRed);
+    showTheCamera();
+    EXPECT_TRUE(gore.getSplats().back().isInBackdrop());
 }
 
 // A hole goes into the backdrop shown in the next scene, and into each camera's as it is shown.

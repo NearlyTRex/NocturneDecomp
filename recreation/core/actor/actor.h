@@ -20,8 +20,8 @@ namespace nocturne::core {
 // Those come off its sim stream while a sim frame runs and off the CRT's stream outside one; only
 // the sim stream is seeded alike on every machine. The actors it makes find their models, the
 // events they ask about and run, the set and mission they are in, where they play their sounds and
-// show their shots' and flames' effects, the console they write notes to, and the path maps they
-// find their way by, in it.
+// show their shots' and flames' effects and bleed, the console they write notes to, and the path
+// maps they find their way by, in it.
 class CActor {
 public:
     // The most actor classes there can be.
@@ -31,7 +31,7 @@ public:
     CActor(CGame &game, common::CWatcomRandom &crt_random, IDeformableModels &models,
            IKeyFramedModels &keyframed_models, IEventConditions &events, IActorSet &set,
            IActorMission &mission, sound::ISfxPlayer &sfx, IActorSounds &sounds,
-           IFireEffects &fire_effects, engine::CConsole &console);
+           IFireEffects &fire_effects, IGoreEffects &gore_effects, engine::CConsole &console);
 
     // More than kMaxActorTypes is fatal.
     void registerActorClass(const CDemonActorType &type);
@@ -79,6 +79,8 @@ public:
     [[nodiscard]] IActorSounds &getSounds() const;
     // Where they show the effects of their shots and flames.
     [[nodiscard]] IFireEffects &getFireEffects() const;
+    // Where they bleed.
+    [[nodiscard]] IGoreEffects &getGoreEffects() const;
     // Where they write their notes for the developers.
     [[nodiscard]] engine::CConsole &getConsole() const;
     // Where the game reads its files from.
@@ -105,6 +107,7 @@ private:
     sound::ISfxPlayer &sfx_;
     IActorSounds &sounds_;
     IFireEffects &fire_effects_;
+    IGoreEffects &gore_effects_;
     engine::CConsole &console_;
     std::uint32_t random_seed_value_ = 0;
     std::vector<const CDemonActorType *> registrations_;

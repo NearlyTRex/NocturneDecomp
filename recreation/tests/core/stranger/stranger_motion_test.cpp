@@ -113,6 +113,7 @@ public:
 class CKickedEnemy : public CTestEnemy {
 public:
     using CTestEnemy::CTestEnemy;
+    using CTestEnemy::setBloodType;
 
     void processDamage(SDamageInfo *damage_info) override {
         blows.push_back(*damage_info);
@@ -306,12 +307,20 @@ TEST_F(CStrangerMotionTest, HeKicksTheEnemyGrabbingHim) {
     EXPECT_EQ(blow.wielder, &stranger_);
 }
 
-TEST_F(CStrangerMotionTest, AKickThatHarmsDrawsBlood) {
+// At his calf, thrown out at random: a drop for each five points of harm, and one more, of what
+// the enemy bleeds.
+TEST_F(CStrangerMotionTest, AKickThatHarmsDrawsBloodAndIsHeard) {
     CKickedEnemy enemy(classes_);
-    enemy.harm = 1.0F;
+    enemy.harm = 14.0F;
+    enemy.setBloodType(EBloodType::kIchor);
     stranger_.grabber = &enemy;
     begin({{"stand", 6}});
-    expectEachQuitsNotPorted("CGore", {{"spawnBloodBurst", [&] { play(kStand); }}});
+    EXPECT_CALL(gore_effects_, spawnBloodBurst(::testing::Truly([](const common::CVector3f &at) {
+                                                   return at.equals({.x = 4.0F, .y = 2.0F});
+                                               }),
+                                               ::testing::Eq(std::nullopt), 3, EBloodType::kIchor));
+    play(kStand);
+    EXPECT_THAT(stranger_.sounds, ::testing::ElementsAre("kick1.wav"));
 }
 
 // Held by what isn't an enemy, the kick lands on nothing.

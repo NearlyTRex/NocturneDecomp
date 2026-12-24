@@ -37,11 +37,11 @@ In file order:
 | # | Section | Written | Read from version | Recreation |
 |---|---|---|---|---|
 | 1 | header: comment, version | 9 | | |
-| 2 | mission: the mission file, its actors, the gore | mission 7, actor format 4 | | gore records passed over; empty gore written |
+| 2 | mission: the mission file, its actors, the gore | mission 7, actor format 4 | | read and written |
 | 3 | heroes: count, local index, names | the local hero first | | a name that isn't a hero, or a fifth, ends the load |
 | 4 | events | version 5 | | the lists passed over; written empty |
 | 5 | script | version 6 | | read; CRC checked |
-| 6 | gore (old) | | exactly 4 | passed over |
+| 6 | gore (old) | | exactly 4 | read in the mission's gore's place |
 | 7 | fire: `Fire state`, `1`, 20 craters | | 7 | passed over; 20 unused craters written |
 | 8 | light state: count, a 0 or 1 each | | 6 | applied as the next session starts |
 | 9 | game stats: `%f,%f,%d,%d` | | 8 | read |

@@ -120,7 +120,6 @@ void CDemonMission::load(std::string_view mission_filename, bool keep_assets) {
 // could never fail.
 // deferred: recording each actor in the table save files refer to actors by, with a script's
 //   numbered marker
-// deferred: emptying the gore before the file's own is read, with CGore::reset
 // nocedit 0x00522eb0
 void CDemonMission::readMissionFile(CTextScanner &scanner, bool keep_assets) {
     clearMissionData();
@@ -199,8 +198,9 @@ void CDemonMission::readMissionFile(CTextScanner &scanner, bool keep_assets) {
         }
     }
     current_set_index_ = -1;
+    owners_.gore.reset();
     if (mission_version_num_ >= kBloodVersion) {
-        CGore::load(scanner);
+        owners_.gore.load(scanner);
     }
 }
 

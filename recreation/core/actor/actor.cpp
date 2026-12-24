@@ -42,10 +42,10 @@ int scaleToIntRange(float unit, int min_value, int max_value) {
 CActor::CActor(CGame &game, common::CWatcomRandom &crt_random, IDeformableModels &models,
                IKeyFramedModels &keyframed_models, IEventConditions &events, IActorSet &set,
                IActorMission &mission, sound::ISfxPlayer &sfx, IActorSounds &sounds,
-               IFireEffects &fire_effects, engine::CConsole &console)
+               IFireEffects &fire_effects, IGoreEffects &gore_effects, engine::CConsole &console)
     : game_(game), crt_random_(crt_random), models_(models), keyframed_models_(keyframed_models),
       events_(events), set_(set), mission_(mission), sfx_(sfx), sounds_(sounds),
-      fire_effects_(fire_effects), console_(console) {
+      fire_effects_(fire_effects), gore_effects_(gore_effects), console_(console) {
     registerActorClasses();
 }
 
@@ -71,6 +71,10 @@ IActorSounds &CActor::getSounds() const {
 
 IFireEffects &CActor::getFireEffects() const {
     return fire_effects_;
+}
+
+IGoreEffects &CActor::getGoreEffects() const {
+    return gore_effects_;
 }
 
 engine::CConsole &CActor::getConsole() const {

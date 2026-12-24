@@ -294,6 +294,11 @@ on_level_ground = true
 opacity = 0x8000
 tinted_by_backdrop = false
 
+# Those who don't bleed red bleed green; a splat is solid
+[features.blood]
+ichor_colour = [0, 0x7f80, 0]
+splat_opacity = 0xffff
+
 # ==================================================================================================
 # sets: what each set is in the game's terms, by its file's stem; default for the sets without
 # their own

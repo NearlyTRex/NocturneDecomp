@@ -94,7 +94,6 @@ std::optional<int> readSaveVersion(common::CTextScanner &scanner) {
 //   stand, as the save keeps the motion but not where a script sent it (the decomp's
 //   loaded_walkers.h, NOCTURNE_AUTHENTIC_LOAD_WALK), with CCharacter::setWalkTarget and
 //   CNPC::process's walking
-// deferred: emptying the gore for a save before version 4, with CGore::reset
 // deferred: BW1-3's field notes cleared before and after, and read at version 10, with
 //   CFieldNotes
 // deferred: BW3's .sav saves, their longer stats and the JustLoadedGame event raised before the
@@ -228,8 +227,11 @@ void CGame::readSaveState(const SGameSessionOwners &session, common::CTextScanne
                           int version) {
     session.events.loadState(scanner);
     session.script.loadState(scanner);
+    if (version <= kGoreSaveVersion) {
+        session.gore.reset();
+    }
     if (version == kGoreSaveVersion) {
-        CGore::load(scanner);
+        session.gore.load(scanner);
     }
     if (version >= kFireSaveVersion) {
         session.fire.load(scanner);

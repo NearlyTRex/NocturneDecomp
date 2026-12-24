@@ -80,7 +80,7 @@ void CDemonMission::writeFile(CSaveText &save) {
     for (const std::unique_ptr<CDemonActor> &actor : actors_) {
         actor->save(save, archive_owners);
     }
-    CGore::save(save);
+    owners_.gore.save(save);
 }
 
 } // namespace nocturne::core

@@ -14,6 +14,7 @@
 #include "tests/mocks/core/mockdeformablemodels.h"
 #include "tests/mocks/core/mockeventconditions.h"
 #include "tests/mocks/core/mockfireeffects.h"
+#include "tests/mocks/core/mockgoreeffects.h"
 #include "tests/mocks/core/mockkeyframedmodels.h"
 #include "tests/mocks/core/moonfiles.h"
 #include "tests/mocks/core/setparts.h"
@@ -119,18 +120,11 @@ protected:
     ::testing::NiceMock<sound::MockSfxPlayer> actor_sfx_;
     ::testing::NiceMock<MockActorSounds> actor_sounds_;
     ::testing::NiceMock<MockFireEffects> fire_effects_;
+    ::testing::NiceMock<MockGoreEffects> gore_effects_;
     CFakeActorMission actor_mission_;
-    CActor actor_{game_,
-                  crt_random_,
-                  models_,
-                  keyframed_models_,
-                  actor_events_,
-                  set_,
-                  actor_mission_,
-                  actor_sfx_,
-                  actor_sounds_,
-                  fire_effects_,
-                  game_parts_.getConsole()};
+    CActor actor_{game_,         crt_random_,   models_,        keyframed_models_,
+                  actor_events_, set_,          actor_mission_, actor_sfx_,
+                  actor_sounds_, fire_effects_, gore_effects_,  game_parts_.getConsole()};
     CSetParts set_parts_{dosio_};
     CDemonSet set_{set_parts_.owners(demon_renderer_, three_d_, matrix_, special_, two_d_, screen_,
                                      raw_input_)};

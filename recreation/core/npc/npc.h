@@ -41,6 +41,7 @@ private:
     // Its motion as its walk goes.
     void walkAsScripted();
 
+    CActor &classes_;
     // Kept at the NPC, for those heading to it to find their way by.
     CPathMap path_map_;
     bool shootable_ = false;

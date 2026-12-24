@@ -82,6 +82,8 @@ struct SDemonSetOwners {
     CWeather &weather;
     // The shots, smoke and sparks drawn with each scene.
     CFireEffect &fire;
+    // The blood drawn with each scene.
+    CGore &gore;
     // Whose frame time the virtual director counts its holds down by.
     const CGame &game;
     CSkyDome &sky_dome;

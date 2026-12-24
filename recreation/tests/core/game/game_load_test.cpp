@@ -278,7 +278,8 @@ TEST_F(CGameLoadTest, TheSavesStatsAreLoaded) {
     EXPECT_EQ(played, "Game stats\n12.500000,40.250000,3,7\n");
 }
 
-// A save before version 8 leaves the stats as they were; version 4's gore is passed over.
+// A save before version 8 leaves the stats as they were. Only version 4 holds its own gore, a
+// pool; what there was before the load goes whatever the version.
 TEST_F(CGameLoadTest, AnOlderSaveLoadsTheVersionsParts) {
     std::map<int, std::string> saves;
     for (const int version : {3, 4, 5, 6, 7}) {
@@ -288,7 +289,10 @@ TEST_F(CGameLoadTest, AnOlderSaveLoadsTheVersionsParts) {
         givenSave("old.noc", text);
         givenStats(kOtherStats);
         session_.fire.createDefaultSmoke({});
+        session_.gore.createGroundBloodSplat({}, EBloodType::kRed);
         EXPECT_EQ(statsOnFirstFrame("old.noc"), "Game stats\n1.000000,2.000000,4,8\n") << version;
+        EXPECT_TRUE(session_.gore.getSplats().empty()) << version;
+        EXPECT_EQ(session_.gore.getPools().size(), version == 4 ? 1U : 0U) << version;
         EXPECT_EQ(frames_, kOneFramePlayed) << version;
         EXPECT_TRUE(session_.fire.getSmoke().empty()) << version;
     }

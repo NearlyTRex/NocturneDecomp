@@ -3,6 +3,7 @@
 #include "core/event/eventlist.h"
 #include "core/fire/fireeffect.h"
 #include "core/game/game.h"
+#include "core/gore/gore.h"
 #include "core/mission/demonmission.h"
 #include "core/script/script.h"
 #include "core/set/demonset.h"
@@ -32,9 +33,6 @@ constexpr int kDirectorSwitches = 2;
 // deferred: BW2's alpha fade stepped after the iris, with CGame's alpha fade
 // deferred: the movie screen's filter stepped to the projector's next frame (CFilterFX::process),
 //   with CFilterFX::openMovie
-// deferred: the blood's drops, splats and pools aging (CGore::process), with the gore's spawners
-//   (CGore's spawnBloodParticles, createGroundBloodSplat, createWallBloodSplat and
-//   createBloodPool)
 // deferred: BW2's simple particles moving after the fire's, with CSimpleParticleSystem
 // deferred: the gas room's netplay tick (the decomp's nocturne_net_sim_gas_tick), with
 //   CNetGame::initializeNetworkToHost and initializeNetworkToJoin
@@ -58,6 +56,7 @@ void CGame::process(const SGameSessionOwners &session) {
     }
     processCinematicSkip(session);
     session.set.process();
+    session.gore.process();
     session.water.process();
     session.fire.process();
     session.events.process(delta_time_float_);

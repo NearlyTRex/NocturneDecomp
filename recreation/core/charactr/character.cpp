@@ -2,6 +2,7 @@
 
 #include "common/error/error.h"
 #include "common/math/extendedfloat.h"
+#include "common/math/fixed.h"
 #include "common/text/ascii.h"
 #include "core/actor/actor.h"
 #include "core/actor/actorarchive.h"
@@ -20,6 +21,8 @@
 #include "core/cloth/clothlist.h"
 #include "core/dcamera/fog.h"
 #include "core/game/game.h"
+#include "core/gore/bloodtype.h"
+#include "core/gore/goreeffects.h"
 #include "core/hero/hero.h"
 #include "core/hero/hero_functions.h"
 #include "core/location.h"
@@ -376,6 +379,14 @@ bool CCharacter::isCarryingAnything() const {
                                [](const CDemonActor *actor) { return actor != nullptr; });
 }
 
+EBloodType CCharacter::getBloodType() const {
+    return blood_type_;
+}
+
+void CCharacter::setBloodType(EBloodType blood_type) {
+    blood_type_ = blood_type;
+}
+
 float CCharacter::getHitPoints() const {
     return hit_points_;
 }
@@ -641,9 +652,8 @@ int CCharacter::checkCylinderCollisionWorld(common::CVector3f *world_point, floa
 //   with CCharacter::explode, dismember, shatter and addDamageDecal
 // deferred: electrocution staggering it 2 (3 in BW1), and BW1's and BW3's stagger ammo 0.5, with
 //   what reads the stagger
-// deferred: flaming ammo igniting the part hit (igniteBone), and gore bursting blood the damage
-//   times the gore multiplier, rounded, and one more (CGore::spawnBloodBurst), the quits naming
-//   them until then, with CCharacter::igniteBone and CGore::spawnBloodBurst
+// deferred: flaming ammo igniting the part hit, the quit naming it until then, with
+//   CCharacter::igniteBone
 // deferred: a character at no hit points dropping all it carries (dropAllCarriedObjects), the
 //   quit naming it until then, with CCharacter::dropAllCarriedObjects
 // deferred: BW1-3's invulnerable character running the ShotInvulnerable event instead, with the
@@ -683,7 +693,15 @@ void CCharacter::processDamage(SDamageInfo *damage_info) {
         quitNotPorted("CCharacter", "igniteBone");
     }
     if (0.0F < damage_info->gore_multiplier) {
-        quitNotPorted("CGore", "spawnBloodBurst");
+        // The blow's direction is the place it lands, in the character's space, and its point the
+        // way it goes.
+        common::CVector3f at;
+        localToWorldPoint(&at, &damage_info->impact_direction);
+        const int drops = common::truncateToInt(static_cast<double>(damage_info->damage_amount) *
+                                                static_cast<double>(damage_info->gore_multiplier)) +
+                          1;
+        classes_.getGoreEffects().spawnBloodBurst(at, damage_info->impact_point, drops,
+                                                  blood_type_);
     }
     if (health_bar_mode_ == EHealthBarMode::kWhenHurt &&
         static_cast<CCharacter *>(classes_.getMission().getLocalHero()) != this) {

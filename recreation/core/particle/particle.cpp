@@ -8,6 +8,7 @@
 #include "core/dtrace/voxelgeometry.h"
 #include "core/game/game.h"
 
+#include <array>
 #include <cmath>
 #include <numbers>
 #include <optional>
@@ -25,9 +26,17 @@ constexpr float kFullTurn = 2.0F * std::numbers::pi_v<float>;
 // its speed.
 constexpr double kShareOfWay = 0.8;
 constexpr double kBounce = 0.7;
+// Each step of a tail goes back seven tenths the time of the one before it, and is seven tenths
+// its size.
+constexpr float kTailSeconds = 0.025F;
+constexpr double kTailShrink = 0.7;
 
 float moved(float from, double by) {
     return static_cast<float>(static_cast<double>(from) + by);
+}
+
+float scaled(float value, double by) {
+    return static_cast<float>(static_cast<double>(value) * by);
 }
 
 } // namespace
@@ -130,6 +139,26 @@ void CParticle::meetGeometry(CActor &classes, const common::CVector3f &previous)
     velocity_ = {.x = bounce(velocity_.x, normal.x),
                  .y = bounce(velocity_.y, normal.y),
                  .z = bounce(velocity_.z, normal.z)};
+}
+
+// The original worked it out in each particle's render.
+std::array<CParticle::STailStep, CParticle::kTailSteps> CParticle::getTail() const {
+    std::array<STailStep, kTailSteps> tail{};
+    common::CVector3f position = position_;
+    common::CVector3f velocity = velocity_;
+    float seconds = kTailSeconds;
+    float scale = 1.0F;
+    for (STailStep &step : tail) {
+        seconds = scaled(seconds, kTailShrink);
+        scale = scaled(scale, kTailShrink);
+        const auto back = static_cast<double>(seconds);
+        velocity.y = moved(velocity.y, -(back * kGravity));
+        position = {.x = position.x - scaled(velocity.x, back),
+                    .y = position.y - scaled(velocity.y, back),
+                    .z = position.z - scaled(velocity.z, back)};
+        step = {.position = position, .scale = scale};
+    }
+    return tail;
 }
 
 // nocedit 0x00545a80

@@ -3432,6 +3432,30 @@ TomlResult<SBulletHoles> readBulletHoles(const toml::table &table) {
     return holes;
 }
 
+TomlResult<SBlood> readBlood(const toml::table &table) {
+    constexpr std::string_view kWhere = "blood: ";
+    constexpr int kWholeChannel = 0xffff;
+    if (TomlResult<void> keys = rejectUnknownKeys(table, kWhere, {"ichor_colour", "splat_opacity"});
+        !keys) {
+        return std::unexpected(keys.error());
+    }
+    const TomlResult<std::array<int, 3>> ichor =
+        readIntegerList<3>(table, kWhere, "ichor_colour", 0, kWholeChannel);
+    if (!ichor) {
+        return std::unexpected(ichor.error());
+    }
+    SBlood blood{.ichor_colour = *ichor};
+    if (TomlResult<void> read = readIntegers(table, kWhere,
+                                             {{.key = "splat_opacity",
+                                               .field = &blood.splat_opacity,
+                                               .low = 0,
+                                               .high = kWholeOpacity}});
+        !read) {
+        return std::unexpected(read.error());
+    }
+    return blood;
+}
+
 TomlResult<SChapterTitle> readChapterTitle(const toml::table &table) {
     constexpr std::string_view kWhere = "chapter_title: ";
     if (TomlResult<void> keys = rejectUnknownKeys(
@@ -4800,7 +4824,7 @@ TomlResult<void> readHudSection(const toml::table &table, SGameContent &content)
 
 // [features]: how the game's own features behave.
 TomlResult<void> readFeaturesSection(const toml::table &table, SGameContent &content) {
-    return readSteps<11>({
+    return readSteps<12>({
         [&] { return readInto<SBattery>(table, "battery", readBattery, content.battery); },
         [&] {
             return readInto<SFlashlight>(table, "flashlight", readFlashlight, content.flashlight);
@@ -4825,6 +4849,7 @@ TomlResult<void> readFeaturesSection(const toml::table &table, SGameContent &con
             return readInto<SBulletHoles>(table, "bullet_holes", readBulletHoles,
                                           content.bullet_holes);
         },
+        [&] { return readInto<SBlood>(table, "blood", readBlood, content.blood); },
     });
 }
 
@@ -5114,6 +5139,10 @@ std::string formatFeatures(const SGameContent &content) {
         text += std::format("\n[features.bullet_holes]\non_level_ground = {}\nopacity = 0x{:x}\n"
                             "tinted_by_backdrop = {}\n",
                             holes->on_level_ground, holes->opacity, holes->tinted_by_backdrop);
+    }
+    if (const std::optional<SBlood> &blood = content.blood) {
+        text += std::format("\n[features.blood]\nichor_colour = {}\nsplat_opacity = 0x{:x}\n",
+                            formatTint(blood->ichor_colour), blood->splat_opacity);
     }
     return text;
 }

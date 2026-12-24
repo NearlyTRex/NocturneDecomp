@@ -6,6 +6,7 @@
 #include "common/math/vector3f.h"
 #include "common/math/vector3i.h"
 #include "core/actor/actorrenderowners.h"
+#include "core/color3i.h"
 #include "core/dcamera/cameratables.h"
 #include "core/dcamera/demoncamera.h"
 #include "engine/drender/demonrenderer.h"
@@ -33,6 +34,28 @@ constexpr std::array<SCorner, 4> kCorners{{{.x = -1.0F, .y = -1.0F},
                                            {.x = 1.0F, .y = -1.0F},
                                            {.x = 1.0F, .y = 1.0F},
                                            {.x = -1.0F, .y = 1.0F}}};
+
+platform::SRenderVertex &transformToFirstVertex(const SActorRenderOwners &owners,
+                                                const common::CVector3f &position) {
+    platform::SRenderVertex &vertex = owners.renderer.getVertexBuffer().front();
+    owners.special.transformPoint(vertex.projected_vertex, position.toFixed8());
+    return vertex;
+}
+
+// Each corner at its point, by the way it is from the centre.
+template <typename TPoint>
+void placeSquare(const SActorRenderOwners &owners, const SBillboardTexture &texture,
+                 const TPoint &to_point) {
+    const std::span<platform::SRenderVertex> buffer = owners.renderer.getVertexBuffer();
+    for (std::size_t i = 0; i < kCorners.size(); ++i) {
+        const SCorner &corner = kCorners.at(i);
+        const common::CVector3f point = to_point(corner);
+        platform::SRenderVertex &vertex = buffer[i];
+        owners.special.transformAndProjectPoint(vertex.projected_vertex, point.toFixed8());
+        vertex.u = corner.x < 0.0F ? texture.left : texture.right;
+        vertex.v = corner.y < 0.0F ? texture.bottom : texture.top;
+    }
+}
 
 } // namespace
 
@@ -68,10 +91,12 @@ CDemonCamera &getSceneCamera(const SActorRenderOwners &owners) {
     return *camera;
 }
 
+bool isPointOnScreen(const SActorRenderOwners &owners, const common::CVector3f &position) {
+    return transformToFirstVertex(owners, position).projected_vertex.screen_x >= 0;
+}
+
 bool isPointVisible(const SActorRenderOwners &owners, const common::CVector3f &position) {
-    platform::SRenderVertex &vertex = owners.renderer.getVertexBuffer().front();
-    owners.special.transformPoint(vertex.projected_vertex, position.toFixed8());
-    return owners.renderer.depthTest(vertex);
+    return owners.renderer.depthTest(transformToFirstVertex(owners, position));
 }
 
 int getShareThroughFog(const SActorRenderOwners &owners, const common::CVector3f &position) {
@@ -82,14 +107,23 @@ int getShareThroughFog(const SActorRenderOwners &owners, const common::CVector3f
 
 void placeBillboard(const SActorRenderOwners &owners, float reach,
                     const SBillboardTexture &texture) {
-    const std::span<platform::SRenderVertex> buffer = owners.renderer.getVertexBuffer();
-    for (std::size_t i = 0; i < kCorners.size(); ++i) {
-        const SCorner &corner = kCorners.at(i);
-        const common::CVector3f point{.x = corner.x * reach, .y = corner.y * reach, .z = 0.0F};
-        platform::SRenderVertex &vertex = buffer[i];
-        owners.special.transformAndProjectPoint(vertex.projected_vertex, point.toFixed8());
-        vertex.u = corner.x < 0.0F ? texture.left : texture.right;
-        vertex.v = corner.y < 0.0F ? texture.bottom : texture.top;
+    placeSquare(owners, texture, [reach](const SCorner &corner) {
+        return common::CVector3f{.x = corner.x * reach, .y = corner.y * reach};
+    });
+}
+
+void placeGroundSquare(const SActorRenderOwners &owners, float reach) {
+    placeSquare(owners, {}, [reach](const SCorner &corner) {
+        return common::CVector3f{.x = corner.x * reach, .z = corner.y * reach};
+    });
+}
+
+void colorBillboard(const SActorRenderOwners &owners, const CColor3i &color) {
+    for (platform::SRenderVertex &corner :
+         owners.renderer.getVertexBuffer().first(kCorners.size())) {
+        corner.r = color.r;
+        corner.g = color.g;
+        corner.b = color.b;
     }
 }
 

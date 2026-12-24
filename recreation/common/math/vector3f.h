@@ -19,6 +19,8 @@ public:
     void zero();
     // 8.8 fixed point, rounded to nearest with ties to even.
     [[nodiscard]] CVector3i toFixed8() const;
+    // 16.16 likewise.
+    [[nodiscard]] CVector3i toFixed16() const;
     // Exact comparison, where a NaN on either side counts as equal, as the original's unordered
     // compare does.
     [[nodiscard]] bool equals(const CVector3f &b) const;

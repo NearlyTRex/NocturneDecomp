@@ -3,6 +3,8 @@
 #include "common/math/vector3f.h"
 #include "core/fwd.h"
 
+#include <array>
+#include <cstddef>
 #include <optional>
 
 namespace nocturne::core {
@@ -39,6 +41,16 @@ public:
 protected:
     // What it falls by, in units a second a second.
     static constexpr double kGravity = -32.0;
+    static constexpr std::size_t kTailSteps = 3;
+
+    // Where a tail is drawn again, and how large beside the particle itself.
+    struct STailStep {
+        common::CVector3f position;
+        float scale = 1.0F;
+    };
+
+    // Back the way it came, each step smaller and nearer the last than the one before it.
+    [[nodiscard]] std::array<STailStep, kTailSteps> getTail() const;
 
     // Moved on by the time, falling and meeting the geometry.
     void move(CActor &classes, float delta_time);

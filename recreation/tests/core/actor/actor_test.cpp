@@ -46,6 +46,7 @@
 #include "tests/mocks/core/mockdeformablemodels.h"
 #include "tests/mocks/core/mockeventconditions.h"
 #include "tests/mocks/core/mockfireeffects.h"
+#include "tests/mocks/core/mockgoreeffects.h"
 #include "tests/mocks/core/mockkeyframedmodels.h"
 #include "tests/mocks/core/testactor.h"
 #include "tests/mocks/engine/mockgameclock.h"
@@ -77,17 +78,17 @@ TEST(CActor, Constructors) {
         std::is_constructible_v<CActor, CGame &, common::CWatcomRandom &, IDeformableModels &,
                                 IKeyFramedModels &, IEventConditions &, IActorSet &,
                                 IActorMission &, sound::ISfxPlayer &, IActorSounds &,
-                                IFireEffects &, engine::CConsole &>);
+                                IFireEffects &, IGoreEffects &, engine::CConsole &>);
     static_assert(
         !std::is_constructible_v<CActor, const CGame &, common::CWatcomRandom &,
                                  IDeformableModels &, IKeyFramedModels &, IEventConditions &,
                                  IActorSet &, IActorMission &, sound::ISfxPlayer &, IActorSounds &,
-                                 IFireEffects &, engine::CConsole &>);
+                                 IFireEffects &, IGoreEffects &, engine::CConsole &>);
     static_assert(
         !std::is_constructible_v<CActor, CGame &, common::CWatcomRandom &, IDeformableModels &,
                                  IKeyFramedModels &, IEventConditions &, IActorSet &,
                                  IActorMission &, sound::ISfxPlayer &, IActorSounds &,
-                                 IFireEffects &, const engine::CConsole &>);
+                                 IFireEffects &, IGoreEffects &, const engine::CConsole &>);
 }
 
 TEST(CActor, PublicInterface) {
@@ -122,17 +123,10 @@ protected:
     ::testing::NiceMock<sound::MockSfxPlayer> actor_sfx_;
     ::testing::NiceMock<MockActorSounds> actor_sounds_;
     ::testing::NiceMock<MockFireEffects> fire_effects_;
-    CActor actor_{game_,
-                  crt_,
-                  models_,
-                  keyframed_models_,
-                  actor_events_,
-                  actor_set_,
-                  actor_mission_,
-                  actor_sfx_,
-                  actor_sounds_,
-                  fire_effects_,
-                  game_parts_.getConsole()};
+    ::testing::NiceMock<MockGoreEffects> gore_effects_;
+    CActor actor_{game_,         crt_,          models_,        keyframed_models_,
+                  actor_events_, actor_set_,    actor_mission_, actor_sfx_,
+                  actor_sounds_, fire_effects_, gore_effects_,  game_parts_.getConsole()};
 };
 
 TEST_F(CActorRegistryTest, TheActorsItMakesFindTheirModelsInWhatItWasGiven) {
@@ -274,17 +268,10 @@ protected:
     ::testing::NiceMock<sound::MockSfxPlayer> actor_sfx_;
     ::testing::NiceMock<MockActorSounds> actor_sounds_;
     ::testing::NiceMock<MockFireEffects> fire_effects_;
-    CActor actor_{game_,
-                  crt_,
-                  models_,
-                  keyframed_models_,
-                  actor_events_,
-                  actor_set_,
-                  actor_mission_,
-                  actor_sfx_,
-                  actor_sounds_,
-                  fire_effects_,
-                  game_parts_.getConsole()};
+    ::testing::NiceMock<MockGoreEffects> gore_effects_;
+    CActor actor_{game_,         crt_,          models_,        keyframed_models_,
+                  actor_events_, actor_set_,    actor_mission_, actor_sfx_,
+                  actor_sounds_, fire_effects_, gore_effects_,  game_parts_.getConsole()};
 };
 
 TEST_F(CActorTest, OutsideASimFrameDrawsFromTheCrtStream) {
@@ -328,6 +315,10 @@ TEST_F(CActorTest, CosmeticWholeValuesAndChancesComeOffTheCrtStreamToo) {
 
 TEST_F(CActorTest, ItHandsOutTheFireEffectsItWasGiven) {
     EXPECT_EQ(&actor_.getFireEffects(), &fire_effects_);
+}
+
+TEST_F(CActorTest, ItHandsOutTheGoreEffectsItWasGiven) {
+    EXPECT_EQ(&actor_.getGoreEffects(), &gore_effects_);
 }
 
 TEST_F(CActorTest, TheSimulationsRandOutsideASimFrameIsTheCrts) {

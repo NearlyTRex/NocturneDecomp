@@ -28,8 +28,11 @@ struct SBillboardView {
 [[nodiscard]] SBillboardView getBillboardView(const SActorRenderOwners &owners);
 // The camera or light the scene is drawn for; fatal outside a scene.
 [[nodiscard]] CDemonCamera &getSceneCamera(const SActorRenderOwners &owners);
-// Whether the point in the world is on the screen with nothing in front of it. The vertex buffer's
+// Whether the point in the world is on the screen, whatever is in front of it. The vertex buffer's
 // first entry takes it.
+[[nodiscard]] bool isPointOnScreen(const SActorRenderOwners &owners,
+                                   const common::CVector3f &position);
+// Whether it is with nothing in front of it, likewise.
 [[nodiscard]] bool isPointVisible(const SActorRenderOwners &owners,
                                   const common::CVector3f &position);
 // What of a light shows through the fog at the point, 0xffff all of it, the fog's colour set for
@@ -40,6 +43,10 @@ struct SBillboardView {
 // this far from its centre each way.
 void placeBillboard(const SActorRenderOwners &owners, float reach,
                     const SBillboardTexture &texture = {});
+// As it does, lying flat, the bottom of its texture along the least z.
+void placeGroundSquare(const SActorRenderOwners &owners, float reach);
+// The square placed in one colour, unlit.
+void colorBillboard(const SActorRenderOwners &owners, const CColor3i &color);
 // The square placed, facing along the normal in its own space, or whichever way for one of zeros.
 [[nodiscard]] platform::SMRGLHeaderPrimitive
 getBillboardPrimitive(const common::CVector3i &normal = {});
