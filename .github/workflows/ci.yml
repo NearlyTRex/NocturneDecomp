@@ -29,7 +29,7 @@ jobs:
   # preset also runs clang-tidy over each shim as it compiles.
   build-linux:
     name: Build (${{ matrix.preset }})
-    uses: NearlyTRex/Workflows/.github/workflows/cpp-build.yml@8d2df6641034b3c12bcea6ff8c0f2054e314fd9d # v0.2.32
+    uses: NearlyTRex/Workflows/.github/workflows/cpp-build.yml@4bcb85e6203f80865d6c513e006b60c9c70c86a1 # v0.2.38
     permissions:
       contents: read
     strategy:
@@ -104,7 +104,7 @@ jobs:
   # release.yml has the setup.
   package-linux:
     name: Package (exe-linux-x86_64, Ubuntu 22.04)
-    uses: NearlyTRex/Workflows/.github/workflows/cpp-build.yml@8d2df6641034b3c12bcea6ff8c0f2054e314fd9d # v0.2.32
+    uses: NearlyTRex/Workflows/.github/workflows/cpp-build.yml@4bcb85e6203f80865d6c513e006b60c9c70c86a1 # v0.2.38
     permissions:
       contents: read
     with:
@@ -142,7 +142,7 @@ jobs:
   # Rosetta 2. Xcode's clang and CMake are on the runner.
   build-macos:
     name: Build (${{ matrix.preset }})
-    uses: NearlyTRex/Workflows/.github/workflows/cpp-build.yml@8d2df6641034b3c12bcea6ff8c0f2054e314fd9d # v0.2.32
+    uses: NearlyTRex/Workflows/.github/workflows/cpp-build.yml@4bcb85e6203f80865d6c513e006b60c9c70c86a1 # v0.2.38
     permissions:
       contents: read
     strategy:
@@ -181,7 +181,7 @@ jobs:
   # objects (/Z7), as ccache can't cache /Zi.
   build-windows:
     name: Build (${{ matrix.preset }})
-    uses: NearlyTRex/Workflows/.github/workflows/cpp-build.yml@8d2df6641034b3c12bcea6ff8c0f2054e314fd9d # v0.2.32
+    uses: NearlyTRex/Workflows/.github/workflows/cpp-build.yml@4bcb85e6203f80865d6c513e006b60c9c70c86a1 # v0.2.38
     permissions:
       contents: read
     strategy:
@@ -225,7 +225,7 @@ jobs:
   # loader and heap are not Windows'.
   build-windows-tests:
     name: Build (exe-windows-x86_64 tests)
-    uses: NearlyTRex/Workflows/.github/workflows/cpp-build.yml@8d2df6641034b3c12bcea6ff8c0f2054e314fd9d # v0.2.32
+    uses: NearlyTRex/Workflows/.github/workflows/cpp-build.yml@4bcb85e6203f80865d6c513e006b60c9c70c86a1 # v0.2.38
     permissions:
       contents: read
     with:
@@ -259,7 +259,7 @@ jobs:
   windows-tests:
     name: Windows tests (exe-windows-x86_64)
     needs: build-windows-tests
-    uses: NearlyTRex/Workflows/.github/workflows/windows-test.yml@8d2df6641034b3c12bcea6ff8c0f2054e314fd9d # v0.2.32
+    uses: NearlyTRex/Workflows/.github/workflows/windows-test.yml@4bcb85e6203f80865d6c513e006b60c9c70c86a1 # v0.2.38
     permissions:
       contents: read
     with:
@@ -269,7 +269,7 @@ jobs:
   windows-tests-msvc:
     name: Windows tests (exe-windows-msvc)
     needs: build-windows
-    uses: NearlyTRex/Workflows/.github/workflows/windows-test.yml@8d2df6641034b3c12bcea6ff8c0f2054e314fd9d # v0.2.32
+    uses: NearlyTRex/Workflows/.github/workflows/windows-test.yml@4bcb85e6203f80865d6c513e006b60c9c70c86a1 # v0.2.38
     permissions:
       contents: read
     with:
@@ -284,7 +284,7 @@ jobs:
   # a row of timings on the run's summary page.
   recreation:
     name: Recreation
-    uses: NearlyTRex/Workflows/.github/workflows/cpp-build.yml@8d2df6641034b3c12bcea6ff8c0f2054e314fd9d # v0.2.32
+    uses: NearlyTRex/Workflows/.github/workflows/cpp-build.yml@4bcb85e6203f80865d6c513e006b60c9c70c86a1 # v0.2.38
     permissions:
       contents: read
     with:
@@ -327,7 +327,7 @@ jobs:
   # carries those results from run to run.
   recreation-tidy:
     name: Recreation tidy
-    uses: NearlyTRex/Workflows/.github/workflows/cpp-build.yml@8d2df6641034b3c12bcea6ff8c0f2054e314fd9d # v0.2.32
+    uses: NearlyTRex/Workflows/.github/workflows/cpp-build.yml@4bcb85e6203f80865d6c513e006b60c9c70c86a1 # v0.2.38
     permissions:
       contents: read
     with:
@@ -361,7 +361,7 @@ jobs:
   # omit list in pyproject.toml; everything else is held to every line and branch.
   python:
     name: Python
-    uses: NearlyTRex/Workflows/.github/workflows/python-ci.yml@8d2df6641034b3c12bcea6ff8c0f2054e314fd9d # v0.2.32
+    uses: NearlyTRex/Workflows/.github/workflows/python-ci.yml@4bcb85e6203f80865d6c513e006b60c9c70c86a1 # v0.2.38
     permissions:
       contents: read
     with:
@@ -377,7 +377,7 @@ jobs:
 
   lint:
     name: Lint
-    uses: NearlyTRex/Workflows/.github/workflows/lint.yml@8d2df6641034b3c12bcea6ff8c0f2054e314fd9d # v0.2.32
+    uses: NearlyTRex/Workflows/.github/workflows/lint.yml@4bcb85e6203f80865d6c513e006b60c9c70c86a1 # v0.2.38
     permissions:
       contents: read
     with:
@@ -392,3 +392,16 @@ jobs:
       # The shims and the recreation are format-checked in their builds, with
       # the distribution's clang-format; this one pins a newer release.
       clang-format: false
+      # Logic belongs in a script that can be tested
+      inline-scripts: true
+
+  # The one check to require: it fails unless every job above passed
+  passed:
+    name: CI Passed
+    needs: [build-linux, package-linux, build-macos, build-windows, build-windows-tests, windows-tests, windows-tests-msvc, recreation, recreation-tidy, python, lint]
+    if: always()
+    uses: NearlyTRex/Workflows/.github/workflows/checks-passed.yml@4bcb85e6203f80865d6c513e006b60c9c70c86a1 # v0.2.38
+    permissions:
+      contents: read
+    with:
+      needs: ${{ toJSON(needs) }}

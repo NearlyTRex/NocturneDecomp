@@ -88,7 +88,7 @@ done
 # (netplay.ini in particular) survive.
 for writable in system SYSTEM save; do
     if [[ ! -e "${RUN_DIR}/${writable}" && -e "${GAME_DIR}/${writable}" ]]; then
-        cp -r "${GAME_DIR}/${writable}" "${RUN_DIR}/${writable}"
+        cp -R "${GAME_DIR}/${writable}" "${RUN_DIR}/${writable}"
     fi
 done
 

@@ -1,0 +1,20 @@
+name: Gate Guard
+
+# Fails a pull request that loosens a quality gate rather than meeting it, such as a raised
+# baseline or a new suppression comment, unless it is labeled gate-change
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions: {}
+
+concurrency:
+  group: gate-guard-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  guard:
+    name: Gate Guard
+    uses: NearlyTRex/Workflows/.github/workflows/gate-guard.yml@4bcb85e6203f80865d6c513e006b60c9c70c86a1 # v0.2.38
+    permissions:
+      contents: read
