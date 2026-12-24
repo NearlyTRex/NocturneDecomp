@@ -77,10 +77,8 @@ void __cdecl core_netgame_cpp_CNetGame_processPacket_FUN_005406a0(CNetGame *this
     strcpy(local_e4.player_name, this_ptr->player_name);
     local_e4.client_addr = *source_addr;
     core_netgame_cpp_CNetGame_send_FUN_005411c0(this_ptr,uVar2,&local_e4.header);
-#if NOCTURNE_AUTHENTIC_NETPLAY
     iVar5 = this_ptr->local_player_index;
     this_ptr->players[iVar5].addr = (packet->player_announce).addr;
-#endif
     return;
   case PACKET_SERVER_ACCEPT:
     if (((this_ptr->connection_type != CONNECTION_CLIENT) || ((int)uVar2 < 0)) ||

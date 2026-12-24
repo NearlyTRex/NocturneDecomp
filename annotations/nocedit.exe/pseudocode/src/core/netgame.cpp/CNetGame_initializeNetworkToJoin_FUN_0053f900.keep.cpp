@@ -76,7 +76,7 @@ int __cdecl core_netgame_cpp_CNetGame_initializeNetworkToJoin_FUN_0053f900(CNetG
     if ((float)0.20000000000000001 < local_60) {
       local_5c.header.size = sizeof(SNetPacket_PlayerAnnounce);
       local_5c.header.type = PACKET_PLAYER_ANNOUNCE;
-      local_5c.addr = local_30;
+      local_5c.addr = local_28;
       strcpy(local_5c.name,this_ptr->player_name);
       local_5c.hero_number = this_ptr->players[this_ptr->local_player_index].hero_number;
       local_5c.aim_mode = this_ptr->players[this_ptr->local_player_index].aim_mode;

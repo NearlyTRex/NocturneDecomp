@@ -2895,9 +2895,6 @@
 //      Ctrl+J joins one. Routes through the orphan CNetGame / trisock
 //      infrastructure. Useful for exercising the unfinished netplay code.
 //      This mode also patches the netplay bugs that mode 1 preserves:
-//        - PACKET_PLAYER_ANNOUNCE made the host overwrite its own address
-//          slot with the announcing client's, so it advertised itself as
-//          0.0.0.0 and no client could ever match the server index.
 //        - CDemonMission::createOneHero requires a CHeroPlaceholder whose
 //          index equals the hero number, but every mission the game shipped
 //          contains exactly one placeholder, always at index 0. Any session
