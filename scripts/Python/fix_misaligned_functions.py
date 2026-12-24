@@ -73,10 +73,10 @@ import os
 import re
 import subprocess
 import sys
-import traceback
 from collections import Counter
 
 import delete_function as df
+from ghidra_session import java_error, run_on_program
 
 THIS_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -499,7 +499,7 @@ def apply_rows(program, rows):
                 failed.append((name, f"rebase: no function could be created at {true_entry}"))
                 continue
             rebased += 1
-        except Exception as exc:
+        except java_error() as exc:
             failed.append((name, f"rebase: {exc}"))
 
     for r in [x for x in rows if x["action"] == "REMOVE"]:
@@ -517,7 +517,7 @@ def apply_rows(program, rows):
                 lst.clearCodeUnits(rng.getMinAddress(), rng.getMaxAddress(), False)
                 cleared += 1
             fixed.add(r["owner"])
-        except Exception as exc:
+        except java_error() as exc:
             failed.append((name, str(exc)))
 
     redisassemble_jump_targets(program, fixed, failed)
@@ -525,7 +525,7 @@ def apply_rows(program, rows):
     for owner in fixed:
         try:
             CreateFunctionCmd.fixupFunctionBody(program, owner, monitor)
-        except Exception as exc:
+        except java_error() as exc:
             failed.append((owner.getName(), f"fixupFunctionBody: {exc}"))
     return rebased, removed, cleared, len(fixed), failed
 
@@ -545,7 +545,7 @@ def redisassemble_jump_targets(program, owners, failed):
     for owner in owners:
         try:
             redisassemble(program, undefined_case_targets(program, owner))
-        except Exception as exc:
+        except java_error() as exc:
             failed.append((owner.getName(), f"redisassemble: {exc}"))
 
 
@@ -611,7 +611,7 @@ def repair_jumptables(program, args):
                 redisassemble(program, bad)
                 CreateFunctionCmd.fixupFunctionBody(program, func, monitor)
                 fixed += 1
-            except Exception as exc:
+            except java_error() as exc:
                 failed.append((func.getName(), str(exc)))
     finally:
         # A failure can leave a case cleared but not decoded: keep none of it
@@ -719,23 +719,7 @@ def main(argv=None):
         print("Snapshot failed - refusing to mutate.", flush=True)
         os._exit(1)
 
-    import pyghidra
-    pyghidra.start()
-
-    project = pyghidra.open_project(args.project_dir, args.project_name)
-    code = 1
-    try:
-        with pyghidra.program_context(project, "/" + args.program) as program:
-            code = run(program, args)
-    except Exception as exc:
-        print(f"ERROR: {exc}")
-        traceback.print_exc()
-    finally:
-        project.close()
-
-    sys.stdout.flush()
-    sys.stderr.flush()
-    os._exit(code)
+    run_on_program(args.project_dir, args.project_name, args.program, lambda program: run(program, args))
 
 
 if __name__ == "__main__":

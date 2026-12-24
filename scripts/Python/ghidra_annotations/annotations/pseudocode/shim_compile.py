@@ -211,10 +211,7 @@ def verify_shims(shims_dir, include_dir, compiler=DEFAULT_COMPILER,
         for future in as_completed(futures):
             shim_file = futures[future]
             rel_path = os.path.relpath(shim_file, shims_dir)
-            try:
-                success, error = future.result()
-            except Exception as e:
-                success, error = False, str(e)
+            success, error = future.result()
             if success:
                 passed += 1
             else:

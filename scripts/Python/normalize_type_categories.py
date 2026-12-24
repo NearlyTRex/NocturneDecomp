@@ -38,6 +38,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sibling_match as sm
+from ghidra_session import transaction
 
 KIND_FOLDERS = {"struct": "Struct", "union": "Union", "enum": "Enum",
                 "typedef": "Typedef", "funcdef": "FunctionDefinition"}
@@ -146,9 +147,7 @@ def apply_to_program(program, rows, live):
     from ghidra.program.model.data import CategoryPath
     dtm = program.getDataTypeManager()
     done = {"move": 0, "merge": 0, "conflict": []}
-    tx = program.startTransaction("Normalize type categories")
-    ok = False
-    try:
+    with transaction(program, "Normalize type categories"):
         for r in rows:
             dt, _ = live[(r["cat"], r["name"])]
             if r["action"] == "merge":
@@ -164,9 +163,6 @@ def apply_to_program(program, rows, live):
                 dtm.createCategory(CategoryPath(r["want_cat"]))
                 dt.setCategoryPath(CategoryPath(r["want_cat"]))
                 done["move"] += 1
-        ok = True
-    finally:
-        program.endTransaction(tx, ok)
     return done
 
 

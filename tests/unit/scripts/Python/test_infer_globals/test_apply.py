@@ -9,6 +9,7 @@ import sys
 import pytest
 
 # Local imports
+from ghidra_fake import JavaException
 from fake_pyghidra import FakePyghidra
 from ghidra_program import Program as GhidraProgram
 from infer_globals_world import (BSS, CODE, DATA, Asm, Placeholder, build, by_start, candidate, function, hexa,
@@ -175,7 +176,7 @@ def test_apply_clears_placeholders_and_reports_refusals(monkeypatch):
 
     def create(prog, address, data_type, length, stack, mode):
         if address.getOffset() == BSS + 0x10:
-            raise RuntimeError("ghidra.program.model.util.CodeUnitInsertionException: Could not create Data")
+            raise JavaException("ghidra.program.model.util.CodeUnitInsertionException: Could not create Data")
         return real_create(prog, address, data_type, length, stack, mode)
     monkeypatch.setattr(utilities, "createData", staticmethod(create))
     doc = {"replaced_definitions": [],

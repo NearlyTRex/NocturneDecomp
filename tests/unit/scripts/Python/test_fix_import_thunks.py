@@ -420,7 +420,7 @@ def test_a_pass_that_rolls_back_stops_the_passes_and_saves_nothing(tmp_path, ghi
 def run_main(monkeypatch, tmp_path, prog, *argv):
     fake = FakePyghidra(prog)
     monkeypatch.setitem(sys.modules, "pyghidra", fake)
-    monkeypatch.setattr(fit.os, "_exit", sys.exit)
+    monkeypatch.setattr("os._exit", sys.exit)
     monkeypatch.setenv("GHIDRA_INSTALL_DIR", str(tmp_path / "ghidra"))
     with pytest.raises(SystemExit) as exited:
         fit.main([str(tmp_path), "P", *argv])

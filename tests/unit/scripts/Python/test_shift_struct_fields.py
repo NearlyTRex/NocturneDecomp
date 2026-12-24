@@ -236,7 +236,7 @@ def test_a_failed_close_rolls_the_whole_pass_back(tmp_path):
 def run_main(monkeypatch, tmp_path, prog, *argv, rtti = None):
     fake = FakePyghidra(prog)
     monkeypatch.setitem(sys.modules, "pyghidra", fake)
-    monkeypatch.setattr(ssf.os, "_exit", sys.exit)
+    monkeypatch.setattr("os._exit", sys.exit)
     monkeypatch.setattr(ssf, "load_rtti_sizes", lambda name: {"CBat": 12} if rtti is None else rtti)
     with pytest.raises(SystemExit) as exited:
         ssf.main([str(tmp_path), "P", "game.exe", "--out", str(tmp_path / "out.txt"), *argv])

@@ -112,7 +112,7 @@ def create_label_for_data(currentProgram, data, label_namespace = None):
         symbol_table.createLabel(data_addr, data_label, label_namespace, SourceType.USER_DEFINED)
         return True
     except Exception as e:
-        log_error("Failed to create label at %s: %s" % (data.getMinAddress(), e))
+        raise RuntimeError("Failed to create label at %s: %s" % (data.getMinAddress(), e)) from e
 
 def create_label_at_address(currentProgram, data_addr):
 

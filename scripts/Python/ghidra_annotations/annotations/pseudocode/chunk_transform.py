@@ -20,11 +20,11 @@ it, or whose labels a goto outside it targets, stays inline.
 """
 
 import os
-import json
 import re
 from collections import Counter
 
 from ghidra_annotations.util.log import log_info
+from ghidra_annotations.annotations.pseudocode.json_cache import read_json
 
 
 # Minimum lines in a branch body to extract it as a chunk
@@ -788,12 +788,7 @@ def preload_chunked_flags(src_dir):
         for filename in files:
             if filename.endswith('.json'):
                 json_path = os.path.join(root, filename)
-                try:
-                    with open(json_path, 'r', encoding='utf-8') as f:
-                        data = json.load(f)
-                except (OSError, ValueError):
-                    continue
-                if isinstance(data, dict) and data.get('chunked', False):
+                if read_json(json_path, "chunked flag", dict).get('chunked', False):
                     _chunked_cache[json_path] = True
 
     if _chunked_cache:

@@ -1,6 +1,9 @@
 # Imports
 import json
 
+# Third-party imports
+import pytest
+
 # Local imports
 from boundary_program import BASE, BoundaryProgram, at, finding, function
 import fix_function_boundaries as ffb
@@ -8,15 +11,17 @@ import fix_function_boundaries as ffb
 
 # --- vtables, guards and manual fixes -----------------------------------------------------------
 
-def test_vtable_targets_come_from_every_exported_slot(repo, capsys):
+def test_vtable_targets_come_from_every_exported_slot(repo):
     vtables = repo / "annotations" / "bw1.exe" / "vtables"
     vtables.mkdir(parents = True)
     (vtables / "a.json").write_text(json.dumps([{"func_addr": "00401000"}, {"func_addr": "0040A0f0"}]),
                                     encoding = "utf-8")
     (vtables / "notes.txt").write_text('"func_addr": "00409999"', encoding = "utf-8")
-    (vtables / "broken.json").mkdir()
     assert ffb.load_vtable_targets("bw1.exe") == {0x401000, 0x40a0f0}
-    assert "WARN: could not read broken.json" in capsys.readouterr().out
+    # Without all of them the veto would let a vtable entry be moved
+    (vtables / "broken.json").mkdir()
+    with pytest.raises(OSError):
+        ffb.load_vtable_targets("bw1.exe")
 
 
 def test_without_a_vtables_export_the_veto_warns(repo, capsys):
@@ -34,16 +39,17 @@ def test_guards_come_from_the_code_caves_and_byte_patches(repo):
     assert ffb.load_guard_ranges("bw1.exe") == ([(0x402000, 0x402010), (0x403000, 0x403000)], [0x404000])
 
 
-def test_missing_guard_files_guard_nothing_and_broken_ones_warn(repo, capsys):
+def test_missing_guard_files_guard_nothing_and_broken_ones_are_an_error(repo):
     assert ffb.load_guard_ranges("bw1.exe") == ([], [])
+    patches = repo / "scripts" / "Python" / "byte_patches.json"
+    patches.write_text('{"groups": [{"patches": [{}]}]}', encoding = "utf-8")
+    with pytest.raises(KeyError):
+        ffb.load_guard_ranges("bw1.exe")
     caves = repo / "annotations" / "bw1.exe" / "code_caves.json"
     caves.parent.mkdir(parents = True)
     caves.write_text("{", encoding = "utf-8")
-    (repo / "scripts" / "Python" / "byte_patches.json").write_text('{"groups": [{"patches": [{}]}]}',
-                                                                  encoding = "utf-8")
-    assert ffb.load_guard_ranges("bw1.exe") == ([], [])
-    printed = capsys.readouterr().out
-    assert "code_caves.json" in printed and "byte_patches.json" in printed
+    with pytest.raises(json.JSONDecodeError):
+        ffb.load_guard_ranges("bw1.exe")
 
 
 def test_a_body_is_patched_when_it_touches_a_cave_or_a_patched_byte():

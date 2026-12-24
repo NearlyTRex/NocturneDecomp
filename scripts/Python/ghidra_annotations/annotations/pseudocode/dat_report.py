@@ -3,27 +3,25 @@
 
 import bisect
 import glob as glob_mod
-import json
 import os
 import re
 from collections import defaultdict
 from ghidra_annotations.util.log import log_info
+from ghidra_annotations.annotations.pseudocode.json_cache import read_json
 
 
 def _source_files(pseudocode_src_dir, *patterns):
-    """(path, lines) of each readable file under the tree matching a pattern, in path order.
+    """(path, lines) of each file under the tree matching a pattern, in path order.
 
     The tree has directories named like files (drender.cpp/), which a glob for
-    *.cpp also returns; reading one fails, so it is skipped with the unreadable.
+    *.cpp also returns.
     """
     for pattern in patterns:
         for path in sorted(glob_mod.glob(os.path.join(pseudocode_src_dir, '**', pattern), recursive=True)):
-            try:
+            if os.path.isfile(path):
                 with open(path, encoding="utf-8") as f:
                     lines = f.readlines()
-            except OSError:
-                continue
-            yield path, lines
+                yield path, lines
 
 
 # =============================================================================
@@ -65,13 +63,11 @@ def build_struct_size_cache(pseudocode_src_dir):
 
     exe_dir = os.path.dirname(annotations_base)
     data_types_path = os.path.join(exe_dir, 'data_types', 'data_types.json')
-    try:
-        with open(data_types_path, encoding="utf-8") as f:
-            data_types = json.load(f)
-    except (OSError, ValueError) as e:
-        log_info("Failed to load %s: %s" % (data_types_path, e))
+    if not os.path.exists(data_types_path):
+        log_info("No struct sizes: %s not found" % data_types_path)
         _struct_size_cache = cache
         return cache
+    data_types = read_json(data_types_path, "struct sizes", dict)
 
     for section in ('structs', 'unions'):
         for entry in data_types.get(section, []):
@@ -494,11 +490,7 @@ def collect_globals(pseudocode_src_dir):
     all_globals = {}
     json_pattern = os.path.join(pseudocode_src_dir, '**', '*.json')
     for json_path in sorted(glob_mod.glob(json_pattern, recursive=True)):
-        try:
-            with open(json_path, encoding="utf-8") as f:
-                data = json.load(f)
-        except (OSError, ValueError):
-            continue
+        data = read_json(json_path, "globals", dict)
         func_name = data.get('function', {}).get('name', '?')
         for g in data.get('globals', []):
             info = all_globals.setdefault(g.get('name', ''), {

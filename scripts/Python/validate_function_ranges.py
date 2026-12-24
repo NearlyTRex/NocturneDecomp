@@ -67,13 +67,12 @@ Examples:
 @category Annotations
 """
 
-import os
 import re
-import sys
 import argparse
 
 # A body that ends in padding "falls into" the next entry without being split from it
 from alignment_nop import is_alignment_nop
+from ghidra_session import run_on_program, save, transaction
 
 SEVERITY_ORDER = ["MEDIUM", "HIGH"]
 
@@ -382,16 +381,7 @@ def fixup_function(program, func, findings, monitor, fix_holes, recover_switch=N
                       "re-disassembled" % (n, cmin, cmax, t))
 
     # recompute body preserving the function's name/signature
-    ok = False
-    try:
-        ok = bool(CreateFunctionCmd.fixupFunctionBody(program, func, monitor))
-    except Exception as e:
-        # fallback: recompute via a fresh body from flow (still no delete)
-        try:
-            ok = bool(CreateFunctionCmd.fixupFunctionBody(
-                program, func.getEntryPoint(), monitor))
-        except Exception:
-            print("    fixup failed for %s: %s" % (func.getEntryPoint(), e))
+    ok = bool(CreateFunctionCmd.fixupFunctionBody(program, func, monitor))
     return (progressed or ok, blockers)
 
 
@@ -463,22 +453,14 @@ def run(program, out_path, do_fix, max_passes, fix_holes):
         try:
             for p in range(1, max_passes + 1):
                 log("Fix pass %d: repairing %d functions..." % (p, len(results)))
-                tx = program.startTransaction("Fix fragmented functions (pass %d)" % p)
-                ok = True
-                try:
+                with transaction(program, "Fix fragmented functions (pass %d)" % p):
                     for func, findings in results:
                         prog, blockers = fixup_function(
                             program, func, findings, monitor, fix_holes, recover)
-                        if prog:
-                            changed = True
+                        changed = changed or prog
                         for b in blockers:
                             all_blockers[(b["victim"].getOffset(),
                                           b["blocker_entry"].getOffset())] = b
-                except Exception as e:
-                    ok = False
-                    log("ERROR during fix: %s" % e)
-                finally:
-                    program.endTransaction(tx, ok)
                 # re-scan to see what remains
                 results = scan_all(program, exec_set, fm, log)
                 log("  after pass %d: %d fragmented remain" % (p, len(results)))
@@ -538,6 +520,12 @@ def run(program, out_path, do_fix, max_passes, fix_holes):
     return changed
 
 
+def run_and_save(program, args, out_path):
+    """Report, and with --fix repair and save."""
+    if run(program, out_path, args.fix, args.max_passes, args.fix_holes) and args.fix:
+        save(program)
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="Detect (and optionally fix) fragmented function definitions.")
@@ -555,35 +543,9 @@ def main():
     args = parser.parse_args()
 
     out_path = args.out or ("%s_fragmented_functions.txt" % args.program_name)
-    project_path = os.path.abspath(args.project_path)
 
-    try:
-        import pyghidra
-    except ImportError:
-        print("ERROR: pyghidra is not installed (use your Ghidra's pyghidra).")
-        sys.exit(1)
-
-    print("Starting PyGhidra...")
-    pyghidra.start()
-    print("Opening project: %s/%s" % (project_path, args.project_name))
-    print("Opening program: %s" % args.program_name)
-    exit_code = 0
-    try:
-        project = pyghidra.open_project(project_path, args.project_name)
-        with pyghidra.program_context(project, "/" + args.program_name) as program:
-            changed = run(program, out_path, args.fix, args.max_passes, args.fix_holes)
-            if args.fix and changed:
-                from ghidra.util.task import ConsoleTaskMonitor
-                print("Saving program database...")
-                program.getDomainFile().save(ConsoleTaskMonitor())
-        project.save()
-        project.close()
-    except Exception as e:
-        print("ERROR: %s" % str(e))
-        import traceback
-        traceback.print_exc()
-        exit_code = 1
-    os._exit(exit_code)
+    run_on_program(args.project_path, args.project_name, args.program_name,
+                   lambda program: run_and_save(program, args, out_path))
 
 
 if __name__ == "__main__":

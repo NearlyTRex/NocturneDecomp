@@ -45,7 +45,6 @@ def funcs(folder, sizes):
     records = [{"addr": f"{a:08X}", "body": [{"size": s}]} for a, s in sizes.items()]
     (folder / "functions_bucket_00.json").write_text(json.dumps(records + ["junk", {"name": "no addr"}]))
     (folder / "functions_buckets.json").write_text(json.dumps({"bucket_count": 1}))
-    (folder / "broken.json").write_text("{")
     return folder
 
 
@@ -78,6 +77,9 @@ def test_a_unit_lists_every_function_stem_named_or_bare_in_address_order(roots):
 
 def test_sizes_sum_each_functions_body_and_skip_what_is_not_a_record_list(roots):
     assert tu_anchor.sizes(str(roots["tgt_funcs"])) == {"00002200": 20, "00002210": 10}
+    (roots["tgt_funcs"] / "broken.json").write_text("{")
+    with pytest.raises(json.JSONDecodeError):
+        tu_anchor.sizes(str(roots["tgt_funcs"]))
 
 
 def test_the_program_is_named_by_its_annotations_folder(roots):

@@ -9,6 +9,7 @@ from ghidra.program.model.symbol import SourceType, SymbolType
 
 from ghidra_annotations.util import (
     get_addr_obj, get_or_create_namespace, is_string_data_type_obj, load_json_files, log_info, save_json_files)
+from ghidra_session import transaction
 
 # Lower ranks first: names a person gave beat the ones analysis made up
 SOURCE_RANK = {SourceType.USER_DEFINED: 0, SourceType.IMPORTED: 1, SourceType.ANALYSIS: 2, SourceType.DEFAULT: 3}
@@ -47,15 +48,12 @@ def delete_symbols_label(currentProgram, path):
     if not importable:
         return
     symbol_table = currentProgram.getSymbolTable()
-    tx_id = currentProgram.startTransaction("Delete Label Symbols")
-    try:
+    with transaction(currentProgram, "Delete Label Symbols"):
         doomed = [s for s in symbol_table.getAllSymbols(True) if should_track_symbol_label(s)
                   and "%s|%s" % (s.getAddress(), s.getName()) in importable]
         for symbol in doomed:
             symbol_table.removeSymbolSpecial(symbol)
         log_info("Deleted %d label symbols" % len(doomed))
-    finally:
-        currentProgram.endTransaction(tx_id, True)
 
 
 def import_symbols_label(currentProgram, path):
@@ -66,8 +64,7 @@ def import_symbols_label(currentProgram, path):
     alternates = [r for r in records if r.get("non_primary", False)]
     log_info("Importing label symbols: %d primary, %d alternate" % (len(primaries), len(alternates)))
     symbol_table = currentProgram.getSymbolTable()
-    tx_id = currentProgram.startTransaction("Import Label Symbols")
-    try:
+    with transaction(currentProgram, "Import Label Symbols"):
         for record, primary in [(r, True) for r in primaries] + [(r, False) for r in alternates]:
             address = get_addr_obj(currentProgram, record.get("addr"))
             if not record.get("name") or not address:
@@ -78,8 +75,6 @@ def import_symbols_label(currentProgram, path):
             symbol = symbol_table.createLabel(address, record["name"], namespace, SourceType.USER_DEFINED)
             if primary:
                 symbol.setPrimary()
-    finally:
-        currentProgram.endTransaction(tx_id, True)
     log_info("Import complete")
 
 

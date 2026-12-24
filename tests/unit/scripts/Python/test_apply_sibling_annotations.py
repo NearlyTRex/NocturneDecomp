@@ -10,6 +10,7 @@ import sys
 import pytest
 
 # Local imports
+from prototype_program import CBOX, INT, Func, dtm
 from fake_pyghidra import FakePyghidra
 import ghidra_fake
 import ghidra_program as gp
@@ -17,10 +18,6 @@ from repo_paths import SCRIPTS_DIR
 import apply_sibling_annotations as asa
 
 SourceType = importlib.import_module("ghidra.program.model.symbol").SourceType
-
-INT = ghidra_fake.DataType("int", 4)
-CHAR = ghidra_fake.DataType("char", 1)
-CBOX = ghidra_fake.DataType("CBox", 8, category = "/Nocturne/Struct")
 
 
 def pair(a, b, name, confidence = 0.99, **extra):
@@ -246,103 +243,6 @@ def test_a_class_name_needs_a_receiver_the_target_has_or_the_signature_brings():
 
 # --- types and signatures ----------------------------------------------------------
 
-def dtm():
-    return gp.DataTypeManager([INT, CHAR, CBOX])
-
-
-def test_a_type_resolves_by_path_then_by_name_with_its_suffixes_rebuilt():
-    cache = {}
-    manager = dtm()
-    assert asa.resolve_type(manager, "int", cache) is INT
-    assert asa.resolve_type(manager, "CBox", cache) is CBOX
-    pointer = asa.resolve_type(manager, " CBox ** ", cache)
-    assert pointer.getName() == "CBox * *" and pointer.getDataType().getDataType() is CBOX
-    array = asa.resolve_type(manager, "char [16]", cache)
-    assert (array.getNumElements(), array.getDataType()) == (16, CHAR)
-    assert asa.resolve_type(manager, "Nope", cache) is None and cache["Nope"] is None
-    manager.types.clear()
-    assert asa.resolve_type(manager, "int", cache) is INT  # from the cache
-    assert asa.resolve_type(manager, None, cache) is None
-    assert asa.resolve_type(manager, "  ", cache) is None
-
-
-def test_a_signature_is_all_or_nothing():
-    func = Func("f", 0x10)
-    spec = {"ret": "int", "params": [{"name": "this_ptr", "type": "CBox *"}, {"type": "char"}]}
-    ret, params = asa.build_signature(dtm(), func, spec, {})
-    assert ret.args[0] is INT
-    assert [(p.getName(), p.getDataType().getName()) for p in params] == [("this_ptr", "CBox *"),
-                                                                        ("param_2", "char")]
-    assert asa.build_signature(dtm(), func, {"ret": "Nope"}, {}) is None
-    assert asa.build_signature(dtm(), func, {"ret": "int", "params": [{"type": "Nope"}]}, {}) is None
-    assert asa.build_signature(dtm(), func, {"ret": "int"}, {})[1] == []
-
-
-class Func(gp.Function):
-    """A function whose prototype Ghidra can refuse, or accept and leave unreadable."""
-
-    def __init__(self, name, entry, reject = False, breaks = False, stuck = False, custom_raises = False,
-                 strip_raises = False, rename_raises = False):
-        super().__init__(name, gp.Address(entry))
-        self.reject, self.breaks, self.stuck = reject, breaks, stuck
-        self.custom_raises, self.strip_raises, self.rename_raises = custom_raises, strip_raises, rename_raises
-        self.broken = False
-        self.updates = []
-
-    def getProgram(self):
-        return None
-
-    def getSignature(self):
-        if self.broken:
-            raise RuntimeError("storage half-assigned")
-        return self.name
-
-    def setCustomVariableStorage(self, value):
-        if self.custom_raises:
-            raise RuntimeError("custom storage")
-        super().setCustomVariableStorage(value)
-
-    def setName(self, name, source):
-        if self.rename_raises:
-            raise RuntimeError("duplicate name")
-        super().setName(name, source)
-
-    def updateFunction(self, convention, ret, params, update_type, force, source):
-        self.updates.append((convention, list(params), source))
-        if not params:  # make_readable stripping the prototype
-            if self.strip_raises:
-                raise RuntimeError("strip")
-            self.broken = self.stuck
-            return
-        if self.reject:
-            self.broken = self.breaks
-            raise ghidra_fake.IllegalArgumentException("no storage for ST0")
-        super().updateFunction(convention, ret, params, update_type, force, source)
-        self.broken = self.breaks
-
-
-def test_a_readable_signature_enumerates_every_part():
-    func = Func("f", 0x10)
-    func.parameters = [ghidra_fake.Variable("p", INT)]
-    func.return_type = INT
-    assert asa.signature_readable(func)
-    func.broken = True
-    assert not asa.signature_readable(func)
-
-
-def test_making_readable_strips_the_prototype_when_it_must():
-    assert asa.make_readable(Func("f", 0x10, custom_raises = True))
-    broken = Func("f", 0x10)
-    broken.broken = True
-    assert asa.make_readable(broken) and broken.updates[-1][2] == SourceType.ANALYSIS
-    stuck = Func("f", 0x10, stuck = True)
-    stuck.broken = True
-    assert not asa.make_readable(stuck)
-    refused = Func("f", 0x10, strip_raises = True)
-    refused.broken = True
-    assert not asa.make_readable(refused)
-
-
 SPEC = {"ret": "int", "params": [{"name": "this_ptr", "type": "CBox *"}]}
 
 
@@ -553,7 +453,7 @@ def fixture_world(tmp_path, monkeypatch):
     def fake_exit(code):
         raise Exit(code)
 
-    monkeypatch.setattr(asa.os, "_exit", fake_exit)
+    monkeypatch.setattr("os._exit", fake_exit)
     return {"program": program, "funcs": funcs, "thunk": thunk, "paths": paths, "pyghidra": pyghidra,
             "tmp": tmp_path}
 
@@ -652,7 +552,7 @@ def test_a_limit_samples_signature_rows_first(world, capsys):
 
 def test_a_failure_outside_one_row_rolls_the_whole_run_back(world, capsys):
     world["thunk"].rename_raises = True
-    assert run_main(world, "--apply") == 0
+    assert run_main(world, "--apply") == 1
     out = capsys.readouterr().out
     assert "ERROR: duplicate name" in out
     assert world["program"].transactions == [["Apply sibling annotations", False]]

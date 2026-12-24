@@ -1,18 +1,20 @@
 # Imports
 import json
 
+# Third-party imports
+import pytest
+
 # Local imports
 from ghidra_annotations.annotations.pseudocode import json_cache as jc
 
 
 def logs(monkeypatch):
-    seen = {"info": [], "warning": []}
-    monkeypatch.setattr(jc, "log_info", seen["info"].append)
-    monkeypatch.setattr(jc, "log_warning", seen["warning"].append)
+    seen = []
+    monkeypatch.setattr(jc, "log_info", seen.append)
     return seen
 
 
-def test_the_global_file_is_kept_when_it_has_the_right_type(tmp_path, monkeypatch):
+def test_the_global_file_is_kept(tmp_path, monkeypatch):
     seen = logs(monkeypatch)
     cache = jc.JsonCacheManager("fixups")
     assert cache.get_global_cache() == []
@@ -20,19 +22,27 @@ def test_the_global_file_is_kept_when_it_has_the_right_type(tmp_path, monkeypatc
     (tmp_path / "g.json").write_text(json.dumps([{"a": 1}, {"b": 2}]))
     assert cache.preload_global(str(tmp_path), "g.json") == [{"a": 1}, {"b": 2}]
     assert cache.get_global_cache() == [{"a": 1}, {"b": 2}]
-    assert seen["info"] == [f"Preloaded 2 fixups from {tmp_path / 'g.json'}"]
-    (tmp_path / "g.json").write_text(json.dumps({"not": "a list"}))
-    assert cache.preload_global(str(tmp_path), "g.json") == []
+    assert seen == [f"Preloaded 2 fixups from {tmp_path / 'g.json'}"]
     cache.clear()
     assert cache.get_global_cache() == []
 
 
-def test_an_unreadable_file_is_warned_about(tmp_path, monkeypatch):
-    seen = logs(monkeypatch)
-    (tmp_path / "bad.json").write_text("[1, 2,")
-    cache = jc.JsonCacheManager("fixups")
-    assert cache.preload_global(str(tmp_path), "bad.json") == []
-    assert seen["warning"][0].startswith(f"Could not read fixups from {tmp_path / 'bad.json'}: ")
+@pytest.mark.parametrize("text, error", [("[1, 2,", "Could not read fixups from "), ('{"not": "a list"}', "is not a list")])
+def test_a_global_file_that_cannot_be_used_is_an_error(tmp_path, text, error):
+    (tmp_path / "bad.json").write_text(text)
+    with pytest.raises(ValueError, match = error):
+        jc.JsonCacheManager("fixups").preload_global(str(tmp_path), "bad.json")
+
+
+@pytest.mark.parametrize("text, error", [
+    ("{", "Could not read overrides"), ('["a list root"]', "is not a dict"),
+    ('{"overrides": ["wrong type"]}', "The overrides in .* is not a dict"),
+])
+def test_a_functions_file_that_cannot_be_used_is_an_error(tmp_path, text, error):
+    (tmp_path / "f.json").write_text(text)
+    cache = jc.JsonCacheManager("overrides", json_key = "overrides", default_factory = dict)
+    with pytest.raises(ValueError, match = error):
+        cache.preload_directory(str(tmp_path))
 
 
 def test_the_directory_preload_keeps_each_functions_data_under_its_key(tmp_path, monkeypatch):
@@ -41,16 +51,13 @@ def test_the_directory_preload_keeps_each_functions_data_under_its_key(tmp_path,
     unit.mkdir(parents = True)
     (unit / "a.json").write_text(json.dumps({"overrides": {"0x1": "f"}}))
     (unit / "b.json").write_text(json.dumps({"overrides": {}}))          # empty: not kept
-    (unit / "c.json").write_text(json.dumps({"overrides": ["wrong type"]}))
-    (unit / "d.json").write_text(json.dumps(["a list root"]))
-    (unit / "e.json").write_text("{")
+    (unit / "c.json").write_text(json.dumps({"other": 1}))
     (unit / "f.cpp").write_text("")
     cache = jc.JsonCacheManager("overrides", json_key = "overrides", default_factory = dict)
     cache.preload_directory(str(tmp_path / "src"))
     a = str(unit / "a.json")
     assert cache.load_for_function(a) == {"0x1": "f"}
-    assert seen["info"] == [f"Preloaded 1 overrides from {a}"]
-    assert len(seen["warning"]) == 1 and str(unit / "e.json") in seen["warning"][0]
+    assert seen == [f"Preloaded 1 overrides from {a}"]
     cache.preload_directory(None)
     cache.preload_directory(str(tmp_path / "missing"))
     assert cache.load_for_function(str(unit / "c.json")) == {}

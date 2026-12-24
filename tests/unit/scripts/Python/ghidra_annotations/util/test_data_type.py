@@ -22,9 +22,7 @@ def test_primitives_cover_the_builtins_and_undefined_sizes():
 
 def test_primitives_leave_out_what_ghidra_does_not_have(monkeypatch):
     def undefined(size):
-        if size == 16:
-            raise ValueError("no such size")
-        return None if size == 32 else UndefinedDataType(size)
+        return None if size in (16, 32) else UndefinedDataType(size)
 
     manager = BuiltInDataTypeManager()
     monkeypatch.setattr(manager, "getDataType", lambda path: None if path == "/ubyte" else BuiltInDataType(path[1:]))
@@ -180,17 +178,6 @@ def test_collect_typedef_deps_visits_each_type_once():
     assert seen == {"CBase"}
 
 
-class NoUniversalId(StructureDataType):
-    def getUniversalID(self):
-        raise AttributeError("getUniversalID")
-
-
-def test_collect_typedef_deps_keys_a_type_without_an_id_by_identity():
-    leaf = TypedefDataType("Leaf", StructureDataType("CLeaf"))
-    root = NoUniversalId("CRoot", [TypedefDataType("Alias", leaf)])
-    assert dt.collect_typedef_deps(Program(), root) == {"Leaf", "CLeaf"}
-
-
 # Pointers, arrays and built-ins have no universal ID in Ghidra. Keyed by ID
 # alone, every one of them looked like the first, so the second typedef-of-pointer
 # here was never entered and TB's base went missing.
@@ -204,8 +191,6 @@ def test_dependency_walk_tells_apart_types_without_an_id():
 def test_dependency_walk_key():
     assert dt.get_dependency_walk_key(StructureDataType("CHero", universal_id = 7)) == ("id", "7")
     assert dt.get_dependency_walk_key(PointerDataType(StructureDataType("CHero"))) == ("path", "/CHero *")
-    plain = object()
-    assert dt.get_dependency_walk_key(plain) == ("object", id(plain))
 
 
 # An array is named after its element ("First[2]" -> "First"); guarding the walk
@@ -307,8 +292,7 @@ def test_context_deps_ignore_other_kinds_of_type():
     assert context_deps(DataType("EDirection")) == (set(), set())
 
 
-def test_context_deps_key_a_type_without_an_id_by_identity_and_respect_the_path():
-    assert context_deps(NoUniversalId("CRoot", [StructureDataType("CPart")])) == ({"CPart"}, set())
+def test_context_deps_tell_types_of_one_name_apart_by_their_id():
     same_name = StructureDataType("CLoop")
     same_name.components = [DataTypeComponent(TypedefDataType("Wrap", StructureDataType("CLoop", universal_id = 5)))]
     assert context_deps(same_name) == ({"Wrap", "CLoop"}, set())

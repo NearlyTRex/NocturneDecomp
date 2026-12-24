@@ -71,10 +71,10 @@ from collections import Counter, defaultdict
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sibling_match as sm  # noqa: E402
-
 from capstone import CS_ARCH_X86, CS_MODE_32, Cs  # noqa: E402
 from capstone.x86 import X86_OP_IMM, X86_OP_MEM, X86_OP_REG  # noqa: E402
 import command_line
+from ghidra_session import java_error
 
 # Blocks that hold no program globals: the PE header, the import table, the
 # relocations themselves and the resources.
@@ -1507,7 +1507,7 @@ def apply_plan(project_dir, project_name, program_name, doc, min_confidence="med
                     try:
                         data = DataUtilities.createData(p, addr, dt, size, False,
                                                         DataUtilities.ClearDataMode.CLEAR_ALL_UNDEFINED_CONFLICT_DATA)
-                    except Exception as exc:  # anything Ghidra still refuses is reported, not fatal
+                    except java_error() as exc:  # anything Ghidra still refuses is reported, not fatal
                         rows.append((c["start"], shape, "refused: %s" % str(exc).rsplit(":", maxsplit=1)[-1].strip()))
                         continue
                     # Shift+L / Shift+K naming; an existing user label is kept

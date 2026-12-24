@@ -65,7 +65,7 @@ def test_the_plan_takes_the_hole_with_its_padding_or_refuses(capsys):
 def run_main(monkeypatch, tmp_path, prog, *argv):
     fake = FakePyghidra(prog)
     monkeypatch.setitem(sys.modules, "pyghidra", fake)
-    monkeypatch.setattr(arhb.os, "_exit", sys.exit)
+    monkeypatch.setattr("os._exit", sys.exit)
     with pytest.raises(SystemExit) as exited:
         arhb.main([str(tmp_path), "P", "game.exe", exe(tmp_path), *argv])
     return exited.value.code, fake
@@ -105,7 +105,7 @@ def test_a_block_that_cannot_be_created_rolls_back(monkeypatch, tmp_path, capsys
     monkeypatch.setattr(prog.getMemory(), "createUninitializedBlock", refuse)
     assert run_main(monkeypatch, tmp_path, prog, "--apply", "--no-snapshot")[0] == arhb.FAILED
     assert prog.transactions == [["Add RUNTIME_HEAP memory block", False]]
-    assert "ERROR creating block: overlaps" in capsys.readouterr().out and prog.getDomainFile().saves == 0
+    assert "ERROR during apply: overlaps" in capsys.readouterr().out and prog.getDomainFile().saves == 0
 
 
 def test_an_error_still_closes_the_project(monkeypatch, tmp_path, capsys):

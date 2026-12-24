@@ -7,10 +7,15 @@ import sys
 import pytest
 
 # Local imports
+from ghidra_fake import JavaException
 from fake_pyghidra import FakePyghidra
 from ghidra_program import Address, Function, Program
 from repo_paths import SCRIPTS_DIR
 import repair_broken_signatures as rbs
+
+
+class IndexOutOfBoundsException(JavaException):
+    pass
 
 
 class Damaged(Function):
@@ -22,7 +27,7 @@ class Damaged(Function):
 
     def getReturnType(self):
         if not self.healed:
-            raise IndexError("Index 0 out of bounds for length 0")
+            raise IndexOutOfBoundsException("Index 0 out of bounds for length 0")
         return super().getReturnType()
 
     def setReturnType(self, data_type, source):
@@ -47,12 +52,12 @@ def program_with(*cures):
 
 
 def test_find_broken_lists_the_functions_that_throw():
-    assert rbs.find_broken(program_with("setReturnType")) == [("00002000", "f0", "IndexError")]
+    assert rbs.find_broken(program_with("setReturnType")) == [("00002000", "f0", "IndexOutOfBoundsException")]
 
 
 def test_each_function_takes_the_weakest_repair_that_reads_back(capsys):
     program = program_with("setReturnType", "both", "updateFunction", "never")
-    broken = rbs.find_broken(program) + [("00009999", "gone", "IndexError")]
+    broken = rbs.find_broken(program) + [("00009999", "gone", "IndexOutOfBoundsException")]
     fixed, still = rbs.repair(program, broken)
     assert fixed == 3
     assert still == [("00002003", "f3", "all strategies failed"), ("00009999", "gone", "function not found")]
@@ -66,7 +71,7 @@ def test_each_function_takes_the_weakest_repair_that_reads_back(capsys):
 def run_main(monkeypatch, program, *argv):
     fake = FakePyghidra(program)
     monkeypatch.setitem(sys.modules, "pyghidra", fake)
-    monkeypatch.setattr(rbs.os, "_exit", sys.exit)
+    monkeypatch.setattr("os._exit", sys.exit)
     with pytest.raises(SystemExit) as exited:
         rbs.main(["--program", "p.exe", *argv])
     return exited.value.code, fake

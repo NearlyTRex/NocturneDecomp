@@ -45,6 +45,7 @@ import argparse
 import bisect
 import glob
 import json
+import os
 import struct
 import sys
 from collections import Counter
@@ -67,7 +68,8 @@ class Image:
     def __init__(self, path, line_number_global=None):
         self.path = path
         self.line_number_global = line_number_global
-        self.data = open(path, "rb").read()
+        with open(path, "rb") as fh:
+            self.data = fh.read()
         d = self.data
         e_lfanew = struct.unpack_from("<I", d, 0x3C)[0]
         coff = e_lfanew + 4
@@ -363,18 +365,18 @@ def classify_tokens(ta, tb):
 def load_funcs(pattern):
     out = []
     for f in glob.glob(pattern + "/functions_bucket_*.json"):
-        for r in json.load(open(f, encoding="utf-8")):
-            out.append((int(r["addr"], 16), r.get("name", "?")))
+        with open(f, encoding="utf-8") as fh:
+            out += [(int(r["addr"], 16), r.get("name", "?")) for r in json.load(fh)]
     out.sort()
     return out
 
 
 def cave_ranges(path):
     """Address ranges Ghidra byte-patched; excluded defensively."""
-    try:
-        caves = json.load(open(path, encoding="utf-8"))["caves"]
-    except Exception:
+    if not os.path.exists(path):
         return []
+    with open(path, encoding="utf-8") as fh:
+        caves = json.load(fh)["caves"]
     return [(int(c["start"], 16), int(c["start"], 16) + c["total_size"]) for c in caves]
 
 
@@ -409,7 +411,9 @@ def main(argv=None):
         return starts[i] if i < len(starts) else va + 0x400
 
     results, skipped = {}, Counter()
-    for rec in json.load(open(args.anchors, encoding="utf-8")):
+    with open(args.anchors, encoding="utf-8") as fh:
+        anchors = json.load(fh)
+    for rec in anchors:
         va_a, va_b = int(rec["nocedit"], 16), int(rec["nocturne"], 16)
         ea, eb = end_of(SA, va_a), end_of(SB, va_b)
         if any(s < ea and va_a < e for s, e in caves):

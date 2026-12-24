@@ -36,6 +36,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sibling_match as sm
+from ghidra_session import transaction
 
 
 def norm(type_name):
@@ -104,9 +105,7 @@ def apply(program, merges):
     """Make each merge that passes the live check; [(merge, outcome)]."""
     dtm = program.getDataTypeManager()
     report = []
-    tx = program.startTransaction("Merge duplicate data types")
-    ok = False
-    try:
+    with transaction(program, "Merge duplicate data types"):
         for merge in merges:
             live = {name: live_layouts(dtm, name) for name in (merge["from"], merge["into"])}
             problems = check(merge, {name: [layout for _, layout in found] for name, found in live.items()})
@@ -118,9 +117,6 @@ def apply(program, merges):
             dtm.replaceDataType(old, new, False)
             gone = not live_layouts(dtm, merge["from"])
             report.append((merge, "merged" if gone else "FAILED: still present after the merge"))
-        ok = True
-    finally:
-        program.endTransaction(tx, ok)
     return report
 
 

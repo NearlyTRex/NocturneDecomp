@@ -114,7 +114,7 @@ def maybe_refresh_sibling_mapping(exported_names, enabled):
     sys.stdout.flush()
     try:
         rc = subprocess.call([sys.executable, "-u", script, "-q"])
-    except Exception as exc:
+    except OSError as exc:
         print("[sibling-mapping] WARNING: could not launch refresh: %s" % exc)
         return
     if rc:
@@ -190,7 +190,7 @@ def maybe_refresh_function_siblings(exported_names, categories, enabled):
     sys.stdout.flush()
     try:
         rc = subprocess.call([sys.executable, "-u", script] + list(exported_names))
-    except Exception as exc:
+    except OSError as exc:
         print("[siblings] WARNING: could not launch sibling_identity.py: %s" % exc)
         return
     if rc:
@@ -217,7 +217,7 @@ def maybe_write_function_reports(exported_names, categories, enabled):
     for name in FUNCTION_REPORTS:
         try:
             rc = subprocess.call([sys.executable, "-u", os.path.join(here, name)] + list(exported_names))
-        except Exception as exc:
+        except OSError as exc:
             print("[reports] WARNING: could not launch %s: %s" % (name, exc))
             continue
         if rc:
@@ -258,7 +258,7 @@ def maybe_refresh_research(all_programs, categories, exit_code, enabled):
         name = os.path.basename(command[2])
         try:
             rc = subprocess.call(command)
-        except Exception as exc:
+        except OSError as exc:
             print("[research] WARNING: could not launch %s: %s" % (name, exc))
             continue
         if rc:
@@ -330,11 +330,7 @@ def list_project_program_paths(project):
 
     def walk(folder):
         for domain_file in folder.getFiles():
-            try:
-                content_type = domain_file.getContentType()
-            except Exception:
-                content_type = None
-            if content_type == "Program":
+            if domain_file.getContentType() == "Program":
                 program_paths.append((domain_file.getPathname(), domain_file.getName()))
         for subfolder in folder.getFolders():
             walk(subfolder)

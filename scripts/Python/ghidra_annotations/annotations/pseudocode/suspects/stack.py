@@ -165,8 +165,6 @@ def identify_pcode_suspects(pcode_data, assembly_code=None, existing_overrides=N
     return suspects, resolved_suspects
 
 
-
-
 def _detect_callind_anchor(pcode_data):
     """Detect CALLIND instructions followed by ADD ESP with uncertain tracking.
 
@@ -187,68 +185,74 @@ def _detect_callind_anchor(pcode_data):
     for i, entry in enumerate(pcode_data):
         if not any('CALLIND' in line for line in entry.get('pcode', [])):
             continue
+        # An INT is a CALLIND of its handler, which returns with ESP as it was
+        if entry.get('assembly', '').upper().startswith('INT '):
+            continue
         j = _add_esp_after(pcode_data, i)
         if j is None:
             continue
         next_entry = pcode_data[j]
-        next_asm = next_entry['assembly']
         if next_entry.get('esp_certainty', 'unknown') not in _CALLIND_UNCERTAIN:
             continue
-        add_value = _parse_add_esp_value(next_asm)
-        callind_addr = entry.get('address', '?')
-
         if has_ebp_frame and frame_offset is not None:
-            # Fixable with ESP = EBP - frame_offset
-            suspects.append({
-                'type': 'callind_anchor',
-                'match': 'CALLIND...ADD ESP',
-                'text': 'CALLIND at %s, ADD ESP at %s' % (callind_addr, next_entry.get('address', '?')),
-                'description': 'CALLIND makes ESP uncertain; fixable with ESP anchor',
-                'fix_type': 'esp_anchor_after_callind',
-                'fix_address': next_entry.get('address', ''),
-                'callind_address': entry.get('address', ''),
-                'add_esp_value': add_value,
-                'frame_offset': frame_offset
-            })
-            continue
-
-        # No EBP frame - need to preserve ESP across CALLIND
-        callind_asm = entry.get('assembly', '')
-        try:
-            target_type, target_value = _parse_callind_target(callind_asm)
-        except UnhandledCallIndirectError as e:
-            raise UnhandledCallIndirectError("At address %s: %s" % (callind_addr, e)) from e
-
-        # After a cdecl call returns ESP is as it was before the call; after
-        # the ADD ESP it is esp_at_callind + add_value.
-        # ESP is lost if None or if CFG analysis found conflict/unreachable
-        esp_at_callind = entry.get('esp_offset')
-        if entry.get('esp_certainty', 'unknown') in ('lost', 'conflict', 'unreachable'):
-            esp_at_callind = None
-        esp_tracking_lost = esp_at_callind is None
-        suspect = {
-            'type': 'callind_preserve_lost' if esp_tracking_lost else 'callind_preserve',
-            'match': 'CALLIND...ADD ESP',
-            'text': 'CALLIND at %s, ADD ESP at %s (no EBP frame)' % (
-                callind_addr, next_entry.get('address', '?')),
-            'description': ('CALLIND with lost ESP tracking (branching code)' if esp_tracking_lost
-                            else 'CALLIND makes ESP uncertain; fixable with ESP preserve'),
-            'fix_address': next_entry.get('address', ''),
-            'callind_address': callind_addr,
-            'callind_assembly': callind_asm,
-            'return_address': _next_address(pcode_data, i),
-            'call_target_type': target_type,
-            'call_target_value': target_value,
-            'add_esp_value': add_value,
-            'prologue_offset': prologue_offset,
-        }
-        # Only include ESP fields when tracking wasn't lost
-        if esp_at_callind is not None:
-            suspect['esp_at_callind'] = esp_at_callind
-            suspect['expected_esp_offset'] = (esp_at_callind + add_value
-                                              if add_value is not None else None)
-        suspects.append(suspect)
+            suspects.append(_callind_anchor_suspect(entry, next_entry, frame_offset))
+        else:
+            suspects.append({**_callind_preserve_suspect(entry, next_entry),
+                             'return_address': _next_address(pcode_data, i),
+                             'prologue_offset': prologue_offset})
     return suspects
+
+
+def _callind_anchor_suspect(entry, add_esp, frame_offset):
+    """A CALLIND in a function with an EBP frame: fixable with ESP = EBP - frame_offset."""
+    return {
+        'type': 'callind_anchor',
+        'match': 'CALLIND...ADD ESP',
+        'text': 'CALLIND at %s, ADD ESP at %s' % (entry.get('address', '?'), add_esp.get('address', '?')),
+        'description': 'CALLIND makes ESP uncertain; fixable with ESP anchor',
+        'fix_type': 'esp_anchor_after_callind',
+        'fix_address': add_esp.get('address', ''),
+        'callind_address': entry.get('address', ''),
+        'add_esp_value': _parse_add_esp_value(add_esp['assembly']),
+        'frame_offset': frame_offset
+    }
+
+
+def _callind_preserve_suspect(entry, add_esp):
+    """A CALLIND in a function without an EBP frame: ESP must be preserved across it."""
+    callind_addr = entry.get('address', '?')
+    callind_asm = entry.get('assembly', '')
+    try:
+        target_type, target_value = _parse_callind_target(callind_asm)
+    except UnhandledCallIndirectError as e:
+        raise UnhandledCallIndirectError("At address %s: %s" % (callind_addr, e)) from e
+    add_value = _parse_add_esp_value(add_esp['assembly'])
+
+    # After a cdecl call returns ESP is as it was before the call; after
+    # the ADD ESP it is esp_at_callind + add_value.
+    # ESP is lost if None or if CFG analysis found conflict/unreachable
+    esp_at_callind = entry.get('esp_offset')
+    if entry.get('esp_certainty', 'unknown') in ('lost', 'conflict', 'unreachable'):
+        esp_at_callind = None
+    lost = esp_at_callind is None
+    suspect = {
+        'type': 'callind_preserve_lost' if lost else 'callind_preserve',
+        'match': 'CALLIND...ADD ESP',
+        'text': 'CALLIND at %s, ADD ESP at %s (no EBP frame)' % (callind_addr, add_esp.get('address', '?')),
+        'description': ('CALLIND with lost ESP tracking (branching code)' if lost
+                        else 'CALLIND makes ESP uncertain; fixable with ESP preserve'),
+        'fix_address': add_esp.get('address', ''),
+        'callind_address': callind_addr,
+        'callind_assembly': callind_asm,
+        'call_target_type': target_type,
+        'call_target_value': target_value,
+        'add_esp_value': add_value,
+    }
+    # Only include ESP fields when tracking wasn't lost
+    if not lost:
+        suspect['esp_at_callind'] = esp_at_callind
+        suspect['expected_esp_offset'] = esp_at_callind + add_value if add_value is not None else None
+    return suspect
 
 
 

@@ -60,38 +60,35 @@ def detect_ebp_frame(program_listing, func):
     Returns:
         True if the function sets up an EBP frame, False otherwise
     """
-    try:
-        entry_point = func.getEntryPoint()
-        instr = program_listing.getInstructionAt(entry_point)
+    entry_point = func.getEntryPoint()
+    instr = program_listing.getInstructionAt(entry_point)
+    if not instr:
+        return False
+
+    # Scan first 10 instructions looking for "push ebp" followed by "mov ebp, esp"
+    for _ in range(10):
         if not instr:
-            return False
+            break
 
-        # Scan first 10 instructions looking for "push ebp" followed by "mov ebp, esp"
-        for _ in range(10):
-            if not instr:
-                break
+        mnemonic = str(instr.getMnemonicString()).lower()
 
-            mnemonic = str(instr.getMnemonicString()).lower()
+        # Check for "push ebp"
+        if mnemonic == 'push' and instr.getNumOperands() >= 1:
+            operand = str(instr.getDefaultOperandRepresentation(0)).lower()
+            if operand == 'ebp':
+                # Check if next instruction is "mov ebp, esp"
+                next_instr = instr.getNext()
+                if next_instr:
+                    next_mnemonic = str(next_instr.getMnemonicString()).lower()
+                    if next_mnemonic == 'mov' and next_instr.getNumOperands() >= 2:
+                        op1 = str(next_instr.getDefaultOperandRepresentation(0)).lower()
+                        op2 = str(next_instr.getDefaultOperandRepresentation(1)).lower()
+                        if op1 == 'ebp' and op2 == 'esp':
+                            return True
 
-            # Check for "push ebp"
-            if mnemonic == 'push' and instr.getNumOperands() >= 1:
-                operand = str(instr.getDefaultOperandRepresentation(0)).lower()
-                if operand == 'ebp':
-                    # Check if next instruction is "mov ebp, esp"
-                    next_instr = instr.getNext()
-                    if next_instr:
-                        next_mnemonic = str(next_instr.getMnemonicString()).lower()
-                        if next_mnemonic == 'mov' and next_instr.getNumOperands() >= 2:
-                            op1 = str(next_instr.getDefaultOperandRepresentation(0)).lower()
-                            op2 = str(next_instr.getDefaultOperandRepresentation(1)).lower()
-                            if op1 == 'ebp' and op2 == 'esp':
-                                return True
+        instr = instr.getNext()
 
-            instr = instr.getNext()
-
-        return False
-    except Exception:
-        return False
+    return False
 
 
 class DecompilerThreadLocal:
@@ -134,10 +131,7 @@ def dispose_decompilers():
         interfaces = list(_open_interfaces)
         del _open_interfaces[:]
     for interface in interfaces:
-        try:
-            interface.dispose()
-        except Exception:
-            pass
+        interface.dispose()
     return len(interfaces)
 
 
@@ -282,16 +276,12 @@ class DecompileWorker:
             result.is_ebp_frame = detect_ebp_frame(self.program_listing, func)
             result.stack_patterns_raw = detect_stack_patterns_from_listing(
                 self.program_listing, func)
-            # Parameter estimation is optional - don't fail function if it errors
-            try:
-                param_result = estimate_call_site_params(
-                    self.currentProgram, func, self.vtable_data)
-                # Extract vtable_info to top level (it's function metadata, not param-specific)
-                if param_result and 'vtable_info' in param_result:
-                    result.vtable_info = param_result.pop('vtable_info')
-                result.param_estimates = param_result
-            except Exception:
-                result.param_estimates = None
+            param_result = estimate_call_site_params(
+                self.currentProgram, func, self.vtable_data)
+            # Extract vtable_info to top level (it's function metadata, not param-specific)
+            if param_result and 'vtable_info' in param_result:
+                result.vtable_info = param_result.pop('vtable_info')
+            result.param_estimates = param_result
             result.metadata_time = time.time() - metadata_start
 
             result.success = True

@@ -70,9 +70,7 @@ def test_the_header_is_written_once_and_left_alone_after(tmp_path):
     assert it.write_intrinsics_header(str(tmp_path)) == path and os.stat(path).st_mtime == 1
 
 
-def test_a_header_that_cannot_be_written_is_logged(tmp_path, monkeypatch):
-    logged = []
-    monkeypatch.setattr(it, "log_info", logged.append)
+def test_a_header_that_cannot_be_written_is_an_error(tmp_path):
     (tmp_path / "system" / "intrinsics.h").mkdir(parents = True)       # a directory where the file goes
-    assert it.write_intrinsics_header(str(tmp_path)) is None
-    assert logged[0].startswith("Failed to write intrinsics header:")
+    with pytest.raises(IsADirectoryError):
+        it.write_intrinsics_header(str(tmp_path))

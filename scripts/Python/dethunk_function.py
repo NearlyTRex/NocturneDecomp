@@ -82,7 +82,7 @@ import os
 import struct
 import subprocess
 import sys
-import traceback
+from ghidra_session import reported_transaction, run_on_program, save
 
 THIS_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -515,20 +515,15 @@ def write_report(out_path, program_name, infos, convertible, apply):
 def apply_all(program, convertible):
     """Convert every thunk in one transaction, all or nothing. -> True when committed."""
     print("\n[apply] converting %d thunk(s)" % len(convertible))
-    tx = program.startTransaction("De-thunk JMP wrappers")
-    ok = True
-    try:
+    with reported_transaction(program, "De-thunk JMP wrappers") as tx:
+        failed = 0
         for i in convertible:
             good, msg = convert(program, i)
             print("  0x%08x %s: %s" % (i["entry"], i["name"], msg))
-            ok = ok and good
-    except Exception as e:
-        ok = False
-        print("ERROR during apply: %s" % e)
-        traceback.print_exc()
-    finally:
-        program.endTransaction(tx, ok)
-    return ok
+            failed += not good
+        if failed:
+            raise RuntimeError("%d wrapper(s) could not be converted" % failed)
+    return tx.ok
 
 
 def run(program, args, json_path, out_path):
@@ -551,10 +546,7 @@ def run(program, args, json_path, out_path):
         print("Transaction rolled back - nothing saved.")
         return 1
 
-    from ghidra.util.task import ConsoleTaskMonitor
-    print("Saving program database...")
-    program.getDomainFile().save(ConsoleTaskMonitor())
-    print("Saved.")
+    save(program)
     if not args.no_record:
         n = record_patches(json_path, args.program_name, convertible)
         print("Recorded %d patch(es) in %s" % (n, json_path))
@@ -594,7 +586,6 @@ def main(argv=None):
     if not args.scan and not args.addr:
         p.error("give at least one --addr, or --scan to list candidates")
 
-    project_path = os.path.abspath(args.project_path)
     json_path = args.patches_file or os.path.join(THIS_DIR, "byte_patches.json")
     out_path = args.out or ("%s_dethunk.txt" % args.program_name)
 
@@ -602,24 +593,8 @@ def main(argv=None):
         print("Snapshot failed - refusing to mutate.", flush=True)
         os._exit(1)
 
-    import pyghidra
-    print("Starting PyGhidra...")
-    pyghidra.start()
-    print("Opening %s/%s :: %s" % (project_path, args.project_name, args.program_name))
-    code = 1
-    project = pyghidra.open_project(project_path, args.project_name)
-    try:
-        with pyghidra.program_context(project, "/" + args.program_name) as program:
-            code = run(program, args, json_path, out_path)
-    except Exception as e:
-        print("ERROR: %s" % e)
-        traceback.print_exc()
-    finally:
-        project.close()
-
-    sys.stdout.flush()
-    sys.stderr.flush()
-    os._exit(code)
+    run_on_program(args.project_path, args.project_name, args.program_name,
+                   lambda program: run(program, args, json_path, out_path))
 
 
 if __name__ == "__main__":

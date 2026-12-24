@@ -3,9 +3,9 @@
 (`_sfo_*`, `resolve_access_path_type`) shared by the type-aware content
 detectors (struct_field_overrun, alloc/mem_magic_size)."""
 
-import json
 import os
 import re
+from ghidra_annotations.annotations.pseudocode.json_cache import read_json
 from ._common import (SUSPECT_SEVERITY)
 
 
@@ -113,12 +113,8 @@ def _data_types_path(pseudocode_src_dir):
 
 
 def _load_data_types(data_types_path):
-    """data_types.json as a dict, or None if it is missing or unreadable."""
-    try:
-        with open(data_types_path, encoding="utf-8") as f:
-            return json.load(f)
-    except (OSError, ValueError):
-        return None
+    """data_types.json as a dict, or None if it is missing."""
+    return read_json(data_types_path, "data types", dict) if os.path.exists(data_types_path) else None
 
 
 def _cached(cache, build, pseudocode_src_dir):
@@ -137,7 +133,7 @@ def build_struct_layout_map(data_types_path):
     Returns dict: struct_name -> list of field dicts sorted by offset, each
     {'name', 'offset', 'len', 'n'} where 'n' is the first array-dimension
     element count (None for non-array fields). Returns {} if the file is
-    missing or unreadable.
+    missing.
     """
     data = _load_data_types(data_types_path)
     if data is None:
@@ -203,7 +199,7 @@ def build_struct_size_map(data_types_path):
     The struct-level `len` field is the exact Ghidra size (e.g. SVertexData
     -> 20, CComplexPolygon -> 52). Used by identify_alloc_magic_size to detect
     a magic allocation stride that equals sizeof(T). Returns {} if the file is
-    missing or unreadable.
+    missing.
     """
     data = _load_data_types(data_types_path)
     if data is None:
@@ -233,7 +229,7 @@ def build_enum_value_map(data_types_path):
     Returns dict: enum_name -> {enumerator_name: int value}. Used by
     identify_enum_value_asm_mismatch to check that the enumerator a source line
     names still carries the constant the binary uses there. Returns {} if the
-    file is missing or unreadable.
+    file is missing.
     """
     data = _load_data_types(data_types_path)
     if data is None:

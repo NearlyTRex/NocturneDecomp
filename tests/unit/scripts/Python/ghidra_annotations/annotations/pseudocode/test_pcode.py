@@ -91,20 +91,23 @@ def test_switch_tables_are_keyed_by_the_switch_and_skip_missing_addresses(tmp_pa
 
 
 @pytest.mark.parametrize("text", [None, "{not json"])
-def test_a_missing_or_broken_switch_table_file_has_no_switches(tmp_path, text):
+def test_an_unreadable_switch_table_file_is_an_error(tmp_path, text):
     path = tmp_path / "switch_tables.json"
     if text is not None:
         path.write_text(text)
-    assert pc.load_switch_table_data(str(path)) == {}
+    with pytest.raises(ValueError, match = "Could not read switch tables"):
+        pc.load_switch_table_data(str(path))
 
 
-def test_noreturn_functions_come_from_every_readable_bucket(tmp_path):
+def test_noreturn_functions_come_from_every_bucket(tmp_path):
     (tmp_path / "functions_bucket_00.json").write_text(json.dumps([
         {"addr": "0x506F10", "noreturn": True}, {"addr": "401000"}, {"noreturn": True}]))
     (tmp_path / "functions_bucket_01.json").write_text(json.dumps([{"addr": "5f3920", "noreturn": True}]))
-    (tmp_path / "functions_bucket_02.json").write_text("[broken")
     (tmp_path / "other.json").write_text(json.dumps([{"addr": "777777", "noreturn": True}]))
     assert pc.load_noreturn_functions(str(tmp_path)) == {"00506f10", "005f3920"}
+    (tmp_path / "functions_bucket_02.json").write_text("[broken")
+    with pytest.raises(ValueError, match = "Could not read functions"):
+        pc.load_noreturn_functions(str(tmp_path))
 
 
 # --- formatting -------------------------------------------------------------------------------

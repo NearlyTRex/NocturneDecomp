@@ -45,6 +45,11 @@ FUN = re.compile(r"(?:^|_)FUN_([0-9a-fA-F]+)$")
 PROVEN = ("identical", "layout-drift", "frame-change", "operand-change", "const-change")
 
 
+def load_json(path):
+    with open(path, encoding="utf-8") as fh:
+        return json.load(fh)
+
+
 def tu_map(root):
     """tu -> [(addr:int, stem)] sorted by address."""
     out = {}
@@ -67,10 +72,7 @@ def sizes(funcs_dir):
     """lowercase entry addr -> total body size in bytes."""
     out = {}
     for path in sorted(glob.glob(os.path.join(funcs_dir, "*.json"))):
-        try:
-            recs = json.load(open(path, encoding="utf-8"))
-        except Exception:
-            continue
+        recs = load_json(path)
         if not isinstance(recs, list):
             continue
         for rec in recs:
@@ -139,7 +141,7 @@ def main(argv=None):
     a, b = tu_map(args.from_root), tu_map(args.to_root)
     sz_a, sz_b = sizes(args.from_funcs), sizes(args.to_funcs)
     known = {int(r["nocedit"], 16): int(r["nocturne"], 16)
-             for r in json.load(open(args.anchors, encoding="utf-8"))}
+             for r in load_json(args.anchors)}
 
     cands, dropped = [], 0
     for tu in (args.tu or sorted(set(a) & set(b))):
@@ -181,11 +183,11 @@ def main(argv=None):
 
     reviewed = {}
     if args.reviewed and os.path.exists(args.reviewed):
-        doc = json.load(open(args.reviewed, encoding="utf-8"))
+        doc = load_json(args.reviewed)
         reviewed = {e["a"].lower(): e for e in doc.get("entries", [])}
         print("reviewed overrides: %d" % len(reviewed))
 
-    diff = json.load(open(args.diff, encoding="utf-8"))
+    diff = load_json(args.diff)
     dl = {k.lower().replace("0x", "").zfill(8): v for k, v in diff.items()}
     ok, review = [], []
     for c in cands:
@@ -242,7 +244,7 @@ def main(argv=None):
     new = {c["a"]: {"a": c["a"], "b": c["b"], "note": note_for(c)} for c in ok}
     merged, collide = [], []
     if args.merge and os.path.exists(args.merge):
-        doc = json.load(open(args.merge, encoding="utf-8"))
+        doc = load_json(args.merge)
         for rec in doc.get("pairs", []):
             merged.append(rec)
             a, b = rec["a"].lower(), rec["b"].lower()

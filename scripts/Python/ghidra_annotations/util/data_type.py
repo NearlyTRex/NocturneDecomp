@@ -60,12 +60,9 @@ def get_primitive_data_types():
     # Add undefined types
     for size in [1, 2, 4, 8, 16, 32]:
         undefined_name = "undefined%d" % size
-        try:
-            undefined_type = Undefined.getUndefinedDataType(size)
-            if undefined_type:
-                primitives[undefined_name] = undefined_type
-        except Exception:
-            pass
+        undefined_type = Undefined.getUndefinedDataType(size)
+        if undefined_type:
+            primitives[undefined_name] = undefined_type
 
     # Also add "undefined" as alias for undefined1
     primitives["undefined"] = primitives.get("undefined1")
@@ -238,16 +235,10 @@ def resolve_data_type_name(currentProgram, type_obj, seen = None, preserve_typed
 # pointers, arrays or built-ins, so those go by their path ("/CHero *"), which
 # also tells a pointer or array apart from the type it holds.
 def get_dependency_walk_key(type_obj):
-    try:
-        universal_id = type_obj.getUniversalID()
-    except Exception:
-        universal_id = None
+    universal_id = type_obj.getUniversalID()
     if universal_id is not None:
         return ("id", str(universal_id))
-    try:
-        return ("path", type_obj.getPathName())
-    except Exception:
-        return ("object", id(type_obj))
+    return ("path", type_obj.getPathName())
 
 # The typedef base types reachable from a type. Each type is walked once, which
 # also ends any cycle, a structure reaching itself through a pointer among them.

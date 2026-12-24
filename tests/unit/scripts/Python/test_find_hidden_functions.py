@@ -10,7 +10,7 @@ import pytest
 
 # Local imports
 from fake_pyghidra import FakePyghidra
-from ghidra_fake import Address, AddressRange, AddressSet, MemoryAccessException
+from ghidra_fake import Address, AddressOutOfBoundsException, AddressRange, AddressSet, MemoryAccessException, UnknownInstructionException
 from ghidra_program import Instruction, Memory, Program
 from repo_paths import SCRIPTS_DIR
 import find_hidden_functions as fhf
@@ -46,7 +46,7 @@ class FloorAddress(Address):
 
     def subtract(self, displacement):
         if self.offset - displacement < self.floor:
-            raise OverflowError("before the start of the address space")
+            raise AddressOutOfBoundsException("before the start of the address space")
         return FloorAddress(self.offset - displacement, self.floor)
 
 
@@ -58,7 +58,7 @@ class EdgeAddress(Address):
 
     def add(self, displacement):
         if self.offset + displacement > self.last:
-            raise OverflowError("past the end of the address space")
+            raise AddressOutOfBoundsException("past the end of the address space")
         return EdgeAddress(self.offset + displacement, self.last)
 
 
@@ -79,8 +79,6 @@ class Relocation:
         self.offset, self.reloc_type = offset, reloc_type
 
     def getType(self):
-        if self.reloc_type is None:
-            raise RuntimeError("no type")
         return self.reloc_type
 
     def getAddress(self):
@@ -107,8 +105,7 @@ class RelocationTable:
 
 
 # A program with what the fakes below read from it: the entries the pseudo disassembler
-# accepts, the instruction lengths it decodes, the relocations Ghidra recorded (None: no
-# relocation table at all), and the entries CreateFunctionCmd refuses or raises on
+# accepts, the instruction lengths it decodes, the relocations Ghidra recorded, and the entries CreateFunctionCmd refuses or raises on
 class HiddenProgram(Program):
     def __init__(self):
         super().__init__()
@@ -116,8 +113,6 @@ class HiddenProgram(Program):
         self.refuse, self.explode, self.disassembled = set(), set(), []
 
     def getRelocationTable(self):
-        if self.relocations is None:
-            raise AttributeError("no relocation table")
         return RelocationTable([Relocation(*r) if isinstance(r, tuple) else Relocation(r)
                                 for r in self.relocations])
 
@@ -148,7 +143,7 @@ class Pseudo:
         if offset not in self.program.decode:
             return None
         if self.program.decode[offset] is None:
-            raise RuntimeError("cannot decode")
+            raise UnknownInstructionException("cannot decode")
         return Instruction("op", length = self.program.decode[offset])
 
 
@@ -181,14 +176,18 @@ class ConsoleTaskMonitor:
 
 @pytest.fixture(autouse = True)
 def ghidra(monkeypatch):
+    fakes = {}
     for name, attr, value in [("ghidra.program.model.address", "AddressSet", AddressSet),
+                              ("ghidra.program.model.address", "AddressOutOfBoundsException",
+                               AddressOutOfBoundsException),
                               ("ghidra.app.util", "PseudoDisassembler", Pseudo),
                               ("ghidra.app.cmd.disassemble", "DisassembleCommand", DisassembleCommand),
                               ("ghidra.app.cmd.function", "CreateFunctionCmd", CreateFunctionCmd),
                               ("ghidra.util.task", "ConsoleTaskMonitor", ConsoleTaskMonitor)]:
-        fake = types.ModuleType(name)
-        setattr(fake, attr, value)
-        monkeypatch.setitem(sys.modules, name, fake)
+        if name not in fakes:
+            fakes[name] = types.ModuleType(name)
+            monkeypatch.setitem(sys.modules, name, fakes[name])
+        setattr(fakes[name], attr, value)
 
 
 # --- padding --------------------------------------------------------------------------------------
@@ -297,46 +296,12 @@ def test_a_multibyte_nop_reaching_outside_the_code_is_not_a_boundary():
 
 # --- the pseudo disassembler and references ---------------------------------------------------------
 
-def test_the_pseudo_disassembler_is_optional(monkeypatch):
-    program = program_with([0x00])
-    assert isinstance(fhf.make_pseudo(program), Pseudo)
-    monkeypatch.setitem(sys.modules, "ghidra.app.util", None)
-    assert fhf.make_pseudo(program) is None
-
-
-class OneArgPseudo:
-    def isValidSubroutine(self, addr):
-        return addr.getOffset() == BASE
-
-
-class BrokenPseudo:
-    def isValidSubroutine(self, *_args):
-        raise RuntimeError("cannot decode")
-
-
-def test_a_subroutine_is_valid_invalid_or_unknown():
-    program = program_with([0x00])
-    program.valid = {BASE}
-    assert fhf.valid_subroutine(None, at(BASE)) is None
-    assert fhf.valid_subroutine(Pseudo(program), at(BASE)) is True
-    assert fhf.valid_subroutine(Pseudo(program), at(BASE + 1)) is False
-    assert fhf.valid_subroutine(OneArgPseudo(), at(BASE)) is True
-    assert fhf.valid_subroutine(BrokenPseudo(), at(BASE)) is None
-
-
-class BrokenReferences:
-    def getReferencesTo(self, _addr):
-        raise RuntimeError("no references")
-
-
 def test_only_a_call_reference_counts():
     program = program_with([0x00] * 8)
     program.getReferenceManager().add(BASE + 4, BASE, call = True)
     program.getReferenceManager().add(BASE + 4, BASE + 1)
     assert fhf.has_call_reference(program, at(BASE))
     assert not fhf.has_call_reference(program, at(BASE + 1))
-    program.reference_manager = BrokenReferences()
-    assert not fhf.has_call_reference(program, at(BASE))
 
 
 def test_a_target_is_named_by_its_symbol_or_its_datas_symbol_and_offset():
@@ -358,13 +323,13 @@ def test_a_target_is_named_by_its_symbol_or_its_datas_symbol_and_offset():
 
 def test_relocation_sites_come_from_ghidras_table_keeping_only_highlow():
     program = program_with([0x00])
-    program.relocations = [BASE, (BASE + 4, 0), (BASE + 8, None)]
+    program.relocations = [BASE, (BASE + 4, 0), BASE + 8]
     assert fhf.collect_reloc_sites(program) == ([at(BASE), at(BASE + 8)], "RelocationTable API")
 
 
 def reloc_program(reloc, holes = ()):
     program = program_with([0x00], holes = holes)
-    program.relocations = None
+    program.relocations = []
     program.image_base = at(0x400000)
     program.getMemory().add_block(".reloc", 0x500000, bytes(reloc))
     return program
@@ -397,7 +362,7 @@ def test_a_malformed_reloc_block_ends_the_walk(reloc, holes):
 
 def test_no_reloc_block_means_no_sites():
     program = program_with([0x00])
-    program.relocations = None
+    program.relocations = []
     assert fhf.collect_reloc_sites(program) == ([], ".reloc block parse")
 
 
@@ -518,17 +483,13 @@ def decoding(decode):
 ])
 def test_a_decode_agrees_with_the_relocs_only_when_each_lies_inside_an_instruction(decode, relocs, expected):
     pseudo = decoding(decode)
-    assert fhf.relocs_align_with_decode(pseudo.program, pseudo, at(BASE), BASE + 9,
+    assert fhf.relocs_align_with_decode(pseudo, at(BASE), BASE + 9,
                                         [BASE + r for r in relocs]) == expected
-
-
-def test_decoding_needs_the_pseudo_disassembler():
-    assert fhf.relocs_align_with_decode(None, None, at(BASE), BASE + 9, [BASE + 1]) == (None, 0)
 
 
 def test_decoding_stops_at_the_end_of_the_address_space():
     pseudo = decoding({0: 5})
-    assert fhf.relocs_align_with_decode(pseudo.program, pseudo, EdgeAddress(BASE, BASE + 4), BASE + 9,
+    assert fhf.relocs_align_with_decode(pseudo, EdgeAddress(BASE, BASE + 4), BASE + 9,
                                         [BASE + 8]) == (False, 1)
 
 
@@ -584,7 +545,7 @@ def test_discovery_finds_each_tier_and_classifies_every_site(capsys):
 
 def test_discovery_with_no_relocations_finds_nothing(capsys):
     program = program_with([0x00])
-    program.relocations = None
+    program.relocations = []
     rows, stats, source = fhf.discover(program)
     assert (rows, stats, source) == ([], {}, ".reloc block parse")
     assert "relocation sites: 0" in capsys.readouterr().out
@@ -693,7 +654,7 @@ class UnclosablePyghidra(FakePyghidra):
 
 @pytest.fixture
 def launch(monkeypatch):
-    monkeypatch.setattr(fhf.os, "_exit", sys.exit)
+    monkeypatch.setattr("os._exit", sys.exit)
 
     def go(pyghidra, *args):
         monkeypatch.setitem(sys.modules, "pyghidra", pyghidra)
@@ -743,8 +704,9 @@ def test_main_reports_an_error_and_exits_nonzero(tmp_path, launch, capsys):
     assert "ERROR: no such project" in capsys.readouterr().out
 
 
-def test_main_ignores_a_project_that_will_not_close(tmp_path, launch):
-    assert launch(UnclosablePyghidra(program_with([0x00])), "p", "N", "--out", str(tmp_path / "r.txt")) == 0
+def test_main_reports_a_project_that_will_not_close(tmp_path, launch, capsys):
+    assert launch(UnclosablePyghidra(program_with([0x00])), "p", "N", "--out", str(tmp_path / "r.txt")) == 1
+    assert "ERROR: already closed" in capsys.readouterr().out
 
 
 def test_the_script_runs_as_main(monkeypatch, tmp_path, capsys):

@@ -780,6 +780,14 @@ class IllegalArgumentException(JavaException):
     pass
 
 
+class AddressOutOfBoundsException(JavaException):
+    pass
+
+
+class UnknownInstructionException(JavaException):
+    pass
+
+
 # The built-in primitives, by the path Ghidra files them under ("/int")
 class BuiltInDataTypeManager(JavaObject):
     instance = None
@@ -1013,7 +1021,8 @@ class CreateFunctionCmd(JavaObject):
 
 
 MODELLED = {
-    "ghidra.program.model.address": {"Address": Address, "AddressSet": AddressSet},
+    "ghidra.program.model.address": {"Address": Address, "AddressSet": AddressSet,
+                                     "AddressOutOfBoundsException": AddressOutOfBoundsException},
     "ghidra.program.model.data": {
         "DataType": DataType, "CategoryPath": CategoryPath, "BuiltInDataType": BuiltInDataType,
         "Pointer": Pointer, "Array": Array, "TypeDef": TypeDef, "Structure": Structure, "Union": Union,
@@ -1040,7 +1049,11 @@ MODELLED = {
                                      "ParameterImpl": ParameterImpl, "ReturnParameterImpl": ReturnParameterImpl,
                                      "LocalVariableImpl": LocalVariableImpl},
     "ghidra.app.cmd.function": {"CreateFunctionCmd": CreateFunctionCmd},
-    "java.lang": {"IllegalArgumentException": IllegalArgumentException},
+    "ghidra.program.model.lang": {name: type(name, (JavaException,), {}) if name != "UnknownInstructionException"
+                                  else UnknownInstructionException
+                                  for name in ("InsufficientBytesException", "UnknownContextException",
+                                               "UnknownInstructionException")},
+    "java.lang": {"Exception": JavaException, "IllegalArgumentException": IllegalArgumentException},
     "java.util": {"ArrayList": ArrayList},
 }
 

@@ -28,6 +28,7 @@ import argparse
 import os
 import subprocess
 import sys
+from ghidra_session import java_error, transaction
 
 THIS_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -38,7 +39,7 @@ def find_broken(program):
     for func in program.getFunctionManager().getFunctions(True):
         try:
             func.getReturnType()
-        except Exception as exc:
+        except java_error() as exc:
             broken.append((str(func.getEntryPoint()), func.getName(), type(exc).__name__))
     return broken
 
@@ -82,8 +83,7 @@ def repair(program, broken):
     fixed, still = 0, []
     strategies = repair_strategies(program)
     space = program.getAddressFactory().getDefaultAddressSpace()
-    txid = program.startTransaction("repair broken signatures")
-    try:
+    with transaction(program, "repair broken signatures"):
         for addr, name, _ in broken:
             f = program.getFunctionManager().getFunctionAt(space.getAddress(addr))
             if f is None:
@@ -96,15 +96,13 @@ def repair(program, broken):
                     f.getReturnType()      # prove it reads now
                     healed = label
                     break
-                except Exception:
+                except java_error():
                     continue
             if healed:
                 fixed += 1
                 print(f"    repaired {addr} {name}  ({healed})")
             else:
                 still.append((addr, name, "all strategies failed"))
-    finally:
-        program.endTransaction(txid, True)
     return fixed, still
 
 

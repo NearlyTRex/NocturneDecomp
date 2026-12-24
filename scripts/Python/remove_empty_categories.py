@@ -18,6 +18,7 @@ Usage:
 
 import argparse
 import os
+from ghidra_session import transaction
 
 
 def empty_categories(category):
@@ -59,13 +60,8 @@ def run(program, apply_changes):
     if not (apply_changes and paths):
         return paths, []
     from ghidra.util.task import ConsoleTaskMonitor
-    tx = program.startTransaction("Remove empty categories")
-    ok = False
-    try:
+    with transaction(program, "Remove empty categories"):
         removed = remove(dtm, paths, ConsoleTaskMonitor())
-        ok = True
-    finally:
-        program.endTransaction(tx, ok)
     print("removed %d" % len(removed))
     program.getDomainFile().save(ConsoleTaskMonitor())
     return paths, removed

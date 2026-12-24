@@ -56,7 +56,9 @@ import re
 import sys
 
 import apply_sibling_annotations as asa
+import function_prototypes as prototypes
 import sibling_match as sm
+from ghidra_session import transaction
 
 _ARRAY_RE = re.compile(r"^(.*?)\s*\[(\d+)\]$")
 KINDS = ("funcdef", "struct", "union", "enum", "typedef", "other")
@@ -133,7 +135,7 @@ def spec_type(dtm, text, cache=None):
         if element is None:
             return None
         return ArrayDataType(element, int(m.group(2)), element.getLength(), dtm)
-    return asa.resolve_type(dtm, text, cache)
+    return prototypes.resolve_type(dtm, text, cache)
 
 
 def in_target(dt, dtm):
@@ -344,9 +346,7 @@ def import_into(dst, have, replace, stub_structs, shifts=None):
     from ghidra.program.model.data import DataTypeConflictHandler
     dtm, keep = dst.getDataTypeManager(), DataTypeConflictHandler.KEEP_HANDLER
     left = []
-    tx = dst.startTransaction("Import sibling data types")
-    ok = False
-    try:
+    with transaction(dst, "Import sibling data types"):
         # Stubs first, so a type imported after them that mentions one resolves
         # to the stub rather than dragging the source's layout in.
         stubbed = [(n, s) for n, s in have if stub_structs and kind_of(s) == "struct" and n not in replace]
@@ -367,9 +367,6 @@ def import_into(dst, have, replace, stub_structs, shifts=None):
                 print("  %s: stub replaced, %d bytes" % (name, rebuilt.getLength()))
                 continue
             dtm.addDataType(sdt, keep)
-        ok = True
-    finally:
-        dst.endTransaction(tx, ok)
     return left
 
 
@@ -399,15 +396,12 @@ def report_dependencies(dtm, have, types_before, rtti, from_program, program_nam
 
 def prune(dst, paths, monitor):
     dtm = dst.getDataTypeManager()
-    tx = dst.startTransaction("Prune import conflicts")
     pruned = 0
-    try:
+    with transaction(dst, "Prune import conflicts"):
         for p in paths:
             dt = dtm.getDataType(p)
             if dt is not None and dtm.remove(dt, monitor):
                 pruned += 1
-    finally:
-        dst.endTransaction(tx, True)
     return pruned
 
 

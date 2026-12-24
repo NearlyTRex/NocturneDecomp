@@ -19,6 +19,7 @@ Report-first; --apply removes and saves.
 import argparse
 import os
 import sys
+from ghidra_session import transaction
 
 TYPE = "Error"
 CATEGORY = "Bad Instruction"
@@ -36,15 +37,10 @@ def stale_bookmarks(program):
 
 
 def remove(program, bookmarks):
-    tx = program.startTransaction("Clear stale Bad Instruction bookmarks")
-    ok = False
-    try:
+    with transaction(program, "Clear stale Bad Instruction bookmarks"):
         manager = program.getBookmarkManager()
         for bookmark in bookmarks:
             manager.removeBookmark(bookmark)
-        ok = True
-    finally:
-        program.endTransaction(tx, ok)
 
 
 def run(program, do_apply, log=print):

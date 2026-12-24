@@ -161,7 +161,7 @@ def test_run_export_of_everything_logs_all_and_the_pseudocode_switches(recorder,
 
 def test_lists_every_program_in_the_project_tree():
     root = Folder([DomainFile("/game.exe", "Program"), DomainFile("/types.gdt", "Archive"),
-        DomainFile("/broken", None)], [Folder([DomainFile("/sub/dll.dll", "Program")])])
+        DomainFile("/broken", "Unknown-File")], [Folder([DomainFile("/sub/dll.dll", "Program")])])
     assert ea.list_project_program_paths(Project(root)) == [
         ("/game.exe", "game.exe"), ("/sub/dll.dll", "dll.dll")]
 
@@ -418,7 +418,7 @@ def run_main(monkeypatch, *argv):
     def exit_now(code):
         raise Exited(code)
 
-    monkeypatch.setattr(ea.os, "_exit", exit_now)
+    monkeypatch.setattr("os._exit", exit_now)
     with pytest.raises(Exited) as exited:
         ea.main()
     return exited.value.args[0]

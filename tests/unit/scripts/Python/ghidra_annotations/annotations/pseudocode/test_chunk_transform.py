@@ -314,9 +314,8 @@ def test_the_chunked_flags_are_preloaded_from_the_function_json(tmp_path, monkey
     monkeypatch.setattr(ct, "log_info", logged.append)
     unit = tmp_path / "core" / "box.cpp"
     unit.mkdir(parents = True)
-    for name, data in (("a", {"chunked": True}), ("b", {"chunked": False}), ("c", [1])):
+    for name, data in (("a", {"chunked": True}), ("b", {"chunked": False}), ("c", {})):
         (unit / f"{name}.json").write_text(json.dumps(data))
-    (unit / "d.json").write_text("{not json")
     (unit / "e.cpp").write_text("")
     ct.preload_chunked_flags(str(tmp_path))
     assert ct.is_chunked(str(unit / "a.json")) and not ct.is_chunked(str(unit / "b.json"))
@@ -324,6 +323,9 @@ def test_the_chunked_flags_are_preloaded_from_the_function_json(tmp_path, monkey
     (unit / "a.json").write_text(json.dumps({"chunked": False}))
     ct.preload_chunked_flags(str(tmp_path))
     assert not ct.is_chunked(str(unit / "a.json")) and logged == ["Preloaded 1 chunked flags"]
+    (unit / "d.json").write_text("{not json")
+    with pytest.raises(ValueError, match = "Could not read chunked flag"):
+        ct.preload_chunked_flags(str(tmp_path))
 
 
 @pytest.mark.parametrize("src_dir", [None, ""])

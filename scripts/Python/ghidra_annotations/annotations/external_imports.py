@@ -6,6 +6,7 @@ import os
 from ghidra.program.model.symbol import SourceType
 
 from ghidra_annotations.util import clean_data, load_json_file, log_info, save_json_file
+from ghidra_session import transaction
 
 FILENAME = "external_imports"
 
@@ -64,8 +65,7 @@ def import_external_imports(currentProgram, path):
     named_at = {(str(location.getAddress()), location.getLibraryName())
                 for symbol, location in external_locations(currentProgram) if not is_ordinal(symbol.getName())}
     imported = skipped = 0
-    tx_id = currentProgram.startTransaction("Import External Imports")
-    try:
+    with transaction(currentProgram, "Import External Imports"):
         for record in load_records(path):
             if not record.get("importable", False) or key(record) is None:
                 continue
@@ -80,8 +80,6 @@ def import_external_imports(currentProgram, path):
                 manager.addExtLocation(library, name, None, SourceType.USER_DEFINED)
             imported += 1
         log_info("Import summary: %d imported, %d skipped" % (imported, skipped))
-    finally:
-        currentProgram.endTransaction(tx_id, True)
 
 
 def export_external_imports(currentProgram, path):

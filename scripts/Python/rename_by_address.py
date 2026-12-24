@@ -61,9 +61,10 @@ from collections import Counter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import actor_classes as ac
-import apply_sibling_annotations as asa
+import function_prototypes as prototypes
 import sibling_match as sm
 from thunk_names import name_thunks
+from ghidra_session import java_error, transaction
 
 KINDS = ("labels", "functions")
 SUFFIX = re.compile(r"_FUN_([0-9a-f]{8})$")
@@ -218,9 +219,7 @@ def apply_to_program(program, kinds):
     symbols, listing, memory = program.getSymbolTable(), program.getListing(), program.getMemory()
     fm = program.getFunctionManager()
     done = Counter()
-    tx = program.startTransaction("Rename by address")
-    ok = False
-    try:
+    with transaction(program, "Rename by address"):
         for row in [r for r in kinds["labels"] if r["status"] == "rename"]:
             at = space.getAddress(int(row["addr"], 16))
             primary = symbols.getPrimarySymbol(at)
@@ -264,9 +263,6 @@ def apply_to_program(program, kinds):
                 func.setName(row["name"], SourceType.USER_DEFINED)
                 done["functions"] += 1
         done["thunks"] = len(name_thunks(program))
-        ok = True
-    finally:
-        program.endTransaction(tx, ok)
     return dict(done)
 
 
@@ -281,10 +277,10 @@ def apply_prototype(program, func, sig, cache):
     named = all(p.getName() == w["name"] for p, w in zip(func.getParameters(), sig.get("params") or [])
                 if w.get("name"))
     varargs = sig.get("varargs")
-    if named and asa.prototype_matches(func, sig.get("conv"), sig) and \
+    if named and prototypes.prototype_matches(func, sig.get("conv"), sig) and \
             (varargs is None or func.hasVarArgs() == bool(varargs)):
         return "prototype already matches"
-    built = asa.build_signature(program.getDataTypeManager(), func, sig, cache)
+    built = prototypes.build_signature(program.getDataTypeManager(), func, sig, cache)
     if built is None:
         return "prototype unbuildable"
     from ghidra.program.model.listing import Function
@@ -293,12 +289,12 @@ def apply_prototype(program, func, sig, cache):
         func.updateFunction(sig.get("conv"), built[0], built[1],
                             Function.FunctionUpdateType.DYNAMIC_STORAGE_FORMAL_PARAMS,
                             True, SourceType.USER_DEFINED)
-    except Exception:
+    except java_error():
         # A refused write can leave storage half-assigned; see apply_row
-        asa.make_readable(func)
+        prototypes.make_readable(func)
         return "prototype rejected"
-    if not asa.signature_readable(func):
-        asa.make_readable(func)
+    if not prototypes.signature_readable(func):
+        prototypes.make_readable(func)
         return "prototype rejected"
     if varargs is not None:
         func.setVarArgs(bool(varargs))

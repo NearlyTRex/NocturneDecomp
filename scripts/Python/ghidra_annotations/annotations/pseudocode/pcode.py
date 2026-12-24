@@ -2,9 +2,9 @@
 # Provides raw P-code generation for each instruction in a function
 
 import glob
-import json
 import os
 import re
+from ghidra_annotations.annotations.pseudocode.json_cache import read_json
 
 # x86 32-bit register names for readability
 X86_REGS = {
@@ -61,13 +61,7 @@ def load_switch_table_data(switch_tables_json_path):
         Example: {'0040ea67': ['0040ea6e', '0040ea88', ...]}
     """
     switch_targets = {}
-
-    try:
-        with open(switch_tables_json_path, 'r', encoding='utf-8') as f:
-            data = json.load(f)
-    except (OSError, ValueError):
-        return switch_targets
-
+    data = read_json(switch_tables_json_path, "switch tables", dict)
     for switch_entry in data.get('switch_tables', []):
         switch_addr = _normalize_addr(switch_entry.get('switch_addr', ''))
         if not switch_addr:
@@ -96,13 +90,7 @@ def load_noreturn_functions(functions_dir):
     # Find all function bucket files
     pattern = os.path.join(functions_dir, 'functions_bucket_*.json')
     for bucket_file in glob.glob(pattern):
-        try:
-            with open(bucket_file, 'r', encoding='utf-8') as f:
-                functions = json.load(f)
-        except (OSError, ValueError):
-            continue
-
-        for func in functions:
+        for func in read_json(bucket_file, "functions", list):
             if func.get('noreturn'):
                 addr = _normalize_addr(func.get('addr', ''))
                 if addr:

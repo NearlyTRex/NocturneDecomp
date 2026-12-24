@@ -37,12 +37,9 @@ from ghidra_annotations.annotations.pseudocode.struct_report import generate_str
 
 def _write_report(path, text, what, detail='', newline=None):
     """Write a report and log it; a failed write is logged, not raised."""
-    try:
-        with open(path, 'w', newline=newline, encoding='utf-8') as f:
-            f.write(text)
-        log_info("Wrote %s: %s%s" % (what, path, detail))
-    except Exception as e:
-        log_info("Failed to write %s: %s" % (what, str(e)))
+    with open(path, 'w', newline=newline, encoding='utf-8') as f:
+        f.write(text)
+    log_info("Wrote %s: %s%s" % (what, path, detail))
 
 
 def _pseudocode_base(path):
@@ -854,35 +851,32 @@ def load_function_data(pseudocode_src_dir):
         for filename in files:
             if filename.endswith('.json'):
                 json_path = os.path.join(root, filename)
-                try:
-                    with open(json_path, 'r', encoding='utf-8') as f:
-                        data = json.load(f)
+                with open(json_path, 'r', encoding='utf-8') as f:
+                    data = json.load(f)
 
-                        # Extract virtual filename from path
-                        rel_path = os.path.relpath(root, pseudocode_src_dir)
-                        if rel_path.startswith('src' + os.sep):
-                            rel_path = rel_path[4:]  # Remove 'src/'
+                    # Extract virtual filename from path
+                    rel_path = os.path.relpath(root, pseudocode_src_dir)
+                    if rel_path.startswith('src' + os.sep):
+                        rel_path = rel_path[4:]  # Remove 'src/'
 
-                        data['_json_path'] = json_path
-                        data['_virtual_file'] = rel_path
-                        data['_func_dir'] = root
-                        # Check for source files - prefer .keep > .cpp/.c
-                        # .mmx/.byval variants are generated but not compiled
-                        base_path = json_path[:-5]  # Remove '.json'
-                        if os.path.exists(base_path + '.keep.cpp'):
-                            data['_cpp_path'] = base_path + '.keep.cpp'
-                        elif os.path.exists(base_path + '.keep.c'):
-                            data['_cpp_path'] = base_path + '.keep.c'
-                        elif os.path.exists(base_path + '.cpp'):
-                            data['_cpp_path'] = base_path + '.cpp'
-                        elif os.path.exists(base_path + '.c'):
-                            data['_cpp_path'] = base_path + '.c'
-                        else:
-                            data['_cpp_path'] = base_path + '.cpp'  # Default
-                        data['_asm_path'] = base_path + '.asm'
-                        functions.append(data)
-                except Exception as e:
-                    log_info("Warning: Failed to load %s: %s" % (json_path, str(e)))
+                    data['_json_path'] = json_path
+                    data['_virtual_file'] = rel_path
+                    data['_func_dir'] = root
+                    # Check for source files - prefer .keep > .cpp/.c
+                    # .mmx/.byval variants are generated but not compiled
+                    base_path = json_path[:-5]  # Remove '.json'
+                    if os.path.exists(base_path + '.keep.cpp'):
+                        data['_cpp_path'] = base_path + '.keep.cpp'
+                    elif os.path.exists(base_path + '.keep.c'):
+                        data['_cpp_path'] = base_path + '.keep.c'
+                    elif os.path.exists(base_path + '.cpp'):
+                        data['_cpp_path'] = base_path + '.cpp'
+                    elif os.path.exists(base_path + '.c'):
+                        data['_cpp_path'] = base_path + '.c'
+                    else:
+                        data['_cpp_path'] = base_path + '.cpp'  # Default
+                    data['_asm_path'] = base_path + '.asm'
+                    functions.append(data)
 
     # Return in a deterministic order. os.walk yields entries in arbitrary OS
     # order, and the downstream reports sort by non-unique keys (line count,
@@ -2225,13 +2219,10 @@ def generate_pass_by_value_report(functions, output_path):
         asm_path = func.get('_asm_path', '')
         if not asm_path or not os.path.exists(asm_path):
             continue
-        try:
-            sites, file_movsd, file_pbv = analyze_single_file(asm_path)
-            all_call_sites.extend(sites)
-            total_movsd += file_movsd
-            pbv_count += file_pbv
-        except Exception:
-            pass
+        sites, file_movsd, file_pbv = analyze_single_file(asm_path)
+        all_call_sites.extend(sites)
+        total_movsd += file_movsd
+        pbv_count += file_pbv
 
     report_text = format_report(all_call_sites, total_movsd, pbv_count)
 
@@ -2892,16 +2883,13 @@ def _extract_json_globals(json_path):
     if not os.path.isfile(json_path):
         return globals_found
 
-    try:
-        with open(json_path, encoding="utf-8") as f:
-            data = json.load(f)
-        for g in data.get('globals', []):
-            name = g.get('name', '')
-            if name:
-                base = name.split('.')[0].split('[')[0]
-                globals_found.add(base)
-    except Exception:
-        pass
+    with open(json_path, encoding="utf-8") as f:
+        data = json.load(f)
+    for g in data.get('globals', []):
+        name = g.get('name', '')
+        if name:
+            base = name.split('.')[0].split('[')[0]
+            globals_found.add(base)
 
     return globals_found
 
@@ -3028,12 +3016,9 @@ def generate_wrong_global_report(pseudocode_src_dir, output_path):
 
             # Load function name from JSON
             func_name = os.path.basename(base_path)
-            try:
-                with open(json_path, encoding="utf-8") as f:
-                    data = json.load(f)
-                func_name = data.get('function', {}).get('name', func_name)
-            except Exception:
-                pass
+            with open(json_path, encoding="utf-8") as f:
+                data = json.load(f)
+            func_name = data.get('function', {}).get('name', func_name)
 
             all_issues.append({
                 'func_name': func_name,
@@ -3591,12 +3576,8 @@ def generate_code_cave_report(annotations_dir, output_path):
         log_info("Skipping code cave report: %s not found" % caves_path)
         return
 
-    try:
-        with open(caves_path, encoding="utf-8") as f:
-            data = json.load(f)
-    except Exception as e:
-        log_info("Failed to load code_caves.json: %s" % e)
-        return
+    with open(caves_path, encoding="utf-8") as f:
+        data = json.load(f)
 
     caves = data.get('caves', [])
     if not caves:
@@ -3741,16 +3722,13 @@ def generate_movsd_report(pseudocode_src_dir, output_path):
     if annotations_base:
         caves_path = os.path.join(os.path.dirname(annotations_base), 'code_caves.json')
         if os.path.isfile(caves_path):
-            try:
-                with open(caves_path, 'r', encoding='utf-8') as f:
-                    caves_data = json.load(f)
-                for cave in caves_data.get('caves', []):
-                    for alloc in cave.get('allocations', []):
-                        m = re.search(r'movsd_([0-9a-f]+)', alloc.get('name', ''))
-                        if m:
-                            patched_addrs.add(int(m.group(1), 16))
-            except Exception:
-                pass
+            with open(caves_path, 'r', encoding='utf-8') as f:
+                caves_data = json.load(f)
+            for cave in caves_data.get('caves', []):
+                for alloc in cave.get('allocations', []):
+                    m = re.search(r'movsd_([0-9a-f]+)', alloc.get('name', ''))
+                    if m:
+                        patched_addrs.add(int(m.group(1), 16))
 
     # Site categories
     # Each entry: (func_name, addr, count, site_size, cave_est, status, detail)

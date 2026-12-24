@@ -45,9 +45,8 @@ def fixture_callback(monkeypatch):
 
 @pytest.fixture(name = "logs")
 def fixture_logs(monkeypatch):
-    seen = {"info": [], "warning": []}
-    monkeypatch.setattr(cf, "log_info", seen["info"].append)
-    monkeypatch.setattr(cf, "log_warning", seen["warning"].append)
+    seen = []
+    monkeypatch.setattr(cf, "log_info", seen.append)
     return seen
 
 
@@ -58,7 +57,7 @@ def test_the_file_is_written_from_the_cache_kept_through_cleanup(tmp_path, monke
     (tmp_path / cf.CALLFIXUPS_FILENAME).unlink()
     path = cf.generate_callfixups_file(str(tmp_path))
     assert json.loads((tmp_path / cf.CALLFIXUPS_FILENAME).read_text()) == [STACK_PROBE]
-    assert logs["info"][-1] == f"Generated {path} with 1 callfixups"
+    assert logs[-1] == f"Generated {path} with 1 callfixups"
 
 
 def test_a_write_failure_is_not_swallowed(tmp_path):
@@ -66,15 +65,17 @@ def test_a_write_failure_is_not_swallowed(tmp_path):
         cf.generate_callfixups_file(str(tmp_path / "missing"))
 
 
-def test_loading_warns_about_a_bad_file(tmp_path, logs):
+@pytest.mark.parametrize("text, error", [("[", "Could not read callfixups from "), ("{}", "is not a list")])
+def test_a_bad_file_is_an_error(tmp_path, text, error):
+    path = tmp_path / "c.json"
+    path.write_text(text)
+    with pytest.raises(ValueError, match = error):
+        cf.load_callfixups_json(str(path))
+
+
+def test_a_file_loads_and_a_missing_one_has_none(tmp_path):
     path = tmp_path / "c.json"
     assert cf.load_callfixups_json(None) == [] and cf.load_callfixups_json(str(path)) == []
-    path.write_text("[")
-    assert cf.load_callfixups_json(str(path)) == []
-    path.write_text("{}")
-    assert cf.load_callfixups_json(str(path)) == []
-    assert logs["warning"][0].startswith(f"Could not read callfixups from {path}: ")
-    assert logs["warning"][1] == f"{path} is not a list of callfixups; ignored"
     path.write_text(json.dumps([SHIFTED]))
     assert cf.load_callfixups_json(str(path)) == [SHIFTED]
 
@@ -86,14 +87,14 @@ def test_each_complete_fixup_is_registered_for_its_targets(tmp_path, callback, l
     assert callback.cleared == 1
     assert callback.registered == [("stack_probe", ["_chkstk", "__alloca_probe"], ["ESP = ESP - EAX;"], 0),
                                    ("shifted", ["f"], ["EAX = 0;"], 1)]
-    assert "Registered callfixup 'shifted': ['f'] (paramshift=1)" in logs["info"]
-    assert "Skipping callfixup 'empty': missing targets or body" in logs["info"]
-    assert "Skipping callfixup 'unnamed': missing targets or body" in logs["info"]
+    assert "Registered callfixup 'shifted': ['f'] (paramshift=1)" in logs
+    assert "Skipping callfixup 'empty': missing targets or body" in logs
+    assert "Skipping callfixup 'unnamed': missing targets or body" in logs
 
 
 def test_nothing_to_register_without_a_file_or_fixups(tmp_path, callback, logs):
     assert cf.register_callfixups(None) == 0
-    assert logs["info"] == ["No callfixups.json found", "No callfixups to register"]
+    assert logs == ["No callfixups.json found", "No callfixups to register"]
     (tmp_path / "c.json").write_text("[]")
     assert cf.register_callfixups(str(tmp_path / "c.json")) == 0
     assert callback.cleared == 2 and callback.registered == []

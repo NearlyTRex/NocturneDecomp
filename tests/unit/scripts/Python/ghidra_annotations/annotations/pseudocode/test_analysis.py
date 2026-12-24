@@ -38,9 +38,10 @@ def read(path):
 
 # --- helpers -----------------------------------------------------------------------
 
-def test_a_report_that_cannot_be_written_is_logged_not_raised(tmp_path, logs):
-    an._write_report(str(tmp_path / "missing" / "r.txt"), "x", "thing report")
-    assert len(logs) == 1 and logs[0].startswith("Failed to write thing report: ")
+def test_a_report_that_cannot_be_written_raises(tmp_path, logs):
+    with pytest.raises(FileNotFoundError):
+        an._write_report(str(tmp_path / "missing" / "r.txt"), "x", "thing report")
+    assert logs == []
 
 
 def test_a_written_report_logs_its_path_and_detail(tmp_path, logs):
@@ -227,7 +228,7 @@ def write_function(folder, name, address, sources = (".cpp",), text = None):
             pass
 
 
-def test_functions_load_with_their_unit_and_the_source_the_build_uses(tmp_path, logs):
+def test_functions_load_with_their_unit_and_the_source_the_build_uses(tmp_path):
     pseudo = tmp_path / "pseudocode"
     unit = str(pseudo / "src" / "core" / "a.cpp")
     write_function(unit, "keep", "3", (".keep.cpp", ".cpp"))
@@ -235,7 +236,6 @@ def test_functions_load_with_their_unit_and_the_source_the_build_uses(tmp_path, 
     write_function(unit, "plain", "1")
     write_function(unit, "cfile", "5", (".c",))
     write_function(unit, "none", "4", ())
-    write_function(unit, "broken", "9", text = "{")
     with open(os.path.join(unit, "notes.txt"), "w", encoding = "utf-8"):
         pass
     # Handed the pseudocode dir, the unit still drops its src/ prefix
@@ -246,7 +246,9 @@ def test_functions_load_with_their_unit_and_the_source_the_build_uses(tmp_path, 
     assert paths == {"keep": "keep.keep.cpp", "keepc": "keepc.keep.c", "plain": "plain.cpp", "cfile": "cfile.c",
                      "none": "none.cpp"}
     assert functions[0]["_asm_path"] == os.path.join(unit, "plain.asm")
-    assert len(logs) == 1 and logs[0].startswith("Warning: Failed to load")
+    write_function(unit, "broken", "9", text = "{")
+    with pytest.raises(json.JSONDecodeError):
+        an.load_function_data(str(pseudo))
 
 
 def test_only_the_extension_becomes_asm(tmp_path):
@@ -553,23 +555,18 @@ def test_the_summary_from_a_relative_reports_dir_stops_at_the_top(tmp_path, monk
     assert read(tmp_path / "reports" / "zero_suspect_functions.txt") == "a.cpp\n"
 
 
-def test_pass_by_value_sites_come_from_each_readable_listing(tmp_path, monkeypatch):
+def test_pass_by_value_sites_come_from_each_listing(tmp_path, monkeypatch):
     from ghidra_annotations.annotations.pseudocode import pass_by_value as pbv
-    good, bad = tmp_path / "good.asm", tmp_path / "bad.asm"
+    good, other = tmp_path / "good.asm", tmp_path / "other.asm"
     good.write_text("x")
-    bad.write_text("x")
-
-    def analyze(path):
-        if path == str(bad):
-            raise ValueError("unreadable")
-        return (["site"], 3, 1)
+    other.write_text("x")
     seen = []
-    monkeypatch.setattr(pbv, "analyze_single_file", analyze)
+    monkeypatch.setattr(pbv, "analyze_single_file", lambda path: ([os.path.basename(path)], 3, 1))
     monkeypatch.setattr(pbv, "format_report", lambda sites, movsd, count: seen.append((sites, movsd, count)) or "R")
-    functions = [fn("a", _asm_path = str(good)), fn("b", _asm_path = str(bad)), fn("c", _asm_path = str(tmp_path / "no.asm")),
+    functions = [fn("a", _asm_path = str(good)), fn("b", _asm_path = str(other)), fn("c", _asm_path = str(tmp_path / "no.asm")),
                  fn("d")]
     assert an.generate_pass_by_value_report(functions, str(tmp_path)) == "R"
-    assert seen == [(["site"], 3, 1)] and read(tmp_path / "pass_by_value_report.txt") == "R"
+    assert seen == [(["good.asm", "other.asm"], 6, 2)] and read(tmp_path / "pass_by_value_report.txt") == "R"
 
 
 # --- double usage ------------------------------------------------------------------------

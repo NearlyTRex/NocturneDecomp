@@ -94,7 +94,7 @@ def run_main(monkeypatch, module, *argv):
     def exit_now(code):
         raise Exited(code)
 
-    monkeypatch.setattr(module.os, "_exit", exit_now)
+    monkeypatch.setattr("os._exit", exit_now)
     with pytest.raises(Exited) as exited:
         module.main()
     return exited.value.args[0]

@@ -42,7 +42,7 @@ import re
 import struct
 import subprocess
 import sys
-import traceback
+from ghidra_session import run_on_program
 
 THIS_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -589,14 +589,6 @@ def main(argv=None):
         print("Snapshot failed - refusing to mutate.", flush=True)
         sys.exit(1)
 
-    import pyghidra
-    print("Starting PyGhidra...")
-    pyghidra.start()
-
-    project_path = os.path.abspath(args.project_path)
-
-    print("Opening project: %s/%s" % (project_path, args.project_name))
-    print("Opening program: %s" % args.program_name)
     if args.test:
         print("TEST MODE - patches will be applied and rolled back")
     elif not args.apply:
@@ -611,28 +603,13 @@ def main(argv=None):
     clear_thunks = load_clear_thunks(json_path, group_filter=args.group,
                                      program_name=args.program_name)
 
-    exit_code = 1
-    project = pyghidra.open_project(project_path, args.project_name)
-    try:
-        with pyghidra.program_context(project, "/" + args.program_name) as prog:
-            if args.test:
-                run_test_mode(prog, patches, clear_thunks=clear_thunks,
-                              body_extensions=body_extensions)
-                exit_code = 0
-            else:
-                exit_code = run_apply_or_dry(prog, patches, dry_run=not apply,
-                                             cave_comments=cave_comments,
-                                             body_extensions=body_extensions,
-                                             clear_thunks=clear_thunks)
-    except Exception as e:
-        print("ERROR: %s" % e)
-        traceback.print_exc()
-    finally:
-        project.close()
+    def work(prog):
+        if args.test:
+            return run_test_mode(prog, patches, clear_thunks=clear_thunks, body_extensions=body_extensions)
+        return run_apply_or_dry(prog, patches, dry_run=not apply, cave_comments=cave_comments,
+                                body_extensions=body_extensions, clear_thunks=clear_thunks)
 
-    sys.stdout.flush()
-    sys.stderr.flush()
-    os._exit(exit_code)
+    run_on_program(args.project_path, args.project_name, args.program_name, work)
 
 
 if __name__ == "__main__":

@@ -54,6 +54,7 @@ from collections.abc import Collection
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sibling_match as sm
+from ghidra_session import transaction
 
 RECORD = struct.Struct("<6I")
 EXECUTE = 0x20000000
@@ -304,9 +305,7 @@ def apply_to_program(program, report):
     space = program.getAddressFactory().getDefaultAddressSpace()
     symbols = program.getSymbolTable()
     done = {"typed": 0, "labelled": 0, "stubbed": 0, "renamed": 0, "mismatched": [], "deferred": []}
-    tx = program.startTransaction("Watcom type info")
-    ok = False
-    try:
+    with transaction(program, "Watcom type info"):
         for r in report["records"]:
             at = space.getAddress(int(r["addr"], 16))
             listing.clearCodeUnits(at, at.add(info_type.getLength() - 1), False)
@@ -339,9 +338,6 @@ def apply_to_program(program, report):
                 stub.setDescription(STUB_DESCRIPTION)
                 dtm.addDataType(stub, DataTypeConflictHandler.KEEP_HANDLER)
                 done["stubbed"] += 1
-        ok = True
-    finally:
-        program.endTransaction(tx, ok)
     return done
 
 

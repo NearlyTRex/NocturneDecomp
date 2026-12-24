@@ -12,6 +12,7 @@ from boundary_program import (BASE, BoundaryProgram, at, described_function, fin
 from fake_pyghidra import FakePyghidra
 from ghidra_program import Instruction
 from repo_paths import SCRIPTS_DIR
+from ghidra_fake import JavaException
 import fix_function_boundaries as ffb
 
 
@@ -110,7 +111,7 @@ def test_stale_code_that_cannot_be_cleared_is_warned_about(monkeypatch, capsys):
     func = function(program, 0x0e)
 
     def refuse(*_args):
-        raise RuntimeError("locked")
+        raise JavaException("locked")
 
     monkeypatch.setattr(program.getListing(), "clearCodeUnits", refuse)
     assert ffb.apply(program, [{**finding("ENTRY_EARLY"), "entry": at(BASE + 0x0e), "func": func}], False) == (True, True)
@@ -169,7 +170,7 @@ def test_main_exits_nonzero_and_saves_nothing_when_applying_rolled_back(launch, 
     program, _ = padded()
 
     def refuse(*_args):
-        raise RuntimeError("locked")
+        raise JavaException("locked")
     monkeypatch.setattr(program.getFunctionManager(), "removeFunction", refuse)
     assert launch(FakePyghidra(program), "projects", "Proj", "bw1.exe", "--apply", "--no-preserve",
                   "--allow-patched", "--out", str(tmp_path / "r.txt")) == 1

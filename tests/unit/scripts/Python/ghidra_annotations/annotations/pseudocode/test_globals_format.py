@@ -41,12 +41,6 @@ def floats(*values, fmt = "<f"):
     return list(b"".join(struct.pack(fmt, v) for v in values))
 
 
-class Broken:
-    """A program whose address factory fails, as Ghidra's does for an address it can't make."""
-    def getAddressFactory(self):
-        raise ValueError("no address space")
-
-
 # --- integers ------------------------------------------------------------------------
 
 @pytest.mark.parametrize("name, signed", [
@@ -99,9 +93,8 @@ def test_a_data_symbol_is_used_in_the_form_its_name_needs(names, usable, comment
     assert gl.resolve_pointer_to_symbol(prog, 0x630000) == (usable, comment)
 
 
-def test_a_null_or_unmakeable_address_has_no_symbol():
+def test_a_null_address_has_no_symbol():
     assert gl.resolve_pointer_to_symbol(program(), 0) == (None, None)
-    assert gl.resolve_pointer_to_symbol(Broken(), 0x401000) == (None, None)
 
 
 @pytest.mark.parametrize("value, labels, initializer, comment", [
@@ -140,10 +133,6 @@ def test_without_string_data_a_string_pointer_reads_memory_up_to_its_nul(data, t
     assert gl.resolve_pointer_to_string(prog, 0x630000) == text
     prog.listing.add_data(0x630000, ghidra_fake.TerminatedStringDataType(), "")
     assert gl.resolve_pointer_to_string(prog, 0x630000) == text
-
-
-def test_a_string_pointer_that_cannot_be_read_is_none():
-    assert gl.resolve_pointer_to_string(Broken(), 0x630000) is None
 
 
 def test_a_char_pointer_array_is_strings_when_enough_of_them_resolve():
@@ -405,10 +394,3 @@ def test_a_typeinfo_size_is_sizeof_its_type_when_known():
     assert ".instance_size = (int)sizeof(CFoo)" in known and ".ctor = (int *)core_x_cpp_CFoo_ctor_FUN_00401000" in known
     unknown = gl.format_struct_initializer(typeinfo(), le(0x41, 0x401000, 0, 0), prog)
     assert ".instance_size = 0x00000041 /* FIXME(64bit): unresolved WatcomTypeInfo type, 32-bit-only size */" in unknown
-
-
-def test_a_struct_ghidra_cannot_lay_out_has_no_initializer():
-    class Unreadable(Struct):
-        def getLength(self):
-            raise ValueError("bad layout")
-    assert gl.format_struct_initializer(Unreadable("S", [(INT, "a")]), [0] * 4) is None

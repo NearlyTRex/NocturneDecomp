@@ -252,7 +252,7 @@ def test_an_error_rolls_everything_back(monkeypatch, capsys):
         raise RuntimeError("locked")
     monkeypatch.setattr(dtm, "remove", refuse)
     assert not fvs.apply(prog, dtm, fvs.type_finder(dtm), [])
-    assert prog.transactions[0][1] is False and "ERROR: locked" in capsys.readouterr().out
+    assert prog.transactions[0][1] is False and "ERROR during apply: locked" in capsys.readouterr().out
 
 
 def test_verify_counts_the_structs_off_their_size(capsys):
@@ -268,7 +268,7 @@ def test_verify_counts_the_structs_off_their_size(capsys):
 def run_main(monkeypatch, tmp_path, prog, *argv, doc = None):
     fake = FakePyghidra(prog)
     monkeypatch.setitem(sys.modules, "pyghidra", fake)
-    monkeypatch.setattr(fvs.os, "_exit", sys.exit)
+    monkeypatch.setattr("os._exit", sys.exit)
     with pytest.raises(SystemExit) as exited:
         fvs.main([str(tmp_path), "P", "game.exe", "--contract", contract(tmp_path, doc), *argv])
     return exited.value.code, fake

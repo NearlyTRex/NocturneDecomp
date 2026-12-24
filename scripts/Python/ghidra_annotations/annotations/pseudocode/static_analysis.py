@@ -414,7 +414,7 @@ def run_clang_analyzer(cpp_path, include_dir, compiler=DEFAULT_COMPILER,
         result['error'] = 'Analysis timed out after %ds' % timeout
     except FileNotFoundError:
         result['error'] = "Compiler '%s' not found" % compiler
-    except Exception as e:
+    except (OSError, UnicodeDecodeError) as e:
         result['error'] = 'Analysis error: %s' % str(e)
 
     return result
@@ -475,7 +475,7 @@ def run_cppcheck(cpp_path, include_dir, timeout=120, repo_dir=None, deep=False):
         result['error'] = 'Analysis timed out after %ds' % timeout
     except FileNotFoundError:
         result['error'] = "cppcheck not found"
-    except Exception as e:
+    except (OSError, UnicodeDecodeError) as e:
         result['error'] = 'Analysis error: %s' % str(e)
 
     return result
@@ -593,7 +593,7 @@ def run_cppcheck_batch(cpp_paths, include_dir, num_threads=8, timeout=None,
     except subprocess.TimeoutExpired:
         log_info("Cppcheck batch timed out after %ds" % timeout)
         return None
-    except Exception as e:
+    except (OSError, UnicodeDecodeError) as e:
         log_info("Cppcheck batch error: %s" % str(e))
         return None
     finally:
@@ -672,7 +672,7 @@ def run_clang_tidy(cpp_path, include_dir, timeout=180, repo_dir=None, deep=False
         result['error'] = 'Analysis timed out after %ds' % timeout
     except FileNotFoundError:
         result['error'] = "clang-tidy not found"
-    except Exception as e:
+    except (OSError, UnicodeDecodeError) as e:
         result['error'] = 'Analysis error: %s' % str(e)
 
     return result
@@ -781,19 +781,16 @@ def analyze_all_functions(src_dir, include_dir, tools=None, num_threads=8,
                 cpp_path, variant = get_analyzable_cpp_path(json_path)
                 if cpp_path and (not keep_only or variant == 'keep'):
                     # Load function name from JSON
-                    try:
-                        with open(json_path, 'r', encoding='utf-8') as jf:
-                            data = json.load(jf)
-                        func_name = data.get('function', {}).get('name', '')
-                        if func_name:
-                            function_files.append({
-                                'name': func_name,
-                                'json_path': json_path,
-                                'cpp_path': cpp_path,
-                                'variant': variant,
-                            })
-                    except Exception:
-                        pass
+                    with open(json_path, 'r', encoding='utf-8') as jf:
+                        data = json.load(jf)
+                    func_name = data.get('function', {}).get('name', '')
+                    if func_name:
+                        function_files.append({
+                            'name': func_name,
+                            'json_path': json_path,
+                            'cpp_path': cpp_path,
+                            'variant': variant,
+                        })
 
     if not function_files:
         log_info("Static analysis: no analyzable function files found")
@@ -873,12 +870,7 @@ def analyze_all_functions(src_dir, include_dir, tools=None, num_threads=8,
                 for func_info in function_files
             }
             for future in as_completed(future_to_func):
-                try:
-                    tool_results = future.result()
-                except Exception as e:
-                    tool_results = {tool: {'diagnostics': [], 'diagnostic_count': 0,
-                                           'error': 'Exception: %s' % str(e)}
-                                    for tool in per_file_tools}
+                tool_results = future.result()
                 record(future_to_func[future], tool_results)
                 completed += 1
                 if completed % 100 == 0 or completed == total:
@@ -893,10 +885,7 @@ def analyze_all_functions(src_dir, include_dir, tools=None, num_threads=8,
             for json_path, data, mode in pending_json_updates
         ]
         for future in as_completed(json_futures):
-            try:
-                future.result()
-            except Exception:
-                pass
+            future.result()
 
     return results
 
@@ -929,49 +918,45 @@ def update_function_json_with_analysis(json_path, analysis_data, mode):
     Returns:
         True if successful, False otherwise
     """
-    try:
-        with open(json_path, 'r', encoding='utf-8') as f:
-            data = json.load(f)
+    with open(json_path, 'r', encoding='utf-8') as f:
+        data = json.load(f)
 
-        existing = data.get('static_analysis', {})
+    existing = data.get('static_analysis', {})
 
-        # Update metadata
-        existing['analyzed_file'] = analysis_data.get('analyzed_file',
-                                                      existing.get('analyzed_file', ''))
-        existing['file_variant'] = analysis_data.get('file_variant',
-                                                     existing.get('file_variant', ''))
+    # Update metadata
+    existing['analyzed_file'] = analysis_data.get('analyzed_file',
+                                                  existing.get('analyzed_file', ''))
+    existing['file_variant'] = analysis_data.get('file_variant',
+                                                 existing.get('file_variant', ''))
 
-        # Remove old keys for this mode (in case a tool no longer has findings),
-        # except a tool's that did not finish this time: its last findings stand.
-        mode_suffix = '_' + mode
-        unfinished = analysis_data.get('unfinished', ())
-        for key in list(existing.keys()):
-            if key.endswith(mode_suffix) and key not in unfinished:
-                del existing[key]
+    # Remove old keys for this mode (in case a tool no longer has findings),
+    # except a tool's that did not finish this time: its last findings stand.
+    mode_suffix = '_' + mode
+    unfinished = analysis_data.get('unfinished', ())
+    for key in list(existing.keys()):
+        if key.endswith(mode_suffix) and key not in unfinished:
+            del existing[key]
 
-        # Add new findings for this mode
-        for key, value in analysis_data.items():
-            if key not in ('analyzed_file', 'file_variant', 'unfinished'):
-                existing[key] = value
+    # Add new findings for this mode
+    for key, value in analysis_data.items():
+        if key not in ('analyzed_file', 'file_variant', 'unfinished'):
+            existing[key] = value
 
-        # Check if there are any tool findings at all
-        has_findings = any(
-            k not in ('analyzed_file', 'file_variant') for k in existing
-        )
+    # Check if there are any tool findings at all
+    has_findings = any(
+        k not in ('analyzed_file', 'file_variant') for k in existing
+    )
 
-        if has_findings:
-            data['static_analysis'] = existing
-        elif 'static_analysis' in data:
-            del data['static_analysis']
+    if has_findings:
+        data['static_analysis'] = existing
+    elif 'static_analysis' in data:
+        del data['static_analysis']
 
-        with open(json_path, 'w', encoding='utf-8') as f:
-            json.dump(data, f, indent=2, sort_keys=True)
+    with open(json_path, 'w', encoding='utf-8') as f:
+        json.dump(data, f, indent=2, sort_keys=True)
 
-        return True
+    return True
 
-    except Exception as e:
-        log_info("Failed to update %s with static analysis: %s" % (json_path, str(e)))
-        return False
 
 
 # =============================================================================

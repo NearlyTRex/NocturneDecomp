@@ -50,29 +50,25 @@ def parse_cspec_calling_conventions(cspec_path=None):
 
     # Gather calling conventions
     conventions = []
-    try:
-        tree = ET.parse(cspec_path)
-        root = tree.getroot()
+    tree = ET.parse(cspec_path)
+    root = tree.getroot()
 
-        # Find default_proto/prototype (the default calling convention)
-        default_proto = root.find("default_proto")
-        if default_proto is not None:
-            proto = default_proto.find("prototype")
-            if proto is not None:
-                name = proto.get("name")
-                if name:
-                    conventions.append(name)
-
-        # Find all top-level prototype elements (non-default conventions)
-        for proto in root.findall("prototype"):
+    # Find default_proto/prototype (the default calling convention)
+    default_proto = root.find("default_proto")
+    if default_proto is not None:
+        proto = default_proto.find("prototype")
+        if proto is not None:
             name = proto.get("name")
-            if name and name not in conventions:
+            if name:
                 conventions.append(name)
-        log_info("Parsed %d calling conventions from %s" % (len(conventions), cspec_path))
 
-    except Exception as e:
-        log_info("Error parsing cspec file %s: %s, using fallback conventions" % (cspec_path, str(e)))
-        return get_fallback_calling_conventions()
+    # Find all top-level prototype elements (non-default conventions)
+    for proto in root.findall("prototype"):
+        name = proto.get("name")
+        if name and name not in conventions:
+            conventions.append(name)
+    log_info("Parsed %d calling conventions from %s" % (len(conventions), cspec_path))
+
     return conventions
 
 
@@ -156,10 +152,7 @@ def resolve_field_type_for_component(currentProgram, comp):
     """
     resolved = resolve_data_type_name_for_headers(currentProgram, comp.getDataType())
     if resolved in ('unicode', 'string') and hasattr(comp, 'getLength'):
-        try:
-            length = int(comp.getLength())
-        except Exception:
-            length = 0
+        length = int(comp.getLength())
         if length > 0:
             return 'char[%d]' % length
     return resolved
@@ -506,11 +499,7 @@ def write_header_file(file_path, content):
         file_path: Path to the header file
         content: Content to write
     """
-    try:
-        body = with_generated_notice(sanitize_string(content, preserve_newlines=True) + "\n")
-        write_if_changed(file_path, body)
-    except Exception as e:
-        log_info("Failed to write header file %s: %s" % (file_path, str(e)))
+    write_if_changed(file_path, with_generated_notice(sanitize_string(content, preserve_newlines=True) + "\n"))
 
 
 def generate_individual_struct_header(currentProgram, struct, type_to_path_map=None):
@@ -605,7 +594,7 @@ def _misaligned_pointer_structs(dt):
     """
     try:
         program = dt.getDataTypeManager().getProgram()
-    except Exception:
+    except AttributeError:
         return frozenset()
     # One slot holding the program itself: keyed by id(), a closed program's
     # id can be reused by the next one in an --all-programs export
@@ -764,28 +753,18 @@ def _ghidra_packing_and_alignment(dt):
     """Ghidra's packing for dt, before any 64-bit adjustment."""
     pack_value = None
     alignment = None
-    is_packed = False
-    try:
-        is_packed = bool(dt.isPackingEnabled())
-    except Exception:
-        pass
-    try:
-        a = dt.getAlignment()
-        if a and a > 0:
-            alignment = a
-    except Exception:
-        pass
+    is_packed = bool(dt.isPackingEnabled())
+    a = dt.getAlignment()
+    if a and a > 0:
+        alignment = a
     if is_packed:
         # Ghidra has three packing modes: DISABLED, DEFAULT (alignment-based,
         # getExplicitPackingValue returns -1), and EXPLICIT (user-set value).
         # Only EXPLICIT with a positive value translates to #pragma pack(N);
         # DEFAULT packing means "use natural alignment", so no pragma needed.
-        try:
-            pv = dt.getExplicitPackingValue()
-            if pv is not None and pv > 0:
-                pack_value = int(pv)
-        except Exception:
-            pass
+        pv = dt.getExplicitPackingValue()
+        if pv is not None and pv > 0:
+            pack_value = int(pv)
     if pack_value is None and alignment is not None and alignment < 4:
         # Not explicitly packed but struct-level alignment is below natural —
         # force it with pack(alignment).
@@ -1460,26 +1439,21 @@ def export_equates_file(currentProgram, pseudocode_dir, equates_by_category):
         equates_by_category: Dictionary mapping categories to equate lists
     """
     log_info("Exporting equates to defines.h...")
-    try:
-        all_equates = []
-        for equates_list in equates_by_category.values():
-            all_equates.extend(equates_list)
+    all_equates = []
+    for equates_list in equates_by_category.values():
+        all_equates.extend(equates_list)
 
-        defines_file = os.path.join(pseudocode_dir, "defines.h")
+    defines_file = os.path.join(pseudocode_dir, "defines.h")
 
-        if all_equates:
-            equates_content = generate_equates_header(currentProgram, all_equates)
-            write_header_file(defines_file, equates_content)
-            log_info("Created defines.h with %d equates" % len(all_equates))
-        else:
-            # Create empty defines.h with placeholder comment
-            empty_content = "#pragma once\n\n// No equates defined in Ghidra\n// Add equates in Ghidra (Window -> Equates) to populate this file\n"
-            write_header_file(defines_file, empty_content)
-            log_info("Created empty defines.h (no equates found in Ghidra)")
-    except Exception as e:
-        log_info("ERROR exporting equates: %s" % str(e))
-        import traceback
-        log_info(traceback.format_exc())
+    if all_equates:
+        equates_content = generate_equates_header(currentProgram, all_equates)
+        write_header_file(defines_file, equates_content)
+        log_info("Created defines.h with %d equates" % len(all_equates))
+    else:
+        # Create empty defines.h with placeholder comment
+        empty_content = "#pragma once\n\n// No equates defined in Ghidra\n// Add equates in Ghidra (Window -> Equates) to populate this file\n"
+        write_header_file(defines_file, empty_content)
+        log_info("Created empty defines.h (no equates found in Ghidra)")
 
 
 def export_individual_game_files(currentProgram, pseudocode_dir, game_individual_types, type_to_path_map=None):
@@ -3088,14 +3062,8 @@ def export_header_files(currentProgram, pseudocode_dir):
     """
     # Get equates data first
     log_info("Collecting equates from Ghidra...")
-    try:
-        equates_by_category = organize_equates_by_category(currentProgram)
-        log_info("  Equate categories: %d" % len(equates_by_category))
-    except Exception as e:
-        log_info("ERROR collecting equates: %s" % str(e))
-        import traceback
-        log_info(traceback.format_exc())
-        equates_by_category = {}
+    equates_by_category = organize_equates_by_category(currentProgram)
+    log_info("  Equate categories: %d" % len(equates_by_category))
 
     # Organize data types into game (individual) and system (grouped)
     game_individual_types = []

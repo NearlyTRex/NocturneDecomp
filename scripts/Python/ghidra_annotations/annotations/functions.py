@@ -11,6 +11,7 @@ from ghidra_annotations.annotations.tracked import known_type
 from ghidra_annotations.util import (
     clean_data, disassemble_at_addr, get_addr_obj, is_addr_disassembled, load_json_files, log_info, log_warning,
     resolve_data_type_name, save_json_files)
+from ghidra_session import transaction
 
 
 class FunctionNameAddressMismatchError(Exception):
@@ -524,15 +525,12 @@ def apply_function(currentProgram, function, fn):
 
 def import_functions(currentProgram, path):
     log_info("Importing functions")
-    tx_id = currentProgram.startTransaction("Import Functions")
-    try:
+    with transaction(currentProgram, "Import Functions"):
         for fn in load_json_files(path, "functions"):
             fn_addr = get_addr_obj(currentProgram, fn.get("addr"))
             if not fn.get("name") or not fn_addr or not fn.get("importable", False):
                 continue
             apply_function(currentProgram, place_function(currentProgram, fn, fn_addr), fn)
-    finally:
-        currentProgram.endTransaction(tx_id, True)
     log_info("Import complete")
 
 def export_functions(currentProgram, path, allow_name_address_mismatch=False,

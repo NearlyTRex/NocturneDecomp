@@ -151,7 +151,7 @@ def test_does_nothing_without_a_string(data_utilities, capsys):
     assert "No valid string found at 005a0000" in capsys.readouterr().out
 
 
-def test_exits_when_ghidra_refuses_the_string(monkeypatch, capsys):
+def test_a_string_ghidra_refuses_is_an_error(monkeypatch):
     class Refusing(RecordingDataUtilities):
         @classmethod
         def createData(cls, *args):
@@ -160,19 +160,15 @@ def test_exits_when_ghidra_refuses_the_string(monkeypatch, capsys):
     monkeypatch.setattr(string, "DataUtilities", Refusing)
     program = Program()
     program.getMemory().add_block(".rdata", ADDR, b"text\0")
-    with pytest.raises(SystemExit):
+    with pytest.raises(RuntimeError, match = "Failed to create TerminatedCString at 005a0000: conflicting data"):
         string.create_or_replace_string(program, Address(ADDR))
-    assert "Failed to create TerminatedCString at 005a0000: conflicting data" in capsys.readouterr().out
 
 
 class Item:
-    def __init__(self, value = None, error = None):
+    def __init__(self, value = None):
         self.value = value
-        self.error = error
 
     def getValue(self):
-        if self.error:
-            raise self.error
         return self.value
 
 
@@ -180,12 +176,6 @@ def test_extract_string_value():
     assert string.extract_string_value(Item(b"x".decode())) == "x"
     assert string.extract_string_value(Item(42)) == "42"
     assert string.extract_string_value(Item(None)) is None
-
-
-def test_extract_string_value_exits_on_error(capsys):
-    with pytest.raises(SystemExit):
-        string.extract_string_value(Item(error = ValueError("bad")))
-    assert "Failed to extract string value: bad" in capsys.readouterr().out
 
 
 # A string type that answers getCharsetName as Ghidra's do, from the settings it is handed
@@ -201,12 +191,6 @@ class Settings:
 
 def test_detect_string_charset_asks_the_type_with_the_items_own_settings():
     assert string.detect_string_charset(Program(), Settings("UTF-16"), CharsetType()) == "UTF-16"
-
-
-def test_detect_string_charset_exits_on_error(capsys):
-    with pytest.raises(SystemExit):
-        string.detect_string_charset(Program(), object(), CharsetType())
-    assert "Failed to detect charset" in capsys.readouterr().out
 
 
 class RecordingCharset:
@@ -226,10 +210,3 @@ def test_apply_string_charset_sets_the_items_charset(monkeypatch):
     item = Item("text")
     assert string.apply_string_charset(item, TerminatedStringDataType(), "UTF-8") is True
     assert charset.calls == [(item, "UTF-8")]
-
-
-def test_apply_string_charset_exits_on_error(monkeypatch, capsys):
-    monkeypatch.setattr(string.CharsetSettingsDefinition, "CHARSET", RecordingCharset(ValueError("unknown charset")))
-    with pytest.raises(SystemExit):
-        string.apply_string_charset(Item(), TerminatedStringDataType(), "EBCDIC")
-    assert "Failed to apply charset 'EBCDIC': unknown charset" in capsys.readouterr().out

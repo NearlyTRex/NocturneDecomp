@@ -74,10 +74,12 @@ def test_the_enum_map_keeps_named_integer_values(data_types):
 
 
 @pytest.mark.parametrize("build", [st.build_struct_layout_map, st.build_struct_size_map, st.build_enum_value_map])
-def test_a_missing_or_unreadable_data_types_file_gives_an_empty_map(tmp_path, build):
+def test_a_missing_data_types_file_gives_an_empty_map_and_a_broken_one_is_an_error(tmp_path, build):
     bad = tmp_path / "bad.json"
     bad.write_text("{", encoding = "utf-8")
-    assert build(str(tmp_path / "none.json")) == {} and build(str(bad)) == {}
+    assert build(str(tmp_path / "none.json")) == {}
+    with pytest.raises(ValueError, match = "Could not read data types"):
+        build(str(bad))
 
 
 @pytest.mark.parametrize("getter, cache", [

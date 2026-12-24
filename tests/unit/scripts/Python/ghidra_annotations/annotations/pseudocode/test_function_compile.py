@@ -212,16 +212,19 @@ def test_the_keep_is_compiled_before_the_export(tmp_path, sources, picked):
 
 
 @pytest.mark.parametrize("record, sources", [
-    ([1], (".cpp",)), ({}, (".cpp",)), ({"function": "f"}, (".cpp",)), ({"function": {"name": ""}}, (".cpp",)),
+    ({}, (".cpp",)), ({"function": "f"}, (".cpp",)), ({"function": {"name": ""}}, (".cpp",)),
     (None, ()),
 ])
 def test_a_record_that_is_not_a_compilable_function_is_skipped(tmp_path, record, sources):
     assert fc.load_function_info_from_json(str(write_function(tmp_path, "f", sources, record))) is None
 
 
-def test_an_unreadable_record_is_skipped(tmp_path):
+def test_an_unreadable_record_is_an_error(tmp_path):
     (tmp_path / "f.json").write_text("{")
-    assert fc.load_function_info_from_json(str(tmp_path / "f.json")) is None
+    with pytest.raises(ValueError, match = "Could not read function"):
+        fc.load_function_info_from_json(str(tmp_path / "f.json"))
+    with pytest.raises(ValueError, match = "Could not read compilation status"):
+        fc.update_function_json_with_compilation(str(tmp_path / "f.json"), {})
 
 
 # --- compiling every function ---------------------------------------------------------------------
@@ -255,7 +258,7 @@ def pseudocode(tmp_path, count = 1):
     write_function(root / "src" / "core", "bad")
     write_function(root / "src" / "core" / "globals", "nested")      # only a top-level globals/ is skipped
     write_function(root / "src" / "globals", "g")
-    write_function(root / "src" / "core", "notes", record = [])          # not a function record
+    write_function(root / "src" / "core", "notes", record = {})          # not a function record
     (root / "include").mkdir()
     (root / "include" / "nocturne.h").write_text("")
     return root
@@ -324,12 +327,6 @@ def test_no_working_compiler_compiles_nothing(tmp_path, monkeypatch, logged, com
 def test_a_tree_with_no_functions_compiles_nothing(tmp_path):
     (tmp_path / "src").mkdir()
     assert fc.compile_all_functions(str(tmp_path / "src"), str(tmp_path)) == {}
-
-
-def test_a_status_that_cannot_be_written_is_logged(tmp_path, logged):
-    (tmp_path / "f.json").write_text("{")
-    assert not fc.update_function_json_with_compilation(str(tmp_path / "f.json"), {})
-    assert logged[0].startswith(f"Failed to update {tmp_path / 'f.json'} with compilation status:")
 
 
 # --- after the export -----------------------------------------------------------------------------

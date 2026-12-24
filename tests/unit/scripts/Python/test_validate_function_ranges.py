@@ -29,7 +29,7 @@ class FixProgram(Program):
     def __init__(self):
         super().__init__()
         self.disassembly, self.disassembled = {}, []
-        self.fixups, self.failing, self.fixup_result = [], set(), True
+        self.fixups, self.fixup_result = [], True
         # Switch recovery: function -> {jump offset: [case offsets]}, and what the
         # command returns; functions whose decompile fails or returns nothing
         self.switch_flows, self.switch_result = {}, True
@@ -64,14 +64,9 @@ class DisassembleCommand:
 # Recomputing a body absorbs every instruction no function owns
 class CreateFunctionCmd:
     @staticmethod
-    def fixupFunctionBody(program, function_or_entry, _monitor):
-        program.fixups.append(function_or_entry)
-        if function_or_entry in program.failing:
-            raise RuntimeError("cannot fix")
+    def fixupFunctionBody(program, function, _monitor):
+        program.fixups.append(function)
         fm = program.getFunctionManager()
-        function = function_or_entry
-        if isinstance(function_or_entry, Address):
-            function = fm.getFunctionAt(function_or_entry)
         for address in list(program.getListing().instructions):
             if fm.getFunctionContaining(address) is None:
                 function.body.add(address)
@@ -514,16 +509,12 @@ def test_the_functions_own_code_in_the_way_is_never_cleared():
     assert program.disassembled == [BASE + 0x20]
 
 
-def test_a_body_recompute_that_fails_retries_from_the_entry(capsys):
+def test_a_body_recompute_ghidra_refuses_is_no_progress():
     program = program_with(4)
     func = program.getFunctionManager().add("FUN_00001000", BASE)
-    program.failing = {func}
-    assert fix(program, func, []) == (True, [])
-    assert program.fixups == [func, at(BASE)]
-    program.fixups, program.failing = [], {func, at(BASE)}
+    program.fixup_result = False
     assert fix(program, func, []) == (False, [])
-    assert program.fixups == [func, at(BASE)]
-    assert "    fixup failed for 00001000: cannot fix" in capsys.readouterr().out
+    assert program.fixups == [func]
 
 
 # --- the report ---------------------------------------------------------------------------------
@@ -656,15 +647,15 @@ def test_padding_functions_are_listed_once_each_with_one_delete_command(tmp_path
     assert "PADDING_FUNCTION" in (tmp_path / "r.txt").read_text()
 
 
-def test_an_error_while_fixing_rolls_the_pass_back(tmp_path, capsys, monkeypatch):
+def test_an_error_while_fixing_rolls_the_pass_back_and_stops(tmp_path, monkeypatch):
     def explode(*_args):
         raise RuntimeError("boom")
 
     monkeypatch.setattr(vfr, "fixup_function", explode)
     program = program_with(4)
     program.getFunctionManager().add("FUN_00001000", BASE)
-    assert not vfr.run(program, str(tmp_path / "r.txt"), True, 1, False)
-    assert "ERROR during fix: boom" in capsys.readouterr().out
+    with pytest.raises(RuntimeError, match = "boom"):
+        vfr.run(program, str(tmp_path / "r.txt"), True, 4, False)
     assert program.transactions == [["Fix fragmented functions (pass 1)", False]]
 
 
@@ -688,24 +679,14 @@ def test_tails_blocked_by_a_function_end_with_one_delete_command_per_blocker(tmp
 
 # --- main ---------------------------------------------------------------------------------------
 
-# Records the project saves main makes
-class SavingPyghidra(FakePyghidra):
-    def __init__(self, program):
-        super().__init__(program)
-        self.saved = 0
-
-    def save(self):
-        self.saved += 1
-
-
-class BrokenPyghidra(SavingPyghidra):
+class BrokenPyghidra(FakePyghidra):
     def open_project(self, directory, name):
         raise RuntimeError("no such project")
 
 
 @pytest.fixture
 def launch(monkeypatch):
-    monkeypatch.setattr(vfr.os, "_exit", sys.exit)
+    monkeypatch.setattr("os._exit", sys.exit)
 
     def go(pyghidra, *args):
         monkeypatch.setitem(sys.modules, "pyghidra", pyghidra)
@@ -725,10 +706,10 @@ def fixable_program():
 
 def test_main_writes_the_report_to_the_default_path(tmp_path, monkeypatch, launch):
     monkeypatch.chdir(tmp_path)
-    pyghidra = SavingPyghidra(fixable_program())
+    pyghidra = FakePyghidra(fixable_program())
     assert launch(pyghidra, "projects", "Nocturne") == 0
     assert pyghidra.opened == [(os.path.abspath("projects"), "Nocturne"), "/nocturne.exe"]
-    assert (pyghidra.saved, pyghidra.closed) == (1, 1)
+    assert pyghidra.closed == 1
     assert pyghidra.program.domain_file.saves == 0
     assert (tmp_path / "nocturne.exe_fragmented_functions.txt").exists()
 
@@ -736,12 +717,23 @@ def test_main_writes_the_report_to_the_default_path(tmp_path, monkeypatch, launc
 def test_main_saves_the_program_only_when_fixing_changed_it(tmp_path, launch, capsys):
     out = str(tmp_path / "r.txt")
     program = fixable_program()
-    assert launch(SavingPyghidra(program), "p", "N", "bw.exe", "--out", out, "--fix", "--max-passes", "1") == 0
+    assert launch(FakePyghidra(program), "p", "N", "bw.exe", "--out", out, "--fix", "--max-passes", "1") == 0
     assert program.domain_file.saves == 1
     assert "Saving program database..." in capsys.readouterr().out
     unchanged = program_with(4)
-    assert launch(SavingPyghidra(unchanged), "p", "N", "--out", out, "--fix", "--fix-holes") == 0
+    assert launch(FakePyghidra(unchanged), "p", "N", "--out", out, "--fix", "--fix-holes") == 0
     assert unchanged.domain_file.saves == 0
+
+
+def test_main_saves_nothing_and_exits_nonzero_when_a_pass_rolled_back(tmp_path, launch, monkeypatch, capsys):
+    def explode(*_args):
+        raise RuntimeError("boom")
+
+    monkeypatch.setattr(vfr, "fixup_function", explode)
+    program = fixable_program()
+    assert launch(FakePyghidra(program), "p", "N", "--out", str(tmp_path / "r.txt"), "--fix") == 1
+    assert program.transactions == [["Fix fragmented functions (pass 1)", False]]
+    assert program.domain_file.saves == 0 and "ERROR: boom" in capsys.readouterr().out
 
 
 def test_main_reports_an_error_and_exits_nonzero(tmp_path, launch, capsys):
@@ -756,6 +748,7 @@ def test_main_needs_pyghidra(launch, capsys):
 
 def test_the_script_runs_as_main(monkeypatch, capsys):
     monkeypatch.setitem(sys.modules, "pyghidra", None)
+    monkeypatch.setattr("os._exit", sys.exit)
     monkeypatch.setattr(sys, "argv", ["validate_function_ranges.py", "p", "N"])
     with pytest.raises(SystemExit) as stop:
         runpy.run_path(os.path.join(SCRIPTS_DIR, "validate_function_ranges.py"), run_name = "__main__")

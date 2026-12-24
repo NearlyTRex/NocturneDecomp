@@ -38,10 +38,10 @@
 import os
 import subprocess
 import sys
-import traceback
 import argparse
 
 from extract_line_pins import parse_pe
+from ghidra_session import reported_transaction, run_on_program, save
 
 THIS_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -118,9 +118,7 @@ def plan(program, section, pe_end):
 def create_block(program, name, section, start, size):
     """Create the uninitialized block in one transaction. True when it was created."""
     start_addr = program.getAddressFactory().getDefaultAddressSpace().getAddress(start)
-    tx = program.startTransaction("Add %s memory block" % name)
-    ok = True
-    try:
+    with reported_transaction(program, "Add %s memory block" % name) as tx:
         new_block = program.getMemory().createUninitializedBlock(name, start_addr, size, False)
         new_block.setRead(True)
         new_block.setWrite(True)
@@ -130,12 +128,7 @@ def create_block(program, name, section, start, size):
             "Uninitialized tail of %s that the PE loader clamped away "
             "(VirtualSize=0; SizeOfRawData is the authority)." % section)
         print("Created %s at %08x (%d bytes)" % (name, start, size))
-    except Exception as e:
-        ok = False
-        print("ERROR creating block: %s" % e)
-    finally:
-        program.endTransaction(tx, ok)
-    return ok
+    return tx.ok
 
 
 def run(program, args, pe_end):
@@ -151,10 +144,7 @@ def run(program, args, pe_end):
         return OK
     if not create_block(program, args.name, args.section, start, size):
         return FAILED
-    from ghidra.util.task import ConsoleTaskMonitor
-    print("Saving program database...")
-    program.getDomainFile().save(ConsoleTaskMonitor())
-    print("Saved.")
+    save(program)
     return OK
 
 
@@ -179,7 +169,6 @@ def main(argv=None):
     p.add_argument("--no-snapshot", action="store_true", help="--apply without a .gar snapshot first")
     args = p.parse_args(argv)
 
-    project_path = os.path.abspath(args.project_path)
     pe_start, pe_end = pe_bss_extent(os.path.abspath(args.exe_path), args.section)
     print("PE %s declares: %08x - %08x (%d bytes)"
           % (args.section, pe_start, pe_end, pe_end - pe_start + 1))
@@ -188,25 +177,7 @@ def main(argv=None):
         print("Snapshot failed - refusing to mutate.", flush=True)
         os._exit(FAILED)
 
-    import pyghidra
-    print("Starting PyGhidra...")
-    pyghidra.start()
-    print("Opening %s/%s :: %s" % (project_path, args.project_name, args.program_name))
-
-    code = FAILED
-    project = pyghidra.open_project(project_path, args.project_name)
-    try:
-        with pyghidra.program_context(project, "/" + args.program_name) as program:
-            code = run(program, args, pe_end)
-    except Exception as e:
-        print("ERROR: %s" % e)
-        traceback.print_exc()
-    finally:
-        project.close()
-
-    sys.stdout.flush()
-    sys.stderr.flush()
-    os._exit(code)
+    run_on_program(args.project_path, args.project_name, args.program_name, lambda program: run(program, args, pe_end))
 
 
 if __name__ == "__main__":

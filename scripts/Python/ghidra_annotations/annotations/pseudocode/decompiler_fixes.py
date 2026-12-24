@@ -198,8 +198,8 @@ HOW IT WORKS
 import os
 import json
 
-from ghidra_annotations.util.log import log_info, log_warning
-from ghidra_annotations.annotations.pseudocode.json_cache import JsonCacheManager
+from ghidra_annotations.util.log import log_info
+from ghidra_annotations.annotations.pseudocode.json_cache import JsonCacheManager, read_json
 
 # Fix flag constants - must match DecompilerFixFlags in decompiler_fixes.hh
 DFIX_MULTIEQUAL_STACK_TRACE = 1 << 0
@@ -238,7 +238,8 @@ def _add_flag(flags_by_addr, addr, flag):
 def preload_decompiler_fixes(pseudocode_dir):
     """Pre-load decompiler fixes configuration from JSON file.
 
-    An entry that cannot be read is warned about and left out; the others load.
+    An entry that cannot be read is an error: the function it names would be
+    decompiled without its fix.
 
     Args:
         pseudocode_dir: Path to the pseudocode directory containing decompiler_fixes.json
@@ -248,27 +249,17 @@ def preload_decompiler_fixes(pseudocode_dir):
     fixes_path = os.path.join(pseudocode_dir, FIXES_FILENAME)
     if not os.path.exists(fixes_path):
         return
-    try:
-        with open(fixes_path, 'r', encoding='utf-8') as f:
-            data = json.load(f)
-    except (OSError, ValueError) as e:
-        log_warning("Could not read %s: %s" % (fixes_path, e))
-        return
-    if not isinstance(data, dict):
-        log_warning("%s is not an object of fix names" % fixes_path)
-        return
+    data = read_json(fixes_path, "decompiler fixes", dict)
 
     # {"fix_name": ["0xaddr1", "0xaddr2", ...]}; an address without 0x is decimal
     for fix_name, addresses in data.items():
         if fix_name not in FIX_NAME_TO_FLAG:
-            log_warning("Unknown decompiler fix '%s' in %s" % (fix_name, FIXES_FILENAME))
-            continue
+            raise ValueError("Unknown decompiler fix '%s' in %s" % (fix_name, FIXES_FILENAME))
         for addr_str in addresses:
             try:
                 addr = int(addr_str, 16) if addr_str.lower().startswith("0x") else int(addr_str)
-            except (AttributeError, ValueError):
-                log_warning("Bad address %r for decompiler fix '%s'" % (addr_str, fix_name))
-                continue
+            except (AttributeError, ValueError) as e:
+                raise ValueError("Bad address %r for decompiler fix '%s'" % (addr_str, fix_name)) from e
             _add_flag(_fixes_cache, addr, FIX_NAME_TO_FLAG[fix_name])
 
     if _fixes_cache:
@@ -320,15 +311,11 @@ def register_decompiler_fixes(decompiler_interface):
 
     total_registered = 0
     for flags, addresses in by_flags.items():
-        try:
-            success = decompiler_interface.setDecompilerFixes(flags, addresses)
-            if success:
-                total_registered += len(addresses)
-                log_info("Registered %d functions with decompiler fix flags 0x%x" % (len(addresses), flags))
-            else:
-                log_info("Failed to register decompiler fixes with flags 0x%x" % flags)
-        except Exception as e:
-            log_info("Error registering decompiler fixes: %s" % str(e))
+        # Going on without them would export code the fixes exist to correct
+        if not decompiler_interface.setDecompilerFixes(flags, addresses):
+            raise RuntimeError("Ghidra did not take decompiler fix flags 0x%x" % flags)
+        total_registered += len(addresses)
+        log_info("Registered %d functions with decompiler fix flags 0x%x" % (len(addresses), flags))
     return total_registered
 
 
@@ -341,14 +328,10 @@ def clear_decompiler_fixes(decompiler_interface):
     Returns:
         True if successful
     """
-    try:
-        success = decompiler_interface.clearDecompilerFixes()
-        if success:
-            log_info("Cleared decompiler fixes registry")
-        return success
-    except Exception as e:
-        log_info("Error clearing decompiler fixes: %s" % str(e))
-        return False
+    success = decompiler_interface.clearDecompilerFixes()
+    if success:
+        log_info("Cleared decompiler fixes registry")
+    return success
 
 
 # ============================================================================
@@ -361,7 +344,7 @@ def preload_per_function_decompiler_fixes(base_dir):
     Call this once before processing functions to cache all per-function fixes,
     both for preserving them in the function's new JSON and for registering
     them with the decompiler. Recursively scans all subdirectories. A JSON that
-    cannot be read is warned about: cleanup deletes it next, fixes and all.
+    cannot be read is an error: cleanup deletes it next, fixes and all.
 
     Args:
         base_dir: Directory containing function JSON files
@@ -372,30 +355,26 @@ def preload_per_function_decompiler_fixes(base_dir):
         return
 
     loaded_count = 0
-    # Sorted, so the warnings come in the same order on every filesystem.
+    # Sorted, so the log comes in the same order on every filesystem.
     for root, dirs, files in os.walk(base_dir):
         dirs.sort()
         for filename in sorted(files):
             if not filename.endswith('.json'):
                 continue
             json_path = os.path.join(root, filename)
-            try:
-                with open(json_path, 'r', encoding='utf-8') as f:
-                    data = json.load(f)
-            except (OSError, ValueError) as e:
-                log_warning("Could not read decompiler_fixes from %s: %s" % (json_path, e))
-                continue
+            data = read_json(json_path, "decompiler_fixes", dict)
             decompiler_fixes = data.get('decompiler_fixes')
-            if not decompiler_fixes or not isinstance(decompiler_fixes, list):
+            if not decompiler_fixes:
                 continue
+            if not isinstance(decompiler_fixes, list):
+                raise ValueError("The decompiler_fixes in %s is not a list" % json_path)
             per_function_fixes_cache.set_cache(json_path, decompiler_fixes)
             # The exported address is bare hex: "0040b870"
             func_addr = int(data['function']['address'], 16)
             for fix_name in decompiler_fixes:
-                if fix_name in FIX_NAME_TO_FLAG:
-                    _add_flag(_per_function_flags, func_addr, FIX_NAME_TO_FLAG[fix_name])
-                else:
-                    log_warning("Unknown decompiler fix '%s' in %s" % (fix_name, json_path))
+                if fix_name not in FIX_NAME_TO_FLAG:
+                    raise ValueError("Unknown decompiler fix '%s' in %s" % (fix_name, json_path))
+                _add_flag(_per_function_flags, func_addr, FIX_NAME_TO_FLAG[fix_name])
             loaded_count += 1
             log_info("Preloaded decompiler_fixes from %s: %s" % (json_path, decompiler_fixes))
 

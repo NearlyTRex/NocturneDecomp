@@ -64,12 +64,12 @@ Examples:
 @category Annotations
 """
 
-import os
 import sys
-import traceback
 import argparse
 import bisect
 from collections import Counter, defaultdict
+from program_bytes import decode, pseudo_disassembler, read_byte, read_dword, read_short, step
+from ghidra_session import reported_transaction, run_on_program, save
 
 CONFIDENCE_ORDER = ["LOW", "MEDIUM", "HIGH", "VERY_HIGH"]
 CONF_RANK = {c: i for i, c in enumerate(CONFIDENCE_ORDER)}
@@ -154,40 +154,10 @@ def get_executable_set(program):
     return exec_set
 
 
-def read_byte(program, addr):
-    try:
-        return program.getMemory().getByte(addr) & 0xFF
-    except Exception:
-        return None
-
-
-def read_dword(program, addr):
-    try:
-        return program.getMemory().getInt(addr) & 0xFFFFFFFF
-    except Exception:
-        return None
-
-
-def make_pseudo(program):
-    try:
-        from ghidra.app.util import PseudoDisassembler
-        return PseudoDisassembler(program)
-    except Exception:
-        return None
-
-
 def valid_subroutine(pseudo, addr):
     """PseudoDisassembler's opinion. Permissive on x86 -- corroborating evidence
     only, never the sole basis for a confidence above MEDIUM."""
-    if pseudo is None:
-        return None
-    try:
-        return bool(pseudo.isValidSubroutine(addr, True))
-    except Exception:
-        try:
-            return bool(pseudo.isValidSubroutine(addr))
-        except Exception:
-            return None
+    return bool(pseudo.isValidSubroutine(addr, True))
 
 
 def padding_length(program, addr):
@@ -217,11 +187,8 @@ def boundary_kind(program, addr, exec_set):
     item ending exactly at addr, a run of two padding bytes, or a padding byte at an
     aligned entry.
     """
-    try:
-        prev = addr.subtract(1)
-    except Exception:
-        return "START"
-    if not exec_set.contains(prev):
+    prev = step(addr, -1)
+    if prev is None or not exec_set.contains(prev):
         return "START"
     pb = read_byte(program, prev)
     if pb is None:
@@ -229,20 +196,15 @@ def boundary_kind(program, addr, exec_set):
 
     # A multi-byte no-op whose last byte is at addr-1.
     for pattern in MULTIBYTE_NOPS:
-        try:
-            cand = addr.subtract(len(pattern))
-        except Exception:
-            continue
-        if not exec_set.contains(cand):
+        cand = step(addr, -len(pattern))
+        if cand is None or not exec_set.contains(cand):
             continue
         if padding_length(program, cand) == len(pattern):
             return "PADDING"
 
     if pb in PADDING_BYTES or pb in RET_BYTES:
-        try:
-            pb2 = read_byte(program, addr.subtract(2))
-        except Exception:
-            pb2 = None
+        before = step(addr, -2)
+        pb2 = None if before is None else read_byte(program, before)
         # One 0x90/0xCC byte is not evidence on its own -- it is just as often the
         # last byte of a preceding instruction's immediate (`mov ecx, 0x..CC`).
         # Require a second padding byte, or an entry on a 16-byte alignment
@@ -254,14 +216,7 @@ def boundary_kind(program, addr, exec_set):
 
 def has_call_reference(program, addr):
     """True if some instruction CALLs this address."""
-    rm = program.getReferenceManager()
-    try:
-        for ref in rm.getReferencesTo(addr):
-            if ref.getReferenceType().isCall():
-                return True
-    except Exception:
-        pass
-    return False
+    return any(ref.getReferenceType().isCall() for ref in program.getReferenceManager().getReferencesTo(addr))
 
 
 def describe_target(program, addr):
@@ -286,21 +241,13 @@ def describe_target(program, addr):
 # ---------------------------------------------------------------------------
 
 def collect_reloc_sites_api(program):
-    """Sites via Ghidra's own RelocationTable. Returns [] if unavailable/empty."""
+    """Sites via Ghidra's own RelocationTable, which is empty for some imports."""
     sites = []
-    try:
-        table = program.getRelocationTable()
-        it = table.getRelocations()
-        while it.hasNext():
-            reloc = it.next()
-            try:
-                if int(reloc.getType()) != RELOC_HIGHLOW:
-                    continue
-            except Exception:
-                pass
+    it = program.getRelocationTable().getRelocations()
+    while it.hasNext():
+        reloc = it.next()
+        if int(reloc.getType()) == RELOC_HIGHLOW:
             sites.append(reloc.getAddress())
-    except Exception:
-        return []
     return sites
 
 
@@ -334,11 +281,8 @@ def collect_reloc_sites_manual(program):
         if block_size < 8 or block_size > 0x10000 or pos + block_size > end:
             break
         for i in range((block_size - 8) // 2):
-            try:
-                entry = memory.getShort(space.getAddress(pos + 8 + i * 2)) & 0xFFFF
-            except Exception:
-                continue
-            if (entry >> 12) == RELOC_HIGHLOW:
+            entry = read_short(program, space.getAddress(pos + 8 + i * 2))
+            if entry is not None and (entry >> 12) == RELOC_HIGHLOW:
                 sites.append(space.getAddress(image_base + page_rva + (entry & 0xFFF)))
         pos += block_size
     return sites
@@ -371,25 +315,19 @@ def build_nonfunction_regions(program, exec_set):
         addr = rng.getMinAddress()
         last = rng.getMaxAddress()
         start = None
-        while addr.compareTo(last) <= 0:
+        while addr is not None and addr.compareTo(last) <= 0:
             pad = padding_length(program, addr)
             if pad:
                 if start is not None:
                     regions.append((start, addr.subtract(1)))
                     start = None
-                try:
-                    addr = addr.add(pad)
-                except Exception:
-                    break
+                addr = step(addr, pad)
                 continue
             if read_byte(program, addr) is None:
                 break
             if start is None:
                 start = addr
-            try:
-                addr = addr.add(1)
-            except Exception:
-                break
+            addr = step(addr, 1)
         if start is not None:
             regions.append((start, last))
     regions.sort(key=lambda r: r[0].getOffset())
@@ -514,7 +452,7 @@ def score_pointer(program, pseudo, exec_set, target):
     return conf, ", ".join(reasons) or "code pointer only", None
 
 
-def relocs_align_with_decode(program, pseudo, start, end_offset, reloc_offsets):
+def relocs_align_with_decode(pseudo, start, end_offset, reloc_offsets):
     """Decode forward from `start` and check the linker's fixups agree.
 
     A 4-byte absolute operand can never begin at an instruction's first byte (that
@@ -525,18 +463,11 @@ def relocs_align_with_decode(program, pseudo, start, end_offset, reloc_offsets):
 
     Returns (aligned, decoded_instruction_count).
     """
-    if pseudo is None:
-        return None, 0
     pending = set(reloc_offsets)
     addr = start
     decoded = 0
-    while pending and decoded < 8192:
-        if addr.getOffset() > end_offset:
-            break
-        try:
-            instr = pseudo.disassemble(addr)
-        except Exception:
-            return False, decoded
+    while pending and decoded < 8192 and addr is not None and addr.getOffset() <= end_offset:
+        instr = decode(pseudo, addr)
         if instr is None:
             return False, decoded
         length = instr.getLength()
@@ -551,10 +482,7 @@ def relocs_align_with_decode(program, pseudo, start, end_offset, reloc_offsets):
                     return False, decoded
                 pending.discard(off)
         decoded += 1
-        try:
-            addr = addr.add(length)
-        except Exception:
-            break
+        addr = step(addr, length)
     return (len(pending) == 0), decoded
 
 
@@ -609,7 +537,7 @@ def score_region(program, pseudo, exec_set, start, n_operand, n_jumptable,
 def discover(program):
     """Returns (rows, stats, source_desc)."""
     exec_set = get_executable_set(program)
-    pseudo = make_pseudo(program)
+    pseudo = pseudo_disassembler(program)
     space = program.getAddressFactory().getDefaultAddressSpace()
 
     sites, source = collect_reloc_sites(program)
@@ -652,7 +580,7 @@ def discover(program):
         aligned = None
         if n_operand:
             aligned, _decoded = relocs_align_with_decode(
-                program, pseudo, start, end.getOffset(),
+                pseudo, start, end.getOffset(),
                 [s.getOffset() for s, _t, to_code in hits if not to_code])
         conf, reason = score_region(program, pseudo, exec_set, start,
                                     n_operand, n_jumptable, aligned)
@@ -724,9 +652,7 @@ def apply_rows(program, rows, min_conf, tiers):
     todo.sort(key=lambda r: r["addr"].getOffset())
 
     results = Counter()
-    tx = program.startTransaction("Define reloc-discovered functions")
-    ok = True
-    try:
+    with reported_transaction(program, "Define reloc-discovered functions") as tx:
         for i, row in enumerate(todo, 1):
             row["result"] = apply_row(program, row["addr"], monitor)
             results[row["result"]] += 1
@@ -734,14 +660,8 @@ def apply_rows(program, rows, min_conf, tiers):
                 print("  ... %d/%d (created %d, failed %d)" % (
                     i, len(todo), results["created"], results["FAILED"]))
                 sys.stdout.flush()
-    except Exception as e:
-        ok = False
-        print("ERROR during apply: %s" % e)
-        traceback.print_exc()
-    finally:
-        program.endTransaction(tx, ok)
 
-    if not ok:
+    if not tx.ok:
         for row in todo:
             row["result"] = "undone"
         return False, 0, 0, len(todo)
@@ -826,6 +746,34 @@ def write_report(path, program_name, rows, stats, source, applied, min_conf, tie
 # Main
 # ---------------------------------------------------------------------------
 
+def run(program, args, tiers, out_path):
+    """Report, and with --apply define and save. Returns the exit code."""
+    code = 0
+    print("Discovering...")
+    rows, stats, source = discover(program)
+
+    print("\n=== plan (%d candidates) ===" % len(rows))
+    print("\n".join(tier_summary(rows)))
+
+    if args.apply:
+        print("\n[apply] tiers=%s min-confidence=%s" % (",".join(tiers),
+                                                       args.min_confidence))
+        ok, created, failed, n = apply_rows(program, rows, args.min_confidence, tiers)
+        code = int(not ok)
+        print("Defined %d/%d function(s), %d failed." % (created, n, failed))
+        if created:
+            save(program)
+            print("NEXT: run validate_function_ranges.py and "
+                  "fix_function_boundaries.py as a QA gate.")
+
+    write_report(out_path, args.program_name, rows, stats, source,
+                 args.apply, args.min_confidence, tiers)
+    print("Report written to: %s" % out_path)
+    if not args.apply:
+        print("[dry-run] re-run with --apply to define them.")
+    return code
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="Find hidden functions via the PE base relocation table.")
@@ -843,60 +791,9 @@ def main():
 
     tiers = args.tier or list(TIERS)
     out_path = args.out or ("%s_hidden_functions.txt" % args.program_name)
-    project_path = os.path.abspath(args.project_path)
 
-    import pyghidra
-    print("Starting PyGhidra...")
-    pyghidra.start()
-    print("Opening %s/%s :: %s" % (project_path, args.project_name, args.program_name))
-
-    code = 0
-    project = None
-    try:
-        project = pyghidra.open_project(project_path, args.project_name)
-        with pyghidra.program_context(project, "/" + args.program_name) as program:
-            print("Discovering...")
-            rows, stats, source = discover(program)
-
-            print("\n=== plan (%d candidates) ===" % len(rows))
-            print("\n".join(tier_summary(rows)))
-
-            if args.apply:
-                print("\n[apply] tiers=%s min-confidence=%s" % (",".join(tiers),
-                                                               args.min_confidence))
-                ok, created, failed, n = apply_rows(program, rows, args.min_confidence, tiers)
-                code = int(not ok)
-                print("Defined %d/%d function(s), %d failed." % (created, n, failed))
-                if created:
-                    from ghidra.util.task import ConsoleTaskMonitor
-                    print("Saving program database...")
-                    program.getDomainFile().save(ConsoleTaskMonitor())
-                    print("Saved.")
-                    print("NEXT: run validate_function_ranges.py and "
-                          "fix_function_boundaries.py as a QA gate.")
-
-            write_report(out_path, args.program_name, rows, stats, source,
-                         args.apply, args.min_confidence, tiers)
-            print("Report written to: %s" % out_path)
-            if not args.apply:
-                print("[dry-run] re-run with --apply to define them.")
-    except Exception as e:
-        print("ERROR: %s" % str(e))
-        traceback.print_exc()
-        code = 1
-    finally:
-        if project is not None:
-            try:
-                project.close()
-            except Exception:
-                pass
-
-    # os._exit() skips stdio buffer flushing; without this, redirected/piped
-    # output is lost. Flush explicitly before the hard exit (the JVM can hang
-    # on a clean sys.exit, hence os._exit).
-    sys.stdout.flush()
-    sys.stderr.flush()
-    os._exit(code)
+    run_on_program(args.project_path, args.project_name, args.program_name,
+                   lambda program: run(program, args, tiers, out_path))
 
 
 if __name__ == "__main__":

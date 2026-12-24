@@ -54,6 +54,7 @@ import watcom_type_info as wti
 from thunk_names import name_thunks
 from unit_names import era_stem
 from watcom_type_info import find_type
+from ghidra_session import transaction
 
 ENTRY = struct.Struct("<BBI")
 CLASS_NAME = re.compile(r"^C[A-Z]\w*$")
@@ -571,9 +572,7 @@ def apply_to_program(program, report, renames):
     listing, symbols = program.getListing(), program.getSymbolTable()
     fm = program.getFunctionManager()
     done = {"created": 0, "typed": False, "renamed": 0}
-    tx = program.startTransaction("Watcom static-initialiser table")
-    ok = False
-    try:
+    with transaction(program, "Watcom static-initialiser table"):
         targets = [r["func"] for r in report["units"]]
         targets += [f["addr"] for f in report.get("factories", [])]
         for addr in targets:
@@ -596,9 +595,6 @@ def apply_to_program(program, report, renames):
                 func.setName(want, SourceType.USER_DEFINED)
                 done["renamed"] += 1
         done["thunks"] = len(name_thunks(program))
-        ok = True
-    finally:
-        program.endTransaction(tx, ok)
     return done
 
 

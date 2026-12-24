@@ -62,6 +62,7 @@ import sibling_match as sm
 import watcom_type_info as wti
 from derive_vtable_contract import slot_method, slots_of, struct_slot_names, tables_by_class
 from map_vtable_slots import load_labels
+from ghidra_session import transaction
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -462,9 +463,7 @@ def apply_plan(program, plan):
     space = program.getAddressFactory().getDefaultAddressSpace()
     dtm, cache = program.getDataTypeManager(), {}
     outcomes = Counter()
-    tx = program.startTransaction("Name vtable slots from the contract")
-    ok = False
-    try:
+    with transaction(program, "Name vtable slots from the contract"):
         for p in plan:
             fn = fm.getFunctionAt(space.getAddress(int(p["addr"], 16)))
             if fn is None:
@@ -480,9 +479,6 @@ def apply_plan(program, plan):
                    "sig": sig, "conv": (sig or {}).get("conv"),
                    "receiver_from_signature": True}
             outcomes[asa.apply_row(program, fn, row, True, dtm, cache)] += 1
-        ok = True
-    finally:
-        program.endTransaction(tx, ok)
     return outcomes
 
 

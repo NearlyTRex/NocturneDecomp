@@ -91,21 +91,30 @@ def test_overrides_register_from_each_function_json(tmp_path, monkeypatch, logs)
     files = {
         "a.json": {"function": {"address": "0x401000"}, "pcode_overrides": {"0x401005": ["COPY", "INT_ADD"], "401009": ["RETURN"]}},
         "no_overrides.json": {"function": {"address": "00401000"}},
-        "list_overrides.json": {"function": {"address": "00401000"}, "pcode_overrides": ["COPY"]},
-        "no_address.json": {"pcode_overrides": {"00402000": ["COPY"]}},
-        "bad_addr.json": {"function": {"address": "00403000"}, "pcode_overrides": {"zz": ["COPY"]}},
     }
     (tmp_path / "sub").mkdir()
     for name, data in files.items():
         (tmp_path / "sub" / name).write_text(json.dumps(data))
-    (tmp_path / "broken.json").write_text("{")
     (tmp_path / "notes.txt").write_text("{}")
     assert e.register_pcode_overrides(str(tmp_path)) == 2
     assert sorted(callback.calls) == [
         ("registerPcodeOverride", 0x401000, 0x401005, ["COPY", "INT_ADD"]),
         ("registerPcodeOverride", 0x401000, 0x401009, ["RETURN"])]
-    # Every file with overrides is cached for the output JSON, registered or not
-    assert sorted(name for name, _ in cached) == ["a.json", "bad_addr.json", "no_address.json"]
+    # Cached for the output JSON
+    assert [name for name, _ in cached] == ["a.json"]
+
+
+@pytest.mark.parametrize("data, error", [
+    ("{", "Could not read pcode_overrides"),
+    ({"function": {"address": "00401000"}, "pcode_overrides": ["COPY"]}, "is not a dict"),
+    ({"pcode_overrides": {"00402000": ["COPY"]}}, "function"),
+    ({"function": {"address": "00403000"}, "pcode_overrides": {"zz": ["COPY"]}}, "'zz'"),
+])
+def test_overrides_that_cannot_be_registered_are_an_error(tmp_path, monkeypatch, data, error):
+    monkeypatch.setattr(e, "DecompileCallback", Callback())
+    (tmp_path / "f.json").write_text(data if isinstance(data, str) else json.dumps(data))
+    with pytest.raises((KeyError, ValueError), match = error):
+        e.register_pcode_overrides(str(tmp_path))
 
 
 def test_no_source_dir_has_no_overrides(tmp_path):
@@ -311,11 +320,10 @@ def test_the_variants_replacements_and_chunks_reach_the_output(post):
     assert processed["function_group_entry"] is None and processed["success"] is False
 
 
-def test_a_chunk_config_that_fails_leaves_the_function_unchunked(post, logs):
+def test_a_chunk_config_that_fails_leaves_the_function_unchunked(post):
     post.chunked = "raise"
-    out = post.run()[1]
-    assert out["chunked"] is False
-    assert "Chunk transform failed for core_a.cpp_f_FUN_00401000: bad config" in logs
+    result, out = post.run()
+    assert out["chunked"] is False and result["problems"] == ["Chunk transform failed: bad config"]
 
 
 @pytest.mark.parametrize("code, signature, convention, expected_sig, expected_code", [
@@ -430,16 +438,16 @@ def test_a_keep_that_names_the_intended_global_resolves_the_displaced_access(pos
     assert kinds(out["resolved_suspects"]) == [("displaced_global_access", "a", "keep")]
 
 
-def test_a_keep_the_detectors_cannot_read_keeps_the_raw_suspects(post, logs, monkeypatch):
+def test_a_keep_the_detectors_cannot_read_keeps_the_raw_suspects(post, monkeypatch):
     def detect(code, **kwargs):
         if code == "KEEP":
             raise ValueError("bad keep")
         return [suspect("raw_hex", "0x10"), suspect("decompiler_intrinsic", "ROUND")]
     monkeypatch.setattr(e, "detect_content_suspects", detect)
     post.keep("KEEP")
-    out = post.run()[1]
+    result, out = post.run()
     assert kinds(out["suspects"]) == [("raw_hex", "0x10")] and out["resolved_suspects"] == []
-    assert "keep-resolution failed for core_a.cpp_f_FUN_00401000: bad keep" in logs
+    assert result["problems"] == ["keep-resolution failed: bad keep"]
 
 
 # --- export_pseudocode -------------------------------------------------------------------
@@ -465,7 +473,8 @@ def processed(name, suspects = 0, contents = None, virtual = None, success = Tru
     return {"func_name": name, "func_addr": "0", "total_time": 1.0, "decompile_time": 0.5, "assembly_time": 0.2,
             "transform_time": 0.2, "output_time": 0.1, "success": success, "suspect_count": suspects,
             "contents": {"cpp_path": name + ".cpp", "cpp_content": "x"} if contents is None else contents,
-            "virtual_filename": virtual, "function_group_entry": {"name": name} if virtual else None}
+            "virtual_filename": virtual, "function_group_entry": {"name": name} if virtual else None,
+            "problems": []}
 
 
 def decompiled(name, success = True, processed = None, process_error = None, code = "int f(void)"):
@@ -490,7 +499,7 @@ STUBS = {
     "extract_function_references_from_constants": [], "get_function_address_ranges": [],
     "generate_constants_file": "CONSTS", "generate_globals_header_file": "GLOBALS_H",
     "generate_globals_cpp_file": "GLOBALS_CPP", "verify_headers_after_export": True,
-    "verify_globals_after_export": True, "verify_shims_after_export": True, "write_batched_files": None,
+    "verify_globals_after_export": True, "verify_shims_after_export": True, "write_batched_files": [],
     "export_function_prototypes": None, "update_vtable_indirect_callers": None,
     "compile_functions_after_export": None, "run_static_analysis_after_export": None,
     "run_static_analysis_suspects_pass": None, "generate_analysis_report": None, "generate_dat_report": None,
@@ -565,8 +574,6 @@ def test_a_full_export_writes_every_file_and_report(export, logs):
         (export.path / name).mkdir()
     (export.path / "switch_tables" / "switch_tables.json").write_text("{}")
     (export.path / "func_conventions" / "func_conventions.json").write_text('{"f": "__stdcall"}')
-    # A globals .cpp that cannot be written does not stop the export
-    (export.path / "pseudocode" / "src" / "globals" / "globals_400000.cpp").mkdir(parents = True)
     every_file = {"cpp_path": "a.cpp", "cpp_content": "a", "mmx_cpp_path": "a.mmx.cpp", "mmx_cpp_content": "m",
                   "byval_cpp_path": "a.byval.cpp", "byval_cpp_content": "b", "chunked_cpp_path": "a.chunked.cpp",
                   "chunked_cpp_content": "c", "asm_path": "a.asm", "asm_content": "s", "json_path": "a.json",
@@ -584,7 +591,9 @@ def test_a_full_export_writes_every_file_and_report(export, logs):
     export.results = {"raises": RuntimeError("worker died"), "fails": decompiled("fails", success = False)}
     for i in range(100):
         export.results[f"f{i}"] = special.get(i) or decompiled(f"f{i}", processed = processed(f"f{i}"))
-    export.run(funcs)
+    # One function's failure costs the others nothing, but the export says it was not whole
+    with pytest.raises(RuntimeError, match = "14 function.s. or file.s. were not fully exported. See reports/"):
+        export.run(funcs)
 
     include = export.path / "pseudocode" / "include"
     written = sorted(os.path.relpath(c[1][0], str(include)) for c in export.called("write_header_file"))
@@ -592,7 +601,6 @@ def test_a_full_export_writes_every_file_and_report(export, logs):
                        "globals/globals_400000.h", "globals/globals_500000.h", "prototypes.h",
                        "prototypes/prototypes_400000.h", "prototypes/prototypes_500000.h", "system/crt.h"]
     assert (export.path / "pseudocode" / "src" / "globals" / "globals_500000.cpp").read_text() == "GLOBALS_CPP\n"
-    assert any(line.startswith("Failed to write globals_400000.cpp") for line in logs)
     assert "Loaded 3 P-code overrides from JSON files" in logs and "Loaded function conventions: 1 function definitions" in logs
     assert [c[0] for c in export.callback.calls] == ["hasPcodeOverrides", "hasCallFixups", "clearPcodeOverrides", "clearCallFixups"]
     assert [c[0] for c in export.high.calls] == ["hasRegisteredProtoOverrides", "clearProtoOverrides"]
@@ -623,11 +631,26 @@ def test_results_are_written_and_reported_in_submission_order_whichever_finishes
     funcs = ["f0", "bad0", "f1", "bad1", "f2"]
     export.results = {name: decompiled(name, processed = processed(name)) for name in ("f0", "f1", "f2")}
     export.results.update({name: decompiled(name, success = False) for name in ("bad0", "bad1")})
-    export.run(funcs)
+    with pytest.raises(RuntimeError, match = "2 function"):
+        export.run(funcs)
     written = [path for c in export.called("write_batched_files") for path, _ in c[1][0]]
     assert written == ["f0.cpp", "f1.cpp", "f2.cpp"]
     report = (export.path / "reports" / "decompilation_errors.txt").read_text()
     assert report.index("Decompile failed bad0") < report.index("Decompile failed bad1")
+
+
+def test_what_an_export_could_not_do_is_reported_and_an_old_report_goes(export):
+    report = export.path / "reports" / "decompilation_errors.txt"
+    export.results = {"f0": decompiled("f0", processed = dict(processed("f0"), problems = ["keep-resolution failed: bad"]))}
+    export.answers["write_batched_files"] = lambda files: ["f0.cpp: disk full"]
+    with pytest.raises(RuntimeError, match = "2 function"):
+        export.run(["f0"])
+    text = report.read_text()
+    assert "f0: keep-resolution failed: bad\n" in text and "WRITE FAILURES (1)" in text and "f0.cpp: disk full" in text
+    export.results = {"f0": decompiled("f0", processed = processed("f0"))}
+    export.answers["write_batched_files"] = []
+    export.run(["f0"])
+    assert not report.exists()
 
 
 def test_an_export_of_nothing_skips_what_it_was_told_to(export, logs):
@@ -648,15 +671,20 @@ def test_an_export_of_nothing_skips_what_it_was_told_to(export, logs):
 def test_failed_checks_do_not_stop_an_export_that_is_not_strict(export, logs):
     export.answers.update({"verify_headers_after_export": False, "verify_globals_after_export": False,
                            "verify_shims_after_export": False})
-    (export.path / "func_conventions").mkdir()
-    (export.path / "func_conventions" / "func_conventions.json").write_text("{")
     export.results = {"fails": decompiled("fails", success = False)}
-    export.run(["fails"])
+    with pytest.raises(RuntimeError, match = "1 function"):
+        export.run(["fails"])
     assert "  Decompile failed fails: bad" in logs and not any("more errors" in line for line in logs)
     assert "ERROR: Header compilation failed" in logs and "ERROR: Globals compilation failed" in logs
     assert "WARNING: Shim compilation had failures (non-blocking)" in logs
-    assert any(line.startswith("Failed to load func_conventions.json") for line in logs)
     assert not any(line.startswith(("Function compilation:", "Static analysis:")) for line in logs)
+
+
+def test_a_broken_conventions_file_stops_the_export(export):
+    (export.path / "func_conventions").mkdir()
+    (export.path / "func_conventions" / "func_conventions.json").write_text("{")
+    with pytest.raises(json.JSONDecodeError):
+        export.run([])
 
 
 @pytest.mark.parametrize("failing, message", [

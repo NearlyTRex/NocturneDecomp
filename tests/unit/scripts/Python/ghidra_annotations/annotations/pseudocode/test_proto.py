@@ -84,23 +84,25 @@ def test_a_failed_write_of_the_global_file_raises(tmp_path):
         proto.generate_proto_overrides_file(str(tmp_path / "missing"))
 
 
-@pytest.mark.parametrize("text, loaded, warning", [
-    ('[{"address": "0x1"}]', [{"address": "0x1"}], None), ("{", [], "Could not read"),
-    ('{"address": "0x1"}', [], "is not a list"),
+@pytest.mark.parametrize("text, error", [
+    ("{", "Could not read proto_overrides"), ('{"address": "0x1"}', "is not a list"),
+    ('["0x401030"]', "without an 'address': '0x401030'"), ('[{"signature": "void g(void)"}]', "without an 'address'"),
+    ('[{"address": "0x401040"}]', "0x401040 has neither"),
+    ('[{"address": "0x401050", "signature": ""}]', "0x401050 has neither"),
 ])
-def test_the_overrides_file_loads_as_a_list(tmp_path, warnings, text, loaded, warning):
+def test_an_overrides_file_that_cannot_be_used_is_an_error(tmp_path, text, error):
     path = tmp_path / "proto_overrides.json"
     path.write_text(text)
-    assert proto.load_proto_overrides_json(str(path)) == loaded
-    assert (warning in warnings[0]) if warning else warnings == []
+    with pytest.raises(ValueError, match = error):
+        proto.register_proto_overrides(str(path))
 
 
 def test_a_signature_parses_as_a_declaration(ghidra):
     assert proto.parse_signature_with_cparser(" void f(int x) ", None).getName() == "void f(int x);"
     assert proto.parse_signature_with_cparser("void g(void);", None).getName() == "void g(void);"
-    # Not a function, or not parsable
     assert proto.parse_signature_with_cparser("int var", None) is None
-    assert proto.parse_signature_with_cparser("bad(", None) is None
+    with pytest.raises(RuntimeError, match = "ParseException"):
+        proto.parse_signature_with_cparser("bad(", None)
     assert CParser.parsed == ["void f(int x);", "void g(void);", "int var;", "bad(;"]
 
 
@@ -150,28 +152,35 @@ def test_a_functions_own_overrides_register_with_or_without_the_global_file(tmp_
     assert [o["address"] for o in proto._pending_proto_overrides] == ["0x401000", "0x401060"]
 
 
-def test_registering_keeps_the_signature_and_explicit_overrides(tmp_path, warnings):
+def test_registering_keeps_the_signature_and_explicit_overrides(tmp_path):
     path = tmp_path / "overrides.json"
     keep = [{"address": "0x401000", "signature": "void f(int x)"},
             {"address": "0x401010", "return_type": "int"}, {"address": "0x401020", "params": []}]
-    path.write_text(json.dumps([*keep, "0x401030", {"signature": "void g(void)"},
-                                {"address": "0x401040"}, {"address": "0x401050", "signature": ""}]))
+    path.write_text(json.dumps(keep))
     assert proto.register_proto_overrides(str(path)) == 3
     assert proto._pending_proto_overrides == keep
-    assert len(warnings) == 4
-    assert "'0x401030'" in warnings[0] and "without an 'address'" in warnings[1]
-    assert "0x401040 has neither" in warnings[2] and "0x401050 has neither" in warnings[3]
 
 
-def test_applying_registers_each_pending_override_at_its_call(ghidra, warnings, monkeypatch):
+def test_applying_registers_each_pending_override_at_its_call(ghidra, monkeypatch):
     monkeypatch.setattr(proto, "_pending_proto_overrides", [
-        {"address": "0x401000", "signature": "void f(int x)"}, {"address": "401010", "params": []},
-        {"address": "0xZZ", "signature": "void g(void)"}, {"address": 401020, "signature": "void g(void)"},
-        {"address": "0x401030", "signature": "bad("}, {"address": "0xdead", "signature": "void h(void)"}])
+        {"address": "0x401000", "signature": "void f(int x)"}, {"address": "401010", "params": []}])
     assert proto.apply_proto_overrides(Program()) == 2
     assert ghidra.clears == 1
     assert ghidra.registered == [(0x401000, "void f(int x);"), (0x401010, "override_sig")]
-    assert "'0xZZ'" in warnings[0] and "401020" in warnings[1]
+
+
+@pytest.mark.parametrize("override, error", [
+    ({"address": "0xZZ", "signature": "void g(void)"}, "0xZZ"),
+    ({"address": 401020, "signature": "void g(void)"}, "non-string"),
+    ({"address": "0x401030", "signature": "bad("}, "ParseException"),
+    ({"address": "0x401030", "signature": "int var"}, "override at 0x401030"),
+    ({"address": "0xdead", "signature": "void h(void)"}, "refused"),
+])
+@pytest.mark.usefixtures("ghidra")
+def test_an_override_that_cannot_be_used_is_an_error(monkeypatch, override, error):
+    monkeypatch.setattr(proto, "_pending_proto_overrides", [override])
+    with pytest.raises((TypeError, ValueError, RuntimeError), match = error):
+        proto.apply_proto_overrides(Program())
 
 
 def test_applying_nothing_still_clears_the_registry(ghidra):

@@ -41,6 +41,7 @@ import actor_classes as ac
 import sibling_match as sm
 import watcom_type_info as wti
 from thunk_names import name_thunks
+from ghidra_session import transaction
 
 CALL_TYPE = "WatcomDestructorCall"
 NODE_TYPE = "WatcomStaticDestructorNode"
@@ -309,9 +310,7 @@ def apply_to_program(program, report):
     listing, symbols, memory = program.getListing(), program.getSymbolTable(), program.getMemory()
     fm = program.getFunctionManager()
     done = Counter()
-    tx = program.startTransaction("Watcom static objects")
-    ok = False
-    try:
+    with transaction(program, "Watcom static objects"):
         for f in report["functions"]:
             func = fm.getFunctionAt(space.getAddress(int(f["addr"], 16)))
             if func is None or f["want"] is None:
@@ -337,9 +336,6 @@ def apply_to_program(program, report):
                 symbols.createLabel(at, row["name"], SourceType.USER_DEFINED).setPrimary()
                 done["labelled"] += 1
         done["thunks"] = len(name_thunks(program))
-        ok = True
-    finally:
-        program.endTransaction(tx, ok)
     return dict(done)
 
 

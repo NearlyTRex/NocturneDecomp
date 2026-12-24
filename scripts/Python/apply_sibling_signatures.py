@@ -92,6 +92,7 @@ import os
 import re
 import sys
 from collections import Counter
+from ghidra_session import java_error, transaction
 
 THIS_DIR = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(THIS_DIR))
@@ -586,8 +587,7 @@ def revert(args):
         with pyghidra.program_context(project, "/" + args.dst) as program:
             af = program.getAddressFactory().getDefaultAddressSpace()
             fm = program.getFunctionManager()
-            txid = program.startTransaction("revert custom-storage prototypes")
-            try:
+            with transaction(program, "revert custom-storage prototypes"):
                 for item in items:
                     f = fm.getFunctionAt(af.getAddress(item["addr"]))
                     if f is None:
@@ -603,11 +603,9 @@ def revert(args):
                             True, SourceType.DEFAULT)
                         f.getReturnType()          # must read back
                         done += 1
-                    except Exception as exc:
+                    except java_error() as exc:
                         print(f"  FAILED {item['dst_name']}: {exc}")
                         failed += 1
-            finally:
-                program.endTransaction(txid, True)
             program.getDomainFile().save(ConsoleTaskMonitor())
     finally:
         project.close()
@@ -680,7 +678,7 @@ def diff_live(item, func, resolve):
 
     try:
         cur_ret = func.getReturnType()
-    except Exception as exc:
+    except java_error() as exc:
         # A function left with a custom-storage flag and no storage raises here
         # and would abort the annotation export too. Refuse; repair separately.
         return None, f"getReturnType() raised ({exc}) -- broken storage"
@@ -825,18 +823,15 @@ def diff_and_apply(program, plan, args, monitor_class):
         print("\nNothing to apply.")
         return 0
 
-    txid = program.startTransaction("apply sibling signatures")
     applied, failures = 0, []
-    try:
+    with transaction(program, "apply sibling signatures"):
         for item in todo:
             try:
                 write_item(program, item, item["_func"])
                 applied += 1
-            except Exception as exc:
+            except java_error() as exc:
                 item["action"] = "FAILED"
                 failures.append((item["dst_name"], str(exc)))
-    finally:
-        program.endTransaction(txid, True)
 
     # Headless mutations persist only through the DomainFile.
     program.getDomainFile().save(monitor_class())

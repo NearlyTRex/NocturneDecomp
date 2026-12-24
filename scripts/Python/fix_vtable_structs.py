@@ -30,7 +30,7 @@ import json
 import os
 import subprocess
 import sys
-import traceback
+from ghidra_session import java_error, reported_transaction, run_on_program
 
 THIS_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -201,7 +201,7 @@ def name_implementation(program, cls, fname, tu, faddr):
     try:
         fn.setName(newname, SourceType.USER_DEFINED)
         print("  named %s" % newname)
-    except Exception as e:
+    except java_error() as e:
         print("  could not name %s: %s" % (faddr, e))
 
 
@@ -295,20 +295,12 @@ def rebuild_composites(find):
 
 def apply(program, dtm, find, plan):
     """All the changes in one transaction, rolled back on any error. Returns ok."""
-    tx = program.startTransaction("Fix vtable structs for nocturne")
-    ok = True
-    try:
+    with reported_transaction(program, "Fix vtable structs for nocturne") as tx:
         build_derived(program, dtm, find)
         drop_fields(plan)
         remove_phantoms(dtm, find)
         rebuild_composites(find)
-    except Exception as e:
-        ok = False
-        print("ERROR: %s" % e)
-        traceback.print_exc()
-    finally:
-        program.endTransaction(tx, ok)
-    return ok
+    return tx.ok
 
 
 def verify(find, want):
@@ -370,21 +362,7 @@ def main(argv=None):
         print("Snapshot failed - refusing to mutate.", flush=True)
         os._exit(1)
 
-    import pyghidra
-    print("\nStarting PyGhidra...")
-    pyghidra.start()
-    code = 1
-    project = pyghidra.open_project(os.path.abspath(args.project_path), args.project_name)
-    try:
-        with pyghidra.program_context(project, "/" + args.program_name) as program:
-            code = run(program, args, want)
-    except Exception as e:
-        print("ERROR: %s" % e)
-        traceback.print_exc()
-    finally:
-        project.close()
-    sys.stdout.flush()
-    os._exit(code)
+    run_on_program(args.project_path, args.project_name, args.program_name, lambda program: run(program, args, want))
 
 
 if __name__ == "__main__":

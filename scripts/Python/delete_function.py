@@ -42,10 +42,10 @@ import argparse
 import os
 import subprocess
 import sys
-import traceback
 
 # fix_misaligned_functions reaches it through this module
 from fix_function_boundaries import clear_vacated_symbol  # noqa: F401
+from ghidra_session import reported_transaction, run_on_program, save
 
 THIS_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -139,9 +139,7 @@ def apply(program, infos, undefine):
 
     changed = False
     stale = 0
-    tx = program.startTransaction("Delete mis-defined functions")
-    ok = True
-    try:
+    with reported_transaction(program, "Delete mis-defined functions") as tx:
         for i in infos:
             if i["skip"]:
                 continue
@@ -164,16 +162,10 @@ def apply(program, infos, undefine):
             print("  deleted %s (%s)%s" % (
                 entry, name,
                 ("  + undefined %d body range(s)" % len(ranges)) if undefine else ""))
-    except Exception as e:
-        ok = False
-        print("ERROR during apply: %s" % e)
-        traceback.print_exc()
-    finally:
-        program.endTransaction(tx, ok)
 
     if stale:
         print("cleared %d stale symbol(s) at vacated entry addresses" % stale)
-    return ok, changed
+    return tx.ok, changed
 
 
 def write_report(out_path, args, infos, actionable):
@@ -210,10 +202,7 @@ def run(program, args, out_path):
     print("\n[apply] deleting %d function(s)" % len(actionable))
     ok, changed = apply(program, infos, args.undefine)
     if ok and changed:
-        from ghidra.util.task import ConsoleTaskMonitor
-        print("Saving program database...")
-        program.getDomainFile().save(ConsoleTaskMonitor())
-        print("Saved.")
+        save(program)
     return 0 if ok else 1
 
 
@@ -241,32 +230,14 @@ def main(argv=None):
     p.add_argument("--out", default=None)
     args = p.parse_args(argv)
 
-    project_path = os.path.abspath(args.project_path)
     out_path = args.out or ("%s_deleted_functions.txt" % args.program_name)
 
     if args.apply and not args.no_snapshot and not snapshot(args):
         print("Snapshot failed - refusing to mutate.", flush=True)
         os._exit(1)
 
-    import pyghidra
-    print("Starting PyGhidra...")
-    pyghidra.start()
-    print("Opening %s/%s :: %s" % (project_path, args.project_name, args.program_name))
-
-    code = 1
-    project = pyghidra.open_project(project_path, args.project_name)
-    try:
-        with pyghidra.program_context(project, "/" + args.program_name) as program:
-            code = run(program, args, out_path)
-    except Exception as e:
-        print("ERROR: %s" % e)
-        traceback.print_exc()
-    finally:
-        project.close()
-
-    sys.stdout.flush()
-    sys.stderr.flush()
-    os._exit(code)
+    run_on_program(args.project_path, args.project_name, args.program_name,
+                   lambda program: run(program, args, out_path))
 
 
 if __name__ == "__main__":

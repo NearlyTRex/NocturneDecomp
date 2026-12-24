@@ -33,10 +33,10 @@ import os
 import subprocess
 import sys
 import argparse
-import traceback
 from collections import Counter, defaultdict
 
 from audit_ghidra_fixups import collect_strings, unreferenced_string_immediates
+from ghidra_session import reported_transaction, run_on_program
 
 THIS_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -88,9 +88,7 @@ def apply(program, rows):
     space = program.getAddressFactory().getDefaultAddressSpace()
 
     added = 0
-    tx = program.startTransaction("Add missing string references")
-    ok = True
-    try:
+    with reported_transaction(program, "Add missing string references") as tx:
         for r in rows:
             if r["action"] != "ADD":
                 continue
@@ -98,13 +96,7 @@ def apply(program, rows):
                 space.getAddress(int(r["at"], 16)), space.getAddress(int(r["target"], 16)),
                 RefType.DATA, SourceType.USER_DEFINED, r["op_index"])
             added += 1
-    except Exception as e:
-        ok = False
-        print("ERROR during apply: %s" % e)
-        traceback.print_exc()
-    finally:
-        program.endTransaction(tx, ok)
-    return added if ok else None
+    return added if tx.ok else None
 
 
 def write_report(out_path, program_name, rows, n_sites, applied):
@@ -206,32 +198,14 @@ def main(argv=None):
     p.add_argument("--out", default=None)
     args = p.parse_args(argv)
 
-    project_path = os.path.abspath(args.project_path)
     out_path = args.out or ("%s_string_references.txt" % args.program_name)
 
     if args.apply and not args.no_snapshot and not snapshot(args):
         print("Snapshot failed - refusing to mutate.", flush=True)
         os._exit(1)
 
-    import pyghidra
-    print("Starting PyGhidra...")
-    pyghidra.start()
-    print("Opening %s/%s :: %s" % (project_path, args.project_name, args.program_name))
-
-    code = 1
-    project = pyghidra.open_project(project_path, args.project_name)
-    try:
-        with pyghidra.program_context(project, "/" + args.program_name) as program:
-            code = run(program, args, out_path)
-    except Exception as e:
-        print("ERROR: %s" % e)
-        traceback.print_exc()
-    finally:
-        project.close()
-
-    sys.stdout.flush()
-    sys.stderr.flush()
-    os._exit(code)
+    run_on_program(args.project_path, args.project_name, args.program_name,
+                   lambda program: run(program, args, out_path))
 
 
 if __name__ == "__main__":

@@ -70,6 +70,7 @@ import watcom_static_init as wsi
 import watcom_type_info as wti
 from thunk_names import name_thunks
 from unit_names import STEM_LIMIT, era_stem
+from ghidra_session import transaction
 
 def is_crt(unit):
     return bool(unit) and unit.startswith("crt_")
@@ -497,18 +498,13 @@ def apply_to_program(program, renames):
     space = program.getAddressFactory().getDefaultAddressSpace()
     fm = program.getFunctionManager()
     renamed = 0
-    tx = program.startTransaction("Assign virtual units")
-    ok = False
-    try:
+    with transaction(program, "Assign virtual units"):
         for addr, _, want, _ in renames:
             func = fm.getFunctionAt(space.getAddress(int(addr, 16)))
             if func is not None:
                 func.setName(want, SourceType.USER_DEFINED)
                 renamed += 1
         renamed += len(name_thunks(program))
-        ok = True
-    finally:
-        program.endTransaction(tx, ok)
     return renamed
 
 

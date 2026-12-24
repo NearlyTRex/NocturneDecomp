@@ -28,6 +28,7 @@ import os
 import sys
 
 import sibling_match as sm
+from ghidra_session import transaction
 
 
 def stale(structure):
@@ -97,26 +98,20 @@ def missing_bases(program, bases):
 
 
 def place_bases(program, rows):
-    tx = program.startTransaction("Place missing bases")
-    try:
+    with transaction(program, "Place missing bases"):
         for dt, base in rows:
             dt.replaceAtOffset(0, base, base.getLength(), "base", None)
-    finally:
-        program.endTransaction(tx, True)
     return len(rows)
 
 
 def refit(program, rows):
     """Refit the rows with nothing in the way; -> how many."""
-    tx = program.startTransaction("Refit embedded members")
     done = 0
-    try:
+    with transaction(program, "Refit embedded members"):
         for dt, c, want, why in rows:
             if why is None:
                 dt.replaceAtOffset(c.getOffset(), c.getDataType(), want, c.getFieldName(), c.getComment())
                 done += 1
-    finally:
-        program.endTransaction(tx, True)
     return done
 
 

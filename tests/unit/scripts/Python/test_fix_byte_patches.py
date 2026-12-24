@@ -280,7 +280,7 @@ def test_apply_with_only_patches_saves_them(patches, commands):
 def run_main(monkeypatch, patches, prog, *argv):
     fake = FakePyghidra(prog)
     monkeypatch.setitem(sys.modules, "pyghidra", fake)
-    monkeypatch.setattr(fbp.os, "_exit", sys.exit)
+    monkeypatch.setattr("os._exit", sys.exit)
     with pytest.raises(SystemExit) as exited:
         fbp.main([os.path.dirname(patches), "P", "game.exe", "--patches-file", patches, *argv])
     return exited.value.code, fake

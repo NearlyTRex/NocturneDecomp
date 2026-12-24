@@ -11,6 +11,7 @@ from ghidra.program.model.data import Array, DataUtilities, DefaultDataType, Poi
 
 from ghidra_annotations.util import (
     clean_data, get_addr_obj, load_json_files, log_info, resolve_data_type_obj, save_json_files)
+from ghidra_session import transaction
 
 
 class TrackedKind:
@@ -46,28 +47,22 @@ def delete_tracked(kind, currentProgram, path):
     log_info("Found %d importable %s to delete" % (len(importable), kind.noun))
     if not importable:
         return
-    tx_id = currentProgram.startTransaction("Delete %s" % kind.noun.title())
-    try:
+    with transaction(currentProgram, "Delete %s" % kind.noun.title()):
         doomed = [item for item in kind.items(currentProgram)
                   if kind.key(kind.record(currentProgram, item)) in importable]
         for item in doomed:
             kind.remove(currentProgram, item)
         log_info("Deleted %d %s" % (len(doomed), kind.noun))
-    finally:
-        currentProgram.endTransaction(tx_id, True)
 
 
 def import_tracked(kind, currentProgram, path):
     """Apply each importable record."""
     log_info("Importing %s" % kind.noun)
     applied = 0
-    tx_id = currentProgram.startTransaction("Import %s" % kind.noun.title())
-    try:
+    with transaction(currentProgram, "Import %s" % kind.noun.title()):
         for record in load_json_files(path, kind.base):
             if record.get("importable", False) and kind.apply(currentProgram, record) is not False:
                 applied += 1
-    finally:
-        currentProgram.endTransaction(tx_id, True)
     log_info("Imported %d %s" % (applied, kind.noun))
 
 

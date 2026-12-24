@@ -60,7 +60,8 @@ import sys
 import command_line
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import apply_sibling_annotations as asa  # noqa: E402  (after the path it needs)
+import function_prototypes as prototypes  # noqa: E402  (after the path it needs)
+from ghidra_session import java_error, transaction
 
 
 # The data types of the class and name
@@ -149,7 +150,7 @@ def fix_enums(dtm, renames, expected):
                 enum.remove(value_name)
             try:
                 enum.add(value_name, value)
-            except Exception:
+            except java_error():
                 # An unsigned enum refuses -1 and takes its all-ones pattern
                 enum.add(value_name, value & 0xFFFFFFFF)
             changes.append(f"enum {name}.{value_name} = {value}" + (f" (was {have})" if have else ""))
@@ -228,7 +229,7 @@ def resolve_all(dtm, texts, cache):
     """The data types for `texts`, or the first that resolves to nothing."""
     out = []
     for text in texts:
-        dt = asa.resolve_type(dtm, text, cache)
+        dt = prototypes.resolve_type(dtm, text, cache)
         if dt is None:
             return None, text
         out.append(dt)
@@ -381,7 +382,7 @@ def check_globals(program, rows, apply, cache):
         if not apply:
             problems.append(problem)
             continue
-        dt = asa.resolve_type(dtm, want, cache)
+        dt = prototypes.resolve_type(dtm, want, cache)
         if dt is None:
             problems.append(f"{problem} (no type {want})")
             continue
@@ -414,7 +415,7 @@ def check_fields(dtm, fields, apply, cache=None):
             continue
         new_type = component.getDataType()
         if type_key(want_type) != type_key(have_type):
-            new_type = asa.resolve_type(dtm, want_type, cache)
+            new_type = prototypes.resolve_type(dtm, want_type, cache)
             if new_type is None:
                 problems.append(f"{problem} (no type {want_type})")
                 continue
@@ -447,9 +448,7 @@ def run(program, spec, program_name, apply):
     cache = {}
     changes = []
     if apply:
-        transaction = program.startTransaction("apply_type_spec")
-        ok = False
-        try:
+        with transaction(program, "apply_type_spec"):
             changes = create_enums(dtm, spec.get("new_enums", {}), enums)
             changes += fix_enums(dtm, spec.get("enum_renames", {}), enums)
             # Renamed before anything is looked up by its new name; function definitions
@@ -461,9 +460,6 @@ def run(program, spec, program_name, apply):
             changes += check_structs(dtm, structs, True, cache)[1]
             changes += check_fields(dtm, fields, True, cache)[1]
             changes += check_globals(program, global_rows, True, cache)[1]
-            ok = True
-        finally:
-            program.endTransaction(transaction, ok)
         report("fixed", changes)
     problems = (check_enums(dtm, enums) + check_renames(dtm, renames, False)[0]
                 + check_absent(dtm, section(spec, "absent", program_name))

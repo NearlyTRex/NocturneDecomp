@@ -1,5 +1,4 @@
-from ghidra_annotations.util.log import log_error
-from ghidra.program.model.address import AddressSet
+from ghidra.program.model.address import AddressOutOfBoundsException, AddressSet
 from ghidra.program.disassemble import Disassembler
 from ghidra.util.task import TaskMonitor
 
@@ -46,7 +45,7 @@ def parse_address(currentProgram, addr_str):
     for attempt in attempts:
         try:
             addr = attempt()
-        except Exception:
+        except (ValueError, AddressOutOfBoundsException):
             continue
         if addr:
             return addr
@@ -71,11 +70,8 @@ def get_addr_obj(currentProgram, addr_str, validate_memory = True):
     return addr if currentProgram.getMemory().contains(addr) else None
 
 def is_addr_disassembled(currentProgram, addr_obj):
-    try:
-        instruction = currentProgram.getListing().getInstructionAt(addr_obj)
-        return instruction is not None
-    except Exception as e:
-        log_error("Unable to determine if address at %s is disassembled: %s" % (addr_obj, e))
+    instruction = currentProgram.getListing().getInstructionAt(addr_obj)
+    return instruction is not None
 
 def disassemble_at_addr(currentProgram, start_addr_obj, end_addr_obj, follow_flow = True):
 

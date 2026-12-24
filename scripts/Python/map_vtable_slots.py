@@ -46,10 +46,10 @@ import json
 import os
 import subprocess
 import sys
-import traceback
 from collections import Counter, defaultdict
 
 import sibling_match as sm
+from ghidra_session import java_error, reported_transaction, run_on_program
 
 THIS_DIR = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.dirname(os.path.dirname(THIS_DIR))
@@ -350,17 +350,16 @@ def apply(program, r, labels, types):
     dtm = program.getDataTypeManager()
     space = program.getAddressFactory().getDefaultAddressSpace()
 
-    tx = program.startTransaction("Vtable globals from sibling")
-    ok, done, typed = True, 0, 0
+    done = typed = 0
     failures, skipped = [], []
-    try:
+    with reported_transaction(program, "Vtable globals from sibling") as tx:
         if labels:
             for tp in r["labels"]:
                 addr = space.getAddress(int(tp["b"], 16))
                 try:
                     st.createLabel(addr, tp["a_label"], SourceType.USER_DEFINED)
                     done += 1
-                except Exception as e:
+                except java_error() as e:
                     failures.append((tp["b"], tp["a_label"], str(e).split("\n", maxsplit=1)[0][:70]))
         if types:
             for tp in r["types"]:
@@ -373,21 +372,15 @@ def apply(program, r, labels, types):
                     listing.clearCodeUnits(start, start.add(dt.getLength() - 1), False)
                     listing.createData(start, dt)
                     typed += 1
-                except Exception as e:
+                except java_error() as e:
                     skipped.append((tp["b"], tp["a_type"], str(e).split("\n", maxsplit=1)[0][:60]))
-    except Exception as e:
-        ok = False
-        print("ERROR: %s" % e)
-        traceback.print_exc()
-    finally:
-        program.endTransaction(tx, ok)
     print("labelled %d, failed %d ; typed %d, skipped %d"
           % (done, len(failures), typed, len(skipped)))
     for a, n, m in failures[:10]:
         print("   label  %s %-26s %s" % (a, n, m))
     for a, n, m in skipped[:15]:
         print("   type   %s %-26s %s" % (a, n, m))
-    return ok, done + typed
+    return tx.ok, done + typed
 
 
 def run(program, r, args):
@@ -446,21 +439,7 @@ def main(argv=None):
         print("Snapshot failed - refusing to mutate.")
         return 1
 
-    import pyghidra
-    print("\nStarting PyGhidra...")
-    pyghidra.start()
-    code = 1
-    project = pyghidra.open_project(os.path.abspath(args.project), args.project_name)
-    try:
-        with pyghidra.program_context(project, "/" + args.program) as program:
-            code = run(program, r, args)
-    except Exception as e:
-        print("ERROR: %s" % e)
-        traceback.print_exc()
-    finally:
-        project.close()
-    sys.stdout.flush()
-    os._exit(code)
+    run_on_program(args.project, args.project_name, args.program, lambda program: run(program, r, args))
 
 
 if __name__ == "__main__":
