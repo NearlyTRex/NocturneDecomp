@@ -591,12 +591,7 @@ TEST_F(CDemonMissionLoadActorTest, AReferenceThatCantBeReadIsFatal) {
     expectFatal("\"(none)\"", "linked", message);
     expectFatal("\"\"\n", "",
                 "Error reading actor pointer.\nOwner: Owner\nDescription: (unknown)\n");
-}
-
-// Only save files write one, for a script's marker of no victim.
-TEST_F(CDemonMissionLoadActorTest, AnUnquotedReferenceIsNotPortedYet) {
-    expectFatal("ffffffff\n", "linked",
-                "CDemonMission::loadActor's actor saved as a number is not ported yet");
+    expectFatal("ffffffff\n", "linked", message);
 }
 
 } // namespace

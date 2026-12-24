@@ -30,6 +30,7 @@
 #include <string>
 #include <string_view>
 #include <type_traits>
+#include <utility>
 
 namespace nocturne::core {
 namespace {
@@ -93,11 +94,16 @@ Result checkPairOfActors(SScriptStatement &statement, PairFormat format, std::st
     return checkBoth(statement, pair->first, first_class, pair->second, second_class);
 }
 
-// "(name" then, when a comma follows, ", second" looked up as second_class, then ")".
+constexpr std::string_view kDisable = "disable";
+
+// "(name" then, when a comma follows, ", second" looked up as second_class, then ")". The two are
+// found, the second empty for none, once both are there.
 Result checkOptionalSecond(SScriptStatement &statement, std::string_view error,
                            std::string_view missing_parenthesis, const CDemonActorType &first_class,
-                           const CDemonActorType &second_class, bool second_may_disable) {
+                           const CDemonActorType &second_class, bool second_may_disable,
+                           std::optional<SPair> &found) {
     std::string first;
+    std::string second;
     if (const Result scanned =
             consumeScanned(statement, common::scanPrefix(statement.rest, "(%[^,)]", first), error);
         !scanned) {
@@ -107,7 +113,6 @@ Result checkOptionalSecond(SScriptStatement &statement, std::string_view error,
         return *stop;
     }
     if (statement.rest.starts_with(',')) {
-        std::string second;
         if (const Result scanned = consumeScanned(
                 statement, common::scanPrefix(statement.rest, ", %[^)]", second), error);
             !scanned) {
@@ -115,7 +120,7 @@ Result checkOptionalSecond(SScriptStatement &statement, std::string_view error,
         }
         second = trimmed(second);
         const bool disabled =
-            second_may_disable && common::equalsIgnoringAsciiCase(second, "disable");
+            second_may_disable && common::equalsIgnoringAsciiCase(second, kDisable);
         if (const std::optional<Result> stop =
                 disabled ? std::nullopt : missing(statement, second, second_class)) {
             return *stop;
@@ -125,6 +130,7 @@ Result checkOptionalSecond(SScriptStatement &statement, std::string_view error,
         return std::unexpected(std::string(missing_parenthesis));
     }
     statement.rest.remove_prefix(1);
+    found = SPair{.first = trimmed(first), .second = std::move(second)};
     return {};
 }
 
@@ -323,9 +329,10 @@ Result checkHolsterWeapon(CScript & /*script*/, SScriptStatement &statement) {
 }
 
 Result checkLookAt(CScript & /*script*/, SScriptStatement &statement) {
+    std::optional<SPair> found;
     return checkOptionalSecond(statement, "Error parsing lookAt command parms",
                                "Missing closing ')' in lookAt command", CCharacter::kType,
-                               CDemonActor::kType, false);
+                               CDemonActor::kType, false, found);
 }
 
 // The position is a share of the platform's path; the rate moves along it. Run, the platform
@@ -489,11 +496,28 @@ Result checkSetHeroTask(CScript & /*script*/, SScriptStatement &statement) {
     return {};
 }
 
-// The victim may be "disable", which stops the enemy choosing one.
+// The victim may be "disable", which stops the enemy choosing one. With none it chooses again.
 Result checkSetVictim(CScript & /*script*/, SScriptStatement &statement) {
-    return checkOptionalSecond(statement, "Error parsing setVictim command parms",
-                               "Missing closing ')' in setVictim command", CEnemy::kType,
-                               CCharacter::kType, true);
+    std::optional<SPair> found;
+    const Result checked = checkOptionalSecond(statement, "Error parsing setVictim command parms",
+                                               "Missing closing ')' in setVictim command",
+                                               CEnemy::kType, CCharacter::kType, true, found);
+    if (!statement.running || !found) {
+        return checked;
+    }
+    // Both are there: checkOptionalSecond found them.
+    const SScriptOwners &owners = statement.owners;
+    auto &enemy = static_cast<CEnemy &>(
+        *getActor(found->first, CEnemy::kType, owners.mission, owners.events).value());
+    if (common::equalsIgnoringAsciiCase(found->second, kDisable)) {
+        enemy.keepFromVictims();
+    } else {
+        enemy.setVictim(found->second.empty() ? nullptr
+                                              : getActor(found->second, CCharacter::kType,
+                                                         owners.mission, owners.events)
+                                                    .value());
+    }
+    return checked;
 }
 
 // The original's message names turnToFace. Run, the first actor turns about its height at once

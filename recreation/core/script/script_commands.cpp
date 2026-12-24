@@ -424,7 +424,7 @@ const CScript::SCommand *CScript::findCommand(std::string_view name) {
         SCommand{.name = "setSpeaker", .check = &checkSetSpeaker, .runs = true},
         SCommand{.name = "setTimeFactor", .check = &checkSetTimeFactor},
         SCommand{.name = "setTimer", .check = &checkEventCommand, .runs = true},
-        SCommand{.name = "setVictim", .check = &checkSetVictim},
+        SCommand{.name = "setVictim", .check = &checkSetVictim, .runs = true},
         SCommand{.name = "setWeather", .check = &checkEventCommand, .runs = true},
         SCommand{.name = "shakeScreen", .check = &checkEventCommand, .runs = true},
         SCommand{.name = "slamModelToMotion", .check = &checkEventCommand, .runs = true},

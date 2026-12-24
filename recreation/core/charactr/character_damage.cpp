@@ -208,4 +208,52 @@ void CCharacter::processDamage(SDamageInfo *damage_info) {
     }
 }
 
+// A line in the world that meets the character's cylinder strikes it where it meets it, and draws
+// blood the way the line goes; one that misses is left doing no damage.
+// deferred: BW1-3's invulnerable character, never hit, with the invulnerableFlag
+//   CCharacter::archive reads from BW1-3's files
+// nocedit 0x0042c180
+// nocturne 0x004282d0
+// bw1 0x004316b0
+// bw2 0x00427c80
+// bw3 0x00430a30
+int CCharacter::testDamageLine(common::CVector3f *start, common::CVector3f *end,
+                               SDamageInfo *damage_info, common::CVector3f *out_hit) {
+    constexpr double kDropsPerHarm = 0.4;
+    constexpr float kBloodSpeed = 10.0F;
+    constexpr float kHalf = 0.5F;
+    common::CVector3f from;
+    common::CVector3f to;
+    worldToLocalPoint(&from, start);
+    worldToLocalPoint(&to, end);
+    common::CVector3f met;
+    if (testLineIntersection(&from, &to, &met) == 0) {
+        damage_info->damage_amount = 0.0F;
+        return 0;
+    }
+    common::CVector3f at;
+    localToWorldPoint(&at, &met);
+    if (out_hit != nullptr) {
+        *out_hit = at;
+    }
+    if (0.0F < damage_info->damage_amount) {
+        const common::CVector3f line{
+            .x = end->x - start->x, .y = end->y - start->y, .z = end->z - start->z};
+        const common::CVector3f way = line.normalised();
+        const int drops =
+            common::truncateToInt(static_cast<double>(damage_info->damage_amount) * kDropsPerHarm) +
+            1;
+        classes_.getGoreEffects().spawnBloodBurst(at,
+                                                  common::CVector3f{.x = way.x * kBloodSpeed,
+                                                                    .y = way.y * kBloodSpeed,
+                                                                    .z = way.z * kBloodSpeed},
+                                                  drops, blood_type_);
+    }
+    // The blow's direction is the place it lands, in the character's space: the line's middle.
+    damage_info->impact_direction = {
+        .x = (from.x + to.x) * kHalf, .y = (from.y + to.y) * kHalf, .z = (from.z + to.z) * kHalf};
+    processDamage(damage_info);
+    return 1;
+}
+
 } // namespace nocturne::core

@@ -109,7 +109,7 @@ protected:
 
 TEST_F(CWalkTest, GivenNoWalkItIsCompleteAndHasNoDoor) {
     EXPECT_EQ(character_.isWalkComplete(), 1);
-    EXPECT_EQ(character_.hasDoorTarget(), 1);
+    EXPECT_EQ(character_.hasNoDoorTarget(), 1);
     EXPECT_EQ(character_.getWalkTarget(), nullptr);
 }
 
@@ -123,11 +123,11 @@ TEST_F(CWalkTest, OnAWalkItIsNotCompleteUntilItStandsWithNoDoor) {
     EXPECT_EQ(character_.getWalkState(), EWalkState::kIdle);
     EXPECT_EQ(character_.isWalkComplete(), 1);
     character_.setDoorTarget(&door);
-    EXPECT_EQ(character_.hasDoorTarget(), 0);
+    EXPECT_EQ(character_.hasNoDoorTarget(), 0);
     EXPECT_EQ(character_.isWalkComplete(), 0);
     EXPECT_CALL(events(), executeCommands(::testing::_));
     character_.clearDoorTarget();
-    EXPECT_EQ(character_.hasDoorTarget(), 1);
+    EXPECT_EQ(character_.hasNoDoorTarget(), 1);
     EXPECT_EQ(character_.isWalkComplete(), 1);
 }
 
@@ -414,7 +414,7 @@ TEST_F(CWalkTest, AWalkThatTimesOutOpensItsDoor) {
     character_.setWalkTimeout(0.1F);
     EXPECT_CALL(events(), executeCommands(::testing::_));
     EXPECT_EQ(character_.processWalking(kFrame), 1);
-    EXPECT_EQ(character_.hasDoorTarget(), 1);
+    EXPECT_EQ(character_.hasNoDoorTarget(), 1);
 }
 
 TEST_F(CWalkTest, AWalkToADoorAloneThatTimesOutIsFatal) {
@@ -496,7 +496,7 @@ TEST_F(CDoorWalkTest, PinnedOnItsWayToADoorItKeepsTrying) {
         EXPECT_EQ(character_.processWalking(kFrame), 1);
     }
     EXPECT_EQ(character_.getLocation().position.z, kInFront.z);
-    EXPECT_EQ(character_.hasDoorTarget(), 0);
+    EXPECT_EQ(character_.hasNoDoorTarget(), 0);
 }
 
 // A door given after a walk timed out is walked to, the walk leaving no timeout behind.
@@ -510,7 +510,7 @@ TEST_F(CDoorWalkTest, ADoorAfterAWalkTimedOutIsWalkedTo) {
     face(std::numbers::pi_v<float>);
     EXPECT_EQ(character_.processWalking(kFrame), 1);
     EXPECT_EQ(character_.getWalkState(), EWalkState::kWalking);
-    EXPECT_EQ(character_.hasDoorTarget(), 0);
+    EXPECT_EQ(character_.hasNoDoorTarget(), 0);
 }
 
 TEST_F(CDoorWalkTest, FacingTheDoorItOpensIt) {
@@ -518,7 +518,7 @@ TEST_F(CDoorWalkTest, FacingTheDoorItOpensIt) {
     EXPECT_CALL(events(), executeCommands(::testing::_));
     EXPECT_EQ(character_.processWalking(kFrame), 1);
     EXPECT_EQ(character_.getWalkState(), EWalkState::kIdle);
-    EXPECT_EQ(character_.hasDoorTarget(), 1);
+    EXPECT_EQ(character_.hasNoDoorTarget(), 1);
 }
 
 // Turned from it, it turns toward it a turn step at most; turned the other way, it opens it.

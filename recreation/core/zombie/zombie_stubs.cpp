@@ -19,10 +19,6 @@ int CZombie::getTargetPoints(common::CVector3f * /*out_points_array*/) {
     notPorted("getTargetPoints");
 }
 
-int CZombie::isGrabbable(CDemonActor * /*grabber*/) {
-    notPorted("isGrabbable");
-}
-
 int CZombie::canBeGrabbed(CDemonActor * /*grabber*/, int /*grab_type*/) {
     notPorted("canBeGrabbed");
 }

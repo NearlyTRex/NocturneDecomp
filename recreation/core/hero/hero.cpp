@@ -157,6 +157,30 @@ int CHero::testCylinderCollision(SCollisionReturnInfo *collision_info, float tol
     return isInvincible() ? 0 : CDemonActor::testCylinderCollision(collision_info, tolerance);
 }
 
+// deferred: nor in god mode, with the god mode cheat
+// nocedit 0x004f25c0
+// nocturne 0x004b4950
+// bw1 0x004eaab0
+// bw2 0x004ce540
+// bw3 0x004d2760
+int CHero::testLineIntersection(common::CVector3f *line_start, common::CVector3f *line_end,
+                                common::CVector3f *out_intersection_point) {
+    return isInvincible()
+               ? 0
+               : CDemonActor::testLineIntersection(line_start, line_end, out_intersection_point);
+}
+
+// deferred: BW2's hero, whom one kind of its enemies can't have, with CBasicEnemy
+// deferred: BW3's hero, whom its bugs can't have, with BW3's bugs
+// nocedit 0x004f2880
+// nocturne 0x004b4c10
+// bw1 0x004ead90
+// bw2 0x004ce9d0
+// bw3 0x004d2a80
+int CHero::isGrabbable(CDemonActor * /*grabber*/) {
+    return 1;
+}
+
 void CHero::clearLadderToClimb() {
     ladder_to_climb_ = nullptr;
 }

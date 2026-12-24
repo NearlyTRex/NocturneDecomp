@@ -24,21 +24,12 @@ void CCharacter::calculateChecksum(std::uint32_t * /*out_crc*/) {
     notPorted("calculateChecksum");
 }
 
-int CCharacter::isGrabbable(CDemonActor * /*grabber*/) {
-    notPorted("isGrabbable");
-}
-
 int CCharacter::canBeGrabbed(CDemonActor * /*grabber*/, int /*grab_type*/) {
     notPorted("canBeGrabbed");
 }
 
 int CCharacter::getGrabbed(CDemonActor * /*grabber*/, int /*grab_type*/) {
     notPorted("getGrabbed");
-}
-
-int CCharacter::testDamageLine(common::CVector3f * /*start*/, common::CVector3f * /*end*/,
-                               SDamageInfo * /*damage_info*/, common::CVector3f * /*out_hit*/) {
-    notPorted("testDamageLine");
 }
 
 int CCharacter::attractActorToward(CDemonActor * /*actor*/,

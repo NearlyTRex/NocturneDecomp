@@ -16,6 +16,8 @@ public:
     float z = 0.0F;
 
     [[nodiscard]] float length() const;
+    // Of length 1, or nothing when it has no length.
+    [[nodiscard]] CVector3f normalised() const;
     void zero();
     // 8.8 fixed point, rounded to nearest with ties to even.
     [[nodiscard]] CVector3i toFixed8() const;

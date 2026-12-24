@@ -127,6 +127,16 @@ bool CDemonSet::testLineOcclusion(const common::CVector3f &start_pos,
            raycastAgainstActors(kFromRayStart, start_pos, end_pos, kPastRayEnd) <= 1.0F;
 }
 
+// nocedit 0x00572510
+// nocturne 0x0050fae0
+// bw1 0x005572e0
+// bw2 0x00535ec0
+// bw3 0x0053cca0
+bool CDemonSet::testVoxelRaycast(const common::CVector3f &start_pos,
+                                 const common::CVector3f &end_pos) const {
+    return owners_.raytrace.voxelRaycast3D(start_pos, end_pos);
+}
+
 // dropped: how far along the geometry and the first thing were met, and the geometry's point and
 //   ground type, kept for CDemonSet::refinedRaycast, which nothing calls
 // nocedit 0x00572530

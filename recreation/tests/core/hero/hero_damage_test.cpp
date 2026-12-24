@@ -1,3 +1,4 @@
+#include "common/math/vector3f.h"
 #include "core/charactr/damageinfo.h"
 #include "core/charactr/damagetype.h"
 #include "core/charactr/deathstate.h"
@@ -100,6 +101,9 @@ TEST_F(CHeroDamageTest, AnInvincibleHeroIsntMet) {
     strike(hero_, 1.0F);
     SCollisionReturnInfo collision;
     EXPECT_EQ(hero_.testCylinderCollision(&collision, 0.0F), 0);
+    common::CVector3f above{.y = 8.0F};
+    common::CVector3f within{.y = 4.0F};
+    EXPECT_EQ(hero_.testLineIntersection(&above, &within, nullptr), 0);
 }
 
 TEST_F(CHeroDamageTest, KillingEndsTheInvincibility) {

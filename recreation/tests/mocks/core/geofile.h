@@ -67,10 +67,11 @@ inline void writeGeoCube(common::CBinaryWriter &writer, const SGeoCube &cube) {
 }
 
 // A .GEO file of the version and grid, its box from (0, 0, 0) to (16, 8, 24) unless given in
-// cubes of (8, 16, 24), so voxels of (1, 2, 3), and the cubes.
+// cubes of (8, 16, 24), so voxels of (1, 2, 3), unless given, and the cubes.
 inline std::string
 geoFile(std::int32_t version, const common::CVector3i &grid, const std::vector<SGeoCube> &cubes,
-        const common::CVector3f &bbox_max = {.x = 16.0F, .y = 8.0F, .z = 24.0F}) {
+        const common::CVector3f &bbox_max = {.x = 16.0F, .y = 8.0F, .z = 24.0F},
+        const common::CVector3f &cell_size = {.x = 8.0F, .y = 16.0F, .z = 24.0F}) {
     common::CBinaryWriter writer;
     writer.write(version);
     writer.write(grid.x);
@@ -78,7 +79,7 @@ geoFile(std::int32_t version, const common::CVector3i &grid, const std::vector<S
     writer.write(grid.z);
     writeGeoVector(writer, {.x = 0.0F, .y = 0.0F, .z = 0.0F});
     writeGeoVector(writer, bbox_max);
-    writeGeoVector(writer, {.x = 8.0F, .y = 16.0F, .z = 24.0F});
+    writeGeoVector(writer, cell_size);
     for (const SGeoCube &cube : cubes) {
         writeGeoCube(writer, cube);
     }

@@ -10,7 +10,7 @@
 namespace nocturne::core {
 
 // A character that hunts the heroes: one it has as its victim, else one it can see or reach, and
-// a patrol or a post to guard between. The virtual functions not ported yet quit when called.
+// a patrol or a post to guard between.
 class CEnemy : public CCharacter {
 public:
     // Abstract: missions can't hold one.
@@ -32,14 +32,23 @@ public:
     void releaseVictim() override;
     void onVictimLost(CDemonActor *lost_actor) override;
     void processDamage(SDamageInfo *damage_info) override;
+    // Where it sees from, in its own space.
     virtual common::CVector3f *getTargetPoint(common::CVector3f *out_point);
+    // Its victim chosen, kept or let go as the frame's time passes.
     virtual void updateVictim(float delta_time);
 
-    int testAttackRadius(common::CVector3f *point, float radius, SDamageInfo *damage_info);
-    int testAttackLine(common::CVector3f *start, common::CVector3f *end, SDamageInfo *damage_info);
-    int canSeeTarget(CDemonActor *target);
+    // Whether the blow, at the point or along the line in the world, strikes its victim, which
+    // then takes it and bleeds.
+    bool testAttackRadius(common::CVector3f *point, float radius, SDamageInfo *damage_info);
+    bool testAttackLine(common::CVector3f *start, common::CVector3f *end, SDamageInfo *damage_info);
+    // Whether no voxel stands between them; false for no target.
+    [[nodiscard]] bool canSeeTarget(CDemonActor *target);
+    // The victim a script gives it, over any it would choose; with none it chooses again.
     void setVictim(CDemonActor *victim);
-    int updatePatrol(float delta_time);
+    // A script's word that it is to have no victim at all, until setVictim.
+    void keepFromVictims();
+    // Whether it is walking its patrol.
+    bool updatePatrol(float delta_time);
 
     // How fast it moves, as a multiple of its kind's.
     [[nodiscard]] float getSpeed() const;
@@ -49,6 +58,9 @@ public:
     [[nodiscard]] bool isRandomizable() const;
     // The victim a script gave it, if any.
     [[nodiscard]] CDemonActor *getScriptVictim() const;
+    [[nodiscard]] bool isKeptFromVictims() const;
+    // Whether it was hurt and still turns on whoever hurt it.
+    [[nodiscard]] bool isInCombat() const;
     // The waypoints it patrols, by name.
     [[nodiscard]] const std::string &getPatrolNamePattern() const;
     // How far from where it stands it will chase.
@@ -83,8 +95,18 @@ protected:
     void archiveSpeed(CActorArchive &actor_archive);
     void archiveGuardDistance(CActorArchive &actor_archive);
     void setVictimHeight(float victim_height);
+    // Whether it goes after a victim it can't see but could walk to.
+    void setPathsToNewTargets(bool paths_to_new_targets);
 
 private:
+    // Out of combat, and due to look for a victim again.
+    void standDown();
+    [[nodiscard]] bool areEnemiesHeld() const;
+    [[nodiscard]] CCharacter *findVictim();
+    // Whether the target's path map has a way from here.
+    [[nodiscard]] bool canReach(CCharacter &target);
+    bool drawBlood(const common::CVector3f &at, const SDamageInfo &damage_info);
+
     static constexpr float kDefaultGuardDistance = 100.0F;
     static constexpr float kDefaultVictimHeight = 6.0F;
 
@@ -93,10 +115,16 @@ private:
     bool left_blood_pool_ = false;
     bool randomizable_ = true;
     CDemonActor *script_victim_ = nullptr;
+    // The original's marker of a victim, no actor's address.
+    bool kept_from_victims_ = false;
     std::string patrol_name_pattern_;
     float guard_distance_ = kDefaultGuardDistance;
     float victim_height_ = kDefaultVictimHeight;
     CDemonActor *victim_ = nullptr;
+    // The seconds until it looks for a victim again.
+    float victim_search_timer_ = 0.0F;
+    bool in_combat_ = false;
+    bool paths_to_new_targets_ = true;
 };
 
 } // namespace nocturne::core

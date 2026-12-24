@@ -117,12 +117,17 @@ TEST(CBaron, TheFunctionsNotPortedYetQuit) {
     const NotPortedCalls calls = {
         {"setup", [&] { hero.setup(); }},
         {"process", [&] { hero.process(0.0F); }},
-        {"isGrabbable", [&] { static_cast<void>(hero.isGrabbable(nullptr)); }},
         {"drawWeapon", [&] { hero.drawWeapon(0); }},
         {"isWeaponDrawn", [&] { static_cast<void>(hero.isWeaponDrawn()); }},
     };
-    EXPECT_EQ(calls.size(), 5U);
+    EXPECT_EQ(calls.size(), 4U);
     expectEachQuitsNotPorted("CBaron", calls);
+}
+
+TEST(CBaron, NothingHuntsTheBaron) {
+    CTestClasses classes;
+    CBaron hero(classes.get());
+    EXPECT_EQ(hero.isGrabbable(nullptr), 0);
 }
 
 TEST(CBaron, NothingHarmsTheBaron) {

@@ -4,6 +4,7 @@
 #include "core/motion/motionlist.h"
 #include "core/skeleton/deformablemodelinstance.h"
 #include "core/skeleton/partvisibility.h"
+#include "core/tentacle/tentacle.h"
 #include "core/zombie/zombie.h"
 #include "tests/mocks/core/actorrenderfixture.h"
 #include "tests/mocks/core/drawncharacterfixture.h"
@@ -175,7 +176,6 @@ TEST(CZombie, TheFunctionsNotPortedYetQuit) {
     CZombie zombie(classes.get());
     const NotPortedCalls calls = {
         {"getTargetPoints", [&] { static_cast<void>(zombie.getTargetPoints(nullptr)); }},
-        {"isGrabbable", [&] { static_cast<void>(zombie.isGrabbable(nullptr)); }},
         {"canBeGrabbed", [&] { static_cast<void>(zombie.canBeGrabbed(nullptr, 0)); }},
         {"getGrabbed", [&] { static_cast<void>(zombie.getGrabbed(nullptr, 0)); }},
         {"canBeAttracted", [&] { static_cast<void>(zombie.canBeAttracted(nullptr)); }},
@@ -183,6 +183,15 @@ TEST(CZombie, TheFunctionsNotPortedYetQuit) {
          [&] { static_cast<void>(zombie.getCarryObjToBodyXForm(0, nullptr)); }},
     };
     expectEachQuitsNotPorted("CZombie", calls);
+}
+
+TEST(CZombie, OnlyATentacleHuntsAZombie) {
+    CTestClasses classes;
+    CZombie zombie(classes.get());
+    CTestActor tentacle(CTentacle::kType);
+    CTestActor other(kTestBaseType);
+    EXPECT_EQ(zombie.isGrabbable(&tentacle), 1);
+    EXPECT_EQ(zombie.isGrabbable(&other), 0);
 }
 
 // A zombie at the origin over ground two below, as its first frame finds it.

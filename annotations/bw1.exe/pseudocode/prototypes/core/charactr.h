@@ -277,9 +277,9 @@ void __cdecl CCharacter::setDoorTarget(CCharacter *this_ptr,CDoor *door_target);
 // Address: 00432560
 void __cdecl CCharacter::clearDoorTarget(CCharacter *this_ptr);
 
-// Original: core_charactr.cpp_CCharacter_hasDoorTarget_FUN_00432590
+// Original: core_charactr.cpp_CCharacter_hasNoDoorTarget_FUN_00432590
 // Address: 00432590
-int __cdecl CCharacter::hasDoorTarget(CCharacter *this_ptr);
+int __cdecl CCharacter::hasNoDoorTarget(CCharacter *this_ptr);
 
 // Original: core_charactr.cpp_CCharacter_pickupObjectNow_FUN_004325b0
 // Address: 004325b0

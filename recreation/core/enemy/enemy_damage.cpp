@@ -7,9 +7,7 @@
 
 namespace nocturne::core {
 
-// Hurt, it lets go of its victim and turns on whoever hurt it.
-// deferred: looking for no other victim for 15 seconds, and being in combat, with
-//   CEnemy::updateVictim
+// Hurt, it lets go of its victim and turns on whoever hurt it, looking for no other for a while.
 // deferred: BW1-3's invulnerable enemy running the ShotInvulnerable event instead
 //   (executeCommands), with the invulnerableFlag CCharacter::archive reads from BW1-3's files
 // deferred: BW3's enemy not turning on a swarm of bugs, and one bound that a holy cross kills
@@ -21,6 +19,7 @@ namespace nocturne::core {
 // bw2 0x00488890
 // bw3 0x00489b80
 void CEnemy::processDamage(SDamageInfo *damage_info) {
+    constexpr float kGrudgeTime = 15.0F;
     releaseVictim();
     CCharacter::processDamage(damage_info);
     if (!(0.0F < damage_info->damage_amount)) {
@@ -32,6 +31,8 @@ void CEnemy::processDamage(SDamageInfo *damage_info) {
     }
     if (foe != nullptr) {
         victim_ = foe;
+        victim_search_timer_ = kGrudgeTime;
+        in_combat_ = true;
     }
 }
 

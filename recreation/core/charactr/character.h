@@ -94,8 +94,8 @@ public:
     virtual void setDoorTarget(CDoor *door_target);
     // Its door opened, when it has one, and no door to walk to.
     virtual void clearDoorTarget();
-    // 1 while it has no door to walk to, for all the original's name says.
-    virtual int hasDoorTarget();
+    // 1 while it has no door to walk to, else 0.
+    virtual int hasNoDoorTarget();
     // What the hand holds is let go, thrown in the direction, which is in the character's space,
     // or just dropped with none.
     virtual void dropCarriedObject(int hand_index, common::CVector3f *drop_direction);
@@ -184,7 +184,9 @@ public:
     // The pose finished for the frame: its bones, its box, and its cloth while it is seen or
     // dying.
     void applyGestureLookAt(float delta_time);
-    int updateWanderToWaypoint(float delta_time, char *pattern);
+    // A walk about the waypoints the pattern names, by turns; none for an empty one. Whether it
+    // is under way.
+    bool updateWanderToWaypoint(float delta_time, std::string_view pattern);
     // The layer action played on toward the pose, as far as the time takes it, which is taken:
     // the pose it ended at, or -1 while it is still under way.
     int advanceLayerAction(float &remaining_time, int target_pose);
@@ -451,6 +453,14 @@ private:
     [[nodiscard]] float getArrivalWindow() const;
     [[nodiscard]] bool isScriptedWalk() const;
     SWalkPin walk_pin_;
+
+    // Another waypoint to wander to, one of those the pattern names that are some way off.
+    void pickWanderTarget(std::string_view pattern);
+    // The waypoint it wanders to, the one it heads for on the way, and the seconds until it looks
+    // for its way again.
+    CWayPoint *wander_target_ = nullptr;
+    CWayPoint *wander_nearest_waypoint_ = nullptr;
+    float wander_cooldown_ = 0.0F;
 };
 
 } // namespace nocturne::core

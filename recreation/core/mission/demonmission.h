@@ -73,8 +73,7 @@ public:
     // first if they aren't, then the gore after them. More than 2000 actors and carried items is
     // fatal.
     void writeFile(CSaveText &save);
-    // A reference that isn't quoted, as save files write a script's marker for no victim, quits
-    // as not ported yet.
+    // Quoted by name; one that isn't, or can't be read to the end of its line, is fatal.
     [[nodiscard]] CDemonActor *loadActor(common::CTextScanner &scanner, const CDemonActor &owner,
                                          std::string_view description) const override;
     // To the end of the list.

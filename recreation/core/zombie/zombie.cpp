@@ -4,6 +4,7 @@
 #include "common/math/vector3f.h"
 #include "common/text/ascii.h"
 #include "core/actor/actor.h"
+#include "core/actor/actor_functions.h"
 #include "core/actor/actorarchive.h"
 #include "core/actor/demonactortype.h"
 #include "core/actor/notported.h"
@@ -14,6 +15,7 @@
 #include "core/skeleton/deformablemodel.h"
 #include "core/skeleton/deformablemodelinstance.h"
 #include "core/skeleton/partvisibility.h"
+#include "core/tentacle/tentacle.h"
 #include "core/vecdir/vecdir.h"
 #include "core/xform/xform.h"
 
@@ -74,8 +76,7 @@ constinit const CDemonActorType CZombie::kType =
 // deferred: being a miner when the set's geometry is mine.geo, with CActor::createActorByName
 //   given the set
 // deferred: what it is picking up and how far it has come, the door it heads for, the
-//   rising and burial timers, the pain cooldown running down, and not finding paths to new
-//   targets, with CZombie::process
+//   rising and burial timers, and the pain cooldown running down, with CZombie::process
 // deferred: chasing the hero netplay gives it rather than the local one (the decomp's
 //   nocturne_net_sim_target_for), with CZombie::process
 // nocedit 0x005f8fe0
@@ -89,6 +90,7 @@ CZombie::CZombie(CActor &classes)
     setCollisionRadius(kZombieRadius);
     setGroundProbeRadius(kZombieGroundProbeRadius);
     setDetectionRange(kEnemyDetectionRange);
+    setPathsToNewTargets(false);
 }
 
 // nocedit 0x005fcc50
@@ -139,8 +141,8 @@ void CZombie::setup() {
 // A zombie with no hero near, standing on nothing, waits.
 // deferred: being dragged, its motion's signals, chasing, grabbing, swinging and throwing what it
 //   carries, bashing doors, bleeding out and its blood pool, with CCharacter::processMotion,
-//   CCharacter::processWalking, CEnemy::updateVictim, CZombie::processPickup and
-//   CZombie::resetChaseState: its damage decals (processDamageDecals), gore and blood at its bones
+//   CCharacter::processWalking, CZombie::processPickup and CZombie::resetChaseState: its victim
+//   (updateVictim), its damage decals (processDamageDecals), gore and blood at its bones
 //   (spawnGoreAtBone, spawnBloodAtBone, CGore::spawnBloodBurst, createBloodPool), picking up what
 //   it throws (pickupObjectNow, getPickupHandIndex), its patrol (updatePatrol), its grave rising
 //   (CGrave::startAnimation) and its motion's markers (frameToMarkerPosition); it quits until then
@@ -269,6 +271,18 @@ int CZombie::shouldIgnoreForTargeting() {
         return 1;
     }
     return CCharacter::shouldIgnoreForTargeting();
+}
+
+// Only a tentacle hunts a zombie.
+// deferred: BW3's bugs hunting any enemy, its CEnemy::isGrabbable, with BW3's bugs
+// nocedit 0x005fc920
+// nocturne 0x005623f0
+// bw1 0x005bec90
+// bw2 0x00599c10
+// bw3 0x0058caf0
+int CZombie::isGrabbable(CDemonActor *grabber) {
+    return isOfClassHash(grabber, CTentacle::kType.name_hash) ? 1
+                                                              : CCharacter::isGrabbable(grabber);
 }
 
 // A miner the opaque pass drew shines his lamp: a cone from half a unit up and forward of his

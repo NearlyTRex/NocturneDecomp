@@ -19,16 +19,6 @@ int CHero::isInMotion() {
     notPorted("isInMotion");
 }
 
-int CHero::testLineIntersection(common::CVector3f * /*line_start*/,
-                                common::CVector3f * /*line_end*/,
-                                common::CVector3f * /*out_intersection_point*/) {
-    notPorted("testLineIntersection");
-}
-
-int CHero::isGrabbable(CDemonActor * /*grabber*/) {
-    notPorted("isGrabbable");
-}
-
 int CHero::canBeGrabbed(CDemonActor * /*grabber*/, int /*grab_type*/) {
     notPorted("canBeGrabbed");
 }

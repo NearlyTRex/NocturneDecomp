@@ -130,7 +130,7 @@ TEST(CCharacter, PublicInterface) {
     static_assert(
         std::is_same_v<decltype(&CCharacter::setDoorTarget), void (CCharacter::*)(CDoor *)>);
     static_assert(std::is_same_v<decltype(&CCharacter::clearDoorTarget), void (CCharacter::*)()>);
-    static_assert(std::is_same_v<decltype(&CCharacter::hasDoorTarget), int (CCharacter::*)()>);
+    static_assert(std::is_same_v<decltype(&CCharacter::hasNoDoorTarget), int (CCharacter::*)()>);
     static_assert(std::is_same_v<decltype(&CCharacter::dropCarriedObject),
                                  void (CCharacter::*)(int, common::CVector3f *)>);
     static_assert(std::is_same_v<decltype(&CCharacter::getCarryObjToBodyXForm),
@@ -200,7 +200,7 @@ TEST(CCharacter, PublicInterface) {
     static_assert(
         std::is_same_v<decltype(&CCharacter::applyGestureLookAt), void (CCharacter::*)(float)>);
     static_assert(std::is_same_v<decltype(&CCharacter::updateWanderToWaypoint),
-                                 int (CCharacter::*)(float, char *)>);
+                                 bool (CCharacter::*)(float, std::string_view)>);
     static_assert(std::is_same_v<decltype(&CCharacter::advanceLayerAction),
                                  int (CCharacter::*)(float &, int)>);
     static_assert(std::is_same_v<decltype(&CCharacter::addLayerAction),
@@ -703,24 +703,27 @@ TEST(CCharacter, ItCanBeHurt) {
     EXPECT_EQ(character.isInvulnerable(), 0);
 }
 
+TEST(CCharacter, NothingHuntsIt) {
+    CTestClasses classes;
+    CTestCharacter character(classes.get());
+    EXPECT_EQ(character.isGrabbable(nullptr), 0);
+}
+
 TEST(CCharacter, TheFunctionsNotPortedYetQuit) {
     CTestClasses classes;
     CTestCharacter character(classes.get());
     const NotPortedCalls calls = {
         {"drop", [&] { character.drop(nullptr, nullptr); }},
         {"calculateChecksum", [&] { character.calculateChecksum(nullptr); }},
-        {"isGrabbable", [&] { static_cast<void>(character.isGrabbable(nullptr)); }},
         {"canBeGrabbed", [&] { static_cast<void>(character.canBeGrabbed(nullptr, 0)); }},
         {"getGrabbed", [&] { static_cast<void>(character.getGrabbed(nullptr, 0)); }},
-        {"testDamageLine",
-         [&] { static_cast<void>(character.testDamageLine(nullptr, nullptr, nullptr, nullptr)); }},
         {"attractActorToward",
          [&] { static_cast<void>(character.attractActorToward(nullptr, nullptr)); }},
         {"canBeAttracted", [&] { static_cast<void>(character.canBeAttracted(nullptr)); }},
         {"getCarryObjToBodyXForm",
          [&] { static_cast<void>(character.getCarryObjToBodyXForm(0, nullptr)); }},
     };
-    EXPECT_EQ(calls.size(), 9U);
+    EXPECT_EQ(calls.size(), 7U);
     expectEachQuitsNotPorted("CCharacter", calls);
 }
 

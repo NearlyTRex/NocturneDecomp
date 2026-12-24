@@ -5,6 +5,7 @@
 #include "core/platfrm/platform.h"
 #include "core/trigger/trigger.h"
 #include "core/vecdir/vecdir.h"
+#include "core/zombie/zombie.h"
 #include "tests/mocks/common/required.h"
 #include "tests/mocks/core/scriptfixture.h"
 #include "tests/mocks/core/testclasses.h"
@@ -401,6 +402,24 @@ TEST_F(CScriptActorsTest, SetVictimTakesAnEnemyAndMaybeACharacterOrDisable) {
     expectSyntaxError("setVictim(Vamp, Door1)\n", 1,
                       wrongClass("Door1", "CTestDoor", "CCharacter"));
     expectSyntaxError("setVictim(Vamp, Mob\n", 1, "Missing closing ')' in setVictim command");
+}
+
+// With no victim given it chooses for itself; one missing through a variable changes nothing.
+TEST_F(CScriptActorsTest, RunningSetVictimGivesTheEnemyItsVictimOrKeepsItFromAny) {
+    auto owned = std::make_unique<CZombie>(actor_);
+    owned->setActorName("Zed");
+    const CZombie &zombie = *owned;
+    mission_.addActorToList(std::move(owned));
+    CTestHero &hero = addTestHero();
+    hero.setActorName("Stranger");
+    run("setVictim(Zed, Stranger)\nsetVictim(Zed, @who)\n");
+    EXPECT_EQ(zombie.getScriptVictim(), &hero);
+    run("setVictim(Zed, Disable)\n");
+    EXPECT_EQ(zombie.getScriptVictim(), nullptr);
+    EXPECT_TRUE(zombie.isKeptFromVictims());
+    run("setVictim(Zed)\n");
+    EXPECT_EQ(zombie.getScriptVictim(), nullptr);
+    EXPECT_FALSE(zombie.isKeptFromVictims());
 }
 
 TEST_F(CScriptActorsTest, SnapToFaceTakesTwoActors) {

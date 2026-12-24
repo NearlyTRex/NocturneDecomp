@@ -56,6 +56,19 @@ TEST_F(CEnemyDamageTest, AHurtEnemyTurnsOnWhoeverHurtIt) {
     EXPECT_EQ(enemy_.getVictim(), &other_);
 }
 
+// Though the other stands beside it, for 15 seconds.
+TEST_F(CEnemyDamageTest, AHurtEnemyLooksForNoOtherVictimForAWhile) {
+    actor_set_.setCharacters({&other_});
+    strikeWith(nullptr, &hero_);
+    EXPECT_TRUE(enemy_.isInCombat());
+    enemy_.updateVictim(14.0F);
+    EXPECT_EQ(enemy_.getVictim(), &hero_);
+    EXPECT_TRUE(enemy_.isInCombat());
+    enemy_.updateVictim(1.5F);
+    EXPECT_EQ(enemy_.getVictim(), &other_);
+    EXPECT_FALSE(enemy_.isInCombat());
+}
+
 TEST_F(CEnemyDamageTest, ABlowThatDoesNoHarmTurnsItOnNoOne) {
     strikeWith(&hero_, &hero_, 0.0F);
     EXPECT_EQ(enemy_.getVictim(), nullptr);

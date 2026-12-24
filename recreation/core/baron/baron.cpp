@@ -161,6 +161,11 @@ void CBaron::processDamage(SDamageInfo *damage_info) {
     CCharacter::processDamage(damage_info);
 }
 
+// Nothing takes hold of the Baron, or hunts him. The original's shares its code with renderOpaque.
+int CBaron::isGrabbable(CDemonActor * /*grabber*/) {
+    return 0;
+}
+
 // nocedit 0x00412b80
 // bw1 0x0040f1e0
 // bw2 0x0040f660

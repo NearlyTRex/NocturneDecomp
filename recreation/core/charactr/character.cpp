@@ -57,7 +57,7 @@ constinit const CDemonActorType CCharacter::kType =
     makeActorType("CCharacter", &CDemonActor::kType, nullptr, kVersion);
 
 // deferred: the collision points, fires and flames, and the defaults the constructor gives the
-//   movement, wandering, walk aside, looking, carrying bones, smoking fields and the layer action
+//   movement, walk aside, looking, carrying bones, smoking fields and the layer action
 //   fields other than the current action and its time, with the steps that read them
 // nocedit 0x00427e20
 CCharacter::CCharacter(CActor &classes)
@@ -267,6 +267,15 @@ EDeathState CCharacter::getDeathState() {
 // bw2 0x004287e0
 // bw3 0x00431650
 int CCharacter::isInvulnerable() {
+    return 0;
+}
+
+// nocedit 0x0042bf30
+// nocturne 0x004280a0
+// bw1 0x00431430
+// bw2 0x00427a00
+// bw3 0x004307b0
+int CCharacter::isGrabbable(CDemonActor * /*grabber*/) {
     return 0;
 }
 

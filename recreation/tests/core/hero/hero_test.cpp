@@ -396,6 +396,17 @@ TEST_F(CHeroCylinderTest, ABlowIsTestedAgainstAHerosCylinder) {
     EXPECT_EQ(hero_.testCylinderCollision(&above, 0.0F), 0);
 }
 
+TEST_F(CHeroCylinderTest, ALineIsTestedAgainstAHerosCylinder) {
+    givenMotions(kStandMotion);
+    common::CVector3f above{.y = 8.0F};
+    common::CVector3f higher{.y = 9.0F};
+    common::CVector3f within{.y = 4.0F};
+    common::CVector3f met;
+    EXPECT_EQ(hero_.testLineIntersection(&above, &within, &met), 1);
+    EXPECT_FLOAT_EQ(met.y, 6.0F);
+    EXPECT_EQ(hero_.testLineIntersection(&above, &higher, &met), 0);
+}
+
 // Set up, the hero is named after its class.
 using CHeroHealthBarTest = CHeroGrabTest;
 
@@ -509,14 +520,17 @@ TEST(CHero, TheFunctionsNotPortedYetQuit) {
     CTestHero hero(classes.get());
     const NotPortedCalls calls = {
         {"isInMotion", [&] { static_cast<void>(hero.isInMotion()); }},
-        {"testLineIntersection",
-         [&] { static_cast<void>(hero.testLineIntersection(nullptr, nullptr, nullptr)); }},
-        {"isGrabbable", [&] { static_cast<void>(hero.isGrabbable(nullptr)); }},
         {"canBeGrabbed", [&] { static_cast<void>(hero.canBeGrabbed(nullptr, 0)); }},
         {"getGrabbed", [&] { static_cast<void>(hero.getGrabbed(nullptr, 0)); }},
     };
-    EXPECT_EQ(calls.size(), 5U);
+    EXPECT_EQ(calls.size(), 3U);
     expectEachQuitsNotPorted("CHero", calls);
+}
+
+TEST(CHero, AnythingMayHuntAHero) {
+    CTestClasses classes;
+    CTestHero hero(classes.get());
+    EXPECT_EQ(hero.isGrabbable(nullptr), 1);
 }
 
 // A pistol named Your_weapon with 100 rounds, the only item, carried by the hero and held.

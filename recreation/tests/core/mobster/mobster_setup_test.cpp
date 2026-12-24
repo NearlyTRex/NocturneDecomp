@@ -1,7 +1,14 @@
 #include "common/error/fatalerror.h"
+#include "common/math/vector3f.h"
+#include "core/actor/actor.h"
 #include "core/enemy/bipedbones.h"
+#include "core/enemy/enemy.h"
 #include "core/mobster/mobster.h"
+#include "core/path/pathmap.h"
 #include "tests/mocks/core/charactermodelfixture.h"
+#include "tests/mocks/core/testactor.h"
+#include "tests/mocks/core/testfieldsarchive.h"
+#include "tests/mocks/core/testhero.h"
 
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
@@ -39,6 +46,37 @@ TEST_F(CMobsterSetupTest, AMobsterFindsItsBonesAndParts) {
     EXPECT_EQ(bones.head, 4);
     EXPECT_EQ(bones.right_foot, 12);
     EXPECT_THAT(mobster_.getParts(), ElementsAre(3, 4, 5, 6, 7, 8, 9, 10, 2, 1, 0));
+}
+
+// The hero stands behind a wall there is a way round.
+TEST_F(CMobsterSetupTest, OnlyAMobsterWithAPostFindsItsWayToAHeroItCantSee) {
+    givenCharacterModel("mobster1.dfm", kBones, kParts);
+    CTestHero hero{classes_};
+    const common::CVector3f place{.x = 60.5F, .y = 0.5F, .z = 50.5F};
+    hero.setLocation({.position = place});
+    hero.updateOrientationMatrix();
+    hero.getPathMap()->updateIfNeeded(place, true);
+    actor_set_.setCharacters({&hero});
+    actor_set_.setVoxelWall(55.0F);
+    const auto hunts = [this, &hero] {
+        mobster_.setup();
+        mobster_.setLocation({.position = {.x = 50.5F, .y = 0.5F, .z = 50.5F}});
+        mobster_.updateOrientationMatrix();
+        mobster_.setVictim(nullptr);
+        mobster_.updateVictim(0.0F);
+        return mobster_.getVictim() == &hero;
+    };
+    EXPECT_FALSE(hunts());
+    CTestActor post(kTestBaseType);
+    post.setActorName("Post");
+    CTestFieldsArchive archive(mobster_, CMobster::kType, 7,
+                               "100\n1.1\n0\n1.1\n\"mobster1.dfm\"\n{\n\"stand\",0\n}\n1\n"
+                               "\"Post\"\n\"(none)\"\n0\n0\n\"\"\n");
+    archive.getClasses().setSavedVersion(CEnemy::kType, 4);
+    archive.addActor(post);
+    mobster_.archive(archive.get());
+    ASSERT_EQ(mobster_.getPost(), &post);
+    EXPECT_TRUE(hunts());
 }
 
 TEST_F(CMobsterSetupTest, ASkeletonWithoutOneOfItsBonesIsFatal) {

@@ -17,18 +17,6 @@
 namespace nocturne::core {
 namespace {
 
-// Of length 1, or nothing when it has no length.
-common::CVector3f normalised(const common::CVector3f &vector) {
-    const float length = vector.length();
-    if (!(length > 0.0F)) {
-        return {};
-    }
-    const double inverse = 1.0 / static_cast<double>(length);
-    return {.x = static_cast<float>(static_cast<double>(vector.x) * inverse),
-            .y = static_cast<float>(static_cast<double>(vector.y) * inverse),
-            .z = static_cast<float>(static_cast<double>(vector.z) * inverse)};
-}
-
 // The cylinder's end the ray runs into from below or above it, within its radius.
 std::optional<SActorRayHit> rayMeetsCylindersEnd(const SCollisionInfo &collision_info,
                                                  const common::CVector3f &ray_origin,
@@ -95,10 +83,9 @@ std::optional<SActorRayHit> rayMeetsCylinderFromOutside(const SCollisionInfo &co
     if (height < collision_info.cylinder_bottom_y || height > collision_info.cylinder_top_y) {
         return rayMeetsCylindersEnd(collision_info, ray_origin, ray_direction);
     }
-    return SActorRayHit{.along = static_cast<float>(along),
-                        .normal = normalised({.x = static_cast<float>((way_x * along) + x),
-                                              .y = 0.0F,
-                                              .z = static_cast<float>((way_z * along) + z)})};
+    const common::CVector3f out{.x = static_cast<float>((way_x * along) + x),
+                                .z = static_cast<float>((way_z * along) + z)};
+    return SActorRayHit{.along = static_cast<float>(along), .normal = out.normalised()};
 }
 
 // The ray in the model's own frame against its exact triangles, as posed.
@@ -152,9 +139,36 @@ std::optional<SActorRayHit> rayCylinderIntersect(const SCollisionInfo &collision
         ray_origin.y > collision_info.cylinder_top_y) {
         return rayMeetsCylindersEnd(collision_info, ray_origin, ray_direction);
     }
-    return SActorRayHit{.along = 0.0F,
-                        .normal = normalised(
-                            {.x = -ray_direction.x, .y = -ray_direction.y, .z = -ray_direction.z})};
+    const common::CVector3f back{
+        .x = -ray_direction.x, .y = -ray_direction.y, .z = -ray_direction.z};
+    return SActorRayHit{.along = 0.0F, .normal = back.normalised()};
+}
+
+// A line in the actor's own space, met only by an actor a body meets as a cylinder.
+// nocedit 0x00409150
+// nocturne 0x0040a420
+// bw1 0x00408d60
+// bw2 0x00408f90
+// bw3 0x00408da0
+int CDemonActor::testLineIntersection(common::CVector3f *line_start, common::CVector3f *line_end,
+                                      common::CVector3f *out_intersection_point) {
+    SCollisionInfo cylinder;
+    if (getCollisionType(&cylinder) != ECollisionType::kCylinder) {
+        return 0;
+    }
+    const common::CVector3f way{.x = line_end->x - line_start->x,
+                                .y = line_end->y - line_start->y,
+                                .z = line_end->z - line_start->z};
+    const std::optional<SActorRayHit> hit = rayCylinderIntersect(cylinder, *line_start, way);
+    if (!hit) {
+        return 0;
+    }
+    if (out_intersection_point != nullptr) {
+        *out_intersection_point = {.x = line_start->x + (way.x * hit->along),
+                                   .y = line_start->y + (way.y * hit->along),
+                                   .z = line_start->z + (way.z * hit->along)};
+    }
+    return 1;
 }
 
 // The original also checked the actor's pointers first, in the editor build.

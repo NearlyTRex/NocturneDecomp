@@ -163,8 +163,6 @@ bool CScript::takeFocusActorChanged() {
 //   with CInventory::selectWeapon (and its getSelectedWeapon)
 // deferred: setFocusActor in a network game taking the focus the network camera chooses in its
 //   place (the decomp's NOCTURNE_AUTHENTIC_NETPLAY), with CNetGame's sessions
-// deferred: running setVictim, setting the enemy's victim or stopping it choosing one, with
-//   CEnemy::setVictim
 // deferred: gesture, the motion the character's model must have (named by its
 //   getDeformableModelName) and starting it, with CMotionList::findMotionIndex and
 //   CCharacter::initGesture

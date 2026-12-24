@@ -77,6 +77,23 @@ public:
         });
     }
 
+    // Blocked across the wall given, if any; each line asked about is kept.
+    [[nodiscard]] bool testVoxelRaycast(const common::CVector3f &start_pos,
+                                        const common::CVector3f &end_pos) const override {
+        voxel_lines_.push_back({start_pos, end_pos});
+        return voxel_wall_x_ && (start_pos.x < *voxel_wall_x_) != (end_pos.x < *voxel_wall_x_);
+    }
+
+    // A wall of voxels with no end, facing along x.
+    void setVoxelWall(float x) {
+        voxel_wall_x_ = x;
+    }
+
+    [[nodiscard]] const std::vector<std::pair<common::CVector3f, common::CVector3f>> &
+    getVoxelLines() const {
+        return voxel_lines_;
+    }
+
     void setBlockedEnds(std::vector<common::CVector3f> ends) {
         blocked_ends_ = std::move(ends);
     }
@@ -497,6 +514,8 @@ private:
     std::vector<common::CVector3f> blocked_ends_;
     std::vector<std::pair<common::CVector3f, common::CVector3f>> tested_lines_;
     std::vector<ERayType> tested_ray_types_;
+    std::optional<float> voxel_wall_x_;
+    mutable std::vector<std::pair<common::CVector3f, common::CVector3f>> voxel_lines_;
     ERayType ray_type_ = ERayType::kBody;
     std::vector<std::string> camera_names_;
     int selected_camera_index_ = -1;

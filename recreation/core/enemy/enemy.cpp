@@ -39,14 +39,10 @@ int drawScale(CActor &classes) {
 constinit const CDemonActorType CEnemy::kType =
     makeActorType("CEnemy", &CCharacter::kType, nullptr, kVersion);
 
-// deferred: the special form, the victim search's timer and radius, being in combat, the attack
-//   cooldown and finding paths to new targets, with CEnemy::updateVictim and CCharacter::process
-// deferred: dropping a victim the enemy can neither see nor path to, where the original kept it,
-//   so an enemy doesn't hold a hero two floors away (the decomp's ENEMY_RETAIN), with
-//   CEnemy::updateVictim
-// deferred: counting the enemies of its class attacking the hero netplay gives it to chase,
-//   rather than the local one (the decomp's nocturne_net_sim_target_for), with
-//   CEnemy::countSameClassAttackingHero
+// deferred: the special form and the attack cooldown, with each enemy's process
+// dropped: counting the enemies of its class attacking the hero, or the one netplay gives it to
+//   chase (the decomp's nocturne_net_sim_target_for), CEnemy::countSameClassAttackingHero, which
+//   nothing calls
 // nocedit 0x004a9500
 CEnemy::CEnemy(CActor &classes)
     : CCharacter(classes), classes_(classes),
@@ -104,7 +100,7 @@ void CEnemy::archive(CActorArchive &actor_archive) {
         actor_archive.archiveFlag(randomizable_, "randomizeMe");
     }
     if (version >= kScriptVictimVersion) {
-        actor_archive.archiveActor(script_victim_, "scriptVictim");
+        actor_archive.archiveActorOrMarker(script_victim_, kept_from_victims_, "scriptVictim");
     }
     if (version >= kPatrolVersion) {
         actor_archive.archiveString(patrol_name_pattern_, "patrolNamePattern");
@@ -130,6 +126,18 @@ void CEnemy::archiveGuardDistance(CActorArchive &actor_archive) {
 
 void CEnemy::setVictimHeight(float victim_height) {
     victim_height_ = victim_height;
+}
+
+void CEnemy::setPathsToNewTargets(bool paths_to_new_targets) {
+    paths_to_new_targets_ = paths_to_new_targets;
+}
+
+bool CEnemy::isKeptFromVictims() const {
+    return kept_from_victims_;
+}
+
+bool CEnemy::isInCombat() const {
+    return in_combat_;
 }
 
 float CEnemy::getSpeed() const {

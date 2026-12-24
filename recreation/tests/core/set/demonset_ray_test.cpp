@@ -137,6 +137,14 @@ TEST_F(CDemonSetRayTest, ACeilingAtTheRaysStartLeavesNoRayForActors) {
     EXPECT_EQ(set_.getCollisionActor(), nullptr);
 }
 
+// The second cube's voxel 10 along x and 5 up is solid; actors aren't asked.
+TEST_F(CDemonSetRayTest, ASolidVoxelStandsBetweenPointsItSeparates) {
+    place({{&solid_, {.x = 4.0F, .y = 6.0F, .z = 4.0F}}});
+    EXPECT_TRUE(set_.testVoxelRaycast({.x = 9.5F, .y = 11.0F, .z = 1.5F},
+                                      {.x = 11.5F, .y = 11.0F, .z = 1.5F}));
+    EXPECT_FALSE(set_.testVoxelRaycast(kFrom, kTo));
+}
+
 TEST_F(CDemonSetRayTest, TheGeometryOrAnActorStandsBetweenPointsItSeparates) {
     EXPECT_TRUE(set_.testLineOcclusion(kUnderCeiling, {.x = 12, .y = 7, .z = 4}));
     EXPECT_FALSE(set_.testLineOcclusion(kFrom, kTo));

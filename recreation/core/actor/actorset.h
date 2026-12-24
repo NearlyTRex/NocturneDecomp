@@ -28,6 +28,10 @@ public:
     // meet, which is kept as the last collision's.
     [[nodiscard]] virtual bool testLineOcclusion(const common::CVector3f &start_pos,
                                                  const common::CVector3f &end_pos) = 0;
+    // Whether the line between the two points crosses a solid voxel, or one an actor's box has
+    // filled.
+    [[nodiscard]] virtual bool testVoxelRaycast(const common::CVector3f &start_pos,
+                                                const common::CVector3f &end_pos) const = 0;
     // What rays are cast for from now on, until init; a laser is fatal.
     virtual void setRayType(ERayType ray_type) = 0;
     [[nodiscard]] virtual const IRayGeometry &getGeometry() const = 0;

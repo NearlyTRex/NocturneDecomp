@@ -63,12 +63,6 @@ void CDemonActor::stopInteraction(CDemonActor * /*user*/) {
     notPorted("stopInteraction");
 }
 
-int CDemonActor::testLineIntersection(common::CVector3f * /*line_start*/,
-                                      common::CVector3f * /*line_end*/,
-                                      common::CVector3f * /*out_intersection_point*/) {
-    notPorted("testLineIntersection");
-}
-
 void CDemonActor::onLaserHit(SLaserInfo * /*laser_info*/) {
     notPorted("onLaserHit");
 }

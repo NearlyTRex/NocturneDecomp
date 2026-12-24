@@ -482,6 +482,28 @@ TEST(CDemonActor, AnActorNotMetAsACylinderHasNoInside) {
     EXPECT_EQ(actor.test({.y = 2.0F}, 0.5F), 0);
 }
 
+TEST(CDemonActor, ALineMeetsAnActorsCylinderWhereItEntersIt) {
+    CCylinderActor actor;
+    common::CVector3f outside{.x = 6.0F, .y = 2.0F};
+    common::CVector3f within{.x = -2.0F, .y = 2.0F};
+    common::CVector3f met;
+    EXPECT_EQ(actor.testLineIntersection(&outside, &within, &met), 1);
+    EXPECT_TRUE(common::isSameVector(met, {.x = 2.0F, .y = 2.0F}));
+    EXPECT_EQ(actor.testLineIntersection(&outside, &within, nullptr), 1);
+}
+
+TEST(CDemonActor, ALineMissesAnActorBesideItOrNotMetAsACylinder) {
+    CCylinderActor actor;
+    common::CVector3f outside{.x = 6.0F, .y = 2.0F};
+    common::CVector3f beside{.x = 6.0F, .y = 2.0F, .z = 4.0F};
+    common::CVector3f within{.y = 2.0F};
+    common::CVector3f met;
+    EXPECT_EQ(actor.testLineIntersection(&outside, &beside, &met), 0);
+    actor.collision_type = ECollisionType::kMesh;
+    EXPECT_EQ(actor.testLineIntersection(&outside, &within, &met), 0);
+    EXPECT_TRUE(common::isSameVector(met, {}));
+}
+
 TEST(CDemonActor, AWorldPointIsMovedFromTheActorThenTurnedBack) {
     CTestActor actor(kTestLeafType);
     actor.setLocation({.position = {.x = 1.0F, .y = 2.0F, .z = 3.0F}});
@@ -830,15 +852,13 @@ TEST(CDemonActor, TheFunctionsNotPortedYetQuit) {
         {"updateInteraction",
          [&] { static_cast<void>(actor.updateInteraction(nullptr, nullptr)); }},
         {"stopInteraction", [&] { actor.stopInteraction(nullptr); }},
-        {"testLineIntersection",
-         [&] { static_cast<void>(actor.testLineIntersection(nullptr, nullptr, nullptr)); }},
         {"onLaserHit", [&] { actor.onLaserHit(nullptr); }},
         {"customIntersectCylinderXZ", [&] { actor.customIntersectCylinderXZ(nullptr); }},
         {"customGetFloorHeight",
          [&] { static_cast<void>(actor.customGetFloorHeight(nullptr, 0.0F, nullptr)); }},
         {"calculateChecksum", [&] { actor.calculateChecksum(nullptr); }},
     };
-    EXPECT_EQ(calls.size(), 16U);
+    EXPECT_EQ(calls.size(), 15U);
     for (const auto &[name, call] : calls) {
         EXPECT_THAT(call, ThrowsMessage<common::CFatalError>(
                               StrEq("CDemonActor::" + std::string(name) + " is not ported yet")));

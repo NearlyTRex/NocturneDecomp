@@ -21,6 +21,17 @@ TEST(CVector3f, LengthIsEuclidean) {
     EXPECT_EQ(CVector3f{}.length(), 0.0F);
 }
 
+TEST(CVector3f, NormalisedIsTheSameWayOfLengthOne) {
+    const CVector3f way = CVector3f{.x = 6.0F, .y = 0.0F, .z = -8.0F}.normalised();
+    EXPECT_FLOAT_EQ(way.x, 0.6F);
+    EXPECT_EQ(way.y, 0.0F);
+    EXPECT_FLOAT_EQ(way.z, -0.8F);
+}
+
+TEST(CVector3f, WithNoLengthNormalisedIsNothing) {
+    EXPECT_EQ(CVector3f{}.normalised().length(), 0.0F);
+}
+
 TEST(CVector3f, ZeroLeavesPositiveZeros) {
     CVector3f v{.x = -0.0F, .y = 5.0F, .z = -7.5F};
     v.zero();

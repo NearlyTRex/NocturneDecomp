@@ -274,7 +274,8 @@ public:
     [[nodiscard]] float rayVoxelHeightQuery(const common::CVector3f &position);
     [[nodiscard]] bool testLineOcclusion(const common::CVector3f &start_pos,
                                          const common::CVector3f &end_pos) override;
-    int testVoxelRaycast(common::CVector3f *start_pos, common::CVector3f *end_pos);
+    [[nodiscard]] bool testVoxelRaycast(const common::CVector3f &start_pos,
+                                        const common::CVector3f &end_pos) const override;
     // How far along the ray, 0 to 1, it first meets the geometry or an actor, past 1 for nothing.
     // The ray, where it met and what it met are kept.
     float raycast(const common::CVector3f &start_pos, const common::CVector3f &end_pos) override;

@@ -117,7 +117,8 @@ TEST(CDemonSet, PublicInterface) {
         std::is_same_v<decltype(&CDemonSet::testLineOcclusion),
                        bool (CDemonSet::*)(const common::CVector3f &, const common::CVector3f &)>);
     static_assert(std::is_same_v<decltype(&CDemonSet::testVoxelRaycast),
-                                 int (CDemonSet::*)(common::CVector3f *, common::CVector3f *)>);
+                                 bool (CDemonSet::*)(const common::CVector3f &,
+                                                     const common::CVector3f &) const>);
     static_assert(
         std::is_same_v<decltype(&CDemonSet::raycast),
                        float (CDemonSet::*)(const common::CVector3f &, const common::CVector3f &)>);

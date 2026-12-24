@@ -41,8 +41,8 @@ constexpr char kLastVoice = 'e';
 constinit const CDemonActorType CMobster::kType =
     makeActorType("CMobster", &CEnemy::kType, &CMobster::create, kVersion);
 
-// deferred: the idle, weapon, firing and taunt timers, the weapon it heads for and how often it has looked, and not finding paths to new
-//   targets, with CMobster::process
+// deferred: the idle, weapon, firing and taunt timers, the weapon it heads for and how often it
+//   has looked, with CMobster::process
 // deferred: chasing the hero netplay gives it rather than the local one (the decomp's
 //   nocturne_net_sim_target_for), with CMobster::process
 // nocedit 0x00525200
@@ -55,6 +55,7 @@ CMobster::CMobster(CActor &classes)
     setVictimHeight(kMobsterVictimHeight);
     setGroundProbeRadius(kMobsterGroundProbeRadius);
     setDetectionRange(kEnemyDetectionRange);
+    setPathsToNewTargets(false);
 }
 
 // nocedit 0x00527c70
@@ -65,8 +66,7 @@ CMobster::~CMobster() = default;
 // The original keeps the bones for every mobster in one global, looking five of them up twice;
 // here each keeps its own, looked up once.
 // deferred: each hand's bone as where it carries, with getCarryObjToBodyXForm
-// deferred: no firing, no sounds playing and finding paths to new targets when posted, with
-//   CMobster::process
+// deferred: no firing and no sounds playing, with CMobster::process
 // nocedit 0x00525340
 void CMobster::setup() {
     CDeformableModelInstance &model = getModel();
@@ -82,6 +82,9 @@ void CMobster::setup() {
     setCarryPart(kLeftHand, parts_[kLeftForearm]);
     setCarryPart(kRightHand, parts_[kRightForearm]);
     CEnemy::setup();
+    if (post_ != nullptr) {
+        setPathsToNewTargets(true);
+    }
 }
 
 const SBipedBones &CMobster::getBones() const {

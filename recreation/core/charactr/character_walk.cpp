@@ -254,7 +254,7 @@ void CCharacter::clearDoorTarget() {
 
 // nocedit 0x0042cd90
 // nocturne 0x00428f20
-int CCharacter::hasDoorTarget() {
+int CCharacter::hasNoDoorTarget() {
     return door_target_ == nullptr ? 1 : 0;
 }
 

@@ -8,6 +8,6 @@
 // Forward declarations
 struct CCharacter;
 
-// Function Definition: CCharacter_hasDoorTarget
-typedef int CCharacter_hasDoorTarget(struct CCharacter* this_ptr);
+// Function Definition: CCharacter_hasNoDoorTarget
+typedef int CCharacter_hasNoDoorTarget(struct CCharacter* this_ptr);
 
