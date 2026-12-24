@@ -173,6 +173,49 @@ def test_a_failing_format_stops_the_fix(tmp_path, shell_traced_env):
     assert (result.returncode, calls) == (4, ["cmake --build --preset default --target format"])
 
 
+CORE_TESTS_BUILD = ["cmake --preset default", "cmake --build --preset default --target recreation_core_tests"]
+
+
+# A root whose build has the core module's test binary, which prints where it ran and with what
+def root_with_core_tests(tmp_path):
+    root = root_with(tmp_path)
+    binary = root / "build" / "recreation" / "default" / "recreation_core_tests"
+    generated_launcher(binary)
+    binary.write_text('#!/bin/bash\necho "$PWD $*"\n')
+    return root
+
+
+# Without a filter, every test; without jobs, half the cores, as the gates.
+@pytest.mark.parametrize("args, ran", [([], "*"), (["CWeapon.*"], "CWeapon.*")])
+def test_a_modules_tests_are_built_then_run_from_the_repo_root(tmp_path, shell_traced_env, args, ran):
+    root = root_with_core_tests(tmp_path)
+    result, calls = recreation(tmp_path, root, shell_traced_env, "test", "core", *args,
+                               cmake = JOBS_CMAKE, RECREATION_JOBS = "")
+    half = (len(os.sched_getaffinity(0)) + 1) // 2
+    assert (result.returncode, calls) == (0, CORE_TESTS_BUILD)
+    assert [line.split()[0] for line in jobs_seen(tmp_path)] == [str(half)] * 2
+    assert result.stdout == f"{root} --gtest_filter={ran}\n"
+
+
+def test_a_modules_tests_build_with_the_jobs_given(tmp_path, shell_traced_env):
+    recreation(tmp_path, root_with_core_tests(tmp_path), shell_traced_env, "test", "core",
+               cmake = JOBS_CMAKE, RECREATION_JOBS = "3")
+    assert [line.split()[0] for line in jobs_seen(tmp_path)] == ["3"] * 2
+
+
+def test_module_tests_that_do_not_build_are_not_run(tmp_path, shell_traced_env):
+    result, calls = recreation(tmp_path, root_with_core_tests(tmp_path), shell_traced_env, "test", "core",
+                               cmake = 'if [ "$1" = "--build" ]; then exit 4; fi')
+    assert (result.returncode, calls, result.stdout) == (4, CORE_TESTS_BUILD, "")
+
+
+@pytest.mark.parametrize("module", [[], ["CWeapon.*"]])
+def test_the_test_command_without_a_module_is_refused(tmp_path, shell_traced_env, module):
+    result, calls = recreation(tmp_path, root_with(tmp_path), shell_traced_env, "test", *module)
+    assert (result.returncode, calls) == (2, [])
+    assert "test takes a module, such as core" in result.stderr
+
+
 def test_an_unknown_command_is_refused(tmp_path, shell_traced_env):
     result, _ = recreation(tmp_path, root_with(tmp_path), shell_traced_env, "deploy")
     assert result.returncode == 2
