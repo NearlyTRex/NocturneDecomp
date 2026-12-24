@@ -367,6 +367,7 @@ protected:
     CScript script_{{.dosio = dosio_,
                      .editor_tools = editor_tools_,
                      .mission = mission_,
+                     .actor = actor_,
                      .events = events_,
                      .set = set_,
                      .sound = game_sound_,

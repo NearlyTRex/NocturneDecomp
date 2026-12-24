@@ -14,6 +14,8 @@
 #include "core/actor/meleeattacktypes.h"
 #include "core/actor/savetext.h"
 #include "core/box/boundingbox3d.h"
+#include "core/charactr/damageinfo.h"
+#include "core/charactr/damagetype.h"
 #include "core/fire/fireeffects.h"
 #include "core/flies/flies_functions.h"
 #include "core/gore/goreeffects.h"
@@ -38,6 +40,11 @@ constexpr float kDefaultHeight = 8.0F;
 constexpr float kShortestHeldOut = 1.0F;
 constexpr float kShortestSwung = 2.0F;
 constexpr float kLongestSwung = 6.0F;
+// What a blow with an actor in the hand does: how likely it is to take a part off, and the drops
+// of blood by its damage.
+constexpr float kHeldActorDamage = 5.0F;
+constexpr float kHeldActorDismembers = 0.2F;
+constexpr float kHeldActorGore = 0.4F;
 
 struct STag {
     std::string class_name;
@@ -546,6 +553,22 @@ int CDemonActor::getAllowedMeleeAttackTypes() {
         types |= kHeldOutAttack;
     }
     return types;
+}
+
+// The editor build also checked the actor for corruption; retail doesn't.
+// nocedit 0x0040abc0
+// nocturne 0x0040bca0
+// bw1 0x0040aa60
+// bw2 0x0040ad50
+// bw3 0x0040aca0
+void CDemonActor::fillAttackDamageInfo(int /*attack_flags*/, SDamageInfo *out_damage_info,
+                                       CDemonActor * /*victim*/) {
+    out_damage_info->damage_amount = kHeldActorDamage;
+    out_damage_info->damage_type = EDamageType::kAttackBlade;
+    out_damage_info->dismember_prob = kHeldActorDismembers;
+    out_damage_info->gore_multiplier = kHeldActorGore;
+    out_damage_info->attacker = this;
+    out_damage_info->wielder = getCarrier();
 }
 
 // The editor build also checked the actor for corruption; retail doesn't.

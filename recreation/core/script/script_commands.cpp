@@ -358,7 +358,7 @@ const CScript::SCommand *CScript::findCommand(std::string_view name) {
         SCommand{.name = "dbStartSay", .check = &checkDbStartSay, .runs = true},
         SCommand{.name = "debug", .check = &checkDebug, .runs = true},
         SCommand{.name = "deleteActor", .check = &checkEventCommand, .runs = true},
-        SCommand{.name = "dismember", .check = &checkDismember},
+        SCommand{.name = "dismember", .check = &checkDismember, .runs = true},
         SCommand{.name = "display", .check = &checkDisplay, .runs = true},
         SCommand{.name = "displayBitmap", .check = &checkEventCommand, .runs = true},
         SCommand{.name = "else", .check = &checkElse, .runs = true},

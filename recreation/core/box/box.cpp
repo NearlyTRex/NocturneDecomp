@@ -178,4 +178,16 @@ void CBox::setLinearVelocity(const common::CVector3f &velocity) {
     linear_velocity_ = velocity;
 }
 
+// The original left alone whichever velocity it wasn't given.
+// nocedit 0x00420180
+// nocturne 0x0041cb40
+// bw1 0x00420450
+// bw2 0x005b4610
+// bw3 0x0041d790
+void CBox::setupVelocities(const common::CVector3f &linear_velocity,
+                           const common::CVector3f &angular_velocity) {
+    setLinearVelocity(linear_velocity);
+    angular_velocity_ = angular_velocity;
+}
+
 } // namespace nocturne::core

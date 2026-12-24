@@ -50,10 +50,6 @@ int CCharacter::canBeAttracted(common::CVector3f * /*out_attract_position*/) {
     notPorted("canBeAttracted");
 }
 
-int CCharacter::getPartDominantBone(int /*part_index*/) {
-    notPorted("getPartDominantBone");
-}
-
 common::CMatrix3x4f *CCharacter::getCarryObjToBodyXForm(int /*hand_index*/,
                                                         common::CMatrix3x4f * /*out_matrix*/) {
     notPorted("getCarryObjToBodyXForm");

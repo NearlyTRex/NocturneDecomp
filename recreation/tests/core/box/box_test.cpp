@@ -36,8 +36,9 @@ TEST(CBox, PublicInterface) {
         std::is_same_v<decltype(&CBox::process), void (CBox::*)(float, const IRayGeometry &)>);
     static_assert(
         std::is_same_v<decltype(&CBox::loadFromFile), void (CBox::*)(common::CTextScanner &)>);
-    static_assert(std::is_same_v<decltype(&CBox::setupVelocities),
-                                 void (CBox::*)(common::CVector3f *, common::CVector3f *)>);
+    static_assert(
+        std::is_same_v<decltype(&CBox::setupVelocities),
+                       void (CBox::*)(const common::CVector3f &, const common::CVector3f &)>);
 }
 
 void expectVector(const common::CVector3f &actual, const common::CVector3f &expected) {
@@ -464,6 +465,18 @@ TEST(CBox, AVelocityGivenIsKeptAlongItsOwnAxesToo) {
     EXPECT_NEAR(box.getLocalLinearVelocity().x, 0.0F, 1e-6F);
     EXPECT_NEAR(box.getLocalLinearVelocity().y, -2.0F, 1e-6F);
     EXPECT_NEAR(box.getLocalLinearVelocity().z, 0.0F, 1e-6F);
+}
+
+TEST(CBox, ABoxIsGivenItsSpeedAndItsSpinTogether) {
+    CBox box;
+    common::CVector3f position;
+    common::CVector3f orientation{.z = std::numbers::pi_v<float> / 2.0F};
+    common::CVector3f extents{.x = 1.0F, .y = 1.0F, .z = 1.0F};
+    box.setupCorners(&position, &orientation, &extents, 1.0F);
+    box.setupVelocities({.x = 2.0F}, {.y = 3.0F});
+    expectVector(box.getLinearVelocity(), {.x = 2.0F});
+    EXPECT_NEAR(box.getLocalLinearVelocity().y, -2.0F, 1e-6F);
+    expectVector(box.getAngularVelocity(), {.y = 3.0F});
 }
 
 } // namespace

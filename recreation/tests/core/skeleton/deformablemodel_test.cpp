@@ -62,15 +62,16 @@ TEST(CDeformableModel, PublicInterface) {
                                  void (CDeformableModel::*)(common::CMatrix3x4f *)>);
     static_assert(std::is_same_v<decltype(&CDeformableModel::load),
                                  void (CDeformableModel::*)(std::string_view)>);
-    static_assert(
-        std::is_same_v<decltype(&CDeformableModel::getPartPtr), SPart *(CDeformableModel::*)(int)>);
+    static_assert(std::is_same_v<decltype(&CDeformableModel::getPart),
+                                 const SPart &(CDeformableModel::*)(int) const>);
     static_assert(std::is_same_v<decltype(&CDeformableModel::findPartByName),
                                  int (CDeformableModel::*)(std::string_view, bool) const>);
     static_assert(
         std::is_same_v<decltype(&CDeformableModel::getBonePart), int (CDeformableModel::*)(int)>);
-    static_assert(std::is_same_v<decltype(&CDeformableModel::dismember),
-                                 void (CDeformableModel::*)(int, CBodyPart *, int,
-                                                            common::CVector3i *, int)>);
+    static_assert(
+        std::is_same_v<decltype(&CDeformableModel::dismember),
+                       void (CDeformableModel::*)(int, CBodyPart &, int,
+                                                  std::span<const common::CVector3i>, int) const>);
     static_assert(std::is_same_v<decltype(&CDeformableModel::exactRayTrace),
                                  std::optional<SModelRayHit> (CDeformableModel::*)(
                                      int, const common::CVector3f &, const common::CVector3f &,

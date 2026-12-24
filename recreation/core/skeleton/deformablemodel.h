@@ -129,12 +129,15 @@ public:
     void renderBones(common::CMatrix3x4f *bone_matrices);
     // models\<filename>; a file that won't open, is too new or doesn't parse is fatal.
     void load(std::string_view filename);
-    SPart *getPartPtr(int part_index);
+    [[nodiscard]] const SPart &getPart(int part_index) const;
     // The part's index, in any case; -1 when the model hasn't it, which is fatal when asked.
     [[nodiscard]] int findPartByName(std::string_view part_name, bool error_if_not_found) const;
     int getBonePart(int bone_index);
-    void dismember(int lod_index, CBodyPart *body_part_ptr, int part_index,
-                   common::CVector3i *skinned_vertices, int texture_set_index);
+    // The part at the level, skinned as given and in the texture set, added to the body part. A
+    // level that only casts the shadow, or has more than 4000 vertices, is fatal.
+    void dismember(int lod_index, CBodyPart &body_part, int part_index,
+                   std::span<const common::CVector3i> skinned_vertices,
+                   int texture_set_index) const;
     // Where the ray first meets the back face of one of the level's triangles, skinned as given,
     // of the parts shown; none when it meets none.
     [[nodiscard]] std::optional<SModelRayHit>

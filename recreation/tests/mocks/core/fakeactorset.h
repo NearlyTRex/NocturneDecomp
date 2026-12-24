@@ -350,6 +350,7 @@ public:
         common::CVector3f normal{};
         int ground_type = 0;
         int part = SActorRayHit::kNone;
+        int bone = SActorRayHit::kNone;
     };
 
     // A raycast asked of the set, what it was cast for and the actors it passed by.
@@ -381,6 +382,7 @@ public:
         ground_type_ = result.ground_type;
         impact_position_ = result.impact;
         collision_part_ = result.part;
+        collision_bone_ = result.bone;
         return result.along;
     }
 
@@ -398,6 +400,10 @@ public:
 
     [[nodiscard]] int getCollisionPart() const override {
         return collision_part_;
+    }
+
+    [[nodiscard]] int getCollisionBone() const override {
+        return collision_bone_;
     }
 
     void init() override {
@@ -523,6 +529,7 @@ private:
     std::vector<SRayResult> ray_results_;
     common::CVector3f impact_position_;
     int collision_part_ = SActorRayHit::kNone;
+    int collision_bone_ = SActorRayHit::kNone;
     int inits_ = 0;
     float ground_height_ = 0.0F;
     CDemonActor *collision_actor_ = nullptr;

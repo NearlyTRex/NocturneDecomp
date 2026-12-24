@@ -307,7 +307,7 @@ public:
     // The part and bone of the actor's skinned model the last collision met, SActorRayHit::kNone
     // for none.
     [[nodiscard]] int getCollisionPart() const override;
-    [[nodiscard]] int getCollisionBone() const;
+    [[nodiscard]] int getCollisionBone() const override;
     // Where the last raycast to meet something met it.
     [[nodiscard]] const common::CVector3f &getImpactPosition() const override;
     // The last raycast's ends.

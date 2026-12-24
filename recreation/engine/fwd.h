@@ -81,7 +81,6 @@ struct SMRGLHeaderExtended;
 struct SMRGLKeyframeModel;
 struct SMRGLModelBounds;
 struct SMRGLPrimitivePoly;
-struct SMRGLPrimitiveTriangle;
 struct SMRGLPrimitiveTriangleIndex;
 struct SLoadOrder;
 struct SFooterPlace;

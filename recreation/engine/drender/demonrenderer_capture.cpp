@@ -102,6 +102,12 @@ void CDemonRenderer::processCapturedFaces() {
     setRenderingState(false);
 }
 
+// The original had another for triangles alone, its processVisiblePrimitive.
+// nocedit 0x0048d700
+// nocturne 0x00461a30
+// bw1 0x00484a80
+// bw2 0x0046c580
+// bw3 0x0046e160
 // nocedit 0x0048d7a0
 void CDemonRenderer::processQuadPrimitive(const platform::SMRGLPrimitiveQuad &poly,
                                           int render_flags) {

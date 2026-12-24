@@ -5,6 +5,7 @@
 #include "core/actor/actorsounds.h"
 #include "core/actor/notported.h"
 #include "core/ammo/ammotype.h"
+#include "core/bodypart/bodypartbackground.h"
 #include "core/charactr/character.h"
 #include "core/charactr/damageinfo.h"
 #include "core/charactr/damagetype.h"
@@ -17,6 +18,7 @@
 #include "core/skeleton/deformablemodelinstance.h"
 
 #include <cstddef>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -26,6 +28,14 @@ namespace {
 
 // More than any character has.
 constexpr float kFatalDamage = 9999.0F;
+
+// None for a blow that goes no way at all.
+std::optional<common::CVector3f> getWayBlowGoes(const SDamageInfo &blow) {
+    if (0.0F < blow.impact_point.length()) {
+        return blow.impact_point;
+    }
+    return std::nullopt;
+}
 
 } // namespace
 
@@ -132,10 +142,8 @@ void CCharacter::silenceCry() {
 // What a blow does to a character, beyond the hit points its class takes off: its kind's harm,
 // and a character whose bar shows when hurt, but for the hero this machine plays, shows it for
 // five seconds. One at no hit points drops all it carries. A blow that deals nothing does nothing.
-// deferred: the kind's harm: an explosion blowing it apart (explode), falling apart or chopped
-//   dismembering it (dismember), shattering (shatter), and a stake leaving a damage decal
-//   (addDamageDecal), from the impact point when there is one, the quits naming them until then,
-//   with CCharacter::explode, dismember, shatter and addDamageDecal
+// deferred: an explosion blowing it apart, the way the blow goes, and shattering, the quits naming
+//   them until then, with CCharacter::explode and CCharacter::shatter
 // deferred: electrocution staggering it 2 (3 in BW1), and BW1's and BW3's stagger ammo 0.5, with
 //   what reads the stagger
 // deferred: flaming ammo igniting the part hit, the quit naming it until then, with
@@ -165,11 +173,14 @@ void CCharacter::processDamage(SDamageInfo *damage_info) {
         quitNotPorted("CCharacter", "explode");
     case EDamageType::kFallApart:
     case EDamageType::kChopped:
-        quitNotPorted("CCharacter", "dismember");
+        dismember(getWayBlowGoes(*damage_info), damage_info->impact_force,
+                  EBodyPartBackground::kNotDrawn);
+        break;
     case EDamageType::kShatter:
         quitNotPorted("CCharacter", "shatter");
     case EDamageType::kAttackStake:
-        quitNotPorted("CCharacter", "addDamageDecal");
+        addDamageDecal();
+        break;
     default:
         break;
     }

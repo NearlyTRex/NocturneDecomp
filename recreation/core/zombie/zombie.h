@@ -70,10 +70,13 @@ private:
     static constexpr std::size_t kRightArm = 2;
     static constexpr std::size_t kRightForearm = 3;
     static constexpr std::size_t kWaist = 4;
+    static constexpr std::size_t kTorso = 5;
     static constexpr std::size_t kHead = 6;
 
     static std::unique_ptr<CDemonActor> create(CActor &classes);
     [[nodiscard]] bool isPartShown(std::size_t part);
+    // What the blow takes off, and how much more or less it harms for where it lands.
+    void processDismemberment(SDamageInfo &damage_info);
     void die();
     void dropAndClearTarget();
 

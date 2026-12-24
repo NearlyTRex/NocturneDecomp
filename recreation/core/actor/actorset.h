@@ -73,8 +73,10 @@ public:
     [[nodiscard]] virtual const common::CVector3f &getRayOrigin() const = 0;
     [[nodiscard]] virtual const common::CVector3f &getRayTarget() const = 0;
     [[nodiscard]] virtual const common::CVector3f &getImpactPosition() const = 0;
-    // The part of the actor's skinned model the last collision met, SActorRayHit::kNone for none.
+    // The part and bone of the actor's skinned model the last collision met, SActorRayHit::kNone
+    // for none.
     [[nodiscard]] virtual int getCollisionPart() const = 0;
+    [[nodiscard]] virtual int getCollisionBone() const = 0;
     // Collisions meet every actor again, none passed by.
     virtual void init() = 0;
     // The actor the last collision met; null for none.

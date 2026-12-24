@@ -37,11 +37,6 @@ int CDemonActor::processMeleeHit(int /*hit_type*/) {
     notPorted("processMeleeHit");
 }
 
-void CDemonActor::fillAttackDamageInfo(int /*attack_flags*/, SDamageInfo * /*out_damage_info*/,
-                                       CDemonActor * /*victim*/) {
-    notPorted("fillAttackDamageInfo");
-}
-
 void CDemonActor::playAttackHitEffects(int /*attack_flags*/, SDamageInfo * /*damage_info*/,
                                        CDemonActor * /*victim*/) {
     notPorted("playAttackHitEffects");

@@ -800,6 +800,18 @@ TEST(CDemonActor, FliesComeToAnActorThatHasNone) {
     actor.spawnFlies(50, 25.0F);
 }
 
+TEST(CDemonActor, ABlowWithAnActorCutsForFive) {
+    CTestActor actor(kTestLeafType);
+    SDamageInfo blow;
+    actor.fillAttackDamageInfo(0, &blow, nullptr);
+    EXPECT_EQ(blow.damage_amount, 5.0F);
+    EXPECT_EQ(blow.damage_type, EDamageType::kAttackBlade);
+    EXPECT_EQ(blow.dismember_prob, 0.2F);
+    EXPECT_EQ(blow.gore_multiplier, 0.4F);
+    EXPECT_EQ(blow.attacker, &actor);
+    EXPECT_EQ(blow.wielder, nullptr);
+}
+
 // Each quits, naming itself, until its function is ported.
 TEST(CDemonActor, TheFunctionsNotPortedYetQuit) {
     CTestActor actor(kTestLeafType);
@@ -811,7 +823,6 @@ TEST(CDemonActor, TheFunctionsNotPortedYetQuit) {
          [&] { static_cast<void>(actor.evaluateTriggerCondition(nullptr, nullptr)); }},
         {"processActionButton", [&] { static_cast<void>(actor.processActionButton()); }},
         {"processMeleeHit", [&] { static_cast<void>(actor.processMeleeHit(0)); }},
-        {"fillAttackDamageInfo", [&] { actor.fillAttackDamageInfo(0, nullptr, nullptr); }},
         {"playAttackHitEffects", [&] { actor.playAttackHitEffects(0, nullptr, nullptr); }},
         {"drop", [&] { actor.drop(nullptr, nullptr); }},
         {"getInteractionInfo", [&] { actor.getInteractionInfo(nullptr); }},
@@ -827,7 +838,7 @@ TEST(CDemonActor, TheFunctionsNotPortedYetQuit) {
          [&] { static_cast<void>(actor.customGetFloorHeight(nullptr, 0.0F, nullptr)); }},
         {"calculateChecksum", [&] { actor.calculateChecksum(nullptr); }},
     };
-    EXPECT_EQ(calls.size(), 17U);
+    EXPECT_EQ(calls.size(), 16U);
     for (const auto &[name, call] : calls) {
         EXPECT_THAT(call, ThrowsMessage<common::CFatalError>(
                               StrEq("CDemonActor::" + std::string(name) + " is not ported yet")));

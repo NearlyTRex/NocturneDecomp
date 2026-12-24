@@ -238,6 +238,14 @@ float CFlame::getGlobeScalar() const {
     return globe_scalar_;
 }
 
+void CFlame::setFlameSize(const common::CVector3f &flame_size) {
+    flame_size_ = flame_size;
+}
+
+void CFlame::setGlobeScalar(float globe_scalar) {
+    globe_scalar_ = globe_scalar;
+}
+
 const std::string &CFlame::getOnEvent() const {
     return on_event_;
 }

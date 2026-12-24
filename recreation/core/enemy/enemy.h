@@ -2,6 +2,7 @@
 
 #include "common/fwd.h"
 #include "core/charactr/character.h"
+#include "core/charactr/damageinfo.h"
 #include "core/fwd.h"
 
 #include <string>
@@ -60,6 +61,24 @@ protected:
     // The range the ghoul, mobster, werewolf and zombie each give themselves.
     static constexpr SDetectionRange kEnemyDetectionRange{.min = 50.0F, .max = 100.0F};
 
+    // The model's parts a blow may land on, -1 for one it hasn't.
+    struct SLimbs {
+        int left_arm = SDamageInfo::kNoPart;
+        int left_forearm = SDamageInfo::kNoPart;
+        int right_arm = SDamageInfo::kNoPart;
+        int right_forearm = SDamageInfo::kNoPart;
+        int waist = SDamageInfo::kNoPart;
+        int torso = SDamageInfo::kNoPart;
+        int head = SDamageInfo::kNoPart;
+    };
+    // A blow that may cut, but met no part, given an arm, a forearm, the head or the torso.
+    void chooseHitPart(SDamageInfo &damage_info, const SLimbs &limbs);
+    // The part the blow met taken off if the odds have it, its own for a limb and fixed for the
+    // head and torso: an arm with its forearm, the torso with all it holds. Whether it was.
+    bool loseHitPart(SDamageInfo &damage_info, const SLimbs &limbs, float torso_chance);
+    // A blow to the head harms more, and one to neither it nor the body less.
+    static void weighHitPart(SDamageInfo &damage_info, const SLimbs &limbs);
+
     // For a derived class that saved these again with its own fields.
     void archiveSpeed(CActorArchive &actor_archive);
     void archiveGuardDistance(CActorArchive &actor_archive);
@@ -69,6 +88,7 @@ private:
     static constexpr float kDefaultGuardDistance = 100.0F;
     static constexpr float kDefaultVictimHeight = 6.0F;
 
+    CActor &classes_;
     float speed_ = 1.0F;
     bool left_blood_pool_ = false;
     bool randomizable_ = true;

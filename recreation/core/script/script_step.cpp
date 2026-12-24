@@ -168,12 +168,9 @@ bool CScript::takeFocusActorChanged() {
 // deferred: gesture, the motion the character's model must have (named by its
 //   getDeformableModelName) and starting it, with CMotionList::findMotionIndex and
 //   CCharacter::initGesture
-// deferred: dismember, the parts the character's model must have, the direction and spread,
-//   drawing the spread's two random angles while checking too, and cutting the parts off
-//   (makeVector, copyVector, CCharacter::dismemberPartInternal and
-//   CBodyPart::finalizeGeometry), with parseBodyPartMask and createBodyPart
 // dropped: subtractVector, snapToFace's direction, which checkSnapToFace takes by its own
 //   subtraction
+// dropped: makeVector and copyVector, dismember's angles and velocity, plain vectors here
 // deferred: running holsterWeapon, holstering the weapon when its condition holds and drawing it
 //   otherwise, with CHero::drawWeapon and CEventList::evaluateCondition
 // deferred: running pressButton and releaseButton, pressing or releasing the action in the

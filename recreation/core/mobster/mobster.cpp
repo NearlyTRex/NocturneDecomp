@@ -45,9 +45,6 @@ constinit const CDemonActorType CMobster::kType =
 //   targets, with CMobster::process
 // deferred: chasing the hero netplay gives it rather than the local one (the decomp's
 //   nocturne_net_sim_target_for), with CMobster::process
-// deferred: drawing the part a blow takes off from the simulation's random numbers rather than
-//   rand, so netplay agrees on it (the decomp's nocturne_rng_sim), with
-//   CMobster::processDismemberment
 // nocedit 0x00525200
 // bw2 0x004fd810
 CMobster::CMobster(CActor &classes)
@@ -67,7 +64,7 @@ CMobster::~CMobster() = default;
 
 // The original keeps the bones for every mobster in one global, looking five of them up twice;
 // here each keeps its own, looked up once.
-// deferred: each hand's bone and forearm part as where it carries, with getCarryObjToBodyXForm
+// deferred: each hand's bone as where it carries, with getCarryObjToBodyXForm
 // deferred: no firing, no sounds playing and finding paths to new targets when posted, with
 //   CMobster::process
 // nocedit 0x00525340
@@ -82,6 +79,8 @@ void CMobster::setup() {
     for (std::size_t i = 0; i < kPartCount; ++i) {
         parts_[i] = parts.findPartByName(kPartNames[i], true);
     }
+    setCarryPart(kLeftHand, parts_[kLeftForearm]);
+    setCarryPart(kRightHand, parts_[kRightForearm]);
     CEnemy::setup();
 }
 

@@ -44,22 +44,6 @@ constexpr std::array<std::string_view, 3> kHealthBarModes = {"false", "true", "a
 constexpr std::array<std::string_view, 5> kHeroTasks = {"stand", "follow", "kill", "guard",
                                                         "suspend"};
 
-// Nothing when the actor is there. Otherwise what the command's check comes to: the error, or,
-// for an actor missing through a variable, passing the rest of the command over unchecked.
-std::optional<Result> missing(SScriptStatement &statement, std::string_view specifier,
-                              const CDemonActorType &expected_class) {
-    const auto actor =
-        getActor(specifier, expected_class, statement.owners.mission, statement.owners.events);
-    if (actor) {
-        return std::nullopt;
-    }
-    if (!actor.error().by_variable) {
-        return std::unexpected(actor.error().message);
-    }
-    statement.rest = {};
-    return Result{};
-}
-
 std::string trimmed(std::string_view text) {
     return std::string(trimString(text));
 }
@@ -160,6 +144,20 @@ Result checkButton(SScriptStatement &statement, std::string_view error) {
 }
 
 } // namespace
+
+std::optional<Result> missing(SScriptStatement &statement, std::string_view specifier,
+                              const CDemonActorType &expected_class) {
+    const auto actor =
+        getActor(specifier, expected_class, statement.owners.mission, statement.owners.events);
+    if (actor) {
+        return std::nullopt;
+    }
+    if (!actor.error().by_variable) {
+        return std::unexpected(actor.error().message);
+    }
+    statement.rest = {};
+    return Result{};
+}
 
 Result checkAddItemToInventory(CScript & /*script*/, SScriptStatement &statement) {
     return checkPairOfActors(statement, " ( %[^,], %[^)])",
@@ -267,26 +265,6 @@ Result checkGetTriggerActor(CScript & /*script*/, SScriptStatement &statement) {
         statement.owners.events.setActorVariable(pair->first, trigger->getTriggeringActor());
     }
     return {};
-}
-
-// "(character, parts...": the character's model must have each part, which reading the parts
-// isn't ported to do yet. The original's scan had to take five characters, which "(a,b" falls
-// short of.
-Result checkDismember(CScript & /*script*/, SScriptStatement &statement) {
-    constexpr std::size_t kMinScan = 5;
-    std::string character;
-    std::string parts;
-    const std::optional<std::size_t> taken =
-        common::scanPrefix(statement.rest, "(%[^,], %[^,)]", character, parts);
-    if (!taken || *taken < kMinScan) {
-        return std::unexpected("Error parsing dismember command parms");
-    }
-    statement.rest.remove_prefix(*taken);
-    if (const std::optional<Result> stop =
-            missing(statement, trimmed(character), CCharacter::kType)) {
-        return *stop;
-    }
-    quitNotPorted("core", "parseBodyPartMask");
 }
 
 // "(character, motion)": the character's model must have the motion, which checking isn't

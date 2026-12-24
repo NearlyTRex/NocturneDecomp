@@ -22,7 +22,6 @@ constexpr float kGroanSeconds = 2.0F;
 } // namespace
 
 // It lets go of its victim. Hurt, it groans; without its head, or no hit points left, it dies once.
-// deferred: the part the blow takes off (processDismemberment), with CBodyPart
 // deferred: 1.2 seconds without attacking, with CZombie::process
 // deferred: BW3's states, one later, and its being hurt only past its pain threshold
 //   (testPainThreshold), with BW3's zombie states
@@ -32,6 +31,7 @@ constexpr float kGroanSeconds = 2.0F;
 // bw2 0x005996d0
 // bw3 0x0058c5a0
 void CZombie::processDamage(SDamageInfo *damage_info) {
+    processDismemberment(*damage_info);
     releaseVictim();
     setHitPoints(getHitPoints() - damage_info->damage_amount);
     if (!isPartShown(kHead) || !(0.0F < getHitPoints())) {
@@ -47,6 +47,34 @@ void CZombie::processDamage(SDamageInfo *damage_info) {
         }
     }
     CEnemy::processDamage(damage_info);
+}
+
+// A model without a waist, half a zombie, dies of losing any part. The part of a blow that met
+// none comes from the simulation's random numbers, as the decomp's NOCTURNE_AUTHENTIC_RNG draws it.
+// deferred: the cheat that takes a part off with every blow (gratuitous_dismemberment), with the
+//   cheats
+// deferred: BW3's parts drawn into the backdrop once they lie still, and every blow harming alike
+//   wherever it lands, with BW3's zombie states
+// nocedit 0x005fc220
+// nocturne 0x00561cf0
+// bw1 0x005be480
+// bw2 0x00599400
+// bw3 0x0058c330
+void CZombie::processDismemberment(SDamageInfo &damage_info) {
+    constexpr float kTorsoChance = 0.02F;
+    constexpr float kHalfZombieDamage = 999.0F;
+    const SLimbs limbs{.left_arm = parts_[kLeftArm],
+                       .left_forearm = parts_[kLeftForearm],
+                       .right_arm = parts_[kRightArm],
+                       .right_forearm = parts_[kRightForearm],
+                       .waist = parts_[kWaist],
+                       .torso = parts_[kTorso],
+                       .head = parts_[kHead]};
+    chooseHitPart(damage_info, limbs);
+    if (loseHitPart(damage_info, limbs, kTorsoChance) && limbs.waist < 0) {
+        damage_info.damage_amount = kHalfZombieDamage;
+    }
+    weighHitPart(damage_info, limbs);
 }
 
 // With an arm but no head, it feels about for it, where its skeleton has the motion.

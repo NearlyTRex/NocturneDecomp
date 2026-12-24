@@ -9,6 +9,7 @@
 #include "core/baron/baronweapon.h"
 #include "core/barrier/barrier.h"
 #include "core/battery/battery.h"
+#include "core/bodypart/bodypart.h"
 #include "core/boxactor/boxactor.h"
 #include "core/charactr/character.h"
 #include "core/colonel/colonel.h"
@@ -189,7 +190,8 @@ TEST_F(CActorRegistryTest, ThePortedClassesAreRegistered) {
     EXPECT_EQ(actor_.getActorClassByName("CLightGun"), &CLightGun::kType);
     EXPECT_EQ(actor_.getActorClassByName("CBattery"), &CBattery::kType);
     EXPECT_EQ(actor_.getActorClassByName("CFlies"), &CFlies::kType);
-    EXPECT_EQ(actor_.getActorClassCount(), 37U);
+    EXPECT_EQ(actor_.getActorClassByName("CBodyPart"), &CBodyPart::kType);
+    EXPECT_EQ(actor_.getActorClassCount(), 38U);
 }
 
 TEST_F(CActorRegistryTest, EachHeroIsMadeWithItsOwnModel) {

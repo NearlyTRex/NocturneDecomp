@@ -110,7 +110,7 @@ TEST(CDeformableModelInstance, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CDeformableModelInstance::getRootMotionDelta),
                                  common::CVector3f (CDeformableModelInstance::*)(float, float)>);
     static_assert(std::is_same_v<decltype(&CDeformableModelInstance::dismemberPart),
-                                 void (CDeformableModelInstance::*)(CBodyPart *, int)>);
+                                 void (CDeformableModelInstance::*)(CBodyPart &, int)>);
     static_assert(std::is_same_v<decltype(&CDeformableModelInstance::rayIntersect),
                                  std::optional<SModelRayHit> (CDeformableModelInstance::*)(
                                      const common::CVector3f &, const common::CVector3f &)>);

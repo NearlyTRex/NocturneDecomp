@@ -237,13 +237,13 @@ int CCharacter::renderTransparent(const SActorRenderOwners & /*owners*/) {
 // deferred: no body once the fire has burned it away, with the fire's burning
 // deferred: the char of a burn and the shimmer of a stagger outside the shadow pass, with
 //   renderBurn and renderEthereal
-// deferred: the models held at its bones, with renderAttachedModels
 // deferred: its collision while the game shows collisions, with renderCollision
 // nocedit 0x00429aa0
 void CCharacter::renderCharacter(const SActorRenderOwners &owners) {
     model_.renderWithOptions(kPickedLod, kDefaultRenderFlags, true, false, owners);
     cloth_list_.catchUp(&model_);
     cloth_list_.render(&model_, owners);
+    renderAttachedModels(owners);
 }
 
 // nocedit 0x0042c580
@@ -309,9 +309,6 @@ void CCharacter::setPositionAndOrientation(common::CVector3f *new_position,
 
 // The original also checks each carried actor is one it made, which an object always is.
 // Its ground is found when it first processes.
-// deferred: no damage decals yet, with processDamageDecals
-// deferred: the stake model the characters share, stake_b.kfm, set and loaded, with
-//   renderAttachedModels
 // deferred: the model's head bone looked at, "bip01 head", with applyLookAt
 // deferred: an ethereal character's flames, one on every bone (spawnFireOnBone), the first twice
 //   its size, with getPropertyList's Etheral, the only way a character becomes one
@@ -320,6 +317,7 @@ void CCharacter::setPositionAndOrientation(common::CVector3f *new_position,
 void CCharacter::setup() {
     CDemonActor::setup();
     cry_sound_ = 0;
+    damage_decals_.clear();
     ground_height_ = kNoFloor;
     for (CDemonActor *carried : carried_actors_) {
         if (carried == nullptr) {
@@ -544,7 +542,6 @@ void CCharacter::runDownSpeech(float delta_time) {
 // A character is on the ground within a hundredth above it, the sum held at the x87's precision.
 // The health bar is posted whatever the character is doing. BW1 and BW3 also go quiet only while
 // the character's box is out of view, and BW3 shakes and sounds a bound character.
-// deferred: the sound cooldown run down, with playSoundWithCooldown
 // deferred: burning (processFire), the burn's loop sound killed when the character goes quiet,
 //   with igniteBone
 // deferred: the gesture played on (advanceGesture), with initGesture
@@ -568,6 +565,7 @@ bool CCharacter::processCharacter(float delta_time) {
     constexpr float kHealthBarTime = 2.0F;
     // How far above its ground a character still stands on it.
     constexpr float kOnGroundTolerance = 0.01F;
+    sound_cooldown_ = std::max(sound_cooldown_ - delta_time, 0.0F);
     runDownSpeech(delta_time);
     if (health_bar_mode_ == EHealthBarMode::kAlways) {
         classes_.getGame().setStatusDisplay(descriptive_name_, hit_points_ / max_hit_points_,

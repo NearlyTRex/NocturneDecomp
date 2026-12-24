@@ -46,6 +46,7 @@ constexpr int kCharacterClothVersion = 9;
 constexpr int kChaseFastVersion = 10;
 // From this version the guard distance is CEnemy's alone to save.
 constexpr int kEnemyGuardVersion = 11;
+constexpr std::size_t kLeftHand = 0;
 constexpr std::size_t kRightHand = 1;
 // How far it reaches for things to pick up, as a fraction of the most.
 constexpr float kNearestReach = 0.3F;
@@ -77,9 +78,6 @@ constinit const CDemonActorType CZombie::kType =
 //   targets, with CZombie::process
 // deferred: chasing the hero netplay gives it rather than the local one (the decomp's
 //   nocturne_net_sim_target_for), with CZombie::process
-// deferred: drawing the part a blow takes off from the simulation's random numbers rather than
-//   rand, so netplay agrees on it (the decomp's nocturne_rng_sim), with
-//   CZombie::processDismemberment
 // nocedit 0x005f8fe0
 // bw1 0x005bab10
 // bw2 0x00595a90
@@ -102,7 +100,7 @@ CZombie::~CZombie() = default;
 // newzomb1.dfm's arms are named the other way about. A miner is drawn as transparent. A zombie
 // with a waist collides up to 0.75 below its model's top. The original set that only while its
 // cylinder had no top, which setting it again from the same model leaves the same.
-// deferred: each hand's bone and forearm part as where it carries, with getCarryObjToBodyXForm
+// deferred: each hand's bone as where it carries, with getCarryObjToBodyXForm
 // deferred: no bleeding out, and no sound of its own playing, with CZombie::process
 // nocedit 0x005f9140
 // bw1 0x005bac80
@@ -125,6 +123,8 @@ void CZombie::setup() {
         std::swap(parts_[kLeftArm], parts_[kRightArm]);
         std::swap(parts_[kLeftForearm], parts_[kRightForearm]);
     }
+    setCarryPart(kLeftHand, parts_[kLeftForearm]);
+    setCarryPart(kRightHand, parts_[kRightForearm]);
     CEnemy::setup();
     female_ = std::ranges::any_of(kFemaleModels, [&model](std::string_view name) {
         return common::equalsIgnoringAsciiCase(model.getModelName(), name);

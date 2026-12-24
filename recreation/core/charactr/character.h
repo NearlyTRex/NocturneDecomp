@@ -1,10 +1,13 @@
 #pragma once
 
 #include "common/fwd.h"
+#include "common/math/matrix3x4f.h"
 #include "core/actor/demonactor.h"
+#include "core/bodypart/bodypartbackground.h"
 #include "core/charactr/healthbarmode.h"
 #include "core/charactr/walkstate.h"
 #include "core/cloth/clothlist.h"
+#include "core/dmodel/keyframedmodelinstance.h"
 #include "core/fwd.h"
 #include "core/gore/bloodtype.h"
 #include "core/skeleton/deformablemodelinstance.h"
@@ -12,6 +15,8 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <optional>
+#include <span>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -126,17 +131,31 @@ public:
     [[nodiscard]] bool processCharacter(float delta_time);
     // The body, skinned and lit at the level its size on the screen picks.
     void renderCharacter(const SActorRenderOwners &owners);
-    void renderAttachedModels();
+    // The stakes stuck in the parts it still has.
+    void renderAttachedModels(const SActorRenderOwners &owners);
     void igniteBone(common::CVector3f *position, int fire_type, int flame_type, float flame_scale,
                     int include_hero);
+    // A stake left where the set's last ray met its body; five at most, any more leaving none.
+    void addDamageDecal();
+    // Blood from each stake now and then.
     void processDamageDecals();
     void spawnGoreAtBone(int part_index, int bone_index, float chance);
     void spawnBloodAtBone(int part_index, int bone_index, float chance);
     void shatter();
-    void dismember(common::CVector3f *impact_point, float impact_force, int render_in_background);
-    void detachBodyPart(int part_index, common::CVector3f *initial_velocity,
-                        int render_in_background);
-    void dismemberPartInternal(CBodyPart *body_part, int part_index, int render_in_background);
+    // Every part taken off on its own, thrown the way the blow goes and spread by its force, 20
+    // for one below 0, or at random without a way; the character itself is destroyed.
+    void dismember(const std::optional<common::CVector3f> &impact, float impact_force,
+                   EBodyPartBackground background);
+    // The part, unless it is gone, on its own at the velocity, or thrown at random without one.
+    void detachBodyPart(int part_index, const std::optional<common::CVector3f> &initial_velocity,
+                        EBodyPartBackground background);
+    // The parts it still has of these, together on one body part.
+    void detachTogether(std::span<const int> parts,
+                        const std::optional<common::CVector3f> &initial_velocity);
+    // The part, unless it is gone, added to the body part with the stakes in it, and what the
+    // hand on it holds dropped.
+    void dismemberPartInternal(CBodyPart &body_part, int part_index,
+                               EBodyPartBackground background);
     // A frame of a walk after the actor, the state it leaves: standing within the least distance,
     // walking out to the most, running beyond it, or no path. With no least distance it turns on
     // the spot to face the actor instead, walking while it turns.
@@ -190,7 +209,8 @@ public:
     static constexpr int kStayPut = 0;
     static constexpr int kWalkAside = 1;
     static constexpr int kRunAside = 2;
-    void playSoundWithCooldown(char *sound_name);
+    // Nothing within a tenth of a second of the last played so.
+    void playSoundWithCooldown(std::string_view sound_name);
 
     // The character's body and the motions it plays.
     [[nodiscard]] CDeformableModelInstance &getModel();
@@ -288,6 +308,8 @@ protected:
     [[nodiscard]] const SLayerAction &getLayerAction(int index) const;
     // The nearest hero's time in its way started over.
     void resetHeroProximityTimer();
+    // The part whose loss makes the hand drop what it holds.
+    void setCarryPart(std::size_t hand, int part_index);
     // Whether the motion playing is in one of the two states.
     [[nodiscard]] bool isInEitherState(int first, int second);
     // A cry by its sound's name, unless the last still sounds, or cutting that off.
@@ -343,6 +365,22 @@ private:
     float hit_points_ = kFullHitPoints;
     float max_hit_points_ = kFullHitPoints;
     std::array<CDemonActor *, kCarryHands> carried_actors_{};
+    // None but in a class that gives them.
+    static constexpr int kNoPart = -1;
+    std::array<int, kCarryHands> carry_parts_{kNoPart, kNoPart};
+    // A stake in a part, and its place in a bone's space.
+    struct SDamageDecal {
+        int part_index = 0;
+        int bone_index = 0;
+        common::CMatrix3x4f transform;
+        CKeyFramedModelInstance model;
+    };
+    // Where the stake is in the character's space as it is posed.
+    [[nodiscard]] common::CMatrix3x4f placeDecal(const SDamageDecal &decal) const;
+    [[nodiscard]] bool hasPart(int part_index) const;
+    static constexpr std::size_t kMaxDamageDecals = 5;
+    std::vector<SDamageDecal> damage_decals_;
+    float sound_cooldown_ = 0.0F;
     std::string talk_to_me_event_;
     CDemonActor *grabbed_by_ = nullptr;
     int grabbed_type_ = kOrdinaryGrab;

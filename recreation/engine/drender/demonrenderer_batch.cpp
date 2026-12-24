@@ -90,7 +90,13 @@ void CDemonRenderer::renderFacetList(std::span<const SMRGLPrimitiveQuad> primiti
     }
 }
 
-// While capturing each polygon is kept instead.
+// While capturing each polygon is kept instead. The original had another for triangles alone, its
+// renderTriangleBatch, whose record only had room for fewer corners.
+// nocedit 0x0048ce20
+// nocturne 0x004613d0
+// bw1 0x004841a0
+// bw2 0x0046bca0
+// bw3 0x0046d880
 // nocedit 0x0048ce90
 void CDemonRenderer::renderQuadBatch(std::span<const SMRGLPrimitiveQuad> primitives,
                                      int render_flags) {

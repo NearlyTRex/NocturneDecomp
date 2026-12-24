@@ -16,10 +16,7 @@ namespace {
 constexpr int kHurtState = 3;
 constexpr int kDyingState = 4;
 constexpr int kDeadState = 5;
-constexpr int kRightHand = 1;
 // Both forearms gone, it can't live.
-constexpr std::size_t kLeftForearm = 1;
-constexpr std::size_t kRightForearm = 3;
 constexpr float kFatalDamage = 9999.9F;
 // How likely a tommy gun's bullet is to stagger it.
 constexpr float kTommyGunStaggers = 0.5F;
@@ -29,12 +26,12 @@ constexpr float kTommyGunStaggers = 0.5F;
 // Hurt, it cries out; it dies once, dropping what its right hand holds.
 // deferred: its shot's and its taunt's sounds cut off (killSfx), with CMobster::process and
 //   CMobster::playTaunt, which play them
-// deferred: the part the blow takes off (processDismemberment), with CBodyPart
 // nocedit 0x00527740
 // nocturne 0x004dc690
 // bw1 0x0051f040
 // bw2 0x00500080
 void CMobster::processDamage(SDamageInfo *damage_info) {
+    processDismemberment(*damage_info);
     if (isPartGone(kLeftForearm) && isPartGone(kRightForearm)) {
         damage_info->damage_amount = kFatalDamage;
     }
@@ -57,6 +54,45 @@ void CMobster::processDamage(SDamageInfo *damage_info) {
         cryOut("mobster-hit-?.wav");
     }
     CEnemy::processDamage(damage_info);
+}
+
+// A blow to the torso takes an arm two times in three instead. Losing its right arm or forearm it
+// drops what both hands hold, losing its left what that one does. The part of a blow that met none
+// comes from the simulation's random numbers, as the decomp's NOCTURNE_AUTHENTIC_RNG draws it.
+// deferred: the cheat that takes a part off with every blow (gratuitous_dismemberment), with the
+//   cheats
+// nocedit 0x00527380
+// nocturne 0x004dc2d0
+// bw1 0x0051ec80
+// bw2 0x004ffcc0
+void CMobster::processDismemberment(SDamageInfo &damage_info) {
+    constexpr float kTorsoChance = 0.06F;
+    constexpr float kLeftArmBelow = 0.333F;
+    constexpr double kRightArmBelow = 0.666;
+    const SLimbs limbs{.left_arm = parts_[kLeftArm],
+                       .left_forearm = parts_[kLeftForearm],
+                       .right_arm = parts_[kRightArm],
+                       .right_forearm = parts_[kRightForearm],
+                       .waist = parts_[kWaist],
+                       .torso = parts_[kTorso],
+                       .head = parts_[kHead]};
+    int &part = damage_info.hit_part_index;
+    chooseHitPart(damage_info, limbs);
+    if (part == limbs.torso) {
+        const float drawn = classes_.getRandomFloatFromRange(0.0F, 1.0F);
+        if (drawn < kLeftArmBelow) {
+            part = limbs.left_arm;
+        } else if (static_cast<double>(drawn) < kRightArmBelow) {
+            part = limbs.right_arm;
+        }
+    }
+    if (loseHitPart(damage_info, limbs, kTorsoChance) && part != limbs.head) {
+        if (part != limbs.left_arm && part != limbs.left_forearm) {
+            dropCarriedObject(kRightHand, nullptr);
+        }
+        dropCarriedObject(kLeftHand, nullptr);
+    }
+    weighHitPart(damage_info, limbs);
 }
 
 bool CMobster::isPartGone(std::size_t part) {

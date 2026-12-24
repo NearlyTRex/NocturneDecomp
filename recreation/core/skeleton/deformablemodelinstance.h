@@ -118,7 +118,8 @@ public:
     // whole frame's, less the parts of the first and last frames outside them, scaled as the
     // root offsets are. None unless the end is after the start.
     [[nodiscard]] common::CVector3f getRootMotionDelta(float start_frame, float end_frame);
-    void dismemberPart(CBodyPart *body_part, int part_index);
+    // The part as it is posed added to the body part, and hidden from now on.
+    void dismemberPart(CBodyPart &body_part, int part_index);
     // Where the ray, in the model's own space, first meets its triangles as it is posed, of the
     // parts shown; none when it meets none.
     [[nodiscard]] std::optional<SModelRayHit> rayIntersect(const common::CVector3f &ray_origin,

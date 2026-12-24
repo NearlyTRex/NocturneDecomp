@@ -43,6 +43,9 @@ public:
     [[nodiscard]] const common::CVector3f &getFlameSize() const;
     [[nodiscard]] EFlameType getFlameType() const;
     [[nodiscard]] float getGlobeScalar() const;
+    void setFlameSize(const common::CVector3f &flame_size);
+    // None, for a flame that lights nothing around it.
+    void setGlobeScalar(float globe_scalar);
     // The conditions that light it and put it out; empty for none.
     [[nodiscard]] const std::string &getOnEvent() const;
     [[nodiscard]] const std::string &getOffEvent() const;

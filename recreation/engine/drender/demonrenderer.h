@@ -151,8 +151,6 @@ public:
     void setAlphaMask(int alpha_mask);
     int getAlphaMask();
     void enableAdvancedCulling(int enabled);
-    void renderTriangleBatch(SMRGLPrimitiveTriangle *primitive_array, int primitive_count,
-                             int render_flags);
     // Draws each as renderTexturedPoly would, -1 taking the same default. With culling on and
     // plane culling and face capture off, the corners go straight to the triangle rasteriser, or
     // the polygons facing the camera to the hardware renderer as one list.

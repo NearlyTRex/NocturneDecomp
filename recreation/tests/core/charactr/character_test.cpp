@@ -9,6 +9,7 @@
 #include "core/actor/demonactortype.h"
 #include "core/actor/savetext.h"
 #include "core/ammo/ammotype.h"
+#include "core/bodypart/bodypartbackground.h"
 #include "core/charactr/character.h"
 #include "core/charactr/damageinfo.h"
 #include "core/charactr/damagetype.h"
@@ -45,6 +46,7 @@
 #include <array>
 #include <format>
 #include <functional>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <type_traits>
@@ -154,8 +156,9 @@ TEST(CCharacter, PublicInterface) {
         std::is_same_v<decltype(&CCharacter::processCharacter), bool (CCharacter::*)(float)>);
     static_assert(std::is_same_v<decltype(&CCharacter::renderCharacter),
                                  void (CCharacter::*)(const SActorRenderOwners &)>);
-    static_assert(
-        std::is_same_v<decltype(&CCharacter::renderAttachedModels), void (CCharacter::*)()>);
+    static_assert(std::is_same_v<decltype(&CCharacter::renderAttachedModels),
+                                 void (CCharacter::*)(const SActorRenderOwners &)>);
+    static_assert(std::is_same_v<decltype(&CCharacter::addDamageDecal), void (CCharacter::*)()>);
     static_assert(std::is_same_v<decltype(&CCharacter::igniteBone),
                                  void (CCharacter::*)(common::CVector3f *, int, int, float, int)>);
     static_assert(
@@ -166,11 +169,13 @@ TEST(CCharacter, PublicInterface) {
                                  void (CCharacter::*)(int, int, float)>);
     static_assert(std::is_same_v<decltype(&CCharacter::shatter), void (CCharacter::*)()>);
     static_assert(std::is_same_v<decltype(&CCharacter::dismember),
-                                 void (CCharacter::*)(common::CVector3f *, float, int)>);
+                                 void (CCharacter::*)(const std::optional<common::CVector3f> &,
+                                                      float, EBodyPartBackground)>);
     static_assert(std::is_same_v<decltype(&CCharacter::detachBodyPart),
-                                 void (CCharacter::*)(int, common::CVector3f *, int)>);
+                                 void (CCharacter::*)(int, const std::optional<common::CVector3f> &,
+                                                      EBodyPartBackground)>);
     static_assert(std::is_same_v<decltype(&CCharacter::dismemberPartInternal),
-                                 void (CCharacter::*)(CBodyPart *, int, int)>);
+                                 void (CCharacter::*)(CBodyPart &, int, EBodyPartBackground)>);
     static_assert(std::is_same_v<decltype(&CCharacter::followActor),
                                  void (CCharacter::*)(CDemonActor *, float, float, EWalkState &)>);
     static_assert(
@@ -209,8 +214,8 @@ TEST(CCharacter, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CCharacter::processMotion), int (CCharacter::*)(int)>);
     static_assert(
         std::is_same_v<decltype(&CCharacter::moveOutOfHeroWay), int (CCharacter::*)(float)>);
-    static_assert(
-        std::is_same_v<decltype(&CCharacter::playSoundWithCooldown), void (CCharacter::*)(char *)>);
+    static_assert(std::is_same_v<decltype(&CCharacter::playSoundWithCooldown),
+                                 void (CCharacter::*)(std::string_view)>);
 }
 
 // The ground height of a character that hasn't looked for it.
@@ -558,10 +563,7 @@ TEST_F(CCharacterDamageTest, TheHarmsNotPortedYetQuit) {
         };
     };
     expectEachQuitsNotPorted("CCharacter", {{"explode", struck(EDamageType::kExplode)},
-                                            {"dismember", struck(EDamageType::kFallApart)},
-                                            {"dismember", struck(EDamageType::kChopped)},
-                                            {"shatter", struck(EDamageType::kShatter)},
-                                            {"addDamageDecal", struck(EDamageType::kAttackStake)}});
+                                            {"shatter", struck(EDamageType::kShatter)}});
 }
 
 TEST_F(CCharacterDamageTest, FlamingAmmoQuits) {
@@ -715,11 +717,10 @@ TEST(CCharacter, TheFunctionsNotPortedYetQuit) {
         {"attractActorToward",
          [&] { static_cast<void>(character.attractActorToward(nullptr, nullptr)); }},
         {"canBeAttracted", [&] { static_cast<void>(character.canBeAttracted(nullptr)); }},
-        {"getPartDominantBone", [&] { static_cast<void>(character.getPartDominantBone(0)); }},
         {"getCarryObjToBodyXForm",
          [&] { static_cast<void>(character.getCarryObjToBodyXForm(0, nullptr)); }},
     };
-    EXPECT_EQ(calls.size(), 10U);
+    EXPECT_EQ(calls.size(), 9U);
     expectEachQuitsNotPorted("CCharacter", calls);
 }
 

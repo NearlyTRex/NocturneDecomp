@@ -20,12 +20,14 @@
 namespace nocturne::core {
 
 // What a script reads its files with, reports a bad file through, finds the actors its commands
-// name in, checks and evaluates its conditions and event commands with, finds and changes the
-// set's lights and cameras in, and begins the game's iris fades under the scene camera with.
+// name in, draws random numbers from, checks and evaluates its conditions and event commands
+// with, finds and changes the set's lights and cameras in, and begins the game's iris fades
+// under the scene camera with.
 struct SScriptOwners {
     const engine::CDosIo &dosio;
     shape::CEditorTools &editor_tools;
     CDemonMission &mission;
+    CActor &actor;
     CEventList &events;
     CDemonSet &set;
     CSound &sound;
