@@ -79,7 +79,13 @@ common::CVector3f getPinnedPosition(const SClothVertex &pin, const SPose &pose) 
 // round, the last step where the character now is. The original set cloth up in the shape it was
 // made in, on the body at rest, and moved it on only while it was drawn, so the first time a
 // character was seen its cloth fell from that shape into place on screen. A character put
-// somewhere new swung its cloth by the whole way at once.
+// somewhere new swung its cloth by the whole way at once. Stepping 30 times a second, drawn between
+// steps, and settling are the enhanced game's (the decomp's NOCTURNE_AUTHENTIC_CLOTH).
+// deferred: a cloth just settled given a whole step's time, so it steps at once rather than being
+//   drawn between its last two settle steps, with CCloth::process (the decomp's
+//   NOCTURNE_AUTHENTIC_CLOTH)
+// deferred: the cloth log's settle and slow-frame lines, with a cloth channel in platform/log.h
+//   (the decomp's NOCTURNE_AUTHENTIC_CLOTH)
 // nocedit 0x0043ab80
 void CCloth::process(const common::CVector3f &position, const common::CVector3f &euler,
                      float delta_time, float floor_y, CDeformableModelInstance *model_ptr,
@@ -190,7 +196,8 @@ void CCloth::catchUp(CDeformableModelInstance *model_ptr) {
 // Each point's place before the step is kept, to draw it between steps. The original's shortest
 // step, a hundredth of a second, is shorter than every step taken. A point held by a bone's end is
 // put there, as the model posed the bone when it was last followed. The cloth's own wind is added
-// to the fog's and then calms.
+// to the fog's and then calms. Last, a point a little inside the body is put just outside it, by
+// pushOutOfBody as the enhanced game does (the decomp's NOCTURNE_AUTHENTIC_CLOTH).
 // unverified: the pins' skinned sums, not run against the original with a model
 // nocedit 0x0043abb0
 void CCloth::step(const common::CVector3f &position, const common::CVector3f &euler,
@@ -344,7 +351,9 @@ void CCloth::applyFriction() {
     }
 }
 
-// The floor and the ties hold the point, then each bone it has gone into pushes it out.
+// The floor and the ties hold the point, then each bone it has gone into pushes it out, straight
+// out from its axis onto its surface, by collideWithBones as the enhanced game does (the decomp's
+// NOCTURNE_AUTHENTIC_CLOTH).
 // nocedit 0x0043a420
 // bw1 0x0043fd50
 // bw2 0x005af530

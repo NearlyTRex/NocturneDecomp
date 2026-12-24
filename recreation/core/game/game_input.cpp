@@ -144,19 +144,25 @@ void CGame::resetInputAndCenterCursor(const SGameSessionOwners &session) {
 
 // The original also quit on a control type other than the three, which the INI's read can't
 // give, and copied the mouse buttons where nothing reads them. A frame of play keeps the pad's
-// presses off the menus for a few frames, so a button does its binding and nothing else.
+// presses off the menus for a few frames, so a button does its binding and nothing else, with the
+// controls taken too (the decomp's NOCTURNE_AUTHENTIC_GAMEPAD).
 // deferred: no controls while a modal dialog is up, the input forgotten, with the pause menu's
 //   network dialogs
 // deferred: no controls while the script camera is on a dead character who is not a player hero
-//   (the decomp's helper_death.h nocturne_helper_death_hold_hero), with CHero's death
-// deferred: no controls while paused or while the script has them off, with processHotkeys' pause
-//   and CScript::step's allowHeroControls
-// deferred: camera-relative movement (the decomp's movement.h, MENU), with the hero's turn rate
-//   from its frame and CDemonCamera::updateTransformMatrices
-// deferred: noting the local input for the network game (the decomp's NETPLAY), with
-//   CNetGame::initializeNetworkToHost
+//   (the decomp's helper_death.h nocturne_helper_death_hold_hero,
+//   NOCTURNE_AUTHENTIC_HELPER_DEATH), with CHero's death
+// No controls while paused or while the script has them, the input left as it was. An HQ
+// mission refuses the draw and the flashlight (the decomp's NOCTURNE_AUTHENTIC_FLASHLIGHT_DRAW).
+// deferred: camera-relative movement (the decomp's movement.h, NOCTURNE_AUTHENTIC_MENU), with the
+//   hero's turn rate from its frame and CDemonCamera::updateTransformMatrices
+// deferred: noting the local input for the network game (the decomp's
+//   NOCTURNE_AUTHENTIC_NETPLAY), with CNetGame::initializeNetworkToHost
 // nocedit 0x004dbd80
 void CGame::playerControls(const SGameSessionOwners &session) {
+    owners_.gamepad.noteGameplayFrame();
+    if (is_paused || hero_controls_blocked) {
+        return;
+    }
     SPlayerInput &input = session.net_game.getMyControls();
     if (game_control == EControlMode::CONTROL_MODE_GAMEPAD) {
         processJoystickControls(session, input);
@@ -166,12 +172,11 @@ void CGame::playerControls(const SGameSessionOwners &session) {
         processKeyboardControls(session, input);
     }
     // An HQ mission's script holsters any weapon drawn, so the draw and the flashlight are refused
-    // at the input (the decomp's hq_weapon.h, FLASHLIGHT_DRAW).
+    // at the input (the decomp's hq_weapon.h, NOCTURNE_AUTHENTIC_FLASHLIGHT_DRAW).
     if (common::startsWithIgnoringAsciiCase(session.mission.getMissionName(), "HQ-")) {
         input.action_state.draw = false;
         input.action_state.light = false;
     }
-    owners_.gamepad.noteGameplayFrame();
     for (const std::size_t index : std::views::iota(std::size_t{0}, kGameActionCount)) {
         previous_held_.at(index) = isActionHeld(static_cast<EGameAction>(index));
     }
@@ -179,11 +184,14 @@ void CGame::playerControls(const SGameSessionOwners &session) {
 }
 
 // The original also took the mouse buttons while screen_clear_condition was set, which nothing
-// sets. No controls while the automap's screen has them (the decomp's AUTOMAP).
+// sets. No controls while the automap's screen has them (the decomp's
+// NOCTURNE_AUTHENTIC_AUTOMAP).
 // deferred: the weapon, item and ammo keys choosing for the hero, by way of the network game's
-//   requests (the decomp's net_weapon.h), with CHero's weapon selection
+//   requests (the decomp's net_weapon.h, NOCTURNE_AUTHENTIC_NETPLAY), with CHero's weapon
+//   selection (CInventory::selectWeapon and cycleWeaponOfSameClass)
 // deferred: the infrared key turning the goggles on or off, refused to a dead hero and to an
-//   unplaced client, the look reset (the decomp's GOGGLE_LOOK) and the camera chosen again, with
+//   unplaced client (the decomp's NOCTURNE_AUTHENTIC_NETPLAY), the look reset (the decomp's
+//   NOCTURNE_AUTHENTIC_GOGGLE_LOOK) and the camera chosen again, with
 //   CDemonSet::renderGogglesView
 // unverified: the strafe, turn and look steps, not run against nocedit's own code
 // nocedit 0x004dc3e0
@@ -261,7 +269,7 @@ void CGame::processKeyboardControls(const SGameSessionOwners &session, SPlayerIn
 
 // The original also left the mouse alone while screen_clear_condition was set, which nothing
 // sets. While the automap's screen has the controls, the pointer is still put back but doesn't
-// turn the hero, which the decomp's let it do.
+// turn the hero, which the decomp's let it do (the decomp's NOCTURNE_AUTHENTIC_AUTOMAP).
 // unverified: the mouse's turn and look products, not run against nocedit's own code
 // nocedit 0x004dccc0
 void CGame::processMouseControls(const SGameSessionOwners &session, SPlayerInput &input) {
@@ -291,15 +299,18 @@ void CGame::processMouseControls(const SGameSessionOwners &session, SPlayerInput
 }
 
 // The original polled the joystick here and turned it into codes; the input pump reads the pad
-// once a frame instead, for the menus as well as play.
+// once a frame instead, for the menus as well as play; only the calibration is seeded, as the
+// enhanced game has it (the decomp's NOCTURNE_AUTHENTIC_GAMEPAD).
+// dropped: getJoystickState, CKeys::setKeyAsPressed and CKeys::clearKeyPressState, the joystick
+//   codes the input pump makes from the pad in their place
 // nocedit 0x004dbe60
 void CGame::resetKeyState() {
     seedCalibration();
 }
 
 // The pad's sticks drive the hero as well as its bindings (the decomp's gamepad.h
-// nocturne_gamepad_apply_analog), unless the automap's screen has the controls (the decomp's
-// AUTOMAP).
+// nocturne_gamepad_apply_analog, NOCTURNE_AUTHENTIC_GAMEPAD), unless the automap's screen has the
+// controls (the decomp's NOCTURNE_AUTHENTIC_AUTOMAP).
 // nocedit 0x004dc230
 void CGame::processJoystickControls(const SGameSessionOwners &session, SPlayerInput &input) {
     resetKeyState();

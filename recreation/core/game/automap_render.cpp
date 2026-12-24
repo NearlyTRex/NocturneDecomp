@@ -203,8 +203,10 @@ private:
             return false;
         }
         const common::CVector3f &position = actor.getLocation().position;
-        if (isOfClassHash(&actor, CEnemy::kType.name_hash) ? !automap_.isInSight(eye_, position)
-                                                           : !automap_.isSeen(position)) {
+        const bool shows = isOfClassHash(&actor, CEnemy::kType.name_hash)
+                               ? automap_.isInSight(eye_, position, view_.set)
+                               : automap_.isSeen(position);
+        if (!shows) {
             return false;
         }
         const engine::SAutomapMarker &style = look_.markers.at(*marker);

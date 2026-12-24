@@ -196,6 +196,32 @@ int CDemonRaytrace::getVoxelHeightAtVoxelCoords(const common::CVector3i &voxel_c
     return kNoVoxelHeight;
 }
 
+// nocedit 0x00499970
+// nocturne 0x0046b7f0
+// bw1 0x0048f040
+// bw2 0x00476b50
+// bw3 0x00477bc0
+bool CDemonRaytrace::testVoxelAtCoords(const common::CVector3i &voxel_coords) const {
+    if (voxel_coords.x < 0 || voxel_coords.y < 0 || voxel_coords.z < 0) {
+        return false;
+    }
+    const CDemonCube *cube =
+        getCubeAt(voxel_coords.x / kVoxelsPerCube, voxel_coords.y / kVoxelsPerCube,
+                  voxel_coords.z / kVoxelsPerCube);
+    if (cube == nullptr) {
+        return false;
+    }
+    const std::optional<SVoxelGrid> voxels = cube->getVoxelBuffer1();
+    if (!voxels) {
+        return false;
+    }
+    const auto row = static_cast<std::size_t>(voxel_coords.z & kVoxelInCube);
+    const auto layer = static_cast<std::size_t>(voxel_coords.y & kVoxelInCube);
+    const auto bit =
+        static_cast<std::uint8_t>(1U << static_cast<unsigned>(voxel_coords.x & kVoxelInCube));
+    return (voxels->voxels.at(row).at(layer) & bit) != 0;
+}
+
 // unverified: each sample's sums, the index's stride, then the corner, then the half stride, as
 //   read from the asm, not run against the original's code
 // nocedit 0x00499c20

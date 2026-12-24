@@ -35,6 +35,8 @@ public:
 
     [[nodiscard]] const std::string &getModelName() const;
     [[nodiscard]] EPartVisibility getPartVisibility(std::size_t part) const;
+    // Whether preCache has found the model since it was named.
+    [[nodiscard]] bool isModelFound() const;
 
 private:
     void init();

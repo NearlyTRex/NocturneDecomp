@@ -192,8 +192,8 @@ void CActorArchive::archiveLocalizedString(std::string &value, std::string_view 
 }
 
 // Written, as the original's CDemonMission::saveActor wrote it, its description two tabs on.
-// deferred: a script's marker for no victim written as a hex number, with save games' loading of
-//   it
+// dropped: saveActor, this function writes the actor's quoted name (or the no-actor name) and
+//   the description itself
 // nocedit 0x0040b870
 void CActorArchive::archiveActor(CDemonActor *&actor, std::string_view description) {
     if (!isWriting()) {
@@ -202,6 +202,36 @@ void CActorArchive::archiveActor(CDemonActor *&actor, std::string_view descripti
     }
     const std::string_view name = actor == nullptr ? kNoActor : actor->getActorName();
     save_->write(std::format("{}\"{}\"", save_->getPrefix(), name));
+    writeActorDescription(description);
+}
+
+// The original kept the marker in the actor's pointer, and wrote any pointer so high as a number.
+// One without the end of its line is as fatal as any reference that can't be read.
+void CActorArchive::archiveActorOrMarker(CDemonActor *&actor, bool &marked,
+                                         std::string_view description) {
+    constexpr std::string_view kMarker = "ffffffff";
+    if (isWriting()) {
+        if (!marked) {
+            archiveActor(actor, description);
+            return;
+        }
+        save_->write(std::format("{}{}", save_->getPrefix(), kMarker));
+        writeActorDescription(description);
+        return;
+    }
+    common::CTextScanner ahead = *scanner_;
+    const bool is_marker = ahead.scanWord() == kMarker;
+    static_cast<void>(ahead.scanUntil('\n'));
+    marked = is_marker && ahead.expect('\n');
+    if (!marked) {
+        archiveActor(actor, description);
+        return;
+    }
+    actor = nullptr;
+    *scanner_ = ahead;
+}
+
+void CActorArchive::writeActorDescription(std::string_view description) {
     save_->write(description.empty() ? std::string("\n") : std::format("\t\t// {}\n", description));
 }
 

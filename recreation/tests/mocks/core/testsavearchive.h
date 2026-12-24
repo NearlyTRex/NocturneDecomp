@@ -13,6 +13,8 @@
 #include "tests/mocks/core/mockactorsounds.h"
 #include "tests/mocks/core/mockdeformablemodels.h"
 #include "tests/mocks/core/mockeventconditions.h"
+#include "tests/mocks/core/mockfireeffects.h"
+#include "tests/mocks/core/mockgoreeffects.h"
 #include "tests/mocks/core/mockkeyframedmodels.h"
 #include "tests/mocks/engine/mockgameclock.h"
 #include "tests/mocks/sound/mocksfxplayer.h"
@@ -55,8 +57,11 @@ private:
     CFakeActorMission actor_mission_;
     ::testing::NiceMock<sound::MockSfxPlayer> actor_sfx_;
     ::testing::NiceMock<MockActorSounds> actor_sounds_;
-    CActor classes_{game_,      crt_,           models_,    keyframed_models_, actor_events_,
-                    actor_set_, actor_mission_, actor_sfx_, actor_sounds_};
+    ::testing::NiceMock<MockFireEffects> fire_effects_;
+    ::testing::NiceMock<MockGoreEffects> gore_effects_;
+    CActor classes_{game_,         crt_,          models_,        keyframed_models_,
+                    actor_events_, actor_set_,    actor_mission_, actor_sfx_,
+                    actor_sounds_, fire_effects_, gore_effects_,  game_parts_.getConsole()};
     ::testing::NiceMock<MockActorLookup> actors_;
     CSaveText save_;
     CActorArchive archive_;

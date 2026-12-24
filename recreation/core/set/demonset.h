@@ -4,7 +4,10 @@
 #include "common/math/matrix3x3f.h"
 #include "common/math/vector3f.h"
 #include "common/math/vector3i.h"
+#include "core/actor/actorrayhit.h"
 #include "core/actor/actorset.h"
+#include "core/actor/collisioninfo.h"
+#include "core/box/boundingbox3d.h"
 #include "core/color3i.h"
 #include "core/dcamera/fog.h"
 #include "core/dlight/demonlight.h"
@@ -77,6 +80,10 @@ struct SDemonSetOwners {
     // What the scene's master lights are made with.
     SDemonLightOwners light_owners;
     CWeather &weather;
+    // The shots, smoke and sparks drawn with each scene.
+    CFireEffect &fire;
+    // The blood drawn with each scene.
+    CGore &gore;
     // Whose frame time the virtual director counts its holds down by.
     const CGame &game;
     CSkyDome &sky_dome;
@@ -136,20 +143,56 @@ public:
     // drawn. A camera must be shown.
     void renderScene(const SSceneInventory *local_inventory = nullptr);
     void renderGogglesView();
-    void addDynamicLight(CDemonLight *light);
-    void addCoronaGlobe(CDemonGlobe *globe);
-    void addQueuedCoronaGlobe(CDemonGlobe *globe);
+    // The light lights this frame's scene along with the spotlights, if it is on: each light
+    // once, no more than kMaxDynamicLights. The list starts over each frame the actors process.
+    void addDynamicLight(CDemonLight &light) override;
+    [[nodiscard]] std::span<CDemonLight *const> getDynamicLights() const;
+    [[nodiscard]] CDemonLight &getFlashlight() const override;
+    static constexpr std::size_t kMaxDynamicLights = 4;
+    // A globe whose 24.8 radius passes 255 lights this frame's scene and draws its corona, up to
+    // kMaxCoronaGlobes. The list starts over each frame the actors process.
+    void addCoronaGlobe(CDemonGlobe &globe) override;
+    // A globe drawn this frame draws its corona next frame, and lights that frame's scene, up to
+    // kMaxCoronaGlobes. The original also skipped it in the editor, which the game never is.
+    void addQueuedCoronaGlobe(CDemonGlobe &globe) override;
+    [[nodiscard]] std::span<CDemonGlobe *const> getCoronaGlobes() const;
+    [[nodiscard]] std::span<CDemonGlobe *const> getQueuedCoronaGlobes() const;
+    // The queued globes taken up by the last frame whose coronas were drawn.
+    [[nodiscard]] std::span<CDemonGlobe *const> getVisibleCoronaGlobes() const;
+    static constexpr std::size_t kMaxCoronaGlobes = 100;
     void renderLightDebugView();
     // As a session ends: the master lights gone, the lights' restore memory freed and the scene
     // camera's buffers with it.
     void clearLights();
-    void setLightingParameters(common::CVector3f *position, common::UOrientationVector *orientation,
-                               common::CVector3f *aabb_min, common::CVector3f *aabb_max,
-                               common::CMatrix3x3f *rotation_matrix);
-    int calculateSpatialLighting(common::CVector3i *world_position,
-                                 common::CVector3i *surface_normal);
-    void computeLighting(common::CVector3i *world_position, common::CVector3i *surface_normal,
-                         int start_vertex_index, int vertex_count);
+    // What is lit next: its place, its turn in radians, its box about its place and its turn's
+    // matrix.
+    struct SLightingReference {
+        common::CVector3f position;
+        common::CVector3f orientation;
+        CBoundingBox3D box;
+        common::CMatrix3x3f rotation_matrix;
+    };
+    // The spatial lights are gathered again, the next time a point is lit, for what is lit next:
+    // those whose light reaches its box, or with none every light the camera sees.
+    void setLightingParameters(const std::optional<SLightingReference> &reference);
+    // While on, models are drawn white, whatever lights reach them, and without fog.
+    void setFullLight(bool full_light);
+    int calculateSpatialLighting(const common::CVector3i &world_position,
+                                 const std::optional<common::CVector3i> &surface_normal) override;
+    // The renderer's vertex at the start index lit at the point, and the count less one after it
+    // given its colour.
+    void computeLighting(const common::CVector3i &world_position,
+                         const std::optional<common::CVector3i> &surface_normal,
+                         std::size_t start_vertex_index, std::size_t vertex_count);
+    // Whether what is drawn is lit by the quick light's direction and ambient level alone, as
+    // the front end's and the panels' models are, rather than by the camera's spatial lights.
+    void setQuickLighting(bool quick_lighting);
+    [[nodiscard]] bool isQuickLighting() const;
+    // Whether what is drawn is lit as though it had no normals, by the lights' levels alone.
+    void setDisableDirectionalLighting(bool disable);
+    // The omni lights reaching what was last lit, and their colour over it.
+    [[nodiscard]] std::span<const C3DSLight *const> getLitOmniLights() const;
+    [[nodiscard]] const CColor3i &getOmniTint() const;
     // The renderer's vertex at the index lit by the omni lights at the point offset from the
     // place, grey without any.
     void computeVertexOmniLighting(const common::CVector3f &vertex_position,
@@ -161,8 +204,9 @@ public:
     // Puts each vertex into the renderer's buffer in eye space and on the screen, and turns face
     // capture off when every one is in view, then marks the screen box they reach.
     void rotateVerticies(std::span<const common::CVector3i> input_vertices);
-    // Gives the buffer's first vertex_count vertices their colour from the light direction, the
-    // ambient level and the flat colour, by the given normals or by the polygons' faces.
+    // Gives the buffer's first vertex_count vertices their colour, tinted by the flat colour, and
+    // their fog as their alpha: by the given normals turned into the world, or by the polygons'
+    // faces, or without normals when there are neither. The quick light needs normals.
     void lightVerticies(int vertex_count, std::span<const platform::SMRGLPrimitiveQuad> polygons,
                         std::span<const common::CVector3i> vertex_normals);
     // The same by a triangle list's faces; more than 4000 is fatal.
@@ -227,11 +271,14 @@ public:
     // radius straight down: the geometry's, or an actor's that rays meet and the set doesn't pass
     // by. What it meets is kept, with the way it faces and its ground type.
     float processCollisionTypes(const common::CVector3f &position, float radius) override;
-    [[nodiscard]] float rayVoxelHeightQuery(const common::CVector3f &position) const;
+    [[nodiscard]] float rayVoxelHeightQuery(const common::CVector3f &position);
     [[nodiscard]] bool testLineOcclusion(const common::CVector3f &start_pos,
-                                         const common::CVector3f &end_pos) const;
-    int testVoxelRaycast(common::CVector3f *start_pos, common::CVector3f *end_pos);
-    float raycast(common::CVector3f *ray_origin, common::CVector3f *ray_target);
+                                         const common::CVector3f &end_pos) override;
+    [[nodiscard]] bool testVoxelRaycast(const common::CVector3f &start_pos,
+                                        const common::CVector3f &end_pos) const override;
+    // How far along the ray, 0 to 1, it first meets the geometry or an actor, past 1 for nothing.
+    // The ray, where it met and what it met are kept.
+    float raycast(const common::CVector3f &start_pos, const common::CVector3f &end_pos) override;
     float iterativeRaycast(common::CVector3f *start_pos, common::CVector3f *direction);
     // Whether the swept cylinder meets the box, turned and placed, nearer than the nearest it had
     // met, which it then keeps.
@@ -258,9 +305,18 @@ public:
     [[nodiscard]] CDemonActor *getCollisionActor() const override;
     [[nodiscard]] const common::CVector3f &getCollisionNormal() const override;
     [[nodiscard]] int getCollisionGroundType() const override;
+    // The part and bone of the actor's skinned model the last collision met, SActorRayHit::kNone
+    // for none.
+    [[nodiscard]] int getCollisionPart() const override;
+    [[nodiscard]] int getCollisionBone() const override;
+    // Where the last raycast to meet something met it.
+    [[nodiscard]] const common::CVector3f &getImpactPosition() const override;
+    // The last raycast's ends.
+    [[nodiscard]] const common::CVector3f &getRayOrigin() const override;
+    [[nodiscard]] const common::CVector3f &getRayTarget() const override;
     [[nodiscard]] const common::CVector3f &getCameraPosition() const override;
     [[nodiscard]] CDemonActor *getProcessingActor() const override;
-    void setRayType(int ray_type);
+    void setRayType(ERayType ray_type) override;
     void setRayTypeLaser(int laser_type, int color_r, int color_g, int color_b);
     void notifyDamageListeners(const common::CVector3f &start, const common::CVector3f &end,
                                const SDamageInfo &damage_info) override;
@@ -295,7 +351,7 @@ public:
     // Each camera's score as the director last worked it out.
     [[nodiscard]] std::span<const float> getCameraScores() const;
     // Whether the actor stood outside every virtual director box at the last switch.
-    [[nodiscard]] bool wasLastSwitchAreaInvalid() const;
+    [[nodiscard]] bool wasLastSwitchAreaInvalid() const override;
     // The hero this machine plays, drawn first; null for none.
     void setLocalHero(CDemonActor *local_hero);
     // Lists the renderable actors to draw, nearest the camera first, the local hero before them
@@ -338,8 +394,8 @@ public:
     [[nodiscard]] std::span<CDemonActor *const> getRenderableActors() const;
     [[nodiscard]] std::span<CCharacter *const> getCharacters() const override;
     [[nodiscard]] std::span<CEnemy *const> getEnemies() const override;
-    [[nodiscard]] std::span<CWayPoint *const> getWaypoints() const;
-    [[nodiscard]] std::span<CDemonActor *const> getThreats() const;
+    [[nodiscard]] std::span<CWayPoint *const> getWaypoints() const override;
+    [[nodiscard]] std::span<CDemonActor *const> getThreats() const override;
     // As buildCollidableActorList last listed them.
     [[nodiscard]] std::span<CDemonActor *const> getCollidableActors() const;
     [[nodiscard]] std::span<const C3DSCamera> getCameras() const;
@@ -371,14 +427,39 @@ public:
     [[nodiscard]] std::span<const std::unique_ptr<CDemonLight>> getMasterLights() const;
 
 private:
-    void lightVertexColor(const common::CVector3i &surface_normal,
-                          platform::SRenderVertex &vertex) const;
+    // How lightVerticies lights: as the lights say, or white, as while setCameraView draws the
+    // actors into the backdrop.
+    enum class ELightingQuality : std::uint8_t { kNormal, kFull };
+    // When the spatial lights are next gathered: not until what is lit changes, for every light
+    // the camera sees, or for the lighting reference.
+    enum class ELightsDue : std::uint8_t { kNone, kAll, kForReference };
+    // The world point's colour in the vertex: by the quick light, or by the spatial lights.
+    void lightVertexColor(const common::CVector3i &world_position,
+                          const std::optional<common::CVector3i> &surface_normal,
+                          platform::SRenderVertex &vertex);
+    // The buffer's vertices' colours while the quality isn't normal.
+    void lightByQuality(std::span<platform::SRenderVertex> vertices);
+    // Each vertex lit at its world point without a normal, its alpha the fog.
+    void lightWithoutNormals(std::span<platform::SRenderVertex> vertices);
+    // Each vertex lit at its world point by its normal, its alpha the fog.
+    void lightByNormals(std::span<platform::SRenderVertex> vertices,
+                        std::span<const common::CVector3i> world_positions,
+                        std::span<const common::CVector3i> normals);
+    // The spatial lights whose light reaches what is lit, and the omni lights' colour over it.
+    void gatherVisibleLights();
+    // Whether the dynamic light or spotlight reaches what is lit, as the lights are due.
+    [[nodiscard]] bool isLitBy(CDemonLight &light) const;
+    void gatherGlobes();
+    // The lighting reference of the actor at its place and turn.
+    void setLightingParametersFor(CDemonActor &actor);
     // Each actor of the display list draws its background, opaque and tinted by its scale.
     void renderBackgroundActors(int layer_flag);
     // Fatal unless a camera is shown.
     void checkCameraSelected() const;
-    // The spotlights the camera sees, with their master lights.
-    void gatherSpotlights(std::size_t camera_index);
+    // The lights the camera sees: its spotlights, with their master lights, and its omni lights.
+    void gatherCameraLights(std::size_t camera_index);
+    // No camera's lights, nor those the last lit point was gathered for.
+    void forgetGatheredLights();
     // The display list from its far end, each renderable or transparent actor drawing that pass,
     // tinted by its scale, its bit for the pass kept while it drew something.
     void renderOpaqueActors();
@@ -404,10 +485,11 @@ private:
     // what the terrain block asks for, and the ambient sound.
     void loadExtensions(common::CTextScanner &scanner, std::string_view geometry_name);
     // How far along the ray from origin to target, up to max_t, it first meets an actor past
-    // min_t.
+    // min_t, which is kept with how it was met.
     [[nodiscard]] float raycastAgainstActors(float min_t, const common::CVector3f &ray_origin,
-                                             const common::CVector3f &ray_target,
-                                             float max_t) const;
+                                             const common::CVector3f &ray_target, float max_t);
+    // No actor met by the collision about to be looked for.
+    void forgetMetActor();
     void showMissingGeometryWarning();
     static void skipDeprecatedVirtualDirectorData(common::CTextScanner &scanner);
     int findVdirBoxRoot(int box_index);
@@ -489,15 +571,19 @@ private:
         // The original's collision flag, which enableCollision sets.
         bool characters_passed = false;
         bool skip_exact_collisions = false;
+        ERayType ray_type = ERayType::kBody;
+        common::CVector3f ray_origin;
+        common::CVector3f ray_target;
+        common::CVector3f impact_position;
         common::CVector3f collision_normal;
         int ground_type = 0;
         CDemonActor *collision_actor = nullptr;
+        int collision_part = SActorRayHit::kNone;
+        int collision_bone = SActorRayHit::kNone;
     };
     SRaytraceState ray_state_;
     // The states pushRaytraceState kept, the latest last.
-    // deferred: the ray's type and laser, the ray's ends and the distances and voxel point the
-    //   last cast found, and the part and bone it met, kept with each state, with
-    //   CDemonSet::setRayType, setRayTypeLaser, raycast and testVoxelRaycast
+    // deferred: the ray's laser kept with each state, with CDemonSet::setRayTypeLaser
     // nocedit 0x005715b0
     std::vector<SRaytraceState> ray_state_stack_;
     CDemonActor *processing_actor_ = nullptr;
@@ -535,6 +621,33 @@ private:
     bool corona_due_ = false;
     std::vector<SShownSpotlight> spotlights_;
     bool lights_on_ = true;
+    // The original's rendering_mode other than 0.
+    bool quick_lighting_ = false;
+    ELightingQuality lighting_quality_ = ELightingQuality::kNormal;
+    // While the backdrop's depths are taken, the actors are drawn black (the original's
+    // g_InMirrorRenderPass).
+    bool lighting_black_ = false;
+    // While the backdrop is drawn, each colour is over the light without the normal, so the
+    // backdrop's own lighting isn't taken twice.
+    bool directional_light_ratio_ = false;
+    bool disable_directional_lighting_ = false;
+    // The omni lights the shown camera sees, no more than kMaxOmniLights.
+    std::vector<const C3DSLight *> omni_lights_;
+    ELightsDue lights_due_ = ELightsDue::kNone;
+    SLightingReference lighting_reference_;
+    std::vector<CDemonLight *> dynamic_lights_;
+    std::vector<CDemonGlobe *> corona_globes_;
+    std::vector<CDemonGlobe *> queued_corona_globes_;
+    std::vector<CDemonGlobe *> visible_corona_globes_;
+    // The dynamic lights and shown spotlights that are on and reach what is lit, the omni lights
+    // and globes that reach it.
+    std::vector<CDemonLight *> lit_by_dynamic_lights_;
+    std::vector<CDemonLight *> lit_by_spotlights_;
+    std::vector<const C3DSLight *> lit_by_omni_lights_;
+    std::vector<CDemonGlobe *> lit_by_globes_;
+    // The omni lights' colour over what is lit, each channel 0xffff full, which the spatial
+    // lights' level is tinted by while an omni light reaches it.
+    CColor3i omni_tint_;
 };
 
 } // namespace nocturne::core

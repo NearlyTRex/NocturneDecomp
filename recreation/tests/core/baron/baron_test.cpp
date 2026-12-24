@@ -117,13 +117,27 @@ TEST(CBaron, TheFunctionsNotPortedYetQuit) {
     const NotPortedCalls calls = {
         {"setup", [&] { hero.setup(); }},
         {"process", [&] { hero.process(0.0F); }},
-        {"isGrabbable", [&] { static_cast<void>(hero.isGrabbable(nullptr)); }},
-        {"processDamage", [&] { hero.processDamage(nullptr); }},
         {"drawWeapon", [&] { hero.drawWeapon(0); }},
         {"isWeaponDrawn", [&] { static_cast<void>(hero.isWeaponDrawn()); }},
     };
-    EXPECT_EQ(calls.size(), 6U);
+    EXPECT_EQ(calls.size(), 4U);
     expectEachQuitsNotPorted("CBaron", calls);
+}
+
+TEST(CBaron, NothingHuntsTheBaron) {
+    CTestClasses classes;
+    CBaron hero(classes.get());
+    EXPECT_EQ(hero.isGrabbable(nullptr), 0);
+}
+
+TEST(CBaron, NothingHarmsTheBaron) {
+    CTestClasses classes;
+    CBaron hero(classes.get());
+    SDamageInfo damage;
+    damage.damage_amount = 1000.0F;
+    hero.processDamage(&damage);
+    EXPECT_EQ(damage.damage_amount, 0.0F);
+    EXPECT_EQ(hero.getHitPoints(), 100.0F);
 }
 
 TEST(CBaron, TheBaronIsLeftOutOfTheOpaquePass) {

@@ -90,6 +90,22 @@ TEST_F(CDemonRendererCaptureTest, TheNearestFirstModeDrawsTheNearestFirst) {
     EXPECT_EQ(geometry_clips_.size(), 3U);
 }
 
+// Kept in the other order, the faces still come out by depth either way.
+TEST_F(CDemonRendererCaptureTest, FacesKeptFarThenNearAreSortedToo) {
+    for (const bool nearest_first : {false, true}) {
+        geometry_clips_.clear();
+        demon_renderer_.setTextureCaptureMode(nearest_first);
+        demon_renderer_.renderTexturedPoly(triangle(4, 5, 6), kUntextured);
+        demon_renderer_.renderTexturedPoly(triangle(1, 2, 3), kUntextured);
+        demon_renderer_.processCapturedFaces();
+        if (nearest_first) {
+            EXPECT_THAT(geometry_clips_, ElementsAre(ElementsAre(1, 2, 3), ElementsAre(4, 5, 6)));
+        } else {
+            EXPECT_THAT(geometry_clips_, ElementsAre(ElementsAre(4, 5, 6), ElementsAre(1, 2, 3)));
+        }
+    }
+}
+
 // A new capture starts empty; faces of one depth keep their order.
 TEST_F(CDemonRendererCaptureTest, ANewCaptureStartsEmpty) {
     demon_renderer_.setTextureCaptureMode(false);

@@ -1,6 +1,8 @@
 #include "common/error/fatalerror.h"
 #include "engine/drender/demonrenderer.h"
 #include "engine/matrix/matrix.h"
+#include "engine/softwareedge.h"
+#include "platform/mrglheaderprimitive.h"
 #include "platform/mrglprimitivequad.h"
 #include "platform/projectedvertex.h"
 #include "platform/rendervertex.h"
@@ -12,12 +14,15 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <vector>
 
 namespace nocturne::engine {
 namespace {
 
 using platform::SMRGLPrimitiveQuad;
 using platform::SRenderVertex;
+using ::testing::ElementsAre;
+using ::testing::IsEmpty;
 using ::testing::StrEq;
 using ::testing::ThrowsMessage;
 
@@ -99,6 +104,41 @@ TEST_F(CDemonRendererCountTest, APolygonWhollyPastASideCountsNothing) {
         vertex_buffer_[corner].projected_vertex.screen_x = platform::SProjectedVertex::kClipLeft;
     }
     EXPECT_EQ(demon_renderer_.countVisiblePixelsPoly(cornersOneToThree(), rows_), 0);
+}
+
+// The polygon given its own rows, drawn through the clip, the rows it reaches recorded.
+class CDemonRendererCustomTest : public CDemonRendererCountTest {
+protected:
+    std::vector<int> drawRows(const platform::SMRGLHeaderPrimitive &prim) {
+        std::vector<int> drawn;
+        demon_renderer_.renderCustomScanline(
+            prim,
+            [&drawn](int y, const SSoftwareEdge &, const SSoftwareEdge &) { drawn.push_back(y); });
+        return drawn;
+    }
+
+    static platform::SMRGLHeaderPrimitive cornersOneToThreeOnly() {
+        return {.surface_normal = {}, .vertex_indices = {1, 2, 3}};
+    }
+};
+
+TEST_F(CDemonRendererCustomTest, ACustomPolygonIsClippedAndDrawnThroughTheCallersRows) {
+    clipped_ = {at(0, 0), at(8, 0), at(0, 8)};
+    EXPECT_THAT(drawRows(cornersOneToThreeOnly()), ElementsAre(0, 1, 2, 3, 4, 5, 6, 7));
+    EXPECT_THAT(geometry_clips_, ElementsAre(ElementsAre(1, 2, 3)));
+}
+
+TEST_F(CDemonRendererCustomTest, NoCustomPolygonIsDrawnFacingAwayInTheShadowPassOrClippedAway) {
+    clipped_ = {at(0, 0), at(8, 0), at(0, 8)};
+    platform::SMRGLHeaderPrimitive away = cornersOneToThreeOnly();
+    away.surface_normal = {.a = 1, .d = 1};
+    EXPECT_THAT(drawRows(away), IsEmpty());
+    demon_renderer_.setShadowPass(1);
+    EXPECT_THAT(drawRows(cornersOneToThreeOnly()), IsEmpty());
+    demon_renderer_.setShadowPass(0);
+    clipped_.pop_back();
+    EXPECT_THAT(drawRows(cornersOneToThreeOnly()), IsEmpty());
+    EXPECT_EQ(geometry_clips_.size(), 1U);
 }
 
 // 65536 over the scale, chopped.

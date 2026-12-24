@@ -1,5 +1,6 @@
 #pragma once
 
+#include "common/math/vector3f.h"
 #include "core/fwd.h"
 
 #include <cstdint>
@@ -28,6 +29,11 @@ struct SCollisionInfo {
     // The model a mesh is met as, if any.
     CDeformableModelInstance *deformable_model = nullptr;
     CKeyFramedModelInstance *keyframed_model = nullptr;
+};
+
+// A point tested against an actor's cylinder, in the actor's own space.
+struct SCollisionReturnInfo {
+    common::CVector3f position;
 };
 
 } // namespace nocturne::core

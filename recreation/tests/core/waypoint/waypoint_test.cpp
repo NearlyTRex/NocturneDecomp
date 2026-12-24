@@ -47,7 +47,9 @@ TEST(CWayPoint, PublicInterface) {
     static_assert(
         std::is_same_v<decltype(&CWayPoint::archive), void (CWayPoint::*)(CActorArchive &)>);
     static_assert(std::is_same_v<decltype(&CWayPoint::findNearestReachable),
-                                 CWayPoint *(CWayPoint::*)(CWayPoint *)>);
+                                 CWayPoint *(CWayPoint::*)(const common::CVector3f &)>);
+    static_assert(std::is_same_v<decltype(&CWayPoint::isReachable),
+                                 bool (CWayPoint::*)(const common::CVector3f &, bool)>);
 }
 
 TEST(CWayPoint, ItsRecordIsVersion2UnderCTriggerAndMissionsCanCreateOne) {

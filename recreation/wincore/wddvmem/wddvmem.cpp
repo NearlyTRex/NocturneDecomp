@@ -157,6 +157,8 @@ void CWddVMem::closeScreenDevice() {
 
 // A frame drawn on the back surface is shown as it is; otherwise the back buffer is. The render
 // log's present trace and frame rate are the enhanced game's.
+// dropped: videoRestore, which restored DirectDraw surfaces a lock found lost; the platform's
+//   display presents from memory and loses nothing
 // nocedit 0x005eda20
 // bw2 0x00589560
 void CWddVMem::swapBuffers() {

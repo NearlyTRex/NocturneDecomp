@@ -43,7 +43,8 @@ constexpr int kFixedShift = 16;
 } // namespace
 
 // Over the sound the pause menu holds, a change that reopens the output loses the held sounds,
-// which the menu starts again where they were as it closes.
+// which the menu starts again where they were as it closes. The page is the enhanced Sound
+// Options, with its Movie Vol line (the decomp's NOCTURNE_AUTHENTIC_MENU).
 // nocedit 0x00511e50
 void CMenu::configureSoundOptions() {
     owners_.game.saveClockTime();

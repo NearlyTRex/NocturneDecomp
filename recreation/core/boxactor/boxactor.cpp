@@ -16,6 +16,7 @@
 #include "core/charactr/damageinfo.h"
 #include "core/dmodel/keyframedmodel.h"
 #include "core/dmodel/keyframedmodelinstance.h"
+#include "core/set/demonset.h"
 #include "engine/drender/demonrenderer.h"
 #include "sound/sndmain/sampleinfo.h"
 #include "sound/sndmain/sfxplayer.h"
@@ -359,9 +360,8 @@ int CBoxActor::renderOpaque(const SActorRenderOwners &owners) {
     return static_cast<int>(renderModelIfBoxVisible(model_, anim_frame_, owners));
 }
 
-// With the transparent actors, a box with a model is drawn at its frame, fully opaque.
-// deferred: lighting without the directional light while dont_use_normals is set, with
-//   CDemonSet's disable_directional_lighting and the lighting lightVerticies does under it
+// With the transparent actors, a box with a model is drawn at its frame, fully opaque, lit
+// without its normals while it is set not to use them.
 // deferred: bw3's fade, its alpha as far through the fade as its timer is, with BW3's fade_timer,
 //   fade_time and fade_alpha fields
 // nocedit 0x00421ef0
@@ -372,7 +372,14 @@ int CBoxActor::renderTransparent(const SActorRenderOwners &owners) {
         return 0;
     }
     static_cast<void>(owners.renderer.setRenderAlpha(kOpaqueAlpha));
-    return static_cast<int>(renderModelIfBoxVisible(model_, anim_frame_, owners));
+    if (dont_use_normals_) {
+        owners.set.setDisableDirectionalLighting(true);
+    }
+    const bool drawn = renderModelIfBoxVisible(model_, anim_frame_, owners);
+    if (dont_use_normals_) {
+        owners.set.setDisableDirectionalLighting(false);
+    }
+    return static_cast<int>(drawn);
 }
 
 // nocedit 0x00422330

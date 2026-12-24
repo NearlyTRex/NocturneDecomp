@@ -7,6 +7,7 @@
 #include <memory>
 #include <span>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace nocturne::core {
@@ -25,7 +26,8 @@ public:
     // Each piece made again from its file.
     void load();
     void reset();
-    void add(char *filename);
+    // A piece to be loaded from the file, after any listed; it is made with the next load.
+    void add(std::string_view filename);
     void setup(const common::CVector3f &position, const common::CVector3f &euler,
                CDeformableModelInstance *model_ptr);
     void process(const common::CVector3f &position, const common::CVector3f &euler,

@@ -38,7 +38,13 @@ public:
 
 private:
     static std::unique_ptr<CDemonActor> create(CActor &classes);
+    // Its motion as its walk goes.
+    void walkAsScripted();
+    // Its motion in the state of the name, or one of those numbered after it, NAME_1 on, at
+    // random; false when it has none.
+    bool playOneOf(std::string_view state_name);
 
+    CActor &classes_;
     // Kept at the NPC, for those heading to it to find their way by.
     CPathMap path_map_;
     bool shootable_ = false;

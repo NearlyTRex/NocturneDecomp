@@ -21,6 +21,8 @@ public:
     // where there's none.
     [[nodiscard]] virtual int
     getVoxelHeightAtVoxelCoords(const common::CVector3i &voxel_coords) const = 0;
+    // Whether the voxel is solid; none outside the grid is.
+    [[nodiscard]] virtual bool testVoxelAtCoords(const common::CVector3i &voxel_coords) const = 0;
 };
 
 } // namespace nocturne::core

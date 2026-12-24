@@ -9,6 +9,8 @@
 
 namespace nocturne::support {
 
+// dropped: CCodec::ctor, which only set the base's vtable; the class has no CCodec base, and the
+//   language would run a base's constructor by itself
 // nocedit 0x0043f490
 CLZWDecompress::CLZWDecompress(int buffer_size, int initial_bits)
     : buffer_size_(buffer_size), num_bits_(initial_bits) {}

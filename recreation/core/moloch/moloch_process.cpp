@@ -44,27 +44,31 @@ constexpr double kNearLeader = 6.0;
 // Unless the game holds him, the frame is his: his motion plays on, the game steers him when it
 // controls him, and on the ground he stands, walks or backs up as his controls say, turning two
 // full turns a second, a third of that while the letterbox is up, and draw starts a morph. He
-// falls, moved by his motion, what pushed him and his velocity. His gestures follow. Out of a
-// morph, the event condition for leaving his form starts one; in one, it plays on.
+// falls, moved by his motion, what pushed him and his velocity. On a walk he is given he stands or
+// walks as it goes in place of his AI and controls, walking where it runs, and stands with no
+// way, noting it on the console. His gestures follow. Out of a morph, the event condition for
+// leaving his form starts one; in one, it plays on.
 // The original also asks his death state, and drops the answer.
-// deferred: the invincibility left after a hit running down, with CHero::isInvulnerable and
-//   CHero::kill
-// deferred: the walk toward a walk or door target, standing or walking as it goes, and saying he
-//   is confused when it finds no path, with CCharacter::processWalking, which setWalkTarget and
-//   setDoorTarget start
 // deferred: while held, turning toward his grabber at half a turn a second, pulled to it at his
 //   root, standing when it lets go and pushing off on fire, with CCharacter::attractActorToward
 //   and CDeformableModelInstance::getBoneCachedModelPosition
 // deferred: a player's fire interacting with an actor, a door, someone to talk to or a lever near
 //   him, which the original never does (the decomp's hero_interact.h
-//   nocturne_hero_fire_interact), with CHero::tryInteract, tryOpenNearbyDoor,
-//   tryTalkToNearbyCharacter and tryPullLever
+//   nocturne_hero_fire_interact, NOCTURNE_AUTHENTIC_HERO_ACTIONS), with CHero::tryInteract,
+//   tryOpenNearbyDoor, tryTalkToNearbyCharacter and tryPullLever
 // deferred: a player's fire with nothing to interact with attacking in demon form, alternating
 //   PUNCH and OVERHEADSMASH from the stand with the hit landing at a fixed frame from either hand
 //   bone, and morphs held off while attacking (the decomp's nocturne_moloch_fire, _attack_hit and
-//   _is_attacking), with CHero::tryInteract
+//   _is_attacking, NOCTURNE_AUTHENTIC_HERO_ACTIONS), with CHero::tryInteract
+// deferred: a player's Moloch's per-frame hero additions, the death check, health items and
+//   regeneration (the decomp's hero_frame.h nocturne_hero_frame,
+//   NOCTURNE_AUTHENTIC_HERO_ACTIONS), with the heroes' per-frame update
+// deferred: breaking out of a grab on the Stranger's 1.5 second timer, through
+//   CHero::releaseFromGrab with GETGRABBED and ESCAPEGRAB or PUSHOFF (the decomp's hero_grab.h
+//   nocturne_hero_grab_escape, NOCTURNE_AUTHENTIC_HERO_ACTIONS), with the held branch above
 // deferred: the morph made ready between the forms once they swap, with
 //   CMorph::setupModelFromDeformable and CMorph::getReady
+// dropped: getBoneTransform, its copy of the other form's pose went to a local nothing reads
 // deferred: BW1's and BW2's turn rate by character, in a cutscene and as a ghost, and a spectral
 //   character's velocity dropped, with BW's characters
 // nocedit 0x00528d20
@@ -75,6 +79,7 @@ void CMoloch::process(float delta_time) {
     if (getAiTask() == EHeroTask::kSuspend || !processCharacter(delta_time)) {
         return;
     }
+    passInvincibility(delta_time);
     CDeformableModelInstance &model = getModel();
     model.setAccumulatedRootMotion({});
     advanceMotion(delta_time);
@@ -82,11 +87,16 @@ void CMoloch::process(float delta_time) {
     if (classes_.getGame().letterbox_mode != ELetterbox::Off) {
         turn_speed = (CExtendedFloat(turn_speed) * CExtendedFloat(kLetterboxTurnShare)).toFloat();
     }
-    if (getControlType() == EHeroControlType::kAi) {
-        processAI(delta_time);
-    }
-    if (model.getCurrentMotion().state_index <= kBackUpState && isOnGround()) {
-        moveByControls(turn_speed);
+    setWalkSteps(model.getAccumulatedRootMotion().z, turn_speed);
+    if (processWalking(delta_time) != 0) {
+        walkAsScripted();
+    } else {
+        if (getControlType() == EHeroControlType::kAi) {
+            processAI(delta_time);
+        }
+        if (model.getCurrentMotion().state_index <= kBackUpState && isOnGround()) {
+            moveByControls(turn_speed);
+        }
     }
     if (getGrabber() != nullptr) {
         quitNotPorted("CMoloch", "being dragged");
@@ -106,6 +116,15 @@ void CMoloch::advanceMotion(float delta_time) {
     float remaining = delta_time;
     while (0.0F < remaining) {
         static_cast<void>(processMotion(getModel().advance(remaining)));
+    }
+}
+
+void CMoloch::walkAsScripted() {
+    const EWalkState walk_state = getWalkState();
+    const bool walking = walk_state == EWalkState::kWalking || walk_state == EWalkState::kRunning;
+    getModel().setDesiredState(walking ? kWalkState : kStandState, true);
+    if (walk_state == EWalkState::kNoPath) {
+        noteLostWalk();
     }
 }
 
@@ -155,10 +174,12 @@ void CMoloch::moveForFrame(float delta_time) {
 // Only following does anything: more than 6 units from the leading hero he walks the leader's
 // path map toward him, never running; nearer, he moves out of his way while his weapon is away.
 // The original also turns a head angle toward the leader that nothing reads.
-// deferred: the netplay leader the simulation picks, with CNetGame
-// deferred: walking, or running too, as moving out of his way says, with CCharacter::walkToPoint
+// deferred: the netplay leader the simulation picks, the first targetable hero (the decomp's
+//   nocturne_net_sim_leader_hero, NOCTURNE_AUTHENTIC_NETPLAY), with CNetGame
+// deferred: walking, or running too, as moving out of his way says, with
+//   CCharacter::moveOutOfHeroWay's walk aside
 // deferred: steering a quarter toward any turn moving out of his way leaves, with
-//   CCharacter::walkToPoint
+//   CCharacter::moveOutOfHeroWay's walk aside
 // unverified: BW1 and BW2 hold 1/pi as a float, nocedit as a double; which lands nearer the exact
 //   steering, with the machine-code oracle
 // nocedit 0x005293b0

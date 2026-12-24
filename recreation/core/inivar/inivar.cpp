@@ -243,12 +243,16 @@ void writePodSettings(engine::CIniFile &file, const engine::SPodSettings &settin
 // The renderer DLL and AGP texturing the original also read have no reader in the game now, so
 // their lines are left as they are; retail has no Editor section. The window opens at the
 // resolution the game will run at, as the decomp's menu resolution change has it, on the
-// enhanced game's display, in its window mode and upscaler. The pad's tuning is the decomp's
+// enhanced game's display, in its window mode and upscaler (the decomp's
+// NOCTURNE_AUTHENTIC_MENU). The map's key and zoom are read with the controls in readIniControls
+// (the decomp's NOCTURNE_AUTHENTIC_AUTOMAP). The pad's tuning is the decomp's
 // (pad_tuning.h), as is the mouse capture (mouse_capture.h). The language, which picks the packages' translations, is the enhanced game's,
 // as are the checks on the pods. The controls wait for readIniControls, since their defaults
 // are the packages', which aren't loaded yet. A game whose folder ships no ini, as Blair Witch's
 // empty SYSTEM, is given an empty one, so it starts from the defaults the reads give; only one
-// that can't be made writable is fatal.
+// that can't be made writable is fatal (the decomp's NOCTURNE_AUTHENTIC_MISSING_INI).
+// deferred: F8's logging and F7's frame rate overlay settings read from [Debug], with the
+//   logging switch and the overlay (the decomp's NOCTURNE_AUTHENTIC_HOTKEYS)
 // deferred: BW1's and BW2's puzzleDifficultyMode and combatDifficultyMode read into the game's
 //   difficulties, with each game's own ini file
 // deferred: an ini that isn't there written from the settings its game's installer copied, not
@@ -285,6 +289,7 @@ void readIniControls(engine::CIni &ini, const SIniDataOwners &owners) {
     readControls(file, owners.game);
 }
 
+// The map's key and zoom are written with the controls (the decomp's NOCTURNE_AUTHENTIC_AUTOMAP).
 // deferred: BW1's and BW2's puzzleDifficultyMode and combatDifficultyMode written from the
 //   game's difficulties, with each game's own ini file
 // nocedit 0x004fc510

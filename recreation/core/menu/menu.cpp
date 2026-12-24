@@ -106,7 +106,8 @@ bool CMenu::getMenuLeftRightPressed() const {
 
 // The original built the text in a 256-byte buffer, which a long translation overran. The image
 // fills the screen as its fit says, plain enough that the games stretch it; its lines go where
-// the picture puts their rows.
+// the picture puts their rows, as the enhanced test pattern centres them (the decomp's
+// NOCTURNE_AUTHENTIC_MENU).
 // nocedit 0x00510a50
 void CMenu::showCalibrationTestPattern(engine::CAlphaBitmap &bitmap,
                                        std::string_view message_text) {
@@ -143,8 +144,10 @@ void CMenu::showCalibrationTest() {
 
 // The original also measured each item, which nothing read, and the editor's drew two lines
 // naming its build at the top. The rows are the layout's, drawn where and as large as the screen
-// shows them. A row wider than the room to the layout's right edge, as a long device name makes
-// one beside a menu on the right, is shortened to end in "..."; its line's list shows it whole.
+// shows them, as the enhanced menu's one renderer draws them (the decomp's
+// NOCTURNE_AUTHENTIC_MENU). A row wider than the room to the layout's right edge, as a long
+// device name makes one beside a menu on the right, is shortened to end in "..."; its line's list
+// shows it whole.
 // A game's menus centred each line and drew a copy under it, as BW2's, or put a title in a font
 // of its own and a list without one at points of its own, as BW3's, where its packages say.
 // bw3 0x004e7860

@@ -11,7 +11,9 @@
 #include "core/actor/demonactor.h"
 #include "core/actor/demonactortype.h"
 #include "core/actor/groundtype.h"
+#include "core/actor/meleeattacktypes.h"
 #include "core/box/boundingbox3d.h"
+#include "core/flies/flies.h"
 #include "core/game/game.h"
 #include "core/platfrm/platform.h"
 #include "tests/mocks/common/vector3fequal.h"
@@ -22,19 +24,24 @@
 #include "tests/mocks/core/mockactorsounds.h"
 #include "tests/mocks/core/mockdeformablemodels.h"
 #include "tests/mocks/core/mockeventconditions.h"
+#include "tests/mocks/core/mockfireeffects.h"
+#include "tests/mocks/core/mockgoreeffects.h"
 #include "tests/mocks/core/mockkeyframedmodels.h"
 #include "tests/mocks/core/renderownersstandin.h"
 #include "tests/mocks/core/testactor.h"
+#include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/engine/mockgameclock.h"
 #include "tests/mocks/sound/mocksfxplayer.h"
 
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
+#include <array>
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
 #include <functional>
+#include <limits>
 #include <numbers>
 #include <optional>
 #include <string>
@@ -185,10 +192,11 @@ TEST(CDemonActor, PublicInterface) {
     static_assert(
         std::is_same_v<decltype(&CDemonActor::getWorldBoundingBox),
                        CBoundingBox3D (CDemonActor::*)(const SCollisionInfo &, ECollisionType)>);
-    static_assert(std::is_same_v<decltype(&CDemonActor::rayIntersect),
-                                 float (CDemonActor::*)(common::CVector3f *, common::CVector3f *,
-                                                        SActorRayHit *, SCollisionInfo *, int,
-                                                        CBoundingBox3D *)>);
+    static_assert(
+        std::is_same_v<decltype(&CDemonActor::rayIntersect),
+                       std::optional<SActorRayHit> (CDemonActor::*)(
+                           const common::CVector3f &, const common::CVector3f &,
+                           const CBoundingBox3D &, const SCollisionInfo &, ECollisionType, bool)>);
     static_assert(
         std::is_same_v<decltype(&CDemonActor::load),
                        void (CDemonActor::*)(common::CTextScanner &, const SActorArchiveOwners &)>);
@@ -244,8 +252,11 @@ protected:
     CFakeActorMission actor_mission_;
     ::testing::NiceMock<sound::MockSfxPlayer> actor_sfx_;
     ::testing::NiceMock<MockActorSounds> actor_sounds_;
-    CActor classes_{game_,      crt_,           models_,    keyframed_models_, actor_events_,
-                    actor_set_, actor_mission_, actor_sfx_, actor_sounds_};
+    ::testing::NiceMock<MockFireEffects> fire_effects_;
+    ::testing::NiceMock<MockGoreEffects> gore_effects_;
+    CActor classes_{game_,         crt_,          models_,        keyframed_models_,
+                    actor_events_, actor_set_,    actor_mission_, actor_sfx_,
+                    actor_sounds_, fire_effects_, gore_effects_,  game_parts_.getConsole()};
     ::testing::NiceMock<MockActorLookup> actors_;
     const SActorArchiveOwners owners_{
         .actor_classes = classes_, .actors = actors_, .crt_random = crt_};
@@ -311,9 +322,22 @@ TEST_F(CDemonActorSoundTest, AnActorGoingUnbindsItsSounds) {
     actor.reset();
 }
 
+TEST_F(CDemonActorSoundTest, TheFireEffectsForgetAnActorAsItGoes) {
+    std::optional<CTestActor> actor(std::in_place, kTestLeafType, classes_);
+    const CDemonActor *gone = &*actor;
+    EXPECT_CALL(fire_effects_, forgetActor(::testing::Ref(*gone)));
+    actor.reset();
+}
+
+TEST(CDemonActor, BulletsLeaveNoHolesInOneUnlessItsClassSaysSo) {
+    CTestActor actor(kTestLeafType);
+    EXPECT_EQ(actor.allowBulletHoles(), 0);
+}
+
 // Its class's constructor isn't ported, so it can't have played any.
 TEST_F(CDemonActorSoundTest, AnActorMadeWithoutTheClassesUnbindsNothing) {
     EXPECT_CALL(actor_sounds_, unbindActorSounds).Times(0);
+    EXPECT_CALL(fire_effects_, forgetActor).Times(0);
     {
         const CTestActor actor(kTestLeafType);
     }
@@ -414,6 +438,70 @@ TEST(CDemonActor, ALocalPointIsTurnedAsLastUpdatedThenMovedToTheActor) {
     EXPECT_EQ(world.y, turned.y + 2.0F);
     EXPECT_EQ(world.z, turned.z + 3.0F);
     EXPECT_NEAR(std::abs(turned.y), 1.0F, 1e-6F);
+}
+
+// An actor met as a cylinder 2 across, from 1 to 3 up, unless the test says otherwise.
+class CCylinderActor : public CTestActor {
+public:
+    CCylinderActor() : CTestActor(kTestLeafType) {
+        collision_type = ECollisionType::kCylinder;
+    }
+
+    ECollisionType getCollisionType(SCollisionInfo *collision_info) override {
+        collision_info->cylinder_bottom_y = 1.0F;
+        collision_info->cylinder_top_y = 3.0F;
+        collision_info->cylinder_radius = 2.0F;
+        return collision_type;
+    }
+
+    int test(common::CVector3f point, float tolerance) {
+        SCollisionReturnInfo info{.position = point};
+        return testCylinderCollision(&info, tolerance);
+    }
+};
+
+// Tolerance widens the cylinder each way, and its edges are inside.
+TEST(CDemonActor, APointWithinReachOfItsCylinderIsInside) {
+    CCylinderActor actor;
+    EXPECT_EQ(actor.test({.x = 2.5F, .y = 0.5F}, 0.5F), 1);
+    EXPECT_EQ(actor.test({.y = 3.5F, .z = -2.5F}, 0.5F), 1);
+    EXPECT_EQ(actor.test({.x = 1.5F, .y = 2.0F, .z = 1.5F}, 0.5F), 1);
+}
+
+TEST(CDemonActor, APointBelowAboveOrBesideItsCylinderIsOutside) {
+    CCylinderActor actor;
+    EXPECT_EQ(actor.test({.y = 0.4F}, 0.5F), 0);
+    EXPECT_EQ(actor.test({.y = 3.6F}, 0.5F), 0);
+    EXPECT_EQ(actor.test({.x = 2.0F, .y = 2.0F, .z = 1.6F}, 0.5F), 0);
+    EXPECT_EQ(actor.test({.y = std::numeric_limits<float>::quiet_NaN()}, 0.5F), 0);
+}
+
+TEST(CDemonActor, AnActorNotMetAsACylinderHasNoInside) {
+    CCylinderActor actor;
+    actor.collision_type = ECollisionType::kMesh;
+    EXPECT_EQ(actor.test({.y = 2.0F}, 0.5F), 0);
+}
+
+TEST(CDemonActor, ALineMeetsAnActorsCylinderWhereItEntersIt) {
+    CCylinderActor actor;
+    common::CVector3f outside{.x = 6.0F, .y = 2.0F};
+    common::CVector3f within{.x = -2.0F, .y = 2.0F};
+    common::CVector3f met;
+    EXPECT_EQ(actor.testLineIntersection(&outside, &within, &met), 1);
+    EXPECT_TRUE(common::isSameVector(met, {.x = 2.0F, .y = 2.0F}));
+    EXPECT_EQ(actor.testLineIntersection(&outside, &within, nullptr), 1);
+}
+
+TEST(CDemonActor, ALineMissesAnActorBesideItOrNotMetAsACylinder) {
+    CCylinderActor actor;
+    common::CVector3f outside{.x = 6.0F, .y = 2.0F};
+    common::CVector3f beside{.x = 6.0F, .y = 2.0F, .z = 4.0F};
+    common::CVector3f within{.y = 2.0F};
+    common::CVector3f met;
+    EXPECT_EQ(actor.testLineIntersection(&outside, &beside, &met), 0);
+    actor.collision_type = ECollisionType::kMesh;
+    EXPECT_EQ(actor.testLineIntersection(&outside, &within, &met), 0);
+    EXPECT_TRUE(common::isSameVector(met, {}));
 }
 
 TEST(CDemonActor, AWorldPointIsMovedFromTheActorThenTurnedBack) {
@@ -658,47 +746,119 @@ TEST(CDemonActor, AnActorOfItsOwnIsNeverInMotion) {
     EXPECT_EQ(actor.isInMotion(), 0);
 }
 
+// The attacks a hero can make with an actor of the given size, its box's corner at the origin.
+int attacksWithActorOfSize(float width, float height, float length) {
+    CTestActor actor(kTestLeafType);
+    actor.bounds = CBoundingBox3D{.min = {}, .max = {.x = width, .y = height, .z = length}};
+    return actor.getAllowedMeleeAttackTypes();
+}
+
+TEST(CDemonActor, AnActorTwoToSixUnitsLongAndUnderAUnitAcrossIsSwung) {
+    EXPECT_EQ(attacksWithActorOfSize(0.5F, 0.5F, 4.0F), kSwingAttack);
+    EXPECT_EQ(attacksWithActorOfSize(0.9F, 0.9F, 5.9F), kSwingAttack);
+}
+
+TEST(CDemonActor, AnActorOneToTwoUnitsLongAndUnderAUnitAcrossIsHeldOut) {
+    EXPECT_EQ(attacksWithActorOfSize(0.5F, 0.5F, 1.5F), kHeldOutAttack);
+    EXPECT_EQ(attacksWithActorOfSize(0.5F, 0.8F, 1.1F), kHeldOutAttack);
+}
+
+// Exactly 2 is neither swung nor held out; 1 and 6 likewise fall outside.
+TEST(CDemonActor, AnActorAtTheEdgeOfALengthIsNeither) {
+    EXPECT_EQ(attacksWithActorOfSize(0.5F, 0.5F, 2.0F), 0);
+    EXPECT_EQ(attacksWithActorOfSize(0.5F, 0.5F, 1.0F), 0);
+    EXPECT_EQ(attacksWithActorOfSize(0.5F, 0.5F, 6.0F), 0);
+}
+
+TEST(CDemonActor, AnActorAUnitAcrossOrNotLongestAlongZCantBeAttackedWith) {
+    EXPECT_EQ(attacksWithActorOfSize(1.0F, 0.5F, 4.0F), 0);
+    EXPECT_EQ(attacksWithActorOfSize(0.5F, 1.0F, 4.0F), 0);
+    EXPECT_EQ(attacksWithActorOfSize(0.5F, 0.5F, 0.5F), 0);
+    EXPECT_EQ(attacksWithActorOfSize(0.8F, 0.5F, 0.6F), 0);
+    EXPECT_EQ(attacksWithActorOfSize(0.5F, 0.8F, 0.6F), 0);
+}
+
+// The original's comparisons all fail for a NaN extent.
+TEST(CDemonActor, AnActorOfNoSizeAtAllCantBeAttackedWith) {
+    const float nan = std::numeric_limits<float>::quiet_NaN();
+    EXPECT_EQ(attacksWithActorOfSize(nan, 0.5F, 4.0F), 0);
+    EXPECT_EQ(attacksWithActorOfSize(0.5F, nan, 4.0F), 0);
+    EXPECT_EQ(attacksWithActorOfSize(0.5F, 0.5F, nan), 0);
+}
+
+TEST(CDemonActor, AnActorWithNoShapeIsTooBigToAttackWith) {
+    CTestActor actor(kTestLeafType);
+    EXPECT_EQ(actor.getAllowedMeleeAttackTypes(), 0);
+}
+
+// Picked up, dropped and picked up again, an actor of its own is carried by no one throughout.
+TEST(CDemonActor, AnActorOfItsOwnIsNeverCarried) {
+    CTestActor actor(kTestLeafType);
+    CTestActor carrier(kTestLeafType);
+    common::CVector3f velocity{.x = 1.0F, .y = 2.0F, .z = 3.0F};
+    const common::CVector3f was = actor.getLocation().position;
+    actor.pickup(&carrier);
+    actor.onPickup(&carrier);
+    EXPECT_EQ(actor.getCarrier(), nullptr);
+    actor.onDropped(&velocity);
+    EXPECT_EQ(actor.getCarrier(), nullptr);
+    EXPECT_TRUE(common::isSameVector(actor.getLocation().position, was));
+}
+
+TEST(CDemonActor, AnActorHasNoPointsToAimAtOfItsOwn) {
+    CTestActor actor(kTestLeafType);
+    std::array<common::CVector3f, 10> points{};
+    EXPECT_EQ(actor.getTargetPoints(points.data()), 0);
+}
+
+TEST(CDemonActor, FliesComeToAnActorThatHasNone) {
+    CTestClasses classes;
+    CTestActor actor(kTestLeafType, classes.get());
+    EXPECT_CALL(classes.getGoreEffects(), spawnFliesOnActor(::testing::Ref(actor), 50, 25.0F));
+    actor.spawnFlies(50, 25.0F);
+    CFlies flies(classes.get());
+    flies.gatherAbout(actor, 50, 25.0F);
+    classes.getSet().setActors({&actor, &flies});
+    actor.spawnFlies(50, 25.0F);
+}
+
+TEST(CDemonActor, ABlowWithAnActorCutsForFive) {
+    CTestActor actor(kTestLeafType);
+    SDamageInfo blow;
+    actor.fillAttackDamageInfo(0, &blow, nullptr);
+    EXPECT_EQ(blow.damage_amount, 5.0F);
+    EXPECT_EQ(blow.damage_type, EDamageType::kAttackBlade);
+    EXPECT_EQ(blow.dismember_prob, 0.2F);
+    EXPECT_EQ(blow.gore_multiplier, 0.4F);
+    EXPECT_EQ(blow.attacker, &actor);
+    EXPECT_EQ(blow.wielder, nullptr);
+}
+
 // Each quits, naming itself, until its function is ported.
 TEST(CDemonActor, TheFunctionsNotPortedYetQuit) {
     CTestActor actor(kTestLeafType);
     const std::vector<std::pair<std::string_view, std::function<void()>>> calls = {
         {"getBlockVirtualDirectorFlag",
          [&] { static_cast<void>(actor.getBlockVirtualDirectorFlag()); }},
-        {"allowBulletHoles", [&] { static_cast<void>(actor.allowBulletHoles()); }},
-        {"getTargetPoints", [&] { static_cast<void>(actor.getTargetPoints(nullptr)); }},
         {"renderTargetPoints", [&] { actor.renderTargetPoints(); }},
         {"evaluateTriggerCondition",
          [&] { static_cast<void>(actor.evaluateTriggerCondition(nullptr, nullptr)); }},
         {"processActionButton", [&] { static_cast<void>(actor.processActionButton()); }},
-        {"onPickup", [&] { actor.onPickup(nullptr); }},
-        {"getAllowedMeleeAttackTypes",
-         [&] { static_cast<void>(actor.getAllowedMeleeAttackTypes()); }},
         {"processMeleeHit", [&] { static_cast<void>(actor.processMeleeHit(0)); }},
-        {"fillAttackDamageInfo", [&] { actor.fillAttackDamageInfo(0, nullptr, nullptr); }},
         {"playAttackHitEffects", [&] { actor.playAttackHitEffects(0, nullptr, nullptr); }},
-        {"pickup", [&] { actor.pickup(nullptr); }},
-        {"onDropped", [&] { actor.onDropped(nullptr); }},
         {"drop", [&] { actor.drop(nullptr, nullptr); }},
-        {"getCarrier", [&] { static_cast<void>(actor.getCarrier()); }},
         {"getInteractionInfo", [&] { actor.getInteractionInfo(nullptr); }},
         {"startInteraction", [&] { static_cast<void>(actor.startInteraction(nullptr)); }},
         {"updateInteraction",
          [&] { static_cast<void>(actor.updateInteraction(nullptr, nullptr)); }},
         {"stopInteraction", [&] { actor.stopInteraction(nullptr); }},
-        {"spawnFlies", [&] { actor.spawnFlies(0, 0.0F); }},
-        {"testCylinderCollision",
-         [&] { static_cast<void>(actor.testCylinderCollision(nullptr, 0.0F)); }},
-        {"testLineIntersection",
-         [&] { static_cast<void>(actor.testLineIntersection(nullptr, nullptr, nullptr)); }},
         {"onLaserHit", [&] { actor.onLaserHit(nullptr); }},
-        {"customRayIntersect",
-         [&] { static_cast<void>(actor.customRayIntersect(nullptr, nullptr, nullptr)); }},
         {"customIntersectCylinderXZ", [&] { actor.customIntersectCylinderXZ(nullptr); }},
         {"customGetFloorHeight",
          [&] { static_cast<void>(actor.customGetFloorHeight(nullptr, 0.0F, nullptr)); }},
         {"calculateChecksum", [&] { actor.calculateChecksum(nullptr); }},
     };
-    EXPECT_EQ(calls.size(), 27U);
+    EXPECT_EQ(calls.size(), 15U);
     for (const auto &[name, call] : calls) {
         EXPECT_THAT(call, ThrowsMessage<common::CFatalError>(
                               StrEq("CDemonActor::" + std::string(name) + " is not ported yet")));

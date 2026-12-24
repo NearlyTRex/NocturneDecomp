@@ -58,6 +58,7 @@ float distance(const common::CVector3f &a, const common::CVector3f &b) {
 CCloth::CCloth(const engine::CDosIo &dosio, IKeyFramedModels &models)
     : dosio_(dosio), models_(models), model_(dosio) {}
 
+// dropped: free, the vectors free the order buffer they hold
 // nocedit 0x00438c00
 // bw1 0x0043e620
 // bw2 0x005ade00
@@ -144,6 +145,7 @@ void CCloth::load(std::string_view filename) {
 }
 
 // A point for each of the model's vertices, keeping those it had.
+// dropped: free, assigning vertex_order_ replaces the order buffer it held
 // nocedit 0x00438c50
 // bw1 0x0043e640
 // bw2 0x005ade20

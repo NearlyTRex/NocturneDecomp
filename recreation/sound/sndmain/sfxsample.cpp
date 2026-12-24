@@ -171,6 +171,8 @@ CSfxSample::CSfxSample() = default;
 // bw3 0x00553380
 CSfxSample::~CSfxSample() = default;
 
+// dropped: CMP3Decoder::dtor, resetting stream closes its decoder
+// dropped: CSfxSample::releaseSoundBuffer, which unlocked a locked buffer; nothing locks one
 // nocedit 0x005a62c0
 // bw1 0x00570020
 // bw2 0x0054d9b0

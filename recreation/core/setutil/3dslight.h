@@ -26,6 +26,8 @@ public:
     static constexpr int kMaxFilters = 32;
     // The light type of a spotlight, the lights master lights are made for.
     static constexpr int kSpotlightType = 0;
+    // The light type of an omni light, which lights the colour of what it reaches.
+    static constexpr int kOmniType = 1;
 
     C3DSLight();
 

@@ -22,6 +22,8 @@
 #include "tests/mocks/core/mockactorsounds.h"
 #include "tests/mocks/core/mockdeformablemodels.h"
 #include "tests/mocks/core/mockeventconditions.h"
+#include "tests/mocks/core/mockfireeffects.h"
+#include "tests/mocks/core/mockgoreeffects.h"
 #include "tests/mocks/core/mockkeyframedmodels.h"
 #include "tests/mocks/core/testactor.h"
 #include "tests/mocks/engine/mockgameclock.h"
@@ -90,8 +92,11 @@ protected:
     CFakeActorMission actor_mission_;
     ::testing::NiceMock<sound::MockSfxPlayer> actor_sfx_;
     ::testing::NiceMock<MockActorSounds> actor_sounds_;
-    CActor classes_{game_,      crt_,           models_,    keyframed_models_, actor_events_,
-                    actor_set_, actor_mission_, actor_sfx_, actor_sounds_};
+    ::testing::NiceMock<MockFireEffects> fire_effects_;
+    ::testing::NiceMock<MockGoreEffects> gore_effects_;
+    CActor classes_{game_,         crt_,          models_,        keyframed_models_,
+                    actor_events_, actor_set_,    actor_mission_, actor_sfx_,
+                    actor_sounds_, fire_effects_, gore_effects_,  game_parts_.getConsole()};
     ::testing::StrictMock<MockActorLookup> actors_;
     const SActorArchiveOwners owners_{
         .actor_classes = classes_, .actors = actors_, .crt_random = crt_};
@@ -220,6 +225,40 @@ TEST_F(CActorArchiveTest, AnActorIsFoundByTheMission) {
                    [&](CActorArchive &archive) { archive.archiveActor(actor, "carry actor"); }),
               "next");
     EXPECT_EQ(actor, &carried);
+}
+
+TEST_F(CActorArchiveTest, AMarkerInAnActorsPlaceIsReadWithoutTheMission) {
+    CTestActor carried(kTestOtherType);
+    CDemonActor *actor = &carried;
+    bool marked = false;
+    EXPECT_CALL(actors_, loadActor).Times(0);
+    EXPECT_EQ(read("\n ffffffff\t\t// victim\nnext",
+                   [&](CActorArchive &archive) {
+                       archive.archiveActorOrMarker(actor, marked, "victim");
+                   }),
+              "next");
+    EXPECT_EQ(actor, nullptr);
+    EXPECT_TRUE(marked);
+}
+
+// So is a marker without the end of its line, for the mission to be fatal over.
+TEST_F(CActorArchiveTest, AnActorWhereAMarkerMayBeIsReadByTheMission) {
+    CTestActor carried(kTestOtherType);
+    for (const std::string_view text : {"\"Crate\"\n", "ffffffff"}) {
+        CDemonActor *actor = nullptr;
+        bool marked = true;
+        EXPECT_CALL(actors_, loadActor(_, Ref(actor_), StrEq("victim")))
+            .WillOnce(
+                [&](const common::CTextScanner &scanner, const CDemonActor &, std::string_view) {
+                    EXPECT_EQ(scanner.getPosition(), 0U);
+                    return &carried;
+                });
+        read(text, [&](CActorArchive &archive) {
+            archive.archiveActorOrMarker(actor, marked, "victim");
+        });
+        EXPECT_EQ(actor, &carried);
+        EXPECT_FALSE(marked);
+    }
 }
 
 // A line opening the list, the count, a name to a line, and a line closing it.
@@ -442,6 +481,17 @@ TEST_F(CActorArchiveTest, AWrittenActorIsItsNameOrNone) {
                   archive.archiveActor(none, "");
               }),
               "\t\"Crate\"\t\t// carry actor\n\t\"(none)\"\n");
+}
+
+TEST_F(CActorArchiveTest, AWrittenMarkerIsInItsActorsPlace) {
+    CDemonActor *none = nullptr;
+    bool marked = true;
+    bool unmarked = false;
+    EXPECT_EQ(write([&](CActorArchive &archive) {
+                  archive.archiveActorOrMarker(none, marked, "victim");
+                  archive.archiveActorOrMarker(none, unmarked, "victim");
+              }),
+              "\tffffffff\t\t// victim\n\t\"(none)\"\t\t// victim\n");
 }
 
 // The lists are blocks, their entries a level further in.

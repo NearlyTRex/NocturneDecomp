@@ -444,6 +444,14 @@ TEST_F(CSoundPlayTest, AMissingSoundsModifiersArentChecked) {
     EXPECT_EQ(game_sound_.playSound("nothing @-1"), 0U);
 }
 
+// A line's sound plays on the dialogue channel, which the next sound doesn't.
+TEST_F(CSoundPlayTest, ADialogSoundPlaysOnTheDialogueChannel) {
+    ASSERT_NE(game_sound_.playDialogSound("amb"), 0U);
+    ASSERT_NE(game_sound_.playSound("amb"), 0U);
+    sound_.enableSfxChannel(CSound::kDialogChannel, false);
+    EXPECT_EQ(sound_.countActiveSfx(), 1);
+}
+
 TEST_F(CSoundPlayTest, AtSetsTheVolume) {
     const std::uint32_t full = game_sound_.playSound("amb");
     const float full_level = level();

@@ -21,6 +21,7 @@
 #   ./recreation.sh gates release    # the shipping build, asked for by name
 #   ./recreation.sh gates --jobs 4   # at most 4 at once (or RECREATION_JOBS=4)
 #   ./recreation.sh fix              # what the format and itinerary gates check, made so
+#   ./recreation.sh test core 'CWeapon.*'  # one module's tests, those the filter names
 #
 # The game runs from the repo root, where its data files are, as the decomp's
 # run script does. The gates are the checks a change must pass: the itinerary
@@ -33,7 +34,9 @@
 # clang-tidy, the hungriest, at most 6, unless told otherwise; all at low
 # priority, so the machine keeps its memory and stays usable. Fewer jobs take
 # longer. A coverage gate that fails names each line and branch not covered.
-# Fix formats the tree and writes the itinerary afresh.
+# Fix formats the tree and writes the itinerary afresh. Test builds one module's test binary on
+# the default preset, uninstrumented, at the gates' job limit and priority, and runs the tests a
+# gtest filter names, all of them without one.
 
 set -euo pipefail
 
@@ -144,6 +147,21 @@ fix() {
     python3 "$root/scripts/Python/recreation_itinerary.py"
 }
 
+module_tests() {
+    local module="${1:-}"
+    local filter="${2:-*}"
+    if ! [[ "$module" =~ ^[a-z]+$ ]]; then
+        echo "recreation.sh: test takes a module, such as core, and a gtest filter" >&2
+        exit 2
+    fi
+    local target="recreation_${module}_tests"
+    export CMAKE_BUILD_PARALLEL_LEVEL="${RECREATION_JOBS:-$((($(nproc) + 1) / 2))}"
+    gate_cmake --preset default >/dev/null
+    gate_cmake --build --preset default --target "$target"
+    cd "$root"
+    exec nice -n 10 "$root/build/recreation/default/$target" --gtest_filter="$filter"
+}
+
 command="${1:-all}"
 case "$command" in
     gates)
@@ -152,6 +170,10 @@ case "$command" in
         ;;
     fix)
         fix
+        ;;
+    test)
+        shift
+        module_tests "$@"
         ;;
     build)
         build
@@ -168,7 +190,7 @@ case "$command" in
         sed -n '2,/^[^#]/{/^#/p}' "$0" | sed 's/^# \{0,1\}//'
         ;;
     *)
-        echo "recreation.sh: unknown command '$command' (build, run, gates, fix, or nothing for build and run)" >&2
+        echo "recreation.sh: unknown command '$command' (build, run, gates, fix, test, or nothing for build and run)" >&2
         exit 2
         ;;
 esac

@@ -162,7 +162,6 @@ TEST(CMobster, TheFunctionsNotPortedYetQuit) {
     const NotPortedCalls calls = {
         {"process", [&] { mobster.process(0.0F); }},
         {"getTargetPoints", [&] { static_cast<void>(mobster.getTargetPoints(nullptr)); }},
-        {"processDamage", [&] { mobster.processDamage(nullptr); }},
         {"getCarryObjToBodyXForm",
          [&] { static_cast<void>(mobster.getCarryObjToBodyXForm(0, nullptr)); }},
         {"reset", [&] { mobster.reset(); }},

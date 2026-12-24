@@ -6,6 +6,7 @@
 
 #include <cmath>
 #include <cstdint>
+#include <optional>
 
 namespace nocturne::core {
 namespace {
@@ -114,6 +115,26 @@ float length(const common::CVector3f &v) {
     return std::sqrt((v.z * v.z) + (v.x * v.x) + (v.y * v.y));
 }
 
+// The cells from the start's to the end's, each axis's crossing weighed by the ray's own length
+// along it, not by the cells it crosses; none for a ray of length 0 over more than one cell.
+std::optional<CCellWalk> walkByRayLength(const common::CVector3i &start_cell,
+                                         const common::CVector3i &end_cell,
+                                         const common::CVector3f &grid_start,
+                                         const common::CVector3f &delta) {
+    if (start_cell == end_cell) {
+        return CCellWalk(start_cell);
+    }
+    const float ray_length = length(delta);
+    if (ray_length <= 0.0F) {
+        return std::nullopt;
+    }
+    const float scale = kRayStepScale / ray_length;
+    return CCellWalk(start_cell, end_cell, grid_start, delta,
+                     {.x = chop(std::abs(delta.x) * scale),
+                      .y = chop(std::abs(delta.y) * scale),
+                      .z = chop(std::abs(delta.z) * scale)});
+}
+
 // Whether both cells are past the same face of a grid of that many cells.
 bool isBesideGrid(const common::CVector3i &start_cell, const common::CVector3i &end_cell,
                   const common::CVector3i &grid) {
@@ -215,20 +236,12 @@ bool CDemonRaytrace::rayVoxelGridTest(const common::CVector3f &start_pos,
                                      .y = floorToCell((end_pos.y - bbox_min_.y) / cell_size_.y),
                                      .z = floorToCell((end_pos.z - bbox_min_.z) / cell_size_.z)};
     const common::CVector3f delta = subtract(end_pos, start_pos);
-    CCellWalk walk(start_cell);
-    if (start_cell.x != end_cell.x || start_cell.y != end_cell.y || start_cell.z != end_cell.z) {
-        const float ray_length = length(delta);
-        if (ray_length <= 0.0F) {
-            return false;
-        }
-        const float scale = kRayStepScale / ray_length;
-        const common::CVector3i extent{.x = chop(std::abs(delta.x) * scale),
-                                       .y = chop(std::abs(delta.y) * scale),
-                                       .z = chop(std::abs(delta.z) * scale)};
-        walk = CCellWalk(start_cell, end_cell, start, delta, extent);
+    std::optional<CCellWalk> walk = walkByRayLength(start_cell, end_cell, start, delta);
+    if (!walk) {
+        return false;
     }
     do {
-        const common::CVector3i &cell = walk.getCell();
+        const common::CVector3i &cell = walk->getCell();
         const CDemonCube *cube = getCubeAt(cell.x, cell.y, cell.z);
         if (cube == nullptr) {
             continue;
@@ -240,7 +253,40 @@ bool CDemonRaytrace::rayVoxelGridTest(const common::CVector3f &start_pos,
         if (along <= 1.0F) {
             return true;
         }
-    } while (walk.step());
+    } while (walk->step());
+    return false;
+}
+
+// Both ends' voxels are their positions chopped toward zero. A ray of length 0 over more than one
+// voxel is clear. The original read past a cube's voxels for one below the grid's corner.
+// unverified: the voxels' positions, fractions and error terms, worked in floats and doubles
+//   where the original kept the x87's precision, against a machine-code oracle
+// nocedit 0x00499330
+// nocturne 0x0046b1b0
+// bw1 0x0048e9b0
+// bw2 0x004764c0
+// bw3 0x00477530
+bool CDemonRaytrace::voxelRaycast3D(const common::CVector3f &start_pos,
+                                    const common::CVector3f &end_pos) const {
+    const common::CVector3f scale{
+        .x = 1.0F / adjusted_size_.x, .y = 1.0F / adjusted_size_.y, .z = 1.0F / adjusted_size_.z};
+    const common::CVector3f start{.x = (start_pos.x - bbox_min_.x) * scale.x,
+                                  .y = (start_pos.y - bbox_min_.y) * scale.y,
+                                  .z = (start_pos.z - bbox_min_.z) * scale.z};
+    const common::CVector3i start_voxel{.x = chop(start.x), .y = chop(start.y), .z = chop(start.z)};
+    const common::CVector3i end_voxel{.x = chop((end_pos.x - bbox_min_.x) * scale.x),
+                                      .y = chop((end_pos.y - bbox_min_.y) * scale.y),
+                                      .z = chop((end_pos.z - bbox_min_.z) * scale.z)};
+    std::optional<CCellWalk> walk =
+        walkByRayLength(start_voxel, end_voxel, start, subtract(end_pos, start_pos));
+    if (!walk) {
+        return false;
+    }
+    do {
+        if (testVoxelAtCoords(walk->getCell())) {
+            return true;
+        }
+    } while (walk->step());
     return false;
 }
 

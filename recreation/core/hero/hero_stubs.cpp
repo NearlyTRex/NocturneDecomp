@@ -19,39 +19,12 @@ int CHero::isInMotion() {
     notPorted("isInMotion");
 }
 
-int CHero::testCylinderCollision(SCollisionReturnInfo * /*collision_info*/, float /*tolerance*/) {
-    notPorted("testCylinderCollision");
-}
-
-int CHero::testLineIntersection(common::CVector3f * /*line_start*/,
-                                common::CVector3f * /*line_end*/,
-                                common::CVector3f * /*out_intersection_point*/) {
-    notPorted("testLineIntersection");
-}
-
-void CHero::kill(int /*damage_type*/, common::CVector3f * /*damage_direction*/,
-                 float /*impact_force*/) {
-    notPorted("kill");
-}
-
-int CHero::isInvulnerable() {
-    notPorted("isInvulnerable");
-}
-
-int CHero::isGrabbable(CDemonActor * /*grabber*/) {
-    notPorted("isGrabbable");
-}
-
 int CHero::canBeGrabbed(CDemonActor * /*grabber*/, int /*grab_type*/) {
     notPorted("canBeGrabbed");
 }
 
 int CHero::getGrabbed(CDemonActor * /*grabber*/, int /*grab_type*/) {
     notPorted("getGrabbed");
-}
-
-void CHero::createDefaultWeapon() {
-    notPorted("createDefaultWeapon");
 }
 
 } // namespace nocturne::core

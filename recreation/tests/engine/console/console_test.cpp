@@ -1,4 +1,5 @@
 #include "engine/console/console.h"
+#include "tests/mocks/engine/mockscreendevice.h"
 #include "tests/mocks/platform/mockfilesystem.h"
 
 #include <gmock/gmock.h>
@@ -153,6 +154,25 @@ TEST(CConsole, AConsoleAtTheOriginLaysOutFromOneOne) {
     console.fitToScreen(640, 480);
     EXPECT_EQ(console.getConsoleWidth(), 91);
     EXPECT_EQ(console.getConsoleHeight(), 43);
+}
+
+// A console following a screen starts fitted to its mode, and fits again to the mode a line is
+// written under, so it wraps at the width shown before anything is drawn.
+TEST(CConsole, AConsoleFollowingAScreenWrapsEachLineAtTheWidthOfItsMode) {
+    ::testing::NiceMock<platform::MockFileSystem> file_system;
+    const ::testing::NiceMock<MockScreenDevice> screen;
+    ON_CALL(screen, getWindowWidth()).WillByDefault(Return(640));
+    ON_CALL(screen, getWindowHeight()).WillByDefault(Return(480));
+    CConsole console(file_system, screen, 1, 1);
+    EXPECT_EQ(console.getConsoleWidth(), 91);
+    EXPECT_EQ(console.getConsoleHeight(), 43);
+
+    ON_CALL(screen, getWindowWidth()).WillByDefault(Return(320));
+    ON_CALL(screen, getWindowHeight()).WillByDefault(Return(200));
+    console.printf(std::string(46, 'x'));
+    EXPECT_EQ(console.getConsoleWidth(), 45);
+    EXPECT_EQ(console.getRow(0), std::string(45, 'x'));
+    EXPECT_EQ(console.getRow(1), "x");
 }
 
 } // namespace

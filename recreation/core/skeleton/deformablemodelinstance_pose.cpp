@@ -34,6 +34,8 @@ constexpr std::size_t kRotationColumns = 3;
 // A blend's weight, or a tween's progress, at or below this changes nothing. The original holds it
 // as a double.
 constexpr double kBlendThreshold = 0.001;
+// A turn of this many radians or less is none, as the original's float holds it.
+constexpr double kLeastTurn = static_cast<double>(1e-05F);
 // Further than any frame's bones sit from the source's.
 constexpr float kFarthest = 1e30F;
 
@@ -244,6 +246,38 @@ void CDeformableModelInstance::blendBoneRotations(
             rotations.at(i) = slerpQuaternion(rotations.at(i), rotation, weight);
         }
     }
+}
+
+// A bone's share of the angle at or below kLeastTurn turns it by nothing.
+// nocedit 0x0059ff20
+// nocturne 0x0051d7a0
+// bw1 0x005695e0
+// bw2 0x00546f40
+// bw3 0x0054e170
+void CDeformableModelInstance::applyRotationToHierarchy(
+    const common::CQuaternion4f &rotation, float blend_weight, int bone_index,
+    CDeformableModel::MotionBlendWeightFunc *blend_callback) {
+    const CSkeleton &skeleton = *getSkeletonPtr();
+    const SAxisAngle turn = quaternionToAxisAngle(rotation);
+    SPoseData &pose = bone_transform_.pose_data;
+    for (std::size_t i = 0; i < skeleton.getBones().size(); ++i) {
+        const int bone = static_cast<int>(i);
+        const int distance = skeleton.getHierarchyDistance(bone, bone_index);
+        if (distance < 0) {
+            continue;
+        }
+        const float share = blend_callback(bone, bone_index, blend_weight, distance, *this);
+        const float angle = share * turn.angle;
+        if (static_cast<double>(std::abs(angle)) > kLeastTurn) {
+            pose.bone_rotations.at(i) = multiplyQuaternion(
+                pose.bone_rotations.at(i), quaternionFromAxisAngle(angle, turn.axis));
+        }
+    }
+    if (bone_index >= 0) {
+        return;
+    }
+    transformVector3x4InPlace(pose.root_position, quaternionToMatrix3x4(quaternionFromAxisAngle(
+                                                      turn.angle * blend_weight, turn.axis)));
 }
 
 // For a bone_index below 0 the original also takes the turn of the bone past the last, reading
@@ -581,8 +615,9 @@ void CDeformableModelInstance::skinVerticesForLOD(int lod_index) {
     cached_skinned_lod_index_ = lod_index;
 }
 
-// The padding is a twentieth of the extent at the x87's precision, then stored as a float. With
-// no vertices, the box is the inverted one between the extremes it starts from.
+// The first level's box. The padding is a twentieth of the extent at the x87's precision, then
+// stored as a float. With no vertices, the box is the inverted one between the extremes it starts
+// from.
 // nocedit 0x005a05e0
 // bw1 0x00569cc0
 // bw2 0x00547620
@@ -596,7 +631,9 @@ void CDeformableModelInstance::computeBoundingBoxFromVertices() {
     common::CVector3i max{.x = -std::numeric_limits<std::int32_t>::max(),
                           .y = -std::numeric_limits<std::int32_t>::max(),
                           .z = -std::numeric_limits<std::int32_t>::max()};
-    for (const common::CVector3i &vertex : skinned_vertices_) {
+    const std::span<const SLodMesh> meshes = getModelPtr()->getLodMeshes();
+    const std::size_t vertex_count = meshes.empty() ? 0 : meshes.front().vertices.size();
+    for (const common::CVector3i &vertex : std::span(skinned_vertices_).first(vertex_count)) {
         min = {.x = std::min(min.x, vertex.x),
                .y = std::min(min.y, vertex.y),
                .z = std::min(min.z, vertex.z)};

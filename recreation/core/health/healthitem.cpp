@@ -7,9 +7,11 @@
 #include "core/actor/demonactortype.h"
 #include "core/box/boundingbox3d.h"
 #include "core/boxactor/boxpickuptype.h"
+#include "core/charactr/character.h"
 #include "core/dmodel/keyframedmodel.h"
 #include "core/dmodel/keyframedmodelinstance.h"
 
+#include <algorithm>
 #include <memory>
 #include <string>
 #include <utility>
@@ -112,6 +114,25 @@ int CHealthItem::canPickup(CDemonActor *picker) {
 // bw3 0x004d2080
 ECollisionType CHealthItem::getCollisionType(SCollisionInfo * /*collision_info*/) {
     return ECollisionType::kNone;
+}
+
+// The original gave them as they are, up to 100, whatever the user's most (the decomp's
+// NOCTURNE_AUTHENTIC_HERO_ACTIONS).
+// deferred: BW3's, which also shows the health bar, with BW3's automatic_use field
+// nocedit 0x004f1fd0
+// nocturne 0x004b43f0
+// bw1 0x004ea530
+// bw2 0x004cdf90
+// bw3 0x004d20c0
+int CHealthItem::useItem(CCharacter &user) {
+    constexpr float kWholeShare = 100.0F;
+    if (0 < use_count_) {
+        const float most = user.getMaxHitPoints();
+        user.setHitPoints(
+            std::min((hp_restored_ * most / kWholeShare) + user.getHitPoints(), most));
+        --use_count_;
+    }
+    return use_count_;
 }
 
 const CKeyFramedModelInstance &CHealthItem::getModel() const {

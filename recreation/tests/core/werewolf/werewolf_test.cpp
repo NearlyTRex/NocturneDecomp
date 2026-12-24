@@ -151,7 +151,6 @@ TEST(CWerewolf, TheFunctionsNotPortedYetQuit) {
     CWerewolf werewolf(classes.get());
     const NotPortedCalls calls = {
         {"getTargetPoints", [&] { static_cast<void>(werewolf.getTargetPoints(nullptr)); }},
-        {"processDamage", [&] { werewolf.processDamage(nullptr); }},
         {"setWalkTarget", [&] { werewolf.setWalkTarget(nullptr, 0.0F, 0.0F); }},
     };
     expectEachQuitsNotPorted("CWerewolf", calls);

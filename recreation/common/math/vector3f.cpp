@@ -12,6 +12,17 @@ float CVector3f::length() const {
     return static_cast<float>(std::sqrt((dy * dy) + (dx * dx) + (dz * dz)));
 }
 
+CVector3f CVector3f::normalised() const {
+    const float whole = length();
+    if (!(whole > 0.0F)) {
+        return {};
+    }
+    const double inverse = 1.0 / static_cast<double>(whole);
+    return {.x = static_cast<float>(static_cast<double>(x) * inverse),
+            .y = static_cast<float>(static_cast<double>(y) * inverse),
+            .z = static_cast<float>(static_cast<double>(z) * inverse)};
+}
+
 // nocedit 0x004103b0
 void CVector3f::zero() {
     *this = {};
@@ -20,6 +31,13 @@ void CVector3f::zero() {
 // nocedit 0x004103d0
 CVector3i CVector3f::toFixed8() const {
     constexpr float kOne = 256.0F;
+    return {.x = static_cast<int>(std::nearbyint(x * kOne)),
+            .y = static_cast<int>(std::nearbyint(y * kOne)),
+            .z = static_cast<int>(std::nearbyint(z * kOne))};
+}
+
+CVector3i CVector3f::toFixed16() const {
+    constexpr float kOne = 65536.0F;
     return {.x = static_cast<int>(std::nearbyint(x * kOne)),
             .y = static_cast<int>(std::nearbyint(y * kOne)),
             .z = static_cast<int>(std::nearbyint(z * kOne))};

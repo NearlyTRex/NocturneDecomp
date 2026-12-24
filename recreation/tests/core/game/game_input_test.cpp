@@ -117,6 +117,22 @@ TEST_F(CGameInputTest, TheStrafeKeysStrafeFullyInAHundredthOfASecond) {
     EXPECT_EQ(input().strafe_speed, 1.0F);
 }
 
+// Paused, or with the script holding the controls, the keys do nothing and the input is left.
+TEST_F(CGameInputTest, PausedOrHeldByTheScriptTheInputIsLeft) {
+    hold(EGameAction::StrafeLeft);
+    input().strafe_speed = 0.5F;
+    game_.is_paused = true;
+    frame(kFrame);
+    EXPECT_EQ(input().strafe_speed, 0.5F);
+    game_.is_paused = false;
+    game_.hero_controls_blocked = true;
+    frame(kFrame);
+    EXPECT_EQ(input().strafe_speed, 0.5F);
+    game_.hero_controls_blocked = false;
+    frame(kFrame);
+    EXPECT_EQ(input().strafe_speed, -1.0F);
+}
+
 // The strafe starts from nothing each frame.
 TEST_F(CGameInputTest, WithNoStrafeKeyThereIsNoStrafe) {
     input().strafe_speed = 0.5F;

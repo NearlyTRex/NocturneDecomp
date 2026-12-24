@@ -71,7 +71,8 @@ int CEdControls::calculateGridHeight() const {
     return ((owners_.screen.getWindowHeight() * calculateGridWidth() / width) * 4) / 3;
 }
 
-// The editor's also added a fortieth of the screen.
+// The editor's also added a fortieth of the screen. The text is measured at the HUD scale (the
+// decomp's NOCTURNE_AUTHENTIC_HUD_SCALE).
 // nocedit 0x004a68e0
 int CEdControls::calculateButtonWidth(std::optional<std::string_view> text) {
     CEditorTools &tools = owners_.editor_tools;
@@ -80,6 +81,8 @@ int CEdControls::calculateButtonWidth(std::optional<std::string_view> text) {
     return font.getTextWidth(text.value_or(""), tools.getScale());
 }
 
+// The text, or the tallest glyph, is measured at the HUD scale (the decomp's
+// NOCTURNE_AUTHENTIC_HUD_SCALE).
 // nocedit 0x004a6970
 int CEdControls::calculateButtonHeight(std::optional<std::string_view> text) {
     CEditorTools &tools = owners_.editor_tools;

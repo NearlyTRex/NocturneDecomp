@@ -95,8 +95,11 @@ void CSpecial::clearZBufferNative() {
 // Loading the renderer DLL and binding its entry points is the adapter's; what stays is the
 // game's switch and the state it shares. The original also shared the editor's drawing colour,
 // which the game never sets.
-// deferred: sharing the light level, with the scene camera's fog setup
-// deferred: sharing the rendering quality, with 3d.c's setRenderingQuality
+// dropped: sharing the light level, which only 3d.c's MRGL interpreter set; it stays 0, as the
+//   renderer reads one left unshared
+// dropped: shutdownExternalRenderer, CExternalRenderer::ctor and CExternalRenderer::validate,
+//   which freed a DLL that failed to load and checked its version block; the built-in renderer
+//   has no DLL to check
 // nocedit 0x005b6750
 int CSpecial::loadExternalRenderer() {
     if (!use_direct3d_) {
@@ -132,6 +135,7 @@ void CSpecial::fillBridge() {
     bridge_.texture_dimension = &current_texture_.dimension;
     bridge_.full_screen_quad_depth = &kFullScreenQuadDepth;
     bridge_.system_initialized = &kSystemInitialized;
+    bridge_.rendering_quality = &kRenderingQuality;
     bridge_.processor_type = &processor_type_;
 }
 
@@ -348,6 +352,8 @@ void CSpecial::presentToExternalRenderer() {
 
 // The original then unloaded the DLL and cleared its entry points; the adapter keeps the
 // renderer, and what goes is the game's hold on it until the next load.
+// dropped: shutdownExternalRenderer, which freed the DLL and its entry points; clearing loaded_
+//   and use_external_renderer_ here is the rest of it
 // nocedit 0x005b71e0
 int CSpecial::kill() {
     if (!loaded_) {
@@ -369,6 +375,14 @@ int CSpecial::setFogColor(int red, int green, int blue) {
         return 0;
     }
     return renderer_.setFogColor(red, green, blue);
+}
+
+void CSpecial::setSolidColor(std::uint32_t color) {
+    solid_color_ = color;
+}
+
+std::uint32_t CSpecial::getSolidColor() const {
+    return solid_color_;
 }
 
 // nocedit 0x005b7d90

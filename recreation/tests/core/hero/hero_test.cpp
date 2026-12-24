@@ -1,16 +1,20 @@
 #include "common/random/watcomrandom.h"
 #include "common/text/textscanner.h"
 #include "core/actor/actor.h"
+#include "core/actor/actor_functions.h"
 #include "core/actor/actorarchive.h"
+#include "core/actor/collisioninfo.h"
 #include "core/actor/demonactor.h"
 #include "core/actor/demonactortype.h"
 #include "core/actor/savetext.h"
 #include "core/charactr/character.h"
+#include "core/charactr/damageinfo.h"
 #include "core/charactr/deathstate.h"
 #include "core/charactr/healthbarmode.h"
 #include "core/dmodel/keyframedmodel.h"
 #include "core/enemy/enemy.h"
 #include "core/game/game.h"
+#include "core/gun/gun.h"
 #include "core/hero/gasmaskstate.h"
 #include "core/hero/hero.h"
 #include "core/hero/herocontroltype.h"
@@ -29,6 +33,8 @@
 #include "tests/mocks/core/mockactorsounds.h"
 #include "tests/mocks/core/mockdeformablemodels.h"
 #include "tests/mocks/core/mockeventconditions.h"
+#include "tests/mocks/core/mockfireeffects.h"
+#include "tests/mocks/core/mockgoreeffects.h"
 #include "tests/mocks/core/mockkeyframedmodels.h"
 #include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/testactor.h"
@@ -44,6 +50,7 @@
 #include <array>
 #include <deque>
 #include <format>
+#include <memory>
 #include <span>
 #include <string>
 #include <string_view>
@@ -76,8 +83,8 @@ TEST(CHero, PublicInterface) {
                                                 common::CVector3f *)>);
     static_assert(std::is_same_v<decltype(&CHero::getPathMap), CPathMap *(CHero::*)()>);
     static_assert(std::is_same_v<decltype(&CHero::archive), void (CHero::*)(CActorArchive &)>);
-    static_assert(
-        std::is_same_v<decltype(&CHero::kill), void (CHero::*)(int, common::CVector3f *, float)>);
+    static_assert(std::is_same_v<decltype(&CHero::kill),
+                                 void (CHero::*)(EDamageType, const common::CVector3f *, float)>);
     static_assert(std::is_same_v<decltype(&CHero::isInvulnerable), int (CHero::*)()>);
     static_assert(std::is_same_v<decltype(&CHero::isGrabbable), int (CHero::*)(CDemonActor *)>);
     static_assert(
@@ -143,6 +150,7 @@ TEST(CHero, AHeroIsSteeredByTheGameToKillUntilToldOtherwise) {
     EXPECT_EQ(hero.getHealthBarMode(), EHealthBarMode::kWhenHurt);
     EXPECT_EQ(hero.getObjectToPickUp(), nullptr);
     EXPECT_EQ(hero.getPushedObject(), nullptr);
+    EXPECT_FALSE(hero.isFlashlightOn());
 }
 
 TEST(CHero, AHeroLooksForItsGroundSixTenthsAboutAndIsAlwaysNearAHero) {
@@ -228,8 +236,11 @@ protected:
     CFakeActorMission actor_mission_;
     ::testing::NiceMock<sound::MockSfxPlayer> actor_sfx_;
     ::testing::NiceMock<MockActorSounds> actor_sounds_;
-    CActor classes_{game_,      crt_,           models_,    keyframed_models_, actor_events_,
-                    actor_set_, actor_mission_, actor_sfx_, actor_sounds_};
+    ::testing::NiceMock<MockFireEffects> fire_effects_;
+    ::testing::NiceMock<MockGoreEffects> gore_effects_;
+    CActor classes_{game_,         crt_,          models_,        keyframed_models_,
+                    actor_events_, actor_set_,    actor_mission_, actor_sfx_,
+                    actor_sounds_, fire_effects_, gore_effects_,  game_parts_.getConsole()};
     ::testing::NiceMock<MockActorLookup> actors_;
     CTestHero hero_{classes_};
     CTestActor box_{kTestBaseType};
@@ -374,6 +385,44 @@ TEST_F(CHeroGrabTest, AHeroWithoutAModelIsOnlyLetGo) {
     EXPECT_EQ(hero_.getGrabber(), nullptr);
 }
 
+// A standing hero, whose cylinder is 0.9 across and from 1.6 to 6 up.
+using CHeroCylinderTest = CHeroGrabTest;
+
+TEST_F(CHeroCylinderTest, ABlowIsTestedAgainstAHerosCylinder) {
+    givenMotions(kStandMotion);
+    SCollisionReturnInfo within{.position = {.x = 0.9F, .y = 6.0F}};
+    EXPECT_EQ(hero_.testCylinderCollision(&within, 0.0F), 1);
+    SCollisionReturnInfo above{.position = {.y = 6.5F}};
+    EXPECT_EQ(hero_.testCylinderCollision(&above, 0.0F), 0);
+}
+
+TEST_F(CHeroCylinderTest, ALineIsTestedAgainstAHerosCylinder) {
+    givenMotions(kStandMotion);
+    common::CVector3f above{.y = 8.0F};
+    common::CVector3f higher{.y = 9.0F};
+    common::CVector3f within{.y = 4.0F};
+    common::CVector3f met;
+    EXPECT_EQ(hero_.testLineIntersection(&above, &within, &met), 1);
+    EXPECT_FLOAT_EQ(met.y, 6.0F);
+    EXPECT_EQ(hero_.testLineIntersection(&above, &higher, &met), 0);
+}
+
+// Set up, the hero is named after its class.
+using CHeroHealthBarTest = CHeroGrabTest;
+
+TEST_F(CHeroHealthBarTest, AHurtHerosBarShowsButForTheHeroThisMachinePlays) {
+    givenMotions(kStandMotion);
+    hero_.setup();
+    SDamageInfo damage;
+    damage.damage_amount = 10.0F;
+    actor_mission_.setHeroes({&hero_});
+    hero_.processDamage(&damage);
+    EXPECT_EQ(game_parts_.getGame().findStatusDisplay("Hero"), nullptr);
+    actor_mission_.setHeroes({});
+    hero_.processDamage(&damage);
+    EXPECT_NE(game_parts_.getGame().findStatusDisplay("Hero"), nullptr);
+}
+
 TEST(CHero, AHeroTakesTheControlItIsGiven) {
     CTestClasses classes;
     CTestHero hero(classes.get());
@@ -460,24 +509,52 @@ TEST_F(CHeroClosestEnemyTest, TheDeadThePassedOverTheUnaimableAndAMobsterInACarA
     EXPECT_EQ(distance_, 9999.9F);
 }
 
+TEST(CHero, AShotCantHurtOne) {
+    CTestClasses classes;
+    CTestHero hero(classes.get());
+    EXPECT_EQ(hero.isInvulnerable(), 1);
+}
+
 TEST(CHero, TheFunctionsNotPortedYetQuit) {
     CTestClasses classes;
     CTestHero hero(classes.get());
     const NotPortedCalls calls = {
         {"isInMotion", [&] { static_cast<void>(hero.isInMotion()); }},
-        {"testCylinderCollision",
-         [&] { static_cast<void>(hero.testCylinderCollision(nullptr, 0.0F)); }},
-        {"testLineIntersection",
-         [&] { static_cast<void>(hero.testLineIntersection(nullptr, nullptr, nullptr)); }},
-        {"kill", [&] { hero.kill(0, nullptr, 0.0F); }},
-        {"isInvulnerable", [&] { static_cast<void>(hero.isInvulnerable()); }},
-        {"isGrabbable", [&] { static_cast<void>(hero.isGrabbable(nullptr)); }},
         {"canBeGrabbed", [&] { static_cast<void>(hero.canBeGrabbed(nullptr, 0)); }},
         {"getGrabbed", [&] { static_cast<void>(hero.getGrabbed(nullptr, 0)); }},
-        {"createDefaultWeapon", [&] { hero.createDefaultWeapon(); }},
     };
-    EXPECT_EQ(calls.size(), 9U);
+    EXPECT_EQ(calls.size(), 3U);
     expectEachQuitsNotPorted("CHero", calls);
+}
+
+TEST(CHero, AnythingMayHuntAHero) {
+    CTestClasses classes;
+    CTestHero hero(classes.get());
+    EXPECT_EQ(hero.isGrabbable(nullptr), 1);
+}
+
+// A pistol named Your_weapon with 100 rounds, the only item, carried by the hero and held.
+TEST(CHero, AHeroStartsHoldingHisOwnPistol) {
+    CTestClasses classes;
+    CTestHero hero(classes.get());
+    const std::span<const std::unique_ptr<CDemonActor>> items = hero.getInventory().getItems();
+    ASSERT_THAT(items, ::testing::SizeIs(1));
+    auto *gun = castToClass<CGun>(items[0].get());
+    ASSERT_NE(gun, nullptr);
+    EXPECT_EQ(gun->getActorName(), "Your_weapon");
+    EXPECT_EQ(gun->getAmmoCount(), 100);
+    EXPECT_EQ(gun->getCarrier(), &hero);
+    EXPECT_EQ(hero.getInventory().getSelectedWeapon(), gun);
+}
+
+// Making it again empties the inventory first.
+TEST(CHero, MakingItsPistolAgainLeavesOnlyTheNewOne) {
+    CTestClasses classes;
+    CTestHero hero(classes.get());
+    castToClass<CGun>(hero.getInventory().getItems()[0].get())->setAmmoCount(3);
+    hero.createDefaultWeapon();
+    ASSERT_THAT(hero.getInventory().getItems(), ::testing::SizeIs(1));
+    EXPECT_EQ(castToClass<CGun>(hero.getInventory().getItems()[0].get())->getAmmoCount(), 100);
 }
 
 // Made with the hero and kept at it once it is set up, for those following it.

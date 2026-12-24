@@ -23,10 +23,6 @@ void CColonel::process(float /*delta_time*/) {
     notPorted("process");
 }
 
-void CColonel::processDamage(SDamageInfo * /*damage_info*/) {
-    notPorted("processDamage");
-}
-
 void CColonel::drawWeapon(int /*drawn*/) {
     notPorted("drawWeapon");
 }

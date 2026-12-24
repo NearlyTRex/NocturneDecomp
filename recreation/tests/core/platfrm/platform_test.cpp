@@ -280,7 +280,7 @@ class CStandingHero : public CTestHero {
 public:
     using CTestHero::CTestHero;
 
-    void kill(int damage_type, common::CVector3f * /*damage_direction*/,
+    void kill(EDamageType damage_type, const common::CVector3f * /*damage_direction*/,
               float /*impact_force*/) override {
         kills.push_back(damage_type);
     }
@@ -298,7 +298,7 @@ public:
         setPositionAndOrientation(&position, &orientation);
     }
 
-    std::vector<int> kills;
+    std::vector<EDamageType> kills;
     bool ignored = false;
     bool solid = true;
 };
@@ -603,7 +603,7 @@ TEST_F(CPlatformProcessTest, ComingDownOnAHeroItCrushesThem) {
     read(comingDown());
     platform_.process(0.5F);
     EXPECT_EQ(where().y, 3.0F);
-    EXPECT_THAT(hero_.kills, ElementsAre(static_cast<int>(EDamageType::kCrushed)));
+    EXPECT_THAT(hero_.kills, ElementsAre(EDamageType::kCrushed));
 }
 
 TEST_F(CPlatformProcessTest, GoingUpOrPushingItCrushesNoOne) {
@@ -675,7 +675,7 @@ TEST_F(CPlatformProcessTest, OnAModelWithTrianglesOnlyAHeroRightUnderOneIsCrushe
     hero_.placeAt({.x = 3.0F, .y = -2.5F, .z = 1.0F});
     read(underside);
     platform_.process(0.5F);
-    EXPECT_THAT(hero_.kills, ElementsAre(static_cast<int>(EDamageType::kCrushed)));
+    EXPECT_THAT(hero_.kills, ElementsAre(EDamageType::kCrushed));
 }
 
 // Moving a unit along x, so the slab spans 1 to 5 across, it pushes.

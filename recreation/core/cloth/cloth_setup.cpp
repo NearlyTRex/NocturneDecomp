@@ -94,7 +94,9 @@ void orientBoneToChild(SClothBone &bone, CDeformableModelInstance &model) {
 } // namespace
 
 // Ties are taken again from the points at rest. No point is held by a bone's end, and its own wind
-// is calm.
+// is calm. Unsettled with no time unstepped, it comes to rest before it is next drawn, as the
+// enhanced game's set-up does (the decomp's NOCTURNE_AUTHENTIC_CLOTH); time followed unseen is
+// cleared by the process that follows set-up.
 // unverified: the pins' skinned sums and distances, worked in double here, not run against the
 //   original with a model
 // nocedit 0x00439710

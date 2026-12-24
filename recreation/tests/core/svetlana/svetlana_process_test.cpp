@@ -23,6 +23,7 @@
 #include <cstddef>
 #include <span>
 #include <string_view>
+#include <tuple>
 #include <utility>
 #include <vector>
 
@@ -117,6 +118,31 @@ TEST_F(CSvetlanaProcessTest, WithNoHeroNearSheWaitsHavingFoundHerGround) {
     EXPECT_EQ(actor_set_.getGroundProbes().size(), 1U);
     EXPECT_EQ(svetlana_.getGroundHeight(), 0.0F);
     EXPECT_EQ(position().y, 5.0F);
+}
+
+// On a walk she is given, she walks, runs or stands as it goes, and stands with no way, noting it
+// on the console, in place of her AI and controls, in a long or castle jump too.
+TEST_F(CSvetlanaProcessTest, OnAWalkSheMovesAsItGoes) {
+    svetlana_.setActorName("Svetlana");
+    CTestHero target{classes_};
+    target.setActorName("Target");
+    constexpr int kCastleJump = kLongJump + 1;
+    for (const auto &[playing, height, least, most, move] :
+         {std::tuple{kBackUp, 0.0F, 1.0F, 20.0F, kWalk},
+          std::tuple{kLongJump, 0.0F, 20.0F, 30.0F, kStand},
+          std::tuple{kCastleJump, 0.0F, 1.0F, 2.0F, kRun},
+          std::tuple{kBackUp, 30.0F, 1.0F, 20.0F, kStand}}) {
+        play(playing);
+        target.setLocation({.position = {.y = height, .z = 10.0F}});
+        svetlana_.setWalkTarget(&target, least, most);
+        input().action_state.backup = true;
+        svetlana_.process(kStep);
+        EXPECT_EQ(wanted(), move) << move;
+    }
+    const engine::CConsole &console = game_parts_.getConsole();
+    EXPECT_EQ(console.getRow(0), "Svetlana confused while following Target");
+    EXPECT_EQ(console.getRow(1), "Svetlana confused while walking to scriptDest!");
+    EXPECT_EQ(console.getCurrentRow(), 2);
 }
 
 TEST_F(CSvetlanaProcessTest, SuspendedSheWaitsWithAHeroNear) {
@@ -303,7 +329,7 @@ TEST_F(CSvetlanaProcessTest, BesideHerLeaderWithHisWeaponAwaySheMovesOutOfHisWay
     hero_.weapon_drawn = 0;
     svetlana_.process(kStep);
     EXPECT_EQ(wanted(), -1);
-    expectEachQuitsNotPorted("CCharacter", {{"walkToPoint", [&] {
+    expectEachQuitsNotPorted("CCharacter", {{"walking out of a hero's way", [&] {
                                                  for (int frame = 0; frame < kFramesToStepAside;
                                                       ++frame) {
                                                      svetlana_.process(kStep);

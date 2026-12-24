@@ -4,6 +4,7 @@
 #include "common/math/vector3f.h"
 #include "common/text/ascii.h"
 #include "core/actor/actor.h"
+#include "core/actor/actor_functions.h"
 #include "core/actor/actorarchive.h"
 #include "core/actor/demonactortype.h"
 #include "core/actor/notported.h"
@@ -14,9 +15,12 @@
 #include "core/skeleton/deformablemodel.h"
 #include "core/skeleton/deformablemodelinstance.h"
 #include "core/skeleton/partvisibility.h"
+#include "core/tentacle/tentacle.h"
 #include "core/vecdir/vecdir.h"
 #include "core/xform/xform.h"
 
+#include <algorithm>
+#include <array>
 #include <cstddef>
 #include <memory>
 #include <span>
@@ -44,17 +48,14 @@ constexpr int kCharacterClothVersion = 9;
 constexpr int kChaseFastVersion = 10;
 // From this version the guard distance is CEnemy's alone to save.
 constexpr int kEnemyGuardVersion = 11;
+constexpr std::size_t kLeftHand = 0;
 constexpr std::size_t kRightHand = 1;
 // How far it reaches for things to pick up, as a fraction of the most.
 constexpr float kNearestReach = 0.3F;
 constexpr float kFarthestReach = 1.0F;
 constexpr int kMostPickupSeed = 0xff;
-// Where each arm part sits among the parts.
-constexpr std::size_t kLeftArm = 0;
-constexpr std::size_t kLeftForearm = 1;
-constexpr std::size_t kRightArm = 2;
-constexpr std::size_t kRightForearm = 3;
-constexpr std::size_t kWaist = 4;
+constexpr std::array<std::string_view, 3> kFemaleModels = {"newzchik.dfm", "zombho1.dfm",
+                                                           "zombho2.dfm"};
 constexpr float kZombieRadius = 1.0F;
 constexpr float kZombieGroundProbeRadius = 0.5F;
 constexpr float kBelowModelTop = -0.75F;
@@ -74,13 +75,10 @@ constinit const CDemonActorType CZombie::kType =
 
 // deferred: being a miner when the set's geometry is mine.geo, with CActor::createActorByName
 //   given the set
-// deferred: what it is picking up and how far it has come, the door it heads for, the pain cooldown, rising and burial timers, and not finding
-//   paths to new targets, with CZombie::process
+// deferred: what it is picking up and how far it has come, the door it heads for, the
+//   rising and burial timers, and the pain cooldown running down, with CZombie::process
 // deferred: chasing the hero netplay gives it rather than the local one (the decomp's
 //   nocturne_net_sim_target_for), with CZombie::process
-// deferred: drawing the part a blow takes off from the simulation's random numbers rather than
-//   rand, so netplay agrees on it (the decomp's nocturne_rng_sim), with
-//   CZombie::processDismemberment
 // nocedit 0x005f8fe0
 // bw1 0x005bab10
 // bw2 0x00595a90
@@ -92,6 +90,7 @@ CZombie::CZombie(CActor &classes)
     setCollisionRadius(kZombieRadius);
     setGroundProbeRadius(kZombieGroundProbeRadius);
     setDetectionRange(kEnemyDetectionRange);
+    setPathsToNewTargets(false);
 }
 
 // nocedit 0x005fcc50
@@ -103,9 +102,8 @@ CZombie::~CZombie() = default;
 // newzomb1.dfm's arms are named the other way about. A miner is drawn as transparent. A zombie
 // with a waist collides up to 0.75 below its model's top. The original set that only while its
 // cylinder had no top, which setting it again from the same model leaves the same.
-// deferred: each hand's bone and forearm part as where it carries, with getCarryObjToBodyXForm
-// deferred: no bleeding out, whether newzchik.dfm, zombho1.dfm or zombho2.dfm makes it female,
-//   and no sounds playing, with CZombie::process
+// deferred: each hand's bone as where it carries, with getCarryObjToBodyXForm
+// deferred: no bleeding out, and no sound of its own playing, with CZombie::process
 // nocedit 0x005f9140
 // bw1 0x005bac80
 void CZombie::setup() {
@@ -127,7 +125,12 @@ void CZombie::setup() {
         std::swap(parts_[kLeftArm], parts_[kRightArm]);
         std::swap(parts_[kLeftForearm], parts_[kRightForearm]);
     }
+    setCarryPart(kLeftHand, parts_[kLeftForearm]);
+    setCarryPart(kRightHand, parts_[kRightForearm]);
     CEnemy::setup();
+    female_ = std::ranges::any_of(kFemaleModels, [&model](std::string_view name) {
+        return common::equalsIgnoringAsciiCase(model.getModelName(), name);
+    });
     setTransparent(miner_zombie_);
     rise_delay_ = classes_.getRandomFloatFromRange(0.0F, 1.0F);
     if (parts_[kWaist] >= 0) {
@@ -138,8 +141,13 @@ void CZombie::setup() {
 // A zombie with no hero near, standing on nothing, waits.
 // deferred: being dragged, its motion's signals, chasing, grabbing, swinging and throwing what it
 //   carries, bashing doors, bleeding out and its blood pool, with CCharacter::processMotion,
-//   CCharacter::processWalking, CEnemy::updateVictim, CZombie::processPickup and
-//   CZombie::resetChaseState
+//   CCharacter::processWalking, CZombie::processPickup and CZombie::resetChaseState: its victim
+//   (updateVictim), its damage decals (processDamageDecals), gore and blood at its bones
+//   (spawnGoreAtBone, spawnBloodAtBone, CGore::spawnBloodBurst, createBloodPool), picking up what
+//   it throws (pickupObjectNow, getPickupHandIndex), its patrol (updatePatrol), its grave rising
+//   (CGrave::startAnimation) and its motion's markers (frameToMarkerPosition); it quits until then
+// deferred: chasing the hero netplay gives it rather than the local one (the decomp's
+//   nocturne_net_sim_target_for, NOCTURNE_AUTHENTIC_NETPLAY), with netplay's sim targets
 // deferred: BW3's letting go of its victim when bound, with CCharacter::releaseVictim
 // nocedit 0x005f9470
 // nocturne 0x0055ef50
@@ -263,6 +271,18 @@ int CZombie::shouldIgnoreForTargeting() {
         return 1;
     }
     return CCharacter::shouldIgnoreForTargeting();
+}
+
+// Only a tentacle hunts a zombie.
+// deferred: BW3's bugs hunting any enemy, its CEnemy::isGrabbable, with BW3's bugs
+// nocedit 0x005fc920
+// nocturne 0x005623f0
+// bw1 0x005bec90
+// bw2 0x00599c10
+// bw3 0x0058caf0
+int CZombie::isGrabbable(CDemonActor *grabber) {
+    return isOfClassHash(grabber, CTentacle::kType.name_hash) ? 1
+                                                              : CCharacter::isGrabbable(grabber);
 }
 
 // A miner the opaque pass drew shines his lamp: a cone from half a unit up and forward of his

@@ -29,8 +29,58 @@ protected:
         return raytrace_.getVoxelHeightAtVoxelCoords({.x = x, .y = y, .z = z});
     }
 
+    [[nodiscard]] bool isSolid(int x, int y, int z) const {
+        return raytrace_.testVoxelAtCoords({.x = x, .y = y, .z = z});
+    }
+
+    // Whether the line along x, in the first row of z, crosses a solid voxel.
+    [[nodiscard]] bool crosses(float from_x, float to_x, float y) const {
+        return raytrace_.voxelRaycast3D({.x = from_x, .y = y, .z = 1.5F},
+                                        {.x = to_x, .y = y, .z = 1.5F});
+    }
+
     CDemonRaytrace raytrace_{dosio_};
 };
+
+// Layer 5 of the first row holds 5, columns 0 and 2.
+TEST_F(CDemonRaytraceVoxelsTest, AVoxelIsSolidWhereItsLayersByteHasTheColumnsBit) {
+    EXPECT_TRUE(isSolid(0, 5, 0));
+    EXPECT_FALSE(isSolid(1, 5, 0));
+    EXPECT_TRUE(isSolid(2, 5, 0));
+    EXPECT_TRUE(isSolid(3, 0, 1));
+}
+
+// Along the first row, voxels of 1 by 2 by 3: layer 5, at 11 up, is solid in columns 0 and 2.
+TEST_F(CDemonRaytraceVoxelsTest, ALineIsBlockedByASolidVoxelAnywhereAlongIt) {
+    EXPECT_TRUE(crosses(1.5F, 2.5F, 11.0F));
+    EXPECT_TRUE(crosses(2.5F, 3.5F, 11.0F));
+    EXPECT_TRUE(crosses(1.5F, 6.5F, 11.0F));
+    EXPECT_TRUE(crosses(6.5F, 1.5F, 11.0F));
+}
+
+TEST_F(CDemonRaytraceVoxelsTest, ALineThroughClearVoxelsIsClear) {
+    EXPECT_FALSE(crosses(1.2F, 1.8F, 11.0F));
+    EXPECT_FALSE(crosses(3.5F, 7.5F, 11.0F));
+    EXPECT_FALSE(crosses(0.5F, 7.5F, 1.0F));
+    EXPECT_FALSE(crosses(20.0F, 30.0F, 11.0F));
+}
+
+// In a grid of voxels so small, a line across them is too short to measure.
+TEST_F(CDemonRaytraceVoxelsTest, ALineTooShortToMeasureIsClear) {
+    constexpr float kTiny = 1e-30F;
+    constexpr common::CVector3f kTinyCube{.x = kTiny, .y = kTiny, .z = kTiny};
+    givenFile("data\\tiny.geo", geoFile(4, {.x = 1, .y = 1, .z = 1}, {{}}, kTinyCube, kTinyCube));
+    ASSERT_TRUE(raytrace_.loadAndSyncWithGeoFile("tiny.geo"));
+    EXPECT_FALSE(raytrace_.voxelRaycast3D({}, {.x = kTiny}));
+}
+
+TEST_F(CDemonRaytraceVoxelsTest, NothingIsSolidInAnEmptyCubeOrOutsideTheGrid) {
+    EXPECT_FALSE(isSolid(0, 13, 0));
+    EXPECT_FALSE(isSolid(8, 5, 0));
+    EXPECT_FALSE(isSolid(-1, 5, 0));
+    EXPECT_FALSE(isSolid(0, -1, 0));
+    EXPECT_FALSE(isSolid(0, 5, -1));
+}
 
 // Down from the voxel, the first layer whose byte has the column's bit.
 TEST_F(CDemonRaytraceVoxelsTest, ItFindsTheHighestSolidLayerAtOrBelow) {

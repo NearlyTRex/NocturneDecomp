@@ -40,6 +40,8 @@ std::uint8_t voxelBit(const common::CVector3i &voxel) {
 // nocedit 0x00456750
 CDemonCube::CDemonCube() = default;
 
+// dropped: CDemonCube::freeMemory, the vertices', triangles', ground types' and voxels' own
+//   containers free them
 // nocedit 0x00456790
 CDemonCube::~CDemonCube() = default;
 

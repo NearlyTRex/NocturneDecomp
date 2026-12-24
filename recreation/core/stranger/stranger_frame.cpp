@@ -6,6 +6,7 @@
 #include "core/ammobox/ammobox.h"
 #include "core/charactr/damageinfo.h"
 #include "core/charactr/damagetype.h"
+#include "core/event/eventconditions.h"
 #include "core/game/game.h"
 #include "core/inv/inventory.h"
 #include "core/motion/motionlist.h"
@@ -14,12 +15,15 @@
 #include "core/stranger/stranger.h"
 #include "core/stranger/strangerstates.h"
 #include "core/weapon/weapon.h"
+#include "engine/console/console.h"
 
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <format>
 #include <string>
 #include <string_view>
+#include <utility>
 
 namespace nocturne::core {
 
@@ -32,6 +36,17 @@ using stranger::kOpenDoorAction;
 using stranger::kPickUpAction;
 using stranger::kTakeUpLayerAction;
 using enum stranger::EStrangerState;
+
+// What has the console say what holds him back each frame.
+constexpr std::string_view kDebugActionsCondition = "DebugActionPending";
+// The console's line for each action that waits on a motion's signal.
+constexpr std::array<std::pair<int, std::string_view>, 5> kActionNotes{{
+    {stranger::kStashAction, "stashinventory\n"},
+    {stranger::kPlaceAction, "placeobject\n"},
+    {stranger::kPutDownAction, "putdownobject\n"},
+    {stranger::kTossAction, "toss\n"},
+    {kMeleeAction, "attackmelee\n"},
+}};
 
 // A finer motion's frame step, of the whole.
 constexpr float kQuarter = 0.25F;
@@ -119,34 +134,41 @@ void CStranger::process(float delta_time) {
 // sits or is hurt his arms play on toward their pose, and steering with no action under way his
 // action button acts. Then he is posed. A weapon in his hands may be a gun he aims by hand. His
 // coat is held and blown as his arms and climbing have it, and his pose finished for the frame.
-// Then his inventory's frame.
+// Then his inventory's frame. While DebugActionPending holds, the console says what holds him
+// back each frame; it notes the speed he lands at, and a walk given him with no way.
 // The original also eases a share of his guns being drawn in and out, and clears a field, which
 // nothing reads.
+// A hard landing is CStranger::land's, with the enhanced game's fatal fall and god mode fall (the
+// decomp's NOCTURNE_AUTHENTIC_FATAL_FALL_HEAL and NOCTURNE_AUTHENTIC_GOD_MODE_FALL). His
+// flashlight switch is his own, flashlight_on_, as the enhanced game keeps each hero's (the
+// decomp's nocturne_hero_flashlight, NOCTURNE_AUTHENTIC_NETPLAY).
 // deferred: letting go of his box once he no longer pushes, and a push past its motion's first
-//   marker pushing it on (with the decomp's push sound), with CHero::stopPushingBox and
-//   CBoxActor::resolveRayPush, his frame quitting on pushing until then
-// deferred: his weapon moved to his hand, with CStranger::updateWeaponPosition, his frame quitting
-//   on a weapon until then
+//   marker (frameToMarkerPosition) by the way his hands' midpoint went (getHandsMidpoint) pushing
+//   it on, with the box's scrape (the decomp's nocturne_box_push_sound,
+//   NOCTURNE_AUTHENTIC_PUSH_SOUND), with CHero::stopPushingBox and CBoxActor::resolveRayPush, his
+//   frame quitting on pushing until then
+// deferred: an ammo box he rummages in opened as far as his motion's marker (CAmmoBox::openBox,
+//   frameToMarkerPosition), with CAmmoBox::openBox, his frame quitting on it until then
+// deferred: his use button using the selected item (tryUseSelectedItem), with
+//   CHero::tryUseSelectedItem, his steering quitting on it until then
+// deferred: a manually aimed gun's left pistol aimed by hand, his bones posed first
+//   (computeBoneTransforms) and his gun moved to his hand, then posed again, with
+//   CStranger::aimLeftPistol and the hero's aim mode, which CDemonMission::createHeros gives
+// deferred: using the nearby actor he holds, turned and pitched by his controls within its limits
+//   until it lets him go (stopNearbyInteraction), with CHero::tryApproachNearbyActor, which gives
+//   him one
 // deferred: each arm's recoil dying away over a fifth of a second, with
 //   CStranger::updateArmRecoilBlend
-// deferred: the console's notes of what holds him, while DebugActionPending holds, and of the
-//   speed he lands at, with a console the actor classes reach
 // deferred: the middle of what his right hand carries, kept the first frame after he takes it
 //   up, with the code that carries it
-// deferred: his invincibility and action times running down, and a hurting landing ending his
-//   invincibility first, with CHero::isInvulnerable and the actions that wait on them
-// deferred: the point between his hands, and the other permissions his frame works out (to act
-//   and fire), with the parts of his frame that read them
+// deferred: his action time running down, with the actions that wait on it
+// deferred: the point between his hands (getHandsMidpoint), and the other permissions his frame
+//   works out (to act and fire), with the parts of his frame that read them
 // deferred: his turn on the spot blending in and out, with CStranger::updateTurnBlending
-// deferred: his walk speed, and walks the script gives him, with CCharacter::processWalking
 // deferred: the share he looks toward a nearby actor rising and falling, and his turning to use
 //   it, with CHero::tryApproachNearbyActor
-// deferred: his aims and turn angle turning with him, with his aiming
-// deferred: each arm's aim turned toward the nearest threat in sight, or by his look controls,
-//   with CStranger::autoAimAtThreat and the code that reads the aims (the decomp's GOGGLE_LOOK
-//   aiming his look with the goggles on, with the goggles)
-// deferred: his fire button swinging what his right hand carries, or firing his weapon, with
-//   CStranger::handleFireButton, his frame quitting on a weapon and on carrying until then
+// deferred: his turn angle and his arms' look yaw (aim_yaw) turning with him, with
+//   CStranger::updateTurnBlending and CStranger::aimLeftPistol, which read them
 // deferred: his weapon's own frame, and dynamite whose fuse has burned out going off in his hand,
 //   with CStranger::processWeaponTick, and a see-through weapon making him see-through, his frame
 //   quitting on a weapon until then
@@ -160,11 +182,14 @@ void CStranger::process(float delta_time) {
 void CStranger::processFrame(float delta_time) {
     processSmoking(delta_time);
     classes_.getGame().slamDT(delta_time);
+    passInvincibility(delta_time);
     CDeformableModelInstance &model = getModel();
     model.setAccumulatedRootMotion({});
     processMotionEvents(delta_time);
+    noteWhatHoldsHim();
     const bool may_steer = maySteer();
     const float turn_speed = delta_time * kTurnRate;
+    setWalkSteps(model.getAccumulatedRootMotion().z, turn_speed);
     const EStrangerState state = currentState();
     if (state == kStrafeLeft || state == kStrafeRight) {
         common::CVector3f root = model.getAccumulatedRootMotion();
@@ -183,7 +208,9 @@ void CStranger::processFrame(float delta_time) {
     if (getPushedObject() != nullptr) {
         quitNotPorted("CStranger", "pushing a box");
     }
-    if (may_steer) {
+    if (processWalking(delta_time) != 0) {
+        walkAsScripted();
+    } else if (may_steer) {
         if (state <= kStrafeRight) {
             if (isOnGround()) {
                 steerByControls(delta_time, turn_speed);
@@ -214,12 +241,16 @@ void CStranger::processFrame(float delta_time) {
         handleActionButton();
     }
     updateProceduralAnimation();
-    if (weapon_ != nullptr) {
-        quitNotPorted("CStranger", "aiming his gun by hand");
-    }
     updateClothSimulation();
     applyGestureLookAt(delta_time);
+    updateWeaponPosition(EArmSide::kRight);
+    autoAimAtThreat(EArmSide::kLeft, delta_time);
+    autoAimAtThreat(EArmSide::kRight, delta_time);
+    handleFireButton();
     getInventory().updateInventory(delta_time);
+    if (weapon_ != nullptr) {
+        quitNotPorted("CStranger", "processWeaponTick");
+    }
 }
 
 bool CStranger::movesThisFrame() {
@@ -301,6 +332,7 @@ void CStranger::moveForFrame(float delta_time) {
         touchGround();
     }
     if ((state == kFalling || state == kRunJumpLand || state == kStandJumpLand) && isOnGround()) {
+        classes_.getConsole().printf(std::format("Splat at {:3.2f} fps\n", getVelocity().y));
         land(state);
     }
     if (isOnGround()) {
@@ -361,6 +393,7 @@ void CStranger::land(EStrangerState state) {
             damage.damage_amount = kFatalDamage;
             damage.damage_type = EDamageType::kFall;
         }
+        setInvincible(0.0F);
         processDamage(&damage);
         if (damage.damage_amount == 0.0F) {
             fatal = false;
@@ -379,17 +412,51 @@ void CStranger::land(EStrangerState state) {
 }
 
 bool CStranger::maySteer() {
-    if (getObjectToPickUp() != nullptr || action_pending_ == kPickUpAction) {
-        return false;
+    return !isPickingUp() && !isHurtOrDead() && !isOpeningDoor() && !isInState(kSitting);
+}
+
+bool CStranger::isPickingUp() const {
+    return getObjectToPickUp() != nullptr || action_pending_ == kPickUpAction;
+}
+
+bool CStranger::isOpeningDoor() {
+    return isInState(kOpenDoor) || isInState(kOpenDoorSlideLeft) ||
+           isInState(kOpenDoorSlideRight) || action_pending_ == kOpenDoorAction ||
+           getDoorToOpen() != nullptr;
+}
+
+// In the original's order; only one action waits at a time.
+void CStranger::noteWhatHoldsHim() {
+    if (!events_.evaluateCondition(kDebugActionsCondition)) {
+        return;
+    }
+    engine::CConsole &console = classes_.getConsole();
+    if (const CDemonActor *grabber = getGrabber()) {
+        console.printf(std::format("grabbedBy={}\n", grabber->getActorName()));
+    }
+    if (const CDemonActor *pushed = getPushedObject()) {
+        console.printf(std::format("pushedObject={}\n", pushed->getActorName()));
+    }
+    if (getLadderToClimb() != nullptr || ladder_to_descend_ != nullptr) {
+        console.printf("ladder\n");
+    }
+    if (isPickingUp()) {
+        console.printf("pickup\n");
     }
     if (isHurtOrDead()) {
-        return false;
+        console.printf("hurt\n");
     }
-    if (isInState(kOpenDoor) || isInState(kOpenDoorSlideLeft) || isInState(kOpenDoorSlideRight) ||
-        action_pending_ == kOpenDoorAction || getDoorToOpen() != nullptr) {
-        return false;
+    if (isOpeningDoor()) {
+        console.printf("door\n");
     }
-    return !isInState(kSitting);
+    if (isInState(kSitting)) {
+        console.printf("sitting\n");
+    }
+    for (const auto &[action, note] : kActionNotes) {
+        if (action_pending_ == action) {
+            console.printf(note);
+        }
+    }
 }
 
 bool CStranger::mayWield() {
@@ -422,6 +489,25 @@ void CStranger::setDesiredState(EStrangerState state, bool force_immediate) {
     getModel().setDesiredState(stateIndex(state), force_immediate);
 }
 
+void CStranger::walkAsScripted() {
+    switch (getWalkState()) {
+    case EWalkState::kWalking:
+        setDesiredState(kWalk, true);
+        break;
+    case EWalkState::kRunning:
+        setDesiredState(kRun, true);
+        break;
+    case EWalkState::kNoPath:
+        setDesiredState(kStand, true);
+        noteLostWalk();
+        break;
+    default:
+        setDesiredState(kStand, true);
+        break;
+    }
+    getModel().setAccumulatedRootMotion({});
+}
+
 // Each share of the motion's strafe is stored as a float as it is added; the rest is held at the
 // x87's precision until it moves him. A NaN strafe strafes left.
 void CStranger::steerByControls(float delta_time, float turn_speed) {
@@ -445,7 +531,11 @@ void CStranger::steerByControls(float delta_time, float turn_speed) {
     const CExtendedFloat strafe_scale =
         CExtendedFloat(stateBlendWeight(kBackUp)) * CExtendedFloat(kBackUpStrafe) +
         CExtendedFloat(run_share);
-    setTurnAngleAccumulator(input.turn_speed * turn_speed);
+    const float turn = input.turn_speed * turn_speed;
+    setTurnAngleAccumulator(turn);
+    for (SArmAim *aim : {&left_arm_aim_, &right_arm_aim_}) {
+        aim->target_yaw = (CExtendedFloat(aim->target_yaw) - CExtendedFloat(turn)).toFloat();
+    }
     common::CVector3f delta = getPositionDelta();
     delta.x = (CExtendedFloat(input.strafe_speed) * CExtendedFloat(delta_time) * strafe_scale +
                CExtendedFloat(delta.x))

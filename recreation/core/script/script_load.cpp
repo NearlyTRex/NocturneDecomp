@@ -22,7 +22,7 @@ namespace nocturne::core {
 // Retail, not nocedit: no listing of the parsed lines is written to script.txt, and a syntax
 // error quits instead of offering to edit the script and load it again.
 // deferred: clearing the notes of dialogue missing from the database after the check, with the
-//   dbSay commands and startDialogLine
+//   script editor, which the dbSay commands and startDialogLine note them for
 // nocedit 0x00559f80
 bool CScript::loadScript(std::string_view filename, bool skip_validation) {
     clear();

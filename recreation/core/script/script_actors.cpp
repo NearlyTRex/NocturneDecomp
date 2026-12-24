@@ -5,6 +5,7 @@
 #include "core/actor/demonactortype.h"
 #include "core/actor/notported.h"
 #include "core/charactr/character.h"
+#include "core/charactr/healthbarmode.h"
 #include "core/door/door.h"
 #include "core/enemy/enemy.h"
 #include "core/event/eventlist.h"
@@ -14,7 +15,9 @@
 #include "core/script/commandchecks.h"
 #include "core/script/script.h"
 #include "core/script/script_functions.h"
+#include "core/set/demonset.h"
 #include "core/trigger/trigger.h"
+#include "core/vecdir/vecdir.h"
 
 #include <algorithm>
 #include <array>
@@ -27,6 +30,7 @@
 #include <string>
 #include <string_view>
 #include <type_traits>
+#include <utility>
 
 namespace nocturne::core {
 namespace {
@@ -35,35 +39,14 @@ using Result = ScriptCheckResult;
 
 constexpr std::size_t kMaxActorName = 100;
 constexpr std::size_t kMaxWalker = 200;
+// In EHealthBarMode's order.
 constexpr std::array<std::string_view, 3> kHealthBarModes = {"false", "true", "always"};
 // In EHeroTask's order.
 constexpr std::array<std::string_view, 5> kHeroTasks = {"stand", "follow", "kill", "guard",
                                                         "suspend"};
 
-// Nothing when the actor is there. Otherwise what the command's check comes to: the error, or,
-// for an actor missing through a variable, passing the rest of the command over unchecked.
-std::optional<Result> missing(SScriptStatement &statement, std::string_view specifier,
-                              const CDemonActorType &expected_class) {
-    const auto actor =
-        getActor(specifier, expected_class, statement.owners.mission, statement.owners.events);
-    if (actor) {
-        return std::nullopt;
-    }
-    if (!actor.error().by_variable) {
-        return std::unexpected(actor.error().message);
-    }
-    statement.rest = {};
-    return Result{};
-}
-
 std::string trimmed(std::string_view text) {
     return std::string(trimString(text));
-}
-
-bool isOneOf(std::string_view word, std::span<const std::string_view> words) {
-    return std::ranges::any_of(words, [word](std::string_view candidate) {
-        return common::equalsIgnoringAsciiCase(word, candidate);
-    });
 }
 
 // The two arguments most of the commands take, each trimmed.
@@ -111,11 +94,16 @@ Result checkPairOfActors(SScriptStatement &statement, PairFormat format, std::st
     return checkBoth(statement, pair->first, first_class, pair->second, second_class);
 }
 
-// "(name" then, when a comma follows, ", second" looked up as second_class, then ")".
+constexpr std::string_view kDisable = "disable";
+
+// "(name" then, when a comma follows, ", second" looked up as second_class, then ")". The two are
+// found, the second empty for none, once both are there.
 Result checkOptionalSecond(SScriptStatement &statement, std::string_view error,
                            std::string_view missing_parenthesis, const CDemonActorType &first_class,
-                           const CDemonActorType &second_class, bool second_may_disable) {
+                           const CDemonActorType &second_class, bool second_may_disable,
+                           std::optional<SPair> &found) {
     std::string first;
+    std::string second;
     if (const Result scanned =
             consumeScanned(statement, common::scanPrefix(statement.rest, "(%[^,)]", first), error);
         !scanned) {
@@ -125,7 +113,6 @@ Result checkOptionalSecond(SScriptStatement &statement, std::string_view error,
         return *stop;
     }
     if (statement.rest.starts_with(',')) {
-        std::string second;
         if (const Result scanned = consumeScanned(
                 statement, common::scanPrefix(statement.rest, ", %[^)]", second), error);
             !scanned) {
@@ -133,7 +120,7 @@ Result checkOptionalSecond(SScriptStatement &statement, std::string_view error,
         }
         second = trimmed(second);
         const bool disabled =
-            second_may_disable && common::equalsIgnoringAsciiCase(second, "disable");
+            second_may_disable && common::equalsIgnoringAsciiCase(second, kDisable);
         if (const std::optional<Result> stop =
                 disabled ? std::nullopt : missing(statement, second, second_class)) {
             return *stop;
@@ -143,6 +130,7 @@ Result checkOptionalSecond(SScriptStatement &statement, std::string_view error,
         return std::unexpected(std::string(missing_parenthesis));
     }
     statement.rest.remove_prefix(1);
+    found = SPair{.first = trimmed(first), .second = std::move(second)};
     return {};
 }
 
@@ -161,17 +149,21 @@ Result checkButton(SScriptStatement &statement, std::string_view error) {
     return {};
 }
 
-// One actor after a parenthesised argument the parse reads.
-Result checkArgumentActor(SScriptStatement &statement, std::size_t max_length,
-                          const CDemonActorType &expected_class) {
-    const std::expected<std::string, std::string> actor = parseArgument(statement.rest, max_length);
-    if (!actor) {
-        return std::unexpected(actor.error());
-    }
-    return missing(statement, *actor, expected_class).value_or(Result{});
-}
-
 } // namespace
+
+std::optional<Result> missing(SScriptStatement &statement, std::string_view specifier,
+                              const CDemonActorType &expected_class) {
+    const auto actor =
+        getActor(specifier, expected_class, statement.owners.mission, statement.owners.events);
+    if (actor) {
+        return std::nullopt;
+    }
+    if (!actor.error().by_variable) {
+        return std::unexpected(actor.error().message);
+    }
+    statement.rest = {};
+    return Result{};
+}
 
 Result checkAddItemToInventory(CScript & /*script*/, SScriptStatement &statement) {
     return checkPairOfActors(statement, " ( %[^,], %[^)])",
@@ -200,18 +192,37 @@ Result checkAttachActorToPlatform(CScript & /*script*/, SScriptStatement &statem
     return {};
 }
 
+// Run, the character's walk stops, or with "all" every character's in the set.
 Result checkCancelWalkTo(CScript & /*script*/, SScriptStatement &statement) {
     const std::expected<std::string, std::string> walker =
         parseArgument(statement.rest, kMaxWalker);
     if (!walker) {
         return std::unexpected(walker.error());
     }
+    const SScriptOwners &owners = statement.owners;
     if (common::equalsIgnoringAsciiCase(*walker, "all")) {
+        if (statement.running) {
+            for (CDemonActor *actor : owners.set.getActors()) {
+                if (auto *character = castToClass<CCharacter>(actor); character != nullptr) {
+                    character->setWalkTarget(nullptr, 0.0F, 0.0F);
+                }
+            }
+        }
         return {};
     }
-    return missing(statement, *walker, CCharacter::kType).value_or(Result{});
+    if (const std::optional<Result> stop = missing(statement, *walker, CCharacter::kType)) {
+        return *stop;
+    }
+    if (statement.running) {
+        // The character is there: missing found it.
+        CDemonActor *character =
+            getActor(*walker, CCharacter::kType, owners.mission, owners.events).value();
+        static_cast<CCharacter *>(character)->setWalkTarget(nullptr, 0.0F, 0.0F);
+    }
+    return {};
 }
 
+// Run, the character's health bar shows as the mode says.
 Result checkEnableHealthBar(CScript & /*script*/, SScriptStatement &statement) {
     const std::expected<SPair, std::string> pair =
         scanPair(statement, "(%[^,], %[^)])", "Error parsing enableHealthBar parms");
@@ -221,8 +232,19 @@ Result checkEnableHealthBar(CScript & /*script*/, SScriptStatement &statement) {
     if (const std::optional<Result> stop = missing(statement, pair->first, CCharacter::kType)) {
         return *stop;
     }
-    if (!isOneOf(pair->second, kHealthBarModes)) {
+    const auto *mode = std::ranges::find_if(kHealthBarModes, [&pair](std::string_view candidate) {
+        return common::equalsIgnoringAsciiCase(pair->second, candidate);
+    });
+    if (mode == kHealthBarModes.end()) {
         return std::unexpected(std::format("Invalid health bar mode '{}'", pair->second));
+    }
+    if (statement.running) {
+        // The character is there: missing found it.
+        CDemonActor *character = getActor(pair->first, CCharacter::kType, statement.owners.mission,
+                                          statement.owners.events)
+                                     .value();
+        static_cast<CCharacter *>(character)->setHealthBarMode(
+            static_cast<EHealthBarMode>(std::distance(kHealthBarModes.begin(), mode)));
     }
     return {};
 }
@@ -249,26 +271,6 @@ Result checkGetTriggerActor(CScript & /*script*/, SScriptStatement &statement) {
         statement.owners.events.setActorVariable(pair->first, trigger->getTriggeringActor());
     }
     return {};
-}
-
-// "(character, parts...": the character's model must have each part, which reading the parts
-// isn't ported to do yet. The original's scan had to take five characters, which "(a,b" falls
-// short of.
-Result checkDismember(CScript & /*script*/, SScriptStatement &statement) {
-    constexpr std::size_t kMinScan = 5;
-    std::string character;
-    std::string parts;
-    const std::optional<std::size_t> taken =
-        common::scanPrefix(statement.rest, "(%[^,], %[^,)]", character, parts);
-    if (!taken || *taken < kMinScan) {
-        return std::unexpected("Error parsing dismember command parms");
-    }
-    statement.rest.remove_prefix(*taken);
-    if (const std::optional<Result> stop =
-            missing(statement, trimmed(character), CCharacter::kType)) {
-        return *stop;
-    }
-    quitNotPorted("core", "parseBodyPartMask");
 }
 
 // "(character, motion)": the character's model must have the motion, which checking isn't
@@ -327,12 +329,14 @@ Result checkHolsterWeapon(CScript & /*script*/, SScriptStatement &statement) {
 }
 
 Result checkLookAt(CScript & /*script*/, SScriptStatement &statement) {
+    std::optional<SPair> found;
     return checkOptionalSecond(statement, "Error parsing lookAt command parms",
                                "Missing closing ')' in lookAt command", CCharacter::kType,
-                               CDemonActor::kType, false);
+                               CDemonActor::kType, false, found);
 }
 
-// The position is a share of the platform's path; the rate moves along it.
+// The position is a share of the platform's path; the rate moves along it. Run, the platform
+// starts there.
 Result checkMovePlatform(CScript & /*script*/, SScriptStatement &statement) {
     std::string platform;
     float position = 0.0F;
@@ -353,6 +357,13 @@ Result checkMovePlatform(CScript & /*script*/, SScriptStatement &statement) {
     }
     if (rate <= 0.0F) {
         return std::unexpected(std::format("Invalid movement rate {:f}", rate));
+    }
+    if (statement.running) {
+        // The platform is there: missing found it.
+        CDemonActor *found = getActor(trimmed(platform), CPlatform::kType, statement.owners.mission,
+                                      statement.owners.events)
+                                 .value();
+        static_cast<CPlatform *>(found)->startMovement(position, rate);
     }
     return {};
 }
@@ -417,7 +428,7 @@ Result checkSetActorVariable(CScript & /*script*/, SScriptStatement &statement) 
     return {};
 }
 
-// The health is a share of the character's most.
+// The health is a share of the character's most, which running gives it.
 Result checkSetCharacterHealth(CScript & /*script*/, SScriptStatement &statement) {
     std::string character;
     float health = 0.0F;
@@ -427,11 +438,36 @@ Result checkSetCharacterHealth(CScript & /*script*/, SScriptStatement &statement
         !scanned) {
         return scanned;
     }
-    return missing(statement, trimmed(character), CCharacter::kType).value_or(Result{});
+    if (const std::optional<Result> stop =
+            missing(statement, trimmed(character), CCharacter::kType)) {
+        return *stop;
+    }
+    if (statement.running) {
+        // The character is there: missing found it.
+        auto *found =
+            static_cast<CCharacter *>(getActor(trimmed(character), CCharacter::kType,
+                                               statement.owners.mission, statement.owners.events)
+                                          .value());
+        found->setHitPoints(found->getMaxHitPoints() * health);
+    }
+    return {};
 }
 
-Result checkSetFocusActor(CScript & /*script*/, SScriptStatement &statement) {
-    return checkArgumentActor(statement, kMaxActorName, CDemonActor::kType);
+// The actor becomes the focus while checking too, as the original made it.
+Result checkSetFocusActor(CScript &script, SScriptStatement &statement) {
+    const std::expected<std::string, std::string> name =
+        parseArgument(statement.rest, kMaxActorName);
+    if (!name) {
+        return std::unexpected(name.error());
+    }
+    if (const std::optional<Result> stop = missing(statement, *name, CDemonActor::kType)) {
+        return *stop;
+    }
+    // It is there: missing found it.
+    script.setFocusActor(
+        *getActor(*name, CDemonActor::kType, statement.owners.mission, statement.owners.events)
+             .value());
+    return {};
 }
 
 Result checkSetHeroTask(CScript & /*script*/, SScriptStatement &statement) {
@@ -460,48 +496,101 @@ Result checkSetHeroTask(CScript & /*script*/, SScriptStatement &statement) {
     return {};
 }
 
-// "()" names no one: the speaker is cleared.
-Result checkSetSpeaker(CScript & /*script*/, SScriptStatement &statement) {
-    const std::expected<std::string, std::string> speaker =
-        parseArgument(statement.rest, kMaxActorName);
-    if (!speaker) {
-        return std::unexpected(speaker.error());
-    }
-    if (speaker->empty()) {
-        return {};
-    }
-    return missing(statement, *speaker, CCharacter::kType).value_or(Result{});
-}
-
-// The victim may be "disable", which stops the enemy choosing one.
+// The victim may be "disable", which stops the enemy choosing one. With none it chooses again.
 Result checkSetVictim(CScript & /*script*/, SScriptStatement &statement) {
-    return checkOptionalSecond(statement, "Error parsing setVictim command parms",
-                               "Missing closing ')' in setVictim command", CEnemy::kType,
-                               CCharacter::kType, true);
+    std::optional<SPair> found;
+    const Result checked = checkOptionalSecond(statement, "Error parsing setVictim command parms",
+                                               "Missing closing ')' in setVictim command",
+                                               CEnemy::kType, CCharacter::kType, true, found);
+    if (!statement.running || !found) {
+        return checked;
+    }
+    // Both are there: checkOptionalSecond found them.
+    const SScriptOwners &owners = statement.owners;
+    auto &enemy = static_cast<CEnemy &>(
+        *getActor(found->first, CEnemy::kType, owners.mission, owners.events).value());
+    if (common::equalsIgnoringAsciiCase(found->second, kDisable)) {
+        enemy.keepFromVictims();
+    } else {
+        enemy.setVictim(found->second.empty() ? nullptr
+                                              : getActor(found->second, CCharacter::kType,
+                                                         owners.mission, owners.events)
+                                                    .value());
+    }
+    return checked;
 }
 
-// The original's message names turnToFace.
+// The original's message names turnToFace. Run, the first actor turns about its height at once
+// to face the second, its pitch and bank kept.
 Result checkSnapToFace(CScript & /*script*/, SScriptStatement &statement) {
-    return checkPairOfActors(statement, "(%[^,], %[^)])", "Error snaping turnToFace command parms",
-                             CDemonActor::kType, CDemonActor::kType, false);
+    const std::expected<SPair, std::string> pair =
+        scanPair(statement, "(%[^,], %[^)])", "Error snaping turnToFace command parms");
+    if (!pair) {
+        return std::unexpected(pair.error());
+    }
+    if (const std::optional<Result> stop = missing(statement, pair->first, CDemonActor::kType)) {
+        return *stop;
+    }
+    if (const std::optional<Result> stop = missing(statement, pair->second, CDemonActor::kType)) {
+        return *stop;
+    }
+    if (statement.running) {
+        // Both are there: missing found them.
+        const SScriptOwners &owners = statement.owners;
+        CDemonActor *turner =
+            getActor(pair->first, CDemonActor::kType, owners.mission, owners.events).value();
+        const CDemonActor *faced =
+            getActor(pair->second, CDemonActor::kType, owners.mission, owners.events).value();
+        const common::CVector3f &to = faced->getLocation().position;
+        const common::CVector3f &from = turner->getLocation().position;
+        common::CVector3f orientation = turner->getOrientation();
+        orientation.y = convertDirectionVectorToEulerAngles(
+                            {.x = to.x - from.x, .y = to.y - from.y, .z = to.z - from.z})
+                            .y;
+        turner->setOrientation(orientation);
+        turner->updateOrientationMatrix();
+    }
+    return {};
 }
 
+// Run, the character turns on the spot to face the target.
 Result checkTurnToFace(CScript & /*script*/, SScriptStatement &statement) {
-    return checkPairOfActors(statement, "(%[^,], %[^)])", "Error parsing turnToFace command parms",
-                             CCharacter::kType, CDemonActor::kType, false);
+    const std::expected<SPair, std::string> pair =
+        scanPair(statement, "(%[^,], %[^)])", "Error parsing turnToFace command parms");
+    if (!pair) {
+        return std::unexpected(pair.error());
+    }
+    if (Result checked =
+            checkBoth(statement, pair->first, CCharacter::kType, pair->second, CDemonActor::kType);
+        !checked || !statement.running) {
+        return checked;
+    }
+    const auto character =
+        getActor(pair->first, CCharacter::kType, statement.owners.mission, statement.owners.events);
+    const auto target = getActor(pair->second, CDemonActor::kType, statement.owners.mission,
+                                 statement.owners.events);
+    if (character && target) {
+        static_cast<CCharacter *>(*character)->setWalkTargetImmediate(*target);
+    }
+    return {};
 }
 
-// "(character, target[, distance[, seconds]])", looked up once the whole of it is read.
+// "(character, target[, near[, behind]])", looked up once the whole of it is read. Run, the
+// character walks to the target, to within near of it (none unless given), hurrying once further
+// than behind (never unless given).
 Result checkWalkTo(CScript & /*script*/, SScriptStatement &statement) {
     constexpr std::string_view kError = "Error parsing walkTo command parms";
+    constexpr float kNeverBehind = 1e10F;
     const std::expected<SPair, std::string> pair = scanPair(statement, "(%[^,], %[^,)] ", kError);
     if (!pair) {
         return std::unexpected(pair.error());
     }
-    for (int optional = 0; optional < 2 && statement.rest.starts_with(','); ++optional) {
-        float value = 0.0F;
+    std::array<float, 2> distances = {0.0F, kNeverBehind};
+    for (std::size_t optional = 0; optional < distances.size() && statement.rest.starts_with(',');
+         ++optional) {
         if (const Result scanned = consumeScanned(
-                statement, common::scanPrefix(statement.rest, ",%f ", value), kError);
+                statement, common::scanPrefix(statement.rest, ",%f ", distances.at(optional)),
+                kError);
             !scanned) {
             return scanned;
         }
@@ -510,7 +599,22 @@ Result checkWalkTo(CScript & /*script*/, SScriptStatement &statement) {
         return std::unexpected("Missing closing parenthesis on walkTo parms");
     }
     statement.rest.remove_prefix(1);
-    return checkBoth(statement, pair->first, CCharacter::kType, pair->second, CDemonActor::kType);
+    if (const std::optional<Result> stop = missing(statement, pair->first, CCharacter::kType)) {
+        return *stop;
+    }
+    if (const std::optional<Result> stop = missing(statement, pair->second, CDemonActor::kType)) {
+        return *stop;
+    }
+    if (statement.running) {
+        // Both are there: missing found them.
+        const SScriptOwners &owners = statement.owners;
+        CDemonActor *walker =
+            getActor(pair->first, CCharacter::kType, owners.mission, owners.events).value();
+        CDemonActor *target =
+            getActor(pair->second, CDemonActor::kType, owners.mission, owners.events).value();
+        static_cast<CCharacter *>(walker)->setWalkTarget(target, distances[0], distances[1]);
+    }
+    return {};
 }
 
 } // namespace nocturne::core

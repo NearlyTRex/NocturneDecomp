@@ -36,7 +36,9 @@ public:
                              common::CVector3f *out_intersection_point) override;
     CPathMap *getPathMap() override;
     void archive(CActorArchive &actor_archive) override;
-    void kill(int damage_type, common::CVector3f *damage_direction, float impact_force) override;
+    // Even while invincible.
+    void kill(EDamageType damage_type, const common::CVector3f *damage_direction,
+              float impact_force) override;
     int isInvulnerable() override;
     int isGrabbable(CDemonActor *grabber) override;
     int canBeGrabbed(CDemonActor *grabber, int grab_type) override;
@@ -46,6 +48,8 @@ public:
     virtual void drawWeapon(int drawn) = 0;
     virtual int isWeaponDrawn() = 0;
     virtual void reset();
+    // Whether the hero's flashlight is on: only the Stranger has one to switch.
+    [[nodiscard]] virtual bool isFlashlightOn() const;
 
     int tryInteract();
     int tryTalkToNearbyCharacter();
@@ -87,8 +91,23 @@ protected:
     void archiveInteractionTargets(CActorArchive &actor_archive);
     // Nothing pushed, and no lever or ladder to go to.
     void clearPushLeverAndLadder();
+    void clearLadderToClimb();
     void clearObjectToPickUp();
     void setGasMaskState(EGasMaskState gas_mask_state);
+
+    // What a blow came to: no harm, some, or no hit points left.
+    enum class EBlow : std::uint8_t { kHarmless, kHurt, kFatal };
+    // The blow's harm taken off the hit points, none while invincible or while the script allows
+    // none, and invincible from now for the seconds given.
+    EBlow takeBlow(SDamageInfo &damage_info, float invincible_seconds);
+    // A killing blow's harm made up with a health item, when the player's game uses them so and
+    // it is an attack.
+    void spendHealthItemOn(const SDamageInfo &damage_info);
+    // Let go of and put in the state, with flies on their way.
+    void startDying(int dying_state);
+    [[nodiscard]] bool isInvincible() const;
+    void setInvincible(float seconds);
+    void passInvincibility(float delta_time);
 
 private:
     CActor &classes_;
@@ -104,6 +123,8 @@ private:
     CDemonActor *pushed_object_ = nullptr;
     EHeroTask ai_task_ = EHeroTask::kKill;
     EGasMaskState gas_mask_state_ = EGasMaskState::kAway;
+    // The seconds nothing harms the hero for, after a blow.
+    float invincibility_timer_ = 0.0F;
 };
 
 } // namespace nocturne::core

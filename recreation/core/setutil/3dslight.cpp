@@ -46,6 +46,8 @@ void skipLabel(common::CTextScanner &scanner, bool labelled) {
 
 } // namespace
 
+// dropped: C3DSLight::reset, its size, times, filter frame, attenuation, view and count are the
+//   members' initialisers
 // nocedit 0x005862f0
 C3DSLight::C3DSLight() = default;
 
@@ -140,7 +142,7 @@ void C3DSLight::apply(CDemonLight &light) {
 // A light the file gave a negative filter count, which the original took as having filters, has
 // none. The original's check for a light was for its callers' null. Lights on again give a steady
 // light back as it was as they went off; the original left it out for the rest of the set, as
-// only a cycling light's cycle set it again.
+// only a cycling light's cycle set it again (the decomp's NOCTURNE_AUTHENTIC_HOTKEYS).
 // nocedit 0x00586cb0
 void C3DSLight::process(CDemonLight &light, bool apply_filter, float delta_time, int delta_time_int,
                         bool lights_on) {

@@ -19,10 +19,6 @@ void CGabriella::process(float /*delta_time*/) {
     notPorted("process");
 }
 
-void CGabriella::processDamage(SDamageInfo * /*damage_info*/) {
-    notPorted("processDamage");
-}
-
 common::CMatrix3x4f *CGabriella::getCarryObjToBodyXForm(int /*hand_index*/,
                                                         common::CMatrix3x4f * /*out_matrix*/) {
     notPorted("getCarryObjToBodyXForm");

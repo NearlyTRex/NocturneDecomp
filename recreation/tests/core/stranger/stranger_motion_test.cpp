@@ -2,6 +2,7 @@
 #include "core/actor/demonactortype.h"
 #include "core/actor/groundtype.h"
 #include "core/charactr/damageinfo.h"
+#include "core/cloth/clothlist.h"
 #include "core/dmodel/keyframedmodel.h"
 #include "core/stranger/stranger.h"
 #include "tests/mocks/core/charactermodelfixture.h"
@@ -112,6 +113,7 @@ public:
 class CKickedEnemy : public CTestEnemy {
 public:
     using CTestEnemy::CTestEnemy;
+    using CTestEnemy::setBloodType;
 
     void processDamage(SDamageInfo *damage_info) override {
         blows.push_back(*damage_info);
@@ -126,6 +128,8 @@ public:
 class CStrangerMotionTest : public CCharacterModelFixture {
 protected:
     CStrangerMotionTest() {
+        // Without his coat.
+        stranger_.getClothList().setFilenames({});
         first_motion_in_state_zero_ = true;
         bone_origins_ = {
             {"Bip01 L Foot", "1,0,0"}, {"Bip01 R Foot", "-1,0,0"}, {"Bip01 R Calf", "-1,2,0"}};
@@ -303,12 +307,20 @@ TEST_F(CStrangerMotionTest, HeKicksTheEnemyGrabbingHim) {
     EXPECT_EQ(blow.wielder, &stranger_);
 }
 
-TEST_F(CStrangerMotionTest, AKickThatHarmsDrawsBlood) {
+// At his calf, thrown out at random: a drop for each five points of harm, and one more, of what
+// the enemy bleeds.
+TEST_F(CStrangerMotionTest, AKickThatHarmsDrawsBloodAndIsHeard) {
     CKickedEnemy enemy(classes_);
-    enemy.harm = 1.0F;
+    enemy.harm = 14.0F;
+    enemy.setBloodType(EBloodType::kIchor);
     stranger_.grabber = &enemy;
     begin({{"stand", 6}});
-    expectEachQuitsNotPorted("CGore", {{"spawnBloodBurst", [&] { play(kStand); }}});
+    EXPECT_CALL(gore_effects_, spawnBloodBurst(::testing::Truly([](const common::CVector3f &at) {
+                                                   return at.equals({.x = 4.0F, .y = 2.0F});
+                                               }),
+                                               ::testing::Eq(std::nullopt), 3, EBloodType::kIchor));
+    play(kStand);
+    EXPECT_THAT(stranger_.sounds, ::testing::ElementsAre("kick1.wav"));
 }
 
 // Held by what isn't an enemy, the kick lands on nothing.

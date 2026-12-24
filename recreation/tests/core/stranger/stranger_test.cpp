@@ -2,9 +2,11 @@
 #include "core/actor/demonactor.h"
 #include "core/actor/demonactortype.h"
 #include "core/charactr/deathstate.h"
+#include "core/cloth/clothlist.h"
 #include "core/motion/motionlist.h"
 #include "core/stranger/stranger.h"
 #include "tests/mocks/common/vector3fequal.h"
+#include "tests/mocks/core/kindweapon.h"
 #include "tests/mocks/core/mockeventconditions.h"
 #include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/renderownersstandin.h"
@@ -93,6 +95,12 @@ TEST(CStranger, TheStrangerHasNothingInHandAndNothingPendingUntilToldOtherwise) 
     EXPECT_EQ(hero.getLayerActionT(), 0.0F);
 }
 
+TEST(CStranger, HeWearsHisCoat) {
+    CTestClasses classes;
+    const CStranger hero(classes.get());
+    EXPECT_THAT(hero.getClothList().getFilenames(), ::testing::ElementsAre("strcoat.cth"));
+}
+
 // A Stranger with the actors Ladder and Gun to name.
 class CStrangerArchiveTest : public ::testing::Test {
 protected:
@@ -113,7 +121,7 @@ protected:
     CMotionList motions_;
     CStranger hero_{classes_.get()};
     CTestActor ladder_{kTestBaseType};
-    CTestActor gun_{kTestBaseType};
+    CKindWeapon gun_{classes_.get()};
 };
 
 TEST_F(CStrangerArchiveTest, TheStrangerIsReadWithAllItsFields) {
@@ -129,6 +137,14 @@ TEST_F(CStrangerArchiveTest, TheStrangerIsReadWithAllItsFields) {
     EXPECT_EQ(hero_.getLayerActionIndex(), 2);
     EXPECT_EQ(hero_.getLayerActionT(), 0.5F);
     EXPECT_EQ(hero_.getLadderToClimb(), nullptr);
+}
+
+TEST_F(CStrangerArchiveTest, AWeaponNamedThatIsntOneIsReadAsNone) {
+    CTestHeroArchive archive(hero_, CStranger::kType, 9,
+                             "\"Ladder\" // ladderToDescend\n1 // gunsDrawn\n\"Ladder\" // weapon\n"
+                             "5 // actionPending\n2 // layerActionIndex\n0.5 // layerActionT\n");
+    read(archive);
+    EXPECT_EQ(hero_.getWeapon(), nullptr);
 }
 
 // Reset, he stands at once, with nothing to descend, in hand or waiting, and his first layer
@@ -197,10 +213,10 @@ TEST_F(CStrangerArchiveTest, AVersionOneStrangerHasOnlyAHerosFields) {
 // drew.
 TEST_F(CStrangerArchiveTest, HisWeaponIsDrawnWithTheTransparentActors) {
     int drawn = 0;
-    gun_.onRenderTransparent([&drawn] {
+    gun_.on_render_transparent = [&drawn] {
         ++drawn;
         return 0;
-    });
+    };
     CTestHeroArchive archive(hero_, CStranger::kType, 9,
                              "\"Ladder\" // ladderToDescend\n1 // gunsDrawn\n\"Gun\" // weapon\n"
                              "5 // actionPending\n2 // layerActionIndex\n0.5 // layerActionT\n");
@@ -249,13 +265,10 @@ TEST(CStranger, TheFunctionsNotPortedYetQuit) {
     const NotPortedCalls calls = {
         {"drop", [&] { hero.drop(nullptr, nullptr); }},
         {"getGrabbed", [&] { static_cast<void>(hero.getGrabbed(nullptr, 0)); }},
-        {"processDamage", [&] { hero.processDamage(nullptr); }},
-        {"dropCarriedObject", [&] { hero.dropCarriedObject(0, nullptr); }},
         {"getCarryObjToBodyXForm",
          [&] { static_cast<void>(hero.getCarryObjToBodyXForm(0, nullptr)); }},
-        {"drawWeapon", [&] { hero.drawWeapon(0); }},
     };
-    EXPECT_EQ(calls.size(), 6U);
+    EXPECT_EQ(calls.size(), 3U);
     expectEachQuitsNotPorted("CStranger", calls);
 }
 

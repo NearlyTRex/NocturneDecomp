@@ -5,9 +5,13 @@
 #include "core/charactr/deathstate.h"
 #include "core/enemy/enemy.h"
 
+#include <algorithm>
+#include <vector>
+
 namespace nocturne::core {
 
-// An enemy as alive, as aimable and as passed over for targeting as the test says.
+// An enemy as alive, as aimable and as passed over for targeting as the test says. Its points to
+// aim at are the ones given, or else only counted.
 class CTestEnemy : public CEnemy {
 public:
     using CEnemy::CEnemy;
@@ -16,8 +20,12 @@ public:
         return CEnemy::kType;
     }
 
-    int getTargetPoints(common::CVector3f * /*out_points_array*/) override {
-        return target_points;
+    int getTargetPoints(common::CVector3f *out_points_array) override {
+        if (points.empty()) {
+            return target_points;
+        }
+        std::ranges::copy(points, out_points_array);
+        return static_cast<int>(points.size());
     }
 
     EDeathState getDeathState() override {
@@ -29,6 +37,7 @@ public:
     }
 
     int target_points = 1;
+    std::vector<common::CVector3f> points;
     EDeathState death_state = EDeathState::DEATH_STATE_ALIVE;
     int ignored = 0;
 };

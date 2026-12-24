@@ -6,6 +6,7 @@
 #include "core/actor/actorrenderowners.h"
 #include "core/actor/collisiontype.h"
 #include "core/actor/demonactortype.h"
+#include "core/charactr/damageinfo.h"
 #include "core/hero/herocontroltype.h"
 #include "core/motion/motionlist.h"
 #include "core/skeleton/deformablemodelinstance.h"
@@ -146,6 +147,23 @@ const std::string &CBaron::getGoAwayEvent() const {
 
 bool CBaron::isSummoned() const {
     return summoned_;
+}
+
+// Nothing harms the Baron.
+// deferred: BW1's and BW2's invulnerable Baron, whom a blow leaves alone altogether, with the
+//   invulnerableFlag CCharacter::archive reads from their files
+// nocedit 0x00413cd0
+// nocturne 0x004112f0
+// bw1 0x00410400
+// bw2 0x00410880
+void CBaron::processDamage(SDamageInfo *damage_info) {
+    damage_info->damage_amount = 0.0F;
+    CCharacter::processDamage(damage_info);
+}
+
+// Nothing takes hold of the Baron, or hunts him. The original's shares its code with renderOpaque.
+int CBaron::isGrabbable(CDemonActor * /*grabber*/) {
+    return 0;
 }
 
 // nocedit 0x00412b80

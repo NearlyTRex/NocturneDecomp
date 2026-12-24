@@ -87,6 +87,8 @@ public:
     [[nodiscard]] int getCollisionTriangleCount() const;
     [[nodiscard]] int getTransparentPixelFlag() const;
     [[nodiscard]] int getDisableBackfaceCulling() const;
+    // A vertex's summed normal scaled to calcNormals' unit length, chopped; none stays none.
+    [[nodiscard]] static common::CVector3i toUnitNormal(const common::CVector3i &sum);
 
 private:
     // Where a frame's vertices start among all the frames', and how many; none of no frames.

@@ -24,9 +24,10 @@ TEST(CRainDrop, Constructors) {
 }
 
 TEST(CRainDrop, PublicInterface) {
-    static_assert(std::is_same_v<decltype(&CRainDrop::render), void (CRainDrop::*)()>);
-    static_assert(
-        std::is_same_v<decltype(&CRainDrop::onCollision), int (CRainDrop::*)(common::CVector3f *)>);
+    static_assert(std::is_same_v<decltype(&CRainDrop::render),
+                                 void (CRainDrop::*)(const SActorRenderOwners &)>);
+    static_assert(std::is_same_v<decltype(&CRainDrop::onCollision),
+                                 bool (CRainDrop::*)(const common::CVector3f &, CActor &)>);
 }
 
 } // namespace

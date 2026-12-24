@@ -32,6 +32,10 @@ std::uint32_t CSndMain::getSfxHandle(const CSfxSlot &slot) const {
     return static_cast<std::uint32_t>(slot.playback_state) << kSlotBits | index;
 }
 
+// dropped: CMP3Decoder::ctor and CMP3Decoder::openFile, the original's MP3 decoder; a CSfxStream
+//   opens the MP3 in openStreamingSample
+// dropped: CSfxSample::seek and CSfxSample::pollStream, which placed a stream and filled its ring
+//   buffer before it played; CSfxSlot::play seeks the voice, which decodes as it plays
 // nocedit 0x005a8e90
 std::uint32_t CSndMain::startSfx(std::string_view filename) {
     if (filename.empty() || !isSoundBusy()) {
@@ -353,6 +357,8 @@ void CSndMain::readFrames(std::span<float> frames) {
 //   its transform buffers
 // unverified: the transform's float stores and its pi of 3.1415926535, which the double-precision
 //   transform doesn't keep, by running nocedit's transform on the same window
+// dropped: getMixBufferCount, the count of buffers mixed that stamped each channel's spectrum;
+//   CSfxAnalyzer stamps it with the count of windows recorded
 // nocedit 0x005ac400
 float CSndMain::analyzeFrequencyBand(int channel, float freq_start_hz, float freq_end_hz) {
     return analyzer_.analyzeFrequencyBand(channel, freq_start_hz, freq_end_hz);

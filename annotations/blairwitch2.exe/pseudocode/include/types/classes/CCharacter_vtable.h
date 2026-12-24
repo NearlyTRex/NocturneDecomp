@@ -25,7 +25,7 @@ struct SDamageInfo;
 #include "types/funcdefs/CCharacter_getGrabbed.h"
 #include "types/funcdefs/CCharacter_getGrabber.h"
 #include "types/funcdefs/CCharacter_getPartDominantBone.h"
-#include "types/funcdefs/CCharacter_hasDoorTarget.h"
+#include "types/funcdefs/CCharacter_hasNoDoorTarget.h"
 #include "types/funcdefs/CCharacter_isGrabbable.h"
 #include "types/funcdefs/CCharacter_isInvulnerable.h"
 #include "types/funcdefs/CCharacter_isWalkComplete.h"
@@ -64,7 +64,7 @@ typedef struct CCharacter_vtable {
     CCharacter_getPartDominantBone* getPartDominantBone; // 0x40
     CCharacter_setDoorTarget* setDoorTarget; // 0x44
     CCharacter_clearDoorTarget* clearDoorTarget; // 0x48
-    CCharacter_hasDoorTarget* hasDoorTarget; // 0x4c
+    CCharacter_hasNoDoorTarget* hasNoDoorTarget; // 0x4c
     CCharacter_dropCarriedObject* dropCarriedObject; // 0x50
     CCharacter_getCarryObjToBodyXForm* getCarryObjToBodyXForm; // 0x54
     CCharacter_setWalkTarget* setWalkTarget; // 0x58

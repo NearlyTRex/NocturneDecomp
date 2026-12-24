@@ -23,21 +23,9 @@ int CStranger::getGrabbed(CDemonActor * /*grabber*/, int /*grab_type*/) {
     notPorted("getGrabbed");
 }
 
-void CStranger::processDamage(SDamageInfo * /*damage_info*/) {
-    notPorted("processDamage");
-}
-
-void CStranger::dropCarriedObject(int /*hand_index*/, common::CVector3f * /*drop_direction*/) {
-    notPorted("dropCarriedObject");
-}
-
 common::CMatrix3x4f *CStranger::getCarryObjToBodyXForm(int /*hand_index*/,
                                                        common::CMatrix3x4f * /*out_matrix*/) {
     notPorted("getCarryObjToBodyXForm");
-}
-
-void CStranger::drawWeapon(int /*drawn*/) {
-    notPorted("drawWeapon");
 }
 
 } // namespace nocturne::core

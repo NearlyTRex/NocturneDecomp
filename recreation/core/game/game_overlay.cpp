@@ -201,12 +201,14 @@ const CGame::SStatusLine *CGame::findStatusDisplay(std::string_view name) const 
     return line == status_lines_.end() ? nullptr : &*line;
 }
 
-// Laid out as the decomp's HUD lays it, in the scene's picture with its text at the HUD's scale,
+// Laid out as the decomp's HUD (NOCTURNE_AUTHENTIC_HUD) lays it, in the scene's picture with its
+// text at the HUD's scale,
 // the message line and chapter title above the bottom letterbox bar, and the bars clear of the
 // battery gauge in a game that has one, which the original drew them over. The bars hide while
 // the letterbox is up.
 // deferred: a hero's bar as long as its health can go, max_hit_points / 100 of the width and
-//   clear of the screen's right edge (the decomp's status_bar.h, STATUS_BAR_WIDTH), with
+//   clear of the screen's right edge (the decomp's status_bar.h,
+//   NOCTURNE_AUTHENTIC_STATUS_BAR_WIDTH), with
 //   CCharacter::processCharacter and processDamage, which record it
 // nocedit 0x004d8040
 // bw1 0x004cc2b0

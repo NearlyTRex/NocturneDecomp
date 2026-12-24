@@ -58,18 +58,21 @@ void CDemonSet::buildActorTypeLists() {
 // one's path map is then brought up to it, and an actor whose turn changed has its angles brought
 // within pi and its transforms turned. A frame without time processes nothing. The original also checked each actor's pointers before and
 // after, in nocedit alone.
-// deferred: the dynamic lights' and corona globes' counts started again, with the actors that
-//   add them
+// The dynamic lights and corona globes start over each frame, time or none, for the actors to add
+// again.
 // deferred: the frame's actors' process times printed while profiling, the slowest twenty in
 //   order, with processCheatCodes' profile mode
 // deferred: a living character in an explosion falling apart from its damage, glass in one
 //   shattering when it can break, a damage trigger without a wildcard name taking its damage,
-//   and a flame can in one lit, with CFireEffect::getExplosionEffect's explosions
+//   and a flame can in one lit, with CFireEffect::getExplosionEffect's explosions,
+//   CGlass::checkBreakableCondition, CGlass::shatter and CFlameCan::ignite
 // nocedit 0x0056b810
 // bw1 0x0054fc20
 // bw2 0x0052e940
 // bw3 0x005353e0
 void CDemonSet::processActors() {
+    dynamic_lights_.clear();
+    corona_globes_.clear();
     const float delta_time = owners_.game.getDeltaTimeFloat();
     if (!(delta_time > 0.0F)) {
         return;

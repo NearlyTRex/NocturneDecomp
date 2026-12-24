@@ -101,6 +101,7 @@ TEST_F(CMoonRenderTest, TheLightingFoundIsPutBack) {
     EXPECT_EQ(set_.getLightDirection(), (common::CVector3i{.x = 1, .y = 2, .z = 3}));
     EXPECT_EQ(set_.getAmbientBaseQuick(), 7);
     EXPECT_EQ(set_.getFlatColor(), (CColor3i{.r = 4, .g = 5, .b = 6}));
+    EXPECT_FALSE(set_.isQuickLighting());
 }
 
 TEST_F(CMoonRenderTest, TheDepthBufferIsClearedFirst) {

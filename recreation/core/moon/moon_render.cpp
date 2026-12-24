@@ -63,9 +63,13 @@ std::uint8_t cloudTexel(std::span<const std::uint8_t> texels, std::uint32_t x, s
 } // namespace
 
 // The original also processed the sound queue here, which the audio device pulls on its own
-// thread, and left the set lit for the bats; the lighting it found is put back.
-// deferred: switching the set to quick lighting for the moon and bats and back again, with
-//   setRenderingMode
+// thread, and left the set lit for the bats; the lighting it found is put back (the decomp's
+// NOCTURNE_AUTHENTIC_MENU_LIGHTING). The sky is drawn at the front end's layout: the 3D widened
+// by beginWideScene, the clouds over the whole screen at the layout's scale and the logo placed
+// by displayInLayout (the decomp's NOCTURNE_AUTHENTIC_MENU). renderBats leaves a bat past its
+// course's last frame undrawn (the decomp's NOCTURNE_AUTHENTIC_MENU_BAT_WRAP).
+// dropped: processAudio, the audio device pulls the sound queue on its own thread
+// The moon and bats are lit by the quick light, the set going back to its spatial lights after.
 // nocedit 0x00529ed0
 void CMoon::render() {
     const EStyle style = getStyle();
@@ -85,8 +89,10 @@ void CMoon::render() {
     owners_.special.clearScreen();
     owners_.special.clearZBufferNative();
     const std::optional<float> widened = beginWideScene();
+    set.setQuickLighting(true);
     renderMoon(static_cast<float>(sky.projection) * widened.value_or(1.0F));
     renderBats();
+    set.setQuickLighting(false);
     if (widened) {
         endWideScene();
     }
@@ -173,9 +179,8 @@ void CMoon::endLayoutScene(ELayoutScene placed) {
 // The original also processed the sound queue here, which the audio device pulls on its own
 // thread, and cleared only the screen; the depth is cleared as the sky's is. The lighting it
 // found is put back. The original stepped each model a frame per drawing; update steps them by
-// time. Without a backdrop, as BW2's, the frames are over the cleared screen.
-// deferred: switching the set to quick lighting for the models and back again, with
-//   setRenderingMode
+// time. Without a backdrop, as BW2's, the frames are over the cleared screen. The models are lit
+// by the quick light, the set going back to its spatial lights after.
 // bw2 0x00502510
 // bw1 0x00521e40
 void CMoon::renderFigure() {
@@ -212,9 +217,11 @@ void CMoon::renderFigure() {
     set.setLightDirection(toVector(figure.light));
     set.setFlatColor(figure.flat[0], figure.flat[1], figure.flat[2]);
     set.setAmbientBaseQuick(figure.ambient);
+    set.setQuickLighting(true);
     for (std::size_t i = 0; i < figures_.size(); ++i) {
         figures_[i]->prepareForRender(figure_frames_[i], kMoonRenderFlags, renderer, set);
     }
+    set.setQuickLighting(false);
     endLayoutScene(placed);
     owners_.three_d.setBlendMode(1);
     // The x87 rounds the timer to the nearest frame, an even one on a tie; past the frames, the

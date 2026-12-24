@@ -53,6 +53,8 @@ void buildAndRenderTrianglePrimitive(const CDemonCubeTriangle &triangle, CDemonS
 
 // Only the editor colours a cube's triangles by their ground type; the game always draws them
 // coloured by their normals. The original also set a constant colour vector nothing reads.
+// dropped: getGroundTypeColor and CDemonRenderer::setCurrentPolygonColor, the ground type
+//   colouring of the raytrace's rendering mode 3, which nothing in the game sets
 // deferred: keeping every corner clipped while advanced culling is on, with
 //   enableAdvancedCulling's callers
 // nocedit 0x00457650

@@ -120,7 +120,7 @@ protected:
                                            {.x = 32.0F, .y = 16.0F, .z = 24.0F}));
         ASSERT_TRUE(set_parts_.raytrace.loadAndSyncWithGeoFile(kGeometry));
         automap_.reset(kGeometry);
-        automap_.reveal({.x = 4.0F, .y = 2.0F, .z = 12.0F});
+        automap_.reveal({.x = 4.0F, .y = 2.0F, .z = 12.0F}, set_);
     }
 
     void frame(const SAutomapControls &controls, float delta_time = 1.0F, bool blocked = false) {
@@ -138,7 +138,8 @@ protected:
     void render(const common::CVector3f &forward = {.x = 0, .y = 1, .z = 0}) {
         two_d_map_.fillRectColor(0, 0, kSize - 1, kSize - 1, kUnderneath);
         // Without a hero, nothing else is marked.
-        automap_.render(two_d_map_, SAutomapView{.width = kSize,
+        automap_.render(two_d_map_, SAutomapView{.set = set_,
+                                                 .width = kSize,
                                                  .height = kSize,
                                                  .position = hero_,
                                                  .forward = forward,
@@ -378,6 +379,7 @@ TEST_F(CAutomapScreenTest, TheTextsBandsSqueezeTheMapsWindow) {
     automap_.render(
         two_d_map_,
         SAutomapView{
+            .set = set_,
             .width = kSize,
             .height = kSize,
             .position = hero_,

@@ -1,5 +1,6 @@
 #include "common/error/fatalerror.h"
 #include "common/math/vector3f.h"
+#include "common/math/vector3i.h"
 #include "core/actor/collisioninfo.h"
 #include "core/actor/collisiontype.h"
 #include "core/actor/demonactor.h"
@@ -9,6 +10,7 @@
 #include "core/trigger/triggercause.h"
 #include "core/trigger/triggereventtype.h"
 #include "core/trigger/triggershape.h"
+#include "tests/mocks/core/fakeactorset.h"
 #include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/renderownersstandin.h"
 #include "tests/mocks/core/testactor.h"
@@ -314,8 +316,8 @@ TEST(CTrigger, PublicInterface) {
     static_assert(
         std::is_same_v<decltype(&CTrigger::archive), void (CTrigger::*)(CActorArchive &)>);
     static_assert(std::is_same_v<decltype(&CTrigger::onProjectileHit), void (CTrigger::*)()>);
-    static_assert(
-        std::is_same_v<decltype(&CTrigger::acceptsDamageFrom), int (CTrigger::*)(CDemonActor *)>);
+    static_assert(std::is_same_v<decltype(&CTrigger::acceptsDamageFrom),
+                                 bool (CTrigger::*)(const CDemonActor *) const>);
     static_assert(std::is_same_v<decltype(&CTrigger::applyDamage), void (CTrigger::*)(float)>);
     static_assert(std::is_same_v<decltype(&CTrigger::getTriggeringActor),
                                  CDemonActor *(CTrigger::*)() const>);
@@ -366,11 +368,14 @@ struct STriggerFields {
     int cause = 0;
     const char *actor_name = "";
     const char *actor_types = "";
+    float light_min = 0.0F;
+    float light_max = 0.0F;
     float hit_points = 0.0F;
     bool pressure_plate = false;
     float test_radius = 10.0F;
     int shape = 0;
     std::string size = "2,3,2";
+    const char *damage_actor = "";
 };
 
 // A trigger at the origin, raising "on" and "off", with its box 2 across and 3 high.
@@ -385,11 +390,12 @@ protected:
         CTestFieldsArchive archive(
             trigger_, CTrigger::kType, 11,
             std::format(
-                "0\n{}\n{}\n\"on\"\n\"off\"\n{}\n\"{}\"\n\"{}\"\n0\n0\n0\n{}\n{}\n{}\n1\n{}\n"
-                "\"\"\n",
+                "0\n{}\n{}\n\"on\"\n\"off\"\n{}\n\"{}\"\n\"{}\"\n{}\n{}\n0\n{}\n{}\n{}\n1\n{}\n"
+                "\"{}\"\n",
                 fields.size, fields.event_type, fields.cause, fields.actor_name, fields.actor_types,
-                fields.hit_points, fields.pressure_plate ? 1 : 0, fields.test_radius,
-                fields.shape));
+                fields.light_min, fields.light_max, fields.hit_points,
+                fields.pressure_plate ? 1 : 0, fields.test_radius, fields.shape,
+                fields.damage_actor));
         trigger_.archive(archive.get());
         ASSERT_TRUE(archive.isFinished());
         trigger_.setup();
@@ -475,20 +481,91 @@ TEST_F(CTriggerProcessTest, APressurePlateTakesTheActorAtItsFeet) {
     expectProcessRuns("on");
 }
 
-TEST_F(CTriggerProcessTest, ALightOrExplosionTriggerNearAHeroQuits) {
+TEST_F(CTriggerProcessTest, AnExplosionTriggerNearAHeroQuits) {
     place(hero_, {.x = 20.0F});
-    for (const auto &[cause, name] : {std::pair{2, "CDemonSet::calculateSpatialLighting"},
-                                      std::pair{6, "CFireEffect::getExplosionEffect"}}) {
-        read({.cause = cause});
-        expectProcessRuns("off");
-        read({.cause = cause, .test_radius = 30.0F});
-        EXPECT_THAT([&] { trigger_.process(kFrame); },
-                    ::testing::ThrowsMessage<common::CFatalError>(
-                        ::testing::StrEq(std::format("{} is not ported yet", name))));
-    }
+    read({.cause = 6});
+    expectProcessRuns("off");
+    read({.cause = 6, .test_radius = 30.0F});
+    EXPECT_THAT([&] { trigger_.process(kFrame); },
+                ::testing::ThrowsMessage<common::CFatalError>(
+                    ::testing::StrEq("CFireEffect::getExplosionEffect is not ported yet")));
 }
 
-// Nothing hits a trigger yet, and a cause past the editor's list sets nothing off.
+// A light trigger near a hero is set off while the light at its box's centre, unfaced and in
+// 24.8, is between its levels, ends included; with no hero near the light isn't asked.
+TEST_F(CTriggerProcessTest, ALightTriggerNearAHeroIsSetOffBetweenItsLevels) {
+    place(hero_, {.x = 20.0F});
+    place(trigger_, {.x = 1.0F, .y = 2.0F, .z = 3.0F});
+    CFakeActorSet &set = classes_.getSet();
+    read({.cause = 2, .light_min = 0.25F, .light_max = 0.5F});
+    set.setSpatialLevel(0x8000);
+    expectProcessRuns("off");
+    EXPECT_TRUE(set.getLitPoints().empty());
+    read({.cause = 2, .light_min = 0.25F, .light_max = 0.5F, .test_radius = 30.0F});
+    for (const auto &[level, event] : {std::pair{0x3fff, "off"}, std::pair{0x4000, "on"},
+                                       std::pair{0x8000, "on"}, std::pair{0x8001, "off"}}) {
+        set.setSpatialLevel(level);
+        expectProcessRuns(event);
+    }
+    ASSERT_FALSE(set.getLitPoints().empty());
+    CBoundingBox3D box;
+    trigger_.getBoundingBox(&box);
+    common::CVector3f centre{.x = (box.min.x + box.max.x) * 0.5F,
+                             .y = (box.min.y + box.max.y) * 0.5F,
+                             .z = (box.min.z + box.max.z) * 0.5F};
+    common::CVector3f world;
+    trigger_.localToWorldPoint(&world, &centre);
+    EXPECT_EQ(set.getLitPoints().back().world_position, world.toFixed8());
+    EXPECT_FALSE(set.getLitPoints().back().surface_normal.has_value());
+}
+
+// For the next frame alone, and no other trigger.
+TEST_F(CTriggerProcessTest, ABulletSetsABulletTriggerOff) {
+    read({.cause = 4});
+    trigger_.onProjectileHit();
+    expectProcessRuns("on");
+    expectProcessRuns("off");
+    read({.cause = 5});
+    trigger_.onProjectileHit();
+    expectProcessRuns("off");
+}
+
+TEST_F(CTriggerProcessTest, ADamageTriggerTakesItOnlyFromActorsOfItsName) {
+    CTestActor gun{kTestBaseType};
+    gun.setActorName("Colt1");
+    read({.cause = 7});
+    EXPECT_TRUE(trigger_.acceptsDamageFrom(&gun));
+    EXPECT_FALSE(trigger_.acceptsDamageFrom(nullptr));
+    read({.cause = 7, .damage_actor = "Colt*"});
+    EXPECT_TRUE(trigger_.acceptsDamageFrom(&gun));
+    read({.cause = 7, .damage_actor = "Rifle*"});
+    EXPECT_FALSE(trigger_.acceptsDamageFrom(&gun));
+    read({.cause = 4});
+    EXPECT_FALSE(trigger_.acceptsDamageFrom(&gun));
+}
+
+// Once a second, and no lower than none.
+TEST_F(CTriggerProcessTest, DamageWearsADamageTriggerDown) {
+    read({.cause = 7, .hit_points = 10.0F});
+    trigger_.applyDamage(6.5F);
+    EXPECT_EQ(classes_.getConsole().getRow(0), "Gate received 6.5 damage, hitpoints 3.5");
+    trigger_.applyDamage(6.5F);
+    expectProcessRuns("off");
+    trigger_.applyDamage(6.5F);
+    trigger_.process(0.5F);
+    trigger_.process(0.5F);
+    trigger_.applyDamage(6.5F);
+    EXPECT_EQ(classes_.getConsole().getRow(1), "Gate received 6.5 damage, hitpoints 0");
+    expectProcessRuns("on");
+}
+
+TEST_F(CTriggerProcessTest, OnlyADamageTriggerWearsDown) {
+    read({.cause = 4, .hit_points = 10.0F});
+    trigger_.applyDamage(6.5F);
+    EXPECT_EQ(classes_.getConsole().getRow(0), "");
+}
+
+// Nothing hits these, and a cause past the editor's list sets nothing off.
 TEST_F(CTriggerProcessTest, TriggersSetOffByHitsOrByNothingKnownStayOff) {
     for (const int cause : {3, 4, 5, 10}) {
         read({.cause = cause});

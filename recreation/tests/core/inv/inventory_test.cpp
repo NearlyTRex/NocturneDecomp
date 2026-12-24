@@ -2,13 +2,16 @@
 #include "common/random/watcomrandom.h"
 #include "common/text/textscanner.h"
 #include "core/actor/actor.h"
+#include "core/actor/actor_functions.h"
 #include "core/actor/actorarchive.h"
 #include "core/actor/demonactor.h"
 #include "core/actor/demonactortype.h"
 #include "core/actor/savetext.h"
+#include "core/ammo/ammo.h"
 #include "core/dmodel/keyframedmodel.h"
 #include "core/game/game.h"
 #include "core/inv/inventory.h"
+#include "core/melee/melee.h"
 #include "core/weapon/weapon.h"
 #include "tests/mocks/core/fakeactormission.h"
 #include "tests/mocks/core/fakeactorset.h"
@@ -17,6 +20,8 @@
 #include "tests/mocks/core/mockactorsounds.h"
 #include "tests/mocks/core/mockdeformablemodels.h"
 #include "tests/mocks/core/mockeventconditions.h"
+#include "tests/mocks/core/mockfireeffects.h"
+#include "tests/mocks/core/mockgoreeffects.h"
 #include "tests/mocks/core/mockkeyframedmodels.h"
 #include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/testactor.h"
@@ -52,16 +57,18 @@ TEST(CInventory, Constructors) {
 }
 
 TEST(CInventory, PublicInterface) {
-    static_assert(std::is_same_v<decltype(&CInventory::initialize),
-                                 void (CInventory::*)(common::CWatcomRandom &, CActor &)>);
     static_assert(
-        std::is_same_v<decltype(&CInventory::addItem), int (CInventory::*)(CDemonActor *, int)>);
+        std::is_same_v<decltype(&CInventory::initialize), void (CInventory::*)(CActor &)>);
+    static_assert(
+        std::is_same_v<decltype(&CInventory::addItem), std::unique_ptr<CDemonActor> (CInventory::*)(
+                                                           std::unique_ptr<CDemonActor>, bool)>);
     static_assert(std::is_same_v<decltype(&CInventory::findItemByName),
                                  CDemonActor *(CInventory::*)(char *)>);
     static_assert(
         std::is_same_v<decltype(&CInventory::hasItemOfClass), int (CInventory::*)(char *)>);
-    static_assert(std::is_same_v<decltype(&CInventory::removeItem),
-                                 void (CInventory::*)(CDemonActor *, int)>);
+    static_assert(
+        std::is_same_v<decltype(&CInventory::removeItem),
+                       std::unique_ptr<CDemonActor> (CInventory::*)(const CDemonActor &)>);
     static_assert(std::is_same_v<decltype(&CInventory::selectWeapon),
                                  void (CInventory::*)(CDemonActor *, int, int)>);
     static_assert(std::is_same_v<decltype(&CInventory::selectItem), void (CInventory::*)(int)>);
@@ -92,7 +99,8 @@ TEST(CInventory, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CInventory::removeMatchingKeys),
                                  void (CInventory::*)(std::uint32_t)>);
     static_assert(std::is_same_v<decltype(&CInventory::toggleDetailView), void (CInventory::*)()>);
-    static_assert(std::is_same_v<decltype(&CInventory::autoUseHealthItem), void (CInventory::*)()>);
+    static_assert(std::is_same_v<decltype(&CInventory::autoUseHealthItem),
+                                 void (CInventory::*)(CCharacter &, engine::CConsole &)>);
 }
 
 std::unique_ptr<CDemonActor> makeItem(CActor &classes);
@@ -194,8 +202,11 @@ protected:
     CFakeActorMission actor_mission_;
     ::testing::NiceMock<sound::MockSfxPlayer> actor_sfx_;
     ::testing::NiceMock<MockActorSounds> actor_sounds_;
-    CActor classes_{game_,      crt_,           models_,    keyframed_models_, actor_events_,
-                    actor_set_, actor_mission_, actor_sfx_, actor_sounds_};
+    ::testing::NiceMock<MockFireEffects> fire_effects_;
+    ::testing::NiceMock<MockGoreEffects> gore_effects_;
+    CActor classes_{game_,         crt_,          models_,        keyframed_models_,
+                    actor_events_, actor_set_,    actor_mission_, actor_sfx_,
+                    actor_sounds_, fire_effects_, gore_effects_,  game_parts_.getConsole()};
     ::testing::NiceMock<MockActorLookup> actors_;
     CTestActor owner_{kTestBaseType};
     CInventory inventory_;
@@ -208,7 +219,7 @@ TEST_F(CInventoryLoadTest, InitializingDrawsAnAngleForEachPlace) {
     common::CWatcomRandom fresh;
     EXPECT_CALL(keyframed_models_, loadModel(StrEq("bullet.kfm")))
         .WillOnce(::testing::ReturnRef(ammo_model_));
-    inventory_.initialize(crt_, classes_);
+    inventory_.initialize(classes_);
     for (const float angle : inventory_.getItemAngles()) {
         const double expected = fresh.rand() / 32767.0 * 2.0 * std::numbers::pi;
         EXPECT_NEAR(angle, expected, 1e-5);
@@ -313,6 +324,120 @@ TEST_F(CInventoryLoadTest, MoreItemsThanItHoldsIsFatal) {
     EXPECT_THAT([&] { load("{\n// v\n2\n// count\n101\n// held\n-1\n// list\n"); },
                 ThrowsMessage<common::CFatalError>(
                     StrEq("CInventory::load - 101 items is more than it holds")));
+}
+
+// Ammunition with no fields of its own to read, for the pistol class CTestGun.
+class CTestAmmo : public CAmmo {
+public:
+    explicit CTestAmmo(CActor &classes) : CAmmo(classes) {
+        setWeaponClass("CTestGun");
+    }
+
+    void archive(CActorArchive & /*actor_archive*/) override {}
+};
+
+// Gabriel's inventory, its items taken from the classes.
+class CInventoryTakeTest : public CInventoryLoadTest {
+protected:
+    // The item, once taken, and the inventory's answer.
+    CDemonActor *take(std::unique_ptr<CDemonActor> item) {
+        CDemonActor *taken = item.get();
+        EXPECT_EQ(owned_.addItem(std::move(item), false), nullptr);
+        return taken;
+    }
+
+    CWeapon &takeGun() {
+        return *castToClass<CWeapon>(take(classes_.createActorByName("CGun")));
+    }
+
+    CInventory owned_{false, &owner_};
+};
+
+// A weapon lying around is put back into the physics as it is picked up, and isn't held.
+TEST_F(CInventoryTakeTest, AnItemTakenIsTheInventorysAndItsOwnerCarriesIt) {
+    CWeapon &gun = takeGun();
+    EXPECT_THAT(owned_.getItems(), ::testing::SizeIs(1));
+    EXPECT_EQ(owned_.getItems()[0].get(), &gun);
+    EXPECT_EQ(gun.getCarrier(), &owner_);
+    EXPECT_EQ(gun.getSimTimer(), 5.0F);
+    EXPECT_EQ(owned_.getSelectedWeapon(), nullptr);
+}
+
+TEST_F(CInventoryTakeTest, AnItemItsOwnerCarriesAlreadyIsntDroppedFirst) {
+    std::unique_ptr<CDemonActor> gun = classes_.createActorByName("CGun");
+    gun->pickup(&owner_);
+    CWeapon &weapon = *castToClass<CWeapon>(take(std::move(gun)));
+    EXPECT_EQ(weapon.getCarrier(), &owner_);
+    EXPECT_EQ(weapon.getSimTimer(), 0.0F);
+}
+
+// With no owner, an item another carried is dropped and carried by no one.
+TEST_F(CInventoryTakeTest, AnInventoryOfNoOnesLeavesItsItemsUncarried) {
+    std::unique_ptr<CDemonActor> gun = classes_.createActorByName("CGun");
+    gun->pickup(&owner_);
+    CDemonActor *taken = gun.get();
+    EXPECT_EQ(inventory_.addItem(std::move(gun), false), nullptr);
+    EXPECT_EQ(taken->getCarrier(), nullptr);
+}
+
+TEST_F(CInventoryTakeTest, AFullInventoryHandsTheItemBack) {
+    for (std::size_t i = 0; i < CInventory::kMaxItems; ++i) {
+        take(std::make_unique<CTestActor>(kItemType));
+    }
+    auto item = std::make_unique<CTestActor>(kItemType);
+    const CDemonActor *offered = item.get();
+    EXPECT_EQ(owned_.addItem(std::move(item), false).get(), offered);
+    EXPECT_THAT(owned_.getItems(), ::testing::SizeIs(CInventory::kMaxItems));
+}
+
+// A plain item and a weapon of a class not held go in among the others.
+TEST_F(CInventoryTakeTest, ItemsAndWeaponsOfNewClassesGoInAmongTheOthers) {
+    take(std::make_unique<CTestActor>(kItemType));
+    takeGun();
+    take(std::make_unique<CTestActor>(kGunType));
+    EXPECT_THAT(owned_.getItems(), ::testing::SizeIs(3));
+}
+
+TEST_F(CInventoryTakeTest, SayingWhatWasFoundIsNotPortedYet) {
+    expectEachQuitsNotPorted(
+        "CInventory",
+        {{"addItem's message", [&] {
+              static_cast<void>(owned_.addItem(std::make_unique<CTestActor>(kItemType), true));
+          }}});
+}
+
+TEST_F(CInventoryTakeTest, AmmunitionAndMeleeWeaponsAreNotPortedYet) {
+    expectEachQuitsNotPorted(
+        "CInventory",
+        {{"addItem's ammunition",
+          [&] { static_cast<void>(owned_.addItem(std::make_unique<CTestAmmo>(classes_), false)); }},
+         {"addItem's melee weapons", [&] {
+              static_cast<void>(owned_.addItem(std::make_unique<CTestActor>(CMelee::kType), false));
+          }}});
+}
+
+// A second weapon of a class held, or one whose ammunition is held, would be merged; ammunition
+// for another class is passed over.
+TEST_F(CInventoryTakeTest, AWeaponOfAClassHeldIsNotPortedYet) {
+    take(std::make_unique<CTestActor>(kGunType));
+    expectEachQuitsNotPorted(
+        "CInventory",
+        {{"addItem's weapons held", [&] {
+              static_cast<void>(owned_.addItem(std::make_unique<CTestActor>(kGunType), false));
+          }}});
+}
+
+TEST_F(CInventoryTakeTest, AWeaponWhoseAmmunitionIsHeldIsNotPortedYet) {
+    EXPECT_CALL(actors_, getNextLoadedInventoryActor(StrEq("Ammo")))
+        .WillOnce(Return(::testing::ByMove(std::make_unique<CTestAmmo>(classes_))));
+    load(text(2, -1, {"CAmmo \"Ammo\""}));
+    ASSERT_EQ(inventory_.getItems().size(), 1U);
+    EXPECT_EQ(inventory_.addItem(classes_.createActorByName("CGun"), false), nullptr);
+    expectEachQuitsNotPorted(
+        "CInventory",
+        {{"addItem's weapons held", [&] {
+              static_cast<void>(inventory_.addItem(std::make_unique<CTestActor>(kGunType), false));
+          }}});
 }
 
 } // namespace

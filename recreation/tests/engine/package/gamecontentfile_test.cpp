@@ -67,6 +67,10 @@ SGameContent fullContent() {
         SBatteryGauge{.place = {.anchor = EHudAnchor::TopRight, .x = 9, .y = 12}};
     content.flashlight = SFlashlight{.options = false};
     content.flame = SFlame{.torch_sound = "env \"torch\".wav"};
+    content.smoke = SSmoke{.opacity = 0x4000};
+    content.bullet_holes =
+        SBulletHoles{.on_level_ground = true, .opacity = 0x8000, .tinted_by_backdrop = false};
+    content.blood = SBlood{.ichor_colour = {0x9000, 0x9a80, 0xb100}, .splat_opacity = 0x8000};
     content.difficulty = SDifficulty{.options = true};
     content.script = SScriptRun{.steps_per_frame = 1551};
     content.death = SDeath{.fades = false};
@@ -152,7 +156,12 @@ SGameContent fullContent() {
                         .name = {},
                         .description = {},
                         .counted = {},
-                        .names_rounds = true},
+                        .names_rounds = true,
+                        .damage_min = {},
+                        .damage_max = {},
+                        .dismember_chance = {},
+                        .seconds_between_shots = {},
+                        .harmless_blanks = {}},
                        {.id = "colonel_sidearm",
                         .class_name = "CGun",
                         .model = "colt.kfm",
@@ -160,7 +169,12 @@ SGameContent fullContent() {
                         .name = "The Colonel's Sidearm",
                         .description = "His own \"45\".",
                         .counted = false,
-                        .names_rounds = {}}};
+                        .names_rounds = {},
+                        .damage_min = 15.0,
+                        .damage_max = 25.5,
+                        .dismember_chance = 1.0,
+                        .seconds_between_shots = 0.0,
+                        .harmless_blanks = true}};
     content.status_bars = SStatusBars{.place = {.anchor = EHudAnchor::Right, .x = 3, .y = -4}};
     content.message_line = SMessageLine{.place = {.anchor = EHudAnchor::BottomLeft, .x = 5}};
     content.credits = getShippedGameContent().credits;
@@ -285,14 +299,10 @@ TEST(GameContentFile, AnInventoryTableOfTheViewAloneLeavesThePlace) {
 TEST(GameContentFile, AWeaponNeedsOnlyItsIdAndClass) {
     const auto content = parseGameContent("[[weapons.weapon]]\nid = 'rifle'\nclass = 'CRifle'\n");
     ASSERT_TRUE(content.has_value()) << content.error();
-    EXPECT_THAT(content->weapons, ::testing::ElementsAre(SWeaponSpec{.id = "rifle",
-                                                                     .class_name = "CRifle",
-                                                                     .model = {},
-                                                                     .actor = {},
-                                                                     .name = {},
-                                                                     .description = {},
-                                                                     .counted = {},
-                                                                     .names_rounds = {}}));
+    SWeaponSpec rifle;
+    rifle.id = "rifle";
+    rifle.class_name = "CRifle";
+    EXPECT_THAT(content->weapons, ::testing::ElementsAre(rifle));
 }
 
 TEST(GameContentFile, NoContentWritesNothing) {
@@ -540,6 +550,18 @@ INSTANTIATE_TEST_SUITE_P(
                  "weapons: weapon 1: counted: not true or false"},
         SBadCase{"[[weapons.weapon]]\nid = 'gun'\nclass = 'CGun'\nnames_rounds = 'yes'",
                  "weapons: weapon 1: names_rounds: not true or false"},
+        SBadCase{"[[weapons.weapon]]\nid = 'gun'\nclass = 'CGun'\nharmless_blanks = 1",
+                 "weapons: weapon 1: harmless_blanks: not true or false"},
+        SBadCase{"[[weapons.weapon]]\nid = 'gun'\nclass = 'CGun'\ndamage_min = 'a'",
+                 "weapons: weapon 1: damage_min: not a number"},
+        SBadCase{"[[weapons.weapon]]\nid = 'gun'\nclass = 'CGun'\nseconds_between_shots = -1",
+                 "weapons: weapon 1: seconds_between_shots: less than 0"},
+        SBadCase{"[[weapons.weapon]]\nid = 'gun'\nclass = 'CGun'\ndismember_chance = 1.5",
+                 "weapons: weapon 1: dismember_chance: more than 1"},
+        SBadCase{"[[weapons.weapon]]\nid = 'gun'\nclass = 'CGun'\ndamage_min = 1",
+                 "weapons: weapon 1: damage_min, damage_max: one without the other"},
+        SBadCase{"[[weapons.weapon]]\nid = 'gun'\nclass = 'CGun'\ndamage_min = 2\ndamage_max = 1",
+                 "weapons: weapon 1: damage_max: less than damage_min"},
         SBadCase{"[hud.status_bars]\nplace = 1", "hud: status_bars: place: not a [place] table"},
         SBadCase{"[hud.message]\nplace = { y = 1 }", "hud: message: place: anchor: missing"},
         SBadCase{"hud.death_banner = 'Dead'", "hud: death_banner: not a [death_banner] table"},
@@ -558,6 +580,22 @@ INSTANTIATE_TEST_SUITE_P(
         SBadCase{"[features.flame]\nsound = \"a.wav\"",
                  "features: flame: sound: not a key this file takes"},
         SBadCase{"[features.flame]", "features: flame: torch_sound: missing"},
+        SBadCase{"[features.smoke]\ncolour = 1",
+                 "features: smoke: colour: not a key this file takes"},
+        SBadCase{"[features.smoke]", "features: smoke: opacity: missing"},
+        SBadCase{"[features.bullet_holes]\nsize = 1",
+                 "features: bullet_holes: size: not a key this file takes"},
+        SBadCase{"[features.bullet_holes]", "features: bullet_holes: on_level_ground: missing"},
+        SBadCase{"[features.bullet_holes]\non_level_ground = true",
+                 "features: bullet_holes: opacity: missing"},
+        SBadCase{"[features.bullet_holes]\non_level_ground = true\nopacity = 0xffff",
+                 "features: bullet_holes: tinted_by_backdrop: missing"},
+        SBadCase{"[features.blood]\nred = 1", "features: blood: red: not a key this file takes"},
+        SBadCase{"[features.blood]", "features: blood: ichor_colour: not a list of 3"},
+        SBadCase{"[features.blood]\nichor_colour = [0, 0x10000, 2]",
+                 "features: blood: ichor_colour: not from 0 to 65535"},
+        SBadCase{"[features.blood]\nichor_colour = [0, 1, 2]",
+                 "features: blood: splat_opacity: missing"},
         SBadCase{"[features.difficulty]\nlines = 1",
                  "features: difficulty: lines: not a key this file takes"},
         SBadCase{"[features.difficulty]", "features: difficulty: options: missing"},

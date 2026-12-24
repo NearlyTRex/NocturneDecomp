@@ -12,6 +12,7 @@
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <format>
 #include <memory>
 #include <string_view>
@@ -349,6 +350,31 @@ TEST_F(CFlameCoronaTest, ANearFlameWithoutACoronaLeavesTheTorchItsOwn) {
     classes_.getSet().setActors({&other, &flame_});
     EXPECT_TRUE(drawsCorona());
     EXPECT_TRUE(drawsCorona());
+}
+
+// Drawn and visible, a flame whose size's length by its globe scalar passes one queues its globe
+// for its corona; a smaller one, a hidden one and one in the shadow pass don't.
+TEST_F(CFlameCoronaTest, AVisibleFlameOfEnoughSizeQueuesItsGlobe) {
+    const auto queued = [this] {
+        return std::ranges::count(classes_.getSet().getQueuedCoronaGlobes(), &flame_.getGlobe());
+    };
+    read("0.5,0.5,0.5", 1, "2");
+    ASSERT_TRUE(flame_.isVisible());
+    demon_renderer_.setShadowPass(1);
+    static_cast<void>(flame_.renderTransparent(render_owners_));
+    demon_renderer_.setShadowPass(0);
+    read("0.5,0.5,0.5", 1, "1");
+    static_cast<void>(flame_.renderTransparent(render_owners_));
+    EXPECT_EQ(queued(), 0);
+    read("0.5,0.5,0.5", 1, "2");
+    static_cast<void>(flame_.renderTransparent(render_owners_));
+    EXPECT_EQ(queued(), 1);
+    flame_.setLocation({.position = {.x = 0.0F, .y = -1.5F, .z = 2.2F}, .area_id = 0});
+    hideEverything();
+    flame_.renderBackground(1, render_owners_);
+    ASSERT_FALSE(flame_.isVisible());
+    static_cast<void>(flame_.renderTransparent(render_owners_));
+    EXPECT_EQ(queued(), 1);
 }
 
 TEST_F(CFlameBackgroundTest, AnUnlitFlameIsNotDrawn) {

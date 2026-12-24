@@ -9,6 +9,7 @@
 #include "core/actor/collisiontype.h"
 #include "core/actor/demonactortype.h"
 #include "core/box/boundingbox3d.h"
+#include "core/dglobe/demonglobe.h"
 #include "core/flame/flametype.h"
 #include "engine/drender/demonrenderer.h"
 
@@ -43,7 +44,8 @@ constexpr double kNearbyCorona = 5.0;
 constinit const CDemonActorType CFlame::kType =
     makeActorType("CFlame", &CDemonActor::kType, &CFlame::create, kVersion);
 
-// deferred: drawing the globe's flicker from the cosmetic stream, with CFlame::updateGlobe
+// Its animation starts at a frame drawn from the cosmetic stream, the enhanced game's fx door (the
+// decomp's NOCTURNE_AUTHENTIC_RNG).
 // nocedit 0x004c9aa0
 CFlame::CFlame(CActor &classes)
     : CDemonActor(classes), classes_(classes),
@@ -53,7 +55,7 @@ CFlame::CFlame(CActor &classes)
 }
 
 // The flip is drawn from the cosmetic stream, as the decomp's nocturne_rng_fx draws it, so
-// netplay can't fall out of step over it.
+// netplay can't fall out of step over it (the decomp's NOCTURNE_AUTHENTIC_RNG).
 // deferred: capturing every flame's eight frames, the torch's F, the candle's CAN and the other
 //   three's BF, with CFlame::renderTransparent
 // nocedit 0x004c9b90
@@ -161,14 +163,30 @@ bool CFlame::hasCorona() const {
     return corona_;
 }
 
+// The size's length, by the globe scalar, at the x87's precision.
+bool CFlame::queuesGlobe() const {
+    const CExtendedFloat width(flame_size_.x);
+    const CExtendedFloat height(flame_size_.y);
+    const CExtendedFloat depth(flame_size_.z);
+    return ((depth * depth) + (width * width) + (height * height)).sqrt() *
+               CExtendedFloat(globe_scalar_) >
+           CExtendedFloat(1.0);
+}
+
+const CDemonGlobe &CFlame::getGlobe() const {
+    return globe_;
+}
+
 // A lit flame, outside the shadow pass, tests its box until a backdrop has, and returns whether it
-// is visible. The original also drew the editor's selected flame's corona and drew unlit flames
-// while the mission is in the editor, which the game never is.
-// deferred: queueing the globe of a visible flame of more than unit size for its corona, with
-//   CDemonSet::addQueuedCoronaGlobe and CFlame::updateGlobe, which sets the globe up
+// is visible; a visible one whose size by its globe scalar passes one queues its globe. The
+// original also drew the editor's selected flame's corona and drew unlit flames while the mission
+// is in the editor, which the game never is.
 // deferred: each flame but the light-only one's sprite, turned to face the eye, once or, with the
 //   eye pitched past 45 degrees, three times a sixth of a turn apart, faded by the fog at its place
-//   and its type, then the candle's glow, with CFlame::setup's capture of the frames
+//   and its type, then the candle's glow (the renderer's getCameraRotationFixed,
+//   applyDirectTransform and getCameraRotationRadians), with CFlame::setup's capture of the frames
+// deferred: the editor's selected flame's corona (CDemonGlobe::renderCoronaTextured), with the
+//   editor's mission mode
 // nocedit 0x004ca110
 // bw1 0x004b8100
 // bw2 0x0049f850
@@ -179,6 +197,9 @@ int CFlame::renderTransparent(const SActorRenderOwners &owners) {
     }
     if (tests_visibility_) {
         is_visible_ = renderIfBoxVisible(owners, [] {});
+    }
+    if (is_visible_ && queuesGlobe()) {
+        classes_.getSet().addQueuedCoronaGlobe(globe_);
     }
     return is_visible_ ? 1 : 0;
 }
@@ -215,6 +236,14 @@ EFlameType CFlame::getFlameType() const {
 
 float CFlame::getGlobeScalar() const {
     return globe_scalar_;
+}
+
+void CFlame::setFlameSize(const common::CVector3f &flame_size) {
+    flame_size_ = flame_size;
+}
+
+void CFlame::setGlobeScalar(float globe_scalar) {
+    globe_scalar_ = globe_scalar;
 }
 
 const std::string &CFlame::getOnEvent() const {

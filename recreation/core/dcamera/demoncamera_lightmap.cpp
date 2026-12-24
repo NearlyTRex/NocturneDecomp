@@ -15,9 +15,11 @@
 #include "engine/screendevice.h"
 
 #include <algorithm>
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <format>
+#include <limits>
 #include <optional>
 #include <span>
 #include <string_view>
@@ -55,6 +57,31 @@ constexpr std::string_view kMovingScreenFilter = "movscrn.raw";
 constexpr int kLightDepthBias = 0x80;
 constexpr int kMovingScreenDepthBias = 0x100;
 
+// A frame pixel whose depth is further than this from its display pixel's is on an edge.
+constexpr int kEdgeDepthGap = 0x400;
+// The display pixels around one, from the one above clockwise.
+struct SDisplayStep {
+    int x = 0;
+    int y = 0;
+};
+constexpr std::array<SDisplayStep, 8> kEdgeNeighbours{{{.x = 0, .y = -1},
+                                                       {.x = 1, .y = -1},
+                                                       {.x = 1, .y = 0},
+                                                       {.x = 1, .y = 1},
+                                                       {.x = 0, .y = 1},
+                                                       {.x = -1, .y = 1},
+                                                       {.x = -1, .y = 0},
+                                                       {.x = -1, .y = -1}}};
+
+// How far apart two depths are, as the original's 32-bit difference and sign-mask absolute
+// value took it.
+[[nodiscard]] int getDepthGap(int first, int second) {
+    const std::uint32_t difference =
+        static_cast<std::uint32_t>(first) - static_cast<std::uint32_t>(second);
+    const std::uint32_t sign = static_cast<std::int32_t>(difference) < 0 ? ~0U : 0U;
+    return static_cast<std::int32_t>((difference ^ sign) - sign);
+}
+
 [[nodiscard]] float toNormalComponent(std::uint32_t bits) {
     return static_cast<float>(static_cast<std::int8_t>(bits & 0xffU)) * kNormalScale;
 }
@@ -65,9 +92,9 @@ constexpr int kMovingScreenDepthBias = 0x100;
 
 } // namespace
 
-// Rows 1 to the frame's last but one, as the original drew them.
+// Rows 1 to the frame's last but one, as the original drew them, each row's backdrop edge pixels
+// blended again after it.
 // deferred: the backdrop moved on the screen as the camera shakes, with initCameraShake
-// deferred: the backdrop's edge pixels blended one at a time, with precomputeNormals' edge list
 // nocedit 0x00453270
 void CDemonCamera::compositeLightmapToFramebuffer(int frame_time) {
     SCameraTables &tables = owners_.tables;
@@ -85,6 +112,9 @@ void CDemonCamera::compositeLightmapToFramebuffer(int frame_time) {
     const auto width = static_cast<std::size_t>(framebuffer_width_);
     const std::span<const std::uint8_t> light = tables.blurred_light;
     const std::span<const std::uint8_t> fog = tables.fog_mix;
+    const std::span<const SBackdropEdge> edges =
+        std::span(tables.backdrop_edges).first(tables.backdrop_edge_count);
+    std::size_t edge = 0;
     for (int y = 1; y < framebuffer_height_ - 1; ++y) {
         const std::size_t display_row =
             static_cast<std::size_t>(y) >> static_cast<unsigned>(tables.downscale_iterations);
@@ -111,6 +141,9 @@ void CDemonCamera::compositeLightmapToFramebuffer(int frame_time) {
             } else {
                 blendLightRow16Odd(output, backdrop, light_row, fog_row, look, masks);
             }
+            for (; edge < edges.size() && edges[edge].y == y; ++edge) {
+                blendLightmapPixel16(edges[edge], look);
+            }
             continue;
         }
         const std::span<std::uint32_t> output(static_cast<std::uint32_t *>(row), width);
@@ -123,7 +156,39 @@ void CDemonCamera::compositeLightmapToFramebuffer(int frame_time) {
         } else {
             blendLightRow32Odd(output, backdrop, light_row, fog_row, look);
         }
+        for (; edge < edges.size() && edges[edge].y == y; ++edge) {
+            blendLightmapPixel32(edges[edge], look);
+        }
     }
+}
+
+// The display pixel's index, 320 a row, whose light and fog the edge's pixel takes.
+std::size_t CDemonCamera::getEdgeLightIndex(const SBackdropEdge &edge) const {
+    const int at = ((edge.y / scale_factor_) * static_cast<int>(SCameraTables::kFogPlaneWidth)) +
+                   edge.offset + (edge.x / scale_factor_);
+    return static_cast<std::size_t>(at);
+}
+
+// nocedit 0x00453d10
+void CDemonCamera::blendLightmapPixel32(const SBackdropEdge &edge, const SLightmapLook &look) {
+    const SCameraTables &tables = owners_.tables;
+    const std::size_t at = getEdgeLightIndex(edge);
+    const auto x = static_cast<std::size_t>(edge.x);
+    const auto y = static_cast<std::size_t>(edge.y);
+    static_cast<std::uint32_t *>(owners_.screen.getScreenRows()[y])[x] =
+        blendLightPixel32(framebuffer_[(y * static_cast<std::size_t>(framebuffer_width_)) + x],
+                          tables.blurred_light[at], tables.fog_mix[at], look);
+}
+
+// nocedit 0x00453db0
+void CDemonCamera::blendLightmapPixel16(const SBackdropEdge &edge, const SLightmapLook &look) {
+    const SCameraTables &tables = owners_.tables;
+    const std::size_t at = getEdgeLightIndex(edge);
+    const auto x = static_cast<std::size_t>(edge.x);
+    const auto y = static_cast<std::size_t>(edge.y);
+    static_cast<std::uint16_t *>(owners_.screen.getScreenRows()[y])[x] = blendLightPixel16(
+        framebuffer_[(y * static_cast<std::size_t>(framebuffer_width_)) + x],
+        tables.blurred_light[at], tables.fog_mix[at], look, owners_.screen.getColorMasks());
 }
 
 // The original's 16-bit fog colour took red, green and blue in that order from the top.
@@ -160,9 +225,9 @@ void CDemonCamera::blurCoronaBufferAndClearEdges() {
     }
 }
 
-// deferred: a still fog's one plane copied into the fog over the display, scaled to it (the
-//   decomp's fog plane scale fix), once a light has drawn its corona over the backdrop, with
-//   renderLightCoronas and saveBackdrop
+// A still fog's one plane is copied over the display once a backdrop is saved or a light has
+// drawn its corona, scaled to a display other than 320 by 240 as the decomp scales it (its
+// NOCTURNE_AUTHENTIC_FOG_PLANE_SCALE), where the original copied it whole.
 // nocedit 0x00451130
 void CDemonCamera::processCorona() {
     SCameraTables &tables = owners_.tables;
@@ -170,7 +235,21 @@ void CDemonCamera::processCorona() {
                       static_cast<std::uint8_t>(corona_blend_factor_ / kCoronaLevelDivisor));
     if (tables.fog_plane_count > 1) {
         blendFogPlanes(tables.fog_drift_plane, tables.fog_drift_fraction);
+        return;
     }
+    if (!still_fog_due_) {
+        return;
+    }
+    for (std::size_t row = 0; std::cmp_less(row, display_height_); ++row) {
+        const std::size_t from_row = row * kDisplayRows / static_cast<std::size_t>(display_height_);
+        for (std::size_t column = 0; std::cmp_less(column, display_width_); ++column) {
+            const std::size_t from_column =
+                column * kDisplayColumns / static_cast<std::size_t>(display_width_);
+            tables.fog_mix[(row * kDisplayColumns) + column] =
+                tables.fog_planes[(from_row * kDisplayColumns) + from_column];
+        }
+    }
+    still_fog_due_ = false;
 }
 
 // nocedit 0x00453160
@@ -190,12 +269,10 @@ void CDemonCamera::blendFogPlanes(int plane, int alpha) {
     }
 }
 
-// The original also kept each pixel's world position before a mirror's transform, which nothing
-// read.
+// The original also kept each pixel's world position before a mirror's transform, for the
+// dynamic lights' coronas, which here take the one kept, the same without the mirrors.
 // deferred: a pixel a mirror's reflection drew taken back through the mirror's saved transform,
 //   with setupMirrorRendering and restoreAlphaTransform
-// deferred: the backdrop's depth edges listed for the composite to blend a pixel at a time, with
-//   blendLightmapPixel16 and blendLightmapPixel32
 // nocedit 0x0044e360
 void CDemonCamera::precomputeNormals() {
     const std::size_t pixels = kDisplayColumns * kDisplayRows;
@@ -229,12 +306,57 @@ void CDemonCamera::precomputeNormals() {
     setMaxDistance(static_cast<float>(farthest) * kDepthToWorld);
     saveBackdrop();
     precomputed_lights_ = 0;
+    corona_cache_.clear();
+    findBackdropEdges();
 }
 
-// deferred: the still fog's plane copied into the fog over the display once a backdrop is saved,
-//   with processCorona's still-fog copy
+// The rows and columns a pixel's scale in from the frame's edges, and a further scale in on the
+// right, as the original searched them.
+void CDemonCamera::findBackdropEdges() {
+    SCameraTables &tables = owners_.tables;
+    tables.backdrop_edge_count = 0;
+    if (framebuffer_height_ < kMaxFramebufferHeight) {
+        return;
+    }
+    const auto shift = static_cast<unsigned>(tables.downscale_iterations);
+    const auto depthAt = [this](int column, int row) {
+        return precomputed_depths_[(static_cast<std::size_t>(row) * kDisplayColumns) +
+                                   static_cast<std::size_t>(column)];
+    };
+    for (int y = scale_factor_; y < framebuffer_height_ - scale_factor_; ++y) {
+        for (int x = scale_factor_; x < framebuffer_width_ - (2 * scale_factor_); ++x) {
+            if (tables.backdrop_edge_count >= SCameraTables::kMaxBackdropEdges ||
+                ((x | y) & 1) == 0) {
+                continue;
+            }
+            common::CVector3i point;
+            const int depth = screenToWorldCoord(x, y, &point);
+            const int column = x >> shift;
+            const int row = y >> shift;
+            if (getDepthGap(depth, depthAt(column, row)) <= kEdgeDepthGap) {
+                continue;
+            }
+            SBackdropEdge &edge = tables.backdrop_edges[tables.backdrop_edge_count];
+            int nearest = std::numeric_limits<int>::max();
+            for (const SDisplayStep &step : kEdgeNeighbours) {
+                const int gap = getDepthGap(depth, depthAt(column + step.x, row + step.y));
+                if (gap < nearest) {
+                    edge.offset = step.x + (step.y * static_cast<int>(kDisplayColumns));
+                    nearest = gap;
+                }
+            }
+            if (edge.offset != 0) {
+                edge.x = x;
+                edge.y = y;
+                ++tables.backdrop_edge_count;
+            }
+        }
+    }
+}
+
 // deferred: a camera without a .fog given one, its fog sampled along each pixel's ray and
-//   written to backdrop\, with sampleFogAlongRay and CLZWCompress
+//   written to backdrop\, with sampleFogAlongRay, CDemonCamera::copyFogPlaneToBuffer and
+//   CLZWCompress (its CCodec::processFromBuffer, CLZWDictionary::dtor and CCodec::dtor)
 // nocedit 0x004529b0
 void CDemonCamera::saveBackdrop() {
     SCameraTables &tables = owners_.tables;
@@ -245,6 +367,7 @@ void CDemonCamera::saveBackdrop() {
     tables.fog_plane_count = drift.x == 0 && drift.y == 0 && drift.z == 0
                                  ? 1
                                  : static_cast<int>(SCameraTables::kMaxFogPlanes);
+    still_fog_due_ = true;
 }
 
 // The original took each light's three buffers from a pool of 25, so eight lights at most, and

@@ -53,14 +53,17 @@ public:
     static constexpr std::size_t kMaxItems = 100;
     // How long the panel a switch or a pickup shows stays up, in seconds.
     static constexpr float kDisplaySeconds = 5.0F;
+    // The weapon group every weapon is in: next and previous weapon's.
+    static constexpr int kAnyWeaponGroup = 5;
 
-    // The panels start in the description view when detail_view, as BW1's and BW3's do.
+    // The panels start in the description view when detail_view, as BW1's and BW3's do. The
+    // owner, if any, carries what it takes.
     // deferred: the inventory's 14 bitmaps, with this constructor
     // deferred: BW1's compass and SPS pictures and its 16 SPS frames, BW2's compass picture and a
     //   bitmap nothing loads, and BW3's health, mana and SPS bar pictures and its 16 SPS frames in
     //   place of Nocturne's 14, with the compass and the SPS meter
     // nocedit 0x004fcc30
-    explicit CInventory(bool detail_view = false);
+    explicit CInventory(bool detail_view = false, CDemonActor *owner = nullptr);
     ~CInventory();
     CInventory(const CInventory &) = delete;
     CInventory &operator=(const CInventory &) = delete;
@@ -69,13 +72,17 @@ public:
 
     // Empties it, gives each place an item can be drawn at a new angle, and makes the ammunition
     // counter.
-    void initialize(common::CWatcomRandom &crt_random, CActor &classes);
-    int addItem(CDemonActor *item_actor, int show_tutorial_message);
+    void initialize(CActor &classes);
+    // Takes the item, its owner picking it up; hands it back when there is no room.
+    [[nodiscard]] std::unique_ptr<CDemonActor> addItem(std::unique_ptr<CDemonActor> item,
+                                                       bool show_tutorial_message);
     CDemonActor *findItemByName(char *item_name);
     int hasItemOfClass(char *class_name);
-    void removeItem(CDemonActor *item_to_remove, int should_delete_actor);
-    // The weapon keys' groups each game has are in research/29-blair_witch_engine_changes/
-    // weapon-groups.md.
+    // Takes the item out and hands it back, no longer selected; null when it isn't one of them.
+    std::unique_ptr<CDemonActor> removeItem(const CDemonActor &item);
+    // The next weapon of the group, by direction from the one held, or that weapon if one is
+    // given; the weapon's panel shown either way. The weapon keys' groups each game has are in
+    // research/29-blair_witch_engine_changes/weapon-groups.md.
     void selectWeapon(CDemonActor *specific_weapon, int weapon_category, int direction);
     // The next item, by direction, that is neither a weapon nor ammunition, its panel shown; the
     // first such item when none is selected.
@@ -116,7 +123,8 @@ public:
     // The panels between their counts alone and their name and description; a panel up is shown
     // afresh.
     void toggleDetailView();
-    void autoUseHealthItem();
+    // The selected health item, or else the first, used on the user, the console saying so.
+    void autoUseHealthItem(CCharacter &user, engine::CConsole &console);
 
     [[nodiscard]] std::span<const std::unique_ptr<CDemonActor>> getItems() const;
     // One of the items, of a weapon's class; null when none is held.
@@ -131,6 +139,9 @@ private:
     static constexpr float kFullBattery = 100.0F;
 
     void clear();
+    [[nodiscard]] static bool isWeaponInCategory(const CDemonActor &weapon, int weapon_category);
+    // Nothing when the user has over 98 of each 100 hit points; used up, the item goes.
+    void useHealthItem(CHealthItem &item, CCharacter &user);
     // The item's panel shown, the weapon's put away.
     void resetItemSwitchTimers();
     // The counter takes the held weapon's rounds.
@@ -165,6 +176,7 @@ private:
     // the original's pistols and long guns did.
     [[nodiscard]] std::string getWeaponDescription(const SInventoryHud &hud) const;
 
+    CDemonActor *owner_ = nullptr;
     std::vector<std::unique_ptr<CDemonActor>> items_;
     CDemonActor *selected_weapon_ = nullptr;
     CDemonActor *selected_item_ = nullptr;

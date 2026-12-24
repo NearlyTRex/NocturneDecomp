@@ -64,16 +64,6 @@ TEST(CHaystack, ItsFieldsAreAHerosFields) {
     EXPECT_TRUE(archive.isFinished());
 }
 
-TEST(CHaystack, TheFunctionsNotPortedYetQuit) {
-    CTestClasses classes;
-    CHaystack hero(classes.get());
-    const NotPortedCalls calls = {
-        {"processDamage", [&] { hero.processDamage(nullptr); }},
-    };
-    EXPECT_EQ(calls.size(), 1U);
-    expectEachQuitsNotPorted("CHaystack", calls);
-}
-
 class CHaystackDrawTest : public CActorRenderFixture {
 protected:
     CHaystackDrawTest() {

@@ -264,18 +264,21 @@ TEST_F(CSpecialScanlineTest, AdditiveBlendingNeverTakesTheOpaqueShortcut) {
     EXPECT_EQ(screen_row_[0], 0x009e9e9eU);
 }
 
-// Solid alpha draws the pixel toward the mode's solid colour by the vertex alpha.
+// Solid alpha draws the pixel toward the solid colour by the vertex alpha.
 TEST_F(CSpecialScanlineTest, SolidAlphaMixesTowardTheSolidColour) {
     palette_[0] = 0x00ffffff;
-    mode_.solid_color = 0x00000000;
     auto [left, right] = getEdges(0, 1);
     left_ = left;
     right_ = right;
     left_.alpha_current = 0x4000;
     right_.alpha_current = 0x4000;
     drawEdges(common::kRenderTextured | common::kRenderSolidAlpha);
-    // 254 * (255 - 64) / 256.
+    // 254 * (255 - 64) / 256, toward black until a colour is set.
     EXPECT_EQ(screen_row_[0], 0x00bdbdbdU);
+    special_.setSolidColor(0x00ff0000);
+    drawEdges(common::kRenderTextured | common::kRenderSolidAlpha);
+    // Red adds 255 * 64 / 256 to that.
+    EXPECT_EQ(screen_row_[0], 0x00fdbdbdU);
 }
 
 // Vertex colour halves each channel into its lane; the light scales by lane / 32768.
@@ -309,13 +312,9 @@ TEST_F(CSpecialScanlineTest, SmoothShadingLightsEveryChannelAlike) {
     EXPECT_EQ(screen_row_[0], 0x00fefefeU);
 }
 
-TEST_F(CSpecialScanlineTest, LightingTakesTheModesLevel) {
+// The light level lighting took stays 0, which wraps past the top: full colour.
+TEST_F(CSpecialScanlineTest, LightingDrawsAtFullColour) {
     palette_[0] = 0x00ffffff;
-    mode_.lighting_value = 0x100 + (0x40 << 4);
-    draw(common::kRenderTextured | common::kRenderLighting, 1);
-    // Level 0x40 scales by 64/256: 0xff becomes 63.
-    EXPECT_EQ(screen_row_[0], 0x003f3f3fU);
-    mode_.lighting_value = 0x50000;
     draw(common::kRenderTextured | common::kRenderLighting, 1);
     EXPECT_EQ(screen_row_[0], 0x00fefefeU);
 }

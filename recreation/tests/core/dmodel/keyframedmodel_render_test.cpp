@@ -95,6 +95,7 @@ TEST_F(CKeyFramedModelRenderTest, AModelWithoutPolygonsDrawsNothing) {
 }
 
 TEST_F(CKeyFramedModelRenderTest, TheFramesVerticesArePutOnTheScreenAndLit) {
+    set_.setQuickLighting(true);
     draw(model("4,1,1,1,1", kSquareCorners, "0,3, 0,0,0, 2,0,0, 1,0,0\n", "a.raw\n", "4,1\n"));
     EXPECT_EQ(vertex_buffer_[2].projected_vertex.transformed_z, 2048);
     EXPECT_GE(vertex_buffer_[2].projected_vertex.screen_x, 0);

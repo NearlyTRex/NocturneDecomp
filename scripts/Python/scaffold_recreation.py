@@ -203,6 +203,50 @@ PLATFORM_BOUNDARY = {
     "core/dpart.cpp:CDemonPart::dtor": "dropped: old geometry only",
 }
 
+# 3d.c's MRGL interpreter: its polygon ops and helpers run only from its own handler table,
+# whose one reader, dispatchMRGLBlockChain, is reached from nothing outside the interpreter in
+# nocedit, retail or BW1-3, and the rest of its callers are editor code. The game draws its
+# models, geometry, cloth and water through CDemonRenderer instead.
+MRGL_INTERPRETER = (
+    "abortOldFuncNoOpcode", "badMRGLStruct", "transformAndBufferVertices", "lookupLitColor",
+    "calculatePolygonLighting", "processVertexLighting", "processTextureCoordinates",
+    "renderPolygonGrayscaleLitOp5", "renderPolygonFogColorOp6", "renderPolygonTexturedLitOp7",
+    "renderPolygonFogTexturedWrappedOp8", "abortOldFuncOp9", "processPolygonColor",
+    "abortOldFuncOp11", "abortOldFuncOp12", "renderPolygonTexturedNormalizedUVLitOp14",
+    "renderPolygonTexturedUVLitPlaneMasked", "renderPolygonSolidTexturedOp15", "abortOldFuncOp16",
+    "renderPolygonSolidLitClampedOp17", "abortOldFuncOp18", "setRelativeCoord",
+    "renderPolygonTexturedNormalizedOp21", "setActiveRenderColor", "drawLineStrip2D",
+    "clipAndDrawLine3D", "drawLineStrip3D", "abortOldFuncOp23",
+    "renderPolygonLitAlphaPlaneMaskedUVOp24", "renderPolygonAdaptivePlaneMaskedUVOp34",
+    "renderPolygonLitNearPlaneOp35", "renderPolygonAdaptiveDepthOp25",
+    "renderPolygonLitAlphaPlaneMaskedOp26", "renderPolygonFogColorDepthOp27", "abortOldFuncOp28",
+    "updateAnimatedTexture", "renderPolygonTexturedUVLitOp30", "setVertexTextureU",
+    "renderPolygonDestReadBlendOp33", "renderPolygonTexturedUVLit",
+    "renderPolygonTexturedNormalizedUVLit2", "renderPolygonAlphaTexturedNormalizedLit",
+    "renderPolygonTexturedNormalizedUVLit", "renderPolygonAlphaBlendedPlaneMaskedOp36",
+    "renderPolygonAlphaBlendedPlaneMaskedPerspOp37", "renderPolygonFogTexturedPerspOp39",
+    "renderPolygonDepthWritePass", "renderPolygonTexturedHardwareOp40",
+    "renderPolygonSolidTexturedHardwareOp53", "renderPolygonFogTexturedPlaneMaskedOp41",
+    "renderPolygonFogTexturedDepthOp42", "renderPolygonTexturedDepthWriteOp43",
+    "renderPolygonFogTexturedDepthWriteOp44", "renderPolygonTexturedOp45",
+    "renderPolygonTexturedOp46", "renderPolygonTexturedDepthWriteOp47",
+    "renderPolygonSolidTexturedLitOp48", "renderPolygonTexturedDepthLitOp49",
+    "renderPolygonTexturedNormalizedOp50", "renderPolygonSolidTexturedClampedOp51",
+    "renderPolygonAdaptiveFogTexturedOp52", "renderPolygonGrayscaleLitOp54",
+    "renderPolygonDestReadBlendDepthLitOp55", "renderPolygonLitAlphaPlaneMaskedUVOp56",
+    "renderPolygonSolidLitOp62", "renderPolygonFullEffectsLitOp57",
+    "renderPolygonVertexAlphaLitOp60", "renderPolygonBlendedLitOp63", "setRenderAlphaFromBlock",
+    "renderPolygonAlphaBlendedDepthWritePlaneMaskedOp58",
+    "renderPolygonAlphaBlendedDepthWritePerspOp59", "renderPolygonFullEffectsBufferedOp65",
+    "renderPolygonFullEffectsDirectOp66", "renderPolygonWithRenderFlags",
+    "renderPolygonWithRenderFlagsUV", "dispatchMRGLBlockChain", "flushRenderQueue",
+    "dispatchMRGLToRenderer", "drawLine3DFromIndices",
+)
+PLATFORM_BOUNDARY.update({"engine/3d.c:%s" % method: "dropped: only the MRGL interpreter runs it"
+                          for method in MRGL_INTERPRETER})
+PLATFORM_BOUNDARY["engine/keyframe.c:interpolateCubicKeyframes"] = (
+    "dropped: only the MRGL interpreter runs it")
+
 # Types written by hand in a generated module, each with its forward declaration ({} is
 # the name), declared in its fwd.h with the rest, and the directories holding them, which
 # --prune leaves alone.

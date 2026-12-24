@@ -19,6 +19,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <span>
 #include <vector>
 
@@ -49,7 +50,8 @@ class CDemonSetLightTest : public engine::CDemonRendererFixture {
 protected:
     CDemonSetLightTest() {
         giveTheCamera(kIdentity);
-        // Light from in front at half strength, no ambient, white.
+        // The quick light from in front at half strength, no ambient, white.
+        set_.setQuickLighting(true);
         set_.setLightDirection({.z = -kOne / 2});
         set_.setAmbientBaseQuick(0);
     }
@@ -195,6 +197,16 @@ TEST_F(CDemonSetLightTest, GivenNormalsEachVertexIsLitByItsOwn) {
     EXPECT_EQ(vertex_buffer_[1].r, 0);
 }
 
+TEST_F(CDemonSetLightTest, InFullLightEachVertexIsWhiteWhateverItFaces) {
+    const std::vector<CVector3i> normals{{.z = -kOne}};
+    set_.setFullLight(true);
+    set_.lightVerticies(1, {}, normals);
+    EXPECT_EQ(vertex_buffer_[0].r, 0xffff);
+    set_.setFullLight(false);
+    set_.lightVerticies(1, {}, normals);
+    EXPECT_EQ(vertex_buffer_[0].r, 0);
+}
+
 // The shadow pass draws only depths, so the colours stay as they were.
 TEST_F(CDemonSetLightTest, TheShadowPassLeavesTheColoursAlone) {
     const std::vector<CVector3i> normals{{.z = kOne}};
@@ -309,6 +321,81 @@ TEST_F(CDemonSetLightTest, TheFacesAreTakenInWorldSpace) {
     const std::vector<SMRGLPrimitiveQuad> polys{over({0, 1, 2})};
     set_.lightVerticies(3, polys, {});
     EXPECT_EQ(vertex_buffer_[0].r, 0);
+}
+
+// The spatial lights, with no spotlight shown: the coronas' glow 0x7fff, the side facing the
+// camera's side of the set taking 0x1000 more, each level itself through the gamma, and the
+// frame's fog 5.
+class CDemonSetSpatialLightTest : public CDemonSetLightTest {
+protected:
+    CDemonSetSpatialLightTest() {
+        set_.setQuickLighting(false);
+        set_.setGamma(kOne);
+        set_parts_.camera->setEffectIntensity(0.5F);
+        set_parts_.tables.perspective_reciprocal = 5;
+    }
+
+    static constexpr int kGlow = 0x7fff;
+    static constexpr int kFacingGlow = kGlow + 0x1000;
+};
+
+// The normal is turned by the model's transform into the eye and back out by the camera's: a
+// model turned half round faces the other way in the world.
+TEST_F(CDemonSetSpatialLightTest, TheNormalsAreTurnedIntoTheWorld) {
+    const std::vector<CVector3i> normals{{.x = kOne}};
+    set_.lightVerticies(1, {}, normals);
+    EXPECT_EQ(vertex_buffer_[0].r, kFacingGlow);
+    EXPECT_EQ(vertex_buffer_[0].a, 5);
+    matrix_.setTransformMatrix(
+        {.m = {CVector3i{.x = -kOne}, CVector3i{.y = kOne}, CVector3i{.z = -kOne}}});
+    set_.lightVerticies(1, {}, normals);
+    EXPECT_EQ(vertex_buffer_[0].r, kGlow);
+}
+
+// Without normals or faces the spatial lights still light, by their levels alone; with
+// directional lighting off the normals and faces are left out.
+TEST_F(CDemonSetSpatialLightTest, WithoutNormalsTheLevelsAloneLight) {
+    set_.lightVerticies(1, {}, {});
+    EXPECT_EQ(vertex_buffer_[0].g, kGlow);
+    EXPECT_EQ(vertex_buffer_[0].a, 5);
+    const std::vector<CVector3i> normals{{.x = kOne}};
+    set_.setDisableDirectionalLighting(true);
+    set_.lightVerticies(1, {}, normals);
+    EXPECT_EQ(vertex_buffer_[0].r, kGlow);
+    placeTheSquare();
+    const std::vector<platform::SInputFace> faces{triangle(0, 1, 2)};
+    vertex_buffer_[0].r = 0;
+    set_.lightVerticies(3, faces);
+    EXPECT_EQ(vertex_buffer_[0].r, kGlow);
+    set_.setDisableDirectionalLighting(false);
+    set_.lightVerticies(1, {}, normals);
+    EXPECT_EQ(vertex_buffer_[0].r, kFacingGlow);
+}
+
+// Until a gamma is set every level is black.
+TEST_F(CDemonSetSpatialLightTest, WithoutAGammaEveryLevelIsBlack) {
+    CDemonSet set{set_parts_.owners(demon_renderer_, three_d_, matrix_, special_, two_d_, screen_,
+                                    raw_input_)};
+    set.lightVerticies(1, {}, {});
+    EXPECT_EQ(vertex_buffer_[0].r, 0);
+}
+
+// The vertex at the start is lit, and the rest of the count take its colour.
+TEST_F(CDemonSetSpatialLightTest, ComputingTheLightingGivesTheRestTheFirstsColour) {
+    vertex_buffer_[1].r = 3;
+    set_.computeLighting({}, CVector3i{.x = kOne}, 2, 3);
+    EXPECT_EQ(vertex_buffer_[1].r, 3);
+    EXPECT_EQ(vertex_buffer_[2].r, kFacingGlow);
+    EXPECT_EQ(vertex_buffer_[3].g, kFacingGlow);
+    EXPECT_EQ(vertex_buffer_[4].b, kFacingGlow);
+}
+
+// With no light shown no level is added.
+TEST_F(CDemonSetSpatialLightTest, WithNoSpotlightShownNoLevelIsAdded) {
+    EXPECT_EQ(set_.calculateSpatialLighting({}, std::nullopt), 0);
+    set_.setLightingParameters(std::nullopt);
+    EXPECT_EQ(set_.calculateSpatialLighting({}, CVector3i{.z = kOne}), 0);
+    EXPECT_TRUE(set_.getLitOmniLights().empty());
 }
 
 } // namespace

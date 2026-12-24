@@ -39,6 +39,8 @@ bool isCulledOrDrawnInHardware(std::span<SRenderVertex *> corners, const SPolygo
 } // namespace
 
 // The original stopped when a row set a global abort flag.
+// dropped: renderScanline, a jump through the scanline function pointer; the state's
+//   draw_scanline that raster::walkScanlines calls is that pointer
 // nocedit 0x00483370
 // bw1 0x0047a480
 // bw2 0x00461f70
@@ -68,6 +70,8 @@ void renderTriangleTextured(std::span<SRenderVertex> vertex_buffer,
 }
 
 // The original stopped when a row set a global abort flag.
+// dropped: renderScanline, a jump through the scanline function pointer; the state's
+//   draw_scanline that raster::walkScanlines calls is that pointer
 // nocedit 0x004839f0
 // bw1 0x0047ab00
 // bw2 0x004625f0

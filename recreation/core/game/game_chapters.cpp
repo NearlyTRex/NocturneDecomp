@@ -224,7 +224,9 @@ int findLoadingPicture(const engine::SGameContent &content, std::string_view id)
 // and an epilogue listed once all four were. The original also sent START to the browser when
 // pod.ini was there, put its lists in the menu font, which the main menu that calls it has them
 // in already, and checked the chosen mission's file again, which the lists' greying of every
-// missing one makes unneeded.
+// missing one makes unneeded. As in the enhanced game, START always offers the lists, the
+// browser only by its select mode (the decomp's NOCTURNE_AUTHENTIC_CHAPTER_SELECT), and the
+// menu font is the player's Large or Small pick (the decomp's NOCTURNE_AUTHENTIC_MENU_FONT).
 // The game's enemy and kill counts and its times start again from none.
 // The events' game flags are cleared once the mission is chosen.
 // A save the run asks for is loaded and played in its place, as loadGame plays one, and the

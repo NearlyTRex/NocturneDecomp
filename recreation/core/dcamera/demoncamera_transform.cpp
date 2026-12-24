@@ -51,6 +51,14 @@ constexpr int kFarthestDepth = 0x7fffffff;
         shifted(std::int64_t{point.z} * c));
 }
 
+// The offset from the camera turned into its view.
+[[nodiscard]] common::CVector3i toEyeSpace(const common::CVector3i &offset,
+                                           const common::CMatrix3x3i &source) {
+    return {.x = dotEachFixed(offset, source.m[0].x, source.m[1].x, source.m[2].x),
+            .y = dotEachFixed(offset, source.m[0].y, source.m[1].y, source.m[2].y),
+            .z = dotEachFixed(offset, source.m[0].z, source.m[1].z, source.m[2].z)};
+}
+
 // Inside the frustum's sides: the depth positive and each offset within it.
 [[nodiscard]] bool isInsideFrustum(const common::CVector3i &eye) {
     return eye.z > 0 && eye.x < eye.z && -eye.z < eye.x && eye.y < eye.z && -eye.z < eye.y;
@@ -152,8 +160,30 @@ common::CVector3i *CDemonCamera::screenToWorldTransform(common::CVector3i *input
     return output_ptr;
 }
 
+// A ball the camera is in, by each axis alone, is seen whichever way it looks.
+// nocedit 0x00452730
+// nocturne 0x00446590
+// bw1 0x00453390
+// bw2 0x00441cd0
+// bw3 0x0044f4d0
+bool CDemonCamera::isSphereVisible(const common::CVector3f &position, float radius) const {
+    const int reach = common::CVector3f{.x = radius}.toFixed8().x;
+    const common::CVector3i centre = position.toFixed8();
+    const common::CVector3i offset{.x = common::wrappingSubtract(centre.x, camera_origin_.x),
+                                   .y = common::wrappingSubtract(centre.y, camera_origin_.y),
+                                   .z = common::wrappingSubtract(centre.z, camera_origin_.z)};
+    const auto within = [reach](int distance) { return -reach < distance && distance < reach; };
+    if (within(offset.x) && within(offset.y) && within(offset.z)) {
+        return true;
+    }
+    const common::CVector3i eye = toEyeSpace(offset, source_matrix_);
+    return eye.z >= eye.x - reach && eye.x + reach >= -eye.z && eye.z >= eye.y - reach &&
+           eye.y + reach >= -eye.z;
+}
+
 // deferred: a point projected through the alpha pass's own transform while the renderer's alpha
-//   mask is set, with setAlphaMask's callers and saveAlphaTransform
+//   mask is set (CDemonRenderer::getAlphaMask), with setAlphaMask's callers and
+//   saveAlphaTransform
 // nocedit 0x0044d7d0
 // bw1 0x0044e2a0
 // bw2 0x0043cbe0
@@ -163,11 +193,7 @@ common::CVector3i *CDemonCamera::worldToScreenWithFrustumCull(common::CVector3i 
     const common::CVector3i offset{.x = common::wrappingSubtract(input_ptr->x, camera_origin_.x),
                                    .y = common::wrappingSubtract(input_ptr->y, camera_origin_.y),
                                    .z = common::wrappingSubtract(input_ptr->z, camera_origin_.z)};
-    const common::CMatrix3x3i &source = source_matrix_;
-    const common::CVector3i eye{
-        .x = dotEachFixed(offset, source.m[0].x, source.m[1].x, source.m[2].x),
-        .y = dotEachFixed(offset, source.m[0].y, source.m[1].y, source.m[2].y),
-        .z = dotEachFixed(offset, source.m[0].z, source.m[1].z, source.m[2].z)};
+    const common::CVector3i eye = toEyeSpace(offset, source_matrix_);
     if (!isInsideFrustum(eye)) {
         *output_ptr = {};
         return output_ptr;

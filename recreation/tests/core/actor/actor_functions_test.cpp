@@ -7,6 +7,7 @@
 #include <cmath>
 #include <cstdint>
 #include <limits>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <type_traits>
@@ -24,6 +25,10 @@ TEST(CoreActorFunctions, PublicInterface) {
         std::is_same_v<decltype(&castToClassHash), CDemonActor *(*)(CDemonActor *, std::uint32_t)>);
     static_assert(std::is_same_v<decltype(&syncActorTypeIDs), void (*)()>);
     static_assert(std::is_same_v<decltype(&normalizeAngleToPi), float (*)(float)>);
+    static_assert(std::is_same_v<decltype(&rayCylinderIntersect),
+                                 std::optional<SActorRayHit> (*)(const SCollisionInfo &,
+                                                                 const common::CVector3f &,
+                                                                 const common::CVector3f &)>);
     static_assert(
         std::is_same_v<decltype(&crc32ProcessByte), void (*)(std::uint32_t *, std::uint8_t)>);
     static_assert(std::is_same_v<decltype(&crc32ProcessInt), void (*)(std::uint32_t *, int)>);

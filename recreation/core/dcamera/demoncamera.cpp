@@ -55,7 +55,8 @@ constexpr int kBlueBitPosition = 0;
 }
 
 // Filled x by y by z with the CRT stream's low bytes, then smoothed in place in the same order,
-// so each density averages neighbours already smoothed with ones not yet.
+// so each density averages neighbours already smoothed with ones not yet. The draws are cosmetic,
+// off the CRT stream and never the sim's (the decomp's NOCTURNE_AUTHENTIC_RNG).
 // nocedit 0x0044bba0
 void generateFogGrid(SFogGrid &fog, common::CWatcomRandom &crt_random) {
     for (std::size_t x = 0; x < SFogGrid::kSize; ++x) {
@@ -200,6 +201,8 @@ const std::string &CDemonCamera::getCameraName() const {
 // screen's size.
 // deferred: the camera shake's attack, sustain and decay and the screen's jitter, which stay
 //   still until a shake starts, with initCameraShake
+// deferred: each frame's console trace of the shake's stage, completed with its level and a
+//   newline, with initCameraShake (the decomp's NOCTURNE_AUTHENTIC_CAMERA_SHAKE_TRACE)
 // The original also kept the frame as the scene's viewport, which only told restoreZBufferRect
 // whether a rectangle met the frame.
 // nocedit 0x0044c430
@@ -265,8 +268,7 @@ void CDemonCamera::setSceneCamera(int skip_clear_buffers) {
     owners_.tables.kept_camera = skip_clear_buffers != 0 ? this : nullptr;
 }
 
-// The original also set the fog's colour as the blends' solid colour, which the composite works
-// out again before it blends.
+// The fog's colour becomes the colour solid-alpha scanlines mix toward.
 // nocedit 0x004537d0
 void CDemonCamera::setupPerspectiveAndFog(common::CVector3f *position,
                                           platform::SProjectedVertex *projected_vertex) {
@@ -277,6 +279,7 @@ void CDemonCamera::setupPerspectiveAndFog(common::CVector3f *position,
     }
     common::CVector3i world_position = position->toFixed8();
     tables.perspective_reciprocal = getFogValueAtPosition(&world_position, projected_vertex);
+    owners_.special.setSolidColor(getFogColor());
 }
 
 // The fog gathered from the camera to the place, as a level 0 to 255 in the top byte. The ray's

@@ -4,12 +4,14 @@
 #include "common/math/matrix3x3i.h"
 #include "common/math/vector3f.h"
 #include "common/math/vector3i.h"
+#include "core/dcamera/coronalightentry.h"
 #include "core/dlight/cameraview.h"
 #include "core/dlight/lightmappixel.h"
 #include "core/fwd.h"
 #include "core/rect.h"
 #include "engine/2d/2d.h"
 #include "engine/fwd.h"
+#include "engine/polygonstate.h"
 #include "platform/fwd.h"
 
 #include <array>
@@ -19,6 +21,7 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 namespace nocturne::core {
@@ -107,31 +110,57 @@ public:
     void precomputeLight(CDemonLight &light_source, const CRect &rect);
     // Each display pixel's world position, depth and surface normal from what the background
     // scene drew: the depths through the scene's inverse projection, the normal from the
-    // pixel's colour. The farthest depth is the camera's reach.
+    // pixel's colour. The farthest depth is the camera's reach. On a 480-line frame, its pixels
+    // on the backdrop's depth edges too, for the composite to light from the display pixel
+    // around each nearest its depth.
     void precomputeNormals();
-    int calculateAttenuatedDirectionalLight(common::CVector3i *world_pos, CDemonLight *light_source,
-                                            common::CVector3i *light_direction);
+    // The light's level at the point in 24.8, 0xffff full: by how squarely the surface's normal
+    // faces the light, two thirds without one, and none facing away, then how much of it gets
+    // past the light's shadows there.
+    [[nodiscard]] static int
+    calculateAttenuatedDirectionalLight(const common::CVector3i &world_pos,
+                                        CDemonLight &light_source,
+                                        const std::optional<common::CVector3i> &surface_normal);
+    // The intensity times the light's beam at the point, averaged over it and the four map
+    // pixels beside it that the light's map has, each counted where the light's shadow map does
+    // not hide it; none out of the light's view.
+    [[nodiscard]] static int sampleLightingAntialiased(const common::CVector3i &world_pos,
+                                                       CDemonLight &light_source, int intensity);
     // A backdrop's .ACT palette, from backdrop or art, then its .fog and its image: the fog's
     // density grid and planes, the image scaled into the frame and shrunk into the backdrop
     // texture. Nothing without the palette; the fog or image missing is skipped.
     void loadImage(std::string_view filename);
-    void renderLightCoronas(CDemonLight *light_source);
+    // The light's beam added to the coronas' light over its cone: each display pixel in front of
+    // the cone's outline, facing the light and in its view and in front of its shadow map, takes
+    // the beam's level there, the more the nearer the light.
+    void renderLightCoronas(CDemonLight &light_source);
     // The light's beam level added to the coronas' light at each pixel precomputeLight found
     // the light reaching, not behind the light's shadow map.
     void addLightmapToCorona(const CDemonLight &light_source);
     int isCoronaSufficientlyVisible(CDemonLight *light_source);
     CRect *computeLightExtentBounds(CDemonLight *light, CRect *out_bounds);
     // The coronas' light started over at the effect's level, and the fog over the display mixed
-    // from the drifting fog's two planes as far as it has drifted between them.
+    // from the drifting fog's two planes as far as it has drifted between them, or a still fog's
+    // one plane, when due.
     void processCorona();
     // The backdrop lit by the coronas' blurred light and fogged onto the screen, past 480 lines
     // into the renderer's hold buffer, the fog drifting on by the frame's time in 65536ths of a
     // second, and the hardware renderer's scene begun.
     void lockAndRenderToBuffer(int frame_time);
-    void renderGlobeCoronas(CDemonGlobe *globe, int force_render);
-    int isBoundingBoxVisible(common::CVector3f *position, common::CVector3f *orientation,
-                             common::CVector3f *bbox_min, common::CVector3f *bbox_max);
-    int isSphereVisible(common::CVector3f *position, float radius);
+    // The globe's corona added to the coronas' light where its ball takes in what the background
+    // scene drew behind it. A flame's is cached, up to kMaxCachedCoronas of them until the next
+    // precomputeNormals, its light falling off from its centre and hidden where the backdrop
+    // stands between the pixel and its centre, and taken by its flicker. Another's is its
+    // falloff, and only with halos on unless its corona says otherwise.
+    void renderGlobeCoronas(const CDemonGlobe &globe, bool halos);
+    // Whether any of the box's sides, turned by the orientation in radians and placed at the
+    // position, could be in this camera's view: false only when all eight corners are past one
+    // side of it.
+    [[nodiscard]] bool isBoundingBoxVisible(const common::CVector3f &position,
+                                            const common::CVector3f &orientation,
+                                            const CBoundingBox3D &box);
+    // Whether any of the ball could be in this camera's view, or it is about the camera.
+    [[nodiscard]] bool isSphereVisible(const common::CVector3f &position, float radius) const;
     // From 0 to 1.
     void setEffectIntensity(float intensity);
     // The fog's colour goes to the renderer; its drift, thinning height and density to the fog
@@ -160,6 +189,9 @@ public:
     [[nodiscard]] int getDisplayHeight() const;
     // A pixel a word, row by row; empty until init.
     [[nodiscard]] std::span<const std::uint32_t> getFramebuffer() const;
+    // The projected vertex takes the colour of the frame's pixel under it, black outside the
+    // frame, while a background scene draws there.
+    void sampleFramebufferPixel(platform::SRenderVertex &vertex) const;
     [[nodiscard]] std::span<const std::uint32_t> getZBuffer() const;
     // 0xffff is full.
     [[nodiscard]] int getCoronaBlendFactor() const;
@@ -174,6 +206,7 @@ public:
 
     static constexpr std::size_t kMaxDirtyRects = 256;
     static constexpr int kMaxPrecomputedLights = 8;
+    static constexpr std::size_t kMaxCachedCoronas = 8;
 
 protected:
     [[nodiscard]] const SDemonCameraOwners &getOwners() const;
@@ -181,6 +214,8 @@ protected:
     void setSceneOpen(bool open, bool skip_clear_buffers);
     [[nodiscard]] bool getSkipClearBuffers() const;
     void forgetDirtyRects();
+    // Draws a row of a corona's shape into the tables' outline, through renderCoronaDepthScanline.
+    [[nodiscard]] engine::CustomScanlineDrawer getCoronaRowDrawer() const;
 
 private:
     static constexpr float kDefaultMaxDistance = 999.9F;
@@ -204,8 +239,37 @@ private:
     [[nodiscard]] std::optional<SLightMapPixel> findInLight(CDemonLight &light_source, int x, int y,
                                                             bool moving_screen) const;
     void compositeLightmapToFramebuffer(int frame_time);
+    // The frame's pixels, every other one each way skipped, whose depth is far from their display
+    // pixel's, each with the display pixel around it nearest its depth; none whose own is.
+    void findBackdropEdges();
+    // The edge's pixel lit and fogged onto the screen by its display pixel's light and fog.
+    [[nodiscard]] std::size_t getEdgeLightIndex(const SBackdropEdge &edge) const;
+    void blendLightmapPixel32(const SBackdropEdge &edge, const SLightmapLook &look);
+    void blendLightmapPixel16(const SBackdropEdge &edge, const SLightmapLook &look);
     // The coronas' light blurred, the display's edges left dark.
     void blurCoronaBufferAndClearEdges();
+    // Each display row's outline started over as reaching nothing.
+    void clearCoronaExtents();
+    // The outline's first pixel on the display row and the pixel past its last, kept to the
+    // display.
+    [[nodiscard]] std::pair<int, int> getCoronaRow(std::size_t row) const;
+    // The globe's ball drawn into the outline, each row through renderCoronaDepthScanline.
+    void outlineCorona(const CDemonGlobe &globe);
+    // Whether the pixel's world position is within the globe's ball and in front of its outline;
+    // its squared distance from the centre, 16.16, if so.
+    [[nodiscard]] std::optional<std::int64_t>
+    reachByCorona(const CDemonGlobe &globe, std::size_t row, std::size_t column) const;
+    // Whether the backdrop stands between the display pixel, at its depth, and the corona's
+    // centre on the screen, in 16 steps.
+    [[nodiscard]] bool isCoronaHidden(std::size_t row, std::size_t column,
+                                      const common::CVector3i &centre) const;
+    // The cached corona's light, by the level the globe's multiplier makes it, added to the
+    // coronas' light over the row from left up to right.
+    void blendCoronaTextureSpan(std::size_t row, int left, int right,
+                                const SCoronaLightEntry &entry, int intensity_multiplier);
+    // A new cache entry for the flame's corona, its light worked out and added; hidden behind
+    // the backdrop only when its centre is on the screen.
+    void cacheFlameCorona(const CDemonGlobe &globe, const std::optional<common::CVector3i> &centre);
     // Each display row of the fog between the plane and the next, alpha of 0xffff being the next.
     void blendFogPlanes(int plane, int alpha);
     // The fog's colour, 8-8-8 as the screen's pixels place it.
@@ -253,6 +317,9 @@ private:
     // Lights precomputed since precomputeNormals, and the maps they take, a light's in turn.
     int precomputed_lights_ = 0;
     std::vector<SLightMapPixel> light_map_pool_;
+    std::vector<SCoronaLightEntry> corona_cache_;
+    // A still fog's plane is to be copied over the display at the next processCorona.
+    bool still_fog_due_ = false;
 };
 
 } // namespace nocturne::core

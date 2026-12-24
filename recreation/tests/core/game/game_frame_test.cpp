@@ -13,7 +13,9 @@
 #include "core/game/game.h"
 #include "core/game/gameaction.h"
 #include "core/game/irisfade.h"
+#include "core/game/keyshelplayout.h"
 #include "core/game/letterbox.h"
+#include "core/gore/gore.h"
 #include "core/hero/hero.h"
 #include "core/hero/heroplaceholder.h"
 #include "core/location.h"
@@ -107,6 +109,8 @@ protected:
         tables.fog_color_index = {.r = kFogLevel, .g = kFogLevel, .b = kFogLevel};
         tables.lightmap_palette.at(kFogLevel) = 0x40404040U;
         tables.fog_plane_count = 1;
+        std::ranges::fill(std::span(tables.fog_planes).first(SCameraTables::kFogPlaneSize),
+                          kSceneFog);
         std::ranges::fill(tables.fog_mix, kSceneFog);
         // As the session loads them, so a frame finds them at the screen's size.
         inventory_assets_.loadAssets();
@@ -142,6 +146,8 @@ TEST_F(CGameFrameTest, AnUnpausedFrameProcessesTheGame) {
     ASSERT_TRUE(script_.loadScript("m1.scr", true));
     set_parts_.weather.createLightningStrike(-1.0F, false, session_.camera);
     ASSERT_TRUE(set_parts_.weather.isLightningActive());
+    session_.fire.createDefaultSmoke({});
+    session_.gore.createBloodPool({}, EBloodType::kRed);
     common::CWatcomRandom draws = crt_random_;
     const auto seed = static_cast<std::uint32_t>(draws.rand());
     // An actor of the set's that draws from the sim stream as it processes.
@@ -156,6 +162,8 @@ TEST_F(CGameFrameTest, AnUnpausedFrameProcessesTheGame) {
     game_.slamDT(kQuarterSecond);
     game_.is_paused = false;
     game_.processFrame(session_);
+    EXPECT_GT(session_.fire.getSmoke().front().getAge(), 0.0F);
+    EXPECT_EQ(session_.gore.getPools().front().getAge(), kQuarterSecond);
     EXPECT_TRUE(events_.evaluateCondition("open & !wait"));
     EXPECT_EQ(game_.is_processing, 0);
     EXPECT_THAT(set_.getActors(), ::testing::ElementsAre(&hero()));
@@ -166,6 +174,25 @@ TEST_F(CGameFrameTest, AnUnpausedFrameProcessesTheGame) {
     actor_.setRandomSeed(seed);
     EXPECT_EQ(drawn, actor_.getRandomFloatFromRange(0.0F, 1.0F));
     EXPECT_EQ(game_.letterbox_mode, ELetterbox::On);
+}
+
+// A script that takes the heroes' controls lets go of their input and centres the pointer once
+// its run is over; one that doesn't leaves them.
+TEST_F(CGameFrameTest, TheScriptTakingTheControlsLetsGoOfTheInput) {
+    givenFile("world\\m1.scr", "idle\nletterbox(true)\nidle\n");
+    ASSERT_TRUE(script_.loadScript("m1.scr", true));
+    set_parts_.classes.getGame().slamDT(kQuarterSecond);
+    game_.is_paused = false;
+    hero().getPlayerInput().action_state.walk = true;
+    EXPECT_CALL(game_input_, setCursorPosition(::testing::_, ::testing::_)).Times(0);
+    game_.processFrame(session_);
+    EXPECT_TRUE(hero().getPlayerInput().action_state.walk);
+    ::testing::Mock::VerifyAndClearExpectations(&game_input_);
+    EXPECT_CALL(game_input_, setCursorPosition(::testing::_, ::testing::_));
+    game_.slamDT(kQuarterSecond);
+    game_.processFrame(session_);
+    EXPECT_FALSE(hero().getPlayerInput().action_state.walk);
+    EXPECT_TRUE(game_.hero_controls_blocked);
 }
 
 // The decomp's AUTOMAP: while its screen is open, the world holds still.
@@ -746,9 +773,10 @@ TEST_F(CGameFrameDebugTest, AGameWithoutABannerShowsNoneForTheDead) {
     EXPECT_EQ(pixels(), alive);
 }
 
-// The keys help's frames, with the pointer out of the way, and its lines as the original lays
-// them out: down from 4 lines and 4 characters in, each a line below the last, and once one is
-// within 4 lines of the bottom, the next column a third of the way across from 6 lines down.
+// The keys help's frames, with the pointer out of the way, and its lines as the decomp's shim lays
+// them out: the title 4 lines down and the rest from 6 lines down, all 4 characters in, each a
+// line below the last; a line that would end within 4 lines of the bottom goes to the top of the
+// next column, a third of the way across, where a gap is dropped.
 class CGameKeysHelpTest : public CGameFrameDebugTest {
 protected:
     CGameKeysHelpTest() {
@@ -764,18 +792,21 @@ protected:
         engine::CBitFont &font = *game_parts_.getFonts().getThemeFont();
         const int line = font.getCharHeight('X');
         int x = font.getCharWidth('X') * 4;
-        int y = line * 4;
-        for (const std::string &text : lines) {
+        font.drawText(lines.front(), x, line * 4, 7, engine::CBitFont::kNoShadow);
+        int y = line * 6;
+        for (const std::string &text : lines.subspan(1)) {
+            if (y + line > kHeight - (line * 4)) {
+                y = line * 6;
+                x += kWidth / 3;
+            }
             if (text.empty()) {
-                y += line;
+                if (y != line * 6) {
+                    y += line;
+                }
                 continue;
             }
             font.drawText(text, x, y, 7, engine::CBitFont::kNoShadow);
             y += line;
-            if (y > kHeight - (line * 4)) {
-                y = line * 6;
-                x += kWidth / 3;
-            }
         }
         return pixels();
     }
@@ -860,6 +891,36 @@ TEST_F(CGameKeysHelpTest, ALongListGoesOnInTheNextColumn) {
     EXPECT_EQ(drawnInsteadOfTheHelp(lines), shown);
 }
 
+// On a 1080-line screen the help keeps the screen's text scale, 2.25, while its rows fit.
+TEST_F(CGameKeysHelpTest, OnATallScreenTheHelpKeepsTheTextScaleWhileItFits) {
+    const engine::CBitFont &font = *game_parts_.getFonts().getThemeFont();
+    const SKeysHelpLayout layout = fitKeysHelp(font, {"", "F1 = Toggle help"}, 1920, 1080);
+    EXPECT_EQ(layout.scale, 2.25F);
+    const int line = font.getCharHeightScaled('X', 2.25F);
+    EXPECT_EQ(layout.line, line);
+    EXPECT_EQ(layout.title, line * 4);
+    EXPECT_EQ(layout.top, line * 6);
+    EXPECT_EQ(layout.bottom, 1080 - (line * 4));
+    EXPECT_EQ(layout.column, 640);
+}
+
+// A row wider than its column takes the text down a half at a time until it fits.
+TEST_F(CGameKeysHelpTest, ARowTooWideForItsColumnShrinksTheText) {
+    const engine::CBitFont &font = *game_parts_.getFonts().getThemeFont();
+    std::string row = "X";
+    while (fitKeysHelp(font, {row}, 1920, 1080).scale == 2.25F) {
+        row += 'X';
+    }
+    EXPECT_EQ(fitKeysHelp(font, {row}, 1920, 1080).scale, 2.0F);
+}
+
+// More rows than three columns hold even at 1 take it down through 2 and 1.5 to 1, below which it
+// never goes.
+TEST_F(CGameKeysHelpTest, MoreRowsThanThreeColumnsHoldShrinkTheTextToOne) {
+    const engine::CBitFont &font = *game_parts_.getFonts().getThemeFont();
+    EXPECT_EQ(fitKeysHelp(font, std::vector<std::string>(1000, "A"), 1920, 1080).scale, 1.0F);
+}
+
 // A movie of the screen, half its size, armed but not yet recording.
 class CGameMovieTest : public CGameFrameDebugTest {
 protected:
@@ -930,10 +991,17 @@ TEST_F(CGameMovieTest, TheFileItWroteIsNamedOverTheFrame) {
 
 // Each of the movie's pixels is the mean of the block of the screen's it covers: the second
 // pixel down and across, clear of the border, is the mean of the screen's 2x2 block at 2, 2,
-// whose first pixel's thicker fog paints it 0x0c0c0c.
+// whose first pixel's thicker fog, from the still fog's plane scaled to the display, paints it
+// 0x0c0c0c.
 TEST_F(CGameMovieTest, APixelIsTheMeanOfItsBlock) {
     arm();
-    set_parts_.tables.fog_mix.at((2 * SCameraTables::kFogPlaneWidth) + 2) = kSceneFog * 3;
+    const auto scaled = [](int at, int display, int plane) {
+        return static_cast<std::size_t>(at * plane / display);
+    };
+    const CDemonCamera &camera = session_.camera;
+    set_parts_.tables.fog_planes.at(
+        (scaled(2, camera.getDisplayHeight(), 240) * SCameraTables::kFogPlaneWidth) +
+        scaled(2, camera.getDisplayWidth(), 320)) = kSceneFog * 3;
     hold(EInputCodeType::DIK_LCONTROL);
     hold(EInputCodeType::DIK_V);
     game_.processFrame(session_);

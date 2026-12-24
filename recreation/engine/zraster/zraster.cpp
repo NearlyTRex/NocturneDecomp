@@ -26,6 +26,8 @@ bool CZRaster::isCulled(std::span<const SRenderVertex> vertices) const {
 }
 
 // The original stopped when a row set a global abort flag.
+// dropped: renderScanline, a jump through the scanline function pointer; the state's
+//   draw_scanline that raster::rasterizeDepthPolygon calls is that pointer
 // nocedit 0x005fcfc0
 // bw1 0x005bf120
 // bw2 0x0059a0b0

@@ -8,6 +8,8 @@
 
 namespace nocturne::support {
 
+// dropped: CCodec::ctor, which only set the base's vtable; the class has no CCodec base, and the
+//   language would run a base's constructor by itself
 // nocedit 0x0043f2d0
 // bw1 0x00443490
 // bw2 0x00434770

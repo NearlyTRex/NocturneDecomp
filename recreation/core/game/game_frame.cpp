@@ -91,8 +91,17 @@ constexpr int kTmFirstYear = 1900;
 // A cinematic's skipped frame is unpaused and not drawn: the client's frame, the game processed
 // with its sounds left alone, the clock stepped a quarter second, then the server's frame.
 // After the clock, the automap is shown what the hero sees, and takes its frame (the decomp's
-// AUTOMAP). While its screen is open the world holds still; the decomp also emptied the laser
-// beams the scene had drawn, which nothing here keeps.
+// NOCTURNE_AUTHENTIC_AUTOMAP). While its screen is open the world holds still; the decomp also
+// emptied the laser beams the scene had drawn, which nothing here keeps.
+// As the enhanced game has it, F4's screenshot is a PNG of the frame on screen for any player,
+// and the quick help is showCustomizableKeys' layout of every key (the decomp's
+// NOCTURNE_AUTHENTIC_HOTKEYS); the death banner is placed in the HUD's frame by the package and
+// scaled (the decomp's NOCTURNE_AUTHENTIC_HUD); and text is drawn opaque (the decomp's
+// NOCTURNE_AUTHENTIC_TEXT_RENDER_ALPHA).
+// dropped: drawTextXY, which only called drawText; renderSoundDebug draws with C2d::drawText
+// deferred: 2D drawn during the scene, by the motion debug's names and the director view's
+//   thumbnails, kept until the frame is locked, with those debug views (the decomp's
+//   NOCTURNE_AUTHENTIC_HOTKEYS)
 // deferred: the world going on under the automap's screen in a network game, which every machine
 //   steps together, with CNetGame::initializeNetworkToHost and initializeNetworkToJoin
 // deferred: a pending sim frame's frame run so, its clock stepped by updateDT, with CNetGame's
@@ -101,7 +110,7 @@ constexpr int kTmFirstYear = 1900;
 // deferred: the screen cleared first while the light view is on or the session asks, with
 //   processHotkeys' light view and runGameSession's clear
 // deferred: the scene left undrawn while the goggles are on, and drawn again in a frame they went
-//   off in (the decomp's GOGGLES_OFF_FRAME), with the goggles
+//   off in (the decomp's NOCTURNE_AUTHENTIC_GOGGLES_OFF_FRAME), with the goggles
 // deferred: BW1-3's scene and static lights left undrawn while the field notes show or a puzzle is
 //   up, and the puzzle stepped before the client's frame, with CFieldNotes and CPuzzle
 // deferred: retail's force feedback stepped after the sound, with CForceFeedback::processEvent
@@ -113,12 +122,11 @@ constexpr int kTmFirstYear = 1900;
 //   with CFieldNotes, CPuzzle and CDemonSet::renderMonsterVisionView
 // deferred: BW2's blood timer's seconds centred above the scene, with CEventList's timers
 // deferred: the inventory held to the screen's 4:3 while a modal dialog is up (the decomp's
-//   NETPLAY), with the network dialogs
-// deferred: the light view while it is on, in a window of its own (the decomp's DEBUG_WINDOW),
-//   with CDemonSet::renderLightDebugView
-// The automap's screen is drawn after the border (the decomp's AUTOMAP).
-// deferred: a closed door or another actor hiding cubes from the automap as the geometry does
-//   (the decomp's AUTOMAP asked CDemonSet::testLineOcclusion), with CDemonActor::rayIntersect
+//   NOCTURNE_AUTHENTIC_NETPLAY, by NOCTURNE_AUTHENTIC_HUD_SCALE's screen clip), with the network
+//   dialogs
+// deferred: the light view while it is on, in a window of its own (the decomp's
+//   NOCTURNE_AUTHENTIC_DEBUG_WINDOW), with CDemonSet::renderLightDebugView
+// The automap's screen is drawn after the border (the decomp's NOCTURNE_AUTHENTIC_AUTOMAP).
 // deferred: the performance overlay (the decomp's CHEAT_MENU), with the cheat menu
 // deferred: the camera debug's fudge target line, with processFudge
 // deferred: the camera debug's hardware renderer textures counted by size, with a renderer report
@@ -126,10 +134,10 @@ constexpr int kTmFirstYear = 1900;
 // deferred: the sound debug switched on and off, with processCheatCodes
 // deferred: the event list, while event processing shows it, with CEventList::render
 // deferred: the script editor below the light view in script debug, and the decomp's debug
-//   window frame in its place (DEBUG_WINDOW), with CScript::renderEditor
+//   window frame in its place (NOCTURNE_AUTHENTIC_DEBUG_WINDOW), with CScript::renderEditor
 // deferred: the editor tools switched on and off, with processCheatCodes
 // deferred: a client unplaced or dead told it waits for the host, at the top (the decomp's
-//   NETPLAY), with CNetGame::initializeNetworkToJoin
+//   NOCTURNE_AUTHENTIC_NETPLAY), with CNetGame::initializeNetworkToJoin
 // deferred: an open network dialog drawn over the frame, with runGameSession's host's and client's
 //   dialogs
 // deferred: BW1's and BW3's point-and-click cursor after the MouseControlMode commands, with the
@@ -181,7 +189,7 @@ void CGame::processFrame(const SGameSessionOwners &session) {
 // with the option off, while paused and once the hero is dead.
 void CGame::processAutomap(const SGameSessionOwners &session) {
     const common::CVector3f &position = session.mission.getLocalHero()->getLocation().position;
-    session.automap.reveal(position);
+    session.automap.reveal(position, session.set);
     const bool blocked = automap == 0 || is_paused || isLocalHeroDead(session);
     session.automap.process(getAutomapControls(), blocked, position, delta_time_float_, map_zoom);
 }
@@ -214,7 +222,8 @@ SAutomapView CGame::getAutomapView(const SGameSessionOwners &session) const {
     for (std::size_t i = 0; i < CDemonMission::kMaxHeroes; ++i) {
         party.push_back(session.mission.getHero(i));
     }
-    return SAutomapView{.width = owners_.screen.getWindowWidth(),
+    return SAutomapView{.set = session.set,
+                        .width = owners_.screen.getWindowWidth(),
                         .height = owners_.screen.getWindowHeight(),
                         .position = hero.getLocation().position,
                         .forward = forward,

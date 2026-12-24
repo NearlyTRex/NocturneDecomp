@@ -14,6 +14,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <span>
 #include <string>
 #include <string_view>
@@ -74,7 +75,10 @@ public:
     // moves it.
     void computeBoneTransformsForFrame(int motion_index, float animation_time,
                                        SPose &output_bone_data);
-    void applyRotationToHierarchy(common::CQuaternion4f *rotation_quat, float blend_weight,
+    // Each bone of the branch from the bone turned on by its share of the rotation's angle about
+    // the rotation's axis; for a bone_index below 0 every bone, and the root's place turned by the
+    // weight's share.
+    void applyRotationToHierarchy(const common::CQuaternion4f &rotation, float blend_weight,
                                   int bone_index,
                                   CDeformableModel::MotionBlendWeightFunc *blend_callback);
     void scalePoseDataForHierarchy(float scale_factor, int target_bone_index);
@@ -114,8 +118,12 @@ public:
     // whole frame's, less the parts of the first and last frames outside them, scaled as the
     // root offsets are. None unless the end is after the start.
     [[nodiscard]] common::CVector3f getRootMotionDelta(float start_frame, float end_frame);
-    void dismemberPart(CBodyPart *body_part, int part_index);
-    float rayIntersect(common::CVector3f *ray_origin, common::CVector3f *ray_direction);
+    // The part as it is posed added to the body part, and hidden from now on.
+    void dismemberPart(CBodyPart &body_part, int part_index);
+    // Where the ray, in the model's own space, first meets its triangles as it is posed, of the
+    // parts shown; none when it meets none.
+    [[nodiscard]] std::optional<SModelRayHit> rayIntersect(const common::CVector3f &ray_origin,
+                                                           const common::CVector3f &ray_direction);
     int findClosestBone(common::CVector3f *point);
     void shatter(common::CVector3f *center_position, common::CVector3f *orientation_vector,
                  int desired_lod_index);

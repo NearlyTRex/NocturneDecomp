@@ -26,6 +26,7 @@ public:
     int renderOpaque(const SActorRenderOwners &owners) override;
     [[nodiscard]] const CDemonActorType &getActorType() const override;
     void archive(CActorArchive &actor_archive) override;
+    void processDamage(SDamageInfo *damage_info) override;
     void drawWeapon(int drawn) override;
     int isWeaponDrawn() override;
 
@@ -48,6 +49,8 @@ private:
     // His controls, as the game steers him.
     void processAI(float delta_time);
     void moveByControls(float turn_speed);
+    // On a walk he is given: standing or walking as it goes, standing with no way.
+    void walkAsScripted();
     void moveForFrame(float delta_time);
     void startMorph();
     // The other form following his motion, and the forms swapped once the morph is over.

@@ -45,7 +45,7 @@
 #include "types/funcdefs/CCharacter_getGrabbed.h"
 #include "types/funcdefs/CCharacter_getGrabber.h"
 #include "types/funcdefs/CCharacter_getPartDominantBone.h"
-#include "types/funcdefs/CCharacter_hasDoorTarget.h"
+#include "types/funcdefs/CCharacter_hasNoDoorTarget.h"
 #include "types/funcdefs/CCharacter_isGrabbable.h"
 #include "types/funcdefs/CCharacter_isInvulnerable.h"
 #include "types/funcdefs/CCharacter_isWalkComplete.h"

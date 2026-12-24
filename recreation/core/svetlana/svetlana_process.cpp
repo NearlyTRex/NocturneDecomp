@@ -38,6 +38,7 @@ constexpr int kRightAttackState = 15;
 constexpr int kStandToSitState = 23;
 constexpr int kSitToStandState = 25;
 constexpr int kLongJumpState = 26;
+constexpr int kCastleJumpState = 27;
 constexpr int kFirstSeatedTalkState = 37;
 constexpr int kLastSeatedTalkState = 40;
 // The signals of her blows: of her left blade, and of her right.
@@ -72,17 +73,15 @@ constexpr float kMostSteer = 0.25F;
 // holds her where she is, she waits. Otherwise her motion plays on, the game steers her when it
 // controls her, and on the ground she stands, walks, runs, backs up, draws or puts away her
 // blades or attacks as her controls say, turning two full turns a second. Dead, she lies still.
+// On a walk she is given, she stands, walks or runs as it goes in place of her AI and controls,
+// and stands with no way, noting it on the console, her motion's move dropped outside a long or
+// castle jump.
 // She falls, rises in a long jump, and stays where she is while sitting. Alive, her head turns
 // as her AI last turned it; her gestures, cape and hair follow.
-// deferred: the invincibility left after a hit running down, with CHero::isInvulnerable and
-//   CHero::kill
-// deferred: the walk toward a walk or door target, standing, walking or running as it goes, and
-//   the root motion dropped outside a long or castle jump, with CCharacter::processWalking, which
-//   setWalkTarget and setDoorTarget start
 // deferred: a player's fire with her blades away interacting with an actor, a door, someone to
 //   talk to or a lever near her, and attacking when there is none, where the enhancements never
 //   attack (the decomp's NOCTURNE_AUTHENTIC_HERO_ACTIONS), with CHero::tryInteract,
-//   tryOpenNearbyDoor, tryTalkToNearbyCharacter and tryPullLever
+//   tryOpenNearbyDoor, tryOpenDoor, tryTalkToNearbyCharacter, tryPullLever and executeLeverPull
 // deferred: while held, turning toward her grabber at half a turn a second, pulled to it at her
 //   root, standing when it lets go and pushing off on fire, with CCharacter::attractActorToward
 //   and CDeformableModelInstance::getBoneCachedModelPosition
@@ -98,15 +97,21 @@ void CSvetlana::process(float delta_time) {
         return;
     }
     processSmoking(delta_time);
+    passInvincibility(delta_time);
     const float turn_speed = (CExtendedFloat(delta_time) * CExtendedFloat(kTurnRate)).toFloat();
     CDeformableModelInstance &model = getModel();
     model.setAccumulatedRootMotion({});
     advanceMotion(delta_time);
-    if (getControlType() == EHeroControlType::kAi) {
-        processAI(delta_time);
-    }
-    if (!chooseMove(turn_speed)) {
-        return;
+    setWalkSteps(model.getAccumulatedRootMotion().z, turn_speed);
+    if (processWalking(delta_time) != 0) {
+        walkAsScripted();
+    } else {
+        if (getControlType() == EHeroControlType::kAi) {
+            processAI(delta_time);
+        }
+        if (!chooseMove(turn_speed)) {
+            return;
+        }
     }
     if (getGrabber() != nullptr) {
         quitNotPorted("CSvetlana", "being dragged");
@@ -141,6 +146,29 @@ void CSvetlana::advanceMotion(float delta_time) {
         }
         static_cast<void>(processMotion(signal));
     } while (0.0F < remaining);
+}
+
+void CSvetlana::walkAsScripted() {
+    CDeformableModelInstance &model = getModel();
+    const int state = model.getCurrentMotion().state_index;
+    if (state != kLongJumpState && state != kCastleJumpState) {
+        model.setAccumulatedRootMotion({});
+    }
+    switch (getWalkState()) {
+    case EWalkState::kWalking:
+        model.setDesiredState(kWalkState, true);
+        break;
+    case EWalkState::kRunning:
+        model.setDesiredState(kRunState, true);
+        break;
+    case EWalkState::kNoPath:
+        model.setDesiredState(kStandState, true);
+        noteLostWalk();
+        break;
+    default:
+        model.setDesiredState(kStandState, true);
+        break;
+    }
 }
 
 bool CSvetlana::chooseMove(float turn_speed) {
@@ -224,10 +252,12 @@ void CSvetlana::moveForFrame(float delta_time) {
 // head toward whom she heads for. 6 units off or more she follows the path to them, along the
 // leader's path map, or the one kept at the enemy's place while fighting, running 10 units off or
 // more or while fighting.
-// deferred: the netplay leader the simulation picks, with CNetGame
-// deferred: walking, or running too, as moving out of his way says, with CCharacter::walkToPoint
+// deferred: the netplay leader the simulation picks, the first targetable hero (the decomp's
+//   nocturne_net_sim_leader_hero, NOCTURNE_AUTHENTIC_NETPLAY), with CNetGame
+// deferred: walking, or running too, as moving out of his way says, with
+//   CCharacter::moveOutOfHeroWay's walk aside
 // deferred: steering a quarter toward any turn moving out of his way leaves, with
-//   CCharacter::walkToPoint
+//   CCharacter::moveOutOfHeroWay's walk aside
 // unverified: BW1 and BW2 hold 1/pi and pi as floats, nocedit as doubles; which lands nearer the
 //   exact steering and head turn, with the machine-code oracle
 // nocedit 0x005d9260

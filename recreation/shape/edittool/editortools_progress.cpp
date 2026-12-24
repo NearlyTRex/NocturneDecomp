@@ -28,6 +28,7 @@ int roundHalfUp(double value) {
 
 } // namespace
 
+// The message is measured at the HUD scale (the decomp's NOCTURNE_AUTHENTIC_HUD_SCALE).
 // nocedit 0x004a0430
 // bw1 0x004961b0
 // bw2 0x0047db40

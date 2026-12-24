@@ -7,6 +7,7 @@
 #include "core/hero/herobones.h"
 
 #include <memory>
+#include <string_view>
 
 namespace nocturne::core {
 
@@ -50,6 +51,10 @@ public:
 private:
     static std::unique_ptr<CDemonActor> create(CActor &classes);
 
+    // A moment later, unless the Stranger is the hero played.
+    void cryOutSoon(std::string_view sound_name);
+
+    CActor &classes_;
     SGabriellaParts parts_;
     CCloth coat_;
 };

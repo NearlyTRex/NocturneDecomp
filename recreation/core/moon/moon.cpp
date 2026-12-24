@@ -77,6 +77,8 @@ CMoon::~CMoon() {
     free();
 }
 
+// scatterBat draws each bat's course off the CRT stream, a cosmetic draw (the decomp's
+// NOCTURNE_AUTHENTIC_RNG).
 // nocedit 0x00529ae0
 void CMoon::init() {
     if (!is_loaded_) {

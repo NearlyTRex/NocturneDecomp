@@ -22,7 +22,7 @@ bool isValidIdentifierChar(char c) {
 }
 
 // deferred: the hero "$" means in a network game, the gas room's unmasked hero else the first,
-//   with CNetGame's sessions
+//   with CNetGame's sessions (the decomp's NOCTURNE_AUTHENTIC_NETPLAY)
 // nocedit 0x004aa400
 std::expected<CDemonActor *, std::string>
 resolveActorByName(const SCheckContext &context, std::string_view name,

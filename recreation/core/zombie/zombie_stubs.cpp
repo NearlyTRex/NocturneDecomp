@@ -19,20 +19,12 @@ int CZombie::getTargetPoints(common::CVector3f * /*out_points_array*/) {
     notPorted("getTargetPoints");
 }
 
-int CZombie::isGrabbable(CDemonActor * /*grabber*/) {
-    notPorted("isGrabbable");
-}
-
 int CZombie::canBeGrabbed(CDemonActor * /*grabber*/, int /*grab_type*/) {
     notPorted("canBeGrabbed");
 }
 
 int CZombie::getGrabbed(CDemonActor * /*grabber*/, int /*grab_type*/) {
     notPorted("getGrabbed");
-}
-
-void CZombie::processDamage(SDamageInfo * /*damage_info*/) {
-    notPorted("processDamage");
 }
 
 int CZombie::canBeAttracted(common::CVector3f * /*out_attract_position*/) {

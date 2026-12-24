@@ -7,7 +7,9 @@
 #include "core/dcube/cubedrawowners.h"
 #include "core/dlight/demonlight.h"
 #include "core/dtrace/demonraytrace.h"
+#include "core/fire/fireeffect.h"
 #include "core/game/game.h"
+#include "core/gore/gore.h"
 #include "core/ground/ground.h"
 #include "core/inv/inventory.h"
 #include "core/location.h"
@@ -53,15 +55,41 @@ void markPass(CDemonActor &actor, std::uint32_t pass, bool drew) {
 // While shadows are on, each shown spotlight that is on has the actors in its view drawn into
 // its map, over what the map kept, nearest first; one that draws something there stays lit by a
 // spotlight. The original also reset the raytrace's drawing mode, which only the editor changes.
-// deferred: each dynamic light's map drawn with the set's geometry and its actors, in each mirror
-//   too, with addDynamicLight
-// deferred: the gore's particles and the fire's effects drawn into each spotlight's map, with
-//   CGore::renderParticles and CFireEffect::render
+// First each dynamic light that is on has its map cleared outside its circle and, while it is
+// antialiased, the set's geometry out to its reach, the actors' backgrounds and every actor
+// drawn into it; its reach is put back after.
+// The gore's particles and then the fire's effects go into each antialiased dynamic light's map
+// and each spotlight's, after the actors.
 // deferred: the time it took, printed while profiling, with processHotkeys' profile mode
+// deferred: each actor drawn again into a dynamic light's map through each mirror glass, with
+//   setupMirrorRendering and restoreCameraAfterMirror (no mirror is drawn anywhere yet)
 // nocedit 0x0056be80
 void CDemonSet::renderStaticLights() {
     if (owners_.game.shadow_flag == 0) {
         return;
+    }
+    for (CDemonLight *const dynamic : dynamic_lights_) {
+        CDemonLight &light = *dynamic;
+        if (!light.isLightEnabled()) {
+            continue;
+        }
+        const float reach = light.getMaxDistance();
+        light.beginScene(0);
+        light.clearCircularShadowMapEdges();
+        if (light.isAntialiasingEnabled()) {
+            renderSceneGeometry(light.getMaxDistance(), kDrawReachedGeometry);
+            buildDisplayList(SDrawnTransform::kDynamicLightPass);
+            renderBackgroundActors(0);
+            const SActorRenderOwners render_owners = getActorRenderOwners();
+            for (CDemonActor *actor : sorted_render_actors_) {
+                static_cast<void>(actor->renderOpaque(render_owners));
+                owners_.renderer.enableFaceCapture(true);
+            }
+            owners_.gore.renderParticles(render_owners);
+            owners_.fire.render(render_owners);
+        }
+        light.endScene(1);
+        light.setMaxDistance(reach);
     }
     SCameraTables &tables = owners_.light_owners.camera.tables;
     for (const SShownSpotlight &shown : spotlights_) {
@@ -81,15 +109,15 @@ void CDemonSet::renderStaticLights() {
             }
             owners_.renderer.enableFaceCapture(true);
         }
+        owners_.gore.renderParticles(render_owners);
+        owners_.fire.render(render_owners);
         tables.shadow_light = nullptr;
         light.endScene(0);
     }
 }
 
 // The game is never in the editor, where the original drew every actor's background as though
-// not asked for its own layer.
-// deferred: each actor's place, turn and box for the spatial lights, with setLightingParameters
-//   and calculateSpatialLighting
+// not asked for its own layer. Each actor is lit by the spatial lights reaching its box.
 // nocedit 0x0056aca0
 // bw1 0x0054eef0
 // bw2 0x0052dc10
@@ -97,6 +125,7 @@ void CDemonSet::renderStaticLights() {
 void CDemonSet::renderBackgroundActors(int layer_flag) {
     const SActorRenderOwners render_owners = getActorRenderOwners();
     for (CDemonActor *actor : sorted_render_actors_) {
+        setLightingParametersFor(*actor);
         const common::CVector3i &scale = actor->getScale();
         setFlatColor(scale.x, scale.y, scale.z);
         static_cast<void>(owners_.renderer.setRenderAlpha(kOpaqueRenderAlpha));
@@ -112,22 +141,28 @@ void CDemonSet::renderBackgroundActors(int layer_flag) {
 // deferred: the shown camera's view set up again once a mirror has marked it, with
 //   markMirrorCameraDirty's caller CGlass::shatter and restoreCameraView
 // The coronas start over while shadows are on, which the game's shadowFlag has them by default,
-// or once a camera has just been shown, each shown spotlight that is on adding its light.
-// deferred: the dynamic lights', the globes' and the queued globes' coronas drawn, in each
-//   mirror too, with renderLightCoronas, renderGlobeCoronas, addDynamicLight and
-//   addQueuedCoronaGlobe
+// or once a camera has just been shown, each shown spotlight that is on adding its light, then
+// each dynamic light's corona, of one that is on and antialiased, and the globes' coronas and the
+// queued globes'; the queued globes then light the next frames, and are taken up.
+// deferred: the coronas in each mirror, and a queued globe a mirror's reflection drew drawn there
+//   alone, with renderGlobeCoronas' forced draw
 // deferred: the pan-and-scan crop told where the script's focus actor is in the shot, the
 //   camera, the letterbox and the player's look (the decomp's widescreen_focus.h), with the
-//   crop's focus tracking
-// Waving water is drawn over the frame between the opaque and the tinted actors, a set's moving
-// ground after them, and still water into the backdrop.
-// deferred: the gore's particles and the fire's effects, in each mirror too, and the weather's
-//   particles, with CGore::renderParticles, CFireEffect::render and CWeather::renderParticles
+//   crop's focus tracking (the decomp's NOCTURNE_AUTHENTIC_MENU)
+// deferred: 2D drawn during the scene kept from the scene's start to its end, for the motion
+//   debug's names and the director view's thumbnails, with those debug views (the decomp's
+//   NOCTURNE_AUTHENTIC_HOTKEYS)
+// deferred: every "in each mirror" pass here, each mirror glass's view set up and the shown
+//   camera's put back after it, with setupMirrorRendering and restoreCameraAfterMirror; no
+//   mirror reflection is drawn anywhere yet
+// The gore's particles and then waving water are drawn over the frame between the opaque and the
+// tinted actors, a set's moving ground after them, then the fire's effects; the gore's and the
+// fire's new decals and then still water go into the backdrop.
+// deferred: the weather's particles after the fire's effects, with CWeather::renderParticles
 // deferred: each dynamic light's bloom, and after the backgrounds its glow sprites, fogged at the
 //   light, in each mirror too, with renderLightBloomQuad and renderLightGlowSprites
-// deferred: the gore's and the fire's decals before the still water, and each glass's backdrop
-//   after it, drawn into the camera's frame, with CGore::renderDecals, CFireEffect::renderDecals
-//   and CGlass
+// deferred: each glass's backdrop after the still water, drawn into the camera's frame, with
+//   CGlass
 // The item panels go over the scene last; the original drew them for the local hero outside the
 // editor, which the game checks.
 // The spotlights' maps get their master depths back where the actors were drawn into them.
@@ -151,11 +186,27 @@ void CDemonSet::renderScene(const SSceneInventory *local_inventory) {
                 camera.addLightmapToCorona(*shown.light);
             }
         }
+        for (CDemonLight *light : dynamic_lights_) {
+            if (light->isLightEnabled() && light->isAntialiasingEnabled()) {
+                camera.renderLightCoronas(*light);
+            }
+        }
+        const bool halos = owners_.game.halo_mode != EHaloMode::Off;
+        for (const CDemonGlobe *globe : corona_globes_) {
+            camera.renderGlobeCoronas(*globe, halos);
+        }
+        for (const CDemonGlobe *globe : queued_corona_globes_) {
+            camera.renderGlobeCoronas(*globe, halos);
+        }
+        visible_corona_globes_.swap(queued_corona_globes_);
+        queued_corona_globes_.clear();
     }
     camera.lockAndRenderToBuffer(owners_.game.getDeltaTimeInt());
     buildDisplayList(kScenePasses);
     renderOpaqueActors();
     camera.setupPerspectiveAndFog(nullptr, nullptr);
+    const SActorRenderOwners render_owners = getActorRenderOwners();
+    owners_.gore.renderParticles(render_owners);
     CWater &water = owners_.water;
     if (water.getWaveAnimationEnabled()) {
         water.render(0, getWaterOwners());
@@ -164,7 +215,10 @@ void CDemonSet::renderScene(const SSceneInventory *local_inventory) {
     if (has_terrain_) {
         owners_.terrain.render(0, getGroundDrawOwners());
     }
+    owners_.fire.render(render_owners);
     camera.beginBackgroundScene();
+    owners_.gore.renderDecals(render_owners, false);
+    owners_.fire.renderDecals(render_owners, false);
     if (!water.getWaveAnimationEnabled()) {
         water.render(0, getWaterOwners());
     }
@@ -198,9 +252,9 @@ void CDemonSet::checkCameraSelected() const {
     }
 }
 
-// deferred: each actor's place, turn and box for the spatial lights, with setLightingParameters
-//   and calculateSpatialLighting
-// deferred: each actor drawn again in each mirror, with buildMirrorList and setupMirrorRendering
+// Each actor is lit by the spatial lights reaching its box.
+// deferred: each actor drawn again in each mirror, with buildMirrorList, setupMirrorRendering
+//   and restoreCameraAfterMirror
 // nocedit 0x0056cd60
 // bw1 0x00551480
 // bw2 0x005301d0
@@ -210,6 +264,7 @@ void CDemonSet::renderOpaqueActors() {
     for (CDemonActor *actor : sorted_render_actors_ | std::views::reverse) {
         bool drew = false;
         if (actor->isRenderable()) {
+            setLightingParametersFor(*actor);
             const common::CVector3i &scale = actor->getScale();
             setFlatColor(scale.x, scale.y, scale.z);
             static_cast<void>(owners_.renderer.setRenderAlpha(kOpaqueRenderAlpha));
@@ -221,9 +276,9 @@ void CDemonSet::renderOpaqueActors() {
     }
 }
 
-// deferred: each actor's place, turn and box for the spatial lights, with setLightingParameters
-//   and calculateSpatialLighting
-// deferred: each actor drawn again in each mirror, with buildMirrorList and setupMirrorRendering
+// Each actor is lit by the spatial lights reaching its box.
+// deferred: each actor drawn again in each mirror, with buildMirrorList, setupMirrorRendering
+//   and restoreCameraAfterMirror
 // nocedit 0x0056cf00
 // bw1 0x005516c0
 // bw2 0x00530410
@@ -233,6 +288,7 @@ void CDemonSet::renderTransparentActors() {
     for (CDemonActor *actor : sorted_render_actors_ | std::views::reverse) {
         bool drew = false;
         if (actor->isTransparent()) {
+            setLightingParametersFor(*actor);
             const common::CVector3i &scale = actor->getScale();
             setFlatColor(scale.x, scale.y, scale.z);
             drew = actor->renderTransparent(render_owners) != 0;
@@ -252,7 +308,8 @@ bool CDemonSet::renderSinglePrimitive(const platform::SMRGLHeaderPrimitive &prim
 
 // A camera that has no PVS saves the one the walk draws. A selected camera may be none, which
 // draws a PVS already set, whichever camera set it.
-// deferred: the ambient light at a quarter, with CLight::calculateLighting's callers
+// deferred: the ambient light at a quarter (CDemonRenderer::setLightIntensity), with
+//   CLight::calculateLighting's callers
 // Outside the shadow pass the software renderer finds the water's visible tiles, and draws still
 // water blended in and a set's moving ground. The original's switch to leave the water out is
 // the editors' alone.

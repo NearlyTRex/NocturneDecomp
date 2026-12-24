@@ -8,6 +8,8 @@
 #include "tests/mocks/core/gameparts.h"
 #include "tests/mocks/core/mockactorsounds.h"
 #include "tests/mocks/core/mockeventconditions.h"
+#include "tests/mocks/core/mockfireeffects.h"
+#include "tests/mocks/core/mockgoreeffects.h"
 #include "tests/mocks/core/mockkeyframedmodels.h"
 #include "tests/mocks/engine/mockgameclock.h"
 #include "tests/mocks/sound/mocksfxplayer.h"
@@ -39,6 +41,29 @@ protected:
                              std::string_view missing = "",
                              std::span<const std::string_view> motions = kStandMotion) {
         givenModel(model, characterModelFile(bones, parts, missing, motions));
+    }
+
+    // As givenCharacterModel, but part n is a triangle on the root, a unit wide and two high at z
+    // n, and its dominant bone is bone n.
+    void givenCuttableModel(std::string_view model, std::span<const std::string_view> bones,
+                            std::span<const std::string_view> parts, std::string_view missing = "",
+                            std::span<const std::string_view> motions = kStandMotion) {
+        SDfmFile file = characterModelFile(bones, parts, missing, motions);
+        file.parts.clear();
+        file.vertices.clear();
+        int part_count = 0;
+        for (const std::string_view part : parts) {
+            if (part != missing) {
+                file.parts += std::format("\"{}\", {}, 0\n1,0\n", part, part_count);
+                file.vertices +=
+                    std::format("1\n0,1,0,0,{0}\n1\n0,1,1,0,{0}\n1\n0,1,0,2,{0}\n", part_count);
+                const int first = part_count * 3;
+                file.tris += std::format("0,{},0,0,{},0,0,{},0,0\n", first, first + 1, first + 2);
+                ++part_count;
+            }
+        }
+        file.lods = std::format("{},{},0,100,0\n", part_count * 3, part_count);
+        givenModel(model, file);
     }
 
     // The skeleton as givenCharacterModel puts it on disk, and the model's file.
@@ -151,9 +176,11 @@ protected:
     CFakeActorMission actor_mission_;
     ::testing::NiceMock<sound::MockSfxPlayer> actor_sfx_;
     ::testing::NiceMock<MockActorSounds> actor_sounds_;
-    CActor classes_{game_parts_.getGame(), crt_,          models_,
-                    keyframed_models_,     actor_events_, actor_set_,
-                    actor_mission_,        actor_sfx_,    actor_sounds_};
+    ::testing::NiceMock<MockFireEffects> fire_effects_;
+    ::testing::NiceMock<MockGoreEffects> gore_effects_;
+    CActor classes_{game_parts_.getGame(), crt_,          models_,        keyframed_models_,
+                    actor_events_,         actor_set_,    actor_mission_, actor_sfx_,
+                    actor_sounds_,         fire_effects_, gore_effects_,  game_parts_.getConsole()};
 };
 
 } // namespace nocturne::core

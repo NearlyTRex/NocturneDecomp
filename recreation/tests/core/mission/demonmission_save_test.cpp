@@ -7,6 +7,7 @@
 #include "core/charactr/deathstate.h"
 #include "core/dmodel/keyframedmodel.h"
 #include "core/enemy/enemy.h"
+#include "core/gore/gore.h"
 #include "core/hero/hero.h"
 #include "core/inv/inventory.h"
 #include "core/mission/demonmission.h"
@@ -100,6 +101,19 @@ TEST_F(CDemonMissionSaveTest, AWrittenMissionReadsBackAsItWas) {
                           heading(), doorBody("Door 1"), doorBody("Door 2")));
     EXPECT_EQ(mission_.getMissionVersionNum(), 7);
     read(written);
+    EXPECT_EQ(write(), written);
+}
+
+TEST_F(CDemonMissionSaveTest, TheBloodThereIsReadsBackAsItWas) {
+    showACamera();
+    read(doorMission());
+    gore_.createBloodPool({}, EBloodType::kIchor);
+    gore_.createGroundBloodSplat({}, EBloodType::kRed);
+    const std::string written = write();
+    EXPECT_THAT(written, HasSubstr("--- Gore ---\n1\n"));
+    read(written);
+    EXPECT_EQ(gore_.getPools().size(), 1U);
+    EXPECT_EQ(gore_.getSplats().size(), 1U);
     EXPECT_EQ(write(), written);
 }
 

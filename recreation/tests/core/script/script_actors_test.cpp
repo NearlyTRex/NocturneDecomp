@@ -1,7 +1,11 @@
+#include "core/charactr/healthbarmode.h"
+#include "core/charactr/walkstate.h"
 #include "core/hero/hero.h"
 #include "core/hero/herotask.h"
 #include "core/platfrm/platform.h"
 #include "core/trigger/trigger.h"
+#include "core/vecdir/vecdir.h"
+#include "core/zombie/zombie.h"
 #include "tests/mocks/common/required.h"
 #include "tests/mocks/core/scriptfixture.h"
 #include "tests/mocks/core/testclasses.h"
@@ -27,6 +31,21 @@ protected:
         addActor("Door1", kScriptDoorType);
         addActor("Lift", kScriptPlatformType);
         addActor("Trip", kScriptTriggerType);
+    }
+
+    // Runs the lines as the script's init section.
+    void run(const std::string &lines) {
+        givenFile("world\\m1.scr", ":initSection\n" + lines + ":initSectionEnd\n");
+        ASSERT_TRUE(script_.loadScript("m1.scr", true));
+        script_.executeInitSection();
+    }
+
+    // The game's hero, a test hero that keeps its walks.
+    CTestHero &addTestHero() {
+        auto owned = std::make_unique<CTestHero>(actor_);
+        CTestHero &hero = *owned;
+        addHero(std::move(owned));
+        return hero;
     }
 
     // The message for an actor of the wrong class.
@@ -123,19 +142,11 @@ TEST_F(CScriptActorsTest, PressAndReleaseButtonTakeAHeroAndAButton) {
 }
 
 // A character missing through a variable passes before its model is needed.
-TEST_F(CScriptActorsTest, GestureAndDismemberNeedTheModelWhichIsNotPortedYet) {
-    expectPasses("gesture($, wave)\ndismember($, arm)\n");
+TEST_F(CScriptActorsTest, GestureNeedsTheModelWhichIsNotPortedYet) {
+    expectPasses("gesture($, wave)\n");
     expectQuit("gesture(Mob, wave)\n", "CScript::step checking gesture is not ported yet");
-    expectQuit("dismember( Mob , arm leg)\n", "core::parseBodyPartMask is not ported yet");
     expectSyntaxError("gesture(Door1, wave)\n", 1, wrongClass("Door1", "CTestDoor", "CCharacter"));
-    expectSyntaxError("dismember(Door1, arm)\n", 1, wrongClass("Door1", "CTestDoor", "CCharacter"));
     expectSyntaxError("gesture(Mob)\n", 1, "Error parsing gesture command parms");
-}
-
-// The original's scan had to take five characters.
-TEST_F(CScriptActorsTest, DismembersScanFailsOnOneLetterNamesWithoutASpace) {
-    expectSyntaxError("dismember(a,b)\n", 1, "Error parsing dismember command parms");
-    expectSyntaxError("dismember(Mob)\n", 1, "Error parsing dismember command parms");
 }
 
 // The condition is all but the last character after the comma.
@@ -195,6 +206,80 @@ TEST_F(CScriptActorsTest, RunningSetHeroTaskSetsTheHerosTask) {
     script_.executeInitSection();
     EXPECT_EQ(hero.getAiTask(), EHeroTask::kGuard);
     EXPECT_EQ(hero.getPlayerInput().turn_speed, 0.0F);
+}
+
+// The character walks to the target, to it and never hurrying unless told; through a variable
+// naming no one, walker or target, nothing.
+TEST_F(CScriptActorsTest, RunningWalkToWalksTheCharacterToTheTarget) {
+    const CTestHero &hero = addTestHero();
+    const CDemonActor &door = common::required(mission_.findActorByName("Door1"), "the door");
+    run("walkTo(@nobody, Door1)\nwalkTo($, @nobody)\n");
+    EXPECT_EQ(hero.walk_target, nullptr);
+    run("walkTo($, Door1)\n");
+    EXPECT_EQ(hero.walk_target, &door);
+    EXPECT_EQ(hero.walk_distances, std::make_pair(0.0F, 1e10F));
+    run("walkTo($, Door1, 2, 3)\n");
+    EXPECT_EQ(hero.walk_distances, std::make_pair(2.0F, 3.0F));
+}
+
+// The character's walk stops, or every character's in the set; through a variable naming no
+// one, nothing.
+TEST_F(CScriptActorsTest, RunningCancelWalkToStopsTheWalk) {
+    const CTestHero &hero = addTestHero();
+    putActorsInSet();
+    run("walkTo($, Door1)\ncancelWalkTo(@nobody)\n");
+    EXPECT_NE(hero.walk_target, nullptr);
+    run("walkTo($, Door1)\ncancelWalkTo($)\n");
+    EXPECT_EQ(hero.walk_target, nullptr);
+    EXPECT_EQ(hero.walk_distances, std::make_pair(0.0F, 0.0F));
+    run("walkTo($, Door1)\ncancelWalkTo(all)\n");
+    EXPECT_EQ(hero.walk_target, nullptr);
+}
+
+TEST_F(CScriptActorsTest, RunningEnableHealthBarSetsItsMode) {
+    const CTestHero &hero = addTestHero();
+    run("enableHealthBar($, ALWAYS)\n");
+    EXPECT_EQ(hero.getHealthBarMode(), EHealthBarMode::kAlways);
+    run("enableHealthBar($, true)\n");
+    EXPECT_EQ(hero.getHealthBarMode(), EHealthBarMode::kWhenHurt);
+    run("enableHealthBar(@nobody, false)\n");
+    EXPECT_EQ(hero.getHealthBarMode(), EHealthBarMode::kWhenHurt);
+}
+
+TEST_F(CScriptActorsTest, RunningSetCharacterHealthGivesAShareOfItsMost) {
+    const CTestHero &hero = addTestHero();
+    run("setCharacterHealth(@nobody, 0.5)\n");
+    EXPECT_EQ(hero.getHitPoints(), hero.getMaxHitPoints());
+    run("setCharacterHealth($, 0.25)\n");
+    EXPECT_EQ(hero.getHitPoints(), hero.getMaxHitPoints() * 0.25F);
+}
+
+// The first actor turns about its height to face the second, keeping its pitch and bank.
+TEST_F(CScriptActorsTest, RunningSnapToFaceTurnsTheFirstActorToTheSecond) {
+    CDemonActor &door = common::required(mission_.findActorByName("Door1"), "the door");
+    CDemonActor &mob = common::required(mission_.findActorByName("Mob"), "the character");
+    door.setOrientation({.x = 0.25F, .z = 0.5F});
+    mob.setLocation({.position = {.x = 3.0F, .z = 3.0F}});
+    run("snapToFace(Door1, @nobody)\n");
+    EXPECT_EQ(door.getOrientation().y, 0.0F);
+    run("snapToFace(Door1, Mob)\n");
+    EXPECT_EQ(door.getOrientation().x, 0.25F);
+    EXPECT_EQ(door.getOrientation().y,
+              convertDirectionVectorToEulerAngles({.x = 3.0F, .z = 3.0F}).y);
+    EXPECT_NE(door.getOrientation().y, 0.0F);
+    EXPECT_EQ(door.getOrientation().z, 0.5F);
+}
+
+TEST_F(CScriptActorsTest, RunningMovePlatformStartsThePlatform) {
+    auto owned = std::make_unique<CPlatform>(actor_);
+    owned->setActorName("Elevator");
+    const CPlatform &elevator = *owned;
+    mission_.addActorToList(std::move(owned));
+    run("movePlatform(@nowhere, 0.5, 2)\n");
+    EXPECT_EQ(elevator.getCurrentMovementRate(), 0.0F);
+    run("movePlatform(Elevator, 0.5, 2)\n");
+    EXPECT_EQ(elevator.getGoalParam(), 0.5F);
+    EXPECT_EQ(elevator.getCurrentMovementRate(), 2.0F);
 }
 
 // The focus is the game's hero; only warping it marks the focus changed.
@@ -294,6 +379,15 @@ TEST_F(CScriptActorsTest, SetFocusActorTakesAnyActor) {
     expectSyntaxError("setFocusActor Door1\n", 1, "No opening parenthesis");
 }
 
+// The actor becomes the focus, marked as a change only the first time.
+TEST_F(CScriptActorsTest, RunningSetFocusActorMakesItTheFocus) {
+    run("setFocusActor(Door1)\n");
+    EXPECT_EQ(script_.getFocusActor(), mission_.findActorByName("Door1"));
+    EXPECT_TRUE(script_.takeFocusActorChanged());
+    script_.executeInitSection();
+    EXPECT_FALSE(script_.takeFocusActorChanged());
+}
+
 TEST_F(CScriptActorsTest, SetHeroTaskTakesAHeroAndATask) {
     expectPasses("setHeroTask (Gabriel, STAND)\nsetHeroTask(Gabriel, suspend)\n");
     expectSyntaxError("setHeroTask(Gabriel, dance)\n", 1, "Invalid Task: dance");
@@ -302,18 +396,30 @@ TEST_F(CScriptActorsTest, SetHeroTaskTakesAHeroAndATask) {
     expectSyntaxError("setHeroTask(Gabriel)\n", 1, "Error parsing setHeroTask parameters.");
 }
 
-TEST_F(CScriptActorsTest, SetSpeakerTakesACharacterOrNoOne) {
-    expectPasses("setSpeaker()\nsetSpeaker(Mob)\n");
-    expectSyntaxError("setSpeaker(Door1)\n", 1, wrongClass("Door1", "CTestDoor", "CCharacter"));
-    expectSyntaxError("setSpeaker Mob\n", 1, "No opening parenthesis");
-}
-
 TEST_F(CScriptActorsTest, SetVictimTakesAnEnemyAndMaybeACharacterOrDisable) {
     expectPasses("setVictim(Vamp)\nsetVictim(Vamp, Mob)\nsetVictim(Vamp, DISABLE)\n");
     expectSyntaxError("setVictim(Mob)\n", 1, wrongClass("Mob", "CTestCharacter", "CEnemy"));
     expectSyntaxError("setVictim(Vamp, Door1)\n", 1,
                       wrongClass("Door1", "CTestDoor", "CCharacter"));
     expectSyntaxError("setVictim(Vamp, Mob\n", 1, "Missing closing ')' in setVictim command");
+}
+
+// With no victim given it chooses for itself; one missing through a variable changes nothing.
+TEST_F(CScriptActorsTest, RunningSetVictimGivesTheEnemyItsVictimOrKeepsItFromAny) {
+    auto owned = std::make_unique<CZombie>(actor_);
+    owned->setActorName("Zed");
+    const CZombie &zombie = *owned;
+    mission_.addActorToList(std::move(owned));
+    CTestHero &hero = addTestHero();
+    hero.setActorName("Stranger");
+    run("setVictim(Zed, Stranger)\nsetVictim(Zed, @who)\n");
+    EXPECT_EQ(zombie.getScriptVictim(), &hero);
+    run("setVictim(Zed, Disable)\n");
+    EXPECT_EQ(zombie.getScriptVictim(), nullptr);
+    EXPECT_TRUE(zombie.isKeptFromVictims());
+    run("setVictim(Zed)\n");
+    EXPECT_EQ(zombie.getScriptVictim(), nullptr);
+    EXPECT_FALSE(zombie.isKeptFromVictims());
 }
 
 TEST_F(CScriptActorsTest, SnapToFaceTakesTwoActors) {
@@ -328,6 +434,18 @@ TEST_F(CScriptActorsTest, TurnToFaceTakesACharacterAndATarget) {
     expectSyntaxError("turnToFace(Door1, Mob)\n", 1,
                       wrongClass("Door1", "CTestDoor", "CCharacter"));
     expectSyntaxError("turnToFace(Mob)\n", 1, "Error parsing turnToFace command parms");
+}
+
+// The character turns to face the target where it stands; through a variable naming no one,
+// nothing.
+TEST_F(CScriptActorsTest, RunningTurnToFaceTurnsTheCharacterToTheTarget) {
+    const CTestHero &hero = addTestHero();
+    const CDemonActor &door = common::required(mission_.findActorByName("Door1"), "the door");
+    run("turnToFace($, @nobody)\nturnToFace(@nobody, Door1)\n");
+    EXPECT_EQ(hero.getWalkTarget(), nullptr);
+    run("turnToFace($, Door1)\n");
+    EXPECT_EQ(hero.getWalkTarget(), &door);
+    EXPECT_EQ(hero.getWalkState(), EWalkState::kWalking);
 }
 
 TEST_F(CScriptActorsTest, WalkToTakesACharacterATargetAndUpToTwoNumbers) {

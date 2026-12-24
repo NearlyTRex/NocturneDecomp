@@ -5,10 +5,10 @@
 #include "core/enemy/enemy.h"
 #include "tests/mocks/core/actorrenderfixture.h"
 #include "tests/mocks/core/mockactorsounds.h"
-#include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/testactor.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/core/testfieldsarchive.h"
+#include "tests/mocks/core/testsavearchive.h"
 
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
@@ -55,13 +55,14 @@ TEST(CEnemy, PublicInterface) {
                                  common::CVector3f *(CEnemy::*)(common::CVector3f *)>);
     static_assert(std::is_same_v<decltype(&CEnemy::updateVictim), void (CEnemy::*)(float)>);
     static_assert(std::is_same_v<decltype(&CEnemy::testAttackRadius),
-                                 int (CEnemy::*)(common::CVector3f *, float, SDamageInfo *)>);
+                                 bool (CEnemy::*)(common::CVector3f *, float, SDamageInfo *)>);
     static_assert(
         std::is_same_v<decltype(&CEnemy::testAttackLine),
-                       int (CEnemy::*)(common::CVector3f *, common::CVector3f *, SDamageInfo *)>);
-    static_assert(std::is_same_v<decltype(&CEnemy::canSeeTarget), int (CEnemy::*)(CDemonActor *)>);
+                       bool (CEnemy::*)(common::CVector3f *, common::CVector3f *, SDamageInfo *)>);
+    static_assert(std::is_same_v<decltype(&CEnemy::canSeeTarget), bool (CEnemy::*)(CDemonActor *)>);
     static_assert(std::is_same_v<decltype(&CEnemy::setVictim), void (CEnemy::*)(CDemonActor *)>);
-    static_assert(std::is_same_v<decltype(&CEnemy::updatePatrol), int (CEnemy::*)(float)>);
+    static_assert(std::is_same_v<decltype(&CEnemy::keepFromVictims), void (CEnemy::*)()>);
+    static_assert(std::is_same_v<decltype(&CEnemy::updatePatrol), bool (CEnemy::*)(float)>);
 }
 
 constexpr CDemonActorType kTestEnemyType = makeActorType("CTestEnemy", &CEnemy::kType, nullptr, 1);
@@ -170,18 +171,16 @@ TEST_F(CEnemyArchiveTest, AVersionOneEnemyHasOnlyCDemonActorsFields) {
     EXPECT_EQ(enemy_.getHitPoints(), 100.0F);
 }
 
-TEST(CEnemy, TheFunctionsNotPortedYetQuit) {
-    CTestClasses classes;
-    CTestEnemy enemy(classes.get());
-    const NotPortedCalls calls = {
-        {"getTargetPoints", [&] { static_cast<void>(enemy.getTargetPoints(nullptr)); }},
-        {"releaseVictim", [&] { enemy.releaseVictim(); }},
-        {"onVictimLost", [&] { enemy.onVictimLost(nullptr); }},
-        {"processDamage", [&] { enemy.processDamage(nullptr); }},
-        {"getTargetPoint", [&] { static_cast<void>(enemy.getTargetPoint(nullptr)); }},
-        {"updateVictim", [&] { enemy.updateVictim(0.0F); }},
-    };
-    expectEachQuitsNotPorted("CEnemy", calls);
+// A script's word that it is to have no victim is saved in the victim's place.
+TEST_F(CEnemyArchiveTest, AnEnemyKeptFromVictimsIsSavedAndReadAsOne) {
+    enemy_.keepFromVictims();
+    CTestSaveArchive save(enemy_);
+    enemy_.archive(save.get());
+    EXPECT_THAT(save.getText(), ::testing::HasSubstr("\nffffffff\t\t// scriptVictim\n"));
+    enemy_.setVictim(&hero_);
+    read(6, "60\n1.05\n1\n0\nffffffff\t\t// scriptVictim\n");
+    EXPECT_TRUE(enemy_.isKeptFromVictims());
+    EXPECT_EQ(enemy_.getScriptVictim(), nullptr);
 }
 
 // An enemy from a version 3 file, in view, whose box is tested only once it is drawn.

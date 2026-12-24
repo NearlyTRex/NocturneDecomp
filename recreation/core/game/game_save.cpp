@@ -77,7 +77,15 @@ void CGame::loadGameStats(common::CTextScanner &scanner) {
 
 // The original wrote the text to save\$$SAVE$$.TMP and compressed that into the save; here the
 // text is compressed from where it is held. A hero no longer there is written as none. What the
-// automap has seen follows the last section as a framed block (the decomp's AUTOMAP, unframed).
+// automap has seen follows the last section as a framed block (the decomp's
+// NOCTURNE_AUTHENTIC_AUTOMAP, unframed). The save is the shipped compressed one, the decomp's
+// default; decompressSave reads a plain-text save as well. The overload below picks the file from
+// the save list, Ctrl giving the typed name (the decomp's NOCTURNE_AUTHENTIC_SAVE_SLOTS; the
+// NOCTURNE_AUTHENTIC_MENU its header also names gates the main menu's PLAY page, not the list).
+// deferred: a setting to write the save as plain, uncompressed text, to read and compare while
+//   debugging (the decomp's NOCTURNE_AUTHENTIC_SAVE at 0), with a developer save-format setting
+// dropped: CLZWDictionary::dtor and CCodec::dtor, the temporary file's codec stream, which
+//   compressSave's in-memory compression has no need of
 // deferred: BW1-3's field notes at version 10, and BW3's .SAV at version 12 with its longer
 //   stats, with a manifest key for the save's layout
 // nocedit 0x004e0cd0

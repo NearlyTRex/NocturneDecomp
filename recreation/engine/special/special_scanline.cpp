@@ -171,10 +171,13 @@ struct SScanlineInputs {
     int alpha_value;
     int blend_mode;
     std::uint32_t active_render_color;
+    std::uint32_t solid_color;
 };
 
-// The colour accumulator across the row and its step, by the first of vertex colour, smooth
-// shading and lighting the flags ask for; plain full colour otherwise.
+// The colour accumulator across the row and its step, by the first of vertex colour and smooth
+// shading the flags ask for; plain full colour otherwise. The lighting flag took a light level
+// only 3d.c's MRGL interpreter set; at the 0 it keeps, the level wraps past the top and is held
+// there, which is full colour too.
 std::pair<Words, Words> getColorRamp(const SRowSpan &span, const SScanlineInputs &in) {
     const std::uint32_t flags = in.mode.render_flags;
     const auto ramp = [&in](std::uint32_t from, std::uint32_t to) {
@@ -200,12 +203,6 @@ std::pair<Words, Words> getColorRamp(const SRowSpan &span, const SScanlineInputs
         const auto [shade, shade_step] =
             ramp(level(span.lo->red_current), level(span.hi->red_current));
         return {{shade, shade, shade, 0}, {shade_step, shade_step, shade_step, 0}};
-    }
-    if ((flags & common::kRenderLighting) != 0) {
-        const std::uint32_t light =
-            std::min((static_cast<std::uint32_t>(in.mode.lighting_value) - kBlack) >> 4U,
-                     static_cast<std::uint32_t>(kTopLevel));
-        return {shiftLeft(getAlphaEntry(static_cast<int>(light)), 7), {}};
     }
     return {shiftLeft(getAlphaEntry(kTopLevel), 7), {}};
 }
@@ -309,7 +306,7 @@ std::uint32_t shadeSolid(std::size_t texel, const SRowWalk &walk, const SScanlin
     const Words level = getAlphaEntry(walk.alpha >> 8);
     const Words mixed =
         addWrapping(multiplyLow(unpackBytes(lit), exclusiveOr(level, getAlphaEntry(kTopLevel))),
-                    multiplyLow(unpackBytes(in.mode.solid_color), level));
+                    multiplyLow(unpackBytes(in.solid_color), level));
     return packBytes(shiftRight(mixed, 8));
 }
 
@@ -361,7 +358,7 @@ void drawPerspectiveRow(TPixels pixels, std::uint32_t *depths, const SRowSpan &s
 
 SScanlineInputs getScanlineInputs(const SRowSpan &span, const SScanlineMode &mode,
                                   IScreenDevice &screen, const C2d &two_d, const C3d &three_d,
-                                  const SCurrentTexture &texture) {
+                                  const SCurrentTexture &texture, std::uint32_t solid_color) {
     return {.mode = mode,
             .texture = texture,
             .palette = screen.getHardwarePalette32(),
@@ -369,7 +366,8 @@ SScanlineInputs getScanlineInputs(const SRowSpan &span, const SScanlineMode &mod
                 two_d.getReciprocalLookupTable()[static_cast<std::size_t>(span.count) + 1],
             .alpha_value = three_d.getCurrentAlphaValue(),
             .blend_mode = three_d.getBlendMode(),
-            .active_render_color = static_cast<std::uint32_t>(two_d.getActiveRenderColor())};
+            .active_render_color = static_cast<std::uint32_t>(two_d.getActiveRenderColor()),
+            .solid_color = solid_color};
 }
 
 } // namespace
@@ -387,7 +385,7 @@ void CSpecial::renderMMXPerspectiveScanline32(const SSoftwareEdge &left_vertex,
     drawPerspectiveRow(
         SPixels32{.row = static_cast<std::uint32_t *>(screen_.getScreenRows()[row]) + span.left_x},
         screen_.getZBufferRows()[row] + span.left_x, span,
-        getScanlineInputs(span, mode, screen_, two_d_, three_d_, current_texture_));
+        getScanlineInputs(span, mode, screen_, two_d_, three_d_, current_texture_, solid_color_));
 }
 
 // The 32-bit scanline with each screen pixel spread from and packed back to the mode's 16 bits.
@@ -404,7 +402,7 @@ void CSpecial::renderMMXPerspectiveScanline16(const SSoftwareEdge &left_vertex,
         SPixels16{.row = static_cast<std::uint16_t *>(screen_.getScreenRows()[row]) + span.left_x,
                   .masks = &screen_.getColorMasks()},
         screen_.getZBufferRows()[row] + span.left_x, span,
-        getScanlineInputs(span, mode, screen_, two_d_, three_d_, current_texture_));
+        getScanlineInputs(span, mode, screen_, two_d_, three_d_, current_texture_, solid_color_));
 }
 
 } // namespace nocturne::engine

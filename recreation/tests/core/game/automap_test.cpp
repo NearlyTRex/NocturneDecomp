@@ -1,10 +1,12 @@
 #include "common/math/vector3f.h"
+#include "core/actor/collisiontype.h"
 #include "core/actor/groundtype.h"
 #include "core/game/automap.h"
 #include "core/game/saveblocks.h"
 #include "engine/package/gamecontent.h"
 #include "tests/mocks/core/geofile.h"
 #include "tests/mocks/core/setfilefixture.h"
+#include "tests/mocks/core/testactor.h"
 
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
@@ -90,7 +92,7 @@ protected:
     }
 
     void revealFrom(float x, float y = 2.0F, float z = 12.0F) {
-        automap_.reveal({.x = x, .y = y, .z = z});
+        automap_.reveal({.x = x, .y = y, .z = z}, set_);
     }
 
     // The block's lines; none without one.
@@ -185,6 +187,21 @@ TEST_F(CAutomapTest, AWallHidesWhatIsBehindIt) {
     // From the far side the line meets the wall's front, which doesn't hide.
     revealFrom(28.0F);
     EXPECT_THAT(saved(), ElementsAre("set.geo", "4,1,1,1", "0 4"));
+}
+
+// A shut door across x = 14 hides the cubes past it; the second's sight line stops before it.
+TEST_F(CAutomapTest, AnActorHidesWhatIsBehindIt) {
+    set_parts_.content.automap = settings(24.0);
+    givenRow(false);
+    CTestActor door(kTestBaseType);
+    door.collision_type = ECollisionType::kMesh;
+    door.bounds = {.min = {.x = -0.25F, .y = 0, .z = -12}, .max = {.x = 0.25F, .y = 16, .z = 12}};
+    door.setLocation({.position = {.x = 14, .y = 0, .z = 12}});
+    door.updateOrientationMatrix();
+    set_.setActors({&door});
+    set_.buildCollidableActorList();
+    revealFrom(4.0F);
+    EXPECT_THAT(saved(), ElementsAre("set.geo", "4,1,1,0", "0 2 2"));
 }
 
 // A storey of 13 reaches one 16-high cube up and down.

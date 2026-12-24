@@ -103,6 +103,22 @@ TEST_F(CDemonRendererShadowTest, ADirectTexturedPolygonDrawsOnlyItsDepth) {
     expectTheTriangleDrawn();
 }
 
+TEST_F(CDemonRendererShadowTest, ADirectBlendedPolygonDrawsOnlyItsDepth) {
+    demon_renderer_.renderBlendedDirect({.surface_normal = {}, .vertex_indices = {1, 2, 3}});
+    expectTheTriangleDrawn();
+}
+
+// By its own depth, 0x1000, which it keeps.
+TEST_F(CDemonRendererShadowTest, APointIsHiddenBehindWhatTheLightMeetsFirst) {
+    map_.at((2 * kSize) + 3) = 0x0fff;
+    map_.at((3 * kSize) + 2) = 0x1000;
+    SRenderVertex point = at(3, 2);
+    EXPECT_FALSE(demon_renderer_.depthTest(point));
+    point = at(2, 3);
+    EXPECT_TRUE(demon_renderer_.depthTest(point));
+    EXPECT_EQ(point.projected_vertex.transformed_z, 0x1000);
+}
+
 TEST_F(CDemonRendererShadowTest, ADirectVertexAlphaPolygonDrawsOnlyItsDepth) {
     demon_renderer_.renderVertexAlphaDirect({.surface_normal = {}, .vertex_indices = {1, 2, 3}});
     expectTheTriangleDrawn();

@@ -111,7 +111,10 @@ bool CMenu::isKeyCodeValidForMode(EInputCodeType key_code) const {
 // the map's after the rest, then Hotkeys, which opens a list of its own. Restore defaults goes
 // back once it is done. The lists keep to one column, as the original forced its own, whatever
 // the names' widths. The pad is read with each present while a code is waited for, and its menu
-// presses aren't codes, so a button counts once.
+// presses aren't codes, so a button counts once. The page is the enhanced game's (the decomp's
+// NOCTURNE_AUTHENTIC_MENU).
+// deferred: a gamepad nobody has centred calibrated before the list, leaving on a back out, with
+//   calibrateGamepad
 // nocedit 0x005138e0
 void CMenu::configureCustomKeyBindings() {
     const CGame &game = owners_.game;

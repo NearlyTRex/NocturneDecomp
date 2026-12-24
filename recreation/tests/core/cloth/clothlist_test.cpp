@@ -29,7 +29,8 @@ TEST(CClothList, Constructors) {
 TEST(CClothList, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CClothList::load), void (CClothList::*)()>);
     static_assert(std::is_same_v<decltype(&CClothList::reset), void (CClothList::*)()>);
-    static_assert(std::is_same_v<decltype(&CClothList::add), void (CClothList::*)(char *)>);
+    static_assert(
+        std::is_same_v<decltype(&CClothList::add), void (CClothList::*)(std::string_view)>);
     static_assert(
         std::is_same_v<decltype(&CClothList::setup),
                        void (CClothList::*)(const common::CVector3f &, const common::CVector3f &,
@@ -73,6 +74,17 @@ TEST_F(CClothListTest, AListHoldsTheFileNamesItIsGiven) {
     cloth_list_.setFilenames({"coat.cls", "hat.cls"});
     cloth_list_.setFilenames({"cape.cls"});
     EXPECT_THAT(cloth_list_.getFilenames(), ElementsAre("cape.cls"));
+}
+
+// An added name goes after those listed, and is made with the next load.
+TEST_F(CClothListTest, AnAddedNameGoesLastAndIsMadeWithTheNextLoad) {
+    cloth_list_.setFilenames({"strip.cth"});
+    cloth_list_.load();
+    cloth_list_.add("strip.cth");
+    EXPECT_THAT(cloth_list_.getFilenames(), ElementsAre("strip.cth", "strip.cth"));
+    EXPECT_EQ(cloth_list_.getCloths().size(), 1U);
+    cloth_list_.load();
+    EXPECT_EQ(cloth_list_.getCloths().size(), 2U);
 }
 
 TEST_F(CClothListTest, EachPieceIsMadeAgainFromItsFile) {

@@ -234,7 +234,7 @@ TEST_F(CScriptProcessTest, ASavedStateIsWhereTheScriptIsAndWhatItShows) {
               std::format("// CScript version\n6\n// gGame->letterboxMode\n1\n"
                           "// gGame->allowDamageFlag\n0\n// gGame->allowEnemyAttackFlag\n0\n"
                           "// letterBoxBlackT\n0\n// nextCmd\n6\n// currentMessage\n\"Hi\"\n"
-                          "// cmdTimer\n-1\n// dialogWavTime\n0\n// whoIsSpeaking\n\"(none)\"\n"
+                          "// cmdTimer\n-1\n// dialogWavTime\n-1\n// whoIsSpeaking\n\"(none)\"\n"
                           "// focusActor\n\"{}\"\n// focusActorLocked\n0\n"
                           "// callStack count, list\n1\n1\n// CRC\n{}\n",
                           focus == nullptr ? "(none)" : focus->getActorName(), crc));

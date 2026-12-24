@@ -249,6 +249,7 @@ TEST_F(CInventoryPanels480Test, TheSetsLightIsPutBack) {
     renderPanels();
     EXPECT_EQ(set_.getLightDirection(), (common::CVector3i{.x = 1, .y = 2, .z = 3}));
     EXPECT_EQ(set_.getAmbientBaseQuick(), 5);
+    EXPECT_FALSE(set_.isQuickLighting());
 }
 
 // A view of its own turns the model edge on, so none of its faces is drawn.

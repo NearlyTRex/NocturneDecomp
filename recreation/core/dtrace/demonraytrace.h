@@ -71,7 +71,9 @@ public:
     // drawn a cube.
     [[nodiscard]] std::vector<int> savePVS() const;
     float getVoxelHeightAtPosition(common::CVector3f *world_position);
-    int voxelRaycast3D(common::CVector3f *start_position, common::CVector3f *end_position);
+    // Whether the line from start to end crosses a solid voxel, or one an actor's box has filled.
+    [[nodiscard]] bool voxelRaycast3D(const common::CVector3f &start_pos,
+                                      const common::CVector3f &end_pos) const;
     [[nodiscard]] common::CVector3i
     worldPositionToVoxelCoords(const common::CVector3f &world_position) const override;
     // The cube the position is in; outside the grid, a cube outside it.
@@ -82,6 +84,7 @@ public:
     // corner on x or z reads the far side of the first cube's column, as the original's does.
     [[nodiscard]] int
     getVoxelHeightAtVoxelCoords(const common::CVector3i &voxel_coords) const override;
+    [[nodiscard]] bool testVoxelAtCoords(const common::CVector3i &voxel_coords) const override;
     [[nodiscard]] common::CVector3f getBBoxMin() const;
     [[nodiscard]] common::CVector3f getBBoxMax() const;
     // Marks the voxels a box fills, turned by the angles and moved to the position: the box is

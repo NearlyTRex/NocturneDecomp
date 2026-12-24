@@ -94,7 +94,8 @@ std::unique_ptr<engine::CWinFont> CDFont::makeOsFont(int font_height, int y_offs
 }
 
 // The console font is the one drawn from its sheet's own colours; the rest are grey levels the
-// text colour covers. The enhanced game lets the player choose OS text over the message file.
+// text colour covers. The enhanced game lets the player choose OS text over the message file,
+// Auto keeping the file's choice (the decomp's NOCTURNE_AUTHENTIC_MENU).
 // nocedit 0x004709a0
 void CDFont::initFonts() {
     use_os_fonts_ = os_font_choice_ == EOsFontChoice::Auto

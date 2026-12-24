@@ -7,7 +7,6 @@
 #include "core/actor/actorarchive.h"
 #include "core/actor/demonactor.h"
 #include "core/actor/demonactortype.h"
-#include "core/actor/notported.h"
 #include "core/gore/gore.h"
 #include "core/hero/heroplaceholder.h"
 #include "core/loadingscreen.h"
@@ -120,7 +119,6 @@ void CDemonMission::load(std::string_view mission_filename, bool keep_assets) {
 // could never fail.
 // deferred: recording each actor in the table save files refer to actors by, with a script's
 //   numbered marker
-// deferred: emptying the gore before the file's own is read, with CGore::reset
 // nocedit 0x00522eb0
 void CDemonMission::readMissionFile(CTextScanner &scanner, bool keep_assets) {
     clearMissionData();
@@ -199,20 +197,21 @@ void CDemonMission::readMissionFile(CTextScanner &scanner, bool keep_assets) {
         }
     }
     current_set_index_ = -1;
+    owners_.gore.reset();
     if (mission_version_num_ >= kBloodVersion) {
-        CGore::load(scanner);
+        owners_.gore.load(scanner);
     }
 }
 
-// deferred: reading the hex number save files write a script's marker for no victim as, and the
-//   error for a reference that is neither, with save games
+// The original also read a number as an actor's pointer, which only a script's marker for no
+// victim is written as; CActorArchive::archiveActorOrMarker reads that.
 // nocedit 0x00523990
 CDemonActor *CDemonMission::loadActor(CTextScanner &scanner, const CDemonActor &owner,
                                       std::string_view description) const {
     const std::string_view described = description.empty() ? "(unknown)" : description;
     scanner.skipWhitespace();
     if (!scanner.expect('"')) {
-        quitNotPorted("CDemonMission", "loadActor's actor saved as a number");
+        quitReadingActor(owner, described);
     }
     const std::optional<std::string_view> name = scanner.scanUntil('"');
     if (!name) {

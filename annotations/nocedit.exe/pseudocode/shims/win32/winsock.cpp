@@ -108,9 +108,7 @@ int bind(_SOCKET s, const struct SOCKADDR *addr, int namelen) {
     // same machine collides and gets EADDRINUSE ("Can't bind UDP socket").
     // Substituting a specific local address lets each instance hold the port
     // on its own loopback IP — 127.0.0.1, 127.0.0.2, ... — which is enough to
-    // run a host and a client side by side. It also makes getsockname report a
-    // real address instead of 0.0.0.0, which is what the lobby hands out as
-    // the player's own address.
+    // run a host and a client side by side.
     if (addr != nullptr && addr->sin_addr == 0) {
         const char *bind_ip = nocturne_net_bind_address();
         if (*bind_ip != '\0') {

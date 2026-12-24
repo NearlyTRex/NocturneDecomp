@@ -13,6 +13,7 @@
 #include "tests/mocks/core/testactor.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/core/testfieldsarchive.h"
+#include "tests/mocks/core/testhero.h"
 #include "tests/mocks/engine/demonrendererfixture.h"
 
 #include <gmock/gmock.h>
@@ -117,6 +118,21 @@ TEST_F(CDemonSetActorsTest, EveryCharacterIsAskedWhetherABlowsLineMeetsIt) {
         EXPECT_EQ(each->damages[0], 12.0F);
         EXPECT_EQ(each->hits[0], nullptr);
     }
+}
+
+// One stands in its way, the other 10 off.
+TEST_F(CDemonSetActorsTest, ABlowsLineDrawsBloodFromTheCharacterItMeets) {
+    CTestHero struck{classes_.get()};
+    CTestHero missed{classes_.get()};
+    missed.setLocation({.position = {.x = 10.0F}});
+    struck.updateOrientationMatrix();
+    missed.updateOrientationMatrix();
+    set_.setActors({&struck, &missed});
+    set_.buildActorTypeLists();
+    SDamageInfo blow;
+    blow.damage_amount = 10.0F;
+    EXPECT_CALL(classes_.getGoreEffects(), spawnBloodBurst).Times(1);
+    set_.notifyDamageListeners({.y = 8.0F}, {.y = 4.0F}, blow);
 }
 
 TEST_F(CDemonSetActorsTest, WhatMovesInTheSetMeetsItsRaytracedGeometry) {

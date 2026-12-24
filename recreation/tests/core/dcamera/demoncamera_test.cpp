@@ -10,6 +10,7 @@
 #include "core/dstrender/dstrender.h"
 #include "core/rect.h"
 #include "engine/matrix/matrix.h"
+#include "platform/rendervertex.h"
 #include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/engine/demonrendererfixture.h"
 
@@ -85,11 +86,8 @@ TEST(CDemonCamera, PublicInterface) {
                                  void (CDemonCamera::*)(CDemonLight &, const CRect &)>);
     static_assert(
         std::is_same_v<decltype(&CDemonCamera::precomputeNormals), void (CDemonCamera::*)()>);
-    static_assert(std::is_same_v<decltype(&CDemonCamera::calculateAttenuatedDirectionalLight),
-                                 int (CDemonCamera::*)(common::CVector3i *, CDemonLight *,
-                                                       common::CVector3i *)>);
     static_assert(std::is_same_v<decltype(&CDemonCamera::renderLightCoronas),
-                                 void (CDemonCamera::*)(CDemonLight *)>);
+                                 void (CDemonCamera::*)(CDemonLight &)>);
     static_assert(std::is_same_v<decltype(&CDemonCamera::addLightmapToCorona),
                                  void (CDemonCamera::*)(const CDemonLight &)>);
     static_assert(std::is_same_v<decltype(&CDemonCamera::isCoronaSufficientlyVisible),
@@ -100,12 +98,9 @@ TEST(CDemonCamera, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CDemonCamera::lockAndRenderToBuffer),
                                  void (CDemonCamera::*)(int)>);
     static_assert(std::is_same_v<decltype(&CDemonCamera::renderGlobeCoronas),
-                                 void (CDemonCamera::*)(CDemonGlobe *, int)>);
-    static_assert(std::is_same_v<decltype(&CDemonCamera::isBoundingBoxVisible),
-                                 int (CDemonCamera::*)(common::CVector3f *, common::CVector3f *,
-                                                       common::CVector3f *, common::CVector3f *)>);
+                                 void (CDemonCamera::*)(const CDemonGlobe &, bool)>);
     static_assert(std::is_same_v<decltype(&CDemonCamera::isSphereVisible),
-                                 int (CDemonCamera::*)(common::CVector3f *, float)>);
+                                 bool (CDemonCamera::*)(const common::CVector3f &, float) const>);
     static_assert(
         std::is_same_v<decltype(&CDemonCamera::setEffectIntensity), void (CDemonCamera::*)(float)>);
     static_assert(std::is_same_v<decltype(&CDemonCamera::initCameraFog),
@@ -114,6 +109,8 @@ TEST(CDemonCamera, PublicInterface) {
         std::is_same_v<decltype(&CDemonCamera::generateGammaPalette), void (CDemonCamera::*)(int)>);
     static_assert(std::is_same_v<decltype(&CDemonCamera::clearFramebufferAndWorkBuffers),
                                  void (CDemonCamera::*)(int)>);
+    static_assert(std::is_same_v<decltype(&CDemonCamera::sampleFramebufferPixel),
+                                 void (CDemonCamera::*)(platform::SRenderVertex &) const>);
     static_assert(std::is_same_v<decltype(&CDemonCamera::initCameraShake),
                                  void (CDemonCamera::*)(float, float, float, float)>);
     static_assert(std::is_same_v<decltype(&CDemonCamera::computeVisibleFrustumBounds),
@@ -743,6 +740,24 @@ protected:
 // At a scale of one each row of the frame but the first and last is blended onto the screen, the
 // even rows with their dither and the odd with theirs, by the coronas' light blurred dark at the
 // display's edges and the fog's row.
+// Each place an actor is fogged at, solid-alpha scanlines mix toward the fog's colour, as the
+// screen packs it; without a place the last colour stays.
+TEST_F(CDemonCameraCompositeTest, ThePerspectiveFogSetsTheSolidColour) {
+    for (const int bits : {32, 16}) {
+        frame(240, bits);
+        tables_.fog_color_index = {.r = 1, .g = 2, .b = 3};
+        tables_.lightmap_palette[1] = 0x11;
+        tables_.lightmap_palette[2] = 0x22;
+        tables_.lightmap_palette[3] = 0x33;
+        common::CVector3f place{.x = 1.0F};
+        camera_.setupPerspectiveAndFog(&place, nullptr);
+        EXPECT_EQ(special_.getSolidColor(), fogColor());
+        tables_.lightmap_palette[1] = 0x44;
+        camera_.setupPerspectiveAndFog(nullptr, nullptr);
+        EXPECT_NE(special_.getSolidColor(), fogColor());
+    }
+}
+
 TEST_F(CDemonCameraCompositeTest, TheBackdropIsLitAndFoggedOntoTheScreen) {
     frame(48);
     camera_.lockAndRenderToBuffer(0);
@@ -809,6 +824,43 @@ TEST_F(CDemonCameraCompositeTest, ASixteenBitScreenAtAScaleOfTwoSharesTheDisplay
     blendHalfLightRow16Odd(odd, backdropRow(5), displayRow(light, 2), displayRow(light, 3),
                            displayRow(tables_.fog_mix, 2), look(), masks_);
     EXPECT_THAT(screenRow16(5), ::testing::ElementsAreArray(odd));
+}
+
+// After its row, each backdrop edge's pixel is blended again by its display pixel's light and fog,
+// without the row's dither; the rest of the row is as the row's blend left it.
+TEST_F(CDemonCameraCompositeTest, EachEdgesPixelIsLitByTheDisplayPixelItTakes) {
+    for (const int bits : {32, 16}) {
+        frame(480, bits);
+        for (std::size_t at = 0; at < tables_.corona_light.size(); ++at) {
+            tables_.corona_light[at] = static_cast<std::uint8_t>(at * 7);
+        }
+        tables_.backdrop_edges[0] = {.x = 101, .y = 51, .offset = 1};
+        tables_.backdrop_edges[1] = {.x = 103, .y = 51, .offset = -320};
+        tables_.backdrop_edges[2] = {.x = 7, .y = 52, .offset = -1};
+        tables_.backdrop_edge_count = 3;
+        camera_.lockAndRenderToBuffer(0);
+        const std::vector<std::uint8_t> &light = tables_.blurred_light;
+        const auto expected = [&](std::size_t x, std::size_t y, std::size_t at) -> std::uint32_t {
+            const std::uint32_t backdrop = backdropRow(y)[x];
+            if (bits == 16) {
+                return blendLightPixel16(backdrop, light[at], tables_.fog_mix[at], look(), masks_);
+            }
+            return blendLightPixel32(backdrop, light[at], tables_.fog_mix[at], look());
+        };
+        const auto shown = [&](std::size_t x, std::size_t y) -> std::uint32_t {
+            return bits == 16 ? screenRow16(y)[x] : screenRow(y)[x];
+        };
+        EXPECT_EQ(shown(101, 51), expected(101, 51, (25 * 320) + 51));
+        EXPECT_EQ(shown(103, 51), expected(103, 51, (24 * 320) + 51));
+        EXPECT_EQ(shown(7, 52), expected(7, 52, (26 * 320) + 2));
+        std::vector<std::uint32_t> row(width_);
+        blendHalfLightRow32Odd(row, backdropRow(51), displayRow(light, 25), displayRow(light, 26),
+                               displayRow(tables_.fog_mix, 25), look());
+        if (bits == 32) {
+            EXPECT_EQ(shown(102, 51), row[102]);
+        }
+        tables_.backdrop_edge_count = 0;
+    }
 }
 
 // The fog drifts four planes a second, in 65536ths of a plane, past the last plane to the first.

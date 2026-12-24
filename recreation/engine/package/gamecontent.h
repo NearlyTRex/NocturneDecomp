@@ -724,6 +724,37 @@ struct SFlame {
     bool operator==(const SFlame &) const = default;
 };
 
+// The smoke of shots and put-out flames, as the game has it.
+struct SSmoke {
+    // How solid a puff starts, up to 0xffff: Nocturne's, BW1's and BW2's whole, BW3's a quarter.
+    int opacity = 0xffff;
+
+    bool operator==(const SSmoke &) const = default;
+};
+
+// The holes bullets leave, as the game has them.
+struct SBulletHoles {
+    // On floors and ceilings too, as BW3's; the others' are left only in walls.
+    bool on_level_ground = false;
+    // How solid they are, up to 0xffff: Nocturne's whole, BW1's to BW3's half.
+    int opacity = 0xffff;
+    // Those in the set take the colour of what is behind them, as Nocturne's; else white.
+    bool tinted_by_backdrop = true;
+
+    bool operator==(const SBulletHoles &) const = default;
+};
+
+// The blood that isn't red, and how the splats of all of it are drawn, as the game has them.
+struct SBlood {
+    // The colour of the blood of those who don't bleed red, by channel up to 0xffff: Nocturne's,
+    // BW1's and BW3's green, BW2's a pale violet.
+    std::array<int, 3> ichor_colour{0, 0x7f80, 0};
+    // How solid a splat is, up to 0xffff: Nocturne's, BW1's and BW3's whole, BW2's half.
+    int splat_opacity = 0xffff;
+
+    bool operator==(const SBlood &) const = default;
+};
+
 // The iris the game fades its scenes in and out through.
 struct SIris {
     // The session opens on an iris; BW2's starts on its scene.
@@ -1070,6 +1101,14 @@ struct SWeaponSpec {
     std::optional<bool> counted;
     // Whether its description names the rounds it loads; a weapon none gives it for doesn't.
     std::optional<bool> names_rounds;
+    // What a shot takes, drawn between the two, the chance it takes a limb off, and the seconds
+    // before the next; a weapon none gives one for has its class's own.
+    std::optional<double> damage_min;
+    std::optional<double> damage_max;
+    std::optional<double> dismember_chance;
+    std::optional<double> seconds_between_shots;
+    // Whether its blanks do no harm; a weapon none gives it for hurts with them.
+    std::optional<bool> harmless_blanks;
 
     bool operator==(const SWeaponSpec &) const = default;
 };
@@ -1413,6 +1452,9 @@ struct SGameContent {
     // None has no automap, as the shipped games had none.
     std::optional<SAutomap> automap;
     std::optional<SFlame> flame;
+    std::optional<SSmoke> smoke;
+    std::optional<SBulletHoles> bullet_holes;
+    std::optional<SBlood> blood;
     // [sets.<name>], by the set file's stem; "default" is the sets' without their own. None
     // shows no stats, as BW2 shows none.
     std::vector<SSetMeaning> sets;

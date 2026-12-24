@@ -5,6 +5,8 @@
 #include "engine/drender/demonrenderer.h"
 #include "engine/screendevice.h"
 #include "engine/texture/currenttexture.h"
+#include "platform/projectedvertex.h"
+#include "platform/rendervertex.h"
 #include "support/codec/lzwdecompress.h"
 
 #include <algorithm>
@@ -60,6 +62,8 @@ constexpr int kFogDictionarySize = 0x10000;
 constexpr int kFogValueBits = 6;
 constexpr int kFogDeltaScale = 4;
 constexpr int kDriftingFogPlanes = 16;
+// A projected point's place on the screen is in 16.16.
+constexpr int kScreenFractionBits = 16;
 
 // The image is searched for where the backdrops are, then with the art.
 std::optional<std::string> readBackdropFile(const engine::CDosIo &dosio,
@@ -117,6 +121,8 @@ std::uint32_t channel(std::uint32_t color, int shift) {
 } // namespace
 
 // A short palette or image leaves the rest black, where the original kept the last one's.
+// scaleImageToFramebuffer divides each filtered pixel by the weight it was given (the decomp's
+// NOCTURNE_AUTHENTIC_BACKDROP_FILTER).
 // nocedit 0x0044f3e0
 // bw1 0x0044fff0
 // bw2 0x0043e930
@@ -296,6 +302,34 @@ void CDemonCamera::uploadBackdropTexture(std::span<const std::uint8_t> image,
     std::ranges::copy(palette.first(std::min(current.palette.size(), palette.size())),
                       current.palette.begin());
     owners_.renderer.updateTexture(texture, palette);
+}
+
+// The original took red to be the highest channel whatever the screen's order. A point can round
+// to the pixel past the frame's edge, where it read past the frame.
+// nocedit 0x004538c0
+// nocturne 0x00447760
+// bw1 0x00454520
+// bw2 0x00442e70
+// bw3 0x00450670
+void CDemonCamera::sampleFramebufferPixel(platform::SRenderVertex &vertex) const {
+    const platform::SProjectedVertex &point = vertex.projected_vertex;
+    const int x = point.screen_x >> kScreenFractionBits;
+    const int y = point.screen_y >> kScreenFractionBits;
+    std::uint32_t pixel = 0;
+    if (point.screen_x >= 0 && x < framebuffer_width_ && y < framebuffer_height_) {
+        pixel = framebuffer_[(static_cast<std::size_t>(y) *
+                              static_cast<std::size_t>(framebuffer_width_)) +
+                             static_cast<std::size_t>(x)];
+    }
+    const auto color = [pixel](int shift) {
+        return static_cast<int>((pixel >> static_cast<unsigned>(shift)) & kChannelMask)
+               << kFixedShift;
+    };
+    const engine::SColorChannels &channels = owners_.screen.getColorChannels();
+    const bool full = owners_.screen.getBitsPerPixel() == kFullBitsPerPixel;
+    vertex.r = color(full ? channels.red.bit_position : kRedShift);
+    vertex.g = color(full ? channels.green.bit_position : kGreenShift);
+    vertex.b = color(full ? channels.blue.bit_position : 0);
 }
 
 } // namespace nocturne::core

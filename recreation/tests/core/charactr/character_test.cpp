@@ -8,7 +8,11 @@
 #include "core/actor/demonactor.h"
 #include "core/actor/demonactortype.h"
 #include "core/actor/savetext.h"
+#include "core/ammo/ammotype.h"
+#include "core/bodypart/bodypartbackground.h"
 #include "core/charactr/character.h"
+#include "core/charactr/damageinfo.h"
+#include "core/charactr/damagetype.h"
 #include "core/charactr/deathstate.h"
 #include "core/charactr/healthbarmode.h"
 #include "core/cloth/clothlist.h"
@@ -26,6 +30,8 @@
 #include "tests/mocks/core/mockactorsounds.h"
 #include "tests/mocks/core/mockdeformablemodels.h"
 #include "tests/mocks/core/mockeventconditions.h"
+#include "tests/mocks/core/mockfireeffects.h"
+#include "tests/mocks/core/mockgoreeffects.h"
 #include "tests/mocks/core/mockkeyframedmodels.h"
 #include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/testactor.h"
@@ -40,6 +46,7 @@
 #include <array>
 #include <format>
 #include <functional>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <type_traits>
@@ -87,10 +94,11 @@ TEST(CCharacter, PublicInterface) {
                                  void (CCharacter::*)(std::uint32_t *)>);
     static_assert(
         std::is_same_v<decltype(&CCharacter::archive), void (CCharacter::*)(CActorArchive &)>);
+    static_assert(std::is_same_v<decltype(&CCharacter::applyDamage),
+                                 void (CCharacter::*)(EDamageType, float)>);
     static_assert(
-        std::is_same_v<decltype(&CCharacter::applyDamage), void (CCharacter::*)(int, float)>);
-    static_assert(std::is_same_v<decltype(&CCharacter::kill),
-                                 void (CCharacter::*)(int, common::CVector3f *, float)>);
+        std::is_same_v<decltype(&CCharacter::kill),
+                       void (CCharacter::*)(EDamageType, const common::CVector3f *, float)>);
     static_assert(std::is_same_v<decltype(&CCharacter::isInvulnerable), int (CCharacter::*)()>);
     static_assert(
         std::is_same_v<decltype(&CCharacter::isGrabbable), int (CCharacter::*)(CDemonActor *)>);
@@ -122,7 +130,7 @@ TEST(CCharacter, PublicInterface) {
     static_assert(
         std::is_same_v<decltype(&CCharacter::setDoorTarget), void (CCharacter::*)(CDoor *)>);
     static_assert(std::is_same_v<decltype(&CCharacter::clearDoorTarget), void (CCharacter::*)()>);
-    static_assert(std::is_same_v<decltype(&CCharacter::hasDoorTarget), int (CCharacter::*)()>);
+    static_assert(std::is_same_v<decltype(&CCharacter::hasNoDoorTarget), int (CCharacter::*)()>);
     static_assert(std::is_same_v<decltype(&CCharacter::dropCarriedObject),
                                  void (CCharacter::*)(int, common::CVector3f *)>);
     static_assert(std::is_same_v<decltype(&CCharacter::getCarryObjToBodyXForm),
@@ -148,8 +156,9 @@ TEST(CCharacter, PublicInterface) {
         std::is_same_v<decltype(&CCharacter::processCharacter), bool (CCharacter::*)(float)>);
     static_assert(std::is_same_v<decltype(&CCharacter::renderCharacter),
                                  void (CCharacter::*)(const SActorRenderOwners &)>);
-    static_assert(
-        std::is_same_v<decltype(&CCharacter::renderAttachedModels), void (CCharacter::*)()>);
+    static_assert(std::is_same_v<decltype(&CCharacter::renderAttachedModels),
+                                 void (CCharacter::*)(const SActorRenderOwners &)>);
+    static_assert(std::is_same_v<decltype(&CCharacter::addDamageDecal), void (CCharacter::*)()>);
     static_assert(std::is_same_v<decltype(&CCharacter::igniteBone),
                                  void (CCharacter::*)(common::CVector3f *, int, int, float, int)>);
     static_assert(
@@ -160,13 +169,15 @@ TEST(CCharacter, PublicInterface) {
                                  void (CCharacter::*)(int, int, float)>);
     static_assert(std::is_same_v<decltype(&CCharacter::shatter), void (CCharacter::*)()>);
     static_assert(std::is_same_v<decltype(&CCharacter::dismember),
-                                 void (CCharacter::*)(common::CVector3f *, float, int)>);
+                                 void (CCharacter::*)(const std::optional<common::CVector3f> &,
+                                                      float, EBodyPartBackground)>);
     static_assert(std::is_same_v<decltype(&CCharacter::detachBodyPart),
-                                 void (CCharacter::*)(int, common::CVector3f *, int)>);
+                                 void (CCharacter::*)(int, const std::optional<common::CVector3f> &,
+                                                      EBodyPartBackground)>);
     static_assert(std::is_same_v<decltype(&CCharacter::dismemberPartInternal),
-                                 void (CCharacter::*)(CBodyPart *, int, int)>);
+                                 void (CCharacter::*)(CBodyPart &, int, EBodyPartBackground)>);
     static_assert(std::is_same_v<decltype(&CCharacter::followActor),
-                                 void (CCharacter::*)(CDemonActor *, float, float, int *)>);
+                                 void (CCharacter::*)(CDemonActor *, float, float, EWalkState &)>);
     static_assert(
         std::is_same_v<decltype(&CCharacter::processWalking), int (CCharacter::*)(float)>);
     static_assert(std::is_same_v<decltype(&CCharacter::pickupObjectNow),
@@ -189,7 +200,7 @@ TEST(CCharacter, PublicInterface) {
     static_assert(
         std::is_same_v<decltype(&CCharacter::applyGestureLookAt), void (CCharacter::*)(float)>);
     static_assert(std::is_same_v<decltype(&CCharacter::updateWanderToWaypoint),
-                                 int (CCharacter::*)(float, char *)>);
+                                 bool (CCharacter::*)(float, std::string_view)>);
     static_assert(std::is_same_v<decltype(&CCharacter::advanceLayerAction),
                                  int (CCharacter::*)(float &, int)>);
     static_assert(std::is_same_v<decltype(&CCharacter::addLayerAction),
@@ -203,8 +214,8 @@ TEST(CCharacter, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CCharacter::processMotion), int (CCharacter::*)(int)>);
     static_assert(
         std::is_same_v<decltype(&CCharacter::moveOutOfHeroWay), int (CCharacter::*)(float)>);
-    static_assert(
-        std::is_same_v<decltype(&CCharacter::playSoundWithCooldown), void (CCharacter::*)(char *)>);
+    static_assert(std::is_same_v<decltype(&CCharacter::playSoundWithCooldown),
+                                 void (CCharacter::*)(std::string_view)>);
 }
 
 // The ground height of a character that hasn't looked for it.
@@ -323,8 +334,11 @@ protected:
     CFakeActorMission actor_mission_;
     ::testing::NiceMock<sound::MockSfxPlayer> actor_sfx_;
     ::testing::NiceMock<MockActorSounds> actor_sounds_;
-    CActor classes_{game_,      crt_,           models_,    keyframed_models_, actor_events_,
-                    actor_set_, actor_mission_, actor_sfx_, actor_sounds_};
+    ::testing::NiceMock<MockFireEffects> fire_effects_;
+    ::testing::NiceMock<MockGoreEffects> gore_effects_;
+    CActor classes_{game_,         crt_,          models_,        keyframed_models_,
+                    actor_events_, actor_set_,    actor_mission_, actor_sfx_,
+                    actor_sounds_, fire_effects_, gore_effects_,  game_parts_.getConsole()};
     ::testing::NiceMock<MockActorLookup> actors_;
     CTestCharacter character_{classes_};
     CCarriable crate_{kTestBaseType};
@@ -492,6 +506,98 @@ TEST_F(CCharacterProcessTest, ACharacterDrawnIntoTheBackdropPostsItsBarButGoesNo
     EXPECT_TRUE(actor_set_.getGroundProbes().empty());
 }
 
+// The Mob as CCharacterProcessTest reads it, but its bar shown when hurt, and a blow of 10.
+class CCharacterDamageTest : public CCharacterProcessTest {
+protected:
+    CCharacterDamageTest() {
+        damage_.damage_amount = 10.0F;
+    }
+
+    void readShownWhenHurt(std::string_view hit_points = "50") {
+        readAs(6, std::format("{}\n0\n\"\"\n\"(none)\"\n0\n{{\n0\n}}\n1\n1\n\"The Mob\"\n80\n",
+                              hit_points));
+    }
+
+    SDamageInfo damage_;
+};
+
+// The class takes the hit points off; the bar shows what is left.
+TEST_F(CCharacterDamageTest, AHurtCharacterShowsItsBarForFiveSeconds) {
+    readShownWhenHurt();
+    character_.processDamage(&damage_);
+    const CGame::SStatusLine *bar = game_.findStatusDisplay("The Mob");
+    ASSERT_NE(bar, nullptr);
+    EXPECT_EQ(bar->value, 0.625F);
+    EXPECT_EQ(bar->timer, 5.0F);
+    EXPECT_EQ(character_.getHitPoints(), 50.0F);
+}
+
+TEST_F(CCharacterDamageTest, ACharacterWhoseBarIsAlwaysShownShowsNoneForABlow) {
+    readAlwaysShown();
+    character_.processDamage(&damage_);
+    EXPECT_EQ(game_.findStatusDisplay("The Mob"), nullptr);
+}
+
+TEST_F(CCharacterDamageTest, ABlowDealingNothingDoesNothing) {
+    readShownWhenHurt();
+    damage_.damage_amount = 0.0F;
+    damage_.damage_type = EDamageType::kExplode;
+    character_.processDamage(&damage_);
+    EXPECT_EQ(game_.findStatusDisplay("The Mob"), nullptr);
+}
+
+// Electrocution only staggers, which nothing reads yet.
+TEST_F(CCharacterDamageTest, AnElectrocutedCharacterIsOnlyHurt) {
+    readShownWhenHurt();
+    damage_.damage_type = EDamageType::kElectrocute;
+    character_.processDamage(&damage_);
+    EXPECT_NE(game_.findStatusDisplay("The Mob"), nullptr);
+}
+
+TEST_F(CCharacterDamageTest, TheHarmsNotPortedYetQuit) {
+    readShownWhenHurt();
+    const auto struck = [this](EDamageType damage_type) {
+        return [this, damage_type] {
+            damage_.damage_type = damage_type;
+            character_.processDamage(&damage_);
+        };
+    };
+    expectEachQuitsNotPorted("CCharacter", {{"explode", struck(EDamageType::kExplode)},
+                                            {"shatter", struck(EDamageType::kShatter)}});
+}
+
+TEST_F(CCharacterDamageTest, FlamingAmmoQuits) {
+    readShownWhenHurt();
+    damage_.ammo_type = EAmmoType::kFlaming;
+    expectEachQuitsNotPorted("CCharacter",
+                             {{"igniteBone", [this] { character_.processDamage(&damage_); }}});
+}
+
+// Where it lands on the character, the way it was going: a drop for each point of harm by its
+// gore, whole ones only, and one more.
+TEST_F(CCharacterDamageTest, AGoryBlowDrawsBlood) {
+    readShownWhenHurt();
+    character_.setLocation({.position = {.x = 5.0F}});
+    character_.updateOrientationMatrix();
+    damage_.gore_multiplier = 0.79F;
+    damage_.impact_direction = {.x = 1.0F, .y = 2.0F, .z = 3.0F};
+    damage_.impact_point = {.z = 8.0F};
+    const auto is = [](const common::CVector3f &expected) {
+        return ::testing::Truly(
+            [expected](const common::CVector3f &vector) { return vector.equals(expected); });
+    };
+    EXPECT_CALL(gore_effects_,
+                spawnBloodBurst(is({.x = 6.0F, .y = 2.0F, .z = 3.0F}),
+                                ::testing::Optional(is({.z = 8.0F})), 8, EBloodType::kRed));
+    character_.processDamage(&damage_);
+}
+
+TEST_F(CCharacterDamageTest, ABlowWithNoGoreDrawsNone) {
+    readShownWhenHurt();
+    EXPECT_CALL(gore_effects_, spawnBloodBurst).Times(0);
+    character_.processDamage(&damage_);
+}
+
 TEST_F(CCharacterProcessTest, ACharacterCarryingSomethingBeforeItKnowsItsGroundQuits) {
     readAs(6, kCarryingFields);
     character_.setup();
@@ -510,6 +616,27 @@ TEST_F(CCharacterProcessTest, ACharacterFindsItsGroundOnceAndWaitsWithNoHeroNear
     EXPECT_EQ(actor_set_.getGroundProbes()[0].radius, 1.0F);
     EXPECT_EQ(character_.getGroundHeight(), -1.0F);
     EXPECT_FALSE(character_.isOnGround());
+}
+
+// One walking to an actor keeps on with no hero near, until its walk ends.
+TEST_F(CCharacterProcessTest, ACharacterWalkingToAnActorKeepsOnWithNoHeroNear) {
+    character_.setWalkTarget(&hero_, 0.0F, 0.0F);
+    EXPECT_TRUE(character_.processCharacter(0.1F));
+    character_.setWalkTarget(nullptr, 0.0F, 0.0F);
+    EXPECT_FALSE(character_.processCharacter(0.1F));
+}
+
+// Its line runs down with the frames, and once it has run out the script's speaker is let go of
+// it, once.
+TEST_F(CCharacterProcessTest, ACharactersLineRunsOutAndLetsTheSpeakerGo) {
+    character_.setSpeechTimer(0.15F);
+    static_cast<void>(character_.processCharacter(0.1F));
+    EXPECT_FLOAT_EQ(character_.getSpeechTimer(), 0.05F);
+    EXPECT_TRUE(actor_mission_.getReleasedSpeakers().empty());
+    static_cast<void>(character_.processCharacter(0.1F));
+    static_cast<void>(character_.processCharacter(0.1F));
+    EXPECT_EQ(character_.getSpeechTimer(), 0.0F);
+    EXPECT_THAT(actor_mission_.getReleasedSpeakers(), ElementsAre(&character_));
 }
 
 // Placed again, it looks again.
@@ -570,42 +697,89 @@ TEST(CCharacter, PlacingACharacterMovesAndTurnsIt) {
     EXPECT_TRUE(common::isSameVector(character.getOrientation(), turn));
 }
 
+TEST(CCharacter, ItCanBeHurt) {
+    CTestClasses classes;
+    CTestCharacter character(classes.get());
+    EXPECT_EQ(character.isInvulnerable(), 0);
+}
+
+TEST(CCharacter, NothingHuntsIt) {
+    CTestClasses classes;
+    CTestCharacter character(classes.get());
+    EXPECT_EQ(character.isGrabbable(nullptr), 0);
+}
+
 TEST(CCharacter, TheFunctionsNotPortedYetQuit) {
     CTestClasses classes;
     CTestCharacter character(classes.get());
     const NotPortedCalls calls = {
         {"drop", [&] { character.drop(nullptr, nullptr); }},
-        {"spawnFlies", [&] { character.spawnFlies(0, 0.0F); }},
         {"calculateChecksum", [&] { character.calculateChecksum(nullptr); }},
-        {"applyDamage", [&] { character.applyDamage(0, 0.0F); }},
-        {"kill", [&] { character.kill(0, nullptr, 0.0F); }},
-        {"isInvulnerable", [&] { static_cast<void>(character.isInvulnerable()); }},
-        {"isGrabbable", [&] { static_cast<void>(character.isGrabbable(nullptr)); }},
         {"canBeGrabbed", [&] { static_cast<void>(character.canBeGrabbed(nullptr, 0)); }},
         {"getGrabbed", [&] { static_cast<void>(character.getGrabbed(nullptr, 0)); }},
-        {"onVictimLost", [&] { character.onVictimLost(nullptr); }},
-        {"checkCylinderCollisionWorld",
-         [&] { static_cast<void>(character.checkCylinderCollisionWorld(nullptr, 0.0F, nullptr)); }},
-        {"testDamageLine",
-         [&] { static_cast<void>(character.testDamageLine(nullptr, nullptr, nullptr, nullptr)); }},
-        {"processDamage", [&] { character.processDamage(nullptr); }},
         {"attractActorToward",
          [&] { static_cast<void>(character.attractActorToward(nullptr, nullptr)); }},
         {"canBeAttracted", [&] { static_cast<void>(character.canBeAttracted(nullptr)); }},
-        {"getPartDominantBone", [&] { static_cast<void>(character.getPartDominantBone(0)); }},
-        {"setDoorTarget", [&] { character.setDoorTarget(nullptr); }},
-        {"clearDoorTarget", [&] { character.clearDoorTarget(); }},
-        {"hasDoorTarget", [&] { static_cast<void>(character.hasDoorTarget()); }},
-        {"dropCarriedObject", [&] { character.dropCarriedObject(0, nullptr); }},
         {"getCarryObjToBodyXForm",
          [&] { static_cast<void>(character.getCarryObjToBodyXForm(0, nullptr)); }},
-        {"setWalkTarget", [&] { character.setWalkTarget(nullptr, 0.0F, 0.0F); }},
-        {"setWalkTargetImmediate", [&] { character.setWalkTargetImmediate(nullptr); }},
-        {"setWalkTimeout", [&] { character.setWalkTimeout(0.0F); }},
-        {"isWalkComplete", [&] { static_cast<void>(character.isWalkComplete()); }},
     };
-    EXPECT_EQ(calls.size(), 25U);
+    EXPECT_EQ(calls.size(), 7U);
     expectEachQuitsNotPorted("CCharacter", calls);
+}
+
+// A character that says where a blow met it and whether it was inside, and keeps what hurt it.
+class CStruckCharacter : public CTestCharacter {
+public:
+    using CTestCharacter::CTestCharacter;
+
+    int testCylinderCollision(SCollisionReturnInfo *collision_info, float tolerance) override {
+        tested_at = collision_info->position;
+        tested_with = tolerance;
+        return static_cast<int>(inside);
+    }
+
+    void processDamage(SDamageInfo *damage_info) override {
+        hurt_by = damage_info;
+    }
+
+    bool inside = false;
+    common::CVector3f tested_at;
+    float tested_with = 0.0F;
+    SDamageInfo *hurt_by = nullptr;
+};
+
+class CCharacterBlowTest : public ::testing::Test {
+protected:
+    CCharacterBlowTest() {
+        character_.setLocation({.position = {.x = 1.0F, .y = 2.0F, .z = 3.0F}});
+        character_.updateOrientationMatrix();
+        damage_.damage_amount = 10.0F;
+    }
+
+    int strike() {
+        return character_.checkCylinderCollisionWorld(&blow_, 0.5F, &damage_);
+    }
+
+    CTestClasses classes_;
+    CStruckCharacter character_{classes_.get()};
+    common::CVector3f blow_{.x = 2.0F, .y = 4.0F, .z = 3.0F};
+    SDamageInfo damage_;
+};
+
+// Tested in its own space, a blow inside hurts it with the damage it carries.
+TEST_F(CCharacterBlowTest, ABlowInsideItsCylinderHurtsIt) {
+    character_.inside = true;
+    EXPECT_EQ(strike(), 1);
+    EXPECT_TRUE(common::isSameVector(character_.tested_at, {.x = 1.0F, .y = 2.0F, .z = 0.0F}));
+    EXPECT_EQ(character_.tested_with, 0.5F);
+    EXPECT_EQ(character_.hurt_by, &damage_);
+    EXPECT_EQ(damage_.damage_amount, 10.0F);
+}
+
+TEST_F(CCharacterBlowTest, ABlowThatMissesDoesNoDamage) {
+    EXPECT_EQ(strike(), 0);
+    EXPECT_EQ(character_.hurt_by, nullptr);
+    EXPECT_EQ(damage_.damage_amount, 0.0F);
 }
 
 // A character's motions, one state each, with a dying one, a dead one and their look-alikes.

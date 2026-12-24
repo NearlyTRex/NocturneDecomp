@@ -1880,7 +1880,7 @@ joined_r0x0055c026:
                                                     local_114 = g_ScriptEventsEnabled;
                                                     if (0.0 <= this_ptr->cmd_timer) {
                                                       iVar8 = (*(((pCVar17->base).vtable._uc)->_uc).
-                                                                hasDoorTarget)(pCVar17);
+                                                                hasNoDoorTarget)(pCVar17);
                                                       if (iVar8 != 0) {
                                                         local_114 = 1;
                                                       }

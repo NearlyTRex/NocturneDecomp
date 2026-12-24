@@ -1,6 +1,7 @@
 #include "shape/edittool/strlist.h"
 
 #include "common/error/error.h"
+#include "common/sort/watcomqsort.h"
 #include "common/text/ascii.h"
 #include "common/text/path.h"
 #include "engine/dosio/filefinder.h"
@@ -12,6 +13,7 @@
 #include <cstddef>
 #include <format>
 #include <iterator>
+#include <span>
 
 namespace nocturne::shape {
 namespace {
@@ -25,8 +27,8 @@ struct SFileMatch {
 };
 
 // nocedit 0x004a2ee0
-bool qsortByString(const std::string &a, const std::string &b) {
-    return common::compareIgnoringAsciiCase(a, b) < 0;
+int qsortByString(const std::string &a, const std::string &b) {
+    return common::compareIgnoringAsciiCase(a, b);
 }
 
 std::string getSearchPattern(std::string_view directory_path, std::string_view file_pattern) {
@@ -116,18 +118,21 @@ void CStrList::remove(int start_index, int end_index) {
                    std::next(strings_.begin(), end_index + 1));
 }
 
-// unverified: the order left among strings equal ignoring case, which the original's Watcom
-//   _qsort decides, by running its _qsort on such a list in the machine-code oracle
+// Strings equal ignoring case end in the order the original's qsort of 4-byte string pointers
+// left them.
 // nocedit 0x004a2f00
 void CStrList::sort(int start_index, int end_index) {
+    constexpr std::size_t kOriginalStringPointerSize = 4;
     if (start_index >= end_index) {
         return;
     }
     if (start_index < 0 || end_index >= getItemCount()) {
         common::displayErrorAndQuit("CStrList::sort - invalid range!");
     }
-    std::sort(std::next(strings_.begin(), start_index), std::next(strings_.begin(), end_index + 1),
-              qsortByString);
+    common::watcomQsort(
+        std::span(strings_).subspan(static_cast<std::size_t>(start_index),
+                                    static_cast<std::size_t>(end_index - start_index) + 1),
+        kOriginalStringPointerSize, qsortByString);
 }
 
 // nocedit 0x004a31f0

@@ -62,6 +62,8 @@ private:
     void fightNear(const common::CVector3f &to_target);
     void keepNearLeader(CHero &leader, float delta_time);
     // Whether she goes on to move: not lying dead.
+    // On a walk she is given: standing, walking or running as it goes, standing with no way.
+    void walkAsScripted();
     [[nodiscard]] bool chooseMove(float turn_speed);
     void moveByControls(float turn_speed);
     void moveForFrame(float delta_time);

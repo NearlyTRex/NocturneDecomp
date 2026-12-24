@@ -23,11 +23,16 @@ namespace nocturne::core {
 // which createHeros never asks for.
 // deferred: giving a newly built player hero the weapon its class attacks with, by hero type: the
 //   Colonel's pistol, an empty slot for Haystack and Ice Pick, and Scat's network pistol (the
-//   decomp's hero_weapon.h nocturne_hero_default_weapon), with the weapon classes
+//   decomp's hero_weapon.h nocturne_hero_default_weapon, NOCTURNE_AUTHENTIC_HERO_WEAPON), with the
+//   weapon classes
 // deferred: putting every hero's shoves, grab hold, Gabriella's throw, switch, pump, mask, ladder
 //   and held presses, Moloch's attacks and the Colonel's aim back at rest as the first hero is
-//   built (the decomp's hero_*_reset calls), with CColonel::process, CGabriella::process,
-//   CHero::tryInteract for Moloch's attacks, and the grab escape and shoves in CHero
+//   built (the decomp's hero_*_reset calls, NOCTURNE_AUTHENTIC_HERO_ACTIONS), with
+//   CColonel::process, CGabriella::process, CHero::tryInteract for Moloch's attacks, and the grab
+//   escape and shoves in CHero
+// deferred: a network game's session and respawn placeholder reset as the first hero is built,
+//   and a later hero with no placeholder of its own made at the first one's (the decomp's
+//   NOCTURNE_AUTHENTIC_NETPLAY), with CNetGame's sessions and respawns
 // nocedit 0x00524920
 // bw2 0x004fcf70
 bool CDemonMission::createOneHero(std::size_t index, EHeroType hero_type,
@@ -65,8 +70,8 @@ bool CDemonMission::createOneHero(std::size_t index, EHeroType hero_type,
 // deferred: giving the hero the game's aim mode, with the hero's aiming
 // deferred: rebuilding the set's actor lists after, with the set's per-frame readers
 // deferred: reviving a hero carried into the next mission: its most hit points back, a
-//   destroying death undone and STAND forced (the decomp's hero_death.h nocturne_hero_revive),
-//   with CCharacter::getDeathState
+//   destroying death undone and STAND forced (the decomp's hero_death.h nocturne_hero_revive,
+//   under NOCTURNE_AUTHENTIC_NETPLAY), with CCharacter::getDeathState
 // nocedit 0x00524a80
 // bw1 0x0051c0a0
 // bw2 0x004fd0e0

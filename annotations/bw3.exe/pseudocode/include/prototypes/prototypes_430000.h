@@ -58,7 +58,7 @@ int __cdecl core_charactr_cpp_CCharacter_isInvulnerable_FUN_00431650(CCharacter 
 int __cdecl core_charactr_cpp_CCharacter_processWalking_FUN_00431660(CCharacter *this_ptr,float delta_time);
 void __cdecl core_charactr_cpp_CCharacter_setDoorTarget_FUN_00431970(CCharacter *this_ptr,CDoor *door_target);
 void __cdecl core_charactr_cpp_CCharacter_clearDoorTarget_FUN_00431980(CCharacter *this_ptr);
-int __cdecl core_charactr_cpp_CCharacter_hasDoorTarget_FUN_004319b0(CCharacter *this_ptr);
+int __cdecl core_charactr_cpp_CCharacter_hasNoDoorTarget_FUN_004319b0(CCharacter *this_ptr);
 void __cdecl core_charactr_cpp_CCharacter_pickupObjectNow_FUN_004319d0(CCharacter *this_ptr,int hand_index,CDemonActor *object,float blend_time,CMatrix3x4f *carry_offset);
 void __cdecl core_charactr_cpp_CCharacter_computePickup_FUN_00431ab0(CCharacter *this_ptr,int hand_index,float blend_time,CMatrix3x4f *carry_offset);
 void __cdecl core_charactr_cpp_CCharacter_dropCarriedObject_FUN_00431c40(CCharacter *this_ptr,int hand_index,CVector3f *drop_direction);

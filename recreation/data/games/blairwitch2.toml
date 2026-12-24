@@ -280,6 +280,21 @@ stats_after_credits = true
 [features.flame]
 torch_sound = "torch.wav"
 
+# A shot's and a put-out flame's smoke starts solid
+[features.smoke]
+opacity = 0xffff
+
+# Bullets leave holes in walls, not in floors or ceilings, half see-through
+[features.bullet_holes]
+on_level_ground = false
+opacity = 0x8000
+tinted_by_backdrop = false
+
+# Those who don't bleed red bleed a pale violet; a splat is half see-through
+[features.blood]
+ichor_colour = [0x9000, 0x9a80, 0xb100]
+splat_opacity = 0x8000
+
 # ==================================================================================================
 # weapons: each weapon a hero holds, by the missions or the cheats, by its class and model. The
 # language's itemlist.txt names and describes a model it has a row for, as it has for all of
@@ -287,6 +302,14 @@ torch_sound = "torch.wav"
 # ==================================================================================================
 
 # The revolver names the rounds it loads
+# What a pistol's shots do, whichever model; they take off no limbs
+[[weapons.weapon]]
+id = "pistols"
+class = "CGun"
+damage_min = 25
+damage_max = 35
+dismember_chance = 0
+
 [[weapons.weapon]]
 id = "revolver"
 class = "CGun"

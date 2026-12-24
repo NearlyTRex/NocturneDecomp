@@ -11,6 +11,7 @@
 #include "core/charactr/healthbarmode.h"
 #include "core/enemy/enemy.h"
 #include "core/game/game.h"
+#include "core/gun/gun.h"
 #include "core/hero/herocontroltype.h"
 #include "core/hero/herotask.h"
 #include "core/mobster/mobster.h"
@@ -21,7 +22,10 @@
 #include <array>
 #include <cstddef>
 #include <format>
+#include <memory>
 #include <string>
+#include <string_view>
+#include <utility>
 
 namespace nocturne::core {
 
@@ -56,6 +60,9 @@ constexpr CCharacter::SDetectionRange kHeroDetectionRange{.min = 1e6F, .max = 1e
 constexpr float kNoEnemyDistance = 9999.9F;
 constexpr std::size_t kMaxTargetPoints = 10;
 constexpr double kHeightWeight = 2.0;
+// The gun every hero starts with.
+constexpr std::string_view kDefaultWeaponName = "Your_weapon";
+constexpr int kDefaultWeaponRounds = 100;
 
 } // namespace
 
@@ -63,10 +70,8 @@ constexpr double kHeightWeight = 2.0;
 constinit const CDemonActorType CHero::kType =
     makeActorType("CHero", &CCharacter::kType, nullptr, kVersion);
 
-// deferred: the path map and input, the inventory's owner, and the defaults the constructor gives
-//   invincibility, aiming, nearby actor, target and flame fields, with the
-//   steps that read them
-// deferred: creating the default weapon, with the weapon classes
+// deferred: the path map and input, and the defaults the constructor gives aiming, nearby actor,
+//   target and flame fields, with the steps that read them
 // deferred: a hero breaking out of a non-scripted grab after 1.5 s held, steered through STAND
 //   into GETGRABBED, then ESCAPEGRAB or PUSHOFF, released once neither is blended in, with fire
 //   consumed while held (the decomp's hero_grab.h nocturne_hero_grab_escape), with
@@ -79,10 +84,6 @@ constinit const CDemonActorType CHero::kType =
 //   ticking (the decomp's hero_items.h nocturne_hero_items_process), with CColonel::process,
 //   CGabriella::process, CHaystack::process, CIcePick::process, CMoloch::process,
 //   CScat::process and CSvetlana::process
-// deferred: a killing blow spending a health item when autoUseHealth is set, and every hit
-//   restarting the health bar's timer (the decomp's nocturne_hero_items_damage_taken), with
-//   CColonel::processDamage, CGabriella::processDamage, CHaystack::processDamage,
-//   CIcePick::processDamage, CScat::processDamage and CSvetlana::processDamage
 // deferred: a player hero at zero hit points that reads alive and no longer wants DIE or DEAD
 //   jumped into DIE (the decomp's hero_death.h nocturne_hero_check_death), with
 //   CColonel::process, CGabriella::process, CHaystack::process, CIcePick::process,
@@ -106,24 +107,82 @@ constinit const CDemonActorType CHero::kType =
 //   on with the weapon away, and off with a click on holstering (the decomp's gun_flashlight.h),
 //   with CNetGame::applySimFrameHistory
 // The inventory starts in the description view where the game's [hud.inventory] says, as BW1's
-// and BW3's constructors set it.
+// and BW3's constructors set it. It carries what it takes, and starts with its own gun.
 // nocedit 0x004f2340
 CHero::CHero(CActor &classes)
     : CCharacter(classes), classes_(classes), path_map_(classes.getPathMaps()),
-      inventory_(classes.getGame().getContent().inventory_detail_view.value_or(false)) {
+      inventory_(classes.getGame().getContent().inventory_detail_view.value_or(false), this) {
     setHealthBarMode(EHealthBarMode::kWhenHurt);
     setCollisionCylinder(kHeroCylinder);
     setGroundProbeRadius(kHeroGroundProbeRadius);
     setDetectionRange(kHeroDetectionRange);
+    CHero::createDefaultWeapon();
+}
+
+// A pistol named Your_weapon with 100 rounds, in an emptied inventory, and held. The original
+// made it by class name, and asked addItem to say what was found, which it says only to the
+// local hero; a hero being made isn't him yet.
+// deferred: BW2's and BW3's, which give none, the inventory only emptied, with BW2's and BW3's
+//   heroes
+// nocedit 0x004f2a30
+// nocturne 0x004b4dd0
+// bw1 0x004eafd0
+void CHero::createDefaultWeapon() {
+    inventory_.initialize(classes_);
+    auto gun = std::make_unique<CGun>(classes_);
+    CGun &weapon = *gun;
+    weapon.setActorName(kDefaultWeaponName);
+    static_cast<void>(inventory_.addItem(std::move(gun), false));
+    inventory_.selectWeapon(nullptr, CInventory::kAnyWeaponGroup, 1);
+    weapon.setAmmoCount(kDefaultWeaponRounds);
 }
 
 // The model is found before the character is set up, and so found twice.
-// deferred: no invincibility left, with CHero::kill and the heroes' process
 // nocedit 0x004f2540
 void CHero::setup() {
     getModel().preCache();
     CCharacter::setup();
+    invincibility_timer_ = 0.0F;
     inventory_.setupItems();
+}
+
+// A hero is met as every actor is, but not while invincible.
+// deferred: nor in god mode, with the god mode cheat
+// nocedit 0x004f2580
+// nocturne 0x004b4910
+// bw1 0x004eaa70
+// bw2 0x004ce500
+// bw3 0x004d2720
+int CHero::testCylinderCollision(SCollisionReturnInfo *collision_info, float tolerance) {
+    return isInvincible() ? 0 : CDemonActor::testCylinderCollision(collision_info, tolerance);
+}
+
+// deferred: nor in god mode, with the god mode cheat
+// nocedit 0x004f25c0
+// nocturne 0x004b4950
+// bw1 0x004eaab0
+// bw2 0x004ce540
+// bw3 0x004d2760
+int CHero::testLineIntersection(common::CVector3f *line_start, common::CVector3f *line_end,
+                                common::CVector3f *out_intersection_point) {
+    return isInvincible()
+               ? 0
+               : CDemonActor::testLineIntersection(line_start, line_end, out_intersection_point);
+}
+
+// deferred: BW2's hero, whom one kind of its enemies can't have, with CBasicEnemy
+// deferred: BW3's hero, whom its bugs can't have, with BW3's bugs
+// nocedit 0x004f2880
+// nocturne 0x004b4c10
+// bw1 0x004ead90
+// bw2 0x004ce9d0
+// bw3 0x004d2a80
+int CHero::isGrabbable(CDemonActor * /*grabber*/) {
+    return 1;
+}
+
+void CHero::clearLadderToClimb() {
+    ladder_to_climb_ = nullptr;
 }
 
 void CHero::clearObjectToPickUp() {
@@ -230,6 +289,10 @@ void CHero::archiveInteractionTargets(CActorArchive &actor_archive) {
 
 CInventory &CHero::getInventory() {
     return inventory_;
+}
+
+bool CHero::isFlashlightOn() const {
+    return false;
 }
 
 SPlayerInput &CHero::getPlayerInput() {
@@ -350,6 +413,16 @@ CEnemy *CHero::closestEnemy(float *out_distance) {
         *out_distance = common::CExtendedFloat(*out_distance).sqrt().toFloat();
     }
     return closest;
+}
+
+// To the shots of others' guns, which stop at a hero.
+// nocedit 0x004f28a0
+// nocturne 0x004b4c30
+// bw1 0x004eadb0
+// bw2 0x004cea10
+// bw3 0x004d2ab0
+int CHero::isInvulnerable() {
+    return 1;
 }
 
 EGasMaskState CHero::getGasMaskState() const {

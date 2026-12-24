@@ -8,12 +8,14 @@
 #include "core/baron/baronweapon.h"
 #include "core/barrier/barrier.h"
 #include "core/battery/battery.h"
+#include "core/bodypart/bodypart.h"
 #include "core/boxactor/boxactor.h"
 #include "core/charactr/character.h"
 #include "core/colonel/colonel.h"
 #include "core/door/door.h"
 #include "core/enemy/enemy.h"
 #include "core/flame/flame.h"
+#include "core/flies/flies.h"
 #include "core/gabriela/gabriella.h"
 #include "core/ghoul/ghoul.h"
 #include "core/gun/gun.h"
@@ -57,7 +59,7 @@ constexpr int kUnlistedVersion = 1;
 // one place, and each port adds its own.
 // nocedit 0x00408320
 void CActor::registerActorClasses() {
-    static constexpr std::array<const CDemonActorType *, 36> kTypes = {
+    static constexpr std::array<const CDemonActorType *, 38> kTypes = {
         &CDemonActor::kType,
         &CCharacter::kType,
         &CHero::kType,
@@ -94,6 +96,8 @@ void CActor::registerActorClasses() {
         &CFlame::kType,
         &CLightGun::kType,
         &CBattery::kType,
+        &CFlies::kType,
+        &CBodyPart::kType,
     };
     for (const CDemonActorType *type : kTypes) {
         registerActorClass(*type);

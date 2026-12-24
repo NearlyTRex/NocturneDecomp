@@ -23,14 +23,6 @@ void CBaron::process(float /*delta_time*/) {
     notPorted("process");
 }
 
-int CBaron::isGrabbable(CDemonActor * /*grabber*/) {
-    notPorted("isGrabbable");
-}
-
-void CBaron::processDamage(SDamageInfo * /*damage_info*/) {
-    notPorted("processDamage");
-}
-
 void CBaron::drawWeapon(int /*drawn*/) {
     notPorted("drawWeapon");
 }

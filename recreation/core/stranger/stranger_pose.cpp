@@ -1,6 +1,7 @@
 #include "common/error/error.h"
 #include "common/math/extendedfloat.h"
 #include "common/math/quaternion4f.h"
+#include "core/actor/actor.h"
 #include "core/actor/notported.h"
 #include "core/charactr/deathstate.h"
 #include "core/cloth/cloth.h"
@@ -9,6 +10,7 @@
 #include "core/skeleton/deformablemodelinstance.h"
 #include "core/skeleton/pose.h"
 #include "core/stranger/stranger.h"
+#include "core/stranger/stranger_functions.h"
 #include "core/stranger/strangerstates.h"
 #include "core/xform/xform.h"
 
@@ -29,6 +31,21 @@ using stranger::kStandPose;
 
 // A layer action blended by no more than this is left off, as a double.
 constexpr double kLeastLayerBlend = 0.0001;
+// An arm turned to its side, as the original's float holds a quarter turn.
+constexpr float kQuarterTurn = 1.5707964F;
+// How far toward its side an aimed upper arm turns from its parent.
+constexpr float kUpperArmTowardSide = 0.95F;
+constexpr common::CQuaternion4f kNoTurn{.w = 1.0F, .x = 0.0F, .y = 0.0F, .z = 0.0F};
+// His upper body's share of a turn at its bone, and at the bone one below.
+constexpr float kAtTheBoneShare = 0.4F;
+constexpr float kOneBelowShare = 0.7F;
+// His pistols' pitch leans his spine past these, by its share of the way on to their limits, up
+// to kMostLean of the way.
+constexpr float kLeanDownFrom = -0.3490658F;
+constexpr float kLeanDownTo = -1.047198F;
+constexpr float kLeanUpFrom = 0.2617994F;
+constexpr float kLeanUpTo = 1.22173F;
+constexpr float kMostLean = 0.6F;
 // The states he turns toward what he reaches for in: picking up and putting down at his waist, a
 // crate, and pulling a lever.
 constexpr auto kReachingStates = std::to_array(
@@ -90,11 +107,15 @@ bool inSpan(std::span<const SLayerSpan> spans, int layer_action, float through) 
 
 } // namespace
 
-// deferred: his turn on the spot blended into his pose, with CStranger::updateTurnBlending and
-//   CStranger::extractTurnPose
+// deferred: his turn on the spot blended into his pose (blendWithPoseData), with
+//   CStranger::updateTurnBlending and CStranger::extractTurnPose
 // deferred: his head pitched to his right arm's aim while the goggles are on (the decomp's
-//   GOGGLE_LOOK: always, where the original did only with his guns drawn and a weapon), with the
-//   goggles
+//   NOCTURNE_AUTHENTIC_GOGGLE_LOOK: always, where the original did only with his guns drawn and a
+//   weapon), with the goggles
+// deferred: his body turned toward what he reaches for while picking up, putting down or pulling
+//   a lever (applyRotationToHierarchy), toward the lever's handle (CLever::getHandlePosition) and
+//   by the carried object's height (getCarriedObjectVerticalOffset), with CLever and the code
+//   that carries, his pose quitting in those states until then
 // deferred: draw_holsters2aimPistols blended into his upper body by the share he looks toward a
 //   nearby actor, with CHero::tryApproachNearbyActor
 // deferred: BW1 and BW2's, which are longer, with a read of their bodies
@@ -115,8 +136,15 @@ void CStranger::updateProceduralAnimation() {
 // he has to go, and a share of being grabbed, hurt, dying or dead takes as much away; summed at
 // the x87's precision. A NaN blend is left off. Over his spine1 and the bones below it. Reaching
 // his holsters, his hands turn with his forearms as far as he is through it.
+// Drawing his pistols his spine leans to their pitch and his arms turn to their aims, his hands
+// with his forearms. Aiming another
+// weapon his upper body turns to his right arm's aim, less as he is at his coat's pocket. With
+// his tommy gun aimed, a shot this frame plays its recoil from a random place.
 // An index past his last is fatal.
 // deferred: BW1 and BW2's, which have more layer actions, with a read of their bodies
+// deferred: the quit's pose holding a crate, its weight by his motion's marker
+//   (frameToMarkerPosition) and his arms turned round its width (applyRotationToHierarchy), with
+//   the code that carries
 // nocedit 0x005bfb60
 // nocturne 0x00539b10
 // bw1 0x0058a360
@@ -149,26 +177,137 @@ void CStranger::makeDrawDecision() {
     if (index == stranger::kTakeUpLayerAction) {
         quitNotPorted("CStranger", "holding a crate");
     }
-    if (index == stranger::kHolstersToAimPistolsLayerAction) {
-        quitNotPorted("CStranger", "applyArmAimRotation");
-    }
-    if (std::ranges::contains(kAimingLayerActions, index)) {
-        quitNotPorted("CStranger", "turning his upper body to his aim");
-    }
     CDeformableModelInstance &model = getModel();
-    const int motion = model.getMotionList()->findMotionIndex(action.motion_name, true);
-    model.blendMotion(motion, model.markerPositionToFrame(motion, through), weight, bones_.spine1,
-                      blendWeightCallback);
+    int motion = model.getMotionList()->findMotionIndex(action.motion_name, true);
+    float frame = model.markerPositionToFrame(motion, through);
+    if (index == stranger::kCoatPocketToAimTommyLayerAction && through >= 1.0F && fired_) {
+        motion = model.getMotionList()->findMotionIndex(
+            getLayerAction(stranger::kTommyRecoilLayerAction).motion_name, true);
+        frame = model.markerPositionToFrame(motion, classes_.getRandomFloatFromRange(0.0F, 1.0F));
+    }
+    model.blendMotion(motion, frame, weight, bones_.spine1, blendWeightCallback);
+    const auto rotationOf = [&model](int bone) {
+        return model.getPose().pose_data.bone_rotations.at(static_cast<std::size_t>(bone));
+    };
     if (index == stranger::kStandToHolstersLayerAction) {
-        const auto turnWithForearm = [&model, through](int hand, int forearm) {
-            const auto &rotations = model.getPose().pose_data.bone_rotations;
-            model.setBoneRotation(
-                hand, slerpQuaternion(rotations.at(static_cast<std::size_t>(hand)),
-                                      rotations.at(static_cast<std::size_t>(forearm)), through));
+        const auto turnWithForearm = [&](int hand, int forearm) {
+            model.setBoneRotation(hand,
+                                  slerpQuaternion(rotationOf(hand), rotationOf(forearm), through));
         };
         turnWithForearm(bones_.bones.right_hand, bones_.bones.right_forearm);
         turnWithForearm(bones_.bones.left_hand, bones_.bones.left_forearm);
     }
+    if (index == stranger::kHolstersToAimPistolsLayerAction) {
+        leanToPistolsPitch(weight);
+        applyArmAimRotation(EArmSide::kLeft);
+        applyArmAimRotation(EArmSide::kRight);
+        model.setBoneRotation(bones_.bones.right_hand, rotationOf(bones_.bones.right_forearm));
+        model.setBoneRotation(bones_.bones.left_hand, rotationOf(bones_.bones.left_forearm));
+    }
+    if (std::ranges::contains(kAimingLayerActions, index)) {
+        const float turned =
+            ((CExtendedFloat(1.0) -
+              CExtendedFloat(getLayerActionBlendWeight(stranger::kCoatPocketPose))) *
+             CExtendedFloat(weight))
+                .toFloat();
+        model.applyRotationToHierarchy(quaternionFromAngleX(right_arm_aim_.target_pitch), turned,
+                                       bones_.spine1, stranger::blendWeightCallback);
+        model.applyRotationToHierarchy(quaternionFromAngleY(right_arm_aim_.target_yaw), turned,
+                                       bones_.spine1, stranger::blendWeightCallback);
+    }
+}
+
+// Part of makeDrawDecision in the original: by his pistols' mean pitch, less as he is at his
+// coat's pocket, summed at the x87's precision. Whether the mean is below 0 is asked of it before
+// it is stored as a float, the rest of the stored float, as the original's code does; the
+// decomp's double bounds above are floats there.
+void CStranger::leanToPistolsPitch(float weight) {
+    const CExtendedFloat mean =
+        (CExtendedFloat(right_arm_aim_.target_pitch) + CExtendedFloat(left_arm_aim_.target_pitch)) *
+        CExtendedFloat(0.5);
+    const float pitch = mean.toFloat();
+    float lean = 0.0F;
+    if (mean < CExtendedFloat(0.0)) {
+        lean = ((CExtendedFloat(pitch) - CExtendedFloat(kLeanDownFrom)) /
+                (CExtendedFloat(kLeanDownTo) - CExtendedFloat(kLeanDownFrom)) *
+                CExtendedFloat(kMostLean))
+                   .toFloat();
+    }
+    if (pitch > 0.0F) {
+        lean =
+            ((CExtendedFloat(pitch) - CExtendedFloat(kLeanUpFrom)) /
+             (CExtendedFloat(kLeanUpTo) - CExtendedFloat(kLeanUpFrom)) * CExtendedFloat(kMostLean))
+                .toFloat();
+    }
+    const CExtendedFloat leaned =
+        (CExtendedFloat(1.0) -
+         CExtendedFloat(getLayerActionBlendWeight(stranger::kCoatPocketPose))) *
+        CExtendedFloat(weight) * CExtendedFloat(lean);
+    if (leaned > CExtendedFloat(0.0)) {
+        getModel().applyRotationToHierarchy(quaternionFromAngleX(pitch), leaned.toFloat(),
+                                            bones_.spine1, stranger::blendWeightCallback);
+    }
+}
+
+// The weight, as far through the draw as he is, less the kickback's share of it, is summed at
+// the x87's precision. His upper arm turns to its aim from nineteen twentieths of the way
+// toward his side, his forearm from all the way and on round to point ahead.
+// deferred: his upper arm raised by his gun's recoil (arm_recoil_blend), with
+//   CStranger::updateArmRecoilBlend, which raises it
+// nocedit 0x005c02b0
+// nocturne 0x0053a260
+// bw1 0x0058aab0
+// bw2 0x00567fd0
+void CStranger::applyArmAimRotation(EArmSide side) {
+    const bool left = side == EArmSide::kLeft;
+    const int upper_arm = left ? bones_.bones.left_upper_arm : bones_.bones.right_upper_arm;
+    const int forearm = left ? bones_.bones.left_forearm : bones_.bones.right_forearm;
+    const float quarter_turn = left ? kQuarterTurn : -kQuarterTurn;
+    const SArmAim &aim = left ? left_arm_aim_ : right_arm_aim_;
+    const common::CQuaternion4f to_side = quaternionFromAngleY(quarter_turn);
+    const common::CQuaternion4f ahead = quaternionFromAngleZ(quarter_turn);
+    const CExtendedFloat through(getLayerActionT());
+    const float weight =
+        ((CExtendedFloat(1.0) -
+          ((CExtendedFloat(1.0) - CExtendedFloat(aim.kickback_factor)) * through)) *
+         through)
+            .toFloat();
+    if (!(weight > 0.0F)) {
+        return;
+    }
+    CDeformableModelInstance &model = getModel();
+    const SLayerAction &action = getLayerAction(getLayerActionIndex());
+    const int motion = model.getMotionList()->findMotionIndex(action.motion_name, true);
+    model.blendMotion(motion, model.markerPositionToFrame(motion, getLayerActionT()), weight,
+                      upper_arm, blendWeightCallback);
+    const common::CQuaternion4f turn = multiplyQuaternion(quaternionFromAngleX(aim.target_pitch),
+                                                          quaternionFromAngleY(aim.target_yaw));
+    const common::CQuaternion4f nearly_to_side =
+        slerpQuaternion(kNoTurn, to_side, kUpperArmTowardSide);
+    const auto upper = static_cast<std::size_t>(upper_arm);
+    model.setBoneRotation(upper_arm,
+                          slerpQuaternion(model.getPose().pose_data.bone_rotations.at(upper),
+                                          multiplyQuaternion(nearly_to_side, turn), weight));
+    model.blendBoneRotations(multiplyQuaternion(multiplyQuaternion(to_side, ahead), turn), weight,
+                             forearm, blendWeightCallback);
+}
+
+// nocedit 0x005baee0
+// nocturne 0x00534e90
+// bw1 0x00585040
+// bw2 0x005625c0
+float stranger::blendWeightCallback(int /*current_bone_index*/, int /*target_bone_index*/,
+                                    float blend_weight, int hierarchy_distance,
+                                    CDeformableModelInstance & /*instance*/) {
+    if (hierarchy_distance <= 0) {
+        return static_cast<float>(static_cast<double>(blend_weight) *
+                                  static_cast<double>(kAtTheBoneShare));
+    }
+    if (hierarchy_distance == 1) {
+        return static_cast<float>(static_cast<double>(blend_weight) *
+                                  static_cast<double>(kOneBelowShare));
+    }
+    return blend_weight;
 }
 
 // Only his first cloth, his coat, and only while he isn't dead. The pocket's points are held or

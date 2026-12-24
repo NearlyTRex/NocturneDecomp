@@ -20,12 +20,14 @@
 namespace nocturne::core {
 
 // What a script reads its files with, reports a bad file through, finds the actors its commands
-// name in, checks and evaluates its conditions and event commands with, finds and changes the
-// set's lights and cameras in, and begins the game's iris fades under the scene camera with.
+// name in, draws random numbers from, checks and evaluates its conditions and event commands
+// with, finds and changes the set's lights and cameras in, and begins the game's iris fades
+// under the scene camera with.
 struct SScriptOwners {
     const engine::CDosIo &dosio;
     shape::CEditorTools &editor_tools;
     CDemonMission &mission;
+    CActor &actor;
     CEventList &events;
     CDemonSet &set;
     CSound &sound;
@@ -118,7 +120,9 @@ public:
     // initSection, then goes back to where the script was. A command that fails is fatal, as is
     // an initSection without its end or one that runs 10000 steps.
     void executeInitSection();
-    void setSpeaker(CDemonActor *actor);
+    // The speaker's line cut off, its caption with it, when the actor is the speaker. A null
+    // actor stands for no speaker, so it cuts off a caption no one says.
+    void setSpeaker(const CDemonActor *actor);
     // The line said cut off.
     void resetDialogState();
     // The script run from its skip label until the letterbox is down or the mission ends, a
@@ -136,11 +140,16 @@ public:
     [[nodiscard]] std::span<const SDialogEntry> getDialogEntries() const;
     // The actor the cameras follow; null for none.
     [[nodiscard]] CDemonActor *getFocusActor() const;
+    // The actor the cameras follow from now, noted as a change unless it already was.
+    void setFocusActor(CDemonActor &actor);
     // Set by end and gtfo; the play loop ends the session on it.
     [[nodiscard]] bool isMissionEnded() const;
     // Whether the focus changed since the last take, which clears it; the virtual director then
     // chooses again.
     [[nodiscard]] bool takeFocusActorChanged();
+    // Whether a command in the frame's run took the heroes' controls, which clears it; the play
+    // loop then lets go of their input and centres the pointer.
+    [[nodiscard]] bool takeInputTaken();
 
 private:
     using SStatement = SScriptStatement;
@@ -164,9 +173,25 @@ private:
     void addDialogEntry(std::string_view name, std::string_view speaker, std::string_view text,
                         std::string_view filename);
     [[nodiscard]] const SDialogEntry *findDialogEntry(std::string_view path) const;
-    [[nodiscard]] CommandResult startDialogLine(std::string_view speaker,
-                                                std::string_view sound_name,
-                                                std::string_view dialog_text) const;
+    // The line's length in seconds, or the speaker's error.
+    using LineResult = std::expected<float, std::string>;
+    [[nodiscard]] LineResult startDialogLine(std::string_view speaker, std::string_view sound_name,
+                                             std::string_view dialog_text);
+    // Unless the focus is locked, the cameras follow the speaker, or no one when there is none.
+    void followSpeaker();
+    // A line as the say commands give it: who says it, its sound, and its caption.
+    struct SDialogLine {
+        std::string speaker;
+        std::string sound;
+        std::string text;
+    };
+    using DialogLineResult = std::expected<SDialogLine, std::string>;
+    [[nodiscard]] static DialogLineResult parseSay(SScriptStatement &statement);
+    [[nodiscard]] DialogLineResult parseDbSay(SScriptStatement &statement) const;
+    // Running, the script holds on the line until it is over, then lets its speaker go.
+    [[nodiscard]] CommandResult say(SScriptStatement &statement, const DialogLineResult &line);
+    // The line started, the script going on past it.
+    [[nodiscard]] CommandResult startSaying(const DialogLineResult &line);
 
     // A step: what it leaves the script to do, or its error.
     using StepResult = std::expected<EScriptStepEnd, std::string>;
@@ -182,6 +207,8 @@ private:
     static constexpr float kStepSeconds = 0.25F;
     // Given the seconds the step may wait through, which the commands that wait take from.
     [[nodiscard]] StepResult step(float &time_remaining);
+    // process's steps.
+    void runFrame();
     // A wait of the seconds, its timer started now if none runs: whether it ends within the time
     // left, which it takes from.
     [[nodiscard]] bool processTimer(float delta_time, float &time_remaining);
@@ -189,9 +216,16 @@ private:
     [[nodiscard]] CommandResult stepCommand(SStatement &statement, std::string_view word);
     [[nodiscard]] CommandResult checkLabel(std::size_t index, const SStatement &statement) const;
     [[nodiscard]] std::optional<std::size_t> findLabelIndex(std::string_view label_name) const;
-    [[nodiscard]] std::optional<std::size_t> skipCommands(std::size_t start) const;
+    // From an if, an else on the top level ends the statement rather than being skipped with it.
+    [[nodiscard]] std::optional<std::size_t> skipCommands(std::size_t start, bool from_if) const;
     [[nodiscard]] static const SCommand *findCommand(std::string_view name);
+    static CommandResult checkIf(CScript &script, SStatement &statement);
     static CommandResult checkElse(CScript &script, SStatement &statement);
+    static CommandResult checkWaitFor(CScript &script, SStatement &statement);
+    static CommandResult checkAllowEnemyAttack(CScript &script, SStatement &statement);
+    static CommandResult checkAllowHeroControls(CScript &script, SStatement &statement);
+    static CommandResult checkAllowHeroDamage(CScript &script, SStatement &statement);
+    static CommandResult checkLockFocusActor(CScript &script, SStatement &statement);
     static CommandResult checkGoto(CScript &script, SStatement &statement);
     static CommandResult checkGosub(CScript &script, SStatement &statement);
     static CommandResult checkReturn(CScript &script, SStatement &statement);
@@ -213,7 +247,11 @@ private:
     static CommandResult checkLetterbox(CScript &script, SStatement &statement);
     static CommandResult checkWait(CScript &script, SStatement &statement);
     static CommandResult checkSay(CScript &script, SStatement &statement);
+    static CommandResult checkStartSay(CScript &script, SStatement &statement);
     static CommandResult checkDbSay(CScript &script, SStatement &statement);
+    static CommandResult checkDbStartSay(CScript &script, SStatement &statement);
+    static CommandResult checkSetSpeaker(CScript &script, SStatement &statement);
+    static CommandResult checkSetSayTimeOverride(CScript &script, SStatement &statement);
     static CommandResult checkDisplay(CScript &script, SStatement &statement);
     // A bar at full extension, as tall as the letterbox goes.
     [[nodiscard]] static int getFullLetterbox(const SScriptScreen &screen);
@@ -232,6 +270,14 @@ private:
     bool checks_suspended_ = false;
     // The line the subtitles show; empty for none.
     std::string current_message_;
+    // Who says the line; null for no one.
+    CCharacter *speaker_ = nullptr;
+    // The seconds the line a say holds on lasts, once it has started; none before.
+    std::optional<float> line_length_;
+    // How long each line lasts, as setSayTimeOverride set it; none to time it by its sound.
+    std::optional<float> say_time_override_;
+    // The sound of the last line started, which a dead speaker's frame kills.
+    std::uint32_t line_sound_ = 0;
     // How far the letterbox has slid in, from 0 to 1.
     float letterbox_extension_ = 0.0F;
     // The last letterbox the script set, which the bars keep as they slide out.
@@ -247,6 +293,10 @@ private:
     bool loop_warning_shown_ = false;
     // The focus changed since the play loop's director last took it.
     bool focus_actor_changed_ = false;
+    // Held on the focus as lockFocusActor set it.
+    bool focus_actor_locked_ = false;
+    // A command in the frame's run took the heroes' controls.
+    bool input_taken_ = false;
 };
 
 } // namespace nocturne::core

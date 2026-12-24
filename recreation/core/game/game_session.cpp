@@ -111,11 +111,14 @@ void CGame::setGameRes(const SGameSessionOwners &session) {
 }
 
 // The front end runs in its own mode (getFrontEndMode), where the original went back to
-// 640x480; the mode is set only when the screen isn't in it, or the game's depth isn't the front
-// end's. The editor tools take the menu's font, as the main menu does, where the original gave
-// them the theme font outside the editor, and BW3 another of its own. The original first called
-// reinitializeGraphicsSystem, which does nothing. The picture is the startup's, at its return
-// alpha: Nocturne's fangs, BW2's test_logo.
+// 640x480, as the enhanced front end's width has it (the decomp's NOCTURNE_AUTHENTIC_MENU); the
+// mode is set only when the screen isn't in it, or the game's depth isn't the front end's. The
+// editor tools take the menu's font, the player's Large or Small pick (the decomp's
+// NOCTURNE_AUTHENTIC_MENU_FONT), as the main menu does, where the original gave them the theme
+// font outside the editor, and BW3 another of its own. The picture is the startup's, at its
+// return alpha: Nocturne's fangs, BW2's test_logo.
+// dropped: reinitializeGraphicsSystem, which the original called first: with Direct3D on it made
+//   DirectDraw again and set the mode it had, which the platform layer's display needs no redo of
 // nocedit 0x004daed0
 // nocturne 0x0049d960
 // bw1 0x004cf530
@@ -139,29 +142,35 @@ void CGame::setScreenResolutionAndDisplayFangs(const SGameSessionOwners &session
     screen.swapBuffers();
 }
 
-// The console's build line is the enhanced game's version. The original also printed when
-// game.cpp was built, and the stack's address.
+// The console's build line is the enhanced game's version (the decomp's
+// NOCTURNE_AUTHENTIC_BUILD_STAMP). The original also printed when game.cpp was built, and the
+// stack's address.
 // deferred: the console's system memory, swap file and heap lines, with a platform memory report
 //   and CEditorTools::displayMemoryDiagnostics
 // deferred: clearing the camera view, pause, debug, cheat, subtitle, console, render mode,
 //   overlay bitmap, control block, goggles and flashlight flags, and the modal dialog, with
 //   processHotkeys, processFrame and CScript::step's allowHeroControls
 // A cinematic's skip is forgotten.
-// deferred: forgetting each hero's own light, the Baron's state and a helper's death (the decomp's
-//   hero_light, baron and helper_death resets), with CHero, CBaron and the helper's death hold
-// The decomp's autosave (AUTOSAVE): a session no save started, a chained mission's among them, is
-// autosaved half a second into play, and each cutscene half a second after its letterbox drops,
-// so the lines its script runs as it ends have run. The decomp watched the mission's name and
-// CGame::is_loading, which stays up for the missions a loaded one chains to, so those were never
-// autosaved.
+// deferred: forgetting each hero's own light, the Baron's state (the decomp's
+//   NOCTURNE_AUTHENTIC_NETPLAY) and a helper's death (NOCTURNE_AUTHENTIC_HELPER_DEATH), and a
+//   session a needed companion's death ended closing on the Game Over menu, with CHero, CBaron
+//   and the helper's death hold
+// The decomp's autosave (NOCTURNE_AUTHENTIC_AUTOSAVE): a session no save started, a chained
+// mission's among them, is autosaved half a second into play, and each cutscene half a second
+// after its letterbox drops, so the lines its script runs as it ends have run. The decomp watched
+// the mission's name and CGame::is_loading, which stays up for the missions a loaded one chains
+// to, so those were never autosaved. The autosave is the save list's autosave slot (the decomp's
+// NOCTURNE_AUTHENTIC_SAVE_SLOTS, and NOCTURNE_AUTHENTIC_MENU's Continue, which loads it).
+// Escape is not taken while the local hero is dead, and an open automap takes it first, in
+// takePauseMenu (the decomp's NOCTURNE_AUTHENTIC_DEATH_FADE_SKIP and NOCTURNE_AUTHENTIC_AUTOMAP).
 // Developer mode is on for a session with VELOCITY set, and off for any other.
-// A loaded save's master lights are set once the scene is.
-// deferred: starting the fire effects when no save's lights are waiting, with CFireEffect::init
+// A loaded save's master lights are set once the scene is; the fire effects start over when none
+// are waiting.
 // The original also cleared its one pick list; here each dialog makes its own.
 // The game is made active as a session starts, edit mode left, so the virtual director chooses the
 // first camera for the script's focus; the camera view the game keeps is for when it isn't.
-// deferred: the cheats the menu turned on (the decomp's nocturne_cheats_apply), with
-//   showCheatsMenu
+// deferred: the cheats the menu turned on (the decomp's nocturne_cheats_apply,
+//   NOCTURNE_AUTHENTIC_CHEAT_MENU), with showCheatsMenu
 // deferred: ending the session when a player gives up syncing, with CNetGame::syncPlayers' waits
 //   and the session's end
 // deferred: the network game's mode set to playing, with CNetGame::initializeNetworkToHost
@@ -182,14 +191,18 @@ void CGame::setScreenResolutionAndDisplayFangs(const SGameSessionOwners &session
 // deferred: BW1-3's director made to choose whenever no camera is shown, active or not, the
 //   focus marked changed past the cooldown (the original's 2), with a manifest key for BW1-3's
 //   director
-// deferred: the camera held while the goggles are on (the decomp's goggles_camera_hold), with
-//   processHotkeys' goggles
+// deferred: the camera held while the goggles are on (the decomp's goggles_camera_hold,
+//   NOCTURNE_AUTHENTIC_GOGGLES_CAMERA_HOLD), with processHotkeys' goggles
 // deferred: a client leaving a game whose host stopped answering or ended it (the decomp's
 //   NETPLAY), with CNetGame::initializeNetworkToJoin
-// The pause menu's Load game asks for a save, which the session ends for.
+// The pause menu's Load game asks for a save, which the session ends for. Its Options goes back
+// to the pause menu over the held scene, the editor font the menu's after it (the decomp's
+// NOCTURNE_AUTHENTIC_OPTIONS_RESUMES_GAME and NOCTURNE_AUTHENTIC_MENU_FONT, in
+// showPauseOptions).
 // deferred: the pause menu's Warps, greyed out under a letterbox (the decomp's CHEAT_MENU), with
 //   the warps menu
-// The pause menu holds the sound where it is (the decomp's PAUSE_SOUND), in place of the
+// The pause menu holds the sound where it is (the decomp's NOCTURNE_AUTHENTIC_PAUSE_SOUND), in
+// place of the
 // shipped shutdown and init, which lose a dialogue line and start the music again: Return, Save
 // or Options let the held sounds go after stopping the menu's own; Load, Warps, Skip cinematic
 // and Quit shut the sound down as they are picked, and it starts again as shipped. A held sound
@@ -219,8 +232,9 @@ void CGame::setScreenResolutionAndDisplayFangs(const SGameSessionOwners &session
 //   displayBitmap command and showFullscreenBitmap
 // A save asked for ends the session, with no Game Over menu after.
 // deferred: BW1's and BW3's NewSet event raised after a set change, with the set change's event
-// deferred: the host disconnecting after a death, and no Game Over menu in a network game (the
-//   decomp's NETPLAY), with CNetGame::initializeNetworkToHost and initializeNetworkToJoin
+// deferred: the host disconnecting after a death (CNetGame::disconnect), and no Game Over menu in
+//   a network game (the decomp's NOCTURNE_AUTHENTIC_NETPLAY), with
+//   CNetGame::initializeNetworkToHost and initializeNetworkToJoin
 // The enemies dead are counted as the session ends.
 // deferred: retail's force feedback stepped after the sound starts and stops, with
 //   CForceFeedback::processEvent
@@ -243,6 +257,7 @@ int CGame::runGameSession(const SGameSessionOwners &session) {
     is_processing = 0;
     time_scale_factor = 1.0F;
     skipping_cinematic = false;
+    hero_controls_blocked = false;
     game_active = true;
     camera_debug = false;
     console_enabled = false;
@@ -258,7 +273,7 @@ int CGame::runGameSession(const SGameSessionOwners &session) {
     // sets its own.
     session.flashlight.setMaxDistance(static_cast<float>(getFlashlightRange()));
     session.set.initScene();
-    restoreSavedLightStates(session.set);
+    restoreSavedLightStates(session);
     gamma = std::clamp(gamma, kMinGamma, kMaxGamma);
     session.set.setGamma(gamma);
     clearOverlay();
@@ -529,11 +544,12 @@ void CGame::showGameOverMenu(const SGameSessionOwners &session) {
     }
 }
 
-void CGame::restoreSavedLightStates(CDemonSet &set) {
+void CGame::restoreSavedLightStates(const SGameSessionOwners &session) {
     if (!saved_light_states_) {
+        session.fire.init();
         return;
     }
-    set.loadMasterLightStates(*saved_light_states_);
+    session.set.loadMasterLightStates(*saved_light_states_);
     saved_light_states_.reset();
 }
 

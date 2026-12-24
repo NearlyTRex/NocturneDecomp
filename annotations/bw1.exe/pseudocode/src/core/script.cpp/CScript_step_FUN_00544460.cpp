@@ -2157,7 +2157,7 @@ joined_r0x00546052:
                                                     local_164 = g_INT_01e810a8;
                                                     if (0.0 <= this_ptr->cmd_timer) {
                                                       iVar5 = (*(((pCVar10->base).vtable._uc)->_uc).
-                                                                hasDoorTarget)(pCVar10);
+                                                                hasNoDoorTarget)(pCVar10);
                                                       if (iVar5 != 0) {
                                                         local_160 = 1;
                                                       }

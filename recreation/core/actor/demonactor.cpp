@@ -1,15 +1,24 @@
 #include "core/actor/demonactor.h"
 
 #include "common/error/error.h"
+#include "common/math/extendedfloat.h"
 #include "common/text/ascii.h"
 #include "common/text/textscanner.h"
 #include "core/actor/actor.h"
 #include "core/actor/actor_functions.h"
 #include "core/actor/actorarchive.h"
 #include "core/actor/actorsounds.h"
+#include "core/actor/collisioninfo.h"
+#include "core/actor/collisiontype.h"
 #include "core/actor/demonactortype.h"
+#include "core/actor/meleeattacktypes.h"
 #include "core/actor/savetext.h"
 #include "core/box/boundingbox3d.h"
+#include "core/charactr/damageinfo.h"
+#include "core/charactr/damagetype.h"
+#include "core/fire/fireeffects.h"
+#include "core/flies/flies_functions.h"
+#include "core/gore/goreeffects.h"
 #include "core/path/pathmap.h"
 
 #include <format>
@@ -27,6 +36,15 @@ constexpr int kCreationVersion = 6;
 // The box of an actor with no shape of its own.
 constexpr float kDefaultHalfWidth = 4.0F;
 constexpr float kDefaultHeight = 8.0F;
+// In units along z: the lengths a slender actor held in the hand is swung or held out at.
+constexpr float kShortestHeldOut = 1.0F;
+constexpr float kShortestSwung = 2.0F;
+constexpr float kLongestSwung = 6.0F;
+// What a blow with an actor in the hand does: how likely it is to take a part off, and the drops
+// of blood by its damage.
+constexpr float kHeldActorDamage = 5.0F;
+constexpr float kHeldActorDismembers = 0.2F;
+constexpr float kHeldActorGore = 0.4F;
 
 struct STag {
     std::string class_name;
@@ -63,11 +81,14 @@ constinit const CDemonActorType CDemonActor::kType =
 // deferred: the defaults the constructor gives the orientation's matrix, and the rendering (but
 //   for the transparency) fields, with the steps that read them
 // deferred: the bloody trail's timer and colour, with CGore::findBloodTypeAtPosition
+// dropped: initTransformCache, SDrawnTransform's member initializers start drawn_transform_ at
+//   the origin with every pass due
 // nocedit 0x004088b0
 // bw1 0x004085c0
 // bw3 0x00408600
 CDemonActor::CDemonActor(const CActor &classes)
-    : sounds_(&classes.getSounds()), set_(&classes.getSet()) {}
+    : sounds_(&classes.getSounds()), fire_effects_(&classes.getFireEffects()),
+      gore_effects_(&classes.getGoreEffects()), set_(&classes.getSet()) {}
 
 CDemonActor::CDemonActor() = default;
 
@@ -125,7 +146,8 @@ std::uint32_t CDemonActor::playAmbientSoundWithDelay(char *sound_name, float del
 }
 
 // Its sounds stay where it last was instead of following what is freed: the decomp's
-// ACTOR_DELETE (actor_delete.h nocturne_actor_delete_unbind_sounds). The original also marked
+// ACTOR_DELETE (actor_delete.h nocturne_actor_delete_unbind_sounds). The bullet holes in it go
+// too, where the original's went on reading the freed actor's place. The original also marked
 // the actor freed, for the editor build's check of actor pointers.
 // nocedit 0x00408a30
 // bw1 0x00408730
@@ -134,6 +156,9 @@ std::uint32_t CDemonActor::playAmbientSoundWithDelay(char *sound_name, float del
 CDemonActor::~CDemonActor() {
     if (sounds_ != nullptr) {
         sounds_->unbindActorSounds(*this);
+    }
+    if (fire_effects_ != nullptr) {
+        fire_effects_->forgetActor(*this);
     }
 }
 
@@ -290,6 +315,19 @@ int CDemonActor::isInMotion() {
     return 0;
 }
 
+// None: an actor has points to aim at only as its class gives them. The editor build checked the
+// actor for corruption first (doCheckForInvalidPointers); retail doesn't.
+// nocedit 0x004098e0
+int CDemonActor::getTargetPoints(common::CVector3f * /*out_points_array*/) {
+    return 0;
+}
+
+// Only the classes a bullet marks, doors and platforms among them, say otherwise.
+// nocedit 0x004098a0
+int CDemonActor::allowBulletHoles() {
+    return 0;
+}
+
 // nocedit 0x0040c720
 // bw1 0x0040c5a0
 // bw2 0x0040c890
@@ -322,6 +360,32 @@ common::CVector3f *CDemonActor::worldToLocalPoint(common::CVector3f *output_loca
                                   .z = input_world_point->z - location_.position.z};
     *output_local_point = orientation_matrix_.transformVectorTranspose(moved);
     return output_local_point;
+}
+
+// Whether a point in the actor's space is within `tolerance` of the cylinder a body meets it as:
+// between its bottom and top, and no further from its axis than its radius. An actor met any
+// other way is never inside.
+// nocedit 0x004090c0
+// nocturne 0x0040a390
+// bw1 0x00408cd0
+// bw2 0x00408f00
+// bw3 0x00408d10
+int CDemonActor::testCylinderCollision(SCollisionReturnInfo *collision_info, float tolerance) {
+    SCollisionInfo cylinder;
+    if (getCollisionType(&cylinder) != ECollisionType::kCylinder) {
+        return 0;
+    }
+    const common::CExtendedFloat reach(tolerance);
+    const common::CVector3f &point = collision_info->position;
+    const common::CExtendedFloat height(point.y);
+    if (!(common::CExtendedFloat(cylinder.cylinder_bottom_y) - reach <= height &&
+          height <= common::CExtendedFloat(cylinder.cylinder_top_y) + reach)) {
+        return 0;
+    }
+    const common::CExtendedFloat radius = common::CExtendedFloat(cylinder.cylinder_radius) + reach;
+    const common::CExtendedFloat across(point.x);
+    const common::CExtendedFloat depth(point.z);
+    return static_cast<int>((across * across) + (depth * depth) <= radius * radius);
 }
 
 EActorLifecycleState CDemonActor::getLifecycleState() const {
@@ -423,6 +487,8 @@ void CDemonActor::archive(CActorArchive &actor_archive) {
 }
 
 // The original also quit on an error writing its file, which writing text can't have.
+// dropped: syncActorTypeIDs, CActorArchive::getSavedVersion answers each class's latest version
+//   while writing
 // nocedit 0x0040af30
 // bw1 0x0040adb0
 // bw2 0x0040b0a0
@@ -458,6 +524,85 @@ void CDemonActor::load(common::CTextScanner &scanner, const SActorArchiveOwners 
         !common::equalsIgnoringAsciiCase(actor_name_, end.actor_name)) {
         common::displayErrorAndQuit(std::format(
             "End of actor file tag mismatch for class {} name \"{}\"", class_name, actor_name_));
+    }
+}
+
+// By its bounds: under a unit across both ways and longer along z than either, it is swung when
+// 2 to 6 units long and held out when 1 to 2. The editor build also checked the actor for
+// corruption first; retail doesn't.
+// deferred: BW1 and BW3's, which also hold out an actor 0.7 to 2 units along each axis, with
+//   BW1 and BW3's hand-held actors
+// nocedit 0x0040a0f0
+// nocturne 0x0040b200
+// bw2 0x00409f20
+int CDemonActor::getAllowedMeleeAttackTypes() {
+    CBoundingBox3D box;
+    const CBoundingBox3D &bounds = *getBoundingBox(&box);
+    const float width = bounds.max.x - bounds.min.x;
+    const float height = bounds.max.y - bounds.min.y;
+    const float length = bounds.max.z - bounds.min.z;
+    const bool slender = width < 1.0F && height < 1.0F && length > width && length > height;
+    if (!slender) {
+        return 0;
+    }
+    int types = 0;
+    if (length > kShortestSwung && length < kLongestSwung) {
+        types |= kSwingAttack;
+    }
+    if (length > kShortestHeldOut && length < kShortestSwung) {
+        types |= kHeldOutAttack;
+    }
+    return types;
+}
+
+// The editor build also checked the actor for corruption; retail doesn't.
+// nocedit 0x0040abc0
+// nocturne 0x0040bca0
+// bw1 0x0040aa60
+// bw2 0x0040ad50
+// bw3 0x0040aca0
+void CDemonActor::fillAttackDamageInfo(int /*attack_flags*/, SDamageInfo *out_damage_info,
+                                       CDemonActor * /*victim*/) {
+    out_damage_info->damage_amount = kHeldActorDamage;
+    out_damage_info->damage_type = EDamageType::kAttackBlade;
+    out_damage_info->dismember_prob = kHeldActorDismembers;
+    out_damage_info->gore_multiplier = kHeldActorGore;
+    out_damage_info->attacker = this;
+    out_damage_info->wielder = getCarrier();
+}
+
+// The editor build also checked the actor for corruption; retail doesn't.
+// nocedit 0x0040a010
+// nocturne 0x0040b1a0
+// bw1 0x00409d10
+// bw2 0x00409ec0
+// bw3 0x00409d50
+void CDemonActor::onPickup(CDemonActor * /*owner*/) {}
+
+// The editor build also checked the actor for corruption; retail doesn't.
+// nocedit 0x00409020
+void CDemonActor::pickup(CDemonActor * /*carrier*/) {}
+
+// The editor build also checked the actor for corruption; retail doesn't.
+// nocedit 0x00409040
+void CDemonActor::onDropped(common::CVector3f * /*drop_position*/) {}
+
+// The editor build also checked the actor for corruption; retail doesn't.
+// nocedit 0x00409060
+CDemonActor *CDemonActor::getCarrier() {
+    return nullptr;
+}
+
+// The editor build also checked the actor for corruption; retail doesn't.
+// dropped: doCheckForInvalidPointers, that check
+// nocedit 0x00409e70
+// nocturne 0x0040b090
+// bw1 0x00409c00
+// bw2 0x00409db0
+// bw3 0x00409c40
+void CDemonActor::spawnFlies(int fly_count, float flies_per_minute) {
+    if (findFliesByFollowActor(getSet(), *this) == nullptr) {
+        gore_effects_->spawnFliesOnActor(*this, fly_count, flies_per_minute);
     }
 }
 

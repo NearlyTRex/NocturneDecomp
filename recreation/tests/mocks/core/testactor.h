@@ -1,9 +1,13 @@
 #pragma once
 
+#include "common/math/vector3f.h"
+#include "core/actor/actorrayhit.h"
 #include "core/actor/actorrenderowners.h"
+#include "core/actor/collisioninfo.h"
 #include "core/actor/collisiontype.h"
 #include "core/actor/demonactor.h"
 #include "core/actor/demonactortype.h"
+#include "core/box/boundingbox3d.h"
 
 #include <functional>
 #include <optional>
@@ -32,12 +36,31 @@ public:
         ++collision_updates_;
     }
 
-    // As the test sets it: none unless told otherwise.
-    ECollisionType getCollisionType(SCollisionInfo * /*collision_info*/) override {
+    // As the test sets it: none unless told otherwise, with the collision given for any ray.
+    ECollisionType getCollisionType(SCollisionInfo *collision_info) override {
+        asked_ray_type = collision_info->ray_type;
+        const ERayType ray_type = collision_info->ray_type;
+        *collision_info = collision;
+        collision_info->ray_type = ray_type;
         return collision_type;
     }
 
     ECollisionType collision_type = ECollisionType::kNone;
+    SCollisionInfo collision;
+    // What the ray last asked about was cast for; none before the first.
+    std::optional<ERayType> asked_ray_type;
+
+    // Where its own shape is met, as the test says, else as every actor is.
+    float customRayIntersect(common::CVector3f *ray_origin, common::CVector3f *ray_direction,
+                             common::CVector3f *out_normal) override {
+        if (!custom_hit.has_value()) {
+            return CDemonActor::customRayIntersect(ray_origin, ray_direction, out_normal);
+        }
+        *out_normal = custom_hit->normal;
+        return custom_hit->along;
+    }
+
+    std::optional<SActorRayHit> custom_hit;
 
     // Without one, the actor processes as every actor does.
     void process(float delta_time) override {
@@ -58,6 +81,17 @@ public:
     }
 
     CPathMap *path_map = nullptr;
+
+    // The bounds the test gives it, else those every actor has.
+    CBoundingBox3D *getBoundingBox(CBoundingBox3D *out_box) override {
+        if (!bounds.has_value()) {
+            return CDemonActor::getBoundingBox(out_box);
+        }
+        *out_box = *bounds;
+        return out_box;
+    }
+
+    std::optional<CBoundingBox3D> bounds;
 
     using CDemonActor::setProcessDisabled;
     using CDemonActor::setProcessOrder;

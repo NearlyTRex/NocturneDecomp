@@ -73,14 +73,6 @@ TEST_F(CScriptCommandsTest, RemoveKeysTakesAKeyNumber) {
     expectSyntaxError("removeKeys(red)\n", 1, "Error parsing removeKeys() command parms");
 }
 
-TEST_F(CScriptCommandsTest, SetSayTimeOverrideTakesSecondsOrNothing) {
-    expectPasses("setSayTimeOverride()\nsetSayTimeOverride ( 2.5 )\n");
-    expectSyntaxError("setSayTimeOverride 2.5\n", 1,
-                      "Error parsing setSayTimeOverride parameters.");
-    expectSyntaxError("setSayTimeOverride(long)\n", 1,
-                      "Error parsing setSayTimeOverride parameters.");
-}
-
 TEST_F(CScriptCommandsTest, SetTimeFactorIsAboveZeroAndAtMostFour) {
     expectPasses("setTimeFactor(0.5)\nsetTimeFactor(4)\n");
     expectSyntaxError("setTimeFactor(0)\n", 1, "Invalid time factor 0");
@@ -187,6 +179,40 @@ TEST_F(CScriptSetCommandsTest, SwitchCameraTakesACameraAndAHoldTime) {
     expectSyntaxError("switchCamera(, 5)\n", 1, "Error parsing out camera name");
     expectSyntaxError("switchCamera()\n", 1, "Error parsing out camera name");
     expectSyntaxError("switchCamera cam1\n", 1, "No opening parenthesis");
+}
+
+TEST_F(CScriptSetCommandsTest, RunningEnableCameraEnablesItByTheCondition) {
+    givenFile("world\\m1.scr", ":initSection\nenableCamera(cam1, TRUE)\n:initSectionEnd\n");
+    ASSERT_TRUE(script_.loadScript("m1.scr", true));
+    script_.executeInitSection();
+    EXPECT_TRUE(set_.getCameras()[0].getEnabled());
+    givenFile("world\\m1.scr", ":initSection\nenableCamera(cam1, !TRUE)\n:initSectionEnd\n");
+    ASSERT_TRUE(script_.loadScript("m1.scr", true));
+    script_.executeInitSection();
+    EXPECT_FALSE(set_.getCameras()[0].getEnabled());
+}
+
+// Held as long as any hold can be unless the seconds are given.
+TEST_F(CScriptSetCommandsTest, RunningSwitchCameraHoldsTheCamera) {
+    givenFile("world\\m1.scr", ":initSection\nswitchCamera(cam1)\n:initSectionEnd\n");
+    ASSERT_TRUE(script_.loadScript("m1.scr", true));
+    script_.executeInitSection();
+    EXPECT_EQ(set_.getPendingCameraIndex(), 0);
+    EXPECT_EQ(set_.getCameraSwitchCooldown(), 1e10F);
+    givenFile("world\\m1.scr", ":initSection\nswitchCamera(cam1, 2.5)\n:initSectionEnd\n");
+    ASSERT_TRUE(script_.loadScript("m1.scr", true));
+    script_.executeInitSection();
+    EXPECT_EQ(set_.getCameraSwitchCooldown(), 2.5F);
+}
+
+// The hold a script's camera switch began ends at once.
+TEST_F(CScriptSetCommandsTest, RunningCancelCameraHoldEndsTheHold) {
+    givenFile("world\\m1.scr",
+              ":initSection\nswitchCamera(cam1)\ncancelCameraHold\n:initSectionEnd\n");
+    ASSERT_TRUE(script_.loadScript("m1.scr", true));
+    script_.executeInitSection();
+    EXPECT_GT(set_.getCameraSwitchCooldown(), 0.0F);
+    EXPECT_LT(set_.getCameraSwitchCooldown(), 1e-10F);
 }
 
 TEST_F(CScriptCommandsTest, EnableCameraGroupTakesAGroupAndACondition) {

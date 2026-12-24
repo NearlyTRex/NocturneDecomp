@@ -111,7 +111,9 @@ bool namesHash(std::string_view shipped, std::string_view hash) {
 
 CNewMsg::CNewMsg(const engine::CDosIo &dosio) : dosio_(dosio), os_font_name_(kDefaultOSFontName) {}
 
-// The shipped game has no message file, so every key reads as itself.
+// The shipped game has no message file, so every key reads as itself. Merging the compiled-in
+// lists for the file's hash (the decomp's NOCTURNE_AUTHENTIC_MESSAGE_LISTS) is mergeMessageLists,
+// which the startup calls right after this.
 // nocedit 0x00543e40
 // bw1 0x00530bf0
 // bw2 0x0050f9e0

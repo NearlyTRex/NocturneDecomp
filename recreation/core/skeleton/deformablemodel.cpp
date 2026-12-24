@@ -124,6 +124,15 @@ common::CVector3f *CDeformableModel::getVertexPoolPtr(int index) {
     return &bone_origins_.at(static_cast<std::size_t>(index));
 }
 
+// nocedit 0x0059c220
+// nocturne 0x00519b10
+// bw1 0x00565760
+// bw2 0x005430e0
+// bw3 0x0054a2f0
+const SPart &CDeformableModel::getPart(int part_index) const {
+    return parts_.at(static_cast<std::size_t>(part_index));
+}
+
 // nocedit 0x0059c240
 // bw1 0x00565780
 // bw2 0x00543100
@@ -141,6 +150,12 @@ int CDeformableModel::findPartByName(std::string_view part_name, bool error_if_n
     return -1;
 }
 
+// The original's getDeformableModelFilename.
+// nocedit 0x00567d30
+// nocturne 0x005058b0
+// bw1 0x0054b9a0
+// bw2 0x0052a690
+// bw3 0x00531090
 const std::string &CDeformableModel::getModelFilename() const {
     return model_filename_;
 }

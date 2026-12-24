@@ -20,29 +20,8 @@ void CCharacter::drop(CDemonActor * /*carrier*/, common::CVector3f * /*drop_posi
     notPorted("drop");
 }
 
-void CCharacter::spawnFlies(int /*fly_count*/, float /*spawn_radius*/) {
-    notPorted("spawnFlies");
-}
-
 void CCharacter::calculateChecksum(std::uint32_t * /*out_crc*/) {
     notPorted("calculateChecksum");
-}
-
-void CCharacter::applyDamage(int /*damage_type*/, float /*damage_amount*/) {
-    notPorted("applyDamage");
-}
-
-void CCharacter::kill(int /*damage_type*/, common::CVector3f * /*damage_direction*/,
-                      float /*impact_force*/) {
-    notPorted("kill");
-}
-
-int CCharacter::isInvulnerable() {
-    notPorted("isInvulnerable");
-}
-
-int CCharacter::isGrabbable(CDemonActor * /*grabber*/) {
-    notPorted("isGrabbable");
 }
 
 int CCharacter::canBeGrabbed(CDemonActor * /*grabber*/, int /*grab_type*/) {
@@ -51,24 +30,6 @@ int CCharacter::canBeGrabbed(CDemonActor * /*grabber*/, int /*grab_type*/) {
 
 int CCharacter::getGrabbed(CDemonActor * /*grabber*/, int /*grab_type*/) {
     notPorted("getGrabbed");
-}
-
-void CCharacter::onVictimLost(CDemonActor * /*lost_actor*/) {
-    notPorted("onVictimLost");
-}
-
-int CCharacter::checkCylinderCollisionWorld(common::CVector3f * /*world_point*/,
-                                            float /*tolerance*/, SDamageInfo * /*damage_info*/) {
-    notPorted("checkCylinderCollisionWorld");
-}
-
-int CCharacter::testDamageLine(common::CVector3f * /*start*/, common::CVector3f * /*end*/,
-                               SDamageInfo * /*damage_info*/, common::CVector3f * /*out_hit*/) {
-    notPorted("testDamageLine");
-}
-
-void CCharacter::processDamage(SDamageInfo * /*damage_info*/) {
-    notPorted("processDamage");
 }
 
 int CCharacter::attractActorToward(CDemonActor * /*actor*/,
@@ -80,46 +41,9 @@ int CCharacter::canBeAttracted(common::CVector3f * /*out_attract_position*/) {
     notPorted("canBeAttracted");
 }
 
-int CCharacter::getPartDominantBone(int /*part_index*/) {
-    notPorted("getPartDominantBone");
-}
-
-void CCharacter::setDoorTarget(CDoor * /*door_target*/) {
-    notPorted("setDoorTarget");
-}
-
-void CCharacter::clearDoorTarget() {
-    notPorted("clearDoorTarget");
-}
-
-int CCharacter::hasDoorTarget() {
-    notPorted("hasDoorTarget");
-}
-
-void CCharacter::dropCarriedObject(int /*hand_index*/, common::CVector3f * /*drop_direction*/) {
-    notPorted("dropCarriedObject");
-}
-
 common::CMatrix3x4f *CCharacter::getCarryObjToBodyXForm(int /*hand_index*/,
                                                         common::CMatrix3x4f * /*out_matrix*/) {
     notPorted("getCarryObjToBodyXForm");
-}
-
-void CCharacter::setWalkTarget(CDemonActor * /*target*/, float /*min_distance*/,
-                               float /*max_distance*/) {
-    notPorted("setWalkTarget");
-}
-
-void CCharacter::setWalkTargetImmediate(CDemonActor * /*target*/) {
-    notPorted("setWalkTargetImmediate");
-}
-
-void CCharacter::setWalkTimeout(float /*timeout*/) {
-    notPorted("setWalkTimeout");
-}
-
-int CCharacter::isWalkComplete() {
-    notPorted("isWalkComplete");
 }
 
 } // namespace nocturne::core

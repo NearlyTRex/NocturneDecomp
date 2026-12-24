@@ -11,9 +11,9 @@ public:
     CFireball();
     ~CFireball() override;
 
-    void process() override;
-    void render() override;
-    int onCollision(common::CVector3f *collision_normal) override;
+    void process(CActor &classes) override;
+    void render(const SActorRenderOwners &owners) override;
+    bool onCollision(const common::CVector3f &collision_normal, CActor &classes) override;
 
     void setupRenderState();
 };

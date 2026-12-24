@@ -31,6 +31,8 @@ constexpr std::size_t kMaxNamedActors = 2000;
 // The original also checked its heap first.
 // deferred: each actor named kept in the table a script's numbered marker is written against,
 //   with that marker's writing
+// dropped: syncActorTypeIDs, CActorArchive::getSavedVersion answers each class's latest version
+// dropped: CDemonMission::countActors, the actor list's size
 // nocedit 0x00523600
 // bw1 0x0051ac40
 // bw2 0x004fbce0
@@ -78,7 +80,7 @@ void CDemonMission::writeFile(CSaveText &save) {
     for (const std::unique_ptr<CDemonActor> &actor : actors_) {
         actor->save(save, archive_owners);
     }
-    CGore::save(save);
+    owners_.gore.save(save);
 }
 
 } // namespace nocturne::core

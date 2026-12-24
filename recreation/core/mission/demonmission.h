@@ -36,6 +36,8 @@ struct SMissionOwners {
     const shape::SPickListOwners &pick_list;
     CScript &script;
     CEventList &events;
+    // The blood its file ends with.
+    CGore &gore;
 };
 
 // The mission: its file, and the actors it places, in the order its file lists them.
@@ -71,20 +73,20 @@ public:
     // first if they aren't, then the gore after them. More than 2000 actors and carried items is
     // fatal.
     void writeFile(CSaveText &save);
-    // A reference that isn't quoted, as save files write a script's marker for no victim, quits
-    // as not ported yet.
+    // Quoted by name; one that isn't, or can't be read to the end of its line, is fatal.
     [[nodiscard]] CDemonActor *loadActor(common::CTextScanner &scanner, const CDemonActor &owner,
                                          std::string_view description) const override;
-    // Takes the actor to the end of the list, naming it first if it has no name.
-    void addActorToList(std::unique_ptr<CDemonActor> actor);
+    // To the end of the list.
+    void addActorToList(std::unique_ptr<CDemonActor> actor) override;
     // Takes the actor off the list and hands it back; null when it wasn't on it.
     std::unique_ptr<CDemonActor> removeActorFromList(const CDemonActor &actor_ptr);
     // Takes the actor off the list and destroys it, if it is on it; a hero is no longer one of the
-    // mission's heroes.
+    // mission's heroes, and flies no longer follow it.
     void removeActor(const CDemonActor &actor);
     // Destroys every actor, first to last, leaving no heroes.
     void removeAllActors();
     [[nodiscard]] CDemonActor *findActorByName(std::string_view name) const override;
+    void releaseSpeaker(const CDemonActor &actor) override;
     void setTeleportTarget(CLocation *teleport_target);
     void markActorToDelete(CDemonActor *actor, std::uint32_t flags);
     void process();
@@ -129,8 +131,7 @@ public:
     // The hero of that number, the first being 0; null when it hasn't been made.
     [[nodiscard]] CHero *getHero(std::size_t index) const;
     [[nodiscard]] std::span<CHero *const> getHeroes() const override;
-    // The hero this machine plays; null when it hasn't been made.
-    [[nodiscard]] CHero *getLocalHero() const;
+    [[nodiscard]] CHero *getLocalHero() const override;
     // The sets the mission file names, the first being 0.
     [[nodiscard]] std::span<const std::string> getSetNames() const;
     // The set loaded, or -1 when none is since the mission was read.

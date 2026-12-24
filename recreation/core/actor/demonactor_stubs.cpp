@@ -20,14 +20,6 @@ int CDemonActor::getBlockVirtualDirectorFlag() {
     notPorted("getBlockVirtualDirectorFlag");
 }
 
-int CDemonActor::allowBulletHoles() {
-    notPorted("allowBulletHoles");
-}
-
-int CDemonActor::getTargetPoints(common::CVector3f * /*out_points_array*/) {
-    notPorted("getTargetPoints");
-}
-
 void CDemonActor::renderTargetPoints() {
     notPorted("renderTargetPoints");
 }
@@ -41,21 +33,8 @@ int CDemonActor::processActionButton() {
     notPorted("processActionButton");
 }
 
-void CDemonActor::onPickup(CDemonActor * /*owner*/) {
-    notPorted("onPickup");
-}
-
-int CDemonActor::getAllowedMeleeAttackTypes() {
-    notPorted("getAllowedMeleeAttackTypes");
-}
-
 int CDemonActor::processMeleeHit(int /*hit_type*/) {
     notPorted("processMeleeHit");
-}
-
-void CDemonActor::fillAttackDamageInfo(int /*attack_flags*/, SDamageInfo * /*out_damage_info*/,
-                                       CDemonActor * /*victim*/) {
-    notPorted("fillAttackDamageInfo");
 }
 
 void CDemonActor::playAttackHitEffects(int /*attack_flags*/, SDamageInfo * /*damage_info*/,
@@ -63,20 +42,8 @@ void CDemonActor::playAttackHitEffects(int /*attack_flags*/, SDamageInfo * /*dam
     notPorted("playAttackHitEffects");
 }
 
-void CDemonActor::pickup(CDemonActor * /*carrier*/) {
-    notPorted("pickup");
-}
-
-void CDemonActor::onDropped(common::CVector3f * /*drop_position*/) {
-    notPorted("onDropped");
-}
-
 void CDemonActor::drop(CDemonActor * /*carrier*/, common::CVector3f * /*drop_position*/) {
     notPorted("drop");
-}
-
-CDemonActor *CDemonActor::getCarrier() {
-    notPorted("getCarrier");
 }
 
 void CDemonActor::getInteractionInfo(SInteractionInfo * /*out_info*/) {
@@ -96,29 +63,8 @@ void CDemonActor::stopInteraction(CDemonActor * /*user*/) {
     notPorted("stopInteraction");
 }
 
-void CDemonActor::spawnFlies(int /*fly_count*/, float /*spawn_radius*/) {
-    notPorted("spawnFlies");
-}
-
-int CDemonActor::testCylinderCollision(SCollisionReturnInfo * /*collision_info*/,
-                                       float /*tolerance*/) {
-    notPorted("testCylinderCollision");
-}
-
-int CDemonActor::testLineIntersection(common::CVector3f * /*line_start*/,
-                                      common::CVector3f * /*line_end*/,
-                                      common::CVector3f * /*out_intersection_point*/) {
-    notPorted("testLineIntersection");
-}
-
 void CDemonActor::onLaserHit(SLaserInfo * /*laser_info*/) {
     notPorted("onLaserHit");
-}
-
-float CDemonActor::customRayIntersect(common::CVector3f * /*ray_origin*/,
-                                      common::CVector3f * /*ray_direction*/,
-                                      common::CVector3f * /*out_normal*/) {
-    notPorted("customRayIntersect");
 }
 
 void CDemonActor::customIntersectCylinderXZ(SIntersectXZCylinder * /*cylinder*/) {

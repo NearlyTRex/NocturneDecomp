@@ -17,6 +17,11 @@ namespace {
 
 // The number in the first gun flame frame's name, fr46190.raw; the rest count on from it.
 constexpr int kFirstGunFlameFrame = 190;
+// The same of the smoke's, SPFB0050.RAW.
+constexpr std::size_t kFirstSmokeFrame = 50;
+// The spark types loaded with the rest.
+constexpr std::size_t kPlainSpark = 0;
+constexpr std::size_t kBlueSpark = 1;
 // The craters a save holds, used or not, and the version of their state.
 constexpr int kCraterCount = 20;
 constexpr int kCraterVersion = 1;
@@ -30,8 +35,8 @@ constexpr int kCraterLines = 9;
 
 } // namespace
 
-// The original's constructor does nothing; the models and pools are the game's statics, made
-// with it.
+// The original's constructor does nothing but empty the pools, which are made empty here; the
+// models and pools are the game's statics, made with it.
 // nocedit 0x004c6c60
 CFireEffect::CFireEffect(const SFireEffectOwners &owners)
     : owners_(owners), stake_model_(owners.keyframed_models),
@@ -45,14 +50,18 @@ CFireEffect::CFireEffect(const SFireEffectOwners &owners)
     for (std::size_t bolt = 0; bolt < lightning_bolt_textures_.size(); ++bolt) {
         lightning_bolt_textures_.at(bolt).texture_name = std::format("BOLT{}.RAW", bolt + 1);
     }
+    for (std::size_t frame = 0; frame < smoke_textures_.size(); ++frame) {
+        smoke_textures_.at(frame).texture_name =
+            std::format("SPFB{:04}.RAW", kFirstSmokeFrame + frame);
+    }
 }
 
 // Each model is fatal when it can't be found.
 // nocedit 0x004c7ab0
 void CFireEffect::loadAssets() {
     owners_.renderer.captureTexture(black_hole_texture_);
-    owners_.renderer.captureTexture(spark_texture_);
-    owners_.renderer.captureTexture(blue_spark_texture_);
+    owners_.renderer.captureTexture(spark_textures_.at(kPlainSpark));
+    owners_.renderer.captureTexture(spark_textures_.at(kBlueSpark));
     loadStakeAssets();
     loadFireBallAssets();
     loadRockAssets();
@@ -152,11 +161,11 @@ const platform::SMRGLTextureBasic &CFireEffect::getBlackHoleTexture() const {
 }
 
 const platform::SMRGLTextureBasic &CFireEffect::getSparkTexture() const {
-    return spark_texture_;
+    return spark_textures_.at(kPlainSpark);
 }
 
 const platform::SMRGLTextureBasic &CFireEffect::getBlueSparkTexture() const {
-    return blue_spark_texture_;
+    return spark_textures_.at(kBlueSpark);
 }
 
 std::span<const platform::SMRGLTextureBasic> CFireEffect::getGunFlameTextures() const {
@@ -183,13 +192,13 @@ void CFireEffect::save(CSaveText &save) {
 }
 
 // No crater is kept yet, so each is passed over.
-// deferred: starting the fire effects again, and each crater's state, with init, createCrater
-//   and CCrater::load
+// deferred: each crater's state, with createCrater and CCrater::load
 // nocedit 0x004c9300
 // bw1 0x004b7370
 // bw2 0x0049ea80
 // bw3 0x004a4030
 void CFireEffect::load(common::CTextScanner &scanner) {
+    init();
     scanner.skipLine();
     scanner.skipLine();
     for (int line = 0; line < kCraterCount * kCraterLines; ++line) {

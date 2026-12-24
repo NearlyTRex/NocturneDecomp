@@ -108,7 +108,8 @@ private:
 
 // The original's lines were Graphic, Sound and Control options, and Credits, and it left on
 // Escape alone, not on the window closing. BW1 listed its difficulty lines here, before Credits;
-// they are the Gameplay page's.
+// they are the Gameplay page's. Its lines are the enhanced Options page's (the decomp's
+// NOCTURNE_AUTHENTIC_MENU).
 // deferred: the cheats, which nothing in the original lists (the decomp's cheats.h
 //   nocturne_cheats_menu), with the cheats menu
 // Over the sound the pause menu holds, configure and reset leave the held sounds be.

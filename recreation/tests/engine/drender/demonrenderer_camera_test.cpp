@@ -55,6 +55,12 @@ TEST_F(CDemonRendererCameraTest, AVertexPutsTheCameraRelativeToIt) {
     EXPECT_EQ(matrix_.getRelativeOrigin(), (CVector3i{.x = 744, .y = 1488, .z = 2232}));
 }
 
+TEST_F(CDemonRendererCameraTest, AFixedPointPutsTheCameraRelativeToIt) {
+    matrix_.setCameraOrigin(1000, 2000, 3000);
+    demon_renderer_.copyAndTransform3DPoint({.x = 256, .y = -512, .z = 0});
+    EXPECT_EQ(matrix_.getRelativeOrigin(), (CVector3i{.x = 744, .y = 2512, .z = 3000}));
+}
+
 TEST_F(CDemonRendererCameraTest, AFieldOfViewOfEighteenIsTheUnitScale) {
     demon_renderer_.setProjectionScale(18.0F);
     EXPECT_EQ(matrix_.getProjectionScale(), CMatrix::kUnitProjectionScale);
@@ -150,6 +156,32 @@ TEST_F(CDemonRendererCameraTest, APushSavesTheTransformAsItIs) {
     matrix_.setRelativeOrigin({.y = 9});
     demon_renderer_.matrixPush();
     matrix_.setRelativeOrigin({});
+    demon_renderer_.matrixPop();
+    EXPECT_EQ(matrix_.getRelativeOrigin(), (CVector3i{.y = 9}));
+}
+
+// Turned as the camera is, a drawing faces it: nothing is left of the camera's own turn.
+TEST_F(CDemonRendererCameraTest, TheCamerasOwnTurnUndoesItUntilThePop) {
+    two_d_.setupViewportAndClipping(0, 0, 479, 479);
+    demon_renderer_.setupCameraAndProjection(rotationBy({}));
+    const CMatrix3x3i unturned = matrix_.getTransformMatrix();
+    demon_renderer_.setupCameraAndProjection(rotationBy({.y = 0.5F}));
+    const CMatrix3x3i turned = matrix_.getTransformMatrix();
+    EXPECT_EQ(demon_renderer_.getCameraRotationFixed(), matrix_.getCameraRotation());
+    demon_renderer_.applyDirectTransform(demon_renderer_.getCameraRotationFixed());
+    EXPECT_NEAR(matrix_.getTransformMatrix().m[0].x, unturned.m[0].x, 32);
+    EXPECT_NEAR(matrix_.getTransformMatrix().m[0].z, unturned.m[0].z, 32);
+    demon_renderer_.matrixPop();
+    EXPECT_EQ(matrix_.getTransformMatrix(), turned);
+}
+
+TEST_F(CDemonRendererCameraTest, AnotherViewsTransformIsDrawnThroughUntilThePop) {
+    const CMatrix3x3i turned{.m = {CVector3i{.y = kOne}, CVector3i{.x = -kOne}, CVector3i{.z = 3}}};
+    matrix_.setRelativeOrigin({.y = 9});
+    demon_renderer_.matrixPush();
+    demon_renderer_.setTransform(turned, {.x = 1, .y = 2, .z = 3});
+    EXPECT_EQ(matrix_.getTransformMatrix(), turned);
+    EXPECT_EQ(matrix_.getRelativeOrigin(), (CVector3i{.x = 1, .y = 2, .z = 3}));
     demon_renderer_.matrixPop();
     EXPECT_EQ(matrix_.getRelativeOrigin(), (CVector3i{.y = 9}));
 }

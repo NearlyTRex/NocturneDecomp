@@ -30,7 +30,9 @@ public:
     void loadFromFile(common::CTextScanner &scanner);
     // As loadFromFile reads it, each line at the save's level.
     void saveToFile(CSaveText &save) const;
-    void setupVelocities(common::CVector3f *linear_velocity, common::CVector3f *angular_velocity);
+    // How fast it goes in world space, and how fast it spins.
+    void setupVelocities(const common::CVector3f &linear_velocity,
+                         const common::CVector3f &angular_velocity);
 
     [[nodiscard]] const common::CVector3f &getPosition() const;
     [[nodiscard]] const common::CVector3f &getOrientation() const;
@@ -41,6 +43,8 @@ public:
     // 1 for a box the physics moves, 0 for none, -1 for one still to be set up from its actor.
     [[nodiscard]] int getValidity() const;
     void setValidity(int validity);
+    // In world space; the box keeps it along its own axes too.
+    void setLinearVelocity(const common::CVector3f &velocity);
 
 private:
     static constexpr std::size_t kCornerCount = 8;

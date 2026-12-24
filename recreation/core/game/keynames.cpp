@@ -50,7 +50,7 @@ constexpr std::string_view kNameSeparator = ", ";
 } // namespace
 
 // The original copied the name into the next of ten shared buffers. The pad's own codes are
-// named as the pad plugged in labels them.
+// named as the pad plugged in labels them (the decomp's NOCTURNE_AUTHENTIC_GAMEPAD).
 // nocedit 0x005134e0
 std::string getKeyDisplayName(const SKeyNameOwners &owners, EInputCodeType key_code) {
     const std::optional<std::string_view> pad_name = owners.gamepad.getCodeName(key_code);

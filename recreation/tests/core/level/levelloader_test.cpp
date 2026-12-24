@@ -74,6 +74,7 @@ struct SDraw {
     int projection = 0;
     int flags = 0;
     std::vector<platform::SRenderVertex> corners;
+    bool quick_lighting = false;
 };
 
 // The loading screen over the moon fixture, drawing through the hardware renderer, with the
@@ -128,7 +129,8 @@ protected:
         return {.clip = two_d_.getClipRect(),
                 .projection = matrix_.getProjectionScale(),
                 .flags = flags,
-                .corners = {}};
+                .corners = {},
+                .quick_lighting = set_.isQuickLighting()};
     }
 
     // The columns of row y holding text, between the box's sides.
@@ -212,6 +214,9 @@ TEST_F(CLevelLoaderTest, WithoutAWindowOrPictureTheMoonHasTheClearedScreen) {
     EXPECT_EQ(moons_[0].flags, 0x205);
     EXPECT_EQ(set_.getFlatColor(), (CColor3i{.r = 0xff00, .g = 0xff00, .b = 0xff00}));
     EXPECT_EQ(set_.getAmbientBaseQuick(), 0x280);
+    // The moon is lit by the quick light, and the set by its spatial lights after.
+    EXPECT_TRUE(moons_[0].quick_lighting);
+    EXPECT_FALSE(set_.isQuickLighting());
 }
 
 TEST_F(CLevelLoaderTest, ClearingBlacksTheScreenFirst) {

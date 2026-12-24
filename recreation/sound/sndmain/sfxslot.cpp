@@ -63,9 +63,9 @@ CSfxSlot::~CSfxSlot() = default;
 
 // The original also printed its working to the console for a slot setSfxIsActive picked, which
 // nothing in the game ever did, and worked out a delay for each ear from its distance, which the
-// per-ear gains make up for.
-// deferred: a slot the pause menu holds left as it is, its voice stopped on its frame and
-//   nothing counted down (the decomp's PAUSE_SOUND), with the pause menu
+// per-ear gains make up for. A slot the pause menu holds is left as it is, its voice stopped on
+// its frame and nothing counted down (the decomp's NOCTURNE_AUTHENTIC_PAUSE_SOUND):
+// CSndMain::pollAllSfxSlots passes a held slot over, and holdAllSfx stopped its voice.
 // nocedit 0x005a7100
 bool CSfxSlot::compute(float delta_time) {
     if (sample == nullptr) {
@@ -175,6 +175,8 @@ void CSfxSlot::kill() {
     sound_main_.ensureSoundMemoryAvailable(0);
 }
 
+// dropped: CSfxSample::seek, which moved a stream's file or decoder and its ring buffer; play
+//   seeks the voice, whose cursor counts from the sample's start for a stream too
 // nocedit 0x005a8390
 void CSfxSlot::seek() {
     options.playback_position = sample->sample_info.cvtPlaybackPos(

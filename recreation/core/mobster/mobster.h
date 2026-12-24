@@ -58,8 +58,25 @@ public:
     static constexpr std::size_t kPartCount = 11;
 
 private:
-    static std::unique_ptr<CDemonActor> create(CActor &classes);
+    static constexpr int kLeftHand = 0;
+    static constexpr int kRightHand = 1;
+    // Where each part a blow may take off sits among the parts.
+    static constexpr std::size_t kLeftArm = 0;
+    static constexpr std::size_t kLeftForearm = 1;
+    static constexpr std::size_t kRightArm = 2;
+    static constexpr std::size_t kRightForearm = 3;
+    static constexpr std::size_t kWaist = 8;
+    static constexpr std::size_t kTorso = 9;
+    static constexpr std::size_t kHead = 10;
 
+    static std::unique_ptr<CDemonActor> create(CActor &classes);
+    // What the blow takes off, and how much more or less it harms for where it lands.
+    void processDismemberment(SDamageInfo &damage_info);
+    // Whether the part, of its own, has come off.
+    [[nodiscard]] bool isPartGone(std::size_t part);
+
+    CActor &classes_;
+    bool cried_dying_ = false;
     SBipedBones bones_;
     std::array<int, kPartCount> parts_{};
 

@@ -1,6 +1,7 @@
 #include "core/actor/demonactor.h"
 #include "core/actor/demonactortype.h"
 #include "core/baron/baronweapon.h"
+#include "core/weapon/weapontype.h"
 #include "tests/mocks/core/keyframedactorfixture.h"
 #include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/testclasses.h"
@@ -51,6 +52,15 @@ TEST(CBaronWeapon, ItsRecordIsAVersion1WeaponThatMissionsCanCreate) {
     CTestClasses classes;
     const std::unique_ptr<CDemonActor> weapon = CBaronWeapon::kType.factory_func(classes.get());
     EXPECT_EQ(&weapon->getActorType(), &CBaronWeapon::kType);
+}
+
+TEST(CBaronWeapon, ItIsTheBaronsKindAndItsShotsStopAtWhoTheyHit) {
+    CTestClasses classes;
+    const CBaronWeapon weapon{classes.get()};
+    EXPECT_EQ(weapon.getWeaponType(), EWeaponType::kBaron);
+    EXPECT_FALSE(weapon.canPenetrate());
+    EXPECT_EQ(weapon.getBoltVelocity(), 200.0F);
+    EXPECT_FALSE(weapon.canAttachLight());
 }
 
 TEST(CBaronWeapon, TheFunctionsNotPortedYetQuit) {

@@ -1,15 +1,22 @@
 #pragma once
 
 #include "common/fwd.h"
+#include "common/math/matrix3x4f.h"
 #include "core/actor/demonactor.h"
+#include "core/bodypart/bodypartbackground.h"
 #include "core/charactr/healthbarmode.h"
+#include "core/charactr/walkstate.h"
 #include "core/cloth/clothlist.h"
+#include "core/dmodel/keyframedmodelinstance.h"
 #include "core/fwd.h"
+#include "core/gore/bloodtype.h"
 #include "core/skeleton/deformablemodelinstance.h"
 
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <optional>
+#include <span>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -56,11 +63,15 @@ public:
     void setPositionAndOrientation(common::CVector3f *new_position,
                                    common::CVector3f *new_orientation) override;
     void drop(CDemonActor *carrier, common::CVector3f *drop_position) override;
-    void spawnFlies(int fly_count, float spawn_radius) override;
+    void spawnFlies(int fly_count, float flies_per_minute) override;
     void calculateChecksum(std::uint32_t *out_crc) override;
     void archive(CActorArchive &actor_archive) override;
-    virtual void applyDamage(int damage_type, float damage_amount);
-    virtual void kill(int damage_type, common::CVector3f *damage_direction, float impact_force);
+    // A blow of the kind and amount, unless it is dying or dead.
+    virtual void applyDamage(EDamageType damage_type, float damage_amount);
+    // A blow it can't live through, unless it is dying or dead, dropping all it carries. The way
+    // the blow goes may be null, and a force below 0 is the usual one.
+    virtual void kill(EDamageType damage_type, const common::CVector3f *damage_direction,
+                      float impact_force);
     virtual int isInvulnerable();
     virtual int isGrabbable(CDemonActor *grabber);
     virtual int canBeGrabbed(CDemonActor *grabber, int grab_type);
@@ -79,17 +90,31 @@ public:
     virtual int attractActorToward(CDemonActor *actor, common::CVector3f *target_local_point);
     virtual int canBeAttracted(common::CVector3f *out_attract_position);
     virtual int getPartDominantBone(int part_index);
+    // The door to walk to, stand at and turn to.
     virtual void setDoorTarget(CDoor *door_target);
+    // Its door opened, when it has one, and no door to walk to.
     virtual void clearDoorTarget();
-    virtual int hasDoorTarget();
+    // 1 while it has no door to walk to, else 0.
+    virtual int hasNoDoorTarget();
+    // What the hand holds is let go, thrown in the direction, which is in the character's space,
+    // or just dropped with none.
     virtual void dropCarriedObject(int hand_index, common::CVector3f *drop_direction);
     virtual common::CMatrix3x4f *getCarryObjToBodyXForm(int hand_index,
                                                         common::CMatrix3x4f *out_matrix);
+    // A walk to the target, to within the least distance of it and hurrying past the most; to
+    // what isn't a character it gives up in time. None stops the walk.
     virtual void setWalkTarget(CDemonActor *target, float min_distance, float max_distance);
+    // Turning on the spot to face the target, given up in time where it stands.
     virtual void setWalkTargetImmediate(CDemonActor *target);
+    // The seconds before a walk gives up and puts it on its target; below 0 for none.
     virtual void setWalkTimeout(float timeout);
+    // 1 once it has nowhere to walk or has stopped, with no door to walk to.
     virtual int isWalkComplete();
 
+    // A step toward the point, along the path map's way while far or up or down from it and
+    // straight on near it, the direction kept off it, turned with the character, and as far as
+    // it may turn toward it. 1 once within the least distance of being that far off and the
+    // most of facing that way, otherwise 0.
     int walkToPoint(common::CVector3f *target_pos, CPathMap *path_map, common::CVector3f *direction,
                     float min_distance, float max_distance);
     void turnTowardPoint(common::CVector3f *target);
@@ -99,26 +124,52 @@ public:
     [[nodiscard]] bool needsPhysicsUpdate();
     // The turn gathered over the frame taken.
     void preProcess();
-    // The frame's start for every character: its health bar posted when it is always shown, its
-    // ground found again when it doesn't know it or stands on a platform, which raises it with the
-    // platform first. Whether it goes on to move: not when drawn into the camera's backdrop, nor
-    // standing on nothing with no hero near.
+    // The frame's start for every character: its line run down, its health bar posted when it is
+    // always shown, its ground found again when it doesn't know it or stands on a platform, which
+    // raises it with the platform first. Whether it goes on to move: not when drawn into the
+    // camera's backdrop, nor standing on nothing, with no hero near and nowhere to walk.
     [[nodiscard]] bool processCharacter(float delta_time);
     // The body, skinned and lit at the level its size on the screen picks.
     void renderCharacter(const SActorRenderOwners &owners);
-    void renderAttachedModels();
+    // The stakes stuck in the parts it still has.
+    void renderAttachedModels(const SActorRenderOwners &owners);
     void igniteBone(common::CVector3f *position, int fire_type, int flame_type, float flame_scale,
                     int include_hero);
+    // A stake left where the set's last ray met its body; five at most, any more leaving none.
+    void addDamageDecal();
+    // Blood from each stake now and then.
     void processDamageDecals();
     void spawnGoreAtBone(int part_index, int bone_index, float chance);
     void spawnBloodAtBone(int part_index, int bone_index, float chance);
     void shatter();
-    void dismember(common::CVector3f *impact_point, float impact_force, int render_in_background);
-    void detachBodyPart(int part_index, common::CVector3f *initial_velocity,
-                        int render_in_background);
-    void dismemberPartInternal(CBodyPart *body_part, int part_index, int render_in_background);
-    void followActor(CDemonActor *actor, float min_dist, float max_dist, int *out_state);
+    // Every part taken off on its own, thrown the way the blow goes and spread by its force, 20
+    // for one below 0, or at random without a way; the character itself is destroyed.
+    void dismember(const std::optional<common::CVector3f> &impact, float impact_force,
+                   EBodyPartBackground background);
+    // The part, unless it is gone, on its own at the velocity, or thrown at random without one.
+    void detachBodyPart(int part_index, const std::optional<common::CVector3f> &initial_velocity,
+                        EBodyPartBackground background);
+    // The parts it still has of these, together on one body part.
+    void detachTogether(std::span<const int> parts,
+                        const std::optional<common::CVector3f> &initial_velocity);
+    // The part, unless it is gone, added to the body part with the stakes in it, and what the
+    // hand on it holds dropped.
+    void dismemberPartInternal(CBodyPart &body_part, int part_index,
+                               EBodyPartBackground background);
+    // A frame of a walk after the actor, the state it leaves: standing within the least distance,
+    // walking out to the most, running beyond it, or no path. With no least distance it turns on
+    // the spot to face the actor instead, walking while it turns.
+    void followActor(CDemonActor *actor, float min_distance, float max_distance,
+                     EWalkState &walk_state);
+    // A frame of the walk the character was given, which moves it in place of its controls; 0
+    // with none, 1 otherwise.
     int processWalking(float delta_time);
+    // The console's note that a walk the script gave found no way, as a hero that stands for it
+    // writes it.
+    void noteLostWalk() const;
+    // How long its line lasts; when that runs out, the script's speaker is let go of it.
+    void setSpeechTimer(float seconds);
+    [[nodiscard]] float getSpeechTimer() const;
     void pickupObjectNow(int hand_index, CDemonActor *object, float blend_time);
     void dropAllCarriedObjects();
     void updateCarriedObjects(float delta_time);
@@ -133,7 +184,9 @@ public:
     // The pose finished for the frame: its bones, its box, and its cloth while it is seen or
     // dying.
     void applyGestureLookAt(float delta_time);
-    int updateWanderToWaypoint(float delta_time, char *pattern);
+    // A walk about the waypoints the pattern names, by turns; none for an empty one. Whether it
+    // is under way.
+    bool updateWanderToWaypoint(float delta_time, std::string_view pattern);
     // The layer action played on toward the pose, as far as the time takes it, which is taken:
     // the pose it ended at, or -1 while it is still under way.
     int advanceLayerAction(float &remaining_time, int target_pose);
@@ -143,7 +196,9 @@ public:
     static constexpr int kForwardLayerAction = 1;
     static constexpr int kBackLayerAction = -1;
     static constexpr int kEitherWayLayerAction = 0;
-    float getLayerActionBlendWeight(int state_index);
+    // How far the layer action has the arms at the pose: as far through as it is toward its end
+    // pose, and as far as it has to go from its start pose.
+    [[nodiscard]] float getLayerActionBlendWeight(int pose);
     // At either end of its layer action, the action starting the quickest way from there toward
     // the pose.
     void chooseNextLayerAction(int target_pose);
@@ -156,12 +211,14 @@ public:
     static constexpr int kStayPut = 0;
     static constexpr int kWalkAside = 1;
     static constexpr int kRunAside = 2;
-    void playSoundWithCooldown(char *sound_name);
+    // Nothing within a tenth of a second of the last played so.
+    void playSoundWithCooldown(std::string_view sound_name);
 
     // The character's body and the motions it plays.
     [[nodiscard]] CDeformableModelInstance &getModel();
     [[nodiscard]] float getHitPoints() const;
     [[nodiscard]] float getMaxHitPoints() const;
+    void setHitPoints(float hit_points);
     // What the hand carries; null for nothing.
     [[nodiscard]] CDemonActor *getCarriedActor(std::size_t hand) const;
     // The event raised when the hero talks to the character.
@@ -173,6 +230,7 @@ public:
     // The character's size, as a multiple of its model's.
     [[nodiscard]] float getSizeScale() const;
     [[nodiscard]] EHealthBarMode getHealthBarMode() const;
+    void setHealthBarMode(EHealthBarMode health_bar_mode);
     // The name the character is shown by, marked for translation.
     [[nodiscard]] const std::string &getDescriptiveName() const;
     // The layer action the character is in, and how far through it.
@@ -181,6 +239,7 @@ public:
     // Whether this frame's opaque pass drew the body.
     [[nodiscard]] bool wasRenderedOpaque() const;
     [[nodiscard]] const SCollisionCylinder &getCollisionCylinder() const;
+    [[nodiscard]] EBloodType getBloodType() const;
     // How high the ground under it stands, and whether it is on it.
     [[nodiscard]] float getGroundHeight() const;
     [[nodiscard]] bool isOnGround() const;
@@ -194,6 +253,13 @@ public:
     void setTurnAngleAccumulator(float turn_angle);
     // The first actor its last move met; null for none.
     [[nodiscard]] CDemonActor *getLastCollisionActor() const;
+    // What it was told to walk to, and how the walk goes.
+    [[nodiscard]] CDemonActor *getWalkTarget() const;
+    [[nodiscard]] EWalkState getWalkState() const;
+    [[nodiscard]] float getWalkTimeout() const;
+    // How far its motion steps it this frame and how far it may turn, which its walk goes by;
+    // each character's frame gives them before it walks.
+    void setWalkSteps(float walk_step, float turn_step);
 
     // How near a hero must come for a character standing on nothing to move: within max across,
     // and min above or below.
@@ -231,8 +297,8 @@ protected:
     void regainHitPoints(float amount);
     // Nothing grabbing it, and nothing carried, without dropping what was.
     void forgetGrabAndCarried();
-    // The first layer action, from its start.
-    void resetLayerAction();
+    // The layer action, from its start.
+    void startLayerAction(int index);
     struct SLayerAction {
         int from_pose = 0;
         int to_pose = 0;
@@ -244,6 +310,17 @@ protected:
     [[nodiscard]] const SLayerAction &getLayerAction(int index) const;
     // The nearest hero's time in its way started over.
     void resetHeroProximityTimer();
+    // The part whose loss makes the hand drop what it holds.
+    void setCarryPart(std::size_t hand, int part_index);
+    // Whether the motion playing is in one of the two states.
+    [[nodiscard]] bool isInEitherState(int first, int second);
+    // A cry by its sound's name, unless the last still sounds, or cutting that off.
+    void cryOut(std::string_view sound_name);
+    void cryOutOver(std::string_view sound_name);
+    void silenceCry();
+    // The flies a dead one draws, and how many come a minute.
+    static constexpr int kDeathFlies = 50;
+    static constexpr float kDeathFliesPerMinute = 25.0F;
 
 private:
     // Written: how many hands carry something, then each such hand and what it carries.
@@ -256,13 +333,13 @@ protected:
     void setCollisionCylinder(const SCollisionCylinder &collision_cylinder);
     void setCollisionRadius(float radius);
     void setCollisionTop(float top);
-    void setHealthBarMode(EHealthBarMode health_bar_mode);
     // The radius the ground is looked for under the character with, which the original named its
     // collision cylinder's height.
     void setGroundProbeRadius(float radius);
     void setDetectionRange(const SDetectionRange &detection_range);
     // Drawn into the camera's backdrop: a body left lying where it fell.
     void setRenderActive(bool render_active);
+    void setBloodType(EBloodType blood_type);
 
 private:
     static constexpr float kFullHitPoints = 100.0F;
@@ -273,8 +350,15 @@ private:
         .radius = 2.0F, .bottom = 2.0F, .top = kNoCylinderTop};
     static constexpr float kDefaultGroundProbeRadius = 1.0F;
     static constexpr SDetectionRange kDefaultDetectionRange{.min = 20.0F, .max = 50.0F};
+    static constexpr float kDefaultWalkMinDistance = 3.0F;
+    static constexpr float kNoWalkMaxDistance = 1e30F;
+    static constexpr float kNoWalkTimeout = -1.0F;
+
+    void runDownSpeech(float delta_time);
 
     CActor &classes_;
+    // The handle of the last cry's sound, 0 for none.
+    std::uint32_t cry_sound_ = 0;
     CDeformableModelInstance model_;
     SCollisionCylinder collision_cylinder_ = kDefaultCylinder;
     bool render_active_ = false;
@@ -283,12 +367,29 @@ private:
     float hit_points_ = kFullHitPoints;
     float max_hit_points_ = kFullHitPoints;
     std::array<CDemonActor *, kCarryHands> carried_actors_{};
+    // None but in a class that gives them.
+    static constexpr int kNoPart = -1;
+    std::array<int, kCarryHands> carry_parts_{kNoPart, kNoPart};
+    // A stake in a part, and its place in a bone's space.
+    struct SDamageDecal {
+        int part_index = 0;
+        int bone_index = 0;
+        common::CMatrix3x4f transform;
+        CKeyFramedModelInstance model;
+    };
+    // Where the stake is in the character's space as it is posed.
+    [[nodiscard]] common::CMatrix3x4f placeDecal(const SDamageDecal &decal) const;
+    [[nodiscard]] bool hasPart(int part_index) const;
+    static constexpr std::size_t kMaxDamageDecals = 5;
+    std::vector<SDamageDecal> damage_decals_;
+    float sound_cooldown_ = 0.0F;
     std::string talk_to_me_event_;
     CDemonActor *grabbed_by_ = nullptr;
     int grabbed_type_ = kOrdinaryGrab;
     CClothList cloth_list_;
     float size_scale_ = 1.0F;
     EHealthBarMode health_bar_mode_ = EHealthBarMode::kNone;
+    EBloodType blood_type_ = EBloodType::kRed;
     std::string descriptive_name_;
     int layer_action_index_ = 0;
     float layer_action_t_ = 0.0F;
@@ -311,6 +412,55 @@ private:
     SDetectionRange detection_range_ = kDefaultDetectionRange;
     // How long the nearest hero has stood in its way.
     float hero_proximity_timer_ = 0.0F;
+    // The seconds left of the line it says; 0 for none.
+    float speech_timer_ = 0.0F;
+    // What the script last told it to walk to, and how far along it is.
+    CDemonActor *walk_to_target_ = nullptr;
+    EWalkState walk_state_ = EWalkState::kIdle;
+    // How near the walk brings it, below 0 to turn to the target on the spot, and how far it may
+    // fall behind before running.
+    float walk_min_distance_ = kDefaultWalkMinDistance;
+    float walk_max_distance_ = kNoWalkMaxDistance;
+    // The seconds left before the walk gives up; below 0 for none.
+    float walk_timeout_ = kNoWalkTimeout;
+    // Whether the walk is a turn on the spot, which gives up where it stands.
+    bool walk_immediate_ = false;
+    CDoor *door_target_ = nullptr;
+    float walk_step_ = 0.0F;
+    float turn_step_ = 0.0F;
+
+    // Where a scripted walker last stood and faced, how long it has stood still or moved freely,
+    // the sidestep under way and the side of the next, and the sidesteps tried.
+    struct SWalkPin {
+        const CDemonActor *target = nullptr;
+        common::CVector3f position;
+        float heading = 0.0F;
+        float still_time = 0.0F;
+        float free_time = 0.0F;
+        float sidestep = 0.0F;
+        float sidestep_time = 0.0F;
+        float side = 1.0F;
+        int tries = 0;
+    };
+    // A scripted walker stuck on what it walks into: true when it was put on its target.
+    bool unpinWalk(float delta_time);
+    // A walk's step to its next waypoint or its target, or to the door to stand at and turn to.
+    int walkToWaypointOrTarget();
+    int walkToDoor();
+    // The scripted walk's forward step scaled down by how far it faces off its heading, and how
+    // near it steps straight onto its point.
+    [[nodiscard]] float scaleScriptedStep(float heading_error) const;
+    [[nodiscard]] float getArrivalWindow() const;
+    [[nodiscard]] bool isScriptedWalk() const;
+    SWalkPin walk_pin_;
+
+    // Another waypoint to wander to, one of those the pattern names that are some way off.
+    void pickWanderTarget(std::string_view pattern);
+    // The waypoint it wanders to, the one it heads for on the way, and the seconds until it looks
+    // for its way again.
+    CWayPoint *wander_target_ = nullptr;
+    CWayPoint *wander_nearest_waypoint_ = nullptr;
+    float wander_cooldown_ = 0.0F;
 };
 
 } // namespace nocturne::core

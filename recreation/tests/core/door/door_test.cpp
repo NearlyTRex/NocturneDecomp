@@ -1,3 +1,5 @@
+#include "common/error/fatalerror.h"
+#include "common/math/vector3f.h"
 #include "core/actor/collisioninfo.h"
 #include "core/actor/collisiontype.h"
 #include "core/actor/demonactortype.h"
@@ -497,6 +499,94 @@ TEST_F(CDoorProcessTest, ADoorInAnUnknownStateStaysWhereItIs) {
     EXPECT_CALL(events(), executeCommands(::testing::_)).Times(0);
     door_.process(1.0F);
     EXPECT_EQ(door_.getParam(), 0.5F);
+}
+
+// A door of the type that stays where it is, turned as it was saved, and its open place found.
+class CDoorStandTest : public CDoorProcessTest {
+protected:
+    void placeDoor(EDoorType type) {
+        given("doorType", std::format("{}", static_cast<int>(type)));
+        given("doorState", "4");
+        readDoor();
+        door_.process(0.0F);
+    }
+
+    // Where to stand to open it from the place, the direction given.
+    common::CVector3f standFrom(common::CVector3f place, common::CVector3f direction) {
+        common::CVector3f out{.x = -1.0F, .y = -1.0F, .z = -1.0F};
+        EXPECT_EQ(door_.getOpenStandPos(&out, &direction, &place), &out);
+        return out;
+    }
+
+    // The place the distance in front of the door, or behind it.
+    common::CVector3f ahead(float distance) {
+        common::CVector3f local{.z = distance};
+        common::CVector3f place;
+        door_.localToWorldPoint(&place, &local);
+        return place;
+    }
+
+    // Where it is reached for, the direction turned with the door added, at the door's height.
+    common::CVector3f expected(common::CVector3f direction, float side) {
+        common::CVector3f turned;
+        door_.transformVector(&turned, &direction);
+        const common::CVector3f &open = door_.getOpenPosition();
+        return {.x = open.x + (side * turned.x),
+                .y = door_.getLocation().position.y,
+                .z = open.z + (side * turned.z)};
+    }
+
+    static void expectAt(const common::CVector3f &stand, const common::CVector3f &place) {
+        EXPECT_FLOAT_EQ(stand.x, place.x);
+        EXPECT_FLOAT_EQ(stand.y, place.y);
+        EXPECT_FLOAT_EQ(stand.z, place.z);
+    }
+
+    static constexpr common::CVector3f kDirection{.x = 1.0F, .y = 3.0F, .z = 2.0F};
+    static constexpr common::CVector3f kBackward{.x = -1.0F, .y = -3.0F, .z = -2.0F};
+};
+
+TEST_F(CDoorStandTest, InFrontOfAMovingDoorTheDirectionIsAdded) {
+    for (const EDoorType type : {EDoorType::kSwing, EDoorType::kVertical, EDoorType::kSlide}) {
+        placeDoor(type);
+        expectAt(standFrom(ahead(5.0F), kDirection), expected(kDirection, 1.0F));
+    }
+}
+
+TEST_F(CDoorStandTest, BehindOrLevelWithAMovingDoorTheDirectionIsTakenOff) {
+    for (const EDoorType type : {EDoorType::kSwing, EDoorType::kVertical, EDoorType::kSlide}) {
+        placeDoor(type);
+        expectAt(standFrom(ahead(-5.0F), kDirection), expected(kDirection, -1.0F));
+        expectAt(standFrom(ahead(0.0F), kDirection), expected(kDirection, -1.0F));
+    }
+}
+
+// A direction along -z is turned round first.
+TEST_F(CDoorStandTest, ADirectionBackwardIsTurnedRound) {
+    placeDoor(EDoorType::kSlide);
+    expectAt(standFrom(ahead(5.0F), kBackward), expected(kDirection, 1.0F));
+}
+
+TEST_F(CDoorStandTest, ATiltingDoorIsOpenedFromWhereItIsReachedFor) {
+    placeDoor(EDoorType::kTilt);
+    const common::CVector3f &open = door_.getOpenPosition();
+    expectAt(standFrom(ahead(5.0F), kDirection),
+             {.x = open.x, .y = door_.getLocation().position.y, .z = open.z});
+}
+
+TEST_F(CDoorStandTest, ADoorOfNoKnownTypeIsFatal) {
+    given("doorType", "7");
+    readDoor();
+    EXPECT_THAT([&] { static_cast<void>(standFrom(ahead(5.0F), kDirection)); },
+                ::testing::ThrowsMessage<common::CFatalError>(
+                    ::testing::StrEq("CDoor::getOpenStandPos - invalid doorType")));
+}
+
+// Opened, the door runs what its open event says.
+TEST_F(CDoorProcessTest, OpenedItRunsItsOpenEvent) {
+    readDoor();
+    EXPECT_CALL(events(), executeCommands(::testing::StrEq("HQDoor0Open")));
+    door_.onOpened();
 }
 
 // The fields every version has, up to the speeds.

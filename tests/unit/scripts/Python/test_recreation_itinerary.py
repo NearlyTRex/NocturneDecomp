@@ -77,14 +77,16 @@ SOURCES = {
     "core/main.cpp/initializeGameSystems_FUN_00000010.json": "{}",
     "core/main.cpp/notes.cpp": "FUN_00000062();",
     "core/menu.cpp/enterMainGameMenu_FUN_00000050.cpp": "FUN_00000062();",
+    "core/menu.cpp/drawMenu_FUN_00000051.keep.cpp": "nocturne_fade_menu();",
 }
 RETAIL_SOURCES = {"core/menu.cpp/enterMainGameMenu_FUN_00005050.c": "FUN_00005051(); FUN_00005099();"}
 PAIRS = [{"a": "00000050", "b": "00005050"}, {"a": "00000051", "b": "00005051"}]
 RECREATION = {
     "game/a.cpp": "// deferred: the cache, with the pods\n//   it fills\n// nocedit 0x00000020\n"
-                  "int load();\n// nocedit 0x00000051\n",
+                  "int load();\n// It fades (NOCTURNE_AUTHENTIC_FADE).\n// nocedit 0x00000051\n",
     "game/a.h": "    // unverified: a path, by hand\n    // nocedit 0x00000999\n",
-    "game/bw.cpp": "// deferred: its lights, with the set\n// bw2 0x00002500\nvoid draw();\n",
+    "game/bw.cpp": "// deferred: its lights, with the set\n// dropped: its shadow, never cast\n"
+                   "// bw2 0x00002500\nvoid draw();\n",
     "notes.md": "// deferred: ignored\n",
 }
 # nocedit's 0x20 has a twin in bw1 with another body.
@@ -118,6 +120,11 @@ def fixture_world(tmp_path, monkeypatch):
     monkeypatch.setattr(ri, "SOURCE", str(tmp_path / "src"))
     monkeypatch.setattr(ri, "RETAIL_SOURCE", str(tmp_path / "retail"))
     monkeypatch.setattr(ri, "MAPPING", str(tmp_path / "mapping.json"))
+    write_tree(tmp_path / "shims", {
+        "config.h": "// | `NOCTURNE_AUTHENTIC_FADE` | 0 | defect | it fades |\n",
+        "fade.h": "// Gated by NOCTURNE_AUTHENTIC_FADE.\nvoid nocturne_fade_menu(void);\n"})
+    monkeypatch.setattr(ri, "SHIMS", str(tmp_path / "shims"))
+    monkeypatch.setattr(ri, "SHIM_CONFIG", str(tmp_path / "shims" / "config.h"))
     monkeypatch.setattr(ri, "RECREATION", str(tmp_path / "recreation"))
     monkeypatch.setattr(ri, "STARTUP", ["00000010", "00000050", "00000060"])
     monkeypatch.setattr(ri, "INITIALIZE", "00000010")
@@ -139,8 +146,9 @@ def test_deferred_items_gather_continuations_and_report_orphans():
              "// nocedit 0x00000002", "// nocedit 0x00000003",
              "// deferred: lost", "int x;", "// unverified: also lost"]
     found, bw_found, orphans = ri.deferred_items(lines)
+    # 0x2 and 0x3 are stacked: one function stands for both, and both take its item.
     assert found == {"00000001": ["deferred: a, with b and c and d"], "00000002": ["unverified: e, by f"],
-                     "00000003": []}
+                     "00000003": ["unverified: e, by f"]}
     assert bw_found == {}
     assert orphans == [10, 12]
 
@@ -190,6 +198,54 @@ def test_compiler_generated_functions_count_as_done(itinerary):
                                   "00000999": ["unverified: a path, by hand"]}
 
 
+def test_a_call_left_out_without_a_word_is_unexplained_and_partial(itinerary):
+    # load's item names neither openFile nor its address; its dtor is the compiler's.
+    assert itinerary.unexplained == {"00000020": ["00000080"]}
+    assert "00000020" in itinerary.partial
+
+
+def rewrite_load(world, items):
+    (world / "recreation" / "game" / "a.cpp").write_text(
+        items + "// nocedit 0x00000020\nint load();\n// (NOCTURNE_AUTHENTIC_FADE)\n"
+        "// nocedit 0x00000051\n")
+    return ri.Itinerary(3, 3)
+
+
+def test_a_dropped_item_explains_a_call_without_making_the_function_partial(world):
+    itinerary = rewrite_load(world, "// dropped: openFile, the pods are mounted at startup\n")
+    assert itinerary.unexplained == {}
+    assert "00000020" in itinerary.done
+    assert "00000020" not in itinerary.deferred
+
+
+def test_an_item_naming_the_callees_address_explains_it(world):
+    itinerary = rewrite_load(world, "// deferred: the files, with 0x00000080\n")
+    assert itinerary.unexplained == {}
+    assert itinerary.partial == {"00000020", "00000999"}
+
+
+def test_a_shim_hook_whose_flag_the_comment_leaves_out_is_unaccounted_and_partial(world):
+    (world / "recreation" / "game" / "a.cpp").write_text("// nocedit 0x00000051\n")
+    itinerary = ri.Itinerary(3, 3)
+    assert itinerary.unaccounted == {
+        "00000051": [("NOCTURNE_AUTHENTIC_FADE", ["nocturne_fade_menu"])]}
+    assert itinerary.places["00000051"] == "game/a.cpp:1"
+    assert "00000051" in itinerary.partial
+    assert itinerary.function_lines("00000051") == [
+        "  - [!] `drawMenu` 0x00000051 (5)",
+        "    - unaccounted shim hook: `NOCTURNE_AUTHENTIC_FADE` (nocturne_fade_menu)"]
+    assert itinerary.flagged() == [
+        "[!] `drawMenu` 0x00000051 game/a.cpp:1: hook NOCTURNE_AUTHENTIC_FADE"]
+
+
+def test_calls_the_language_answers_need_no_word(world, monkeypatch):
+    monkeypatch.setattr(ri, "LANGUAGE_TUS", {"common/fs.cpp"})
+    assert rewrite_load(world, "").unexplained == {}
+    monkeypatch.setattr(ri, "LANGUAGE_TUS", set())
+    monkeypatch.setattr(ri, "LANGUAGE_CALLS", {"00000080"})
+    assert rewrite_load(world, "").unexplained == {}
+
+
 def test_a_blair_witch_functions_own_items_go_to_the_blair_witch_section(itinerary):
     assert itinerary.bw.deferred == {("bw2", "00002500"): ["deferred: its lights, with the set"]}
 
@@ -234,11 +290,14 @@ def test_the_render_has_a_table_and_a_list_per_step(itinerary):
     assert "| 2 | `CA::load`, `CB::think` | 2 | 5 | 38 | 3 | 1 | 60.0% | 1 | 1 |" in lines
     assert "| | **All** | | **22** | **115** | **6** | **1** | **27.2%** | **1** | **1** |" in lines
     step = lines.index("## Step 2: `CA::load`, `CB::think`")
-    assert lines[step + 1:step + 9] == [
+    assert lines[step + 1:step + 10] == [
         "", "### `engine/a.cpp` (2 functions, 13 instructions, 1 done, 1 partial)", "- class `CA`",
-        "  - [x] `dtor` 0x00000021 (1, compiler-generated)", "  - [~] `load` 0x00000020 (12)",
-        "    - deferred: the cache, with the pods it fills", "    - BW: [x] bw1 0x00001020 (logic-change)", ""]
+        "  - [x] `dtor` 0x00000021 (1, compiler-generated)", "  - [!] `load` 0x00000020 (12)",
+        "    - deferred: the cache, with the pods it fills",
+        "    - unexplained call: `openFile` 0x00000080",
+        "    - BW: [x] bw1 0x00001020 (logic-change)", ""]
     assert "## Blair Witch only" in lines
+    assert "- [x] `NOCTURNE_AUTHENTIC_FADE` (defect): it fades" in lines
     assert lines[-4:] == ["## Partial outside the itinerary", "", "- 0x00000999",
                           "  - unverified: a path, by hand"]
 
@@ -294,7 +353,20 @@ def test_main_writes_the_itinerary(world, monkeypatch, capsys):
     assert out.read_text() == expected.render()
 
 
+def test_check_fails_while_a_function_leaves_something_unaccounted(world, monkeypatch, capsys):
+    out = world / "docs" / "itinerary.md"
+    out.parent.mkdir()
+    monkeypatch.setattr(sys, "argv", ["recreation_itinerary.py", "--out", str(out), "--check"])
+    assert ri.main() == 1
+    assert capsys.readouterr().err == (
+        "[!] `CA::load` 0x00000020 game/a.cpp:3: call `openFile`\n"
+        "1 ported functions leave a call or a shim hook unaccounted for: each needs the flag named"
+        " where it is carried, or a deferred: or dropped: item\n")
+    assert not out.exists()
+
+
 def test_check_passes_only_on_what_would_be_written(world, monkeypatch, capsys):
+    rewrite_load(world, "// dropped: openFile, the pods are mounted at startup\n")
     out = world / "docs" / "itinerary.md"
     out.parent.mkdir()
     monkeypatch.setattr(sys, "argv", ["recreation_itinerary.py", "--out", str(out), "--check"])

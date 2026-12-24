@@ -37,8 +37,8 @@ std::string_view leadingWord(std::string_view text) {
 } // namespace
 
 // Each step is given a quarter second, which only a running command reads.
-// deferred: clearing the notes of dialogue missing from the database first, with the dbSay
-//   commands and startDialogLine
+// deferred: clearing the notes of dialogue missing from the database first, with the script
+//   editor, which the dbSay commands and startDialogLine note them for
 // nocedit 0x0055a4b0
 // bw1 0x00544100
 // bw2 0x00521ff0
@@ -60,8 +60,8 @@ std::optional<CScript::SSyntaxError> CScript::validateSyntax() {
     return std::nullopt;
 }
 
-// deferred: resetting the heroes' input and centring the pointer when a command in the section
-//   took the input, with pressButton and releaseButton
+// The original also let go of the heroes' input when a command in the section took it, which the
+// session does as it starts after.
 // nocedit 0x0055a6c0
 void CScript::executeInitSection() {
     checking_ = false;
@@ -95,13 +95,12 @@ void CScript::executeInitSection() {
     next_cmd_ = resume;
 }
 
-// No command waits.
-// deferred: clearing the dialogue's timer and the time a message shows for, with
-//   startDialogLine
+// No command waits, and lines are timed by their sounds.
 // The cameras follow the local hero, the virtual director told to choose for them.
 // deferred: following the first hero placed in an area when the local hero is in none (the
-//   decomp's netplay focus fallback), with CNetGame's sessions, which bring the other heroes
-// deferred: clearing the speaker and the focus lock, with setFocusActor and setSpeaker
+//   decomp's netplay focus fallback, NOCTURNE_AUTHENTIC_NETPLAY), with CNetGame's sessions,
+//   which bring the other heroes
+// The focus isn't locked, and no one speaks.
 // The heroes can be hurt and the enemies attack.
 // The letterbox is down and drawn so, and no line is shown.
 // The set's ambient sound is the one its file gives, or its geometry's stem as a .wav, the
@@ -110,9 +109,13 @@ void CScript::executeInitSection() {
 void CScript::initRuntime() {
     next_cmd_ = 0;
     wait_timer_.reset();
+    line_length_.reset();
+    say_time_override_.reset();
     current_message_.clear();
     focus_actor_ = owners_.mission.getHero(kLocalHero);
     focus_actor_changed_ = true;
+    focus_actor_locked_ = false;
+    speaker_ = nullptr;
     owners_.game.allow_damage = true;
     owners_.game.allow_enemy_attack = true;
     owners_.game.letterbox_mode = ELetterbox::Off;
@@ -129,6 +132,13 @@ CDemonActor *CScript::getFocusActor() const {
     return focus_actor_;
 }
 
+void CScript::setFocusActor(CDemonActor &actor) {
+    if (&actor != focus_actor_) {
+        focus_actor_changed_ = true;
+        focus_actor_ = &actor;
+    }
+}
+
 bool CScript::isMissionEnded() const {
     return mission_ended_;
 }
@@ -140,25 +150,9 @@ bool CScript::takeFocusActorChanged() {
 // The original first set a placeholder message, which every error replaces.
 // The event list's commands, and raise's, are run by the event list, which quits for those whose
 // work it hasn't ported.
-// deferred: running allowEnemyAttack, setting whether enemies attack by its condition, with
-//   CEventList::evaluateCondition
-// deferred: running allowHeroControls, blocking the heroes' controls unless its condition holds,
-//   with CEventList::evaluateCondition
-// deferred: running allowHeroDamage, setting whether heroes take damage by its condition, with
-//   CEventList::evaluateCondition
-// deferred: running lockFocusActor, locking the focus actor by its condition, with
-//   CEventList::evaluateCondition
-// deferred: running if, skipping the next statement, and an else after it, when its condition
-//   is false, with CEventList::evaluateCondition
-// deferred: running waitFor, holding the script until its condition holds, with
-//   CEventList::evaluateCondition
 // deferred: running addItemToInventory, adding the item to the hero's inventory, with
 //   CInventory::addItem
-// deferred: running cancelWalkTo, stopping the character's walk, or every character's in the
-//   set, with the characters' walk targets
-// deferred: running enableHealthBar, setting the character's health bar, with its health bar
 // deferred: running lookAt, turning the character's head, with CCharacter::setLookAtTarget
-// deferred: running movePlatform, moving the platform, with CPlatform::startMovement
 // deferred: running openDoor, holding the script until the character has the door open, with
 //   the characters' door targets
 // deferred: running removeAllItemsFromInventory, emptying the hero's inventory, with
@@ -166,56 +160,39 @@ bool CScript::takeFocusActorChanged() {
 // deferred: running removeItemFromInventory, taking the item the local hero holds by that name
 //   from the hero, with CInventory::findItemByName and removeItem
 // deferred: running selectWeapon, cycling the hero's weapons to the class, or saying it can't,
-//   with CInventory::selectWeapon
-// deferred: running setCharacterHealth, setting the character's health as a share of its most,
-//   with its hit points
-// deferred: setFocusActor making the actor the focus, the network camera's choice of it
-//   included, while checking too, with the scene camera
-// deferred: setSpeaker making the character the speaker and, unless the focus is locked, the
-//   focus, or clearing the speaker, while checking too, with renderSubtitles and the scene camera
-// deferred: running setVictim, setting the enemy's victim or stopping it choosing one, with
-//   CEnemy::setVictim
-// deferred: running snapToFace, turning the first actor to face the second, with the actors'
-//   orientation
-// deferred: running turnToFace, turning the character to face the target, with the characters'
-//   walk targets
-// deferred: running walkTo, walking the character to the target, with the characters' walk
-//   targets
-// deferred: running enableCamera, enabling the camera by its condition, with
-//   CDemonSet::setCameraEnabled and CEventList::evaluateCondition
-// deferred: running switchCamera, switching to the camera for the hold time, with
-//   CDemonSet::setPendingCamera
-// deferred: gesture, the motion the character's model must have and starting it, with
-//   CMotionList::findMotionIndex and CCharacter::initGesture
-// deferred: dismember, the parts the character's model must have, the direction and spread,
-//   drawing the spread's two random angles while checking too, and cutting the parts off, with
-//   parseBodyPartMask and createBodyPart
+//   with CInventory::selectWeapon (and its getSelectedWeapon)
+// deferred: setFocusActor in a network game taking the focus the network camera chooses in its
+//   place (the decomp's NOCTURNE_AUTHENTIC_NETPLAY), with CNetGame's sessions
+// deferred: gesture, the motion the character's model must have (named by its
+//   getDeformableModelName) and starting it, with CMotionList::findMotionIndex and
+//   CCharacter::initGesture
+// dropped: subtractVector, snapToFace's direction, which checkSnapToFace takes by its own
+//   subtraction
+// dropped: makeVector and copyVector, dismember's angles and velocity, plain vectors here
 // deferred: running holsterWeapon, holstering the weapon when its condition holds and drawing it
 //   otherwise, with CHero::drawWeapon and CEventList::evaluateCondition
 // deferred: running pressButton and releaseButton, pressing or releasing the action in the
 //   hero's input and handing the controls back from the script, with the heroes' input
-// deferred: running dbSay and say, holding the script until the line is said, with
-//   startDialogLine and setSpeaker
 // deferred: noting a line the dialogue database doesn't hold in the script's pick list, while
 //   checking too, with the script editor
-// deferred: running cancelCameraHold, ending the camera's hold, with the virtual director
 // deferred: end noting the mission's end for the helper-death fix (the decomp's
-//   helper_death.h), with CGame::runGameSession's Game Over menu
+//   helper_death.h, NOCTURNE_AUTHENTIC_HELPER_DEATH), with CGame::runGameSession's Game Over
+//   menu
 // deferred: running fadeIn and fadeOut, holding the script until the fade finishes, with CGame's
 //   fades
 // deferred: running getIniInt, reading the INI value into the counter, with CEventList's
 //   counters
-// deferred: letterbox setting the hero's controls and the script's input flag, with their
-//   readers
-// deferred: letterbox turning the goggles off and choosing the focus's camera again, with the
-//   goggles
-// deferred: running removeKeys, taking the keys from every hero, with CHero::removeMatchingKeys
+// deferred: letterbox turning the goggles off and choosing the focus's camera again (by
+//   getSelectedCameraIndex), with the goggles
+// deferred: running removeKeys, taking the keys from every hero, in a network game too, which the
+//   original refused (the decomp's NOCTURNE_AUTHENTIC_NETPLAY), with CHero::removeMatchingKeys
+// deferred: a false if skipping the whole of an unbraced body of several commands where the
+//   script quirks' table names that if (the decomp's NOCTURNE_AUTHENTIC_SCRIPT_QUIRKS), with the
+//   quirks' table
 // deferred: running setIniInt, writing the INI value, with CIniFile::setInteger
-// deferred: running setSayTimeOverride, setting how long lines show for, with startDialogLine
 // deferred: running setTimeFactor, setting the game's speed, with CGame's time scale
 // deferred: running timedDisplay, showing the message for its time, with renderSubtitles
-// A command that finishes ends the wait's timer.
-// deferred: a finished command ending the dialogue's timer too, with startDialogLine
+// A command that finishes ends the wait's timer and its line's length.
 // nocedit 0x0055a810
 CScript::StepResult CScript::step(float &time_remaining) {
     if (next_cmd_ >= parsed_lines_.size()) {
@@ -243,6 +220,7 @@ CScript::StepResult CScript::step(float &time_remaining) {
     switch (statement.end) {
     case EScriptStepEnd::Done:
         wait_timer_.reset();
+        line_length_.reset();
         if (!checking_ && next_cmd_ >= parsed_lines_.size()) {
             return std::unexpected("Overrun past the end of the script.");
         }
@@ -335,11 +313,10 @@ std::optional<std::size_t> CScript::findLabelIndex(std::string_view label_name) 
 
 // One statement from start: a command, a { } block, or an if or else with its own statement.
 // An if is only taken in as the first line or inside a block, as the original's strnicmp has
-// it, so a line that merely starts with "if" counts as one.
-// deferred: stopping at an else on the top level, to skip only an if's own statement, with
-//   running if
+// it, so a line that merely starts with "if" counts as one. From an if, an else on the top level
+// is a statement of its own, so the if's statement ends before it.
 // nocedit 0x005601c0
-std::optional<std::size_t> CScript::skipCommands(std::size_t start) const {
+std::optional<std::size_t> CScript::skipCommands(std::size_t start, bool from_if) const {
     int depth = 0;
     for (std::size_t line = start; line < parsed_lines_.size();) {
         const std::string_view text = parsed_lines_[line].text;
@@ -354,9 +331,10 @@ std::optional<std::size_t> CScript::skipCommands(std::size_t start) const {
             --depth;
             ++line;
         } else if ((common::startsWithIgnoringAsciiCase(text, "if") && (depth >= 1 || is_first)) ||
-                   common::startsWithIgnoringAsciiCase(text, "else")) {
+                   (common::startsWithIgnoringAsciiCase(text, "else") &&
+                    (depth >= 1 || !from_if))) {
             // An inner skip that runs off the end ends this one too.
-            line = skipCommands(line + 1).value_or(parsed_lines_.size());
+            line = skipCommands(line + 1, false).value_or(parsed_lines_.size());
         } else {
             if (depth == 0) {
                 return is_first ? line + 1 : line;

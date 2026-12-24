@@ -1,4 +1,5 @@
 #include "common/error/error.h"
+#include "common/sort/watcomqsort.h"
 #include "engine/3d/3d.h"
 #include "engine/drender/demonrenderer.h"
 #include "engine/polygonstate.h"
@@ -43,14 +44,21 @@ using platform::SRenderVertex;
 } // namespace
 
 // nocedit 0x0048da20
-bool CDemonRenderer::isNearerCapturedFace(const SCapturedFace &first, const SCapturedFace &second) {
-    return first.depth < second.depth;
+int CDemonRenderer::qsortByCapturedFaceDepthAscending(const SCapturedFace &first,
+                                                      const SCapturedFace &second) {
+    if (first.depth > second.depth) {
+        return 1;
+    }
+    return first.depth >= second.depth ? 0 : -1;
 }
 
 // nocedit 0x0048da50
-bool CDemonRenderer::isFartherCapturedFace(const SCapturedFace &first,
-                                           const SCapturedFace &second) {
-    return second.depth < first.depth;
+int CDemonRenderer::qsortByCapturedFaceDepthDescending(const SCapturedFace &first,
+                                                       const SCapturedFace &second) {
+    if (first.depth < second.depth) {
+        return 1;
+    }
+    return second.depth < first.depth ? -1 : 0;
 }
 
 // The original left the capture on in the shadow pass only to turn it off.
@@ -66,17 +74,19 @@ void CDemonRenderer::setTextureCaptureMode(bool nearest_first) {
         nearest_first ? ETextureCapture::NearestFirst : ETextureCapture::FarthestFirst;
 }
 
-// The original's compare sorted with the CRT's qsort, which leaves faces of one depth in no set
-// order; here they keep the order they came in. A face kept before any texture is drawn with the
-// texture current, where the original read in front of its textures' table after another.
+// Faces of one depth end in the order the original's qsort of 4-byte face pointers left them. A
+// face kept before any texture is drawn with the texture current, where the original read in
+// front of its textures' table after another.
 // nocedit 0x0048da80
 void CDemonRenderer::processCapturedFaces() {
+    constexpr std::size_t kOriginalFacePointerSize = 4;
     if (shadow_pass_) {
         return;
     }
-    std::ranges::stable_sort(captured_faces_, texture_capture_ == ETextureCapture::FarthestFirst
-                                                  ? isFartherCapturedFace
-                                                  : isNearerCapturedFace);
+    common::watcomQsort(std::span(captured_faces_), kOriginalFacePointerSize,
+                        texture_capture_ == ETextureCapture::FarthestFirst
+                            ? qsortByCapturedFaceDepthDescending
+                            : qsortByCapturedFaceDepthAscending);
     texture_capture_ = ETextureCapture::Off;
     if (face_capture_enabled_) {
         setRenderingState(true);
@@ -92,6 +102,12 @@ void CDemonRenderer::processCapturedFaces() {
     setRenderingState(false);
 }
 
+// The original had another for triangles alone, its processVisiblePrimitive.
+// nocedit 0x0048d700
+// nocturne 0x00461a30
+// bw1 0x00484a80
+// bw2 0x0046c580
+// bw3 0x0046e160
 // nocedit 0x0048d7a0
 void CDemonRenderer::processQuadPrimitive(const platform::SMRGLPrimitiveQuad &poly,
                                           int render_flags) {

@@ -4,6 +4,9 @@
 #include "core/actor/actorarchive.h"
 #include "core/actor/actorrenderowners.h"
 #include "core/actor/demonactortype.h"
+#include "core/charactr/damageinfo.h"
+#include "core/game/game.h"
+#include "core/game/herotype.h"
 #include "core/hero/herobones.h"
 #include "core/inv/inventory.h"
 #include "core/motion/motionlist.h"
@@ -11,6 +14,7 @@
 #include "core/skeleton/skeleton.h"
 
 #include <memory>
+#include <string>
 #include <string_view>
 
 namespace nocturne::core {
@@ -23,6 +27,16 @@ constexpr int kVersion = 3;
 // and version 2 alone what each hand carries.
 constexpr int kInteractionVersion = 2;
 constexpr int kCarryVersion = 2;
+// Of her motions' states: hurt, her two ways of dying, dying and dead.
+constexpr int kHurtState = 8;
+constexpr int kFirstWayToDieState = 9;
+constexpr int kSecondWayToDieState = 10;
+constexpr int kDyingState = 11;
+constexpr int kDeadState = 12;
+// How long nothing harms her after a blow, and how soon after one she cries out.
+constexpr float kInvincibleSeconds = 0.5F;
+constexpr float kSoonestCry = 0.25F;
+constexpr float kLatestCry = 0.4F;
 
 } // namespace
 
@@ -73,7 +87,7 @@ constinit const CDemonActorType CGabriella::kType =
 // bw1 0x004c6270
 // bw2 0x004ad2c0
 CGabriella::CGabriella(CActor &classes)
-    : CHero(classes), coat_(classes.getDosIo(), classes.getKeyFramedModels()) {
+    : CHero(classes), classes_(classes), coat_(classes.getDosIo(), classes.getKeyFramedModels()) {
     getModel().init("gabriela.dfm");
 }
 
@@ -134,9 +148,10 @@ void CGabriella::archive(CActorArchive &actor_archive) {
 // deferred: the weapon's aim beam once it is drawn past 0.9, but for dynamite not yet tossed,
 //   with CGabriella::process, which draws the weapon, CWeapon::renderAimBeam and CDynamite
 // deferred: the gas mask in her hand or on her head, a carried part's and charging dynamite's
-//   throw arcs, and the weapon in her hand rather than the one selected (THE GAS MASK, A CARRIED
-//   PART IS PUT DOWN OR THROWN, DYNAMITE IS THROWN UNLIT, A SWITCH SWAPS THE WEAPON IN HER HAND),
-//   with CGabriella::process
+//   throw arcs, the weapon in her hand rather than the one selected, and no weapon drawn while
+//   her dynamite hand holds no stick (THE GAS MASK, A CARRIED PART IS PUT DOWN OR THROWN, DYNAMITE
+//   IS THROWN UNLIT, A SWITCH SWAPS THE WEAPON IN HER HAND; the decomp's hero_gabriella.h,
+//   NOCTURNE_AUTHENTIC_HERO_ACTIONS), with CGabriella::process
 // nocedit 0x004d6140
 // bw1 0x004c9fa0
 // bw2 0x004b1060
@@ -158,7 +173,7 @@ int CGabriella::renderOpaque(const SActorRenderOwners &owners) {
 // The weapon she holds, then her body's transparent parts. The original read through a missing
 // weapon.
 // deferred: the weapon in her hand rather than the one selected (A SWITCH SWAPS THE WEAPON IN HER
-//   HAND), with CGabriella::process
+//   HAND; the decomp's NOCTURNE_AUTHENTIC_HERO_ACTIONS), with CGabriella::process
 // nocedit 0x004d6230
 // bw1 0x004ca090
 // bw2 0x004b1160
@@ -168,6 +183,41 @@ int CGabriella::renderTransparent(const SActorRenderOwners &owners) {
     }
     static_cast<void>(CCharacter::renderTransparent(owners));
     return 1;
+}
+
+// A blow hurts her, though not on a ladder, or she dies once, either way as likely. takeBlow spends
+// a player's health items (the decomp's NOCTURNE_AUTHENTIC_HERO_ACTIONS) and shows her own health
+// bar, not the local hero's (NOCTURNE_AUTHENTIC_NETPLAY).
+// dropped: the game's resetInventoryDisplayTimer, the inventory's own shows it
+// deferred: another hero's blow doing nothing in a network game (the decomp's
+//   NOCTURNE_AUTHENTIC_FRIENDLY_FIRE, nocturne_net_friendly_fire_block), with CNetGame's sessions
+// nocedit 0x004d6b30
+// nocturne 0x004996b0
+// bw1 0x004cab10
+// bw2 0x004b1bf0
+void CGabriella::processDamage(SDamageInfo *damage_info) {
+    constexpr float kPercent = 100.0F;
+    constexpr float kHalf = 50.0F;
+    const EBlow blow = takeBlow(*damage_info, kInvincibleSeconds);
+    if (blow == EBlow::kFatal && !isInEitherState(kDyingState, kDeadState)) {
+        startDying(classes_.getRandomFloatFromRange(0.0F, kPercent) <= kHalf ? kSecondWayToDieState
+                                                                             : kFirstWayToDieState);
+        cryOutSoon("gb-die[1,6].wav");
+    } else if (blow == EBlow::kHurt) {
+        if (getLadderToClimb() == nullptr) {
+            getModel().setDesiredState(kHurtState, true);
+        }
+        cryOutSoon("gb-hit[1,6].wav");
+    }
+    CCharacter::processDamage(damage_info);
+}
+
+void CGabriella::cryOutSoon(std::string_view sound_name) {
+    if (classes_.getGame().hero_number != EHeroType::HERO_TYPE_STRANGER) {
+        std::string sound(sound_name);
+        static_cast<void>(playSoundWithDelay(
+            sound.data(), classes_.getRandomFloatFromRange(kSoonestCry, kLatestCry)));
+    }
 }
 
 // nocedit 0x004d2ae0

@@ -8,6 +8,7 @@
 #include "core/inv/inventory.h"
 #include "core/lightgun/lightgun.h"
 #include "core/weapon/weaponstate.h"
+#include "core/weapon/weapontype.h"
 #include "tests/mocks/core/mockactorlookup.h"
 #include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/testclasses.h"
@@ -75,6 +76,10 @@ TEST(CLightGun, ALightGunIsTheCreModelWeighsEightAndStartsCharged) {
     CTestClasses classes;
     const CLightGun gun{classes.get()};
     EXPECT_EQ(gun.getModel().getModelName(), "cre.kfm");
+    EXPECT_EQ(gun.getWeaponType(), EWeaponType::kLightGun);
+    EXPECT_EQ(gun.getFireMode(), EFireMode::kAutomatic);
+    EXPECT_FALSE(gun.canPenetrate());
+    EXPECT_EQ(gun.getBoltVelocity(), 32.0F);
     EXPECT_EQ(gun.getWeight(), 8.0F);
     EXPECT_EQ(gun.getChargeRatio(), 1.0F);
 }

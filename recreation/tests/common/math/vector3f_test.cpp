@@ -21,6 +21,17 @@ TEST(CVector3f, LengthIsEuclidean) {
     EXPECT_EQ(CVector3f{}.length(), 0.0F);
 }
 
+TEST(CVector3f, NormalisedIsTheSameWayOfLengthOne) {
+    const CVector3f way = CVector3f{.x = 6.0F, .y = 0.0F, .z = -8.0F}.normalised();
+    EXPECT_FLOAT_EQ(way.x, 0.6F);
+    EXPECT_EQ(way.y, 0.0F);
+    EXPECT_FLOAT_EQ(way.z, -0.8F);
+}
+
+TEST(CVector3f, WithNoLengthNormalisedIsNothing) {
+    EXPECT_EQ(CVector3f{}.normalised().length(), 0.0F);
+}
+
 TEST(CVector3f, ZeroLeavesPositiveZeros) {
     CVector3f v{.x = -0.0F, .y = 5.0F, .z = -7.5F};
     v.zero();
@@ -39,6 +50,11 @@ TEST(CVector3f, ToFixed8ScalesByTwoHundredFiftySix) {
 TEST(CVector3f, ToFixed8RoundsHalvesToEven) {
     const CVector3f v{.x = 0.5F / 256.0F, .y = 1.5F / 256.0F, .z = -2.5F / 256.0F};
     EXPECT_EQ(v.toFixed8(), (CVector3i{.x = 0, .y = 2, .z = -2}));
+}
+
+TEST(CVector3f, ToFixed16ScalesBySixtyFiveThousandAndRoundsHalvesToEven) {
+    const CVector3f v{.x = 1.5F, .y = -1.0F, .z = 2.5F / 65536.0F};
+    EXPECT_EQ(v.toFixed16(), (CVector3i{.x = 0x18000, .y = -0x10000, .z = 2}));
 }
 
 TEST(CVector3f, EqualsComparesEveryComponentExactly) {

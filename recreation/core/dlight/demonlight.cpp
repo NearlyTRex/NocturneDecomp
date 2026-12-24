@@ -1,15 +1,24 @@
 #include "core/dlight/demonlight.h"
 
 #include "common/error/error.h"
+#include "common/math/extendedfloat.h"
 #include "common/math/fixed.h"
+#include "common/math/matrix3x3f.h"
+#include "common/math/vector3f.h"
 #include "core/dcamera/cameratables.h"
+#include "core/dcamera/dcamera.h"
 #include "core/dcamera/demoncamera.h"
 #include "core/dfilter/demonfilter.h"
 #include "core/dlight/dlight.h"
 #include "engine/drender/demonrenderer.h"
+#include "engine/polygonstate.h"
 #include "engine/screendevice.h"
+#include "engine/special/special.h"
+#include "platform/mrglheaderprimitive.h"
+#include "platform/rendervertex.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -42,6 +51,20 @@ constexpr int kOddColumnRounding = 0x4000;
 constexpr int kOddRowRounding = 0x8000;
 // Half a depth, in the rasteriser's 24.8 of the 24.8 depth.
 constexpr int kKeptMapDepthBias = 0x8000;
+// The beam's corona is a cone from the light to a rim of 16 corners at its reach, its width the
+// lens's at the focal length, and a cap over the rim.
+constexpr std::size_t kRimCorners = 16;
+constexpr int kCapFanTriangles = 14;
+constexpr double kTwoPi = 6.2831853070000001;
+constexpr double kRimStep = 1.0 / 16.0;
+constexpr double kLensWidth = 18.0;
+constexpr auto kToLensWidth = static_cast<float>(1.0 / 18.0);
+constexpr int kUnitNormal = 0xffff;
+constexpr double kOne248 = 256.0;
+
+[[nodiscard]] int toFixed248(float value) {
+    return static_cast<int>(std::nearbyint(double{value} * kOne248));
+}
 
 [[nodiscard]] int log2Floor(int value) {
     int shift = 0;
@@ -53,7 +76,7 @@ constexpr int kKeptMapDepthBias = 0x8000;
 
 } // namespace
 
-// deferred: the volumetric beam off and antialiasing on, with the light's scene rendering
+// deferred: the volumetric beam off, with the light's scene rendering
 // nocedit 0x004726a0
 CDemonLight::CDemonLight(const SDemonLightOwners &owners, int shadow_map_width,
                          int shadow_map_height)
@@ -178,6 +201,14 @@ bool CDemonLight::isLightEnabled() const {
 
 void CDemonLight::setLightEnabled(bool light_enabled) {
     light_enabled_ = light_enabled;
+}
+
+bool CDemonLight::isAntialiasingEnabled() const {
+    return antialiasing_enabled_;
+}
+
+void CDemonLight::setAntialiasingEnabled(bool antialiasing_enabled) {
+    antialiasing_enabled_ = antialiasing_enabled;
 }
 
 int CDemonLight::getShadowBoundsMode() const {
@@ -335,6 +366,73 @@ void CDemonLight::clearCircularShadowMapEdges() {
             }
         }
     }
+}
+
+// The original also gave the rim a light of none and the tip a whole one, which only the rows'
+// ends' light read, which nothing did; its tip is a global nothing sets, so the light's own place.
+// Its cap's fan begins with a triangle of no area and leaves out the one between the rim's last
+// two corners and its first.
+// deferred: the beam's volumetric shafts, with halos on and the set's fog thick enough, with
+//   renderExternalVolumetricShafts
+// unverified: the rim's corners' last bit, which the original took from the x87's FCOS and FSIN
+//   of the extended angle where this takes double's, by running it in the machine-code oracle
+// nocedit 0x004736c0
+void CDemonLight::renderCoronaGeometry() {
+    const SDemonCameraOwners &owners = getOwners();
+    engine::CDemonRenderer &renderer = owners.renderer;
+    const common::CVector3f &place = getPosition();
+    renderer.processCameraRelativeVertex(place);
+    renderer.applyScaledTransform(getRotationMatrix().getEulerAngles(), nullptr);
+    const float max_distance = getMaxDistance();
+    const double spread =
+        (common::CExtendedFloat(kLensWidth) / common::CExtendedFloat(getFocalLength()) *
+         common::CExtendedFloat(max_distance))
+            .toFloat();
+    const int reach = toFixed248(max_distance);
+    const std::span<platform::SRenderVertex> vertices = renderer.getVertexBuffer();
+    for (std::size_t corner = 0; corner < kRimCorners; ++corner) {
+        const double angle = static_cast<double>(corner) * kTwoPi * kRimStep;
+        owners.special.transformAndProjectPoint(
+            vertices[corner].projected_vertex,
+            {.x = toFixed248(static_cast<float>(std::cos(angle) * spread)),
+             .y = toFixed248(static_cast<float>(std::sin(angle) * spread)),
+             .z = reach});
+    }
+    owners.special.transformAndProjectPoint(vertices[kRimCorners].projected_vertex, {});
+    renderer.setRenderingState(true);
+    common::CVector3f eye;
+    renderer.getCameraOriginWorld(&eye);
+    const common::CVector3f local = getRotationMatrix().transformVectorTranspose(
+        {.x = eye.x - place.x, .y = eye.y - place.y, .z = eye.z - place.z});
+    const float lens = getFocalLength();
+    const float across = (common::CExtendedFloat(lens) * common::CExtendedFloat(kToLensWidth) *
+                          common::CExtendedFloat(local.x))
+                             .toFloat();
+    const float down = (common::CExtendedFloat(kToLensWidth) * common::CExtendedFloat(lens) *
+                        common::CExtendedFloat(local.y))
+                           .toFloat();
+    const bool inside = across < local.z && -local.z < across && down < local.z &&
+                        -local.z < down && local.z < max_distance;
+    const engine::CustomScanlineDrawer draw_row = getCoronaRowDrawer();
+    if (inside) {
+        initializeCoronaBuffers(owners.tables.corona_outline);
+    } else {
+        for (int corner = 0; std::cmp_less(corner, kRimCorners); ++corner) {
+            const int next = std::cmp_equal(corner, kRimCorners - 1) ? 0 : corner + 1;
+            renderer.renderCustomScanline(
+                {.surface_normal = {},
+                 .vertex_indices = {next, corner, static_cast<int>(kRimCorners)}},
+                draw_row);
+        }
+    }
+    for (int corner = 0; corner < kCapFanTriangles; ++corner) {
+        renderer.renderCustomScanline(
+            {.surface_normal = {.a = 0, .b = 0, .c = kUnitNormal, .d = reach},
+             .vertex_indices = {0, corner, corner + 1}},
+            draw_row);
+    }
+    renderer.matrixPop();
+    renderer.setRenderingState(false);
 }
 
 // nocedit 0x00473270

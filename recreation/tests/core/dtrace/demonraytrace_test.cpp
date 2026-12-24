@@ -50,9 +50,9 @@ TEST(CDemonRaytrace, PublicInterface) {
                                  std::vector<int> (CDemonRaytrace::*)() const>);
     static_assert(std::is_same_v<decltype(&CDemonRaytrace::getVoxelHeightAtPosition),
                                  float (CDemonRaytrace::*)(common::CVector3f *)>);
-    static_assert(
-        std::is_same_v<decltype(&CDemonRaytrace::voxelRaycast3D),
-                       int (CDemonRaytrace::*)(common::CVector3f *, common::CVector3f *)>);
+    static_assert(std::is_same_v<decltype(&CDemonRaytrace::voxelRaycast3D),
+                                 bool (CDemonRaytrace::*)(const common::CVector3f &,
+                                                          const common::CVector3f &) const>);
     static_assert(
         std::is_same_v<decltype(&CDemonRaytrace::worldPositionToVoxelCoords),
                        common::CVector3i (CDemonRaytrace::*)(const common::CVector3f &) const>);

@@ -71,7 +71,8 @@ int CCloth::saveJoinedLight(const CDeformableModelInstance &model,
 // The original also asked whether this is the shadow pass, and didn't use the answer. It drew the
 // cloth at its own depth, and a coat lies on the body closer than the depth buffer tells apart, so
 // the body showed through it in patches that came and went as it moved; it is drawn a little
-// nearer the viewer, where it is on screen.
+// nearer the viewer, where it is on screen, by pullNearer as the enhanced game's draw-nearer does
+// (the decomp's NOCTURNE_AUTHENTIC_CLOTH).
 // nocedit 0x0043bae0
 // bw1 0x00441800
 // bw2 0x005b0fe0

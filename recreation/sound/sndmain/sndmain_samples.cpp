@@ -159,6 +159,10 @@ CSfxSample &CSndMain::findFreeSfxSample() {
 
 // The loaded sample by that name, or one loaded into the next free place, ousting what it held.
 // The original could also decode a whole MP3, which nothing asked of it: MP3s are streamed.
+// dropped: CMP3Decoder::ctor, CMP3Decoder::openFile, CMP3Decoder::read and CMP3Decoder::free,
+//   the whole-MP3 decode nothing reached
+// dropped: CSfxSample::lock and CSfxSample::releaseSoundBuffer, which locked and unlocked the
+//   sample's memory or the device's buffer to fill it; loadSampleData fills sample_data itself
 // nocedit 0x005a4c80
 CSfxSample *CSndMain::getSfxSample(std::string_view filename) {
     for (CSfxSample &loaded : sfx_samples_) {
@@ -236,6 +240,8 @@ CSfxSample *CSndMain::openStreamingSample(std::string_view filename, std::size_t
 
 // An MP3's length is whatever its .sfx file says. The original took a corrupt MP3's format from
 // its decoder anyway; here it has no info.
+// dropped: CMP3Decoder::ctor, CMP3Decoder::openFile and CMP3Decoder::free, the original's MP3
+//   decoder; a CSfxStream opens the MP3 for its format and closes it as it goes
 // nocedit 0x005aa3f0
 std::optional<CSampleInfo> CSndMain::getSampleInfo(std::string_view sample_name) {
     for (const CSfxSample &loaded : sfx_samples_) {

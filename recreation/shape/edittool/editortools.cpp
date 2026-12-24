@@ -94,7 +94,8 @@ engine::CBitFont &CEditorTools::requireEditorFont() {
     return *editor_font_;
 }
 
-// Every dialog opens with these two lines, inline; this copy of them has no callers.
+// Every dialog opens with these two lines, inline; this copy of them has no callers. Both are at
+// the HUD scale (the decomp's NOCTURNE_AUTHENTIC_HUD_SCALE).
 // nocedit 0x0049d1f0
 void CEditorTools::initEditorFontMetrics() {
     const engine::CBitFont &font = requireEditorFont();
@@ -142,7 +143,8 @@ std::string CEditorTools::displayMemoryDiagnostics(platform::IHeap &heap) {
     return heap.describe();
 }
 
-// The message is drawn at the font's own size, as the enhanced game leaves it.
+// The message is drawn at the font's own size, as the enhanced game leaves it; only the metrics
+// are taken at the HUD scale (the decomp's NOCTURNE_AUTHENTIC_HUD_SCALE).
 // nocedit 0x0049e790
 void CEditorTools::displayCenteredStatusMessage(std::string_view message) {
     initEditorFontMetrics();
@@ -181,7 +183,8 @@ void CEditorTools::showPrompt(std::string_view title, std::string_view message, 
 
 // The editor's also pads the title with two spaces. The decomp holds the window to the screen:
 // the original let one wider than the screen hang past both edges, and its clip decided where it
-// landed.
+// landed (the decomp's NOCTURNE_AUTHENTIC_MODAL_FIT). The title is measured at the HUD scale
+// (the decomp's NOCTURNE_AUTHENTIC_HUD_SCALE).
 // nocedit 0x004a0890
 void CEditorTools::createCenteredModal(int min_width, int min_height, std::string_view text_content,
                                        std::uint32_t window_flags) {
@@ -200,7 +203,8 @@ void CEditorTools::createCenteredModal(int min_width, int min_height, std::strin
 }
 
 // The editor's saves the whole screen for its first window and an extra line of height for a
-// short title. The title wraps in sheet pixels, so it fits once scaled.
+// short title. The title wraps in sheet pixels, so it fits once scaled, and is measured at the
+// HUD scale (the decomp's NOCTURNE_AUTHENTIC_HUD_SCALE).
 // nocedit 0x004a0970
 void CEditorTools::createModalWindow(int left, int top, int right, int bottom,
                                      std::string_view text_content, std::uint32_t window_flags) {
@@ -310,7 +314,8 @@ void CEditorTools::popWindowState() {
     two_d_.setViewportSize(window.saved_viewport_width, window.saved_viewport_height);
 }
 
-// The editor's also paints a background, a shadow edge and a title bar.
+// The editor's also paints a background, a shadow edge and a title bar. The title is measured and
+// drawn at the HUD scale (the decomp's NOCTURNE_AUTHENTIC_HUD_SCALE).
 // nocedit 0x004a0f80
 void CEditorTools::paintCurrentWindow() {
     initEditorFontMetrics();

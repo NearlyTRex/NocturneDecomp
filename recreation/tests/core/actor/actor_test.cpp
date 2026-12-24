@@ -9,12 +9,14 @@
 #include "core/baron/baronweapon.h"
 #include "core/barrier/barrier.h"
 #include "core/battery/battery.h"
+#include "core/bodypart/bodypart.h"
 #include "core/boxactor/boxactor.h"
 #include "core/charactr/character.h"
 #include "core/colonel/colonel.h"
 #include "core/door/door.h"
 #include "core/enemy/enemy.h"
 #include "core/flame/flame.h"
+#include "core/flies/flies.h"
 #include "core/gabriela/gabriella.h"
 #include "core/game/game.h"
 #include "core/ghoul/ghoul.h"
@@ -45,6 +47,8 @@
 #include "tests/mocks/core/mockactorsounds.h"
 #include "tests/mocks/core/mockdeformablemodels.h"
 #include "tests/mocks/core/mockeventconditions.h"
+#include "tests/mocks/core/mockfireeffects.h"
+#include "tests/mocks/core/mockgoreeffects.h"
 #include "tests/mocks/core/mockkeyframedmodels.h"
 #include "tests/mocks/core/testactor.h"
 #include "tests/mocks/engine/mockgameclock.h"
@@ -75,11 +79,18 @@ TEST(CActor, Constructors) {
     static_assert(
         std::is_constructible_v<CActor, CGame &, common::CWatcomRandom &, IDeformableModels &,
                                 IKeyFramedModels &, IEventConditions &, IActorSet &,
-                                IActorMission &, sound::ISfxPlayer &, IActorSounds &>);
+                                IActorMission &, sound::ISfxPlayer &, IActorSounds &,
+                                IFireEffects &, IGoreEffects &, engine::CConsole &>);
     static_assert(
-        !std::is_constructible_v<
-            CActor, const CGame &, common::CWatcomRandom &, IDeformableModels &, IKeyFramedModels &,
-            IEventConditions &, IActorSet &, IActorMission &, sound::ISfxPlayer &, IActorSounds &>);
+        !std::is_constructible_v<CActor, const CGame &, common::CWatcomRandom &,
+                                 IDeformableModels &, IKeyFramedModels &, IEventConditions &,
+                                 IActorSet &, IActorMission &, sound::ISfxPlayer &, IActorSounds &,
+                                 IFireEffects &, IGoreEffects &, engine::CConsole &>);
+    static_assert(
+        !std::is_constructible_v<CActor, CGame &, common::CWatcomRandom &, IDeformableModels &,
+                                 IKeyFramedModels &, IEventConditions &, IActorSet &,
+                                 IActorMission &, sound::ISfxPlayer &, IActorSounds &,
+                                 IFireEffects &, IGoreEffects &, const engine::CConsole &>);
 }
 
 TEST(CActor, PublicInterface) {
@@ -113,8 +124,11 @@ protected:
     CFakeActorMission actor_mission_;
     ::testing::NiceMock<sound::MockSfxPlayer> actor_sfx_;
     ::testing::NiceMock<MockActorSounds> actor_sounds_;
-    CActor actor_{game_,      crt_,           models_,    keyframed_models_, actor_events_,
-                  actor_set_, actor_mission_, actor_sfx_, actor_sounds_};
+    ::testing::NiceMock<MockFireEffects> fire_effects_;
+    ::testing::NiceMock<MockGoreEffects> gore_effects_;
+    CActor actor_{game_,         crt_,          models_,        keyframed_models_,
+                  actor_events_, actor_set_,    actor_mission_, actor_sfx_,
+                  actor_sounds_, fire_effects_, gore_effects_,  game_parts_.getConsole()};
 };
 
 TEST_F(CActorRegistryTest, TheActorsItMakesFindTheirModelsInWhatItWasGiven) {
@@ -132,6 +146,10 @@ TEST_F(CActorRegistryTest, TheActorsItMakesFindTheMissionTheyAreInInWhatItWasGiv
 TEST_F(CActorRegistryTest, TheActorsItMakesPlayTheirSoundsInWhatItWasGiven) {
     EXPECT_EQ(&actor_.getSfx(), &actor_sfx_);
     EXPECT_EQ(&actor_.getSounds(), &actor_sounds_);
+}
+
+TEST_F(CActorRegistryTest, TheActorsItMakesWriteTheirNotesToTheConsoleItWasGiven) {
+    EXPECT_EQ(&actor_.getConsole(), &game_parts_.getConsole());
 }
 
 TEST_F(CActorRegistryTest, ThePortedClassesAreRegistered) {
@@ -171,7 +189,9 @@ TEST_F(CActorRegistryTest, ThePortedClassesAreRegistered) {
     EXPECT_EQ(actor_.getActorClassByName("CFlame"), &CFlame::kType);
     EXPECT_EQ(actor_.getActorClassByName("CLightGun"), &CLightGun::kType);
     EXPECT_EQ(actor_.getActorClassByName("CBattery"), &CBattery::kType);
-    EXPECT_EQ(actor_.getActorClassCount(), 36U);
+    EXPECT_EQ(actor_.getActorClassByName("CFlies"), &CFlies::kType);
+    EXPECT_EQ(actor_.getActorClassByName("CBodyPart"), &CBodyPart::kType);
+    EXPECT_EQ(actor_.getActorClassCount(), 38U);
 }
 
 TEST_F(CActorRegistryTest, EachHeroIsMadeWithItsOwnModel) {
@@ -251,8 +271,11 @@ protected:
     CFakeActorMission actor_mission_;
     ::testing::NiceMock<sound::MockSfxPlayer> actor_sfx_;
     ::testing::NiceMock<MockActorSounds> actor_sounds_;
-    CActor actor_{game_,      crt_,           models_,    keyframed_models_, actor_events_,
-                  actor_set_, actor_mission_, actor_sfx_, actor_sounds_};
+    ::testing::NiceMock<MockFireEffects> fire_effects_;
+    ::testing::NiceMock<MockGoreEffects> gore_effects_;
+    CActor actor_{game_,         crt_,          models_,        keyframed_models_,
+                  actor_events_, actor_set_,    actor_mission_, actor_sfx_,
+                  actor_sounds_, fire_effects_, gore_effects_,  game_parts_.getConsole()};
 };
 
 TEST_F(CActorTest, OutsideASimFrameDrawsFromTheCrtStream) {
@@ -283,6 +306,23 @@ TEST_F(CActorTest, ACosmeticDrawComesOffTheCrtStreamEvenInASimFrame) {
     inSimFrame(1);
     EXPECT_EQ(actor_.getCosmeticFloatFromRange(0.0F, 10.0F), 5.13870668F);
     EXPECT_EQ(actor_.getRandomFloatFromRange(-1.0F, 1.0F), -0.625465631F);
+}
+
+TEST_F(CActorTest, CosmeticWholeValuesAndChancesComeOffTheCrtStreamToo) {
+    inSimFrame(1);
+    EXPECT_EQ(actor_.getCosmeticInt(1, 6), 4);
+    // Every draw is below 1 and none below 0.
+    EXPECT_TRUE(actor_.isCosmeticChance(1.0F));
+    EXPECT_FALSE(actor_.isCosmeticChance(0.0F));
+    EXPECT_EQ(actor_.getRandomFloatFromRange(-1.0F, 1.0F), -0.625465631F);
+}
+
+TEST_F(CActorTest, ItHandsOutTheFireEffectsItWasGiven) {
+    EXPECT_EQ(&actor_.getFireEffects(), &fire_effects_);
+}
+
+TEST_F(CActorTest, ItHandsOutTheGoreEffectsItWasGiven) {
+    EXPECT_EQ(&actor_.getGoreEffects(), &gore_effects_);
 }
 
 TEST_F(CActorTest, TheSimulationsRandOutsideASimFrameIsTheCrts) {

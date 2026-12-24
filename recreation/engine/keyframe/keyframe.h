@@ -15,6 +15,5 @@ namespace nocturne::engine {
 calculateSurfaceNormal(std::span<const common::CVector3i> vertex_data,
                        const platform::SMRGLPrimitiveQuad &polygon);
 void loadAndInterpolateKeyframes(SMRGLKeyframeModel *keyframe_model);
-SMRGLHeaderExtended *interpolateCubicKeyframes(SMRGLKeyframeModel *keyframe_model);
 
 } // namespace nocturne::engine

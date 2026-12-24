@@ -63,6 +63,8 @@ public:
     void archiveLocalizedString(std::string &value, std::string_view description);
     // Quoted by name, or "(none)" for no actor.
     void archiveActor(CDemonActor *&actor, std::string_view description);
+    // As archiveActor, or a script's marker in place of an actor, an unquoted ffffffff.
+    void archiveActorOrMarker(CDemonActor *&actor, bool &marked, std::string_view description);
     // A line, the count, then each file name quoted on its own line, and a closing line.
     void archiveClothList(CClothList &cloth_list, std::string_view description);
     // The model's file name, quoted.
@@ -85,6 +87,8 @@ public:
 private:
     // The rest of the line; the end of the file before its newline is fatal.
     void archiveDescription(std::string_view type, std::string_view description);
+    // Written, the end of a line that names an actor, with its description if it has one.
+    void writeActorDescription(std::string_view description);
     // Written, a line opening the field's block, its fields a level in.
     void openBlock(std::string_view description);
     void closeBlock();

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "core/fwd.h"
 #include "core/script/script.h"
 
 #include <cstddef>
@@ -13,6 +14,11 @@ using ScriptCheckResult = CScript::CommandResult;
 // Moves the statement past what a format took, or fails with the command's message.
 ScriptCheckResult consumeScanned(SScriptStatement &statement, std::optional<std::size_t> taken,
                                  std::string_view error);
+
+// Nothing when the actor is there. Otherwise what the command's check comes to: the error, or,
+// for an actor missing through a variable, passing the rest of the command over unchecked.
+std::optional<ScriptCheckResult> missing(SScriptStatement &statement, std::string_view specifier,
+                                         const CDemonActorType &expected_class);
 
 // The checks of the commands that name actors, which the command table lists.
 ScriptCheckResult checkAddItemToInventory(CScript &script, SScriptStatement &statement);
@@ -35,7 +41,6 @@ ScriptCheckResult checkSetActorVariable(CScript &script, SScriptStatement &state
 ScriptCheckResult checkSetCharacterHealth(CScript &script, SScriptStatement &statement);
 ScriptCheckResult checkSetFocusActor(CScript &script, SScriptStatement &statement);
 ScriptCheckResult checkSetHeroTask(CScript &script, SScriptStatement &statement);
-ScriptCheckResult checkSetSpeaker(CScript &script, SScriptStatement &statement);
 ScriptCheckResult checkSetVictim(CScript &script, SScriptStatement &statement);
 ScriptCheckResult checkSnapToFace(CScript &script, SScriptStatement &statement);
 ScriptCheckResult checkTurnToFace(CScript &script, SScriptStatement &statement);

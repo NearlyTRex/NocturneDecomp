@@ -277,7 +277,8 @@ jobs:
       artifact: windows-tests-exe-windows-msvc
 
   # The source recreation is a standalone CMake project that fetches and builds
-  # its third-party libraries from source. Every header compiles on its own, the
+  # its third-party libraries from source. The itinerary is checked against the
+  # code's tags first. Every header compiles on its own, the
   # SDL adapters and the executable build, then format and the tests under the
   # 100% line, function and branch coverage gate. Each phase is a log group and
   # a row of timings on the run's summary page.
@@ -294,7 +295,7 @@ jobs:
         libx11-dev libxext-dev libxcursor-dev libxi-dev libxfixes-dev
         libxrandr-dev libxss-dev libxtst-dev libwayland-dev libxkbcommon-dev
         wayland-protocols libegl-dev libdecor-0-dev libpulse-dev
-        libasound2-dev
+        libasound2-dev python3-capstone
       # The release the presets name: clang, libc++, clang-format and llvm-cov.
       llvm-version: "23"
       cache-paths: build/recreation/ci/_deps
@@ -308,7 +309,10 @@ jobs:
       ccache: true
       ccache-max-size: 1G
       cache-key: recreation-ci
+      # The itinerary first: it fails on a ported function that leaves one of the original's
+      # calls or one of its keep's shim hooks out without a word.
       build-command: |
+        ci-phase Itinerary python3 scripts/Python/recreation_itinerary.py --check
         cd recreation
         ci-phase Configure cmake --preset ci
         ci-phase Build cmake --build --preset ci

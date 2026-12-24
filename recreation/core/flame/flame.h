@@ -2,6 +2,7 @@
 
 #include "common/math/vector3f.h"
 #include "core/actor/demonactor.h"
+#include "core/dglobe/demonglobe.h"
 #include "core/fwd.h"
 
 #include <cstddef>
@@ -42,6 +43,9 @@ public:
     [[nodiscard]] const common::CVector3f &getFlameSize() const;
     [[nodiscard]] EFlameType getFlameType() const;
     [[nodiscard]] float getGlobeScalar() const;
+    void setFlameSize(const common::CVector3f &flame_size);
+    // None, for a flame that lights nothing around it.
+    void setGlobeScalar(float globe_scalar);
     // The conditions that light it and put it out; empty for none.
     [[nodiscard]] const std::string &getOnEvent() const;
     [[nodiscard]] const std::string &getOffEvent() const;
@@ -57,17 +61,23 @@ public:
     [[nodiscard]] bool isTextureFlipped() const;
     // Whether it drew its corona in the last backdrop, which keeps its torch sound playing.
     [[nodiscard]] bool hasCorona() const;
+    // Its light, set up each frame it burns.
+    [[nodiscard]] const CDemonGlobe &getGlobe() const;
 
 private:
     static std::unique_ptr<CDemonActor> create(CActor &classes);
 
     void lightOrPutOut();
+    void throwSparks();
     void keepTorchSoundPlaying();
     // Whether the character's cylinder stands within the flame's reach.
     [[nodiscard]] bool reaches(CDemonActor &character) const;
     void burnNextEnemy();
     // A lit torch of more than unit size, unless a flame within 5 already draws one.
     [[nodiscard]] bool drawsCorona() const;
+    // Whether its size by its globe scalar passes one, for its globe's corona.
+    [[nodiscard]] bool queuesGlobe() const;
+    void updateGlobe();
 
     CActor &classes_;
     bool texture_flipped_ = false;
@@ -75,6 +85,7 @@ private:
     float animation_time_;
     EFlameType which_flame_;
     float globe_scalar_ = 1.0F;
+    CDemonGlobe globe_;
     bool flame_state_ = true;
     std::string on_event_;
     std::string off_event_;

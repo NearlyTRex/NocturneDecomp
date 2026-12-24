@@ -4,7 +4,6 @@
 #include "core/path/pathmap.h"
 #include "core/skeleton/deformablemodelinstance.h"
 #include "tests/mocks/core/actorrenderfixture.h"
-#include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/core/testfieldsarchive.h"
 
@@ -120,15 +119,6 @@ TEST(CNPC, AVersionOneNPCHasOnlyItsHitPoints) {
     EXPECT_EQ(npc.getHitPoints(), 40.0F);
     EXPECT_EQ(npc.getModel().getModelName(), "priest.dfm");
     EXPECT_TRUE(archive.isFinished());
-}
-
-TEST(CNPC, TheFunctionsNotPortedYetQuit) {
-    CTestClasses classes;
-    CNPC npc(classes.get());
-    const NotPortedCalls calls = {
-        {"processDamage", [&] { npc.processDamage(nullptr); }},
-    };
-    expectEachQuitsNotPorted("CNPC", calls);
 }
 
 // Made with the NPC, for those heading to it.

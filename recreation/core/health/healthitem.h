@@ -32,7 +32,8 @@ public:
     [[nodiscard]] const CDemonActorType &getActorType() const override;
     void archive(CActorArchive &actor_archive) override;
 
-    int useItem(CCharacter *user);
+    // Its hit points given to the user, as a share of the most the user has. The uses left.
+    int useItem(CCharacter &user);
 
     [[nodiscard]] const CKeyFramedModelInstance &getModel() const;
     // To draw it.

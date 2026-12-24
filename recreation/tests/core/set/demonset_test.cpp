@@ -6,6 +6,8 @@
 
 #include <gtest/gtest.h>
 
+#include <cstddef>
+#include <optional>
 #include <span>
 #include <type_traits>
 #include <vector>
@@ -38,24 +40,25 @@ TEST(CDemonSet, PublicInterface) {
                                  void (CDemonSet::*)(const SSceneInventory *)>);
     static_assert(std::is_same_v<decltype(&CDemonSet::renderGogglesView), void (CDemonSet::*)()>);
     static_assert(
-        std::is_same_v<decltype(&CDemonSet::addDynamicLight), void (CDemonSet::*)(CDemonLight *)>);
+        std::is_same_v<decltype(&CDemonSet::addDynamicLight), void (CDemonSet::*)(CDemonLight &)>);
     static_assert(
-        std::is_same_v<decltype(&CDemonSet::addCoronaGlobe), void (CDemonSet::*)(CDemonGlobe *)>);
+        std::is_same_v<decltype(&CDemonSet::addCoronaGlobe), void (CDemonSet::*)(CDemonGlobe &)>);
     static_assert(std::is_same_v<decltype(&CDemonSet::addQueuedCoronaGlobe),
-                                 void (CDemonSet::*)(CDemonGlobe *)>);
+                                 void (CDemonSet::*)(CDemonGlobe &)>);
     static_assert(
         std::is_same_v<decltype(&CDemonSet::renderLightDebugView), void (CDemonSet::*)()>);
     static_assert(std::is_same_v<decltype(&CDemonSet::clearLights), void (CDemonSet::*)()>);
     static_assert(
         std::is_same_v<decltype(&CDemonSet::setLightingParameters),
-                       void (CDemonSet::*)(common::CVector3f *, common::UOrientationVector *,
-                                           common::CVector3f *, common::CVector3f *,
-                                           common::CMatrix3x3f *)>);
+                       void (CDemonSet::*)(const std::optional<CDemonSet::SLightingReference> &)>);
+    static_assert(std::is_same_v<decltype(&CDemonSet::setFullLight), void (CDemonSet::*)(bool)>);
     static_assert(std::is_same_v<decltype(&CDemonSet::calculateSpatialLighting),
-                                 int (CDemonSet::*)(common::CVector3i *, common::CVector3i *)>);
-    static_assert(
-        std::is_same_v<decltype(&CDemonSet::computeLighting),
-                       void (CDemonSet::*)(common::CVector3i *, common::CVector3i *, int, int)>);
+                                 int (CDemonSet::*)(const common::CVector3i &,
+                                                    const std::optional<common::CVector3i> &)>);
+    static_assert(std::is_same_v<decltype(&CDemonSet::computeLighting),
+                                 void (CDemonSet::*)(const common::CVector3i &,
+                                                     const std::optional<common::CVector3i> &,
+                                                     std::size_t, std::size_t)>);
     static_assert(
         std::is_same_v<decltype(&CDemonSet::computeVertexOmniLighting),
                        void (CDemonSet::*)(const common::CVector3f &, const common::CVector3f &,
@@ -109,14 +112,16 @@ TEST(CDemonSet, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CDemonSet::processCollisionTypes),
                                  float (CDemonSet::*)(const common::CVector3f &, float)>);
     static_assert(std::is_same_v<decltype(&CDemonSet::rayVoxelHeightQuery),
-                                 float (CDemonSet::*)(const common::CVector3f &) const>);
-    static_assert(std::is_same_v<decltype(&CDemonSet::testLineOcclusion),
+                                 float (CDemonSet::*)(const common::CVector3f &)>);
+    static_assert(
+        std::is_same_v<decltype(&CDemonSet::testLineOcclusion),
+                       bool (CDemonSet::*)(const common::CVector3f &, const common::CVector3f &)>);
+    static_assert(std::is_same_v<decltype(&CDemonSet::testVoxelRaycast),
                                  bool (CDemonSet::*)(const common::CVector3f &,
                                                      const common::CVector3f &) const>);
-    static_assert(std::is_same_v<decltype(&CDemonSet::testVoxelRaycast),
-                                 int (CDemonSet::*)(common::CVector3f *, common::CVector3f *)>);
-    static_assert(std::is_same_v<decltype(&CDemonSet::raycast),
-                                 float (CDemonSet::*)(common::CVector3f *, common::CVector3f *)>);
+    static_assert(
+        std::is_same_v<decltype(&CDemonSet::raycast),
+                       float (CDemonSet::*)(const common::CVector3f &, const common::CVector3f &)>);
     static_assert(std::is_same_v<decltype(&CDemonSet::iterativeRaycast),
                                  float (CDemonSet::*)(common::CVector3f *, common::CVector3f *)>);
     static_assert(std::is_same_v<decltype(&CDemonSet::testOBBCylinderCollision),
@@ -140,7 +145,7 @@ TEST(CDemonSet, PublicInterface) {
         std::is_same_v<decltype(&CDemonSet::getCollisionGroundType), int (CDemonSet::*)() const>);
     static_assert(std::is_same_v<decltype(&CDemonSet::getProcessingActor),
                                  CDemonActor *(CDemonSet::*)() const>);
-    static_assert(std::is_same_v<decltype(&CDemonSet::setRayType), void (CDemonSet::*)(int)>);
+    static_assert(std::is_same_v<decltype(&CDemonSet::setRayType), void (CDemonSet::*)(ERayType)>);
     static_assert(std::is_same_v<decltype(&CDemonSet::setRayTypeLaser),
                                  void (CDemonSet::*)(int, int, int, int)>);
     static_assert(
@@ -170,6 +175,10 @@ constexpr int kOne = 0x10000;
 // light travels against the normal, plus the ambient, times each channel's flat colour.
 class CDemonSetStateTest : public engine::CDemonRendererFixture {
 protected:
+    CDemonSetStateTest() {
+        set_.setQuickLighting(true);
+    }
+
     platform::SRenderVertex lightTheVertex(const common::CVector3i &normal = {.z = kOne}) {
         const std::vector<common::CVector3i> normals{normal};
         set_.lightVerticies(1, {}, normals);
@@ -189,6 +198,16 @@ TEST_F(CDemonSetStateTest, TheQuickLightStartsAsTheOriginalSetsIt) {
     EXPECT_EQ(lit.g, 37640);
     EXPECT_EQ(lit.b, 37640);
     EXPECT_EQ(lightTheVertex().r, 0x280);
+}
+
+// The set starts lit by its spatial lights.
+TEST_F(CDemonSetStateTest, TheSetStartsLitByItsSpatialLights) {
+    EXPECT_TRUE(set_.isQuickLighting());
+    set_.setQuickLighting(false);
+    EXPECT_FALSE(set_.isQuickLighting());
+    const CDemonSet fresh{set_parts_.owners(demon_renderer_, three_d_, matrix_, special_, two_d_,
+                                            screen_, raw_input_)};
+    EXPECT_FALSE(fresh.isQuickLighting());
 }
 
 TEST_F(CDemonSetStateTest, TheLightDirectionAndAmbientCanBeSet) {

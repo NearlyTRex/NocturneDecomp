@@ -11,6 +11,7 @@
 #include "tests/mocks/core/testactor.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/core/testfieldsarchive.h"
+#include "tests/mocks/core/testhero.h"
 #include "tests/mocks/engine/podfixture.h"
 
 #include <gmock/gmock.h>
@@ -56,7 +57,7 @@ TEST(CHealthItem, PublicInterface) {
     static_assert(
         std::is_same_v<decltype(&CHealthItem::archive), void (CHealthItem::*)(CActorArchive &)>);
     static_assert(
-        std::is_same_v<decltype(&CHealthItem::useItem), int (CHealthItem::*)(CCharacter *)>);
+        std::is_same_v<decltype(&CHealthItem::useItem), int (CHealthItem::*)(CCharacter &)>);
 }
 
 TEST(CHealthItem, ItsRecordIsVersion3UnderCDemonActorAndMissionsCanCreateOne) {
@@ -107,6 +108,27 @@ TEST(CHealthItem, ProcessingLeavesTheItemAsItIs) {
     item.process(1.0F);
     EXPECT_EQ(item.getUseCount(), 1);
     EXPECT_EQ(item.getHpRestored(), 50.0F);
+}
+
+// Version 6 fields of a hero of 80 hit points at most, with 20 left.
+TEST(CHealthItem, UsedItGivesAShareOfTheMostTheUserHas) {
+    CTestClasses classes;
+    CTestHero user{classes.get()};
+    CTestFieldsArchive fields(user, CHero::kType, 3,
+                              "20\n0\n\"\"\n\"(none)\"\n0\n{\n0\n}\n1\n0\n\"\"\n80\n");
+    fields.getClasses().setSavedVersion(CCharacter::kType, 6);
+    static_cast<CCharacter &>(user).CCharacter::archive(fields.get());
+    ASSERT_EQ(user.getMaxHitPoints(), 80.0F);
+    CHealthItem item{classes.get()};
+    CTestFieldsArchive archive(item, CHealthItem::kType, 3, "\"medkit.kfm\"\n2\n50\n");
+    item.archive(archive.get());
+    EXPECT_EQ(item.useItem(user), 1);
+    EXPECT_EQ(user.getHitPoints(), 60.0F);
+    EXPECT_EQ(item.useItem(user), 0);
+    EXPECT_EQ(user.getHitPoints(), 80.0F);
+    user.setHitPoints(20.0F);
+    EXPECT_EQ(item.useItem(user), 0);
+    EXPECT_EQ(user.getHitPoints(), 20.0F);
 }
 
 TEST(CHealthItem, NothingMeetsAHealthItem) {

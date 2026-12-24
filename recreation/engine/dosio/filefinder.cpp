@@ -61,7 +61,9 @@ void CFileFinder::reset() {
     filename_.clear();
 }
 
-// Windows marks nearly every file for archiving, so a plain file carries that bit here too.
+// Windows marks nearly every file for archiving, so a plain file carries that bit here too. The
+// timestamp is the file's own, with no daylight hour added (the decomp's
+// NOCTURNE_AUTHENTIC_FILE_TIME), as the platform takes it straight from the file system.
 // nocedit 0x00481dc0
 void CFileFinder::convertStruct(const platform::SFileInfo &find_data) {
     filename_ = find_data.name.substr(0, kMaxFilename);

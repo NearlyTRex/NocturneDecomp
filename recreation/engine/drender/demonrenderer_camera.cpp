@@ -92,9 +92,24 @@ void CDemonRenderer::setupCameraAndProjection(const common::CMatrix3x3f &transfo
     matrix_.invertTransformMatrix();
 }
 
+// nocedit 0x0048c420
+void CDemonRenderer::copyAndTransform3DPoint(const CVector3i &point) {
+    three_d_.processCameraRelativePoint(point);
+}
+
 // nocedit 0x0048c450
 void CDemonRenderer::processCameraRelativeVertex(const CVector3f &world_position) {
     three_d_.processCameraRelativePoint(toFixed(world_position));
+}
+
+// dropped: the translation, which every caller left out
+// nocedit 0x0048c4a0
+// nocturne 0x00460a50
+// bw1 0x00483800
+// bw2 0x0046b300
+// bw3 0x0046cee0
+void CDemonRenderer::applyDirectTransform(const CVector3i &angles) {
+    matrix_.matrixPushAndTransform(angles.x, angles.y, angles.z, 0, 0, 0);
 }
 
 // The angles go to the matrix code as x, z, y.
@@ -114,6 +129,12 @@ void CDemonRenderer::matrixPush() {
 // nocedit 0x0048c640
 void CDemonRenderer::matrixPop() {
     matrix_.pop();
+}
+
+void CDemonRenderer::setTransform(const common::CMatrix3x3i &transform,
+                                  const CVector3i &relative_origin) {
+    matrix_.setTransformMatrix(transform);
+    matrix_.setRelativeOrigin(relative_origin);
 }
 
 // nocedit 0x0048c650
@@ -142,6 +163,15 @@ CVector3f *CDemonRenderer::getCameraOriginWorld(CVector3f *output) {
     };
     *output = {.x = world(origin.x), .y = world(origin.y), .z = world(origin.z)};
     return output;
+}
+
+// nocedit 0x0048c7e0
+// nocturne 0x00460d90
+// bw1 0x00483b50
+// bw2 0x0046b650
+// bw3 0x0046d230
+CVector3i CDemonRenderer::getCameraRotationFixed() const {
+    return matrix_.getCameraRotation();
 }
 
 // nocedit 0x0048c890

@@ -220,7 +220,7 @@ void CPlatform::process(float delta_time) {
         if (pushed_) {
             pushCharacter(*character, box);
         } else if (getLocation().position.y < height_before && isActorOnPlatform(*character)) {
-            character->kill(static_cast<int>(EDamageType::kCrushed), nullptr, -1.0F);
+            character->kill(EDamageType::kCrushed, nullptr, -1.0F);
         }
     }
     carryStandingActors(into_before);
