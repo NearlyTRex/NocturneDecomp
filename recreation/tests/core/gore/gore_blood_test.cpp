@@ -1,11 +1,14 @@
 #include "common/math/vector3f.h"
 #include "core/actor/actor.h"
+#include "core/actor/actor_functions.h"
+#include "core/flies/flies.h"
 #include "core/game/game.h"
 #include "core/gore/gore.h"
 #include "engine/package/gamecontent.h"
 #include "platform/mrgltexturebasic.h"
 #include "tests/mocks/common/vector3fequal.h"
 #include "tests/mocks/core/firerenderfixture.h"
+#include "tests/mocks/core/testactor.h"
 #include "tests/mocks/core/testclasses.h"
 
 #include <gmock/gmock.h>
@@ -47,6 +50,16 @@ protected:
 
     CGore gore_{{.renderer = demon_renderer_, .actor = classes_.get()}};
 };
+
+TEST_F(CGoreBloodTest, FliesSentToAnActorJoinTheMission) {
+    CTestActor body(kTestLeafType);
+    gore_.spawnFliesOnActor(body, 50, 25.0F);
+    ASSERT_THAT(classes_.getMission().getAddedActors(), SizeIs(1));
+    const auto *flies = castToClass<CFlies>(classes_.getMission().getAddedActors().front().get());
+    ASSERT_NE(flies, nullptr);
+    EXPECT_EQ(flies->getFollowedActor(), &body);
+    EXPECT_EQ(flies->getFlyCount(), 0U);
+}
 
 TEST_F(CGoreBloodTest, WhoeverBleedsNothingLeavesNothing) {
     gore_.spawnBloodBurst({}, std::nullopt, 5, EBloodType::kNone);

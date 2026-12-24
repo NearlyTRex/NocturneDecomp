@@ -49,7 +49,6 @@ constexpr double kNearLeader = 6.0;
 // way, noting it on the console. His gestures follow. Out of a morph, the event condition for
 // leaving his form starts one; in one, it plays on.
 // The original also asks his death state, and drops the answer.
-// deferred: the invincibility left after a hit running down, with CHero::kill
 // deferred: while held, turning toward his grabber at half a turn a second, pulled to it at his
 //   root, standing when it lets go and pushing off on fire, with CCharacter::attractActorToward
 //   and CDeformableModelInstance::getBoneCachedModelPosition
@@ -80,6 +79,7 @@ void CMoloch::process(float delta_time) {
     if (getAiTask() == EHeroTask::kSuspend || !processCharacter(delta_time)) {
         return;
     }
+    passInvincibility(delta_time);
     CDeformableModelInstance &model = getModel();
     model.setAccumulatedRootMotion({});
     advanceMotion(delta_time);

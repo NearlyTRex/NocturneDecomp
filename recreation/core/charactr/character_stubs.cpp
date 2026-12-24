@@ -20,21 +20,8 @@ void CCharacter::drop(CDemonActor * /*carrier*/, common::CVector3f * /*drop_posi
     notPorted("drop");
 }
 
-void CCharacter::spawnFlies(int /*fly_count*/, float /*spawn_radius*/) {
-    notPorted("spawnFlies");
-}
-
 void CCharacter::calculateChecksum(std::uint32_t * /*out_crc*/) {
     notPorted("calculateChecksum");
-}
-
-void CCharacter::applyDamage(int /*damage_type*/, float /*damage_amount*/) {
-    notPorted("applyDamage");
-}
-
-void CCharacter::kill(int /*damage_type*/, common::CVector3f * /*damage_direction*/,
-                      float /*impact_force*/) {
-    notPorted("kill");
 }
 
 int CCharacter::isGrabbable(CDemonActor * /*grabber*/) {
@@ -47,10 +34,6 @@ int CCharacter::canBeGrabbed(CDemonActor * /*grabber*/, int /*grab_type*/) {
 
 int CCharacter::getGrabbed(CDemonActor * /*grabber*/, int /*grab_type*/) {
     notPorted("getGrabbed");
-}
-
-void CCharacter::onVictimLost(CDemonActor * /*lost_actor*/) {
-    notPorted("onVictimLost");
 }
 
 int CCharacter::testDamageLine(common::CVector3f * /*start*/, common::CVector3f * /*end*/,
@@ -69,10 +52,6 @@ int CCharacter::canBeAttracted(common::CVector3f * /*out_attract_position*/) {
 
 int CCharacter::getPartDominantBone(int /*part_index*/) {
     notPorted("getPartDominantBone");
-}
-
-void CCharacter::dropCarriedObject(int /*hand_index*/, common::CVector3f * /*drop_direction*/) {
-    notPorted("dropCarriedObject");
 }
 
 common::CMatrix3x4f *CCharacter::getCarryObjToBodyXForm(int /*hand_index*/,

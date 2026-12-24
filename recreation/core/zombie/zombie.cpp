@@ -17,6 +17,8 @@
 #include "core/vecdir/vecdir.h"
 #include "core/xform/xform.h"
 
+#include <algorithm>
+#include <array>
 #include <cstddef>
 #include <memory>
 #include <span>
@@ -49,12 +51,8 @@ constexpr std::size_t kRightHand = 1;
 constexpr float kNearestReach = 0.3F;
 constexpr float kFarthestReach = 1.0F;
 constexpr int kMostPickupSeed = 0xff;
-// Where each arm part sits among the parts.
-constexpr std::size_t kLeftArm = 0;
-constexpr std::size_t kLeftForearm = 1;
-constexpr std::size_t kRightArm = 2;
-constexpr std::size_t kRightForearm = 3;
-constexpr std::size_t kWaist = 4;
+constexpr std::array<std::string_view, 3> kFemaleModels = {"newzchik.dfm", "zombho1.dfm",
+                                                           "zombho2.dfm"};
 constexpr float kZombieRadius = 1.0F;
 constexpr float kZombieGroundProbeRadius = 0.5F;
 constexpr float kBelowModelTop = -0.75F;
@@ -74,8 +72,9 @@ constinit const CDemonActorType CZombie::kType =
 
 // deferred: being a miner when the set's geometry is mine.geo, with CActor::createActorByName
 //   given the set
-// deferred: what it is picking up and how far it has come, the door it heads for, the pain cooldown, rising and burial timers, and not finding
-//   paths to new targets, with CZombie::process
+// deferred: what it is picking up and how far it has come, the door it heads for, the
+//   rising and burial timers, the pain cooldown running down, and not finding paths to new
+//   targets, with CZombie::process
 // deferred: chasing the hero netplay gives it rather than the local one (the decomp's
 //   nocturne_net_sim_target_for), with CZombie::process
 // deferred: drawing the part a blow takes off from the simulation's random numbers rather than
@@ -104,8 +103,7 @@ CZombie::~CZombie() = default;
 // with a waist collides up to 0.75 below its model's top. The original set that only while its
 // cylinder had no top, which setting it again from the same model leaves the same.
 // deferred: each hand's bone and forearm part as where it carries, with getCarryObjToBodyXForm
-// deferred: no bleeding out, whether newzchik.dfm, zombho1.dfm or zombho2.dfm makes it female,
-//   and no sounds playing, with CZombie::process
+// deferred: no bleeding out, and no sound of its own playing, with CZombie::process
 // nocedit 0x005f9140
 // bw1 0x005bac80
 void CZombie::setup() {
@@ -128,6 +126,9 @@ void CZombie::setup() {
         std::swap(parts_[kLeftForearm], parts_[kRightForearm]);
     }
     CEnemy::setup();
+    female_ = std::ranges::any_of(kFemaleModels, [&model](std::string_view name) {
+        return common::equalsIgnoringAsciiCase(model.getModelName(), name);
+    });
     setTransparent(miner_zombie_);
     rise_delay_ = classes_.getRandomFloatFromRange(0.0F, 1.0F);
     if (parts_[kWaist] >= 0) {

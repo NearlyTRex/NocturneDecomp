@@ -22,10 +22,6 @@ void CScat::process(float /*delta_time*/) {
     notPorted("process");
 }
 
-void CScat::processDamage(SDamageInfo * /*damage_info*/) {
-    notPorted("processDamage");
-}
-
 void CScat::createDefaultWeapon() {
     notPorted("createDefaultWeapon");
 }

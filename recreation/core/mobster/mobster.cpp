@@ -51,7 +51,7 @@ constinit const CDemonActorType CMobster::kType =
 // nocedit 0x00525200
 // bw2 0x004fd810
 CMobster::CMobster(CActor &classes)
-    : CEnemy(classes), idle_counter_(classes.getRandomInt(0, kMostIdleCounter)),
+    : CEnemy(classes), classes_(classes), idle_counter_(classes.getRandomInt(0, kMostIdleCounter)),
       voice_(static_cast<char>(classes.getRandomInt(kFirstVoice, kLastVoice))) {
     getModel().init("mobster1.dfm");
     setCollisionRadius(kMobsterRadius);

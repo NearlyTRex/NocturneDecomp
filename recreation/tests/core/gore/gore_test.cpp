@@ -49,7 +49,7 @@ TEST(CGore, PublicInterface) {
                                  void (CGore::*)(const common::CVector3f &, EBloodType)>);
     static_assert(std::is_same_v<decltype(&CGore::loadAssets), void (CGore::*)()>);
     static_assert(std::is_same_v<decltype(&CGore::spawnFliesOnActor),
-                                 void (CGore::*)(CDemonActor *, int, float, common::CVector3f *)>);
+                                 void (CGore::*)(CDemonActor &, int, float)>);
     static_assert(std::is_same_v<decltype(&CGore::createFootstep),
                                  void (CGore::*)(common::CVector3f *, common::UOrientationVector *,
                                                  int, int, EBloodType)>);

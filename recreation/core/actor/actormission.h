@@ -2,6 +2,7 @@
 
 #include "core/fwd.h"
 
+#include <memory>
 #include <span>
 #include <string_view>
 
@@ -20,6 +21,8 @@ public:
     [[nodiscard]] virtual CDemonActor *findActorByName(std::string_view name) const = 0;
     // The line the script's speaker says cut off, when the actor is that speaker.
     virtual void releaseSpeaker(const CDemonActor &actor) = 0;
+    // Takes the actor among its own, naming it first if it has no name.
+    virtual void addActorToList(std::unique_ptr<CDemonActor> actor) = 0;
 };
 
 } // namespace nocturne::core

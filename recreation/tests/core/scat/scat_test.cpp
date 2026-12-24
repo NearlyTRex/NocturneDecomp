@@ -69,12 +69,11 @@ TEST(CScat, TheFunctionsNotPortedYetQuit) {
     const NotPortedCalls calls = {
         {"setup", [&] { hero.setup(); }},
         {"process", [&] { hero.process(0.0F); }},
-        {"processDamage", [&] { hero.processDamage(nullptr); }},
         {"createDefaultWeapon", [&] { hero.createDefaultWeapon(); }},
         {"drawWeapon", [&] { hero.drawWeapon(0); }},
         {"isWeaponDrawn", [&] { static_cast<void>(hero.isWeaponDrawn()); }},
     };
-    EXPECT_EQ(calls.size(), 6U);
+    EXPECT_EQ(calls.size(), 5U);
     expectEachQuitsNotPorted("CScat", calls);
 }
 

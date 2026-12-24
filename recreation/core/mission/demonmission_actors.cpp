@@ -4,6 +4,7 @@
 #include "core/actor/demonactor.h"
 #include "core/charactr/deathstate.h"
 #include "core/enemy/enemy.h"
+#include "core/flies/flies.h"
 #include "core/hero/hero.h"
 #include "core/mission/demonmission.h"
 #include "core/script/script.h"
@@ -47,7 +48,8 @@ std::unique_ptr<CDemonActor> CDemonMission::removeActorFromList(const CDemonActo
 // The original's flag to keep the actor is removeActorFromList here, which hands it back. Its
 // deleteActor checked the actor for corruption first (doCheckForInvalidPointers) in the editor
 // build; retail doesn't. It
-// also destroyed an actor that wasn't on the list, which here belongs to its caller.
+// also destroyed an actor that wasn't on the list, which here belongs to its caller, and left
+// flies following the freed actor.
 // deferred: clearing what the player heroes hold of the actor (the weapon in hand, both carry
 //   hands, the inventory's selected weapon and item), which the original left dangling (the
 //   decomp's actor_delete.h nocturne_actor_delete_unbind_heroes,
@@ -62,6 +64,11 @@ void CDemonMission::removeActor(const CDemonActor &actor) {
     if (removeActorFromList(actor) != nullptr) {
         std::ranges::replace_if(
             heroes_, [&actor](const CHero *hero) { return hero == &actor; }, nullptr);
+        for (const std::unique_ptr<CDemonActor> &left : actors_) {
+            if (auto *const flies = castToClass<CFlies>(left.get())) {
+                flies->forgetActor(actor);
+            }
+        }
     }
 }
 

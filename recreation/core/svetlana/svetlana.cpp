@@ -18,6 +18,13 @@ namespace {
 
 // Of the class's fields, as save files write them.
 constexpr int kVersion = 1;
+// Of her motions' states: hurt with her blades away and drawn, dying, and dead.
+constexpr int kHurtState = 4;
+constexpr int kHurtFightingState = 11;
+constexpr int kDyingState = 8;
+constexpr int kDeadState = 9;
+// How long nothing harms her after a blow.
+constexpr float kInvincibleSeconds = 3.0F;
 
 } // namespace
 
@@ -44,7 +51,6 @@ CSvetlana::~CSvetlana() = default;
 // With nudity off she wears svetlanax.dfm. The original keeps the bones for every Svetlana in one
 // global; here each keeps her own. Each bone and part is fatal when her model hasn't it.
 // Her blades are put away.
-// deferred: no sound playing, with CSvetlana::processDamage
 // nocedit 0x005d88e0
 void CSvetlana::setup() {
     CDeformableModelInstance &model = getModel();
@@ -137,6 +143,26 @@ int CSvetlana::renderOpaque(const SActorRenderOwners &owners) {
     hair_.render(false, owners);
     restoreRenderState(renderer);
     return drawn;
+}
+
+// A blow hurts her, or she dies once, crying out. takeBlow spends a player's health items (the
+// decomp's NOCTURNE_AUTHENTIC_HERO_ACTIONS).
+// deferred: another hero's blow doing nothing in a network game (the decomp's
+//   NOCTURNE_AUTHENTIC_FRIENDLY_FIRE, nocturne_net_friendly_fire_block), with CNetGame's sessions
+// nocedit 0x005d9d30
+// nocturne 0x00542e90
+// bw1 0x005944c0
+// bw2 0x00571870
+void CSvetlana::processDamage(SDamageInfo *damage_info) {
+    const EBlow blow = takeBlow(*damage_info, kInvincibleSeconds);
+    if (blow == EBlow::kFatal && !isInEitherState(kDyingState, kDeadState)) {
+        startDying(kDyingState);
+        cryOutOver("svet-die.wav");
+    } else if (blow == EBlow::kHurt) {
+        getModel().setDesiredState(blades_drawn_ ? kHurtFightingState : kHurtState, true);
+        cryOut("svet-hurt?.wav");
+    }
+    CCharacter::processDamage(damage_info);
 }
 
 // nocedit 0x005d8810

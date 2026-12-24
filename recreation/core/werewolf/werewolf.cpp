@@ -139,7 +139,6 @@ CWerewolf::~CWerewolf() = default;
 
 // Each bone is fatal when the skeleton hasn't it. Lit eyes are drawn as transparent. A train's
 // werewolf is narrower.
-// deferred: no sounds playing, with CWerewolf::process
 // nocedit 0x005efcc0
 void CWerewolf::setup() {
     CDeformableModelInstance &model = getModel();
@@ -157,6 +156,7 @@ void CWerewolf::setup() {
     if (werewolf_type_ == EWerewolfType::kTrain) {
         setCollisionRadius(kTrainWerewolfRadius);
     }
+    howl_sound_ = 0;
     howl_cooldown_ = classes_.getRandomFloatFromRange(kSoonestHowl, kLatestHowl);
 }
 

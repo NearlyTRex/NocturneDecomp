@@ -115,13 +115,12 @@ TEST(CGabriella, TheFunctionsNotPortedYetQuit) {
     CGabriella hero(classes.get());
     const NotPortedCalls calls = {
         {"process", [&] { hero.process(0.0F); }},
-        {"processDamage", [&] { hero.processDamage(nullptr); }},
         {"getCarryObjToBodyXForm",
          [&] { static_cast<void>(hero.getCarryObjToBodyXForm(0, nullptr)); }},
         {"drawWeapon", [&] { hero.drawWeapon(0); }},
         {"isWeaponDrawn", [&] { static_cast<void>(hero.isWeaponDrawn()); }},
     };
-    EXPECT_EQ(calls.size(), 5U);
+    EXPECT_EQ(calls.size(), 4U);
     expectEachQuitsNotPorted("CGabriella", calls);
 }
 

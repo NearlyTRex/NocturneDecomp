@@ -19,18 +19,6 @@ int CEnemy::getTargetPoints(common::CVector3f * /*out_points_array*/) {
     notPorted("getTargetPoints");
 }
 
-void CEnemy::releaseVictim() {
-    notPorted("releaseVictim");
-}
-
-void CEnemy::onVictimLost(CDemonActor * /*lost_actor*/) {
-    notPorted("onVictimLost");
-}
-
-void CEnemy::processDamage(SDamageInfo * /*damage_info*/) {
-    notPorted("processDamage");
-}
-
 common::CVector3f *CEnemy::getTargetPoint(common::CVector3f * /*out_point*/) {
     notPorted("getTargetPoint");
 }

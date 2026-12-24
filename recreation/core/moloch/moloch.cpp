@@ -4,8 +4,14 @@
 #include "core/actor/actorarchive.h"
 #include "core/actor/demonactortype.h"
 #include "core/actor/notported.h"
+#include "core/charactr/damageinfo.h"
+#include "core/charactr/damagetype.h"
+#include "core/game/game.h"
+#include "core/hero/herocontroltype.h"
+#include "core/inv/inventory.h"
 #include "core/skeleton/deformablemodelinstance.h"
 
+#include <algorithm>
 #include <memory>
 #include <string>
 #include <string_view>
@@ -18,6 +24,9 @@ namespace {
 constexpr int kVersion = 1;
 constexpr std::string_view kHumanModel = "moloch_h.dfm";
 constexpr std::string_view kDemonModel = "moloch_d.dfm";
+// How long nothing harms a player's Moloch after a blow, and what the worst leaves him.
+constexpr float kInvincibleSeconds = 0.5F;
+constexpr float kLeastHitPoints = 1.0F;
 
 } // namespace
 
@@ -26,10 +35,8 @@ constinit const CDemonActorType CMoloch::kType =
     makeActorType("CMoloch", &CHero::kType, &CMoloch::create, kVersion);
 
 // deferred: the morph (CMorph's ctor), with the steps that read it, CMoloch::renderOpaque's morph
-// deferred: a processDamage override for a player's Moloch, which the original lacks so nothing
-//   hurts it: damage down to a floor of 1 hit point, none while invincible or in god mode, and
-//   destroying damage dealt as generic (the decomp's NOCTURNE_AUTHENTIC_HERO_ACTIONS
-//   nocturne_moloch_install_vtable, moloch_process_damage), with CCharacter::processDamage
+// deferred: another hero's blow on a player's Moloch doing nothing in a network game (the decomp's
+//   NOCTURNE_AUTHENTIC_FRIENDLY_FIRE, nocturne_net_friendly_fire_block), with CNetGame's sessions
 // deferred: regenerating a player's Moloch 5 hit points a second up to its most, with the heroes'
 //   per-frame update (the decomp's nocturne_moloch_regenerate, NOCTURNE_AUTHENTIC_HERO_ACTIONS)
 // nocedit 0x00528b30
@@ -81,6 +88,33 @@ void CMoloch::archive(CActorArchive &actor_archive) {
     actor_archive.archiveFlag(in_human_form_, "inHumanForm");
     actor_archive.archiveFlag(morphing_, "morphing");
     actor_archive.archiveFloat(morph_timer_, "morphTimer");
+}
+
+// The original's Moloch takes any blow as any character does, so nothing hurts him; a player's is
+// hurt, but never to death, and what would destroy a body only hurts his (the decomp's
+// NOCTURNE_AUTHENTIC_HERO_ACTIONS, moloch_process_damage).
+void CMoloch::processDamage(SDamageInfo *damage_info) {
+    if (getControlType() == EHeroControlType::kPlayer) {
+        switch (damage_info->damage_type) {
+        case EDamageType::kExplode:
+        case EDamageType::kFallApart:
+        case EDamageType::kShatter:
+        case EDamageType::kChopped:
+            damage_info->damage_type = EDamageType::kGeneric;
+            break;
+        default:
+            break;
+        }
+        if (isInvincible() || !classes_.getGame().allow_damage) {
+            damage_info->damage_amount = 0.0F;
+        }
+        if (0.0F < damage_info->damage_amount) {
+            setInvincible(kInvincibleSeconds);
+            setHitPoints(std::max(getHitPoints() - damage_info->damage_amount, kLeastHitPoints));
+            getInventory().resetInventoryDisplayTimer();
+        }
+    }
+    CCharacter::processDamage(damage_info);
 }
 
 const std::string &CMoloch::getHumanToDemonCondition() const {

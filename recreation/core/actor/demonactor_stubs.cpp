@@ -68,10 +68,6 @@ void CDemonActor::stopInteraction(CDemonActor * /*user*/) {
     notPorted("stopInteraction");
 }
 
-void CDemonActor::spawnFlies(int /*fly_count*/, float /*spawn_radius*/) {
-    notPorted("spawnFlies");
-}
-
 int CDemonActor::testLineIntersection(common::CVector3f * /*line_start*/,
                                       common::CVector3f * /*line_end*/,
                                       common::CVector3f * /*out_intersection_point*/) {

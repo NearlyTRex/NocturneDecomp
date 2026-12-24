@@ -58,11 +58,15 @@ public:
     void setPositionAndOrientation(common::CVector3f *new_position,
                                    common::CVector3f *new_orientation) override;
     void drop(CDemonActor *carrier, common::CVector3f *drop_position) override;
-    void spawnFlies(int fly_count, float spawn_radius) override;
+    void spawnFlies(int fly_count, float flies_per_minute) override;
     void calculateChecksum(std::uint32_t *out_crc) override;
     void archive(CActorArchive &actor_archive) override;
-    virtual void applyDamage(int damage_type, float damage_amount);
-    virtual void kill(int damage_type, common::CVector3f *damage_direction, float impact_force);
+    // A blow of the kind and amount, unless it is dying or dead.
+    virtual void applyDamage(EDamageType damage_type, float damage_amount);
+    // A blow it can't live through, unless it is dying or dead, dropping all it carries. The way
+    // the blow goes may be null, and a force below 0 is the usual one.
+    virtual void kill(EDamageType damage_type, const common::CVector3f *damage_direction,
+                      float impact_force);
     virtual int isInvulnerable();
     virtual int isGrabbable(CDemonActor *grabber);
     virtual int canBeGrabbed(CDemonActor *grabber, int grab_type);
@@ -87,6 +91,8 @@ public:
     virtual void clearDoorTarget();
     // 1 while it has no door to walk to, for all the original's name says.
     virtual int hasDoorTarget();
+    // What the hand holds is let go, thrown in the direction, which is in the character's space,
+    // or just dropped with none.
     virtual void dropCarriedObject(int hand_index, common::CVector3f *drop_direction);
     virtual common::CMatrix3x4f *getCarryObjToBodyXForm(int hand_index,
                                                         common::CMatrix3x4f *out_matrix);
@@ -282,6 +288,15 @@ protected:
     [[nodiscard]] const SLayerAction &getLayerAction(int index) const;
     // The nearest hero's time in its way started over.
     void resetHeroProximityTimer();
+    // Whether the motion playing is in one of the two states.
+    [[nodiscard]] bool isInEitherState(int first, int second);
+    // A cry by its sound's name, unless the last still sounds, or cutting that off.
+    void cryOut(std::string_view sound_name);
+    void cryOutOver(std::string_view sound_name);
+    void silenceCry();
+    // The flies a dead one draws, and how many come a minute.
+    static constexpr int kDeathFlies = 50;
+    static constexpr float kDeathFliesPerMinute = 25.0F;
 
 private:
     // Written: how many hands carry something, then each such hand and what it carries.
@@ -318,6 +333,8 @@ private:
     void runDownSpeech(float delta_time);
 
     CActor &classes_;
+    // The handle of the last cry's sound, 0 for none.
+    std::uint32_t cry_sound_ = 0;
     CDeformableModelInstance model_;
     SCollisionCylinder collision_cylinder_ = kDefaultCylinder;
     bool render_active_ = false;

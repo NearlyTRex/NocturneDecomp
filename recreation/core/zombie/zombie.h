@@ -64,9 +64,24 @@ public:
     static constexpr int kSpareForearmPart = 29;
 
 private:
+    // Where each part it looks to sits among the parts.
+    static constexpr std::size_t kLeftArm = 0;
+    static constexpr std::size_t kLeftForearm = 1;
+    static constexpr std::size_t kRightArm = 2;
+    static constexpr std::size_t kRightForearm = 3;
+    static constexpr std::size_t kWaist = 4;
+    static constexpr std::size_t kHead = 6;
+
     static std::unique_ptr<CDemonActor> create(CActor &classes);
+    [[nodiscard]] bool isPartShown(std::size_t part);
+    void die();
+    void dropAndClearTarget();
 
     CActor &classes_;
+    // A woman, by her model, who groans as one.
+    bool female_ = false;
+    // How long until it groans again when hurt.
+    float pain_cooldown_ = 0.0F;
     SBipedBones bones_;
     std::array<int, kPartCount> parts_{};
     float rise_delay_ = 0.0F;

@@ -25,11 +25,6 @@ int CHero::testLineIntersection(common::CVector3f * /*line_start*/,
     notPorted("testLineIntersection");
 }
 
-void CHero::kill(int /*damage_type*/, common::CVector3f * /*damage_direction*/,
-                 float /*impact_force*/) {
-    notPorted("kill");
-}
-
 int CHero::isGrabbable(CDemonActor * /*grabber*/) {
     notPorted("isGrabbable");
 }

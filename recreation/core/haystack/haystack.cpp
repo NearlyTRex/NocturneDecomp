@@ -12,6 +12,13 @@ namespace {
 
 // Of the class's fields, as save files write them.
 constexpr int kVersion = 1;
+// Of his motions' states: hurt with his fists down and raised, dying, and dead.
+constexpr int kHurtState = 4;
+constexpr int kHurtFightingState = 11;
+constexpr int kDyingState = 8;
+constexpr int kDeadState = 9;
+// How long nothing harms him after a blow.
+constexpr float kInvincibleSeconds = 0.5F;
 
 } // namespace
 
@@ -74,6 +81,24 @@ void CHaystack::archive(CActorArchive &actor_archive) {
 // nocedit 0x004f1b60
 int CHaystack::renderOpaque(const SActorRenderOwners &owners) {
     return CCharacter::renderOpaque(owners);
+}
+
+// A blow hurts him, or he dies once. takeBlow spends a player's health items (the decomp's
+// NOCTURNE_AUTHENTIC_HERO_ACTIONS).
+// deferred: another hero's blow doing nothing in a network game (the decomp's
+//   NOCTURNE_AUTHENTIC_FRIENDLY_FIRE, nocturne_net_friendly_fire_block), with CNetGame's sessions
+// nocedit 0x004f1b70
+// nocturne 0x004b4000
+// bw1 0x004ea140
+// bw2 0x004cd880
+void CHaystack::processDamage(SDamageInfo *damage_info) {
+    const EBlow blow = takeBlow(*damage_info, kInvincibleSeconds);
+    if (blow == EBlow::kFatal && !isInEitherState(kDyingState, kDeadState)) {
+        startDying(kDyingState);
+    } else if (blow == EBlow::kHurt) {
+        getModel().setDesiredState(fists_raised_ ? kHurtFightingState : kHurtState, true);
+    }
+    CCharacter::processDamage(damage_info);
 }
 
 // nocedit 0x004f0bd0

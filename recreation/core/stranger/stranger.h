@@ -214,6 +214,9 @@ private:
                  common::CVector3f &velocity);
     // The landing that ends the state's fall or jump, hurt from a high fall.
     void land(stranger::EStrangerState state);
+    // Whether the blow puts him in his hurt state.
+    [[nodiscard]] bool staggersFrom(const SDamageInfo &damage_info);
+    void die(const SDamageInfo &damage_info);
 
     void handleMotionSignal(int signal);
     // A step of the foot's bone: on a ladder at its rungs' ground, else on the ground while he

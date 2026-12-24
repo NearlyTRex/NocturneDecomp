@@ -29,6 +29,9 @@ public:
                                       const common::CVector3f &normal, EBloodType blood_type) = 0;
     // A pool spreading on the ground under the position.
     virtual void createBloodPool(const common::CVector3f &position, EBloodType blood_type) = 0;
+    // So many flies gathering about the actor, so many a minute.
+    virtual void spawnFliesOnActor(CDemonActor &actor, int gather_count,
+                                   float flies_per_minute) = 0;
 };
 
 } // namespace nocturne::core

@@ -178,7 +178,6 @@ TEST(CZombie, TheFunctionsNotPortedYetQuit) {
         {"isGrabbable", [&] { static_cast<void>(zombie.isGrabbable(nullptr)); }},
         {"canBeGrabbed", [&] { static_cast<void>(zombie.canBeGrabbed(nullptr, 0)); }},
         {"getGrabbed", [&] { static_cast<void>(zombie.getGrabbed(nullptr, 0)); }},
-        {"processDamage", [&] { zombie.processDamage(nullptr); }},
         {"canBeAttracted", [&] { static_cast<void>(zombie.canBeAttracted(nullptr)); }},
         {"getCarryObjToBodyXForm",
          [&] { static_cast<void>(zombie.getCarryObjToBodyXForm(0, nullptr)); }},

@@ -13,6 +13,7 @@
 #include "core/actor/groundtype.h"
 #include "core/actor/meleeattacktypes.h"
 #include "core/box/boundingbox3d.h"
+#include "core/flies/flies.h"
 #include "core/game/game.h"
 #include "core/platfrm/platform.h"
 #include "tests/mocks/common/vector3fequal.h"
@@ -28,6 +29,7 @@
 #include "tests/mocks/core/mockkeyframedmodels.h"
 #include "tests/mocks/core/renderownersstandin.h"
 #include "tests/mocks/core/testactor.h"
+#include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/engine/mockgameclock.h"
 #include "tests/mocks/sound/mocksfxplayer.h"
 
@@ -787,6 +789,17 @@ TEST(CDemonActor, AnActorHasNoPointsToAimAtOfItsOwn) {
     EXPECT_EQ(actor.getTargetPoints(points.data()), 0);
 }
 
+TEST(CDemonActor, FliesComeToAnActorThatHasNone) {
+    CTestClasses classes;
+    CTestActor actor(kTestLeafType, classes.get());
+    EXPECT_CALL(classes.getGoreEffects(), spawnFliesOnActor(::testing::Ref(actor), 50, 25.0F));
+    actor.spawnFlies(50, 25.0F);
+    CFlies flies(classes.get());
+    flies.gatherAbout(actor, 50, 25.0F);
+    classes.getSet().setActors({&actor, &flies});
+    actor.spawnFlies(50, 25.0F);
+}
+
 // Each quits, naming itself, until its function is ported.
 TEST(CDemonActor, TheFunctionsNotPortedYetQuit) {
     CTestActor actor(kTestLeafType);
@@ -806,7 +819,6 @@ TEST(CDemonActor, TheFunctionsNotPortedYetQuit) {
         {"updateInteraction",
          [&] { static_cast<void>(actor.updateInteraction(nullptr, nullptr)); }},
         {"stopInteraction", [&] { actor.stopInteraction(nullptr); }},
-        {"spawnFlies", [&] { actor.spawnFlies(0, 0.0F); }},
         {"testLineIntersection",
          [&] { static_cast<void>(actor.testLineIntersection(nullptr, nullptr, nullptr)); }},
         {"onLaserHit", [&] { actor.onLaserHit(nullptr); }},
@@ -815,7 +827,7 @@ TEST(CDemonActor, TheFunctionsNotPortedYetQuit) {
          [&] { static_cast<void>(actor.customGetFloorHeight(nullptr, 0.0F, nullptr)); }},
         {"calculateChecksum", [&] { actor.calculateChecksum(nullptr); }},
     };
-    EXPECT_EQ(calls.size(), 18U);
+    EXPECT_EQ(calls.size(), 17U);
     for (const auto &[name, call] : calls) {
         EXPECT_THAT(call, ThrowsMessage<common::CFatalError>(
                               StrEq("CDemonActor::" + std::string(name) + " is not ported yet")));

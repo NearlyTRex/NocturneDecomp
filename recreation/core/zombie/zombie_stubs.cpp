@@ -31,10 +31,6 @@ int CZombie::getGrabbed(CDemonActor * /*grabber*/, int /*grab_type*/) {
     notPorted("getGrabbed");
 }
 
-void CZombie::processDamage(SDamageInfo * /*damage_info*/) {
-    notPorted("processDamage");
-}
-
 int CZombie::canBeAttracted(common::CVector3f * /*out_attract_position*/) {
     notPorted("canBeAttracted");
 }

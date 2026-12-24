@@ -59,7 +59,11 @@ public:
 
 private:
     static std::unique_ptr<CDemonActor> create(CActor &classes);
+    // Whether the part, of its own, has come off.
+    [[nodiscard]] bool isPartGone(std::size_t part);
 
+    CActor &classes_;
+    bool cried_dying_ = false;
     SBipedBones bones_;
     std::array<int, kPartCount> parts_{};
 

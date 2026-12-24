@@ -1,6 +1,7 @@
 #pragma once
 
 #include "common/math/vector3f.h"
+#include "core/fwd.h"
 #include "core/gore/bloodtype.h"
 #include "core/gore/goreeffects.h"
 
@@ -29,6 +30,8 @@ public:
                 (override));
     MOCK_METHOD(void, createBloodPool, (const common::CVector3f &position, EBloodType blood_type),
                 (override));
+    MOCK_METHOD(void, spawnFliesOnActor,
+                (CDemonActor & actor, int gather_count, float flies_per_minute), (override));
 };
 
 } // namespace nocturne::core

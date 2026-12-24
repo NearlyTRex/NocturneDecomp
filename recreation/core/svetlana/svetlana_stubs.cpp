@@ -19,8 +19,4 @@ int CSvetlana::getGrabbed(CDemonActor * /*grabber*/, int /*grab_type*/) {
     notPorted("getGrabbed");
 }
 
-void CSvetlana::processDamage(SDamageInfo * /*damage_info*/) {
-    notPorted("processDamage");
-}
-
 } // namespace nocturne::core

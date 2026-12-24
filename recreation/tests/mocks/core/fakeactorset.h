@@ -230,6 +230,14 @@ public:
         camera_position_ = position;
     }
 
+    [[nodiscard]] bool wasLastSwitchAreaInvalid() const override {
+        return last_switch_area_invalid_;
+    }
+
+    void setLastSwitchAreaInvalid(bool invalid) {
+        last_switch_area_invalid_ = invalid;
+    }
+
     [[nodiscard]] const SFog &getActiveFog() const override {
         return active_fog_;
     }
@@ -486,6 +494,7 @@ private:
     ERayType ray_type_ = ERayType::kBody;
     std::vector<std::string> camera_names_;
     int selected_camera_index_ = -1;
+    bool last_switch_area_invalid_ = false;
     std::vector<SCameraSwitch> camera_switches_;
     int cooldowns_cleared_ = 0;
     CFloorGeometry floor_;

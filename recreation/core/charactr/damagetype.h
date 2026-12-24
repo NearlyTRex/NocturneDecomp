@@ -30,4 +30,9 @@ enum class EDamageType : std::uint8_t {
     kShadow = 109,
 };
 
+// Whether something attacks with it, rather than the world harming.
+[[nodiscard]] constexpr bool isAttack(EDamageType damage_type) {
+    return damage_type >= EDamageType::kAttackGeneric;
+}
+
 } // namespace nocturne::core

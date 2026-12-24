@@ -6,6 +6,7 @@
 #include "core/actor/actor.h"
 #include "core/actor/actorarchive.h"
 #include "core/actor/demonactortype.h"
+#include "core/charactr/damageinfo.h"
 #include "core/charactr/deathstate.h"
 #include "core/charactr/walkstate.h"
 #include "core/gore/bloodtype.h"
@@ -13,6 +14,7 @@
 #include "core/motion/motionlist.h"
 #include "core/skeleton/deformablemodelinstance.h"
 
+#include <format>
 #include <memory>
 #include <string_view>
 
@@ -200,6 +202,53 @@ void CNPC::archive(CActorArchive &actor_archive) {
     if (version >= kBloodPoolVersion) {
         actor_archive.archiveFlag(left_blood_pool_, "poolMe");
     }
+}
+
+// A blow hurts it, unless something holds it, or kills it. A class of its own takes its harm
+// itself.
+// nocedit 0x00544d30
+// nocturne 0x004eeea0
+// bw1 0x00531da0
+// bw2 0x00510b90
+// bw3 0x005099e0
+void CNPC::processDamage(SDamageInfo *damage_info) {
+    if (&getActorType() == &kType) {
+        setHitPoints(getHitPoints() - damage_info->damage_amount);
+        if (!(0.0F < getHitPoints())) {
+            setHitPoints(0.0F);
+            spawnFlies(kDeathFlies, kDeathFliesPerMinute);
+            dropAllCarriedObjects();
+            static_cast<void>(playOneOf("DIE"));
+        } else if (0.0F < damage_info->damage_amount && getGrabber() == nullptr) {
+            static_cast<void>(playOneOf("HURT") || playOneOf("DAMAGE") || playOneOf("SHOT"));
+        }
+    }
+    CCharacter::processDamage(damage_info);
+}
+
+// The numbered states are looked for from 1 on, until one is missing.
+// nocedit 0x00544c50
+// nocturne 0x004eedc0
+// bw1 0x00531cc0
+// bw2 0x00510ab0
+// bw3 0x00509900
+bool CNPC::playOneOf(std::string_view state_name) {
+    CDeformableModelInstance &model = getModel();
+    const CMotionList &motions = *model.getMotionList();
+    const auto numbered = [&](int number) {
+        return motions.findStateIndex(std::format("{}_{}", state_name, number), false);
+    };
+    int count = 0;
+    while (numbered(count + 1) >= 0) {
+        ++count;
+    }
+    const int state = count == 0 ? motions.findStateIndex(state_name, false)
+                                 : numbered(classes_.getRandomInt(1, count));
+    if (state < 0) {
+        return false;
+    }
+    model.setDesiredState(state, true);
+    return true;
 }
 
 // nocedit 0x00544e10

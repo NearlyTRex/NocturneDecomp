@@ -1,5 +1,6 @@
 #include "core/actor/demonactor.h"
 #include "core/actor/demonactortype.h"
+#include "core/flies/flies.h"
 #include "core/mission/demonmission.h"
 #include "tests/mocks/core/missionfixture.h"
 #include "tests/mocks/core/testactor.h"
@@ -206,6 +207,16 @@ TEST_F(CDemonMissionActorsTest, RemovingAnActorDestroysIt) {
     mission_.removeActor(b);
     EXPECT_EQ(names(), (std::vector<std::string>{"a"}));
     EXPECT_EQ(destroyed_, 1);
+}
+
+TEST_F(CDemonMissionActorsTest, FliesForgetAnActorThatIsRemoved) {
+    CDemonActor &body = add("a");
+    auto swarm = std::make_unique<CFlies>(actor_);
+    CFlies &flies = *swarm;
+    flies.gatherAbout(body, 1, 60.0F);
+    mission_.addActorToList(std::move(swarm));
+    mission_.removeActor(body);
+    EXPECT_EQ(flies.getFollowedActor(), nullptr);
 }
 
 TEST_F(CDemonMissionActorsTest, RemovingAnActorOffTheListLeavesItAlone) {

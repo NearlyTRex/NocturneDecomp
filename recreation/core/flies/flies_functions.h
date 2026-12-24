@@ -4,7 +4,7 @@
 
 namespace nocturne::core {
 
-CFlies *factoryFuncFlies();
-CFlies *findFliesByFollowActor(CDemonActor *actor);
+// The flies in the set that follow the actor; null for none.
+[[nodiscard]] CFlies *findFliesByFollowActor(const IActorSet &set, const CDemonActor &actor);
 
 } // namespace nocturne::core

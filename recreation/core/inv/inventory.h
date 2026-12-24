@@ -78,7 +78,8 @@ public:
                                                        bool show_tutorial_message);
     CDemonActor *findItemByName(char *item_name);
     int hasItemOfClass(char *class_name);
-    void removeItem(CDemonActor *item_to_remove, int should_delete_actor);
+    // Takes the item out and hands it back, no longer selected; null when it isn't one of them.
+    std::unique_ptr<CDemonActor> removeItem(const CDemonActor &item);
     // The next weapon of the group, by direction from the one held, or that weapon if one is
     // given; the weapon's panel shown either way. The weapon keys' groups each game has are in
     // research/29-blair_witch_engine_changes/weapon-groups.md.
@@ -122,7 +123,8 @@ public:
     // The panels between their counts alone and their name and description; a panel up is shown
     // afresh.
     void toggleDetailView();
-    void autoUseHealthItem();
+    // The selected health item, or else the first, used on the user, the console saying so.
+    void autoUseHealthItem(CCharacter &user, engine::CConsole &console);
 
     [[nodiscard]] std::span<const std::unique_ptr<CDemonActor>> getItems() const;
     // One of the items, of a weapon's class; null when none is held.
@@ -138,6 +140,8 @@ private:
 
     void clear();
     [[nodiscard]] static bool isWeaponInCategory(const CDemonActor &weapon, int weapon_category);
+    // Nothing when the user has over 98 of each 100 hit points; used up, the item goes.
+    void useHealthItem(CHealthItem &item, CCharacter &user);
     // The item's panel shown, the weapon's put away.
     void resetItemSwitchTimers();
     // The counter takes the held weapon's rounds.

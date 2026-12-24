@@ -350,7 +350,7 @@ public:
     // Each camera's score as the director last worked it out.
     [[nodiscard]] std::span<const float> getCameraScores() const;
     // Whether the actor stood outside every virtual director box at the last switch.
-    [[nodiscard]] bool wasLastSwitchAreaInvalid() const;
+    [[nodiscard]] bool wasLastSwitchAreaInvalid() const override;
     // The hero this machine plays, drawn first; null for none.
     void setLocalHero(CDemonActor *local_hero);
     // Lists the renderable actors to draw, nearest the camera first, the local hero before them

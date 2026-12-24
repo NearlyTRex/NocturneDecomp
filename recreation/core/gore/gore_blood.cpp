@@ -1,7 +1,9 @@
 #include "common/math/matrix3x3f.h"
 #include "common/math/vector3f.h"
 #include "core/actor/actor.h"
+#include "core/actor/actormission.h"
 #include "core/actor/actorrenderowners.h"
+#include "core/flies/flies.h"
 #include "core/game/game.h"
 #include "core/gore/gore.h"
 #include "core/set/demonset.h"
@@ -9,8 +11,10 @@
 #include "engine/drender/demonrenderer.h"
 #include "engine/package/gamecontent.h"
 
+#include <memory>
 #include <numbers>
 #include <optional>
+#include <utility>
 
 namespace nocturne::core {
 namespace {
@@ -193,6 +197,25 @@ void CGore::createBloodPool(const common::CVector3f &position, EBloodType blood_
     if (blood_type != EBloodType::kNone) {
         pools_.take().init(position, blood_type, owners_.actor);
     }
+}
+
+// The mission takes them as one of its actors, so they are saved with it.
+// dropped: the box's size, which nothing gives
+// nocedit 0x004edf30
+// nocturne 0x004b0580
+// bw1 0x004e63e0
+// bw2 0x004c9bd0
+// bw3 0x004ced40
+// nocedit 0x004ee030
+// nocturne 0x004b0670
+// bw1 0x004e64d0
+// bw2 0x004c9cc0
+// bw3 0x004cee30
+void CGore::spawnFliesOnActor(CDemonActor &actor, int gather_count, float flies_per_minute) {
+    auto flies = std::make_unique<CFlies>(owners_.actor);
+    flies->gatherAbout(actor, gather_count, flies_per_minute);
+    flies->setup();
+    owners_.actor.getMission().addActorToList(std::move(flies));
 }
 
 engine::SBlood CGore::getBloodLook() const {

@@ -15,6 +15,7 @@
 #include "core/door/door.h"
 #include "core/enemy/enemy.h"
 #include "core/flame/flame.h"
+#include "core/flies/flies.h"
 #include "core/gabriela/gabriella.h"
 #include "core/game/game.h"
 #include "core/ghoul/ghoul.h"
@@ -187,7 +188,8 @@ TEST_F(CActorRegistryTest, ThePortedClassesAreRegistered) {
     EXPECT_EQ(actor_.getActorClassByName("CFlame"), &CFlame::kType);
     EXPECT_EQ(actor_.getActorClassByName("CLightGun"), &CLightGun::kType);
     EXPECT_EQ(actor_.getActorClassByName("CBattery"), &CBattery::kType);
-    EXPECT_EQ(actor_.getActorClassCount(), 36U);
+    EXPECT_EQ(actor_.getActorClassByName("CFlies"), &CFlies::kType);
+    EXPECT_EQ(actor_.getActorClassCount(), 37U);
 }
 
 TEST_F(CActorRegistryTest, EachHeroIsMadeWithItsOwnModel) {

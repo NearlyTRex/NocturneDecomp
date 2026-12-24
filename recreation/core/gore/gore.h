@@ -61,8 +61,7 @@ public:
                          EBloodType blood_type) override;
     void createBloodPool(const common::CVector3f &position, EBloodType blood_type) override;
     void loadAssets();
-    void spawnFliesOnActor(CDemonActor *actor, int gather_count, float spawn_rate,
-                           common::CVector3f *box_size);
+    void spawnFliesOnActor(CDemonActor &actor, int gather_count, float flies_per_minute) override;
     void createFootstep(common::CVector3f *position, common::UOrientationVector *orientation,
                         int surface_type, int alpha, EBloodType blood_type);
     int findBloodTypeAtPosition(common::CVector3f *position, int *out_blood_type);

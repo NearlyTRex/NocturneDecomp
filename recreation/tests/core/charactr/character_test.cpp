@@ -92,10 +92,11 @@ TEST(CCharacter, PublicInterface) {
                                  void (CCharacter::*)(std::uint32_t *)>);
     static_assert(
         std::is_same_v<decltype(&CCharacter::archive), void (CCharacter::*)(CActorArchive &)>);
+    static_assert(std::is_same_v<decltype(&CCharacter::applyDamage),
+                                 void (CCharacter::*)(EDamageType, float)>);
     static_assert(
-        std::is_same_v<decltype(&CCharacter::applyDamage), void (CCharacter::*)(int, float)>);
-    static_assert(std::is_same_v<decltype(&CCharacter::kill),
-                                 void (CCharacter::*)(int, common::CVector3f *, float)>);
+        std::is_same_v<decltype(&CCharacter::kill),
+                       void (CCharacter::*)(EDamageType, const common::CVector3f *, float)>);
     static_assert(std::is_same_v<decltype(&CCharacter::isInvulnerable), int (CCharacter::*)()>);
     static_assert(
         std::is_same_v<decltype(&CCharacter::isGrabbable), int (CCharacter::*)(CDemonActor *)>);
@@ -595,12 +596,6 @@ TEST_F(CCharacterDamageTest, ABlowWithNoGoreDrawsNone) {
     character_.processDamage(&damage_);
 }
 
-TEST_F(CCharacterDamageTest, ACharacterWithNoHitPointsLeftQuitsDroppingWhatItCarries) {
-    readShownWhenHurt("0");
-    expectEachQuitsNotPorted(
-        "CCharacter", {{"dropAllCarriedObjects", [this] { character_.processDamage(&damage_); }}});
-}
-
 TEST_F(CCharacterProcessTest, ACharacterCarryingSomethingBeforeItKnowsItsGroundQuits) {
     readAs(6, kCarryingFields);
     character_.setup();
@@ -711,25 +706,20 @@ TEST(CCharacter, TheFunctionsNotPortedYetQuit) {
     CTestCharacter character(classes.get());
     const NotPortedCalls calls = {
         {"drop", [&] { character.drop(nullptr, nullptr); }},
-        {"spawnFlies", [&] { character.spawnFlies(0, 0.0F); }},
         {"calculateChecksum", [&] { character.calculateChecksum(nullptr); }},
-        {"applyDamage", [&] { character.applyDamage(0, 0.0F); }},
-        {"kill", [&] { character.kill(0, nullptr, 0.0F); }},
         {"isGrabbable", [&] { static_cast<void>(character.isGrabbable(nullptr)); }},
         {"canBeGrabbed", [&] { static_cast<void>(character.canBeGrabbed(nullptr, 0)); }},
         {"getGrabbed", [&] { static_cast<void>(character.getGrabbed(nullptr, 0)); }},
-        {"onVictimLost", [&] { character.onVictimLost(nullptr); }},
         {"testDamageLine",
          [&] { static_cast<void>(character.testDamageLine(nullptr, nullptr, nullptr, nullptr)); }},
         {"attractActorToward",
          [&] { static_cast<void>(character.attractActorToward(nullptr, nullptr)); }},
         {"canBeAttracted", [&] { static_cast<void>(character.canBeAttracted(nullptr)); }},
         {"getPartDominantBone", [&] { static_cast<void>(character.getPartDominantBone(0)); }},
-        {"dropCarriedObject", [&] { character.dropCarriedObject(0, nullptr); }},
         {"getCarryObjToBodyXForm",
          [&] { static_cast<void>(character.getCarryObjToBodyXForm(0, nullptr)); }},
     };
-    EXPECT_EQ(calls.size(), 15U);
+    EXPECT_EQ(calls.size(), 10U);
     expectEachQuitsNotPorted("CCharacter", calls);
 }
 

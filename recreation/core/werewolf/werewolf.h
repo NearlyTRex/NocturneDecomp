@@ -6,6 +6,7 @@
 #include "core/werewolf/werewolftype.h"
 #include "platform/mrgltexturebasic.h"
 
+#include <cstdint>
 #include <memory>
 
 namespace nocturne::core {
@@ -65,6 +66,9 @@ private:
 
     static std::unique_ptr<CDemonActor> create(CActor &classes);
     void renderEyeGlow(const SActorRenderOwners &owners, const common::CVector3f &eye);
+    void die();
+    void flinch();
+    void playHowl();
 
     CActor &classes_;
     SWerewolfBones bones_;
@@ -72,6 +76,8 @@ private:
     platform::SMRGLTextureBasic eye_glow_texture_{.texture_name = "REDSPARK.RAW"};
     float eye_glow_phase_ = 0.0F;
     float howl_cooldown_ = 0.0F;
+    // The handle of its last howl's sound, 0 for none.
+    std::uint32_t howl_sound_ = 0;
 
     EWerewolfType werewolf_type_ = EWerewolfType::kTrain;
     bool eyes_lit_ = true;

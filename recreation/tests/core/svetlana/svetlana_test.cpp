@@ -73,9 +73,7 @@ TEST(CSvetlana, TheFunctionsNotPortedYetQuit) {
     CSvetlana hero(classes.get());
     const NotPortedCalls calls = {
         {"getGrabbed", [&] { static_cast<void>(hero.getGrabbed(nullptr, 0)); }},
-        {"processDamage", [&] { hero.processDamage(nullptr); }},
     };
-    EXPECT_EQ(calls.size(), 2U);
     expectEachQuitsNotPorted("CSvetlana", calls);
 }
 

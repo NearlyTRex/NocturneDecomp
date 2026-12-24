@@ -175,9 +175,6 @@ TEST(CEnemy, TheFunctionsNotPortedYetQuit) {
     CTestEnemy enemy(classes.get());
     const NotPortedCalls calls = {
         {"getTargetPoints", [&] { static_cast<void>(enemy.getTargetPoints(nullptr)); }},
-        {"releaseVictim", [&] { enemy.releaseVictim(); }},
-        {"onVictimLost", [&] { enemy.onVictimLost(nullptr); }},
-        {"processDamage", [&] { enemy.processDamage(nullptr); }},
         {"getTargetPoint", [&] { static_cast<void>(enemy.getTargetPoint(nullptr)); }},
         {"updateVictim", [&] { enemy.updateVictim(0.0F); }},
     };

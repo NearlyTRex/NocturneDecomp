@@ -12,17 +12,14 @@
 #include "core/actor/collisiontype.h"
 #include "core/actor/demonactortype.h"
 #include "core/actor/notported.h"
-#include "core/ammo/ammotype.h"
 #include "core/box/boundingbox3d.h"
 #include "core/charactr/damageinfo.h"
-#include "core/charactr/damagetype.h"
 #include "core/charactr/deathstate.h"
 #include "core/charactr/healthbarmode.h"
 #include "core/cloth/clothlist.h"
 #include "core/dcamera/fog.h"
 #include "core/game/game.h"
 #include "core/gore/bloodtype.h"
-#include "core/gore/goreeffects.h"
 #include "core/hero/hero.h"
 #include "core/hero/hero_functions.h"
 #include "core/location.h"
@@ -296,6 +293,8 @@ void CCharacter::releaseFromGrab() {
 // nocedit 0x0042bf70
 void CCharacter::releaseVictim() {}
 
+void CCharacter::onVictimLost(CDemonActor * /*lost_actor*/) {}
+
 // It stops, and its ground is found again.
 // deferred: BW2's cloth list settled at the new place, a step of 10 over a floor at the threshold,
 //   with CClothList::process
@@ -320,6 +319,7 @@ void CCharacter::setPositionAndOrientation(common::CVector3f *new_position,
 // nocedit 0x00428140
 void CCharacter::setup() {
     CDemonActor::setup();
+    cry_sound_ = 0;
     ground_height_ = kNoFloor;
     for (CDemonActor *carried : carried_actors_) {
         if (carried == nullptr) {
@@ -641,76 +641,6 @@ int CCharacter::checkCylinderCollisionWorld(common::CVector3f *world_point, floa
     }
     processDamage(damage_info);
     return 1;
-}
-
-// What a blow does to a character, beyond the hit points its class takes off: its kind's harm,
-// and a character whose bar shows when hurt, but for the hero this machine plays, shows it for
-// five seconds. A blow that deals nothing does nothing.
-// deferred: the kind's harm: an explosion blowing it apart (explode), falling apart or chopped
-//   dismembering it (dismember), shattering (shatter), and a stake leaving a damage decal
-//   (addDamageDecal), from the impact point when there is one, the quits naming them until then,
-//   with CCharacter::explode, dismember, shatter and addDamageDecal
-// deferred: electrocution staggering it 2 (3 in BW1), and BW1's and BW3's stagger ammo 0.5, with
-//   what reads the stagger
-// deferred: flaming ammo igniting the part hit, the quit naming it until then, with
-//   CCharacter::igniteBone
-// deferred: a character at no hit points dropping all it carries (dropAllCarriedObjects), the
-//   quit naming it until then, with CCharacter::dropAllCarriedObjects
-// deferred: BW1-3's invulnerable character running the ShotInvulnerable event instead, with the
-//   invulnerableFlag CCharacter::archive reads from BW1-3's files and the events the actor classes
-//   reach
-// deferred: a hero's bar recorded at its most hit points (the decomp's status_bar.h,
-//   NOCTURNE_AUTHENTIC_STATUS_BAR_WIDTH), with CGame::renderOverlay's bar widths
-// deferred: a hero's blow on another hero in a network game zeroed (the decomp's
-//   NOCTURNE_AUTHENTIC_FRIENDLY_FIRE, nocturne_net_friendly_fire_block), and the blow traced for
-//   desync hunts (the decomp's NOCTURNE_AUTHENTIC_NETPLAY, nocturne_sim_trace_damage), with
-//   CNetGame's sessions
-// nocedit 0x0042c3c0
-// nocturne 0x00428510
-// bw1 0x004319e0
-// bw2 0x00427fb0
-// bw3 0x00430d60
-void CCharacter::processDamage(SDamageInfo *damage_info) {
-    // How long a hurt character's bar shows.
-    constexpr float kHurtBarTime = 5.0F;
-    if (damage_info->damage_amount <= 0.0F) {
-        return;
-    }
-    switch (damage_info->damage_type) {
-    case EDamageType::kExplode:
-        quitNotPorted("CCharacter", "explode");
-    case EDamageType::kFallApart:
-    case EDamageType::kChopped:
-        quitNotPorted("CCharacter", "dismember");
-    case EDamageType::kShatter:
-        quitNotPorted("CCharacter", "shatter");
-    case EDamageType::kAttackStake:
-        quitNotPorted("CCharacter", "addDamageDecal");
-    default:
-        break;
-    }
-    if (damage_info->ammo_type == EAmmoType::kFlaming) {
-        quitNotPorted("CCharacter", "igniteBone");
-    }
-    if (0.0F < damage_info->gore_multiplier) {
-        // The blow's direction is the place it lands, in the character's space, and its point the
-        // way it goes.
-        common::CVector3f at;
-        localToWorldPoint(&at, &damage_info->impact_direction);
-        const int drops = common::truncateToInt(static_cast<double>(damage_info->damage_amount) *
-                                                static_cast<double>(damage_info->gore_multiplier)) +
-                          1;
-        classes_.getGoreEffects().spawnBloodBurst(at, damage_info->impact_point, drops,
-                                                  blood_type_);
-    }
-    if (health_bar_mode_ == EHealthBarMode::kWhenHurt &&
-        static_cast<CCharacter *>(classes_.getMission().getLocalHero()) != this) {
-        classes_.getGame().setStatusDisplay(descriptive_name_, hit_points_ / max_hit_points_,
-                                            kHurtBarTime);
-    }
-    if (!(0.0F < hit_points_)) {
-        quitNotPorted("CCharacter", "dropAllCarriedObjects");
-    }
 }
 
 } // namespace nocturne::core

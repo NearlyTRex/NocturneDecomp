@@ -83,6 +83,8 @@ public:
     [[nodiscard]] virtual const common::CVector3f &getCollisionNormal() const = 0;
     // What the ground the last collision stood on is made of, an EGroundType's number.
     [[nodiscard]] virtual int getCollisionGroundType() const = 0;
+    // Whether the actor stood outside every virtual director box at the last switch.
+    [[nodiscard]] virtual bool wasLastSwitchAreaInvalid() const = 0;
     // Where the scene's camera is, which hears the actors' footsteps.
     [[nodiscard]] virtual const common::CVector3f &getCameraPosition() const = 0;
     // The fog the scene shows now, whose drift is the wind and whose cold shows breath.

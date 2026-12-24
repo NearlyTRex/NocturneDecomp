@@ -83,8 +83,8 @@ TEST(CHero, PublicInterface) {
                                                 common::CVector3f *)>);
     static_assert(std::is_same_v<decltype(&CHero::getPathMap), CPathMap *(CHero::*)()>);
     static_assert(std::is_same_v<decltype(&CHero::archive), void (CHero::*)(CActorArchive &)>);
-    static_assert(
-        std::is_same_v<decltype(&CHero::kill), void (CHero::*)(int, common::CVector3f *, float)>);
+    static_assert(std::is_same_v<decltype(&CHero::kill),
+                                 void (CHero::*)(EDamageType, const common::CVector3f *, float)>);
     static_assert(std::is_same_v<decltype(&CHero::isInvulnerable), int (CHero::*)()>);
     static_assert(std::is_same_v<decltype(&CHero::isGrabbable), int (CHero::*)(CDemonActor *)>);
     static_assert(
@@ -397,9 +397,9 @@ TEST_F(CHeroCylinderTest, ABlowIsTestedAgainstAHerosCylinder) {
 }
 
 // Set up, the hero is named after its class.
-using CHeroDamageTest = CHeroGrabTest;
+using CHeroHealthBarTest = CHeroGrabTest;
 
-TEST_F(CHeroDamageTest, AHurtHerosBarShowsButForTheHeroThisMachinePlays) {
+TEST_F(CHeroHealthBarTest, AHurtHerosBarShowsButForTheHeroThisMachinePlays) {
     givenMotions(kStandMotion);
     hero_.setup();
     SDamageInfo damage;
@@ -511,12 +511,11 @@ TEST(CHero, TheFunctionsNotPortedYetQuit) {
         {"isInMotion", [&] { static_cast<void>(hero.isInMotion()); }},
         {"testLineIntersection",
          [&] { static_cast<void>(hero.testLineIntersection(nullptr, nullptr, nullptr)); }},
-        {"kill", [&] { hero.kill(0, nullptr, 0.0F); }},
         {"isGrabbable", [&] { static_cast<void>(hero.isGrabbable(nullptr)); }},
         {"canBeGrabbed", [&] { static_cast<void>(hero.canBeGrabbed(nullptr, 0)); }},
         {"getGrabbed", [&] { static_cast<void>(hero.getGrabbed(nullptr, 0)); }},
     };
-    EXPECT_EQ(calls.size(), 6U);
+    EXPECT_EQ(calls.size(), 5U);
     expectEachQuitsNotPorted("CHero", calls);
 }
 

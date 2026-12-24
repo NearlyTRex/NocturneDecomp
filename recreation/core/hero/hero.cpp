@@ -70,8 +70,8 @@ constexpr int kDefaultWeaponRounds = 100;
 constinit const CDemonActorType CHero::kType =
     makeActorType("CHero", &CCharacter::kType, nullptr, kVersion);
 
-// deferred: the path map and input, and the defaults the constructor gives invincibility, aiming,
-//   nearby actor, target and flame fields, with the steps that read them
+// deferred: the path map and input, and the defaults the constructor gives aiming, nearby actor,
+//   target and flame fields, with the steps that read them
 // deferred: a hero breaking out of a non-scripted grab after 1.5 s held, steered through STAND
 //   into GETGRABBED, then ESCAPEGRAB or PUSHOFF, released once neither is blended in, with fire
 //   consumed while held (the decomp's hero_grab.h nocturne_hero_grab_escape), with
@@ -84,10 +84,6 @@ constinit const CDemonActorType CHero::kType =
 //   ticking (the decomp's hero_items.h nocturne_hero_items_process), with CColonel::process,
 //   CGabriella::process, CHaystack::process, CIcePick::process, CMoloch::process,
 //   CScat::process and CSvetlana::process
-// deferred: a killing blow spending a health item when autoUseHealth is set, and every hit
-//   restarting the health bar's timer (the decomp's nocturne_hero_items_damage_taken), with
-//   CColonel::processDamage, CGabriella::processDamage, CHaystack::processDamage,
-//   CIcePick::processDamage, CScat::processDamage and CSvetlana::processDamage
 // deferred: a player hero at zero hit points that reads alive and no longer wants DIE or DEAD
 //   jumped into DIE (the decomp's hero_death.h nocturne_hero_check_death), with
 //   CColonel::process, CGabriella::process, CHaystack::process, CIcePick::process,
@@ -142,24 +138,27 @@ void CHero::createDefaultWeapon() {
 }
 
 // The model is found before the character is set up, and so found twice.
-// deferred: no invincibility left, with CHero::kill and the heroes' process
 // nocedit 0x004f2540
 void CHero::setup() {
     getModel().preCache();
     CCharacter::setup();
+    invincibility_timer_ = 0.0F;
     inventory_.setupItems();
 }
 
-// A hero is met as every actor is.
-// deferred: none while invincible after a hit or in god mode, with the invincibility
-//   CHero::kill and the heroes' processDamage leave and the god mode cheat
+// A hero is met as every actor is, but not while invincible.
+// deferred: nor in god mode, with the god mode cheat
 // nocedit 0x004f2580
 // nocturne 0x004b4910
 // bw1 0x004eaa70
 // bw2 0x004ce500
 // bw3 0x004d2720
 int CHero::testCylinderCollision(SCollisionReturnInfo *collision_info, float tolerance) {
-    return CDemonActor::testCylinderCollision(collision_info, tolerance);
+    return isInvincible() ? 0 : CDemonActor::testCylinderCollision(collision_info, tolerance);
+}
+
+void CHero::clearLadderToClimb() {
+    ladder_to_climb_ = nullptr;
 }
 
 void CHero::clearObjectToPickUp() {

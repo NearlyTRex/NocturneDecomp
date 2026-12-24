@@ -77,12 +77,12 @@ public:
     // as not ported yet.
     [[nodiscard]] CDemonActor *loadActor(common::CTextScanner &scanner, const CDemonActor &owner,
                                          std::string_view description) const override;
-    // Takes the actor to the end of the list, naming it first if it has no name.
-    void addActorToList(std::unique_ptr<CDemonActor> actor);
+    // To the end of the list.
+    void addActorToList(std::unique_ptr<CDemonActor> actor) override;
     // Takes the actor off the list and hands it back; null when it wasn't on it.
     std::unique_ptr<CDemonActor> removeActorFromList(const CDemonActor &actor_ptr);
     // Takes the actor off the list and destroys it, if it is on it; a hero is no longer one of the
-    // mission's heroes.
+    // mission's heroes, and flies no longer follow it.
     void removeActor(const CDemonActor &actor);
     // Destroys every actor, first to last, leaving no heroes.
     void removeAllActors();

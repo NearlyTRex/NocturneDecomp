@@ -6,6 +6,7 @@
 #include "core/fwd.h"
 
 #include <algorithm>
+#include <memory>
 #include <span>
 #include <string_view>
 #include <utility>
@@ -37,6 +38,15 @@ public:
         released_speakers_.push_back(&actor);
     }
 
+    // Kept, the latest last.
+    void addActorToList(std::unique_ptr<CDemonActor> actor) override {
+        added_actors_.push_back(std::move(actor));
+    }
+
+    [[nodiscard]] std::span<const std::unique_ptr<CDemonActor>> getAddedActors() const {
+        return added_actors_;
+    }
+
     [[nodiscard]] std::span<const CDemonActor *const> getReleasedSpeakers() const {
         return released_speakers_;
     }
@@ -52,6 +62,7 @@ public:
 private:
     std::vector<CHero *> heroes_;
     std::vector<CDemonActor *> actors_;
+    std::vector<std::unique_ptr<CDemonActor>> added_actors_;
     std::vector<const CDemonActor *> released_speakers_;
 };
 

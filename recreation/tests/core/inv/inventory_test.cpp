@@ -66,8 +66,9 @@ TEST(CInventory, PublicInterface) {
                                  CDemonActor *(CInventory::*)(char *)>);
     static_assert(
         std::is_same_v<decltype(&CInventory::hasItemOfClass), int (CInventory::*)(char *)>);
-    static_assert(std::is_same_v<decltype(&CInventory::removeItem),
-                                 void (CInventory::*)(CDemonActor *, int)>);
+    static_assert(
+        std::is_same_v<decltype(&CInventory::removeItem),
+                       std::unique_ptr<CDemonActor> (CInventory::*)(const CDemonActor &)>);
     static_assert(std::is_same_v<decltype(&CInventory::selectWeapon),
                                  void (CInventory::*)(CDemonActor *, int, int)>);
     static_assert(std::is_same_v<decltype(&CInventory::selectItem), void (CInventory::*)(int)>);
@@ -98,7 +99,8 @@ TEST(CInventory, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CInventory::removeMatchingKeys),
                                  void (CInventory::*)(std::uint32_t)>);
     static_assert(std::is_same_v<decltype(&CInventory::toggleDetailView), void (CInventory::*)()>);
-    static_assert(std::is_same_v<decltype(&CInventory::autoUseHealthItem), void (CInventory::*)()>);
+    static_assert(std::is_same_v<decltype(&CInventory::autoUseHealthItem),
+                                 void (CInventory::*)(CCharacter &, engine::CConsole &)>);
 }
 
 std::unique_ptr<CDemonActor> makeItem(CActor &classes);

@@ -15,6 +15,8 @@
 #include "core/actor/savetext.h"
 #include "core/box/boundingbox3d.h"
 #include "core/fire/fireeffects.h"
+#include "core/flies/flies_functions.h"
+#include "core/gore/goreeffects.h"
 #include "core/path/pathmap.h"
 
 #include <format>
@@ -79,7 +81,7 @@ constinit const CDemonActorType CDemonActor::kType =
 // bw3 0x00408600
 CDemonActor::CDemonActor(const CActor &classes)
     : sounds_(&classes.getSounds()), fire_effects_(&classes.getFireEffects()),
-      set_(&classes.getSet()) {}
+      gore_effects_(&classes.getGoreEffects()), set_(&classes.getSet()) {}
 
 CDemonActor::CDemonActor() = default;
 
@@ -566,6 +568,19 @@ void CDemonActor::onDropped(common::CVector3f * /*drop_position*/) {}
 // nocedit 0x00409060
 CDemonActor *CDemonActor::getCarrier() {
     return nullptr;
+}
+
+// The editor build also checked the actor for corruption; retail doesn't.
+// dropped: doCheckForInvalidPointers, that check
+// nocedit 0x00409e70
+// nocturne 0x0040b090
+// bw1 0x00409c00
+// bw2 0x00409db0
+// bw3 0x00409c40
+void CDemonActor::spawnFlies(int fly_count, float flies_per_minute) {
+    if (findFliesByFollowActor(getSet(), *this) == nullptr) {
+        gore_effects_->spawnFliesOnActor(*this, fly_count, flies_per_minute);
+    }
 }
 
 } // namespace nocturne::core

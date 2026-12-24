@@ -34,7 +34,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 | 8 | `renderMenuAndGetChoice`, `CMoon::free`, `CSound::reset`, `CEditorTools::showFileSelectionDialog` | 8 | 63 | 5314 | 62 | 1 | 98.4% | 26 | 12 |
 | 9 | `CPickList::enableItem`, `CEventList::resetGameFlags`, `CLevelLoader::show`, `CDemonMission::load` | 15 | 56 | 3298 | 41 | 12 | 73.2% | 28 | 14 |
 | 10 | `CDemonMission::createHeros`, `CDemonMission::prepareAllActors`, `CEventList::reset`, `CDemonMission::loadSet` | 15 | 42 | 5112 | 34 | 7 | 80.9% | 24 | 17 |
-| 11 | `CScript::loadScript` | 63 | 579 | 67400 | 316 | 85 | 54.5% | 268 | 121 |
+| 11 | `CScript::loadScript` | 63 | 579 | 67400 | 321 | 86 | 55.4% | 268 | 125 |
 | 12 | `CDemonMission::loadScript`, `CScript::executeInitSection`, `CDemonMission::startMission`, `CDemonMission::buildActiveSetActorList`, `CConsole::reset`, `CEditorTools::displayMemoryDiagnostics`, `CGame::setGameRes`, `CDemonLight::init`, `CDemonSet::initScene` | 12 | 26 | 1658 | 21 | 5 | 80.7% | 14 | 8 |
 | 13 | `CFireEffect::init`, `CDemonSet::loadMasterLightStates`, `CDemonSet::setGamma`, `CGame::clearOverlay`, `CGame::loadAssets` | 7 | 27 | 735 | 18 | 3 | 66.6% | 7 | 2 |
 | 14 | `CNetGame::syncPlayers`, `CNetGame::processServerFrame`, `CLevelLoader::cleanup`, `CKeys::toggleInputMask`, `CGame::processHotkeys` | 17 | 51 | 5302 | 34 | 10 | 66.6% | 19 | 15 |
@@ -46,17 +46,17 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 | 20 | Not reached from startup: `support/` | 2 | 24 | 593 | 3 | 1 | 12.5% | 2 | 0 |
 | 21 | Not reached from startup: `cockpit/` | 4 | 178 | 11527 | 0 | 0 | 0.0% | 24 | 0 |
 | 22 | Not reached from startup: `shape/` | 2 | 42 | 3178 | 2 | 4 | 4.7% | 14 | 1 |
-| 23 | Not reached from startup: `core/` (part 1 of 9) | 18 | 295 | 16062 | 98 | 9 | 33.2% | 161 | 32 |
-| 24 | Not reached from startup: `core/` (part 2 of 9) | 11 | 277 | 24965 | 62 | 24 | 22.3% | 162 | 35 |
-| 25 | Not reached from startup: `core/` (part 3 of 9) | 24 | 278 | 24134 | 68 | 15 | 24.4% | 116 | 16 |
-| 26 | Not reached from startup: `core/` (part 4 of 9) | 17 | 289 | 19797 | 65 | 15 | 22.4% | 135 | 20 |
-| 27 | Not reached from startup: `core/` (part 5 of 9) | 21 | 261 | 17995 | 84 | 22 | 32.1% | 146 | 34 |
-| 28 | Not reached from startup: `core/` (part 6 of 9) | 17 | 297 | 21844 | 66 | 16 | 22.2% | 132 | 29 |
-| 29 | Not reached from startup: `core/` (part 7 of 9) | 20 | 296 | 26063 | 100 | 18 | 33.7% | 161 | 60 |
-| 30 | Not reached from startup: `core/` (part 8 of 9) | 20 | 300 | 31826 | 56 | 28 | 18.6% | 162 | 33 |
-| 31 | Not reached from startup: `core/` (part 9 of 9) | 5 | 111 | 10905 | 74 | 17 | 66.6% | 68 | 33 |
+| 23 | Not reached from startup: `core/` (part 1 of 9) | 18 | 295 | 16062 | 98 | 10 | 33.2% | 161 | 33 |
+| 24 | Not reached from startup: `core/` (part 2 of 9) | 11 | 277 | 24965 | 65 | 27 | 23.4% | 162 | 36 |
+| 25 | Not reached from startup: `core/` (part 3 of 9) | 24 | 278 | 24134 | 70 | 16 | 25.1% | 116 | 18 |
+| 26 | Not reached from startup: `core/` (part 4 of 9) | 17 | 289 | 19797 | 75 | 16 | 25.9% | 135 | 27 |
+| 27 | Not reached from startup: `core/` (part 5 of 9) | 21 | 261 | 17995 | 85 | 26 | 32.5% | 146 | 36 |
+| 28 | Not reached from startup: `core/` (part 6 of 9) | 17 | 297 | 21844 | 68 | 17 | 22.8% | 132 | 29 |
+| 29 | Not reached from startup: `core/` (part 7 of 9) | 20 | 296 | 26063 | 101 | 20 | 34.1% | 161 | 62 |
+| 30 | Not reached from startup: `core/` (part 8 of 9) | 20 | 300 | 31826 | 59 | 29 | 19.6% | 162 | 35 |
+| 31 | Not reached from startup: `core/` (part 9 of 9) | 5 | 111 | 10905 | 77 | 18 | 69.3% | 68 | 35 |
 | 32 | Not reached from startup: `wincore/` | 2 | 12 | 521 | 4 | 0 | 33.3% | 3 | 3 |
-| | **All** | | **4407** | **397152** | **1748** | **359** | **39.6%** | **2019** | **630** |
+| | **All** | | **4407** | **397152** | **1778** | **375** | **40.3%** | **2019** | **653** |
 
 ## Step 0: Math value types
 
@@ -1443,12 +1443,12 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - unverified: floorUnderCylinder's lean and crossings worked in floats where the original kept the x87's precision, against a machine-code oracle
     - BW: [x] bw1 0x00490a40 = bw2 0x00478550 = bw3 0x004795c0 (logic-change)
 
-### `core/flies.cpp` (2 functions, 71 instructions, 0 done, 0 partial)
+### `core/flies.cpp` (2 functions, 71 instructions, 2 done, 0 partial)
 - free functions
-  - [ ] `findFliesByFollowActor` 0x004cca50 (34)
+  - [x] `findFliesByFollowActor` 0x004cca50 (34)
 - class `CFlies`
-  - [ ] `ctor` 0x004cbd60 (37)
-    - BW: [ ] bw2 0x004a6a90 (operand-change)
+  - [x] `ctor` 0x004cbd60 (37)
+    - BW: [x] bw2 0x004a6a90 (operand-change)
 
 ### `core/particle.cpp` (4 functions, 332 instructions, 3 done, 1 partial)
 - class `CParticle`
@@ -1518,7 +1518,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [ ] `archive` 0x005dab30 (17)
   - [ ] `dtor` 0x005dae50 (31)
 
-### `core/actor.cpp` (66 functions, 3653 instructions, 36 done, 10 partial)
+### `core/actor.cpp` (66 functions, 3653 instructions, 37 done, 10 partial)
 - free functions
   - [ ] `copyVector` 0x00410360 (12)
   - [~] `rayCylinderIntersect` 0x00408340 (354)
@@ -1591,8 +1591,8 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [x] bw1 0x004096a0 = bw2 0x00409850 = bw3 0x004096e0 (logic-change)
   - [ ] `renderTargetPoints` 0x00409b90 (205)
     - BW: [ ] bw1 0x00409940 = bw2 0x00409af0 (logic-change); [ ] bw3 0x00409980 (logic-change)
-  - [ ] `spawnFlies` 0x00409e70 (25)
-    - BW: [ ] bw1 0x00409c00 = bw2 0x00409db0 = bw3 0x00409c40 (logic-change)
+  - [x] `spawnFlies` 0x00409e70 (25)
+    - BW: [x] bw1 0x00409c00 = bw2 0x00409db0 = bw3 0x00409c40 (logic-change)
   - [ ] `calculateChecksum` 0x00409ec0 (31)
     - BW: [ ] bw1 0x00409c40 = bw2 0x00409df0 = bw3 0x00409c80 (logic-change)
   - [ ] `evaluateTriggerCondition` 0x00409f40 (9)
@@ -1848,7 +1848,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `getKeyDisplayName` 0x005134e0 (161)
     - BW: [ ] bw1 0x0050d220 = bw3 0x004eaa60 (logic-change)
 
-### `core/inv.cpp` (15 functions, 2404 instructions, 1 done, 10 partial)
+### `core/inv.cpp` (15 functions, 2404 instructions, 1 done, 11 partial)
 - class `CInventory`
   - [ ] `findItemByName` 0x004fe9d0 (35)
     - BW: [ ] bw2 0x004db830 (logic-change)
@@ -1857,8 +1857,10 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [~] `checkHasMatchingKey` 0x005013d0 (70)
     - deferred: a key among the items whose mask meets the door's opening it, with CKeyActor's constructor and archive; any key quits until then
     - deferred: "You used a key." and the owner's key-unlock.wav, or "You need the right key" (bw2's "This door will not open"), when show_message is set, with CHero::tryOpenDoor
-  - [ ] `removeItem` 0x004fea70 (57)
-    - BW: [ ] bw1 0x004f8d00 (logic-change); [ ] bw2 0x004db8e0 (logic-change); [ ] bw3 0x004dbaa0 (operand-change)
+  - [~] `removeItem` 0x004fea70 (57)
+    - deferred: BW1's goggles and gas mask forgotten as they go, with BW1's goggles
+    - deferred: BW2's selections of each of its players, with BW2's shared inventory
+    - BW: [x] bw1 0x004f8d00 (logic-change); [x] bw2 0x004db8e0 (logic-change); [x] bw3 0x004dbaa0 (operand-change)
   - [ ] `removeMatchingKeys` 0x005014a0 (43)
   - [~] `clear` 0x004fd0e0 (46)
     - deferred: BW1's SPS and compass flags and its cached goggles and light gun cleared, with the SPS meter, the compass and the goggles
@@ -2380,11 +2382,11 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [ ] `render` 0x004c5e90 (201)
     - BW: [ ] bw1 0x004b3d20 = bw2 0x0049b380 = bw3 0x004a0680 (logic-change)
 
-### `core/gore.cpp` (23 functions, 2504 instructions, 12 done, 3 partial)
+### `core/gore.cpp` (23 functions, 2504 instructions, 14 done, 3 partial)
 - class `CGore`
-  - [ ] `spawnFlies` 0x004edf30 (72)
-    - BW: [ ] bw1 0x004e63e0 = bw3 0x004ced40 (logic-change); [ ] bw2 0x004c9bd0 (logic-change)
-  - [ ] `spawnFliesOnActor` 0x004ee030 (20)
+  - [x] `spawnFlies` 0x004edf30 (72)
+    - BW: [x] bw1 0x004e63e0 = bw3 0x004ced40 (logic-change); [x] bw2 0x004c9bd0 (logic-change)
+  - [x] `spawnFliesOnActor` 0x004ee030 (20)
   - [ ] `allocateBloodSplat` 0x004edaf0 (21)
     - BW: [ ] bw3 0x004ce900 (logic-change)
   - [x] `createGroundBloodSplat` 0x004edb40 (19)
@@ -4554,7 +4556,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `staticInit` 0x00412740 (9)
     - BW: [ ] bw1 0x0040ee50 = bw2 0x0040f2d0 (const-change)
 
-### `core/baron.cpp` (30 functions, 1554 instructions, 11 done, 3 partial)
+### `core/baron.cpp` (30 functions, 1554 instructions, 11 done, 4 partial)
 - class `CBaron`
   - [~] `ctor` 0x00412bc0 (63)
     - deferred: naming the shell's model baronshell.kfm, and the defaults the constructor gives the head, target, attack, transparency and shell fields, with the steps that read them
@@ -4576,8 +4578,9 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - deferred: the motion's debug drawing, with the motion debug switch and CMotionController::render
     - unverified: the fade's fraction, which the original took at the x87's precision, against an oracle of the machine code
     - BW: [x] bw1 0x004101f0 = bw2 0x00410670 (logic-change)
-  - [ ] `processDamage` 0x00413cd0 (9)
-    - BW: [ ] bw1 0x00410400 = bw2 0x00410880 (logic-change)
+  - [~] `processDamage` 0x00413cd0 (9)
+    - deferred: BW1's and BW2's invulnerable Baron, whom a blow leaves alone altogether, with the invulnerableFlag CCharacter::archive reads from their files
+    - BW: [x] bw1 0x00410400 = bw2 0x00410880 (logic-change)
   - [ ] `drawWeapon` 0x00413cf0 (1)
   - [x] `getCollisionType` 0x004140a0 (2)
   - [x] `dtor` 0x00414100 (31)
@@ -5038,7 +5041,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [ ] `getBugState` 0x00427b60 (3)
   - [ ] `swapIntegers` 0x00427b80 (8)
 
-### `core/charactr.cpp` (91 functions, 8559 instructions, 28 done, 18 partial)
+### `core/charactr.cpp` (91 functions, 8559 instructions, 31 done, 20 partial)
 - class `CCharacter`
   - [~] `ctor` 0x00427e20 (125)
     - deferred: the collision points, fires and flames, and the defaults the constructor gives the movement, wandering, walk aside, looking, carrying bones, smoking fields and the layer action fields other than the current action and its time, with the steps that read them
@@ -5092,12 +5095,11 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [ ] bw3 0x0042ff70 (logic-change)
   - [ ] `explode` 0x0042b930 (57)
     - BW: [ ] bw1 0x00430c90 = bw2 0x00427260 (logic-change); [ ] bw3 0x0042ffe0 (logic-change)
-  - [ ] `dropAllCarriedObjects` 0x0042d060 (16)
+  - [x] `dropAllCarriedObjects` 0x0042d060 (16)
   - [~] `processDamage` 0x0042c3c0 (155)
     - deferred: the kind's harm: an explosion blowing it apart (explode), falling apart or chopped dismembering it (dismember), shattering (shatter), and a stake leaving a damage decal (addDamageDecal), from the impact point when there is one, the quits naming them until then, with CCharacter::explode, dismember, shatter and addDamageDecal
     - deferred: electrocution staggering it 2 (3 in BW1), and BW1's and BW3's stagger ammo 0.5, with what reads the stagger
     - deferred: flaming ammo igniting the part hit, the quit naming it until then, with CCharacter::igniteBone
-    - deferred: a character at no hit points dropping all it carries (dropAllCarriedObjects), the quit naming it until then, with CCharacter::dropAllCarriedObjects
     - deferred: BW1-3's invulnerable character running the ShotInvulnerable event instead, with the invulnerableFlag CCharacter::archive reads from BW1-3's files and the events the actor classes reach
     - deferred: a hero's bar recorded at its most hit points (the decomp's status_bar.h, NOCTURNE_AUTHENTIC_STATUS_BAR_WIDTH), with CGame::renderOverlay's bar widths
     - deferred: a hero's blow on another hero in a network game zeroed (the decomp's NOCTURNE_AUTHENTIC_FRIENDLY_FIRE, nocturne_net_friendly_fire_block), and the blow traced for desync hunts (the decomp's NOCTURNE_AUTHENTIC_NETPLAY, nocturne_sim_trace_damage), with CNetGame's sessions
@@ -5108,8 +5110,9 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [~] `setPositionAndOrientation` 0x004285d0 (23)
     - deferred: BW2's cloth list settled at the new place, a step of 10 over a floor at the threshold, with CClothList::process
     - BW: [ ] bw2 0x00422ec0 (logic-change)
-  - [ ] `kill` 0x00428e30 (59)
-  - [ ] `applyDamage` 0x00428ee0 (29)
+  - [~] `kill` 0x00428e30 (59)
+    - deferred: its burning's loop sound stopped, with CCharacter::igniteBone
+  - [x] `applyDamage` 0x00428ee0 (29)
   - [ ] `renderCollision` 0x00429b40 (493)
     - BW: [ ] bw1 0x0042ea10 (logic-change); [ ] bw2 0x00424c80 (logic-change); [ ] bw3 0x0042d9f0 (logic-change)
   - [ ] `renderAttachedModels` 0x0042a420 (102)
@@ -5162,14 +5165,15 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `setDoorTarget` 0x0042cd50 (4)
   - [x] `clearDoorTarget` 0x0042cd60 (13)
   - [x] `hasDoorTarget` 0x0042cd90 (5)
-  - [ ] `dropCarriedObject` 0x0042cfe0 (42)
-    - BW: [ ] bw1 0x00432820 = bw2 0x00428d60 = bw3 0x00431c40 (logic-change)
+  - [x] `dropCarriedObject` 0x0042cfe0 (42)
+    - BW: [x] bw1 0x00432820 = bw2 0x00428d60 = bw3 0x00431c40 (logic-change)
   - [ ] `getCarryObjToBodyXForm` 0x0042d300 (62)
     - BW: [ ] bw1 0x00432be0 = bw2 0x00429120 = bw3 0x00432000 (logic-change)
   - [ ] `calculateChecksum` 0x0042dde0 (43)
     - BW: [ ] bw1 0x00433c60 = bw3 0x00433130 (operand-change); [ ] bw2 0x00429c70 (operand-change)
   - [x] `isInMotion` 0x0042de50 (46)
-  - [ ] `spawnFlies` 0x0042df90 (11)
+  - [~] `spawnFlies` 0x0042df90 (11)
+    - deferred: none while it burns, with CCharacter::igniteBone
   - [x] `renderBackground` 0x0042a390 (31)
     - BW: [x] bw1 0x0042f320 = bw2 0x00425a00 = bw3 0x0042e300 (logic-change)
   - [x] `doNothing` 0x0042bf70 (1)
@@ -5332,12 +5336,11 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [ ] `applyLightAttenuation` 0x0043e380 (28)
   - [ ] `scaleVector` 0x0043e3d0 (13)
 
-### `core/colonel.cpp` (15 functions, 1081 instructions, 5 done, 2 partial)
+### `core/colonel.cpp` (15 functions, 1081 instructions, 5 done, 3 partial)
 - class `CColonel`
   - [~] `ctor` 0x0043f7e0 (24)
     - deferred: the defaults the constructor gives the Colonel's own fields, with the steps that read them
     - deferred: a player Colonel's pistol: draw plays "draw" and puts it in his right hand, the arm aims at the nearest enemy in a 30 degree cone with the laser sight, fire shoots and plays "shoot", both layered from Spine2 up so he keeps moving, the reserve topped up after each shot (the decomp's hero_colonel.h), with CColonel::process and renderOpaque
-    - deferred: a player Colonel killed going to DIE and DEAD, where the original asks for DAMAGE2 and DAMAGE3 and he stands back up (the decomp's nocturne_colonel_death_state), with CColonel::processDamage
     - deferred: a player Colonel breaking free of a grab dealing every enemy in reach 10 to 15 damage and shoving it back (the decomp's nocturne_colonel_push_off and hero_shove.h), with CColonel::process
     - BW: [x] bw2 0x00435610 (operand-change)
   - [x] `getActorType` 0x0043f7d0 (2)
@@ -5349,7 +5352,8 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `archive` 0x00440490 (5)
   - [~] `renderOpaque` 0x004404a0 (5)
     - deferred: the enhanced game's drawn pistol, and its laser sight once the arm is on the aim, after a drawn body, with CColonel::process's aim and its CWeapon::renderAimBeam (the decomp's nocturne_colonel_render_gun, NOCTURNE_AUTHENTIC_HERO_ACTIONS)
-  - [ ] `processDamage` 0x004404b0 (96)
+  - [~] `processDamage` 0x004404b0 (96)
+    - deferred: another hero's blow doing nothing in a network game (the decomp's NOCTURNE_AUTHENTIC_FRIENDLY_FIRE, nocturne_net_friendly_fire_block), with CNetGame's sessions
   - [ ] `isWeaponDrawn` 0x004405d0 (3)
   - [ ] `drawWeapon` 0x004405e0 (4)
   - [x] `dtor` 0x00440670 (31)
@@ -5945,7 +5949,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `staticInit` 0x004a7c30 (9)
     - BW: [ ] bw1 0x0049ede0 = bw2 0x00486780 = bw3 0x00487980 (const-change)
 
-### `core/enemy.cpp` (16 functions, 931 instructions, 4 done, 1 partial)
+### `core/enemy.cpp` (16 functions, 931 instructions, 6 done, 2 partial)
 - class `CEnemy`
   - [~] `ctor` 0x004a9500 (68)
     - deferred: the special form, the victim search's timer and radius, being in combat, the attack cooldown and finding paths to new targets, with CEnemy::updateVictim and CCharacter::process
@@ -5954,8 +5958,11 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [ ] bw1 0x004a0410 = bw2 0x00487db0 (logic-change); [ ] bw3 0x00488fd0 (logic-change)
   - [x] `archive` 0x004a9660 (93)
     - BW: [x] bw1 0x004a0520 (operand-change); [x] bw2 0x00487ec0 (operand-change); [ ] bw3 0x00489120 (logic-change)
-  - [ ] `processDamage` 0x004a9f10 (50)
-    - BW: [ ] bw1 0x004a0f00 = bw2 0x00488890 (logic-change); [ ] bw3 0x00489b80 (logic-change)
+  - [~] `processDamage` 0x004a9f10 (50)
+    - deferred: looking for no other victim for 15 seconds, and being in combat, with CEnemy::updateVictim
+    - deferred: BW1-3's invulnerable enemy running the ShotInvulnerable event instead (executeCommands), with the invulnerableFlag CCharacter::archive reads from BW1-3's files
+    - deferred: BW3's enemy not turning on a swarm of bugs, and one bound that a holy cross kills shattering, its burning's sound stopped (killSfx), with BW3's bugs and CCharacter::shatter
+    - BW: [x] bw1 0x004a0f00 = bw2 0x00488890 (logic-change); [x] bw3 0x00489b80 (logic-change)
   - [ ] `getTargetPoints` 0x004a97c0 (63)
     - BW: [ ] bw1 0x004a0680 = bw2 0x00488020 = bw3 0x00489300 (logic-change)
   - [ ] `getTargetPoint` 0x004a99d0 (43)
@@ -5965,9 +5972,9 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [ ] `updateVictim` 0x004a9b00 (275)
     - BW: [ ] bw1 0x004a0ab0 (logic-change); [ ] bw2 0x00488450 (logic-change); [ ] bw3 0x00489730 (logic-change)
   - [x] `renderBackground` 0x004a9fa0 (12)
-  - [ ] `releaseVictim` 0x004aa030 (42)
-    - BW: [ ] bw1 0x004a1040 = bw2 0x004889d0 = bw3 0x0048a050 (logic-change)
-  - [ ] `onVictimLost` 0x004aa0c0 (10)
+  - [x] `releaseVictim` 0x004aa030 (42)
+    - BW: [x] bw1 0x004a1040 = bw2 0x004889d0 = bw3 0x0048a050 (logic-change)
+  - [x] `onVictimLost` 0x004aa0c0 (10)
   - [x] `setup` 0x004a9650 (5)
   - [ ] `testAttackRadius` 0x004a9880 (63)
     - BW: [ ] bw1 0x004a0770 = bw2 0x00488110 = bw3 0x004893f0 (logic-change)
@@ -6238,30 +6245,30 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 - free functions
   - [x] `staticInit` 0x004cbcb0 (12)
 
-### `core/flies.cpp` (13 functions, 1038 instructions, 1 done, 0 partial)
+### `core/flies.cpp` (13 functions, 1038 instructions, 11 done, 0 partial)
 - free functions
-  - [ ] `factoryFuncFlies` 0x004cbd20 (12)
-    - BW: [ ] bw1 0x004bfa30 = bw3 0x004ad780 (logic-change); [ ] bw2 0x004a6a60 (logic-change)
+  - [x] `factoryFuncFlies` 0x004cbd20 (12)
+    - BW: [x] bw1 0x004bfa30 = bw3 0x004ad780 (logic-change); [x] bw2 0x004a6a60 (logic-change)
   - [x] `staticInit` 0x004cbcf0 (9)
   - [ ] `drawFlyPixel` 0x004cc230 (48)
 - class `CFlies`
-  - [ ] `getActorType` 0x004cbd50 (2)
-  - [ ] `archive` 0x004cbe60 (43)
-    - BW: [ ] bw2 0x004a6b90 (operand-change)
-  - [ ] `generateRandomPoint` 0x004cc820 (187)
-    - BW: [ ] bw1 0x004c0630 = bw2 0x004a7660 = bw3 0x004ae380 (logic-change)
-  - [ ] `initFly` 0x004cc760 (69)
-    - BW: [ ] bw1 0x004c0530 = bw3 0x004ae280 (logic-change); [ ] bw2 0x004a7560 (logic-change)
-  - [ ] `process` 0x004cbf00 (256)
-    - BW: [ ] bw1 0x004bfc00 = bw3 0x004ad950 (logic-change); [ ] bw2 0x004a6c30 (logic-change)
-  - [ ] `renderOpaque` 0x004cc300 (331)
-    - BW: [ ] bw1 0x004c0080 = bw3 0x004addd0 (logic-change); [ ] bw2 0x004a70b0 (logic-change)
-  - [ ] `getBoundingBox` 0x004cc700 (20)
-    - BW: [ ] bw1 0x004c04b0 = bw2 0x004a74e0 = bw3 0x004ae200 (logic-change)
-  - [ ] `getCollisionType` 0x004cc750 (2)
+  - [x] `getActorType` 0x004cbd50 (2)
+  - [x] `archive` 0x004cbe60 (43)
+    - BW: [x] bw2 0x004a6b90 (operand-change)
+  - [x] `generateRandomPoint` 0x004cc820 (187)
+    - BW: [x] bw1 0x004c0630 = bw2 0x004a7660 = bw3 0x004ae380 (logic-change)
+  - [x] `initFly` 0x004cc760 (69)
+    - BW: [x] bw1 0x004c0530 = bw3 0x004ae280 (logic-change); [x] bw2 0x004a7560 (logic-change)
+  - [x] `process` 0x004cbf00 (256)
+    - BW: [x] bw1 0x004bfc00 = bw3 0x004ad950 (logic-change); [x] bw2 0x004a6c30 (logic-change)
+  - [x] `renderOpaque` 0x004cc300 (331)
+    - BW: [x] bw1 0x004c0080 = bw3 0x004addd0 (logic-change); [x] bw2 0x004a70b0 (logic-change)
+  - [x] `getBoundingBox` 0x004cc700 (20)
+    - BW: [x] bw1 0x004c04b0 = bw2 0x004a74e0 = bw3 0x004ae200 (logic-change)
+  - [x] `getCollisionType` 0x004cc750 (2)
   - [ ] `dtor` 0x004cccb0 (37)
     - BW: [ ] bw1 0x004c09c0 = bw2 0x004a79f0 = bw3 0x004ae710 (logic-change)
-  - [ ] `setup` 0x004cbe20 (22)
+  - [x] `setup` 0x004cbe20 (22)
 
 ### `core/frankgen.cpp` (19 functions, 1037 instructions, 1 done, 0 partial)
 - class `CFrankenstienMachine`
@@ -6295,7 +6302,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [ ] `getFrameCount` 0x004d2880 (3)
   - [ ] `getActorName` 0x004d2890 (3)
 
-### `core/gabriela.cpp` (34 functions, 5722 instructions, 5 done, 4 partial)
+### `core/gabriela.cpp` (34 functions, 5722 instructions, 5 done, 5 partial)
 - class `CGabriella`
   - [~] `ctor` 0x004d2b20 (50)
     - deferred: naming the gun's model gabgun.kfm, with the weapon classes
@@ -6356,7 +6363,8 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [~] `renderTransparent` 0x004d6230 (12)
     - deferred: the weapon in her hand rather than the one selected (A SWITCH SWAPS THE WEAPON IN HER HAND; the decomp's NOCTURNE_AUTHENTIC_HERO_ACTIONS), with CGabriella::process
     - BW: [x] bw2 0x004b1160 (logic-change)
-  - [ ] `processDamage` 0x004d6b30 (151)
+  - [~] `processDamage` 0x004d6b30 (151)
+    - deferred: another hero's blow doing nothing in a network game (the decomp's NOCTURNE_AUTHENTIC_FRIENDLY_FIRE, nocturne_net_friendly_fire_block), with CNetGame's sessions
   - [ ] `getCarryObjToBodyXForm` 0x004d7120 (313)
     - BW: [ ] bw1 0x004cb1e0 (logic-change); [ ] bw2 0x004b22c0 (logic-change)
   - [ ] `isWeaponDrawn` 0x004d7590 (5)
@@ -6605,7 +6613,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [x] bw1 0x004e85a0 (logic-change); [x] bw2 0x004cbd20 (logic-change); [x] bw3 0x004d0f30 (logic-change)
   - [x] `staticInit` 0x004f0280 (9)
 
-### `core/haystack.cpp` (15 functions, 1231 instructions, 12 done, 2 partial)
+### `core/haystack.cpp` (15 functions, 1231 instructions, 12 done, 3 partial)
 - class `CHaystack`
   - [x] `ctor` 0x004f0c10 (24)
     - BW: [x] bw2 0x004cc760 (operand-change)
@@ -6619,7 +6627,6 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `advanceMotion` 0x004f1970 (100)
     - BW: [x] bw1 0x004e9f20 = bw2 0x004cd660 (logic-change)
   - [~] `process` 0x004f0e40 (418)
-    - deferred: the invincibility left after a hit running down, with CHero::kill
     - deferred: the walk toward a walk or door target, standing, walking or running as it goes, and saying he is confused when it finds no path, with CCharacter::processWalking, which setWalkTarget and setDoorTarget start
     - deferred: a player's fire with his fists down interacting with an actor, a door, someone to talk to or a lever near him, and punching when there is none, where the enhancements never punch (the decomp's NOCTURNE_AUTHENTIC_HERO_ACTIONS), with CHero::tryInteract, tryOpenNearbyDoor, tryOpenDoor, tryTalkToNearbyCharacter, tryPullLever and executeLeverPull
     - deferred: while held, turning toward his grabber at half a turn a second, pulled to it at his root, standing when it lets go and pushing off on fire, with CCharacter::attractActorToward and CDeformableModelInstance::getBoneCachedModelPosition
@@ -6627,7 +6634,8 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [x] bw1 0x004e9250 = bw2 0x004cc990 (logic-change)
   - [x] `archive` 0x004f1b50 (5)
   - [x] `renderOpaque` 0x004f1b60 (5)
-  - [ ] `processDamage` 0x004f1b70 (89)
+  - [~] `processDamage` 0x004f1b70 (89)
+    - deferred: another hero's blow doing nothing in a network game (the decomp's NOCTURNE_AUTHENTIC_FRIENDLY_FIRE, nocturne_net_friendly_fire_block), with CNetGame's sessions
   - [x] `isWeaponDrawn` 0x004f1c90 (3)
   - [x] `drawWeapon` 0x004f1ca0 (4)
   - [x] `dtor` 0x004f1d10 (31)
@@ -6637,7 +6645,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [x] bw1 0x004e8ff0 (logic-change); [x] bw2 0x004cc730 (logic-change)
   - [x] `staticInit` 0x004f0ba0 (9)
 
-### `core/health.cpp` (14 functions, 221 instructions, 10 done, 2 partial)
+### `core/health.cpp` (14 functions, 221 instructions, 10 done, 3 partial)
 - class `CHealthItem`
   - [x] `ctor` 0x004f1dd0 (21)
     - BW: [ ] bw2 0x004cda70 (logic-change); [ ] bw3 0x004d1d80 (logic-change)
@@ -6661,15 +6669,16 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [x] bw2 0x004cdb00 (logic-change)
   - [x] `setup` 0x004f1e30 (8)
     - BW: [x] bw1 0x004ea390 (logic-change); [x] bw2 0x004cdae0 (logic-change); [x] bw3 0x004d1df0 (logic-change)
-  - [ ] `useItem` 0x004f1fd0 (15)
-    - BW: [ ] bw3 0x004d20c0 (logic-change)
+  - [~] `useItem` 0x004f1fd0 (15)
+    - deferred: BW3's, which also shows the health bar, with BW3's automatic_use field
+    - BW: [x] bw3 0x004d20c0 (logic-change)
 - free functions
   - [x] `factoryFuncHealthItem` 0x004f1d90 (12)
     - BW: [x] bw1 0x004ea300 (logic-change); [x] bw2 0x004cda40 (logic-change); [x] bw3 0x004d1d50 (logic-change)
   - [x] `staticInit` 0x004f1d60 (9)
     - BW: [ ] bw3 0x004d1d00 (logic-change)
 
-### `core/hero.cpp` (35 functions, 2025 instructions, 9 done, 6 partial)
+### `core/hero.cpp` (35 functions, 2025 instructions, 10 done, 6 partial)
 - free functions
   - [x] `isAnyHeroWithinCylinder` 0x004f22a0 (63)
     - BW: [x] bw1 0x004ea770 = bw2 0x004ce180 = bw3 0x004d23f0 (logic-change)
@@ -6683,11 +6692,10 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - deferred: BW2's and BW3's, which give none, the inventory only emptied, with BW2's and BW3's heroes
     - BW: [x] bw1 0x004eafd0 (const-change); [ ] bw2 0x004cec30 (logic-change); [ ] bw3 0x004d2cd0 (logic-change)
   - [~] `ctor` 0x004f2340 (48)
-    - deferred: the path map and input, and the defaults the constructor gives invincibility, aiming, nearby actor, target and flame fields, with the steps that read them
+    - deferred: the path map and input, and the defaults the constructor gives aiming, nearby actor, target and flame fields, with the steps that read them
     - deferred: a hero breaking out of a non-scripted grab after 1.5 s held, steered through STAND into GETGRABBED, then ESCAPEGRAB or PUSHOFF, released once neither is blended in, with fire consumed while held (the decomp's hero_grab.h nocturne_hero_grab_escape), with CColonel::process, CGabriella::process, CHaystack::process, CIcePick::process, CMoloch::process, CScat::process and CSvetlana::process
     - deferred: a sentinel carrying a grabbed hero to its claws through CCharacter::moveAndCollide, where the original writes the position through walls and out of the level (the decomp's hero_grab.h nocturne_grab_carry_move), with CSentinel::attractActorToward
     - deferred: a player hero's use_item spending a selected health item, and the health bar's timer ticking (the decomp's hero_items.h nocturne_hero_items_process), with CColonel::process, CGabriella::process, CHaystack::process, CIcePick::process, CMoloch::process, CScat::process and CSvetlana::process
-    - deferred: a killing blow spending a health item when autoUseHealth is set, and every hit restarting the health bar's timer (the decomp's nocturne_hero_items_damage_taken), with CColonel::processDamage, CGabriella::processDamage, CHaystack::processDamage, CIcePick::processDamage, CScat::processDamage and CSvetlana::processDamage
     - deferred: a player hero at zero hit points that reads alive and no longer wants DIE or DEAD jumped into DIE (the decomp's hero_death.h nocturne_hero_check_death), with CColonel::process, CGabriella::process, CHaystack::process, CIcePick::process, CScat::process and CSvetlana::process
     - deferred: the Stranger's landing damage for a player hero: (speed - 20) * 5 from 20 units/s and fatal over 100, none in god mode or with damage off (the decomp's hero_fall.h nocturne_hero_fall_move), with CColonel::process, CGabriella::process, CHaystack::process, CIcePick::process and CScat::process
     - deferred: cold breath for a player hero standing idle in fog under 32 degrees (the decomp's hero_breath.h), with CCharacter::processSmoking, CColonel::process, CGabriella::process, CHaystack::process, CIcePick::process and CScat::process
@@ -6703,7 +6711,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `dtor` 0x004f2470 (59)
     - BW: [x] bw1 0x004ea980 (logic-change); [x] bw2 0x004ce3d0 (operand-change); [x] bw3 0x004d2620 (logic-change)
   - [~] `testCylinderCollision` 0x004f2580 (17)
-    - deferred: none while invincible after a hit or in god mode, with the invincibility CHero::kill and the heroes' processDamage leave and the god mode cheat
+    - deferred: nor in god mode, with the god mode cheat
   - [ ] `testLineIntersection` 0x004f25c0 (25)
   - [x] `getPathMap` 0x004f2870 (3)
     - BW: [x] bw1 0x004ead80 (const-change); [x] bw2 0x004ce9c0 (const-change); [x] bw3 0x004d2a70 (const-change)
@@ -6718,12 +6726,12 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [x] bw1 0x004eaf20 = bw2 0x004ceb80 = bw3 0x004d2c20 (logic-change)
   - [ ] `isInMotion` 0x004f37d0 (49)
     - BW: [ ] bw1 0x004ec1b0 = bw2 0x004cfe80 = bw3 0x004d4090 (logic-change)
-  - [ ] `kill` 0x004f3af0 (11)
+  - [~] `kill` 0x004f3af0 (11)
+    - deferred: no blow harming a hero in god mode, with the cheat that sets it
   - [~] `reset` 0x004f3b20 (28)
     - deferred: every key taken from the inventory, and the weapon put away, with CInventory::removeMatchingKeys and each hero's drawWeapon
     - BW: [x] bw1 0x004ec570 = bw2 0x004d02e0 (operand-change); [x] bw3 0x004d4410 (logic-change)
-  - [~] `setup` 0x004f2540 (16)
-    - deferred: no invincibility left, with CHero::kill and the heroes' process
+  - [x] `setup` 0x004f2540 (16)
     - BW: [ ] bw1 0x004eaa10 = bw2 0x004ce4a0 (logic-change); [ ] bw3 0x004d26b0 (logic-change)
   - [ ] `tryInteract` 0x004f2af0 (113)
     - BW: [ ] bw1 0x004eb090 = bw3 0x004d2cf0 (logic-change); [ ] bw2 0x004cec50 (logic-change)
@@ -6831,7 +6839,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [ ] bw1 0x004f0960 (logic-change); [ ] bw2 0x004d4750 (logic-change)
   - [x] `staticInit` 0x004f7b00 (9)
 
-### `core/icepick.cpp` (19 functions, 1820 instructions, 6 done, 1 partial)
+### `core/icepick.cpp` (19 functions, 1820 instructions, 6 done, 2 partial)
 - class `CIcePick`
   - [~] `ctor` 0x004f7df0 (27)
     - deferred: the defaults the constructor gives Ice Pick's own fields, with the steps that read them
@@ -6856,7 +6864,9 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [ ] bw1 0x004f19e0 (logic-change); [ ] bw2 0x004d57e0 (logic-change)
   - [x] `archive` 0x004f9590 (5)
   - [x] `renderOpaque` 0x004f95a0 (5)
-  - [ ] `processDamage` 0x004f95b0 (133)
+  - [~] `processDamage` 0x004f95b0 (133)
+    - deferred: any blow cutting off the sound of his own that CIcePick::process plays (killSfx), and being hurt with his guns drawn in state 11, with CIcePick::process and drawWeapon
+    - deferred: another hero's blow doing nothing in a network game (the decomp's NOCTURNE_AUTHENTIC_FRIENDLY_FIRE, nocturne_net_friendly_fire_block), with CNetGame's sessions
   - [ ] `isWeaponDrawn` 0x004f9760 (3)
   - [ ] `drawWeapon` 0x004f9770 (4)
   - [x] `dtor` 0x004f97e0 (31)
@@ -6893,7 +6903,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `staticInit` 0x004f9830 (9)
   - [ ] `setVector` 0x004fa900 (8)
 
-### `core/inv.cpp` (13 functions, 1155 instructions, 5 done, 4 partial)
+### `core/inv.cpp` (13 functions, 1155 instructions, 5 done, 5 partial)
 - class `CInventory`
   - [~] `ctor` 0x004fd020 (18)
     - deferred: BW1's goggles, light gun, compass and SPS fields and BW3's mana cache, compass and SPS fields cleared, with the goggles, BW3's hero ammunition, the compass and the SPS meter
@@ -6921,8 +6931,10 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [ ] bw1 0x004f8b70 (logic-change); [ ] bw2 0x004db760 (logic-change); [ ] bw3 0x004db8d0 (logic-change)
   - [ ] `getActiveGasMask` 0x004ffab0 (11)
     - BW: [ ] bw3 0x004dcda0 (logic-change)
-  - [ ] `autoUseHealthItem` 0x00501570 (67)
-    - BW: [ ] bw2 0x004df010 (logic-change)
+  - [~] `autoUseHealthItem` 0x00501570 (67)
+    - deferred: the message that the item was used, with CInventory::select
+    - deferred: BW2's items of the player's own, with BW2's shared inventory
+    - BW: [x] bw2 0x004df010 (logic-change)
 - free functions
   - [~] `staticInit` 0x004fcc30 (85)
     - deferred: the inventory's 14 bitmaps, with this constructor
@@ -7313,7 +7325,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `staticInit` 0x00522c50 (1, compiler-generated)
   - [ ] `skipLine` 0x00522c60 (11)
 
-### `core/mobster.cpp` (23 functions, 3180 instructions, 6 done, 2 partial)
+### `core/mobster.cpp` (23 functions, 3180 instructions, 6 done, 3 partial)
 - class `CMobster`
   - [~] `ctor` 0x00525200 (64)
     - deferred: the idle, weapon, firing and taunt timers, the weapon it heads for and how often it has looked, and not finding paths to new targets, with CMobster::process
@@ -7339,7 +7351,9 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [x] bw1 0x0051eb30 (operand-change); [x] bw2 0x004ffb70 (operand-change)
   - [ ] `reset` 0x00527360 (2)
   - [ ] `processDismemberment` 0x00527380 (281)
-  - [ ] `processDamage` 0x00527740 (126)
+  - [~] `processDamage` 0x00527740 (126)
+    - deferred: its shot's and its taunt's sounds cut off (killSfx), with CMobster::process and CMobster::playTaunt, which play them
+    - deferred: the part the blow takes off (processDismemberment), with CBodyPart
   - [ ] `getTargetPoints` 0x005278d0 (89)
     - BW: [ ] bw1 0x0051f1d0 (logic-change); [ ] bw2 0x00500210 (logic-change)
   - [x] `getCollisionType` 0x005279d0 (7)
@@ -7362,7 +7376,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 - class `CMoloch`
   - [~] `ctor` 0x00528b30 (58)
     - deferred: the morph (CMorph's ctor), with the steps that read it, CMoloch::renderOpaque's morph
-    - deferred: a processDamage override for a player's Moloch, which the original lacks so nothing hurts it: damage down to a floor of 1 hit point, none while invincible or in god mode, and destroying damage dealt as generic (the decomp's NOCTURNE_AUTHENTIC_HERO_ACTIONS nocturne_moloch_install_vtable, moloch_process_damage), with CCharacter::processDamage
+    - deferred: another hero's blow on a player's Moloch doing nothing in a network game (the decomp's NOCTURNE_AUTHENTIC_FRIENDLY_FIRE, nocturne_net_friendly_fire_block), with CNetGame's sessions
     - deferred: regenerating a player's Moloch 5 hit points a second up to its most, with the heroes' per-frame update (the decomp's nocturne_moloch_regenerate, NOCTURNE_AUTHENTIC_HERO_ACTIONS)
     - BW: [x] bw1 0x005202f0 (operand-change); [x] bw2 0x00501340 (operand-change)
   - [x] `getActorType` 0x00528b20 (2)
@@ -7377,7 +7391,6 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [x] bw1 0x00520c10 (logic-change); [x] bw2 0x00501c60 (logic-change)
   - [x] `startMorph` 0x00529900 (18)
   - [~] `process` 0x00528d20 (456)
-    - deferred: the invincibility left after a hit running down, with CHero::kill
     - deferred: while held, turning toward his grabber at half a turn a second, pulled to it at his root, standing when it lets go and pushing off on fire, with CCharacter::attractActorToward and CDeformableModelInstance::getBoneCachedModelPosition
     - deferred: a player's fire interacting with an actor, a door, someone to talk to or a lever near him, which the original never does (the decomp's hero_interact.h nocturne_hero_fire_interact, NOCTURNE_AUTHENTIC_HERO_ACTIONS), with CHero::tryInteract, tryOpenNearbyDoor, tryTalkToNearbyCharacter and tryPullLever
     - deferred: a player's fire with nothing to interact with attacking in demon form, alternating PUNCH and OVERHEADSMASH from the stand with the hit landing at a fixed frame from either hand bone, and morphs held off while attacking (the decomp's nocturne_moloch_fire, _attack_hit and _is_attacking, NOCTURNE_AUTHENTIC_HERO_ACTIONS), with CHero::tryInteract
@@ -7552,7 +7565,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [ ] `copyPlayerInput` 0x00543db0 (25)
   - [ ] `copyNetAddr` 0x00543e00 (7)
 
-### `core/npc.cpp` (13 functions, 589 instructions, 9 done, 2 partial)
+### `core/npc.cpp` (13 functions, 589 instructions, 11 done, 2 partial)
 - class `CNPC`
   - [~] `ctor` 0x005447e0 (26)
     - deferred: catching fire from a gun's flame, with CCharacter::process
@@ -7566,8 +7579,8 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [x] bw1 0x005317c0 = bw2 0x005105b0 (logic-change); [x] bw3 0x00509120 (logic-change)
   - [x] `getActorType` 0x005447d0 (2)
   - [x] `renderBackground` 0x00544b70 (12)
-  - [ ] `setRandomMotionVariant` 0x00544c50 (86)
-  - [ ] `processDamage` 0x00544d30 (75)
+  - [x] `setRandomMotionVariant` 0x00544c50 (86)
+  - [x] `processDamage` 0x00544d30 (75)
   - [x] `isInvulnerable` 0x00544e10 (5)
   - [x] `getPathMap` 0x00544e30 (3)
     - BW: [x] bw1 0x00531ea0 (const-change); [x] bw2 0x00510c90 (const-change); [x] bw3 0x00509ae0 (const-change)
@@ -7694,7 +7707,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [x] bw1 0x005393d0 = bw3 0x005110b0 (logic-change); [x] bw2 0x00518080 (logic-change)
   - [x] `staticInit` 0x0054c7e0 (9)
 
-### `core/scat.cpp` (22 functions, 2672 instructions, 5 done, 2 partial)
+### `core/scat.cpp` (22 functions, 2672 instructions, 5 done, 3 partial)
 - class `CScat`
   - [ ] `createDefaultWeapon` 0x00557150 (41)
     - BW: [ ] bw1 0x00540d50 (const-change); [ ] bw2 0x0051ec20 (logic-change)
@@ -7729,7 +7742,9 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [~] `renderOpaque` 0x00557df0 (59)
     - deferred: the weapon in his hands after a drawn body, and its aim beam once his layer action is nearly on the aim for the weapon's type (getLayerActionBlendWeight), with weapon_actor, CScat::createDefaultWeapon, the layer actions and CWeapon::renderAimBeam
     - BW: [ ] bw2 0x0051fa90 (operand-change)
-  - [ ] `processDamage` 0x00557ea0 (114)
+  - [~] `processDamage` 0x00557ea0 (114)
+    - deferred: being hurt with the Baron drawn (isWeaponReady) in state 13, with CScat::drawWeapon and his weapon
+    - deferred: another hero's blow doing nothing in a network game (the decomp's NOCTURNE_AUTHENTIC_FRIENDLY_FIRE, nocturne_net_friendly_fire_block), with CNetGame's sessions
   - [ ] `isWeaponDrawn` 0x00557ff0 (3)
   - [ ] `drawWeapon` 0x00558000 (4)
   - [x] `dtor` 0x00559160 (31)
@@ -8146,12 +8161,13 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [ ] bw1 0x00582f60 = bw3 0x00566830 (logic-change); [ ] bw2 0x00560510 (logic-change)
   - [x] `staticInit` 0x005b81b0 (9)
 
-### `core/spline.cpp` (7 functions, 424 instructions, 0 done, 0 partial)
+### `core/spline.cpp` (7 functions, 424 instructions, 1 done, 1 partial)
 - free functions
-  - [ ] `computeSplineBasis` 0x005b90a0 (125)
-    - BW: [ ] bw1 0x00583d60 = bw2 0x00561310 = bw3 0x00567630 (logic-change)
-  - [ ] `evaluateSplinePoint3D` 0x005b92d0 (92)
-    - BW: [ ] bw1 0x00583f90 = bw2 0x00561540 = bw3 0x00567860 (logic-change)
+  - [~] `computeSplineBasis` 0x005b90a0 (125)
+    - unverified: the sums in double, not run against the original's code
+    - BW: [x] bw1 0x00583d60 = bw2 0x00561310 = bw3 0x00567630 (logic-change)
+  - [x] `evaluateSplinePoint3D` 0x005b92d0 (92)
+    - BW: [x] bw1 0x00583f90 = bw2 0x00561540 = bw3 0x00567860 (logic-change)
   - [ ] `evaluateSplineTangent3D` 0x005b9490 (93)
     - BW: [ ] bw1 0x005841d0 = bw2 0x00561780 (logic-change)
   - [ ] `evaluateSplineScalar` 0x005b9230 (21)
@@ -8203,7 +8219,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 
 ## Step 30: Not reached from startup: `core/` (part 8 of 9)
 
-### `core/stranger.cpp` (57 functions, 13459 instructions, 14 done, 14 partial)
+### `core/stranger.cpp` (57 functions, 13459 instructions, 16 done, 15 partial)
 - class `CStranger`
   - [~] `ctor` 0x005bb120 (207)
     - deferred: naming the gun's model gat.kfm, with the weapon classes
@@ -8292,7 +8308,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - deferred: using the nearby actor he holds, turned and pitched by his controls within its limits until it lets him go (stopNearbyInteraction), with CHero::tryApproachNearbyActor, which gives him one
     - deferred: each arm's recoil dying away over a fifth of a second, with CStranger::updateArmRecoilBlend
     - deferred: the middle of what his right hand carries, kept the first frame after he takes it up, with the code that carries it
-    - deferred: his invincibility and action times running down, and a hurting landing ending his invincibility first, with CHero::kill and the actions that wait on them
+    - deferred: his action time running down, with the actions that wait on it
     - deferred: the point between his hands (getHandsMidpoint), and the other permissions his frame works out (to act and fire), with the parts of his frame that read them
     - deferred: his turn on the spot blending in and out, with CStranger::updateTurnBlending
     - deferred: the share he looks toward a nearby actor rising and falling, and his turning to use it, with CHero::tryApproachNearbyActor
@@ -8314,18 +8330,21 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - deferred: the gas mask on his face or in his right hand, with CInventory::select, which holds it
     - BW: [ ] bw1 0x0058e3c0 (logic-change); [ ] bw2 0x0056b770 (logic-change)
   - [x] `renderTransparent` 0x005c3710 (19)
-  - [ ] `processDamage` 0x005c48b0 (245)
-    - BW: [ ] bw1 0x0058fcb0 (logic-change); [ ] bw2 0x0056d060 (logic-change)
+  - [~] `processDamage` 0x005c48b0 (245)
+    - deferred: stopping his use of the actor near him (stopNearbyInteraction), with CHero::tryApproachNearbyActor, which gives him one
+    - deferred: another hero's blow doing nothing in a network game (the decomp's NOCTURNE_AUTHENTIC_FRIENDLY_FIRE, nocturne_net_friendly_fire_block), with CNetGame's sessions
+    - deferred: retail's shake of the controller, from the way the blow came at 3 to 4 quarters' strength (CForceFeedback::processEvent), with force feedback
+    - BW: [x] bw1 0x0058fcb0 (logic-change); [x] bw2 0x0056d060 (logic-change)
   - [ ] `getCarryObjToBodyXForm` 0x005c5170 (53)
     - BW: [ ] bw1 0x00590690 = bw2 0x0056da40 (logic-change)
   - [x] `isWeaponDrawn` 0x005c6650 (3)
-  - [ ] `drawWeapon` 0x005c6660 (16)
+  - [x] `drawWeapon` 0x005c6660 (16)
   - [ ] `getGrabbed` 0x005c66a0 (52)
   - [x] `reset` 0x005c6750 (23)
     - BW: [x] bw2 0x0056f090 (operand-change)
   - [x] `getDeathState` 0x005c67c0 (14)
-  - [ ] `dropCarriedObject` 0x005c67f0 (27)
-    - BW: [ ] bw1 0x00591d80 = bw2 0x0056f130 (logic-change)
+  - [x] `dropCarriedObject` 0x005c67f0 (27)
+    - BW: [x] bw1 0x00591d80 = bw2 0x0056f130 (logic-change)
   - [ ] `drop` 0x005c6850 (23)
   - [x] `dtor` 0x005c69c0 (31)
   - [~] `setup` 0x005bb4b0 (232)
@@ -8371,7 +8390,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [ ] bw1 0x00591ee0 (logic-change); [ ] bw2 0x0056f290 (logic-change)
   - [x] `staticInit` 0x005c6a10 (9)
 
-### `core/svetlana.cpp` (16 functions, 1634 instructions, 7 done, 6 partial)
+### `core/svetlana.cpp` (16 functions, 1634 instructions, 8 done, 6 partial)
 - class `CSvetlana`
   - [~] `ctor` 0x005d8850 (32)
     - deferred: a player Svetlana grabbed through CHero::getGrabbed, where the original refuses every grab, which the NPC keeps (the decomp's hero_svetlana.h), with CSvetlana::getGrabbed
@@ -8388,7 +8407,6 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [~] `advanceMotion` 0x005d9970 (59)
     - deferred: a blow of her left or right blade, the other hand attacking next, with CSvetlana::performBladeAttack
   - [~] `process` 0x005d8ba0 (497)
-    - deferred: the invincibility left after a hit running down, with CHero::kill
     - deferred: a player's fire with her blades away interacting with an actor, a door, someone to talk to or a lever near her, and attacking when there is none, where the enhancements never attack (the decomp's NOCTURNE_AUTHENTIC_HERO_ACTIONS), with CHero::tryInteract, tryOpenNearbyDoor, tryOpenDoor, tryTalkToNearbyCharacter, tryPullLever and executeLeverPull
     - deferred: while held, turning toward her grabber at half a turn a second, pulled to it at her root, standing when it lets go and pushing off on fire, with CCharacter::attractActorToward and CDeformableModelInstance::getBoneCachedModelPosition
     - deferred: BW1's and BW2's turn rate by character, in a cutscene and as a ghost, and a spectral character's velocity dropped, with BW's characters
@@ -8397,14 +8415,14 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [~] `renderOpaque` 0x005d9bc0 (101)
     - deferred: her lighting without small normals' normalisation, and her blades drawn again, env-mapped, at 48000 alpha over the body, alone of her parts, while the eye is near and outside the shadow pass, with skip_normal_normalization, CGame's render_mode and the env-mapped drawing; bw1 keeps 60 parts' visibility, nocedit 30
     - BW: [x] bw1 0x00594340 (logic-change)
-  - [ ] `processDamage` 0x005d9d30 (119)
+  - [~] `processDamage` 0x005d9d30 (119)
+    - deferred: another hero's blow doing nothing in a network game (the decomp's NOCTURNE_AUTHENTIC_FRIENDLY_FIRE, nocturne_net_friendly_fire_block), with CNetGame's sessions
   - [ ] `getGrabbed` 0x005d9ec0 (2)
   - [x] `isWeaponDrawn` 0x005d9ed0 (3)
   - [x] `drawWeapon` 0x005d9ee0 (4)
   - [x] `dtor` 0x005d9f50 (42)
     - BW: [x] bw1 0x00594680 (operand-change); [x] bw2 0x00571a30 (operand-change)
-  - [~] `setup` 0x005d88e0 (191)
-    - deferred: no sound playing, with CSvetlana::processDamage
+  - [x] `setup` 0x005d88e0 (191)
 - free functions
   - [x] `factoryFuncSvetlana` 0x005d8810 (12)
     - BW: [x] bw1 0x00592dd0 (logic-change); [x] bw2 0x00570190 (logic-change)
@@ -8889,13 +8907,13 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - deferred: the 200 particle positions, with update and renderParticles
     - BW: [ ] bw3 0x0057bd20 (logic-change)
 
-### `core/werewolf.cpp` (16 functions, 2629 instructions, 7 done, 4 partial)
+### `core/werewolf.cpp` (16 functions, 2629 instructions, 10 done, 3 partial)
 - class `CWerewolf`
   - [~] `ctor` 0x005efc10 (31)
     - deferred: chasing the hero netplay gives it rather than the local one (the decomp's nocturne_net_sim_target_for), with CWerewolf::process
     - BW: [x] bw2 0x0058b780 (operand-change)
   - [x] `getActorType` 0x005efc00 (2)
-  - [ ] `playHowl` 0x005f11e0 (20)
+  - [x] `playHowl` 0x005f11e0 (20)
   - [ ] `processChainConstraint` 0x005f1e40 (166)
     - BW: [ ] bw1 0x005b1850 = bw2 0x0058dd00 = bw3 0x0057fad0 (logic-change)
   - [~] `process` 0x005efde0 (1387)
@@ -8911,16 +8929,15 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [x] bw1 0x005b11c0 = bw2 0x0058d670 = bw3 0x0057f440 (logic-change)
   - [x] `archive` 0x005f1980 (82)
     - BW: [x] bw1 0x005b1330 (operand-change); [x] bw2 0x0058d7e0 (operand-change); [x] bw3 0x0057f5b0 (operand-change)
-  - [ ] `processDamage` 0x005f1ac0 (236)
-    - BW: [ ] bw1 0x005b1470 = bw3 0x0057f6f0 (logic-change); [ ] bw2 0x0058d920 (logic-change)
+  - [x] `processDamage` 0x005f1ac0 (236)
+    - BW: [x] bw1 0x005b1470 = bw3 0x0057f6f0 (logic-change); [x] bw2 0x0058d920 (logic-change)
   - [x] `getDeathState` 0x005f1db0 (22)
     - BW: [x] bw2 0x0058dc50 (const-change)
   - [ ] `getTargetPoints` 0x005f1df0 (28)
     - BW: [ ] bw1 0x005b17e0 = bw3 0x0057fa60 (logic-change); [ ] bw2 0x0058dc90 (logic-change)
   - [x] `dtor` 0x005f2220 (62)
     - BW: [x] bw1 0x005b1a40 (logic-change); [x] bw2 0x0058def0 (logic-change); [x] bw3 0x0057fcc0 (logic-change)
-  - [~] `setup` 0x005efcc0 (72)
-    - deferred: no sounds playing, with CWerewolf::process
+  - [x] `setup` 0x005efcc0 (72)
 - free functions
   - [x] `factoryFuncWerewolf` 0x005efbd0 (12)
     - BW: [x] bw1 0x005af2a0 (logic-change); [x] bw2 0x0058b750 (logic-change); [x] bw3 0x0057d520 (logic-change)
@@ -8990,11 +9007,11 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [x] bw1 0x005b9da0 (logic-change)
   - [x] `clampClippedVertices` 0x005f84a0 (47)
 
-### `core/zombie.cpp` (25 functions, 4452 instructions, 6 done, 5 partial)
+### `core/zombie.cpp` (25 functions, 4452 instructions, 6 done, 7 partial)
 - class `CZombie`
   - [~] `ctor` 0x005f8fe0 (77)
     - deferred: being a miner when the set's geometry is mine.geo, with CActor::createActorByName given the set
-    - deferred: what it is picking up and how far it has come, the door it heads for, the pain cooldown, rising and burial timers, and not finding paths to new targets, with CZombie::process
+    - deferred: what it is picking up and how far it has come, the door it heads for, the rising and burial timers, the pain cooldown running down, and not finding paths to new targets, with CZombie::process
     - deferred: chasing the hero netplay gives it rather than the local one (the decomp's nocturne_net_sim_target_for), with CZombie::process
     - deferred: drawing the part a blow takes off from the simulation's random numbers rather than rand, so netplay agrees on it (the decomp's nocturne_rng_sim), with CZombie::processDismemberment
     - BW: [x] bw1 0x005bab10 (logic-change); [x] bw2 0x00595a90 (logic-change); [ ] bw3 0x005888d0 (logic-change)
@@ -9023,11 +9040,15 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [x] bw1 0x005be1e0 (operand-change); [x] bw2 0x00599160 (operand-change); [ ] bw3 0x0058c060 (logic-change)
   - [ ] `canBeAttracted` 0x005fc120 (81)
     - BW: [ ] bw1 0x005be330 = bw2 0x005992b0 (logic-change); [ ] bw3 0x0058c1e0 (logic-change)
-  - [ ] `dropAndClearTarget` 0x005fbde0 (17)
+  - [~] `dropAndClearTarget` 0x005fbde0 (17)
+    - deferred: what it is on the way to pick up forgotten, with CZombie::processPickup
   - [ ] `processDismemberment` 0x005fc220 (215)
     - BW: [ ] bw3 0x0058c330 (logic-change)
-  - [ ] `processDamage` 0x005fc4f0 (150)
-    - BW: [ ] bw3 0x0058c5a0 (logic-change)
+  - [~] `processDamage` 0x005fc4f0 (150)
+    - deferred: the part the blow takes off (processDismemberment), with CBodyPart
+    - deferred: 1.2 seconds without attacking, with CZombie::process
+    - deferred: BW3's states, one later, and its being hurt only past its pain threshold (testPainThreshold), with BW3's zombie states
+    - BW: [x] bw3 0x0058c5a0 (logic-change)
   - [ ] `getTargetPoints` 0x005fc720 (149)
     - BW: [ ] bw1 0x005be980 = bw2 0x00599900 = bw3 0x0058c7e0 (logic-change)
   - [ ] `isGrabbable` 0x005fc920 (18)
@@ -9040,7 +9061,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [x] bw1 0x005bedf0 (logic-change); [x] bw2 0x00599d70 (logic-change); [x] bw3 0x0058d230 (logic-change)
   - [~] `setup` 0x005f9140 (217)
     - deferred: each hand's bone and forearm part as where it carries, with getCarryObjToBodyXForm
-    - deferred: no bleeding out, whether newzchik.dfm, zombho1.dfm or zombho2.dfm makes it female, and no sounds playing, with CZombie::process
+    - deferred: no bleeding out, and no sound of its own playing, with CZombie::process
     - BW: [x] bw1 0x005bac80 (operand-change); [ ] bw3 0x00588a80 (logic-change)
 - free functions
   - [x] `factoryFuncZombie` 0x005f8fa0 (12)
@@ -11387,6 +11408,7 @@ second binary.
   - [x] `core/dcamera/demoncamera_image.cpp`
 - [x] `NOCTURNE_AUTHENTIC_FLASHLIGHT_DRAW` (defect): at HQ neither the draw nor the flashlight key brings the weapon out
   - [x] `core/game/game_input.cpp`
+  - [x] `core/stranger/stranger_damage.cpp`
 - [x] `NOCTURNE_AUTHENTIC_MODAL_FIT` (defect): a modal too wide for the screen is clamped, not pushed off both edges
   - [x] `shape/edittool/editortools.cpp`
 - [ ] `NOCTURNE_AUTHENTIC_BURN_BONE_COUNT` (defect): a burning character can reach fully-burned and die
@@ -11408,12 +11430,16 @@ second binary.
 - [~] `NOCTURNE_AUTHENTIC_HERO_ACTIONS` (defect): the other eight classes can interact, escape a grab and use health items
   - [~] `core/colonel/colonel.cpp`
   - [~] `core/gabriela/gabriella.cpp`
+  - [x] `core/haystack/haystack.cpp`
   - [~] `core/haystack/haystack_process.cpp`
+  - [x] `core/health/healthitem.cpp`
   - [~] `core/icepick/icepick.cpp`
   - [x] `core/inv/inventory_render.cpp`
   - [~] `core/mission/demonmission_heroes.cpp`
   - [~] `core/moloch/moloch.cpp`
   - [~] `core/moloch/moloch_process.cpp`
+  - [x] `core/scat/scat.cpp`
+  - [x] `core/svetlana/svetlana.cpp`
   - [~] `core/svetlana/svetlana_process.cpp`
 - [x] `NOCTURNE_AUTHENTIC_INPUT_REPEAT` (defect): an empty weapon's click repeats at a rate, not every frame
   - [x] `core/weapon/weapon.cpp`
@@ -11438,7 +11464,15 @@ second binary.
 - [x] `NOCTURNE_AUTHENTIC_CHAPTER_SELECT` (defect): START offers the chapter lists, pod.ini or no pod.ini
   - [x] `core/game/game_chapters.cpp`
 - [~] `NOCTURNE_AUTHENTIC_FRIENDLY_FIRE` (defect): heroes cannot damage each other in a network game
-  - [~] `core/charactr/character.cpp`
+  - [~] `core/charactr/character_damage.cpp`
+  - [~] `core/colonel/colonel.cpp`
+  - [~] `core/gabriela/gabriella.cpp`
+  - [~] `core/haystack/haystack.cpp`
+  - [~] `core/icepick/icepick.cpp`
+  - [~] `core/moloch/moloch.cpp`
+  - [~] `core/scat/scat.cpp`
+  - [~] `core/stranger/stranger_damage.cpp`
+  - [~] `core/svetlana/svetlana.cpp`
 - [~] `NOCTURNE_AUTHENTIC_MELEE_PICKUP` (defect): a melee weapon already held does not take a second slot
   - [~] `core/inv/inventory.cpp`
 - [~] `NOCTURNE_AUTHENTIC_ELEPHANT_GUN_SHELL` (defect): the elephant gun ejects a shell after a shot, as the shotgun does
@@ -11545,6 +11579,7 @@ second binary.
   - [x] `core/script/script_subtitles.cpp`
 - [~] `NOCTURNE_AUTHENTIC_STATUS_BAR_WIDTH` (addition): a hero's status bar is as long as its maximum health
   - [~] `core/charactr/character.cpp`
+  - [~] `core/charactr/character_damage.cpp`
   - [~] `core/game/game_overlay.cpp`
 - [~] `NOCTURNE_AUTHENTIC_PUSH_SOUND` (addition): a pushed box scrapes on every shove, not only the first
   - [~] `core/stranger/stranger_frame.cpp`
@@ -11581,11 +11616,13 @@ second binary.
 - [ ] `NOCTURNE_AUTHENTIC_ENVMAP_SHADING` (addition): reflections are shaded per pixel, not per facet
 - [~] `NOCTURNE_AUTHENTIC_NETPLAY` (addition): netplay is reachable, with its fixes
   - [~] `core/charactr/character.cpp`
+  - [~] `core/charactr/character_damage.cpp`
   - [~] `core/event/eventchecks.cpp`
   - [~] `core/event/eventlist.cpp`
   - [~] `core/event/eventlist_command.cpp`
   - [~] `core/event/eventlist_condition.cpp`
   - [~] `core/flame/flame_process.cpp`
+  - [x] `core/gabriela/gabriella.cpp`
   - [~] `core/game/game_frame.cpp`
   - [~] `core/game/game_hotkeys.cpp`
   - [~] `core/game/game_input.cpp`
@@ -11607,6 +11644,7 @@ second binary.
   - [~] `core/script/script_subtitles.cpp`
   - [~] `core/set/demonset_display.cpp`
   - [~] `core/set/demonset_spatial.cpp`
+  - [x] `core/stranger/stranger_damage.cpp`
   - [x] `core/stranger/stranger_frame.cpp`
   - [~] `core/svetlana/svetlana_process.cpp`
   - [~] `core/trigger/trigger_process.cpp`
@@ -11627,6 +11665,7 @@ second binary.
   - [x] `core/fire/smokeparticle.cpp`
   - [x] `core/flame/flame.cpp`
   - [x] `core/flame/flame_process.cpp`
+  - [x] `core/flies/flies.cpp`
   - [x] `core/game/game_process.cpp`
   - [x] `core/gore/bloodparticle.cpp`
   - [x] `core/gore/bloodpool.cpp`

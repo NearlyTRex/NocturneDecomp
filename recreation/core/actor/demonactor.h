@@ -119,7 +119,8 @@ public:
     virtual int updateInteraction(common::UOrientationVector *user_orientation,
                                   SPlayerInput *player_control);
     virtual void stopInteraction(CDemonActor *user);
-    virtual void spawnFlies(int fly_count, float spawn_radius);
+    // So many flies gathering about the actor, so many a minute, unless it has some.
+    virtual void spawnFlies(int fly_count, float flies_per_minute);
     virtual int testCylinderCollision(SCollisionReturnInfo *collision_info, float tolerance);
     virtual int testLineIntersection(common::CVector3f *line_start, common::CVector3f *line_end,
                                      common::CVector3f *out_intersection_point);
@@ -258,6 +259,7 @@ private:
     // Null for a class whose constructor isn't ported yet.
     IActorSounds *sounds_ = nullptr;
     IFireEffects *fire_effects_ = nullptr;
+    IGoreEffects *gore_effects_ = nullptr;
     IActorSet *set_ = nullptr;
     CPlatform *standing_platform_ = nullptr;
     common::CVector3f platform_position_delta_;

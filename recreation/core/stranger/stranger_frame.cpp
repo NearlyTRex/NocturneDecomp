@@ -161,8 +161,7 @@ void CStranger::process(float delta_time) {
 //   CStranger::updateArmRecoilBlend
 // deferred: the middle of what his right hand carries, kept the first frame after he takes it
 //   up, with the code that carries it
-// deferred: his invincibility and action times running down, and a hurting landing ending his
-//   invincibility first, with CHero::kill and the actions that wait on them
+// deferred: his action time running down, with the actions that wait on it
 // deferred: the point between his hands (getHandsMidpoint), and the other permissions his frame
 //   works out (to act and fire), with the parts of his frame that read them
 // deferred: his turn on the spot blending in and out, with CStranger::updateTurnBlending
@@ -183,6 +182,7 @@ void CStranger::process(float delta_time) {
 void CStranger::processFrame(float delta_time) {
     processSmoking(delta_time);
     classes_.getGame().slamDT(delta_time);
+    passInvincibility(delta_time);
     CDeformableModelInstance &model = getModel();
     model.setAccumulatedRootMotion({});
     processMotionEvents(delta_time);
@@ -393,6 +393,7 @@ void CStranger::land(EStrangerState state) {
             damage.damage_amount = kFatalDamage;
             damage.damage_type = EDamageType::kFall;
         }
+        setInvincible(0.0F);
         processDamage(&damage);
         if (damage.damage_amount == 0.0F) {
             fatal = false;
