@@ -115,7 +115,7 @@ def _data_types_path(pseudocode_src_dir):
 def _load_data_types(data_types_path):
     """data_types.json as a dict, or None if it is missing or unreadable."""
     try:
-        with open(data_types_path) as f:
+        with open(data_types_path, encoding="utf-8") as f:
             return json.load(f)
     except (OSError, ValueError):
         return None
@@ -381,18 +381,18 @@ def _sfo_int(literal):
     return int(literal, 16) if literal[:2].lower() == '0x' else int(literal)
 
 
-def _top_level_terms(expr, ops):
-    """Split expr at the top-level operators in `ops`, never at the '-' of '->'.
+def _top_level_terms(expr):
+    """Split expr at the top-level '+' operators.
 
     Returns the stripped, non-empty terms.
     """
     depth, term, terms = 0, '', []
-    for i, ch in enumerate(expr):
+    for ch in expr:
         if ch in '([':
             depth += 1
         elif ch in ')]':
             depth -= 1
-        elif ch in ops and depth == 0 and expr[i:i + 2] != '->':
+        elif ch == '+' and depth == 0:
             terms.append(term)
             term = ''
             continue
@@ -410,7 +410,7 @@ def _sfo_index_const(idx_expr):
     """
     const = 0
     has_var = False
-    for t in _top_level_terms(idx_expr, '+'):
+    for t in _top_level_terms(idx_expr):
         if _SFO_INT_RE.match(t):
             const += _sfo_int(t)
         elif _SFO_IDENT_RE.search(t):
@@ -427,11 +427,6 @@ def _sfo_strip_cast(expr):
 
 
 
-def _sfo_top_terms(expr):
-    """Split an expression into its top-level '+'/'-' separated terms."""
-    return _top_level_terms(expr, '+-')
-
-
 
 
 def _sfo_split_ptr_const(expr):
@@ -444,7 +439,7 @@ def _sfo_split_ptr_const(expr):
     term fails to resolve as a field (no false flag).
     """
     const, base_terms = 0, []
-    for t in _top_level_terms(expr, '+'):
+    for t in _top_level_terms(expr):
         if _SFO_INT_RE.match(t):
             const += _sfo_int(t)
         else:
@@ -563,7 +558,7 @@ def _sfo_field_owner_offset(path, var_types, layout):
             return None
         owner = cur
         cur, pos = fld.get('type'), step[1]
-    if owner is None:
+    if owner is None or fld is None:
         return None
     return (owner, fld['offset'], fld['len'], had_amp or fld.get('n') is not None,
             bool(fld.get('is_ptr')))

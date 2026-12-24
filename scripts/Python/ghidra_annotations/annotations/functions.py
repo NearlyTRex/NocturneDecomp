@@ -449,7 +449,7 @@ def import_function_body(currentProgram, fn_addr, body_ranges):
             address_set.add(start_addr, end_addr)
             log_info("Added function body range: %s to %s" % (start_addr, end_addr))
 
-    # If no ranges were successfully added, fall back to single address
+    # If no range was added, fall back to single address
     if address_set.isEmpty():
         log_info("No valid body ranges found, using single address")
         address_set.add(fn_addr)

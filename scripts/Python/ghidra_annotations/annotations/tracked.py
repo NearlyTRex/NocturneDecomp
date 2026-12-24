@@ -159,7 +159,7 @@ def applied_kind(noun, tracks, record, rebuild = None, after_create = None):
     def apply(program, entry):
         address = get_addr_obj(program, entry.get("addr"))
         data_type = rebuild(program, entry) if address else None
-        if data_type is None:
+        if address is None or data_type is None:
             log_info("Could not apply the applied %s record at %s" % (noun, entry.get("addr")))
             return False
         # Data the record already describes is left alone: re-creating it would drop the

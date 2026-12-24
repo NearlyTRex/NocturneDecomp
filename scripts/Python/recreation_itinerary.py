@@ -47,6 +47,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import itinerary_bw  # noqa: E402
 import itinerary_shims  # noqa: E402
 import scaffold_recreation as scaffold  # noqa: E402
+import command_line
 
 ROOT = scaffold.ROOT
 SOURCE = os.path.join(scaffold.ANNOTATIONS, "nocedit.exe", "pseudocode", "src")
@@ -230,7 +231,7 @@ class Itinerary:
         self.walkable = self.in_scope | set(self.model.replaced)
         # What the recreation drops never runs, so the walk doesn't follow its calls either.
         self.dropped = {a for a, f in self.model.replaced.items()
-                        if scaffold.boundary_destination(f).startswith("dropped")}
+                        if (scaffold.boundary_destination(f) or "").startswith("dropped")}
         self.sources = source_files(SOURCE)
         with open(MAPPING, encoding="utf-8") as f:
             pairs = json.load(f)["pairs"]
@@ -552,7 +553,7 @@ class Itinerary:
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser = argparse.ArgumentParser(description=command_line.summary(__doc__, "\n\n"))
     parser.add_argument("--out", default=os.path.join(ROOT, "docs", "recreation-itinerary.md"))
     parser.add_argument("--split", type=int, default=300,
                         help="break a step reaching more functions than this into its calls")

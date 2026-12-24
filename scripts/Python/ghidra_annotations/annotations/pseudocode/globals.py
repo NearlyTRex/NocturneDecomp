@@ -75,7 +75,7 @@ GLOBAL_TYPE_OVERRIDES = {
 
 def _apply_type_override(global_var):
     """Return the emit-time type for a global, applying GLOBAL_TYPE_OVERRIDES."""
-    return GLOBAL_TYPE_OVERRIDES.get(global_var.get('name'), global_var['type'])
+    return GLOBAL_TYPE_OVERRIDES.get(global_var.get('name')) or global_var['type']
 
 
 def build_write_xref_addresses(annotations_path):
@@ -146,7 +146,7 @@ def format_signed_int(val, num_bytes, type_name=None):
 
     if is_signed:
         # Check if high bit is set (negative value)
-        max_val = (1 << (num_bytes * 8))
+        max_val = 1 << (num_bytes * 8)
         sign_bit = max_val >> 1
         if val >= sign_bit:
             # Convert to negative
@@ -285,7 +285,7 @@ def resolve_pointer_to_symbol(currentProgram, address_int):
                 # Must sanitize the name to match how it was declared in constants
                 usable_symbol = sanitize_c_identifier(sym_name)
                 break
-            elif needs_address_of or ('.' in sym_name and not is_namespace_pattern):
+            if needs_address_of or ('.' in sym_name and not is_namespace_pattern):
                 # Array element or member access - use & to take address
                 # Replace namespace dots with _ but keep member access dots
                 c_name = sym_name
@@ -301,15 +301,14 @@ def resolve_pointer_to_symbol(currentProgram, address_int):
                 else:
                     usable_symbol = '&' + c_name
                 break
-            elif is_namespace_pattern:
+            if is_namespace_pattern:
                 # Namespace-style name - replace . with _ (which no keyword holds)
                 usable_symbol = sym_name.replace('.', '_')
                 break
-            else:
-                # Simple identifier (keywords were skipped above) - a global
-                # variable, so take its address
-                usable_symbol = '&' + sym_name
-                break
+            # Simple identifier (keywords were skipped above) - a global
+            # variable, so take its address
+            usable_symbol = '&' + sym_name
+            break
 
     except Exception:
         pass
@@ -386,7 +385,7 @@ def format_multidim_array(raw_bytes, type_name, elem_size, elem_type_name=None,
             if '.' not in formatted and 'e' not in formatted.lower():
                 formatted += ".0"
             return formatted
-        elif is_float and len(elem_bytes) == 4:
+        if is_float and len(elem_bytes) == 4:
             float_val = struct.unpack('<f', bytes(elem_bytes))[0]
             special = _special_float(float_val)
             if special:
@@ -396,22 +395,20 @@ def format_multidim_array(raw_bytes, type_name, elem_size, elem_type_name=None,
             if '.' not in formatted and 'e' not in formatted.lower():
                 formatted += ".0"
             return formatted + "f"
-        elif is_pointer:
+        if is_pointer:
             # Pointer type - format as hex address with cast
             int_val = bytes_to_int_le(elem_bytes)
             if int_val == 0:
                 return "nullptr"
-            else:
-                # For char* pointers, try to resolve to string literals
-                if "char" in base_type.lower() and currentProgram:
-                    string_val = resolve_pointer_to_string(currentProgram, int_val, string_map)
-                    if string_val:
-                        return '"%s"' % string_val
-                return "(%s)0x%08X" % (base_type.rstrip('[]0123456789 '), int_val)
-        else:
-            # Integer type
-            int_val = bytes_to_int_le(elem_bytes)
-            return format_signed_int(int_val, elem_size, elem_type_name)
+            # For char* pointers, try to resolve to string literals
+            if "char" in base_type.lower() and currentProgram:
+                string_val = resolve_pointer_to_string(currentProgram, int_val, string_map)
+                if string_val:
+                    return '"%s"' % string_val
+            return "(%s)0x%08X" % (base_type.rstrip('[]0123456789 '), int_val)
+        # Integer type
+        int_val = bytes_to_int_le(elem_bytes)
+        return format_signed_int(int_val, elem_size, elem_type_name)
 
     def format_recursive(data, dimensions, depth=0):
         """Recursively format nested array dimensions."""
@@ -432,29 +429,27 @@ def format_multidim_array(raw_bytes, type_name, elem_size, elem_type_name=None,
                     else:
                         values.append("0")
             return "{" + ", ".join(values) + "}"
-        else:
-            # Recursive case: format sub-arrays
-            outer_count = dimensions[0]
-            inner_dims = dimensions[1:]
-            # Calculate size of each sub-array
-            inner_total = 1
-            for d in inner_dims:
-                inner_total *= d
-            sub_array_size = inner_total * elem_size
+        # Recursive case: format sub-arrays
+        outer_count = dimensions[0]
+        inner_dims = dimensions[1:]
+        # Calculate size of each sub-array
+        inner_total = 1
+        for d in inner_dims:
+            inner_total *= d
+        sub_array_size = inner_total * elem_size
 
-            sub_arrays = []
-            for i in range(outer_count):
-                offset = i * sub_array_size
-                sub_data = data[offset:offset + sub_array_size] if offset < len(data) else []
-                sub_arrays.append(format_recursive(sub_data, inner_dims, depth + 1))
+        sub_arrays = []
+        for i in range(outer_count):
+            offset = i * sub_array_size
+            sub_data = data[offset:offset + sub_array_size] if offset < len(data) else []
+            sub_arrays.append(format_recursive(sub_data, inner_dims, depth + 1))
 
-            # Format with line breaks for readability at outer levels
-            if depth == 0 and len(sub_arrays) > 1:
-                indent = "    "
-                inner = (",\n" + indent).join(sub_arrays)
-                return "{\n" + indent + inner + "\n}"
-            else:
-                return "{" + ", ".join(sub_arrays) + "}"
+        # Format with line breaks for readability at outer levels
+        if depth == 0 and len(sub_arrays) > 1:
+            indent = "    "
+            inner = (",\n" + indent).join(sub_arrays)
+            return "{\n" + indent + inner + "\n}"
+        return "{" + ", ".join(sub_arrays) + "}"
 
     return format_recursive(list(raw_bytes), dims)
 
@@ -646,13 +641,13 @@ def format_guid_initializer(raw_bytes):
     if len(raw_bytes) != 16:
         return None
 
-    # Data1: DWORD (little-endian)
+    # Data1, a little-endian DWORD
     data1 = raw_bytes[0] | (raw_bytes[1] << 8) | (raw_bytes[2] << 16) | (raw_bytes[3] << 24)
-    # Data2: WORD (little-endian)
+    # Data2, a little-endian WORD
     data2 = raw_bytes[4] | (raw_bytes[5] << 8)
-    # Data3: WORD (little-endian)
+    # Data3, a little-endian WORD
     data3 = raw_bytes[6] | (raw_bytes[7] << 8)
-    # Data4: BYTE[8]
+    # Data4, eight bytes
     data4 = raw_bytes[8:16]
 
     data4_str = ", ".join("0x%02X" % b for b in data4)
@@ -825,8 +820,10 @@ def _pointer_values(currentProgram, raw_bytes, element_type):
 
 
 def _array_element_type(array_type):
-    """What an array's dimensions hold: int[2][3] -> int, CFoo*[4] -> CFoo* (not CFoo)."""
-    elem_type = array_type.getDataType()
+    """What an array's dimensions hold: int[2][3] -> int, CFoo*[4] -> CFoo* (not CFoo).
+
+    A type that is no array is its own element."""
+    elem_type = array_type
     while "Array" in elem_type.__class__.__name__:
         elem_type = elem_type.getDataType()
     return elem_type
@@ -870,7 +867,7 @@ def format_struct_initializer(data_type, raw_bytes, currentProgram=None, use_des
         # For variable-length structs, we'll still initialize the defined fields
         # The trailing data beyond the struct definition will be noted in a comment
         struct_length = data_type.getLength()
-        is_variable_length = struct_length > 0 and len(raw_bytes) > struct_length
+        is_variable_length = 0 < struct_length < len(raw_bytes)
         trailing_bytes = len(raw_bytes) - struct_length if is_variable_length else 0
 
         components = data_type.getComponents()
@@ -927,7 +924,7 @@ def format_struct_initializer(data_type, raw_bytes, currentProgram=None, use_des
             is_array = "Array" in comp_type.__class__.__name__
             # An array's element: what its dimensions hold, a pointer staying a
             # pointer (an array of CFoo* is pointers, not CFoo structs)
-            elem_type = _array_element_type(comp_type) if is_array else None
+            elem_type = _array_element_type(comp_type)
             is_pointer_array = is_array and "Pointer" in elem_type.__class__.__name__
 
             # A unicode string type (not necessarily an array) of whole characters
@@ -1235,8 +1232,7 @@ def format_variable_declaration(type_name, var_name):
         base_type = match.group(1).strip()
         array_dims = match.group(2)
         return (base_type, var_name + array_dims)
-    else:
-        return (type_name, var_name)
+    return (type_name, var_name)
 
 
 def extract_globals_and_constants(currentProgram, string_map=None, write_xref_addrs=None):
@@ -1268,9 +1264,7 @@ def extract_globals_and_constants(currentProgram, string_map=None, write_xref_ad
         raw_name = symbol.getName() if symbol else "DAT_%s" % str(addr).replace("0x", "").upper()
         name = sanitize_c_identifier(raw_name)
 
-        if (name.startswith("FUN_") or name.startswith("LAB_") or name.startswith("LOOP_") or
-            name.startswith("IMAGE_") or name.startswith("SWITCH_") or
-            name.startswith("PTR_")):
+        if name.startswith(("FUN_", "LAB_", "LOOP_", "IMAGE_", "SWITCH_", "PTR_")):
             continue
 
         type_name = resolve_data_type_name(currentProgram, data_type)
@@ -1573,7 +1567,7 @@ def extract_globals_and_constants(currentProgram, string_map=None, write_xref_ad
                 else:
                     # Ghidra might return escape sequences as strings
                     str_val = get_safe_str(ghidra_value)
-                    if str_val == "" or str_val == "\\x00" or str_val == "\x00":
+                    if str_val in ("", "\\x00", "\x00"):
                         initializer_value = "'\\0'"
                     elif str_val.startswith("\\x") and len(str_val) == 4:
                         # Convert \xNN to hex value (\x00 was taken above)
@@ -1613,7 +1607,6 @@ def extract_globals_and_constants(currentProgram, string_map=None, write_xref_ad
                 float_val = get_float(ghidra_value)
                 if float_val is not None:
                     # Handle special float values
-                    import math
                     if math.isinf(float_val):
                         initializer_value = "INFINITY" if float_val > 0 else "(-INFINITY)"
                     elif math.isnan(float_val):
@@ -1632,7 +1625,6 @@ def extract_globals_and_constants(currentProgram, string_map=None, write_xref_ad
                 double_val = get_float(ghidra_value)
                 if double_val is not None:
                     # Handle special double values
-                    import math
                     if math.isinf(double_val):
                         initializer_value = "INFINITY" if double_val > 0 else "(-INFINITY)"
                     elif math.isnan(double_val):
@@ -1663,7 +1655,7 @@ def extract_globals_and_constants(currentProgram, string_map=None, write_xref_ad
                         and 0 not in raw_bytes
                         and len(str_val) >= len(raw_bytes)
                     )
-                    if fills_array_exactly:
+                    if raw_bytes and fills_array_exactly:
                         char_literals = [_format_char_literal(b) for b in raw_bytes]
                         initializer_value = "{ %s }" % ", ".join(char_literals)
                     elif is_wide_string:

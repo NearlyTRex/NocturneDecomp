@@ -22,7 +22,7 @@ def test_an_overlap_is_deleted_and_its_bytes_undefined(capsys):
     label(program, 0x0c, func.name)
     findings = [{**finding("OVERLAP"), "entry": at(BASE + 0x0c), "correct": at(BASE), "name": func.name,
                  "func": func, "other": victim}]
-    assert ffb.apply(program, findings, True)
+    assert ffb.apply(program, findings, True) == (True, True)
     assert program.getFunctionManager().getFunctionAt(at(BASE + 0x0c)) is None
     assert program.getListing().cleared == [(at(BASE + 0x0c), at(BASE + 0x0c), False)]
     assert program.symbol_table.symbols == []
@@ -33,10 +33,10 @@ def test_an_overlap_is_deleted_and_its_bytes_undefined(capsys):
 
 def test_an_overlap_already_gone_or_not_removable_changes_nothing(monkeypatch):
     program = BoundaryProgram()
-    assert not ffb.apply(program, [finding("OVERLAP")], True)
+    assert ffb.apply(program, [finding("OVERLAP")], True) == (True, False)
     func = function(program, 2)
     monkeypatch.setattr(program.getFunctionManager(), "removeFunction", lambda _entry: False)
-    assert not ffb.apply(program, [{**finding("OVERLAP"), "func": func}], True)
+    assert ffb.apply(program, [{**finding("OVERLAP"), "func": func}], True) == (True, False)
     assert program.transactions == [["Fix function boundaries", True]] * 2
 
 
@@ -46,7 +46,7 @@ def test_a_split_is_absorbed_into_the_function_before_it(capsys):
     b = function(program, 0x10)
     label(program, 0x10, b.name)
     assert ffb.apply(program, [{**finding("SPLIT"), "entry": at(BASE + 0x10), "correct": at(BASE),
-                                "name": b.name, "other": a, "func": b}], True)
+                                "name": b.name, "other": a, "func": b}], True) == (True, True)
     assert program.fixups == [BASE] and program.getFunctionManager().getFunctionAt(at(BASE + 0x10)) is None
     assert "SPLIT  removed 00001010, re-absorbed into 00001000 -> body[00001000-0000100f]" in capsys.readouterr().out
 
@@ -56,7 +56,7 @@ def test_a_split_onto_its_own_entry_or_one_that_loses_the_function_still_reports
     program.fixup_drops = True
     a = function(program, 0, size = 0x10)
     assert ffb.apply(program, [{**finding("SPLIT(manual)"), "entry": at(BASE), "correct": at(BASE),
-                                "other": a}], True)
+                                "other": a}], True) == (True, True)
     assert "SPLIT  removed 00001000, re-absorbed into 00001000 -> body[?-?]" in capsys.readouterr().out
 
 
@@ -66,7 +66,7 @@ def test_a_late_entry_is_rebuilt_at_its_true_start_with_its_signature(capsys):
     label(program, 0x10, func.name)
     program.disassembly = {BASE + 0x0c: [(BASE + 0x0c, Instruction("PUSH", "EBX"))]}
     assert ffb.apply(program, [{**finding("ENTRY_LATE"), "entry": at(BASE + 0x10), "correct": at(BASE + 0x0c),
-                                "name": func.name, "func": func}], True)
+                                "name": func.name, "func": func}], True) == (True, True)
     nf = program.getFunctionManager().getFunctionAt(at(BASE + 0x0c))
     assert nf.name == "Thing_FUN_0000100c" and program.disassembled == [BASE + 0x0c]
     assert program.getListing().cleared == [(at(BASE + 0x0c), at(BASE + 0x13), False)]
@@ -79,7 +79,7 @@ def test_an_early_entry_keeps_its_code_and_only_its_name_without_preserving(caps
     func = function(program, 0x0e, size = 4, name = "Thing_FUN_0000100e")
     put(program, 0x10, "PUSH", "EBX")
     assert ffb.apply(program, [{**finding("ENTRY_EARLY"), "entry": at(BASE + 0x0e), "name": func.name,
-                                "func": func}], False)
+                                "func": func}], False) == (True, True)
     assert program.disassembled == []
     assert program.getFunctionManager().getFunctionAt(at(BASE + 0x10)).name == "Thing_FUN_0000100e"
     assert "(name restored: Thing_FUN_0000100e)" in capsys.readouterr().out
@@ -88,7 +88,7 @@ def test_an_early_entry_keeps_its_code_and_only_its_name_without_preserving(caps
 def test_an_unnamed_function_with_no_old_body_is_rebuilt_quietly(capsys):
     program = BoundaryProgram()
     assert ffb.apply(program, [finding("ENTRY_LATE(manual)"), {**finding("ENTRY_EARLY"), "skip": "--kind"}],
-                     False)
+                     False) == (True, True)
     assert "ENTRY_LATE(manual) 00001002 -> 00001010  body[00001010-00001013]" in capsys.readouterr().out
 
 
@@ -97,7 +97,7 @@ def test_a_rebuild_that_creates_nothing_says_so_and_lists_what_did_not_restore(c
     program.uncreatable = {BASE + 0x10}
     func = described_function(program)
     assert ffb.apply(program, [{**finding("ENTRY_EARLY"), "entry": at(BASE + 0x10), "name": func.name,
-                                "func": func}, {**finding("ENTRY_LATE(manual)"), "entry": at(BASE + 0x10)}], True)
+                                "func": func}, {**finding("ENTRY_LATE(manual)"), "entry": at(BASE + 0x10)}], True) == (True, True)
     printed = capsys.readouterr().out
     assert "!! 00001010 -> 00001010 produced NO function; the address is now undefined" in printed
     assert "!! 1 function(s) did not restore cleanly - re-check these in Ghidra:" in printed
@@ -113,13 +113,13 @@ def test_stale_code_that_cannot_be_cleared_is_warned_about(monkeypatch, capsys):
         raise RuntimeError("locked")
 
     monkeypatch.setattr(program.getListing(), "clearCodeUnits", refuse)
-    assert ffb.apply(program, [{**finding("ENTRY_EARLY"), "entry": at(BASE + 0x0e), "func": func}], False)
+    assert ffb.apply(program, [{**finding("ENTRY_EARLY"), "entry": at(BASE + 0x0e), "func": func}], False) == (True, True)
     assert "WARN: could not clear stale code units at 0000100e: locked" in capsys.readouterr().out
 
 
 def test_an_error_mid_apply_rolls_the_transaction_back(capsys):
     program = BoundaryProgram()
-    assert not ffb.apply(program, [{**finding("SPLIT"), "other": None}], True)
+    assert ffb.apply(program, [{**finding("SPLIT"), "other": None}], True) == (False, False)
     assert program.transactions == [["Fix function boundaries", False]]
     assert "ERROR during apply: 'NoneType' object has no attribute 'getEntryPoint'" in capsys.readouterr().out
 
@@ -157,12 +157,24 @@ def test_main_applies_manual_fixes_and_skips_saving_when_nothing_changed(launch,
     program = BoundaryProgram()
     function(program, 0x10)
     out = tmp_path / "r.txt"
-    monkeypatch.setattr(ffb, "apply", lambda *_args: False)
+    monkeypatch.setattr(ffb, "apply", lambda *_args: (True, False))
     assert launch(FakePyghidra(program), "projects", "Proj", "bw1.exe", "--apply", "--fix", "1010=100c",
                   "--out", str(out)) == 0
     assert "Using 1 manual --fix override(s)." in capsys.readouterr().out
     assert program.getDomainFile().saves == 0
     assert "SKIP" not in out.read_text(encoding = "utf-8")
+
+
+def test_main_exits_nonzero_and_saves_nothing_when_applying_rolled_back(launch, tmp_path, monkeypatch, capsys):
+    program, _ = padded()
+
+    def refuse(*_args):
+        raise RuntimeError("locked")
+    monkeypatch.setattr(program.getFunctionManager(), "removeFunction", refuse)
+    assert launch(FakePyghidra(program), "projects", "Proj", "bw1.exe", "--apply", "--no-preserve",
+                  "--allow-patched", "--out", str(tmp_path / "r.txt")) == 1
+    assert "ERROR during apply: locked" in capsys.readouterr().out
+    assert program.getDomainFile().saves == 0
 
 
 def test_main_with_nothing_actionable_neither_applies_nor_suggests_it(launch, tmp_path, capsys):

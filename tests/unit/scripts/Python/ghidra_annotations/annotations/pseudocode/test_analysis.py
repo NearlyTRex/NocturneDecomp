@@ -584,7 +584,7 @@ def test_double_usage_lists_returns_and_params(tmp_path):
     ]
     functions[0]["function"]["signature"] = "double __cdecl ret(void)"
     functions[2]["function"]["signature"] = "void __cdecl sig_only(long double x)"
-    # A double * is a pointer: it used to be listed as a double parameter
+    # A double * is a pointer, not a double parameter
     functions[3]["function"]["signature"] = "void __cdecl pointer(double *max_dimensions)"
     functions[4]["function"]["signature"] = "void plain"
     functions[5]["function"]["signature"] = "double __cdecl crt(double x)"

@@ -15,12 +15,13 @@ Example:
 """
 
 import argparse
-import importlib.util
 import os
 import re
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
+
+from module_loading import load_module
 
 
 def _load_compiler_config():
@@ -28,10 +29,7 @@ def _load_compiler_config():
     # imports the exporters and with them Ghidra's API.
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ghidra_annotations', 'annotations',
                         'pseudocode', 'compiler_config.py')
-    spec = importlib.util.spec_from_file_location('_compiler_config', path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+    return load_module('_compiler_config', path)
 
 
 _config = _load_compiler_config()
@@ -60,7 +58,7 @@ def compile_cpp_file(cpp_path, include_dir, compiler=DEFAULT_COMPILER):
     """
     cmd = [compiler] + DEFAULT_COMPILE_FLAGS + ['-I', include_dir, cpp_path]
     try:
-        result = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
+        result = subprocess.run(cmd, capture_output=True, text=True, timeout=60, check=False)
     except subprocess.TimeoutExpired:
         return (False, "Compilation timed out")
     except OSError as e:

@@ -448,7 +448,7 @@ static inline uint64_t nocturne_mmx_pxor(uint64_t a, uint64_t b) { return a ^ b;
 
 def get_portable_mmx_lines():
     """C for the portable MMX operations, one nocturne_mmx_<mnemonic> each."""
-    lines = _PORTABLE_MMX_TEMPLATES.split("\n")
+    lines = list[str](_PORTABLE_MMX_TEMPLATES.split("\n"))
     for name, (bits, signed, expr) in _MMX_LANEWISE.items():
         expr = expr.replace("SAT(", "NOCTURNE_MMX_SAT(")
         lines.append(f"NOCTURNE_MMX_LANEWISE({name}, {bits}, {signed}, {expr})")

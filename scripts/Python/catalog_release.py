@@ -42,6 +42,8 @@ ID_PATTERN = re.compile(r"[A-Za-z0-9._-]+")
 
 
 def hash_file(path):
+    if xxhash is None:
+        raise RuntimeError("needs the xxhash module: pip install xxhash")
     digest = xxhash.xxh3_128()
     with open(path, "rb") as handle:
         while block := handle.read(BLOCK_SIZE):

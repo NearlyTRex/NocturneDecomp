@@ -63,7 +63,7 @@ def load_switch_table_data(switch_tables_json_path):
     switch_targets = {}
 
     try:
-        with open(switch_tables_json_path, 'r') as f:
+        with open(switch_tables_json_path, 'r', encoding='utf-8') as f:
             data = json.load(f)
     except (OSError, ValueError):
         return switch_targets
@@ -97,7 +97,7 @@ def load_noreturn_functions(functions_dir):
     pattern = os.path.join(functions_dir, 'functions_bucket_*.json')
     for bucket_file in glob.glob(pattern):
         try:
-            with open(bucket_file, 'r') as f:
+            with open(bucket_file, 'r', encoding='utf-8') as f:
                 functions = json.load(f)
         except (OSError, ValueError):
             continue
@@ -416,19 +416,6 @@ def generate_pcode_file_content(func_name, func_addr, func_signature, pcode_data
         lines.append("#                     ~> = frame_recovered (ESP recovered after frame reset)")
     else:
         lines.append("# Format: @<address>  # <assembly>")
-    # lines.append("#         OPCODE (output) = (input1), (input2), ...")
-    # lines.append("#")
-    # lines.append("# Varnode: (space, offset, size)")
-    # lines.append("#   Spaces: register, const, unique, ram, stack")
-    # lines.append("#")
-    # lines.append("# x86 Registers: EAX=0x0, ECX=0x4, EDX=0x8, EBX=0xc")
-    # lines.append("#                ESP=0x10, EBP=0x14, ESI=0x18, EDI=0x1c")
-    # lines.append("#")
-    # lines.append("# To use as patch file:")
-    # lines.append("#   1. Copy to ~/.ghidra_pcode_patches/func_%s.pcode" % func_addr)
-    # lines.append("#   2. Edit instructions that need fixing (e.g., ESP -> EBP)")
-    # lines.append("#   3. Remove unchanged instruction blocks (only keep patches)")
-    # lines.append("#   4. Re-decompile the function")
     lines.append("#")
     lines.append("# " + "=" * 76)
     lines.append("")
@@ -722,7 +709,7 @@ def _build_blocks(pcode_data, switch_targets):
             starts.add(addrs[idx + 1])
 
     blocks = {}
-    current = None
+    current = []
     for idx, addr in enumerate(addrs):
         if addr in starts:
             current = blocks[addr] = []

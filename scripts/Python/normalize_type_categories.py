@@ -48,7 +48,7 @@ ROOT = "/Nocturne/"
 def sibling_categories(program):
     """name -> category for every type the sibling exported."""
     path = os.path.join(sm.ANNOTATIONS, program, "data_types", "data_types.json")
-    with open(path) as fh:
+    with open(path, encoding="utf-8") as fh:
         doc = json.load(fh)
     out = {}
 

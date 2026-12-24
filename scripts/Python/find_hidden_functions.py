@@ -66,6 +66,7 @@ Examples:
 
 import os
 import sys
+import traceback
 import argparse
 import bisect
 from collections import Counter, defaultdict
@@ -697,10 +698,23 @@ def define_function(program, addr, monitor):
     return bool(CreateFunctionCmd(addr).applyTo(program, monitor))
 
 
+def apply_row(program, addr, monitor):
+    """What became of defining a function at `addr`: created, FAILED, already there or absorbed."""
+    fm = program.getFunctionManager()
+    if fm.getFunctionAt(addr) is not None:
+        return "already"
+    # An earlier row's followFlow disassembly may have swallowed this
+    # address into a body it created; do not split it here.
+    if fm.getFunctionContaining(addr) is not None:
+        return "absorbed"
+    return "created" if define_function(program, addr, monitor) else "FAILED"
+
+
 def apply_rows(program, rows, min_conf, tiers):
+    """Define the confident rows in one transaction. Returns (ok, created, failed, tried);
+    ok is False when an error rolled it back, and nothing was created."""
     from ghidra.util.task import ConsoleTaskMonitor
     monitor = ConsoleTaskMonitor()
-    fm = program.getFunctionManager()
     threshold = CONF_RANK[min_conf]
 
     todo = [r for r in rows
@@ -709,61 +723,55 @@ def apply_rows(program, rows, min_conf, tiers):
             and r["inside"] is None]
     todo.sort(key=lambda r: r["addr"].getOffset())
 
-    created = 0
-    failed = 0
+    results = Counter()
     tx = program.startTransaction("Define reloc-discovered functions")
     ok = True
     try:
         for i, row in enumerate(todo, 1):
-            addr = row["addr"]
-            if fm.getFunctionAt(addr) is not None:
-                row["result"] = "already"
-            elif fm.getFunctionContaining(addr) is not None:
-                # An earlier row's followFlow disassembly may have swallowed this
-                # address into a body it created; do not split it here.
-                row["result"] = "absorbed"
-            elif define_function(program, addr, monitor):
-                row["result"] = "created"
-                created += 1
-            else:
-                row["result"] = "FAILED"
-                failed += 1
+            row["result"] = apply_row(program, row["addr"], monitor)
+            results[row["result"]] += 1
             if i % 100 == 0:
-                print("  ... %d/%d (created %d, failed %d)" % (i, len(todo), created, failed))
+                print("  ... %d/%d (created %d, failed %d)" % (
+                    i, len(todo), results["created"], results["FAILED"]))
                 sys.stdout.flush()
     except Exception as e:
         ok = False
         print("ERROR during apply: %s" % e)
-        import traceback
         traceback.print_exc()
     finally:
         program.endTransaction(tx, ok)
 
-    return (created, failed, len(todo)) if ok else (0, 0, len(todo))
+    if not ok:
+        for row in todo:
+            row["result"] = "undone"
+        return False, 0, 0, len(todo)
+    return True, results["created"], results["FAILED"], len(todo)
 
 
 # ---------------------------------------------------------------------------
 # Report
 # ---------------------------------------------------------------------------
 
-def write_report(path, program_name, rows, stats, source, applied, min_conf, tiers):
+def tier_summary(rows):
+    """A line for each tier that has rows: how many, and how many of each confidence."""
     lines = []
-    lines.append("Hidden Function Candidates (reloc-guided)")
+    for tier in TIERS:
+        counts = Counter(r["confidence"] for r in rows if r["tier"] == tier)
+        if counts:
+            lines.append("  %-16s %4d   %s" % (tier, sum(counts.values()), "  ".join(
+                "%s=%d" % (c, counts[c]) for c in reversed(CONFIDENCE_ORDER) if counts[c])))
+    return lines
+
+
+def write_report(path, program_name, rows, stats, source, applied, min_conf, tiers):
+    lines = ["Hidden Function Candidates (reloc-guided)"]
     lines.append("=" * 72)
     lines.append("Program: %s" % program_name)
     lines.append("Relocation source: %s" % source)
     lines.append("Mode: %s" % ("APPLIED (>= %s, tiers %s)" % (min_conf, ",".join(tiers))
                                if applied else "report only"))
     lines.append("Total candidates: %d" % len(rows))
-    for tier in TIERS:
-        sub = [r for r in rows if r["tier"] == tier]
-        if not sub:
-            continue
-        counts = Counter(r["confidence"] for r in sub)
-        lines.append("  %-16s %4d   %s" % (
-            tier, len(sub),
-            "  ".join("%s=%d" % (c, counts[c]) for c in reversed(CONFIDENCE_ORDER)
-                      if counts[c])))
+    lines += tier_summary(rows)
     lines.append("")
     lines.append("Reloc site classification:")
     for key, val in stats.most_common():
@@ -810,7 +818,7 @@ def write_report(path, program_name, rows, stats, source, applied, min_conf, tie
         lines.append("  %-48s %2d region(s): %s%s" % (name, len(addrs), shown, more))
     lines.append("")
 
-    with open(path, "w") as fh:
+    with open(path, "w", encoding="utf-8") as fh:
         fh.write("\n".join(lines) + "\n")
 
 
@@ -851,20 +859,13 @@ def main():
             rows, stats, source = discover(program)
 
             print("\n=== plan (%d candidates) ===" % len(rows))
-            for tier in TIERS:
-                sub = [r for r in rows if r["tier"] == tier]
-                if not sub:
-                    continue
-                counts = Counter(r["confidence"] for r in sub)
-                print("  %-16s %4d   %s" % (
-                    tier, len(sub),
-                    "  ".join("%s=%d" % (c, counts[c])
-                              for c in reversed(CONFIDENCE_ORDER) if counts[c])))
+            print("\n".join(tier_summary(rows)))
 
             if args.apply:
                 print("\n[apply] tiers=%s min-confidence=%s" % (",".join(tiers),
                                                                args.min_confidence))
-                created, failed, n = apply_rows(program, rows, args.min_confidence, tiers)
+                ok, created, failed, n = apply_rows(program, rows, args.min_confidence, tiers)
+                code = int(not ok)
                 print("Defined %d/%d function(s), %d failed." % (created, n, failed))
                 if created:
                     from ghidra.util.task import ConsoleTaskMonitor
@@ -881,7 +882,6 @@ def main():
                 print("[dry-run] re-run with --apply to define them.")
     except Exception as e:
         print("ERROR: %s" % str(e))
-        import traceback
         traceback.print_exc()
         code = 1
     finally:

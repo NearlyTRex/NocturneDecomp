@@ -64,7 +64,7 @@ def load_patches(json_path, group_filter=None, program_name=None):
 
     Returns a flat list of patch dicts, each with 'group' field added.
     """
-    with open(json_path, 'r') as f:
+    with open(json_path, 'r', encoding='utf-8') as f:
         data = json.load(f)
 
     patches = []
@@ -95,7 +95,7 @@ def load_cave_comments(json_path):
 
     Returns list of {'address': int, 'comment': str} dicts.
     """
-    with open(json_path, 'r') as f:
+    with open(json_path, 'r', encoding='utf-8') as f:
         data = json.load(f)
     return [
         {'address': int(c['address'], 16), 'comment': c['comment']}
@@ -109,7 +109,7 @@ def load_clear_thunks(json_path, group_filter=None, program_name=None):
     Returns list of address ints for functions whose thunk status should be
     removed after byte patching (e.g. JMP thunks converted to CALL+RET).
     """
-    with open(json_path, 'r') as f:
+    with open(json_path, 'r', encoding='utf-8') as f:
         data = json.load(f)
     addrs = []
     for group in data['groups']:
@@ -131,7 +131,7 @@ def load_function_body_extensions(json_path):
 
     Returns list of {'function': int, 'cave_start': int, 'cave_size': int}.
     """
-    with open(json_path, 'r') as f:
+    with open(json_path, 'r', encoding='utf-8') as f:
         data = json.load(f)
     return [
         {
@@ -145,7 +145,7 @@ def load_function_body_extensions(json_path):
 
 def list_groups(json_path):
     """Print available patch groups."""
-    with open(json_path, 'r') as f:
+    with open(json_path, 'r', encoding='utf-8') as f:
         data = json.load(f)
 
     for group in data['groups']:
@@ -177,6 +177,7 @@ def clear_and_disassemble(program, addr_int, length):
     """Clear existing instructions and re-disassemble after patching."""
     from ghidra.program.model.address import AddressSet
     from ghidra.app.cmd.disassemble import DisassembleCommand
+    from ghidra.util.task import TaskMonitor
 
     space = program.getAddressFactory().getDefaultAddressSpace()
     addr = space.getAddress(addr_int)
@@ -187,7 +188,7 @@ def clear_and_disassemble(program, addr_int, length):
 
     addr_set = AddressSet(addr, end_addr)
     cmd = DisassembleCommand(addr, addr_set, True)
-    cmd.applyTo(program)
+    cmd.applyTo(program, TaskMonitor.DUMMY)
 
 
 def _diagnose_mismatch(addr, original, current):
@@ -196,7 +197,7 @@ def _diagnose_mismatch(addr, original, current):
     if len(current) >= 5 and current[0] == 0xe9:
         jmp_rel = struct.unpack_from('<i', current, 1)[0]
         jmp_target = addr + 5 + jmp_rel
-        return ("already patched (different cave) — site has JMP to 0x%x" % jmp_target)
+        return "already patched (different cave) — site has JMP to 0x%x" % jmp_target
 
     # Check if all bytes are 0xCC (INT3) — expected cave area, still empty
     if all(b == 0xcc for b in current):

@@ -23,7 +23,7 @@ from ._structtypes import (
 
 
 # Patterns that indicate potential issues in decompiled code
-# Format: (pattern_string, issue_type, description)
+# Each is a pattern string, its issue type and a description
 _SUSPECT_PATTERN_DEFS = [
     # Decompilation failed or timed out - no usable output
     (r'Decompilation failed or timed out', 'decompilation_failed', 'Decompilation failed or timed out'),
@@ -153,9 +153,8 @@ _SUSPECT_PATTERN_DEFS = [
     (r'(?:void|int|float|uint|char|double)\s*\*?\s*\bp\d+\b', 'unnamed_param', 'Unnamed function parameter (short form)'),
     # Parameters or variables with "unknown" in the name - flagged for later investigation
     (r'\bunknown_\w+\b', 'unknown_param', 'Parameter/variable named unknown (needs investigation)'),
-    # `local_XX` was previously flagged as `unnamed_local` but the project
-    # rule is to keep Ghidra-assigned names ("don't rename for style"), so
-    # the suspect was pure noise — every kept variable triggered it. Removed.
+    # `local_XX` is not flagged: the project keeps Ghidra-assigned names
+    # ("don't rename for style"), so every kept variable would trigger it.
     # --- Stack alignment / FPU decompiler artifacts (severity indicators) ---
     # FNSTSW flag reconstruction: CONCAT22 with preserved upper bits + shifted flags
     (r'CONCAT22\(.*>>\s*0x10', 'fnstsw_flag_artifact',
@@ -497,12 +496,6 @@ _PTR_TRUNC_LAST_STEP_RE = re.compile(
 # in `(int)(&AGG.field)[i]`. Such a subscript dereferences the parenthesized
 # value into an element.
 _PTR_TRUNC_TRAILING_SUB_RE = re.compile(r'\s*(\[[^\]]*\])')
-
-
-# One or more subscript groups at the START of a line — used to fold a
-# subscript that Ghidra wrapped onto the next line (`(uint)p->field\n[i]`)
-# back onto its operand, so the pointer-vs-scalar decision sees the deref.
-_PTR_TRUNC_WRAP_SUB_RE = re.compile(r'\s*((?:\[[^\]]*\]\s*)+)')
 
 
 # A relational/equality operator immediately following the leading operand of a
@@ -1227,14 +1220,6 @@ def identify_unrolled_strcpy_loops(decompiled_code):
 _UNROLLED_MEMCPY_FOR_RE = re.compile(
     r"^\s*for\s*\(\s*(?:(\w+)\s*=\s*[^;]+?)?\s*;\s*[^;]*?(\w+)\s*!=\s*0(?:\.0+)?f?\s*;\s*"
     r"\2\s*=\s*[^;]*?\b\2\b\s*(?:\+\s*-?1|-\s*1)[^;]*?\)\s*\{?\s*$")
-
-
-# Pointer-deref store. RHS may be `*src` (Watcom typed-pair lowering) or a
-# field/expr like `(p->field).x` (Ghidra rendering when src walks a struct).
-# The strong signal is the direction idiom; the store check just rejects
-# loops that don't store through a pointer.
-_UNROLLED_MEMCPY_STORE_RE = re.compile(
-    r"^\s*\*\s*(?:\(\s*\w+\s*\*\s*\)\s*)?\w+\s*=\s*.+;\s*$")
 
 
 # The `(uint)bVar * -2 + 1` direction trick — very specific to Watcom's
@@ -2155,7 +2140,7 @@ def _resolve_scalar_index_aliases(decompiled_code):
         if any_m:
             tgt = any_m.group(1)
             # Drop aliases keyed on tgt or whose value references tgt.
-            for k in [k for k, v in aliases.items() if k == tgt or v == tgt]:
+            for k in [k for k, v in aliases.items() if tgt in (k, v)]:
                 del aliases[k]
     return '\n'.join(out)
 
@@ -3743,7 +3728,7 @@ def identify_int_address_arithmetic(decompiled_code):
         if (stripped.startswith('//') or stripped.startswith('/*') or
                 stripped.startswith('* ')):
             continue
-        for m in _INT_ADDR_ARITH_RE.finditer(line):
+        for _ in _INT_ADDR_ARITH_RE.finditer(line):
             suspects.append({
                 'line': line_no,
                 'type': 'pointer_cast',
@@ -3866,7 +3851,7 @@ def identify_int_address_arithmetic_multiline(decompiled_code):
 _SUBOBJ_BYTE_OFFSET_CAST_RE = re.compile(
     r'\(\s*\w+\s*\*\s*\)\s*'          # (Type *)
     r'\(\s*'                          # (
-    r'(?:\(\s*int\s*\)\s*)?'          # optional (int)
+    r'(?:\(\s*int\s*\)\s*)?'          # an optional int cast
     r'\w+\s*\[\s*[0-9]\s*\]'          # IDENT[N]   (single-digit phantom index)
     r'\s*(?:\.|->)\s*\w+'             # .field / ->field   (decays to pointer)
     r'\s*\+\s*0x[0-9a-fA-F]+'         # + 0xHEX   (byte offset)
@@ -4345,7 +4330,7 @@ _SHADOW_PTR_WALK_ELEM_INIT_WINDOW = 120
 # array iteration (no `.SUBFIELD`) from matching. N >= 2 is enforced in the
 # handler. Self-update (`\1`) required.
 _SHADOW_PTR_WALK_ELEM_ADVANCE_RE = re.compile(
-    r'^\s*(\w+)\s*=\s*\1\s*\+\s*(' + _SPW_INT + r')\s*;\s*$'  # IDENT = IDENT + N;
+    r'^\s*(\w+)\s*=\s*\1\s*\+\s*(' + _SPW_INT + r')\s*;\s*$'  # IDENT advanced by N
 )
 
 
@@ -5171,10 +5156,6 @@ def _baked_self_address_suspect(line_no, line, match_text, value):
 # `(uint)<bool> * -2 + 1` direction trick picks the step (1 forward, -1
 # backward — always 1 in practice). Length is recovered downstream as
 # `~uVar - 1` (strlen) or `~uVar` (strlen + 1, the malloc-sized form).
-_UNROLLED_STRLEN_INIT_RE = re.compile(
-    r"^\s*(\w+)\s*=\s*(?:0xffffffff|-1)\s*;\s*$")
-
-
 _UNROLLED_STRLEN_ECX_BREAK_RE = re.compile(
     r"^\s*if\s*\(\s*(\w+)\s*==\s*0\s*\)\s*break\s*;\s*$")
 
@@ -5700,6 +5681,11 @@ def _preinc_const_index_store_on(body_lines, var):
 
 
 
+def _first_group_is(pattern, lines, name):
+    """Whether a line the pattern matches has `name` as the pattern's first group."""
+    return any(m.group(1) == name for m in map(pattern.match, lines) if m)
+
+
 def identify_preinc_loop_idiom(decompiled_code):
     """Detect Ghidra's pre-increment-array-walk loop decompile artifact.
 
@@ -5769,9 +5755,7 @@ def identify_preinc_loop_idiom(decompiled_code):
             if not m:
                 continue
             candidate = m.group(1)
-            if any(_PREINC_SELFASSIGN_RE.match(b2)
-                   and _PREINC_SELFASSIGN_RE.match(b2).group(1) == candidate
-                   for b2 in body_lines):
+            if _first_group_is(_PREINC_SELFASSIGN_RE, body_lines, candidate):
                 var = candidate
                 break
         # (b) Two-variable ping-pong form: `pTmp = &pBase->...;` paired with a
@@ -5816,9 +5800,7 @@ def identify_preinc_loop_idiom(decompiled_code):
                 candidate = m.group(1)
                 if re.search(r"\b%s\b" % re.escape(candidate), while_cond):
                     continue
-                if any(_PREINC_DEREF_STORE_RE.match(b2)
-                       and _PREINC_DEREF_STORE_RE.match(b2).group(1) == candidate
-                       for b2 in preloop):
+                if _first_group_is(_PREINC_DEREF_STORE_RE, preloop, candidate):
                     continue
                 # The store has to be in the same block as the advance. Scanning
                 # the whole remaining body would pair an advance inside a nested
@@ -5844,14 +5826,8 @@ def identify_preinc_loop_idiom(decompiled_code):
         has_array0 = any(
             m.group(1) == var
             for m in _PREINC_ARRAY0_RE.finditer(body_text))
-        has_index_store = any(
-            _PREINC_INDEX_STORE_RE.match(bl)
-            and _PREINC_INDEX_STORE_RE.match(bl).group(1) == var
-            for bl in body_lines)
-        has_deref_store = any(
-            _PREINC_DEREF_STORE_RE.match(bl)
-            and _PREINC_DEREF_STORE_RE.match(bl).group(1) == var
-            for bl in body_lines)
+        has_index_store = _first_group_is(_PREINC_INDEX_STORE_RE, body_lines, var)
+        has_deref_store = _first_group_is(_PREINC_DEREF_STORE_RE, body_lines, var)
         if not (has_array0 or has_index_store or has_deref_store
                 or _preinc_const_index_store_on(body_lines, var)):
             continue
@@ -6062,12 +6038,10 @@ _FS_OPERAND = r"(?:[^()]|\((?:[^()]|\([^()]*\))*\))+?"
 
 # The bias/magic addend.
 #
-# This used to be a hardcoded list of the globals seen in nocedit.exe, which
-# meant the detector silently missed the identical bit-trick in sibling
-# programs: tridx7.dll spells the same operation with `g_FlyModeDepthBias`
-# and went COMPLETELY unflagged, including one site whose function never
-# appeared in the suspect report at all. Match the *shape* instead and let
-# any identifier (or raw magic literal, e.g. 0x5f3759df) be the bias.
+# Matched by *shape*, with any identifier (or raw magic literal, e.g.
+# 0x5f3759df) as the bias, since each program names its own: tridx7.dll spells
+# the operation with `g_FlyModeDepthBias`, which a list of nocedit.exe's
+# globals would miss.
 #
 # This does not open the door to numeric halving of an int: Ghidra only emits
 # the `(int)` cast when it is converting *from* something else, so `(int)EXPR
@@ -6385,7 +6359,7 @@ def identify_bit_int_float_compare(decompiled_code):
             # Hex group is at index 1 for LHS regex, index 2 for RHS regex
             hex_str = m.group(1 if regex is _BIT_INT_HEX_LHS_RE else 2)
             bit_pattern = int(hex_str, 16)
-            if not (BITS_LO <= bit_pattern <= BITS_HI):
+            if not BITS_LO <= bit_pattern <= BITS_HI:
                 continue
             float_value = struct.unpack(
                 '<f', struct.pack('<I', bit_pattern))[0]
@@ -6496,7 +6470,7 @@ def identify_truncating_pointer_mask(code):
             if neg:
                 # `~SMALL` complements at the constant's width; a truncating
                 # alignment mask only when SMALL is small and not 64-bit-wide.
-                if wide or not (0 < val < 0x10000):
+                if wide or not 0 < val < 0x10000:
                     continue
                 clear = val
                 shown = '~%s%s' % (cs, suf)
@@ -6504,7 +6478,7 @@ def identify_truncating_pointer_mask(code):
                 # bare literal align mask: top bits set within 32, a few low bits
                 # clear (0xFFFFFF00..0xFFFFFFFE). Its high 32 bits are zero
                 # regardless of suffix, so it truncates the pointer.
-                if not (0xFFFFFF00 <= val <= 0xFFFFFFFE):
+                if not 0xFFFFFF00 <= val <= 0xFFFFFFFE:
                     continue
                 clear = 0xFFFFFFFF ^ val
                 shown = '%s%s' % (cs, suf)
@@ -6743,15 +6717,10 @@ def identify_struct_field_overrun(code, struct_layout_map=None):
             fields = struct_layout_map.get(struct_name)
             if not fields:
                 continue
-            fld = None
-            fidx = None
-            for i, fl in enumerate(fields):
-                if fl['name'] == field:
-                    fld = fl
-                    fidx = i
-                    break
-            if fld is None or not fld['n'] or fld['n'] <= 0:
+            fidx = next((i for i, fl in enumerate(fields) if fl['name'] == field), None)
+            if fidx is None or not fields[fidx]['n'] or fields[fidx]['n'] <= 0:
                 continue
+            fld = fields[fidx]
             # Extract balanced bracket contents starting right after '['.
             start = m.end()
             depth = 1
@@ -6994,7 +6963,7 @@ def identify_stale_struct_offset_64bit(code, struct_layout_map=None):
         if not am:
             continue
         # Split the RHS on top-level '+' only — a base-shift walker is
-        # `field-path + index`, and splitting on '-' (as _sfo_top_terms does)
+        # `field-path + index`, and splitting on '-' as well
         # would shred the '->' inside the field path.
         depth, term, terms = 0, '', []
         for ch in am.group(2):
@@ -7139,7 +7108,7 @@ def _dfi_path_offset(struct_name, path, layout):
     """
     offset = 0
     cur = struct_name
-    fld = None
+    fld = {}
     for part in [p.strip() for p in path.split('.')]:
         sub = re.match(r'^([A-Za-z_]\w*)\s*\[\s*(\d+)\s*\]$', part)
         idx = 0
@@ -7148,11 +7117,7 @@ def _dfi_path_offset(struct_name, path, layout):
         flds = layout.get(cur)
         if not flds:
             return None
-        fld = None
-        for candidate in flds:
-            if candidate['name'] == part:
-                fld = candidate
-                break
+        fld = next((candidate for candidate in flds if candidate['name'] == part), None)
         if fld is None:
             return None
         offset += fld['offset']
@@ -8188,9 +8153,10 @@ def identify_format_string_mismatch(decompiled_code, func_calls=None):
                 continue
 
             # Find the format string argument
-            format_idx, format_string = _find_format_string_index(args)
-            if format_idx is None:
+            found = _find_format_string_index(args)
+            if found is None:
                 continue
+            format_idx, format_string = found
 
             # Count expected arguments from format string
             expected_args = count_format_specifiers(format_string)
@@ -8199,7 +8165,7 @@ def identify_format_string_mismatch(decompiled_code, func_calls=None):
             actual_args = len(args) - format_idx - 1
 
             if expected_args != actual_args:
-                suspect = {
+                suspects.append({
                     'type': 'format_string_mismatch',
                     'match': line.strip()[:100],
                     'text': 'Format string expects %d args but got %d' % (expected_args, actual_args),
@@ -8213,8 +8179,7 @@ def identify_format_string_mismatch(decompiled_code, func_calls=None):
                     'format_string': format_string,
                     'expected_args': expected_args,
                     'actual_args': actual_args,
-                }
-                suspects.append(suspect)
+                })
 
     return suspects
 

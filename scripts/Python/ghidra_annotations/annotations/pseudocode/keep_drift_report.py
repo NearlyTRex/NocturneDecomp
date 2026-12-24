@@ -7,8 +7,9 @@
 # command-line script with no dependency on this package, and the report and the
 # command line can never disagree.
 
-import importlib.util
 import os
+
+from module_loading import load_module
 
 from ghidra_annotations.util.log import log_info, log_warning
 
@@ -22,10 +23,7 @@ CHECKER_PATH = os.path.join(_SCRIPTS_DIR, "check_keep_drift.py")
 
 
 def _load_checker(path):
-    spec = importlib.util.spec_from_file_location("check_keep_drift", path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+    return load_module("check_keep_drift", path)
 
 
 def generate_keep_drift_report(pseudocode_src_dir, reports_dir, checker_path=CHECKER_PATH):

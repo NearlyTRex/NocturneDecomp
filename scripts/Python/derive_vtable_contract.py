@@ -134,20 +134,20 @@ def align_class(cls, TA, TB, A, B, a2b, names=None):
         status.setdefault(j, "MAPPED")
 
     rows = []
-    for j in range(len(sb)):
+    for j, target in enumerate(sb):
         i = amap.get(j)
         declarer, meth = slot_method(A, sa, i, names) if i is not None else (None, None)
         rows.append({"slot": j, "sibling_slot": i, "status": status.get(j, "AMBIGUOUS"),
                      "declarer": declarer, "method": meth,
-                     "target_func": sb[j],
+                     "target_func": target,
                      "params": TB[cls]["functions"][j].get("param_count")})
     used = {r["sibling_slot"] for r in rows if r["sibling_slot"] is not None}
     editor = []
-    for i in range(len(sa)):
+    for i, func in enumerate(sa):
         if i not in used:
             c, m = slot_method(A, sa, i, names)
             editor.append({"sibling_slot": i, "declarer": c, "method": m,
-                           "func": sa[i]})
+                           "func": func})
     return rows, editor
 
 
@@ -412,12 +412,12 @@ def main(argv=None):
                          r["params"]))
         emitted.update(x["slot"] for x in own)
     if args.out_md:
-        with open(args.out_md, "w") as fh:
+        with open(args.out_md, "w", encoding="utf-8") as fh:
             fh.write("\n".join(md) + "\n")
         print("\nwrote %s (%d distinct slots across %d classes)"
               % (args.out_md, len(emitted), len(chain)))
     if args.out_json:
-        with open(args.out_json, "w") as fh:
+        with open(args.out_json, "w", encoding="utf-8") as fh:
             json.dump({c: {"target_vtable": TB[c]["addr"],
                            "sibling_vtable": TA[c]["addr"],
                            "slots": per[c][0], "editor_only": per[c][1],

@@ -191,6 +191,14 @@ ORDINAL_PROTOTYPES = {
 # --------------------------------------------------------------------------
 # PE import directory
 # --------------------------------------------------------------------------
+def section_table(data, pe):
+    """[(rva, size, file offset)] of the sections of the PE whose header is at `pe`."""
+    count = struct.unpack_from("<H", data, pe + 6)[0]
+    off = pe + 24 + struct.unpack_from("<H", data, pe + 20)[0]
+    headers = [struct.unpack_from("<IIII", data, at + 8) for at in range(off, off + 40 * count, 40)]
+    return [(va, max(vsz, rsz), ra) for vsz, va, rsz, ra in headers]
+
+
 def parse_pe_imports(path):
     """-> (image_base, {stub_target_va: (dll, name, ordinal_or_None)}, raw_bytes, va_to_off)."""
     with open(path, "rb") as fh:
@@ -198,35 +206,34 @@ def parse_pe_imports(path):
     pe = struct.unpack_from("<I", data, 0x3C)[0]
     if data[pe:pe + 4] != b"PE\0\0":
         raise ValueError("%s: not a PE" % path)
-    nsec = struct.unpack_from("<H", data, pe + 6)[0]
-    optsz = struct.unpack_from("<H", data, pe + 20)[0]
     magic = struct.unpack_from("<H", data, pe + 24)[0]
     base = struct.unpack_from("<I", data, pe + 24 + 28)[0]
     ddstart = pe + 24 + (96 if magic == 0x10B else 112)
     imp_rva = struct.unpack_from("<II", data, ddstart + 8)[0]
 
-    secs = []
-    off = pe + 24 + optsz
-    for _ in range(nsec):
-        name = data[off:off + 8].rstrip(b"\0").decode("latin-1")
-        vsz, va, rsz, ra = struct.unpack_from("<IIII", data, off + 8)
-        secs.append((name, va, max(vsz, rsz), ra))
-        off += 40
+    secs = section_table(data, pe)
 
     def r2f(rva):
-        for _n, va, sz, ra in secs:
+        for va, sz, ra in secs:
             if va <= rva < va + sz:
                 return ra + (rva - va)
         return None
 
+    # Where the import table's own addresses lead; one outside every section is a damaged table
+    def import_offset(rva):
+        found = r2f(rva)
+        if found is None:
+            raise ValueError("%s: import table points at 0x%x, outside every section" % (path, rva))
+        return found
+
     iat = {}
-    off = r2f(imp_rva)
+    off = import_offset(imp_rva)
     while True:
         oft, _ts, _fc, namerva, ft = struct.unpack_from("<IIIII", data, off)
         if oft == 0 and namerva == 0 and ft == 0:
             break
-        dll = data[r2f(namerva):].split(b"\0")[0].decode("latin-1").upper()
-        t, slot = r2f(oft or ft), ft
+        dll = data[import_offset(namerva):].split(b"\0")[0].decode("latin-1").upper()
+        t, slot = import_offset(oft or ft), ft
         while True:
             v = struct.unpack_from("<I", data, t)[0]
             if v == 0:
@@ -236,7 +243,7 @@ def parse_pe_imports(path):
                 name = ORDINAL_MAPS.get(dll, {}).get(ordinal)
                 iat[base + slot] = (dll, name, ordinal)
             else:
-                iat[base + slot] = (dll, data[r2f(v) + 2:].split(b"\0")[0].decode("latin-1"), None)
+                iat[base + slot] = (dll, data[import_offset(v) + 2:].split(b"\0")[0].decode("latin-1"), None)
             t += 4
             slot += 4
         off += 20
@@ -412,7 +419,7 @@ def _build_from_table(program, api):
         if pdt is None:
             return None
         pds.append(ParameterDefinitionImpl(pname, pdt, None))
-    fd.setArguments(pds)
+    fd.setArguments(*pds)
     return fd
 
 
@@ -460,10 +467,10 @@ def plan(program, stubs, args, archive):
             if row not in rows["ext_rename"]:
                 rows["ext_rename"].append(row)
 
-        ef = loc.getFunction() if loc is not None else None
+        ef, ext_addr = (loc.getFunction(), str(loc.getExternalSpaceAddress())) if loc is not None else (None, None)
         proto = ef.getSignature().getPrototypeString() if ef is not None else None
         if ef is not None and is_untyped(proto):
-            row = {"addr": str(loc.getExternalSpaceAddress()), "api": api, "current": proto}
+            row = {"addr": ext_addr, "api": api, "current": proto}
             if api in ORDINAL_PROTOTYPES or api in archive:
                 row["source"] = "ordinal-table" if api in ORDINAL_PROTOTYPES else "win32-archive"
                 key = "ext_sig"
@@ -536,7 +543,7 @@ def apply_plan(program, rows, span, stubs, archive):
     space = program.getAddressFactory().getDefaultAddressSpace()
     lo, hi = span
 
-    stats = dict.fromkeys(("deleted", "created", "renamed", "ext_renamed", "ext_typed", "failed"), 0)
+    stats: dict[str, int] = dict.fromkeys(("deleted", "created", "renamed", "ext_renamed", "ext_typed", "failed"), 0)
     tx = program.startTransaction("Rebuild import-thunk table")
     ok = True
     try:

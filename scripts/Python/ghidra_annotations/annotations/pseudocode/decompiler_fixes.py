@@ -75,7 +75,7 @@ JSON Format (inside function JSON):
             "<fix_name_2>",
             ...
         ],
-        ...other function data...
+        (the function's other data)
     }
 
 Fields:
@@ -202,7 +202,6 @@ from ghidra_annotations.util.log import log_info, log_warning
 from ghidra_annotations.annotations.pseudocode.json_cache import JsonCacheManager
 
 # Fix flag constants - must match DecompilerFixFlags in decompiler_fixes.hh
-DFIX_NONE = 0
 DFIX_MULTIEQUAL_STACK_TRACE = 1 << 0
 DFIX_FORCE_SPACEBASE = 1 << 1
 DFIX_STACK_SYMBOL_LOOKUP = 1 << 2
@@ -250,7 +249,7 @@ def preload_decompiler_fixes(pseudocode_dir):
     if not os.path.exists(fixes_path):
         return
     try:
-        with open(fixes_path, 'r') as f:
+        with open(fixes_path, 'r', encoding='utf-8') as f:
             data = json.load(f)
     except (OSError, ValueError) as e:
         log_warning("Could not read %s: %s" % (fixes_path, e))
@@ -292,7 +291,7 @@ def generate_decompiler_fixes_file(pseudocode_dir):
                 output.setdefault(fix_name, []).append("0x%x" % addr)
 
     fixes_path = os.path.join(pseudocode_dir, FIXES_FILENAME)
-    with open(fixes_path, 'w') as f:
+    with open(fixes_path, 'w', encoding='utf-8') as f:
         json.dump(output, f, indent=2)
         f.write("\n")
     return fixes_path
@@ -381,7 +380,7 @@ def preload_per_function_decompiler_fixes(base_dir):
                 continue
             json_path = os.path.join(root, filename)
             try:
-                with open(json_path, 'r') as f:
+                with open(json_path, 'r', encoding='utf-8') as f:
                     data = json.load(f)
             except (OSError, ValueError) as e:
                 log_warning("Could not read decompiler_fixes from %s: %s" % (json_path, e))
@@ -402,5 +401,3 @@ def preload_per_function_decompiler_fixes(base_dir):
 
     if loaded_count > 0:
         log_info("Preloaded decompiler_fixes from %d function JSON files" % loaded_count)
-
-

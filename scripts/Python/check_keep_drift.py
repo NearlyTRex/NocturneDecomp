@@ -157,16 +157,16 @@ def format_report(rows, relative_to=ROOT):
                          % (r["ratio"], r["changed"], os.path.relpath(r["keep"], relative_to),
                             "  [%s]" % r["kind"] if with_kind else ""))
 
-    def plain(kind):
+    def unswitched(kind):
         return [r for r in rows if r["kind"] == kind and not r["shim"]]
 
     listing("REDUNDANT: identical code, no shim switch - can be deleted",
             [r for r in rows if is_redundant(r)])
     listing("REVIEWED: identical code, drops a counted Ghidra warning - kept",
-            [r for r in plain("identical") if r["clears"]])
-    listing("NEAR: a few lines from the export - finish in Ghidra, then delete", plain("near"))
-    listing("PARTIAL: most lines shared with the export", plain("partial"))
-    listing("REWRITTEN: under 80% shared with the export", plain("rewritten"))
+            [r for r in unswitched("identical") if r["clears"]])
+    listing("NEAR: a few lines from the export - finish in Ghidra, then delete", unswitched("near"))
+    listing("PARTIAL: most lines shared with the export", unswitched("partial"))
+    listing("REWRITTEN: under 80% shared with the export", unswitched("rewritten"))
     listing("SHIM: uses a shim/AUTHENTIC switch - carries behaviour, kept whatever its ratio",
             [r for r in rows if r["shim"] and r["kind"] != NO_EXPORT], with_kind=True)
     listing("NO EXPORT: no .cpp/.c beside the .keep - the function may have been renamed or removed",

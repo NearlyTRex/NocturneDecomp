@@ -157,7 +157,7 @@ def check_tool_available(tool_name):
         return False
 
     try:
-        result = subprocess.run([binary, '--version'], capture_output=True, timeout=5)
+        result = subprocess.run([binary, '--version'], capture_output=True, timeout=5, check=False)
         return result.returncode == 0
     except (FileNotFoundError, subprocess.TimeoutExpired):
         return False
@@ -389,7 +389,7 @@ def run_clang_analyzer(cpp_path, include_dir, compiler=DEFAULT_COMPILER,
             '-fno-diagnostics-color',
         ] + _clang_include_flags(include_dir) + _analyzer_hint_flags(include_dir) + [cpp_path]
 
-        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, check=False)
 
         stderr = strip_ansi_codes(proc.stderr)
         stderr = normalize_quotes(stderr)
@@ -461,7 +461,7 @@ def run_cppcheck(cpp_path, include_dir, timeout=120, repo_dir=None, deep=False):
         # is limited but finishes instantly.
         cmd.append(cpp_path)
 
-        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, check=False)
 
         stderr = strip_ansi_codes(proc.stderr)
         if repo_dir:
@@ -508,7 +508,6 @@ def run_cppcheck_batch(cpp_paths, include_dir, num_threads=8, timeout=None,
         timeout = max(300, (len(cpp_paths) * 60) // max(num_threads, 1))
 
     import shutil
-    import tempfile
     filelist_path = build_dir = None
     try:
         # Write file list to temp file (avoids command line length limits)
@@ -655,7 +654,7 @@ def run_clang_tidy(cpp_path, include_dir, timeout=180, repo_dir=None, deep=False
             '-Wno-everything',
         ] + _clang_include_flags(include_dir)
 
-        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, check=False)
 
         stdout = strip_ansi_codes(proc.stdout)
         stdout = normalize_quotes(stdout)
@@ -766,7 +765,7 @@ def analyze_all_functions(src_dir, include_dir, tools=None, num_threads=8,
 
     # Find all analyzable function files
     function_files = []
-    for root, dirs, files in os.walk(src_dir):
+    for root, _dirs, files in os.walk(src_dir):
         rel_root = os.path.relpath(root, src_dir)
         skip_this = False
         for skip_dir in skip_dirs:
@@ -783,7 +782,7 @@ def analyze_all_functions(src_dir, include_dir, tools=None, num_threads=8,
                 if cpp_path and (not keep_only or variant == 'keep'):
                     # Load function name from JSON
                     try:
-                        with open(json_path, 'r') as jf:
+                        with open(json_path, 'r', encoding='utf-8') as jf:
                             data = json.load(jf)
                         func_name = data.get('function', {}).get('name', '')
                         if func_name:
@@ -931,7 +930,7 @@ def update_function_json_with_analysis(json_path, analysis_data, mode):
         True if successful, False otherwise
     """
     try:
-        with open(json_path, 'r') as f:
+        with open(json_path, 'r', encoding='utf-8') as f:
             data = json.load(f)
 
         existing = data.get('static_analysis', {})
@@ -965,7 +964,7 @@ def update_function_json_with_analysis(json_path, analysis_data, mode):
         elif 'static_analysis' in data:
             del data['static_analysis']
 
-        with open(json_path, 'w') as f:
+        with open(json_path, 'w', encoding='utf-8') as f:
             json.dump(data, f, indent=2, sort_keys=True)
 
         return True
@@ -1032,9 +1031,9 @@ def run_static_analysis_after_export(pseudocode_dir, tools=None, num_threads=8,
     total_diagnostics = 0
     files_with_findings = 0
 
-    for func_name, func_result in results.items():
+    for func_result in results.values():
         func_diag_count = 0
-        for tool, tool_result in func_result.get('tool_results', {}).items():
+        for tool_result in func_result.get('tool_results', {}).values():
             func_diag_count += tool_result.get('diagnostic_count', 0)
         total_diagnostics += func_diag_count
         if func_diag_count > 0:

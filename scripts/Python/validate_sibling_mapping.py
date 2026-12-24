@@ -97,7 +97,7 @@ def main(argv=None):
     ap.add_argument("--out", help="write the per-pair verdicts as JSON")
     args = ap.parse_args(argv)
 
-    with open(args.mapping) as fh:
+    with open(args.mapping, encoding="utf-8") as fh:
         mapping = json.load(fh)
 
     a_img = sm.Image(mapping["from"])
@@ -128,10 +128,10 @@ def main(argv=None):
 
     for pair in mapping["pairs"]:
         a, b = pair["a"], pair["b"]
-        sa, sb = fa.get(a), fb.get(b)
+        sa, sb = fa.get(a, {}), fb.get(b, {})
         if not sa or not sb:
             verdict = "unpinned"
-        elif not (set(sa) & set(sb)):
+        elif set(sa).isdisjoint(sb):
             # Different source file on the two sides. This is the only sound
             # error signal here: line numbers can legitimately move, filenames
             # cannot.
@@ -229,7 +229,7 @@ def main(argv=None):
             print(f"        {', '.join(v['evidence'])[:110]}")
 
     if args.out:
-        with open(args.out, "w") as fh:
+        with open(args.out, "w", encoding="utf-8") as fh:
             json.dump({"mapping": args.mapping, "verdicts": verdicts}, fh, indent=1)
         print(f"\nwrote {args.out}", file=sys.stderr)
 

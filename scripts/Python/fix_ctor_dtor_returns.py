@@ -165,7 +165,7 @@ def gather_evidence(insns, recv_reg, recv_off):
         return NO_EVIDENCE, "no instructions"
     votes = []
     for i, insn in enumerate(insns):
-        mn, op = insn_text(insn)
+        mn, _op = insn_text(insn)
         if mn != "RET":
             continue
         j = i - 1
@@ -180,8 +180,8 @@ def gather_evidence(insns, recv_reg, recv_off):
             elif mn2 == "MOV" and recv_reg and recv_reg != "EAX" \
                     and op2.upper() == "EAX,%s" % recv_reg:
                 votes.append((RETURNS_THIS, "MOV EAX,%s" % recv_reg))
-            elif mn2 == "MOV" and EAX_SLOT_RE.match(op2) \
-                    and int(EAX_SLOT_RE.match(op2).group(1), 16) == (recv_off or -1):
+            elif mn2 == "MOV" and (slot := EAX_SLOT_RE.match(op2)) \
+                    and int(slot.group(1), 16) == (recv_off or -1):
                 votes.append((RETURNS_THIS, "MOV EAX,[ESP+0x%x] (the receiver slot)" % recv_off))
             else:
                 votes.append((NOT_THIS, "EAX last written by %s %s" % (mn2, op2)))
@@ -297,7 +297,7 @@ def report(rows, out_path):
     text = "\n".join(lines)
     print(text)
     if out_path:
-        with open(out_path, "w") as fh:
+        with open(out_path, "w", encoding="utf-8") as fh:
             fh.write(text + "\n")
         print("Report written to: %s" % out_path)
     return counts

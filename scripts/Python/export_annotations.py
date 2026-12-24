@@ -140,7 +140,7 @@ def parse_categories(text):
 
 def get_export_categories():
     """{category: its export_<category> function} - call after PyGhidra starts"""
-    import ghidra_annotations.annotations as annotations
+    from ghidra_annotations import annotations
     return {name: getattr(annotations, "export_" + name) for name in CATEGORY_NAMES}
 
 
@@ -160,16 +160,15 @@ DEFAULT_OPTIONS = {
 def category_arguments(category, options):
     """The keyword arguments the category's export function takes from the options."""
     if category == "pseudocode":
-        return dict(strict=options["strict"], deep_analysis=options["deep_analysis"],
-                    **options["pseudocode_options"])
+        return {"strict": options["strict"], "deep_analysis": options["deep_analysis"],
+                **options["pseudocode_options"]}
     if category == "type_info":
-        return dict(strict=options["strict"], allow_size_mismatch=options["allow_size_mismatch"])
+        return {name: options[name] for name in ("strict", "allow_size_mismatch")}
     if category == "functions":
-        return dict(allow_name_address_mismatch=options["allow_name_address_mismatch"],
-                    allow_this_ptr_mismatch=options["allow_this_ptr_mismatch"],
-                    allow_tu_name_violations=options["allow_tu_name_violations"])
+        return {name: options[name] for name in (
+            "allow_name_address_mismatch", "allow_this_ptr_mismatch", "allow_tu_name_violations")}
     if category == "data_types":
-        return dict(allow_duplicates=options["allow_duplicate_data_types"])
+        return {"allow_duplicates": options["allow_duplicate_data_types"]}
     return {}
 
 

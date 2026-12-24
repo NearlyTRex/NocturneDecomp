@@ -74,7 +74,7 @@ JSON Format (inside function JSON):
                 "signature": "<C-style function signature>"
             }
         ],
-        ...other function data...
+        (the function's other data)
     }
 
 Example (FUN_00401000.json):
@@ -180,7 +180,7 @@ def generate_proto_overrides_file(pseudocode_dir):
     proto_overrides = list(proto_cache.get_global_cache())
 
     # Write the cached proto overrides as a plain array
-    with open(proto_overrides_path, 'w') as f:
+    with open(proto_overrides_path, 'w', encoding='utf-8') as f:
         json.dump(proto_overrides, f, indent=2)
         f.write("\n")
     log_info("Generated %s with %d proto overrides" % (proto_overrides_path, len(proto_overrides)))
@@ -202,7 +202,7 @@ def load_proto_overrides_json(json_path):
         or is not a list
     """
     try:
-        with open(json_path, 'r') as f:
+        with open(json_path, 'r', encoding='utf-8') as f:
             data = json.load(f)
     except (OSError, ValueError) as e:
         log_warning("Could not read proto_overrides from %s: %s" % (json_path, e))
@@ -309,7 +309,7 @@ def build_function_signature(override_def, dtm):
     # Build from explicit fields
     func_def = FunctionDefinitionDataType("override_sig")
     func_def.setReturnType(resolve_type(override_def.get('return_type', 'void'), dtm))
-    func_def.setArguments([
+    func_def.setArguments(*[
         ParameterDefinitionImpl(param.get('name', 'param_%d' % i), resolve_type(param.get('type', 'int'), dtm), None)
         for i, param in enumerate(override_def.get('params', []))])
     func_def.setVarArgs(override_def.get('varargs', False))

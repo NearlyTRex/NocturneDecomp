@@ -132,12 +132,10 @@ def identify_pcode_suspects(pcode_data, assembly_code=None, existing_overrides=N
     can be fixed with a p-code override, and separates the suspects into
     unfixed and resolved lists based on existing overrides.
 
-    There used to be a second pattern here: a jump target after a RET whose
-    ESP disagrees with its jump sources. It never ran (its jump parser did not
-    read the exporter's `// ADDR: INSTR` lines), and the data cannot show what
-    it was after: apply_cfg_esp_tracking already gives a jump target its
-    sources' ESP, so the mismatches left are the tracker's own (a stdcall
-    CALLIND's cleanup counted per block but not per instruction).
+    A jump target after a RET whose ESP disagrees with its jump sources is no
+    suspect: apply_cfg_esp_tracking already gives a jump target its sources'
+    ESP, so the mismatches left are the tracker's own (a stdcall CALLIND's
+    cleanup counted per block but not per instruction).
     assembly_code is still accepted for the exporter's call.
 
     Args:
@@ -219,16 +217,15 @@ def _detect_callind_anchor(pcode_data):
         try:
             target_type, target_value = _parse_callind_target(callind_asm)
         except UnhandledCallIndirectError as e:
-            raise UnhandledCallIndirectError("At address %s: %s" % (callind_addr, e))
+            raise UnhandledCallIndirectError("At address %s: %s" % (callind_addr, e)) from e
 
         # After a cdecl call returns ESP is as it was before the call; after
         # the ADD ESP it is esp_at_callind + add_value.
-        esp_at_callind = entry.get('esp_offset')
         # ESP is lost if None or if CFG analysis found conflict/unreachable
-        esp_tracking_lost = (
-            esp_at_callind is None or
-            entry.get('esp_certainty', 'unknown') in ('lost', 'conflict', 'unreachable')
-        )
+        esp_at_callind = entry.get('esp_offset')
+        if entry.get('esp_certainty', 'unknown') in ('lost', 'conflict', 'unreachable'):
+            esp_at_callind = None
+        esp_tracking_lost = esp_at_callind is None
         suspect = {
             'type': 'callind_preserve_lost' if esp_tracking_lost else 'callind_preserve',
             'match': 'CALLIND...ADD ESP',
@@ -246,7 +243,7 @@ def _detect_callind_anchor(pcode_data):
             'prologue_offset': prologue_offset,
         }
         # Only include ESP fields when tracking wasn't lost
-        if not esp_tracking_lost:
+        if esp_at_callind is not None:
             suspect['esp_at_callind'] = esp_at_callind
             suspect['expected_esp_offset'] = (esp_at_callind + add_value
                                               if add_value is not None else None)
@@ -273,7 +270,6 @@ def _parse_add_esp_value(asm_line):
 
 class UnhandledCallIndirectError(Exception):
     """Raised when a CALLIND target pattern is not recognized."""
-    pass
 
 
 # 32-bit registers, and an optional segment prefix
@@ -385,9 +381,9 @@ def get_prologue_offset(pcode_data):
             push_count += 1
         elif _MOV_EBP_ESP_RE.search(asm):
             has_ebp_frame = True
-        elif _SUB_ESP_RE.search(asm):
+        elif (sub_esp := _SUB_ESP_RE.search(asm)):
             # After SUB ESP, prologue is done
-            sub_esp_value = _imm(_SUB_ESP_RE.search(asm).group(1))
+            sub_esp_value = _imm(sub_esp.group(1))
             break
         elif re.match(r'(MOV|LEA|NOP)\s+', asm, re.IGNORECASE):
             moved = True

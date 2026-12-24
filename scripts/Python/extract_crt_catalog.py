@@ -35,7 +35,7 @@ def main(argv=None):
     if args.check:
         cur = ""
         if os.path.exists(args.tsv):
-            with open(args.tsv) as fh:
+            with open(args.tsv, encoding="utf-8") as fh:
                 cur = fh.read()
         if cur == render_tsv(entries):
             print("TSV is up to date: %s" % args.tsv)

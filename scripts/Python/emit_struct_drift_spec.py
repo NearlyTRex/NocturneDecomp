@@ -151,9 +151,9 @@ def main(argv=None):
                     help="ignore segments with less support (default: 3)")
     args = ap.parse_args(argv)
 
-    with open(args.drift) as fh:
+    with open(args.drift, encoding="utf-8") as fh:
         drift = json.load(fh)
-    with open(args.layouts) as fh:
+    with open(args.layouts, encoding="utf-8") as fh:
         layouts = json.load(fh)
 
     specs = {}
@@ -225,7 +225,7 @@ def main(argv=None):
             L.append("")
 
     if args.out:
-        with open(args.out, "w") as fh:
+        with open(args.out, "w", encoding="utf-8") as fh:
             fh.write("\n".join(L) + "\n")
         print(f"wrote {args.out}")
 

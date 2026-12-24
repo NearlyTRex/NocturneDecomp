@@ -67,7 +67,7 @@ def _string(data, offset):
 
 
 class _Descriptor(NamedTuple):
-    index: int
+    number: int
     name_offset: int
     directory: int
     flags: int
@@ -96,7 +96,7 @@ class _Volume(NamedTuple):
 
 class CabFile(NamedTuple):
     """A file the cabinet installs: its file group and its path under the install folder."""
-    index: int
+    number: int
     group: str
     path: str
     size: int
@@ -110,7 +110,7 @@ class _DataReader:
         self.descriptor = descriptor
         self.volume_number = max(descriptor.volume, 1)
         volume = cabinet.volume(self.volume_number)
-        while descriptor.index > volume.last_file_index:
+        while descriptor.number > volume.last_file_index:
             self.volume_number += 1
             volume = cabinet.volume(self.volume_number)
         self._enter(volume)
@@ -121,15 +121,15 @@ class _DataReader:
         if not descriptor.flags & FILE_SPLIT:
             offset = descriptor.data_offset
             self.left = descriptor.compressed_size if compressed else descriptor.expanded_size
-        elif descriptor.index == volume.last_file_index and volume.last_file_offset != NO_LAST_FILE:
+        elif descriptor.number == volume.last_file_index and volume.last_file_offset != NO_LAST_FILE:
             offset = volume.last_file_offset
             self.left = volume.last_file_size_compressed if compressed else volume.last_file_size_expanded
-        elif descriptor.index == volume.first_file_index:
+        elif descriptor.number == volume.first_file_index:
             offset = volume.first_file_offset
             self.left = volume.first_file_size_compressed if compressed else volume.first_file_size_expanded
         else:
             raise FormatError(f"volume {self.volume_number} doesn't hold the part of file "
-                              f"{descriptor.index} it should")
+                              f"{descriptor.number} it should")
         self.handle = volume.handle
         self.handle.seek(offset)
 
@@ -143,7 +143,7 @@ class _DataReader:
             chunk = self.handle.read(min(length - len(data), self.left))
             if not chunk:
                 raise FormatError(f"data{self.volume_number}.cab ends inside file "
-                                  f"{self.descriptor.index}")
+                                  f"{self.descriptor.number}")
             data += chunk
             self.left -= len(chunk)
         return bytes(data)
@@ -241,19 +241,19 @@ class Cabinet:
 
     def check_volumes(self, cab_files):
         """Raises naming the first missing volume the files' data needs."""
-        last = max((cab_file.index for cab_file in cab_files), default = -1)
+        last = max((cab_file.number for cab_file in cab_files), default = -1)
         number = 1
         while self.volume(number).last_file_index < last:
             number += 1
 
     def extract(self, cab_file, out):
         """Writes the file's contents to out, checked against the MD5 the cabinet records."""
-        descriptor = self.descriptors[cab_file.index]
+        descriptor = self.descriptors[cab_file.number]
         seen = set()
         while descriptor.link_flags & LINK_PREVIOUS:
-            if descriptor.index in seen or descriptor.link_previous >= self.file_count:
-                raise FormatError(f"file {cab_file.index} links to data the cabinet doesn't have")
-            seen.add(descriptor.index)
+            if descriptor.number in seen or descriptor.link_previous >= self.file_count:
+                raise FormatError(f"file {cab_file.number} links to data the cabinet doesn't have")
+            seen.add(descriptor.number)
             descriptor = self.descriptors[descriptor.link_previous]
         if descriptor.flags & FILE_OBFUSCATED:
             raise FormatError(f"{cab_file.path} is obfuscated, which no cabinet here uses")

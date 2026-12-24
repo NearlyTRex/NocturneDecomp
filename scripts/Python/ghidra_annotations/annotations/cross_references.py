@@ -2,6 +2,7 @@
 # `importable` flag is the user's, kept from the previous export.
 
 import re
+from typing import Any
 
 from ghidra.program.model.symbol import RefType, SourceType
 
@@ -78,7 +79,7 @@ def scan_references_worker(start_addr, end_addr, ref_mgr):
     references = []
     for addr in reference_sources(ref_mgr, start_addr, end_addr):
         for ref in ref_mgr.getReferencesFrom(addr):
-            ref_data = {
+            ref_data: dict[str, Any] = {
                 "from": str(ref.getFromAddress()),
                 "to": str(ref.getToAddress()),
                 "type": str(ref.getReferenceType())

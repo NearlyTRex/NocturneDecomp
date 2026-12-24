@@ -625,21 +625,23 @@ def test_applying_defines_confident_rows_of_the_chosen_tiers_in_address_order():
     program.refuse.add(BASE + 0x30)
     rows = [row(0x30), row(0x20), row(0x14), row(0x00), row(0x24, confidence = "MEDIUM"),
             row(0x28, tier = fhf.TIER_RGN), row(0x2C, inside = "FUN_x")]
-    assert fhf.apply_rows(program, rows, "HIGH", [fhf.TIER_PTR]) == (1, 1, 4)
+    assert fhf.apply_rows(program, rows, "HIGH", [fhf.TIER_PTR]) == (True, 1, 1, 4)
     assert [r.get("result") for r in rows] == ["FAILED", "created", "absorbed", "already", None, None, None]
     assert program.transactions == [["Define reloc-discovered functions", True]]
 
 
 def test_applying_reports_progress_every_hundred_rows(capsys):
     program = program_with(bytes(0x80))
-    assert fhf.apply_rows(program, [row(i) for i in range(100)], "LOW", fhf.TIERS) == (100, 0, 100)
+    assert fhf.apply_rows(program, [row(i) for i in range(100)], "LOW", fhf.TIERS) == (True, 100, 0, 100)
     assert "... 100/100 (created 100, failed 0)" in capsys.readouterr().out
 
 
 def test_an_error_while_applying_rolls_back_and_counts_nothing(capsys):
     program = program_with(bytes(0x10))
     program.explode.add(BASE + 4)
-    assert fhf.apply_rows(program, [row(0), row(4)], "HIGH", fhf.TIERS) == (0, 0, 2)
+    rows = [row(0), row(4)]
+    assert fhf.apply_rows(program, rows, "HIGH", fhf.TIERS) == (False, 0, 0, 2)
+    assert [r["result"] for r in rows] == ["undone", "undone"]
     assert "ERROR during apply: boom" in capsys.readouterr().out
     assert program.transactions[0][1] is False
 
@@ -726,6 +728,14 @@ def test_main_saves_the_program_only_when_applying_created_functions(tmp_path, l
     unchanged = program_with([0x00])
     assert launch(FakePyghidra(unchanged), "p", "N", "--out", out, "--apply") == 0
     assert unchanged.domain_file.saves == 0
+
+
+def test_main_exits_nonzero_and_saves_nothing_when_applying_rolled_back(tmp_path, launch):
+    program = discovery_program()
+    program.explode.add(BASE + 0x50)
+    assert launch(FakePyghidra(program), "p", "N", "--out", str(tmp_path / "r.txt"), "--apply",
+                  "--tier", fhf.TIER_PTR) == 1
+    assert program.domain_file.saves == 0
 
 
 def test_main_reports_an_error_and_exits_nonzero(tmp_path, launch, capsys):

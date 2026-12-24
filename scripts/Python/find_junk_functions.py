@@ -209,7 +209,7 @@ def main(argv=None):
 
     matched = set()
     if args.mapping:
-        with open(args.mapping) as fh:
+        with open(args.mapping, encoding="utf-8") as fh:
             matched = {p["b"].lower() for p in json.load(fh).get("pairs", [])}
 
     entries = {int(f["addr"], 16): f for f in image.functions}

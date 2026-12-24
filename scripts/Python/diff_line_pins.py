@@ -26,7 +26,7 @@ from collections import Counter, defaultdict
 
 
 def load(path):
-    with open(path) as fh:
+    with open(path, encoding="utf-8") as fh:
         d = json.load(fh)
     by_file = defaultdict(set)
     for p in d["pins"]:
@@ -129,7 +129,7 @@ def main(argv=None):
             print("     Treat as sibling versions, not as one source + a flag.")
 
     if args.json:
-        with open(args.json, "w") as fh:
+        with open(args.json, "w", encoding="utf-8") as fh:
             json.dump({"a": a_name, "b": b_name, "files": results}, fh, indent=1)
         print(f"\nwrote {args.json}", file=sys.stderr)
 

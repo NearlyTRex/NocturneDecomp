@@ -2,6 +2,7 @@
 # Provides decompilation, constant replacement, and stack frame export
 
 import re
+from typing import Any
 from ghidra.util.task import ConsoleTaskMonitor
 
 # A string's label, s_<text>_<address>; group 2 is the address
@@ -138,11 +139,8 @@ def build_constants_map(constants_list):
         is_numeric = False
         if 'float' in type_name or 'double' in type_name:
             is_numeric = True
-        elif ('int' in type_name or 'long' in type_name or 'short' in type_name or
-              'byte' in type_name or 'word' in type_name or 'dword' in type_name or
-              'uint' in type_name or 'undefined' in type_name):
-            if (init_str.startswith('0x') or init_str.startswith('-0x') or
-                init_str.lstrip('-').isdigit()):
+        elif any(word in type_name for word in ('int', 'long', 'short', 'byte', 'word', 'undefined')):
+            if init_str.startswith(('0x', '-0x')) or init_str.lstrip('-').isdigit():
                 is_numeric = True
         if is_numeric:
             constants_map[name] = initializer
@@ -152,7 +150,8 @@ def build_constants_map(constants_list):
 # The pattern for the constants map last used, which is the same map for every
 # function of an export; kept with the map itself, so a new map is never matched
 # by a recycled id()
-_constants_pattern_cache = {'constants': None, 'pattern': None}
+# The map, and the pattern of its names
+_constants_pattern_cache: dict[str, Any] = {'constants': None, 'pattern': None}
 
 
 def replace_constants_in_code(decompiled_code, constants_map):

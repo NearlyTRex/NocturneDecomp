@@ -143,7 +143,7 @@ def test_a_conflict_copy_is_not_the_struct():
     struct = door()
     dtm = program_with(struct, StructureDataType("CDoor.conflict")).getDataTypeManager()
     found, component, why = apply_type_spec.find_component(dtm, "CDoor", 4)
-    assert (found, component.getFieldName(), why) == (struct, "door_swing", None)
+    assert (found, component.getFieldName(), why) == (struct, "door_swing", "")
 
 
 def test_a_field_with_the_specs_type_and_name_is_ok(capsys):

@@ -44,7 +44,7 @@ ARRAY_SUFFIX = re.compile(r"^(.*?)\s*((?:\[\d+\])+)$")
 def load_type_info_sizes(program):
     """name -> WatcomTypeInfo.instance_size, the binary's own record."""
     path = os.path.join(ANNOTATIONS, program, "type_info", "type_info.json")
-    with open(path) as handle:
+    with open(path, encoding="utf-8") as handle:
         data = json.load(handle)
     return {entry["name"]: entry["typeinfo_size"]
             for entry in data["type_info"] if "typeinfo_size" in entry}
@@ -53,7 +53,7 @@ def load_type_info_sizes(program):
 def load_layouts(program):
     """name -> struct definition, for the field lists that drive propagation."""
     path = os.path.join(ANNOTATIONS, program, "data_types", "data_types.json")
-    with open(path) as handle:
+    with open(path, encoding="utf-8") as handle:
         data = json.load(handle)
     layouts = {s["name"]: s for s in data["structs"]}
     for union in data.get("unions", []):
@@ -84,7 +84,7 @@ def resolve_layout_alias(rtti_name, layouts, rtti_size):
     return matches[0] if len(matches) == 1 else None
 
 
-class DeltaModel(object):
+class DeltaModel:
     """Propagates size deltas bottom-up through the type graph."""
 
     def __init__(self, truth, layouts, typedefs):
@@ -214,8 +214,8 @@ def main(argv=None):
         model.compute(name)
 
     # A class with no layout on the exporting side cannot be decomposed at all
-    unlayouted = sorted(n for n in truth if truth[n] and n not in layouts)
-    differing = [n for n in truth if truth[n] and n in layouts]
+    unlayouted = sorted(n for n, size in truth.items() if size and n not in layouts)
+    differing = [n for n, size in truth.items() if size and n in layouts]
     roots = sorted((n for n in differing if model.residual.get(n)),
                    key=lambda n: -abs(model.residual[n]))
     derived = sorted(n for n in differing if not model.residual.get(n))
@@ -314,7 +314,7 @@ def main(argv=None):
                           for n in derived},
             "suspect_layouts": suspect,
         }
-        with open(args.json, "w") as handle:
+        with open(args.json, "w", encoding="utf-8") as handle:
             json.dump(payload, handle, indent=2)
         print("\nWrote %s" % args.json)
     return 0

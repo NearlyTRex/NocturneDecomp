@@ -523,7 +523,7 @@ def _find_format_string_index(args):
         args: List of argument strings
 
     Returns:
-        Tuple of (index, format_string) or (None, None) if not found
+        Tuple of (index, format_string) or None if not found
     """
     format_spec_pattern = re.compile(r'%[-+ #0]*\*?\d*\.?\*?\d*[hlLzjtq]*[diouxXeEfFgGaAcspn]')
     string_frag_pattern = re.compile(r'"((?:[^"\\]|\\.)*)"')
@@ -544,4 +544,4 @@ def _find_format_string_index(args):
             if format_spec_pattern.search(format_string):
                 return i, format_string
 
-    return None, None
+    return None

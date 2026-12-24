@@ -206,19 +206,19 @@ def extract_virtual_filename(func_name):
         path_part = prefix.split(".cpp_")[0]
         virtual_path = path_part.replace("_", "/") + ".h"
         return virtual_path
-    elif ".c_" in prefix:
+    if ".c_" in prefix:
         path_part = prefix.split(".c_")[0]
         virtual_path = path_part.replace("_", "/") + ".h"
         return virtual_path
-    elif "_cpp_" in prefix:
+    if "_cpp_" in prefix:
         path_part = prefix.split("_cpp_")[0]
         virtual_path = path_part.replace("_", "/") + ".h"
         return virtual_path
-    elif "_c_" in prefix:
+    if "_c_" in prefix:
         path_part = prefix.split("_c_")[0]
         virtual_path = path_part.replace("_", "/") + ".h"
         return virtual_path
-    elif ".c" in prefix:
+    if ".c" in prefix:
         # The name is only the unit ("engine_2d.c"); ".c" also matches ".cpp"
         ext = ".cpp" if ".cpp" in prefix else ".c"
         return prefix.split(ext)[0].replace("_", "/") + ".h"
@@ -854,7 +854,7 @@ def load_vtable_bucket_files(vtables_dir):
     vtables = []
     for bucket_file in bucket_files:
         try:
-            with open(bucket_file, 'r') as f:
+            with open(bucket_file, 'r', encoding='utf-8') as f:
                 bucket_data = json.load(f)
             if isinstance(bucket_data, list):
                 vtables.extend(bucket_data)
@@ -1182,7 +1182,7 @@ def generate_source_filename(func_name, decompiled_code):
 
     if "_thunk_FUN_" in func_name:
         return process_hybrid_path(func_name, "_thunk_FUN_")
-    elif "_FUN_" in func_name:
+    if "_FUN_" in func_name:
         return process_hybrid_path(func_name, "_FUN_")
 
     # Fall back to a __FILE__-style path literal embedded in the code, e.g.

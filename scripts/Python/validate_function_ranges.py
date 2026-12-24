@@ -429,7 +429,7 @@ def write_report(path, program_name, results, fixed):
         if len(findings) > 8:
             lines.append("      ... +%d more" % (len(findings) - 8))
     text = "\n".join(lines) + "\n"
-    with open(path, "w") as fh:
+    with open(path, "w", encoding="utf-8") as fh:
         fh.write(text)
     print(text[:4000])
     if len(text) > 4000:

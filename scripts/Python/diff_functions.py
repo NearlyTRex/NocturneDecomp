@@ -80,7 +80,7 @@ class Image:
         sec_off = opt + opt_size
         for i in range(n_sec):
             o = sec_off + i * 40
-            vsize, va, raw_size, raw_off = struct.unpack_from("<IIII", d, o + 8)
+            _vsize, va, raw_size, raw_off = struct.unpack_from("<IIII", d, o + 8)
             flags, = struct.unpack_from("<I", d, o + 36)
             if raw_off and raw_size:
                 self.secs.append((self.image_base + va, raw_off, raw_size, flags))
@@ -167,7 +167,7 @@ class Image:
         if self.line_number_global is None:
             return False
         at = self.off(va)
-        return at + 4 <= len(self.data) and struct.unpack_from("<I", self.data, at)[0] == \
+        return at is not None and at + 4 <= len(self.data) and struct.unpack_from("<I", self.data, at)[0] == \
             self.line_number_global
 
 
@@ -363,7 +363,7 @@ def classify_tokens(ta, tb):
 def load_funcs(pattern):
     out = []
     for f in glob.glob(pattern + "/functions_bucket_*.json"):
-        for r in json.load(open(f)):
+        for r in json.load(open(f, encoding="utf-8")):
             out.append((int(r["addr"], 16), r.get("name", "?")))
     out.sort()
     return out
@@ -372,7 +372,7 @@ def load_funcs(pattern):
 def cave_ranges(path):
     """Address ranges Ghidra byte-patched; excluded defensively."""
     try:
-        caves = json.load(open(path))["caves"]
+        caves = json.load(open(path, encoding="utf-8"))["caves"]
     except Exception:
         return []
     return [(int(c["start"], 16), int(c["start"], 16) + c["total_size"]) for c in caves]
@@ -398,7 +398,7 @@ def main(argv=None):
     FA, FB = load_funcs(args.funcs_a), load_funcs(args.funcs_b)
     SA = [a for a, _ in FA]
     SB = [a for a, _ in FB]
-    nameA = {a: n for a, n in FA}
+    nameA = dict(FA)
     caves = cave_ranges(args.caves)
 
     md = Cs(CS_ARCH_X86, CS_MODE_32)
@@ -409,7 +409,7 @@ def main(argv=None):
         return starts[i] if i < len(starts) else va + 0x400
 
     results, skipped = {}, Counter()
-    for rec in json.load(open(args.anchors)):
+    for rec in json.load(open(args.anchors, encoding="utf-8")):
         va_a, va_b = int(rec["nocedit"], 16), int(rec["nocturne"], 16)
         ea, eb = end_of(SA, va_a), end_of(SB, va_b)
         if any(s < ea and va_a < e for s, e in caves):
@@ -439,7 +439,7 @@ def main(argv=None):
                   f"{r['size_a']:5d}/{r['size_b']:<5d}B  {r['detail']}")
 
     if args.json:
-        with open(args.json, "w") as fh:
+        with open(args.json, "w", encoding="utf-8") as fh:
             json.dump(results, fh, indent=1)
         print(f"\nwrote {args.json}", file=sys.stderr)
 

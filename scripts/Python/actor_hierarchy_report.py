@@ -202,7 +202,7 @@ def render_hierarchy(programs, classes):
              "`" + " ".join(_short(p) for p in programs) + "`", ""]
     kids = {}
     for cls, info in classes.items():
-        parents = {p for p in info["parent"].values()}
+        parents = set(info["parent"].values())
         for p in parents:
             kids.setdefault(p, []).append(cls)
 

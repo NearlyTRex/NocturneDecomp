@@ -82,9 +82,8 @@ def ann_dir(program):
 def _buckets(program, category):
     pat = os.path.join(ann_dir(program), category, f"{category}_bucket_*.json")
     for path in sorted(glob.glob(pat)):
-        with open(path) as fh:
-            for rec in json.load(fh):
-                yield rec
+        with open(path, encoding="utf-8") as fh:
+            yield from json.load(fh)
 
 
 def typed_globals(program):
@@ -153,7 +152,7 @@ def analyse(a_prog, b_prog, mapping_path, verbose=True):
 
     a2b = b2a = {}
     if mapping_path:
-        with open(mapping_path) as fh:
+        with open(mapping_path, encoding="utf-8") as fh:
             mp = json.load(fh)
         a2b = {p["a"].lower(): p["b"].lower() for p in mp["pairs"]}
         b2a = {v: k for k, v in a2b.items()}
@@ -238,7 +237,7 @@ def main(argv=None):
             "evidence": [f"dtor_rtti:{cls}[{cnt}]"],
             "shape_agreement": "unshaped",
         } for cls, cnt, a, b in res["new"]]
-        with open(args.out_pairs, "w") as fh:
+        with open(args.out_pairs, "w", encoding="utf-8") as fh:
             json.dump({"from": args.a_prog, "to": args.b_prog, "pairs": pairs}, fh, indent=1)
         print(f"\nwrote {args.out_pairs} ({len(pairs)} pairs)")
 

@@ -16,7 +16,6 @@ Example:
 """
 
 import argparse
-import importlib.util
 import os
 import re
 import subprocess
@@ -24,16 +23,15 @@ import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
 
+from module_loading import load_module
+
 
 def _load_compiler_config():
     # By file, not through the ghidra_annotations package, whose __init__
     # imports the exporters and with them Ghidra's API.
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ghidra_annotations', 'annotations',
                         'pseudocode', 'compiler_config.py')
-    spec = importlib.util.spec_from_file_location('_compiler_config', path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+    return load_module('_compiler_config', path)
 
 
 _config = _load_compiler_config()
@@ -79,7 +77,7 @@ def compile_header(header_path, include_dir, compiler=DEFAULT_COMPILER):
 
     cmd = [compiler] + DEFAULT_COMPILE_FLAGS + ['-I', include_dir, temp_file]
     try:
-        result = subprocess.run(cmd, capture_output=True, text=True, timeout=30)
+        result = subprocess.run(cmd, capture_output=True, text=True, timeout=30, check=False)
     except subprocess.TimeoutExpired:
         return (False, "Compilation timed out")
     except OSError as e:

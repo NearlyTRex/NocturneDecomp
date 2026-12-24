@@ -140,6 +140,7 @@ import os
 import re
 import json
 import argparse
+from collections.abc import Set
 
 from alignment_nop import is_alignment_nop
 
@@ -209,7 +210,7 @@ def load_vtable_targets(program_name):
         if not fn.endswith(".json"):
             continue
         try:
-            with open(os.path.join(vt_dir, fn)) as fh:
+            with open(os.path.join(vt_dir, fn), encoding="utf-8") as fh:
                 blob = fh.read()
         except Exception as e:
             print("WARN: could not read %s: %s" % (fn, e))
@@ -455,24 +456,16 @@ def _detect_overlap(program, B, listing, fm, vtable_targets):
     victim's tail is rebuilt by validate_function_ranges --fix).
     """
     E = B.getEntryPoint()
+    # walk back through contiguous undefined bytes to the start of the gap;
     # detect() only asks when no instruction holds the byte before E
-    prev = _before(E)
-    if listing.getDefinedDataContaining(prev) is not None:
-        return None  # predecessor is defined DATA -> genuine data/code boundary
-
-    # walk back through contiguous undefined bytes to the start of the gap
-    g_start = prev
-    steps = 1
-    while steps < MAX_CHAIN:
+    g_start = E
+    for _ in range(MAX_CHAIN):
         pb = _before(g_start)
-        if pb is None:
-            return None
+        if pb is None or listing.getDefinedDataContaining(pb) is not None:
+            return None  # ran into defined data before finding a function tail
         if listing.getInstructionContaining(pb) is not None:
             break
-        if listing.getDefinedDataContaining(pb) is not None:
-            return None  # ran into defined data before finding a function tail
         g_start = pb
-        steps += 1
 
     vlast = listing.getInstructionContaining(_before(g_start))
     if vlast is None:
@@ -489,7 +482,7 @@ def _detect_overlap(program, B, listing, fm, vtable_targets):
     return {"victim": V, "gap_start": g_start}
 
 
-def detect(program, vtable_targets=frozenset()):
+def detect(program, vtable_targets: Set = frozenset()):
     """Return list of findings: dicts with kind/entry/correct/other/name."""
     fm = program.getFunctionManager()
     listing = program.getListing()
@@ -555,7 +548,7 @@ def detect(program, vtable_targets=frozenset()):
                 # B occupies a vtable slot -> it is a virtual method, however
                 # small. Absorbing it blanks that slot to a raw address.
                 continue
-            nrefs, kinds = _external_ref_count_to(program, E, owner.getBody())
+            nrefs, _kinds = _external_ref_count_to(program, E, owner.getBody())
             if nrefs:
                 # Anything referencing B from outside A - a CALL, or a DATA ref
                 # from a vtable/function-pointer table - means B is a real
@@ -641,7 +634,7 @@ def load_guard_ranges(program_name):
     caves_json = os.path.join(repo_root, "annotations", program_name, "code_caves.json")
     if os.path.isfile(caves_json):
         try:
-            with open(caves_json) as fh:
+            with open(caves_json, encoding="utf-8") as fh:
                 for cave in json.load(fh).get("caves", []):
                     start = int(str(cave["start"]), 16)
                     cave_ranges.append((start, start + int(cave.get("total_size", 0))))
@@ -651,7 +644,7 @@ def load_guard_ranges(program_name):
     patches_json = os.path.join(script_dir, "byte_patches.json")
     if os.path.isfile(patches_json):
         try:
-            with open(patches_json) as fh:
+            with open(patches_json, encoding="utf-8") as fh:
                 for group in json.load(fh).get("groups", []):
                     for patch in group.get("patches", []):
                         patch_addrs.append(int(str(patch["address"]), 16))
@@ -1018,7 +1011,7 @@ def apply(program, findings, preserve):
             print("   %s %s" % (entry, name))
             for p in problems:
                 print("       - %s" % p)
-    return changed and ok
+    return ok, changed and ok
 
 
 def main():
@@ -1089,17 +1082,17 @@ def main():
                          len(findings), len(actionable),
                          "APPLY" if args.apply else "report",
                          "no" if args.no_preserve else "yes"), ""]
-            for f in findings:
-                lines.append("%-12s %s -> %s  %-60s %s" % (
-                    f["kind"], f["entry"], f["correct"], f["name"],
-                    ("SKIP: %s" % f["skip"]) if f.get("skip") else ""))
-            with open(out_path, "w") as fh:
+            lines += ["%-12s %s -> %s  %-60s %s" % (
+                f["kind"], f["entry"], f["correct"], f["name"],
+                ("SKIP: %s" % f["skip"]) if f.get("skip") else "") for f in findings]
+            with open(out_path, "w", encoding="utf-8") as fh:
                 fh.write("\n".join(lines) + "\n")
             print("Report written to: %s" % out_path)
 
             if args.apply and actionable:
                 print("\n[apply] %d function(s)" % len(actionable))
-                changed = apply(program, findings, not args.no_preserve)
+                ok, changed = apply(program, findings, not args.no_preserve)
+                code = int(not ok)
                 if changed:
                     from ghidra.util.task import ConsoleTaskMonitor
                     print("Saving program database...")

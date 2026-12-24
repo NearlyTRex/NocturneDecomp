@@ -43,7 +43,7 @@ def load_named(funcs_dir):
     out = {}
     for path in sorted(glob.glob(os.path.join(funcs_dir, "*.json"))):
         try:
-            recs = json.load(open(path))
+            recs = json.load(open(path, encoding="utf-8"))
         except Exception as exc:
             print(f"  skip {os.path.basename(path)}: {exc}", file=sys.stderr)
             continue
@@ -85,7 +85,7 @@ def main(argv=None):
             continue
         pairs.append({args.key_a: "0x" + addrs_a[0], args.key_b: "0x" + addrs_b[0]})
 
-    with open(args.out, "w") as fh:
+    with open(args.out, "w", encoding="utf-8") as fh:
         json.dump(pairs, fh)
     print(f"{args.key_a}: {len(a)} named bases")
     print(f"{args.key_b}: {len(b)} named bases")

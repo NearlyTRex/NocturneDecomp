@@ -317,7 +317,7 @@ def update_function_json_files(pseudocode_dir, vtables_dir):
                 continue
             json_path = os.path.join(root, filename)
             try:
-                with open(json_path, 'r') as f:
+                with open(json_path, 'r', encoding='utf-8') as f:
                     data = json.load(f)
             except (OSError, ValueError) as e:
                 log_warning("Could not read %s for its indirect callers: %s" % (json_path, e))
@@ -340,7 +340,7 @@ def update_function_json_files(pseudocode_dir, vtables_dir):
                 analyzed_count += 1
             data['possible_indirect_callers'] = indirect_info
 
-            with open(json_path, 'w') as f:
+            with open(json_path, 'w', encoding='utf-8') as f:
                 json.dump(data, f, indent=2, sort_keys=True)
             updated_count += 1
 

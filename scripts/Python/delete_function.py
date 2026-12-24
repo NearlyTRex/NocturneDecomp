@@ -189,7 +189,7 @@ def write_report(out_path, args, infos, actionable):
             lines.append("%-10s  %-50s refs=%d/%d/%d  %s" % (
                 i["entry"], i["name"], i["n_call"], i["n_data"], i["n_other"],
                 ("SKIP: %s" % i["skip"]) if i["skip"] else "deletable"))
-    with open(out_path, "w") as fh:
+    with open(out_path, "w", encoding="utf-8") as fh:
         fh.write("\n".join(lines) + "\n")
     print("\nReport written to: %s" % out_path)
 

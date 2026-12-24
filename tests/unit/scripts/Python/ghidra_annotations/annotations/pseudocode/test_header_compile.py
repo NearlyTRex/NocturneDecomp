@@ -18,8 +18,8 @@ class Compiler:
         self.failing, self.stderr, self.version, self.raises = failing, stderr, version, raises
         self.runs = []
 
-    def __call__(self, cmd, capture_output = True, text = False, timeout = None):
-        assert capture_output and timeout
+    def __call__(self, cmd, capture_output = True, text = False, timeout = None, check = True):
+        assert capture_output and timeout and not check
         if self.raises:
             raise self.raises
         if cmd[1] == "--version":

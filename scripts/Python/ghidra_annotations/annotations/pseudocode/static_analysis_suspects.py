@@ -24,8 +24,8 @@ except ImportError:
     # When invoked standalone (e.g. backfilling an existing export from the
     # CLI), the parent package eagerly imports Ghidra-only modules, so we
     # fall back to plain stdout.
-    def log_info(msg):
-        print(msg)
+    def log_info(message):
+        print(message)
 
 
 # Suspects with this type prefix are managed by this module.
@@ -219,7 +219,7 @@ def _read_source(cpp_path):
     if not cpp_path:
         return []
     try:
-        with open(cpp_path, 'r', errors='replace') as f:
+        with open(cpp_path, 'r', errors='replace', encoding='utf-8') as f:
             return f.read().split('\n')
     except OSError:
         return []
@@ -294,7 +294,7 @@ def _float_loop_is_genuine(asm_path):
     if not asm_path:
         return False
     try:
-        with open(asm_path, 'r', errors='replace') as f:
+        with open(asm_path, 'r', errors='replace', encoding='utf-8') as f:
             raw = f.readlines()
     except OSError:
         return False
@@ -449,7 +449,7 @@ def apply_to_json(json_path):
     read/parse/write error.
     """
     try:
-        with open(json_path, 'r') as f:
+        with open(json_path, 'r', encoding='utf-8') as f:
             data = json.load(f)
     except (OSError, ValueError):
         return (-1, False)
@@ -460,7 +460,7 @@ def apply_to_json(json_path):
         return (len(synthesized), False)
     data['suspects'] = new_suspects
     try:
-        with open(json_path, 'w') as f:
+        with open(json_path, 'w', encoding='utf-8') as f:
             json.dump(data, f, indent=2, sort_keys=True)
     except OSError:
         return (-1, False)

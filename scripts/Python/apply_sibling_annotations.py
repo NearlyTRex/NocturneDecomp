@@ -279,7 +279,7 @@ def plan(mapping, crt_wall, min_confidence, want_signatures, current_names,
             and "_" not in cur_core
             and want_core.startswith(cur_core + "_"))
 
-        led = ledger.get(b) if ledger else None
+        led = (ledger or {}).get(b, {})
         # An approved row bypasses the confidence gate but still faces every
         # other check (TU conflict, weak shape, already-named); a rejected row
         # is refused outright. Folding approval INTO the gate rather than
@@ -328,7 +328,7 @@ def plan(mapping, crt_wall, min_confidence, want_signatures, current_names,
             # bring, often the source's stream class where the target has its
             # own.
             row["action"] = "SKIP_LEDGER"
-            row["detail"] = "rejected on review: %s" % ledger[b].get("note", "")
+            row["detail"] = "rejected on review: %s" % led.get("note", "")
         elif cur == want:
             # The name matching says nothing about whether the prototype was
             # ever applied -- a type the target lacked at the time would have
@@ -754,16 +754,16 @@ def main(argv=None):
     ap.add_argument("--out", default=None)
     args = ap.parse_args(argv)
 
-    with open(args.mapping) as fh:
+    with open(args.mapping, encoding="utf-8") as fh:
         mapping = json.load(fh)
     crt_wall = None
     if args.crt_wall:
-        with open(args.crt_wall) as fh:
+        with open(args.crt_wall, encoding="utf-8") as fh:
             crt_wall = json.load(fh)
 
     ledger = None
     if args.ledger:
-        with open(args.ledger) as fh:
+        with open(args.ledger, encoding="utf-8") as fh:
             blob = json.load(fh)
         ledger = {e["b"].lower(): e for e in blob["entries"]}
         # Counted per status: a row with neither status is neither, and plan()
@@ -875,7 +875,7 @@ def main(argv=None):
                                  % (r["b"], r["a"], r["confidence"], r["shape"],
                                     shown, extra))
                 lines.append("")
-            with open(out_path, "w") as fh:
+            with open(out_path, "w", encoding="utf-8") as fh:
                 fh.write("\n".join(lines) + "\n")
 
             print("\n=== plan ===")
@@ -902,7 +902,7 @@ def main(argv=None):
                 derived_name_thunks(funcs), final_names,
                 {p["b"].lower(): p["name"] for p in mapping["pairs"]})
             thunk_rows = planned
-            with open(out_path, "a") as fh:
+            with open(out_path, "a", encoding="utf-8") as fh:
                 fh.write("== THUNK (%d) ==\n" % len(thunk_rows))
                 for t in thunk_rows:
                     fh.write("  %s -> %s  %s%s\n" % (
@@ -937,7 +937,7 @@ def main(argv=None):
                             # that function as it was, and carry on.
                             outcomes["FAILED"] += 1
                             failures.append((r["b"], r.get("conv"),
-                                             str(e).split("\n")[0][:90]))
+                                             str(e).split("\n", maxsplit=1)[0][:90]))
                     # The report planned the thunks from the names this run
                     # meant to give. Some never land (no receiver, rejected
                     # prototype), so the thunks are named from the names

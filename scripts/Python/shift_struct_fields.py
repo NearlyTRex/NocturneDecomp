@@ -60,7 +60,7 @@ def load_rtti_sizes(program_name):
     path = os.path.join(REPO_ROOT, "annotations", program_name,
                         "type_info", "type_info.json")
     try:
-        with open(path) as fh:
+        with open(path, encoding="utf-8") as fh:
             doc = json.load(fh)
     except OSError:
         return {}
@@ -278,7 +278,7 @@ def run(program, args, rtti, out_path):
               "cannot be told apart from a deliberate length; "
               "not applied.")
 
-    with open(out_path, "w") as fh:
+    with open(out_path, "w", encoding="utf-8") as fh:
         fh.write("\n".join(lines) + "\n")
     print("Report written to: %s" % out_path)
 

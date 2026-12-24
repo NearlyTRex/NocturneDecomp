@@ -29,13 +29,13 @@ def write_if_changed(path, content, mode='w'):
     binary = 'b' in mode
     if os.path.exists(path):
         try:
-            with open(path, 'rb' if binary else 'r') as f:
+            with open(path, 'rb' if binary else 'r', encoding=None if binary else "utf-8") as f:
                 existing = f.read()
             if existing == content:
                 return False
         except Exception:
             pass
-    with open(path, mode) as f:
+    with open(path, mode, encoding=None if binary else "utf-8") as f:
         f.write(content)
     return True
 
@@ -55,7 +55,7 @@ def save_json(path, data):
     write_if_changed(path, content)
 
 def load_json(path):
-    with open(path, "r") as f:
+    with open(path, "r", encoding="utf-8") as f:
         return json.load(f)
 
 def save_json_file(path, filename_base, data):

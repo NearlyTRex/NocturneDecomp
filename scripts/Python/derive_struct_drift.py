@@ -429,7 +429,7 @@ def main(argv=None):
                     help="list every segment, not just the dominant drift")
     args = ap.parse_args(argv)
 
-    with open(args.mapping) as fh:
+    with open(args.mapping, encoding="utf-8") as fh:
         mapping = json.load(fh)
     a_img = sm.Image(mapping["from"])
     b_img = sm.Image(mapping["to"])
@@ -451,7 +451,7 @@ def main(argv=None):
                                                include_unshifted=args.include_unshifted)
 
     if args.dump_observations:
-        with open(args.dump_observations, "w") as fh:
+        with open(args.dump_observations, "w", encoding="utf-8") as fh:
             json.dump({"from": mapping["from"], "to": mapping["to"],
                        "observations": {cls: {"%d,%d" % pair: n
                                               for pair, n in counter.items()}
@@ -530,12 +530,12 @@ def main(argv=None):
                                if r["verdict"] == "drifting"),
             "weak": sorted(c for c, r in results.items()
                            if r["verdict"] == "weak"),
-            "drift": {c: r for c, r in sorted(results.items())},
+            "drift": dict(sorted(results.items())),
             # With --typed-accesses: the sibling's size of each struct, as its
             # allocations and array strides spell it, {struct: {size: sightings}}
             "sizes": measured,
         }
-        with open(args.out, "w") as fh:
+        with open(args.out, "w", encoding="utf-8") as fh:
             json.dump(payload, fh, indent=1)
         print(f"\nwrote {args.out}")
     return 0

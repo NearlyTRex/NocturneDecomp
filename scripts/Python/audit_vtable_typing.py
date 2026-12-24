@@ -31,7 +31,7 @@ def load(program, kind):
     """addr -> record over an exported category's buckets."""
     out = {}
     for f in glob.glob(os.path.join(sm.ANNOTATIONS, program, kind, "*.json")):
-        with open(f) as fh:
+        with open(f, encoding="utf-8") as fh:
             d = json.load(fh)
         if not isinstance(d, list):
             continue
@@ -54,7 +54,7 @@ def audit(program):
     img = sm.Image(program)
     applied = load(program, "applied_structs")
     labels = {a: r.get("name") for a, r in load(program, "symbols_label").items()}
-    with open(os.path.join(sm.ANNOTATIONS, program, "data_types", "data_types.json")) as fh:
+    with open(os.path.join(sm.ANNOTATIONS, program, "data_types", "data_types.json"), encoding="utf-8") as fh:
         structs = {s["name"]: s for s in json.load(fh)["structs"]}
 
     bad, good, unknown = [], 0, 0

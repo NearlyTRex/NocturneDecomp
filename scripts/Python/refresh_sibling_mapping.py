@@ -128,7 +128,7 @@ def run(stage, argv, quiet, allow_fail=False):
         print(f"\n=== {stage} ===", flush=True)
         rc = subprocess.call(cmd, env=env)
     else:
-        p = subprocess.run(cmd, capture_output=True, text=True, env=env)
+        p = subprocess.run(cmd, capture_output=True, text=True, env=env, check=False)
         rc = p.returncode
         if rc:
             sys.stderr.write(p.stdout + p.stderr)
@@ -153,9 +153,9 @@ def merge_extra_pairs(base_path, vt_path, out_path):
     answers the file already contained. Measured before this: 167 addresses
     present in both `pairs` and `unmatched_*` at once.
     """
-    with open(base_path) as fh:
+    with open(base_path, encoding="utf-8") as fh:
         base = json.load(fh)
-    with open(vt_path) as fh:
+    with open(vt_path, encoding="utf-8") as fh:
         extra = json.load(fh).get("pairs", [])
     seen_b = {p["b"].lower() for p in base["pairs"]}
     seen_a = {p["a"].lower() for p in base["pairs"]}
@@ -178,7 +178,7 @@ def merge_extra_pairs(base_path, vt_path, out_path):
     base["editor_only"] = [e for e in base.get("editor_only", [])
                            if e.get("a", "").lower() not in seen_a]
 
-    with open(out_path, "w") as fh:
+    with open(out_path, "w", encoding="utf-8") as fh:
         json.dump(base, fh, indent=1)
     return added
 
@@ -202,7 +202,7 @@ def write_gap_report(a_prog, b_prog, mapping_path, out_path, quiet):
             "--mapping", mapping_path, "--show", "0"]
     try:
         p = subprocess.run(argv, capture_output=True, text=True,
-                           env=dict(os.environ, PYTHONHASHSEED="0"))
+                           env=dict(os.environ, PYTHONHASHSEED="0"), check=False)
     except Exception as exc:
         print(f"\n[gap-report] WARNING: could not launch report_sibling_gaps.py: {exc}")
         return
@@ -212,7 +212,7 @@ def write_gap_report(a_prog, b_prog, mapping_path, out_path, quiet):
         if not quiet:
             sys.stderr.write(p.stderr)
         return
-    with open(out_path, "w") as fh:
+    with open(out_path, "w", encoding="utf-8") as fh:
         fh.write(p.stdout)
     # The counts are the reason to look, so surface them rather than a bare path.
     head = [ln for ln in p.stdout.splitlines()
@@ -227,7 +227,7 @@ def write_gap_report(a_prog, b_prog, mapping_path, out_path, quiet):
 def load(path):
     if not os.path.exists(path):
         return None
-    with open(path) as fh:
+    with open(path, encoding="utf-8") as fh:
         return json.load(fh)
 
 

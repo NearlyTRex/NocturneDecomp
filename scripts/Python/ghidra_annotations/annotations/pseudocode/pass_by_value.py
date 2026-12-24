@@ -63,7 +63,7 @@ def parse_asm_file(asm_path):
         where func_name is the label ending with the file's name, else the
         file's name, and instructions is a list of (address, mnemonic, operands)
     """
-    with open(asm_path, 'r') as f:
+    with open(asm_path, 'r', encoding='utf-8') as f:
         lines = f.readlines()
 
     stem = os.path.basename(asm_path)[:-len('.asm')]
@@ -126,7 +126,7 @@ def find_pass_by_value_args(instructions, call_idx, prologue_idx=None):
 
         if mnemonic == 'MOVSD.REP':
             size, block_start_idx = _analyze_movsd_rep_block(instructions, i)
-            if size is not None and block_start_idx != prologue_idx:
+            if size is not None and block_start_idx is not None and block_start_idx != prologue_idx:
                 sizes.append(size)
                 last_found_idx = i
                 # Skip past the SUB ESP for this block to avoid re-matching

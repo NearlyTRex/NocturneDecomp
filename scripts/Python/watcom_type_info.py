@@ -50,6 +50,7 @@ import os
 import re
 import struct
 import sys
+from collections.abc import Collection
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sibling_match as sm
@@ -90,7 +91,7 @@ LIBRARY_CLASSES = frozenset((
     "strstream"))
 
 
-def type_name(cls, known=frozenset()):
+def type_name(cls, known: Collection = frozenset()):
     """The type an RTTI class name stands for here.
 
     An alias, a name in `known` (the sibling's types), a library class or a
@@ -207,7 +208,7 @@ def sibling_categories(program):
     path = os.path.join(sm.ANNOTATIONS, program, "data_types", "data_types.json")
     if not os.path.exists(path):
         return {}
-    with open(path) as fh:
+    with open(path, encoding="utf-8") as fh:
         doc = json.load(fh)
     out = {}
 
@@ -378,7 +379,7 @@ def main():
     report = analyse(args.program, args.sibling)
     print_report(report, args.show)
     if args.out:
-        with open(args.out, "w") as fh:
+        with open(args.out, "w", encoding="utf-8") as fh:
             json.dump(report, fh, indent=1)
     if args.apply:
         if not args.project:

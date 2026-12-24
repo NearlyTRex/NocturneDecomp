@@ -107,7 +107,7 @@ def load_switch_table_ranges(annotations_dir):
     if not os.path.isfile(st_path):
         return []
 
-    with open(st_path) as f:
+    with open(st_path, encoding="utf-8") as f:
         data = json.load(f)
 
     ranges = []
@@ -137,7 +137,7 @@ def load_xref_targets(annotations_dir):
                                 'cross_references_bucket_*.json')
     targets = set()
     for jp in sorted(glob.glob(xref_pattern)):
-        with open(jp) as f:
+        with open(jp, encoding="utf-8") as f:
             for xref in json.load(f):
                 to_addr = xref.get('to', '')
                 if XREF_ADDRESS_RE.fullmatch(to_addr):
@@ -225,7 +225,7 @@ def load_function_ranges(annotations_dir):
     func_info = {}  # name -> {start, end, size}
 
     for jp in sorted(glob.glob(pattern)):
-        with open(jp) as f:
+        with open(jp, encoding="utf-8") as f:
             for func in json.load(f):
                 name = func['name']
                 blocks = [(int(b['start'], 16), int(b['end'], 16)) for b in func['body']]
@@ -277,7 +277,7 @@ def parse_pass_by_value_report(reports_dir):
     if not os.path.isfile(report_path):
         return [], []
 
-    with open(report_path) as f:
+    with open(report_path, encoding="utf-8") as f:
         text = f.read()
 
     targets = []
@@ -645,7 +645,7 @@ def main(argv=None):
         cave['validation'] = validate_cave(cave, pe_data, pointer_ranges, switch_ranges, xref_targets)
         status_counts[cave['validation']['status']] += 1
 
-    for status in sorted(status_counts, key=STATUS_ORDER.get):
+    for status in sorted(status_counts, key=STATUS_ORDER.__getitem__):
         print("  %-12s %d" % (STATUS_LABELS[status], status_counts[status]))
 
     # Parse pass-by-value report
@@ -655,7 +655,7 @@ def main(argv=None):
     print()
 
     report_path = os.path.join(reports_dir, 'natural_caves_analysis.txt')
-    with open(report_path, 'w') as f:
+    with open(report_path, 'w', encoding='utf-8') as f:
         f.write('\n'.join(build_report(caves, targets, caller_fixes, func_info)) + '\n')
     print("Report written to: %s" % report_path)
     print()

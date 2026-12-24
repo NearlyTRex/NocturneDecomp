@@ -48,6 +48,7 @@ Examples:
 
 import os
 import sys
+import traceback
 import argparse
 
 # Confidence ranking (higher = more certain it's a real function entry)
@@ -356,7 +357,7 @@ def write_report(path, program_name, rows, applied, min_conf):
             r.get("applied", ""), r["note"]))
 
     text = "\n".join(lines) + "\n"
-    with open(path, "w") as fh:
+    with open(path, "w", encoding="utf-8") as fh:
         fh.write(text)
     print(text)
     print("Report written to: %s" % path)
@@ -399,7 +400,32 @@ def scan_candidates(program, exec_set, fm, pseudo, verbose=True):
     return rows
 
 
+def apply_pass(program, targets, iteration, monitor):
+    """Define functions at the targets in one transaction. Returns (ok, created);
+    ok is False when an error rolled it back, and nothing was created."""
+    tx = program.startTransaction("Define missing functions (pass %d)" % iteration)
+    ok = False
+    try:
+        for r in targets:
+            r["applied"] = "OK" if define_function(program, r["addr"], monitor) else "FAIL"
+        ok = True
+    except Exception as e:
+        print("ERROR during apply: %s" % e)
+    finally:
+        program.endTransaction(tx, ok)
+    if not ok:
+        for r in targets:
+            r["applied"] = "UNDONE"
+        print("  pass %d rolled back, not iterating further" % iteration)
+    return ok, sum(r["applied"] == "OK" for r in targets)
+
+
 def run(program, out_path, apply_changes, min_conf, max_iter=8):
+    """Report, and with apply_changes define functions, a pass at a time.
+
+    Returns (ok, changed): ok is False when an error rolled a pass back, which
+    ends the run; changed says whether the passes before it created any.
+    """
     from ghidra.util.task import ConsoleTaskMonitor
     monitor = ConsoleTaskMonitor()
 
@@ -411,32 +437,21 @@ def run(program, out_path, apply_changes, min_conf, max_iter=8):
 
     rows = scan_candidates(program, exec_set, fm, pseudo)
 
-    applied_any = False
+    ok, total_created = True, 0
     if apply_changes:
         # Iterate to a fixpoint: defining a function disassembles its body, which
         # can reveal fresh CALL targets to still-undefined functions (the cascade).
-        total_created = 0
+        passes = 0
         for iteration in range(1, max_iter + 1):
+            passes = iteration
             targets = [r for r in rows if order[r["confidence"]] >= threshold]
             if not targets:
                 break
             print("Apply pass %d: %d candidates (>= %s)..."
                   % (iteration, len(targets), min_conf))
-            tx = program.startTransaction("Define missing functions (pass %d)" % iteration)
-            ok = True
-            created = 0
-            try:
-                for r in targets:
-                    success = define_function(program, r["addr"], monitor)
-                    r["applied"] = "OK" if success else "FAIL"
-                    if success:
-                        created += 1
-                        applied_any = True
-            except Exception as e:
-                ok = False
-                print("ERROR during apply: %s" % e)
-            finally:
-                program.endTransaction(tx, ok)
+            ok, created = apply_pass(program, targets, iteration, monitor)
+            if not ok:
+                break
             total_created += created
             print("  pass %d created %d (running total %d)"
                   % (iteration, created, total_created))
@@ -445,10 +460,10 @@ def run(program, out_path, apply_changes, min_conf, max_iter=8):
             # re-scan for the next cascade wave; final rows drive the report
             rows = scan_candidates(program, exec_set, fm, pseudo, verbose=False)
         print("Created %d new functions across %d pass(es)."
-              % (total_created, iteration))
+              % (total_created, passes))
 
     write_report(out_path, program.getName(), rows, apply_changes, min_conf)
-    return applied_any
+    return ok, total_created > 0
 
 
 def main():
@@ -485,7 +500,8 @@ def main():
     try:
         project = pyghidra.open_project(project_path, args.project_name)
         with pyghidra.program_context(project, "/" + args.program_name) as program:
-            changed = run(program, out_path, args.apply, args.min_confidence)
+            ok, changed = run(program, out_path, args.apply, args.min_confidence)
+            exit_code = int(not ok)
             if args.apply and changed:
                 # program_context only releases the consumer - it does NOT persist
                 # the program DB, and project.save() saves project metadata, not the
@@ -497,7 +513,6 @@ def main():
         project.close()
     except Exception as e:
         print("ERROR: %s" % str(e))
-        import traceback
         traceback.print_exc()
         exit_code = 1
 

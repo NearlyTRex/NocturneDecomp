@@ -251,7 +251,7 @@ def write_report(out_path, program_name, rows, literals, skipped, excluded, appl
                 lines.append("        ref sites: %s" % ", ".join(r["sites"]))
         lines.append("")
 
-    with open(out_path, "w") as fh:
+    with open(out_path, "w", encoding="utf-8") as fh:
         fh.write("\n".join(lines) + "\n")
     return counts
 

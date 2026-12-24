@@ -24,6 +24,7 @@ min_test_files = 1
 suites = ["unit"]
 integration_suites = []
 pylint_rcfile = "tests/pylintrc"
+pylint_source_rcfile = "scripts/pylintrc"
 # Run the Ghidra scripts against a real headless Ghidra; see tests/conftest.py
 requirement_markers = ["requires_ghidra"]
 # Raise privileges, reach another machine, or publish
@@ -40,8 +41,8 @@ library_targets = ["scripts/Python", "cmake", "recreation/cmake"]
 architecture_sources = ["scripts/Python", "cmake", "recreation/cmake"]
 design_sources = ["scripts/Python", "cmake", "recreation/cmake"]
 type_sources = ["scripts/Python", "cmake", "recreation/cmake"]
-# The default, unspecified-encoding, has findings, which the pylint-source baseline counts
-library_rules = []
+# What io's buffered readers call on the raw streams installer_formats gives them
+dead_code_allowed = ["seekable", "readinto"]
 # Run by other modules' tests, so covered, but without a test file of their own yet
 tests_not_required = [
     "scripts/Python/ghidra_annotations/annotations/applied_arrays.py",
@@ -71,19 +72,22 @@ standards = [
 [tool.testrex.baseline]
 # Findings the code had when each rule was adopted; lowered as they are fixed, never raised
 import-time-io = 1
-no-narration = 12
-commented-out-code = 27
-long-functions = 782
+no-narration = 1
+long-functions = 773
 long-modules = 18
 silent-except = 40
 god-modules = 3
-complexity = 300
+complexity = 298
 parameters = 48
-duplication = 51
-dead-code = 13
-unfinished = 3
-types = 544
-pylint-source = 1776
+duplication = 50
+pylint-source = 1018
+
+[tool.basedpyright]
+# The types rule's config: its defaults, plus typings/ for the modules only a running Ghidra has
+include = ["scripts/Python", "cmake", "recreation/cmake"]
+extraPaths = ["scripts/Python", "scripts", "cmake", "recreation/cmake", "recreation", "."]
+stubPath = "typings"
+typeCheckingMode = "standard"
 
 [tool.coverage.run]
 branch = true

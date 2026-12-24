@@ -12,7 +12,7 @@ def _is_exporter_output(file_path):
     unrelated file that happens to have no extension is left alone.
     """
     try:
-        with open(file_path, 'r') as f:
+        with open(file_path, 'r', encoding='utf-8') as f:
             return f.readline().startswith('// Name: ')
     except Exception:
         return False

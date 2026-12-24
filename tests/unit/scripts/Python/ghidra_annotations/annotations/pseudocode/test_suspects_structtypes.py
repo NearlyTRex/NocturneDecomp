@@ -166,7 +166,7 @@ def test_the_field_at_an_offset_is_the_smallest_holding_it(layout):
 # --- expression terms ----------------------------------------------------------------------------
 
 def test_terms_split_at_the_top_level_and_never_inside_an_arrow():
-    assert st._sfo_top_terms("a->b + (c - d) - e[f + g]") == ["a->b", "(c - d)", "e[f + g]"]
+    assert st._top_level_terms("a->b + (c + d) + e[f + g]") == ["a->b", "(c + d)", "e[f + g]"]
     assert st._sfo_index_const("1 + i + 0x10 + (2) + 05") == (22, True)
     assert st._sfo_index_const("3") == (3, False)
     assert st._sfo_split_ptr_const("(char *)p->q + 0x10 + 4") == ("(char *)p->q", 20)

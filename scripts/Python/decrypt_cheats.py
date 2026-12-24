@@ -100,7 +100,7 @@ def main(argv=None):
         if not os.path.isfile(path):
             print("ERROR: %s not found" % path, file=sys.stderr)
             return 1
-        with open(path, 'r') as f:
+        with open(path, 'r', encoding='utf-8') as f:
             text += f.read()
     path = ", ".join(paths)
 

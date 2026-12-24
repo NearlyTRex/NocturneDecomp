@@ -450,7 +450,7 @@ def report(path):
 def test_a_report_only_run_changes_nothing(tmp_path, capsys):
     program = scan_program()
     out = tmp_path / "report.txt"
-    assert not fmf.run(program, str(out), False, "HIGH")
+    assert fmf.run(program, str(out), False, "HIGH") == (True, False)
     text = report(out)
     assert "Total candidates: 3" in text and "Mode: report only" in text
     assert "  VERY_HIGH: 1\n  HIGH:      2\n  MEDIUM:    0\n  LOW:       0\n" in text
@@ -465,7 +465,7 @@ def test_applying_cascades_through_call_targets_it_reveals(tmp_path, capsys):
         BASE + 0x10: [(BASE + 0x10, Instruction("call", flow = CALL, flows = [at(BASE + 0x20)]))]})
     program.getListing().add_instruction(BASE, Instruction("call", flow = CALL, flows = [at(BASE + 0x10)]))
     out = tmp_path / "report.txt"
-    assert fmf.run(program, str(out), True, "HIGH")
+    assert fmf.run(program, str(out), True, "HIGH") == (True, True)
     assert sorted(f.getOffset() for f in program.getFunctionManager().functions) == [BASE + 0x10, BASE + 0x20]
     printed = capsys.readouterr().out
     assert "pass 1 created 1 (running total 1)" in printed and "pass 2 created 1 (running total 2)" in printed
@@ -478,28 +478,32 @@ def test_applying_stops_after_the_last_allowed_pass(tmp_path, capsys):
     program = applying(program_with(bytes(0x40)), disassembly = {
         BASE + 0x10: [(BASE + 0x10, Instruction("call", flow = CALL, flows = [at(BASE + 0x20)]))]})
     program.getListing().add_instruction(BASE, Instruction("call", flow = CALL, flows = [at(BASE + 0x10)]))
-    assert fmf.run(program, str(tmp_path / "r.txt"), True, "HIGH", max_iter = 1)
+    assert fmf.run(program, str(tmp_path / "r.txt"), True, "HIGH", max_iter = 1) == (True, True)
     assert "Created 1 new functions across 1 pass(es)." in capsys.readouterr().out
     assert "00001020    HIGH" in report(tmp_path / "r.txt")
 
 
 def test_a_failed_definition_ends_applying_and_is_reported(tmp_path, capsys):
     program = scan_program(refuse = [BASE + 0x10, BASE + 0x20, BASE + 0x30])
-    assert not fmf.run(program, str(tmp_path / "r.txt"), True, "MEDIUM")
+    assert fmf.run(program, str(tmp_path / "r.txt"), True, "MEDIUM") == (True, False)
     assert "Created 0 new functions across 1 pass(es)." in capsys.readouterr().out
     assert report(tmp_path / "r.txt").count(" FAIL ") == 3
 
 
-def test_an_error_while_applying_rolls_the_pass_back(tmp_path, capsys):
+def test_an_error_while_applying_rolls_the_pass_back_and_counts_nothing(tmp_path, capsys):
     program = scan_program(explode = [BASE + 0x20])
-    assert fmf.run(program, str(tmp_path / "r.txt"), True, "HIGH")
-    assert "ERROR during apply: boom" in capsys.readouterr().out
-    assert program.transactions[0][1] is False
+    assert fmf.run(program, str(tmp_path / "r.txt"), True, "MEDIUM") == (False, False)
+    printed = capsys.readouterr().out
+    assert "ERROR during apply: boom" in printed and "pass 1 rolled back" in printed
+    assert "Created 0 new functions across 1 pass(es)." in printed
+    assert [committed for _, committed in program.transactions] == [False]
+    text = report(tmp_path / "r.txt")
+    assert " UNDONE " in text and " OK " not in text
 
 
 def test_applying_with_nothing_confident_enough_defines_nothing(tmp_path, capsys):
     program = applying(program_with([0x8B, 0x53, 0x56]))
-    assert not fmf.run(program, str(tmp_path / "r.txt"), True, "HIGH")
+    assert fmf.run(program, str(tmp_path / "r.txt"), True, "HIGH") == (True, False)
     assert "Created 0 new functions across 1 pass(es)." in capsys.readouterr().out
     assert program.transactions == []
 
@@ -553,6 +557,12 @@ def test_main_saves_the_program_only_when_applying_changed_it(tmp_path, launch, 
     unchanged = applying(program_with([0x8B]))
     assert launch(SavingPyghidra(unchanged), "p", "N", "--out", out, "--apply") == 0
     assert unchanged.domain_file.saves == 0
+
+
+def test_main_exits_nonzero_and_saves_nothing_when_applying_rolled_back(tmp_path, launch):
+    program = scan_program(explode = [BASE + 0x10])
+    assert launch(SavingPyghidra(program), "p", "N", "--out", str(tmp_path / "r.txt"), "--apply") == 1
+    assert program.domain_file.saves == 0
 
 
 def test_main_reports_an_error_and_exits_nonzero(tmp_path, launch, capsys):

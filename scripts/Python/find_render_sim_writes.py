@@ -42,6 +42,8 @@ import re
 import sys
 from collections import defaultdict
 
+import command_line
+
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 FUNC_FILE = re.compile(r'^(?P<name>.+)_FUN_(?P<addr>[0-9a-f]{8})(?P<keep>\.keep)?\.(?:cpp|c)$')
@@ -254,7 +256,7 @@ def writes_in(func, ignore_rx):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    ap = argparse.ArgumentParser(description=command_line.summary(__doc__))
     ap.add_argument('--program', default='nocedit.exe')
     ap.add_argument('--render-pattern', default=RENDER_PATTERN,
                     help='regex on the method name that marks a render function')
@@ -386,7 +388,7 @@ def main(argv=None):
             print('    %-44s %s%s' % (funcs[a]['name'], s, hop))
 
     if args.json:
-        with open(args.json, 'w') as fh:
+        with open(args.json, 'w', encoding='utf-8') as fh:
             json.dump({'render_side': sorted(funcs[a]['name'] for a in side),
                        'writes': rows,
                        'setters': [{'render': funcs[a]['name'], 'via': funcs[v]['name'],

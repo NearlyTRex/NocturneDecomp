@@ -7,10 +7,7 @@ from ghidra.program.model.listing import CodeUnit
 from ghidra_annotations.util import create_address_set, log_info, parallel_scan_ranges
 
 
-# Marker prefix set by CreateCodeCave.java
-MARKER_PREFIX = "CODE_CAVE"
-
-# Pattern: CODE_CAVE <name> <total_size> [<free_offset>]
+# The marker CreateCodeCave.java sets: CODE_CAVE <name> <total_size> [<free_offset>]
 MARKER_PATTERN = re.compile(
     r'^CODE_CAVE\s+(\S+)\s+(\d+)(?:\s+(\d+))?$'
 )
@@ -45,7 +42,7 @@ def export_code_caves(currentProgram, path):
     existing_caves = {}
     json_path = os.path.join(path, "code_caves.json")
     if os.path.isfile(json_path):
-        with open(json_path, 'r') as f:
+        with open(json_path, 'r', encoding='utf-8') as f:
             existing_data = json.load(f)
         for cave in existing_data.get("caves", []):
             existing_caves[cave["start"]] = cave
@@ -73,6 +70,6 @@ def export_code_caves(currentProgram, path):
     caves.sort(key=lambda c: c["start"])
 
     os.makedirs(path, exist_ok=True)
-    with open(json_path, 'w') as f:
+    with open(json_path, 'w', encoding='utf-8') as f:
         json.dump({"caves": caves}, f, indent=2)
     log_info("Exported %d code caves to code_caves.json" % len(caves))

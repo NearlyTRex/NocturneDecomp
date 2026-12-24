@@ -74,8 +74,8 @@ def placeholders(program, parent, classes):
         if kind in lengths:
             continue
         low = lengths.get(wti.type_name(parent.get(cls) or ""))
-        highs = [lengths[wti.type_name(c)] for c in subtree(parent, cls)
-                 if c != cls and lengths.get(wti.type_name(c))]
+        highs = [size for c in subtree(parent, cls)
+                 if c != cls and (size := lengths.get(wti.type_name(c)))]
         out.append({"name": kind, "description":
                     f"Registered actor class with no RTTI record; size unknown, between "
                     f"{low if low else '?'} ({parent.get(cls) or 'no parent'}) and "
@@ -206,7 +206,7 @@ def apply_structs(program, built):
             return PointerDataType()
         fd = FunctionDefinitionDataType(CategoryPath(FUNCDEF_CATEGORY), f["funcdef"])
         fd.setReturnType(ret)
-        fd.setArguments([ParameterDefinitionImpl(n, t, None) for n, t in params])
+        fd.setArguments(*[ParameterDefinitionImpl(n, t, None) for n, t in params])
         if f["guess"]:
             # A function definition takes a comment; Ghidra refuses it a description.
             fd.setComment(GUESS)

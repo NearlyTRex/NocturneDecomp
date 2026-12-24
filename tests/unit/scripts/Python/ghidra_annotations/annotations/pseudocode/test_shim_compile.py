@@ -20,8 +20,8 @@ class Tools:
     def __init__(self, have = ("pkg-config", "clang++", "clang"), packages = ("sdl2", "SDL2_ttf"), fail = ()):
         self.have, self.packages, self.fail, self.commands = set(have), set(packages), fail, []
 
-    def run(self, cmd, capture_output = True, text = False, timeout = None):
-        assert capture_output and timeout
+    def run(self, cmd, capture_output = True, text = False, timeout = None, check = True):
+        assert capture_output and timeout and not check
         self.commands.append(cmd)
         tool = cmd[0]
         if tool == "slow":

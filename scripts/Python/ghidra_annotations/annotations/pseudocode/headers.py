@@ -13,10 +13,12 @@ from ghidra.program.model.data import PointerType
 from ghidra.program.model.data import PointerTypeSettingsDefinition
 from ghidra_annotations.util import make_dirs, write_if_changed, with_generated_notice
 from ghidra_annotations.util.log import log_info
-from ghidra_annotations.util.data_type import collect_type_dependencies_with_context, get_ghidra_primitive_types
+from ghidra_annotations.util.data_type import (
+    collect_type_dependencies_with_context, enter_data_type, get_ghidra_primitive_types,
+    get_primitive_data_types, is_standard_ghidra_category
+)
 from ghidra_annotations.annotations.pseudocode.basetypes import get_all_basetypes, get_libc_provided_types
 from ghidra_annotations.annotations.pseudocode.intrinsics import write_intrinsics_header
-from ghidra_annotations.util.data_type import get_primitive_data_types, is_standard_ghidra_category
 from ghidra_annotations.util.string import sanitize_c_identifier
 from ghidra_annotations.annotations.pseudocode.strings import sanitize_string
 
@@ -116,22 +118,8 @@ def resolve_data_type_name_for_headers(currentProgram, type_obj, seen=None, pres
     if seen is None:
         seen = set()
 
-    type_name = type_obj.getName()
-    if type_name == "undefined":
-        type_name = "undefined1"
-
-    if type_name in seen:
-        return type_name
-
-    seen.add(type_name)
-
-    # Preserve typedef names
-    if preserve_typedefs and isinstance(type_obj, TypeDef):
-        return type_name
-
-    # Check primitives
-    from ghidra_annotations.util.data_type import get_primitive_data_types
-    if type_name in get_primitive_data_types().keys():
+    type_name, is_settled = enter_data_type(type_obj, seen, preserve_typedefs)
+    if is_settled:
         return type_name
 
     # Check pointers - add struct/union prefix for forward declaration compatibility
@@ -141,7 +129,7 @@ def resolve_data_type_name_for_headers(currentProgram, type_obj, seen=None, pres
         # Use 'struct'/'union' prefix for struct/union pointers to handle forward references
         if isinstance(base_type, Structure):
             return "struct " + base_name + "*"
-        elif isinstance(base_type, Union):
+        if isinstance(base_type, Union):
             return "union " + base_name + "*"
         return base_name + "*"
 
@@ -357,8 +345,7 @@ def format_field_declaration(field_type, field_name):
         base_type = array_match.group(1)
         array_dims = array_match.group(2)
         return "%s %s%s" % (base_type, field_name, array_dims)
-    else:
-        return "%s %s" % (field_type, field_name)
+    return "%s %s" % (field_type, field_name)
 
 
 def collect_type_dependencies(currentProgram, data_type):
@@ -373,8 +360,6 @@ def collect_type_dependencies(currentProgram, data_type):
         - direct_deps: Set of types that need #include
         - pointer_deps: Set of types that can use forward declaration
     """
-    from ghidra.program.model.data import Pointer
-
     direct_deps, pointer_deps = collect_type_dependencies_with_context(
         currentProgram, data_type
     )
@@ -413,7 +398,7 @@ def strip_type_prefix(name):
     """
     if name.startswith('struct '):
         return name[7:]
-    elif name.startswith('union '):
+    if name.startswith('union '):
         return name[6:]
     return name
 
@@ -862,9 +847,9 @@ def _enum_typedef_type(enum):
     size = enum.getLength()
     if size == 1:
         return "uchar"
-    elif size == 2:
+    if size == 2:
         return "ushort"
-    elif size == 8:
+    if size == 8:
         return "long long"
     return "int"
 
@@ -963,7 +948,7 @@ def build_member_designator(dt, offset):
             return None
         idx = offset // stride
         num = dt.getNumElements()
-        if num is not None and num >= 0 and idx >= num:
+        if num is not None and 0 <= num <= idx:
             return None
         within = offset - idx * stride
         if within == 0:
@@ -1027,8 +1012,7 @@ def generate_individual_typedef_header(currentProgram, typedef, type_to_path_map
     base_type = resolve_data_type_name_for_headers(currentProgram, typedef.getDataType())
 
     # Check if this is a _ptr_N adjusted pointer type (e.g., CCharacter_ptr_344)
-    import re as _re
-    ptr_match = _re.match(r'^(\w+)_ptr_(\d+)$', td_name)
+    ptr_match = re.match(r'^(\w+)_ptr_(\d+)$', td_name)
     if ptr_match and base_type.startswith('struct ') and base_type.endswith('*'):
         # Generate a struct with operator overloads instead of a typedef.
         # This allows Ghidra's adjusted pointer code to compile without
@@ -1181,7 +1165,7 @@ def generate_individual_function_definition_header(currentProgram, func_def, typ
             base = type_str.rstrip('* ').strip()
             if base.startswith('struct '):
                 return ('struct', base[7:].strip())
-            elif base.startswith('union '):
+            if base.startswith('union '):
                 return ('union', base[6:].strip())
         return None
 
@@ -1454,20 +1438,17 @@ def format_equate_value(value):
     """
     if value == 0:
         return "0"
-    elif value > 0:
+    if value > 0:
         if value <= 255:
             return str(value)
-        elif (value & (value - 1)) == 0:
+        if (value & (value - 1)) == 0:
             return "0x%X" % value
-        elif value >= 0x1000:
+        if value >= 0x1000:
             return "0x%X" % value
-        else:
-            return str(value)
-    else:
-        if value >= -128:
-            return str(value)
-        else:
-            return "0x%X" % (value & 0xFFFFFFFF)
+        return str(value)
+    if value >= -128:
+        return str(value)
+    return "0x%X" % (value & 0xFFFFFFFF)
 
 
 def export_equates_file(currentProgram, pseudocode_dir, equates_by_category):
@@ -1640,7 +1621,7 @@ def topological_sort_types(currentProgram, types_list, types_in_file):
     for dt in types_list:
         dt_name = dt.getName()
         is_funcdef = is_function_definition_type(dt)
-        direct_deps, pointer_deps = collect_type_dependencies(currentProgram, dt)
+        direct_deps, _pointer_deps = collect_type_dependencies(currentProgram, dt)
         # Only track direct (non-pointer) internal dependencies
         for dep in direct_deps:
             # Strip struct/union prefix for matching (added by resolve_data_type_name_for_headers)
@@ -2727,7 +2708,7 @@ def export_system_grouped_files(currentProgram, pseudocode_dir, system_grouped_t
                     continue
                 if dep_name in type_to_path_map:
                     dep_path = type_to_path_map[dep_name]
-                    if dep_path != this_header_path and dep_path != "system/basetypes.h":
+                    if dep_path not in (this_header_path, "system/basetypes.h"):
                         needed_includes.add(dep_path)
 
         content = []

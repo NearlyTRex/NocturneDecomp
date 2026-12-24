@@ -19,7 +19,7 @@ def _source_files(pseudocode_src_dir, *patterns):
     for pattern in patterns:
         for path in sorted(glob_mod.glob(os.path.join(pseudocode_src_dir, '**', pattern), recursive=True)):
             try:
-                with open(path) as f:
+                with open(path, encoding="utf-8") as f:
                     lines = f.readlines()
             except OSError:
                 continue
@@ -66,7 +66,7 @@ def build_struct_size_cache(pseudocode_src_dir):
     exe_dir = os.path.dirname(annotations_base)
     data_types_path = os.path.join(exe_dir, 'data_types', 'data_types.json')
     try:
-        with open(data_types_path) as f:
+        with open(data_types_path, encoding="utf-8") as f:
             data_types = json.load(f)
     except (OSError, ValueError) as e:
         log_info("Failed to load %s: %s" % (data_types_path, e))
@@ -92,9 +92,6 @@ def build_struct_size_cache(pseudocode_src_dir):
 # FLD/FST/FADD etc. with the DAT address = float or double
 FLOAT_MNEMONICS = {'FLD', 'FSTP', 'FST', 'FILD', 'FISTP', 'FADD', 'FSUB', 'FMUL', 'FDIV',
                    'FCOM', 'FCOMP', 'FCOMPP', 'FLDZ', 'FLD1'}
-
-# MMX/SSE mnemonics
-MMX_MNEMONICS = {'MOVQ', 'MOVD', 'PADDD', 'PSUBD', 'PMULLW', 'PUNPCKLDQ'}
 
 
 def infer_type_from_asm(mnemonic, operands, dat_name):
@@ -498,7 +495,7 @@ def collect_globals(pseudocode_src_dir):
     json_pattern = os.path.join(pseudocode_src_dir, '**', '*.json')
     for json_path in sorted(glob_mod.glob(json_pattern, recursive=True)):
         try:
-            with open(json_path) as f:
+            with open(json_path, encoding="utf-8") as f:
                 data = json.load(f)
         except (OSError, ValueError):
             continue
@@ -520,6 +517,11 @@ def named_extent(global_addr_map):
     """
     if not global_addr_map:
         return None
+    return _extent_of(global_addr_map)
+
+
+def _extent_of(global_addr_map):
+    """named_extent of a map that is not empty."""
     return global_addr_map[0][0], max(addr + max(size, 1) for addr, _, _, size, _ in global_addr_map)
 
 
@@ -769,7 +771,7 @@ def generate_dat_report(pseudocode_src_dir, reports_dir):
 
     # Write report
     report_path = os.path.join(reports_dir, "dat_globals_analysis.txt")
-    with open(report_path, 'w') as f:
+    with open(report_path, 'w', encoding='utf-8') as f:
         f.write('\n'.join(report_lines) + '\n')
     log_info("Wrote DAT_ globals report: %s" % report_path)
 
@@ -1155,7 +1157,7 @@ def generate_struct_detection_report(pseudocode_src_dir, reports_dir):
 
     # Write report
     report_path = os.path.join(reports_dir, "dat_struct_detection.txt")
-    with open(report_path, 'w') as f:
+    with open(report_path, 'w', encoding='utf-8') as f:
         f.write('\n'.join(lines) + '\n')
     log_info("Wrote struct/array detection report: %s" % report_path)
 
@@ -1186,7 +1188,7 @@ def generate_globals_gap_report(pseudocode_src_dir, reports_dir):
 
     # Also include DAT_ globals so they can fill gaps; one outside the
     # program image is no global at all and would open a gap to it
-    start, end = named_extent(addr_map)
+    start, end = _extent_of(addr_map)
     dat_entries = []
     for name, info in all_globals.items():
         if not name.startswith('DAT_'):
@@ -1229,10 +1231,8 @@ def generate_globals_gap_report(pseudocode_src_dir, reports_dir):
             # (string interiors, unanalysed data): its size is a guess too
             exact_end = exact_a and not type_a.startswith('undefined')
 
-        gap_size = addr_b - end_a
-        if gap_size < 0:
-            # Overlap — the next global starts inside this one
-            gap_size = 0
+        # Zero when they overlap: the next global starts inside this one
+        gap_size = max(addr_b - end_a, 0)
 
         gaps.append({
             'before_name': name_a,
@@ -1346,7 +1346,7 @@ def generate_globals_gap_report(pseudocode_src_dir, reports_dir):
 
     # Write report
     report_path = os.path.join(reports_dir, "globals_gap_analysis.txt")
-    with open(report_path, 'w') as f:
+    with open(report_path, 'w', encoding='utf-8') as f:
         f.write('\n'.join(lines) + '\n')
     log_info("Wrote globals gap report: %s (%d gaps, %s bytes total)" % (
         report_path, len(nonzero_gaps), '{:,}'.format(total_gap_bytes)))

@@ -205,13 +205,13 @@ def resolve_entries(entries, current_names, source_names, source_units, register
     likely to be the next unit's: measured on nocedit, that guess is wrong 14%
     of the time.
     """
-    rows = []
+    registered, constructed, rows = registered or {}, constructed or {}, []
     for e in entries:
         unit, status = None, "unresolved"
         tu, core = sm.split_qualified_name(current_names.get(e["func"]))
         if core == STATIC_INIT and tu:
             unit, status = tu, "named"
-        elif e["func"] in (registered or {}):
+        elif e["func"] in registered:
             unit, status = registered[e["func"]], "registered"
         elif tu and not sm.is_placeholder_unit(tu):
             unit, status = tu, "labelled"
@@ -219,7 +219,7 @@ def resolve_entries(entries, current_names, source_names, source_units, register
             tu, core = sm.split_qualified_name(source_names.get(e["func"]))
             if core == STATIC_INIT and tu:
                 unit, status = tu, "mapped"
-            elif e["func"] in (constructed or {}):
+            elif e["func"] in constructed:
                 unit, status = constructed[e["func"]], "constructs"
         rows.append(dict(e, unit=unit, status=status))
 
@@ -427,7 +427,7 @@ def analyse(program, mapping_path=None, pins_path=None):
 
     source_names, stems, source_units, sibling = {}, {}, [], None
     if mapping_path:
-        with open(mapping_path) as fh:
+        with open(mapping_path, encoding="utf-8") as fh:
             mapping = json.load(fh)
         source_names = {p["b"].lower(): p["name"] for p in mapping["pairs"]}
         source_units = source_table_units(mapping["from"])
@@ -565,11 +565,11 @@ def apply_to_program(program, report, renames):
     from ghidra.app.cmd.function import CreateFunctionCmd
     from ghidra.program.model.data import ArrayDataType
     from ghidra.program.model.symbol import SourceType
+    from ghidra.util.task import TaskMonitor
 
     space = program.getAddressFactory().getDefaultAddressSpace()
-    listing = program.getListing()
+    listing, symbols = program.getListing(), program.getSymbolTable()
     fm = program.getFunctionManager()
-    symbols = program.getSymbolTable()
     done = {"created": 0, "typed": False, "renamed": 0}
     tx = program.startTransaction("Watcom static-initialiser table")
     ok = False
@@ -578,7 +578,7 @@ def apply_to_program(program, report, renames):
         targets += [f["addr"] for f in report.get("factories", [])]
         for addr in targets:
             at = space.getAddress(int(addr, 16))
-            if fm.getFunctionAt(at) is None and CreateFunctionCmd(at).applyTo(program):
+            if fm.getFunctionAt(at) is None and CreateFunctionCmd(at).applyTo(program, TaskMonitor.DUMMY):
                 done["created"] += 1
         start = space.getAddress(int(report["table"]["addr"], 16))
         entry_type = find_type(program, TABLE_TYPE)
@@ -634,7 +634,7 @@ def main():
     renames = plan_names(report)
     print_report(report, renames, args.show)
     if args.out:
-        with open(args.out, "w") as fh:
+        with open(args.out, "w", encoding="utf-8") as fh:
             json.dump({k: v for k, v in report.items() if k != "names"}, fh, indent=1)
     if args.apply:
         if not args.project:

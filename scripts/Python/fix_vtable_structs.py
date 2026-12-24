@@ -95,7 +95,7 @@ COMPOSITES = {
 
 def expected_sizes(contract_path):
     """Own-slot byte size per class, from the measured contract."""
-    with open(contract_path) as fh:
+    with open(contract_path, encoding="utf-8") as fh:
         c = json.load(fh)
     n = {k: len(v["slots"]) for k, v in c.items()}
     out = {}
@@ -185,7 +185,7 @@ def ensure_funcdef(dtm, find, name, ret_name, cls):
     if ret is not None:
         fd.setReturnType(ret)
     if this is not None:
-        fd.setArguments([ParameterDefinitionImpl("this_ptr", PointerDataType(this), None)])
+        fd.setArguments(ParameterDefinitionImpl("this_ptr", PointerDataType(this), None))
     fd.setCallingConvention("__cdecl")
     return dtm.addDataType(fd, DataTypeConflictHandler.REPLACE_HANDLER)
 

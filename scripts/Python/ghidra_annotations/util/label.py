@@ -26,7 +26,7 @@ def get_data_label_type_name(type_obj, max_length = 40):
         # Typedefs are named deliberately, so keep the typedef name as-is
         if isinstance(type_obj, TypeDef):
             break
-        elif isinstance(type_obj, Array):
+        if isinstance(type_obj, Array):
             suffixes.append("ARRAY")
             type_obj = type_obj.getDataType()
         elif isinstance(type_obj, Pointer):

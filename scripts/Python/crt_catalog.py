@@ -59,7 +59,7 @@ def parse_catalog_md(path=CATALOG_MD):
     De-duplicated by address (first wins; conflicting names warned).
     """
     entries, warnings = {}, []
-    with open(path) as fh:
+    with open(path, encoding="utf-8") as fh:
         lines = fh.readlines()
 
     for lineno, raw in enumerate(lines, 1):
@@ -111,6 +111,6 @@ def render_tsv(entries):
 
 
 def write_tsv(entries, path=CATALOG_TSV):
-    with open(path, "w") as fh:
+    with open(path, "w", encoding="utf-8") as fh:
         fh.write(render_tsv(entries))
     return len(entries)

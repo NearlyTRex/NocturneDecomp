@@ -60,7 +60,7 @@ def load_skip(path):
     """-> set of `<program>:<symbol>` or bare `<symbol>` exemptions."""
     skip = set()
     if os.path.exists(path):
-        with open(path) as fh:
+        with open(path, encoding="utf-8") as fh:
             for line in fh:
                 line = line.split("#", 1)[0].strip()
                 if line:
@@ -88,7 +88,7 @@ def check(program, skip):
 
     for path in sorted(glob.glob(os.path.join(
             sm.ANNOTATIONS, program, "functions", "functions_bucket_*.json"))):
-        with open(path) as fh:
+        with open(path, encoding="utf-8") as fh:
             doc = json.load(fh)
         for e in doc if isinstance(doc, list) else []:
             name = e.get("name") or ""

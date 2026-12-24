@@ -100,7 +100,7 @@ def sync_keeps(root, renames, write=False, labels=()):
         base, rest = file.split(KEEP, 1)
         moved = places.get((folder, base))
         target = os.path.join(root, moved[0], moved[1] + KEEP + rest) if moved else None
-        with open(path) as fh:
+        with open(path, encoding="utf-8") as fh:
             text = fh.read()
         new_text = text
         for old, new in tokens:
@@ -113,7 +113,7 @@ def sync_keeps(root, renames, write=False, labels=()):
         if write:
             dest = target or path
             os.makedirs(os.path.dirname(dest), exist_ok=True)
-            with open(dest, "w") as fh:
+            with open(dest, "w", encoding="utf-8") as fh:
                 fh.write(new_text)
             if target is not None:
                 os.remove(path)
@@ -330,7 +330,7 @@ def main():
     args = ap.parse_args()
     if args.apply and not args.project:
         ap.error("--apply needs --project DIR NAME")
-    with open(args.manifest) as fh:
+    with open(args.manifest, encoding="utf-8") as fh:
         planned = plan(json.load(fh))
     print_report(planned)
     if args.apply:

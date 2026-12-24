@@ -43,7 +43,7 @@ def test_a_comment_marker_inside_a_literal_is_not_a_comment():
     text = 'f("%s // name\\n", p->name); /* gone */ g(\'"\'); // gone\nh("/*", 1);\n'
     assert ckd.code_lines(text) == ['f ( "%s // name\\n" , p -> name ) ; g ( \'"\' ) ;',
                                      'h ( "/*" , 1 ) ;']
-    # the field read after the string used to be cut off with the "comment", hiding the difference
+    # the field read after the string is not part of a comment, so its difference shows
     assert ckd.compare('f("// x", p->name);\n', 'f("// x", p);\n')[0] < 1.0
 
 

@@ -73,7 +73,7 @@ def parse_instructions(filepath):
     with no operands.
     """
     instructions = []
-    with open(filepath) as f:
+    with open(filepath, encoding="utf-8") as f:
         for line in f:
             m = _INSTRUCTION_RE.match(line)
             if m:
@@ -115,7 +115,7 @@ class _Tracker:
 
     def __init__(self, stack_info):
         self.stack_info = stack_info
-        self.regs = {r: None for r in ALL_REGS}
+        self.regs: dict[str, int | None] = {r: None for r in ALL_REGS}
         self.push_stack = []
         self.esp_adjust = 0             # bytes pushed or reserved since entry
 
@@ -144,9 +144,10 @@ class _Tracker:
 
     def lea(self, ops):
         m = _LEA_RE.match(ops)
-        if not m or m.group(2).upper() not in ALL_REGS or self.regs[m.group(2).upper()] is None:
+        base = self.regs.get(m.group(2).upper()) if m else None
+        if m is None or base is None:
             return None
-        return self.regs[m.group(2).upper()] + (signed32(parse_hex(m.group(3)) & 0xFFFFFFFF) if m.group(3) else 0)
+        return base + (signed32(parse_hex(m.group(3)) & 0xFFFFFFFF) if m.group(3) else 0)
 
     def add_sub(self, mn, dest, ops):
         """ADD/SUB of an immediate moves a known offset; on ESP it pops or reserves."""
@@ -162,7 +163,8 @@ class _Tracker:
             else:
                 self.esp_adjust -= val
             return None
-        return None if self.regs[dest] is None else self.regs[dest] + val
+        base = self.regs[dest]
+        return None if base is None else base + val
 
     def step(self, mn, ops):
         """Apply one instruction; returns (call target, this offset) for a sub-object call."""
@@ -181,8 +183,7 @@ class _Tracker:
             value = self.add_sub(mn, dest, ops)
             if dest:
                 self.regs[dest] = value
-        elif mn == 'XCHG' and dest and _destination(ops.split(',', 1)[1]):
-            other = _destination(ops.split(',', 1)[1])
+        elif mn == 'XCHG' and dest and (other := _destination(ops.split(',', 1)[1])):
             self.regs[dest], self.regs[other] = self.regs[other], self.regs[dest]
         elif dest and mn not in READ_ONLY and not mn.startswith('J'):
             exact = ops.split(',')[0].strip().upper() in ALL_REGS
@@ -283,7 +284,7 @@ def generate_adj_pointer_report(pseudocode_src_dir, reports_dir):
         if not (nonzero or unknown):
             continue
         # Has the .cpp been finished with ADJ() yet?
-        with open(path[:-len('.asm')] + '.cpp') as f:
+        with open(path[:-len('.asm')] + '.cpp', encoding='utf-8') as f:
             has_adj = 'ADJ(' in f.read()
         (finished if has_adj else unfinished).append((path, class_name, nonzero, unknown))
 
@@ -345,7 +346,7 @@ def generate_adj_pointer_report(pseudocode_src_dir, reports_dir):
 
     # Write report
     report_path = os.path.join(reports_dir, "adj_pointer_types.txt")
-    with open(report_path, 'w') as f:
+    with open(report_path, 'w', encoding='utf-8') as f:
         f.write('\n'.join(lines) + '\n')
     log_info("Wrote ADJ pointer types report: %s (%d needed types)" % (report_path, total))
 

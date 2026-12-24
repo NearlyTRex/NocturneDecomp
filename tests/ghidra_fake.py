@@ -669,7 +669,7 @@ class FunctionDefinitionDataType(FunctionDefinition):
     def getArguments(self):
         return self.arguments
 
-    def setArguments(self, arguments):
+    def setArguments(self, *arguments):
         self.arguments = list(arguments)
 
     def getCallingConventionName(self):

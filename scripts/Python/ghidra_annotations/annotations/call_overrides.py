@@ -84,7 +84,7 @@ def build_definition(program, entry):
         return None
     definition = FunctionDefinitionDataType("call_override_%s" % entry["call_addr"])
     definition.setReturnType(return_type)
-    definition.setArguments([ParameterDefinitionImpl(name, data_type, None) for name, data_type in params])
+    definition.setArguments(*[ParameterDefinitionImpl(name, data_type, None) for name, data_type in params])
     definition.setVarArgs(entry.get("varargs", False))
     if entry.get("calling_convention"):
         try:
@@ -101,7 +101,7 @@ def apply(program, entry):
     call_addr = get_addr_obj(program, entry.get("call_addr"))
     function = program.getFunctionManager().getFunctionAt(func_addr) if func_addr else None
     definition = build_definition(program, entry) if function and call_addr else None
-    if definition is None:
+    if function is None or call_addr is None or definition is None:
         return False
     HighFunctionDBUtil.writeOverride(function, call_addr, definition)
     return True

@@ -83,6 +83,16 @@ def test_a_file_that_is_not_a_pe_is_refused(tmp_path):
         fit.parse_pe_imports(str(tmp_path / "x.exe"))
 
 
+def test_an_import_table_leading_outside_the_sections_is_refused(tmp_path):
+    path = tmp_path / "game.exe"
+    write_pe(path)
+    image = bytearray(path.read_bytes())
+    struct.pack_into("<I", image, OPTIONAL_OFFSET + 96 + 8, 0x900000)
+    path.write_bytes(bytes(image))
+    with pytest.raises(ValueError, match = "import table points at 0x900000, outside every section"):
+        fit.parse_pe_imports(str(path))
+
+
 def stubs_of(tmp_path):
     write_pe(tmp_path / "game.exe")
     base, iat, data, r2f = fit.parse_pe_imports(str(tmp_path / "game.exe"))

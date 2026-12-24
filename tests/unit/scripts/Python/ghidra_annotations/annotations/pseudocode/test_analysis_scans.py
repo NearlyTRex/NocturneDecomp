@@ -440,7 +440,7 @@ def test_movsd_sites_are_sorted_into_fixable_and_not(tmp_path, logs):
     assert "    0x00408302  REP MOVSD (dynamic count)" in text and "    unknown count:        1 sites" in text
     no_artifacts_rep = text.split("NO ARTIFACTS")[-1]
     assert "    0x00409005  REP MOVSD 5 dwords" in no_artifacts_rep and "    0x0040900c  REP MOVSD 6 dwords" in no_artifacts_rep
-    # CRT is not game code; it used to be listed, the path test looked for src/crt/
+    # CRT is not game code, wherever its path puts it
     assert "realloc" not in text and "short" not in text
     assert logs[-1].endswith("(12 consecutive [2 fixable], 7 REP [2 fixable, 2 no-artifact, 1 too-large, 1 dynamic, 1 byval])")
 

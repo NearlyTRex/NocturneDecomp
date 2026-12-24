@@ -234,7 +234,7 @@ def apply_plan(dst, planned):
             write_prototype(dst, sf, tf, types)
         except Exception as e:
             ok = False
-            problems.append((addr, sf.getCallingConventionName(), str(e).split("\n")[0][:70]))
+            problems.append((addr, sf.getCallingConventionName(), str(e).split("\n", maxsplit=1)[0][:70]))
         dst.endTransaction(tx, ok)
         if ok:
             done += 1
@@ -273,11 +273,11 @@ def main(argv=None):
     ap.add_argument("--apply", action="store_true")
     args = ap.parse_args(argv)
 
-    with open(args.mapping) as fh:
+    with open(args.mapping, encoding="utf-8") as fh:
         mapping = json.load(fh)
     interior = set()
     if args.crt_wall:
-        with open(args.crt_wall) as fh:
+        with open(args.crt_wall, encoding="utf-8") as fh:
             interior = {a.lower() for a in json.load(fh).get("crt_interior", [])}
     wanted = eligible_pairs(mapping, args.min_confidence, interior, args.trust_measured_signature,
                             args.trust_structural_signature)

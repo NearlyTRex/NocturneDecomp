@@ -148,6 +148,8 @@ def test_without_xxhash_it_says_how_to_get_it(tmp_path, monkeypatch):
     module = importlib.reload(catalog_release)
     try:
         assert module.xxhash is None
+        with pytest.raises(RuntimeError, match = "pip install xxhash"):
+            module.hash_file("game.pod")
         with pytest.raises(SystemExit, match = "pip install xxhash"):
             module.main([*RELEASE, str(tmp_path)])
     finally:

@@ -58,6 +58,7 @@ import os
 import re
 import sys
 from collections import Counter
+from typing import Any
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sibling_match as sm
@@ -83,12 +84,12 @@ def load_skip(path):
     exemption to one, which the four known link-order exceptions need: they are
     ordinary TUs whose contiguity must still be enforced.
     """
-    out = {c: set() for c in CHECKS}
+    out: dict[str, Any] = {c: set() for c in CHECKS}
     out["all"] = set()
     out["appended"] = {}
     if not os.path.exists(path):
         return out
-    with open(path) as fh:
+    with open(path, encoding="utf-8") as fh:
         for n, line in enumerate(fh, 1):
             line = line.split("#", 1)[0].strip()
             if not line:
@@ -145,7 +146,7 @@ def path_literal(program, tu):
         if not fn.endswith(".asm"):
             continue
         try:
-            with open(os.path.join(d, fn), errors="ignore") as fh:
+            with open(os.path.join(d, fn), errors="ignore", encoding="utf-8") as fh:
                 m = pat.search(fh.read())
         except OSError:
             continue

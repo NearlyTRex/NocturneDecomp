@@ -305,7 +305,7 @@ def write_rewrite_report(reports_dir):
             lines.append('  - After:  `%s`' % r['new'])
         lines.append('')
 
-    with open(out_path, 'w') as f:
+    with open(out_path, 'w', encoding='utf-8') as f:
         f.write('\n'.join(lines))
     log_info('Adjacency-sentinel: wrote %d rewrites to %s' % (len(rewrites), out_path))
     return out_path

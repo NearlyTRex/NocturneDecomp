@@ -82,7 +82,7 @@ def test_switch_tables_are_keyed_by_the_switch_and_skip_missing_addresses(tmp_pa
     path = tmp_path / "switch_tables.json"
     path.write_text(json.dumps({"switch_tables": [
         {"switch_addr": "0x40EA67", "targets": [{"addr": "0x40EA6E"}, {"addr": "40ea88"}, {}]},
-        # A missing address used to be zero-filled into '00000000'
+        # A missing address is not zero-filled into '00000000'
         {"targets": [{"addr": "401000"}]},
         {"switch_addr": "401100", "targets": [{}]},
         {"switch_addr": "401200"},
@@ -295,8 +295,7 @@ def test_a_block_after_the_first_return_counts_its_own_pushes():
 
 
 def test_a_block_carries_its_pushes_after_a_frame_reset():
-    # The block's exit used to be the reset's value alone, dropping the PUSH
-    # after it: -4 against the other path's -8 made the POP a conflict
+    # The block's exit is the reset's -4 and the PUSH after it: the other path's -8, so the POP is no conflict
     esp = track("00401000 PUSH EBP", "00401001 MOV EBP, ESP", "00401003 SUB ESP, 0x10",
                 "00401006 JZ 0x00401010",
                 "00401008 MOV ESP, EBP", "0040100a PUSH EAX", "0040100b JMP 0x00401020",

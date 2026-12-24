@@ -55,10 +55,6 @@ def test_text_is_made_ascii_safe(text, preserve, out):
     assert st.sanitize_string(text, preserve_newlines = preserve) == out
 
 
-def pointer_bytes(*values):
-    return [b for v in values for b in v.to_bytes(4, "little")]
-
-
 def string_program():
     """A program with defined strings at 0x1000 and 0x1010, and memory holding a
     terminated string at 0x2000, one with a control byte at 0x2010, one running
@@ -73,24 +69,11 @@ def string_program():
     return prog
 
 
-def test_a_pointer_array_takes_its_strings_from_the_map_the_data_or_memory():
-    prog = string_program()
-    raw = pointer_bytes(0x5000, 0, 0x1000, 0x2000, 0x2010, 0x2020, 0x3000, 0x6000, 0x4000, 0x1020)
-    out = st.format_char_array_as_c_strings(prog, raw, "char*[10]", {"00005000": "mapped"})
-    assert out == ('{\n    "mapped", nullptr, "hello\\n", "raw",\n'
-                   '    (char*)0x00002010, (char*)0x00002020, (char*)0x00003000, (char*)0x00006000,\n'
-                   '    (char*)0x00004000, (char*)0x00001020\n}')
-
-
-def test_a_pointer_array_with_too_few_strings_is_left_to_the_caller():
-    prog = string_program()
-    assert st.format_char_array_as_c_strings(prog, pointer_bytes(0x1000, 0x6000, 0x6000, 0x6000), "char*[4]") is None
-    assert st.format_char_array_as_c_strings(prog, pointer_bytes(0x1000, 0), "char*[2]") == '{"hello\\n", nullptr}'
-
-
-@pytest.mark.parametrize("raw, type_name", [([], "char*[1]"), ([1, 2], "char*[1]"), (pointer_bytes(0x1000), "char*")])
-def test_a_pointer_array_needs_a_pointer_and_an_array_type(raw, type_name):
-    assert st.format_char_array_as_c_strings(string_program(), raw, type_name) is None
+@pytest.mark.parametrize("address, text", [
+    (0x2000, "raw"), (0x2010, None), (0x2020, None), (0x3000, None), (0x6000, None), (0x4000, None),
+])
+def test_memory_holds_a_string_when_it_is_terminated_and_printable(address, text):
+    assert st._memory_c_string(string_program(), address) == text
 
 
 def test_unreadable_memory_is_no_string(monkeypatch):
@@ -99,7 +82,7 @@ def test_unreadable_memory_is_no_string(monkeypatch):
     def unreadable(_address):
         raise MemoryAccessException("uninitialized")
     monkeypatch.setattr(prog.memory, "getByte", unreadable)
-    assert st.format_char_array_as_c_strings(prog, pointer_bytes(0x2000), "char*[1]") is None
+    assert st._memory_c_string(prog, 0x2000) is None
 
 
 @pytest.mark.parametrize("value, out", [

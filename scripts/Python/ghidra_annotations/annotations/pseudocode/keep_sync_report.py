@@ -8,8 +8,9 @@
 # command-line script with no dependency on this package, and the report and the
 # command line can never disagree.
 
-import importlib.util
 import os
+
+from module_loading import load_module
 
 from ghidra_annotations.util.log import log_info, log_warning
 
@@ -23,10 +24,7 @@ _CHECKER_PATH = os.path.join(_SCRIPTS_DIR, "check_keep_signatures.py")
 
 
 def _load_checker():
-    spec = importlib.util.spec_from_file_location("check_keep_signatures", _CHECKER_PATH)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+    return load_module("check_keep_signatures", _CHECKER_PATH)
 
 
 def generate_keep_sync_report(pseudocode_src_dir, reports_dir):
@@ -40,7 +38,7 @@ def generate_keep_sync_report(pseudocode_src_dir, reports_dir):
     report = checker.format_report(results, keeps_seen, relative_to=pseudocode_src_dir)
 
     report_path = os.path.join(reports_dir, REPORT_NAME)
-    with open(report_path, "w") as f:
+    with open(report_path, "w", encoding="utf-8") as f:
         f.write("# .keep files out of step with the export beside them.\n")
         f.write("# Regenerated on every export; re-check by hand with\n")
         f.write("#   python3 scripts/Python/check_keep_signatures.py\n\n")

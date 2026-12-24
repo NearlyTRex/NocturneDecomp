@@ -278,7 +278,7 @@ def write_report(out_path, program_name, rows, warnings, applied, sample=25):
         lines.extend("  " + w for w in warnings)
         lines.append("")
 
-    with open(out_path, "w") as fh:
+    with open(out_path, "w", encoding="utf-8") as fh:
         fh.write("\n".join(lines) + "\n")
     return counts
 

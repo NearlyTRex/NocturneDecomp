@@ -305,7 +305,7 @@ def main(argv=None):
                         help="list the method pairs that contributed")
     args = parser.parse_args(argv)
 
-    with open(args.mapping) as handle:
+    with open(args.mapping, encoding="utf-8") as handle:
         mapping = json.load(handle)
 
     from_sizes = load_type_info_sizes(args.from_program)

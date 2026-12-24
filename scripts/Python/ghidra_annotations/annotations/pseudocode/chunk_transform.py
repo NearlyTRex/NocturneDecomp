@@ -104,12 +104,11 @@ class VarInfo:
         ptr = self.pointer.strip()
         if self.type_name is None or self.array_dim:
             return '    auto &%s = %s->%s;' % (self.name, ctx_name, self.name)
-        elif ptr:
+        if ptr:
             return '    %s %s&%s = %s->%s;' % (
                 self.type_name, ptr, self.name, ctx_name, self.name)
-        else:
-            return '    %s &%s = %s->%s;' % (
-                self.type_name, self.name, ctx_name, self.name)
+        return '    %s &%s = %s->%s;' % (
+            self.type_name, self.name, ctx_name, self.name)
 
     def as_param_field(self):
         """Struct field pointing at the parameter, so every chunk shares it."""
@@ -790,7 +789,7 @@ def preload_chunked_flags(src_dir):
             if filename.endswith('.json'):
                 json_path = os.path.join(root, filename)
                 try:
-                    with open(json_path, 'r') as f:
+                    with open(json_path, 'r', encoding='utf-8') as f:
                         data = json.load(f)
                 except (OSError, ValueError):
                     continue

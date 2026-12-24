@@ -560,7 +560,7 @@ def build_function_definition(currentProgram, record):
         return None
     func_def = FunctionDefinitionDataType(category_of(record), record["name"])
     func_def.setReturnType(return_type)
-    func_def.setArguments([ParameterDefinitionImpl(name, t, comment) for name, t, comment in params])
+    func_def.setArguments(*[ParameterDefinitionImpl(name, t, comment) for name, t, comment in params])
     func_def.setVarArgs(bool(record.get("has_var_args")))
     try:
         func_def.setCallingConvention(record["calling_convention"])

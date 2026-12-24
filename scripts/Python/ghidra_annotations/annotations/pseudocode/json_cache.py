@@ -41,7 +41,7 @@ from ghidra_annotations.util.log import log_info, log_warning
 class JsonCacheManager:
     """Generic JSON file cache manager with preload/load/set operations."""
 
-    def __init__(self, cache_name, json_key=None, default_factory=list, type_check=None):
+    def __init__(self, cache_name, json_key=None, default_factory: type = list, type_check: type | None = None):
         """Initialize the cache manager.
 
         Args:
@@ -65,7 +65,7 @@ class JsonCacheManager:
         """The data under key (the whole file when key is None) if it has the
         checked type, else None. An unreadable file is warned about."""
         try:
-            with open(json_path, 'r') as f:
+            with open(json_path, 'r', encoding='utf-8') as f:
                 data = json.load(f)
         except (OSError, ValueError) as e:
             log_warning("Could not read %s from %s: %s" % (self.cache_name, json_path, e))

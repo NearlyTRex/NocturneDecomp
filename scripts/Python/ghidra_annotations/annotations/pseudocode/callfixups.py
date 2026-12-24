@@ -129,7 +129,7 @@ def generate_callfixups_file(pseudocode_dir):
 
     # Write the callfixups file as a top-level array. A failure is not caught: the
     # cleanup has already deleted the old file, so this copy is the only one left.
-    with open(callfixups_path, 'w') as f:
+    with open(callfixups_path, 'w', encoding='utf-8') as f:
         json.dump(callfixups, f, indent=2)
         f.write("\n")
     log_info("Generated %s with %d callfixups" % (callfixups_path, len(callfixups)))
@@ -148,7 +148,7 @@ def load_callfixups_json(json_path):
     if not json_path or not os.path.exists(json_path):
         return []
     try:
-        with open(json_path, 'r') as f:
+        with open(json_path, 'r', encoding='utf-8') as f:
             data = json.load(f)
     except (OSError, ValueError) as e:
         log_warning("Could not read callfixups from %s: %s" % (json_path, e))

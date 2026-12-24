@@ -22,7 +22,7 @@ ANNOTATIONS = os.path.join(REPO, "annotations")
 
 def build_layouts(program):
     path = os.path.join(ANNOTATIONS, program, "data_types", "data_types.json")
-    with open(path) as handle:
+    with open(path, encoding="utf-8") as handle:
         data = json.load(handle)
 
     layouts = {}
@@ -48,7 +48,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
 
     layouts = build_layouts(args.program)
-    with open(args.out, "w") as handle:
+    with open(args.out, "w", encoding="utf-8") as handle:
         json.dump(layouts, handle, indent=1)
     fields = sum(len(v["components"]) for v in layouts.values())
     print("wrote %s (%d types, %d fields)" % (args.out, len(layouts), fields))

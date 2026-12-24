@@ -139,7 +139,7 @@ def rel(path):
 
 
 def read_toggles():
-    with open(HEADER) as f:
+    with open(HEADER, encoding="utf-8") as f:
         text = f.read()
     toggles = {name: int(val) for name, val in TOGGLE_RE.findall(text)}
     return text, toggles
@@ -170,7 +170,7 @@ def load_skips():
     skips = {'nested': set(), 'ungated': set()}
     if not os.path.exists(SKIP):
         return skips
-    with open(SKIP) as f:
+    with open(SKIP, encoding="utf-8") as f:
         for lineno, line in enumerate(f, 1):
             line = line.split('#', 1)[0].strip()
             if not line:
@@ -200,7 +200,7 @@ def scan_tree(toggles):
         if os.path.commonpath([os.path.abspath(path), CONFIG_DIR]) == CONFIG_DIR:
             continue
         try:
-            with open(path, errors='replace') as f:
+            with open(path, errors='replace', encoding='utf-8') as f:
                 code = strip_comments(f.read())
         except OSError as exc:
             print(f'  ! cannot read {rel(path)}: {exc}', file=sys.stderr)
@@ -269,7 +269,7 @@ def toggle_count_claim():
     """The "N toggles." docs/authenticity-flags.md opens its list with, or None."""
     if not os.path.exists(DOC):
         return None
-    with open(DOC) as f:
+    with open(DOC, encoding="utf-8") as f:
         found = re.search(r'^(\d+) toggles\.', f.read(), re.M)
     return int(found.group(1)) if found else None
 
@@ -280,7 +280,7 @@ def vanilla_claims():
     when the doc or its vanilla lines are missing."""
     if not os.path.exists(RELEASING):
         return None
-    with open(RELEASING) as f:
+    with open(RELEASING, encoding="utf-8") as f:
         text = f.read()
     count = re.search(r'^-- vanilla: (\d+) toggles set to the shipped behaviour', text, re.M)
     host = re.search(r'^-- vanilla: (\d+) left at their defaults \(host\):(.*?)^```', text,
@@ -313,8 +313,8 @@ def doc_flags():
     `START` or `RAISE` being flagged in a sentence.
     """
     if not os.path.exists(DOC):
-        return None, None
-    with open(DOC) as f:
+        return None, set()
+    with open(DOC, encoding="utf-8") as f:
         lines = f.read().split('\n')
     named, claimed = set(), set()
     for line in lines:

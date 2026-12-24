@@ -49,19 +49,18 @@ def is_likely_function_prologue(currentProgram, instruction):
         if mnemonic == "push":
             if instruction.getNumOperands() > 0:
                 op = instruction.getDefaultOperandRepresentation(0).lower()
-                if "bp" in op or "ebp" in op or "rbp" in op:
+                if "bp" in op:
                     return True
         elif mnemonic == "mov":
             if instruction.getNumOperands() >= 2:
                 op1 = instruction.getDefaultOperandRepresentation(0).lower()
                 op2 = instruction.getDefaultOperandRepresentation(1).lower()
-                if (("bp" in op1 or "ebp" in op1 or "rbp" in op1) and
-                    ("sp" in op2 or "esp" in op2 or "rsp" in op2)):
+                if "bp" in op1 and "sp" in op2:
                     return True
         elif mnemonic == "sub":
             if instruction.getNumOperands() >= 2:
                 op1 = instruction.getDefaultOperandRepresentation(0).lower()
-                if "sp" in op1 or "esp" in op1 or "rsp" in op1:
+                if "sp" in op1:
                     return True
         else:
             # enter

@@ -57,6 +57,8 @@ import json
 import os
 import sys
 
+import command_line
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import apply_sibling_annotations as asa  # noqa: E402  (after the path it needs)
 
@@ -163,7 +165,7 @@ def find_component(dtm, struct_name, offset):
     component = structs[0].getComponentAt(offset)
     if component is None or component.getOffset() != offset:
         return None, None, "no field starts there"
-    return structs[0], component, None
+    return structs[0], component, ""
 
 
 # A type's name as written in a spec or by Ghidra, spaces aside ("CThing *" is "CThing*")
@@ -214,7 +216,7 @@ def check_absent(dtm, names):
 def single(dtm, name, wanted_class, kind):
     hits = [dt for dt in find_named(dtm, name, wanted_class) if ".conflict" not in dt.getName()]
     if len(hits) == 1:
-        return hits[0], None
+        return hits[0], ""
     return None, f"{kind} {name}: {'missing' if not hits else f'{len(hits)} of them'}"
 
 
@@ -275,7 +277,7 @@ def check_funcdefs(dtm, funcdefs, apply, cache):
             found = dtm.addDataType(FunctionDefinitionDataType(category(want.get("category")), name),
                                     DataTypeConflictHandler.DEFAULT_HANDLER)
         found.setReturnType(types[0])
-        found.setArguments([ParameterDefinitionImpl(n, dt, None) for (_, n), dt in zip(want_params, types[1:])])
+        found.setArguments(*[ParameterDefinitionImpl(n, dt, None) for (_, n), dt in zip(want_params, types[1:])])
         try:
             if want_conv:
                 found.setCallingConvention(want_conv)
@@ -297,8 +299,8 @@ def layout_diff(struct, size, fields):
     diffs = [] if struct.getLength() == size else [f"size {struct.getLength():#x}, want {size:#x}"]
     for offset in sorted(set(have) | set(want)):
         if have.get(offset) != want.get(offset):
-            shown = lambda pair: " ".join(pair) if pair else "nothing"  # noqa: E731
-            diffs.append(f"{offset:#x} {shown(have.get(offset))}, want {shown(want.get(offset))}")
+            found, wanted = (" ".join(pair) if pair else "nothing" for pair in (have.get(offset), want.get(offset)))
+            diffs.append(f"{offset:#x} {found}, want {wanted}")
     return diffs
 
 
@@ -349,7 +351,7 @@ def check_cleared(dtm, rows, apply):
         struct, component, why = find_component(dtm, struct_name, int(offset_text, 16))
         if why == "no field starts there" or (component is not None and component.getFieldName() != field_name):
             continue
-        if why:
+        if struct is None or component is None:
             problems.append(f"{where}: {why}")
             continue
         if apply:
@@ -397,7 +399,7 @@ def check_fields(dtm, fields, apply, cache=None):
     for struct_name, offset_text, want_type, field_name in fields:
         where = f"field {struct_name}+{offset_text}"
         struct, component, why = find_component(dtm, struct_name, int(offset_text, 16))
-        if why:
+        if struct is None or component is None:
             problems.append(f"{where}: {why}")
             continue
         have_type = component.getDataType().getName()
@@ -478,7 +480,7 @@ def run(program, spec, program_name, apply):
 
 
 def main():
-    parser = argparse.ArgumentParser(description = __doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description = command_line.summary(__doc__))
     parser.add_argument("project_dir")
     parser.add_argument("project_name")
     parser.add_argument("program")

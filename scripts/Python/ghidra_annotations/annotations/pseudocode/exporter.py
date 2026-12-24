@@ -8,8 +8,9 @@ import os
 import json
 import re
 import time
-from java.util import ArrayList
 from concurrent.futures import ThreadPoolExecutor, as_completed
+
+from java.util import ArrayList
 from ghidra.app.decompiler import DecompileCallback
 from ghidra.program.model.pcode import HighFunction
 from ghidra_annotations.util import make_dirs
@@ -117,9 +118,9 @@ OMIT_SUSPECT_TYPES = {
     'stack_align_anchor', 'lea_esp_stack_addr',
     'unnamed_local',
     'decompiler_intrinsic',
-    # Classification tags for functions we're not reversing. The suspect is
-    # descriptive ("this is CRT / math / CPU-detect code, expect quirky asm")
-    # rather than actionable, so it just inflates suspect_count without
+    # Classification tags for functions we're not reversing. The suspect
+    # only says what a function is (CRT, math, CPU detection; expect quirky asm)
+    # and points at nothing to do, so it just inflates suspect_count without
     # pointing at any fix.
     'special_entry_point', 'special_math_intrinsic',
     'special_crt_function', 'special_cpu_detection',
@@ -169,15 +170,14 @@ class PhaseTimer:
         """Format duration in human-readable form."""
         if seconds < 60:
             return "%.2fs" % seconds
-        elif seconds < 3600:
+        if seconds < 3600:
             mins = int(seconds // 60)
             secs = seconds % 60
             return "%dm %.1fs" % (mins, secs)
-        else:
-            hours = int(seconds // 3600)
-            mins = int((seconds % 3600) // 60)
-            secs = seconds % 60
-            return "%dh %dm %.1fs" % (hours, mins, secs)
+        hours = int(seconds // 3600)
+        mins = int((seconds % 3600) // 60)
+        secs = seconds % 60
+        return "%dh %dm %.1fs" % (hours, mins, secs)
 
     def log_summary(self):
         """Log a summary of all phase timings."""
@@ -226,7 +226,7 @@ def register_pcode_overrides(src_dir):
 
     # Find json file
     override_count = 0
-    for root, dirs, files in os.walk(src_dir):
+    for root, _dirs, files in os.walk(src_dir):
         for filename in files:
             if not filename.endswith('.json'):
                 continue
@@ -236,7 +236,7 @@ def register_pcode_overrides(src_dir):
             try:
 
                 # Get overrides
-                with open(filepath, 'r') as f:
+                with open(filepath, 'r', encoding='utf-8') as f:
                     data = json.load(f)
                 overrides = data.get('pcode_overrides')
                 if not overrides or not isinstance(overrides, dict):
@@ -605,7 +605,7 @@ def process_python_only(result, pseudocode_src_dir, constants_map,
 
     if keep_path:
         try:
-            with open(keep_path, 'r') as kf:
+            with open(keep_path, 'r', encoding='utf-8') as kf:
                 keep_source = kf.read()
             content_suspects_keep = detect_content_suspects(
                 keep_source,
@@ -659,8 +659,8 @@ def process_python_only(result, pseudocode_src_dir, constants_map,
             # Keys the keep still carries (unresolved) — capped at cpp count
             # so we don't classify a keep-introduced duplicate as unresolved.
             unresolved_keep_keys = {
-                k: min(cpp_counts[k], keep_counts.get(k, 0))
-                for k in cpp_counts
+                k: min(count, keep_counts.get(k, 0))
+                for k, count in cpp_counts.items()
             }
             # Identity set: the tracked-cpp suspect dicts were appended to
             # `suspects` (content first, then cave-copy). Using id() avoids
@@ -686,8 +686,8 @@ def process_python_only(result, pseudocode_src_dir, constants_map,
             # Any suspect the keep introduced (types/matches not in cpp) is
             # added back into `suspects` so the report doesn't hide it.
             keep_introduced_keys = {
-                k: keep_counts[k] - cpp_counts.get(k, 0)
-                for k in keep_counts if keep_counts[k] > cpp_counts.get(k, 0)
+                k: count - cpp_counts.get(k, 0)
+                for k, count in keep_counts.items() if count > cpp_counts.get(k, 0)
             }
             if keep_introduced_keys:
                 for s in tracked_keep:
@@ -818,8 +818,8 @@ def process_python_only(result, pseudocode_src_dir, constants_map,
                 len(_COUNTDOWN_FOR_RE.findall(decompiled_code))
                 - len(_COUNTDOWN_FOR_RE.findall(keep_source)))
             # Don't double-credit: the source-side credit above already
-            # covers (cpp_loop_memcpy_count - keep_loop_memcpy_count)
-            # countdown loops the detector pattern-matched. Only add the
+            # covers the countdown loops the detector pattern-matched, the
+            # difference of the two loop memcpy counts. Only add the
             # difference for loops the source detector missed.
             added_memcpys += max(
                 0,
@@ -1162,7 +1162,7 @@ def export_pseudocode(currentProgram, path, strict=False, deep_analysis=False,
     func_conventions = None
     if os.path.exists(func_conventions_path):
         try:
-            with open(func_conventions_path, 'r') as f:
+            with open(func_conventions_path, 'r', encoding='utf-8') as f:
                 func_conventions = json.load(f)
             log_info("Loaded function conventions: %d function definitions" % len(func_conventions))
         except Exception as e:
@@ -1427,7 +1427,7 @@ def export_pseudocode(currentProgram, path, strict=False, deep_analysis=False,
             globals_cpp_content = generate_globals_cpp_file(global_ranges[range_key], range_key)
             globals_cpp_path = os.path.join(globals_src_dir, range_filename)
             try:
-                with open(globals_cpp_path, 'w') as f:
+                with open(globals_cpp_path, 'w', encoding='utf-8') as f:
                     f.write(globals_cpp_content + "\n")
                 log_info("Created globals cpp file: %s with %d globals" % (range_filename, len(global_ranges[range_key])))
             except Exception as e:
@@ -1579,7 +1579,7 @@ def export_pseudocode(currentProgram, path, strict=False, deep_analysis=False,
         make_dirs(reports_dir)
         # Write decompilation error report
         error_report_path = os.path.join(reports_dir, "decompilation_errors.txt")
-        with open(error_report_path, 'w') as f:
+        with open(error_report_path, 'w', encoding='utf-8') as f:
             f.write("=" * 80 + "\n")
             f.write("DECOMPILATION ERROR REPORT\n")
             f.write("=" * 80 + "\n\n")
@@ -1629,7 +1629,7 @@ def export_pseudocode(currentProgram, path, strict=False, deep_analysis=False,
     log_info("TOP 20 SLOWEST FUNCTIONS")
     log_info("=" * 65)
     slowest = sorted(function_timings, key=lambda x: x[2], reverse=True)[:20]
-    for name, addr, total, decomp, asm, trans, out in slowest:
+    for name, _addr, total, decomp, asm, _trans, _out in slowest:
         display_name = name if len(name) <= 45 else name[:42] + "..."
         log_info("  %6.2fs  %-45s (decomp: %.2fs, asm: %.2fs)" % (
             total, display_name, decomp, asm))
@@ -1685,35 +1685,11 @@ def export_pseudocode(currentProgram, path, strict=False, deep_analysis=False,
     if static_analysis:
         timer.start_phase("Static analysis")
         log_info("Running static analysis...")
-        # Static analysis is far more memory-hungry than decompilation/compilation:
-        # each worker runs clang-tidy + clang-analyzer + cppcheck, every invocation
-        # re-parsing the ~6MB header tree (hundreds of MB resident). Reusing the
-        # decompile thread count (12) OOM-killed the process on smaller machines, so
-        # cap concurrency by available RAM (~1.5GB budget per worker). Override with
-        # NOCTURNE_SA_THREADS=<n>.
-        sa_threads = num_threads
-        # sa_env = os.environ.get('NOCTURNE_SA_THREADS')
-        # if sa_env and sa_env.isdigit() and int(sa_env) > 0:
-        #     sa_threads = min(num_threads, int(sa_env))
-        # else:
-        #     try:
-        #         avail_kb = 0
-        #         with open('/proc/meminfo') as mf:
-        #             for line in mf:
-        #                 if line.startswith('MemAvailable:'):
-        #                     avail_kb = int(line.split()[1])
-        #                     break
-        #         if avail_kb:
-        #             mem_cap = max(1, int(avail_kb / 1024 / 1024 / 1.5))  # ~1.5GB/worker
-        #             sa_threads = min(num_threads, mem_cap)
-        #     except Exception:
-        #         pass  # fall back to num_threads if memory probing fails
-        # if sa_threads != num_threads:
-        #     log_info("Static analysis: capping to %d threads (from %d) to limit memory use" % (
-        #         sa_threads, num_threads))
+        # Far more memory-hungry than decompilation: each worker runs clang-tidy,
+        # clang-analyzer and cppcheck, every one re-parsing the ~6MB header tree.
         sa_result = run_static_analysis_after_export(
             pseudocode_dir,
-            num_threads=sa_threads,
+            num_threads=num_threads,
             reports_dir=reports_dir,
             repo_dir=repo_dir,
             deep=deep_analysis

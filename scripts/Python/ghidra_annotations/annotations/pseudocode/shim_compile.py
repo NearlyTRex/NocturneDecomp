@@ -45,7 +45,7 @@ def get_sdl2_flags():
         try:
             result = subprocess.run(
                 ['pkg-config', '--exists', optional],
-                capture_output=True, timeout=5
+                capture_output=True, timeout=5, check=False
             )
             if result.returncode == 0:
                 packages.append(optional)
@@ -56,7 +56,7 @@ def get_sdl2_flags():
     try:
         result = subprocess.run(
             ['pkg-config', '--cflags'] + packages,
-            capture_output=True, text=True, timeout=5
+            capture_output=True, text=True, timeout=5, check=False
         )
         if result.returncode == 0:
             return result.stdout.strip().split()
@@ -69,7 +69,7 @@ def get_sdl2_flags():
         ['pkg-config', '--cflags', 'sdl2'],
     ]:
         try:
-            result = subprocess.run(cmd, capture_output=True, text=True, timeout=5)
+            result = subprocess.run(cmd, capture_output=True, text=True, timeout=5, check=False)
             if result.returncode == 0:
                 return result.stdout.strip().split()
         except (FileNotFoundError, subprocess.TimeoutExpired):
@@ -95,7 +95,7 @@ def get_xxhash_flags(repo_dir):
     try:
         result = subprocess.run(
             ['pkg-config', '--cflags', 'libxxhash'],
-            capture_output=True, text=True, timeout=5
+            capture_output=True, text=True, timeout=5, check=False
         )
         if result.returncode == 0:
             return inline + result.stdout.strip().split()
@@ -165,12 +165,11 @@ def compile_shim_file(src_path, include_dir, compiler, extra_flags, shims_dir):
             cmd,
             capture_output=True,
             text=True,
-            timeout=60
+            timeout=60, check=False
         )
         if result.returncode == 0:
             return (True, None)
-        else:
-            return (False, result.stderr.strip())
+        return (False, result.stderr.strip())
     except subprocess.TimeoutExpired:
         return (False, "Compilation timed out")
     except FileNotFoundError:
@@ -254,7 +253,7 @@ def verify_shims_after_export(pseudocode_dir, compiler=DEFAULT_COMPILER,
 
     # Check if compiler is available
     try:
-        result = subprocess.run([compiler, '--version'], capture_output=True, timeout=5)
+        result = subprocess.run([compiler, '--version'], capture_output=True, timeout=5, check=False)
         if result.returncode != 0:
             log_info("Shim verification: compiler '%s' not available, skipping" % compiler)
             return True
@@ -292,7 +291,7 @@ def verify_shims_after_export(pseudocode_dir, compiler=DEFAULT_COMPILER,
         report_path = os.path.join(reports_dir, "shim_compilation.txt")
         shims_dir_display = make_path_relative(shims_dir, repo_dir)
         include_dir_display = make_path_relative(include_dir, repo_dir)
-        with open(report_path, 'w') as f:
+        with open(report_path, 'w', encoding='utf-8') as f:
             f.write("=" * 80 + "\n")
             f.write("SHIM COMPILATION REPORT\n")
             f.write("=" * 80 + "\n\n")

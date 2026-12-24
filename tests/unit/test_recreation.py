@@ -74,7 +74,7 @@ def test_help_prints_the_header_comment(tmp_path, shell_traced_env, flag):
     lines = result.stdout.splitlines()
     assert (result.returncode, calls) == (0, [])
     assert lines[0].startswith("recreation.sh — build and run")
-    assert lines[-1] == "Fix formats the tree and writes the itinerary afresh."
+    assert lines[-1] == "gtest filter names, all of them without one."
 
 
 ALL_GATES = ["cmake --preset coverage", "cmake --build --preset coverage --target coverage",

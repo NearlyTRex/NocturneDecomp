@@ -164,7 +164,7 @@ class DecompileResult:
 
     def __init__(self):
         self.success = False
-        self.error = None
+        self.error: str | None = None
         self.func = None
         self.func_name = ""
         self.func_addr = ""
@@ -177,7 +177,7 @@ class DecompileResult:
         self.func_xrefs = []
         self.func_globals = []
         self.func_calls = []
-        self.stack_frame = None
+        self.stack_frame: dict | None = None
         self.stack_patterns_raw = []
         self.param_estimates = None
         self.vtable_info = None
@@ -187,7 +187,7 @@ class DecompileResult:
         self.metadata_time = 0.0
         self.pcode_time = 0.0
         self.processed = None
-        self.process_error = None
+        self.process_error: str | None = None
         self.process_time = 0.0
 
 

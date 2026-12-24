@@ -67,7 +67,7 @@ def _records(program, kind):
     """The dict records of annotations/<program>/<kind>/*.json. The directory's
     `<kind>_buckets.json` sharding index is a dict, not records, and is skipped."""
     for path in glob.glob(os.path.join(REPO_ROOT, "annotations", program, kind, "*.json")):
-        with open(path) as fh:
+        with open(path, encoding="utf-8") as fh:
             recs = json.load(fh)
         if isinstance(recs, list):
             yield from (r for r in recs if isinstance(r, dict))
@@ -101,7 +101,7 @@ lcs_anchors = sm.lcs_anchors
 
 
 def analyse(mapping_path, min_anchors, source_program, target_program):
-    with open(mapping_path) as fh:
+    with open(mapping_path, encoding="utf-8") as fh:
         mapping = json.load(fh)
     a2b = {p["a"].lower(): p["b"].lower() for p in mapping["pairs"]}
     b2a = {v: k for k, v in a2b.items()}
@@ -361,7 +361,7 @@ def apply(program, r, labels, types):
                     st.createLabel(addr, tp["a_label"], SourceType.USER_DEFINED)
                     done += 1
                 except Exception as e:
-                    failures.append((tp["b"], tp["a_label"], str(e).split("\n")[0][:70]))
+                    failures.append((tp["b"], tp["a_label"], str(e).split("\n", maxsplit=1)[0][:70]))
         if types:
             for tp in r["types"]:
                 dt, why = table_type(dtm, tp)
@@ -374,7 +374,7 @@ def apply(program, r, labels, types):
                     listing.createData(start, dt)
                     typed += 1
                 except Exception as e:
-                    skipped.append((tp["b"], tp["a_type"], str(e).split("\n")[0][:60]))
+                    skipped.append((tp["b"], tp["a_type"], str(e).split("\n", maxsplit=1)[0][:60]))
     except Exception as e:
         ok = False
         print("ERROR: %s" % e)
@@ -428,11 +428,11 @@ def main(argv=None):
     print_summary(r)
 
     if args.out_pairs:
-        with open(args.out_pairs, "w") as fh:
+        with open(args.out_pairs, "w", encoding="utf-8") as fh:
             json.dump({"from": args.from_program, "pairs": r["pairs"]}, fh, indent=1)
         print("\nwrote %s" % args.out_pairs)
     if args.out_labels:
-        with open(args.out_labels, "w") as fh:
+        with open(args.out_labels, "w", encoding="utf-8") as fh:
             json.dump(r["labels"], fh, indent=1)
         print("wrote %s" % args.out_labels)
 

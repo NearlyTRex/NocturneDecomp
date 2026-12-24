@@ -186,7 +186,7 @@ def write_report(out_path, program_name, missing, n_sites, conventions, file_lit
                             c["custom_storage"], c["source"]))
         lines.append("")
 
-    with open(out_path, "w") as fh:
+    with open(out_path, "w", encoding="utf-8") as fh:
         fh.write("\n".join(lines) + "\n")
 
 

@@ -180,7 +180,7 @@ def analyse(program, sibling="nocedit.exe"):
     image = sm.Image(program)
     table = max(wsi.find_init_tables(image), key=len)
     funcs = ["%08x" % fn for _, _, prio, fn in table if fn and prio == wsi.GAME_PRIORITY]
-    registrar, regs = wsi.registrations(image, funcs)
+    registrar, _regs = wsi.registrations(image, funcs)
     infos, root = class_infos(image, funcs, registrar)
     records = wti.scan_type_info(image)
     units = wsi.class_units(image, {})

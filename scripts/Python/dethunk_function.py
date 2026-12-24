@@ -395,6 +395,7 @@ def convert(program, info):
     """Patch, de-thunk, re-disassemble, restore. Returns (ok, message)."""
     from ghidra.app.cmd.disassemble import DisassembleCommand
     from ghidra.program.model.address import AddressSet
+    from ghidra.util.task import TaskMonitor
 
     entry_int = info["entry"]
     func = info["func"]
@@ -416,7 +417,7 @@ def convert(program, info):
 
     # 4. re-disassemble just the new body
     cmd = DisassembleCommand(entry, AddressSet(entry, body_hi), True)
-    cmd.applyTo(program)
+    cmd.applyTo(program, TaskMonitor.DUMMY)
 
     # 5. the body is now exactly CALL+RET
     func.setBody(AddressSet(entry, body_hi))
@@ -444,7 +445,7 @@ def record_patches(json_path, program_name, infos):
     a one-off whitespace diff, no content change. Use --no-record to skip, or
     --patches-file to keep a program's patches in a sidecar file.
     """
-    with open(json_path) as fh:
+    with open(json_path, encoding="utf-8") as fh:
         data = json.load(fh)
 
     group = None
@@ -485,7 +486,7 @@ def record_patches(json_path, program_name, infos):
         added += 1
 
     if added:
-        with open(json_path, "w") as fh:
+        with open(json_path, "w", encoding="utf-8") as fh:
             json.dump(data, fh, indent=4)
             fh.write("\n")
     return added
@@ -506,7 +507,7 @@ def write_report(out_path, program_name, infos, convertible, apply):
         lines.append("%08x  %-46s %s" % (
             i["entry"], i.get("name", "<none>")[:46],
             ("SKIP: %s" % i["skip"]) if i["skip"] else "convertible"))
-    with open(out_path, "w") as fh:
+    with open(out_path, "w", encoding="utf-8") as fh:
         fh.write("\n".join(lines) + "\n")
     print("\nReport written to: %s" % out_path)
 

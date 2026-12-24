@@ -25,6 +25,8 @@ import shutil
 import subprocess
 import sys
 
+import command_line
+
 REPO_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DEFAULT_EXE = os.path.join(REPO_DIR, "build", "exe-linux-x86_64", "run.sh")
 DEFAULT_DATA = os.path.join(REPO_DIR, "games", "nocturne")
@@ -217,7 +219,7 @@ def collect(out):
 
 
 def main(argv=None, runner=subprocess.run):
-    parser = argparse.ArgumentParser(description=__doc__.split("\n", maxsplit=1)[0])
+    parser = argparse.ArgumentParser(description=command_line.summary(__doc__))
     parser.add_argument("scene", nargs="?", help="the scene file")
     parser.add_argument("--runs", type=int, default=20)
     parser.add_argument("--first-seed", type=int, default=1)
