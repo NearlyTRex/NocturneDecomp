@@ -6,7 +6,6 @@ from watcom_type_info import LIBRARY_CLASSES, type_name as game_type_name
 
 class StructSizeMismatchError(Exception):
     """A Ghidra struct size disagrees with the Watcom RTTI instance_size."""
-    pass
 
 def normalize_class_name(class_name):
     typo_map = {
@@ -375,33 +374,33 @@ def resolve_ghidra_type_name(type_name, ghidra_struct_sizes, aliases):
 
 def extract_type_name_from_string(string_value):
 
-   # Not valid string
-   if not string_value:
-       return None
+    # Not valid string
+    if not string_value:
+        return None
 
-   # Check patterns
-   type_name = None
-   pattern1 = re.search(r'\$([A-Za-z_][A-Za-z0-9_:]*)\$\$', string_value)
-   if pattern1:
-       type_name = pattern1.group(1)
-   pattern2 = re.search(r'\$\$([A-Za-z_][A-Za-z0-9_:]*)\$\$', string_value)
-   if pattern2:
-       type_name = pattern2.group(1)
-   pattern3 = re.search(r'\$([A-Za-z_][A-Za-z0-9_:]*)\$', string_value)
-   if pattern3:
-       type_name = pattern3.group(1)
+    # Check patterns
+    type_name = None
+    pattern1 = re.search(r'\$([A-Za-z_][A-Za-z0-9_:]*)\$\$', string_value)
+    if pattern1:
+        type_name = pattern1.group(1)
+    pattern2 = re.search(r'\$\$([A-Za-z_][A-Za-z0-9_:]*)\$\$', string_value)
+    if pattern2:
+        type_name = pattern2.group(1)
+    pattern3 = re.search(r'\$([A-Za-z_][A-Za-z0-9_:]*)\$', string_value)
+    if pattern3:
+        type_name = pattern3.group(1)
 
-   # Filter out common false positives
-   if type_name:
-       false_positive_patterns = [
-           r'^\w+\.[A-Z]{2,4}$',  # File extensions pattern (word.EXT)
-           r'^(UNDO|SAVE|TEST|TMP|MOT|SYS|LOG|BAK|OLD|NEW)$',  # Common system tokens
-           r'^\d+$',  # Pure numbers
-       ]
-       for fp_pattern in false_positive_patterns:
-           if re.match(fp_pattern, type_name):
-               return None
-   return type_name
+    # Filter out common false positives
+    if type_name:
+        false_positive_patterns = [
+            r'^\w+\.[A-Z]{2,4}$',  # File extensions pattern (word.EXT)
+            r'^(UNDO|SAVE|TEST|TMP|MOT|SYS|LOG|BAK|OLD|NEW)$',  # Common system tokens
+            r'^\d+$',  # Pure numbers
+        ]
+        for fp_pattern in false_positive_patterns:
+            if re.match(fp_pattern, type_name):
+                return None
+    return type_name
 
 def find_class_method_references(string_value):
 
@@ -657,9 +656,8 @@ def export_type_info(currentProgram, path, strict = False, allow_size_mismatch =
                             collect_files_from_referencing_functions(currentProgram, referencing_functions))
 
     # Convert to lists
-    for class_name in methods_by_class:
-        for method_name in methods_by_class[class_name]:
-            method_entry = methods_by_class[class_name][method_name]
+    for methods in methods_by_class.values():
+        for method_entry in methods.values():
             method_entry_refs = method_entry["refs"]
             method_entry_refs["string"] = sorted(method_entry_refs["string"])
             method_entry_refs["function"] = sorted(method_entry_refs["function"])

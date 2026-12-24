@@ -15,6 +15,8 @@ import argparse
 import re
 import sys
 
+import command_line
+
 # The compressed saves' magic, and the older one loadGame still reads; the
 # stream starts after the fourth byte either way.
 MAGIC = b"EFD\0"
@@ -183,7 +185,7 @@ def parse(text):
         summary = reader()
         sections.append((name, first, lines.position, summary))
 
-    version = None
+    version = 0
 
     def header():
         nonlocal version
@@ -424,7 +426,7 @@ KNOWN_BLOCKS = {"Automap": _automap_body}
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__.split("\n", maxsplit=1)[0])
+    parser = argparse.ArgumentParser(description=command_line.summary(__doc__))
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--text", action="store_true", help="print the whole decompressed text")
     mode.add_argument("--check", action="store_true", help="only where a file departs")

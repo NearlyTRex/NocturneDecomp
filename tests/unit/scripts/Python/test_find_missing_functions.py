@@ -9,7 +9,7 @@ import pytest
 
 # Local imports
 from fake_pyghidra import FakePyghidra
-from ghidra_fake import Address, AddressSet, MemoryAccessException
+from ghidra_fake import Address, AddressOutOfBoundsException, AddressSet, MemoryAccessException
 from ghidra_program import Data, FlowType, Instruction, Memory, Program
 from repo_paths import SCRIPTS_DIR
 import find_missing_functions as fmf
@@ -46,7 +46,7 @@ class EdgeAddress(Address):
 
     def add(self, displacement):
         if displacement > 0 and self.offset >= self.last:
-            raise OverflowError("past the end of the address space")
+            raise AddressOutOfBoundsException("past the end of the address space")
         return EdgeAddress(self.offset + displacement, self.last)
 
 
@@ -131,7 +131,8 @@ class ConsoleTaskMonitor:
 
 @pytest.fixture(autouse = True)
 def ghidra(monkeypatch):
-    module(monkeypatch, "ghidra.program.model.address", AddressSet = AddressSet)
+    module(monkeypatch, "ghidra.program.model.address", AddressSet = AddressSet,
+           AddressOutOfBoundsException = AddressOutOfBoundsException)
     module(monkeypatch, "ghidra.program.model.listing", Data = Data)
     module(monkeypatch, "ghidra.app.util", PseudoDisassembler = Pseudo)
     module(monkeypatch, "ghidra.app.cmd.disassemble", DisassembleCommand = DisassembleCommand)
@@ -186,8 +187,6 @@ def test_a_code_unit_that_is_not_data_or_unknown_counts_as_defined(monkeypatch):
     program.getListing().add_data(BASE, None, length = 2, defined = False)
     module(monkeypatch, "ghidra.program.model.listing", Data = Instruction)
     assert not fmf.is_undefined(program, at(BASE))
-    monkeypatch.setitem(sys.modules, "ghidra.program.model.listing", None)
-    assert not fmf.is_undefined(program, at(BASE))
 
 
 # Stands in for an address whose predecessor Ghidra cannot form
@@ -196,7 +195,7 @@ class NoPredecessor:
         return 1
 
     def subtract(self, _n):
-        raise OverflowError("no address before this one")
+        raise AddressOutOfBoundsException("no address before this one")
 
 
 def test_the_boundary_is_the_one_byte_before():
@@ -348,33 +347,6 @@ def test_blocks_that_are_not_initialized_code_are_not_walked():
 
 # --- validation and scoring ---------------------------------------------------------------------
 
-def test_the_pseudo_disassembler_is_optional(monkeypatch):
-    program = program_with([0x00])
-    assert isinstance(fmf.make_pseudo(program), Pseudo)
-    monkeypatch.setitem(sys.modules, "ghidra.app.util", None)
-    assert fmf.make_pseudo(program) is None
-
-
-class OneArgPseudo:
-    def isValidSubroutine(self, addr):
-        return addr.getOffset() == BASE
-
-
-class BrokenPseudo:
-    def isValidSubroutine(self, *_args):
-        raise RuntimeError("cannot decode")
-
-
-def test_a_subroutine_is_valid_invalid_or_unknown():
-    program = applying(program_with([0x00]), valid = [BASE])
-    assert fmf.valid_subroutine(None, at(BASE)) is None
-    assert fmf.valid_subroutine(Pseudo(program), at(BASE)) is True
-    assert fmf.valid_subroutine(Pseudo(program), at(BASE + 1)) is False
-    assert fmf.valid_subroutine(OneArgPseudo(), at(BASE)) is True
-    assert fmf.valid_subroutine(OneArgPseudo(), at(BASE + 1)) is False
-    assert fmf.valid_subroutine(BrokenPseudo(), at(BASE)) is None
-
-
 @pytest.mark.parametrize("method, valid, confidence", [
     ("CALL_TARGET", True, "VERY_HIGH"), ("CALL_TARGET", None, "HIGH"),
     ("GAP_AFTER_PADDING", True, "HIGH"), ("GAP_AFTER_PADDING", False, "LOW"),
@@ -408,7 +380,7 @@ def test_the_scan_merges_tiers_preferring_call_targets_and_marks_invalid_ones(ca
         (0x20, "CALL_TARGET", "HIGH", "called from 00001005 [pseudo: invalid]"),
         (0x30, "GAP_AFTER_PADDING", "HIGH", "push ebp")]
     assert "Validating 3 unique candidates" in capsys.readouterr().out
-    assert fmf.scan_candidates(program, fmf.get_executable_set(program), fm, None, verbose = False)
+    assert fmf.scan_candidates(program, fmf.get_executable_set(program), fm, Pseudo(program), verbose = False)
     assert capsys.readouterr().out == ""
 
 
@@ -427,7 +399,7 @@ class EveryEntryIsAFunction:
 def test_the_scan_never_redefines_an_existing_entry():
     program = scan_program()
     fm = EveryEntryIsAFunction(program.getFunctionManager())
-    rows = fmf.scan_candidates(program, fmf.get_executable_set(program), fm, None, verbose = False)
+    rows = fmf.scan_candidates(program, fmf.get_executable_set(program), fm, Pseudo(program), verbose = False)
     assert [r["addr"].getOffset() - BASE for r in rows] == [0x10, 0x20]
 
 
@@ -450,7 +422,7 @@ def report(path):
 def test_a_report_only_run_changes_nothing(tmp_path, capsys):
     program = scan_program()
     out = tmp_path / "report.txt"
-    assert not fmf.run(program, str(out), False, "HIGH")
+    assert fmf.run(program, str(out), False, "HIGH") == (True, False)
     text = report(out)
     assert "Total candidates: 3" in text and "Mode: report only" in text
     assert "  VERY_HIGH: 1\n  HIGH:      2\n  MEDIUM:    0\n  LOW:       0\n" in text
@@ -465,7 +437,7 @@ def test_applying_cascades_through_call_targets_it_reveals(tmp_path, capsys):
         BASE + 0x10: [(BASE + 0x10, Instruction("call", flow = CALL, flows = [at(BASE + 0x20)]))]})
     program.getListing().add_instruction(BASE, Instruction("call", flow = CALL, flows = [at(BASE + 0x10)]))
     out = tmp_path / "report.txt"
-    assert fmf.run(program, str(out), True, "HIGH")
+    assert fmf.run(program, str(out), True, "HIGH") == (True, True)
     assert sorted(f.getOffset() for f in program.getFunctionManager().functions) == [BASE + 0x10, BASE + 0x20]
     printed = capsys.readouterr().out
     assert "pass 1 created 1 (running total 1)" in printed and "pass 2 created 1 (running total 2)" in printed
@@ -478,52 +450,46 @@ def test_applying_stops_after_the_last_allowed_pass(tmp_path, capsys):
     program = applying(program_with(bytes(0x40)), disassembly = {
         BASE + 0x10: [(BASE + 0x10, Instruction("call", flow = CALL, flows = [at(BASE + 0x20)]))]})
     program.getListing().add_instruction(BASE, Instruction("call", flow = CALL, flows = [at(BASE + 0x10)]))
-    assert fmf.run(program, str(tmp_path / "r.txt"), True, "HIGH", max_iter = 1)
+    assert fmf.run(program, str(tmp_path / "r.txt"), True, "HIGH", max_iter = 1) == (True, True)
     assert "Created 1 new functions across 1 pass(es)." in capsys.readouterr().out
     assert "00001020    HIGH" in report(tmp_path / "r.txt")
 
 
 def test_a_failed_definition_ends_applying_and_is_reported(tmp_path, capsys):
     program = scan_program(refuse = [BASE + 0x10, BASE + 0x20, BASE + 0x30])
-    assert not fmf.run(program, str(tmp_path / "r.txt"), True, "MEDIUM")
+    assert fmf.run(program, str(tmp_path / "r.txt"), True, "MEDIUM") == (True, False)
     assert "Created 0 new functions across 1 pass(es)." in capsys.readouterr().out
     assert report(tmp_path / "r.txt").count(" FAIL ") == 3
 
 
-def test_an_error_while_applying_rolls_the_pass_back(tmp_path, capsys):
+def test_an_error_while_applying_rolls_the_pass_back_and_counts_nothing(tmp_path, capsys):
     program = scan_program(explode = [BASE + 0x20])
-    assert fmf.run(program, str(tmp_path / "r.txt"), True, "HIGH")
-    assert "ERROR during apply: boom" in capsys.readouterr().out
-    assert program.transactions[0][1] is False
+    assert fmf.run(program, str(tmp_path / "r.txt"), True, "MEDIUM") == (False, False)
+    printed = capsys.readouterr().out
+    assert "ERROR during apply: boom" in printed and "pass 1 rolled back" in printed
+    assert "Created 0 new functions across 1 pass(es)." in printed
+    assert [committed for _, committed in program.transactions] == [False]
+    text = report(tmp_path / "r.txt")
+    assert " UNDONE " in text and " OK " not in text
 
 
 def test_applying_with_nothing_confident_enough_defines_nothing(tmp_path, capsys):
     program = applying(program_with([0x8B, 0x53, 0x56]))
-    assert not fmf.run(program, str(tmp_path / "r.txt"), True, "HIGH")
+    assert fmf.run(program, str(tmp_path / "r.txt"), True, "HIGH") == (True, False)
     assert "Created 0 new functions across 1 pass(es)." in capsys.readouterr().out
     assert program.transactions == []
 
 
 # --- main ---------------------------------------------------------------------------------------
 
-# Records the project saves main makes
-class SavingPyghidra(FakePyghidra):
-    def __init__(self, program):
-        super().__init__(program)
-        self.saved = 0
-
-    def save(self):
-        self.saved += 1
-
-
-class BrokenPyghidra(SavingPyghidra):
+class BrokenPyghidra(FakePyghidra):
     def open_project(self, directory, name):
         raise RuntimeError("no such project")
 
 
 @pytest.fixture
 def launch(monkeypatch):
-    monkeypatch.setattr(fmf.os, "_exit", sys.exit)
+    monkeypatch.setattr("os._exit", sys.exit)
 
     def go(pyghidra, *args):
         monkeypatch.setitem(sys.modules, "pyghidra", pyghidra)
@@ -536,10 +502,10 @@ def launch(monkeypatch):
 
 def test_main_writes_the_report_to_the_default_path(tmp_path, monkeypatch, launch):
     monkeypatch.chdir(tmp_path)
-    pyghidra = SavingPyghidra(scan_program())
+    pyghidra = FakePyghidra(scan_program())
     assert launch(pyghidra, "projects", "Nocturne") == 0
     assert pyghidra.opened == [(os.path.abspath("projects"), "Nocturne"), "/nocturne.exe"]
-    assert (pyghidra.saved, pyghidra.closed) == (1, 1)
+    assert pyghidra.closed == 1
     assert pyghidra.program.domain_file.saves == 0
     assert (tmp_path / "nocturne.exe_missing_functions.txt").exists()
 
@@ -547,12 +513,18 @@ def test_main_writes_the_report_to_the_default_path(tmp_path, monkeypatch, launc
 def test_main_saves_the_program_only_when_applying_changed_it(tmp_path, launch, capsys):
     out = str(tmp_path / "r.txt")
     program = applying(scan_program(), valid = [BASE + 0x10])
-    assert launch(SavingPyghidra(program), "p", "N", "bw.exe", "--out", out, "--apply") == 0
+    assert launch(FakePyghidra(program), "p", "N", "bw.exe", "--out", out, "--apply") == 0
     assert program.domain_file.saves == 1
     assert "Saving program database..." in capsys.readouterr().out
     unchanged = applying(program_with([0x8B]))
-    assert launch(SavingPyghidra(unchanged), "p", "N", "--out", out, "--apply") == 0
+    assert launch(FakePyghidra(unchanged), "p", "N", "--out", out, "--apply") == 0
     assert unchanged.domain_file.saves == 0
+
+
+def test_main_exits_nonzero_and_saves_nothing_when_applying_rolled_back(tmp_path, launch):
+    program = scan_program(explode = [BASE + 0x10])
+    assert launch(FakePyghidra(program), "p", "N", "--out", str(tmp_path / "r.txt"), "--apply") == 1
+    assert program.domain_file.saves == 0
 
 
 def test_main_reports_an_error_and_exits_nonzero(tmp_path, launch, capsys):
@@ -567,6 +539,7 @@ def test_main_needs_pyghidra(launch, capsys):
 
 def test_the_script_runs_as_main(monkeypatch, capsys):
     monkeypatch.setitem(sys.modules, "pyghidra", None)
+    monkeypatch.setattr("os._exit", sys.exit)
     monkeypatch.setattr(sys, "argv", ["find_missing_functions.py", "p", "N"])
     with pytest.raises(SystemExit) as stop:
         runpy.run_path(os.path.join(SCRIPTS_DIR, "find_missing_functions.py"), run_name = "__main__")

@@ -169,6 +169,12 @@ def test_only_an_uncertain_add_esp_soon_after_a_callind_is_a_suspect(pcode):
     assert sk._detect_callind_anchor(pcode) == []
 
 
+@pytest.mark.parametrize("frame", [NO_FRAME, EBP_FRAME])
+def test_a_software_interrupt_is_not_an_indirect_call(frame):
+    # Ghidra lifts INT to a CALLIND of the handler, which returns with ESP as it was
+    assert sk._detect_callind_anchor(frame + callind_body(target = "INT 0x6")) == []
+
+
 def test_an_unknown_callind_target_names_its_address():
     with pytest.raises(sk.UnhandledCallIndirectError, match="At address 00401010: Unhandled"):
         sk._detect_callind_anchor(NO_FRAME + callind_body(target = "CALL dword ptr [EAX + EBX]"))

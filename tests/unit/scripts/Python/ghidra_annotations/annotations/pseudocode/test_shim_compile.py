@@ -20,8 +20,8 @@ class Tools:
     def __init__(self, have = ("pkg-config", "clang++", "clang"), packages = ("sdl2", "SDL2_ttf"), fail = ()):
         self.have, self.packages, self.fail, self.commands = set(have), set(packages), fail, []
 
-    def run(self, cmd, capture_output = True, text = False, timeout = None):
-        assert capture_output and timeout
+    def run(self, cmd, capture_output = True, text = False, timeout = None, check = True):
+        assert capture_output and timeout and not check
         self.commands.append(cmd)
         tool = cmd[0]
         if tool == "slow":
@@ -139,19 +139,12 @@ def test_c_and_cpp_shims_compile_with_their_own_compiler(tmp_path, tools):
     assert not ok and "error: nope" in error
 
 
-def test_verify_lists_the_failures_by_path(tmp_path, tools, monkeypatch):
+def test_verify_lists_the_failures_by_path(tmp_path, tools):
     root = shims(tmp_path, "z.cpp", "a.cpp", "m.cpp", "ok.cpp")
     tools.fail = ("z.cpp", "a.cpp")
-    original = sc.compile_shim_file
-
-    def crash_on_m(src, *args):
-        if src.endswith("m.cpp"):
-            raise OSError("disk")
-        return original(src, *args)
-    monkeypatch.setattr(sc, "compile_shim_file", crash_on_m)
     passed, failed, files = sc.verify_shims(root, "inc", "clang++")
-    assert (passed, failed) == (1, 3)
-    assert [name for name, _ in files] == ["a.cpp", "m.cpp", "z.cpp"] and files[1][1] == "disk"
+    assert (passed, failed) == (2, 2)
+    assert [name for name, _ in files] == ["a.cpp", "z.cpp"]
     assert sc.verify_shims(str(tmp_path / "none"), "inc") == (0, 0, [])
 
 

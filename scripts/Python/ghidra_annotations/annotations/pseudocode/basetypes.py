@@ -173,13 +173,12 @@ def format_int_by_size(int_val, num_bytes):
     """
     if num_bytes == 1:
         return "0x%02X" % (int_val & 0xFF)
-    elif num_bytes == 2:
+    if num_bytes == 2:
         return "0x%04X" % (int_val & 0xFFFF)
-    elif num_bytes == 4:
+    if num_bytes == 4:
         return "0x%08X" % (int_val & 0xFFFFFFFF)
-    elif num_bytes == 8:
+    if num_bytes == 8:
         return "0x%016X" % (int_val & 0xFFFFFFFFFFFFFFFF)
-    elif num_bytes > 0:
+    if num_bytes > 0:
         return "0x%X" % (int_val & ((1 << (8 * num_bytes)) - 1))
-    else:
-        return "0x%X" % int_val
+    return "0x%X" % int_val

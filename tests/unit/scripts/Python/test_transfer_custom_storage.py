@@ -8,6 +8,7 @@ import sys
 import pytest
 
 # Local imports
+from ghidra_fake import JavaException
 from fake_pyghidra import FakePyghidraPrograms
 import ghidra_fake
 import ghidra_program as gp
@@ -64,7 +65,7 @@ class Func:
 
     def getParameters(self):
         if self.broken:
-            raise RuntimeError("storage half-assigned")
+            raise JavaException("storage half-assigned")
         return list(self.params)
 
     def getParameterCount(self):
@@ -95,7 +96,7 @@ class Func:
     def setReturnType(self, data_type, source):
         self.repaired.append((repr(data_type), repr(source)))
         if self.repair_raises:
-            raise RuntimeError("repair")
+            raise JavaException("repair")
         self.broken = self.stuck
 
     def updateFunction(self, conv, ret, params, update_type, _force, _source):
@@ -306,7 +307,7 @@ def fixture_world(tmp_path, monkeypatch):
     def fake_exit(code):
         raise Exit(code)
 
-    monkeypatch.setattr(tcs.os, "_exit", fake_exit)
+    monkeypatch.setattr("os._exit", fake_exit)
     return {"dst": dst, "good": good, "bad": bad, "mapping": mapping, "wall": wall, "pyghidra": pyghidra,
             "tmp": tmp_path}
 
@@ -333,10 +334,10 @@ def test_apply_writes_reports_rejections_and_saves(world, capsys):
     assert "UNREADABLE" not in out and world["dst"].domain_file.saves == 1
 
 
-def test_apply_names_what_it_left_unreadable(world, capsys):
+def test_apply_names_what_it_left_unreadable_and_exits_1(world, capsys):
     world["bad"].breaks = world["bad"].stuck = True
-    run_main(world, "--apply", "--trust-structural-signature")
-    assert "1 function(s) left UNREADABLE" in capsys.readouterr().out
+    assert run_main(world, "--apply", "--trust-structural-signature") == 1
+    assert "1 function(s) left UNREADABLE" in capsys.readouterr().out and world["dst"].domain_file.saves == 1
 
 
 def test_apply_with_nothing_to_write_saves_nothing(world, capsys):

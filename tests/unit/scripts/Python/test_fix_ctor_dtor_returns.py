@@ -225,7 +225,7 @@ def test_an_error_rolls_the_retyping_back(monkeypatch, capsys):
 def run_main(monkeypatch, tmp_path, prog, *argv):
     fake = FakePyghidra(prog)
     monkeypatch.setitem(sys.modules, "pyghidra", fake)
-    monkeypatch.setattr(fcd.os, "_exit", sys.exit)
+    monkeypatch.setattr("os._exit", sys.exit)
     with pytest.raises(SystemExit) as exited:
         fcd.main([str(tmp_path), "P", "game.exe", "--out", str(tmp_path / "out.txt"), *argv])
     return exited.value.code, fake
@@ -276,7 +276,7 @@ def test_main_refuses_to_apply_without_a_snapshot(monkeypatch, tmp_path, capsys)
 def test_the_default_report_is_named_for_the_program(monkeypatch, tmp_path):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setitem(sys.modules, "pyghidra", FakePyghidra(program()))
-    monkeypatch.setattr(fcd.os, "_exit", sys.exit)
+    monkeypatch.setattr("os._exit", sys.exit)
     with pytest.raises(SystemExit):
         fcd.main([str(tmp_path), "P"])
     assert (tmp_path / "nocturne.exe_ctor_dtor_returns.txt").exists()

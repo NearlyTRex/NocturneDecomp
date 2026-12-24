@@ -38,13 +38,14 @@
 #@author NearlyTRex
 #@category Annotations
 
+import contextlib
 import argparse
 import json
 import os
 import subprocess
 import sys
-import traceback
 from collections import Counter
+from ghidra_session import run_on_program, transaction
 
 THIS_DIR = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.dirname(os.path.dirname(THIS_DIR))
@@ -60,7 +61,7 @@ def load_rtti_sizes(program_name):
     path = os.path.join(REPO_ROOT, "annotations", program_name,
                         "type_info", "type_info.json")
     try:
-        with open(path) as fh:
+        with open(path, encoding="utf-8") as fh:
             doc = json.load(fh)
     except OSError:
         return {}
@@ -255,14 +256,8 @@ def shift_rounds(program, args, rtti, lines):
 def run(program, args, rtti, out_path):
     """Shift, summarise, report, and save what --apply closed."""
     lines = []
-    tx = program.startTransaction("Shift subclass fields") if args.apply else None
-    ok = False
-    try:
+    with transaction(program, "Shift subclass fields") if args.apply else contextlib.nullcontext():
         final, applied_total = shift_rounds(program, args, rtti, lines)
-        ok = True
-    finally:
-        if tx is not None:
-            program.endTransaction(tx, ok)
 
     counts = Counter(final.values())
     print("\n=== summary ===")
@@ -278,7 +273,7 @@ def run(program, args, rtti, out_path):
               "cannot be told apart from a deliberate length; "
               "not applied.")
 
-    with open(out_path, "w") as fh:
+    with open(out_path, "w", encoding="utf-8") as fh:
         fh.write("\n".join(lines) + "\n")
     print("Report written to: %s" % out_path)
 
@@ -327,30 +322,16 @@ def main(argv=None):
                  % args.program_name)
     print("RTTI sizes available for %d classes" % len(rtti))
 
-    project_path = os.path.abspath(args.project_path)
     out_path = args.out or ("%s_struct_shift.txt" % args.program_name)
 
     if args.apply and not args.no_snapshot and not snapshot(args):
         print("Snapshot failed - refusing to mutate.", flush=True)
         os._exit(1)
 
-    import pyghidra
-    print("Starting PyGhidra...")
-    pyghidra.start()
-    code = 1
-    project = pyghidra.open_project(project_path, args.project_name)
-    try:
-        with pyghidra.program_context(project, "/" + args.program_name) as program:
-            run(program, args, rtti, out_path)
-        code = 0
-    except Exception as e:
-        print("ERROR: %s" % e)
-        traceback.print_exc()
-    finally:
-        project.close()
-    sys.stdout.flush()
-    sys.stderr.flush()
-    os._exit(code)
+    def work(program):
+        run(program, args, rtti, out_path)
+
+    run_on_program(args.project_path, args.project_name, args.program_name, work)
 
 
 if __name__ == "__main__":

@@ -37,7 +37,7 @@ def parse_rewrites(report_path):
     if not os.path.exists(report_path):
         return []
 
-    with open(report_path) as f:
+    with open(report_path, encoding="utf-8") as f:
         text = f.read()
 
     rewrites = []

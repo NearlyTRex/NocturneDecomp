@@ -35,12 +35,13 @@ import sys
 from collections import Counter
 
 import actor_class_tree as act
-import apply_sibling_annotations as asa
+import function_prototypes as prototypes
 import name_vtable_slot_functions as nvs
 import sibling_match as sm
 import watcom_type_info as wti
 from derive_vtable_contract import data_types, slots_of, struct_slot_names, tables_by_class
 from map_vtable_slots import load_labels
+from ghidra_session import transaction
 
 PTR = 4
 STRUCT_CATEGORY = "/Nocturne/Class/Game"
@@ -74,8 +75,8 @@ def placeholders(program, parent, classes):
         if kind in lengths:
             continue
         low = lengths.get(wti.type_name(parent.get(cls) or ""))
-        highs = [lengths[wti.type_name(c)] for c in subtree(parent, cls)
-                 if c != cls and lengths.get(wti.type_name(c))]
+        highs = [size for c in subtree(parent, cls)
+                 if c != cls and (size := lengths.get(wti.type_name(c)))]
         out.append({"name": kind, "description":
                     f"Registered actor class with no RTTI record; size unknown, between "
                     f"{low if low else '?'} ({parent.get(cls) or 'no parent'}) and "
@@ -198,15 +199,15 @@ def apply_structs(program, built):
 
     def funcdef(f):
         spec = f["sig"]
-        ret = asa.resolve_type(dtm, (spec or {}).get("ret"), cache)
-        params = [(p.get("name"), asa.resolve_type(dtm, p.get("type"), cache))
+        ret = prototypes.resolve_type(dtm, (spec or {}).get("ret"), cache)
+        params = [(p.get("name"), prototypes.resolve_type(dtm, p.get("type"), cache))
                   for p in (spec or {}).get("params", [])]
         if spec is None or ret is None or any(t is None for _, t in params):
             out["field typed void* (prototype unresolved)"] += 1
             return PointerDataType()
         fd = FunctionDefinitionDataType(CategoryPath(FUNCDEF_CATEGORY), f["funcdef"])
         fd.setReturnType(ret)
-        fd.setArguments([ParameterDefinitionImpl(n, t, None) for n, t in params])
+        fd.setArguments(*[ParameterDefinitionImpl(n, t, None) for n, t in params])
         if f["guess"]:
             # A function definition takes a comment; Ghidra refuses it a description.
             fd.setComment(GUESS)
@@ -220,9 +221,7 @@ def apply_structs(program, built):
             out["slot definition left without a convention"] += 1
         return PointerDataType(added)
 
-    tx = program.startTransaction("Actor vtable structs")
-    ok = False
-    try:
+    with transaction(program, "Actor vtable structs"):
         # Before the definitions, whose receivers they are.
         for p in built.get("placeholders", []):
             if dtm.getDataType(f"{STRUCT_CATEGORY}/{p['name']}") is None:
@@ -253,9 +252,6 @@ def apply_structs(program, built):
             listing.clearCodeUnits(start, start.add(a["size"] - 1), False)
             listing.createData(start, made[a["struct"]])
             out["tables typed"] += 1
-        ok = True
-    finally:
-        program.endTransaction(tx, ok)
     return out
 
 

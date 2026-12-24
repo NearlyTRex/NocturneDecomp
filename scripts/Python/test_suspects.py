@@ -19,12 +19,13 @@ from __future__ import annotations
 
 import argparse
 import glob
-import importlib.util
 import os
 import re
 import subprocess
 import sys
 import types
+
+from module_loading import load_module
 
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 ANNOTATIONS = os.path.join(REPO_ROOT, 'annotations')
@@ -55,24 +56,11 @@ def _load_suspects_module():
         if pkg_name not in sys.modules:
             sys.modules[pkg_name] = types.ModuleType(pkg_name)
 
-    pbv_spec = importlib.util.spec_from_file_location(
-        'ghidra_annotations.annotations.pseudocode.pass_by_value',
-        os.path.join(PSEUDOCODE_DIR, 'pass_by_value.py'),
-    )
-    pbv_mod = importlib.util.module_from_spec(pbv_spec)
-    sys.modules[pbv_spec.name] = pbv_mod
-    pbv_spec.loader.exec_module(pbv_mod)
-
+    load_module('ghidra_annotations.annotations.pseudocode.pass_by_value',
+                os.path.join(PSEUDOCODE_DIR, 'pass_by_value.py'), register=True)
     susp_dir = os.path.join(PSEUDOCODE_DIR, 'suspects')
-    susp_spec = importlib.util.spec_from_file_location(
-        'ghidra_annotations.annotations.pseudocode.suspects',
-        os.path.join(susp_dir, '__init__.py'),
-        submodule_search_locations=[susp_dir],
-    )
-    susp_mod = importlib.util.module_from_spec(susp_spec)
-    sys.modules[susp_spec.name] = susp_mod
-    susp_spec.loader.exec_module(susp_mod)
-    return susp_mod
+    return load_module('ghidra_annotations.annotations.pseudocode.suspects',
+                       os.path.join(susp_dir, '__init__.py'), susp_dir, register=True)
 
 
 # The same set the exporter strips before writing per-function JSON.
@@ -116,7 +104,7 @@ def build_global_ptr_intervals(program):
     seen = set()
     pattern = os.path.join(ANNOTATIONS, program, 'pseudocode', 'include', 'globals', '*.h')
     for hdr in sorted(glob.glob(pattern)):
-        with open(hdr, 'r') as f:
+        with open(hdr, 'r', encoding='utf-8') as f:
             lines = f.read().split('\n')
         for line in lines:
             m = _GLOBAL_EXTERN_RE.match(line)
@@ -147,7 +135,7 @@ def _sibling_asm(path):
             base = base[:-len(suffix)]
             break
     try:
-        with open(base + '.asm', 'r') as f:
+        with open(base + '.asm', 'r', encoding='utf-8') as f:
             return f.read()
     except OSError:
         return ''
@@ -164,7 +152,7 @@ def _regenerated_cpp(path):
         if path.endswith(suffix):
             sibling = path[:-len(suffix)] + suffix[len('.keep'):]
             try:
-                with open(sibling, 'r') as f:
+                with open(sibling, 'r', encoding='utf-8') as f:
                     return f.read()
             except OSError:
                 return ''
@@ -267,11 +255,7 @@ _CPPCHECK_ARGS = [
 ]
 
 def _load_config_defines_module():
-    spec = importlib.util.spec_from_file_location(
-        '_config_defines', os.path.join(PSEUDOCODE_DIR, 'config_defines.py'))
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
+    return load_module('_config_defines', os.path.join(PSEUDOCODE_DIR, 'config_defines.py'))
 
 
 _config_defines = _load_config_defines_module()
@@ -298,7 +282,7 @@ def run_cppcheck_quick(cpp_path, timeout=60):
     try:
         proc = subprocess.run(
             ['cppcheck'] + _CPPCHECK_ARGS + defines + [cpp_path],
-            capture_output=True, text=True, timeout=timeout,
+            capture_output=True, text=True, timeout=timeout, check=False,
         )
     except FileNotFoundError:
         return ([], 'cppcheck-missing')
@@ -430,7 +414,7 @@ def main(argv=None):
             print("  ERROR         %s — not found" % path)
             missing += 1
             continue
-        with open(path, 'r') as f:
+        with open(path, 'r', encoding='utf-8') as f:
             code = f.read()
         struct_layout_map, struct_size_map, enum_value_map, global_interval_map = maps_for(path)
         suspects = run_detectors(susp, code, struct_layout_map,

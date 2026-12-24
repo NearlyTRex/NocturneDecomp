@@ -97,8 +97,8 @@ USAGE
 
 import os
 import json
-from ghidra_annotations.util.log import log_info, log_warning
-from ghidra_annotations.annotations.pseudocode.json_cache import JsonCacheManager
+from ghidra_annotations.util.log import log_info
+from ghidra_annotations.annotations.pseudocode.json_cache import JsonCacheManager, read_json
 
 
 # Filename for the callfixups JSON file
@@ -129,7 +129,7 @@ def generate_callfixups_file(pseudocode_dir):
 
     # Write the callfixups file as a top-level array. A failure is not caught: the
     # cleanup has already deleted the old file, so this copy is the only one left.
-    with open(callfixups_path, 'w') as f:
+    with open(callfixups_path, 'w', encoding='utf-8') as f:
         json.dump(callfixups, f, indent=2)
         f.write("\n")
     log_info("Generated %s with %d callfixups" % (callfixups_path, len(callfixups)))
@@ -143,20 +143,11 @@ def load_callfixups_json(json_path):
         json_path: Path to callfixups.json
 
     Returns:
-        List of callfixup definitions, or empty list if not found or unreadable
+        List of callfixup definitions, or empty list if not found
     """
     if not json_path or not os.path.exists(json_path):
         return []
-    try:
-        with open(json_path, 'r') as f:
-            data = json.load(f)
-    except (OSError, ValueError) as e:
-        log_warning("Could not read callfixups from %s: %s" % (json_path, e))
-        return []
-    if not isinstance(data, list):
-        log_warning("%s is not a list of callfixups; ignored" % json_path)
-        return []
-    return data
+    return read_json(json_path, "callfixups", list)
 
 
 def register_callfixups(callfixups_json_path=None):

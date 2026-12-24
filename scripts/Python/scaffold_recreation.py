@@ -36,6 +36,8 @@ import shutil
 import subprocess
 import sys
 
+import command_line
+
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 ANNOTATIONS = os.path.join(ROOT, "annotations")
 OUTPUT = os.path.join(ROOT, "recreation")
@@ -343,7 +345,7 @@ def load_buckets(program, part):
     items = []
     for path in sorted(glob.glob(os.path.join(ANNOTATIONS, program, "recreation", part,
                                               "%s_bucket_*.json" % part))):
-        with open(path) as f:
+        with open(path, encoding="utf-8") as f:
             items.extend(json.load(f))
     return items
 
@@ -383,7 +385,7 @@ class Model:
         game_tus = {f["tu"] for f in load_buckets("nocturne.exe", "functions")}
         mapping_path = os.path.join(ANNOTATIONS, "nocturne.exe", "reports",
                                     "sibling_verified_mapping.json")
-        with open(mapping_path) as f:
+        with open(mapping_path, encoding="utf-8") as f:
             paired = {p["a"] for p in json.load(f)["pairs"]}
 
         self.report = collections.defaultdict(list)
@@ -617,11 +619,11 @@ class Scaffold:
         Only derived classes with in-scope methods count.
         """
         children = collections.defaultdict(list)
-        for owner in self.vtable_of:
+        for owner, table in self.vtable_of.items():
             parent = self.model.parent(owner)
             in_scope = self.methods.get(owner) or owner in self.model.replaced_classes
             if parent and parent not in self.vtable_of and in_scope:
-                children[parent].append(self.vtable_of[owner])
+                children[parent].append(table)
         for base, tables in sorted(children.items()):
             if len(tables) < 2:
                 continue
@@ -705,7 +707,7 @@ class Scaffold:
             struct_name = self.struct_slot_name(intro, offset)
             if struct_name:
                 name = struct_name
-                for method, count in sorted(votes[key].items()):
+                for method in sorted(votes[key]):
                     if method != name:
                         renamed = sorted(f["name"] for f in impls[key] if f["method"] == method)
                         self.report["slot implementation named differently from its vtable field (rename in Ghidra)"].append(
@@ -866,11 +868,9 @@ class Scaffold:
         return "using %s = %s(%s);" % (alias, decls.type_ref(t["ret"]), ", ".join(params))
 
     def method_entry(self, decls, f, name=None, virtual=None):
-        name = name or f["method"]
         ret, params, types = decls.signature(f)
-        static = not f.get("receiver")
-        return {"name": name, "ret": ret, "params": params, "types": types,
-                "static": static, "virtual": virtual, "addr": f["addr"]}
+        return {"name": name or f["method"], "ret": ret, "params": params, "types": types,
+                "static": not f.get("receiver"), "virtual": virtual, "addr": f["addr"]}
 
     def render_class(self, cls, polymorphic, emit):
         path = self.header_files[cls]
@@ -880,6 +880,7 @@ class Scaffold:
         if parent and parent not in self.header_files:
             self.report["parent outside the scaffold"].append("%s : %s" % (cls, parent))
             parent = None
+        base_spelled = None
         if parent:
             decls.headers.add(self.header_files[parent])
             base_spelled = decls.qualify(parent)
@@ -889,8 +890,7 @@ class Scaffold:
 
         # Virtuals: every slot this class introduces or overrides, named and
         # typed once per hierarchy by plan_virtuals.
-        own_table = self.vtable_of.get(cls)
-        for slot in (own_table or {}).get("slots", []):
+        for slot in self.vtable_of.get(cls, {}).get("slots", []):
             intro = self.introducer(cls, slot["offset"])
             if (intro, slot["offset"]) in self.editor_slots:
                 continue
@@ -898,16 +898,16 @@ class Scaffold:
             f = self.slot_method(slot)
             # A foreign slot is a body shared with a sibling class; it is still
             # this class's override.
-            own = f is not None and (f.get("cls") == cls or slot.get("foreign"))
+            own = f if f is not None and (f.get("cls") == cls or slot.get("foreign")) else None
             if slot.get("pure"):
                 if intro != cls:
                     continue
                 kind = "pure"
-            elif not own or re.match(r"^dtor\d*$", f["method"]):
+            elif own is None or re.match(r"^dtor\d*$", own["method"]):
                 continue
             elif intro == cls:
                 kind = "virtual"
-            elif f["addr"] in self.model.in_scope:
+            elif own["addr"] in self.model.in_scope:
                 kind = "override"
             else:
                 continue
@@ -1037,7 +1037,7 @@ class Scaffold:
         emit(path, self.header_text(decls, path, module, body))
 
         abstract = any(e["virtual"] == "pure" for e in resolved)
-        self.emit_class_test(emit, cls, path, module, parent, base_spelled if parent else None,
+        self.emit_class_test(emit, cls, path, module, parent, base_spelled,
                              is_poly, abstract, ctors, resolved + plain, names)
 
     def render_tu(self, tu, emit):
@@ -1255,7 +1255,7 @@ def find_clang_format():
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser = argparse.ArgumentParser(description=command_line.summary(__doc__, "\n\n"))
     parser.add_argument("--report-only", action="store_true", help="print the report, write nothing")
     parser.add_argument("--force", action="store_true", help="overwrite files that already exist")
     parser.add_argument("--prune", action="store_true",
@@ -1276,7 +1276,7 @@ def main(argv=None):
             skipped.append(relpath)
             return
         os.makedirs(os.path.dirname(path), exist_ok=True)
-        with open(path, "w") as f:
+        with open(path, "w", encoding="utf-8") as f:
             f.write(text)
         written.append(relpath)
 

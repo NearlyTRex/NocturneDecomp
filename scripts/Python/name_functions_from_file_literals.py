@@ -31,8 +31,8 @@ import re
 import subprocess
 import sys
 import argparse
-import traceback
 from collections import Counter, defaultdict
+from ghidra_session import run_on_program, transaction
 
 THIS_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -64,10 +64,7 @@ def collect_file_literals(program):
     for data in program.getListing().getDefinedData(True):
         if not data.hasStringValue():
             continue
-        try:
-            value = data.getValue()
-        except Exception:
-            continue
+        value = data.getValue()
         if value is None:
             continue
         m = FILE_LITERAL_RE.match(str(value).strip())
@@ -184,9 +181,7 @@ def apply(program, rows):
     space = program.getAddressFactory().getDefaultAddressSpace()
 
     renamed = 0
-    tx = program.startTransaction("Name functions from __FILE__ literals")
-    ok = False
-    try:
+    with transaction(program, "Name functions from __FILE__ literals"):
         for r in rows:
             if r["action"] != "RENAME":
                 continue
@@ -201,9 +196,6 @@ def apply(program, rows):
                 continue
             renamed += 1
             print("  RENAME %s  %s -> %s" % (r["addr"], r["current"], r["name"]))
-        ok = True
-    finally:
-        program.endTransaction(tx, ok)
     return renamed
 
 
@@ -251,7 +243,7 @@ def write_report(out_path, program_name, rows, literals, skipped, excluded, appl
                 lines.append("        ref sites: %s" % ", ".join(r["sites"]))
         lines.append("")
 
-    with open(out_path, "w") as fh:
+    with open(out_path, "w", encoding="utf-8") as fh:
         fh.write("\n".join(lines) + "\n")
     return counts
 
@@ -317,36 +309,14 @@ def main(argv=None):
     if not args.no_default_excludes:
         excluded.update(DEFAULT_EXCLUDED_FILES)
 
-    project_path = os.path.abspath(args.project_path)
     out_path = args.out or ("%s_file_literal_naming.txt" % args.program_name)
 
     if args.apply and not args.no_snapshot and not snapshot(args):
         print("Snapshot failed - refusing to mutate.", flush=True)
         os._exit(1)
 
-    import pyghidra
-    print("Starting PyGhidra...")
-    pyghidra.start()
-    print("Opening %s/%s :: %s" % (project_path, args.project_name, args.program_name))
-
-    code = 1
-    project = pyghidra.open_project(project_path, args.project_name)
-    try:
-        with pyghidra.program_context(project, "/" + args.program_name) as program:
-            run(program, args, excluded, out_path)
-        code = 0
-    except Exception as e:
-        print("ERROR: %s" % e)
-        traceback.print_exc()
-    finally:
-        project.close()
-
-    # os._exit() skips stdio buffer flushing; without this, redirected/piped
-    # output is lost. Flush explicitly before the hard exit (the JVM can hang
-    # on a clean sys.exit, hence os._exit).
-    sys.stdout.flush()
-    sys.stderr.flush()
-    os._exit(code)
+    run_on_program(args.project_path, args.project_name, args.program_name,
+                   lambda program: run(program, args, excluded, out_path))
 
 
 if __name__ == "__main__":

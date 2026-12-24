@@ -448,7 +448,7 @@ static inline uint64_t nocturne_mmx_pxor(uint64_t a, uint64_t b) { return a ^ b;
 
 def get_portable_mmx_lines():
     """C for the portable MMX operations, one nocturne_mmx_<mnemonic> each."""
-    lines = _PORTABLE_MMX_TEMPLATES.split("\n")
+    lines = list[str](_PORTABLE_MMX_TEMPLATES.split("\n"))
     for name, (bits, signed, expr) in _MMX_LANEWISE.items():
         expr = expr.replace("SAT(", "NOCTURNE_MMX_SAT(")
         lines.append(f"NOCTURNE_MMX_LANEWISE({name}, {bits}, {signed}, {expr})")
@@ -875,10 +875,6 @@ def write_intrinsics_header(pseudocode_dir):
 
     # Only when the text changed: nocturne.h's PCH records each header's mtime,
     # so rewriting the same bytes would void every cached function compile
-    try:
-        write_if_changed(intrinsics_path, with_generated_notice(content))
-    except OSError as e:
-        log_info("Failed to write intrinsics header: %s" % str(e))
-        return None
+    write_if_changed(intrinsics_path, with_generated_notice(content))
     log_info("Generated intrinsics header: %s" % intrinsics_path)
     return intrinsics_path

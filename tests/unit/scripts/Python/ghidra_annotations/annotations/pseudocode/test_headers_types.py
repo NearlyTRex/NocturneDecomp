@@ -1,3 +1,6 @@
+# Imports
+import xml.etree.ElementTree as ET
+
 # Third-party imports
 import pytest
 
@@ -75,12 +78,12 @@ def test_a_cspec_lists_its_default_then_its_other_conventions(tmp_path, xml, exp
     assert hd.parse_cspec_calling_conventions(str(tmp_path / "x.cspec")) == expected
 
 
-@pytest.mark.parametrize("text", [None, "<compiler_spec>"])
-def test_a_missing_or_broken_cspec_falls_back(tmp_path, text):
+def test_a_missing_cspec_falls_back_and_a_broken_one_is_an_error(tmp_path):
     path = tmp_path / "x.cspec"
-    if text is not None:
-        path.write_text(text)
     assert hd.parse_cspec_calling_conventions(str(path)) == hd.get_fallback_calling_conventions()
+    path.write_text("<compiler_spec>")
+    with pytest.raises(ET.ParseError):
+        hd.parse_cspec_calling_conventions(str(path))
 
 
 # --- type names -------------------------------------------------------------------------
@@ -112,16 +115,10 @@ class NoLength:
         return self.data_type
 
 
-class BadLength(NoLength):
-    def getLength(self):
-        raise ValueError("no length")
-
-
 def test_a_fixed_length_string_field_is_a_char_array():
     string = gf.BuiltInDataType("string", 1)
     assert hd.resolve_field_type_for_component(None, gf.DataTypeComponent(string, "s", 0, length = 12)) == "char[12]"
     assert hd.resolve_field_type_for_component(None, gf.DataTypeComponent(string, "s", 0, length = 0)) == "string"
-    assert hd.resolve_field_type_for_component(None, BadLength(string)) == "string"
     assert hd.resolve_field_type_for_component(None, NoLength(string)) == "string"
     assert hd.resolve_field_type_for_component(None, gf.DataTypeComponent(INT, "i")) == "int"
 
@@ -221,39 +218,15 @@ def test_dependency_lines_declare_pointer_deps_and_include_direct_ones():
     assert hd.generate_dependency_includes("X", {"A"}, set(), paths) == ["", "// Dependencies", '#include "types/classes/A.h"']
 
 
-def test_a_header_is_written_with_the_notice_and_a_failure_is_logged(tmp_path, monkeypatch):
+def test_a_header_is_written_with_the_notice_and_a_failure_is_raised(tmp_path):
     hd.write_header_file(str(tmp_path / "a.h"), "#pragma once")
     assert (tmp_path / "a.h").read_text().endswith("#pragma once\n")
-    logged = []
-    monkeypatch.setattr(hd, "log_info", logged.append)
-    def disk_full(*_args):
-        raise OSError("full")
-
-    monkeypatch.setattr(hd, "write_if_changed", disk_full)
-    hd.write_header_file(str(tmp_path / "b.h"), "x")
-    assert logged == [f"Failed to write header file {tmp_path / 'b.h'}: full"]
+    (tmp_path / "b.h").mkdir()       # a directory where the file goes
+    with pytest.raises(IsADirectoryError):
+        hd.write_header_file(str(tmp_path / "b.h"), "x")
 
 
 # --- packing --------------------------------------------------------------------------------
-
-class Misbehaving(gf.DataType):
-    def isPackingEnabled(self):
-        raise RuntimeError("no packing")
-
-    def getAlignment(self):
-        raise RuntimeError("no alignment")
-
-
-class ExplicitFails(gf.DataType):
-    def isPackingEnabled(self):
-        return True
-
-    def getAlignment(self):
-        return 4
-
-    def getExplicitPackingValue(self):
-        raise RuntimeError("no value")
-
 
 @pytest.mark.parametrize("dt, expected", [
     (layout(Struct("S", [(0, INT, "a")])), (1, None)),
@@ -262,8 +235,6 @@ class ExplicitFails(gf.DataType):
     (layout(Struct("S", [(0, INT, "a")]), packed = True, pack_value = 1, min_align = 4), (1, "__attribute__((aligned(4)))")),
     (layout(Struct("S", [(0, CHAR, "a")]), packed = True), (1, None)),
     (layout(Struct("S", [(0, INT, "a")]), min_align = 0), (None, None)),
-    (Misbehaving("m"), (None, None)),
-    (ExplicitFails("e"), (None, None)),
 ])
 def test_ghidra_packing_becomes_a_pragma_and_alignment(dt, expected):
     assert hd._ghidra_packing_and_alignment(dt) == expected

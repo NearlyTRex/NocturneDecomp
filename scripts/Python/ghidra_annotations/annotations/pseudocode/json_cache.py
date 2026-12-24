@@ -13,7 +13,7 @@ Features:
 - Type validation for loaded data
 
 The files are read before the export's cleanup deletes them, so one that cannot
-be read is warned about: its hand-made settings are about to be lost.
+be read stops the export: its hand-made settings would be lost.
 
 Usage:
     # Create manager for per-function data stored under a JSON key
@@ -35,13 +35,28 @@ Usage:
 
 import os
 import json
-from ghidra_annotations.util.log import log_info, log_warning
+from ghidra_annotations.util.log import log_info
+
+
+def read_json(json_path, what, expected: type):
+    """The JSON in a file, which holds `what` as the expected type (dict or list).
+
+    A file that cannot be read, or holds something else, is an error that names it.
+    """
+    try:
+        with open(json_path, 'r', encoding='utf-8') as f:
+            data = json.load(f)
+    except (OSError, ValueError) as e:
+        raise ValueError("Could not read %s from %s: %s" % (what, json_path, e)) from e
+    if not isinstance(data, expected):
+        raise ValueError("The %s in %s is not a %s" % (what, json_path, expected.__name__))
+    return data
 
 
 class JsonCacheManager:
     """Generic JSON file cache manager with preload/load/set operations."""
 
-    def __init__(self, cache_name, json_key=None, default_factory=list, type_check=None):
+    def __init__(self, cache_name, json_key=None, default_factory: type = list, type_check: type | None = None):
         """Initialize the cache manager.
 
         Args:
@@ -61,18 +76,13 @@ class JsonCacheManager:
         # Per-function file cache
         self._cache = {}
 
-    def _read(self, json_path, key):
-        """The data under key (the whole file when key is None) if it has the
-        checked type, else None. An unreadable file is warned about."""
-        try:
-            with open(json_path, 'r') as f:
-                data = json.load(f)
-        except (OSError, ValueError) as e:
-            log_warning("Could not read %s from %s: %s" % (self.cache_name, json_path, e))
-            return None
-        if key is not None:
-            data = data.get(key) if isinstance(data, dict) else None
-        return data if isinstance(data, self.type_check) else None
+    def _read(self, json_path):
+        """A function file's data under json_key, or None when it has none. Data
+        that is not of the checked type is an error."""
+        data = read_json(json_path, self.cache_name, dict).get(self.json_key)
+        if data is not None and not isinstance(data, self.type_check):
+            raise ValueError("The %s in %s is not a %s" % (self.json_key, json_path, self.type_check.__name__))
+        return data
 
     def preload_global(self, directory, filename):
         """Load global config file before cleanup.
@@ -93,10 +103,8 @@ class JsonCacheManager:
         json_path = os.path.join(directory, filename)
         self._global_cache = self.default_factory()
         if os.path.exists(json_path):
-            data = self._read(json_path, None)
-            if data is not None:
-                self._global_cache = data
-                log_info("Preloaded %d %s from %s" % (len(data), self.cache_name, json_path))
+            self._global_cache = read_json(json_path, self.cache_name, self.type_check)
+            log_info("Preloaded %d %s from %s" % (len(self._global_cache), self.cache_name, json_path))
         return self._global_cache
 
     def preload_directory(self, base_dir):
@@ -115,7 +123,7 @@ class JsonCacheManager:
             for filename in files:
                 if filename.endswith('.json'):
                     json_path = os.path.join(root, filename)
-                    extracted = self._read(json_path, self.json_key)
+                    extracted = self._read(json_path)
                     if extracted:
                         log_info("Preloaded %d %s from %s" % (len(extracted), self.cache_name, json_path))
                         self._cache[json_path] = extracted
@@ -137,7 +145,7 @@ class JsonCacheManager:
             return self._cache[json_path]
         # Fallback to file I/O (handles cache misses and path mismatches)
         if os.path.exists(json_path):
-            extracted = self._read(json_path, self.json_key)
+            extracted = self._read(json_path)
             if extracted:
                 return extracted
         return self.default_factory()

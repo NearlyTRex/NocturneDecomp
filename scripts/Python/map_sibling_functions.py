@@ -92,9 +92,6 @@ SIGNAL_CONFIDENCE = {
     "shape_relaxed": 0.80,
 }
 
-# Signals that are strong enough to anchor propagation on their own.
-ANCHOR_SIGNALS = frozenset(("shape_strict", "string", "vtable", "rtti"))
-
 # A runner-up candidate scoring at least this fraction of the winner makes the
 # match ambiguous; confidence is discounted and the pair is flagged.
 AMBIGUITY_RATIO = 0.6
@@ -325,7 +322,7 @@ def seed_manual(ev, a_img, b_img, path, a_prog, b_prog, note=print):
     """
     if not path or not os.path.exists(path):
         return 0
-    with open(path) as fh:
+    with open(path, encoding="utf-8") as fh:
         doc = json.load(fh)
     for key, want in (("from", a_prog), ("to", b_prog)):
         got = doc.get(key)
@@ -635,13 +632,13 @@ def _prop_vtables_by_count(ev, a_img, b_img, mapping):
         if count < 2:
             continue
         fa = _vtable_slots(ta)
-        best, best_tb, best_hits = None, None, 0
+        best, best_tb, best_hits = [], {}, 0
         for tb in by_count_b.get(count, []):
             fb = _vtable_slots(tb)
             hits = sum(1 for x, y in zip(fa, fb) if mapping.a2b.get(x) == y and y)
             if hits > best_hits:
                 best, best_tb, best_hits = fb, tb, hits
-        if best is None or best_hits < 2:
+        if best_hits < 2:
             continue
         for x, y in zip(fa, best):
             if not x or not y:
@@ -731,7 +728,7 @@ def bracket_aligns(shapes_a, shapes_b, gap_a, gap_b):
             bad += 1
         elif verdict != "unshaped":
             good += 1
-    if not (good + bad):
+    if good + bad == 0:
         return False
     return good >= BRACKET_MIN_AGREEMENT * (good + bad)
 
@@ -822,7 +819,7 @@ def prop_callers(ev, a_img, b_img, mapping):
 # --------------------------------------------------------------------------
 
 def build_mapping(a_img, b_img, max_rounds=12, verbose=True, use_order=True,
-                  use_vtable_lcs=True, ledger="<default>"):
+                  use_vtable_lcs=True, ledger: str | None = "<default>"):
     if ledger == "<default>":
         ledger = default_ledger(b_img.program)
     ev = Evidence()
@@ -980,7 +977,7 @@ def main(argv=None):
             "unmatched_b": sorted(f["addr"].lower() for f in b_img.functions
                                   if not mapping.has_b(f["addr"].lower())),
         }
-        with open(args.out, "w") as fh:
+        with open(args.out, "w", encoding="utf-8") as fh:
             json.dump(payload, fh, indent=1)
         print(f"\nwrote {args.out} ({len(pairs)} pairs)")
 

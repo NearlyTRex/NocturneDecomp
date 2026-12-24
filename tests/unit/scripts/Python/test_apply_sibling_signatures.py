@@ -11,6 +11,7 @@ from types import SimpleNamespace
 import pytest
 
 # Local imports
+from ghidra_fake import JavaException
 from fake_pyghidra import FakePyghidra
 import ghidra_fake
 import ghidra_program as gp
@@ -293,7 +294,7 @@ def fixture_exits(monkeypatch):
     def fake_exit(code):
         raise Exit(code)
 
-    monkeypatch.setattr(ass.os, "_exit", fake_exit)
+    monkeypatch.setattr("os._exit", fake_exit)
 
 
 class Func(gp.Function):
@@ -306,7 +307,7 @@ class Func(gp.Function):
 
     def getReturnType(self):
         if self.broken:
-            raise RuntimeError("IndexOutOfBounds")
+            raise JavaException("IndexOutOfBounds")
         return self.return_type
 
     def setCustomVariableStorage(self, value):
@@ -444,7 +445,7 @@ def test_writing_touches_only_the_fields_that_differ():
     assert (convention, ret.args[0], [p.getName() for p in params], source) == \
         ("__cdecl", VOID, ["this_ptr"], SourceType.USER_DEFINED)
     func.unreadable = True
-    with pytest.raises(RuntimeError):
+    with pytest.raises(JavaException):
         ass.write_item(None, item, func)
 
 

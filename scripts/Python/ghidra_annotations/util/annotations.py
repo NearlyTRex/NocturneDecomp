@@ -29,13 +29,13 @@ def write_if_changed(path, content, mode='w'):
     binary = 'b' in mode
     if os.path.exists(path):
         try:
-            with open(path, 'rb' if binary else 'r') as f:
+            with open(path, 'rb' if binary else 'r', encoding=None if binary else "utf-8") as f:
                 existing = f.read()
             if existing == content:
                 return False
-        except Exception:
+        except (OSError, UnicodeDecodeError):
             pass
-    with open(path, mode) as f:
+    with open(path, mode, encoding=None if binary else "utf-8") as f:
         f.write(content)
     return True
 
@@ -55,7 +55,7 @@ def save_json(path, data):
     write_if_changed(path, content)
 
 def load_json(path):
-    with open(path, "r") as f:
+    with open(path, "r", encoding="utf-8") as f:
         return json.load(f)
 
 def save_json_file(path, filename_base, data):
@@ -102,7 +102,7 @@ def save_json_files(path, filename_base, items, addr_func, bucket_bits = 4):
     for item in items:
         try:
             addr = int(addr_func(item).replace("0x", ""), 16)
-        except Exception:
+        except ValueError:
             # Fallback for non-hex addresses. crc32 rather than hash(), which
             # Python salts per process, so an item lands in the same bucket on
             # every export.
@@ -136,7 +136,7 @@ def save_json_files(path, filename_base, items, addr_func, bucket_bits = 4):
             try:
                 addr = int(addr_func(item).replace("0x", ""), 16)
                 addresses.append(addr)
-            except Exception:
+            except ValueError:
                 pass
 
         # Log address range
@@ -183,12 +183,18 @@ def cleanup_stale_files(target_dir, filename_base, current_files):
                 os.remove(filepath)
                 log_info("Cleaned up stale file: %s" % filename)
                 removed_count += 1
-            except Exception as e:
+            except OSError as e:
                 log_info("Warning: Could not remove stale file %s: %s" % (filename, str(e)))
     if removed_count > 0:
         log_info("Cleaned up %d stale %s files" % (removed_count, filename_base))
 
 def load_json_files(path, filename_base):
+    """Every item of the buckets under path/filename_base.
+
+    A bucket the metadata lists must be there, and any bucket must be readable:
+    a caller that went on without one would import or re-export half the data
+    as though it were all of it.
+    """
 
     # Find metadata file
     loaded_items = []
@@ -197,16 +203,11 @@ def load_json_files(path, filename_base):
 
         # No metadata file so do a basic search
         pattern = os.path.join(path, filename_base, "%s_*.json" % filename_base)
-        files = glob.glob(pattern)
-        files = [f for f in files if not f.endswith("_buckets.json")]
-        for filepath in sorted(files):
-            try:
-                json_data = load_json(filepath)
-                if json_data:
-                    loaded_items.extend(json_data)
-                log_info("Loaded %s items from %s" % (len(json_data or []), os.path.basename(filepath)))
-            except Exception:
-                log_info("Warning: Could not load %s" % filepath)
+        for filepath in sorted(glob.glob(pattern)):
+            json_data = load_json(filepath)
+            if json_data:
+                loaded_items.extend(json_data)
+            log_info("Loaded %s items from %s" % (len(json_data or []), os.path.basename(filepath)))
         return loaded_items
 
     # Load metadata
@@ -217,10 +218,8 @@ def load_json_files(path, filename_base):
 
     # Load all bucket files
     for filename in metadata.get("files", []):
-        filepath = os.path.join(path, filename_base, filename)
-        if os.path.exists(filepath):
-            json_data = load_json(filepath)
-            if json_data:
-                loaded_items.extend(json_data)
-            log_info("Loaded %s items from %s" % (len(json_data or []), filename))
+        json_data = load_json(os.path.join(path, filename_base, filename))
+        if json_data:
+            loaded_items.extend(json_data)
+        log_info("Loaded %s items from %s" % (len(json_data or []), filename))
     return loaded_items

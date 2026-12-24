@@ -74,7 +74,7 @@ JSON Format (inside function JSON):
                 "signature": "<C-style function signature>"
             }
         ],
-        ...other function data...
+        (the function's other data)
     }
 
 Example (FUN_00401000.json):
@@ -139,7 +139,7 @@ USAGE
 import os
 import json
 from ghidra_annotations.util.log import log_info, log_warning
-from ghidra_annotations.annotations.pseudocode.json_cache import JsonCacheManager
+from ghidra_annotations.annotations.pseudocode.json_cache import JsonCacheManager, read_json
 
 
 # Filename for proto overrides JSON
@@ -180,7 +180,7 @@ def generate_proto_overrides_file(pseudocode_dir):
     proto_overrides = list(proto_cache.get_global_cache())
 
     # Write the cached proto overrides as a plain array
-    with open(proto_overrides_path, 'w') as f:
+    with open(proto_overrides_path, 'w', encoding='utf-8') as f:
         json.dump(proto_overrides, f, indent=2)
         f.write("\n")
     log_info("Generated %s with %d proto overrides" % (proto_overrides_path, len(proto_overrides)))
@@ -190,28 +190,6 @@ def generate_proto_overrides_file(pseudocode_dir):
 # ============================================================================
 # JSON loading
 # ============================================================================
-
-def load_proto_overrides_json(json_path):
-    """Load proto overrides from a JSON file.
-
-    Args:
-        json_path: Path to proto_overrides.json
-
-    Returns:
-        List of override definitions; empty, with a warning, when the file cannot be read
-        or is not a list
-    """
-    try:
-        with open(json_path, 'r') as f:
-            data = json.load(f)
-    except (OSError, ValueError) as e:
-        log_warning("Could not read proto_overrides from %s: %s" % (json_path, e))
-        return []
-    if not isinstance(data, list):
-        log_warning("%s is not a list of proto overrides" % json_path)
-        return []
-    return data
-
 
 def parse_signature_with_cparser(sig_str, dtm):
     """Parse a signature string using Ghidra's CParser.
@@ -225,22 +203,18 @@ def parse_signature_with_cparser(sig_str, dtm):
     """
     from ghidra.app.util.cparser.C import CParser
     from ghidra.program.model.data import FunctionDefinitionDataType
-    try:
-        # CParser expects a declaration, add semicolon
-        full_decl = sig_str.strip()
-        if not full_decl.endswith(';'):
-            full_decl += ';'
+    # CParser expects a declaration, add semicolon
+    full_decl = sig_str.strip()
+    if not full_decl.endswith(';'):
+        full_decl += ';'
 
-        # Parse the declaration
-        parser = CParser(dtm)
-        parsed_type = parser.parse(full_decl)
-        if parsed_type and isinstance(parsed_type, FunctionDefinitionDataType):
-            return parsed_type
-        log_info("CParser returned non-function type for: %s" % sig_str)
-        return None
-    except Exception as e:
-        log_info("CParser failed for '%s': %s" % (sig_str, str(e)))
-        return None
+    # Parse the declaration
+    parser = CParser(dtm)
+    parsed_type = parser.parse(full_decl)
+    if parsed_type and isinstance(parsed_type, FunctionDefinitionDataType):
+        return parsed_type
+    log_info("CParser returned non-function type for: %s" % sig_str)
+    return None
 
 
 def resolve_type(type_str, dtm):
@@ -309,7 +283,7 @@ def build_function_signature(override_def, dtm):
     # Build from explicit fields
     func_def = FunctionDefinitionDataType("override_sig")
     func_def.setReturnType(resolve_type(override_def.get('return_type', 'void'), dtm))
-    func_def.setArguments([
+    func_def.setArguments(*[
         ParameterDefinitionImpl(param.get('name', 'param_%d' % i), resolve_type(param.get('type', 'int'), dtm), None)
         for i, param in enumerate(override_def.get('params', []))])
     func_def.setVarArgs(override_def.get('varargs', False))
@@ -344,7 +318,7 @@ def register_proto_overrides(annotations_dir=None, function_overrides=()):
         json_path = os.path.join(json_path, PROTO_OVERRIDES_FILENAME)
     overrides_list = []
     if json_path and os.path.exists(json_path):
-        overrides_list = load_proto_overrides_json(json_path)
+        overrides_list = read_json(json_path, "proto_overrides", list)
         log_info("Loading proto overrides from %s" % json_path)
     else:
         log_info("No proto_overrides.json found at %s" % json_path)
@@ -356,12 +330,10 @@ def register_proto_overrides(annotations_dir=None, function_overrides=()):
     # return_type/params form the module docstring describes
     for override_def in overrides_list:
         if not isinstance(override_def, dict) or not override_def.get('address'):
-            log_warning("Proto override without an 'address': %r" % (override_def,))
-            continue
+            raise ValueError("Proto override without an 'address': %r" % (override_def,))
         if not (override_def.get('signature') or 'params' in override_def or 'return_type' in override_def):
-            log_warning("Proto override at %s has neither a 'signature' nor 'return_type'/'params'"
-                        % override_def['address'])
-            continue
+            raise ValueError("Proto override at %s has neither a 'signature' nor 'return_type'/'params'"
+                             % override_def['address'])
         _pending_proto_overrides.append(override_def)
 
     log_info("Loaded %d proto overrides (call apply_proto_overrides to register)" % len(_pending_proto_overrides))
@@ -395,26 +367,15 @@ def apply_proto_overrides(program):
     for override_def in _pending_proto_overrides:
         addr_str = override_def['address']
 
-        # Hex, with or without 0x
-        try:
-            call_addr = addr_factory.getDefaultAddressSpace().getAddress(int(addr_str, 16))
-        except (TypeError, ValueError) as e:
-            log_warning("Invalid proto override address %r: %s" % (addr_str, e))
-            continue
-
-        # Build signature
+        # Hex, with or without 0x. An override that cannot be used is an error:
+        # the call it corrects would go out wrong.
+        call_addr = addr_factory.getDefaultAddressSpace().getAddress(int(addr_str, 16))
         signature = build_function_signature(override_def, dtm)
         if not signature:
-            log_info("Could not build signature for override at %s" % addr_str)
-            continue
-
-        # Register
-        try:
-            HighFunction.registerProtoOverride(call_addr, signature)
-            log_info("Registered proto override: %s" % addr_str)
-            registered_count += 1
-        except Exception as e:
-            log_info("Failed to register proto override at %s: %s" % (addr_str, str(e)))
+            raise ValueError("Could not build the signature of the proto override at %s" % addr_str)
+        HighFunction.registerProtoOverride(call_addr, signature)
+        log_info("Registered proto override: %s" % addr_str)
+        registered_count += 1
 
     log_info("Registered %d proto overrides" % registered_count)
     return registered_count

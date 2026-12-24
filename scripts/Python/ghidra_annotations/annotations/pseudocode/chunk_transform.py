@@ -20,11 +20,11 @@ it, or whose labels a goto outside it targets, stays inline.
 """
 
 import os
-import json
 import re
 from collections import Counter
 
 from ghidra_annotations.util.log import log_info
+from ghidra_annotations.annotations.pseudocode.json_cache import read_json
 
 
 # Minimum lines in a branch body to extract it as a chunk
@@ -104,12 +104,11 @@ class VarInfo:
         ptr = self.pointer.strip()
         if self.type_name is None or self.array_dim:
             return '    auto &%s = %s->%s;' % (self.name, ctx_name, self.name)
-        elif ptr:
+        if ptr:
             return '    %s %s&%s = %s->%s;' % (
                 self.type_name, ptr, self.name, ctx_name, self.name)
-        else:
-            return '    %s &%s = %s->%s;' % (
-                self.type_name, self.name, ctx_name, self.name)
+        return '    %s &%s = %s->%s;' % (
+            self.type_name, self.name, ctx_name, self.name)
 
     def as_param_field(self):
         """Struct field pointing at the parameter, so every chunk shares it."""
@@ -789,12 +788,7 @@ def preload_chunked_flags(src_dir):
         for filename in files:
             if filename.endswith('.json'):
                 json_path = os.path.join(root, filename)
-                try:
-                    with open(json_path, 'r') as f:
-                        data = json.load(f)
-                except (OSError, ValueError):
-                    continue
-                if isinstance(data, dict) and data.get('chunked', False):
+                if read_json(json_path, "chunked flag", dict).get('chunked', False):
                     _chunked_cache[json_path] = True
 
     if _chunked_cache:

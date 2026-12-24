@@ -566,7 +566,7 @@ class Function:
         self.custom_storage = False
         self.comment = None
         self.tags = []
-        self.return_variable = None
+        self.return_variable = ghidra_fake.Variable("<RETURN>", None)
         # (update type, [parameters]) of each replaceParameters
         self.replaced = []
 

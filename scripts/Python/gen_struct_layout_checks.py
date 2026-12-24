@@ -43,7 +43,7 @@ def load_skip_list(path):
     if not path or not os.path.exists(path):
         return set()
     names = set()
-    with open(path, 'r') as f:
+    with open(path, 'r', encoding='utf-8') as f:
         for raw in f:
             line = raw.strip()
             if not line or line.startswith('#'):
@@ -99,7 +99,7 @@ def emit_file(out_path, leaf, structs):
     lines.append('#endif  // __SIZEOF_POINTER__ == 4 (32-bit layout only)')
     lines.append('')
 
-    with open(out_path, 'w') as f:
+    with open(out_path, 'w', encoding='utf-8') as f:
         f.write('\n'.join(lines))
 
 
@@ -115,7 +115,7 @@ def main(argv=None):
                     help='delete existing .cpp files in out-dir before writing')
     args = ap.parse_args(argv)
 
-    with open(args.data_types, 'r') as f:
+    with open(args.data_types, 'r', encoding='utf-8') as f:
         dt = json.load(f)
     structs = dt.get('structs', [])
     skip = load_skip_list(args.skip_list)

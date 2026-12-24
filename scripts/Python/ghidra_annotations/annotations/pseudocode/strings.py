@@ -145,47 +145,6 @@ def _memory_c_string(currentProgram, ptr_val):
     return None
 
 
-def format_char_array_as_c_strings(currentProgram, raw_bytes, type_name, string_map=None):
-    """Format a char pointer array as C string literals.
-
-    Args:
-        currentProgram: The Ghidra program
-        raw_bytes: List of raw byte values
-        type_name: The type name (e.g., "char*[12]")
-        string_map: Optional map of 8-digit address hex strings to escaped string values
-
-    Returns:
-        Formatted initializer string, or None when under 30% of the pointers
-        lead to a string
-    """
-    if not raw_bytes or len(raw_bytes) < 4 or "[" not in type_name or "]" not in type_name:
-        return None
-
-    string_array = []
-    successful_strings = 0
-    for i in range(len(raw_bytes) // 4):
-        b = raw_bytes[i * 4:(i + 1) * 4]
-        ptr_val = (b[3] << 24) | (b[2] << 16) | (b[1] << 8) | b[0]
-        if ptr_val == 0:
-            string_array.append("nullptr")
-            continue
-        # The string map first, then the string data Ghidra defines there,
-        # then a terminated string in undefined memory
-        escaped = (string_map or {}).get("%08x" % ptr_val)
-        if escaped is None:
-            text = _pointed_string(currentProgram, ptr_val) or _memory_c_string(currentProgram, ptr_val)
-            escaped = escape_c_string(text) if text else None
-        if escaped is None:
-            string_array.append("(char*)0x%08X" % ptr_val)
-        else:
-            string_array.append('"%s"' % escaped)
-            successful_strings += 1
-
-    if successful_strings >= max(1, len(string_array) * 0.3):
-        return _braced_literals(string_array)
-    return None
-
-
 def format_single_char_pointer(currentProgram, ghidra_value, name):
     """Format a single char pointer as a C string literal.
 

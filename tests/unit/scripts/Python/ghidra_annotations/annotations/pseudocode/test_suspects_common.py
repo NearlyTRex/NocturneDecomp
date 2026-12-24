@@ -142,4 +142,4 @@ def test_parse_call_arguments():
 def test_find_format_string_index():
     assert c._find_format_string_index(["fh", '"plain"', '"%s: %d"', "x"]) == (2, "%s: %d")
     assert c._find_format_string_index(['"a" NOCTURNE_FMT_PTR "b"']) == (0, "a%08Xb")
-    assert c._find_format_string_index(["x", '"no specs"']) == (None, None)
+    assert c._find_format_string_index(["x", '"no specs"']) is None

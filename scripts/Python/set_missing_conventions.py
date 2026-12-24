@@ -42,6 +42,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import commit_signatures as cs  # noqa: E402
 import sibling_match as sm  # noqa: E402
 import verify_sibling_signatures as vss  # noqa: E402
+from ghidra_session import transaction
 
 DEFAULT = "__cdecl"
 SET_VERDICTS = ("twin", "cdecl", "cdecl, unmeasured")
@@ -150,9 +151,7 @@ def set_conventions(program, chosen):
     space = program.getAddressFactory().getDefaultAddressSpace()
     fm = program.getFunctionManager()
     done = Counter()
-    tx = program.startTransaction("Set missing calling conventions")
-    ok = False
-    try:
+    with transaction(program, "Set missing calling conventions"):
         for r, conv in chosen:
             func = fm.getFunctionAt(space.getAddress(int(r["addr"], 16)))
             if func is None or func.getName() != r["name"]:
@@ -162,9 +161,6 @@ def set_conventions(program, chosen):
             else:
                 func.setCallingConvention(conv)
                 done["set " + conv] += 1
-        ok = True
-    finally:
-        program.endTransaction(tx, ok)
     return done
 
 

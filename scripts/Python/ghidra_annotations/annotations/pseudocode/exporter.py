@@ -8,14 +8,16 @@ import os
 import json
 import re
 import time
-from java.util import ArrayList
 from concurrent.futures import ThreadPoolExecutor, as_completed
+
+from java.util import ArrayList
 from ghidra.app.decompiler import DecompileCallback
 from ghidra.program.model.pcode import HighFunction
 from ghidra_annotations.util import make_dirs
 from ghidra_annotations.util.log import log_info, log_warning
 from ghidra_annotations.annotations.functions import is_function_external
 
+from ghidra_annotations.annotations.pseudocode.json_cache import read_json
 from ghidra_annotations.annotations.pseudocode.parallel import (
     DecompilerThreadLocal, DecompileWorker, DEFAULT_NUM_THREADS, PROCESS_BATCH_SIZE,
     dispose_decompilers
@@ -117,9 +119,9 @@ OMIT_SUSPECT_TYPES = {
     'stack_align_anchor', 'lea_esp_stack_addr',
     'unnamed_local',
     'decompiler_intrinsic',
-    # Classification tags for functions we're not reversing. The suspect is
-    # descriptive ("this is CRT / math / CPU-detect code, expect quirky asm")
-    # rather than actionable, so it just inflates suspect_count without
+    # Classification tags for functions we're not reversing. The suspect
+    # only says what a function is (CRT, math, CPU detection; expect quirky asm)
+    # and points at nothing to do, so it just inflates suspect_count without
     # pointing at any fix.
     'special_entry_point', 'special_math_intrinsic',
     'special_crt_function', 'special_cpu_detection',
@@ -169,15 +171,14 @@ class PhaseTimer:
         """Format duration in human-readable form."""
         if seconds < 60:
             return "%.2fs" % seconds
-        elif seconds < 3600:
+        if seconds < 3600:
             mins = int(seconds // 60)
             secs = seconds % 60
             return "%dm %.1fs" % (mins, secs)
-        else:
-            hours = int(seconds // 3600)
-            mins = int((seconds % 3600) // 60)
-            secs = seconds % 60
-            return "%dh %dm %.1fs" % (hours, mins, secs)
+        hours = int(seconds // 3600)
+        mins = int((seconds % 3600) // 60)
+        secs = seconds % 60
+        return "%dh %dm %.1fs" % (hours, mins, secs)
 
     def log_summary(self):
         """Log a summary of all phase timings."""
@@ -226,44 +227,37 @@ def register_pcode_overrides(src_dir):
 
     # Find json file
     override_count = 0
-    for root, dirs, files in os.walk(src_dir):
+    for root, _dirs, files in os.walk(src_dir):
         for filename in files:
             if not filename.endswith('.json'):
                 continue
 
             # Load json
             filepath = os.path.join(root, filename)
-            try:
 
-                # Get overrides
-                with open(filepath, 'r') as f:
-                    data = json.load(f)
-                overrides = data.get('pcode_overrides')
-                if not overrides or not isinstance(overrides, dict):
-                    continue
-
-                # Cache for preservation in output JSON
-                pcode_overrides_cache.set_cache(filepath, overrides)
-
-                # Get function address from the JSON data (nested in function object)
-                func_addr_str = data.get('function', {}).get('address', '')
-                if not func_addr_str:
-                    continue
-
-                # Parse function address
-                func_addr = int(func_addr_str.replace('0x', ''), 16)
-
-                # Register each override with decompiler
-                for instr_addr_str, pcode_lines in overrides.items():
-                    instr_addr = int(instr_addr_str.replace('0x', ''), 16)
-                    java_list = ArrayList()
-                    for line in pcode_lines:
-                        java_list.add(line)
-                    log_info("Registering pcode override: func=0x%x instr=0x%x (%d ops)" % (func_addr, instr_addr, len(pcode_lines)))
-                    DecompileCallback.registerPcodeOverride(func_addr, instr_addr, java_list)
-                    override_count += 1
-            except (json.JSONDecodeError, ValueError, IOError):
+            # Get overrides
+            data = read_json(filepath, "pcode_overrides", dict)
+            overrides = data.get('pcode_overrides')
+            if not overrides:
                 continue
+            if not isinstance(overrides, dict):
+                raise ValueError("The pcode_overrides in %s is not a dict" % filepath)
+
+            # Cache for preservation in output JSON
+            pcode_overrides_cache.set_cache(filepath, overrides)
+
+            # Parse function address
+            func_addr = int(data['function']['address'], 16)
+
+            # Register each override with decompiler
+            for instr_addr_str, pcode_lines in overrides.items():
+                instr_addr = int(instr_addr_str, 16)
+                java_list = ArrayList()
+                for line in pcode_lines:
+                    java_list.add(line)
+                log_info("Registering pcode override: func=0x%x instr=0x%x (%d ops)" % (func_addr, instr_addr, len(pcode_lines)))
+                DecompileCallback.registerPcodeOverride(func_addr, instr_addr, java_list)
+                override_count += 1
     return override_count
 
 
@@ -344,6 +338,16 @@ def build_prototypes_from_decompile_results(decompile_results, functions_to_proc
     return functions_list
 
 
+def chunked_version(json_path, code, func_name, problems):
+    """(whether the function's JSON asks for chunks, its chunked code); a failure is added to problems."""
+    from ghidra_annotations.annotations.pseudocode.chunk_transform import is_chunked, generate_chunked_code
+    try:
+        return (True, generate_chunked_code(code, func_name)) if is_chunked(json_path) else (False, None)
+    except Exception as e:
+        problems.append("Chunk transform failed: %s" % e)
+        return False, None
+
+
 def process_python_only(result, pseudocode_src_dir, constants_map,
                         global_interval_map=None,
                         address_interval_map=None):
@@ -372,6 +376,7 @@ def process_python_only(result, pseudocode_src_dir, constants_map,
 
     func_name = result.func_name
     func_addr = result.func_addr
+    problems = []
 
     # === PYTHON-ONLY: Transforms and constant replacement ===
     transform_start = time.time()
@@ -439,15 +444,7 @@ def process_python_only(result, pseudocode_src_dir, constants_map,
         decompiled_code = apply_custom_replacements(decompiled_code, custom_replacements)
 
     # Generate chunked version if opt-in via JSON config (uses preloaded cache)
-    chunked_decompiled_code = None
-    is_chunked = False
-    try:
-        from ghidra_annotations.annotations.pseudocode.chunk_transform import is_chunked as check_chunked, generate_chunked_code
-        if check_chunked(existing_json_path):
-            is_chunked = True
-            chunked_decompiled_code = generate_chunked_code(decompiled_code, func_name)
-    except Exception as e:
-        log_info("Chunk transform failed for %s: %s" % (func_name, str(e)))
+    is_chunked, chunked_decompiled_code = chunked_version(existing_json_path, decompiled_code, func_name, problems)
 
     # Load pcode overrides to preserve them in output
     pcode_overrides = pcode_overrides_cache.load_for_function(existing_json_path)
@@ -605,7 +602,7 @@ def process_python_only(result, pseudocode_src_dir, constants_map,
 
     if keep_path:
         try:
-            with open(keep_path, 'r') as kf:
+            with open(keep_path, 'r', encoding='utf-8') as kf:
                 keep_source = kf.read()
             content_suspects_keep = detect_content_suspects(
                 keep_source,
@@ -659,8 +656,8 @@ def process_python_only(result, pseudocode_src_dir, constants_map,
             # Keys the keep still carries (unresolved) — capped at cpp count
             # so we don't classify a keep-introduced duplicate as unresolved.
             unresolved_keep_keys = {
-                k: min(cpp_counts[k], keep_counts.get(k, 0))
-                for k in cpp_counts
+                k: min(count, keep_counts.get(k, 0))
+                for k, count in cpp_counts.items()
             }
             # Identity set: the tracked-cpp suspect dicts were appended to
             # `suspects` (content first, then cave-copy). Using id() avoids
@@ -686,8 +683,8 @@ def process_python_only(result, pseudocode_src_dir, constants_map,
             # Any suspect the keep introduced (types/matches not in cpp) is
             # added back into `suspects` so the report doesn't hide it.
             keep_introduced_keys = {
-                k: keep_counts[k] - cpp_counts.get(k, 0)
-                for k in keep_counts if keep_counts[k] > cpp_counts.get(k, 0)
+                k: count - cpp_counts.get(k, 0)
+                for k, count in keep_counts.items() if count > cpp_counts.get(k, 0)
             }
             if keep_introduced_keys:
                 for s in tracked_keep:
@@ -818,8 +815,8 @@ def process_python_only(result, pseudocode_src_dir, constants_map,
                 len(_COUNTDOWN_FOR_RE.findall(decompiled_code))
                 - len(_COUNTDOWN_FOR_RE.findall(keep_source)))
             # Don't double-credit: the source-side credit above already
-            # covers (cpp_loop_memcpy_count - keep_loop_memcpy_count)
-            # countdown loops the detector pattern-matched. Only add the
+            # covers the countdown loops the detector pattern-matched, the
+            # difference of the two loop memcpy counts. Only add the
             # difference for loops the source detector missed.
             added_memcpys += max(
                 0,
@@ -904,7 +901,7 @@ def process_python_only(result, pseudocode_src_dir, constants_map,
             suspects = still
             resolved_suspects.extend(resolved_by_keep)
         except Exception as e:
-            log_info("keep-resolution failed for %s: %s" % (func_name, str(e)))
+            problems.append("keep-resolution failed: %s" % e)
 
         # The OMIT_SUSPECT_TYPES filter above runs *before* this keep block,
         # but the block appends keep-introduced / re-added entries afterward.
@@ -956,6 +953,7 @@ def process_python_only(result, pseudocode_src_dir, constants_map,
         'virtual_filename': virtual_filename,
         'function_group_entry': function_group_entry,
         'contents': contents,
+        'problems': problems,
         'decompile_time': result.decompile_time,
         'assembly_time': result.assembly_time,
         'metadata_time': result.metadata_time,
@@ -963,6 +961,36 @@ def process_python_only(result, pseudocode_src_dir, constants_map,
         'output_time': output_time,
         'total_time': result.decompile_time + result.assembly_time + result.metadata_time + total_process_time
     }
+
+
+ERROR_REPORT = "decompilation_errors.txt"
+
+
+def write_error_report(reports_dir, sections):
+    """Report what the export could not do; without errors, drop an earlier report.
+
+    sections: (heading, errors) pairs. Returns the number of errors.
+    """
+    path = os.path.join(reports_dir, ERROR_REPORT)
+    errors = [error for _, section in sections for error in section]
+    if not errors:
+        if os.path.exists(path):
+            os.remove(path)
+        return 0
+    lines = ["=" * 80, "DECOMPILATION ERROR REPORT", "=" * 80, "", "Total errors: %d" % len(errors)]
+    lines += ["  - %s: %d" % (heading, len(section)) for heading, section in sections]
+    for heading, section in sections:
+        lines += ["", "-" * 80, "%s (%d)" % (heading.upper(), len(section)), "-" * 80, ""] + section
+    make_dirs(reports_dir)
+    with open(path, 'w', encoding='utf-8') as f:
+        f.write("\n".join(lines) + "\n")
+    log_info("Encountered %d errors during processing" % len(errors))
+    log_info("Error report written to: %s" % path)
+    for error in errors[:10]:
+        log_info("  %s" % error)
+    if len(errors) > 10:
+        log_info("  ... and %d more errors (see report for full list)" % (len(errors) - 10))
+    return len(errors)
 
 
 def export_pseudocode(currentProgram, path, strict=False, deep_analysis=False,
@@ -1161,12 +1189,9 @@ def export_pseudocode(currentProgram, path, strict=False, deep_analysis=False,
     func_conventions_path = os.path.join(path, "func_conventions", "func_conventions.json")
     func_conventions = None
     if os.path.exists(func_conventions_path):
-        try:
-            with open(func_conventions_path, 'r') as f:
-                func_conventions = json.load(f)
-            log_info("Loaded function conventions: %d function definitions" % len(func_conventions))
-        except Exception as e:
-            log_info("Failed to load func_conventions.json: %s" % str(e))
+        with open(func_conventions_path, 'r', encoding='utf-8') as f:
+            func_conventions = json.load(f)
+        log_info("Loaded function conventions: %d function definitions" % len(func_conventions))
     else:
         log_info("No func_conventions.json found at %s - CALLIND convention tracking disabled" % func_conventions_path)
     timer.end_phase()
@@ -1426,12 +1451,9 @@ def export_pseudocode(currentProgram, path, strict=False, deep_analysis=False,
             range_filename = "globals_%s.cpp" % range_key.replace("0x", "")
             globals_cpp_content = generate_globals_cpp_file(global_ranges[range_key], range_key)
             globals_cpp_path = os.path.join(globals_src_dir, range_filename)
-            try:
-                with open(globals_cpp_path, 'w') as f:
-                    f.write(globals_cpp_content + "\n")
-                log_info("Created globals cpp file: %s with %d globals" % (range_filename, len(global_ranges[range_key])))
-            except Exception as e:
-                log_info("Failed to write %s: %s" % (range_filename, str(e)))
+            with open(globals_cpp_path, 'w', encoding='utf-8') as f:
+                f.write(globals_cpp_content + "\n")
+            log_info("Created globals cpp file: %s with %d globals" % (range_filename, len(global_ranges[range_key])))
     timer.end_phase()
 
     if header_compile:
@@ -1483,6 +1505,7 @@ def export_pseudocode(currentProgram, path, strict=False, deep_analysis=False,
     total_suspects = 0
     zero_suspect_count = 0
     process_errors = []
+    write_errors = []
     pending_writes = []
     function_timings = []
     total_transform_time = 0.0
@@ -1512,6 +1535,7 @@ def export_pseudocode(currentProgram, path, strict=False, deep_analysis=False,
             total_transform_time += processed['transform_time']
             total_output_time += processed['output_time']
 
+            process_errors += ["%s: %s" % (processed['func_name'], p) for p in processed['problems']]
             if processed['success']:
                 files_created += 1
                 total_suspects += processed['suspect_count']
@@ -1547,7 +1571,7 @@ def export_pseudocode(currentProgram, path, strict=False, deep_analysis=False,
 
                     # Write batch when buffer is full (4 files per function now)
                     if len(pending_writes) >= PROCESS_BATCH_SIZE * 4:
-                        write_batched_files(pending_writes)
+                        write_errors += write_batched_files(pending_writes)
                         pending_writes = []
             else:
                 process_errors.append("Process failed: %s" % processed['func_name'])
@@ -1567,42 +1591,13 @@ def export_pseudocode(currentProgram, path, strict=False, deep_analysis=False,
     # Write any remaining batched files
     if pending_writes:
         log_info("Writing final batch of %d files" % len(pending_writes))
-        write_batched_files(pending_writes)
+        write_errors += write_batched_files(pending_writes)
 
     timer.end_phase()
 
-    # Combine all errors and write to report file
-    all_errors = decompile_errors + process_errors
-    if all_errors:
-        log_info("Encountered %d errors during processing" % len(all_errors))
-        # Ensure reports directory exists
-        make_dirs(reports_dir)
-        # Write decompilation error report
-        error_report_path = os.path.join(reports_dir, "decompilation_errors.txt")
-        with open(error_report_path, 'w') as f:
-            f.write("=" * 80 + "\n")
-            f.write("DECOMPILATION ERROR REPORT\n")
-            f.write("=" * 80 + "\n\n")
-            f.write("Total errors: %d\n" % len(all_errors))
-            f.write("  - Decompilation failures: %d\n" % len(decompile_errors))
-            f.write("  - Processing failures: %d\n" % len(process_errors))
-            f.write("\n" + "-" * 80 + "\n")
-            f.write("DECOMPILATION ERRORS (%d)\n" % len(decompile_errors))
-            f.write("-" * 80 + "\n\n")
-            for err in decompile_errors:
-                f.write("%s\n" % err)
-            f.write("\n" + "-" * 80 + "\n")
-            f.write("PROCESSING ERRORS (%d)\n" % len(process_errors))
-            f.write("-" * 80 + "\n\n")
-            for err in process_errors:
-                f.write("%s\n" % err)
-        log_info("Error report written to: %s" % error_report_path)
-
-        # Show preview in console
-        for err in all_errors[:10]:
-            log_info("  %s" % err)
-        if len(all_errors) > 10:
-            log_info("  ... and %d more errors (see report for full list)" % (len(all_errors) - 10))
+    error_count = write_error_report(reports_dir, [
+        ("Decompilation failures", decompile_errors), ("Processing failures", process_errors),
+        ("Write failures", write_errors)])
 
     # Log per-phase timing breakdown
     log_info("")
@@ -1629,7 +1624,7 @@ def export_pseudocode(currentProgram, path, strict=False, deep_analysis=False,
     log_info("TOP 20 SLOWEST FUNCTIONS")
     log_info("=" * 65)
     slowest = sorted(function_timings, key=lambda x: x[2], reverse=True)[:20]
-    for name, addr, total, decomp, asm, trans, out in slowest:
+    for name, _addr, total, decomp, asm, _trans, _out in slowest:
         display_name = name if len(name) <= 45 else name[:42] + "..."
         log_info("  %6.2fs  %-45s (decomp: %.2fs, asm: %.2fs)" % (
             total, display_name, decomp, asm))
@@ -1685,35 +1680,11 @@ def export_pseudocode(currentProgram, path, strict=False, deep_analysis=False,
     if static_analysis:
         timer.start_phase("Static analysis")
         log_info("Running static analysis...")
-        # Static analysis is far more memory-hungry than decompilation/compilation:
-        # each worker runs clang-tidy + clang-analyzer + cppcheck, every invocation
-        # re-parsing the ~6MB header tree (hundreds of MB resident). Reusing the
-        # decompile thread count (12) OOM-killed the process on smaller machines, so
-        # cap concurrency by available RAM (~1.5GB budget per worker). Override with
-        # NOCTURNE_SA_THREADS=<n>.
-        sa_threads = num_threads
-        # sa_env = os.environ.get('NOCTURNE_SA_THREADS')
-        # if sa_env and sa_env.isdigit() and int(sa_env) > 0:
-        #     sa_threads = min(num_threads, int(sa_env))
-        # else:
-        #     try:
-        #         avail_kb = 0
-        #         with open('/proc/meminfo') as mf:
-        #             for line in mf:
-        #                 if line.startswith('MemAvailable:'):
-        #                     avail_kb = int(line.split()[1])
-        #                     break
-        #         if avail_kb:
-        #             mem_cap = max(1, int(avail_kb / 1024 / 1024 / 1.5))  # ~1.5GB/worker
-        #             sa_threads = min(num_threads, mem_cap)
-        #     except Exception:
-        #         pass  # fall back to num_threads if memory probing fails
-        # if sa_threads != num_threads:
-        #     log_info("Static analysis: capping to %d threads (from %d) to limit memory use" % (
-        #         sa_threads, num_threads))
+        # Far more memory-hungry than decompilation: each worker runs clang-tidy,
+        # clang-analyzer and cppcheck, every one re-parsing the ~6MB header tree.
         sa_result = run_static_analysis_after_export(
             pseudocode_dir,
-            num_threads=sa_threads,
+            num_threads=num_threads,
             reports_dir=reports_dir,
             repo_dir=repo_dir,
             deep=deep_analysis
@@ -1797,5 +1768,10 @@ def export_pseudocode(currentProgram, path, strict=False, deep_analysis=False,
     DecompileCallback.clearPcodeOverrides()
     DecompileCallback.clearCallFixups()
     HighFunction.clearProtoOverrides()
+
+    # Last, so that one bad function costs the others nothing
+    if error_count:
+        raise RuntimeError("%d function(s) or file(s) were not fully exported. "
+                           "See reports/%s for details." % (error_count, ERROR_REPORT))
 
     log_info("Export complete - created %d pseudocode files" % files_created)

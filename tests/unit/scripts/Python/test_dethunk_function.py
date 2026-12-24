@@ -261,7 +261,7 @@ def test_applied_patches_are_recorded_for_a_fresh_import(tmp_path, commands):
 def run_main(monkeypatch, tmp_path, prog, *argv):
     fake = FakePyghidra(prog)
     monkeypatch.setitem(sys.modules, "pyghidra", fake)
-    monkeypatch.setattr(dt.os, "_exit", sys.exit)
+    monkeypatch.setattr("os._exit", sys.exit)
     with pytest.raises(SystemExit) as exited:
         dt.main([str(tmp_path), "P", "game.exe", "--out", str(tmp_path / "report.txt"),
                  "--patches-file", str(tmp_path / "patches.json"), *argv])

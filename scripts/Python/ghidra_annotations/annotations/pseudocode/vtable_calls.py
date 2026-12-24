@@ -13,8 +13,9 @@ import re
 import json
 from collections import Counter, defaultdict
 
-from ghidra_annotations.util.log import log_info, log_warning
+from ghidra_annotations.util.log import log_info
 from ghidra_annotations.annotations.pseudocode.functions import load_vtable_bucket_files
+from ghidra_annotations.annotations.pseudocode.json_cache import read_json
 
 # The function files the build compiles; the build skips these reference-only
 # variants (cmake/sources.cmake), so their calls are not the program's calls
@@ -316,12 +317,7 @@ def update_function_json_files(pseudocode_dir, vtables_dir):
             if not filename.endswith('.json'):
                 continue
             json_path = os.path.join(root, filename)
-            try:
-                with open(json_path, 'r') as f:
-                    data = json.load(f)
-            except (OSError, ValueError) as e:
-                log_warning("Could not read %s for its indirect callers: %s" % (json_path, e))
-                continue
+            data = read_json(json_path, "indirect callers", dict)
 
             caller_info = indirect_map.get(data.get('function', {}).get('address', ''))
             if not caller_info:
@@ -340,7 +336,7 @@ def update_function_json_files(pseudocode_dir, vtables_dir):
                 analyzed_count += 1
             data['possible_indirect_callers'] = indirect_info
 
-            with open(json_path, 'w') as f:
+            with open(json_path, 'w', encoding='utf-8') as f:
                 json.dump(data, f, indent=2, sort_keys=True)
             updated_count += 1
 

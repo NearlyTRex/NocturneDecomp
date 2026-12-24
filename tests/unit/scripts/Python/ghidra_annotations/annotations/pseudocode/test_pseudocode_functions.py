@@ -57,6 +57,9 @@ class Instr:
     def getPrevious(self):
         return self.listing.instrs.get(self.value - 1)
 
+    def getReferenceIteratorTo(self):
+        return iter(self.listing.getReferencesTo(self.getAddress()))
+
 
 class RefType:
     def __init__(self, kind):
@@ -165,9 +168,6 @@ class Program:
     def getSymbolTable(self):
         return self
 
-    def getProgram(self):
-        return self
-
     # listing
     def getInstructionAt(self, addr):
         return self.instrs.get(addr.value)
@@ -198,8 +198,8 @@ class Program:
 
 
 class Data:
-    def __init__(self, type_name, value = None, string = False, raises = False, typed = True):
-        self.type_name, self.value, self.string, self.raises, self.typed = type_name, value, string, raises, typed
+    def __init__(self, type_name, value = None, string = False, typed = True):
+        self.type_name, self.value, self.string, self.typed = type_name, value, string, typed
 
     def getDataType(self):
         return self if self.typed else None
@@ -208,8 +208,6 @@ class Data:
         return self.type_name
 
     def hasStringValue(self):
-        if self.raises:
-            raise RuntimeError("no value")
         return self.string
 
     def getValue(self):
@@ -242,10 +240,10 @@ def test_globals_are_the_data_and_labels_a_function_reads(prog):
     prog.asm(0x100, "MOV EAX,1", "MOV EBX,2")
     prog.data.update({
         0x900: Data("int", value = 7), 0x904: Data("char[4]", string = True),
-        0x908: Data("undefined4", value = 1), 0x90c: Data("float"), 0x910: Data("int", raises = True),
+        0x908: Data("undefined4", value = 1), 0x90c: Data("float"), 0x910: Data("int"),
         0x914: Data("x", typed = False), 0x918: Data("short", value = 3)})
     prog.symbols.update({0x900: Symbol("g_Count"), 0x904: Symbol("s_name"), 0x908: Symbol("g_Raw"),
-                         0x90c: Symbol("g_F"), 0x910: Symbol("g_Odd"), 0x914: Symbol("g_Untyped"),
+                         0x90c: Symbol("g_F"), 0x910: Symbol("g_Unset"), 0x914: Symbol("g_Untyped"),
                          0x980: Symbol("g_Label"), 0x984: Symbol("LAB_00000984"), 0x988: Symbol("FUN_x"),
                          0x98c: Symbol("LOOP_1"), 0x990: Symbol("SWITCH_1"), 0x994: Symbol("ext", external = True)})
     prog.refs += [Ref(0x100, t, "DATA") for t in (0x918, 0x900, 0x900, 0x904, 0x908, 0x90c, 0x910, 0x914)]
@@ -255,7 +253,7 @@ def test_globals_are_the_data_and_labels_a_function_reads(prog):
         {"type": "char[4]", "name": "s_name", "addr": "00000904", "value": None},
         {"type": "undefined4", "name": "g_Raw", "addr": "00000908", "value": None},
         {"type": "float", "name": "g_F", "addr": "0000090c", "value": None},
-        {"type": "int", "name": "g_Odd", "addr": "00000910", "value": None},
+        {"type": "int", "name": "g_Unset", "addr": "00000910", "value": None},
         # data without a symbol is named by its address
         {"type": "short", "name": "DAT_00000918", "addr": "00000918", "value": "3"},
         {"type": "undefined4", "name": "g_Label", "addr": "00000980", "value": None}]
@@ -472,12 +470,14 @@ def test_a_load_names_its_register_only_when_it_is_that_register(prog, text, reg
 
 # --- vtables --------------------------------------------------------------------------
 
-def test_vtable_buckets_are_read_in_order_and_bad_ones_skipped(tmp_path):
+def test_vtable_buckets_are_read_in_order_and_a_broken_one_is_an_error(tmp_path):
     (tmp_path / "vtables_bucket_01.json").write_text(json.dumps([{"addr": "b"}]))
     (tmp_path / "vtables_bucket_00.json").write_text(json.dumps([{"addr": "a"}]))
-    (tmp_path / "vtables_bucket_02.json").write_text("{not json")
     (tmp_path / "vtables_bucket_03.json").write_text(json.dumps({"addr": "c"}))
     assert fn.load_vtable_bucket_files(str(tmp_path)) == [{"addr": "a"}, {"addr": "b"}]
+    (tmp_path / "vtables_bucket_02.json").write_text("{not json")
+    with pytest.raises(json.JSONDecodeError):
+        fn.load_vtable_bucket_files(str(tmp_path))
 
 
 def test_vtable_data_maps_each_function_to_its_slots(tmp_path):

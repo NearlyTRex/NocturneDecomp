@@ -143,16 +143,14 @@ def test_program_equates_are_read_with_their_references_and_overrides():
     assert [e["name"] for e in by_category["defines/system"]] == ["system_flag"]
 
 
-def test_defines_h_is_written_even_without_equates(tmp_path, monkeypatch):
+def test_defines_h_is_written_even_without_equates(tmp_path):
     hd.export_equates_file(None, str(tmp_path), {"defines/game": [
         {"name": "GAME_A", "value": 1, "formatted_value": "1"}]})
     assert "#define GAME_A" in (tmp_path / "defines.h").read_text()
     hd.export_equates_file(None, str(tmp_path), {})
     assert "// No equates defined in Ghidra" in (tmp_path / "defines.h").read_text()
-    logged = []
-    monkeypatch.setattr(hd, "log_info", logged.append)
-    hd.export_equates_file(None, str(tmp_path), {"defines/game": [{"name": "X"}]})
-    assert logged[1] == "ERROR exporting equates: 'formatted_value'"
+    with pytest.raises(KeyError, match = "formatted_value"):
+        hd.export_equates_file(None, str(tmp_path), {"defines/game": [{"name": "X"}]})
 
 
 # --- game type files --------------------------------------------------------------------
@@ -337,9 +335,6 @@ def test_the_export_files_every_type_by_its_category(tmp_path, deps):
         assert (tmp_path / name).exists()
 
 
-def test_an_export_whose_equates_fail_still_writes_its_headers(tmp_path, monkeypatch):
-    logged = []
-    monkeypatch.setattr(hd, "log_info", logged.append)
-    hd.export_header_files(Program(equates = RuntimeError("no table")), str(tmp_path))
-    assert "ERROR collecting equates: no table" in logged
-    assert "// No equates defined in Ghidra" in (tmp_path / "defines.h").read_text()
+def test_an_export_whose_equates_fail_is_an_error(tmp_path):
+    with pytest.raises(RuntimeError, match = "no table"):
+        hd.export_header_files(Program(equates = RuntimeError("no table")), str(tmp_path))

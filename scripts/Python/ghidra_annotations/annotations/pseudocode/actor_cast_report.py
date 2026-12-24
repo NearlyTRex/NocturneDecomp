@@ -40,7 +40,7 @@ def _build_class_hierarchy(headers_dir):
         if '_vtable' in os.path.basename(h):       # vtables, full vtables among them
             continue
 
-        with open(h) as f:
+        with open(h, encoding="utf-8") as f:
             content = f.read()
 
         m_struct = re.search(r'typedef struct (C\w+)\s*\{', content)
@@ -80,7 +80,7 @@ def _build_classinfo_map(globals_dir):
     """Build mapping from ClassInfo global names to their class types."""
     classinfo_map = {}
     for h in glob.glob(os.path.join(globals_dir, '*.h')):
-        with open(h) as f:
+        with open(h, encoding="utf-8") as f:
             for line in f:
                 m = re.search(r'extern\s+CDemonActorType\s+(g_C(\w+)ClassInfo)\s*;', line)
                 if m:
@@ -124,7 +124,7 @@ def _find_expected_class_string_based(lines, line_no):
 
 def _find_resolution_calls(filepath, classinfo_map):
     """Find all calls to actor resolution functions and extract cast info."""
-    with open(filepath) as f:
+    with open(filepath, encoding="utf-8") as f:
         content = f.read()
 
     results = []
@@ -368,7 +368,7 @@ def generate_actor_cast_report(pseudocode_src_dir, reports_dir):
 
     report_text = '\n'.join(lines)
     output_path = os.path.join(reports_dir, 'actor_cast_mismatches.txt')
-    with open(output_path, 'w') as f:
+    with open(output_path, 'w', encoding='utf-8') as f:
         f.write(report_text)
 
     log_info("Actor cast report: %s -> %s" % (', '.join(summary_parts), output_path))

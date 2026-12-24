@@ -9,6 +9,7 @@ import hashlib
 import subprocess
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from ghidra_annotations.util.log import log_info
+from ghidra_annotations.annotations.pseudocode.json_cache import read_json
 from ghidra_annotations.annotations.pseudocode.analysis import (
     create_compilation_overview_svg,
     create_all_files_compilation_svg
@@ -52,7 +53,7 @@ def build_nocturne_pch(include_dir, compiler=DEFAULT_COMPILER, timeout=180):
     ]
     try:
         proc = subprocess.run(
-            cmd, capture_output=True, text=True, timeout=timeout)
+            cmd, capture_output=True, text=True, timeout=timeout, check=False)
         if proc.returncode == 0 and os.path.exists(pch_path):
             return pch_path
         log_info("PCH build failed (%s); falling back to per-file headers."
@@ -118,7 +119,7 @@ def _load_compile_cache(cache_path):
     """Load the sidecar cache, keyed by `os.path.relpath(json_path, src_dir)`.
     A missing or unreadable one is an empty cache: every function compiles."""
     try:
-        with open(cache_path, 'r') as f:
+        with open(cache_path, 'r', encoding='utf-8') as f:
             cache = json.load(f)
     except (OSError, ValueError):
         return {}
@@ -129,7 +130,7 @@ def _save_compile_cache(cache_path, cache):
     """Atomically write the sidecar cache."""
     tmp = cache_path + '.tmp'
     try:
-        with open(tmp, 'w') as f:
+        with open(tmp, 'w', encoding='utf-8') as f:
             json.dump(cache, f, indent=2, sort_keys=True)
         os.replace(tmp, cache_path)
         return True
@@ -513,7 +514,7 @@ def compile_function_cpp(cpp_path, include_dir, compiler=DEFAULT_COMPILER,
             cmd,
             capture_output=True,
             text=True,
-            timeout=timeout
+            timeout=timeout, check=False
         )
 
         # Clean up stderr: strip ANSI codes, normalize quotes and paths
@@ -554,14 +555,9 @@ def load_function_info_from_json(json_path):
 
     Returns:
         Dict with 'name', 'address', 'json_path', 'cpp_path', or None when the
-        file is unreadable, is not a function record, or has no source beside it
+        file is not a function record or has no source beside it
     """
-    try:
-        with open(json_path, 'r') as f:
-            data = json.load(f)
-    except (OSError, ValueError):
-        return None
-    func_info = data.get('function') if isinstance(data, dict) else None
+    func_info = read_json(json_path, "function", dict).get('function')
     if not isinstance(func_info, dict) or not func_info.get('name'):
         return None
 
@@ -626,7 +622,7 @@ def compile_all_functions(src_dir, include_dir, compiler=DEFAULT_COMPILER, num_t
     # Check if compiler is available
     try:
         check_result = subprocess.run([compiler, '--version'],
-                                      capture_output=True, timeout=5)
+                                      capture_output=True, timeout=5, check=False)
         if check_result.returncode != 0:
             log_info("Compiler '%s' not available, skipping function compilation" % compiler)
             return results
@@ -758,33 +754,21 @@ def update_function_json_with_compilation(json_path, compilation_status):
     Args:
         json_path: Path to the function's .json file
         compilation_status: Dict with success, errors, warnings
-
-    Returns:
-        True if successful, False otherwise
     """
-    try:
-        # Load existing JSON
-        with open(json_path, 'r') as f:
-            data = json.load(f)
+    data = read_json(json_path, "compilation status", dict)
 
-        # The compile_hash lives in the sidecar cache (gitignored), not here —
-        # PCH bytes are machine-specific, so embedding the hash would create
-        # constant churn on these git-tracked JSONs across machines.
-        data['compilation_status'] = {
-            'success': compilation_status.get('success', False),
-            'errors': compilation_status.get('errors', []),
-            'warnings': compilation_status.get('warnings', []),
-        }
+    # The compile_hash lives in the sidecar cache (gitignored), not here —
+    # PCH bytes are machine-specific, so embedding the hash would create
+    # constant churn on these git-tracked JSONs across machines.
+    data['compilation_status'] = {
+        'success': compilation_status.get('success', False),
+        'errors': compilation_status.get('errors', []),
+        'warnings': compilation_status.get('warnings', []),
+    }
 
-        # Write back
-        with open(json_path, 'w') as f:
-            json.dump(data, f, indent=2, sort_keys=True)
-
-        return True
-
-    except (OSError, ValueError) as e:
-        log_info("Failed to update %s with compilation status: %s" % (json_path, str(e)))
-        return False
+    # Write back
+    with open(json_path, 'w', encoding='utf-8') as f:
+        json.dump(data, f, indent=2, sort_keys=True)
 
 
 # =============================================================================

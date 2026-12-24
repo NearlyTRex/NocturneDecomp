@@ -181,7 +181,8 @@ def test_globals_from_the_json_drop_fields_and_indexes(tmp_path):
     write(tmp_path / "f.json", json.dumps({"globals": [{"name": "g_A.x"}, {"name": "g_B[3]"}, {"name": ""}, {}]}))
     write(tmp_path / "bad.json", "{")
     assert an._extract_json_globals(str(tmp_path / "f.json")) == {"g_A", "g_B"}
-    assert an._extract_json_globals(str(tmp_path / "bad.json")) == set()
+    with pytest.raises(json.JSONDecodeError):
+        an._extract_json_globals(str(tmp_path / "bad.json"))
     assert an._extract_json_globals(str(tmp_path / "none.json")) == set()
 
 
@@ -201,14 +202,14 @@ def test_globals_the_code_uses_but_the_references_lack_are_suspicious(tmp_path):
     function_files(src, "noglobals", [], "return 0;\n")
     function_files(src, "nocode", [], None)
     function_files(src, "f.mmx", [], "f = g_M;\n", ".cpp")
-    function_files(src, "broken", [], "g = g_B;\n", json_text = "{")
+    function_files(src, "nameless", [], "g = g_B;\n", json_text = "{}")
     an.generate_wrong_global_report(src, str(tmp_path))
     text = report(tmp_path, "wrong_global_resolution.txt")
     assert "  Functions checked: 6" in text and "  Functions with suspicious globals: 4" in text
     assert "  Total suspicious global references: 26" in text and "    g_Shifted" in text
     assert "  .keep files with issues: 2 (these need manual review)" in text and "  Raw .cpp files with issues: 2" in text
     assert text.index("core_a.cpp_kept  [.keep]") < text.index("core_a.cpp_keptc  [.keep]") < text.index("[.cpp]")
-    assert "    Used at lines: 2, 4, 6, 8, 10, ...\n" in text and "broken  [.cpp]" in text and "g_M" not in text
+    assert "    Used at lines: 2, 4, 6, 8, 10, ...\n" in text and "nameless  [.cpp]" in text and "g_M" not in text
     assert "FLOAT_" not in text and "    Used at lines: 1\n" in text
 
 
@@ -319,7 +320,6 @@ def test_no_class_headers_skip_the_union_report(tmp_path, logs):
 @pytest.mark.parametrize("files, message", [
     (None, "Skipping code cave report: annotations dir not found"),
     ({}, "Skipping code cave report: %s not found"),
-    ({"code_caves.json": "{"}, "Failed to load code_caves.json: "),
     ({"code_caves.json": "{}"}, "No code caves found in code_caves.json"),
 ])
 def test_a_missing_or_empty_cave_file_writes_no_report(tmp_path, logs, files, message):
@@ -440,15 +440,17 @@ def test_movsd_sites_are_sorted_into_fixable_and_not(tmp_path, logs):
     assert "    0x00408302  REP MOVSD (dynamic count)" in text and "    unknown count:        1 sites" in text
     no_artifacts_rep = text.split("NO ARTIFACTS")[-1]
     assert "    0x00409005  REP MOVSD 5 dwords" in no_artifacts_rep and "    0x0040900c  REP MOVSD 6 dwords" in no_artifacts_rep
-    # CRT is not game code; it used to be listed, the path test looked for src/crt/
+    # CRT is not game code, wherever its path puts it
     assert "realloc" not in text and "short" not in text
     assert logs[-1].endswith("(12 consecutive [2 fixable], 7 REP [2 fixable, 2 no-artifact, 1 too-large, 1 dynamic, 1 byval])")
 
 
-def test_an_unreadable_cave_file_patches_nothing(tmp_path):
-    an.generate_movsd_report(movsd_tree(tmp_path, "{"), str(tmp_path))
-    text = report(tmp_path, "movsd_analysis.txt")
-    assert "Already patched" not in text and "Consecutive MOVSD groups:  13" in text and "REP MOVSD sites:           8" in text
+def test_an_unreadable_cave_file_is_an_error(tmp_path):
+    with pytest.raises(json.JSONDecodeError):
+        an.generate_movsd_report(movsd_tree(tmp_path, "{"), str(tmp_path))
+    write(tmp_path / "code_caves.json", "{")
+    with pytest.raises(json.JSONDecodeError):
+        an.generate_code_cave_report(str(tmp_path), str(tmp_path))
 
 
 def test_no_movsd_sites_leave_only_the_summary(tmp_path):

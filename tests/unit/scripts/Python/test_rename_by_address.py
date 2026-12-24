@@ -11,7 +11,7 @@ import pytest
 
 # Local imports
 from fake_pyghidra import FakePyghidra
-from ghidra_fake import Address, StructureDataType
+from ghidra_fake import Address, JavaException, StructureDataType
 from ghidra_program import Program
 import ghidra_fake
 import ghidra_program as gp
@@ -210,7 +210,7 @@ class Proto(gp.Function):
 
     def getSignature(self):
         if self.broken:
-            raise RuntimeError("storage half-assigned")
+            raise JavaException("storage half-assigned")
         return self.name
 
     def updateFunction(self, convention, ret, params, update_type, force, source):

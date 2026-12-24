@@ -1,5 +1,4 @@
 import re
-from ghidra_annotations.util.log import log_error
 from ghidra_annotations.util.log import log_info
 from ghidra_annotations.util.namespace import get_or_create_namespace
 from ghidra.program.model.data import CharsetSettingsDefinition
@@ -202,31 +201,22 @@ def create_or_replace_string(currentProgram, string_addr):
         symbol_table.createLabel(string_addr, string_label, string_namespace, SourceType.USER_DEFINED)
         return True
     except Exception as e:
-        log_error("Failed to create TerminatedCString at %s: %s" % (string_addr, e))
+        raise RuntimeError("Failed to create TerminatedCString at %s: %s" % (string_addr, e)) from e
 
 def extract_string_value(string_data):
-    try:
-        string_value = string_data.getValue()
-        if string_value is not None:
-            return str(string_value)
-        return None
-    except Exception as e:
-        log_error("Failed to extract string value: %s" % e)
+    string_value = string_data.getValue()
+    if string_value is not None:
+        return str(string_value)
+    return None
 
 # Every string type the export records is an AbstractStringDataType, which
 # reports the charset in effect for this item ("US-ASCII", "UTF-16", ...). The
 # item itself is the settings to ask: its own charset if one was set, else the
 # type's default.
 def detect_string_charset(currentProgram, string_data, string_type):
-    try:
-        return string_type.getCharsetName(string_data)
-    except Exception as e:
-        log_error("Failed to detect charset: %s" % e)
+    return string_type.getCharsetName(string_data)
 
 # Sets the item's charset, which detect_string_charset reads back
 def apply_string_charset(string_data, string_type, charset_name):
-    try:
-        CharsetSettingsDefinition.CHARSET.setCharset(string_data, charset_name)
-        return True
-    except Exception as e:
-        log_error("Failed to apply charset '%s': %s" % (charset_name, e))
+    CharsetSettingsDefinition.CHARSET.setCharset(string_data, charset_name)
+    return True

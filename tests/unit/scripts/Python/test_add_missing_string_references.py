@@ -49,7 +49,7 @@ def test_the_plan_adds_address_taking_loads_and_reports_the_rest():
 def run_main(monkeypatch, tmp_path, prog, *argv):
     fake = FakePyghidra(prog)
     monkeypatch.setitem(sys.modules, "pyghidra", fake)
-    monkeypatch.setattr(amsr.os, "_exit", sys.exit)
+    monkeypatch.setattr("os._exit", sys.exit)
     with pytest.raises(SystemExit) as exited:
         amsr.main([str(tmp_path), "P", "game.exe", "--out", str(tmp_path / "out.txt"), *argv])
     return exited.value.code, fake
@@ -120,7 +120,7 @@ def test_main_refuses_to_apply_without_a_snapshot(monkeypatch, tmp_path, capsys)
 def test_the_default_report_is_named_for_the_program(monkeypatch, tmp_path):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setitem(sys.modules, "pyghidra", FakePyghidra(string_program({})))
-    monkeypatch.setattr(amsr.os, "_exit", sys.exit)
+    monkeypatch.setattr("os._exit", sys.exit)
     with pytest.raises(SystemExit):
         amsr.main([str(tmp_path), "P"])
     assert (tmp_path / "nocturne.exe_string_references.txt").exists()

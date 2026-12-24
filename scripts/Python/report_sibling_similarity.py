@@ -54,7 +54,7 @@ SHORT = {"nocedit.exe": "nocedit", "nocturne.exe": "nocturne", "bw1.exe": "bw1",
 REPORT = "sibling_similarity"
 
 
-def short(program):
+def short(program: str) -> str:
     return SHORT.get(program, program)
 
 

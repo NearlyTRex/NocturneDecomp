@@ -86,13 +86,6 @@ def test_an_ebp_frame_is_a_push_ebp_then_mov_ebp_esp_in_the_first_ten(instrs, ex
     assert frame(*instrs) is expected
 
 
-def test_a_listing_that_raises_is_not_an_ebp_frame():
-    class Broken:
-        def getInstructionAt(self, _addr):
-            raise RuntimeError("no listing")
-    assert par.detect_ebp_frame(Broken(), Func()) is False
-
-
 class Interface:
     opened = []
 
@@ -131,7 +124,6 @@ def test_each_thread_gets_one_decompiler_and_all_are_disposed(interfaces):
     worker.join(timeout = 10)
     assert other[0] is not first and Interface.opened == ["program", "program"]
     assert interfaces == [first, other[0]]
-    other[0].fail_dispose = True
     assert par.dispose_decompilers() == 2
     assert first.disposed and interfaces == []
 
@@ -219,11 +211,13 @@ def test_a_signature_the_decompiled_code_lacks_keeps_the_prototype(java, monkeyp
     assert result.param_estimates == {"params": 0} and result.processed is None
 
 
-@pytest.mark.parametrize("estimate", [lambda *args: None, lambda *args: 1 / 0])
-def test_no_parameter_estimate_does_not_fail_the_function(java, estimate, monkeypatch):
-    monkeypatch.setattr(par, "estimate_call_site_params", estimate)
+def test_a_parameter_estimate_that_crashes_fails_the_function(java, monkeypatch):
+    monkeypatch.setattr(par, "estimate_call_site_params", lambda *args: None)
     result = worker(pseudocode_src_dir = "src")()     # no constants map, so no post-processing
     assert result.success and result.param_estimates is None and result.processed is None
+    monkeypatch.setattr(par, "estimate_call_site_params", lambda *args: 1 / 0)
+    result = worker(pseudocode_src_dir = "src")()
+    assert not result.success and result.error == "division by zero"
 
 
 def test_a_java_failure_is_the_result_error(java, monkeypatch):

@@ -645,7 +645,7 @@ def main(argv=None):
     ap.add_argument("--show", type=int, default=15)
     args = ap.parse_args(argv)
 
-    with open(args.mapping) as fh:
+    with open(args.mapping, encoding="utf-8") as fh:
         mapping = json.load(fh)
 
     a_img = sm.Image(mapping["from"])
@@ -737,7 +737,7 @@ def main(argv=None):
             print(f"        {r['sig_detail']}")
 
     if args.out:
-        with open(args.out, "w") as fh:
+        with open(args.out, "w", encoding="utf-8") as fh:
             json.dump({**mapping, "pairs": results}, fh, indent=1)
         print(f"\nwrote {args.out}")
 

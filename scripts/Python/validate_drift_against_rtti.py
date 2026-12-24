@@ -40,7 +40,7 @@ def main(argv=None):
                         help="only classes whose own fields changed")
     args = parser.parse_args(argv)
 
-    with open(args.drift) as handle:
+    with open(args.drift, encoding="utf-8") as handle:
         drift = json.load(handle)
 
     from_sizes = load_type_info_sizes(args.from_program)

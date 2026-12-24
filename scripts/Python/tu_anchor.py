@@ -45,6 +45,11 @@ FUN = re.compile(r"(?:^|_)FUN_([0-9a-fA-F]+)$")
 PROVEN = ("identical", "layout-drift", "frame-change", "operand-change", "const-change")
 
 
+def load_json(path):
+    with open(path, encoding="utf-8") as fh:
+        return json.load(fh)
+
+
 def tu_map(root):
     """tu -> [(addr:int, stem)] sorted by address."""
     out = {}
@@ -67,10 +72,7 @@ def sizes(funcs_dir):
     """lowercase entry addr -> total body size in bytes."""
     out = {}
     for path in sorted(glob.glob(os.path.join(funcs_dir, "*.json"))):
-        try:
-            recs = json.load(open(path))
-        except Exception:
-            continue
+        recs = load_json(path)
         if not isinstance(recs, list):
             continue
         for rec in recs:
@@ -102,8 +104,10 @@ def resolve_run(A, B, ia, ja, ib, jb, sz_a, sz_b):
         s = sz_a.get("%08x" % A[ka][0], -1)
         if s <= 0 or ca[s] != 1 or cb.get(s) != 1:
             continue
-        kb = next(k for k in run_b if sz_b.get("%08x" % B[k][0]) == s)
-        yield ka, kb, "size"
+        # The one of that size, which cb counted
+        for kb in run_b:
+            if sz_b.get("%08x" % B[kb][0]) == s:
+                yield ka, kb, "size"
 
 
 def main(argv=None):
@@ -137,7 +141,7 @@ def main(argv=None):
     a, b = tu_map(args.from_root), tu_map(args.to_root)
     sz_a, sz_b = sizes(args.from_funcs), sizes(args.to_funcs)
     known = {int(r["nocedit"], 16): int(r["nocturne"], 16)
-             for r in json.load(open(args.anchors))}
+             for r in load_json(args.anchors)}
 
     cands, dropped = [], 0
     for tu in (args.tu or sorted(set(a) & set(b))):
@@ -157,10 +161,10 @@ def main(argv=None):
 
     os.makedirs(args.out_dir, exist_ok=True)
     # diff_functions.py wants [{"nocedit": "0x..", "nocturne": "0x.."}]
-    with open(os.path.join(args.out_dir, "candidates_anchors.json"), "w") as fh:
+    with open(os.path.join(args.out_dir, "candidates_anchors.json"), "w", encoding="utf-8") as fh:
         json.dump([{"nocedit": "0x" + c["a"], "nocturne": "0x" + c["b"]}
                    for c in cands], fh, indent=1)
-    with open(os.path.join(args.out_dir, "candidates.json"), "w") as fh:
+    with open(os.path.join(args.out_dir, "candidates.json"), "w", encoding="utf-8") as fh:
         json.dump(cands, fh, indent=1)
     by_m = {}
     for c in cands:
@@ -179,11 +183,11 @@ def main(argv=None):
 
     reviewed = {}
     if args.reviewed and os.path.exists(args.reviewed):
-        doc = json.load(open(args.reviewed))
+        doc = load_json(args.reviewed)
         reviewed = {e["a"].lower(): e for e in doc.get("entries", [])}
         print("reviewed overrides: %d" % len(reviewed))
 
-    diff = json.load(open(args.diff))
+    diff = load_json(args.diff)
     dl = {k.lower().replace("0x", "").zfill(8): v for k, v in diff.items()}
     ok, review = [], []
     for c in cands:
@@ -240,7 +244,7 @@ def main(argv=None):
     new = {c["a"]: {"a": c["a"], "b": c["b"], "note": note_for(c)} for c in ok}
     merged, collide = [], []
     if args.merge and os.path.exists(args.merge):
-        doc = json.load(open(args.merge))
+        doc = load_json(args.merge)
         for rec in doc.get("pairs", []):
             merged.append(rec)
             a, b = rec["a"].lower(), rec["b"].lower()
@@ -255,14 +259,14 @@ def main(argv=None):
             del new[a]
     merged.extend(new.values())
     merged.sort(key=lambda r: r["a"])
-    with open(os.path.join(args.out_dir, "sibling_manual_pairs.json"), "w") as fh:
+    with open(os.path.join(args.out_dir, "sibling_manual_pairs.json"), "w", encoding="utf-8") as fh:
         json.dump({"schema": 1, "from": program_of(args.from_root), "to": program_of(args.to_root),
                    "pairs": merged}, fh, indent=1)
     if collide:
         print("collisions with the existing file (existing entry kept): %d" % len(collide))
         for a, b_old, b_new in collide[:10]:
             print("   %s -> existing %s, proposed %s" % (a, b_old, b_new))
-    with open(os.path.join(args.out_dir, "needs_review.json"), "w") as fh:
+    with open(os.path.join(args.out_dir, "needs_review.json"), "w", encoding="utf-8") as fh:
         json.dump(sorted(review, key=lambda c: -c.get("distance", 0)), fh, indent=1)
     tally = Counter(c["verdict"] for c in ok)
     print("accepted %d (%s), %d new"

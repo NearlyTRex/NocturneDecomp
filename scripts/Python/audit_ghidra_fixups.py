@@ -34,12 +34,10 @@
 #@author NearlyTRex
 #@category Annotations
 
-import os
 import re
-import sys
 import argparse
-import traceback
 from collections import defaultdict
+from ghidra_session import run_on_program
 
 # A __FILE__ literal as the original compiler emitted it: "..\<dir>\<file>.c".
 FILE_LITERAL_RE = re.compile(r'^\.\.[\\/](.+\.(?:c|cpp))$', re.IGNORECASE)
@@ -186,7 +184,7 @@ def write_report(out_path, program_name, missing, n_sites, conventions, file_lit
                             c["custom_storage"], c["source"]))
         lines.append("")
 
-    with open(out_path, "w") as fh:
+    with open(out_path, "w", encoding="utf-8") as fh:
         fh.write("\n".join(lines) + "\n")
 
 
@@ -220,29 +218,10 @@ def main(argv=None):
     p.add_argument("--out", default=None)
     args = p.parse_args(argv)
 
-    project_path = os.path.abspath(args.project_path)
     out_path = args.out or ("%s_ghidra_fixups.txt" % args.program_name)
 
-    import pyghidra
-    print("Starting PyGhidra...")
-    pyghidra.start()
-    print("Opening %s/%s :: %s" % (project_path, args.project_name, args.program_name))
-
-    code = 1
-    project = pyghidra.open_project(project_path, args.project_name)
-    try:
-        with pyghidra.program_context(project, "/" + args.program_name) as program:
-            run(program, args, out_path)
-        code = 0
-    except Exception as e:
-        print("ERROR: %s" % e)
-        traceback.print_exc()
-    finally:
-        project.close()
-
-    sys.stdout.flush()
-    sys.stderr.flush()
-    os._exit(code)
+    run_on_program(args.project_path, args.project_name, args.program_name,
+                   lambda program: run(program, args, out_path))
 
 
 if __name__ == "__main__":

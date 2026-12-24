@@ -21,6 +21,7 @@ from ghidra_annotations.util import (
     collect_typedef_deps, get_primitive_data_types, load_json_file, log_info,
     normalize_data_type_name, resolve_circular_dependencies, resolve_data_type_name, save_json_file,
     should_track_as_dependency)
+from ghidra_session import transaction
 
 
 class DuplicateDataTypeError(Exception):
@@ -560,7 +561,7 @@ def build_function_definition(currentProgram, record):
         return None
     func_def = FunctionDefinitionDataType(category_of(record), record["name"])
     func_def.setReturnType(return_type)
-    func_def.setArguments([ParameterDefinitionImpl(name, t, comment) for name, t, comment in params])
+    func_def.setArguments(*[ParameterDefinitionImpl(name, t, comment) for name, t, comment in params])
     func_def.setVarArgs(bool(record.get("has_var_args")))
     try:
         func_def.setCallingConvention(record["calling_convention"])
@@ -592,8 +593,7 @@ def import_data_types(currentProgram, path):
     """
     records = import_order(load_records(path))
     dtm = currentProgram.getDataTypeManager()
-    tx_id = currentProgram.startTransaction("Import Data Types")
-    try:
+    with transaction(currentProgram, "Import Data Types"):
         for record in records:
             if record["type"] in ("struct", "union") and dtm.getDataType(category_of(record), record["name"]) is None:
                 shell = (StructureDataType(category_of(record), record["name"], record.get("len", 0))
@@ -613,6 +613,4 @@ def import_data_types(currentProgram, path):
                     len(missing), ", ".join(sorted(r["name"] for r in missing))))
                 break
             pending = missing
-    finally:
-        currentProgram.endTransaction(tx_id, True)
     log_info("Import complete")

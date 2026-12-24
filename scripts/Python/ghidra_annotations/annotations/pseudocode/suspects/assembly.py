@@ -217,7 +217,7 @@ def identify_displaced_global_access(assembly_code, global_interval_map=None):
             if containing is None:
                 continue
 
-            container_name, container_type, container_start = containing
+            container_name, _container_type, container_start = containing
 
             # Look up the interval to get the size of the containing global
             starts = [iv[0] for iv in global_interval_map]
@@ -237,7 +237,7 @@ def identify_displaced_global_access(assembly_code, global_interval_map=None):
             if target is None:
                 continue
 
-            target_name, target_type, target_start = target
+            target_name, _target_type, target_start = target
 
             # Skip if the target is a sub-element of the container
             # (e.g. g_Array[1] inside g_Array, or DAT_ inside a named global)
@@ -799,10 +799,10 @@ def identify_missing_cave_copy(decompiled_code, assembly_code):
                 continue
             # First orientation consumer shortly after the multiply. It is not
             # OUT, which feeds no consumer (checked above).
-            stale, cons_idx = next(((st, j) for j, st in consumers if i < j <= i + 25),
-                                   (None, None))
-            if stale is None:
+            first = next(((st, j) for j, st in consumers if i < j <= i + 25), None)
+            if first is None:
                 continue
+            stale, cons_idx = first
             # STALE must be a real, earlier-produced matrix (stale, not uninit;
             # the uninit case is the primary/secondary passes' job).
             if not _matrix_is_produced(decompiled_code, stale):
@@ -886,7 +886,7 @@ def identify_missing_cave_copy(decompiled_code, assembly_code):
     # three transformVector3x4(.., .., &local_f4) read a never-written matrix.
     if len(candidates) == 1:
         flagged_lines = {s['line'] for s in suspects}
-        src_line, src_type, src_var = candidates[0]
+        _src_line, src_type, src_var = candidates[0]
         if src_var in arrays:
             src_var += '[0]'
         for decl_line, type_name, var_name in decls:
@@ -1248,8 +1248,8 @@ def identify_unrolled_memset_blocks(assembly_code, unreachable_addrs=None):
 # `memcpy`/`memmove`. Ghidra reconstructs them as countdown for-loops with
 # either typed pointer dereferences (`*(uint *)dst = *(uint *)src;`) or
 # element-by-element field/index assignments (`dst->m[0].w = src->m[0].w;`).
-# The source-side `unrolled_memcpy` detector catches the first shape via
-# `_UNROLLED_MEMCPY_STORE_RE` but misses the second when the LHS/RHS has an
+# The source-side `unrolled_memcpy` detector catches the first
+# shape but misses the second when the LHS/RHS has an
 # arrow or index — in that case the suspect lands as `pointer_cast` only.
 # The asm-based detector here catches *all* REP MOVS sites unambiguously.
 _REP_MOVS_RE = re.compile(r'\bMOVS([BWD])\.REP\b', re.IGNORECASE)

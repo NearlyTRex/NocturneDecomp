@@ -31,14 +31,15 @@ def fixture_folders(tmp_path):
     b = bucket(tmp_path / "b", {
         "00502000": "core_x.cpp_CFoo_draw_FUN_00502000", "00502010": "core_x.cpp_twice_FUN_00502010",
         "00502030": "core_x.cpp_FUN_00502030", "00502040": "unkafter_x.cpp_FUN_00502040"})
-    (b / "broken.json").write_text("{")
     return a, b
 
 
-def test_named_functions_group_by_base_and_unnamed_ones_are_left_out(folders, capsys):
+def test_named_functions_group_by_base_and_unnamed_ones_are_left_out(folders):
     named = msa.load_named(str(folders[1]))
     assert named == {"core_x.cpp_CFoo_draw": ["00502000"], "core_x.cpp_twice": ["00502010"]}
-    assert "skip broken.json" in capsys.readouterr().err
+    (folders[1] / "broken.json").write_text("{")
+    with pytest.raises(json.JSONDecodeError):
+        msa.load_named(str(folders[1]))
 
 
 def test_a_unit_only_name_is_no_anchor_even_when_unique_on_both_sides(folders):

@@ -53,7 +53,7 @@ def main(argv=None):
     ap.add_argument("--from", dest="a_prog", default="nocedit.exe")
     ap.add_argument("--to", dest="b_prog", default="nocturne.exe")
     args = ap.parse_args(argv)
-    with open(args.mapping) as fh:
+    with open(args.mapping, encoding="utf-8") as fh:
         doc = json.load(fh)
     exact = sum(1 for p in doc["pairs"] if any(e.startswith("shape_strict") for e in p["evidence"]))
     print(f"exact (shape_strict) pairs available as ground truth: {exact}")

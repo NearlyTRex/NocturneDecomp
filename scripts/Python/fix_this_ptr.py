@@ -56,12 +56,14 @@ Usage:
             [program ...] [--show N] [--apply] [--no-snapshot] [--fixes FILE]
 """
 
+import contextlib
 import argparse
 import json
 import os
 import re
 import subprocess
 import sys
+from ghidra_session import exit_with, java_error, save, start_pyghidra, transaction
 
 RECEIVER = "this_ptr"
 
@@ -382,7 +384,7 @@ def report(prog_name, total, rows, show):
 
 
 def apply_plan(program, rows):
-    """Apply every row in one transaction. True when anything changed."""
+    """Apply every row in one transaction. Returns (whether anything changed, rows that failed)."""
     from ghidra.program.model.symbol import SourceType
 
     stats = {"local_renamed": 0, "param_renamed": 0, "func_renamed": 0,
@@ -391,14 +393,11 @@ def apply_plan(program, rows):
     # discarding the whole transaction would throw away good work to punish one
     # bad row. Failures are printed and counted, and the run is idempotent, so
     # a re-run picks up whatever did not land.
-    tx = program.startTransaction("Fix class-method receivers")
-    try:
+    with transaction(program, "Fix class-method receivers"):
         _apply_rows(program, rows, make_resolver(program), SourceType.USER_DEFINED, stats)
-    finally:
-        program.endTransaction(tx, True)
 
     print("\n  applied: %s" % ", ".join("%s=%d" % kv for kv in sorted(stats.items())))
-    return any(v for k, v in stats.items() if k != "failed")
+    return any(v for k, v in stats.items() if k != "failed"), stats["failed"]
 
 
 def write_prototype(program, f, conv, ret, params, src):
@@ -415,7 +414,7 @@ def _attempt(stats, key, what, action):
     try:
         action()
         stats[key] += 1
-    except Exception as e:  # pylint: disable=broad-except
+    except (ValueError, java_error()) as e:  # pylint: disable=broad-except
         print("  !! %s: %s" % (what, e))
         stats["failed"] += 1
 
@@ -506,6 +505,8 @@ def snapshot(args):
 
 
 def run_program(program, prog_name, args, skip, fixes=None):
+    """Report one program, and with --apply fix and save it. Returns the exit code."""
+    failed = 0
     infer, dispose = decompiler_inference(program)
     try:
         total, rows = plan(program, prog_name, skip, infer, fixes)
@@ -514,14 +515,25 @@ def run_program(program, prog_name, args, skip, fixes=None):
     report(prog_name, total, rows, args.show)
     if not args.apply:
         print("\n  [dry-run] re-run with --apply to execute.")
-    elif apply_plan(program, rows):
-        from ghidra.util.task import ConsoleTaskMonitor
-        print("  saving %s ..." % prog_name)
-        program.getDomainFile().save(ConsoleTaskMonitor())
-        print("  saved.")
     else:
-        print("  nothing written for %s" % prog_name)
+        changed, failed = apply_plan(program, rows)
+        if changed:
+            save(program)
+        else:
+            print("  nothing written for %s" % prog_name)
     print()
+    return 1 if failed else 0
+
+
+def run(args, skip, fixes):
+    """Run every program the arguments name. Returns the worst exit code."""
+    pyghidra = start_pyghidra()
+    with contextlib.closing(pyghidra.open_project(os.path.abspath(args.project_path), args.project_name)) as project:
+        code = 0
+        for prog_name in args.programs:
+            with pyghidra.program_context(project, "/" + prog_name) as program:
+                code = max(code, run_program(program, prog_name, args, skip, fixes))
+        return code
 
 
 def main():
@@ -547,24 +559,7 @@ def main():
         print("Snapshot failed - refusing to mutate.", flush=True)
         os._exit(1)
 
-    import pyghidra
-    pyghidra.start()
-    project = pyghidra.open_project(os.path.abspath(args.project_path),
-                                    args.project_name)
-    code = 0
-    try:
-        for prog_name in args.programs:
-            with pyghidra.program_context(project, "/" + prog_name) as program:
-                run_program(program, prog_name, args, skip, fixes)
-        project.close()
-    except Exception as e:  # pylint: disable=broad-except
-        print("ERROR: %s" % e)
-        import traceback
-        traceback.print_exc()
-        code = 1
-    # os._exit skips the buffer flush, which loses the report when stdout is a file
-    sys.stdout.flush()
-    os._exit(code)
+    exit_with(lambda: run(args, skip, fixes))
 
 
 if __name__ == "__main__":

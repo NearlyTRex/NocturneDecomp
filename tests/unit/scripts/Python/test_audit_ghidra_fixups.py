@@ -70,7 +70,7 @@ def test_a_locked_signature_with_no_convention_is_found():
 def run_main(monkeypatch, tmp_path, prog, *argv):
     fake = FakePyghidra(prog)
     monkeypatch.setitem(sys.modules, "pyghidra", fake)
-    monkeypatch.setattr(agf.os, "_exit", sys.exit)
+    monkeypatch.setattr("os._exit", sys.exit)
     with pytest.raises(SystemExit) as exited:
         agf.main([str(tmp_path), "P", "game.exe", "--out", str(tmp_path / "out.txt"), *argv])
     return exited.value.code, fake
@@ -113,7 +113,7 @@ def test_an_error_exits_1_and_still_closes_the_project(monkeypatch, tmp_path, ca
 def test_the_default_report_is_named_for_the_program(monkeypatch, tmp_path):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setitem(sys.modules, "pyghidra", FakePyghidra(string_program({})))
-    monkeypatch.setattr(agf.os, "_exit", sys.exit)
+    monkeypatch.setattr("os._exit", sys.exit)
     with pytest.raises(SystemExit):
         agf.main([str(tmp_path), "P"])
     assert (tmp_path / "nocturne.exe_ghidra_fixups.txt").exists()

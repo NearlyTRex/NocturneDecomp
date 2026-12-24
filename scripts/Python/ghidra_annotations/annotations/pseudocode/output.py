@@ -385,40 +385,29 @@ def generate_function_file_contents(output_base_path, source_filename, func_name
                 func_signature, code) + "\n"
 
     # Generate .asm content
-    try:
-        asm_content = create_asm_content(
-            func_signature, assembly_code, stack_frame, func_xrefs, func_globals, func_calls)
-        result['asm_content'] = asm_content + "\n"
-    except Exception as e:
-        log_info("Failed to generate .asm content for %s: %s" % (base_name + '.asm', str(e)))
+    result['asm_content'] = create_asm_content(
+        func_signature, assembly_code, stack_frame, func_xrefs, func_globals, func_calls) + "\n"
 
     # Generate .json content
-    try:
-        function_json = create_function_json(
-            func_name, func_addr, func_addr_range, func_convention,
-            func_signature,
-            func_xrefs, func_globals, func_calls, stack_frame, suspects, complexity,
-            existing_replacements, stack_patterns, param_estimates, vtable_info,
-            existing_pcode_overrides, resolved_suspects, is_ebp_frame,
-            existing_proto_overrides, existing_decompiler_fixes, compilation_status,
-            chunked=chunked, compile_source=compile_source)
-        # Add P-code summary to JSON if available
-        if pcode_data:
-            function_json['pcode_summary'] = create_pcode_summary(pcode_data)
-        result['json_content'] = json.dumps(function_json, indent=2, sort_keys=True)
-    except Exception as e:
-        log_info("Failed to generate .json content for %s: %s" % (base_name + '.json', str(e)))
+    function_json = create_function_json(
+        func_name, func_addr, func_addr_range, func_convention,
+        func_signature,
+        func_xrefs, func_globals, func_calls, stack_frame, suspects, complexity,
+        existing_replacements, stack_patterns, param_estimates, vtable_info,
+        existing_pcode_overrides, resolved_suspects, is_ebp_frame,
+        existing_proto_overrides, existing_decompiler_fixes, compilation_status,
+        chunked=chunked, compile_source=compile_source)
+    # Add P-code summary to JSON if available
+    if pcode_data:
+        function_json['pcode_summary'] = create_pcode_summary(pcode_data)
+    result['json_content'] = json.dumps(function_json, indent=2, sort_keys=True)
 
     # Generate .pcode content
     if pcode_data:
-        try:
-            # Check if function has BADSPACEBASE (look in suspects)
-            has_badspacebase = any('BADSPACEBASE' in s.get('pattern', '') for s in suspects) if suspects else False
-            pcode_content = generate_pcode_file_content(
-                func_name, func_addr, func_signature, pcode_data, has_badspacebase)
-            result['pcode_content'] = pcode_content + "\n"
-        except Exception as e:
-            log_info("Failed to generate .pcode content for %s: %s" % (base_name + '.pcode', str(e)))
+        # Check if function has BADSPACEBASE (look in suspects)
+        has_badspacebase = any('BADSPACEBASE' in s.get('pattern', '') for s in suspects) if suspects else False
+        result['pcode_content'] = generate_pcode_file_content(
+            func_name, func_addr, func_signature, pcode_data, has_badspacebase) + "\n"
 
     return result
 
@@ -430,9 +419,9 @@ def write_batched_files(file_list):
         file_list: List of (path, content) tuples
 
     Returns:
-        Number of files successfully written
+        "<path>: <error>" for each file that could not be written
     """
-    written = 0
+    failures = []
     dirs_created = set()
 
     for path, content in file_list:
@@ -446,11 +435,10 @@ def write_batched_files(file_list):
                 make_dirs(dir_path)
                 dirs_created.add(dir_path)
             write_if_changed(path, content)
-            written += 1
-        except Exception as e:
-            log_info("Batch write failed for %s: %s" % (path, str(e)))
+        except OSError as e:
+            failures.append("%s: %s" % (path, e))
 
-    return written
+    return failures
 
 
 def export_function_prototypes(currentProgram, pseudocode_dir, function_groups):
@@ -491,10 +479,7 @@ def export_function_prototypes(currentProgram, pseudocode_dir, function_groups):
             content.append("")
 
         # Write the header file
-        try:
-            if write_if_changed(header_path, with_generated_notice("\n".join(content))):
-                log_info("Created prototype header: %s with %d functions" % (virtual_filename, len(functions)))
-            headers_created += 1
-        except Exception as e:
-            log_info("Failed to write prototype header %s: %s" % (virtual_filename, str(e)))
+        if write_if_changed(header_path, with_generated_notice("\n".join(content))):
+            log_info("Created prototype header: %s with %d functions" % (virtual_filename, len(functions)))
+        headers_created += 1
     log_info("Created %d function prototype headers" % headers_created)

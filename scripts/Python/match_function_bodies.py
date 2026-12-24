@@ -92,18 +92,21 @@ def body_ranges(image, func):
 
 
 def resolve(image, value):
-    """('F', addr) for a function entry, ('S', hash) for a string, ('D', None) otherwise."""
+    """('F', addr) for a function entry, ('S', hash) for a string, ('D', '') otherwise."""
     addr = "%08x" % value
     if addr in image.by_addr:
         return "F", addr
     digest = string_at(image, value)
-    return ("S", digest) if digest else ("D", None)
+    return ("S", digest) if digest else ("D", "")
 
 
 def read_body(image, func, md):
     """The Body of `func`, or None when it has no readable code."""
     ranges = body_ranges(image, func)
-    inside = lambda va: any(s <= va <= e for s, e in ranges)  # noqa: E731
+
+    def inside(va):
+        return any(s <= va <= e for s, e in ranges)
+
     layout, disps, calls, strings, ninsn = [], [], [], [], 0
     for start, end in ranges:
         off = image.va2off(start)
@@ -276,10 +279,10 @@ def load_seeds(anchor_paths, pair_paths):
     """{source addr: target addr} from anchor files and manual-pairs files; a clash drops both."""
     rows = []
     for path in anchor_paths:
-        with open(path) as fh:
+        with open(path, encoding="utf-8") as fh:
             rows += [(r["nocedit"], r["nocturne"]) for r in json.load(fh)]
     for path in pair_paths:
-        with open(path) as fh:
+        with open(path, encoding="utf-8") as fh:
             rows += [(r["a"], r["b"]) for r in json.load(fh)["pairs"]]
     rows = [(a.lower().replace("0x", "").zfill(8), b.lower().replace("0x", "").zfill(8)) for a, b in rows]
     by_a, by_b = defaultdict(set), defaultdict(set)
@@ -316,11 +319,11 @@ def main(argv=None):
         ", ".join("%s %d" % kv for kv in sorted(tiers.items()))))
     names = {a: f.get("name", a) for a, f in src_image.by_addr.items()}
     if args.out:
-        with open(args.out, "w") as fh:
+        with open(args.out, "w", encoding="utf-8") as fh:
             json.dump(pairs_document(args.source, args.target, found, names), fh, indent=1)
             fh.write("\n")
     if args.verify:
-        with open(args.verify) as fh:
+        with open(args.verify, encoding="utf-8") as fh:
             judged = [(r["a"].lower(), r["b"].lower()) for r in json.load(fh)["pairs"]]
         forward = dict(seeds, **{a: b for a, (b, _, _) in found.items()})
         verdicts = verify(src, tgt, judged, forward)

@@ -61,7 +61,7 @@ def find_program_exe(program):
             if os.path.basename(path).lower() == program.lower():
                 return path
         raise FileNotFoundError("no %s under %s" % (program, BINARIES))
-    with open(metadata) as fh:
+    with open(metadata, encoding="utf-8") as fh:
         expected = json.load(fh).get("md5", "").lower()
     for path in candidates:
         if not path.lower().endswith((".exe", ".dll")):
@@ -180,7 +180,7 @@ def _load_buckets(program, kind):
     for path in sorted(glob.glob(pattern)):
         if os.path.basename(path).endswith("_buckets.json"):
             continue
-        with open(path) as fh:
+        with open(path, encoding="utf-8") as fh:
             doc = json.load(fh)
         if isinstance(doc, list):
             out.extend(doc)
@@ -283,7 +283,7 @@ class Image:
             path = os.path.join(ANNOTATIONS, self.program, "code_caves.json")
             ranges = []
             try:
-                with open(path) as fh:
+                with open(path, encoding="utf-8") as fh:
                     for c in json.load(fh).get("caves", []):
                         start = int(c["start"], 16)
                         ranges.append((start, start + c.get("total_size", 0)))
@@ -629,7 +629,7 @@ def load_conventions(path=CSPEC_PATH):
     """
     out = {}
     try:
-        with open(path) as fh:
+        with open(path, encoding="utf-8") as fh:
             text = fh.read()
     except OSError:
         return out
@@ -660,7 +660,7 @@ def load_conventions(path=CSPEC_PATH):
 
 def load_pins(path):
     """Load extract_line_pins.py output -> list of {file, line, va}."""
-    with open(path) as fh:
+    with open(path, encoding="utf-8") as fh:
         doc = json.load(fh)
     return doc.get("pins", [])
 

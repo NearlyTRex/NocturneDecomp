@@ -60,12 +60,9 @@ def get_primitive_data_types():
     # Add undefined types
     for size in [1, 2, 4, 8, 16, 32]:
         undefined_name = "undefined%d" % size
-        try:
-            undefined_type = Undefined.getUndefinedDataType(size)
-            if undefined_type:
-                primitives[undefined_name] = undefined_type
-        except Exception:
-            pass
+        undefined_type = Undefined.getUndefinedDataType(size)
+        if undefined_type:
+            primitives[undefined_name] = undefined_type
 
     # Also add "undefined" as alias for undefined1
     primitives["undefined"] = primitives.get("undefined1")
@@ -105,15 +102,14 @@ def resolve_data_type_obj(currentProgram, type_name, type_category = None):
     # Track type information
     is_pointer = "*" in type_name
     pointer_depth = type_name.count("*")
-    is_array = False
-    array_length = None
+    base_type = None
+    array_length = 0
     is_function_pointer = False
     type_name_norm = normalize_data_type_name(type_name)
 
     # Check for array syntax
     array_match = re.match(r'(.+)\[(\d+)\]$', type_name.strip())
     if array_match:
-        is_array = True
         base_type = array_match.group(1).strip()
         array_length = int(array_match.group(2))
         type_name = base_type
@@ -129,7 +125,7 @@ def resolve_data_type_obj(currentProgram, type_name, type_category = None):
 
     # If this is an array, recursively resolve the base type first; resolving
     # never fails, an unknown name comes back as DefaultDataType
-    if is_array:
+    if base_type is not None:
         base_data_type = resolve_data_type_obj(currentProgram, base_type, type_category)
         return ArrayDataType(base_data_type, array_length, base_data_type.getLength())
 
@@ -162,7 +158,7 @@ def resolve_data_type_obj(currentProgram, type_name, type_category = None):
         data_type = get_primitive_data_types().get(type_name_norm)
 
     # Try pointer matching (only if not already an array)
-    if is_pointer and data_type and not is_array:
+    if is_pointer and data_type:
         for _ in range(pointer_depth):
             data_type = PointerDataType(data_type)
 
@@ -172,6 +168,19 @@ def resolve_data_type_obj(currentProgram, type_name, type_category = None):
 
     # Fallback to default data type
     return data_type if data_type else DefaultDataType.dataType
+
+# A type's name, added to seen, and whether the name alone says the type: one
+# seen already, a typedef kept by name, or a primitive
+def enter_data_type(type_obj, seen, preserve_typedefs):
+    type_name = type_obj.getName()
+    if type_name == "undefined":
+        type_name = "undefined1"
+    if type_name in seen:
+        return type_name, True
+    seen.add(type_name)
+    if preserve_typedefs and isinstance(type_obj, TypeDef):
+        return type_name, True
+    return type_name, type_name in get_primitive_data_types()
 
 def resolve_data_type_name(currentProgram, type_obj, seen = None, preserve_typedefs = True):
 
@@ -189,23 +198,8 @@ def resolve_data_type_name(currentProgram, type_obj, seen = None, preserve_typed
         seen = set()
 
     # Get type name
-    type_name = type_obj.getName()
-    if type_name == "undefined":
-        type_name = "undefined1"
-
-    # Check if already seen
-    if type_name in seen:
-        return type_name
-
-    # Add seen name
-    seen.add(type_name)
-
-    # Preserve the typedef name
-    if preserve_typedefs and isinstance(type_obj, TypeDef):
-        return type_name
-
-    # Check primitives
-    if type_name in get_primitive_data_types().keys():
+    type_name, is_settled = enter_data_type(type_obj, seen, preserve_typedefs)
+    if is_settled:
         return type_name
 
     # Check pointers
@@ -241,16 +235,10 @@ def resolve_data_type_name(currentProgram, type_obj, seen = None, preserve_typed
 # pointers, arrays or built-ins, so those go by their path ("/CHero *"), which
 # also tells a pointer or array apart from the type it holds.
 def get_dependency_walk_key(type_obj):
-    try:
-        universal_id = type_obj.getUniversalID()
-    except Exception:
-        universal_id = None
+    universal_id = type_obj.getUniversalID()
     if universal_id is not None:
         return ("id", str(universal_id))
-    try:
-        return ("path", type_obj.getPathName())
-    except Exception:
-        return ("object", id(type_obj))
+    return ("path", type_obj.getPathName())
 
 # The typedef base types reachable from a type. Each type is walked once, which
 # also ends any cycle, a structure reaching itself through a pointer among them.
@@ -504,7 +492,7 @@ def collect_type_dependencies_with_context(currentProgram, type_obj, seen_direct
         collect_type_dependencies_with_context(currentProgram, type_obj.getDataType(), seen_direct, seen_pointer, visited_ids, root_name)
 
     # Structures / Unions
-    elif isinstance(type_obj, Structure) or isinstance(type_obj, Union):
+    elif isinstance(type_obj, (Structure, Union)):
         # Filler bytes are undefined and add no dependency
         for comp in type_obj.getDefinedComponents():
             comp_dt = comp.getDataType()
@@ -565,9 +553,9 @@ def collect_type_dependencies_with_context(currentProgram, type_obj, seen_direct
 
 def is_standard_ghidra_category(path):
     # Only the root "/" and single-level /foo.h paths are filtered — those
-    # hold Ghidra primitives. /PE, /DOS, /VxD, /WinNT used to be filtered
-    # too, but the types in them (IMAGE_DOS_HEADER, VS_VERSION_INFO, the
-    # IMAGE_* family) are used by the binary and need to be exported.
+    # hold Ghidra primitives. /PE, /DOS, /VxD and /WinNT are not: the
+    # types in them (IMAGE_DOS_HEADER, VS_VERSION_INFO, the IMAGE_*
+    # family) are used by the binary and need to be exported.
     # Letting them flow through the normal individual-header pipeline keeps
     # those headers in sync with Ghidra (source of truth) instead of drifting
     # from a hand-written fallback block.

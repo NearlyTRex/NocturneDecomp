@@ -24,6 +24,7 @@ import argparse
 import os
 import sys
 from collections import Counter
+from ghidra_session import transaction
 
 ACTIONS = ("IMPORT", "ALREADY-IN-DST", "NOT-IN-SRC")
 
@@ -75,14 +76,9 @@ def import_types(dst, types):
     from ghidra.program.model.data import DataTypeConflictHandler
     dtm = dst.getDataTypeManager()
     before = names_in(dtm)
-    tx = dst.startTransaction("Import data types")
-    ok = False
-    try:
+    with transaction(dst, "Import data types"):
         for dt in types:
             dtm.addDataType(dt, DataTypeConflictHandler.KEEP_HANDLER)
-        ok = True
-    finally:
-        dst.endTransaction(tx, ok)
     return sorted(names_in(dtm) - before)
 
 

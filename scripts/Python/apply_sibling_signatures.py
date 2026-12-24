@@ -92,6 +92,7 @@ import os
 import re
 import sys
 from collections import Counter
+from ghidra_session import java_error, transaction
 
 THIS_DIR = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(THIS_DIR))
@@ -107,7 +108,7 @@ def load_functions(program):
     out = []
     for path in sorted(glob.glob(os.path.join(
             annotations_dir(program), "functions", "functions_bucket_*.json"))):
-        with open(path) as fh:
+        with open(path, encoding="utf-8") as fh:
             out += [r for r in json.load(fh) if isinstance(r, dict) and r.get("name")]
     if not out:
         sys.exit(f"ERROR: no function annotations under {annotations_dir(program)}")
@@ -116,7 +117,7 @@ def load_functions(program):
 
 def load_type_names(program):
     with open(os.path.join(annotations_dir(program),
-                           "data_types", "data_types.json")) as fh:
+                           "data_types", "data_types.json"), encoding="utf-8") as fh:
         data = json.load(fh)
     names = set()
     for kind in ("structs", "unions", "typedefs", "enums"):
@@ -124,6 +125,17 @@ def load_type_names(program):
             if entry.get("name"):
                 names.add(entry["name"])
     return names
+
+
+def vtable_slot_addresses(program_dir):
+    """Every function address the vtables exported under a program's annotations hold."""
+    members = set()
+    for path in sorted(glob.glob(os.path.join(program_dir, "vtables", "vtables_bucket_*.json"))):
+        with open(path, encoding="utf-8") as fh:
+            tables = [table for table in json.load(fh) if isinstance(table, dict)]
+        slots = [slot or {} for table in tables for slot in table.get("functions") or []]
+        members.update(slot["func_addr"].lower() for slot in slots if slot.get("func_addr"))
+    return members
 
 
 def load_vtable_members(program):
@@ -137,18 +149,7 @@ def load_vtable_members(program):
     in a table dominated by `CDemonActor_*` entries. The name is what names the
     class; the vtable only raises the certainty that one is needed.
     """
-    members = set()
-    for path in sorted(glob.glob(os.path.join(
-            annotations_dir(program), "vtables", "vtables_bucket_*.json"))):
-        with open(path) as fh:
-            for table in json.load(fh):
-                if not isinstance(table, dict):
-                    continue
-                for slot in table.get("functions") or []:
-                    addr = (slot or {}).get("func_addr")
-                    if addr:
-                        members.add(addr.lower())
-    return members
+    return vtable_slot_addresses(annotations_dir(program))
 
 
 def core_of(name):
@@ -325,7 +326,7 @@ REQUIRED_ENTRY_KEYS = ("program", "address", "ret", "conv", "params")
 # name is just a name -- the signature beside it can still be perfectly good.
 # Keeping them separable lets you apply the transfers and hold the proposals.
 BASES = ("sibling", "derived")
-CONF_RANK = {"high": 3, "medium": 2, "low": 1}
+CONF_RANK: dict[str | None, int] = {"high": 3, "medium": 2, "low": 1}
 
 
 def basis_of(entry):
@@ -339,7 +340,7 @@ def basis_of(entry):
 def load_ledger(path):
     if not os.path.exists(path):
         sys.exit(f"ERROR: no ledger at {path}")
-    with open(path) as fh:
+    with open(path, encoding="utf-8") as fh:
         data = json.load(fh)
     if data.get("schema") != 1:
         sys.exit(f"ERROR: {path}: unsupported schema {data.get('schema')!r}")
@@ -515,8 +516,7 @@ def report(plan, skipped, src_dupes, dst_dupes, show, src="nocedit.exe", dst="no
         print(f"    {reason:26}: {n}")
     print(f"    ambiguous cores           : {len(src_dupes)} src, {len(dst_dupes)} dst")
     print()
-    by_tu = Counter(TU_RE.match(p["dst_name"]).group(1)
-                    if TU_RE.match(p["dst_name"]) else "?" for p in plan)
+    by_tu = Counter(m.group(1) if (m := TU_RE.match(p["dst_name"])) else "?" for p in plan)
     print("  by translation unit (top 10):")
     for tu, n in by_tu.most_common(10):
         print(f"    {tu:26} {n}")
@@ -587,8 +587,7 @@ def revert(args):
         with pyghidra.program_context(project, "/" + args.dst) as program:
             af = program.getAddressFactory().getDefaultAddressSpace()
             fm = program.getFunctionManager()
-            txid = program.startTransaction("revert custom-storage prototypes")
-            try:
+            with transaction(program, "revert custom-storage prototypes"):
                 for item in items:
                     f = fm.getFunctionAt(af.getAddress(item["addr"]))
                     if f is None:
@@ -604,11 +603,9 @@ def revert(args):
                             True, SourceType.DEFAULT)
                         f.getReturnType()          # must read back
                         done += 1
-                    except Exception as exc:
+                    except java_error() as exc:
                         print(f"  FAILED {item['dst_name']}: {exc}")
                         failed += 1
-            finally:
-                program.endTransaction(txid, True)
             program.getDomainFile().save(ConsoleTaskMonitor())
     finally:
         project.close()
@@ -663,17 +660,11 @@ def diff_live(item, func, resolve):
     A field the item leaves as None is not compared and not written -- that is
     how the bulk pass declines to rename or to assert varargs.
     """
-    missing, pdts = [], []
-    ret_dt = resolve(item["ret"])
-    if ret_dt is None:
-        missing.append(item["ret"])
-    for p in item["params"]:
-        dt = resolve(p["type"])
-        if dt is None:
-            missing.append(p["type"])
-        pdts.append(dt)
+    texts = [item["ret"], *(p["type"] for p in item["params"])]
+    ret_dt, *pdts = found = [resolve(text) for text in texts]
+    missing = {text for text, dt in zip(texts, found) if dt is None}
     if missing:
-        return None, "unresolved type(s): " + ", ".join(sorted(set(missing)))
+        return None, "unresolved type(s): " + ", ".join(sorted(missing))
     item["_ret_dt"], item["_pdts"] = ret_dt, pdts
 
     diffs = []
@@ -687,7 +678,7 @@ def diff_live(item, func, resolve):
 
     try:
         cur_ret = func.getReturnType()
-    except Exception as exc:
+    except java_error() as exc:
         # A function left with a custom-storage flag and no storage raises here
         # and would abort the annotation export too. Refuse; repair separately.
         return None, f"getReturnType() raised ({exc}) -- broken storage"
@@ -832,18 +823,15 @@ def diff_and_apply(program, plan, args, monitor_class):
         print("\nNothing to apply.")
         return 0
 
-    txid = program.startTransaction("apply sibling signatures")
     applied, failures = 0, []
-    try:
+    with transaction(program, "apply sibling signatures"):
         for item in todo:
             try:
                 write_item(program, item, item["_func"])
                 applied += 1
-            except Exception as exc:
+            except java_error() as exc:
                 item["action"] = "FAILED"
                 failures.append((item["dst_name"], str(exc)))
-    finally:
-        program.endTransaction(txid, True)
 
     # Headless mutations persist only through the DomainFile.
     program.getDomainFile().save(monitor_class())
@@ -896,7 +884,7 @@ def ledger_program(entries):
     Defaulting to nocturne.exe instead skipped every entry of a ledger written
     for another build, and reported it only as `other_program`.
     """
-    programs = sorted({e.get("program") for e in entries if isinstance(e, dict) and e.get("program")})
+    programs = sorted({name for e in entries if isinstance(e, dict) and (name := e.get("program"))})
     if len(programs) == 1:
         return programs[0]
     sys.exit("ERROR: the ledger names %s; pass --to <program>"
@@ -966,7 +954,7 @@ def main(argv=None):
         report(plan, skipped, src_dupes, dst_dupes, args.show, args.src, args.dst)
 
     if args.out:
-        with open(args.out, "w") as fh:
+        with open(args.out, "w", encoding="utf-8") as fh:
             json.dump([{k: v for k, v in p.items() if not k.startswith("_")}
                        for p in plan], fh, indent=1)
         print(f"\nwrote {args.out}")

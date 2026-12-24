@@ -48,6 +48,13 @@ def write_header(tmp_path, width, height, rgba):
     return path
 
 
+def test_a_header_without_both_sizes_is_refused(tmp_path):
+    path = tmp_path / "icon.h"
+    path.write_text("#define NOCTURNE_ICON_WIDTH  16\n", encoding = "utf-8")
+    with pytest.raises(ValueError, match = "icon.h: no NOCTURNE_ICON_WIDTH and NOCTURNE_ICON_HEIGHT"):
+        make_icns.read_header(str(path))
+
+
 def test_read_header_returns_the_size_and_pixels(tmp_path):
     rgba = gradient(16, 16)
     path = write_header(tmp_path, 16, 16, rgba)

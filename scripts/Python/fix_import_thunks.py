@@ -113,14 +113,15 @@ Usage:
             [program ...] [--pe-dir DIR] [--show N] [--apply] [--no-snapshot]
 """
 
+import contextlib
 import argparse
 import os
 import struct
 import subprocess
 import sys
-import traceback
 
 import sibling_match
+from ghidra_session import exit_with, reported_transaction, start_pyghidra
 
 THIS_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -191,6 +192,14 @@ ORDINAL_PROTOTYPES = {
 # --------------------------------------------------------------------------
 # PE import directory
 # --------------------------------------------------------------------------
+def section_table(data, pe):
+    """[(rva, size, file offset)] of the sections of the PE whose header is at `pe`."""
+    count = struct.unpack_from("<H", data, pe + 6)[0]
+    off = pe + 24 + struct.unpack_from("<H", data, pe + 20)[0]
+    headers = [struct.unpack_from("<IIII", data, at + 8) for at in range(off, off + 40 * count, 40)]
+    return [(va, max(vsz, rsz), ra) for vsz, va, rsz, ra in headers]
+
+
 def parse_pe_imports(path):
     """-> (image_base, {stub_target_va: (dll, name, ordinal_or_None)}, raw_bytes, va_to_off)."""
     with open(path, "rb") as fh:
@@ -198,35 +207,34 @@ def parse_pe_imports(path):
     pe = struct.unpack_from("<I", data, 0x3C)[0]
     if data[pe:pe + 4] != b"PE\0\0":
         raise ValueError("%s: not a PE" % path)
-    nsec = struct.unpack_from("<H", data, pe + 6)[0]
-    optsz = struct.unpack_from("<H", data, pe + 20)[0]
     magic = struct.unpack_from("<H", data, pe + 24)[0]
     base = struct.unpack_from("<I", data, pe + 24 + 28)[0]
     ddstart = pe + 24 + (96 if magic == 0x10B else 112)
     imp_rva = struct.unpack_from("<II", data, ddstart + 8)[0]
 
-    secs = []
-    off = pe + 24 + optsz
-    for _ in range(nsec):
-        name = data[off:off + 8].rstrip(b"\0").decode("latin-1")
-        vsz, va, rsz, ra = struct.unpack_from("<IIII", data, off + 8)
-        secs.append((name, va, max(vsz, rsz), ra))
-        off += 40
+    secs = section_table(data, pe)
 
     def r2f(rva):
-        for _n, va, sz, ra in secs:
+        for va, sz, ra in secs:
             if va <= rva < va + sz:
                 return ra + (rva - va)
         return None
 
+    # Where the import table's own addresses lead; one outside every section is a damaged table
+    def import_offset(rva):
+        found = r2f(rva)
+        if found is None:
+            raise ValueError("%s: import table points at 0x%x, outside every section" % (path, rva))
+        return found
+
     iat = {}
-    off = r2f(imp_rva)
+    off = import_offset(imp_rva)
     while True:
         oft, _ts, _fc, namerva, ft = struct.unpack_from("<IIIII", data, off)
         if oft == 0 and namerva == 0 and ft == 0:
             break
-        dll = data[r2f(namerva):].split(b"\0")[0].decode("latin-1").upper()
-        t, slot = r2f(oft or ft), ft
+        dll = data[import_offset(namerva):].split(b"\0")[0].decode("latin-1").upper()
+        t, slot = import_offset(oft or ft), ft
         while True:
             v = struct.unpack_from("<I", data, t)[0]
             if v == 0:
@@ -236,7 +244,7 @@ def parse_pe_imports(path):
                 name = ORDINAL_MAPS.get(dll, {}).get(ordinal)
                 iat[base + slot] = (dll, name, ordinal)
             else:
-                iat[base + slot] = (dll, data[r2f(v) + 2:].split(b"\0")[0].decode("latin-1"), None)
+                iat[base + slot] = (dll, data[import_offset(v) + 2:].split(b"\0")[0].decode("latin-1"), None)
             t += 4
             slot += 4
         off += 20
@@ -412,7 +420,7 @@ def _build_from_table(program, api):
         if pdt is None:
             return None
         pds.append(ParameterDefinitionImpl(pname, pdt, None))
-    fd.setArguments(pds)
+    fd.setArguments(*pds)
     return fd
 
 
@@ -460,10 +468,10 @@ def plan(program, stubs, args, archive):
             if row not in rows["ext_rename"]:
                 rows["ext_rename"].append(row)
 
-        ef = loc.getFunction() if loc is not None else None
+        ef, ext_addr = (loc.getFunction(), str(loc.getExternalSpaceAddress())) if loc is not None else (None, None)
         proto = ef.getSignature().getPrototypeString() if ef is not None else None
         if ef is not None and is_untyped(proto):
-            row = {"addr": str(loc.getExternalSpaceAddress()), "api": api, "current": proto}
+            row = {"addr": ext_addr, "api": api, "current": proto}
             if api in ORDINAL_PROTOTYPES or api in archive:
                 row["source"] = "ordinal-table" if api in ORDINAL_PROTOTYPES else "win32-archive"
                 key = "ext_sig"
@@ -536,10 +544,8 @@ def apply_plan(program, rows, span, stubs, archive):
     space = program.getAddressFactory().getDefaultAddressSpace()
     lo, hi = span
 
-    stats = dict.fromkeys(("deleted", "created", "renamed", "ext_renamed", "ext_typed", "failed"), 0)
-    tx = program.startTransaction("Rebuild import-thunk table")
-    ok = True
-    try:
+    stats: dict[str, int] = dict.fromkeys(("deleted", "created", "renamed", "ext_renamed", "ext_typed", "failed"), 0)
+    with reported_transaction(program, "Rebuild import-thunk table") as tx:
         # 1. externals first - the thunk inherits from them
         for x in rows["ext_rename"]:
             loc = external_at(program, x["addr"])
@@ -589,15 +595,9 @@ def apply_plan(program, rows, span, stubs, archive):
                     f.setThunkedFunction(loc.getFunction())
             f.setName(x["want"], SourceType.USER_DEFINED)
             stats["created" if x in rows["create"] else "renamed"] += 1
-    except Exception as e:
-        ok = False
-        print("ERROR during apply: %s" % e)
-        traceback.print_exc()
-    finally:
-        program.endTransaction(tx, ok)
 
     print("\n  applied: %s" % ", ".join("%s=%d" % kv for kv in sorted(stats.items())))
-    if not ok:
+    if not tx.ok:
         print("  rolled back.")
         stats["error"] = True
     return stats
@@ -649,6 +649,58 @@ def snapshot(args):
     return subprocess.call(cmd) == 0
 
 
+def pe_for(args, prog_name):
+    # The md5-matched copy under bin/ (sibling_match.find_program_exe), unless
+    # --pe-dir names a folder to take the file from by name.
+    if args.pe_dir:
+        return os.path.join(args.pe_dir, prog_name)
+    try:
+        return sibling_match.find_program_exe(prog_name)
+    except FileNotFoundError as e:
+        print("!! %s" % e)
+        return ""
+
+
+def find_archive(args):
+    """The Win32 prototype archive, or None (said) without one."""
+    gdt = args.proto_archive
+    if gdt is None:
+        gi = os.environ.get("GHIDRA_INSTALL_DIR", "")
+        gdt = os.path.join(gi, "Ghidra", "Features", "Base", "data", "typeinfo",
+                           "win32", "windows_vs12_32.gdt")
+    archive = open_prototype_archive(gdt)
+    if not archive:
+        print("  NOTE: no Win32 prototype archive at %s - only ordinal-table "
+              "prototypes will be applied" % gdt)
+    return archive
+
+
+def fix_one(pyghidra, project, prog_name, args, archive):
+    """Rebuild one program's import thunks from its PE. Returns the exit code."""
+    pe_path = pe_for(args, prog_name)
+    if not os.path.exists(pe_path):
+        print("!! no PE for %s at %s - skipped" % (prog_name, pe_path))
+        return 0
+    base, iat, data, r2f = parse_pe_imports(pe_path)
+    stubs = contiguous_run(find_stub_table(data, r2f, base, iat))
+    if not stubs:
+        print("!! %s: no import-thunk table in the PE - skipped" % prog_name)
+        return 0
+    with pyghidra.program_context(project, "/" + prog_name) as program:
+        if not verify_pe_matches(program, base, data, r2f, stubs[0][0]):
+            print("!! %s: on-disk PE does not match program memory - skipped" % prog_name)
+            return 1
+        return fix_program(program, prog_name, stubs, args, archive)
+
+
+def run(args):
+    """Fix every program the arguments name. Returns the worst exit code."""
+    pyghidra = start_pyghidra()
+    archive = find_archive(args)
+    with contextlib.closing(pyghidra.open_project(os.path.abspath(args.project_path), args.project_name)) as project:
+        return max((fix_one(pyghidra, project, name, args, archive) for name in args.programs), default=0)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -670,64 +722,11 @@ def main(argv=None):
     ap.add_argument("--no-snapshot", action="store_true")
     args = ap.parse_args(argv)
 
-    def pe_for(prog_name):
-        # The md5-matched copy under bin/ (sibling_match.find_program_exe), unless
-        # --pe-dir names a folder to take the file from by name.
-        if args.pe_dir:
-            return os.path.join(args.pe_dir, prog_name)
-        try:
-            return sibling_match.find_program_exe(prog_name)
-        except FileNotFoundError as e:
-            print("!! %s" % e)
-            return ""
-
     if args.apply and not args.no_snapshot and not snapshot(args):
         print("Snapshot failed - refusing to mutate.", flush=True)
         os._exit(1)
 
-    import pyghidra
-    pyghidra.start()
-
-    gdt = args.proto_archive
-    if gdt is None:
-        gi = os.environ.get("GHIDRA_INSTALL_DIR", "")
-        gdt = os.path.join(gi, "Ghidra", "Features", "Base", "data", "typeinfo",
-                           "win32", "windows_vs12_32.gdt")
-    archive = open_prototype_archive(gdt)
-    if not archive:
-        print("  NOTE: no Win32 prototype archive at %s - only ordinal-table "
-              "prototypes will be applied" % gdt)
-
-    project = pyghidra.open_project(os.path.abspath(args.project_path), args.project_name)
-    code = 0
-    try:
-        for prog_name in args.programs:
-            pe_path = pe_for(prog_name)
-            if not os.path.exists(pe_path):
-                print("!! no PE for %s at %s - skipped" % (prog_name, pe_path))
-                continue
-            base, iat, data, r2f = parse_pe_imports(pe_path)
-            stubs = contiguous_run(find_stub_table(data, r2f, base, iat))
-            if not stubs:
-                print("!! %s: no import-thunk table in the PE - skipped" % prog_name)
-                continue
-
-            with pyghidra.program_context(project, "/" + prog_name) as program:
-                if not verify_pe_matches(program, base, data, r2f, stubs[0][0]):
-                    print("!! %s: on-disk PE does not match program memory - skipped" % prog_name)
-                    code = 1
-                    continue
-                code = fix_program(program, prog_name, stubs, args, archive) or code
-    except Exception as e:
-        print("ERROR: %s" % e)
-        traceback.print_exc()
-        code = 1
-    finally:
-        project.close()
-
-    sys.stdout.flush()
-    sys.stderr.flush()
-    os._exit(code)
+    exit_with(lambda: run(args))
 
 
 if __name__ == "__main__":

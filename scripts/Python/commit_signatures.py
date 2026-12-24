@@ -35,6 +35,7 @@ from collections import Counter, defaultdict
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sibling_match as sm  # noqa: E402
+from ghidra_session import transaction
 
 CANDIDATE_SOURCES = ("analysis", "imported")
 VERDICTS = ("commit", "differs", "no twin", "undefined")
@@ -135,9 +136,7 @@ def commit(program, records):
     space = program.getAddressFactory().getDefaultAddressSpace()
     fm = program.getFunctionManager()
     done = Counter()
-    tx = program.startTransaction("Commit signatures")
-    ok = False
-    try:
+    with transaction(program, "Commit signatures"):
         for r in records:
             func = fm.getFunctionAt(space.getAddress(int(r["addr"], 16)))
             if func is None or func.getName() != r["name"]:
@@ -147,9 +146,6 @@ def commit(program, records):
             else:
                 func.setSignatureSource(SourceType.USER_DEFINED)
                 done["committed"] += 1
-        ok = True
-    finally:
-        program.endTransaction(tx, ok)
     return done
 
 

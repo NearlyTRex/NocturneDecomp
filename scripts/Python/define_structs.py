@@ -45,6 +45,7 @@ import sys
 
 # A spec type -> a data type, arrays of any element (`T *[80]`) included
 from import_sibling_types import find_type, spec_type as resolve
+from ghidra_session import transaction
 
 
 def offset_of(field):
@@ -92,9 +93,7 @@ def apply(program, structs, replace=False):
     from ghidra.program.model.data import DataTypeConflictHandler
     dtm = program.getDataTypeManager()
     cache, report = {}, []
-    tx = program.startTransaction("Define structs")
-    ok = False
-    try:
+    with transaction(program, "Define structs"):
         for s in structs:
             existing = find_type(dtm, s["name"])
             if existing is not None and list(existing.getDefinedComponents()) and not replace:
@@ -111,9 +110,6 @@ def apply(program, structs, replace=False):
                 dtm.addDataType(dt, DataTypeConflictHandler.KEEP_HANDLER)
                 report.append((s["name"], f"added, {dt.getLength()} bytes"))
             cache.clear()
-        ok = True
-    finally:
-        program.endTransaction(tx, ok)
     return report
 
 
@@ -162,8 +158,7 @@ def delete(program, entries):
     dtm = program.getDataTypeManager()
     used = users(program, [e["name"] for e in entries])
     report = []
-    tx = program.startTransaction("Delete absent types")
-    try:
+    with transaction(program, "Delete absent types"):
         for e in entries:
             dt = find_type(dtm, e["name"])
             if dt is None:
@@ -175,8 +170,6 @@ def delete(program, entries):
             else:
                 dtm.remove(dt, ConsoleTaskMonitor())
                 report.append((e["name"], "deleted"))
-    finally:
-        program.endTransaction(tx, True)
     return report
 
 

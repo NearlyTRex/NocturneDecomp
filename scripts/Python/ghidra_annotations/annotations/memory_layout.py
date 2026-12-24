@@ -8,6 +8,7 @@ import os
 from ghidra.util.task import TaskMonitor
 
 from ghidra_annotations.util import clean_data, get_addr_obj, load_json_file, log_info, save_json_file
+from ghidra_session import transaction
 
 
 def format_size(size_bytes):
@@ -63,20 +64,16 @@ def delete_memory_layout(currentProgram, path):
     log_info("Found %d importable uninitialized memory blocks to delete" % len(doomed))
     if not doomed:
         return
-    tx_id = currentProgram.startTransaction("Delete Memory Blocks")
-    try:
+    with transaction(currentProgram, "Delete Memory Blocks"):
         for block in doomed:
             memory.removeBlock(block, TaskMonitor.DUMMY)
-    finally:
-        currentProgram.endTransaction(tx_id, True)
 
 
 def import_memory_layout(currentProgram, path):
     """Create each importable block the program lacks; an initialized one starts zero-filled."""
     memory = currentProgram.getMemory()
     created = skipped = 0
-    tx_id = currentProgram.startTransaction("Import Memory Blocks")
-    try:
+    with transaction(currentProgram, "Import Memory Blocks"):
         for block_data in load_layout(path).get("memory_blocks", []):
             name = block_data.get("name")
             start = get_addr_obj(currentProgram, block_data.get("start"), validate_memory = False)
@@ -102,8 +99,6 @@ def import_memory_layout(currentProgram, path):
                 block.setComment(block_data["comment"])
             created += 1
         log_info("Created %d memory blocks, skipped %d" % (created, skipped))
-    finally:
-        currentProgram.endTransaction(tx_id, True)
 
 
 def block_record(block, importable):

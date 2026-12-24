@@ -46,9 +46,9 @@ Examples:
 @category Annotations
 """
 
-import os
-import sys
 import argparse
+from program_bytes import pseudo_disassembler, read_byte, step
+from ghidra_session import reported_transaction, run_on_program, save
 
 # Confidence ranking (higher = more certain it's a real function entry)
 CONFIDENCE_ORDER = ["LOW", "MEDIUM", "HIGH", "VERY_HIGH"]
@@ -65,14 +65,6 @@ def get_executable_set(program):
         if block.isExecute() and block.isInitialized():
             exec_set.add(block.getStart(), block.getEnd())
     return exec_set
-
-
-def read_byte(program, addr):
-    """Unsigned byte, or None if unreadable."""
-    try:
-        return program.getMemory().getByte(addr) & 0xFF
-    except Exception:
-        return None
 
 
 # x86 prologue byte patterns (first instruction[s] of a function). Longest-first
@@ -125,13 +117,8 @@ def is_undefined(program, addr):
     # An undefined byte reports as an "instruction" of length 0 / Data isDefined False
     if cu is None:
         return True
-    try:
-        from ghidra.program.model.listing import Data
-        if isinstance(cu, Data):
-            return not cu.isDefined()
-    except Exception:
-        pass
-    return False
+    from ghidra.program.model.listing import Data
+    return isinstance(cu, Data) and not cu.isDefined()
 
 
 RET_BYTES = {0xC3, 0xC2, 0xCB, 0xCA}  # ret / ret imm16 / retf variants
@@ -146,10 +133,8 @@ def boundary_kind(program, addr):
     """
     if addr.getOffset() == 0:
         return "START"
-    try:
-        pb = read_byte(program, addr.subtract(1))
-    except Exception:
-        return "START"
+    prev = step(addr, -1)
+    pb = None if prev is None else read_byte(program, prev)
     if pb is None:
         return "START"
     if pb in PADDING_BYTES or pb in RET_BYTES:
@@ -219,13 +204,10 @@ def find_gap_and_prologue(program, exec_set, fm):
             continue
         addr = block.getStart()
         end = block.getEnd()
-        while addr.compareTo(end) <= 0:
+        while addr is not None and addr.compareTo(end) <= 0:
             func = fm.getFunctionContaining(addr)
             if func is not None:
-                try:
-                    addr = func.getBody().getMaxAddress().add(1)
-                except Exception:
-                    break
+                addr = step(func.getBody().getMaxAddress(), 1)
                 continue
 
             b = read_byte(program, addr)
@@ -233,10 +215,7 @@ def find_gap_and_prologue(program, exec_set, fm):
                 break
             # consume padding and defined-but-not-in-function bytes one at a time
             if b in PADDING_BYTES or not is_undefined(program, addr):
-                try:
-                    addr = addr.add(1)
-                except Exception:
-                    break
+                addr = step(addr, 1)
                 continue
 
             # addr starts an undefined, non-padding chunk -> the only candidate site.
@@ -257,8 +236,8 @@ def find_gap_and_prologue(program, exec_set, fm):
                 candidates[addr.getOffset()] = (addr, method, desc)
 
             # skip to the end of this chunk (next padding / defined / function byte)
-            addr = addr.add(1)
-            while addr.compareTo(end) <= 0:
+            addr = step(addr, 1)
+            while addr is not None and addr.compareTo(end) <= 0:
                 cb = read_byte(program, addr)
                 if cb is None or cb in PADDING_BYTES:
                     break
@@ -266,13 +245,7 @@ def find_gap_and_prologue(program, exec_set, fm):
                     break
                 if not is_undefined(program, addr):
                     break
-                try:
-                    addr = addr.add(1)
-                except Exception:
-                    addr = None
-                    break
-            if addr is None:
-                break
+                addr = step(addr, 1)
     return candidates
 
 
@@ -280,24 +253,8 @@ def find_gap_and_prologue(program, exec_set, fm):
 # Validation via PseudoDisassembler (no mutation)
 # ---------------------------------------------------------------------------
 
-def make_pseudo(program):
-    try:
-        from ghidra.app.util import PseudoDisassembler
-        return PseudoDisassembler(program)
-    except Exception:
-        return None
-
-
 def valid_subroutine(pseudo, addr):
-    if pseudo is None:
-        return None  # unknown
-    try:
-        return bool(pseudo.isValidSubroutine(addr, True))
-    except Exception:
-        try:
-            return bool(pseudo.isValidSubroutine(addr))
-        except Exception:
-            return None
+    return bool(pseudo.isValidSubroutine(addr, True))
 
 
 def score(method, valid):
@@ -356,7 +313,7 @@ def write_report(path, program_name, rows, applied, min_conf):
             r.get("applied", ""), r["note"]))
 
     text = "\n".join(lines) + "\n"
-    with open(path, "w") as fh:
+    with open(path, "w", encoding="utf-8") as fh:
         fh.write(text)
     print(text)
     print("Report written to: %s" % path)
@@ -399,44 +356,51 @@ def scan_candidates(program, exec_set, fm, pseudo, verbose=True):
     return rows
 
 
+def apply_pass(program, targets, iteration, monitor):
+    """Define functions at the targets in one transaction. Returns (ok, created);
+    ok is False when an error rolled it back, and nothing was created."""
+    with reported_transaction(program, "Define missing functions (pass %d)" % iteration) as tx:
+        for r in targets:
+            r["applied"] = "OK" if define_function(program, r["addr"], monitor) else "FAIL"
+    if not tx.ok:
+        for r in targets:
+            r["applied"] = "UNDONE"
+        print("  pass %d rolled back, not iterating further" % iteration)
+    return tx.ok, sum(r["applied"] == "OK" for r in targets)
+
+
 def run(program, out_path, apply_changes, min_conf, max_iter=8):
+    """Report, and with apply_changes define functions, a pass at a time.
+
+    Returns (ok, changed): ok is False when an error rolled a pass back, which
+    ends the run; changed says whether the passes before it created any.
+    """
     from ghidra.util.task import ConsoleTaskMonitor
     monitor = ConsoleTaskMonitor()
 
     fm = program.getFunctionManager()
     exec_set = get_executable_set(program)
-    pseudo = make_pseudo(program)
+    pseudo = pseudo_disassembler(program)
     order = {c: i for i, c in enumerate(CONFIDENCE_ORDER)}
     threshold = order[min_conf]
 
     rows = scan_candidates(program, exec_set, fm, pseudo)
 
-    applied_any = False
+    ok, total_created = True, 0
     if apply_changes:
         # Iterate to a fixpoint: defining a function disassembles its body, which
         # can reveal fresh CALL targets to still-undefined functions (the cascade).
-        total_created = 0
+        passes = 0
         for iteration in range(1, max_iter + 1):
+            passes = iteration
             targets = [r for r in rows if order[r["confidence"]] >= threshold]
             if not targets:
                 break
             print("Apply pass %d: %d candidates (>= %s)..."
                   % (iteration, len(targets), min_conf))
-            tx = program.startTransaction("Define missing functions (pass %d)" % iteration)
-            ok = True
-            created = 0
-            try:
-                for r in targets:
-                    success = define_function(program, r["addr"], monitor)
-                    r["applied"] = "OK" if success else "FAIL"
-                    if success:
-                        created += 1
-                        applied_any = True
-            except Exception as e:
-                ok = False
-                print("ERROR during apply: %s" % e)
-            finally:
-                program.endTransaction(tx, ok)
+            ok, created = apply_pass(program, targets, iteration, monitor)
+            if not ok:
+                break
             total_created += created
             print("  pass %d created %d (running total %d)"
                   % (iteration, created, total_created))
@@ -445,10 +409,18 @@ def run(program, out_path, apply_changes, min_conf, max_iter=8):
             # re-scan for the next cascade wave; final rows drive the report
             rows = scan_candidates(program, exec_set, fm, pseudo, verbose=False)
         print("Created %d new functions across %d pass(es)."
-              % (total_created, iteration))
+              % (total_created, passes))
 
     write_report(out_path, program.getName(), rows, apply_changes, min_conf)
-    return applied_any
+    return ok, total_created > 0
+
+
+def run_and_save(program, args, out_path):
+    """Report, and with --apply define functions and save. Returns the exit code."""
+    ok, changed = run(program, out_path, args.apply, args.min_confidence)
+    if args.apply and changed:
+        save(program)
+    return int(not ok)
 
 
 def main():
@@ -468,40 +440,9 @@ def main():
     args = parser.parse_args()
 
     out_path = args.out or ("%s_missing_functions.txt" % args.program_name)
-    project_path = os.path.abspath(args.project_path)
 
-    try:
-        import pyghidra
-    except ImportError:
-        print("ERROR: pyghidra is not installed (use your Ghidra's pyghidra).")
-        sys.exit(1)
-
-    print("Starting PyGhidra...")
-    pyghidra.start()
-
-    print("Opening project: %s/%s" % (project_path, args.project_name))
-    print("Opening program: %s" % args.program_name)
-    exit_code = 0
-    try:
-        project = pyghidra.open_project(project_path, args.project_name)
-        with pyghidra.program_context(project, "/" + args.program_name) as program:
-            changed = run(program, out_path, args.apply, args.min_confidence)
-            if args.apply and changed:
-                # program_context only releases the consumer - it does NOT persist
-                # the program DB, and project.save() saves project metadata, not the
-                # program. Save the program's DomainFile while it's still open.
-                from ghidra.util.task import ConsoleTaskMonitor
-                print("Saving program database...")
-                program.getDomainFile().save(ConsoleTaskMonitor())
-        project.save()
-        project.close()
-    except Exception as e:
-        print("ERROR: %s" % str(e))
-        import traceback
-        traceback.print_exc()
-        exit_code = 1
-
-    os._exit(exit_code)
+    run_on_program(args.project_path, args.project_name, args.program_name,
+                   lambda program: run_and_save(program, args, out_path))
 
 
 if __name__ == "__main__":

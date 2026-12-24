@@ -75,7 +75,7 @@ import os
 import re
 import subprocess
 import sys
-import traceback
+from ghidra_session import reported_transaction, run_on_program, save
 
 THIS_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -165,7 +165,7 @@ def gather_evidence(insns, recv_reg, recv_off):
         return NO_EVIDENCE, "no instructions"
     votes = []
     for i, insn in enumerate(insns):
-        mn, op = insn_text(insn)
+        mn, _op = insn_text(insn)
         if mn != "RET":
             continue
         j = i - 1
@@ -180,8 +180,8 @@ def gather_evidence(insns, recv_reg, recv_off):
             elif mn2 == "MOV" and recv_reg and recv_reg != "EAX" \
                     and op2.upper() == "EAX,%s" % recv_reg:
                 votes.append((RETURNS_THIS, "MOV EAX,%s" % recv_reg))
-            elif mn2 == "MOV" and EAX_SLOT_RE.match(op2) \
-                    and int(EAX_SLOT_RE.match(op2).group(1), 16) == (recv_off or -1):
+            elif mn2 == "MOV" and (slot := EAX_SLOT_RE.match(op2)) \
+                    and int(slot.group(1), 16) == (recv_off or -1):
                 votes.append((RETURNS_THIS, "MOV EAX,[ESP+0x%x] (the receiver slot)" % recv_off))
             else:
                 votes.append((NOT_THIS, "EAX last written by %s %s" % (mn2, op2)))
@@ -297,7 +297,7 @@ def report(rows, out_path):
     text = "\n".join(lines)
     print(text)
     if out_path:
-        with open(out_path, "w") as fh:
+        with open(out_path, "w", encoding="utf-8") as fh:
             fh.write(text + "\n")
         print("Report written to: %s" % out_path)
     return counts
@@ -345,9 +345,7 @@ def apply(program, rows, only):
 
     print("\n[apply] %d change(s)" % len(todo))
     changed = 0
-    tx = program.startTransaction("ctor/dtor return consistency")
-    ok = True
-    try:
+    with reported_transaction(program, "ctor/dtor return consistency") as tx:
         for r in todo:
             want = r["recv"] if r["action"] == "FIX_RETURN" else r["ret"]
             dt = resolve(dtm, want)
@@ -361,13 +359,7 @@ def apply(program, rows, only):
                 r["param0"].setDataType(dt, SourceType.USER_DEFINED)
                 print("  %s %s: parameter 0 %s -> %s" % (r["entry"], r["name"], r["recv"], want))
             changed += 1
-    except Exception as e:
-        ok = False
-        print("ERROR during apply: %s" % e)
-        traceback.print_exc()
-    finally:
-        program.endTransaction(tx, ok)
-    return ok, changed
+    return tx.ok, changed
 
 
 def run(program, args, addr_filter, out_path):
@@ -379,10 +371,7 @@ def run(program, args, addr_filter, out_path):
         return 0
     ok, changed = apply(program, rows, args.only)
     if ok and changed:
-        from ghidra.util.task import ConsoleTaskMonitor
-        print("Saving program database...")
-        program.getDomainFile().save(ConsoleTaskMonitor())
-        print("Saved.")
+        save(program)
     return 0 if ok else 1
 
 
@@ -412,7 +401,6 @@ def main(argv=None):
     p.add_argument("--no-snapshot", action="store_true", help="--apply without a .gar snapshot first")
     args = p.parse_args(argv)
 
-    project_path = os.path.abspath(args.project_path)
     out_path = args.out or ("%s_ctor_dtor_returns.txt" % args.program_name)
     addr_filter = {"%08x" % int(a, 16) for a in args.addr} or None
 
@@ -420,22 +408,8 @@ def main(argv=None):
         print("Snapshot failed - refusing to mutate.", flush=True)
         os._exit(1)
 
-    import pyghidra
-    print("Starting PyGhidra...")
-    pyghidra.start()
-    print("Opening %s/%s :: %s" % (project_path, args.project_name, args.program_name))
-    code = 1
-    project = pyghidra.open_project(project_path, args.project_name)
-    try:
-        with pyghidra.program_context(project, "/" + args.program_name) as program:
-            code = run(program, args, addr_filter, out_path)
-    except Exception as e:
-        print("ERROR: %s" % e)
-        traceback.print_exc()
-    finally:
-        project.close()
-    sys.stdout.flush()
-    os._exit(code)
+    run_on_program(args.project_path, args.project_name, args.program_name,
+                   lambda program: run(program, args, addr_filter, out_path))
 
 
 if __name__ == "__main__":

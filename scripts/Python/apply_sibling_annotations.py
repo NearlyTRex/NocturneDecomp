@@ -48,16 +48,18 @@
 #@category Annotations
 
 import argparse
-import contextlib
 import json
 import os
 import re
 import sys
 from collections import Counter
+from types import SimpleNamespace
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import function_prototypes as prototypes
 import sibling_match as sm
 from thunk_names import derived_name_thunks, plan_thunk_names
+from ghidra_session import java_error, run_on_program, save, transaction
 
 # Shape verdicts that are too weak to hang a name on by themselves.
 WEAK_SHAPES = frozenset(("size_mismatch",))
@@ -279,7 +281,7 @@ def plan(mapping, crt_wall, min_confidence, want_signatures, current_names,
             and "_" not in cur_core
             and want_core.startswith(cur_core + "_"))
 
-        led = ledger.get(b) if ledger else None
+        led = (ledger or {}).get(b, {})
         # An approved row bypasses the confidence gate but still faces every
         # other check (TU conflict, weak shape, already-named); a rejected row
         # is refused outright. Folding approval INTO the gate rather than
@@ -328,7 +330,7 @@ def plan(mapping, crt_wall, min_confidence, want_signatures, current_names,
             # bring, often the source's stream class where the target has its
             # own.
             row["action"] = "SKIP_LEDGER"
-            row["detail"] = "rejected on review: %s" % ledger[b].get("note", "")
+            row["detail"] = "rejected on review: %s" % led.get("note", "")
         elif cur == want:
             # The name matching says nothing about whether the prototype was
             # ever applied -- a type the target lacked at the time would have
@@ -412,161 +414,6 @@ def plan(mapping, crt_wall, min_confidence, want_signatures, current_names,
     return rows
 
 
-_ARRAY_RE = re.compile(r"^(.*?)\s*\[(\d+)\]$")
-
-
-def resolve_type(dtm, text, cache):
-    """A type string from the source build -> a data type in the target's DTM.
-
-    Types are transferred by name, so a name the target has never heard of
-    resolves to nothing and the whole signature is abandoned rather than
-    guessed at: a parameter silently typed `undefined4` looks like a real
-    answer and is not one.
-
-    Pointer and array suffixes are peeled off and rebuilt around the base type,
-    which is what lets `CDemonActor*` transfer even when the pointer type
-    itself was never created in the target.
-    """
-    if text is None:
-        return None
-    text = text.strip()
-    if not text:
-        return None
-    if text in cache:
-        return cache[text]
-
-    from ghidra.program.model.data import ArrayDataType, PointerDataType
-
-    rest, stars = text, 0
-    while rest.endswith("*"):
-        stars += 1
-        rest = rest[:-1].strip()
-
-    count = None
-    m = _ARRAY_RE.match(rest)
-    if m:
-        rest, count = m.group(1).strip(), int(m.group(2))
-
-    found = dtm.getDataType("/" + rest)
-    if found is None:
-        from java.util import ArrayList
-        matches = ArrayList()
-        dtm.findDataTypes(rest, matches)
-        found = matches.get(0) if not matches.isEmpty() else None
-    if found is None:
-        cache[text] = None
-        return None
-
-    dt = found
-    if count is not None:
-        dt = ArrayDataType(dt, count, dt.getLength())
-    for _ in range(stars):
-        dt = PointerDataType(dt)
-    cache[text] = dt
-    return dt
-
-
-def build_signature(dtm, func, spec, cache):
-    """(return type, [ParameterImpl]) for `spec`, or None if anything is unknown.
-
-    All-or-nothing on purpose. A partially applied prototype -- correct return
-    type, two of four parameters -- is harder to spot and harder to trust than
-    one that was never applied.
-    """
-    from ghidra.program.model.listing import (ParameterImpl,
-                                              ReturnParameterImpl)
-    from java.util import ArrayList
-
-    ret = resolve_type(dtm, spec.get("ret"), cache)
-    if ret is None:
-        return None
-
-    # Java collections, not Python ones: updateFunction resolves against
-    # java.util.List and will not accept a list literal.
-    params = ArrayList()
-    for i, p in enumerate(spec.get("params") or []):
-        dt = resolve_type(dtm, p.get("type"), cache)
-        if dt is None:
-            return None
-        name = p.get("name") or ("param_%d" % (i + 1))
-        params.add(ParameterImpl(name, dt, func.getProgram()))
-    return ReturnParameterImpl(ret, func.getProgram()), params
-
-
-def signature_readable(func):
-    """Can the function's own prototype still be enumerated?
-
-    Half-assigned storage does not fail at write time -- it fails for every
-    reader afterwards. Checking here keeps that blast radius to the one
-    function instead of the next export.
-    """
-    try:
-        rt = func.getReturnType()
-        if rt is not None:
-            rt.getName()
-        for p in func.getParameters():
-            p.getName()
-            p.getDataType().getName()
-            p.getVariableStorage()
-        func.getSignature()
-        return True
-    except Exception:
-        return False
-
-
-def make_readable(func):
-    """Best-effort return to a state later passes can enumerate."""
-    from ghidra.program.model.symbol import SourceType
-    from ghidra.program.model.listing import Function, ReturnParameterImpl
-    from ghidra.program.model.data import Undefined4DataType
-    from java.util import ArrayList
-
-    try:
-        func.setCustomVariableStorage(False)
-    except Exception:
-        pass
-    if signature_readable(func):
-        return True
-    try:
-        # Strip the prototype outright. An un-annotated function is a known
-        # quantity; a throwing one poisons every tool that walks the program.
-        func.updateFunction(
-            None, ReturnParameterImpl(Undefined4DataType(), func.getProgram()),
-            ArrayList(), Function.FunctionUpdateType.DYNAMIC_STORAGE_FORMAL_PARAMS,
-            True, SourceType.ANALYSIS)
-    except Exception:
-        pass
-    return signature_readable(func)
-
-
-def _undefined(data_type):
-    return data_type is None or str(data_type.getName()).startswith("undefined")
-
-
-def prototype_typed(func):
-    """Does the function declare parameters, every one typed, and a typed return?"""
-    params = list(func.getParameters())
-    return bool(params) and not _undefined(func.getReturnType()) \
-        and not any(_undefined(p.getDataType()) for p in params)
-
-
-def _type_text(text):
-    return (text or "").replace(" ", "")
-
-
-def prototype_matches(func, conv, spec):
-    """Does the function already carry this convention, return and parameter types?"""
-    if not spec or (conv and func.getCallingConventionName() != conv):
-        return False
-    params = list(func.getParameters())
-    want = spec.get("params") or []
-    ret = func.getReturnType()
-    return (len(params) == len(want)
-            and ret is not None and _type_text(ret.getName()) == _type_text(spec.get("ret"))
-            and all(_type_text(p.getDataType().getName()) == _type_text(w.get("type"))
-                    for p, w in zip(params, want)))
-
-
 def keep_typed_prototypes(rows, funcs, rewritten):
     """Turn back to ALREADY the prototype rows with nothing to add or that would overwrite a typed prototype.
 
@@ -590,13 +437,13 @@ def keep_typed_prototypes(rows, funcs, rewritten):
         if not (r.get("refresh") or r["action"] == "SIG_ONLY") or r["b"] not in funcs:
             continue
         func = funcs[r["b"]]
-        if prototype_matches(func, r.get("conv"), r.get("sig")):
+        if prototypes.prototype_matches(func, r.get("conv"), r.get("sig")):
             keep(r, "prototype already matches")
             continue
         params = list(func.getParameters())
         if r["a"] in rewritten or not params:
             continue
-        typed = prototype_typed(func)
+        typed = prototypes.prototype_typed(func)
         reshaped = len((r.get("sig") or {}).get("params") or []) != len(params)
         if typed or reshaped:
             keep(r, "prototype already typed" if typed else "parameter count differs from the source's")
@@ -617,7 +464,7 @@ def defer_unbuildable_receivers(rows, funcs, dtm, cache):
             continue
         if needs_custom_storage(r.get("conv"), r.get("sig")):
             why = "it needs custom storage (transfer_custom_storage.py)"
-        elif not r.get("sig") or build_signature(dtm, funcs[r["b"]], r["sig"], cache) is None:
+        elif not r.get("sig") or prototypes.build_signature(dtm, funcs[r["b"]], r["sig"], cache) is None:
             why = "it names a type this program lacks"
         else:
             continue
@@ -641,7 +488,7 @@ def apply_row(program, func, row, want_signatures, dtm=None, cache=None):
     built = None
     if want_signatures and row["action"] in ("NAME_SIG", "SIG_ONLY") \
             and not needs_custom_storage(row.get("conv"), spec):
-        built = (build_signature(dtm, func, spec, cache if cache is not None else {})
+        built = (prototypes.build_signature(dtm, func, spec, cache if cache is not None else {})
                  if (spec and dtm is not None) else None)
     if row.get("receiver_from_signature") and not sig_only and built is None:
         # The name claims a `this_ptr` that only this signature would supply,
@@ -678,19 +525,19 @@ def apply_row(program, func, row, want_signatures, dtm=None, cache=None):
                             True, SourceType.USER_DEFINED)
         # updateFunction returning is not proof the result can be read back:
         # storage can land half-assigned and only fail for later readers.
-        if not signature_readable(func):
-            ok = make_readable(func)
+        if not prototypes.signature_readable(func):
+            ok = prototypes.make_readable(func)
             undo_receiver_name(func, row)
             return ("unreadable, reset" if ok else "UNREADABLE")
         return "signature" if sig_only else "name+signature"
-    except Exception:
+    except java_error():
         # A failed updateFunction can leave storage half-assigned, and anything
         # that later enumerates parameters then throws as well -- the function
         # becomes unreadable rather than merely un-annotated, which aborts the
         # annotation export outright. Do NOT then set the convention: that
         # pins a convention onto storage which does not match it, and is what
         # locked seven `crt_math.c` functions into a broken state.
-        ok = make_readable(func)
+        ok = prototypes.make_readable(func)
         # Put the old name back first, readable or not: a class name left on a
         # function with no `this_ptr` aborts the next export on its own.
         undone = undo_receiver_name(func, row)
@@ -710,14 +557,12 @@ def undo_receiver_name(func, row):
     return True
 
 
-def main(argv=None):
-    ap = argparse.ArgumentParser(
-        description="Apply sibling-mapped names/signatures into nocturne.")
+def build_parser():
+    ap = argparse.ArgumentParser(description="Apply sibling-mapped names/signatures into nocturne.")
     ap.add_argument("project_path")
     ap.add_argument("project_name")
     ap.add_argument("program_name", nargs="?", default="nocturne.exe")
-    ap.add_argument("--mapping", required=True,
-                    help="map_sibling_functions.py output (optionally verified)")
+    ap.add_argument("--mapping", required=True, help="map_sibling_functions.py output (optionally verified)")
     ap.add_argument("--crt-wall", help="wall_off_crt.py output; skips CRT interior")
     ap.add_argument("--min-confidence", type=float, default=0.90)
     ap.add_argument("--upgrade-class-only", action="store_true",
@@ -748,245 +593,272 @@ def main(argv=None):
                     help="reviewed approval list (name_transfer_ledger.json): "
                          "per-row approve/reject that overrides --min-confidence "
                          "in both directions")
-    ap.add_argument("--limit", type=int, default=0,
-                    help="apply at most N rows; use for a first small batch")
+    ap.add_argument("--limit", type=int, default=0, help="apply at most N rows; use for a first small batch")
     ap.add_argument("--apply", action="store_true")
     ap.add_argument("--out", default=None)
-    args = ap.parse_args(argv)
+    return ap
 
-    with open(args.mapping) as fh:
-        mapping = json.load(fh)
-    crt_wall = None
-    if args.crt_wall:
-        with open(args.crt_wall) as fh:
-            crt_wall = json.load(fh)
 
-    ledger = None
-    if args.ledger:
-        with open(args.ledger) as fh:
-            blob = json.load(fh)
-        ledger = {e["b"].lower(): e for e in blob["entries"]}
-        # Counted per status: a row with neither status is neither, and plan()
-        # treats it as unreviewed.
-        statuses = Counter(e.get("status") for e in ledger.values())
-        print("Ledger: %d reviewed row(s) -- %d approved, %d rejected"
-              % (len(ledger), statuses["approve"], statuses["reject"]))
+def load_ledger(path):
+    """The reviewed approval list by target address."""
+    with open(path, encoding="utf-8") as fh:
+        blob = json.load(fh)
+    ledger = {e["b"].lower(): e for e in blob["entries"]}
+    # Counted per status: a row with neither status is neither, and plan()
+    # treats it as unreviewed.
+    statuses = Counter(e.get("status") for e in ledger.values())
+    print("Ledger: %d reviewed row(s) -- %d approved, %d rejected"
+          % (len(ledger), statuses["approve"], statuses["reject"]))
+    return ledger
 
-    print("Loaded %d pairs from %s" % (len(mapping["pairs"]), args.mapping))
-    if crt_wall:
-        print("CRT wall: %d interior functions will be left anonymous"
-              % len(crt_wall.get("crt_interior", [])))
 
-    out_path = args.out or ("%s_sibling_annotations.txt" % args.program_name)
-    project_path = os.path.abspath(args.project_path)
-
+def source_records(mapping, signatures):
+    """(convention, prototype) by source address, for the signature step."""
     # nocedit's convention per pair, for the signature step -- or the one
     # verify_sibling_signatures measured in its place, where the target passes
     # nocedit's output pointer in ESI (its `sig_rewrite`).
     conv_by_a = {p["a"]: (p.get("sig_rewrite") or {}).get("conv") or p.get("conv")
                  for p in mapping["pairs"]}
 
+    if not signatures:
+        return conv_by_a, {}
+
     # Parameters live in the source annotations, not in the mapping, so load
     # them here: the mapping records only what identifies a pair, and a
     # prototype is not part of that. A rewrite carries its own parameter list.
     sig_by_a = {}
-    if args.signatures:
-        src = sm.Image(mapping.get("from", "nocedit.exe"))
-        for p in mapping["pairs"]:
-            rec = src.by_addr.get(p["a"])
-            if not rec:
-                continue
-            params = (p.get("sig_rewrite") or {}).get("params") \
-                or (rec.get("vars") or {}).get("params") or []
-            sig_by_a[p["a"]] = {"ret": rec.get("ret"), "params": params,
-                                # A rewrite's convention places its storage by rule.
-                                "custom_storage": bool(rec.get("custom_storage"))
-                                and not p.get("sig_rewrite")}
-        print("Loaded prototypes for %d source functions" % len(sig_by_a))
+    src = sm.Image(mapping.get("from", "nocedit.exe"))
+    for p in mapping["pairs"]:
+        rec = src.by_addr.get(p["a"])
+        if not rec:
+            continue
+        params = (p.get("sig_rewrite") or {}).get("params") \
+            or (rec.get("vars") or {}).get("params") or []
+        sig_by_a[p["a"]] = {"ret": rec.get("ret"), "params": params,
+                            # A rewrite's convention places its storage by rule.
+                            "custom_storage": bool(rec.get("custom_storage"))
+                            and not p.get("sig_rewrite")}
+    print("Loaded prototypes for %d source functions" % len(sig_by_a))
+    return conv_by_a, sig_by_a
 
-    import pyghidra
-    print("Starting PyGhidra...")
-    pyghidra.start()
-    print("Opening %s/%s :: %s" % (project_path, args.project_name, args.program_name))
-    code = 0
-    try:
-        project = pyghidra.open_project(project_path, args.project_name)
-        # closing() shuts the project however the block ends, a failed program
-        # open included, so a crash never leaves its lock behind.
-        with contextlib.closing(project), \
-                pyghidra.program_context(project, "/" + args.program_name) as program:
-            fm = program.getFunctionManager()
-            funcs = {}
-            for f in fm.getFunctions(True):
-                funcs["%08x" % f.getEntryPoint().getOffset()] = f
-            current = {a: f.getName() for a, f in funcs.items()}
-            # Live parameter counts, so the receiver gate can tell an
-            # unsignatured target from one that can actually hold `this`.
-            current_params = {a: f.getParameterCount() for a, f in funcs.items()}
-            # Parameter 0's declared type, so the receiver gate can see a
-            # wrong-class receiver and not just a missing one.
-            current_receiver = {}
-            for a, f in funcs.items():
-                ps = f.getParameters()
-                if len(ps):
-                    current_receiver[a] = str(ps[0].getDataType().getName())
-            print("Program has %d functions" % len(funcs))
 
-            rows = plan(mapping, crt_wall, args.min_confidence,
-                        args.signatures, current,
-                        require_tu_match=not args.ignore_tu,
-                        refresh_signatures=args.refresh_signatures,
-                        ledger=ledger, current_params=current_params,
-                        upgrade_class_only=args.upgrade_class_only,
-                        current_receiver=current_receiver,
-                        trust_measured=args.trust_measured_signature,
-                        trust_structural=args.trust_structural_signature)
-            for r in rows:
-                r["conv"] = conv_by_a.get(r["a"])
-                r["sig"] = sig_by_a.get(r["a"])
-            missing = [r for r in rows if r["b"] not in funcs]
-            for r in missing:
-                r["action"] = "SKIP_NAMED"
-                r["detail"] = "no function at this address in the program"
-            keep_typed_prototypes(rows, funcs, {p["a"] for p in mapping["pairs"] if p.get("sig_rewrite")})
-            defer_unbuildable_receivers(rows, funcs, program.getDataTypeManager(), {})
+def plan_program(args, inputs, funcs, dtm):
+    """The rows to transfer into the program's functions, by the gates `args` sets."""
+    current = {a: f.getName() for a, f in funcs.items()}
+    # Live parameter counts, so the receiver gate can tell an
+    # unsignatured target from one that can actually hold `this`.
+    current_params = {a: f.getParameterCount() for a, f in funcs.items()}
+    # Parameter 0's declared type, so the receiver gate can see a
+    # wrong-class receiver and not just a missing one.
+    current_receiver = {}
+    for a, f in funcs.items():
+        ps = f.getParameters()
+        if len(ps):
+            current_receiver[a] = str(ps[0].getDataType().getName())
+    rows = plan(inputs.mapping, inputs.crt_wall, args.min_confidence,
+                args.signatures, current,
+                require_tu_match=not args.ignore_tu,
+                refresh_signatures=args.refresh_signatures,
+                ledger=inputs.ledger, current_params=current_params,
+                upgrade_class_only=args.upgrade_class_only,
+                current_receiver=current_receiver,
+                trust_measured=args.trust_measured_signature,
+                trust_structural=args.trust_structural_signature)
+    for r in rows:
+        r["conv"] = inputs.conv_by_a.get(r["a"])
+        r["sig"] = inputs.sig_by_a.get(r["a"])
+        if r["b"] not in funcs:
+            r["action"] = "SKIP_NAMED"
+            r["detail"] = "no function at this address in the program"
+    keep_typed_prototypes(rows, funcs, {p["a"] for p in inputs.mapping["pairs"] if p.get("sig_rewrite")})
+    defer_unbuildable_receivers(rows, funcs, dtm, {})
+    return rows
 
-            counts = Counter(r["action"] for r in rows)
 
-            lines = ["Sibling annotation report: %s <- %s"
-                     % (args.program_name, mapping.get("from", "?")),
-                     "mapping: %s   min-confidence: %.2f   signatures: %s"
-                     % (args.mapping, args.min_confidence, bool(args.signatures)),
-                     "mode: %s   %s"
-                     % ("APPLY" if args.apply else "report",
-                        "  ".join("%s=%d" % (k, counts[k]) for k in ORDER if counts[k])),
-                     ""]
-            for action in ORDER:
-                sub = [r for r in rows if r["action"] == action]
-                if not sub:
-                    continue
-                lines.append("== %s (%d) ==" % (action, len(sub)))
-                for r in sub:
-                    extra = ("  <- %s" % r["detail"]) if r["detail"] else ""
-                    # SIG_ONLY keeps nocturne's name, so showing the name it
-                    # declined to apply would read as though it had applied it.
-                    shown = (r["current"] if action == "SIG_ONLY" or r.get("withheld") else r["want"])
-                    lines.append("  %s <- %s  %.2f  %-14s %s%s"
-                                 % (r["b"], r["a"], r["confidence"], r["shape"],
-                                    shown, extra))
-                lines.append("")
-            with open(out_path, "w") as fh:
-                fh.write("\n".join(lines) + "\n")
+def report_lines(args, mapping, rows):
+    """The report: each action's rows under a heading."""
+    counts = Counter(r["action"] for r in rows)
+    lines = ["Sibling annotation report: %s <- %s"
+             % (args.program_name, mapping.get("from", "?")),
+             "mapping: %s   min-confidence: %.2f   signatures: %s"
+             % (args.mapping, args.min_confidence, bool(args.signatures)),
+             "mode: %s   %s"
+             % ("APPLY" if args.apply else "report",
+                "  ".join("%s=%d" % (k, counts[k]) for k in ORDER if counts[k])),
+             ""]
+    for action in ORDER:
+        sub = [r for r in rows if r["action"] == action]
+        if not sub:
+            continue
+        lines.append("== %s (%d) ==" % (action, len(sub)))
+        for r in sub:
+            extra = ("  <- %s" % r["detail"]) if r["detail"] else ""
+            # SIG_ONLY keeps nocturne's name, so showing the name it
+            # declined to apply would read as though it had applied it.
+            shown = (r["current"] if action == "SIG_ONLY" or r.get("withheld") else r["want"])
+            lines.append("  %s <- %s  %.2f  %-14s %s%s"
+                         % (r["b"], r["a"], r["confidence"], r["shape"],
+                            shown, extra))
+        lines.append("")
+    return lines
 
-            print("\n=== plan ===")
-            for a in ORDER:
-                if counts[a]:
-                    print("  %-11s %d" % (a, counts[a]))
-            print("Report written to: %s" % out_path)
 
-            to_apply = [r for r in rows
-                        if r["action"] in ("NAME", "NAME_SIG", "SIG_ONLY")
-                        and r["b"] in funcs]
-            if args.limit:
-                # Prefer rows that exercise the signature path when sampling.
-                to_apply.sort(key=lambda r: r["action"] not in ("NAME_SIG",
-                                                                "SIG_ONLY"))
-                to_apply = to_apply[:args.limit]
-                print("[limit] applying only %d row(s)" % len(to_apply))
+def rows_to_apply(rows, funcs, limit):
+    """The rows that change a function; the first `limit` when it is set."""
+    to_apply = [r for r in rows
+                if r["action"] in ("NAME", "NAME_SIG", "SIG_ONLY")
+                and r["b"] in funcs]
+    if limit:
+        # Prefer rows that exercise the signature path when sampling.
+        to_apply.sort(key=lambda r: r["action"] not in ("NAME_SIG",
+                                                        "SIG_ONLY"))
+        to_apply = to_apply[:limit]
+        print("[limit] applying only %d row(s)" % len(to_apply))
+    return to_apply
 
-            final_names = dict(current)
-            for r in to_apply:
-                if r["action"] != "SIG_ONLY":
-                    final_names[r["b"]] = r["want"]
-            planned = plan_thunk_names(
-                derived_name_thunks(funcs), final_names,
-                {p["b"].lower(): p["name"] for p in mapping["pairs"]})
-            thunk_rows = planned
-            with open(out_path, "a") as fh:
-                fh.write("== THUNK (%d) ==\n" % len(thunk_rows))
-                for t in thunk_rows:
-                    fh.write("  %s -> %s  %s%s\n" % (
-                        t["b"], t["target"], t["want"],
-                        "  <- no unit found" if t["unidentified"] else ""))
-            print("  %-11s %d (%d with no unit found)"
-                  % ("THUNK", len(thunk_rows),
-                     sum(1 for t in thunk_rows if t["unidentified"])))
 
-            if args.apply and (to_apply or thunk_rows):
-                print("\n[apply] %d function(s)..." % len(to_apply))
-                tx = program.startTransaction("Apply sibling annotations")
-                ok, done = True, 0
-                outcomes = Counter()
-                dtm = program.getDataTypeManager()
-                type_cache = {}
-                failures = []
-                try:
-                    for r in to_apply:
-                        try:
-                            outcome = apply_row(program, funcs[r["b"]], r,
-                                                args.signatures, dtm, type_cache)
-                            outcomes[outcome] += 1
-                            # A skipped row, or a SIG_ONLY row whose prototype
-                            # was refused, changed nothing: it is not "applied".
-                            if outcome not in UNCHANGED_OUTCOMES \
-                                    and not outcome.startswith("skipped"):
-                                done += 1
-                        except Exception as e:
-                            # One prototype Ghidra will not accept must not
-                            # cost the other two thousand: record it, leave
-                            # that function as it was, and carry on.
-                            outcomes["FAILED"] += 1
-                            failures.append((r["b"], r.get("conv"),
-                                             str(e).split("\n")[0][:90]))
-                    # The report planned the thunks from the names this run
-                    # meant to give. Some never land (no receiver, rejected
-                    # prototype), so the thunks are named from the names
-                    # that did: a thunk must not claim a name its target lacks.
-                    from ghidra.program.model.symbol import SourceType
-                    landed = plan_thunk_names(
-                        derived_name_thunks(funcs),
-                        {a: f.getName() for a, f in funcs.items()},
-                        {p["b"].lower(): p["name"] for p in mapping["pairs"]})
-                    for t in landed:
-                        funcs[t["b"]].setName(t["want"], SourceType.USER_DEFINED)
-                        outcomes["thunk name"] += 1
-                        done += 1
-                except Exception as e:
-                    ok = False
-                    print("ERROR: %s" % e)
-                    import traceback
-                    traceback.print_exc()
-                finally:
-                    program.endTransaction(tx, ok)
-                if ok and done:
-                    from ghidra.util.task import ConsoleTaskMonitor
-                    for what, n in outcomes.most_common():
-                        print("  %-16s %d" % (what, n))
-                    if failures:
-                        print("  %d function(s) Ghidra refused; left unchanged:"
-                              % len(failures))
-                        for addr, conv, msg in failures[:12]:
-                            print("      %s  conv=%s  %s" % (addr, conv, msg))
-                    unresolved = [t for t, dt in type_cache.items() if dt is None]
-                    if unresolved:
-                        print("  %d type(s) the target does not have, so those "
-                              "signatures were left alone:" % len(unresolved))
-                        for t in sorted(unresolved)[:15]:
-                            print("      %s" % t)
-                    print("Applied %d. Saving..." % done)
-                    # project.save() alone silently discards program mutations.
-                    program.getDomainFile().save(ConsoleTaskMonitor())
-                    print("Saved.")
-            elif not args.apply:
-                print("\n[dry-run] re-run with --apply to execute.")
-    except Exception as e:
-        print("ERROR: %s" % e)
-        import traceback
-        traceback.print_exc()
-        code = 1
-    sys.stdout.flush()
-    sys.stderr.flush()
-    os._exit(code)
+def plan_thunks(mapping, funcs, to_apply):
+    """The names thunks get once every row of to_apply has landed."""
+    final_names = {a: f.getName() for a, f in funcs.items()}
+    for r in to_apply:
+        if r["action"] != "SIG_ONLY":
+            final_names[r["b"]] = r["want"]
+    return plan_thunk_names(
+        derived_name_thunks(funcs), final_names,
+        {p["b"].lower(): p["name"] for p in mapping["pairs"]})
+
+
+def report_thunks(out_path, thunk_rows):
+    with open(out_path, "a", encoding="utf-8") as fh:
+        fh.write("== THUNK (%d) ==\n" % len(thunk_rows))
+        for t in thunk_rows:
+            fh.write("  %s -> %s  %s%s\n" % (
+                t["b"], t["target"], t["want"],
+                "  <- no unit found" if t["unidentified"] else ""))
+    print("  %-11s %d (%d with no unit found)"
+          % ("THUNK", len(thunk_rows),
+             sum(1 for t in thunk_rows if t["unidentified"])))
+
+
+def apply_rows(program, args, funcs, to_apply):
+    """Apply each row by itself. Returns (outcomes, failures, types tried by name)."""
+    outcomes = Counter()
+    dtm = program.getDataTypeManager()
+    type_cache: dict = {}
+    failures = []
+    for r in to_apply:
+        try:
+            outcome = apply_row(program, funcs[r["b"]], r,
+                                args.signatures, dtm, type_cache)
+            outcomes[outcome] += 1
+        except java_error() as e:
+            # One prototype Ghidra will not accept must not
+            # cost the other two thousand: record it, leave
+            # that function as it was, and carry on.
+            outcomes["FAILED"] += 1
+            failures.append((r["b"], r.get("conv"),
+                             str(e).split("\n", maxsplit=1)[0][:90]))
+    return outcomes, failures, type_cache
+
+
+def name_landed_thunks(mapping, funcs):
+    """Name the thunks after the targets that took their name. Returns how many.
+
+    The report planned them from the names this run meant to give. Some never
+    land (no receiver, rejected prototype), and a thunk must not claim a name
+    its target lacks.
+    """
+    from ghidra.program.model.symbol import SourceType
+    landed = plan_thunk_names(
+        derived_name_thunks(funcs),
+        {a: f.getName() for a, f in funcs.items()},
+        {p["b"].lower(): p["name"] for p in mapping["pairs"]})
+    for t in landed:
+        funcs[t["b"]].setName(t["want"], SourceType.USER_DEFINED)
+    return len(landed)
+
+
+def report_outcomes(outcomes, failures, type_cache):
+    for what, n in outcomes.most_common():
+        print("  %-16s %d" % (what, n))
+    if failures:
+        print("  %d function(s) Ghidra refused; left unchanged:"
+              % len(failures))
+        for addr, conv, msg in failures[:12]:
+            print("      %s  conv=%s  %s" % (addr, conv, msg))
+    unresolved = [t for t, dt in type_cache.items() if dt is None]
+    if unresolved:
+        print("  %d type(s) the target does not have, so those "
+              "signatures were left alone:" % len(unresolved))
+        for t in sorted(unresolved)[:15]:
+            print("      %s" % t)
+
+
+def write_plan(out_path, args, mapping, rows):
+    """Write the report, and print what it counts."""
+    with open(out_path, "w", encoding="utf-8") as fh:
+        fh.write("\n".join(report_lines(args, mapping, rows)) + "\n")
+    counts = Counter(r["action"] for r in rows)
+    print("\n=== plan ===")
+    for a in ORDER:
+        if counts[a]:
+            print("  %-11s %d" % (a, counts[a]))
+    print("Report written to: %s" % out_path)
+
+
+def transfer(program, args, mapping, funcs, to_apply):
+    """Apply the rows and name the thunks in one transaction, then save."""
+    print("\n[apply] %d function(s)..." % len(to_apply))
+    with transaction(program, "Apply sibling annotations"):
+        outcomes, failures, type_cache = apply_rows(program, args, funcs, to_apply)
+        # A skipped row, or a SIG_ONLY row whose prototype was refused,
+        # changed nothing: it is not "applied".
+        done = sum(n for what, n in outcomes.items()
+                   if what != "FAILED" and what not in UNCHANGED_OUTCOMES and not what.startswith("skipped"))
+        thunks = name_landed_thunks(mapping, funcs)
+    if thunks:
+        outcomes["thunk name"] = thunks
+    if done + thunks:
+        report_outcomes(outcomes, failures, type_cache)
+        print("Applied %d. Saving..." % (done + thunks))
+        save(program)
+
+
+def run(program, args, inputs):
+    """Report, and with --apply transfer and save."""
+    out_path = args.out or ("%s_sibling_annotations.txt" % args.program_name)
+    funcs = {"%08x" % f.getEntryPoint().getOffset(): f
+             for f in program.getFunctionManager().getFunctions(True)}
+    print("Program has %d functions" % len(funcs))
+    rows = plan_program(args, inputs, funcs, program.getDataTypeManager())
+    write_plan(out_path, args, inputs.mapping, rows)
+    to_apply = rows_to_apply(rows, funcs, args.limit)
+    thunk_rows = plan_thunks(inputs.mapping, funcs, to_apply)
+    report_thunks(out_path, thunk_rows)
+    if not args.apply:
+        print("\n[dry-run] re-run with --apply to execute.")
+    elif to_apply or thunk_rows:
+        transfer(program, args, inputs.mapping, funcs, to_apply)
+
+
+def main(argv=None):
+    args = build_parser().parse_args(argv)
+    with open(args.mapping, encoding="utf-8") as fh:
+        mapping = json.load(fh)
+    crt_wall = None
+    if args.crt_wall:
+        with open(args.crt_wall, encoding="utf-8") as fh:
+            crt_wall = json.load(fh)
+    ledger = load_ledger(args.ledger) if args.ledger else None
+    print("Loaded %d pairs from %s" % (len(mapping["pairs"]), args.mapping))
+    if crt_wall:
+        print("CRT wall: %d interior functions will be left anonymous"
+              % len(crt_wall.get("crt_interior", [])))
+    conv_by_a, sig_by_a = source_records(mapping, args.signatures)
+    inputs = SimpleNamespace(mapping=mapping, crt_wall=crt_wall, ledger=ledger,
+                             conv_by_a=conv_by_a, sig_by_a=sig_by_a)
+    run_on_program(args.project_path, args.project_name, args.program_name,
+                   lambda program: run(program, args, inputs))
 
 
 if __name__ == "__main__":

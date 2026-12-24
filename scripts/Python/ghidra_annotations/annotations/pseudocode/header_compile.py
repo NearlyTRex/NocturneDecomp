@@ -34,7 +34,7 @@ def find_header_files(include_dir, skip_dirs=(), skip_files=()):
 def _run_compiler(cmd, timeout, compiler):
     """(success, error text) for one compiler run."""
     try:
-        result = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+        result = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, check=False)
     except subprocess.TimeoutExpired:
         return (False, "Compilation timed out")
     except FileNotFoundError:
@@ -118,7 +118,7 @@ def strip_paths_from_error(error_text, base_dir):
 
 def _compiler_available(compiler, what):
     try:
-        result = subprocess.run([compiler, '--version'], capture_output=True, timeout=5)
+        result = subprocess.run([compiler, '--version'], capture_output=True, timeout=5, check=False)
     except (FileNotFoundError, subprocess.TimeoutExpired):
         result = None
     if result is None or result.returncode != 0:
@@ -130,7 +130,7 @@ def _compiler_available(compiler, what):
 def _write_report(report_path, title, compiler, dirs, passed, failed, failures, repo_dir, all_ok):
     """The full compilation report: summary, then each failure's error with repo paths stripped."""
     total = passed + failed
-    with open(report_path, 'w') as f:
+    with open(report_path, 'w', encoding='utf-8') as f:
         f.write("=" * 80 + "\n")
         f.write("%s COMPILATION REPORT\n" % title)
         f.write("=" * 80 + "\n\n")

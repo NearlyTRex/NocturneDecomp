@@ -2,11 +2,13 @@
 # `importable` flag is the user's, kept from the previous export.
 
 import re
+from typing import Any
 
 from ghidra.program.model.symbol import RefType, SourceType
 
 from ghidra_annotations.util import (
     clean_data, create_address_set, get_addr_obj, load_json_files, log_info, parallel_scan_ranges, save_json_files)
+from ghidra_session import transaction
 
 # The reference types an import can recreate, by the name the export records
 REF_TYPES = ["UNCONDITIONAL_CALL", "CONDITIONAL_CALL", "UNCONDITIONAL_JUMP", "CONDITIONAL_JUMP", "READ", "WRITE",
@@ -78,7 +80,7 @@ def scan_references_worker(start_addr, end_addr, ref_mgr):
     references = []
     for addr in reference_sources(ref_mgr, start_addr, end_addr):
         for ref in ref_mgr.getReferencesFrom(addr):
-            ref_data = {
+            ref_data: dict[str, Any] = {
                 "from": str(ref.getFromAddress()),
                 "to": str(ref.getToAddress()),
                 "type": str(ref.getReferenceType())
@@ -99,8 +101,7 @@ def delete_cross_references(currentProgram, path):
     if not importable:
         return
     ref_mgr = currentProgram.getReferenceManager()
-    tx_id = currentProgram.startTransaction("Delete Cross References")
-    try:
+    with transaction(currentProgram, "Delete Cross References"):
         doomed = []
         for start, end in [(r.getMinAddress(), r.getMaxAddress())
                            for r in currentProgram.getMemory().getAllInitializedAddressSet().getAddressRanges()]:
@@ -111,8 +112,6 @@ def delete_cross_references(currentProgram, path):
         for ref in doomed:
             ref_mgr.delete(ref)
         log_info("Deleted %d cross references" % len(doomed))
-    finally:
-        currentProgram.endTransaction(tx_id, True)
 
 
 def import_cross_references(currentProgram, path):
@@ -123,8 +122,7 @@ def import_cross_references(currentProgram, path):
     """
     ref_mgr = currentProgram.getReferenceManager()
     imported = skipped = not_memory = 0
-    tx_id = currentProgram.startTransaction("Import Cross References")
-    try:
+    with transaction(currentProgram, "Import Cross References"):
         for xref in load_json_files(path, "cross_references"):
             from_addr = get_addr_obj(currentProgram, xref.get("from"))
             to_addr = get_addr_obj(currentProgram, xref.get("to"), validate_memory = False)
@@ -145,8 +143,6 @@ def import_cross_references(currentProgram, path):
             imported += 1
         log_info("Imported %d cross references, skipped %d, left %d that are not memory references" % (
             imported, skipped, not_memory))
-    finally:
-        currentProgram.endTransaction(tx_id, True)
 
 
 def export_cross_references(currentProgram, path):

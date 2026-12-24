@@ -5,6 +5,7 @@ import struct
 import pytest
 
 # Local imports
+from ghidra_fake import AddressOutOfBoundsException
 from ghidra_program import Address, AddressSpace, Instruction, Program
 from ghidra_annotations.util import memory
 
@@ -83,7 +84,7 @@ def test_parse_address_does_not_add_a_second_prefix():
 
 
 def test_parse_address_gives_up_when_nothing_parses():
-    factory = ScriptedFactory({"zz": RuntimeError("no")})
+    factory = ScriptedFactory({"zz": AddressOutOfBoundsException("no")})
     assert parse(factory, "zz") is None
     assert factory.asked == ["zz", "0xzz", "ram:zz"]
     assert parse(factory, "") is None
@@ -103,14 +104,6 @@ def test_is_addr_disassembled():
     program.getListing().instructions[Address(0x401000)] = Instruction("RET")
     assert memory.is_addr_disassembled(program, Address(0x401000)) is True
     assert memory.is_addr_disassembled(program, Address(0x401001)) is False
-
-
-def test_is_addr_disassembled_exits_when_the_listing_fails(capsys):
-    program = Program()
-    program.listing = None
-    with pytest.raises(SystemExit):
-        memory.is_addr_disassembled(program, Address(0x401000))
-    assert "Unable to determine if address at 00401000 is disassembled" in capsys.readouterr().out
 
 
 class Result:

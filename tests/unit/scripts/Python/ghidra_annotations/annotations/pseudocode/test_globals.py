@@ -34,15 +34,15 @@ def test_an_address_written_to_is_a_write_address(tmp_path):
         {"type": "WRITE", "to": "0063A000"}, {"type": "READ_WRITE", "to": "0063B000"}, {"type": "READ", "to": "0063C000"},
         {"type": "WRITE", "to": "Stack[-0x8]"}, {"type": "WRITE", "to": ""}]))
     assert gl.build_write_xref_addresses(str(tmp_path)) == {"0063a000", "0063b000"}
-    # No cross-references at all, or ones that can't be read, are no write addresses
+    # No cross-references at all are no write addresses
     assert gl.build_write_xref_addresses(str(tmp_path / "none")) == set()
 
 
-def test_cross_references_that_cannot_be_loaded_are_no_write_addresses(monkeypatch):
-    def unreadable(path, name):
-        raise OSError("permission denied")
-    monkeypatch.setattr(gl, "load_json_files", unreadable)
-    assert gl.build_write_xref_addresses("/nowhere") == set()
+def test_cross_references_that_cannot_be_read_are_an_error(tmp_path):
+    (tmp_path / "cross_references").mkdir()
+    (tmp_path / "cross_references" / "cross_references_buckets.json").write_text("{broken")
+    with pytest.raises(json.JSONDecodeError):
+        gl.build_write_xref_addresses(str(tmp_path))
 
 
 # --- constants files -------------------------------------------------------------------

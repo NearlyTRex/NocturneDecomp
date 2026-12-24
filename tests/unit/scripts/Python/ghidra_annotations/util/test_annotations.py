@@ -125,17 +125,30 @@ def test_cleanup_reports_a_bucket_it_cannot_remove(tmp_path, monkeypatch, capsys
     annotations.cleanup_stale_files(str(tmp_path / "absent"), "eq", set())
 
 
-def test_load_json_files_skips_listed_buckets_that_are_missing_or_null(tmp_path):
+def test_load_json_files_reads_every_listed_bucket(tmp_path):
     base = tmp_path / "fx"
     base.mkdir()
-    (base / "fx_buckets.json").write_text(json.dumps({"files": ["fx_bucket_00.json", "gone.json", "null.json"]}),
+    (base / "fx_buckets.json").write_text(json.dumps({"files": ["fx_bucket_00.json", "null.json"]}),
                                           encoding = "utf-8")
     (base / "fx_bucket_00.json").write_text('[{"a": 1}]', encoding = "utf-8")
     (base / "null.json").write_text("null", encoding = "utf-8")
     assert annotations.load_json_files(str(tmp_path), "fx") == [{"a": 1}]
 
 
-def test_load_json_files_without_metadata_reads_every_bucket_it_can(tmp_path, capsys):
+def test_a_listed_bucket_that_is_missing_or_unreadable_is_an_error(tmp_path):
+    base = tmp_path / "fx"
+    base.mkdir()
+    (base / "fx_bucket_00.json").write_text('[{"a": 1}]', encoding = "utf-8")
+    (base / "fx_buckets.json").write_text(json.dumps({"files": ["fx_bucket_00.json", "fx_bucket_01.json"]}),
+                                          encoding = "utf-8")
+    with pytest.raises(FileNotFoundError, match = "fx_bucket_01.json"):
+        annotations.load_json_files(str(tmp_path), "fx")
+    (base / "fx_bucket_01.json").write_text("{broken", encoding = "utf-8")
+    with pytest.raises(json.JSONDecodeError):
+        annotations.load_json_files(str(tmp_path), "fx")
+
+
+def test_load_json_files_without_metadata_reads_every_bucket(tmp_path, capsys):
     base = tmp_path / "fx"
     base.mkdir()
     (base / "fx_buckets.json").write_text("null", encoding = "utf-8")
@@ -143,9 +156,10 @@ def test_load_json_files_without_metadata_reads_every_bucket_it_can(tmp_path, ca
     (base / "fx_buckets.json").unlink()
     (base / "fx_a.json").write_text("[1, 2]", encoding = "utf-8")
     (base / "fx_b.json").write_text("null", encoding = "utf-8")
-    (base / "fx_c.json").write_text("{broken", encoding = "utf-8")
     assert annotations.load_json_files(str(tmp_path), "fx") == [1, 2]
     out = capsys.readouterr().out
     assert "Loaded 2 items from fx_a.json" in out
     assert "Loaded 0 items from fx_b.json" in out
-    assert f"Could not load {base / 'fx_c.json'}" in out
+    (base / "fx_c.json").write_text("{broken", encoding = "utf-8")
+    with pytest.raises(json.JSONDecodeError):
+        annotations.load_json_files(str(tmp_path), "fx")

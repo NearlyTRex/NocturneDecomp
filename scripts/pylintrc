@@ -1,0 +1,33 @@
+# Pylint for the scripts and build tools; the meta suite runs it over library_targets.
+#
+# pytest-testrex's shipped library-pylintrc, plus the modules only a running
+# Ghidra has: pylint can't import them, and basedpyright checks their use
+# against the stubs in requirements-dev.txt and typings/.
+
+[MAIN]
+jobs = 0
+ignored-modules = ghidra,java,pyghidra
+
+[VARIABLES]
+# What Ghidra's Script Manager puts in a menu script's globals
+additional-builtins = currentProgram,currentAddress,currentSelection,getSourceFile
+
+[MESSAGES CONTROL]
+disable =
+    missing-module-docstring,
+    missing-class-docstring,
+    missing-function-docstring,
+    line-too-long,
+    consider-using-f-string,
+    too-many-arguments,
+    too-many-positional-arguments,
+    too-many-instance-attributes,
+    too-many-locals,
+    too-many-branches,
+    too-many-statements,
+    too-many-return-statements,
+    too-many-nested-blocks,
+    too-many-public-methods,
+    too-many-lines,
+    too-few-public-methods,
+    duplicate-code,

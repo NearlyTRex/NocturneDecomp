@@ -25,8 +25,10 @@ import os
 import re
 import sys
 
-BUILDS = [("nocedit", "nocedit.exe"), ("retail", "nocturne.exe"), ("bw1", "bw1.exe"),
-          ("bw2", "blairwitch2.exe"), ("bw3", "bw3.exe")]
+import command_line
+
+BUILDS = (("nocedit", "nocedit.exe"), ("retail", "nocturne.exe"), ("bw1", "bw1.exe"),
+          ("bw2", "blairwitch2.exe"), ("bw3", "bw3.exe"))
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_ANNOTATIONS = os.path.join(HERE, "..", "..", "annotations")
 DEFAULT_OUT = os.path.join(HERE, "..", "..", "research", "30-save_games", "actor_fields.md")
@@ -547,7 +549,7 @@ def render(collected):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__.split("\n", maxsplit=1)[0])
+    parser = argparse.ArgumentParser(description=command_line.summary(__doc__))
     parser.add_argument("--annotations", default=DEFAULT_ANNOTATIONS)
     parser.add_argument("--out", default=DEFAULT_OUT)
     args = parser.parse_args(argv)

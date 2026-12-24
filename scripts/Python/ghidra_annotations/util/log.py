@@ -1,5 +1,6 @@
 import sys
 import logging
+from typing import NoReturn
 
 logger_instance = None
 
@@ -38,7 +39,6 @@ def setup_logging(name="ghidra_script", filename=None, level=logging.DEBUG, time
     return logger
 
 def get_logger():
-    global logger_instance
     if not logger_instance:
         raise RuntimeError("Logger not initialized. Call setup_logging() first.")
     return logger_instance
@@ -57,6 +57,6 @@ def log_warning(message):
     """
     get_logger().warning(message)
 
-def log_error(message):
+def log_error(message) -> NoReturn:
     get_logger().error(message)
     sys.exit(1)

@@ -62,6 +62,7 @@ import os
 import re
 import sys
 from collections import Counter, defaultdict
+from collections.abc import Set
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sibling_match as sm
@@ -69,6 +70,7 @@ import watcom_static_init as wsi
 import watcom_type_info as wti
 from thunk_names import name_thunks
 from unit_names import STEM_LIMIT, era_stem
+from ghidra_session import transaction
 
 def is_crt(unit):
     return bool(unit) and unit.startswith("crt_")
@@ -138,7 +140,7 @@ def run_unit(start, members, classes, files, bounds, actors):
     return ("unkaddr", start)
 
 
-def settle_names(runs, taken=frozenset(), bounds=None):
+def settle_names(runs, taken: Set = frozenset(), bounds=None):
     """start -> unit, every stem 8.3 and unique within its folder.
 
     Stems that collide keep the first (by address) whole and give the rest
@@ -173,7 +175,7 @@ def class_files(program):
     path = os.path.join(sm.ANNOTATIONS, program, "type_info", "type_info.json")
     if not os.path.exists(path):
         return {}
-    with open(path) as fh:
+    with open(path, encoding="utf-8") as fh:
         records = json.load(fh).get("type_info", [])
     out = {}
     for r in records:
@@ -196,8 +198,8 @@ def is_tail(prev, nxt, nxt_addr, unit_starts, known):
     return lo < hi and not any(lo < k < hi for k in known)
 
 
-def plan(ordered, labels, placeholders, starts=frozenset(), classes=None, files=None,
-         actors=frozenset(), unit_starts=frozenset(), known=frozenset()):
+def plan(ordered, labels, placeholders, starts: Set = frozenset(), classes=None, files=None,
+         actors: Set = frozenset(), unit_starts: Set = frozenset(), known: Set = frozenset()):
     """(addr, unit, why) for every placeholder, in address order.
 
     `labels` is addr -> unit for every function carrying evidence, and
@@ -208,15 +210,15 @@ def plan(ordered, labels, placeholders, starts=frozenset(), classes=None, files=
     class), `files` (class -> unit) and `actors` (CDemonActor kinds).
     """
     line = crt_line(ordered, labels)
-    before, prev_game, prev, start, first = [None] * len(ordered), None, None, None, None
-    for i, a in enumerate(ordered):
+    before, prev_game, prev, start, first = [], None, None, None, None
+    for a in ordered:
         if a in labels:
             start = first = None
         else:
             first = first or a
             if a in starts:
                 start = a
-        before[i] = (prev, prev_game, start, first)
+        before.append((prev, prev_game, start, first))
         if a in labels:
             prev = labels[a]
             if not is_crt(prev):
@@ -452,7 +454,7 @@ def analyse(program, pins_path=None, mapping_paths=()):
     placeholders = {a for a, f in image.by_addr.items() if wsi.unlabelled(f)}
     mappings = []
     for path in mapping_paths:
-        with open(path) as fh:
+        with open(path, encoding="utf-8") as fh:
             mappings.append(json.load(fh))
     hints = merged_hints(mappings)
     labels, grown = grow_labels(ordered, labels, placeholders, string_reads(image), hints)
@@ -496,18 +498,13 @@ def apply_to_program(program, renames):
     space = program.getAddressFactory().getDefaultAddressSpace()
     fm = program.getFunctionManager()
     renamed = 0
-    tx = program.startTransaction("Assign virtual units")
-    ok = False
-    try:
+    with transaction(program, "Assign virtual units"):
         for addr, _, want, _ in renames:
             func = fm.getFunctionAt(space.getAddress(int(addr, 16)))
             if func is not None:
                 func.setName(want, SourceType.USER_DEFINED)
                 renamed += 1
         renamed += len(name_thunks(program))
-        ok = True
-    finally:
-        program.endTransaction(tx, ok)
     return renamed
 
 

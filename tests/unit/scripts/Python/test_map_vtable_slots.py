@@ -245,7 +245,7 @@ def test_an_error_rolls_the_whole_apply_back(monkeypatch, capsys):
         raise RuntimeError("locked")
     monkeypatch.setattr(prog.getDataTypeManager(), "findDataTypes", refuse)
     assert mvs.apply(prog, {"labels": [], "types": [table("00401000", "CBox_vtable", 2)]}, False, True) == (False, 0)
-    assert prog.transactions[0][1] is False and "ERROR: locked" in capsys.readouterr().out
+    assert prog.transactions[0][1] is False and "ERROR during apply: locked" in capsys.readouterr().out
 
 
 # --- main ----------------------------------------------------------------------------------------
@@ -253,7 +253,7 @@ def test_an_error_rolls_the_whole_apply_back(monkeypatch, capsys):
 def run_main(monkeypatch, world, prog, *argv):
     fake = FakePyghidra(prog)
     monkeypatch.setitem(sys.modules, "pyghidra", fake)
-    monkeypatch.setattr(mvs.os, "_exit", sys.exit)
+    monkeypatch.setattr("os._exit", sys.exit)
     with pytest.raises(SystemExit) as exited:
         mvs.main(["--mapping", world["mapping"], "--from-program", "src.exe", "--program", "dst.exe",
                   "--min-anchors", "2", *argv])

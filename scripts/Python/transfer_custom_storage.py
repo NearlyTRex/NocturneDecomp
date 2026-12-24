@@ -38,6 +38,7 @@ Usage:
 #@author NearlyTRex
 #@category Annotations
 
+import contextlib
 import argparse
 import json
 import os
@@ -46,6 +47,8 @@ from collections import Counter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import apply_sibling_annotations as asa  # noqa: E402
+import function_prototypes as prototypes
+from ghidra_session import exit_with, java_error, save, start_pyghidra, transaction
 
 
 def eligible_pairs(mapping, min_confidence, interior=(), trust_measured=False, trust_structural=False):
@@ -77,7 +80,7 @@ def readable(func):
         func.getSignature()
         func.getSignatureSource()
         return True
-    except Exception:
+    except java_error():
         return False
 
 
@@ -106,7 +109,7 @@ def already_matches(sf, tf):
         sr, tr = sf.getReturn(), tf.getReturn()
         return (sr.getDataType().getName() == tr.getDataType().getName()
                 and storage_key(sr) == storage_key(tr))
-    except Exception:
+    except java_error():
         return False
 
 
@@ -130,13 +133,13 @@ def storage_for(variable, program):
 def target_types(sf, dtm, cache):
     """(return type, [parameter types]) by name in the target, or the first name it lacks."""
     ret_name = sf.getReturn().getDataType().getName()
-    ret = asa.resolve_type(dtm, ret_name, cache)
+    ret = prototypes.resolve_type(dtm, ret_name, cache)
     if ret is None:
         return None, ret_name
     types = []
     for q in sf.getParameters():
         name = q.getDataType().getName()
-        dt = asa.resolve_type(dtm, name, cache)
+        dt = prototypes.resolve_type(dtm, name, cache)
         if dt is None:
             return None, name
         types.append(dt)
@@ -192,13 +195,15 @@ def repair(dst, tf, addr):
     from ghidra.program.model.data import VoidDataType
     from ghidra.program.model.symbol import SourceType
 
+    # Kept even when half of it is refused: readable() has the last word
     tx = dst.startTransaction("repair %s" % addr)
     try:
         tf.setCustomVariableStorage(False)
         tf.setReturnType(VoidDataType.dataType, SourceType.USER_DEFINED)
-    except Exception:
-        pass
-    dst.endTransaction(tx, True)
+    except java_error() as e:
+        print("  repair of %s refused: %s" % (addr, e))
+    finally:
+        dst.endTransaction(tx, True)
     return readable(tf)
 
 
@@ -210,7 +215,7 @@ def plan(jobs, dtm):
         if already_matches(sf, tf):
             out.append(((sf, tf, pair), "same", "", None))
             continue
-        if asa.prototype_typed(tf):
+        if prototypes.prototype_typed(tf):
             out.append(((sf, tf, pair), "typed", "target prototype already typed", None))
             continue
         types, missing = target_types(sf, dtm, cache)
@@ -228,18 +233,14 @@ def apply_plan(dst, planned):
         if action != "write":
             continue
         addr = "%08x" % tf.getEntryPoint().getOffset()
-        tx = dst.startTransaction("custom storage %s" % addr)
-        ok = True
         try:
-            write_prototype(dst, sf, tf, types)
-        except Exception as e:
-            ok = False
-            problems.append((addr, sf.getCallingConventionName(), str(e).split("\n")[0][:70]))
-        dst.endTransaction(tx, ok)
-        if ok:
+            with transaction(dst, "custom storage %s" % addr):
+                write_prototype(dst, sf, tf, types)
             done += 1
-        elif not repair(dst, tf, addr):
-            unrepaired.append(addr)
+        except (RuntimeError, java_error()) as e:
+            problems.append((addr, sf.getCallingConventionName(), str(e).split("\n", maxsplit=1)[0][:70]))
+            if not repair(dst, tf, addr):
+                unrepaired.append(addr)
     return done, problems, unrepaired
 
 
@@ -255,6 +256,46 @@ def report(planned):
         print("  %-7s %08x <- %s  %-18s %s%s" % (
             action, tf.getEntryPoint().getOffset(), pair["a"], sf.getCallingConventionName(),
             pair.get("name", ""), ("  (%s)" % detail) if detail else ""))
+
+
+def transfer(dst, planned, program_name):
+    """Write the plan, report what was refused, and save. Returns the exit code.
+
+    A refused function is left as it was and reported; one left unreadable
+    stops the next export, so it is a failure.
+    """
+    done, problems, unrepaired = apply_plan(dst, planned)
+    print("\ntransferred %d, rejected %d" % (done, len(problems)))
+    for addr, conv, msg in problems[:15]:
+        print("  %s conv=%-18s %s" % (addr, conv, msg))
+    if unrepaired:
+        print("\n%d function(s) left UNREADABLE -- the annotation export will abort "
+              "until these are repaired:" % len(unrepaired))
+        for addr in unrepaired:
+            print("  %s" % addr)
+    if problems:
+        print("\nconfirm from a fresh process: repair_broken_signatures.py --program %s" % program_name)
+    # Repairs are mutations too, and are the ones that must not be
+    # lost -- save whenever anything was written.
+    if done or problems:
+        save(dst)
+    return 1 if unrepaired else 0
+
+
+def run(args, wanted):
+    """Report, and with --apply transfer, between two programs. Returns the exit code."""
+    pyghidra = start_pyghidra()
+    with contextlib.closing(pyghidra.open_project(os.path.abspath(args.project_path), args.project_name)) as project, \
+            pyghidra.program_context(project, "/" + args.from_program) as src, \
+            pyghidra.program_context(project, "/" + args.program_name) as dst:
+        jobs = find_jobs(src, dst, wanted)
+        print("%d have custom storage and a target function" % len(jobs))
+        planned = plan(jobs, dst.getDataTypeManager())
+        report(planned)
+        if not args.apply:
+            print("\n[dry-run] re-run with --apply to transfer.")
+            return 0
+        return transfer(dst, planned, args.program_name)
 
 
 def main(argv=None):
@@ -273,59 +314,17 @@ def main(argv=None):
     ap.add_argument("--apply", action="store_true")
     args = ap.parse_args(argv)
 
-    with open(args.mapping) as fh:
+    with open(args.mapping, encoding="utf-8") as fh:
         mapping = json.load(fh)
     interior = set()
     if args.crt_wall:
-        with open(args.crt_wall) as fh:
+        with open(args.crt_wall, encoding="utf-8") as fh:
             interior = {a.lower() for a in json.load(fh).get("crt_interior", [])}
     wanted = eligible_pairs(mapping, args.min_confidence, interior, args.trust_measured_signature,
                             args.trust_structural_signature)
     print("%d pair(s) eligible" % len(wanted))
 
-    import pyghidra
-    print("Starting PyGhidra...")
-    pyghidra.start()
-    code = 0
-    try:
-        project = pyghidra.open_project(os.path.abspath(args.project_path), args.project_name)
-        with pyghidra.program_context(project, "/" + args.from_program) as src, \
-                pyghidra.program_context(project, "/" + args.program_name) as dst:
-            jobs = find_jobs(src, dst, wanted)
-            print("%d have custom storage and a target function" % len(jobs))
-            planned = plan(jobs, dst.getDataTypeManager())
-            report(planned)
-            if not args.apply:
-                print("\n[dry-run] re-run with --apply to transfer.")
-            else:
-                done, problems, unrepaired = apply_plan(dst, planned)
-                print("\ntransferred %d, rejected %d" % (done, len(problems)))
-                for addr, conv, msg in problems[:15]:
-                    print("  %s conv=%-18s %s" % (addr, conv, msg))
-                if unrepaired:
-                    print("\n%d function(s) left UNREADABLE -- the annotation export will abort "
-                          "until these are repaired:" % len(unrepaired))
-                    for addr in unrepaired:
-                        print("  %s" % addr)
-                if problems:
-                    print("\nconfirm from a fresh process: repair_broken_signatures.py --program %s"
-                          % args.program_name)
-                # Repairs are mutations too, and are the ones that must not be
-                # lost -- save whenever anything was written.
-                if done or problems:
-                    from ghidra.util.task import ConsoleTaskMonitor
-                    print("Saving...")
-                    dst.getDomainFile().save(ConsoleTaskMonitor())
-                    print("Saved.")
-        project.close()
-    except Exception as e:
-        print("ERROR: %s" % e)
-        import traceback
-        traceback.print_exc()
-        code = 1
-    sys.stdout.flush()
-    sys.stderr.flush()
-    os._exit(code)
+    exit_with(lambda: run(args, wanted))
 
 
 if __name__ == "__main__":

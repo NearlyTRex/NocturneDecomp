@@ -102,6 +102,10 @@ gate() {
     esac
 }
 
+half_the_cores() {
+    echo $((($(nproc) + 1) / 2))
+}
+
 # The jobs go to the builds through CMAKE_BUILD_PARALLEL_LEVEL and to the tests and clang-tidy
 # through NOCTURNE_RECREATION_JOBS. Each clang-tidy takes a gigabyte or two, so unless the jobs
 # are given, tidy runs at most 6 at once. Every name is checked before any gate runs.
@@ -117,7 +121,7 @@ gates() {
     fi
     tidy_jobs="$jobs"
     if [ -z "$jobs" ]; then
-        jobs=$((($(nproc) + 1) / 2))
+        jobs=$(half_the_cores)
         tidy_jobs=$((jobs < 6 ? jobs : 6))
     fi
     if [ "$#" -eq 0 ]; then
@@ -155,7 +159,7 @@ module_tests() {
         exit 2
     fi
     local target="recreation_${module}_tests"
-    export CMAKE_BUILD_PARALLEL_LEVEL="${RECREATION_JOBS:-$((($(nproc) + 1) / 2))}"
+    export CMAKE_BUILD_PARALLEL_LEVEL="${RECREATION_JOBS:-$(half_the_cores)}"
     gate_cmake --preset default >/dev/null
     gate_cmake --build --preset default --target "$target"
     cd "$root"

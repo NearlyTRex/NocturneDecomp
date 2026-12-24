@@ -6,7 +6,7 @@ import pytest
 
 # Local imports
 from boundary_program import BASE, BoundaryFunction, BoundaryProgram, at, described_function, function, label
-from ghidra_fake import Variable
+from ghidra_fake import JavaException, Variable
 import fix_function_boundaries as ffb
 
 
@@ -27,17 +27,14 @@ def test_a_snapshot_copies_what_a_rebuild_destroys():
 
 def test_a_snapshot_records_what_it_could_not_copy(monkeypatch):
     def refuse(*_args):
-        raise RuntimeError("no copy")
+        raise JavaException("no copy")
 
     listing = importlib.import_module("ghidra.program.model.listing")
-    monkeypatch.setattr(listing, "ParameterImpl", refuse)
-    monkeypatch.setattr(listing, "LocalVariableImpl", refuse)
+    for copy in ("ReturnParameterImpl", "ParameterImpl", "LocalVariableImpl"):
+        monkeypatch.setattr(listing, copy, refuse)
     program = BoundaryProgram()
-    func = described_function(program)
-    func.return_variable = None
-    assert ffb.snapshot_function(program, func)["capture_errors"] == [
-        "return: 'NoneType' object has no attribute 'getDataType'",
-        "param this_ptr: no copy", "local count: no copy"]
+    assert ffb.snapshot_function(program, described_function(program))["capture_errors"] == [
+        "return: no copy", "param this_ptr: no copy", "local count: no copy"]
 
 
 # --- names --------------------------------------------------------------------------------------
@@ -68,8 +65,7 @@ def test_restoring_a_plain_function_keeps_ghidra_s_own_name_and_sets_nothing_ext
     program = BoundaryProgram()
     snap = ffb.snapshot_function(program, function(program, 0x10))
     nf = function(program, 0x20)
-    assert ffb.restore_function(program, nf, snap) == (
-        ["return: 'NoneType' object has no attribute 'getDataType'"], None)
+    assert ffb.restore_function(program, nf, snap) == ([], None)
     assert (nf.name, nf.namespace, nf.noreturn, nf.comment) == ("FUN_00001020", None, False, None)
     snap["name"] = "Thing_FUN_00001020"
     assert ffb.restore_function(program, nf, snap)[1] is None and nf.name == "Thing_FUN_00001020"
@@ -82,7 +78,7 @@ class Refusing(BoundaryFunction):
         self.local_variables = [Variable("count", "int")]
 
     def refuse(self, *_args):
-        raise RuntimeError("refused")
+        raise JavaException("refused")
 
     setParentNamespace = setName = updateFunction = setVarArgs = setNoReturn = setComment = refuse
     setRepeatableComment = refuse
@@ -125,7 +121,7 @@ def test_a_symbol_table_that_fails_is_warned_about(monkeypatch, capsys):
     program = BoundaryProgram()
 
     def refuse(_address):
-        raise RuntimeError("locked")
+        raise JavaException("locked")
 
     monkeypatch.setattr(program.getSymbolTable(), "getSymbols", refuse)
     assert ffb.clear_vacated_symbol(program, at(BASE + 2), "x") == 0

@@ -4,6 +4,7 @@
 import math
 import re
 import struct
+from ghidra.program.model.mem import MemoryAccessException
 from ghidra_annotations.util import resolve_data_type_name, load_json_files
 from ghidra_annotations.util.string import is_string_data_type_obj, extract_string_value
 from ghidra_annotations.util.log import log_info
@@ -75,7 +76,7 @@ GLOBAL_TYPE_OVERRIDES = {
 
 def _apply_type_override(global_var):
     """Return the emit-time type for a global, applying GLOBAL_TYPE_OVERRIDES."""
-    return GLOBAL_TYPE_OVERRIDES.get(global_var.get('name'), global_var['type'])
+    return GLOBAL_TYPE_OVERRIDES.get(global_var.get('name')) or global_var['type']
 
 
 def build_write_xref_addresses(annotations_path):
@@ -88,18 +89,13 @@ def build_write_xref_addresses(annotations_path):
         Set of address strings (lowercase hex) that have write xrefs
     """
     write_addrs = set()
-    try:
-        xrefs = load_json_files(annotations_path, "cross_references")
-        if xrefs:
-            for xref in xrefs:
-                if xref.get("type") == "WRITE" or xref.get("type") == "READ_WRITE":
-                    to_addr = xref.get("to", "")
-                    # Normalize address to lowercase for consistent comparison
-                    if to_addr and not to_addr.startswith("Stack["):
-                        write_addrs.add(to_addr.lower())
-            log_info("Found %d addresses with write xrefs" % len(write_addrs))
-    except Exception as e:
-        log_info("Warning: Could not load cross references: %s" % str(e))
+    for xref in load_json_files(annotations_path, "cross_references"):
+        if xref.get("type") in ("WRITE", "READ_WRITE"):
+            to_addr = xref.get("to", "")
+            # Normalize address to lowercase for consistent comparison
+            if to_addr and not to_addr.startswith("Stack["):
+                write_addrs.add(to_addr.lower())
+    log_info("Found %d addresses with write xrefs" % len(write_addrs))
     return write_addrs
 
 
@@ -146,7 +142,7 @@ def format_signed_int(val, num_bytes, type_name=None):
 
     if is_signed:
         # Check if high bit is set (negative value)
-        max_val = (1 << (num_bytes * 8))
+        max_val = 1 << (num_bytes * 8)
         sign_bit = max_val >> 1
         if val >= sign_bit:
             # Convert to negative
@@ -225,94 +221,90 @@ def resolve_pointer_to_symbol(currentProgram, address_int):
     usable_symbol = None
     comment_symbol = None
 
-    try:
-        addr_factory = currentProgram.getAddressFactory()
-        addr = addr_factory.getDefaultAddressSpace().getAddress(address_int)
+    addr_factory = currentProgram.getAddressFactory()
+    addr = addr_factory.getDefaultAddressSpace().getAddress(address_int)
 
-        # First check if it's a function - functions are always usable
-        func_manager = currentProgram.getFunctionManager()
-        func = func_manager.getFunctionAt(addr)
-        if func:
-            func_name = func.getName()
-            comment_symbol = func_name
-            # Skip thunks, auto-generated names, and keywords for usable
-            if not func_name.startswith("FUN_") and not func_name.startswith("thunk_") and func_name not in CPP_KEYWORDS:
-                # Replace dots with underscores for valid C identifier
-                usable_symbol = func_name.replace('.', '_')
-            return (usable_symbol, comment_symbol)
+    # First check if it's a function - functions are always usable
+    func_manager = currentProgram.getFunctionManager()
+    func = func_manager.getFunctionAt(addr)
+    if func:
+        func_name = func.getName()
+        comment_symbol = func_name
+        # Skip thunks, auto-generated names, and keywords for usable
+        if not func_name.startswith("FUN_") and not func_name.startswith("thunk_") and func_name not in CPP_KEYWORDS:
+            # Replace dots with underscores for valid C identifier
+            usable_symbol = func_name.replace('.', '_')
+        return (usable_symbol, comment_symbol)
 
-        # Check symbol table for symbols
-        symbol_table = currentProgram.getSymbolTable()
-        symbols = list(symbol_table.getSymbols(addr))
+    # Check symbol table for symbols
+    symbol_table = currentProgram.getSymbolTable()
+    symbols = list(symbol_table.getSymbols(addr))
 
-        # Find best symbol for commenting (prefer non-DAT names)
-        for sym in symbols:
-            sym_name = sym.getName()
-            if not sym_name.startswith("DAT_"):
-                comment_symbol = sym_name
-                break
-        if not comment_symbol and symbols:
-            comment_symbol = symbols[0].getName()
+    # Find best symbol for commenting (prefer non-DAT names)
+    for sym in symbols:
+        sym_name = sym.getName()
+        if not sym_name.startswith("DAT_"):
+            comment_symbol = sym_name
+            break
+    if not comment_symbol and symbols:
+        comment_symbol = symbols[0].getName()
 
-        # Find usable symbol (skip local/internal symbols and keywords)
-        for sym in symbols:
-            sym_name = sym.getName()
-            # Skip local/internal symbols
-            if any(sym_name.startswith(prefix) for prefix in LOCAL_PREFIXES):
-                continue
-            # Skip C/C++ keywords
-            if sym_name in CPP_KEYWORDS:
-                continue
-            # Skip symbol labels that look like functions but have no actual function
-            # (e.g., engine_palette.cpp_FUN_00545454 where no function exists at that address)
-            # We already checked func_manager.getFunctionAt above and it returned None,
-            # so if this symbol looks like a function reference, it's invalid
-            if '_FUN_' in sym_name or sym_name.startswith('FUN_'):
-                continue
+    # Find usable symbol (skip local/internal symbols and keywords)
+    for sym in symbols:
+        sym_name = sym.getName()
+        # Skip local/internal symbols
+        if any(sym_name.startswith(prefix) for prefix in LOCAL_PREFIXES):
+            continue
+        # Skip C/C++ keywords
+        if sym_name in CPP_KEYWORDS:
+            continue
+        # Skip symbol labels that look like functions but have no actual function
+        # (e.g., engine_palette.cpp_FUN_00545454 where no function exists at that address)
+        # We already checked func_manager.getFunctionAt above and it returned None,
+        # so if this symbol looks like a function reference, it's invalid
+        if '_FUN_' in sym_name or sym_name.startswith('FUN_'):
+            continue
 
-            # Check if this is a string constant (s_*, STR_*)
-            # String constants are arrays, so the name decays to a pointer - no & needed
-            is_string_constant = sym_name.startswith('s_') or sym_name.startswith('STR_')
+        # Check if this is a string constant (s_*, STR_*)
+        # String constants are arrays, so the name decays to a pointer - no & needed
+        is_string_constant = sym_name.startswith('s_') or sym_name.startswith('STR_')
 
-            # Check if this is an array/member access expression (needs & prefix)
-            # vs a namespace-style name (needs . replaced with _)
-            needs_address_of = '[' in sym_name
-            is_namespace_pattern = '.cpp_' in sym_name or '.c_' in sym_name or \
-                                   sym_name.endswith('.cpp') or sym_name.endswith('.c')
+        # Check if this is an array/member access expression (needs & prefix)
+        # vs a namespace-style name (needs . replaced with _)
+        needs_address_of = '[' in sym_name
+        is_namespace_pattern = '.cpp_' in sym_name or '.c_' in sym_name or \
+                               sym_name.endswith('.cpp') or sym_name.endswith('.c')
 
-            if is_string_constant:
-                # String constants are arrays - name decays to pointer, no & needed
-                # Must sanitize the name to match how it was declared in constants
-                usable_symbol = sanitize_c_identifier(sym_name)
-                break
-            elif needs_address_of or ('.' in sym_name and not is_namespace_pattern):
-                # Array element or member access - use & to take address
-                # Replace namespace dots with _ but keep member access dots
-                c_name = sym_name
-                # Replace .cpp_ and .c_ patterns with _cpp_ and _c_
-                c_name = c_name.replace('.cpp_', '_cpp_').replace('.c_', '_c_')
-                # Check if there's an arithmetic offset (e.g., +1, -2)
-                # If so, we need to cast through char* for valid pointer arithmetic
-                offset_match = re.search(r'([+-]\d+)$', c_name)
-                if offset_match:
-                    base_name = c_name[:offset_match.start()]
-                    offset = offset_match.group(1)
-                    usable_symbol = '(char*)(&%s)%s' % (base_name, offset)
-                else:
-                    usable_symbol = '&' + c_name
-                break
-            elif is_namespace_pattern:
-                # Namespace-style name - replace . with _ (which no keyword holds)
-                usable_symbol = sym_name.replace('.', '_')
-                break
+        if is_string_constant:
+            # String constants are arrays - name decays to pointer, no & needed
+            # Must sanitize the name to match how it was declared in constants
+            usable_symbol = sanitize_c_identifier(sym_name)
+            break
+        if needs_address_of or ('.' in sym_name and not is_namespace_pattern):
+            # Array element or member access - use & to take address
+            # Replace namespace dots with _ but keep member access dots
+            c_name = sym_name
+            # Replace .cpp_ and .c_ patterns with _cpp_ and _c_
+            c_name = c_name.replace('.cpp_', '_cpp_').replace('.c_', '_c_')
+            # Check if there's an arithmetic offset (e.g., +1, -2)
+            # If so, we need to cast through char* for valid pointer arithmetic
+            offset_match = re.search(r'([+-]\d+)$', c_name)
+            if offset_match:
+                base_name = c_name[:offset_match.start()]
+                offset = offset_match.group(1)
+                usable_symbol = '(char*)(&%s)%s' % (base_name, offset)
             else:
-                # Simple identifier (keywords were skipped above) - a global
-                # variable, so take its address
-                usable_symbol = '&' + sym_name
-                break
+                usable_symbol = '&' + c_name
+            break
+        if is_namespace_pattern:
+            # Namespace-style name - replace . with _ (which no keyword holds)
+            usable_symbol = sym_name.replace('.', '_')
+            break
+        # Simple identifier (keywords were skipped above) - a global
+        # variable, so take its address
+        usable_symbol = '&' + sym_name
+        break
 
-    except Exception:
-        pass
 
     return (usable_symbol, comment_symbol)
 
@@ -386,7 +378,7 @@ def format_multidim_array(raw_bytes, type_name, elem_size, elem_type_name=None,
             if '.' not in formatted and 'e' not in formatted.lower():
                 formatted += ".0"
             return formatted
-        elif is_float and len(elem_bytes) == 4:
+        if is_float and len(elem_bytes) == 4:
             float_val = struct.unpack('<f', bytes(elem_bytes))[0]
             special = _special_float(float_val)
             if special:
@@ -396,22 +388,20 @@ def format_multidim_array(raw_bytes, type_name, elem_size, elem_type_name=None,
             if '.' not in formatted and 'e' not in formatted.lower():
                 formatted += ".0"
             return formatted + "f"
-        elif is_pointer:
+        if is_pointer:
             # Pointer type - format as hex address with cast
             int_val = bytes_to_int_le(elem_bytes)
             if int_val == 0:
                 return "nullptr"
-            else:
-                # For char* pointers, try to resolve to string literals
-                if "char" in base_type.lower() and currentProgram:
-                    string_val = resolve_pointer_to_string(currentProgram, int_val, string_map)
-                    if string_val:
-                        return '"%s"' % string_val
-                return "(%s)0x%08X" % (base_type.rstrip('[]0123456789 '), int_val)
-        else:
-            # Integer type
-            int_val = bytes_to_int_le(elem_bytes)
-            return format_signed_int(int_val, elem_size, elem_type_name)
+            # For char* pointers, try to resolve to string literals
+            if "char" in base_type.lower() and currentProgram:
+                string_val = resolve_pointer_to_string(currentProgram, int_val, string_map)
+                if string_val:
+                    return '"%s"' % string_val
+            return "(%s)0x%08X" % (base_type.rstrip('[]0123456789 '), int_val)
+        # Integer type
+        int_val = bytes_to_int_le(elem_bytes)
+        return format_signed_int(int_val, elem_size, elem_type_name)
 
     def format_recursive(data, dimensions, depth=0):
         """Recursively format nested array dimensions."""
@@ -432,29 +422,27 @@ def format_multidim_array(raw_bytes, type_name, elem_size, elem_type_name=None,
                     else:
                         values.append("0")
             return "{" + ", ".join(values) + "}"
-        else:
-            # Recursive case: format sub-arrays
-            outer_count = dimensions[0]
-            inner_dims = dimensions[1:]
-            # Calculate size of each sub-array
-            inner_total = 1
-            for d in inner_dims:
-                inner_total *= d
-            sub_array_size = inner_total * elem_size
+        # Recursive case: format sub-arrays
+        outer_count = dimensions[0]
+        inner_dims = dimensions[1:]
+        # Calculate size of each sub-array
+        inner_total = 1
+        for d in inner_dims:
+            inner_total *= d
+        sub_array_size = inner_total * elem_size
 
-            sub_arrays = []
-            for i in range(outer_count):
-                offset = i * sub_array_size
-                sub_data = data[offset:offset + sub_array_size] if offset < len(data) else []
-                sub_arrays.append(format_recursive(sub_data, inner_dims, depth + 1))
+        sub_arrays = []
+        for i in range(outer_count):
+            offset = i * sub_array_size
+            sub_data = data[offset:offset + sub_array_size] if offset < len(data) else []
+            sub_arrays.append(format_recursive(sub_data, inner_dims, depth + 1))
 
-            # Format with line breaks for readability at outer levels
-            if depth == 0 and len(sub_arrays) > 1:
-                indent = "    "
-                inner = (",\n" + indent).join(sub_arrays)
-                return "{\n" + indent + inner + "\n}"
-            else:
-                return "{" + ", ".join(sub_arrays) + "}"
+        # Format with line breaks for readability at outer levels
+        if depth == 0 and len(sub_arrays) > 1:
+            indent = "    "
+            inner = (",\n" + indent).join(sub_arrays)
+            return "{\n" + indent + inner + "\n}"
+        return "{" + ", ".join(sub_arrays) + "}"
 
     return format_recursive(list(raw_bytes), dims)
 
@@ -488,28 +476,25 @@ def resolve_pointer_to_string(currentProgram, address_int, string_map=None):
         if addr_hex_short in string_map:
             return string_map[addr_hex_short]
 
-    try:
-        addr_factory = currentProgram.getAddressFactory()
-        addr = addr_factory.getDefaultAddressSpace().getAddress(address_int)
+    addr_factory = currentProgram.getAddressFactory()
+    addr = addr_factory.getDefaultAddressSpace().getAddress(address_int)
 
-        # Strategy 2: Ghidra API lookup for defined string data
-        program_listing = currentProgram.getListing()
-        pointed_data = program_listing.getDefinedDataAt(addr)
-        if pointed_data:
-            if is_string_data_type_obj(pointed_data.getDataType()):
-                pointed_value = extract_string_value(pointed_data)
-                if pointed_value:
-                    safe_str = get_safe_str(pointed_value)
-                    return escape_c_string(safe_str)
+    # Strategy 2: Ghidra API lookup for defined string data
+    program_listing = currentProgram.getListing()
+    pointed_data = program_listing.getDefinedDataAt(addr)
+    if pointed_data:
+        if is_string_data_type_obj(pointed_data.getDataType()):
+            pointed_value = extract_string_value(pointed_data)
+            if pointed_value:
+                safe_str = get_safe_str(pointed_value)
+                return escape_c_string(safe_str)
 
-        # Strategy 3: a whole NUL-terminated string in memory; part of one
-        # (memory ends, or no NUL in reach) is no string at all
-        string_val = _memory_c_string(currentProgram, address_int)
-        if string_val:
-            return escape_c_string(string_val)
+    # Strategy 3: a whole NUL-terminated string in memory; part of one
+    # (memory ends, or no NUL in reach) is no string at all
+    string_val = _memory_c_string(currentProgram, address_int)
+    if string_val:
+        return escape_c_string(string_val)
 
-    except Exception:
-        pass
 
     return None
 
@@ -646,13 +631,13 @@ def format_guid_initializer(raw_bytes):
     if len(raw_bytes) != 16:
         return None
 
-    # Data1: DWORD (little-endian)
+    # Data1, a little-endian DWORD
     data1 = raw_bytes[0] | (raw_bytes[1] << 8) | (raw_bytes[2] << 16) | (raw_bytes[3] << 24)
-    # Data2: WORD (little-endian)
+    # Data2, a little-endian WORD
     data2 = raw_bytes[4] | (raw_bytes[5] << 8)
-    # Data3: WORD (little-endian)
+    # Data3, a little-endian WORD
     data3 = raw_bytes[6] | (raw_bytes[7] << 8)
-    # Data4: BYTE[8]
+    # Data4, eight bytes
     data4 = raw_bytes[8:16]
 
     data4_str = ", ".join("0x%02X" % b for b in data4)
@@ -825,8 +810,10 @@ def _pointer_values(currentProgram, raw_bytes, element_type):
 
 
 def _array_element_type(array_type):
-    """What an array's dimensions hold: int[2][3] -> int, CFoo*[4] -> CFoo* (not CFoo)."""
-    elem_type = array_type.getDataType()
+    """What an array's dimensions hold: int[2][3] -> int, CFoo*[4] -> CFoo* (not CFoo).
+
+    A type that is no array is its own element."""
+    elem_type = array_type
     while "Array" in elem_type.__class__.__name__:
         elem_type = elem_type.getDataType()
     return elem_type
@@ -845,319 +832,316 @@ def format_struct_initializer(data_type, raw_bytes, currentProgram=None, use_des
     Returns:
         A C initializer string like "{.field1 = 0x03, .field2 = 0x30}" or None if can't introspect
     """
-    try:
-        # Check if this is actually a Structure type (not a Union)
-        if not hasattr(data_type, 'getComponents'):
-            return None
-        if "Union" in data_type.__class__.__name__:
-            # For unions, initialize via the first member only (C union initializer rule)
-            components = data_type.getComponents()
-            if components:
-                first_comp = components[0]
-                first_comp_size = first_comp.getLength()
-                # Pad or truncate raw bytes to match first component's size
-                if len(raw_bytes) >= first_comp_size:
-                    init_bytes = raw_bytes[:first_comp_size]
-                else:
-                    init_bytes = raw_bytes + [0] * (first_comp_size - len(raw_bytes))
-                int_val = bytes_to_int_le(init_bytes)
-                hex_str = format_int_by_size(int_val, first_comp_size)
-                if first_comp_size == 8:
-                    hex_str += "ULL"
-                return "{%s}" % hex_str
-            return None
-
-        # For variable-length structs, we'll still initialize the defined fields
-        # The trailing data beyond the struct definition will be noted in a comment
-        struct_length = data_type.getLength()
-        is_variable_length = struct_length > 0 and len(raw_bytes) > struct_length
-        trailing_bytes = len(raw_bytes) - struct_length if is_variable_length else 0
-
-        components = data_type.getComponents()
-        if not components:
-            return None
-
-        # WatcomTypeInfo.instance_size bakes a 32-bit object size but is used as
-        # an array stride at runtime; emit (int)sizeof(T) so it's correct on a
-        # 64-bit build. Resolve the type once here; None -> keep literal + FIXME.
-        is_watcom_typeinfo = data_type.getName() == "WatcomTypeInfo"
-        watcom_sizeof_type = (
-            watcom_typeinfo_sizeof_type(data_type, raw_bytes, currentProgram)
-            if is_watcom_typeinfo else None)
-
-        # Check for overlapping fields (indicates union-like structure) - skip these
-        offsets_seen = set()
-        for comp in components:
-            offset = comp.getOffset()
-            if offset in offsets_seen:
-                # Overlapping fields - this is union-like, can't format properly
-                return None
-            offsets_seen.add(offset)
-
-        field_values = []  # List of tuples: (field_name, value_string)
-        for comp in components:
-            offset = comp.getOffset()
-            length = comp.getLength()
-            comp_type = comp.getDataType()
-            comp_type_name = comp_type.getName() if comp_type else ""
-
-            # Get field name for designated initializers: Ghidra's, or a
-            # placeholder by offset for an unnamed field or one no C name fits
-            field_name = None
-            if use_designated:
-                field_name = comp.getFieldName()
-                if not field_name or not field_name.replace('_', '').isalnum():
-                    field_name = "field_0x%X" % offset
-
-            # Extract bytes for this field
-            if offset + length > len(raw_bytes):
-                # Not enough bytes, use 0
-                field_bytes = [0] * length
-            else:
-                field_bytes = raw_bytes[offset:offset + length]
-
-            # Check if this field is a pointer type
-            is_pointer = (comp_type and "Pointer" in comp_type.__class__.__name__) or \
-                         '*' in comp_type_name or \
-                         comp_type_name.lower() in ('pointer', 'void*', 'char*')
-
-            # Check if this field is a wide char array (WCHAR or wchar_t) or unicode string
-            # Need to check both array type name AND drill down to element type
-            # Also handle Ghidra's "unicode" type which may not be an Array class
-            is_array = "Array" in comp_type.__class__.__name__
-            # An array's element: what its dimensions hold, a pointer staying a
-            # pointer (an array of CFoo* is pointers, not CFoo structs)
-            elem_type = _array_element_type(comp_type) if is_array else None
-            is_pointer_array = is_array and "Pointer" in elem_type.__class__.__name__
-
-            # A unicode string type (not necessarily an array) of whole characters
-            is_wchar_array = 'unicode' in comp_type_name.lower() and length >= 2 and length % 2 == 0
-
-            if not is_wchar_array and is_array and not is_pointer_array:
-                # The array's own name, then its element's: wchar_t, WCHAR, wchar16, unicode
-                elem_name = elem_type.getName()
-                for name_to_check in (comp_type_name, comp_type.getDisplayName(),
-                                      elem_name, elem_type.getDisplayName()):
-                    name_lower = name_to_check.lower()
-                    if 'wchar' in name_lower or 'unicode' in name_lower:
-                        is_wchar_array = True
-                        break
-                # Also 2-byte types like ushort/word/short that might be WCHAR
-                if (not is_wchar_array and elem_type.getLength() == 2 and
-                        elem_name.lower() in ('ushort', 'word', 'short', 'undefined2')):
-                    is_wchar_array = True
-
-            # Check if this field is a char array (string) - but NOT wchar
-            is_char_array = (is_array and not is_pointer_array and 'char' in comp_type_name.lower()
-                             and not is_wchar_array)
-            # Detect if it's an unsigned char array (uchar, unsigned char, uint8_t, byte, etc.)
-            is_unsigned_char_array = (is_char_array and
-                                     ('uchar' in comp_type_name.lower() or
-                                      'unsigned' in comp_type_name.lower() or
-                                      'uint8' in comp_type_name.lower() or
-                                      'byte' in comp_type_name.lower()))
-
-            # Check if this field is a nested struct (but NOT a union - unions need different handling)
-            # Unions in Ghidra have class name containing "Union"
-            is_union = "Union" in comp_type.__class__.__name__
-            is_nested_struct = (hasattr(comp_type, 'getComponents') and
-                                not is_char_array and not is_pointer and not is_union)
-
-            # Check if this field is an array (primitive or struct)
-            is_primitive_array = False
-            is_struct_array = False
-            array_elem_size = 0
-            primitive_elem_signed = True
-            if is_array and not is_char_array and not is_pointer_array:
-                elem_name = elem_type.getName().lower()
-                array_elem_size = elem_type.getLength()
-                # Check for int/short/long array types
-                if elem_name in ('int', 'uint', 'long', 'ulong', 'dword', 'short', 'ushort', 'word'):
-                    is_primitive_array = True
-                    primitive_elem_signed = 'u' not in elem_name and elem_name not in ('dword', 'word')
-                # Check for struct array types
-                elif hasattr(elem_type, 'getComponents') and "Union" not in elem_type.__class__.__name__:
-                    is_struct_array = True
-
-            # Check if this field is a float or double
-            comp_type_lower = comp_type_name.lower()
-            is_float = (length == 4 and comp_type_lower in ('float', 'd3dvalue'))
-            is_double = (length == 8 and comp_type_lower in ('double', 'float10'))
-
-            # The actual pointer type for casting (void* as fallback)
-            pointer_cast_type = "void*"
-            if is_pointer and '*' in comp_type.getDisplayName():
-                pointer_cast_type = comp_type.getDisplayName()
-
-            # Helper to append field with optional name
-            def append_field(value):
-                field_values.append((field_name, value))
-
-            # WatcomTypeInfo.instance_size: emit an arch-portable sizeof() (see
-            # watcom_typeinfo_sizeof_type). Unresolved -> literal + loud FIXME.
-            if is_watcom_typeinfo and field_name == "instance_size":
-                if watcom_sizeof_type is not None:
-                    append_field("(int)sizeof(%s)" % watcom_sizeof_type)
-                else:
-                    lit = format_signed_int(bytes_to_int_le(field_bytes), length, comp_type_name)
-                    append_field("%s /* FIXME(64bit): unresolved WatcomTypeInfo type, 32-bit-only size */" % lit)
-                continue
-
-            # Handle different field types
-            if is_wchar_array:
-                # Format WCHAR/wchar_t array as array of WORD values
-                # Each WCHAR is 2 bytes (little-endian)
-                word_values = ["0x%04X" % (field_bytes[i] | (field_bytes[i + 1] << 8))
-                               for i in range(0, len(field_bytes), 2)]
-                append_field("{%s}" % ", ".join(word_values))
-            elif is_pointer_array:
-                # One pointer per element: nullptr, the symbol it points at, or its address
-                append_field("{%s}" % ", ".join(
-                    _pointer_values(currentProgram, field_bytes, elem_type.getDisplayName())))
-            elif is_unsigned_char_array:
-                # Unsigned char array - always use hex values (0x00-0xFF), never string literals
-                byte_vals = ["0x%02X" % b for b in field_bytes]
-                append_field("{%s}" % ", ".join(byte_vals))
-            elif is_char_array:
-                # Signed char array - try string literal first
-                string_val = format_char_bytes_as_string(field_bytes)
-                if string_val:
-                    append_field(string_val)
-                else:
-                    # Fallback: convert values > 127 to signed to avoid narrowing
-                    byte_vals = []
-                    for b in field_bytes:
-                        if b > 127:
-                            byte_vals.append(str(b - 256))  # Convert to signed char equivalent
-                        else:
-                            byte_vals.append("0x%02X" % b)
-                    append_field("{%s}" % ", ".join(byte_vals))
-            elif is_nested_struct:
-                # Recursively format nested struct with increased indentation
-                nested_init = format_struct_initializer(comp_type, field_bytes, currentProgram, use_designated, indent_level + 1)
-                if nested_init:
-                    append_field(nested_init)
-                else:
-                    # Fallback to byte array
-                    byte_vals = ["0x%02X" % b for b in field_bytes]
-                    append_field("{%s}" % ", ".join(byte_vals))
-            elif is_primitive_array:
-                # Format primitive array (int[4], short[8], etc.) as proper array;
-                # a field's bytes are whole elements
-                elem_values = []
-                for i in range(0, len(field_bytes), array_elem_size):
-                    elem_val = bytes_to_int_le(field_bytes[i:i + array_elem_size])
-                    if primitive_elem_signed:
-                        elem_values.append(format_signed_int(elem_val, array_elem_size, "int"))
-                    else:
-                        elem_values.append(format_int_by_size(elem_val, array_elem_size))
-                append_field("{%s}" % ", ".join(elem_values))
-            elif is_struct_array:
-                # Format struct array (SMRGLVertex[4], etc.) by recursively formatting each element
-                struct_values = []
-                for i in range(0, len(field_bytes), array_elem_size):
-                    elem_bytes = field_bytes[i:i + array_elem_size]
-                    struct_init = format_struct_initializer(elem_type, elem_bytes, currentProgram, use_designated, indent_level + 1)
-                    if struct_init:
-                        struct_values.append(struct_init)
-                    else:
-                        # Fallback to byte array for this element
-                        byte_vals = ["0x%02X" % b for b in elem_bytes]
-                        struct_values.append("{%s}" % ", ".join(byte_vals))
-                append_field("{%s}" % ", ".join(struct_values))
-            elif is_float:
-                # Convert bytes to float literal
-                float_val = struct.unpack('<f', bytes(field_bytes))[0]
-                if math.isinf(float_val):
-                    formatted = "INFINITY" if float_val > 0 else "(-INFINITY)"
-                elif math.isnan(float_val):
-                    # The NAN macro is always canonical 0x7fc00000, so a
-                    # non-canonical NaN would silently lose its exact bits
-                    # (e.g. a 0xFFFFFFFF sentinel that code compares as an
-                    # integer). Struct initializers land in C++ globals, where
-                    # __BITCAST_FLOAT (a memcpy call) is a valid dynamic
-                    # initializer. Keep NAN for the canonical pattern to avoid
-                    # churn; emit exact bits otherwise.
-                    bits = struct.unpack('<I', bytes(field_bytes))[0]
-                    formatted = "NAN" if bits == 0x7fc00000 else "__BITCAST_FLOAT(0x%08Xu)" % bits
-                else:
-                    formatted = "%.8g" % float_val
-                    if '.' not in formatted and 'e' not in formatted and 'E' not in formatted:
-                        formatted += ".0"
-                    formatted += "f"
-                append_field(formatted)
-            elif is_double:
-                # Convert bytes to double literal
-                double_val = struct.unpack('<d', bytes(field_bytes))[0]
-                if math.isinf(double_val):
-                    formatted = "INFINITY" if double_val > 0 else "(-INFINITY)"
-                elif math.isnan(double_val):
-                    # See the float case above: preserve non-canonical NaN bits
-                    # via __BITCAST_DOUBLE (valid in C++ globals); keep NAN for
-                    # the canonical 0x7ff8000000000000 pattern.
-                    bits = struct.unpack('<Q', bytes(field_bytes))[0]
-                    formatted = "NAN" if bits == 0x7ff8000000000000 else "__BITCAST_DOUBLE(0x%016XULL)" % bits
-                else:
-                    formatted = "%.17g" % double_val
-                append_field(formatted)
-            elif length <= 8:
-                val = bytes_to_int_le(field_bytes)
-                if is_pointer:
-                    # For pointer fields, use nullptr for 0 or try to resolve symbol
-                    if val == 0:
-                        append_field("nullptr")
-                    else:
-                        # Try to resolve pointer to a symbol (function or global)
-                        usable_sym = None
-                        if currentProgram:
-                            usable_sym, _ = resolve_pointer_to_symbol(currentProgram, val)
-                        if usable_sym:
-                            append_field("(%s)%s" % (pointer_cast_type, usable_sym))
-                        else:
-                            append_field("(%s)%s" % (pointer_cast_type, format_int_by_size(val, length)))
-                else:
-                    # Use signed-aware formatting to avoid narrowing conversion errors
-                    append_field(format_signed_int(val, length, comp_type_name))
-            else:
-                # For other large fields, output as byte array
-                byte_vals = ["0x%02X" % b for b in field_bytes]
-                append_field("{%s}" % ", ".join(byte_vals))
-
-        # Format the final initializer string
-        # Use multi-line format if we have 3+ fields or any nested structs
-        has_nested = any('{' in value for _, value in field_values)
-        use_multiline = len(field_values) >= 3 or has_nested
-
-        # Calculate indentation strings
-        indent = "    " * indent_level
-        prev_indent = "    " * (indent_level - 1) if indent_level > 0 else ""
-
-        # Use designated initializers (all fields now have names - either from Ghidra or generated)
-        if use_designated:
-            # Use designated initializer syntax: {.field1 = val1, .field2 = val2}
-            formatted_fields = []
-            for name, value in field_values:
-                formatted_fields.append(".%s = %s" % (name, value))
-
-            if use_multiline:
-                result = "{\n" + indent + (",\n" + indent).join(formatted_fields) + "\n" + prev_indent + "}"
-            else:
-                result = "{" + ", ".join(formatted_fields) + "}"
-        else:
-            # Use positional syntax: {val1, val2}
-            values = [value for _, value in field_values]
-            if use_multiline:
-                result = "{\n" + indent + (",\n" + indent).join(values) + "\n" + prev_indent + "}"
-            else:
-                result = "{" + ", ".join(values) + "}"
-
-        # Add comment for variable-length structs
-        if is_variable_length and trailing_bytes > 0:
-            result += " /* +%d trailing bytes */" % trailing_bytes
-
-        return result
-    except Exception:
+    # Check if this is actually a Structure type (not a Union)
+    if not hasattr(data_type, 'getComponents'):
         return None
+    if "Union" in data_type.__class__.__name__:
+        # For unions, initialize via the first member only (C union initializer rule)
+        components = data_type.getComponents()
+        if components:
+            first_comp = components[0]
+            first_comp_size = first_comp.getLength()
+            # Pad or truncate raw bytes to match first component's size
+            if len(raw_bytes) >= first_comp_size:
+                init_bytes = raw_bytes[:first_comp_size]
+            else:
+                init_bytes = raw_bytes + [0] * (first_comp_size - len(raw_bytes))
+            int_val = bytes_to_int_le(init_bytes)
+            hex_str = format_int_by_size(int_val, first_comp_size)
+            if first_comp_size == 8:
+                hex_str += "ULL"
+            return "{%s}" % hex_str
+        return None
+
+    # For variable-length structs, we'll still initialize the defined fields
+    # The trailing data beyond the struct definition will be noted in a comment
+    struct_length = data_type.getLength()
+    is_variable_length = 0 < struct_length < len(raw_bytes)
+    trailing_bytes = len(raw_bytes) - struct_length if is_variable_length else 0
+
+    components = data_type.getComponents()
+    if not components:
+        return None
+
+    # WatcomTypeInfo.instance_size bakes a 32-bit object size but is used as
+    # an array stride at runtime; emit (int)sizeof(T) so it's correct on a
+    # 64-bit build. Resolve the type once here; None -> keep literal + FIXME.
+    is_watcom_typeinfo = data_type.getName() == "WatcomTypeInfo"
+    watcom_sizeof_type = (
+        watcom_typeinfo_sizeof_type(data_type, raw_bytes, currentProgram)
+        if is_watcom_typeinfo else None)
+
+    # Check for overlapping fields (indicates union-like structure) - skip these
+    offsets_seen = set()
+    for comp in components:
+        offset = comp.getOffset()
+        if offset in offsets_seen:
+            # Overlapping fields - this is union-like, can't format properly
+            return None
+        offsets_seen.add(offset)
+
+    field_values = []  # List of tuples: (field_name, value_string)
+    for comp in components:
+        offset = comp.getOffset()
+        length = comp.getLength()
+        comp_type = comp.getDataType()
+        comp_type_name = comp_type.getName() if comp_type else ""
+
+        # Get field name for designated initializers: Ghidra's, or a
+        # placeholder by offset for an unnamed field or one no C name fits
+        field_name = None
+        if use_designated:
+            field_name = comp.getFieldName()
+            if not field_name or not field_name.replace('_', '').isalnum():
+                field_name = "field_0x%X" % offset
+
+        # Extract bytes for this field
+        if offset + length > len(raw_bytes):
+            # Not enough bytes, use 0
+            field_bytes = [0] * length
+        else:
+            field_bytes = raw_bytes[offset:offset + length]
+
+        # Check if this field is a pointer type
+        is_pointer = (comp_type and "Pointer" in comp_type.__class__.__name__) or \
+                     '*' in comp_type_name or \
+                     comp_type_name.lower() in ('pointer', 'void*', 'char*')
+
+        # Check if this field is a wide char array (WCHAR or wchar_t) or unicode string
+        # Need to check both array type name AND drill down to element type
+        # Also handle Ghidra's "unicode" type which may not be an Array class
+        is_array = "Array" in comp_type.__class__.__name__
+        # An array's element: what its dimensions hold, a pointer staying a
+        # pointer (an array of CFoo* is pointers, not CFoo structs)
+        elem_type = _array_element_type(comp_type)
+        is_pointer_array = is_array and "Pointer" in elem_type.__class__.__name__
+
+        # A unicode string type (not necessarily an array) of whole characters
+        is_wchar_array = 'unicode' in comp_type_name.lower() and length >= 2 and length % 2 == 0
+
+        if not is_wchar_array and is_array and not is_pointer_array:
+            # The array's own name, then its element's: wchar_t, WCHAR, wchar16, unicode
+            elem_name = elem_type.getName()
+            for name_to_check in (comp_type_name, comp_type.getDisplayName(),
+                                  elem_name, elem_type.getDisplayName()):
+                name_lower = name_to_check.lower()
+                if 'wchar' in name_lower or 'unicode' in name_lower:
+                    is_wchar_array = True
+                    break
+            # Also 2-byte types like ushort/word/short that might be WCHAR
+            if (not is_wchar_array and elem_type.getLength() == 2 and
+                    elem_name.lower() in ('ushort', 'word', 'short', 'undefined2')):
+                is_wchar_array = True
+
+        # Check if this field is a char array (string) - but NOT wchar
+        is_char_array = (is_array and not is_pointer_array and 'char' in comp_type_name.lower()
+                         and not is_wchar_array)
+        # Detect if it's an unsigned char array (uchar, unsigned char, uint8_t, byte, etc.)
+        is_unsigned_char_array = (is_char_array and
+                                 ('uchar' in comp_type_name.lower() or
+                                  'unsigned' in comp_type_name.lower() or
+                                  'uint8' in comp_type_name.lower() or
+                                  'byte' in comp_type_name.lower()))
+
+        # Check if this field is a nested struct (but NOT a union - unions need different handling)
+        # Unions in Ghidra have class name containing "Union"
+        is_union = "Union" in comp_type.__class__.__name__
+        is_nested_struct = (hasattr(comp_type, 'getComponents') and
+                            not is_char_array and not is_pointer and not is_union)
+
+        # Check if this field is an array (primitive or struct)
+        is_primitive_array = False
+        is_struct_array = False
+        array_elem_size = 0
+        primitive_elem_signed = True
+        if is_array and not is_char_array and not is_pointer_array:
+            elem_name = elem_type.getName().lower()
+            array_elem_size = elem_type.getLength()
+            # Check for int/short/long array types
+            if elem_name in ('int', 'uint', 'long', 'ulong', 'dword', 'short', 'ushort', 'word'):
+                is_primitive_array = True
+                primitive_elem_signed = 'u' not in elem_name and elem_name not in ('dword', 'word')
+            # Check for struct array types
+            elif hasattr(elem_type, 'getComponents') and "Union" not in elem_type.__class__.__name__:
+                is_struct_array = True
+
+        # Check if this field is a float or double
+        comp_type_lower = comp_type_name.lower()
+        is_float = (length == 4 and comp_type_lower in ('float', 'd3dvalue'))
+        is_double = (length == 8 and comp_type_lower in ('double', 'float10'))
+
+        # The actual pointer type for casting (void* as fallback)
+        pointer_cast_type = "void*"
+        if is_pointer and '*' in comp_type.getDisplayName():
+            pointer_cast_type = comp_type.getDisplayName()
+
+        # Helper to append field with optional name
+        def append_field(value):
+            field_values.append((field_name, value))
+
+        # WatcomTypeInfo.instance_size: emit an arch-portable sizeof() (see
+        # watcom_typeinfo_sizeof_type). Unresolved -> literal + loud FIXME.
+        if is_watcom_typeinfo and field_name == "instance_size":
+            if watcom_sizeof_type is not None:
+                append_field("(int)sizeof(%s)" % watcom_sizeof_type)
+            else:
+                lit = format_signed_int(bytes_to_int_le(field_bytes), length, comp_type_name)
+                append_field("%s /* FIXME(64bit): unresolved WatcomTypeInfo type, 32-bit-only size */" % lit)
+            continue
+
+        # Handle different field types
+        if is_wchar_array:
+            # Format WCHAR/wchar_t array as array of WORD values
+            # Each WCHAR is 2 bytes (little-endian)
+            word_values = ["0x%04X" % (field_bytes[i] | (field_bytes[i + 1] << 8))
+                           for i in range(0, len(field_bytes), 2)]
+            append_field("{%s}" % ", ".join(word_values))
+        elif is_pointer_array:
+            # One pointer per element: nullptr, the symbol it points at, or its address
+            append_field("{%s}" % ", ".join(
+                _pointer_values(currentProgram, field_bytes, elem_type.getDisplayName())))
+        elif is_unsigned_char_array:
+            # Unsigned char array - always use hex values (0x00-0xFF), never string literals
+            byte_vals = ["0x%02X" % b for b in field_bytes]
+            append_field("{%s}" % ", ".join(byte_vals))
+        elif is_char_array:
+            # Signed char array - try string literal first
+            string_val = format_char_bytes_as_string(field_bytes)
+            if string_val:
+                append_field(string_val)
+            else:
+                # Fallback: convert values > 127 to signed to avoid narrowing
+                byte_vals = []
+                for b in field_bytes:
+                    if b > 127:
+                        byte_vals.append(str(b - 256))  # Convert to signed char equivalent
+                    else:
+                        byte_vals.append("0x%02X" % b)
+                append_field("{%s}" % ", ".join(byte_vals))
+        elif is_nested_struct:
+            # Recursively format nested struct with increased indentation
+            nested_init = format_struct_initializer(comp_type, field_bytes, currentProgram, use_designated, indent_level + 1)
+            if nested_init:
+                append_field(nested_init)
+            else:
+                # Fallback to byte array
+                byte_vals = ["0x%02X" % b for b in field_bytes]
+                append_field("{%s}" % ", ".join(byte_vals))
+        elif is_primitive_array:
+            # Format primitive array (int[4], short[8], etc.) as proper array;
+            # a field's bytes are whole elements
+            elem_values = []
+            for i in range(0, len(field_bytes), array_elem_size):
+                elem_val = bytes_to_int_le(field_bytes[i:i + array_elem_size])
+                if primitive_elem_signed:
+                    elem_values.append(format_signed_int(elem_val, array_elem_size, "int"))
+                else:
+                    elem_values.append(format_int_by_size(elem_val, array_elem_size))
+            append_field("{%s}" % ", ".join(elem_values))
+        elif is_struct_array:
+            # Format struct array (SMRGLVertex[4], etc.) by recursively formatting each element
+            struct_values = []
+            for i in range(0, len(field_bytes), array_elem_size):
+                elem_bytes = field_bytes[i:i + array_elem_size]
+                struct_init = format_struct_initializer(elem_type, elem_bytes, currentProgram, use_designated, indent_level + 1)
+                if struct_init:
+                    struct_values.append(struct_init)
+                else:
+                    # Fallback to byte array for this element
+                    byte_vals = ["0x%02X" % b for b in elem_bytes]
+                    struct_values.append("{%s}" % ", ".join(byte_vals))
+            append_field("{%s}" % ", ".join(struct_values))
+        elif is_float:
+            # Convert bytes to float literal
+            float_val = struct.unpack('<f', bytes(field_bytes))[0]
+            if math.isinf(float_val):
+                formatted = "INFINITY" if float_val > 0 else "(-INFINITY)"
+            elif math.isnan(float_val):
+                # The NAN macro is always canonical 0x7fc00000, so a
+                # non-canonical NaN would silently lose its exact bits
+                # (e.g. a 0xFFFFFFFF sentinel that code compares as an
+                # integer). Struct initializers land in C++ globals, where
+                # __BITCAST_FLOAT (a memcpy call) is a valid dynamic
+                # initializer. Keep NAN for the canonical pattern to avoid
+                # churn; emit exact bits otherwise.
+                bits = struct.unpack('<I', bytes(field_bytes))[0]
+                formatted = "NAN" if bits == 0x7fc00000 else "__BITCAST_FLOAT(0x%08Xu)" % bits
+            else:
+                formatted = "%.8g" % float_val
+                if '.' not in formatted and 'e' not in formatted and 'E' not in formatted:
+                    formatted += ".0"
+                formatted += "f"
+            append_field(formatted)
+        elif is_double:
+            # Convert bytes to double literal
+            double_val = struct.unpack('<d', bytes(field_bytes))[0]
+            if math.isinf(double_val):
+                formatted = "INFINITY" if double_val > 0 else "(-INFINITY)"
+            elif math.isnan(double_val):
+                # See the float case above: preserve non-canonical NaN bits
+                # via __BITCAST_DOUBLE (valid in C++ globals); keep NAN for
+                # the canonical 0x7ff8000000000000 pattern.
+                bits = struct.unpack('<Q', bytes(field_bytes))[0]
+                formatted = "NAN" if bits == 0x7ff8000000000000 else "__BITCAST_DOUBLE(0x%016XULL)" % bits
+            else:
+                formatted = "%.17g" % double_val
+            append_field(formatted)
+        elif length <= 8:
+            val = bytes_to_int_le(field_bytes)
+            if is_pointer:
+                # For pointer fields, use nullptr for 0 or try to resolve symbol
+                if val == 0:
+                    append_field("nullptr")
+                else:
+                    # Try to resolve pointer to a symbol (function or global)
+                    usable_sym = None
+                    if currentProgram:
+                        usable_sym, _ = resolve_pointer_to_symbol(currentProgram, val)
+                    if usable_sym:
+                        append_field("(%s)%s" % (pointer_cast_type, usable_sym))
+                    else:
+                        append_field("(%s)%s" % (pointer_cast_type, format_int_by_size(val, length)))
+            else:
+                # Use signed-aware formatting to avoid narrowing conversion errors
+                append_field(format_signed_int(val, length, comp_type_name))
+        else:
+            # For other large fields, output as byte array
+            byte_vals = ["0x%02X" % b for b in field_bytes]
+            append_field("{%s}" % ", ".join(byte_vals))
+
+    # Format the final initializer string
+    # Use multi-line format if we have 3+ fields or any nested structs
+    has_nested = any('{' in value for _, value in field_values)
+    use_multiline = len(field_values) >= 3 or has_nested
+
+    # Calculate indentation strings
+    indent = "    " * indent_level
+    prev_indent = "    " * (indent_level - 1) if indent_level > 0 else ""
+
+    # Use designated initializers (all fields now have names - either from Ghidra or generated)
+    if use_designated:
+        # Use designated initializer syntax: {.field1 = val1, .field2 = val2}
+        formatted_fields = []
+        for name, value in field_values:
+            formatted_fields.append(".%s = %s" % (name, value))
+
+        if use_multiline:
+            result = "{\n" + indent + (",\n" + indent).join(formatted_fields) + "\n" + prev_indent + "}"
+        else:
+            result = "{" + ", ".join(formatted_fields) + "}"
+    else:
+        # Use positional syntax: {val1, val2}
+        values = [value for _, value in field_values]
+        if use_multiline:
+            result = "{\n" + indent + (",\n" + indent).join(values) + "\n" + prev_indent + "}"
+        else:
+            result = "{" + ", ".join(values) + "}"
+
+    # Add comment for variable-length structs
+    if is_variable_length and trailing_bytes > 0:
+        result += " /* +%d trailing bytes */" % trailing_bytes
+
+    return result
 
 
 def format_char_bytes_as_string(field_bytes):
@@ -1235,8 +1219,7 @@ def format_variable_declaration(type_name, var_name):
         base_type = match.group(1).strip()
         array_dims = match.group(2)
         return (base_type, var_name + array_dims)
-    else:
-        return (type_name, var_name)
+    return (type_name, var_name)
 
 
 def extract_globals_and_constants(currentProgram, string_map=None, write_xref_addrs=None):
@@ -1268,9 +1251,7 @@ def extract_globals_and_constants(currentProgram, string_map=None, write_xref_ad
         raw_name = symbol.getName() if symbol else "DAT_%s" % str(addr).replace("0x", "").upper()
         name = sanitize_c_identifier(raw_name)
 
-        if (name.startswith("FUN_") or name.startswith("LAB_") or name.startswith("LOOP_") or
-            name.startswith("IMAGE_") or name.startswith("SWITCH_") or
-            name.startswith("PTR_")):
+        if name.startswith(("FUN_", "LAB_", "LOOP_", "IMAGE_", "SWITCH_", "PTR_")):
             continue
 
         type_name = resolve_data_type_name(currentProgram, data_type)
@@ -1289,26 +1270,24 @@ def extract_globals_and_constants(currentProgram, string_map=None, write_xref_ad
         is_variable_length_type = base_type_for_check in VARIABLE_LENGTH_PE_TYPES
         is_guid_type = base_type_for_check in ('GUID', 'IID', 'CLSID')
 
-        def get_int(val, base=10, default_val=None):
+        def get_int(val, default_val=None):
             # Ghidra's Scalar.toString() returns hex like "-0x1" or "0x5622",
             # which int(s) can't parse without base=0. Fall through to base=0
             # (auto-detect 0x/0b/0o prefixes with optional sign) so negative
             # hex values don't collapse to the ord() fallback below, which
             # silently produced 0x2D (= ord('-')) for every negative int.
             s = str(val)
-            try:
-                return int(s)
-            except Exception:
-                pass
-            try:
-                return int(s, 0)
-            except Exception:
-                return default_val
+            for base in (10, 0):
+                try:
+                    return int(s, base)
+                except ValueError:
+                    pass
+            return default_val
 
         def get_float(val, default_val=None):
             try:
                 return float(str(val))
-            except Exception:
+            except ValueError:
                 return default_val
 
         is_initialized = False
@@ -1328,7 +1307,7 @@ def extract_globals_and_constants(currentProgram, string_map=None, write_xref_ad
                 raw_bytes.append(byte_val)
                 if byte_val != 0:
                     has_nonzero_bytes = True
-        except Exception:
+        except MemoryAccessException:
             # Uninitialized memory (MemoryAccessException): no bytes to go on
             raw_bytes = None
             has_nonzero_bytes = False
@@ -1573,7 +1552,7 @@ def extract_globals_and_constants(currentProgram, string_map=None, write_xref_ad
                 else:
                     # Ghidra might return escape sequences as strings
                     str_val = get_safe_str(ghidra_value)
-                    if str_val == "" or str_val == "\\x00" or str_val == "\x00":
+                    if str_val in ("", "\\x00", "\x00"):
                         initializer_value = "'\\0'"
                     elif str_val.startswith("\\x") and len(str_val) == 4:
                         # Convert \xNN to hex value (\x00 was taken above)
@@ -1613,7 +1592,6 @@ def extract_globals_and_constants(currentProgram, string_map=None, write_xref_ad
                 float_val = get_float(ghidra_value)
                 if float_val is not None:
                     # Handle special float values
-                    import math
                     if math.isinf(float_val):
                         initializer_value = "INFINITY" if float_val > 0 else "(-INFINITY)"
                     elif math.isnan(float_val):
@@ -1632,7 +1610,6 @@ def extract_globals_and_constants(currentProgram, string_map=None, write_xref_ad
                 double_val = get_float(ghidra_value)
                 if double_val is not None:
                     # Handle special double values
-                    import math
                     if math.isinf(double_val):
                         initializer_value = "INFINITY" if double_val > 0 else "(-INFINITY)"
                     elif math.isnan(double_val):
@@ -1663,7 +1640,7 @@ def extract_globals_and_constants(currentProgram, string_map=None, write_xref_ad
                         and 0 not in raw_bytes
                         and len(str_val) >= len(raw_bytes)
                     )
-                    if fills_array_exactly:
+                    if raw_bytes and fills_array_exactly:
                         char_literals = [_format_char_literal(b) for b in raw_bytes]
                         initializer_value = "{ %s }" % ", ".join(char_literals)
                     elif is_wide_string:

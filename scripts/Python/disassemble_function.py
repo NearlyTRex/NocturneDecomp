@@ -87,7 +87,7 @@ def get_address_ranges(name_or_addr, root=ANNOTATIONS_DIR):
     """[(start, end_exclusive)] from the function's .json, or a window at a bare address."""
     json_path = find_json_file(name_or_addr, root)
     if json_path:
-        with open(json_path) as f:
+        with open(json_path, encoding="utf-8") as f:
             meta = json.load(f)
         # address_range may be top-level or under "function"
         addr_range = meta.get("address_range") or meta.get("function", {}).get("address_range")

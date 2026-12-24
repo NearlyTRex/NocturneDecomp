@@ -42,7 +42,7 @@ JSON Format (inside function JSON):
                 ...
             ]
         },
-        ...other function data...
+        (the function's other data)
     }
 
 Fields:
@@ -283,13 +283,13 @@ def transform_crt_functions(code):
 #   _vsprintf(buf, fmt, local_XX);
 #   VA_END_T(local_XX);
 
-# Pattern: local_XX.value[0] = (char * [1])&stack0xXXXXXXXX;
+# local_XX.value[0] = (char * [1])&stack0xXXXXXXXX; is the pattern
 # Also matches: local_XX.value[0] = (char * [1])&format;  (AND ESP variant)
 _VA_START_PATTERN = re.compile(
     r'(\w+)\.value\[0\]\s*=\s*\(char\s*\*\s*\[1\]\)\s*&(?:stack0x[0-9a-fA-F]+|\w+)\s*;'
 )
 
-# Pattern: (va_list_t)&local_XX
+# The pattern (va_list_t)&local_XX
 _VA_LIST_CAST_PATTERN = re.compile(
     r'\(va_list_t\)\s*&(\w+)'
 )
@@ -735,7 +735,7 @@ def _sub_bitcast(code, float_vars):
         args_str = code[open_paren + 1:close_paren_end - 1]
         first_arg = _split_first_arg(args_str)
         helper = _first_arg_bitcast(first_arg, float_vars) if first_arg is not None else None
-        if helper is None:
+        if first_arg is None or helper is None:
             continue  # single-argument SUB, or not a float/double argument
         result.append(code[pos:match.start()])
         # The arguments are rewritten too, for a SUB nested inside this one

@@ -1,6 +1,7 @@
 import os
 import re
 import zlib
+from typing import Any
 
 from ghidra.program.model.data import Array, Enum, FunctionDefinition, Pointer, Structure, TypeDef, Undefined
 from ghidra.util.task import TaskMonitor
@@ -54,7 +55,7 @@ def classify_data_type(data_type):
 
 def describe_type(data_type):
     """Structured form of a parameter or return type."""
-    ref = {"ptr": 0}
+    ref: dict[str, Any] = {"ptr": 0}
     while data_type is not None:
         if isinstance(data_type, Pointer):
             ref["ptr"] += 1
@@ -108,7 +109,9 @@ def export_recreation_types(currentProgram):
             continue
         name = str(dt.getName())
         entry = {"name": name, "kind": kind, "size": dt.getLength()}
-        if kind in ("class", "struct") and isinstance(dt, Structure) and name.endswith("_vtable"):
+        if kind == "enum" and isinstance(dt, Enum):
+            entry["values"] = [{"name": str(n), "value": int(dt.getValue(n))} for n in dt.getNames()]
+        elif kind in ("class", "struct") and isinstance(dt, Structure) and name.endswith("_vtable"):
             # <Class>_vtable holds the slots the class introduces, named; offsets
             # are relative to where the class's part of the table begins.
             entry["vtable_slots"] = [{"offset": c.getOffset(), "name": str(c.getFieldName())}
@@ -118,8 +121,6 @@ def export_recreation_types(currentProgram):
             rtti_file = class_files.get(name)
             if rtti_file:
                 entry["rtti_file"] = rtti_file.replace("..\\", "").replace("\\", "/")
-        elif kind == "enum" and isinstance(dt, Enum):
-            entry["values"] = [{"name": str(n), "value": int(dt.getValue(n))} for n in dt.getNames()]
         elif kind == "funcdef" and isinstance(dt, FunctionDefinition):
             entry["ret"] = describe_type(dt.getReturnType())
             entry["params"] = describe_parameters(dt.getArguments())

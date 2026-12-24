@@ -19,7 +19,7 @@ def load_struct_definitions(data_types_path):
     Returns:
         List of struct dicts from the 'structs' key
     """
-    with open(data_types_path, 'r') as f:
+    with open(data_types_path, 'r', encoding='utf-8') as f:
         data = json.load(f)
     return data.get('structs', [])
 
@@ -141,7 +141,7 @@ def _collect_file_text(directories, extensions):
             for fname in files:
                 if fname.endswith(extensions):
                     filepath = os.path.join(root, fname)
-                    with open(filepath, 'r') as f:
+                    with open(filepath, 'r', encoding='utf-8') as f:
                         all_text.append(f.read())
     return '\n'.join(all_text)
 
@@ -320,6 +320,6 @@ def generate_struct_report(data_types_path, src_dir, output_path):
 
     report_text = '\n'.join(lines)
     report_file = os.path.join(output_path, 'struct_quality.txt')
-    with open(report_file, 'w') as f:
+    with open(report_file, 'w', encoding='utf-8') as f:
         f.write(report_text)
     log_info("Wrote struct quality report to %s" % report_file)

@@ -371,8 +371,7 @@ def rank(ctx, xs, ys):
         top = table[(x, cands[0])][0]
         second = table[(x, cands[1])][0] if len(cands) > 1 else 0.0
         column = [table[(other, cands[0])][0] for other in xs]
-        mutual = top > 0 and top > second and column.count(max(column)) == 1 \
-            and max(column) == top
+        mutual = 0 < top == max(column) and top > second and column.count(top) == 1
         out.append({"a": x,
                     "candidates": [{"b": y, "score": table[(x, y)][0],
                                     "features": table[(x, y)][1]} for y in cands],

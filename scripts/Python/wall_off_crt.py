@@ -132,7 +132,7 @@ def main(argv=None):
                     help="ignore mapping pairs below this confidence")
     args = ap.parse_args(argv)
 
-    with open(args.mapping) as fh:
+    with open(args.mapping, encoding="utf-8") as fh:
         mapping = json.load(fh)
     if args.min_confidence:
         mapping["pairs"] = [p for p in mapping["pairs"]
@@ -207,7 +207,7 @@ def main(argv=None):
                 for a in sorted(boundary)],
             "crt_interior": sorted(a for a in crt if a not in boundary),
         }
-        with open(args.out, "w") as fh:
+        with open(args.out, "w", encoding="utf-8") as fh:
             json.dump(payload, fh, indent=1)
         print(f"\nwrote {args.out}")
 

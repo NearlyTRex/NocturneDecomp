@@ -266,7 +266,7 @@ def test_dynamic_storage_functions_leave_their_storage_to_the_convention(tmp_pat
     (update, params), = function.replaced
     assert update is UpdateType.DYNAMIC_STORAGE_ALL_PARAMS
     assert params[0].getVariableStorage() is VariableStorage.UNASSIGNED_STORAGE
-    assert (function.getReturn(), function.hasCustomVariableStorage()) == (None, False)
+    assert (function.getReturn().getVariableStorage().kind, function.hasCustomVariableStorage()) == ("unassigned", False)
     assert disassembled == []
 
 

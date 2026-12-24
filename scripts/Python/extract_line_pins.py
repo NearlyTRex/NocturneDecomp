@@ -342,7 +342,7 @@ def main(argv=None):
             "pins": sorted(all_pins, key=lambda p: (p["file"], p["line"], p["va"])),
             "stats": stats,
         }
-        with open(args.out, "w") as fh:
+        with open(args.out, "w", encoding="utf-8") as fh:
             json.dump(payload, fh, indent=1)
         print(f"wrote {args.out}", file=sys.stderr)
 

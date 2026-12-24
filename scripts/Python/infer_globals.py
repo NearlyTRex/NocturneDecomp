@@ -71,9 +71,10 @@ from collections import Counter, defaultdict
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sibling_match as sm  # noqa: E402
-
 from capstone import CS_ARCH_X86, CS_MODE_32, Cs  # noqa: E402
 from capstone.x86 import X86_OP_IMM, X86_OP_MEM, X86_OP_REG  # noqa: E402
+import command_line
+from ghidra_session import java_error
 
 # Blocks that hold no program globals: the PE header, the import table, the
 # relocations themselves and the resources.
@@ -158,7 +159,7 @@ def parse_range(text):
 def load_blocks(program):
     """[(start, end_exclusive, name, initialized)] of the program's data blocks."""
     path = os.path.join(sm.ANNOTATIONS, program, "memory_layout", "memory_layout.json")
-    with open(path) as fh:
+    with open(path, encoding="utf-8") as fh:
         overview = json.load(fh)["analysis"]["overview"]
     out = []
     for b in overview:
@@ -209,7 +210,7 @@ def load_type_sizes(program):
     path = os.path.join(sm.ANNOTATIONS, program, "data_types", "data_types.json")
     sizes, bases = {}, {}
     try:
-        with open(path) as fh:
+        with open(path, encoding="utf-8") as fh:
             doc = json.load(fh)
     except OSError:
         return sizes, bases
@@ -235,7 +236,7 @@ class Program:
         self._defined_starts = [d[0] for d in self.defined]
         self.labels = load_labels(name)
         self.type_sizes, self.typedef_bases = load_type_sizes(name)
-        self.borrowed = None      # a program whose types size the ones this one lacks
+        self.borrowed: Program | None = None      # a program whose types size the ones this one lacks
         self.functions = {int(f["addr"], 16): f for f in self.image.functions if "addr" in f}
         self.code = [(s.va, s.va + max(s.vsize, s.raw_size)) for s in self.image.sections if s.executable]
 
@@ -661,7 +662,7 @@ def reference_shapes(scanner, objects):
 def sibling_evidence(target, reference, mapping_path, min_confidence=0.9):
     """(evidence on the target's globals from aligned bodies of mapped functions,
     the reference objects' access shapes)."""
-    with open(mapping_path) as fh:
+    with open(mapping_path, encoding="utf-8") as fh:
         pairs = json.load(fh).get("pairs") or []
     ts, rs = Scanner(target), Scanner(reference)
     objects = ReferenceObjects(reference)
@@ -704,7 +705,7 @@ class Candidate:
     def __init__(self, start, type, count, size, confidence, sources, note=None):
         self.start, self.type, self.count, self.size = start, type, count, size
         self.confidence, self.sources, self.note = confidence, sources, note
-        self.bounded = None
+        self.bounded: str | None = None
         self.text = None          # a string's text, for its label
 
     @property
@@ -1094,8 +1095,8 @@ class Inferrer:
         indexed = [(a, Counter(e.scale for e in self.by_addr[a] if e.source == "indexed"))
                    for a in self.sorted_keys if any(e.source == "indexed" for e in self.by_addr[a])]
         bases, group = [], []
-        for a, scales in indexed + [(None, None)]:
-            scale = scales.most_common(1)[0][0] if scales else None
+        for a, scales in [*indexed, (None, None)]:
+            scale = scales.most_common(1)[0][0] if scales else 0
             if group and (a is None or scale != group[-1][2] or a - group[-1][0] > 2 * scale):
                 anchored = [g for g in group if any(e.source not in ("indexed", "end")
                                                     for e in self.by_addr[g[0]])]
@@ -1186,15 +1187,14 @@ def check_no_overlaps(program, candidates):
 
     Ghidra refuses data over defined data, so an overlapping plan could not be
     applied as written; this is the guarantee, not a hope."""
-    last_end, last = None, None
+    last = None
     for c in sorted(candidates, key=lambda c: c.start):
-        if last_end is not None and c.start < last_end:
+        if last is not None and c.start < last.end:
             raise ValueError("candidates overlap: %08x and %08x" % (last.start, c.start))
-        d = program.defined_at(c.start)
         nd = program.next_defined(c.start)
-        if d is not None or (nd is not None and nd < c.end):
+        if program.defined_at(c.start) is not None or (nd is not None and nd < c.end):
             raise ValueError("candidate %08x overlaps an existing definition" % c.start)
-        last_end, last = c.end, c
+        last = c
 
 
 def contradicted_definitions(program, conflicts):
@@ -1349,9 +1349,9 @@ def write_outputs(doc, program_name, out_dir=None):
     os.makedirs(out_dir, exist_ok=True)
     jpath = os.path.join(out_dir, "inferred_globals.json")
     tpath = os.path.join(out_dir, "inferred_globals.txt")
-    with open(jpath, "w") as fh:
+    with open(jpath, "w", encoding="utf-8") as fh:
         json.dump(doc, fh, indent=1)
-    with open(tpath, "w") as fh:
+    with open(tpath, "w", encoding="utf-8") as fh:
         fh.write(render(doc))
     return jpath, tpath
 
@@ -1507,8 +1507,8 @@ def apply_plan(project_dir, project_name, program_name, doc, min_confidence="med
                     try:
                         data = DataUtilities.createData(p, addr, dt, size, False,
                                                         DataUtilities.ClearDataMode.CLEAR_ALL_UNDEFINED_CONFLICT_DATA)
-                    except Exception as exc:  # anything Ghidra still refuses is reported, not fatal
-                        rows.append((c["start"], shape, "refused: %s" % str(exc).split(":")[-1].strip()))
+                    except java_error() as exc:  # anything Ghidra still refuses is reported, not fatal
+                        rows.append((c["start"], shape, "refused: %s" % str(exc).rsplit(":", maxsplit=1)[-1].strip()))
                         continue
                     # Shift+L / Shift+K naming; an existing user label is kept
                     labelled = create_label_for_data(p, data, global_ns)
@@ -1524,7 +1524,7 @@ def apply_plan(project_dir, project_name, program_name, doc, min_confidence="med
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap = argparse.ArgumentParser(description=command_line.summary(__doc__, "\n\n"))
     ap.add_argument("--program", required=True)
     ap.add_argument("--reference", help="program whose defined globals carry over through the "
                                         "sibling mapping (e.g. nocedit.exe)")
@@ -1543,14 +1543,14 @@ def main(argv=None):
     args = ap.parse_args(argv)
 
     doc = plan(args.program, args.reference, args.mapping)
-    jpath, tpath = write_outputs(doc, args.program, args.out_dir)
+    _jpath, tpath = write_outputs(doc, args.program, args.out_dir)
     print("%s: %d candidates, %d conflicts -> %s" % (args.program, len(doc["candidates"]),
                                                     len(doc["conflicts"]), tpath))
     if args.project:
         rows = apply_plan(args.project, args.project_name, args.program, doc, args.min_confidence,
                           args.apply, args.replace_strings, args.replace_auto)
         path = os.path.join(os.path.dirname(tpath), "inferred_globals_apply.txt")
-        with open(path, "w") as fh:
+        with open(path, "w", encoding="utf-8") as fh:
             fh.writelines("%s %-32s %s\n" % row for row in rows)
         outcomes = Counter(re.sub(r" at \S+$", "", r[2]) for r in rows)
         for k, v in sorted(outcomes.items()):

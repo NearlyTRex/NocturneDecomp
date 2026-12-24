@@ -1,6 +1,9 @@
 # Imports
 import os
 
+# Third-party imports
+import pytest
+
 # Local imports
 from ghidra_annotations.annotations.pseudocode import cleanup
 
@@ -44,19 +47,20 @@ def test_nothing_to_delete_without_a_pseudocode_directory(tmp_path, monkeypatch)
     assert logged == ["No pseudocode directory found - nothing to delete"]
 
 
-def test_a_file_or_directory_that_cannot_go_is_logged_and_skipped(tmp_path, monkeypatch):
-    logged = []
-    monkeypatch.setattr(cleanup, "log_info", logged.append)
+def test_a_file_that_cannot_go_is_an_error_and_a_directory_is_kept(tmp_path, monkeypatch):
     make(tmp_path / "pseudocode", "src/a.cpp")
     (tmp_path / "pseudocode" / "gone").mkdir()
 
     def refuse(path):
         raise OSError("busy")
-    monkeypatch.setattr(os, "remove", refuse)
-    monkeypatch.setattr(os, "rmdir", refuse)
-    cleanup.delete_pseudocode(None, str(tmp_path))
-    assert "Failed to delete file a.cpp: busy" in logged and logged[-1] == "Deleted 0 files"
+    with monkeypatch.context() as patched:
+        patched.setattr(os, "rmdir", refuse)
+        cleanup.delete_pseudocode(None, str(tmp_path))
     assert (tmp_path / "pseudocode" / "gone").is_dir()
+    make(tmp_path / "pseudocode", "src/a.cpp")
+    monkeypatch.setattr(os, "remove", refuse)
+    with pytest.raises(OSError, match = "busy"):
+        cleanup.delete_pseudocode(None, str(tmp_path))
 
 
 def test_an_unreadable_extensionless_file_is_not_ours(tmp_path):

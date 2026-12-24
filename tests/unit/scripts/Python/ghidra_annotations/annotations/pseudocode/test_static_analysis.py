@@ -215,7 +215,7 @@ def test_the_analyzer_runs_its_checkers_at_the_asked_depth(tmp_path, tools, deep
     ((139, ""), "Analyzer failed: exit 139"),
     (subprocess.TimeoutExpired("clang++", 30), "Analysis timed out after 30s"),
     (FileNotFoundError("clang++"), "Compiler 'clang++' not found"),
-    (ValueError("odd"), "Analysis error: odd"),
+    (OSError("odd"), "Analysis error: odd"),
 ])
 def test_an_analyzer_run_that_analyzed_nothing_says_why(tmp_path, tools, answer, error):
     tools(**{"clang++": answer})
@@ -240,7 +240,7 @@ def test_cppcheck_reads_the_headers_only_when_deep(tmp_path, tools, deep):
 @pytest.mark.parametrize("answer, error", [
     (subprocess.TimeoutExpired("x", 7), "Analysis timed out after 7s"),
     (FileNotFoundError("x"), None),
-    (ValueError("odd"), "Analysis error: odd"),
+    (OSError("odd"), "Analysis error: odd"),
 ])
 def test_a_failed_tool_run_says_why(tmp_path, tools, tool, runner, missing, answer, error):
     tools(**{tool: answer})
@@ -297,7 +297,7 @@ def test_a_batch_without_a_repo_keeps_the_paths_cppcheck_wrote(tmp_path, monkeyp
     assert list(sa.run_cppcheck_batch([cpp], pseudocode(tmp_path), timeout = 9)) == [cpp]
 
 
-@pytest.mark.parametrize("failure", [subprocess.TimeoutExpired("cppcheck", 9), RuntimeError("boom")])
+@pytest.mark.parametrize("failure", [subprocess.TimeoutExpired("cppcheck", 9), OSError("boom")])
 def test_a_failed_batch_has_no_results(tmp_path, monkeypatch, failure):
     def run(cmd, timeout):
         raise failure
@@ -347,7 +347,6 @@ def tree(tmp_path):
         "crt": function(src / "crt", "crt", (".keep.cpp",)),
         "entry": function(src / "entry" / "sub", "entry", (".keep.cpp",)),
         "nameless": function(src / "core", "", (".keep.cpp",)),
-        "broken": function(src / "core", "broken", (".keep.cpp",), json_text = "{"),
         "sourceless": function(src / "core", "sourceless", ()),
     }
     (src / "core" / "notes.txt").write_text("")
@@ -394,17 +393,24 @@ def test_progress_is_logged_every_hundred_functions(tmp_path, tools, monkeypatch
     assert "  Analyzed 100/100 functions..." in logged
 
 
-def test_a_failed_function_and_a_failed_json_update_do_not_stop_the_rest(tmp_path, tools, monkeypatch):
+@pytest.mark.parametrize("step", ["analyze_single_function", "update_function_json_with_analysis"])
+def test_a_step_that_crashes_is_an_error(tmp_path, tools, monkeypatch, step):
     tools(available = ("cppcheck",))
     src, _ = tree(tmp_path)
 
     def fail(*args, **kwargs):
         raise RuntimeError("worker died")
-    monkeypatch.setattr(sa, "analyze_single_function", fail)
-    monkeypatch.setattr(sa, "update_function_json_with_analysis", fail)
-    results = sa.analyze_all_functions(str(src), "inc", tools = ["cppcheck"])
-    assert results["kept"]["tool_results"] == {"cppcheck": {"diagnostics": [], "diagnostic_count": 0,
-                                                            "error": "Exception: worker died"}}
+    monkeypatch.setattr(sa, step, fail)
+    with pytest.raises(RuntimeError, match = "worker died"):
+        sa.analyze_all_functions(str(src), "inc", tools = ["cppcheck"])
+
+
+def test_a_function_whose_json_is_broken_is_an_error(tmp_path, tools):
+    tools(available = ("cppcheck",))
+    src, _ = tree(tmp_path)
+    function(src / "core", "broken", (".keep.cpp",), json_text = "{")
+    with pytest.raises(json.JSONDecodeError):
+        sa.analyze_all_functions(str(src), "inc", tools = ["cppcheck"])
 
 
 @pytest.mark.parametrize("tool_list, per_file", [(["cppcheck"], False), (["cppcheck", "clang_tidy"], True)])
@@ -457,10 +463,9 @@ def test_a_timed_out_deep_batch_leaves_every_function_its_findings(tmp_path, too
     tools()
     src, jsons = tree(tmp_path)
     for path in jsons.values():
-        if path.read_text() != "{":
-            data = load(path)
-            data["static_analysis"] = {"cppcheck_deep": {"old": 1}}
-            path.write_text(json.dumps(data))
+        data = load(path)
+        data["static_analysis"] = {"cppcheck_deep": {"old": 1}}
+        path.write_text(json.dumps(data))
     monkeypatch.setattr(sa, "run_cppcheck_batch", lambda paths, include, num_threads, repo_dir: None)
     results = sa.analyze_all_functions(str(src), "inc", tools = ["cppcheck"], deep = True)
     assert results["kept"]["tool_results"]["cppcheck"]["error"] == "Cppcheck batch did not finish"
@@ -474,9 +479,11 @@ def test_a_function_left_with_no_findings_has_no_static_analysis(tmp_path, stati
     assert "static_analysis" not in load(path)
 
 
-def test_an_unreadable_json_is_not_updated(tmp_path):
+def test_an_unreadable_json_is_not_overwritten(tmp_path):
     path = function(tmp_path, "f", json_text = "not json")
-    assert not sa.update_function_json_with_analysis(str(path), {}, "quick")
+    with pytest.raises(json.JSONDecodeError):
+        sa.update_function_json_with_analysis(str(path), {}, "quick")
+    assert path.read_text() == "not json"
 
 
 # --- the exporter entry point and the CLI -------------------------------------------------------------

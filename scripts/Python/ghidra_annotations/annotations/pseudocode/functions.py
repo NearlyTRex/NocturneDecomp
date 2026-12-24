@@ -91,17 +91,14 @@ def get_function_globals(currentProgram, function):
                         global_name = "DAT_%s" % to_addr_str.replace("0x", "").upper()
 
                     initializer_value = None
-                    try:
-                        if data.hasStringValue():
-                            pass
-                        elif data_type.getName() in ['undefined', 'undefined1', 'undefined2', 'undefined4', 'undefined8']:
-                            pass
-                        else:
-                            value = data.getValue()
-                            if value is not None:
-                                initializer_value = str(value)
-                    except Exception:
+                    if data.hasStringValue():
                         pass
+                    elif data_type.getName() in ['undefined', 'undefined1', 'undefined2', 'undefined4', 'undefined8']:
+                        pass
+                    else:
+                        value = data.getValue()
+                        if value is not None:
+                            initializer_value = str(value)
                     globals_refs.append({
                         'type': type_name,
                         'name': global_name,
@@ -206,19 +203,19 @@ def extract_virtual_filename(func_name):
         path_part = prefix.split(".cpp_")[0]
         virtual_path = path_part.replace("_", "/") + ".h"
         return virtual_path
-    elif ".c_" in prefix:
+    if ".c_" in prefix:
         path_part = prefix.split(".c_")[0]
         virtual_path = path_part.replace("_", "/") + ".h"
         return virtual_path
-    elif "_cpp_" in prefix:
+    if "_cpp_" in prefix:
         path_part = prefix.split("_cpp_")[0]
         virtual_path = path_part.replace("_", "/") + ".h"
         return virtual_path
-    elif "_c_" in prefix:
+    if "_c_" in prefix:
         path_part = prefix.split("_c_")[0]
         virtual_path = path_part.replace("_", "/") + ".h"
         return virtual_path
-    elif ".c" in prefix:
+    if ".c" in prefix:
         # The name is only the unit ("engine_2d.c"); ".c" also matches ".cpp"
         ext = ".cpp" if ".cpp" in prefix else ".c"
         return prefix.split(ext)[0].replace("_", "/") + ".h"
@@ -692,13 +689,9 @@ def analyze_call_site(listing, call_addr, caller_func, uses_register_params=True
             break
 
         if mnemonic.startswith('J') and mnemonic not in ('JMP',):
-            refs_to = listing.getProgram().getReferenceManager().getReferencesTo(current_instr.getAddress())
-            has_branch_ref = False
-            for r in refs_to:
-                if r.getReferenceType().isJump():
-                    has_branch_ref = True
-                    break
-            if has_branch_ref:
+            # A jump that is itself jumped to starts a block: pushes before it
+            # belong to only one of the ways here
+            if any(r.getReferenceType().isJump() for r in current_instr.getReferenceIteratorTo()):
                 break
 
         # Stop at the prologue. `SUB ESP,N` marks the end of prologue
@@ -853,13 +846,10 @@ def load_vtable_bucket_files(vtables_dir):
     bucket_files = sorted(glob.glob(bucket_pattern))
     vtables = []
     for bucket_file in bucket_files:
-        try:
-            with open(bucket_file, 'r') as f:
-                bucket_data = json.load(f)
-            if isinstance(bucket_data, list):
-                vtables.extend(bucket_data)
-        except Exception:
-            continue
+        with open(bucket_file, 'r', encoding='utf-8') as f:
+            bucket_data = json.load(f)
+        if isinstance(bucket_data, list):
+            vtables.extend(bucket_data)
     return vtables
 
 
@@ -1182,7 +1172,7 @@ def generate_source_filename(func_name, decompiled_code):
 
     if "_thunk_FUN_" in func_name:
         return process_hybrid_path(func_name, "_thunk_FUN_")
-    elif "_FUN_" in func_name:
+    if "_FUN_" in func_name:
         return process_hybrid_path(func_name, "_FUN_")
 
     # Fall back to a __FILE__-style path literal embedded in the code, e.g.

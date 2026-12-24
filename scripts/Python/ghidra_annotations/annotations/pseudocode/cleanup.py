@@ -12,9 +12,9 @@ def _is_exporter_output(file_path):
     unrelated file that happens to have no extension is left alone.
     """
     try:
-        with open(file_path, 'r') as f:
+        with open(file_path, 'r', encoding='utf-8') as f:
             return f.readline().startswith('// Name: ')
-    except Exception:
+    except (OSError, UnicodeDecodeError):
         return False
 
 
@@ -70,12 +70,9 @@ def delete_pseudocode(currentProgram, path):
             else:
                 continue
 
-            try:
-                os.remove(file_path)
-                log_info("Deleted file: %s" % os.path.relpath(file_path, pseudocode_dir))
-                deleted_count += 1
-            except Exception as e:
-                log_info("Failed to delete file %s: %s" % (file, str(e)))
+            os.remove(file_path)
+            log_info("Deleted file: %s" % os.path.relpath(file_path, pseudocode_dir))
+            deleted_count += 1
 
     # Remove empty directories (skip protected paths)
     for root, dirs, files in os.walk(pseudocode_dir, topdown=False):

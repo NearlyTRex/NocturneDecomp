@@ -323,7 +323,7 @@ def pillow_image(path):
 def load_image(path):
     """(width, height, RGBA, description) for any supported source file."""
     ext = os.path.splitext(path)[1].lower()
-    if ext == ".exe" or ext == ".dll":
+    if ext in (".exe", ".dll"):
         found = pe_icon(path)
         if not found:
             return None
@@ -528,11 +528,11 @@ def emit_header(out_path, size, rgba, source, credit=None):
     # Only rewrite on a real change, so a no-op reconfigure doesn't force every
     # dependent TU to recompile.
     if os.path.exists(out_path):
-        with open(out_path, "r") as f:
+        with open(out_path, "r", encoding="utf-8") as f:
             if f.read() == text:
                 return False
     os.makedirs(os.path.dirname(out_path) or ".", exist_ok=True)
-    with open(out_path, "w") as f:
+    with open(out_path, "w", encoding="utf-8") as f:
         f.write(text)
     return True
 

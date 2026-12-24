@@ -31,6 +31,13 @@ def skeleton(version):
     return "\r\n".join(lines) + "\r\n"
 
 
+def test_a_motion_without_its_name_line_is_refused(tmp_path):
+    path = tmp_path / "bad.skl"
+    path.write_bytes(skeleton(1).replace('"walk",30', "walk,30").encode("latin-1"))
+    with pytest.raises(ValueError, match = 'bad.skl: motion 1 has no "name",fps,... line'):
+        dsm.parse(str(path))
+
+
 @pytest.fixture(name = "files")
 def fixture_files(tmp_path):
     out = {}

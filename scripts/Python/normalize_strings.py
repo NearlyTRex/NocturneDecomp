@@ -35,8 +35,8 @@ import re
 import subprocess
 import sys
 import argparse
-import traceback
 from collections import Counter
+from ghidra_session import run_on_program, transaction
 
 THIS_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -132,13 +132,8 @@ def plan(program, force=False, include_code=False):
 
         # Prefer the value Ghidra already decoded; fall back to reading memory
         # (same order as create_or_replace_string).
-        value = None
-        try:
-            raw = data.getValue()
-            if raw is not None:
-                value = str(raw)
-        except Exception:
-            value = None
+        raw = data.getValue()
+        value = None if raw is None else str(raw)
         if not value:
             value = read_likely_string(memory, addr)
         if not value:
@@ -214,9 +209,7 @@ def apply_rows(program, rows, progress_every=500):
     relabeled = 0
     done = 0
 
-    tx = program.startTransaction("Normalize strings")
-    ok = False
-    try:
+    with transaction(program, "Normalize strings"):
         for r in todo:
             addr = r["_addr"]
 
@@ -243,9 +236,6 @@ def apply_rows(program, rows, progress_every=500):
             if progress_every and done % progress_every == 0:
                 print("  ... %d/%d" % (done, len(todo)))
                 sys.stdout.flush()
-        ok = True
-    finally:
-        program.endTransaction(tx, ok)
 
     return retyped, relabeled
 
@@ -278,7 +268,7 @@ def write_report(out_path, program_name, rows, warnings, applied, sample=25):
         lines.extend("  " + w for w in warnings)
         lines.append("")
 
-    with open(out_path, "w") as fh:
+    with open(out_path, "w", encoding="utf-8") as fh:
         fh.write("\n".join(lines) + "\n")
     return counts
 
@@ -336,36 +326,14 @@ def main(argv=None):
     p.add_argument("--no-snapshot", action="store_true", help="--apply without a .gar snapshot first")
     args = p.parse_args(argv)
 
-    project_path = os.path.abspath(args.project_path)
     out_path = args.out or ("%s_string_normalization.txt" % args.program_name)
 
     if args.apply and not args.no_snapshot and not snapshot(args):
         print("Snapshot failed - refusing to mutate.", flush=True)
         os._exit(1)
 
-    import pyghidra
-    print("Starting PyGhidra...")
-    pyghidra.start()
-    print("Opening %s/%s :: %s" % (project_path, args.project_name, args.program_name))
-
-    code = 1
-    project = pyghidra.open_project(project_path, args.project_name)
-    try:
-        with pyghidra.program_context(project, "/" + args.program_name) as program:
-            run(program, args, out_path)
-        code = 0
-    except Exception as e:
-        print("ERROR: %s" % e)
-        traceback.print_exc()
-    finally:
-        project.close()
-
-    # os._exit() skips stdio buffer flushing; without this, redirected/piped
-    # output is lost. Flush explicitly before the hard exit (the JVM can hang
-    # on a clean sys.exit, hence os._exit).
-    sys.stdout.flush()
-    sys.stderr.flush()
-    os._exit(code)
+    run_on_program(args.project_path, args.project_name, args.program_name,
+                   lambda program: run(program, args, out_path))
 
 
 if __name__ == "__main__":

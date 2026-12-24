@@ -43,6 +43,7 @@ import sibling_match as sm
 import watcom_static_init as wsi
 import watcom_type_info as wti
 from thunk_names import name_thunks
+from ghidra_session import transaction
 
 ACTOR_TYPE = "CDemonActorType"
 # nocedit's prototypes, by kind; "C" is the class
@@ -180,7 +181,7 @@ def analyse(program, sibling="nocedit.exe"):
     image = sm.Image(program)
     table = max(wsi.find_init_tables(image), key=len)
     funcs = ["%08x" % fn for _, _, prio, fn in table if fn and prio == wsi.GAME_PRIORITY]
-    registrar, regs = wsi.registrations(image, funcs)
+    registrar, _regs = wsi.registrations(image, funcs)
     infos, root = class_infos(image, funcs, registrar)
     records = wti.scan_type_info(image)
     units = wsi.class_units(image, {})
@@ -324,9 +325,7 @@ def apply_to_program(program, report):
     space = program.getAddressFactory().getDefaultAddressSpace()
     dtm = program.getDataTypeManager()
     done = Counter()
-    tx = program.startTransaction("Actor classes")
-    ok = False
-    try:
+    with transaction(program, "Actor classes"):
         for addr, _ in report["gaps"]:
             done["gap functions"] += split_or_create(program, addr, monitor)
         for m in report["methods"]:
@@ -364,9 +363,6 @@ def apply_to_program(program, report):
             symbols.createLabel(at, g["name"], SourceType.USER_DEFINED).setPrimary()
             done["globals"] += 1
         done["thunks"] = len(name_thunks(program))
-        ok = True
-    finally:
-        program.endTransaction(tx, ok)
     return done
 
 

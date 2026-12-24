@@ -21,6 +21,8 @@ import json
 import re
 import sys
 
+import command_line
+
 # The importer's own keywords (parseTransitionType, 005925c0).
 CMD_NAMES = {
     0: "none",
@@ -39,6 +41,14 @@ def numbers(text):
             for x in re.split(r"[,\s]+", text.strip()) if x]
 
 
+def motion_header(path, index, line):
+    """(name, the numbers after it) of a motion's first line."""
+    header = re.match(r'"([^"]*)",(.*)', line)
+    if header is None:
+        raise ValueError('%s: motion %d has no "name",fps,... line' % (path, index))
+    return header.groups()
+
+
 def parse(path):
     with open(path, "rb") as handle:
         lines = handle.read().decode("latin-1").replace("\r", "").split("\n")
@@ -55,8 +65,8 @@ def parse(path):
     states = [take().strip() for _ in range(int(take()))]
     motions = []
     for index in range(int(take())):
-        header = re.match(r'"([^"]*)",(.*)', take())
-        fps, state, frame_start, frame_count = numbers(header.group(2))
+        name, header = motion_header(path, index, take())
+        fps, state, frame_start, frame_count = numbers(header)
         exit_from, exit_motion, exit_frame = numbers(take())
         exit_cmd, exit_tween, exit_keep = numbers(take())
         back_motion, back_frame = numbers(take())
@@ -67,22 +77,22 @@ def parse(path):
         transitions = []
         for _ in range(int(take())):
             desired, cmd, to_motion, to_frame, tween, keep = numbers(take())
-            transitions.append(dict(desired=desired, cmd=cmd, to_motion=to_motion,
-                                    to_frame=to_frame, tween=tween, keep_state=keep))
+            transitions.append({"desired": desired, "cmd": cmd, "to_motion": to_motion,
+                                "to_frame": to_frame, "tween": tween, "keep_state": keep})
         signals = [tuple(numbers(take())) for _ in range(int(take()))]
         markers = []
         if version >= 2:
             row = numbers(take())
-            markers = row[1:1 + row[0]]
-        motions.append(dict(index=index, name=header.group(1), fps=fps, state=state,
-                            frame_start=frame_start, frame_count=frame_count,
-                            exit_from=exit_from, exit_motion=exit_motion,
-                            exit_frame=exit_frame, exit_cmd=exit_cmd,
-                            exit_tween=exit_tween, exit_keep_state=exit_keep,
-                            back_motion=back_motion, back_frame=back_frame,
-                            frame_resolution=frame_resolution, stored_frames=stored_frames,
-                            transitions=transitions, signals=signals, markers=markers))
-    return dict(file=path, version=version, states=states, motions=motions)
+            markers = row[1:1 + int(row[0])]
+        motions.append({"index": index, "name": name, "fps": fps, "state": state,
+                        "frame_start": frame_start, "frame_count": frame_count,
+                        "exit_from": exit_from, "exit_motion": exit_motion,
+                        "exit_frame": exit_frame, "exit_cmd": exit_cmd,
+                        "exit_tween": exit_tween, "exit_keep_state": exit_keep,
+                        "back_motion": back_motion, "back_frame": back_frame,
+                        "frame_resolution": frame_resolution, "stored_frames": stored_frames,
+                        "transitions": transitions, "signals": signals, "markers": markers})
+    return {"file": path, "version": version, "states": states, "motions": motions}
 
 
 def state_name(skl, index):
@@ -141,7 +151,7 @@ def compact(skl):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser = argparse.ArgumentParser(description=command_line.summary(__doc__))
     parser.add_argument("files", nargs="+", help=".SKL files")
     style = parser.add_mutually_exclusive_group()
     style.add_argument("--json", action="store_true", help="emit JSON")

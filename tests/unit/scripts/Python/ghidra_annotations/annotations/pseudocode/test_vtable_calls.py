@@ -197,9 +197,7 @@ def test_the_callers_estimate_is_the_most_common_count(asm):
     assert vc.analyze_callers_for_params({"caller": asm}, ["caller"], 0x20) is None
 
 
-def test_the_function_jsons_are_updated_with_their_indirect_callers(tmp_path, monkeypatch):
-    warnings = []
-    monkeypatch.setattr(vc, "log_warning", warnings.append)
+def test_the_function_jsons_are_updated_with_their_indirect_callers(tmp_path):
     src = tmp_path / "src"
     write_tree(src)
     tu = src / "core" / "a.cpp"
@@ -210,7 +208,6 @@ def test_the_function_jsons_are_updated_with_their_indirect_callers(tmp_path, mo
     keys.write_text(json.dumps({"function": {"address": "000000e0"}}))
     other = tu / "CBox_open_FUN_000000a1.json"
     other.write_text(json.dumps({"function": {"address": "000000a1"}}))
-    (tu / "broken.json").write_text("{")
     assert vc.update_function_json_files(str(src), write_vtables(tmp_path / "vtables")) == 2
     assert json.loads(shut.read_text())["possible_indirect_callers"] == {
         "method_name": "shut", "vtable_offset": 0,
@@ -220,4 +217,6 @@ def test_the_function_jsons_are_updated_with_their_indirect_callers(tmp_path, mo
     # No caller's asm holds a call at offset 8
     assert "param_analysis" not in json.loads(keys.read_text())["possible_indirect_callers"]
     assert "possible_indirect_callers" not in json.loads(other.read_text())
-    assert len(warnings) == 1 and "broken.json" in warnings[0]
+    (tu / "broken.json").write_text("{")
+    with pytest.raises(ValueError, match = "broken.json"):
+        vc.update_function_json_files(str(src), str(tmp_path / "vtables"))

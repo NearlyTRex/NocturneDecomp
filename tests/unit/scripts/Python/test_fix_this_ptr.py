@@ -10,7 +10,7 @@ import pytest
 
 # Local imports
 from fake_pyghidra import FakePyghidra
-from ghidra_fake import BuiltInDataType, ParameterImpl, PointerDataType, StructureDataType, Variable
+from ghidra_fake import BuiltInDataType, JavaException, ParameterImpl, PointerDataType, StructureDataType, Variable
 from ghidra_program import Address, Program
 from repo_paths import SCRIPTS_DIR
 import fix_this_ptr as ftp
@@ -261,7 +261,7 @@ def test_a_failed_edit_is_counted_and_the_rest_still_land(capsys):
     program, f = local_program("other")
     rows = {k: [] for k in ftp.ROW_KINDS}
     rows["local_rename"] = [{"addr": "00478010", "name": f.getName(), "renames": [("gone", "x")]}]
-    assert not ftp.apply_plan(program, rows)
+    assert ftp.apply_plan(program, rows) == (False, 1)
     out = capsys.readouterr().out
     assert f"!! {f.getName()} local gone: no local gone" in out and "failed=1" in out
     assert program.transactions == [["Fix class-method receivers", True]]
@@ -384,7 +384,7 @@ def test_the_decompiler_inference_reads_the_high_functions_parameters(decompiler
 def run_main(monkeypatch, pyghidra, *argv):
     monkeypatch.setitem(sys.modules, "pyghidra", pyghidra)
     monkeypatch.setattr(sys, "argv", ["fix_this_ptr.py", "proj", "P", *argv])
-    monkeypatch.setattr(ftp.os, "_exit", sys.exit)
+    monkeypatch.setattr("os._exit", sys.exit)
     with pytest.raises(SystemExit) as exited:
         ftp.main()
     return exited.value.code
@@ -417,11 +417,23 @@ def test_main_applies_and_saves_after_a_snapshot(monkeypatch, capsys, decompiler
     assert run_main(monkeypatch, FakePyghidra(program), "bw1.exe", "--apply") == 0
     assert calls[0][-2:] == ["--tag", "pre-this-ptr"]
     assert f.prototype[0] == "__cdecl" and program.getDomainFile().saves == 1
-    assert "saved." in capsys.readouterr().out
+    assert "Saved." in capsys.readouterr().out
     # Nothing left to do: nothing written
     f.parameters = f.prototype[2]
     assert run_main(monkeypatch, FakePyghidra(program), "bw1.exe", "--apply", "--no-snapshot") == 0
     assert "nothing written for bw1.exe" in capsys.readouterr().out
+
+
+def test_main_exits_nonzero_when_an_edit_was_refused(monkeypatch, capsys, decompiler):
+    program, f = bw_program(decompiler)
+
+    def refuse(*_args):
+        raise JavaException("refused")
+
+    monkeypatch.setattr(f, "updateFunction", refuse)
+    assert run_main(monkeypatch, FakePyghidra(program), "bw1.exe", "--apply", "--no-snapshot") == 1
+    out = capsys.readouterr().out
+    assert "refused" in out and "nothing written for bw1.exe" in out and program.getDomainFile().saves == 0
 
 
 def test_main_refuses_to_mutate_without_a_snapshot(monkeypatch, capsys):

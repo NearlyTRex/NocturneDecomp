@@ -66,8 +66,8 @@ def read_pod(path):
         for entry in entries:
             start = name_table + entry["name_offset"]
             entry["name"] = blob[start:blob.index(b"\0", start)].decode("latin-1")
-    except (struct.error, ValueError):
-        raise SystemExit("%s: truncated POD2 archive" % path)
+    except (struct.error, ValueError) as exc:
+        raise SystemExit("%s: truncated POD2 archive" % path) from exc
 
     return description, audit_count, entries, blob
 
@@ -103,7 +103,7 @@ def main(argv):
         print("  %-40s %9d bytes @ 0x%08x"
               % (entry["name"], entry["size"], entry["offset"]))
         relative = extract_path(entry["name"]) if out_dir else None
-        if relative:
+        if out_dir and relative:
             target = os.path.join(out_dir, relative)
             os.makedirs(os.path.dirname(target), exist_ok=True)
             with open(target, "wb") as handle:

@@ -128,40 +128,25 @@ def test_pcode_adds_its_summary_and_file(monkeypatch, suspects, badspacebase):
     assert result["pcode_content"] == "PCODE\n" and calls == [("f", "00401000", "int f(void)", [1, 2], badspacebase)]
 
 
-def test_a_file_that_cannot_be_made_is_logged_and_the_rest_still_are(monkeypatch):
-    logged = []
-    monkeypatch.setattr(out, "log_info", logged.append)
-    monkeypatch.setattr(out, "generate_pcode_file_content", lambda *args: 1 / 0)
-    result = out.generate_function_file_contents(
-        "/out", "a.cpp", "f", "00401000", "[]", "__cdecl", "int f(void)", "", "",
-        [], [], [], {"variables": [{"offset": None}]}, [], {"bad": object()}, pcode_data = [1])
-    assert result["cpp_content"] and result["asm_content"] is result["json_content"] is result["pcode_content"] is None
-    assert [m.split(":")[0] for m in logged] == [
-        "Failed to generate .asm content for a.asm", "Failed to generate .json content for a.json",
-        "Failed to generate .pcode content for a.pcode"]
+@pytest.mark.parametrize("fields, error", [
+    ({"stack_frame": {"variables": [{"offset": None}]}}, TypeError),
+    ({"custom_replacements": {"bad": object()}}, TypeError)])
+def test_content_that_cannot_be_made_fails_the_function(fields, error):
+    with pytest.raises(error):
+        contents("a.cpp", **fields)
 
 
-def test_a_batch_writes_each_file_and_logs_the_ones_that_fail(tmp_path, monkeypatch):
-    logged = []
-    monkeypatch.setattr(out, "log_info", logged.append)
+def test_a_batch_writes_each_file_and_returns_the_ones_that_fail(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     blocked = tmp_path / "blocked"
     blocked.write_text("")
     files = [(str(blocked / "c.txt"), "C"), (str(tmp_path / "d" / "a.txt"), "A"), (str(tmp_path / "d" / "b.txt"), "B"),
              ("top.txt", "T"), (None, "x"), ("empty.txt", "")]
     # A path under a file fails on its own; the rest of the batch is still written
-    assert out.write_batched_files(files) == 3
+    failures = out.write_batched_files(files)
+    assert len(failures) == 1 and failures[0].startswith(f"{blocked / 'c.txt'}: ")
     assert (tmp_path / "d" / "b.txt").read_text() == "B" and (tmp_path / "top.txt").read_text() == "T"
-    assert len(logged) == 1 and logged[0].startswith(f"Batch write failed for {blocked / 'c.txt'}: ")
     assert not (tmp_path / "empty.txt").exists()
-
-
-def test_a_batch_write_that_fails_is_logged(tmp_path, monkeypatch):
-    logged = []
-    monkeypatch.setattr(out, "log_info", logged.append)
-    monkeypatch.setattr(out, "write_if_changed", lambda path, content: 1 / 0)
-    assert out.write_batched_files([(str(tmp_path / "a.txt"), "A")]) == 0
-    assert logged == [f"Batch write failed for {tmp_path / 'a.txt'}: division by zero"]
 
 
 def test_each_unit_gets_a_prototype_header_sorted_by_address(tmp_path, monkeypatch):
@@ -181,9 +166,7 @@ def test_each_unit_gets_a_prototype_header_sorted_by_address(tmp_path, monkeypat
     assert logged[2:] == ["Created 1 function prototype headers"]          # unchanged: written once
 
 
-def test_a_prototype_header_that_cannot_be_written_is_logged(tmp_path, monkeypatch):
-    logged = []
-    monkeypatch.setattr(out, "log_info", logged.append)
-    monkeypatch.setattr(out, "write_if_changed", lambda path, content: 1 / 0)
-    out.export_function_prototypes(None, str(tmp_path), {"a.h": []})
-    assert logged == ["Failed to write prototype header a.h: division by zero", "Created 0 function prototype headers"]
+def test_a_prototype_header_that_cannot_be_written_is_an_error(tmp_path):
+    (tmp_path / "prototypes" / "a.h").mkdir(parents = True)       # a directory where the file goes
+    with pytest.raises(IsADirectoryError):
+        out.export_function_prototypes(None, str(tmp_path), {"a.h": []})

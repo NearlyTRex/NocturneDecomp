@@ -58,6 +58,8 @@ import re
 import sys
 from collections import Counter, defaultdict
 
+from apply_sibling_signatures import vtable_slot_addresses
+
 THIS_DIR = os.path.dirname(os.path.abspath(__file__))
 
 REPO = os.path.dirname(os.path.dirname(THIS_DIR))
@@ -146,18 +148,7 @@ def load_vtable_members(program):
     vtable may legitimately be a free function that was named after the class
     it serves, which is a rename, not a signature bug.
     """
-    members = set()
-    pattern = os.path.join(annotations_dir(program), "vtables", "vtables_bucket_*.json")
-    for path in sorted(glob.glob(pattern)):
-        with open(path, encoding="utf-8") as fh:
-            for table in json.load(fh):
-                if not isinstance(table, dict):
-                    continue
-                for slot in table.get("functions") or []:
-                    addr = (slot or {}).get("func_addr")
-                    if addr:
-                        members.add(addr.lower())
-    return members
+    return vtable_slot_addresses(annotations_dir(program))
 
 
 def load_types(program):
@@ -297,7 +288,7 @@ def classify(func, base_of, type_names, effective=None):
     None means the name does not claim a receiver, so there is nothing here to
     be right or wrong about.
     """
-    tu, core = split_qualified_name(func["name"])
+    _tu, core = split_qualified_name(func["name"])
     cls, method = split_class_method(core, type_names)
     if not cls or not method:
         return None

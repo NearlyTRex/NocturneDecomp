@@ -105,16 +105,15 @@ def test_exits_when_no_label_can_be_derived(capsys):
     assert "Failed to derive a label for data at 005a0010" in capsys.readouterr().out
 
 
-def test_exits_when_ghidra_refuses_the_label(capsys):
+def test_a_label_ghidra_refuses_is_an_error():
     program = Program()
 
     def refuse(*args):
         raise ValueError("duplicate name")
 
     program.getSymbolTable().createLabel = refuse
-    with pytest.raises(SystemExit):
+    with pytest.raises(RuntimeError, match = "Failed to create label at 005a0010: duplicate name"):
         label.create_label_for_data(program, data_at(program, BuiltInDataType("int")))
-    assert "Failed to create label at 005a0010: duplicate name" in capsys.readouterr().out
 
 
 def test_create_label_at_address_labels_the_data_containing_it():

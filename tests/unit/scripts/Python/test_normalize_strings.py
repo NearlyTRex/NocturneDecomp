@@ -60,13 +60,9 @@ def test_each_string_is_classified():
     assert forced[4]["action"] == ns.RETYPE_RELABEL
 
 
-def test_a_value_ghidra_cannot_decode_is_read_from_memory():
+def test_a_string_without_a_value_is_read_from_memory():
     prog = strings_program((b"Load\0", StringDataType(), None, []))
-    data = prog.getListing().getDefinedDataAt(Address(RDATA))
-
-    def refuse():
-        raise RuntimeError("bad charset")
-    data.getValue = refuse
+    prog.getListing().getDefinedDataAt(Address(RDATA)).getValue = lambda: None
     (row,), _ = ns.plan(prog)
     assert (row["value"], row["action"]) == ("Load", ns.RETYPE_RELABEL)
 
@@ -140,7 +136,7 @@ def test_the_report_lists_each_action_a_sample_of_ok_and_the_warnings(tmp_path):
 def run_main(monkeypatch, tmp_path, prog, *argv):
     fake = FakePyghidra(prog)
     monkeypatch.setitem(sys.modules, "pyghidra", fake)
-    monkeypatch.setattr(ns.os, "_exit", sys.exit)
+    monkeypatch.setattr("os._exit", sys.exit)
     with pytest.raises(SystemExit) as exited:
         ns.main([str(tmp_path), "P", "game.exe", "--out", str(tmp_path / "out.txt"), *argv])
     return exited.value.code, fake

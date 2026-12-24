@@ -140,8 +140,11 @@ import os
 import re
 import json
 import argparse
+from collections.abc import Set
 
 from alignment_nop import is_alignment_nop
+from program_bytes import decode, pseudo_disassembler, step
+from ghidra_session import java_error, reported_transaction, run_on_program, save
 
 MAX_CHAIN = 64     # safety bound on prologue-chain walk-back
 MAX_NOP_RUN = 8    # safety bound on leading alignment-padding NOP run
@@ -208,12 +211,8 @@ def load_vtable_targets(program_name):
     for fn in sorted(os.listdir(vt_dir)):
         if not fn.endswith(".json"):
             continue
-        try:
-            with open(os.path.join(vt_dir, fn)) as fh:
-                blob = fh.read()
-        except Exception as e:
-            print("WARN: could not read %s: %s" % (fn, e))
-            continue
+        with open(os.path.join(vt_dir, fn), encoding="utf-8") as fh:
+            blob = fh.read()
         for m in re.finditer(r'"func_addr"\s*:\s*"([0-9a-fA-F]+)"', blob):
             targets.add(int(m.group(1), 16))
     return targets
@@ -296,15 +295,6 @@ def _detect_entry_early(program, B, listing):
     return cur, _ref_count_to(program, cur), _falls_into(listing, cur)
 
 
-def _make_pseudo(program):
-    """PseudoDisassembler decodes at an address WITHOUT mutating the program."""
-    try:
-        from ghidra.app.util import PseudoDisassembler
-        return PseudoDisassembler(program)
-    except Exception:
-        return None
-
-
 def _detect_entry_misaligned(program, B, listing, fm, pseudo):
     """ENTRY_MISALIGNED: the entry is not on a real instruction boundary.
 
@@ -340,28 +330,15 @@ def _detect_entry_misaligned(program, B, listing, fm, pseudo):
     E = B.getEntryPoint()
     if (E.getOffset() & 0xf) == 0:
         return None          # aligned entries are where the linker put them
-    if pseudo is None:
-        return None
 
     # Neither FunctionManager nor Listing exposes getFunctionBefore here; walk
     # the backward function iterator instead and take the first entry below E.
-    prev = None
-    try:
-        it = fm.getFunctions(E, False)
-        while it.hasNext():
-            f = it.next()
-            if f.getEntryPoint().getOffset() < E.getOffset():
-                prev = f
-                break
-    except Exception:
-        return None
+    prev = next((f for f in fm.getFunctions(E, False)
+                 if f.getEntryPoint().getOffset() < E.getOffset()), None)
     if prev is None or prev.isExternal():
         return None
-    try:
-        anchor = prev.getBody().getMaxAddress().add(1)
-    except Exception:
-        return None
-    if anchor.getOffset() >= E.getOffset():
+    anchor = step(prev.getBody().getMaxAddress(), 1)
+    if anchor is None or anchor.getOffset() >= E.getOffset():
         return None          # bodies overlap; a different pathology
     if E.getOffset() - anchor.getOffset() > MAX_SWEEP:
         return None          # too far to trust a linear sweep
@@ -372,10 +349,7 @@ def _detect_entry_misaligned(program, B, listing, fm, pseudo):
     starts, cur, steps = [], anchor, 0
     limit = E.getOffset() + MAX_OVERSHOOT
     while cur.getOffset() <= limit and steps < MAX_CHAIN:
-        try:
-            ins = pseudo.disassemble(cur)
-        except Exception:
-            return None
+        ins = decode(pseudo, cur)
         if ins is None:
             return None      # undecodable -> data, not our shape
         starts.append((cur, ins))
@@ -455,24 +429,16 @@ def _detect_overlap(program, B, listing, fm, vtable_targets):
     victim's tail is rebuilt by validate_function_ranges --fix).
     """
     E = B.getEntryPoint()
+    # walk back through contiguous undefined bytes to the start of the gap;
     # detect() only asks when no instruction holds the byte before E
-    prev = _before(E)
-    if listing.getDefinedDataContaining(prev) is not None:
-        return None  # predecessor is defined DATA -> genuine data/code boundary
-
-    # walk back through contiguous undefined bytes to the start of the gap
-    g_start = prev
-    steps = 1
-    while steps < MAX_CHAIN:
+    g_start = E
+    for _ in range(MAX_CHAIN):
         pb = _before(g_start)
-        if pb is None:
-            return None
+        if pb is None or listing.getDefinedDataContaining(pb) is not None:
+            return None  # ran into defined data before finding a function tail
         if listing.getInstructionContaining(pb) is not None:
             break
-        if listing.getDefinedDataContaining(pb) is not None:
-            return None  # ran into defined data before finding a function tail
         g_start = pb
-        steps += 1
 
     vlast = listing.getInstructionContaining(_before(g_start))
     if vlast is None:
@@ -489,13 +455,11 @@ def _detect_overlap(program, B, listing, fm, vtable_targets):
     return {"victim": V, "gap_start": g_start}
 
 
-def detect(program, vtable_targets=frozenset()):
+def detect(program, vtable_targets: Set = frozenset()):
     """Return list of findings: dicts with kind/entry/correct/other/name."""
     fm = program.getFunctionManager()
     listing = program.getListing()
-    pseudo = _make_pseudo(program)
-    if pseudo is None:
-        print("WARN: PseudoDisassembler unavailable - ENTRY_MISALIGNED disabled")
+    pseudo = pseudo_disassembler(program)
     findings = []
 
     funcs = [f for f in fm.getFunctions(True)
@@ -555,7 +519,7 @@ def detect(program, vtable_targets=frozenset()):
                 # B occupies a vtable slot -> it is a virtual method, however
                 # small. Absorbing it blanks that slot to a raw address.
                 continue
-            nrefs, kinds = _external_ref_count_to(program, E, owner.getBody())
+            nrefs, _kinds = _external_ref_count_to(program, E, owner.getBody())
             if nrefs:
                 # Anything referencing B from outside A - a CALL, or a DATA ref
                 # from a vtable/function-pointer table - means B is a real
@@ -632,7 +596,9 @@ def parse_manual(program, fix_args):
 def load_guard_ranges(program_name):
     """Cave ranges + byte-patch addresses that make a rebuild unsafe.
 
-    Returns (cave_ranges, patch_addrs) as plain ints. Missing files -> empty.
+    Returns (cave_ranges, patch_addrs) as plain ints. Missing files -> empty;
+    one that cannot be read is an error, since going on without it would
+    rebuild over a patch.
     """
     script_dir = os.path.dirname(os.path.abspath(__file__))
     repo_root = os.path.abspath(os.path.join(script_dir, "..", ".."))
@@ -640,23 +606,17 @@ def load_guard_ranges(program_name):
 
     caves_json = os.path.join(repo_root, "annotations", program_name, "code_caves.json")
     if os.path.isfile(caves_json):
-        try:
-            with open(caves_json) as fh:
-                for cave in json.load(fh).get("caves", []):
-                    start = int(str(cave["start"]), 16)
-                    cave_ranges.append((start, start + int(cave.get("total_size", 0))))
-        except Exception as e:
-            print("WARN: could not read %s: %s" % (caves_json, e))
+        with open(caves_json, encoding="utf-8") as fh:
+            for cave in json.load(fh).get("caves", []):
+                start = int(str(cave["start"]), 16)
+                cave_ranges.append((start, start + int(cave.get("total_size", 0))))
 
     patches_json = os.path.join(script_dir, "byte_patches.json")
     if os.path.isfile(patches_json):
-        try:
-            with open(patches_json) as fh:
-                for group in json.load(fh).get("groups", []):
-                    for patch in group.get("patches", []):
-                        patch_addrs.append(int(str(patch["address"]), 16))
-        except Exception as e:
-            print("WARN: could not read %s: %s" % (patches_json, e))
+        with open(patches_json, encoding="utf-8") as fh:
+            for group in json.load(fh).get("groups", []):
+                for patch in group.get("patches", []):
+                    patch_addrs.append(int(str(patch["address"]), 16))
 
     return cave_ranges, patch_addrs
 
@@ -745,20 +705,20 @@ def snapshot_function(program, func):
         ret = func.getReturn()
         snap["ret"] = ReturnParameterImpl(
             ret.getDataType(), ret.getVariableStorage(), program)
-    except Exception as e:
+    except java_error() as e:
         snap["capture_errors"].append("return: %s" % e)
     for p in func.getParameters():
         try:
             snap["params"].append(ParameterImpl(
                 p.getName(), p.getDataType(), p.getVariableStorage(), program))
-        except Exception as e:
+        except java_error() as e:
             snap["capture_errors"].append("param %s: %s" % (p.getName(), e))
     for v in func.getLocalVariables():
         try:
             snap["locals"].append(LocalVariableImpl(
                 v.getName(), v.getFirstUseOffset(), v.getDataType(),
                 v.getVariableStorage(), program))
-        except Exception as e:
+        except java_error() as e:
             snap["capture_errors"].append("local %s: %s" % (v.getName(), e))
     return snap
 
@@ -803,7 +763,7 @@ def restore_function(program, nf, snap):
     try:
         if snap["namespace"] is not None:
             nf.setParentNamespace(snap["namespace"])
-    except Exception as e:
+    except java_error() as e:
         problems.append("namespace: %s" % e)
 
     renamed_to = None
@@ -817,7 +777,7 @@ def restore_function(program, nf, snap):
             nf.setName(new_name, SourceType.USER_DEFINED)
             if changed:
                 renamed_to = new_name
-    except Exception as e:
+    except java_error() as e:
         problems.append("name: %s" % e)
 
     try:
@@ -829,20 +789,20 @@ def restore_function(program, nf, snap):
                        else Function.FunctionUpdateType.DYNAMIC_STORAGE_FORMAL_PARAMS)
         nf.updateFunction(snap["convention"], snap["ret"], plist,
                           update_type, True, SourceType.USER_DEFINED)
-    except Exception as e:
+    except java_error() as e:
         problems.append("signature: %s" % e)
 
     for flag, setter in (("varargs", "setVarArgs"), ("noreturn", "setNoReturn")):
         try:
             if snap[flag]:
                 getattr(nf, setter)(True)
-        except Exception as e:
+        except java_error() as e:
             problems.append("%s: %s" % (flag, e))
 
     for lv in snap["locals"]:
         try:
             nf.addLocalVariable(lv, SourceType.USER_DEFINED)
-        except Exception as e:
+        except java_error() as e:
             problems.append("local %s: %s" % (lv.getName(), e))
 
     for key, setter in (("comment", "setComment"),
@@ -850,7 +810,7 @@ def restore_function(program, nf, snap):
         try:
             if snap[key]:
                 getattr(nf, setter)(snap[key])
-        except Exception as e:
+        except java_error() as e:
             problems.append("%s: %s" % (key, e))
 
     return problems, renamed_to
@@ -878,7 +838,7 @@ def clear_vacated_symbol(program, addr, old_name):
                 continue  # a live function still owns this - leave it alone
             if sym.delete():
                 deleted += 1
-    except Exception as e:
+    except java_error() as e:
         print("      WARN: could not clear stale symbol at %s: %s" % (addr, e))
     return deleted
 
@@ -895,9 +855,7 @@ def apply(program, findings, preserve):
     changed = False
     lossy = []
     stale_cleared = 0
-    tx = program.startTransaction("Fix function boundaries")
-    ok = True
-    try:
+    with reported_transaction(program, "Fix function boundaries") as tx:
         for f in findings:
             if f.get("skip"):
                 continue
@@ -965,7 +923,7 @@ def apply(program, findings, preserve):
                         if correct.getOffset() < lo.getOffset():
                             lo = correct
                         listing.clearCodeUnits(lo, old_body.getMaxAddress(), False)
-                    except Exception as e:
+                    except java_error() as e:
                         print("  WARN: could not clear stale code units at %s: %s"
                               % (f["entry"], e))
                 if listing.getInstructionAt(correct) is None:
@@ -1002,13 +960,6 @@ def apply(program, findings, preserve):
                     f["kind"], f["entry"], correct, restored,
                     nf.getEntryPoint() if nf else "?",
                     nf.getBody().getMaxAddress() if nf else "?"))
-    except Exception as e:
-        ok = False
-        print("ERROR during apply: %s" % e)
-        import traceback
-        traceback.print_exc()
-    finally:
-        program.endTransaction(tx, ok)
 
     if stale_cleared:
         print("\ncleared %d stale symbol(s) left at vacated entry addresses" % stale_cleared)
@@ -1018,7 +969,55 @@ def apply(program, findings, preserve):
             print("   %s %s" % (entry, name))
             for p in problems:
                 print("       - %s" % p)
-    return changed and ok
+    return tx.ok, changed and tx.ok
+
+
+def write_report(out_path, args, findings, actionable):
+    lines = ["Function boundary report: %s" % args.program_name,
+             "findings: %d  actionable: %d  mode: %s  preserve: %s" % (
+                 len(findings), actionable,
+                 "APPLY" if args.apply else "report",
+                 "no" if args.no_preserve else "yes"), ""]
+    lines += ["%-12s %s -> %s  %-60s %s" % (
+        f["kind"], f["entry"], f["correct"], f["name"],
+        ("SKIP: %s" % f["skip"]) if f.get("skip") else "") for f in findings]
+    with open(out_path, "w", encoding="utf-8") as fh:
+        fh.write("\n".join(lines) + "\n")
+    print("Report written to: %s" % out_path)
+
+
+def run(program, args, kinds, out_path):
+    """Report, and with --apply repair and save. Returns the exit code."""
+    code = 0
+    if args.fix:
+        findings = parse_manual(program, args.fix)
+        print("Using %d manual --fix override(s)." % len(findings))
+    else:
+        vtable_targets = load_vtable_targets(args.program_name)
+        print("Loaded %d vtable slot target(s) for the virtual-method veto"
+              % len(vtable_targets))
+        print("Scanning for entry-point boundary errors...")
+        findings = detect(program, vtable_targets)
+
+    cave_ranges, patch_addrs = load_guard_ranges(args.program_name)
+    print("Guards: %d code-cave range(s), %d byte-patch address(es)%s" % (
+        len(cave_ranges), len(patch_addrs),
+        " (ignored: --allow-patched)" if args.allow_patched else ""))
+    annotate_skips(findings, args.only_fun, args.exclude, args.allow_patched,
+                   kinds, cave_ranges, patch_addrs, args.split_strong_only)
+    report(findings)
+
+    actionable = [f for f in findings if not f.get("skip")]
+    write_report(out_path, args, findings, len(actionable))
+    if args.apply and actionable:
+        print("\n[apply] %d function(s)" % len(actionable))
+        ok, changed = apply(program, findings, not args.no_preserve)
+        code = int(not ok)
+        if changed:
+            save(program)
+    elif not args.apply:
+        print("\n[dry-run] re-run with --apply to execute.")
+    return code
 
 
 def main():
@@ -1054,66 +1053,10 @@ def main():
         p.error("unknown --kind value(s): %s (valid: %s)" % (
             ",".join(unknown), ",".join(ALL_KINDS)))
 
-    project_path = os.path.abspath(args.project_path)
     out_path = args.out or ("%s_boundary_fixes.txt" % args.program_name)
 
-    import pyghidra
-    print("Starting PyGhidra...")
-    pyghidra.start()
-    print("Opening %s/%s :: %s" % (project_path, args.project_name, args.program_name))
-    code = 0
-    try:
-        project = pyghidra.open_project(project_path, args.project_name)
-        with pyghidra.program_context(project, "/" + args.program_name) as program:
-            if args.fix:
-                findings = parse_manual(program, args.fix)
-                print("Using %d manual --fix override(s)." % len(findings))
-            else:
-                vtable_targets = load_vtable_targets(args.program_name)
-                print("Loaded %d vtable slot target(s) for the virtual-method veto"
-                      % len(vtable_targets))
-                print("Scanning for entry-point boundary errors...")
-                findings = detect(program, vtable_targets)
-
-            cave_ranges, patch_addrs = load_guard_ranges(args.program_name)
-            print("Guards: %d code-cave range(s), %d byte-patch address(es)%s" % (
-                len(cave_ranges), len(patch_addrs),
-                " (ignored: --allow-patched)" if args.allow_patched else ""))
-            annotate_skips(findings, args.only_fun, args.exclude, args.allow_patched,
-                           kinds, cave_ranges, patch_addrs, args.split_strong_only)
-            report(findings)
-
-            actionable = [f for f in findings if not f.get("skip")]
-            lines = ["Function boundary report: %s" % args.program_name,
-                     "findings: %d  actionable: %d  mode: %s  preserve: %s" % (
-                         len(findings), len(actionable),
-                         "APPLY" if args.apply else "report",
-                         "no" if args.no_preserve else "yes"), ""]
-            for f in findings:
-                lines.append("%-12s %s -> %s  %-60s %s" % (
-                    f["kind"], f["entry"], f["correct"], f["name"],
-                    ("SKIP: %s" % f["skip"]) if f.get("skip") else ""))
-            with open(out_path, "w") as fh:
-                fh.write("\n".join(lines) + "\n")
-            print("Report written to: %s" % out_path)
-
-            if args.apply and actionable:
-                print("\n[apply] %d function(s)" % len(actionable))
-                changed = apply(program, findings, not args.no_preserve)
-                if changed:
-                    from ghidra.util.task import ConsoleTaskMonitor
-                    print("Saving program database...")
-                    program.getDomainFile().save(ConsoleTaskMonitor())
-                    print("Saved.")
-            elif not args.apply:
-                print("\n[dry-run] re-run with --apply to execute.")
-        project.close()
-    except Exception as e:
-        print("ERROR: %s" % str(e))
-        import traceback
-        traceback.print_exc()
-        code = 1
-    os._exit(code)
+    run_on_program(args.project_path, args.project_name, args.program_name,
+                   lambda program: run(program, args, kinds, out_path))
 
 
 if __name__ == "__main__":

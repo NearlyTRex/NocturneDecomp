@@ -61,20 +61,20 @@ def test_struct_sizes_come_from_the_programs_data_types(tmp_path):
     assert dr.build_struct_size_cache(src) is cache
 
 
-def unreadable_data_types(root):
-    src = write_tree(root, {}, {})
-    (root / "exe" / "data_types" / "data_types.json").write_text("{not json")
-    return src
-
-
 @pytest.mark.parametrize("make_src", [
     lambda root: "src",                                     # relative, no pseudocode/ above it
     lambda root: str(root / "nowhere" / "src"),             # absolute: the walk stops at the root
     lambda root: write_tree(root, {}),                      # no data_types.json
-    unreadable_data_types,
 ])
-def test_no_sizes_without_a_readable_data_types(tmp_path, make_src):
+def test_no_sizes_without_a_data_types_file(tmp_path, make_src):
     assert dr.build_struct_size_cache(make_src(tmp_path)) == {}
+
+
+def test_a_broken_data_types_file_is_an_error(tmp_path):
+    src = write_tree(tmp_path, {}, {})
+    (tmp_path / "exe" / "data_types" / "data_types.json").write_text("{not json")
+    with pytest.raises(ValueError, match = "Could not read struct sizes"):
+        dr.build_struct_size_cache(src)
 
 
 # =============================================================================
@@ -263,8 +263,6 @@ def test_globals_are_collected_with_every_function_that_uses_them(tmp_path):
         "a/f.json": function("f", ("g_A", "00500000", "int")),
         "a/g.json": function("g", ("g_A", "00500004", "float")),
         "a/h.json": {"globals": [{"name": "g_B"}]},
-        "a/bad.json": "{not json",
-        "a/dir.json/x.txt": "",
     })
     assert dr.collect_globals(src) == {
         "g_A": {"addr": "00500000", "type": "int", "funcs": {"f", "g"}},

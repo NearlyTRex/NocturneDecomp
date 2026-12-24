@@ -9,6 +9,7 @@ from types import SimpleNamespace
 import pytest
 
 # Local imports
+from ghidra_fake import JavaException
 from boundary_program import BASE, BoundaryProgram, CreateFunctionCmd, DisassembleCommand, at, function, label, put
 from fake_pyghidra import FakePyghidra
 from ghidra_program import FlowType, Instruction, ReferenceManager
@@ -395,7 +396,7 @@ def test_an_error_in_applying_is_caught_per_function(monkeypatch):
     rows = fmf.scan(prog, options())
 
     def explode(*_args):
-        raise RuntimeError("locked")
+        raise JavaException("locked")
     monkeypatch.setattr(fmf.df, "clear_vacated_symbol", explode)
     _, _, _, _, failed = fmf.apply_rows(prog, rows)
     assert failed == [("FUN_00001050", "rebase: locked"), ("FUN_00001114", "rebase: locked"),
@@ -407,7 +408,7 @@ def test_an_owner_that_cannot_be_redecoded_or_fixed_up_is_a_failure(monkeypatch)
     rows = [r for r in fmf.scan(prog, options()) if r["action"] == "REMOVE"]
 
     def explode(*_args):
-        raise RuntimeError("busy")
+        raise JavaException("busy")
     monkeypatch.setattr(fmf, "redisassemble", explode)
     monkeypatch.setattr(CreateFunctionCmd, "fixupFunctionBody", staticmethod(explode))
     assert fmf.apply_rows(prog, rows)[4] == [("FUN_00001000", "redisassemble: busy"),
@@ -494,7 +495,7 @@ def test_a_repair_that_fails_anywhere_keeps_nothing(capsys, monkeypatch):
     prog, _ = broken_tables()
 
     def explode(*_args):
-        raise RuntimeError("busy")
+        raise JavaException("busy")
     monkeypatch.setattr(CreateFunctionCmd, "fixupFunctionBody", staticmethod(explode))
     assert fmf.repair_jumptables(prog, options()) == 1
     out = capsys.readouterr().out
@@ -527,7 +528,7 @@ def launch(monkeypatch, tmp_path, prog, *argv, snapshot_ok = True):
     monkeypatch.setattr(fmf.subprocess, "call", lambda cmd: calls.append(cmd) or (0 if snapshot_ok else 1))
     fake = FakePyghidra(prog)
     monkeypatch.setitem(sys.modules, "pyghidra", fake)
-    monkeypatch.setattr(fmf.os, "_exit", sys.exit)
+    monkeypatch.setattr("os._exit", sys.exit)
     with pytest.raises(SystemExit) as stop:
         fmf.main([str(tmp_path), "P", "game.exe", *argv])
     return stop.value.code, fake, calls

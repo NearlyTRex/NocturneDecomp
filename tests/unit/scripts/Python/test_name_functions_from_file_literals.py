@@ -61,11 +61,6 @@ def test_file_literals_are_collected_and_unsafe_ones_set_aside():
     add_string(prog, 0x600080, "hello")
     add_string(prog, 0x6000a0, None)
     add_string(prog, 0x6000c0, "..\\core\\x.cpp", is_string = False)
-    broken = add_string(prog, 0x6000e0, "..\\core\\y.cpp")
-
-    def refuse():
-        raise RuntimeError("bad charset")
-    broken.getValue = refuse
     literals, skipped = nf.collect_file_literals(prog)
     assert literals == {"00600000": "core/game.cpp", "00600020": "core/menu.cpp", "00600040": "engine/special.c"}
     assert skipped == ["..\\core\\my file.cpp"]
@@ -167,7 +162,7 @@ def test_the_report_counts_lists_and_explains_each_row(tmp_path):
 def run_main(monkeypatch, tmp_path, prog, *argv):
     fake = FakePyghidra(prog)
     monkeypatch.setitem(sys.modules, "pyghidra", fake)
-    monkeypatch.setattr(nf.os, "_exit", sys.exit)
+    monkeypatch.setattr("os._exit", sys.exit)
     with pytest.raises(SystemExit) as exited:
         nf.main([str(tmp_path), "P", "game.exe", "--out", str(tmp_path / "out.txt"), *argv])
     return exited.value.code, fake

@@ -1,5 +1,4 @@
 # Imports
-import importlib
 
 # Third-party imports
 import pytest
@@ -7,7 +6,7 @@ import pytest
 # Local imports
 from boundary_program import (BASE, BoundaryProgram, Pseudo, anchored, at, decode, decode_run, function, gapped, lea,
                               padded, padding_then_code, put)
-from ghidra_fake import AddressSet
+from ghidra_fake import Address, AddressOutOfBoundsException, AddressSet
 from ghidra_program import Instruction
 import fix_function_boundaries as ffb
 
@@ -121,10 +120,10 @@ def test_an_entry_holding_no_instruction_stays():
 
 # --- ENTRY_MISALIGNED ---------------------------------------------------------------------------
 
-def misaligned(program, func, pseudo = True):
+def misaligned(program, func):
     fm = program.getFunctionManager()
     return ffb._detect_entry_misaligned(program, func, program.getListing(), fm,
-                                        Pseudo(program) if pseudo else None)
+                                        Pseudo(program))
 
 
 def test_an_entry_inside_padding_moves_forward_past_it():
@@ -200,11 +199,10 @@ def test_the_sweep_gives_up_on_bytes_it_cannot_decode():
     assert misaligned(program, function(program, 0x1d)) is None
 
 
-@pytest.mark.parametrize("entry_offset, pseudo", [(0x20, True), (0x1d, False)])
-def test_aligned_entries_and_a_missing_disassembler_stay(entry_offset, pseudo):
+def test_an_aligned_entry_stays():
     program = anchored()
     padding_then_code(program)
-    assert misaligned(program, function(program, entry_offset), pseudo) is None
+    assert misaligned(program, function(program, 0x20)) is None
 
 
 def test_a_function_with_nothing_or_an_external_before_it_stays():
@@ -216,31 +214,24 @@ def test_a_function_with_nothing_or_an_external_before_it_stays():
     assert misaligned(program, func) is None
 
 
-def test_overlapping_far_away_or_unreadable_neighbours_stay(monkeypatch):
+class TopAddress(Address):
+    def add(self, displacement):
+        raise AddressOutOfBoundsException(displacement)
+
+
+def test_overlapping_far_away_or_topmost_neighbours_stay(monkeypatch):
     program = BoundaryProgram()
     padding_then_code(program)
     func = function(program, 0x1d)
     neighbour = function(program, 0, size = 0x20)
     assert misaligned(program, func) is None
     neighbour.body = AddressSet(at(BASE), at(BASE + 0x0f))
-    monkeypatch.setattr(neighbour, "getBody", lambda: None)
+    monkeypatch.setattr(neighbour.body, "getMaxAddress", lambda: TopAddress(BASE + 0x0f))
     assert misaligned(program, func) is None
 
     far = anchored()
     decode_run(far, 0x10, 0xa0)
     assert misaligned(far, function(far, 0x10 + ffb.MAX_SWEEP + 1)) is None
-
-
-def test_a_function_list_that_cannot_be_walked_stays(monkeypatch):
-    program = anchored()
-    padding_then_code(program)
-    func = function(program, 0x1d)
-
-    def refuse(*_args):
-        raise RuntimeError("no iterator")
-
-    monkeypatch.setattr(program.getFunctionManager(), "getFunctions", refuse)
-    assert misaligned(program, func) is None
 
 
 # --- OVERLAP ------------------------------------------------------------------------------------
@@ -320,17 +311,12 @@ def test_detect_notes_an_entry_that_joins_the_code_before_it():
     assert ffb.detect(program)[-1]["note"].endswith(ffb.JOIN_NOTE)
 
 
-def test_detect_without_a_disassembler_warns_and_skips_thunks_externals_and_the_bottom(monkeypatch, capsys):
-    def refuse(_program):
-        raise RuntimeError("no pseudo")
-
-    monkeypatch.setattr(importlib.import_module("ghidra.app.util"), "PseudoDisassembler", refuse)
+def test_detect_skips_thunks_externals_and_the_bottom():
     program = BoundaryProgram()
     program.getFunctionManager().add("FUN_0", 0)
     function(program, 0x20).external = True
     function(program, 0x30).thunk_target = function(program, 0x40)
     assert ffb.detect(program) == []
-    assert "WARN: PseudoDisassembler unavailable - ENTRY_MISALIGNED disabled" in capsys.readouterr().out
 
 
 def test_detect_finds_overlaps_and_passes_clean_gaps():

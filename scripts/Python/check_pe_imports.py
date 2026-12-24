@@ -18,6 +18,8 @@ import os
 import struct
 import sys
 
+import command_line
+
 
 class PeImage:
     def __init__(self, path):
@@ -87,7 +89,7 @@ class PeImage:
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
+    parser = argparse.ArgumentParser(description=command_line.summary(__doc__, "\n\n"))
     parser.add_argument('executable')
     args = parser.parse_args()
 

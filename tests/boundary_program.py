@@ -1,5 +1,5 @@
 # Local imports
-from ghidra_fake import Address, Variable
+from ghidra_fake import Address, UnknownInstructionException, Variable
 from ghidra_program import Function, FunctionManager, Instruction, Program, ReferenceManager, Symbol
 
 # A program for fix_function_boundaries: the in-memory model plus what that tool
@@ -22,6 +22,10 @@ class JavaIterator:
 
     def next(self):
         return self.items.pop(0)
+
+    def __iter__(self):
+        while self.hasNext():
+            yield self.next()
 
 
 # A function with the namespace and repeatable comment a boundary move carries over
@@ -87,7 +91,7 @@ class Pseudo:
     def disassemble(self, address):
         decoded = self.program.pseudo.get(address.getOffset())
         if decoded == "raise":
-            raise RuntimeError("cannot decode")
+            raise UnknownInstructionException("cannot decode")
         return decoded
 
 
