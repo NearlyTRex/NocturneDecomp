@@ -75,7 +75,7 @@
   "function_calls": [
     {
       "addr": "004e4330",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "core_main.c_displayErrorAndQuit_FUN_004e4330"
     },
     {
@@ -303,6 +303,115 @@
       "value": null
     }
   ],
+  "param_estimates": {
+    "call_site_count": 9,
+    "call_sites": [
+      {
+        "call_addr": "004e45e7",
+        "call_type": "direct",
+        "caller": "core_main.c_initializeGameSystems_FUN_004e44e0",
+        "estimated_params": 3,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 12,
+        "stack_params": 3
+      },
+      {
+        "call_addr": "0040103d",
+        "call_type": "direct",
+        "caller": "engine_2d.c_initGraphicsSystem_FUN_00401010",
+        "estimated_params": 3,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 12,
+        "stack_params": 3
+      },
+      {
+        "call_addr": "004b7e0f",
+        "call_type": "direct",
+        "caller": "core_game.cpp_CGame_setGameRes_FUN_004b7de0",
+        "estimated_params": 3,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 12,
+        "stack_params": 3
+      },
+      {
+        "call_addr": "004b7e33",
+        "call_type": "direct",
+        "caller": "core_game.cpp_CGame_setGameRes_FUN_004b7de0",
+        "estimated_params": 3,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 12,
+        "stack_params": 3
+      },
+      {
+        "call_addr": "0057a244",
+        "call_type": "direct",
+        "caller": "wincore_wddvmem.cpp_resetGraphicsSystem_FUN_0057a0e0",
+        "estimated_params": 3,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 12,
+        "stack_params": 3
+      },
+      {
+        "call_addr": "0057a261",
+        "call_type": "direct",
+        "caller": "wincore_wddvmem.cpp_resetGraphicsSystem_FUN_0057a0e0",
+        "estimated_params": 3,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 12,
+        "stack_params": 3
+      },
+      {
+        "call_addr": "004b7f0b",
+        "call_type": "direct",
+        "caller": "core_game.cpp_CGame_setScreenResolutionAndDisplayFangs_FUN_004b7ee0",
+        "estimated_params": 3,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 12,
+        "stack_params": 3
+      },
+      {
+        "call_addr": "0057a3b1",
+        "call_type": "direct",
+        "caller": "wincore_wddvmem.cpp_reinitializeGraphicsSystem_FUN_0057a2f0",
+        "estimated_params": 3,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 12,
+        "stack_params": 3
+      },
+      {
+        "call_addr": "0057ac62",
+        "call_type": "direct",
+        "caller": "wincore_wddvmem.cpp_videoRestore_FUN_0057ab70",
+        "estimated_params": 3,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 12,
+        "stack_params": 3
+      }
+    ],
+    "confidence": "high",
+    "declared_params": 3,
+    "declared_stack_bytes": 12,
+    "estimated_params": 3,
+    "matches_declared": true
+  },
   "pcode_summary": {
     "avg_pcode_per_instr": 4.905511811023622,
     "instruction_count": 381,

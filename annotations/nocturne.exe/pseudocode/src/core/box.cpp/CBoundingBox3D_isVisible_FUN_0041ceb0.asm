@@ -1,10 +1,11 @@
 ; *****************************************************************************
 ;                               FUNCTION
 ; *****************************************************************************
-; int __cdecl core_box_cpp_CBoundingBox3D_isVisible_FUN_0041ceb0(CBoundingBox3D *this_ptr)
+; int __cdecl core_box_cpp_CBoundingBox3D_isVisible_FUN_0041ceb0(CBoundingBox3D *this_ptr,int skip_shadow_test)
 ;
 ; Parameters:
 ; CBoundingBox3D * Stack[0x4]:4   this_ptr
+; int              Stack[0x8]:4   skip_shadow_test
 ; Local Variables:
 ; undefined        Stack[-0x74]:1  local_74
 ; undefined4       Stack[-0x44]:4  local_44

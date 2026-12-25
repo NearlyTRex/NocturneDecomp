@@ -15,7 +15,6 @@ int __cdecl core_doc_cpp_CDoc_renderOpaque_FUN_004599a0(CDoc *this_ptr)
   CWeapon *pCVar2;
   int iVar3;
   CVector3f *pCVar4;
-  CVector3f *unaff_ESI;
   byte bVar5;
   float afStackY_1058 [1006];
   CDemonSet *this_ptr_00;
@@ -28,8 +27,7 @@ int __cdecl core_doc_cpp_CDoc_renderOpaque_FUN_004599a0(CDoc *this_ptr)
   CVector3f CStack_4c;
   CVector3f CStack_40;
   CVector3f CStack_34;
-  float fStack_28;
-  float afStack_24 [2];
+  CVector3f CStack_28;
   CVector3f CStack_1c;
   float fStack_10;
   float fStack_c;
@@ -112,14 +110,15 @@ LAB_00459b81:
            *(uint *)((int)&CStack_34 + (uint)bVar5 * -8 + 4);
       *(uint *)((int)&CStack_58 + (uint)bVar5 * -8 + (uint)bVar5 * -8 + 8) =
            *(uint *)((int)&CStack_34 + (uint)bVar5 * -8 + (uint)bVar5 * -8 + 8);
-      core_xform_cpp_matrixToEulerAngles_FUN_00591de0(&this_ptr->lantern_transform,unaff_ESI);
+      core_xform_cpp_matrixToEulerAngles_FUN_00591de0(&this_ptr->lantern_transform,&CStack_28);
       pCVar4 = &CStack_4c;
       pCVar6 = &CStack_58;
-      CStack_4c.x = fStack_28;
-      *(float *)((int)&CStack_4c + (uint)bVar5 * -8 + 4) = afStack_24[(uint)bVar5 * -2];
+      CStack_4c.x = CStack_28.x;
+      *(uint *)((int)&CStack_4c + (uint)bVar5 * -8 + 4) =
+           *(uint *)((int)&CStack_28 + (uint)bVar5 * -8 + 4);
       this_ptr_01 = &this_ptr->lantern_box;
-      *(float *)((int)&CStack_4c + (uint)bVar5 * -8 + (uint)bVar5 * -8 + 8) =
-           afStack_24[(uint)bVar5 * -2 + (uint)bVar5 * -2 + 1];
+      *(uint *)((int)&CStack_4c + (uint)bVar5 * -8 + (uint)bVar5 * -8 + 8) =
+           *(uint *)((int)&CStack_28 + (uint)bVar5 * -8 + (uint)bVar5 * -8 + 8);
       core_boxactor_cpp_CBoxActor_setPositionAndOrientation_FUN_0041ce90(this_ptr_01,pCVar6,pCVar4);
       core_boxactor_cpp_CBoxActor_renderOpaque_FUN_0041c580(&this_ptr->lantern_box);
     }

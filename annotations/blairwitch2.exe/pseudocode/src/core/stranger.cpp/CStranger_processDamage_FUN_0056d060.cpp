@@ -46,7 +46,8 @@ void __cdecl core_stranger_cpp_CStranger_processDamage_FUN_0056d060(CStranger *t
     (this_ptr->base).base.hit_points = 0.0;
     engine_console_cpp_CConsole_printf_FUN_00436710(this_ptr_01,"Using auto health\n");
     core_inv_cpp_CInventory_autoUseHealthItem_FUN_004df010((this_ptr->base).inventories);
-    engine_console_cpp_CConsole_printf_FUN_00436710(g_CConsolePtr,"hit points: %3.2f\n");
+    engine_console_cpp_CConsole_printf_FUN_00436710
+              (g_CConsolePtr,"hit points: %3.2f\n",(double)(this_ptr->base).base.hit_points);
   }
   this_ptr_00 = &(this_ptr->base).base.model;
   if (0.0 < (this_ptr->base).base.hit_points) {

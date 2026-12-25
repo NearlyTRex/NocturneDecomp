@@ -34,7 +34,7 @@ section .text
     ADD EBX,0xd0b8                      ; 00593cae
     PUSH EBX                            ; 00593cb4
     CALL core_firestff.cpp_CFlame_arrdtor12_FUN_004a5930 ; 00593cb5
-        ;   XREF to: 004a5930 (UNCONDITIONAL_CALL)  ; void core_firestff.cpp_CFlame_arrdtor12_FUN_004a5930(CFlame * this_ptr)
+        ;   XREF to: 004a5930 (UNCONDITIONAL_CALL)  ; CFlame * core_firestff.cpp_CFlame_arrdtor12_FUN_004a5930(CFlame * this_ptr, uint flags)
     ADD ESP,0x8                         ; 00593cba
     PUSH 0x0                            ; 00593cbd
     SUB EAX,0x985c                      ; 00593cbf

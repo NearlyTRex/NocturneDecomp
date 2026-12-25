@@ -36,7 +36,8 @@ void __cdecl core_charactr_cpp_CCharacter_setup_FUN_0042c510(CCharacter *this_pt
        pCVar5 != this_ptr)) {
       g_CurrentFilename = "..\\core\\charactr.cpp";
       g_CurrentLineNumber = 316;
-      core_main_c_displayErrorAndQuit_FUN_005030e0("%s is carrying %s, but %s thinks it is being carried by %s");
+      core_main_c_displayErrorAndQuit_FUN_005030e0
+                ("%s is carrying %s, but %s thinks it is being carried by %s",this_ptr,this_ptr_00,this_ptr_00,pCVar5);
     }
     pCVar4 = (CCharacter *)(pCVar4->base).create_event;
   } while (pCVar4 != (CCharacter *)&(this_ptr->base).platform_orientation_delta.y);

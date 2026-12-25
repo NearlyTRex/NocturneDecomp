@@ -47,7 +47,7 @@
     },
     {
       "addr": "004e4500",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "core_main.c_displayErrorAndQuit_FUN_004e4500"
     }
   ],
@@ -131,6 +131,27 @@
       "value": null
     }
   ],
+  "param_estimates": {
+    "call_site_count": 1,
+    "call_sites": [
+      {
+        "call_addr": "0049c6ad",
+        "call_type": "direct",
+        "caller": "core_fire.cpp_CFireEffect_process_FUN_0049c430",
+        "estimated_params": 0,
+        "instructions_analyzed": 12,
+        "method": "push_count",
+        "reg_params": [],
+        "stack_bytes": 0,
+        "stack_params": 0
+      }
+    ],
+    "confidence": "medium",
+    "declared_params": 0,
+    "declared_stack_bytes": 0,
+    "estimated_params": 0,
+    "matches_declared": true
+  },
   "pcode_summary": {
     "avg_pcode_per_instr": 4.357142857142857,
     "instruction_count": 70,

@@ -2,15 +2,17 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 444,
-    "complexity_score": 108,
+    "complexity_score": 169,
     "cross_reference_count": 1,
     "function_call_count": 25,
     "global_count": 41,
-    "max_suspect_severity": "clean",
-    "pseudocode_lines": 108,
-    "suspect_count": 0,
-    "suspect_types": [],
-    "total_lines": 552
+    "max_suspect_severity": "moderate",
+    "pseudocode_lines": 134,
+    "suspect_count": 3,
+    "suspect_types": [
+      "unaffected_reg"
+    ],
+    "total_lines": 578
   },
   "cross_references": [
     {
@@ -150,7 +152,7 @@
     },
     {
       "addr": "00436710",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "engine_console.cpp_CConsole_printf_FUN_00436710"
     },
     {
@@ -525,5 +527,30 @@
       }
     ]
   },
-  "suspects": []
+  "suspects": [
+    {
+      "description": "Unaffected register variable",
+      "line": 10,
+      "match": "unaff_ESI",
+      "severity": "moderate",
+      "text": "int unaff_ESI;",
+      "type": "unaffected_reg"
+    },
+    {
+      "description": "Unaffected register variable",
+      "line": 13,
+      "match": "unaff_ESI",
+      "severity": "moderate",
+      "text": "unaff_ESI = wincore_winrun_cpp_getTime_FUN_0058e9e0();",
+      "type": "unaffected_reg"
+    },
+    {
+      "description": "Unaffected register variable",
+      "line": 132,
+      "match": "unaff_ESI",
+      "severity": "moderate",
+      "text": "((double)(iVar3 - unaff_ESI) * 0.055555555555555601 * 1.52587890625e-05 *",
+      "type": "unaffected_reg"
+    }
+  ]
 }

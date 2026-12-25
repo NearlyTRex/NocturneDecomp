@@ -39,11 +39,11 @@ void __cdecl CUnion::processDeathState(CUnion *this_ptr,float delta_time);
 
 // Original: core_union.cpp_CUnion_processRangeAttackState_FUN_005a4e90
 // Address: 005a4e90
-void __cdecl CUnion::processRangeAttackState(CUnion *this_ptr);
+void __cdecl CUnion::processRangeAttackState(CUnion *this_ptr,float delta_time);
 
 // Original: core_union.cpp_CUnion_processMeleeAttackState_FUN_005a4fe0
 // Address: 005a4fe0
-void __cdecl CUnion::processMeleeAttackState(CUnion *this_ptr);
+void __cdecl CUnion::processMeleeAttackState(CUnion *this_ptr,float delta_time);
 
 // Original: core_union.cpp_CUnion_processSupportStandState_FUN_005a5130
 // Address: 005a5130

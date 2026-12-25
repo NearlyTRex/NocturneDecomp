@@ -2,12 +2,12 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 887,
-    "complexity_score": 1161,
+    "complexity_score": 1162,
     "cross_reference_count": 0,
     "function_call_count": 27,
     "global_count": 19,
     "max_suspect_severity": "moderate",
-    "pseudocode_lines": 416,
+    "pseudocode_lines": 417,
     "suspect_count": 68,
     "suspect_types": [
       "dropped_fyl2x",
@@ -24,7 +24,7 @@
       "unrolled_memset",
       "warning_unreachable"
     ],
-    "total_lines": 1303
+    "total_lines": 1304
   },
   "cross_references": [],
   "function": {
@@ -158,12 +158,12 @@
     },
     {
       "addr": "005b7790",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "crt_unknown.c_sprintf_FUN_005b7790"
     },
     {
       "addr": "00436710",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "engine_console.cpp_CConsole_printf_FUN_00436710"
     },
     {
@@ -438,12 +438,12 @@
       "line": 364,
       "match": "&stack0xfffffd7c",
       "severity": "moderate",
-      "text": "_sprintf(&stack0xfffffd7c,\"slime.wav @%f *%f\");",
+      "text": "_sprintf(&stack0xfffffd7c,\"slime.wav @%f *%f\",(double)(this_ptr->base).base.size_scale,",
       "type": "stack_ref"
     },
     {
       "description": "Direct stack address reference",
-      "line": 366,
+      "line": 367,
       "match": "&stack0xfffffd7c",
       "severity": "moderate",
       "text": "((CDemonActor *)this_ptr,&stack0xfffffd7c);",
@@ -627,7 +627,7 @@
     },
     {
       "description": "Pointer value `&CStack_15c` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 403,
+      "line": 404,
       "match": "(int)&CStack_15c",
       "severity": "moderate",
       "text": "*(float *)((int)&CStack_15c + (uint)bVar8 * -8 + 4) = afStack_bc[(uint)bVar8 * -2];",
@@ -635,7 +635,7 @@
     },
     {
       "description": "Pointer value `&CStack_15c` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 404,
+      "line": 405,
       "match": "(int)&CStack_15c",
       "severity": "moderate",
       "text": "*(float *)((int)&CStack_15c + (uint)bVar8 * -8 + (uint)bVar8 * -8 + 8) =",
@@ -683,7 +683,7 @@
     },
     {
       "description": "Watcom cascade constant fill (3 sibling fields chained through prior store of `0.0`). Replace with 3 direct stores of the constant in a .keep.",
-      "line": 406,
+      "line": 407,
       "match": "cascade_constant_fill",
       "severity": "moderate",
       "text": "(this_ptr->base).base.position_delta.z = 0.0;",
@@ -691,7 +691,7 @@
     },
     {
       "description": "Watcom cascade constant fill (3 sibling fields chained through prior store of `0.0`). Replace with 3 direct stores of the constant in a .keep.",
-      "line": 409,
+      "line": 410,
       "match": "cascade_constant_fill",
       "severity": "moderate",
       "text": "(this_ptr->base).base.model.accumulated_root_motion.z = 0.0;",
@@ -883,7 +883,7 @@
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 403,
+      "line": 404,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
       "text": "*(float *)((int)&CStack_15c + (uint)bVar8 * -8 + 4) = afStack_bc[(uint)bVar8 * -2];",
@@ -891,7 +891,7 @@
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 404,
+      "line": 405,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
       "text": "*(float *)((int)&CStack_15c + (uint)bVar8 * -8 + (uint)bVar8 * -8 + 8) =",

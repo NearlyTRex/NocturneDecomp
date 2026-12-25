@@ -2,11 +2,11 @@
 // Address: 004af340
 // Address Range: [[004af340, 004af6f7]]
 // Convention: __cdecl
-// Signature: void __cdecl core_gore_cpp_CBloodPool_render_FUN_004af340(CBloodPool *this_ptr,int expire_flag)
+// Signature: void __cdecl core_gore_cpp_CBloodPool_render_FUN_004af340(CBloodPool *this_ptr)
 
 #include "nocturne.h"
 
-void __cdecl core_gore_cpp_CBloodPool_render_FUN_004af340(CBloodPool *this_ptr,int expire_flag)
+void __cdecl core_gore_cpp_CBloodPool_render_FUN_004af340(CBloodPool *this_ptr)
 
 {
   EBloodType EVar1;

@@ -18,9 +18,10 @@ int __cdecl core_boneguy_cpp_CBoneGuy_renderTransparent_FUN_00419c20(CBoneGuy *t
     return 0;
   }
   core_actor_cpp_CDemonActor_setupRenderState_FUN_00409f20((CDemonActor *)this_ptr);
+  iVar2 = 0;
   this_ptr_00 = (*((this_ptr->base).base.base.vtable._ub)->getBoundingBox)
                           ((CDemonActor *)this_ptr,&local_20);
-  iVar2 = core_box_cpp_CBoundingBox3D_isVisible_FUN_0041ceb0(this_ptr_00);
+  iVar2 = core_box_cpp_CBoundingBox3D_isVisible_FUN_0041ceb0(this_ptr_00,iVar2);
   if (iVar2 != 0) {
     engine_drender_cpp_CDemonRenderer_setTextureCaptureMode_FUN_004619f0
               (g_CDemonRenderer_PTR_005ae704,0);

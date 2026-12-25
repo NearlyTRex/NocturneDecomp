@@ -2,14 +2,15 @@
   "compile_source": "c",
   "complexity": {
     "assembly_lines": 90,
-    "complexity_score": 262,
+    "complexity_score": 277,
     "cross_reference_count": 1,
     "function_call_count": 4,
     "global_count": 0,
     "max_suspect_severity": "moderate",
     "pseudocode_lines": 42,
-    "suspect_count": 20,
+    "suspect_count": 21,
     "suspect_types": [
+      "param_count_too_few",
       "pointer_cast",
       "pointer_truncation",
       "unnamed_param",
@@ -68,8 +69,8 @@
         "call_type": "direct",
         "caller": "crt_memory.c_realloc_FUN_005a3e50",
         "estimated_params": 4,
-        "instructions_analyzed": 5,
-        "method": "push_count",
+        "instructions_analyzed": 0,
+        "method": "add_esp",
         "reg_params": [
           "EBX",
           "EDX"
@@ -307,6 +308,17 @@
       "severity": "moderate",
       "text": "// 005a3ed5: MOVSD.REP ES:EDI,ESI",
       "type": "unrolled_memcpy"
+    },
+    {
+      "call_site_count": 1,
+      "declared_params": 0,
+      "description": "Signature has too few params - likely missing this ptr or other params",
+      "estimated_params": 4,
+      "fix_type": "add_params",
+      "match": "declared:0 vs estimated:4",
+      "param_delta": 4,
+      "text": "Function declares 0 params but call sites push 4 (4 missing)",
+      "type": "param_count_too_few"
     }
   ]
 }

@@ -52,6 +52,7 @@ int __cdecl core_inv_cpp_CInventory_addItem_FUN_004da880(CInventory *this_ptr,CD
   char *pcVar15;
   byte bVar16;
   double dVar17;
+  uint uVar18;
   char local_33c [252];
   char acStack_240 [4];
   char local_23c [256];
@@ -149,12 +150,13 @@ int __cdecl core_inv_cpp_CInventory_addItem_FUN_004da880(CInventory *this_ptr,CD
   if (local_30 == (CDemonActor *)0x0) {
     pcVar11 = local_3c;
     if ((pCVar4 == (CDemonActor *)0x0) || (bVar2)) goto LAB_004daa3e;
+    uVar18 = 0x4db429;
     dVar17 = round((double)pCVar4[2].location.position.z);
     local_18 = (CInventory *)(int)ROUND(dVar17);
-    _sprintf(acStack_240,"You've received : %d health");
+    _sprintf(acStack_240,"You've received : %d health",local_18,uVar18);
   }
   else {
-    _sprintf(local_13c,"%d ");
+    _sprintf(local_13c,"%d ",local_30[2].process_order);
     pcVar11 = local_13c;
     iVar8 = -1;
     pcVar5 = local_23c;
@@ -832,10 +834,10 @@ LAB_004db104:
             (*((actor->vtable)._ub)->onPickup)(actor,(CDemonActor *)this_ptr);
             core_actor_cpp_deleteActor_FUN_004085a0(local_18->items[0]);
             local_18->items[0] = actor;
-            core_actor_cpp_CDemonActor_getActorClassName_FUN_00408870(pCVar4);
+            pcVar11 = core_actor_cpp_CDemonActor_getActorClassName_FUN_00408870(pCVar4);
             bVar2 = true;
             engine_console_cpp_CConsole_printf_FUN_00441ff0
-                      (g_CConsolePtr,"Converting existing ammo for %s to weapon\n");
+                      (g_CConsolePtr,"Converting existing ammo for %s to weapon\n",pcVar11);
           }
         }
         local_18 = (CInventory *)&local_18->owner;

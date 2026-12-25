@@ -72,7 +72,8 @@ void __cdecl engine_drender_cpp_CDemonRenderer_renderFacetList_FUN_00484280(CDem
               if (1999 < iVar3) {
                 g_CurrentFilename = "..\\engine\\drender.cpp";
                 g_CurrentLineNumber = 2486;
-                core_main_c_displayErrorAndQuit_FUN_005030e0("CDemonRenderer::demonGZFacetList - Too many visible faces at once : %d");
+                core_main_c_displayErrorAndQuit_FUN_005030e0
+                          ("CDemonRenderer::demonGZFacetList - Too many visible faces at once : %d",iVar3);
               }
             }
             local_14 = local_14 + 1;

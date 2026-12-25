@@ -88,11 +88,11 @@
 ;   engine_drender.cpp_CDemonRenderer_captureTexture_FUN_00484f00
 ;   engine_drender.cpp_CDemonRenderer_depthTest_FUN_00484fd0
 ;   engine_drender.cpp_CDemonRenderer_getCameraRotationRadians_FUN_00483b70
+;   engine_drender.cpp_CDemonRenderer_matrixPop_FUN_004839a0
 ;   engine_drender.cpp_CDemonRenderer_processCameraRelativeVertex_FUN_004837b0
 ;   engine_drender.cpp_CDemonRenderer_renderBlendedDirect_FUN_00483050
 ;   engine_drender.cpp_CDemonRenderer_setBlendMode_FUN_00483dd0
 ;   engine_drender.cpp_CDemonRenderer_setRenderAlpha_FUN_00483de0
-;   engine_drender.cpp_pop_FUN_004839a0
 ;   engine_special.cpp_transformAndProjectPoint_FUN_00580173
 ;   engine_special.cpp_transformPoint_FUN_0058043c
 ;
@@ -412,8 +412,8 @@ section .text
     ADD ESP,0x8                         ; 005aeca1
     MOV EDX,dword ptr [0x00612560]      ; 005aeca4 | g_CDemonRenderer_PTR_00612560
     PUSH EDX                            ; 005aecaa | g_CDemonRenderer_01bc120c
-    CALL engine_drender.cpp_pop_FUN_004839a0 ; 005aecab
-        ;   XREF to: 004839a0 (UNCONDITIONAL_CALL)  ; void engine_drender.cpp_pop_FUN_004839a0()
+    CALL engine_drender.cpp_CDemonRenderer_matrixPop_FUN_004839a0 ; 005aecab
+        ;   XREF to: 004839a0 (UNCONDITIONAL_CALL)  ; void engine_drender.cpp_CDemonRenderer_matrixPop_FUN_004839a0(CDemonRenderer * this_ptr)
     ADD ESP,0x4                         ; 005aecb0
     INC EDI                             ; 005aecb3
         ;   Label: LAB_005aecb3
@@ -621,8 +621,8 @@ section .text
     ADD ESP,0x8                         ; 005aefa5
     MOV EDX,dword ptr [0x00612560]      ; 005aefa8 | g_CDemonRenderer_PTR_00612560
     PUSH EDX                            ; 005aefae | g_CDemonRenderer_01bc120c
-    CALL engine_drender.cpp_pop_FUN_004839a0 ; 005aefaf
-        ;   XREF to: 004839a0 (UNCONDITIONAL_CALL)  ; void engine_drender.cpp_pop_FUN_004839a0()
+    CALL engine_drender.cpp_CDemonRenderer_matrixPop_FUN_004839a0 ; 005aefaf
+        ;   XREF to: 004839a0 (UNCONDITIONAL_CALL)  ; void engine_drender.cpp_CDemonRenderer_matrixPop_FUN_004839a0(CDemonRenderer * this_ptr)
     ADD ESP,0x4                         ; 005aefb4
     JMP 0x005aed57                      ; 005aefb7
         ;   XREF to: 005aed57 (UNCONDITIONAL_JUMP)  ; LAB_005aed57

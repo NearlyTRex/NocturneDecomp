@@ -367,7 +367,7 @@ void __cdecl CFireEffect::render(CFireEffect *this_ptr);
 
 // Original: core_fire.cpp_CFireEffect_renderDecals_FUN_0048a970
 // Address: 0048a970
-void __cdecl CFireEffect::renderDecals(CFireEffect *this_ptr,int render_mode,int render_completeness);
+void __cdecl CFireEffect::renderDecals(CFireEffect *this_ptr,int render_mode);
 
 // Original: core_fire.cpp_CFireEffect_createDefaultSmoke_FUN_0048aae0
 // Address: 0048aae0

@@ -23,8 +23,11 @@ void __cdecl core_game_cpp_CGame_finishAct_FUN_004bfee0(CGame *this_ptr)
   double dVar10;
   char *pcVar11;
   char acStack_14c [256];
-  byte auStack_4c [36];
+  byte auStack_4c [28];
+  uint uStack_30;
+  uint uStack_2c;
   int iStack_28;
+  uint uStack_24;
   int local_20;
   int local_1c;
   int local_14;
@@ -74,6 +77,7 @@ void __cdecl core_game_cpp_CGame_finishAct_FUN_004bfee0(CGame *this_ptr)
     pcVar11[1] = cVar2;
     pcVar11 = pcVar11 + 2;
   } while (cVar2 != '\0');
+  iVar6 = iStack_28;
   pcVar3 = "\n\n";
   iVar4 = -1;
   pcVar11 = &stack0xfffffab4;
@@ -96,7 +100,7 @@ void __cdecl core_game_cpp_CGame_finishAct_FUN_004bfee0(CGame *this_ptr)
     pcVar8 = pcVar8 + 2;
   } while (cVar2 != '\0');
   uVar7 = 0;
-  _sprintf(acStack_14c,"%2d:%2d:%2d.%2d\n\n");
+  _sprintf(acStack_14c,"%2d:%2d:%2d.%2d\n\n",uStack_2c,uStack_30,uStack_24,iVar6);
   do {
     uVar5 = 0xffffffff;
     pcVar11 = acStack_14c;
@@ -113,12 +117,12 @@ void __cdecl core_game_cpp_CGame_finishAct_FUN_004bfee0(CGame *this_ptr)
     uVar7 = uVar7 + 1;
   } while( true );
   pcVar11 = acStack_14c;
-  iVar4 = -1;
+  iVar6 = -1;
   pcVar3 = &stack0xfffffab4;
   do {
     pcVar8 = pcVar3;
-    if (iVar4 == 0) break;
-    iVar4 = iVar4 + -1;
+    if (iVar6 == 0) break;
+    iVar6 = iVar6 + -1;
     pcVar8 = pcVar3 + (uint)bVar9 * -2 + 1;
     cVar2 = *pcVar3;
     pcVar3 = pcVar8;
@@ -134,12 +138,12 @@ void __cdecl core_game_cpp_CGame_finishAct_FUN_004bfee0(CGame *this_ptr)
     pcVar8 = pcVar8 + 2;
   } while (cVar2 != '\0');
   pcVar3 = support_newmsg_cpp_getLocalizedString_FUN_00508960("Total body count");
-  iVar4 = -1;
+  iVar6 = -1;
   pcVar11 = &stack0xfffffab4;
   do {
     pcVar8 = pcVar11;
-    if (iVar4 == 0) break;
-    iVar4 = iVar4 + -1;
+    if (iVar6 == 0) break;
+    iVar6 = iVar6 + -1;
     pcVar8 = pcVar11 + (uint)bVar9 * -2 + 1;
     cVar2 = *pcVar11;
     pcVar11 = pcVar8;
@@ -155,12 +159,12 @@ void __cdecl core_game_cpp_CGame_finishAct_FUN_004bfee0(CGame *this_ptr)
     pcVar8 = pcVar8 + 2;
   } while (cVar2 != '\0');
   pcVar3 = "\n\n";
-  iVar4 = -1;
+  iVar6 = -1;
   pcVar11 = &stack0xfffffab4;
   do {
     pcVar8 = pcVar11;
-    if (iVar4 == 0) break;
-    iVar4 = iVar4 + -1;
+    if (iVar6 == 0) break;
+    iVar6 = iVar6 + -1;
     pcVar8 = pcVar11 + (uint)bVar9 * -2 + 1;
     cVar2 = *pcVar11;
     pcVar11 = pcVar8;
@@ -175,15 +179,15 @@ void __cdecl core_game_cpp_CGame_finishAct_FUN_004bfee0(CGame *this_ptr)
     pcVar8[1] = cVar2;
     pcVar8 = pcVar8 + 2;
   } while (cVar2 != '\0');
-  _sprintf(acStack_14c,"%d\n\n");
+  _sprintf(acStack_14c,"%d\n\n",this_ptr->total_kill_count);
   this_ptr_00 = g_CBitFont_PTR_01549aa8;
   pcVar11 = acStack_14c;
-  iVar4 = -1;
+  iVar6 = -1;
   pcVar3 = &stack0xfffffab4;
   do {
     pcVar8 = pcVar3;
-    if (iVar4 == 0) break;
-    iVar4 = iVar4 + -1;
+    if (iVar6 == 0) break;
+    iVar6 = iVar6 + -1;
     pcVar8 = pcVar3 + (uint)bVar9 * -2 + 1;
     cVar2 = *pcVar3;
     pcVar3 = pcVar8;
@@ -199,21 +203,21 @@ void __cdecl core_game_cpp_CGame_finishAct_FUN_004bfee0(CGame *this_ptr)
     pcVar8 = pcVar8 + 2;
   } while (cVar2 != '\0');
   engine_3d_c_setRenderAlpha_FUN_00406bf0(0xffff);
-  iVar4 = engine_font_cpp_CBitFont_wrapTextToLines_FUN_004b2e40
+  iVar6 = engine_font_cpp_CBitFont_wrapTextToLines_FUN_004b2e40
                     (this_ptr_00,&stack0xfffffab4,g_ActStatsTextBuffer2,0x14,0x100,0xc0);
-  iVar6 = 0;
-  local_1c = iVar4;
+  iVar4 = 0;
+  local_1c = iVar6;
   local_20 = engine_font_cpp_CBitFont_getCharHeight_FUN_004b30f0(this_ptr_00,0x58);
   y = 0xf0;
-  if (0 < iVar4) {
+  if (0 < iVar6) {
     pcVar11 = g_ActStatsTextBuffer2;
     do {
-      iVar6 = iVar6 + 1;
+      iVar4 = iVar4 + 1;
       engine_font_cpp_CBitFont_drawTextCenterInBounds_FUN_004b0fa0
                 (this_ptr_00,0x1c0,0x27f,y,0xf8,0,pcVar11);
       pcVar11 = pcVar11 + 0x100;
       y = y + local_20;
-    } while (iVar6 < local_1c);
+    } while (iVar4 < local_1c);
   }
   wincore_wddvmem_cpp_swapBuffers_FUN_0057a8a0();
   engine_2d_c_clearInputAndWait_FUN_004032b0();

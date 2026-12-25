@@ -16,15 +16,15 @@ void __cdecl cockpit_drawsurf_cpp_testDrawingSurface_FUN_00468b80(CBitFont *test
   int iStack0000006c;
   int iStack000000b8;
   int iStack000000cc;
-  byte *puStack0000017c;
-  int iStack00000188;
-  int in_stack_00000228;
-  int in_stack_00000288;
-  int in_stack_00000290;
-  int in_stack_000002a0;
-  int in_stack_0000030c;
-  int in_stack_0000032c;
-  int in_stack_00000394;
+  int iStack000001c8;
+  int iStack000001cc;
+  int in_stack_000001f0;
+  int in_stack_000001f8;
+  int in_stack_00000208;
+  int in_stack_00000224;
+  int in_stack_00000230;
+  int in_stack_00000234;
+  int in_stack_00000264;
   
   if ((0x27f < g_INT_006141b8) && (0x1df < g_INT_006141bc)) {
     cockpit_drawsurf_cpp_CDrawSurface_initFromParent_FUN_00465d30
@@ -114,10 +114,10 @@ void __cdecl cockpit_drawsurf_cpp_testDrawingSurface_FUN_00468b80(CBitFont *test
     cockpit_drawsurf_cpp_CDrawSurface_drawClippedLine_FUN_00466820
               ((CDrawSurface *)&stack0x000000f0,0,0,0x13,9);
     iVar2 = g_INT_006141bc / 2 + 0x66;
-    iVar3 = g_INT_006141bc - iVar2;
+    iVar4 = g_INT_006141bc - iVar2;
     iVar1 = test_font->current_line_height;
     cockpit_drawsurf_cpp_CDrawSurface_initFromParent_FUN_00465d30
-              ((CDrawSurface *)&stack0x00000184,g_INT_006141b8 / 2,iVar2,0xc9,iVar3,
+              ((CDrawSurface *)&stack0x00000184,g_INT_006141b8 / 2,iVar2,0xc9,iVar4,
                (CDrawSurface *)0x0);
     cockpit_drawsurf_cpp_setColorRGB_FUN_004660b0(0x80,0x80,0x80);
     cockpit_drawsurf_cpp_CDrawSurface_fillFullSurface_FUN_00467ac0((CDrawSurface *)&stack0x00000190)
@@ -131,96 +131,98 @@ void __cdecl cockpit_drawsurf_cpp_testDrawingSurface_FUN_00468b80(CBitFont *test
     cockpit_drawsurf_cpp_CDrawSurface_drawTextRightAlignedPrintf_FUN_004682a0
               ((CDrawSurface *)&stack0x00000190,1,1,"%s");
     cockpit_drawsurf_cpp_CDrawSurface_drawTextRightAlignedVariantPrintf_FUN_00468370
-              ((CDrawSurface *)&stack0x000001a0,199,1,"%s");
+              ((CDrawSurface *)&stack0x00000190,199,1,"%s");
     cockpit_drawsurf_cpp_CDrawSurface_drawTextCenteredPrintf_FUN_00468440
-              ((CDrawSurface *)&stack0x000001b0,100,1,"%s");
+              ((CDrawSurface *)&stack0x00000190,100,1,"%s");
     iVar2 = iVar1 + 1;
     cockpit_drawsurf_cpp_CDrawSurface_drawTextRightAlignedVCenteredPrintf_FUN_00468510
-              ((CDrawSurface *)&stack0x000001c0,100,iVar2,"%s");
+              ((CDrawSurface *)&stack0x00000190,100,iVar2,"%s");
+    iVar3 = iVar1 * 2;
+    iStack000001c8 = iVar3 + 1;
     cockpit_drawsurf_cpp_CDrawSurface_drawTextCenteredBothPrintf_FUN_004685e0
-              ((CDrawSurface *)&stack0x000001d0,100,iVar1 * 2 + 1,"%s");
+              ((CDrawSurface *)&stack0x00000190,100,iStack000001c8,"%s");
     cockpit_drawsurf_cpp_CDrawSurface_drawTextCenteredInBoundsPrintf_FUN_004686b0
-              ((CDrawSurface *)&stack0x000001e0,0x32,0x96,iVar3 + iVar1 * -3,"%s");
+              ((CDrawSurface *)&stack0x00000190,0x32,0x96,iVar4 + iVar1 * -3,"%s");
     cockpit_drawsurf_cpp_CDrawSurface_drawTextCenteredInAreaPrintf_FUN_00468790
-              ((CDrawSurface *)&stack0x000001f4,100,(iVar3 - in_stack_00000228) + -0x32,
-               (iVar3 - in_stack_00000228) + 0x32,"%s");
-    puStack0000017c = &stack0x00000228;
-    iVar3 = iVar3 - iVar1;
+              ((CDrawSurface *)&stack0x00000190,100,(iVar4 - iVar3) + -0x32,(iVar4 - iVar3) + 0x32,
+               "%s");
+    iVar4 = iVar4 - iVar1;
     cockpit_drawsurf_cpp_CDrawSurface_drawTextCenteredInAreaWithWidthPrintf_FUN_00468880
-              ((CDrawSurface *)&stack0x00000208,0x32,0x96,iVar3 + -0x32,iVar3 + 0x32,"%s");
-    iStack00000188 = 0x469171;
+              ((CDrawSurface *)&stack0x00000190,0x32,0x96,iVar4 + -0x32,iVar4 + 0x32,"%s");
     cockpit_drawsurf_cpp_CDrawSurface_drawTextCenteredFullSurfacePrintf_FUN_00468a90
-              ((CDrawSurface *)&stack0x00000220,"%s");
+              ((CDrawSurface *)&stack0x00000190,"%s");
     cockpit_drawsurf_cpp_setColor_FUN_00465ea0(0xfb);
-    cockpit_drawsurf_cpp_CDrawSurface_plotPixel_FUN_00466360((CDrawSurface *)&stack0x00000228,1,1);
-    cockpit_drawsurf_cpp_CDrawSurface_plotPixel_FUN_00466360((CDrawSurface *)&stack0x00000234,199,1)
+    cockpit_drawsurf_cpp_CDrawSurface_plotPixel_FUN_00466360((CDrawSurface *)&stack0x00000190,1,1);
+    cockpit_drawsurf_cpp_CDrawSurface_plotPixel_FUN_00466360((CDrawSurface *)&stack0x0000019c,199,1)
     ;
-    cockpit_drawsurf_cpp_CDrawSurface_plotPixel_FUN_00466360((CDrawSurface *)&stack0x00000240,100,1)
+    cockpit_drawsurf_cpp_CDrawSurface_plotPixel_FUN_00466360((CDrawSurface *)&stack0x000001a8,100,1)
     ;
     cockpit_drawsurf_cpp_CDrawSurface_plotPixel_FUN_00466360
-              ((CDrawSurface *)&stack0x0000024c,100,iVar2);
+              ((CDrawSurface *)&stack0x000001b4,100,iVar2);
     cockpit_drawsurf_cpp_CDrawSurface_plotPixel_FUN_00466360
-              ((CDrawSurface *)&stack0x00000258,100,in_stack_00000290);
+              ((CDrawSurface *)&stack0x000001c0,100,in_stack_000001f8);
     cockpit_drawsurf_cpp_CDrawSurface_plotPixel_FUN_00466360
-              ((CDrawSurface *)&stack0x00000264,100,in_stack_00000288);
+              ((CDrawSurface *)&stack0x000001cc,100,in_stack_000001f0);
     cockpit_drawsurf_cpp_CDrawSurface_plotPixel_FUN_00466360
-              ((CDrawSurface *)&stack0x00000270,100,in_stack_000002a0);
+              ((CDrawSurface *)&stack0x000001d8,100,in_stack_00000208);
     cockpit_drawsurf_cpp_CDrawSurface_plotPixel_FUN_00466360
-              ((CDrawSurface *)&stack0x0000027c,100,iVar3);
+              ((CDrawSurface *)&stack0x000001e4,100,iVar4);
     iVar3 = g_INT_006141bc / 2 + 0x66;
     iVar4 = g_INT_006141bc - iVar3;
     cockpit_drawsurf_cpp_CDrawSurface_initFromParent_FUN_00465d30
-              ((CDrawSurface *)&stack0x00000248,g_INT_006141b8 / 2 + -0xca,iVar3,0xc9,iVar4,
+              ((CDrawSurface *)&stack0x000001b0,g_INT_006141b8 / 2 + -0xca,iVar3,0xc9,iVar4,
                (CDrawSurface *)0x0);
     cockpit_drawsurf_cpp_setColorRGB_FUN_004660b0(0x80,0x80,0x80);
-    cockpit_drawsurf_cpp_CDrawSurface_fillFullSurface_FUN_00467ac0((CDrawSurface *)&stack0x00000254)
+    cockpit_drawsurf_cpp_CDrawSurface_fillFullSurface_FUN_00467ac0((CDrawSurface *)&stack0x000001bc)
     ;
     cockpit_drawsurf_cpp_setColor_FUN_00465ea0(7);
     cockpit_drawsurf_cpp_CDrawSurface_drawSurfaceBorder_FUN_004673b0
-              ((CDrawSurface *)&stack0x00000254);
+              ((CDrawSurface *)&stack0x000001bc);
     cockpit_drawsurf_cpp_setColor_FUN_00465ea0(0xf9);
     cockpit_drawsurf_cpp_setCurrentFont_FUN_00466350((CBitFont *)0x0);
     test_font->rendering_ready = 1;
     cockpit_drawsurf_cpp_CDrawSurface_drawTextRightAlignedPrintf_FUN_004682a0
-              ((CDrawSurface *)&stack0x00000254,1,1,"%s");
+              ((CDrawSurface *)&stack0x000001bc,1,1,"%s");
     cockpit_drawsurf_cpp_CDrawSurface_drawTextRightAlignedVariantPrintf_FUN_00468370
-              ((CDrawSurface *)&stack0x00000264,199,1,"%s");
+              ((CDrawSurface *)&stack0x000001bc,199,1,"%s");
     cockpit_drawsurf_cpp_CDrawSurface_drawTextCenteredPrintf_FUN_00468440
-              ((CDrawSurface *)&stack0x00000274,100,1,"%s");
+              ((CDrawSurface *)&stack0x000001bc,100,1,"%s");
     cockpit_drawsurf_cpp_CDrawSurface_drawTextRightAlignedVCenteredPrintf_FUN_00468510
-              ((CDrawSurface *)&stack0x00000284,100,iVar2,"%s");
+              ((CDrawSurface *)&stack0x000001bc,100,iVar2,"%s");
     cockpit_drawsurf_cpp_CDrawSurface_drawTextCenteredBothPrintf_FUN_004685e0
-              ((CDrawSurface *)&stack0x00000294,100,in_stack_0000030c,"%s");
+              ((CDrawSurface *)&stack0x000001bc,100,in_stack_00000234,"%s");
     cockpit_drawsurf_cpp_CDrawSurface_drawTextCenteredInBoundsPrintf_FUN_004686b0
-              ((CDrawSurface *)&stack0x000002a4,0x32,0x96,iVar4 - in_stack_0000030c,"%s");
-    in_stack_0000032c = iVar4 - in_stack_0000032c;
+              ((CDrawSurface *)&stack0x000001bc,0x32,0x96,iVar4 - in_stack_00000224,"%s");
+    in_stack_00000230 = iVar4 - in_stack_00000230;
     cockpit_drawsurf_cpp_CDrawSurface_drawTextCenteredInAreaPrintf_FUN_00468790
-              ((CDrawSurface *)&stack0x000002b8,100,in_stack_0000032c + -0x32,
-               in_stack_0000032c + 0x32,"%s");
+              ((CDrawSurface *)&stack0x000001bc,100,in_stack_00000230 + -0x32,
+               in_stack_00000230 + 0x32,"%s");
     iVar4 = iVar4 - iVar1;
     cockpit_drawsurf_cpp_CDrawSurface_drawTextCenteredInAreaWithWidthPrintf_FUN_00468880
-              ((CDrawSurface *)&stack0x000002cc,0x32,0x96,iVar4 + -0x32,iVar4 + 0x32,"%s");
+              ((CDrawSurface *)&stack0x000001bc,0x32,0x96,iVar4 + -0x32,iVar4 + 0x32,"%s");
     cockpit_drawsurf_cpp_CDrawSurface_drawTextCenteredFullSurfacePrintf_FUN_00468a90
-              ((CDrawSurface *)&stack0x000002e4,"%s");
+              ((CDrawSurface *)&stack0x000001bc,"%s");
     cockpit_drawsurf_cpp_setColor_FUN_00465ea0(0xfb);
-    cockpit_drawsurf_cpp_CDrawSurface_plotPixel_FUN_00466360((CDrawSurface *)&stack0x000002ec,1,1);
-    cockpit_drawsurf_cpp_CDrawSurface_plotPixel_FUN_00466360((CDrawSurface *)&stack0x000002f8,199,1)
+    cockpit_drawsurf_cpp_CDrawSurface_plotPixel_FUN_00466360((CDrawSurface *)&stack0x000001bc,1,1);
+    cockpit_drawsurf_cpp_CDrawSurface_plotPixel_FUN_00466360((CDrawSurface *)&stack0x000001c8,199,1)
     ;
-    cockpit_drawsurf_cpp_CDrawSurface_plotPixel_FUN_00466360((CDrawSurface *)&stack0x00000304,100,1)
+    cockpit_drawsurf_cpp_CDrawSurface_plotPixel_FUN_00466360((CDrawSurface *)&stack0x000001d4,100,1)
     ;
     cockpit_drawsurf_cpp_CDrawSurface_plotPixel_FUN_00466360
-              ((CDrawSurface *)&stack0x00000310,100,iVar2);
+              ((CDrawSurface *)&stack0x000001e0,100,iVar2);
     cockpit_drawsurf_cpp_CDrawSurface_plotPixel_FUN_00466360
-              ((CDrawSurface *)&stack0x0000031c,100,in_stack_00000394);
+              ((CDrawSurface *)&stack0x000001ec,100,in_stack_00000264);
     cockpit_drawsurf_cpp_CDrawSurface_plotPixel_FUN_00466360
-              ((CDrawSurface *)&stack0x00000328,100,in_stack_00000394);
+              ((CDrawSurface *)&stack0x000001f8,100,in_stack_00000264);
     cockpit_drawsurf_cpp_CDrawSurface_plotPixel_FUN_00466360
-              ((CDrawSurface *)&stack0x00000334,100,in_stack_0000032c);
+              ((CDrawSurface *)&stack0x00000204,100,in_stack_00000230);
     cockpit_drawsurf_cpp_CDrawSurface_plotPixel_FUN_00466360
-              ((CDrawSurface *)&stack0x00000340,100,iVar4);
+              ((CDrawSurface *)&stack0x00000210,100,iVar4);
+    iStack000001cc = 0x4694c6;
     cockpit_drawsurf_cpp_setColor_FUN_00465ea0(4);
+    iStack000001cc = 0x4694d3;
     cockpit_drawsurf_cpp_CDrawSurface_drawAnimatedFullSurface_FUN_004677e0
-              ((CDrawSurface *)&stack0x0000034c);
+              ((CDrawSurface *)&stack0x0000021c);
     return;
   }
   return;

@@ -19,7 +19,7 @@ void __cdecl cockpit_pkbitmap_cpp_CPackedBitmap_openPBMFile_FUN_00510160(CPacked
   file_handle = engine_dosio_cpp_getFile_FUN_004659c0
                           ("art",this_ptr->filename,"rb");
   if (file_handle == (_FILE *)0x0) {
-    _sprintf(acStack_60,"Unable to open PBM file %s");
+    _sprintf(acStack_60,"Unable to open PBM file %s",this_ptr);
     g_CurrentLineNumber = 1308;
     g_CurrentFilename = "..\\cockpit\\pkbitmap.cpp";
     core_main_c_displayErrorAndQuit_FUN_004e4330(acStack_60);

@@ -242,7 +242,8 @@ LAB_00500809:
                            (CVector3f *)(auStack_160 + 0x10));
         if (iVar4 != 0) {
           dVar15 = __BITCAST_DOUBLE(CONCAT44((int)((ulonglong)dVar15 >> 0x20),pCStack_2c));
-          engine_console_cpp_CConsole_printf_FUN_00445430(g_CConsolePtr,"%s in volume\n");
+          engine_console_cpp_CConsole_printf_FUN_00445430
+                    (g_CConsolePtr,"%s in volume\n",pCStack_2c);
           this_ptr_00 = g_CHero_PTR_ARRAY_01d06aa4[g_INT_01d06ab4];
           fStack_c0 = (this_ptr_00->base).base.location.position.x - (position->position).x;
           fStack_bc = (this_ptr_00->base).base.location.position.y -

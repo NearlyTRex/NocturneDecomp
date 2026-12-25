@@ -24,7 +24,8 @@ uint __cdecl engine_pod_cpp_CPodFile_computeFileCRC_FUN_0051af80(CPodFile *this_
   if (file == (_FILE *)0x0) {
     g_CurrentFilename = "..\\engine\\pod.cpp";
     g_CurrentLineNumber = 938;
-    core_main_c_displayErrorAndQuit_FUN_004e4500("CPodFile::computeOneFileCRC - can't open %s");
+    core_main_c_displayErrorAndQuit_FUN_004e4500
+              ("CPodFile::computeOneFileCRC - can't open %s",this_ptr->filename);
   }
   _fseek(file,this_ptr->directory_entries[file_index].offset,0);
   uVar1 = this_ptr->directory_entries[file_index].size;

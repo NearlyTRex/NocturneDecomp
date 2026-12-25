@@ -32,8 +32,9 @@ int __cdecl core_platfrm_cpp_CPlatform_renderOpaque_FUN_004f6c60(CPlatform *this
       return 0;
     }
     core_actor_cpp_CDemonActor_setupRenderState_FUN_00409f20(&this_ptr->base);
+    iVar1 = 0;
     pCVar2 = (*((this_ptr->base).vtable._ub)->getBoundingBox)(&this_ptr->base,&local_28);
-    iVar1 = core_box_cpp_CBoundingBox3D_isVisible_FUN_0041ceb0(pCVar2);
+    iVar1 = core_box_cpp_CBoundingBox3D_isVisible_FUN_0041ceb0(pCVar2,iVar1);
     if (iVar1 != 0) {
       if (this_ptr->plot_as_box_in_shadow == 0) {
 LAB_004f6d5e:

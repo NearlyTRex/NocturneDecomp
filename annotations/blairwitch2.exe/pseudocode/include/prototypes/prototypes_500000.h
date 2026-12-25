@@ -85,7 +85,7 @@ void __cdecl core_moon_cpp_CMoon_update_FUN_005024a0(CMoon *this_ptr,float delta
 void __cdecl core_moon_cpp_CMoon_render_FUN_00502510(CMoon *this_ptr);
 CAlphaBitmap * __cdecl core_moon_cpp_CAlphaBitmap_arrdtor75_FUN_00502720(CAlphaBitmap *this_ptr,uint flags);
 CMotionList * __cdecl core_moon_cpp_CMotionList_ctor_FUN_00502760(CMotionList *this_ptr);
-CMotionList * __cdecl core_moon_cpp_CMotionList_dtor_FUN_00502790(CMotionList *this_ptr);
+CMotionList * __cdecl core_moon_cpp_CMotionList_dtor_FUN_00502790(CMotionList *this_ptr,uint flags);
 void __cdecl core_moon_cpp_CMotionList_free_FUN_005027b0(CMotionList *this_ptr);
 void __cdecl core_motion_cpp_CMotionList_load_FUN_00502820(CMotionList *this_ptr,_FILE *file_handle);
 void __cdecl core_motion_cpp_CMotionList_save_FUN_00502c20(CMotionList *this_ptr,_FILE *file_handle);

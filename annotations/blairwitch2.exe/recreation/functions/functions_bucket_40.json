@@ -6890,7 +6890,7 @@
       "ptr":0
     },
     "tu":"cockpit/drawsurf.cpp",
-    "variadic":false
+    "variadic":true
   },
   {
     "addr":"00468940",
@@ -6928,7 +6928,7 @@
       "ptr":0
     },
     "tu":"cockpit/drawsurf.cpp",
-    "variadic":false
+    "variadic":true
   },
   {
     "addr":"0046ae40",
@@ -7043,11 +7043,12 @@
     "calls":[
       "004ea570"
     ],
+    "cls":"CDemonRenderer",
     "conv":"__cdecl",
     "instructions":2,
     "method":"popViewport",
-    "name":"engine_drender.cpp_popViewport_FUN_0046b740",
-    "receiver":false,
+    "name":"engine_drender.cpp_CDemonRenderer_popViewport_FUN_0046b740",
+    "receiver":true,
     "ret":{
       "kind":"builtin",
       "name":"void",
@@ -7712,7 +7713,7 @@
       "ptr":0
     },
     "tu":"shape/edittool.cpp",
-    "variadic":false
+    "variadic":true
   },
   {
     "addr":"0047db40",
@@ -9963,11 +9964,21 @@
     "instructions":8,
     "method":"dtor",
     "name":"core_fldnotes.cpp_SNotesEntry_dtor_FUN_004a32c0",
+    "params":[
+      {
+        "name":"flags",
+        "type":{
+          "kind":"builtin",
+          "name":"uint",
+          "ptr":0
+        }
+      }
+    ],
     "receiver":true,
     "ret":{
-      "kind":"builtin",
-      "name":"char",
-      "ptr":3
+      "kind":"struct",
+      "name":"SNotesEntry",
+      "ptr":1
     },
     "tu":"core/fldnotes.cpp",
     "variadic":false
@@ -24141,6 +24152,16 @@
     "instructions":8,
     "method":"processNothingState",
     "name":"core_basicene.cpp_CBasicEnemy_processNothingState_FUN_0059ebc0",
+    "params":[
+      {
+        "name":"delta_time",
+        "type":{
+          "kind":"builtin",
+          "name":"float",
+          "ptr":0
+        }
+      }
+    ],
     "receiver":true,
     "ret":{
       "kind":"builtin",
@@ -24492,6 +24513,16 @@
     "instructions":228,
     "method":"processMeleeAttackState",
     "name":"core_fforest.cpp_CTwigZombie_processMeleeAttackState_FUN_005a2ac0",
+    "params":[
+      {
+        "name":"delta_time",
+        "type":{
+          "kind":"builtin",
+          "name":"float",
+          "ptr":0
+        }
+      }
+    ],
     "receiver":true,
     "ret":{
       "kind":"builtin",

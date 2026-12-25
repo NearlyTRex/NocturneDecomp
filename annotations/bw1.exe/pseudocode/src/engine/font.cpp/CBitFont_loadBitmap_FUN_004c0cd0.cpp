@@ -43,7 +43,7 @@ void __cdecl engine_font_cpp_CBitFont_loadBitmap_FUN_004c0cd0(CBitFont *this_ptr
   this_ptr->bitmap_widths[this_ptr->bitmap_count] = width;
   iVar2 = engine_dosio_cpp_getFileSize_FUN_00478fb0("art",filename);
   if (iVar2 < (int)size) {
-    _sprintf(local_468,"Invalid font file size (%s).");
+    _sprintf(local_468,"Invalid font file size (%s).",filename);
     g_CurrentFilename = "..\\engine\\font.cpp";
     g_CurrentLineNumber = 271;
     core_main_c_displayErrorAndQuit_FUN_005030e0(local_468);
@@ -51,7 +51,7 @@ void __cdecl engine_font_cpp_CBitFont_loadBitmap_FUN_004c0cd0(CBitFont *this_ptr
   pvVar3 = operator_new_array(size);
   this_ptr->bitmap_data[this_ptr->bitmap_count] = pvVar3;
   if (this_ptr->bitmap_data[this_ptr->bitmap_count] == (void *)0x0) {
-    _sprintf(local_468,"Unable to allocate memory for font bitmap (%s).");
+    _sprintf(local_468,"Unable to allocate memory for font bitmap (%s).",filename);
     g_CurrentLineNumber = 279;
     g_CurrentFilename = "..\\engine\\font.cpp";
     core_main_c_displayErrorAndQuit_FUN_005030e0(local_468);
@@ -66,7 +66,7 @@ void __cdecl engine_font_cpp_CBitFont_loadBitmap_FUN_004c0cd0(CBitFont *this_ptr
   if (iVar2 == 0) {
     g_CurrentFilename = "..\\engine\\font.cpp";
     g_CurrentLineNumber = 296;
-    core_main_c_displayErrorAndQuit_FUN_005030e0("CBitFont::addBitmap - File not found : %s");
+    core_main_c_displayErrorAndQuit_FUN_005030e0("CBitFont::addBitmap - File not found : %s",local_33c);
   }
   else {
     iVar2 = 0;

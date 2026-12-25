@@ -23,6 +23,6 @@ int __cdecl core_setutil_cpp_C3DSLight_isVisible_FUN_00515c40(C3DSLight *this_pt
   CStack_18.max.z = CStack_18.max.x;
   engine_drender_cpp_CDemonRenderer_processCameraRelativeVertex_FUN_00460a00
             (g_CDemonRenderer_PTR_005ae704,&this_ptr->pos);
-  iVar1 = core_box_cpp_CBoundingBox3D_isVisible_FUN_0041ceb0(&CStack_18);
+  iVar1 = core_box_cpp_CBoundingBox3D_isVisible_FUN_0041ceb0(&CStack_18,0);
   return iVar1;
 }

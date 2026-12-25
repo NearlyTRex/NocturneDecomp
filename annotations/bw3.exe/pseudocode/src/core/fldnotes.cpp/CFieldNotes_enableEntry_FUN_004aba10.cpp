@@ -49,14 +49,15 @@ LAB_004aba48:
     default:
       g_CurrentFilename = "..\\core\\fldnotes.cpp";
       g_CurrentLineNumber = 2687;
-      core_main_c_displayErrorAndQuit_FUN_004e4330("Field note %s has invalid type %d");
+      core_main_c_displayErrorAndQuit_FUN_004e4330
+                ("Field note %s has invalid type %d",pSVar1,pSVar1->kind);
 switchD_004aba5a_caseD_1:
       g_INT_005fe374 = 1;
       return;
     }
   }
   shape_edittool_cpp_CEditorTools_showError_FUN_0047cf40
-            (g_CEditorToolsPtr,"CFieldNotes::enableEntry - entry '%s' not found");
+            (g_CEditorToolsPtr,"CFieldNotes::enableEntry - entry '%s' not found",entry_name);
   g_INT_005fe374 = 1;
   return;
 }

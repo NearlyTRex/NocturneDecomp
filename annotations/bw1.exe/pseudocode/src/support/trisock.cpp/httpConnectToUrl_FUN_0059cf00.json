@@ -35,7 +35,7 @@
     },
     {
       "addr": "005bfb40",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "crt_unknown.c_sprintf_FUN_005bfb40"
     },
     {
@@ -214,7 +214,7 @@
       "line": 27,
       "match": "&stack0xfffff420",
       "severity": "moderate",
-      "text": "_sprintf(&stack0xfffff420,\"Looking up %s\");",
+      "text": "_sprintf(&stack0xfffff420,\"Looking up %s\",host_name);",
       "type": "stack_ref"
     },
     {

@@ -31,7 +31,7 @@ void FUN_005bfb00(int *param_1,undefined1 param_2);
 
 // Original: crt_unknown.c_sprintf_FUN_005bfb40
 // Address: 005bfb40
-int __cdecl sprintf(char *buffer,char *format);
+int __cdecl sprintf(char *buffer,char *format,...) __attribute__((format(printf, 2, 3)));
 
 // Original: crt_unknown.c_FUN_005bfb90
 // Address: 005bfb90
@@ -99,7 +99,7 @@ void FUN_005c0a00(Heap *param_1);
 
 // Original: crt_unknown.c_FUN_005c0d54
 // Address: 005c0d54
-undefined4 FUN_005c0d54(undefined4 param_1,undefined4 param_2);
+int FUN_005c0d54(_FILE *param_1,int param_2);
 
 // Original: crt_unknown.c_FUN_005c0d7c
 // Address: 005c0d7c
@@ -493,10 +493,6 @@ int FUN_005c5c78(int param_1,int *param_2);
 // Address: 005c5f7c
 int FUN_005c5f7c(int param_1,int *param_2,int param_3,int param_4);
 
-// Original: crt_unknown.c_updateClassNameHash_FUN_005c63e8
-// Address: 005c63e8
-int updateClassNameHash(int param_1);
-
 // Original: crt_unknown.c_FUN_005c6418
 // Address: 005c6418
 undefined4 FUN_005c6418(int param_1);
@@ -652,6 +648,14 @@ void FUN_005c77b3(void);
 // Original: crt_unknown.c_FUN_005c77bd
 // Address: 005c77bd
 void FUN_005c77bd(void);
+
+// Original: crt_unknown.c_FUN_005c77c3
+// Address: 005c77c3
+void FUN_005c77c3(void);
+
+// Original: crt_unknown.c_FUN_005c77ce
+// Address: 005c77ce
+void FUN_005c77ce(void);
 
 // Original: crt_unknown.c_FUN_005c77d9
 // Address: 005c77d9

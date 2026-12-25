@@ -2,20 +2,18 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 639,
-    "complexity_score": 622,
+    "complexity_score": 562,
     "cross_reference_count": 7,
     "function_call_count": 34,
     "global_count": 33,
     "max_suspect_severity": "moderate",
     "pseudocode_lines": 267,
-    "suspect_count": 32,
+    "suspect_count": 27,
     "suspect_types": [
       "pointer_cast",
       "pointer_truncation",
       "raw_address_constant",
       "shadow_pointer_walk",
-      "stack_param",
-      "stack_ref",
       "unrolled_memcpy"
     ],
     "total_lines": 906
@@ -522,8 +520,8 @@
         "call_type": "direct",
         "caller": "core_set.cpp_CDemonSet_reinitCamera_FUN_005090f0",
         "estimated_params": 2,
-        "instructions_analyzed": 6,
-        "method": "push_count",
+        "instructions_analyzed": 0,
+        "method": "add_esp",
         "reg_params": [],
         "stack_bytes": 8,
         "stack_params": 2
@@ -772,14 +770,6 @@
   },
   "suspects": [
     {
-      "description": "Unresolved stack parameter",
-      "line": 20,
-      "match": "in_stack_ffffff10",
-      "severity": "moderate",
-      "text": "int in_stack_ffffff10;",
-      "type": "stack_param"
-    },
-    {
       "description": "Complex pointer cast",
       "line": 42,
       "match": "(uint *)((int)g_DynamicLights",
@@ -804,44 +794,12 @@
       "type": "pointer_cast"
     },
     {
-      "description": "Direct stack address reference",
-      "line": 131,
-      "match": "&stack0xffffff10",
-      "severity": "moderate",
-      "text": "_sprintf(&stack0xffffff10,\"%s.raw\",this_ptr->cameras + index);",
-      "type": "stack_ref"
-    },
-    {
-      "description": "Direct stack address reference",
-      "line": 132,
-      "match": "&stack0xffffff10",
-      "severity": "moderate",
-      "text": "core_dcamera_cpp_CDemonCamera_loadImage_FUN_00443250(&g_CDemonCameraInstance,&stack0xffffff10);",
-      "type": "stack_ref"
-    },
-    {
       "description": "Complex pointer cast",
       "line": 188,
       "match": "(CDemonLight **)((int)g_CDemonLight_PTR_ARRAY_01fb9b58",
       "severity": "moderate",
       "text": "this_ptr_00 = *(CDemonLight **)((int)g_CDemonLight_PTR_ARRAY_01fb9b58 + local_18);",
       "type": "pointer_cast"
-    },
-    {
-      "description": "Unresolved stack parameter",
-      "line": 214,
-      "match": "in_stack_ffffff10",
-      "severity": "moderate",
-      "text": "core_gore_cpp_CGore_renderDecals_FUN_004afe80(g_CGorePtr,1,in_stack_ffffff10);",
-      "type": "stack_param"
-    },
-    {
-      "description": "Unresolved stack parameter",
-      "line": 215,
-      "match": "in_stack_ffffff10",
-      "severity": "moderate",
-      "text": "core_fire_cpp_CFireEffect_renderDecals_FUN_0048a970(g_CFireEffectPtr,1,in_stack_ffffff10);",
-      "type": "stack_param"
     },
     {
       "description": "Complex pointer cast",

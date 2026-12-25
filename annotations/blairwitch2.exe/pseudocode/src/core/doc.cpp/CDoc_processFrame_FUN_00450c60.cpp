@@ -329,14 +329,15 @@ void __cdecl core_doc_cpp_CDoc_processFrame_FUN_00450c60(CDoc *this_ptr,float de
   local_4c = 1;
   local_34 = 1;
   local_38 = 1;
-  if ((this_ptr->base).base.grabbed_by != (CDemonActor *)0x0) {
+  pCVar6 = (this_ptr->base).base.grabbed_by;
+  if (pCVar6 != (CDemonActor *)0x0) {
     local_44 = 0;
     local_4c = 0;
     local_34 = 0;
     local_38 = 0;
     local_58 = 0;
     if (local_3c != 0) {
-      engine_console_cpp_CConsole_printf_FUN_00436710(g_CConsolePtr,"grabbedBy=%s\n");
+      engine_console_cpp_CConsole_printf_FUN_00436710(g_CConsolePtr,"grabbedBy=%s\n",pCVar6);
     }
   }
   if ((this_ptr->base).pushed_object != (CBoxActor *)0x0) {
@@ -345,7 +346,8 @@ void __cdecl core_doc_cpp_CDoc_processFrame_FUN_00450c60(CDoc *this_ptr,float de
     local_44 = 0;
     local_4c = 0;
     if (local_3c != 0) {
-      engine_console_cpp_CConsole_printf_FUN_00436710(g_CConsolePtr,"pushedObject=%s\n");
+      engine_console_cpp_CConsole_printf_FUN_00436710
+                (g_CConsolePtr,"pushedObject=%s\n",(this_ptr->base).pushed_object);
     }
   }
   if (((this_ptr->base).ladder_to_climb != (CLadder *)0x0) ||
@@ -450,7 +452,8 @@ void __cdecl core_doc_cpp_CDoc_processFrame_FUN_00450c60(CDoc *this_ptr,float de
     local_44 = 0;
     local_4c = 0;
     if (local_3c != 0) {
-      engine_console_cpp_CConsole_printf_FUN_00436710(g_CConsolePtr,"leverToPull=%s\n");
+      engine_console_cpp_CConsole_printf_FUN_00436710
+                (g_CConsolePtr,"leverToPull=%s\n",(this_ptr->base).lever_to_pull);
     }
   }
   if ((this_ptr->base).base.grabbed_by == (CDemonActor *)0x0) {
@@ -630,7 +633,7 @@ LAB_004526f0:
                 }
                 core_motion_cpp_CMotionController_setDesiredState_FUN_00503620(&pCVar2->base,0,1);
                 engine_console_cpp_CConsole_printf_FUN_00436710
-                          (g_CConsolePtr,"%s confused while walking to scriptDest!\n");
+                          (g_CConsolePtr,"%s confused while walking to scriptDest!\n",this_ptr);
               }
               (this_ptr->base).base.model.accumulated_root_motion.z = 0.0;
               (this_ptr->base).base.model.accumulated_root_motion.y =

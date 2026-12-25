@@ -14,7 +14,7 @@ void __cdecl cockpit_pkbitmap_cpp_CPackedBitmap_saveToPBMFile_FUN_0050fe10(CPack
   
   file_handle = _fopen(filename,"wb");
   if (file_handle == (_FILE *)0x0) {
-    _sprintf(acStack_6c,"Unable to create PBM file %s");
+    _sprintf(acStack_6c,"Unable to create PBM file %s",filename);
     g_CurrentFilename = "..\\cockpit\\pkbitmap.cpp";
     g_CurrentLineNumber = 1140;
     core_main_c_displayErrorAndQuit_FUN_004e4330(acStack_6c);

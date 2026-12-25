@@ -166,7 +166,7 @@ void __cdecl core_weather_cpp_CWeather_renderParticles_FUN_0057c890(CWeather *th
                     );
           engine_drender_cpp_CDemonRenderer_renderBlendedDirect_FUN_0046c730
                     (g_CDemonRenderer_PTR_005f2afc,&local_f4);
-          engine_drender_cpp_pop_FUN_0046d080();
+          engine_drender_cpp_CDemonRenderer_matrixPop_FUN_0046d080(g_CDemonRenderer_PTR_005f2afc);
         }
         uVar6 = uVar6 + 1;
         world_position = world_position + 1;
@@ -233,7 +233,7 @@ void __cdecl core_weather_cpp_CWeather_renderParticles_FUN_0057c890(CWeather *th
                        &local_3c);
             engine_drender_cpp_CDemonRenderer_renderBlendedDirect_FUN_0046c730
                       (g_CDemonRenderer_PTR_005f2afc,&local_f4);
-            engine_drender_cpp_pop_FUN_0046d080();
+            engine_drender_cpp_CDemonRenderer_matrixPop_FUN_0046d080(g_CDemonRenderer_PTR_005f2afc);
           }
           local_8 = local_8 + 4;
           iVar3 = iVar3 + 1;

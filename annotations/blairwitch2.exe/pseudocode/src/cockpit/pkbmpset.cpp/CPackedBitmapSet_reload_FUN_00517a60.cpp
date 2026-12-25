@@ -23,7 +23,7 @@ void __cdecl cockpit_pkbmpset_cpp_CPackedBitmapSet_reload_FUN_00517a60(CPackedBi
   p_Stack_14 = engine_dosio_cpp_getFile_FUN_00460c70
                          ("art",this_ptr->filename,"rb");
   if (p_Stack_14 == (_FILE *)0x0) {
-    _sprintf(acStack_e4,"Unable to open %s in CPackedBitmapSet::reloadJoinedRAW");
+    _sprintf(acStack_e4,"Unable to open %s in CPackedBitmapSet::reloadJoinedRAW",this_ptr->filename);
     g_CurrentFilename = "..\\cockpit\\pkbmpset.cpp";
     g_CurrentLineNumber = 264;
     core_main_c_displayErrorAndQuit_FUN_004e4500(acStack_e4);
@@ -31,7 +31,7 @@ void __cdecl cockpit_pkbmpset_cpp_CPackedBitmapSet_reload_FUN_00517a60(CPackedBi
   size = this_ptr->width * this_ptr->height;
   puStack_18 = (uchar *)malloc(size);
   if (puStack_18 == (uchar *)0x0) {
-    _sprintf(acStack_148,"Can't allocate %u bytes for RAW buffer in CPackedBitmapSet::loadJoinedRAW");
+    _sprintf(acStack_148,"Can't allocate %u bytes for RAW buffer in CPackedBitmapSet::loadJoinedRAW",size);
     g_CurrentLineNumber = 277;
     g_CurrentFilename = "..\\cockpit\\pkbmpset.cpp";
     core_main_c_displayErrorAndQuit_FUN_004e4500(acStack_148);
@@ -44,7 +44,7 @@ void __cdecl cockpit_pkbmpset_cpp_CPackedBitmapSet_reload_FUN_00517a60(CPackedBi
       if ((bitmap_index < 0) || (iVar2 == bitmap_index)) {
         SVar1 = _fread(puStack_18,size,1,p_Stack_14);
         if (SVar1 != 1) {
-          _sprintf(acStack_80,"Error reading from %s in CPackedBitmapSet::loadJoinedRAW");
+          _sprintf(acStack_80,"Error reading from %s in CPackedBitmapSet::loadJoinedRAW",pcStack_1c);
           g_CurrentLineNumber = 296;
           g_CurrentFilename = "..\\cockpit\\pkbmpset.cpp";
           core_main_c_displayErrorAndQuit_FUN_004e4500(acStack_80);

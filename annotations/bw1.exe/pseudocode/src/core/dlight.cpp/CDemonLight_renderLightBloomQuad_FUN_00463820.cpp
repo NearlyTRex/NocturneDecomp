@@ -177,7 +177,7 @@ void __cdecl core_dlight_cpp_CDemonLight_renderLightBloomQuad_FUN_00463820(CDemo
               (g_CDemonRenderer_PTR_00612560,(SMRGLHeaderPrimitive *)&stack0xffffff04);
   }
   engine_drender_cpp_CDemonRenderer_setBlendMode_FUN_00483dd0(g_CDemonRenderer_PTR_00612560,0);
-  engine_drender_cpp_pop_FUN_004839a0();
+  engine_drender_cpp_CDemonRenderer_matrixPop_FUN_004839a0(g_CDemonRenderer_PTR_00612560);
   core_dlight_cpp_CDemonLight_renderVolumetricLightShaft_FUN_00464190(this_ptr);
   return;
 }

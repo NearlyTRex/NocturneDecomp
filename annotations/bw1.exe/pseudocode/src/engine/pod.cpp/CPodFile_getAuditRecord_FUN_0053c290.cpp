@@ -26,14 +26,16 @@ CPodAuditRecord * __stack2_esi engine_pod_cpp_CPodFile_getAuditRecord_FUN_0053c2
   if (file == (_FILE *)0x0) {
     g_CurrentFilename = "..\\engine\\pod.cpp";
     g_CurrentLineNumber = 944;
-    core_main_c_displayErrorAndQuit_FUN_005030e0("CPodFile::getAuditRecord - can't open %s");
+    core_main_c_displayErrorAndQuit_FUN_005030e0
+              ("CPodFile::getAuditRecord - can't open %s",this_ptr->filename);
   }
   _fseek(file,record_index * 0x138 + this_ptr->audit_records_offset,0);
   _fread(auStack_144,0x138,1,file);
   if ((file->_flag & 0x20) != 0) {
     g_CurrentFilename = "..\\engine\\pod.cpp";
     g_CurrentLineNumber = 965;
-    core_main_c_displayErrorAndQuit_FUN_005030e0("CPodFile::getAuditRecord - error reading %s");
+    core_main_c_displayErrorAndQuit_FUN_005030e0
+              ("CPodFile::getAuditRecord - error reading %s",this_ptr->filename);
   }
   _fclose(file);
   puVar2 = auStack_144;

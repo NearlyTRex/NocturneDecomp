@@ -273,7 +273,7 @@ void __cdecl core_dlight_cpp_CDemonLight_renderExternalVolumetricShafts_FUN_0045
           } while (local_50 < 0x10);
           local_58 = local_58 + 1;
         } while (local_58 < 0x10);
-        engine_drender_cpp_pop_FUN_0046d080();
+        engine_drender_cpp_CDemonRenderer_matrixPop_FUN_0046d080(g_CDemonRenderer_PTR_005f2afc);
         return;
       }
     }

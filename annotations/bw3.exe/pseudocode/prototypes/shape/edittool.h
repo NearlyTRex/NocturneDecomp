@@ -127,7 +127,7 @@ void __cdecl paintWindowBackground(void);
 
 // Original: shape_edittool.cpp_CEditorTools_showMessage_FUN_0047ce80
 // Address: 0047ce80
-void __cdecl CEditorTools::showMessage(CEditorTools *this_ptr,char *format);
+void __cdecl CEditorTools::showMessage(CEditorTools *this_ptr,char *format,...) __attribute__((format(printf, 2, 3)));
 
 // Original: shape_edittool.cpp_CEditorTools_showWarning_FUN_0047cee0
 // Address: 0047cee0
@@ -135,11 +135,11 @@ void __cdecl CEditorTools::showWarning(CEditorTools *this_ptr,char *format,...) 
 
 // Original: shape_edittool.cpp_CEditorTools_showError_FUN_0047cf40
 // Address: 0047cf40
-void __cdecl CEditorTools::showError(CEditorTools *this_ptr,char *format);
+void __cdecl CEditorTools::showError(CEditorTools *this_ptr,char *format,...) __attribute__((format(printf, 2, 3)));
 
 // Original: shape_edittool.cpp_CEditorTools_displayCenteredStatusMessage_FUN_0047cfa0
 // Address: 0047cfa0
-void __cdecl CEditorTools::displayCenteredStatusMessage(CEditorTools *this_ptr,char *format);
+void __cdecl CEditorTools::displayCenteredStatusMessage(CEditorTools *this_ptr,char *format,...) __attribute__((format(printf, 2, 3)));
 
 // Original: shape_edittool.cpp_CEditorTools_drawWindowStatusMessage_FUN_0047d0a0
 // Address: 0047d0a0
@@ -155,7 +155,7 @@ int __cdecl showMultiChoiceDialog(CStrList *str_list,char *dialog_title,int dial
 
 // Original: shape_edittool.cpp_CEditorTools_showDestructiveActionConfirmDialog_FUN_0047d8c0
 // Address: 0047d8c0
-int __cdecl CEditorTools::showDestructiveActionConfirmDialog(CEditorTools *this_ptr,char *format_string);
+int __cdecl CEditorTools::showDestructiveActionConfirmDialog(CEditorTools *this_ptr,char *format_string,...) __attribute__((format(printf, 2, 3)));
 
 // Original: shape_edittool.cpp_CEditorTools_showYesNoDialog_FUN_0047d980
 // Address: 0047d980

@@ -9,9 +9,11 @@
 int __cdecl engine_model_c_getMRGLSize_FUN_0051fee0(SMRGLHeaderExtended *header)
 
 {
+  int iVar1;
   char local_100 [256];
   
-  switch((header->base).type) {
+  iVar1 = (header->base).type;
+  switch(iVar1) {
   case 0:
     return 4;
   case 1:
@@ -65,7 +67,7 @@ int __cdecl engine_model_c_getMRGLSize_FUN_0051fee0(SMRGLHeaderExtended *header)
   case 0x10:
     return 0x14;
   default:
-    _sprintf(local_100,"MRGLSize: Bad type : %d");
+    _sprintf(local_100,"MRGLSize: Bad type : %d",iVar1);
     g_CurrentFilename = "..\\engine\\model.c";
     g_CurrentLineNumber = 604;
     core_main_c_displayErrorAndQuit_FUN_005030e0(local_100);

@@ -46,9 +46,10 @@ void __cdecl core_bugs_cpp_CBugs_setSwarmTarget_FUN_00423cd0(CBugs *this_ptr,CDe
     do {
       pCVar4 = core_skeleton_cpp_CDeformableModelInstance_getModelPtr_FUN_0054ea40
                          (this_ptr->deformable_model_ptr);
-      if (pCVar4->vertex_count[this_ptr->lod_index] < 0x353) {
+      iVar5 = this_ptr->lod_index;
+      if (pCVar4->vertex_count[iVar5] < 0x353) {
         engine_console_cpp_CConsole_printf_FUN_00441ff0
-                  (g_CConsolePtr,"%s swarming on %s at LOD %d\n");
+                  (g_CConsolePtr,"%s swarming on %s at LOD %d\n",this_ptr,target,iVar5);
         pCVar4 = core_skeleton_cpp_CDeformableModelInstance_getModelPtr_FUN_0054ea40
                            (this_ptr->deformable_model_ptr);
         core_bugs_cpp_CBugs_initializeSwarmGraph_FUN_00421b00
@@ -105,7 +106,7 @@ void __cdecl core_bugs_cpp_CBugs_setSwarmTarget_FUN_00423cd0(CBugs *this_ptr,CDe
         } while (iVar8 < this_ptr->count);
         return;
       }
-      this_ptr->lod_index = this_ptr->lod_index + 1;
+      this_ptr->lod_index = iVar5 + 1;
       pCVar4 = core_skeleton_cpp_CDeformableModelInstance_getModelPtr_FUN_0054ea40
                          (this_ptr->deformable_model_ptr);
     } while (this_ptr->lod_index < pCVar4->num_lods);

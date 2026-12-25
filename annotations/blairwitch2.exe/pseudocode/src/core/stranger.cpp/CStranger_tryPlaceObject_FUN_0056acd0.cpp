@@ -25,6 +25,12 @@ int __cdecl core_stranger_cpp_CStranger_tryPlaceObject_FUN_0056acd0(CStranger *t
   float fVar11;
   CVector3f *pCVar12;
   float top_y;
+  uint local_190;
+  uint uStack_18c;
+  uint local_188;
+  uint uStack_184;
+  uint local_180;
+  uint uStack_17c;
   float fStack_174;
   float fStack_170;
   float fStack_16c;
@@ -138,10 +144,17 @@ int __cdecl core_stranger_cpp_CStranger_tryPlaceObject_FUN_0056acd0(CStranger *t
         local_120[(uint)bVar10 * -2 + (uint)bVar10 * -2 + 7] =
              local_6c[(uint)bVar10 * -2 + (uint)bVar10 * -2 + 1];
         dVar1 = (double)local_104;
+        uStack_18c = (uint)((ulonglong)dVar1 >> 0x20);
+        local_190 = SUB84(__BITCAST_UINT64(dVar1),0);
         dVar2 = (double)local_108;
+        uStack_17c = (uint)((ulonglong)dVar2 >> 0x20);
+        local_180 = SUB84(__BITCAST_UINT64(dVar2),0);
         dVar3 = (double)local_10c;
+        uStack_184 = (uint)((ulonglong)dVar3 >> 0x20);
+        local_188 = SUB84(__BITCAST_UINT64(dVar3),0);
         engine_console_cpp_CConsole_printf_FUN_00436710
-                  (g_CConsolePtr,"Delta to dest : %3.2f,%3.2f,%3.2f\n");
+                  (g_CConsolePtr,"Delta to dest : %3.2f,%3.2f,%3.2f\n",local_188,uStack_184,local_180,
+                   uStack_17c,local_190,uStack_18c);
         if ((((0.0 < local_104) && ((dVar1 < 3 && (ABS(dVar3) < 2)))
              ) && (0.0 < dVar2)) && (dVar2 < 4)) {
           pCVar12 = &(this_ptr->base).target_position;

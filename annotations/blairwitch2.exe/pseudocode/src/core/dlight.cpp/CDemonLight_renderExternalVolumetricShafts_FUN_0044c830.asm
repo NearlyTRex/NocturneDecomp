@@ -113,9 +113,9 @@
 ;   engine_drender.cpp_CDemonRenderer_applyScaledTransform_FUN_0046b350
 ;   engine_drender.cpp_CDemonRenderer_getCameraOriginFixed_FUN_0046b5c0
 ;   engine_drender.cpp_CDemonRenderer_getCameraOriginWorld_FUN_0046b5e0
+;   engine_drender.cpp_CDemonRenderer_matrixPop_FUN_0046b4a0
 ;   engine_drender.cpp_CDemonRenderer_processCameraRelativeVertex_FUN_0046b2b0
 ;   engine_drender.cpp_CDemonRenderer_renderCustomScanline_FUN_0046b750
-;   engine_drender.cpp_pop_FUN_0046b4a0
 ;   engine_special.cpp_transformAndProjectPoint_FUN_0055d723
 ;
 ; *****************************************************************************
@@ -694,8 +694,8 @@ section .text
         ;   XREF to: 0044caa7 (CONDITIONAL_JUMP)  ; LAB_0044caa7
     MOV ESI,dword ptr [0x0060b280]      ; 0044cf0c | g_CDemonRenderer_PTR_0060b280
     PUSH ESI                            ; 0044cf12 | g_CDemonRenderer_01ba5c50
-    CALL engine_drender.cpp_pop_FUN_0046b4a0 ; 0044cf13
-        ;   XREF to: 0046b4a0 (UNCONDITIONAL_CALL)  ; void engine_drender.cpp_pop_FUN_0046b4a0()
+    CALL engine_drender.cpp_CDemonRenderer_matrixPop_FUN_0046b4a0 ; 0044cf13
+        ;   XREF to: 0046b4a0 (UNCONDITIONAL_CALL)  ; void engine_drender.cpp_CDemonRenderer_matrixPop_FUN_0046b4a0(CDemonRenderer * this_ptr)
     ADD ESP,0x4                         ; 0044cf18
     LEA ESP,[EBP + 0x7e]                ; 0044cf1b
     POP EBP                             ; 0044cf1e

@@ -41,7 +41,7 @@
   "function_calls": [
     {
       "addr": "004e4330",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "core_main.c_displayErrorAndQuit_FUN_004e4330"
     },
     {
@@ -81,6 +81,38 @@
       "value": null
     }
   ],
+  "param_estimates": {
+    "call_site_count": 2,
+    "call_sites": [
+      {
+        "call_addr": "0042f459",
+        "call_type": "direct",
+        "caller": "core_charactr.cpp_CCharacter_renderEthereal_FUN_0042f310",
+        "estimated_params": 3,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 12,
+        "stack_params": 3
+      },
+      {
+        "call_addr": "0054e3db",
+        "call_type": "direct",
+        "caller": "core_skeleton.cpp_CDeformableModelInstance_renderWithOptions_FUN_0054e3a0",
+        "estimated_params": 3,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 12,
+        "stack_params": 3
+      }
+    ],
+    "confidence": "high",
+    "declared_params": 3,
+    "declared_stack_bytes": 12,
+    "estimated_params": 3,
+    "matches_declared": true
+  },
   "pcode_summary": {
     "avg_pcode_per_instr": 3.5,
     "instruction_count": 36,

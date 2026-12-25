@@ -2,18 +2,18 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 159,
-    "complexity_score": 88,
+    "complexity_score": 90,
     "cross_reference_count": 1,
     "function_call_count": 4,
     "global_count": 8,
     "max_suspect_severity": "moderate",
-    "pseudocode_lines": 58,
+    "pseudocode_lines": 60,
     "suspect_count": 2,
     "suspect_types": [
       "pointer_cast",
       "unnamed_field"
     ],
-    "total_lines": 217
+    "total_lines": 219
   },
   "cross_references": [
     {
@@ -49,7 +49,7 @@
     },
     {
       "addr": "005b7790",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "crt_unknown.c_sprintf_FUN_005b7790"
     },
     {
@@ -281,7 +281,7 @@
   "suspects": [
     {
       "description": "Complex pointer cast",
-      "line": 48,
+      "line": 50,
       "match": "(CDemonActor **)((int)g_CDemonSetPtr",
       "severity": "moderate",
       "text": "(*(CDemonActor **)((int)g_CDemonSetPtr->enemies + local_18),",
@@ -289,7 +289,7 @@
     },
     {
       "description": "Auto-generated struct field name",
-      "line": 52,
+      "line": 54,
       "match": "field_0x2a8",
       "severity": "mild",
       "text": "(*(uint *)&pCVar2[0x62].field_0x2a8), iVar3 != 0)) &&",

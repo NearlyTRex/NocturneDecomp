@@ -77,7 +77,7 @@ void __cdecl engine_2d_c_drawTextMultilineColor_FUN_00401f50(char *text,int x_st
 void __cdecl engine_2d_c_drawText_FUN_00401fe0(char *text,int x,int y);
 void __cdecl engine_2d_c_drawString_FUN_00402090(char *text,int x_pos,int y_pos,int color);
 void __cdecl engine_2d_c_drawTextXY_FUN_00402140(int x,int y,char *text);
-void __cdecl engine_2d_c_drawTextFormatted_FUN_00402160(int x,int y,char *format_string);
+void __cdecl engine_2d_c_drawTextFormatted_FUN_00402160(int x,int y,char *format_string,...) __attribute__((format(printf, 3, 4)));
 void __cdecl engine_2d_c_drawTextColor_FUN_00402440(char *text,int x,int y);
 void __cdecl engine_2d_c_drawTextRightAlignedColor_FUN_00402540(char *text,int x,int y);
 void __cdecl engine_2d_c_drawTextCenteredAtColor_FUN_00402600(char *text,int x,int y);

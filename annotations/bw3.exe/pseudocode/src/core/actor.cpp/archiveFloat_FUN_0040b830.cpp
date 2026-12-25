@@ -19,7 +19,7 @@ void __cdecl core_actor_cpp_archiveFloat_FUN_0040b830(float *float_ptr,char *pro
     }
   }
   else {
-    _fprintf(g_ActorDataFile,"%s%g");
+    _fprintf(g_ActorDataFile,"%s%g",g_PropertyNamePrefix,(double)*float_ptr);
   }
   core_actor_cpp_archiveDescription_FUN_0040b350("Floating point value",property_name);
   return;

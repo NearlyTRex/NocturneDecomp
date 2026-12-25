@@ -90,6 +90,6 @@ void __cdecl core_cloth_cpp_CCloth_renderBone_FUN_00441500(CCloth *this_ptr,int 
                this_ptr->collide_bones[bone_index].radius1 +
                this_ptr->collide_bones[bone_index].radius2,text_color);
   }
-  engine_drender_cpp_pop_FUN_004839a0();
+  engine_drender_cpp_CDemonRenderer_matrixPop_FUN_004839a0(g_CDemonRenderer_PTR_00612560);
   return;
 }

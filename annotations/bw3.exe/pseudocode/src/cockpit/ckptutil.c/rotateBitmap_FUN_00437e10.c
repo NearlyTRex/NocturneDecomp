@@ -11,6 +11,7 @@ void __cdecl cockpit_ckptutil_c_rotateBitmap_FUN_00437e10(uchar *source_data,int
 {
   uint uVar1;
   uchar *puVar2;
+  ulong size;
   uchar *puVar3;
   uint uVar4;
   uchar *puVar5;
@@ -27,9 +28,10 @@ void __cdecl cockpit_ckptutil_c_rotateBitmap_FUN_00437e10(uchar *source_data,int
   
   bVar8 = 0;
   uStack_18 = width * bytes_per_pixel;
-  puStack_24 = (uchar *)malloc(width * height * bytes_per_pixel);
+  size = width * height * bytes_per_pixel;
+  puStack_24 = (uchar *)malloc(size);
   if (puStack_24 == (uchar *)0x0) {
-    _sprintf(acStack_78,"Unable to allocate %u bytes for temporary rotated bitmap.");
+    _sprintf(acStack_78,"Unable to allocate %u bytes for temporary rotated bitmap.",size);
     g_CurrentLineNumber = 2049;
     g_CurrentFilename = "..\\cockpit\\ckptutil.c";
     core_main_c_displayErrorAndQuit_FUN_004e4330(acStack_78);

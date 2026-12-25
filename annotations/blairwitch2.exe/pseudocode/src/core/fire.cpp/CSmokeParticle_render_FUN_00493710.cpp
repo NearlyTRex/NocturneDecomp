@@ -100,7 +100,7 @@ void __cdecl core_fire_cpp_CSmokeParticle_render_FUN_00493710(CSmokeParticle *th
                (uint)lVar1 >> 0x10 | (int)((ulonglong)lVar1 >> 0x20) << 0x10);
     engine_drender_cpp_CDemonRenderer_renderBlendedDirect_FUN_0046ab50
               (g_CDemonRenderer_PTR_0060b280,&g_BillboardPrimitive.base);
-    engine_drender_cpp_pop_FUN_0046b4a0();
+    engine_drender_cpp_CDemonRenderer_matrixPop_FUN_0046b4a0(g_CDemonRenderer_PTR_0060b280);
   }
   return;
 }

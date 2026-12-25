@@ -19,6 +19,8 @@ void __cdecl core_water_cpp_CWater_calculateVisibleTiles_FUN_00577290(CWater *th
   byte bVar8;
   double dVar9;
   float afStackY_1058 [989];
+  uint uVar10;
+  int local_c8;
   CVector3i local_a4;
   CVector3f local_98;
   CVector3i local_8c;
@@ -81,6 +83,7 @@ void __cdecl core_water_cpp_CWater_calculateVisibleTiles_FUN_00577290(CWater *th
     if (local_1c < local_20) {
       local_1c = local_20;
     }
+    uVar10 = 0x57740d;
     dVar9 = round((double)(local_1c / this_ptr->tile_size + 1.0));
     local_1c = (float)(int)ROUND(dVar9);
     g_VisibleWaterTileCount = 0;
@@ -136,6 +139,7 @@ void __cdecl core_water_cpp_CWater_calculateVisibleTiles_FUN_00577290(CWater *th
                     g_SRenderVertex_ARRAY_0060b014[2].projected_vertex.screen_x &
                     g_SRenderVertex_ARRAY_0060b014[3].projected_vertex.screen_x;
             if (((uVar3 & 0x80000000) == 0) || ((char)uVar3 == '\0')) {
+              local_c8 = 4;
               g_RenderPixelBudget = 0x10;
               iVar4 = engine_drender_cpp_CDemonRenderer_renderDepthProfiledDirect_FUN_0046b580
                                 (g_CDemonRenderer_PTR_005f2afc,
@@ -158,10 +162,11 @@ void __cdecl core_water_cpp_CWater_calculateVisibleTiles_FUN_00577290(CWater *th
         iVar7 = iVar7 + 1;
       } while (iVar7 < (int)local_1c);
     }
-    this_ptr->visible_area_sqft =
-         (float)g_VisibleWaterTileCount * this_ptr->tile_size * this_ptr->tile_size;
+    iVar7 = g_VisibleWaterTileCount;
+    fVar1 = (float)g_VisibleWaterTileCount * this_ptr->tile_size * this_ptr->tile_size;
+    this_ptr->visible_area_sqft = fVar1;
     engine_console_cpp_CConsole_printf_FUN_00441ff0
-              (g_CConsolePtr,"Vis water tiles : %d, SqFt : %f");
+              (g_CConsolePtr,"Vis water tiles : %d, SqFt : %f",iVar7,(double)fVar1,uVar10);
     return;
   }
   return;

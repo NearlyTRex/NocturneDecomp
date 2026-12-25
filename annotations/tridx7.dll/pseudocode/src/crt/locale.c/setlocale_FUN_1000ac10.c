@@ -98,7 +98,7 @@ char * __cdecl setlocale(int category,char *locale)
     }
     else {
       iVar4 = _expandlocale
-                        (locale,(char *)abStack_84,(LC_ID *)0x0,(UINT *)0x0);
+                        (locale,(char *)abStack_84,(LC_ID *)0x0,(UINT *)0x0,0);
       pcVar3 = (char *)0x0;
       if (iVar4 == 0) goto LAB_1000aea9;
       iVar4 = 0;

@@ -14,16 +14,16 @@ SUMMARY STATISTICS
   Total functions analyzed:          4,929
   Unnamed functions (FUN_):          0 ( 0.0%)
   Functions with unnamed params:     0 ( 0.0%)
-  Functions with type issues:        1,638 (33.2%)
+  Functions with type issues:        1,635 (33.2%)
   (Name/address mismatches and duplicate names are reported at the end)
 
   Type issue breakdown:
     Wrong return type (void):          0
     Wrong return type (wide/64-bit):   2
     Missing register params:           3
-    Wrong calling convention:          42
+    Wrong calling convention:          38
     Undefined types in variables:      1599
-    Unresolved stack params:           71
+    Unresolved stack params:           65
 
   Excluded (.keep / MMX / by-value):   0 functions
     Wrong calling convention:          0
@@ -95,7 +95,7 @@ Missing register parameters (likely wrong calling convention) (3)
     Suggested: Likely __fastcall (ECX, EDX params)
 
 --------------------------------------------------------------------------------
-Wrong calling convention (unaffected register usage) (42)
+Wrong calling convention (unaffected register usage) (38)
 --------------------------------------------------------------------------------
 
   drawLine3D
@@ -156,12 +156,6 @@ Wrong calling convention (unaffected register usage) (42)
     Address: 0x0043dad0  File: core/curtain.cpp
     Evidence: unaff_EBP, unaff_EBP, unaff_EBP, unaff_EBP, unaff_EBP
     Signature: void __cdecl core_curtain_cpp_CCurtain_setup_FUN_0043dad0(CCurtain *this_ptr)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
-  CDemonCamera_lockAndRenderToBuffer
-    Address: 0x00445020  File: core/dcamera.cpp
-    Evidence: unaff_EDI, unaff_EDI
-    Signature: int __cdecl core_dcamera_cpp_CDemonCamera_lockAndRenderToBuffer_FUN_00445020(CDemonCamera *this_ptr)
     Suggested: Calling convention may be wrong (preserved registers being used)
 
   CDemonCamera_saveBackdrop
@@ -230,12 +224,6 @@ Wrong calling convention (unaffected register usage) (42)
     Signature: void __cdecl core_game_cpp_CGame_displayActStats_FUN_004a6680(CGame *this_ptr)
     Suggested: Calling convention may be wrong (preserved registers being used)
 
-  CGore_renderDecals
-    Address: 0x004afe80  File: core/gore.cpp
-    Evidence: unaff_EBP, unaff_EBP, unaff_EBP, unaff_EBP, unaff_EBP, unaff_EBP, unaff_EBP
-    Signature: void __cdecl core_gore_cpp_CGore_renderDecals_FUN_004afe80(CGore *this_ptr,int render_all,int expire_flag)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
   CIni_getProfileString
     Address: 0x004bd0a0  File: engine/ini.cpp
     Evidence: unaff_EBP, unaff_EBP, unaff_EBP, unaff_EBP, unaff_EBP, unaff_EBP, unaff_EBP, unaff_EBP, unaff_EBP
@@ -302,18 +290,6 @@ Wrong calling convention (unaffected register usage) (42)
     Signature: void __cdecl engine_special_cpp_renderScanlineSwapped_FUN_00530716(int scanline_y,SHardwareEdge *right,SHardwareEdge *left)
     Suggested: Calling convention may be wrong (preserved registers being used)
 
-  setResolutionAndColorTable
-    Address: 0x005324a0  File: engine/special.cpp
-    Evidence: unaff_EBP, unaff_EBP
-    Signature: int __cdecl engine_special_cpp_setResolutionAndColorTable_FUN_005324a0(int width,int height,int bits_per_pixel)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
-  toggle
-    Address: 0x00532ba0  File: engine/special.cpp
-    Evidence: unaff_EBX, unaff_EBX
-    Signature: int __cdecl engine_special_cpp_toggle_FUN_00532ba0(void)
-    Suggested: Calling convention may be wrong (preserved registers being used)
-
   CStranger_processMotionEvents
     Address: 0x00537cd0  File: core/stranger.cpp
     Evidence: unaff_EBP, unaff_EBP, unaff_EBP, unaff_EBP
@@ -351,7 +327,7 @@ Wrong calling convention (unaffected register usage) (42)
     Suggested: Calling convention may be wrong (preserved registers being used)
 
 --------------------------------------------------------------------------------
-Unresolved stack parameters (missing from signature) (71)
+Unresolved stack parameters (missing from signature) (65)
 --------------------------------------------------------------------------------
 
   drawAntialiasedChar
@@ -394,12 +370,6 @@ Unresolved stack parameters (missing from signature) (71)
     Address: 0x0040b300  File: core/actor.cpp
     Evidence: in_stack_fffffd6c, in_stack_fffffd70, in_stack_fffffd6c, in_stack_fffffd70, in_stack_fffffd6c, in_stack_fffffd6c, in_stack_fffffd70, in_stack_fffffd6c, in_stack_fffffd70, in_stack_fffffd6c, in_stack_fffffd70, in_stack_fffffd6c, in_stack_fffffd70, in_stack_fffffd6c, in_stack_fffffd70, in_stack_fffffd70
     Signature: int __cdecl core_actor_cpp_CDemonActor_processMeleeHit_FUN_0040b300(CDemonActor *this_ptr,int hit_type)
-    Suggested: Signature is missing stack parameters entirely
-
-  CBoundingBox3D_isVisible
-    Address: 0x0041ceb0  File: core/box.cpp
-    Evidence: in_stack_00000008, in_stack_00000008
-    Signature: int __cdecl core_box_cpp_CBoundingBox3D_isVisible_FUN_0041ceb0(CBoundingBox3D *this_ptr)
     Suggested: Signature is missing stack parameters entirely
 
   CBugs_renderOpaque
@@ -468,12 +438,6 @@ Unresolved stack parameters (missing from signature) (71)
     Signature: void __cdecl cockpit_drawsurf_cpp_testDrawingSurface_FUN_0045e370(CBitFont *test_font)
     Suggested: Signature is missing stack parameters entirely
 
-  CEditorTools_createModalWindow
-    Address: 0x00471b50  File: shape/edittool.cpp
-    Evidence: in_stack_ffffed18, in_stack_ffffed18
-    Signature: void __cdecl shape_edittool_cpp_CEditorTools_createModalWindow_FUN_00471b50(CEditorTools *this_ptr,int left,int top,int right,int bottom,char *text_content,uint window_flags)
-    Suggested: Signature is missing stack parameters entirely
-
   CEditorTools_draw3DAxisLabels
     Address: 0x00472de0  File: shape/edittool.cpp
     Evidence: in_stack_ffffff78, in_stack_ffffff7c, in_stack_ffffff80, in_stack_ffffff84, in_stack_ffffff88, in_stack_ffffffa8, in_stack_ffffffb0, in_stack_ffffffb8, in_stack_ffffffd0, in_stack_ffffffd4, in_stack_ffffffd8, in_stack_ffffffdc, in_stack_ffffff7c, in_stack_ffffff78, in_stack_ffffff80, in_stack_ffffff84, in_stack_ffffff88, in_stack_ffffff88, in_stack_ffffff88, in_stack_ffffff88, in_stack_ffffff88, in_stack_ffffff88, in_stack_ffffff88, in_stack_ffffff88, in_stack_ffffffb0, in_stack_ffffffb0, in_stack_ffffffa8, in_stack_ffffffa8, in_stack_ffffffb8, in_stack_ffffffd0, in_stack_ffffffd4, in_stack_ffffff84, in_stack_ffffff80, in_stack_ffffff88, in_stack_ffffff88, in_stack_ffffff88, in_stack_ffffff88, in_stack_ffffff88, in_stack_ffffff88, in_stack_ffffff88, in_stack_ffffff88, in_stack_ffffffa8, in_stack_ffffffa8, in_stack_ffffffb8, in_stack_ffffffb0, in_stack_ffffffb0, in_stack_ffffffd8, in_stack_ffffffdc, in_stack_ffffffa8, in_stack_ffffffa8, in_stack_ffffff88, in_stack_ffffff88, in_stack_ffffff88, in_stack_ffffffb0, in_stack_ffffffb0, in_stack_ffffffb8
@@ -516,22 +480,10 @@ Unresolved stack parameters (missing from signature) (71)
     Signature: void __cdecl core_gabriela_cpp_CGabriella_updateWeaponPosition_FUN_004980d0(CGabriella *this_ptr,float delta_time)
     Suggested: Signature is missing stack parameters entirely
 
-  CGame_processFrame
-    Address: 0x0049cc10  File: core/game.cpp
-    Evidence: in_stack_fffff9fc, in_stack_fffff9fc
-    Signature: void __cdecl core_game_cpp_CGame_processFrame_FUN_0049cc10(CGame *this_ptr)
-    Suggested: Signature is missing stack parameters entirely
-
   CGame_processHotkeys
     Address: 0x0049f930  File: core/game.cpp
     Evidence: in_stack_00000080, in_stack_00000080, in_stack_00000080
     Signature: void __cdecl core_game_cpp_CGame_processHotkeys_FUN_0049f930(CGame *this_ptr)
-    Suggested: Signature is missing stack parameters entirely
-
-  CGame_showFullscreenBitmap
-    Address: 0x004a57c0  File: core/game.cpp
-    Evidence: in_stack_fffff5d0, in_stack_fffff5d0
-    Signature: void __cdecl core_game_cpp_CGame_showFullscreenBitmap_FUN_004a57c0(CGame *this_ptr)
     Suggested: Signature is missing stack parameters entirely
 
   CGhoul_process
@@ -640,18 +592,6 @@ Unresolved stack parameters (missing from signature) (71)
     Address: 0x00507f80  File: core/set.cpp
     Evidence: in_stack_0000000c, in_stack_00000010, in_stack_0000000c, in_stack_00000010, in_stack_00000010, in_stack_0000000c, in_stack_0000000c
     Signature: void __cdecl core_set_cpp_CDemonSet_precomputeLightVisibility_FUN_00507f80(CDemonSet *this_ptr,int light_index)
-    Suggested: Signature is missing stack parameters entirely
-
-  CDemonSet_setCameraView
-    Address: 0x005088f0  File: core/set.cpp
-    Evidence: in_stack_ffffff10, in_stack_ffffff10, in_stack_ffffff10
-    Signature: void __cdecl core_set_cpp_CDemonSet_setCameraView_FUN_005088f0(CDemonSet *this_ptr,int index)
-    Suggested: Signature is missing stack parameters entirely
-
-  CDemonSet_renderScene
-    Address: 0x00509a80  File: core/set.cpp
-    Evidence: in_stack_ffffff9c, in_stack_ffffff9c, in_stack_ffffff9c
-    Signature: void __cdecl core_set_cpp_CDemonSet_renderScene_FUN_00509a80(CDemonSet *this_ptr,int skip_prerender)
     Suggested: Signature is missing stack parameters entirely
 
   CShotgun_process

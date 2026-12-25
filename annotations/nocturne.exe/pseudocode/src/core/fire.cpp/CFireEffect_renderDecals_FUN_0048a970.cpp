@@ -2,11 +2,11 @@
 // Address: 0048a970
 // Address Range: [[0048a970, 0048aad4]]
 // Convention: __cdecl
-// Signature: void __cdecl core_fire_cpp_CFireEffect_renderDecals_FUN_0048a970(CFireEffect *this_ptr,int render_mode,int render_completeness)
+// Signature: void __cdecl core_fire_cpp_CFireEffect_renderDecals_FUN_0048a970(CFireEffect *this_ptr,int render_mode)
 
 #include "nocturne.h"
 
-void __cdecl core_fire_cpp_CFireEffect_renderDecals_FUN_0048a970(CFireEffect *this_ptr,int render_mode,int render_completeness)
+void __cdecl core_fire_cpp_CFireEffect_renderDecals_FUN_0048a970(CFireEffect *this_ptr,int render_mode)
 
 {
   int iVar1;

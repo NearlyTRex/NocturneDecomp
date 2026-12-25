@@ -10,9 +10,9 @@ void __cdecl core_set_cpp_CDemonSet_renderScene_FUN_00550580(CDemonSet *this_ptr
 
 {
   UOrientationVector *pUVar1;
-  float fVar2;
   CDemonLight *light_source;
   CDemonGlobe *globe;
+  double dVar2;
   CDemonActor *pCVar3;
   CDemonSet *pCVar4;
   int iVar5;
@@ -21,8 +21,10 @@ void __cdecl core_set_cpp_CDemonSet_renderScene_FUN_00550580(CDemonSet *this_ptr
   int iVar8;
   byte bVar9;
   float afStackY_106c [1010];
-  CVector3f *pCVar10;
-  SProjectedVertex *pSVar11;
+  CDemonCamera *pCVar10;
+  CVector3f *pCVar11;
+  SProjectedVertex *pSVar12;
+  float local_84;
   CVector3f local_78;
   float local_6c;
   float afStack_68 [2];
@@ -208,20 +210,20 @@ void __cdecl core_set_cpp_CDemonSet_renderScene_FUN_00550580(CDemonSet *this_ptr
     do {
       local_20 = *(CDemonLight **)((int)g_DynamicLights + local_44);
       if (local_20->light_enabled_flag != 0) {
-        pSVar11 = (SProjectedVertex *)0x0;
-        pCVar10 = &local_60;
+        pSVar12 = (SProjectedVertex *)0x0;
+        pCVar11 = &local_60;
         puVar6 = (uint *)((int)local_20 + (uint)bVar9 * -8 + 8);
-        fVar2 = (local_20->base).base.position.f.x;
+        local_84 = (local_20->base).base.position.f.x;
         *(uint *)(&stack0xffffff80 + (uint)bVar9 * -8) = *puVar6;
         *(uint *)(&stack0xffffff84 + (uint)bVar9 * -8 + (uint)bVar9 * -8) =
              puVar6[(uint)bVar9 * -2 + 1];
-        local_60.x = fVar2;
+        pCVar10 = &g_CDemonCameraInstance;
+        local_60.x = local_84;
         *(uint *)((int)&local_60 + (uint)bVar9 * -8 + 4) =
              *(uint *)(&stack0xffffff80 + (uint)bVar9 * -8);
         *(uint *)((int)&local_60 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8) =
              *(uint *)(&stack0xffffff84 + (uint)bVar9 * -8 + (uint)bVar9 * -8);
-        core_dcamera_cpp_CDemonCamera_setupPerspectiveAndFog_FUN_00454430
-                  (&g_CDemonCameraInstance,pCVar10,pSVar11);
+        core_dcamera_cpp_CDemonCamera_setupPerspectiveAndFog_FUN_00454430(pCVar10,pCVar11,pSVar12);
         core_dlight_cpp_CDemonLight_renderLightBloomQuad_FUN_00463820(local_20);
         iVar5 = 0;
         if (0 < this_ptr->mirror_glass_actor_count) {
@@ -263,18 +265,18 @@ void __cdecl core_set_cpp_CDemonSet_renderScene_FUN_00550580(CDemonSet *this_ptr
     do {
       local_1c = *(CDemonLight **)((int)g_DynamicLights + local_40);
       if (local_1c->light_enabled_flag != 0) {
-        pSVar11 = (SProjectedVertex *)0x0;
-        pCVar10 = &local_78;
+        pSVar12 = (SProjectedVertex *)0x0;
+        pCVar11 = &local_78;
         pfVar7 = (float *)((int)local_1c + (uint)bVar9 * -8 + 8);
         local_6c = (local_1c->base).base.position.f.x;
         afStack_68[(uint)bVar9 * -2] = *pfVar7;
         afStack_68[(uint)bVar9 * -2 + (uint)bVar9 * -2 + 1] = pfVar7[(uint)bVar9 * -2 + 1];
+        pCVar10 = &g_CDemonCameraInstance;
         local_78.x = local_6c;
         *(float *)((int)&local_78 + (uint)bVar9 * -8 + 4) = afStack_68[(uint)bVar9 * -2];
         *(float *)((int)&local_78 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8) =
              afStack_68[(uint)bVar9 * -2 + (uint)bVar9 * -2 + 1];
-        core_dcamera_cpp_CDemonCamera_setupPerspectiveAndFog_FUN_00454430
-                  (&g_CDemonCameraInstance,pCVar10,pSVar11);
+        core_dcamera_cpp_CDemonCamera_setupPerspectiveAndFog_FUN_00454430(pCVar10,pCVar11,pSVar12);
         iVar5 = 0;
         core_dlight_cpp_CDemonLight_renderLightGlowSprites_FUN_00463850(local_1c);
         if (0 < this_ptr->mirror_glass_actor_count) {
@@ -297,10 +299,16 @@ void __cdecl core_set_cpp_CDemonSet_renderScene_FUN_00550580(CDemonSet *this_ptr
   }
   core_dcamera_cpp_CDemonCamera_endScene_FUN_0044d610(&g_CDemonCameraInstance,0);
   if (g_CGamePtr->profile_mode != 0) {
-    wincore_winrun_cpp_getTime_FUN_005b2420();
+    iVar5 = wincore_winrun_cpp_getTime_FUN_005b2420();
     local_14 = local_4c - local_18;
+    dVar2 = 1.0 / (double)g_CGamePtr->delta_time_float;
     engine_console_cpp_CConsole_printf_FUN_00445430
-              (g_CConsolePtr,"comp: %3.2f/%3.2f actren : %3.2f\n");
+              (g_CConsolePtr,"comp: %3.2f/%3.2f actren : %3.2f\n",
+               (double)local_14 * 0.055555555555555601 * 1.52587890625e-05 * 1000 * dVar2,
+               (double)(local_48 - local_18) * 0.055555555555555601 * 1.52587890625e-05 *
+               1000 * dVar2,
+               (double)(iVar5 - local_48) * 0.055555555555555601 * 1.52587890625e-05 *
+               1000 * dVar2);
   }
   if (g_CGamePtr->debug_toggle_flag != 0) {
     core_setdir_cpp_CDemonSet_renderVirtualDirectors_FUN_0055b4f0(this_ptr);

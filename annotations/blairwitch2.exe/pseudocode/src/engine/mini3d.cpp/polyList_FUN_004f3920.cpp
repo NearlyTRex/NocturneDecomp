@@ -37,7 +37,7 @@ void __cdecl engine_mini3d_cpp_polyList_FUN_004f3920(float *vertices,int vertex_
   if (10000 < vertex_count) {
     g_CurrentFilename = "..\\engine\\mini3d.cpp";
     g_CurrentLineNumber = 1755;
-    core_main_c_displayErrorAndQuit_FUN_004e4500("CMini3D::polyList - Too many verticies : %d");
+    core_main_c_displayErrorAndQuit_FUN_004e4500("CMini3D::polyList - Too many verticies : %d",vertex_count);
   }
   engine_mini3d_cpp_buildLightMatrix_FUN_004f5900();
   if ((g_APIDLL_unlockTexture != (byte *)0x0) && (g_INT_01c37788 != 0)) {

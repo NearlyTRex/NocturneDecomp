@@ -147,7 +147,7 @@ void __cdecl CDrawSurface::drawTextRightAlignedWrapper(CDrawSurface *this_ptr,in
 
 // Original: cockpit_drawsurf.cpp_CDrawSurface_drawTextRightAlignedPrintf_FUN_004807b0
 // Address: 004807b0
-void __cdecl CDrawSurface::drawTextRightAlignedPrintf(CDrawSurface *this_ptr,int x,int y,char *format);
+void __cdecl CDrawSurface::drawTextRightAlignedPrintf(CDrawSurface *this_ptr,int x,int y,char *format,...) __attribute__((format(printf, 4, 5)));
 
 // Original: cockpit_drawsurf.cpp_CDrawSurface_drawTextRightAlignedVariant_FUN_00480820
 // Address: 00480820
@@ -155,7 +155,7 @@ void __cdecl CDrawSurface::drawTextRightAlignedVariant(CDrawSurface *this_ptr,ch
 
 // Original: cockpit_drawsurf.cpp_CDrawSurface_drawTextRightAlignedVariantPrintf_FUN_00480880
 // Address: 00480880
-void __cdecl CDrawSurface::drawTextRightAlignedVariantPrintf(CDrawSurface *this_ptr,int x,int y,char *format);
+void __cdecl CDrawSurface::drawTextRightAlignedVariantPrintf(CDrawSurface *this_ptr,int x,int y,char *format,...) __attribute__((format(printf, 4, 5)));
 
 // Original: cockpit_drawsurf.cpp_CDrawSurface_drawTextCentered_FUN_004808f0
 // Address: 004808f0
@@ -167,7 +167,7 @@ void __cdecl CDrawSurface::drawTextCenteredWrapper(CDrawSurface *this_ptr,int x,
 
 // Original: cockpit_drawsurf.cpp_CDrawSurface_drawTextCenteredPrintf_FUN_00480950
 // Address: 00480950
-void __cdecl CDrawSurface::drawTextCenteredPrintf(CDrawSurface *this_ptr,int x,int y,char *format);
+void __cdecl CDrawSurface::drawTextCenteredPrintf(CDrawSurface *this_ptr,int x,int y,char *format,...) __attribute__((format(printf, 4, 5)));
 
 // Original: cockpit_drawsurf.cpp_CDrawSurface_drawTextRightAlignedVCentered_FUN_004809c0
 // Address: 004809c0
@@ -175,7 +175,7 @@ void __cdecl CDrawSurface::drawTextRightAlignedVCentered(CDrawSurface *this_ptr,
 
 // Original: cockpit_drawsurf.cpp_CDrawSurface_drawTextRightAlignedVCenteredPrintf_FUN_00480a20
 // Address: 00480a20
-void __cdecl CDrawSurface::drawTextRightAlignedVCenteredPrintf(CDrawSurface *this_ptr,int x,int y,char *format);
+void __cdecl CDrawSurface::drawTextRightAlignedVCenteredPrintf(CDrawSurface *this_ptr,int x,int y,char *format,...) __attribute__((format(printf, 4, 5)));
 
 // Original: cockpit_drawsurf.cpp_CDrawSurface_drawTextCenteredBoth_FUN_00480a90
 // Address: 00480a90
@@ -183,7 +183,7 @@ void __cdecl CDrawSurface::drawTextCenteredBoth(CDrawSurface *this_ptr,char *tex
 
 // Original: cockpit_drawsurf.cpp_CDrawSurface_drawTextCenteredBothPrintf_FUN_00480af0
 // Address: 00480af0
-void __cdecl CDrawSurface::drawTextCenteredBothPrintf(CDrawSurface *this_ptr,int x,int y,char *format);
+void __cdecl CDrawSurface::drawTextCenteredBothPrintf(CDrawSurface *this_ptr,int x,int y,char *format,...) __attribute__((format(printf, 4, 5)));
 
 // Original: cockpit_drawsurf.cpp_CDrawSurface_drawTextCenteredInBounds_FUN_00480b60
 // Address: 00480b60
@@ -195,7 +195,7 @@ void __cdecl CDrawSurface::drawTextCenteredInBoundsWrapper(CDrawSurface *this_pt
 
 // Original: cockpit_drawsurf.cpp_CDrawSurface_drawTextCenteredInBoundsPrintf_FUN_00480bc0
 // Address: 00480bc0
-void __cdecl CDrawSurface::drawTextCenteredInBoundsPrintf(CDrawSurface *this_ptr,int x,int y,int width,char *format);
+void __cdecl CDrawSurface::drawTextCenteredInBoundsPrintf(CDrawSurface *this_ptr,int x,int y,int width,char *format,...) __attribute__((format(printf, 5, 6)));
 
 // Original: cockpit_drawsurf.cpp_CDrawSurface_drawTextCenteredInArea_FUN_00480c40
 // Address: 00480c40
@@ -203,7 +203,7 @@ void __cdecl CDrawSurface::drawTextCenteredInArea(CDrawSurface *this_ptr,char *t
 
 // Original: cockpit_drawsurf.cpp_CDrawSurface_drawTextCenteredInAreaPrintf_FUN_00480ca0
 // Address: 00480ca0
-void __cdecl CDrawSurface::drawTextCenteredInAreaPrintf(CDrawSurface *this_ptr,int x,int y,int height,char *format);
+void __cdecl CDrawSurface::drawTextCenteredInAreaPrintf(CDrawSurface *this_ptr,int x,int y,int height,char *format,...) __attribute__((format(printf, 5, 6)));
 
 // Original: cockpit_drawsurf.cpp_CDrawSurface_drawTextCenteredInAreaWithWidth_FUN_00480d20
 // Address: 00480d20
@@ -211,7 +211,7 @@ void __cdecl CDrawSurface::drawTextCenteredInAreaWithWidth(CDrawSurface *this_pt
 
 // Original: cockpit_drawsurf.cpp_CDrawSurface_drawTextCenteredInAreaWithWidthPrintf_FUN_00480d90
 // Address: 00480d90
-void __cdecl CDrawSurface::drawTextCenteredInAreaWithWidthPrintf(CDrawSurface *this_ptr,int x,int width,int y,int height,char *format);
+void __cdecl CDrawSurface::drawTextCenteredInAreaWithWidthPrintf(CDrawSurface *this_ptr,int x,int width,int y,int height,char *format,...) __attribute__((format(printf, 6, 7)));
 
 // Original: cockpit_drawsurf.cpp_CDrawSurface_drawTextCenteredFullWidth_FUN_00480e10
 // Address: 00480e10
@@ -223,7 +223,7 @@ void __cdecl CDrawSurface::drawTextCenteredFullWidthWrapper(CDrawSurface *this_p
 
 // Original: cockpit_drawsurf.cpp_CDrawSurface_drawTextCenteredFullWidthPrintf_FUN_00480e50
 // Address: 00480e50
-void __cdecl CDrawSurface::drawTextCenteredFullWidthPrintf(CDrawSurface *this_ptr,int y,char *format);
+void __cdecl CDrawSurface::drawTextCenteredFullWidthPrintf(CDrawSurface *this_ptr,int y,char *format,...) __attribute__((format(printf, 3, 4)));
 
 // Original: cockpit_drawsurf.cpp_CDrawSurface_drawTextCenteredFullSurface_FUN_00480f80
 // Address: 00480f80
@@ -231,7 +231,7 @@ void __cdecl CDrawSurface::drawTextCenteredFullSurface(CDrawSurface *this_ptr,ch
 
 // Original: cockpit_drawsurf.cpp_CDrawSurface_drawTextCenteredFullSurfacePrintf_FUN_00480fa0
 // Address: 00480fa0
-void __cdecl CDrawSurface::drawTextCenteredFullSurfacePrintf(CDrawSurface *this_ptr,char *format);
+void __cdecl CDrawSurface::drawTextCenteredFullSurfacePrintf(CDrawSurface *this_ptr,char *format,...) __attribute__((format(printf, 2, 3)));
 
 // Original: cockpit_drawsurf.cpp_CDrawSurface_getCharWidth_FUN_00481000
 // Address: 00481000

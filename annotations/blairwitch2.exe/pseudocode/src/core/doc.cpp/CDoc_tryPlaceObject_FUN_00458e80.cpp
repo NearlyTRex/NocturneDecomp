@@ -25,6 +25,12 @@ int __cdecl core_doc_cpp_CDoc_tryPlaceObject_FUN_00458e80(CDoc *this_ptr)
   float fVar11;
   CVector3f *pCVar12;
   float top_y;
+  uint uStack_198;
+  uint uStack_194;
+  uint uStack_188;
+  uint uStack_184;
+  uint uStack_180;
+  uint uStack_17c;
   float fStack_174;
   float fStack_170;
   float fStack_16c;
@@ -137,10 +143,17 @@ int __cdecl core_doc_cpp_CDoc_tryPlaceObject_FUN_00458e80(CDoc *this_ptr)
         afStack_120[(uint)bVar10 * -2 + (uint)bVar10 * -2 + 7] =
              afStack_54[(uint)bVar10 * -2 + (uint)bVar10 * -2 + 1];
         dVar1 = (double)fStack_104;
+        uStack_194 = (uint)((ulonglong)dVar1 >> 0x20);
+        uStack_198 = SUB84(__BITCAST_UINT64(dVar1),0);
         dVar2 = (double)fStack_108;
+        uStack_17c = (uint)((ulonglong)dVar2 >> 0x20);
+        uStack_180 = SUB84(__BITCAST_UINT64(dVar2),0);
         dVar3 = (double)fStack_10c;
+        uStack_184 = (uint)((ulonglong)dVar3 >> 0x20);
+        uStack_188 = SUB84(__BITCAST_UINT64(dVar3),0);
         engine_console_cpp_CConsole_printf_FUN_00436710
-                  (g_CConsolePtr,"Delta to dest : %3.2f,%3.2f,%3.2f\n");
+                  (g_CConsolePtr,"Delta to dest : %3.2f,%3.2f,%3.2f\n",uStack_188,uStack_184,uStack_180
+                   ,uStack_17c,uStack_198,uStack_194);
         if ((((0.0 < fStack_104) &&
              ((dVar1 < 3 && (ABS(dVar3) < 2)))) && (0.0 < dVar2)) &&
            (dVar2 < 4)) {

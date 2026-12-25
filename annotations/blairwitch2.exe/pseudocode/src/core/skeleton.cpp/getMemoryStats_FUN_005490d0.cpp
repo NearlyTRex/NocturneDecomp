@@ -10,21 +10,41 @@ void __cdecl core_skeleton_cpp_getMemoryStats_FUN_005490d0(char *output_buffer)
 
 {
   int iVar1;
+  int iVar2;
+  int iVar3;
   CSkeleton *this_ptr;
+  char *pcVar4;
+  int iVar5;
+  int local_18;
+  int local_14;
   
   this_ptr = g_SkeletonPool;
-  iVar1 = 0;
+  iVar3 = 0;
+  iVar2 = 0;
+  iVar5 = 0;
   do {
-    core_skeleton_cpp_CSkeleton_calculateFrameDataSize_FUN_00541000(this_ptr);
-    iVar1 = iVar1 + 1;
+    iVar1 = core_skeleton_cpp_CSkeleton_calculateFrameDataSize_FUN_00541000(this_ptr);
+    iVar3 = iVar3 + iVar1;
+    if (g_SkeletonPool[iVar2].loaded_filename[0] != '\0') {
+      iVar5 = iVar5 + 1;
+    }
+    iVar2 = iVar2 + 1;
     this_ptr = this_ptr + 1;
-  } while (iVar1 < 0x28);
-  iVar1 = 0;
+  } while (iVar2 < 0x28);
+  iVar2 = 0;
+  local_14 = 0;
+  pcVar4 = g_DeformableModelPool[0].model_filename;
+  local_18 = 0;
   do {
-    core_skeleton_cpp_CDeformableModel_calculateMemorySize_FUN_00544c70
-              (g_DeformableModelPool + iVar1);
-    iVar1 = iVar1 + 1;
-  } while (iVar1 < 0x40);
-  _sprintf(output_buffer,"%d skeletons, %d bytes, %d models, %d bytes");
+    iVar1 = core_skeleton_cpp_CDeformableModel_calculateMemorySize_FUN_00544c70
+                      (g_DeformableModelPool + iVar2);
+    local_14 = local_14 + iVar1;
+    if (*pcVar4 != '\0') {
+      local_18 = local_18 + 1;
+    }
+    iVar2 = iVar2 + 1;
+    pcVar4 = pcVar4 + 0x2ac0;
+  } while (iVar2 < 0x40);
+  _sprintf(output_buffer,"%d skeletons, %d bytes, %d models, %d bytes",iVar5,iVar3,local_18,local_14);
   return;
 }

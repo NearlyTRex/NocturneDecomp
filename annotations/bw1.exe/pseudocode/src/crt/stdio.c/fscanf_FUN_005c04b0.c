@@ -2,11 +2,11 @@
 // Address: 005c04b0
 // Address Range: [[005c04b0, 005c04d4]]
 // Convention: __cdecl
-// Signature: int __cdecl crt_stdio_c_fscanf_FUN_005c04b0(_FILE *file,char *format)
+// Signature: int __cdecl crt_stdio_c_fscanf_FUN_005c04b0(_FILE *file,char *format,...)
 
 #include "nocturne.h"
 
-int __cdecl _fscanf(_FILE *file,char *format)
+int __cdecl _fscanf(_FILE *file,char *format,...)
 
 {
   int iVar1;

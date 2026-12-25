@@ -2,13 +2,13 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 39,
-    "complexity_score": 38,
+    "complexity_score": 48,
     "cross_reference_count": 0,
     "function_call_count": 2,
     "global_count": 0,
     "max_suspect_severity": "moderate",
     "pseudocode_lines": 8,
-    "suspect_count": 2,
+    "suspect_count": 3,
     "suspect_types": [
       "pointer_cast",
       "unresolved_funcptr"
@@ -31,12 +31,12 @@
   "function_calls": [
     {
       "addr": "005ba8cc",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "crt_stdio.c_sscanf_FUN_005ba8cc"
     },
     {
       "addr": "005b7790",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "crt_unknown.c_sprintf_FUN_005b7790"
     }
   ],
@@ -118,6 +118,14 @@
     ]
   },
   "suspects": [
+    {
+      "description": "Complex pointer cast",
+      "line": 7,
+      "match": "(uint *)((int)output",
+      "severity": "moderate",
+      "text": "_sprintf(acStack_70,\"%lg\",*(uint *)output,*(uint *)((int)output + 4));",
+      "type": "pointer_cast"
+    },
     {
       "description": "Complex pointer cast",
       "line": 8,

@@ -7,7 +7,7 @@ These patterns cause Ghidra to hallucinate parameters or misidentify locals.
 
 SUMMARY
 --------------------------------------------------
-Functions with stack patterns: 646 / 5725
+Functions with stack patterns: 646 / 5727
 
 Pattern type counts:
   alt_frame_pointer                435
@@ -109,7 +109,7 @@ MEDIUM SEVERITY - May cause decompiler artifacts
     - [stack_alignment] at 00409db9: AND ESP,0xfffffff8
 
   core_actor.cpp_CDemonActor_processMeleeHit_FUN_00409f60
-    File: core/actor.cpp, Suspects: 59
+    File: core/actor.cpp, Suspects: 65
     - [stack_alignment] at 00409f6c: AND ESP,0xfffffff8
 
   core_actor.cpp_archiveLocalizedString_FUN_0040b7a0
@@ -196,7 +196,7 @@ MEDIUM SEVERITY - May cause decompiler artifacts
     - [stack_alignment] at 0041049c: AND ESP,0xfffffff8
 
   core_bmppuzzl.cpp_CAudioRecPuzzle_renderReel_FUN_00412c50
-    File: core/bmppuzzl.cpp, Suspects: 9
+    File: core/bmppuzzl.cpp, Suspects: 14
     - [alt_frame_pointer] at 00412d2a: MOV EDI,ESP
 
   core_bmppuzzl.cpp_CAudioRecPuzzle_playClip_FUN_00412ee0
@@ -269,5 +269,5 @@ CORRELATION: Stack patterns vs suspect counts
 
 Functions with stack patterns tend to have more suspects:
 
-  With stack patterns:    avg 19.8 suspects/function
+  With stack patterns:    avg 20.0 suspects/function
   Without stack patterns: avg 4.4 suspects/function

@@ -265,7 +265,9 @@ int __cdecl core_actor_cpp_CDemonActor_processMeleeHit_FUN_00409f60(CDemonActor 
                 (*((this_ptr->vtable)._ub)->fillAttackDamageInfo)
                           (this_ptr,hit_type,(SDamageInfo *)(auStack_378 + 0x2c),&pCStack_18->base);
                 engine_console_cpp_CConsole_printf_FUN_00441ff0
-                          (g_CConsolePtr,"%s causing %5.2f damage to %s\n");
+                          (g_CConsolePtr,"%s causing %5.2f damage to %s\n",this_ptr,
+                           SUB84(__BITCAST_UINT64((double)(float)auStack_33c._4_4_),0),
+                           (int)((ulonglong)(double)(float)auStack_33c._4_4_ >> 0x20),pCVar6);
                 core_trigger_cpp_CTrigger_applyDamage_FUN_0056ee20(pCVar6,(float)auStack_33c._4_4_);
                 (*((this_ptr->vtable)._ub)->playAttackHitEffects)
                           (this_ptr,hit_type,(SDamageInfo *)auStack_33c,&pCVar6->base);
@@ -370,7 +372,9 @@ int __cdecl core_actor_cpp_CDemonActor_processMeleeHit_FUN_00409f60(CDemonActor 
                         (this_ptr,hit_type,(SDamageInfo *)(auStack_33c + 0x2c),(CDemonActor *)pCVar6
                         );
               engine_console_cpp_CConsole_printf_FUN_00441ff0
-                        (g_CConsolePtr,"%s causing %5.2f damage to %s\n");
+                        (g_CConsolePtr,"%s causing %5.2f damage to %s\n",this_ptr,
+                         SUB84(__BITCAST_UINT64((double)(float)auStack_300._4_4_),0),
+                         (int)((ulonglong)(double)(float)auStack_300._4_4_ >> 0x20),pCVar6);
               core_trigger_cpp_CTrigger_applyDamage_FUN_0056ee20(pCVar6,(float)auStack_300._4_4_);
               (*((this_ptr->vtable)._ub)->playAttackHitEffects)
                         (this_ptr,hit_type,(SDamageInfo *)auStack_300,(CDemonActor *)0x0);

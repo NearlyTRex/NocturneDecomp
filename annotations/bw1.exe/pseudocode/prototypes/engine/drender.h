@@ -157,13 +157,13 @@ void __cdecl CDemonRenderer::applyDirectTransform(CDemonRenderer *this_ptr,CVect
 // Address: 00483850
 void __cdecl CDemonRenderer::applyScaledTransform(CDemonRenderer *this_ptr,CVector3f *euler_angles,CVector3f *translation);
 
-// Original: engine_drender.cpp_matrixPush_FUN_00483990
+// Original: engine_drender.cpp_CDemonRenderer_matrixPush_FUN_00483990
 // Address: 00483990
-void __cdecl matrixPush(void);
+void __cdecl CDemonRenderer::matrixPush(CDemonRenderer *this_ptr);
 
-// Original: engine_drender.cpp_pop_FUN_004839a0
+// Original: engine_drender.cpp_CDemonRenderer_matrixPop_FUN_004839a0
 // Address: 004839a0
-void __cdecl pop(void);
+void __cdecl CDemonRenderer::matrixPop(CDemonRenderer *this_ptr);
 
 // Original: engine_drender.cpp_CDemonRenderer_setProjectionScale_FUN_004839b0
 // Address: 004839b0
@@ -205,9 +205,9 @@ float __cdecl CDemonRenderer::calculateProjectionFactor(CDemonRenderer *this_ptr
 // Address: 00483c10
 void __cdecl CDemonRenderer::pushViewport(CDemonRenderer *this_ptr,int x,int y,int width,int height);
 
-// Original: engine_drender.cpp_popViewport_FUN_00483c40
+// Original: engine_drender.cpp_CDemonRenderer_popViewport_FUN_00483c40
 // Address: 00483c40
-void __cdecl popViewport(void);
+void __cdecl CDemonRenderer::popViewport(CDemonRenderer *this_ptr);
 
 // Original: engine_drender.cpp_CDemonRenderer_renderCustomScanline_FUN_00483c50
 // Address: 00483c50

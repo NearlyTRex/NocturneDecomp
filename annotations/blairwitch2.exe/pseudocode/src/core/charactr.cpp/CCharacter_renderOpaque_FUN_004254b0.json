@@ -242,6 +242,126 @@
       "value": null
     }
   ],
+  "param_estimates": {
+    "call_site_count": 18,
+    "call_sites": [
+      {
+        "call_addr": "00419b69",
+        "call_type": "direct",
+        "caller": "core_boneguy.cpp_CBoneGuy_renderOpaque_FUN_00419b50",
+        "estimated_params": 1,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 4,
+        "stack_params": 1
+      },
+      {
+        "call_addr": "00436495",
+        "call_type": "direct",
+        "caller": "core_colonel.cpp_CColonel_renderOpaque_FUN_00436490",
+        "estimated_params": 1,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 4,
+        "stack_params": 1
+      },
+      {
+        "call_addr": "00437b75",
+        "call_type": "direct",
+        "caller": "core_construc.cpp_CConstruct_renderOpaque_FUN_00437b70",
+        "estimated_params": 1,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 4,
+        "stack_params": 1
+      },
+      {
+        "call_addr": "004599aa",
+        "call_type": "direct",
+        "caller": "core_doc.cpp_CDoc_renderOpaque_FUN_004599a0",
+        "estimated_params": 1,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 4,
+        "stack_params": 1
+      },
+      {
+        "call_addr": "004b106a",
+        "call_type": "direct",
+        "caller": "core_gabriela.cpp_CGabriella_renderOpaque_FUN_004b1060",
+        "estimated_params": 1,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 4,
+        "stack_params": 1
+      },
+      {
+        "call_addr": "004c0b35",
+        "call_type": "direct",
+        "caller": "core_gargoyle.cpp_CGargoyle_renderOpaque_FUN_004c0b30",
+        "estimated_params": 1,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 4,
+        "stack_params": 1
+      },
+      {
+        "call_addr": "004cd875",
+        "call_type": "direct",
+        "caller": "core_haystack.cpp_CHaystack_renderOpaque_FUN_004cd870",
+        "estimated_params": 1,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 4,
+        "stack_params": 1
+      },
+      {
+        "call_addr": "0051094a",
+        "call_type": "direct",
+        "caller": "core_npc.cpp_CNPC_renderOpaque_FUN_00510900",
+        "estimated_params": 1,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 4,
+        "stack_params": 1
+      },
+      {
+        "call_addr": "00510984",
+        "call_type": "direct",
+        "caller": "core_npc.cpp_CNPC_renderOpaque_FUN_00510900",
+        "estimated_params": 1,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 4,
+        "stack_params": 1
+      },
+      {
+        "call_addr": "004d6365",
+        "call_type": "direct",
+        "caller": "core_icepick.cpp_CIcePick_renderOpaque_FUN_004d6360",
+        "estimated_params": 1,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 4,
+        "stack_params": 1
+      }
+    ],
+    "confidence": "high",
+    "declared_params": 1,
+    "declared_stack_bytes": 4,
+    "estimated_params": 1,
+    "matches_declared": true
+  },
   "pcode_summary": {
     "avg_pcode_per_instr": 5.307901907356948,
     "instruction_count": 367,
@@ -428,5 +548,36 @@
       "text": "for (iVar2 = 6; iVar2 != 0; iVar2 = iVar2 + -1) {",
       "type": "unrolled_memcpy"
     }
-  ]
+  ],
+  "vtable_info": {
+    "entries": [
+      {
+        "class_name": "CDemonActor",
+        "offset": 24,
+        "vtable_addr": "005f5344"
+      },
+      {
+        "class_name": "CDemonActor",
+        "offset": 24,
+        "vtable_addr": "005fa244"
+      },
+      {
+        "class_name": "CDemonActor",
+        "offset": 24,
+        "vtable_addr": "005fb064"
+      },
+      {
+        "class_name": "CDemonActor",
+        "offset": 24,
+        "vtable_addr": "005f3374"
+      },
+      {
+        "class_name": "CDemonActor",
+        "offset": 24,
+        "vtable_addr": "005f6074"
+      }
+    ],
+    "in_vtable": true,
+    "vtable_count": 18
+  }
 }

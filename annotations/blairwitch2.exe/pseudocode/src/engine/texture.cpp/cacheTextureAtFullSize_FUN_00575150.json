@@ -2,12 +2,12 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 445,
-    "complexity_score": 260,
+    "complexity_score": 261,
     "cross_reference_count": 0,
     "function_call_count": 13,
     "global_count": 3,
     "max_suspect_severity": "moderate",
-    "pseudocode_lines": 180,
+    "pseudocode_lines": 181,
     "suspect_count": 6,
     "suspect_types": [
       "pointer_cast",
@@ -15,7 +15,7 @@
       "raw_address_constant",
       "unrolled_strcpy"
     ],
-    "total_lines": 625
+    "total_lines": 626
   },
   "cross_references": [],
   "function": {
@@ -33,7 +33,7 @@
   "function_calls": [
     {
       "addr": "004e4500",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "core_main.c_displayErrorAndQuit_FUN_004e4500"
     },
     {
@@ -199,7 +199,7 @@
   "suspects": [
     {
       "description": "Complex pointer cast",
-      "line": 129,
+      "line": 130,
       "match": "(uchar *)((int)pvStack_2c",
       "severity": "moderate",
       "text": "puVar6 = (uchar *)((int)pvStack_2c + iStack_20 * iStack_14);",
@@ -207,7 +207,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 130,
+      "line": 131,
       "match": "(uchar *)(iStack_20 * iStack_14 + (int)pvStack_18",
       "severity": "moderate",
       "text": "puVar4 = (uchar *)(iStack_20 * iStack_14 + (int)pvStack_18);",
@@ -215,7 +215,7 @@
     },
     {
       "description": "Pointer value `pvStack_2c` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 129,
+      "line": 130,
       "match": "(int)pvStack_2c",
       "severity": "moderate",
       "text": "puVar6 = (uchar *)((int)pvStack_2c + iStack_20 * iStack_14);",
@@ -223,7 +223,7 @@
     },
     {
       "description": "Pointer value `pvStack_18` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 130,
+      "line": 131,
       "match": "(int)pvStack_18",
       "severity": "moderate",
       "text": "puVar4 = (uchar *)(iStack_20 * iStack_14 + (int)pvStack_18);",
@@ -231,7 +231,7 @@
     },
     {
       "description": "Raw hex address 0x5755d9 assigned to bare local `uStack_35c`. The decompiler dropped a symbolic reference \u2014 either a data-symbol pointer (recover the symbol from the .asm and replace `uStack_35c` with symbolic global/array indexing, \u00a711) or a dead code-address store from return-address tracking (delete it, \u00a714). Magic addresses do not survive the relink.",
-      "line": 167,
+      "line": 168,
       "match": "0x5755d9",
       "severity": "moderate",
       "text": "uStack_35c = 0x5755d9;",
@@ -239,7 +239,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 172,
+      "line": 173,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",

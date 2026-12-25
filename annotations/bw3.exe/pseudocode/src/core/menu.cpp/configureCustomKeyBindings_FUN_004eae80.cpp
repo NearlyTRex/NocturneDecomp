@@ -42,10 +42,11 @@ void __cdecl core_menu_cpp_configureCustomKeyBindings_FUN_004eae80(void)
   int iVar31;
   EInputCodeType EVar32;
   char *pcVar33;
-  char *pcVar34;
-  bool bVar35;
-  byte bVar36;
-  uint uVar37;
+  char (*pacVar34) [40];
+  char *pcVar35;
+  bool bVar36;
+  byte bVar37;
+  uint uVar38;
   CPickList local_c94;
   char local_8d4 [512];
   char acStack_6d4 [512];
@@ -54,7 +55,7 @@ void __cdecl core_menu_cpp_configureCustomKeyBindings_FUN_004eae80(void)
   char local_d4 [200];
   int local_c;
   
-  bVar36 = 0;
+  bVar37 = 0;
   if (((g_CGamePtr->game_control != CONTROL_MODE_GAMEPAD) || (g_CGamePtr->x_center != 0)) ||
      (iVar31 = core_menu_cpp_calibrateGamepad_FUN_004e7dc0(), iVar31 != 0)) {
     local_c = 0;
@@ -609,24 +610,26 @@ LAB_004eaeae:
     iVar31 = 0;
     shape_edittool_cpp_CStrList_add_FUN_00482070(&local_c94.base,pcVar2);
     if (0 < g_CustomKeyCount) {
+      pacVar34 = g_CustomKeyNames;
       iVar28 = 0;
       do {
-        core_menu_cpp_getKeyDisplayName_FUN_004eaa60
-                  (**(EInputCodeType **)((int)g_CustomKeyPointers + iVar28));
-        _sprintf(local_d4,"%s\t%s");
+        pcVar2 = core_menu_cpp_getKeyDisplayName_FUN_004eaa60
+                           (**(EInputCodeType **)((int)g_CustomKeyPointers + iVar28));
+        _sprintf(local_d4,"%s\t%s",pacVar34,pcVar2);
         iVar28 = iVar28 + 4;
         iVar31 = iVar31 + 1;
+        pacVar34 = pacVar34 + 1;
         shape_edittool_cpp_CStrList_add_FUN_00482070(&local_c94.base,local_d4);
       } while (iVar31 < g_CustomKeyCount);
     }
     shape_edittool_cpp_CPickList_setOkButtonText_FUN_00483350(&local_c94,"Select");
     shape_edittool_cpp_CPickList_setCancelButtonText_FUN_004833c0(&local_c94,"Close");
     shape_edittool_cpp_CPickList_setSelectedResult_FUN_00483440(&local_c94,1);
-    uVar37 = 0;
+    uVar38 = 0;
     iVar31 = local_c;
     pcVar2 = support_newmsg_cpp_getLocalizedString_FUN_00508960("Edit key settings");
     iVar31 = shape_edittool_cpp_CPickList_displayChoicesAndWaitForInput_FUN_00483450
-                       (&local_c94,pcVar2,iVar31,uVar37);
+                       (&local_c94,pcVar2,iVar31,uVar38);
     if (-1 < iVar31) {
       if (iVar31 != 0) {
         iVar28 = iVar31 + -1;
@@ -652,22 +655,22 @@ LAB_004eaeae:
           iVar31 = -1;
           pcVar2 = local_2d4;
           do {
-            pcVar34 = pcVar2;
+            pcVar35 = pcVar2;
             if (iVar31 == 0) break;
             iVar31 = iVar31 + -1;
-            pcVar34 = pcVar2 + (uint)bVar36 * -2 + 1;
+            pcVar35 = pcVar2 + (uint)bVar37 * -2 + 1;
             cVar1 = *pcVar2;
-            pcVar2 = pcVar34;
+            pcVar2 = pcVar35;
           } while (cVar1 != '\0');
-          pcVar34 = pcVar34 + -1;
+          pcVar35 = pcVar35 + -1;
           do {
             cVar1 = *pcVar33;
-            *pcVar34 = cVar1;
+            *pcVar35 = cVar1;
             if (cVar1 == '\0') break;
             cVar1 = pcVar33[1];
             pcVar33 = pcVar33 + 2;
-            pcVar34[1] = cVar1;
-            pcVar34 = pcVar34 + 2;
+            pcVar35[1] = cVar1;
+            pcVar35 = pcVar35 + 2;
           } while (cVar1 != '\0');
           shape_edittool_cpp_CEditorTools_displayCenteredStatusMessage_FUN_0047cfa0
                     (g_CEditorToolsPtr,local_2d4);
@@ -690,22 +693,22 @@ LAB_004eaeae:
           iVar31 = -1;
           pcVar2 = local_8d4;
           do {
-            pcVar34 = pcVar2;
+            pcVar35 = pcVar2;
             if (iVar31 == 0) break;
             iVar31 = iVar31 + -1;
-            pcVar34 = pcVar2 + (uint)bVar36 * -2 + 1;
+            pcVar35 = pcVar2 + (uint)bVar37 * -2 + 1;
             cVar1 = *pcVar2;
-            pcVar2 = pcVar34;
+            pcVar2 = pcVar35;
           } while (cVar1 != '\0');
-          pcVar34 = pcVar34 + -1;
+          pcVar35 = pcVar35 + -1;
           do {
             cVar1 = *pcVar33;
-            *pcVar34 = cVar1;
+            *pcVar35 = cVar1;
             if (cVar1 == '\0') break;
             cVar1 = pcVar33[1];
             pcVar33 = pcVar33 + 2;
-            pcVar34[1] = cVar1;
-            pcVar34 = pcVar34 + 2;
+            pcVar35[1] = cVar1;
+            pcVar35 = pcVar35 + 2;
           } while (cVar1 != '\0');
           shape_edittool_cpp_CEditorTools_showError_FUN_0047cf40(g_CEditorToolsPtr,local_8d4);
           break;
@@ -718,7 +721,7 @@ LAB_004eaeae:
             EVar29 = 0;
             do {
               iVar31 = (*g_CKeysPtr->vtable->getKeyState)(g_CKeysPtr,EVar29);
-              if ((iVar31 != 0) && (bVar35 = -1 < (int)EVar32, EVar32 = EVar29, bVar35))
+              if ((iVar31 != 0) && (bVar36 = -1 < (int)EVar32, EVar32 = EVar29, bVar36))
               goto LAB_004ebf70;
               EVar29 = EVar29 + DIK_ESCAPE;
             } while ((int)EVar29 < 600);
@@ -752,22 +755,22 @@ LAB_004ebf70:
           iVar31 = -1;
           pcVar2 = acStack_6d4;
           do {
-            pcVar34 = pcVar2;
+            pcVar35 = pcVar2;
             if (iVar31 == 0) break;
             iVar31 = iVar31 + -1;
-            pcVar34 = pcVar2 + (uint)bVar36 * -2 + 1;
+            pcVar35 = pcVar2 + (uint)bVar37 * -2 + 1;
             cVar1 = *pcVar2;
-            pcVar2 = pcVar34;
+            pcVar2 = pcVar35;
           } while (cVar1 != '\0');
-          pcVar34 = pcVar34 + -1;
+          pcVar35 = pcVar35 + -1;
           do {
             cVar1 = *pcVar33;
-            *pcVar34 = cVar1;
+            *pcVar35 = cVar1;
             if (cVar1 == '\0') break;
             cVar1 = pcVar33[1];
             pcVar33 = pcVar33 + 2;
-            pcVar34[1] = cVar1;
-            pcVar34 = pcVar34 + 2;
+            pcVar35[1] = cVar1;
+            pcVar35 = pcVar35 + 2;
           } while (cVar1 != '\0');
           shape_edittool_cpp_CEditorTools_displayCenteredStatusMessage_FUN_0047cfa0
                     (g_CEditorToolsPtr,acStack_6d4);
@@ -782,7 +785,7 @@ LAB_004ec07e:
             EVar29 = 0;
             do {
               iVar31 = (*g_CKeysPtr->vtable->getKeyState)(g_CKeysPtr,EVar29);
-              if ((iVar31 != 0) && (bVar35 = -1 < (int)EVar32, EVar32 = EVar29, bVar35))
+              if ((iVar31 != 0) && (bVar36 = -1 < (int)EVar32, EVar32 = EVar29, bVar36))
               goto LAB_004ec07e;
               EVar29 = EVar29 + DIK_ESCAPE;
             } while ((int)EVar29 < 600);
@@ -804,7 +807,7 @@ LAB_004ec07e:
       goto LAB_004eaeae;
     }
     shape_edittool_cpp_CPickList_dtor_FUN_004832b0(&local_c94,0);
-    uVar37 = 0;
+    uVar38 = 0;
     if (g_CGamePtr->game_control != CONTROL_MODE_POINT_AND_CLICK) {
       pcVar2 = support_newmsg_cpp_getLocalizedString_FUN_00508960("Forward");
       uVar3 = core_menu_cpp_isKeyCodeValidForMode_FUN_004eacb0
@@ -837,10 +840,10 @@ LAB_004ec07e:
       uVar12 = core_menu_cpp_isKeyCodeValidForMode_FUN_004eacb0
                          ((EInputCodeType *)&g_CGamePtr->key_point_down,pcVar2);
       pcVar2 = support_newmsg_cpp_getLocalizedString_FUN_00508960("Quick turn");
-      uVar37 = core_menu_cpp_isKeyCodeValidForMode_FUN_004eacb0
+      uVar38 = core_menu_cpp_isKeyCodeValidForMode_FUN_004eacb0
                          ((EInputCodeType *)&g_CGamePtr->key_quick_turn,pcVar2);
-      uVar37 = uVar3 | uVar4 | uVar5 | uVar6 | uVar7 | uVar8 | uVar9 | uVar10 | uVar11 | uVar12 |
-               uVar37;
+      uVar38 = uVar3 | uVar4 | uVar5 | uVar6 | uVar7 | uVar8 | uVar9 | uVar10 | uVar11 | uVar12 |
+               uVar38;
     }
     if (g_CGamePtr->always_run == 0) {
       pcVar2 = "Run";
@@ -901,7 +904,7 @@ LAB_004ec07e:
     pcVar2 = support_newmsg_cpp_getLocalizedString_FUN_00508960("Previous item");
     iVar26 = core_menu_cpp_isKeyCodeValidForMode_FUN_004eacb0
                        ((EInputCodeType *)&g_CGamePtr->key_prev_item,pcVar2);
-    if (((((((((((((((((uVar37 != 0 || iVar31 != 0) || iVar28 != 0) || iVar30 != 0) || iVar13 != 0)
+    if (((((((((((((((((uVar38 != 0 || iVar31 != 0) || iVar28 != 0) || iVar30 != 0) || iVar13 != 0)
                    || iVar14 != 0) || iVar15 != 0) || iVar16 != 0) || iVar17 != 0) || iVar18 != 0)
               || iVar19 != 0) || iVar20 != 0) || iVar21 != 0) || iVar22 != 0) || iVar23 != 0) ||
          iVar24 != 0) || iVar25 != 0) || iVar26 != 0) {
@@ -931,22 +934,22 @@ LAB_004ec0f2:
   iVar31 = -1;
   pcVar2 = acStack_4d4;
   do {
-    pcVar34 = pcVar2;
+    pcVar35 = pcVar2;
     if (iVar31 == 0) break;
     iVar31 = iVar31 + -1;
-    pcVar34 = pcVar2 + (uint)bVar36 * -2 + 1;
+    pcVar35 = pcVar2 + (uint)bVar37 * -2 + 1;
     cVar1 = *pcVar2;
-    pcVar2 = pcVar34;
+    pcVar2 = pcVar35;
   } while (cVar1 != '\0');
-  pcVar34 = pcVar34 + -1;
+  pcVar35 = pcVar35 + -1;
   do {
     cVar1 = *pcVar33;
-    *pcVar34 = cVar1;
+    *pcVar35 = cVar1;
     if (cVar1 == '\0') break;
     cVar1 = pcVar33[1];
     pcVar33 = pcVar33 + 2;
-    pcVar34[1] = cVar1;
-    pcVar34 = pcVar34 + 2;
+    pcVar35[1] = cVar1;
+    pcVar35 = pcVar35 + 2;
   } while (cVar1 != '\0');
   shape_edittool_cpp_CEditorTools_displayCenteredStatusMessage_FUN_0047cfa0
             (g_CEditorToolsPtr,acStack_4d4);
@@ -962,7 +965,7 @@ LAB_004ec154:
     EVar29 = 0;
     do {
       iVar31 = (*g_CKeysPtr->vtable->getKeyState)(g_CKeysPtr,EVar29);
-      if ((iVar31 != 0) && (bVar35 = -1 < (int)EVar32, EVar32 = EVar29, bVar35)) goto LAB_004ec1a4;
+      if ((iVar31 != 0) && (bVar36 = -1 < (int)EVar32, EVar32 = EVar29, bVar36)) goto LAB_004ec1a4;
       EVar29 = EVar29 + DIK_ESCAPE;
     } while ((int)EVar29 < 600);
     if (((g_CGamePtr->game_control != CONTROL_MODE_POINT_AND_CLICK) ||

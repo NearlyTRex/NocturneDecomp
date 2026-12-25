@@ -14,8 +14,8 @@ int __cdecl core_baron_cpp_CBaron_renderTransparent_FUN_004110f0(CBaron *this_pt
   float fVar3;
   SMotion *pSVar4;
   CBoundingBox3D *this_ptr_00;
-  int iVar5;
-  double dVar6;
+  double dVar5;
+  int iVar6;
   CBoundingBox3D local_44;
   CVector3f CStack_2c;
   float local_1c;
@@ -44,8 +44,8 @@ LAB_00411153:
     if (uVar2 != 7) goto LAB_004112d5;
     fVar3 = ((float)pSVar4->frame_count - local_1c) * (float)65000;
   }
-  dVar6 = round((double)(fVar3 / (float)pSVar4->frame_count));
-  local_1c = (float)(int)ROUND(dVar6);
+  dVar5 = round((double)(fVar3 / (float)pSVar4->frame_count));
+  local_1c = (float)(int)ROUND(dVar5);
 LAB_00411169:
   if (this_ptr->shell_visible != 0) {
     engine_3d_c_setRenderAlpha_FUN_00408370(((int)local_1c * 2) / 3);
@@ -61,10 +61,11 @@ LAB_00411169:
     engine_drender_cpp_CDemonRenderer_matrixPop_FUN_00460bf0(g_CDemonRenderer_PTR_005ae704);
   }
   core_actor_cpp_CDemonActor_setupRenderState_FUN_00409f20((CDemonActor *)this_ptr);
+  iVar6 = 0;
   this_ptr_00 = (*((this_ptr->base).base.base.vtable._ub)->getBoundingBox)
                           ((CDemonActor *)this_ptr,&local_44);
-  iVar5 = core_box_cpp_CBoundingBox3D_isVisible_FUN_0041ceb0(this_ptr_00);
-  if (iVar5 != 0) {
+  iVar6 = core_box_cpp_CBoundingBox3D_isVisible_FUN_0041ceb0(this_ptr_00,iVar6);
+  if (iVar6 != 0) {
     engine_drender_cpp_CDemonRenderer_setBlendMode_FUN_00461000(g_CDemonRenderer_PTR_005ae704,1);
     engine_drender_cpp_CDemonRenderer_setRenderAlpha_FUN_00461010
               (g_CDemonRenderer_PTR_005ae704,(int)local_1c);
@@ -80,5 +81,5 @@ LAB_00411169:
     engine_drender_cpp_CDemonRenderer_setBlendMode_FUN_00461000(g_CDemonRenderer_PTR_005ae704,0);
   }
   core_actor_cpp_CDemonActor_restoreRenderState_FUN_00409f60((CDemonActor *)this_ptr);
-  return iVar5;
+  return iVar6;
 }

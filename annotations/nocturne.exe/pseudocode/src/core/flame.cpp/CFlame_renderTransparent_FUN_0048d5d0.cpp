@@ -58,8 +58,9 @@ int __cdecl core_flame_cpp_CFlame_renderTransparent_FUN_0048d5d0(CFlame *this_pt
                         (g_CDemonRenderer_PTR_005ae704), iVar5 == 0)) {
     core_actor_cpp_CDemonActor_setupRenderState_FUN_00409f20(&this_ptr->base);
     if (this_ptr->do_visibility_check != 0) {
+      iVar5 = 0;
       this_ptr_01 = (*((this_ptr->base).vtable._ub)->getBoundingBox)(&this_ptr->base,&local_f0);
-      iVar5 = core_box_cpp_CBoundingBox3D_isVisible_FUN_0041ceb0(this_ptr_01);
+      iVar5 = core_box_cpp_CBoundingBox3D_isVisible_FUN_0041ceb0(this_ptr_01,iVar5);
       this_ptr->is_visible = iVar5;
     }
     if ((this_ptr->is_visible != 0) &&

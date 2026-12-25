@@ -12,44 +12,46 @@ void __cdecl shape_edittool_cpp_CStrList_copyToClipboard_FUN_00481540(CStrList *
   char cVar1;
   CEditorTools *this_ptr_00;
   char *pcVar2;
-  uint uVar3;
-  int iVar4;
+  char *pcVar3;
+  uint uVar4;
   int iVar5;
+  int iVar6;
   char *buffer;
-  byte bVar6;
+  byte bVar7;
   
-  bVar6 = 0;
+  bVar7 = 0;
+  iVar6 = 0;
   iVar5 = 0;
-  iVar4 = 0;
   if (0 < this_ptr->item_count) {
     do {
-      pcVar2 = shape_edittool_cpp_CStrList_getStringAt_FUN_00481240(this_ptr,iVar5);
-      uVar3 = 0xffffffff;
+      pcVar2 = shape_edittool_cpp_CStrList_getStringAt_FUN_00481240(this_ptr,iVar6);
+      uVar4 = 0xffffffff;
       do {
-        if (uVar3 == 0) break;
-        uVar3 = uVar3 - 1;
+        if (uVar4 == 0) break;
+        uVar4 = uVar4 - 1;
         cVar1 = *pcVar2;
-        pcVar2 = pcVar2 + (uint)bVar6 * -2 + 1;
+        pcVar2 = pcVar2 + (uint)bVar7 * -2 + 1;
       } while (cVar1 != '\0');
-      iVar5 = iVar5 + 1;
-      iVar4 = iVar4 + ~uVar3;
-    } while (iVar5 < this_ptr->item_count);
+      iVar6 = iVar6 + 1;
+      iVar5 = iVar5 + ~uVar4;
+    } while (iVar6 < this_ptr->item_count);
   }
-  pcVar2 = operator_new_array(iVar4 + 1);
+  pcVar2 = operator_new_array(iVar5 + 1U);
   if (pcVar2 == (char *)0x0) {
     g_CurrentFilename = "..\\shape\\edittool.cpp";
     g_CurrentLineNumber = 3281;
-    core_main_c_displayErrorAndQuit_FUN_004e4500("CStrList::copyToClipboard - out of memory for %d items, %d bytes");
+    core_main_c_displayErrorAndQuit_FUN_004e4500
+              ("CStrList::copyToClipboard - out of memory for %d items, %d bytes",this_ptr->item_count,iVar5 + 1U);
   }
-  iVar4 = 0;
+  iVar5 = 0;
   buffer = pcVar2;
   if (0 < this_ptr->item_count) {
     do {
-      shape_edittool_cpp_CStrList_getStringAt_FUN_00481240(this_ptr,iVar4);
-      iVar4 = iVar4 + 1;
-      iVar5 = _sprintf(buffer,"%s\n");
-      buffer = buffer + iVar5;
-    } while (iVar4 < this_ptr->item_count);
+      pcVar3 = shape_edittool_cpp_CStrList_getStringAt_FUN_00481240(this_ptr,iVar5);
+      iVar5 = iVar5 + 1;
+      iVar6 = _sprintf(buffer,"%s\n",pcVar3);
+      buffer = buffer + iVar6;
+    } while (iVar5 < this_ptr->item_count);
   }
   this_ptr_00 = g_CEditorToolsPtr;
   *buffer = '\0';

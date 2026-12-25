@@ -2,11 +2,11 @@
 // Address: 00494d20
 // Address Range: [[00494d20, 00494dd0]]
 // Convention: __cdecl
-// Signature: int __cdecl shape_edittool_cpp_CEditorTools_showDestructiveActionConfirmDialog_FUN_00494d20(CEditorTools *this_ptr,char *format_string)
+// Signature: int __cdecl shape_edittool_cpp_CEditorTools_showDestructiveActionConfirmDialog_FUN_00494d20(CEditorTools *this_ptr,char *format_string,...)
 
 #include "nocturne.h"
 
-int __cdecl shape_edittool_cpp_CEditorTools_showDestructiveActionConfirmDialog_FUN_00494d20(CEditorTools *this_ptr,char *format_string)
+int __cdecl shape_edittool_cpp_CEditorTools_showDestructiveActionConfirmDialog_FUN_00494d20(CEditorTools *this_ptr,char *format_string,...)
 
 {
   int iVar1;

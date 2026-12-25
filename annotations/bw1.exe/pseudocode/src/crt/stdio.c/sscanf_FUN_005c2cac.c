@@ -2,11 +2,11 @@
 // Address: 005c2cac
 // Address Range: [[005c2cac, 005c2cd0]]
 // Convention: __cdecl
-// Signature: int __cdecl crt_stdio_c_sscanf_FUN_005c2cac(char *str,char *format)
+// Signature: int __cdecl crt_stdio_c_sscanf_FUN_005c2cac(char *str,char *format,...)
 
 #include "nocturne.h"
 
-int __cdecl sscanf(char *str,char *format)
+int __cdecl sscanf(char *str,char *format,...)
 
 {
   int iVar1;

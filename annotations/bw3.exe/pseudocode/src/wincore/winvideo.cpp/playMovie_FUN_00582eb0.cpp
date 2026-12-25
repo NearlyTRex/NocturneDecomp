@@ -27,7 +27,7 @@ int __cdecl wincore_winvideo_cpp_playMovie_FUN_00582eb0(char *directory_path,cha
   tagRECT local_24;
   tagRECT local_14;
   
-  _sprintf(local_74,"%s\\%s");
+  _sprintf(local_74,"%s\\%s",directory_path,movie_filename);
   file_handle = _fopen(local_74,"rb");
   if (file_handle == (_FILE *)0x0) {
     return 0;
@@ -39,7 +39,7 @@ int __cdecl wincore_winvideo_cpp_playMovie_FUN_00582eb0(char *directory_path,cha
   if (g_MoviePlaying != 0) {
     wincore_winvideo_cpp_closeMovie_FUN_00582b60(g_MainWindowHandle);
   }
-  _sprintf(local_1f8,"open \"%s\" alias mov style child parent %d");
+  _sprintf(local_1f8,"open \"%s\" alias mov style child parent %d",local_74,pHVar7);
   MVar3 = mciSendStringA(local_1f8,(LPSTR)0x0,0,(HWND)0x0);
   if (MVar3 == 0) {
     g_MoviePlaying = 1;

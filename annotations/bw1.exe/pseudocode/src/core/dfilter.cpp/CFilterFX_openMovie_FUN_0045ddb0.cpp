@@ -17,23 +17,23 @@ void __cdecl core_dfilter_cpp_CFilterFX_openMovie_FUN_0045ddb0(CFilterFX *this_p
   
   core_dfilter_cpp_CFilterFX_free_FUN_0045dd90(this_ptr);
   if (filename != (char *)0x0) {
-    _sprintf(acStack_108,"%s.txt");
+    _sprintf(acStack_108,"%s.txt",filename);
     p_Var1 = engine_dosio_cpp_getFile_FUN_00479180(filename,acStack_108,"rt");
     if (p_Var1 == (_FILE *)0x0) {
       g_CurrentFilename = "..\\core\\dfilter.cpp";
       g_CurrentLineNumber = 346;
-      core_main_c_displayErrorAndQuit_FUN_005030e0("Can't open movie %s.txt");
+      core_main_c_displayErrorAndQuit_FUN_005030e0("Can't open movie %s.txt",filename);
     }
-    _fscanf(p_Var1,"%d\n");
+    _fscanf(p_Var1,"%d\n",this_ptr);
     _fclose(p_Var1);
     pSVar2 = (SMovieFrame *)malloc(this_ptr->frame_count << 0xd);
     this_ptr->movie_data = pSVar2;
-    _sprintf(acStack_108,"%s.mov");
+    _sprintf(acStack_108,"%s.mov",filename);
     p_Var1 = engine_dosio_cpp_getFile_FUN_00479180(filename,acStack_108,"rb");
     if (p_Var1 == (_FILE *)0x0) {
       g_CurrentFilename = "..\\core\\dfilter.cpp";
       g_CurrentLineNumber = 358;
-      core_main_c_displayErrorAndQuit_FUN_005030e0("Can't open movie %s.mov");
+      core_main_c_displayErrorAndQuit_FUN_005030e0("Can't open movie %s.mov",filename);
     }
     _fread(this_ptr->movie_data,0x2000,this_ptr->frame_count,p_Var1);
     _fclose(p_Var1);

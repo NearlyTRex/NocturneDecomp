@@ -2,22 +2,21 @@
   "compile_source": "c",
   "complexity": {
     "assembly_lines": 59,
-    "complexity_score": 181,
+    "complexity_score": 144,
     "cross_reference_count": 5,
     "function_call_count": 1,
     "global_count": 3,
     "max_suspect_severity": "moderate",
-    "pseudocode_lines": 31,
-    "suspect_count": 12,
+    "pseudocode_lines": 29,
+    "suspect_count": 9,
     "suspect_types": [
       "concat_reconstruction",
       "nonstandard_int",
       "pointer_cast",
       "pointer_truncation",
-      "unaffected_reg",
       "unknown_field"
     ],
-    "total_lines": 90
+    "total_lines": 88
   },
   "cross_references": [
     {
@@ -277,24 +276,16 @@
   },
   "suspects": [
     {
-      "description": "Unaffected register variable",
-      "line": 8,
-      "match": "unaff_EBX",
-      "severity": "moderate",
-      "text": "BOOL unaff_EBX;",
-      "type": "unaffected_reg"
-    },
-    {
       "description": "Unknown/mangled field access",
-      "line": 18,
+      "line": 17,
       "match": "._0_3_",
       "severity": "mild",
-      "text": "local_6._0_3_ = CONCAT12((char)c,(ushort)local_6);",
+      "text": "local_6._0_3_ = CONCAT12((char)c,(WORD)local_6);",
       "type": "unknown_field"
     },
     {
       "description": "Non-standard integer size (decompiler artifact)",
-      "line": 19,
+      "line": 18,
       "match": "uint3",
       "severity": "mild",
       "text": "local_6 = (uint)(uint3)local_6;",
@@ -302,63 +293,47 @@
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 23,
+      "line": 22,
       "match": "._0_3_",
       "severity": "mild",
-      "text": "local_6._0_3_ = CONCAT12(bVar2,(ushort)local_6);",
+      "text": "local_6._0_3_ = CONCAT12(bVar2,(WORD)local_6);",
       "type": "unknown_field"
     },
     {
       "description": "Non-standard integer size (decompiler artifact)",
-      "line": 25,
+      "line": 24,
       "match": "uint3",
       "severity": "mild",
       "text": "local_6 = CONCAT13((char)c,(uint3)local_6);",
       "type": "nonstandard_int"
     },
     {
-      "description": "Unaffected register variable",
-      "line": 29,
-      "match": "unaff_EBX",
-      "severity": "moderate",
-      "text": "unaff_EBX);",
-      "type": "unaffected_reg"
-    },
-    {
       "description": "Pointer value `&local_6` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 28,
+      "line": 27,
       "match": "(int)&local_6",
       "severity": "moderate",
-      "text": "((_locale_t)0x1,(int)&local_6 + 2,lp_src_str,(int)&local_6,(LPWORD)0x0,0,",
-      "type": "pointer_truncation"
-    },
-    {
-      "description": "Pointer value `&local_6` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 28,
-      "match": "(int)&local_6",
-      "severity": "moderate",
-      "text": "((_locale_t)0x1,(int)&local_6 + 2,lp_src_str,(int)&local_6,(LPWORD)0x0,0,",
+      "text": "(1,(LPCSTR)((int)&local_6 + 2),cch_src,(LPWORD)&local_6,0,0);",
       "type": "pointer_truncation"
     },
     {
       "description": "Ghidra CONCAT12 reconstruction (stitches narrow values into a wider one) \u2014 a Watcom wide-value artifact, not real C. Reduce to the proper form (e.g. sign-extend `(longlong)(int)x`, 64-bit math, or a typed field) in a .keep.",
-      "line": 18,
+      "line": 17,
       "match": "CONCAT12",
       "severity": "moderate",
-      "text": "local_6._0_3_ = CONCAT12((char)c,(ushort)local_6);",
+      "text": "local_6._0_3_ = CONCAT12((char)c,(WORD)local_6);",
       "type": "concat_reconstruction"
     },
     {
       "description": "Ghidra CONCAT12 reconstruction (stitches narrow values into a wider one) \u2014 a Watcom wide-value artifact, not real C. Reduce to the proper form (e.g. sign-extend `(longlong)(int)x`, 64-bit math, or a typed field) in a .keep.",
-      "line": 23,
+      "line": 22,
       "match": "CONCAT12",
       "severity": "moderate",
-      "text": "local_6._0_3_ = CONCAT12(bVar2,(ushort)local_6);",
+      "text": "local_6._0_3_ = CONCAT12(bVar2,(WORD)local_6);",
       "type": "concat_reconstruction"
     },
     {
       "description": "Ghidra CONCAT13 reconstruction (stitches narrow values into a wider one) \u2014 a Watcom wide-value artifact, not real C. Reduce to the proper form (e.g. sign-extend `(longlong)(int)x`, 64-bit math, or a typed field) in a .keep.",
-      "line": 25,
+      "line": 24,
       "match": "CONCAT13",
       "severity": "moderate",
       "text": "local_6 = CONCAT13((char)c,(uint3)local_6);",
@@ -366,10 +341,10 @@
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 28,
+      "line": 27,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "((_locale_t)0x1,(int)&local_6 + 2,lp_src_str,(int)&local_6,(LPWORD)0x0,0,",
+      "text": "(1,(LPCSTR)((int)&local_6 + 2),cch_src,(LPWORD)&local_6,0,0);",
       "type": "pointer_cast"
     }
   ]

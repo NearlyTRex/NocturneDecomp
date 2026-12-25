@@ -2,24 +2,22 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 472,
-    "complexity_score": 1622,
+    "complexity_score": 1619,
     "cross_reference_count": 1,
     "function_call_count": 17,
     "global_count": 17,
     "max_suspect_severity": "moderate",
-    "pseudocode_lines": 312,
-    "suspect_count": 127,
+    "pseudocode_lines": 309,
+    "suspect_count": 128,
     "suspect_types": [
       "pointer_cast",
       "pointer_truncation",
       "stack_alignment_array",
-      "stack_param",
-      "stack_ref",
       "unresolved_funcptr",
       "unrolled_memcpy",
       "warning_type_propagation"
     ],
-    "total_lines": 784
+    "total_lines": 781
   },
   "cross_references": [
     {
@@ -699,18 +697,10 @@
     },
     {
       "description": "StackY array variable (stack alignment artifact)",
-      "line": 17,
+      "line": 18,
       "match": "afStackY_1a0c",
       "severity": "moderate",
-      "text": "float afStackY_1a0c [636];",
-      "type": "stack_alignment_array"
-    },
-    {
-      "description": "StackY array variable (stack alignment artifact)",
-      "line": 18,
-      "match": "apCStackY_101c",
-      "severity": "moderate",
-      "text": "CQuaternion4f *apCStackY_101c [850];",
+      "text": "float afStackY_1a0c [1486];",
       "type": "stack_alignment_array"
     },
     {
@@ -722,59 +712,35 @@
       "type": "unresolved_funcptr"
     },
     {
-      "description": "Unresolved stack parameter",
-      "line": 23,
-      "match": "in_stack_fffffd40",
-      "severity": "moderate",
-      "text": "CVector3f *in_stack_fffffd40;",
-      "type": "stack_param"
-    },
-    {
       "description": "Complex pointer cast",
       "line": 170,
       "match": "(uint *)((int)pCVar2",
       "severity": "moderate",
-      "text": "puVar3 = (uint *)((int)pCVar2 + ((uint)bVar9 * -2 + 1) * 4);",
+      "text": "puVar3 = (uint *)((int)pCVar2 + ((uint)bVar10 * -2 + 1) * 4);",
       "type": "pointer_cast"
-    },
-    {
-      "description": "Direct stack address reference",
-      "line": 272,
-      "match": "&stack0xfffffd40",
-      "severity": "moderate",
-      "text": "(&local_260,&local_290,(CMatrix3x4f *)&stack0xfffffd40);",
-      "type": "stack_ref"
-    },
-    {
-      "description": "Direct stack address reference",
-      "line": 273,
-      "match": "&stack0xfffffd40",
-      "severity": "moderate",
-      "text": "pfVar5 = (float *)&stack0xfffffd40;",
-      "type": "stack_ref"
     },
     {
       "description": "Complex pointer cast",
-      "line": 278,
-      "match": "(CMatrix3x4f *)((int)pCVar8",
+      "line": 274,
+      "match": "(CMatrix3x4f *)((int)pCVar6",
       "severity": "moderate",
-      "text": "pCVar8 = (CMatrix3x4f *)((int)pCVar8 + (uint)bVar9 * -8 + 4);",
+      "text": "pCVar6 = (CMatrix3x4f *)((int)pCVar6 + ((uint)bVar10 * -2 + 1) * 4);",
       "type": "pointer_cast"
     },
     {
-      "description": "Unresolved stack parameter",
-      "line": 288,
-      "match": "in_stack_fffffd40",
+      "description": "Complex pointer cast",
+      "line": 275,
+      "match": "(CMatrix3x4f *)((int)pCVar9",
       "severity": "moderate",
-      "text": "core_xform_cpp_matrixToEulerAngles_FUN_00591de0(&this_ptr->lantern_transform,in_stack_fffffd40);",
-      "type": "stack_param"
+      "text": "pCVar9 = (CMatrix3x4f *)((int)pCVar9 + (uint)bVar10 * -8 + 4);",
+      "type": "pointer_cast"
     },
     {
       "description": "Pointer value `&local_1f0` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
       "line": 106,
       "match": "(int)&local_1f0",
       "severity": "moderate",
-      "text": "puVar4 = (uint *)((int)&local_1f0 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);",
+      "text": "puVar4 = (uint *)((int)&local_1f0 + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8);",
       "type": "pointer_truncation"
     },
     {
@@ -782,7 +748,7 @@
       "line": 107,
       "match": "(int)&local_f0",
       "severity": "moderate",
-      "text": "puVar3 = (uint *)((int)&local_f0 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);",
+      "text": "puVar3 = (uint *)((int)&local_f0 + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8);",
       "type": "pointer_truncation"
     },
     {
@@ -790,7 +756,7 @@
       "line": 108,
       "match": "(int)&local_1f0",
       "severity": "moderate",
-      "text": "*(uint *)((int)&local_1f0 + (uint)bVar9 * -8 + 4) =",
+      "text": "*(uint *)((int)&local_1f0 + (uint)bVar10 * -8 + 4) =",
       "type": "pointer_truncation"
     },
     {
@@ -798,7 +764,7 @@
       "line": 109,
       "match": "(int)&local_f0",
       "severity": "moderate",
-      "text": "*(uint *)((int)&local_f0 + (uint)bVar9 * -8 + 4);",
+      "text": "*(uint *)((int)&local_f0 + (uint)bVar10 * -8 + 4);",
       "type": "pointer_truncation"
     },
     {
@@ -806,7 +772,7 @@
       "line": 114,
       "match": "(int)&local_d0",
       "severity": "moderate",
-      "text": "puVar4 = (uint *)((int)&local_d0 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);",
+      "text": "puVar4 = (uint *)((int)&local_d0 + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8);",
       "type": "pointer_truncation"
     },
     {
@@ -814,7 +780,7 @@
       "line": 115,
       "match": "(int)&local_170",
       "severity": "moderate",
-      "text": "puVar3 = (uint *)((int)&local_170 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);",
+      "text": "puVar3 = (uint *)((int)&local_170 + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8);",
       "type": "pointer_truncation"
     },
     {
@@ -822,7 +788,7 @@
       "line": 116,
       "match": "(int)&local_d0",
       "severity": "moderate",
-      "text": "*(uint *)((int)&local_d0 + (uint)bVar9 * -8 + 4) =",
+      "text": "*(uint *)((int)&local_d0 + (uint)bVar10 * -8 + 4) =",
       "type": "pointer_truncation"
     },
     {
@@ -830,7 +796,7 @@
       "line": 117,
       "match": "(int)&local_170",
       "severity": "moderate",
-      "text": "*(uint *)((int)&local_170 + (uint)bVar9 * -8 + 4);",
+      "text": "*(uint *)((int)&local_170 + (uint)bVar10 * -8 + 4);",
       "type": "pointer_truncation"
     },
     {
@@ -838,7 +804,7 @@
       "line": 122,
       "match": "(int)&local_230",
       "severity": "moderate",
-      "text": "puVar4 = (uint *)((int)&local_230 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);",
+      "text": "puVar4 = (uint *)((int)&local_230 + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8);",
       "type": "pointer_truncation"
     },
     {
@@ -846,7 +812,7 @@
       "line": 123,
       "match": "(int)&local_90",
       "severity": "moderate",
-      "text": "puVar3 = (uint *)((int)&local_90 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);",
+      "text": "puVar3 = (uint *)((int)&local_90 + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8);",
       "type": "pointer_truncation"
     },
     {
@@ -854,7 +820,7 @@
       "line": 124,
       "match": "(int)&local_230",
       "severity": "moderate",
-      "text": "*(uint *)((int)&local_230 + (uint)bVar9 * -8 + 4) =",
+      "text": "*(uint *)((int)&local_230 + (uint)bVar10 * -8 + 4) =",
       "type": "pointer_truncation"
     },
     {
@@ -862,7 +828,7 @@
       "line": 125,
       "match": "(int)&local_90",
       "severity": "moderate",
-      "text": "*(uint *)((int)&local_90 + (uint)bVar9 * -8 + 4);",
+      "text": "*(uint *)((int)&local_90 + (uint)bVar10 * -8 + 4);",
       "type": "pointer_truncation"
     },
     {
@@ -870,7 +836,7 @@
       "line": 131,
       "match": "(int)&local_1d0",
       "severity": "moderate",
-      "text": "puVar4 = (uint *)((int)&local_1d0 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);",
+      "text": "puVar4 = (uint *)((int)&local_1d0 + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8);",
       "type": "pointer_truncation"
     },
     {
@@ -878,7 +844,7 @@
       "line": 132,
       "match": "(int)&local_150",
       "severity": "moderate",
-      "text": "puVar3 = (uint *)((int)&local_150 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);",
+      "text": "puVar3 = (uint *)((int)&local_150 + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8);",
       "type": "pointer_truncation"
     },
     {
@@ -886,7 +852,7 @@
       "line": 133,
       "match": "(int)&local_1d0",
       "severity": "moderate",
-      "text": "*(uint *)((int)&local_1d0 + (uint)bVar9 * -8 + 4) =",
+      "text": "*(uint *)((int)&local_1d0 + (uint)bVar10 * -8 + 4) =",
       "type": "pointer_truncation"
     },
     {
@@ -894,7 +860,7 @@
       "line": 134,
       "match": "(int)&local_150",
       "severity": "moderate",
-      "text": "*(uint *)((int)&local_150 + (uint)bVar9 * -8 + 4);",
+      "text": "*(uint *)((int)&local_150 + (uint)bVar10 * -8 + 4);",
       "type": "pointer_truncation"
     },
     {
@@ -902,7 +868,7 @@
       "line": 139,
       "match": "(int)&local_1e0",
       "severity": "moderate",
-      "text": "puVar4 = (uint *)((int)&local_1e0 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);",
+      "text": "puVar4 = (uint *)((int)&local_1e0 + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8);",
       "type": "pointer_truncation"
     },
     {
@@ -910,7 +876,7 @@
       "line": 140,
       "match": "(int)&local_140",
       "severity": "moderate",
-      "text": "puVar3 = (uint *)((int)&local_140 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);",
+      "text": "puVar3 = (uint *)((int)&local_140 + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8);",
       "type": "pointer_truncation"
     },
     {
@@ -918,7 +884,7 @@
       "line": 141,
       "match": "(int)&local_1e0",
       "severity": "moderate",
-      "text": "*(uint *)((int)&local_1e0 + (uint)bVar9 * -8 + 4) =",
+      "text": "*(uint *)((int)&local_1e0 + (uint)bVar10 * -8 + 4) =",
       "type": "pointer_truncation"
     },
     {
@@ -926,7 +892,7 @@
       "line": 142,
       "match": "(int)&local_140",
       "severity": "moderate",
-      "text": "*(uint *)((int)&local_140 + (uint)bVar9 * -8 + 4);",
+      "text": "*(uint *)((int)&local_140 + (uint)bVar10 * -8 + 4);",
       "type": "pointer_truncation"
     },
     {
@@ -934,7 +900,7 @@
       "line": 147,
       "match": "(int)&local_200",
       "severity": "moderate",
-      "text": "puVar4 = (uint *)((int)&local_200 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);",
+      "text": "puVar4 = (uint *)((int)&local_200 + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8);",
       "type": "pointer_truncation"
     },
     {
@@ -942,7 +908,7 @@
       "line": 148,
       "match": "(int)&local_80",
       "severity": "moderate",
-      "text": "puVar3 = (uint *)((int)&local_80 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);",
+      "text": "puVar3 = (uint *)((int)&local_80 + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8);",
       "type": "pointer_truncation"
     },
     {
@@ -950,7 +916,7 @@
       "line": 149,
       "match": "(int)&local_200",
       "severity": "moderate",
-      "text": "*(uint *)((int)&local_200 + (uint)bVar9 * -8 + 4) =",
+      "text": "*(uint *)((int)&local_200 + (uint)bVar10 * -8 + 4) =",
       "type": "pointer_truncation"
     },
     {
@@ -958,7 +924,7 @@
       "line": 150,
       "match": "(int)&local_80",
       "severity": "moderate",
-      "text": "*(uint *)((int)&local_80 + (uint)bVar9 * -8 + 4);",
+      "text": "*(uint *)((int)&local_80 + (uint)bVar10 * -8 + 4);",
       "type": "pointer_truncation"
     },
     {
@@ -966,7 +932,7 @@
       "line": 155,
       "match": "(int)&local_180",
       "severity": "moderate",
-      "text": "puVar4 = (uint *)((int)&local_180 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);",
+      "text": "puVar4 = (uint *)((int)&local_180 + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8);",
       "type": "pointer_truncation"
     },
     {
@@ -974,7 +940,7 @@
       "line": 156,
       "match": "(int)&local_220",
       "severity": "moderate",
-      "text": "puVar3 = (uint *)((int)&local_220 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);",
+      "text": "puVar3 = (uint *)((int)&local_220 + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8);",
       "type": "pointer_truncation"
     },
     {
@@ -982,7 +948,7 @@
       "line": 157,
       "match": "(int)&local_180",
       "severity": "moderate",
-      "text": "*(uint *)((int)&local_180 + (uint)bVar9 * -8 + 4) =",
+      "text": "*(uint *)((int)&local_180 + (uint)bVar10 * -8 + 4) =",
       "type": "pointer_truncation"
     },
     {
@@ -990,7 +956,7 @@
       "line": 158,
       "match": "(int)&local_220",
       "severity": "moderate",
-      "text": "*(uint *)((int)&local_220 + (uint)bVar9 * -8 + 4);",
+      "text": "*(uint *)((int)&local_220 + (uint)bVar10 * -8 + 4);",
       "type": "pointer_truncation"
     },
     {
@@ -998,7 +964,7 @@
       "line": 170,
       "match": "(int)pCVar2",
       "severity": "moderate",
-      "text": "puVar3 = (uint *)((int)pCVar2 + ((uint)bVar9 * -2 + 1) * 4);",
+      "text": "puVar3 = (uint *)((int)pCVar2 + ((uint)bVar10 * -2 + 1) * 4);",
       "type": "pointer_truncation"
     },
     {
@@ -1006,7 +972,7 @@
       "line": 172,
       "match": "(int)&local_210",
       "severity": "moderate",
-      "text": "puVar6 = (uint *)((int)&local_210 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);",
+      "text": "puVar7 = (uint *)((int)&local_210 + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8);",
       "type": "pointer_truncation"
     },
     {
@@ -1014,7 +980,7 @@
       "line": 174,
       "match": "(int)&local_210",
       "severity": "moderate",
-      "text": "*(uint *)((int)&local_210 + (uint)bVar9 * -8 + 4) = *puVar3;",
+      "text": "*(uint *)((int)&local_210 + (uint)bVar10 * -8 + 4) = *puVar3;",
       "type": "pointer_truncation"
     },
     {
@@ -1022,7 +988,7 @@
       "line": 182,
       "match": "(int)&local_1c0",
       "severity": "moderate",
-      "text": "puVar4 = (uint *)((int)&local_1c0 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);",
+      "text": "puVar4 = (uint *)((int)&local_1c0 + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8);",
       "type": "pointer_truncation"
     },
     {
@@ -1030,7 +996,7 @@
       "line": 183,
       "match": "(int)&local_c0",
       "severity": "moderate",
-      "text": "puVar3 = (uint *)((int)&local_c0 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);",
+      "text": "puVar3 = (uint *)((int)&local_c0 + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8);",
       "type": "pointer_truncation"
     },
     {
@@ -1038,7 +1004,7 @@
       "line": 184,
       "match": "(int)&local_1c0",
       "severity": "moderate",
-      "text": "*(uint *)((int)&local_1c0 + (uint)bVar9 * -8 + 4) =",
+      "text": "*(uint *)((int)&local_1c0 + (uint)bVar10 * -8 + 4) =",
       "type": "pointer_truncation"
     },
     {
@@ -1046,7 +1012,7 @@
       "line": 185,
       "match": "(int)&local_c0",
       "severity": "moderate",
-      "text": "*(uint *)((int)&local_c0 + (uint)bVar9 * -8 + 4);",
+      "text": "*(uint *)((int)&local_c0 + (uint)bVar10 * -8 + 4);",
       "type": "pointer_truncation"
     },
     {
@@ -1054,7 +1020,7 @@
       "line": 192,
       "match": "(int)&local_230",
       "severity": "moderate",
-      "text": "puVar4 = (uint *)((int)&local_230 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);",
+      "text": "puVar4 = (uint *)((int)&local_230 + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8);",
       "type": "pointer_truncation"
     },
     {
@@ -1062,7 +1028,7 @@
       "line": 193,
       "match": "(int)&local_b0",
       "severity": "moderate",
-      "text": "puVar3 = (uint *)((int)&local_b0 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);",
+      "text": "puVar3 = (uint *)((int)&local_b0 + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8);",
       "type": "pointer_truncation"
     },
     {
@@ -1070,7 +1036,7 @@
       "line": 194,
       "match": "(int)&local_230",
       "severity": "moderate",
-      "text": "*(uint *)((int)&local_230 + (uint)bVar9 * -8 + 4) =",
+      "text": "*(uint *)((int)&local_230 + (uint)bVar10 * -8 + 4) =",
       "type": "pointer_truncation"
     },
     {
@@ -1078,7 +1044,7 @@
       "line": 195,
       "match": "(int)&local_b0",
       "severity": "moderate",
-      "text": "*(uint *)((int)&local_b0 + (uint)bVar9 * -8 + 4);",
+      "text": "*(uint *)((int)&local_b0 + (uint)bVar10 * -8 + 4);",
       "type": "pointer_truncation"
     },
     {
@@ -1086,7 +1052,7 @@
       "line": 201,
       "match": "(int)&local_1b0",
       "severity": "moderate",
-      "text": "puVar4 = (uint *)((int)&local_1b0 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);",
+      "text": "puVar4 = (uint *)((int)&local_1b0 + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8);",
       "type": "pointer_truncation"
     },
     {
@@ -1094,7 +1060,7 @@
       "line": 202,
       "match": "(int)&local_a0",
       "severity": "moderate",
-      "text": "puVar3 = (uint *)((int)&local_a0 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);",
+      "text": "puVar3 = (uint *)((int)&local_a0 + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8);",
       "type": "pointer_truncation"
     },
     {
@@ -1102,7 +1068,7 @@
       "line": 203,
       "match": "(int)&local_1b0",
       "severity": "moderate",
-      "text": "*(uint *)((int)&local_1b0 + (uint)bVar9 * -8 + 4) =",
+      "text": "*(uint *)((int)&local_1b0 + (uint)bVar10 * -8 + 4) =",
       "type": "pointer_truncation"
     },
     {
@@ -1110,7 +1076,15 @@
       "line": 204,
       "match": "(int)&local_a0",
       "severity": "moderate",
-      "text": "*(uint *)((int)&local_a0 + (uint)bVar9 * -8 + 4);",
+      "text": "*(uint *)((int)&local_a0 + (uint)bVar10 * -8 + 4);",
+      "type": "pointer_truncation"
+    },
+    {
+      "description": "Pointer value `&local_110` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
+      "line": 213,
+      "match": "(int)&local_110",
+      "severity": "moderate",
+      "text": "pfVar5 = (float *)((int)&local_110 + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8);",
       "type": "pointer_truncation"
     },
     {
@@ -1118,63 +1092,71 @@
       "line": 214,
       "match": "(int)&local_110",
       "severity": "moderate",
-      "text": "pfVar5 = (float *)((int)&local_110 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);",
-      "type": "pointer_truncation"
-    },
-    {
-      "description": "Pointer value `&local_110` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 215,
-      "match": "(int)&local_110",
-      "severity": "moderate",
-      "text": "*pfVar7 = *(float *)((int)&local_110 + (uint)bVar9 * -8 + 4);",
+      "text": "*pfVar8 = *(float *)((int)&local_110 + (uint)bVar10 * -8 + 4);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `&local_1a0` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
+      "line": 220,
+      "match": "(int)&local_1a0",
+      "severity": "moderate",
+      "text": "puVar4 = (uint *)((int)&local_1a0 + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8);",
+      "type": "pointer_truncation"
+    },
+    {
+      "description": "Pointer value `&local_e0` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
       "line": 221,
-      "match": "(int)&local_1a0",
-      "severity": "moderate",
-      "text": "puVar4 = (uint *)((int)&local_1a0 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);",
-      "type": "pointer_truncation"
-    },
-    {
-      "description": "Pointer value `&local_e0` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 222,
       "match": "(int)&local_e0",
       "severity": "moderate",
-      "text": "puVar3 = (uint *)((int)&local_e0 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);",
+      "text": "puVar3 = (uint *)((int)&local_e0 + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `&local_1a0` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 223,
+      "line": 222,
       "match": "(int)&local_1a0",
       "severity": "moderate",
-      "text": "*(uint *)((int)&local_1a0 + (uint)bVar9 * -8 + 4) =",
+      "text": "*(uint *)((int)&local_1a0 + (uint)bVar10 * -8 + 4) =",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `&local_e0` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 224,
+      "line": 223,
       "match": "(int)&local_e0",
       "severity": "moderate",
-      "text": "*(uint *)((int)&local_e0 + (uint)bVar9 * -8 + 4);",
+      "text": "*(uint *)((int)&local_e0 + (uint)bVar10 * -8 + 4);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `&local_160` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 233,
+      "line": 231,
       "match": "(int)&local_160",
       "severity": "moderate",
-      "text": "pfVar5 = (float *)((int)&local_160 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);",
+      "text": "pfVar5 = (float *)((int)&local_160 + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `&local_160` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 234,
+      "line": 232,
       "match": "(int)&local_160",
       "severity": "moderate",
-      "text": "*pfVar7 = *(float *)((int)&local_160 + (uint)bVar9 * -8 + 4);",
+      "text": "*pfVar8 = *(float *)((int)&local_160 + (uint)bVar10 * -8 + 4);",
+      "type": "pointer_truncation"
+    },
+    {
+      "description": "Pointer value `&local_190` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
+      "line": 240,
+      "match": "(int)&local_190",
+      "severity": "moderate",
+      "text": "puVar4 = (uint *)((int)&local_190 + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8);",
+      "type": "pointer_truncation"
+    },
+    {
+      "description": "Pointer value `&local_130` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
+      "line": 241,
+      "match": "(int)&local_130",
+      "severity": "moderate",
+      "text": "puVar3 = (uint *)((int)&local_130 + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8);",
       "type": "pointer_truncation"
     },
     {
@@ -1182,7 +1164,7 @@
       "line": 242,
       "match": "(int)&local_190",
       "severity": "moderate",
-      "text": "puVar4 = (uint *)((int)&local_190 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);",
+      "text": "*(uint *)((int)&local_190 + (uint)bVar10 * -8 + 4) =",
       "type": "pointer_truncation"
     },
     {
@@ -1190,52 +1172,60 @@
       "line": 243,
       "match": "(int)&local_130",
       "severity": "moderate",
-      "text": "puVar3 = (uint *)((int)&local_130 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);",
-      "type": "pointer_truncation"
-    },
-    {
-      "description": "Pointer value `&local_190` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 244,
-      "match": "(int)&local_190",
-      "severity": "moderate",
-      "text": "*(uint *)((int)&local_190 + (uint)bVar9 * -8 + 4) =",
-      "type": "pointer_truncation"
-    },
-    {
-      "description": "Pointer value `&local_130` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 245,
-      "match": "(int)&local_130",
-      "severity": "moderate",
-      "text": "*(uint *)((int)&local_130 + (uint)bVar9 * -8 + 4);",
+      "text": "*(uint *)((int)&local_130 + (uint)bVar10 * -8 + 4);",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `&local_4c` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 259,
+      "line": 257,
       "match": "(int)&local_4c",
       "severity": "moderate",
-      "text": "*(float *)((int)&local_4c + (uint)bVar9 * -8 + 4) = local_6c[(uint)bVar9 * -2];",
+      "text": "*(float *)((int)&local_4c + (uint)bVar10 * -8 + 4) = local_6c[(uint)bVar10 * -2];",
       "type": "pointer_truncation"
     },
     {
       "description": "Pointer value `&local_4c` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 260,
+      "line": 258,
       "match": "(int)&local_4c",
       "severity": "moderate",
-      "text": "*(float *)((int)&local_4c + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8) =",
+      "text": "*(float *)((int)&local_4c + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8) =",
       "type": "pointer_truncation"
     },
     {
-      "description": "Pointer value `pCVar8` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 278,
-      "match": "(int)pCVar8",
+      "description": "Pointer value `pCVar6` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
+      "line": 274,
+      "match": "(int)pCVar6",
       "severity": "moderate",
-      "text": "pCVar8 = (CMatrix3x4f *)((int)pCVar8 + (uint)bVar9 * -8 + 4);",
+      "text": "pCVar6 = (CMatrix3x4f *)((int)pCVar6 + ((uint)bVar10 * -2 + 1) * 4);",
+      "type": "pointer_truncation"
+    },
+    {
+      "description": "Pointer value `pCVar9` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
+      "line": 275,
+      "match": "(int)pCVar9",
+      "severity": "moderate",
+      "text": "pCVar9 = (CMatrix3x4f *)((int)pCVar9 + (uint)bVar10 * -8 + 4);",
+      "type": "pointer_truncation"
+    },
+    {
+      "description": "Pointer value `&local_34` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
+      "line": 287,
+      "match": "(int)&local_34",
+      "severity": "moderate",
+      "text": "local_54[(uint)bVar10 * -2] = *(float *)((int)&local_34 + (uint)bVar10 * -8 + 4);",
+      "type": "pointer_truncation"
+    },
+    {
+      "description": "Pointer value `&local_34` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
+      "line": 289,
+      "match": "(int)&local_34",
+      "severity": "moderate",
+      "text": "*(float *)((int)&local_34 + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8);",
       "type": "pointer_truncation"
     },
     {
       "description": "Watcom loop-unrolled memcpy (countdown for-loop with the `(uint)bool * -N + M` direction idiom \u2014 Watcom's REP MOVSD lowering fingerprint). Replace the whole loop with memcpy(dst, src, count * stride) or a struct assignment in a .keep.",
-      "line": 275,
+      "line": 272,
       "match": "for (...; != 0; ... + -1)",
       "severity": "moderate",
       "text": "for (iVar1 = 0xc; iVar1 != 0; iVar1 = iVar1 + -1) {",
@@ -1243,10 +1233,10 @@
     },
     {
       "description": "Watcom field-by-field struct copy (3 consecutive `dst.field = src.field;` lines). Replace with `dst = src;` or `memcpy(&dst, &src, sizeof(...));` in a .keep \u2014 but only once the run (together with any sibling runs for the same dst/src pair) covers every byte of the struct. Collapsing a run that leaves a gap WIDENS the copy and changes behaviour; see `partial_struct_copy` (\u00a731) for that case.",
-      "line": 305,
+      "line": 302,
       "match": "field-by-field struct copy",
       "severity": "moderate",
-      "text": "g_CDemonLightInstance.base.base.position.f.x = pCVar11->x;",
+      "text": "g_CDemonLightInstance.base.base.position.f.x = pCVar12->x;",
       "type": "unrolled_memcpy"
     },
     {
@@ -1254,7 +1244,7 @@
       "line": 106,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "puVar4 = (uint *)((int)&local_1f0 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);",
+      "text": "puVar4 = (uint *)((int)&local_1f0 + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8);",
       "type": "pointer_cast"
     },
     {
@@ -1262,7 +1252,7 @@
       "line": 107,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "puVar3 = (uint *)((int)&local_f0 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);",
+      "text": "puVar3 = (uint *)((int)&local_f0 + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8);",
       "type": "pointer_cast"
     },
     {
@@ -1270,7 +1260,7 @@
       "line": 108,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "*(uint *)((int)&local_1f0 + (uint)bVar9 * -8 + 4) =",
+      "text": "*(uint *)((int)&local_1f0 + (uint)bVar10 * -8 + 4) =",
       "type": "pointer_cast"
     },
     {
@@ -1278,7 +1268,7 @@
       "line": 109,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "*(uint *)((int)&local_f0 + (uint)bVar9 * -8 + 4);",
+      "text": "*(uint *)((int)&local_f0 + (uint)bVar10 * -8 + 4);",
       "type": "pointer_cast"
     },
     {
@@ -1286,7 +1276,7 @@
       "line": 114,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "puVar4 = (uint *)((int)&local_d0 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);",
+      "text": "puVar4 = (uint *)((int)&local_d0 + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8);",
       "type": "pointer_cast"
     },
     {
@@ -1294,7 +1284,7 @@
       "line": 115,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "puVar3 = (uint *)((int)&local_170 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);",
+      "text": "puVar3 = (uint *)((int)&local_170 + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8);",
       "type": "pointer_cast"
     },
     {
@@ -1302,7 +1292,7 @@
       "line": 116,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "*(uint *)((int)&local_d0 + (uint)bVar9 * -8 + 4) =",
+      "text": "*(uint *)((int)&local_d0 + (uint)bVar10 * -8 + 4) =",
       "type": "pointer_cast"
     },
     {
@@ -1310,7 +1300,7 @@
       "line": 117,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "*(uint *)((int)&local_170 + (uint)bVar9 * -8 + 4);",
+      "text": "*(uint *)((int)&local_170 + (uint)bVar10 * -8 + 4);",
       "type": "pointer_cast"
     },
     {
@@ -1318,7 +1308,7 @@
       "line": 122,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "puVar4 = (uint *)((int)&local_230 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);",
+      "text": "puVar4 = (uint *)((int)&local_230 + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8);",
       "type": "pointer_cast"
     },
     {
@@ -1326,7 +1316,7 @@
       "line": 123,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "puVar3 = (uint *)((int)&local_90 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);",
+      "text": "puVar3 = (uint *)((int)&local_90 + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8);",
       "type": "pointer_cast"
     },
     {
@@ -1334,7 +1324,7 @@
       "line": 124,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "*(uint *)((int)&local_230 + (uint)bVar9 * -8 + 4) =",
+      "text": "*(uint *)((int)&local_230 + (uint)bVar10 * -8 + 4) =",
       "type": "pointer_cast"
     },
     {
@@ -1342,7 +1332,7 @@
       "line": 125,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "*(uint *)((int)&local_90 + (uint)bVar9 * -8 + 4);",
+      "text": "*(uint *)((int)&local_90 + (uint)bVar10 * -8 + 4);",
       "type": "pointer_cast"
     },
     {
@@ -1350,7 +1340,7 @@
       "line": 131,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "puVar4 = (uint *)((int)&local_1d0 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);",
+      "text": "puVar4 = (uint *)((int)&local_1d0 + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8);",
       "type": "pointer_cast"
     },
     {
@@ -1358,7 +1348,7 @@
       "line": 132,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "puVar3 = (uint *)((int)&local_150 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);",
+      "text": "puVar3 = (uint *)((int)&local_150 + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8);",
       "type": "pointer_cast"
     },
     {
@@ -1366,7 +1356,7 @@
       "line": 133,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "*(uint *)((int)&local_1d0 + (uint)bVar9 * -8 + 4) =",
+      "text": "*(uint *)((int)&local_1d0 + (uint)bVar10 * -8 + 4) =",
       "type": "pointer_cast"
     },
     {
@@ -1374,7 +1364,7 @@
       "line": 134,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "*(uint *)((int)&local_150 + (uint)bVar9 * -8 + 4);",
+      "text": "*(uint *)((int)&local_150 + (uint)bVar10 * -8 + 4);",
       "type": "pointer_cast"
     },
     {
@@ -1382,7 +1372,7 @@
       "line": 139,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "puVar4 = (uint *)((int)&local_1e0 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);",
+      "text": "puVar4 = (uint *)((int)&local_1e0 + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8);",
       "type": "pointer_cast"
     },
     {
@@ -1390,7 +1380,7 @@
       "line": 140,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "puVar3 = (uint *)((int)&local_140 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);",
+      "text": "puVar3 = (uint *)((int)&local_140 + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8);",
       "type": "pointer_cast"
     },
     {
@@ -1398,7 +1388,7 @@
       "line": 141,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "*(uint *)((int)&local_1e0 + (uint)bVar9 * -8 + 4) =",
+      "text": "*(uint *)((int)&local_1e0 + (uint)bVar10 * -8 + 4) =",
       "type": "pointer_cast"
     },
     {
@@ -1406,7 +1396,7 @@
       "line": 142,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "*(uint *)((int)&local_140 + (uint)bVar9 * -8 + 4);",
+      "text": "*(uint *)((int)&local_140 + (uint)bVar10 * -8 + 4);",
       "type": "pointer_cast"
     },
     {
@@ -1414,7 +1404,7 @@
       "line": 147,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "puVar4 = (uint *)((int)&local_200 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);",
+      "text": "puVar4 = (uint *)((int)&local_200 + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8);",
       "type": "pointer_cast"
     },
     {
@@ -1422,7 +1412,7 @@
       "line": 148,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "puVar3 = (uint *)((int)&local_80 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);",
+      "text": "puVar3 = (uint *)((int)&local_80 + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8);",
       "type": "pointer_cast"
     },
     {
@@ -1430,7 +1420,7 @@
       "line": 149,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "*(uint *)((int)&local_200 + (uint)bVar9 * -8 + 4) =",
+      "text": "*(uint *)((int)&local_200 + (uint)bVar10 * -8 + 4) =",
       "type": "pointer_cast"
     },
     {
@@ -1438,7 +1428,7 @@
       "line": 150,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "*(uint *)((int)&local_80 + (uint)bVar9 * -8 + 4);",
+      "text": "*(uint *)((int)&local_80 + (uint)bVar10 * -8 + 4);",
       "type": "pointer_cast"
     },
     {
@@ -1446,7 +1436,7 @@
       "line": 155,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "puVar4 = (uint *)((int)&local_180 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);",
+      "text": "puVar4 = (uint *)((int)&local_180 + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8);",
       "type": "pointer_cast"
     },
     {
@@ -1454,7 +1444,7 @@
       "line": 156,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "puVar3 = (uint *)((int)&local_220 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);",
+      "text": "puVar3 = (uint *)((int)&local_220 + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8);",
       "type": "pointer_cast"
     },
     {
@@ -1462,7 +1452,7 @@
       "line": 157,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "*(uint *)((int)&local_180 + (uint)bVar9 * -8 + 4) =",
+      "text": "*(uint *)((int)&local_180 + (uint)bVar10 * -8 + 4) =",
       "type": "pointer_cast"
     },
     {
@@ -1470,7 +1460,7 @@
       "line": 158,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "*(uint *)((int)&local_220 + (uint)bVar9 * -8 + 4);",
+      "text": "*(uint *)((int)&local_220 + (uint)bVar10 * -8 + 4);",
       "type": "pointer_cast"
     },
     {
@@ -1478,7 +1468,7 @@
       "line": 172,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "puVar6 = (uint *)((int)&local_210 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);",
+      "text": "puVar7 = (uint *)((int)&local_210 + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8);",
       "type": "pointer_cast"
     },
     {
@@ -1486,7 +1476,7 @@
       "line": 174,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "*(uint *)((int)&local_210 + (uint)bVar9 * -8 + 4) = *puVar3;",
+      "text": "*(uint *)((int)&local_210 + (uint)bVar10 * -8 + 4) = *puVar3;",
       "type": "pointer_cast"
     },
     {
@@ -1494,7 +1484,7 @@
       "line": 182,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "puVar4 = (uint *)((int)&local_1c0 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);",
+      "text": "puVar4 = (uint *)((int)&local_1c0 + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8);",
       "type": "pointer_cast"
     },
     {
@@ -1502,7 +1492,7 @@
       "line": 183,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "puVar3 = (uint *)((int)&local_c0 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);",
+      "text": "puVar3 = (uint *)((int)&local_c0 + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8);",
       "type": "pointer_cast"
     },
     {
@@ -1510,7 +1500,7 @@
       "line": 184,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "*(uint *)((int)&local_1c0 + (uint)bVar9 * -8 + 4) =",
+      "text": "*(uint *)((int)&local_1c0 + (uint)bVar10 * -8 + 4) =",
       "type": "pointer_cast"
     },
     {
@@ -1518,7 +1508,7 @@
       "line": 185,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "*(uint *)((int)&local_c0 + (uint)bVar9 * -8 + 4);",
+      "text": "*(uint *)((int)&local_c0 + (uint)bVar10 * -8 + 4);",
       "type": "pointer_cast"
     },
     {
@@ -1526,7 +1516,7 @@
       "line": 192,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "puVar4 = (uint *)((int)&local_230 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);",
+      "text": "puVar4 = (uint *)((int)&local_230 + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8);",
       "type": "pointer_cast"
     },
     {
@@ -1534,7 +1524,7 @@
       "line": 193,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "puVar3 = (uint *)((int)&local_b0 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);",
+      "text": "puVar3 = (uint *)((int)&local_b0 + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8);",
       "type": "pointer_cast"
     },
     {
@@ -1542,7 +1532,7 @@
       "line": 194,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "*(uint *)((int)&local_230 + (uint)bVar9 * -8 + 4) =",
+      "text": "*(uint *)((int)&local_230 + (uint)bVar10 * -8 + 4) =",
       "type": "pointer_cast"
     },
     {
@@ -1550,7 +1540,7 @@
       "line": 195,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "*(uint *)((int)&local_b0 + (uint)bVar9 * -8 + 4);",
+      "text": "*(uint *)((int)&local_b0 + (uint)bVar10 * -8 + 4);",
       "type": "pointer_cast"
     },
     {
@@ -1558,7 +1548,7 @@
       "line": 201,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "puVar4 = (uint *)((int)&local_1b0 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);",
+      "text": "puVar4 = (uint *)((int)&local_1b0 + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8);",
       "type": "pointer_cast"
     },
     {
@@ -1566,7 +1556,7 @@
       "line": 202,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "puVar3 = (uint *)((int)&local_a0 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);",
+      "text": "puVar3 = (uint *)((int)&local_a0 + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8);",
       "type": "pointer_cast"
     },
     {
@@ -1574,7 +1564,7 @@
       "line": 203,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "*(uint *)((int)&local_1b0 + (uint)bVar9 * -8 + 4) =",
+      "text": "*(uint *)((int)&local_1b0 + (uint)bVar10 * -8 + 4) =",
       "type": "pointer_cast"
     },
     {
@@ -1582,7 +1572,15 @@
       "line": 204,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "*(uint *)((int)&local_a0 + (uint)bVar9 * -8 + 4);",
+      "text": "*(uint *)((int)&local_a0 + (uint)bVar10 * -8 + 4);",
+      "type": "pointer_cast"
+    },
+    {
+      "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
+      "line": 213,
+      "match": "(int)&NAME used in byte-offset arithmetic",
+      "severity": "moderate",
+      "text": "pfVar5 = (float *)((int)&local_110 + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8);",
       "type": "pointer_cast"
     },
     {
@@ -1590,15 +1588,15 @@
       "line": 214,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "pfVar5 = (float *)((int)&local_110 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);",
+      "text": "*pfVar8 = *(float *)((int)&local_110 + (uint)bVar10 * -8 + 4);",
       "type": "pointer_cast"
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 215,
+      "line": 220,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "*pfVar7 = *(float *)((int)&local_110 + (uint)bVar9 * -8 + 4);",
+      "text": "puVar4 = (uint *)((int)&local_1a0 + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8);",
       "type": "pointer_cast"
     },
     {
@@ -1606,7 +1604,7 @@
       "line": 221,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "puVar4 = (uint *)((int)&local_1a0 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);",
+      "text": "puVar3 = (uint *)((int)&local_e0 + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8);",
       "type": "pointer_cast"
     },
     {
@@ -1614,7 +1612,7 @@
       "line": 222,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "puVar3 = (uint *)((int)&local_e0 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);",
+      "text": "*(uint *)((int)&local_1a0 + (uint)bVar10 * -8 + 4) =",
       "type": "pointer_cast"
     },
     {
@@ -1622,31 +1620,39 @@
       "line": 223,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "*(uint *)((int)&local_1a0 + (uint)bVar9 * -8 + 4) =",
+      "text": "*(uint *)((int)&local_e0 + (uint)bVar10 * -8 + 4);",
       "type": "pointer_cast"
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 224,
+      "line": 231,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "*(uint *)((int)&local_e0 + (uint)bVar9 * -8 + 4);",
+      "text": "pfVar5 = (float *)((int)&local_160 + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8);",
       "type": "pointer_cast"
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 233,
+      "line": 232,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "pfVar5 = (float *)((int)&local_160 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);",
+      "text": "*pfVar8 = *(float *)((int)&local_160 + (uint)bVar10 * -8 + 4);",
       "type": "pointer_cast"
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 234,
+      "line": 240,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "*pfVar7 = *(float *)((int)&local_160 + (uint)bVar9 * -8 + 4);",
+      "text": "puVar4 = (uint *)((int)&local_190 + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8);",
+      "type": "pointer_cast"
+    },
+    {
+      "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
+      "line": 241,
+      "match": "(int)&NAME used in byte-offset arithmetic",
+      "severity": "moderate",
+      "text": "puVar3 = (uint *)((int)&local_130 + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8);",
       "type": "pointer_cast"
     },
     {
@@ -1654,7 +1660,7 @@
       "line": 242,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "puVar4 = (uint *)((int)&local_190 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);",
+      "text": "*(uint *)((int)&local_190 + (uint)bVar10 * -8 + 4) =",
       "type": "pointer_cast"
     },
     {
@@ -1662,39 +1668,39 @@
       "line": 243,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "puVar3 = (uint *)((int)&local_130 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);",
+      "text": "*(uint *)((int)&local_130 + (uint)bVar10 * -8 + 4);",
       "type": "pointer_cast"
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 244,
+      "line": 257,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "*(uint *)((int)&local_190 + (uint)bVar9 * -8 + 4) =",
+      "text": "*(float *)((int)&local_4c + (uint)bVar10 * -8 + 4) = local_6c[(uint)bVar10 * -2];",
       "type": "pointer_cast"
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 245,
+      "line": 258,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "*(uint *)((int)&local_130 + (uint)bVar9 * -8 + 4);",
+      "text": "*(float *)((int)&local_4c + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8) =",
       "type": "pointer_cast"
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 259,
+      "line": 287,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "*(float *)((int)&local_4c + (uint)bVar9 * -8 + 4) = local_6c[(uint)bVar9 * -2];",
+      "text": "local_54[(uint)bVar10 * -2] = *(float *)((int)&local_34 + (uint)bVar10 * -8 + 4);",
       "type": "pointer_cast"
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 260,
+      "line": 289,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
-      "text": "*(float *)((int)&local_4c + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8) =",
+      "text": "*(float *)((int)&local_34 + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8);",
       "type": "pointer_cast"
     },
     {

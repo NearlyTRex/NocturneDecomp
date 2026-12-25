@@ -111,7 +111,7 @@
       "ptr":0
     },
     "tu":"engine/2d.c",
-    "variadic":false
+    "variadic":true
   },
   {
     "addr":"00402860",
@@ -7673,7 +7673,7 @@
       "ptr":0
     },
     "tu":"cockpit/drawsurf.cpp",
-    "variadic":false
+    "variadic":true
   },
   {
     "addr":"00469be0",
@@ -8914,7 +8914,7 @@
       "ptr":0
     },
     "tu":"shape/edittool.cpp",
-    "variadic":false
+    "variadic":true
   },
   {
     "addr":"0047dae0",
@@ -11744,7 +11744,7 @@
       "ptr":0
     },
     "tu":"engine/font.cpp",
-    "variadic":false
+    "variadic":true
   },
   {
     "addr":"004a92e0",
@@ -20442,11 +20442,12 @@
     "calls":[
       "00552470"
     ],
+    "cls":"CSound",
     "conv":"__cdecl",
     "instructions":2,
-    "method":"shutdownSoundSystem",
-    "name":"core_sound.cpp_shutdownSoundSystem_FUN_0055a160",
-    "receiver":false,
+    "method":"dtor",
+    "name":"core_sound.cpp_CSound_dtor_FUN_0055a160",
+    "receiver":true,
     "ret":{
       "kind":"builtin",
       "name":"void",
@@ -23967,7 +23968,7 @@
       "005b98f6",
       "005b9924"
     ],
-    "conv":"__cdecl",
+    "conv":"__stack_esi",
     "instructions":363,
     "method":"matrixToEulerAngles",
     "name":"core_xform.cpp_matrixToEulerAngles_FUN_00591de0",
@@ -25442,6 +25443,16 @@
     "instructions":105,
     "method":"processMeleeAttackState",
     "name":"core_union.cpp_CUnion_processMeleeAttackState_FUN_005a4fe0",
+    "params":[
+      {
+        "name":"delta_time",
+        "type":{
+          "kind":"builtin",
+          "name":"float",
+          "ptr":0
+        }
+      }
+    ],
     "receiver":true,
     "ret":{
       "kind":"builtin",

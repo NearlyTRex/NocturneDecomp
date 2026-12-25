@@ -6,8 +6,9 @@ pytest
 # Spreads the tests across cores in CI
 pytest-xdist
 # The meta suite the tests are held to, the hermetic seal, requires_binary, and the shell
-# coverage and shell sandbox plugins CI's shell inputs turn on
-pytest-testrex[shell,design,types]>=0.1.16
+# coverage and shell sandbox plugins CI's shell inputs turn on; cpp brings the parser its
+# code limits read the C++ with
+pytest-testrex[shell,design,types,cpp]>=0.1.16
 # Lints the tests, through the meta suite
 pylint
 # Builds the editable install in CI

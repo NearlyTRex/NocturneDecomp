@@ -24,7 +24,7 @@ section .text
     MOV EDX,dword ptr [ESP + 0x8]       ; 0059de92
     PUSH EDX                            ; 0059de96
     CALL support_trisock.cpp_dnsRequestUnlink_FUN_0059dfc0 ; 0059de97
-        ;   XREF to: 0059dfc0 (UNCONDITIONAL_CALL)  ; void support_trisock.cpp_dnsRequestUnlink_FUN_0059dfc0(void * request)
+        ;   XREF to: 0059dfc0 (UNCONDITIONAL_CALL)  ; void support_trisock.cpp_dnsRequestUnlink_FUN_0059dfc0(void * request, int unused_flag)
     ADD ESP,0x8                         ; 0059de9c
     MOV EAX,dword ptr [ESP + 0x4]       ; 0059de9f
     MOV dword ptr [EAX + 0x3bc],0x0     ; 0059dea3

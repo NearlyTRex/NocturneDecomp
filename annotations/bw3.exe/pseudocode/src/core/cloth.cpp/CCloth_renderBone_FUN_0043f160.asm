@@ -22,7 +22,7 @@
 ;   core_dirmat.cpp_CMatrix3x3f_getEulerAngles_FUN_0045b9b0
 ;   engine_drender.cpp_CDemonRenderer_applyScaledTransform_FUN_0046cf30
 ;   engine_drender.cpp_CDemonRenderer_clipAndDrawLine3D_FUN_0046d550
-;   engine_drender.cpp_pop_FUN_0046d080
+;   engine_drender.cpp_CDemonRenderer_matrixPop_FUN_0046d080
 ;   engine_special.cpp_transformAndProjectPoint_FUN_005632a3
 ;   shape_edittool.cpp_CEditorTools_draw3DAxisLabels_FUN_00480f00
 ;   shape_edittool.cpp_CEditorTools_getTimeCycledColorByte_FUN_004803d0
@@ -159,8 +159,8 @@ section .text
     MOV ESI,dword ptr [0x005f2afc]      ; 0043f2dc | g_CDemonRenderer_PTR_005f2afc
         ;   Label: LAB_0043f2dc
     PUSH ESI                            ; 0043f2e2
-    CALL engine_drender.cpp_pop_FUN_0046d080 ; 0043f2e3
-        ;   XREF to: 0046d080 (UNCONDITIONAL_CALL)  ; void engine_drender.cpp_pop_FUN_0046d080()
+    CALL engine_drender.cpp_CDemonRenderer_matrixPop_FUN_0046d080 ; 0043f2e3
+        ;   XREF to: 0046d080 (UNCONDITIONAL_CALL)  ; void engine_drender.cpp_CDemonRenderer_matrixPop_FUN_0046d080(CDemonRenderer * this_ptr)
     ADD ESP,0x4                         ; 0043f2e8
     ADD ESP,0x60                        ; 0043f2eb
     POP EBP                             ; 0043f2ee

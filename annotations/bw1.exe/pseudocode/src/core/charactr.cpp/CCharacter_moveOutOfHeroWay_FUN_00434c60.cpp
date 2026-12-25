@@ -217,7 +217,7 @@ int __cdecl core_charactr_cpp_CCharacter_moveOutOfHeroWay_FUN_00434c60(CCharacte
         uStack_24 = uStack_24 + 1;
         if (8 < (int)uStack_24) {
           engine_console_cpp_CConsole_printf_FUN_00445430
-                    (g_CConsolePtr,"%s was in the way, but couldn't figure out where to move!\n");
+                    (g_CConsolePtr,"%s was in the way, but couldn't figure out where to move!\n",this_ptr);
           this_ptr->hero_proximity_timer = 0.0;
           return 0;
         }

@@ -60,7 +60,8 @@ void __cdecl core_tommygun_cpp_CTommyGun_process_FUN_00576130(CTommyGun *this_pt
     return;
   }
   sound_sndmain_cpp_killSfx_FUN_00551050(this_ptr->sfx_handles[0]);
-  _sprintf((char *)&CStack_1d4.taken,"m-gun1.wav @ 2.3 * %f");
+  _sprintf((char *)&CStack_1d4.taken,"m-gun1.wav @ 2.3 * %f",SUB84(__BITCAST_UINT64((double)fVar2),0),
+             (int)((ulonglong)(double)fVar2 >> 0x20));
   sound_sndmain_cpp_killSfx_FUN_00551050(this_ptr->sfx_handles[1]);
   uVar4 = (*((this_ptr->base).base.vtable._ub)->playAmbientSound)
                     ((CDemonActor *)this_ptr,(char *)&CStack_1d4.taken);

@@ -49,6 +49,6 @@ CSkeleton * __cdecl core_skeleton_cpp_loadSkeleton_FUN_005501e0(char *filename)
   }
   g_CurrentFilename = "..\\core\\skeleton.cpp";
   g_CurrentLineNumber = 4268;
-  core_main_c_displayErrorAndQuit_FUN_004e4330("Can't load %s because skeleton manager is full.  (Size is %d)");
+  core_main_c_displayErrorAndQuit_FUN_004e4330("Can't load %s because skeleton manager is full.  (Size is %d)",filename,0x28);
   return (CSkeleton *)0x0;
 }

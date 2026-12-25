@@ -13,7 +13,8 @@ void __cdecl core_podmain_cpp_CDemonPod_load_FUN_0053d580(CDemonPod *this_ptr)
   int iVar1;
   int iVar2;
   CFileFinder CStack_328;
-  char acStack_214 [512];
+  char acStack_214 [256];
+  byte auStack_114 [256];
   int iStack_14;
   
   file = _fopen("pod.ini","rt");
@@ -25,7 +26,8 @@ void __cdecl core_podmain_cpp_CDemonPod_load_FUN_0053d580(CDemonPod *this_ptr)
       if (iVar1 == 0) {
         g_CurrentFilename = "..\\core\\podmain.cpp";
         g_CurrentLineNumber = 57;
-        core_main_c_displayErrorAndQuit_FUN_005030e0("Can't mount %s: %s");
+        core_main_c_displayErrorAndQuit_FUN_005030e0
+                  ("Can't mount %s: %s",&CStack_328,auStack_114);
       }
       engine_dosio_cpp_CFileFinder_findNext_FUN_004793e0(&CStack_328);
     }
@@ -33,16 +35,17 @@ void __cdecl core_podmain_cpp_CDemonPod_load_FUN_0053d580(CDemonPod *this_ptr)
     engine_dosio_cpp_CFileFinder_dtor_FUN_00479340(&CStack_328,0);
     return;
   }
-  _fscanf(file,"%d\n");
+  _fscanf(file,"%d\n",&iStack_14);
   iVar1 = 0;
   if (0 < iStack_14) {
     do {
-      _fscanf(file,"%s\n");
+      _fscanf(file,"%s\n",acStack_214);
       iVar2 = (*((this_ptr->base).vtable)->mount)(&this_ptr->base,acStack_214);
       if (iVar2 == 0) {
         g_CurrentLineNumber = 69;
         g_CurrentFilename = "..\\core\\podmain.cpp";
-        core_main_c_displayErrorAndQuit_FUN_005030e0("Can't mount %s: %s");
+        core_main_c_displayErrorAndQuit_FUN_005030e0
+                  ("Can't mount %s: %s",acStack_214,auStack_114);
       }
       iVar1 = iVar1 + 1;
     } while (iVar1 < iStack_14);

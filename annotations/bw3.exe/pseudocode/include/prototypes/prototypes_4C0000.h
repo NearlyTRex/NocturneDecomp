@@ -45,9 +45,9 @@
 void __cdecl core_game_cpp_CGame_rollCredits_FUN_004c02a0(CGame *this_ptr);
 void __cdecl core_game_cpp_CGame_processPointAndClickControls_FUN_004c07b0(CGame *this_ptr,SPlayerInput *player_control);
 void __cdecl core_game_cpp_CGame_onSetLoaded_FUN_004c4870(CGame *this_ptr);
-void __cdecl core_game_cpp_loadCursorBitmaps_FUN_004c48b0(void);
-void __cdecl core_game_cpp_freeCursorBitmaps_FUN_004c49f0(void);
-void __cdecl core_game_cpp_drawCursor_FUN_004c4a10(void);
+void __cdecl core_game_cpp_CGame_loadCursorBitmaps_FUN_004c48b0(CGame *this_ptr);
+void __cdecl core_game_cpp_CGame_freeCursorBitmaps_FUN_004c49f0(CGame *this_ptr);
+void __cdecl core_game_cpp_CGame_drawCursor_FUN_004c4a10(CGame *this_ptr);
 void __cdecl core_game_cpp_CGame_playMusic_FUN_004c4a60(CGame *this_ptr,char *music_name,double start_position);
 void __cdecl core_game_cpp_CGame_updateMusic_FUN_004c4bc0(CGame *this_ptr);
 void __cdecl core_game_cpp_CGame_saveMusicPosition_FUN_004c4cc0(CGame *this_ptr);

@@ -26,14 +26,16 @@ CPodDependencyRecord * __stack2_esi engine_pod_cpp_CPodFile_getDependencyRecord_
   if (file == (_FILE *)0x0) {
     g_CurrentFilename = "..\\engine\\pod.cpp";
     g_CurrentLineNumber = 989;
-    core_main_c_displayErrorAndQuit_FUN_005030e0("CPodFile::getDependencyRecord - can't open %s");
+    core_main_c_displayErrorAndQuit_FUN_005030e0
+              ("CPodFile::getDependencyRecord - can't open %s",this_ptr->filename);
   }
   _fseek(file,dependency_index * 0x108 + this_ptr->dependency_records_offset,0);
   _fread(auStack_114,0x108,1,file);
   if ((file->_flag & 0x20) != 0) {
     g_CurrentFilename = "..\\engine\\pod.cpp";
     g_CurrentLineNumber = 1006;
-    core_main_c_displayErrorAndQuit_FUN_005030e0("CPodFile::getDependencyRecord - error reading %s");
+    core_main_c_displayErrorAndQuit_FUN_005030e0
+              ("CPodFile::getDependencyRecord - error reading %s",this_ptr->filename);
   }
   _fclose(file);
   puVar2 = auStack_114;

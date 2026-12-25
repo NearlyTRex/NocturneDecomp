@@ -2,12 +2,12 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 827,
-    "complexity_score": 1180,
+    "complexity_score": 1181,
     "cross_reference_count": 1,
     "function_call_count": 10,
     "global_count": 25,
     "max_suspect_severity": "moderate",
-    "pseudocode_lines": 415,
+    "pseudocode_lines": 416,
     "suspect_count": 71,
     "suspect_types": [
       "negative_offset",
@@ -22,7 +22,7 @@
       "unrolled_memcpy",
       "warning_type_propagation"
     ],
-    "total_lines": 1242
+    "total_lines": 1243
   },
   "cross_references": [
     {
@@ -68,7 +68,7 @@
     },
     {
       "addr": "005030e0",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "core_main.c_displayErrorAndQuit_FUN_005030e0"
     },
     {
@@ -93,7 +93,7 @@
     },
     {
       "addr": "00445430",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "engine_console.cpp_CConsole_printf_FUN_00445430"
     }
   ],
@@ -654,7 +654,7 @@
     },
     {
       "description": "Unresolved stack parameter",
-      "line": 385,
+      "line": 386,
       "match": "in_stack_fffffd78",
       "severity": "moderate",
       "text": "in_stack_fffffd78 = \"Picking up heavy %s crate\\n\";",
@@ -662,7 +662,7 @@
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 394,
+      "line": 395,
       "match": "._8_4_",
       "severity": "mild",
       "text": "fStack_70 = (float)auStack_138._8_4_;",
@@ -670,7 +670,7 @@
     },
     {
       "description": "Unresolved stack parameter",
-      "line": 403,
+      "line": 404,
       "match": "in_stack_fffffd78",
       "severity": "moderate",
       "text": "in_stack_fffffd78 = \"Picking up heavy %s shelf\\n\";",
@@ -678,7 +678,7 @@
     },
     {
       "description": "Unresolved stack parameter",
-      "line": 414,
+      "line": 415,
       "match": "in_stack_fffffd78",
       "severity": "moderate",
       "text": "engine_console_cpp_CConsole_printf_FUN_00445430(this_ptr_00,in_stack_fffffd78);",
@@ -822,7 +822,7 @@
     },
     {
       "description": "Pointer value `&CStack_154` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 377,
+      "line": 378,
       "match": "(int)&CStack_154",
       "severity": "moderate",
       "text": "afStack_15c[(uint)bVar9 * -2] = *(float *)((int)&CStack_154 + (uint)bVar9 * -8 + 4);",
@@ -830,7 +830,7 @@
     },
     {
       "description": "Pointer value `&CStack_154` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 379,
+      "line": 380,
       "match": "(int)&CStack_154",
       "severity": "moderate",
       "text": "*(float *)((int)&CStack_154 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);",
@@ -974,7 +974,7 @@
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 377,
+      "line": 378,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
       "text": "afStack_15c[(uint)bVar9 * -2] = *(float *)((int)&CStack_154 + (uint)bVar9 * -8 + 4);",
@@ -982,7 +982,7 @@
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 379,
+      "line": 380,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
       "text": "*(float *)((int)&CStack_154 + (uint)bVar9 * -8 + (uint)bVar9 * -8 + 8);",

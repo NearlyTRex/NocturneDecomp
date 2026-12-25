@@ -209,7 +209,7 @@ CFireEffect * __cdecl core_fire_cpp_CFireEffect_ctor_FUN_0048a130(CFireEffect *t
 void __cdecl core_fire_cpp_CFireEffect_init_FUN_0048a150(CFireEffect *this_ptr);
 void __cdecl core_fire_cpp_CFireEffect_process_FUN_0048a390(CFireEffect *this_ptr);
 void __cdecl core_fire_cpp_CFireEffect_render_FUN_0048a650(CFireEffect *this_ptr);
-void __cdecl core_fire_cpp_CFireEffect_renderDecals_FUN_0048a970(CFireEffect *this_ptr,int render_mode,int render_completeness);
+void __cdecl core_fire_cpp_CFireEffect_renderDecals_FUN_0048a970(CFireEffect *this_ptr,int render_mode);
 void __cdecl core_fire_cpp_CFireEffect_createDefaultSmoke_FUN_0048aae0(CFireEffect *this_ptr,CVector3f *position);
 void __cdecl core_fire_cpp_CFireEffect_createBulletImpact_FUN_0048ab60(CFireEffect *this_ptr,CVector3f *impact_pos,CVector3f *surface_normal,int ground_type,CDemonActor *hit_actor);
 void __cdecl core_fire_cpp_CFireEffect_createSpark_FUN_0048ae90(CFireEffect *this_ptr,CVector3f *position,CVector3f *velocity,int intensity_target,int intensity_scale,int spark_type,int fade_rate);

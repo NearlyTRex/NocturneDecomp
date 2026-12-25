@@ -45,9 +45,9 @@
 ;   engine_drender.cpp_CDemonRenderer_getCameraRotationFixed_FUN_0046d230
 ;   engine_drender.cpp_CDemonRenderer_getCameraRotationRadians_FUN_0046d250
 ;   engine_drender.cpp_CDemonRenderer_isShadowPass_FUN_0046d540
+;   engine_drender.cpp_CDemonRenderer_matrixPop_FUN_0046d080
 ;   engine_drender.cpp_CDemonRenderer_renderTexturedDirect_FUN_0046b850
 ;   engine_drender.cpp_CDemonRenderer_renderVertexAlphaDirect_FUN_0046c510
-;   engine_drender.cpp_CDemonRenderer_setBlendMode_FUN_0046d4b0
 ;   ... and 3 more
 ;
 ; *****************************************************************************
@@ -437,8 +437,8 @@ section .text
     ADD ESP,0x8                         ; 004a65c4
     MOV EAX,[0x005f2afc]                ; 004a65c7 | g_CDemonRenderer_PTR_005f2afc
     PUSH EAX                            ; 004a65cc | g_CDemonRenderer_01bdd7e4
-    CALL engine_drender.cpp_pop_FUN_0046d080 ; 004a65cd
-        ;   XREF to: 0046d080 (UNCONDITIONAL_CALL)  ; void engine_drender.cpp_pop_FUN_0046d080()
+    CALL engine_drender.cpp_CDemonRenderer_matrixPop_FUN_0046d080 ; 004a65cd
+        ;   XREF to: 0046d080 (UNCONDITIONAL_CALL)  ; void engine_drender.cpp_CDemonRenderer_matrixPop_FUN_0046d080(CDemonRenderer * this_ptr)
     ADD ESP,0x4                         ; 004a65d2
     MOV EDX,dword ptr [ESP + 0xdc]      ; 004a65d5
     INC ESI                             ; 004a65dc
@@ -451,8 +451,8 @@ section .text
     MOV EBX,dword ptr [0x005f2afc]      ; 004a65f9 | g_CDemonRenderer_PTR_005f2afc
         ;   Label: LAB_004a65f9
     PUSH EBX                            ; 004a65ff | g_CDemonRenderer_01bdd7e4
-    CALL engine_drender.cpp_pop_FUN_0046d080 ; 004a6600
-        ;   XREF to: 0046d080 (UNCONDITIONAL_CALL)  ; void engine_drender.cpp_pop_FUN_0046d080()
+    CALL engine_drender.cpp_CDemonRenderer_matrixPop_FUN_0046d080 ; 004a6600
+        ;   XREF to: 0046d080 (UNCONDITIONAL_CALL)  ; void engine_drender.cpp_CDemonRenderer_matrixPop_FUN_0046d080(CDemonRenderer * this_ptr)
     ADD ESP,0x4                         ; 004a6605
     MOV ESI,dword ptr [EBP + 0x14]      ; 004a6608
         ;   Label: LAB_004a6608
@@ -703,8 +703,8 @@ section .text
     ADD ESP,0x8                         ; 004a69cb
     MOV ECX,dword ptr [0x005f2afc]      ; 004a69ce | g_CDemonRenderer_PTR_005f2afc
     PUSH ECX                            ; 004a69d4 | g_CDemonRenderer_01bdd7e4
-    CALL engine_drender.cpp_pop_FUN_0046d080 ; 004a69d5
-        ;   XREF to: 0046d080 (UNCONDITIONAL_CALL)  ; void engine_drender.cpp_pop_FUN_0046d080()
+    CALL engine_drender.cpp_CDemonRenderer_matrixPop_FUN_0046d080 ; 004a69d5
+        ;   XREF to: 0046d080 (UNCONDITIONAL_CALL)  ; void engine_drender.cpp_CDemonRenderer_matrixPop_FUN_0046d080(CDemonRenderer * this_ptr)
     ADD ESP,0x4                         ; 004a69da
     MOV EAX,dword ptr [EBP + 0x14]      ; 004a69dd
         ;   Label: LAB_004a69dd

@@ -25,7 +25,7 @@ int __cdecl _setmbcp(int code_page)
   
   bVar10 = 0;
   _lock(0x19);
-  CodePage = getSystemCP();
+  CodePage = getSystemCP(code_page);
   if (DAT_10016edc == CodePage) {
     _unlock(0x19);
     return 0;

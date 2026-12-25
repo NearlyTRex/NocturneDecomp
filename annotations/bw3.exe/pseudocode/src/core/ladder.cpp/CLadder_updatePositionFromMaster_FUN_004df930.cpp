@@ -11,7 +11,6 @@ void __cdecl core_ladder_cpp_CLadder_updatePositionFromMaster_FUN_004df930(CLadd
 {
   UOrientationVector *pUVar1;
   int iVar2;
-  CVector3f *unaff_ESI;
   CMatrix3x4f *pCVar3;
   CMatrix3x4f *pCVar4;
   byte bVar5;
@@ -23,10 +22,9 @@ void __cdecl core_ladder_cpp_CLadder_updatePositionFromMaster_FUN_004df930(CLadd
   float fStack_34;
   float afStack_30 [4];
   float fStack_20;
-  float fStack_1c;
+  CVector3f CStack_1c;
   float fStack_10;
-  float fStack_c;
-  float fStack_8;
+  float afStack_c [2];
   
   bVar5 = 0;
   if (this_ptr->master_actor == (CDemonActor *)0x0) {
@@ -46,21 +44,21 @@ void __cdecl core_ladder_cpp_CLadder_updatePositionFromMaster_FUN_004df930(CLadd
     pCVar4 = (CMatrix3x4f *)((int)pCVar4 + ((uint)bVar5 * -2 + 1) * 4);
   }
   fStack_10 = CStack_f4.m[0].z;
-  fStack_c = CStack_f4.m[1].z;
-  fStack_8 = CStack_f4.m[2].z;
+  afStack_c[0] = CStack_f4.m[1].z;
+  afStack_c[1] = CStack_f4.m[2].z;
   fStack_34 = CStack_f4.m[0].z;
-  afStack_30[(uint)bVar5 * -2] = afStack_30[(uint)bVar5 * -2 + 9];
+  afStack_30[(uint)bVar5 * -2] = afStack_c[(uint)bVar5 * -2];
   afStack_30[(uint)bVar5 * -2 + (uint)bVar5 * -2 + 1] =
-       afStack_30[(uint)bVar5 * -2 + (uint)bVar5 * -2 + 10];
+       afStack_c[(uint)bVar5 * -2 + (uint)bVar5 * -2 + 1];
   (this_ptr->base).location.position.x = fStack_34;
   (this_ptr->base).location.position.y = afStack_30[0];
   (this_ptr->base).location.position.z = afStack_30[1];
-  core_xform_cpp_matrixToEulerAngles_FUN_00583b10(&CStack_f4,unaff_ESI);
+  core_xform_cpp_matrixToEulerAngles_FUN_00583b10(&CStack_f4,&CStack_1c);
   pUVar1 = &(this_ptr->base).orient;
-  afStack_30[2] = fStack_1c;
-  afStack_30[(uint)bVar5 * -2 + 3] = afStack_30[(uint)bVar5 * -2 + 6];
+  afStack_30[2] = CStack_1c.x;
+  afStack_30[(uint)bVar5 * -2 + 3] = *(float *)((int)&CStack_1c + (uint)bVar5 * -8 + 4);
   afStack_30[(uint)bVar5 * -2 + (uint)bVar5 * -2 + 4] =
-       afStack_30[(uint)bVar5 * -2 + (uint)bVar5 * -2 + 7];
+       *(float *)((int)&CStack_1c + (uint)bVar5 * -8 + (uint)bVar5 * -8 + 8);
   if (pUVar1 != (UOrientationVector *)(afStack_30 + 2)) {
     (pUVar1->vec).x = afStack_30[2];
     (this_ptr->base).orient.vec.y = afStack_30[3];

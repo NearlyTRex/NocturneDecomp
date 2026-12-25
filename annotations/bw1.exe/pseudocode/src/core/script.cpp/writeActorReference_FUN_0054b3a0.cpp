@@ -10,9 +10,9 @@ void __cdecl core_script_cpp_writeActorReference_FUN_0054b3a0(_FILE *file_handle
 
 {
   if (*actor == (CDemonActor *)0x0) {
-    _fprintf(file_handle,"\"%s\"\n");
+    _fprintf(file_handle,"\"%s\"\n","(none)");
     return;
   }
-  _fprintf(file_handle,"\"%s\"\n");
+  _fprintf(file_handle,"\"%s\"\n",*actor);
   return;
 }

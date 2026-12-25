@@ -22,11 +22,11 @@
 ;   uchar[257] g_CharacterClassificationTable
 ;
 ; Called Functions:
+;   crt_stdlib.c_charToDigit_FUN_005c63e8
 ;   crt_unknown.c_FUN_005c5430
 ;   crt_unknown.c_FUN_005c543c
 ;   crt_unknown.c_FUN_005c6418
 ;   crt_unknown.c_FUN_005cb7e8
-;   crt_unknown.c_updateClassNameHash_FUN_005c63e8
 ;
 ; *****************************************************************************
 
@@ -196,8 +196,8 @@ section .text
     MOV ECX,dword ptr [ESP + 0x18]      ; 005c6116
         ;   Label: LAB_005c6116
     PUSH ECX                            ; 005c611a
-    CALL crt_unknown.c_updateClassNameHash_FUN_005c63e8 ; 005c611b
-        ;   XREF to: 005c63e8 (UNCONDITIONAL_CALL)  ; undefined crt_unknown.c_updateClassNameHash_FUN_005c63e8()
+    CALL crt_stdlib.c_charToDigit_FUN_005c63e8 ; 005c611b
+        ;   XREF to: 005c63e8 (UNCONDITIONAL_CALL)  ; int crt_stdlib.c_charToDigit_FUN_005c63e8(char ch)
     ADD ESP,0x4                         ; 005c6120
     CMP EAX,EDI                         ; 005c6123
     JGE 0x005c6185                      ; 005c6125
@@ -259,8 +259,8 @@ section .text
     JZ 0x005c6298                       ; 005c61b3
         ;   XREF to: 005c6298 (CONDITIONAL_JUMP)  ; LAB_005c6298
     PUSH EAX                            ; 005c61b9
-    CALL crt_unknown.c_updateClassNameHash_FUN_005c63e8 ; 005c61ba
-        ;   XREF to: 005c63e8 (UNCONDITIONAL_CALL)  ; undefined crt_unknown.c_updateClassNameHash_FUN_005c63e8()
+    CALL crt_stdlib.c_charToDigit_FUN_005c63e8 ; 005c61ba
+        ;   XREF to: 005c63e8 (UNCONDITIONAL_CALL)  ; int crt_stdlib.c_charToDigit_FUN_005c63e8(char ch)
     ADD ESP,0x4                         ; 005c61bf
     CMP EAX,EDI                         ; 005c61c2
     JGE 0x005c6286                      ; 005c61c4
@@ -295,8 +295,8 @@ section .text
     MOV ESI,dword ptr [ESP + 0x18]      ; 005c620d
         ;   Label: LAB_005c620d
     PUSH ESI                            ; 005c6211
-    CALL crt_unknown.c_updateClassNameHash_FUN_005c63e8 ; 005c6212
-        ;   XREF to: 005c63e8 (UNCONDITIONAL_CALL)  ; undefined crt_unknown.c_updateClassNameHash_FUN_005c63e8()
+    CALL crt_stdlib.c_charToDigit_FUN_005c63e8 ; 005c6212
+        ;   XREF to: 005c63e8 (UNCONDITIONAL_CALL)  ; int crt_stdlib.c_charToDigit_FUN_005c63e8(char ch)
     ADD ESP,0x4                         ; 005c6217
     CMP EAX,EDI                         ; 005c621a
     JGE 0x005c6244                      ; 005c621c
@@ -337,8 +337,8 @@ section .text
     JZ 0x005c6298                       ; 005c6268
         ;   XREF to: 005c6298 (CONDITIONAL_JUMP)  ; LAB_005c6298
     PUSH EAX                            ; 005c626a
-    CALL crt_unknown.c_updateClassNameHash_FUN_005c63e8 ; 005c626b
-        ;   XREF to: 005c63e8 (UNCONDITIONAL_CALL)  ; undefined crt_unknown.c_updateClassNameHash_FUN_005c63e8()
+    CALL crt_stdlib.c_charToDigit_FUN_005c63e8 ; 005c626b
+        ;   XREF to: 005c63e8 (UNCONDITIONAL_CALL)  ; int crt_stdlib.c_charToDigit_FUN_005c63e8(char ch)
     ADD ESP,0x4                         ; 005c6270
     CMP EAX,EDI                         ; 005c6273
     JGE 0x005c6286                      ; 005c6275

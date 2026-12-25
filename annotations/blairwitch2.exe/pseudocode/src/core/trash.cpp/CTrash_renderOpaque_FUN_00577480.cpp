@@ -10,13 +10,12 @@ int __cdecl core_trash_cpp_CTrash_renderOpaque_FUN_00577480(CTrash *this_ptr)
 
 {
   int iVar1;
-  CBoundingBox3D *pCVar2;
+  float *pfVar2;
   CBoundingBox3D *pCVar3;
   byte bVar4;
   uint auStackY_1010 [1000];
   int skip_shadow_test;
   CVector3f *translation;
-  CBoundingBox3D CStack_64;
   CBoundingBox3D CStack_4c;
   CVector3f CStack_34;
   CVector3f CStack_28;
@@ -25,12 +24,13 @@ int __cdecl core_trash_cpp_CTrash_renderOpaque_FUN_00577480(CTrash *this_ptr)
   bVar4 = 0;
   core_actor_cpp_CDemonActor_setupRenderState_FUN_004089d0(&this_ptr->base);
   skip_shadow_test = 0;
-  (*((this_ptr->base).vtable._ub)->getBoundingBox)(&this_ptr->base,&CStack_64);
-  pCVar2 = &CStack_64;
+  (*((this_ptr->base).vtable._ub)->getBoundingBox)
+            (&this_ptr->base,(CBoundingBox3D *)&stack0xffffff9c);
+  pfVar2 = (float *)&stack0xffffff9c;
   pCVar3 = &CStack_4c;
   for (iVar1 = 6; iVar1 != 0; iVar1 = iVar1 + -1) {
-    (pCVar3->min).x = (pCVar2->min).x;
-    pCVar2 = (CBoundingBox3D *)((int)pCVar2 + ((uint)bVar4 * -2 + 1) * 4);
+    (pCVar3->min).x = *pfVar2;
+    pfVar2 = pfVar2 + (uint)bVar4 * -2 + 1;
     pCVar3 = (CBoundingBox3D *)((int)pCVar3 + ((uint)bVar4 * -2 + 1) * 4);
   }
   iVar1 = core_box_cpp_CBoundingBox3D_isVisible_FUN_0041a840(&CStack_4c,skip_shadow_test);
@@ -52,7 +52,7 @@ int __cdecl core_trash_cpp_CTrash_renderOpaque_FUN_00577480(CTrash *this_ptr)
   engine_drender_cpp_CDemonRenderer_applyScaledTransform_FUN_0046b350
             (g_CDemonRenderer_PTR_0060b280,&g_ZeroVector,translation);
   core_dmodel_cpp_CKeyFramedModelInstance_prepareForRendering_FUN_0044fcc0(&this_ptr->model,0.0,-1);
-  engine_drender_cpp_pop_FUN_0046b4a0();
+  engine_drender_cpp_CDemonRenderer_matrixPop_FUN_0046b4a0(g_CDemonRenderer_PTR_0060b280);
   core_actor_cpp_CDemonActor_restoreRenderState_FUN_00408a10(&this_ptr->base);
   return iVar1;
 }

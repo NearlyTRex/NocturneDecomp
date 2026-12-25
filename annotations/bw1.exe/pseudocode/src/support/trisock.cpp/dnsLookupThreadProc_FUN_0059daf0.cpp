@@ -97,7 +97,7 @@ uint __cdecl support_trisock_cpp_dnsLookupThreadProc_FUN_0059daf0(void)
           puVar7 = puVar7 + (uint)bVar8 * -2 + 1;
         }
       }
-      support_trisock_cpp_dnsRequestUnlink_FUN_0059dfc0(g_PTR_02c8ae60);
+      support_trisock_cpp_dnsRequestUnlink_FUN_0059dfc0(g_PTR_02c8ae60,1);
     }
     wincore_winrun_cpp_releaseMutex_FUN_005b37b0(g_HANDLE_02c8ae58);
   } while( true );

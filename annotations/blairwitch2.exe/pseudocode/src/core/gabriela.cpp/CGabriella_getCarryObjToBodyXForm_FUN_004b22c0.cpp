@@ -18,7 +18,7 @@ CMatrix3x4f * __stack2_esi core_gabriela_cpp_CGabriella_getCarryObjToBodyXForm_F
   CMatrix3x4f *pCVar6;
   byte bVar7;
   float afStackY_10a4 [940];
-  CVector3f *in_stack_fffffe18;
+  CMatrix3x4f CStack_1e8;
   CMatrix3x4f CStack_1b8;
   CMatrix3x4f CStack_188;
   CMatrix3x4f CStack_158;
@@ -31,8 +31,7 @@ CMatrix3x4f * __stack2_esi core_gabriela_cpp_CGabriella_getCarryObjToBodyXForm_F
   float fStack_d0;
   float fStack_cc;
   CVector3f CStack_c8;
-  float fStack_bc;
-  float afStack_b8 [2];
+  CVector3f CStack_bc;
   CVector3f CStack_b0;
   CVector3f CStack_a4;
   float fStack_98;
@@ -108,7 +107,7 @@ CMatrix3x4f * __stack2_esi core_gabriela_cpp_CGabriella_getCarryObjToBodyXForm_F
     else {
       g_CurrentFilename = "..\\core\\gabriela.cpp";
       g_CurrentLineNumber = 2372;
-      core_main_c_displayErrorAndQuit_FUN_004e4500("Don't know how to carry light %s");
+      core_main_c_displayErrorAndQuit_FUN_004e4500("Don't know how to carry light %s",pCStack_10);
     }
     goto LAB_004b233f;
   }
@@ -125,8 +124,8 @@ LAB_004b2627:
   }
   else {
     if (hand_index == 1) {
-      core_xform_cpp_buildRotationY_FUN_005932c0(1.5707964,(CMatrix3x4f *)&stack0xfffffe18);
-      pCVar4 = (CMatrix3x4f *)&stack0xfffffe18;
+      core_xform_cpp_buildRotationY_FUN_005932c0(1.5707964,&CStack_1e8);
+      pCVar4 = &CStack_1e8;
       goto LAB_004b2627;
     }
     core_xform_cpp_setIdentityMatrix3x4_FUN_005918a0(&CStack_188);
@@ -143,11 +142,11 @@ LAB_004b2627:
     pCVar4 = (CMatrix3x4f *)((int)pCVar4 + ((uint)bVar7 * -2 + 1) * 4);
     pCVar6 = (CMatrix3x4f *)((int)pCVar6 + ((uint)bVar7 * -2 + 1) * 4);
   }
-  core_xform_cpp_matrixToEulerAngles_FUN_00591de0(&CStack_188,in_stack_fffffe18);
-  CStack_80.x = fStack_bc;
-  afStack_94[(uint)bVar7 * -2 + 6] = afStack_b8[(uint)bVar7 * -2];
+  core_xform_cpp_matrixToEulerAngles_FUN_00591de0(&CStack_188,&CStack_bc);
+  CStack_80.x = CStack_bc.x;
+  afStack_94[(uint)bVar7 * -2 + 6] = *(float *)((int)&CStack_bc + (uint)bVar7 * -8 + 4);
   afStack_94[(uint)bVar7 * -2 + (uint)bVar7 * -2 + 7] =
-       afStack_b8[(uint)bVar7 * -2 + (uint)bVar7 * -2 + 1];
+       *(float *)((int)&CStack_bc + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8);
   if (&CStack_c8 != (CVector3f *)(afStack_94 + 5)) {
     CStack_c8.x = CStack_80.x;
     CStack_c8.y = CStack_80.y;

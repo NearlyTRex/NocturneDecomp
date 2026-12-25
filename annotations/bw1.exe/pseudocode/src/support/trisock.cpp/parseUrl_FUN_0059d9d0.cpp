@@ -6,10 +6,6 @@
 
 #include "nocturne.h"
 
-/* WARNING: Removing unreachable block (ram,0x0059da9a) */
-/* WARNING: Removing unreachable block (ram,0x0059daa2) */
-/* WARNING: Removing unreachable block (ram,0x0059daaa) */
-
 int __cdecl support_trisock_cpp_parseUrl_FUN_0059d9d0(char *url,char *host_out,ushort *port_out,char *path_out,int path_size)
 
 {
@@ -17,6 +13,8 @@ int __cdecl support_trisock_cpp_parseUrl_FUN_0059d9d0(char *url,char *host_out,u
   int iVar2;
   char *pcVar3;
   char *pcVar4;
+  int iStack_18;
+  int iStack_14;
   
   *host_out = '\0';
   *path_out = '\0';
@@ -43,28 +41,33 @@ int __cdecl support_trisock_cpp_parseUrl_FUN_0059d9d0(char *url,char *host_out,u
     pcVar3 = pcVar4;
   }
   host_out[iVar2] = '\0';
-  if (*url != ':') {
-    iVar2 = 0;
-    pcVar3 = path_out;
-    while( true ) {
-      if (*url == '\0') break;
-      if (iVar2 < path_size + -1) {
-        *pcVar3 = *url;
-        url = url + 1;
-        iVar2 = iVar2 + 1;
-        pcVar3 = pcVar3 + 1;
-      }
-      else {
-        url = url + 1;
-      }
+  if (*url == ':') {
+    iStack_18 = -1;
+    sscanf(url,":%d%n",&iStack_14,&iStack_18);
+    if (((iStack_18 < 2) || (iStack_14 < 1)) || (0xffff < iStack_14)) {
+      return 0;
     }
-    if (iVar2 == 0) {
-      *pcVar3 = '/';
-      iVar2 = iVar2 + 1;
-    }
-    path_out[iVar2] = '\0';
-    return 1;
+    *port_out = (ushort)iStack_14;
+    url = url + iStack_18;
   }
-  sscanf(url,":%d%n");
-  return 0;
+  iVar2 = 0;
+  pcVar3 = path_out;
+  while( true ) {
+    if (*url == '\0') break;
+    if (iVar2 < path_size + -1) {
+      *pcVar3 = *url;
+      url = url + 1;
+      iVar2 = iVar2 + 1;
+      pcVar3 = pcVar3 + 1;
+    }
+    else {
+      url = url + 1;
+    }
+  }
+  if (iVar2 == 0) {
+    *pcVar3 = '/';
+    iVar2 = iVar2 + 1;
+  }
+  path_out[iVar2] = '\0';
+  return 1;
 }

@@ -47,7 +47,7 @@ int __cdecl support_trisock_cpp_httpPostDocument_FUN_0059d850(CSocket *socket,ch
     iVar2 = iVar2 + 1;
   }
   (**(code **)(*(int *)in_stream + 0x14))(in_stream,uVar3,0);
-  _sprintf(acStack_814,"POST %s HTTP/1.0\r\nHost: %s:%d\r\nContent-length: %d\r\n\r\n");
+  _sprintf(acStack_814,"POST %s HTTP/1.0\r\nHost: %s:%d\r\nContent-length: %d\r\n\r\n",port,path,(uint)host & 0xffff,iVar2);
   uVar5 = 0xffffffff;
   pcVar7 = acStack_814;
   do {

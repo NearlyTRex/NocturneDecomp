@@ -2,13 +2,13 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 763,
-    "complexity_score": 1454,
+    "complexity_score": 1489,
     "cross_reference_count": 0,
     "function_call_count": 15,
     "global_count": 32,
     "max_suspect_severity": "moderate",
-    "pseudocode_lines": 319,
-    "suspect_count": 111,
+    "pseudocode_lines": 324,
+    "suspect_count": 114,
     "suspect_types": [
       "pointer_cast",
       "unresolved_funcptr",
@@ -16,7 +16,7 @@
       "unrolled_strlen",
       "warning_type_propagation"
     ],
-    "total_lines": 1082
+    "total_lines": 1087
   },
   "cross_references": [],
   "function": {
@@ -39,7 +39,7 @@
     },
     {
       "addr": "005ba8cc",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "crt_stdio.c_sscanf_FUN_005ba8cc"
     },
     {
@@ -49,7 +49,7 @@
     },
     {
       "addr": "005b7790",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "crt_unknown.c_sprintf_FUN_005b7790"
     },
     {
@@ -467,20 +467,20 @@
       "line": 63,
       "match": "(char *)((int)request",
       "severity": "moderate",
-      "text": "_sprintf((char *)((int)request + 0xa18),\"Error connecting socket to %s\");",
-      "type": "pointer_cast"
-    },
-    {
-      "description": "Complex pointer cast",
-      "line": 67,
-      "match": "(char *)((int)request",
-      "severity": "moderate",
-      "text": "_sprintf((char *)((int)request + 0xa18),\"DNS error resolving %s\");",
+      "text": "_sprintf((char *)((int)request + 0xa18),\"Error connecting socket to %s\",",
       "type": "pointer_cast"
     },
     {
       "description": "Complex pointer cast",
       "line": 68,
+      "match": "(char *)((int)request",
+      "severity": "moderate",
+      "text": "_sprintf((char *)((int)request + 0xa18),\"DNS error resolving %s\",pcVar8);",
+      "type": "pointer_cast"
+    },
+    {
+      "description": "Complex pointer cast",
+      "line": 69,
       "match": "(uint *)((int)request",
       "severity": "moderate",
       "text": "*(uint *)((int)request + 0xd28) = 0xfffffffe;",
@@ -488,7 +488,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 74,
+      "line": 75,
       "match": "(CSocket *)((int)request",
       "severity": "moderate",
       "text": "((CSocket *)((int)request + 0xd2c));",
@@ -496,7 +496,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 77,
+      "line": 78,
       "match": "(CSocket *)((int)request",
       "severity": "moderate",
       "text": "((CSocket *)((int)request + 0xd2c));",
@@ -504,7 +504,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 80,
+      "line": 81,
       "match": "(uint *)((int)request",
       "severity": "moderate",
       "text": "*(uint *)((int)request + 0xd28) = 0xfffffffd;",
@@ -512,15 +512,15 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 81,
+      "line": 82,
       "match": "(char *)((int)request",
       "severity": "moderate",
-      "text": "_sprintf((char *)((int)request + 0xa18),\"Error contacting %s\");",
+      "text": "_sprintf((char *)((int)request + 0xa18),\"Error contacting %s\",(int)request + 0x400);",
       "type": "pointer_cast"
     },
     {
       "description": "Complex pointer cast",
-      "line": 85,
+      "line": 86,
       "match": "(uint *)((int)request",
       "severity": "moderate",
       "text": "*(uint *)((int)request + 0xd18) = 0;",
@@ -528,7 +528,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 86,
+      "line": 87,
       "match": "(int **)((int)request",
       "severity": "moderate",
       "text": "piVar2 = *(int **)((int)request + 0xd20);",
@@ -536,7 +536,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 87,
+      "line": 88,
       "match": "(uint *)((int)request",
       "severity": "moderate",
       "text": "*(uint *)((int)request + 0xd28) = 3;",
@@ -544,7 +544,7 @@
     },
     {
       "description": "Unresolved function pointer (vtable lookup failed)",
-      "line": 88,
+      "line": 89,
       "match": "code *",
       "severity": "moderate",
       "text": "if ((piVar2 == (int *)0x0) || (iVar6 = (**(code **)(*piVar2 + 0x18))(piVar2), iVar6 < 0)) {",
@@ -552,7 +552,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 90,
+      "line": 91,
       "match": "(int *)((int)request",
       "severity": "moderate",
       "text": "if (*(int *)((int)request + 0xd18) < 1) goto LAB_0057b03d;",
@@ -560,66 +560,50 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 94,
-      "match": "(int **)((int)request",
+      "line": 93,
+      "match": "(ushort *)((int)request",
       "severity": "moderate",
-      "text": "(**(code **)(**(int **)((int)request + 0xd20) + 0x14))(*(int **)((int)request + 0xd20),0,2);",
+      "text": "(int)request + 0x400,(uint)*(ushort *)((int)request + 0x604),",
       "type": "pointer_cast"
     },
     {
       "description": "Complex pointer cast",
       "line": 94,
-      "match": "(int **)((int)request",
+      "match": "(int *)((int)request",
       "severity": "moderate",
-      "text": "(**(code **)(**(int **)((int)request + 0xd20) + 0x14))(*(int **)((int)request + 0xd20),0,2);",
-      "type": "pointer_cast"
-    },
-    {
-      "description": "Unresolved function pointer (vtable lookup failed)",
-      "line": 94,
-      "match": "code *",
-      "severity": "moderate",
-      "text": "(**(code **)(**(int **)((int)request + 0xd20) + 0x14))(*(int **)((int)request + 0xd20),0,2);",
-      "type": "unresolved_funcptr"
-    },
-    {
-      "description": "Complex pointer cast",
-      "line": 95,
-      "match": "(int **)((int)request",
-      "severity": "moderate",
-      "text": "uVar3 = (**(code **)(**(int **)((int)request + 0xd20) + 0x18))",
-      "type": "pointer_cast"
-    },
-    {
-      "description": "Unresolved function pointer (vtable lookup failed)",
-      "line": 95,
-      "match": "code *",
-      "severity": "moderate",
-      "text": "uVar3 = (**(code **)(**(int **)((int)request + 0xd20) + 0x18))",
-      "type": "unresolved_funcptr"
-    },
-    {
-      "description": "Complex pointer cast",
-      "line": 96,
-      "match": "(int **)((int)request",
-      "severity": "moderate",
-      "text": "(*(int **)((int)request + 0xd20));",
+      "text": "*(int *)((int)request + 0xd18));",
       "type": "pointer_cast"
     },
     {
       "description": "Complex pointer cast",
       "line": 97,
-      "match": "(uint *)((int)request",
+      "match": "(int **)((int)request",
       "severity": "moderate",
-      "text": "*(uint *)((int)request + 0xd18) = uVar3;",
+      "text": "(**(code **)(**(int **)((int)request + 0xd20) + 0x14))(*(int **)((int)request + 0xd20),0,2);",
       "type": "pointer_cast"
+    },
+    {
+      "description": "Complex pointer cast",
+      "line": 97,
+      "match": "(int **)((int)request",
+      "severity": "moderate",
+      "text": "(**(code **)(**(int **)((int)request + 0xd20) + 0x14))(*(int **)((int)request + 0xd20),0,2);",
+      "type": "pointer_cast"
+    },
+    {
+      "description": "Unresolved function pointer (vtable lookup failed)",
+      "line": 97,
+      "match": "code *",
+      "severity": "moderate",
+      "text": "(**(code **)(**(int **)((int)request + 0xd20) + 0x14))(*(int **)((int)request + 0xd20),0,2);",
+      "type": "unresolved_funcptr"
     },
     {
       "description": "Complex pointer cast",
       "line": 98,
       "match": "(int **)((int)request",
       "severity": "moderate",
-      "text": "(**(code **)(**(int **)((int)request + 0xd20) + 0x14))",
+      "text": "uVar3 = (**(code **)(**(int **)((int)request + 0xd20) + 0x18))",
       "type": "pointer_cast"
     },
     {
@@ -627,7 +611,7 @@
       "line": 98,
       "match": "code *",
       "severity": "moderate",
-      "text": "(**(code **)(**(int **)((int)request + 0xd20) + 0x14))",
+      "text": "uVar3 = (**(code **)(**(int **)((int)request + 0xd20) + 0x18))",
       "type": "unresolved_funcptr"
     },
     {
@@ -635,12 +619,44 @@
       "line": 99,
       "match": "(int **)((int)request",
       "severity": "moderate",
-      "text": "(*(int **)((int)request + 0xd20),iVar6,0);",
+      "text": "(*(int **)((int)request + 0xd20));",
       "type": "pointer_cast"
     },
     {
       "description": "Complex pointer cast",
       "line": 100,
+      "match": "(uint *)((int)request",
+      "severity": "moderate",
+      "text": "*(uint *)((int)request + 0xd18) = uVar3;",
+      "type": "pointer_cast"
+    },
+    {
+      "description": "Complex pointer cast",
+      "line": 101,
+      "match": "(int **)((int)request",
+      "severity": "moderate",
+      "text": "(**(code **)(**(int **)((int)request + 0xd20) + 0x14))",
+      "type": "pointer_cast"
+    },
+    {
+      "description": "Unresolved function pointer (vtable lookup failed)",
+      "line": 101,
+      "match": "code *",
+      "severity": "moderate",
+      "text": "(**(code **)(**(int **)((int)request + 0xd20) + 0x14))",
+      "type": "unresolved_funcptr"
+    },
+    {
+      "description": "Complex pointer cast",
+      "line": 102,
+      "match": "(int **)((int)request",
+      "severity": "moderate",
+      "text": "(*(int **)((int)request + 0xd20),iVar6,0);",
+      "type": "pointer_cast"
+    },
+    {
+      "description": "Complex pointer cast",
+      "line": 103,
       "match": "(int *)((int)request",
       "severity": "moderate",
       "text": "if (-1 < *(int *)((int)request + 0xd18)) {",
@@ -648,15 +664,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 101,
-      "match": "(int *)((int)request",
-      "severity": "moderate",
-      "text": "*(int *)((int)request + 0xd18) = *(int *)((int)request + 0xd18) - iVar6;",
-      "type": "pointer_cast"
-    },
-    {
-      "description": "Complex pointer cast",
-      "line": 101,
+      "line": 104,
       "match": "(int *)((int)request",
       "severity": "moderate",
       "text": "*(int *)((int)request + 0xd18) = *(int *)((int)request + 0xd18) - iVar6;",
@@ -665,6 +673,14 @@
     {
       "description": "Complex pointer cast",
       "line": 104,
+      "match": "(int *)((int)request",
+      "severity": "moderate",
+      "text": "*(int *)((int)request + 0xd18) = *(int *)((int)request + 0xd18) - iVar6;",
+      "type": "pointer_cast"
+    },
+    {
+      "description": "Complex pointer cast",
+      "line": 107,
       "match": "(uint *)((int)request",
       "severity": "moderate",
       "text": "*(uint *)((int)request + 0xd18) = 0;",
@@ -672,7 +688,15 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 117,
+      "line": 110,
+      "match": "(ushort *)((int)request",
+      "severity": "moderate",
+      "text": "(int)request + 0x400,(uint)*(ushort *)((int)request + 0x604));",
+      "type": "pointer_cast"
+    },
+    {
+      "description": "Complex pointer cast",
+      "line": 121,
       "match": "(CSocket *)((int)request",
       "severity": "moderate",
       "text": "((CSocket *)((int)request + 0xd2c),acStack_808,~uVar7 - 1,(SNetworkAddr *)0x0)",
@@ -680,7 +704,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 120,
+      "line": 124,
       "match": "(uint *)((int)request",
       "severity": "moderate",
       "text": "*(uint *)((int)request + 0xd28) = 0xfffffffc;",
@@ -688,15 +712,15 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 121,
+      "line": 125,
       "match": "(char *)((int)request",
       "severity": "moderate",
-      "text": "_sprintf((char *)((int)request + 0xa18),\"Error requesting %s\");",
+      "text": "_sprintf((char *)((int)request + 0xa18),\"Error requesting %s\",(int)request + 0x500);",
       "type": "pointer_cast"
     },
     {
       "description": "Complex pointer cast",
-      "line": 127,
+      "line": 131,
       "match": "(CSocket *)((int)request",
       "severity": "moderate",
       "text": "((CSocket *)((int)request + 0xd2c));",
@@ -704,7 +728,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 130,
+      "line": 134,
       "match": "(CSocket *)((int)request",
       "severity": "moderate",
       "text": "((CSocket *)((int)request + 0xd2c));",
@@ -712,7 +736,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 133,
+      "line": 137,
       "match": "(int *)((int)request",
       "severity": "moderate",
       "text": "iVar6 = *(int *)((int)request + 0xd18);",
@@ -720,7 +744,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 135,
+      "line": 139,
       "match": "(byte *)((int)request",
       "severity": "moderate",
       "text": "*(byte *)((int)request + 0x810) = 0;",
@@ -728,7 +752,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 136,
+      "line": 140,
       "match": "(uint *)((int)request",
       "severity": "moderate",
       "text": "*(uint *)((int)request + 0xd1c) = 0;",
@@ -736,7 +760,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 137,
+      "line": 141,
       "match": "(uint *)((int)request",
       "severity": "moderate",
       "text": "*(uint *)((int)request + 0xd28) = 4;",
@@ -744,7 +768,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 144,
+      "line": 148,
       "match": "(int **)((int)request",
       "severity": "moderate",
       "text": "iVar6 = (**(code **)(**(int **)((int)request + 0xd20) + 0x10))",
@@ -752,7 +776,7 @@
     },
     {
       "description": "Unresolved function pointer (vtable lookup failed)",
-      "line": 144,
+      "line": 148,
       "match": "code *",
       "severity": "moderate",
       "text": "iVar6 = (**(code **)(**(int **)((int)request + 0xd20) + 0x10))",
@@ -760,7 +784,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 145,
+      "line": 149,
       "match": "(int **)((int)request",
       "severity": "moderate",
       "text": "(*(int **)((int)request + 0xd20),(char *)((int)request + 0x610),iVar5);",
@@ -768,7 +792,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 145,
+      "line": 149,
       "match": "(char *)((int)request",
       "severity": "moderate",
       "text": "(*(int **)((int)request + 0xd20),(char *)((int)request + 0x610),iVar5);",
@@ -776,7 +800,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 148,
+      "line": 152,
       "match": "(CSocket *)((int)request",
       "severity": "moderate",
       "text": "((CSocket *)((int)request + 0xd2c),(char *)((int)request + 0x610),iVar5,",
@@ -784,7 +808,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 148,
+      "line": 152,
       "match": "(char *)((int)request",
       "severity": "moderate",
       "text": "((CSocket *)((int)request + 0xd2c),(char *)((int)request + 0x610),iVar5,",
@@ -792,15 +816,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 154,
-      "match": "(int *)((int)request",
-      "severity": "moderate",
-      "text": "*(int *)((int)request + 0xd18) = *(int *)((int)request + 0xd18) - iVar5;",
-      "type": "pointer_cast"
-    },
-    {
-      "description": "Complex pointer cast",
-      "line": 154,
+      "line": 158,
       "match": "(int *)((int)request",
       "severity": "moderate",
       "text": "*(int *)((int)request + 0xd18) = *(int *)((int)request + 0xd18) - iVar5;",
@@ -809,6 +825,14 @@
     {
       "description": "Complex pointer cast",
       "line": 158,
+      "match": "(int *)((int)request",
+      "severity": "moderate",
+      "text": "*(int *)((int)request + 0xd18) = *(int *)((int)request + 0xd18) - iVar5;",
+      "type": "pointer_cast"
+    },
+    {
+      "description": "Complex pointer cast",
+      "line": 162,
       "match": "(uint *)((int)request",
       "severity": "moderate",
       "text": "*(uint *)((int)request + 0xd28) = 0xfffffffc;",
@@ -816,34 +840,18 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 159,
+      "line": 163,
       "match": "(char *)((int)request",
       "severity": "moderate",
-      "text": "_sprintf((char *)((int)request + 0xa18),\"Error requesting %s\");",
-      "type": "pointer_cast"
-    },
-    {
-      "description": "Complex pointer cast",
-      "line": 164,
-      "match": "(uint *)((int)request",
-      "severity": "moderate",
-      "text": "*(uint *)((int)request + 0xd28) = 0xfffffffc;",
-      "type": "pointer_cast"
-    },
-    {
-      "description": "Complex pointer cast",
-      "line": 165,
-      "match": "(char *)((int)request",
-      "severity": "moderate",
-      "text": "_sprintf((char *)((int)request + 0xa18),\"Error requesting %s\");",
+      "text": "_sprintf((char *)((int)request + 0xa18),\"Error requesting %s\",",
       "type": "pointer_cast"
     },
     {
       "description": "Complex pointer cast",
       "line": 169,
-      "match": "(int *)((int)request",
+      "match": "(uint *)((int)request",
       "severity": "moderate",
-      "text": "if (*(int *)((int)request + 0xd28) == 4) {",
+      "text": "*(uint *)((int)request + 0xd28) = 0xfffffffc;",
       "type": "pointer_cast"
     },
     {
@@ -851,12 +859,28 @@
       "line": 170,
       "match": "(char *)((int)request",
       "severity": "moderate",
+      "text": "_sprintf((char *)((int)request + 0xa18),\"Error requesting %s\",(int)request + 0x400);",
+      "type": "pointer_cast"
+    },
+    {
+      "description": "Complex pointer cast",
+      "line": 174,
+      "match": "(int *)((int)request",
+      "severity": "moderate",
+      "text": "if (*(int *)((int)request + 0xd28) == 4) {",
+      "type": "pointer_cast"
+    },
+    {
+      "description": "Complex pointer cast",
+      "line": 175,
+      "match": "(char *)((int)request",
+      "severity": "moderate",
       "text": "pcStack_1c = (char *)((int)request + 0x610);",
       "type": "pointer_cast"
     },
     {
       "description": "Complex pointer cast",
-      "line": 171,
+      "line": 176,
       "match": "(char *)((int)request",
       "severity": "moderate",
       "text": "pcStack_24 = (char *)((int)request + 0xa18);",
@@ -864,7 +888,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 173,
+      "line": 178,
       "match": "(char *)((int)request",
       "severity": "moderate",
       "text": "pcStack_18 = (char *)((int)request + 0x81f);",
@@ -872,7 +896,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 174,
+      "line": 179,
       "match": "(CSocket *)((int)request",
       "severity": "moderate",
       "text": "pCStack_2c = (CSocket *)((int)request + 0xd2c);",
@@ -880,7 +904,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 176,
+      "line": 181,
       "match": "(int *)((int)request",
       "severity": "moderate",
       "text": "while (*(int *)((int)request + 0xd1c) < 2) {",
@@ -888,7 +912,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 178,
+      "line": 183,
       "match": "(char *)((int)request",
       "severity": "moderate",
       "text": "pcVar8 = (char *)((int)request + 0x810);",
@@ -896,7 +920,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 201,
+      "line": 206,
       "match": "(int *)((int)request",
       "severity": "moderate",
       "text": "if (*(int *)((int)request + 0xd1c) == 0) {",
@@ -904,7 +928,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 217,
+      "line": 222,
       "match": "(uint *)((int)request",
       "severity": "moderate",
       "text": "*(uint *)((int)request + 0xd28) = 0xfffffffb;",
@@ -912,7 +936,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 221,
+      "line": 226,
       "match": "(uint *)((int)request",
       "severity": "moderate",
       "text": "*(uint *)((int)request + 0x60c) = 0xffffffff;",
@@ -920,7 +944,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 222,
+      "line": 227,
       "match": "(byte *)((int)request",
       "severity": "moderate",
       "text": "*(byte *)((int)request + 0x810) = 0;",
@@ -928,7 +952,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 223,
+      "line": 228,
       "match": "(uint *)((int)request",
       "severity": "moderate",
       "text": "*(uint *)((int)request + 0xd1c) = 1;",
@@ -936,7 +960,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 227,
+      "line": 232,
       "match": "(uint *)((int)request",
       "severity": "moderate",
       "text": "*(uint *)((int)request + 0xd28) = 0xfffffffb;",
@@ -944,7 +968,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 231,
+      "line": 236,
       "match": "(uint *)((int)request",
       "severity": "moderate",
       "text": "*(uint *)((int)request + 0xd28) = 0xfffffffb;",
@@ -952,7 +976,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 235,
+      "line": 240,
       "match": "(int *)((int)request",
       "severity": "moderate",
       "text": "if (*(int *)((int)request + 0xd1c) != 1) goto LAB_0057b2ca;",
@@ -960,7 +984,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 236,
+      "line": 241,
       "match": "(char *)((int)request",
       "severity": "moderate",
       "text": "if (*(char *)((int)request + 0x810) != '\\0') {",
@@ -968,7 +992,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 238,
+      "line": 243,
       "match": "(char *)((int)request",
       "severity": "moderate",
       "text": "((char *)((int)request + 0x810),\"Content-length:\",0xf);",
@@ -976,34 +1000,10 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 242,
+      "line": 247,
       "match": "(byte *)((int)request",
       "severity": "moderate",
       "text": "*(byte *)((int)request + 0x810) = 0;",
-      "type": "pointer_cast"
-    },
-    {
-      "description": "Complex pointer cast",
-      "line": 243,
-      "match": "(int *)((int)request",
-      "severity": "moderate",
-      "text": "iVar6 = *(int *)((int)request + 0xd28);",
-      "type": "pointer_cast"
-    },
-    {
-      "description": "Complex pointer cast",
-      "line": 246,
-      "match": "(uint *)((int)request",
-      "severity": "moderate",
-      "text": "*(uint *)((int)request + 0xd1c) = 2;",
-      "type": "pointer_cast"
-    },
-    {
-      "description": "Complex pointer cast",
-      "line": 247,
-      "match": "(uint *)((int)request",
-      "severity": "moderate",
-      "text": "*(uint *)((int)request + 0x608) = 0;",
       "type": "pointer_cast"
     },
     {
@@ -1016,7 +1016,31 @@
     },
     {
       "description": "Complex pointer cast",
+      "line": 251,
+      "match": "(uint *)((int)request",
+      "severity": "moderate",
+      "text": "*(uint *)((int)request + 0xd1c) = 2;",
+      "type": "pointer_cast"
+    },
+    {
+      "description": "Complex pointer cast",
+      "line": 252,
+      "match": "(uint *)((int)request",
+      "severity": "moderate",
+      "text": "*(uint *)((int)request + 0x608) = 0;",
+      "type": "pointer_cast"
+    },
+    {
+      "description": "Complex pointer cast",
       "line": 253,
+      "match": "(int *)((int)request",
+      "severity": "moderate",
+      "text": "iVar6 = *(int *)((int)request + 0xd28);",
+      "type": "pointer_cast"
+    },
+    {
+      "description": "Complex pointer cast",
+      "line": 258,
       "match": "(uint *)((int)request",
       "severity": "moderate",
       "text": "if ((*(uint *)((int)request + 0x60c) < 0x80000000) &&",
@@ -1024,7 +1048,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 254,
+      "line": 259,
       "match": "(uint *)((int)request",
       "severity": "moderate",
       "text": "((int)*(uint *)((int)request + 0x60c) <= *(int *)((int)request + 0x608))) {",
@@ -1032,7 +1056,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 254,
+      "line": 259,
       "match": "(int *)((int)request",
       "severity": "moderate",
       "text": "((int)*(uint *)((int)request + 0x60c) <= *(int *)((int)request + 0x608))) {",
@@ -1040,7 +1064,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 255,
+      "line": 260,
       "match": "(uint *)((int)request",
       "severity": "moderate",
       "text": "*(uint *)((int)request + 0xd28) = 5;",
@@ -1048,7 +1072,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 257,
+      "line": 262,
       "match": "(int *)((int)request",
       "severity": "moderate",
       "text": "iVar6 = *(int *)((int)request + 0xd28);",
@@ -1056,7 +1080,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 261,
+      "line": 266,
       "match": "(uint *)((int)request",
       "severity": "moderate",
       "text": "(request,(uint)(0x7fffffff < *(uint *)((int)request + 0x60c)));",
@@ -1064,7 +1088,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 263,
+      "line": 268,
       "match": "(uint *)((int)request",
       "severity": "moderate",
       "text": "*(uint *)((int)request + 0xd28) = 5;",
@@ -1072,7 +1096,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 265,
+      "line": 270,
       "match": "(int *)((int)request",
       "severity": "moderate",
       "text": "iVar6 = *(int *)((int)request + 0xd28);",
@@ -1080,7 +1104,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 269,
+      "line": 274,
       "match": "(int **)((int)request",
       "severity": "moderate",
       "text": "(**(code **)(**(int **)((int)request + 0xd24) + 4))",
@@ -1088,7 +1112,7 @@
     },
     {
       "description": "Unresolved function pointer (vtable lookup failed)",
-      "line": 269,
+      "line": 274,
       "match": "code *",
       "severity": "moderate",
       "text": "(**(code **)(**(int **)((int)request + 0xd24) + 4))",
@@ -1096,7 +1120,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 270,
+      "line": 275,
       "match": "(int **)((int)request",
       "severity": "moderate",
       "text": "(*(int **)((int)request + 0xd24),uVar7 & 0xff);",
@@ -1104,7 +1128,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 271,
+      "line": 276,
       "match": "(int *)((int)request",
       "severity": "moderate",
       "text": "*(int *)((int)request + 0x608) = *(int *)((int)request + 0x608) + 1;",
@@ -1112,7 +1136,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 271,
+      "line": 276,
       "match": "(int *)((int)request",
       "severity": "moderate",
       "text": "*(int *)((int)request + 0x608) = *(int *)((int)request + 0x608) + 1;",
@@ -1120,7 +1144,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 274,
+      "line": 279,
       "match": "(int *)((int)request",
       "severity": "moderate",
       "text": "iVar6 = *(int *)((int)request + 0xd28);",
@@ -1128,7 +1152,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 280,
+      "line": 285,
       "match": "(uint *)((int)request",
       "severity": "moderate",
       "text": "switch(*(uint *)((int)request + 0xd28)) {",
@@ -1136,26 +1160,10 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 283,
+      "line": 288,
       "match": "(int *)((int)request",
       "severity": "moderate",
       "text": "return *(int *)((int)request + 0xd28);",
-      "type": "pointer_cast"
-    },
-    {
-      "description": "Complex pointer cast",
-      "line": 286,
-      "match": "(int *)((int)request",
-      "severity": "moderate",
-      "text": "return *(int *)((int)request + 0xd28);",
-      "type": "pointer_cast"
-    },
-    {
-      "description": "Complex pointer cast",
-      "line": 289,
-      "match": "(SNetworkAddr *)((int)request",
-      "severity": "moderate",
-      "text": "((SNetworkAddr *)((int)request + 0x600),acStack_50);",
       "type": "pointer_cast"
     },
     {
@@ -1169,6 +1177,14 @@
     {
       "description": "Complex pointer cast",
       "line": 294,
+      "match": "(SNetworkAddr *)((int)request",
+      "severity": "moderate",
+      "text": "((SNetworkAddr *)((int)request + 0x600),acStack_50);",
+      "type": "pointer_cast"
+    },
+    {
+      "description": "Complex pointer cast",
+      "line": 296,
       "match": "(int *)((int)request",
       "severity": "moderate",
       "text": "return *(int *)((int)request + 0xd28);",
@@ -1176,26 +1192,10 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 297,
+      "line": 299,
       "match": "(int *)((int)request",
       "severity": "moderate",
-      "text": "if (0 < *(int *)((int)request + 0x60c)) {",
-      "type": "pointer_cast"
-    },
-    {
-      "description": "Complex pointer cast",
-      "line": 298,
-      "match": "(int *)((int)request",
-      "severity": "moderate",
-      "text": "iVar6 = (*(int *)((int)request + 0x608) * 100) / *(int *)((int)request + 0x60c);",
-      "type": "pointer_cast"
-    },
-    {
-      "description": "Complex pointer cast",
-      "line": 298,
-      "match": "(int *)((int)request",
-      "severity": "moderate",
-      "text": "iVar6 = (*(int *)((int)request + 0x608) * 100) / *(int *)((int)request + 0x60c);",
+      "text": "return *(int *)((int)request + 0xd28);",
       "type": "pointer_cast"
     },
     {
@@ -1203,12 +1203,28 @@
       "line": 302,
       "match": "(int *)((int)request",
       "severity": "moderate",
-      "text": "return *(int *)((int)request + 0xd28);",
+      "text": "if (0 < *(int *)((int)request + 0x60c)) {",
       "type": "pointer_cast"
     },
     {
       "description": "Complex pointer cast",
-      "line": 305,
+      "line": 303,
+      "match": "(int *)((int)request",
+      "severity": "moderate",
+      "text": "iVar6 = (*(int *)((int)request + 0x608) * 100) / *(int *)((int)request + 0x60c);",
+      "type": "pointer_cast"
+    },
+    {
+      "description": "Complex pointer cast",
+      "line": 303,
+      "match": "(int *)((int)request",
+      "severity": "moderate",
+      "text": "iVar6 = (*(int *)((int)request + 0x608) * 100) / *(int *)((int)request + 0x60c);",
+      "type": "pointer_cast"
+    },
+    {
+      "description": "Complex pointer cast",
+      "line": 307,
       "match": "(int *)((int)request",
       "severity": "moderate",
       "text": "return *(int *)((int)request + 0xd28);",
@@ -1217,6 +1233,14 @@
     {
       "description": "Complex pointer cast",
       "line": 310,
+      "match": "(int *)((int)request",
+      "severity": "moderate",
+      "text": "return *(int *)((int)request + 0xd28);",
+      "type": "pointer_cast"
+    },
+    {
+      "description": "Complex pointer cast",
+      "line": 315,
       "match": "(CSocket *)((int)request",
       "severity": "moderate",
       "text": "support_trisock_cpp_CSocket_closeSocket_FUN_00579360((CSocket *)((int)request + 0xd2c));",
@@ -1224,7 +1248,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 311,
+      "line": 316,
       "match": "(char *)((int)request",
       "severity": "moderate",
       "text": "pcVar8 = (char *)((int)request + 0xa18);",
@@ -1232,7 +1256,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 322,
+      "line": 327,
       "match": "(int *)((int)request",
       "severity": "moderate",
       "text": "return *(int *)((int)request + 0xd28);",
@@ -1248,7 +1272,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 205,
+      "line": 210,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -1256,7 +1280,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 313,
+      "line": 318,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -1264,7 +1288,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 110,
+      "line": 114,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -1272,7 +1296,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 179,
+      "line": 184,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",

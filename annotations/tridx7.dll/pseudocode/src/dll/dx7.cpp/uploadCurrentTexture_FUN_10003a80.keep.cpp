@@ -3,11 +3,11 @@
 // MANUAL RECONSTRUCTION
 // Address Range: [[10003a80, 10003ab3] [10003abd, 10003b71] [10003b75, 10003bb6] [10003bba, 10003c93]]
 // Convention: __cdecl
-// Signature: void __cdecl dll_dx7_cpp_uploadCurrentTexture_FUN_10003a80(void)
+// Signature: void __cdecl dll_dx7_cpp_uploadCurrentTexture_FUN_10003a80(int texture_index)
 
 #include "nocturne.h"
 
-void __cdecl dll_dx7_cpp_uploadCurrentTexture_FUN_10003a80(void)
+void __cdecl dll_dx7_cpp_uploadCurrentTexture_FUN_10003a80(int texture_index)
 
 {
   IDirectDrawSurface *pIVar1;

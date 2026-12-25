@@ -35,7 +35,7 @@ void __cdecl shape_edittool_cpp_CStrList_populateFromFileSearch_FUN_00499ed0(CSt
     } while (cVar1 != '\0');
   }
   else {
-    _sprintf(local_310,"%s\\%s");
+    _sprintf(local_310,"%s\\%s",directory_path,file_pattern);
   }
   if (g_CDemonPodPtr != (CDemonPod *)0x0) {
     engine_pod_cpp_CPod_initSearch_FUN_0053cb00(&g_CDemonPodPtr->base,local_310,&local_844);

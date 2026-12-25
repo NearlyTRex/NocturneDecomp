@@ -10,29 +10,32 @@ void __cdecl core_stranger_cpp_CStranger_handleActionButton_FUN_0056e4d0(CStrang
 
 {
   CDeformableModelInstance *pCVar1;
-  int iVar2;
-  float fVar3;
+  CDoor *pCVar2;
+  int iVar3;
   float fVar4;
+  float fVar5;
   
   if (((((this_ptr->base).player_input.action_state.fire != 0) && (this_ptr->action_pending == 0))
-      && (iVar2 = core_stranger_cpp_CStranger_tryThrowDynamite_FUN_0056e7c0(this_ptr), iVar2 == 0))
+      && (iVar3 = core_stranger_cpp_CStranger_tryThrowDynamite_FUN_0056e7c0(this_ptr), iVar3 == 0))
      && (this_ptr->guns_drawn == 0)) {
     pCVar1 = &(this_ptr->base).base.model;
-    fVar3 = core_motion_cpp_CMotionController_getStateBlendWeight_FUN_005038a0(&pCVar1->base,0);
-    fVar4 = core_motion_cpp_CMotionController_getStateBlendWeight_FUN_005038a0(&pCVar1->base,1);
-    if ((float)0.99990000000000001 < fVar4 + fVar3) {
-      iVar2 = core_hero_cpp_CHero_tryOpenNearbyDoor_FUN_004cf030(&this_ptr->base,0);
-      switch(iVar2) {
+    fVar4 = core_motion_cpp_CMotionController_getStateBlendWeight_FUN_005038a0(&pCVar1->base,0);
+    fVar5 = core_motion_cpp_CMotionController_getStateBlendWeight_FUN_005038a0(&pCVar1->base,1);
+    if ((float)0.99990000000000001 < fVar5 + fVar4) {
+      iVar3 = core_hero_cpp_CHero_tryOpenNearbyDoor_FUN_004cf030(&this_ptr->base,0);
+      switch(iVar3) {
       case 0:
-        if ((this_ptr->base).door_to_open != (CDoor *)0x0) {
+        pCVar2 = (this_ptr->base).door_to_open;
+        if (pCVar2 != (CDoor *)0x0) {
           shape_edittool_cpp_CEditorTools_showError_FUN_0047be40
-                    (g_CEditorToolsPtr,"eDoorMoveNone returned by checkDoorOpen, but doorToOpen = %s");
+                    (g_CEditorToolsPtr,"eDoorMoveNone returned by checkDoorOpen, but doorToOpen = %s",pCVar2);
         }
         break;
       case 1:
-        if ((this_ptr->base).door_to_open != (CDoor *)0x0) {
+        pCVar2 = (this_ptr->base).door_to_open;
+        if (pCVar2 != (CDoor *)0x0) {
           shape_edittool_cpp_CEditorTools_showError_FUN_0047be40
-                    (g_CEditorToolsPtr,"eDoorMoveNone returned by checkDoorOpen, but doorToOpen = %s");
+                    (g_CEditorToolsPtr,"eDoorMoveNone returned by checkDoorOpen, but doorToOpen = %s",pCVar2);
           (this_ptr->base).player_input.action_state.fire = 0;
           return;
         }
@@ -61,56 +64,56 @@ void __cdecl core_stranger_cpp_CStranger_handleActionButton_FUN_0056e4d0(CStrang
         return;
       }
     }
-    iVar2 = core_stranger_cpp_CStranger_tryPlaceObject_FUN_0056acd0(this_ptr);
-    if (iVar2 != 0) {
+    iVar3 = core_stranger_cpp_CStranger_tryPlaceObject_FUN_0056acd0(this_ptr);
+    if (iVar3 != 0) {
       (this_ptr->base).player_input.action_state.fire = 0;
       return;
     }
-    iVar2 = core_stranger_cpp_CStranger_tryPickupObject_FUN_00569620(this_ptr,"!CBodyPart");
-    if (iVar2 != 0) {
+    iVar3 = core_stranger_cpp_CStranger_tryPickupObject_FUN_00569620(this_ptr,"!CBodyPart");
+    if (iVar3 != 0) {
       (this_ptr->base).player_input.action_state.fire = 0;
       return;
     }
-    iVar2 = core_hero_cpp_CHero_tryInteract_FUN_004cec50(&this_ptr->base);
-    if (iVar2 == 0) {
-      iVar2 = core_hero_cpp_CHero_tryTalkToNearbyCharacter_FUN_004cee90(&this_ptr->base);
-      if (iVar2 != 0) {
+    iVar3 = core_hero_cpp_CHero_tryInteract_FUN_004cec50(&this_ptr->base);
+    if (iVar3 == 0) {
+      iVar3 = core_hero_cpp_CHero_tryTalkToNearbyCharacter_FUN_004cee90(&this_ptr->base);
+      if (iVar3 != 0) {
         (this_ptr->base).player_input.action_state.fire = 0;
         return;
       }
-      iVar2 = core_hero_cpp_CHero_tryPushNearbyBox_FUN_004cf4e0(&this_ptr->base);
+      iVar3 = core_hero_cpp_CHero_tryPushNearbyBox_FUN_004cf4e0(&this_ptr->base);
       pCVar1 = &(this_ptr->base).base.model;
-      if (iVar2 != 0) {
+      if (iVar3 != 0) {
         core_motion_cpp_CMotionController_setDesiredState_FUN_00503620(&pCVar1->base,6,1);
         return;
       }
       if (((this_ptr->base).base.carry_hands[1].carry_actor == (CDemonActor *)0x0) &&
-         (fVar3 = core_charactr_cpp_CCharacter_getLayerActionBlendWeight_FUN_0042a5a0
-                            ((CCharacter *)this_ptr,0), (float)0.98999999999999999 < fVar3)) {
-        iVar2 = core_hero_cpp_CHero_tryPullLever_FUN_004cf2b0(&this_ptr->base);
-        if (iVar2 != 0) {
+         (fVar4 = core_charactr_cpp_CCharacter_getLayerActionBlendWeight_FUN_0042a5a0
+                            ((CCharacter *)this_ptr,0), (float)0.98999999999999999 < fVar4)) {
+        iVar3 = core_hero_cpp_CHero_tryPullLever_FUN_004cf2b0(&this_ptr->base);
+        if (iVar3 != 0) {
           (this_ptr->base).player_input.action_state.fire = 0;
           core_motion_cpp_CMotionController_setDesiredState_FUN_00503620(&pCVar1->base,0x1f,1);
           return;
         }
-        iVar2 = core_stranger_cpp_CStranger_tryClimbLadder_FUN_0056a240(this_ptr);
-        if (iVar2 != 0) {
+        iVar3 = core_stranger_cpp_CStranger_tryClimbLadder_FUN_0056a240(this_ptr);
+        if (iVar3 != 0) {
           (this_ptr->base).player_input.action_state.fire = 0;
           return;
         }
-        iVar2 = core_stranger_cpp_CStranger_tryDescendLadder_FUN_0056a780(this_ptr);
-        if (iVar2 != 0) {
+        iVar3 = core_stranger_cpp_CStranger_tryDescendLadder_FUN_0056a780(this_ptr);
+        if (iVar3 != 0) {
           (this_ptr->base).player_input.action_state.fire = 0;
           return;
         }
-        iVar2 = core_hero_cpp_CHero_tryApproachNearbyActor_FUN_004cf890(&this_ptr->base);
-        if (iVar2 != 0) {
+        iVar3 = core_hero_cpp_CHero_tryApproachNearbyActor_FUN_004cf890(&this_ptr->base);
+        if (iVar3 != 0) {
           (this_ptr->base).player_input.action_state.fire = 0;
           return;
         }
-        iVar2 = core_stranger_cpp_CStranger_tryPickupObject_FUN_00569620
+        iVar3 = core_stranger_cpp_CStranger_tryPickupObject_FUN_00569620
                           (this_ptr,"CBodyPart");
-        if (iVar2 != 0) {
+        if (iVar3 != 0) {
           (this_ptr->base).player_input.action_state.fire = 0;
           return;
         }

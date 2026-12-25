@@ -116,6 +116,6 @@ void __cdecl core_manpuz_cpp_CMansionPuzzleCircle_renderGem_FUN_00505060(CMansio
               (g_CDemonRenderer_PTR_00612560,1);
     engine_drender_cpp_CDemonRenderer_setBlendMode_FUN_00483dd0(g_CDemonRenderer_PTR_00612560,0);
   }
-  engine_drender_cpp_pop_FUN_004839a0();
+  engine_drender_cpp_CDemonRenderer_matrixPop_FUN_004839a0(g_CDemonRenderer_PTR_00612560);
   return;
 }

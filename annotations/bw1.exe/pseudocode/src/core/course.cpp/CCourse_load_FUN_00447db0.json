@@ -2,15 +2,17 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 142,
-    "complexity_score": 37,
+    "complexity_score": 59,
     "cross_reference_count": 5,
     "function_call_count": 7,
     "global_count": 9,
-    "max_suspect_severity": "clean",
-    "pseudocode_lines": 37,
-    "suspect_count": 0,
-    "suspect_types": [],
-    "total_lines": 179
+    "max_suspect_severity": "moderate",
+    "pseudocode_lines": 44,
+    "suspect_count": 1,
+    "suspect_types": [
+      "pointer_cast"
+    ],
+    "total_lines": 186
   },
   "cross_references": [
     {
@@ -69,7 +71,7 @@
     },
     {
       "addr": "005030e0",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "core_main.c_displayErrorAndQuit_FUN_005030e0"
     },
     {
@@ -84,7 +86,7 @@
     },
     {
       "addr": "005c04b0",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "crt_stdio.c_fscanf_FUN_005c04b0"
     },
     {
@@ -298,5 +300,14 @@
       }
     ]
   },
-  "suspects": []
+  "suspects": [
+    {
+      "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
+      "line": 38,
+      "match": "(int)&NAME used in byte-offset arithmetic",
+      "severity": "moderate",
+      "text": "iVar2 = (int)&(this_ptr->frames->pos).x + iVar3;",
+      "type": "pointer_cast"
+    }
+  ]
 }

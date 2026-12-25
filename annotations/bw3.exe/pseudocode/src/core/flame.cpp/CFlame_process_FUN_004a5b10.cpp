@@ -83,7 +83,8 @@ void __cdecl core_flame_cpp_CFlame_process_FUN_004a5b10(CFlame *this_ptr,float d
                         (g_CSound_PTR_006045f8,this_ptr->sfx_handle);
       if (iVar2 == 0) {
         local_14 = core_actor_cpp_getRandomFloatFromRange_FUN_0040ce40(0.95,1.05);
-        _sprintf(local_110,"env-torch.wav * %f");
+        _sprintf(local_110,"env-torch.wav * %f",SUB84(__BITCAST_UINT64((double)local_14),0),
+                   (int)((ulonglong)(double)local_14 >> 0x20));
         sound_sndmain_cpp_pushSfxOptions_FUN_00555fd0();
         iVar2 = 2;
         local_14 = core_actor_cpp_getRandomFloatFromRange_FUN_0040ce40(0.0,1.0);

@@ -20,20 +20,20 @@ void __cdecl cockpit_ckptutil_c_loadEdgeListFile_FUN_0042dec0(char *filename,SEd
   
   p_Stack_14 = engine_dosio_cpp_getFile_FUN_00460c70("art",filename,"rb");
   if (p_Stack_14 == (_FILE *)0x0) {
-    _sprintf(&stack0xffffff98,"Unable to open edge list file (%s).");
+    _sprintf(&stack0xffffff98,"Unable to open edge list file (%s).",filename);
     g_CurrentFilename = "..\\cockpit\\ckptutil.c";
     g_CurrentLineNumber = 1204;
     core_main_c_displayErrorAndQuit_FUN_004e4500(&stack0xffffff98);
   }
   SVar1 = _fread(&iStack_18,4,1,p_Stack_14);
   if (SVar1 != 1) {
-    _sprintf(&stack0xffffff98,"Unable to read number of edge lists (%s).");
+    _sprintf(&stack0xffffff98,"Unable to read number of edge lists (%s).",filename);
     g_CurrentFilename = "..\\cockpit\\ckptutil.c";
     g_CurrentLineNumber = 1213;
     core_main_c_displayErrorAndQuit_FUN_004e4500(&stack0xffffff98);
   }
   if (iStack_18 != expected_count) {
-    _sprintf(&stack0xffffff98,"Invalid number of edge lists in file (%s).");
+    _sprintf(&stack0xffffff98,"Invalid number of edge lists in file (%s).",filename);
     g_CurrentLineNumber = 1222;
     g_CurrentFilename = "..\\cockpit\\ckptutil.c";
     core_main_c_displayErrorAndQuit_FUN_004e4500(&stack0xffffff98);
@@ -44,7 +44,7 @@ void __cdecl cockpit_ckptutil_c_loadEdgeListFile_FUN_0042dec0(char *filename,SEd
     do {
       SVar1 = _fread(buffer,4,1,p_Stack_14);
       if (SVar1 != 1) {
-        _sprintf(&stack0xffffff98,"Unable to read number of edges (%s).");
+        _sprintf(&stack0xffffff98,"Unable to read number of edges (%s).",filename);
         g_CurrentFilename = "..\\cockpit\\ckptutil.c";
         g_CurrentLineNumber = 1233;
         core_main_c_displayErrorAndQuit_FUN_004e4500(&stack0xffffff98);
@@ -64,7 +64,7 @@ void __cdecl cockpit_ckptutil_c_loadEdgeListFile_FUN_0042dec0(char *filename,SEd
         }
         SVar1 = _fread(edge_lists->edge_data,size,1,p_Stack_14);
         if (SVar1 != 1) {
-          _sprintf(&stack0xffffff98,"Unable to read edge list (%s).");
+          _sprintf(&stack0xffffff98,"Unable to read edge list (%s).",filename);
           g_CurrentFilename = "..\\cockpit\\ckptutil.c";
           g_CurrentLineNumber = 1262;
           core_main_c_displayErrorAndQuit_FUN_004e4500(&stack0xffffff98);

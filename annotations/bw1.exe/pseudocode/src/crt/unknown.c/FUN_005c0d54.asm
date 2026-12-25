@@ -1,7 +1,7 @@
 ; *****************************************************************************
 ;                               FUNCTION
 ; *****************************************************************************
-; undefined4 crt_unknown_c_FUN_005c0d54(undefined4 param_1,undefined4 param_2)
+; int crt_unknown_c_FUN_005c0d54(_FILE *param_1,int param_2)
 ;
 ;
 ; XREF[2]:
@@ -23,7 +23,7 @@ section .text
     MOV EBX,dword ptr [ESP + 0xc]       ; 005c0d5a
     PUSH EBX                            ; 005c0d5e
     CALL crt_stdio.c_fclose_FUN_005c0e40 ; 005c0d5f
-        ;   XREF to: 005c0e40 (UNCONDITIONAL_CALL)  ; undefined crt_stdio.c_fclose_FUN_005c0e40()
+        ;   XREF to: 005c0e40 (UNCONDITIONAL_CALL)  ; int crt_stdio.c_fclose_FUN_005c0e40(_FILE * file_handle, int force_close_flag)
     ADD ESP,0x8                         ; 005c0d64
     MOV ECX,dword ptr [ESP + 0x8]       ; 005c0d67
     PUSH ECX                            ; 005c0d6b

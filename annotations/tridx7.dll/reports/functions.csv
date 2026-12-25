@@ -15,7 +15,7 @@ dll_dx7.cpp_fatalError_FUN_10002340,10002340,dll/dx7.cpp,7,1,warning_noreturn,22
 dll_dx7.cpp_releaseDirectXResources_FUN_10002370,10002370,dll/dx7.cpp,45,0,,45
 dll_dx7.cpp_APIDLLkill_FUN_10002460,10002460,dll/dx7.cpp,14,0,,14
 dll_dx7.cpp_APIDLLtoggle_FUN_100024b0,100024b0,dll/dx7.cpp,12,0,,12
-dll_dx7.cpp_APIDLLsetVideoMode_FUN_10002500,10002500,dll/dx7.cpp,299,0,,299
+dll_dx7.cpp_APIDLLsetVideoMode_FUN_10002500,10002500,dll/dx7.cpp,301,0,,301
 dll_dx7.cpp_readIniInt_FUN_10002b20,10002b20,dll/dx7.cpp,7,0,,7
 dll_dx7.cpp_enumZBufferFormatCallback_FUN_10002b50,10002b50,dll/dx7.cpp,23,0,,23
 dll_dx7.cpp_APIDLLsetVideoMode2_FUN_10002bb0,10002bb0,dll/dx7.cpp,10,0,,10
@@ -84,7 +84,7 @@ crt_fpu.c__fpmath_FUN_10005580,10005580,crt/fpu.c,8,1,warning_overlapping_global
 crt_fpu.c_FUN_100055a0,100055a0,crt/fpu.c,4,0,,4
 crt_fpu.c__install_fp_handlers_FUN_100055b0,100055b0,crt/fpu.c,10,0,,10
 crt_startup.c__chkstk_FUN_10005600,10005600,crt/startup.c,13,7,register_param|stack_ref|warning_spacebase,98
-crt_stdio.c__sprintf_FUN_10005630,10005630,crt/stdio.c,17,2,param_count_too_few|stack_ref,47
+crt_stdio.c__sprintf_FUN_10005630,10005630,crt/stdio.c,17,1,stack_ref,32
 crt_startup.c___CRTDLL_INIT_FUN_100056a0,100056a0,crt/startup.c,63,19,undefined_data|warning_overlapping_globals,263
 crt_startup.c__DllMainCRTStartup_FUN_100057f0,100057f0,crt/startup.c,51,11,undefined_data|unresolved_funcptr,171
 crt_startup.c__amsg_exit_FUN_100058c0,100058c0,crt/startup.c,9,4,undefined_data|unresolved_funcptr,59
@@ -122,12 +122,12 @@ crt_stdio.c__forcdecpt_FUN_10006ef0,10006ef0,crt/stdio.c,30,2,undefined_data,55
 crt_stdio.c__cropzeros_FUN_10006f60,10006f60,crt/stdio.c,35,3,preinc_loop_idiom|undefined_data,75
 crt_stdio.c__positive_FUN_10006fc0,10006fc0,crt/stdio.c,4,0,,4
 crt_stdio.c__fassign_FUN_10006fe0,10006fe0,crt/stdio.c,14,3,pointer_cast|unknown_field,54
-crt_stdio.c__cftoe_FUN_10007030,10007030,crt/stdio.c,12,4,pointer_truncation|unaffected_reg,62
+crt_stdio.c__cftoe_FUN_10007030,10007030,crt/stdio.c,11,2,unaffected_reg,36
 crt_stdio.c__cftoe2_FUN_100070b0,100070b0,crt/stdio.c,42,2,builtin_function|undefined_data,72
-crt_stdio.c__cftof_FUN_100071a0,100071a0,crt/stdio.c,11,4,pointer_truncation|unaffected_reg,61
+crt_stdio.c__cftof_FUN_100071a0,100071a0,crt/stdio.c,10,2,unaffected_reg,35
 crt_stdio.c__cftof2_FUN_10007210,10007210,crt/stdio.c,58,4,builtin_function|undefined_data|unrolled_memcpy|unrolled_memset,118
-crt_stdio.c__cftog_FUN_100072d0,100072d0,crt/stdio.c,28,4,pointer_truncation|unaffected_reg,78
-crt_stdio.c__cfltcvt_FUN_10007380,10007380,crt/stdio.c,14,0,,14
+crt_stdio.c__cftog_FUN_100072d0,100072d0,crt/stdio.c,27,2,unaffected_reg,52
+crt_stdio.c__cfltcvt_FUN_10007380,10007380,crt/stdio.c,13,0,,13
 crt_stdio.c__shift_FUN_100073f0,100073f0,crt/stdio.c,18,1,unrolled_strlen,33
 crt_stdio.c__flsbuf_FUN_10007420,10007420,crt/stdio.c,67,8,pointer_cast|pointer_truncation|undefined_data,162
 crt_startup.c__cinit_FUN_10007570,10007570,crt/startup.c,10,7,extra_output|undefined_data|unresolved_funcptr,95
@@ -137,10 +137,10 @@ crt_startup.c_doexit_FUN_10007600,10007600,crt/startup.c,34,16,undefined_data|un
 crt_startup.c__lockexit_FUN_100076c0,100076c0,crt/startup.c,5,0,,5
 crt_startup.c__unlockexit_FUN_100076d0,100076d0,crt/startup.c,5,0,,5
 crt_startup.c__initterm_FUN_100076e0,100076e0,crt/startup.c,9,3,unresolved_funcptr,44
-crt_thread.c__mtinit_FUN_10007700,10007700,crt/thread.c,24,5,unaffected_reg|undefined_data,84
+crt_thread.c__mtinit_FUN_10007700,10007700,crt/thread.c,23,3,undefined_data,58
 crt_thread.c__mtterm_FUN_10007760,10007760,crt/thread.c,9,3,undefined_data,44
-crt_thread.c__initptd_FUN_10007790,10007790,crt/thread.c,6,2,param_count_too_many|undefined_data,36
-crt_thread.c__getptd_FUN_100077b0,100077b0,crt/thread.c,27,4,unaffected_reg|undefined_data,77
+crt_thread.c__initptd_FUN_10007790,10007790,crt/thread.c,6,1,undefined_data,21
+crt_thread.c__getptd_FUN_100077b0,100077b0,crt/thread.c,26,2,undefined_data,51
 crt_thread.c__freeptd_FUN_10007820,10007820,crt/thread.c,29,3,undefined_data,64
 crt_heap.c__heap_init_FUN_100078f0,100078f0,crt/heap.c,5,2,undefined_data,30
 crt_heap.c__heap_term_FUN_10007910,10007910,crt/heap.c,5,1,undefined_data,20
@@ -150,7 +150,7 @@ crt_env.c__setenvp_FUN_10007b60,10007b60,crt/env.c,89,14,extra_output|undefined_
 crt_startup.c__setargv_FUN_10007c40,10007c40,crt/startup.c,23,7,alloc_magic_size|undefined_data|warning_overlapping_globals,108
 crt_stdlib.c_parse_cmdline_FUN_10007ce0,10007ce0,crt/stdlib.c,151,12,pointer_cast|pointer_truncation|undefined_data,286
 crt_locale.c__setmbcp_FUN_10007eb0,10007eb0,crt/locale.c,116,35,pointer_cast|pointer_truncation|undefined_data|unrolled_memcpy|unrolled_memset,491
-crt_locale.c_getSystemCP_FUN_100080e0,100080e0,crt/locale.c,26,15,param_count_too_few|stack_param|undefined_data|warning_indirect_jump|warning_jumptable,201
+crt_locale.c_getSystemCP_FUN_100080e0,100080e0,crt/locale.c,25,8,undefined_data|warning_indirect_jump|warning_jumptable,120
 crt_locale.c__CPtoLCID_FUN_10008130,10008130,crt/locale.c,15,0,,15
 crt_locale.c_setSBCS_FUN_10008190,10008190,crt/locale.c,17,7,undefined_data|unrolled_memset,97
 crt_locale.c__initmbctable_FUN_100081d0,100081d0,crt/locale.c,5,0,,5
@@ -193,7 +193,7 @@ crt_fpu.c__abstract_cw_FUN_10009930,10009930,crt/fpu.c,44,0,,44
 crt_fpu.c__hw_cw_FUN_100099e0,100099e0,crt/fpu.c,45,4,fnstsw_flag_artifact|register_param,95
 crt_fpu.c__statusfp_FUN_10009a70,10009a70,crt/fpu.c,25,7,stack_param,100
 crt_fpu.c__fptrap_FUN_10009ab0,10009ab0,crt/fpu.c,5,0,,5
-crt_ctype.c__isctype_FUN_10009ac0,10009ac0,crt/ctype.c,31,12,concat_reconstruction|nonstandard_int|pointer_cast|pointer_truncation|unaffected_reg|unknown_field,181
+crt_ctype.c__isctype_FUN_10009ac0,10009ac0,crt/ctype.c,29,9,concat_reconstruction|nonstandard_int|pointer_cast|pointer_truncation|unknown_field,144
 crt_ctype.c__tolower_FUN_10009b70,10009b70,crt/ctype.c,25,6,undefined_data,90
 crt_ctype.c__tolower_lk_FUN_10009be0,10009be0,crt/ctype.c,46,3,undefined_data,81
 crt_math.c__ZeroTail_FUN_10009cd0,10009cd0,crt/math.c,24,0,,24
@@ -210,7 +210,7 @@ crt_math.c___ld12told_FUN_1000a170,1000a170,crt/math.c,23,1,pointer_truncation,3
 crt_math.c__atodbl_FUN_1000a200,1000a200,crt/math.c,9,0,,9
 crt_math.c__atoldbl_FUN_1000a240,1000a240,crt/math.c,9,0,,9
 crt_math.c__atoflt_FUN_1000a280,1000a280,crt/math.c,9,0,,9
-crt_stdio.c__fptostr_FUN_1000a2c0,1000a2c0,crt/stdio.c,67,4,param_count_too_many|unrolled_memcpy,117
+crt_stdio.c__fptostr_FUN_1000a2c0,1000a2c0,crt/stdio.c,67,3,unrolled_memcpy,102
 crt_stdio.c__fltout2_FUN_1000a350,1000a350,crt/stdio.c,47,4,unrolled_memcpy|unrolled_strlen,97
 crt_math.c__dtold_FUN_1000a3e0,1000a3e0,crt/math.c,41,1,pointer_cast,56
 crt_string.c_memcpy_FUN_1000a4a0,1000a4a0,crt/string.c,129,41,pointer_cast|pointer_truncation|register_param|unrolled_memcpy,559
@@ -229,7 +229,7 @@ crt_stdio.c___endstdio_FUN_1000ab70,1000ab70,crt/stdio.c,28,6,undefined_data,93
 crt_locale.c_setlocale_FUN_1000ac10,1000ac10,crt/locale.c,146,20,pointer_cast|pointer_truncation|undefined_data|unrolled_strlen,366
 crt_locale.c_setlocale_set_cat_FUN_1000aee0,1000aee0,crt/locale.c,84,23,undefined_data|unknown_field|unresolved_funcptr|unrolled_memcpy|unrolled_strlen,339
 crt_locale.c_setlocale_get_all_FUN_1000b060,1000b060,crt/locale.c,93,16,pointer_cast|pointer_truncation|undefined_data|unrolled_memcpy|unrolled_strlen,278
-crt_locale.c__expandlocale_FUN_1000b150,1000b150,crt/locale.c,145,24,param_count_too_few|undefined_data|unknown_field|unrolled_memcpy|unrolled_strlen,410
+crt_locale.c__expandlocale_FUN_1000b150,1000b150,crt/locale.c,145,23,undefined_data|unknown_field|unrolled_memcpy|unrolled_strlen,395
 crt_locale.c__lc_lctostr_FUN_1000b330,1000b330,crt/locale.c,54,4,stack_ref|unrolled_memcpy,104
 crt_locale.c__lc_strtolc_FUN_1000b380,1000b380,crt/locale.c,73,4,unrolled_memcpy|unrolled_memset,123
 crt_locale.c__setlocale_catcopy_FUN_1000b480,1000b480,crt/locale.c,38,5,undefined_data|unrolled_memcpy,98
@@ -243,8 +243,8 @@ crt_signal.c_raise_FUN_1000bbc0,1000bbc0,crt/signal.c,102,12,undefined_data|unre
 crt_signal.c_siglookup_FUN_1000bda0,1000bda0,crt/signal.c,10,1,pointer_truncation,25
 crt_thread.c___pxcptinfoptrs_FUN_1000bdf0,1000bdf0,crt/thread.c,6,0,,6
 crt_locale.c___crtGetStringTypeW_FUN_1000be00,1000be00,crt/locale.c,65,9,register_param|undefined_data,165
-crt_locale.c__crtGetStringTypeA_FUN_1000bfc0,1000bfc0,crt/locale.c,50,6,param_count_too_many|undefined_data,120
-crt_locale.c___crtLCMapStringA_v2_FUN_1000c0f0,1000c0f0,crt/locale.c,76,8,param_count_too_many|undefined_data,166
+crt_locale.c__crtGetStringTypeA_FUN_1000bfc0,1000bfc0,crt/locale.c,48,5,undefined_data,103
+crt_locale.c___crtLCMapStringA_v2_FUN_1000c0f0,1000c0f0,crt/locale.c,76,7,undefined_data,151
 crt_string.c_wcsnlen_FUN_1000c300,1000c300,crt/string.c,17,1,pointer_truncation,32
 crt_locale.c___crtLCMapStringA_FUN_1000c340,1000c340,crt/locale.c,77,7,undefined_data,152
 crt_string.c__strncnt_FUN_1000c570,1000c570,crt/string.c,17,1,pointer_truncation,32
@@ -301,7 +301,7 @@ crt_time.c__isindst_FUN_10010330,10010330,crt/time.c,8,0,,8
 crt_time.c__isindst_lk_FUN_10010360,10010360,crt/time.c,100,41,undefined_data,515
 crt_time.c_cvtdate_FUN_100105c0,100105c0,crt/time.c,59,20,undefined_data|warning_overlapping_globals,269
 crt_ctype.c_towupper_FUN_10010750,10010750,crt/ctype.c,25,6,undefined_data,90
-crt_ctype.c__towupper_FUN_100107d0,100107d0,crt/ctype.c,27,7,stack_param|stack_ref|undefined_data,112
+crt_ctype.c__towupper_FUN_100107d0,100107d0,crt/ctype.c,27,3,stack_param|undefined_data,67
 crt_ctype.c_iswctype_FUN_10010870,10010870,crt/ctype.c,19,2,stack_param|undefined_data,49
 crt_ctype.c_is_wctype_FUN_100108f0,100108f0,crt/ctype.c,6,0,,6
 crt_stdlib.c_wcstombs_FUN_10010910,10010910,crt/stdlib.c,19,5,undefined_data,74

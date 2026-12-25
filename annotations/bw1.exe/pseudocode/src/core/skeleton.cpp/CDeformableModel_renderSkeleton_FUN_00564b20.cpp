@@ -13,16 +13,15 @@ void __cdecl core_skeleton_cpp_CDeformableModel_renderSkeleton_FUN_00564b20(CDef
   SRenderVertex vertex2;
   int iVar2;
   int iVar3;
+  int unaff_EBX;
   int iVar4;
   CSkeleton *pCVar5;
-  int unaff_ESI;
   SRenderVertex *pSVar6;
   uint *puVar7;
   int *piVar8;
   uint *puVar9;
   byte bVar10;
-  CDemonRenderer *apCStackY_105c [9];
-  float afStackY_1038 [985];
+  float afStackY_105c [994];
   SRenderVertex in_stack_ffffff2c;
   byte auVar11 [24];
   byte in_stack_ffffff5c [32];
@@ -32,9 +31,8 @@ void __cdecl core_skeleton_cpp_CDeformableModel_renderSkeleton_FUN_00564b20(CDef
   SProjectedVertex *output;
   CVector3f *euler_angles;
   CVector3f *translation;
-  CVector3f *in_stack_ffffff8c;
-  uint uStack_70;
-  CDemonRenderer *pCStack_6c;
+  float fStack_74;
+  float fStack_70;
   CVector3f CStack_68;
   CVector3f CStack_5c;
   float fStack_50;
@@ -122,12 +120,12 @@ void __cdecl core_skeleton_cpp_CDeformableModel_renderSkeleton_FUN_00564b20(CDef
   }
   if (((render_flags & 2U) != 0) && (iVar4 = 0, 0 < pCStack_14->bone_count)) {
     do {
-      core_xform_cpp_matrixToEulerAngles_FUN_005b5930(bone_matrices,in_stack_ffffff8c);
-      CStack_44.x = (float)in_stack_ffffff8c;
+      core_xform_cpp_matrixToEulerAngles_FUN_005b5930(bone_matrices,(CVector3f *)&stack0xffffff8c);
+      CStack_44.x = fStack_74;
       *(uint *)((int)&CStack_44 + (uint)bVar10 * -8 + 4) =
            *(uint *)((int)&stack0xffffff90 + (uint)bVar10 * -8);
-      *(CDemonRenderer **)((int)&CStack_44 + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8) =
-           (&pCStack_6c)[(uint)bVar10 * -2 + (uint)bVar10 * -2];
+      *(uint *)((int)&CStack_44 + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8) =
+           *(uint *)(&stack0xffffff94 + (uint)bVar10 * -8 + (uint)bVar10 * -8);
       core_xform_cpp_getTranslation_FUN_005b6270(bone_matrices,&CStack_68);
       translation = &CStack_5c;
       euler_angles = &CStack_44;
@@ -140,12 +138,11 @@ void __cdecl core_skeleton_cpp_CDeformableModel_renderSkeleton_FUN_00564b20(CDef
       engine_drender_cpp_CDemonRenderer_applyScaledTransform_FUN_00483850
                 (this_ptr_00,euler_angles,translation);
       shape_edittool_cpp_CEditorTools_draw3DAxisLabels_FUN_00498360(g_CEditorToolsPtr,0.5,0xff);
-      pCStack_6c = g_CDemonRenderer_PTR_00612560;
-      uStack_70 = 0x564d0a;
-      engine_drender_cpp_pop_FUN_004839a0();
+      fStack_70 = 7.925489e-39;
+      engine_drender_cpp_CDemonRenderer_matrixPop_FUN_004839a0(g_CDemonRenderer_PTR_00612560);
       iVar4 = iVar4 + 1;
       bone_matrices = bone_matrices + 1;
-    } while (iVar4 < *(int *)(unaff_ESI + 0x1de78));
+    } while (iVar4 < *(int *)(unaff_EBX + 0x1de78));
   }
   return;
 }

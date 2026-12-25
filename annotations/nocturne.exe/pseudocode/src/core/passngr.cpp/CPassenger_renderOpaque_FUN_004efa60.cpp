@@ -16,9 +16,10 @@ int __cdecl core_passngr_cpp_CPassenger_renderOpaque_FUN_004efa60(CPassenger *th
   
   if ((this_ptr->morph_time <= 1.0) && ((this_ptr->base).base.render_active == 0)) {
     core_actor_cpp_CDemonActor_setupRenderState_FUN_00409f20((CDemonActor *)this_ptr);
+    iVar1 = 0;
     this_ptr_01 = (*((this_ptr->base).base.base.vtable._ub)->getBoundingBox)
                             ((CDemonActor *)this_ptr,&local_1c);
-    iVar1 = core_box_cpp_CBoundingBox3D_isVisible_FUN_0041ceb0(this_ptr_01);
+    iVar1 = core_box_cpp_CBoundingBox3D_isVisible_FUN_0041ceb0(this_ptr_01,iVar1);
     if (iVar1 != 0) {
       if (ABS(this_ptr->morph_time) != 0.0) {
         this_ptr_00 = &this_ptr->morph;

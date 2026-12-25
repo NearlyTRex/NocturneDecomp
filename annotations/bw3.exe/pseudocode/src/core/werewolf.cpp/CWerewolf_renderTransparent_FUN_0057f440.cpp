@@ -12,17 +12,15 @@ int __cdecl core_werewolf_cpp_CWerewolf_renderTransparent_FUN_0057f440(CWerewolf
 
 {
   int iVar1;
-  CVector3f *unaff_ESI;
   CMatrix3x4f *pCVar2;
   CMatrix3x4f *pCVar3;
   byte bVar4;
-  float afStackY_1020 [1001];
+  uint auStackY_1020 [1001];
   CVector3f *translation;
   CMatrix3x4f CStack_68;
   CVector3f CStack_38;
   CVector3f CStack_2c;
-  float fStack_20;
-  float afStack_1c [2];
+  CVector3f CStack_20;
   CVector3f CStack_14;
   
   bVar4 = 0;
@@ -43,11 +41,12 @@ int __cdecl core_werewolf_cpp_CWerewolf_renderTransparent_FUN_0057f440(CWerewolf
         pCVar2 = (CMatrix3x4f *)((int)pCVar2 + ((uint)bVar4 * -2 + 1) * 4);
         pCVar3 = (CMatrix3x4f *)((int)pCVar3 + ((uint)bVar4 * -2 + 1) * 4);
       }
-      core_xform_cpp_matrixToEulerAngles_FUN_00583b10(&CStack_68,unaff_ESI);
-      CStack_2c.x = fStack_20;
-      *(float *)((int)&CStack_2c + (uint)bVar4 * -8 + 4) = afStack_1c[(uint)bVar4 * -2];
-      *(float *)((int)&CStack_2c + (uint)bVar4 * -8 + (uint)bVar4 * -8 + 8) =
-           afStack_1c[(uint)bVar4 * -2 + (uint)bVar4 * -2 + 1];
+      core_xform_cpp_matrixToEulerAngles_FUN_00583b10(&CStack_68,&CStack_20);
+      CStack_2c.x = CStack_20.x;
+      *(uint *)((int)&CStack_2c + (uint)bVar4 * -8 + 4) =
+           *(uint *)((int)&CStack_20 + (uint)bVar4 * -8 + 4);
+      *(uint *)((int)&CStack_2c + (uint)bVar4 * -8 + (uint)bVar4 * -8 + 8) =
+           *(uint *)((int)&CStack_20 + (uint)bVar4 * -8 + (uint)bVar4 * -8 + 8);
       core_xform_cpp_getTranslation_FUN_00584450(&CStack_68,&CStack_14);
       translation = &CStack_38;
       CStack_38.x = CStack_14.x;

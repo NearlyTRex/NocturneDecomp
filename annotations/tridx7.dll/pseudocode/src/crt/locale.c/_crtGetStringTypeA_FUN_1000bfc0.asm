@@ -1,16 +1,15 @@
 ; *****************************************************************************
 ;                               FUNCTION
 ; *****************************************************************************
-; BOOL __cdecl crt_locale_c__crtGetStringTypeA_FUN_1000bfc0(_locale_t plocinfo,DWORD dw_info_type,LPCSTR lp_src_str,int cch_src,LPWORD lp_char_type,int code_page,BOOL b_error)
+; BOOL __cdecl crt_locale_c__crtGetStringTypeA_FUN_1000bfc0(DWORD dw_info_type,LPCSTR lp_src_str,int cch_src,LPWORD lp_char_type,int code_page,LCID lcid)
 ;
 ; Parameters:
-; _locale_t        Stack[0x4]:4   plocinfo
-; DWORD            Stack[0x8]:4   dw_info_type
-; LPCSTR           Stack[0xc]:4   lp_src_str
-; int              Stack[0x10]:4   cch_src
-; LPWORD           Stack[0x14]:4   lp_char_type
-; int              Stack[0x18]:4   code_page
-; BOOL             Stack[0x1c]:4   b_error
+; DWORD            Stack[0x4]:4   dw_info_type
+; LPCSTR           Stack[0x8]:4   lp_src_str
+; int              Stack[0xc]:4   cch_src
+; LPWORD           Stack[0x10]:4   lp_char_type
+; int              Stack[0x14]:4   code_page
+; LCID             Stack[0x18]:4   lcid
 ; Local Variables:
 ; undefined        Stack[-0x2]:1  local_2
 ;

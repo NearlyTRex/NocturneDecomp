@@ -76,7 +76,8 @@ int __cdecl engine_pod_cpp_CPodFile_verifyChecksum_FUN_0051aa80(CPodFile *this_p
     }
     g_CurrentFilename = "..\\engine\\pod.cpp";
     g_CurrentLineNumber = 812;
-    core_main_c_displayErrorAndQuit_FUN_004e4500("Invalid pod version for %s: %d");
+    core_main_c_displayErrorAndQuit_FUN_004e4500
+              ("Invalid pod version for %s: %d",this_ptr->filename,iVar6);
   }
   filename = this_ptr->filename;
   shape_edittool_cpp_CEditorTools_displayCenteredStatusMessage_FUN_0047be90

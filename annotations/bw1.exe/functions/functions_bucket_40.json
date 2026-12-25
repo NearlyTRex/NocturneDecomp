@@ -23741,6 +23741,7 @@
     "importable":true,
     "name":"cockpit_drawsurf.cpp_CDrawSurface_drawTextCenteredInBoundsPrintf_FUN_00480bc0",
     "ret":"void",
+    "variadic":true,
     "vars":{
       "params":[
         {
@@ -24206,8 +24207,28 @@
     ],
     "conv":"__cdecl",
     "importable":true,
-    "name":"engine_drender.cpp_popViewport_FUN_00483c40",
-    "ret":"void"
+    "name":"engine_drender.cpp_CDemonRenderer_popViewport_FUN_00483c40",
+    "ret":"void",
+    "vars":{
+      "params":[
+        {
+          "name":"this_ptr",
+          "storage":{
+            "offset":4,
+            "size":4,
+            "stack":true,
+            "varnodes":[
+              {
+                "addr":"Stack[0x4]",
+                "offset":4,
+                "size":4
+              }
+            ]
+          },
+          "type":"CDemonRenderer*"
+        }
+      ]
+    }
   },
   {
     "addr":"00483e40",
@@ -35599,8 +35620,28 @@
     ],
     "conv":"__cdecl",
     "importable":true,
-    "name":"core_game.cpp_loadCursorBitmaps_FUN_004dc040",
-    "ret":"void"
+    "name":"core_game.cpp_CGame_loadCursorBitmaps_FUN_004dc040",
+    "ret":"void",
+    "vars":{
+      "params":[
+        {
+          "name":"this_ptr",
+          "storage":{
+            "offset":4,
+            "size":4,
+            "stack":true,
+            "varnodes":[
+              {
+                "addr":"Stack[0x4]",
+                "offset":4,
+                "size":4
+              }
+            ]
+          },
+          "type":"CGame*"
+        }
+      ]
+    }
   },
   {
     "addr":"004dc240",
@@ -62379,6 +62420,22 @@
             ]
           },
           "type":"void*"
+        },
+        {
+          "name":"unused_flag",
+          "storage":{
+            "offset":8,
+            "size":4,
+            "stack":true,
+            "varnodes":[
+              {
+                "addr":"Stack[0x8]",
+                "offset":8,
+                "size":4
+              }
+            ]
+          },
+          "type":"int"
         }
       ]
     }
@@ -66971,6 +67028,7 @@
     "importable":true,
     "name":"crt_unknown.c_sprintf_FUN_005bfb40",
     "ret":"int",
+    "variadic":true,
     "vars":{
       "locals":[
         {
@@ -67068,6 +67126,7 @@
     "importable":true,
     "name":"crt_stdio.c_fprintf_FUN_005c03c0",
     "ret":"int",
+    "variadic":true,
     "vars":{
       "locals":[
         {
@@ -67164,11 +67223,51 @@
     "conv":"__cdecl",
     "importable":true,
     "name":"crt_stdio.c_fclose_FUN_005c0e40",
-    "ret":"undefined1",
-    "sig":"default",
+    "ret":"int",
     "vars":{
+      "params":[
+        {
+          "name":"file_handle",
+          "storage":{
+            "offset":4,
+            "size":4,
+            "stack":true,
+            "varnodes":[
+              {
+                "addr":"Stack[0x4]",
+                "offset":4,
+                "size":4
+              }
+            ]
+          },
+          "type":"_FILE*"
+        },
+        {
+          "name":"force_close_flag",
+          "storage":{
+            "offset":8,
+            "size":4,
+            "stack":true,
+            "varnodes":[
+              {
+                "addr":"Stack[0x8]",
+                "offset":8,
+                "size":4
+              }
+            ]
+          },
+          "type":"int"
+        }
+      ],
       "ret_storage":{
-        "invalid":true
+        "reg":"EAX",
+        "size":4,
+        "varnodes":[
+          {
+            "addr":"register:00000000",
+            "size":4
+          }
+        ]
       }
     }
   },

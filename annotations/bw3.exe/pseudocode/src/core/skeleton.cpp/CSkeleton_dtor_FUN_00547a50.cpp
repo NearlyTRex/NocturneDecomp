@@ -13,6 +13,6 @@ CSkeleton * __cdecl core_skeleton_cpp_CSkeleton_dtor_FUN_00547a50(CSkeleton *thi
   
   __CHK(0xc);
   core_skeleton_cpp_CSkeleton_free_FUN_00547b90(this_ptr,1);
-  pCVar1 = (CSkeleton *)core_morph_cpp_CMotionList_dtor_FUN_004fb1f0(&this_ptr->motion_list);
+  pCVar1 = (CSkeleton *)core_morph_cpp_CMotionList_dtor_FUN_004fb1f0(&this_ptr->motion_list,1);
   return pCVar1;
 }

@@ -16,22 +16,25 @@ void __cdecl core_skeleton_cpp_CDeformableModel_allocMemory_FUN_00548460(CDeform
   if (5 < num_texture_sets) {
     g_CurrentFilename = "..\\core\\skeleton.cpp";
     g_CurrentLineNumber = 625;
-    core_main_c_displayErrorAndQuit_FUN_004e4330("Too many texture sets in CDeformableModel::allocMemory.  Max is %d, requested %d.");
+    core_main_c_displayErrorAndQuit_FUN_004e4330
+              ("Too many texture sets in CDeformableModel::allocMemory.  Max is %d, requested %d.",5,num_texture_sets);
   }
   if (8 < num_textures) {
     g_CurrentFilename = "..\\core\\skeleton.cpp";
     g_CurrentLineNumber = 629;
-    core_main_c_displayErrorAndQuit_FUN_004e4330("Too many textures in CDeformableModel::allocMemory.  Max is %d, requested %d.");
+    core_main_c_displayErrorAndQuit_FUN_004e4330("Too many textures in CDeformableModel::allocMemory.  Max is %d, requested %d.",8,num_textures)
+    ;
   }
   if (0x3c < num_parts) {
     g_CurrentFilename = "..\\core\\skeleton.cpp";
     g_CurrentLineNumber = 633;
-    core_main_c_displayErrorAndQuit_FUN_004e4330("Too many parts in CDeformableModel::allocMemory.  Max is %d, requested %d.");
+    core_main_c_displayErrorAndQuit_FUN_004e4330("Too many parts in CDeformableModel::allocMemory.  Max is %d, requested %d.",0x3c,num_parts)
+    ;
   }
   if (5 < num_lods) {
     g_CurrentFilename = "..\\core\\skeleton.cpp";
     g_CurrentLineNumber = 637;
-    core_main_c_displayErrorAndQuit_FUN_004e4330("Too many LODs in CDeformableModel::allocMemory.  Max is %d, requested %d.");
+    core_main_c_displayErrorAndQuit_FUN_004e4330("Too many LODs in CDeformableModel::allocMemory.  Max is %d, requested %d.",5,num_lods);
   }
   this_ptr->num_textures = num_textures;
   this_ptr->num_parts = num_parts;

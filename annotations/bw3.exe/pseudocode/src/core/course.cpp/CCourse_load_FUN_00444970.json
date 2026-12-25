@@ -2,17 +2,20 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 142,
-    "complexity_score": 62,
+    "complexity_score": 126,
     "cross_reference_count": 2,
     "function_call_count": 7,
     "global_count": 2,
     "max_suspect_severity": "moderate",
-    "pseudocode_lines": 37,
-    "suspect_count": 2,
+    "pseudocode_lines": 46,
+    "suspect_count": 6,
     "suspect_types": [
-      "stack_param"
+      "pointer_cast",
+      "raw_address_constant",
+      "stack_param",
+      "stack_ref"
     ],
-    "total_lines": 179
+    "total_lines": 188
   },
   "cross_references": [
     {
@@ -53,7 +56,7 @@
     },
     {
       "addr": "004e4330",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "core_main.c_displayErrorAndQuit_FUN_004e4330"
     },
     {
@@ -68,7 +71,7 @@
     },
     {
       "addr": "005a3230",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "crt_stdio.c_fscanf_FUN_005a3230"
     },
     {
@@ -203,19 +206,51 @@
   "suspects": [
     {
       "description": "Unresolved stack parameter",
-      "line": 7,
+      "line": 10,
       "match": "in_stack_ffffffec",
       "severity": "moderate",
       "text": "int in_stack_ffffffec;",
       "type": "stack_param"
     },
     {
+      "description": "Direct stack address reference",
+      "line": 28,
+      "match": "&stack0xffffffec",
+      "severity": "moderate",
+      "text": "_fscanf(file,\"%d,%d\\n\",&stack0xffffffec,&this_ptr->loop);",
+      "type": "stack_ref"
+    },
+    {
       "description": "Unresolved stack parameter",
-      "line": 26,
+      "line": 29,
       "match": "in_stack_ffffffec",
       "severity": "moderate",
       "text": "core_course_cpp_CCourse_allocMemory_FUN_00444910(this_ptr,in_stack_ffffffec);",
       "type": "stack_param"
+    },
+    {
+      "description": "Raw hex address 0x444a0b assigned to bare local `iStack_18`. The decompiler dropped a symbolic reference \u2014 either a data-symbol pointer (recover the symbol from the .asm and replace `iStack_18` with symbolic global/array indexing, \u00a711) or a dead code-address store from return-address tracking (delete it, \u00a714). Magic addresses do not survive the relink.",
+      "line": 31,
+      "match": "0x444a0b",
+      "severity": "moderate",
+      "text": "iStack_18 = 0x444a0b;",
+      "type": "raw_address_constant"
+    },
+    {
+      "description": "Raw hex address 0x444a66 assigned to bare local `iStack_18`. The decompiler dropped a symbolic reference \u2014 either a data-symbol pointer (recover the symbol from the .asm and replace `iStack_18` with symbolic global/array indexing, \u00a711) or a dead code-address store from return-address tracking (delete it, \u00a714). Magic addresses do not survive the relink.",
+      "line": 46,
+      "match": "0x444a66",
+      "severity": "moderate",
+      "text": "iStack_18 = 0x444a66;",
+      "type": "raw_address_constant"
+    },
+    {
+      "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
+      "line": 39,
+      "match": "(int)&NAME used in byte-offset arithmetic",
+      "severity": "moderate",
+      "text": "iVar2 = (int)&(this_ptr->frames->pos).x + iVar3;",
+      "type": "pointer_cast"
     }
   ]
 }

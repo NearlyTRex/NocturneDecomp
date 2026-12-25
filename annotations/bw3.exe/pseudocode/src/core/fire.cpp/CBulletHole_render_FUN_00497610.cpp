@@ -150,10 +150,10 @@ LAB_0049766e:
   engine_drender_cpp_CDemonRenderer_renderBlendedDirect_FUN_0046c730
             (g_CDemonRenderer_PTR_005f2afc,&g_BillboardPrimitive.base);
   if (this_ptr->actor_ptr == (CDemonActor *)0x0) {
-    engine_drender_cpp_pop_FUN_0046d080();
+    engine_drender_cpp_CDemonRenderer_matrixPop_FUN_0046d080(g_CDemonRenderer_PTR_005f2afc);
     return;
   }
   core_actor_cpp_CDemonActor_restoreRenderState_FUN_00408830(this_ptr->actor_ptr);
-  engine_drender_cpp_pop_FUN_0046d080();
+  engine_drender_cpp_CDemonRenderer_matrixPop_FUN_0046d080(g_CDemonRenderer_PTR_005f2afc);
   return;
 }

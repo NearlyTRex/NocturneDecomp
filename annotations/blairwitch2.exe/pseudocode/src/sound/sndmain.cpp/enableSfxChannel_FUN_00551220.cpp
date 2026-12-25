@@ -14,7 +14,7 @@ void __cdecl sound_sndmain_cpp_enableSfxChannel_FUN_00551220(int channel_index,i
   if ((channel_index < 0) || (0x1f < channel_index)) {
     g_CurrentFilename = "..\\sound\\sndmain.cpp";
     g_CurrentLineNumber = 4398;
-    core_main_c_displayErrorAndQuit_FUN_004e4500("enableSfxChannel - invalid channel index: %d");
+    core_main_c_displayErrorAndQuit_FUN_004e4500("enableSfxChannel - invalid channel index: %d",channel_index);
   }
   g_SfxChannelEnabled[channel_index] = enable_state;
   if (enable_state == 0) {

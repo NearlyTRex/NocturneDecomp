@@ -27,6 +27,6 @@ char * __cdecl core_inv_cpp_getItemDescription_FUN_004d9eb0(CDemonActor *actor_p
       str2 = str2 + 1;
     } while (iVar3 < g_ItemDefinitionCount);
   }
-  _sprintf(g_CHAR_ARRAY_01d5bd80,"Add to dict: %s");
+  _sprintf(g_CHAR_ARRAY_01d5bd80,"Add to dict: %s",pCVar1->model_name);
   return g_CHAR_ARRAY_01d5bd80;
 }

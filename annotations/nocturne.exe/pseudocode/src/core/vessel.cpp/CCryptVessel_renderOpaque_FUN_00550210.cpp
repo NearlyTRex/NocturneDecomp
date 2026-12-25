@@ -12,8 +12,8 @@ int __cdecl core_vessel_cpp_CCryptVessel_renderOpaque_FUN_00550210(CCryptVessel 
   UOrientationVector *euler_angles;
   CDemonRenderer *this_ptr_00;
   CBoundingBox3D *this_ptr_01;
-  int iVar1;
-  double dVar2;
+  double dVar1;
+  int iVar2;
   byte auStack_34 [28];
   int iStack_18;
   
@@ -22,11 +22,12 @@ int __cdecl core_vessel_cpp_CCryptVessel_renderOpaque_FUN_00550210(CCryptVessel 
   euler_angles = &(this_ptr->base).orient;
   engine_drender_cpp_CDemonRenderer_applyScaledTransform_FUN_00460aa0
             (g_CDemonRenderer_PTR_005ae704,&euler_angles->vec,(CVector3f *)0x0);
+  iVar2 = 0;
   this_ptr_01 = (*((this_ptr->base).vtable._ub)->getBoundingBox)
                           (&this_ptr->base,(CBoundingBox3D *)(auStack_34 + 4));
-  iVar1 = core_box_cpp_CBoundingBox3D_isVisible_FUN_0041ceb0(this_ptr_01);
+  iVar2 = core_box_cpp_CBoundingBox3D_isVisible_FUN_0041ceb0(this_ptr_01,iVar2);
   this_ptr_00 = g_CDemonRenderer_PTR_005ae704;
-  this_ptr->is_visible = iVar1;
+  this_ptr->is_visible = iVar2;
   engine_drender_cpp_CDemonRenderer_matrixPop_FUN_00460bf0(this_ptr_00);
   if (this_ptr->is_visible == 0) {
     return this_ptr->is_visible;
@@ -41,9 +42,9 @@ int __cdecl core_vessel_cpp_CCryptVessel_renderOpaque_FUN_00550210(CCryptVessel 
               (&this_ptr->model,0.0,-1);
   }
   else {
-    dVar2 = round
+    dVar1 = round
                       (65535 - (double)auStack_34._0_8_ * 65535);
-    iStack_18 = (int)ROUND(dVar2);
+    iStack_18 = (int)ROUND(dVar1);
     engine_drender_cpp_CDemonRenderer_setRenderAlpha_FUN_00461010
               (g_CDemonRenderer_PTR_005ae704,iStack_18);
     engine_drender_cpp_CDemonRenderer_setTextureCaptureMode_FUN_004619f0

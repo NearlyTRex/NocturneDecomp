@@ -166,7 +166,7 @@ void __cdecl core_fire_cpp_CLightningBolt_render_FUN_0049f520(CLightningBolt *th
                  (CVector3i *)local_78);
       engine_drender_cpp_CDemonRenderer_renderBlendedDirect_FUN_0046c730
                 (g_CDemonRenderer_PTR_005f2afc,&local_e8);
-      engine_drender_cpp_pop_FUN_0046d080();
+      engine_drender_cpp_CDemonRenderer_matrixPop_FUN_0046d080(g_CDemonRenderer_PTR_005f2afc);
     }
     else {
       local_60.x = (int)ROUND(world_position->x * 256.0f);

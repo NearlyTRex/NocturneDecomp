@@ -2,14 +2,15 @@
   "compile_source": "c",
   "complexity": {
     "assembly_lines": 19,
-    "complexity_score": 104,
+    "complexity_score": 119,
     "cross_reference_count": 1,
     "function_call_count": 1,
     "global_count": 0,
     "max_suspect_severity": "mild",
     "pseudocode_lines": 9,
-    "suspect_count": 9,
+    "suspect_count": 10,
     "suspect_types": [
+      "param_count_too_few",
       "unnamed_param"
     ],
     "total_lines": 28
@@ -50,8 +51,8 @@
         "call_type": "direct",
         "caller": "crt_memory.c___vec_new_FUN_005a5584",
         "estimated_params": 6,
-        "instructions_analyzed": 7,
-        "method": "push_count",
+        "instructions_analyzed": 0,
+        "method": "add_esp",
         "reg_params": [
           "EBX",
           "ECX",
@@ -195,6 +196,17 @@
       "severity": "mild",
       "text": "FUN_005a5512(param_1 + 1,param_2,param_3);",
       "type": "unnamed_param"
+    },
+    {
+      "call_site_count": 1,
+      "declared_params": 0,
+      "description": "Signature has too few params - likely missing this ptr or other params",
+      "estimated_params": 6,
+      "fix_type": "add_params",
+      "match": "declared:0 vs estimated:6",
+      "param_delta": 6,
+      "text": "Function declares 0 params but call sites push 6 (6 missing)",
+      "type": "param_count_too_few"
     }
   ]
 }

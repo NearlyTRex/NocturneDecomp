@@ -156,7 +156,7 @@ LAB_004bc1c9:
       _fclose(file_handle);
       support_trstream_cpp_CInStreamFile_ctor_FUN_0057cd50(&local_68);
       support_trstream_cpp_COutStreamFile_ctor_FUN_0057db80(&local_40);
-      _sprintf(local_468,"%s\\%s");
+      _sprintf(local_468,"%s\\%s","save",local_56c);
       iVar2 = support_trstream_cpp_CInStreamFile_open_FUN_0057d320(&local_68,local_468);
       if (iVar2 == 0) {
         pcVar8 = support_newmsg_cpp_getLocalizedString_FUN_0050fe80
@@ -187,7 +187,8 @@ LAB_004bc1c9:
       if (file_handle == (_FILE *)0x0) {
         g_CurrentFilename = "..\\core\\game.cpp";
         g_CurrentLineNumber = 4207;
-        core_main_c_displayErrorAndQuit_FUN_004e4500("Can't reopen %s");
+        core_main_c_displayErrorAndQuit_FUN_004e4500
+                  ("Can't reopen %s","save\\$$SAVE$$.TMP");
       }
       support_codec_cpp_CLZWDictionary_dtor_FUN_00434270(&local_9c.lzw_dict,0);
       support_codec_cpp_CCodec_dtor_FUN_00433e90(&local_9c.base,1);
@@ -219,20 +220,20 @@ LAB_004bc1c9:
     if (iVar2 == 0) {
       _fclose(file_handle);
       shape_edittool_cpp_CEditorTools_showMessage_FUN_0047bda0
-                (g_CEditorToolsPtr,"Can't load old save game file %s.  Sorry.");
+                (g_CEditorToolsPtr,"Can't load old save game file %s.  Sorry.",local_56c);
     }
     else {
-      _fscanf(file_handle,"%d\n");
+      _fscanf(file_handle,"%d\n",&local_34);
       if (local_34 < 3) {
         _fclose(file_handle);
         shape_edittool_cpp_CEditorTools_showMessage_FUN_0047bda0
-                  (g_CEditorToolsPtr,"Can't load old save game file %s.  Sorry.");
+                  (g_CEditorToolsPtr,"Can't load old save game file %s.  Sorry.",local_56c);
       }
       else {
         core_mission_cpp_CDemonMission_readMissionFile_FUN_004fb590
                   (g_CDemonMission_PTR_00618170,file_handle,iVar5);
         _fgets(local_264,0xff,file_handle);
-        _fscanf(file_handle,"%d, %d\n");
+        _fscanf(file_handle,"%d, %d\n",&g_HeroCount,&g_INT_01cedef4);
         local_14 = 0;
         if (0 < g_HeroCount) {
           iVar2 = 0;
@@ -244,7 +245,7 @@ LAB_004bc1c9:
               pcVar8 = pcVar8 + ((uint)bVar12 * -2 + 1) * 4;
               pcVar6 = pcVar6 + ((uint)bVar12 * -2 + 1) * 4;
             }
-            _fscanf(file_handle,"%[^\n]\n");
+            _fscanf(file_handle,"%[^\n]\n",local_164);
             uVar13 = g_CHeroClassInfo.name_hash;
             pCVar3 = core_mission_cpp_CDemonMission_findActorByName_FUN_004fc740
                                (g_CDemonMission_PTR_00618170,local_164);
@@ -253,7 +254,7 @@ LAB_004bc1c9:
             if (pCVar3 == (CDemonActor *)0x0) {
               _fclose(file_handle);
               shape_edittool_cpp_CEditorTools_showError_FUN_0047be40
-                        (g_CEditorToolsPtr,"Can't find hero %s.  Sorry.");
+                        (g_CEditorToolsPtr,"Can't find hero %s.  Sorry.",local_164);
             }
             local_14 = local_14 + 1;
             iVar2 = iVar2 + 4;
@@ -282,18 +283,20 @@ LAB_004bc1c9:
         else {
           _fgets(local_264,0xff,file_handle);
           iVar2 = 1;
-          _fscanf(file_handle,"%d\n");
+          _fscanf(file_handle,"%d\n",g_MasterLightStateSaveBuffer);
           if (0 < g_MasterLightStateSaveBuffer[0]) {
+            iVar5 = 0x1cb7c58;
             do {
               iVar2 = iVar2 + 1;
-              _fscanf(file_handle,"%d\n");
+              _fscanf(file_handle,"%d\n",iVar5);
+              iVar5 = iVar5 + 4;
             } while (iVar2 <= g_MasterLightStateSaveBuffer[0]);
           }
           g_HasSavedLightState = 1;
         }
         if (7 < local_34) {
           _fgets(local_264,0xff,file_handle);
-          _fscanf(file_handle,"%f,%f,%d,%d\n");
+          _fscanf(file_handle,"%f,%f,%d,%d\n",local_1c,local_20,local_2c,local_24);
         }
         if (8 < local_34) {
           core_set_cpp_CDemonSet_loadStateInfo_FUN_00534a90(g_CDemonSetPtr,file_handle);

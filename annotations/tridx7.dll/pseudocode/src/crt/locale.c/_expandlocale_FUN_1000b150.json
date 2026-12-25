@@ -2,15 +2,14 @@
   "compile_source": "c",
   "complexity": {
     "assembly_lines": 199,
-    "complexity_score": 410,
+    "complexity_score": 395,
     "cross_reference_count": 2,
     "function_call_count": 3,
     "global_count": 11,
     "max_suspect_severity": "moderate",
     "pseudocode_lines": 145,
-    "suspect_count": 24,
+    "suspect_count": 23,
     "suspect_types": [
-      "param_count_too_few",
       "undefined_data",
       "unknown_field",
       "unrolled_memcpy",
@@ -42,7 +41,7 @@
     ],
     "convention": "__cdecl",
     "name": "crt_locale.c__expandlocale_FUN_1000b150",
-    "signature": "int __cdecl crt_locale_c__expandlocale_FUN_1000b150(char *locale,char *cat,LC_ID *lc_id,UINT *code_page)"
+    "signature": "int __cdecl crt_locale_c__expandlocale_FUN_1000b150(char *locale,char *cat,LC_ID *lc_id,UINT *code_page,int category)"
   },
   "function_calls": [
     {
@@ -155,11 +154,11 @@
         "stack_params": 5
       }
     ],
-    "confidence": "medium",
-    "declared_params": 4,
-    "declared_stack_bytes": 16,
+    "confidence": "high",
+    "declared_params": 5,
+    "declared_stack_bytes": 20,
     "estimated_params": 5,
-    "matches_declared": false
+    "matches_declared": true
   },
   "pcode_summary": {
     "avg_pcode_per_instr": 5.735483870967742,
@@ -196,10 +195,10 @@
     "pcode_op_count": 889
   },
   "stack_frame": {
-    "frame_size": 156,
+    "frame_size": 160,
     "local_size": 140,
     "param_offset": 4,
-    "param_size": 16,
+    "param_size": 20,
     "return_addr_offset": 0,
     "variables": [
       {
@@ -236,6 +235,13 @@
         "offset": 16,
         "size": 4,
         "type": "UINT *"
+      },
+      {
+        "is_param": true,
+        "name": "category",
+        "offset": 20,
+        "size": 4,
+        "type": "int"
       }
     ]
   },
@@ -423,17 +429,6 @@
       "severity": "moderate",
       "text": "// 1000b303: MOVSD.REP ES:EDI,ESI  ; DAT_10017870",
       "type": "unrolled_memcpy"
-    },
-    {
-      "call_site_count": 2,
-      "declared_params": 4,
-      "description": "Signature has too few params - likely missing this ptr or other params",
-      "estimated_params": 5,
-      "fix_type": "add_params",
-      "match": "declared:4 vs estimated:5",
-      "param_delta": 1,
-      "text": "Function declares 4 params but call sites push 5 (1 missing)",
-      "type": "param_count_too_few"
     }
   ]
 }

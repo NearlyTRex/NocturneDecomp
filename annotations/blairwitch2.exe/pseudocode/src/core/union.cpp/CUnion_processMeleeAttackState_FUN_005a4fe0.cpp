@@ -2,13 +2,13 @@
 // Address: 005a4fe0
 // Address Range: [[005a4fe0, 005a5123]]
 // Convention: __cdecl
-// Signature: void __cdecl core_union_cpp_CUnion_processMeleeAttackState_FUN_005a4fe0(CUnion *this_ptr)
+// Signature: void __cdecl core_union_cpp_CUnion_processMeleeAttackState_FUN_005a4fe0(CUnion *this_ptr,float delta_time)
 
 #include "nocturne.h"
 
 /* WARNING: Type propagation algorithm not settling */
 
-void __cdecl core_union_cpp_CUnion_processMeleeAttackState_FUN_005a4fe0(CUnion *this_ptr)
+void __cdecl core_union_cpp_CUnion_processMeleeAttackState_FUN_005a4fe0(CUnion *this_ptr,float delta_time)
 
 {
   CDeformableModelInstance *pCVar1;

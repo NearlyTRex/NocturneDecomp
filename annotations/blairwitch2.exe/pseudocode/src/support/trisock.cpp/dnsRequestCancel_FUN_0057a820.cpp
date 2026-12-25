@@ -9,9 +9,9 @@
 void __cdecl support_trisock_cpp_dnsRequestCancel_FUN_0057a820(void *request)
 
 {
-  int in_stack_00000008;
+  int in_stack_0000000c;
   
-  support_trisock_cpp_dnsRequestUnlink_FUN_0057a980(request);
-  *(uint *)(in_stack_00000008 + 0x3bc) = 0;
+  support_trisock_cpp_dnsRequestUnlink_FUN_0057a980(request,0);
+  *(uint *)(in_stack_0000000c + 0x3bc) = 0;
   return;
 }

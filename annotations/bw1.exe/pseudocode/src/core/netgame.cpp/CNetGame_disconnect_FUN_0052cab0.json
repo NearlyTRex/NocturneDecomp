@@ -101,7 +101,7 @@
     },
     {
       "addr": "004942e0",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "shape_edittool.cpp_CEditorTools_showMessage_FUN_004942e0"
     },
     {
@@ -207,6 +207,126 @@
       "value": null
     }
   ],
+  "param_estimates": {
+    "call_site_count": 13,
+    "call_sites": [
+      {
+        "call_addr": "004cfbcf",
+        "call_type": "direct",
+        "caller": "core_game.cpp_CGame_runGameSession_FUN_004cf5e0",
+        "estimated_params": 2,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 8,
+        "stack_params": 2
+      },
+      {
+        "call_addr": "0052c5a6",
+        "call_type": "direct",
+        "caller": "core_netgame.cpp_CNetGame_init_FUN_0052c520",
+        "estimated_params": 2,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 8,
+        "stack_params": 2
+      },
+      {
+        "call_addr": "0052c5d7",
+        "call_type": "direct",
+        "caller": "core_netgame.cpp_CNetGame_shutdown_FUN_0052c5d0",
+        "estimated_params": 2,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 8,
+        "stack_params": 2
+      },
+      {
+        "call_addr": "0052dccc",
+        "call_type": "direct",
+        "caller": "core_netgame.cpp_CNetGame_processPacket_FUN_0052d450",
+        "estimated_params": 2,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 8,
+        "stack_params": 2
+      },
+      {
+        "call_addr": "004d7f27",
+        "call_type": "direct",
+        "caller": "core_game.cpp_joinNetworkGame_FUN_004d7e90",
+        "estimated_params": 2,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 8,
+        "stack_params": 2
+      },
+      {
+        "call_addr": "004d7f40",
+        "call_type": "direct",
+        "caller": "core_game.cpp_joinNetworkGame_FUN_004d7e90",
+        "estimated_params": 2,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 8,
+        "stack_params": 2
+      },
+      {
+        "call_addr": "0052c6c2",
+        "call_type": "direct",
+        "caller": "core_netgame.cpp_CNetGame_initializeNetworkToJoin_FUN_0052c6b0",
+        "estimated_params": 2,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 8,
+        "stack_params": 2
+      },
+      {
+        "call_addr": "0052c8c3",
+        "call_type": "direct",
+        "caller": "core_netgame.cpp_CNetGame_initializeNetworkToJoin_FUN_0052c6b0",
+        "estimated_params": 2,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 8,
+        "stack_params": 2
+      },
+      {
+        "call_addr": "0052c8eb",
+        "call_type": "direct",
+        "caller": "core_netgame.cpp_CNetGame_initializeNetworkToJoin_FUN_0052c6b0",
+        "estimated_params": 2,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 8,
+        "stack_params": 2
+      },
+      {
+        "call_addr": "0052c93b",
+        "call_type": "direct",
+        "caller": "core_netgame.cpp_CNetGame_initializeNetworkToJoin_FUN_0052c6b0",
+        "estimated_params": 2,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 8,
+        "stack_params": 2
+      }
+    ],
+    "confidence": "high",
+    "declared_params": 2,
+    "declared_stack_bytes": 8,
+    "estimated_params": 2,
+    "matches_declared": true
+  },
   "pcode_summary": {
     "avg_pcode_per_instr": 5.870689655172414,
     "instruction_count": 348,

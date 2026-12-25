@@ -102,8 +102,8 @@ LAB_004b57a0:
   case 8:
     iVar2 = core_actor_cpp_randomChance_FUN_0040cd00(0.16666667);
     if (iVar2 != 0) {
-      core_ground_cpp_getGroundTypeCode_FUN_004e7010(GROUND_TYPE_CONCRETE);
-      _sprintf(acStack_70,"ric-%s!?.wav");
+      pcVar3 = core_ground_cpp_getGroundTypeCode_FUN_004e7010(GROUND_TYPE_CONCRETE);
+      _sprintf(acStack_70,"ric-%s!?.wav",pcVar3);
       if (acStack_70[0] == '\0') {
         return;
       }
@@ -114,8 +114,8 @@ LAB_004b57a0:
   case 4:
     iVar2 = core_actor_cpp_randomChance_FUN_0040cd00(0.16666667);
     if (iVar2 != 0) {
-      core_ground_cpp_getGroundTypeCode_FUN_004e7010(GROUND_TYPE_DIRT);
-      _sprintf(acStack_70,"ric-%s.wav");
+      pcVar3 = core_ground_cpp_getGroundTypeCode_FUN_004e7010(GROUND_TYPE_DIRT);
+      _sprintf(acStack_70,"ric-%s.wav",pcVar3);
       if (acStack_70[0] == '\0') {
         return;
       }
@@ -125,8 +125,8 @@ LAB_004b57a0:
   case 5:
     iVar2 = core_actor_cpp_randomChance_FUN_0040cd00(0.16666667);
     if (iVar2 != 0) {
-      core_ground_cpp_getGroundTypeCode_FUN_004e7010(GROUND_TYPE_METAL);
-      _sprintf(acStack_70,"ric-%s!?.wav");
+      pcVar3 = core_ground_cpp_getGroundTypeCode_FUN_004e7010(GROUND_TYPE_METAL);
+      _sprintf(acStack_70,"ric-%s!?.wav",pcVar3);
       if (acStack_70[0] == '\0') {
         return;
       }
@@ -136,8 +136,8 @@ LAB_004b57a0:
   case 7:
     iVar2 = core_actor_cpp_randomChance_FUN_0040cd00(0.16666667);
     if (iVar2 != 0) {
-      core_ground_cpp_getGroundTypeCode_FUN_004e7010(GROUND_TYPE_WOOD);
-      _sprintf(acStack_70,"ric-%s!?.wav");
+      pcVar3 = core_ground_cpp_getGroundTypeCode_FUN_004e7010(GROUND_TYPE_WOOD);
+      _sprintf(acStack_70,"ric-%s!?.wav",pcVar3);
       if (acStack_70[0] == '\0') {
         return;
       }

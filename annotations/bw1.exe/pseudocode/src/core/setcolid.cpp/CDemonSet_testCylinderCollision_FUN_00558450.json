@@ -2,14 +2,15 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 707,
-    "complexity_score": 1401,
+    "complexity_score": 1416,
     "cross_reference_count": 7,
     "function_call_count": 13,
     "global_count": 8,
     "max_suspect_severity": "moderate",
     "pseudocode_lines": 291,
-    "suspect_count": 108,
+    "suspect_count": 109,
     "suspect_types": [
+      "format_string_mismatch",
       "pointer_cast",
       "pointer_truncation",
       "shadow_pointer_walk",
@@ -124,7 +125,7 @@
     },
     {
       "addr": "005030e0",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "core_main.c_displayErrorAndQuit_FUN_005030e0"
     },
     {
@@ -1438,6 +1439,17 @@
       "severity": "moderate",
       "text": "*(float *)((int)&CStack_68 + (uint)bVar12 * -8 + (uint)bVar12 * -8 + 8);",
       "type": "pointer_truncation"
+    },
+    {
+      "actual_args": 0,
+      "description": "Format \"info.keyFramedModelInstancePtr != NULL, but %s doe...\" has 1 specifiers but 0 arguments after it",
+      "expected_args": 1,
+      "format_string": "info.keyFramedModelInstancePtr != NULL, but %s doesn't have exact collision",
+      "function_name": "core_main_c_displayErrorAndQuit_FUN_005030e0",
+      "line_number": 243,
+      "match": "core_main_c_displayErrorAndQuit_FUN_005030e0(\"info.keyFramedModelInstancePtr != NULL, but %s doesn't",
+      "text": "Format string expects 1 args but got 0",
+      "type": "format_string_mismatch"
     },
     {
       "description": "Watcom loop-unrolled memcpy (countdown for-loop with the `(uint)bool * -N + M` direction idiom \u2014 Watcom's REP MOVSD lowering fingerprint). Replace the whole loop with memcpy(dst, src, count * stride) or a struct assignment in a .keep.",

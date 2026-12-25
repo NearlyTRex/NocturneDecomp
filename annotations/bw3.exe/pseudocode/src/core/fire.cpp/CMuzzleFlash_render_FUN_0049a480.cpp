@@ -9,8 +9,8 @@
 void __cdecl core_fire_cpp_CMuzzleFlash_render_FUN_0049a480(CMuzzleFlash *this_ptr)
 
 {
+  CDemonRenderer *this_ptr_00;
   uint uVar1;
-  CVector3f local_34;
   CVector3f local_28;
   CVector3f local_1c;
   float local_10;
@@ -44,18 +44,17 @@ void __cdecl core_fire_cpp_CMuzzleFlash_render_FUN_0049a480(CMuzzleFlash *this_p
             (g_CDemonRenderer_PTR_005f2afc,&local_1c,(CVector3f *)0x0);
   core_dmodel_cpp_CKeyFramedModelInstance_prepareForRendering_FUN_00462540
             (&g_FireEffectGunFlashModel,0.0,99);
-  engine_drender_cpp_pop_FUN_0046d080();
-  local_34.x = 0.0;
-  local_34.y = 0.0;
-  local_34.z = 0.7853982;
+  engine_drender_cpp_CDemonRenderer_matrixPop_FUN_0046d080(g_CDemonRenderer_PTR_005f2afc);
+  local_28.x = 0.7853982;
   engine_drender_cpp_CDemonRenderer_applyScaledTransform_FUN_0046cf30
-            (g_CDemonRenderer_PTR_005f2afc,&local_34,(CVector3f *)0x0);
+            (g_CDemonRenderer_PTR_005f2afc,(CVector3f *)&stack0xffffffd0,(CVector3f *)0x0);
   core_dmodel_cpp_CKeyFramedModelInstance_prepareForRendering_FUN_00462540
             (&g_FireEffectGunFlashModel,0.0,99);
-  engine_drender_cpp_pop_FUN_0046d080();
+  engine_drender_cpp_CDemonRenderer_matrixPop_FUN_0046d080(g_CDemonRenderer_PTR_005f2afc);
+  this_ptr_00 = g_CDemonRenderer_PTR_005f2afc;
   g_CDemonSetPtr->lighting_quality_mode = 0;
-  engine_drender_cpp_pop_FUN_0046d080();
-  engine_drender_cpp_pop_FUN_0046d080();
+  engine_drender_cpp_CDemonRenderer_matrixPop_FUN_0046d080(this_ptr_00);
+  engine_drender_cpp_CDemonRenderer_matrixPop_FUN_0046d080(g_CDemonRenderer_PTR_005f2afc);
   engine_drender_cpp_CDemonRenderer_setBlendMode_FUN_0046d4b0(g_CDemonRenderer_PTR_005f2afc,0);
   return;
 }

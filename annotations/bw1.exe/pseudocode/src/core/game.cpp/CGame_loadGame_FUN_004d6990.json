@@ -2,20 +2,21 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 759,
-    "complexity_score": 384,
+    "complexity_score": 412,
     "cross_reference_count": 2,
     "function_call_count": 49,
     "global_count": 55,
     "max_suspect_severity": "moderate",
-    "pseudocode_lines": 304,
-    "suspect_count": 6,
+    "pseudocode_lines": 307,
+    "suspect_count": 8,
     "suspect_types": [
       "pointer_cast",
       "pointer_truncation",
+      "raw_address_constant",
       "unrolled_memcpy",
       "unrolled_strcpy"
     ],
-    "total_lines": 1063
+    "total_lines": 1066
   },
   "cross_references": [
     {
@@ -96,7 +97,7 @@
     },
     {
       "addr": "005030e0",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "core_main.c_displayErrorAndQuit_FUN_005030e0"
     },
     {
@@ -151,7 +152,7 @@
     },
     {
       "addr": "005c04b0",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "crt_stdio.c_fscanf_FUN_005c04b0"
     },
     {
@@ -186,7 +187,7 @@
     },
     {
       "addr": "005bfb40",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "crt_unknown.c_sprintf_FUN_005bfb40"
     },
     {
@@ -196,7 +197,7 @@
     },
     {
       "addr": "004943a0",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "shape_edittool.cpp_CEditorTools_showError_FUN_004943a0"
     },
     {
@@ -206,7 +207,7 @@
     },
     {
       "addr": "004942e0",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "shape_edittool.cpp_CEditorTools_showMessage_FUN_004942e0"
     },
     {
@@ -915,7 +916,7 @@
   "suspects": [
     {
       "description": "Complex pointer cast",
-      "line": 244,
+      "line": 245,
       "match": "(CDemonActor **)((int)g_CHero_PTR_ARRAY_01d06aa4",
       "severity": "moderate",
       "text": "*(CDemonActor **)((int)g_CHero_PTR_ARRAY_01d06aa4 + iVar2) = pCVar3;",
@@ -923,11 +924,27 @@
     },
     {
       "description": "Pointer value `g_CHero_PTR_ARRAY_01d06aa4` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 244,
+      "line": 245,
       "match": "(int)g_CHero_PTR_ARRAY_01d06aa4",
       "severity": "moderate",
       "text": "*(CDemonActor **)((int)g_CHero_PTR_ARRAY_01d06aa4 + iVar2) = pCVar3;",
       "type": "pointer_truncation"
+    },
+    {
+      "description": "Raw hex literal 0x1cd06c8 matches address of g_MasterLightStateSaveBuffer (+4 bytes into) (type int[201]). The decompiler dropped the symbolic reference \u2014 this is a pointer bit-pattern baked in as a constant and will SEGV when dereferenced in the relinked binary.",
+      "line": 280,
+      "match": "0x1cd06c8",
+      "severity": "moderate",
+      "text": "iVar5 = 0x1cd06c8;",
+      "type": "raw_address_constant"
+    },
+    {
+      "description": "Raw hex address 0x1cd06c8 assigned to bare local `iVar5`. The decompiler dropped a symbolic reference \u2014 either a data-symbol pointer (recover the symbol from the .asm and replace `iVar5` with symbolic global/array indexing, \u00a711) or a dead code-address store from return-address tracking (delete it, \u00a714). Magic addresses do not survive the relink.",
+      "line": 280,
+      "match": "0x1cd06c8",
+      "severity": "moderate",
+      "text": "iVar5 = 0x1cd06c8;",
+      "type": "raw_address_constant"
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
@@ -955,7 +972,7 @@
     },
     {
       "description": "Watcom loop-unrolled memcpy (countdown for-loop with the `(uint)bool * -N + M` direction idiom \u2014 Watcom's REP MOVSD lowering fingerprint). Replace the whole loop with memcpy(dst, src, count * stride) or a struct assignment in a .keep.",
-      "line": 234,
+      "line": 235,
       "match": "for (...; != 0; ... + -1)",
       "severity": "moderate",
       "text": "for (iVar5 = 0x32; iVar5 != 0; iVar5 = iVar5 + -1) {",

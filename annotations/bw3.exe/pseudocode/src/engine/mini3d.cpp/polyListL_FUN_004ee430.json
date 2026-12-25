@@ -2,19 +2,19 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 153,
-    "complexity_score": 169,
+    "complexity_score": 170,
     "cross_reference_count": 0,
     "function_call_count": 9,
     "global_count": 10,
     "max_suspect_severity": "moderate",
-    "pseudocode_lines": 54,
+    "pseudocode_lines": 55,
     "suspect_count": 10,
     "suspect_types": [
       "pointer_cast",
       "stack_param",
       "unresolved_funcptr"
     ],
-    "total_lines": 207
+    "total_lines": 208
   },
   "cross_references": [],
   "function": {
@@ -32,7 +32,7 @@
   "function_calls": [
     {
       "addr": "004e4330",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "core_main.c_displayErrorAndQuit_FUN_004e4330"
     },
     {
@@ -248,7 +248,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 34,
+      "line": 35,
       "match": "(CVector3f *)((int)vertices",
       "severity": "moderate",
       "text": "out[7] = ((CVector3f *)((int)vertices + 0x18))->y;",
@@ -256,7 +256,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 36,
+      "line": 37,
       "match": "(CVector3f *)((int)vertices",
       "severity": "moderate",
       "text": "out[8] = ((CVector3f *)((int)vertices + 0x18))->z;",
@@ -264,7 +264,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 37,
+      "line": 38,
       "match": "(CVector3f *)((int)vertices",
       "severity": "moderate",
       "text": "out[9] = ((CVector3f *)((int)vertices + 0xc))->x;",
@@ -272,7 +272,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 38,
+      "line": 39,
       "match": "(CVector3f *)((int)vertices",
       "severity": "moderate",
       "text": "out[10] = ((CVector3f *)((int)vertices + 0xc))->y;",
@@ -280,7 +280,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 39,
+      "line": 40,
       "match": "(CVector3f *)((int)vertices",
       "severity": "moderate",
       "text": "out[0xb] = ((CVector3f *)((int)vertices + 0xc))->z;",
@@ -288,7 +288,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 40,
+      "line": 41,
       "match": "(CVector3f *)((int)vertices",
       "severity": "moderate",
       "text": "out[0xc] = ((CVector3f *)((int)vertices + 0x18))->x;",
@@ -296,7 +296,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 42,
+      "line": 43,
       "match": "(float *)((int)vertices",
       "severity": "moderate",
       "text": "vertices = (float *)((int)vertices + 0x24);",
@@ -304,7 +304,7 @@
     },
     {
       "description": "Unresolved stack parameter",
-      "line": 43,
+      "line": 44,
       "match": "in_stack_00000014",
       "severity": "moderate",
       "text": "} while (iVar1 < in_stack_00000014);",

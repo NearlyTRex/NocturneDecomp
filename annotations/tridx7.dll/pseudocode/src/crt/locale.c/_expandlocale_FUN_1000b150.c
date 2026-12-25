@@ -2,11 +2,11 @@
 // Address: 1000b150
 // Address Range: [[1000b150, 1000b319]]
 // Convention: __cdecl
-// Signature: int __cdecl crt_locale_c__expandlocale_FUN_1000b150(char *locale,char *cat,LC_ID *lc_id,UINT *code_page)
+// Signature: int __cdecl crt_locale_c__expandlocale_FUN_1000b150(char *locale,char *cat,LC_ID *lc_id,UINT *code_page,int category)
 
 #include "nocturne.h"
 
-int __cdecl _expandlocale(char *locale,char *cat,LC_ID *lc_id,UINT *code_page)
+int __cdecl _expandlocale(char *locale,char *cat,LC_ID *lc_id,UINT *code_page,int category)
 
 {
   char cVar1;

@@ -137,6 +137,126 @@
       "value": null
     }
   ],
+  "param_estimates": {
+    "call_site_count": 22,
+    "call_sites": [
+      {
+        "call_addr": "00564880",
+        "call_type": "direct",
+        "caller": "crt_unknown.c_GetRandomSeedPointer_FUN_00564880",
+        "estimated_params": 0,
+        "instructions_analyzed": 0,
+        "method": "push_count",
+        "reg_params": [],
+        "stack_bytes": 0,
+        "stack_params": 0
+      },
+      {
+        "call_addr": "00563b2f",
+        "call_type": "direct",
+        "caller": "crt_stdio.c_fwrite_FUN_00563a50",
+        "estimated_params": 0,
+        "instructions_analyzed": 7,
+        "method": "push_count",
+        "reg_params": [],
+        "stack_bytes": 0,
+        "stack_params": 0
+      },
+      {
+        "call_addr": "0056eedd",
+        "call_type": "direct",
+        "caller": "crt_exception.c_installExceptionHandler_FUN_0056eed8",
+        "estimated_params": 0,
+        "instructions_analyzed": 2,
+        "method": "push_count",
+        "reg_params": [],
+        "stack_bytes": 0,
+        "stack_params": 0
+      },
+      {
+        "call_addr": "0056eeed",
+        "call_type": "direct",
+        "caller": "crt_exception.c_installExceptionHandler_FUN_0056eed8",
+        "estimated_params": 0,
+        "instructions_analyzed": 5,
+        "method": "push_count",
+        "reg_params": [],
+        "stack_bytes": 0,
+        "stack_params": 0
+      },
+      {
+        "call_addr": "0056eef8",
+        "call_type": "direct",
+        "caller": "crt_exception.c_installExceptionHandler_FUN_0056eed8",
+        "estimated_params": 0,
+        "instructions_analyzed": 3,
+        "method": "push_count",
+        "reg_params": [],
+        "stack_bytes": 0,
+        "stack_params": 0
+      },
+      {
+        "call_addr": "0056ef08",
+        "call_type": "direct",
+        "caller": "crt_exception.c_installExceptionHandler_FUN_0056eed8",
+        "estimated_params": 0,
+        "instructions_analyzed": 3,
+        "method": "push_count",
+        "reg_params": [],
+        "stack_bytes": 0,
+        "stack_params": 0
+      },
+      {
+        "call_addr": "00568e80",
+        "call_type": "direct",
+        "caller": "crt_errno.c_setErrno_FUN_00568e80",
+        "estimated_params": 0,
+        "instructions_analyzed": 0,
+        "method": "push_count",
+        "reg_params": [],
+        "stack_bytes": 0,
+        "stack_params": 0
+      },
+      {
+        "call_addr": "00568eb8",
+        "call_type": "direct",
+        "caller": "crt_errno.c_SetWindowsError_FUN_00568eb8",
+        "estimated_params": 0,
+        "instructions_analyzed": 0,
+        "method": "push_count",
+        "reg_params": [],
+        "stack_bytes": 0,
+        "stack_params": 0
+      },
+      {
+        "call_addr": "0056ef24",
+        "call_type": "direct",
+        "caller": "crt_exception.c_RemoveExceptionHandler_FUN_0056ef24",
+        "estimated_params": 0,
+        "instructions_analyzed": 0,
+        "method": "push_count",
+        "reg_params": [],
+        "stack_bytes": 0,
+        "stack_params": 0
+      },
+      {
+        "call_addr": "0056ef38",
+        "call_type": "direct",
+        "caller": "crt_exception.c_RemoveExceptionHandler_FUN_0056ef24",
+        "estimated_params": 0,
+        "instructions_analyzed": 7,
+        "method": "push_count",
+        "reg_params": [],
+        "stack_bytes": 0,
+        "stack_params": 0
+      }
+    ],
+    "confidence": "high",
+    "declared_params": 0,
+    "declared_stack_bytes": 0,
+    "estimated_params": 0,
+    "matches_declared": true
+  },
   "pcode_summary": {
     "avg_pcode_per_instr": 1.0,
     "instruction_count": 2,
@@ -161,5 +281,16 @@
     "return_addr_offset": 0,
     "variables": []
   },
-  "suspects": []
+  "suspects": [],
+  "vtable_info": {
+    "entries": [
+      {
+        "class_name": "Unknown",
+        "offset": 0,
+        "vtable_addr": "005c1abc"
+      }
+    ],
+    "in_vtable": true,
+    "vtable_count": 1
+  }
 }

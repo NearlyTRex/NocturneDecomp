@@ -43,7 +43,8 @@ int __cdecl core_event_cpp_CEventList_executeCommandString_FUN_0048c170(CEventLi
         if (g_EventDryRun != 0) {
           return 0;
         }
-        engine_console_cpp_CConsole_printf_FUN_00441ff0(g_CConsolePtr,"%s\n");
+        engine_console_cpp_CConsole_printf_FUN_00441ff0
+                  (g_CConsolePtr,"%s\n",g_EventErrorMessageBuffer);
       }
     }
   } while( true );

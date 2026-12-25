@@ -59,6 +59,60 @@
       "value": null
     }
   ],
+  "param_estimates": {
+    "call_site_count": 4,
+    "call_sites": [
+      {
+        "call_addr": "005fdae3",
+        "call_type": "direct",
+        "caller": "crt_stdio.c_fread_FUN_005fd990",
+        "estimated_params": 0,
+        "instructions_analyzed": 2,
+        "method": "push_count",
+        "reg_params": [],
+        "stack_bytes": 0,
+        "stack_params": 0
+      },
+      {
+        "call_addr": "005fdb06",
+        "call_type": "direct",
+        "caller": "crt_stdio.c_fread_FUN_005fd990",
+        "estimated_params": 1,
+        "instructions_analyzed": 7,
+        "method": "push_count",
+        "reg_params": [],
+        "stack_bytes": 4,
+        "stack_params": 1
+      },
+      {
+        "call_addr": "005fdb32",
+        "call_type": "direct",
+        "caller": "crt_stdio.c_fread_FUN_005fd990",
+        "estimated_params": 1,
+        "instructions_analyzed": 17,
+        "method": "push_count",
+        "reg_params": [],
+        "stack_bytes": 4,
+        "stack_params": 1
+      },
+      {
+        "call_addr": "005fe916",
+        "call_type": "direct",
+        "caller": "crt_stdio.c_FillBufferAndGetChar_FUN_005fe910",
+        "estimated_params": 1,
+        "instructions_analyzed": 3,
+        "method": "push_count",
+        "reg_params": [],
+        "stack_bytes": 4,
+        "stack_params": 1
+      }
+    ],
+    "confidence": "high",
+    "declared_params": 1,
+    "declared_stack_bytes": 4,
+    "estimated_params": 1,
+    "matches_declared": true
+  },
   "pcode_summary": {
     "avg_pcode_per_instr": 4.16,
     "instruction_count": 75,

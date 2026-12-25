@@ -30,7 +30,6 @@ void __cdecl core_platfrm_cpp_CPlatform_process_FUN_005114f0(CPlatform *this_ptr
   bool bVar15;
   byte bVar16;
   float afStackY_10dc [840];
-  CCharacter *in_stack_fffffc58;
   char cVar17;
   uint in_stack_fffffc64;
   CVector3f *input_local_point;
@@ -43,15 +42,11 @@ void __cdecl core_platfrm_cpp_CPlatform_process_FUN_005114f0(CPlatform *this_ptr
   CMatrix3x4f CStack_17c;
   byte auStack_144 [36];
   CKeyFramedModelInstance *pCStack_120;
-  uint auStack_10c [3];
-  float fStack_100;
-  float fStack_f8;
-  float fStack_f4;
-  uint uStack_f0;
+  uint auStack_10c [2];
+  CBoundingBox3D CStack_104;
   float afStack_ec [4];
-  float afStack_dc [2];
-  UOrientationVector UStack_d4;
-  float afStack_c8 [3];
+  float afStack_dc [3];
+  CVector3f CStack_d0;
   CVector3f CStack_bc;
   CVector3f CStack_b0;
   float fStack_a4;
@@ -242,20 +237,16 @@ LAB_00511630:
       this_ptr_00 = *(CCharacter **)((int)g_CDemonSetPtr->characters + iStack_20);
       EVar5 = (*(((this_ptr_00->base).vtable._uc)->_uc).getDeathState)(this_ptr_00);
       if (((int)EVar5 < 1) &&
-         (in_stack_fffffc58 = this_ptr_00,
-         iVar3 = (*((this_ptr_00->base).vtable._ub)->shouldIgnoreForTargeting)(&this_ptr_00->base),
+         (iVar3 = (*((this_ptr_00->base).vtable._ub)->shouldIgnoreForTargeting)(&this_ptr_00->base),
          iVar3 == 0)) {
         if (this_ptr->push_flag == 0) {
           if (((this_ptr->base).location.position.y < CStack_30.y) &&
-             (in_stack_fffffc58 = (CCharacter *)this_ptr,
-             iVar3 = core_platfrm_cpp_CPlatform_isActorOnPlatform_FUN_005127f0
-                               (this_ptr,&this_ptr_00->base), iVar3 != 0)) {
-            in_stack_fffffc58 = (CCharacter *)0x0;
+             (iVar3 = core_platfrm_cpp_CPlatform_isActorOnPlatform_FUN_005127f0
+                                (this_ptr,&this_ptr_00->base), iVar3 != 0)) {
             (*(((this_ptr_00->base).vtable._uc)->_uc).kill)(this_ptr_00,8,(CVector3f *)0x0,-1.0);
           }
         }
         else {
-          in_stack_fffffc58 = (CCharacter *)this_ptr;
           core_actor_cpp_CDemonActor_worldToLocalPoint_FUN_00408bf0
                     (&this_ptr->base,&(this_ptr_00->base).location.position,
                      (CVector3f *)(auStack_90 + 4));
@@ -263,11 +254,9 @@ LAB_00511630:
           *(float *)((int)&CStack_bc + (uint)bVar16 * -8 + 4) = afStack_88[(uint)bVar16 * -2];
           *(float *)((int)&CStack_bc + ((uint)bVar16 * -2 + (uint)bVar16 * -2) * 4 + 8) =
                afStack_88[(uint)bVar16 * -2 + (uint)bVar16 * -2 + 1];
-          if ((CStack_bc.y <= fStack_f4) && (fStack_100 + (float)-20 <= CStack_bc.y))
-          {
-            in_stack_fffffc58 = (CCharacter *)(auStack_10c + 2);
-            core_box_cpp_CBoundingBox3D_clampPoint_FUN_0041ee30
-                      ((CBoundingBox3D *)in_stack_fffffc58,&CStack_bc,&CStack_b0);
+          if ((CStack_bc.y <= CStack_104.max.y) &&
+             (CStack_104.min.y + (float)-20 <= CStack_bc.y)) {
+            core_box_cpp_CBoundingBox3D_clampPoint_FUN_0041ee30(&CStack_104,&CStack_bc,&CStack_b0);
             fVar1 = CStack_bc.y;
             fVar7 = CStack_bc.x;
             fStack_a4 = CStack_b0.x;
@@ -286,12 +275,11 @@ LAB_00511630:
               afStack_40[0] = 0.0;
               core_setcolid_cpp_SCollisionInfo_ctor_FUN_0053ed80((SCollisionInfo *)auStack_144);
               auStack_144._0_4_ = 0;
-              in_stack_fffffc58 = this_ptr_00;
               EVar6 = (*((this_ptr_00->base).vtable._ub)->getCollisionType)
                                 (&this_ptr_00->base,(SCollisionInfo *)auStack_144);
               if ((((EVar6 == COLLISION_TYPE_CYLINDER) &&
                    (CStack_b0.x + (float)auStack_144._28_4_ <= afStack_ec[0])) &&
-                  (fStack_f8 <= CStack_b0.x + (float)auStack_144._32_4_)) &&
+                  (CStack_104.max.x <= CStack_b0.x + (float)auStack_144._32_4_)) &&
                  ((fVar7 = afStack_40[1] * afStack_40[1] + afStack_40[3] * afStack_40[3],
                   fVar7 <= (float)pCStack_120 * (float)pCStack_120 &&
                   (fVar7 = SQRT(fVar7), 0.0 < fVar7)))) {
@@ -316,7 +304,6 @@ LAB_00511630:
                      *(uint *)
                       ((int)&CStack_30 + ((uint)bVar16 * -2 + (uint)bVar16 * -2) * 4 + 8);
                 CStack_78.y = (this_ptr_00->base).location.position.y;
-                in_stack_fffffc58 = (CCharacter *)0x511dee;
                 (*((this_ptr_00->base).vtable._ub)->setPositionAndOrientation)
                           (&this_ptr_00->base,&CStack_78,&(this_ptr_00->base).orient.vec);
               }
@@ -355,24 +342,24 @@ LAB_00511630:
         afStack_60[(uint)bVar16 * -2] = *(float *)((int)&CStack_78 + (uint)bVar16 * -8);
         afStack_60[(uint)bVar16 * -2 + (uint)bVar16 * -2 + 1] =
              *(float *)((int)&CStack_78 + (uint)bVar16 * -8 + (uint)bVar16 * -8 + 4);
-        core_xform_cpp_matrixToEulerAngles_FUN_00583b10(&CStack_23c,(CVector3f *)in_stack_fffffc58);
+        core_xform_cpp_matrixToEulerAngles_FUN_00583b10(&CStack_23c,&CStack_d0);
         fVar2 = afStack_60[1];
         fVar1 = afStack_60[0];
         fVar7 = fStack_64;
-        afStack_60[2] = UStack_d4.vec.y;
-        afStack_60[(uint)bVar16 * -2 + 3] = afStack_c8[(uint)bVar16 * -2 + -1];
+        afStack_60[2] = CStack_d0.x;
+        afStack_60[(uint)bVar16 * -2 + 3] = *(float *)((int)&CStack_d0 + (uint)bVar16 * -8 + 4);
         afStack_60[(uint)bVar16 * -2 + (uint)bVar16 * -2 + 4] =
-             afStack_c8[(uint)bVar16 * -2 + (uint)bVar16 * -2];
+             *(float *)((int)&CStack_d0 + (uint)bVar16 * -8 + (uint)bVar16 * -8 + 8);
         afStack_dc[0] = fVar7 - ((CVector3f *)(iVar3 + 0x20))->x;
         afStack_dc[1] = fVar1 - *(float *)(iVar3 + 0x24);
-        UStack_d4.vec.x = fVar2 - *(float *)(iVar3 + 0x28);
-        fStack_f4 = afStack_dc[0];
+        afStack_dc[2] = fVar2 - *(float *)(iVar3 + 0x28);
+        CStack_104.max.y = afStack_dc[0];
         afStack_ec[(uint)bVar16 * -2 + -1] = afStack_dc[(uint)bVar16 * -2 + 1];
         afStack_ec[(uint)bVar16 * -2 + (uint)bVar16 * -2] =
-             *(float *)((int)&UStack_d4 + ((uint)bVar16 * -2 + (uint)bVar16 * -2) * 4);
-        if ((float *)(iVar3 + 0xe0) != &fStack_f4) {
-          *(float *)(iVar3 + 0xe0) = fStack_f4;
-          *(uint *)(iVar3 + 0xe4) = uStack_f0;
+             afStack_dc[(uint)bVar16 * -2 + (uint)bVar16 * -2 + 2];
+        if ((float *)(iVar3 + 0xe0) != &CStack_104.max.y) {
+          *(float *)(iVar3 + 0xe0) = CStack_104.max.y;
+          *(float *)(iVar3 + 0xe4) = CStack_104.max.z;
           *(float *)(iVar3 + 0xe8) = afStack_ec[0];
         }
         *(uint *)(iVar3 + 0xec) = 0;

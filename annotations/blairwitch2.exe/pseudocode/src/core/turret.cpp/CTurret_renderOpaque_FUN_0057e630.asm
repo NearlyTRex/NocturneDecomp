@@ -17,8 +17,8 @@
 ;   core_dmodel.cpp_CKeyFramedModelInstance_prepareForRendering_FUN_0044fcc0
 ;   core_turret.cpp_CTurret_getCurFrame_FUN_0057ee90
 ;   engine_drender.cpp_CDemonRenderer_applyScaledTransform_FUN_0046b350
+;   engine_drender.cpp_CDemonRenderer_matrixPop_FUN_0046b4a0
 ;   engine_drender.cpp_CDemonRenderer_processCameraRelativeVertex_FUN_0046b2b0
-;   engine_drender.cpp_pop_FUN_0046b4a0
 ;
 ; *****************************************************************************
 
@@ -127,8 +127,8 @@ section .text
     ADD ESP,0xc                         ; 0057e726
     MOV EBP,dword ptr [0x0060b280]      ; 0057e729 | g_CDemonRenderer_PTR_0060b280
     PUSH EBP                            ; 0057e72f
-    CALL engine_drender.cpp_pop_FUN_0046b4a0 ; 0057e730
-        ;   XREF to: 0046b4a0 (UNCONDITIONAL_CALL)  ; void engine_drender.cpp_pop_FUN_0046b4a0()
+    CALL engine_drender.cpp_CDemonRenderer_matrixPop_FUN_0046b4a0 ; 0057e730
+        ;   XREF to: 0046b4a0 (UNCONDITIONAL_CALL)  ; void engine_drender.cpp_CDemonRenderer_matrixPop_FUN_0046b4a0(CDemonRenderer * this_ptr)
     ADD ESP,0x4                         ; 0057e735
     MOV EAX,ESI                         ; 0057e738
     ADD ESP,0x34                        ; 0057e73a

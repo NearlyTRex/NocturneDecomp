@@ -194,7 +194,7 @@ LAB_004e4c80:
   engine_drender_cpp_CDemonRenderer_renderBlendedDirect_FUN_00483050
             (g_CDemonRenderer_PTR_00612560,&g_GoreQuadPrimitive.base);
   if (this_ptr->is_wall_splat == 1) {
-    engine_drender_cpp_pop_FUN_004839a0();
+    engine_drender_cpp_CDemonRenderer_matrixPop_FUN_004839a0(g_CDemonRenderer_PTR_00612560);
     return;
   }
   return;

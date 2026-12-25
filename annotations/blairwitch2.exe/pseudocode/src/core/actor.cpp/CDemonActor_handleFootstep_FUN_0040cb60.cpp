@@ -13,11 +13,13 @@ uint __cdecl core_actor_cpp_CDemonActor_handleFootstep_FUN_0040cb60(CDemonActor 
   float fVar2;
   float fVar3;
   int iVar4;
-  uint uVar5;
-  float10 fVar6;
+  char *pcVar5;
+  uint uVar6;
   float10 fVar7;
   float10 fVar8;
+  float10 fVar9;
   int max_value;
+  double dVar10;
   char acStack_d0 [100];
   CVector3f CStack_6c;
   float fStack_60;
@@ -92,13 +94,13 @@ LAB_0040cc81:
         fStack_18 = core_actor_cpp_getRandomFloatFromRange_FUN_0040cf60(0.7853982,1.5707964);
         fStack_14 = fStack_18;
         fStack_14 = core_actor_cpp_getRandomFloatFromRange_FUN_0040cf60(0.0,6.2831855);
-        fVar6 = (float10)fcos((float10)fStack_18);
-        fVar7 = (float10)fcos((float10)fStack_14);
-        fVar8 = (float10)fsin((float10)fStack_14);
+        fVar7 = (float10)fcos((float10)fStack_18);
+        fVar8 = (float10)fcos((float10)fStack_14);
+        fVar9 = (float10)fsin((float10)fStack_14);
         aCStack_48[0].y = 0.0;
         uStack_1c = 0x41700000;
-        aCStack_48[0].x = (float)(fVar7 * fVar6);
-        aCStack_48[0].z = (float)(fVar8 * fVar6);
+        aCStack_48[0].x = (float)(fVar8 * fVar7);
+        aCStack_48[0].z = (float)(fVar9 * fVar7);
         if (&CStack_6c != position) {
           CStack_6c.x = position->x;
           CStack_6c.y = position->y;
@@ -110,9 +112,10 @@ LAB_0040cc81:
       } while (iVar4 < this_ptr->footstep_particle_count);
     }
   }
-  core_ground_cpp_getGroundTypeCode_FUN_004ca7c0(ground_type);
-  _sprintf(acStack_d0,"footstep%s0?");
-  uVar5 = core_sound_cpp_CSound_playActorSound_FUN_0055ae50
+  dVar10 = (double)volume;
+  pcVar5 = core_ground_cpp_getGroundTypeCode_FUN_004ca7c0(ground_type);
+  _sprintf(acStack_d0,"footstep%s0?",pcVar5,dVar10);
+  uVar6 = core_sound_cpp_CSound_playActorSound_FUN_0055ae50
                     (g_CSound_PTR_0061c068,this_ptr,acStack_d0,position);
-  return uVar5;
+  return uVar6;
 }

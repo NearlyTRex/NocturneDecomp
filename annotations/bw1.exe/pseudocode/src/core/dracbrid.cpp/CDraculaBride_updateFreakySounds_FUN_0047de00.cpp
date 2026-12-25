@@ -116,7 +116,9 @@ void __cdecl core_dracbrid_cpp_CDraculaBride_updateFreakySounds_FUN_0047de00(CDr
           pfVar1[2] = local_40[0];
           pfVar1[3] = local_40[1];
         }
-        engine_console_cpp_CConsole_printf_FUN_00445430(g_CConsolePtr,"%5.2f %5.2f %5.2f\n");
+        engine_console_cpp_CConsole_printf_FUN_00445430
+                  (g_CConsolePtr,"%5.2f %5.2f %5.2f\n",(double)local_24[1],(double)local_24[2]
+                   ,(double)local_24[3]);
         core_spline_cpp_evaluateSplineTangent3D_FUN_005841d0
                   ((float *)&stack0xffffff60,(CVector3f *)(local_24 + 8),
                    (CVector3f *)(local_24 + 0xb),(CVector3f *)(local_24 + 0xe),

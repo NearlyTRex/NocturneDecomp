@@ -6,7 +6,7 @@
 // Signature: void __cdecl dll_dx7_cpp_applyRenderState_FUN_10003f10(uint render_flags)
 
 #include "nocturne.h"
-#include "fastmath.h"
+#include "system/intrinsics.h"
 
 void __cdecl dll_dx7_cpp_applyRenderState_FUN_10003f10(uint render_flags)
 
@@ -150,7 +150,10 @@ LAB_10004282:
       g_TextureLodScale = 1.0 / (float)iVar1;
     }
     else {
-      g_TextureLodScale = 1.0 / fastSqrtBiased((float)iVar1,g_FlyModeDepthBias);
+      // Fast square root: halves the float's bits, then adds the bias from fly.ini.
+      g_TextureLodScale =
+           1.0 / __BITCAST_FLOAT((uint32_t)(((int)__BITCAST_UINT32((float)iVar1) >> 1) +
+                                            g_FlyModeDepthBias));
     }
   }
   if ((render_flags & 0x10) == 0) {

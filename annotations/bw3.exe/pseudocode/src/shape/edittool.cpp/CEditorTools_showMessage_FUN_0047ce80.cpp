@@ -2,11 +2,11 @@
 // Address: 0047ce80
 // Address Range: [[0047ce80, 0047cedb]]
 // Convention: __cdecl
-// Signature: void __cdecl shape_edittool_cpp_CEditorTools_showMessage_FUN_0047ce80(CEditorTools *this_ptr,char *format)
+// Signature: void __cdecl shape_edittool_cpp_CEditorTools_showMessage_FUN_0047ce80(CEditorTools *this_ptr,char *format,...)
 
 #include "nocturne.h"
 
-void __cdecl shape_edittool_cpp_CEditorTools_showMessage_FUN_0047ce80(CEditorTools *this_ptr,char *format)
+void __cdecl shape_edittool_cpp_CEditorTools_showMessage_FUN_0047ce80(CEditorTools *this_ptr,char *format,...)
 
 {
   char local_408 [1024];

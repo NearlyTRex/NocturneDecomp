@@ -2,15 +2,14 @@
   "compile_source": "c",
   "complexity": {
     "assembly_lines": 80,
-    "complexity_score": 117,
+    "complexity_score": 102,
     "cross_reference_count": 3,
     "function_call_count": 0,
     "global_count": 0,
     "max_suspect_severity": "moderate",
     "pseudocode_lines": 67,
-    "suspect_count": 4,
+    "suspect_count": 3,
     "suspect_types": [
-      "param_count_too_many",
       "unrolled_memcpy"
     ],
     "total_lines": 147
@@ -45,7 +44,7 @@
     ],
     "convention": "__cdecl",
     "name": "crt_stdio.c__fptostr_FUN_1000a2c0",
-    "signature": "errno_t __cdecl crt_stdio_c__fptostr_FUN_1000a2c0(char *buf,size_t size_in_bytes,int digits,STRFLT pt_flt)"
+    "signature": "void __cdecl crt_stdio_c__fptostr_FUN_1000a2c0(char *buf,int digits,STRFLT pt_flt)"
   },
   "function_calls": [],
   "globals": [],
@@ -87,10 +86,10 @@
       }
     ],
     "confidence": "high",
-    "declared_params": 4,
-    "declared_stack_bytes": 16,
+    "declared_params": 3,
+    "declared_stack_bytes": 12,
     "estimated_params": 3,
-    "matches_declared": false
+    "matches_declared": true
   },
   "pcode_summary": {
     "avg_pcode_per_instr": 5.790322580645161,
@@ -123,10 +122,10 @@
     "pcode_op_count": 359
   },
   "stack_frame": {
-    "frame_size": 20,
+    "frame_size": 16,
     "local_size": 4,
     "param_offset": 4,
-    "param_size": 16,
+    "param_size": 12,
     "return_addr_offset": 0,
     "variables": [
       {
@@ -138,22 +137,15 @@
       },
       {
         "is_param": true,
-        "name": "size_in_bytes",
-        "offset": 8,
-        "size": 4,
-        "type": "size_t"
-      },
-      {
-        "is_param": true,
         "name": "digits",
-        "offset": 12,
+        "offset": 8,
         "size": 4,
         "type": "int"
       },
       {
         "is_param": true,
         "name": "pt_flt",
-        "offset": 16,
+        "offset": 12,
         "size": 4,
         "type": "STRFLT"
       }
@@ -165,7 +157,7 @@
       "line": 64,
       "match": "for (...; != 0; ... + -1)",
       "severity": "moderate",
-      "text": "for (uVar4 = uVar3 & 3; uVar4 != 0; uVar4 = uVar4 - 1) {",
+      "text": "for (uVar3 = uVar3 & 3; uVar3 != 0; uVar3 = uVar3 - 1) {",
       "type": "unrolled_memcpy"
     },
     {
@@ -183,17 +175,6 @@
       "severity": "moderate",
       "text": "// 1000a333: MOVSD.REP ES:EDI,ESI",
       "type": "unrolled_memcpy"
-    },
-    {
-      "call_site_count": 3,
-      "declared_params": 4,
-      "description": "Signature has too many params - likely wrong calling convention",
-      "estimated_params": 3,
-      "fix_type": "remove_params",
-      "match": "declared:4 vs estimated:3",
-      "param_delta": -1,
-      "text": "Function declares 4 params but call sites push 3 (1 extra)",
-      "type": "param_count_too_many"
     }
   ]
 }

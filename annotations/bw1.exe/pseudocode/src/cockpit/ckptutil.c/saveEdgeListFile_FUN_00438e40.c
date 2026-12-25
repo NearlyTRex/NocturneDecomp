@@ -9,9 +9,16 @@
 void __cdecl cockpit_ckptutil_c_saveEdgeListFile_FUN_00438e40(char *filename,SEdgeList *edge_lists,int edge_list_count)
 
 {
-  int iVar1;
-  _FILE *file;
+  short *psVar1;
   int iVar2;
+  int iVar3;
+  ushort uVar4;
+  int iVar5;
+  int iVar6;
+  _FILE *file;
+  int *piVar7;
+  int iVar8;
+  int iVar9;
   char acStack_6c [80];
   int iStack_1c;
   SEdgeList *pSStack_18;
@@ -24,21 +31,31 @@ void __cdecl cockpit_ckptutil_c_saveEdgeListFile_FUN_00438e40(char *filename,SEd
   }
   file = engine_dosio_cpp_getFile_FUN_00479180("art",filename,"wt");
   if (file == (_FILE *)0x0) {
-    _sprintf(acStack_6c,"Could not create output file (%s).");
+    _sprintf(acStack_6c,"Could not create output file (%s).",filename);
     g_CurrentLineNumber = 1278;
     g_CurrentFilename = "..\\cockpit\\ckptutil.c";
     core_main_c_displayErrorAndQuit_FUN_005030e0(acStack_6c);
   }
-  _fprintf(file,"%d\n");
+  _fprintf(file,"%d\n",edge_list_count);
   if (0 < edge_list_count) {
     iStack_1c = edge_list_count << 3;
     pSStack_18 = edge_lists;
     iStack_14 = 0;
     do {
-      _fprintf(file,"%d\n");
-      iVar1 = iStack_14;
-      for (iVar2 = 0; iVar2 < *(int *)((int)&edge_lists->edge_count + iVar1); iVar2 = iVar2 + 1) {
-        _fprintf(file,"%3d %3d %3d %3d %d\n");
+      _fprintf(file,"%d\n",pSStack_18->edge_count);
+      iVar6 = iStack_14;
+      iVar9 = 0;
+      for (iVar8 = 0; piVar7 = (int *)((int)&edge_lists->edge_data + iVar6), iVar8 < piVar7[1];
+          iVar8 = iVar8 + 1) {
+        iVar5 = *piVar7;
+        uVar4 = *(ushort *)(iVar9 + 6 + iVar5);
+        iVar2 = iVar9 + 4;
+        iVar3 = iVar9 + 2;
+        psVar1 = (short *)(iVar9 + iVar5);
+        iVar9 = iVar9 + 8;
+        _fprintf(file,"%3d %3d %3d %3d %d\n",(int)*psVar1,(int)*(short *)(iVar3 + iVar5),
+                   (int)*(short *)(iVar2 + iVar5),(int)((short)(uVar4 * 2) >> 1),
+                   (uint)(uVar4 >> 0xf));
       }
       iStack_14 = iStack_14 + 8;
       pSStack_18 = pSStack_18 + 1;

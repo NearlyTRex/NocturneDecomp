@@ -61,7 +61,8 @@ void __cdecl core_doc_cpp_CDoc_processDamage_FUN_004737b0(CDoc *this_ptr,SDamage
     (this_ptr->base).base.hit_points = 0.0;
     engine_console_cpp_CConsole_printf_FUN_00445430(this_ptr_00,"Using auto health\n");
     core_inv_cpp_CInventory_autoUseHealthItem_FUN_004fc3e0(&(this_ptr->base).inventory);
-    engine_console_cpp_CConsole_printf_FUN_00445430(g_CConsolePtr,"hit points: %3.2f\n");
+    engine_console_cpp_CConsole_printf_FUN_00445430
+              (g_CConsolePtr,"hit points: %3.2f\n",(double)(this_ptr->base).base.hit_points);
   }
   pCStack_18 = &(this_ptr->base).base.model.base;
   if ((this_ptr->base).base.hit_points <= 0.0) {

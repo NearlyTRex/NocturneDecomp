@@ -1,8 +1,10 @@
 ; *****************************************************************************
 ;                               FUNCTION
 ; *****************************************************************************
-; void __cdecl dll_dx7_cpp_uploadCurrentTexture_FUN_10003a80(void)
+; void __cdecl dll_dx7_cpp_uploadCurrentTexture_FUN_10003a80(int texture_index)
 ;
+; Parameters:
+; int              Stack[0x4]:4   texture_index
 ; Local Variables:
 ; undefined4       Stack[-0x94]:4  local_94
 ; undefined4       Stack[-0x90]:4  local_90

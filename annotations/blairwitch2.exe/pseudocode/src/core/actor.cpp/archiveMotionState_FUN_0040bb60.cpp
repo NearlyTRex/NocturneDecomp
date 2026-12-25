@@ -12,12 +12,12 @@ void __cdecl core_actor_cpp_archiveMotionState_FUN_0040bb60(CMotionController *m
   int iVar1;
   
   if (g_ActorReadingMode != 1) {
-    _fprintf(g_ActorDataFile,"%s{ // %s\n");
+    _fprintf(g_ActorDataFile,"%s{ // %s\n",g_PropertyNamePrefix,property_name);
     core_actor_cpp_adjustIndentationLevel_FUN_0040b050(1);
     core_motion_cpp_CMotionController_save_FUN_00504250
               (motion_controller,g_ActorDataFile,g_PropertyNamePrefix);
     core_actor_cpp_adjustIndentationLevel_FUN_0040b050(-1);
-    _fprintf(g_ActorDataFile,"%s}\n");
+    _fprintf(g_ActorDataFile,"%s}\n",g_PropertyNamePrefix);
     return;
   }
   do {

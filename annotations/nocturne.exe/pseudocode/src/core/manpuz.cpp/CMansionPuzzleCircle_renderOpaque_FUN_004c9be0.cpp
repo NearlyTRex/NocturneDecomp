@@ -16,35 +16,36 @@ int __cdecl core_manpuz_cpp_CMansionPuzzleCircle_renderOpaque_FUN_004c9be0(CMans
   CVector3i CStack_14;
   
   core_actor_cpp_CDemonActor_setupRenderState_FUN_00409f20(&this_ptr->base);
+  iVar2 = 0;
   this_ptr_00 = (*((this_ptr->base).vtable._ub)->getBoundingBox)(&this_ptr->base,&local_2c);
-  iVar1 = core_box_cpp_CBoundingBox3D_isVisible_FUN_0041ceb0(this_ptr_00);
-  if (iVar1 != 0) {
+  iVar2 = core_box_cpp_CBoundingBox3D_isVisible_FUN_0041ceb0(this_ptr_00,iVar2);
+  if (iVar2 != 0) {
     CStack_14.x = (int)ROUND(g_ZeroVector.f.x * 256.0f);
     CStack_14.y = (int)ROUND(g_ZeroVector.f.y * 256.0f);
     CStack_14.z = (int)ROUND(g_ZeroVector.f.z * 256.0f);
     engine_special_cpp_transformAndProjectPoint_FUN_0053075c
               (&g_CDemonRenderer_PTR_005ae704->vertex_buffer_ptr[1000].projected_vertex,&CStack_14);
-    iVar2 = 0;
+    iVar1 = 0;
     do {
-      core_manpuz_cpp_CMansionPuzzleCircle_renderPanel_FUN_004ca710(this_ptr,iVar2);
-      core_manpuz_cpp_CMansionPuzzleCircle_renderGem_FUN_004ca790(this_ptr,iVar2);
-      iVar2 = iVar2 + 1;
-    } while (iVar2 < 0xc);
+      core_manpuz_cpp_CMansionPuzzleCircle_renderPanel_FUN_004ca710(this_ptr,iVar1);
+      core_manpuz_cpp_CMansionPuzzleCircle_renderGem_FUN_004ca790(this_ptr,iVar1);
+      iVar1 = iVar1 + 1;
+    } while (iVar1 < 0xc);
     if ((g_CDemonMission_PTR_005baf90->is_in_editor != 0) &&
-       (iVar2 = engine_drender_cpp_CDemonRenderer_isShadowPass_FUN_00461090
-                          (g_CDemonRenderer_PTR_005ae704), iVar2 == 0)) {
-      iVar2 = 0;
+       (iVar1 = engine_drender_cpp_CDemonRenderer_isShadowPass_FUN_00461090
+                          (g_CDemonRenderer_PTR_005ae704), iVar1 == 0)) {
+      iVar1 = 0;
       do {
-        iVar2 = iVar2 + 1;
-      } while (iVar2 < 0xc);
+        iVar1 = iVar1 + 1;
+      } while (iVar1 < 0xc);
     }
-    iVar2 = 0;
+    iVar1 = 0;
     do {
-      core_manpuz_cpp_CMansionPuzzleCircle_renderReflector_FUN_004cabf0(this_ptr,iVar2);
-      iVar2 = iVar2 + 1;
-    } while (iVar2 < 2);
+      core_manpuz_cpp_CMansionPuzzleCircle_renderReflector_FUN_004cabf0(this_ptr,iVar1);
+      iVar1 = iVar1 + 1;
+    } while (iVar1 < 2);
     core_actor_cpp_CDemonActor_restoreRenderState_FUN_00409f60(&this_ptr->base);
-    return iVar1;
+    return iVar2;
   }
   core_actor_cpp_CDemonActor_restoreRenderState_FUN_00409f60(&this_ptr->base);
   return 0;

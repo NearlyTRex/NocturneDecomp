@@ -368,7 +368,8 @@ LAB_00569a2a:
                 SQRT(afStack_104[1] * afStack_104[1] +
                      fStack_108 * fStack_108 + afStack_104[0] * afStack_104[0]))) {
           engine_console_cpp_CConsole_printf_FUN_00436710
-                    (g_CConsolePtr,"%s out of reach - canceling pickup\n");
+                    (g_CConsolePtr,"%s out of reach - canceling pickup\n",
+                     (this_ptr->base).object_to_pick_up);
           (this_ptr->base).object_to_pick_up = (CDemonActor *)0x0;
           return 0;
         }
@@ -415,7 +416,7 @@ LAB_00569a2a:
   default:
     g_CurrentFilename = "..\\core\\stranger.cpp";
     g_CurrentLineNumber = 3373;
-    core_main_c_displayErrorAndQuit_FUN_004e4500("Hell froze - invalid pickUpType: %d");
+    core_main_c_displayErrorAndQuit_FUN_004e4500("Hell froze - invalid pickUpType: %d",uStack_3c);
     goto LAB_00569dc5;
   }
   engine_console_cpp_CConsole_printf_FUN_00436710(this_ptr_00,in_stack_fffffd78);

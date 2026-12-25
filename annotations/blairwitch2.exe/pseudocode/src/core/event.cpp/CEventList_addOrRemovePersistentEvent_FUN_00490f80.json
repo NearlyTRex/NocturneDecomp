@@ -68,7 +68,7 @@
     },
     {
       "addr": "004e4500",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "core_main.c_displayErrorAndQuit_FUN_004e4500"
     },
     {
@@ -120,6 +120,115 @@
       "value": null
     }
   ],
+  "param_estimates": {
+    "call_site_count": 9,
+    "call_sites": [
+      {
+        "call_addr": "0048b3d5",
+        "call_type": "direct",
+        "caller": "core_event.cpp_CEventList_executeCommand_FUN_00489670",
+        "estimated_params": 3,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 12,
+        "stack_params": 3
+      },
+      {
+        "call_addr": "0048b45b",
+        "call_type": "direct",
+        "caller": "core_event.cpp_CEventList_executeCommand_FUN_00489670",
+        "estimated_params": 3,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 12,
+        "stack_params": 3
+      },
+      {
+        "call_addr": "004cfffc",
+        "call_type": "direct",
+        "caller": "core_hero.cpp_CHero_addCarriedItemToInventory_FUN_004cff90",
+        "estimated_params": 3,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 12,
+        "stack_params": 3
+      },
+      {
+        "call_addr": "004d0043",
+        "call_type": "direct",
+        "caller": "core_hero.cpp_CHero_addCarriedItemToInventory_FUN_004cff90",
+        "estimated_params": 3,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 12,
+        "stack_params": 3
+      },
+      {
+        "call_addr": "004d005e",
+        "call_type": "direct",
+        "caller": "core_hero.cpp_CHero_addCarriedItemToInventory_FUN_004cff90",
+        "estimated_params": 3,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 12,
+        "stack_params": 3
+      },
+      {
+        "call_addr": "004dcc93",
+        "call_type": "direct",
+        "caller": "core_inv.cpp_CInventory_select_FUN_004dc8c0",
+        "estimated_params": 3,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 12,
+        "stack_params": 3
+      },
+      {
+        "call_addr": "004d2541",
+        "call_type": "direct",
+        "caller": "core_hostage.cpp_CHostage_process_FUN_004d1660",
+        "estimated_params": 3,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 12,
+        "stack_params": 3
+      },
+      {
+        "call_addr": "004d281f",
+        "call_type": "direct",
+        "caller": "core_hostage.cpp_CHostage_process_FUN_004d1660",
+        "estimated_params": 3,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 12,
+        "stack_params": 3
+      },
+      {
+        "call_addr": "005a3bd4",
+        "call_type": "direct",
+        "caller": "core_schngeis.cpp_CSchnellGeist_processDamage_FUN_005a3ba0",
+        "estimated_params": 3,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 12,
+        "stack_params": 3
+      }
+    ],
+    "confidence": "high",
+    "declared_params": 3,
+    "declared_stack_bytes": 12,
+    "estimated_params": 3,
+    "matches_declared": true
+  },
   "pcode_summary": {
     "avg_pcode_per_instr": 5.9504950495049505,
     "instruction_count": 101,

@@ -30,6 +30,7 @@ int __cdecl core_skeleton_cpp_CSkeleton_findBone_FUN_005634f0(CSkeleton *this_pt
   }
   g_CurrentFilename = "..\\core\\skeleton.cpp";
   g_CurrentLineNumber = 386;
-  core_main_c_displayErrorAndQuit_FUN_005030e0("Can't find bone %s in skeleton %s!");
+  core_main_c_displayErrorAndQuit_FUN_005030e0
+            ("Can't find bone %s in skeleton %s!",bone_name,this_ptr->loaded_filename);
   return -1;
 }

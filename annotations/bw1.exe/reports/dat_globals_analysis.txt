@@ -16,7 +16,7 @@ Current type breakdown:
 DAT_ globals with type hints: 74 / 285
 
 --------------------------------------------------------------------------------
-HIGH CONFIDENCE INFERENCES (43)
+HIGH CONFIDENCE INFERENCES (44)
 --------------------------------------------------------------------------------
   DAT_005da15c                    addr=005da15c    current=undefined4      likely=double          refs=1
     nearby: g_DOUBLE_005da154 (double) at offset +8
@@ -62,6 +62,8 @@ HIGH CONFIDENCE INFERENCES (43)
     nearby: g_DraculaBrideIndices[7] (undefined4) at offset +160
   DAT_01bc0df4                    addr=01bc0df4    current=undefined4      likely=float           refs=1
     nearby: g_DraculaBrideIndices[7] (undefined4) at offset +164
+  DAT_01cc4208                    addr=01cc4208    current=undefined4      likely=char *          refs=3
+    nearby: g_INT_01cc4200 (int) at offset +8
   DAT_01d20008                    addr=01d20008    current=undefined4      likely=char *          refs=1
   DAT_01d227fc                    addr=01d227fc    current=undefined4      likely=float           refs=1
     nearby: g_INT_01d227f8 (int) at offset +4
@@ -99,7 +101,7 @@ HIGH CONFIDENCE INFERENCES (43)
     nearby: g_FLOAT_0202a844 (float) at offset +4
 
 --------------------------------------------------------------------------------
-MEDIUM CONFIDENCE INFERENCES (31)
+MEDIUM CONFIDENCE INFERENCES (30)
 --------------------------------------------------------------------------------
   DAT_005e0aa0                    addr=005e0aa0    current=undefined1      likely=byte            refs=1
     nearby: s_engine_font_cpp_005e0aa1 (TerminatedCString) at offset -1
@@ -124,8 +126,6 @@ MEDIUM CONFIDENCE INFERENCES (31)
     nearby: g_TempTriangleIndices[2] (undefined4) at offset +76
   DAT_0152c321                    addr=0152c321    current=undefined4      likely=byte            refs=3
     nearby: g_TempTriangleIndices[2] (undefined4) at offset +77
-  DAT_01cc4208                    addr=01cc4208    current=undefined4      likely=byte            refs=3
-    nearby: g_INT_01cc4200 (int) at offset +8
   DAT_01cc4209                    addr=01cc4209    current=undefined4      likely=byte            refs=1
     nearby: g_INT_01cc4200 (int) at offset +9
   DAT_01cc4229                    addr=01cc4229    current=undefined4      likely=byte            refs=1
@@ -397,7 +397,7 @@ MOST REFERENCED DAT_ GLOBALS (top 50)
   DAT_0152c322                    addr=0152c322    refs=3     type=undefined4      nearby: g_TempTriangleIndices[2](+78)
   DAT_0152c323                    addr=0152c323    refs=3     type=undefined4      nearby: g_TempTriangleIndices[2](+79)
   DAT_01d2c904                    addr=01d2c904    refs=3     type=undefined4      nearby: g_MirrorTempPrimitive.vertices[3](+8)
-  DAT_01cc4208                    addr=01cc4208    refs=3     type=undefined4      likely=byte  nearby: g_INT_01cc4200(+8)
+  DAT_01cc4208                    addr=01cc4208    refs=3     type=undefined4      likely=char *  nearby: g_INT_01cc4200(+8)
   DAT_01d24808                    addr=01d24808    refs=3     type=undefined4      likely=float  nearby: g_FLOAT_01d247fc(+12)
   DAT_01d24810                    addr=01d24810    refs=3     type=undefined4      likely=float  nearby: g_FLOAT_01d247fc(+20)
   DAT_01d24814                    addr=01d24814    refs=3     type=undefined4      likely=float  nearby: g_FLOAT_01d247fc(+24)

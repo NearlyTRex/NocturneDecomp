@@ -523,7 +523,6 @@ annotations/bw1.exe/pseudocode/src/core/course.cpp/CCourse_allocMemory_FUN_00447
 annotations/bw1.exe/pseudocode/src/core/course.cpp/CCourse_ctor_FUN_00447d10.cpp
 annotations/bw1.exe/pseudocode/src/core/course.cpp/CCourse_dtor_FUN_00447d30.cpp
 annotations/bw1.exe/pseudocode/src/core/course.cpp/CCourse_free_FUN_00447ee0.cpp
-annotations/bw1.exe/pseudocode/src/core/course.cpp/CCourse_load_FUN_00447db0.cpp
 annotations/bw1.exe/pseudocode/src/core/cow.cpp/CZombieCow_archive_FUN_00448af0.cpp
 annotations/bw1.exe/pseudocode/src/core/cow.cpp/CZombieCow_ctor_FUN_004483a0.cpp
 annotations/bw1.exe/pseudocode/src/core/cow.cpp/CZombieCow_getActorType_FUN_00448390.cpp
@@ -867,7 +866,6 @@ annotations/bw1.exe/pseudocode/src/core/event.cpp/CEventList_findTimer_FUN_004a9
 annotations/bw1.exe/pseudocode/src/core/event.cpp/CEventList_getCounterValue_FUN_004a9e80.cpp
 annotations/bw1.exe/pseudocode/src/core/event.cpp/CEventList_getSfxHandle_FUN_004aa290.cpp
 annotations/bw1.exe/pseudocode/src/core/event.cpp/CEventList_loadState_FUN_004aa610.cpp
-annotations/bw1.exe/pseudocode/src/core/event.cpp/CEventList_render_FUN_004a6d80.cpp
 annotations/bw1.exe/pseudocode/src/core/event.cpp/CEventList_resetGameFlags_FUN_004a9a00.cpp
 annotations/bw1.exe/pseudocode/src/core/event.cpp/CEventList_reset_FUN_004a19f0.cpp
 annotations/bw1.exe/pseudocode/src/core/event.cpp/CEventList_resolveVariable_FUN_004a6ba0.cpp
@@ -911,7 +909,6 @@ annotations/bw1.exe/pseudocode/src/core/fire.cpp/CBulletTrail_ctor_FUN_004b7670.
 annotations/bw1.exe/pseudocode/src/core/fire.cpp/CBulletTrail_dtor_FUN_004b7680.cpp
 annotations/bw1.exe/pseudocode/src/core/fire.cpp/CBulletTrail_process_FUN_004afcd0.cpp
 annotations/bw1.exe/pseudocode/src/core/fire.cpp/CCrater_dtor_FUN_004b7610.cpp
-annotations/bw1.exe/pseudocode/src/core/fire.cpp/CCrater_load_FUN_004b2600.cpp
 annotations/bw1.exe/pseudocode/src/core/fire.cpp/CCrater_process_FUN_004b22d0.cpp
 annotations/bw1.exe/pseudocode/src/core/fire.cpp/CCrater_reset_FUN_004b1f90.cpp
 annotations/bw1.exe/pseudocode/src/core/fire.cpp/CExplosion_ctor_FUN_004b1620.cpp
@@ -976,7 +973,6 @@ annotations/bw1.exe/pseudocode/src/core/fire.cpp/CLightningBolt_reset_FUN_004b34
 annotations/bw1.exe/pseudocode/src/core/fire.cpp/CMuzzleFlash_ctor_FUN_004b76d0.cpp
 annotations/bw1.exe/pseudocode/src/core/fire.cpp/CMuzzleFlash_dtor_FUN_004b76e0.cpp
 annotations/bw1.exe/pseudocode/src/core/fire.cpp/CMuzzleFlash_process_FUN_004af400.cpp
-annotations/bw1.exe/pseudocode/src/core/fire.cpp/CMuzzleFlash_render_FUN_004af430.cpp
 annotations/bw1.exe/pseudocode/src/core/fire.cpp/CPopcorn_arrdtor256_FUN_004b7890.cpp
 annotations/bw1.exe/pseudocode/src/core/fire.cpp/CPopcorn_ctor_FUN_004b7530.cpp
 annotations/bw1.exe/pseudocode/src/core/fire.cpp/CPopcorn_dtor_FUN_004b7550.cpp
@@ -1064,7 +1060,6 @@ annotations/bw1.exe/pseudocode/src/core/flashlit.cpp/freeNotesBitmaps_FUN_004b9f
 annotations/bw1.exe/pseudocode/src/core/flashlit.cpp/hitTestExitButton_FUN_004ba5e0.cpp
 annotations/bw1.exe/pseudocode/src/core/flashlit.cpp/hitTestPageArrows_FUN_004ba540.cpp
 annotations/bw1.exe/pseudocode/src/core/flashlit.cpp/layoutSections_FUN_004ba630.cpp
-annotations/bw1.exe/pseudocode/src/core/flashlit.cpp/loadNotesBitmap_FUN_004ba0b0.cpp
 annotations/bw1.exe/pseudocode/src/core/flashlit.cpp/matchCommand_FUN_004b9d10.cpp
 annotations/bw1.exe/pseudocode/src/core/flashlit.cpp/relayoutSectionsIfDirty_FUN_004ba6b0.cpp
 annotations/bw1.exe/pseudocode/src/core/flashlit.cpp/resetTooltip_FUN_004b9e00.cpp
@@ -1087,6 +1082,7 @@ annotations/bw1.exe/pseudocode/src/core/fldnotes.cpp/CFieldNotes_enableEntry_FUN
 annotations/bw1.exe/pseudocode/src/core/fldnotes.cpp/CFieldNotes_getEntryKind_FUN_004bde20.cpp
 annotations/bw1.exe/pseudocode/src/core/fldnotes.cpp/CFieldNotes_showMapAnnotation_FUN_004bdbf0.cpp
 annotations/bw1.exe/pseudocode/src/core/fldnotes.cpp/CFieldNotes_turnToEntry_FUN_004bde80.cpp
+annotations/bw1.exe/pseudocode/src/core/fldnotes.cpp/SNotesEntry_dtor_FUN_004bbcf0.cpp
 annotations/bw1.exe/pseudocode/src/core/fldnotes.cpp/SNotesEntry_layout_FUN_004bbd10.cpp
 annotations/bw1.exe/pseudocode/src/core/fldnotes.cpp/SNotesMap_arrdtor4_FUN_004bf700.cpp
 annotations/bw1.exe/pseudocode/src/core/fldnotes.cpp/SNotesMap_paginate_FUN_004bca60.cpp
@@ -1160,16 +1156,18 @@ annotations/bw1.exe/pseudocode/src/core/game.cpp/CAlphaBitmap_arrdtor8_FUN_004dc
 annotations/bw1.exe/pseudocode/src/core/game.cpp/CGame_beginFadeIn_FUN_004d6030.cpp
 annotations/bw1.exe/pseudocode/src/core/game.cpp/CGame_clearOverlay_FUN_004cc1f0.cpp
 annotations/bw1.exe/pseudocode/src/core/game.cpp/CGame_ctor_FUN_004cbc80.cpp
+annotations/bw1.exe/pseudocode/src/core/game.cpp/CGame_drawCursor_FUN_004dc1a0.cpp
 annotations/bw1.exe/pseudocode/src/core/game.cpp/CGame_drawScreenBorder_FUN_004cc0c0.cpp
 annotations/bw1.exe/pseudocode/src/core/game.cpp/CGame_dtor_FUN_004cbf00.cpp
 annotations/bw1.exe/pseudocode/src/core/game.cpp/CGame_fadeIn_FUN_004d62e0.cpp
+annotations/bw1.exe/pseudocode/src/core/game.cpp/CGame_freeCursorBitmaps_FUN_004dc180.cpp
 annotations/bw1.exe/pseudocode/src/core/game.cpp/CGame_loadAssets_FUN_004d5e40.cpp
+annotations/bw1.exe/pseudocode/src/core/game.cpp/CGame_loadCursorBitmaps_FUN_004dc040.cpp
 annotations/bw1.exe/pseudocode/src/core/game.cpp/CGame_onSetLoaded_FUN_004dc000.cpp
 annotations/bw1.exe/pseudocode/src/core/game.cpp/CGame_processFudge_FUN_004cc9c0.cpp
 annotations/bw1.exe/pseudocode/src/core/game.cpp/CGame_processJoystickControls_FUN_004d0d30.cpp
 annotations/bw1.exe/pseudocode/src/core/game.cpp/CGame_processKeyboardControls_FUN_004d0ee0.cpp
 annotations/bw1.exe/pseudocode/src/core/game.cpp/CGame_processMouseControls_FUN_004d1820.cpp
-annotations/bw1.exe/pseudocode/src/core/game.cpp/CGame_process_FUN_004d8060.cpp
 annotations/bw1.exe/pseudocode/src/core/game.cpp/CGame_resetInputAndCenterCursor_FUN_004d19d0.cpp
 annotations/bw1.exe/pseudocode/src/core/game.cpp/CGame_resetInventoryDisplayTimer_FUN_004d6320.cpp
 annotations/bw1.exe/pseudocode/src/core/game.cpp/CGame_resetIrisFade_FUN_004d5e80.cpp
@@ -1248,7 +1246,6 @@ annotations/bw1.exe/pseudocode/src/core/gore.cpp/CBloodPool_init_FUN_004e5570.cp
 annotations/bw1.exe/pseudocode/src/core/gore.cpp/CBloodPool_load_FUN_004e5600.cpp
 annotations/bw1.exe/pseudocode/src/core/gore.cpp/CBloodPool_processAge_FUN_004e5540.cpp
 annotations/bw1.exe/pseudocode/src/core/gore.cpp/CBloodPool_render_FUN_004e5180.cpp
-annotations/bw1.exe/pseudocode/src/core/gore.cpp/CBloodPool_save_FUN_004e5660.cpp
 annotations/bw1.exe/pseudocode/src/core/gore.cpp/CBloodSplat_ctor_FUN_004e6860.cpp
 annotations/bw1.exe/pseudocode/src/core/gore.cpp/CBloodSplat_dtor_FUN_004e6870.cpp
 annotations/bw1.exe/pseudocode/src/core/gore.cpp/CBloodSplat_load_FUN_004e4fa0.cpp
@@ -1596,7 +1593,6 @@ annotations/bw1.exe/pseudocode/src/core/mission.cpp/CDemonMission_removeAllActor
 annotations/bw1.exe/pseudocode/src/core/mission.cpp/CDemonMission_run_FUN_0051bad0.cpp
 annotations/bw1.exe/pseudocode/src/core/mission.cpp/CDemonMission_saveActor_FUN_0051b100.cpp
 annotations/bw1.exe/pseudocode/src/core/mission.cpp/CDemonMission_save_FUN_0051a490.cpp
-annotations/bw1.exe/pseudocode/src/core/mission.cpp/CDemonMission_writeFile_FUN_0051ac40.cpp
 annotations/bw1.exe/pseudocode/src/core/mission.cpp/staticInit_FUN_0051a2a0.cpp
 annotations/bw1.exe/pseudocode/src/core/mmx.c/detectCPUFeatures_FUN_0051c450.c
 annotations/bw1.exe/pseudocode/src/core/mmx.c/detectMMXSupport_FUN_0051c539.c
@@ -1678,7 +1674,6 @@ annotations/bw1.exe/pseudocode/src/core/motion.cpp/CMotionController_setMotionLi
 annotations/bw1.exe/pseudocode/src/core/motion.cpp/CMotionController_startTransition_FUN_00524880.cpp
 annotations/bw1.exe/pseudocode/src/core/motion.cpp/CMotionList_findMotionIndex_FUN_005240c0.cpp
 annotations/bw1.exe/pseudocode/src/core/motion.cpp/CMotionList_findStateIndex_FUN_00524150.cpp
-annotations/bw1.exe/pseudocode/src/core/motion.cpp/CMotionList_save_FUN_00523db0.cpp
 annotations/bw1.exe/pseudocode/src/core/netgame.cpp/CNetGame_dtor_FUN_0052c500.cpp
 annotations/bw1.exe/pseudocode/src/core/netgame.cpp/CNetGame_flushIncomingPackets_FUN_0052d300.cpp
 annotations/bw1.exe/pseudocode/src/core/netgame.cpp/CNetGame_getMyControls_FUN_00530660.cpp
@@ -1724,7 +1719,6 @@ annotations/bw1.exe/pseudocode/src/core/path.cpp/CPathMap_arrdtor12_FUN_00535920
 annotations/bw1.exe/pseudocode/src/core/path.cpp/CPathMap_ctor_FUN_00532fe0.cpp
 annotations/bw1.exe/pseudocode/src/core/path.cpp/CPathMap_getCachedVoxelHeight_FUN_00533640.cpp
 annotations/bw1.exe/pseudocode/src/core/path.cpp/CPathMap_isLineWalkable_FUN_005336e0.cpp
-annotations/bw1.exe/pseudocode/src/core/path.cpp/CPathMap_previewPathfinding_FUN_005348a0.cpp
 annotations/bw1.exe/pseudocode/src/core/path.cpp/CPathMap_setupPathSearch_FUN_00535440.cpp
 annotations/bw1.exe/pseudocode/src/core/path.cpp/getPathMap_FUN_005351f0.cpp
 annotations/bw1.exe/pseudocode/src/core/path.cpp/isPathfindingQueueEmpty_FUN_00532ec0.cpp
@@ -1829,7 +1823,6 @@ annotations/bw1.exe/pseudocode/src/core/set.cpp/CDemonSet_restoreCameraAfterMirr
 annotations/bw1.exe/pseudocode/src/core/set.cpp/CDemonSet_restoreCameraView_FUN_00555740.cpp
 annotations/bw1.exe/pseudocode/src/core/set.cpp/CDemonSet_rotateVerticies_FUN_00553140.cpp
 annotations/bw1.exe/pseudocode/src/core/set.cpp/CDemonSet_saveMasterLightStates_FUN_00555ce0.cpp
-annotations/bw1.exe/pseudocode/src/core/set.cpp/CDemonSet_saveStateInfo_FUN_00555d20.cpp
 annotations/bw1.exe/pseudocode/src/core/set.cpp/CDemonSet_setCameraAmbientValue_FUN_005558f0.cpp
 annotations/bw1.exe/pseudocode/src/core/set.cpp/CDemonSet_setCameraEnabled_FUN_005559b0.cpp
 annotations/bw1.exe/pseudocode/src/core/set.cpp/CDemonSet_setFlatColor_FUN_00555770.cpp
@@ -1970,7 +1963,6 @@ annotations/bw1.exe/pseudocode/src/core/skeleton.cpp/CSkeleton_findBone_FUN_0056
 annotations/bw1.exe/pseudocode/src/core/skeleton.cpp/CSkeleton_free_FUN_00562f70.cpp
 annotations/bw1.exe/pseudocode/src/core/skeleton.cpp/CSkeleton_getBoneAngleAtFrame_FUN_00563580.cpp
 annotations/bw1.exe/pseudocode/src/core/skeleton.cpp/CSkeleton_getHierarchyDistance_FUN_00563630.cpp
-annotations/bw1.exe/pseudocode/src/core/skeleton.cpp/CSkeleton_loadStream_FUN_00563090.cpp
 annotations/bw1.exe/pseudocode/src/core/skeleton.cpp/blendWeightCallback_FUN_00567360.cpp
 annotations/bw1.exe/pseudocode/src/core/skeleton.cpp/calculateDistanceSquared_FUN_0056b950.cpp
 annotations/bw1.exe/pseudocode/src/core/skeleton.cpp/clearModelAndSkeletonInUseFlags_FUN_0056b830.cpp
@@ -1994,6 +1986,7 @@ annotations/bw1.exe/pseudocode/src/core/smiley.cpp/factoryFuncSmiley_FUN_0056be2
 annotations/bw1.exe/pseudocode/src/core/smiley.cpp/staticInit_FUN_0056bdf0.cpp
 annotations/bw1.exe/pseudocode/src/core/sound.cpp/CSound_configure_FUN_0057d6a0.cpp
 annotations/bw1.exe/pseudocode/src/core/sound.cpp/CSound_ctor_FUN_0057cb10.cpp
+annotations/bw1.exe/pseudocode/src/core/sound.cpp/CSound_dtor_FUN_0057cb90.cpp
 annotations/bw1.exe/pseudocode/src/core/sound.cpp/CSound_findAllSoundFiles_FUN_0057cb30.cpp
 annotations/bw1.exe/pseudocode/src/core/sound.cpp/CSound_getSoundDuration_FUN_0057d9e0.cpp
 annotations/bw1.exe/pseudocode/src/core/sound.cpp/CSound_getSoundModeName_FUN_0057dab0.cpp
@@ -2448,6 +2441,9 @@ annotations/bw1.exe/pseudocode/src/engine/drender.cpp/CDemonRenderer_enableFaceC
 annotations/bw1.exe/pseudocode/src/engine/drender.cpp/CDemonRenderer_getAlphaMask_FUN_00484180.cpp
 annotations/bw1.exe/pseudocode/src/engine/drender.cpp/CDemonRenderer_getCameraAndViewportState_FUN_004851a0.cpp
 annotations/bw1.exe/pseudocode/src/engine/drender.cpp/CDemonRenderer_isShadowPass_FUN_00483e60.cpp
+annotations/bw1.exe/pseudocode/src/engine/drender.cpp/CDemonRenderer_matrixPop_FUN_004839a0.cpp
+annotations/bw1.exe/pseudocode/src/engine/drender.cpp/CDemonRenderer_matrixPush_FUN_00483990.cpp
+annotations/bw1.exe/pseudocode/src/engine/drender.cpp/CDemonRenderer_popViewport_FUN_00483c40.cpp
 annotations/bw1.exe/pseudocode/src/engine/drender.cpp/CDemonRenderer_processCameraRelativeVertex_FUN_004837b0.cpp
 annotations/bw1.exe/pseudocode/src/engine/drender.cpp/CDemonRenderer_pushViewport_FUN_00483c10.cpp
 annotations/bw1.exe/pseudocode/src/engine/drender.cpp/CDemonRenderer_renderAlphaBlendedDirect_FUN_004824b0.cpp
@@ -2474,7 +2470,6 @@ annotations/bw1.exe/pseudocode/src/engine/drender.cpp/CDemonRenderer_setTextureC
 annotations/bw1.exe/pseudocode/src/engine/drender.cpp/CDemonRenderer_setupCameraAndViewport_FUN_00485040.cpp
 annotations/bw1.exe/pseudocode/src/engine/drender.cpp/CDemonRenderer_setupSceneRendering_FUN_00483530.cpp
 annotations/bw1.exe/pseudocode/src/engine/drender.cpp/CDemonRenderer_updateTexture_FUN_00484fb0.cpp
-annotations/bw1.exe/pseudocode/src/engine/drender.cpp/matrixPush_FUN_00483990.cpp
 annotations/bw1.exe/pseudocode/src/engine/drender.cpp/qsortByCapturedFaceDepthAscending_FUN_00484da0.cpp
 annotations/bw1.exe/pseudocode/src/engine/drender.cpp/qsortByCapturedFaceDepthDescending_FUN_00484dd0.cpp
 annotations/bw1.exe/pseudocode/src/engine/drender.cpp/staticInit_FUN_00481a10.cpp
@@ -2678,7 +2673,6 @@ annotations/bw1.exe/pseudocode/src/engine/special.cpp/shutdownExternalRenderer_F
 annotations/bw1.exe/pseudocode/src/engine/special.cpp/transformAndProjectPoint_FUN_00580173.cpp
 annotations/bw1.exe/pseudocode/src/engine/special.cpp/transformPoint_FUN_0058043c.cpp
 annotations/bw1.exe/pseudocode/src/engine/texture.cpp/CTextureCache_findTexture_FUN_005970b0.cpp
-annotations/bw1.exe/pseudocode/src/engine/texture.cpp/CTextureCache_getTextureCacheStats_FUN_00597710.cpp
 annotations/bw1.exe/pseudocode/src/engine/texture.cpp/CTextureCache_renderAllTextures_FUN_00597900.cpp
 annotations/bw1.exe/pseudocode/src/engine/texture.cpp/CTextureCache_reset_FUN_005965c0.cpp
 annotations/bw1.exe/pseudocode/src/engine/texture.cpp/clearTextureCache_FUN_00597c30.cpp
@@ -2815,10 +2809,8 @@ annotations/bw1.exe/pseudocode/src/sound/mp3.cpp/CMP3Decoder_synthesisFilterbank
 annotations/bw1.exe/pseudocode/src/sound/mp3.cpp/CMP3Decoder_synthesisPoly_FUN_0052a7d0.cpp
 annotations/bw1.exe/pseudocode/src/sound/mp3.cpp/CMP3Decoder_unreadBits_FUN_00526050.cpp
 annotations/bw1.exe/pseudocode/src/sound/mp3.cpp/calculateIntensityStereoRatio_FUN_005292d0.cpp
-annotations/bw1.exe/pseudocode/src/sound/mp3.cpp/calculateMpegFrame_FUN_00525840.cpp
 annotations/bw1.exe/pseudocode/src/sound/mp3.cpp/getMpegLayer2AllocationTable_FUN_005257d0.cpp
 annotations/bw1.exe/pseudocode/src/sound/mp3.cpp/initializeSynthesisDctTable_FUN_00527190.cpp
-annotations/bw1.exe/pseudocode/src/sound/mp3.cpp/validateLayer2AllocationTable_FUN_00525690.cpp
 annotations/bw1.exe/pseudocode/src/sound/snddx.cpp/CDirectSoundDevice_close_FUN_00577a90.cpp
 annotations/bw1.exe/pseudocode/src/sound/snddx.cpp/CDirectSoundDevice_commitDeferredSettings_FUN_0057a230.cpp
 annotations/bw1.exe/pseudocode/src/sound/snddx.cpp/CDirectSoundDevice_freeSample_FUN_00578a20.cpp
@@ -2834,7 +2826,6 @@ annotations/bw1.exe/pseudocode/src/sound/snddx.cpp/CDirectSoundDevice_set3DListe
 annotations/bw1.exe/pseudocode/src/sound/snddx.cpp/CDirectSoundDevice_set3DListenerVelocity_FUN_005786b0.cpp
 annotations/bw1.exe/pseudocode/src/sound/snddx.cpp/CDirectSoundDevice_setReverb_FUN_0057a1e0.cpp
 annotations/bw1.exe/pseudocode/src/sound/snddx.cpp/clampDirectSoundFrequency_FUN_00577a50.cpp
-annotations/bw1.exe/pseudocode/src/sound/snddx.cpp/enumerateDirectSoundDevice_FUN_0057a290.cpp
 annotations/bw1.exe/pseudocode/src/sound/snddx.cpp/getDirectSoundDevice_FUN_0057a340.cpp
 annotations/bw1.exe/pseudocode/src/sound/snddx.cpp/isValidSfxHandle_FUN_00578f50.cpp
 annotations/bw1.exe/pseudocode/src/sound/sndmain.cpp/CSampleInfo_cvtPlaybackPos_FUN_00572430.cpp
@@ -2868,7 +2859,6 @@ annotations/bw1.exe/pseudocode/src/sound/sndmain.cpp/findBestRecordingDevice_FUN
 annotations/bw1.exe/pseudocode/src/sound/sndmain.cpp/findBestSoundDevice_FUN_005753b0.cpp
 annotations/bw1.exe/pseudocode/src/sound/sndmain.cpp/findFreeSfxSample_FUN_0056df60.cpp
 annotations/bw1.exe/pseudocode/src/sound/sndmain.cpp/findSfxSampleByName_FUN_0056e7f0.cpp
-annotations/bw1.exe/pseudocode/src/sound/sndmain.cpp/formatSfxOptionsToString_FUN_00572b90.cpp
 annotations/bw1.exe/pseudocode/src/sound/sndmain.cpp/freeAllSamples_FUN_005746a0.cpp
 annotations/bw1.exe/pseudocode/src/sound/sndmain.cpp/getAudioBitDepth_FUN_00575200.cpp
 annotations/bw1.exe/pseudocode/src/sound/sndmain.cpp/getAudioChannelCount_FUN_00575240.cpp
@@ -3023,7 +3013,6 @@ annotations/bw1.exe/pseudocode/src/support/trisock.cpp/CSocket_isSocketValid_FUN
 annotations/bw1.exe/pseudocode/src/support/trisock.cpp/CSocket_setSocketBlocking_FUN_0059cd70.cpp
 annotations/bw1.exe/pseudocode/src/support/trisock.cpp/IpAddr_ctor_FUN_0059f300.cpp
 annotations/bw1.exe/pseudocode/src/support/trisock.cpp/Socket_copy_FUN_0059c8b0.cpp
-annotations/bw1.exe/pseudocode/src/support/trisock.cpp/buildIPAddressOrDie_FUN_0059c520.cpp
 annotations/bw1.exe/pseudocode/src/support/trisock.cpp/buildIPAddress_FUN_0059c640.cpp
 annotations/bw1.exe/pseudocode/src/support/trisock.cpp/cleanupWinsock_FUN_0059ef20.cpp
 annotations/bw1.exe/pseudocode/src/support/trisock.cpp/convertSockAddr_FUN_0059c760.cpp
@@ -3037,7 +3026,6 @@ annotations/bw1.exe/pseudocode/src/support/trisock.cpp/formatSocketAddress_FUN_0
 annotations/bw1.exe/pseudocode/src/support/trisock.cpp/getIPAddress_FUN_0059c700.cpp
 annotations/bw1.exe/pseudocode/src/support/trisock.cpp/getLocalHostInfo_FUN_0059f2a0.cpp
 annotations/bw1.exe/pseudocode/src/support/trisock.cpp/httpReaderReadLine_FUN_0059d430.cpp
-annotations/bw1.exe/pseudocode/src/support/trisock.cpp/parseIPAddress_FUN_0059c4d0.cpp
 annotations/bw1.exe/pseudocode/src/support/trisock.cpp/parseIPComponents_FUN_0059c5d0.cpp
 annotations/bw1.exe/pseudocode/src/support/trisock.cpp/parseUrl_FUN_0059d9d0.cpp
 annotations/bw1.exe/pseudocode/src/support/trisock.cpp/staticInit_FUN_0059c470.cpp

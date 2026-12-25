@@ -60,7 +60,7 @@
     ],
     "convention": "__cdecl",
     "name": "engine_special.cpp_unlockFrame_FUN_00532320",
-    "signature": "int __cdecl engine_special_cpp_unlockFrame_FUN_00532320(int clear_lock_flag)"
+    "signature": "int __cdecl engine_special_cpp_unlockFrame_FUN_00532320(void)"
   },
   "function_calls": [],
   "globals": [
@@ -89,6 +89,82 @@
       "value": null
     }
   ],
+  "param_estimates": {
+    "call_site_count": 6,
+    "call_sites": [
+      {
+        "call_addr": "00471e40",
+        "call_type": "direct",
+        "caller": "shape_edittool.cpp_CEditorTools_createModalWindow_FUN_00471b50",
+        "estimated_params": 0,
+        "instructions_analyzed": 30,
+        "method": "push_count",
+        "reg_params": [],
+        "stack_bytes": 0,
+        "stack_params": 0
+      },
+      {
+        "call_addr": "0049d5ab",
+        "call_type": "direct",
+        "caller": "core_game.cpp_CGame_processFrame_FUN_0049cc10",
+        "estimated_params": 0,
+        "instructions_analyzed": 2,
+        "method": "push_count",
+        "reg_params": [],
+        "stack_bytes": 0,
+        "stack_params": 0
+      },
+      {
+        "call_addr": "004a598e",
+        "call_type": "direct",
+        "caller": "core_game.cpp_CGame_showFullscreenBitmap_FUN_004a57c0",
+        "estimated_params": 0,
+        "instructions_analyzed": 1,
+        "method": "push_count",
+        "reg_params": [],
+        "stack_bytes": 0,
+        "stack_params": 0
+      },
+      {
+        "call_addr": "00445091",
+        "call_type": "direct",
+        "caller": "core_dcamera.cpp_CDemonCamera_lockAndRenderToBuffer_FUN_00445020",
+        "estimated_params": 0,
+        "instructions_analyzed": 1,
+        "method": "push_count",
+        "reg_params": [],
+        "stack_bytes": 0,
+        "stack_params": 0
+      },
+      {
+        "call_addr": "00532576",
+        "call_type": "direct",
+        "caller": "engine_special.cpp_setResolutionAndColorTable_FUN_005324a0",
+        "estimated_params": 0,
+        "instructions_analyzed": 12,
+        "method": "push_count",
+        "reg_params": [],
+        "stack_bytes": 0,
+        "stack_params": 0
+      },
+      {
+        "call_addr": "00532c40",
+        "call_type": "direct",
+        "caller": "engine_special.cpp_toggle_FUN_00532ba0",
+        "estimated_params": 0,
+        "instructions_analyzed": 28,
+        "method": "push_count",
+        "reg_params": [],
+        "stack_bytes": 0,
+        "stack_params": 0
+      }
+    ],
+    "confidence": "high",
+    "declared_params": 0,
+    "declared_stack_bytes": 0,
+    "estimated_params": 0,
+    "matches_declared": true
+  },
   "pcode_summary": {
     "avg_pcode_per_instr": 4.125,
     "instruction_count": 8,
@@ -139,20 +215,12 @@
     }
   },
   "stack_frame": {
-    "frame_size": 8,
+    "frame_size": 4,
     "local_size": 4,
     "param_offset": 4,
-    "param_size": 4,
+    "param_size": 0,
     "return_addr_offset": 0,
-    "variables": [
-      {
-        "is_param": true,
-        "name": "clear_lock_flag",
-        "offset": 4,
-        "size": 4,
-        "type": "int"
-      }
-    ]
+    "variables": []
   },
   "suspects": []
 }

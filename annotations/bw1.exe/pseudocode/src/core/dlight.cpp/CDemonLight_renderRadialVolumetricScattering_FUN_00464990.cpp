@@ -25,7 +25,6 @@ void __cdecl core_dlight_cpp_CDemonLight_renderRadialVolumetricScattering_FUN_00
   double dVar14;
   double dVar15;
   UIntegerFloat aUStackY_109c [997];
-  uint uStack_100;
   CDemonRenderer *pCVar16;
   int iVar17;
   CVector3f *euler_angles;
@@ -76,7 +75,6 @@ void __cdecl core_dlight_cpp_CDemonLight_renderRadialVolumetricScattering_FUN_00
     pCVar16 = g_CDemonRenderer_PTR_00612560;
     *(uint *)(auStack_a8 + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8) =
          *(uint *)(auStack_a8 + (uint)bVar7 * -8 + (uint)bVar7 * -8 + -4);
-    uStack_100 = 0x4649f6;
     engine_drender_cpp_CDemonRenderer_applyScaledTransform_FUN_00483850
               (pCVar16,euler_angles,translation);
     engine_drender_cpp_CDemonRenderer_captureTexture_FUN_00484f00
@@ -131,7 +129,6 @@ void __cdecl core_dlight_cpp_CDemonLight_renderRadialVolumetricScattering_FUN_00
           iVar17 = 0x464c65;
           fStack_28 = fVar1;
           dVar14 = round((double)((fStack_54 - fVar1) * fVar4 * fVar2));
-          uStack_100 = 0x464c6c;
           dVar15 = round((double)(fVar3 * fVar4 * fVar2));
           fStack_40 = (float)(int)ROUND(dVar14);
           iStack_44 = (int)ROUND(dVar15);
@@ -223,7 +220,7 @@ void __cdecl core_dlight_cpp_CDemonLight_renderRadialVolumetricScattering_FUN_00
         iVar6 = iVar6 + 1;
       } while (iVar6 < 0x10);
     } while (iVar17 + 1 < 0x10);
-    engine_drender_cpp_pop_FUN_004839a0();
+    engine_drender_cpp_CDemonRenderer_matrixPop_FUN_004839a0(g_CDemonRenderer_PTR_00612560);
     engine_drender_cpp_CDemonRenderer_setBlendMode_FUN_00483dd0(g_CDemonRenderer_PTR_00612560,0);
     return;
   }

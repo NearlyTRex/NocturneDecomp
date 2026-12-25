@@ -2,14 +2,15 @@
   "compile_source": "c",
   "complexity": {
     "assembly_lines": 88,
-    "complexity_score": 233,
+    "complexity_score": 248,
     "cross_reference_count": 1,
     "function_call_count": 0,
     "global_count": 0,
     "max_suspect_severity": "moderate",
     "pseudocode_lines": 58,
-    "suspect_count": 16,
+    "suspect_count": 17,
     "suspect_types": [
+      "param_count_too_many",
       "pointer_cast",
       "pointer_truncation",
       "unaffected_reg"
@@ -38,6 +39,30 @@
   },
   "function_calls": [],
   "globals": [],
+  "param_estimates": {
+    "call_site_count": 1,
+    "call_sites": [
+      {
+        "call_addr": "00601c5b",
+        "call_type": "direct",
+        "caller": "crt_heap.c_InternalHeapAlloc_FUN_00601bc0",
+        "estimated_params": 2,
+        "instructions_analyzed": 15,
+        "method": "push_count",
+        "reg_params": [
+          "EAX",
+          "EBX"
+        ],
+        "stack_bytes": 0,
+        "stack_params": 0
+      }
+    ],
+    "confidence": "low",
+    "declared_params": 3,
+    "declared_stack_bytes": 4,
+    "estimated_params": 2,
+    "matches_declared": false
+  },
   "pcode_summary": {
     "avg_pcode_per_instr": 4.205882352941177,
     "instruction_count": 68,
@@ -235,6 +260,17 @@
       "severity": "moderate",
       "text": "puVar1 = (uint *)((int)puVar3 + uVar4);",
       "type": "pointer_truncation"
+    },
+    {
+      "call_site_count": 1,
+      "declared_params": 3,
+      "description": "Signature has too many params - likely wrong calling convention",
+      "estimated_params": 2,
+      "fix_type": "remove_params",
+      "match": "declared:3 vs estimated:2",
+      "param_delta": -1,
+      "text": "Function declares 3 params but call sites push 2 (1 extra)",
+      "type": "param_count_too_many"
     }
   ]
 }

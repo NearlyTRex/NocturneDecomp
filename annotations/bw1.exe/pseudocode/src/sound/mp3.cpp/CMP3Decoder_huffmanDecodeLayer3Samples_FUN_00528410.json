@@ -2,12 +2,12 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 570,
-    "complexity_score": 490,
+    "complexity_score": 493,
     "cross_reference_count": 1,
     "function_call_count": 7,
     "global_count": 25,
     "max_suspect_severity": "moderate",
-    "pseudocode_lines": 200,
+    "pseudocode_lines": 203,
     "suspect_count": 27,
     "suspect_types": [
       "pointer_cast",
@@ -15,7 +15,7 @@
       "raw_address_constant",
       "unrolled_memcpy"
     ],
-    "total_lines": 770
+    "total_lines": 773
   },
   "cross_references": [
     {
@@ -40,17 +40,17 @@
   "function_calls": [
     {
       "addr": "005030e0",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "core_main.c_displayErrorAndQuit_FUN_005030e0"
     },
     {
       "addr": "005c2cac",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "crt_stdio.c_sscanf_FUN_005c2cac"
     },
     {
       "addr": "005bfb40",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "crt_unknown.c_sprintf_FUN_005bfb40"
     },
     {
@@ -470,7 +470,7 @@
   "suspects": [
     {
       "description": "Complex pointer cast",
-      "line": 143,
+      "line": 146,
       "match": "(int *)((int)local_24",
       "severity": "moderate",
       "text": "uVar9 < (uint)(*(int *)((int)local_24 + local_30 + 0x1c) * 2); uVar9 = uVar9 + 2) {",
@@ -478,7 +478,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 145,
+      "line": 148,
       "match": "(int *)((int)local_24",
       "severity": "moderate",
       "text": "pSVar4 = g_HuffmanTables + *(int *)((int)local_24 + local_30 + 0x34);",
@@ -486,7 +486,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 148,
+      "line": 151,
       "match": "(int *)((int)local_24",
       "severity": "moderate",
       "text": "pSVar4 = g_HuffmanTables + *(int *)((int)local_24 + local_30 + 0x38);",
@@ -494,7 +494,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 151,
+      "line": 154,
       "match": "(int *)((int)local_24",
       "severity": "moderate",
       "text": "pSVar4 = g_HuffmanTables + *(int *)((int)local_24 + local_30 + 0x3c);",
@@ -502,7 +502,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 162,
+      "line": 165,
       "match": "(int *)((int)piVar1",
       "severity": "moderate",
       "text": "local_28 = g_HuffmanTables + *(int *)((int)piVar1 + iVar7 + 0x5c) + 0x20;",
@@ -542,7 +542,7 @@
     },
     {
       "description": "Pointer value `&g_HuffmanTableSources[0].reference_index` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 58,
+      "line": 59,
       "match": "(int)&g_HuffmanTableSources[0].reference_index",
       "severity": "moderate",
       "text": "iVar7 = *(int *)((int)&g_HuffmanTableSources[0].reference_index + local_18);",
@@ -550,7 +550,7 @@
     },
     {
       "description": "Pointer value `&g_HuffmanTableSources[0].huffman_data_ptr` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 78,
+      "line": 80,
       "match": "(int)&g_HuffmanTableSources[0].huffman_data_ptr",
       "severity": "moderate",
       "text": "pcVar12 = *(char **)((int)&g_HuffmanTableSources[0].huffman_data_ptr + local_18);",
@@ -558,7 +558,7 @@
     },
     {
       "description": "Pointer value `local_24` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 143,
+      "line": 146,
       "match": "(int)local_24",
       "severity": "moderate",
       "text": "uVar9 < (uint)(*(int *)((int)local_24 + local_30 + 0x1c) * 2); uVar9 = uVar9 + 2) {",
@@ -566,7 +566,7 @@
     },
     {
       "description": "Pointer value `local_24` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 145,
+      "line": 148,
       "match": "(int)local_24",
       "severity": "moderate",
       "text": "pSVar4 = g_HuffmanTables + *(int *)((int)local_24 + local_30 + 0x34);",
@@ -574,7 +574,7 @@
     },
     {
       "description": "Pointer value `local_24` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 148,
+      "line": 151,
       "match": "(int)local_24",
       "severity": "moderate",
       "text": "pSVar4 = g_HuffmanTables + *(int *)((int)local_24 + local_30 + 0x38);",
@@ -582,7 +582,7 @@
     },
     {
       "description": "Pointer value `local_24` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 151,
+      "line": 154,
       "match": "(int)local_24",
       "severity": "moderate",
       "text": "pSVar4 = g_HuffmanTables + *(int *)((int)local_24 + local_30 + 0x3c);",
@@ -590,7 +590,7 @@
     },
     {
       "description": "Pointer value `piVar1` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 162,
+      "line": 165,
       "match": "(int)piVar1",
       "severity": "moderate",
       "text": "local_28 = g_HuffmanTables + *(int *)((int)piVar1 + iVar7 + 0x5c) + 0x20;",
@@ -598,7 +598,7 @@
     },
     {
       "description": "Raw hex literal 0x62079c matches address of g_Layer3BandIndex (+4 bytes into) (type SMpegLayer3BandIndex[6]). The decompiler dropped the symbolic reference \u2014 this is a pointer bit-pattern baked in as a constant and will SEGV when dereferenced in the relinked binary.",
-      "line": 130,
+      "line": 133,
       "match": "0x62079c",
       "severity": "moderate",
       "text": "local_20 = *(int *)(local_34 * 0x94 + 0x62079c + iVar8 * 4);",
@@ -606,7 +606,7 @@
     },
     {
       "description": "Raw hex literal 0x6207a0 matches address of g_Layer3BandIndex (+8 bytes into) (type SMpegLayer3BandIndex[6]). The decompiler dropped the symbolic reference \u2014 this is a pointer bit-pattern baked in as a constant and will SEGV when dereferenced in the relinked binary.",
-      "line": 131,
+      "line": 134,
       "match": "0x6207a0",
       "severity": "moderate",
       "text": "iVar8 = *(int *)(local_34 * 0x94 + 0x6207a0 +",
@@ -614,7 +614,7 @@
     },
     {
       "description": "Watcom loop-unrolled memcpy (countdown for-loop with the `(uint)bool * -N + M` direction idiom \u2014 Watcom's REP MOVSD lowering fingerprint). Replace the whole loop with memcpy(dst, src, count * stride) or a struct assignment in a .keep.",
-      "line": 94,
+      "line": 96,
       "match": "for (...; != 0; ... + -1)",
       "severity": "moderate",
       "text": "for (iVar3 = 0x200; iVar3 != 0; iVar3 = iVar3 + -1) {",
@@ -622,7 +622,7 @@
     },
     {
       "description": "Watcom loop-unrolled memcpy (countdown for-loop with the `(uint)bool * -N + M` direction idiom \u2014 Watcom's REP MOVSD lowering fingerprint). Replace the whole loop with memcpy(dst, src, count * stride) or a struct assignment in a .keep.",
-      "line": 99,
+      "line": 101,
       "match": "for (...; != 0; ... + -1)",
       "severity": "moderate",
       "text": "for (iVar3 = 2; iVar3 != 0; iVar3 = iVar3 + -1) {",
@@ -662,7 +662,7 @@
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 58,
+      "line": 59,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
       "text": "iVar7 = *(int *)((int)&g_HuffmanTableSources[0].reference_index + local_18);",
@@ -670,7 +670,7 @@
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 78,
+      "line": 80,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
       "text": "pcVar12 = *(char **)((int)&g_HuffmanTableSources[0].huffman_data_ptr + local_18);",

@@ -34,6 +34,7 @@ void __cdecl core_skeleton_cpp_CSkeleton_allocMemory_FUN_00540870(CSkeleton *thi
   }
   g_CurrentFilename = "..\\core\\skeleton.cpp";
   g_CurrentLineNumber = 219;
-  core_main_c_displayErrorAndQuit_FUN_004e4500("Out of hunk in CSkeleton::allocMemory.  boneCount=%d, frameCount=%d");
+  core_main_c_displayErrorAndQuit_FUN_004e4500
+            ("Out of hunk in CSkeleton::allocMemory.  boneCount=%d, frameCount=%d",this_ptr->bone_count,this_ptr->frame_count);
   return;
 }

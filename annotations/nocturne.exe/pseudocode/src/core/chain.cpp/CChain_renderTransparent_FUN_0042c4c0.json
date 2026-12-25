@@ -2,17 +2,17 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 436,
-    "complexity_score": 257,
+    "complexity_score": 258,
     "cross_reference_count": 0,
     "function_call_count": 11,
     "global_count": 5,
     "max_suspect_severity": "moderate",
-    "pseudocode_lines": 172,
+    "pseudocode_lines": 173,
     "suspect_count": 8,
     "suspect_types": [
       "raw_address_constant"
     ],
-    "total_lines": 608
+    "total_lines": 609
   },
   "cross_references": [],
   "function": {
@@ -207,18 +207,10 @@
   "suspects": [
     {
       "description": "Raw hex literal 0xf80000 matches address of g_LightBufferPool (+4659704 bytes into) (type char[24][307200]). The decompiler dropped the symbolic reference \u2014 this is a pointer bit-pattern baked in as a constant and will SEGV when dereferenced in the relinked binary.",
-      "line": 95,
-      "match": "0xf80000",
-      "severity": "moderate",
-      "text": "pCVar2->vertex_buffer_ptr[1].v = 0xf80000;",
-      "type": "raw_address_constant"
-    },
-    {
-      "description": "Raw hex literal 0xf80000 matches address of g_LightBufferPool (+4659704 bytes into) (type char[24][307200]). The decompiler dropped the symbolic reference \u2014 this is a pointer bit-pattern baked in as a constant and will SEGV when dereferenced in the relinked binary.",
       "line": 96,
       "match": "0xf80000",
       "severity": "moderate",
-      "text": "pCVar2->vertex_buffer_ptr[2].u = 0xf80000;",
+      "text": "pCVar2->vertex_buffer_ptr[1].v = 0xf80000;",
       "type": "raw_address_constant"
     },
     {
@@ -226,7 +218,7 @@
       "line": 97,
       "match": "0xf80000",
       "severity": "moderate",
-      "text": "pCVar2->vertex_buffer_ptr[2].v = 0xf80000;",
+      "text": "pCVar2->vertex_buffer_ptr[2].u = 0xf80000;",
       "type": "raw_address_constant"
     },
     {
@@ -234,15 +226,15 @@
       "line": 98,
       "match": "0xf80000",
       "severity": "moderate",
-      "text": "pCVar2->vertex_buffer_ptr[3].u = 0xf80000;",
+      "text": "pCVar2->vertex_buffer_ptr[2].v = 0xf80000;",
       "type": "raw_address_constant"
     },
     {
       "description": "Raw hex literal 0xf80000 matches address of g_LightBufferPool (+4659704 bytes into) (type char[24][307200]). The decompiler dropped the symbolic reference \u2014 this is a pointer bit-pattern baked in as a constant and will SEGV when dereferenced in the relinked binary.",
-      "line": 152,
+      "line": 99,
       "match": "0xf80000",
       "severity": "moderate",
-      "text": "pCVar2->vertex_buffer_ptr[1].v = 0xf80000;",
+      "text": "pCVar2->vertex_buffer_ptr[3].u = 0xf80000;",
       "type": "raw_address_constant"
     },
     {
@@ -250,7 +242,7 @@
       "line": 153,
       "match": "0xf80000",
       "severity": "moderate",
-      "text": "pCVar2->vertex_buffer_ptr[2].u = 0xf80000;",
+      "text": "pCVar2->vertex_buffer_ptr[1].v = 0xf80000;",
       "type": "raw_address_constant"
     },
     {
@@ -258,12 +250,20 @@
       "line": 154,
       "match": "0xf80000",
       "severity": "moderate",
-      "text": "pCVar2->vertex_buffer_ptr[2].v = 0xf80000;",
+      "text": "pCVar2->vertex_buffer_ptr[2].u = 0xf80000;",
       "type": "raw_address_constant"
     },
     {
       "description": "Raw hex literal 0xf80000 matches address of g_LightBufferPool (+4659704 bytes into) (type char[24][307200]). The decompiler dropped the symbolic reference \u2014 this is a pointer bit-pattern baked in as a constant and will SEGV when dereferenced in the relinked binary.",
       "line": 155,
+      "match": "0xf80000",
+      "severity": "moderate",
+      "text": "pCVar2->vertex_buffer_ptr[2].v = 0xf80000;",
+      "type": "raw_address_constant"
+    },
+    {
+      "description": "Raw hex literal 0xf80000 matches address of g_LightBufferPool (+4659704 bytes into) (type char[24][307200]). The decompiler dropped the symbolic reference \u2014 this is a pointer bit-pattern baked in as a constant and will SEGV when dereferenced in the relinked binary.",
+      "line": 156,
       "match": "0xf80000",
       "severity": "moderate",
       "text": "pCVar2->vertex_buffer_ptr[3].u = 0xf80000;",

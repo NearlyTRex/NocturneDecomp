@@ -23,16 +23,13 @@ void __cdecl core_set_cpp_CDemonSet_renderGogglesView_FUN_005365c0(CDemonSet *th
   byte bVar7;
   float afStackY_1060 [1009];
   CVector3f *input_local_point;
-  CVector3f *euler_out;
-  float local_80;
-  float local_7c;
+  CVector3f local_84;
   CVector3f local_78;
   CVector3f local_6c;
   float local_60;
   float local_5c [2];
   CVector3f local_54;
-  float local_48;
-  float afStack_44 [2];
+  CVector3f local_48;
   CVector3i local_3c;
   CVector3f local_30;
   CVector3f local_24;
@@ -45,11 +42,11 @@ void __cdecl core_set_cpp_CDemonSet_renderGogglesView_FUN_005365c0(CDemonSet *th
   this_ptr_01 = core_skeleton_cpp_CDeformableModelInstance_getSkeletonPtr_FUN_0054eac0
                           (&(this_ptr_00->base).model);
   iVar4 = core_skeleton_cpp_CSkeleton_findBone_FUN_00548090(this_ptr_01,"Bip01 Head",0);
-  local_80 = 0.338;
+  local_84.y = 0.338;
   local_18 = (this_ptr_00->base).model.bone_transform.bone_model_matrices + iVar4;
-  local_7c = 0.75;
-  euler_out = (CVector3f *)0x0;
-  core_xform_cpp_transformVector3x4_FUN_00583260((CVector3f *)&stack0xffffff7c,local_18,&local_6c);
+  local_84.z = 0.75;
+  local_84.x = 0.0;
+  core_xform_cpp_transformVector3x4_FUN_00583260(&local_84,local_18,&local_6c);
   input_local_point = &local_78;
   local_78.x = local_6c.x;
   *(uint *)((int)&local_78 + (uint)bVar7 * -8 + 4) =
@@ -64,13 +61,13 @@ void __cdecl core_set_cpp_CDemonSet_renderGogglesView_FUN_005365c0(CDemonSet *th
        *(uint *)((int)&local_54 + (uint)bVar7 * -8 + 4);
   *(uint *)((int)&local_24 + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8) =
        *(uint *)((int)&local_54 + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8);
-  core_xform_cpp_matrixToEulerAngles_FUN_00583b10(matrix_in,euler_out);
+  core_xform_cpp_matrixToEulerAngles_FUN_00583b10(matrix_in,&local_48);
   local_30.y = 0.0;
   local_30.z = 0.0;
-  local_60 = local_48;
-  local_5c[(uint)bVar7 * -2] = afStack_44[(uint)bVar7 * -2];
+  local_60 = local_48.x;
+  local_5c[(uint)bVar7 * -2] = *(float *)((int)&local_48 + (uint)bVar7 * -8 + 4);
   local_5c[(uint)bVar7 * -2 + (uint)bVar7 * -2 + 1] =
-       afStack_44[(uint)bVar7 * -2 + (uint)bVar7 * -2 + 1];
+       *(float *)((int)&local_48 + (uint)bVar7 * -8 + (uint)bVar7 * -8 + 8);
   g_CDemonLightInstance.volumetric_enabled = 0;
   local_30.x = local_60 + (float)0.261799387791667;
   local_30.y = local_5c[0] + (this_ptr_00->base).base.orient.vec.y;

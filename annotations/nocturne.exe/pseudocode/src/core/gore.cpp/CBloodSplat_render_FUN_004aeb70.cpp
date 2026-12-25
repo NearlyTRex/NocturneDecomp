@@ -2,11 +2,11 @@
 // Address: 004aeb70
 // Address Range: [[004aeb70, 004af127]]
 // Convention: __cdecl
-// Signature: void __cdecl core_gore_cpp_CBloodSplat_render_FUN_004aeb70(CBloodSplat *this_ptr,int expire_flag)
+// Signature: void __cdecl core_gore_cpp_CBloodSplat_render_FUN_004aeb70(CBloodSplat *this_ptr)
 
 #include "nocturne.h"
 
-void __cdecl core_gore_cpp_CBloodSplat_render_FUN_004aeb70(CBloodSplat *this_ptr,int expire_flag)
+void __cdecl core_gore_cpp_CBloodSplat_render_FUN_004aeb70(CBloodSplat *this_ptr)
 
 {
   EBloodType EVar1;

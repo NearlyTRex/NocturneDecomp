@@ -2,19 +2,21 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 139,
-    "complexity_score": 121,
+    "complexity_score": 167,
     "cross_reference_count": 0,
     "function_call_count": 9,
     "global_count": 3,
     "max_suspect_severity": "moderate",
-    "pseudocode_lines": 56,
-    "suspect_count": 5,
+    "pseudocode_lines": 62,
+    "suspect_count": 8,
     "suspect_types": [
       "pointer_cast",
       "pointer_truncation",
+      "unaffected_reg",
+      "unknown_field",
       "unrolled_memcpy"
     ],
-    "total_lines": 195
+    "total_lines": 201
   },
   "cross_references": [],
   "function": {
@@ -52,6 +54,11 @@
       "name": "engine_drender.cpp_CDemonRenderer_applyScaledTransform_FUN_0046cf30"
     },
     {
+      "addr": "0046d080",
+      "is_variadic": false,
+      "name": "engine_drender.cpp_CDemonRenderer_matrixPop_FUN_0046d080"
+    },
+    {
       "addr": "0046ce90",
       "is_variadic": false,
       "name": "engine_drender.cpp_CDemonRenderer_processCameraRelativeVertex_FUN_0046ce90"
@@ -70,11 +77,6 @@
       "addr": "0046e120",
       "is_variadic": false,
       "name": "engine_drender.cpp_CDemonRenderer_setTextureCaptureMode_FUN_0046e120"
-    },
-    {
-      "addr": "0046d080",
-      "is_variadic": false,
-      "name": "engine_drender.cpp_pop_FUN_0046d080"
     }
   ],
   "globals": [
@@ -208,40 +210,64 @@
   },
   "suspects": [
     {
+      "description": "Unaffected register variable",
+      "line": 7,
+      "match": "unaff_EBP",
+      "severity": "moderate",
+      "text": "CVector3f *unaff_EBP;",
+      "type": "unaffected_reg"
+    },
+    {
       "description": "Complex pointer cast",
-      "line": 27,
+      "line": 30,
       "match": "(CBoundingBox3D *)((int)pCVar2",
       "severity": "moderate",
       "text": "pCVar2 = (CBoundingBox3D *)((int)pCVar2 + ((uint)bVar4 * -2 + 1) * 4);",
       "type": "pointer_cast"
     },
     {
-      "description": "Complex pointer cast",
-      "line": 28,
-      "match": "(CBoundingBox3D *)((int)pCVar3",
+      "description": "Unaffected register variable",
+      "line": 42,
+      "match": "unaff_EBP",
       "severity": "moderate",
-      "text": "pCVar3 = (CBoundingBox3D *)((int)pCVar3 + ((uint)bVar4 * -2 + 1) * 4);",
-      "type": "pointer_cast"
+      "text": "(g_CDemonRenderer_PTR_005f2afc,unaff_EBP,(CVector3f *)0x0);",
+      "type": "unaffected_reg"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 46,
+      "match": "._0_8_",
+      "severity": "mild",
+      "text": "(auStack_4c._0_8_ = (ulonglong)this_ptr->timer, (double)auStack_4c._0_8_ <= 0.0)) {",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 46,
+      "match": "._0_8_",
+      "severity": "mild",
+      "text": "(auStack_4c._0_8_ = (ulonglong)this_ptr->timer, (double)auStack_4c._0_8_ <= 0.0)) {",
+      "type": "unknown_field"
+    },
+    {
+      "description": "Unknown/mangled field access",
+      "line": 52,
+      "match": "._0_8_",
+      "severity": "mild",
+      "text": "(65535 - (double)auStack_4c._0_8_ * 65535);",
+      "type": "unknown_field"
     },
     {
       "description": "Pointer value `pCVar2` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 27,
+      "line": 30,
       "match": "(int)pCVar2",
       "severity": "moderate",
       "text": "pCVar2 = (CBoundingBox3D *)((int)pCVar2 + ((uint)bVar4 * -2 + 1) * 4);",
       "type": "pointer_truncation"
     },
     {
-      "description": "Pointer value `pCVar3` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 28,
-      "match": "(int)pCVar3",
-      "severity": "moderate",
-      "text": "pCVar3 = (CBoundingBox3D *)((int)pCVar3 + ((uint)bVar4 * -2 + 1) * 4);",
-      "type": "pointer_truncation"
-    },
-    {
       "description": "Watcom loop-unrolled memcpy (countdown for-loop with the `(uint)bool * -N + M` direction idiom \u2014 Watcom's REP MOVSD lowering fingerprint). Replace the whole loop with memcpy(dst, src, count * stride) or a struct assignment in a .keep.",
-      "line": 25,
+      "line": 28,
       "match": "for (...; != 0; ... + -1)",
       "severity": "moderate",
       "text": "for (iVar1 = 6; iVar1 != 0; iVar1 = iVar1 + -1) {",

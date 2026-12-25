@@ -25,8 +25,9 @@ int __cdecl core_wateract_cpp_CWaterActor_renderTransparent_FUN_00551c00(CWaterA
   ;
   if (iVar3 == 0) {
     core_actor_cpp_CDemonActor_setupRenderState_FUN_00409f20(&this_ptr->base);
+    iVar3 = 0;
     this_ptr_00 = (*((this_ptr->base).vtable._ub)->getBoundingBox)(&this_ptr->base,&local_24);
-    iStack_c = core_box_cpp_CBoundingBox3D_isVisible_FUN_0041ceb0(this_ptr_00);
+    iStack_c = core_box_cpp_CBoundingBox3D_isVisible_FUN_0041ceb0(this_ptr_00,iVar3);
     if (iStack_c != 0) {
       engine_drender_cpp_CDemonRenderer_setRenderAlpha_FUN_00461010
                 (g_CDemonRenderer_PTR_005ae704,this_ptr->opacity);

@@ -24,7 +24,7 @@ void __cdecl core_actor_cpp_archiveDescription_FUN_0040b110(char *property_descr
     }
   }
   else if ((g_IncludeCommentsWhenWriting == 0) && (property_name != (char *)0x0)) {
-    _fprintf(g_ActorDataFile,"    // %s\n");
+    _fprintf(g_ActorDataFile,"    // %s\n",property_name);
     if ((g_ActorDataFile->_flag & 0x20) == 0) {
       return;
     }

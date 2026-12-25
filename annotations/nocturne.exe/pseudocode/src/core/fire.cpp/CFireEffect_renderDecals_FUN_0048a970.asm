@@ -1,12 +1,11 @@
 ; *****************************************************************************
 ;                               FUNCTION
 ; *****************************************************************************
-; void __cdecl core_fire_cpp_CFireEffect_renderDecals_FUN_0048a970(CFireEffect *this_ptr,int render_mode,int render_completeness)
+; void __cdecl core_fire_cpp_CFireEffect_renderDecals_FUN_0048a970(CFireEffect *this_ptr,int render_mode)
 ;
 ; Parameters:
 ; CFireEffect *    Stack[0x4]:4   this_ptr
 ; int              Stack[0x8]:4   render_mode
-; int              Stack[0xc]:4   render_completeness
 ;
 ; XREF[2]:
 ;   core_set.cpp_CDemonSet_renderScene_FUN_00509a80 at 00509eb8

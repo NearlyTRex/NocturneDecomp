@@ -19,7 +19,9 @@ void __cdecl core_actor_cpp_archiveLocation_FUN_0040b5f0(CLocation *location_ptr
     }
   }
   else {
-    _fprintf(g_ActorDataFile,"%s%d,%g,%g,%g");
+    _fprintf(g_ActorDataFile,"%s%d,%g,%g,%g",g_PropertyNamePrefix,location_ptr->area_id,
+               (double)(location_ptr->position).x,(double)(location_ptr->position).y,
+               (double)(location_ptr->position).z);
   }
   core_actor_cpp_archiveDescription_FUN_0040b400("4D location",property_name);
   return;

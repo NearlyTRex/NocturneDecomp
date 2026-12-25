@@ -25,7 +25,7 @@
 ;   core_netgame.cpp_CNetGame_shutdown_FUN_0052c5d0
 ;   core_skeleton.cpp_freeAllModels_FUN_0056b610
 ;   core_skeleton.cpp_freeAllSkeletons_FUN_0056b740
-;   core_sound.cpp_shutdownSoundSystem_FUN_0057cb90
+;   core_sound.cpp_CSound_dtor_FUN_0057cb90
 ;   engine_2d.c_cleanupGraphicsSystem_FUN_00401120
 ;   engine_3d.c_freeTextureCache_FUN_004037a0
 ;   engine_ncursfx.cpp_CMouse_reset_FUN_005313a0
@@ -60,8 +60,8 @@ section .text
     ADD ESP,0x4                         ; 00503a62
     MOV ESI,dword ptr [0x006236b8]      ; 00503a65 | g_CSound_PTR_006236b8
     PUSH ESI                            ; 00503a6b
-    CALL core_sound.cpp_shutdownSoundSystem_FUN_0057cb90 ; 00503a6c
-        ;   XREF to: 0057cb90 (UNCONDITIONAL_CALL)  ; void core_sound.cpp_shutdownSoundSystem_FUN_0057cb90()
+    CALL core_sound.cpp_CSound_dtor_FUN_0057cb90 ; 00503a6c
+        ;   XREF to: 0057cb90 (UNCONDITIONAL_CALL)  ; void core_sound.cpp_CSound_dtor_FUN_0057cb90(CSound * this_ptr)
     ADD ESP,0x4                         ; 00503a71
     CALL core_dmodel.cpp_freeAllModels_FUN_00468830 ; 00503a74
         ;   XREF to: 00468830 (UNCONDITIONAL_CALL)  ; void core_dmodel.cpp_freeAllModels_FUN_00468830()

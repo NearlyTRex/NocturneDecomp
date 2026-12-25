@@ -1,7 +1,7 @@
 ; *****************************************************************************
 ;                               FUNCTION
 ; *****************************************************************************
-; int __cdecl crt_stdio_c_fprintf_FUN_005b8010(_FILE *file,char *format)
+; int __cdecl crt_stdio_c_fprintf_FUN_005b8010(_FILE *file,char *format,...)
 ;
 ; Parameters:
 ; _FILE *          Stack[0x4]:4   file

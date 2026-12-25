@@ -67,11 +67,12 @@ int __cdecl support_trisock_cpp_httpRequestUpdate_FUN_0057ad10(void *request,cha
                         (this_ptr,(SNetworkAddr *)((int)request + 0x600));
       if (iVar6 == 0) {
         *(uint *)((int)request + 0xd28) = 0xfffffffd;
-        _sprintf((char *)((int)request + 0xa18),"Error connecting socket to %s");
+        _sprintf((char *)((int)request + 0xa18),"Error connecting socket to %s",
+                   (int)request + 0x400);
       }
     }
     else if (iVar6 != 1) {
-      _sprintf((char *)((int)request + 0xa18),"DNS error resolving %s");
+      _sprintf((char *)((int)request + 0xa18),"DNS error resolving %s",pcVar8);
       *(uint *)((int)request + 0xd28) = 0xfffffffe;
     }
     break;
@@ -85,7 +86,7 @@ int __cdecl support_trisock_cpp_httpRequestUpdate_FUN_0057ad10(void *request,cha
     }
     if ((uStack_28 & 4) != 0) {
       *(uint *)((int)request + 0xd28) = 0xfffffffd;
-      _sprintf((char *)((int)request + 0xa18),"Error contacting %s");
+      _sprintf((char *)((int)request + 0xa18),"Error contacting %s",(int)request + 0x400);
       break;
     }
     if ((uStack_28 & 2) == 0) break;
@@ -95,7 +96,9 @@ int __cdecl support_trisock_cpp_httpRequestUpdate_FUN_0057ad10(void *request,cha
     if ((piVar2 == (int *)0x0) || (iVar6 = (**(code **)(*piVar2 + 0x18))(piVar2), iVar6 < 0)) {
 LAB_0057af77:
       if (*(int *)((int)request + 0xd18) < 1) goto LAB_0057b03d;
-      _sprintf(acStack_808,"POST %s HTTP/1.0\r\nHost: %s:%d\r\nContent-length: %d\r\n\r\n");
+      _sprintf(acStack_808,"POST %s HTTP/1.0\r\nHost: %s:%d\r\nContent-length: %d\r\n\r\n",(int)request + 0x500,
+                 (int)request + 0x400,(uint)*(ushort *)((int)request + 0x604),
+                 *(int *)((int)request + 0xd18));
     }
     else {
       (**(code **)(**(int **)((int)request + 0xd20) + 0x14))(*(int **)((int)request + 0xd20),0,2);
@@ -110,7 +113,8 @@ LAB_0057af77:
       }
       *(uint *)((int)request + 0xd18) = 0;
 LAB_0057b03d:
-      _sprintf(acStack_808,"GET %s HTTP/1.0\r\nHost: %s:%d\r\nConnection: close\r\n\r\n");
+      _sprintf(acStack_808,"GET %s HTTP/1.0\r\nHost: %s:%d\r\nConnection: close\r\n\r\n",(int)request + 0x500,
+                 (int)request + 0x400,(uint)*(ushort *)((int)request + 0x604));
     }
     uVar7 = 0xffffffff;
     pcVar8 = acStack_808;
@@ -125,7 +129,7 @@ LAB_0057b03d:
     ;
     if (iVar6 == 0) {
       *(uint *)((int)request + 0xd28) = 0xfffffffc;
-      _sprintf((char *)((int)request + 0xa18),"Error requesting %s");
+      _sprintf((char *)((int)request + 0xa18),"Error requesting %s",(int)request + 0x500);
     }
     break;
   case 3:
@@ -163,13 +167,14 @@ LAB_0057b03d:
         }
         if (iVar6 != iVar5) {
           *(uint *)((int)request + 0xd28) = 0xfffffffc;
-          _sprintf((char *)((int)request + 0xa18),"Error requesting %s");
+          _sprintf((char *)((int)request + 0xa18),"Error requesting %s",
+                     (int)request + 0x400);
         }
       }
     }
     else {
       *(uint *)((int)request + 0xd28) = 0xfffffffc;
-      _sprintf((char *)((int)request + 0xa18),"Error requesting %s");
+      _sprintf((char *)((int)request + 0xa18),"Error requesting %s",(int)request + 0x400);
     }
     break;
   case 4:
@@ -218,7 +223,7 @@ LAB_0057b03d:
               pcVar8[1] = cVar1;
               pcVar8 = pcVar8 + 2;
             } while (cVar1 != '\0');
-            sscanf(pcStack_1c,"%*[^ ]%d %255[^\n]");
+            sscanf(pcStack_1c,"%*[^ ]%d %255[^\n]",&iStack_30,acStack_150);
             if (iStack_30 == -1) {
               _sprintf(pcStack_24,"Invalid HTTP header returned by server");
               *(uint *)((int)request + 0xd28) = 0xfffffffb;
@@ -230,11 +235,11 @@ LAB_0057b03d:
                 *(uint *)((int)request + 0xd1c) = 1;
                 goto LAB_0057b2ca;
               }
-              _sprintf(pcStack_24,"Not implemented: %d: %s");
+              _sprintf(pcStack_24,"Not implemented: %d: %s",iStack_30,acStack_150);
               *(uint *)((int)request + 0xd28) = 0xfffffffb;
             }
             else {
-              _sprintf(pcStack_24,"%d: %s");
+              _sprintf(pcStack_24,"%d: %s",iStack_30,acStack_150);
               *(uint *)((int)request + 0xd28) = 0xfffffffb;
             }
             goto switchD_0057ad33_default;
@@ -244,7 +249,7 @@ LAB_0057b03d:
             iVar6 = _strnicmp
                               ((char *)((int)request + 0x810),"Content-length:",0xf);
             if (iVar6 == 0) {
-              sscanf(pcStack_18,"%d");
+              sscanf(pcStack_18,"%d",iStack_14);
             }
             *(byte *)((int)request + 0x810) = 0;
             iVar6 = *(int *)((int)request + 0xd28);
@@ -289,15 +294,15 @@ switchD_0057ad33_default:
     *status_text = '\0';
     return *(int *)((int)request + 0xd28);
   case 1:
-    _sprintf(status_text,"Looking up %s...");
+    _sprintf(status_text,"Looking up %s...",(int)request + 0x400);
     return *(int *)((int)request + 0xd28);
   case 2:
     support_trisock_cpp_formatSocketAddress_FUN_00578f50
               ((SNetworkAddr *)((int)request + 0x600),acStack_50);
-    _sprintf(status_text,"Contacting %s...");
+    _sprintf(status_text,"Contacting %s...",acStack_50);
     return *(int *)((int)request + 0xd28);
   case 3:
-    _sprintf(status_text,"Requesting %s...");
+    _sprintf(status_text,"Requesting %s...",(int)request + 0x500);
     return *(int *)((int)request + 0xd28);
   case 4:
     iVar6 = -1;
@@ -305,10 +310,10 @@ switchD_0057ad33_default:
       iVar6 = (*(int *)((int)request + 0x608) * 100) / *(int *)((int)request + 0x60c);
     }
     if ((0 < iVar6) && (iVar6 < 100)) {
-      _sprintf(status_text,"Received %d%% of %s... ");
+      _sprintf(status_text,"Received %d%% of %s... ",iVar6,(int)request + 0x500);
       return *(int *)((int)request + 0xd28);
     }
-    _sprintf(status_text,"Receiving %s...");
+    _sprintf(status_text,"Receiving %s...",(int)request + 0x500);
     return *(int *)((int)request + 0xd28);
   case 5:
     pcVar8 = "Done";

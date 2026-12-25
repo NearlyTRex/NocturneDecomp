@@ -6,19 +6,16 @@
 
 #include "nocturne.h"
 
-/* WARNING: Type propagation algorithm not settling */
-
 int __cdecl core_tentacle_cpp_CTentacle_attractActorToward_FUN_00573110(CTentacle *this_ptr,CDemonActor *actor,CVector3f *target_local_point)
 
 {
   CCharacter *pCVar1;
   int iVar2;
-  CVector3f *unaff_ESI;
   CMatrix3x4f *pCVar3;
   CMatrix3x4f *pCVar4;
   CMatrix3x4f *pCVar5;
   byte bVar6;
-  uint auStackY_101c [905];
+  float afStackY_101c [905];
   CMatrix3x4f CStack_1e4;
   CMatrix3x4f CStack_1b4;
   CMatrix3x4f CStack_184;
@@ -30,7 +27,8 @@ int __cdecl core_tentacle_cpp_CTentacle_attractActorToward_FUN_00573110(CTentacl
   CMatrix3x4f CStack_64;
   UOrientationVector UStack_34;
   float fStack_28;
-  float afStack_24 [5];
+  float afStack_24 [2];
+  CVector3f CStack_1c;
   CVector3f CStack_10;
   
   bVar6 = 0;
@@ -77,19 +75,19 @@ int __cdecl core_tentacle_cpp_CTentacle_attractActorToward_FUN_00573110(CTentacl
   }
   core_xform_cpp_getTranslation_FUN_00592720(&CStack_124,&CStack_10);
   fStack_28 = CStack_10.x;
-  afStack_24[(uint)bVar6 * 0xfffffffe] =
-       (float)*(uint *)((int)&CStack_10 + (uint)bVar6 * -8 + 4);
+  afStack_24[(uint)bVar6 * -2] = *(float *)((int)&CStack_10 + (uint)bVar6 * -8 + 4);
   afStack_24[(uint)bVar6 * -2 + (uint)bVar6 * -2 + 1] =
-       (float)*(uint *)((int)&CStack_10 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8);
+       *(float *)((int)&CStack_10 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8);
   pCVar1 = (this_ptr->base).victim;
   (pCVar1->base).location.position.x = fStack_28;
   (pCVar1->base).location.position.y = afStack_24[0];
   (pCVar1->base).location.position.z = afStack_24[1];
-  core_xform_cpp_matrixToEulerAngles_FUN_00591de0(&CStack_124,unaff_ESI);
-  UStack_34.vec.x = afStack_24[2];
-  *(float *)((int)&UStack_34 + (uint)bVar6 * -8 + 4) = afStack_24[(uint)bVar6 * -2 + 3];
-  *(float *)((int)&UStack_34 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8) =
-       afStack_24[(uint)bVar6 * -2 + (uint)bVar6 * -2 + 4];
+  core_xform_cpp_matrixToEulerAngles_FUN_00591de0(&CStack_124,&CStack_1c);
+  UStack_34.vec.x = CStack_1c.x;
+  *(uint *)((int)&UStack_34 + (uint)bVar6 * -8 + 4) =
+       *(uint *)((int)&CStack_1c + (uint)bVar6 * -8 + 4);
+  *(uint *)((int)&UStack_34 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8) =
+       *(uint *)((int)&CStack_1c + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8);
   core_charactr_cpp_CCharacter_setOrientation_FUN_00429d60((this_ptr->base).victim,&UStack_34);
   return 1;
 }

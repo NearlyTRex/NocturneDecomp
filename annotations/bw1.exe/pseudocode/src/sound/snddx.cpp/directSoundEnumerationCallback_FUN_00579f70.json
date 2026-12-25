@@ -2,19 +2,19 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 214,
-    "complexity_score": 136,
+    "complexity_score": 139,
     "cross_reference_count": 1,
     "function_call_count": 7,
     "global_count": 2,
     "max_suspect_severity": "moderate",
-    "pseudocode_lines": 91,
+    "pseudocode_lines": 94,
     "suspect_count": 3,
     "suspect_types": [
       "pointer_cast",
       "raw_address_constant",
       "unresolved_funcptr"
     ],
-    "total_lines": 305
+    "total_lines": 308
   },
   "cross_references": [
     {
@@ -54,7 +54,7 @@
     },
     {
       "addr": "005bfb40",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "crt_unknown.c_sprintf_FUN_005bfb40"
     },
     {
@@ -195,7 +195,7 @@
   "suspects": [
     {
       "description": "Unresolved function pointer (vtable lookup failed)",
-      "line": 45,
+      "line": 48,
       "match": "code *",
       "severity": "moderate",
       "text": "(**(code **)(*(int *)DStack_74.dwReserved1 + 8))(DStack_74.dwReserved1);",
@@ -203,18 +203,18 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 59,
+      "line": 62,
       "match": "(uint *)((int)device_guid",
       "severity": "moderate",
-      "text": "puVar4 = (uint *)((int)device_guid + (uint)bVar8 * -8 + 4);",
+      "text": "puVar5 = (uint *)((int)device_guid + (uint)bVar9 * -8 + 4);",
       "type": "pointer_cast"
     },
     {
       "description": "Raw hex literal 0x2c8104c matches address of g_DirectSoundDevices (+8 bytes into) (type SDirectSoundDeviceInfo[8]). The decompiler dropped the symbolic reference \u2014 this is a pointer bit-pattern baked in as a constant and will SEGV when dereferenced in the relinked binary.",
-      "line": 58,
+      "line": 61,
       "match": "0x2c8104c",
       "severity": "moderate",
-      "text": "puVar6 = (uint *)(iVar3 + 0x2c8104c + (uint)bVar8 * -8);",
+      "text": "puVar7 = (uint *)(iVar4 + 0x2c8104c + (uint)bVar9 * -8);",
       "type": "raw_address_constant"
     }
   ]

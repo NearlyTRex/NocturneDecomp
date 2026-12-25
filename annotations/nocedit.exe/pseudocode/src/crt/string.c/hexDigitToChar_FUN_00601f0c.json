@@ -34,6 +34,49 @@
   },
   "function_calls": [],
   "globals": [],
+  "param_estimates": {
+    "call_site_count": 3,
+    "call_sites": [
+      {
+        "call_addr": "00601fa9",
+        "call_type": "direct",
+        "caller": "crt_io.c__tempnam_FUN_00601f1c",
+        "estimated_params": 1,
+        "instructions_analyzed": 6,
+        "method": "push_count",
+        "reg_params": [],
+        "stack_bytes": 4,
+        "stack_params": 1
+      },
+      {
+        "call_addr": "00601f96",
+        "call_type": "direct",
+        "caller": "crt_io.c__tempnam_FUN_00601f1c",
+        "estimated_params": 1,
+        "instructions_analyzed": 10,
+        "method": "push_count",
+        "reg_params": [],
+        "stack_bytes": 4,
+        "stack_params": 1
+      },
+      {
+        "call_addr": "00601f78",
+        "call_type": "direct",
+        "caller": "crt_io.c__tempnam_FUN_00601f1c",
+        "estimated_params": 1,
+        "instructions_analyzed": 30,
+        "method": "push_count",
+        "reg_params": [],
+        "stack_bytes": 4,
+        "stack_params": 1
+      }
+    ],
+    "confidence": "high",
+    "declared_params": 1,
+    "declared_stack_bytes": 4,
+    "estimated_params": 1,
+    "matches_declared": true
+  },
   "pcode_summary": {
     "avg_pcode_per_instr": 6.166666666666667,
     "instruction_count": 6,

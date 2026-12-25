@@ -91,7 +91,7 @@ int __cdecl lockFrame(void);
 
 // Original: engine_special.cpp_unlockFrame_FUN_00532320
 // Address: 00532320
-int __cdecl unlockFrame(int clear_lock_flag);
+int __cdecl unlockFrame(void);
 
 // Original: engine_special.cpp_beginScene_FUN_00532340
 // Address: 00532340

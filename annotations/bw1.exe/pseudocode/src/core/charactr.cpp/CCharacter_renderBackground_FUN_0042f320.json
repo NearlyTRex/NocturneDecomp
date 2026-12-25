@@ -71,6 +71,49 @@
     }
   ],
   "globals": [],
+  "param_estimates": {
+    "call_site_count": 3,
+    "call_sites": [
+      {
+        "call_addr": "004a0fd1",
+        "call_type": "direct",
+        "caller": "core_enemy.cpp_CEnemy_renderBackground_FUN_004a0fb0",
+        "estimated_params": 2,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 8,
+        "stack_params": 2
+      },
+      {
+        "call_addr": "00415681",
+        "call_type": "direct",
+        "caller": "core_bird.cpp_CBird_renderBackground_FUN_00415660",
+        "estimated_params": 2,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 8,
+        "stack_params": 2
+      },
+      {
+        "call_addr": "00531b01",
+        "call_type": "direct",
+        "caller": "core_npc.cpp_CNPC_renderBackground_FUN_00531ae0",
+        "estimated_params": 2,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 8,
+        "stack_params": 2
+      }
+    ],
+    "confidence": "high",
+    "declared_params": 2,
+    "declared_stack_bytes": 8,
+    "estimated_params": 2,
+    "matches_declared": true
+  },
   "pcode_summary": {
     "avg_pcode_per_instr": 4.875,
     "instruction_count": 40,
@@ -203,5 +246,36 @@
       "text": "for (iVar1 = 6; iVar1 != 0; iVar1 = iVar1 + -1) {",
       "type": "unrolled_memcpy"
     }
-  ]
+  ],
+  "vtable_info": {
+    "entries": [
+      {
+        "class_name": "CMoloch",
+        "offset": 24,
+        "vtable_addr": "00603f04"
+      },
+      {
+        "class_name": "CSvetlana",
+        "offset": 24,
+        "vtable_addr": "00606414"
+      },
+      {
+        "class_name": "CCharacter",
+        "offset": 24,
+        "vtable_addr": "005fd624"
+      },
+      {
+        "class_name": "CHero",
+        "offset": 24,
+        "vtable_addr": "00601d34"
+      },
+      {
+        "class_name": "CIcePick",
+        "offset": 24,
+        "vtable_addr": "00602634"
+      }
+    ],
+    "in_vtable": true,
+    "vtable_count": 13
+  }
 }

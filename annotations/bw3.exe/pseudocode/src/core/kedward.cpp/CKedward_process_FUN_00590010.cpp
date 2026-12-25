@@ -353,7 +353,7 @@ void __cdecl core_kedward_cpp_CKedward_process_FUN_00590010(CKedward *this_ptr,f
                 ((CCharacter *)this_ptr,delta_time * fVar16);
       pSVar6 = core_motion_cpp_CMotionController_getCurrentMotion_FUN_004fc070(&pCStack_34->base);
       iVar5 = pSVar6->state_index;
-      engine_console_cpp_CConsole_printf_FUN_00441ff0(g_CConsolePtr,"State: %d\n");
+      engine_console_cpp_CConsole_printf_FUN_00441ff0(g_CConsolePtr,"State: %d\n",iVar5);
       iVar7 = core_charactr_cpp_CCharacter_processWalking_FUN_00431660
                         ((CCharacter *)this_ptr,delta_time);
       if (iVar7 == 0) {
@@ -427,7 +427,7 @@ void __cdecl core_kedward_cpp_CKedward_process_FUN_00590010(CKedward *this_ptr,f
                                    pCVar14,fVar15,max_distance);
                 if (iVar5 < 0) {
                   engine_console_cpp_CConsole_printf_FUN_00441ff0
-                            (g_CConsolePtr,"%s gave up chase - I'm confused\n");
+                            (g_CConsolePtr,"%s gave up chase - I'm confused\n",this_ptr);
                   core_motion_cpp_CMotionController_setDesiredState_FUN_004fc0d0
                             (&pCStack_34->base,0,1);
                 }
@@ -831,7 +831,7 @@ LAB_00590865:
           if (EVar2 != WALK_STATE_NO_PATH) goto LAB_00590865;
           core_motion_cpp_CMotionController_setDesiredState_FUN_004fc0d0(&pCStack_34->base,0,1);
           engine_console_cpp_CConsole_printf_FUN_00441ff0
-                    (g_CConsolePtr,"%s confused while walking to scriptDest!\n");
+                    (g_CConsolePtr,"%s confused while walking to scriptDest!\n",this_ptr);
         }
         switch(iVar5) {
         case 0xd:

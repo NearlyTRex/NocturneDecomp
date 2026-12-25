@@ -5,9 +5,9 @@ FUNCTION SUSPECTS (GROUPED BY FUNCTION)
 SUMMARY
 --------------------------------------------------
 Total functions analyzed: 4929
-Clean: 3108 (63.1%)
-With suspects: 1821
-Total suspects: 15457
+Clean: 3112 (63.1%)
+With suspects: 1817
+Total suspects: 15426
 
 ====================================================================================================
 cockpit_ckptutil.c_basicIndexedTo16Bit_FUN_0042d100 (2 suspects)
@@ -2151,7 +2151,7 @@ core_bodypart.cpp_CBodyPart_renderGeometry_FUN_00416030 (2 suspects)
 core_bodypart.cpp_CBodyPart_renderOpaque_FUN_004161a0 (1 suspect)
   File: core/bodypart.cpp
 ====================================================================================================
-  Line 35 [shadow_pointer_walk]: euler_angles = (CVector3f *)&euler_angles[0x21].z;
+  Line 36 [shadow_pointer_walk]: euler_angles = (CVector3f *)&euler_angles[0x21].z;
 
 ====================================================================================================
 core_bodypart.cpp_CBodyPart_setCounts_FUN_00415ee0 (3 suspects)
@@ -2398,14 +2398,11 @@ core_box.cpp_CBoundingBox3D_isVisibleWithCamera_FUN_0041d050 (1 suspect)
   Line 37 [pointer_cast]: if ((*(byte *)((int)&(g_CDemonRenderer_PTR_005ae704->vertex_buffer_ptr->projected_vertex).
 
 ====================================================================================================
-core_box.cpp_CBoundingBox3D_isVisible_FUN_0041ceb0 (5 suspects)
+core_box.cpp_CBoundingBox3D_isVisible_FUN_0041ceb0 (2 suspects)
   File: core/box.cpp
 ====================================================================================================
-  Line 0 [param_count_too_few]: Function declares 1 params but call sites push 2 (1 missing)
-  Line 6 [stack_param]: int in_stack_00000008;
-  Line 33 [self_copy_guard]: if (&local_20 != &local_38) {
-  Line 49 [pointer_truncation]: g_INT_01c038f4 = (int)g_CurrentSceneCamera;
-  Line 59 [stack_param]: else if ((in_stack_00000008 == 0) &&
+  Line 32 [self_copy_guard]: if (&local_20 != &local_38) {
+  Line 48 [pointer_truncation]: g_INT_01c038f4 = (int)g_CurrentSceneCamera;
 
 ====================================================================================================
 core_box.cpp_CBox_ctor_FUN_0041a610 (66 suspects)
@@ -2825,10 +2822,10 @@ core_bugs.cpp_CBugs_renderOpaque_FUN_00421540 (6 suspects)
 ====================================================================================================
   Line 2 [warning_type_propagation]: /* WARNING: Type propagation algorithm not settling */
   Line 11 [stack_param]: int in_stack_00000008;
-  Line 43 [unrolled_memcpy]: CStack_2c.x = CStack_20.x;
-  Line 53 [shadow_pointer_walk]: euler_angles = (CVector3f *)&euler_angles[5].y;
-  Line 55 [shadow_pointer_walk]: translation = (CVector3f *)&translation[5].y;
-  Line 56 [stack_param]: } while (iVar1 < *(int *)(in_stack_00000008 + 0xbd28));
+  Line 44 [unrolled_memcpy]: CStack_2c.x = CStack_20.x;
+  Line 54 [shadow_pointer_walk]: euler_angles = (CVector3f *)&euler_angles[5].y;
+  Line 56 [shadow_pointer_walk]: translation = (CVector3f *)&translation[5].y;
+  Line 57 [stack_param]: } while (iVar1 < *(int *)(in_stack_00000008 + 0xbd28));
 
 ====================================================================================================
 core_bugs.cpp_CBugs_setSwarmTarget_FUN_00423790 (9 suspects)
@@ -3025,14 +3022,14 @@ core_chain.cpp_CChain_process_FUN_0042bca0 (22 suspects)
 core_chain.cpp_CChain_renderTransparent_FUN_0042c4c0 (8 suspects)
   File: core/chain.cpp
 ====================================================================================================
-  Line 95 [raw_address_constant]: pCVar2->vertex_buffer_ptr[1].v = 0xf80000;
-  Line 96 [raw_address_constant]: pCVar2->vertex_buffer_ptr[2].u = 0xf80000;
-  Line 97 [raw_address_constant]: pCVar2->vertex_buffer_ptr[2].v = 0xf80000;
-  Line 98 [raw_address_constant]: pCVar2->vertex_buffer_ptr[3].u = 0xf80000;
-  Line 152 [raw_address_constant]: pCVar2->vertex_buffer_ptr[1].v = 0xf80000;
-  Line 153 [raw_address_constant]: pCVar2->vertex_buffer_ptr[2].u = 0xf80000;
-  Line 154 [raw_address_constant]: pCVar2->vertex_buffer_ptr[2].v = 0xf80000;
-  Line 155 [raw_address_constant]: pCVar2->vertex_buffer_ptr[3].u = 0xf80000;
+  Line 96 [raw_address_constant]: pCVar2->vertex_buffer_ptr[1].v = 0xf80000;
+  Line 97 [raw_address_constant]: pCVar2->vertex_buffer_ptr[2].u = 0xf80000;
+  Line 98 [raw_address_constant]: pCVar2->vertex_buffer_ptr[2].v = 0xf80000;
+  Line 99 [raw_address_constant]: pCVar2->vertex_buffer_ptr[3].u = 0xf80000;
+  Line 153 [raw_address_constant]: pCVar2->vertex_buffer_ptr[1].v = 0xf80000;
+  Line 154 [raw_address_constant]: pCVar2->vertex_buffer_ptr[2].u = 0xf80000;
+  Line 155 [raw_address_constant]: pCVar2->vertex_buffer_ptr[2].v = 0xf80000;
+  Line 156 [raw_address_constant]: pCVar2->vertex_buffer_ptr[3].u = 0xf80000;
 
 ====================================================================================================
 core_chain.cpp_CChain_setup_FUN_0042b8f0 (4 suspects)
@@ -4598,13 +4595,6 @@ core_dcamera.cpp_CDemonCamera_loadImage_FUN_00443250 (30 suspects)
   Line 462 [flattened_array_index]: g_CameraImageDecompressBuffer[0].pixels[0][iVar12];
   Line 532 [unrolled_memcpy]: // 004438f3: MOVSD.REP ES:EDI,ESI  ; g_CameraTextureWorkBuffer | g_CameraTextureWorkBuffer[1]
   Line 543 [unrolled_memcpy]: // 00443913: MOVSD.REP ES:EDI,ESI  ; g_CameraImagePaletteData | g_CameraImagePaletteData.colors[1].g
-
-====================================================================================================
-core_dcamera.cpp_CDemonCamera_lockAndRenderToBuffer_FUN_00445020 (2 suspects)
-  File: core/dcamera.cpp
-====================================================================================================
-  Line 6 [unaffected_reg]: int unaff_EDI;
-  Line 21 [unaffected_reg]: iVar1 = engine_special_cpp_unlockFrame_FUN_00532320(unaff_EDI);
 
 ====================================================================================================
 core_dcamera.cpp_CDemonCamera_precomputeLight_FUN_00441c50 (31 suspects)
@@ -7639,7 +7629,7 @@ core_filmreel.cpp_CFilmProjector_process_FUN_00482010 (1 suspect)
 core_filmreel.cpp_CFilmProjector_renderOpaque_FUN_004821d0 (1 suspect)
   File: core/filmreel.cpp
 ====================================================================================================
-  Line 32 [suspect_float]: local_3c = 6.624588e-39;
+  Line 33 [suspect_float]: local_3c = 6.624588e-39;
 
 ====================================================================================================
 core_filmreel.cpp_CFilmReel_ctor_FUN_00481c30 (7 suspects)
@@ -7792,10 +7782,9 @@ core_fire.cpp_CFireEffect_hasActiveMuzzleFlash_FUN_0048c8a0 (2 suspects)
   Line 15 [pointer_cast]: iVar1 = *(int *)((int)&g_MuzzleFlashPool[1].frames_remaining + iVar2);
 
 ====================================================================================================
-core_fire.cpp_CFireEffect_renderDecals_FUN_0048a970 (19 suspects)
+core_fire.cpp_CFireEffect_renderDecals_FUN_0048a970 (18 suspects)
   File: core/fire.cpp
 ====================================================================================================
-  Line 0 [param_count_too_many]: Function declares 3 params but call sites push 2 (1 extra)
   Line 16 [pointer_truncation]: if ((*(int *)((int)&g_BulletHolePool[0].active + iVar1) != 0) &&
   Line 16 [pointer_cast]: if ((*(int *)((int)&g_BulletHolePool[0].active + iVar1) != 0) &&
   Line 17 [pointer_truncation]: (*(int *)((int)&g_BulletHolePool[0].actor_ptr + iVar1) == 0)) {
@@ -8321,45 +8310,45 @@ core_flame.cpp_CFlame_process_FUN_0048d0c0 (4 suspects)
 core_flame.cpp_CFlame_renderBackground_FUN_0048df20 (1 suspect)
   File: core/flame.cpp
 ====================================================================================================
-  Line 37 [pointer_cast]: (*(CDemonActor **)((int)g_CDemonSetPtr->actors + iVar4),
+  Line 38 [pointer_cast]: (*(CDemonActor **)((int)g_CDemonSetPtr->actors + iVar4),
 
 ====================================================================================================
 core_flame.cpp_CFlame_renderTransparent_FUN_0048d5d0 (33 suspects)
   File: core/flame.cpp
 ====================================================================================================
   Line 15 [stack_alignment_array]: int aiStackY_1090 [975];
-  Line 68 [pointer_truncation]: *(uint *)((int)&CStack_a8 + (uint)bVar6 * -8 + 4) =
-  Line 68 [pointer_cast]: *(uint *)((int)&CStack_a8 + (uint)bVar6 * -8 + 4) =
-  Line 69 [pointer_truncation]: *(uint *)((int)&CStack_30 + (uint)bVar6 * -8 + 4);
-  Line 69 [pointer_cast]: *(uint *)((int)&CStack_30 + (uint)bVar6 * -8 + 4);
-  Line 70 [pointer_truncation]: *(uint *)((int)&CStack_a8 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8) =
-  Line 70 [pointer_cast]: *(uint *)((int)&CStack_a8 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8) =
-  Line 71 [pointer_truncation]: *(uint *)((int)&CStack_30 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8);
-  Line 71 [pointer_cast]: *(uint *)((int)&CStack_30 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8);
-  Line 83 [pointer_truncation]: *(uint *)((int)&CStack_a8 + (uint)bVar6 * -8 + 4) =
-  Line 83 [pointer_cast]: *(uint *)((int)&CStack_a8 + (uint)bVar6 * -8 + 4) =
-  Line 84 [pointer_truncation]: *(uint *)((int)&CStack_24 + (uint)bVar6 * -8 + 4);
-  Line 84 [pointer_cast]: *(uint *)((int)&CStack_24 + (uint)bVar6 * -8 + 4);
-  Line 85 [pointer_truncation]: *(uint *)((int)&CStack_a8 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8) =
-  Line 85 [pointer_cast]: *(uint *)((int)&CStack_a8 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8) =
-  Line 86 [pointer_truncation]: *(uint *)((int)&CStack_24 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8);
-  Line 86 [pointer_cast]: *(uint *)((int)&CStack_24 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8);
-  Line 95 [unknown_field]: fStack_3c = (this_ptr->flame_size).x * 5.2220990168285998e-315._0_4_;
-  Line 135 [signed_shift_global_idiom]: (g_SRenderVertex_ARRAY_005c5014[0].a >> 0x1f) * -4) -
-  Line 136 [signed_shift_global_idiom]: (uint)((g_SRenderVertex_ARRAY_005c5014[0].a >> 0x1f) << 1 < 0)) >> 2;
-  Line 156 [raw_address_constant]: g_SRenderVertex_ARRAY_005c5014[2].u = 0xf80000;
-  Line 157 [raw_address_constant]: g_SRenderVertex_ARRAY_005c5014[3].u = 0xf80000;
-  Line 160 [raw_address_constant]: g_SRenderVertex_ARRAY_005c5014[0].u = 0xf80000;
-  Line 161 [raw_address_constant]: g_SRenderVertex_ARRAY_005c5014[1].u = 0xf80000;
-  Line 165 [raw_address_constant]: g_SRenderVertex_ARRAY_005c5014[3].v = 0xf80000;
-  Line 168 [raw_address_constant]: g_SRenderVertex_ARRAY_005c5014[0].v = 0xf80000;
-  Line 177 [undefined_data]: (&DAT_005b8e00 + (iStack_10 % 8) * 0x18 + this_ptr->which_flame * 0xc0));
-  Line 182 [stack_ref]: (g_CDemonRenderer_PTR_005ae704,(SMRGLHeaderPrimitive *)&stack0xfffffebc);
-  Line 233 [pointer_cast]: ((int)&(g_CDemonRenderer_PTR_005ae704->vertex_buffer_ptr->projected_vertex).
-  Line 253 [raw_address_constant]: this_ptr_00->vertex_buffer_ptr->v = 0xf80000;
-  Line 254 [raw_address_constant]: this_ptr_00->vertex_buffer_ptr[1].u = 0xf80000;
-  Line 255 [raw_address_constant]: this_ptr_00->vertex_buffer_ptr[1].v = 0xf80000;
-  Line 256 [raw_address_constant]: this_ptr_00->vertex_buffer_ptr[2].u = 0xf80000;
+  Line 69 [pointer_truncation]: *(uint *)((int)&CStack_a8 + (uint)bVar6 * -8 + 4) =
+  Line 69 [pointer_cast]: *(uint *)((int)&CStack_a8 + (uint)bVar6 * -8 + 4) =
+  Line 70 [pointer_truncation]: *(uint *)((int)&CStack_30 + (uint)bVar6 * -8 + 4);
+  Line 70 [pointer_cast]: *(uint *)((int)&CStack_30 + (uint)bVar6 * -8 + 4);
+  Line 71 [pointer_truncation]: *(uint *)((int)&CStack_a8 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8) =
+  Line 71 [pointer_cast]: *(uint *)((int)&CStack_a8 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8) =
+  Line 72 [pointer_truncation]: *(uint *)((int)&CStack_30 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8);
+  Line 72 [pointer_cast]: *(uint *)((int)&CStack_30 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8);
+  Line 84 [pointer_truncation]: *(uint *)((int)&CStack_a8 + (uint)bVar6 * -8 + 4) =
+  Line 84 [pointer_cast]: *(uint *)((int)&CStack_a8 + (uint)bVar6 * -8 + 4) =
+  Line 85 [pointer_truncation]: *(uint *)((int)&CStack_24 + (uint)bVar6 * -8 + 4);
+  Line 85 [pointer_cast]: *(uint *)((int)&CStack_24 + (uint)bVar6 * -8 + 4);
+  Line 86 [pointer_truncation]: *(uint *)((int)&CStack_a8 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8) =
+  Line 86 [pointer_cast]: *(uint *)((int)&CStack_a8 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8) =
+  Line 87 [pointer_truncation]: *(uint *)((int)&CStack_24 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8);
+  Line 87 [pointer_cast]: *(uint *)((int)&CStack_24 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8);
+  Line 96 [unknown_field]: fStack_3c = (this_ptr->flame_size).x * 5.2220990168285998e-315._0_4_;
+  Line 136 [signed_shift_global_idiom]: (g_SRenderVertex_ARRAY_005c5014[0].a >> 0x1f) * -4) -
+  Line 137 [signed_shift_global_idiom]: (uint)((g_SRenderVertex_ARRAY_005c5014[0].a >> 0x1f) << 1 < 0)) >> 2;
+  Line 157 [raw_address_constant]: g_SRenderVertex_ARRAY_005c5014[2].u = 0xf80000;
+  Line 158 [raw_address_constant]: g_SRenderVertex_ARRAY_005c5014[3].u = 0xf80000;
+  Line 161 [raw_address_constant]: g_SRenderVertex_ARRAY_005c5014[0].u = 0xf80000;
+  Line 162 [raw_address_constant]: g_SRenderVertex_ARRAY_005c5014[1].u = 0xf80000;
+  Line 166 [raw_address_constant]: g_SRenderVertex_ARRAY_005c5014[3].v = 0xf80000;
+  Line 169 [raw_address_constant]: g_SRenderVertex_ARRAY_005c5014[0].v = 0xf80000;
+  Line 178 [undefined_data]: (&DAT_005b8e00 + (iStack_10 % 8) * 0x18 + this_ptr->which_flame * 0xc0));
+  Line 183 [stack_ref]: (g_CDemonRenderer_PTR_005ae704,(SMRGLHeaderPrimitive *)&stack0xfffffebc);
+  Line 234 [pointer_cast]: ((int)&(g_CDemonRenderer_PTR_005ae704->vertex_buffer_ptr->projected_vertex).
+  Line 254 [raw_address_constant]: this_ptr_00->vertex_buffer_ptr->v = 0xf80000;
+  Line 255 [raw_address_constant]: this_ptr_00->vertex_buffer_ptr[1].u = 0xf80000;
+  Line 256 [raw_address_constant]: this_ptr_00->vertex_buffer_ptr[1].v = 0xf80000;
+  Line 257 [raw_address_constant]: this_ptr_00->vertex_buffer_ptr[2].u = 0xf80000;
 
 ====================================================================================================
 core_flame.cpp_CFlame_setup_FUN_0048d050 (2 suspects)
@@ -8461,27 +8450,27 @@ core_flies.cpp_CFlies_process_FUN_0048f090 (9 suspects)
 core_flies.cpp_CFlies_renderOpaque_FUN_0048f490 (23 suspects)
   File: core/flies.cpp
 ====================================================================================================
-  Line 86 [pointer_truncation]: if ((int)pSStack_20 < 0) {
-  Line 89 [pointer_truncation]: else if (0x3f < (int)pSStack_20) {
-  Line 93 [pointer_truncation]: (g_SplineBasisTable[(int)pSStack_20],(CVector3f *)(local_58 + 0x14),
-  Line 96 [unknown_field]: CStack_38.x = (int)ROUND((float)local_58._20_4_ * 256.0f);
-  Line 119 [unrolled_memcpy]: for (iVar4 = 0xc; iVar4 != 0; iVar4 = iVar4 + -1) {
-  Line 121 [pointer_cast]: pSVar7 = (SRenderVertex *)((int)pSVar7 + (uint)bVar9 * -8 + 4);
-  Line 121 [pointer_truncation]: pSVar7 = (SRenderVertex *)((int)pSVar7 + (uint)bVar9 * -8 + 4);
-  Line 122 [pointer_cast]: pSVar8 = (SRenderVertex *)((int)pSVar8 + ((uint)bVar9 * -2 + 1) * 4);
-  Line 122 [pointer_truncation]: pSVar8 = (SRenderVertex *)((int)pSVar8 + ((uint)bVar9 * -2 + 1) * 4);
-  Line 125 [unrolled_memcpy]: for (iVar4 = 0xc; iVar4 != 0; iVar4 = iVar4 + -1) {
-  Line 127 [pointer_cast]: vertices = (SRenderVertex *)((int)vertices + (uint)bVar9 * -8 + 4);
-  Line 127 [pointer_truncation]: vertices = (SRenderVertex *)((int)vertices + (uint)bVar9 * -8 + 4);
-  Line 128 [pointer_cast]: pSVar7 = (SRenderVertex *)((int)pSVar7 + ((uint)bVar9 * -2 + 1) * 4);
-  Line 128 [pointer_truncation]: pSVar7 = (SRenderVertex *)((int)pSVar7 + ((uint)bVar9 * -2 + 1) * 4);
-  Line 130 [pointer_truncation]: psVar1 = (short *)((int)&pCVar2->vertex_buffer_ptr[1].projected_vertex.screen_x + 2);
-  Line 130 [pointer_cast]: psVar1 = (short *)((int)&pCVar2->vertex_buffer_ptr[1].projected_vertex.screen_x + 2);
-  Line 132 [pointer_truncation]: *(short *)((int)&pCVar2->vertex_buffer_ptr[2].projected_vertex.screen_y + 2) =
-  Line 132 [pointer_cast]: *(short *)((int)&pCVar2->vertex_buffer_ptr[2].projected_vertex.screen_y + 2) =
-  Line 133 [pointer_truncation]: *(short *)((int)&pCVar2->vertex_buffer_ptr[2].projected_vertex.screen_y + 2) + 1;
-  Line 133 [pointer_cast]: *(short *)((int)&pCVar2->vertex_buffer_ptr[2].projected_vertex.screen_y + 2) + 1;
-  Line 135 [stack_ref]: (pCVar2,(SMRGLPrimitivePoly *)&stack0xffffff5c,999);
+  Line 87 [pointer_truncation]: if ((int)pSStack_20 < 0) {
+  Line 90 [pointer_truncation]: else if (0x3f < (int)pSStack_20) {
+  Line 94 [pointer_truncation]: (g_SplineBasisTable[(int)pSStack_20],(CVector3f *)(local_58 + 0x14),
+  Line 97 [unknown_field]: CStack_38.x = (int)ROUND((float)local_58._20_4_ * 256.0f);
+  Line 120 [unrolled_memcpy]: for (iVar4 = 0xc; iVar4 != 0; iVar4 = iVar4 + -1) {
+  Line 122 [pointer_cast]: pSVar7 = (SRenderVertex *)((int)pSVar7 + (uint)bVar9 * -8 + 4);
+  Line 122 [pointer_truncation]: pSVar7 = (SRenderVertex *)((int)pSVar7 + (uint)bVar9 * -8 + 4);
+  Line 123 [pointer_cast]: pSVar8 = (SRenderVertex *)((int)pSVar8 + ((uint)bVar9 * -2 + 1) * 4);
+  Line 123 [pointer_truncation]: pSVar8 = (SRenderVertex *)((int)pSVar8 + ((uint)bVar9 * -2 + 1) * 4);
+  Line 126 [unrolled_memcpy]: for (iVar4 = 0xc; iVar4 != 0; iVar4 = iVar4 + -1) {
+  Line 128 [pointer_cast]: vertices = (SRenderVertex *)((int)vertices + (uint)bVar9 * -8 + 4);
+  Line 128 [pointer_truncation]: vertices = (SRenderVertex *)((int)vertices + (uint)bVar9 * -8 + 4);
+  Line 129 [pointer_cast]: pSVar7 = (SRenderVertex *)((int)pSVar7 + ((uint)bVar9 * -2 + 1) * 4);
+  Line 129 [pointer_truncation]: pSVar7 = (SRenderVertex *)((int)pSVar7 + ((uint)bVar9 * -2 + 1) * 4);
+  Line 131 [pointer_truncation]: psVar1 = (short *)((int)&pCVar2->vertex_buffer_ptr[1].projected_vertex.screen_x + 2);
+  Line 131 [pointer_cast]: psVar1 = (short *)((int)&pCVar2->vertex_buffer_ptr[1].projected_vertex.screen_x + 2);
+  Line 133 [pointer_truncation]: *(short *)((int)&pCVar2->vertex_buffer_ptr[2].projected_vertex.screen_y + 2) =
+  Line 133 [pointer_cast]: *(short *)((int)&pCVar2->vertex_buffer_ptr[2].projected_vertex.screen_y + 2) =
+  Line 134 [pointer_truncation]: *(short *)((int)&pCVar2->vertex_buffer_ptr[2].projected_vertex.screen_y + 2) + 1;
+  Line 134 [pointer_cast]: *(short *)((int)&pCVar2->vertex_buffer_ptr[2].projected_vertex.screen_y + 2) + 1;
+  Line 136 [stack_ref]: (pCVar2,(SMRGLPrimitivePoly *)&stack0xffffff5c,999);
   Line 276 [unrolled_memcpy]: // 0048f806: MOVSD.REP ES:EDI,ESI
   Line 281 [unrolled_memcpy]: // 0048f814: MOVSD.REP ES:EDI,ESI
 
@@ -8557,10 +8546,10 @@ core_frankgen.cpp_CFrankenstienMachine_renderOpaque_FUN_00494e80 (5 suspects)
   File: core/frankgen.cpp
 ====================================================================================================
   Line 16 [derived_field_index_pun]: this_ptr->master_frame = *(float *)(pCVar2[1].actor_name + 4);
-  Line 27 [bit_int_float_compare]: if ((int)fVar1 < 0x4400c000) {
-  Line 30 [bit_int_float_compare]: else if ((int)fVar1 < 0x44e10000) {
-  Line 33 [bit_int_float_compare]: else if ((int)fVar1 < 0x44ed8000) {
-  Line 36 [bit_int_float_compare]: else if ((int)fVar1 < 0x44fa0000) {
+  Line 28 [bit_int_float_compare]: if ((int)fVar1 < 0x4400c000) {
+  Line 31 [bit_int_float_compare]: else if ((int)fVar1 < 0x44e10000) {
+  Line 34 [bit_int_float_compare]: else if ((int)fVar1 < 0x44ed8000) {
+  Line 37 [bit_int_float_compare]: else if ((int)fVar1 < 0x44fa0000) {
 
 ====================================================================================================
 core_frankgen.cpp_CFrankenstienMachine_setup_FUN_004946c0 (4 suspects)
@@ -9068,48 +9057,46 @@ core_game.cpp_CGame_processCheatCodes_FUN_004a0550 (66 suspects)
   Line 2135 [unrolled_strlen]: do {
 
 ====================================================================================================
-core_game.cpp_CGame_processFrame_FUN_0049cc10 (39 suspects)
+core_game.cpp_CGame_processFrame_FUN_0049cc10 (37 suspects)
   File: core/game.cpp
 ====================================================================================================
   Line 2 [warning_type_propagation]: /* WARNING: Type propagation algorithm not settling */
   Line 29 [stack_alignment_array]: uint auStackY_107c [656];
-  Line 31 [stack_param]: int in_stack_fffff9fc;
-  Line 103 [unrolled_memcpy]: local_b0.position.x = (pCVar15->position).x;
-  Line 110 [unrolled_memcpy]: local_b0.orientation.vec.x = (pUVar16->vec).x;
-  Line 123 [pointer_truncation]: *(uint *)((int)&local_7c + (uint)bVar20 * -8 + 4) =
-  Line 123 [pointer_cast]: *(uint *)((int)&local_7c + (uint)bVar20 * -8 + 4) =
-  Line 124 [pointer_truncation]: *(uint *)((int)&local_88 + (uint)bVar20 * -8 + 4);
-  Line 124 [pointer_cast]: *(uint *)((int)&local_88 + (uint)bVar20 * -8 + 4);
-  Line 125 [pointer_truncation]: *(uint *)((int)&local_7c + (uint)bVar20 * -8 + (uint)bVar20 * -8 + 8) =
-  Line 125 [pointer_cast]: *(uint *)((int)&local_7c + (uint)bVar20 * -8 + (uint)bVar20 * -8 + 8) =
-  Line 126 [pointer_truncation]: *(uint *)((int)&local_88 + (uint)bVar20 * -8 + (uint)bVar20 * -8 + 8);
-  Line 126 [pointer_cast]: *(uint *)((int)&local_88 + (uint)bVar20 * -8 + (uint)bVar20 * -8 + 8);
-  Line 130 [pointer_truncation]: *(uint *)((int)&local_7c + (uint)bVar20 * -8 + 4) =
-  Line 130 [pointer_cast]: *(uint *)((int)&local_7c + (uint)bVar20 * -8 + 4) =
-  Line 131 [pointer_truncation]: *(uint *)((int)&local_94 + (uint)bVar20 * -8 + 4);
-  Line 131 [pointer_cast]: *(uint *)((int)&local_94 + (uint)bVar20 * -8 + 4);
-  Line 132 [pointer_truncation]: *(uint *)((int)&local_7c + (uint)bVar20 * -8 + (uint)bVar20 * -8 + 8) =
-  Line 132 [pointer_cast]: *(uint *)((int)&local_7c + (uint)bVar20 * -8 + (uint)bVar20 * -8 + 8) =
-  Line 133 [pointer_truncation]: *(uint *)((int)&local_94 + (uint)bVar20 * -8 + (uint)bVar20 * -8 + 8);
-  Line 133 [pointer_cast]: *(uint *)((int)&local_94 + (uint)bVar20 * -8 + (uint)bVar20 * -8 + 8);
-  Line 156 [sub84_truncation]: (g_CConsolePtr,"screen paint : %3.2f ms\n",SUB84(__BITCAST_UINT64(dVar1),0),
-  Line 226 [pointer_cast]: *(int *)((int)g_ScreenBufferArray + local_24));
-  Line 226 [pointer_truncation]: *(int *)((int)g_ScreenBufferArray + local_24));
-  Line 276 [sub84_truncation]: _sprintf(local_2dc,"FR: %f, AVG: %f, PC: %d",SUB84(__BITCAST_UINT64(dVar1),0),(int)((ulonglong)dVar1 >> 0x20),
-  Line 277 [sub84_truncation]: SUB84(__BITCAST_UINT64((double)g_INT_01c71e38 / g_DOUBLE_01c71e30),0),
-  Line 288 [sub84_truncation]: (double)(pCVar4->base).base.location.position.x,SUB84(__BITCAST_UINT64(dVar2),0),
-  Line 289 [sub84_truncation]: (int)((ulonglong)dVar2 >> 0x20),SUB84(__BITCAST_UINT64(dVar1),0),(int)((ulonglong)dVar1 >> 0x20),
-  Line 290 [sub84_truncation]: SUB84(__BITCAST_UINT64(dVar6),0),(int)((ulonglong)dVar6 >> 0x20),SUB84(__BITCAST_UINT64(dVar7),0),
-  Line 290 [sub84_truncation]: SUB84(__BITCAST_UINT64(dVar6),0),(int)((ulonglong)dVar6 >> 0x20),SUB84(__BITCAST_UINT64(dVar7),0),
-  Line 291 [sub84_truncation]: (int)((ulonglong)dVar7 >> 0x20),SUB84(__BITCAST_UINT64(dVar8),0),(int)((ulonglong)dVar8 >> 0x20));
-  Line 299 [sub84_truncation]: _sprintf(local_2dc,"Fudge: %g,%g,%g",SUB84(__BITCAST_UINT64((double)pCVar5->x),0),
-  Line 300 [sub84_truncation]: (int)((ulonglong)(double)pCVar5->x >> 0x20),SUB84(__BITCAST_UINT64((double)pCVar5->y),0),
-  Line 301 [sub84_truncation]: (int)((ulonglong)(double)pCVar5->y >> 0x20),SUB84(__BITCAST_UINT64((double)pCVar5->z),0),
-  Line 321 [stack_ref]: sound_sndmain_cpp_CSfxSample_init_FUN_00525b70((CSfxSample *)&stack0xfffff9fc);
-  Line 323 [stack_ref]: (uVar10,(CSfxSample *)&stack0xfffff9fc);
-  Line 325 [stack_ref]: engine_2d_c_drawTextXY_FUN_00402760(0,iVar9,&stack0xfffff9fc);
-  Line 347 [unrolled_strcpy]: do {
-  Line 372 [stack_param]: engine_special_cpp_unlockFrame_FUN_00532320(in_stack_fffff9fc);
+  Line 102 [unrolled_memcpy]: local_b0.position.x = (pCVar15->position).x;
+  Line 109 [unrolled_memcpy]: local_b0.orientation.vec.x = (pUVar16->vec).x;
+  Line 122 [pointer_truncation]: *(uint *)((int)&local_7c + (uint)bVar20 * -8 + 4) =
+  Line 122 [pointer_cast]: *(uint *)((int)&local_7c + (uint)bVar20 * -8 + 4) =
+  Line 123 [pointer_truncation]: *(uint *)((int)&local_88 + (uint)bVar20 * -8 + 4);
+  Line 123 [pointer_cast]: *(uint *)((int)&local_88 + (uint)bVar20 * -8 + 4);
+  Line 124 [pointer_truncation]: *(uint *)((int)&local_7c + (uint)bVar20 * -8 + (uint)bVar20 * -8 + 8) =
+  Line 124 [pointer_cast]: *(uint *)((int)&local_7c + (uint)bVar20 * -8 + (uint)bVar20 * -8 + 8) =
+  Line 125 [pointer_truncation]: *(uint *)((int)&local_88 + (uint)bVar20 * -8 + (uint)bVar20 * -8 + 8);
+  Line 125 [pointer_cast]: *(uint *)((int)&local_88 + (uint)bVar20 * -8 + (uint)bVar20 * -8 + 8);
+  Line 129 [pointer_truncation]: *(uint *)((int)&local_7c + (uint)bVar20 * -8 + 4) =
+  Line 129 [pointer_cast]: *(uint *)((int)&local_7c + (uint)bVar20 * -8 + 4) =
+  Line 130 [pointer_truncation]: *(uint *)((int)&local_94 + (uint)bVar20 * -8 + 4);
+  Line 130 [pointer_cast]: *(uint *)((int)&local_94 + (uint)bVar20 * -8 + 4);
+  Line 131 [pointer_truncation]: *(uint *)((int)&local_7c + (uint)bVar20 * -8 + (uint)bVar20 * -8 + 8) =
+  Line 131 [pointer_cast]: *(uint *)((int)&local_7c + (uint)bVar20 * -8 + (uint)bVar20 * -8 + 8) =
+  Line 132 [pointer_truncation]: *(uint *)((int)&local_94 + (uint)bVar20 * -8 + (uint)bVar20 * -8 + 8);
+  Line 132 [pointer_cast]: *(uint *)((int)&local_94 + (uint)bVar20 * -8 + (uint)bVar20 * -8 + 8);
+  Line 155 [sub84_truncation]: (g_CConsolePtr,"screen paint : %3.2f ms\n",SUB84(__BITCAST_UINT64(dVar1),0),
+  Line 225 [pointer_cast]: *(int *)((int)g_ScreenBufferArray + local_24));
+  Line 225 [pointer_truncation]: *(int *)((int)g_ScreenBufferArray + local_24));
+  Line 275 [sub84_truncation]: _sprintf(local_2dc,"FR: %f, AVG: %f, PC: %d",SUB84(__BITCAST_UINT64(dVar1),0),(int)((ulonglong)dVar1 >> 0x20),
+  Line 276 [sub84_truncation]: SUB84(__BITCAST_UINT64((double)g_INT_01c71e38 / g_DOUBLE_01c71e30),0),
+  Line 287 [sub84_truncation]: (double)(pCVar4->base).base.location.position.x,SUB84(__BITCAST_UINT64(dVar2),0),
+  Line 288 [sub84_truncation]: (int)((ulonglong)dVar2 >> 0x20),SUB84(__BITCAST_UINT64(dVar1),0),(int)((ulonglong)dVar1 >> 0x20),
+  Line 289 [sub84_truncation]: SUB84(__BITCAST_UINT64(dVar6),0),(int)((ulonglong)dVar6 >> 0x20),SUB84(__BITCAST_UINT64(dVar7),0),
+  Line 289 [sub84_truncation]: SUB84(__BITCAST_UINT64(dVar6),0),(int)((ulonglong)dVar6 >> 0x20),SUB84(__BITCAST_UINT64(dVar7),0),
+  Line 290 [sub84_truncation]: (int)((ulonglong)dVar7 >> 0x20),SUB84(__BITCAST_UINT64(dVar8),0),(int)((ulonglong)dVar8 >> 0x20));
+  Line 298 [sub84_truncation]: _sprintf(local_2dc,"Fudge: %g,%g,%g",SUB84(__BITCAST_UINT64((double)pCVar5->x),0),
+  Line 299 [sub84_truncation]: (int)((ulonglong)(double)pCVar5->x >> 0x20),SUB84(__BITCAST_UINT64((double)pCVar5->y),0),
+  Line 300 [sub84_truncation]: (int)((ulonglong)(double)pCVar5->y >> 0x20),SUB84(__BITCAST_UINT64((double)pCVar5->z),0),
+  Line 351 [pointer_cast]: *(char *)((int)piVar19 + 1) = cVar3;
+  Line 351 [pointer_truncation]: *(char *)((int)piVar19 + 1) = cVar3;
+  Line 352 [pointer_cast]: piVar19 = (int *)((int)piVar19 + 2);
+  Line 352 [pointer_truncation]: piVar19 = (int *)((int)piVar19 + 2);
 
 ====================================================================================================
 core_game.cpp_CGame_processHotkeys_FUN_0049f930 (6 suspects)
@@ -9208,24 +9195,21 @@ core_game.cpp_CGame_showChapterSelect_FUN_004a4b50 (9 suspects)
   Line 372 [unrolled_strcpy]: do {
 
 ====================================================================================================
-core_game.cpp_CGame_showFullscreenBitmap_FUN_004a57c0 (15 suspects)
+core_game.cpp_CGame_showFullscreenBitmap_FUN_004a57c0 (12 suspects)
   File: core/game.cpp
 ====================================================================================================
-  Line 14 [stack_param]: int in_stack_fffff5d0;
   Line 53 [unrolled_strlen]: do {
   Line 53 [unrolled_strcat]: do {
   Line 62 [unrolled_strcpy]: do {
   Line 87 [pointer_cast]: *(ushort *)((int)auStack_330 + iVar3) =
-  Line 95 [stack_ref]: *(uint *)(&stack0xfffff5d0 + local_20) =
-  Line 101 [stack_ref]: *(uint *)(&stack0xfffff5d0 + local_20) =
-  Line 112 [stack_param]: engine_special_cpp_unlockFrame_FUN_00532320(in_stack_fffff5d0);
+  Line 95 [pointer_cast]: *(uint *)((int)auStack_a30 + local_20) =
+  Line 101 [pointer_cast]: *(uint *)((int)auStack_a30 + local_20) =
   Line 139 [pointer_cast]: pbVar5 = (byte *)((int)local_18 +
   Line 139 [pointer_truncation]: pbVar5 = (byte *)((int)local_18 +
   Line 142 [pointer_cast]: local_28 = (ushort *)(*(int *)((int)g_ScreenBufferArray + local_24) + iVar7);
   Line 142 [pointer_truncation]: local_28 = (ushort *)(*(int *)((int)g_ScreenBufferArray + local_24) + iVar7);
   Line 146 [pointer_cast]: *(uint *)(iVar3 + *(int *)((int)g_ScreenBufferArray + local_24)) =
   Line 146 [pointer_truncation]: *(uint *)(iVar3 + *(int *)((int)g_ScreenBufferArray + local_24)) =
-  Line 147 [stack_ref]: *(uint *)(&stack0xfffff5d0 + (uint)*pbVar5 * 4);
 
 ====================================================================================================
 core_game.cpp_CGame_updateStatusDisplays_FUN_0049b0b0 (4 suspects)
@@ -9571,32 +9555,32 @@ core_glass.cpp_CGlass_dtor_FUN_004adef0 (1 suspect)
 core_glass.cpp_CGlass_renderBackground_FUN_004ac9b0 (1 suspect)
   File: core/glass.cpp
 ====================================================================================================
-  Line 60 [shadow_pointer_walk]: pCVar3 = (CGlass *)((pCVar3->base).orient_matrix.m + 1);
+  Line 61 [shadow_pointer_walk]: pCVar3 = (CGlass *)((pCVar3->base).orient_matrix.m + 1);
 
 ====================================================================================================
 core_glass.cpp_CGlass_renderBrokenGlass_FUN_004ac7c0 (8 suspects)
   File: core/glass.cpp
 ====================================================================================================
-  Line 44 [pointer_cast]: ((int)&(g_CDemonRenderer_PTR_005ae704->vertex_buffer_ptr->projected_vertex).
-  Line 47 [pointer_truncation]: *(uint *)((int)&g_CDemonRenderer_PTR_005ae704->vertex_buffer_ptr->r + iVar3) = 0xffff;
-  Line 47 [pointer_cast]: *(uint *)((int)&g_CDemonRenderer_PTR_005ae704->vertex_buffer_ptr->r + iVar3) = 0xffff;
-  Line 48 [pointer_truncation]: *(uint *)((int)&pCVar1->vertex_buffer_ptr->g + iVar3) = 0xffff;
-  Line 48 [pointer_cast]: *(uint *)((int)&pCVar1->vertex_buffer_ptr->g + iVar3) = 0xffff;
-  Line 49 [pointer_truncation]: *(uint *)((int)&pCVar1->vertex_buffer_ptr->b + iVar3) = 0xffff;
-  Line 49 [pointer_cast]: *(uint *)((int)&pCVar1->vertex_buffer_ptr->b + iVar3) = 0xffff;
-  Line 68 [shadow_pointer_walk]: pCVar4 = (CGlass *)((pCVar4->base).orient_matrix.m + 1);
+  Line 45 [pointer_cast]: ((int)&(g_CDemonRenderer_PTR_005ae704->vertex_buffer_ptr->projected_vertex).
+  Line 48 [pointer_truncation]: *(uint *)((int)&g_CDemonRenderer_PTR_005ae704->vertex_buffer_ptr->r + iVar2) = 0xffff;
+  Line 48 [pointer_cast]: *(uint *)((int)&g_CDemonRenderer_PTR_005ae704->vertex_buffer_ptr->r + iVar2) = 0xffff;
+  Line 49 [pointer_truncation]: *(uint *)((int)&pCVar1->vertex_buffer_ptr->g + iVar2) = 0xffff;
+  Line 49 [pointer_cast]: *(uint *)((int)&pCVar1->vertex_buffer_ptr->g + iVar2) = 0xffff;
+  Line 50 [pointer_truncation]: *(uint *)((int)&pCVar1->vertex_buffer_ptr->b + iVar2) = 0xffff;
+  Line 50 [pointer_cast]: *(uint *)((int)&pCVar1->vertex_buffer_ptr->b + iVar2) = 0xffff;
+  Line 69 [shadow_pointer_walk]: pCVar3 = (CGlass *)((pCVar3->base).orient_matrix.m + 1);
 
 ====================================================================================================
 core_glass.cpp_CGlass_renderOpaque_FUN_004ac440 (1 suspect)
   File: core/glass.cpp
 ====================================================================================================
-  Line 63 [shadow_pointer_walk]: pCVar5 = (CGlass *)((pCVar5->base).orient_matrix.m + 1);
+  Line 64 [shadow_pointer_walk]: pCVar5 = (CGlass *)((pCVar5->base).orient_matrix.m + 1);
 
 ====================================================================================================
 core_glass.cpp_CGlass_renderTransparent_FUN_004ac600 (1 suspect)
   File: core/glass.cpp
 ====================================================================================================
-  Line 61 [shadow_pointer_walk]: pCVar5 = (CGlass *)((pCVar5->base).orient_matrix.m + 1);
+  Line 63 [shadow_pointer_walk]: pCVar5 = (CGlass *)((pCVar5->base).orient_matrix.m + 1);
 
 ====================================================================================================
 core_glass.cpp_CGlass_setup_FUN_004abc90 (13 suspects)
@@ -9693,12 +9677,6 @@ core_gore.cpp_CBloodParticle_setupRenderState_FUN_004ae0a0 (14 suspects)
   Line 47 [unrolled_memcpy]: for (iVar1 = 10; iVar1 != 0; iVar1 = iVar1 + -1) {
 
 ====================================================================================================
-core_gore.cpp_CBloodPool_render_FUN_004af340 (1 suspect)
-  File: core/gore.cpp
-====================================================================================================
-  Line 0 [param_count_too_many]: Function declares 2 params but call sites push 1 (1 extra)
-
-====================================================================================================
 core_gore.cpp_CBloodPool_save_FUN_004af820 (3 suspects)
   File: core/gore.cpp
 ====================================================================================================
@@ -9727,12 +9705,6 @@ core_gore.cpp_CBloodSplat_initWallSplat_FUN_004aea00 (1 suspect)
   File: core/gore.cpp
 ====================================================================================================
   Line 10 [unrolled_memcpy]: (this_ptr->position).x = position->x;
-
-====================================================================================================
-core_gore.cpp_CBloodSplat_render_FUN_004aeb70 (1 suspect)
-  File: core/gore.cpp
-====================================================================================================
-  Line 0 [param_count_too_many]: Function declares 2 params but call sites push 1 (1 extra)
 
 ====================================================================================================
 core_gore.cpp_CBloodSplat_setupRenderState_FUN_004aeae0 (4 suspects)
@@ -9771,10 +9743,9 @@ core_gore.cpp_CFootstep_init_FUN_004af8a0 (9 suspects)
   Line 50 [shadow_pointer_walk]: pfVar3 = pfVar3 + 3;
 
 ====================================================================================================
-core_gore.cpp_CFootstep_render_FUN_004afa20 (6 suspects)
+core_gore.cpp_CFootstep_render_FUN_004afa20 (5 suspects)
   File: core/gore.cpp
 ====================================================================================================
-  Line 0 [param_count_too_many]: Function declares 2 params but call sites push 1 (1 extra)
   Line 2 [warning_overlapping_globals]: /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
   Line 19 [raw_address_constant]: g_SRenderVertex_ARRAY_005c5014[1].u = 0xf80000;
   Line 20 [raw_address_constant]: g_SRenderVertex_ARRAY_005c5014[2].u = 0xf80000;
@@ -9782,27 +9753,19 @@ core_gore.cpp_CFootstep_render_FUN_004afa20 (6 suspects)
   Line 22 [raw_address_constant]: g_SRenderVertex_ARRAY_005c5014[3].v = 0xf80000;
 
 ====================================================================================================
-core_gore.cpp_CGore_renderDecals_FUN_004afe80 (18 suspects)
+core_gore.cpp_CGore_renderDecals_FUN_004afe80 (10 suspects)
   File: core/gore.cpp
 ====================================================================================================
-  Line 0 [param_count_too_many]: Function declares 3 params but call sites push 2 (1 extra)
-  Line 8 [unaffected_reg]: int unaff_EBP;
-  Line 19 [pointer_truncation]: if (*(int *)((int)&g_BloodSplats[0].expired + iVar1) == 0) {
-  Line 19 [pointer_cast]: if (*(int *)((int)&g_BloodSplats[0].expired + iVar1) == 0) {
-  Line 21 [unaffected_reg]: ((CBloodSplat *)((int)&g_BloodSplats[0].expired + iVar1),unaff_EBP);
-  Line 21 [pointer_truncation]: ((CBloodSplat *)((int)&g_BloodSplats[0].expired + iVar1),unaff_EBP);
-  Line 21 [pointer_cast]: ((CBloodSplat *)((int)&g_BloodSplats[0].expired + iVar1),unaff_EBP);
-  Line 33 [unaffected_reg]: core_gore_cpp_CBloodSplat_render_FUN_004aeb70(this_ptr_00,unaff_EBP);
-  Line 45 [pointer_truncation]: if (*(int *)((int)&g_BloodPools[0].expired + iVar1) == 0) {
-  Line 45 [pointer_cast]: if (*(int *)((int)&g_BloodPools[0].expired + iVar1) == 0) {
-  Line 47 [unaffected_reg]: ((CBloodPool *)((int)&g_BloodPools[0].expired + iVar1),unaff_EBP);
-  Line 47 [pointer_truncation]: ((CBloodPool *)((int)&g_BloodPools[0].expired + iVar1),unaff_EBP);
-  Line 47 [pointer_cast]: ((CBloodPool *)((int)&g_BloodPools[0].expired + iVar1),unaff_EBP);
-  Line 59 [unaffected_reg]: core_gore_cpp_CBloodPool_render_FUN_004af340(this_ptr_01,unaff_EBP);
-  Line 70 [pointer_cast]: if (*(int *)((int)g_Footsteps[0].corners + iVar1 + -8) == 0) {
-  Line 72 [unaffected_reg]: ((CFootstep *)((int)g_Footsteps[0].corners + iVar1 + -8),unaff_EBP);
-  Line 72 [pointer_cast]: ((CFootstep *)((int)g_Footsteps[0].corners + iVar1 + -8),unaff_EBP);
-  Line 84 [unaffected_reg]: core_gore_cpp_CFootstep_render_FUN_004afa20(this_ptr_02,unaff_EBP);
+  Line 18 [pointer_truncation]: if (*(int *)((int)&g_BloodSplats[0].expired + iVar1) == 0) {
+  Line 18 [pointer_cast]: if (*(int *)((int)&g_BloodSplats[0].expired + iVar1) == 0) {
+  Line 20 [pointer_truncation]: ((CBloodSplat *)((int)&g_BloodSplats[0].expired + iVar1));
+  Line 20 [pointer_cast]: ((CBloodSplat *)((int)&g_BloodSplats[0].expired + iVar1));
+  Line 44 [pointer_truncation]: if (*(int *)((int)&g_BloodPools[0].expired + iVar1) == 0) {
+  Line 44 [pointer_cast]: if (*(int *)((int)&g_BloodPools[0].expired + iVar1) == 0) {
+  Line 46 [pointer_truncation]: ((CBloodPool *)((int)&g_BloodPools[0].expired + iVar1));
+  Line 46 [pointer_cast]: ((CBloodPool *)((int)&g_BloodPools[0].expired + iVar1));
+  Line 69 [pointer_cast]: if (*(int *)((int)g_Footsteps[0].corners + iVar1 + -8) == 0) {
+  Line 71 [pointer_cast]: ((CFootstep *)((int)g_Footsteps[0].corners + iVar1 + -8));
 
 ====================================================================================================
 core_gore.cpp_CGore_spawnBloodBurst_FUN_004b0200 (23 suspects)
@@ -11585,11 +11548,11 @@ core_mimic.cpp_CMimic_renderMirrored_FUN_004d5860 (7 suspects)
   File: core/mimic.cpp
 ====================================================================================================
   Line 2 [warning_type_propagation]: /* WARNING: Type propagation algorithm not settling */
-  Line 59 [stack_ref]: g_MimicIndices[0],(CMatrix3x4f *)&stack0xffffff0c);
-  Line 60 [stack_ref]: pfVar2 = (float *)&stack0xffffff0c;
-  Line 62 [unrolled_memcpy]: for (iVar1 = 0xc; iVar1 != 0; iVar1 = iVar1 + -1) {
-  Line 65 [pointer_cast]: pCVar3 = (CMatrix3x4f *)((int)pCVar3 + ((uint)bVar4 * -2 + 1) * 4);
-  Line 65 [pointer_truncation]: pCVar3 = (CMatrix3x4f *)((int)pCVar3 + ((uint)bVar4 * -2 + 1) * 4);
+  Line 60 [stack_ref]: g_MimicIndices[0],(CMatrix3x4f *)&stack0xffffff0c);
+  Line 61 [stack_ref]: pfVar1 = (float *)&stack0xffffff0c;
+  Line 63 [unrolled_memcpy]: for (iVar4 = 0xc; iVar4 != 0; iVar4 = iVar4 + -1) {
+  Line 66 [pointer_cast]: pCVar2 = (CMatrix3x4f *)((int)pCVar2 + ((uint)bVar3 * -2 + 1) * 4);
+  Line 66 [pointer_truncation]: pCVar2 = (CMatrix3x4f *)((int)pCVar2 + ((uint)bVar3 * -2 + 1) * 4);
   Line 163 [unrolled_memcpy]: // 004d5a1f: MOVSD.REP ES:EDI,ESI
 
 ====================================================================================================
@@ -13776,10 +13739,11 @@ core_set.cpp_CDemonSet_buildDisplayList_FUN_0050d2d0 (16 suspects)
   Line 128 [shadow_pointer_walk]: pCVar5 = (CDemonSet *)pCVar5->cameras;
 
 ====================================================================================================
-core_set.cpp_CDemonSet_buildMirrorList_FUN_0050e210 (1 suspect)
+core_set.cpp_CDemonSet_buildMirrorList_FUN_0050e210 (2 suspects)
   File: core/set.cpp
 ====================================================================================================
-  Line 38 [shadow_pointer_walk]: pCVar3 = (CDemonSet *)pCVar3->cameras;
+  Line 27 [pointer_truncation]: (this_ptr_01,(int)skip_shadow_test);
+  Line 41 [shadow_pointer_walk]: pCVar3 = (CDemonSet *)pCVar3->cameras;
 
 ====================================================================================================
 core_set.cpp_CDemonSet_calculateSpatialLighting_FUN_0050b5c0 (28 suspects)
@@ -14456,10 +14420,9 @@ core_set.cpp_CDemonSet_renderSceneGeometry_FUN_00507c80 (2 suspects)
   Line 102 [shadow_pointer_walk]: pCVar2 = (CDemonSet *)pCVar2->cameras;
 
 ====================================================================================================
-core_set.cpp_CDemonSet_renderScene_FUN_00509a80 (31 suspects)
+core_set.cpp_CDemonSet_renderScene_FUN_00509a80 (28 suspects)
   File: core/set.cpp
 ====================================================================================================
-  Line 14 [stack_param]: float in_stack_ffffff9c;
   Line 56 [pointer_cast]: if ((*(CDemonLight **)((int)g_CDemonLight_PTR_ARRAY_01fb9b58 + iVar8))->light_enabled_flag
   Line 56 [pointer_truncation]: if ((*(CDemonLight **)((int)g_CDemonLight_PTR_ARRAY_01fb9b58 + iVar8))->light_enabled_flag
   Line 60 [pointer_cast]: *(CDemonLight **)((int)g_CDemonLight_PTR_ARRAY_01fb9b58 + iVar8));
@@ -14479,17 +14442,15 @@ core_set.cpp_CDemonSet_renderScene_FUN_00509a80 (31 suspects)
   Line 179 [pointer_cast]: pCVar3 = *(CDemonLight **)((int)g_DynamicLights + local_34);
   Line 179 [pointer_truncation]: pCVar3 = *(CDemonLight **)((int)g_DynamicLights + local_34);
   Line 181 [unrolled_memcpy]: local_58.x = (pCVar3->base).position.x;
-  Line 202 [stack_param]: core_gore_cpp_CGore_renderDecals_FUN_004afe80(g_CGorePtr,0,(int)in_stack_ffffff9c);
-  Line 203 [stack_param]: core_fire_cpp_CFireEffect_renderDecals_FUN_0048a970(g_CFireEffectPtr,0,(int)in_stack_ffffff9c);
   Line 217 [shadow_pointer_walk]: pCVar6 = (CDemonSet *)pCVar6->cameras;
   Line 225 [pointer_cast]: pCVar3 = *(CDemonLight **)((int)g_DynamicLights + local_38);
   Line 225 [pointer_truncation]: pCVar3 = *(CDemonLight **)((int)g_DynamicLights + local_38);
-  Line 228 [stack_ref]: (&g_CDemonCameraInstance,(CVector3f *)&stack0xffffff9c,(SProjectedVertex *)0x0);
-  Line 254 [pointer_cast]: puVar1 = (uint *)((int)g_CDemonLight_PTR_ARRAY_01fb9b58 + iVar8);
-  Line 254 [pointer_truncation]: puVar1 = (uint *)((int)g_CDemonLight_PTR_ARRAY_01fb9b58 + iVar8);
-  Line 281 [unrolled_memcpy]: (pCVar5->previous_transform_state).position.x = (pCVar5->location).position.x;
-  Line 287 [unrolled_memcpy]: (pUVar2->vec).x = (pCVar5->orient).vec.x;
-  Line 292 [shadow_pointer_walk]: pCVar6 = (CDemonSet *)pCVar6->cameras;
+  Line 227 [unrolled_memcpy]: local_64.x = (pCVar3->base).position.x;
+  Line 257 [pointer_cast]: puVar1 = (uint *)((int)g_CDemonLight_PTR_ARRAY_01fb9b58 + iVar8);
+  Line 257 [pointer_truncation]: puVar1 = (uint *)((int)g_CDemonLight_PTR_ARRAY_01fb9b58 + iVar8);
+  Line 284 [unrolled_memcpy]: (pCVar5->previous_transform_state).position.x = (pCVar5->location).position.x;
+  Line 290 [unrolled_memcpy]: (pUVar2->vec).x = (pCVar5->orient).vec.x;
+  Line 295 [shadow_pointer_walk]: pCVar6 = (CDemonSet *)pCVar6->cameras;
 
 ====================================================================================================
 core_set.cpp_CDemonSet_renderStaticLights_FUN_00509760 (6 suspects)
@@ -14531,10 +14492,9 @@ core_set.cpp_CDemonSet_setCameraEnabledByGroup_FUN_0050e580 (1 suspect)
   Line 16 [shadow_pointer_walk]: pCVar1 = (CDemonSet *)&pCVar1->cameras[0].enabled;
 
 ====================================================================================================
-core_set.cpp_CDemonSet_setCameraView_FUN_005088f0 (32 suspects)
+core_set.cpp_CDemonSet_setCameraView_FUN_005088f0 (27 suspects)
   File: core/set.cpp
 ====================================================================================================
-  Line 20 [stack_param]: int in_stack_ffffff10;
   Line 42 [pointer_cast]: puVar1 = (uint *)((int)g_DynamicLights + iVar3);
   Line 42 [pointer_truncation]: puVar1 = (uint *)((int)g_DynamicLights + iVar3);
   Line 52 [pointer_cast]: puVar1 = (uint *)((int)g_CDemonLight_PTR_ARRAY_01fb9b58 + iVar3);
@@ -14546,16 +14506,12 @@ core_set.cpp_CDemonSet_setCameraView_FUN_005088f0 (32 suspects)
   Line 101 [unrolled_memcpy]: pCVar2->x = pCVar4->x;
   Line 105 [unrolled_memcpy]: (this_ptr->active_fog).height_threshold = (this_ptr->scene_fog).height_threshold;
   Line 118 [shadow_pointer_walk]: pCVar5 = (CDemonSet *)pCVar5->cameras;
-  Line 131 [stack_ref]: _sprintf(&stack0xffffff10,"%s.raw",this_ptr->cameras + index);
-  Line 132 [stack_ref]: core_dcamera_cpp_CDemonCamera_loadImage_FUN_00443250(&g_CDemonCameraInstance,&stack0xffffff10);
   Line 167 [pointer_truncation]: piVar11 = (int *)((int)&pCVar5->lights[0].camera_light_bounds[0].x_min + local_20);
   Line 167 [pointer_cast]: piVar11 = (int *)((int)&pCVar5->lights[0].camera_light_bounds[0].x_min + local_20);
   Line 168 [raw_address_constant]: piVar10 = (int *)(g_INT_01fb9b54 * 0x10 + 0x1fb9cdc + (uint)bVar12 * -8);
   Line 177 [shadow_pointer_walk]: pCVar5 = (CDemonSet *)(pCVar5->cameras[0xf].name + 0x34);
   Line 188 [pointer_cast]: this_ptr_00 = *(CDemonLight **)((int)g_CDemonLight_PTR_ARRAY_01fb9b58 + local_18);
   Line 188 [pointer_truncation]: this_ptr_00 = *(CDemonLight **)((int)g_CDemonLight_PTR_ARRAY_01fb9b58 + local_18);
-  Line 214 [stack_param]: core_gore_cpp_CGore_renderDecals_FUN_004afe80(g_CGorePtr,1,in_stack_ffffff10);
-  Line 215 [stack_param]: core_fire_cpp_CFireEffect_renderDecals_FUN_0048a970(g_CFireEffectPtr,1,in_stack_ffffff10);
   Line 230 [unrolled_memcpy]: local_2c.x = g_CDemonCameraInstance.position.x;
   Line 234 [unrolled_memcpy]: local_44.x = g_CDemonCameraInstance.position.x;
   Line 240 [unrolled_memcpy]: for (iVar6 = 10; iVar6 != 0; iVar6 = iVar6 + -1) {
@@ -17463,7 +17419,7 @@ core_trash.cpp_CTrash_process_FUN_00546e10 (7 suspects)
 core_trash.cpp_CTrash_renderOpaque_FUN_00547670 (1 suspect)
   File: core/trash.cpp
 ====================================================================================================
-  Line 12 [stack_ref]: (&this_ptr->base,(CBoundingBox3D *)&stack0xffffffc4);
+  Line 13 [stack_ref]: (&this_ptr->base,(CBoundingBox3D *)&stack0xffffffc4);
 
 ====================================================================================================
 core_trash.cpp_CTrash_setup_FUN_00546ce0 (3 suspects)
@@ -17824,14 +17780,14 @@ core_vehicle.cpp_CVehicle_process_FUN_0054eae0 (10 suspects)
 core_vehicle.cpp_CVehicle_renderOpaque_FUN_0054f510 (8 suspects)
   File: core/vehicle.cpp
 ====================================================================================================
-  Line 10 [stack_param]: int in_stack_0000000c;
-  Line 45 [shadow_pointer_walk]: pCVar3 = (CVector3f *)&pCVar3[0x24].y;
-  Line 46 [shadow_pointer_walk]: euler_angles = (CVector3f *)&euler_angles[0x24].y;
-  Line 47 [pointer_cast]: this_ptr_00 = (CKeyFramedModelInstance *)(this_ptr_00[1].part_visibility_flags + 0xe);
-  Line 47 [shadow_pointer_walk]: this_ptr_00 = (CKeyFramedModelInstance *)(this_ptr_00[1].part_visibility_flags + 0xe);
-  Line 48 [stack_param]: } while (iVar2 < *(int *)(in_stack_0000000c + 0x930));
-  Line 53 [stack_ref]: (&this_ptr->base,(CBoundingBox3D *)&stack0xffffff88);
-  Line 74 [unrolled_memcpy]: CStack_48.x = pCVar3->x;
+  Line 9 [stack_param]: int in_stack_0000000c;
+  Line 46 [shadow_pointer_walk]: pCVar2 = (CVector3f *)&pCVar2[0x24].y;
+  Line 47 [shadow_pointer_walk]: euler_angles = (CVector3f *)&euler_angles[0x24].y;
+  Line 48 [pointer_cast]: this_ptr_00 = (CKeyFramedModelInstance *)(this_ptr_00[1].part_visibility_flags + 0xe);
+  Line 48 [shadow_pointer_walk]: this_ptr_00 = (CKeyFramedModelInstance *)(this_ptr_00[1].part_visibility_flags + 0xe);
+  Line 49 [stack_param]: } while (iVar3 < *(int *)(in_stack_0000000c + 0x930));
+  Line 54 [stack_ref]: (&this_ptr->base,(CBoundingBox3D *)&stack0xffffff88);
+  Line 75 [unrolled_memcpy]: CStack_48.x = pCVar2->x;
 
 ====================================================================================================
 core_vehicle.cpp_CVehicle_setup_FUN_0054e7f0 (16 suspects)
@@ -17907,9 +17863,9 @@ core_vessel.cpp_CCryptVessel_process_FUN_0054fc60 (9 suspects)
 core_vessel.cpp_CCryptVessel_renderOpaque_FUN_00550210 (3 suspects)
   File: core/vessel.cpp
 ====================================================================================================
-  Line 32 [unknown_field]: (auStack_34._0_8_ = (ulonglong)this_ptr->timer, (double)auStack_34._0_8_ <= 0.0)) {
-  Line 32 [unknown_field]: (auStack_34._0_8_ = (ulonglong)this_ptr->timer, (double)auStack_34._0_8_ <= 0.0)) {
-  Line 38 [unknown_field]: (65535 - (double)auStack_34._0_8_ * 65535);
+  Line 33 [unknown_field]: (auStack_34._0_8_ = (ulonglong)this_ptr->timer, (double)auStack_34._0_8_ <= 0.0)) {
+  Line 33 [unknown_field]: (auStack_34._0_8_ = (ulonglong)this_ptr->timer, (double)auStack_34._0_8_ <= 0.0)) {
+  Line 39 [unknown_field]: (65535 - (double)auStack_34._0_8_ * 65535);
 
 ====================================================================================================
 core_vessel.cpp_CCryptVessel_renderTransparent_FUN_00550370 (2 suspects)
@@ -18022,20 +17978,20 @@ core_wateract.cpp_CWaterActor_customRayIntersect_FUN_005520d0 (2 suspects)
 core_wateract.cpp_CWaterActor_renderTransparent_FUN_00551c00 (14 suspects)
   File: core/wateract.cpp
 ====================================================================================================
-  Line 30 [undefined_data]: (SMRGLTextureBasic *)(&DAT_005c13cc + this_ptr->texture_frame * 0x18));
-  Line 53 [pointer_truncation]: lVar2 = (longlong)((this_ptr->color).r << 8) * (longlong)*(int *)((int)&pSVar1->r + iVar6)
-  Line 53 [pointer_cast]: lVar2 = (longlong)((this_ptr->color).r << 8) * (longlong)*(int *)((int)&pSVar1->r + iVar6)
-  Line 55 [pointer_truncation]: *(uint *)((int)&pSVar1->r + iVar6) =
-  Line 55 [pointer_cast]: *(uint *)((int)&pSVar1->r + iVar6) =
-  Line 57 [pointer_truncation]: lVar2 = (longlong)((this_ptr->color).g << 8) * (longlong)*(int *)((int)&pSVar1->g + iVar6)
-  Line 57 [pointer_cast]: lVar2 = (longlong)((this_ptr->color).g << 8) * (longlong)*(int *)((int)&pSVar1->g + iVar6)
-  Line 59 [pointer_truncation]: *(uint *)((int)&pSVar1->g + iVar6) =
-  Line 59 [pointer_cast]: *(uint *)((int)&pSVar1->g + iVar6) =
-  Line 61 [pointer_truncation]: lVar2 = (longlong)((this_ptr->color).b << 8) * (longlong)*(int *)((int)&pSVar1->b + iVar6)
-  Line 61 [pointer_cast]: lVar2 = (longlong)((this_ptr->color).b << 8) * (longlong)*(int *)((int)&pSVar1->b + iVar6)
-  Line 63 [pointer_truncation]: *(uint *)((int)&pSVar1->b + iVar6) =
-  Line 63 [pointer_cast]: *(uint *)((int)&pSVar1->b + iVar6) =
-  Line 66 [shadow_pointer_walk]: vertex_position = (CVector3f *)&vertex_position[2].z;
+  Line 31 [undefined_data]: (SMRGLTextureBasic *)(&DAT_005c13cc + this_ptr->texture_frame * 0x18));
+  Line 54 [pointer_truncation]: lVar2 = (longlong)((this_ptr->color).r << 8) * (longlong)*(int *)((int)&pSVar1->r + iVar6)
+  Line 54 [pointer_cast]: lVar2 = (longlong)((this_ptr->color).r << 8) * (longlong)*(int *)((int)&pSVar1->r + iVar6)
+  Line 56 [pointer_truncation]: *(uint *)((int)&pSVar1->r + iVar6) =
+  Line 56 [pointer_cast]: *(uint *)((int)&pSVar1->r + iVar6) =
+  Line 58 [pointer_truncation]: lVar2 = (longlong)((this_ptr->color).g << 8) * (longlong)*(int *)((int)&pSVar1->g + iVar6)
+  Line 58 [pointer_cast]: lVar2 = (longlong)((this_ptr->color).g << 8) * (longlong)*(int *)((int)&pSVar1->g + iVar6)
+  Line 60 [pointer_truncation]: *(uint *)((int)&pSVar1->g + iVar6) =
+  Line 60 [pointer_cast]: *(uint *)((int)&pSVar1->g + iVar6) =
+  Line 62 [pointer_truncation]: lVar2 = (longlong)((this_ptr->color).b << 8) * (longlong)*(int *)((int)&pSVar1->b + iVar6)
+  Line 62 [pointer_cast]: lVar2 = (longlong)((this_ptr->color).b << 8) * (longlong)*(int *)((int)&pSVar1->b + iVar6)
+  Line 64 [pointer_truncation]: *(uint *)((int)&pSVar1->b + iVar6) =
+  Line 64 [pointer_cast]: *(uint *)((int)&pSVar1->b + iVar6) =
+  Line 67 [shadow_pointer_walk]: vertex_position = (CVector3f *)&vertex_position[2].z;
 
 ====================================================================================================
 core_wateract.cpp_CWaterActor_setup_FUN_00551370 (2 suspects)
@@ -21919,36 +21875,27 @@ engine_special.cpp_renderScanline_FUN_00530710 (2 suspects)
   Line 6 [warning_indirect_jump]: /* WARNING: Treating indirect jump as call */
 
 ====================================================================================================
-engine_special.cpp_setResolutionAndColorTable_FUN_005324a0 (2 suspects)
-  File: engine/special.cpp
-====================================================================================================
-  Line 9 [unaffected_reg]: int unaff_EBP;
-  Line 48 [unaffected_reg]: engine_special_cpp_unlockFrame_FUN_00532320(unaff_EBP);
-
-====================================================================================================
 engine_special.cpp_switchRenderer_FUN_00532f50 (1 suspect)
   File: engine/special.cpp
 ====================================================================================================
   Line 12 [unrolled_strcpy]: do {
 
 ====================================================================================================
-engine_special.cpp_toggle_FUN_00532ba0 (14 suspects)
+engine_special.cpp_toggle_FUN_00532ba0 (12 suspects)
   File: engine/special.cpp
 ====================================================================================================
-  Line 8 [unaffected_reg]: int unaff_EBX;
-  Line 21 [signed_shift_global_idiom]: iVar3 = g_WindowWidth * g_BitsPerPixel >> 0x1f;
-  Line 30 [pointer_cast]: puVar6 = *(uint **)((int)g_ScreenBufferArray + iVar3);
-  Line 30 [pointer_truncation]: puVar6 = *(uint **)((int)g_ScreenBufferArray + iVar3);
-  Line 31 [unrolled_memcpy]: for (uVar2 = uVar1 >> 2; uVar2 != 0; uVar2 = uVar2 - 1) {
-  Line 36 [unrolled_memcpy]: for (uVar2 = uVar1 & 3; uVar2 != 0; uVar2 = uVar2 - 1) {
-  Line 38 [pointer_cast]: puVar5 = (uint *)((int)puVar5 + (uint)bVar7 * -2 + 1);
-  Line 38 [pointer_truncation]: puVar5 = (uint *)((int)puVar5 + (uint)bVar7 * -2 + 1);
-  Line 39 [pointer_cast]: puVar6 = (uint *)((int)puVar6 + (uint)bVar7 * -2 + 1);
-  Line 39 [pointer_truncation]: puVar6 = (uint *)((int)puVar6 + (uint)bVar7 * -2 + 1);
+  Line 20 [signed_shift_global_idiom]: iVar3 = g_WindowWidth * g_BitsPerPixel >> 0x1f;
+  Line 29 [pointer_cast]: puVar6 = *(uint **)((int)g_ScreenBufferArray + iVar3);
+  Line 29 [pointer_truncation]: puVar6 = *(uint **)((int)g_ScreenBufferArray + iVar3);
+  Line 30 [unrolled_memcpy]: for (uVar2 = uVar1 >> 2; uVar2 != 0; uVar2 = uVar2 - 1) {
+  Line 35 [unrolled_memcpy]: for (uVar2 = uVar1 & 3; uVar2 != 0; uVar2 = uVar2 - 1) {
+  Line 37 [pointer_cast]: puVar5 = (uint *)((int)puVar5 + (uint)bVar7 * -2 + 1);
+  Line 37 [pointer_truncation]: puVar5 = (uint *)((int)puVar5 + (uint)bVar7 * -2 + 1);
+  Line 38 [pointer_cast]: puVar6 = (uint *)((int)puVar6 + (uint)bVar7 * -2 + 1);
+  Line 38 [pointer_truncation]: puVar6 = (uint *)((int)puVar6 + (uint)bVar7 * -2 + 1);
   Line 41 [unrolled_memcpy]: // 00532c10: MOVSD.REP ES:EDI,ESI
-  Line 43 [pointer_cast]: puVar4 = (uint *)((int)puVar4 + uVar1);
-  Line 43 [pointer_truncation]: puVar4 = (uint *)((int)puVar4 + uVar1);
-  Line 46 [unaffected_reg]: engine_special_cpp_unlockFrame_FUN_00532320(unaff_EBX);
+  Line 42 [pointer_cast]: puVar4 = (uint *)((int)puVar4 + uVar1);
+  Line 42 [pointer_truncation]: puVar4 = (uint *)((int)puVar4 + uVar1);
 
 ====================================================================================================
 engine_texture.cpp_CTextureCache_ctor_FUN_00544de0 (5 suspects)
@@ -22105,38 +22052,40 @@ shape_edittool.cpp_CEdCheck_setupWithText_FUN_004771f0 (2 suspects)
   Line 18 [unrolled_strcpy]: do {
 
 ====================================================================================================
-shape_edittool.cpp_CEditorTools_createModalWindow_FUN_00471b50 (31 suspects)
+shape_edittool.cpp_CEditorTools_createModalWindow_FUN_00471b50 (33 suspects)
   File: shape/edittool.cpp
 ====================================================================================================
-  Line 22 [stack_param]: int in_stack_ffffed18;
-  Line 40 [signed_shift_global_idiom]: iVar3 = (int)((g_WindowWidth + (g_WindowWidth >> 0x1f) * -0x80) -
-  Line 41 [signed_shift_global_idiom]: (uint)((g_WindowWidth >> 0x1f) << 6 < 0)) >> 7;
-  Line 93 [stack_ref]: *(uint *)(&stack0xffffed18 + iVar5) =
-  Line 94 [pointer_cast]: *(uint *)((int)g_ScreenBufferArray + iVar5);
-  Line 94 [pointer_truncation]: *(uint *)((int)g_ScreenBufferArray + iVar5);
-  Line 99 [signed_shift_global_idiom]: iVar5 = g_WindowWidth * g_BitsPerPixel >> 0x1f;
-  Line 105 [pointer_cast]: puVar12 = *(uint **)((int)g_ScreenBufferArray + iVar13);
-  Line 105 [pointer_truncation]: puVar12 = *(uint **)((int)g_ScreenBufferArray + iVar13);
-  Line 106 [stack_ref]: puVar14 = *(uint **)(&stack0xffffed18 + iVar13);
-  Line 106 [raw_address_pointer_store]: puVar14 = *(uint **)(&stack0xffffed18 + iVar13);
-  Line 107 [unrolled_memcpy]: for (uVar9 = uVar7 >> 2; uVar9 != 0; uVar9 = uVar9 - 1) {
-  Line 112 [unrolled_memcpy]: for (uVar9 = uVar7 & 3; uVar9 != 0; uVar9 = uVar9 - 1) {
-  Line 114 [pointer_cast]: puVar12 = (uint *)((int)puVar12 + (uint)bVar16 * -2 + 1);
-  Line 114 [pointer_truncation]: puVar12 = (uint *)((int)puVar12 + (uint)bVar16 * -2 + 1);
-  Line 115 [pointer_cast]: puVar14 = (uint *)((int)puVar14 + (uint)bVar16 * -2 + 1);
-  Line 115 [pointer_truncation]: puVar14 = (uint *)((int)puVar14 + (uint)bVar16 * -2 + 1);
-  Line 121 [stack_param]: engine_special_cpp_unlockFrame_FUN_00532320(in_stack_ffffed18);
-  Line 137 [signed_shift_global_idiom]: iVar13 = left * g_BitsPerPixel >> 0x1f;
-  Line 138 [pointer_cast]: piVar1 = (int *)((int)g_ScreenBufferArray + iVar5);
-  Line 138 [pointer_truncation]: piVar1 = (int *)((int)g_ScreenBufferArray + iVar5);
-  Line 144 [unrolled_memcpy]: for (uVar9 = uVar7 >> 2; uVar9 != 0; uVar9 = uVar9 - 1) {
-  Line 149 [unrolled_memcpy]: for (uVar9 = uVar7 & 3; uVar9 != 0; uVar9 = uVar9 - 1) {
-  Line 151 [pointer_cast]: puVar14 = (uint *)((int)puVar14 + (uint)bVar16 * -2 + 1);
-  Line 151 [pointer_truncation]: puVar14 = (uint *)((int)puVar14 + (uint)bVar16 * -2 + 1);
-  Line 152 [pointer_cast]: puVar15 = (uint *)((int)puVar15 + (uint)bVar16 * -2 + 1);
-  Line 152 [pointer_truncation]: puVar15 = (uint *)((int)puVar15 + (uint)bVar16 * -2 + 1);
-  Line 154 [pointer_cast]: puVar12 = (uint *)((int)puVar12 + uVar7);
-  Line 154 [pointer_truncation]: puVar12 = (uint *)((int)puVar12 + uVar7);
+  Line 42 [signed_shift_global_idiom]: local_20 = (int)((g_WindowWidth + (g_WindowWidth >> 0x1f) * -0x80) -
+  Line 43 [signed_shift_global_idiom]: (uint)((g_WindowWidth >> 0x1f) << 6 < 0)) >> 7;
+  Line 69 [pointer_cast]: piVar6 = (int *)((int)piVar6 + iVar2);
+  Line 69 [pointer_truncation]: piVar6 = (int *)((int)piVar6 + iVar2);
+  Line 75 [pointer_cast]: *(char *)((int)piVar6 + -1) = '\0';
+  Line 75 [pointer_truncation]: *(char *)((int)piVar6 + -1) = '\0';
+  Line 95 [pointer_cast]: *(uint *)((int)local_12e8 + iVar1) =
+  Line 96 [pointer_cast]: *(uint *)((int)g_ScreenBufferArray + iVar1);
+  Line 96 [pointer_truncation]: *(uint *)((int)g_ScreenBufferArray + iVar1);
+  Line 101 [signed_shift_global_idiom]: iVar1 = g_WindowWidth * g_BitsPerPixel >> 0x1f;
+  Line 107 [pointer_cast]: puVar8 = *(uint **)((int)g_ScreenBufferArray + iVar9);
+  Line 107 [pointer_truncation]: puVar8 = *(uint **)((int)g_ScreenBufferArray + iVar9);
+  Line 108 [pointer_cast]: puVar10 = *(uint **)((int)local_12e8 + iVar9);
+  Line 109 [unrolled_memcpy]: for (uVar5 = uVar3 >> 2; uVar5 != 0; uVar5 = uVar5 - 1) {
+  Line 114 [unrolled_memcpy]: for (uVar5 = uVar3 & 3; uVar5 != 0; uVar5 = uVar5 - 1) {
+  Line 116 [pointer_cast]: puVar8 = (uint *)((int)puVar8 + (uint)bVar12 * -2 + 1);
+  Line 116 [pointer_truncation]: puVar8 = (uint *)((int)puVar8 + (uint)bVar12 * -2 + 1);
+  Line 117 [pointer_cast]: puVar10 = (uint *)((int)puVar10 + (uint)bVar12 * -2 + 1);
+  Line 117 [pointer_truncation]: puVar10 = (uint *)((int)puVar10 + (uint)bVar12 * -2 + 1);
+  Line 129 [pointer_truncation]: local_1c[0x72] = (int)pvVar4;
+  Line 140 [signed_shift_global_idiom]: iVar9 = left * g_BitsPerPixel >> 0x1f;
+  Line 141 [pointer_cast]: piVar6 = (int *)((int)g_ScreenBufferArray + iVar1);
+  Line 141 [pointer_truncation]: piVar6 = (int *)((int)g_ScreenBufferArray + iVar1);
+  Line 147 [unrolled_memcpy]: for (uVar3 = local_14 >> 2; uVar3 != 0; uVar3 = uVar3 - 1) {
+  Line 152 [unrolled_memcpy]: for (uVar3 = local_14 & 3; uVar3 != 0; uVar3 = uVar3 - 1) {
+  Line 154 [pointer_cast]: puVar10 = (uint *)((int)puVar10 + (uint)bVar12 * -2 + 1);
+  Line 154 [pointer_truncation]: puVar10 = (uint *)((int)puVar10 + (uint)bVar12 * -2 + 1);
+  Line 155 [pointer_cast]: puVar11 = (uint *)((int)puVar11 + (uint)bVar12 * -2 + 1);
+  Line 155 [pointer_truncation]: puVar11 = (uint *)((int)puVar11 + (uint)bVar12 * -2 + 1);
+  Line 157 [pointer_cast]: puVar8 = (uint *)((int)puVar8 + local_14);
+  Line 157 [pointer_truncation]: puVar8 = (uint *)((int)puVar8 + local_14);
   Line 215 [unrolled_memcpy]: // 00471e22: MOVSD.REP ES:EDI,ESI
   Line 290 [unrolled_memcpy]: // 00471f2a: MOVSD.REP ES:EDI,ESI
 

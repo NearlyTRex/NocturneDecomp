@@ -175,7 +175,7 @@ uint * __cdecl getMipLevelPtr(int mip_size);
 
 // Original: dll_dx7.cpp_uploadCurrentTexture_FUN_10003a80
 // Address: 10003a80
-void __cdecl uploadCurrentTexture(void);
+void __cdecl uploadCurrentTexture(int texture_index);
 
 // Original: dll_dx7.cpp_convertMipTo16Bit_FUN_10003d90
 // Address: 10003d90

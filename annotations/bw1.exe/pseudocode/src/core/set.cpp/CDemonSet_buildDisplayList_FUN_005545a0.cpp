@@ -207,7 +207,9 @@ LAB_00554678:
     local_14 = wincore_winrun_cpp_getTime_FUN_005b2420();
     local_14 = local_14 - local_20;
     engine_console_cpp_CConsole_printf_FUN_00445430
-              (g_CConsolePtr,"buildDispList %d items : %3.2f ms\n");
+              (g_CConsolePtr,"buildDispList %d items : %3.2f ms\n",g_INT_020ab728,
+               ((double)local_14 * 0.055555555555555601 * 1.52587890625e-05 * 1000) /
+               (double)g_CGamePtr->delta_time_float);
     return;
   }
   return;

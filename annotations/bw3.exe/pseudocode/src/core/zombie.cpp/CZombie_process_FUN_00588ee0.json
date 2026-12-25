@@ -2,15 +2,16 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 2697,
-    "complexity_score": 3795,
+    "complexity_score": 3850,
     "cross_reference_count": 0,
     "function_call_count": 47,
     "global_count": 65,
     "max_suspect_severity": "moderate",
     "pseudocode_lines": 1375,
-    "suspect_count": 235,
+    "suspect_count": 240,
     "suspect_types": [
       "fast_sqrt_inline",
+      "format_string_mismatch",
       "pointer_cast",
       "pointer_truncation",
       "self_copy_guard",
@@ -169,7 +170,7 @@
     },
     {
       "addr": "004e4330",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "core_main.c_displayErrorAndQuit_FUN_004e4330"
     },
     {
@@ -269,7 +270,7 @@
     },
     {
       "addr": "00441ff0",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "engine_console.cpp_CConsole_printf_FUN_00441ff0"
     },
     {
@@ -1980,6 +1981,61 @@
       "severity": "moderate",
       "text": "*(float *)((int)&CStack_334 + (uint)bVar22 * -8 + (uint)bVar22 * -8 + 8);",
       "type": "pointer_truncation"
+    },
+    {
+      "actual_args": 0,
+      "description": "Format \"%s lugging %s\\n\" has 2 specifiers but 0 arguments after it",
+      "expected_args": 2,
+      "format_string": "%s lugging %s\\n",
+      "function_name": "engine_console_cpp_CConsole_printf_FUN_00441ff0",
+      "line_number": 458,
+      "match": "engine_console_cpp_CConsole_printf_FUN_00441ff0(g_CConsolePtr,\"%s lugging %s\\n\");",
+      "text": "Format string expects 2 args but got 0",
+      "type": "format_string_mismatch"
+    },
+    {
+      "actual_args": 0,
+      "description": "Format \"%s tossing %s\\n\" has 2 specifiers but 0 arguments after it",
+      "expected_args": 2,
+      "format_string": "%s tossing %s\\n",
+      "function_name": "engine_console_cpp_CConsole_printf_FUN_00441ff0",
+      "line_number": 480,
+      "match": "engine_console_cpp_CConsole_printf_FUN_00441ff0(g_CConsolePtr,\"%s tossing %s\\n\");",
+      "text": "Format string expects 2 args but got 0",
+      "type": "format_string_mismatch"
+    },
+    {
+      "actual_args": 0,
+      "description": "Format \"%s gave up swing\\n\" has 1 specifiers but 0 arguments after it",
+      "expected_args": 1,
+      "format_string": "%s gave up swing\\n",
+      "function_name": "engine_console_cpp_CConsole_printf_FUN_00441ff0",
+      "line_number": 998,
+      "match": "engine_console_cpp_CConsole_printf_FUN_00441ff0(g_CConsolePtr,\"%s gave up swing\\n\");",
+      "text": "Format string expects 1 args but got 0",
+      "type": "format_string_mismatch"
+    },
+    {
+      "actual_args": 0,
+      "description": "Format \"%s giving up attack\\n\" has 1 specifiers but 0 arguments after it",
+      "expected_args": 1,
+      "format_string": "%s giving up attack\\n",
+      "function_name": "engine_console_cpp_CConsole_printf_FUN_00441ff0",
+      "line_number": 1218,
+      "match": "engine_console_cpp_CConsole_printf_FUN_00441ff0(g_CConsolePtr,\"%s giving up attack\\n\")",
+      "text": "Format string expects 1 args but got 0",
+      "type": "format_string_mismatch"
+    },
+    {
+      "actual_args": 0,
+      "description": "Format \"State: %d\\n\" has 1 specifiers but 0 arguments after it",
+      "expected_args": 1,
+      "format_string": "State: %d\\n",
+      "function_name": "engine_console_cpp_CConsole_printf_FUN_00441ff0",
+      "line_number": 1261,
+      "match": "engine_console_cpp_CConsole_printf_FUN_00441ff0(g_CConsolePtr,\"State: %d\\n\");",
+      "text": "Format string expects 1 args but got 0",
+      "type": "format_string_mismatch"
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",

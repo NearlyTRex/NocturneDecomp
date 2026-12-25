@@ -425,18 +425,8 @@ def _scan_forward_for_add_esp(listing, call_addr, caller_func):
                 # `clipAndDrawLine2D`/`3D`), so allow up to 256.
                 if val > 256:
                     return None
-                # Peek at the next instruction. If it's RET/RETN/POP, we found
-                # the caller's own prologue-undo cleanup, not the post-call arg
-                # cleanup. Common in tiny callers like
-                # `SUB ESP,N ; ... ; CALL X ; ... ; ADD ESP,N ; RET` where the
-                # ADD ESP undoes the caller's prologue, with no args at all
-                # passed to X. Without this check we'd report N/4 bogus params
-                # for X. (See `generateRandomValue`, `invertTransformMatrix`.)
-                next_instr = current_instr.getNext()
-                if next_instr:
-                    next_mnem = next_instr.getMnemonicString().upper()
-                    if next_mnem in ('RET', 'RETN', 'POP'):
-                        return None
+                if _could_undo_frame(current_instr, val, caller_func, listing):
+                    return None
                 return val
 
         # Stop if we hit another CALL, RET, PUSH, or any branch (meaning
@@ -452,6 +442,31 @@ def _scan_forward_for_add_esp(listing, call_addr, caller_func):
         current_instr = current_instr.getNext()
 
     return None
+
+
+def _could_undo_frame(add_esp, added, func, listing):
+    """Whether this `ADD ESP,added` could undo the function's own stack frame.
+
+    `SUB ESP,N ; ... ; CALL X ; ... ; ADD ESP,N ; RET` passes X nothing. (See
+    `generateRandomValue`, `invertTransformMatrix`.) That takes a RET/RETN/POP
+    after it, and an ADD no smaller than the frame; any other is cleaning up
+    arguments. The frame is the function's first `SUB ESP,N`: a later one makes
+    room for an argument, as for a double. A SUB of anything but a plain number
+    could be of any size.
+    """
+    after = add_esp.getNext()
+    if not after or after.getMnemonicString().upper() not in ('RET', 'RETN', 'POP'):
+        return False
+    for instr in listing.getInstructions(func.getBody(), True):
+        if instr.getMnemonicString().upper() != 'SUB':
+            continue
+        if (instr.getDefaultOperandRepresentation(0) or '').upper() != 'ESP':
+            continue
+        try:
+            return added >= int(instr.getDefaultOperandRepresentation(1), 0)
+        except (ValueError, TypeError):
+            return True
+    return False
 
 
 _CALLEE_SAVED_REGS = ('EBX', 'ESI', 'EDI', 'EBP')
@@ -545,6 +560,32 @@ def _compute_declared_stack_bytes(params):
     return total
 
 
+def _call_site_estimate(method, stack_params=0, reg_params=(), instructions_analyzed=0):
+    """What a call site shows of its callee's parameters, each stack one a dword."""
+    return {
+        'estimated_params': len(reg_params) + stack_params,
+        'reg_params': sorted(reg_params),
+        'stack_params': stack_params,
+        'stack_bytes': stack_params * 4,
+        'method': method,
+        'instructions_analyzed': instructions_analyzed
+    }
+
+
+def _ends_prologue(instr, mnemonic):
+    """Whether this instruction comes after a prologue's register saves.
+
+    `SUB ESP,N` makes the frame, `AND ESP,0xfffffff8` aligns it for doubles
+    (Watcom's) and `MOV EBP,ESP` sets the frame pointer.
+    """
+    dest = (instr.getDefaultOperandRepresentation(0) or '').upper()
+    if mnemonic in ('SUB', 'AND'):
+        return dest == 'ESP'
+    if mnemonic == 'MOV':
+        return dest == 'EBP' and (instr.getDefaultOperandRepresentation(1) or '').upper() == 'ESP'
+    return False
+
+
 def analyze_call_site(listing, call_addr, caller_func, uses_register_params=True,
                       calling_convention=None):
     """Analyze a single call site to estimate parameter count.
@@ -572,24 +613,10 @@ def analyze_call_site(listing, call_addr, caller_func, uses_register_params=True
     NO_PARAM_CONVENTIONS = {'__mathinternal', '__stk_probe'}
 
     if calling_convention in FPU_REG_CONVENTIONS:
-        return {
-            'estimated_params': 0,
-            'reg_params': [],
-            'stack_params': 0,
-            'stack_bytes': 0,
-            'method': 'fpu_register',
-            'instructions_analyzed': 0
-        }
+        return _call_site_estimate('fpu_register')
 
     if calling_convention in NO_PARAM_CONVENTIONS:
-        return {
-            'estimated_params': 0,
-            'reg_params': [],
-            'stack_params': 0,
-            'stack_bytes': 0,
-            'method': 'no_params',
-            'instructions_analyzed': 0
-        }
+        return _call_site_estimate('no_params')
 
     # Default Watcom register-param order: EAX, EDX, EBX, ECX.
     WATCOM_REG_PARAMS = {'EAX', 'EDX', 'EBX', 'ECX', 'eax', 'edx', 'ebx', 'ecx'}
@@ -635,24 +662,13 @@ def analyze_call_site(listing, call_addr, caller_func, uses_register_params=True
     if calling_convention in CALLER_CLEANUP_CONVENTIONS or not calling_convention:
         stack_bytes = _scan_forward_for_add_esp(listing, call_addr, caller_func)
         if stack_bytes is not None and stack_bytes > 0:
-            stack_slots = stack_bytes // 4
-
             # For register-param conventions, also scan backward for register params
             reg_params_found = set()
             if reg_set:
                 reg_params_found = _scan_backward_for_reg_params(
                     listing, call_addr, caller_func, reg_set)
 
-            estimated_total = len(reg_params_found) + stack_slots
-
-            return {
-                'estimated_params': estimated_total,
-                'reg_params': sorted(reg_params_found),
-                'stack_params': stack_slots,
-                'stack_bytes': stack_bytes,
-                'method': 'add_esp',
-                'instructions_analyzed': 0
-            }
+            return _call_site_estimate('add_esp', stack_bytes // 4, reg_params_found)
 
     # === Fallback: backward PUSH counting ===
     reg_params_found = set()
@@ -677,6 +693,9 @@ def analyze_call_site(listing, call_addr, caller_func, uses_register_params=True
     # the push). Excluded from `stack_params` at scan termination.
     trailing_prologue_pushes = 0
     trailing_pushed_regs = set()
+    # POPs passed on the way back whose PUSH is still to come: that pair saved
+    # a register before the call (`PUSH EBX ; XOR EBX,EBX ; ... ; POP EBX`)
+    unmatched_pops = 0
     current_instr = call_instr.getPrevious()
     while current_instr and instructions_checked < max_instructions:
 
@@ -694,33 +713,18 @@ def analyze_call_site(listing, call_addr, caller_func, uses_register_params=True
             if any(r.getReferenceType().isJump() for r in current_instr.getReferenceIteratorTo()):
                 break
 
-        # Stop at the prologue. `SUB ESP,N` marks the end of prologue
-        # register saves; anything before it is `PUSH EBX/ESI/EDI/EBP`
-        # etc., which are not parameter pushes for our call site.
-        if mnemonic == 'SUB':
-            dest = current_instr.getDefaultOperandRepresentation(0)
-            if dest and dest.upper() == 'ESP':
-                break
-        # `AND ESP, alignment_mask` is part of Watcom's prologue (e.g.
-        # `AND ESP,0xfffffff8` for double alignment). Stop scanning —
-        # any PUSHes before this are callee-saved register spills.
-        if mnemonic == 'AND':
-            dest = current_instr.getDefaultOperandRepresentation(0)
-            if dest and dest.upper() == 'ESP':
-                break
-        # `MOV EBP, ESP` is the classic frame-pointer setup that closes
-        # the prologue register-save phase. Stop here.
-        if mnemonic == 'MOV':
-            dest = current_instr.getDefaultOperandRepresentation(0)
-            src = current_instr.getDefaultOperandRepresentation(1)
-            if dest and src and dest.upper() == 'EBP' and src.upper() == 'ESP':
-                break
+        # The PUSHes before the end of the prologue saved registers
+        if _ends_prologue(current_instr, mnemonic):
+            break
         # Also stop when we reach the caller's entry instruction — catches
         # leaf callers with no SUB ESP (pure register-save prologues).
         if current_instr.getAddress() == caller_entry:
             break
 
-        if mnemonic == 'PUSH':
+        if mnemonic == 'POP':
+            unmatched_pops += 1
+
+        if mnemonic == 'PUSH' and unmatched_pops == 0:
             stack_params += 1
             operand = current_instr.getDefaultOperandRepresentation(0)
             op_upper = operand.upper() if operand else ''
@@ -740,6 +744,8 @@ def analyze_call_site(listing, call_addr, caller_func, uses_register_params=True
                 trailing_prologue_pushes = 0
                 trailing_pushed_regs = set()
         else:
+            if mnemonic == 'PUSH':
+                unmatched_pops -= 1
             # Any non-PUSH instruction breaks the trailing chain. PUSHes
             # we've already counted closer to the CALL (above this point
             # in backward order) are interleaved with compute, so they're
@@ -760,22 +766,7 @@ def analyze_call_site(listing, call_addr, caller_func, uses_register_params=True
     if trailing_prologue_pushes > 0:
         stack_params -= trailing_prologue_pushes
 
-    if reg_set:
-        num_reg_params = len(reg_params_found)
-        estimated_total = num_reg_params + stack_params
-    else:
-        num_reg_params = 0
-        reg_params_found = set()
-        estimated_total = stack_params
-
-    return {
-        'estimated_params': estimated_total,
-        'reg_params': sorted(reg_params_found),
-        'stack_params': stack_params,
-        'stack_bytes': stack_params * 4,
-        'method': 'push_count',
-        'instructions_analyzed': instructions_checked
-    }
+    return _call_site_estimate('push_count', stack_params, reg_params_found, instructions_checked)
 
 
 def _scan_backward_for_reg_params(listing, call_addr, caller_func, reg_set):

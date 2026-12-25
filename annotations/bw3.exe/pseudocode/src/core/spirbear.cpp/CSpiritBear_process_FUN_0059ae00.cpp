@@ -175,7 +175,7 @@ LAB_0059b12a:
     core_motion_cpp_CMotionController_setDesiredStateByName_FUN_004fc160
               (&pCVar2->base,"STAND",1);
     engine_console_cpp_CConsole_printf_FUN_00441ff0
-              (g_CConsolePtr,"%s confused while walking to scriptDest!\n");
+              (g_CConsolePtr,"%s confused while walking to scriptDest!\n",this_ptr);
   }
   (this_ptr->base).base.model.accumulated_root_motion.z = 0.0;
   (this_ptr->base).base.model.accumulated_root_motion.y =

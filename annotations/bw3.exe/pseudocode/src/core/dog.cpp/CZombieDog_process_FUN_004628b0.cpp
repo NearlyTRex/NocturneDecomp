@@ -301,7 +301,7 @@ void __cdecl core_dog_cpp_CZombieDog_process_FUN_004628b0(CZombieDog *this_ptr,f
         pCStack_20 = &(this_ptr->base).base.model.base;
         if (iVar7 < 0) {
           engine_console_cpp_CConsole_printf_FUN_00441ff0
-                    (g_CConsolePtr,"%s gave up chase - I'm confused\n");
+                    (g_CConsolePtr,"%s gave up chase - I'm confused\n",this_ptr);
           core_motion_cpp_CMotionController_setDesiredState_FUN_004fc0d0(pCStack_20,0,1);
         }
         else {
@@ -470,7 +470,7 @@ LAB_00462bcc:
     core_motion_cpp_CMotionController_setDesiredState_FUN_004fc0d0
               (&(this_ptr->base).base.model.base,0,1);
     engine_console_cpp_CConsole_printf_FUN_00441ff0
-              (g_CConsolePtr,"%s confused while walking to scriptDest!\n");
+              (g_CConsolePtr,"%s confused while walking to scriptDest!\n",this_ptr);
   }
   (this_ptr->base).base.model.accumulated_root_motion.z = 0.0;
   (this_ptr->base).base.model.accumulated_root_motion.y =

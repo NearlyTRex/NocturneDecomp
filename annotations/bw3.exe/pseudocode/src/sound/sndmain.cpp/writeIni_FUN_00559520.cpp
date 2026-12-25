@@ -59,10 +59,10 @@ void __cdecl sound_sndmain_cpp_writeIni_FUN_00559520(CIniFile *ini_file)
   engine_ini_cpp_CIniFile_setInteger_FUN_004d8c90(ini_file,"Mute",iVar2);
   if (0 < g_MaxSoundChannels) {
     do {
-      _sprintf(acStack_84,"SfxChannel%dEnabled");
+      _sprintf(acStack_84,"SfxChannel%dEnabled",channel_index);
       iVar2 = sound_sndmain_cpp_isSfxChannelEnabled_FUN_00556e30(channel_index);
       engine_ini_cpp_CIniFile_setInteger_FUN_004d8c90(ini_file,acStack_84,iVar2);
-      _sprintf(acStack_84,"SfxChannel%dVol");
+      _sprintf(acStack_84,"SfxChannel%dVol",channel_index);
       fStack_14 = sound_sndmain_cpp_getSfxChannelVol_FUN_00556d20(channel_index);
       channel_index = channel_index + 1;
       engine_ini_cpp_CIniFile_setFloatValue_FUN_004d8d40(ini_file,acStack_84,fStack_14);

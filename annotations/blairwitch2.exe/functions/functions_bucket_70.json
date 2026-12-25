@@ -16142,6 +16142,7 @@
     "importable":true,
     "name":"cockpit_drawsurf.cpp_CDrawSurface_drawTextRightAlignedVariantPrintf_FUN_00468370",
     "ret":"void",
+    "variadic":true,
     "vars":{
       "params":[
         {
@@ -19733,6 +19734,7 @@
     "importable":true,
     "name":"shape_edittool.cpp_CEditorTools_showYesNoDialog_FUN_0047c7f0",
     "ret":"int",
+    "variadic":true,
     "vars":{
       "params":[
         {
@@ -29583,6 +29585,7 @@
     "importable":true,
     "name":"engine_font.cpp_CBitFont_drawTextCenterInBoundsF_FUN_004a93f0",
     "ret":"int",
+    "variadic":true,
     "vars":{
       "locals":[
         {
@@ -67804,11 +67807,51 @@
     "conv":"__cdecl",
     "importable":true,
     "name":"crt_stdio.c_fclose_FUN_005b8af0",
-    "ret":"undefined1",
-    "sig":"default",
+    "ret":"int",
     "vars":{
+      "params":[
+        {
+          "name":"file_handle",
+          "storage":{
+            "offset":4,
+            "size":4,
+            "stack":true,
+            "varnodes":[
+              {
+                "addr":"Stack[0x4]",
+                "offset":4,
+                "size":4
+              }
+            ]
+          },
+          "type":"_FILE*"
+        },
+        {
+          "name":"force_close_flag",
+          "storage":{
+            "offset":8,
+            "size":4,
+            "stack":true,
+            "varnodes":[
+              {
+                "addr":"Stack[0x8]",
+                "offset":8,
+                "size":4
+              }
+            ]
+          },
+          "type":"int"
+        }
+      ],
       "ret_storage":{
-        "invalid":true
+        "reg":"EAX",
+        "size":4,
+        "varnodes":[
+          {
+            "addr":"register:00000000",
+            "size":4
+          }
+        ]
       }
     }
   },

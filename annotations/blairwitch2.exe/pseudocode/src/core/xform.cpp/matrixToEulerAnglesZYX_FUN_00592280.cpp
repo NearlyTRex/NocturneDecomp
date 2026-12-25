@@ -1,18 +1,17 @@
 // Name: core_xform.cpp_matrixToEulerAnglesZYX_FUN_00592280
 // Address: 00592280
 // Address Range: [[00592280, 00592717]]
-// Convention: __cdecl
-// Signature: CVector3f * __cdecl core_xform_cpp_matrixToEulerAnglesZYX_FUN_00592280(CMatrix3x4f *matrix_ptr,CVector3f *euler_out)
+// Convention: __stack_esi
+// Signature: CVector3f * __stack_esi core_xform_cpp_matrixToEulerAnglesZYX_FUN_00592280(CMatrix3x4f *matrix_ptr,CVector3f *euler_out)
 
 #include "nocturne.h"
 
-CVector3f * __cdecl core_xform_cpp_matrixToEulerAnglesZYX_FUN_00592280(CMatrix3x4f *matrix_ptr,CVector3f *euler_out)
+CVector3f * __stack_esi core_xform_cpp_matrixToEulerAnglesZYX_FUN_00592280(CMatrix3x4f *matrix_ptr,CVector3f *euler_out)
 
 {
   float fVar1;
   float fVar2;
   float fVar3;
-  CVector3f *unaff_ESI;
   float *pfVar4;
   byte bVar5;
   float10 fVar6;
@@ -133,11 +132,11 @@ CVector3f * __cdecl core_xform_cpp_matrixToEulerAnglesZYX_FUN_00592280(CMatrix3x
           local_24 = local_24 + -6.283185f;
         }
         afStack_1044[0x3fc] = local_24;
-        pfVar4 = (float *)((int)unaff_ESI + (uint)bVar5 * -8 + 4);
-        unaff_ESI->x = afStack_1044[0x3fa];
+        pfVar4 = (float *)((int)euler_out + (uint)bVar5 * -8 + 4);
+        euler_out->x = afStack_1044[0x3fa];
         *pfVar4 = afStack_1044[(uint)bVar5 * -2 + 0x3fb];
         pfVar4[(uint)bVar5 * -2 + 1] = afStack_1044[(uint)bVar5 * -2 + (uint)bVar5 * -2 + 0x3fc];
-        return unaff_ESI;
+        return euler_out;
       }
     }
     else {
@@ -181,9 +180,9 @@ CVector3f * __cdecl core_xform_cpp_matrixToEulerAnglesZYX_FUN_00592280(CMatrix3x
     local_1c = local_1c + -6.283185f;
   }
   afStack_1044[0x3fc] = local_1c;
-  pfVar4 = (float *)((int)unaff_ESI + (uint)bVar5 * -8 + 4);
-  unaff_ESI->x = afStack_1044[0x3fb];
+  pfVar4 = (float *)((int)euler_out + (uint)bVar5 * -8 + 4);
+  euler_out->x = afStack_1044[0x3fb];
   *pfVar4 = afStack_1044[(uint)bVar5 * -2 + 0x3fc];
   pfVar4[(uint)bVar5 * -2 + 1] = afStack_1044[(uint)bVar5 * -2 + (uint)bVar5 * -2 + 0x3fd];
-  return unaff_ESI;
+  return euler_out;
 }

@@ -72,7 +72,7 @@ section .text
     PUSH EAX                            ; 10009b29
     PUSH 0x1                            ; 10009b2a
     CALL crt_locale.c__crtGetStringTypeA_FUN_1000bfc0 ; 10009b2c
-        ;   XREF to: 1000bfc0 (UNCONDITIONAL_CALL)  ; BOOL crt_locale.c__crtGetStringTypeA_FUN_1000bfc0(_locale_t plocinfo, DWORD dw_info_type, LPCSTR lp_src_str, int cch_src, ...)
+        ;   XREF to: 1000bfc0 (UNCONDITIONAL_CALL)  ; BOOL crt_locale.c__crtGetStringTypeA_FUN_1000bfc0(DWORD dw_info_type, LPCSTR lp_src_str, int cch_src, LPWORD lp_char_type, ...)
     ADD ESP,0x18                        ; 10009b31
     TEST EAX,EAX                        ; 10009b34
     JNZ 0x10009b3f                      ; 10009b36

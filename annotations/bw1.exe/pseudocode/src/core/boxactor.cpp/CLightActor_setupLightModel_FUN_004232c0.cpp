@@ -192,7 +192,7 @@ void __cdecl core_boxactor_cpp_CLightActor_setupLightModel_FUN_004232c0(CLightAc
         this_ptr_01 = g_LightActorFilters;
         iVar3 = 0;
         do {
-          _sprintf(acStack_160,"lantern%d.raw");
+          _sprintf(acStack_160,"lantern%d.raw",iVar3);
           iVar3 = iVar3 + 1;
           core_dfilter_cpp_CDemonFilter_load_FUN_0045da30(this_ptr_01,acStack_160);
           this_ptr_01 = this_ptr_01 + 1;

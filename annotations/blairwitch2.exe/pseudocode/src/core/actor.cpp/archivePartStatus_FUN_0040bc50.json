@@ -2,18 +2,17 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 258,
-    "complexity_score": 103,
+    "complexity_score": 107,
     "cross_reference_count": 7,
     "function_call_count": 7,
     "global_count": 23,
     "max_suspect_severity": "moderate",
-    "pseudocode_lines": 73,
+    "pseudocode_lines": 82,
     "suspect_count": 2,
     "suspect_types": [
-      "derived_field_index_pun",
       "shadow_pointer_walk"
     ],
-    "total_lines": 331
+    "total_lines": 340
   },
   "cross_references": [
     {
@@ -99,12 +98,12 @@
     },
     {
       "addr": "005b8010",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "crt_stdio.c_fprintf_FUN_005b8010"
     },
     {
       "addr": "005b8100",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "crt_stdio.c_fscanf_FUN_005b8100"
     }
   ],
@@ -432,19 +431,20 @@
   },
   "suspects": [
     {
+      "description": "Watcom shadow-pointer walk \u2014 `pCVar3` self-updates via the address of a sibling field whose byte offset equals the array stride. Replace `pCVar3->some_field[0]` reads with direct indexing on the original pointer; drop the shadow init and self-update.",
+      "line": 20,
+      "match": "pCVar3 = (T *)&(pCVar3->FIELD).SUBFIELD",
+      "severity": "moderate",
+      "text": "pCVar3 = (CDeformableModelInstance *)&(pCVar3->base).current_motion_index;",
+      "type": "shadow_pointer_walk"
+    },
+    {
       "description": "Watcom shadow-pointer walk \u2014 `model_ptr` self-updates via the address of a sibling field whose byte offset equals the array stride. Replace `model_ptr->some_field[0]` reads with direct indexing on the original pointer; drop the shadow init and self-update.",
-      "line": 17,
+      "line": 28,
       "match": "model_ptr = (T *)&(model_ptr->FIELD).SUBFIELD",
       "severity": "moderate",
       "text": "model_ptr = (CDeformableModelInstance *)&(model_ptr->base).current_motion_index;",
       "type": "shadow_pointer_walk"
-    },
-    {
-      "description": "'(CDeformableModelInstance *)&pCVar1[2].z' walks 2 x sizeof(CVector3f) (0xc) + offsetof(z) (0x8) + 0x0 = 0x20, which is exactly offsetof(CBulletHole, texture_index). Ghidra had no CBulletHole type here and reached the field by index arithmetic; write it as ((CBulletHole *)pCVar1)->texture_index (\u00a7de-pun/\u00a712). Ambiguous: CBulletTrail::frames_remaining, CLaserBeam::reflection_normal, CTrail::texture_ptr also has a field there \u2014 confirm the real class from the .asm before rewriting.",
-      "line": 19,
-      "severity": "moderate",
-      "text": "} while (model_ptr != (CDeformableModelInstance *)&pCVar1[2].z);",
-      "type": "derived_field_index_pun"
     }
   ]
 }

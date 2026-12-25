@@ -9,8 +9,16 @@
 void __cdecl core_bodypart_cpp_CBodyPart_archive_FUN_00415f50(CBodyPart *this_ptr)
 
 {
-  SMRGLPrimitiveTriangle *pSVar1;
-  int iVar2;
+  uint *puVar1;
+  uint *puVar2;
+  uint *puVar3;
+  CVector3i *pCVar4;
+  SMRGLPrimitiveTriangle *pSVar5;
+  int iVar6;
+  int iVar7;
+  char *pcVar8;
+  int iVar9;
+  int iStack_18;
   int iStack_14;
   
   core_actor_cpp_CDemonActor_archive_FUN_0040c330(&this_ptr->base);
@@ -20,54 +28,94 @@ void __cdecl core_bodypart_cpp_CBodyPart_archive_FUN_00415f50(CBodyPart *this_pt
   if (g_ActorReadingMode == 1) {
     core_bodypart_cpp_CBodyPart_setCounts_FUN_00415890
               (this_ptr,this_ptr->vertex_count,this_ptr->tri_count);
-    iVar2 = 0;
+    iVar6 = 0;
     if (0 < this_ptr->vertex_count) {
+      iVar9 = 0;
       do {
-        iVar2 = iVar2 + 1;
-        _fscanf(g_ActorDataFile,"%d,%d,%d\n");
-      } while (iVar2 < this_ptr->vertex_count);
+        iVar7 = (int)&this_ptr->vertices->x + iVar9;
+        iVar6 = iVar6 + 1;
+        iVar9 = iVar9 + 0xc;
+        _fscanf(g_ActorDataFile,"%d,%d,%d\n",iVar7,iVar7 + 4,iVar7 + 8);
+      } while (iVar6 < this_ptr->vertex_count);
     }
     iStack_14 = 0;
     if (0 < this_ptr->tri_count) {
-      iVar2 = 0;
+      iVar9 = 0;
+      iVar6 = 0;
       do {
-        pSVar1 = this_ptr->faces;
-        _fscanf(g_ActorDataFile,"\t\t%d, %d,%d,%d, %d,%d,%d, %d,%d,%d\n");
-        *(uint *)((int)pSVar1->vertices + iVar2 + -0x14) = 3;
+        pSVar5 = this_ptr->faces;
+        _fscanf(g_ActorDataFile,"\t\t%d, %d,%d,%d, %d,%d,%d, %d,%d,%d\n",
+                   (int)this_ptr->face_texture_indices + iVar9,
+                   (int)&pSVar5->vertices[0].vertex_index + iVar6,
+                   (int)&pSVar5->vertices[0].texture_u + iVar6,
+                   (int)&pSVar5->vertices[0].texture_v + iVar6,
+                   (int)&pSVar5->vertices[1].vertex_index + iVar6,
+                   (int)&pSVar5->vertices[1].texture_u + iVar6,
+                   (int)&pSVar5->vertices[1].texture_v + iVar6,
+                   (int)&pSVar5->vertices[2].vertex_index + iVar6,
+                   (int)&pSVar5->vertices[2].texture_u + iVar6,
+                   (int)&pSVar5->vertices[2].texture_v + iVar6);
+        iVar9 = iVar9 + 4;
+        *(uint *)((int)pSVar5->vertices + iVar6 + -0x14) = 3;
         iStack_14 = iStack_14 + 1;
-        iVar2 = iVar2 + 0x3c;
+        iVar6 = iVar6 + 0x3c;
       } while (iStack_14 < this_ptr->tri_count);
     }
-    iVar2 = 0;
+    iVar6 = 0;
     if (0 < this_ptr->texture_count) {
+      pcVar8 = this_ptr->textures[0].texture_name;
       do {
-        iVar2 = iVar2 + 1;
-        _fscanf(g_ActorDataFile," \"%[^\"]\"\n");
-      } while (iVar2 < this_ptr->texture_count);
+        iVar6 = iVar6 + 1;
+        _fscanf(g_ActorDataFile," \"%[^\"]\"\n",pcVar8);
+        pcVar8 = pcVar8 + 0x18;
+      } while (iVar6 < this_ptr->texture_count);
     }
     core_bodypart_cpp_CBodyPart_finalizeGeometry_FUN_00416700(this_ptr);
   }
   else {
-    iVar2 = 0;
+    iVar6 = 0;
     if (0 < this_ptr->vertex_count) {
+      iVar9 = 0;
       do {
-        iVar2 = iVar2 + 1;
-        _fprintf(g_ActorDataFile,"\t%d,%d,%d\n");
-      } while (iVar2 < this_ptr->vertex_count);
+        pCVar4 = this_ptr->vertices;
+        puVar2 = (uint *)((int)&pCVar4->z + iVar9);
+        puVar3 = (uint *)((int)&pCVar4->y + iVar9);
+        puVar1 = (uint *)((int)&pCVar4->x + iVar9);
+        iVar9 = iVar9 + 0xc;
+        iVar6 = iVar6 + 1;
+        _fprintf(g_ActorDataFile,"\t%d,%d,%d\n",*puVar1,*puVar3,*puVar2);
+      } while (iVar6 < this_ptr->vertex_count);
     }
-    iVar2 = 0;
+    iVar6 = 0;
     if (0 < this_ptr->tri_count) {
+      iStack_18 = 0;
+      iVar9 = 0;
       do {
-        _fprintf(g_ActorDataFile,"\t%d, %d,%d,%d, %d,%d,%d, %d,%d,%d\n");
-        iVar2 = iVar2 + 1;
-      } while (iVar2 < this_ptr->tri_count);
+        pSVar5 = this_ptr->faces;
+        _fprintf(g_ActorDataFile,"\t%d, %d,%d,%d, %d,%d,%d, %d,%d,%d\n",
+                   *(uint *)(iVar9 + (int)this_ptr->face_texture_indices),
+                   *(uint *)((int)&pSVar5->vertices[0].vertex_index + iStack_18),
+                   *(uint *)((int)&pSVar5->vertices[0].texture_u + iStack_18),
+                   *(uint *)((int)&pSVar5->vertices[0].texture_v + iStack_18),
+                   *(uint *)((int)&pSVar5->vertices[1].vertex_index + iStack_18),
+                   *(uint *)((int)&pSVar5->vertices[1].texture_u + iStack_18),
+                   *(uint *)((int)&pSVar5->vertices[1].texture_v + iStack_18),
+                   *(uint *)((int)&pSVar5->vertices[2].vertex_index + iStack_18),
+                   *(uint *)((int)&pSVar5->vertices[2].texture_u + iStack_18),
+                   *(uint *)((int)&pSVar5->vertices[2].texture_v + iStack_18));
+        iVar9 = iVar9 + 4;
+        iVar6 = iVar6 + 1;
+        iStack_18 = iStack_18 + 0x3c;
+      } while (iVar6 < this_ptr->tri_count);
     }
-    iVar2 = 0;
+    iVar6 = 0;
     if (0 < this_ptr->texture_count) {
+      pcVar8 = this_ptr->textures[0].texture_name;
       do {
-        iVar2 = iVar2 + 1;
-        _fprintf(g_ActorDataFile,"\t\"%s\"\n");
-      } while (iVar2 < this_ptr->texture_count);
+        iVar6 = iVar6 + 1;
+        _fprintf(g_ActorDataFile,"\t\"%s\"\n",pcVar8);
+        pcVar8 = pcVar8 + 0x18;
+      } while (iVar6 < this_ptr->texture_count);
     }
   }
   if (1 < g_CBodyPartClassVersion) {

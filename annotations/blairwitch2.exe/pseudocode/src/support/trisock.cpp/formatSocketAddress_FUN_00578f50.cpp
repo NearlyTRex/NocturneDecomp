@@ -22,6 +22,6 @@ void __cdecl support_trisock_cpp_formatSocketAddress_FUN_00578f50(SNetworkAddr *
   } while (*buffer != '\0');
   buffer = (char *)0x0;
 LAB_00578f90:
-  _sprintf(buffer,":%d");
+  _sprintf(buffer,":%d",(uint)network_addr->port);
   return;
 }

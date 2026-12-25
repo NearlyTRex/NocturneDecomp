@@ -195,7 +195,7 @@ int __cdecl core_prye_cpp_CPrye_tryClimbLadder_FUN_00520df0(CPrye *this_ptr)
                 this_ptr_00 = g_CConsolePtr;
                 this_ptr->ladder_blend_time = 1.0;
                 engine_console_cpp_CConsole_printf_FUN_00441ff0
-                          (this_ptr_00,"Climbing ladder %s\n");
+                          (this_ptr_00,"Climbing ladder %s\n",pCStack_18);
                 return 1;
               }
             }

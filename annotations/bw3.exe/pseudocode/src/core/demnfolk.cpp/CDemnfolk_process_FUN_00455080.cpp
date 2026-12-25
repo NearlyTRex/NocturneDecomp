@@ -293,7 +293,7 @@ LAB_0045511e:
               core_charactr_cpp_CCharacter_pickupObjectNow_FUN_004319d0
                         ((CCharacter *)this_ptr,iVar9,pCVar16,0.2,(CMatrix3x4f *)0x0);
               engine_console_cpp_CConsole_printf_FUN_00441ff0
-                        (g_CConsolePtr,"%s picked up %s using hand %d\n");
+                        (g_CConsolePtr,"%s picked up %s using hand %d\n",this_ptr);
             }
           }
         }

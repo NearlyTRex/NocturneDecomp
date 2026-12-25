@@ -2,18 +2,17 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 524,
-    "complexity_score": 757,
+    "complexity_score": 722,
     "cross_reference_count": 1,
     "function_call_count": 13,
     "global_count": 14,
     "max_suspect_severity": "moderate",
     "pseudocode_lines": 267,
-    "suspect_count": 46,
+    "suspect_count": 43,
     "suspect_types": [
       "pointer_cast",
       "pointer_truncation",
       "raw_address_constant",
-      "shadow_pointer_walk",
       "stack_alignment_array",
       "unrolled_memcpy"
     ],
@@ -82,6 +81,11 @@
       "name": "engine_drender.cpp_CDemonRenderer_getCameraRotationRadians_FUN_00483b70"
     },
     {
+      "addr": "004839a0",
+      "is_variadic": false,
+      "name": "engine_drender.cpp_CDemonRenderer_matrixPop_FUN_004839a0"
+    },
+    {
       "addr": "004837b0",
       "is_variadic": false,
       "name": "engine_drender.cpp_CDemonRenderer_processCameraRelativeVertex_FUN_004837b0"
@@ -95,11 +99,6 @@
       "addr": "00483dd0",
       "is_variadic": false,
       "name": "engine_drender.cpp_CDemonRenderer_setBlendMode_FUN_00483dd0"
-    },
-    {
-      "addr": "004839a0",
-      "is_variadic": false,
-      "name": "engine_drender.cpp_pop_FUN_004839a0"
     },
     {
       "addr": "00580173",
@@ -1081,14 +1080,6 @@
       "type": "pointer_truncation"
     },
     {
-      "description": "Pointer value `local_1c` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 261,
-      "match": "(int)local_1c",
-      "severity": "moderate",
-      "text": "} while ((int)local_1c < 0x19);",
-      "type": "pointer_truncation"
-    },
-    {
       "description": "Raw hex literal 0xf80000 matches address of g_LightBufferPool (+4186968 bytes into) (type char[24][307200]). The decompiler dropped the symbolic reference \u2014 this is a pointer bit-pattern baked in as a constant and will SEGV when dereferenced in the relinked binary.",
       "line": 249,
       "match": "0xf80000",
@@ -1263,22 +1254,6 @@
       "severity": "moderate",
       "text": "*(uint *)((int)&local_a4 + (uint)bVar5 * -8 + (uint)bVar5 * -8 + 8);",
       "type": "pointer_cast"
-    },
-    {
-      "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 260,
-      "match": "(int)&NAME used in byte-offset arithmetic",
-      "severity": "moderate",
-      "text": "local_1c = (UVector3 *)((int)&(local_1c->f).x + 1);",
-      "type": "pointer_cast"
-    },
-    {
-      "description": "Watcom shadow-pointer walk \u2014 `local_1c` self-updates by taking the address of a sibling subfield, numerically casting to `int`, then adding a small constant \u2014 the sum equals one element-size step of the array being walked. Replace `local_1c->some_field[0]` reads with direct indexing on the original pointer; drop the shadow init and self-update.",
-      "line": 260,
-      "match": "local_1c = (T *)((int)&(local_1c->FIELD).SUBFIELD + CONST)",
-      "severity": "moderate",
-      "text": "local_1c = (UVector3 *)((int)&(local_1c->f).x + 1);",
-      "type": "shadow_pointer_walk"
     }
   ]
 }

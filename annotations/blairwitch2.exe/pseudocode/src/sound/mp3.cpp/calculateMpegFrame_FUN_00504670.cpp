@@ -15,6 +15,7 @@ void __cdecl sound_mp3_cpp_calculateMpegFrame_FUN_00504670(SMpegFrame *frame)
   int iVar4;
   int iVar5;
   double dVar6;
+  uint uVar7;
   
   pSVar1 = frame->header;
   iVar5 = pSVar1->channel_mode;
@@ -25,6 +26,7 @@ void __cdecl sound_mp3_cpp_calculateMpegFrame_FUN_00504670(SMpegFrame *frame)
     iVar2 = pSVar3->mpeg_version;
     iVar4 = g_MpegBitrateTable[iVar2 + -1][pSVar3->layer + 2][pSVar3->bitrate_index] /
             frame->channel_count;
+    uVar7 = 0x50476f;
     dVar6 = round(g_MpegSampleRateTable[iVar2][pSVar3->sampling_rate_index])
     ;
     iVar5 = (int)ROUND(dVar6);
@@ -50,7 +52,8 @@ void __cdecl sound_mp3_cpp_calculateMpegFrame_FUN_00504670(SMpegFrame *frame)
     if (iVar5 != *(int *)(iVar2 * 0xb4 + 0xc)) {
       g_CurrentFilename = "..\\sound\\mp3.cpp";
       g_CurrentLineNumber = 472;
-      core_main_c_displayErrorAndQuit_FUN_004e4500("MPEG Layer 2 - pick_table - can't load tables!  File: %s");
+      core_main_c_displayErrorAndQuit_FUN_004e4500
+                ("MPEG Layer 2 - pick_table - can't load tables!  File: %s",g_CurrentMp3Filename,uVar7);
     }
     frame->sblimit = (int)frame;
   }
@@ -66,7 +69,8 @@ void __cdecl sound_mp3_cpp_calculateMpegFrame_FUN_00504670(SMpegFrame *frame)
   if ((((iVar5 < 1) || (3 < iVar5)) || (iVar2 < 0)) || (3 < iVar2)) {
     g_CurrentFilename = "..\\sound\\mp3.cpp";
     g_CurrentLineNumber = 490;
-    core_main_c_displayErrorAndQuit_FUN_004e4500("js_bound bad layer/modext (%d/%d)  File: %s");
+    core_main_c_displayErrorAndQuit_FUN_004e4500
+              ("js_bound bad layer/modext (%d/%d)  File: %s",iVar5,iVar2,g_CurrentMp3Filename);
   }
   frame->js_bound = *(int *)("$CMotionController$$" + iVar5 * 0x10 + iVar2 * 4 + 0x14);
   return;

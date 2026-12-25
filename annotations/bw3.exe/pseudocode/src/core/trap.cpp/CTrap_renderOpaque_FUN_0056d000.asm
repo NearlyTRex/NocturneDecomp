@@ -13,8 +13,8 @@
 ;   core_box.cpp_CBoundingBox3D_isVisible_FUN_0041daf0
 ;   core_dmodel.cpp_CKeyFramedModelInstance_prepareForRendering_FUN_00462540
 ;   engine_drender.cpp_CDemonRenderer_applyScaledTransform_FUN_0046cf30
+;   engine_drender.cpp_CDemonRenderer_matrixPop_FUN_0046d080
 ;   engine_drender.cpp_CDemonRenderer_processCameraRelativeVertex_FUN_0046ce90
-;   engine_drender.cpp_pop_FUN_0046d080
 ;
 ; *****************************************************************************
 
@@ -76,8 +76,8 @@ section .text
     MOV EBP,dword ptr [0x005f2afc]      ; 0056d088 | g_CDemonRenderer_PTR_005f2afc
         ;   Label: LAB_0056d088
     PUSH EBP                            ; 0056d08e
-    CALL engine_drender.cpp_pop_FUN_0046d080 ; 0056d08f
-        ;   XREF to: 0046d080 (UNCONDITIONAL_CALL)  ; void engine_drender.cpp_pop_FUN_0046d080()
+    CALL engine_drender.cpp_CDemonRenderer_matrixPop_FUN_0046d080 ; 0056d08f
+        ;   XREF to: 0046d080 (UNCONDITIONAL_CALL)  ; void engine_drender.cpp_CDemonRenderer_matrixPop_FUN_0046d080(CDemonRenderer * this_ptr)
     ADD ESP,0x4                         ; 0056d094
     MOV EAX,ESI                         ; 0056d097
     ADD ESP,0x30                        ; 0056d099

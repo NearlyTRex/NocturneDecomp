@@ -40,6 +40,6 @@ void __cdecl core_fire_cpp_CStake_render_FUN_004944c0(CStake *this_ptr)
     core_dmodel_cpp_CKeyFramedModelInstance_prepareForRendering_FUN_0044fcc0
               (&g_FireEffectFlamingStakeModel,0.0,-1);
   }
-  engine_drender_cpp_pop_FUN_0046b4a0();
+  engine_drender_cpp_CDemonRenderer_matrixPop_FUN_0046b4a0(g_CDemonRenderer_PTR_0060b280);
   return;
 }

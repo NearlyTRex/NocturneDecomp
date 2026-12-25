@@ -30,7 +30,7 @@ int __cdecl core_mission_cpp_CDemonMission_createOneHero_FUN_0051bf30(CDemonMiss
 LAB_0051bfaa:
       if (local_14 == (CHero *)0x0) {
         shape_edittool_cpp_CEditorTools_showError_FUN_004943a0
-                  (g_CEditorToolsPtr,"Can't find hero placeholder for hero %d");
+                  (g_CEditorToolsPtr,"Can't find hero placeholder for hero %d",index);
         return 0;
       }
       g_CHero_PTR_ARRAY_01d06aa4[index] = local_14;

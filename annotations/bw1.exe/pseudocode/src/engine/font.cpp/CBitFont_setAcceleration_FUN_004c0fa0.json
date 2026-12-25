@@ -2,12 +2,12 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 423,
-    "complexity_score": 695,
+    "complexity_score": 696,
     "cross_reference_count": 1,
     "function_call_count": 13,
     "global_count": 4,
     "max_suspect_severity": "moderate",
-    "pseudocode_lines": 185,
+    "pseudocode_lines": 186,
     "suspect_count": 47,
     "suspect_types": [
       "pointer_cast",
@@ -19,7 +19,7 @@
       "unrolled_memcpy",
       "unrolled_strcpy"
     ],
-    "total_lines": 608
+    "total_lines": 609
   },
   "cross_references": [
     {
@@ -44,7 +44,7 @@
   "function_calls": [
     {
       "addr": "005030e0",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "core_main.c_displayErrorAndQuit_FUN_005030e0"
     },
     {
@@ -142,8 +142,8 @@
         "call_type": "direct",
         "caller": "shape_edittool.cpp_CEditorTools_setMini3DMode_FUN_00499360",
         "estimated_params": 2,
-        "instructions_analyzed": 3,
-        "method": "push_count",
+        "instructions_analyzed": 0,
+        "method": "add_esp",
         "reg_params": [],
         "stack_bytes": 8,
         "stack_params": 2
@@ -253,7 +253,7 @@
     },
     {
       "description": "Unresolved stack parameter",
-      "line": 142,
+      "line": 143,
       "match": "in_stack_00000018",
       "severity": "moderate",
       "text": "in_stack_00000018->accel_vertex_alloc = pvVar4;",
@@ -261,7 +261,7 @@
     },
     {
       "description": "Unresolved stack parameter",
-      "line": 149,
+      "line": 150,
       "match": "in_stack_00000018",
       "severity": "moderate",
       "text": "in_stack_00000018->accel_vertices =",
@@ -269,7 +269,7 @@
     },
     {
       "description": "Unresolved stack parameter",
-      "line": 150,
+      "line": 151,
       "match": "in_stack_00000018",
       "severity": "moderate",
       "text": "(void *)((int)in_stack_00000018->accel_vertex_alloc + 0x1fU & 0xffffffe0);",
@@ -277,7 +277,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 150,
+      "line": 151,
       "match": "(void *)((int)in_stack_00000018",
       "severity": "moderate",
       "text": "(void *)((int)in_stack_00000018->accel_vertex_alloc + 0x1fU & 0xffffffe0);",
@@ -285,7 +285,7 @@
     },
     {
       "description": "Unresolved stack parameter",
-      "line": 152,
+      "line": 153,
       "match": "in_stack_00000018",
       "severity": "moderate",
       "text": "in_stack_00000018->accel_indices = pvVar4;",
@@ -293,7 +293,7 @@
     },
     {
       "description": "Unresolved stack parameter",
-      "line": 159,
+      "line": 160,
       "match": "in_stack_00000018",
       "severity": "moderate",
       "text": "pcVar3 = in_stack_00000018->bitmap_files[1] + 0x2c;",
@@ -301,7 +301,7 @@
     },
     {
       "description": "Unresolved stack parameter",
-      "line": 160,
+      "line": 161,
       "match": "in_stack_00000018",
       "severity": "moderate",
       "text": "pcVar10 = in_stack_00000018->palette_data + 0x4c;",
@@ -309,7 +309,7 @@
     },
     {
       "description": "Unresolved stack parameter",
-      "line": 161,
+      "line": 162,
       "match": "in_stack_00000018",
       "severity": "moderate",
       "text": "in_stack_00000018->accel_vertex_count = 0;",
@@ -317,7 +317,7 @@
     },
     {
       "description": "Unresolved stack parameter",
-      "line": 162,
+      "line": 163,
       "match": "in_stack_00000018",
       "severity": "moderate",
       "text": "in_stack_00000018->accel_index_count = 0;",
@@ -325,7 +325,7 @@
     },
     {
       "description": "Unresolved stack parameter",
-      "line": 166,
+      "line": 167,
       "match": "in_stack_00000018",
       "severity": "moderate",
       "text": "(int)in_stack_00000018->bitmap_data[*(int *)(pcVar3 + 0x21e8)];",
@@ -333,7 +333,7 @@
     },
     {
       "description": "Unresolved stack parameter",
-      "line": 167,
+      "line": 168,
       "match": "in_stack_00000018",
       "severity": "moderate",
       "text": "iVar9 = in_stack_00000018->bitmap_widths[*(int *)(pcVar3 + 0x21e8)];",
@@ -341,7 +341,7 @@
     },
     {
       "description": "Unresolved stack parameter",
-      "line": 180,
+      "line": 181,
       "match": "in_stack_00000018",
       "severity": "moderate",
       "text": "} while (pcVar3 != in_stack_00000018->palette_data + 0x24c);",
@@ -349,16 +349,8 @@
     },
     {
       "description": "Unresolved stack parameter",
-      "line": 184,
+      "line": 185,
       "match": "in_stack_00000018",
-      "severity": "moderate",
-      "text": "in_stack_00000018->use_3d_rendering = in_stack_0000001c;",
-      "type": "stack_param"
-    },
-    {
-      "description": "Unresolved stack parameter",
-      "line": 184,
-      "match": "in_stack_0000001c",
       "severity": "moderate",
       "text": "in_stack_00000018->use_3d_rendering = in_stack_0000001c;",
       "type": "stack_param"
@@ -366,6 +358,14 @@
     {
       "description": "Unresolved stack parameter",
       "line": 185,
+      "match": "in_stack_0000001c",
+      "severity": "moderate",
+      "text": "in_stack_00000018->use_3d_rendering = in_stack_0000001c;",
+      "type": "stack_param"
+    },
+    {
+      "description": "Unresolved stack parameter",
+      "line": 186,
       "match": "in_stack_00000018",
       "severity": "moderate",
       "text": "engine_font_cpp_CBitFont_setAccelScale_FUN_004c1520(in_stack_00000018,1.1);",
@@ -373,7 +373,7 @@
     },
     {
       "description": "Pointer value `&uStack_458` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 88,
+      "line": 89,
       "match": "(int)&uStack_458",
       "severity": "moderate",
       "text": "*puVar8 = *(byte *)((int)&uStack_458 + iVar6);",
@@ -381,7 +381,7 @@
     },
     {
       "description": "Pointer value `&uStack_458` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 98,
+      "line": 99,
       "match": "(int)&uStack_458",
       "severity": "moderate",
       "text": "*puVar8 = *(byte *)((int)&uStack_458 + iVar6);",
@@ -389,7 +389,7 @@
     },
     {
       "description": "Pointer value `&this_ptr->accel_texture` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 140,
+      "line": 141,
       "match": "(int)&this_ptr->accel_texture",
       "severity": "moderate",
       "text": "((int)&this_ptr->accel_texture,iVar9,(int)pvVar4,(int)pcStack_24,(int)puStack_20);",
@@ -397,7 +397,7 @@
     },
     {
       "description": "Pointer value `pvVar4` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 140,
+      "line": 141,
       "match": "(int)pvVar4",
       "severity": "moderate",
       "text": "((int)&this_ptr->accel_texture,iVar9,(int)pvVar4,(int)pcStack_24,(int)puStack_20);",
@@ -405,7 +405,7 @@
     },
     {
       "description": "Pointer value `pcStack_24` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 140,
+      "line": 141,
       "match": "(int)pcStack_24",
       "severity": "moderate",
       "text": "((int)&this_ptr->accel_texture,iVar9,(int)pvVar4,(int)pcStack_24,(int)puStack_20);",
@@ -413,7 +413,7 @@
     },
     {
       "description": "Pointer value `puStack_20` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 140,
+      "line": 141,
       "match": "(int)puStack_20",
       "severity": "moderate",
       "text": "((int)&this_ptr->accel_texture,iVar9,(int)pvVar4,(int)pcStack_24,(int)puStack_20);",
@@ -421,7 +421,7 @@
     },
     {
       "description": "Pointer value `in_stack_00000018->accel_vertex_alloc` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 150,
+      "line": 151,
       "match": "(int)in_stack_00000018->accel_vertex_alloc",
       "severity": "moderate",
       "text": "(void *)((int)in_stack_00000018->accel_vertex_alloc + 0x1fU & 0xffffffe0);",
@@ -429,7 +429,7 @@
     },
     {
       "description": "Pointer value `in_stack_00000018->bitmap_data[*(int *)(pcVar3 + 0x21e8)]` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 166,
+      "line": 167,
       "match": "(int)in_stack_00000018->bitmap_data[*(int *)(pcVar3 + 0x21e8)]",
       "severity": "moderate",
       "text": "(int)in_stack_00000018->bitmap_data[*(int *)(pcVar3 + 0x21e8)];",
@@ -437,7 +437,7 @@
     },
     {
       "description": "Raw hex address 0x4c1253 assigned to bare local `uStack_458`. The decompiler dropped a symbolic reference \u2014 either a data-symbol pointer (recover the symbol from the .asm and replace `uStack_458` with symbolic global/array indexing, \u00a711) or a dead code-address store from return-address tracking (delete it, \u00a714). Magic addresses do not survive the relink.",
-      "line": 146,
+      "line": 147,
       "match": "0x4c1253",
       "severity": "moderate",
       "text": "uStack_458 = 0x4c1253;",
@@ -445,7 +445,7 @@
     },
     {
       "description": "Raw hex address 0x4c1444 assigned to bare local `uStack_458`. The decompiler dropped a symbolic reference \u2014 either a data-symbol pointer (recover the symbol from the .asm and replace `uStack_458` with symbolic global/array indexing, \u00a711) or a dead code-address store from return-address tracking (delete it, \u00a714). Magic addresses do not survive the relink.",
-      "line": 156,
+      "line": 157,
       "match": "0x4c1444",
       "severity": "moderate",
       "text": "uStack_458 = 0x4c1444;",
@@ -453,7 +453,7 @@
     },
     {
       "description": "Raw hex address 0x4c12f7 assigned to bare local `uStack_458`. The decompiler dropped a symbolic reference \u2014 either a data-symbol pointer (recover the symbol from the .asm and replace `uStack_458` with symbolic global/array indexing, \u00a711) or a dead code-address store from return-address tracking (delete it, \u00a714). Magic addresses do not survive the relink.",
-      "line": 181,
+      "line": 182,
       "match": "0x4c12f7",
       "severity": "moderate",
       "text": "uStack_458 = 0x4c12f7;",
@@ -461,7 +461,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 130,
+      "line": 131,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -469,7 +469,7 @@
     },
     {
       "description": "Watcom loop-unrolled memcpy (countdown for-loop with the `(uint)bool * -N + M` direction idiom \u2014 Watcom's REP MOVSD lowering fingerprint). Replace the whole loop with memcpy(dst, src, count * stride) or a struct assignment in a .keep.",
-      "line": 117,
+      "line": 118,
       "match": "for (...; != 0; ... + -1)",
       "severity": "moderate",
       "text": "for (iVar5 = 0xc0; iVar5 != 0; iVar5 = iVar5 + -1) {",
@@ -477,7 +477,7 @@
     },
     {
       "description": "Watcom loop-unrolled memcpy (countdown for-loop with the `(uint)bool * -N + M` direction idiom \u2014 Watcom's REP MOVSD lowering fingerprint). Replace the whole loop with memcpy(dst, src, count * stride) or a struct assignment in a .keep.",
-      "line": 122,
+      "line": 123,
       "match": "for (...; != 0; ... + -1)",
       "severity": "moderate",
       "text": "for (iVar5 = 0; iVar5 != 0; iVar5 = iVar5 + -1) {",
@@ -485,7 +485,7 @@
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 88,
+      "line": 89,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
       "text": "*puVar8 = *(byte *)((int)&uStack_458 + iVar6);",
@@ -493,7 +493,7 @@
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 98,
+      "line": 99,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
       "text": "*puVar8 = *(byte *)((int)&uStack_458 + iVar6);",
@@ -501,7 +501,7 @@
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 140,
+      "line": 141,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
       "text": "((int)&this_ptr->accel_texture,iVar9,(int)pvVar4,(int)pcStack_24,(int)puStack_20);",
@@ -509,7 +509,7 @@
     },
     {
       "description": "*(...)(pcVar10 + 0x25ec): the pointer is based on a field at offset 0x1b4 (size 3072 in CBitFont) but the +0x2638 byte offset lands in field char_uv_rects (offset 0x25e8). Ghidra anchored on the wrong field \u2014 rewrite as direct access to char_uv_rects (#15 base-shift; forms an out-of-array pointer, trips UBSan).",
-      "line": 174,
+      "line": 175,
       "match": "*(...)(pcVar10 + 0x25ec)",
       "severity": "moderate",
       "text": "*(float *)(pcVar10 + 0x25ec) = (float)iVar5 * fVar2;",
@@ -517,7 +517,7 @@
     },
     {
       "description": "*(...)(pcVar10 + 0x25f0): the pointer is based on a field at offset 0x1b4 (size 3072 in CBitFont) but the +0x263c byte offset lands in field char_uv_rects (offset 0x25e8). Ghidra anchored on the wrong field \u2014 rewrite as direct access to char_uv_rects (#15 base-shift; forms an out-of-array pointer, trips UBSan).",
-      "line": 175,
+      "line": 176,
       "match": "*(...)(pcVar10 + 0x25f0)",
       "severity": "moderate",
       "text": "*(float *)(pcVar10 + 0x25f0) = (float)iStack_18 * fVar2;",
@@ -525,7 +525,7 @@
     },
     {
       "description": "*(...)(pcVar10 + 0x25f4): the pointer is based on a field at offset 0x1b4 (size 3072 in CBitFont) but the +0x2640 byte offset lands in field char_uv_rects (offset 0x25e8). Ghidra anchored on the wrong field \u2014 rewrite as direct access to char_uv_rects (#15 base-shift; forms an out-of-array pointer, trips UBSan).",
-      "line": 176,
+      "line": 177,
       "match": "*(...)(pcVar10 + 0x25f4)",
       "severity": "moderate",
       "text": "*(float *)(pcVar10 + 0x25f4) = (float)(iVar9 + iVar5 + 1) * fVar2;",
@@ -533,7 +533,7 @@
     },
     {
       "description": "*(...)(pcVar3 + 0x35e8) reaches field char_widths (0x35e8) of CBitFont via a baked 32-bit offset. CBitFont is 64-bit-unstable (grows past its first pointer/unstable field at 0x194); on the 64-bit build field offsets at/after 0x194 shift, so this reads/writes the wrong bytes. De-pun to named field access on a CBitFont * (\u00a7de-pun/\u00a712).",
-      "line": 164,
+      "line": 165,
       "match": "*(...)(pcVar3 + 0x35e8)",
       "severity": "moderate",
       "text": "if (*(int *)(pcVar3 + 0x35e8) != 0) {",
@@ -541,7 +541,7 @@
     },
     {
       "description": "*(...)(pcVar3 + 0x1de8) reaches field char_positions (0x1de8) of CBitFont via a baked 32-bit offset. CBitFont is 64-bit-unstable (grows past its first pointer/unstable field at 0x194); on the 64-bit build field offsets at/after 0x194 shift, so this reads/writes the wrong bytes. De-pun to named field access on a CBitFont * (\u00a7de-pun/\u00a712).",
-      "line": 165,
+      "line": 166,
       "match": "*(...)(pcVar3 + 0x1de8)",
       "severity": "moderate",
       "text": "iVar5 = *(int *)(pcVar3 + 0x1de8) -",
@@ -549,7 +549,7 @@
     },
     {
       "description": "*(...)(pcVar3 + 0x21e8) reaches field char_bitmap_index (0x21e8) of CBitFont via a baked 32-bit offset. CBitFont is 64-bit-unstable (grows past its first pointer/unstable field at 0x194); on the 64-bit build field offsets at/after 0x194 shift, so this reads/writes the wrong bytes. De-pun to named field access on a CBitFont * (\u00a7de-pun/\u00a712).",
-      "line": 166,
+      "line": 167,
       "match": "*(...)(pcVar3 + 0x21e8)",
       "severity": "moderate",
       "text": "(int)in_stack_00000018->bitmap_data[*(int *)(pcVar3 + 0x21e8)];",
@@ -557,7 +557,7 @@
     },
     {
       "description": "*(...)(pcVar3 + 0x21e8) reaches field char_bitmap_index (0x21e8) of CBitFont via a baked 32-bit offset. CBitFont is 64-bit-unstable (grows past its first pointer/unstable field at 0x194); on the 64-bit build field offsets at/after 0x194 shift, so this reads/writes the wrong bytes. De-pun to named field access on a CBitFont * (\u00a7de-pun/\u00a712).",
-      "line": 167,
+      "line": 168,
       "match": "*(...)(pcVar3 + 0x21e8)",
       "severity": "moderate",
       "text": "iVar9 = in_stack_00000018->bitmap_widths[*(int *)(pcVar3 + 0x21e8)];",
@@ -565,7 +565,7 @@
     },
     {
       "description": "*(...)(pcVar3 + 0x35e8) reaches field char_widths (0x35e8) of CBitFont via a baked 32-bit offset. CBitFont is 64-bit-unstable (grows past its first pointer/unstable field at 0x194); on the 64-bit build field offsets at/after 0x194 shift, so this reads/writes the wrong bytes. De-pun to named field access on a CBitFont * (\u00a7de-pun/\u00a712).",
-      "line": 171,
+      "line": 172,
       "match": "*(...)(pcVar3 + 0x35e8)",
       "severity": "moderate",
       "text": "iStack_18 = *(int *)(pcVar3 + 0x35e8) + iVar7 + 1;",
@@ -573,7 +573,7 @@
     },
     {
       "description": "*(...)(pcVar3 + 0x39e8) reaches field char_heights (0x39e8) of CBitFont via a baked 32-bit offset. CBitFont is 64-bit-unstable (grows past its first pointer/unstable field at 0x194); on the 64-bit build field offsets at/after 0x194 shift, so this reads/writes the wrong bytes. De-pun to named field access on a CBitFont * (\u00a7de-pun/\u00a712).",
-      "line": 172,
+      "line": 173,
       "match": "*(...)(pcVar3 + 0x39e8)",
       "severity": "moderate",
       "text": "iVar9 = *(int *)(pcVar3 + 0x39e8);",
@@ -581,7 +581,7 @@
     },
     {
       "description": "*(...)(pcVar10 + 0x25ec) reaches field char_uv_rects (0x25e8) of CBitFont via a baked 32-bit offset. CBitFont is 64-bit-unstable (grows past its first pointer/unstable field at 0x194); on the 64-bit build field offsets at/after 0x194 shift, so this reads/writes the wrong bytes. De-pun to named field access on a CBitFont * (\u00a7de-pun/\u00a712).",
-      "line": 174,
+      "line": 175,
       "match": "*(...)(pcVar10 + 0x25ec)",
       "severity": "moderate",
       "text": "*(float *)(pcVar10 + 0x25ec) = (float)iVar5 * fVar2;",
@@ -589,7 +589,7 @@
     },
     {
       "description": "*(...)(pcVar10 + 0x25f0) reaches field char_uv_rects (0x25e8) of CBitFont via a baked 32-bit offset. CBitFont is 64-bit-unstable (grows past its first pointer/unstable field at 0x194); on the 64-bit build field offsets at/after 0x194 shift, so this reads/writes the wrong bytes. De-pun to named field access on a CBitFont * (\u00a7de-pun/\u00a712).",
-      "line": 175,
+      "line": 176,
       "match": "*(...)(pcVar10 + 0x25f0)",
       "severity": "moderate",
       "text": "*(float *)(pcVar10 + 0x25f0) = (float)iStack_18 * fVar2;",
@@ -597,7 +597,7 @@
     },
     {
       "description": "*(...)(pcVar10 + 0x25f4) reaches field char_uv_rects (0x25e8) of CBitFont via a baked 32-bit offset. CBitFont is 64-bit-unstable (grows past its first pointer/unstable field at 0x194); on the 64-bit build field offsets at/after 0x194 shift, so this reads/writes the wrong bytes. De-pun to named field access on a CBitFont * (\u00a7de-pun/\u00a712).",
-      "line": 176,
+      "line": 177,
       "match": "*(...)(pcVar10 + 0x25f4)",
       "severity": "moderate",
       "text": "*(float *)(pcVar10 + 0x25f4) = (float)(iVar9 + iVar5 + 1) * fVar2;",

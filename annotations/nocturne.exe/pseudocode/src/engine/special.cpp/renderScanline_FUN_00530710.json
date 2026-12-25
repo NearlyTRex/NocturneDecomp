@@ -87,6 +87,136 @@
       "value": null
     }
   ],
+  "param_estimates": {
+    "call_site_count": 8,
+    "call_sites": [
+      {
+        "call_addr": "00457cb4",
+        "call_type": "direct",
+        "caller": "engine_drender.cpp_renderTriangleTextured_FUN_00457a00",
+        "estimated_params": 3,
+        "instructions_analyzed": 30,
+        "method": "push_count",
+        "reg_params": [
+          "EBX",
+          "EDI",
+          "ESI"
+        ],
+        "stack_bytes": 0,
+        "stack_params": 0
+      },
+      {
+        "call_addr": "00458376",
+        "call_type": "direct",
+        "caller": "engine_drender.cpp_renderTriangleSimple_FUN_00458080",
+        "estimated_params": 3,
+        "instructions_analyzed": 30,
+        "method": "push_count",
+        "reg_params": [
+          "EBX",
+          "EDI",
+          "ESI"
+        ],
+        "stack_bytes": 0,
+        "stack_params": 0
+      },
+      {
+        "call_addr": "004fa217",
+        "call_type": "direct",
+        "caller": "engine_prim.c_renderPolygonSoftware_FUN_004f9dd0",
+        "estimated_params": 3,
+        "instructions_analyzed": 8,
+        "method": "push_count",
+        "reg_params": [
+          "EBX",
+          "EDI",
+          "ESI"
+        ],
+        "stack_bytes": 0,
+        "stack_params": 0
+      },
+      {
+        "call_addr": "004fa547",
+        "call_type": "direct",
+        "caller": "engine_prim.c_renderIndexedPolygonSoftware_FUN_004fa2e0",
+        "estimated_params": 3,
+        "instructions_analyzed": 8,
+        "method": "push_count",
+        "reg_params": [
+          "EBX",
+          "EDI",
+          "ESI"
+        ],
+        "stack_bytes": 0,
+        "stack_params": 0
+      },
+      {
+        "call_addr": "004fb29f",
+        "call_type": "direct",
+        "caller": "engine_prim.c_renderScanlinePolygon_FUN_004fad00",
+        "estimated_params": 3,
+        "instructions_analyzed": 4,
+        "method": "push_count",
+        "reg_params": [
+          "EBX",
+          "EDI",
+          "ESI"
+        ],
+        "stack_bytes": 0,
+        "stack_params": 0
+      },
+      {
+        "call_addr": "004fb7a4",
+        "call_type": "direct",
+        "caller": "engine_prim.c_renderIndexedPolygonAdvanced_FUN_004fb390",
+        "estimated_params": 3,
+        "instructions_analyzed": 30,
+        "method": "push_count",
+        "reg_params": [
+          "EBX",
+          "EDI",
+          "ESI"
+        ],
+        "stack_bytes": 0,
+        "stack_params": 0
+      },
+      {
+        "call_addr": "00562d5a",
+        "call_type": "direct",
+        "caller": "engine_zraster.c_rasterizeTriangle_FUN_005628c0",
+        "estimated_params": 3,
+        "instructions_analyzed": 4,
+        "method": "push_count",
+        "reg_params": [
+          "EBX",
+          "EDI",
+          "ESI"
+        ],
+        "stack_bytes": 0,
+        "stack_params": 0
+      },
+      {
+        "call_addr": "0049455f",
+        "call_type": "direct",
+        "caller": "engine_fpoly.c_rasterizePolygonHardware_FUN_00494260",
+        "estimated_params": 3,
+        "instructions_analyzed": 4,
+        "method": "push_count",
+        "reg_params": [
+          "EBX",
+          "EDI",
+          "ESI"
+        ],
+        "stack_bytes": 0,
+        "stack_params": 0
+      }
+    ],
+    "confidence": "high",
+    "declared_params": 3,
+    "declared_stack_bytes": 0,
+    "estimated_params": 3,
+    "matches_declared": true
+  },
   "pcode_summary": {
     "avg_pcode_per_instr": 1.0,
     "instruction_count": 1,

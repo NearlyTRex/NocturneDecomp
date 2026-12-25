@@ -30,7 +30,7 @@ section .text
     MOV ECX,dword ptr [ESP + 0x8]       ; 0054085b
     PUSH ECX                            ; 0054085f
     CALL core_moon.cpp_CMotionList_dtor_FUN_00502790 ; 00540860
-        ;   XREF to: 00502790 (UNCONDITIONAL_CALL)  ; CMotionList * core_moon.cpp_CMotionList_dtor_FUN_00502790(CMotionList * this_ptr)
+        ;   XREF to: 00502790 (UNCONDITIONAL_CALL)  ; CMotionList * core_moon.cpp_CMotionList_dtor_FUN_00502790(CMotionList * this_ptr, uint flags)
     ADD ESP,0x8                         ; 00540865
     RET                                 ; 00540868
 

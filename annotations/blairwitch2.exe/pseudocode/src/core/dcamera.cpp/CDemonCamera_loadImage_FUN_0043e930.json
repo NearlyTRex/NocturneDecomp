@@ -2,12 +2,12 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 1078,
-    "complexity_score": 767,
+    "complexity_score": 768,
     "cross_reference_count": 1,
     "function_call_count": 13,
     "global_count": 60,
     "max_suspect_severity": "moderate",
-    "pseudocode_lines": 472,
+    "pseudocode_lines": 473,
     "suspect_count": 27,
     "suspect_types": [
       "pointer_cast",
@@ -16,7 +16,7 @@
       "unrolled_strchr",
       "unrolled_strcpy"
     ],
-    "total_lines": 1550
+    "total_lines": 1551
   },
   "cross_references": [
     {
@@ -41,7 +41,7 @@
   "function_calls": [
     {
       "addr": "004e4500",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "core_main.c_displayErrorAndQuit_FUN_004e4500"
     },
     {
@@ -878,7 +878,7 @@
   "suspects": [
     {
       "description": "Complex pointer cast",
-      "line": 263,
+      "line": 264,
       "match": "(uint *)((int)g_CameraConvertedPalette",
       "severity": "moderate",
       "text": "*(uint *)((int)g_CameraConvertedPalette + iVar6) = uVar23;",
@@ -886,7 +886,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 274,
+      "line": 275,
       "match": "(int *)((int)this_ptr",
       "severity": "moderate",
       "text": "piVar27 = (int *)((int)this_ptr->framebuffer_aligned + local_20);",
@@ -894,7 +894,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 407,
+      "line": 408,
       "match": "(char *)((int)g_CameraTextureWorkBuffer",
       "severity": "moderate",
       "text": "*(char *)((int)g_CameraTextureWorkBuffer + iVar14) =",
@@ -902,7 +902,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 428,
+      "line": 429,
       "match": "(uint *)((int)puVar13",
       "severity": "moderate",
       "text": "puVar13 = (uint *)((int)puVar13 + (uint)bVar32 * -2 + 1);",
@@ -910,7 +910,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 429,
+      "line": 430,
       "match": "(uint *)((int)puVar28",
       "severity": "moderate",
       "text": "puVar28 = (uint *)((int)puVar28 + (uint)bVar32 * -2 + 1);",
@@ -918,7 +918,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 435,
+      "line": 436,
       "match": "(SRGBColorPalette *)((int)pSVar24",
       "severity": "moderate",
       "text": "pSVar24 = (SRGBColorPalette *)((int)pSVar24 + (uint)bVar32 * -8 + 4);",
@@ -926,7 +926,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 436,
+      "line": 437,
       "match": "(SRGBColorPalette *)((int)pSVar29",
       "severity": "moderate",
       "text": "pSVar29 = (SRGBColorPalette *)((int)pSVar29 + (uint)bVar32 * -8 + 4);",
@@ -934,7 +934,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 440,
+      "line": 441,
       "match": "(SRGBColorPalette *)((int)pSVar24",
       "severity": "moderate",
       "text": "pSVar24 = (SRGBColorPalette *)((int)pSVar24 + (uint)bVar32 * -2 + 1);",
@@ -942,7 +942,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 441,
+      "line": 442,
       "match": "(SRGBColorPalette *)((int)pSVar29",
       "severity": "moderate",
       "text": "pSVar29 = (SRGBColorPalette *)((int)pSVar29 + (uint)bVar32 * -2 + 1);",
@@ -950,7 +950,7 @@
     },
     {
       "description": "Pointer value `puVar13` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 428,
+      "line": 429,
       "match": "(int)puVar13",
       "severity": "moderate",
       "text": "puVar13 = (uint *)((int)puVar13 + (uint)bVar32 * -2 + 1);",
@@ -958,7 +958,7 @@
     },
     {
       "description": "Pointer value `puVar28` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 429,
+      "line": 430,
       "match": "(int)puVar28",
       "severity": "moderate",
       "text": "puVar28 = (uint *)((int)puVar28 + (uint)bVar32 * -2 + 1);",
@@ -966,7 +966,7 @@
     },
     {
       "description": "Pointer value `pSVar24` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 435,
+      "line": 436,
       "match": "(int)pSVar24",
       "severity": "moderate",
       "text": "pSVar24 = (SRGBColorPalette *)((int)pSVar24 + (uint)bVar32 * -8 + 4);",
@@ -974,7 +974,7 @@
     },
     {
       "description": "Pointer value `pSVar29` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 436,
+      "line": 437,
       "match": "(int)pSVar29",
       "severity": "moderate",
       "text": "pSVar29 = (SRGBColorPalette *)((int)pSVar29 + (uint)bVar32 * -8 + 4);",
@@ -982,7 +982,7 @@
     },
     {
       "description": "Pointer value `pSVar24` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 440,
+      "line": 441,
       "match": "(int)pSVar24",
       "severity": "moderate",
       "text": "pSVar24 = (SRGBColorPalette *)((int)pSVar24 + (uint)bVar32 * -2 + 1);",
@@ -990,7 +990,7 @@
     },
     {
       "description": "Pointer value `pSVar29` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 441,
+      "line": 442,
       "match": "(int)pSVar29",
       "severity": "moderate",
       "text": "pSVar29 = (SRGBColorPalette *)((int)pSVar29 + (uint)bVar32 * -2 + 1);",
@@ -1030,7 +1030,7 @@
     },
     {
       "description": "Watcom loop-unrolled memcpy (countdown for-loop with the `(uint)bool * -N + M` direction idiom \u2014 Watcom's REP MOVSD lowering fingerprint). Replace the whole loop with memcpy(dst, src, count * stride) or a struct assignment in a .keep.",
-      "line": 421,
+      "line": 422,
       "match": "for (...; != 0; ... + -1)",
       "severity": "moderate",
       "text": "for (iVar6 = 0x4000; iVar6 != 0; iVar6 = iVar6 + -1) {",
@@ -1038,7 +1038,7 @@
     },
     {
       "description": "Watcom loop-unrolled memcpy (countdown for-loop with the `(uint)bool * -N + M` direction idiom \u2014 Watcom's REP MOVSD lowering fingerprint). Replace the whole loop with memcpy(dst, src, count * stride) or a struct assignment in a .keep.",
-      "line": 426,
+      "line": 427,
       "match": "for (...; != 0; ... + -1)",
       "severity": "moderate",
       "text": "for (iVar6 = 0; iVar6 != 0; iVar6 = iVar6 + -1) {",
@@ -1046,7 +1046,7 @@
     },
     {
       "description": "Watcom loop-unrolled memcpy (countdown for-loop with the `(uint)bool * -N + M` direction idiom \u2014 Watcom's REP MOVSD lowering fingerprint). Replace the whole loop with memcpy(dst, src, count * stride) or a struct assignment in a .keep.",
-      "line": 433,
+      "line": 434,
       "match": "for (...; != 0; ... + -1)",
       "severity": "moderate",
       "text": "for (iVar6 = 0xc0; iVar6 != 0; iVar6 = iVar6 + -1) {",
@@ -1054,7 +1054,7 @@
     },
     {
       "description": "Watcom loop-unrolled memcpy (countdown for-loop with the `(uint)bool * -N + M` direction idiom \u2014 Watcom's REP MOVSD lowering fingerprint). Replace the whole loop with memcpy(dst, src, count * stride) or a struct assignment in a .keep.",
-      "line": 438,
+      "line": 439,
       "match": "for (...; != 0; ... + -1)",
       "severity": "moderate",
       "text": "for (iVar6 = 0; iVar6 != 0; iVar6 = iVar6 + -1) {",

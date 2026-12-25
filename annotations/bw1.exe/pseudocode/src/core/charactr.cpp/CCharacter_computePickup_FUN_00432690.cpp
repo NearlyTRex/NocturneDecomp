@@ -27,7 +27,8 @@ void __cdecl core_charactr_cpp_CCharacter_computePickup_FUN_00432690(CCharacter 
   if (pSVar2->bone_index < 0) {
     g_CurrentFilename = "..\\core\\charactr.cpp";
     g_CurrentLineNumber = 3567;
-    core_main_c_displayErrorAndQuit_FUN_005030e0("CCharacter::computePickup - invalid hand!  Character is %s, hand is %d");
+    core_main_c_displayErrorAndQuit_FUN_005030e0
+              ("CCharacter::computePickup - invalid hand!  Character is %s, hand is %d",this_ptr,hand_index);
   }
   core_xform_cpp_buildMatrixFromEulerAndPosition_FUN_005b5620
             (&local_d0,&(pSVar2->carry_actor->location).position,&(pSVar2->carry_actor->orient).vec)

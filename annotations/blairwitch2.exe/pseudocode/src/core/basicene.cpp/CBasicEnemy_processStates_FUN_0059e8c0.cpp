@@ -20,7 +20,7 @@ void __cdecl core_basicene_cpp_CBasicEnemy_processStates_FUN_0059e8c0(CBasicEnem
     iVar1 = core_muzzle_cpp_SStateMachine_isState_FUN_0059daa0
                       (&this_ptr->state_machine,"Nothing");
     if (iVar1 != 0) {
-      core_basicene_cpp_CBasicEnemy_processNothingState_FUN_0059ebc0(this_ptr);
+      core_basicene_cpp_CBasicEnemy_processNothingState_FUN_0059ebc0(this_ptr,delta_time);
       return;
     }
   }

@@ -30,7 +30,7 @@ void __cdecl core_fldnotes_cpp_CFieldNotes_turnToEntry_FUN_004a5490(CFieldNotes 
 LAB_004a54cc:
   if (pSVar1 == (SNotesEntry *)0x0) {
     shape_edittool_cpp_CEditorTools_showError_FUN_0047be40
-              (g_CEditorToolsPtr,"CFieldNotes::turnToEntry - entry '%s' not found");
+              (g_CEditorToolsPtr,"CFieldNotes::turnToEntry - entry '%s' not found",entry_name);
     return;
   }
   if (g_INT_00616014 != 0) {

@@ -1,10 +1,11 @@
 ; *****************************************************************************
 ;                               FUNCTION
 ; *****************************************************************************
-; void __cdecl support_trisock_cpp_dnsRequestUnlink_FUN_0057a980(void *request)
+; void __cdecl support_trisock_cpp_dnsRequestUnlink_FUN_0057a980(void *request,int unused_flag)
 ;
 ; Parameters:
 ; void *           Stack[0x4]:4   request
+; int              Stack[0x8]:4   unused_flag
 ;
 ; XREF[2]:
 ;   support_trisock.cpp_dnsLookupThreadProc_FUN_0057a480 at 0057a5b3

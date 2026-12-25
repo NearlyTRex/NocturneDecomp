@@ -256,7 +256,7 @@ LAB_0046350f:
       core_motion_cpp_CMotionController_setDesiredState_FUN_00503620
                 (&(this_ptr->base).base.model.base,0,1);
       engine_console_cpp_CConsole_printf_FUN_00436710
-                (g_CConsolePtr,"%s confused while walking to scriptDest!\n");
+                (g_CConsolePtr,"%s confused while walking to scriptDest!\n",this_ptr);
     }
     (this_ptr->base).base.model.accumulated_root_motion.z = 0.0;
     (this_ptr->base).base.model.accumulated_root_motion.y =
@@ -292,7 +292,7 @@ LAB_0046350f:
         iVar7 = iVar7 + 4;
       }
       if (iVar9 == g_CDemonSetPtr->enemy_count) {
-        _sprintf(acStack_530,"bride-%d?.wav");
+        _sprintf(acStack_530,"bride-%d?.wav",this_ptr->freaky_voice_number);
         core_dracbrid_cpp_CDraculaBride_startFreakySound_FUN_00465400(this_ptr,acStack_530,1.0);
         core_motion_cpp_CMotionController_setDesiredState_FUN_00503620
                   (&(this_ptr->base).base.model.base,0x17,1);
@@ -442,7 +442,7 @@ LAB_0046350f:
     break;
   case 9:
     if (this_ptr->freaky_timer <= 0.0) {
-      _sprintf(acStack_5f8,"bride-%d?.wav");
+      _sprintf(acStack_5f8,"bride-%d?.wav",this_ptr->freaky_voice_number);
       core_dracbrid_cpp_CDraculaBride_startFreakySound_FUN_00465400(this_ptr,acStack_5f8,1.0);
       iVar7 = core_actor_cpp_randomChance_FUN_0040d060(0.2);
       if (iVar7 != 0) {
@@ -467,7 +467,7 @@ LAB_0046350f:
                            fVar20,fVar22);
         if (iVar7 < 0) {
           engine_console_cpp_CConsole_printf_FUN_00436710
-                    (g_CConsolePtr,"%s gave up chase - I'm confused\n");
+                    (g_CConsolePtr,"%s gave up chase - I'm confused\n",this_ptr);
           core_motion_cpp_CMotionController_setDesiredState_FUN_00503620(&pCVar6->base,8,1);
         }
         else if (iVar7 < 1) {
@@ -539,7 +539,7 @@ LAB_004640b3:
     break;
   case 0xe:
     if (this_ptr->freaky_timer <= 0.0) {
-      _sprintf(acStack_4cc,"bride-%d?.wav");
+      _sprintf(acStack_4cc,"bride-%d?.wav",this_ptr->freaky_voice_number);
       core_dracbrid_cpp_CDraculaBride_startFreakySound_FUN_00465400(this_ptr,acStack_4cc,1.0);
       iVar7 = core_actor_cpp_randomChance_FUN_0040d060(0.2);
       if (iVar7 != 0) {
@@ -575,7 +575,7 @@ LAB_004640b3:
                          ,pCVar13,pCVar19,fVar20,fVar22);
       if (iVar7 < 0) {
         engine_console_cpp_CConsole_printf_FUN_00436710
-                  (g_CConsolePtr,"%s gave up chase - I'm confused\n");
+                  (g_CConsolePtr,"%s gave up chase - I'm confused\n",this_ptr);
         core_motion_cpp_CMotionController_setDesiredState_FUN_00503620(&pCVar6->base,0,1);
       }
       else if ((0 < iVar7) && ((this_ptr->base).attack_cooldown <= 0.0)) {
@@ -731,7 +731,7 @@ LAB_004640b3:
     break;
   case 0x17:
     if (this_ptr->freaky_timer <= 0.0) {
-      _sprintf(acStack_594,"bride-%d?.wav");
+      _sprintf(acStack_594,"bride-%d?.wav",this_ptr->freaky_voice_number);
       core_dracbrid_cpp_CDraculaBride_startFreakySound_FUN_00465400(this_ptr,acStack_594,1.0);
       iVar7 = core_actor_cpp_randomChance_FUN_0040d060(0.2);
       if (iVar7 != 0) {

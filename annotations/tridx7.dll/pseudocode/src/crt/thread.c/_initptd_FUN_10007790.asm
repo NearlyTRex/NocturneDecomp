@@ -1,11 +1,10 @@
 ; *****************************************************************************
 ;                               FUNCTION
 ; *****************************************************************************
-; void __cdecl crt_thread_c__initptd_FUN_10007790(_ptiddata ptd,pthreadlocinfo locale)
+; void __cdecl crt_thread_c__initptd_FUN_10007790(_ptiddata ptd)
 ;
 ; Parameters:
 ; _ptiddata        Stack[0x4]:4   ptd
-; pthreadlocinfo   Stack[0x8]:4   locale
 ;
 ; XREF[2]:
 ;   crt_thread.c__getptd_FUN_100077b0 at 100077f0

@@ -1051,7 +1051,7 @@ section .text
     MOV EAX,[0x0061ea5c]                ; 004b8d79 | g_CGameHookPtr
     PUSH EAX                            ; 004b8d7e
     CALL core_gmehook.cpp_CGameHook_showDebugMenu_FUN_0059c3d0 ; 004b8d7f
-        ;   XREF to: 0059c3d0 (UNCONDITIONAL_CALL)  ; void core_gmehook.cpp_CGameHook_showDebugMenu_FUN_0059c3d0(CGameHook * this_ptr)
+        ;   XREF to: 0059c3d0 (UNCONDITIONAL_CALL)  ; void core_gmehook.cpp_CGameHook_showDebugMenu_FUN_0059c3d0(CGameHook * this_ptr, int developer_mode_enabled)
     ADD ESP,0x8                         ; 004b8d84
     MOV ESP,EBP                         ; 004b8d87
         ;   Label: LAB_004b8d87

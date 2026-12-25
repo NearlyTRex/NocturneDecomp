@@ -188,7 +188,7 @@ void __cdecl core_sound_cpp_processTrainSounds_FUN_00559b50(void)
     sound_sndmain_cpp_pushSfxOptions_FUN_00550450();
     sound_sndmain_cpp_setNextSfxChannel_FUN_00550310(3);
     sound_sndmain_cpp_setNextSfxTrackedVelocity1_FUN_00550210(&g_CVector3f_0264bb84);
-    _sprintf(acStack_130,"%s @ %g");
+    _sprintf(acStack_130,"%s @ %g",acStack_cc,(double)fStack_134);
     uVar5 = core_sound_cpp_CSound_playTrackedActorSound_FUN_0055ae80
                       (g_CSound_PTR_0061c068,(CDemonActor *)0x0,acStack_130,&pSStack_28->position);
     pSStack_28->sfx_handle = uVar5;

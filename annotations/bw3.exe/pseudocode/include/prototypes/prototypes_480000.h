@@ -180,7 +180,7 @@ void __cdecl core_exorcism_cpp_CExorcism_setup_FUN_0048b690(CExorcism *this_ptr)
 CExorcism * __cdecl core_exorcism_cpp_CExorcism_dtor_FUN_0048b730(CExorcism *this_ptr,uint flags);
 void __cdecl core_event_cpp_staticInit_FUN_0048b780(void);
 int __cdecl core_event_cpp_setEventError_FUN_0048b7c0(char *source_file,int source_line,char *error_message);
-int __cdecl core_event_cpp_formatEventError_FUN_0048b7f0(char *format);
+int __cdecl core_event_cpp_formatEventError_FUN_0048b7f0(char *format,...) __attribute__((format(printf, 1, 2)));
 char * __cdecl core_event_cpp_skipWhitespace_FUN_0048b820(char *str);
 int * __cdecl core_event_cpp_skipWhitespaceIndexed_FUN_0048b840(char *expression,int *parse_position);
 int __cdecl core_event_cpp_parseComparisonOp_FUN_0048b870(char *str);

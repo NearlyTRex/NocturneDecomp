@@ -96,7 +96,11 @@ void __cdecl core_set_cpp_CDemonSet_precomputeLightVisibility_FUN_0054e6a0(CDemo
           (this_ptr_00->box).max.y = fStack_64;
           (this_ptr_00->box).max.z = fStack_60;
         }
-        _sprintf(&stack0xfffffe74,"Camera box (%7.2f, %7.2f, %7.2f) - (%7.2f, %7.2f, %7.2f)");
+        _sprintf(&stack0xfffffe74,"Camera box (%7.2f, %7.2f, %7.2f) - (%7.2f, %7.2f, %7.2f)",
+                   (double)pCStack_3c->cameras[0].box.min.x,(double)pCStack_3c->cameras[0].box.min.y
+                   ,(double)pCStack_3c->cameras[0].box.min.z,
+                   (double)pCStack_3c->cameras[0].box.max.x,(double)pCStack_3c->cameras[0].box.max.y
+                   ,(double)pCStack_3c->cameras[0].box.max.z);
         engine_2d_c_drawText_FUN_00401fe0(&stack0xfffffe74,0,0x16);
       }
       uStack_1c = 0x21;

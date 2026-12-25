@@ -21,7 +21,8 @@ void __cdecl support_codec_cpp_CInStreamPipe_open_FUN_00443f90(CInStreamPipe *th
   if (pcVar1 == (char *)0x0) {
     g_CurrentFilename = "..\\support\\codec.cpp";
     g_CurrentLineNumber = 2177;
-    core_main_c_displayErrorAndQuit_FUN_005030e0("CInStreamPipe::open - out of memory for %d byte buffer");
+    core_main_c_displayErrorAndQuit_FUN_005030e0
+              ("CInStreamPipe::open - out of memory for %d byte buffer",this_ptr->buffer_size);
   }
   this_ptr->buffer_length = 0;
   this_ptr->position = 0;

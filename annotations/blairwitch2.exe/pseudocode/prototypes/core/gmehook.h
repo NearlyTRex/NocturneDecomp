@@ -23,4 +23,4 @@ void __cdecl CGameHook::formatFlag(CGameHook *this_ptr,char *label,int value,cha
 
 // Original: core_gmehook.cpp_CGameHook_showDebugMenu_FUN_0059c3d0
 // Address: 0059c3d0
-void __cdecl CGameHook::showDebugMenu(CGameHook *this_ptr);
+void __cdecl CGameHook::showDebugMenu(CGameHook *this_ptr,int developer_mode_enabled);

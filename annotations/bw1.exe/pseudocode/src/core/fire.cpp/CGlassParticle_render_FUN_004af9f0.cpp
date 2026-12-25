@@ -63,6 +63,6 @@ void __cdecl core_fire_cpp_CGlassParticle_render_FUN_004af9f0(CGlassParticle *th
   engine_drender_cpp_CDemonRenderer_setBlendMode_FUN_00483dd0(g_CDemonRenderer_PTR_00612560,0);
   engine_drender_cpp_CDemonRenderer_renderBlendedDirect_FUN_00483050
             (g_CDemonRenderer_PTR_00612560,&SStack_68);
-  engine_drender_cpp_pop_FUN_004839a0();
+  engine_drender_cpp_CDemonRenderer_matrixPop_FUN_004839a0(g_CDemonRenderer_PTR_00612560);
   return;
 }

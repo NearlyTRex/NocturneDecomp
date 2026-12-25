@@ -56,7 +56,7 @@ section .text
         ;   XREF to: 1000775c (CONDITIONAL_JUMP)  ; LAB_1000775c
     PUSH ESI                            ; 1000773d
     CALL crt_thread.c__initptd_FUN_10007790 ; 1000773e
-        ;   XREF to: 10007790 (UNCONDITIONAL_CALL)  ; void crt_thread.c__initptd_FUN_10007790(_ptiddata ptd, pthreadlocinfo locale)
+        ;   XREF to: 10007790 (UNCONDITIONAL_CALL)  ; void crt_thread.c__initptd_FUN_10007790(_ptiddata ptd)
     ADD ESP,0x4                         ; 10007743
     CALL dword ptr [0x102421d8]         ; 10007746 | PTR_GetCurrentThreadId_102421d8
     MOV dword ptr [ESI],EAX             ; 1000774c

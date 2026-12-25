@@ -12,11 +12,11 @@ void __cdecl core_actor_cpp_archiveBox_FUN_0040bbf0(CBox *box_ptr,char *property
   int iVar1;
   
   if (g_ActorReadingMode != 1) {
-    _fprintf(g_ActorDataFile,"%s{ // %s\n");
+    _fprintf(g_ActorDataFile,"%s{ // %s\n",g_PropertyNamePrefix,property_name);
     core_actor_cpp_adjustIndentationLevel_FUN_0040ad60(1);
     core_box_cpp_CBox_saveToFile_FUN_004202f0(box_ptr,g_ActorDataFile,g_PropertyNamePrefix);
     core_actor_cpp_adjustIndentationLevel_FUN_0040ad60(-1);
-    _fprintf(g_ActorDataFile,"%s}\n");
+    _fprintf(g_ActorDataFile,"%s}\n",g_PropertyNamePrefix);
     return;
   }
   do {

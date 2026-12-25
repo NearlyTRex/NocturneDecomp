@@ -153,7 +153,7 @@ __asm {
         add ESP,0xc
         mov ECX,dword ptr [g_CDemonRenderer_PTR_00612560]
         push ECX
-        call engine_drender_cpp_pop_FUN_004839a0
+        call engine_drender_cpp_CDemonRenderer_matrixPop_FUN_004839a0
         add ESP,0x4
         mov EAX,dword ptr [ESP + 0x60]
         inc EBX

@@ -1,10 +1,11 @@
 ; *****************************************************************************
 ;                               FUNCTION
 ; *****************************************************************************
-; void __cdecl core_fforest_cpp_CTwigZombie_processMeleeAttackState_FUN_005a2ac0(CTwigZombie *this_ptr)
+; void __cdecl core_fforest_cpp_CTwigZombie_processMeleeAttackState_FUN_005a2ac0(CTwigZombie *this_ptr,float delta_time)
 ;
 ; Parameters:
 ; CTwigZombie *    Stack[0x4]:4   this_ptr
+; float            Stack[0x8]:4   delta_time
 ;
 ; XREF[1]:
 ;   core_fforest.cpp_CTwigZombie_processStates_FUN_005a28a0 at 005a28f8

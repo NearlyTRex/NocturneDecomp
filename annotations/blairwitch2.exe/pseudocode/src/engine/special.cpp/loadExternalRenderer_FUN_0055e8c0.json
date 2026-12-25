@@ -1180,6 +1180,60 @@
       "value": null
     }
   ],
+  "param_estimates": {
+    "call_site_count": 4,
+    "call_sites": [
+      {
+        "call_addr": "0055f79a",
+        "call_type": "direct",
+        "caller": "engine_special.cpp_setResolutionAndColorTable_FUN_0055f770",
+        "estimated_params": 1,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 4,
+        "stack_params": 1
+      },
+      {
+        "call_addr": "005888a5",
+        "call_type": "direct",
+        "caller": "wincore_wddvmem.cpp_initializeGraphicsSystem_FUN_00588790",
+        "estimated_params": 1,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 4,
+        "stack_params": 1
+      },
+      {
+        "call_addr": "004ec856",
+        "call_type": "direct",
+        "caller": "core_menu.cpp_configureGraphicsOptions_FUN_004ebf10",
+        "estimated_params": 1,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 4,
+        "stack_params": 1
+      },
+      {
+        "call_addr": "005604aa",
+        "call_type": "direct",
+        "caller": "engine_special.cpp_switchRenderer_FUN_00560470",
+        "estimated_params": 1,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 4,
+        "stack_params": 1
+      }
+    ],
+    "confidence": "high",
+    "declared_params": 1,
+    "declared_stack_bytes": 4,
+    "estimated_params": 1,
+    "matches_declared": true
+  },
   "pcode_summary": {
     "avg_pcode_per_instr": 3.472108843537415,
     "instruction_count": 735,

@@ -2,12 +2,12 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 1011,
-    "complexity_score": 1065,
+    "complexity_score": 1068,
     "cross_reference_count": 4,
     "function_call_count": 19,
     "global_count": 13,
     "max_suspect_severity": "moderate",
-    "pseudocode_lines": 480,
+    "pseudocode_lines": 483,
     "suspect_count": 53,
     "suspect_types": [
       "alloc_magic_size",
@@ -22,7 +22,7 @@
       "unrolled_strcpy",
       "unrolled_strlen"
     ],
-    "total_lines": 1491
+    "total_lines": 1494
   },
   "cross_references": [
     {
@@ -65,7 +65,7 @@
   "function_calls": [
     {
       "addr": "005030e0",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "core_main.c_displayErrorAndQuit_FUN_005030e0"
     },
     {
@@ -90,7 +90,7 @@
     },
     {
       "addr": "005bfb40",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "crt_unknown.c_sprintf_FUN_005bfb40"
     },
     {
@@ -782,31 +782,31 @@
     },
     {
       "description": "Signed borrow/overflow flag-math (SBORROW/SCARRY) for a signed comparison; replace with a plain </<=/>/>= operator in a .keep.",
-      "line": 168,
+      "line": 171,
       "match": "SBORROW4",
       "severity": "moderate",
-      "text": "bVar13 = SBORROW4(uVar9,local_28);",
+      "text": "bVar14 = SBORROW4(uVar9,local_28);",
       "type": "sign_compare_idiom"
     },
     {
       "description": "Inferred extra output (wrong calling convention)",
-      "line": 176,
+      "line": 179,
       "match": "extraout_var",
       "severity": "moderate",
-      "text": "if (CONCAT31(extraout_var,bVar13) != 0) {",
+      "text": "if (CONCAT31(extraout_var,bVar14) != 0) {",
       "type": "extra_output"
     },
     {
       "description": "Signed borrow/overflow flag-math (SBORROW/SCARRY) for a signed comparison; replace with a plain </<=/>/>= operator in a .keep.",
-      "line": 425,
+      "line": 428,
       "match": "SBORROW4",
       "severity": "moderate",
-      "text": "bVar13 = SBORROW4(uVar9,local_24);",
+      "text": "bVar14 = SBORROW4(uVar9,local_24);",
       "type": "sign_compare_idiom"
     },
     {
       "description": "Pointer value `&this_ptr->directory_entries->name` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 130,
+      "line": 133,
       "match": "(int)&this_ptr->directory_entries->name",
       "severity": "moderate",
       "text": "*(ulong *)((int)&this_ptr->directory_entries->name + local_2c) = uVar9;",
@@ -814,7 +814,7 @@
     },
     {
       "description": "Pointer value `&this_ptr->directory_entries->name` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 148,
+      "line": 151,
       "match": "(int)&this_ptr->directory_entries->name",
       "severity": "moderate",
       "text": "*(int *)((int)&this_ptr->directory_entries->name + local_2c);",
@@ -822,7 +822,7 @@
     },
     {
       "description": "Pointer value `&this_ptr->directory_entries->size` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 158,
+      "line": 161,
       "match": "(int)&this_ptr->directory_entries->size",
       "severity": "moderate",
       "text": "*(uint *)((int)&this_ptr->directory_entries->size + local_2c) = local_94;",
@@ -830,7 +830,7 @@
     },
     {
       "description": "Pointer value `&this_ptr->directory_entries->offset` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 159,
+      "line": 162,
       "match": "(int)&this_ptr->directory_entries->offset",
       "severity": "moderate",
       "text": "*(uint *)((int)&this_ptr->directory_entries->offset + local_2c) = local_90;",
@@ -838,7 +838,7 @@
     },
     {
       "description": "Pointer value `&this_ptr->directory_entries->checksum` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 160,
+      "line": 163,
       "match": "(int)&this_ptr->directory_entries->checksum",
       "severity": "moderate",
       "text": "*(uint *)((int)&this_ptr->directory_entries->checksum + local_2c) = local_88;",
@@ -846,7 +846,7 @@
     },
     {
       "description": "Pointer value `&this_ptr->directory_entries->timestamp` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 163,
+      "line": 166,
       "match": "(int)&this_ptr->directory_entries->timestamp",
       "severity": "moderate",
       "text": "*(uint *)((int)&this_ptr->directory_entries->timestamp + local_2c) =",
@@ -854,7 +854,7 @@
     },
     {
       "description": "Pointer value `&this_ptr->directory_entries->name` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 191,
+      "line": 194,
       "match": "(int)&this_ptr->directory_entries->name",
       "severity": "moderate",
       "text": "piVar4 = (int *)((int)&this_ptr->directory_entries->name + iVar8);",
@@ -862,7 +862,7 @@
     },
     {
       "description": "Pointer value `&this_ptr->directory_entries->name` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 381,
+      "line": 384,
       "match": "(int)&this_ptr->directory_entries->name",
       "severity": "moderate",
       "text": "*(ulong *)((int)&this_ptr->directory_entries->name + local_14) = uVar9;",
@@ -870,7 +870,7 @@
     },
     {
       "description": "Pointer value `&this_ptr->directory_entries->name` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 405,
+      "line": 408,
       "match": "(int)&this_ptr->directory_entries->name",
       "severity": "moderate",
       "text": "*(int *)((int)&this_ptr->directory_entries->name + local_14);",
@@ -878,7 +878,7 @@
     },
     {
       "description": "Pointer value `&this_ptr->directory_entries->size` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 415,
+      "line": 418,
       "match": "(int)&this_ptr->directory_entries->size",
       "severity": "moderate",
       "text": "*(int *)((int)&this_ptr->directory_entries->size + local_14) = local_38;",
@@ -886,7 +886,7 @@
     },
     {
       "description": "Pointer value `&this_ptr->directory_entries->offset` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 416,
+      "line": 419,
       "match": "(int)&this_ptr->directory_entries->offset",
       "severity": "moderate",
       "text": "*(uint *)((int)&this_ptr->directory_entries->offset + local_14) = local_34;",
@@ -894,7 +894,7 @@
     },
     {
       "description": "Pointer value `&this_ptr->directory_entries->checksum` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 417,
+      "line": 420,
       "match": "(int)&this_ptr->directory_entries->checksum",
       "severity": "moderate",
       "text": "*(uint *)((int)&this_ptr->directory_entries->checksum + local_14) = 0;",
@@ -902,7 +902,7 @@
     },
     {
       "description": "Pointer value `&this_ptr->directory_entries->timestamp` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 419,
+      "line": 422,
       "match": "(int)&this_ptr->directory_entries->timestamp",
       "severity": "moderate",
       "text": "*(uint *)((int)&this_ptr->directory_entries->timestamp + local_14) =",
@@ -910,7 +910,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 82,
+      "line": 84,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -918,7 +918,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 108,
+      "line": 111,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -926,7 +926,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 149,
+      "line": 152,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -934,7 +934,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 217,
+      "line": 220,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -942,7 +942,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 228,
+      "line": 231,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -950,7 +950,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 239,
+      "line": 242,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -958,7 +958,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 261,
+      "line": 264,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -966,7 +966,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 308,
+      "line": 311,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -974,7 +974,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 358,
+      "line": 361,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -982,7 +982,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 406,
+      "line": 409,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -990,7 +990,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 435,
+      "line": 438,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -998,7 +998,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 453,
+      "line": 456,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -1006,7 +1006,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 469,
+      "line": 472,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -1014,7 +1014,7 @@
     },
     {
       "description": "Watcom loop-unrolled memcpy (constant-count countdown loop with a cast-dword store `*(uint *)dst = *(uint *)src;` and both pointers stepped by +4 \u2014 REP MOVSD lowering with a baked-in dword count). Replace the loop with memcpy(dst, src, count * 4) in a .keep.",
-      "line": 65,
+      "line": 66,
       "match": "for (X = N; ...) { *(uint *)d = *(uint *)s; d/s += 4; }",
       "severity": "moderate",
       "text": "for (iVar6 = 0x80; iVar6 != 0; iVar6 = iVar6 + -1) {",
@@ -1022,15 +1022,15 @@
     },
     {
       "description": "Ghidra CONCAT31 reconstruction (stitches narrow values into a wider one) \u2014 a Watcom wide-value artifact, not real C. Reduce to the proper form (e.g. sign-extend `(longlong)(int)x`, 64-bit math, or a typed field) in a .keep.",
-      "line": 176,
+      "line": 179,
       "match": "CONCAT31",
       "severity": "moderate",
-      "text": "if (CONCAT31(extraout_var,bVar13) != 0) {",
+      "text": "if (CONCAT31(extraout_var,bVar14) != 0) {",
       "type": "concat_reconstruction"
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 130,
+      "line": 133,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
       "text": "*(ulong *)((int)&this_ptr->directory_entries->name + local_2c) = uVar9;",
@@ -1038,7 +1038,7 @@
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 148,
+      "line": 151,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
       "text": "*(int *)((int)&this_ptr->directory_entries->name + local_2c);",
@@ -1046,7 +1046,7 @@
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 158,
+      "line": 161,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
       "text": "*(uint *)((int)&this_ptr->directory_entries->size + local_2c) = local_94;",
@@ -1054,7 +1054,7 @@
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 159,
+      "line": 162,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
       "text": "*(uint *)((int)&this_ptr->directory_entries->offset + local_2c) = local_90;",
@@ -1062,7 +1062,7 @@
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 160,
+      "line": 163,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
       "text": "*(uint *)((int)&this_ptr->directory_entries->checksum + local_2c) = local_88;",
@@ -1070,7 +1070,7 @@
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 163,
+      "line": 166,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
       "text": "*(uint *)((int)&this_ptr->directory_entries->timestamp + local_2c) =",
@@ -1078,7 +1078,7 @@
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 191,
+      "line": 194,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
       "text": "piVar4 = (int *)((int)&this_ptr->directory_entries->name + iVar8);",
@@ -1086,7 +1086,7 @@
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 381,
+      "line": 384,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
       "text": "*(ulong *)((int)&this_ptr->directory_entries->name + local_14) = uVar9;",
@@ -1094,7 +1094,7 @@
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 405,
+      "line": 408,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
       "text": "*(int *)((int)&this_ptr->directory_entries->name + local_14);",
@@ -1102,7 +1102,7 @@
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 415,
+      "line": 418,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
       "text": "*(int *)((int)&this_ptr->directory_entries->size + local_14) = local_38;",
@@ -1110,7 +1110,7 @@
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 416,
+      "line": 419,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
       "text": "*(uint *)((int)&this_ptr->directory_entries->offset + local_14) = local_34;",
@@ -1118,7 +1118,7 @@
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 417,
+      "line": 420,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
       "text": "*(uint *)((int)&this_ptr->directory_entries->checksum + local_14) = 0;",
@@ -1126,7 +1126,7 @@
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 419,
+      "line": 422,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
       "text": "*(uint *)((int)&this_ptr->directory_entries->timestamp + local_14) =",
@@ -1134,7 +1134,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 133,
+      "line": 136,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -1142,7 +1142,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 384,
+      "line": 387,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -1150,7 +1150,7 @@
     },
     {
       "description": "Allocation size hardcodes 0x14 == sizeof(CPodDirectoryEntry). Replace the magic with sizeof(CPodDirectoryEntry) so it stays correct if the struct layout (or a contained pointer) changes size at 64-bit (\u00a717/\u00a718).",
-      "line": 119,
+      "line": 122,
       "match": "(CPodDirectoryEntry*) alloc stride 0x14",
       "severity": "moderate",
       "text": "(CPodDirectoryEntry *)malloc(iVar6 * 0x14)",
@@ -1158,7 +1158,7 @@
     },
     {
       "description": "Allocation size hardcodes 0x14 == sizeof(CPodDirectoryEntry). Replace the magic with sizeof(CPodDirectoryEntry) so it stays correct if the struct layout (or a contained pointer) changes size at 64-bit (\u00a717/\u00a718).",
-      "line": 254,
+      "line": 257,
       "match": "(CPodDirectoryEntry*) alloc stride 0x14",
       "severity": "moderate",
       "text": "(CPodDirectoryEntry *)malloc(iVar6 * 0x14)",
@@ -1166,7 +1166,7 @@
     },
     {
       "description": "Allocation size hardcodes 0x14 == sizeof(CPodDirectoryEntry). Replace the magic with sizeof(CPodDirectoryEntry) so it stays correct if the struct layout (or a contained pointer) changes size at 64-bit (\u00a717/\u00a718).",
-      "line": 321,
+      "line": 324,
       "match": "(CPodDirectoryEntry*) alloc stride 0x14",
       "severity": "moderate",
       "text": "(CPodDirectoryEntry *)malloc(iVar6 * 0x14)",
@@ -1174,7 +1174,7 @@
     },
     {
       "description": "Allocation size hardcodes 0x14 == sizeof(CPodDirectoryEntry). Replace the magic with sizeof(CPodDirectoryEntry) so it stays correct if the struct layout (or a contained pointer) changes size at 64-bit (\u00a717/\u00a718).",
-      "line": 369,
+      "line": 372,
       "match": "(CPodDirectoryEntry*) alloc stride 0x14",
       "severity": "moderate",
       "text": "(CPodDirectoryEntry *)malloc(iVar6 * 0x14)",
@@ -1182,7 +1182,7 @@
     },
     {
       "description": "_qsort element width is the literal 0x14 instead of sizeof(*base). If the elements are pointers or hold one, the sort walks misaligned elements on the 64-bit build.",
-      "line": 198,
+      "line": 201,
       "match": "_qsort",
       "severity": "moderate",
       "text": "_qsort",

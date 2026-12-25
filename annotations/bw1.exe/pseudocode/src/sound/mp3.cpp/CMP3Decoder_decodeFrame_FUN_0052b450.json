@@ -2,14 +2,15 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 925,
-    "complexity_score": 966,
+    "complexity_score": 981,
     "cross_reference_count": 2,
     "function_call_count": 31,
     "global_count": 7,
     "max_suspect_severity": "moderate",
     "pseudocode_lines": 441,
-    "suspect_count": 49,
+    "suspect_count": 50,
     "suspect_types": [
+      "format_string_mismatch",
       "pointer_cast",
       "pointer_truncation",
       "raw_address_constant",
@@ -50,7 +51,7 @@
   "function_calls": [
     {
       "addr": "005030e0",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "core_main.c_displayErrorAndQuit_FUN_005030e0"
     },
     {
@@ -1190,6 +1191,17 @@
       "severity": "moderate",
       "text": "uVar16 = 0x52ba05;",
       "type": "raw_address_constant"
+    },
+    {
+      "actual_args": 0,
+      "description": "Format \"Not enough main data to decode frame %d.\" has 1 specifiers but 0 arguments after it",
+      "expected_args": 1,
+      "format_string": "Not enough main data to decode frame %d.",
+      "function_name": "core_main_c_displayErrorAndQuit_FUN_005030e0",
+      "line_number": 290,
+      "match": "core_main_c_displayErrorAndQuit_FUN_005030e0(\"Not enough main data to decode frame %d.\");",
+      "text": "Format string expects 1 args but got 0",
+      "type": "format_string_mismatch"
     },
     {
       "description": "Watcom loop-unrolled memcpy (countdown for-loop with the `(uint)bool * -N + M` direction idiom \u2014 Watcom's REP MOVSD lowering fingerprint). Replace the whole loop with memcpy(dst, src, count * stride) or a struct assignment in a .keep.",

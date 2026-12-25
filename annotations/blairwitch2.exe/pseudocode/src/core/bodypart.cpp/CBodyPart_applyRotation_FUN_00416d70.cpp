@@ -41,7 +41,7 @@ void __cdecl core_bodypart_cpp_CBodyPart_applyRotation_FUN_00416d70(CBodyPart *t
   double dVar27;
   double dVar28;
   float afStackY_10c4 [933];
-  CVector3f *euler_out;
+  float fStack_224;
   float fStack_220;
   float fStack_21c;
   float fStack_218;
@@ -55,7 +55,8 @@ void __cdecl core_bodypart_cpp_CBodyPart_applyRotation_FUN_00416d70(CBodyPart *t
   CMatrix3x4f CStack_134;
   CMatrix3x3f CStack_104;
   byte local_e0 [32];
-  float local_c0 [5];
+  float local_c0 [2];
+  CVector3f local_b8;
   CVector3f local_ac;
   float local_a0;
   float local_9c [2];
@@ -109,7 +110,7 @@ void __cdecl core_bodypart_cpp_CBodyPart_applyRotation_FUN_00416d70(CBodyPart *t
   dVar26 = round((double)fVar12);
   fStack_220 = 6.008897e-39;
   dVar27 = round((double)fVar13);
-  euler_out = (CVector3f *)0x416e63;
+  fStack_224 = 6.008907e-39;
   dVar28 = round((double)fVar1);
   pCVar14 = local_20;
   iStack_5c = (int)ROUND(dVar22);
@@ -160,12 +161,13 @@ void __cdecl core_bodypart_cpp_CBodyPart_applyRotation_FUN_00416d70(CBodyPart *t
     pCVar18 = (CMatrix3x4f *)((int)pCVar18 + ((uint)bVar21 * -2 + 1) * 4);
     pCVar20 = (CMatrix3x4f *)((int)pCVar20 + ((uint)bVar21 * -2 + 1) * 4);
   }
-  core_xform_cpp_matrixToEulerAnglesZYX_FUN_00592280(&CStack_1f4,euler_out);
-  local_94.x = local_c0[2];
-  *(float *)((int)&local_94 + (uint)bVar21 * -8 + 4) = local_c0[(uint)bVar21 * -2 + 3];
+  core_xform_cpp_matrixToEulerAnglesZYX_FUN_00592280(&CStack_1f4,&local_b8);
+  local_94.x = local_b8.x;
+  *(uint *)((int)&local_94 + (uint)bVar21 * -8 + 4) =
+       *(uint *)((int)&local_b8 + (uint)bVar21 * -8 + 4);
   pCVar15 = local_20;
-  *(float *)((int)&local_94 + (uint)bVar21 * -8 + (uint)bVar21 * -8 + 8) =
-       local_c0[(uint)bVar21 * -2 + (uint)bVar21 * -2 + 4];
+  *(uint *)((int)&local_94 + (uint)bVar21 * -8 + (uint)bVar21 * -8 + 8) =
+       *(uint *)((int)&local_b8 + (uint)bVar21 * -8 + (uint)bVar21 * -8 + 8);
   if ((CVector3f *)euler_angles_00 != &local_94) {
     (euler_angles_00->vec).x = local_94.x;
     (pCVar14->orient).vec.y = local_94.y;
@@ -221,7 +223,7 @@ void __cdecl core_bodypart_cpp_CBodyPart_applyRotation_FUN_00416d70(CBodyPart *t
                 (&CStack_1c4,&g_ZeroVector,euler_angles_01);
       core_xform_cpp_multiplyMatrix3x4_FUN_005916b0
                 (&CStack_1c4,&CStack_194,(CMatrix3x4f *)&stack0xfffffddc);
-      core_xform_cpp_matrixToEulerAngles_FUN_00591de0(&CStack_194,euler_out);
+      core_xform_cpp_matrixToEulerAngles_FUN_00591de0(&CStack_194,(CVector3f *)(local_e0 + 4));
       local_e0._16_4_ = local_e0._4_4_;
       *(uint *)(local_e0 + (uint)bVar21 * -8 + 0x14) =
            *(uint *)(local_e0 + (uint)bVar21 * -8 + 8);

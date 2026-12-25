@@ -186,12 +186,13 @@ LAB_0044c243:
           if ((int)local_9c < 1) {
             g_CurrentFilename = "..\\core\\dcamera.cpp";
             g_CurrentLineNumber = 2548;
-            core_main_c_displayErrorAndQuit_FUN_004e4330("Hell froze loading %s");
+            core_main_c_displayErrorAndQuit_FUN_004e4330("Hell froze loading %s",local_f4);
           }
           if (500000 < local_9c) {
             g_CurrentFilename = "..\\core\\dcamera.cpp";
             g_CurrentLineNumber = 2554;
-            core_main_c_displayErrorAndQuit_FUN_004e4330("%s too big to fit in decompress buffer");
+            core_main_c_displayErrorAndQuit_FUN_004e4330
+                      ("%s too big to fit in decompress buffer",local_f4);
           }
           _fread(g_CHAR_ARRAY_007fa464,local_9c,1,local_14);
           support_codec_cpp_CLZWDecompress_init_FUN_00441350(&g_CLZWDecompressInstance);
@@ -202,7 +203,7 @@ LAB_0044c243:
           if (iVar6 == 0) {
             g_CurrentFilename = "..\\core\\dcamera.cpp";
             g_CurrentLineNumber = 2563;
-            core_main_c_displayErrorAndQuit_FUN_004e4330("Error decompressing %s");
+            core_main_c_displayErrorAndQuit_FUN_004e4330("Error decompressing %s",local_f4);
           }
           local_a4 = 0;
           if (0 < g_ImageBytesPerPixel) {

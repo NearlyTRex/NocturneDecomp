@@ -18,7 +18,7 @@ void __cdecl core_dpart_cpp_CDemonPart_alloc_FUN_004662b0(CDemonPart *this_ptr)
     pCVar1 = (CVector3i *)calloc(this_ptr->vertex_count,0xc);
     this_ptr->vertex_positions = pCVar1;
     if (pCVar1 == (CVector3i *)0x0) {
-      _sprintf(acStack_108,"CDemonPart::alloc - Out of vertex %d memory!");
+      _sprintf(acStack_108,"CDemonPart::alloc - Out of vertex %d memory!",this_ptr->vertex_count);
       g_CurrentLineNumber = 139;
       g_CurrentFilename = "..\\core\\dpart.cpp";
       core_main_c_displayErrorAndQuit_FUN_004e4330(acStack_108);

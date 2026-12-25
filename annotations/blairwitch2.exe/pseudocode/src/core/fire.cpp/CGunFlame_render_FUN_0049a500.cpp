@@ -195,6 +195,6 @@ void __cdecl core_fire_cpp_CGunFlame_render_FUN_0049a500(CGunFlame *this_ptr)
   engine_drender_cpp_CDemonRenderer_renderVertexAlphaDirect_FUN_0046a930
             (g_CDemonRenderer_PTR_0060b280,&SStack_fc);
   engine_drender_cpp_CDemonRenderer_setBlendMode_FUN_0046b8d0(g_CDemonRenderer_PTR_0060b280,0);
-  engine_drender_cpp_pop_FUN_0046b4a0();
+  engine_drender_cpp_CDemonRenderer_matrixPop_FUN_0046b4a0(g_CDemonRenderer_PTR_0060b280);
   return;
 }

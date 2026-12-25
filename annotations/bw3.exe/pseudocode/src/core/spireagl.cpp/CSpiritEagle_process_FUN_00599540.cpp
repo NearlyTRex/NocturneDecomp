@@ -148,7 +148,7 @@ void __cdecl core_spireagl_cpp_CSpiritEagle_process_FUN_00599540(CSpiritEagle *t
                         (&this_ptr->base,&CStack_30,(CPathMap *)0x0,&CStack_78,1.0,0.08726646);
       if (iVar7 < 0) {
         engine_console_cpp_CConsole_printf_FUN_00441ff0
-                  (g_CConsolePtr,"%s gave up chase - I'm confused\n");
+                  (g_CConsolePtr,"%s gave up chase - I'm confused\n",this_ptr);
       }
       else if (iVar7 < 1) goto LAB_005999f5;
       core_motion_cpp_CMotionController_setDesiredState_FUN_004fc0d0
@@ -195,7 +195,7 @@ LAB_0059968b:
     core_motion_cpp_CMotionController_setDesiredStateByName_FUN_004fc160
               (&pCVar11->base,"STAND",1);
     engine_console_cpp_CConsole_printf_FUN_00441ff0
-              (g_CConsolePtr,"%s confused while walking to scriptDest!\n");
+              (g_CConsolePtr,"%s confused while walking to scriptDest!\n",this_ptr);
   }
   (this_ptr->base).model.accumulated_root_motion.z = 0.0;
   (this_ptr->base).model.accumulated_root_motion.y =

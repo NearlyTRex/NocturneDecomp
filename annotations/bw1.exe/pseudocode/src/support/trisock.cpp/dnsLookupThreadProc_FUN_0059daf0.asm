@@ -138,7 +138,7 @@ section .text
     MOV ESI,dword ptr [0x02c8ae60]      ; 0059dc1c | g_PTR_02c8ae60
     PUSH ESI                            ; 0059dc22
     CALL support_trisock.cpp_dnsRequestUnlink_FUN_0059dfc0 ; 0059dc23
-        ;   XREF to: 0059dfc0 (UNCONDITIONAL_CALL)  ; void support_trisock.cpp_dnsRequestUnlink_FUN_0059dfc0(void * request)
+        ;   XREF to: 0059dfc0 (UNCONDITIONAL_CALL)  ; void support_trisock.cpp_dnsRequestUnlink_FUN_0059dfc0(void * request, int unused_flag)
     ADD ESP,0x8                         ; 0059dc28
     MOV EDI,dword ptr [0x02c8ae58]      ; 0059dc2b | g_HANDLE_02c8ae58
         ;   Label: LAB_0059dc2b

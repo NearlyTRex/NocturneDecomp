@@ -9,79 +9,93 @@
 void __cdecl core_mission_cpp_CDemonMission_writeFile_FUN_0051ac40(CDemonMission *this_ptr,_FILE *file_handle)
 
 {
+  int *piVar1;
   float *this_ptr_00;
-  CDemonActor *pCVar1;
   CDemonActor *pCVar2;
-  float *pfVar3;
-  int iVar4;
+  CDemonActor *pCVar3;
+  char *pcVar4;
+  char (*pacVar5) [256];
+  float *pfVar6;
+  int iVar7;
+  int iVar8;
   
   this_ptr->mission_version_num = 7;
   _fprintf(file_handle,"// mission version, actor version\n");
-  _fprintf(file_handle,"%d,%d\n");
+  _fprintf(file_handle,"%d,%d\n",this_ptr->mission_version_num,4);
   _fprintf(file_handle,"// Root name of mission\n");
-  _fprintf(file_handle,"%s\n");
+  _fprintf(file_handle,"%s\n",this_ptr->mission_name);
   _fprintf(file_handle,"// setList\n");
-  iVar4 = 0;
-  _fprintf(file_handle,"%d\n");
+  iVar7 = 0;
+  _fprintf(file_handle,"%d\n",this_ptr->num_sets);
   if (0 < this_ptr->num_sets) {
+    pacVar5 = this_ptr->set_names;
     do {
-      iVar4 = iVar4 + 1;
-      _fprintf(file_handle,"%s\n");
-    } while (iVar4 < this_ptr->num_sets);
+      iVar7 = iVar7 + 1;
+      _fprintf(file_handle,"%s\n",pacVar5);
+      pacVar5 = pacVar5 + 1;
+    } while (iVar7 < this_ptr->num_sets);
   }
   _fprintf(file_handle,"// actorTypeList\n");
-  _fprintf(file_handle,"%d\n");
+  _fprintf(file_handle,"%d\n",g_NumActorClassTypes);
   core_actor_cpp_syncActorTypeIDs_FUN_0040c630();
-  iVar4 = 0;
+  iVar7 = 0;
   if (0 < g_NumActorClassTypes) {
+    iVar8 = 0;
     do {
-      iVar4 = iVar4 + 1;
-      _fprintf(file_handle,"%s %d\n");
-    } while (iVar4 < g_NumActorClassTypes);
+      piVar1 = (int *)((int)g_ActorClassRegistrations + iVar8);
+      iVar8 = iVar8 + 4;
+      iVar7 = iVar7 + 1;
+      _fprintf(file_handle,"%s %d\n",*piVar1,*(uint *)(*piVar1 + 0x34));
+    } while (iVar7 < g_NumActorClassTypes);
   }
   _fprintf(file_handle,"// actor count\n");
-  core_mission_cpp_CDemonMission_countActors_FUN_0051b280(this_ptr);
-  _fprintf(file_handle,"%d\n");
+  iVar7 = core_mission_cpp_CDemonMission_countActors_FUN_0051b280(this_ptr);
+  _fprintf(file_handle,"%d\n",iVar7);
+  iVar7 = 0;
   _fprintf(file_handle,"// inventory actor count\n");
-  for (pCVar1 = this_ptr->first_actor; pCVar1 != (CDemonActor *)0x0; pCVar1 = pCVar1->next_actor) {
-    core_actor_cpp_castToClassHash_FUN_0040c600(pCVar1,g_CHeroClassInfo.name_hash);
+  for (pCVar2 = this_ptr->first_actor; pCVar2 != (CDemonActor *)0x0; pCVar2 = pCVar2->next_actor) {
+    pCVar3 = (CHero *)core_actor_cpp_castToClassHash_FUN_0040c600(pCVar2,g_CHeroClassInfo.name_hash);
+    if (pCVar3 != (CDemonActor *)0x0) {
+      iVar7 = iVar7 + pCVar3[0x179].runtime_state;
+    }
   }
-  _fprintf(file_handle,"%d\n");
+  _fprintf(file_handle,"%d\n",iVar7);
   _fprintf(file_handle,"// actor name list\n");
-  pCVar1 = this_ptr->first_actor;
+  pCVar2 = this_ptr->first_actor;
   this_ptr->actor_lookup_count = 0;
-  for (; pCVar1 != (CDemonActor *)0x0; pCVar1 = pCVar1->next_actor) {
-    core_actor_cpp_CDemonActor_getActorClassName_FUN_00408830(pCVar1);
-    _fprintf(file_handle,"%s \"%s\"\n");
+  for (; pCVar2 != (CDemonActor *)0x0; pCVar2 = pCVar2->next_actor) {
+    pCVar3 = pCVar2;
+    pcVar4 = core_actor_cpp_CDemonActor_getActorClassName_FUN_00408830(pCVar2);
+    _fprintf(file_handle,"%s \"%s\"\n",pcVar4,pCVar3);
     if (5999 < this_ptr->actor_lookup_count) {
       g_CurrentFilename = "..\\core\\mission.cpp";
       g_CurrentLineNumber = 496;
       core_main_c_displayErrorAndQuit_FUN_005030e0("Too many actors");
     }
-    this_ptr->actor_lookup_table[this_ptr->actor_lookup_count] = pCVar1;
+    this_ptr->actor_lookup_table[this_ptr->actor_lookup_count] = pCVar2;
     this_ptr->actor_lookup_count = this_ptr->actor_lookup_count + 1;
   }
-  for (pCVar1 = this_ptr->first_actor; pCVar1 != (CDemonActor *)0x0; pCVar1 = pCVar1->next_actor) {
-    pCVar2 = (CHero *)core_actor_cpp_castToClassHash_FUN_0040c600(pCVar1,g_CHeroClassInfo.name_hash);
-    if (pCVar2 != (CDemonActor *)0x0) {
-      this_ptr_00 = &pCVar2[0x179].orient_matrix.m[1].z;
-      pfVar3 = this_ptr_00;
-      for (iVar4 = 0; iVar4 < pCVar2[0x179].runtime_state; iVar4 = iVar4 + 1) {
+  for (pCVar2 = this_ptr->first_actor; pCVar2 != (CDemonActor *)0x0; pCVar2 = pCVar2->next_actor) {
+    pCVar3 = (CHero *)core_actor_cpp_castToClassHash_FUN_0040c600(pCVar2,g_CHeroClassInfo.name_hash);
+    if (pCVar3 != (CDemonActor *)0x0) {
+      this_ptr_00 = &pCVar3[0x179].orient_matrix.m[1].z;
+      pfVar6 = this_ptr_00;
+      for (iVar7 = 0; iVar7 < pCVar3[0x179].runtime_state; iVar7 = iVar7 + 1) {
         if (5999 < this_ptr->actor_lookup_count) {
           g_CurrentFilename = "..\\core\\mission.cpp";
           g_CurrentLineNumber = 507;
           core_main_c_displayErrorAndQuit_FUN_005030e0("Too many actors");
         }
-        this_ptr->actor_lookup_table[this_ptr->actor_lookup_count] = (CDemonActor *)pfVar3[5];
-        pfVar3 = pfVar3 + 1;
+        this_ptr->actor_lookup_table[this_ptr->actor_lookup_count] = (CDemonActor *)pfVar6[5];
+        pfVar6 = pfVar6 + 1;
         this_ptr->actor_lookup_count = this_ptr->actor_lookup_count + 1;
       }
       core_inv_cpp_CInventory_saveItems_FUN_004f9750((CInventory *)this_ptr_00,file_handle);
     }
   }
   _fprintf(file_handle,"// actor data list\n");
-  for (pCVar1 = this_ptr->first_actor; pCVar1 != (CDemonActor *)0x0; pCVar1 = pCVar1->next_actor) {
-    core_actor_cpp_CDemonActor_save_FUN_0040adb0(pCVar1,file_handle);
+  for (pCVar2 = this_ptr->first_actor; pCVar2 != (CDemonActor *)0x0; pCVar2 = pCVar2->next_actor) {
+    core_actor_cpp_CDemonActor_save_FUN_0040adb0(pCVar2,file_handle);
   }
   core_gore_cpp_CGore_save_FUN_004e6730(g_CGorePtr,file_handle);
   this_ptr->actor_lookup_count = 0;

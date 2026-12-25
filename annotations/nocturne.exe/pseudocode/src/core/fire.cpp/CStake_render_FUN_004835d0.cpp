@@ -27,7 +27,7 @@ void __cdecl core_fire_cpp_CStake_render_FUN_004835d0(CStake *this_ptr)
   local_24.max.x = (pCVar1->bounds).max.x;
   local_24.max.y = (pCVar1->bounds).max.y;
   local_24.max.z = (pCVar1->bounds).max.z;
-  iVar2 = core_box_cpp_CBoundingBox3D_isVisible_FUN_0041ceb0(&local_24);
+  iVar2 = core_box_cpp_CBoundingBox3D_isVisible_FUN_0041ceb0(&local_24,0);
   if (iVar2 != 0) {
     core_set_cpp_CDemonSet_setLightingParameters_FUN_0050adc0
               (g_CDemonSetPtr,&(this_ptr->physics_box).position,(UOrientationVector *)orientation,

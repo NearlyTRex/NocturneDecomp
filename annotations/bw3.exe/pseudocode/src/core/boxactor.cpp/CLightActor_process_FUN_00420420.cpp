@@ -21,18 +21,19 @@ void __cdecl core_boxactor_cpp_CLightActor_process_FUN_00420420(CLightActor *thi
   byte bVar10;
   double dVar11;
   float in_stack_00000010;
-  float afStackY_1038 [965];
+  uint auStackY_1038 [965];
   int filter_pos_x;
   int filter_pos_y;
-  CVector3f *in_stack_fffffef0;
+  CMatrix3x4f CStack_110;
   CMatrix3x4f CStack_e0;
   CMatrix3x4f CStack_b0;
   CMatrix3x4f CStack_80;
   CVector3f CStack_50;
   CVector3f CStack_44;
   CVector3f CStack_38;
-  float fStack_2c;
-  float afStack_28 [5];
+  CVector3f CStack_2c;
+  float fStack_20;
+  float fStack_1c;
   float fStack_14;
   
   bVar10 = 0;
@@ -77,11 +78,10 @@ void __cdecl core_boxactor_cpp_CLightActor_process_FUN_00420420(CLightActor *thi
       (this_ptr->light).base.base.position.f.z = CStack_50.z;
     }
     core_xform_cpp_buildMatrixFromEulerAndPositionDirect_FUN_00583940
-              ((CMatrix3x4f *)&stack0xfffffef0,&g_ZeroVector,&(this_ptr->light_orient).vec);
+              (&CStack_110,&g_ZeroVector,&(this_ptr->light_orient).vec);
     core_xform_cpp_buildMatrixFromEulerAndPositionDirect_FUN_00583940
               (&CStack_e0,&g_ZeroVector,&(this_ptr->base).base.orient.vec);
-    core_xform_cpp_multiplyMatrix3x4_FUN_005833e0
-              ((CMatrix3x4f *)&stack0xfffffef0,&CStack_e0,&CStack_80);
+    core_xform_cpp_multiplyMatrix3x4_FUN_005833e0(&CStack_110,&CStack_e0,&CStack_80);
     pCVar8 = &CStack_80;
     pCVar9 = &CStack_b0;
     for (iVar5 = 0xc; iVar5 != 0; iVar5 = iVar5 + -1) {
@@ -89,25 +89,26 @@ void __cdecl core_boxactor_cpp_CLightActor_process_FUN_00420420(CLightActor *thi
       pCVar8 = (CMatrix3x4f *)((int)pCVar8 + ((uint)bVar10 * -2 + 1) * 4);
       pCVar9 = (CMatrix3x4f *)((int)pCVar9 + ((uint)bVar10 * -2 + 1) * 4);
     }
-    core_xform_cpp_matrixToEulerAngles_FUN_00583b10(&CStack_b0,in_stack_fffffef0);
-    CStack_44.x = fStack_2c;
-    *(float *)((int)&CStack_44 + (uint)bVar10 * -8 + 4) = afStack_28[(uint)bVar10 * -2];
-    *(float *)((int)&CStack_44 + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8) =
-         afStack_28[(uint)bVar10 * -2 + (uint)bVar10 * -2 + 1];
+    core_xform_cpp_matrixToEulerAngles_FUN_00583b10(&CStack_b0,&CStack_2c);
+    CStack_44.x = CStack_2c.x;
+    *(uint *)((int)&CStack_44 + (uint)bVar10 * -8 + 4) =
+         *(uint *)((int)&CStack_2c + (uint)bVar10 * -8 + 4);
+    *(uint *)((int)&CStack_44 + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8) =
+         *(uint *)((int)&CStack_2c + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8);
     core_dirmat_cpp_CMatrix3x3f_buildRotationMatrix_FUN_0045b550
               (&(this_ptr->light).base.base.rotation_matrix,&CStack_44);
     if (this_ptr->light_actor_type == LIGHT_TYPE_LANTERN) {
       (this_ptr->light).base.max_distance = 0.0;
       core_dlight_cpp_CDemonLight_setVolumetricIntensity_FUN_0045fab0(&this_ptr->light,0.0);
       core_set_cpp_CDemonSet_addDynamicLight_FUN_00537270(g_CDemonSetPtr,&this_ptr->light);
-      afStack_28[2] = core_actor_cpp_getRandomFloatFromRange_FUN_0040ce40(-0.25,0.25);
-      afStack_28[3] = core_actor_cpp_getRandomFloatFromRange_FUN_0040ce40(-0.25,0.25);
+      fStack_20 = core_actor_cpp_getRandomFloatFromRange_FUN_0040ce40(-0.25,0.25);
+      fStack_1c = core_actor_cpp_getRandomFloatFromRange_FUN_0040ce40(-0.25,0.25);
       fVar4 = core_actor_cpp_getRandomFloatFromRange_FUN_0040ce40(-0.25,0.25);
       pCVar7 = &this_ptr->globe;
       CStack_50.x = CStack_50.x + fVar4;
-      fStack_14 = afStack_28[3];
-      CStack_50.y = CStack_50.y + afStack_28[3];
-      CStack_50.z = CStack_50.z + afStack_28[2];
+      fStack_14 = fStack_1c;
+      CStack_50.y = CStack_50.y + fStack_1c;
+      CStack_50.z = CStack_50.z + fStack_20;
       core_dglobe_cpp_CDemonGlobe_setPosition_FUN_0045aae0(pCVar7,&CStack_50);
       fVar4 = core_actor_cpp_getRandomFloatFromRange_FUN_0040ce40(60000.0,65000.0);
       dVar11 = round((double)fVar4);

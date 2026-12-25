@@ -29,7 +29,7 @@ void __cdecl core_fldnotes_cpp_CFieldNotes_loadState_FUN_004ac900(CFieldNotes *t
   int local_3c;
   int local_38;
   int local_34;
-  char local_30;
+  char local_30 [4];
   int *local_2c;
   int *local_28;
   int local_24;
@@ -43,11 +43,11 @@ void __cdecl core_fldnotes_cpp_CFieldNotes_loadState_FUN_004ac900(CFieldNotes *t
   local_4c = 0;
   _fscanf(file,"%*[^\n]\n");
   _fscanf(file,"%*[^\n]\n");
-  _fscanf(file,"%d\n");
+  _fscanf(file,"%d\n",&local_4c);
   if ((local_4c < 1) || (2 < local_4c)) {
     g_CurrentFilename = "..\\core\\fldnotes.cpp";
     g_CurrentLineNumber = 2990;
-    core_main_c_displayErrorAndQuit_FUN_004e4330("Invalid field notes file version: %d, latest this .exe supports is %d");
+    core_main_c_displayErrorAndQuit_FUN_004e4330("Invalid field notes file version: %d, latest this .exe supports is %d",local_4c,2);
   }
   puVar5 = &DAT_005fe4b8;
   pcVar4 = local_34c;
@@ -57,13 +57,13 @@ void __cdecl core_fldnotes_cpp_CFieldNotes_loadState_FUN_004ac900(CFieldNotes *t
     pcVar4 = pcVar4 + ((uint)bVar9 * -2 + 1) * 4;
   }
   _fscanf(file,"%*[^\n]\n");
-  _fscanf(file," \"%[^\"]");
+  _fscanf(file," \"%[^\"]",local_34c);
   _fscanf(file,"\"\n");
   if (local_34c[0] != '\0') {
     core_fldnotes_cpp_CFieldNotes_loadFile_FUN_004aa810(this_ptr,local_34c,(char *)0x0);
     local_48 = 0;
     _fscanf(file,"%*[^\n]\n");
-    _fscanf(file,"%d\n");
+    _fscanf(file,"%d\n",&local_48);
     local_20 = 0;
     if (0 < local_48) {
       do {
@@ -75,7 +75,7 @@ void __cdecl core_fldnotes_cpp_CFieldNotes_loadState_FUN_004ac900(CFieldNotes *t
           pcVar4 = pcVar4 + ((uint)bVar9 * -2 + 1) * 4;
           pcVar8 = pcVar8 + ((uint)bVar9 * -2 + 1) * 4;
         }
-        _fscanf(file,"\"%[^\"]\", %d\n");
+        _fscanf(file,"\"%[^\"]\", %d\n",local_24c,&local_44);
         local_1c = local_24c;
         local_2c = (int *)0x0;
         if (0 < g_INT_01d0d210) {
@@ -121,7 +121,7 @@ LAB_004acb0b:
     else {
       local_40 = 0;
       _fscanf(file,"%*[^\n]\n");
-      _fscanf(file,"%d\n");
+      _fscanf(file,"%d\n",&local_40);
       local_24 = 0;
       if (0 < local_40) {
         do {
@@ -134,7 +134,7 @@ LAB_004acb0b:
           }
           _fscanf(file,"%*[^\n]\n");
           iVar2 = 0;
-          _fscanf(file," %[^,], %d, %d\n");
+          _fscanf(file," %[^,], %d, %d\n",local_14c,&local_3c,&local_38);
           local_18 = local_14c;
           local_28 = (int *)0x0;
           if (0 < g_INT_01d0d210) {
@@ -156,19 +156,22 @@ LAB_004acc7a:
           if (pSVar1 == (SNotesEntry *)0x0) {
             g_CurrentLineNumber = 3044;
             g_CurrentFilename = "..\\core\\fldnotes.cpp";
-            core_main_c_displayErrorAndQuit_FUN_004e4330("CFieldNotes::loadState - No such map '%s'");
+            core_main_c_displayErrorAndQuit_FUN_004e4330
+                      ("CFieldNotes::loadState - No such map '%s'",local_14c);
           }
           if ((pSVar1->kind != 6) || (pSVar1->map_index < 0)) {
             g_CurrentFilename = "..\\core\\fldnotes.cpp";
             g_CurrentLineNumber = 3047;
-            core_main_c_displayErrorAndQuit_FUN_004e4330("CFieldNotes::loadState - Entry '%s' is not an enabled map");
+            core_main_c_displayErrorAndQuit_FUN_004e4330
+                      ("CFieldNotes::loadState - Entry '%s' is not an enabled map",local_14c);
           }
           iVar2 = pSVar1->map_index;
           if ((local_3c != SNotesMap_ARRAY_01d0e370[iVar2].reveal_mask.width) ||
              (local_38 != SNotesMap_ARRAY_01d0e370[iVar2].reveal_mask.height)) {
             g_CurrentFilename = "..\\core\\fldnotes.cpp";
             g_CurrentLineNumber = 3052;
-            core_main_c_displayErrorAndQuit_FUN_004e4330("CFieldNotes::loadState - Map '%s' has changed size");
+            core_main_c_displayErrorAndQuit_FUN_004e4330
+                      ("CFieldNotes::loadState - Map '%s' has changed size",local_14c);
           }
           _fscanf(file,"%*[^\n]\n");
           local_14 = 0;
@@ -180,8 +183,8 @@ LAB_004acc7a:
               pcVar4 = SNotesMap_ARRAY_01d0e370[iVar2].reveal_mask.opa + local_14 * iVar3;
               if (0 < iVar3) {
                 do {
-                  _fscanf(file,"%2X");
-                  *pcVar4 = local_30;
+                  _fscanf(file,"%2X",local_30);
+                  *pcVar4 = local_30[0];
                   iVar7 = iVar7 + 1;
                   pcVar4 = pcVar4 + 1;
                 } while (iVar7 < SNotesMap_ARRAY_01d0e370[iVar2].reveal_mask.width);
@@ -193,10 +196,10 @@ LAB_004acc7a:
           iVar3 = 0;
           local_34 = 0;
           _fscanf(file,"%*[^\n]\n");
-          _fscanf(file,"%d\n");
+          _fscanf(file,"%d\n",&local_34);
           if (0 < local_34) {
             do {
-              _fscanf(file,"%s\n");
+              _fscanf(file,"%s\n",acStack_44c);
               core_fldnotes_cpp_SNotesMap_showAnnotation_FUN_004aa1a0
                         (SNotesMap_ARRAY_01d0e370 + iVar2,acStack_44c);
               iVar3 = iVar3 + 1;

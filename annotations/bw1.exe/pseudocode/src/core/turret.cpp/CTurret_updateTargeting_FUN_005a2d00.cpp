@@ -60,8 +60,8 @@ void __cdecl core_turret_cpp_CTurret_updateTargeting_FUN_005a2d00(CTurret *this_
   bVar6 = 0;
   pCVar1 = this_ptr->guard_zone_box_trigger;
   if (pCVar1 == (CDemonActor *)0x0) {
-    engine_console_cpp_CConsole_printf_FUN_00445430(g_CConsolePtr,"%s has no guard trigger!\n")
-    ;
+    engine_console_cpp_CConsole_printf_FUN_00445430
+              (g_CConsolePtr,"%s has no guard trigger!\n",this_ptr);
     return;
   }
   (*((pCVar1->vtable)._ub)->getBoundingBox)(pCVar1,&local_130);

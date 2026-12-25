@@ -203,7 +203,7 @@
   "function_calls": [
     {
       "addr": "005030e0",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "core_main.c_displayErrorAndQuit_FUN_005030e0"
     }
   ],
@@ -239,6 +239,126 @@
       "value": null
     }
   ],
+  "param_estimates": {
+    "call_site_count": 38,
+    "call_sites": [
+      {
+        "call_addr": "004a4a97",
+        "call_type": "direct",
+        "caller": "core_event.cpp_CEventList_executeCommand_FUN_004a1d00",
+        "estimated_params": 0,
+        "instructions_analyzed": 3,
+        "method": "push_count",
+        "reg_params": [],
+        "stack_bytes": 0,
+        "stack_params": 0
+      },
+      {
+        "call_addr": "004d91e1",
+        "call_type": "direct",
+        "caller": "core_game.cpp_CGame_rollCredits_FUN_004d8e50",
+        "estimated_params": 0,
+        "instructions_analyzed": 3,
+        "method": "push_count",
+        "reg_params": [],
+        "stack_bytes": 0,
+        "stack_params": 0
+      },
+      {
+        "call_addr": "0054abe5",
+        "call_type": "direct",
+        "caller": "core_script.cpp_CScript_startDialogLine_FUN_0054aa60",
+        "estimated_params": 0,
+        "instructions_analyzed": 3,
+        "method": "push_count",
+        "reg_params": [],
+        "stack_bytes": 0,
+        "stack_params": 0
+      },
+      {
+        "call_addr": "0057cd02",
+        "call_type": "direct",
+        "caller": "core_sound.cpp_CSound_init_FUN_0057cc00",
+        "estimated_params": 0,
+        "instructions_analyzed": 3,
+        "method": "push_count",
+        "reg_params": [],
+        "stack_bytes": 0,
+        "stack_params": 0
+      },
+      {
+        "call_addr": "004aa5b4",
+        "call_type": "direct",
+        "caller": "core_event.cpp_CEventList_restartSfxEntries_FUN_004aa550",
+        "estimated_params": 0,
+        "instructions_analyzed": 4,
+        "method": "push_count",
+        "reg_params": [],
+        "stack_bytes": 0,
+        "stack_params": 0
+      },
+      {
+        "call_addr": "0057d171",
+        "call_type": "direct",
+        "caller": "core_sound.cpp_CSound_process_FUN_0057ce10",
+        "estimated_params": 0,
+        "instructions_analyzed": 4,
+        "method": "push_count",
+        "reg_params": [],
+        "stack_bytes": 0,
+        "stack_params": 0
+      },
+      {
+        "call_addr": "0057d40c",
+        "call_type": "direct",
+        "caller": "core_sound.cpp_CSound_process_FUN_0057ce10",
+        "estimated_params": 0,
+        "instructions_analyzed": 4,
+        "method": "push_count",
+        "reg_params": [],
+        "stack_bytes": 0,
+        "stack_params": 0
+      },
+      {
+        "call_addr": "0057d5dd",
+        "call_type": "direct",
+        "caller": "core_sound.cpp_CSound_process_FUN_0057ce10",
+        "estimated_params": 0,
+        "instructions_analyzed": 3,
+        "method": "push_count",
+        "reg_params": [],
+        "stack_bytes": 0,
+        "stack_params": 0
+      },
+      {
+        "call_addr": "0057d616",
+        "call_type": "direct",
+        "caller": "core_sound.cpp_CSound_process_FUN_0057ce10",
+        "estimated_params": 0,
+        "instructions_analyzed": 3,
+        "method": "push_count",
+        "reg_params": [],
+        "stack_bytes": 0,
+        "stack_params": 0
+      },
+      {
+        "call_addr": "0057d7c2",
+        "call_type": "direct",
+        "caller": "core_sound.cpp_CSound_configure_FUN_0057d6a0",
+        "estimated_params": 0,
+        "instructions_analyzed": 2,
+        "method": "push_count",
+        "reg_params": [],
+        "stack_bytes": 0,
+        "stack_params": 0
+      }
+    ],
+    "confidence": "high",
+    "declared_params": 0,
+    "declared_stack_bytes": 0,
+    "estimated_params": 0,
+    "matches_declared": true
+  },
   "pcode_summary": {
     "avg_pcode_per_instr": 3.3333333333333335,
     "instruction_count": 18,

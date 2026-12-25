@@ -276,7 +276,7 @@ LAB_00596f96:
             if (EVar2 != WALK_STATE_NO_PATH) goto LAB_00596f96;
             core_motion_cpp_CMotionController_setDesiredState_FUN_004fc0d0(&pCStack_1c->base,0,1);
             engine_console_cpp_CConsole_printf_FUN_00441ff0
-                      (g_CConsolePtr,"%s confused while walking to scriptDest!\n");
+                      (g_CConsolePtr,"%s confused while walking to scriptDest!\n",this_ptr);
           }
           pCStack_18->z = 0.0;
           pCStack_18->y = pCStack_18->z;
@@ -422,7 +422,7 @@ LAB_00596f96:
                                  pCVar12,fVar13,max_distance);
               if (iVar4 < 0) {
                 engine_console_cpp_CConsole_printf_FUN_00441ff0
-                          (g_CConsolePtr,"%s gave up chase - I'm confused\n");
+                          (g_CConsolePtr,"%s gave up chase - I'm confused\n",this_ptr);
                 core_motion_cpp_CMotionController_setDesiredState_FUN_004fc0d0
                           (&pCStack_1c->base,0,1);
               }

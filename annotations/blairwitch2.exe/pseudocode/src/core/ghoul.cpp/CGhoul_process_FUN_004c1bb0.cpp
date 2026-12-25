@@ -1208,7 +1208,7 @@ LAB_004c1d09:
     iVar7 = core_sound_cpp_CSound_isSoundPlaying_FUN_0055af70
                       (g_CSound_PTR_0061c068,this_ptr->sfx_handle);
     if (iVar7 == 0) {
-      _sprintf(&stack0xfffffb24,"ghoul-walk-?.wav *%f");
+      _sprintf(&stack0xfffffb24,"ghoul-walk-?.wav *%f",(double)(this_ptr->base).speed);
       uVar14 = (*((this_ptr->base).base.base.vtable._ub)->playAmbientSound)
                          ((CDemonActor *)this_ptr,&stack0xfffffb24);
       this_ptr->sfx_handle = uVar14;

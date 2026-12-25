@@ -37,7 +37,7 @@ CKeyFramedModelInstance * __cdecl core_inv_cpp_getItemModel_FUN_004d9d20(CDemonA
     }
     g_CurrentFilename = "..\\core\\inv.cpp";
     g_CurrentLineNumber = 175;
-    core_main_c_displayErrorAndQuit_FUN_004e4330("getModel - Can't classify : %s");
+    core_main_c_displayErrorAndQuit_FUN_004e4330("getModel - Can't classify : %s",actor_ptr);
     return (CKeyFramedModelInstance *)0x0;
   }
   pCVar2 = (CBoxActor *)core_actor_cpp_castToClassHash_FUN_0040c840(actor_ptr,g_CBoxActorClassInfo.name_hash);

@@ -864,7 +864,7 @@ LAB_0058bb92:
     if (EVar3 != WALK_STATE_NO_PATH) goto LAB_0058be7b;
     core_motion_cpp_CMotionController_setDesiredState_FUN_00503620(&pCVar1->base,0,1);
     engine_console_cpp_CConsole_printf_FUN_00436710
-              (g_CConsolePtr,"%s confused while walking to scriptDest!\n");
+              (g_CConsolePtr,"%s confused while walking to scriptDest!\n",this_ptr);
   }
 LAB_0058bb9a:
   (this_ptr->base).base.model.accumulated_root_motion.z = 0.0;

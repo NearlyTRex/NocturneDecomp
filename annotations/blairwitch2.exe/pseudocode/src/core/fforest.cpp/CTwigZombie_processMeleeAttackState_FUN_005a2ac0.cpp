@@ -2,13 +2,13 @@
 // Address: 005a2ac0
 // Address Range: [[005a2ac0, 005a2db8]]
 // Convention: __cdecl
-// Signature: void __cdecl core_fforest_cpp_CTwigZombie_processMeleeAttackState_FUN_005a2ac0(CTwigZombie *this_ptr)
+// Signature: void __cdecl core_fforest_cpp_CTwigZombie_processMeleeAttackState_FUN_005a2ac0(CTwigZombie *this_ptr,float delta_time)
 
 #include "nocturne.h"
 
 /* WARNING: Type propagation algorithm not settling */
 
-void __cdecl core_fforest_cpp_CTwigZombie_processMeleeAttackState_FUN_005a2ac0(CTwigZombie *this_ptr)
+void __cdecl core_fforest_cpp_CTwigZombie_processMeleeAttackState_FUN_005a2ac0(CTwigZombie *this_ptr,float delta_time)
 
 {
   CDeformableModelInstance *this_ptr_00;

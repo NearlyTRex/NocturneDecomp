@@ -14,6 +14,7 @@ int __cdecl core_bugs_cpp_CBugs_renderOpaque_FUN_004215f0(CBugs *this_ptr)
   CBoundingBox3D *pCVar2;
   CBoundingBox3D *pCVar3;
   byte bVar4;
+  int in_stack_00000008;
   float afStackY_1028 [1000];
   int skip_shadow_test;
   CBoundingBox3D CStack_70;
@@ -75,11 +76,11 @@ int __cdecl core_bugs_cpp_CBugs_renderOpaque_FUN_004215f0(CBugs *this_ptr)
                       (g_CDemonRenderer_PTR_005f2afc,0xffff);
             core_dmodel_cpp_CKeyFramedModelInstance_prepareForRendering_FUN_00462540
                       (pCStack_18 + pSStack_10->model_index,0.0,0x2e7);
-            engine_drender_cpp_pop_FUN_0046d080();
-            pCStack_c = (CVector3f *)&pCStack_c[5].y;
+            engine_drender_cpp_CDemonRenderer_matrixPop_FUN_0046d080(g_CDemonRenderer_PTR_005f2afc);
+            pCStack_8 = pCStack_8 + 4;
             iVar1 = iVar1 + 1;
             translation = (CVector3f *)&translation[5].y;
-          } while (iVar1 < this_ptr->count);
+          } while (iVar1 < *(int *)(in_stack_00000008 + 0xd058));
         }
         core_set_cpp_CDemonSet_cacheMirrorLighting_FUN_0053b130(g_CDemonSetPtr,(CVector3f *)0x0);
       }

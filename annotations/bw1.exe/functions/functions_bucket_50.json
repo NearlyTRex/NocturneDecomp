@@ -15611,6 +15611,7 @@
     "importable":true,
     "name":"cockpit_drawsurf.cpp_CDrawSurface_drawTextCenteredPrintf_FUN_00480950",
     "ret":"void",
+    "variadic":true,
     "vars":{
       "params":[
         {
@@ -15693,6 +15694,7 @@
     "importable":true,
     "name":"cockpit_drawsurf.cpp_CDrawSurface_drawTextCenteredFullWidthPrintf_FUN_00480e50",
     "ret":"void",
+    "variadic":true,
     "vars":{
       "params":[
         {
@@ -62089,7 +62091,7 @@
         "start":"005b5dd0"
       }
     ],
-    "conv":"__cdecl",
+    "conv":"__stack_esi",
     "importable":true,
     "name":"core_xform.cpp_matrixToEulerAnglesZYX_FUN_005b5dd0",
     "ret":"CVector3f*",
@@ -62500,13 +62502,12 @@
         {
           "name":"euler_out",
           "storage":{
-            "offset":8,
+            "reg":"ESI",
             "size":4,
-            "stack":true,
             "varnodes":[
               {
-                "addr":"Stack[0x8]",
-                "offset":8,
+                "addr":"register:00000018",
+                "offset":24,
                 "size":4
               }
             ]

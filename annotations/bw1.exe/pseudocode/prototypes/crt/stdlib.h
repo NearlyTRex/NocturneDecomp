@@ -28,3 +28,7 @@ char * __cdecl _fullpath(char *buffer,char *path,SIZE_T buffer_size);
 // Original: crt_stdlib.c_atoi_FUN_005c30e0
 // Address: 005c30e0
 int __cdecl atoi(char *string_ptr);
+
+// Original: crt_stdlib.c_charToDigit_FUN_005c63e8
+// Address: 005c63e8
+int __cdecl charToDigit(char ch);

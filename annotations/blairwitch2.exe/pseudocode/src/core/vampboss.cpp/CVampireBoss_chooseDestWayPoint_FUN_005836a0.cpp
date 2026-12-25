@@ -31,7 +31,7 @@ void __cdecl core_vampboss_cpp_CVampireBoss_chooseDestWayPoint_FUN_005836a0(CVam
     if (pCVar10->way_point_0 == (CDemonActor *)0x0) {
       g_CurrentFilename = "..\\core\\vampboss.cpp";
       g_CurrentLineNumber = 1064;
-      core_main_c_displayErrorAndQuit_FUN_004e4500("CVampireBoss::chooseDestWayPoint - wayPoint[%d] == NULL");
+      core_main_c_displayErrorAndQuit_FUN_004e4500("CVampireBoss::chooseDestWayPoint - wayPoint[%d] == NULL",iVar9);
     }
     pCVar1 = g_CHero_PTR_ARRAY_01cedee4[g_INT_01cedef4];
     pCVar2 = pCVar10->way_point_0;

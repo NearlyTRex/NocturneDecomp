@@ -9,27 +9,28 @@
 void __cdecl shape_edittool_cpp_CEditorTools_createModalWindow_FUN_00471b50(CEditorTools *this_ptr,int left,int top,int right,int bottom,char *text_content,uint window_flags)
 
 {
-  int *piVar1;
   CBitFont *this_ptr_00;
+  int iVar1;
   int iVar2;
-  int iVar3;
-  int iVar4;
-  int iVar5;
-  int iVar6;
-  uint uVar7;
-  void *pvVar8;
-  uint uVar9;
-  char *pcVar10;
-  char *pcVar11;
-  uint *puVar12;
-  int iVar13;
-  uint *puVar14;
-  uint *puVar15;
-  byte bVar16;
-  int in_stack_ffffed18;
+  uint uVar3;
+  void *pvVar4;
+  uint uVar5;
+  int *piVar6;
+  char *pcVar7;
+  uint *puVar8;
+  int iVar9;
+  uint *puVar10;
+  uint *puVar11;
+  byte bVar12;
+  uint local_12e8 [1200];
   int local_28;
+  int local_24;
+  int local_20;
+  int *local_1c;
+  int local_18;
+  uint local_14;
   
-  bVar16 = 0;
+  bVar12 = 0;
   if (g_CBitFont_PTR_01bcd070 == (CBitFont *)0x0) {
     g_CurrentFilename = "..\\shape\\edittool.cpp";
     g_CurrentLineNumber = 139;
@@ -43,15 +44,16 @@ void __cdecl shape_edittool_cpp_CEditorTools_createModalWindow_FUN_00471b50(CEdi
     g_CurrentLineNumber = 1652;
     core_main_c_displayErrorAndQuit_FUN_004c8440("Can't open another window!");
   }
-  iVar2 = g_INT_01bcd07c * 0x1d8;
-  iVar3 = (int)((g_WindowWidth + (g_WindowWidth >> 0x1f) * -0x80) -
-               (uint)((g_WindowWidth >> 0x1f) << 6 < 0)) >> 7;
-  iVar4 = g_WindowHeight / 0x60;
+  iVar1 = g_INT_01bcd07c * 0x1d8;
+  local_1c = (int *)(g_CHAR_ARRAY_01bcd080 + iVar1);
+  local_20 = (int)((g_WindowWidth + (g_WindowWidth >> 0x1f) * -0x80) -
+                  (uint)((g_WindowWidth >> 0x1f) << 6 < 0)) >> 7;
+  local_24 = g_WindowHeight / 0x60;
   g_INT_01bcd07c = g_INT_01bcd07c + 1;
-  left = left - iVar3;
-  top = top - iVar4;
-  right = right + iVar3;
-  bottom = bottom + iVar4;
+  left = left - local_20;
+  top = top - local_24;
+  right = right + local_20;
+  bottom = bottom + local_24;
   if (left < 0) {
     left = 0;
   }
@@ -59,27 +61,27 @@ void __cdecl shape_edittool_cpp_CEditorTools_createModalWindow_FUN_00471b50(CEdi
     right = g_WindowWidth;
   }
   local_28 = 0;
-  g_CHAR_ARRAY_01bcd080[iVar2 + 0x38] = '\0';
+  g_CHAR_ARRAY_01bcd080[iVar1 + 0x38] = '\0';
   if (text_content != (char *)0x0) {
-    iVar5 = engine_font_cpp_CBitFont_wrapText_FUN_00492f30
+    iVar1 = engine_font_cpp_CBitFont_wrapText_FUN_00492f30
                       (g_CBitFont_PTR_01bcd070,text_content,&g_CHAR_01bcc0d0,0x14,200,
-                       (right - left) + iVar3 * -2);
-    iVar13 = 0;
-    pcVar10 = g_CHAR_ARRAY_01bcd080 + iVar2 + 0x38;
-    if (0 < iVar5) {
-      pcVar11 = &g_CHAR_01bcc0d0;
+                       (right - left) + local_20 * -2);
+    iVar9 = 0;
+    piVar6 = local_1c + 0xe;
+    if (0 < iVar1) {
+      pcVar7 = &g_CHAR_01bcc0d0;
       do {
-        iVar13 = iVar13 + 1;
-        iVar6 = _sprintf(pcVar10,"%s\n",pcVar11);
-        pcVar10 = pcVar10 + iVar6;
-        pcVar11 = pcVar11 + 200;
-      } while (iVar13 < iVar5);
+        iVar9 = iVar9 + 1;
+        iVar2 = _sprintf((char *)piVar6,"%s\n",pcVar7);
+        piVar6 = (int *)((int)piVar6 + iVar2);
+        pcVar7 = pcVar7 + 200;
+      } while (iVar9 < iVar1);
     }
     this_ptr_00 = g_CBitFont_PTR_01bcd070;
-    if (0 < iVar5) {
-      pcVar10[-1] = '\0';
+    if (0 < iVar1) {
+      *(char *)((int)piVar6 + -1) = '\0';
       local_28 = engine_font_cpp_CBitFont_getTextHeight_FUN_00492e60
-                           (this_ptr_00,g_CHAR_ARRAY_01bcd080 + iVar2 + 0x38);
+                           (this_ptr_00,(char *)(local_1c + 0xe));
       local_28 = g_INT_01bcd9bc + local_28;
       bottom = bottom + local_28 / 2;
       top = top - local_28 / 2;
@@ -94,96 +96,94 @@ void __cdecl shape_edittool_cpp_CEditorTools_createModalWindow_FUN_00471b50(CEdi
   if ((window_flags & 1) == 0) {
     if (g_UseExternalRenderer != 0) {
       if (0 < g_WindowHeight) {
-        iVar5 = 0;
+        iVar1 = 0;
         do {
-          iVar13 = iVar5 + 4;
-          *(uint *)(&stack0xffffed18 + iVar5) =
-               *(uint *)((int)g_ScreenBufferArray + iVar5);
-          iVar5 = iVar13;
-        } while (iVar13 < g_WindowHeight * 4);
+          iVar9 = iVar1 + 4;
+          *(uint *)((int)local_12e8 + iVar1) =
+               *(uint *)((int)g_ScreenBufferArray + iVar1);
+          iVar1 = iVar9;
+        } while (iVar9 < g_WindowHeight * 4);
       }
       engine_special_cpp_lockFrame_FUN_005322e0();
-      iVar5 = g_WindowWidth * g_BitsPerPixel >> 0x1f;
-      uVar7 = (int)((g_WindowWidth * g_BitsPerPixel + iVar5 * -8) - (uint)(iVar5 << 2 < 0)) >> 3;
-      iVar5 = 0;
+      iVar1 = g_WindowWidth * g_BitsPerPixel >> 0x1f;
+      uVar3 = (int)((g_WindowWidth * g_BitsPerPixel + iVar1 * -8) - (uint)(iVar1 << 2 < 0)) >> 3;
+      iVar1 = 0;
       if (0 < g_WindowHeight) {
-        iVar13 = 0;
+        iVar9 = 0;
         do {
-          puVar12 = *(uint **)((int)g_ScreenBufferArray + iVar13);
-          puVar14 = *(uint **)(&stack0xffffed18 + iVar13);
-          for (uVar9 = uVar7 >> 2; uVar9 != 0; uVar9 = uVar9 - 1) {
-            *puVar14 = *puVar12;
-            puVar12 = puVar12 + (uint)bVar16 * -2 + 1;
-            puVar14 = puVar14 + (uint)bVar16 * -2 + 1;
+          puVar8 = *(uint **)((int)g_ScreenBufferArray + iVar9);
+          puVar10 = *(uint **)((int)local_12e8 + iVar9);
+          for (uVar5 = uVar3 >> 2; uVar5 != 0; uVar5 = uVar5 - 1) {
+            *puVar10 = *puVar8;
+            puVar8 = puVar8 + (uint)bVar12 * -2 + 1;
+            puVar10 = puVar10 + (uint)bVar12 * -2 + 1;
           }
-          for (uVar9 = uVar7 & 3; uVar9 != 0; uVar9 = uVar9 - 1) {
-            *(byte *)puVar14 = *(byte *)puVar12;
-            puVar12 = (uint *)((int)puVar12 + (uint)bVar16 * -2 + 1);
-            puVar14 = (uint *)((int)puVar14 + (uint)bVar16 * -2 + 1);
+          for (uVar5 = uVar3 & 3; uVar5 != 0; uVar5 = uVar5 - 1) {
+            *(byte *)puVar10 = *(byte *)puVar8;
+            puVar8 = (uint *)((int)puVar8 + (uint)bVar12 * -2 + 1);
+            puVar10 = (uint *)((int)puVar10 + (uint)bVar12 * -2 + 1);
           }
-          iVar5 = iVar5 + 1;
-          iVar13 = iVar13 + 4;
-        } while (iVar5 < g_WindowHeight);
+          iVar1 = iVar1 + 1;
+          iVar9 = iVar9 + 4;
+        } while (iVar1 < g_WindowHeight);
       }
-      engine_special_cpp_unlockFrame_FUN_00532320(in_stack_ffffed18);
+      engine_special_cpp_unlockFrame_FUN_00532320();
     }
-    iVar5 = (right - left) * g_BitsPerPixel;
-    iVar13 = iVar5 >> 0x1f;
-    uVar7 = (int)((iVar5 + iVar13 * -8) - (uint)(iVar13 << 2 < 0)) >> 3;
-    pvVar8 = malloc((bottom - top) * uVar7);
-    *(void **)(g_CHAR_ARRAY_01bcd080 + iVar2 + 0x1c8) = pvVar8;
-    if (pvVar8 == (void *)0x0) {
+    iVar1 = (right - left) * g_BitsPerPixel;
+    iVar9 = iVar1 >> 0x1f;
+    local_14 = (int)((iVar1 + iVar9 * -8) - (uint)(iVar9 << 2 < 0)) >> 3;
+    pvVar4 = malloc((bottom - top) * local_14);
+    local_1c[0x72] = (int)pvVar4;
+    if (pvVar4 == (void *)0x0) {
       g_CurrentFilename = "..\\shape\\edittool.cpp";
       g_CurrentLineNumber = 1732;
       core_main_c_displayErrorAndQuit_FUN_004c8440("out of memory to open editor window.");
     }
-    puVar12 = *(uint **)(g_CHAR_ARRAY_01bcd080 + iVar2 + 0x1c8);
+    puVar8 = (uint *)local_1c[0x72];
     if (top < bottom) {
-      iVar5 = top * 4;
+      iVar1 = top * 4;
+      local_18 = bottom * 4;
       do {
-        iVar13 = left * g_BitsPerPixel >> 0x1f;
-        piVar1 = (int *)((int)g_ScreenBufferArray + iVar5);
-        iVar5 = iVar5 + 4;
-        puVar14 = (uint *)
-                  (*piVar1 +
-                  ((int)((left * g_BitsPerPixel + iVar13 * -8) - (uint)(iVar13 << 2 < 0)) >> 3));
-        puVar15 = puVar12;
-        for (uVar9 = uVar7 >> 2; uVar9 != 0; uVar9 = uVar9 - 1) {
-          *puVar15 = *puVar14;
-          puVar14 = puVar14 + (uint)bVar16 * -2 + 1;
-          puVar15 = puVar15 + (uint)bVar16 * -2 + 1;
+        iVar9 = left * g_BitsPerPixel >> 0x1f;
+        piVar6 = (int *)((int)g_ScreenBufferArray + iVar1);
+        iVar1 = iVar1 + 4;
+        puVar10 = (uint *)
+                  (*piVar6 +
+                  ((int)((left * g_BitsPerPixel + iVar9 * -8) - (uint)(iVar9 << 2 < 0)) >> 3));
+        puVar11 = puVar8;
+        for (uVar3 = local_14 >> 2; uVar3 != 0; uVar3 = uVar3 - 1) {
+          *puVar11 = *puVar10;
+          puVar10 = puVar10 + (uint)bVar12 * -2 + 1;
+          puVar11 = puVar11 + (uint)bVar12 * -2 + 1;
         }
-        for (uVar9 = uVar7 & 3; uVar9 != 0; uVar9 = uVar9 - 1) {
-          *(byte *)puVar15 = *(byte *)puVar14;
-          puVar14 = (uint *)((int)puVar14 + (uint)bVar16 * -2 + 1);
-          puVar15 = (uint *)((int)puVar15 + (uint)bVar16 * -2 + 1);
+        for (uVar3 = local_14 & 3; uVar3 != 0; uVar3 = uVar3 - 1) {
+          *(byte *)puVar11 = *(byte *)puVar10;
+          puVar10 = (uint *)((int)puVar10 + (uint)bVar12 * -2 + 1);
+          puVar11 = (uint *)((int)puVar11 + (uint)bVar12 * -2 + 1);
         }
-        puVar12 = (uint *)((int)puVar12 + uVar7);
-      } while (iVar5 < bottom * 4);
+        puVar8 = (uint *)((int)puVar8 + local_14);
+      } while (iVar1 < local_18);
     }
   }
   else {
-    pcVar10 = g_CHAR_ARRAY_01bcd080 + iVar2 + 0x1c8;
-    pcVar10[0] = '\0';
-    pcVar10[1] = '\0';
-    pcVar10[2] = '\0';
-    pcVar10[3] = '\0';
+    local_1c[0x72] = 0;
   }
-  *(int *)(g_CHAR_ARRAY_01bcd080 + iVar2 + 0x10) = g_ClipLeft;
-  *(int *)(g_CHAR_ARRAY_01bcd080 + iVar2 + 0x14) = g_ClipTop;
-  *(int *)(g_CHAR_ARRAY_01bcd080 + iVar2 + 0x18) = g_ClipRight;
-  *(int *)(g_CHAR_ARRAY_01bcd080 + iVar2 + 0x1c) = g_ClipBottom;
-  *(int *)(g_CHAR_ARRAY_01bcd080 + iVar2 + 0x20) = g_Projection.half_width_fixed;
-  *(int *)(g_CHAR_ARRAY_01bcd080 + iVar2 + 0x24) = g_Projection.neg_half_height_fixed;
-  *(int *)(g_CHAR_ARRAY_01bcd080 + iVar2 + 0x28) = g_Projection.center_x_fixed;
-  *(int *)(g_CHAR_ARRAY_01bcd080 + iVar2 + 0x2c) = g_Projection.center_y_fixed;
-  *(int *)(g_CHAR_ARRAY_01bcd080 + iVar2 + 0x30) = g_ViewportWidth;
-  *(int *)(g_CHAR_ARRAY_01bcd080 + iVar2 + 0x34) = g_ViewportHeight;
-  *(int *)(g_CHAR_ARRAY_01bcd080 + iVar2) = left;
-  *(int *)(g_CHAR_ARRAY_01bcd080 + iVar2 + 4) = top;
-  *(int *)(g_CHAR_ARRAY_01bcd080 + iVar2 + 8) = right;
-  *(int *)(g_CHAR_ARRAY_01bcd080 + iVar2 + 0xc) = bottom;
+  local_1c[4] = g_ClipLeft;
+  local_1c[5] = g_ClipTop;
+  local_1c[6] = g_ClipRight;
+  local_1c[7] = g_ClipBottom;
+  local_1c[8] = g_Projection.half_width_fixed;
+  local_1c[9] = g_Projection.neg_half_height_fixed;
+  local_1c[10] = g_Projection.center_x_fixed;
+  local_1c[0xb] = g_Projection.center_y_fixed;
+  local_1c[0xc] = g_ViewportWidth;
+  local_1c[0xd] = g_ViewportHeight;
+  *local_1c = left;
+  local_1c[1] = top;
+  local_1c[2] = right;
+  local_1c[3] = bottom;
   engine_2d_c_setupViewportAndClipping_FUN_00401e30
-            (left + iVar3,top + iVar4 + local_28,(right - iVar3) + -1,(bottom - iVar4) + -1);
+            (left + local_20,top + local_24 + local_28,(right - local_20) + -1,
+             (bottom - local_24) + -1);
   return;
 }

@@ -49,6 +49,6 @@ int __cdecl core_boxactor_cpp_CBoxActor_renderTransparent_FUN_00422600(CBoxActor
   if (this_ptr->dont_use_normals != 0) {
     g_CDemonSetPtr->disable_directional_lighting = 0;
   }
-  engine_drender_cpp_pop_FUN_004839a0();
+  engine_drender_cpp_CDemonRenderer_matrixPop_FUN_004839a0(g_CDemonRenderer_PTR_0061255c);
   return iVar2;
 }

@@ -12,6 +12,7 @@ void __cdecl core_flashlit_cpp_loadNotesBitmaps_FUN_004a7d70(void)
   CAlphaBitmap *pCVar1;
   int iVar2;
   int iVar3;
+  SNotesSection *pSVar4;
   char acStack_518 [256];
   char acStack_418 [256];
   char acStack_318 [256];
@@ -41,24 +42,26 @@ void __cdecl core_flashlit_cpp_loadNotesBitmaps_FUN_004a7d70(void)
   g_INT_01d1a058 = 0;
   engine_dosio_cpp_splitPath_FUN_00465e50
             (&g_CHAR_01d0cfc8,(char *)0x0,(char *)0x0,acStack_518,(char *)0x0);
-  _sprintf(acStack_418,"%s%s");
+  _sprintf(acStack_418,"%s%s",acStack_518,&DAT_01d0cfa8);
   engine_alphabit_cpp_CAlphaBitmap_load_FUN_0040d460(&CAlphaBitmap_01d19bac,acStack_418,0x280,0x1e0)
   ;
   iVar3 = 9;
   iVar2 = 0;
   engine_alphabit_cpp_CAlphaBitmap_fillOpa_FUN_0040dbb0(&CAlphaBitmap_01d19bac,0xff);
   if (0 < g_INT_01d0d210) {
+    pSVar4 = SNotesSection_ARRAY_01d0d214;
     pCVar1 = CAlphaBitmap_ARRAY_01d19bc0;
     do {
       iStack_18 = iVar2 * 0x2e4;
-      _sprintf(acStack_318,"tab_%s");
+      _sprintf(acStack_318,"tab_%s",pSVar4);
       iStack_14 = iVar2 * 0x14;
       engine_dosio_cpp_splitPath_FUN_00465e50
                 (acStack_318,(char *)0x0,(char *)0x0,acStack_118,(char *)0x0);
-      _sprintf(acStack_218,"%s%s");
+      _sprintf(acStack_218,"%s%s",acStack_118,&DAT_01d0cfa8);
       engine_alphabit_cpp_CAlphaBitmap_load_FUN_0040d460(pCVar1,acStack_218,0x5a,0x36);
       *(uint *)((int)SNotesSection_ARRAY_01d0d214[0].entries + iStack_18 + -0xc) = 0x215;
       *(int *)((int)SNotesSection_ARRAY_01d0d214[0].entries + iStack_18 + -8) = iVar3;
+      pSVar4 = pSVar4 + 1;
       iVar2 = iVar2 + 1;
       pCVar1 = pCVar1 + 1;
       iVar3 = iVar3 + *(int *)((int)&CAlphaBitmap_ARRAY_01d19bc0[0].height + iStack_14) + 10;

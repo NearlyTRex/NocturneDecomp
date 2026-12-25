@@ -28,10 +28,10 @@
 ;   engine_drender.cpp_CDemonRenderer_applyDirectTransform_FUN_0046b300
 ;   engine_drender.cpp_CDemonRenderer_captureTexture_FUN_0046ca00
 ;   engine_drender.cpp_CDemonRenderer_depthTest_FUN_0046cad0
+;   engine_drender.cpp_CDemonRenderer_matrixPop_FUN_0046b4a0
 ;   engine_drender.cpp_CDemonRenderer_processCameraRelativeVertex_FUN_0046b2b0
 ;   engine_drender.cpp_CDemonRenderer_renderVertexAlphaDirect_FUN_0046a930
 ;   engine_drender.cpp_CDemonRenderer_setBlendMode_FUN_0046b8d0
-;   engine_drender.cpp_pop_FUN_0046b4a0
 ;   engine_special.cpp_transformAndProjectPoint_FUN_0055d723
 ;   engine_special.cpp_transformPoint_FUN_0055d9ec
 ;
@@ -146,8 +146,8 @@ section .text
     ADD ESP,0x8                         ; 004952a4
     MOV EDX,dword ptr [0x0060b280]      ; 004952a7 | g_CDemonRenderer_PTR_0060b280
     PUSH EDX                            ; 004952ad | g_CDemonRenderer_01ba5c50
-    CALL engine_drender.cpp_pop_FUN_0046b4a0 ; 004952ae
-        ;   XREF to: 0046b4a0 (UNCONDITIONAL_CALL)  ; void engine_drender.cpp_pop_FUN_0046b4a0()
+    CALL engine_drender.cpp_CDemonRenderer_matrixPop_FUN_0046b4a0 ; 004952ae
+        ;   XREF to: 0046b4a0 (UNCONDITIONAL_CALL)  ; void engine_drender.cpp_CDemonRenderer_matrixPop_FUN_0046b4a0(CDemonRenderer * this_ptr)
     ADD ESP,0x4                         ; 004952b3
     LEA EDI,[ESP + 0xa4]                ; 004952b6
     MOV ESI,dword ptr [EBP + 0x14]      ; 004952bd
@@ -418,8 +418,8 @@ section .text
     ADD ESP,0x8                         ; 004956b2
     MOV EAX,[0x0060b280]                ; 004956b5 | g_CDemonRenderer_PTR_0060b280
     PUSH EAX                            ; 004956ba | g_CDemonRenderer_01ba5c50
-    CALL engine_drender.cpp_pop_FUN_0046b4a0 ; 004956bb
-        ;   XREF to: 0046b4a0 (UNCONDITIONAL_CALL)  ; void engine_drender.cpp_pop_FUN_0046b4a0()
+    CALL engine_drender.cpp_CDemonRenderer_matrixPop_FUN_0046b4a0 ; 004956bb
+        ;   XREF to: 0046b4a0 (UNCONDITIONAL_CALL)  ; void engine_drender.cpp_CDemonRenderer_matrixPop_FUN_0046b4a0(CDemonRenderer * this_ptr)
     ADD ESP,0x4                         ; 004956c0
     MOV EDX,dword ptr [ESP + 0xe0]      ; 004956c3
     INC EDX                             ; 004956ca

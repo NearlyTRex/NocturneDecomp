@@ -92,7 +92,8 @@ void __cdecl core_set_cpp_CDemonSet_lightVerticies_FUN_00538dd0(CDemonSet *this_
   if (25000 < vertex_count) {
     g_CurrentFilename = "..\\core\\set.cpp";
     g_CurrentLineNumber = 3837;
-    core_main_c_displayErrorAndQuit_FUN_004e4330("CDemonSet::lightVerticies - tried to light %d vertices, but GLOBAL_VERTEX_COUNT = %d");
+    core_main_c_displayErrorAndQuit_FUN_004e4330
+              ("CDemonSet::lightVerticies - tried to light %d vertices, but GLOBAL_VERTEX_COUNT = %d",vertex_count,25000);
   }
   iVar12 = engine_drender_cpp_CDemonRenderer_isShadowPass_FUN_0046d540
                      (g_CDemonRenderer_PTR_005f2afc);

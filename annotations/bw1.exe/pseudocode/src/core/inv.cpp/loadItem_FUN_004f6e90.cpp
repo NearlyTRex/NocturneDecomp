@@ -11,6 +11,7 @@ int __cdecl core_inv_cpp_loadItem_FUN_004f6e90(SInventoryItemInfo *item_info,_FI
 {
   int iVar1;
   
-  iVar1 = _fscanf(file_handle,"\"%[^\"]\", \"%[^\"]\", \"%[^\"]\"\n");
+  iVar1 = _fscanf(file_handle,"\"%[^\"]\", \"%[^\"]\", \"%[^\"]\"\n",item_info,item_info->display_name,
+                     item_info->description);
   return (uint)(iVar1 == 3);
 }

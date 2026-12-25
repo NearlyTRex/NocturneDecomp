@@ -57,7 +57,7 @@ All resolved by reading asm/decomp:
 | 100054d0 | `crt_stdio.c_fprintf_FUN_100054d0` | `int __cdecl(FILE* file, const char* format, ...)` | H | was FID_conflict _fwprintf; body = lock/_stbuf/_output/_ftbuf = **fprintf** (narrow, not wide) |
 | 10005520 | `crt_stdio.c__fsopen_FUN_10005520` | `FILE* __cdecl(char* filename, char* mode, int sh_flag)` | H | FID |
 | 10005560 | `crt_stdio.c_fopen_FUN_10005560` | `FILE* __cdecl(const char* filename, const char* mode)` | H | was FID_conflict _wfopen; body = _fsopen(name,mode,0x40) = **fopen** |
-| 10005630 | `crt_stdio.c__sprintf_FUN_10005630` | `int __cdecl(char* dest, char* format)` | H | FID |
+| 10005630 | `crt_stdio.c__sprintf_FUN_10005630` | `int __cdecl(char* dest, char* format, ...)` | H | FID; hands &stack[0xc] to _output |
 | 10005a70 | `crt_stdio.c__lock_file2_FUN_10005a70` | `void __cdecl(int index, void * stream)` | H | idx<20 __lock(idx+0x1c) else EnterCriticalSection |
 | 10005ae0 | `crt_stdio.c__unlock_file2_FUN_10005ae0` | `void __cdecl(int index, void * stream)` | H | mirror of _lock_file2 |
 | 10005c50 | `crt_stdio.c__freebuf_FUN_10005c50` | `void __cdecl(FILE* file)` | H | FID |
@@ -73,14 +73,14 @@ All resolved by reading asm/decomp:
 | 10006a20 | `crt_stdio.c_get_short_arg_FUN_10006a20` | `short __cdecl(va_list* parg)` | H | *p+=4, 2-byte AX |
 | 10006a30 | `crt_stdio.c__openfile_FUN_10006a30` | `FILE* __cdecl(char* filename, char* mode, int sh_flag, FILE* file)` | H | FID |
 | 10006c40 | `crt_stdio.c__getstream_FUN_10006c40` | `FILE * __cdecl(void)` | H | scans __piob[_nstream=0x83] |
-| 10007030 | `crt_stdio.c__cftoe_FUN_10007030` | `errno_t __cdecl(double* value, char* buf, size_t size_in_bytes, int dec, int caps)` | H | FID |
+| 10007030 | `crt_stdio.c__cftoe_FUN_10007030` | `char * __cdecl(double* value, char* buf, int dec, int caps)` | H | FID, in its VC6 form: no buffer size, returns buf |
 | 100070b0 | `crt_stdio.c__cftoe2_FUN_100070b0` | `char * __cdecl(char* buf, int dec, int caps, int* pflt, char is_g)` | H | FID |
-| 100071a0 | `crt_stdio.c__cftof_FUN_100071a0` | `errno_t __cdecl(double* value, char* buf, size_t size_in_bytes, int dec)` | H | FID |
+| 100071a0 | `crt_stdio.c__cftof_FUN_100071a0` | `char * __cdecl(double* value, char* buf, int dec)` | H | FID, in its VC6 form: no buffer size, returns buf |
 | 10007210 | `crt_stdio.c__cftof2_FUN_10007210` | `char * __cdecl(char* buf, uint dec, int* pflt, char is_g)` | H | FID |
 | 100072d0 | `crt_stdio.c__cftog_FUN_100072d0` | `void __cdecl(double* value, char* buf, size_t size_in_bytes, int caps)` | H | FID |
 | 100073f0 | `crt_stdio.c__shift_FUN_100073f0` | `void __cdecl(char* str, int dist)` | H | FID |
 | 10007420 | `crt_stdio.c__flsbuf_FUN_10007420` | `int __cdecl(int ch, FILE * str)` | H | __getbuf/__write flush-buffer |
-| 1000a2c0 | `crt_stdio.c__fptostr_FUN_1000a2c0` | `errno_t __cdecl(char* buf, size_t size_in_bytes, int digits, STRFLT pt_flt)` | H | FID |
+| 1000a2c0 | `crt_stdio.c__fptostr_FUN_1000a2c0` | `void __cdecl(char* buf, int digits, STRFLT pt_flt)` | H | FID, in its VC6 form: no buffer size |
 | 1000a350 | `crt_stdio.c__fltout2_FUN_1000a350` | `STRFLT __cdecl(_CRT_DOUBLE dbl, STRFLT flt, char* result_str, size_t size_in_bytes)` | H | FID |
 | 1000a700 | `crt_stdio.c__getbuf_FUN_1000a700` | `void __cdecl(FILE* file)` | H | FID |
 | 1000cf50 | `crt_stdio.c__i10_output_FUN_1000cf50` | `int __cdecl(int man_lo, uint man_hi, ushort exp_sign, int ndigits, byte flags, short* out)` | H | FID: $I10_OUTPUT |
@@ -138,14 +138,14 @@ All resolved by reading asm/decomp:
 | addr | proposed name | signature | conf | note/evidence |
 |------|---------------|-----------|:----:|---------------|
 | 10007eb0 | `crt_locale.c__setmbcp_FUN_10007eb0` | `int __cdecl(int code_page)` | H | FID |
-| 100080e0 | `crt_locale.c_getSystemCP_FUN_100080e0` | `uint __cdecl(void)` | H | FID |
+| 100080e0 | `crt_locale.c_getSystemCP_FUN_100080e0` | `uint __cdecl(int code_page)` | H | FID; -2/-3/-4 pick OEM/ANSI/locale |
 | 10008130 | `crt_locale.c__CPtoLCID_FUN_10008130` | `int __cdecl(int codepage)` | H | FID |
 | 10008190 | `crt_locale.c_setSBCS_FUN_10008190` | `void __cdecl(void)` | H | FID: zeroes the mbc lead/trail tables (single-byte codepage) |
 | 100081d0 | `crt_locale.c__initmbctable_FUN_100081d0` | `void __cdecl(void)` | H | FID: _setmbcp(-3) |
 | 100091e0 | `crt_locale.c__wctomb_FUN_100091e0` | `int __cdecl(char* mb_ch, wchar_t w_ch)` | H | FID |
 | 10009240 | `crt_locale.c__wctomb_lk_FUN_10009240` | `int __cdecl(LPSTR mbchar, WCHAR wchar)` | H | FID |
 | 1000be00 | `crt_locale.c___crtGetStringTypeW_FUN_1000be00` | `BOOL __cdecl(DWORD info_type, LPCWSTR src, int cch_src, LPWORD char_type, UINT code_page, LCID lcid)` | H | GetStringTypeW/A + WideCharToMultiByte fallback |
-| 1000bfc0 | `crt_locale.c__crtGetStringTypeA_FUN_1000bfc0` | `BOOL __cdecl(_locale_t plocinfo, DWORD dw_info_type, LPCSTR lp_src_str, int cch_src, LPWORD lp_char_type, int code_page, BOOL b_error)` | H | FID |
+| 1000bfc0 | `crt_locale.c__crtGetStringTypeA_FUN_1000bfc0` | `BOOL __cdecl(DWORD dw_info_type, LPCSTR lp_src_str, int cch_src, LPWORD lp_char_type, int code_page, LCID lcid)` | H | FID, in its VC6 form: no locale argument |
 | 1000c340 | `crt_locale.c___crtLCMapStringA_FUN_1000c340` | `int __cdecl(LCID lcid, DWORD map_flags, LPCSTR src, int cch_src, LPWSTR dest, int cch_dest, UINT code_page)` | H | LCMapStringW/A, MB2WC |
 | 1000dc80 | `crt_locale.c__fix_grouping_FUN_1000dc80` | `void __cdecl(char* grouping)` | M | digit-'0' + strip ';' grouping fixup |
 | 1000ddc0 | `crt_locale.c___get_lc_monetary_FUN_1000ddc0` | `uint __cdecl(lconv* lc)` | M | SCURRENCY/SMON* indices, fix_grouping |
@@ -240,7 +240,7 @@ All resolved by reading asm/decomp:
 | 10005aa0 | `crt_thread.c__unlock_file_FUN_10005aa0` | `void __cdecl(FILE* file)` | H | FID |
 | 10007700 | `crt_thread.c__mtinit_FUN_10007700` | `int __cdecl(void)` | H | FID |
 | 10007760 | `crt_thread.c__mtterm_FUN_10007760` | `void __cdecl(void)` | H | FID |
-| 10007790 | `crt_thread.c__initptd_FUN_10007790` | `void __cdecl(_ptiddata ptd, pthreadlocinfo locale)` | H | FID |
+| 10007790 | `crt_thread.c__initptd_FUN_10007790` | `void __cdecl(_ptiddata ptd)` | H | FID, in its VC6 form: no locale argument |
 | 100077b0 | `crt_thread.c__getptd_FUN_100077b0` | `_ptiddata __cdecl(void)` | H | FID |
 | 10007820 | `crt_thread.c__freeptd_FUN_10007820` | `void __cdecl(_ptiddata ptd)` | H | FID |
 
@@ -367,11 +367,11 @@ DONE via `scripts/Python/fix_tridx7_boundaries.py --apply`: each function re-cre
 | 1000ac10 | `crt_locale.c_setlocale_FUN_1000ac10` | `char * __cdecl(int category, char* locale)` | H | LC_* ptr table, lock+retry; TRUNCATED start (->1000ac10) |
 | 1000aee0 | `crt_locale.c_setlocale_set_cat_FUN_1000aee0` | `char * __cdecl(int category, char* locale)` | M | per-category setter, calls _expandlocale |
 | 1000b060 | `crt_locale.c_setlocale_get_all_FUN_1000b060` | `char* __cdecl(void)` | M | builds combined LC string |
-| 1000b150 | `crt_locale.c__expandlocale_FUN_1000b150` | `int __cdecl(char* locale, char* cat, LC_ID* lc_id, UINT* code_page)` | M | locale-expr parser, __crtGetLocaleInfoA |
+| 1000b150 | `crt_locale.c__expandlocale_FUN_1000b150` | `int __cdecl(char* locale, char* cat, LC_ID* lc_id, UINT* code_page, int category)` | M | locale-expr parser, __crtGetLocaleInfoA; both callers pass category, never read |
 | 1000b330 | `crt_locale.c__lc_lctostr_FUN_1000b330` | `void __cdecl(char* dst, int count, ...)` | H | appends `count` vararg strings onto dst (reads &stack[0xc]); caller passes (dst,2,sep,catstr) |
 | 1000b380 | `crt_locale.c__lc_strtolc_FUN_1000b380` | `int __cdecl(char* lc, const char* locale)` | H | zeroes 3x0x40 cat struct, strcspn-splits locale into +0/+0x40/+0x80; ret 0 / -1 |
 | 1000b480 | `crt_locale.c__setlocale_catcopy_FUN_1000b480` | `void __cdecl(char* dst, const char* lc)` | H | strcpy first cat, then _lc_lctostr-appends +0x40/+0x80 cats |
-| 1000c0f0 | `crt_locale.c___crtLCMapStringA_v2_FUN_1000c0f0` | `int __cdecl(LCID lcid, DWORD map_flags, LPCSTR src, int cch_src, LPSTR dest, int cch_dest, UINT code_page, BOOL error)` | H | LCMapStringA/W wrapper (2nd variant) |
+| 1000c0f0 | `crt_locale.c___crtLCMapStringA_v2_FUN_1000c0f0` | `int __cdecl(LCID lcid, DWORD map_flags, LPCSTR src, int cch_src, LPSTR dest, int cch_dest, UINT code_page)` | H | LCMapStringA/W wrapper (2nd variant) |
 | 1000e350 | `crt_locale.c___get_qualified_locale_FUN_1000e350` | `int __cdecl(char* locale, void* id, void* out)` | H | IsValidLocale/CodePage, "OCP"/"ACP" |
 | 1000e650 | `crt_locale.c_GetLcidFromLanguage_FUN_1000e650` | `uint __cdecl(char* lang)` | M | binary-search language table |
 | 1000e6b0 | `crt_locale.c_GetLcidFromCountry_FUN_1000e6b0` | `uint __cdecl(char* country)` | M | binary-search country table |

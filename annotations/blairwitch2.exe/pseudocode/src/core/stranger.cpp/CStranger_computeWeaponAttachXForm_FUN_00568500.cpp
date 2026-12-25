@@ -22,9 +22,7 @@ CMatrix3x4f * __stack3_esi core_stranger_cpp_CStranger_computeWeaponAttachXForm_
   float afStackY_12e8 [270];
   CVector3f *pCVar11;
   CVector3f *pCVar12;
-  CVector3f *in_stack_fffff160;
   CQuaternion4f *matrix_b;
-  CVector3f *in_stack_fffff164;
   CMatrix3x4f local_e70;
   CMatrix3x4f local_e40;
   CMatrix3x4f local_e10;
@@ -116,8 +114,7 @@ CMatrix3x4f * __stack3_esi core_stranger_cpp_CStranger_computeWeaponAttachXForm_
   CVector3f local_270;
   float local_264;
   float local_260 [2];
-  CDemonActor *local_258;
-  float afStack_254 [2];
+  CVector3f local_258;
   CVector3f local_24c;
   float local_240;
   float local_23c [5];
@@ -146,8 +143,9 @@ CMatrix3x4f * __stack3_esi core_stranger_cpp_CStranger_computeWeaponAttachXForm_
   float local_144;
   float local_140 [2];
   CVector3f local_138;
-  CDemonActor *local_12c;
-  float afStack_128 [5];
+  CVector3f local_12c;
+  uint local_120;
+  float local_11c [2];
   CVector3f local_114;
   uint local_108;
   float local_104 [2];
@@ -273,15 +271,15 @@ CMatrix3x4f * __stack3_esi core_stranger_cpp_CStranger_computeWeaponAttachXForm_
       pCVar3 = &local_900;
     }
     else if (iVar2 == 4) {
-      afStack_128[2] = 0.192169;
-      afStack_128[4] = 1.6361;
-      afStack_128[3] = 2.30755;
+      local_120 = 0x3e44c7f3;
+      local_11c[1] = 1.6361;
+      local_11c[0] = 2.30755;
       local_15c.x = 0.334258;
       local_15c.y = -0.18522;
       local_2d0.x = 0.192169;
-      *(float *)((int)&local_2d0 + (uint)bVar10 * -8 + 4) = afStack_128[(uint)bVar10 * -2 + 3];
+      *(float *)((int)&local_2d0 + (uint)bVar10 * -8 + 4) = local_11c[(uint)bVar10 * -2];
       *(float *)((int)&local_2d0 + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8) =
-           afStack_128[(uint)bVar10 * -2 + (uint)bVar10 * -2 + 4];
+           local_11c[(uint)bVar10 * -2 + (uint)bVar10 * -2 + 1];
       local_15c.z = -0.409418;
       local_38[2] = -0.464445;
       core_xform_cpp_buildMatrixFromEulerAndPositionDirect_FUN_00591c10
@@ -608,11 +606,12 @@ LAB_00569474:
           pCVar3 = (CMatrix3x4f *)((int)pCVar3 + ((uint)bVar10 * -2 + 1) * 4);
           pCVar6 = (CMatrix3x4f *)((int)pCVar6 + ((uint)bVar10 * -2 + 1) * 4);
         }
-        core_xform_cpp_matrixToEulerAngles_FUN_00591de0(&local_810,in_stack_fffff160);
-        local_2b8.x = (float)local_258;
-        *(float *)((int)&local_2b8 + (uint)bVar10 * -8 + 4) = afStack_254[(uint)bVar10 * -2];
-        *(float *)((int)&local_2b8 + ((uint)bVar10 * -2 + (uint)bVar10 * -2) * 4 + 8) =
-             afStack_254[(uint)bVar10 * -2 + (uint)bVar10 * -2 + 1];
+        core_xform_cpp_matrixToEulerAngles_FUN_00591de0(&local_810,&local_258);
+        local_2b8.x = local_258.x;
+        *(uint *)((int)&local_2b8 + (uint)bVar10 * -8 + 4) =
+             *(uint *)((int)&local_258 + (uint)bVar10 * -8 + 4);
+        *(uint *)((int)&local_2b8 + ((uint)bVar10 * -2 + (uint)bVar10 * -2) * 4 + 8) =
+             *(uint *)((int)&local_258 + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8);
         if (&local_54 != &local_2b8) {
           local_54.x = local_2b8.x;
           local_54.y = local_2b8.y;
@@ -624,7 +623,7 @@ LAB_00569474:
       if (fVar1 != 4.2039e-45) {
         g_CurrentFilename = "..\\core\\stranger.cpp";
         g_CurrentLineNumber = 3136;
-        core_main_c_displayErrorAndQuit_FUN_004e4500("Don't know how to carry light %s");
+        core_main_c_displayErrorAndQuit_FUN_004e4500("Don't know how to carry light %s",local_18);
         goto LAB_00568f2d;
       }
     }
@@ -678,11 +677,12 @@ LAB_00568f2d:
       pCVar3 = (CMatrix3x4f *)((int)pCVar3 + ((uint)bVar10 * -2 + 1) * 4);
       pCVar6 = (CMatrix3x4f *)((int)pCVar6 + ((uint)bVar10 * -2 + 1) * 4);
     }
-    core_xform_cpp_matrixToEulerAngles_FUN_00591de0(&local_4b0,in_stack_fffff164);
-    local_150.x = (float)local_12c;
-    *(float *)((int)&local_150 + (uint)bVar10 * -8 + 4) = afStack_128[(uint)bVar10 * -2];
-    *(float *)((int)&local_150 + ((uint)bVar10 * -2 + (uint)bVar10 * -2) * 4 + 8) =
-         afStack_128[(uint)bVar10 * -2 + (uint)bVar10 * -2 + 1];
+    core_xform_cpp_matrixToEulerAngles_FUN_00591de0(&local_4b0,&local_12c);
+    local_150.x = local_12c.x;
+    *(uint *)((int)&local_150 + (uint)bVar10 * -8 + 4) =
+         *(uint *)((int)&local_12c + (uint)bVar10 * -8 + 4);
+    *(uint *)((int)&local_150 + ((uint)bVar10 * -2 + (uint)bVar10 * -2) * 4 + 8) =
+         *(uint *)((int)&local_12c + (uint)bVar10 * -8 + (uint)bVar10 * -8 + 8);
     if (&local_54 != &local_150) {
       local_54.x = local_150.x;
       local_54.y = local_150.y;

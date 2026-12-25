@@ -57,7 +57,7 @@ void __cdecl engine_texture_cpp_cacheTextureAtFullSize_FUN_00597d70(SMRGLTexture
     else {
       g_CurrentFilename = "..\\engine\\texture.cpp";
       g_CurrentLineNumber = 1394;
-      core_main_c_displayErrorAndQuit_FUN_005030e0("cacheTextureAtFullSize - %s is not a 64, 128, or 256 texture");
+      core_main_c_displayErrorAndQuit_FUN_005030e0("cacheTextureAtFullSize - %s is not a 64, 128, or 256 texture",filename);
     }
     pvStack_2c = malloc(iStack_14 * iStack_14);
     if (pvStack_2c == (void *)0x0) {
@@ -77,7 +77,8 @@ void __cdecl engine_texture_cpp_cacheTextureAtFullSize_FUN_00597d70(SMRGLTexture
     if (iVar3 == 0) {
       g_CurrentFilename = "..\\engine\\texture.cpp";
       g_CurrentLineNumber = 1408;
-      core_main_c_displayErrorAndQuit_FUN_005030e0("cacheTextureAtFullSize - Can't open texture %s, but for some reason, I got it's length");
+      core_main_c_displayErrorAndQuit_FUN_005030e0
+                ("cacheTextureAtFullSize - Can't open texture %s, but for some reason, I got it's length",texture->texture_name);
     }
     support_trstream_cpp_CInStreamFile_read_FUN_005a0c10
               ((CInStreamFile *)auStack_64,pvStack_2c,iStack_14 * iStack_14);
@@ -93,7 +94,7 @@ void __cdecl engine_texture_cpp_cacheTextureAtFullSize_FUN_00597d70(SMRGLTexture
     if (iVar3 == 0) {
       g_CurrentFilename = "..\\engine\\texture.cpp";
       g_CurrentLineNumber = 1421;
-      core_main_c_displayErrorAndQuit_FUN_005030e0("cacheTextureAtFullSize - Can't open %s");
+      core_main_c_displayErrorAndQuit_FUN_005030e0("cacheTextureAtFullSize - Can't open %s",acStack_264);
     }
     support_trstream_cpp_CInStreamFile_read_FUN_005a0c10
               ((CInStreamFile *)auStack_64,puStack_38,0x300);

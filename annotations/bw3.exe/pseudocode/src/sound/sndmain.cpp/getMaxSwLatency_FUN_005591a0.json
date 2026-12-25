@@ -59,6 +59,60 @@
       "value": "0.5"
     }
   ],
+  "param_estimates": {
+    "call_site_count": 4,
+    "call_sites": [
+      {
+        "call_addr": "0055934c",
+        "call_type": "direct",
+        "caller": "sound_sndmain.cpp_readIni_FUN_00559220",
+        "estimated_params": 0,
+        "instructions_analyzed": 2,
+        "method": "push_count",
+        "reg_params": [],
+        "stack_bytes": 0,
+        "stack_params": 0
+      },
+      {
+        "call_addr": "0055961c",
+        "call_type": "direct",
+        "caller": "sound_sndmain.cpp_writeIni_FUN_00559520",
+        "estimated_params": 0,
+        "instructions_analyzed": 2,
+        "method": "push_count",
+        "reg_params": [],
+        "stack_bytes": 0,
+        "stack_params": 0
+      },
+      {
+        "call_addr": "0055b3c1",
+        "call_type": "direct",
+        "caller": "sound_snddx.cpp_CDirectSoundDevice_setMode_FUN_0055b100",
+        "estimated_params": 0,
+        "instructions_analyzed": 4,
+        "method": "push_count",
+        "reg_params": [],
+        "stack_bytes": 0,
+        "stack_params": 0
+      },
+      {
+        "call_addr": "0055daa5",
+        "call_type": "direct",
+        "caller": "sound_sndwav.cpp_CWavOutDevice_setMode_FUN_0055da60",
+        "estimated_params": 0,
+        "instructions_analyzed": 9,
+        "method": "push_count",
+        "reg_params": [],
+        "stack_bytes": 0,
+        "stack_params": 0
+      }
+    ],
+    "confidence": "high",
+    "declared_params": 0,
+    "declared_stack_bytes": 0,
+    "estimated_params": 0,
+    "matches_declared": true
+  },
   "pcode_summary": {
     "avg_pcode_per_instr": 2.0,
     "instruction_count": 2,

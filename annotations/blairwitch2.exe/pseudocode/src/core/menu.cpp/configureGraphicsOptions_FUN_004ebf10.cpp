@@ -338,7 +338,7 @@ void __cdecl core_menu_cpp_configureGraphicsOptions_FUN_004ebf10(void)
       pcVar8[1] = cVar1;
       pcVar8 = pcVar8 + 2;
     } while (cVar1 != '\0');
-    _sprintf(local_158,"%5.2f");
+    _sprintf(local_158,"%5.2f",(double)g_INT_0061ec60 * 1.5259021896696401e-05);
     pcVar5 = local_158;
     iVar3 = -1;
     pcVar8 = &DAT_01d06950;

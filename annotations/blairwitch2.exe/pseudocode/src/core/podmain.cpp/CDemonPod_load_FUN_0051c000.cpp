@@ -27,11 +27,11 @@ void __cdecl core_podmain_cpp_CDemonPod_load_FUN_0051c000(CDemonPod *this_ptr)
     engine_dosio_cpp_CFileFinder_dtor_FUN_00460e30(&CStack_170,0);
     return;
   }
-  _fscanf(file,"%d\n");
+  _fscanf(file,"%d\n",&iStack_c);
   iVar1 = 0;
   if (0 < iStack_c) {
     do {
-      _fscanf(file,"%s\n");
+      _fscanf(file,"%s\n",acStack_5c);
       (*((this_ptr->base).vtable)->mount)(&this_ptr->base,acStack_5c);
       iVar1 = iVar1 + 1;
     } while (iVar1 < iStack_c);

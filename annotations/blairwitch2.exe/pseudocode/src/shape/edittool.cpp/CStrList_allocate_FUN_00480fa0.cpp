@@ -19,7 +19,7 @@ void __cdecl shape_edittool_cpp_CStrList_allocate_FUN_00480fa0(CStrList *this_pt
   if (new_capacity < 1) {
     g_CurrentFilename = "..\\shape\\edittool.cpp";
     g_CurrentLineNumber = 3021;
-    core_main_c_displayErrorAndQuit_FUN_004e4500("CStrList::allocate - invalid count: %d");
+    core_main_c_displayErrorAndQuit_FUN_004e4500("CStrList::allocate - invalid count: %d",new_capacity);
   }
   if (this_ptr->capacity < new_capacity) {
     this_ptr->capacity = new_capacity;

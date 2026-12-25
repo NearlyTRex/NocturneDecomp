@@ -17,7 +17,7 @@ int __cdecl shape_edittool_cpp_CEditorTools_promptForValidFloat_FUN_00495e70(CEd
     local_38[0] = '\0';
   }
   else {
-    _sprintf(local_38,"%g");
+    _sprintf(local_38,"%g",(double)*result_ptr);
   }
   while( true ) {
     while( true ) {
@@ -33,7 +33,7 @@ int __cdecl shape_edittool_cpp_CEditorTools_promptForValidFloat_FUN_00495e70(CEd
     }
     if ((enable_range_check == 0) || ((min_value <= local_18 && (local_18 <= max_value)))) break;
     shape_edittool_cpp_CEditorTools_showError_FUN_004943a0
-              (this_ptr,"Please enter a valid integer between %g and %g.");
+              (this_ptr,"Please enter a valid integer between %g and %g.",(double)min_value,(double)max_value);
   }
   *result_ptr = local_18;
   return 1;

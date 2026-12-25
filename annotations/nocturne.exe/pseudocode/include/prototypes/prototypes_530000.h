@@ -53,7 +53,7 @@ int __cdecl engine_special_cpp_initializeExternalRenderer_FUN_00530e60(void);
 int __cdecl engine_special_cpp_loadExternalRenderer_FUN_00531780(HWND window_handle);
 int __cdecl engine_special_cpp_kill_FUN_005322b0(void);
 int __cdecl engine_special_cpp_lockFrame_FUN_005322e0(void);
-int __cdecl engine_special_cpp_unlockFrame_FUN_00532320(int clear_lock_flag);
+int __cdecl engine_special_cpp_unlockFrame_FUN_00532320(void);
 int __cdecl engine_special_cpp_beginScene_FUN_00532340(void);
 int __cdecl engine_special_cpp_endScene_FUN_00532360(void);
 int __cdecl engine_special_cpp_selectTexture_FUN_00532380(SMRGLTextureBasic *texture_info);

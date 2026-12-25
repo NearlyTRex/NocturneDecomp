@@ -19,7 +19,8 @@ void __cdecl core_actor_cpp_archiveOrientation_FUN_0040b550(COrientation *orient
     }
   }
   else {
-    _fprintf(g_ActorDataFile,"%s%g,%g,%g");
+    _fprintf(g_ActorDataFile,"%s%g,%g,%g",g_PropertyNamePrefix,(double)orient_ptr->pitch,
+               (double)orient_ptr->heading,(double)orient_ptr->bank);
   }
   core_actor_cpp_archiveDescription_FUN_0040b400("Euler PBH orientation",property_name);
   return;

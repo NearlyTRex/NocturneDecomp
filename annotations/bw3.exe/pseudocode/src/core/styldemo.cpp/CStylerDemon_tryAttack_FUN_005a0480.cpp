@@ -91,7 +91,8 @@ int __cdecl core_styldemo_cpp_CStylerDemon_tryAttack_FUN_005a0480(CStylerDemon *
   local_14 = core_actor_cpp_normalizeAngleToPi_FUN_0040cfa0
                        (local_58 - (this_ptr->base).base.base.orient.vec.y);
   if (((float)0.34906585038888899 <= ABS(local_14)) || (4 < local_18)) goto LAB_005a05d1;
-  engine_console_cpp_CConsole_printf_FUN_00441ff0(g_CConsolePtr,"Casting %d\n");
+  engine_console_cpp_CConsole_printf_FUN_00441ff0
+            (g_CConsolePtr,"Casting %d\n",this_ptr->spell_index);
   switch(this_ptr->spell_index) {
   case 0:
     iVar4 = 0xc;

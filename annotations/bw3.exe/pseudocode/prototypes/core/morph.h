@@ -115,7 +115,7 @@ CMotionList * __cdecl CMotionList::ctor(CMotionList *this_ptr);
 
 // Original: core_morph.cpp_CMotionList_dtor_FUN_004fb1f0
 // Address: 004fb1f0
-CMotionList * __cdecl CMotionList::dtor(CMotionList *this_ptr);
+CMotionList * __cdecl CMotionList::dtor(CMotionList *this_ptr,uint flags);
 
 // Original: core_morph.cpp_CMotionList_free_FUN_004fb210
 // Address: 004fb210

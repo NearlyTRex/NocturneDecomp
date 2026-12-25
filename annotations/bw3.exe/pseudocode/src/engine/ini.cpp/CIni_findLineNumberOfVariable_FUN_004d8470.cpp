@@ -29,7 +29,7 @@ int __cdecl engine_ini_cpp_CIni_findLineNumberOfVariable_FUN_004d8470(CIni *this
     g_CurrentLineNumber = 253;
     core_main_c_displayErrorAndQuit_FUN_004e4330("cIni::FindLineNumberOfVariable: Unable to open input");
   }
-  _sprintf(local_114,"[%s]\n");
+  _sprintf(local_114,"[%s]\n",section);
   while (((stream->_flag & 0x10) == 0 &&
          (pcVar5 = _fgets(local_214,0xff,stream), pcVar5 != (char *)0x0))) {
     iVar4 = _strcmp(local_214,local_114);

@@ -112,6 +112,126 @@
   },
   "function_calls": [],
   "globals": [],
+  "param_estimates": {
+    "call_site_count": 14,
+    "call_sites": [
+      {
+        "call_addr": "0040fc1a",
+        "call_type": "direct",
+        "caller": "core_armour.cpp_CArmour_getCollisionType_FUN_0040fc10",
+        "estimated_params": 2,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 8,
+        "stack_params": 2
+      },
+      {
+        "call_addr": "004132aa",
+        "call_type": "direct",
+        "caller": "core_batcreat.cpp_CBatCreature_getCollisionType_FUN_004132a0",
+        "estimated_params": 2,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 8,
+        "stack_params": 2
+      },
+      {
+        "call_addr": "00414c56",
+        "call_type": "direct",
+        "caller": "core_batman.cpp_CBatman_getCollisionType_FUN_00414c40",
+        "estimated_params": 2,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 8,
+        "stack_params": 2
+      },
+      {
+        "call_addr": "00415a1a",
+        "call_type": "direct",
+        "caller": "core_biggs.cpp_CBiggs_getCollisionType_FUN_00415a10",
+        "estimated_params": 2,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 8,
+        "stack_params": 2
+      },
+      {
+        "call_addr": "0041a3f6",
+        "call_type": "direct",
+        "caller": "core_boneguy.cpp_CBoneGuy_getCollisionType_FUN_0041a3e0",
+        "estimated_params": 2,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 8,
+        "stack_params": 2
+      },
+      {
+        "call_addr": "0045a256",
+        "call_type": "direct",
+        "caller": "core_dracbrid.cpp_CDraculaBride_getCollisionType_FUN_0045a240",
+        "estimated_params": 2,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 8,
+        "stack_params": 2
+      },
+      {
+        "call_addr": "004a88da",
+        "call_type": "direct",
+        "caller": "core_gargoyle.cpp_CGargoyle_getCollisionType_FUN_004a88d0",
+        "estimated_params": 2,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 8,
+        "stack_params": 2
+      },
+      {
+        "call_addr": "004b99ba",
+        "call_type": "direct",
+        "caller": "core_hotdemon.cpp_CHotDemon_getCollisionType_FUN_004b99b0",
+        "estimated_params": 2,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 8,
+        "stack_params": 2
+      },
+      {
+        "call_addr": "004bcfba",
+        "call_type": "direct",
+        "caller": "core_imp.cpp_CImp_getCollisionType_FUN_004bcfb0",
+        "estimated_params": 2,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 8,
+        "stack_params": 2
+      },
+      {
+        "call_addr": "004dc92a",
+        "call_type": "direct",
+        "caller": "core_mobster.cpp_CMobster_getCollisionType_FUN_004dc920",
+        "estimated_params": 2,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 8,
+        "stack_params": 2
+      }
+    ],
+    "confidence": "high",
+    "declared_params": 2,
+    "declared_stack_bytes": 8,
+    "estimated_params": 2,
+    "matches_declared": true
+  },
   "pcode_summary": {
     "avg_pcode_per_instr": 6.104166666666667,
     "instruction_count": 48,
@@ -197,5 +317,36 @@
       }
     ]
   },
-  "suspects": []
+  "suspects": [],
+  "vtable_info": {
+    "entries": [
+      {
+        "class_name": "CBassPlayer",
+        "offset": 52,
+        "vtable_addr": "005a2c04"
+      },
+      {
+        "class_name": "CTentacle",
+        "offset": 52,
+        "vtable_addr": "005a3104"
+      },
+      {
+        "class_name": "CDrone",
+        "offset": 52,
+        "vtable_addr": "0059c714"
+      },
+      {
+        "class_name": "CWerewolf",
+        "offset": 52,
+        "vtable_addr": "005a4314"
+      },
+      {
+        "class_name": "CBride",
+        "offset": 52,
+        "vtable_addr": "0059ad24"
+      }
+    ],
+    "in_vtable": true,
+    "vtable_count": 27
+  }
 }

@@ -247,7 +247,7 @@ LAB_004ba56c:
     if (iVar5 < 0x8000) {
       this_ptr->gamma = 0x8000;
     }
-    _sprintf(acStack_8c,"Gamma : %f");
+    _sprintf(acStack_8c,"Gamma : %f",(double)this_ptr->gamma * 1.52587890625e-05);
     core_game_cpp_CGame_displayMessage_FUN_004b46b0(this_ptr,acStack_8c,1.0);
     core_set_cpp_CDemonSet_setGamma_FUN_0053b1c0(g_CDemonSetPtr,this_ptr->gamma);
   }
@@ -258,7 +258,7 @@ LAB_004ba56c:
     if (0x10000 < iVar5) {
       this_ptr->gamma = 0x10000;
     }
-    _sprintf(&stack0xfffffe7c,"Gamma : %f");
+    _sprintf(&stack0xfffffe7c,"Gamma : %f",(double)this_ptr->gamma * 1.52587890625e-05);
     core_game_cpp_CGame_displayMessage_FUN_004b46b0(this_ptr,&stack0xfffffe7c,1.0);
     core_set_cpp_CDemonSet_setGamma_FUN_0053b1c0(g_CDemonSetPtr,this_ptr->gamma);
   }

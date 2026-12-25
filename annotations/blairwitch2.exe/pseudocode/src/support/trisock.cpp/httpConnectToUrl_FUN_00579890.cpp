@@ -31,7 +31,7 @@ int __cdecl support_trisock_cpp_httpConnectToUrl_FUN_00579890(char *url,char *ho
   }
   else {
     __arrinit(auStack_58,0xc,&g_IpAddrTypeInfo);
-    _sprintf(&stack0xfffff420,"Looking up %s");
+    _sprintf(&stack0xfffff420,"Looking up %s",host_name);
     iVar3 = (*pvVar2)(0,&stack0xfffff420);
     if (iVar3 != 0) {
       iVar3 = support_trisock_cpp_lookupHostByName_FUN_00579720(host_name,auStack_2e0);

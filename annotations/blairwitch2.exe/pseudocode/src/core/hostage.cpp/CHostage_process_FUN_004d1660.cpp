@@ -154,9 +154,10 @@ void __cdecl core_hostage_cpp_CHostage_process_FUN_004d1660(CHostage *this_ptr,f
     uVar14 = core_motion_cpp_CMotionController_advance_FUN_005030c0(pCStack_30,&stack0xfffffd8c);
     if (uVar14 < 0xb) {
       if (uVar14 == 6) {
-        if ((this_ptr->base).base.grabbed_by != (CDemonActor *)0x0) {
+        pCVar20 = (this_ptr->base).base.grabbed_by;
+        if (pCVar20 != (CDemonActor *)0x0) {
           engine_console_cpp_CConsole_printf_FUN_00436710
-                    (g_CConsolePtr,"%s escaping from %s\n");
+                    (g_CConsolePtr,"%s escaping from %s\n",this_ptr,pCVar20);
           core_charactr_cpp_SDamageInfo_ctor_FUN_004222d0(&SStack_270);
           SStack_270.damage_amount = core_actor_cpp_getRandomFloatFromRange_FUN_0040cf60(10.0,15.0);
           SStack_270.attacker = (CDemonActor *)this_ptr;
@@ -300,7 +301,7 @@ LAB_004d1ac4:
                pCVar11 = g_CConsolePtr, iVar13 == 0)) goto LAB_004d20aa;
             this_ptr->hostage_state = 1;
             engine_console_cpp_CConsole_printf_FUN_00436710
-                      (pCVar11,"%s rescued, entering follow mode\n");
+                      (pCVar11,"%s rescued, entering follow mode\n",this_ptr);
             core_event_cpp_CEventList_executeCommands_FUN_004894f0
                       (g_CEventListPtr,this_ptr->hero_found_me_event);
           }
@@ -346,7 +347,8 @@ LAB_004d1ac4:
                 core_motion_cpp_CMotionController_setDesiredState_FUN_00503620(&pCVar2->base,0,1);
                 pCVar11 = g_CConsolePtr;
                 this_ptr->hostage_state = 2;
-                engine_console_cpp_CConsole_printf_FUN_00436710(pCVar11,"%s left behind!\n");
+                engine_console_cpp_CConsole_printf_FUN_00436710
+                          (pCVar11,"%s left behind!\n",this_ptr);
                 core_event_cpp_CEventList_executeCommands_FUN_004894f0
                           (g_CEventListPtr,this_ptr->hero_left_me_event);
                 (this_ptr->base).base.hero_proximity_timer = 0.0;
@@ -356,7 +358,7 @@ LAB_004d1ac4:
           else {
             this_ptr->hostage_state = 3;
             engine_console_cpp_CConsole_printf_FUN_00436710
-                      (pCVar11,"%s was led close enough, going home!\n");
+                      (pCVar11,"%s was led close enough, going home!\n",this_ptr);
             core_event_cpp_CEventList_executeCommands_FUN_004894f0
                       (g_CEventListPtr,this_ptr->going_to_sit_down_event);
             (this_ptr->base).base.hero_proximity_timer = 0.0;
@@ -387,7 +389,7 @@ LAB_004d1ac4:
             this_ptr->hostage_state = 1;
             core_motion_cpp_CMotionController_setDesiredState_FUN_00503620(&pCVar2->base,iVar13,1);
             engine_console_cpp_CConsole_printf_FUN_00436710
-                      (g_CConsolePtr,"%s was left behind, but now can follow again!\n");
+                      (g_CConsolePtr,"%s was left behind, but now can follow again!\n",this_ptr);
             core_event_cpp_CEventList_executeCommands_FUN_004894f0
                       (g_CEventListPtr,this_ptr->hero_came_back_event);
           }
@@ -396,7 +398,7 @@ LAB_004d1ac4:
           if (this_ptr->next_way_point == (CDemonActor *)0x0) {
             this_ptr->hostage_state = 2;
             engine_console_cpp_CConsole_printf_FUN_00436710
-                      (pCVar11,"%s doesn't know next waypoint going home.  Help me!\n");
+                      (pCVar11,"%s doesn't know next waypoint going home.  Help me!\n",this_ptr);
           }
           else {
             core_charactr_cpp_CCharacter_followActor_FUN_00428260
@@ -405,12 +407,13 @@ LAB_004d1ac4:
             switch(this_ptr->follow_state) {
             case 0:
               engine_console_cpp_CConsole_printf_FUN_00436710
-                        (g_CConsolePtr,"%s reached waypoint %s!\n");
+                        (g_CConsolePtr,"%s reached waypoint %s!\n",this_ptr,
+                         this_ptr->next_way_point);
               pCVar11 = g_CConsolePtr;
               if ((CWayPoint *)this_ptr->next_way_point == (CWayPoint *)this_ptr->goal_way_point) {
                 this_ptr->hostage_state = 4;
                 engine_console_cpp_CConsole_printf_FUN_00436710
-                          (pCVar11,"%s rescued and taken home!\n");
+                          (pCVar11,"%s rescued and taken home!\n",this_ptr);
                 this_ptr->next_way_point = (CDemonActor *)0x0;
               }
               else {
@@ -431,7 +434,7 @@ LAB_004d1ac4:
               pCVar11 = g_CConsolePtr;
               this_ptr->hostage_state = 2;
               engine_console_cpp_CConsole_printf_FUN_00436710
-                        (pCVar11,"%s got confused going home.  Help me!\n");
+                        (pCVar11,"%s got confused going home.  Help me!\n",this_ptr);
               core_motion_cpp_CMotionController_setDesiredState_FUN_00503620(&pCVar2->base,0,1);
               core_event_cpp_CEventList_executeCommands_FUN_004894f0
                         (g_CEventListPtr,this_ptr->sit_down_event);
@@ -556,7 +559,7 @@ LAB_004d20aa:
           core_motion_cpp_CMotionController_setDesiredState_FUN_00503620
                     (&(this_ptr->base).base.model.base,0,1);
           engine_console_cpp_CConsole_printf_FUN_00436710
-                    (g_CConsolePtr,"%s confused while walking to scriptDest!\n");
+                    (g_CConsolePtr,"%s confused while walking to scriptDest!\n",this_ptr);
         }
       }
     }

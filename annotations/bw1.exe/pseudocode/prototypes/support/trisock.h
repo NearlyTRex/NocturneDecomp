@@ -179,7 +179,7 @@ void __cdecl dnsRequestQueue(void *request);
 
 // Original: support_trisock.cpp_dnsRequestUnlink_FUN_0059dfc0
 // Address: 0059dfc0
-void __cdecl dnsRequestUnlink(void *request);
+void __cdecl dnsRequestUnlink(void *request,int unused_flag);
 
 // Original: support_trisock.cpp_initHttpRequest_FUN_0059e040
 // Address: 0059e040

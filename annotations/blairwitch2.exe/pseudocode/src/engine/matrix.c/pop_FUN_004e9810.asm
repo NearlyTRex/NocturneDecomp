@@ -5,7 +5,7 @@
 ;
 ;
 ; XREF[2]:
-;   engine_drender.cpp_pop_FUN_0046b4a0 at 0046b4a0
+;   engine_drender.cpp_CDemonRenderer_matrixPop_FUN_0046b4a0 at 0046b4a0
 ;   shape_edittool.cpp_CEditorTools_draw3DAxisLabelsAt_FUN_0047ff50 at 0047ffe8
 ;
 ; Referenced Globals:

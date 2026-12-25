@@ -96,7 +96,7 @@ section .text
     PUSH dword ptr [ESP + 0x10]         ; 005a4cc8
     PUSH ESI                            ; 005a4ccc
     CALL core_union.cpp_CUnion_processRangeAttackState_FUN_005a4e90 ; 005a4ccd
-        ;   XREF to: 005a4e90 (UNCONDITIONAL_CALL)  ; void core_union.cpp_CUnion_processRangeAttackState_FUN_005a4e90(CUnion * this_ptr)
+        ;   XREF to: 005a4e90 (UNCONDITIONAL_CALL)  ; void core_union.cpp_CUnion_processRangeAttackState_FUN_005a4e90(CUnion * this_ptr, float delta_time)
     ADD ESP,0x8                         ; 005a4cd2
     POP ESI                             ; 005a4cd5
     POP EBX                             ; 005a4cd6
@@ -121,7 +121,7 @@ section .text
     PUSH dword ptr [ESP + 0x10]         ; 005a4cfa
     PUSH ESI                            ; 005a4cfe
     CALL core_union.cpp_CUnion_processMeleeAttackState_FUN_005a4fe0 ; 005a4cff
-        ;   XREF to: 005a4fe0 (UNCONDITIONAL_CALL)  ; void core_union.cpp_CUnion_processMeleeAttackState_FUN_005a4fe0(CUnion * this_ptr)
+        ;   XREF to: 005a4fe0 (UNCONDITIONAL_CALL)  ; void core_union.cpp_CUnion_processMeleeAttackState_FUN_005a4fe0(CUnion * this_ptr, float delta_time)
     ADD ESP,0x8                         ; 005a4d04
     POP ESI                             ; 005a4d07
     POP EBX                             ; 005a4d08

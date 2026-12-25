@@ -70,11 +70,11 @@ LAB_0055377a:
       sound_sndmain_cpp_setSoundMuted_FUN_00550bd0(iStack_30);
       if (0 < g_MaxSoundChannels) {
         do {
-          _sprintf(acStack_94,"SfxChannel%dEnabled");
+          _sprintf(acStack_94,"SfxChannel%dEnabled",iVar2);
           iStack_1c = sound_sndmain_cpp_isSfxChannelEnabled_FUN_005512a0(iVar2);
           engine_ini_cpp_CIniFile_getInteger_FUN_004d8b20(ini_file,acStack_94,&iStack_1c);
           sound_sndmain_cpp_enableSfxChannel_FUN_00551220(iVar2,iStack_1c);
-          _sprintf(acStack_94,"SfxChannel%dVol");
+          _sprintf(acStack_94,"SfxChannel%dVol",iVar2);
           fStack_18 = sound_sndmain_cpp_getSfxChannelVol_FUN_00551190(iVar2);
           fStack_14 = fStack_18;
           engine_ini_cpp_CIniFile_getFloat_FUN_004d8bc0(ini_file,acStack_94,&fStack_18);

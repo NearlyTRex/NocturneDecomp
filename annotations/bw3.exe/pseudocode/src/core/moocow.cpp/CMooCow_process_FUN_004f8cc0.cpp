@@ -113,7 +113,7 @@ LAB_004f8f31:
       iVar5 = core_actor_cpp_getRandomInt_FUN_0040cea0(0,4);
       core_motion_cpp_CMotionController_setDesiredState_FUN_004fc0d0(&pCVar1->base,iVar5,iVar7);
       engine_console_cpp_CConsole_printf_FUN_00441ff0
-                (g_CConsolePtr,"%s confused while walking to scriptDest!\n");
+                (g_CConsolePtr,"%s confused while walking to scriptDest!\n",this_ptr);
     }
   }
 LAB_004f8d9f:

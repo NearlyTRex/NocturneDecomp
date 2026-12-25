@@ -2,17 +2,17 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 74,
-    "complexity_score": 125,
+    "complexity_score": 126,
     "cross_reference_count": 2,
     "function_call_count": 4,
     "global_count": 1,
     "max_suspect_severity": "moderate",
-    "pseudocode_lines": 30,
+    "pseudocode_lines": 31,
     "suspect_count": 9,
     "suspect_types": [
       "pointer_cast"
     ],
-    "total_lines": 104
+    "total_lines": 105
   },
   "cross_references": [
     {
@@ -43,7 +43,7 @@
   "function_calls": [
     {
       "addr": "005a28c0",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "crt_unknown.c_sprintf_FUN_005a28c0"
     },
     {
@@ -228,12 +228,12 @@
       "line": 30,
       "match": "(char *)((int)request",
       "severity": "moderate",
-      "text": "_sprintf((char *)((int)request + 0xa18),\"Error receiving %s from %s\");",
+      "text": "_sprintf((char *)((int)request + 0xa18),\"Error receiving %s from %s\",(int)request + 0x500",
       "type": "pointer_cast"
     },
     {
       "description": "Complex pointer cast",
-      "line": 31,
+      "line": 32,
       "match": "(uint *)((int)request",
       "severity": "moderate",
       "text": "*(uint *)((int)request + 0xd28) = 0xfffffffb;",

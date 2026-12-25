@@ -14,7 +14,8 @@ void __cdecl core_inv_cpp_CInventory_removeItem_FUN_004db8e0(CInventory *this_pt
   CDemonActor **ppCVar3;
   int iVar4;
   
-  engine_console_cpp_CConsole_printf_FUN_00436710(g_CConsolePtr,"Deleting: %s\n");
+  engine_console_cpp_CConsole_printf_FUN_00436710
+            (g_CConsolePtr,"Deleting: %s\n",item_to_remove);
   if ((CWeapon *)item_to_remove == this_ptr->selected_weapons[this_ptr->current_group]) {
     this_ptr->selected_weapons[this_ptr->current_group] = (CWeapon *)0x0;
   }

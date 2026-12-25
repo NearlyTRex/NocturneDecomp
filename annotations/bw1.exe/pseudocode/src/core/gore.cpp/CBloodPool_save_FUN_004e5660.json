@@ -2,15 +2,17 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 51,
-    "complexity_score": 8,
+    "complexity_score": 51,
     "cross_reference_count": 1,
     "function_call_count": 1,
     "global_count": 3,
-    "max_suspect_severity": "clean",
-    "pseudocode_lines": 8,
-    "suspect_count": 0,
-    "suspect_types": [],
-    "total_lines": 59
+    "max_suspect_severity": "moderate",
+    "pseudocode_lines": 16,
+    "suspect_count": 3,
+    "suspect_types": [
+      "sub84_truncation"
+    ],
+    "total_lines": 67
   },
   "cross_references": [
     {
@@ -35,7 +37,7 @@
   "function_calls": [
     {
       "addr": "005c03c0",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "crt_stdio.c_fprintf_FUN_005c03c0"
     }
   ],
@@ -173,5 +175,30 @@
       }
     ]
   },
-  "suspects": []
+  "suspects": [
+    {
+      "description": "SUB84 truncation (extracting 32-bit from 64-bit value)",
+      "line": 11,
+      "match": "SUB84(",
+      "severity": "moderate",
+      "text": "_fprintf(file_handle,\"%f,%f,%f\\n\",SUB84(__BITCAST_UINT64(dVar2),0),(int)((ulonglong)dVar2 >> 0x20),",
+      "type": "sub84_truncation"
+    },
+    {
+      "description": "SUB84 truncation (extracting 32-bit from 64-bit value)",
+      "line": 12,
+      "match": "SUB84(",
+      "severity": "moderate",
+      "text": "SUB84(__BITCAST_UINT64(dVar1),0),(int)((ulonglong)dVar1 >> 0x20),(double)(this_ptr->position).z);",
+      "type": "sub84_truncation"
+    },
+    {
+      "description": "SUB84 truncation (extracting 32-bit from 64-bit value)",
+      "line": 15,
+      "match": "SUB84(",
+      "severity": "moderate",
+      "text": "SUB84(__BITCAST_UINT64((double)this_ptr->age),0),(int)((ulonglong)(double)this_ptr->age >> 0x20),",
+      "type": "sub84_truncation"
+    }
+  ]
 }

@@ -17,14 +17,14 @@ SMRGLHeaderExtended * __cdecl engine_model_c_loadModelChunk_FUN_005011a0(char *f
   
   file = engine_dosio_cpp_getFile_FUN_00460c70("models",filename,"rb");
   if (file == (_FILE *)0x0) {
-    _sprintf(local_60,"Unable to open model: %s");
+    _sprintf(local_60,"Unable to open model: %s",filename);
     g_CurrentFilename = "..\\engine\\model.c";
     g_CurrentLineNumber = 740;
     core_main_c_displayErrorAndQuit_FUN_004e4500(local_60);
   }
   buffer = (SMRGLHeaderExtended *)malloc(model_size + 4);
   if (buffer == (SMRGLHeaderExtended *)0x0) {
-    _sprintf(local_60,"Out of partial model mem : %s");
+    _sprintf(local_60,"Out of partial model mem : %s",filename);
     g_CurrentLineNumber = 751;
     g_CurrentFilename = "..\\engine\\model.c";
     core_main_c_displayErrorAndQuit_FUN_004e4500(local_60);

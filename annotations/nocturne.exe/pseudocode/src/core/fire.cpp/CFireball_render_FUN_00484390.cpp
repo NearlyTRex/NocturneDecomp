@@ -72,7 +72,7 @@ void __cdecl core_fire_cpp_CFireball_render_FUN_00484390(CFireball *this_ptr)
   local_e0.max.x = (pCVar1->max).x;
   local_e0.max.y = (pCVar1->max).y;
   local_e0.max.z = (pCVar1->max).z;
-  iVar5 = core_box_cpp_CBoundingBox3D_isVisible_FUN_0041ceb0(&local_e0);
+  iVar5 = core_box_cpp_CBoundingBox3D_isVisible_FUN_0041ceb0(&local_e0,0);
   if (iVar5 != 0) {
     core_set_cpp_CDemonSet_setLightingParameters_FUN_0050adc0
               (g_CDemonSetPtr,(CVector3f *)this_ptr,(UOrientationVector *)&g_ZeroVector,

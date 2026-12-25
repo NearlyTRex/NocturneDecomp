@@ -2,19 +2,20 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 538,
-    "complexity_score": 258,
+    "complexity_score": 301,
     "cross_reference_count": 3,
     "function_call_count": 12,
     "global_count": 39,
     "max_suspect_severity": "moderate",
-    "pseudocode_lines": 203,
-    "suspect_count": 4,
+    "pseudocode_lines": 211,
+    "suspect_count": 7,
     "suspect_types": [
       "bit_int_float_compare",
+      "format_string_mismatch",
       "shadow_pointer_walk",
       "unrolled_strlen"
     ],
-    "total_lines": 741
+    "total_lines": 749
   },
   "cross_references": [
     {
@@ -52,12 +53,12 @@
   "function_calls": [
     {
       "addr": "004e4330",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "core_main.c_displayErrorAndQuit_FUN_004e4330"
     },
     {
       "addr": "005a5b9c",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "crt_stdio.c_sscanf_FUN_005a5b9c"
     },
     {
@@ -626,8 +627,41 @@
   },
   "suspects": [
     {
+      "actual_args": 0,
+      "description": "Format \"Reference distance specified in %s on line %d, the...\" has 3 specifiers but 0 arguments after it",
+      "expected_args": 3,
+      "format_string": "Reference distance specified in %s on line %d, then again on line %d",
+      "function_name": "core_main_c_displayErrorAndQuit_FUN_004e4330",
+      "line_number": 102,
+      "match": "core_main_c_displayErrorAndQuit_FUN_004e4330(\"Reference distance specified in %s on line %d, then ag",
+      "text": "Format string expects 3 args but got 0",
+      "type": "format_string_mismatch"
+    },
+    {
+      "actual_args": 0,
+      "description": "Format \"Minimum distance specified in %s on line %d, then ...\" has 3 specifiers but 0 arguments after it",
+      "expected_args": 3,
+      "format_string": "Minimum distance specified in %s on line %d, then again on line %d",
+      "function_name": "core_main_c_displayErrorAndQuit_FUN_004e4330",
+      "line_number": 123,
+      "match": "core_main_c_displayErrorAndQuit_FUN_004e4330(\"Minimum distance specified in %s on line %d, then agai",
+      "text": "Format string expects 3 args but got 0",
+      "type": "format_string_mismatch"
+    },
+    {
+      "actual_args": 0,
+      "description": "Format \"Minimum distance specified in %s on line %d, then ...\" has 3 specifiers but 0 arguments after it",
+      "expected_args": 3,
+      "format_string": "Minimum distance specified in %s on line %d, then again on line %d",
+      "function_name": "core_main_c_displayErrorAndQuit_FUN_004e4330",
+      "line_number": 149,
+      "match": "core_main_c_displayErrorAndQuit_FUN_004e4330(\"Minimum distance specified in %s on line %d, then agai",
+      "text": "Format string expects 3 args but got 0",
+      "type": "format_string_mismatch"
+    },
+    {
       "description": "Watcom shadow-pointer walk \u2014 `pCVar6` self-updates via pointer arithmetic on an inner array field reached through a chained field path; the array decays to a pointer and `+ CONST` adds `CONST * sizeof(element)` bytes, matching the outer array stride. Replace `pCVar6->some_field[0]` reads with direct indexing on the original pointer; drop the shadow init and self-update.",
-      "line": 200,
+      "line": 208,
       "match": "pCVar6 = (T *)((pCVar6->FIELD).SUBFIELD...ARRAY + CONST)",
       "severity": "moderate",
       "text": "pCVar6 = (CSfxSample *)((pCVar6->sample_info).name + 4);",
@@ -651,7 +685,7 @@
     },
     {
       "description": "Ghidra mistranslated a Watcom float bit-pattern compare as `(int)x`. Hex 0x3dcccccd is the IEEE 754 bit pattern of 0.1f. Rewrite in a .keep as a plain float compare against 0.1f.",
-      "line": 124,
+      "line": 126,
       "match": "(int)(this_ptr->sample_info).reference_volume_distance < 0x3dcccccd",
       "severity": "moderate",
       "text": "if ((int)(this_ptr->sample_info).reference_volume_distance < 0x3dcccccd) {",

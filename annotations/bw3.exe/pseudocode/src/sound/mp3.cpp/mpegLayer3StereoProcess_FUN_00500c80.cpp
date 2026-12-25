@@ -445,7 +445,8 @@ LAB_00500e7c:
           }
           g_CurrentFilename = "..\\sound\\mp3.cpp";
           g_CurrentLineNumber = 2618;
-          core_main_c_displayErrorAndQuit_FUN_004e4330("Error in streo processing.  File: %s");
+          core_main_c_displayErrorAndQuit_FUN_004e4330
+                    ("Error in streo processing.  File: %s",g_CurrentMp3Filename);
         }
         iVar10 = iVar10 + 1;
         local_4c = local_4c + 2;

@@ -27,7 +27,8 @@ void __cdecl core_dcamera_cpp_CDemonCamera_saveBackdrop_FUN_00453610(CDemonCamer
   int iVar11;
   int iVar12;
   uint flags;
-  char local_20c [256];
+  char local_20c [244];
+  byte auStack_118 [12];
   char local_10c [88];
   byte auStack_b4 [64];
   CVector3i CStack_74;
@@ -57,16 +58,16 @@ void __cdecl core_dcamera_cpp_CDemonCamera_saveBackdrop_FUN_00453610(CDemonCamer
       g_CameraFogGrid.scroll_vector.z == 0) {
     g_ImageBytesPerPixel = 1;
   }
-  _sprintf(local_20c,"%s.fog");
+  _sprintf(local_20c,"%s.fog",this_ptr->camera_name);
   file_handle = engine_dosio_cpp_getFile_FUN_00479180("backdrop",local_20c,"rb");
   if (file_handle == (_FILE *)0x0) {
-    _sprintf(local_10c,"backdrop\\%s");
+    _sprintf(local_10c,"backdrop\\%s",local_20c);
     support_trstream_cpp_COutStreamFile_ctorOpen_FUN_005a17f0(&local_5c,local_10c,"wb");
     bVar1 = support_trstream_cpp_COutStreamFile_isOpen_FUN_005a1990(&local_5c);
     if (CONCAT31(extraout_var,bVar1) == 0) {
       g_CurrentFilename = "..\\core\\dcamera.cpp";
       g_CurrentLineNumber = 4905;
-      core_main_c_displayErrorAndQuit_FUN_005030e0("Can't create %s");
+      core_main_c_displayErrorAndQuit_FUN_005030e0("Can't create %s",local_10c);
     }
     support_trstream_cpp_COutStreamFile_write_FUN_005a18f0(&local_5c,&g_CameraFogGrid,0x1000);
     if (g_CameraFogGrid.density_multiplier == 0) {
@@ -198,18 +199,21 @@ void __cdecl core_dcamera_cpp_CDemonCamera_saveBackdrop_FUN_00453610(CDemonCamer
           if (iVar11 == 0) {
             g_CurrentFilename = "..\\core\\dcamera.cpp";
             g_CurrentLineNumber = 5014;
-            core_main_c_displayErrorAndQuit_FUN_005030e0("Error compressing %s");
+            core_main_c_displayErrorAndQuit_FUN_005030e0("Error compressing %s",auStack_118)
+            ;
           }
           if (local_5c.base.vtable != (void *)0x0) {
             g_CurrentFilename = "..\\core\\dcamera.cpp";
             g_CurrentLineNumber = 5016;
-            core_main_c_displayErrorAndQuit_FUN_005030e0("Not all bytes consumed compressing %s");
+            core_main_c_displayErrorAndQuit_FUN_005030e0
+                      ("Not all bytes consumed compressing %s",auStack_118);
           }
           bVar1 = support_trstream_cpp_COutStreamFile_isOpen_FUN_005a1990(&local_68);
           if (CONCAT31(extraout_var_00,bVar1) == 0) {
             g_CurrentFilename = "..\\core\\dcamera.cpp";
             g_CurrentLineNumber = 5017;
-            core_main_c_displayErrorAndQuit_FUN_005030e0("Error writing compressed file %s");
+            core_main_c_displayErrorAndQuit_FUN_005030e0
+                      ("Error writing compressed file %s",auStack_118);
           }
           local_54 = (char  [4])((int)local_54 + 0x12c00);
           local_5c.file = (_FILE *)((int)&local_5c.file[0xb89]._bufsize + 2);

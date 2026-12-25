@@ -59,6 +59,71 @@
       "value": "0x10"
     }
   ],
+  "param_estimates": {
+    "call_site_count": 5,
+    "call_sites": [
+      {
+        "call_addr": "0050bf8b",
+        "call_type": "direct",
+        "caller": "core_menu.cpp_configureSoundOptions_FUN_0050ba70",
+        "estimated_params": 0,
+        "instructions_analyzed": 19,
+        "method": "push_count",
+        "reg_params": [],
+        "stack_bytes": 0,
+        "stack_params": 0
+      },
+      {
+        "call_addr": "005752ab",
+        "call_type": "direct",
+        "caller": "sound_sndmain.cpp_setAudioSampleRate_FUN_005752a0",
+        "estimated_params": 1,
+        "instructions_analyzed": 2,
+        "method": "push_count",
+        "reg_params": [],
+        "stack_bytes": 4,
+        "stack_params": 1
+      },
+      {
+        "call_addr": "0050c7f6",
+        "call_type": "direct",
+        "caller": "core_menu.cpp_configureSoundOptions_FUN_0050ba70",
+        "estimated_params": 0,
+        "instructions_analyzed": 1,
+        "method": "push_count",
+        "reg_params": [],
+        "stack_bytes": 0,
+        "stack_params": 0
+      },
+      {
+        "call_addr": "0050c813",
+        "call_type": "direct",
+        "caller": "core_menu.cpp_configureSoundOptions_FUN_0050ba70",
+        "estimated_params": 0,
+        "instructions_analyzed": 4,
+        "method": "push_count",
+        "reg_params": [],
+        "stack_bytes": 0,
+        "stack_params": 0
+      },
+      {
+        "call_addr": "0057528b",
+        "call_type": "direct",
+        "caller": "sound_sndmain.cpp_setAudioChannelCount_FUN_00575280",
+        "estimated_params": 2,
+        "instructions_analyzed": 4,
+        "method": "push_count",
+        "reg_params": [],
+        "stack_bytes": 8,
+        "stack_params": 2
+      }
+    ],
+    "confidence": "medium",
+    "declared_params": 0,
+    "declared_stack_bytes": 0,
+    "estimated_params": 0,
+    "matches_declared": true
+  },
   "pcode_summary": {
     "avg_pcode_per_instr": 3.5714285714285716,
     "instruction_count": 7,

@@ -92,7 +92,7 @@ int __cdecl core_event_cpp_CEventList_evaluateAtom_FUN_0048e7e0(CEventList *this
   int local_b4;
   int local_b0;
   int local_ac;
-  float local_a8;
+  float local_a8 [2];
   int local_a0;
   int local_98;
   int local_94;
@@ -225,7 +225,8 @@ int __cdecl core_event_cpp_CEventList_evaluateAtom_FUN_0048e7e0(CEventList *this
     iVar7 = _stricmp(local_18c,"exists");
     if (iVar7 == 0) {
       local_e4 = -1;
-      sscanf(expression + *parse_position," ( %[^ )] )%n");
+      sscanf
+                (expression + *parse_position," ( %[^ )] )%n",acStack_255 + 1,&local_e4);
       if (local_e4 < 3) {
         pcVar16 = "Error parsing exists parameters.";
         pcVar17 = g_EventErrorMessageBuffer;
@@ -281,7 +282,7 @@ int __cdecl core_event_cpp_CEventList_evaluateAtom_FUN_0048e7e0(CEventList *this
       iVar7 = _stricmp(local_18c,"fieldNotesDisplayed");
       if (iVar7 == 0) {
         local_dc = -1;
-        sscanf(expression + *parse_position," ( )%n");
+        sscanf(expression + *parse_position," ( )%n",&local_dc);
         if (local_dc < 2) {
           pcVar16 = "Error parsing fieldNotesDisplayed condition.";
           pcVar17 = g_EventErrorMessageBuffer;
@@ -321,7 +322,8 @@ int __cdecl core_event_cpp_CEventList_evaluateAtom_FUN_0048e7e0(CEventList *this
             return -1;
           }
           local_d8 = -1;
-          sscanf(expression + *parse_position," (%[^)])%n");
+          sscanf
+                    (expression + *parse_position," (%[^)])%n",acStack_6a1 + 1,&local_d8);
           if (local_d8 < 3) {
             pcVar16 = "Error parsing hasItem parameters.";
             pcVar17 = g_EventErrorMessageBuffer;
@@ -375,7 +377,9 @@ int __cdecl core_event_cpp_CEventList_evaluateAtom_FUN_0048e7e0(CEventList *this
           iVar7 = _stricmp(local_18c,"hasItemType");
           if (iVar7 == 0) {
             local_78 = -1;
-            sscanf(expression + *parse_position," (%[^,], %[^)] )%n");
+            sscanf
+                      (expression + *parse_position," (%[^,], %[^)] )%n",acStack_63d + 1,local_a25 + 1,
+                       &local_78);
             if (local_78 < 5) {
               pcVar16 = "Error parsing hasItemType parameters.";
               pcVar17 = g_EventErrorMessageBuffer;
@@ -477,7 +481,8 @@ int __cdecl core_event_cpp_CEventList_evaluateAtom_FUN_0048e7e0(CEventList *this
               return -1;
             }
             local_cc = -1;
-            sscanf(expression + *parse_position," ( %d )%n");
+            sscanf
+                      (expression + *parse_position," ( %d )%n",&local_c8,&local_cc);
             if (local_cc < 3) {
               pcVar16 = "Error parsing hasKeyMask parameters.";
               pcVar17 = g_EventErrorMessageBuffer;
@@ -539,7 +544,8 @@ int __cdecl core_event_cpp_CEventList_evaluateAtom_FUN_0048e7e0(CEventList *this
             iVar7 = _stricmp(local_18c,"isBroken");
             if (iVar7 == 0) {
               local_c4 = -1;
-              sscanf(expression + *parse_position," (%[^)])%n");
+              sscanf
+                        (expression + *parse_position," (%[^)])%n",acStack_9c1 + 1,&local_c4);
               if (local_c4 < 3) {
                 pcVar16 = "Error parsing isBroken parameters.";
                 pcVar17 = g_EventErrorMessageBuffer;
@@ -600,7 +606,8 @@ int __cdecl core_event_cpp_CEventList_evaluateAtom_FUN_0048e7e0(CEventList *this
             iVar7 = _stricmp(local_18c,"isCurrentCamera");
             if (iVar7 == 0) {
               local_bc = -1;
-              sscanf(expression + *parse_position," ( %[^ )] )%n");
+              sscanf
+                        (expression + *parse_position," ( %[^ )] )%n",local_510,&local_bc);
               if (local_bc < 3) {
                 pcVar16 = "Error parsing isCurrentCamera parameters.";
                 pcVar17 = g_EventErrorMessageBuffer;
@@ -630,7 +637,8 @@ int __cdecl core_event_cpp_CEventList_evaluateAtom_FUN_0048e7e0(CEventList *this
               iVar7 = _stricmp(local_18c,"isCurrentSet");
               if (iVar7 == 0) {
                 local_b8 = -1;
-                sscanf(expression + *parse_position," ( %[^ )] )%n");
+                sscanf
+                          (expression + *parse_position," ( %[^ )] )%n",local_7cc,&local_b8);
                 if (local_b8 < 3) {
                   pcVar16 = "Error parsing isCurrentSet parameters.";
                   pcVar17 = g_EventErrorMessageBuffer;
@@ -666,7 +674,8 @@ int __cdecl core_event_cpp_CEventList_evaluateAtom_FUN_0048e7e0(CEventList *this
                 iVar7 = _stricmp(local_18c,"isDead");
                 if (iVar7 == 0) {
                   local_b4 = -1;
-                  sscanf(expression + *parse_position," ( %[^ )] )%n");
+                  sscanf
+                            (expression + *parse_position," ( %[^ )] )%n",local_830,&local_b4);
                   if (local_b4 < 3) {
                     pcVar16 = "Error parsing isDead parameters.";
                     pcVar17 = g_EventErrorMessageBuffer;
@@ -704,7 +713,8 @@ int __cdecl core_event_cpp_CEventList_evaluateAtom_FUN_0048e7e0(CEventList *this
                   iVar7 = _stricmp(local_18c,"isFadeFinished");
                   if (iVar7 == 0) {
                     local_b0 = -1;
-                    sscanf(expression + *parse_position," ( )%n");
+                    sscanf
+                              (expression + *parse_position," ( )%n",&local_b0);
                     this_ptr_00 = g_CGamePtr;
                     if (local_b0 < 2) {
                       pcVar16 = "Error parsing isFadeFinished function.";
@@ -729,7 +739,8 @@ int __cdecl core_event_cpp_CEventList_evaluateAtom_FUN_0048e7e0(CEventList *this
                     iVar7 = _stricmp(local_18c,"isInRange");
                     if (iVar7 == 0) {
                       local_ac = -1;
-                      sscanf(expression + *parse_position," ( %n");
+                      sscanf
+                                (expression + *parse_position," ( %n",&local_ac);
                       if (local_ac < 1) {
                         pcVar16 = "Error parsing isInRange parameters.";
                         pcVar17 = g_EventErrorMessageBuffer;
@@ -753,7 +764,8 @@ int __cdecl core_event_cpp_CEventList_evaluateAtom_FUN_0048e7e0(CEventList *this
                         return -1;
                       }
                       local_ac = -1;
-                      sscanf(expression + *parse_position," , %n");
+                      sscanf
+                                (expression + *parse_position," , %n",&local_ac);
                       if (local_ac < 1) {
                         pcVar16 = "Error parsing isInRange parameters.";
                         pcVar17 = g_EventErrorMessageBuffer;
@@ -776,7 +788,8 @@ int __cdecl core_event_cpp_CEventList_evaluateAtom_FUN_0048e7e0(CEventList *this
                         if (-1 < iVar8) {
                           local_ac = -1;
                           sscanf
-                                    (expression + *parse_position," , %f )%n");
+                                    (expression + *parse_position," , %f )%n",local_a8,&local_ac)
+                          ;
                           if (local_ac < 3) {
                             pcVar16 = "Error parsing isInRange parameters.";
                             pcVar17 = g_EventErrorMessageBuffer;
@@ -803,7 +816,7 @@ int __cdecl core_event_cpp_CEventList_evaluateAtom_FUN_0048e7e0(CEventList *this
                                                     (local_140.y - local_128.y) *
                                                     (local_140.y - local_128.y) +
                                                     (local_140.x - local_128.x) *
-                                                    (local_140.x - local_128.x)) <= local_a8);
+                                                    (local_140.x - local_128.x)) <= local_a8[0]);
                           }
                           goto LAB_0048ec8f;
                         }
@@ -813,7 +826,9 @@ int __cdecl core_event_cpp_CEventList_evaluateAtom_FUN_0048e7e0(CEventList *this
                     iVar7 = _stricmp(local_18c,"isOfType");
                     if (iVar7 == 0) {
                       local_98 = -1;
-                      sscanf(expression + *parse_position," ( %[^ ,] , %[^ )] )%n");
+                      sscanf
+                                (expression + *parse_position," ( %[^ ,] , %[^ )] )%n",acStack_381 + 1,
+                                 local_895 + 1,&local_98);
                       if (local_98 < 3) {
                         pcVar16 = "Error parsing isOfType parameters.";
                         pcVar17 = g_EventErrorMessageBuffer;
@@ -902,7 +917,9 @@ int __cdecl core_event_cpp_CEventList_evaluateAtom_FUN_0048e7e0(CEventList *this
                     iVar7 = _stricmp(local_18c,"isFacing");
                     if (iVar7 == 0) {
                       local_88 = -1;
-                      sscanf(expression + *parse_position," (%[^,], %[^,)]%n");
+                      sscanf
+                                (expression + *parse_position," (%[^,], %[^,)]%n",acStack_2b9 + 1,
+                                 local_31d + 1,&local_88);
                       if (local_88 < 5) {
                         pcVar16 = "Error parsing isFacing parameters.";
                         pcVar17 = g_EventErrorMessageBuffer;
@@ -983,8 +1000,9 @@ int __cdecl core_event_cpp_CEventList_evaluateAtom_FUN_0048e7e0(CEventList *this
                       local_10b8 = 45.0;
                       if (expression[*parse_position] == ',') {
                         local_88 = -1;
-                        sscanf(expression + *parse_position,",%f %n")
-                        ;
+                        sscanf
+                                  (expression + *parse_position,",%f %n",&stack0xffffef48,
+                                   &local_88);
                         if (local_88 < 2) {
                           pcVar16 = "Error parsing isFacing parameters.";
                           pcVar17 = g_EventErrorMessageBuffer;
@@ -1072,7 +1090,8 @@ int __cdecl core_event_cpp_CEventList_evaluateAtom_FUN_0048e7e0(CEventList *this
                       iVar7 = _stricmp(local_18c,"isLightOn");
                       if (iVar7 == 0) {
                         local_74 = -1;
-                        sscanf(expression + *parse_position," ( %[^ )] )%n");
+                        sscanf
+                                  (expression + *parse_position," ( %[^ )] )%n",local_4ac,&local_74);
                         if (local_74 < 3) {
                           pcVar16 = "Error parsing isLightOn parameters.";
                           pcVar17 = g_EventErrorMessageBuffer;
@@ -1092,7 +1111,7 @@ int __cdecl core_event_cpp_CEventList_evaluateAtom_FUN_0048e7e0(CEventList *this
                         core_set_cpp_CDemonSet_addLightFilter_FUN_00534770
                                   (g_CDemonSetPtr,local_4ac,&local_70,&local_6c);
                         if (local_70 == (C3DSLight *)0x0) {
-                          _sprintf(local_eb4,"Spotlight %s doesn't exist.");
+                          _sprintf(local_eb4,"Spotlight %s doesn't exist.",local_4ac);
                           pcVar16 = local_eb4;
                           pcVar17 = g_EventErrorMessageBuffer;
                           do {
@@ -1116,8 +1135,8 @@ int __cdecl core_event_cpp_CEventList_evaluateAtom_FUN_0048e7e0(CEventList *this
                                           (local_18c,"isNudityEnabled");
                         if (iVar7 == 0) {
                           local_68 = -1;
-                          sscanf(expression + *parse_position," ( )%n")
-                          ;
+                          sscanf
+                                    (expression + *parse_position," ( )%n",&local_68);
                           if (local_68 < 2) {
                             pcVar16 = "Error parsing isNudityEnabled().";
                             pcVar17 = g_EventErrorMessageBuffer;
@@ -1143,7 +1162,8 @@ int __cdecl core_event_cpp_CEventList_evaluateAtom_FUN_0048e7e0(CEventList *this
                           if (iVar7 == 0) {
                             local_64 = -1;
                             sscanf
-                                      (expression + *parse_position," ( %[^ )] )%n");
+                                      (expression + *parse_position," ( %[^ )] )%n",acStack_705 + 1,
+                                       &local_64);
                             if (local_64 < 3) {
                               pcVar16 = "Error parsing isSfxActive parameters.";
                               pcVar17 = g_EventErrorMessageBuffer;
@@ -1200,7 +1220,8 @@ int __cdecl core_event_cpp_CEventList_evaluateAtom_FUN_0048e7e0(CEventList *this
                             if (iVar7 == 0) {
                               local_5c = -1;
                               sscanf
-                                        (expression + *parse_position," ( %[^ )] )%n");
+                                        (expression + *parse_position," ( %[^ )] )%n",local_574,
+                                         &local_5c);
                               if (local_5c < 3) {
                                 pcVar16 = "Error parsing isTalking parameters.";
                                 pcVar17 = g_EventErrorMessageBuffer;
@@ -1240,7 +1261,8 @@ int __cdecl core_event_cpp_CEventList_evaluateAtom_FUN_0048e7e0(CEventList *this
                               if (iVar7 == 0) {
                                 local_58 = -1;
                                 sscanf
-                                          (expression + *parse_position," ( %[^ )] )%n");
+                                          (expression + *parse_position," ( %[^ )] )%n",local_95c,
+                                           &local_58);
                                 if (local_58 < 3) {
                                   pcVar16 = "Error parsing isVictim parameters.";
                                   pcVar17 = g_EventErrorMessageBuffer;
@@ -1297,7 +1319,8 @@ int __cdecl core_event_cpp_CEventList_evaluateAtom_FUN_0048e7e0(CEventList *this
                               if (iVar7 == 0) {
                                 local_40 = -1;
                                 sscanf
-                                          (expression + *parse_position," ( %[^ )] )%n");
+                                          (expression + *parse_position," ( %[^ )] )%n",local_768,
+                                           &local_40);
                                 if (local_40 < 3) {
                                   pcVar16 = "Error parsing isWeaponDrawn parameters.";
                                   pcVar17 = g_EventErrorMessageBuffer;
@@ -1337,7 +1360,8 @@ int __cdecl core_event_cpp_CEventList_evaluateAtom_FUN_0048e7e0(CEventList *this
                               if (iVar7 == 0) {
                                 local_3c = -1;
                                 sscanf
-                                          (expression + *parse_position," ( %[^ )] )%n");
+                                          (expression + *parse_position," ( %[^ )] )%n",local_3e4,
+                                           &local_3c);
                                 if (local_3c < 3) {
                                   pcVar16 = "Error parsing isWearingGasMask parameters.";
                                   pcVar17 = g_EventErrorMessageBuffer;
@@ -1377,7 +1401,8 @@ int __cdecl core_event_cpp_CEventList_evaluateAtom_FUN_0048e7e0(CEventList *this
                               if (iVar7 == 0) {
                                 local_38 = -1;
                                 sscanf
-                                          (expression + *parse_position,"(%[^)])%n");
+                                          (expression + *parse_position,"(%[^)])%n",local_10b4,
+                                           &local_38);
                                 if (local_38 < 3) {
                                   iVar7 = core_event_cpp_formatEventError_FUN_00488ba0
                                                     ("Error parsing activatePuzzle command");
@@ -1401,7 +1426,7 @@ int __cdecl core_event_cpp_CEventList_evaluateAtom_FUN_0048e7e0(CEventList *this
                                 }
                                 if (local_34 == 0) {
                                   iVar7 = core_event_cpp_formatEventError_FUN_00488ba0
-                                                    ("No such puzzle '%s'");
+                                                    ("No such puzzle '%s'",local_10b4);
                                   return iVar7;
                                 }
                                 local_104 = (uint)(g_INT_026677e0 != 0);
@@ -1416,7 +1441,8 @@ int __cdecl core_event_cpp_CEventList_evaluateAtom_FUN_0048e7e0(CEventList *this
                                   if (iVar7 == 0) {
                                     local_28 = -1;
                                     sscanf
-                                              (expression + *parse_position," ( %[^ )] )%n");
+                                              (expression + *parse_position," ( %[^ )] )%n",local_448,
+                                               &local_28);
                                     if (local_28 < 3) {
                                       pcVar16 = "Error parsing reachedDest parameters.";
                                       pcVar17 = g_EventErrorMessageBuffer;
@@ -1473,7 +1499,8 @@ int __cdecl core_event_cpp_CEventList_evaluateAtom_FUN_0048e7e0(CEventList *this
                                   }
                                   local_24 = -1;
                                   sscanf
-                                            (expression + *parse_position,"(%[^,], %[^)])%n");
+                                            (expression + *parse_position,"(%[^,], %[^)])%n",
+                                             acStack_aed + 1,local_bb5 + 1,&local_24);
                                   if (local_24 < 3) {
                                     pcVar16 = "Error parsing testActorBool parameters.";
                                     pcVar17 = g_EventErrorMessageBuffer;
@@ -1563,7 +1590,8 @@ int __cdecl core_event_cpp_CEventList_evaluateAtom_FUN_0048e7e0(CEventList *this
                                   }
                                   iVar7 = local_fc;
                                   if (local_fc == 0) {
-                                    _sprintf(local_db4,"%s is not a valid boolean actor variable name");
+                                    _sprintf(local_db4,"%s is not a valid boolean actor variable name",
+                                               local_bb5 + 1);
                                     pcVar16 = local_db4;
                                     pcVar17 = g_EventErrorMessageBuffer;
                                     do {
@@ -1597,7 +1625,8 @@ int __cdecl core_event_cpp_CEventList_evaluateAtom_FUN_0048e7e0(CEventList *this
                                 }
                                 local_30 = -1;
                                 sscanf
-                                          (expression + *parse_position," ( %f )%n");
+                                          (expression + *parse_position," ( %f )%n",&local_2c,
+                                           &local_30);
                                 if (local_30 < 3) {
                                   pcVar16 = "Error parsing randBool parameters.";
                                   pcVar17 = g_EventErrorMessageBuffer;
@@ -1633,7 +1662,9 @@ int __cdecl core_event_cpp_CEventList_evaluateAtom_FUN_0048e7e0(CEventList *this
     goto LAB_0048ec8f;
   }
   local_100 = -1;
-  sscanf(expression + *parse_position," ( %s %s %[^ )] )%n");
+  sscanf
+            (expression + *parse_position," ( %s %s %[^ )] )%n",acStack_1f1 + 1,local_8f9 + 1,
+             local_5d9 + 1,&local_100);
   if (local_100 < 3) {
     pcVar16 = "Error parsing cmp parameters.";
     pcVar17 = g_EventErrorMessageBuffer;
@@ -1772,12 +1803,12 @@ int __cdecl core_event_cpp_CEventList_evaluateAtom_FUN_0048e7e0(CEventList *this
     return -1;
   }
   *parse_position = *parse_position + local_100;
-  iVar9 = sscanf(acStack_1f1 + 1,"%d");
+  iVar9 = sscanf(acStack_1f1 + 1,"%d",&local_e8);
   iVar8 = local_e8;
   if (iVar9 != 1) {
     iVar8 = core_event_cpp_CEventList_getCounterValue_FUN_00491510(g_CEventListPtr,acStack_1f1 + 1);
   }
-  iVar9 = sscanf(local_5d9 + 1,"%d");
+  iVar9 = sscanf(local_5d9 + 1,"%d",&local_94);
   if (iVar9 == 1) {
     switch(iVar7) {
     case 0:

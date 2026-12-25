@@ -2,19 +2,20 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 684,
-    "complexity_score": 304,
+    "complexity_score": 331,
     "cross_reference_count": 1,
     "function_call_count": 18,
     "global_count": 55,
     "max_suspect_severity": "moderate",
-    "pseudocode_lines": 219,
-    "suspect_count": 7,
+    "pseudocode_lines": 221,
+    "suspect_count": 9,
     "suspect_types": [
       "pointer_cast",
       "pointer_truncation",
+      "undefined_data",
       "unresolved_funcptr"
     ],
-    "total_lines": 903
+    "total_lines": 905
   },
   "cross_references": [
     {
@@ -79,7 +80,7 @@
     },
     {
       "addr": "005b7790",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "crt_unknown.c_sprintf_FUN_005b7790"
     },
     {
@@ -610,8 +611,24 @@
   },
   "suspects": [
     {
+      "description": "Undefined global data reference",
+      "line": 66,
+      "match": "DAT_01cab788",
+      "severity": "mild",
+      "text": "_sprintf(local_320,\"%s%s\",local_420,&DAT_01cab788);",
+      "type": "undefined_data"
+    },
+    {
+      "description": "Undefined global data reference",
+      "line": 81,
+      "match": "DAT_01cab788",
+      "severity": "mild",
+      "text": "_sprintf(local_520,\"%s%s\",local_120,&DAT_01cab788);",
+      "type": "undefined_data"
+    },
+    {
       "description": "Complex pointer cast",
-      "line": 82,
+      "line": 83,
       "match": "(uint *)((int)SNotesSection_ARRAY_01cab9f4",
       "severity": "moderate",
       "text": "*(uint *)((int)SNotesSection_ARRAY_01cab9f4[0].entries + local_20 + -0xc) = 0x215;",
@@ -619,7 +636,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 83,
+      "line": 84,
       "match": "(int *)((int)SNotesSection_ARRAY_01cab9f4",
       "severity": "moderate",
       "text": "*(int *)((int)SNotesSection_ARRAY_01cab9f4[0].entries + local_20 + -8) = iVar1;",
@@ -627,7 +644,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 180,
+      "line": 182,
       "match": "(code **)((int)pSVar2",
       "severity": "moderate",
       "text": "(iVar4 = (**(code **)((int)pSVar2->vtable + 8))",
@@ -635,7 +652,7 @@
     },
     {
       "description": "Unresolved function pointer (vtable lookup failed)",
-      "line": 180,
+      "line": 182,
       "match": "code *",
       "severity": "moderate",
       "text": "(iVar4 = (**(code **)((int)pSVar2->vtable + 8))",
@@ -643,7 +660,7 @@
     },
     {
       "description": "Pointer value `&CAlphaBitmap_ARRAY_01caf128[0].height` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 86,
+      "line": 88,
       "match": "(int)&CAlphaBitmap_ARRAY_01caf128[0].height",
       "severity": "moderate",
       "text": "iVar1 = iVar1 + *(int *)((int)&CAlphaBitmap_ARRAY_01caf128[0].height + local_1c) + 10;",
@@ -651,7 +668,7 @@
     },
     {
       "description": "Pointer value `pSVar2->vtable` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 180,
+      "line": 182,
       "match": "(int)pSVar2->vtable",
       "severity": "moderate",
       "text": "(iVar4 = (**(code **)((int)pSVar2->vtable + 8))",
@@ -659,7 +676,7 @@
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 86,
+      "line": 88,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
       "text": "iVar1 = iVar1 + *(int *)((int)&CAlphaBitmap_ARRAY_01caf128[0].height + local_1c) + 10;",

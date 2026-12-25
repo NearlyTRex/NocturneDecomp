@@ -105,7 +105,7 @@ void __cdecl core_fire_cpp_CTrail_render_FUN_004b3d20(CTrail *this_ptr)
   g_SRenderVertex_ARRAY_00629014[3].b = 0xffff;
   engine_drender_cpp_CDemonRenderer_renderBlendedDirect_FUN_00483050
             (g_CDemonRenderer_PTR_00612560,&local_84);
-  engine_drender_cpp_pop_FUN_004839a0();
+  engine_drender_cpp_CDemonRenderer_matrixPop_FUN_004839a0(g_CDemonRenderer_PTR_00612560);
   engine_drender_cpp_CDemonRenderer_setBlendMode_FUN_00483dd0(g_CDemonRenderer_PTR_00612560,0);
   return;
 }

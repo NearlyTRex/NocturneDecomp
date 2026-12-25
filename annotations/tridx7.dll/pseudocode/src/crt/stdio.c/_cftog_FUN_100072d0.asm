@@ -59,7 +59,7 @@ section .text
     PUSH EDI                            ; 10007317
     PUSH EBP                            ; 10007318
     CALL crt_stdio.c__fptostr_FUN_1000a2c0 ; 10007319
-        ;   XREF to: 1000a2c0 (UNCONDITIONAL_CALL)  ; errno_t crt_stdio.c__fptostr_FUN_1000a2c0(char * buf, size_t size_in_bytes, int digits, STRFLT pt_flt)
+        ;   XREF to: 1000a2c0 (UNCONDITIONAL_CALL)  ; void crt_stdio.c__fptostr_FUN_1000a2c0(char * buf, int digits, STRFLT pt_flt)
     MOV ECX,dword ptr [ESP + 0x20]      ; 1000731e
     ADD ESP,0xc                         ; 10007322
     DEC ECX                             ; 10007325

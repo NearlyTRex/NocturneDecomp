@@ -16,11 +16,11 @@
 ;   core_dmodel.cpp_CKeyFramedModelInstance_prepareForRendering_FUN_00462540
 ;   crt_math.c_round_FUN_005a3120
 ;   engine_drender.cpp_CDemonRenderer_applyScaledTransform_FUN_0046cf30
+;   engine_drender.cpp_CDemonRenderer_matrixPop_FUN_0046d080
 ;   engine_drender.cpp_CDemonRenderer_processCameraRelativeVertex_FUN_0046ce90
 ;   engine_drender.cpp_CDemonRenderer_processCapturedFaces_FUN_0046e4e0
 ;   engine_drender.cpp_CDemonRenderer_setRenderAlpha_FUN_0046d4c0
 ;   engine_drender.cpp_CDemonRenderer_setTextureCaptureMode_FUN_0046e120
-;   engine_drender.cpp_pop_FUN_0046d080
 ;
 ; *****************************************************************************
 
@@ -69,8 +69,8 @@ section .text
     MOV EDI,dword ptr [0x005f2afc]      ; 00576cfa | g_CDemonRenderer_PTR_005f2afc
     PUSH EDI                            ; 00576d00 | g_CDemonRenderer_01bdd7e4
     MOV dword ptr [EBX + 0x7e8],EAX     ; 00576d01
-    CALL engine_drender.cpp_pop_FUN_0046d080 ; 00576d07
-        ;   XREF to: 0046d080 (UNCONDITIONAL_CALL)  ; void engine_drender.cpp_pop_FUN_0046d080()
+    CALL engine_drender.cpp_CDemonRenderer_matrixPop_FUN_0046d080 ; 00576d07
+        ;   XREF to: 0046d080 (UNCONDITIONAL_CALL)  ; void engine_drender.cpp_CDemonRenderer_matrixPop_FUN_0046d080(CDemonRenderer * this_ptr)
     MOV EAX,dword ptr [EBX + 0x7e8]     ; 00576d0c
     ADD ESP,0x4                         ; 00576d12
     TEST EAX,EAX                        ; 00576d15
@@ -145,8 +145,8 @@ section .text
     MOV EDI,dword ptr [0x005f2afc]      ; 00576dd2 | g_CDemonRenderer_PTR_005f2afc
         ;   Label: LAB_00576dd2
     PUSH EDI                            ; 00576dd8 | g_CDemonRenderer_01bdd7e4
-    CALL engine_drender.cpp_pop_FUN_0046d080 ; 00576dd9
-        ;   XREF to: 0046d080 (UNCONDITIONAL_CALL)  ; void engine_drender.cpp_pop_FUN_0046d080()
+    CALL engine_drender.cpp_CDemonRenderer_matrixPop_FUN_0046d080 ; 00576dd9
+        ;   XREF to: 0046d080 (UNCONDITIONAL_CALL)  ; void engine_drender.cpp_CDemonRenderer_matrixPop_FUN_0046d080(CDemonRenderer * this_ptr)
     ADD ESP,0x4                         ; 00576dde
     MOV EAX,dword ptr [EBX + 0x7e8]     ; 00576de1
     MOV ESP,EBP                         ; 00576de7

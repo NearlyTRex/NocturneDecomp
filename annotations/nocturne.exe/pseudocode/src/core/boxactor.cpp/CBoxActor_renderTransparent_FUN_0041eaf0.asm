@@ -74,7 +74,7 @@ section .text
     ADD ESP,0x8                         ; 0041eb56
     PUSH EAX                            ; 0041eb59
     CALL core_box.cpp_CBoundingBox3D_isVisible_FUN_0041ceb0 ; 0041eb5a
-        ;   XREF to: 0041ceb0 (UNCONDITIONAL_CALL)  ; int core_box.cpp_CBoundingBox3D_isVisible_FUN_0041ceb0(CBoundingBox3D * this_ptr)
+        ;   XREF to: 0041ceb0 (UNCONDITIONAL_CALL)  ; int core_box.cpp_CBoundingBox3D_isVisible_FUN_0041ceb0(CBoundingBox3D * this_ptr, int skip_shadow_test)
     ADD ESP,0x8                         ; 0041eb5f
     PUSH 0xffff                         ; 0041eb62
     MOV EDI,dword ptr [0x005ae704]      ; 0041eb67 | g_CDemonRenderer_PTR_005ae704

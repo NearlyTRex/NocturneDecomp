@@ -16,8 +16,8 @@ void __cdecl core_charactr_cpp_CCharacter_archive_FUN_0042c7f0(CCharacter *this_
   float afStackY_1050 [1015];
   CVector3f *vector_ptr;
   char *property_name;
-  CVector3f *in_stack_ffffff98;
-  float local_5c;
+  CVector3f local_68;
+  CVector3f local_5c;
   CVector3f local_50;
   COrientation local_44;
   COrientation local_38;
@@ -72,23 +72,22 @@ void __cdecl core_charactr_cpp_CCharacter_archive_FUN_0042c7f0(CCharacter *this_
           core_actor_cpp_archiveActor_FUN_0040b6f0
                     (&this_ptr->carry_hands[local_14].carry_actor,"carry actor");
           core_xform_cpp_getTranslation_FUN_005b6270
-                    (&this_ptr->carry_hands[local_14].initial_carry_transform,
-                     (CVector3f *)&stack0xffffff98);
+                    (&this_ptr->carry_hands[local_14].initial_carry_transform,&local_68);
           pSVar1 = this_ptr->carry_hands + local_14;
-          local_2c.x = (float)in_stack_ffffff98;
+          local_2c.x = local_68.x;
           *(uint *)((int)&local_2c + (uint)bVar4 * -8 + 4) =
-               *(uint *)(&stack0xffffff9c + (uint)bVar4 * -8);
+               *(uint *)((int)&local_68 + (uint)bVar4 * -8 + 4);
           *(uint *)((int)&local_2c + (uint)bVar4 * -8 + (uint)bVar4 * -8 + 8) =
-               *(uint *)(&stack0xffffffa0 + (uint)bVar4 * -8 + (uint)bVar4 * -8);
+               *(uint *)((int)&local_68 + (uint)bVar4 * -8 + (uint)bVar4 * -8 + 8);
           core_xform_cpp_matrixToEulerAngles_FUN_005b5930
-                    (&pSVar1->initial_carry_transform,in_stack_ffffff98);
+                    (&pSVar1->initial_carry_transform,&local_5c);
           property_name = "carry pos";
           vector_ptr = &local_2c;
-          local_38.pitch = local_5c;
+          local_38.pitch = local_5c.x;
           *(uint *)((int)&local_38 + (uint)bVar4 * -8 + 4) =
-               *(uint *)(&stack0xffffffa8 + (uint)bVar4 * -8);
+               *(uint *)((int)&local_5c + (uint)bVar4 * -8 + 4);
           *(uint *)((int)&local_38 + (uint)bVar4 * -8 + (uint)bVar4 * -8 + 8) =
-               *(uint *)(&stack0xffffffac + (uint)bVar4 * -8 + (uint)bVar4 * -8);
+               *(uint *)((int)&local_5c + (uint)bVar4 * -8 + (uint)bVar4 * -8 + 8);
           core_actor_cpp_archiveVector_FUN_0040b1c0(vector_ptr,property_name);
           core_actor_cpp_archiveOrientation_FUN_0040b260(&local_38,"carry orient");
         }

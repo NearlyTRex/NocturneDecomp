@@ -21,13 +21,13 @@ int __cdecl core_mimic_cpp_CMimic_renderMirrored_FUN_004f1890(CMimic *this_ptr)
   CVector3f *pCVar7;
   int skip_shadow_test;
   CVector3f *pCVar8;
-  CVector3f *in_stack_fffffed0;
   CMatrix3x4f local_100;
   CMatrix3x4f local_d0;
   CBoundingBox3D local_a0;
   CBoundingBox3D local_88;
-  float local_70;
-  float afStack_6c [5];
+  CVector3f local_70;
+  uint local_64;
+  float local_60 [2];
   CVector3f local_58;
   CVector3f local_4c;
   CVector3f local_40;
@@ -69,18 +69,18 @@ int __cdecl core_mimic_cpp_CMimic_renderMirrored_FUN_004f1890(CMimic *this_ptr)
                               g_CStrangerClassInfo.name_hash);
         if (local_14 != (CDemonActor *)0x0) {
           pCVar8 = &local_28;
-          afStack_6c[2] = 0.0;
-          afStack_6c[4] = 0.0;
-          afStack_6c[3] = 3.1415927;
+          local_64 = 0;
+          local_60[1] = 0.0;
+          local_60[0] = 3.1415927;
           local_58.x = 0.0;
           local_58.y = 0.71933335;
           pCVar7 = &local_58;
           pCVar3 = &local_d0;
           local_58.z = 0.185;
           local_28.x = 0.0;
-          *(float *)((int)&local_28 + (uint)bVar6 * -8 + 4) = afStack_6c[(uint)bVar6 * -2 + 3];
+          *(float *)((int)&local_28 + (uint)bVar6 * -8 + 4) = local_60[(uint)bVar6 * -2];
           *(float *)((int)&local_28 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8) =
-               afStack_6c[(uint)bVar6 * -2 + (uint)bVar6 * -2 + 4];
+               local_60[(uint)bVar6 * -2 + (uint)bVar6 * -2 + 1];
           core_xform_cpp_buildMatrixFromEulerAndPositionDirect_FUN_00591c10(pCVar3,pCVar7,pCVar8);
           core_xform_cpp_multiplyMatrix3x4_FUN_005916b0
                     (&local_d0,
@@ -100,21 +100,22 @@ int __cdecl core_mimic_cpp_CMimic_renderMirrored_FUN_004f1890(CMimic *this_ptr)
                *(uint *)((int)&local_40 + (uint)bVar6 * -8 + 4);
           *(uint *)((int)&local_34 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8) =
                *(uint *)((int)&local_40 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8);
-          core_xform_cpp_matrixToEulerAngles_FUN_00591de0
-                    ((CMatrix3x4f *)&stack0xfffffed0,in_stack_fffffed0);
+          core_xform_cpp_matrixToEulerAngles_FUN_00591de0((CMatrix3x4f *)&stack0xfffffed0,&local_70)
+          ;
           pCVar8 = &local_34;
           pCVar7 = &local_4c;
-          local_4c.x = local_70;
-          *(float *)((int)&local_4c + (uint)bVar6 * -8 + 4) = afStack_6c[(uint)bVar6 * -2];
+          local_4c.x = local_70.x;
+          *(uint *)((int)&local_4c + (uint)bVar6 * -8 + 4) =
+               *(uint *)((int)&local_70 + (uint)bVar6 * -8 + 4);
           this_ptr_01 = g_CDemonRenderer_PTR_0060b280;
-          *(float *)((int)&local_4c + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8) =
-               afStack_6c[(uint)bVar6 * -2 + (uint)bVar6 * -2 + 1];
+          *(uint *)((int)&local_4c + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8) =
+               *(uint *)((int)&local_70 + (uint)bVar6 * -8 + (uint)bVar6 * -8 + 8);
           engine_drender_cpp_CDemonRenderer_applyScaledTransform_FUN_0046b350
                     (this_ptr_01,pCVar7,pCVar8);
           core_dmodel_cpp_CKeyFramedModelInstance_prepareForRendering_FUN_0044fcc0
                     ((CKeyFramedModelInstance *)&local_14[0xdd].particle_systems[2].position.y,0.0,
                      -1);
-          engine_drender_cpp_pop_FUN_0046b4a0();
+          engine_drender_cpp_CDemonRenderer_matrixPop_FUN_0046b4a0(g_CDemonRenderer_PTR_0060b280);
         }
         core_charactr_cpp_CCharacter_renderAttachedModels_FUN_00425aa0((CCharacter *)this_ptr);
         if ((g_RenderMotionDebug != 0) &&
@@ -125,7 +126,7 @@ int __cdecl core_mimic_cpp_CMimic_renderMirrored_FUN_004f1890(CMimic *this_ptr)
                     (&this_ptr_00->base,(CDemonActor *)this_ptr);
           core_motion_cpp_CMotionController_getCurrentMotion_FUN_005035c0(&this_ptr_00->base);
         }
-        engine_drender_cpp_pop_FUN_0046b4a0();
+        engine_drender_cpp_CDemonRenderer_matrixPop_FUN_0046b4a0(g_CDemonRenderer_PTR_0060b280);
         engine_drender_cpp_CDemonRenderer_enableAdvancedCulling_FUN_0046bc90
                   (g_CDemonRenderer_PTR_0060b280,local_1c);
       }

@@ -12,7 +12,8 @@ int __cdecl sound_snddx_cpp_CDirectSoundDevice_setMode_FUN_00577f90(CDirectSound
 
 {
   uint uVar1;
-  double dVar2;
+  char *pcVar2;
+  double dVar3;
   char acStack_540 [400];
   char acStack_3b0 [400];
   char acStack_220 [396];
@@ -95,7 +96,8 @@ int __cdecl sound_snddx_cpp_CDirectSoundDevice_setMode_FUN_00577f90(CDirectSound
         }
         else {
           sound_snddx_cpp_getDirectSoundErrorString_FUN_00577500(uVar1);
-          _sprintf(acStack_540,"DirectSux: Unable to %s.  (%s)");
+          _sprintf(acStack_540,"DirectSux: Unable to %s.  (%s)",
+                     "Create temp secondary buffer for property set creation");
           sound_sndmain_cpp_logSoundError_FUN_005773f0(acStack_540);
         }
         if (g_DirectSoundPropertySet != (IKsPropertySet *)0x0) {
@@ -111,10 +113,10 @@ int __cdecl sound_snddx_cpp_CDirectSoundDevice_setMode_FUN_00577f90(CDirectSound
         }
         g_StreamBlockCount = 8;
         fStack_14 = sound_sndmain_cpp_getMaxSwLatency_FUN_00576030();
-        dVar2 = round
+        dVar3 = round
                           ((double)(((float)g_StreamSampleRate * fStack_14) /
                                    (float)g_StreamBlockCount));
-        g_StreamSamplesPerBlock = (int)ROUND(dVar2);
+        g_StreamSamplesPerBlock = (int)ROUND(dVar3);
         g_StreamSamplesPerBlock = g_StreamSamplesPerBlock + 0xfU & 0xfffffff0;
         g_StreamBlockSizeBytes =
              g_StreamSamplesPerBlock *
@@ -136,19 +138,22 @@ int __cdecl sound_snddx_cpp_CDirectSoundDevice_setMode_FUN_00577f90(CDirectSound
           *(int *)sample_rate = g_StreamSamplesPerBlock;
           return 1;
         }
-        sound_snddx_cpp_getDirectSoundErrorString_FUN_00577500(uVar1);
-        _sprintf(&stack0xfffff92c,"DirectSux: Unable to %s.  (%s)");
+        pcVar2 = sound_snddx_cpp_getDirectSoundErrorString_FUN_00577500(uVar1);
+        _sprintf(&stack0xfffff92c,"DirectSux: Unable to %s.  (%s)",
+                   "Create the secondary buffer",pcVar2);
         sound_sndmain_cpp_logSoundError_FUN_005773f0(&stack0xfffff92c);
       }
       else {
         sound_snddx_cpp_getDirectSoundErrorString_FUN_00577500(uVar1);
-        _sprintf(acStack_220,"DirectSux: Unable to %s.  (%s)");
+        _sprintf(acStack_220,"DirectSux: Unable to %s.  (%s)",
+                   "Get Primary buffer format");
         sound_sndmain_cpp_logSoundError_FUN_005773f0(acStack_220);
       }
     }
     else {
       sound_snddx_cpp_getDirectSoundErrorString_FUN_00577500(uVar1);
-      _sprintf(acStack_3b0,"DirectSux: Unable to %s.  (%s)");
+      _sprintf(acStack_3b0,"DirectSux: Unable to %s.  (%s)","Set Primary buffer format")
+      ;
       sound_sndmain_cpp_logSoundError_FUN_005773f0(acStack_3b0);
     }
   }

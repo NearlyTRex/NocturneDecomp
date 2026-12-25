@@ -13,19 +13,29 @@ Mismatches may indicate:
 
 SUMMARY
 --------------------------------------------------
-Functions with parameter estimates: 5459
-Functions with no callers: 2562
-Parameter mismatches detected: 292
-Signature accuracy rate: 89.9%
+Functions with parameter estimates: 5727
+Functions with no callers: 2564
+Parameter mismatches detected: 287
+Signature accuracy rate: 90.9%
 
 Mismatches by confidence:
   High confidence:   14 (multiple call sites agree)
-  Medium confidence: 66 (some agreement)
-  Low confidence:    212 (limited data)
+  Medium confidence: 71 (some agreement)
+  Low confidence:    202 (limited data)
 
 ====================================================================================================
 HIGH CONFIDENCE MISMATCHES - Likely signature issues
 ====================================================================================================
+
+  crt_unknown.c_FUN_005aa50c
+    Declared: 0 params (0 bytes), Estimated: 11 stack slots (44 bytes) [+11]
+    Call sites: 45, Confidence: high
+    File: crt/unknown.c
+    Signature: uint crt_unknown_c_FUN_005aa50c(int param_1,uint param_2,ushort param_3,undefined4 param_4,uint param_5,uint param_6 )
+    Sample call sites:
+      crt_unknown.c_FUN_005aa65b at 005aa668: 0 reg [], 11 stack (44 bytes, via add_esp)
+      crt_unknown.c_FUN_005aa67c at 005aa683: 0 reg [], 11 stack (44 bytes, via add_esp)
+      crt_unknown.c_FUN_005aa697 at 005aa6a6: 0 reg [], 11 stack (44 bytes, via add_esp)
 
   crt_unknown.c_FUN_005a8dec
     Declared: 0 params (0 bytes), Estimated: 5 stack slots (16 bytes) [+5]
@@ -37,6 +47,15 @@ HIGH CONFIDENCE MISMATCHES - Likely signature issues
       crt_unknown.c_FUN_005a82c0 at 005a8466: 1 reg [EAX], 4 stack (16 bytes, via add_esp)
       crt_unknown.c_FUN_005a82c0 at 005a847d: 1 reg [EAX], 4 stack (16 bytes, via add_esp)
 
+  crt_unknown.c_FUN_005ae658
+    Declared: 0 params (0 bytes), Estimated: 4 stack slots (16 bytes) [+4]
+    Call sites: 2, Confidence: high
+    File: crt/unknown.c
+    Signature: longlong crt_unknown_c_FUN_005ae658(void)
+    Sample call sites:
+      crt_unknown.c_FUN_005a8dec at 005a8fb3: 4 reg [EAX, EBX, ECX, EDX], 0 stack (0 bytes, via push_count)
+      crt_unknown.c_FUN_005a8dec at 005a9056: 4 reg [EAX, EBX, ECX, EDX], 0 stack (0 bytes, via push_count)
+
   crt_unknown.c_FUN_005b121c
     Declared: 0 params (0 bytes), Estimated: 4 stack slots (12 bytes) [+4]
     Call sites: 3, Confidence: high
@@ -46,6 +65,15 @@ HIGH CONFIDENCE MISMATCHES - Likely signature issues
       crt_unknown.c_FUN_005b0a70 at 005b0ad8: 1 reg [EBX], 3 stack (12 bytes, via add_esp)
       crt_unknown.c_FUN_005b0a70 at 005b0b23: 1 reg [EBX], 3 stack (12 bytes, via add_esp)
       crt_unknown.c_FUN_005b0a70 at 005b0b6d: 1 reg [EBX], 3 stack (12 bytes, via add_esp)
+
+  crt_unknown.c_FUN_005a7a5e
+    Declared: 0 params (0 bytes), Estimated: 3 stack slots (12 bytes) [+3]
+    Call sites: 2, Confidence: high
+    File: crt/unknown.c
+    Signature: void crt_unknown_c_FUN_005a7a5e(void)
+    Sample call sites:
+      crt_unknown.c_FUN_005a72cc at 005a735b: 3 reg [EAX, EBX, EDX], 0 stack (0 bytes, via push_count)
+      crt_unknown.c_FUN_005a7274 at 005a72c7: 3 reg [EAX, EBX, EDX], 0 stack (0 bytes, via push_count)
 
   crt_unknown.c_FUN_005abd9f
     Declared: 0 params (0 bytes), Estimated: 3 stack slots (8 bytes) [+3]
@@ -67,6 +95,15 @@ HIGH CONFIDENCE MISMATCHES - Likely signature issues
       crt_unknown.c_FUN_005aaed4 at 005ab10b: 1 reg [EAX], 2 stack (8 bytes, via add_esp)
       crt_unknown.c_FUN_005aaed4 at 005ab170: 1 reg [EAX], 2 stack (8 bytes, via add_esp)
 
+  crt_unknown.c_FUN_005ae4f8
+    Declared: 0 params (0 bytes), Estimated: 2 stack slots (8 bytes) [+2]
+    Call sites: 2, Confidence: high
+    File: crt/unknown.c
+    Signature: void crt_unknown_c_FUN_005ae4f8(void)
+    Sample call sites:
+      crt_unknown.c_FUN_005a8210 at 005a8240: 2 reg [EAX, EDX], 0 stack (0 bytes, via push_count)
+      crt_unknown.c_FUN_005ad2c4 at 005ad2dd: 2 reg [EAX, EDX], 0 stack (0 bytes, via push_count)
+
   core_fldnotes.cpp_SPageResource_dtor_FUN_004a83a0
     Declared: 1 params (4 bytes), Estimated: 2 stack slots (8 bytes) [+1]
     Call sites: 4, Confidence: high
@@ -77,35 +114,15 @@ HIGH CONFIDENCE MISMATCHES - Likely signature issues
       core_fldnotes.cpp_SPageResourc at 004a8740: 0 reg [], 2 stack (8 bytes, via add_esp)
       core_fldnotes.cpp_SPageResourc at 004a89bf: 0 reg [], 2 stack (8 bytes, via add_esp)
 
-  core_particle.cpp_CParticle_dtor_FUN_00509e30
-    Declared: 2 params (8 bytes), Estimated: 1 stack slots (4 bytes) [-1]
-    Call sites: 10, Confidence: high
-    File: core/particle.cpp
-    Signature: CParticle * __cdecl core_particle_cpp_CParticle_dtor_FUN_00509e30(CParticle *this_ptr,uint flags)
+  crt_unknown.c_FUN_005a29c0
+    Declared: 0 params (0 bytes), Estimated: 1 stack slots (4 bytes) [+1]
+    Call sites: 5, Confidence: high
+    File: crt/unknown.c
+    Signature: void crt_unknown_c_FUN_005a29c0(void)
     Sample call sites:
-      core_fire.cpp_CRainDrop_dtor_F at 004a4577: 0 reg [], 1 stack (4 bytes, via push_count)
-      core_fire.cpp_CPopcorn_dtor_FU at 004a45a7: 0 reg [], 1 stack (4 bytes, via push_count)
-      core_fire.cpp_CShell_dtor_FUN_ at 004a45d7: 0 reg [], 1 stack (4 bytes, via push_count)
-
-  core_xform.cpp_matrixToEulerAngles_FUN_00583b10
-    Declared: 2 params (8 bytes), Estimated: 1 stack slots (4 bytes) [-1]
-    Call sites: 24, Confidence: high
-    File: core/xform.cpp
-    Signature: CVector3f * __cdecl core_xform_cpp_matrixToEulerAngles_FUN_00583b10(CMatrix3x4f *matrix_in,CVector3f *euler_out)
-    Sample call sites:
-      core_bodypart.cpp_CBodyPart_ap at 004162b6: 0 reg [], 1 stack (4 bytes, via add_esp)
-      core_charactr.cpp_CCharacter_d at 00430718: 0 reg [], 1 stack (4 bytes, via add_esp)
-      core_set.cpp_CDemonSet_renderG at 00536663: 0 reg [], 1 stack (4 bytes, via add_esp)
-
-  crt_memory.c___arrfini_FUN_005a3de6
-    Declared: 3 params (12 bytes), Estimated: 2 stack slots (8 bytes) [-1]
-    Call sites: 39, Confidence: high
-    File: crt/memory.c
-    Signature: void * __cdecl crt_memory_c___arrfini_FUN_005a3de6(void *obj_array,int obj_count,WatcomTypeInfo *type_info)
-    Sample call sites:
-      crt_memory.c___vec_delete_FUN_ at 005a30aa: 0 reg [], 3 stack (12 bytes, via add_esp)
-      core_fldnotes.cpp_CAlphaBitmap at 004ad41c: 0 reg [], 2 stack (8 bytes, via push_count)
-      core_armour.cpp_CFlame_arrdtor at 0041037c: 0 reg [], 2 stack (8 bytes, via push_count)
+      crt_stdlib.c__qsort_FUN_005a29 at 005a2af6: 1 reg [ECX], 0 stack (0 bytes, via push_count)
+      crt_stdlib.c__qsort_FUN_005a29 at 005a2cdb: 3 reg [EAX, EBX, ECX], 0 stack (0 bytes, via push_count)
+      crt_stdlib.c__qsort_FUN_005a29 at 005a2d97: 1 reg [ECX], 0 stack (0 bytes, via push_count)
 
   crt_unknown.c_FUN_005a70dc
     Declared: 0 params (0 bytes), Estimated: 1 stack slots (4 bytes) [+1]
@@ -117,15 +134,15 @@ HIGH CONFIDENCE MISMATCHES - Likely signature issues
       crt_unknown.c_FUN_005a6a78 at 005a6ef2: 0 reg [], 1 stack (4 bytes, via add_esp)
       crt_unknown.c_FUN_005a6a78 at 005a6fad: 0 reg [], 1 stack (4 bytes, via add_esp)
 
-  crt_unknown.c_FUN_005aba00
+  crt_unknown.c_FUN_005abbf8
     Declared: 0 params (0 bytes), Estimated: 1 stack slots (4 bytes) [+1]
-    Call sites: 5, Confidence: high
+    Call sites: 4, Confidence: high
     File: crt/unknown.c
-    Signature: int crt_unknown_c_FUN_005aba00(HANDLE param_1)
+    Signature: HANDLE crt_unknown_c_FUN_005abbf8(void)
     Sample call sites:
-      crt_unknown.c_FUN_005abb90 at 005abbaa: 0 reg [], 1 stack (4 bytes, via add_esp)
-      crt_unknown.c_FUN_005abb90 at 005abbcc: 0 reg [], 1 stack (4 bytes, via add_esp)
-      crt_unknown.c_FUN_005abb90 at 005abbee: 0 reg [], 1 stack (4 bytes, via push_count)
+      crt_unknown.c_FUN_005aa0f0 at 005aa18b: 0 reg [], 0 stack (0 bytes, via push_count)
+      crt_unknown.c_FUN_005abb90 at 005abba4: 1 reg [EDX], 0 stack (0 bytes, via push_count)
+      crt_unknown.c_FUN_005abb90 at 005abbc6: 1 reg [EDX], 0 stack (0 bytes, via push_count)
 
   crt_unknown.c_FUN_005ae4a0
     Declared: 0 params (0 bytes), Estimated: 1 stack slots (4 bytes) [+1]
@@ -146,26 +163,6 @@ HIGH CONFIDENCE MISMATCHES - Likely signature issues
       crt_unknown.c_FUN_005b024e at 005b0e54: 1 reg [EAX], 0 stack (0 bytes, via push_count)
       crt_unknown.c_ldexp_FUN_005b06 at 005b0e66: 1 reg [EAX], 0 stack (0 bytes, via push_count)
 
-  engine_drender.cpp_popViewport_FUN_0046d320
-    Declared: 0 params (0 bytes), Estimated: 1 stack slots (4 bytes) [+1]
-    Call sites: 7, Confidence: high
-    File: engine/drender.cpp
-    Signature: void __cdecl engine_drender_cpp_popViewport_FUN_0046d320(void)
-    Sample call sites:
-      core_dlight.cpp_CDemonLight_en at 0045c862: 0 reg [], 1 stack (4 bytes, via add_esp)
-      core_dcamera.cpp_CDemonCamera_ at 004497e7: 0 reg [], 1 stack (4 bytes, via add_esp)
-      core_dcamera.cpp_CDemonCamera_ at 00449a23: 0 reg [], 1 stack (4 bytes, via add_esp)
-
-  engine_drender.cpp_pop_FUN_0046d080
-    Declared: 0 params (0 bytes), Estimated: 1 stack slots (4 bytes) [+1]
-    Call sites: 50, Confidence: high
-    File: engine/drender.cpp
-    Signature: void __cdecl engine_drender_cpp_pop_FUN_0046d080(void)
-    Sample call sites:
-      core_actor.cpp_CDemonActor_res at 00408837: 0 reg [], 1 stack (4 bytes, via push_count)
-      core_fire.cpp_CBulletHole_rend at 004978b7: 0 reg [], 1 stack (4 bytes, via add_esp)
-      core_fire.cpp_CBulletHole_rend at 00497a1b: 0 reg [], 1 stack (4 bytes, via add_esp)
-
 ====================================================================================================
 MEDIUM CONFIDENCE MISMATCHES
 ====================================================================================================
@@ -180,24 +177,29 @@ MEDIUM CONFIDENCE MISMATCHES
   crt_unknown.c_FUN_005a8920                         declared:0 est:4 (+4) [2 calls]
   crt_unknown.c_FUN_005aac30                         declared:0 est:4 (+4) [2 calls]
   crt_unknown.c_FUN_005ac258                         declared:0 est:4 (+4) [2 calls]
+  crt_unknown.c_FUN_005acda0                         declared:0 est:4 (+4) [2 calls]
   crt_unknown.c_FUN_005ad370                         declared:0 est:4 (+4) [2 calls]
   crt_unknown.c_FUN_005ae560                         declared:0 est:4 (+4) [4 calls]
   crt_unknown.c_FUN_005aee30                         declared:0 est:4 (+4) [4 calls]
   crt_unknown.c_FUN_005af9bd                         declared:0 est:4 (+4) [1 calls]
   crt_unknown.c_FUN_005afbf0                         declared:0 est:4 (+4) [2 calls]
+  crt_unknown.c_FUN_005b024e                         declared:0 est:4 (+4) [1 calls]
   crt_unknown.c_FUN_005b0454                         declared:0 est:4 (+4) [1 calls]
   crt_unknown.c_FUN_005a7360                         declared:0 est:3 (+3) [2 calls]
   crt_unknown.c_FUN_005ad0f2                         declared:0 est:3 (+3) [2 calls]
   crt_unknown.c_FUN_005ad290                         declared:0 est:3 (+3) [2 calls]
+  crt_unknown.c_FUN_005ad760                         declared:0 est:3 (+3) [1 calls]
   crt_unknown.c_FUN_005ae490                         declared:0 est:3 (+3) [2 calls]
   crt_unknown.c_FUN_005b0d00                         declared:0 est:3 (+3) [2 calls]
-  crt_stdio.c_fclose_FUN_005a3bc0                    declared:0 est:2 (+2) [2 calls]
   crt_unknown.c_FUN_005a8210                         declared:0 est:2 (+2) [2 calls]
+  crt_unknown.c_FUN_005a9410                         declared:0 est:2 (+2) [1 calls]
+  crt_unknown.c_FUN_005a9510                         declared:0 est:2 (+2) [1 calls]
   crt_unknown.c_FUN_005a95c0                         declared:0 est:2 (+2) [1 calls]
   crt_unknown.c_FUN_005aa044                         declared:0 est:2 (+2) [2 calls]
   crt_unknown.c_FUN_005aa380                         declared:0 est:2 (+2) [2 calls]
   crt_unknown.c_FUN_005ab978                         declared:0 est:2 (+2) [6 calls]
   crt_unknown.c_FUN_005abb64                         declared:0 est:2 (+2) [2 calls]
+  crt_unknown.c_FUN_005acde0                         declared:0 est:2 (+2) [10 calls]
   crt_unknown.c_FUN_005adaac                         declared:0 est:2 (+2) [2 calls]
   crt_unknown.c_FUN_005adb48                         declared:0 est:2 (+2) [2 calls]
   crt_unknown.c_FUN_005ae418                         declared:0 est:2 (+2) [2 calls]
@@ -215,55 +217,48 @@ MEDIUM CONFIDENCE MISMATCHES
   cockpit_drawsurf.cpp_CDrawSurface_drawTextCentered declared:5 est:6 (+1) [2 calls]
   cockpit_drawsurf.cpp_CDrawSurface_drawTextCentered declared:6 est:7 (+1) [2 calls]
   cockpit_drawsurf.cpp_CDrawSurface_drawTextCentered declared:5 est:6 (+1) [2 calls]
-  cockpit_drawsurf.cpp_CDrawSurface_drawTextCentered declared:4 est:5 (+1) [2 calls]
-  cockpit_drawsurf.cpp_CDrawSurface_drawTextRightAli declared:4 est:5 (+1) [2 calls]
-  cockpit_drawsurf.cpp_CDrawSurface_drawTextRightAli declared:4 est:5 (+1) [2 calls]
-  cockpit_drawsurf.cpp_CDrawSurface_drawTextRightAli declared:4 est:5 (+1) [2 calls]
-  core_actor.cpp_crc32ProcessBuffer_FUN_0040d140     declared:3 est:2 (-1) [2 calls]
 
-  ... and 16 more
+  ... and 21 more
 
 ====================================================================================================
 LOW CONFIDENCE MISMATCHES (limited data)
 ====================================================================================================
 
-  212 functions with low-confidence mismatches
+  202 functions with low-confidence mismatches
   Sample:
     engine_2d.c_drawTextRightAlignedColor_FUN_004 declared:3 est:0 (-3)
-    core_actor.cpp_registerActorClass_FUN_0040c3a declared:6 est:5 (-1)
-    core_actor.cpp_checkNameHash_FUN_0040c7c0     declared:2 est:1 (-1)
-    core_actor.cpp_matchesClassName_FUN_0040c7f0  declared:2 est:1 (-1)
     core_box.cpp_CBox_processPhysics_FUN_0041b470 declared:2 est:1 (-1)
-    core_charactr.cpp_CCharacter_renderCollision_ declared:1 est:0 (-1)
     engine_console.cpp_CConsole_printf_FUN_00441f declared:2 est:4 (+2)
-    core_dcamera.cpp_generateFogGrid_FUN_00448750 declared:1 est:0 (-1)
-    core_dcamera.cpp_CDemonCamera_initCameraShake declared:5 est:4 (-1)
-    core_dlight.cpp_CDemonLight_allocateFilter_FU declared:1 est:0 (-1)
+    core_dmodel.cpp_CKeyFramedModel_readBinaryMod declared:2 est:0 (-2)
+    engine_drender.cpp_matrixPush_FUN_0046d070    declared:0 est:1 (+1)
+    shape_edittool.cpp_CEditorTools_showWarning_F declared:2 est:4 (+2)
+    crt_watcom.c__memcpy_FUN_00495f68             declared:3 est:5 (+2)
+    engine_font.cpp_CBitFont_drawTextRight_FUN_00 declared:6 est:5 (-1)
+    engine_font.cpp_CBitFont_drawTextCenterInBoun declared:7 est:8 (+1)
+    sound_sndmain.cpp_CSfxSample_normalizePlaybac declared:3 est:1 (-2)
 
 ====================================================================================================
 MISMATCH DIRECTION ANALYSIS
 ====================================================================================================
 
-Functions where declaration has MORE params than estimated: 39
+Functions where declaration has MORE params than estimated: 10
   (May indicate: extra params not being passed, or params in globals)
 
-Functions where declaration has FEWER params than estimated: 253
+Functions where declaration has FEWER params than estimated: 277
   (May indicate: missing params in signature, or calling convention issue)
 
 Distribution of differences (estimated - declared):
-  -6 params: 1 functions
-  -5 params: 2 functions
-  -4 params: 1 functions
-  -3 params: 4 functions
-  -2 params: 6 functions
-  -1 params: 25 functions
+  -3 params: 2 functions
+  -2 params: 3 functions
+  -1 params: 5 functions
   +1 params: 77 functions
-  +2 params: 63 functions
-  +3 params: 40 functions
-  +4 params: 32 functions
-  +5 params: 16 functions
-  +6 params: 16 functions
+  +2 params: 70 functions
+  +3 params: 45 functions
+  +4 params: 40 functions
+  +5 params: 17 functions
+  +6 params: 17 functions
   +7 params: 5 functions
-  +8 params: 2 functions
+  +8 params: 3 functions
   +9 params: 1 functions
   +10 params: 1 functions
+  +11 params: 1 functions

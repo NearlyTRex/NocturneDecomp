@@ -85,14 +85,14 @@ void __cdecl shape_edittool_cpp_drawSingleButtonPrompt_FUN_00493d40(char *title,
 void __cdecl shape_edittool_cpp_CEditorTools_backupScreen_FUN_00494030(CEditorTools *this_ptr);
 void __cdecl shape_edittool_cpp_restoreScreen_FUN_00494110(void);
 void __cdecl shape_edittool_cpp_paintWindowBackground_FUN_004941e0(void);
-void __cdecl shape_edittool_cpp_CEditorTools_showMessage_FUN_004942e0(CEditorTools *this_ptr,char *format);
+void __cdecl shape_edittool_cpp_CEditorTools_showMessage_FUN_004942e0(CEditorTools *this_ptr,char *format,...) __attribute__((format(printf, 2, 3)));
 void __cdecl shape_edittool_cpp_CEditorTools_showWarning_FUN_00494340(CEditorTools *this_ptr,char *format,...) __attribute__((format(printf, 2, 3)));
-void __cdecl shape_edittool_cpp_CEditorTools_showError_FUN_004943a0(CEditorTools *this_ptr,char *format);
-void __cdecl shape_edittool_cpp_CEditorTools_displayCenteredStatusMessage_FUN_00494400(CEditorTools *this_ptr,char *format);
+void __cdecl shape_edittool_cpp_CEditorTools_showError_FUN_004943a0(CEditorTools *this_ptr,char *format,...) __attribute__((format(printf, 2, 3)));
+void __cdecl shape_edittool_cpp_CEditorTools_displayCenteredStatusMessage_FUN_00494400(CEditorTools *this_ptr,char *format,...) __attribute__((format(printf, 2, 3)));
 void __cdecl shape_edittool_cpp_CEditorTools_drawWindowStatusMessage_FUN_00494500(CEditorTools *this_ptr,char *format_string,...) __attribute__((format(printf, 2, 3)));
 void __cdecl shape_edittool_cpp_CEditorTools_createCenteredDialog_FUN_00494600(CEditorTools *this_ptr,char *dialog_text);
 int __cdecl shape_edittool_cpp_showMultiChoiceDialog_FUN_00494690(CStrList *str_list,char *dialog_title,int dialog_mode);
-int __cdecl shape_edittool_cpp_CEditorTools_showDestructiveActionConfirmDialog_FUN_00494d20(CEditorTools *this_ptr,char *format_string);
+int __cdecl shape_edittool_cpp_CEditorTools_showDestructiveActionConfirmDialog_FUN_00494d20(CEditorTools *this_ptr,char *format_string,...) __attribute__((format(printf, 2, 3)));
 int __cdecl shape_edittool_cpp_CEditorTools_showYesNoDialog_FUN_00494de0(CEditorTools *this_ptr,char *format_string,...) __attribute__((format(printf, 2, 3)));
 int __cdecl shape_edittool_cpp_CEditorTools_showYesAllNoCancelDialog_FUN_00494ea0(CEditorTools *this_ptr,char *format,...) __attribute__((format(printf, 2, 3)));
 int __cdecl shape_edittool_cpp_CEditorTools_showFileSelectionDialog_FUN_00494fd0(CEditorTools *this_ptr,char *dialog_title,char *search_directory,char *file_pattern,char *output_filename,uint flags);

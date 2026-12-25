@@ -2,12 +2,12 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 342,
-    "complexity_score": 474,
+    "complexity_score": 478,
     "cross_reference_count": 1,
     "function_call_count": 16,
     "global_count": 17,
     "max_suspect_severity": "moderate",
-    "pseudocode_lines": 214,
+    "pseudocode_lines": 218,
     "suspect_count": 24,
     "suspect_types": [
       "stack_ref",
@@ -15,7 +15,7 @@
       "unrolled_strcpy",
       "unrolled_strlen"
     ],
-    "total_lines": 556
+    "total_lines": 560
   },
   "cross_references": [
     {
@@ -50,7 +50,7 @@
     },
     {
       "addr": "005a28c0",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "crt_unknown.c_sprintf_FUN_005a28c0"
     },
     {
@@ -411,7 +411,7 @@
   "suspects": [
     {
       "description": "Direct stack address reference",
-      "line": 60,
+      "line": 63,
       "match": "&stack0xfffffab4",
       "severity": "moderate",
       "text": "pcVar11 = &stack0xfffffab4;",
@@ -419,7 +419,7 @@
     },
     {
       "description": "Direct stack address reference",
-      "line": 72,
+      "line": 76,
       "match": "&stack0xfffffab4",
       "severity": "moderate",
       "text": "pcVar11 = &stack0xfffffab4;",
@@ -427,7 +427,7 @@
     },
     {
       "description": "Direct stack address reference",
-      "line": 110,
+      "line": 114,
       "match": "&stack0xfffffab4",
       "severity": "moderate",
       "text": "pcVar3 = &stack0xfffffab4;",
@@ -435,7 +435,7 @@
     },
     {
       "description": "Direct stack address reference",
-      "line": 131,
+      "line": 135,
       "match": "&stack0xfffffab4",
       "severity": "moderate",
       "text": "pcVar11 = &stack0xfffffab4;",
@@ -443,7 +443,7 @@
     },
     {
       "description": "Direct stack address reference",
-      "line": 152,
+      "line": 156,
       "match": "&stack0xfffffab4",
       "severity": "moderate",
       "text": "pcVar11 = &stack0xfffffab4;",
@@ -451,7 +451,7 @@
     },
     {
       "description": "Direct stack address reference",
-      "line": 175,
+      "line": 179,
       "match": "&stack0xfffffab4",
       "severity": "moderate",
       "text": "pcVar3 = &stack0xfffffab4;",
@@ -459,7 +459,7 @@
     },
     {
       "description": "Direct stack address reference",
-      "line": 196,
+      "line": 200,
       "match": "&stack0xfffffab4",
       "severity": "moderate",
       "text": "(this_ptr_00,&stack0xfffffab4,g_ActStatsTextBuffer2,0x14,0x100,0xc0);",
@@ -467,7 +467,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 61,
+      "line": 64,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -475,7 +475,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 82,
+      "line": 86,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -483,7 +483,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 120,
+      "line": 124,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -491,7 +491,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 141,
+      "line": 145,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -499,7 +499,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 162,
+      "line": 166,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -507,7 +507,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 185,
+      "line": 189,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -515,7 +515,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 73,
+      "line": 77,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -523,7 +523,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 96,
+      "line": 100,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -531,7 +531,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 111,
+      "line": 115,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -539,7 +539,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 132,
+      "line": 136,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -547,7 +547,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 153,
+      "line": 157,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -555,7 +555,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 176,
+      "line": 180,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -563,7 +563,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcat (strlen scan followed by `= <p> + -1` adjust and a 2-byte strcpy onto the null terminator). Replace the whole strlen + strcpy pair with strcat(dst, src) in a .keep.",
-      "line": 73,
+      "line": 77,
       "match": "strlen + <p> + -1 + strcpy",
       "severity": "moderate",
       "text": "do {",
@@ -571,7 +571,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcat (strlen scan followed by `= <p> + -1` adjust and a 2-byte strcpy onto the null terminator). Replace the whole strlen + strcpy pair with strcat(dst, src) in a .keep.",
-      "line": 111,
+      "line": 115,
       "match": "strlen + <p> + -1 + strcpy",
       "severity": "moderate",
       "text": "do {",
@@ -579,7 +579,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcat (strlen scan followed by `= <p> + -1` adjust and a 2-byte strcpy onto the null terminator). Replace the whole strlen + strcpy pair with strcat(dst, src) in a .keep.",
-      "line": 132,
+      "line": 136,
       "match": "strlen + <p> + -1 + strcpy",
       "severity": "moderate",
       "text": "do {",
@@ -587,7 +587,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcat (strlen scan followed by `= <p> + -1` adjust and a 2-byte strcpy onto the null terminator). Replace the whole strlen + strcpy pair with strcat(dst, src) in a .keep.",
-      "line": 153,
+      "line": 157,
       "match": "strlen + <p> + -1 + strcpy",
       "severity": "moderate",
       "text": "do {",
@@ -595,7 +595,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcat (strlen scan followed by `= <p> + -1` adjust and a 2-byte strcpy onto the null terminator). Replace the whole strlen + strcpy pair with strcat(dst, src) in a .keep.",
-      "line": 176,
+      "line": 180,
       "match": "strlen + <p> + -1 + strcpy",
       "severity": "moderate",
       "text": "do {",

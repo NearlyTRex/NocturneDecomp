@@ -127,7 +127,7 @@ void __cdecl paintWindowBackground(void);
 
 // Original: shape_edittool.cpp_CEditorTools_showMessage_FUN_0047bda0
 // Address: 0047bda0
-void __cdecl CEditorTools::showMessage(CEditorTools *this_ptr,char *format);
+void __cdecl CEditorTools::showMessage(CEditorTools *this_ptr,char *format,...) __attribute__((format(printf, 2, 3)));
 
 // Original: shape_edittool.cpp_CEditorTools_showWarning_FUN_0047bdf0
 // Address: 0047bdf0
@@ -135,7 +135,7 @@ void __cdecl CEditorTools::showWarning(CEditorTools *this_ptr,char *format,...) 
 
 // Original: shape_edittool.cpp_CEditorTools_showError_FUN_0047be40
 // Address: 0047be40
-void __cdecl CEditorTools::showError(CEditorTools *this_ptr,char *format);
+void __cdecl CEditorTools::showError(CEditorTools *this_ptr,char *format,...) __attribute__((format(printf, 2, 3)));
 
 // Original: shape_edittool.cpp_CEditorTools_displayCenteredStatusMessage_FUN_0047be90
 // Address: 0047be90
@@ -155,15 +155,15 @@ int __cdecl showMultiChoiceDialog(CStrList *str_list,char *dialog_title,int dial
 
 // Original: shape_edittool.cpp_CEditorTools_showDestructiveActionConfirmDialog_FUN_0047c760
 // Address: 0047c760
-int __cdecl CEditorTools::showDestructiveActionConfirmDialog(CEditorTools *this_ptr,char *format_string);
+int __cdecl CEditorTools::showDestructiveActionConfirmDialog(CEditorTools *this_ptr,char *format_string,...) __attribute__((format(printf, 2, 3)));
 
 // Original: shape_edittool.cpp_CEditorTools_showYesNoDialog_FUN_0047c7f0
 // Address: 0047c7f0
-int __cdecl CEditorTools::showYesNoDialog(CEditorTools *this_ptr,char *format_string);
+int __cdecl CEditorTools::showYesNoDialog(CEditorTools *this_ptr,char *format_string,...) __attribute__((format(printf, 2, 3)));
 
 // Original: shape_edittool.cpp_CEditorTools_showYesAllNoCancelDialog_FUN_0047c880
 // Address: 0047c880
-int __cdecl CEditorTools::showYesAllNoCancelDialog(CEditorTools *this_ptr,char *format);
+int __cdecl CEditorTools::showYesAllNoCancelDialog(CEditorTools *this_ptr,char *format,...) __attribute__((format(printf, 2, 3)));
 
 // Original: shape_edittool.cpp_CEditorTools_showFileSelectionDialog_FUN_0047c970
 // Address: 0047c970

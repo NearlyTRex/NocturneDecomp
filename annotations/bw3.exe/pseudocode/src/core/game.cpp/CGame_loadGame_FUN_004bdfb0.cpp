@@ -159,7 +159,7 @@ LAB_004be22a:
       _fclose(file_handle);
       support_trstream_cpp_CInStreamFile_ctor_FUN_005738c0(&local_74);
       support_trstream_cpp_COutStreamFile_ctor_FUN_005747c0(&local_48);
-      _sprintf(local_474,"%s\\%s");
+      _sprintf(local_474,"%s\\%s","save",local_578);
       iVar2 = support_trstream_cpp_CInStreamFile_open_FUN_00573f50(&local_74,local_474,1);
       if (iVar2 == 0) {
         pcVar8 = support_newmsg_cpp_getLocalizedString_FUN_00508960
@@ -190,7 +190,8 @@ LAB_004be22a:
       if (file_handle == (_FILE *)0x0) {
         g_CurrentFilename = "..\\core\\game.cpp";
         g_CurrentLineNumber = 4217;
-        core_main_c_displayErrorAndQuit_FUN_004e4330("Can't reopen %s");
+        core_main_c_displayErrorAndQuit_FUN_004e4330
+                  ("Can't reopen %s","save\\$$SAVE$$.TMP");
       }
       support_codec_cpp_CLZWDictionary_dtor_FUN_00440bf0(&local_a8.lzw_dict,0);
       support_codec_cpp_CCodec_dtor_FUN_00440810(&local_a8.base,1);
@@ -222,20 +223,20 @@ LAB_004be22a:
     if (iVar2 == 0) {
       _fclose(file_handle);
       shape_edittool_cpp_CEditorTools_showMessage_FUN_0047ce80
-                (g_CEditorToolsPtr,"Can't load old save game file %s.  Sorry.");
+                (g_CEditorToolsPtr,"Can't load old save game file %s.  Sorry.",local_578);
     }
     else {
-      _fscanf(file_handle,"%d\n");
+      _fscanf(file_handle,"%d\n",&local_38);
       if (local_38 < 3) {
         _fclose(file_handle);
         shape_edittool_cpp_CEditorTools_showMessage_FUN_0047ce80
-                  (g_CEditorToolsPtr,"Can't load old save game file %s.  Sorry.");
+                  (g_CEditorToolsPtr,"Can't load old save game file %s.  Sorry.",local_578);
       }
       else {
         core_mission_cpp_CDemonMission_readMissionFile_FUN_004f5cc0
                   (g_CDemonMission_PTR_00600530,file_handle,iVar5);
         _fgets(local_270,0xff,file_handle);
-        _fscanf(file_handle,"%d, %d\n");
+        _fscanf(file_handle,"%d, %d\n",&g_HeroCount,&g_INT_01d5ba14);
         local_14 = 0;
         if (0 < g_HeroCount) {
           iVar2 = 0;
@@ -247,7 +248,7 @@ LAB_004be22a:
               pcVar8 = pcVar8 + ((uint)bVar12 * -2 + 1) * 4;
               pcVar6 = pcVar6 + ((uint)bVar12 * -2 + 1) * 4;
             }
-            _fscanf(file_handle,"%[^\n]\n");
+            _fscanf(file_handle,"%[^\n]\n",local_170);
             uVar13 = g_CHeroClassInfo.name_hash;
             pCVar3 = core_mission_cpp_CDemonMission_findActorByName_FUN_004f6e90
                                (g_CDemonMission_PTR_00600530,local_170);
@@ -256,7 +257,7 @@ LAB_004be22a:
             if (pCVar3 == (CDemonActor *)0x0) {
               _fclose(file_handle);
               shape_edittool_cpp_CEditorTools_showError_FUN_0047cf40
-                        (g_CEditorToolsPtr,"Can't find hero %s.  Sorry.");
+                        (g_CEditorToolsPtr,"Can't find hero %s.  Sorry.",local_170);
             }
             local_14 = local_14 + 1;
             iVar2 = iVar2 + 4;
@@ -285,20 +286,22 @@ LAB_004be22a:
         else {
           _fgets(local_270,0xff,file_handle);
           iVar2 = 1;
-          _fscanf(file_handle,"%d\n");
+          _fscanf(file_handle,"%d\n",g_MasterLightStateSaveBuffer);
           if (0 < g_MasterLightStateSaveBuffer[0]) {
+            iVar5 = 0x1d226d0;
             do {
               iVar2 = iVar2 + 1;
-              _fscanf(file_handle,"%d\n");
+              _fscanf(file_handle,"%d\n",iVar5);
+              iVar5 = iVar5 + 4;
             } while (iVar2 <= g_MasterLightStateSaveBuffer[0]);
           }
           g_INT_01d226c8 = 1;
         }
         if (7 < local_38) {
           _fgets(local_270,0xff,file_handle);
-          _fscanf(file_handle,"%f,%f,%f,%d,%d\n");
+          _fscanf(file_handle,"%f,%f,%f,%d,%d\n",local_1c,local_28,local_2c,local_40,local_30);
         }
-        _fscanf(file_handle,"%s\n");
+        _fscanf(file_handle,"%s\n",local_20);
         if (8 < local_38) {
           core_set_cpp_CDemonSet_loadStateInfo_FUN_0053b7f0(g_CDemonSetPtr,file_handle);
         }

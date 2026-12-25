@@ -30,7 +30,7 @@
   "function_calls": [
     {
       "addr": "004e4330",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "core_main.c_displayErrorAndQuit_FUN_004e4330"
     },
     {
@@ -60,7 +60,7 @@
     },
     {
       "addr": "005a28c0",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "crt_unknown.c_sprintf_FUN_005a28c0"
     },
     {
@@ -183,7 +183,7 @@
       "line": 16,
       "match": "&stack0xffffff98",
       "severity": "moderate",
-      "text": "_sprintf(&stack0xffffff98,\"Unable to open edge list file (%s).\");",
+      "text": "_sprintf(&stack0xffffff98,\"Unable to open edge list file (%s).\",filename);",
       "type": "stack_ref"
     },
     {
@@ -199,7 +199,7 @@
       "line": 23,
       "match": "&stack0xffffff98",
       "severity": "moderate",
-      "text": "_sprintf(&stack0xffffff98,\"Unable to read number of edge lists (%s).\");",
+      "text": "_sprintf(&stack0xffffff98,\"Unable to read number of edge lists (%s).\",filename);",
       "type": "stack_ref"
     },
     {
@@ -215,7 +215,7 @@
       "line": 29,
       "match": "&stack0xffffff98",
       "severity": "moderate",
-      "text": "_sprintf(&stack0xffffff98,\"Invalid number of edge lists in file (%s).\");",
+      "text": "_sprintf(&stack0xffffff98,\"Invalid number of edge lists in file (%s).\",filename);",
       "type": "stack_ref"
     },
     {
@@ -231,7 +231,7 @@
       "line": 40,
       "match": "&stack0xffffff98",
       "severity": "moderate",
-      "text": "_sprintf(&stack0xffffff98,\"Unable to read number of edges (%s).\");",
+      "text": "_sprintf(&stack0xffffff98,\"Unable to read number of edges (%s).\",filename);",
       "type": "stack_ref"
     },
     {
@@ -247,7 +247,7 @@
       "line": 60,
       "match": "&stack0xffffff98",
       "severity": "moderate",
-      "text": "_sprintf(&stack0xffffff98,\"Unable to read edge list (%s).\");",
+      "text": "_sprintf(&stack0xffffff98,\"Unable to read edge list (%s).\",filename);",
       "type": "stack_ref"
     },
     {

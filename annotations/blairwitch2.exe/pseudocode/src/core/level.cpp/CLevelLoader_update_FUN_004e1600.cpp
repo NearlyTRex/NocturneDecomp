@@ -24,8 +24,7 @@ void __cdecl core_level_cpp_CLevelLoader_update_FUN_004e1600(CLevelLoader *this_
   float local_28;
   float local_24;
   float local_1c;
-  CBitFont *local_18;
-  int local_14;
+  CBitFont *local_14;
   int local_10;
   int local_c;
   
@@ -131,14 +130,14 @@ void __cdecl core_level_cpp_CLevelLoader_update_FUN_004e1600(CLevelLoader *this_
       iVar6 = iVar7;
     } while (iVar7 != 0xc0);
     if (this_ptr->use_custom_viewport != 0) {
-      engine_drender_cpp_popViewport_FUN_0046b740();
+      engine_drender_cpp_CDemonRenderer_popViewport_FUN_0046b740(pCVar1);
     }
     g_CDemonSetPtr->rendering_mode = 0;
-    local_18 = g_ThemeFont;
+    local_14 = g_ThemeFont;
     iVar6 = (g_INT_006141b8 * 0x240) / 0x280;
     iVar7 = (g_INT_006141bc * 0x18) / 0x1e0;
     iVar3 = (g_INT_006141b8 << 5) / 0x280;
-    local_14 = (g_INT_006141bc * 0x1c0) / 0x1e0;
+    local_10 = (g_INT_006141bc * 0x1c0) / 0x1e0;
     iVar4 = this_ptr->current_frame + 1;
     this_ptr->current_frame = iVar4;
     if (this_ptr->total_frames < iVar4) {
@@ -146,12 +145,12 @@ void __cdecl core_level_cpp_CLevelLoader_update_FUN_004e1600(CLevelLoader *this_
     }
     if (this_ptr->use_custom_viewport == 0) {
       engine_2d_c_fillRectColor_FUN_004031c0
-                (iVar3 + -1,local_14 + -1,iVar6 + 1 + iVar3,local_14 + iVar7 + 1,0);
-      if (this_ptr != (CLevelLoader *)0x0) {
-        iVar4 = engine_font_cpp_CBitFont_getTextWidth_FUN_004aaf00(local_18,(char *)this_ptr);
+                (iVar3 + -1,local_10 + -1,iVar6 + 1 + iVar3,local_10 + iVar7 + 1,0);
+      if (text != (char *)0x0) {
+        iVar4 = engine_font_cpp_CBitFont_getTextWidth_FUN_004aaf00(local_14,text);
         engine_font_cpp_CBitFont_drawText_FUN_004a8df0
-                  (local_18,(char *)this_ptr,(iVar3 + iVar6 / 2) - iVar4 / 2,
-                   (local_14 + iVar7 / 2) - local_18->max_char_height / 2,0xf8,-1);
+                  (local_14,text,(iVar3 + iVar6 / 2) - iVar4 / 2,
+                   (local_10 + iVar7 / 2) - local_14->max_char_height / 2,0xf8,-1);
       }
     }
     wincore_wddvmem_cpp_swapBuffers_FUN_00589560();

@@ -2,15 +2,17 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 48,
-    "complexity_score": 12,
+    "complexity_score": 39,
     "cross_reference_count": 1,
     "function_call_count": 2,
     "global_count": 2,
-    "max_suspect_severity": "clean",
-    "pseudocode_lines": 12,
-    "suspect_count": 0,
-    "suspect_types": [],
-    "total_lines": 60
+    "max_suspect_severity": "moderate",
+    "pseudocode_lines": 14,
+    "suspect_count": 2,
+    "suspect_types": [
+      "stack_param"
+    ],
+    "total_lines": 62
   },
   "cross_references": [
     {
@@ -35,7 +37,7 @@
   "function_calls": [
     {
       "addr": "005030e0",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "core_main.c_displayErrorAndQuit_FUN_005030e0"
     },
     {
@@ -77,8 +79,8 @@
         "call_type": "direct",
         "caller": "support_trisock.cpp_staticInit_FUN_0059c470",
         "estimated_params": 5,
-        "instructions_analyzed": 7,
-        "method": "push_count",
+        "instructions_analyzed": 0,
+        "method": "add_esp",
         "reg_params": [],
         "stack_bytes": 20,
         "stack_params": 5
@@ -181,5 +183,22 @@
       }
     ]
   },
-  "suspects": []
+  "suspects": [
+    {
+      "description": "Unresolved stack parameter",
+      "line": 6,
+      "match": "in_stack_00000024",
+      "severity": "moderate",
+      "text": "uint in_stack_00000024;",
+      "type": "stack_param"
+    },
+    {
+      "description": "Unresolved stack parameter",
+      "line": 15,
+      "match": "in_stack_00000024",
+      "severity": "moderate",
+      "text": "(\"Invalid IP values: %d, %d, %d, %d\",octet1,octet2,in_stack_00000024);",
+      "type": "stack_param"
+    }
+  ]
 }

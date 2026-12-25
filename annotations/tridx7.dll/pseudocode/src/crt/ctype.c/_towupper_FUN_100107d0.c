@@ -11,7 +11,7 @@ wint_t __cdecl _towupper(wint_t c)
 {
   int iVar1;
   ushort in_stack_00000006;
-  BOOL in_stack_fffffffc;
+  wint_t local_2;
   
   if (c == 0xffff) {
     return 0xffff;
@@ -29,9 +29,9 @@ wint_t __cdecl _towupper(wint_t c)
     }
   }
   iVar1 = __crtLCMapStringA_v2
-                    (DAT_10017760,0x200,(LPCSTR)&c,1,&stack0xfffffffe,1,0,in_stack_fffffffc);
+                    (DAT_10017760,0x200,(LPCSTR)&c,1,(LPSTR)&local_2,1,0);
   if (iVar1 == 0) {
     return c;
   }
-  return (wint_t)((uint)in_stack_fffffffc >> 0x10);
+  return local_2;
 }

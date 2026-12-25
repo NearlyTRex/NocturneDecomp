@@ -1,10 +1,11 @@
 ; *****************************************************************************
 ;                               FUNCTION
 ; *****************************************************************************
-; CMotionList * __cdecl core_moon_cpp_CMotionList_dtor_FUN_00502790(CMotionList *this_ptr)
+; CMotionList * __cdecl core_moon_cpp_CMotionList_dtor_FUN_00502790(CMotionList *this_ptr,uint flags)
 ;
 ; Parameters:
 ; CMotionList *    Stack[0x4]:4   this_ptr
+; uint             Stack[0x8]:4   flags
 ;
 ; XREF[1]:
 ;   core_skeleton.cpp_CSkeleton_dtor_FUN_00540840 at 00540860

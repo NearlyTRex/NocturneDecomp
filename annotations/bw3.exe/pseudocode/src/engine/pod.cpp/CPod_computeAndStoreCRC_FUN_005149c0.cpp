@@ -21,13 +21,13 @@ void __cdecl engine_pod_cpp_CPod_computeAndStoreCRC_FUN_005149c0(CPod *this_ptr,
   _FILE *p_Stack_14;
   
   shape_edittool_cpp_CEditorTools_displayCenteredStatusMessage_FUN_0047cfa0
-            (g_CEditorToolsPtr,"Computing CRC over entire pod: %s...");
+            (g_CEditorToolsPtr,"Computing CRC over entire pod: %s...",pod_filename);
   engine_pod_cpp_CPodFile_ctor_FUN_00512f00(&CStack_44c);
   iVar1 = engine_pod_cpp_CPodFile_mountFromFile_FUN_00512fb0(&CStack_44c,pod_filename,(char *)0x0);
   if (iVar1 == 0) {
     g_CurrentFilename = "..\\engine\\pod.cpp";
     g_CurrentLineNumber = 1374;
-    core_main_c_displayErrorAndQuit_FUN_004e4330("Can't mount %s to check version");
+    core_main_c_displayErrorAndQuit_FUN_004e4330("Can't mount %s to check version",pod_filename);
   }
   engine_pod_cpp_CPodFile_cleanup_FUN_00513b90(&CStack_44c);
   iStack_18 = -1;
@@ -41,7 +41,8 @@ void __cdecl engine_pod_cpp_CPod_computeAndStoreCRC_FUN_005149c0(CPod *this_ptr,
     if (CStack_44c.pod_format_version == 100) goto LAB_00514b42;
     g_CurrentFilename = "..\\engine\\pod.cpp";
     g_CurrentLineNumber = 1391;
-    core_main_c_displayErrorAndQuit_FUN_004e4330("Invalid pod version for %s: %d");
+    core_main_c_displayErrorAndQuit_FUN_004e4330
+              ("Invalid pod version for %s: %d",pod_filename,CStack_44c.pod_format_version);
   }
   iStack_1c = engine_dosio_cpp_getFileSize_FUN_004657f0(&g_CHAR_005cc4c6,pod_filename);
   iStack_1c = iStack_1c - iStack_18;

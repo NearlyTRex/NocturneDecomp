@@ -14,6 +14,6 @@ int __cdecl sound_sndmain_cpp_isSfxChannelEnabled_FUN_005512a0(int channel_index
   }
   g_CurrentFilename = "..\\sound\\sndmain.cpp";
   g_CurrentLineNumber = 4415;
-  core_main_c_displayErrorAndQuit_FUN_004e4500("isSfxChannelEnabled - invalid channel index: %d");
+  core_main_c_displayErrorAndQuit_FUN_004e4500("isSfxChannelEnabled - invalid channel index: %d",channel_index);
   return g_SfxChannelEnabled[channel_index];
 }

@@ -240,7 +240,7 @@ void __cdecl core_game_cpp_CGame_processHotkeys_FUN_004b82e0(CGame *this_ptr)
       if (iVar7 < 0x8000) {
         this_ptr->gamma = 0x8000;
       }
-      _sprintf(acStack_a4,"Gamma : %f");
+      _sprintf(acStack_a4,"Gamma : %f",(double)this_ptr->gamma * 1.52587890625e-05);
       core_game_cpp_CGame_displayMessage_FUN_004b31a0(this_ptr,acStack_a4,1.0);
       core_set_cpp_CDemonSet_setGamma_FUN_00534580(g_CDemonSetPtr,this_ptr->gamma);
     }
@@ -251,7 +251,7 @@ void __cdecl core_game_cpp_CGame_processHotkeys_FUN_004b82e0(CGame *this_ptr)
       if (0x10000 < iVar7) {
         this_ptr->gamma = 0x10000;
       }
-      _sprintf(&stack0xfffffe64,"Gamma : %f");
+      _sprintf(&stack0xfffffe64,"Gamma : %f",(double)this_ptr->gamma * 1.52587890625e-05);
       core_game_cpp_CGame_displayMessage_FUN_004b31a0(this_ptr,&stack0xfffffe64,1.0);
       core_set_cpp_CDemonSet_setGamma_FUN_00534580(g_CDemonSetPtr,this_ptr->gamma);
     }
@@ -279,7 +279,8 @@ void __cdecl core_game_cpp_CGame_processHotkeys_FUN_004b82e0(CGame *this_ptr)
         core_set_cpp_CDemonSet_setCameraAmbientValue_FUN_00534640(g_CDemonSetPtr,iVar7,fStack_178);
       }
     }
-    core_gmehook_cpp_CGameHook_showDebugMenu_FUN_0059c3d0(g_CGameHookPtr);
+    core_gmehook_cpp_CGameHook_showDebugMenu_FUN_0059c3d0
+              (g_CGameHookPtr,this_ptr->developer_mode_enabled);
   }
   return;
 }

@@ -2,11 +2,11 @@
 // Address: 005bfb40
 // Address Range: [[005bfb40, 005bfb64]]
 // Convention: __cdecl
-// Signature: int __cdecl crt_unknown_c_sprintf_FUN_005bfb40(char *buffer,char *format)
+// Signature: int __cdecl crt_unknown_c_sprintf_FUN_005bfb40(char *buffer,char *format,...)
 
 #include "nocturne.h"
 
-int __cdecl _sprintf(char *buffer,char *format)
+int __cdecl _sprintf(char *buffer,char *format,...)
 
 {
   int iVar1;

@@ -210,7 +210,7 @@ void __cdecl core_menu_cpp_configureGraphicsOptions_FUN_0050aa90(void)
         pcVar7[1] = cVar1;
         pcVar7 = pcVar7 + 2;
       } while (cVar1 != '\0');
-      _sprintf(local_40," (%d)");
+      _sprintf(local_40," (%d)",g_GraphicsMenuTextPointers[7]);
       pcVar5 = local_40;
       iVar3 = -1;
       pcVar6 = g_CHAR_ARRAY_01d1f1b8;
@@ -244,7 +244,7 @@ void __cdecl core_menu_cpp_configureGraphicsOptions_FUN_0050aa90(void)
       pcVar6[1] = cVar1;
       pcVar6 = pcVar6 + 2;
     } while (cVar1 != '\0');
-    _sprintf(local_140,"%d");
+    _sprintf(local_140,"%d",g_CGamePtr->game_bpp);
     iVar3 = -1;
     pcVar5 = &DAT_01d1f2b8;
     do {

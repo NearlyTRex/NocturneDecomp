@@ -92,7 +92,7 @@ LAB_005a90f6:
       if ((*(byte *)(param_1 + 0x10) & 0x40) == 0) {
         do {
           iVar4 = local_24;
-          iVar5 = updateClassNameHash(local_24);
+          iVar5 = charToDigit((char)local_24);
           if (param_3 <= iVar5) {
             if ((iVar4 != 0x3a) || ((*(byte *)(param_1 + 0x10) & 0x80) == 0)) goto LAB_005a90f6;
             goto LAB_005a90c3;
@@ -106,7 +106,7 @@ LAB_005a90f6:
         local_28 = 0;
         local_38[3] = param_3;
         do {
-          iVar4 = updateClassNameHash(local_24);
+          iVar4 = charToDigit((char)local_24);
           lVar10 = CONCAT44(local_38[0],local_3c);
           if (param_3 <= iVar4) {
             if ((local_24 != 0x3a) || ((*(byte *)(param_1 + 0x10) & 0x80) == 0)) goto LAB_005a90f6;
@@ -199,7 +199,7 @@ LAB_005a90c3:
   local_24 = FUN_005a9288(param_1);
   iVar7 = iVar7 + 1;
   if (local_24 == -1) goto LAB_005a9108;
-  iVar4 = updateClassNameHash(local_24);
+  iVar4 = charToDigit((char)local_24);
   if (param_3 <= iVar4) goto LAB_005a90f6;
   local_18 = local_18 * param_3 + iVar4;
   goto LAB_005a90c3;
@@ -209,7 +209,7 @@ LAB_005a900e:
   local_24 = FUN_005a9288(param_1);
   iVar7 = iVar7 + 1;
   if (local_24 == -1) goto LAB_005a9108;
-  iVar4 = updateClassNameHash(local_24);
+  iVar4 = charToDigit((char)local_24);
   if (param_3 <= iVar4) goto LAB_005a90f6;
   local_38[2] = 0;
   local_38[1] = iVar4;

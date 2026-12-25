@@ -24,7 +24,6 @@ void __cdecl core_gabriela_cpp_CGabriella_updateWeaponPosition_FUN_004c91b0(CGab
   CVector3f *in_stack_fffffc20;
   float in_stack_fffffc24;
   CQuaternion4f *matrix_b;
-  CVector3f *in_stack_fffffc30;
   CMatrix3x4f local_3b0;
   CMatrix3x4f local_380;
   CMatrix3x4f local_350;
@@ -46,14 +45,12 @@ void __cdecl core_gabriela_cpp_CGabriella_updateWeaponPosition_FUN_004c91b0(CGab
   float local_7c [2];
   CVector3f local_74;
   CVector3f local_68;
-  float local_5c;
-  float afStack_58 [2];
+  CVector3f local_5c;
   CVector3f local_50;
   float local_44;
   float local_40 [2];
   CVector3f local_38;
-  float local_2c;
-  float afStack_28 [4];
+  CVector3f local_2c;
   CInventory *local_18;
   CInventory *local_14;
   
@@ -144,11 +141,12 @@ void __cdecl core_gabriela_cpp_CGabriella_updateWeaponPosition_FUN_004c91b0(CGab
            *(uint *)((int)&local_38 + (uint)bVar11 * -8 + 4);
       *(uint *)((int)&local_68 + (uint)bVar11 * -8 + (uint)bVar11 * -8 + 8) =
            *(uint *)((int)&local_38 + (uint)bVar11 * -8 + (uint)bVar11 * -8 + 8);
-      core_xform_cpp_matrixToEulerAngles_FUN_005b5930(&local_2f0,in_stack_fffffc30);
-      local_50.x = local_5c;
-      *(float *)((int)&local_50 + (uint)bVar11 * -8 + 4) = afStack_58[(uint)bVar11 * -2];
-      *(float *)((int)&local_50 + ((uint)bVar11 * -2 + (uint)bVar11 * -2) * 4 + 8) =
-           afStack_58[(uint)bVar11 * -2 + (uint)bVar11 * -2 + 1];
+      core_xform_cpp_matrixToEulerAngles_FUN_005b5930(&local_2f0,&local_5c);
+      local_50.x = local_5c.x;
+      *(uint *)((int)&local_50 + (uint)bVar11 * -8 + 4) =
+           *(uint *)((int)&local_5c + (uint)bVar11 * -8 + 4);
+      *(uint *)((int)&local_50 + ((uint)bVar11 * -2 + (uint)bVar11 * -2) * 4 + 8) =
+           *(uint *)((int)&local_5c + (uint)bVar11 * -8 + (uint)bVar11 * -8 + 8);
       local_50.z = (1.0 - this_ptr->aim_weight) * local_50.z;
       core_xform_cpp_buildMatrixFromEulerAndPositionDirect_FUN_005b5760
                 (&local_2f0,&local_68,&local_50);
@@ -172,12 +170,12 @@ void __cdecl core_gabriela_cpp_CGabriella_updateWeaponPosition_FUN_004c91b0(CGab
   (pCVar2->base).location.position.y = local_40[0];
   (pCVar2->base).location.position.z = local_40[1];
   local_18 = &(this_ptr->base).inventory;
-  core_xform_cpp_matrixToEulerAngles_FUN_005b5930(&local_350,in_stack_fffffc30);
+  core_xform_cpp_matrixToEulerAngles_FUN_005b5930(&local_350,&local_2c);
   pCVar3 = local_18;
-  local_80 = local_2c;
-  local_7c[(uint)bVar11 * -2] = afStack_28[(uint)bVar11 * -2];
+  local_80 = local_2c.x;
+  local_7c[(uint)bVar11 * -2] = *(float *)((int)&local_2c + (uint)bVar11 * -8 + 4);
   local_7c[(uint)bVar11 * -2 + (uint)bVar11 * -2 + 1] =
-       afStack_28[(uint)bVar11 * -2 + (uint)bVar11 * -2 + 1];
+       *(float *)((int)&local_2c + (uint)bVar11 * -8 + (uint)bVar11 * -8 + 8);
   pCVar2 = pCVar3->selected_weapon;
   pUVar5 = &(pCVar2->base).orient;
   if (pUVar5 != (UOrientationVector *)&local_80) {

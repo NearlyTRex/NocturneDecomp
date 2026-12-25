@@ -20,7 +20,7 @@ int __cdecl core_spireagl_cpp_playRandomMotionVariant_FUN_00599c80(CMotionContro
   this_ptr = core_motion_cpp_CMotionController_getMotionList_FUN_004fc310(controller);
   pcVar4 = local_d8;
   while( true ) {
-    _sprintf(local_d8,"%s_%d");
+    _sprintf(local_d8,"%s_%d",motion_name,iVar3 + 1);
     iVar2 = core_motion_cpp_CMotionList_findStateIndex_FUN_004fba50(this_ptr,local_d8,0);
     if (iVar2 < 0) break;
     iVar3 = iVar3 + 1;
@@ -37,8 +37,8 @@ int __cdecl core_spireagl_cpp_playRandomMotionVariant_FUN_00599c80(CMotionContro
     } while (cVar1 != '\0');
   }
   else {
-    core_actor_cpp_getRandomInt_FUN_0040cea0(1,iVar3);
-    _sprintf(local_d8,"%s_%d");
+    iVar3 = core_actor_cpp_getRandomInt_FUN_0040cea0(1,iVar3);
+    _sprintf(local_d8,"%s_%d",motion_name,iVar3);
   }
   iVar3 = core_motion_cpp_CMotionList_findStateIndex_FUN_004fba50(this_ptr,local_d8,0);
   if (-1 < iVar3) {

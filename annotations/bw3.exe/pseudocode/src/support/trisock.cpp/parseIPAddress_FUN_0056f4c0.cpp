@@ -10,6 +10,7 @@ uint * __cdecl support_trisock_cpp_parseIPAddress_FUN_0056f4c0(uint *result_ptr,
 
 {
   int iVar1;
+  uint in_stack_00000010;
   
   iVar1 = support_trisock_cpp_parseIPComponents_FUN_0056f5c0(result_ptr,dotted_decimal_string);
   if (iVar1 != 0) {
@@ -17,6 +18,7 @@ uint * __cdecl support_trisock_cpp_parseIPAddress_FUN_0056f4c0(uint *result_ptr,
   }
   g_CurrentFilename = "..\\support\\trisock.cpp";
   g_CurrentLineNumber = 87;
-  core_main_c_displayErrorAndQuit_FUN_004e4330("Invalid dotted decimal string: %s");
+  core_main_c_displayErrorAndQuit_FUN_004e4330
+            ("Invalid dotted decimal string: %s",in_stack_00000010);
   return result_ptr;
 }

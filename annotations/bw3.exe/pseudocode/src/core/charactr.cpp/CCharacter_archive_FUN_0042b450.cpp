@@ -12,16 +12,17 @@ void __cdecl core_charactr_cpp_CCharacter_archive_FUN_0042b450(CCharacter *this_
   SCarryHand *pSVar1;
   CCharacter *pCVar2;
   byte bVar3;
-  int aiStackY_1050 [1015];
+  float afStackY_1050 [1015];
   CVector3f *vector_ptr;
   char *property_name;
-  CVector3f *euler_out;
+  CVector3f local_68;
   CVector3f local_5c;
   COrientation local_50;
   COrientation local_44;
   CVector3f local_38;
-  float local_2c;
-  int aiStack_28 [4];
+  CVector3f local_2c;
+  int local_20;
+  int local_1c;
   int local_18;
   int local_14;
   
@@ -30,25 +31,25 @@ void __cdecl core_charactr_cpp_CCharacter_archive_FUN_0042b450(CCharacter *this_
   core_actor_cpp_archiveFloat_FUN_0040b830(&this_ptr->hit_points,"hitPoints");
   if (1 < g_CCharacterClassVersion) {
     if (g_ActorReadingMode == 1) {
-      core_actor_cpp_archiveInteger_FUN_0040b8b0(aiStack_28 + 2,"numCarryHands");
+      core_actor_cpp_archiveInteger_FUN_0040b8b0(&local_20,"numCarryHands");
       local_14 = 0;
-      if (0 < aiStack_28[2]) {
+      if (0 < local_20) {
         do {
-          core_actor_cpp_archiveInteger_FUN_0040b8b0(aiStack_28 + 3,"carry hand");
+          core_actor_cpp_archiveInteger_FUN_0040b8b0(&local_1c,"carry hand");
           core_actor_cpp_archiveActor_FUN_0040b930
-                    (&this_ptr->carry_hands[aiStack_28[3]].carry_actor,"carry actor");
+                    (&this_ptr->carry_hands[local_1c].carry_actor,"carry actor");
           core_xform_cpp_setIdentityMatrix3x4_FUN_005835d0
-                    (&this_ptr->carry_hands[aiStack_28[3]].initial_carry_transform);
-          this_ptr->carry_hands[aiStack_28[3]].blend_factor = 1.0;
+                    (&this_ptr->carry_hands[local_1c].initial_carry_transform);
+          this_ptr->carry_hands[local_1c].blend_factor = 1.0;
           if (0xc < g_CCharacterClassVersion) {
             core_actor_cpp_archiveVector_FUN_0040b400(&local_38,"carry pos");
             core_actor_cpp_archiveOrientation_FUN_0040b4a0(&local_50,"carry orient");
             core_xform_cpp_buildMatrixFromEulerAndPositionDirect_FUN_00583940
-                      (&this_ptr->carry_hands[aiStack_28[3]].initial_carry_transform,&local_38,
+                      (&this_ptr->carry_hands[local_1c].initial_carry_transform,&local_38,
                        (CVector3f *)&local_50);
           }
           local_14 = local_14 + 1;
-        } while (local_14 < aiStack_28[2]);
+        } while (local_14 < local_20);
       }
     }
     else {
@@ -61,30 +62,31 @@ void __cdecl core_charactr_cpp_CCharacter_archive_FUN_0042b450(CCharacter *this_
         pCVar2 = (CCharacter *)(pCVar2->base).create_event;
       } while (pCVar2 != (CCharacter *)&(this_ptr->base).platform_orientation_delta.y);
       local_14 = 2;
-      core_actor_cpp_archiveInteger_FUN_0040b8b0(aiStack_28 + 4,"numCarryHands");
+      core_actor_cpp_archiveInteger_FUN_0040b8b0(&local_18,"numCarryHands");
       local_14 = 0;
       do {
-        vector_ptr = (CVector3f *)&stack0xffffff98;
+        vector_ptr = &local_68;
         if (this_ptr->carry_hands[local_14].carry_actor != (CDemonActor *)0x0) {
-          core_actor_cpp_archiveInteger_FUN_0040b8b0(aiStack_28 + 5,"carry hand");
+          core_actor_cpp_archiveInteger_FUN_0040b8b0(&local_14,"carry hand");
           core_actor_cpp_archiveActor_FUN_0040b930
                     (&this_ptr->carry_hands[local_14].carry_actor,"carry actor");
           if (0xc < g_CCharacterClassVersion) {
             core_xform_cpp_getTranslation_FUN_00584450
                       (&this_ptr->carry_hands[local_14].initial_carry_transform,&local_5c);
-            euler_out = (CVector3f *)local_5c.x;
             pSVar1 = this_ptr->carry_hands + local_14;
-            *(uint *)(&stack0xffffff9c + (uint)bVar3 * -8) =
+            local_68.x = local_5c.x;
+            *(uint *)((int)&local_68 + (uint)bVar3 * -8 + 4) =
                  *(uint *)((int)&local_5c + (uint)bVar3 * -8 + 4);
-            *(uint *)(&stack0xffffffa0 + (uint)bVar3 * -8 + (uint)bVar3 * -8) =
+            *(uint *)((int)&local_68 + (uint)bVar3 * -8 + (uint)bVar3 * -8 + 8) =
                  *(uint *)((int)&local_5c + (uint)bVar3 * -8 + (uint)bVar3 * -8 + 8);
             core_xform_cpp_matrixToEulerAngles_FUN_00583b10
-                      (&pSVar1->initial_carry_transform,euler_out);
+                      (&pSVar1->initial_carry_transform,&local_2c);
             property_name = "carry pos";
-            local_44.pitch = local_2c;
-            *(int *)((int)&local_44 + (uint)bVar3 * -8 + 4) = aiStack_28[(uint)bVar3 * -2];
-            *(int *)((int)&local_44 + (uint)bVar3 * -8 + (uint)bVar3 * -8 + 8) =
-                 aiStack_28[(uint)bVar3 * -2 + (uint)bVar3 * -2 + 1];
+            local_44.pitch = local_2c.x;
+            *(uint *)((int)&local_44 + (uint)bVar3 * -8 + 4) =
+                 *(uint *)((int)&local_2c + (uint)bVar3 * -8 + 4);
+            *(uint *)((int)&local_44 + (uint)bVar3 * -8 + (uint)bVar3 * -8 + 8) =
+                 *(uint *)((int)&local_2c + (uint)bVar3 * -8 + (uint)bVar3 * -8 + 8);
             core_actor_cpp_archiveVector_FUN_0040b400(vector_ptr,property_name);
             core_actor_cpp_archiveOrientation_FUN_0040b4a0(&local_44,"carry orient");
           }

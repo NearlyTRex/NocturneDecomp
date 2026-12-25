@@ -10,28 +10,30 @@ int __cdecl core_prye_cpp_CPrye_getGrabbed_FUN_00526e30(CPrye *this_ptr,CDemonAc
 
 {
   CWeapon *actor_ptr;
-  int iVar1;
-  CDemonActor *pCVar2;
+  SMotion *pSVar1;
+  int iVar2;
+  CDemonActor *pCVar3;
   
   if (grabber != (CDemonActor *)0x0) {
     engine_console_cpp_CConsole_printf_FUN_00441ff0
-              (g_CConsolePtr,"CPrye::startGettingGrabbed by %s, type %d\n");
-    core_motion_cpp_CMotionController_getCurrentMotion_FUN_004fc070
-              (&(this_ptr->base).base.model.base);
-    engine_console_cpp_CConsole_printf_FUN_00441ff0(g_CConsolePtr,"  current motion is %s\n");
+              (g_CConsolePtr,"CPrye::startGettingGrabbed by %s, type %d\n",grabber,grab_type);
+    pSVar1 = core_motion_cpp_CMotionController_getCurrentMotion_FUN_004fc070
+                       (&(this_ptr->base).base.model.base);
+    engine_console_cpp_CConsole_printf_FUN_00441ff0
+              (g_CConsolePtr,"  current motion is %s\n",pSVar1);
     if (((((this_ptr->base).object_to_pick_up == (CDemonActor *)0x0) &&
          ((this_ptr->base).door_to_open == (CDoor *)0x0)) &&
         ((this_ptr->base).lever_to_pull == (CLever *)0x0)) &&
-       (((((iVar1 = (this_ptr->base).action_pending, iVar1 == 0 || (iVar1 == 3)) ||
-          ((iVar1 == 7 || ((iVar1 == 10 || (iVar1 == 0xb)))))) || (iVar1 == 0xc)) || (iVar1 == 0xd))
+       (((((iVar2 = (this_ptr->base).action_pending, iVar2 == 0 || (iVar2 == 3)) ||
+          ((iVar2 == 7 || ((iVar2 == 10 || (iVar2 == 0xb)))))) || (iVar2 == 0xc)) || (iVar2 == 0xd))
        )) {
-      iVar1 = core_hero_cpp_CHero_getGrabbed_FUN_004d2af0(&this_ptr->base,grabber,grab_type);
-      if (iVar1 != 0) {
+      iVar2 = core_hero_cpp_CHero_getGrabbed_FUN_004d2af0(&this_ptr->base,grabber,grab_type);
+      if (iVar2 != 0) {
         actor_ptr = (CWeapon *)(this_ptr->base).base.carry_hands[0].carry_actor;
         if ((actor_ptr != this_ptr->weapon) &&
-           (pCVar2 = core_actor_cpp_castToClassHash_FUN_0040c840
+           (pCVar3 = core_actor_cpp_castToClassHash_FUN_0040c840
                                ((CDemonActor *)actor_ptr,g_CDemonActorType_007e1a18.name_hash),
-           pCVar2 == (CDemonActor *)0x0)) {
+           pCVar3 == (CDemonActor *)0x0)) {
           (*(((this_ptr->base).base.base.vtable._uc)->_uc).dropCarriedObject)
                     ((CCharacter *)this_ptr,0,(CVector3f *)0x0);
         }
@@ -41,7 +43,7 @@ int __cdecl core_prye_cpp_CPrye_getGrabbed_FUN_00526e30(CPrye *this_ptr,CDemonAc
         }
         this_ptr->grab_timer = 0.0;
       }
-      return iVar1;
+      return iVar2;
     }
   }
   return 0;

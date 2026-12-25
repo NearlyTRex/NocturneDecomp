@@ -2,11 +2,11 @@
 // Address: 00402160
 // Address Range: [[00402160, 004021c1]]
 // Convention: __cdecl
-// Signature: void __cdecl engine_2d_c_drawTextFormatted_FUN_00402160(int x,int y,char *format_string)
+// Signature: void __cdecl engine_2d_c_drawTextFormatted_FUN_00402160(int x,int y,char *format_string,...)
 
 #include "nocturne.h"
 
-void __cdecl engine_2d_c_drawTextFormatted_FUN_00402160(int x,int y,char *format_string)
+void __cdecl engine_2d_c_drawTextFormatted_FUN_00402160(int x,int y,char *format_string,...)
 
 {
   char acStack_100c [4096];

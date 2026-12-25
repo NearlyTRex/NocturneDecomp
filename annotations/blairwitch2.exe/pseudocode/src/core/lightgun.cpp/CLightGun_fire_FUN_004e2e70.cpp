@@ -229,7 +229,8 @@ LAB_004e312d:
                          &(((CDemonActor *)fVar2)->orient).vec,&CStack_174,&CStack_168);
       if (iVar8 != 0) {
         dVar13 = __BITCAST_DOUBLE(CONCAT44((int)((ulonglong)dVar13 >> 0x20),CStack_34.y));
-        engine_console_cpp_CConsole_printf_FUN_00436710(g_CConsolePtr,"%s in volume\n");
+        engine_console_cpp_CConsole_printf_FUN_00436710
+                  (g_CConsolePtr,"%s in volume\n",CStack_34.y);
         this_ptr_01 = g_CHero_PTR_ARRAY_01cedee4[g_INT_01cedef4];
         CStack_88.y = (this_ptr_01->base).base.location.position.x - (position->position).x;
         CStack_88.z = (this_ptr_01->base).base.location.position.y -

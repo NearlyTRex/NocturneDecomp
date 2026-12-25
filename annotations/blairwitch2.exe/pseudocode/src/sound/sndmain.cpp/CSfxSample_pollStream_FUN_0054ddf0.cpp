@@ -23,7 +23,8 @@ int __cdecl sound_sndmain_cpp_CSfxSample_pollStream_FUN_0054ddf0(CSfxSample *thi
   char *pcVar9;
   byte bVar10;
   double dVar11;
-  int iVar12;
+  uint uVar12;
+  int iVar13;
   int local_38;
   int local_28;
   int local_24;
@@ -36,10 +37,10 @@ int __cdecl sound_sndmain_cpp_CSfxSample_pollStream_FUN_0054ddf0(CSfxSample *thi
     g_CurrentLineNumber = 2314;
     core_main_c_displayErrorAndQuit_FUN_004e4500("SfxSlot::pollStream - must be locked!");
   }
-  iVar12 = this_ptr->streaming_slot_index;
-  if (-1 < iVar12) {
-    if ((g_CSfxSlot_ARRAY_0263cf1c[iVar12].playback_state == 0) ||
-       (this_ptr != g_CSfxSlot_ARRAY_0263cf1c[iVar12].sample)) {
+  iVar13 = this_ptr->streaming_slot_index;
+  if (-1 < iVar13) {
+    if ((g_CSfxSlot_ARRAY_0263cf1c[iVar13].playback_state == 0) ||
+       (this_ptr != g_CSfxSlot_ARRAY_0263cf1c[iVar13].sample)) {
       g_CurrentFilename = "..\\sound\\sndmain.cpp";
       g_CurrentLineNumber = 2328;
       core_main_c_displayErrorAndQuit_FUN_004e4500("SfxSample::pollStream - my sfx isn't active with me!");
@@ -51,11 +52,11 @@ int __cdecl sound_sndmain_cpp_CSfxSample_pollStream_FUN_0054ddf0(CSfxSample *thi
     if (this_ptr->loop_marker_count != 1) {
       g_CurrentFilename = "..\\sound\\sndmain.cpp";
       g_CurrentLineNumber = 2345;
-      core_main_c_displayErrorAndQuit_FUN_004e4500("SfxSample::pollStream - cannot stream sample with exotic loop points: %s");
+      core_main_c_displayErrorAndQuit_FUN_004e4500("SfxSample::pollStream - cannot stream sample with exotic loop points: %s",this_ptr);
     }
-    if (g_CSfxSlot_ARRAY_0263cf1c[iVar12].hardware_buffer_handle != 0) {
+    if (g_CSfxSlot_ARRAY_0263cf1c[iVar13].hardware_buffer_handle != 0) {
       iVar4 = sound_sndmain_cpp_CSfxSlot_pollHwPlaybackPos_FUN_0054f930
-                        (g_CSfxSlot_ARRAY_0263cf1c + iVar12);
+                        (g_CSfxSlot_ARRAY_0263cf1c + iVar13);
       if (iVar4 == 0) {
         sound_sndmain_cpp_logSoundError_FUN_005549c0("SfxSample::pollStream - error querrying hw playback position\n");
 LAB_0054e0a3:
@@ -66,32 +67,33 @@ LAB_0054e0a3:
       iVar4 = sound_sndmain_cpp_CSfxSample_getLoopMode_FUN_00550010(this_ptr);
       if (((iVar4 == 0) && (-1 < (this_ptr->sample_info).sample_count)) &&
          ((double)(this_ptr->sample_info).sample_count <=
-          g_CSfxSlot_ARRAY_0263cf1c[iVar12].options.playback_position)) goto LAB_0054e0a3;
+          g_CSfxSlot_ARRAY_0263cf1c[iVar13].options.playback_position)) goto LAB_0054e0a3;
     }
-    iVar12 = this_ptr->streaming_buffer_size;
+    iVar13 = this_ptr->streaming_buffer_size;
     dVar11 = round
                        ((double)((float)(this_ptr->sample_info).sample_rate * time_window));
     iVar4 = (int)ROUND(dVar11);
-    if (iVar12 < (int)ROUND(dVar11)) {
-      iVar4 = iVar12;
+    if (iVar13 < (int)ROUND(dVar11)) {
+      iVar4 = iVar13;
     }
-    iVar12 = 0x54df15;
+    iVar13 = 0x54df15;
     dVar11 = round
                        ((double)this_ptr->stream_write_position - *(double *)(local_18 + 0x10c));
     local_38 = (int)ROUND(dVar11);
     if (local_38 < 0) {
       local_38 = local_38 + this_ptr->streaming_buffer_size;
     }
-    if (local_38 < iVar12) {
+    if (local_38 < iVar13) {
       if (this_ptr->buffer_id != 0) {
         sound_sndmain_cpp_CSfxSample_bytesToFrames_FUN_0054fd70(this_ptr,0x3c00);
       }
-      iVar12 = this_ptr->streaming_buffer_size + -1;
+      iVar13 = this_ptr->streaming_buffer_size + -1;
+      uVar12 = 0x54df6c;
       dVar11 = round
                          ((double)((float)(this_ptr->sample_info).sample_rate * (float)this_ptr));
       local_28 = (int)ROUND(dVar11);
-      if (iVar12 < (int)ROUND(dVar11)) {
-        local_28 = iVar12;
+      if (iVar13 < (int)ROUND(dVar11)) {
+        local_28 = iVar13;
       }
       local_28 = local_28 - iVar4;
       if (0 < local_28) {
@@ -100,22 +102,24 @@ LAB_0054e0a3:
              (this_ptr->streaming_buffer_size <= this_ptr->stream_write_position)) {
             g_CurrentFilename = "..\\sound\\sndmain.cpp";
             g_CurrentLineNumber = 2414;
-            core_main_c_displayErrorAndQuit_FUN_004e4500("nextLoadSampleDest = %d, allocLength = %d");
+            core_main_c_displayErrorAndQuit_FUN_004e4500
+                      ("nextLoadSampleDest = %d, allocLength = %d",this_ptr->stream_write_position,
+                       this_ptr->streaming_buffer_size,uVar12);
           }
-          iVar12 = this_ptr->streaming_buffer_size - this_ptr->stream_write_position;
-          if (local_28 < iVar12) {
-            iVar12 = local_28;
+          iVar13 = this_ptr->streaming_buffer_size - this_ptr->stream_write_position;
+          if (local_28 < iVar13) {
+            iVar13 = local_28;
           }
-          if (local_38 < iVar12) {
-            iVar12 = local_38;
+          if (local_38 < iVar13) {
+            iVar13 = local_38;
           }
           iVar4 = (this_ptr->sample_info).sample_count;
           bVar3 = false;
           if (-1 < iVar4) {
             if (this_ptr->stream_read_position < iVar4) {
               iVar4 = iVar4 - this_ptr->stream_read_position;
-              if (iVar4 < iVar12) {
-                iVar12 = iVar4;
+              if (iVar4 < iVar13) {
+                iVar13 = iVar4;
               }
             }
             else {
@@ -139,7 +143,7 @@ LAB_0054e0a3:
           bVar2 = true;
           if (this_ptr->buffer_id == 0) {
             pcVar8 = sound_sndmain_cpp_CSfxSample_lock_FUN_0054daf0
-                               (this_ptr,this_ptr->stream_write_position,iVar12);
+                               (this_ptr,this_ptr->stream_write_position,iVar13);
             if ((short *)pcVar8 != (short *)0x0) {
               bVar2 = false;
               bVar1 = true;
@@ -151,9 +155,9 @@ LAB_0054e09b:
             goto LAB_0054e0a3;
           }
 LAB_0054e179:
-          local_24 = iVar12;
+          local_24 = iVar13;
           if (bVar3) {
-            count = (local_20->sample->sample_info).num_channels * iVar12;
+            count = (local_20->sample->sample_info).num_channels * iVar13;
             uVar5 = (local_20->sample->sample_info).bit_depth;
             if (uVar5 < 8) {
 LAB_0054e1a0:
@@ -176,7 +180,7 @@ LAB_0054e1a0:
               g_CurrentLineNumber = 2496;
               core_main_c_displayErrorAndQuit_FUN_004e4500("Can't stream unless we have mp3 decoder or open wav file!");
             }
-            iVar4 = sound_sndmain_cpp_CSfxSample_framesToBytes_FUN_0054fd90(this_ptr,iVar12);
+            iVar4 = sound_sndmain_cpp_CSfxSample_framesToBytes_FUN_0054fd90(this_ptr,iVar13);
             iVar6 = support_trstream_cpp_CInStreamFile_read_FUN_0057cfe0
                               (&this_ptr->file_stream,pcVar8,iVar4);
             if (iVar6 != iVar4) {
@@ -185,14 +189,14 @@ LAB_0054e1a0:
               goto LAB_0054e09b;
             }
             if ((local_20->sample->sample_info).bit_depth == 0x10) {
-              for (iVar4 = 0; iVar4 < (local_20->sample->sample_info).num_channels * iVar12;
+              for (iVar4 = 0; iVar4 < (local_20->sample->sample_info).num_channels * iVar13;
                   iVar4 = iVar4 + 1) {
               }
             }
           }
           else {
             local_24 = sound_mp3_cpp_CMP3Decoder_read_FUN_00509fa0
-                                 (this_ptr->mp3_data,(short *)pcVar8,iVar12);
+                                 (this_ptr->mp3_data,(short *)pcVar8,iVar13);
           }
           if ((bVar2) && (0 < local_24)) {
             pcVar8 = sound_sndmain_cpp_CSfxSample_lock_FUN_0054daf0
@@ -217,19 +221,20 @@ LAB_0054e21d:
             sound_sndmain_cpp_CSfxSample_releaseSoundBuffer_FUN_0054dbf0(this_ptr);
           }
           else if (bVar1) goto LAB_0054e21d;
-          if (iVar12 < local_24) {
+          if (iVar13 < local_24) {
             g_CurrentFilename = "..\\sound\\sndmain.cpp";
             g_CurrentLineNumber = 2547;
-            core_main_c_displayErrorAndQuit_FUN_004e4500("MP3 decoded more than batch: r = %d, batch = %d");
+            core_main_c_displayErrorAndQuit_FUN_004e4500
+                      ("MP3 decoded more than batch: r = %d, batch = %d",local_24,iVar13);
           }
-          if (iVar12 != local_24) {
+          if (iVar13 != local_24) {
             (this_ptr->sample_info).sample_count = this_ptr->stream_read_position + local_24;
           }
           local_28 = local_28 - local_24;
-          iVar12 = this_ptr->stream_write_position + local_24;
+          iVar13 = this_ptr->stream_write_position + local_24;
           this_ptr->stream_read_position = this_ptr->stream_read_position + local_24;
-          this_ptr->stream_write_position = iVar12;
-          if (this_ptr->streaming_buffer_size <= iVar12) {
+          this_ptr->stream_write_position = iVar13;
+          if (this_ptr->streaming_buffer_size <= iVar13) {
             this_ptr->stream_write_position = 0;
           }
         } while (0 < local_28);

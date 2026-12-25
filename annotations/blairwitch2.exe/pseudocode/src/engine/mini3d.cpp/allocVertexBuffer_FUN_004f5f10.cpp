@@ -20,7 +20,7 @@ void * __cdecl engine_mini3d_cpp_allocVertexBuffer_FUN_004f5f10(int vertex_count
   }
   g_CurrentFilename = "..\\engine\\mini3d.cpp";
   g_CurrentLineNumber = 3570;
-  core_main_c_displayErrorAndQuit_FUN_004e4500("CMini3D::allocVertexBuffer - Allocation of %d vertex failed");
+  core_main_c_displayErrorAndQuit_FUN_004e4500("CMini3D::allocVertexBuffer - Allocation of %d vertex failed",vertex_count);
   uRam0000001f = 0x20;
   return (void *)0x20;
 }

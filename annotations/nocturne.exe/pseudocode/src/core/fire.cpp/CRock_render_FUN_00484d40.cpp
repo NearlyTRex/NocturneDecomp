@@ -24,7 +24,7 @@ void __cdecl core_fire_cpp_CRock_render_FUN_00484d40(CRock *this_ptr)
   local_20.max.x = (pCVar1->max).x;
   local_20.max.y = (pCVar1->max).y;
   local_20.max.z = (pCVar1->max).z;
-  iVar2 = core_box_cpp_CBoundingBox3D_isVisible_FUN_0041ceb0(&local_20);
+  iVar2 = core_box_cpp_CBoundingBox3D_isVisible_FUN_0041ceb0(&local_20,0);
   if (iVar2 != 0) {
     core_set_cpp_CDemonSet_setLightingParameters_FUN_0050adc0
               (g_CDemonSetPtr,(CVector3f *)this_ptr,(UOrientationVector *)&g_ZeroVector,

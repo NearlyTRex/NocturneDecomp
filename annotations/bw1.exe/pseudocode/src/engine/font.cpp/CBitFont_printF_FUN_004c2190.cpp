@@ -2,11 +2,11 @@
 // Address: 004c2190
 // Address Range: [[004c2190, 004c21d3]]
 // Convention: __cdecl
-// Signature: void __cdecl engine_font_cpp_CBitFont_printF_FUN_004c2190(CBitFont *this_ptr,int x,int y,int color_mode,int color_value,char *format)
+// Signature: void __cdecl engine_font_cpp_CBitFont_printF_FUN_004c2190(CBitFont *this_ptr,int x,int y,int color_mode,int color_value,char *format,...)
 
 #include "nocturne.h"
 
-void __cdecl engine_font_cpp_CBitFont_printF_FUN_004c2190(CBitFont *this_ptr,int x,int y,int color_mode,int color_value,char *format)
+void __cdecl engine_font_cpp_CBitFont_printF_FUN_004c2190(CBitFont *this_ptr,int x,int y,int color_mode,int color_value,char *format,...)
 
 {
   byte *puStack_14;

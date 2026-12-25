@@ -12,8 +12,10 @@ void __cdecl core_dcamera_cpp_saveCameraFog_FUN_004434c0(SFog *fog,_FILE *file_h
   _fprintf(file_handle,"fogR,fogG,fogB\n");
   _fprintf(file_handle,"%d,%d,%d\n");
   _fprintf(file_handle,"fogVel\n");
-  _fprintf(file_handle,"%f,%f,%f\n");
-  _fprintf(file_handle,"%f,%f\n");
-  _fprintf(file_handle,"%f\n");
+  _fprintf(file_handle,"%f,%f,%f\n",(double)(fog->scroll).x,(double)(fog->scroll).y,
+             (double)(fog->scroll).z);
+  _fprintf(file_handle,"%f,%f\n",(double)fog->height_threshold,
+             (double)fog->density_multiplier);
+  _fprintf(file_handle,"%f\n",(double)fog->temperature);
   return;
 }

@@ -18,11 +18,12 @@ void __cdecl core_dcamera_cpp_CDemonCamera_endBackgroundScene_FUN_0043c200(CDemo
   byte **ppuVar6;
   int iVar7;
   byte bVar8;
+  int in_stack_0000000c;
   
   bVar8 = 0;
   g_BackgroundSceneDepth = g_BackgroundSceneDepth + -1;
   if (g_BackgroundSceneDepth == 0) {
-    engine_drender_cpp_popViewport_FUN_0046b740();
+    engine_drender_cpp_CDemonRenderer_popViewport_FUN_0046b740(g_CDemonRenderer_PTR_0060b280);
     (this_ptr->cached_projection).half_width_fixed = g_INT_01c35e38;
     (this_ptr->cached_projection).neg_half_height_fixed = g_INT_01c35e3c;
     (this_ptr->cached_projection).center_x_fixed = g_INT_01c35e40;
@@ -45,7 +46,7 @@ void __cdecl core_dcamera_cpp_CDemonCamera_endBackgroundScene_FUN_0043c200(CDemo
     g_RedBitPosition.dword = g_BackgroundSavedRedBitPosition;
     g_GreenBitPosition.dword = g_BackgroundSavedGreenBitPosition;
     g_BlueBitPosition.dword = g_BackgroundSavedBlueBitPosition;
-    if (restore_zbuffer != 0) {
+    if (in_stack_0000000c != 0) {
       iVar3 = 0;
       if (0 < this_ptr->framebuffer_height) {
         iVar7 = 0;

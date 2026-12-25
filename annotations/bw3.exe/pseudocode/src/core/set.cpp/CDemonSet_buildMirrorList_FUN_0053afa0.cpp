@@ -51,7 +51,7 @@ void __cdecl core_set_cpp_CDemonSet_buildMirrorList_FUN_0053afa0(CDemonSet *this
             core_main_c_displayErrorAndQuit_FUN_004e4330("CDemonSet::buildMirrorList - Too many mirrors");
           }
         }
-        engine_drender_cpp_pop_FUN_0046d080();
+        engine_drender_cpp_CDemonRenderer_matrixPop_FUN_0046d080(g_CDemonRenderer_PTR_005f2afc);
       }
       local_18 = (CDemonSet *)local_18->cameras;
       local_14 = local_14 + 1;

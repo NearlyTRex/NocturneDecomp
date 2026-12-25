@@ -10,6 +10,7 @@ void __cdecl core_set_cpp_CDemonSet_saveStateInfo_FUN_00555d20(CDemonSet *this_p
 
 {
   int iVar1;
+  CDemonSet *pCVar2;
   
   _fprintf(file_handle,"// Set state version\n");
   _fprintf(file_handle,"%d\n");
@@ -24,10 +25,12 @@ void __cdecl core_set_cpp_CDemonSet_saveStateInfo_FUN_00555d20(CDemonSet *this_p
   }
   iVar1 = 0;
   _fprintf(file_handle,"// Camera ambient light\n");
+  pCVar2 = this_ptr;
   if (0 < this_ptr->camera_count) {
     do {
       iVar1 = iVar1 + 1;
-      _fprintf(file_handle,"%g\n");
+      _fprintf(file_handle,"%g\n",(double)pCVar2->cameras[0].ambient_value);
+      pCVar2 = (CDemonSet *)&pCVar2->cameras[0].enabled;
     } while (iVar1 < this_ptr->camera_count);
   }
   iVar1 = 0;

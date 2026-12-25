@@ -40,7 +40,7 @@ int __cdecl core_menu_cpp_checkAndCalibrateGamepad_FUN_0050b410(void)
     iVar3 = engine_font_cpp_CBitFont_getCharHeight_FUN_004c4510(g_MediumFont,0x58);
     engine_font_cpp_CBitFont_drawText_FUN_004c1dd0
               (g_MediumFont,pcVar2,iStack_24,0xf0 - iVar3 / 2,7,0);
-    _sprintf(acStack_124,"%d,%d,%x");
+    _sprintf(acStack_124,"%d,%d,%x",g_JoyXPos,g_JoyYPos,g_JoyButtons);
     engine_2d_c_drawText_FUN_00401fe0(acStack_124,0,0);
     core_game_cpp_CGame_resetKeyState_FUN_004d0960(g_CGamePtr);
     wincore_wddvmem_cpp_swapBuffers_FUN_005acff0();
@@ -65,7 +65,7 @@ int __cdecl core_menu_cpp_checkAndCalibrateGamepad_FUN_0050b410(void)
     iVar3 = engine_font_cpp_CBitFont_getCharHeight_FUN_004c4510(g_MediumFont,0x58);
     engine_font_cpp_CBitFont_drawText_FUN_004c1dd0
               (g_MediumFont,pcVar2,iStack_20,0xf0 - iVar3 / 2,7,0);
-    _sprintf(acStack_224,"%d,%d,%x");
+    _sprintf(acStack_224,"%d,%d,%x",g_JoyXPos,g_JoyYPos,g_JoyButtons);
     engine_2d_c_drawText_FUN_00401fe0(acStack_224,0,0);
     core_game_cpp_CGame_resetKeyState_FUN_004d0960(g_CGamePtr);
     wincore_wddvmem_cpp_swapBuffers_FUN_005acff0();

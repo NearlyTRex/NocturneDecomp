@@ -18,7 +18,7 @@ void __cdecl core_game_cpp_CGame_showFullscreenBitmap_FUN_004a57c0(CGame *this_p
   int iVar7;
   char *pcVar8;
   byte bVar10;
-  int in_stack_fffff5d0;
+  uint auStack_a30 [256];
   byte local_630 [768];
   ushort auStack_330 [256];
   char local_130 [256];
@@ -99,13 +99,13 @@ void __cdecl core_game_cpp_CGame_showFullscreenBitmap_FUN_004a57c0(CGame *this_p
              (ushort)(local_30 << (g_GreenBitPosition.bytes[0] & 0x1f));
       }
       else if (g_BitsPerPixel == 0x20) {
-        *(uint *)(&stack0xfffff5d0 + local_20) =
+        *(uint *)((int)auStack_a30 + local_20) =
              (uint)local_630[iVar2] << (g_RedBitPosition.bytes[0] & 0x1f) |
              (uint)local_630[iVar2 + 1] << (g_GreenBitPosition.bytes[0] & 0x1f) |
              (uint)local_630[iVar2 + 2] << (g_BlueBitPosition.bytes[0] & 0x1f);
       }
       else {
-        *(uint *)(&stack0xfffff5d0 + local_20) =
+        *(uint *)((int)auStack_a30 + local_20) =
              (uint)local_630[iVar2 + 1] << 8 | (uint)local_630[iVar2] << 0x10 |
              (uint)local_630[iVar2 + 2];
       }
@@ -116,7 +116,7 @@ void __cdecl core_game_cpp_CGame_showFullscreenBitmap_FUN_004a57c0(CGame *this_p
     wincore_wddvmem_cpp_openScreenDevice_FUN_00553470();
     engine_special_cpp_lockFrame_FUN_005322e0();
     engine_special_cpp_clearScreen_FUN_0052ee70();
-    engine_special_cpp_unlockFrame_FUN_00532320(in_stack_fffff5d0);
+    engine_special_cpp_unlockFrame_FUN_00532320();
     wincore_wddvmem_cpp_closeScreenDevice_FUN_00553520();
     wincore_wddvmem_cpp_swapBuffers_FUN_00553910();
     local_18 = malloc(this_ptr->bitmap_width * this_ptr->bitmap_height);
@@ -151,7 +151,7 @@ void __cdecl core_game_cpp_CGame_showFullscreenBitmap_FUN_004a57c0(CGame *this_p
               }
               else {
                 *(uint *)(iVar3 + *(int *)((int)g_ScreenBufferArray + local_24)) =
-                     *(uint *)(&stack0xfffff5d0 + (uint)*pbVar5 * 4);
+                     auStack_a30[*pbVar5];
               }
               iVar3 = iVar3 + 4;
               iVar2 = iVar2 + 1;

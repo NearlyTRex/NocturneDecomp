@@ -68,6 +68,7 @@
 ;   core_set.cpp_CDemonSet_setFlatColor_FUN_00555770
 ;   engine_2d.c_fillRectColor_FUN_004031c0
 ;   engine_drender.cpp_CDemonRenderer_captureTexture_FUN_00484f00
+;   engine_drender.cpp_CDemonRenderer_popViewport_FUN_00483c40
 ;   engine_drender.cpp_CDemonRenderer_processCameraRelativeVertex_FUN_004837b0
 ;   engine_drender.cpp_CDemonRenderer_pushViewport_FUN_00483c10
 ;   engine_drender.cpp_CDemonRenderer_renderTexturedDirect_FUN_00482170
@@ -75,7 +76,6 @@
 ;   engine_drender.cpp_CDemonRenderer_setCameraOriginFromScaledPoint_FUN_004834b0
 ;   engine_drender.cpp_CDemonRenderer_setProjectionScale_FUN_004839b0
 ;   engine_drender.cpp_CDemonRenderer_setupSceneRendering_FUN_00483530
-;   engine_drender.cpp_popViewport_FUN_00483c40
 ;   engine_font.cpp_CBitFont_drawText_FUN_004c1dd0
 ;   engine_font.cpp_CBitFont_getTextWidth_FUN_004c3ea0
 ;   engine_matrix.c_interpolatedCos_FUN_00507390
@@ -410,8 +410,8 @@ section .text
         ;   XREF to: 004fee10 (CONDITIONAL_JUMP)  ; LAB_004fee10
     MOV EBP,dword ptr [0x00612560]      ; 004fee01 | g_CDemonRenderer_PTR_00612560
     PUSH EBP                            ; 004fee07 | g_CDemonRenderer_01bc120c
-    CALL engine_drender.cpp_popViewport_FUN_00483c40 ; 004fee08
-        ;   XREF to: 00483c40 (UNCONDITIONAL_CALL)  ; void engine_drender.cpp_popViewport_FUN_00483c40()
+    CALL engine_drender.cpp_CDemonRenderer_popViewport_FUN_00483c40 ; 004fee08
+        ;   XREF to: 00483c40 (UNCONDITIONAL_CALL)  ; void engine_drender.cpp_CDemonRenderer_popViewport_FUN_00483c40(CDemonRenderer * this_ptr)
     ADD ESP,0x4                         ; 004fee0d
     MOV EAX,[0x00622c18]                ; 004fee10 | g_CDemonSetPtr
         ;   Label: LAB_004fee10

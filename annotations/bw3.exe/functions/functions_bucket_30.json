@@ -19684,6 +19684,7 @@
     "importable":true,
     "name":"cockpit_drawsurf.cpp_CDrawSurface_drawTextCenteredBothPrintf_FUN_0046a1b0",
     "ret":"void",
+    "variadic":true,
     "vars":{
       "params":[
         {
@@ -25174,7 +25175,7 @@
     "conv":"__cdecl",
     "importable":true,
     "name":"core_firestff.cpp_CFlame_arrdtor12_FUN_004a5930",
-    "ret":"void",
+    "ret":"CFlame*",
     "vars":{
       "params":[
         {
@@ -25192,8 +25193,34 @@
             ]
           },
           "type":"CFlame*"
+        },
+        {
+          "name":"flags",
+          "storage":{
+            "offset":8,
+            "size":4,
+            "stack":true,
+            "varnodes":[
+              {
+                "addr":"Stack[0x8]",
+                "offset":8,
+                "size":4
+              }
+            ]
+          },
+          "type":"uint"
         }
-      ]
+      ],
+      "ret_storage":{
+        "reg":"EAX",
+        "size":4,
+        "varnodes":[
+          {
+            "addr":"register:00000000",
+            "size":4
+          }
+        ]
+      }
     }
   },
   {
@@ -26028,7 +26055,7 @@
     "conv":"__cdecl",
     "importable":true,
     "name":"core_fldnotes.cpp_SNotesEntry_dtor_FUN_004a9930",
-    "ret":"char***",
+    "ret":"SNotesEntry*",
     "vars":{
       "params":[
         {
@@ -26046,6 +26073,22 @@
             ]
           },
           "type":"SNotesEntry*"
+        },
+        {
+          "name":"flags",
+          "storage":{
+            "offset":8,
+            "size":4,
+            "stack":true,
+            "varnodes":[
+              {
+                "addr":"Stack[0x8]",
+                "offset":8,
+                "size":4
+              }
+            ]
+          },
+          "type":"uint"
         }
       ],
       "ret_storage":{
@@ -28891,8 +28934,28 @@
     ],
     "conv":"__cdecl",
     "importable":true,
-    "name":"core_game.cpp_loadCursorBitmaps_FUN_004c48b0",
-    "ret":"void"
+    "name":"core_game.cpp_CGame_loadCursorBitmaps_FUN_004c48b0",
+    "ret":"void",
+    "vars":{
+      "params":[
+        {
+          "name":"this_ptr",
+          "storage":{
+            "offset":4,
+            "size":4,
+            "stack":true,
+            "varnodes":[
+              {
+                "addr":"Stack[0x4]",
+                "offset":4,
+                "size":4
+              }
+            ]
+          },
+          "type":"CGame*"
+        }
+      ]
+    }
   },
   {
     "addr":"004c4db0",
@@ -36852,6 +36915,7 @@
     "importable":true,
     "name":"core_main.c_displayErrorAndQuit_FUN_004e4330",
     "ret":"void",
+    "variadic":true,
     "vars":{
       "locals":[
         {
@@ -59809,6 +59873,22 @@
             ]
           },
           "type":"void*"
+        },
+        {
+          "name":"unused_flag",
+          "storage":{
+            "offset":8,
+            "size":4,
+            "stack":true,
+            "varnodes":[
+              {
+                "addr":"Stack[0x8]",
+                "offset":8,
+                "size":4
+              }
+            ]
+          },
+          "type":"int"
         }
       ]
     }
@@ -62479,7 +62559,7 @@
         "start":"00583fb0"
       }
     ],
-    "conv":"__cdecl",
+    "conv":"__stack_esi",
     "importable":true,
     "name":"core_xform.cpp_matrixToEulerAnglesZYX_FUN_00583fb0",
     "ret":"CVector3f*",
@@ -62890,13 +62970,12 @@
         {
           "name":"euler_out",
           "storage":{
-            "offset":8,
+            "reg":"ESI",
             "size":4,
-            "stack":true,
             "varnodes":[
               {
-                "addr":"Stack[0x8]",
-                "offset":8,
+                "addr":"register:00000018",
+                "offset":24,
                 "size":4
               }
             ]
@@ -65146,6 +65225,7 @@
     "importable":true,
     "name":"crt_stdio.c_fscanf_FUN_005a3230",
     "ret":"int",
+    "variadic":true,
     "vars":{
       "locals":[
         {

@@ -15,7 +15,7 @@ int __cdecl setEventError(char *source_file,int source_line,char *error_message)
 
 // Original: core_event.cpp_formatEventError_FUN_0048b7f0
 // Address: 0048b7f0
-int __cdecl formatEventError(char *format);
+int __cdecl formatEventError(char *format,...) __attribute__((format(printf, 1, 2)));
 
 // Original: core_event.cpp_skipWhitespace_FUN_0048b820
 // Address: 0048b820

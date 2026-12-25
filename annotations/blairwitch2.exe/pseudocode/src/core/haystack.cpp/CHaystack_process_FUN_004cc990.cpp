@@ -167,7 +167,7 @@ LAB_004cccfd:
         if (EVar2 == WALK_STATE_NO_PATH) {
           core_motion_cpp_CMotionController_setDesiredState_FUN_00503620(&pCVar13->base,0,1);
           engine_console_cpp_CConsole_printf_FUN_00436710
-                    (g_CConsolePtr,"%s confused while walking to scriptDest!\n");
+                    (g_CConsolePtr,"%s confused while walking to scriptDest!\n",this_ptr);
           goto switchD_004cce93_caseD_4;
         }
         goto LAB_004cccfd;

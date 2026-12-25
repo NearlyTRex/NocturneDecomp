@@ -2,17 +2,20 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 1496,
-    "complexity_score": 1472,
+    "complexity_score": 1624,
     "cross_reference_count": 1,
     "function_call_count": 45,
     "global_count": 57,
     "max_suspect_severity": "moderate",
-    "pseudocode_lines": 777,
-    "suspect_count": 65,
+    "pseudocode_lines": 804,
+    "suspect_count": 76,
     "suspect_types": [
       "bitcast_double_pair",
+      "concat_reconstruction",
       "pointer_cast",
       "pointer_truncation",
+      "raw_address_constant",
+      "stack_param",
       "sub84_truncation",
       "undefined_data",
       "unknown_field",
@@ -20,7 +23,7 @@
       "unrolled_strcpy",
       "unrolled_strlen"
     ],
-    "total_lines": 2273
+    "total_lines": 2300
   },
   "cross_references": [
     {
@@ -91,7 +94,7 @@
     },
     {
       "addr": "005bfb40",
-      "is_variadic": false,
+      "is_variadic": true,
       "name": "crt_unknown.c_sprintf_FUN_005bfb40"
     },
     {
@@ -978,8 +981,24 @@
   },
   "suspects": [
     {
+      "description": "Unresolved stack parameter",
+      "line": 27,
+      "match": "in_stack_fffff59c",
+      "severity": "moderate",
+      "text": "ulonglong in_stack_fffff59c;",
+      "type": "stack_param"
+    },
+    {
+      "description": "Unresolved stack parameter",
+      "line": 60,
+      "match": "in_stack_fffff59c",
+      "severity": "moderate",
+      "text": "uVar20 = CONCAT44((int)((ulonglong)in_stack_fffff59c >> 0x20),g_CGamePtr);",
+      "type": "stack_param"
+    },
+    {
       "description": "Undefined global data reference",
-      "line": 57,
+      "line": 63,
       "match": "DAT_01d20008",
       "severity": "mild",
       "text": "puVar10 = &DAT_01d20008;",
@@ -987,7 +1006,7 @@
     },
     {
       "description": "SUB84 truncation (extracting 32-bit from 64-bit value)",
-      "line": 65,
+      "line": 71,
       "match": "SUB84(",
       "severity": "moderate",
       "text": "local_a50 = SUB84(__BITCAST_UINT64(dVar1),0);",
@@ -995,7 +1014,7 @@
     },
     {
       "description": "Undefined global data reference",
-      "line": 75,
+      "line": 82,
       "match": "DAT_01d20008",
       "severity": "mild",
       "text": "pcVar13 = &DAT_01d20008;",
@@ -1003,7 +1022,7 @@
     },
     {
       "description": "Undefined global data reference",
-      "line": 95,
+      "line": 102,
       "match": "DAT_01d20008",
       "severity": "mild",
       "text": "pcVar5 = &DAT_01d20008;",
@@ -1011,7 +1030,7 @@
     },
     {
       "description": "Undefined global data reference",
-      "line": 117,
+      "line": 124,
       "match": "DAT_01d20008",
       "severity": "mild",
       "text": "pcVar5 = &DAT_01d20008 + iVar15 * 0x100;",
@@ -1019,7 +1038,7 @@
     },
     {
       "description": "Unknown/mangled field access",
-      "line": 174,
+      "line": 183,
       "match": "._4_4_",
       "severity": "mild",
       "text": "iVar4 = uStack_44._4_4_;",
@@ -1027,7 +1046,7 @@
     },
     {
       "description": "Undefined global data reference",
-      "line": 178,
+      "line": 187,
       "match": "DAT_01d20008",
       "severity": "mild",
       "text": "pcVar5 = &DAT_01d20008 + iVar4 * 0x100;",
@@ -1035,7 +1054,7 @@
     },
     {
       "description": "Undefined global data reference",
-      "line": 247,
+      "line": 258,
       "match": "DAT_01d20008",
       "severity": "mild",
       "text": "pcVar5 = &DAT_01d20008 + iVar9 * 0x100;",
@@ -1043,7 +1062,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 288,
+      "line": 301,
       "match": "(char *)((int)pDVar11",
       "severity": "moderate",
       "text": "cVar2 = *(char *)((int)pDVar11 + 1);",
@@ -1051,7 +1070,7 @@
     },
     {
       "description": "Complex pointer cast",
-      "line": 289,
+      "line": 302,
       "match": "(DWORD *)((int)pDVar11",
       "severity": "moderate",
       "text": "pDVar11 = (DWORD *)((int)pDVar11 + 2);",
@@ -1059,7 +1078,7 @@
     },
     {
       "description": "Undefined global data reference",
-      "line": 316,
+      "line": 329,
       "match": "DAT_01d20008",
       "severity": "mild",
       "text": "pcVar5 = &DAT_01d20008 + local_24 * 0x100;",
@@ -1067,7 +1086,7 @@
     },
     {
       "description": "Undefined global data reference",
-      "line": 373,
+      "line": 386,
       "match": "DAT_01d20008",
       "severity": "mild",
       "text": "pcVar5 = &DAT_01d20008 + iVar9 * 0x100;",
@@ -1075,18 +1094,10 @@
     },
     {
       "description": "Undefined global data reference",
-      "line": 441,
+      "line": 454,
       "match": "DAT_01d20008",
       "severity": "mild",
       "text": "_sprintf(&DAT_01d20008 + iVar9 * 0x100,pcVar5);",
-      "type": "undefined_data"
-    },
-    {
-      "description": "Undefined global data reference",
-      "line": 453,
-      "match": "DAT_01d20008",
-      "severity": "mild",
-      "text": "pcVar5 = &DAT_01d20008 + iVar4;",
       "type": "undefined_data"
     },
     {
@@ -1099,7 +1110,15 @@
     },
     {
       "description": "Undefined global data reference",
-      "line": 488,
+      "line": 479,
+      "match": "DAT_01d20008",
+      "severity": "mild",
+      "text": "pcVar5 = &DAT_01d20008 + iVar4;",
+      "type": "undefined_data"
+    },
+    {
+      "description": "Undefined global data reference",
+      "line": 501,
       "match": "DAT_01d20008",
       "severity": "mild",
       "text": "pcVar5 = &DAT_01d20008 + iVar9;",
@@ -1107,7 +1126,7 @@
     },
     {
       "description": "Two uint locals reconstructed as a double via __BITCAST_DOUBLE(CONCAT44(...)) \u2014 fixable by merging into a single double local",
-      "line": 531,
+      "line": 547,
       "match": "__BITCAST_DOUBLE(CONCAT44(",
       "severity": "moderate",
       "text": "fVar18 = (float10)__BITCAST_DOUBLE(CONCAT44(local_a50,uStack_a54)) *",
@@ -1115,7 +1134,7 @@
     },
     {
       "description": "Two uint locals reconstructed as a double via __BITCAST_DOUBLE(CONCAT44(...)) \u2014 fixable by merging into a single double local",
-      "line": 532,
+      "line": 548,
       "match": "__BITCAST_DOUBLE(CONCAT44(",
       "severity": "moderate",
       "text": "(float10)__BITCAST_DOUBLE(CONCAT44(local_a58,uStack_a5c));",
@@ -1123,15 +1142,23 @@
     },
     {
       "description": "Two uint locals reconstructed as a double via __BITCAST_DOUBLE(CONCAT44(...)) \u2014 fixable by merging into a single double local",
-      "line": 535,
+      "line": 551,
       "match": "__BITCAST_DOUBLE(CONCAT44(",
       "severity": "moderate",
       "text": "(iVar9,(float)__BITCAST_DOUBLE(CONCAT44(local_a50,uStack_a54)),(float)fVar18);",
       "type": "bitcast_double_pair"
     },
     {
+      "description": "Two uint locals reconstructed as a double via __BITCAST_DOUBLE(CONCAT44(...)) \u2014 fixable by merging into a single double local",
+      "line": 559,
+      "match": "__BITCAST_DOUBLE(CONCAT44(",
+      "severity": "moderate",
+      "text": "dVar19 = __BITCAST_DOUBLE(CONCAT44(uVar22,height_half));",
+      "type": "bitcast_double_pair"
+    },
+    {
       "description": "Pointer value `&g_CHAR_PTR_01d20a08` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 60,
+      "line": 66,
       "match": "(int)&g_CHAR_PTR_01d20a08",
       "severity": "moderate",
       "text": "*(byte **)((int)&g_CHAR_PTR_01d20a08 + iVar4) = puVar10;",
@@ -1139,7 +1166,7 @@
     },
     {
       "description": "Pointer value `pDVar11` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 288,
+      "line": 301,
       "match": "(int)pDVar11",
       "severity": "moderate",
       "text": "cVar2 = *(char *)((int)pDVar11 + 1);",
@@ -1147,7 +1174,7 @@
     },
     {
       "description": "Pointer value `pDVar11` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 289,
+      "line": 302,
       "match": "(int)pDVar11",
       "severity": "moderate",
       "text": "pDVar11 = (DWORD *)((int)pDVar11 + 2);",
@@ -1155,15 +1182,23 @@
     },
     {
       "description": "Pointer value `&uStack_44` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 554,
+      "line": 573,
       "match": "(int)&uStack_44",
       "severity": "moderate",
       "text": "(&g_CHAR_PTR_01d20a08,local_24,(int *)((int)&uStack_44 + 4),0x19,pcVar5);",
       "type": "pointer_truncation"
     },
     {
+      "description": "Raw hex address 0x50c27b assigned to bare local `uVar22`. The decompiler dropped a symbolic reference \u2014 either a data-symbol pointer (recover the symbol from the .asm and replace `uVar22` with symbolic global/array indexing, \u00a711) or a dead code-address store from return-address tracking (delete it, \u00a714). Magic addresses do not survive the relink.",
+      "line": 553,
+      "match": "0x50c27b",
+      "severity": "moderate",
+      "text": "uVar22 = 0x50c27b;",
+      "type": "raw_address_constant"
+    },
+    {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 76,
+      "line": 83,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -1171,7 +1206,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 105,
+      "line": 112,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -1179,7 +1214,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 145,
+      "line": 154,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -1187,7 +1222,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 165,
+      "line": 174,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -1195,7 +1230,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 187,
+      "line": 196,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -1203,7 +1238,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 214,
+      "line": 225,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -1211,7 +1246,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 234,
+      "line": 245,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -1219,7 +1254,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 257,
+      "line": 268,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -1227,7 +1262,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 304,
+      "line": 317,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -1235,7 +1270,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 318,
+      "line": 331,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -1243,15 +1278,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 341,
-      "match": "do {",
-      "severity": "moderate",
-      "text": "do {",
-      "type": "unrolled_strcpy"
-    },
-    {
-      "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 362,
+      "line": 354,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -1267,7 +1294,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 399,
+      "line": 388,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -1275,7 +1302,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 419,
+      "line": 412,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -1283,7 +1310,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 454,
+      "line": 432,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -1291,7 +1318,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 476,
+      "line": 467,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
@@ -1299,15 +1326,79 @@
     },
     {
       "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
-      "line": 496,
+      "line": 489,
       "match": "do {",
       "severity": "moderate",
       "text": "do {",
       "type": "unrolled_strcpy"
+    },
+    {
+      "description": "Watcom loop-unrolled strcpy (2-byte-at-a-time do-while with mid-body null check). Replace the whole loop with strcpy() in a .keep.",
+      "line": 509,
+      "match": "do {",
+      "severity": "moderate",
+      "text": "do {",
+      "type": "unrolled_strcpy"
+    },
+    {
+      "description": "Ghidra CONCAT44 reconstruction (stitches narrow values into a wider one) \u2014 a Watcom wide-value artifact, not real C. Reduce to the proper form (e.g. sign-extend `(longlong)(int)x`, 64-bit math, or a typed field) in a .keep.",
+      "line": 60,
+      "match": "CONCAT44",
+      "severity": "moderate",
+      "text": "uVar20 = CONCAT44((int)((ulonglong)in_stack_fffff59c >> 0x20),g_CGamePtr);",
+      "type": "concat_reconstruction"
+    },
+    {
+      "description": "Ghidra CONCAT44 reconstruction (stitches narrow values into a wider one) \u2014 a Watcom wide-value artifact, not real C. Reduce to the proper form (e.g. sign-extend `(longlong)(int)x`, 64-bit math, or a typed field) in a .keep.",
+      "line": 135,
+      "match": "CONCAT44",
+      "severity": "moderate",
+      "text": "uVar20 = CONCAT44(uVar22,0x50bc04);",
+      "type": "concat_reconstruction"
+    },
+    {
+      "description": "Ghidra CONCAT44 reconstruction (stitches narrow values into a wider one) \u2014 a Watcom wide-value artifact, not real C. Reduce to the proper form (e.g. sign-extend `(longlong)(int)x`, 64-bit math, or a typed field) in a .keep.",
+      "line": 206,
+      "match": "CONCAT44",
+      "severity": "moderate",
+      "text": "uVar20 = CONCAT44(uVar22,0x50bd0a);",
+      "type": "concat_reconstruction"
+    },
+    {
+      "description": "Ghidra CONCAT44 reconstruction (stitches narrow values into a wider one) \u2014 a Watcom wide-value artifact, not real C. Reduce to the proper form (e.g. sign-extend `(longlong)(int)x`, 64-bit math, or a typed field) in a .keep.",
+      "line": 278,
+      "match": "CONCAT44",
+      "severity": "moderate",
+      "text": "uVar20 = CONCAT44(uVar22,0x50be0e);",
+      "type": "concat_reconstruction"
+    },
+    {
+      "description": "Ghidra CONCAT44 reconstruction (stitches narrow values into a wider one) \u2014 a Watcom wide-value artifact, not real C. Reduce to the proper form (e.g. sign-extend `(longlong)(int)x`, 64-bit math, or a typed field) in a .keep.",
+      "line": 758,
+      "match": "CONCAT44",
+      "severity": "moderate",
+      "text": "uVar20 = CONCAT44(uVar22,&local_a38);",
+      "type": "concat_reconstruction"
+    },
+    {
+      "description": "Ghidra CONCAT44 reconstruction (stitches narrow values into a wider one) \u2014 a Watcom wide-value artifact, not real C. Reduce to the proper form (e.g. sign-extend `(longlong)(int)x`, 64-bit math, or a typed field) in a .keep.",
+      "line": 766,
+      "match": "CONCAT44",
+      "severity": "moderate",
+      "text": "uVar20 = CONCAT44(uVar6,&local_560);",
+      "type": "concat_reconstruction"
+    },
+    {
+      "description": "Ghidra CONCAT44 reconstruction (stitches narrow values into a wider one) \u2014 a Watcom wide-value artifact, not real C. Reduce to the proper form (e.g. sign-extend `(longlong)(int)x`, 64-bit math, or a typed field) in a .keep.",
+      "line": 801,
+      "match": "CONCAT44",
+      "severity": "moderate",
+      "text": "uVar20 = CONCAT44(uVar22,1);",
+      "type": "concat_reconstruction"
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 60,
+      "line": 66,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
       "text": "*(byte **)((int)&g_CHAR_PTR_01d20a08 + iVar4) = puVar10;",
@@ -1315,7 +1406,7 @@
     },
     {
       "description": "(int)&NAME used in arithmetic \u2014 Watcom byte-offset trampolining that should be expressed as struct field or array index access. Replace in a .keep.",
-      "line": 554,
+      "line": 573,
       "match": "(int)&NAME used in byte-offset arithmetic",
       "severity": "moderate",
       "text": "(&g_CHAR_PTR_01d20a08,local_24,(int *)((int)&uStack_44 + 4),0x19,pcVar5);",
@@ -1323,7 +1414,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 96,
+      "line": 103,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -1331,7 +1422,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 136,
+      "line": 145,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -1339,7 +1430,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 156,
+      "line": 165,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -1347,7 +1438,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 205,
+      "line": 216,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -1355,7 +1446,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 225,
+      "line": 236,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -1363,7 +1454,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 275,
+      "line": 288,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -1371,7 +1462,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 295,
+      "line": 308,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -1379,7 +1470,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 332,
+      "line": 345,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -1387,7 +1478,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 353,
+      "line": 366,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -1395,7 +1486,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 390,
+      "line": 403,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -1403,7 +1494,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 410,
+      "line": 423,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -1411,7 +1502,7 @@
     },
     {
       "description": "Watcom loop-unrolled strlen (REP SCASB with ECX=-1 init and direction-bool step). Replace the whole loop with strlen(src) in a .keep; the length downstream appears as `~uVar - 1` (strlen) or `~uVar` (strlen + 1).",
-      "line": 467,
+      "line": 480,
       "match": "do { if (v==0) break; v=v-1; ... }",
       "severity": "moderate",
       "text": "do {",
@@ -1419,7 +1510,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcat (strlen scan followed by `= <p> + -1` adjust and a 2-byte strcpy onto the null terminator). Replace the whole strlen + strcpy pair with strcat(dst, src) in a .keep.",
-      "line": 96,
+      "line": 103,
       "match": "strlen + <p> + -1 + strcpy",
       "severity": "moderate",
       "text": "do {",
@@ -1427,7 +1518,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcat (strlen scan followed by `= <p> + -1` adjust and a 2-byte strcpy onto the null terminator). Replace the whole strlen + strcpy pair with strcat(dst, src) in a .keep.",
-      "line": 136,
+      "line": 145,
       "match": "strlen + <p> + -1 + strcpy",
       "severity": "moderate",
       "text": "do {",
@@ -1435,7 +1526,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcat (strlen scan followed by `= <p> + -1` adjust and a 2-byte strcpy onto the null terminator). Replace the whole strlen + strcpy pair with strcat(dst, src) in a .keep.",
-      "line": 156,
+      "line": 165,
       "match": "strlen + <p> + -1 + strcpy",
       "severity": "moderate",
       "text": "do {",
@@ -1443,7 +1534,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcat (strlen scan followed by `= <p> + -1` adjust and a 2-byte strcpy onto the null terminator). Replace the whole strlen + strcpy pair with strcat(dst, src) in a .keep.",
-      "line": 205,
+      "line": 216,
       "match": "strlen + <p> + -1 + strcpy",
       "severity": "moderate",
       "text": "do {",
@@ -1451,7 +1542,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcat (strlen scan followed by `= <p> + -1` adjust and a 2-byte strcpy onto the null terminator). Replace the whole strlen + strcpy pair with strcat(dst, src) in a .keep.",
-      "line": 295,
+      "line": 308,
       "match": "strlen + <p> + -1 + strcpy",
       "severity": "moderate",
       "text": "do {",
@@ -1459,7 +1550,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcat (strlen scan followed by `= <p> + -1` adjust and a 2-byte strcpy onto the null terminator). Replace the whole strlen + strcpy pair with strcat(dst, src) in a .keep.",
-      "line": 332,
+      "line": 345,
       "match": "strlen + <p> + -1 + strcpy",
       "severity": "moderate",
       "text": "do {",
@@ -1467,7 +1558,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcat (strlen scan followed by `= <p> + -1` adjust and a 2-byte strcpy onto the null terminator). Replace the whole strlen + strcpy pair with strcat(dst, src) in a .keep.",
-      "line": 353,
+      "line": 366,
       "match": "strlen + <p> + -1 + strcpy",
       "severity": "moderate",
       "text": "do {",
@@ -1475,7 +1566,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcat (strlen scan followed by `= <p> + -1` adjust and a 2-byte strcpy onto the null terminator). Replace the whole strlen + strcpy pair with strcat(dst, src) in a .keep.",
-      "line": 390,
+      "line": 403,
       "match": "strlen + <p> + -1 + strcpy",
       "severity": "moderate",
       "text": "do {",
@@ -1483,7 +1574,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcat (strlen scan followed by `= <p> + -1` adjust and a 2-byte strcpy onto the null terminator). Replace the whole strlen + strcpy pair with strcat(dst, src) in a .keep.",
-      "line": 410,
+      "line": 423,
       "match": "strlen + <p> + -1 + strcpy",
       "severity": "moderate",
       "text": "do {",
@@ -1491,7 +1582,7 @@
     },
     {
       "description": "Watcom loop-unrolled strcat (strlen scan followed by `= <p> + -1` adjust and a 2-byte strcpy onto the null terminator). Replace the whole strlen + strcpy pair with strcat(dst, src) in a .keep.",
-      "line": 467,
+      "line": 480,
       "match": "strlen + <p> + -1 + strcpy",
       "severity": "moderate",
       "text": "do {",

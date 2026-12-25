@@ -191,7 +191,7 @@ void __cdecl core_baron_cpp_CBaron_process_FUN_0040f4d0(CBaron *this_ptr,float d
     if (EVar1 == WALK_STATE_NO_PATH) {
       core_motion_cpp_CMotionController_setDesiredState_FUN_005247c0(&pCVar7->base,0,1);
       engine_console_cpp_CConsole_printf_FUN_00445430
-                (g_CConsolePtr,"%s confused while walking to scriptDest!\n");
+                (g_CConsolePtr,"%s confused while walking to scriptDest!\n",this_ptr);
       goto switchD_0040fa5f_default;
     }
 LAB_0040f7dd:

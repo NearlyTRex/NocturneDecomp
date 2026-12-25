@@ -2,18 +2,18 @@
   "compile_source": "c",
   "complexity": {
     "assembly_lines": 99,
-    "complexity_score": 76,
+    "complexity_score": 73,
     "cross_reference_count": 579,
     "function_call_count": 6,
     "global_count": 3,
     "max_suspect_severity": "moderate",
-    "pseudocode_lines": 46,
+    "pseudocode_lines": 43,
     "suspect_count": 2,
     "suspect_types": [
       "stack_ref",
       "unrolled_strchr"
     ],
-    "total_lines": 145
+    "total_lines": 142
   },
   "cross_references": [
     {
@@ -3501,13 +3501,13 @@
     ],
     "convention": "__cdecl",
     "name": "core_main.c_displayErrorAndQuit_FUN_004e4500",
-    "signature": "void __cdecl core_main_c_displayErrorAndQuit_FUN_004e4500(char *format)"
+    "signature": "void __cdecl core_main_c_displayErrorAndQuit_FUN_004e4500(char *format,...)"
   },
   "function_calls": [
     {
       "addr": "0055a160",
       "is_variadic": false,
-      "name": "core_sound.cpp_shutdownSoundSystem_FUN_0055a160"
+      "name": "core_sound.cpp_CSound_dtor_FUN_0055a160"
     },
     {
       "addr": "005b7768",
@@ -3555,6 +3555,126 @@
       "value": null
     }
   ],
+  "param_estimates": {
+    "call_site_count": 50,
+    "call_sites": [
+      {
+        "call_addr": "0040d825",
+        "call_type": "direct",
+        "caller": "engine_alphabit.cpp_CAlphaBitmap_load_FUN_0040d5a0",
+        "estimated_params": 2,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 8,
+        "stack_params": 2
+      },
+      {
+        "call_addr": "0040d84f",
+        "call_type": "direct",
+        "caller": "engine_alphabit.cpp_CAlphaBitmap_load_FUN_0040d5a0",
+        "estimated_params": 2,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 8,
+        "stack_params": 2
+      },
+      {
+        "call_addr": "0040d4c3",
+        "call_type": "direct",
+        "caller": "engine_alphabit.cpp_CAlphaBitmap_allocate_FUN_0040d460",
+        "estimated_params": 1,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 4,
+        "stack_params": 1
+      },
+      {
+        "call_addr": "0040d4ff",
+        "call_type": "direct",
+        "caller": "engine_alphabit.cpp_CAlphaBitmap_allocate_FUN_0040d460",
+        "estimated_params": 1,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 4,
+        "stack_params": 1
+      },
+      {
+        "call_addr": "0040d524",
+        "call_type": "direct",
+        "caller": "engine_alphabit.cpp_CAlphaBitmap_allocate_FUN_0040d460",
+        "estimated_params": 1,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 4,
+        "stack_params": 1
+      },
+      {
+        "call_addr": "0047ba9b",
+        "call_type": "direct",
+        "caller": "shape_edittool.cpp_drawSingleButtonPrompt_FUN_0047b800",
+        "estimated_params": 1,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 4,
+        "stack_params": 1
+      },
+      {
+        "call_addr": "0047e200",
+        "call_type": "direct",
+        "caller": "shape_edittool.cpp_CEditorTools_createCenteredModal_FUN_0047e1d0",
+        "estimated_params": 1,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 4,
+        "stack_params": 1
+      },
+      {
+        "call_addr": "0047e30e",
+        "call_type": "direct",
+        "caller": "shape_edittool.cpp_CEditorTools_createModalWindow_FUN_0047e2b0",
+        "estimated_params": 1,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 4,
+        "stack_params": 1
+      },
+      {
+        "call_addr": "0047e739",
+        "call_type": "direct",
+        "caller": "shape_edittool.cpp_CEditorTools_createModalWindow_FUN_0047e2b0",
+        "estimated_params": 1,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 4,
+        "stack_params": 1
+      },
+      {
+        "call_addr": "0047bd52",
+        "call_type": "direct",
+        "caller": "shape_edittool.cpp_paintWindowBackground_FUN_0047bca0",
+        "estimated_params": 1,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 4,
+        "stack_params": 1
+      }
+    ],
+    "confidence": "high",
+    "declared_params": 1,
+    "declared_stack_bytes": 4,
+    "estimated_params": 1,
+    "matches_declared": true
+  },
   "pcode_summary": {
     "avg_pcode_per_instr": 4.414285714285715,
     "instruction_count": 70,
@@ -3634,14 +3754,14 @@
     {
       "description": "Direct stack address reference",
       "line": 12,
-      "match": "&stack0x00000008",
+      "match": "&stack0xfffffff4",
       "severity": "moderate",
-      "text": "local_c = &stack0x00000008;",
+      "text": "_vsprintf(g_CHAR_ARRAY_01d035a0,format,(va_list_t)&stack0xfffffff4);",
       "type": "stack_ref"
     },
     {
       "description": "Watcom loop-unrolled strchr (2-byte-at-a-time scan for literal '\\\\' with null-terminator break). Replace the whole loop + fallback `= NULL` with strchr(ptr, '\\\\') in a .keep.",
-      "line": 35,
+      "line": 32,
       "match": "do { snap; if (*p=='X') goto; if (*p=='\\0') break; ... }",
       "severity": "moderate",
       "text": "do {",

@@ -58,7 +58,7 @@ section .text
     ADD ESP,0x4                         ; 10007ec2
     PUSH EAX                            ; 10007ec5
     CALL crt_locale.c_getSystemCP_FUN_100080e0 ; 10007ec6
-        ;   XREF to: 100080e0 (UNCONDITIONAL_CALL)  ; uint crt_locale.c_getSystemCP_FUN_100080e0()
+        ;   XREF to: 100080e0 (UNCONDITIONAL_CALL)  ; uint crt_locale.c_getSystemCP_FUN_100080e0(int code_page)
     ADD ESP,0x4                         ; 10007ecb
     MOV EBP,EAX                         ; 10007ece
     CMP dword ptr [0x10016edc],EBP      ; 10007ed0 | DAT_10016edc

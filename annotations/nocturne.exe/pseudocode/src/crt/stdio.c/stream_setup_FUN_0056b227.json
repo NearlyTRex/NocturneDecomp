@@ -60,6 +60,38 @@
     }
   ],
   "globals": [],
+  "param_estimates": {
+    "call_site_count": 2,
+    "call_sites": [
+      {
+        "call_addr": "00564c7a",
+        "call_type": "direct",
+        "caller": "crt_iostream.cpp_istream_get_FUN_00564c53",
+        "estimated_params": 2,
+        "instructions_analyzed": 18,
+        "method": "push_count",
+        "reg_params": [],
+        "stack_bytes": 8,
+        "stack_params": 2
+      },
+      {
+        "call_addr": "0056ce96",
+        "call_type": "direct",
+        "caller": "crt_unknown.c_FUN_0056ce57",
+        "estimated_params": 3,
+        "instructions_analyzed": 10,
+        "method": "push_count",
+        "reg_params": [],
+        "stack_bytes": 12,
+        "stack_params": 3
+      }
+    ],
+    "confidence": "medium",
+    "declared_params": 2,
+    "declared_stack_bytes": 8,
+    "estimated_params": 2,
+    "matches_declared": true
+  },
   "pcode_summary": {
     "avg_pcode_per_instr": 4.685185185185185,
     "instruction_count": 54,

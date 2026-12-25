@@ -81,6 +81,60 @@
       "value": "-0x1"
     }
   ],
+  "param_estimates": {
+    "call_site_count": 4,
+    "call_sites": [
+      {
+        "call_addr": "005592a2",
+        "call_type": "direct",
+        "caller": "sound_sndmain.cpp_readIni_FUN_00559220",
+        "estimated_params": 0,
+        "instructions_analyzed": 1,
+        "method": "push_count",
+        "reg_params": [],
+        "stack_bytes": 0,
+        "stack_params": 0
+      },
+      {
+        "call_addr": "00558907",
+        "call_type": "direct",
+        "caller": "sound_sndmain.cpp_getRecordingDeviceInfo_FUN_00558900",
+        "estimated_params": 0,
+        "instructions_analyzed": 4,
+        "method": "push_count",
+        "reg_params": [],
+        "stack_bytes": 0,
+        "stack_params": 0
+      },
+      {
+        "call_addr": "005589f8",
+        "call_type": "direct",
+        "caller": "sound_sndmain.cpp_selectRecordingDevice_FUN_005589e0",
+        "estimated_params": 0,
+        "instructions_analyzed": 6,
+        "method": "push_count",
+        "reg_params": [],
+        "stack_bytes": 0,
+        "stack_params": 0
+      },
+      {
+        "call_addr": "00558968",
+        "call_type": "direct",
+        "caller": "sound_sndmain.cpp_findBestRecordingDevice_FUN_00558960",
+        "estimated_params": 0,
+        "instructions_analyzed": 1,
+        "method": "push_count",
+        "reg_params": [],
+        "stack_bytes": 0,
+        "stack_params": 0
+      }
+    ],
+    "confidence": "high",
+    "declared_params": 0,
+    "declared_stack_bytes": 0,
+    "estimated_params": 0,
+    "matches_declared": true
+  },
   "pcode_summary": {
     "avg_pcode_per_instr": 4.34375,
     "instruction_count": 32,

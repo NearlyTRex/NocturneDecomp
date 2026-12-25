@@ -307,6 +307,126 @@
       "value": null
     }
   ],
+  "param_estimates": {
+    "call_site_count": 50,
+    "call_sites": [
+      {
+        "call_addr": "005554fa",
+        "call_type": "direct",
+        "caller": "sound_sndmain.cpp_CSfxSlot_pollHwPlaybackPos_FUN_005554a0",
+        "estimated_params": 2,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 8,
+        "stack_params": 2
+      },
+      {
+        "call_addr": "00553c0b",
+        "call_type": "direct",
+        "caller": "sound_sndmain.cpp_CSfxSample_pollStream_FUN_00553960",
+        "estimated_params": 2,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 8,
+        "stack_params": 2
+      },
+      {
+        "call_addr": "00553c7b",
+        "call_type": "direct",
+        "caller": "sound_sndmain.cpp_CSfxSample_pollStream_FUN_00553960",
+        "estimated_params": 1,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 4,
+        "stack_params": 1
+      },
+      {
+        "call_addr": "00553c8a",
+        "call_type": "direct",
+        "caller": "sound_sndmain.cpp_CSfxSample_pollStream_FUN_00553960",
+        "estimated_params": 1,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 4,
+        "stack_params": 1
+      },
+      {
+        "call_addr": "0055d512",
+        "call_type": "direct",
+        "caller": "sound_snddx.cpp_getDirectSoundDevice_FUN_0055d470",
+        "estimated_params": 1,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 4,
+        "stack_params": 1
+      },
+      {
+        "call_addr": "0055d631",
+        "call_type": "direct",
+        "caller": "sound_snddx.cpp_getDirectSoundDevice_FUN_0055d470",
+        "estimated_params": 1,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 4,
+        "stack_params": 1
+      },
+      {
+        "call_addr": "0055d8f8",
+        "call_type": "direct",
+        "caller": "sound_sndwav.cpp_CWavOutDevice_close_FUN_0055d870",
+        "estimated_params": 1,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 4,
+        "stack_params": 1
+      },
+      {
+        "call_addr": "005565b7",
+        "call_type": "direct",
+        "caller": "sound_sndmain.cpp_startSfx_FUN_00556240",
+        "estimated_params": 2,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 8,
+        "stack_params": 2
+      },
+      {
+        "call_addr": "00551f7e",
+        "call_type": "direct",
+        "caller": "sound_sndmain.cpp_getSfxSample_FUN_00551d20",
+        "estimated_params": 2,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
+        "reg_params": [],
+        "stack_bytes": 8,
+        "stack_params": 2
+      },
+      {
+        "call_addr": "00552269",
+        "call_type": "direct",
+        "caller": "sound_sndmain.cpp_getSfxSample_FUN_00551d20",
+        "estimated_params": 2,
+        "instructions_analyzed": 8,
+        "method": "push_count",
+        "reg_params": [],
+        "stack_bytes": 8,
+        "stack_params": 2
+      }
+    ],
+    "confidence": "high",
+    "declared_params": 1,
+    "declared_stack_bytes": 4,
+    "estimated_params": 1,
+    "matches_declared": true
+  },
   "pcode_summary": {
     "avg_pcode_per_instr": 4.48,
     "instruction_count": 25,

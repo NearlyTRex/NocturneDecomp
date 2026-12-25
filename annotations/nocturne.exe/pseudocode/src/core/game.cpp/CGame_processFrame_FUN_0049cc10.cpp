@@ -31,12 +31,11 @@ void __cdecl core_game_cpp_CGame_processFrame_FUN_0049cc10(CGame *this_ptr)
   UOrientationVector *pUVar16;
   int iVar17;
   int iVar18;
-  char *pcVar19;
+  int *piVar19;
   byte bVar20;
   uint auStackY_107c [656];
   CVector3i *input_ptr;
-  int in_stack_fffff9fc;
-  char local_4dc [256];
+  CSfxSample local_604;
   char local_3dc [256];
   char local_2dc [256];
   char local_1dc [200];
@@ -169,9 +168,9 @@ void __cdecl core_game_cpp_CGame_processFrame_FUN_0049cc10(CGame *this_ptr)
     core_set_cpp_CDemonSet_renderGogglesView_FUN_0050a260(g_CDemonSetPtr);
   }
   if (this_ptr->developer_mode_enabled == 0) {
-    pcVar19 = support_newmsg_cpp_decryptMessage_FUN_004ee3f0((char *)BYTE_ARRAY_005825f0);
-    pcVar19 = getenv(pcVar19);
-    if (pcVar19 != (char *)0x0) goto LAB_0049cf70;
+    pcVar13 = support_newmsg_cpp_decryptMessage_FUN_004ee3f0((char *)BYTE_ARRAY_005825f0);
+    pcVar13 = getenv(pcVar13);
+    if (pcVar13 != (char *)0x0) goto LAB_0049cf70;
   }
   else {
 LAB_0049cf70:
@@ -325,11 +324,10 @@ LAB_0049cf70:
     uVar10 = sound_sndmain_cpp_getFirstActiveSfx_FUN_005274e0();
     iVar9 = 0x37;
     for (; uVar10 != 0; uVar10 = sound_sndmain_cpp_getNextActiveSfx_FUN_00527520(uVar10)) {
-      sound_sndmain_cpp_CSfxSample_init_FUN_00525b70((CSfxSample *)&stack0xfffff9fc);
-      iVar11 = sound_sndmain_cpp_getSfxSampleInfo_FUN_00526cd0
-                         (uVar10,(CSfxSample *)&stack0xfffff9fc);
+      sound_sndmain_cpp_CSfxSample_init_FUN_00525b70(&local_604);
+      iVar11 = sound_sndmain_cpp_getSfxSampleInfo_FUN_00526cd0(uVar10,&local_604);
       if (iVar11 != 0) {
-        engine_2d_c_drawTextXY_FUN_00402760(0,iVar9,&stack0xfffff9fc);
+        engine_2d_c_drawTextXY_FUN_00402760(0,iVar9,(char *)&local_604);
         iVar9 = iVar9 + 0xb;
       }
     }
@@ -350,19 +348,19 @@ LAB_0049cf70:
                      (&g_HeroActors[g_LocalHeroIndex]->base);
   if (EVar12 == DEATH_STATE_DEAD) {
     pcVar13 = support_newmsg_cpp_getLocalizedString_FUN_004ee370("You're dead.  Game over.");
-    pcVar19 = local_4dc;
+    piVar19 = &local_604.taken;
     do {
       cVar3 = *pcVar13;
-      *pcVar19 = cVar3;
+      *(char *)piVar19 = cVar3;
       if (cVar3 == '\0') break;
       cVar3 = pcVar13[1];
       pcVar13 = pcVar13 + 2;
-      pcVar19[1] = cVar3;
-      pcVar19 = pcVar19 + 2;
+      *(char *)((int)piVar19 + 1) = cVar3;
+      piVar19 = (int *)((int)piVar19 + 2);
     } while (cVar3 != '\0');
     engine_font_cpp_CBitFont_drawTextCenterInBounds_FUN_00490de0
               (g_MediumFont,0,g_WindowWidth,g_WindowHeight + g_MediumFont->max_char_height * -2,
-               (uint)g_ColorCubeLookup[0x7c00],0,local_4dc);
+               (uint)g_ColorCubeLookup[0x7c00],0,(char *)&local_604.taken);
   }
   if (this_ptr->show_customizable_keys != 0) {
     core_game_cpp_CGame_showCustomizableKeys_FUN_0049b4e0(this_ptr);
@@ -376,7 +374,7 @@ LAB_0049cf70:
   if (this_ptr->is_paused != 0) {
     shape_edittool_cpp_CEditorTools_drawMousePointer_FUN_004724e0(g_CEditorToolsPtr,0);
   }
-  engine_special_cpp_unlockFrame_FUN_00532320(in_stack_fffff9fc);
+  engine_special_cpp_unlockFrame_FUN_00532320();
 LAB_0049d5b0:
   if (local_40 == 0) {
     return;

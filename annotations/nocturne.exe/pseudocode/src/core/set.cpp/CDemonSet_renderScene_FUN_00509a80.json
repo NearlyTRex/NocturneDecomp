@@ -2,22 +2,20 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 795,
-    "complexity_score": 633,
+    "complexity_score": 596,
     "cross_reference_count": 1,
     "function_call_count": 35,
     "global_count": 30,
     "max_suspect_severity": "moderate",
-    "pseudocode_lines": 293,
-    "suspect_count": 31,
+    "pseudocode_lines": 296,
+    "suspect_count": 28,
     "suspect_types": [
       "pointer_cast",
       "pointer_truncation",
       "shadow_pointer_walk",
-      "stack_param",
-      "stack_ref",
       "unrolled_memcpy"
     ],
-    "total_lines": 1088
+    "total_lines": 1091
   },
   "cross_references": [
     {
@@ -640,14 +638,6 @@
   },
   "suspects": [
     {
-      "description": "Unresolved stack parameter",
-      "line": 14,
-      "match": "in_stack_ffffff9c",
-      "severity": "moderate",
-      "text": "float in_stack_ffffff9c;",
-      "type": "stack_param"
-    },
-    {
       "description": "Complex pointer cast",
       "line": 56,
       "match": "(CDemonLight **)((int)g_CDemonLight_PTR_ARRAY_01fb9b58",
@@ -728,22 +718,6 @@
       "type": "pointer_cast"
     },
     {
-      "description": "Unresolved stack parameter",
-      "line": 202,
-      "match": "in_stack_ffffff9c",
-      "severity": "moderate",
-      "text": "core_gore_cpp_CGore_renderDecals_FUN_004afe80(g_CGorePtr,0,(int)in_stack_ffffff9c);",
-      "type": "stack_param"
-    },
-    {
-      "description": "Unresolved stack parameter",
-      "line": 203,
-      "match": "in_stack_ffffff9c",
-      "severity": "moderate",
-      "text": "core_fire_cpp_CFireEffect_renderDecals_FUN_0048a970(g_CFireEffectPtr,0,(int)in_stack_ffffff9c);",
-      "type": "stack_param"
-    },
-    {
       "description": "Complex pointer cast",
       "line": 225,
       "match": "(CDemonLight **)((int)g_DynamicLights",
@@ -752,16 +726,8 @@
       "type": "pointer_cast"
     },
     {
-      "description": "Direct stack address reference",
-      "line": 228,
-      "match": "&stack0xffffff9c",
-      "severity": "moderate",
-      "text": "(&g_CDemonCameraInstance,(CVector3f *)&stack0xffffff9c,(SProjectedVertex *)0x0);",
-      "type": "stack_ref"
-    },
-    {
       "description": "Complex pointer cast",
-      "line": 254,
+      "line": 257,
       "match": "(uint *)((int)g_CDemonLight_PTR_ARRAY_01fb9b58",
       "severity": "moderate",
       "text": "puVar1 = (uint *)((int)g_CDemonLight_PTR_ARRAY_01fb9b58 + iVar8);",
@@ -841,7 +807,7 @@
     },
     {
       "description": "Pointer value `g_CDemonLight_PTR_ARRAY_01fb9b58` truncated by cast to `int` (sub-pointer width) \u2014 correct on the 32-bit matching build, a hard `cast from pointer to smaller type` error at 64-bit. If the value is used as an integer (delta, address print, hash), rewrite the cast as `uintptr_t`/`intptr_t` in a .keep.",
-      "line": 254,
+      "line": 257,
       "match": "(int)g_CDemonLight_PTR_ARRAY_01fb9b58",
       "severity": "moderate",
       "text": "puVar1 = (uint *)((int)g_CDemonLight_PTR_ARRAY_01fb9b58 + iVar8);",
@@ -857,7 +823,15 @@
     },
     {
       "description": "Watcom field-by-field struct copy (3 consecutive `dst.field = src.field;` lines). Replace with `dst = src;` or `memcpy(&dst, &src, sizeof(...));` in a .keep \u2014 but only once the run (together with any sibling runs for the same dst/src pair) covers every byte of the struct. Collapsing a run that leaves a gap WIDENS the copy and changes behaviour; see `partial_struct_copy` (\u00a731) for that case.",
-      "line": 281,
+      "line": 227,
+      "match": "field-by-field struct copy",
+      "severity": "moderate",
+      "text": "local_64.x = (pCVar3->base).position.x;",
+      "type": "unrolled_memcpy"
+    },
+    {
+      "description": "Watcom field-by-field struct copy (3 consecutive `dst.field = src.field;` lines). Replace with `dst = src;` or `memcpy(&dst, &src, sizeof(...));` in a .keep \u2014 but only once the run (together with any sibling runs for the same dst/src pair) covers every byte of the struct. Collapsing a run that leaves a gap WIDENS the copy and changes behaviour; see `partial_struct_copy` (\u00a731) for that case.",
+      "line": 284,
       "match": "field-by-field struct copy",
       "severity": "moderate",
       "text": "(pCVar5->previous_transform_state).position.x = (pCVar5->location).position.x;",
@@ -865,7 +839,7 @@
     },
     {
       "description": "Watcom field-by-field struct copy (3 consecutive `dst.field = src.field;` lines). Replace with `dst = src;` or `memcpy(&dst, &src, sizeof(...));` in a .keep \u2014 but only once the run (together with any sibling runs for the same dst/src pair) covers every byte of the struct. Collapsing a run that leaves a gap WIDENS the copy and changes behaviour; see `partial_struct_copy` (\u00a731) for that case.",
-      "line": 287,
+      "line": 290,
       "match": "field-by-field struct copy",
       "severity": "moderate",
       "text": "(pUVar2->vec).x = (pCVar5->orient).vec.x;",
@@ -881,7 +855,7 @@
     },
     {
       "description": "Watcom shadow-pointer walk \u2014 `pCVar6` self-updates via array-decay of a sibling array field whose byte offset equals the element stride. Replace `pCVar6->some_field[0]` reads with direct indexing on the original pointer; drop the shadow init and self-update.",
-      "line": 292,
+      "line": 295,
       "match": "pCVar6 = (T *)pCVar6->ARRAY",
       "severity": "moderate",
       "text": "pCVar6 = (CDemonSet *)pCVar6->cameras;",

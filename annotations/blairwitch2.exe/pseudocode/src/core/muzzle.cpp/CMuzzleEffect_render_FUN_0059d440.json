@@ -2,15 +2,17 @@
   "compile_source": "cpp",
   "complexity": {
     "assembly_lines": 145,
-    "complexity_score": 51,
+    "complexity_score": 65,
     "cross_reference_count": 1,
     "function_call_count": 8,
     "global_count": 4,
-    "max_suspect_severity": "clean",
-    "pseudocode_lines": 51,
-    "suspect_count": 0,
-    "suspect_types": [],
-    "total_lines": 196
+    "max_suspect_severity": "moderate",
+    "pseudocode_lines": 50,
+    "suspect_count": 1,
+    "suspect_types": [
+      "stack_ref"
+    ],
+    "total_lines": 195
   },
   "cross_references": [
     {
@@ -54,6 +56,11 @@
       "name": "engine_drender.cpp_CDemonRenderer_applyScaledTransform_FUN_0046b350"
     },
     {
+      "addr": "0046b4a0",
+      "is_variadic": false,
+      "name": "engine_drender.cpp_CDemonRenderer_matrixPop_FUN_0046b4a0"
+    },
+    {
       "addr": "0046b2b0",
       "is_variadic": false,
       "name": "engine_drender.cpp_CDemonRenderer_processCameraRelativeVertex_FUN_0046b2b0"
@@ -67,11 +74,6 @@
       "addr": "0046b8e0",
       "is_variadic": false,
       "name": "engine_drender.cpp_CDemonRenderer_setRenderAlpha_FUN_0046b8e0"
-    },
-    {
-      "addr": "0046b4a0",
-      "is_variadic": false,
-      "name": "engine_drender.cpp_pop_FUN_0046b4a0"
     }
   ],
   "globals": [
@@ -239,5 +241,14 @@
       }
     ]
   },
-  "suspects": []
+  "suspects": [
+    {
+      "description": "Direct stack address reference",
+      "line": 43,
+      "match": "&stack0xffffffd0",
+      "severity": "moderate",
+      "text": "(g_CDemonRenderer_PTR_0060b280,(CVector3f *)&stack0xffffffd0,(CVector3f *)0x0);",
+      "type": "stack_ref"
+    }
+  ]
 }

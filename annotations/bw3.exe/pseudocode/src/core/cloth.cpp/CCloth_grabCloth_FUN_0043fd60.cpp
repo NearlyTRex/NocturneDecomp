@@ -26,7 +26,7 @@ void __cdecl core_cloth_cpp_CCloth_grabCloth_FUN_0043fd60(CCloth *this_ptr,char 
   if (iVar2 == this_ptr->collide_bone_count) {
     g_CurrentFilename = "..\\core\\cloth.cpp";
     g_CurrentLineNumber = 2740;
-    core_main_c_displayErrorAndQuit_FUN_004e4330("CCloth::grabCloth - Can't find bone %s");
+    core_main_c_displayErrorAndQuit_FUN_004e4330("CCloth::grabCloth - Can't find bone %s",bone_name);
   }
   this_ptr->vertices[vertex_index].locked = 1;
   this_ptr->vertices[vertex_index].collide_bone_index = iVar2;

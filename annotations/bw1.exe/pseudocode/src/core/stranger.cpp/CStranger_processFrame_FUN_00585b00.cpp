@@ -262,14 +262,15 @@ void __cdecl core_stranger_cpp_CStranger_processFrame_FUN_00585b00(CStranger *th
   pCStack_4c = (CMotionController *)0x1;
   fStack_2c = 1.4013e-45;
   fStack_30 = 1.4013e-45;
-  if ((this_ptr->base).base.grabbed_by != (CDemonActor *)0x0) {
+  pCVar10 = (this_ptr->base).base.grabbed_by;
+  if (pCVar10 != (CDemonActor *)0x0) {
     fStack_3c = 0.0;
     pCStack_4c = (CMotionController *)0x0;
     fStack_2c = 0.0;
     fStack_30 = 0.0;
     fStack_48 = 0.0;
     if (local_34 != 0.0) {
-      engine_console_cpp_CConsole_printf_FUN_00445430(g_CConsolePtr,"grabbedBy=%s\n");
+      engine_console_cpp_CConsole_printf_FUN_00445430(g_CConsolePtr,"grabbedBy=%s\n",pCVar10);
     }
   }
   if ((this_ptr->base).pushed_object != (CBoxActor *)0x0) {
@@ -278,7 +279,8 @@ void __cdecl core_stranger_cpp_CStranger_processFrame_FUN_00585b00(CStranger *th
     fStack_3c = 0.0;
     pCStack_4c = (CMotionController *)0x0;
     if (local_34 != 0.0) {
-      engine_console_cpp_CConsole_printf_FUN_00445430(g_CConsolePtr,"pushedObject=%s\n");
+      engine_console_cpp_CConsole_printf_FUN_00445430
+                (g_CConsolePtr,"pushedObject=%s\n",(this_ptr->base).pushed_object);
     }
   }
   if (((this_ptr->base).ladder_to_climb != (CLadder *)0x0) ||
@@ -555,7 +557,7 @@ LAB_0058763b:
                 }
                 core_motion_cpp_CMotionController_setDesiredState_FUN_005247c0(&pCVar2->base,0,1);
                 engine_console_cpp_CConsole_printf_FUN_00445430
-                          (g_CConsolePtr,"%s confused while walking to scriptDest!\n");
+                          (g_CConsolePtr,"%s confused while walking to scriptDest!\n",this_ptr);
               }
               (this_ptr->base).base.model.accumulated_root_motion.z = 0.0;
               (this_ptr->base).base.model.accumulated_root_motion.y =
@@ -1128,7 +1130,9 @@ LAB_00587a60:
     }
     if (((fStack_30 == 3.64338e-44) || (fStack_30 == 2.8026e-44)) || (fStack_30 == 3.36312e-44)) {
       if ((this_ptr->base).base.is_on_ground != 0) {
-        engine_console_cpp_CConsole_printf_FUN_00445430(g_CConsolePtr,"Splat at %3.2f fps\n");
+        engine_console_cpp_CConsole_printf_FUN_00445430
+                  (g_CConsolePtr,"Splat at %3.2f fps\n",
+                   (double)(this_ptr->base).base.velocity.y);
         fVar21 = -this_ptr->fall_velocity_snapshot;
         if (fVar21 < (float)20) {
           if (((fStack_30 == 3.36312e-44) || (fStack_30 == 2.8026e-44)) ||

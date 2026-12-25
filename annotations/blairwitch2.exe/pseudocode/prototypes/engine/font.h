@@ -83,7 +83,7 @@ int __cdecl CBitFont::drawTextRight(CBitFont *this_ptr,int x,int y,int color_mod
 
 // Original: engine_font.cpp_CBitFont_printF_FUN_004a91e0
 // Address: 004a91e0
-void __cdecl CBitFont::printF(CBitFont *this_ptr,int x,int y,int color_mode,int color_value,char *format);
+void __cdecl CBitFont::printF(CBitFont *this_ptr,int x,int y,int color_mode,int color_value,char *format,...) __attribute__((format(printf, 6, 7)));
 
 // Original: engine_font.cpp_CBitFont_printFV_FUN_004a9230
 // Address: 004a9230
@@ -107,7 +107,7 @@ int __cdecl CBitFont::drawTextCenterInBounds(CBitFont *this_ptr,int left_x,int r
 
 // Original: engine_font.cpp_CBitFont_drawTextCenterInBoundsF_FUN_004a93f0
 // Address: 004a93f0
-int __cdecl CBitFont::drawTextCenterInBoundsF(CBitFont *this_ptr,int left_x,int right_x,int y,int color_mode,int color_value,char *format_string);
+int __cdecl CBitFont::drawTextCenterInBoundsF(CBitFont *this_ptr,int left_x,int right_x,int y,int color_mode,int color_value,char *format_string,...) __attribute__((format(printf, 7, 8)));
 
 // Original: engine_font.cpp_CBitFont_drawTextCenterInBoundsFV_FUN_004a9440
 // Address: 004a9440

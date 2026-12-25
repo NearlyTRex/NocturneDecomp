@@ -2,14 +2,15 @@
   "compile_source": "c",
   "complexity": {
     "assembly_lines": 19,
-    "complexity_score": 74,
+    "complexity_score": 89,
     "cross_reference_count": 2,
     "function_call_count": 0,
     "global_count": 0,
     "max_suspect_severity": "moderate",
     "pseudocode_lines": 14,
-    "suspect_count": 5,
+    "suspect_count": 6,
     "suspect_types": [
+      "param_count_too_few",
       "pointer_truncation",
       "unnamed_param"
     ],
@@ -50,12 +51,12 @@
         "call_addr": "005caff7",
         "call_type": "direct",
         "caller": "crt_unknown.c_FUN_005caf60",
-        "estimated_params": 0,
-        "instructions_analyzed": 3,
-        "method": "push_count",
+        "estimated_params": 1,
+        "instructions_analyzed": 0,
+        "method": "add_esp",
         "reg_params": [],
-        "stack_bytes": 0,
-        "stack_params": 0
+        "stack_bytes": 4,
+        "stack_params": 1
       },
       {
         "call_addr": "005cb067",
@@ -71,11 +72,11 @@
         "stack_params": 1
       }
     ],
-    "confidence": "medium",
+    "confidence": "low",
     "declared_params": 0,
     "declared_stack_bytes": 0,
-    "estimated_params": 0,
-    "matches_declared": true
+    "estimated_params": 1,
+    "matches_declared": false
   },
   "pcode_summary": {
     "avg_pcode_per_instr": 4.857142857142857,
@@ -170,6 +171,17 @@
       "severity": "moderate",
       "text": "return (int)psVar3 - (int)param_1 >> 1;",
       "type": "pointer_truncation"
+    },
+    {
+      "call_site_count": 2,
+      "declared_params": 0,
+      "description": "Signature has too few params - likely missing this ptr or other params",
+      "estimated_params": 1,
+      "fix_type": "add_params",
+      "match": "declared:0 vs estimated:1",
+      "param_delta": 1,
+      "text": "Function declares 0 params but call sites push 1 (1 missing)",
+      "type": "param_count_too_few"
     }
   ]
 }

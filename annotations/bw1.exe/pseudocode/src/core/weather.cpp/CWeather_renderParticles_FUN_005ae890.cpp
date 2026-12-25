@@ -167,7 +167,7 @@ void __cdecl core_weather_cpp_CWeather_renderParticles_FUN_005ae890(CWeather *th
                 (&g_CDemonRenderer_PTR_00612560->vertex_buffer_ptr[3].projected_vertex,&local_68);
       engine_drender_cpp_CDemonRenderer_renderBlendedDirect_FUN_00483050
                 (g_CDemonRenderer_PTR_00612560,&local_fc);
-      engine_drender_cpp_pop_FUN_004839a0();
+      engine_drender_cpp_CDemonRenderer_matrixPop_FUN_004839a0(g_CDemonRenderer_PTR_00612560);
     }
     uVar7 = uVar7 + 1;
     world_position = world_position + 1;
@@ -228,7 +228,7 @@ void __cdecl core_weather_cpp_CWeather_renderParticles_FUN_005ae890(CWeather *th
                   (&g_CDemonRenderer_PTR_00612560->vertex_buffer_ptr[3].projected_vertex,&local_98);
         engine_drender_cpp_CDemonRenderer_renderBlendedDirect_FUN_00483050
                   (g_CDemonRenderer_PTR_00612560,&local_fc);
-        engine_drender_cpp_pop_FUN_004839a0();
+        engine_drender_cpp_CDemonRenderer_matrixPop_FUN_004839a0(g_CDemonRenderer_PTR_00612560);
       }
       iVar3 = iVar3 + 1;
       local_14 = local_14 + 0xc;

@@ -31,7 +31,7 @@ void __cdecl core_charactr_cpp_CCharacter_followActor_FUN_004310e0(CCharacter *t
   bVar2 = 0;
   if (actor == (CDemonActor *)0x0) {
     engine_console_cpp_CConsole_printf_FUN_00441ff0
-              (g_CConsolePtr,"%s tried to follow NULL actor!\n");
+              (g_CConsolePtr,"%s tried to follow NULL actor!\n",this_ptr);
     *out_state = 3;
     return;
   }
@@ -47,7 +47,7 @@ void __cdecl core_charactr_cpp_CCharacter_followActor_FUN_004310e0(CCharacter *t
         ((float)40 < ABS(local_6c.z))))) {
       local_6c.y = local_50[3];
       engine_console_cpp_CConsole_printf_FUN_00441ff0
-                (g_CConsolePtr,"%s confused while following %s\n");
+                (g_CConsolePtr,"%s confused while following %s\n",this_ptr,actor);
       *out_state = 3;
       return;
     }
@@ -80,7 +80,7 @@ void __cdecl core_charactr_cpp_CCharacter_followActor_FUN_004310e0(CCharacter *t
                         (this_ptr,&(actor->location).position,path_map,direction,fVar3,fVar4);
       if (iVar1 < 0) {
         engine_console_cpp_CConsole_printf_FUN_00441ff0
-                  (g_CConsolePtr,"%s confused after pathmap call while following %s\n");
+                  (g_CConsolePtr,"%s confused after pathmap call while following %s\n",this_ptr,actor);
         *out_state = 3;
         return;
       }
