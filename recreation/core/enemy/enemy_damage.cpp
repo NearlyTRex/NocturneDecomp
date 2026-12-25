@@ -46,7 +46,7 @@ void CEnemy::processDamage(SDamageInfo *damage_info) {
 // bw3 0x0048a050
 void CEnemy::releaseVictim() {
     constexpr common::CVector3f kStepBack{.z = -0.001F};
-    auto *const victim = castToClass<CCharacter>(victim_);
+    CCharacter *const victim = getVictimCharacter();
     if (victim == nullptr || victim->getGrabber() != this) {
         return;
     }

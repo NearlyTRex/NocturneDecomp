@@ -47,16 +47,16 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 | 21 | Not reached from startup: `cockpit/` | 4 | 178 | 11527 | 0 | 0 | 0.0% | 24 | 0 |
 | 22 | Not reached from startup: `shape/` | 2 | 42 | 3178 | 2 | 4 | 4.7% | 14 | 1 |
 | 23 | Not reached from startup: `core/` (part 1 of 9) | 18 | 295 | 16062 | 117 | 12 | 39.6% | 161 | 44 |
-| 24 | Not reached from startup: `core/` (part 2 of 9) | 11 | 277 | 24965 | 72 | 30 | 25.9% | 162 | 43 |
+| 24 | Not reached from startup: `core/` (part 2 of 9) | 11 | 277 | 24965 | 74 | 30 | 26.7% | 162 | 45 |
 | 25 | Not reached from startup: `core/` (part 3 of 9) | 24 | 278 | 24134 | 76 | 18 | 27.3% | 116 | 24 |
-| 26 | Not reached from startup: `core/` (part 4 of 9) | 17 | 289 | 19797 | 75 | 16 | 25.9% | 135 | 27 |
-| 27 | Not reached from startup: `core/` (part 5 of 9) | 21 | 261 | 17995 | 85 | 28 | 32.5% | 146 | 37 |
-| 28 | Not reached from startup: `core/` (part 6 of 9) | 17 | 297 | 21844 | 68 | 18 | 22.8% | 132 | 29 |
+| 26 | Not reached from startup: `core/` (part 4 of 9) | 17 | 289 | 19797 | 80 | 16 | 27.6% | 135 | 30 |
+| 27 | Not reached from startup: `core/` (part 5 of 9) | 21 | 261 | 17995 | 87 | 28 | 33.3% | 146 | 39 |
+| 28 | Not reached from startup: `core/` (part 6 of 9) | 17 | 297 | 21844 | 69 | 18 | 23.2% | 132 | 30 |
 | 29 | Not reached from startup: `core/` (part 7 of 9) | 20 | 296 | 26063 | 103 | 20 | 34.7% | 161 | 63 |
-| 30 | Not reached from startup: `core/` (part 8 of 9) | 20 | 300 | 31826 | 59 | 29 | 19.6% | 162 | 35 |
+| 30 | Not reached from startup: `core/` (part 8 of 9) | 20 | 300 | 31826 | 61 | 29 | 20.3% | 162 | 35 |
 | 31 | Not reached from startup: `core/` (part 9 of 9) | 5 | 111 | 10905 | 77 | 20 | 69.3% | 68 | 36 |
 | 32 | Not reached from startup: `wincore/` | 2 | 12 | 521 | 4 | 0 | 33.3% | 3 | 3 |
-| | **All** | | **4407** | **397152** | **1832** | **387** | **41.5%** | **2019** | **695** |
+| | **All** | | **4407** | **397152** | **1844** | **387** | **41.8%** | **2019** | **703** |
 
 ## Step 0: Math value types
 
@@ -5043,7 +5043,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [ ] `getBugState` 0x00427b60 (3)
   - [ ] `swapIntegers` 0x00427b80 (8)
 
-### `core/charactr.cpp` (91 functions, 8559 instructions, 38 done, 23 partial)
+### `core/charactr.cpp` (91 functions, 8559 instructions, 40 done, 23 partial)
 - class `CCharacter`
   - [~] `ctor` 0x00427e20 (125)
     - deferred: the collision points, fires and flames, and the defaults the constructor gives the movement, walk aside, looking, carrying bones, smoking fields and the layer action fields other than the current action and its time, with the steps that read them
@@ -5207,10 +5207,10 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [ ] bw1 0x004325b0 = bw3 0x004319d0 (logic-change); [ ] bw2 0x00428b10 (logic-change)
   - [x] `processDamageDecals` 0x0042b670 (84)
     - BW: [x] bw1 0x00430960 = bw2 0x00426f30 = bw3 0x0042fc90 (logic-change)
-  - [ ] `spawnGoreAtBone` 0x0042b760 (57)
-    - BW: [ ] bw1 0x00430a90 = bw2 0x00427060 = bw3 0x0042fdc0 (logic-change)
-  - [ ] `spawnBloodAtBone` 0x0042b810 (50)
-    - BW: [ ] bw1 0x00430b60 = bw2 0x00427130 = bw3 0x0042fe90 (logic-change)
+  - [x] `spawnGoreAtBone` 0x0042b760 (57)
+    - BW: [x] bw1 0x00430a90 = bw2 0x00427060 = bw3 0x0042fdc0 (logic-change)
+  - [x] `spawnBloodAtBone` 0x0042b810 (50)
+    - BW: [x] bw1 0x00430b60 = bw2 0x00427130 = bw3 0x0042fe90 (logic-change)
   - [ ] `turnTowardPoint` 0x00428d80 (55)
     - BW: [ ] bw1 0x0042d540 = bw2 0x00423850 (logic-change)
   - [x] `isCarryingAnything` 0x0042d360 (19)
@@ -5955,7 +5955,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 ### `core/enemy.cpp` (16 functions, 931 instructions, 12 done, 3 partial)
 - class `CEnemy`
   - [~] `ctor` 0x004a9500 (68)
-    - deferred: the special form and the attack cooldown, with each enemy's process
+    - deferred: the special form, with CMimic::beginMorph, which gives it
     - BW: [ ] bw1 0x004a0410 = bw2 0x00487db0 (logic-change); [ ] bw3 0x00488fd0 (logic-change)
   - [x] `archive` 0x004a9660 (93)
     - BW: [x] bw1 0x004a0520 (operand-change); [x] bw2 0x00487ec0 (operand-change); [ ] bw3 0x00489120 (logic-change)
@@ -6464,36 +6464,35 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [ ] `setup` 0x004e5d50 (10)
     - BW: [ ] bw2 0x004c1390 (const-change)
 
-### `core/ghoul.cpp` (15 functions, 3297 instructions, 7 done, 3 partial)
+### `core/ghoul.cpp` (15 functions, 3297 instructions, 12 done, 3 partial)
 - class `CGhoul`
-  - [~] `ctor` 0x004e6030 (56)
-    - deferred: the eating state, flinching, the stun, heal and stuck timers, the dark waypoint and going berserk, with CGhoul::process
-    - deferred: chasing the hero netplay gives it rather than the local one (the decomp's nocturne_net_sim_target_for), with CGhoul::process
-    - deferred: drawing the part a blow takes off from the simulation's random numbers rather than rand, so netplay agrees on it (the decomp's nocturne_rng_sim), with CGhoul::processDismemberment
-    - deferred: tracing each blow for netplay debugging (the decomp's nocturne_sim_trace_damage), with CGhoul::processDamage
+  - [x] `ctor` 0x004e6030 (56)
     - BW: [ ] bw1 0x004ddd60 = bw3 0x004c68e0 (logic-change); [ ] bw2 0x004c15e0 (logic-change)
   - [x] `getActorType` 0x004e6020 (2)
-  - [ ] `findDarkWayPoint` 0x004e63d0 (129)
+  - [x] `findDarkWayPoint` 0x004e63d0 (129)
   - [~] `process` 0x004e6600 (1937)
-    - deferred: its motion, footsteps, states, attacks and gore, with CCharacter::moveAndCollide, CCharacter::processMotion and the ghoul's states: its damage decals (processDamageDecals), gore and blood at its bones (spawnGoreAtBone, spawnBloodAtBone, CGore::spawnBloodBurst, createBloodPool), its attack reach (testAttackRadius), its patrol (updatePatrol), a dark waypoint to hide at (findDarkWayPoint), and its motion's markers (frameToMarkerPosition); it quits until then
-    - deferred: chasing the hero netplay gives it rather than the local one (the decomp's nocturne_net_sim_target_for, NOCTURNE_AUTHENTIC_NETPLAY), with netplay's sim targets
+    - deferred: heading for the body of the hero netplay gives it rather than the local one (the decomp's nocturne_net_sim_target_for, NOCTURNE_AUTHENTIC_NETPLAY), with netplay's sim targets
+    - deferred: BW1-3's turn rate by character and in a cutscene (updateTurnSpeed), a spectral character's fall (applyGravity), and BW3's frame's start by class (processCharacter), with BW's characters
     - BW: [x] bw1 0x004de330 (logic-change); [x] bw2 0x004c1bb0 (logic-change); [x] bw3 0x004c6eb0 (logic-change)
   - [x] `renderBackground` 0x004e8190 (14)
   - [x] `archive` 0x004e81c0 (69)
     - BW: [x] bw1 0x004e0130 (operand-change); [x] bw2 0x004c39b0 (operand-change); [x] bw3 0x004c8cc0 (operand-change)
-  - [ ] `canBeAttracted` 0x004e82d0 (142)
-    - BW: [ ] bw1 0x004e0240 = bw3 0x004c8dd0 (logic-change); [ ] bw2 0x004c3ac0 (logic-change)
-  - [ ] `getTargetPoint` 0x004e84a0 (66)
-    - BW: [ ] bw1 0x004e0520 = bw3 0x004c90b0 (logic-change); [ ] bw2 0x004c3da0 (logic-change)
-  - [ ] `processDismemberment` 0x004e8520 (211)
-    - BW: [ ] bw3 0x004c9140 (operand-change)
-  - [ ] `processDamage` 0x004e87e0 (265)
+  - [x] `canBeAttracted` 0x004e82d0 (142)
+    - BW: [x] bw1 0x004e0240 = bw3 0x004c8dd0 (logic-change); [x] bw2 0x004c3ac0 (logic-change)
+  - [x] `getTargetPoint` 0x004e84a0 (66)
+    - BW: [x] bw1 0x004e0520 = bw3 0x004c90b0 (logic-change); [x] bw2 0x004c3da0 (logic-change)
+  - [~] `processDismemberment` 0x004e8520 (211)
+    - deferred: the cheat that takes a part off with every blow (gratuitous_dismemberment), with the cheats
+    - deferred: BW3's parts drawn into the backdrop once they lie still, with BW3's zombie states
+    - BW: [x] bw3 0x004c9140 (operand-change)
+  - [~] `processDamage` 0x004e87e0 (265)
+    - deferred: tracing each blow for netplay debugging (the decomp's nocturne_sim_trace_damage, NOCTURNE_AUTHENTIC_NETPLAY), with CNetGame's sessions
+    - deferred: a mimic in its shape shattering as it dies, with CMimic::beginMorph and CCharacter::shatter
   - [x] `getTargetPoints` 0x004e8bc0 (149)
     - BW: [x] bw1 0x004e0c50 = bw3 0x004c97e0 (logic-change); [x] bw2 0x004c44d0 (logic-change)
   - [x] `dtor` 0x004e8f10 (62)
     - BW: [x] bw1 0x004e0f20 (logic-change); [x] bw2 0x004c47a0 (logic-change); [x] bw3 0x004c9ab0 (logic-change)
-  - [~] `setup` 0x004e6160 (163)
-    - deferred: no stun, healing or being stuck, no dark waypoint, not berserk and no sounds playing, with CGhoul::process
+  - [x] `setup` 0x004e6160 (163)
 - free functions
   - [x] `factoryFuncGhoul` 0x004e5ff0 (12)
     - BW: [x] bw1 0x004ddd30 (logic-change); [x] bw2 0x004c15b0 (logic-change); [x] bw3 0x004c68b0 (logic-change)
@@ -6680,7 +6679,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [x] `staticInit` 0x004f1d60 (9)
     - BW: [ ] bw3 0x004d1d00 (logic-change)
 
-### `core/hero.cpp` (35 functions, 2025 instructions, 10 done, 8 partial)
+### `core/hero.cpp` (35 functions, 2025 instructions, 12 done, 8 partial)
 - free functions
   - [x] `isAnyHeroWithinCylinder` 0x004f22a0 (63)
     - BW: [x] bw1 0x004ea770 = bw2 0x004ce180 = bw3 0x004d23f0 (logic-change)
@@ -6722,11 +6721,11 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - deferred: BW2's hero, whom one kind of its enemies can't have, with CBasicEnemy
     - deferred: BW3's hero, whom its bugs can't have, with BW3's bugs
     - BW: [x] bw2 0x004ce9d0 (logic-change); [x] bw3 0x004d2a80 (logic-change)
-  - [ ] `canBeGrabbed` 0x004f2890 (19)
-    - BW: [ ] bw1 0x004eada0 = bw3 0x004d2aa0 (logic-change); [ ] bw2 0x004cea00 (logic-change)
+  - [x] `canBeGrabbed` 0x004f2890 (19)
+    - BW: [x] bw1 0x004eada0 = bw3 0x004d2aa0 (logic-change); [x] bw2 0x004cea00 (logic-change)
   - [x] `isInvulnerable` 0x004f28a0 (2)
-  - [ ] `getGrabbed` 0x004f28d0 (73)
-    - BW: [ ] bw1 0x004eadf0 = bw3 0x004d2af0 (logic-change); [ ] bw2 0x004cea50 (logic-change)
+  - [x] `getGrabbed` 0x004f28d0 (73)
+    - BW: [x] bw1 0x004eadf0 = bw3 0x004d2af0 (logic-change); [x] bw2 0x004cea50 (logic-change)
   - [x] `releaseFromGrab` 0x004f29b0 (43)
     - BW: [x] bw1 0x004eaf20 = bw2 0x004ceb80 = bw3 0x004d2c20 (logic-change)
   - [ ] `isInMotion` 0x004f37d0 (49)
@@ -7472,7 +7471,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [ ] `countTrianglesFromPolygons` 0x0052a490 (19)
   - [ ] `addInts` 0x0052cc40 (3)
 
-### `core/motion.cpp` (23 functions, 1941 instructions, 20 done, 0 partial)
+### `core/motion.cpp` (23 functions, 1941 instructions, 21 done, 0 partial)
 - class `CMotionController`
   - [x] `load` 0x0052e5d0 (50)
   - [x] `save` 0x0052e670 (50)
@@ -7499,8 +7498,8 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [x] bw1 0x00524a40 = bw3 0x004fc350 (logic-change); [x] bw2 0x005038a0 (logic-change)
   - [x] `setMotionList` 0x0052dcb0 (19)
     - BW: [ ] bw1 0x00524970 = bw2 0x005037d0 = bw3 0x004fc280 (logic-change)
-  - [ ] `frameToMarkerPosition` 0x0052e2b0 (83)
-    - BW: [ ] bw1 0x00525020 = bw3 0x004fc930 (logic-change); [ ] bw2 0x00503e60 (logic-change)
+  - [x] `frameToMarkerPosition` 0x0052e2b0 (83)
+    - BW: [x] bw1 0x00525020 = bw3 0x004fc930 (logic-change); [x] bw2 0x00503e60 (logic-change)
   - [x] `jumpToMotionByName` 0x0052ddb0 (17)
   - [x] `markerPositionToFrame` 0x0052e3a0 (98)
     - BW: [x] bw1 0x00525110 = bw3 0x004fca20 (logic-change); [x] bw2 0x00503f50 (logic-change)
@@ -8223,7 +8222,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
 
 ## Step 30: Not reached from startup: `core/` (part 8 of 9)
 
-### `core/stranger.cpp` (57 functions, 13459 instructions, 16 done, 15 partial)
+### `core/stranger.cpp` (57 functions, 13459 instructions, 16 done, 16 partial)
 - class `CStranger`
   - [~] `ctor` 0x005bb120 (207)
     - deferred: naming the gun's model gat.kfm, with the weapon classes
@@ -8343,7 +8342,8 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [ ] bw1 0x00590690 = bw2 0x0056da40 (logic-change)
   - [x] `isWeaponDrawn` 0x005c6650 (3)
   - [x] `drawWeapon` 0x005c6660 (16)
-  - [ ] `getGrabbed` 0x005c66a0 (52)
+  - [~] `getGrabbed` 0x005c66a0 (52)
+    - deferred: how long he has been held started over, with his being dragged, which counts it
   - [x] `reset` 0x005c6750 (23)
     - BW: [x] bw2 0x0056f090 (operand-change)
   - [x] `getDeathState` 0x005c67c0 (14)
@@ -8394,10 +8394,9 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [ ] bw1 0x00591ee0 (logic-change); [ ] bw2 0x0056f290 (logic-change)
   - [x] `staticInit` 0x005c6a10 (9)
 
-### `core/svetlana.cpp` (16 functions, 1634 instructions, 8 done, 6 partial)
+### `core/svetlana.cpp` (16 functions, 1634 instructions, 10 done, 5 partial)
 - class `CSvetlana`
-  - [~] `ctor` 0x005d8850 (32)
-    - deferred: a player Svetlana grabbed through CHero::getGrabbed, where the original refuses every grab, which the NPC keeps (the decomp's hero_svetlana.h), with CSvetlana::getGrabbed
+  - [x] `ctor` 0x005d8850 (32)
     - BW: [x] bw1 0x00592e00 (operand-change); [x] bw2 0x005701c0 (operand-change)
   - [x] `getActorType` 0x005d8840 (2)
   - [~] `processAI` 0x005d9260 (436)
@@ -8421,7 +8420,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
     - BW: [x] bw1 0x00594340 (logic-change)
   - [~] `processDamage` 0x005d9d30 (119)
     - deferred: another hero's blow doing nothing in a network game (the decomp's NOCTURNE_AUTHENTIC_FRIENDLY_FIRE, nocturne_net_friendly_fire_block), with CNetGame's sessions
-  - [ ] `getGrabbed` 0x005d9ec0 (2)
+  - [x] `getGrabbed` 0x005d9ec0 (2)
   - [x] `isWeaponDrawn` 0x005d9ed0 (3)
   - [x] `drawWeapon` 0x005d9ee0 (4)
   - [x] `dtor` 0x005d9f50 (42)
@@ -9028,7 +9027,7 @@ every variant ticked. Blair Witch code nocedit has no twin of is listed at the e
   - [ ] `processPickup` 0x005fb530 (514)
     - BW: [ ] bw1 0x005bd560 (logic-change); [ ] bw2 0x005984e0 (logic-change); [ ] bw3 0x0058b3f0 (logic-change)
   - [~] `process` 0x005f9470 (2056)
-    - deferred: being dragged, its motion's signals, chasing, grabbing, swinging and throwing what it carries, bashing doors, bleeding out and its blood pool, with CCharacter::processMotion, CCharacter::processWalking, CZombie::processPickup and CZombie::resetChaseState: its victim (updateVictim), its damage decals (processDamageDecals), gore and blood at its bones (spawnGoreAtBone, spawnBloodAtBone, CGore::spawnBloodBurst, createBloodPool), picking up what it throws (pickupObjectNow, getPickupHandIndex), its patrol (updatePatrol), its grave rising (CGrave::startAnimation) and its motion's markers (frameToMarkerPosition); it quits until then
+    - deferred: being dragged, its motion's signals, chasing, grabbing, swinging and throwing what it carries, bashing doors, bleeding out and its blood pool, with CCharacter::processMotion, CCharacter::processWalking, CZombie::processPickup and CZombie::resetChaseState: its victim (updateVictim), its damage decals (processDamageDecals), gore and blood at its bones (spawnGoreAtBone, spawnBloodAtBone, CGore::spawnBloodBurst, leaveBloodPool), picking up what it throws (pickupObjectNow, getPickupHandIndex), its patrol (updatePatrol), its grave rising (CGrave::startAnimation) and its motion's markers (frameToMarkerPosition); it quits until then
     - deferred: chasing the hero netplay gives it rather than the local one (the decomp's nocturne_net_sim_target_for, NOCTURNE_AUTHENTIC_NETPLAY), with netplay's sim targets
     - deferred: BW3's letting go of its victim when bound, with CCharacter::releaseVictim
     - BW: [x] bw1 0x005bafb0 = bw2 0x00595f30 (logic-change); [x] bw3 0x00588ee0 (logic-change)
@@ -11631,7 +11630,8 @@ second binary.
   - [~] `core/game/game_input.cpp`
   - [~] `core/game/game_process.cpp`
   - [~] `core/game/game_session.cpp`
-  - [~] `core/ghoul/ghoul.cpp`
+  - [~] `core/ghoul/ghoul_damage.cpp`
+  - [~] `core/ghoul/ghoul_process.cpp`
   - [~] `core/haystack/haystack_process.cpp`
   - [~] `core/inv/inventory_select.cpp`
   - [~] `core/lightgun/lightgun.cpp`
@@ -11671,6 +11671,7 @@ second binary.
   - [x] `core/flame/flame_process.cpp`
   - [x] `core/flies/flies.cpp`
   - [x] `core/game/game_process.cpp`
+  - [x] `core/ghoul/ghoul_damage.cpp`
   - [x] `core/gore/bloodparticle.cpp`
   - [x] `core/gore/bloodpool.cpp`
   - [x] `core/gore/bloodsplat.cpp`

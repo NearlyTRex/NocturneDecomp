@@ -709,21 +709,27 @@ TEST(CCharacter, NothingHuntsIt) {
     EXPECT_EQ(character.isGrabbable(nullptr), 0);
 }
 
+TEST(CCharacter, NothingGrabsIt) {
+    CTestClasses classes;
+    CTestCharacter character(classes.get());
+    EXPECT_EQ(character.canBeGrabbed(&character, CCharacter::kOrdinaryGrab), 0);
+    EXPECT_EQ(character.getGrabbed(&character, CCharacter::kOrdinaryGrab), 0);
+    EXPECT_EQ(character.getGrabber(), nullptr);
+}
+
 TEST(CCharacter, TheFunctionsNotPortedYetQuit) {
     CTestClasses classes;
     CTestCharacter character(classes.get());
     const NotPortedCalls calls = {
         {"drop", [&] { character.drop(nullptr, nullptr); }},
         {"calculateChecksum", [&] { character.calculateChecksum(nullptr); }},
-        {"canBeGrabbed", [&] { static_cast<void>(character.canBeGrabbed(nullptr, 0)); }},
-        {"getGrabbed", [&] { static_cast<void>(character.getGrabbed(nullptr, 0)); }},
         {"attractActorToward",
          [&] { static_cast<void>(character.attractActorToward(nullptr, nullptr)); }},
         {"canBeAttracted", [&] { static_cast<void>(character.canBeAttracted(nullptr)); }},
         {"getCarryObjToBodyXForm",
          [&] { static_cast<void>(character.getCarryObjToBodyXForm(0, nullptr)); }},
     };
-    EXPECT_EQ(calls.size(), 7U);
+    EXPECT_EQ(calls.size(), 5U);
     expectEachQuitsNotPorted("CCharacter", calls);
 }
 

@@ -2,7 +2,6 @@
 #include "common/math/fixed.h"
 #include "common/math/vector3f.h"
 #include "core/actor/actor.h"
-#include "core/actor/actor_functions.h"
 #include "core/actor/actorset.h"
 #include "core/box/boundingbox3d.h"
 #include "core/charactr/character.h"
@@ -150,7 +149,7 @@ void CEnemy::updateVictim(float delta_time) {
     }
     victim_search_timer_ -= delta_time;
     if (victim_search_timer_ > 0.0F) {
-        auto *const victim = castToClass<CCharacter>(victim_);
+        CCharacter *const victim = getVictimCharacter();
         if (victim != nullptr && !isAlive(*victim)) {
             victim_ = nullptr;
             standDown();
@@ -238,7 +237,7 @@ bool CEnemy::updatePatrol(float delta_time) {
 // bw2 0x00488110
 // bw3 0x004893f0
 bool CEnemy::testAttackRadius(common::CVector3f *point, float radius, SDamageInfo *damage_info) {
-    auto *const victim = castToClass<CCharacter>(victim_);
+    CCharacter *const victim = getVictimCharacter();
     if (victim == nullptr) {
         return false;
     }
@@ -253,7 +252,7 @@ bool CEnemy::testAttackRadius(common::CVector3f *point, float radius, SDamageInf
 // bw3 0x00489490
 bool CEnemy::testAttackLine(common::CVector3f *start, common::CVector3f *end,
                             SDamageInfo *damage_info) {
-    auto *const victim = castToClass<CCharacter>(victim_);
+    CCharacter *const victim = getVictimCharacter();
     if (victim == nullptr) {
         return false;
     }

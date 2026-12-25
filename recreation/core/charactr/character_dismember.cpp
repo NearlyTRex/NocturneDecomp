@@ -19,6 +19,7 @@
 #include "core/xform/xform.h"
 #include "engine/drender/demonrenderer.h"
 
+#include <algorithm>
 #include <cstddef>
 #include <numbers>
 #include <optional>
@@ -138,6 +139,49 @@ void CCharacter::processDamageDecals() {
         transformVector(&velocity, &aside);
         classes_.getGoreEffects().spawnBloodParticles(position, velocity, blood_type_);
     }
+}
+
+// nocedit 0x0042b760
+// nocturne 0x004278e0
+// bw1 0x00430a90
+// bw2 0x00427060
+// bw3 0x0042fdc0
+void CCharacter::spawnGoreAtBone(int part_index, int bone_index, float chance) {
+    constexpr CVector3f kAside{.x = -3.0F};
+    dripWherePartWas(part_index, bone_index, chance, kAside);
+}
+
+// nocedit 0x0042b810
+// nocturne 0x00427990
+// bw1 0x00430b60
+// bw2 0x00427130
+// bw3 0x0042fe90
+void CCharacter::spawnBloodAtBone(int part_index, int bone_index, float chance) {
+    constexpr CVector3f kUp{.y = 7.0F};
+    dripWherePartWas(part_index, bone_index, chance, kUp);
+}
+
+void CCharacter::dripWherePartWas(int part_index, int bone_index, float chance, CVector3f way) {
+    if (model_.getPartVisibility(static_cast<std::size_t>(part_index)) !=
+            EPartVisibility::kHidden ||
+        classes_.randomChance(chance) == 0) {
+        return;
+    }
+    CVector3f bone;
+    model_.getBoneCachedModelPosition(&bone, bone_index);
+    CVector3f position;
+    localToWorldPoint(&position, &bone);
+    CVector3f velocity;
+    transformVector(&velocity, &way);
+    classes_.getGoreEffects().spawnBloodParticles(position, velocity, blood_type_);
+}
+
+bool CCharacter::hasDamageDecals() const {
+    return !damage_decals_.empty();
+}
+
+bool CCharacter::hasDamageDecalIn(int part_index) const {
+    return std::ranges::contains(damage_decals_, part_index, &SDamageDecal::part_index);
 }
 
 // nocedit 0x0042a420

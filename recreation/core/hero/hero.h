@@ -11,6 +11,7 @@
 #include "core/playerinput.h"
 
 #include <cstdint>
+#include <string_view>
 
 namespace nocturne::core {
 
@@ -41,7 +42,9 @@ public:
               float impact_force) override;
     int isInvulnerable() override;
     int isGrabbable(CDemonActor *grabber) override;
+    // Any way but the ordinary one, which its skeleton needs a state for.
     int canBeGrabbed(CDemonActor *grabber, int grab_type) override;
+    // Held by the grabber from now, posed so; 0 when it can't be.
     int getGrabbed(CDemonActor *grabber, int grab_type) override;
     void releaseFromGrab() override;
     virtual void createDefaultWeapon();
@@ -110,6 +113,9 @@ protected:
     void passInvincibility(float delta_time);
 
 private:
+    // Whether its skeleton, once its model is loaded, has the state.
+    [[nodiscard]] bool hasMotionState(std::string_view state_name);
+
     CActor &classes_;
     // Kept at the hero, for those following it to find their way by.
     CPathMap path_map_;

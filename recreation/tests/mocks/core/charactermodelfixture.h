@@ -16,6 +16,7 @@
 
 #include <gmock/gmock.h>
 
+#include <algorithm>
 #include <array>
 #include <format>
 #include <map>
@@ -33,9 +34,10 @@ protected:
     static constexpr std::array<std::string_view, 1> kStandMotion = {"stand"};
 
     // models\<model> of one level and the parts, on data\CHAR.SKL: a root, then the bones each
-    // on it, with the motions, each one frame long, at motion_fps_'s speed. A bone, part or
-    // motion named missing is left out. A bone's origin is in bone_origins_, by name; otherwise
-    // it is at 0. The motions in turned_motions_ play the turned frame, the rest the unturned.
+    // on it, with the motions, each one frame long but in motion_lengths_, at motion_fps_'s speed.
+    // A bone, part or motion named missing is left out. A bone's origin is in bone_origins_, by
+    // name; otherwise it is at 0. The motions in turned_motions_ play the turned frame, the rest
+    // the unturned.
     void givenCharacterModel(std::string_view model, std::span<const std::string_view> bones,
                              std::span<const std::string_view> parts = kOnePart,
                              std::string_view missing = "",
@@ -88,9 +90,17 @@ protected:
                 ++bone_count;
             }
         }
-        const int frame_count = turned_bones_.empty() ? 1 : 2;
-        if (frame_count > 1) {
+        const int short_frames = turned_bones_.empty() ? 1 : 2;
+        const std::string unturned_angles = angles;
+        if (short_frames > 1) {
             angles += turned_angles;
+        }
+        int frame_count = short_frames;
+        for (const auto &[motion, length] : motion_lengths_) {
+            frame_count = std::max(frame_count, short_frames + length);
+        }
+        for (int frame = short_frames; frame < frame_count; ++frame) {
+            angles += unturned_angles;
         }
         std::string root_lines;
         for (int frame = 0; frame < frame_count; ++frame) {
@@ -106,12 +116,20 @@ protected:
             if (motion != missing) {
                 const auto signals = motion_signals_.find(motion);
                 const auto fps = motion_fps_.find(motion);
+                const auto length = motion_lengths_.find(motion);
+                const auto markers = motion_markers_.find(motion);
+                const auto transitions = motion_transitions_.find(motion);
+                const bool is_long = length != motion_lengths_.end();
+                const int first_frame = turned_motions_.contains(motion) ? 1 : 0;
                 motion_lines += std::format(
-                    "// m\n\"{}\",{},{},{},1\n// exit\n1,0,0\n// cmd\n1,0,0\n// back\n0,0\n"
-                    "// transitions\n0\n// signals\n{}// markers\n0\n",
+                    "// m\n\"{}\",{},{},{},{}\n// exit\n{},0,0\n// cmd\n1,0,0\n// back\n0,0\n"
+                    "// transitions\n{}// signals\n{}// markers\n{}\n",
                     motion, fps == motion_fps_.end() ? kMotionFps : fps->second,
-                    motion_count + first_state, turned_motions_.contains(motion) ? 1 : 0,
-                    signals == motion_signals_.end() ? "0\n" : signals->second);
+                    motion_count + first_state, is_long ? short_frames : first_frame,
+                    is_long ? length->second : 1, is_long ? length->second : 1,
+                    transitions == motion_transitions_.end() ? "0\n" : transitions->second,
+                    signals == motion_signals_.end() ? "0\n" : signals->second,
+                    markers == motion_markers_.end() ? "0" : markers->second);
                 ++motion_count;
                 const auto state_name = state_names_.find(motion);
                 state_lines += std::format(
@@ -159,6 +177,13 @@ protected:
     // A motion's frames a second, by name; a motion not here plays kMotionFps.
     static constexpr int kMotionFps = 30;
     std::map<std::string_view, int> motion_fps_;
+    // A motion longer than a frame, by name: that many, all unturned.
+    std::map<std::string_view, int> motion_lengths_;
+    // A motion's markers, by name, as the file lists them: their count, then each frame.
+    std::map<std::string_view, std::string_view> motion_markers_;
+    // A motion's transitions, by name, as the file lists them: their count, then each one's state
+    // wanted, command, motion and frame to go to, seconds and whether it keeps the state.
+    std::map<std::string_view, std::string_view> motion_transitions_;
     // The first motion in state 0, as a character's stand is, rather than after an empty S.
     bool first_motion_in_state_zero_ = false;
     // The name of a motion's own state, by the motion's; a motion not here names its state.

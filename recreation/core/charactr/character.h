@@ -139,6 +139,7 @@ public:
     void addDamageDecal();
     // Blood from each stake now and then.
     void processDamageDecals();
+    // Once the part is gone, a drop from the bone as likely as the chance: to its side, or up.
     void spawnGoreAtBone(int part_index, int bone_index, float chance);
     void spawnBloodAtBone(int part_index, int bone_index, float chance);
     void shatter();
@@ -216,6 +217,10 @@ public:
 
     // The character's body and the motions it plays.
     [[nodiscard]] CDeformableModelInstance &getModel();
+    // Where the bone is in the world as the model is posed.
+    [[nodiscard]] common::CVector3f getBoneWorldPosition(int bone_index);
+    // The bone the rest of a skeleton hangs from.
+    static constexpr int kRootBone = 0;
     [[nodiscard]] float getHitPoints() const;
     [[nodiscard]] float getMaxHitPoints() const;
     void setHitPoints(float hit_points);
@@ -289,6 +294,10 @@ protected:
     void clearGrabbedType();
     // Nothing grabbing it, however it was held.
     void clearGrabbedBy();
+    void setGrabbedBy(CDemonActor *grabber, int grab_type);
+    // Whether a stake is stuck in it, and in the part.
+    [[nodiscard]] bool hasDamageDecals() const;
+    [[nodiscard]] bool hasDamageDecalIn(int part_index) const;
     // Off the ground, as a jump leaves it, until it next finds it.
     void leaveGround();
     // On the ground, as a landing finds it.
@@ -380,6 +389,8 @@ private:
     // Where the stake is in the character's space as it is posed.
     [[nodiscard]] common::CMatrix3x4f placeDecal(const SDamageDecal &decal) const;
     [[nodiscard]] bool hasPart(int part_index) const;
+    // Once the part is gone, a drop from the bone going the way, in the character's space.
+    void dripWherePartWas(int part_index, int bone_index, float chance, common::CVector3f way);
     static constexpr std::size_t kMaxDamageDecals = 5;
     std::vector<SDamageDecal> damage_decals_;
     float sound_cooldown_ = 0.0F;

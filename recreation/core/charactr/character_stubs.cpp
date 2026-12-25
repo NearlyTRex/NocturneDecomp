@@ -24,14 +24,6 @@ void CCharacter::calculateChecksum(std::uint32_t * /*out_crc*/) {
     notPorted("calculateChecksum");
 }
 
-int CCharacter::canBeGrabbed(CDemonActor * /*grabber*/, int /*grab_type*/) {
-    notPorted("canBeGrabbed");
-}
-
-int CCharacter::getGrabbed(CDemonActor * /*grabber*/, int /*grab_type*/) {
-    notPorted("getGrabbed");
-}
-
 int CCharacter::attractActorToward(CDemonActor * /*actor*/,
                                    common::CVector3f * /*target_local_point*/) {
     notPorted("attractActorToward");

@@ -83,6 +83,11 @@ protected:
         read(std::format("{0}\n{0}\n{0}\n{1}\n{2}\n", kNone, climb, descend), 4);
     }
 
+    // A version 4 record's: what he goes to pick up and the door he goes to open.
+    void givenErrands(std::string_view object, std::string_view door) {
+        read(std::format("{1}\n{2}\n{0}\n{0}\n{0}\n", kNone, object, door), 4);
+    }
+
     // A version 8 record's: his guns drawn, his weapon and his action.
     void givenWeapon(std::string_view weapon, int action = stranger::kNoAction) {
         read(std::format("{}\n1\n{}\n{}\n", kNone, weapon, action), 8);
@@ -264,6 +269,39 @@ TEST_F(CStrangerDamageTest, DroppingHisWeaponPutsHisGunsAway) {
     EXPECT_EQ(stranger_.getWeapon(), nullptr);
     EXPECT_FALSE(stranger_.areGunsDrawn());
     EXPECT_FALSE(stranger_.isCarryingAnything());
+}
+
+// He keeps his weapon, whichever hand it is in, and drops what else he holds.
+TEST_F(CStrangerDamageTest, GrabbedHeDropsAllButHisWeapon) {
+    givenInHisHands(kLadder, kGun);
+    givenWeapon(kGun);
+    ladder_.setLocation({.position = {.z = 2.0F}});
+    EXPECT_EQ(stranger_.getGrabbed(&ladder_, CCharacter::kOrdinaryGrab), 1);
+    EXPECT_EQ(stranger_.getGrabber(), &ladder_);
+    EXPECT_EQ(wantedState(), EStrangerState::kGetGrabbedFront);
+    EXPECT_EQ(stranger_.getCarriedActor(0), nullptr);
+    EXPECT_EQ(stranger_.getCarriedActor(1), &gun_);
+}
+
+TEST_F(CStrangerDamageTest, BusyHeIsntGrabbed) {
+    const auto is_grabbed = [this] {
+        return stranger_.getGrabbed(&ladder_, CCharacter::kOrdinaryGrab) != 0;
+    };
+    givenErrands(kLadder, kNone);
+    EXPECT_FALSE(is_grabbed()) << "picking up";
+    givenErrands(kNone, kLadder);
+    EXPECT_FALSE(is_grabbed()) << "opening a door";
+    givenErrands(kNone, kNone);
+    givenWeapon(kNone, stranger::kPickUpAction);
+    EXPECT_FALSE(is_grabbed()) << "with an action under way";
+    EXPECT_EQ(stranger_.getGrabber(), nullptr);
+    givenWeapon(kNone, stranger::kTossAction);
+    EXPECT_TRUE(is_grabbed()) << "tossing";
+}
+
+TEST_F(CStrangerDamageTest, WithNoStateToBeHeldInHeIsntGrabbed) {
+    CStranger unloaded(classes_);
+    EXPECT_EQ(unloaded.getGrabbed(&ladder_, CCharacter::kOrdinaryGrab), 0);
 }
 
 TEST_F(CStrangerDamageTest, DrawingHisWeaponIsItsBeingDrawn) {

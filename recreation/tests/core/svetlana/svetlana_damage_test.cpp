@@ -1,6 +1,8 @@
 #include "core/charactr/character.h"
+#include "core/hero/herocontroltype.h"
 #include "core/svetlana/svetlana.h"
 #include "tests/mocks/core/damagefixture.h"
+#include "tests/mocks/core/testactor.h"
 
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
@@ -47,6 +49,19 @@ TEST_F(CSvetlanaDamageTest, SheDiesOnce) {
         play(svetlana_, state);
         strike(svetlana_, 200.0F);
     }
+}
+
+using CSvetlanaGrabTest = CDamageFixture;
+
+TEST_F(CSvetlanaGrabTest, OnlyAPlayersSvetlanaIsHeld) {
+    CSvetlana svetlana(classes_);
+    CTestActor grabber{kTestBaseType};
+    givenStates(svetlana, {"STAND", "GETGRABBED"});
+    EXPECT_EQ(svetlana.getGrabbed(&grabber, CCharacter::kOrdinaryGrab), 0);
+    EXPECT_EQ(svetlana.getGrabber(), nullptr);
+    svetlana.setControlType(EHeroControlType::kPlayer);
+    EXPECT_EQ(svetlana.getGrabbed(&grabber, CCharacter::kOrdinaryGrab), 1);
+    EXPECT_EQ(svetlana.getGrabber(), &grabber);
 }
 
 } // namespace

@@ -19,10 +19,6 @@ void CStranger::drop(CDemonActor * /*carrier*/, common::CVector3f * /*drop_posit
     notPorted("drop");
 }
 
-int CStranger::getGrabbed(CDemonActor * /*grabber*/, int /*grab_type*/) {
-    notPorted("getGrabbed");
-}
-
 common::CMatrix3x4f *CStranger::getCarryObjToBodyXForm(int /*hand_index*/,
                                                        common::CMatrix3x4f * /*out_matrix*/) {
     notPorted("getCarryObjToBodyXForm");

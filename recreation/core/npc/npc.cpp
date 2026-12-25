@@ -31,7 +31,6 @@ constexpr int kShootableVersion = 4;
 constexpr int kBloodPoolVersion = 5;
 // What it is unless its mission says otherwise.
 constexpr std::string_view kPriestModel = "priest.dfm";
-constexpr int kRootBone = 0;
 // As tall as its model.
 constexpr CCharacter::SCollisionCylinder kNpcCylinder{
     .radius = 0.9F, .bottom = 1.6F, .top = CCharacter::kNoCylinderTop};
@@ -142,11 +141,8 @@ void CNPC::process(float delta_time) {
     if (getDeathState() > EDeathState::DEATH_STATE_DYING &&
         getLifecycleState() == EActorLifecycleState::kCreated && !left_blood_pool_ &&
         getStandingPlatform() == nullptr) {
-        common::CVector3f root;
-        model.getBoneModelPosition(&root, kRootBone);
-        common::CVector3f at;
-        localToWorldPoint(&at, &root);
-        classes_.getGoreEffects().createBloodPool(at, EBloodType::kRed);
+        classes_.getGoreEffects().createBloodPool(getBoneWorldPosition(kRootBone),
+                                                  EBloodType::kRed);
         left_blood_pool_ = true;
     }
     setWalkSteps(model.getAccumulatedRootMotion().z,

@@ -19,12 +19,4 @@ int CHero::isInMotion() {
     notPorted("isInMotion");
 }
 
-int CHero::canBeGrabbed(CDemonActor * /*grabber*/, int /*grab_type*/) {
-    notPorted("canBeGrabbed");
-}
-
-int CHero::getGrabbed(CDemonActor * /*grabber*/, int /*grab_type*/) {
-    notPorted("getGrabbed");
-}
-
 } // namespace nocturne::core

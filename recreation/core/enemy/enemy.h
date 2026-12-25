@@ -97,6 +97,15 @@ protected:
     void setVictimHeight(float victim_height);
     // Whether it goes after a victim it can't see but could walk to.
     void setPathsToNewTargets(bool paths_to_new_targets);
+    // Its victim, which only a character is; null for none.
+    [[nodiscard]] CCharacter *getVictimCharacter() const;
+    void clearVictim();
+    // Dead, a pool of red blood left under its root bone, once, unless it lies on a platform.
+    void leaveBloodPool();
+    // The seconds before it attacks again.
+    [[nodiscard]] bool isAttackCoolingDown() const;
+    void setAttackCooldown(float seconds);
+    void passAttackCooldown(float delta_time);
 
 private:
     // Out of combat, and due to look for a victim again.
@@ -125,6 +134,7 @@ private:
     float victim_search_timer_ = 0.0F;
     bool in_combat_ = false;
     bool paths_to_new_targets_ = true;
+    float attack_cooldown_ = 0.0F;
 };
 
 } // namespace nocturne::core

@@ -15,6 +15,7 @@
 #include "core/skeleton/deformablemodelinstance.h"
 #include "core/skeleton/partvisibility.h"
 #include "tests/mocks/common/required.h"
+#include "tests/mocks/common/vector3fequal.h"
 #include "tests/mocks/core/damagefixture.h"
 #include "tests/mocks/core/testactor.h"
 #include "tests/mocks/core/testfieldsarchive.h"
@@ -28,6 +29,7 @@
 #include <optional>
 #include <span>
 #include <string_view>
+#include <vector>
 
 namespace nocturne::core {
 namespace {
@@ -42,6 +44,8 @@ constexpr std::array<std::string_view, 2> kParts = {"arm", "body"};
 class CCuttableCharacter : public CCharacter {
 public:
     using CCharacter::CCharacter;
+    using CCharacter::hasDamageDecalIn;
+    using CCharacter::hasDamageDecals;
     using CCharacter::setCarryPart;
 
     [[nodiscard]] const CDemonActorType &getActorType() const override {
@@ -274,6 +278,51 @@ TEST_F(CCharacterDismemberTest, UpToFiveStakesBleed) {
         character_.processDamageDecals();
     }
     EXPECT_EQ(drops, 0);
+}
+
+TEST_F(CCharacterDismemberTest, APartKnowsTheStakesInIt) {
+    EXPECT_FALSE(character_.hasDamageDecals());
+    stake(kArm);
+    EXPECT_TRUE(character_.hasDamageDecals());
+    EXPECT_TRUE(character_.hasDamageDecalIn(kArm));
+    EXPECT_FALSE(character_.hasDamageDecalIn(kBody));
+}
+
+TEST_F(CCharacterDismemberTest, ABoneIsWhereTheCharacterStands) {
+    EXPECT_TRUE(
+        common::isSameVector(character_.getBoneWorldPosition(CCharacter::kRootBone), {.x = 5.0F}));
+    EXPECT_TRUE(common::isSameVector(character_.getBoneWorldPosition(1), {.x = 5.0F, .y = 1.0F}));
+}
+
+// To its own side, turned with it, or up, from the bone; nothing while the part is there.
+TEST_F(CCharacterDismemberTest, WhereAPartWasItBleedsAsOftenAsTheChance) {
+    constexpr int kFrames = 1000;
+    character_.getModel().updateAnimation();
+    std::vector<common::CVector3f> drops;
+    ON_CALL(gore_effects_, spawnBloodParticles)
+        .WillByDefault([&](const common::CVector3f &position,
+                           const std::optional<common::CVector3f> &velocity, EBloodType type) {
+            EXPECT_TRUE(common::isSameVector(position, {.x = 5.0F, .y = 1.0F}));
+            EXPECT_EQ(type, EBloodType::kRed);
+            drops.push_back(common::required(velocity));
+        });
+    character_.spawnGoreAtBone(kArm, 1, 1.0F);
+    character_.spawnBloodAtBone(kArm, 1, 1.0F);
+    EXPECT_TRUE(drops.empty());
+    character_.getModel().setPartVisibility(kArm, EPartVisibility::kHidden);
+    character_.spawnGoreAtBone(kArm, 1, 1.0F);
+    character_.spawnBloodAtBone(kArm, 1, 1.0F);
+    ASSERT_EQ(drops.size(), 2U);
+    common::CVector3f aside{.x = -3.0F};
+    common::CVector3f way;
+    character_.transformVector(&way, &aside);
+    EXPECT_TRUE(common::isSameVector(drops[0], way));
+    EXPECT_NEAR(drops[1].y, 7.0F, 1e-5F);
+    drops.clear();
+    for (int frame = 0; frame < kFrames; ++frame) {
+        character_.spawnGoreAtBone(kArm, 1, 0.2F);
+    }
+    EXPECT_NEAR(static_cast<double>(drops.size()), kFrames * 0.2, kFrames * 0.06);
 }
 
 TEST_F(CCharacterDismemberTest, AStakeFromNowhereIsLeftWhereItMet) {

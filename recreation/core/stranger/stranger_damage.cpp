@@ -107,6 +107,28 @@ void CStranger::die(const SDamageInfo &damage_info) {
     }
 }
 
+// Not while he goes to pick something up or open a door, nor with an action under way but a toss.
+// Held, he drops all but his weapon.
+// deferred: how long he has been held started over, with his being dragged, which counts it
+// nocedit 0x005c66a0
+// nocturne 0x00540770
+// bw1 0x00591c30
+// bw2 0x0056efe0
+int CStranger::getGrabbed(CDemonActor *grabber, int grab_type) {
+    if (getObjectToPickUp() != nullptr || getDoorToOpen() != nullptr ||
+        (action_pending_ != stranger::kNoAction && action_pending_ != stranger::kTossAction) ||
+        CHero::getGrabbed(grabber, grab_type) == 0) {
+        return 0;
+    }
+    for (const int hand : {kLeftHand, kRightHand}) {
+        const CDemonActor *carried = getCarriedActor(static_cast<std::size_t>(hand));
+        if (carried != nullptr && carried != weapon_) {
+            dropCarriedObject(hand, nullptr);
+        }
+    }
+    return 1;
+}
+
 // Letting go of the weapon he has drawn puts it away.
 // nocedit 0x005c67f0
 // nocturne 0x005408c0

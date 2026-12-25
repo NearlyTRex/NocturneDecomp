@@ -55,7 +55,7 @@ TEST(CMotionController, PublicInterface) {
     static_assert(std::is_same_v<decltype(&CMotionController::jumpToMotion),
                                  void (CMotionController::*)(int, float)>);
     static_assert(std::is_same_v<decltype(&CMotionController::frameToMarkerPosition),
-                                 float (CMotionController::*)()>);
+                                 float (CMotionController::*)() const>);
     static_assert(std::is_same_v<decltype(&CMotionController::markerPositionToFrame),
                                  float (CMotionController::*)(int, float)>);
     static_assert(std::is_same_v<decltype(&CMotionController::getFramesForInterpolation),
@@ -965,6 +965,28 @@ TEST_F(CMotionControllerMarkerTest, TheFrameIsKeptToTheMotions) {
         EXPECT_EQ(controller_.markerPositionToFrame(0, after), 19.0F) << after;
     }
     EXPECT_EQ(controller_.markerPositionToFrame(1, 0.5F), 0.0F);
+}
+
+TEST_F(CMotionControllerMarkerTest, TheFramePlayedIsAsFarPastItsMarker) {
+    const auto position_at = [this](float frame) {
+        controller_.jumpToMotion(0, frame);
+        return controller_.frameToMarkerPosition();
+    };
+    EXPECT_EQ(position_at(2.5F), 0.5F);
+    EXPECT_EQ(position_at(5.0F), 1.0F);
+    EXPECT_EQ(position_at(7.5F), 1.5F);
+    EXPECT_EQ(position_at(15.0F), 2.5F);
+}
+
+TEST_F(CMotionControllerMarkerTest, AFrameOutsideTheMotionIsAtItsStartOrPastItsMarkers) {
+    for (const float before : {0.0F, -2.0F}) {
+        controller_.jumpToMotion(0, before);
+        EXPECT_EQ(controller_.frameToMarkerPosition(), 0.0F) << before;
+    }
+    for (const float after : {20.0F, 25.0F}) {
+        controller_.jumpToMotion(0, after);
+        EXPECT_EQ(controller_.frameToMarkerPosition(), 3.0F) << after;
+    }
 }
 
 } // namespace

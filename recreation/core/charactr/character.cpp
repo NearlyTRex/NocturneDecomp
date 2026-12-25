@@ -73,6 +73,14 @@ CDeformableModelInstance &CCharacter::getModel() {
     return model_;
 }
 
+common::CVector3f CCharacter::getBoneWorldPosition(int bone_index) {
+    common::CVector3f bone;
+    model_.getBoneModelPosition(&bone, bone_index);
+    common::CVector3f position;
+    localToWorldPoint(&position, &bone);
+    return position;
+}
+
 // A file before version 6 gives no most hit points, which are then the hit points it gives. The
 // original wrote a carried actor past its two hands; here that is fatal.
 // nocedit 0x004283a0
@@ -167,6 +175,11 @@ void CCharacter::clearGrabbedType() {
 
 void CCharacter::clearGrabbedBy() {
     grabbed_by_ = nullptr;
+}
+
+void CCharacter::setGrabbedBy(CDemonActor *grabber, int grab_type) {
+    grabbed_by_ = grabber;
+    grabbed_type_ = grab_type;
 }
 
 void CCharacter::leaveGround() {
@@ -276,6 +289,16 @@ int CCharacter::isInvulnerable() {
 // bw2 0x00427a00
 // bw3 0x004307b0
 int CCharacter::isGrabbable(CDemonActor * /*grabber*/) {
+    return 0;
+}
+
+// No character is held but one whose class allows it. The original's one body for isGrabbable
+// also filled these slots.
+int CCharacter::canBeGrabbed(CDemonActor * /*grabber*/, int /*grab_type*/) {
+    return 0;
+}
+
+int CCharacter::getGrabbed(CDemonActor * /*grabber*/, int /*grab_type*/) {
     return 0;
 }
 

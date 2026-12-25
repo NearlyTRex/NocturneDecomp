@@ -520,10 +520,8 @@ TEST(CHero, TheFunctionsNotPortedYetQuit) {
     CTestHero hero(classes.get());
     const NotPortedCalls calls = {
         {"isInMotion", [&] { static_cast<void>(hero.isInMotion()); }},
-        {"canBeGrabbed", [&] { static_cast<void>(hero.canBeGrabbed(nullptr, 0)); }},
-        {"getGrabbed", [&] { static_cast<void>(hero.getGrabbed(nullptr, 0)); }},
     };
-    EXPECT_EQ(calls.size(), 3U);
+    EXPECT_EQ(calls.size(), 1U);
     expectEachQuitsNotPorted("CHero", calls);
 }
 

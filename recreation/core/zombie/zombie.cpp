@@ -143,7 +143,7 @@ void CZombie::setup() {
 //   carries, bashing doors, bleeding out and its blood pool, with CCharacter::processMotion,
 //   CCharacter::processWalking, CZombie::processPickup and CZombie::resetChaseState: its victim
 //   (updateVictim), its damage decals (processDamageDecals), gore and blood at its bones
-//   (spawnGoreAtBone, spawnBloodAtBone, CGore::spawnBloodBurst, createBloodPool), picking up what
+//   (spawnGoreAtBone, spawnBloodAtBone, CGore::spawnBloodBurst, leaveBloodPool), picking up what
 //   it throws (pickupObjectNow, getPickupHandIndex), its patrol (updatePatrol), its grave rising
 //   (CGrave::startAnimation) and its motion's markers (frameToMarkerPosition); it quits until then
 // deferred: chasing the hero netplay gives it rather than the local one (the decomp's

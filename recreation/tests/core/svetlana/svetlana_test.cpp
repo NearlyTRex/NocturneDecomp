@@ -2,7 +2,6 @@
 #include "core/skeleton/deformablemodelinstance.h"
 #include "core/svetlana/svetlana.h"
 #include "tests/mocks/core/drawncharacterfixture.h"
-#include "tests/mocks/core/notportedcalls.h"
 #include "tests/mocks/core/renderownersstandin.h"
 #include "tests/mocks/core/testclasses.h"
 #include "tests/mocks/core/testheroarchive.h"
@@ -66,15 +65,6 @@ TEST(CSvetlana, ItsFieldsAreAHerosFields) {
     hero.archive(archive.get());
     EXPECT_EQ(hero.getLocation().area_id, CTestHeroArchive::kArea);
     EXPECT_TRUE(archive.isFinished());
-}
-
-TEST(CSvetlana, TheFunctionsNotPortedYetQuit) {
-    CTestClasses classes;
-    CSvetlana hero(classes.get());
-    const NotPortedCalls calls = {
-        {"getGrabbed", [&] { static_cast<void>(hero.getGrabbed(nullptr, 0)); }},
-    };
-    expectEachQuitsNotPorted("CSvetlana", calls);
 }
 
 TEST(CSvetlana, HerBladesAreAwayWithHerHeadAheadUntilToldOtherwise) {

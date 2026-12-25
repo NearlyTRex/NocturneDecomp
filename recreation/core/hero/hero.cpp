@@ -53,6 +53,10 @@ constexpr int kKeyNameCount = 32;
 // A hero's own cylinder, 6 units tall.
 constexpr CCharacter::SCollisionCylinder kHeroCylinder{.radius = 0.9F, .bottom = 1.6F, .top = 6.0F};
 constexpr float kHeroGroundProbeRadius = 0.6F;
+// The states a skeleton is held in, whichever side the grabber is on, or one for each.
+constexpr std::string_view kGrabbedState = "GETGRABBED";
+constexpr std::string_view kGrabbedFrontState = "GETGRABBED_FRONT";
+constexpr std::string_view kGrabbedBackState = "GETGRABBED_BACK";
 // A hero is always near enough a hero to move.
 constexpr CCharacter::SDetectionRange kHeroDetectionRange{.min = 1e6F, .max = 1e6F};
 // closestEnemy's distance when it finds none, the most points an actor gives to aim at, and how
@@ -336,6 +340,45 @@ CPathMap *CHero::getPathMap() {
     return &path_map_;
 }
 
+// nocedit 0x004f2890
+// nocturne 0x004b4c20
+// bw1 0x004eada0
+// bw2 0x004cea00
+// bw3 0x004d2aa0
+int CHero::canBeGrabbed(CDemonActor * /*grabber*/, int grab_type) {
+    return grab_type != kOrdinaryGrab || hasMotionState(kGrabbedState) ? 1 : 0;
+}
+
+// A skeleton posed apart for each side is grabbed from the front by a grabber ahead of it.
+// dropped: BW1-3's notes on the console of who grabs it
+// nocedit 0x004f28d0
+// nocturne 0x004b4c70
+// bw1 0x004eadf0
+// bw2 0x004cea50
+// bw3 0x004d2af0
+int CHero::getGrabbed(CDemonActor *grabber, int grab_type) {
+    if (grab_type == kOrdinaryGrab) {
+        if (!hasMotionState(kGrabbedState)) {
+            return 0;
+        }
+        std::string_view state = kGrabbedState;
+        if (hasMotionState(kGrabbedFrontState)) {
+            common::CVector3f there = grabber->getLocation().position;
+            common::CVector3f local;
+            worldToLocalPoint(&local, &there);
+            state = local.z <= 0.0F ? kGrabbedBackState : kGrabbedFrontState;
+        }
+        getModel().setDesiredStateByName(state, true);
+    }
+    setGrabbedBy(grabber, grab_type);
+    return 1;
+}
+
+bool CHero::hasMotionState(std::string_view state_name) {
+    const CMotionList *motions = getModel().getMotionList();
+    return motions != nullptr && motions->findStateIndex(state_name, false) >= 0;
+}
+
 // A hero being grabbed is stood up, then let go of; one whose model isn't loaded is only let go
 // of. The original also checked the hero was still a live actor. BW1 also printed who had held
 // it.
@@ -347,7 +390,7 @@ CPathMap *CHero::getPathMap() {
 void CHero::releaseFromGrab() {
     CDeformableModelInstance &model = getModel();
     if (const CMotionList *motions = model.getMotionList(); motions != nullptr) {
-        const int grabbed = motions->findStateIndex("GETGRABBED", false);
+        const int grabbed = motions->findStateIndex(kGrabbedState, false);
         if (grabbed >= 0 && model.getStateBlendWeight(grabbed) > 0.0F) {
             model.setDesiredStateByName("STAND", true);
         }
